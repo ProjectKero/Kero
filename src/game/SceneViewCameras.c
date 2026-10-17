@@ -49,17 +49,6 @@ static const f32 kSceneViewEpsilon = 1e-7f;
 static const f32 kSceneViewPushbackShrink = 0.1f;
 static const f32 kSceneViewGoalSnapDistSq = 0.01f;
 
-/**
- * @note Address: 0x800BCB44
- * @note Size: 0xB0
- * @note Match: 100% (fuzzy)
- *
- * Starts a status 14 transition of `view`: over `duration` seconds the
- * eye moves from where it is to `eye` and the orientation turns from the
- * current camera axes to one looking from `eye` at `target`
- * (UpdateSceneViewTransition runs it).
- */
-
 /* The camera modes' per-frame updates, by SceneView::status. */
 SceneViewUpdateFn g_sceneViewUpdaters[19] = {
     UpdateSceneViewIdle,
@@ -997,7 +986,14 @@ void StartSceneViewCloseOrbit(SceneView *view, Actor *target) {
 }
 
 /**
+ * @note Address: 0x800BCB44
+ * @note Size: 0xB0
  * @note Match: 100%
+ *
+ * Starts a status 14 transition of `view`: over `duration` seconds the
+ * eye moves from where it is to `eye` and the orientation turns from the
+ * current camera axes to one looking from `eye` at `target`
+ * (UpdateSceneViewTransition runs it).
  */
 void StartSceneViewTransition(SceneView *view, f32 duration, Vec *eye, Vec *target) {
     DirectionBasis look;

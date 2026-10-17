@@ -248,22 +248,6 @@ Color4f g_messageDimColor = {0.0f, 0.0f, 0.0f, 0.3f};
 
 Color4f g_messageDimClearColor = {0.0f, 0.0f, 0.0f, 0.0f};
 
-/**
- * @note Address: 0x8000716C
- * @note Size: 0x40
- * @note Match: 100% (fuzzy)
- *
- * Takes back the snapshot at snapshotTail and advances it, or returns NULL
- * if there is no ring or the tail has caught up with snapshotHead.
- *
- * The ring pointer load is split into its own `static inline`
- * helper, and `g_levelData` is assigned into an otherwise-unused-until-reused
- * local (`level`) right before the `ring != NULL` check - both are
- * permuter-found register-allocator perturbations with no confirmed semantic
- * basis in retail's real source; removing either one individually regresses
- * the match. Purely a codegen artifact, not evidence of retail's real source
- * shape.
- */
 static inline ActorSnapshot *LoadRingBufferArray(void) {
     return g_levelData->snapshots;
 }
@@ -3033,7 +3017,6 @@ static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
  * @note Address: 0x800085E0
  * @note Size: 0x104
  * @note Match: 100%
- * @note Match: 100%
  *
  g_championStateHandlers[6], reached only through UpdateLevelState's
  * dispatch, so it has the LevelPhaseHandler signature; it reads only the
@@ -3715,7 +3698,20 @@ s32 RewindSnapshotRing(s32 a) {
 }
 
 /**
+ * @note Address: 0x8000716C
+ * @note Size: 0x40
  * @note Match: 100%
+ *
+ * Takes back the snapshot at snapshotTail and advances it, or returns NULL
+ * if there is no ring or the tail has caught up with snapshotHead.
+ *
+ * The ring pointer load is split into its own `static inline`
+ * helper, and `g_levelData` is assigned into an otherwise-unused-until-reused
+ * local (`level`) right before the `ring != NULL` check - both are
+ * permuter-found register-allocator perturbations with no confirmed semantic
+ * basis in retail's real source; removing either one individually regresses
+ * the match. Purely a codegen artifact, not evidence of retail's real source
+ * shape.
  */
 ActorSnapshot *AllocSnapshotRingSlot(void) {
     LevelData *level;

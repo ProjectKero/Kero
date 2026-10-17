@@ -57,33 +57,6 @@ typedef struct {
     u32 w[8];
 } RawWords8;
 
-/**
- * @note Address: 0x800B1E40
- * @note Size: 0x218
- * @note Match: 100%
- *
- * Allocates a render-slot actor identified by `key`. Fast path:
- * LookupRenderSlotKeyRecordFast(mgr->0x60, key, &vecA, &vecB) looks up a live entry; if
- * found, a second lookup LookupRenderSlotKeyRecordSlow(mgr->0x60, key, link+0x50)
- * overwrites `link`'s own +0x10..+0x2c (8 words) from its returned
- * record. Slow path (fast path returned NULL): loads a resource blob
- * via LoadDvdAssetEntry(a, &size), treats it as an offset table
- * (blob+0/+4/+8/+0xc) to carve out 2 sub-ranges, feeding the first to
- * InsertRenderSlotKeyRecordFast(mgr->0x60, key, blob+blob[1], blob[2]-blob[1], &vecA,
- * &vecB) for `link` itself and the second to InsertRenderSlotKeyRecordSlow(mgr->0x60,
- * key, blob+blob[2], blob[3]-blob[2], link+0x50) for the same
- * +0x10..+0x2c overwrite, freeing the blob afterward either way.
- * Allocates the actor via AllocActorSlot(mgr->0x48), fills its own
- * vecAX/Y/Z/vecBX/Y/Z from vecA/vecB, sets shapeIndex=0/type=4, and links
- * it into the manager's pool via PoolActor(mgr->0x10, actor).
- * Finally sets up its extra-data buffer (AllocExtraBuffer(actor,
- * 0x180, 0) - the real RenderSlotExtraData struct, game/
- * RenderSlotExtraData.h): scale from 1.0f
- * (mirrored into both its own fields), sentinel -1, `link` stored
- * directly, `link`'s own +0x58/+0x5a copied into 2 fields (read
- * unconditionally, even when `link` is NULL), AllocShapeVertexBuffer(link) if
- * `link` is non-NULL, finishing with SwitchAnimChannel(actor, 0).
- */
 /* The header of an .msf model file: where its model resource and its
  * skeleton data sit in the file. */
 typedef struct MsfFile {
@@ -157,7 +130,31 @@ void RecomputePoolBounds(void *pool) {
 }
 
 /**
+ * @note Address: 0x800B1E40
+ * @note Size: 0x218
  * @note Match: 100%
+ *
+ * Allocates a render-slot actor identified by `key`. Fast path:
+ * LookupRenderSlotKeyRecordFast(mgr->0x60, key, &vecA, &vecB) looks up a live entry; if
+ * found, a second lookup LookupRenderSlotKeyRecordSlow(mgr->0x60, key, link+0x50)
+ * overwrites `link`'s own +0x10..+0x2c (8 words) from its returned
+ * record. Slow path (fast path returned NULL): loads a resource blob
+ * via LoadDvdAssetEntry(a, &size), treats it as an offset table
+ * (blob+0/+4/+8/+0xc) to carve out 2 sub-ranges, feeding the first to
+ * InsertRenderSlotKeyRecordFast(mgr->0x60, key, blob+blob[1], blob[2]-blob[1], &vecA,
+ * &vecB) for `link` itself and the second to InsertRenderSlotKeyRecordSlow(mgr->0x60,
+ * key, blob+blob[2], blob[3]-blob[2], link+0x50) for the same
+ * +0x10..+0x2c overwrite, freeing the blob afterward either way.
+ * Allocates the actor via AllocActorSlot(mgr->0x48), fills its own
+ * vecAX/Y/Z/vecBX/Y/Z from vecA/vecB, sets shapeIndex=0/type=4, and links
+ * it into the manager's pool via PoolActor(mgr->0x10, actor).
+ * Finally sets up its extra-data buffer (AllocExtraBuffer(actor,
+ * 0x180, 0) - the real RenderSlotExtraData struct, game/
+ * RenderSlotExtraData.h): scale from 1.0f
+ * (mirrored into both its own fields), sentinel -1, `link` stored
+ * directly, `link`'s own +0x58/+0x5a copied into 2 fields (read
+ * unconditionally, even when `link` is NULL), AllocShapeVertexBuffer(link) if
+ * `link` is non-NULL, finishing with SwitchAnimChannel(actor, 0).
  */
 Actor *AllocActorFromKey(char **msfPath, char *key) {
     Scene *mgr = g_scene;

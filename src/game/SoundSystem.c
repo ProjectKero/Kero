@@ -6,14 +6,6 @@
 
 #include <musyx/musyx.h>
 
-/**
- * @note Address: 0x800CD52C
- * @note Size: 0x20
- * @note Match: 100% (fuzzy)
- *
- * Transparent forwarder to the real musyx sndCheckEmitter(SND_EMITTER*)
- * (src/musyx/runtime/snd3d.c) at 0x801196F8. r3 is simply forwarded through
- * untouched from this function's own entry. */
 #include <dolphin/types.h>
 #include "doom/z_zone.h"
 #include "game/SongBank.h"
@@ -629,8 +621,13 @@ void UpdateSoundEmitter(void *arg0, f32 *vecA, f32 *vecB, u32 arg3) {
 }
 
 /**
+ * @note Address: 0x800CD52C
+ * @note Size: 0x20
  * @note Match: 100%
- */
+ *
+ * Transparent forwarder to the real musyx sndCheckEmitter(SND_EMITTER*)
+ * (src/musyx/runtime/snd3d.c) at 0x801196F8. r3 is simply forwarded through
+ * untouched from this function's own entry. */
 BOOL IsSfxEmitterActive(SND_EMITTER *em) {
     return sndCheckEmitter(em);
 }

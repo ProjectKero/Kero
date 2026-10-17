@@ -54,20 +54,6 @@
 #include "game/SparkParticles.h"
 #include "game/Ufo.h"
 
-/**
- * @note Address: 0x800ABD74
- * @note Size: 0x60
- * @note Match: 100%
- *
- * Resets a channel matrix (arg2) to identity, clears channel slot 0 via
- * SetChannelMtx, calls GetChannelMtx(1, arg2), then sets 3 consecutive f32
- * fields (+0x30/+0x34/+0x38) to the same constant (0.0f, real
- * value 0.0f) before calling TransposeMtx44InPlace(arg2). A single local `val`,
- * assigned once right after the 3 calls and reused for all 3 stores, matches
- * retail's real codegen - 3 separate per-field reloads would not. arg0/arg1
- * are unused; only arg2 is read (in r5).
- */
-
 s16 g_ringUvRows[38][4] = {
     {0x0000, 0x0000, 0x0000, 0x1000},
     {0x0800, 0x0000, 0x0800, 0x1000},
@@ -159,7 +145,17 @@ NodeHandleDrawFn g_nodeHandleDrawFns[6] = {
 };
 
 /**
+ * @note Address: 0x800ABD74
+ * @note Size: 0x60
  * @note Match: 100%
+ *
+ * Resets a channel matrix (arg2) to identity, clears channel slot 0 via
+ * SetChannelMtx, calls GetChannelMtx(1, arg2), then sets 3 consecutive f32
+ * fields (+0x30/+0x34/+0x38) to the same constant (0.0f, real
+ * value 0.0f) before calling TransposeMtx44InPlace(arg2). A single local `val`,
+ * assigned once right after the 3 calls and reused for all 3 stores, matches
+ * retail's real codegen - 3 separate per-field reloads would not. arg0/arg1
+ * are unused; only arg2 is read (in r5).
  */
 void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx) {
     f32 val;

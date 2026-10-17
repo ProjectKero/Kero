@@ -803,10 +803,15 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
                       ((ctx->sprites[7].y.current + (103.0f * ctx->sprites[7].size.current)) - 16.0f));
 }
 
+/* The shape record shown by `actor`. */
+static inline ShapeRecord *GetActorShapeRecord(Actor *actor) {
+    return g_scene->shapeTable->entries[actor->shapeIndex].shape;
+}
+
 /**
  * @note Address: 0x80074C78
  * @note Size: 0x590
- * @note Match: 99.97% (fuzzy)
+ * @note Match: 99.97% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * Draws the ranking scorecard (view mode 0): a row for each player with the
  * place, the score's digits and the portrait, and the pointer and markers
@@ -820,14 +825,6 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
  * the 12 top-declaration orders (stack layout pins i-before-sprite), and a
  * 20k+ iteration permuter run (best = base). Genuine register-allocation
  * plateau; everything else is byte-identical.
- */
-/* The shape record shown by `actor`. */
-static inline ShapeRecord *GetActorShapeRecord(Actor *actor) {
-    return g_scene->shapeTable->entries[actor->shapeIndex].shape;
-}
-
-/**
- * @note Match: 99.97% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  */
 void DrawScorecardRanking(ScorecardContext *ctx) {
     ShapeRecord *shape;

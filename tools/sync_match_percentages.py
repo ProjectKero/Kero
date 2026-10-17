@@ -51,7 +51,9 @@ import asm_equiv  # noqa: E402
 # a function definition.  Group 1 = the claimed text, group 2 = fn name.
 CLAIM_RE = re.compile(
     r'@note Match: ?([^\n]*)'
-    r'.*?\*/\s*\n'
+    # Stay inside this note's own comment: a note whose function can't be
+    # found must not borrow a later comment's function.
+    r'(?:(?!\*/).)*\*/\s*\n'
     # A doc comment can be separated from its function by preprocessor
     # lines (`#pragma opt_common_subs off`) and one-line comments.
     r'(?:[ \t]*(?:#[^\n]*|/\*[^\n]*\*/)?[ \t]*\n)*'
@@ -185,10 +187,21 @@ def parse_claim(claimed_str):
     return ('other', None, None, None, False)
 
 
+# Notes that no function definition follows (a doc comment separated from
+# its function, or a second Match line in one comment). These never get
+# measured, so they are reported every run.
+UNBOUND = []
+
+
 def scan_file(path, measured_cache, fuzzy_map, threshold):
     """Find stale @note Match: lines in one .c file."""
     text = open(path, encoding='utf-8', errors='replace').read()
     edits = []
+    bound = {m.start(1) for m in CLAIM_RE.finditer(text)}
+    for m in re.finditer(r'@note Match: ?', text):
+        if m.end() not in bound:
+            line = text.count('\n', 0, m.start()) + 1
+            UNBOUND.append(f'{path}:{line}')
     for m in CLAIM_RE.finditer(text):
         claimed_str = m.group(1)
         fn = m.group(2)
@@ -350,6 +363,9 @@ def main():
     for path in c_files:
         all_edits.extend(scan_file(path, measured_cache, fuzzy_map, args.threshold))
         all_additions.extend(find_missing_match(path, measured_cache, fuzzy_map))
+
+    for where in UNBOUND:
+        print(f'WARNING: {where}: @note Match is not directly above a function definition')
 
     if not all_edits and not all_additions:
         print(f'No stale or missing @note Match claims found '

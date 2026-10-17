@@ -5,21 +5,18 @@
 #include "game/ActorPool.h"
 #include "game/SetActorPoolShapeTable.h"
 
-/**
- * @note Address: 0x8012CCFC
- * @note Size: 0x64
- * @note Match: 100% (fuzzy)
- *
- * Allocates a `count*0x80+0x10`-byte buffer via Z_Malloc, zeroes
- * it, and on success stores `count` at offset 4 (unlike its siblings,
- * which store it at offset 0).
- */
 static inline void *AllocFromGameHeap(s32 size) {
     return Z_Malloc(size);
 }
 
 /**
+ * @note Address: 0x8012CCFC
+ * @note Size: 0x64
  * @note Match: 100%
+ *
+ * Allocates a `count*0x80+0x10`-byte buffer via Z_Malloc, zeroes
+ * it, and on success stores `count` at offset 4 (unlike its siblings,
+ * which store it at offset 0).
  */
 void *AllocActorPool(s32 count) {
     s32 size = (count << 7) + 0x10;

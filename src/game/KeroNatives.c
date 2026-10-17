@@ -118,15 +118,6 @@ typedef struct {
     u16 low6 : 6;
 } PackedField1A;
 
-/**
- * @note Address: 0x80029E5C
- * @note Size: 0x24
- * @note Match: 100%
- *
- * Returns 1 if fiber stack[-1] of this fiber's VM is free (its code is NULL),
- * else 0. The fibers are reached as 0x42C-byte elements counted from one before
- * vm->fibers, so the load folds to retail's offset.
- */
 typedef struct {
     u8 pad0[0x104];
     s32 field0x104;
@@ -138,7 +129,7 @@ extern u8 g_scriptCounter;
 /**
  * @note Address: 0x8002A34C
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real first arg (r3) is dead - stores the s32 at `end`-4 (a stack- relative
  * request block field like OpAddBlizzardMonsterLaunch' own trailing-field
@@ -155,16 +146,6 @@ static inline void SetResultF32(KeroFiber *record, f32 value) {
     record->result = *(s32 *) &value;
 }
 
-/**
- * @note Address: 0x80027694
- * @note Size: 0x78
- * @note Match: 100% (fuzzy)
- *
- * Adds `stack[-1]` to the active player's score, clamped to [0, 999999], and
- * returns the new score. A negative amount is dropped while the active item is
- * 0xF (Power-Star). Retail keeps g_levelData + activePlayer * 0xA0 across the
- * clamp, hence the score is reached as playerStates[0] of LevelDataPlus.
- */
 static inline u8 *LevelDataPlus(s32 offset) {
     return (u8 *) g_levelData + offset;
 }
@@ -509,7 +490,13 @@ void OpStartScript(KeroFiber *dest, void *stackRaw) {
 }
 
 /**
+ * @note Address: 0x80029E5C
+ * @note Size: 0x24
  * @note Match: 100%
+ *
+ * Returns 1 if fiber stack[-1] of this fiber's VM is free (its code is NULL),
+ * else 0. The fibers are reached as 0x42C-byte elements counted from one before
+ * vm->fibers, so the load folds to retail's offset.
  */
 void OpIsScriptDone(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -2921,7 +2908,14 @@ void OpRecordPlayerTurn(KeroFiber *record, void *stack) {
 }
 
 /**
+ * @note Address: 0x80027694
+ * @note Size: 0x78
  * @note Match: 100%
+ *
+ * Adds `stack[-1]` to the active player's score, clamped to [0, 999999], and
+ * returns the new score. A negative amount is dropped while the active item is
+ * 0xF (Power-Star). Retail keeps g_levelData + activePlayer * 0xA0 across the
+ * clamp, hence the score is reached as playerStates[0] of LevelDataPlus.
  */
 void OpAddToLevelTally(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

@@ -28,35 +28,6 @@
 #include "game/GameState.h"
 #include "game/NowLoadingState.h"
 #include "game/Scene.h"
-/**
- * @note Address: 0x8006FFB4
- * @note Size: 0xB4
- * @note Match: 93.70% (fuzzy)
- *
- * `fcmpo cr0,f2,f0; cror eq,gt,eq; bne` is the PPC idiom for `>=`, so
- * `if (temp_f2 >= 2.0f)` reproduces it.
- *
- * Slot 8 (last entry) of the 8-entry function-pointer table `g_resultsPhaseHandlers`
- * (defined below), alongside UpdateResultsLeavePhase/
- * ResultsIdlePhase (game/Results.c, already landed as a real
- * no-op stub)/fn_80070D68/fn_80070978/fn_80070740/fn_80070340/
- * fn_80070068 - a per-state dispatch table, signature here is
- * (void *state, f32 deltaTime): an accumulator at state+0x8 advances by
- * deltaTime each call, and once it reaches >=2.0f a value at state+0x13D8
- * is snapped to state+0x13E0, otherwise state+0x13D8 is linearly
- * interpolated from state+0x13DC to state+0x13E0 by (accumulator*0.5f).
- * state+0x13D8/+0x13DC/+0x13E0 line up with the same offsets game's
- * KeroNatives_80026A30.c already names on g_resultsScreenContext
- * (OpTrySpendResultsMoney), suggesting this advances a
- * displayed-counter tween (e.g. a results-screen point/money tally) - not
- * confirmed the same struct instance though, so left as an opaque pointer.
- *
- * NonMatching, 2/45 instructions. The 0.0f/0.5f constants are referenced by
- * name as `extern const f32`. The remaining 2 diffs: kFloatTwo (0x8029DFE8)
- * regresses surrounding register scheduling when referenced by name (it is
- * used twice in this function, the `>=` compare and the clamp-store), and the
- * compiler-synthesized s32->f64 magic double (@570) is not expressible as a
- * source-level literal (MWCC's int-to-double cast sequence generates it). */
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/FadeState.h"
@@ -1355,6 +1326,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
 
 /**
  * @note Address: 0x8006FFB4
+ * @note Size: 0xB4
  * @note Match: 100%
  *
  * g_resultsPhaseHandlers[7]: counts moneyCounter up from moneyStart to
