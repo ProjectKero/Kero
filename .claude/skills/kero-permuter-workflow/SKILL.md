@@ -77,6 +77,22 @@ it blocks until the run finishes or stalls, so nothing needs to be waited
 on separately. A quick `rawdiff` of an already-landed fix is fine in the
 main thread; owning a launch/monitor/reseed loop is not.
 
+## When forced to wait
+
+A permuter run beats sleeping: if the work must pause (a requested
+break, a long wait on something else), start a run on the current
+residual instead of idling. It is still second to reasoning. Reading the
+disasm and the compiler's logic finds fixes the permuter cannot, so go
+back to that as soon as the wait ends. In the cloud container this is
+the one case where a local run is allowed; otherwise the laptop queue
+(`handoffs/laptop-permuter-requests.md`) runs them.
+
+Pin what must not change: keep calls and every statement you are sure
+of outside `PERM_RANDOMIZE`, and put only the suspect statements inside
+it, with `PERM_LINESWAP` for their order and `PERM_GENERAL` for
+spellings. Check that the base score is unchanged after adding the
+macros; a split or respelled default can make the start worse.
+
 ## Targeting with PERM_ macros
 
 PERM_ macros are permuter-only and are stripped before real compilation;
