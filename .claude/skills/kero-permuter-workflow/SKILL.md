@@ -126,8 +126,12 @@ reports don't count. If such a candidate still appears, extend the check.
 
 ## Trusting and landing a result
 
-The permuter's score is a `difflib` diff over instruction MNEMONICS only -
-no bytes, lengths or relocations. It is not a correctness oracle.
+The permuter's score aligns the two listings by MNEMONIC (`difflib`), then
+counts operand differences on the aligned lines. It skips operands that look
+like symbols or `@N` labels and never compares relocations or raw bytes. It
+is not a correctness oracle, and a score of 0 is not a match: only `rawdiff`
+IDENTICAL is. A base that scores 0 while the real build's rawdiff is above 0
+means the scaffold doesn't reproduce the real build; rebuild the scaffold.
 
 1. **Read the candidate's diff against `target.s` and the disasm.** A
    high-scoring candidate can be semantically wrong: a side-effecting
