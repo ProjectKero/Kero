@@ -296,7 +296,10 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
  * second pass but ours is not, so the gap is in what the first pass emits,
  * which depends on which settings stores the scheduler orders against
  * each other. A two-hour permuter run over the reset and settings stores
- * found nothing below its starting score.
+ * found nothing below its starting score. The only form found that puts
+ * `li r0, 0` in the `srwi` cycle as retail does is a u8 local, which adds a
+ * `clrlwi`; store order, a sound-mode local, pointer stores and field types
+ * leave the first byte store there instead.
  */
 void MainLoop(void) {
     s16 optionFlags;
