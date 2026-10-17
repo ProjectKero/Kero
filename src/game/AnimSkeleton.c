@@ -423,7 +423,7 @@ void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time) {
 /**
  * @note Address: 0x8012A628
  * @note Size: 0x2C8
- * @note Match: 99.21% (fuzzy) 23 (objcmp) 23 (rawdiff)
+ * @note Match: 99.21% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  *
  * Builds `skeleton` from the skeleton data `data`: allocates its bones and
  * a track per bone per animation (each matrix starting as identity), links

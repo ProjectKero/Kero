@@ -103,7 +103,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
 /**
  * @note Address: 0x80053D78
  * @note Size: 0x268
- * @note Match: 99.68% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 99.68% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine

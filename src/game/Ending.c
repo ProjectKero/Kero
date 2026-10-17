@@ -342,7 +342,7 @@ void AdvanceEnding(EndingState *state, s32 frames) {
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
- * @note Match: 99.29% (fuzzy) 21 (objcmp) 21 (rawdiff)
+ * @note Match: 99.29% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
  *
  * Update handler for game state 18 (ending). Forwards the elapsed frames to
  * AdvanceEnding, then, unless frame updates are suspended, resets the render

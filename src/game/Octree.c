@@ -377,7 +377,7 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 97.08% (fuzzy) 197 (objcmp) 197 (rawdiff)
+ * @note Match: 97.08% (fuzzy) 197 (objcmp) 197 (rawdiff) equivalent
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -1167,7 +1167,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
 /**
  * @note Address: 0x800A7970
  * @note Size: 0x388
- * @note Match: 99.31% (fuzzy) 26 (objcmp) 26 (rawdiff)
+ * @note Match: 99.31% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
  *
  * Draws the static scene mesh under `root`: collects the render nodes in
  * view, then for each draw slot any of them uses binds the slot's texture,

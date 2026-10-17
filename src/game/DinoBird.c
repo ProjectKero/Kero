@@ -70,7 +70,7 @@ static inline void AppendPoint(Actor *actor) {
 /**
  * @note Address: 0x8004A074
  * @note Size: 0x210
- * @note Match: 99.05% (fuzzy) 16 (objcmp) 16 (rawdiff)
+ * @note Match: 99.05% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
  *
  * Turns `basis` toward the direction from `b` to `a`: does nothing (returns
  * `basis`) when they are closer than 1e-07f. Otherwise `basis->dir`

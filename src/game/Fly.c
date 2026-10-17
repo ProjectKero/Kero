@@ -220,7 +220,7 @@ void EatFly(Actor *ctx) {
 /**
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
- * @note Match: 98.05% (fuzzy) 84 (objcmp) 84 (rawdiff)
+ * @note Match: 98.05% (fuzzy) 84 (objcmp) 84 (rawdiff) equivalent
  *
  * Tick callback of a fly (actor code 3). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its

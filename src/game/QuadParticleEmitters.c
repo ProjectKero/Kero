@@ -622,7 +622,7 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003851C
  * @note Size: 0x3F4
- * @note Match: 99.78% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.78% (fuzzy) 11 (objcmp) 11 (rawdiff) equivalent
  *
  * Draw callback of a QuadParticleTask: every live particle is a quad facing
  * the camera, `size` either side of its position (turned by `angle` when that

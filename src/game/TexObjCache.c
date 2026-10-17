@@ -145,7 +145,7 @@ TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index) {
  *
  * NonMatching: register numbering only (the inlined AddTexImage's cache
  * and data pointers swap r31 and r29).
- * @note Match: 99.66% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 99.66% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  */
 void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
     tex->handle = AddRenderTexImage(tex->image + 1, tex->image);

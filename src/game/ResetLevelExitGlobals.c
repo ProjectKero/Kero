@@ -62,7 +62,7 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
 /**
  * @note Address: 0x8004281C
  * @note Size: 0x170
- * @note Match: 99.18% (fuzzy) 9 (objcmp) 9 (rawdiff)
+ * @note Match: 99.18% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
  *
  * Builds an orthonormal basis looking along `dir` into the 4x4 matrix
  * `out`: row 2 is the normalized direction, row 0 is the up axis crossed

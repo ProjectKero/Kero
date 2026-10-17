@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8013B968
  * @note Size: 0x114
- * @note Match: 99.86% (fuzzy) 2 (objcmp) 2 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * Takes the table's next node, parses `data` into its bounds with
  * ParseResourceBlobAndComputeBounds and, if that succeeds, links it into

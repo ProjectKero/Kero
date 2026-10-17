@@ -1387,7 +1387,7 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
 /**
  * @note Address: 0x801328AC
  * @note Size: 0x76C
- * @note Match: 99.40% (fuzzy) 45 (objcmp) 45 (rawdiff)
+ * @note Match: 99.40% (fuzzy) 45 (objcmp) 45 (rawdiff) equivalent
  *
  * Configures one TEV stage's slot option: `code` (0-0x1E, a jump table)
  * selects which sub-field(s) of the `stageIndex`th TevStageRecord to update
@@ -2706,7 +2706,7 @@ void ClearVtxDesc(s32 fmt) {
 /**
  * @note Address: 0x8012F734
  * @note Size: 0xD58 (real ~975-instruction function)
- * @note Match: 99.84% (fuzzy) 27 (objcmp) 27 (rawdiff)
+ * @note Match: 99.84% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
  *
  * Applies every pending GX state change; called right
  * before draw calls throughout the message/UI rendering path.

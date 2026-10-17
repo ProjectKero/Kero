@@ -554,7 +554,7 @@ void InitVsSetupState(void) {
 /**
  * @note Address: 0x8008150C
  * @note Size: 0xE8
- * @note Match: 97.24% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 97.24% (fuzzy) 31 (objcmp) 31 (rawdiff) equivalent
  *
  * Exit handler of GAME_STATE_VS_SETUP (13). Copies each player's stocked
  * items and frog into g_currentSaveSlot (stockedItems, partyFrogs); every
@@ -743,7 +743,7 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 99.86% (fuzzy) 48 (objcmp) 48 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 48 (objcmp) 48 (rawdiff) equivalent
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the
@@ -1595,7 +1595,7 @@ static inline f32 VsTrackCenter(f32 offset) {
 }
 
 /**
- * @note Match: 99.88% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 99.88% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  */
 void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
     f32 progress = wizard->panelX[2].current;

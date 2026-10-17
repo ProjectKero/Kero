@@ -725,7 +725,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
 /**
  * @note Address: 0x80075208
  * @note Size: 0x630
- * @note Match: 99.90% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 99.90% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * Draws the head to head scorecard (the view modes other than 0): the
  * panel, the pointer for the card being shown (a different one in mode 2),
@@ -830,7 +830,7 @@ static inline ShapeRecord *GetActorShapeRecord(Actor *actor) {
 }
 
 /**
- * @note Match: 99.97% (fuzzy) 2 (objcmp) 2 (rawdiff)
+ * @note Match: 99.97% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  */
 void DrawScorecardRanking(ScorecardContext *ctx) {
     ShapeRecord *shape;
@@ -905,7 +905,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
 /**
  * @note Address: 0x800749B0
  * @note Size: 0x2C8
- * @note Match: 99.63% (fuzzy) 2 (objcmp) 2 (rawdiff)
+ * @note Match: 99.94% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `update`. Runs the screen's ticks
  * (TickScorecardState), then, unless frame updates are suspended, draws the

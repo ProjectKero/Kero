@@ -45,7 +45,7 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
 /**
  * @note Address: 0x80073D8C
  * @note Size: 0x3B8
- * @note Match: 99.33% (fuzzy) 20 (objcmp) 20 (rawdiff)
+ * @note Match: 99.33% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
  *
  * A state handler (returns 1 when the state is over) of a gadget that waits
  * for the level player. When the player is standing (pose 6), not in state

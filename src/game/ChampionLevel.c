@@ -629,7 +629,7 @@ static inline void DrawPlayerMarkers(LevelData *level) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 99.98% (fuzzy) 2 (objcmp) 2 (rawdiff)
+ * @note Match: 99.98% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * Champion mode's game-state update. For each elapsed frame it refreshes
  * the four pads (pad 0 reuses the frame's g_padStatus on the first

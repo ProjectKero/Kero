@@ -20,7 +20,7 @@ static inline void *AllocRenderSlotCopy(s32 size) {
 /**
  * @note Address: 0x8013B860
  * @note Size: 0x108
- * @note Match: 99.85% (fuzzy) 2 (objcmp) 2 (rawdiff)
+ * @note Match: 99.85% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * Heap-copies `data`, takes the table's next node and builds its skeleton
  * from the copy with BuildAnimSkeleton; if that succeeds, links the node

@@ -452,7 +452,7 @@ void ExitGashaponState(void) {
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
- * @note Match: 99.83% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 99.83% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * Draws the Gashapon prize popup scaled by the state float at +0x24 and
  * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize

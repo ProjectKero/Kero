@@ -175,9 +175,21 @@ python tools/audit_matching_status.py --mode both           # false Matching cla
 
 ## The `@note Match:` line
 
-Lives in the doc comment next to `@note Address:`/`@note Size:`. Exactly
-one number, always tagged with its metric. Never fabricate - omit the line
-if the function has genuinely never been diffed.
+Lives in the doc comment next to `@note Address:`/`@note Size:`. Never
+hand-write it: `tools/sync_match_percentages.py --apply` (whole project)
+and `tools/update_match_note.py <Func>` (one function) write it from the
+objects. The written forms:
+
+- `@note Match: 100%` - byte-identical, relocations included.
+- `@note Match: N% (fuzzy) X (objcmp) Y (rawdiff)` - still differs.
+- `@note Match: N% (fuzzy) X (objcmp) Y (rawdiff) equivalent` - still
+  differs, but `tools/asm_equiv.py` proves it behaves like retail: the same
+  instruction stream with registers renamed, every read seeing the value
+  from the same instruction. Added only when true, and dropped by the next
+  sync if the proof stops holding. It is not a match: the function stays
+  NonMatching and the byte counts are still the gap.
+
+Older hand-written forms follow.
 
 - `@note Match: N% (fuzzy)` - `report.json`'s `fuzzy_match_percent`. The
   default, including at 100%.

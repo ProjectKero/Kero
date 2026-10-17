@@ -1116,7 +1116,7 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 99.50% (fuzzy) 61 (objcmp) 61 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 61 (objcmp) 61 (rawdiff) equivalent
  *
  * The throw-result board, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateSuddenDeathThrowResult takes

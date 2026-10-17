@@ -902,7 +902,7 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
 /**
  * @note Address: 0x800BA164
  * @note Size: 0x604
- * @note Match: 97.55% (fuzzy) 145 (objcmp) 145 (rawdiff)
+ * @note Match: 97.55% (fuzzy) 145 (objcmp) 145 (rawdiff) equivalent
  *
  * Draws `record`'s box background as a 9-slice mesh of 32x32 quads
  * covering boxWidth x boxHeight (rounded up to 16-pixel cells, so an odd
@@ -997,7 +997,7 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
 /**
  * @note Address: 0x800B9C2C
  * @note Size: 0x37C
- * @note Match: 99.60% (fuzzy) 13 (objcmp) 13 (rawdiff)
+ * @note Match: 99.60% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
  *
  * Draws `record`'s glyph grid with font `atlas` (slot 0 of
  * g_widgetGlyphDrawFns).

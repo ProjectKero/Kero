@@ -248,7 +248,7 @@ static inline void PopLaunchPadPartsBelow(LaunchPadExtraData *ctx, Actor *held) 
  * Returns 0.
  *
  * NonMatching: register numbering only (the parts cursor of the pop loop).
- * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
  */
 static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     PlainMtx44 yaw;

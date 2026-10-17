@@ -277,7 +277,7 @@ static void BuildAimTrails(FrogLauncherExtraData *mark);
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 99.77% (fuzzy) 24 (objcmp) 24 (rawdiff)
+ * @note Match: 99.77% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog

@@ -764,7 +764,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 99.81% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.81% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each

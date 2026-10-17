@@ -156,7 +156,7 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
  * from the tail of each vertex.
  *
  * NonMatching: register numbering only.
- * @note Match: 99.18% (fuzzy) 38 (objcmp) 38 (rawdiff)
+ * @note Match: 99.18% (fuzzy) 38 (objcmp) 38 (rawdiff) equivalent
  */
 void DrawShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
@@ -276,7 +276,7 @@ void DrawShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x800AA834
  * @note Size: 0x2E4
- * @note Match: 99.65% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.65% (fuzzy) 11 (objcmp) 11 (rawdiff) equivalent
  *
  * Draws a shape primitive whose positions, normals and colors come from
  * `vertices` (a blended or skinned copy laid out like the primitive's own

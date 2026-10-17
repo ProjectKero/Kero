@@ -4476,7 +4476,7 @@ void OpAddItemToInventory(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002A9B4
  * @note Size: 0x140
- * @note Match: 99.31% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 99.31% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  *
  * Gives player stack[-2] item stack[-1] (item + 1; 0 does nothing): puts
  * it in the player's first empty stockedItems slot, first capping the save
@@ -4778,7 +4778,7 @@ void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
 /**
  * @note Address: 0x8002A3EC
  * @note Size: 0x284
- * @note Match: 99.35% (fuzzy) 20 (objcmp) 20 (rawdiff)
+ * @note Match: 99.35% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
  *
  * Starts tutorial preset stack[-1] (stored in g_strokePlaySelected): sets
  * up a two-player g_levelTransitionParams on course 0x1D (the tutorial)

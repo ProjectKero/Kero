@@ -326,7 +326,7 @@ void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 99.72% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 99.72% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * GAME_STATE_WORLD_HUB (3)'s init. Allocates and zeroes the WorldHubState,
  * resets the scene and font atlases, preloads the state's asset table
@@ -1676,7 +1676,7 @@ s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80044F3C
  * @note Size: 0x290
- * @note Match: 99.76% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 99.76% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * World hub phase 10: starts the Champion mode course picked on the hub.
  * The first time through (field0x14F clear) it makes the course active:
@@ -1916,7 +1916,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 /**
  * @note Address: 0x8004443C
  * @note Size: 0x410
- * @note Match: 99.60% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 99.60% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * Draws the world hub's 3D scene through scene view 1, lit by scene light
  * 3 instead of light 0: the displayed planet (and the one the carousel is

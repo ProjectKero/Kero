@@ -429,7 +429,7 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 99.79% (fuzzy) 27 (objcmp) 27 (rawdiff)
+ * @note Match: 99.79% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
  *
  * Draws the shop's panels: a 10 x 6 grid of background tiles scrolled by
  * ctx->scroll (render slot 4's sheet), the first panel's bars and frames

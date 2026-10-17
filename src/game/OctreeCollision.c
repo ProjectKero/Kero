@@ -608,7 +608,7 @@ void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **list
 /**
  * @note Address: 0x800C99F0
  * @note Size: 0x544
- * @note Match: 99.04% (fuzzy) 49 (objcmp) 49 (rawdiff)
+ * @note Match: 99.04% (fuzzy) 49 (objcmp) 49 (rawdiff) equivalent
  *
  * Returns the face of `leaf` (triangles, then quads) nearest to `point`
  * whose plane distance beats |*outDist| and whose projection of `point`
@@ -1029,7 +1029,7 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 97.98% (fuzzy) 104 (objcmp) 104 (rawdiff)
+ * @note Match: 97.98% (fuzzy) 104 (objcmp) 104 (rawdiff) equivalent
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and

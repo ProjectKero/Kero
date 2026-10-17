@@ -1114,7 +1114,7 @@ s32 CollectSweepHits(MotionSweep *sweep) {
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 99.63% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.63% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
  *
  * Draws the rainbow shot-aiming preview ribbon through the points of
  * `sweep->path`, called each frame by the three level-state updates while

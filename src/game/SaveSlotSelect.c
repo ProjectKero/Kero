@@ -1712,7 +1712,7 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
 /**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
- * @note Match: 99.34% (fuzzy) 42 (objcmp) 42 (rawdiff)
+ * @note Match: 99.34% (fuzzy) 42 (objcmp) 42 (rawdiff) equivalent
  *
  * Draws the save slot select screen: a vertical gradient over the whole
  * screen, the scrolling tiled background, the four slots

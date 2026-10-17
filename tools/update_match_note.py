@@ -44,7 +44,8 @@ def load_fn_table(report_path='build/GKREB2/report.json'):
 def format_note(pct, path, name):
     """The same `@note Match:` format sync_match_percentages.py writes:
     `100%`, or `N% (fuzzy) X (objcmp) Y (rawdiff)` measured from the unit's
-    retail and source objects."""
+    retail and source objects, with a trailing `equivalent` when
+    asm_equiv.py proves the function behaves like retail."""
     if pct is None:
         return None
     obj_o, src_o = sync.unit_o_paths(path)
@@ -52,7 +53,8 @@ def format_note(pct, path, name):
         return f'{pct:.2f}% (fuzzy)'
     _identical, diffs = elfutil.raw_bytes_match(obj_o, src_o, name)
     code = [d for d in diffs if not d[1].startswith('relocation differs')]
-    return sync.format_match(pct, len(diffs) if code else 0, len(diffs))
+    equivalent = bool(diffs) and sync.asm_equiv.verdict(obj_o, src_o, name) in ('EQUIVALENT', 'IDENTICAL')
+    return sync.format_match(pct, len(diffs) if code else 0, len(diffs), equivalent)
 
 
 def find_doc_comment_files(name):

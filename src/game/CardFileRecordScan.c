@@ -26,7 +26,7 @@
  * addresses and fileNo/diskId/record trade registers).
  *
  * NonMatching: register numbering only (the record cursor and base pointers trade r24/r25/r27).
- * @note Match: 98.65% (fuzzy) 85 (objcmp) 85 (rawdiff)
+ * @note Match: 98.65% (fuzzy) 85 (objcmp) 85 (rawdiff) equivalent
  */
 s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
     CARDFileInfo fileInfo;

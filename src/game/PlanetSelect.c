@@ -625,7 +625,7 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
 /**
  * @note Address: 0x80083E94
  * @note Size: 0x3CC
- * @note Match: 99.57% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 99.57% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * Draws this screen's 3D scene through scene view 1, DrawWorldHubScene's
  * twin (the two screens share their planet carousel): the selected planet

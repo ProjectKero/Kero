@@ -101,7 +101,7 @@ void SetClodField25(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
- * @note Match: 99.14% (fuzzy) 16 (objcmp) 16 (rawdiff)
+ * @note Match: 99.14% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
  *
  * State 0 of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
  * of the trigger while the player stands (state 6, not hurt). Within one unit

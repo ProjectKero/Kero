@@ -378,7 +378,7 @@ s32 StartNewGameSetup(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 99.74% (fuzzy) 16 (objcmp) 16 (rawdiff)
+ * @note Match: 99.74% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * LevelState's InitLevelState: allocates and zeroes the SAME

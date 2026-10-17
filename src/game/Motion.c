@@ -277,7 +277,7 @@ void InitScrollMotion(Actor *node, f32 speedU, f32 speedV) {
 /**
  * @note Address: 0x80031FD0
  * @note Size: 0x178
- * @note Match: 99.31% (fuzzy) 13 (objcmp) 13 (rawdiff)
+ * @note Match: 99.31% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
  *
  * Kind 15 of UpdateMotionNode: scrolls the texture coordinates of a shape.
  * Each step shifts every (u, v) pair of the shape's first primitive by the

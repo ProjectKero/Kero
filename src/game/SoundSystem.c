@@ -387,7 +387,7 @@ void PreloadMusicFile(s32 value) {
 /**
  * @note Address: 0x800CD9C0
  * @note Size: 0x68
- * @note Match: 96.92% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 96.92% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Address-contiguous with RequestMusicStreamStart (0x800CDA2C) - sets a new music-stream volume-ramp target. Converts
  * `durationMs` to a frame count at 30 fps (`durationMs * 30 / 1000`);

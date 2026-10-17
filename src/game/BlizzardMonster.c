@@ -554,7 +554,7 @@ void ResumeBlizzardMonster(Actor *actor) {
 /**
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
- * @note Match: 97.01% (fuzzy) 75 (objcmp) 75 (rawdiff)
+ * @note Match: 97.01% (fuzzy) 75 (objcmp) 75 (rawdiff) equivalent
  *
  * State 0 of the Blizzard Monster: waits for the player (in one of its
  * states 9-29) to come within a cone that widens with the player's height
@@ -803,7 +803,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 97.44% (fuzzy) 75 (objcmp) 75 (rawdiff)
+ * @note Match: 97.44% (fuzzy) 75 (objcmp) 75 (rawdiff) equivalent
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),

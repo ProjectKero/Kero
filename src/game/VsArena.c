@@ -848,7 +848,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 /**
  * @note Address: 0x800C3A08
  * @note Size: 0x474
- * @note Match: 99.74% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 99.74% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * Draws the SELECT A CHARACTER AND FROG tab of the VS arena setup (tab 3),
  * faded by that tab's glow. The x of each slot comes from g_vsPickSlotX's
@@ -1203,7 +1203,7 @@ PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex) {
 /**
  * @note Address: 0x800C2F00
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff) equivalent
  *
  * VS Arena ENTRY screen's "previous controller/COM assignment" cursor
  * cycler - the decrement counterpart of GetNextPadSlot above. Cycles
@@ -1244,7 +1244,7 @@ s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C2E80
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff) equivalent
  *
  * VS Arena ENTRY screen's "next controller/COM assignment" cursor
  * cycler. Advances `padSlot` through 0->1->2->3->5->0->... (skipping the
@@ -1295,7 +1295,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 99.92% (fuzzy) 33 (objcmp) 33 (rawdiff)
+ * @note Match: 99.92% (fuzzy) 33 (objcmp) 33 (rawdiff) equivalent
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview

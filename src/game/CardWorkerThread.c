@@ -137,7 +137,7 @@ static inline s32 ReadCardFileByName(s32 channel, CARDStat *fileStat, void *buff
  * &sectorSize trade registers).
  *
  * NonMatching: register numbering only (the job cursor and queue pointers trade r24/r26).
- * @note Match: 99.69% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 99.69% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  */
 void *CardWorkerThreadMain(void *arg) {
     s32 arg1;

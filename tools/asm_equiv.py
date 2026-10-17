@@ -63,6 +63,9 @@ any read, a restore that cannot be followed, `bctr` without a jump table
 in the function, and hand-written system code (`sc`, `rfi`, absolute
 branches).
 
+A single-function dtk .s file carries no data, so references to pool
+constants in it cannot be compared; use the unit's object instead.
+
 Tested on this project: every byte-identical function except 24
 hand-written ones is accepted, and single-register mutations of 4,500
 matching functions were all rejected except ones that rename a write
@@ -689,7 +692,11 @@ def load_function(path, func):
                 alts.add((("name", re.sub(r"\$\d+$", "", n), ad), ty))
             return frozenset(alts)
         k = _reloc_key(r, path)
-        return frozenset([(("sym", k[0], k[2]), k[1])])
+        alts = {(("sym", k[0], k[2]), k[1])}
+        if not anon:
+            # also matches the same name defined in the other object
+            alts.add((("name", re.sub(r"\$\d+$", "", n), ad), ty))
+        return frozenset(alts)
 
     per_word, targets, tables, names = [], {}, set(), []
     for k in range(len(words)):
@@ -1393,6 +1400,27 @@ def fmt_defs(F, ds):
 
 
 # --------------------------------------------------------------------------
+
+
+def verdict(pa, pb, func):
+    """'IDENTICAL', 'EQUIVALENT', 'NOT PROVEN' or 'UNSUPPORTED' for retail
+    object `pa` against ours `pb`, with the function's prototype (or every
+    argument and result register when none is found, which is stricter)."""
+    proto = find_prototype(func)
+    in_regs, out_regs = proto if proto else (GPR_ARGS + FPR_ARGS, ["r3", "r4", "f1", "f2"])
+    try:
+        A = Func(load_function(pa, func), "A")
+        B = Func(load_function(pb, func), "B")
+        problems = compare(A, B, in_regs, out_regs, {}, False)
+    except Unsupported:
+        return "UNSUPPORTED"
+    except (ValueError, KeyError, IndexError):
+        return "NOT PROVEN"
+    if problems:
+        return "NOT PROVEN"
+    if any((ia.word ^ ib.word) & ia.rename_mask for ia, ib in zip(A.insns, B.insns)):
+        return "EQUIVALENT"
+    return "IDENTICAL"
 
 
 def unit_of(func):

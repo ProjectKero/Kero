@@ -251,7 +251,7 @@ BOOL IsBonusBubbleUnpopped(Actor *actor) {
 /**
  * @note Address: 0x800624E0
  * @note Size: 0x2BC
- * @note Match: 99.80% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 99.80% (fuzzy) 5 (objcmp) 5 (rawdiff) equivalent
  *
  * The tick of a bonus bubble. While it waits (state 0) it wobbles: unless
  * mode bit 8 is set the position, and always the scale, follow noise2 of the
@@ -555,7 +555,7 @@ void DrawBonusBubble(Actor *node, void *item) {
 /**
  * @note Address: 0x80061DAC
  * @note Size: 0x25C
- * @note Match: 99.17% (fuzzy) 24 (objcmp) 24 (rawdiff)
+ * @note Match: 99.17% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
  *
  * Draws the shape primitive `item` of `node` with separate texture
  * coordinate arrays and no vertex colors (the layout of DrawShapePrimitive's

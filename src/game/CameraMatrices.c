@@ -321,7 +321,7 @@ void *RotXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle) {
 /**
  * @note Address: 0x80141CD0
  * @note Size: 0x2D0
- * @note Match: 99.64% (fuzzy) 9 (objcmp) 9 (rawdiff)
+ * @note Match: 99.64% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
  *
  * Builds a view matrix at `eye` facing `target`: the unit forward
  * direction, `up` made perpendicular to it (falling back to the Y axis,

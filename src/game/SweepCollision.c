@@ -1423,7 +1423,7 @@ done:
 /**
  * @note Address: 0x800B5674
  * @note Size: 0x420
- * @note Match: 97.58% (fuzzy) 48 (objcmp) 48 (rawdiff)
+ * @note Match: 97.58% (fuzzy) 48 (objcmp) 48 (rawdiff) equivalent
  *
  * Right after ResolveActorSweepCollision's own driver. Walks a singly-linked list
  * of shape nodes (`arg1`, each via its own `+4` "next" field), and for
@@ -2155,7 +2155,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 99.76% (fuzzy) 9 (objcmp) 9 (rawdiff)
+ * @note Match: 99.76% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
  *
  * Tests the sweep in `rec` (transformedPoints) against one face of a mesh
  * as a circle of radius `threshold`: the sweep's start must be in front of
@@ -2503,7 +2503,7 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 t
 /**
  * @note Address: 0x800B3D4C
  * @note Size: 0x244
- * @note Match: 99.86% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
  *
  * TestSweepVsFacePlaneAndPolygon for the segment in ctx->transformedPoints
  * (TestSweepVsFaceMesh's local-space sweep): the start is tested first,
@@ -2714,7 +2714,7 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
 /**
  * @note Address: 0x800B32D0
  * @note Size: 0x498
- * @note Match: 99.06% (fuzzy) 21 (objcmp) 21 (rawdiff)
+ * @note Match: 99.06% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
  *
  * Whether the point `to`, taken `radius` thick, is inside `node`, and if so
  * moves it out along the way of least depth. `from` is where the sweep that
@@ -2805,7 +2805,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B30A0
  * @note Size: 0x230
- * @note Match: 99.86% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
  *
  * Tests the sweep from ctx->srcPoints[0] to [1] against one face of a
  * mesh: `face` is its u16 vertex count followed by indices into
@@ -2973,7 +2973,7 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeade
 /**
  * @note Address: 0x800B2AEC
  * @note Size: 0x2CC
- * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
  *
  * TestSweepVsFacePlaneAndPolygon for a mesh entry's face (the sweep in
  * ctx->transformedPoints) whose normal is not stored: it is computed from

@@ -11,6 +11,9 @@ Three metrics, in the order they appear:
 Line format after sync:
   - Perfect match:   `@note Match: 100%`
   - Partial match:   `@note Match: 95.67% (fuzzy) 142 (objcmp) 128 (rawdiff)`
+  - Partial match that `tools/asm_equiv.py` proves behaves like retail
+    (same instruction stream, registers renamed):
+                     `@note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent`
 
 The old `(fuzzy)`-only format is migrated on first run: any line that is
 not yet in the new format is rewritten.  `(instrs)`-tagged lines and
@@ -42,6 +45,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import elfutil  # noqa: E402
+import asm_equiv  # noqa: E402
 
 # Matches a doc-comment `@note Match: <anything>` immediately followed by
 # a function definition.  Group 1 = the claimed text, group 2 = fn name.
@@ -69,9 +73,10 @@ NON_FN = {'if', 'for', 'while', 'switch', 'return', 'sizeof', 'else', 'do',
 
 # New-format claim: "100%" or "N% (fuzzy) M (objcmp) K (rawdiff)"
 NEW_FMT_RE = re.compile(
-    r'(?P<pct>100%)'
+    r'(?:(?P<pct>100%)'
     r'|(?P<fz>[\d.]+%) \(fuzzy\) (?P<oc>\d+) \(objcmp\) (?P<rd>\d+) \(rawdiff\)'
-    r'|(?P<oc2>\d+) \(objcmp\) (?P<rd2>\d+) \(rawdiff\)'
+    r'|(?P<oc2>\d+) \(objcmp\) (?P<rd2>\d+) \(rawdiff\))'
+    r'(?P<eq> equivalent)?'
 )
 
 # Old-format claims (for migration)
@@ -111,8 +116,10 @@ def load_fuzzy(report_path):
 
 
 def measure_unit(src_path):
-    """Measure every function in a unit. Returns {fn: (objcmp_total, rawdiff)} or None.
-    Both counts come from one elfutil.raw_bytes_match call per function."""
+    """Measure every function in a unit. Returns {fn: (objcmp_total, rawdiff,
+    equivalent)} or None. Both counts come from one elfutil.raw_bytes_match
+    call per function; `equivalent` is asm_equiv's proof for a function that
+    still differs."""
     obj_o, src_o = unit_o_paths(src_path)
     if not os.path.exists(obj_o) or not os.path.exists(src_o):
         return None
@@ -128,7 +135,8 @@ def measure_unit(src_path):
         # objcmp ignores a function whose only differences are relocation
         # names (a pooled constant the unit doesn't own yet); rawdiff counts them.
         code = [d for d in diffs if not d[1].startswith("relocation differs")]
-        result[name] = (len(diffs) if code else 0, len(diffs))
+        equivalent = bool(diffs) and asm_equiv.verdict(obj_o, src_o, name) in ("EQUIVALENT", "IDENTICAL")
+        result[name] = (len(diffs) if code else 0, len(diffs), equivalent)
     return result
 
 
@@ -136,15 +144,17 @@ def _measure_entry(path):
     return path, measure_unit(path)
 
 
-def format_match(fuzzy, objcmp_total, rawdiff):
-    """Format the @note Match: value with all three metrics."""
+def format_match(fuzzy, objcmp_total, rawdiff, equivalent=False):
+    """Format the @note Match: value with all three metrics, plus
+    `equivalent` when asm_equiv proves the function behaves like retail."""
     if rawdiff is None:
         return None
     if objcmp_total == 0 and rawdiff == 0:
         return '100%'
+    eq = ' equivalent' if equivalent else ''
     if fuzzy is not None:
-        return f'{fuzzy:.2f}% (fuzzy) {objcmp_total} (objcmp) {rawdiff} (rawdiff)'
-    return f'{objcmp_total} (objcmp) {rawdiff} (rawdiff)'
+        return f'{fuzzy:.2f}% (fuzzy) {objcmp_total} (objcmp) {rawdiff} (rawdiff){eq}'
+    return f'{objcmp_total} (objcmp) {rawdiff} (rawdiff){eq}'
 
 
 def parse_claim(claimed_str):
@@ -154,18 +164,19 @@ def parse_claim(claimed_str):
     claimed = claimed_str.strip()
     m = NEW_FMT_RE.fullmatch(claimed)
     if m:
+        eq = bool(m.group('eq'))
         if m.group('pct'):
-            return ('new', 100.0, 0, 0)
+            return ('new', 100.0, 0, 0, eq)
         if m.group('fz'):
-            return ('new', float(m.group('fz').rstrip('%')), int(m.group('oc')), int(m.group('rd')))
-        return ('new2', None, int(m.group('oc2')), int(m.group('rd2')))
+            return ('new', float(m.group('fz').rstrip('%')), int(m.group('oc')), int(m.group('rd')), eq)
+        return ('new2', None, int(m.group('oc2')), int(m.group('rd2')), eq)
     m = OLD_FUZZY_RE.fullmatch(claimed)
     if m:
-        return ('old_fuzzy', float(m.group(1)), None, None)
+        return ('old_fuzzy', float(m.group(1)), None, None, False)
     m = OLD_PCT_RE.fullmatch(claimed)
     if m:
-        return ('old_pct', float(m.group(1)), None, None)
-    return ('other', None, None, None)
+        return ('old_pct', float(m.group(1)), None, None, False)
+    return ('other', None, None, None, False)
 
 
 def scan_file(path, measured_cache, fuzzy_map, threshold):
@@ -175,7 +186,7 @@ def scan_file(path, measured_cache, fuzzy_map, threshold):
     for m in CLAIM_RE.finditer(text):
         claimed_str = m.group(1)
         fn = m.group(2)
-        kind, c_fz, c_oc, c_rd = parse_claim(claimed_str)
+        kind, c_fz, c_oc, c_rd, c_eq = parse_claim(claimed_str)
         if kind == 'other':
             continue  # (instrs) or free-text: leave alone
 
@@ -186,19 +197,20 @@ def scan_file(path, measured_cache, fuzzy_map, threshold):
         vals = measured.get(fn)
         if vals is None:
             continue
-        a_oc, a_rd = vals
+        a_oc, a_rd, a_eq = vals
         a_fz = fuzzy_map.get(fn)
-        new_str = format_match(a_fz, a_oc, a_rd)
+        new_str = format_match(a_fz, a_oc, a_rd, a_eq)
         if new_str is None:
             continue
 
-        # Decide if the claim is stale by comparing byte counts.
-        # The fuzzy % is a derived value; the byte counts are ground truth.
+        # Decide if the claim is stale by comparing byte counts and the
+        # equivalence proof. The fuzzy % is a derived value; the byte counts
+        # are ground truth.
         if kind == 'new':
-            if c_oc == a_oc and c_rd == a_rd:
+            if c_oc == a_oc and c_rd == a_rd and c_eq == a_eq:
                 continue  # byte counts unchanged (fuzzy may differ, but bytes are truth)
         elif kind == 'new2':
-            if c_oc == a_oc and c_rd == a_rd and a_fz is None:
+            if c_oc == a_oc and c_rd == a_rd and c_eq == a_eq and a_fz is None:
                 continue  # 2-part, no fuzzy available: already correct
         # else: old format or new2-with-fuzzy-available: always migrate
 
@@ -256,9 +268,9 @@ def find_missing_match(path, measured_cache, fuzzy_map):
         vals = measured.get(fn)
         if vals is None:
             continue
-        a_oc, a_rd = vals
+        a_oc, a_rd, a_eq = vals
         a_fz = fuzzy_map.get(fn)
-        new_str = format_match(a_fz, a_oc, a_rd)
+        new_str = format_match(a_fz, a_oc, a_rd, a_eq)
         if new_str is None:
             continue
 

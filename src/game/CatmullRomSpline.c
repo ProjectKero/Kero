@@ -68,7 +68,7 @@ f32 GetHermiteWeight01(f32 t) {
 /**
  * @note Address: 0x801433B4
  * @note Size: 0x1A4
- * @note Match: 98.57% (fuzzy) 20 (objcmp) 20 (rawdiff)
+ * @note Match: 98.57% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
  *
  * A real 4-argument `(count, points, out, t) -> out` looping
  * Catmull-Rom spline sample: splits `t` into a whole segment index and

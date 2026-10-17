@@ -264,7 +264,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 99.75% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 99.75% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it

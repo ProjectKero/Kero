@@ -984,7 +984,7 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x80070978
  * @note Size: 0x3F0
- * @note Match: 97.26% (fuzzy) 73 (objcmp) 73 (rawdiff)
+ * @note Match: 97.26% (fuzzy) 73 (objcmp) 73 (rawdiff) equivalent
  *
  * Results phase 3: reveals each player's time one digit column at a time,
  * every half second (0.5f), each column rolling up from blank to its
@@ -1539,7 +1539,7 @@ s32 GetResultsValue(s32 arg) {
 /**
  * @note Address: 0x8006FA00
  * @note Size: 0x168
- * @note Match: 99.50% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Finds the player with the best (largest) time among the level's players,
  * stores it in the results screen (`bestTimePlayer`) and returns it, or returns -1

@@ -1312,7 +1312,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 99.92% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 99.92% (fuzzy) 7 (objcmp) 7 (rawdiff) equivalent
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
