@@ -1,3 +1,4 @@
 # Subjects of patches replaced by later ones; tools/apply_permuter_patches.py
 # reverts them in a clone that already has them.
 Kero-local patch: reject mutations that add a maybe-uninitialized local
+Kero-local patch: keep static function definitions

@@ -2,7 +2,7 @@
 
 - Reduce it to one function: every non-inline top-level function definition
   other than the target becomes a prototype. Inline helpers (including the
-  PERM_IGNORE-wrapped asm ones) and the `static` functions the target calls
+  PERM_IGNORE-wrapped asm ones) and the same-file functions the target calls
   (directly or through each other) stay, since the target may inline them.
 - Rewrite each declaration that uses MWCC-only syntax (`__declspec(...)`,
   `AT_ADDRESS(...)`) as `PERM_IGNORE(real) PERM_PRETEND(plain)`: the
@@ -61,16 +61,17 @@ def top_level_functions(text):
 
 def reduce(text, target):
     """Turn every function definition into a prototype except the target,
-    inline helpers, and the `static` functions the target reaches (MWCC
-    inlines a static function into its callers on its own)."""
+    inline helpers, and the functions the target reaches. MWCC's deferred
+    inlining (-inline auto,deferred) inlines any function defined in the
+    file, not only static ones."""
     funcs = top_level_functions(text)
-    statics = {f[0]: f for f in funcs if f[0] and re.search(r"\bstatic\b", f[4])}
+    callees = {f[0]: f for f in funcs if f[0]}
     keep = {target}
     work = [f for f in funcs if f[0] == target]
     while work:
         _, _, body_start, body_end, _ = work.pop()
         body = text[body_start:body_end]
-        for name, f in statics.items():
+        for name, f in callees.items():
             if name not in keep and re.search(r"\b%s\s*\(" % re.escape(name), body):
                 keep.add(name)
                 work.append(f)

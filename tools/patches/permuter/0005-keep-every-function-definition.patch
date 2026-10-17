@@ -1,0 +1,46 @@
+From f352592d038eb6dd397653bff2940230e186cc7e Mon Sep 17 00:00:00 2001
+From: Project Kero <projectkero@protonmail.com>
+Date: Sat, 17 Oct 2026 23:23:00 +0000
+Subject: [PATCH] Kero-local patch: keep every function definition
+
+extract_fn turned every function except the target into a prototype,
+keeping only inline helpers (and, with the earlier Kero patch, static
+functions). MWCC's deferred inlining (-inline auto,deferred) inlines any
+function defined in the file, so a non-static helper like SetTexObj in
+game/RenderPipeline lost its body and every candidate called it instead
+of inlining it: the scaffold no longer reproduced the real build.
+Definitions now stay as written; tools/permuter_reduce.py already cuts
+base.c down to the functions the target can reach.
+---
+ src/ast_util.py | 14 ++++++--------
+ 1 file changed, 6 insertions(+), 8 deletions(-)
+
+diff --git a/src/ast_util.py b/src/ast_util.py
+index 2431205..7d16464 100644
+--- a/src/ast_util.py
++++ b/src/ast_util.py
+@@ -105,15 +105,13 @@ class PatchedCGenerator(c_generator.CGenerator):
+ 
+ def extract_fn(ast: ca.FileAST, fn_name: str) -> Tuple[ca.FuncDef, int]:
+     ret = []
++    # Every other definition stays as written. MWCC's deferred inlining
++    # (-inline auto,deferred) inlines any function defined in the file, not
++    # only static or inline ones, so stripping a body changes the target's
++    # code. base.c holds only the functions the target can reach.
+     for i, node in enumerate(ast.ext):
+-        if isinstance(node, ca.FuncDef):
+-            if node.decl.name == fn_name:
+-                ret.append((node, i))
+-            elif "inline" not in node.decl.funcspec:
+-                node = node.decl
+-                ast.ext[i] = node
+-        if isinstance(node, ca.Decl) and isinstance(node.type, ca.FuncDecl):
+-            node.storage = [st for st in node.storage if st != "static"]
++        if isinstance(node, ca.FuncDef) and node.decl.name == fn_name:
++            ret.append((node, i))
+     if len(ret) == 0:
+         raise CandidateConstructionFailure(f"Function {fn_name} not found in base.c.")
+     if len(ret) > 1:
+-- 
+2.43.0
+

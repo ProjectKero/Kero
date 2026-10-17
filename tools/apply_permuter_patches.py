@@ -6,7 +6,8 @@ https://github.com/simonlindholm/decomp-permuter (gitignored - see
 of upstream main in tools/patches/permuter/: an opt-in
 population/evolutionary search mode, undefining MinGW cpp's built-in
 __declspec(x) -> __attribute__((x)) macro, which MWCC rejects, keeping
-`static` function definitions (MWCC inlines them into the target), and
+every function definition (MWCC's deferred inlining inlines any of them
+into the target), and
 scoring as a compile error any candidate good enough to output that adds
 a local which can be read before it is assigned (never landable).
 No include-path patch is needed - tools/permuter_new.py generates base.c
