@@ -244,7 +244,7 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
- * @note Match: 99.26% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 99.80% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
@@ -288,21 +288,21 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
  * through a subtract loop, which MWCC compiles to a divwu trip count and an
  * 8x unrolled increment; there is no division in the source.
  *
- * NonMatching: retail stores g_gameSettings.optionFlags between the
- * two volume bytes; no statement order or chained form reproduces it.
- * The settings block is scheduled twice: before register allocation, and
- * again after, because merging the reset stores into the prologue block
- * clears the block's scheduled flag. Retail's order is stable under the
- * second pass but ours is not, so the gap is in what the first pass emits,
- * which depends on which settings stores the scheduler orders against
- * each other. A two-hour permuter run over the reset and settings stores
- * found nothing below its starting score. The only form found that puts
- * `li r0, 0` in the `srwi` cycle as retail does is a u8 local, which adds a
- * `clrlwi`; store order, a sound-mode local, pointer stores and field types
- * leave the first byte store there instead.
+ * NonMatching: retail's settings-store order (bgm, optionFlags, se,
+ * controllerLayout, with `li r0, 0` scheduled into the `srwi` cycle) is
+ * reproduced only when optionFlags is a u16 local assigned the sound-mode
+ * bool and then compound-assigned `+= 4`; every other spelling (chained
+ * stores, `(x != 0) + 4`, s16/s32/u8 locals, a sound-mode local, pointer
+ * stores) schedules the first byte store there instead or adds a
+ * `clrlwi`. What remains is a pure register rotation: retail colors the
+ * flags r5, the settings base r3 and the volume constant r4, while we get
+ * r3/r4/r5. Declaration order, a separate sound-mode local, and routing
+ * the block (or just the flags) through a one-call-site static helper
+ * all keep the same rotation. tools/asm_equiv.py proves the two
+ * equivalent.
  */
 void MainLoop(void) {
-    s16 optionFlags;
+    u16 optionFlags;
     s32 elapsed;
     s32 accumTicks;
     PadSlot* padStatus;
@@ -311,9 +311,11 @@ void MainLoop(void) {
     g_resetButtonPressed = FALSE;
     g_resetHandled = FALSE;
 
-    optionFlags = (OSGetSoundMode() != 0) + 4;
-    g_gameSettings.bgmVolume = g_gameSettings.seVolume = 3;
+    optionFlags = OSGetSoundMode() != 0;
+    optionFlags += 4;
+    g_gameSettings.bgmVolume = 3;
     g_gameSettings.optionFlags = optionFlags;
+    g_gameSettings.seVolume = 3;
     g_gameSettings.controllerLayout = 0;
     ResetLanguageToDefault();
 
