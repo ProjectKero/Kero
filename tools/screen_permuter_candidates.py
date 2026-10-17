@@ -77,7 +77,7 @@ def screen(work_dir, target):
         for i, line in enumerate(lines):
             if re.match(r'^\s*return\b[^;]*;\s*$', line):
                 nxt = next((l.strip() for l in lines[i + 1:] if l.strip()), '')
-                if nxt and nxt[0] not in '}' and not re.match(r'(case\b|default\b)', nxt):
+                if nxt and nxt[0] not in '}' and not re.match(r'(case\b|default\b|else\b)', nxt):
                     flags.append('unreachable-after-return: %r' % nxt)
                     break
         cand_target = cand_defs.get(target)
