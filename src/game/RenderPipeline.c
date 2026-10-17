@@ -380,10 +380,14 @@ static inline void AllocFrameBuffers(RenderState *rs, u32 size) {
  * function in it with an uninitialised read. */
 #pragma warn_uninitializedvar off
 
+static inline GXRenderModeObj *RenderModeOf(RenderState *rs) {
+    return &rs->renderMode;
+}
+
 /**
  * @note Address: 0x80134584
  * @note Size: 0x544
- * @note Match: 99.33% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 99.41% (fuzzy) 2 (objcmp) 2 (rawdiff)
  *
  * One-shot GX/VI video init, guarded by g_videoInitialized. Allocates the GP FIFO, picks the SDK render mode for
  * the TV format (PAL/EURGB60 use a copy of GXPal528IntDf cut to a 480-line
@@ -447,7 +451,7 @@ void RenderEngine_init(void) {
     rm = &g_renderState.renderMode;
     GXAdjustForOverscan(srcMode, rm, 0, 0);
     g_renderState.xfbCount = 2;
-    mode = &rs->renderMode;
+    mode = RenderModeOf(rs);
 
     fbSize = ((rs->renderMode.fbWidth + 0xF) & 0xFFF0) * rs->renderMode.xfbHeight * 2;
     AllocFrameBuffers(rs, fbSize);
