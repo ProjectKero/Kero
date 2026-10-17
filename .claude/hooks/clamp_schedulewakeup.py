@@ -21,7 +21,7 @@ through untouched (no output).
 import json
 import sys
 
-MAX_DELAY_SECONDS = 180
+MAX_DELAY_SECONDS = 1800
 
 REMINDER = (
     "delaySeconds clamped to {cap}s (requested {requested}s). Before "
