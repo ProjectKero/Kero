@@ -226,6 +226,12 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
  * versions of them: the hue of the first (mode 1), the second (mode 2) or
  * both (mode 3) steps a count-th of the way round the color wheel from one
  * particle to the next.
+ *
+ * NonMatching: in mode 2 retail loads pool->color before materializing the
+ * quantize scale's address; ours does it the other way round. Copying
+ * colorA before PsLoadPair, through a local, or with plain QuantizeColor4f
+ * (which loads the scale between the two color halves, unlike retail) does
+ * not reproduce it.
  */
 void BuildNoisePool(Actor *owner, s32 index, void *params) {
     NoisePoolParams *p = (NoisePoolParams *) params;
