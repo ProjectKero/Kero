@@ -127,7 +127,7 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target);
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 98.78% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 99.59% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs
@@ -189,7 +189,9 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target);
  * Every path ends with the shared tail:
  * `AdvanceAnimTimerAndEvaluate(extra->0x50, a->0x4)`.
  *
- * NonMatching: `a` and the player take each other's saved registers.
+ * Declaring `target` before `ownerExtra` puts `a` in retail's r30.
+ *
+ * NonMatching: the player and ownerExtra still trade r28/r29.
  */
 void TickFrozo(void *a, Actor *self) {
     FrozoExtraData *extra = self->extraData;
@@ -197,8 +199,8 @@ void TickFrozo(void *a, Actor *self) {
 
     switch (state) {
     case 0: {
-        RenderSlotExtraData *ownerExtra;
         Actor *target;
+        RenderSlotExtraData *ownerExtra;
 
         extra->timer += ((Scene *) a)->frameDt;
         if (extra->timer > 1.0f) {
@@ -304,10 +306,12 @@ void TickFrozo(void *a, Actor *self) {
  * A plain static defined after TickFrozo, as retail's pool shows: MWCC
  * compiles it before TickFrozo (deferred functions go in reverse), so
  * 56.25f is pooled ahead of TickFrozo's 1.0f, then inlines it into
- * TickFrozo; the linker strips the unused out-of-line copy. */
+ * TickFrozo; the linker strips the unused out-of-line copy. The distance
+ * test is computed in place in dx, as retail's register reuse shows. */
 static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
     FrozoExtraData *extra = frozo->extraData;
     RenderSlotExtraData *targetExtra = target->extraData;
+    f32 dx;
     f32 dz;
 
     if (targetExtra->flags & 0x80) {
@@ -317,8 +321,13 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
         return 0;
     }
     if (targetExtra->pose == 6) {
-        dz = target->pos.z - extra->grabPoint.z;
-        if ((target->pos.x - extra->grabPoint.x) * (target->pos.x - extra->grabPoint.x) + dz * dz <= 56.25f) {
+        dx = target->pos.x;
+        dz = target->pos.z;
+        dx -= extra->grabPoint.x;
+        dz -= extra->grabPoint.z;
+        dx *= dx;
+        dx += dz * dz;
+        if (dx <= 56.25f) {
             PlayUISound(0xea);
             SwitchAnimChannel(extra->model, 4);
             extra->target = target;

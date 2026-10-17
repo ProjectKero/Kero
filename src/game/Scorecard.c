@@ -126,7 +126,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 99.59% (fuzzy) 54 (objcmp) 54 (rawdiff)
+ * @note Match: 99.66% (fuzzy) 28 (objcmp) 28 (rawdiff) equivalent
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `ScorecardState`'s
@@ -209,8 +209,11 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * `SetScreenFadeOverlayEasingType`) plus an ambient sound channel (`SetAmbientSoundChannel`)
  * for the scorecard's own fade-in.
  *
- * NonMatching: register allocation in the ranking's selection scan and digit
- * loop (retail keeps the best score in a volatile register).
+ * NonMatching: volatile register numbering only in the ranking
+ * loop (retail has pos/bestVal/prevBest/rank in r6/r7/r8/r9, ours
+ * r8/r9/r6/r7). The scan's chained reset zeroes bestIdx before bestVal, and the
+ * sprite rest positions store `current` before `target`, as retail. Tried
+ * without gain: every order of the ranking's declarations.
  */
 void InitScorecardState(void) {
     ScorecardSprite *s;
@@ -332,7 +335,7 @@ void InitScorecardState(void) {
             u32 bestVal;
             u32 digitCount;
 
-            for (p = bestIdx = bestVal = 0; p < playerCount; p++) {
+            for (p = bestVal = bestIdx = 0; p < playerCount; p++) {
                 if (!used[p]) {
                     s32 val = *(u32 *) &g_levelTransitionParams.players[p].score;
 
@@ -384,18 +387,18 @@ void InitScorecardState(void) {
         s->x.rate = s->y.rate = s->size.rate = zeroFloat;
     }
 
-    ctx->sprites[4].x.target = ctx->sprites[4].x.current = 320.0f;
-    ctx->sprites[4].y.target = ctx->sprites[4].y.current = 600.0f;
-    ctx->sprites[4].size.target = ctx->sprites[4].size.current = 2.0f;
-    ctx->sprites[5].x.target = ctx->sprites[5].x.current = 640.0f;
-    ctx->sprites[5].y.target = ctx->sprites[5].y.current = 600.0f;
-    ctx->sprites[6].x.target = ctx->sprites[6].x.current = zeroFloat;
-    ctx->sprites[6].y.target = ctx->sprites[6].y.current = 600.0f;
-    ctx->sprites[7].x.target = ctx->sprites[7].x.current = 700.0f;
-    ctx->sprites[7].y.target = ctx->sprites[7].y.current = 256.0f;
-    ctx->sprites[8].x.target = ctx->sprites[8].x.current = 320.0f;
-    ctx->sprites[8].y.target = ctx->sprites[8].y.current = 403.0f;
-    ctx->sprites[8].size.target = ctx->sprites[8].size.current = zeroFloat;
+    ctx->sprites[4].x.current = ctx->sprites[4].x.target = 320.0f;
+    ctx->sprites[4].y.current = ctx->sprites[4].y.target = 600.0f;
+    ctx->sprites[4].size.current = ctx->sprites[4].size.target = 2.0f;
+    ctx->sprites[5].x.current = ctx->sprites[5].x.target = 640.0f;
+    ctx->sprites[5].y.current = ctx->sprites[5].y.target = 600.0f;
+    ctx->sprites[6].x.current = ctx->sprites[6].x.target = zeroFloat;
+    ctx->sprites[6].y.current = ctx->sprites[6].y.target = 600.0f;
+    ctx->sprites[7].x.current = ctx->sprites[7].x.target = 700.0f;
+    ctx->sprites[7].y.current = ctx->sprites[7].y.target = 256.0f;
+    ctx->sprites[8].x.current = ctx->sprites[8].x.target = 320.0f;
+    ctx->sprites[8].y.current = ctx->sprites[8].y.target = 403.0f;
+    ctx->sprites[8].size.current = ctx->sprites[8].size.target = zeroFloat;
 
     {
         SceneView *view = ((Scene *) scene)->activeView;

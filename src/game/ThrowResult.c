@@ -184,7 +184,7 @@ static inline PlayerState *GetActivePlayerState(void) {
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
- * @note Match: 98.86% (fuzzy) 104 (objcmp) 104 (rawdiff)
+ * @note Match: 99.37% (fuzzy) 209 (objcmp) 209 (rawdiff)
  *
  * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
@@ -195,15 +195,16 @@ static inline PlayerState *GetActivePlayerState(void) {
  * 0 otherwise; the two kinds differ in the position and size of the top
  * widgets.
  *
- * Residual: the zero stored into the fade alphas is its own register here,
- * where retail reuses the loop counter's.
+ * NonMatching: the zero stored into the fade alphas is its own register here
+ * (one extra `li`), where retail reuses the loop counter's. Setting `i` before
+ * the fades, a loop over the fades and declaration order do not change it.
  */
 void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
     ApproachValue *slot;
     s32 i;
     f32 x;
 
-    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
+    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
         sub->layoutKind = 1;
         x = 211.0f + (sub->field00C * 0x43);
         sub->slots[8][0].target = x;
@@ -967,10 +968,9 @@ void DrawSplitFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
 /**
  * @note Address: 0x8006C144
  * @note Size: 0x3AC
- * @note Match: 98.17% (fuzzy) 34 (objcmp) 34 (rawdiff)
+ * @note Match: 100%
  *
- * A byte-identical copy of DrawWindowFrame; the other table entry. Its
- * locals match DrawWindowFrame's (rawdiff 54 -> 34, fuzzy 98.62% -> 98.17%).
+ * A byte-identical copy of DrawWindowFrame; the other table entry.
  */
 void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
@@ -984,27 +984,27 @@ void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f
     s32 x3;
     s32 x2;
     f32 edge;
+    f32 width = 440.0f;
+    f32 height = 128.0f;
 
     x = pos[0];
     y = pos[4];
     SetTexturedQuadState(1);
-    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (((x + 0xA) + 440.0f) - 21.0f),
-                      (((y + 0x31) + 128.0f) - 58.0f));
+    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (((x + 0xA) + width) - 21.0f),
+                      (((y + 0x31) + height) - 58.0f));
     x2 = x + 0x40;
-    y2 = y + 0x40;
-    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (((x2 + 440.0f) - 64.0f) - 32.0f), y2);
-    edge = (x + 440.0f) - 32.0f;
+    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (((x2 + width) - 64.0f) - 32.0f), y2 = y + 0x40);
+    edge = (x + width) - 32.0f;
     left = edge;
     right = (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
-    lower = ((((y + 0x40) + 128.0f) - 64.0f) - 32.0f);
-    DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
-    edge = (y + 128.0f) - 32.0f;
+    DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower = ((((y + 0x40) + height) - 64.0f) - 32.0f));
+    edge = (y + height) - 32.0f;
     top = edge;
     bottom = (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[4], 1, left, top, right, bottom);
     x3 = x + 0x20;
-    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (((x3 + 440.0f) - 32.0f) - 32.0f), bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (((x3 + width) - 32.0f) - 32.0f), bottom);
     DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
     DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
@@ -1017,16 +1017,17 @@ void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f
 /**
  * @note Address: 0x8006BD98
  * @note Size: 0x3AC
- * @note Match: 98.17% (fuzzy) 34 (objcmp) 34 (rawdiff)
+ * @note Match: 100%
  *
  * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
  * fade value (+0x94C, 0 to 1) is not zero, the tinted overlay on top of them.
  * A table entry; the window object's other fields are not known yet.
  *
- * Residual: register numbering and the scheduling of the edge
- * conversions. Declaring every local s32 in this order took rawdiff from
- * 54 to 34 while the fuzzy percentage fell from 98.62% to 98.17%.
+ * The frame size is in float locals: written as literals, MWCC puts the
+ * constant first in each `x + width` and the float registers come out
+ * swapped. `y2` and `lower` are assigned inside the call arguments, which
+ * is what places their adds where retail has them.
  */
 void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
@@ -1040,27 +1041,27 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     s32 x3;
     s32 x2;
     f32 edge;
+    f32 width = 440.0f;
+    f32 height = 128.0f;
 
     x = pos[0];
     y = pos[4];
     SetTexturedQuadState(1);
-    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (((x + 0xA) + 440.0f) - 21.0f),
-                      (((y + 0x31) + 128.0f) - 58.0f));
+    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (((x + 0xA) + width) - 21.0f),
+                      (((y + 0x31) + height) - 58.0f));
     x2 = x + 0x40;
-    y2 = y + 0x40;
-    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (((x2 + 440.0f) - 64.0f) - 32.0f), y2);
-    edge = (x + 440.0f) - 32.0f;
+    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (((x2 + width) - 64.0f) - 32.0f), y2 = y + 0x40);
+    edge = (x + width) - 32.0f;
     left = edge;
     right = (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
-    lower = ((((y + 0x40) + 128.0f) - 64.0f) - 32.0f);
-    DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
-    edge = (y + 128.0f) - 32.0f;
+    DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower = ((((y + 0x40) + height) - 64.0f) - 32.0f));
+    edge = (y + height) - 32.0f;
     top = edge;
     bottom = (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[4], 1, left, top, right, bottom);
     x3 = x + 0x20;
-    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (((x3 + 440.0f) - 32.0f) - 32.0f), bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (((x3 + width) - 32.0f) - 32.0f), bottom);
     DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
     DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);

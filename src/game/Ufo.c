@@ -52,6 +52,15 @@ static inline void SetGlowAlpha(GXColor *color, s32 alpha) {
     *(u32 *) color = (color->r << 24) | ((u8) color->g << 16) | (color->b << 8) | (u8) alpha;
 }
 
+/* Sets the alpha of a colour to `fraction` of `maxAlpha`. The packed rgb is
+ * built into its own local before the alpha is or'ed in, as in retail. */
+static inline void FadeGlowAlpha(GXColor *color, u8 maxAlpha, f32 fraction) {
+    s32 alpha = maxAlpha * fraction;
+    u32 rgb = (color->r << 24) | ((u8) color->g << 16) | (color->b << 8);
+
+    *(u32 *) color = rgb | (u8) alpha;
+}
+
 /* Starts event `index` of the actor's script, if it has one. */
 static inline void FireUfoEvent(Actor *actor, s32 index) {
     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -539,7 +548,7 @@ void SetUfoFrontEffect(Actor *actor, s32 value) {
 /**
  * @note Address: 0x800788B4
  * @note Size: 0x38C
- * @note Match: 97.05% (fuzzy) 48 (objcmp) 48 (rawdiff)
+ * @note Match: 100%
  *
  * Tick callback of a code 0x3D actor, a coloured glow round the child (+0x30)
  * of the actor it follows. It is drawn at a fixed scale (1.5 by 1.0 by 1.5, the
@@ -550,9 +559,6 @@ void SetUfoFrontEffect(Actor *actor, s32 value) {
  * while, it is put on the child's position, and that child's own extra data, if
  * it has any, has its position moved to 2.7 units from the child away from the
  * camera.
- *
- * NonMatching: register numbering around the packed-colour builds (the f32 -> u8
- * alpha path takes r0 for the 0x43300000 high word).
  */
 void TickUfoBeam(Scene *scene, Actor *actor) {
     UfoBeamExtraData *extra = actor->extraData;
@@ -575,8 +581,8 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
         } else {
             f32 fraction = extra->timer / 0.5f;
 
-            SetGlowAlpha(&extra->colorA, (extra->maxAlpha * fraction));
-            SetGlowAlpha(&extra->colorB, (extra->maxAlpha * fraction));
+            FadeGlowAlpha(&extra->colorA, extra->maxAlpha, fraction);
+            FadeGlowAlpha(&extra->colorB, extra->maxAlpha, fraction);
             actor->scale.y = fraction;
         }
         break;
@@ -593,8 +599,8 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
         } else {
             f32 fraction = 1.0f - extra->timer / 0.5f;
 
-            SetGlowAlpha(&extra->colorA, (extra->maxAlpha * fraction));
-            SetGlowAlpha(&extra->colorB, (extra->maxAlpha * fraction));
+            FadeGlowAlpha(&extra->colorA, extra->maxAlpha, fraction);
+            FadeGlowAlpha(&extra->colorB, extra->maxAlpha, fraction);
         }
         break;
     case 3:

@@ -1919,9 +1919,12 @@ void BindTextRenderState(void) {
  * pass the text's centre). `unused` is passed by every caller but never
  * read.
  *
- * NonMatching: the stack layout - retail puts the quad at 0x10 and the
- * glyph params at 0x20, ours has the params first; no declaration order
- * or quad type changes it.
+ * NonMatching: the stack layout - retail has an unreferenced 4-byte slot at
+ * 0xc, the quad at 0x10 (x0 first) and the glyph params at 0x20, and one
+ * int-to-float temporary where ours has two. Declaring the params before an
+ * {x0, y0, x1, y1} quad gets the relative order but not the 0xc slot. Tried
+ * without gain: every order of the four stack locals with either quad field
+ * order, two f32[2] corners, an extra unused local (gets no slot).
  *
  * The floats come first, as for DrawText: retail's callers evaluate them
  * before the other arguments (the registers are the same in either order).

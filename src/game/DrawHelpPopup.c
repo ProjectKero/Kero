@@ -65,7 +65,7 @@ TexturedRect g_helpPopupRowRects[5] = {
 /**
  * @note Address: 0x800BF94C
  * @note Size: 0x2C8
- * @note Match: 98.09% (fuzzy) 46 (objcmp) 46 (rawdiff)
+ * @note Match: 98.37% (fuzzy) 46 (objcmp) 46 (rawdiff) equivalent
  *
  * The help popup's pad handler (its callback's op 2), in place of
  * UpdatePadTriggerPopupRecord's own handling. Wraps `elapsed` into
@@ -77,9 +77,13 @@ TexturedRect g_helpPopupRowRects[5] = {
  * the highlighted item's id, playing sound 0x178 if the popup closes once
  * answered and 0x179 otherwise. Always returns 1, so the default handling never runs.
  *
- * NonMatching: register numbering only. Retail holds the item count in r5
- * and the highlighted index in r7, and keeps `index + 1` in its own
- * register through the scroll step.
+ * `next` keeps `index + 1` in its own register through the scroll step, as
+ * retail does.
+ *
+ * NonMatching: volatile register numbering only (retail holds the
+ * item count in r5, the index in r7 and `next` in r4). Tried without gain:
+ * declaration and initializer orders, the counter types, other first-loop
+ * forms.
  */
 s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     PadTriggerPopupItem *entry;
@@ -109,10 +113,12 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     }
 
     if (buttons & 0x200004) {
-        if (index + 1 < count && (record->items[index + 1].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
+        s32 next = index + 1;
+
+        if (next < count && (record->items[index + 1].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
             record->items[index - (HELP_POPUP_VISIBLE_ROWS - 1)].flags |= PAD_TRIGGER_POPUP_ITEM_HIDDEN;
             record->items[index + 1].flags &= ~PAD_TRIGGER_POPUP_ITEM_HIDDEN;
-            index++;
+            index = next;
         } else {
             for (index++; index < count
                           && (record->items[index].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN));

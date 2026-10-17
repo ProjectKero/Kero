@@ -1978,7 +1978,7 @@ void OpInstallParticleSizeEase(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D034
  * @note Size: 0x2F8
- * @note Match: 97.55% (fuzzy) 141 (objcmp) 141 (rawdiff)
+ * @note Match: 100%
  *
  * Turns the spawn velocities of the stack[-6] actor's particle task
  * stack[-4] (-1: all four) by the angles stack[-3..-1] in degrees, and sets
@@ -1987,9 +1987,9 @@ void OpInstallParticleSizeEase(KeroFiber *dest, void *stackRaw) {
  * is NULL; for one task, it uses RotXToMtx44/RotYToMtx44/RotZToMtx44. Does
  * nothing for a NULL stack[-6].
  *
- * NonMatching: register allocation across axisBase/iter/task, and 4 bytes
- * of length. Each path is duplicated on stack[-5] as in retail; `mtx` is an
- * AlignedMtx44 to reproduce retail's realigned stack frame.
+ * Each path is duplicated on stack[-5] as in retail; `mtx` is an
+ * AlignedMtx44 to reproduce retail's realigned stack frame. `task` is one
+ * function-scope local shared by every path, which gives retail's registers.
  */
 void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -1997,6 +1997,7 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, void *stack) {
     Actor *axisBase = (Actor *) argStack[-5];
     s32 selector = argStack[-4];
     AlignedMtx44 mtx;
+    ParticleTask *task;
 
     if (iterBase == NULL) {
         return;
@@ -2004,11 +2005,10 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, void *stack) {
 
     if (selector == -1) {
         s32 i;
-        Actor *iter = iterBase;
 
         if (axisBase != NULL) {
             for (i = 0; i < 4; i++) {
-                ParticleTask *task = iter->particleTasks[0];
+                task = iterBase->particleTasks[i];
 
                 if (task != NULL) {
                     AxisAngleToMtx44(mtx.m, &axisBase->rot[0], PI_F * *(f32 *) &argStack[-3] / 180.0f);
@@ -2019,12 +2019,10 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, void *stack) {
                     ConcatMtx44(task->transform, task->transform, mtx.m);
                     task->flags |= PARTICLE_TASK_ROTATE_VELOCITY;
                 }
-                iter = (Actor *) ((u8 *) iter + 4);
             }
         } else {
-            iter = iterBase;
             for (i = 0; i < 4; i++) {
-                ParticleTask *task = iter->particleTasks[0];
+                task = iterBase->particleTasks[i];
 
                 if (task != NULL) {
                     AxisAngleToMtx44(mtx.m, &axisBase->rot[0], PI_F * *(f32 *) &argStack[-3] / 180.0f);
@@ -2035,14 +2033,13 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, void *stack) {
                     ConcatMtx44(task->transform, task->transform, mtx.m);
                     task->flags |= PARTICLE_TASK_ROTATE_VELOCITY;
                 }
-                iter = (Actor *) ((u8 *) iter + 4);
             }
         }
         return;
     }
 
     if (axisBase != NULL) {
-        ParticleTask *task = iterBase->particleTasks[selector];
+        task = iterBase->particleTasks[selector];
 
         if (task != NULL) {
             RotXToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-3] / 180.0f);
@@ -2052,7 +2049,7 @@ void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, void *stack) {
             task->flags |= PARTICLE_TASK_ROTATE_VELOCITY;
         }
     } else {
-        ParticleTask *task = iterBase->particleTasks[selector];
+        task = iterBase->particleTasks[selector];
 
         if (task != NULL) {
             RotXToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-3] / 180.0f);

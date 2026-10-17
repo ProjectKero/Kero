@@ -91,7 +91,7 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
 /**
  * @note Address: 0x80039784
  * @note Size: 0x430
- * @note Match: 99.32% (fuzzy) 3 (objcmp) 3 (rawdiff)
+ * @note Match: 99.45% (fuzzy) 28 (objcmp) 28 (rawdiff) equivalent
  *
  * The emitter callback of a delayed emitter: counts `delay` down by `dt` and,
  * while it is still above zero, does nothing. After that it steps its live
@@ -101,43 +101,28 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
  * lifetime and the values of its channels and two colors drawn from the
  * emitter's ranges and the rates that carry them to their end values over the
  * lifetime. Returns 0.
+ *
+ * The particle step is written as a call to UpdateEmitterParticles, which
+ * MWCC inlines; only that gives retail's copied zero for the loop counter.
+ *
+ * NonMatching: float registers rotate (dt, the 0.0f, 1/dt and invLife take
+ * f29/f28/f31/f30 where retail has f28/f31/f30/f29).
  */
 s32 UpdateDelayedEmitter(void *arg0, f32 dt) {
     ParticleEmitter *emitter = (ParticleEmitter *) arg0;
+    s32 i;
     s32 spawn;
-    EmitterParticle *p;
-    s32 j;
     Vec emitVel;
     f32 owed;
+    EmitterParticle *p;
     f32 remaining;
-    f32 age;
-    s32 i;
 
     remaining = emitter->delay - dt;
     emitter->delay = remaining;
     if (remaining > 0.0f) {
         return 0;
     }
-    p = emitter->particles;
-    spawn = 0;
-    for (j = spawn; j < emitter->count; j++, p++) {
-        if (p->age < 0.0f) {
-            continue;
-        }
-        age = (p->age = p->age + dt);
-        if (age >= p->lifetime) {
-            p->age = -1.0f;
-            continue;
-        }
-        AddScaledVec4(p->colorA, p->colorAStep, dt);
-        AddScaledVec4(p->colorB, p->colorBStep, dt);
-        spawn++;
-        p->channel[1].value = p->channel[1].rate * dt + p->channel[1].value;
-        p->channel[2].value = p->channel[2].rate * dt + p->channel[2].value;
-        p->channel[3].value = p->channel[3].rate * dt + p->channel[3].value;
-        p->channel[0].value = p->channel[0].rate * dt + p->channel[0].value;
-    }
-    emitter->liveCount = spawn;
+    emitter->liveCount = UpdateEmitterParticles(emitter, dt);
 
     spawn = emitter->count;
     owed = emitter->emitRate * dt + emitter->emitAccum;

@@ -356,10 +356,22 @@ static inline void FreeFrameBuffers(void) {
     rs->curXfb = NULL;
 }
 
+/* Allocates `size` bytes for each XFB and makes the second one current.
+ * Inlined into RenderEngine_init. */
+static inline void AllocFrameBuffers(RenderState *rs, u32 size) {
+    s32 i;
+
+    for (i = 0; i < rs->xfbCount; i++) {
+        rs->xfbList[i] = Z_Malloc(size);
+    }
+    rs->xfbIndex = 1;
+    rs->curXfb = rs->xfbList[1];
+}
+
 /**
  * @note Address: 0x80134584
  * @note Size: 0x544
- * @note Match: 99.30% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 99.33% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * One-shot GX/VI video init, guarded by g_videoInitialized. Allocates the GP FIFO, picks the SDK render mode for
  * the TV format (PAL/EURGB60 use a copy of GXPal528IntDf cut to a 480-line
@@ -373,9 +385,11 @@ static inline void FreeFrameBuffers(void) {
  * formed from the global (overscan adjust, the final viTVmode test) and
  * one from `rs` (VIConfigure).
  *
- * NonMatching: in the XFB allocation loop retail sets up the xfbList
- * pointer after `mode`'s address and swaps its register with the loop
- * counter's (r25/r27).
+ * The XFB allocation is an inline helper (AllocFrameBuffers), which gives
+ * the loop counter retail's register.
+ *
+ * NonMatching: retail sets up the xfbList pointer after `mode`'s address
+ * and the two trade r26/r27.
  */
 /* RenderEngine_init reads xfbHeight uninitialised. With deferred codegen
  * MWCC checks every function at the end of the file, so this pragma covers
@@ -383,7 +397,7 @@ static inline void FreeFrameBuffers(void) {
  * function in it with an uninitialised read. */
 #pragma warn_uninitializedvar off
 /**
- * @note Match: 99.30% (fuzzy) 16 (objcmp) 16 (rawdiff)
+ * @note Match: 99.33% (fuzzy) 5 (objcmp) 5 (rawdiff)
  */
 void RenderEngine_init(void) {
     RenderState *rs;
@@ -430,11 +444,7 @@ void RenderEngine_init(void) {
     mode = &rs->renderMode;
 
     fbSize = ((rs->renderMode.fbWidth + 0xF) & 0xFFF0) * rs->renderMode.xfbHeight * 2;
-    for (i = 0; i < rs->xfbCount; i++) {
-        rs->xfbList[i] = Z_Malloc(fbSize);
-    }
-    rs->xfbIndex = 1;
-    rs->curXfb = rs->xfbList[1];
+    AllocFrameBuffers(rs, fbSize);
 
     VIConfigure(mode);
 

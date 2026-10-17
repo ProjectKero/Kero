@@ -594,7 +594,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 /**
  * @note Address: 0x80071E98
  * @note Size: 0x7F8
- * @note Match: 99.05% (fuzzy) 46 (objcmp) 46 (rawdiff)
+ * @note Match: 99.76% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
  *
  * The Gashapon screen update, run `frames` times. Each step refreshes the four
  * pads and runs the machine for the current phase: wait for A (B leaves, and
@@ -604,14 +604,18 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
  * until A is pressed. Every step also scrolls the background and advances the
  * machine animation, the scene and the screen fade by 1/30 s.
  *
- * NonMatching: callee-saved register numbering (retail keeps the actor table
- * base and the save data in different registers).
+ * NonMatching: only register numbers differ (retail swaps r30/r31
+ * between the actor table base and capsuleShape, r28/r30 for `step`, and the
+ * volatile registers of the prize pick). capsuleShape is declared at function
+ * scope, which put `capsule` in r27 as retail. Tried without gain: every order of
+ * the top declarations, other spellings of the pick and its table index.
  */
 void RunGashaponFrames(GashaponState *state, s32 frames) {
     f32 one = 1.0f;
     f32 scrollStep = 0.0078125f;
-    s32 step;
+    ShapeRecord *capsuleShape;
     SaveSlotData *save = g_currentSaveSlot;
+    s32 step;
 
     for (step = 0; step < frames; step++) {
         if (step > 0) {
@@ -686,13 +690,12 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             } else {
                 Actor *capsule = g_actorTable[19];
                 AlignedMtx44 identity;
-                ShapeRecord *capsuleShape;
                 u32 pick;
 
                 capsule->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 capsuleShape = g_scene->shapeTable->entries[capsule->shapeIndex].shape;
-                pick = MTRandom();
-                capsuleShape->firstPrimitive.textureId = g_scene->shapeTable->entries[g_actorTable[20 + pick % 6]->shapeIndex].shape->firstPrimitive.textureId;
+                pick = MTRandom() % 6;
+                capsuleShape->firstPrimitive.textureId = g_scene->shapeTable->entries[g_actorTable[20 + pick]->shapeIndex].shape->firstPrimitive.textureId;
                 state->capsuleShown = 1;
                 state->popupX = 220.0f;
                 state->popupY = 330.0f;
@@ -713,13 +716,11 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             break;
         case GASHAPON_PHASE_FALL: {
             Actor *capsule = g_actorTable[19];
-            f32 floor;
 
             state->capsuleSpeed -= 0.002f;
             capsule->pos.y += state->capsuleSpeed;
-            floor = 0.18f + state->machine->pos.y;
-            if (capsule->pos.y <= floor) {
-                capsule->pos.y = floor;
+            if (capsule->pos.y <= 0.18f + state->machine->pos.y) {
+                capsule->pos.y = 0.18f + state->machine->pos.y;
                 state->capsuleSpeed = 0.8f * -state->capsuleSpeed;
                 state->phase = GASHAPON_PHASE_BOUNCE;
             }
@@ -777,8 +778,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                     SaveSlotData *slot = g_currentSaveSlot;
 
                     if (slot->prizeCount < 0x32U) {
-                        slot->prizeCount += 1;
-                        if (slot->prizeCount >= 0x32U) {
+                        if (++slot->prizeCount >= 0x32U) {
                             UnlockBottleCap(0x30);
                         }
                     }

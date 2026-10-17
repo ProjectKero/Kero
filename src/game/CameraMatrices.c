@@ -64,12 +64,14 @@ void InverseAffineMtx44(Mtx44 dst, Mtx44 src) {
 /**
  * @note Address: 0x80142474
  * @note Size: 0x108
- * @note Match: 99.39% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 99.24% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Builds the rotation of `angle` radians about the unit `axis` (the
  * standard axis-angle matrix) into `dst` and returns `dst`.
  *
- * NonMatching: register numbering only (the axis components trade f5/f8).
+ * `xs` is `axis->x * s`, the operand order retail's fmuls shows.
+ *
+ * NonMatching: axis->x and s trade f5/f8.
  */
 Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
     f32 c, s, t;
@@ -86,7 +88,7 @@ Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
     yz = axis->y * axis->z;
     txy = t * xy;
     tyz = t * yz;
-    xs = s * axis->x;
+    xs = axis->x * s;
     tzx = t * zx;
     dst[0][0] = t * xx + c;
     dst[0][1] = txy + zs;

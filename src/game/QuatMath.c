@@ -106,10 +106,12 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
  *
  * NonMatching: 40 raw diffs remain, all GPR numbering and scheduling of
  * the pivot branch's index arithmetic (retail keeps i * 4 in r31 and
- * computes &e[i * 5] before loading k). Every FPR and instruction count
- * matches. Tried without gain: declaration orders and block scopes, int
- * indices, other index spellings, two-dimensional or `d[]` pivot reads,
- * the ternary for `kHalf / s`, sharing Mtx44ToQuat's body as an inline.
+ * computes &e[i * 5] before loading k); FPRs and instruction count are
+ * the same. Tried without gain: declaration orders and block scopes, int,
+ * u8 and u32 indices, other index spellings, two-dimensional or `d[]` pivot
+ * reads, j and k written inline as table reads, the ternary for
+ * `kHalf / s`, sharing Mtx44ToQuat's body as an inline, and calling
+ * Mtx44ToQuat (MWCC inlines it but keeps the matrix base in a register).
  */
 void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     AlignedMtx44 full;

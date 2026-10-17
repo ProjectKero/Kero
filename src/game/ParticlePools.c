@@ -122,7 +122,9 @@ s32 StepNoisePool(void *arg0, f32 dt) {
  *
  * NonMatching: retail walks the particles with a pointer that starts at
  * `particles` while this indexes them from `item`, which moves the loop's
- * registers around.
+ * registers around. A pointer walk through the casts keeps a copy of the
+ * start for the closing pair (an extra `mr`); through a `NoisePool *`
+ * local it has retail's loop but the pool lands in r31 instead of r30.
  */
 void DrawNoisePool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 worldMtx;
@@ -231,7 +233,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
  * quantize scale's address; ours does it the other way round. Copying
  * colorA before PsLoadPair, through a local, or with plain QuantizeColor4f
  * (which loads the scale between the two color halves, unlike retail) does
- * not reproduce it.
+ * not reproduce it, nor does one asm block with the scale load first.
  */
 void BuildNoisePool(Actor *owner, s32 index, void *params) {
     NoisePoolParams *p = (NoisePoolParams *) params;
@@ -569,8 +571,10 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
  * the ranges at +0x48/+0x50 and +0x54/+0x5C), unpacks the six colors to
  * floats, clears two of the color slots and marks every particle unused.
  *
- * NonMatching: register numbering of the color unpacks (retail keeps the
- * scale pair in f1 and each color's second half in f0).
+ * NonMatching: scheduling at the end: retail sets up `state` (li r0,5)
+ * and the particle loop's pointer and counter before the zero stores, this
+ * build after them. Reordering the tail statements, separate zero stores
+ * and other loop spellings do not reproduce it.
  */
 void BuildRibbonPool(Actor *owner, s32 index, void *params) {
     RibbonPoolParams *p = (RibbonPoolParams *) params;
@@ -850,16 +854,15 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003C208
  * @note Size: 0x298
- * @note Match: 96.97% (fuzzy) 27 (objcmp) 27 (rawdiff)
+ * @note Match: 100%
  *
  * Steps a wave pool by `dt`: while it is active, advances its noise time and
  * sets each particle's height from the noise at its position on top of a
  * base that eases from `base` to `peak` over `duration` seconds, growing the
  * owner's extents to hold the particle. Then advances the spin, wrapping it
  * between two limits, and in mode 4 cycles the hue and stores the color
- * packed into the pool. Returns 0.
- *
- * NonMatching: register numbering and the order of a few float loads.
+ * packed into the pool. Returns 0. Written like StepNoisePool; the sine is
+ * its own statement so that `base` is read after the call, as in retail.
  */
 s32 StepWavePool(void *arg0, f32 dt) {
     WavePool *pool = (WavePool *) arg0;
@@ -867,23 +870,24 @@ s32 StepWavePool(void *arg0, f32 dt) {
     Actor *owner = pool->owner;
     s32 i;
     Vec world;
-    f32 top;
     f32 ratio;
     f32 shape;
     AlignedVec4 rgba;
     GXColor packed;
     f32 spin;
+    f32 *hsvV;
 
     if (pool->active > 0) {
         particle = pool->particles;
         i = 0;
         pool->time += dt;
-        for (; i < pool->count; i++, particle++) {
+        for (; i < pool->count; particle++, i++) {
             ratio = pool->time / pool->duration;
             if (ratio > 1.0f) {
                 ratio = 1.0f;
             }
-            shape = SinPoly(3.1415927f * ratio / 2.0f) * (pool->peak - pool->base) + pool->base;
+            shape = SinPoly(3.1415927f * ratio / 2.0f);
+            shape = shape * (pool->peak - pool->base) + pool->base;
             particle->height = pool->amplitude * noise3(particle->pos.x, pool->time, particle->pos.z) + shape;
             if (owner != NULL) {
                 AddVec(&world, &owner->pos, &particle->pos);
@@ -899,9 +903,8 @@ s32 StepWavePool(void *arg0, f32 dt) {
                 if (owner->extentMax.x < world.x) {
                     owner->extentMax.x = world.x;
                 }
-                top = world.y + particle->height;
-                if (owner->extentMax.y < top) {
-                    owner->extentMax.y = top;
+                if (owner->extentMax.y < world.y + particle->height) {
+                    owner->extentMax.y = world.y + particle->height;
                 }
                 if (owner->extentMax.z < world.z) {
                     owner->extentMax.z = world.z;
@@ -914,11 +917,12 @@ s32 StepWavePool(void *arg0, f32 dt) {
     if (spin > 6.2831855f) {
         pool->spin = spin - 6.2831855f;
     } else if (spin < -6.2831855f) {
-        pool->spin = spin + 6.2831855f;
+        pool->spin += 6.2831855f;
     }
     if ((pool->mode & 7) == 4) {
-        AdvanceHue(pool->hsv.v, dt / 2.0f);
-        HsvToRgb(rgba.v, pool->hsv.v);
+        hsvV = pool->hsv.v;
+        AdvanceHue(hsvV, dt / 2.0f);
+        HsvToRgb(rgba.v, hsvV);
         QuantizeColor4f((u8 *) &packed, rgba.v);
         pool->color = packed;
     }

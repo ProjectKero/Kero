@@ -436,7 +436,7 @@ s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *pt
 /**
  * @note Address: 0x800CA310
  * @note Size: 0xBD0
- * @note Match: 97.86% (fuzzy) 134 (objcmp) 134 (rawdiff)
+ * @note Match: 99.00% (fuzzy) 124 (objcmp) 124 (rawdiff)
  *
  * Returns the first face of `leaf` (triangles, then quads) that the
  * segment from `ptA` along `delta` crosses from the front, storing the
@@ -446,7 +446,13 @@ s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *pt
  * fails the quad test retries as its sub-triangles (v1,v2,v3) and
  * (v3,v0,v1), each against its own ComputeTriangleNormal plane.
  *
- * NonMatching: register numbering around the inlined IsInsidePolygon.
+ * The hit point is computed before the vertices are gathered, which is
+ * where retail schedules its store.
+ *
+ * NonMatching: register numbering around the inlined IsInsidePolygon, and
+ * the first fallback's last vertex is read through the saved `verts`
+ * pointer (0xc(r31)) where retail reads the stack slot (0x6c(r1)).
+ * Declaration order of the helper's locals and `verts + 1` do not change it.
  */
 OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
     OctreeFace *face;
@@ -473,11 +479,11 @@ OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec
         if (t > 1.0000001f) {
             continue;
         }
+        ScaleAddVec(&hit, delta, t, ptA);
         vertices = leaf->vertices;
         verts[0] = &vertices[face->vtxIndex[0]].pos;
         verts[1] = &vertices[face->vtxIndex[1]].pos;
         verts[2] = &vertices[face->vtxIndex[2]].pos;
-        ScaleAddVec(&hit, delta, t, ptA);
         if (IsInsidePolygon(&face->plane.normal, &hit, verts, 3)) {
             *outHit = hit;
             return face;
@@ -502,12 +508,12 @@ OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec
         if (t > 1.0000001f) {
             continue;
         }
+        ScaleAddVec(&hit, delta, t, ptA);
         vertices = leaf->vertices;
         verts[0] = &vertices[face->vtxIndex[0]].pos;
         verts[1] = &vertices[face->vtxIndex[1]].pos;
         verts[2] = &vertices[face->vtxIndex[2]].pos;
         verts[3] = &vertices[face->vtxIndex[3]].pos;
-        ScaleAddVec(&hit, delta, t, ptA);
         if (IsInsidePolygon(&face->plane.normal, &hit, verts, 4)) {
             *outHit = hit;
             return face;
@@ -831,6 +837,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
 /**
  * @note Address: 0x800C91EC
  * @note Size: 0x488
+ * @note Match: 99.07% (fuzzy) 47 (objcmp) 47 (rawdiff) equivalent
  *
  * Appends every face of leaf `node` that is at least partly inside all
  * `planeCount` planes to `out`, as a vertex count followed by the face's
@@ -842,10 +849,10 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
  * A face clipped below 3 vertices goes straight to the next face (the
  * `goto`s), as retail's branches do. `backBuffer` is set up per face list
  * because that gives retail's choice of which buffer address stays in a
- * saved register; it is not otherwise needed.
+ * saved register; it is not otherwise needed. The buffer swap goes through
+ * `next` first, which is the order retail's three moves run in.
  *
  * NonMatching: register numbering only.
- * @note Match: 99.07% (fuzzy) 47 (objcmp) 47 (rawdiff)
  */
 void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     ClipVertex bufB[16];
@@ -888,9 +895,9 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
                 if (n < 3) {
                     goto next_tri;
                 }
-                tmp = cur;
-                cur = next;
-                next = tmp;
+                tmp = next;
+                next = cur;
+                cur = tmp;
             }
             if (n < 3) {
                 continue;
@@ -939,9 +946,9 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
                 if (n < 3) {
                     goto next_quad;
                 }
-                tmp = cur;
-                cur = next;
-                next = tmp;
+                tmp = next;
+                next = cur;
+                cur = tmp;
             }
             if (n < 3) {
                 continue;

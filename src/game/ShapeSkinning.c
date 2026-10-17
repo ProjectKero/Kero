@@ -359,7 +359,7 @@ static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, reg
 /**
  * @note Address: 0x8012B7E4
  * @note Size: 0x2F0
- * @note Match: 97.22% (fuzzy) 63 (objcmp) 63 (rawdiff)
+ * @note Match: 97.61% (fuzzy) 55 (objcmp) 55 (rawdiff) equivalent
  *
  * Poses the render slot's skeleton at its current animation time and builds
  * the matrix that takes it from model space to the world: a correction that
@@ -372,7 +372,10 @@ static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, reg
  * weight. An index past the model's last point writes (0, 0, 0). Returns 0
  * when the model has no attach points.
  *
- * NonMatching: saved-register numbering.
+ * NonMatching: saved-register numbering only (retail swaps r28/r29
+ * between `i` and `point`). `cur` is recomputed as &out[i] each pass, which
+ * gave `count`, `indices` and `cur` retail's registers. Tried without gain:
+ * hoisting `point`, moving `i`, other spellings of the point walk.
  *
  * Asm (AddWeightedBonePoint): MWCC has no C form for paired-single
  * instructions (it has no paired-single intrinsics and never emits them from
@@ -420,10 +423,11 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     BuildNodeLocalToWorldMtx(local.m, actor);
     ConcatMtx44(world.m, world.m, local.m);
 
-    cur = out;
     zero = 0.0f;
-    for (i = 0; i < count; i++, cur++) {
+    for (i = 0; i < count; i++) {
         s32 index = *indices++;
+
+        cur = &out[i];
 
         cur->x = zero;
         cur->y = zero;

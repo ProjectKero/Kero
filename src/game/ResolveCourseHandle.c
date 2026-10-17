@@ -24,7 +24,7 @@
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 97.74% (fuzzy) 80 (objcmp) 80 (rawdiff)
+ * @note Match: 97.76% (fuzzy) 80 (objcmp) 80 (rawdiff) equivalent
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
@@ -45,7 +45,9 @@
  * channels 7 down to 2 and starts the course's ambient tracks on channels
  * 2 and 3 (when set). Always returns 1.
  *
- * NonMatching: register numbering only.
+ * NonMatching: saved-register numbering only (retail keeps `raw`
+ * in r21 and the index biases in r22/r25). Tried without gain: declaration
+ * orders.
  */
 s32 ResolveCourseHandle(Scene *scene, char **path) {
     s32 rawSize;
@@ -146,7 +148,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
         for (i = 0; i < count; i++) {
             AddTexObjCacheEntry(texObjCache, image + 1, image);
-            image = (TexImageDesc *) ((u8 *) image + (image->size + sizeof(TexImageDesc)));
+            image = (TexImageDesc *) ((u8 *) (image + 1) + image->size);
         }
         scene->field0x6C = texCacheBlob;
     }

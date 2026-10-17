@@ -80,6 +80,53 @@ static inline AnimBoneTrack *AllocAnimBoneTracks(s32 count) {
     return tracks;
 }
 
+/* Interpolates between keyframes `a` and `b`: `pos` gets the position
+ * lerped by `t`, `from` and `to` the two rotations (for QuatSlerp). One
+ * helper with one set of registers and one destination pointer,
+ * reassigned per store: that is how retail stores `from` straight through
+ * r1 and keeps the rotations in the lerp's registers. */
+static inline void LerpAnimKeyframes(Vec *pos, Quaternion *from, Quaternion *to, register AnimKeyframe *a, register AnimKeyframe *b, register f32 t) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+    register f32 *dst;
+
+    dst = (f32 *) pos;
+    asm {
+        psq_l     axy, 0(a), 0, ANIM_GQR_POS
+        psq_l     az, 4(a), 1, ANIM_GQR_POS
+        psq_l     bxy, 0(b), 0, ANIM_GQR_POS
+        psq_l     bz, 4(b), 1, ANIM_GQR_POS
+        ps_sub    bxy, bxy, axy
+        ps_sub    bz, bz, az
+        ps_madds0 bxy, bxy, t, axy
+        ps_madds0 bz, bz, t, az
+        psq_st    bxy, 0(dst), 0, 0
+        psq_st    bz, 8(dst), 1, 0
+    }
+    dst = (f32 *) from;
+    asm {
+        psq_l  axy, 8(a), 0, ANIM_GQR_ROT
+        psq_l  az, 12(a), 0, ANIM_GQR_ROT
+        psq_st axy, 0(dst), 0, 0
+        psq_st az, 8(dst), 0, 0
+    }
+    dst = (f32 *) to;
+    asm {
+        psq_l  axy, 8(b), 0, ANIM_GQR_ROT
+        psq_l  az, 12(b), 0, ANIM_GQR_ROT
+        psq_st axy, 0(dst), 0, 0
+        psq_st az, 8(dst), 0, 0
+    }
+#else // clang-format on
+    LerpAnimKeyPos(pos, a, b, t);
+    GetAnimKeyRot(from, a);
+    GetAnimKeyRot(to, b);
+#endif
+}
+
 /* Indexing the bones through an inline call (not `&bones[i]` in place) is
  * what reproduces retail's register assignment. */
 static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
@@ -89,7 +136,7 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
 /**
  * @note Address: 0x8012B138
  * @note Size: 0x470
- * @note Match: 92.28% (fuzzy) 151 (objcmp) 151 (rawdiff)
+ * @note Match: 90.94% (fuzzy) 128 (objcmp) 128 (rawdiff)
  *
  * Poses `bone` and every bone below it for animation `anim` at frame
  * `time`: from `time` = `duration` on, each bone holds its last keyframe
@@ -103,11 +150,10 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
  * SampleAnimBoneTrack and the child accessors. With GetAnimKeyPos and
  * GetAnimKeyRot as inline calls this build calls them there; written as the
  * LOAD_ANIM_KEY_* statements they are inline at every level, as in retail.
- * SampleAnimBoneTrack loads its rotations the same way, so its inlined copy
- * here does too (fuzzy 90.77% -> 92.28%, though raw goes 149 -> 151). What
- * remains is that copy's LerpAnimKeyPos call (written as a statement it stops
- * MWCC inlining SampleAnimBoneTrack here), and the rotation registers and
- * the `from` store, as in EvaluateAnimChannel. No inline
+ * What remains is that the inlined SampleAnimBoneTrack copy calls
+ * LerpAnimKeyframes at the second level where retail has it inline
+ * (written as a macro, SampleAnimBoneTrack stops being inlined here). No
+ * inline
  * pragma changes the levels: inline_depth (3-255), always_inline and
  * inline_max_total_size change nothing, and inline_max_size only moves
  * whole levels (548, 1104 or 1588+ bytes; retail is 1136).
@@ -137,7 +183,7 @@ void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration) {
 /**
  * @note Address: 0x8012AE94
  * @note Size: 0x2A4
- * @note Match: 98.47% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 100%
  *
  * Poses `bone` and every bone below it for animation `anim` at frame
  * `time`, like SampleAnimBoneTree, but also applies each bone's
@@ -147,10 +193,6 @@ void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration) {
  * written out as in EvaluateAnimChannel; calling SampleAnimBoneTrack makes
  * the function small enough for MWCC to inline it into itself, which
  * retail doesn't.
- *
- * NonMatching: as in EvaluateAnimChannel, retail stores the `from`
- * rotation straight through r1 and loads the keyframe rotations into
- * f4/f3 where this build uses r4 and f0/f2.
  */
 void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr parentMtx) {
     Vec pos;
@@ -172,9 +214,7 @@ void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr
             AlignedQuaternion to;
             AlignedQuaternion from;
 
-            LerpAnimKeyPos(&pos, key, &key[1], t);
-            GetAnimKeyRot(&from, key);
-            GetAnimKeyRot(&to, &key[1]);
+            LerpAnimKeyframes(&pos, &from, &to, key, &key[1], t);
             QuatSlerp(&rot, &from, &to, t);
         } else {
             pos.x = 0.0f;
@@ -211,18 +251,17 @@ void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr
 /**
  * @note Address: 0x8012AD58
  * @note Size: 0x13C
- * @note Match: 96.18% (fuzzy) 19 (objcmp) 19 (rawdiff)
+ * @note Match: 98.35% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * Samples `bone`'s track for animation `anim` at frame `time`: the
  * position lerped and the rotation slerped between the keyframe at or
  * before `time` and the next one, or both zero when the track has no
  * keyframes.
  *
- * NonMatching: register numbering and one address. Retail loads the
- * keyframe positions into f0/f2/f3/f4 where this build uses f4/f3/f2/f0
- * (the helpers' register order is set for the inlined copies, which
- * outnumber this one), and stores `from` straight through r1 where this
- * build first puts its address in r4.
+ * NonMatching: register numbering only. Retail's
+ * LerpAnimKeyframes registers here run f0/f2/f3/f4 where this build has
+ * f4/f3/f2/f0; written as a macro this function matches, but then it is no
+ * longer inlined into SampleAnimBoneTree.
  */
 void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternion *rot) {
     AnimKeyframe *key = FindAnimKeyframe(&bone->tracks[anim], time);
@@ -232,9 +271,7 @@ void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternio
         AlignedQuaternion from;
         AlignedQuaternion to;
 
-        LerpAnimKeyPos(pos, key, &key[1], t);
-        LOAD_ANIM_KEY_ROT(&from, key);
-        LOAD_ANIM_KEY_ROT(&to, &key[1]);
+        LerpAnimKeyframes(pos, &from, &to, key, &key[1], t);
         QuatSlerp(rot, &from, &to, t);
     } else {
         pos->x = 0.0f;
@@ -356,7 +393,7 @@ Vec *CacheAnimChannelOrigin(AnimSkeleton *skeleton, s32 anim) {
 /**
  * @note Address: 0x8012A8F0
  * @note Size: 0x23C
- * @note Match: 98.20% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 100%
  *
  * Poses only `skeleton`'s root bone for animation `anim` at frame `time`,
  * unless that pose is the cached one: the same sampling as
@@ -364,10 +401,6 @@ Vec *CacheAnimChannelOrigin(AnimSkeleton *skeleton, s32 anim) {
  * translation back as the animation's root motion. The sampling is written
  * out here rather than calling SampleAnimBoneTrack, which comes later in
  * the file.
- *
- * NonMatching: retail stores the `from` rotation straight through r1 and
- * only then puts its address in r4 for QuatSlerp, and loads the keyframe
- * rotations into f4/f3 where this build uses f0/f2.
  */
 void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time) {
     AnimBone *bone = skeleton->root;
@@ -399,9 +432,7 @@ void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time) {
                 AlignedQuaternion to;
                 AlignedQuaternion from;
 
-                LerpAnimKeyPos(&pos, key, &key[1], t);
-                GetAnimKeyRot(&from, key);
-                GetAnimKeyRot(&to, &key[1]);
+                LerpAnimKeyframes(&pos, &from, &to, key, &key[1], t);
                 QuatSlerp(&rot, &from, &to, t);
             } else {
                 pos.x = 0.0f;

@@ -53,7 +53,7 @@ u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 98.58% (fuzzy) 43 (objcmp) 43 (rawdiff)
+ * @note Match: 98.82% (fuzzy) 36 (objcmp) 36 (rawdiff)
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -62,6 +62,16 @@ u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
  * g_motionTrailBuffer's ring, the target one the texture track queued in its
  * second list (the texture ids it will bind are noted in trackedKinds). Both
  * decals are started and the curve is returned.
+ *
+ * NonMatching: saved-register numbering - retail has `texture` in r30 and
+ * carrierA, trailExtra, the first ring cursor's base, the second list's time
+ * cursor and the last primitive cursor in r29 (ours r29 and r30/r23), and the
+ * first loop's counter and cursor in r25/r24. Since `texture` is read without
+ * a set when the shape has fewer than five primitives, the different register
+ * also changes that read. The last scan reuses `j`, which put its counter and
+ * shape in retail's registers. Tried without gain: declaration-order searches,
+ * other loop-counter assignments, a block-scoped `texture`, split shape/prim
+ * locals.
  */
 Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     u16 texture;
@@ -105,8 +115,8 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
 
     trailExtra = aim->anim.shapeChild->extraData;
     rainbow = AllocMotionActor(curve, 0x10, 0);
-    aim->rainbow = rainbow;
     trailExtra->u.frames.decal = rainbow;
+    aim->rainbow = rainbow;
     ResetColorKeyframes(rainbow);
     for (i = 0; i < g_motionTrailBuffer.ringCounter; i++) {
         AppendColorKeyframe(rainbow, g_motionTrailBuffer.ring[i].color, g_motionTrailBuffer.ring[i].time);
@@ -131,9 +141,9 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     }
     shape = g_scene->shapeTable->entries[curve->shapeIndex].shape;
     prim = &shape->firstPrimitive;
-    for (i = 0; i < shape->primitiveCount; i++) {
+    for (j = 0; j < shape->primitiveCount; j++) {
         GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
-        if (i == 4) {
+        if (j == 4) {
             texture = prim->textureId;
             break;
         }
