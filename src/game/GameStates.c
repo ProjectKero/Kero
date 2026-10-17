@@ -290,6 +290,13 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
  *
  * NonMatching: retail stores g_gameSettings.optionFlags between the
  * two volume bytes; no statement order or chained form reproduces it.
+ * The settings block is scheduled twice: before register allocation, and
+ * again after, because merging the reset stores into the prologue block
+ * clears the block's scheduled flag. Retail's order is stable under the
+ * second pass but ours is not, so the gap is in what the first pass emits,
+ * which depends on which settings stores the scheduler orders against
+ * each other. A two-hour permuter run over the reset and settings stores
+ * found nothing below its starting score.
  */
 void MainLoop(void) {
     s16 optionFlags;
