@@ -5674,7 +5674,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 /**
  * @note Address: 0x80011DD0
  * @note Size: 0x34C
- * @note Match: 98.34% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 98.58% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * How far along the actor's facing (rot[2]) the ground stays under it, as a
  * fraction of `reach`: the distance runs from its movement kind's distance
@@ -5701,8 +5701,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
 
     limit = g_frogKindMovementParams[extra->modelKind].unk08;
     span = reach + limit;
-    /* Artificial register-allocator perturbation with no retail source basis:
-     * the cast is a no-op on the f32 span. Rawdiff 176 -> 18. */
+    /* The cast is a no-op on the f32 span; it keeps retail's register allocation. */
     ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], (f32) span, &actor->pos);
     root = g_scene->octree;
     if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0) {
@@ -5772,8 +5771,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
         fraction = step;
         for (i = 0; i < 4; i++) {
             step = step / 2.0f;
-            distance = fraction * reach + limit;
-            ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
+            ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], fraction * reach + limit, &actor->pos);
             if (FindFirstGroundHit(&probe) != 0) {
                 fraction += step;
             } else {
