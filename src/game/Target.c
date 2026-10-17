@@ -21,7 +21,7 @@ TargetBoxes g_targetBoxes[1];
 /**
  * @note Address: 0x80074548
  * @note Size: 0x2B4
- * @note Match: 96.24% (fuzzy) 21 (objcmp) 21 (rawdiff)
+ * @note Match: 96.45% (fuzzy) 16 (objcmp) 16 (rawdiff)
  *
  * State 0 of a Target: with the level's player on the ground (state
  * 6), not locked out and not flagged 0x80, finds the innermost ring or box of
@@ -50,9 +50,11 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                 s32 i;
 
                 for (i = 0; i < g_targetRings.sets[extra->table].count; i++) {
-                    f32 dx = actor->pos.x - player->pos.x;
-                    f32 dz = actor->pos.z - player->pos.z;
+                    f32 dz = actor->pos.z;
+                    f32 dx = actor->pos.x;
 
+                    dx -= player->pos.x;
+                    dz -= player->pos.z;
                     dx *= dx;
                     dx += dz * dz;
                     if (!(dx < g_targetRings.sets[extra->table].radiusSq[i])) {
@@ -64,12 +66,13 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                 s32 i;
 
                 for (i = 0; i < g_targetBoxes[extra->table].count; i++) {
-                    f32 hx = g_targetBoxes[extra->table].halfX[i] * 0.5f;
+                    f32 hx = g_targetBoxes[extra->table].halfX[i] / 2.0f;
                     f32 hz = g_targetBoxes[extra->table].halfZ[i] / 2.0f;
                     f32 maxX = actor->pos.x + hx;
                     f32 maxZ = actor->pos.z + hz;
                     f32 minX = actor->pos.x - hx;
-                    f32 minZ = actor->pos.z - hz;
+                    /* Retail takes the box's near z edge from the x position. */
+                    f32 minZ = actor->pos.x - hz;
                     s32 inside;
 
                     if (player->pos.x <= maxX && player->pos.z <= maxZ && player->pos.x > minX
