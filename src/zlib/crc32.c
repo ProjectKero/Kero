@@ -54,7 +54,7 @@ void make_crc_table(uLongf *crc_table)
  * built by make_crc_table. Returns 0 for a NULL buffer. The save code
  * checksums its 0x414-byte save block with a starting crc of 0.
  */
-uLong crc32(const uLongf *crc_table, uLong crc, const Bytef *buf, int len)
+uLong crc32_with_table(const uLongf *crc_table, uLong crc, const Bytef *buf, int len)
 {
     if (buf == Z_NULL) {
         return 0L;

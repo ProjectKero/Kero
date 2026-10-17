@@ -1838,7 +1838,7 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * shape every sibling handler in this cluster uses - EXCEPT case 0, which
  * here does real extra work instead of just falling through: compares
  * `state->fileLength` against `GetCardJobSize()`, and if they match,
- * runs a checksum check (`crc32(state->crcTable, 0, saveData + 4, 0x414)`
+ * runs a checksum check (`crc32_with_table(state->crcTable, 0, saveData + 4, 0x414)`
  * against the checksum word stored at the start of the read file's
  * `cardFile.saveData`) gated behind
  * `GetCardFreeFileCount()`/`GetCardFreeBlockCount()`
@@ -1880,7 +1880,7 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
         if (state->fileLength == GetCardJobSize()) {
             u8 *saveData = state->cardFile.saveData;
 
-            if (((SaveDataBuffer *) saveData)->crc == crc32(state->crcTable, 0, saveData + 4, 0x414)) {
+            if (((SaveDataBuffer *) saveData)->crc == crc32_with_table(state->crcTable, 0, saveData + 4, 0x414)) {
                 if (GetCardFreeFileCount() < 1) {
                     state->messageKind = 6;
                     return 0xC;
@@ -2036,7 +2036,7 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
     CARDSetIconAnim(&state->cardStat, CARD_STAT_ANIM_LOOP);
 
     g_saveDataBuffer.language = g_gameSettings.language;
-    g_saveDataBuffer.crc = crc32(state->crcTable, 0, (u8 *) &g_saveDataBuffer.saveId, sizeof(SaveDataBuffer) - 4);
+    g_saveDataBuffer.crc = crc32_with_table(state->crcTable, 0, (u8 *) &g_saveDataBuffer.saveId, sizeof(SaveDataBuffer) - 4);
 
     memset(&state->cardFile, 0, state->fileLength);
     memcpy(state->cardFile.comment, g_saveFileComments[GetLanguage()], 0x40);
