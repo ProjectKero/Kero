@@ -912,7 +912,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 98.27% (fuzzy) 210 (objcmp) 210 (rawdiff)
+ * @note Match: 98.20% (fuzzy) 218 (objcmp) 218 (rawdiff) equivalent
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
@@ -927,6 +927,11 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
  * while that overshoots the target, the speed that lands on it, capped at
  * the maximum unless the aim is locked (flags bit 0), lowering the angle
  * by 10 degrees while the arc is blocked. Always returns 1 afterwards.
+ *
+ * The camera and throw setup reads the player through `rec` (the record
+ * fetched for the turn reset), not `rec2`, as retail does.
+ *
+ * NonMatching: register numbering only.
  */
 s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1114,7 +1119,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     SceneView *newActor = ActivateSceneView(scene, 0);
                     newActor->status = 1;
                     ResetSceneViewOrbit(newActor);
-                    SetSceneViewFollowTarget(newActor, rec2->frog, 0.0f, 1.0f, 0.0f);
+                    SetSceneViewFollowTarget(newActor, rec->frog, 0.0f, 1.0f, 0.0f);
                     OrbitSceneViewCamera(newActor, &level->aimDir, TRUE);
 
                     {
@@ -1123,8 +1128,8 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
 
                         level->sweep.gravityScale = animLink->scale;
                         level->sweep.angle = -0.7853982f;
-                        level->sweep.speed = CalcProjectileSpeed(20.0f * rec2->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
-                        level->sweep.speed = (level->sweep.speed * g_throwSpeedScales[rec2->preset.color]);
+                        level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
+                        level->sweep.speed = (level->sweep.speed * g_throwSpeedScales[rec->preset.color]);
                         {
                             s32 mode = level->activeItem;
                             if ((mode == 0xC) || (mode == 4) || (level->flags & 0x200000)) {
@@ -1134,7 +1139,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         level->sweep.maxSpeed = level->sweep.speed;
                         level->aimCharge = (f32) 0.0f;
                         level->sweep.sideAccel = (f32) 0.0f;
-                        level->sweep.unk14 = rec2->preset.params[3];
+                        level->sweep.unk14 = rec->preset.params[3];
 
                         SubVecXZ(&aimDelta, &level->aimFrom, &level->aimTarget);
                         dist = ComputeXZDistance(&aimDelta.x);
