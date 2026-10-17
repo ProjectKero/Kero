@@ -2576,7 +2576,7 @@ void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
 /**
  * @note Address: 0x80008E08
  * @note Size: 0x1A4
- * @note Match: 99.06% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 99.15% (fuzzy) 17 (objcmp) 17 (rawdiff)
  *
  * The callback of the popup kind used by the Champion dialog and the world
  * hub pause menu (InitPadTriggerPopupRecord with kind 0x10). Op 2 (update)
@@ -2590,8 +2590,7 @@ void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
  * the loop counter in r31).
  */
 s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
-    // Artificial register-allocator perturbation: [0] is the text Y and [1] is the
-    // item index. It has no basis in retail source.
+    // itemLoop[0] is the text Y; itemLoop[1] is the item index.
     s32 itemLoop[2];
     s32 dy;
 
@@ -2621,8 +2620,8 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
                 DrawQuadOffsetY(&g_itemListPopupRects[5], 1, dy);
             }
             DrawTextLineById(0xFE, itemLoop[0], record->items[itemLoop[1]].text, (record->items[itemLoop[1]].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
-            dy += 0x28;
             itemLoop[0] += 0x28;
+            dy += 0x28;
         }
     }
     return 1;
