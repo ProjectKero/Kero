@@ -73,8 +73,8 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
         Actor *actor = AllocActorSlot(g_scene->actorPool);
 
         if (actor != NULL) {
+            ParsedBlobHeader *link = InsertRenderSlotKeyRecordFast(g_scene->renderSlotLookupTable, key, data, *sizePtr, &actor->extentMin, &actor->extentMax);
             Scene *scene = g_scene;
-            ParsedBlobHeader *link = InsertRenderSlotKeyRecordFast(scene->renderSlotLookupTable, key, data, *sizePtr, &actor->extentMin, &actor->extentMax);
 
             Z_Free(data);
             data = InflateArchiveSection(archive, index + 1, sizePtr);
@@ -97,7 +97,7 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
- * @note Match: 97.91% (fuzzy) 217 (objcmp) 217 (rawdiff)
+ * @note Match: 97.39% (fuzzy) 114 (objcmp) 114 (rawdiff)
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the
@@ -108,8 +108,13 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
  * from sections 3-4 and 5-6 into `characterParts[5]` and `characterParts[6]`.
  * Marks the screen's assets loaded (`unk13B8` = 2).
  *
- * NonMatching: register numbering of the skeleton pointers (three moves), and
- * the "rb"/"item"/"box" literals until a unit owns that .sdata2 range.
+ * In LoadPropModel the scene is fetched after the first insert, which gives
+ * the insert's result retail's copy through r0.
+ *
+ * NonMatching: block layout of the exit-reason-1 skeleton branch (retail
+ * places its nested ifs before the prop loads; part of ours comes after),
+ * the selected-actor ternaries' register use, and the "rb"/"item"/"box"
+ * literals until a unit owns that .sdata2 range.
  */
 s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
     StreamBuffer *slot = OpenDvdAudioStream(&g_demoCatPaths[ctx->unk03], "rb");
