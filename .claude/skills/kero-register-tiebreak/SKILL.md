@@ -7,6 +7,12 @@ description: Use when a Kero decomp function is "logic correct, only register al
 
 ## Ground rules
 
+- **Prove a register-only residual first.** `python tools/asm_equiv.py <Func>`
+  says IDENTICAL, EQUIVALENT (same instruction stream, registers renamed,
+  every read provably sees the same value) or NOT PROVEN with the first
+  difference. It never accepts a different instruction or order. An
+  EQUIVALENT function behaves like retail; whether to keep chasing its
+  bytes is a separate call.
 - **Never accept a tie-break as permanent** until you've tried the levers
   below AND run the permuter (`kero-permuter-workflow`). After 1-2 manual
   source tries fail, dispatch the permuter rather than continuing to guess.
