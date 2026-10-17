@@ -945,10 +945,19 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     }
 }
 
+/* Binds the badge icon for colored quads. */
+static inline void BindVsArenaBadge(void) {
+    ShapeRecord *icon = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
+
+    EnableBlendingB();
+    BindTexture(icon->firstPrimitive.textureId);
+    SetColoredTexturedQuadState(1);
+}
+
 /**
  * @note Address: 0x800C3668
  * @note Size: 0x3A0
- * @note Match: 99.96% (fuzzy) 2 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Draws the player slots of the VS arena setup (tab 2), faded by that tab's
  * glow. The x of each slot comes from g_vsJoinSlotX's row for how many
@@ -957,8 +966,6 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
  * cursor whose size follows that slot's widget, and then in each slot the
  * cell of the controller port its player was given (the same rects as the
  * player rows). While the menu is locked DrawVsArenaPromptBar draws over it.
- *
- * NonMatching: the register of the last icon.
  */
 void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
@@ -1026,10 +1033,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
         }
     }
 
-    icon = GetRenderSlotIcon(g_actorTable[5]);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
-    SetColoredTexturedQuadState(1);
+    BindVsArenaBadge();
     DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_BADGE], 1, color, 0x201, 0x28);
     if (state->menuInputLocked != 0) {
         DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[2].alpha);
@@ -1106,10 +1110,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
         }
     }
 
-    icon = GetRenderSlotIcon(g_actorTable[5]);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
-    SetColoredTexturedQuadState(1);
+    BindVsArenaBadge();
     DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_BADGE], 1, color, 0x201, 0x28);
     if (state->menuInputLocked != 0) {
         DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[1].alpha);
