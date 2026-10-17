@@ -614,10 +614,22 @@ static inline void UpdateLevelPadTriggerPopups(LevelData *level) {
     }
 }
 
+/* Marks every other player's frog that is in play. */
+static inline void DrawPlayerMarkers(LevelData *level) {
+    s32 j;
+
+    for (j = 0; j < level->playerCount; j++) {
+        if (level->activePlayer != j && level->playerStates[j].strokeCount != 0
+                && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & 0x40)) {
+            DrawPlayerMarkerBillboard(level, level->playerStates[j].frog, j);
+        }
+    }
+}
+
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 99.87% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.98% (fuzzy) 2 (objcmp) 2 (rawdiff)
  *
  * Champion mode's game-state update. For each elapsed frame it refreshes
  * the four pads (pad 0 reuses the frame's g_padStatus on the first
@@ -637,8 +649,8 @@ static inline void UpdateLevelPadTriggerPopups(LevelData *level) {
  * green by flags bits 0-1), the camera target billboard and the HUD; then
  * the fade overlay and any level message.
  *
- * NonMatching: register numbering only (saved-register rotation); the
- * free-register set matches retail (pure allocator preference).
+ * NonMatching: the active player's pad slot loads into r0 before its
+ * sign extension; retail loads it into the slot's register (2 words).
  */
 void UpdateLevelState(s32 elapsedFrames) {
     s32 activeSlot;
@@ -763,17 +775,10 @@ void UpdateLevelState(s32 elapsedFrames) {
             SetScreenRenderState();
             DrawChampionLoadingScreen(level);
         } else {
-            s32 j;
-
             DrawChampionSceneFrame(g_scene);
             DrawLevelEffectActors(level, g_scene);
 
-            for (j = 0; j < level->playerCount; j++) {
-                if (level->activePlayer != j && level->playerStates[j].strokeCount != 0
-                        && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & 0x40)) {
-                    DrawPlayerMarkerBillboard(level, level->playerStates[j].frog, j);
-                }
-            }
+            DrawPlayerMarkers(level);
 
             if (level->flags & 0x40000000) {
                 if (level->aimTrail == NULL) {
