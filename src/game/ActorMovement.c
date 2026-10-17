@@ -1312,7 +1312,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 99.91% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 99.92% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -1354,6 +1354,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
  *
  */
 void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    Vec delta;
     u8 st[0x40];
     GroundProbe probe;
     GroundProbe floorProbe;
@@ -1372,7 +1373,7 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
             s32 atEnd;
             Vec *node;
 
-            atEnd = AdvanceTrackCursorAt(arg0, arg1, farg0, &node);
+            atEnd = AdvanceTrackCursorAtVia(arg0, arg1, farg0, &node, &delta);
             arg0->pos = *node;
 
             if (atEnd) {
@@ -3529,7 +3530,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 99.24% (fuzzy) 40 (objcmp) 40 (rawdiff)
+ * @note Match: 99.25% (fuzzy) 36 (objcmp) 36 (rawdiff)
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3548,13 +3549,14 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
     s32 atEnd;
     Vec *node;
     Vec pos;
+    Vec delta;
     Actor *hitNode;
 
     if (flags & 0x800) {
         arg1->flags = flags & ~0x4800;
     }
 
-    atEnd = AdvanceTrackCursorAt(arg0, arg1, farg0, &node);
+    atEnd = AdvanceTrackCursorAtVia(arg0, arg1, farg0, &node, &delta);
     pos = *node;
     arg0->pos = pos;
 

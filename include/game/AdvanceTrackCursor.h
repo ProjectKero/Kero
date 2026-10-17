@@ -58,7 +58,7 @@ static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f3
  * the cursor was already past the last point and stores the point in
  * `*nodeOut`. Retail inlines both forms; the register each result gets
  * follows which one is returned. */
-static inline s32 AdvanceTrackCursorAt(Actor *actor, RenderSlotExtraData *obj, f32 dt, Vec **nodeOut) {
+static inline s32 AdvanceTrackCursorAtVia(Actor *actor, RenderSlotExtraData *obj, f32 dt, Vec **nodeOut, Vec *delta) {
     u16 cursor;
     s32 count;
     Vec *nodes;
@@ -83,16 +83,21 @@ static inline s32 AdvanceTrackCursorAt(Actor *actor, RenderSlotExtraData *obj, f
                 obj->flags = (obj->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
             }
         }
-        {
-            Vec delta;
-            SubVecXZ(&delta, *nodeOut, &obj->prevPos);
-            if (NormalizeVec3(&delta) > 1e-07f) {
-                obj->unkF8 = delta;
-            }
+        SubVecXZ(delta, *nodeOut, &obj->prevPos);
+        if (NormalizeVec3(delta) > 1e-07f) {
+            obj->unkF8 = *delta;
         }
         SubScaleVec(&obj->velocity, *nodeOut, &obj->prevPos, 1.0f / dt);
     }
     return atEnd;
+}
+
+/* AdvanceTrackCursorAtVia with its own scratch vector. Callers that pass
+ * their own get retail's stack layout. */
+static inline s32 AdvanceTrackCursorAt(Actor *actor, RenderSlotExtraData *obj, f32 dt, Vec **nodeOut) {
+    Vec delta;
+
+    return AdvanceTrackCursorAtVia(actor, obj, dt, nodeOut, &delta);
 }
 
 /* The direction of the track segment the cursor is on: from the previous
