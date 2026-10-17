@@ -321,7 +321,7 @@ void *RotXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle) {
 /**
  * @note Address: 0x80141CD0
  * @note Size: 0x2D0
- * @note Match: 99.00% (fuzzy) 21 (objcmp) 21 (rawdiff)
+ * @note Match: 99.64% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * Builds a view matrix at `eye` facing `target`: the unit forward
  * direction, `up` made perpendicular to it (falling back to the Y axis,
@@ -337,6 +337,7 @@ BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up) {
     Vec forward;
     Vec upPerp;
     Vec right;
+    f32 upDot;
     Vec axis;
     f32 length;
     f32 inv;
@@ -344,7 +345,8 @@ BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up) {
     if (ComputeNormalizedDelta(&forward, eye, target) < 1e-07f) {
         return FALSE;
     }
-    ScaleAddVec(&upPerp, &forward, -DotVec(up, &forward), up);
+    upDot = DotVec(up, &forward);
+    ScaleAddVec(&upPerp, &forward, -upDot, up);
     length = ComputeDistance3D(&upPerp.x);
     if (1e-07f > length) {
         axis.z = 0.0f;
