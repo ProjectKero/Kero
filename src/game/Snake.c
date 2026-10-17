@@ -503,7 +503,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 st->counter = (st->counter + 1);
                 if ((st->escaped != 0) || (st->counter >= 5U)) {
                     if (st->sfxEmitter != NULL) {
-                        ReleasePoolNode(g_scene->actorPool, st->sfxEmitter);
+                        ReleaseActor(g_scene->actorPool, st->sfxEmitter);
                         st->sfxEmitter = NULL;
                     }
                     SwitchAnimChannel(rec, 5);
@@ -895,7 +895,7 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
     }
     burst->timer = burst->timer - scene->frameDt;
     if (burst->timer < 0.0f) {
-        ReleasePoolNode(g_scene->actorPool, actor);
+        ReleaseActor(g_scene->actorPool, actor);
     }
     return 0;
 }
