@@ -368,6 +368,12 @@ static inline void AllocFrameBuffers(RenderState *rs, u32 size) {
     rs->curXfb = rs->xfbList[1];
 }
 
+/* RenderEngine_init reads xfbHeight uninitialised. With deferred codegen
+ * MWCC checks every function at the end of the file, so this pragma covers
+ * the whole file and is never reset; RenderEngine_init is the only
+ * function in it with an uninitialised read. */
+#pragma warn_uninitializedvar off
+
 /**
  * @note Address: 0x80134584
  * @note Size: 0x544
@@ -388,16 +394,10 @@ static inline void AllocFrameBuffers(RenderState *rs, u32 size) {
  * The XFB allocation is an inline helper (AllocFrameBuffers), which gives
  * the loop counter retail's register.
  *
- * NonMatching: retail sets up the xfbList pointer after `mode`'s address
- * and the two trade r26/r27.
- */
-/* RenderEngine_init reads xfbHeight uninitialised. With deferred codegen
- * MWCC checks every function at the end of the file, so this pragma covers
- * the whole file and is never reset; RenderEngine_init is the only
- * function in it with an uninitialised read. */
-#pragma warn_uninitializedvar off
-/**
- * @note Match: 99.33% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * NonMatching: retail forms `mode` (&rs->renderMode) before the helper's
+ * copy of `rs`, and the two trade r26/r27. Placing the `mode` assignment
+ * before or after the size computation or the call, and either helper
+ * parameter order, did not change it.
  */
 void RenderEngine_init(void) {
     RenderState *rs;
