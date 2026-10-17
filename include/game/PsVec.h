@@ -369,7 +369,7 @@ PSVEC_INLINE void AverageVec4(register Vec *dst, register Vec *a, register Vec *
     register f32 sumz;
     register f32 xy;
     register f32 z;
-    register f32 *pQuarter = &kQuarter;
+    register const f32 *pQuarter = &kQuarter;
 
     asm {
         psq_l  sumxy, 0(a), 0, 0

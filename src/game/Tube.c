@@ -122,7 +122,7 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 98.98% (fuzzy) 112 (objcmp) 112 (rawdiff)
+ * @note Match: 99.61% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
  *
  * One step of the player riding `path` (TickTube): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
@@ -136,8 +136,10 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
  * step) when that is more than a few degrees off. The velocity is kept in the
  * player's extra data, and the sliding sound stops with the ride.
  *
- * NonMatching: register numbering, and the second inlined AverageVec4
- * reloads kQuarter where retail still has it in f1.
+ * The gather loop steps `k` in the loop header after `i`, which gives
+ * retail's increment order.
+ *
+ * NonMatching: register numbering only.
  */
 void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     s32 index = path->index;
@@ -193,7 +195,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     ScaleAddVec(&path->position, &velocity, scene->frameDt, &path->position);
     playerExtra->velocity = velocity;
     k = path->index - 1;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++, k++) {
         Vec *dst = &points[i];
 
         if (k < 0) {
@@ -203,7 +205,6 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
         } else {
             *dst = path->stretches[k].center;
         }
-        k++;
     }
     points[4] = points[0];
     EvaluateLoopingCatmullRomSpline(4, &points[1], &player->pos, progress);

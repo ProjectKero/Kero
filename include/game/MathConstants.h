@@ -13,7 +13,7 @@ extern u8 kQuatNextAxis[8]; /* {1, 2, 0}: the axis after each, for matrix-to-qua
 extern f32 kFloatOne;
 extern f32 kMathTwo;
 extern const f32 kHalf;
-extern f32 kQuarter;
+extern const f32 kQuarter;
 extern const f32 kFloatPi;
 extern const f32 kHalfPi;
 extern f32 kFloatEpsilon; /* 1e-7: below this a float delta, duration or length counts as zero */
