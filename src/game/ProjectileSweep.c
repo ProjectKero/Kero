@@ -1114,7 +1114,7 @@ s32 CollectSweepHits(MotionSweep *sweep) {
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 99.49% (fuzzy) 21 (objcmp) 21 (rawdiff)
+ * @note Match: 99.63% (fuzzy) 17 (objcmp) 17 (rawdiff)
  *
  * Draws the rainbow shot-aiming preview ribbon through the points of
  * `sweep->path`, called each frame by the three level-state updates while
@@ -1205,8 +1205,9 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             for (i = count; i > 0; i--, cur--) {
                 HsvToRgb(color4, params.v);
                 {
-                    register f32 rg, ba;
+                    register f32 ba;
                     register f32 *src = color4;
+                    register f32 rg;
                     register u8 *dst = rgba;
 
                     asm {
