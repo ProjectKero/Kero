@@ -131,7 +131,9 @@ counts operand differences on the aligned lines. It skips operands that look
 like symbols or `@N` labels and never compares relocations or raw bytes. It
 is not a correctness oracle, and a score of 0 is not a match: only `rawdiff`
 IDENTICAL is. A base that scores 0 while the real build's rawdiff is above 0
-means the scaffold doesn't reproduce the real build; rebuild the scaffold.
+is still worth permuting: run without `--stop-on-zero` (with `--best-only`,
+which reports ties) and rawdiff every score-0 output in the real build; each
+is a different register pattern.
 
 1. **Read the candidate's diff against `target.s` and the disasm.** A
    high-scoring candidate can be semantically wrong: a side-effecting
