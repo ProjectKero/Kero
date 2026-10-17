@@ -495,20 +495,33 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
     }
 }
 
+/* The distance from `b` to `a`. */
+static inline f32 DistanceBetween(Vec *a, Vec *b) {
+    Vec delta;
+
+    SubVec(&delta, a, b);
+    return ComputeDistance3D(&delta.x);
+}
+
 /**
  * @note Address: 0x80085AD4
  * @note Size: 0x2B0
- * @note Match: 99.61% (fuzzy) 21 (objcmp) 21 (rawdiff)
+ * @note Match: 99.68% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
  *
  * The spiderweb's hit handler: a frog that lands within the web's reach
  * sinks into the nearest ring point, which starts the web pressing. The web
  * becomes the one the frog is on (a previous web is put to rest) and is
  * drawn with the ring shape. Returns 0 for a frog that can't be caught, 2
  * for a miss or when input is locked.
+ *
+ * The holder distance goes through an inline helper, which puts its delta
+ * at retail's stack slot. NonMatching: the inlined
+ * FindNearestShapePoint's shape, cursor and extraData pointers take r25,
+ * r26, r29 where retail has r29, r25, r26; declaration orders and
+ * assignment positions of the caller's locals did not change that.
  */
 s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
     RenderSlotExtraData *moverExtra = mover->extraData;
-    Vec delta;
     s32 spoke;
     s32 course;
     SpiderwebExtraData *web;
@@ -531,8 +544,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         web->mass = moverExtra->scale;
         web->depth = -0.5f;
         web->state = SPIDERWEB_PRESSING;
-        SubVec(&delta, &moverExtra->prevPos, &web->holder->pos);
-        web->holderDistance = 30.0f * ComputeDistance3D(&delta.x);
+        web->holderDistance = 30.0f * DistanceBetween(&moverExtra->prevPos, &web->holder->pos);
         if (target->flags & ACTOR_FLAG_HAS_EVENT) {
             StartKeroEvent(g_scene->vm, target->eventIndex, target, 1);
         }
@@ -788,7 +800,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
 /**
  * @note Address: 0x800851E0
  * @note Size: 0x2D0
- * @note Match: 98.66% (fuzzy) 43 (objcmp) 43 (rawdiff)
+ * @note Match: 100%
  *
  * Presses the spiderweb's ring point `spoke` down to `depth` and drags the
  * rest of the ring's points with it, each by the share of `depth` that its
@@ -796,9 +808,11 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
  * it is farther out on, scaled by the web's radius). Then it rebuilds the
  * stored normals of the points from the heights it left, and flushes the
  * points to memory.
+ *
+ * The ring indices are declared ahead of `vertices` and the ring counters
+ * start in the for initializer: that order gives retail's registers.
  */
 void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spoke, f32 depth) {
-    ShapeVertex *vertices = shape->firstPrimitive.vertices;
     ShapeVertex *pressed;
     ShapeVertex *vertex;
     Vec normal;
@@ -810,12 +824,17 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
     Vec after;
     Vec inner;
     Vec outer;
-    s32 i;
-    s32 ring;
-    s32 side;
+    s32 index;
+    s32 innerIndex;
+    s32 outerIndex;
     s32 ringStart;
     s32 ringEnd;
+    s32 side;
+    s32 ring;
+    s32 i;
+    ShapeVertex *vertices;
 
+    vertices = shape->firstPrimitive.vertices;
     SetGQR6(PSVEC_GQR6_FIXED14);
     vertex = vertices;
     pressed = vertices + spoke;
@@ -860,12 +879,10 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
     NormalizeVec3(&normal);
     VecToS16VecGQR6(&vertices[0].normal, &normal);
 
-    ringEnd = 8;
-    ringStart = 0;
-    for (ring = 0; ring < 3; ring++, ringStart += 8, ringEnd += 8) {
-        s32 index = ringStart;
-        s32 innerIndex = (ring - 1) * 8;
-        s32 outerIndex = (ring + 1) * 8;
+    for (ring = 0, ringStart = 0, ringEnd = 8; ring < 3; ring++, ringStart += 8, ringEnd += 8) {
+        index = ringStart;
+        innerIndex = (ring - 1) * 8;
+        outerIndex = (ring + 1) * 8;
 
         for (side = 0; side < 8; index++, innerIndex++, outerIndex++, side++) {
             s32 beforeIndex = side != 0 ? side : ringEnd;

@@ -80,7 +80,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
 /**
  * @note Address: 0x80037AC4
  * @note Size: 0x290
- * @note Match: 95.52% (fuzzy) 24 (objcmp) 24 (rawdiff)
+ * @note Match: 95.61% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the
@@ -90,11 +90,14 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
  * starts at each phase and `childKind` a byte of the child's extra data.
  * The shape indices are full words: retail loads the stacked ones with lwz.
  *
- * NonMatching: register numbering: retail gives `child` r31, `childExtra`
- * r30, the arguments r19-r29 and `body` r18; ours `body` r31, `child` r29
- * and the arguments r18-r28. No order of the four declarations changes it.
- * With u16 shape indices (lhz) the fuzzy score is higher (94.57%) at the
- * same 89 differences.
+ * The direction is normalized in place (`dx *= inv`) for retail's float
+ * registers.
+ *
+ * NonMatching: only the seven AppendMotionFrame calls differ: ours zero-extend
+ * the shape (clrlwi) where retail passes it as is. Retail's prototype for this
+ * unit seems to have taken the frame as a full word: with `s32 frame` this
+ * function is IDENTICAL, but the shared u16 prototype is what BlizzardMonster's
+ * callers need, so the two units must have declared it differently.
  */
 Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shapeA, s32 shapeB, s32 shapeC,
                        s32 shapeD, s32 shapeE, s32 shapeF, s32 shapeG) {
@@ -132,8 +135,10 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
         dx = actor->pos.x - link->pos.x;
         dz = actor->pos.z - link->pos.z;
         inv = FastInvSqrt(dx * dx + dz * dz);
-        body->dirX = dx * inv;
-        body->dirZ = dz * inv;
+        dx *= inv;
+        dz *= inv;
+        body->dirX = dx;
+        body->dirZ = dz;
     } else {
         body->dirX = actor->rot[2].x;
         body->dirZ = actor->rot[2].z;
@@ -142,8 +147,8 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
     body->launchAngle = -0.6f;
     body->angleSpread = 0.0f;
     body->speedSpread = 0.0f;
-    body->state = 0;
     body->aimSpread = 0.0f;
+    body->state = 0;
     body->unk15 = 0;
     body->used = 0;
     body->event = event;
@@ -246,7 +251,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
 /**
  * @note Address: 0x80037240
  * @note Size: 0x4D0
- * @note Match: 98.05% (fuzzy) 80 (objcmp) 80 (rawdiff)
+ * @note Match: 99.25% (fuzzy) 46 (objcmp) 46 (rawdiff) equivalent
  *
  * Per-frame update of a Tiny Tee (actor code 7, Bottle Cap #26), one of a list of them that hand the
  * player on. `state` runs 0 waiting (the actor swells while the player is
@@ -255,6 +260,12 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
  * direction turned by a random spread), 3 a one second rest, 4 waiting for
  * the player to leave before it can take it again. While it is the
  * current one of the list its own clock starts the next event every second.
+ *
+ * Case 2's declaration order, `dirZ` read before `dirX` and the sweep read
+ * after the pose store give retail's schedule.
+ *
+ * NonMatching: `body` and case 2's `player` trade r30/r31; no order of the
+ * case 2 declarations or of `body`'s declaration changes it.
  */
 s32 TickTinyTee(Scene *scene, Actor *actor) {
     f32 sinV;
@@ -288,20 +299,23 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
             TickTinyTeeHolding(scene, actor, body);
             break;
         case 2: {
-            Actor *player = g_levelData->player;
-            RenderSlotExtraData *playerExtra = player->extraData;
-            MotionSweep *sweep = playerExtra->sweep;
+            RenderSlotExtraData *playerExtra;
+            Actor *player;
+            MotionSweep *sweep;
             f32 spreadA;
             f32 spreadB;
 
+            player = g_levelData->player;
+            playerExtra = player->extraData;
             playerExtra->pose = 7;
+            sweep = playerExtra->sweep;
             if (0.0f != body->unk24) {
                 body->unk24 = body->unk24 - 2.0f * scene->frameDt;
             }
             SinCosPoly(&sinV, &cosV, RANDOM_SPREAD(body->aimSpread));
             {
-                f32 dirX = body->dirX;
                 f32 dirZ = body->dirZ;
+                f32 dirX = body->dirX;
 
                 sweep->anchor.x = dirX * cosV - dirZ * sinV;
                 sweep->anchor.y = 0.0f;

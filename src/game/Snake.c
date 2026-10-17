@@ -136,7 +136,7 @@ void SetSnakeLaunch(Actor *actor, f32 a, f32 b) {
 /**
  * @note Address: 0x8004BEE4
  * @note Size: 0x398
- * @note Match: 98.41% (fuzzy) 69 (objcmp) 69 (rawdiff)
+ * @note Match: 100%
  *
  * The Snake (sub-state 17) pops up out of the terrain, throwing up a grass
  * burst (ACTOR_CODE_GRASS_BURST):
@@ -149,14 +149,9 @@ void SetSnakeLaunch(Actor *actor, f32 a, f32 b) {
  * it, turned to face the player (flat), and the pad's event is started.
  */
 void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
-    s32 value;
     Actor *player;
     RenderSlotExtraData *targetExtra;
-    Actor *burst;
-    GrassBurstExtraData *burstExtra;
-    BurstPiece *piece;
     Actor *target;
-    s32 i;
     f32 dx;
     f32 dz;
 
@@ -168,33 +163,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     target->flags &= ~ACTOR_FLAG_HIDDEN;
     PlaySfxAtPositionB(0x16F, &target->pos, 20.0f);
     state->state = 2;
-    value = state->burstValue;
-    burst = AllocActor(ACTOR_TYPE_CODED, (u32) target, -1);
-    burst->extentMin = target->extentMin;
-    burst->extentMax = target->extentMax;
-    burst->pos = target->pos;
-    burst->scale = target->scale;
-    burst->drawKind = 12;
-    burst->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    burst->flags |= ACTOR_FLAG_DYNAMIC;
-    burst->shapeIndex = g_actorTable[296]->shapeIndex;
-    InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
-    burstExtra = burst->extraData;
-    burstExtra->burst.value = value;
-    burstExtra->burst.timer = 3.0f;
-    piece = burstExtra->burst.pieces;
-    for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
-        SinCosPoly(&piece->headingSin, &piece->headingCos, 6.2831855f * MTRandomFloat());
-        SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 6.2831855f * MTRandomFloat());
-        SinCosPoly(&piece->pitchSin, &piece->pitchCos, 0.5236f * MTRandomFloat() + 1.04f);
-        SinCosPoly(&piece->spinSin, &piece->spinCos, 2.0f * (MTRandomFloat() - 0.5f));
-        piece->pos.x = 0.5f * piece->headingCos;
-        piece->pos.y = 0.0f;
-        piece->pos.z = 0.5f * piece->headingSin;
-        piece->length = 0.05f * MTRandomFloat() + 0.05f;
-        piece->width = 0.01f * MTRandomFloat() + 0.01f;
-        piece->speed = 3.0f * MTRandomFloat() + 3.0f;
-    }
+    SpawnGrassBurst(target, state->burstValue);
     dx = player->pos.x - target->pos.x;
     dz = player->pos.z - target->pos.z;
     if (0.0f == dx && 0.0f == dz) {
@@ -220,7 +189,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 97.21% (fuzzy) 76 (objcmp) 76 (rawdiff)
+ * @note Match: 99.27% (fuzzy) 32 (objcmp) 32 (rawdiff) equivalent
  *
  * Sub-state 12 of ACTOR_CODE_SNAKE, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by
@@ -232,8 +201,12 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
  * sound. Either way the target starts its animation and a burst of pieces
  * (SpawnGrassBurst) is made over it.
  *
- * NonMatching: register numbering in the burst and the random turn, and
- * the burst's timer store is scheduled two loads earlier than retail's.
+ * The random draw subtracts targetX in its own statement, which gives
+ * retail's schedule.
+ *
+ * NonMatching: only the camera-facing turn's float registers
+ * and the `turned`/coefficient pointers (r3/r4) are numbered differently.
+ * Reordering its declarations and the normalization did not change them.
  */
 void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     f32 targetX;
@@ -287,8 +260,9 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     targetX = target->pos.x;
     targetZ = target->pos.z;
     while (lenSq < 0.01f) {
-        dx = (2.0f * MTRandomFloat() + actor->pos.x) - 1.0f - targetX;
+        dx = (2.0f * MTRandomFloat() + actor->pos.x) - 1.0f;
         dz = (2.0f * MTRandomFloat() + actor->pos.z) - 1.0f - targetZ;
+        dx -= targetX;
         lenSq = dx * dx + dz * dz;
     }
     {
@@ -700,10 +674,12 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
  * Retail has this body in both branches of TickPieceBurstWait. A plain
  * static defined here, as retail's pool shows: MWCC compiles it between
  * HitSnake and TickSnake (deferred functions go in reverse), pooling its
- * constants there, and inlines it; the linker strips the unused copy. */
+ * constants there, and inlines it; the linker strips the unused copy.
+ * The fields are written through a GrassBurst pointer, which gives the piece
+ * cursor its own register as in retail. */
 static void SpawnGrassBurst(Actor *target, s32 value) {
     Actor *burst = AllocActor(ACTOR_TYPE_CODED, (u32) target, -1);
-    GrassBurstExtraData *burstExtra;
+    GrassBurst *grass;
     BurstPiece *piece;
     s32 i;
 
@@ -716,10 +692,10 @@ static void SpawnGrassBurst(Actor *target, s32 value) {
     burst->flags |= ACTOR_FLAG_DYNAMIC;
     burst->shapeIndex = g_actorTable[296]->shapeIndex;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
-    burstExtra = burst->extraData;
-    burstExtra->burst.value = value;
-    burstExtra->burst.timer = 3.0f;
-    piece = burstExtra->burst.pieces;
+    grass = &((GrassBurstExtraData *) burst->extraData)->burst;
+    grass->value = value;
+    grass->timer = 3.0f;
+    piece = grass->pieces;
     for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
         SinCosPoly(&piece->headingSin, &piece->headingCos, 6.2831855f * MTRandomFloat());
         SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 6.2831855f * MTRandomFloat());

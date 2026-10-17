@@ -46,6 +46,23 @@ f32 g_bubbleTowerParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f,
 
 static BOOL IsAboveRingTop(BubbleTowerExtraData *extra, Actor *player);
 
+/* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
+static inline s32 IsInAirbornePose(Actor *actor) {
+    s32 result;
+
+    if (actor != NULL) {
+        RenderSlotExtraData *extra = actor->extraData;
+
+        result = 0;
+        if ((s32) extra->pose >= 9 && (s32) extra->pose <= 0x15) {
+            result = 1;
+        }
+    } else {
+        result = 0;
+    }
+    return result;
+}
+
 /* How far apart a and b are on the ground, squared. */
 static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
     f32 dx = a->x - b->x;
@@ -620,7 +637,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 96.08% (fuzzy) 223 (objcmp) 223 (rawdiff)
+ * @note Match: 96.46% (fuzzy) 186 (objcmp) 186 (rawdiff)
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
@@ -637,7 +654,10 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
  * flag 4 is set) unless it is already close to a ring member, when event 6
  * runs instead. Returns 1.
  *
- * NonMatching: the ring loop now has retail's shape (two counted passes of
+ * The pose test uses an IsInAirbornePose helper (as in Elevator.c), which
+ * gives retail's branch shape.
+ *
+ * NonMatching: the ring loop has retail's shape (two counted passes of
  * three tests). Retail still keeps the extra-data base with 0x40 as each
  * load's displacement, re-reads the mover's position on each pass, and
  * carries a dead counter stepping by 2; the rest is register numbering.
@@ -658,21 +678,10 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
         return 0;
     }
     if (ring->unkDA == 0 || ring->unkDA == 2) {
-        s32 eligible = 1;
         u8 pose = moverExtra->pose;
 
         closeToRing = 0;
-        if (pose != 0xE && pose != 6) {
-            if (mover != NULL) {
-                eligible = 0;
-                if ((s32) pose >= 9 && (s32) pose <= 0x15) {
-                    eligible = 1;
-                }
-            } else {
-                eligible = 0;
-            }
-        }
-        if (eligible) {
+        if (pose == 0xE || pose == 6 || IsInAirbornePose(mover)) {
             center = ring->center;
             point[0] = center->pos.x;
             point[1] = 3.8f + center->pos.y;

@@ -23,53 +23,284 @@
 #include "game/CatmullRomSpline.h"
 #include "game/NormalizeVec2InPlace.h"
 
+/* Finds the keys either side of `frame` (the first and last hold outside
+ * their range) and how far `frame` is between them; both keys are
+ * NULL for an empty track. Each key type has its own copy, inlined. */
+static inline f32 FindVecKey1Pair(VecKey1 *keys, s32 count, s32 frame, VecKey1 **from, VecKey1 **to) {
+    VecKey1 *key = keys;
+    VecKey1 *prev;
+    VecKey1 *next;
+    s32 i;
+    f32 t = 0.0f;
+
+    prev = NULL;
+    next = NULL;
+    for (i = 0; i < count; key++, i++) {
+        if (key->frame <= frame || i == 0) {
+            prev = key;
+        }
+        if (key->frame >= frame) {
+            next = key;
+            break;
+        }
+    }
+    if (next == NULL) {
+        next = prev;
+    }
+    if (prev == NULL) {
+        *to = NULL;
+        *from = NULL;
+    } else {
+        if (prev == next) {
+            t = 1.0f;
+        } else {
+            s32 prevFrame = prev->frame;
+            s32 nextFrame = next->frame;
+
+            if (prevFrame == (u32) nextFrame) {
+                t = 1.0f;
+            } else {
+                t = (u32) (frame - prevFrame) / (f32) (u32) (nextFrame - prevFrame);
+            }
+        }
+        *from = prev;
+        *to = next;
+    }
+    return t;
+}
+
+/* FindVecKey1Pair for VecKey2 keys. */
+static inline f32 FindVecKey2Pair(VecKey2 *keys, s32 count, s32 frame, VecKey2 **from, VecKey2 **to) {
+    VecKey2 *key = keys;
+    VecKey2 *prev;
+    VecKey2 *next;
+    s32 i;
+    f32 t = 0.0f;
+
+    prev = NULL;
+    next = NULL;
+    for (i = 0; i < count; key++, i++) {
+        if (key->frame <= frame || i == 0) {
+            prev = key;
+        }
+        if (key->frame >= frame) {
+            next = key;
+            break;
+        }
+    }
+    if (next == NULL) {
+        next = prev;
+    }
+    if (prev == NULL) {
+        prev = next = NULL;
+    } else {
+        if (prev == next) {
+            t = 1.0f;
+        } else {
+            s32 prevFrame = prev->frame;
+            s32 nextFrame = next->frame;
+
+            if (prevFrame == (u32) nextFrame) {
+                t = 1.0f;
+            } else {
+                t = (u32) (frame - prevFrame) / (f32) (u32) (nextFrame - prevFrame);
+            }
+        }
+    }
+    *from = prev;
+    *to = next;
+    return t;
+}
+
+/* FindVecKey1Pair for VecKey3 keys. */
+static inline f32 FindVecKey3Pair(VecKey3 *keys, s32 count, s32 frame, VecKey3 **from, VecKey3 **to) {
+    VecKey3 *key = keys;
+    VecKey3 *prev;
+    VecKey3 *next;
+    s32 i;
+    f32 t = 0.0f;
+
+    prev = NULL;
+    next = NULL;
+    for (i = 0; i < count; key++, i++) {
+        if (key->frame <= frame || i == 0) {
+            prev = key;
+        }
+        if (key->frame >= frame) {
+            next = key;
+            break;
+        }
+    }
+    if (next == NULL) {
+        next = prev;
+    }
+    if (prev == NULL) {
+        prev = next = NULL;
+    } else {
+        if (prev == next) {
+            t = 1.0f;
+        } else {
+            s32 prevFrame = prev->frame;
+            s32 nextFrame = next->frame;
+
+            if (prevFrame == (u32) nextFrame) {
+                t = 1.0f;
+            } else {
+                t = (u32) (frame - prevFrame) / (f32) (u32) (nextFrame - prevFrame);
+            }
+        }
+    }
+    *from = prev;
+    *to = next;
+    return t;
+}
+
+/* FindVecKey1Pair for QuatKey4 keys. */
+static inline f32 FindQuatKey4Pair(QuatKey4 *keys, s32 count, s32 frame, QuatKey4 **from, QuatKey4 **to) {
+    QuatKey4 *key = keys;
+    QuatKey4 *prev;
+    QuatKey4 *next;
+    s32 i;
+    f32 t = 0.0f;
+
+    prev = NULL;
+    next = NULL;
+    for (i = 0; i < count; key++, i++) {
+        if (key->frame <= frame || i == 0) {
+            prev = key;
+        }
+        if (key->frame >= frame) {
+            next = key;
+            break;
+        }
+    }
+    if (next == NULL) {
+        next = prev;
+    }
+    if (prev == NULL) {
+        *to = NULL;
+        *from = NULL;
+    } else {
+        if (prev == next) {
+            t = 1.0f;
+        } else {
+            s32 prevFrame = prev->frame;
+            s32 nextFrame = next->frame;
+
+            if (prevFrame == (u32) nextFrame) {
+                t = 1.0f;
+            } else {
+                t = (u32) (frame - prevFrame) / (f32) (u32) (nextFrame - prevFrame);
+            }
+        }
+        *from = prev;
+        *to = next;
+    }
+    return t;
+}
+
+/* FindVecKey1Pair for the QuatKey4 keys of a type 5 track. */
+static inline f32 FindQuatKey5Pair(QuatKey4 *keys, s32 count, s32 frame, QuatKey4 **from, QuatKey4 **to) {
+    QuatKey4 *key = keys;
+    QuatKey4 *prev;
+    QuatKey4 *next;
+    s32 i;
+    f32 t = 0.0f;
+
+    prev = NULL;
+    next = NULL;
+    for (i = 0; i < count; key++, i++) {
+        if (key->frame <= frame || i == 0) {
+            prev = key;
+        }
+        if (key->frame >= frame) {
+            next = key;
+            break;
+        }
+    }
+    if (next == NULL) {
+        next = prev;
+    }
+    if (prev == NULL) {
+        prev = next = NULL;
+    } else {
+        if (prev == next) {
+            t = 1.0f;
+        } else {
+            s32 prevFrame = prev->frame;
+            s32 nextFrame = next->frame;
+
+            if (prevFrame == (u32) nextFrame) {
+                t = 1.0f;
+            } else {
+                t = (u32) (frame - prevFrame) / (f32) (u32) (nextFrame - prevFrame);
+            }
+        }
+    }
+    *from = prev;
+    *to = next;
+    return t;
+}
+
+/* FindVecKey1Pair for QuatSplineKey keys. */
+static inline f32 FindQuatSplineKeyPair(QuatSplineKey *keys, s32 count, s32 frame, QuatSplineKey **from, QuatSplineKey **to) {
+    QuatSplineKey *key = keys;
+    QuatSplineKey *prev;
+    QuatSplineKey *next;
+    s32 i;
+    f32 t = 0.0f;
+
+    prev = NULL;
+    next = NULL;
+    for (i = 0; i < count; key++, i++) {
+        if (key->frame <= frame || i == 0) {
+            prev = key;
+        }
+        if (key->frame >= frame) {
+            next = key;
+            break;
+        }
+    }
+    if (next == NULL) {
+        next = prev;
+    }
+    if (prev == NULL) {
+        prev = next = NULL;
+    } else {
+        if (prev == next) {
+            t = 1.0f;
+        } else {
+            s32 prevFrame = prev->frame;
+            s32 nextFrame = next->frame;
+
+            if (prevFrame == (u32) nextFrame) {
+                t = 1.0f;
+            } else {
+                t = (u32) (frame - prevFrame) / (f32) (u32) (nextFrame - prevFrame);
+            }
+        }
+    }
+    *from = prev;
+    *to = next;
+    return t;
+}
+
 /**
  * @note Address: 0x8013935C
  * @note Size: 0x364
- * @note Match: 96.06% (fuzzy) 24 (objcmp) 24 (rawdiff)
+ * @note Match: 100%
  *
  * Writes `track`'s value at `frame` to `out`: a lerp between the keys
  * either side of `frame`, holding the first and last keys outside their
- * range, or zero for an empty track.
+ * range, or zero for an empty track. The key search is an inline helper
+ * per key type (see EvaluateQuatTrack).
  */
 Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
     switch (track->type) {
     case 1: {
-        s32 i;
-        VecKey1 *key = track->keys;
-        VecKey1 *next;
-        VecKey1 *prev;
         VecKey1 *from;
         VecKey1 *to;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < track->keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            to = NULL;
-            from = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if (next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-            from = prev;
-            to = next;
-        }
+        f32 t = FindVecKey1Pair(track->keys, track->keyCount, frame, &from, &to);
         if (from == NULL) {
             out->x = 0.0f;
             out->y = 0.0f;
@@ -80,37 +311,9 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
         break;
     }
     case 2: {
-        s32 i;
-        VecKey2 *key = track->keys;
         VecKey2 *next;
         VecKey2 *prev;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < track->keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            next = NULL;
-            prev = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if (next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-        }
+        f32 t = FindVecKey2Pair(track->keys, track->keyCount, frame, &prev, &next);
         if (prev == NULL) {
             out->x = 0.0f;
             out->y = 0.0f;
@@ -121,37 +324,9 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
         break;
     }
     case 3: {
-        s32 i;
-        VecKey3 *key = track->keys;
         VecKey3 *next;
         VecKey3 *prev;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < track->keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            next = NULL;
-            prev = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if (next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-        }
+        f32 t = FindVecKey3Pair(track->keys, track->keyCount, frame, &prev, &next);
         if (prev == NULL) {
             out->x = 0.0f;
             out->y = 0.0f;
@@ -168,15 +343,15 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
 /**
  * @note Address: 0x80138F60
  * @note Size: 0x3FC
+ * @note Match: 100%
  *
  * Writes the rotation of `tracks` at `frame` to `out`: the keys either side
  * of the frame are turned into quaternions (from an axis and angle for
  * types 4 and 5, as they are for type 6) and slerped, holding the first and
  * last keys outside their range, or the identity for an empty track.
  *
- * NonMatching: like EvaluateVecTrack, retail starts the key search with
- * the index and the two key pointers copied from one zero register.
- * @note Match: 96.65% (fuzzy) 24 (objcmp) 24 (rawdiff)
+ * The key search is an inline helper per key type: retail's zero copies
+ * and register use come from inlining it.
  */
 void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
     AlignedQuaternion from;
@@ -184,41 +359,9 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
 
     switch (tracks->rot.type) {
     case 4: {
-        s32 i;
-        QuatKey4 *key = tracks->rot.keys;
-        QuatKey4 *next;
-        QuatKey4 *prev;
         QuatKey4 *fromKey;
         QuatKey4 *toKey;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < tracks->rot.keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            toKey = NULL;
-            fromKey = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if (next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-            fromKey = prev;
-            toKey = next;
-        }
+        f32 t = FindQuatKey4Pair(tracks->rot.keys, tracks->rot.keyCount, frame, &fromKey, &toKey);
         if (fromKey == NULL) {
             out->x = out->y = out->z = 0.0f;
             out->w = 1.0f;
@@ -231,37 +374,9 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
         return;
     }
     case 5: {
-        s32 i;
-        QuatKey4 *key = tracks->rot.keys;
         QuatKey4 *next;
         QuatKey4 *prev;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < tracks->rot.keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            next = NULL;
-            prev = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if (next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-        }
+        f32 t = FindQuatKey5Pair(tracks->rot.keys, tracks->rot.keyCount, frame, &prev, &next);
         if (prev == NULL) {
             out->x = out->y = out->z = 0.0f;
             out->w = 1.0f;
@@ -274,37 +389,9 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
         return;
     }
     case 6: {
-        s32 i;
-        QuatSplineKey *key = tracks->rot.keys;
         QuatSplineKey *next;
         QuatSplineKey *prev;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < tracks->rot.keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            next = NULL;
-            prev = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if (next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-        }
+        f32 t = FindQuatSplineKeyPair(tracks->rot.keys, tracks->rot.keyCount, frame, &prev, &next);
         if (prev == NULL) {
             out->x = out->y = out->z = 0.0f;
             out->w = 1.0f;

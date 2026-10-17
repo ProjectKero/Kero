@@ -36,9 +36,13 @@
 f32 g_uvJitterScratch[2];
 
 /* Sends the texture coordinate pair at `uvTable + index * 4`, each half moved
- * by a square wave of its own value and `time`, quantized through `pair`. */
+ * by a square wave of its own value and `time`, quantized through `pair`.
+ * The first store goes through a pointer local, which makes MWCC load the
+ * scratch address early, as in retail. */
 static inline void SendJitteredUv(u8 *uvTable, s32 index, f32 time, s16 *pair) {
-    PsStorePair(g_uvJitterScratch, PsLoadS16PairIndexedGQR6(uvTable, index * 4, 14));
+    f32 *scratch = g_uvJitterScratch;
+
+    PsStorePair(scratch, PsLoadS16PairIndexedGQR6(uvTable, index * 4, 14));
     g_uvJitterScratch[0] = g_uvJitterScratch[0]
         + SampleJitteredSquareWave(time + g_uvJitterScratch[0], 0.0f, 0.0f, 1.0f);
     g_uvJitterScratch[1] = g_uvJitterScratch[1]
@@ -344,7 +348,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
 /**
  * @note Address: 0x800561B0
  * @note Size: 0x51C
- * @note Match: 98.36% (fuzzy) 41 (objcmp) 41 (rawdiff)
+ * @note Match: 100%
  *
  * Draws a shape primitive that has no vertex colors and one set of separate
  * texture coordinates (DrawShapePrimitive's SHAPE_PRIMITIVE_SEPARATE_UVS path),
@@ -352,9 +356,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
  * jittered square wave of its own value and the node's wave clock, so the
  * texture shimmers.
  *
- * NonMatching: the vertex base and the coordinate set count trade r25/r27,
- * the wave scratch pointer is r30 where retail has r28, and its address is
- * loaded one instruction later in each corner.
+ * The two counts are read with `*stream++`, which gives retail's registers.
  */
 void DrawJitteredShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
@@ -382,9 +384,8 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
     stream = (u16 *) (uvTable + prim->uvCount * setCount * 4);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
     FlushChannelState();
-    triangleCount = stream[0];
-    quadCount = stream[1];
-    stream += 2;
+    triangleCount = *stream++;
+    quadCount = *stream++;
     if (triangleCount > 0) {
         GXBegin(GX_TRIANGLES, GX_VTXFMT0, (triangleCount * 3));
         for (i = 0; i < triangleCount; i++) {

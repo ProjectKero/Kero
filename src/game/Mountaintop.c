@@ -197,10 +197,28 @@ s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra
     return 1;
 }
 
+/* Puts every collider of the Mountaintop back to rest. */
+static inline void ResetMountaintopColliders(Actor *actor) {
+    MountaintopExtraData *self = actor->extraData;
+    s32 i;
+
+    for (i = 0; i < self->colliderCount; i++) {
+        ResetBonusBubble(self->colliders[i]);
+    }
+}
+
+/* The distance from `b` to `a`. */
+static inline f32 DistanceBetween(Vec *a, Vec *b) {
+    Vec delta;
+
+    SubVec(&delta, a, b);
+    return ComputeDistance3D(&delta.x);
+}
+
 /**
  * @note Address: 0x80073530
  * @note Size: 0x5CC
- * @note Match: 96.77% (fuzzy) 102 (objcmp) 102 (rawdiff)
+ * @note Match: 99.35% (fuzzy) 47 (objcmp) 47 (rawdiff) equivalent
  *
  * Per-frame update of the Mountaintop (code 0x29, InitMountaintop), which waits for the
  * level's player, catches it and flings it out. 0: waiting for the player
@@ -217,8 +235,11 @@ s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra
  * path (MoveMountaintopOwner, which ends at state 6) and, holding the player, the
  * player is carried between the owner's attach points.
  *
- * NonMatching: register numbering, and retail reads the extra data pointer
- * again in state 6 where this keeps the first read.
+ * State 6's collider reset is an inline helper, which is why retail reads
+ * the extra data pointer again there, and the throw distance goes through
+ * DistanceBetween for retail's stack layout. NonMatching: r30 and r31 are
+ * swapped between the owner's extra data and the player / reset counter;
+ * declaration orders and per-case locals did not fix it.
  */
 void TickMountaintop(Scene *scene, Actor *actor) {
     MountaintopExtraData *extra = actor->extraData;
@@ -240,7 +261,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
             if (extra->owner->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, extra->owner->eventIndex, extra->owner, 2);
             }
-            extra->caughtPos = extra->owner->pos;
+            extra->pathB[1] = extra->owner->pos;
             extra->index = 1;
             extra->timer = 0.0f;
             extra->time = 0.0f;
@@ -251,10 +272,11 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         }
         break;
     case 2:
+        player = extra->player;
         if (extra->index >= extra->tierValue) {
             ((RenderSlotExtraData *) extra->owner->extraData)->pendingAnim = 3;
             extra->state = 3;
-        } else if (extra->player != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
+        } else if (player != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
             f32 whole;
             f32 next = extra->timer + scene->frameDt;
 
@@ -282,13 +304,11 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         }
         if ((extra->flags & 1) && ownerExtra->animIndex == 3 && ownerExtra->animTime >= 0x4EF) {
             Vec toward;
-            Vec carried;
             f32 distance;
 
             SwitchAnimChannel(player, 0x10);
             ComputeNormalizedDelta(&toward, &ownerExtra->prevPos, &extra->owner->pos);
-            SubVec(&carried, &extra->owner->pos, &ownerExtra->prevPos);
-            distance = ComputeDistance3D(&carried.x);
+            distance = DistanceBetween(&extra->owner->pos, &ownerExtra->prevPos);
             StartWalkerLaunch(player, &extra->owner->rot[2], 0.5f * MTRandomFloat() + distance, -1.0f);
             if (extra->sfx != -1U) {
                 KeyOffSfxVoice(extra->sfx);
@@ -304,16 +324,12 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         }
         break;
     case 6: {
-        MountaintopExtraData *self = actor->extraData;
-
         extra->index = 0;
+        extra->timer = 0.0f;
         extra->time = 0.0f;
         extra->state = 0;
         extra->flags = 2;
-        extra->timer = 0.0f;
-        for (i = 0; i < self->colliderCount; i++) {
-            ResetBonusBubble(self->colliders[i]);
-        }
+        ResetMountaintopColliders(actor);
         SwitchAnimChannel(extra->owner, 0);
         ((RenderSlotExtraData *) extra->owner->extraData)->flags &= ~RENDER_SLOT_ANIM_HOLD;
         break;

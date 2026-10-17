@@ -1788,7 +1788,7 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 99.58% (fuzzy) 28 (objcmp) 28 (rawdiff)
+ * @note Match: 100%
  *
  * Attract Mode's per-frame aim input, the same code as ApplyChampionAimInput
  * and ApplyStrokePlayAimInput (without the click sounds); called from
@@ -1805,16 +1805,18 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * own and is stopped with a button (see GAME_STATE_ATTRACT_MODE in
  * GameState.h).
  *
- * NonMatching: the scheduling around the stick reads does not yet match.
+ * The deltas are declared and zeroed in the order that gives retail's
+ * float registers, the pitch test adds the angle onto `delta` in place, and
+ * the camera distances are passed straight to ScaleAddVec.
  */
 void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     s32 padBits;
     BOOL anyDelta = FALSE;
-    f32 angleDelta;
     f32 powerDelta;
     f32 stickDelta;
+    f32 angleDelta;
 
-    angleDelta = powerDelta = stickDelta = 0.0f;
+    powerDelta = stickDelta = angleDelta = 0.0f;
 
     view->unk2F1 &= ~2;
 
@@ -1877,10 +1879,9 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             delta += 2.0f * (DEG_TO_RAD(4.0f) * dt);
         }
         if (0.0f != delta) {
-            f32 newAngle = delta + ctx_->sweep.angle;
-
             angleDelta = delta;
-            if (newAngle < -DEG_TO_RAD(85.0f) || newAngle > -0.17453294f) {
+            delta += ctx_->sweep.angle;
+            if (delta < -DEG_TO_RAD(85.0f) || delta > -0.17453294f) {
                 angleDelta = 0.0f;
             }
             if (fabsf(angleDelta) > kFloatEpsilon) {
@@ -1890,7 +1891,13 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
     }
 
     if (padBits & 3) {
-        f32 delta = 0.0f;
+        f32 cap;
+        s32 activeItemId;
+        f32 cur;
+        f32 delta;
+        f32 next;
+
+        delta = 0.0f;
 
         if (padBits & 1) {
             delta = -((0.2f * dt) - delta);
@@ -1899,10 +1906,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            f32 cap = ctx_->playerStates[ctx_->activePlayer].stats.aimCap;
-            s32 activeItemId;
-            f32 cur;
-            f32 next;
+            cap = ctx_->playerStates[ctx_->activePlayer].stats.aimCap;
 
             if (g_levelData->flags & 0x08000000) {
                 activeItemId = -1;
@@ -1920,7 +1924,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             } else if (next < -cap) {
                 next = -cap;
             }
-            if (cur != next) {
+            if (next != cur) {
                 ctx_->sweep.sideAccel = next;
                 anyDelta = TRUE;
             }
@@ -1973,22 +1977,18 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
                 case 3: {
                     f32 height = view->unk350.y;
                     Vec away;
-                    f32 dist;
 
                     view->unk350.y = actor->pos.y;
                     SubVec(&away, &view->unk350, &actor->pos);
-                    dist = -ComputeDistance3D(&away.x);
-                    ScaleAddVec(&view->unk350, &actor->rot[2], dist, &actor->pos);
+                    ScaleAddVec(&view->unk350, &actor->rot[2], -ComputeDistance3D(&away.x), &actor->pos);
                     view->unk350.y = height;
                     break;
                 }
                 case 1: {
                     Vec away;
-                    f32 dist;
 
                     SubVec(&away, &view->camera.eye, &actor->pos);
-                    dist = -ComputeDistance3D(&away.x);
-                    ScaleAddVec(&view->eyeGoal, &actor->rot[2], dist, &actor->pos);
+                    ScaleAddVec(&view->eyeGoal, &actor->rot[2], -ComputeDistance3D(&away.x), &actor->pos);
                     view->eyeGoal.y = view->camera.eye.y;
                     view->unk2F1 |= 2;
                     break;
