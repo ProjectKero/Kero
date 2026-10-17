@@ -1,23 +1,41 @@
 #include <dolphin/types.h>
+#include "game/InitSpiderweb.h"
+#include "game/Actor.h"
+#include "game/SpiderwebExtraData.h"
+#include "game/PickedActors.h"
 #include <stddef.h>
-
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/SpiderWeb.h"
-#include "game/Actor.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
 #include "game/SfxEmitters.h"
-#include "game/PickedActors.h"
 #include "game/TrigPoly.h"
 #include "game/JitteredWaves.h"
-#include "game/SpiderwebExtraData.h"
 #include "game/FastSqrt.h"
 #include "game/Vec3Math.h"
 #include "game/ProjectileSweep.h"
 #include "dolphin/mtx.h"
+
+/**
+ * @note Address: 0x80053624
+ * @note Size: 0x40
+ * @note Match: 100%
+ *
+ * `b`/`c` feed InitActorCollisionShapeAndLevelExitCallback's real
+ * collision-scale/polynomial logic there, not dead. `actor->subtype` is
+ * the same byte ActorTree zero-initializes and
+ * ForwardActorFields0x16And0x17/ForwardSwapActorField0x17.c
+ * read/write; `extraData` is the actor's extra-data record.
+ */
+void InitSpiderweb(void *actorArg, f32 b, f32 c) {
+    Actor *actor = (Actor *) actorArg;
+    InitActorCollisionShapeAndLevelExitCallback(actor, b, c);
+    actor->subtype = 0x13;
+    ((SpiderwebExtraData *) actor->extraData)->state = 4;
+}
 
 /**
  * @note Address: 0x80053310

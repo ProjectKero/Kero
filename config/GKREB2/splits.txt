@@ -270,11 +270,8 @@ game/NumberPopup.c:
 	.sdata2     start:0x8029D960 end:0x8029D990
 
 game/SpiderWeb.c:
-	.text       start:0x80052F14 end:0x80053624
+	.text       start:0x80052F14 end:0x80053664
 	.sdata2     start:0x8029D990 end:0x8029D9C8
-
-game/InitSpiderweb.c:
-	.text       start:0x80053624 end:0x80053664
 
 game/LilyPad.c:
 	.text       start:0x80053664 end:0x8005426C

@@ -765,7 +765,6 @@ config.libs = [
             Object(NonMatching, "game/FrogTeleporter.c"),
             Object(NonMatching, "game/NumberPopup.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
-            Object(Matching, "game/InitSpiderweb.c"),
             Object(NonMatching, "game/LilyPad.c"),
             Object(Matching, "game/InitLilyPad.c"),
             Object(Matching, "game/SpinMotion.c"),
