@@ -19,7 +19,7 @@
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 96.65% (fuzzy) 86 (objcmp) 86 (rawdiff)
+ * @note Match: 97.07% (fuzzy) 84 (objcmp) 84 (rawdiff) equivalent
  *
  * Loads a model resource: allocates a ParsedBlobHeader with a copy of
  * `data` (a ResourceBlob) right after it, registers the resource's
@@ -58,7 +58,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
 
         for (i = 0; i < count; i++) {
             AddTexObjCacheEntry(texObjCache, image + 1, image);
-            image = (TexImageDesc *) ((u8 *) image + (image->size + sizeof(TexImageDesc)));
+            image = (TexImageDesc *) ((u8 *) (image + 1) + image->size);
         }
     }
 

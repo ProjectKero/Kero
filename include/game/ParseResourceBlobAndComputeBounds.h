@@ -27,7 +27,7 @@ typedef struct ResourceBlob {
     s32 shapeCount;       /* 0x18: shape records */
     u32 shapeTableOffset; /* 0x1C: their offsets, fixed up to pointers in place */
     u8 unk20[8];
-    s32 attachPointCount; /* 0x28: AttachPoints, packed after the shape table */
+    u32 attachPointCount; /* 0x28: AttachPoints, packed after the shape table */
 } ResourceBlob;
 
 typedef struct ParsedBlobHeader {
