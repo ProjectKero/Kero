@@ -434,7 +434,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         }
 
         if (i > 0) {
-            g_padStatus = UpdatePadSystem(0);
+            g_padStatus = GetPadState(0);
         }
 
         phase = item->phase;

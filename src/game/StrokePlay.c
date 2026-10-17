@@ -783,16 +783,16 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         s32 activeSlot;
 
         if (i > 0) {
-            g_padStatus = UpdatePadSystem(0);
+            g_padStatus = GetPadState(0);
         }
         level->pads[0] = g_padStatus;
-        level->pads[1] = UpdatePadSystem(1);
+        level->pads[1] = GetPadState(1);
         AccumulateStickWiggle(0, 1, ctx);
         LatchTimingPress(0, 1, ctx);
         OnLevelPadRead(level->pads[0]);
         OnLevelPadRead(level->pads[1]);
-        level->pads[2] = UpdatePadSystem(2);
-        level->pads[3] = UpdatePadSystem(3);
+        level->pads[2] = GetPadState(2);
+        level->pads[3] = GetPadState(3);
         OnLevelPadRead(level->pads[2]);
         OnLevelPadRead(level->pads[3]);
 
@@ -1466,10 +1466,10 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             if (lv->playerStates[lv->activePlayer].controlScheme == 1) {
                 switch (g_strokePlayAngleVariant) {
                 case 0:
-                    buf.prevSubstickX = 0x1E;
+                    buf.prevSubstickX = PAD_STICK_THRESHOLD;
                     break;
                 case 1:
-                    buf.prevSubstickY = -0x1E;
+                    buf.prevSubstickY = -PAD_STICK_THRESHOLD;
                     break;
                 case 2:
                     buf.prevSubstickX = -0x28;
@@ -1484,10 +1484,10 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             } else {
                 switch (g_strokePlayAngleVariant) {
                 case 0:
-                    buf.prevStickX = 0x1E;
+                    buf.prevStickX = PAD_STICK_THRESHOLD;
                     break;
                 case 1:
-                    buf.prevStickY = -0x1E;
+                    buf.prevStickY = -PAD_STICK_THRESHOLD;
                     break;
                 case 2:
                     buf.prevStickX = -0x28;
@@ -2333,7 +2333,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             s32 activeItem;
             f32 newCurve;
 
-            if (g_levelData->flags & 0x08000000) {
+            if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
                 activeItem = -1;
             } else {
                 activeItem = g_levelData->activeItem;

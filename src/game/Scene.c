@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
+#include "game/GetSkyDomePosition.h"
 #include <string.h>
 #include "game/Actor.h"
 #include "game/ActorInitValueSecondHopTargets.h"
@@ -211,7 +212,7 @@ Scene *InitScene(void) {
         SetActorPoolShapeTable(am->actorPool, am->shapeTable);
 
         SetPoolNodeReleaseHook((PoolNodeReleaseFunc) PoolNodeReleaseHook);
-        SetPoolNodeListHead((s32) &am->poolNodeListHead);
+        SetActorPool(&am->poolNodeListHead);
         SetTexBindingCacheBase(am->texBindingCache);
         SetTexObjCache(am->texObjCache);
 
@@ -376,7 +377,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
                     AddShapeToOctreeMesh(owner, node);
                 } else {
                     AddShapeToOctreeMesh(owner, node);
-                    ReleasePoolNode(scene->actorPool, node);
+                    ReleaseActor(scene->actorPool, node);
                 }
             }
             node = nextNode;
@@ -445,7 +446,7 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
             if (node->flags & 0x800) {
                 Actor *next = node->next;
 
-                UnlinkPoolNode(node);
+                UnpoolActor(node);
                 node->next = scene->field0x14;
                 scene->field0x14 = node;
                 node = next;
@@ -454,7 +455,7 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
             if (node->flags & 8) {
                 Actor *next = node->next;
 
-                UnlinkPoolNode(node);
+                UnpoolActor(node);
                 node->next = scene->field0x18;
                 scene->field0x18 = node;
                 node = next;
@@ -981,4 +982,23 @@ f32 FindLowestNodeBottom(void) {
         lowest = root->extentMin.y;
     }
     return lowest;
+}
+
+/**
+ * @note Address: 0x800ABDD4
+ * @note Size: 0x38
+ * @note Match: 100%
+ *
+ * Copies the sky dome's position into `out` and returns TRUE, or returns
+ * FALSE and leaves `out` alone when the scene has no sky dome. Getter
+ * counterpart to OpSetSkyDomePosition (KeroNatives_80025B9C).
+ */
+BOOL GetSkyDomePosition(Vec *out) {
+    SkyDome *dome = g_scene->skyDome;
+
+    if (dome != NULL) {
+        *out = dome->pos;
+        return TRUE;
+    }
+    return FALSE;
 }

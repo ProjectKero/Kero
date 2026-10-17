@@ -317,7 +317,7 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
     if (targetExtra->flags & 0x80) {
         return 0;
     }
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
     if (targetExtra->pose == 6) {

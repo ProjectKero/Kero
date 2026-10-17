@@ -39,7 +39,7 @@
  * product. Returns the new actor.
  */
 Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
-    Actor *actor = AllocActor(ACTOR_TYPE_CODED, (u32) source, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_CODED, source, -1);
     ClodExtraData *extra;
     Vec dir;
     Vec delta;
@@ -118,7 +118,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
     s32 taken = 0;
 
     if (player != NULL) {
-        if (g_levelData->flags & 0x820) {
+        if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
         if (((u8 *) player->extraData)[0x7A] == 6 && !(*(u32 *) player->extraData & 0x80)) {

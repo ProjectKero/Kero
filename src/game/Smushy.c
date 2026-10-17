@@ -191,7 +191,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
         case 0: {
             Actor *player = g_levelData->player;
 
-            if (player != NULL && !(g_levelData->flags & 0x820)) {
+            if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 if (((RenderSlotExtraData *) player->extraData)->pose == 6) {
                     if (IsLevelPlayerFlatNear(actor, 3.0f)) {
                         RenderSlotExtraData *playerExtra = player->extraData;
@@ -364,7 +364,7 @@ Actor *SpawnSmushyEmitter(Actor *a, f32 value) {
 
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     actor->flags |= ACTOR_FLAG_DYNAMIC;
-    shadow = AllocActor(ACTOR_TYPE_PARTICLE, (u32) actor, -1);
+    shadow = AllocActor(ACTOR_TYPE_PARTICLE, actor, -1);
     shadow->particleTasks[0] = AllocParticleTask(shadow, 0, 0x20, &actor->pos, actor);
     shadow->particleTasks[1] = AllocParticleTask(shadow, 1, 0x40, &actor->pos, actor);
     shadow->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);

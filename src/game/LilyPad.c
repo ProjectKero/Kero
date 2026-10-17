@@ -404,7 +404,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
         return 0;
     }
     targetExtra = target->extraData;
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
     if (targetExtra->state != 0) {

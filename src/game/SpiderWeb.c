@@ -238,7 +238,7 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
     s32 result;
     f32 half, dz, dx;
 
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 2;
     }
     if (mover != NULL) {

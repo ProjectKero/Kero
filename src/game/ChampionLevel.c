@@ -659,19 +659,19 @@ void UpdateLevelState(s32 elapsedFrames) {
 
     for (i = 0; i < elapsedFrames; i++) {
         if (i > 0) {
-            level->pads[0] = UpdatePadSystem(0);
+            level->pads[0] = GetPadState(0);
         } else {
             level->pads[0] = g_padStatus;
         }
-        level->pads[1] = UpdatePadSystem(1);
+        level->pads[1] = GetPadState(1);
 
         if (level->messageShown == 0) {
             AccumulateStickWiggle(0, 1, level);
             LatchTimingPress(0, 1, level);
         }
 
-        level->pads[2] = UpdatePadSystem(2);
-        level->pads[3] = UpdatePadSystem(3);
+        level->pads[2] = GetPadState(2);
+        level->pads[3] = GetPadState(3);
 
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
 
@@ -2329,7 +2329,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             s32 activeItem;
             f32 newCurve;
 
-            if (g_levelData->flags & 0x08000000) {
+            if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
                 activeItem = -1;
             } else {
                 activeItem = g_levelData->activeItem;
@@ -2685,7 +2685,7 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
             u16 *flags = &(level->popup)->flags;
             *flags = (*flags & ~0x4005);
         }
-        InitPadTriggerPopupRecord(level->popup, PopupItemListCallback, 0x10, 0);
+        InitPadTriggerPopupRecord(level->popup, PopupItemListCallback, PAD_TRIGGER_POPUP_CALL_DRAW, 0);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         (level->popup)->flags |= 5;
@@ -3859,8 +3859,8 @@ s32 UseStockedItem(s32 kind) {
              * register (r29 in retail) the entire time instead of
              * needing a second callee-saved register. */
             *(u32 *) ((u8 *) (level->itemIcon) + 0x10) |= 0x20000040;
-            UnlinkPoolNode(level->itemIcon);
-            LinkPoolNode(NULL, level->itemIcon);
+            UnpoolActor(level->itemIcon);
+            PoolActor(NULL, level->itemIcon);
         }
     }
 
@@ -3985,8 +3985,8 @@ s32 UseStockedItem(s32 kind) {
              * final block below where one load feeds several
              * immediately-following field stores with nothing else in
              * between. */
-            UnlinkPoolNode(level->itemIcon);
-            LinkPoolNode(rec->frog, level->itemIcon);
+            UnpoolActor(level->itemIcon);
+            PoolActor(rec->frog, level->itemIcon);
             level->activeItem = kind;
             {
                 Actor *slot = g_actorTable[kind + 0x12A];
@@ -4172,7 +4172,7 @@ void IncrementStickyErrorCounter(void) {
     u32 flags = *(u32 *) (level + 4);
     s32 count;
 
-    if ((flags & 0x820) != 0) {
+    if ((flags & LEVEL_FLAGS_ROUND_ENDING) != 0) {
         return;
     }
 

@@ -35,7 +35,7 @@ static inline void AllocShapeVertexBuffer(Actor *arg) {
     prim = &shape->firstPrimitive;
     for (i = 0, sum = 0, orMask = 0; i < count; i++) {
         sum += prim->vertexCount;
-        orMask |= prim->flags & 2;
+        orMask |= prim->flags & 2; // what is 2 here? I want an enum for the flag name and I want `orMask` renamed to something meaningful. This pattern is common in the code so search it out.
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     }
 
@@ -62,31 +62,11 @@ static inline void AllocShapeVertexBuffer(Actor *arg) {
  * the DONE flag. If the shape has vertices, a skinned vertex buffer (0x14 or 0x18 bytes a
  * vertex) is allocated and stored in whichever frame block `ctx` now points at.
  *
- * Single-argument signature via retail disasm of the function's own body: the
- * incoming r4 (a second argument some real callers - InitWaterSplash, passing
- * a literal 2 - set up) is NEVER read here - r4 is overwritten (forwarded
- * into AllocActor's own 2nd arg slot as a copy of r3/ctx, not the incoming
- * r4) before any possible use. This is a genuine dead trailing argument some
- * callers happen to pass and others correctly omit, not a dropped-argument
- * bug
- * - cross-checked against all 6 real call sites project-wide via
- * find_bl_callers against the retail DOL
- * (KeroNatives_8002C040,
- * InitChomp (InitChomp),
- * InitWaterSplash, plus 3 more real single-argument call sites at
- * 0x80036fb8/0x80037b6c/0x800425dc/0x8004cf8c/0x8004cf98/0x800592d4/
- * 0x80059454/0x800595d4/0x8005ac4c/0x80060c20/0x80077770/0x8007777c/
- * 0x80077788/0x80077794 - every single one of the 17 total real `bl`
- * sites in the retail DOL sets up only r3).
- *
- * `kind` is an s32 because retail compares it with a signed cmpwi; the
- * fuzzy score is lower than with a u8 local, but no instruction is.
- *
  * NonMatching: retail loads the vertex sum's zero on its own; ours copies
  * it from the NULL stores' zero (3 words).
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
-    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, (u32) arg, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, arg, -1);
     s32 kind = arg->type;
     MotionNodeState *newExtra = (MotionNodeState *) actor->extraData;
 
@@ -154,20 +134,20 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
  * type byte (`+0x16`, real `s8`) is exactly 0xC, only clears flag bit
  * 0x04000000; otherwise also clears `+0x74` to 0 (without freeing
  * whatever it pointed to) and clears both 0x04000000 and 0x80000000.
- * Always finishes by calling ReleasePoolNode via g_scene's
+ * Always finishes by calling ReleaseActor via g_scene's
  * own pool, passing its `+0x48` allocator context.
  */
-void ReleaseActorPoolNode(void **nodeRef) {
-    Actor *actor = *(Actor **) nodeRef;
+void ReleaseActorPoolNode(Actor *node) {
+    Actor *actor = node->parent;
 
     if ((s8) actor->type == ACTOR_TYPE_ANIM_BLEND) {
         actor->flags &= ~ACTOR_FLAG_ANIM_BLEND;
     } else {
         actor->extraData = NULL;
-        actor->flags &= 0x7BFFFFFF;
+        actor->flags &= 0x7BFFFFFF; // FIXME: ~(named flag)?
     }
 
-    ReleasePoolNode(g_scene->actorPool, nodeRef);
+    ReleaseActor(g_scene->actorPool, node);
 }
 
 /**
@@ -183,9 +163,9 @@ void ReleaseActorPoolNode(void **nodeRef) {
  * load itself positioned right after the +5 byte clear, to match
  * retail's real instruction order.
  */
-void ResetMotionPlayback(void *arg0) {
+void ResetMotionPlayback(Actor *arg0) {
     f32 value2;
-    MotionNodeState *record = ((Actor *) arg0)->extraData;
+    MotionNodeState *record = arg0->extraData;
     f32 value = 0.0f;
 
     record->easing = 0;
@@ -208,8 +188,8 @@ void ResetMotionPlayback(void *arg0) {
  * sequence of `actor`'s motion node. Retail reads the first index through
  * the node state and the rest through the MotionFrames pointer.
  */
-void AppendMotionFrame(void *actor, u16 frame, f32 duration, s32 mode) {
-    MotionNodeState *state = (MotionNodeState *) ((Actor *) actor)->extraData;
+void AppendMotionFrame(Actor *actor, u16 frame, f32 duration, s32 mode) {
+    MotionNodeState *state = (MotionNodeState *) actor->extraData;
     MotionFrames *frames = &state->u.frames;
 
     frames->frames[state->u.frames.count] = frame;
@@ -238,11 +218,11 @@ void *SetMotionFramesRepeats(Actor *actor, s32 value) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Allocates a motion node from `initData` and fills its extra data as
+ * Allocates a motion node owned by `owner` and fills its extra data as
  * kind 0x12; returns the actor (its script op stores it as the result).
  */
-Actor *AllocMotionFrames(s32 initData) {
-    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, initData, -1);
+Actor *AllocMotionFrames(Actor *owner) {
+    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, owner, -1);
     MotionNodeState *extra;
     f32 a, b;
 
@@ -268,8 +248,8 @@ Actor *AllocMotionFrames(s32 initData) {
  * Sole caller is OpReleasePoolNodeFromScene, one of the per-actor-type
  * dispatch table's forwarding wrappers.
  */
-void ReleasePoolNodeFromScene(s32 arg0) {
-    ReleasePoolNode(g_scene->actorPool, (void *) arg0);
+void ReleaseActorFromScene(Actor *actor) {
+    ReleaseActor(g_scene->actorPool, actor);
 }
 
 /**

@@ -8,8 +8,8 @@
 
 Actor *SpawnPositionedSfxActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32 range, s32 maxVol, s32 tag);
 Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag);
-Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z, f32 range);
-Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0);
+Actor *SpawnPositionedSfxEmitterActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32 range);
+Actor *SpawnSfxEmitterActor(s32 arg0, Actor *arg1, f32 farg0);
 
 /* PlaySfxAtPosition at full volume. A's third argument is unused; callers
  * still pass a real value. */

@@ -46,7 +46,7 @@ s32 ResetPickedActorsSettled(void);
  * `actor` parameter is already sitting in r3 and no float op precedes
  * the call, so the 3 real args arrive "for free" via register reuse
  * without any explicit C-level argument (same dead-argument-setup
- * pattern as game/ReleasePoolNode.c's callers); not reconciled onto
+ * pattern as game/ReleaseActor.c's callers); not reconciled onto
  * this header there since doing so would add real register setup
  * instructions retail's own call site never has. */
 void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c);

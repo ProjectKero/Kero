@@ -23,8 +23,8 @@ const f32 g_zeroFloat;
  * Mtx44 writer. Real Gekko paired-single SIMD, hand-transcribed
  * directly from disasm.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * Asm: written with paired-single stores; MWCC compiles the C form below
+ * to scalar loads and stores instead.
  */
 void Mtx44Identity(register Mtx44 dst) {
     register f32 ps_0, ps_1, ps_2;
@@ -45,6 +45,14 @@ void Mtx44Identity(register Mtx44 dst) {
         psq_st     ps_1, 0x28(dst), 0, 0
         psq_st     ps_0, 0x30(dst), 0, 0
         psq_st     ps_2, 0x38(dst), 0, 0
+    }
+#else
+    s32 row, col;
+
+    for (row = 0; row < 4; row++) {
+        for (col = 0; col < 4; col++) {
+            dst[row][col] = (row == col) ? *pOne : *pZero;
+        }
     }
 #endif // clang-format on
 }

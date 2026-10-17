@@ -5,6 +5,29 @@
 #include "game/SoundSystem.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/AmbientSoundChannel.h"
+#include "game/GetSoundMode.h"
+
+/**
+ * @note Address: 0x800CD024
+ * @note Size: 0x4
+ * @note Match: 100%
+ *
+ * Does nothing; takes (and ignores) the level message argument its caller
+ * LevelStateUpdate sets up.
+ */
+void OnLevelMessageClosed(s32 arg0) {
+}
+
+/**
+ * @note Address: 0x800CD004
+ * @note Size: 0x20
+ * @note Match: 100%
+ *
+ * Returns the applied sound mode byte (GetAppliedSoundMode).
+ */
+s32 GetSoundMode(void) {
+    return GetAppliedSoundMode();
+}
 
 /**
  * @note Address: 0x800CCF94

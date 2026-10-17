@@ -94,7 +94,7 @@ s32 TickMammothEvent(void *a, Actor *self) {
             if (target == NULL) {
                 break;
             }
-            if (g_levelData->flags & 0x820) {
+            if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
                 break;
             }
             if (((RenderSlotExtraData *) target->extraData)->pose != 6) {
@@ -117,7 +117,7 @@ s32 TickMammothEvent(void *a, Actor *self) {
             if (target == NULL) {
                 break;
             }
-            if (g_levelData->flags & 0x820) {
+            if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
                 sub->state = 0;
                 break;
             }

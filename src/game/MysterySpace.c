@@ -125,7 +125,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         if ((extra->flags & 1) && player != NULL) {
             CarriedExtraData *playerExtra = (CarriedExtraData *) player->extraData;
 
-            if (!(((CarriedExtraData *) player->extraData)->flags & 0x80) && !(g_levelData->flags & 0x820) && playerExtra->kind == 6) {
+            if (!(((CarriedExtraData *) player->extraData)->flags & 0x80) && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && playerExtra->kind == 6) {
                 Vec probe;
                 f32 radiusSq;
 

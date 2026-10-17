@@ -2877,7 +2877,7 @@ void OpAllocChildActorWithShapeRecordBuffer(KeroFiber *dest, void *stackRaw) {
  * Calls ReleaseActorPoolNode on the stack[-1] node reference.
  */
 void OpReleaseActorPoolNode(KeroFiber *unused, void *ctx) {
-    ReleaseActorPoolNode((void **) *(s32 *) ((u8 *) ctx - 4));
+    ReleaseActorPoolNode(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -2919,7 +2919,7 @@ void OpSetMotionFramesRepeats(KeroFiber *dest, void *stackRaw) {
  */
 void OpAllocMotionFrames(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) AllocMotionFrames(stack[-1]);
+    dest->result = (s32) AllocMotionFrames((Actor *) stack[-1]);
 }
 
 /**
@@ -2927,10 +2927,10 @@ void OpAllocMotionFrames(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Calls ReleasePoolNodeFromScene(stack[-1]).
+ * Calls ReleaseActorFromScene(stack[-1]).
  */
 void OpReleasePoolNodeFromScene(KeroFiber *unused, void *ctx) {
-    ReleasePoolNodeFromScene(*(s32 *) ((u8 *) ctx - 4));
+    ReleaseActorFromScene(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3544,7 +3544,7 @@ void OpSpawnShapeEffect(KeroFiber *dest, void *stackRaw) {
  */
 void OpSpawnNumberPopup(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) SpawnNumberPopup(stack[-5], stack[-4], 0, stack[-3], stack[-2], stack[-1]);
+    dest->result = (s32) SpawnNumberPopup(stack[-5], stack[-4], 0, stack[-3], stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -3994,7 +3994,7 @@ void OpSpawnSfxActor(KeroFiber *record, void *stack) {
 void OpSpawnPositionedSfxEmitterActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = (s32) SpawnPositionedSfxEmitterActor(stack[-6], stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnPositionedSfxEmitterActor(stack[-6], (Actor *) stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -4063,7 +4063,7 @@ void OpSpawnActorWithColor1(KeroFiber *dest, void *stackRaw) {
 void OpSoundParams4(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    s32 result = (s32) SpawnPositionedSfxEmitterActor(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
+    s32 result = (s32) SpawnPositionedSfxEmitterActor(stack[-7], (Actor *) stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
     ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }

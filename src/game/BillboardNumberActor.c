@@ -175,7 +175,6 @@ static inline void DrawGlyphQuad(u8 *quad, GlyphUVRect *rect) {
     GXTexCoord2s16(rect->u0, rect->v1);
 }
 
-#pragma opt_common_subs off
 /**
  * @note Address: 0x80062804
  * @note Size: 0xA8
@@ -194,11 +193,9 @@ void InitBonusBubble(Actor *node) {
     extra->state = 0;
     node->drawKind = 9;
     node->flags |= 0x10200020;
-    ((Actor *) node)->callback = ApplySharedTexMtxTexGen;
+    node->callback = ApplySharedTexMtxTexGen;
 }
-#pragma opt_common_subs reset
 
-#pragma opt_common_subs off
 /**
  * @note Address: 0x800627BC
  * @note Size: 0x48
@@ -208,18 +205,16 @@ void InitBonusBubble(Actor *node) {
  * unless it is a one-shot bubble that has been popped (mode 0x30).
  */
 void ResetBonusBubble(Actor *actor) {
-    void *extraData = actor->extraData;
+    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
 
-    if ((((BonusBubbleExtraData *) extraData)->mode & 0x30) != 0x30) {
-        ((BonusBubbleExtraData *) extraData)->state = 0;
-        ((BonusBubbleExtraData *) extraData)->timer = 0.0f;
+    if ((extra->mode & 0x30) != 0x30) {
+        extra->state = 0;
+        extra->timer = 0.0f;
         actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         actor->flags |= ACTOR_FLAG_SOLID;
     }
 }
-#pragma opt_common_subs reset
 
-#pragma opt_common_subs off
 /**
  * @note Address: 0x800627B0
  * @note Size: 0xC
@@ -228,12 +223,10 @@ void ResetBonusBubble(Actor *actor) {
  * Sets what the bonus bubble awards (OpSetBonusBubblePoints).
  */
 void SetBonusBubblePoints(Actor *actor, s32 value) {
-    void *extraData = actor->extraData;
-    ((BonusBubbleExtraData *) extraData)->points = value;
+    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
+    extra->points = value;
 }
-#pragma opt_common_subs reset
 
-#pragma opt_common_subs off
 /**
  * @note Address: 0x8006279C
  * @note Size: 0x14
@@ -242,12 +235,10 @@ void SetBonusBubblePoints(Actor *actor, s32 value) {
  * Whether the bonus bubble is still waiting to be popped.
  */
 BOOL IsBonusBubbleUnpopped(Actor *actor) {
-    void *extraData = actor->extraData;
-    return ((BonusBubbleExtraData *) extraData)->state == 0;
+    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
+    return extra->state == 0;
 }
-#pragma opt_common_subs reset
 
-#pragma opt_common_subs off
 /**
  * @note Address: 0x800624E0
  * @note Size: 0x2BC
@@ -336,9 +327,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
         break;
     }
 }
-#pragma opt_common_subs reset
 
-#pragma opt_common_subs off
 /**
  * @note Address: 0x80062460
  * @note Size: 0x80
@@ -362,9 +351,7 @@ void UpdateRotatingTexMatrix(void) {
 
     g_texMtxRotateTime = g_scene->elapsedTime;
 }
-#pragma opt_common_subs reset
 
-#pragma opt_common_subs off
 /**
  * @note Address: 0x80062350
  * @note Size: 0x110
@@ -378,7 +365,6 @@ void UpdateRotatingTexMatrix(void) {
  */
 s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
     BonusBubbleExtraData *sub = (BonusBubbleExtraData *) target->extraData;
-    Actor *actor = target;
 
     if (sub->state == 0) {
         s32 leftover;
@@ -406,15 +392,15 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
             leftover = sub->points;
         }
 
-        actor->flags &= ~ACTOR_FLAG_SOLID;
+        target->flags &= ~ACTOR_FLAG_SOLID;
 
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, leftover);
+        if (target->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, target->eventIndex, target, leftover);
         }
 
         sub->mode |= 0x20;
 
-        PlaySfxAtPositionB(0x168, &actor->pos, 50.0f);
+        PlaySfxAtPositionB(0x168, &target->pos, 50.0f);
 
         sub->state = 1;
         sub->timer = 0.0f;
@@ -422,9 +408,7 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
 
     return 0;
 }
-#pragma opt_common_subs reset
 
-#pragma opt_common_subs off
 /**
  * @note Address: 0x80062300
  * @note Size: 0x50
@@ -449,9 +433,7 @@ BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
 
     return 1;
 }
-#pragma opt_common_subs reset
 
-#pragma opt_common_subs off
 /**
  * @note Address: 0x80062174
  * @note Size: 0x18C
@@ -470,7 +452,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
     AlignedMtx44 mtx;
     Vec corners[8];
 
-    if (g_levelData->flags & 0x800) {
+    if (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE) {
         return;
     }
     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
@@ -494,14 +476,12 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
         mtx.m[3][1] = node->pos.y;
         mtx.m[3][2] = node->pos.z;
         SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
-        DrawBillboardNumber(((Actor *) node)->extraData);
+        DrawBillboardNumber(node->extraData);
         SetRenderOption(RENDER_OPTION_0x8F, 0);
         break;
     }
 }
-#pragma opt_common_subs reset
 
-#pragma opt_common_subs off
 /**
  * @note Address: 0x80062008
  * @note Size: 0x16C
@@ -547,7 +527,6 @@ void DrawBonusBubble(Actor *node, void *item) {
         }
     }
 }
-#pragma opt_common_subs reset
 
 /* Retail recomputes the stream-table index at each use: this code was built
  * without CSE (as in DrawShapePrimitive). */
@@ -664,7 +643,7 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
     }
     SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
 
-    mode = number->flags >> 1 & 0x7F;
+    mode = number->flags >> 1 & 0x7F; /* the BILLBOARD_NUMBER_ flags past GLYPH, shifted down: 1 SMALL_ABOVE, 2 FADED, 4 WORLD_ORIENTED */
     if (mode == 0) {
         DrawBillboardNumber(number);
     } else if (mode & 2) {

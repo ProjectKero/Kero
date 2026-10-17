@@ -276,14 +276,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
     u8 flags;
 
     for (tick = 0; tick < catchUpFrames; tick++) {
-        if (tick > 0) {
-            state->pads[0] = UpdatePadSystem(0);
-        } else {
-            state->pads[0] = g_padStatus;
-        }
-        state->pads[1] = UpdatePadSystem(1);
-        state->pads[2] = UpdatePadSystem(2);
-        state->pads[3] = UpdatePadSystem(3);
+        PollPads(state->pads, tick);
 
         pad0 = state->pads[0];
         input = pad0->trg;
@@ -292,31 +285,31 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
         /* Same "accumulate stick tilt into a synthetic phantom-d-pad trg
          * bit" idiom as VsArenaSetupState.stickXAccum/stickYAccum. */
         stickX = pad0->prevStickX;
-        if (stickX < -0x1E) {
+        if (stickX < -PAD_STICK_THRESHOLD) {
             if (state->stickXAccum == 0) {
                 input |= 1; /* phantom LEFT */
             }
-            state->stickXAccum = stickX + state->stickXAccum + 0x1E;
-        } else if (stickX > 0x1E) {
+            state->stickXAccum = stickX + state->stickXAccum + PAD_STICK_THRESHOLD;
+        } else if (stickX > PAD_STICK_THRESHOLD) {
             if (state->stickXAccum == 0) {
                 input |= 2; /* phantom RIGHT */
             }
-            state->stickXAccum = (stickX + state->stickXAccum) - 0x1E;
+            state->stickXAccum = (stickX + state->stickXAccum) - PAD_STICK_THRESHOLD;
         } else {
             state->stickXAccum = 0;
         }
 
         stickY = pad0->prevStickY;
-        if (stickY < -0x1E) {
+        if (stickY < -PAD_STICK_THRESHOLD) {
             if (state->stickYAccum == 0) {
                 input |= 4; /* phantom DOWN */
             }
-            state->stickYAccum = stickY + state->stickYAccum + 0x1E;
-        } else if (stickY > 0x1E) {
+            state->stickYAccum = stickY + state->stickYAccum + PAD_STICK_THRESHOLD;
+        } else if (stickY > PAD_STICK_THRESHOLD) {
             if (state->stickYAccum == 0) {
                 input |= 8; /* phantom UP */
             }
-            state->stickYAccum = (stickY + state->stickYAccum) - 0x1E;
+            state->stickYAccum = (stickY + state->stickYAccum) - PAD_STICK_THRESHOLD;
         } else {
             state->stickYAccum = 0;
         }
@@ -604,7 +597,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
     } else {
         for (tick = 0; tick < elapsedFrames; tick++) {
             if (tick > 0) {
-                g_padStatus = UpdatePadSystem(0);
+                g_padStatus = GetPadState(0);
             }
             AdvanceHolePreviewPendingAction(state, g_padStatus, (1.0f / 30.0f));
         }

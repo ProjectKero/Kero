@@ -15,7 +15,7 @@
  * OpSpawnPositionedEmitter of the sound-forwarding family.
  */
 Actor *SpawnPositionedEmitter(Actor *parent, f32 x, f32 y, f32 z) {
-    Actor *obj = AllocActor(ACTOR_TYPE_MOTION, (u32) parent, -1);
+    Actor *obj = AllocActor(ACTOR_TYPE_MOTION, parent, -1);
     MotionNodeState *sub = (MotionNodeState *) obj->extraData;
     MotionFollow *extra = &sub->u.follow;
 

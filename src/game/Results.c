@@ -225,7 +225,7 @@ static inline void WriteScoreDigits(u8 *digits, s32 value) {
 
 /* Stops the looping tally sound. */
 static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
-    ReleasePoolNode(ctx->sfxEmitter->poolBackLink, ctx->sfxEmitter);
+    ReleaseActor(ctx->sfxEmitter->poolBackLink, ctx->sfxEmitter);
     ctx->sfxEmitter = NULL;
 }
 
@@ -720,14 +720,7 @@ void UpdateResultsState(s32 elapsedFrames) {
         s32 j;
         u32 trg;
 
-        if (i > 0) {
-            ctx->pads[0] = UpdatePadSystem(0);
-        } else {
-            ctx->pads[0] = g_padStatus;
-        }
-        ctx->pads[1] = UpdatePadSystem(1);
-        ctx->pads[2] = UpdatePadSystem(2);
-        ctx->pads[3] = UpdatePadSystem(3);
+        PollPads(ctx->pads, i);
 
         newState = g_resultsPhaseHandlers[ctx->phase](ctx, ctx->pads[0], (1.0f / 30.0f));
         if (newState >= 0) {
@@ -844,7 +837,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * `g_characterPartAnims`, skipped when that byte is 0xFF; Pappy and Pepe, Pappy and
  * Papoo additionally always flag channel 6). Secondary parts (`j` > 0) are unlinked from the
  * global pool-node list and re-linked as children of the group's own
- * first part via `UnlinkPoolNode`/`LinkPoolNode`.
+ * first part via `UnpoolActor`/`PoolActor`.
  *
  * Finally increments `characterCount` and returns the character's first
  * (primary) model actor.
@@ -916,8 +909,8 @@ void *SpawnCharacterActor(Character character) {
                 SnapActorToGroundHeight(rec);
 
                 if (j > 0) {
-                    UnlinkPoolNode(rec);
-                    LinkPoolNode(g_resultsScreenContext->characterParts[g_resultsScreenContext->characterCount][0], rec);
+                    UnpoolActor(rec);
+                    PoolActor(g_resultsScreenContext->characterParts[g_resultsScreenContext->characterCount][0], rec);
                 }
             }
         }
@@ -1324,8 +1317,8 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
                 AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line1, 0);
             }
             ctx->popup->flags &= ~5;
-            ctx->popup->flags |= 0x4000;
-            InitPadTriggerPopupRecord(ctx->popup, DrawResultsPromptPopup, 0x10, 0);
+            ctx->popup->flags |= PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;
+            InitPadTriggerPopupRecord(ctx->popup, DrawResultsPromptPopup, PAD_TRIGGER_POPUP_CALL_DRAW, 0);
             ctx->popup->openness = 1.0f;
         }
         ctx->timer = 0.0f;

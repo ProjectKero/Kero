@@ -481,14 +481,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
         s32 i;
 
         pressed = 0;
-        if (frame > 0) {
-            ctx->pads[0] = UpdatePadSystem(0);
-        } else {
-            ctx->pads[0] = g_padStatus;
-        }
-        ctx->pads[1] = UpdatePadSystem(1);
-        ctx->pads[2] = UpdatePadSystem(2);
-        ctx->pads[3] = UpdatePadSystem(3);
+        PollPads(ctx->pads, frame);
         if (ctx->pads[0] != NULL) {
             pressed = ctx->pads[0]->trg;
         }

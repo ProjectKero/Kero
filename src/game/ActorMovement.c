@@ -53,20 +53,6 @@
 
 #include "game/DispatchActorMovementState.h"
 
-/* Still-undecompiled siblings in this dispatch table, OUTSIDE this
- * pass's 4 assigned targets. Retail shows several of them invoked
- * with NO explicit register reload before their `bl` (r3/r4/f1 simply
- * carry the switch's own (arg0, arg1, farg0) unchanged) - correlated
- * exactly with which jump-table index is UNIQUE vs SHARED between 2+
- * case labels (shared targets DO get an explicit reload); given the 5
- * siblings above share this exact (void*, void*, f32)
- * signature regardless of whether their own call sites here reload,
- * the same signature/argument shape is used uniformly below and MWCC's
- * own codegen is left to decide the reload, matching the fact that
- * UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState (already
- * confirmed 3-arg) are ALSO among the "no reload" call sites here. */
-/* A different ground/ledge-probe subsystem, only called from here. */
-
 #include "game/TouchMammothEventChild.h"
 #include "game/FloatSplitUtil.h"
 #include "game/HsvConversion.h"
@@ -94,38 +80,8 @@
 #include "game/KeroNatives.h"
 #include "game/Fly.h"
 
-/* returns a small player/mode index used both as a bool and as a table column selector */
-/* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
-
 #include "game/SaveSlotState.h"
 
-/* FindFirstGroundHit: `out` is a pointer into the MIDDLE of a caller-
- * owned scratch record - confirmed via disasm because the SAME physical
- * stack bytes get read at both NEGATIVE and POSITIVE offsets relative to
- * different calls' own `out` argument in this very function (see the
- * `st` scratch frame below, modeled as one flat buffer rather than
- * several named locals specifically to preserve that real aliasing).
- * Returns a 0-4 band code that the caller uses to pick one of the
- * fields `out` wrote. Real canonical signature is 3-arg (game/
- * FindFirstGroundHit); 2nd param genuinely unread, filled with 0 at these
- * 2-arg-only call sites. */
-
-/* FindNodeHitBySweep/PushSweepEndOutOfNode: both take 4 pointer args (GPR r3-r6) then one
- * float, the sweep threshold (f1). Neither reads f2/f3 on entry (each
- * loads them fresh before first use). PushSweepEndOutOfNode additionally takes a
- * leading node pointer (the hit result from a prior FindNodeHitBySweep call)
- * ahead of `self`. */
-
-/* UpdateTrajectoryFallbackSearchMovementState now has a real confirmed header
- * (UpdateTrajectoryFallbackSearchMovementState, f32 return - the
- * function itself has since been landed in
- * GroundProbeAndHitReactionMovementStates) - was a stale local
- * void-return extern here, harmless since both call sites below discard
- * the result, now uses the real header instead. */
-
-/* GetAttachPointPositions: real output-struct shape unconfirmed (not
- * modelled) - `vecA`/`vecB` below are the Vec slots retail's cross/dot
- * math reads. */
 #include "game/ActorStateContext.h"
 #include "game/TrigPoly.h"
 #include "game/FastSqrt.h"
@@ -134,7 +90,6 @@
 
 Vec *g_groundHitPosition;
 
-/* MWCC emits small data in reverse definition order. */
 f32 g_groundMoveDamping = 0.975f;
 u16 g_trackSegmentPoints[2] = {3, 4};
 
@@ -193,11 +148,6 @@ static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f
     }
     return FALSE;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /* Looks along the next `span` points of the actor's sweep path for a solid
  * node among those the sweep touched that the probe point (path point plus
  * probe offset) lies inside. Returns the first one found, or NULL. */
@@ -227,11 +177,6 @@ static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraDa
     }
     return NULL;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /* Points the movement texture's cache entry at the frame the record's
  * current texture offset (obj->0xE0) puts the owner's base frame on. */
 static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKindPreset *owner) {
@@ -366,7 +311,7 @@ static inline void ProbeForWall(Actor *actor, RenderSlotExtraData *obj) {
 static inline void AnnounceFrogIn(Actor *actor) {
     int markerIdx;
 
-    if (!(g_levelData->flags & 0x820)) {
+    if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
             StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
         }
@@ -386,7 +331,7 @@ static inline void RumbleFrogIn(void) {
     if (idx >= 0) {
         InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
     }
-    g_levelData->flags &= ~0x4000000;
+    g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
     StopSparkleBurst();
 }
 
@@ -633,11 +578,6 @@ void SetMovementPose(Actor *actor, s32 b) {
         sub->rootDelta.z = zero;
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80022460
  * @note Size: 0x7C
@@ -674,11 +614,6 @@ void GrabFrog(Actor *a, s32 arg4, s32 arg5) {
         obj->rootDelta.z = v;
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80022368
  * @note Size: 0xF8
@@ -704,11 +639,6 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
     }
     sweep->pathCursor = 0;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x8002226C
  * @note Size: 0xFC
@@ -739,11 +669,6 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     sweep->pathCursor = 0;
     sweep->speed *= 0.1f;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80022108
  * @note Size: 0x164
@@ -783,11 +708,6 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
     CancelActiveItem(9);
     g_levelData->flags &= ~1;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80021FE8
  * @note Size: 0x120
@@ -823,11 +743,6 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     }
     sweep->pathCursor = 0;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /* Builds in `frame` the actor's basis re-seated on the ground under it: the
  * cached ground record's normal, or else the nearest ground node's. Returns
  * 2 for the cached record, 1 for a ground node and 0 when there is no
@@ -920,11 +835,6 @@ void StartJumpToFly(Actor *actor, Actor *target) {
     extra->unk45 = 0;
     SetMovementPose(actor, 0x1F);
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80021A18
  * @note Size: 0x118
@@ -959,17 +869,12 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     }
     return 0;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /* Real 3-arg signature - a genuine hidden 3rd float argument
  * some earlier callers still miss. */
 
 /* The active stocked item, or -1 while the level flags hold it back (0x08000000). */
 static inline s32 GetActiveItem(u32 levelFlags) {
-    return (levelFlags & 0x08000000) ? -1 : g_levelData->activeItem;
+    return (levelFlags & LEVEL_FLAG_ITEM_HIDDEN) ? -1 : g_levelData->activeItem;
 }
 
 /**
@@ -1000,7 +905,6 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     MotionSweep *track;
 
     {
-
         PlayerState *ps = &g_levelData->playerStates[g_levelData->activePlayer];
 
         if (ps->nextColor != 3) {
@@ -1045,7 +949,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
             }
             break;
         case 0x8000:
-            g_levelData->flags |= 0x20;
+            g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             return 0;
         case 0xa00:
         case 0x800:
@@ -1129,11 +1033,6 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 
     return 0;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 #pragma dont_inline on
 /**
  * @note Address: 0x80020F78
@@ -1196,14 +1095,6 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 
     ProbeForWall(arg0, arg1);
 }
-#pragma dont_inline reset
-
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
-#pragma dont_inline on
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
@@ -1304,11 +1195,6 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 }
 #pragma dont_inline reset
 
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
@@ -1388,8 +1274,8 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
                 MotionSweep *marker;
 
                 if (counter > 4U) {
-                    g_levelData->flags &= 0xFBFFFFFF;
-                    g_levelData->flags |= 0x20;
+                    g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
+                    g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
                     PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
                     SetMovementPose(arg0, 0xE);
                 } else {
@@ -1397,7 +1283,7 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 
                     PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                     PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
-                    g_levelData->flags |= 0x04000000;
+                    g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                     StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
 
                     if (GetStickWorldDirection(&stickDir) != 0) {
@@ -1443,11 +1329,6 @@ steered:
 
     UpdateTrajectoryFallbackSearchMovementState(arg0, arg1, farg0);
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 #pragma dont_inline on
 /**
  * @note Address: 0x8001FA6C
@@ -1515,11 +1396,6 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 }
 #pragma dont_inline reset
 
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
@@ -1704,11 +1580,6 @@ finish_hit_reaction:
         ReleaseFly(cachedHit);
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
@@ -1979,11 +1850,6 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
         }
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
@@ -2017,7 +1883,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
             arg1->flags = flags & ~0x810;
             if (arg1->lavaBounces <= 4U) {
                 arg1->lavaBounces = 0;
-                g_levelData->flags &= 0xFBFFFFFF;
+                g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
                 StopSparkleBurst();
             }
         }
@@ -2128,7 +1994,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 
         if (arg1->lavaBounces > 4U) {
             SetMovementPose(arg0, 0x20);
-            g_levelData->flags &= 0xFBFFFFFF;
+            g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
             StopSparkleBurst();
             return;
         }
@@ -2221,11 +2087,6 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
         }
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /* Launches `arg0` off the nearest steep face within half a unit of it, as
  * LaunchLedgeMarker does with no angle. Returns 1 once launched. */
 static inline s32 LaunchOffNearbyLedge(Actor *arg0, RenderSlotExtraData *arg1, void *actorNode, Vec *boxMin, Vec *boxMax) {
@@ -2519,11 +2380,6 @@ collision_tail:
 
     return;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x8001C3B8
  * @note Size: 0x410
@@ -2613,11 +2469,6 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     actor->pos.z = newPos.z;
     return onSlope;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
@@ -2670,7 +2521,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
     if (arg1->flags & 0x80000000U) {
         arg1->flags = (arg1->flags & ~0x4210) | 0x20;
-        g_levelData->flags &= 0xFBFFFFFF;
+        g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
         StopSparkleBurst();
         if (arg1->flags & 0x1000) {
             SetMovementPose(arg0, 0x14);
@@ -2722,7 +2573,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 (stepB < 0.0f && bound > pos.y)) {
                 if (!(arg1->preset->unk26 & 2)) {
                     s32 zone;
-                    if (g_levelData->flags & 0x08000000) {
+                    if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
                         zone = -1;
                     } else {
                         zone = g_levelData->activeItem;
@@ -2750,8 +2601,8 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
 
                             if (counter > 4U) {
-                                g_levelData->flags &= 0xFBFFFFFF;
-                                g_levelData->flags |= 0x20;
+                                g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
+                                g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
                                 PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
                                 SetMovementPose(arg0, 0xE);
                             } else {
@@ -2759,7 +2610,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
                                 PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                                 PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
-                                g_levelData->flags |= 0x04000000;
+                                g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                                 StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
 
                                 if (GetStickWorldDirection(&stickDir) != 0) {
@@ -2896,11 +2747,6 @@ steered:
         }
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
@@ -2962,8 +2808,8 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             MotionSweep *marker;
 
             if (++arg1->lavaBounces > 4U) {
-                g_levelData->flags &= 0xFBFFFFFF;
-                g_levelData->flags |= 0x20;
+                g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
+                g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
                 PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
                 SetMovementPose(arg0, 0xE);
             } else {
@@ -2971,7 +2817,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
                 PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
                 PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
-                g_levelData->flags |= 0x04000000;
+                g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                 StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
@@ -3031,11 +2877,6 @@ steered:
         }
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
@@ -3175,11 +3016,6 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
     ProbeForWall(arg0, arg1);
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
@@ -3425,11 +3261,6 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
     }
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80018EF0
  * @note Size: 0x2E4
@@ -3464,7 +3295,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
         }
 
         slot = &g_levelData->playerStates[g_levelData->activePlayer];
-        if (g_levelData->flags & 0x08000000) {
+        if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
             courseMode = -1;
         } else {
             courseMode = g_levelData->activeItem;
@@ -3522,11 +3353,6 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
         SetMovementPose(arg0, 4);
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
@@ -3613,11 +3439,6 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
         AbandonGroundMovement(arg0, arg1);
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /* FindFirstGroundHit's own real body (0x800AFFB4-0x800B0380, still
  * undecompiled) immediately overwrites its incoming
  * r4 with g_scene without ever reading it - confirmed via the
@@ -3714,8 +3535,8 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                 MotionSweep *marker;
 
                 if (++obj->lavaBounces > 4U) {
-                    g_levelData->flags &= ~0x04000000;
-                    g_levelData->flags |= 0x20;
+                    g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
+                    g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
                     PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
                     SetMovementPose(actor, 0xe);
                 } else {
@@ -3723,7 +3544,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 
                     PlaySfxAtPositionB(0x14d, &actor->pos, 100.0f);
                     PlaySfxAtPositionB(0xf4, &actor->pos, 100.0f);
-                    g_levelData->flags |= 0x04000000;
+                    g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                     StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
                     if (GetStickWorldDirection(&aim) != 0) {
@@ -3771,11 +3592,6 @@ steered:
     }
     return 0;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
@@ -3843,9 +3659,9 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             }
             /* fallthrough */
         case 0:
-            if (!(g_levelData->flags & 0x20)) {
+            if (!(g_levelData->flags & LEVEL_FLAG_SHOT_LOST)) {
                 PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
-                g_levelData->flags |= 0x20;
+                g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             }
             SetMovementPose(arg0, 6);
             return;
@@ -4025,11 +3841,6 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
         }
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 #pragma dont_inline on
 /**
  * @note Address: 0x80016468
@@ -4092,11 +3903,6 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 }
 #pragma dont_inline reset
 
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80015C70
  * @note Size: 0x7F8
@@ -4227,16 +4033,11 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
     if (!LaunchLedgeMarker(actor, obj, -1.0471976f, 1.0f, 2.0f)) {
         AbandonGroundMovement(actor, obj);
         if (obj->sfxEmitter != NULL) {
-            ReleasePoolNode(actor->poolBackLink, obj->sfxEmitter);
+            ReleaseActor(actor->poolBackLink, obj->sfxEmitter);
             obj->sfxEmitter = NULL;
         }
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
@@ -4377,11 +4178,6 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
         ProbeForWall(arg0, arg1);
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
@@ -4501,11 +4297,6 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 
     ProbeForWall(arg0, arg1);
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
@@ -5062,7 +4853,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             if (nudge) {
                 SceneView *am = g_scene->activeView;
 
-                g_levelData->flags |= 0x420;
+                g_levelData->flags |= LEVEL_FLAG_SCRIPT_CAMERA | LEVEL_FLAG_SHOT_LOST;
                 if (am->status != 4) {
                     am->status = 4;
                 }
@@ -5075,7 +4866,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     if (arg1->sfxEmitter != NULL) {
         u8 state = arg1->pose;
         if (state != 0x19 && state != 0x18) {
-            ReleasePoolNode(arg0->poolBackLink, arg1->sfxEmitter);
+            ReleaseActor(arg0->poolBackLink, arg1->sfxEmitter);
             arg1->sfxEmitter = NULL;
         }
     }
@@ -5337,14 +5128,14 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
  */
 void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
 
-    g_levelData->flags &= ~0x04000000;
+    g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
     StopSparkleBurst();
 
     if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {
         g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;
     }
 
-    if (g_levelData->flags & 0x20) {
+    if (g_levelData->flags & LEVEL_FLAG_SHOT_LOST) {
         SetMovementPose(actor, 6);
         return;
     }
@@ -5415,9 +5206,9 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
             return;
 
 sel2_no_ground:
-            if (!(g_levelData->flags & 0x20)) {
+            if (!(g_levelData->flags & LEVEL_FLAG_SHOT_LOST)) {
                 PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
-                g_levelData->flags |= 0x20;
+                g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             }
             SetMovementPose(actor, 6);
             return;

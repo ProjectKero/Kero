@@ -70,7 +70,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
                 StartKeroFiberAt(records, id, actor, (void *) GetTrackerStep(&g_timedEventPhaseLog));
             }
             if (extra->sfx != NULL) {
-                ReleasePoolNode(g_scene->actorPool, extra->sfx);
+                ReleaseActor(g_scene->actorPool, extra->sfx);
                 extra->sfx = NULL;
             }
             extra->timer = 0.0f;
@@ -175,7 +175,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 return;
             }
             player = g_levelData->player;
-            if (player != NULL && !(g_levelData->flags & 0x820)) {
+            if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 f32 dx = actor->pos.x - player->pos.x;
                 f32 dz = actor->pos.z - player->pos.z;
 

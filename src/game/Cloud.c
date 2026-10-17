@@ -157,7 +157,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
         case 0: {
             Actor *player = g_levelData->player;
 
-            if (player != NULL && !(g_levelData->flags & 0x820)) {
+            if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 RenderSlotExtraData *anim = player->extraData;
 
                 if (anim->pose == 6 && extra->order != 0) {
@@ -214,7 +214,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
         case 2: {
             Actor *player = g_levelData->player;
 
-            if (g_levelData->flags & 0x820) {
+            if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
                 extra->phase = 0;
             } else if (player == NULL) {
                 extra->phase = 0;
@@ -326,7 +326,7 @@ void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
  * `slotIds` lists. Returns the actor.
  */
 Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
-    Actor *copy = AllocActor(ACTOR_TYPE_CODED, (u32) source, -1);
+    Actor *copy = AllocActor(ACTOR_TYPE_CODED, source, -1);
     Actor *effect;
     s16 *ids;
     s32 i;

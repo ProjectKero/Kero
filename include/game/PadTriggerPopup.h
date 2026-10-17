@@ -16,9 +16,26 @@
 
 #define PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED 0x8 /* the cursor's item */
 
+/* PadTriggerPopupRecord.flags */
+#define PAD_TRIGGER_POPUP_OPENING            0x1    /* openness rising toward 1 */
+#define PAD_TRIGGER_POPUP_CLOSING            0x2    /* openness falling toward 0; the manager slot stays held */
+#define PAD_TRIGGER_POPUP_SLIDE_OPENING      0x4    /* opening, drawn sliding in from slidePos */
+#define PAD_TRIGGER_POPUP_SLIDE_CLOSING      0x8    /* closing, drawn sliding back to slidePos */
+#define PAD_TRIGGER_POPUP_CLOSED             0x10   /* fully closed; the manager frees it */
+#define PAD_TRIGGER_POPUP_CANCELLABLE        0x2000 /* the cancel button answers it with -1 */
+#define PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED 0x4000 /* closes once answered */
+#define PAD_TRIGGER_POPUP_ANSWERED           0x8000 /* `result` holds the answer */
+
+/* PadTriggerPopupRecord.flags2 */
+#define PAD_TRIGGER_POPUP_OWNS_DATA          0x1  /* `data` is a heap block to free on release */
+#define PAD_TRIGGER_POPUP_ALLOC_DATA         0x2  /* InitPadTriggerPopupRecord allocates `data` */
+#define PAD_TRIGGER_POPUP_CALL_RELEASE       0x4  /* call `callback` with op 1 on release */
+#define PAD_TRIGGER_POPUP_CALL_INPUT         0x8  /* call `callback` with op 2 before handling input */
+#define PAD_TRIGGER_POPUP_CALL_DRAW          0x10 /* call `callback` with op 3 instead of the kind's draw */
+
 /* One selectable item of a popup. */
 typedef struct PadTriggerPopupItem {
-    s32 unk0;           /* 0x0: zeroed when added */
+    s32 unused;         /* 0x0: zeroed when added, never read */
     u8 flags;           /* 0x4: PAD_TRIGGER_POPUP_ITEM_* */
     u8 icon;            /* 0x5: 1-based icon drawn beside the row by the help popup, 0 for none */
     u16 id;             /* 0x6: reported in `result` when confirmed */

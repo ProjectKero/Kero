@@ -49,9 +49,9 @@ typedef struct RenderSlotExtraData {
     u8 unk7B;
     u8 pad7C[0x7E - 0x7C];
     union {
-        u8 markerTime;  /* 0x7E: a walker's animation time the sound at 0x114 plays at (ActorWalker) */
+        u8 markerTime;  /* 0x7E: the animation time at which a walker plays markerSfx (ActorWalker) */
         u8 lavaBounces; /* 0x7E: the frog's bounces on a liquid (0x1000) surface it cannot swim
-                         * in; past 4 it is out of bounds (level flag 0x20). Cleared at rest
+                         * in; past 4 the shot is lost (LEVEL_FLAG_SHOT_LOST). Cleared at rest
                          * (pose 1) and when a spiderweb catches the frog. */
     };
     u8 pad7F[1];
@@ -81,7 +81,7 @@ typedef struct RenderSlotExtraData {
     Vec unkF8;       /* 0xF8: copied (and normalised) into the launch part's aim */
     Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
     struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartWalkerSweep, StartJumpToFly) */
-    u16 markerSfx;   /* 0x114: the sound played when the animation reaches unk7E, 0xFFFF once it has */
+    u16 markerSfx;   /* 0x114: the sound played when the animation reaches markerTime, 0xFFFF once it has */
     u8 pad116[0x118 - 0x116];
     struct PlayerKindPreset *preset; /* 0x118: the player's kind preset, set when its turn starts */
     f32 stateTime;   /* 0x11C: seconds in the current movement state (cleared on a rail grab) */

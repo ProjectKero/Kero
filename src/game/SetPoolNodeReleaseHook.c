@@ -9,7 +9,7 @@ PoolNodeReleaseFunc g_poolNodeReleaseHook;
  * @note Match: 100%
  *
  * Sets the global g_poolNodeReleaseHook to `hook`. Sibling of
- * game/SetPoolNodeListHead.c (same shape, different global).
+ * game/SetActorPool.c (same shape, different global).
  */
 void SetPoolNodeReleaseHook(PoolNodeReleaseFunc hook) {
     g_poolNodeReleaseHook = hook;

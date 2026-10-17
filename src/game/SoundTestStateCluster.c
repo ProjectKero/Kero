@@ -235,7 +235,7 @@ void ExitSoundTestState(void) {
  *
  * Each iteration: re-polls all 4 pad slots into the state's own +0x0/+0x4/
  * +0x8/+0xC cache (pad 0 is read directly from g_padStatus on the very
- * first iteration only, `UpdatePadSystem(0)` on every later one - a real,
+ * first iteration only, `GetPadState(0)` on every later one - a real,
  * intentional asymmetry, not a bug). Converts pad 0's raw analog stick
  * tilt (`prevStickX`/`prevStickY`) into 2 independent accelerating scroll
  * counters (+0x10 horizontal, +0x14 vertical), each producing an "overflow"
@@ -280,46 +280,46 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
         s32 tab;
 
         if (i > 0) {
-            pad0 = UpdatePadSystem(0);
+            pad0 = GetPadState(0);
             state->pads[0] = pad0;
         } else {
             pad0 = g_padStatus;
             state->pads[0] = pad0;
         }
-        state->pads[1] = UpdatePadSystem(1);
-        state->pads[2] = UpdatePadSystem(2);
-        state->pads[3] = UpdatePadSystem(3);
+        state->pads[1] = GetPadState(1);
+        state->pads[2] = GetPadState(2);
+        state->pads[3] = GetPadState(3);
 
         pad0 = state->pads[0];
         flags = pad0->trg;
         held = pad0->held;
 
         stickX = pad0->prevStickX;
-        if (pad0->prevStickX < -0x1E) {
+        if (pad0->prevStickX < -PAD_STICK_THRESHOLD) {
             if (state->horizAccel == 0) {
                 flags |= 1;
             }
-            state->horizAccel = stickX + state->horizAccel + 0x1E;
-        } else if (stickX > 0x1E) {
+            state->horizAccel = stickX + state->horizAccel + PAD_STICK_THRESHOLD;
+        } else if (stickX > PAD_STICK_THRESHOLD) {
             if (state->horizAccel == 0) {
                 flags |= 2;
             }
-            state->horizAccel = (stickX + state->horizAccel) - 0x1E;
+            state->horizAccel = (stickX + state->horizAccel) - PAD_STICK_THRESHOLD;
         } else {
             state->horizAccel = 0;
         }
 
         stickY = pad0->prevStickY;
-        if (stickY < -0x1E) {
+        if (stickY < -PAD_STICK_THRESHOLD) {
             if (state->vertAccel == 0) {
                 flags |= 4;
             }
-            state->vertAccel = stickY + state->vertAccel + 0x1E;
-        } else if (stickY > 0x1E) {
+            state->vertAccel = stickY + state->vertAccel + PAD_STICK_THRESHOLD;
+        } else if (stickY > PAD_STICK_THRESHOLD) {
             if (state->vertAccel == 0) {
                 flags |= 8;
             }
-            state->vertAccel = (stickY + state->vertAccel) - 0x1E;
+            state->vertAccel = (stickY + state->vertAccel) - PAD_STICK_THRESHOLD;
         } else {
             state->vertAccel = 0;
         }

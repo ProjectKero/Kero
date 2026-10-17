@@ -65,16 +65,14 @@ void SetMotionPosTrack(MotionTracks *tracks, TrackFile *src) {
  */
 u32 GetQuatTrackLastFrame(MotionTracks *tracks) {
     QuatTrack *track = &tracks->rot;
-    u16 count = track->keyCount;
-
-    if (count != 0) {
+    if (track->keyCount != 0) {
         switch (track->type) {
         case 4:
-            return ((QuatKey4 *) track->keys)[count - 1].frame;
+            return ((QuatKey4 *) track->keys)[track->keyCount - 1].frame;
         case 5:
-            return ((QuatKey4 *) track->keys)[count - 1].frame;
+            return ((QuatKey4 *) track->keys)[track->keyCount - 1].frame;
         case 6:
-            return ((QuatSplineKey *) track->keys)[count - 1].frame;
+            return ((QuatSplineKey *) track->keys)[track->keyCount - 1].frame;
         }
     }
     return 0;
@@ -89,16 +87,14 @@ u32 GetQuatTrackLastFrame(MotionTracks *tracks) {
  * unrecognized one.
  */
 u32 GetVecTrackLastFrame(VecTrack *track) {
-    u16 count = track->keyCount;
-
-    if (count != 0) {
+    if (track->keyCount != 0) {
         switch (track->type) {
         case 1:
-            return ((VecKey1 *) track->keys)[count - 1].frame;
+            return ((VecKey1 *) track->keys)[track->keyCount - 1].frame;
         case 2:
-            return ((VecKey2 *) track->keys)[count - 1].frame;
+            return ((VecKey2 *) track->keys)[track->keyCount - 1].frame;
         case 3:
-            return ((VecKey3 *) track->keys)[count - 1].frame;
+            return ((VecKey3 *) track->keys)[track->keyCount - 1].frame;
         }
     }
     return 0;

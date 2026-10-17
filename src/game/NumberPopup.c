@@ -140,7 +140,7 @@ void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
  * The glyphs run right to left from the number's centre, the first drawn
  * being the lowest digit; `sizeKind` picks the glyph size (0 or 1).
  */
-Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s32 value, u32 initData) {
+Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s32 value, Actor *owner) {
     f32 glyphWidth = g_numberPopupGlyphWidth[sizeKind];
     Actor *actor;
     FadeSequenceExtraData *popup;
@@ -151,7 +151,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     s32 glyphBase;
     s32 rest;
 
-    actor = AllocActor(ACTOR_TYPE_CALLBACK_DRAW, initData, -1);
+    actor = AllocActor(ACTOR_TYPE_CALLBACK_DRAW, owner, -1);
     actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
     actor->extentMin.x = actor->extentMax.x = 0.0f;
     actor->extentMin.y = actor->extentMax.y = 0.0f;
@@ -299,7 +299,7 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
                 entry->fade = sub->phase;
             }
         } else {
-            ReleasePoolNode(g_scene->actorPool, actor);
+            ReleaseActor(g_scene->actorPool, actor);
         }
         break;
     }

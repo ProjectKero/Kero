@@ -94,7 +94,7 @@ void TickBubblePost(void *a, Actor *self) {
 s32 HitBubblePost(Actor *target, Actor *mover, Vec *moverPos) {
     BubblePostExtraData *extra = target->extraData;
 
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
     if (extra->state == 0) {

@@ -757,7 +757,7 @@ void SetActorPosZ(KeroFiber *unused, void *endRaw) {
  */
 void OpAllocActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) AllocActor(stack[-3], stack[-2], stack[-1]);
+    dest->result = (s32) AllocActor(stack[-3], (Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -769,7 +769,7 @@ void OpAllocActor(KeroFiber *dest, void *stackRaw) {
  */
 void OpReleaseActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ReleasePoolNode(g_scene->actorPool, (void *) stack[-1]);
+    ReleaseActor(g_scene->actorPool, (Actor *) stack[-1]);
 }
 
 /**
@@ -1132,7 +1132,7 @@ void OpGetActorSubtype(KeroFiber *dest, void *stackRaw) {
  * re-reads extraData for each store.
  */
 void OpAllocRenderSlotEntry(KeroFiber *ctx, void *src) {
-    Actor *slot = AllocActor(ACTOR_TYPE_MOTION, *(s32 *) ((u8 *) src - 0xC), -1);
+    Actor *slot = AllocActor(ACTOR_TYPE_MOTION, *(Actor **) ((u8 *) src - 0xC), -1);
 
     if (slot != NULL) {
         ((MotionNodeState *) slot->extraData)->kind = *(s32 *) ((u8 *) src - 8);
@@ -1218,9 +1218,9 @@ void OpRelinkActorPoolNode(KeroFiber *owner, void *stack) {
     void *node = ((void **) stack)[-2];
 
     if (*(void **) node != NULL) {
-        UnlinkPoolNode(node);
+        UnpoolActor(node);
     }
-    LinkPoolNode(((void **) stack)[-1], node);
+    PoolActor(((Actor **) stack)[-1], node);
 }
 
 /**
@@ -1747,7 +1747,7 @@ void OpQueueLateTimedShapeNode(KeroFiber *dest, void *stackRaw) {
     Actor *node = (Actor *) stack[-2];
 
     if (node != NULL) {
-        UnlinkPoolNode(node);
+        UnpoolActor(node);
         node->next = g_scene->spawnQueueBHead;
         g_scene->spawnQueueBHead = node;
         AllocSpawnRangesFromTemplate(node, (u8 *) GetKeroResource(dest->vm, stack[-1]) + 4);
@@ -1768,7 +1768,7 @@ void OpQueueEarlyTimedShapeNode(KeroFiber *dest, void *stackRaw) {
     Actor *node = (Actor *) stack[-2];
 
     if (node != NULL) {
-        UnlinkPoolNode(node);
+        UnpoolActor(node);
         node->next = g_scene->spawnQueueAHead;
         g_scene->spawnQueueAHead = node;
         AllocSpawnRangesFromTemplate(node, (u8 *) GetKeroResource(dest->vm, stack[-1]) + 4);
@@ -2935,7 +2935,7 @@ void OpAddToLevelTally(KeroFiber *dest, void *stackRaw) {
     if (val < 0) {
         s32 flag;
 
-        if (g_levelData->flags & 0x08000000) {
+        if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
             flag = -1;
         } else {
             flag = g_levelData->activeItem;
@@ -3066,7 +3066,7 @@ void OpUpdateLevelTallySoundAndCounter(KeroFiber *record, void *stack) {
             break;
         }
     } else {
-        s32 pendingId = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
+        s32 pendingId = (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) ? -1 : g_levelData->activeItem;
 
         if (pendingId == 0xF) {
             level = 0;

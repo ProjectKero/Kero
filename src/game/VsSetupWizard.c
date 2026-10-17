@@ -642,30 +642,30 @@ s32 StickToDpad(VsSetupWizard *wizard, s32 slot) {
         return 0;
     }
 
-    if (pad->prevStickX < -0x1E) {
+    if (pad->prevStickX < -PAD_STICK_THRESHOLD) {
         if (w->stickXAccum[slot] == 0) {
             input |= 1;
         }
-        w->stickXAccum[slot] += pad->prevStickX + 0x1E;
-    } else if (pad->prevStickX > 0x1E) {
+        w->stickXAccum[slot] += pad->prevStickX + PAD_STICK_THRESHOLD;
+    } else if (pad->prevStickX > PAD_STICK_THRESHOLD) {
         if (w->stickXAccum[slot] == 0) {
             input |= 2;
         }
-        w->stickXAccum[slot] += pad->prevStickX - 0x1E;
+        w->stickXAccum[slot] += pad->prevStickX - PAD_STICK_THRESHOLD;
     } else {
         w->stickXAccum[slot] = 0;
     }
 
-    if (pad->prevStickY < -0x1E) {
+    if (pad->prevStickY < -PAD_STICK_THRESHOLD) {
         if (w->stickYAccum[slot] == 0) {
             input |= 4;
         }
-        w->stickYAccum[slot] += pad->prevStickY + 0x1E;
-    } else if (pad->prevStickY > 0x1E) {
+        w->stickYAccum[slot] += pad->prevStickY + PAD_STICK_THRESHOLD;
+    } else if (pad->prevStickY > PAD_STICK_THRESHOLD) {
         if (w->stickYAccum[slot] == 0) {
             input |= 8;
         }
-        w->stickYAccum[slot] += pad->prevStickY - 0x1E;
+        w->stickYAccum[slot] += pad->prevStickY - PAD_STICK_THRESHOLD;
     } else {
         w->stickYAccum[slot] = 0;
     }
@@ -833,13 +833,13 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
 
     for (rowIndex = 0; rowIndex < b; rowIndex++) {
         if (rowIndex > 0) {
-            wizard->pads[0] = UpdatePadSystem(0);
+            wizard->pads[0] = GetPadState(0);
         } else {
             wizard->pads[0] = (PadSlot *) g_padStatus;
         }
-        wizard->pads[1] = UpdatePadSystem(1);
-        wizard->pads[2] = UpdatePadSystem(2);
-        wizard->pads[3] = UpdatePadSystem(3);
+        wizard->pads[1] = GetPadState(1);
+        wizard->pads[2] = GetPadState(2);
+        wizard->pads[3] = GetPadState(3);
         phase2 = wizard->phase;
         if (phase2 == 6) {
             playerOrder9 = wizard->playerOrder[wizard->activePlayer];

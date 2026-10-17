@@ -463,28 +463,13 @@ game/ActorExtraDataGroup.c:
 game/ClearStepTracker.c:
 	.text       start:0x8006DE64 end:0x8006DEA4
 
-game/DrawTimingCountdown.c:
-	.text       start:0x8006DEA4 end:0x8006E1CC
+game/TimingCountdown.c:
+	.text       start:0x8006DEA4 end:0x8006E3DC
 	.data       start:0x8016C348 end:0x8016C378
 	.bss        start:0x80263DA8 end:0x80263DB8
 
 game/FontBindingDesc.c:
 	.data       start:0x8016C378 end:0x8016C3C0
-
-game/LatchTimingPress.c:
-	.text       start:0x8006E1CC end:0x8006E288
-
-game/GetTimingPressError.c:
-	.text       start:0x8006E288 end:0x8006E2F4
-
-game/SetTimingCountdownStep.c:
-	.text       start:0x8006E2F4 end:0x8006E37C
-
-game/StartTimingCountdown.c:
-	.text       start:0x8006E37C end:0x8006E3AC
-
-game/ClearTimingCountdown.c:
-	.text       start:0x8006E3AC end:0x8006E3DC
 
 game/GetItemPurchaseCount.c:
 	.text       start:0x8006E3DC end:0x8006E440
@@ -761,11 +746,8 @@ game/LaunchPad.c:
 	.sdata      start:0x8029BD78 end:0x8029BD80
 	.sdata2     start:0x8029E7F8 end:0x8029E848
 
-game/BindElevatorFace.c:
-	.text       start:0x8008EBAC end:0x8008EBF0
-
 game/Elevator.c:
-	.text       start:0x8008EBF0 end:0x8008F4C8
+	.text       start:0x8008EBAC end:0x8008F4C8
 	.data       start:0x8016E480 end:0x8016E4A8
 	.sdata2     start:0x8029E848 end:0x8029E878
 
@@ -931,11 +913,8 @@ game/ParticleBlades.c:
 	.data       start:0x8024FAA0 end:0x8024FCB8
 	.sdata2     start:0x8029ECC0 end:0x8029ECE0
 
-game/GetSkyDomePosition.c:
-	.text       start:0x800ABDD4 end:0x800ABE0C
-
 game/Scene.c:
-	.text       start:0x800ABE0C end:0x800ADB64
+	.text       start:0x800ABDD4 end:0x800ADB64
 	.rodata     start:0x8014C9D0 end:0x8014C9E8
 	.data       start:0x8024FCB8 end:0x8024FD18
 	.sdata2     start:0x8029ECE0 end:0x8029ED18
@@ -1148,17 +1127,8 @@ game/PlayUISound.c:
 	.text       start:0x800CC5E0 end:0x800CC608
 
 game/SoundMode.c:
-	.text       start:0x800CC608 end:0x800CC628
-
-game/SetSeVolume.c:
-	.text       start:0x800CC628 end:0x800CC658
+	.text       start:0x800CC608 end:0x800CC690
 	.sdata      start:0x8029BDE8 end:0x8029BDEC
-
-game/SetBgmVolume.c:
-	.text       start:0x800CC658 end:0x800CC688
-
-game/GetSfxEmitterExtraDataSize.c:
-	.text       start:0x800CC688 end:0x800CC690
 
 game/AmbientSoundChannel_2.c:
 	.text       start:0x800CC690 end:0x800CC770
@@ -1173,10 +1143,7 @@ game/InitMusicStream.c:
 	.text       start:0x800CCF74 end:0x800CCF94
 
 game/InitSoundBankAndAmbientChannels.c:
-	.text       start:0x800CCF94 end:0x800CD004
-
-game/GetSoundMode.c:
-	.text       start:0x800CD004 end:0x800CD028
+	.text       start:0x800CCF94 end:0x800CD028
 
 game/SoundSystem.c:
 	.text       start:0x800CD028 end:0x800CE0F0
@@ -2069,17 +2036,8 @@ game/SetPoolNodeListHead.c:
 game/LinkPoolNodeToChain.c:
 	.text       start:0x8012A4B4 end:0x8012A4F8
 
-game/GetShapeTableFaceMeshes.c:
-	.text       start:0x8012A4F8 end:0x8012A508
-
-game/AppendShapeTableEntry.c:
-	.text       start:0x8012A508 end:0x8012A53C
-
-game/ResetShapeTable.c:
-	.text       start:0x8012A53C end:0x8012A5C4
-
-game/AllocShapeTable.c:
-	.text       start:0x8012A5C4 end:0x8012A628
+game/ShapeTable.c:
+	.text       start:0x8012A4F8 end:0x8012A628
 
 game/AnimSkeleton.c:
 	.text       start:0x8012A628 end:0x8012B604
@@ -2167,26 +2125,8 @@ game/DvdReadMode.c:
 	.text       start:0x8012E548 end:0x8012E55C
 
 game/StreamBuffer.c:
-	.text       start:0x8012E55C end:0x8012E70C
+	.text       start:0x8012E55C end:0x8012ECC4
 	.sbss       start:0x8029C870 end:0x8029C878
-
-game/OpenAndReadDvdAudioStream.c:
-	.text       start:0x8012E70C end:0x8012E88C
-
-game/ServiceLargeStreamBuffer.c:
-	.text       start:0x8012E88C end:0x8012EAD8
-
-game/GetStreamBufferLimit.c:
-	.text       start:0x8012EAD8 end:0x8012EAE0
-
-game/CloseStreamBufferSlot.c:
-	.text       start:0x8012EAE0 end:0x8012EB44
-
-game/SeekStreamBufferSlot.c:
-	.text       start:0x8012EB44 end:0x8012EBD4
-
-game/OpenDvdAudioStream.c:
-	.text       start:0x8012EBD4 end:0x8012ECC4
 
 game/GameSystem.c:
 	.text       start:0x8012ECC4 end:0x8012F170
@@ -2225,11 +2165,8 @@ perlin/noise.c:
 	.data       start:0x8025EED0 end:0x802608F8
 	.sdata2     start:0x8029FE40 end:0x8029FE58
 
-game/GetGlyphTableEntry.c:
-	.text       start:0x80137734 end:0x80137788
-
 game/TextLayout.c:
-	.text       start:0x80137788 end:0x80137A50
+	.text       start:0x80137734 end:0x80137A50
 	.sbss       start:0x8029C890 end:0x8029C894
 	.sdata2     start:0x8029FE58 end:0x8029FE60
 

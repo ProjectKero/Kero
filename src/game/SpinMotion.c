@@ -30,7 +30,7 @@ typedef struct Mtx44Block {
  * MotionNodeState's kind 21 spinner.
  */
 Actor *AttachMatrixSpinMotion(Actor *owner, s32 kind) {
-    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, (u32) owner, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, owner, -1);
     MotionNodeState *extra = actor->extraData;
     union MotionNodeData *owned;
 

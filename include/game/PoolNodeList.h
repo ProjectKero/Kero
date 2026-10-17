@@ -1,28 +1,11 @@
 #ifndef GAME_POOLNODELIST_H
 #define GAME_POOLNODELIST_H
 
-#include <dolphin/types.h>
+#include "game/Actor.h"
 
-/* real address 0x8029C860, .sbss, size 0x8 (only the first 4 bytes are
- * confirmed used - the pointer itself; the remaining 4 bytes' purpose is
- * unconfirmed - same "claimed span wider than the one confirmed field"
- * shape as doom/z_zone.h's own mainzone). Genuine double indirection
- * confirmed via disasm (`lwz r4, g_poolNodeListHead@sda21` followed by a
- * SEPARATE `lwz r4, 0x0(r4)`): the global itself holds the ADDRESS of a
- * location whose contents are the real list-head pointer. That location
- * is `g_scene+0x10` (see InitScene, which sets it
- * via SetPoolNodeListHead), making this the head of the intrusive
- * owner/next-sibling/child-head list (own fields at +0/+4/+8) of
- * currently-active, ownerless ("root") Actor objects - the same Actor
- * struct ActorTree allocates and links via LinkPoolNode below,
- * and ReleaseActorPoolNode releases; confirmed by ActorTree.c's
- * own comment ("LinkPoolNode... treating initData as an optional owner
- * node") and ReleaseActorPoolNode's own comment ("*nodeRef is the
- * actor object itself"). */
-extern void **g_poolNodeListHead;
+extern Actor **g_actorPool;
 
-void UnlinkPoolNode(void *node);
-
-void LinkPoolNode(void *owner, void *node);
+void UnpoolActor(Actor *node);
+void PoolActor(Actor *owner, Actor *node);
 
 #endif

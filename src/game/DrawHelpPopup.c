@@ -153,9 +153,9 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     }
 
     if (buttons & 0x200) {
-        if (record->flags & 0x2000) {
+        if (record->flags & PAD_TRIGGER_POPUP_CANCELLABLE) {
             record->result = -1;
-            record->flags |= 0x8000;
+            record->flags |= PAD_TRIGGER_POPUP_ANSWERED;
             PlayUISound(0x17B);
         }
     } else if (buttons & 0x100) {
@@ -169,8 +169,8 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
             e2++;
         }
         record->result = e2->id;
-        record->flags |= 0x8000;
-        if (record->flags & 0x4000) {
+        record->flags |= PAD_TRIGGER_POPUP_ANSWERED;
+        if (record->flags & PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED) {
             PlayUISound(0x178);
         } else {
             PlayUISound(0x179);

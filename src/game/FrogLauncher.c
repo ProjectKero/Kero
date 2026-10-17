@@ -221,7 +221,7 @@ static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
     RenderSlotExtraData *anim;
 
     if (frog != NULL) {
-        if (g_levelData->flags & 0x820) {
+        if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
         anim = frog->extraData;

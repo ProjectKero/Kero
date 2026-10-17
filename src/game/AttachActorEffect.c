@@ -17,9 +17,12 @@
  * bits of `a`'s own +0x1B byte with 7, sets bit 0x80000000 of `a`'s own
  * +0x10 flags word, and stores extraData+0x10 (the callback block of the new
  * motion node) into `a`'s own +0x74 field. Returns the new actor.
+ */ // FIXME: fuse candidate?
+/**
+ * @note Match: 100%
  */
 Actor *AttachActorEffect(Actor *a, void *callback) {
-    Actor *obj = AllocActor(ACTOR_TYPE_MOTION, (u32) a, -1);
+    Actor *obj = AllocActor(ACTOR_TYPE_MOTION, a, -1);
     MotionNodeState *sub = (MotionNodeState *) obj->extraData;
     MotionCallback *extra = &sub->u.call;
 

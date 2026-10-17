@@ -178,7 +178,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     if (moverExtra->flags & 0x80) {
         return FALSE;
     }
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return FALSE;
     }
     if (moverExtra->kind == 6) {

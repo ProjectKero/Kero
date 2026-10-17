@@ -604,14 +604,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
     }
 
     for (tick = 0; tick < elapsedFrames; tick++) {
-        if (tick > 0) {
-            state->pads[0] = UpdatePadSystem(0);
-        } else {
-            state->pads[0] = g_padStatus;
-        }
-        state->pads[1] = UpdatePadSystem(1);
-        state->pads[2] = UpdatePadSystem(2);
-        state->pads[3] = UpdatePadSystem(3);
+        PollPads(state->pads, tick);
 
         if (state->paused == 0) {
             if (!IsWorldHubSubstepHeld(state)) {
@@ -1128,7 +1121,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
                 return 1;
             }
             state->activePopupWidget = SetupHelpPopupWidget(result + 0xA, 0, GetResourceSlot(9));
-            state->activePopupWidget->flags &= ~0x4000;
+            state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;
             state->phaseStep = 2;
         }
         break;
@@ -1140,7 +1133,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
                 state->phaseStep = 0;
             } else {
                 ToggleFuvObject(state, result);
-                state->activePopupWidget->flags &= ~0x8000;
+                state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_ANSWERED;
             }
         }
         break;
@@ -1770,7 +1763,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
         if (state->activePopupWidget == NULL) {
             state->activePopupWidget = SetupHelpPopupWidget(14, 0, GetResourceSlot(9));
             PlayUISound(0x182);
-            state->activePopupWidget->flags &= ~0x4000;
+            state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;
         } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
             if (result == 0) {
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
@@ -1783,7 +1776,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
                     return 0;
                 }
             } else {
-                state->activePopupWidget->flags &= ~0x8000;
+                state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_ANSWERED;
             }
         }
         break;
@@ -1791,7 +1784,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
         if (state->activePopupWidget == NULL) {
             state->activePopupWidget = SetupHelpPopupWidget(15, 0, GetResourceSlot(9));
             PlayUISound(0x182);
-            state->activePopupWidget->flags &= ~0x4000;
+            state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;
         } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
             if (result == 0) {
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
@@ -1806,7 +1799,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
                     return 0;
                 }
             } else {
-                state->activePopupWidget->flags &= ~0x8000;
+                state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_ANSWERED;
             }
         }
         break;
@@ -1814,7 +1807,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
         if (state->activePopupWidget == NULL) {
             state->activePopupWidget = SetupHelpPopupWidget(16, 0, GetResourceSlot(9));
             PlayUISound(0x182);
-            state->activePopupWidget->flags &= ~0x4000;
+            state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;
         } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
             if (result == 0) {
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
@@ -1823,7 +1816,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
                 g_currentSaveSlot->clipNotice = 0;
                 return 0;
             }
-            state->activePopupWidget->flags &= ~0x8000;
+            state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_ANSWERED;
         }
         break;
     }
@@ -2281,7 +2274,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
         SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);
         state->activePopupWidget->flags = (state->activePopupWidget->flags & ~0x4005);
-        InitPadTriggerPopupRecord(state->activePopupWidget, PopupItemListCallback, 0x10, 0);
+        InitPadTriggerPopupRecord(state->activePopupWidget, PopupItemListCallback, PAD_TRIGGER_POPUP_CALL_DRAW, 0);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
         state->activePopupWidget->flags |= 5;
         state->pauseMenuStep++;
@@ -2298,7 +2291,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
                 SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
                 SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);
                 state->activePopupWidget->flags = (state->activePopupWidget->flags & ~0x4005);
-                InitPadTriggerPopupRecord(state->activePopupWidget, PopupItemListCallback, 0x10, 0);
+                InitPadTriggerPopupRecord(state->activePopupWidget, PopupItemListCallback, PAD_TRIGGER_POPUP_CALL_DRAW, 0);
                 state->activePopupWidget->flags |= 5;
                 state->pauseMenuStep++;
             } else {

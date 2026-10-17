@@ -297,13 +297,13 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
         switch (state->mode) {
         case FROG_TELEPORTER_WAIT:
             player = g_levelData->player;
-            if (player != NULL && !(g_levelData->flags & 0x820) && state->armed != 0) {
+            if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && state->armed != 0) {
                 playerExtra = player->extraData;
                 if (playerExtra->pose == 7) {
                     marker = SpawnPositionedEmitter(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
                     marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     marker->flags |= ACTOR_FLAG_DYNAMIC;
-                    carrier = AllocActor(ACTOR_TYPE_PARTICLE, (u32) marker, -1);
+                    carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
                     carrier->particleTasks[0] = AllocParticleTask(carrier, 2, 0x200, &marker->pos, marker);
                     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     carrier->flags |= ACTOR_FLAG_DYNAMIC;
@@ -365,7 +365,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                 marker = SpawnPositionedEmitter(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
                 marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 marker->flags |= ACTOR_FLAG_DYNAMIC;
-                carrier = AllocActor(ACTOR_TYPE_PARTICLE, (u32) marker, -1);
+                carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
                 carrier->particleTasks[0] = AllocParticleTask(carrier, 4, 0x200, &marker->pos, marker);
                 carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 carrier->flags |= ACTOR_FLAG_DYNAMIC;
@@ -491,7 +491,7 @@ static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind) {
 
     marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     marker->flags |= ACTOR_FLAG_DYNAMIC;
-    carrier = AllocActor(ACTOR_TYPE_PARTICLE, (u32) marker, -1);
+    carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
     carrier->particleTasks[0] = AllocParticleTask(carrier, kind, 0x200, &marker->pos, marker);
     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     carrier->flags |= ACTOR_FLAG_DYNAMIC;

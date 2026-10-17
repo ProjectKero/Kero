@@ -13,7 +13,7 @@
  * mover's position; only the node is read. Walks the node's intrusive child list
  * (rooted at `ctx+8`, next-sibling at each node's own +4 - the exact
  * same owner/next-sibling/child-head shape game/PoolNodeList.c's own
- * LinkPoolNode/UnlinkPoolNode already confirm) looking for the first
+ * PoolActor/UnpoolActor already confirm) looking for the first
  * child whose `type` (+0x16) is `0xC` (12) - the SAME "type 12" this
  * session's own game/InitCtxSubtypeAndAllocExtraData.c landing found the
  * real construction path for. Note retail never null-checks the list

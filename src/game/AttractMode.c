@@ -790,15 +790,15 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         int activeSlot;
 
         if (i > 0) {
-            level->pads[0] = UpdatePadSystem(0);
+            level->pads[0] = GetPadState(0);
         } else {
             level->pads[0] = g_padStatus;
         }
-        level->pads[1] = UpdatePadSystem(1);
+        level->pads[1] = GetPadState(1);
         AccumulateStickWiggle(0, 1, ctx);
         LatchTimingPress(0, 1, ctx);
-        level->pads[2] = UpdatePadSystem(2);
-        level->pads[3] = UpdatePadSystem(3);
+        level->pads[2] = GetPadState(2);
+        level->pads[3] = GetPadState(3);
 
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
 
@@ -1908,7 +1908,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
         if (0.0f != delta) {
             cap = ctx_->playerStates[ctx_->activePlayer].stats.aimCap;
 
-            if (g_levelData->flags & 0x08000000) {
+            if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
                 activeItemId = -1;
             } else {
                 activeItemId = g_levelData->activeItem;

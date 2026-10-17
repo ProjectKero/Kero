@@ -18,7 +18,7 @@
  * and the two values `b` and `c`. Returns the copy.
  */
 Actor *SpawnMammothEvent(Actor *source, s32 b, s32 c) {
-    Actor *copy = AllocActor(ACTOR_TYPE_CODED, (u32) source, -1);
+    Actor *copy = AllocActor(ACTOR_TYPE_CODED, source, -1);
     MammothEventExtraData *extra;
 
     copy->extentMin = source->extentMin;

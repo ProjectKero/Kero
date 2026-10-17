@@ -153,7 +153,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
     case 0: {
         Actor *player = g_levelData->player;
 
-        if (player != NULL && !(g_levelData->flags & 0x820)) {
+        if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
             RenderSlotExtraData *playerExtra = player->extraData;
 
             if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {

@@ -26,8 +26,8 @@
  * allocator pick the physical f-regs, matching the project's existing
  * asm-block idiom (dolphin/gx/GXTransform.c).
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * Asm: written with paired-single loads and merges; MWCC compiles a C
+ * transpose to scalar loads and stores instead.
  */
 void TransposeMtx44(register Mtx44 dst, register void *src) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
@@ -58,6 +58,21 @@ void TransposeMtx44(register Mtx44 dst, register void *src) {
         ps_merge11 ps_9, ps_5, ps_7
         psq_st     ps_8, 0x30(dst), 0, 0
         psq_st     ps_9, 0x38(dst), 0, 0
+    }
+#else
+    const f32 (*in)[4] = src;
+    f32 tmp[4][4];
+    s32 row, col;
+
+    for (row = 0; row < 4; row++) {
+        for (col = 0; col < 4; col++) {
+            tmp[col][row] = in[row][col];
+        }
+    }
+    for (row = 0; row < 4; row++) {
+        for (col = 0; col < 4; col++) {
+            dst[row][col] = tmp[row][col];
+        }
     }
 #endif // clang-format on
 }

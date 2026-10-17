@@ -38,7 +38,7 @@ void SetFollowMotionWaiting(void *actor) {
  * OWN disasm genuinely sets up an argument in r3 before this call - real,
  * confirmed retail behavior. That's evidence FOR a real 1-arg signature, not
  * against one: same "dead-but-real parameter" pattern already established
- * elsewhere (ReleasePoolNode, ProjectActorDecal)
+ * elsewhere (ReleaseActor, ProjectActorDecal)
  * where a real function genuinely takes an argument it never reads. Modeled
  * as such here - no more caller-side signature override needed.
  */

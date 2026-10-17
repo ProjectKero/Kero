@@ -1333,13 +1333,13 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     state->unk40 = 0;
     for (catchUpIndex = 0; catchUpIndex < catchUpFrames; catchUpIndex++) {
         if (catchUpIndex > 0) {
-            state->pads[0] = UpdatePadSystem(0);
+            state->pads[0] = GetPadState(0);
         } else {
             state->pads[0] = g_padStatus;
         }
-        state->pads[1] = UpdatePadSystem(1);
-        state->pads[2] = UpdatePadSystem(2);
-        state->pads[3] = UpdatePadSystem(3);
+        state->pads[1] = GetPadState(1);
+        state->pads[2] = GetPadState(2);
+        state->pads[3] = GetPadState(3);
         state->unk10 = 0;
         anyHeld = anyInput = 0;
         for (padIndex = 0; padIndex < 5; padIndex++) {
@@ -1351,37 +1351,37 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 playerInput[padIndex] = pad->trg;
                 anyHeld |= pad->held;
                 anyInput |= pad->trg;
-                if (pad->prevStickX < -0x1E) {
+                if (pad->prevStickX < -PAD_STICK_THRESHOLD) {
                     if (state->stickXAccum[padIndex] == 0) {
                         u32 newInput = playerInput[padIndex] | 1;
                         playerInput[padIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickXAccum[padIndex] += pad->prevStickX + 0x1E;
-                } else if (pad->prevStickX > 0x1E) {
+                    state->stickXAccum[padIndex] += pad->prevStickX + PAD_STICK_THRESHOLD;
+                } else if (pad->prevStickX > PAD_STICK_THRESHOLD) {
                     if (state->stickXAccum[padIndex] == 0) {
                         u32 newInput = playerInput[padIndex] | 2;
                         playerInput[padIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickXAccum[padIndex] += pad->prevStickX - 0x1E;
+                    state->stickXAccum[padIndex] += pad->prevStickX - PAD_STICK_THRESHOLD;
                 } else {
                     state->stickXAccum[padIndex] = 0;
                 }
-                if (pad->prevStickY < -0x1E) {
+                if (pad->prevStickY < -PAD_STICK_THRESHOLD) {
                     if (state->stickYAccum[padIndex] == 0) {
                         u32 newInput = playerInput[padIndex] | 4;
                         playerInput[padIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickYAccum[padIndex] += pad->prevStickY + 0x1E;
-                } else if (pad->prevStickY > 0x1E) {
+                    state->stickYAccum[padIndex] += pad->prevStickY + PAD_STICK_THRESHOLD;
+                } else if (pad->prevStickY > PAD_STICK_THRESHOLD) {
                     if (state->stickYAccum[padIndex] == 0) {
                         u32 newInput = playerInput[padIndex] | 8;
                         playerInput[padIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickYAccum[padIndex] += pad->prevStickY - 0x1E;
+                    state->stickYAccum[padIndex] += pad->prevStickY - PAD_STICK_THRESHOLD;
                 } else {
                     state->stickYAccum[padIndex] = 0;
                 }

@@ -281,7 +281,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
             StartKeroEvent(g_scene->vm, ctx->dest->eventIndex, ctx->dest, 5);
         }
         if (ctx->effect != NULL) {
-            ReleasePoolNode(g_scene->actorPool, ctx->effect);
+            ReleaseActor(g_scene->actorPool, ctx->effect);
             ctx->effect = NULL;
         }
         PlaySfxAtPositionB(0xD5, &actor->pos, 50.0f);
@@ -460,7 +460,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
     Actor *linkedNode = targetExtra->hole;
     BlackHoleExtraData *linkedExtra = linkedNode->extraData;
 
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
 

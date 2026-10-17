@@ -423,7 +423,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     if (useExtraAccel) {
         s32 mode;
 
-        if (g_levelData->flags & 0x08000000) {
+        if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
             mode = -1;
         } else {
             mode = g_levelData->activeItem;

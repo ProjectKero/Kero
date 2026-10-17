@@ -302,7 +302,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     f32 dx;
     f32 side;
 
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
     if (((CarriedExtraData *) mover->extraData)->kind == 0xE) {
@@ -371,7 +371,7 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
     if (moverState == 0xE) {
         owner = target->parent;
         extra = (SpinSwitchExtraData *) owner->extraData;
-        if (g_levelData->flags & 0x820) {
+        if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
         if (moverState == 0xE) {

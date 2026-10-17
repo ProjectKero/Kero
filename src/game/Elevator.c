@@ -1,7 +1,10 @@
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ElevatorExtraData.h"
+#include "game/Font.h"
+#include "game/RenderPipeline.h"
+#include "game/BindElevatorFace.h"
+#include <dolphin/mtx.h>
 #include "game/Vec3Math.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
@@ -25,7 +28,6 @@
 #include "game/RotatePoint.h"
 #include "game/TransformPoints.h"
 #include "game/ActorCode.h"
-#include "game/BindElevatorFace.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
@@ -256,7 +258,7 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
     if (moverExtra->flags & 0x80) {
         return 0;
     }
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
     extra = target->extraData;
@@ -293,4 +295,23 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
         return 1;
     }
     return 0;
+}
+
+/**
+ * @note Address: 0x8008EBAC
+ * @note Size: 0x44
+ * @note Match: 100%
+ *
+ * Draw callback of an Elevator: binds its waiting face (texture0) in state
+ * 0 and its busy face (texture1) otherwise. Always returns 1.
+ */
+BOOL BindElevatorFace(Actor *ctx, void *item) {
+    ElevatorExtraData *slot = ctx->extraData;
+
+    if (slot->state == 0) {
+        BindTexture(slot->texture0);
+    } else {
+        BindTexture(slot->texture1);
+    }
+    return 1;
 }

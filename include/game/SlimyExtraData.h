@@ -20,14 +20,14 @@ typedef struct SlimyBody {
     u8 state;               /* 0x1C: the state TickSlimy switches on; cleared at the start */
     u8 field01;             /* 0x1D: TickSlimy does nothing while it is set */
     u8 unk02;               /* 0x1E */
-    u8 unk03;               /* 0x1F: cleared */
+    u8 randomizeLaunch;      /* 0x1F: set by SetSlimyLaunchParams: the launch gets random spreads */
     f32 launchDirX;         /* 0x20: the heading the player is launched along */
     f32 launchDirZ;         /* 0x24 */
-    f32 unk0C;              /* 0x28 */
-    f32 unk10;              /* 0x2C */
-    f32 unk14;              /* 0x30 */
-    f32 unk18;              /* 0x34 */
-    f32 unk1C;              /* 0x38 */
+    f32 launchSpeed;          /* 0x28: ResetWalkerForLaunch's speed argument */
+    f32 launchAngle;          /* 0x2C: its angle argument, radians */
+    f32 directionSpread;      /* 0x30: random turn of the launch heading, +/- radians */
+    f32 speedSpread;          /* 0x34: random +/- added to launchSpeed */
+    f32 angleSpread;          /* 0x38: random +/- radians added to launchAngle */
     f32 unk20;              /* 0x3C: a countdown */
     f32 unk24;              /* 0x40 */
     f32 unk28;              /* 0x44 */

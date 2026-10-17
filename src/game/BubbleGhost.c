@@ -336,7 +336,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
             SetMotionFramesRepeats(extra->child, 1);
             extra->state = 6;
             if (extra->sfx != NULL) {
-                ReleasePoolNode(g_scene->actorPool, extra->sfx);
+                ReleaseActor(g_scene->actorPool, extra->sfx);
                 extra->sfx = NULL;
             }
             PlaySfxAtPositionB(0xFF, &actor->pos, 15.0f);

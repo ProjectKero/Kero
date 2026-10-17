@@ -379,7 +379,7 @@ void MainLoop(void) {
             g_frameStartRetraceCount = g_retraceCount;
         }
 
-        padStatus = UpdatePadSystem(0);
+        padStatus = GetPadState(0);
         g_padStatus = padStatus;
 
         if ((padStatus->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
@@ -559,7 +559,7 @@ void RunBootSequence(void) {
             SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 0, 1.0f);
         }
 
-        pad = UpdatePadSystem(0);
+        pad = GetPadState(0);
         g_padStatus = pad;
 
         switch (tableOffset) {

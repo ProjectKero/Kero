@@ -33,7 +33,7 @@ BOOL IsInLocalBox(Actor *node, Vec *center, f32 minX, f32 maxX, f32 minZ, f32 ma
     f32 z;
     f32 localXCopy;
 
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return FALSE;
     }
     BuildNodeWorldToLocalMtx(toLocal.m, node);

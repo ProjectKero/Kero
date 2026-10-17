@@ -668,44 +668,37 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
 
 
     for (playerIndex = 0; playerIndex < arg1; playerIndex++) {
-        if (playerIndex > 0) {
-            arg0->pads[0] = UpdatePadSystem(0);
-        } else {
-            arg0->pads[0] = g_padStatus;
-        }
-        arg0->pads[1] = UpdatePadSystem(1);
-        arg0->pads[2] = UpdatePadSystem(2);
-        arg0->pads[3] = UpdatePadSystem(3);
+        PollPads(arg0->pads, playerIndex);
 
         pad = arg0->pads[0];
         inputBits = pad->trg;
 
         stickX = pad->prevStickX;
-        if (stickX < -0x1E) {
+        if (stickX < -PAD_STICK_THRESHOLD) {
             if (arg0->stickRepeatX == 0) {
                 inputBits |= PAD_BUTTON_LEFT;
             }
-            arg0->stickRepeatX = stickX + arg0->stickRepeatX + 0x1E;
-        } else if (stickX > 0x1E) {
+            arg0->stickRepeatX = stickX + arg0->stickRepeatX + PAD_STICK_THRESHOLD;
+        } else if (stickX > PAD_STICK_THRESHOLD) {
             if (arg0->stickRepeatX == 0) {
                 inputBits |= PAD_BUTTON_RIGHT;
             }
-            arg0->stickRepeatX = (stickX + arg0->stickRepeatX) - 0x1E;
+            arg0->stickRepeatX = (stickX + arg0->stickRepeatX) - PAD_STICK_THRESHOLD;
         } else {
             arg0->stickRepeatX = 0;
         }
 
         stickY = pad->prevStickY;
-        if (stickY < -0x1E) {
+        if (stickY < -PAD_STICK_THRESHOLD) {
             if (arg0->stickRepeatY == 0) {
                 inputBits |= PAD_BUTTON_DOWN;
             }
-            arg0->stickRepeatY = stickY + arg0->stickRepeatY + 0x1E;
-        } else if (stickY > 0x1E) {
+            arg0->stickRepeatY = stickY + arg0->stickRepeatY + PAD_STICK_THRESHOLD;
+        } else if (stickY > PAD_STICK_THRESHOLD) {
             if (arg0->stickRepeatY == 0) {
                 inputBits |= PAD_BUTTON_UP;
             }
-            arg0->stickRepeatY = (stickY + arg0->stickRepeatY) - 0x1E;
+            arg0->stickRepeatY = (stickY + arg0->stickRepeatY) - PAD_STICK_THRESHOLD;
         } else {
             arg0->stickRepeatY = 0;
         }

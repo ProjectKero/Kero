@@ -115,7 +115,7 @@ void LoadCurveChannel(CurveChannel *channel, CurveResource *resource) {
     dst = Z_Malloc(channel->keyCount * sizeof(CurveKey));
     channel->keys = dst;
     if (dst == NULL) {
-        goto empty;
+        goto empty; // FIXME: attempt to rewrite without a goto, if possible. e.g. maybe L106~119 is a helper function
     }
     src = resource->keys;
     for (i = 0; i < channel->keyCount; i++, dst++) {

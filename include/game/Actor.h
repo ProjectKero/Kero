@@ -70,7 +70,7 @@ typedef BOOL (*ActorDrawHook)(struct Actor *node, void *item);
  * 2 by LoadPoolNodeTree, 7 by the course-mesh merge, 11 by RecomputePoolBounds).
  * 1 is never assigned in source; DrawRenderTree tests it, grouped with 8. */
 enum ActorType {
-    ACTOR_TYPE_NONE = 0,            /* freed / unallocated: AllocActorSlot zero-clears the slot, ReleasePoolNode sets this */
+    ACTOR_TYPE_NONE = 0,            /* freed / unallocated: AllocActorSlot zero-clears the slot, ReleaseActor sets this */
     ACTOR_TYPE_BRANCH = 2,          /* a collision-tree branch: its child list is valid */
     ACTOR_TYPE_CODED = 3,           /* a gameplay object driven by an actor code (subtype) */
     ACTOR_TYPE_RENDER_SLOT = 4,     /* a model drawn from a render slot (RenderSlotExtraData) */

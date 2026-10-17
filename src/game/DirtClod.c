@@ -180,7 +180,7 @@ static void PuffDirtClodDust(Actor *actor) {
     emitter = SpawnPositionedEmitter(actor, 0.0f, 0.5f, 0.0f);
     emitter->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     emitter->flags |= ACTOR_FLAG_DYNAMIC;
-    carrier = AllocActor(ACTOR_TYPE_PARTICLE, (u32) emitter, -1);
+    carrier = AllocActor(ACTOR_TYPE_PARTICLE, emitter, -1);
     if (self->dustTexture == NO_TEXTURE) {
         task = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
     } else {

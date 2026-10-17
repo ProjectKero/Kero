@@ -678,7 +678,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
  * The fields are written through a GrassBurst pointer, which gives the piece
  * cursor its own register as in retail. */
 static void SpawnGrassBurst(Actor *target, s32 value) {
-    Actor *burst = AllocActor(ACTOR_TYPE_CODED, (u32) target, -1);
+    Actor *burst = AllocActor(ACTOR_TYPE_CODED, target, -1);
     GrassBurst *grass;
     BurstPiece *piece;
     s32 i;

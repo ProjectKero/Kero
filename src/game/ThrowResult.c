@@ -1408,31 +1408,31 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
     s8 stickY;
 
     stickX = pad->prevStickX;
-    if (stickX < -0x1E) {
+    if (stickX < -PAD_STICK_THRESHOLD) {
         if (board->field000 == 0) {
             mask |= PAD_BUTTON_LEFT;
         }
-        board->field000 += stickX + 0x1E;
-    } else if (stickX > 0x1E) {
+        board->field000 += stickX + PAD_STICK_THRESHOLD;
+    } else if (stickX > PAD_STICK_THRESHOLD) {
         if (board->field000 == 0) {
             mask |= PAD_BUTTON_RIGHT;
         }
-        board->field000 += stickX - 0x1E;
+        board->field000 += stickX - PAD_STICK_THRESHOLD;
     } else {
         board->field000 = 0;
     }
 
     stickY = pad->prevStickY;
-    if (stickY < -0x1E) {
+    if (stickY < -PAD_STICK_THRESHOLD) {
         if (board->field004 == 0) {
             mask |= PAD_BUTTON_DOWN;
         }
-        board->field004 += stickY + 0x1E;
-    } else if (stickY > 0x1E) {
+        board->field004 += stickY + PAD_STICK_THRESHOLD;
+    } else if (stickY > PAD_STICK_THRESHOLD) {
         if (board->field004 == 0) {
             mask |= PAD_BUTTON_UP;
         }
-        board->field004 += stickY - 0x1E;
+        board->field004 += stickY - PAD_STICK_THRESHOLD;
     } else {
         board->field004 = 0;
     }

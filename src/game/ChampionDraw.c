@@ -1302,7 +1302,7 @@ void UpdateShotMeter(ShotMeter *meter, f32 dt) {
     case SHOT_METER_CHARGING: {
         f32 rate = meter->fillRate;
         u32 flags = g_levelData->flags;
-        s32 pendingId = (flags & 0x08000000) ? -1 : g_levelData->activeItem;
+        s32 pendingId = (flags & LEVEL_FLAG_ITEM_HIDDEN) ? -1 : g_levelData->activeItem;
 
         if (pendingId == 4 || (flags & 0x00200000)) {
             rate = (0.8f * rate)

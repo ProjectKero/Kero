@@ -13,12 +13,12 @@
  *
  * Iterates ctx's own fixed-stride (0x80-byte) node array (base at ctx+0x10,
  * count at ctx+8) and, for each node whose +0x16 "in use" flag is set, runs
- * the same release logic as ReleasePoolNode's inner branch (see
- * game/ReleasePoolNode.c): calls the optional g_poolNodeReleaseHook, frees
+ * the same release logic as ReleaseActor's inner branch (see
+ * game/ReleaseActor.c): calls the optional g_poolNodeReleaseHook, frees
  * the node's own +0x74 sub-object via Z_Free unless the node's +0x10
  * flags word has its top bit set, clears +0x16, pushes the node onto its own
- * +0xC pool's freelist - but WITHOUT UnlinkPoolNode's list-removal step and
- * WITHOUT ReleasePoolNode's "node has children" (+8) skip-check, since
+ * +0xC pool's freelist - but WITHOUT UnpoolActor's list-removal step and
+ * WITHOUT ReleaseActor's "node has children" (+8) skip-check, since
  * this bulk-releases every node in the array unconditionally rather than
  * removing one live node from a list. Finishes by zeroing ctx's own +8
  * (count) and +0xC fields. Found via a batch scan of gaps around the
@@ -43,7 +43,7 @@
  * function, regardless of scope - declaring `node`/`i` in their natural order
  * at the top gave node=r31/i=r30/pool=r29 (retail wants
  * node=r29/i=r30/pool=r31); hoisting `pool` to function scope BEFORE `node`
- * (matching game/ReleasePoolNode.c's single-variable version of this trick)
+ * (matching game/ReleaseActor.c's single-variable version of this trick)
  * only fixed pool, flipping node/i's assignment instead. Declaring all 3
  * locals at function scope in the order pool, i, node (pool's first real use
  * is textually last, i's is in the loop header, node's is in the initializer)

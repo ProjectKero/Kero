@@ -75,7 +75,7 @@ typedef struct {
  * +0x10..+0x2c overwrite, freeing the blob afterward either way.
  * Allocates the actor via AllocActorSlot(mgr->0x48), fills its own
  * vecAX/Y/Z/vecBX/Y/Z from vecA/vecB, sets shapeIndex=0/type=4, and links
- * it into the manager's pool via LinkPoolNode(mgr->0x10, actor).
+ * it into the manager's pool via PoolActor(mgr->0x10, actor).
  * Finally sets up its extra-data buffer (AllocExtraBuffer(actor,
  * 0x180, 0) - the real RenderSlotExtraData struct, game/
  * RenderSlotExtraData.h): scale from 1.0f
@@ -197,7 +197,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
     actor->shapeIndex = 0;
     actor->type = ACTOR_TYPE_RENDER_SLOT;
 
-    LinkPoolNode(g_scene->poolNodeListHead, actor);
+    PoolActor(g_scene->poolNodeListHead, actor);
 
     extraData = (RenderSlotExtraData *) AllocExtraBuffer(actor, 0x180, 0);
     {
@@ -223,7 +223,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
  * @note Match: 100%
  *
  * Initializes `ctx`'s own +0x14/+0x16 fields, registers it via
- * LinkPoolNode(g_scene->poolNodeListHead, ctx), then allocates a
+ * PoolActor(g_scene->poolNodeListHead, ctx), then allocates a
  * RenderSlotExtraData (game/RenderSlotExtraData.h) via AllocExtraBuffer(ctx,
  * 0x180, 0) and fills in its 5 confirmed fields: a default scale
  * (1.0f, cached in a local so retail's single load is
@@ -238,7 +238,7 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
 
     ctx->shapeIndex = 0;
     ctx->type = ACTOR_TYPE_RENDER_SLOT;
-    LinkPoolNode(g_scene->poolNodeListHead, ctx);
+    PoolActor(g_scene->poolNodeListHead, ctx);
 
     extraData = (RenderSlotExtraData *) AllocExtraBuffer(ctx, 0x180, 0);
     scale = 1.0f;
@@ -439,9 +439,9 @@ BOOL SnapActorToGroundHeight(void *entity) {
  * type (+0x16) and `shapeIndex` (+0x14 - the generic per-type index; most callers
  * pass -1, SpawnGimmickModels passes the template's own value, OpAllocActor a
  * VM word), always ORs flag bit 0x40 into
- * +0x10 and calls LinkPoolNode(initData, actor) - this is the same
+ * +0x10 and calls PoolActor(owner, actor) - this is the same
  * intrusive-pool-list link primitive used by game/PoolNodeList.c/
- * InitActorFromTemplate, here treating `initData` as an optional
+ * InitActorFromTemplate, here treating `owner` as an optional
  * "owner" node - passed through unless it's the sentinel -1 or a plain
  * NULL, in which case NULL is passed instead. Types 5/6 additionally
  * default 3 floats (+0x68/+0x6C/+0x70) to 0.0f and OR in flag
@@ -451,7 +451,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
  * (type 5), AllocRenderSlotEntry (type 8), and
  * game/KeroNatives.c (type from caller).
  */
-Actor *AllocActor(s32 type, u32 initData, s32 param2) {
+Actor *AllocActor(s32 type, Actor *owner, s32 param2) {
     Actor *actor;
     u32 extraSize = 0;
 
@@ -490,10 +490,10 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
 
         actor->flags |= ACTOR_FLAG_HIDDEN;
 
-        if (initData != -1 && initData != 0) {
-            LinkPoolNode((void *) initData, actor);
+        if (owner != (Actor *) -1 && owner != NULL) {
+            PoolActor(owner, actor);
         } else {
-            LinkPoolNode(NULL, actor);
+            PoolActor(NULL, actor);
         }
 
         if (type == 8) {

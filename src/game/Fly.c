@@ -79,7 +79,7 @@ static inline s32 FrogInFlyReach(Actor *actor) {
     if (frog == NULL) {
         return 0;
     }
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
     {
@@ -97,7 +97,7 @@ static inline s32 FrogInFlyReach(Actor *actor) {
             if (top - 5.0f < frog->pos.y && frog->pos.y < top) {
                 s32 pending;
 
-                if (g_levelData->flags & 0x08000000) {
+                if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
                     pending = -1;
                 } else {
                     pending = g_levelData->activeItem;
@@ -206,7 +206,7 @@ void EatFly(Actor *ctx) {
     Actor *node = sub->emitter;
 
     if (node != NULL) {
-        ReleasePoolNode(g_scene->actorPool, node);
+        ReleaseActor(g_scene->actorPool, node);
         sub->emitter = NULL;
     }
     ctx->flags |= ACTOR_FLAG_HIDDEN;
@@ -315,7 +315,7 @@ void ReleaseFly(void *ctx) {
     Actor *node = sub->emitter;
 
     if (node != NULL) {
-        ReleasePoolNode(g_scene->actorPool, node);
+        ReleaseActor(g_scene->actorPool, node);
         sub->emitter = NULL;
     }
     /* pos = home, copied as two words and one */

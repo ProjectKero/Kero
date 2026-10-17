@@ -674,7 +674,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     if (moverExtra->flags & 0x80) {
         return 0;
     }
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
     if (ring->unkDA == 0 || ring->unkDA == 2) {

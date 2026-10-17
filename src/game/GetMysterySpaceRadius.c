@@ -8,9 +8,6 @@
  * @note Address: 0x8007D2F4
  * @note Size: 0xC
  * @note Match: 100%
- *
- * Returns the Mystery Space actor's radius (MysterySpaceExtraData +0x2C). Reached
- * only through g_keroNatives via KeroNatives_8002D488.
  */
 f32 GetMysterySpaceRadius(Actor *actor) {
     MysterySpaceExtraData *extraData = actor->extraData;
@@ -24,7 +21,7 @@ f32 GetMysterySpaceRadius(Actor *actor) {
  *
  * Moves `dest` to a position built from the Mystery Space `source`'s extra
  * data: x and z from its home, y from groundY plus `lift`. Nothing happens if either actor is
- * NULL. The position is built in a Vec and copied, as the stack shows.
+ * NULL.
  */
 void SetActorPosFromExtraData(Actor *source, Actor *dest, f32 lift) {
     if (source != NULL && dest != NULL) {

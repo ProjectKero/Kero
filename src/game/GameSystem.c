@@ -123,14 +123,12 @@ void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
  * @note Size: 0xFC
  * @note Match: 100%
  *
- * Refreshes all 4 controller slots (PADRead + PADClamp +
- * UpdatePadSlot) the first time it's called with port 0 in a given
- * frame, tracking newly-disconnected controllers via g_padResetMasks's
- * PAD_CHANx_BIT table and force-resetting them via PADReset. Always
- * returns a pointer to the combined PadSlot state for the requested
- * port.
+ * Returns the combined PadSlot state of controller `port`. Asking for port 0
+ * first re-reads all 4 controllers (PADRead + PADClamp + UpdatePadSlot),
+ * tracking newly-disconnected ones via g_padResetMasks's PAD_CHANx_BIT table
+ * and force-resetting them via PADReset, so a frame calls port 0 first.
  */
-PadSlot *UpdatePadSystem(s32 port) {
+PadSlot *GetPadState(s32 port) {
     if (port == 0) {
         PADStatus statuses[4];
         s32 resetMask = 0;

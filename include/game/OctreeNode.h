@@ -14,6 +14,11 @@ typedef struct OctreeNormal {
     s16 pad;
 } OctreeNormal;
 
+/* A texture coordinate pair, copied as one word. */
+typedef struct OctreeTexCoord {
+    s16 u, v;
+} OctreeTexCoord;
+
 /* A mesh vertex: the build's gathered vertices, and a render node's vertex
  * pool, which DrawOctreeNodeSlot hands to GX as indexed
  * position, normal, color and texture coordinate arrays. */
@@ -21,7 +26,7 @@ typedef struct OctreeVertex {
     /* +0x00 */ Vec pos;
     /* +0x0C */ OctreeNormal normal;
     /* +0x14 */ GXColor color;
-    /* +0x18 */ s16 texCoords[3][2];
+    /* +0x18 */ OctreeTexCoord texCoords[3];
 } OctreeVertex;
 
 /* A vertex as the octree's vertex stream packs it (g_octreeVertexDecoders):
@@ -31,13 +36,13 @@ typedef struct OctreePackedColorVertex {
     /* +0x00 */ Vec pos;
     /* +0x0C */ OctreeNormal normal;
     /* +0x14 */ GXColor color;
-    /* +0x18 */ s16 texCoords[3][2];
+    /* +0x18 */ OctreeTexCoord texCoords[3];
 } OctreePackedColorVertex;
 
 typedef struct OctreePackedVertex {
     /* +0x00 */ Vec pos;
     /* +0x0C */ OctreeNormal normal;
-    /* +0x14 */ s16 texCoords[3][2];
+    /* +0x14 */ OctreeTexCoord texCoords[3];
 } OctreePackedVertex;
 
 /* A vertex as the decal clip carries it. */

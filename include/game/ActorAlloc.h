@@ -6,8 +6,8 @@
 #include "game/ShapeRecord.h"
 
 void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitive *to, f32 t);
-void ReleasePoolNodeFromScene(s32 arg0);
-Actor *AllocMotionFrames(s32 initData);
+void ReleaseActorFromScene(Actor *actor);
+Actor *AllocMotionFrames(Actor *owner);
 
 /* value is s32-wide here, not s16: the real body (game/
  * SetMotionFramesRepeats) only ever STORES this into a
@@ -22,10 +22,10 @@ void *SetMotionFramesRepeats(Actor *actor, s32 value);
 
 /* Appends `frame`, held for `duration` seconds, with `mode` to the motion
  * frame sequence of `actor` (its MotionNodeState's MotionFrames). */
-void AppendMotionFrame(void *actor, u16 frame, f32 duration, s32 mode);
+void AppendMotionFrame(Actor *actor, u16 frame, f32 duration, s32 mode);
 
-void ResetMotionPlayback(void *arg0);
-void ReleaseActorPoolNode(void **nodeRef);
+void ResetMotionPlayback(Actor *arg0);
+void ReleaseActorPoolNode(Actor *node);
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent);
 
 #endif

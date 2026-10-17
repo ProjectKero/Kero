@@ -34,7 +34,7 @@ u32 g_shapeEffectSpinMtx[16] = {
  * stood above that and fills `curve` with a random walk.
  */
 Actor *SpawnShapeEffect(s32 kind, Actor *pos, Actor *source, f32 scale) {
-    Actor *actor = AllocActor(ACTOR_TYPE_CODED, (u32) pos, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_CODED, pos, -1);
     ShapeEffectExtraData *extra;
     ShapeEffectBody *body;
 
@@ -126,7 +126,7 @@ s32 TickShapeEffect(Scene *scene, Actor *actor) {
     extra->body.unk08 = extra->body.unk08 - scene->frameDt;
     timer = extra->body.unk08;
     if (timer <= 0.0f) {
-        ReleasePoolNode(g_scene->actorPool, actor);
+        ReleaseActor(g_scene->actorPool, actor);
     } else {
         switch (extra->body.kind) {
         case 0: {

@@ -36,6 +36,8 @@
 #include "game/MTRandom.h"
 #include "game/UnitAxes.h"
 
+// FIXME: I think we have misidentified this actor. The behaviors seem off. We need to re-investigate this. 
+
 f32 g_mountaintopTierRadii[4];
 
 /* The gadget's three attach points {0, 1, 2}: where the carried player is
@@ -67,7 +69,7 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
     Vec dir;
     f32 timer;
 
-    if (player != NULL && !(g_levelData->flags & 0x820)) {
+    if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         RenderSlotExtraData *playerExtra = player->extraData;
 
         if (!(playerExtra->flags & 0x80) && playerExtra->pose == 6) {

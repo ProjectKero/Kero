@@ -3,7 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/PoolNodeList.h"
+#include "game/ActorPool.h"
 
-void ReleasePoolNode(void *actorPool, void *node);
+void ReleaseActor(ActorPool *actorPool, Actor *node);
 
 #endif

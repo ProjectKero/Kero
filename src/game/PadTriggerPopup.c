@@ -92,10 +92,10 @@ static inline void ReleasePopupManagerRecords(PadTriggerPopupManager *mgr) {
                 mgr->activeMask &= ~bit;
 
                 if (record->data != NULL) {
-                    if (record->flags2 & 4) {
+                    if (record->flags2 & PAD_TRIGGER_POPUP_CALL_RELEASE) {
                         record->callback(record, 1, 0);
                     }
-                    if (record->flags2 & 1) {
+                    if (record->flags2 & PAD_TRIGGER_POPUP_OWNS_DATA) {
                         Z_Free(record->data);
                     }
                     record->flags2 = 0;
@@ -167,7 +167,7 @@ void UpdateActivePadTriggerPopupRecords(f32 dt, s32 buttons) {
             if (mask & bit) {
                 mask &= ~bit;
                 UpdatePadTriggerPopupRecord(&mgr->records[i], buttons, dt);
-                if (mgr->records[i].flags & 0x10) {
+                if (mgr->records[i].flags & PAD_TRIGGER_POPUP_CLOSED) {
                     mgr->activeMask &= ~bit;
                 }
             }
@@ -207,7 +207,7 @@ void DrawActivePadTriggerPopupRecords(void) {
                 }
                 localMask &= ~bit;
                 texture = GetTextureCacheBoundIndex(slot);
-                if (!(mgr->records[i].flags2 & 0x10)
+                if (!(mgr->records[i].flags2 & PAD_TRIGGER_POPUP_CALL_DRAW)
                     || mgr->records[i].callback(&mgr->records[i], 3, texture) == 0) {
                     g_padTriggerPopupDrawFns[mgr->records[i].kind](&mgr->records[i], texture, mgr->records[i].openness);
                 }
@@ -240,10 +240,10 @@ void ReleaseAllPadTriggerPopupRecords(void) {
             mgr->activeMask &= ~bit;
 
             if (mgr->records[i].data != NULL) {
-                if (mgr->records[i].flags2 & 4) {
+                if (mgr->records[i].flags2 & PAD_TRIGGER_POPUP_CALL_RELEASE) {
                     mgr->records[i].callback(&mgr->records[i], 1, 0);
                 }
-                if (mgr->records[i].flags2 & 1) {
+                if (mgr->records[i].flags2 & PAD_TRIGGER_POPUP_OWNS_DATA) {
                     Z_Free(mgr->records[i].data);
                 }
                 mgr->records[i].flags2 = 0;
@@ -272,7 +272,7 @@ PadTriggerPopupRecord *AllocPadTriggerPopupRecord(void) {
             if (!(mgr->activeMask & (1 << i))) {
                 mgr->activeMask |= 1 << i;
                 memset(&mgr->records[i], 0, sizeof(PadTriggerPopupRecord));
-                mgr->records[i].flags = 0x6001;
+                mgr->records[i].flags = PAD_TRIGGER_POPUP_CANCELLABLE | PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED | PAD_TRIGGER_POPUP_OPENING;
                 mgr->records[i].itemColor = 0xC0A0A0FF;
                 mgr->records[i].disabledColor = 0x808080FF;
                 mgr->records[i].highlightColor = 0xFFFFFFFF;
@@ -302,16 +302,16 @@ PadTriggerPopupRecord *AllocPadTriggerPopupRecord(void) {
  * data: the callback's op 1 (flags2 0x4) and a heap free if owned.
  */
 void ReleasePadTriggerPopupRecord(PadTriggerPopupRecord *record) {
-    if (!(record->flags & 2)) {
+    if (!(record->flags & PAD_TRIGGER_POPUP_CLOSING)) {
         s32 index = record - g_padTriggerPopupManager->records;
 
         g_padTriggerPopupManager->activeMask &= ~(1 << index);
 
         if (record->data != NULL) {
-            if (record->flags2 & 4) {
+            if (record->flags2 & PAD_TRIGGER_POPUP_CALL_RELEASE) {
                 record->callback(record, 1, 0);
             }
-            if (record->flags2 & 1) {
+            if (record->flags2 & PAD_TRIGGER_POPUP_OWNS_DATA) {
                 Z_Free(record->data);
             }
             record->flags2 = 0;
@@ -333,11 +333,11 @@ void InitPadTriggerPopupRecord(PadTriggerPopupRecord *record, PadTriggerPopupCal
     record->callback = callback;
     record->flags2 = flags2;
 
-    if (flags2 & 2) {
+    if (flags2 & PAD_TRIGGER_POPUP_ALLOC_DATA) {
         record->data = Z_Malloc(dataSize);
         if (record->data != NULL) {
             memset(record->data, 0, dataSize);
-            record->flags2 |= 1;
+            record->flags2 |= PAD_TRIGGER_POPUP_OWNS_DATA;
         }
     } else {
         record->data = (void *) dataSize;
@@ -362,7 +362,7 @@ s32 AddPadTriggerPopupItem(PadTriggerPopupRecord *record, s32 id, char *text, s3
         item->id = id;
         item->text = text;
         item->flags = flags;
-        item->unk0 = 0;
+        item->unused = 0;
 
         if (!(item->flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
             record->visibleCount++;
@@ -379,10 +379,11 @@ s32 AddPadTriggerPopupItem(PadTriggerPopupRecord *record, s32 id, char *text, s3
  * @note Size: 0xEC
  * @note Match: 100%
  *
- * Changes item `index`'s flags: 0x20000000 clears disabled and hidden,
- * 0x80000000 clears 0x2, 0x40000000 clears highlighted, and the low bits
- * 0x1/0x2/0x4/0x8 set the same item flags. Recounts visibleCount. Returns
- * FALSE if `index` is out of range.
+ * Changes item `index`'s flags. The low bits set the item flag of the same
+ * value: 0x1 disabled, 0x4 hidden, 0x8 highlighted, and 0x2, which has no
+ * name yet. 0x20000000 clears disabled and hidden, 0x40000000 clears
+ * highlighted, 0x80000000 clears 0x2. Recounts visibleCount. Returns FALSE
+ * if `index` is out of range.
  */
 BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 flagBits) {
     s32 count = record->itemCount;
@@ -444,24 +445,24 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
 
     sound = -1;
     flags = record->flags;
-    if (flags & 5) {
+    if (flags & (PAD_TRIGGER_POPUP_OPENING | PAD_TRIGGER_POPUP_SLIDE_OPENING)) {
         record->openness = (2.0f * (record->openRate * dt)) + record->openness;
         if (record->openness >= 1.0f) {
-            record->flags &= ~5;
+            record->flags &= ~(PAD_TRIGGER_POPUP_OPENING | PAD_TRIGGER_POPUP_SLIDE_OPENING);
             record->openness = 1.0f;
         }
-    } else if (flags & 0xA) {
+    } else if (flags & (PAD_TRIGGER_POPUP_CLOSING | PAD_TRIGGER_POPUP_SLIDE_CLOSING)) {
         record->openness -= (2.0f * (record->openRate * dt));
         if (record->openness < 0.0f) {
-            record->flags &= ~0xA;
-            record->flags |= 0x10;
+            record->flags &= ~(PAD_TRIGGER_POPUP_CLOSING | PAD_TRIGGER_POPUP_SLIDE_CLOSING);
+            record->flags |= PAD_TRIGGER_POPUP_CLOSED;
             record->openness = 0.0f;
         }
     }
 
     record->elapsed += dt;
 
-    if (record->flags2 & 8) {
+    if (record->flags2 & PAD_TRIGGER_POPUP_CALL_INPUT) {
         if (record->callback(record, 2, buttons) != 0) {
             return;
         }
@@ -509,10 +510,10 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
                 }
 
                 if (buttons & 0x200) {
-                    if (record->flags & 0x2000) {
-                        sound = 0x17B;
+                    if (record->flags & PAD_TRIGGER_POPUP_CANCELLABLE) {
+                        sound = 0x17B;  // FIXME: we know the sound names from the string data, we need to put them in an enum; I can help identify them as well
                         record->result = -1;
-                        record->flags |= 0x8000;
+                        record->flags |= PAD_TRIGGER_POPUP_ANSWERED;
                     }
                 } else if (buttons & 0x100) {
                     u8 c2 = record->itemCount;
@@ -524,13 +525,13 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
                         }
                         e2++;
                     }
-                    sound = 0x178;
+                    sound = 0x178; // FIXME: we know the sound names from the string data, we need to put them in an enum; I can help identify them as well
                     record->result = e2->id;
-                    record->flags |= 0x8000;
+                    record->flags |= PAD_TRIGGER_POPUP_ANSWERED;
                 }
 
-                if ((record->flags & 0xC000) == 0xC000) {
-                    record->flags |= 2;
+                if ((record->flags & (PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED | PAD_TRIGGER_POPUP_ANSWERED)) == (PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED | PAD_TRIGGER_POPUP_ANSWERED)) {
+                    record->flags |= PAD_TRIGGER_POPUP_CLOSING;
                 }
 
                 if (sound >= 0) {
@@ -577,10 +578,10 @@ BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result) {
 
     if (record != NULL) {
         flags = record->flags;
-        if (flags & 2) {
+        if (flags & PAD_TRIGGER_POPUP_CLOSING) {
             return FALSE;
         }
-        if (flags & 0x8000) {
+        if (flags & PAD_TRIGGER_POPUP_ANSWERED) {
             *result = record->result;
             return TRUE;
         }
@@ -712,7 +713,7 @@ void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 opennes
     f32 z;
     s32 shown;
 
-    if (record->flags & 0xC) {
+    if (record->flags & (PAD_TRIGGER_POPUP_SLIDE_OPENING | PAD_TRIGGER_POPUP_SLIDE_CLOSING)) {
         LerpS16Vec(&pos, &record->pos, &record->slidePos, openness);
     } else {
         S16VecToVec(&pos, &record->pos);

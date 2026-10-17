@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* Called with each pool node ReleasePoolNode or ReleaseAllPoolNodesInArray
+/* Called with each pool node ReleaseActor or ReleaseAllPoolNodesInArray
  * frees, before the free. */
 typedef void (*PoolNodeReleaseFunc)(void *node);
 

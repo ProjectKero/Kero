@@ -28,13 +28,16 @@
 #include "game/ActorTreeOps.h"
 #include "game/ActorAlloc.h"
 #include "game/DolphinRuntimeState.h"
+
+/* One frame at 30 fps: motion hold times are whole frames times this. */
+#define SECONDS_PER_FRAME (1.0f / 30.0f)
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
 /* Gives `part` a copy of `owner` and a child to show `shape` with, driven
  * by `tick`. */
 static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *body, BlizzardMonsterPart *part, u16 shape,
-                                        MotionFrameFn tick) {
-    Actor *copy = AllocActor(ACTOR_TYPE_CODED, (u32) owner, -1);
+                                            MotionFrameFn tick) {
+    Actor *copy = AllocActor(ACTOR_TYPE_CODED, owner, -1);
     MotionNodeState *childExtra;
 
     copy->shapeIndex = owner->shapeIndex;
@@ -91,7 +94,7 @@ static inline void CycleBlizzardMonsterStep(BlizzardMonsterPart *part, u16 count
  */
 void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;
-    f32 hold = 0.033333335f;
+    f32 hold = SECONDS_PER_FRAME;
     BlizzardMonsterBody *body = part->body;
     u16 oldShape = part->shape;
     u16 shape = oldShape;
@@ -100,19 +103,19 @@ void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
     case 0:
         switch (part->step) {
         case 0:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[1];
             break;
         case 1:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[2];
             break;
         case 2:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[3];
             break;
         case 3:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[0];
             break;
         }
@@ -121,39 +124,39 @@ void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
     case 1:
         switch (part->step) {
         case 0:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[1];
             break;
         case 1:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[2];
             break;
         case 2:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[3];
             break;
         case 3:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[0];
             break;
         case 4:
-            hold = 0.36666667f;
+            hold = 11 * SECONDS_PER_FRAME;
             shape = body->shapes[4];
             break;
         case 5:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[5];
             break;
         case 6:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[6];
             break;
         case 7:
-            hold = 0.13333334f;
+            hold = 4 * SECONDS_PER_FRAME;
             shape = body->shapes[7];
             break;
         case 8:
-            hold = 0.33333334f;
+            hold = 10 * SECONDS_PER_FRAME;
             shape = body->shapes[8];
             break;
         }
@@ -164,19 +167,19 @@ void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
     case 2:
         switch (part->step) {
         case 0:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[7];
             break;
         case 1:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[9];
             break;
         case 2:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[7];
             break;
         case 3:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[8];
             break;
         }
@@ -185,35 +188,35 @@ void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
     case 3:
         switch (part->step) {
         case 0:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[7];
             break;
         case 1:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[9];
             break;
         case 2:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[7];
             break;
         case 3:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[8];
             break;
         case 4:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[7];
             break;
         case 5:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[6];
             break;
         case 6:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[4];
             break;
         case 7:
-            hold = 0.10000001f;
+            hold = 3 * SECONDS_PER_FRAME;
             shape = body->shapes[0];
             break;
         default:
@@ -239,7 +242,7 @@ void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
  */
 void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;
-    f32 hold = 0.033333335f;
+    f32 hold = SECONDS_PER_FRAME;
     BlizzardMonsterBody *body = part->body;
     u16 oldShape = part->shape;
     u16 shape = oldShape;
@@ -248,11 +251,11 @@ void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
     case 0:
         switch (part->step) {
         case 0:
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             shape = body->shapes[13];
             break;
         case 1:
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             shape = body->shapes[10];
             break;
         }
@@ -261,31 +264,31 @@ void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
     case 1:
         switch (part->step) {
         case 0:
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             shape = body->shapes[13];
             break;
         case 1:
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             shape = body->shapes[10];
             break;
         case 2:
-            hold = 0.36666667f;
+            hold = 11 * SECONDS_PER_FRAME;
             shape = body->shapes[10];
             break;
         case 3:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[11];
             break;
         case 4:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[11];
             break;
         case 5:
-            hold = 0.13333334f;
+            hold = 4 * SECONDS_PER_FRAME;
             shape = body->shapes[12];
             break;
         case 6:
-            hold = 0.33333334f;
+            hold = 10 * SECONDS_PER_FRAME;
             shape = body->shapes[12];
             break;
         }
@@ -296,7 +299,7 @@ void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
     case 2:
         switch (part->step) {
         case 0:
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             shape = body->shapes[12];
             break;
         }
@@ -304,23 +307,23 @@ void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
     case 3:
         switch (part->step) {
         case 0:
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             shape = body->shapes[12];
             break;
         case 1:
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             shape = body->shapes[10];
             break;
         case 2:
-            hold = 0.16666667f;
+            hold = 5 * SECONDS_PER_FRAME;
             shape = body->shapes[11];
             break;
         case 3:
-            hold = 0.16666667f;
+            hold = 5 * SECONDS_PER_FRAME;
             shape = body->shapes[10];
             break;
         case 4:
-            hold = 0.3f;
+            hold = 9 * SECONDS_PER_FRAME;
             shape = body->shapes[10];
             break;
         default:
@@ -348,7 +351,7 @@ void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
  */
 void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;
-    f32 hold = 0.033333335f;
+    f32 hold = SECONDS_PER_FRAME;
     BlizzardMonsterBody *body = part->body;
     u16 oldShape = part->shape;
     u16 shape = oldShape;
@@ -358,13 +361,13 @@ void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
         switch (part->step) {
         case 0:
             shape = body->shapes[13];
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 3;
             break;
         case 1:
             shape = body->shapes[10];
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 0;
             break;
@@ -375,43 +378,43 @@ void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
         switch (part->step) {
         case 0:
             shape = body->shapes[13];
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 3;
             break;
         case 1:
             shape = body->shapes[10];
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 0;
             break;
         case 2:
             shape = body->shapes[10];
-            hold = 0.36666667f;
+            hold = 11 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 0;
             break;
         case 3:
             shape = body->shapes[11];
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 1;
             break;
         case 4:
             shape = body->shapes[11];
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 1;
             break;
         case 5:
             shape = body->shapes[12];
-            hold = 0.13333334f;
+            hold = 4 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 2;
             break;
         case 6:
             shape = body->shapes[12];
-            hold = 0.33333334f;
+            hold = 10 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 2;
             break;
@@ -424,7 +427,7 @@ void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
         switch (part->step) {
         case 0:
             shape = body->shapes[12];
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 2;
             break;
@@ -434,31 +437,31 @@ void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
         switch (part->step) {
         case 0:
             shape = body->shapes[12];
-            hold = 0.40000004f;
+            hold = 12 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 2;
             break;
         case 1:
             shape = body->shapes[10];
-            hold = 0.20000002f;
+            hold = 6 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 0;
             break;
         case 2:
             shape = body->shapes[11];
-            hold = 0.16666667f;
+            hold = 5 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 1;
             break;
         case 3:
             shape = body->shapes[10];
-            hold = 0.16666667f;
+            hold = 5 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 0;
             break;
         case 4:
             shape = body->shapes[10];
-            hold = 0.3f;
+            hold = 9 * SECONDS_PER_FRAME;
             body->prevPose = body->pose;
             body->pose = 0;
             break;
@@ -567,7 +570,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
     Actor *player;
 
     player = g_levelData->player;
-    if (player != NULL && !(g_levelData->flags & 0x820)) {
+    if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         s32 playerReady;
         s32 near;
 
@@ -612,7 +615,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                 body->mode = 1;
                 body->unk08 = 1;
                 if (body->sfx != NULL) {
-                    ReleasePoolNode(g_scene->actorPool, body->sfx);
+                    ReleaseActor(g_scene->actorPool, body->sfx);
                 }
                 body->sfx = SpawnSfxEmitterActor(0xE7, actor, 50.0f);
                 ox = player->pos.x - actor->pos.x;
@@ -840,7 +843,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
         case 3:
             player = g_levelData->player;
             if (body->sfx != NULL) {
-                ReleasePoolNode(g_scene->actorPool, body->sfx);
+                ReleaseActor(g_scene->actorPool, body->sfx);
             }
             body->sfx = SpawnSfxEmitterActor(0xE6, actor, 20.0f);
             if (body->unkC4 > 0.0f) {

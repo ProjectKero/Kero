@@ -2,7 +2,8 @@
 #define _GAME_SETPOOLNODELISTHEAD
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void SetPoolNodeListHead(s32 arg0);
+void SetActorPool(Actor **pool);
 
 #endif

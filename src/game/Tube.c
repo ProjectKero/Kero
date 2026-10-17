@@ -294,7 +294,7 @@ void TickTube(Scene *scene, Actor *actor) {
             && actor->pos.z + actor->extentMin.z <= player->pos.z + player->extentMax.z
             && actor->pos.z + actor->extentMax.z >= player->pos.z + player->extentMin.z) {
             radiusSq = path->radius * path->radius;
-            if (!(g_levelData->flags & 0x820)) {
+            if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 for (i = 0; i < path->count - 1; i++) {
                     Vec toStart;
                     Vec direction;

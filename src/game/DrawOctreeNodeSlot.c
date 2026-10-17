@@ -42,7 +42,7 @@ void DrawOctreeNodeSlot(OctreeNode *node, s32 slot, s32 texGenCount, BOOL hasCol
         GXSetArray(GX_VA_CLR0, &node->vertices->color, sizeof(OctreeVertex));
     }
     for (i = 0; i < texGenCount; i++) {
-        GXSetArray(GX_VA_TEX0 + i, node->vertices->texCoords[i], sizeof(OctreeVertex));
+        GXSetArray(GX_VA_TEX0 + i, &node->vertices->texCoords[i], sizeof(OctreeVertex));
     }
 
     triCount = node->slotTriCount[slot];

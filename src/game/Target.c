@@ -39,7 +39,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
     Actor *player = g_levelData->player;
 
     if (player != NULL) {
-        if (g_levelData->flags & 0x820) {
+        if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
         if (*(u32 *) player->extraData & 0x80) {

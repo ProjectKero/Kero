@@ -211,7 +211,7 @@ tail:
     if (focusIndex < 0) {
         node->flags |= 0x800;
     }
-    InitPadTriggerPopupRecord(node, HelpPopupCallback, 0x18, 0);
+    InitPadTriggerPopupRecord(node, HelpPopupCallback, PAD_TRIGGER_POPUP_CALL_DRAW | PAD_TRIGGER_POPUP_CALL_INPUT, 0);
     node->lineHeight = 0x18;
     SetPadTriggerPopupPos(node, boxX, boxY, 1);
     SetPadTriggerPopupSlidePos(node, boxX, boxY, 1);

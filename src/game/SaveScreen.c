@@ -1251,7 +1251,7 @@ void ExitSaveScreenState(void) {
  * the elapsed-frame catch-up loop: advances `state->bgScrollPhase` (a free-
  * running counter wrapping at 0x780, same role as
  * SaveSlotSelectState.bgScrollPhase), refreshes `g_padStatus` via
- * UpdatePadSystem(0) on every iteration after the first, dispatches
+ * GetPadState(0) on every iteration after the first, dispatches
  * through `g_saveScreenStateHandlers[state->phase](state, g_padStatus, 1/30)`
  * and applies any non-`-1`/non-same-index result as a phase transition
  * (saving the old index to `state->prevPhase`, resetting `state->subStep`'s
@@ -1309,7 +1309,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         }
 
         if (i > 0) {
-            g_padStatus = UpdatePadSystem(0);
+            g_padStatus = GetPadState(0);
         }
 
         result = handlers[state->phase](state, g_padStatus, dt);

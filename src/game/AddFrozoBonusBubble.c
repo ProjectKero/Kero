@@ -18,7 +18,7 @@
  * new actor.
  */
 Actor *SpawnFrozo(Actor *a) {
-    Actor *newActor = AllocActor(ACTOR_TYPE_CODED, (u32) a, -1);
+    Actor *newActor = AllocActor(ACTOR_TYPE_CODED, a, -1);
     Actor *owner;
     FrozoExtraData *extra;
 

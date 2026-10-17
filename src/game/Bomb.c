@@ -270,7 +270,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
     CarriedExtraData *playerExtra;
 
     if (player != NULL) {
-        if (g_levelData->flags & 0x820) {
+        if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return FALSE;
         }
         playerExtra = (CarriedExtraData *) player->extraData;

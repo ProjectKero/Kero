@@ -432,6 +432,24 @@ typedef struct LevelData {
 /* ... and asks that phase to re-simulate the landing, once */
 #define LEVEL_FLAG_CPU_RESIMULATE 0x2000
 
+/* LevelData.flags: the frog's shot is lost (a hazard hit it); the swing resets
+ * to its start and the movement states bail out into the lost-shot pose */
+#define LEVEL_FLAG_SHOT_LOST 0x20
+
+/* LevelData.flags: a phase that waits for a pad press advances on its own */
+#define LEVEL_FLAG_FORCE_ADVANCE 0x800
+
+/* LevelData.flags: a round is ending or the shot is lost, so gadgets and
+ * hazards stop reacting to the player */
+#define LEVEL_FLAGS_ROUND_ENDING (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_FORCE_ADVANCE)
+
+/* LevelData.flags: set while the frog bounces off lava, with the sparkle burst
+ * running; cleared when the ground movement ends */
+#define LEVEL_FLAG_LAVA_SPARKLES 0x04000000
+
+/* LevelData.flags: the active item reads as -1 */
+#define LEVEL_FLAG_ITEM_HIDDEN 0x08000000
+
 struct PadSlot;
 
 /* One phase of a level mode, an entry of the Champion, Stroke Play and

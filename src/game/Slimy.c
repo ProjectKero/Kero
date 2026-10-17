@@ -17,14 +17,6 @@
 #include "game/AlignedMtx44.h"
 
 
-/* Not yet decompiled elsewhere (real address 0x800ABD74, size 0x60). Real
- * 3-argument shape confirmed via this function's own call site (r3=state,
- * r4=node, r5=&outMtx, none reloaded between setup and the `bl`): writes a
- * Mtx44 into its own 3rd argument that this function later re-reads
- * (unmodified apart from its own translation row) as the base transform for
- * `TransformPoints` - looks like a "get this node/state's world matrix"
- * accessor. */
-
 #if defined(__MWERKS__)
 #define ASM asm
 #else
@@ -247,7 +239,7 @@ static inline s32 IsPlayerInHoldReach(Actor *player, Actor *actor) {
  * shape indices and texture id the actor cycles through. `param` is kept.
  */
 Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
-    Actor *copy = AllocActor(ACTOR_TYPE_CODED, (u32) owner, -1);
+    Actor *copy = AllocActor(ACTOR_TYPE_CODED, owner, -1);
     Actor *child;
     SlimyExtraData *extra;
     SlimyBody *body;
@@ -281,12 +273,12 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
     owner->unk1B_lo = 2;
     owner->shapeIndex = body->frames[0][0];
     body->pull = 0.0f;
-    body->unk03 = 0;
-    body->unk0C = 1.5f;
-    body->unk10 = -1.0f;
-    body->unk18 = 0.0f;
-    body->unk14 = 0.0f;
-    body->unk1C = 0.0f;
+    body->randomizeLaunch = 0;
+    body->launchSpeed = 1.5f;
+    body->launchAngle = -1.0f;
+    body->speedSpread = 0.0f;
+    body->directionSpread = 0.0f;
+    body->angleSpread = 0.0f;
     body->unk5C = 5.0f;
     return owner;
 }
@@ -432,7 +424,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
     Actor *player = g_levelData->player;
     s32 near;
 
-    if (player != NULL && !(g_levelData->flags & 0x820)) {
+    if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         near = IsPlayerOnSlimy(player, actor);
         if (near) {
             RenderSlotExtraData *playerExtra = player->extraData;
@@ -548,7 +540,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
     RenderSlotExtraData *heldExtra;
     Actor *player = g_levelData->player;
 
-    if (player != NULL && !(g_levelData->flags & 0x820)) {
+    if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         RenderSlotExtraData *playerExtra = player->extraData;
         s32 near;
 
@@ -626,8 +618,8 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     f32 pull6;
     f32 launchDirZ2;
     f32 launchDirX2;
-    f32 savedUnk0C;
-    f32 savedUnk10;
+    f32 savedSpeed;
+    f32 savedAngle;
     s32 inRange;
     s32 inRange2;
     s32 inRange3;
@@ -861,21 +853,21 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             body->state = 0x14U;
             player->pos.y = (6.8f + actor->pos.y);
             player->flags = (player->flags & ~ACTOR_FLAG_HIDDEN);
-            savedUnk10 = body->unk10;
-            savedUnk0C = body->unk0C;
-            if (body->unk03 != 0) {
+            savedAngle = body->launchAngle;
+            savedSpeed = body->launchSpeed;
+            if (body->randomizeLaunch != 0) {
                 extraData7 = player->extraData;
                 sweep2 = extraData7->sweep;
-                SinCosPoly(&sinAngle, &cosAngle, RANDOM_SPREAD(body->unk14));
+                SinCosPoly(&sinAngle, &cosAngle, RANDOM_SPREAD(body->directionSpread));
                 launchDirZ2 = body->launchDirZ;
                 launchDirX2 = body->launchDirX;
                 sweep2->anchor.x = ((launchDirX2 * cosAngle) - (launchDirZ2 * sinAngle));
                 sweep2->anchor.y = 0.0f;
                 sweep2->anchor.z = ((launchDirZ2 * cosAngle) + (launchDirX2 * sinAngle));
-                savedUnk0C += RANDOM_SPREAD(body->unk18);
-                savedUnk10 += RANDOM_SPREAD(body->unk1C);
+                savedSpeed += RANDOM_SPREAD(body->speedSpread);
+                savedAngle += RANDOM_SPREAD(body->angleSpread);
             }
-            ResetWalkerForLaunch(player, 0, savedUnk0C, savedUnk10);
+            ResetWalkerForLaunch(player, 0, savedSpeed, savedAngle);
             body->unk02 = 0U;
             break;
         case 20:
@@ -997,12 +989,12 @@ void SetSlimyLaunchParams(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3,
 
     sub->body.launchDirX = dx * rsqrt;
     sub->body.launchDirZ = dy * rsqrt;
-    sub->body.unk0C = farg2;
-    sub->body.unk10 = scale * -farg3;
-    sub->body.unk18 = farg5;
-    sub->body.unk14 = scale * farg4;
-    sub->body.unk1C = scale * farg6;
-    sub->body.unk03 = 1;
+    sub->body.launchSpeed = farg2;
+    sub->body.launchAngle = scale * -farg3;
+    sub->body.speedSpread = farg5;
+    sub->body.directionSpread = scale * farg4;
+    sub->body.angleSpread = scale * farg6;
+    sub->body.randomizeLaunch = 1;
 }
 
 static f32 DecayRelease(f32 t, f32 dt) {

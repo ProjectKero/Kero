@@ -233,14 +233,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
         s32 heldOr;
         s32 i;
 
-        if (tick > 0) {
-            state->pads[0] = UpdatePadSystem(0);
-        } else {
-            state->pads[0] = g_padStatus;
-        }
-        state->pads[1] = UpdatePadSystem(1);
-        state->pads[2] = UpdatePadSystem(2);
-        state->pads[3] = UpdatePadSystem(3);
+        PollPads(state->pads, tick);
 
         /* OR together the `trg` (and, separately, `held`) bits of every
          * human player's pad. */

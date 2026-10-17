@@ -529,7 +529,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
     if (moverExtra->flags & RENDER_SLOT_REWOUND) {
         return 0;
     }
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 2;
     }
     spoke = FindNearestShapePoint(target, moverPos);

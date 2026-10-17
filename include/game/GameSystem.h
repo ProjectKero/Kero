@@ -4,11 +4,14 @@
 #include <dolphin/types.h>
 #include <dolphin/pad.h>
 
+/* A stick past this many units either way counts as pressed (menus step the cursor, UpdatePadSlot synthesizes the direction bits). */
+#define PAD_STICK_THRESHOLD 0x1E
+
 /* Real Kero-specific combined pad state (raw PADStatus + synthesized D-pad-
  * from-stick bits + button-repeat tracking), size 0x34 confirmed via
  * PadSlotTable's real 0xD0-byte total (0xD0 / 4 = 0x34) and this struct's
  * own field-write pattern in UpdatePadSlot. Field 0 is never written by
- * UpdatePadSlot itself (set once by InitPadSystem/UpdatePadSystem) and its
+ * UpdatePadSlot itself (set once by InitPadSystem/GetPadState) and its
  * exact meaning is unconfirmed. */
 typedef struct PadSlot {
     u32 unk_00;         /* 0x00 - unconfirmed, not touched by UpdatePadSlot */
@@ -60,7 +63,7 @@ typedef enum PadSynthDirBits {
 
 extern PadSlot PadSlotTable[4];
 
-/* The PadSlot most recently returned by UpdatePadSystem, cached by the
+/* The PadSlot most recently returned by GetPadState, cached by the
  * main loop for handlers that need the current pad state. */
 extern PadSlot *g_padStatus;
 
@@ -84,7 +87,21 @@ DvdStreamStatusCallback SetDvdStreamStatusCallback(DvdStreamStatusCallback newCa
 void ConfigurePadRepeatState(s32 slotMask, s32 repeatMask, s32 repeatDelay, s32 repeatInterval);
 
 void InitPadSystem(int unused);
-PadSlot *UpdatePadSystem(s32 port);
+PadSlot *GetPadState(s32 port);
+
+/* Reads all four pads for one simulated tick: pad 0 is polled again only after the first tick, since
+ * the frame already read it into g_padStatus. */
+static inline void PollPads(PadSlot *pads[4], s32 tick) {
+    if (tick > 0) {
+        pads[0] = GetPadState(0);
+    } else {
+        pads[0] = g_padStatus;
+    }
+    pads[1] = GetPadState(1);
+    pads[2] = GetPadState(2);
+    pads[3] = GetPadState(3);
+}
+
 void UpdatePadSlot(PADStatus *status, PadSlot *slot);
 
 #endif

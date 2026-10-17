@@ -43,77 +43,17 @@
 #include "game/ChampionLevel.h"
 #include "game/Color4f.h"
 #include "game/VsArenaIcon.h"
-
-
-/* set by ShopMenuGrid when leaving the Shop into Picwick via
- * PAD_BUTTON_X - gates which state PAD_BUTTON_B returns to below (back to
- * the Shop vs back to the course/hub screen). */
-
-/* Real 0xC4-byte table (u16[0x62]) - see PicwickState's own
- * InitPicwickState, which already independently confirmed this
- * type/size via PicwickState's retail code. Read here as
- * several small parallel {x, y} u16 pairs at fixed byte offsets, each
- * indexed by a per-tab list cursor - same access shape as
- * InitPicwickState's own "table-driven overrides" section. */
-
-/* SetSoundMode's signature is void(void) (game/SoundMode.c,
- * byte-exact) - every real caller's own r3 setup is dead, confirmed at this
- * function's own 2 call sites (li r3,0/1 then bl, matching
- * OptionsMenu's own identical documented case). Declared locally
- * with the dead 1-arg shape to match retail's real bytes at the call site. */
 #include "game/SoundMode.h"
-
-
-/* Shared 640-entry render-slot-handle array - see LevelStateUpdate's
- * own extern comment for the full identity writeup. */
-
-/* Opaque atlas-rect-ish tables - real callers/shapes already surveyed in
- * the data's original survey (this function is one of the real callers it
- * found: BindTexture,
- * DrawColoredQuad(Offset)/DrawQuadOffsetXY, SetColoredTexturedQuadState,
- * EnableBlendingB, fn_800A4CAC = DrawColoredQuadAtCorners). Both are real
- * TexturedRect arrays - see that file's own current definitions. */
-
-/* The real 15-frog name/bio table - see DrawAttractModeThrowMarkerBoard's own extern
- * comment for the full identity writeup (8 bytes/entry: {char *name,
- * char *bio}), and game/sweep_data/sweep_data_8024B138.c's own top
- * comment for the parent table's full identity list. This is the
- * FROGS-tab's own "player picks/browses an owned frog and sees its
- * name+bio" screen (a real screenshot of Picwick's FROGS tab shows this
- * exact "STOCKED" grid + name/description readout) - the primary
- * consumer this table was always missing until now (the only other
- * confirmed reader, DrawAttractModeThrowMarkerBoard's Attract Mode throw-marker
- * overlay, is a minor secondary user of the same data). */
-
-
 #include "game/TextLayout.h"
 
-
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+/* Set by ShopMenuGrid when leaving the Shop into Picwick via PAD_BUTTON_X;
+ * gates whether PAD_BUTTON_B returns to the Shop or to the course/hub screen. */
 u8 g_picwickFromShop;
 
 
 PicwickScreen *g_picwickState;
 
-/* Widget-highlight animation rate/position constants - same shared-constant
- * idiom as PicwickState/game/UpdateVsArenaSetupState.c (a small pool
- * of f32 statics reused across many widgets' rate/threshold fields). */
-
-
-/* NOT confirmed to be a "timer reset value" -
- * retail shows this loaded via `lfd` immediately before an
- * `xoris rX, rX, 0x8000` + `fsubs` sequence, the standard PPC unsigned-
- * int-to-double bias-constant trick; still unused in this file's own body
- * (0 real references vs retail's 29) - see this function's own top comment
- * "KNOWN OPEN GAP" section. */
-
-/* Named .sdata2 pooled constants: bare `255.0f`/`28.0f`/`24.0f` literals
- * compile to anonymous MWCC pool labels instead of relocations against
- * these symbols. */
-
-/* Shared f32 constant pool - same "small pool of statics reused across
- * many widgets' rate/threshold fields" idiom PicwickMenuGrid's own
- * top comment already documents for this exact state block. */
 
 /* The Picwick screen's layout tables (see game/PicwickScreenData.h). */
 PicwickLayout g_picwickLayout = {
@@ -131,177 +71,177 @@ u8 g_picwickControllerIcons[3][6] = {
 };
 
 TexturedRect g_picwickFrameRects[102] = {
-    {28, 79, 540, 167, 0, 0, 16384, 2816},
-    {28, 167, 100, 439, 0, 2816, 2304, 11520},
-    {0, 0, 7, 272, 2304, 2816, 2528, 11520},
-    {0, 0, 56, 48, 8192, 7680, 9984, 9216},
-    {0, 0, 56, 48, 2816, 3072, 4608, 4608},
-    {0, 0, 56, 48, 4608, 3072, 6400, 4608},
-    {0, 0, 56, 48, 6400, 3072, 8192, 4608},
-    {0, 0, 56, 48, 8192, 3072, 9984, 4608},
-    {0, 0, 56, 48, 9984, 3072, 11776, 4608},
-    {0, 0, 56, 48, 11776, 3072, 13568, 4608},
-    {0, 0, 56, 48, 13568, 3072, 15360, 4608},
-    {0, 0, 56, 48, 2816, 4608, 4608, 6144},
-    {0, 0, 56, 48, 4608, 4608, 6400, 6144},
-    {0, 0, 56, 48, 6400, 4608, 8192, 6144},
-    {0, 0, 56, 48, 8192, 4608, 9984, 6144},
-    {0, 0, 56, 48, 9984, 4608, 11776, 6144},
-    {0, 0, 56, 48, 0, 0, 1792, 1536},
-    {0, 0, 56, 48, 0, 0, 1792, 1536},
-    {0, 0, 56, 48, 8192, 7680, 9984, 9216},
-    {0, 0, 56, 48, 11776, 4608, 13568, 6144},
-    {0, 0, 56, 48, 13568, 4608, 15360, 6144},
-    {0, 0, 56, 48, 2816, 6144, 4608, 7680},
-    {0, 0, 56, 48, 4608, 6144, 6400, 7680},
-    {0, 0, 56, 48, 6400, 6144, 8192, 7680},
-    {0, 0, 56, 48, 8192, 6144, 9984, 7680},
-    {0, 0, 56, 48, 9984, 6144, 11776, 7680},
-    {0, 0, 56, 48, 11776, 6144, 13568, 7680},
-    {0, 0, 56, 48, 13568, 6144, 15360, 7680},
-    {0, 0, 56, 48, 2816, 7680, 4608, 9216},
-    {0, 0, 56, 48, 4608, 7680, 6400, 9216},
-    {0, 0, 56, 48, 6400, 7680, 8192, 9216},
-    {0, 0, 56, 48, 0, 0, 1792, 1536},
-    {0, 0, 56, 48, 0, 0, 1792, 1536},
-    {0, 0, 56, 48, 8192, 7680, 9984, 9216},
-    {0, 0, 56, 48, 9984, 7680, 11776, 9216},
-    {0, 0, 56, 48, 11776, 7680, 13568, 9216},
-    {0, 0, 56, 48, 13568, 7680, 15360, 9216},
-    {0, 0, 56, 48, 2816, 9216, 4608, 10752},
-    {0, 0, 56, 48, 4608, 9216, 6400, 10752},
-    {0, 0, 56, 48, 6400, 9216, 8192, 10752},
-    {0, 0, 56, 48, 8192, 9216, 9984, 10752},
-    {0, 0, 56, 48, 9984, 9216, 11776, 10752},
-    {0, 0, 56, 48, 11776, 9216, 13568, 10752},
-    {0, 0, 56, 48, 13568, 9216, 15360, 10752},
-    {0, 0, 56, 48, 0, 13568, 1792, 15104},
-    {0, 0, 56, 48, 1792, 13568, 3584, 15104},
-    {0, 0, 56, 48, 0, 0, 1792, 1536},
-    {0, 0, 56, 48, 0, 0, 1792, 1536},
-    {0, 0, 8, 32, 15872, 11520, 16128, 12544},
-    {0, 0, 16, 32, 15872, 12544, 16384, 13568},
-    {126, 189, 302, 221, 0, 11520, 5632, 12544},
-    {146, 220, 298, 252, 3072, 11776, 7936, 12800},
-    {126, 252, 302, 284, 0, 12544, 5632, 13568},
-    {146, 285, 298, 317, 7936, 11776, 12800, 12800},
-    {126, 318, 302, 350, 0, 15104, 5632, 16128},
-    {352, 189, 448, 221, 8704, 11520, 11776, 12544},
-    {461, 189, 557, 221, 5632, 12544, 8704, 13568},
-    {331, 224, 355, 248, 4352, 10752, 5120, 11520},
-    {378, 224, 402, 248, 4352, 10752, 5120, 11520},
-    {425, 224, 449, 248, 4352, 10752, 5120, 11520},
-    {472, 224, 496, 248, 4352, 10752, 5120, 11520},
-    {331, 255, 355, 279, 5120, 10752, 5888, 11520},
-    {378, 255, 402, 279, 5120, 10752, 5888, 11520},
-    {425, 255, 449, 279, 5120, 10752, 5888, 11520},
-    {472, 255, 496, 279, 5120, 10752, 5888, 11520},
-    {352, 285, 448, 317, 11776, 12544, 14848, 13568},
-    {461, 285, 557, 317, 12800, 15104, 15872, 16128},
-    {364, 318, 396, 350, 14848, 12544, 15872, 13568},
-    {435, 318, 467, 350, 6656, 15104, 7680, 16128},
-    {508, 318, 540, 350, 8704, 15104, 9728, 16128},
-    {0, 0, 80, 40, 0, 15104, 2560, 16384},
-    {0, 0, 80, 40, 2560, 15104, 5120, 16384},
-    {0, 0, 80, 40, 5120, 15104, 7680, 16384},
-    {352, 189, 448, 221, 5632, 11520, 8704, 12544},
-    {461, 189, 557, 221, 11776, 11520, 14848, 12544},
-    {331, 224, 355, 248, 2816, 10752, 3584, 11520},
-    {378, 224, 402, 248, 2816, 10752, 3584, 11520},
-    {425, 224, 449, 248, 2816, 10752, 3584, 11520},
-    {472, 224, 496, 248, 2816, 10752, 3584, 11520},
-    {331, 255, 355, 279, 3584, 10752, 4352, 11520},
-    {378, 255, 402, 279, 3584, 10752, 4352, 11520},
-    {425, 255, 449, 279, 3584, 10752, 4352, 11520},
-    {472, 255, 496, 279, 3584, 10752, 4352, 11520},
-    {352, 285, 448, 317, 8704, 12544, 11776, 13568},
-    {461, 285, 557, 317, 9728, 15104, 12800, 16128},
-    {364, 318, 396, 350, 14848, 11520, 15872, 12544},
-    {435, 318, 467, 350, 5632, 15104, 6656, 16128},
-    {508, 318, 540, 350, 7680, 15104, 8704, 16128},
-    {96, 366, 232, 414, 3584, 13568, 7936, 15104},
-    {284, 366, 428, 414, 7936, 13568, 12544, 15104},
-    {471, 365, 583, 413, 12544, 13568, 16128, 15104},
-    {0, 0, 32, 24, 15360, 6912, 16384, 7680},
-    {0, 0, 32, 24, 15360, 3840, 16384, 4608},
-    {0, 0, 32, 24, 15360, 6144, 16384, 6912},
-    {0, 0, 32, 24, 15360, 3072, 16384, 3840},
-    {0, 0, 32, 24, 15360, 4608, 16384, 5376},
-    {0, 0, 32, 24, 15360, 5376, 16384, 6144},
-    {0, 0, 32, 24, 15360, 5376, 16384, 6144},
-    {0, 0, 32, 24, 15360, 8448, 16384, 9216},
-    {0, 0, 32, 24, 15360, 8448, 16384, 9216},
-    {0, 0, 32, 24, 15360, 7680, 16384, 8448},
-    {0, 0, 32, 24, 15360, 7680, 16384, 8448},
+    {28, 79, 540, 167, 0x0, 0x0, 0x4000, 0xB00},
+    {28, 167, 100, 439, 0x0, 0xB00, 0x900, 0x2D00},
+    {0, 0, 7, 272, 0x900, 0xB00, 0x9E0, 0x2D00},
+    {0, 0, 56, 48, 0x2000, 0x1E00, 0x2700, 0x2400},
+    {0, 0, 56, 48, 0xB00, 0xC00, 0x1200, 0x1200},
+    {0, 0, 56, 48, 0x1200, 0xC00, 0x1900, 0x1200},
+    {0, 0, 56, 48, 0x1900, 0xC00, 0x2000, 0x1200},
+    {0, 0, 56, 48, 0x2000, 0xC00, 0x2700, 0x1200},
+    {0, 0, 56, 48, 0x2700, 0xC00, 0x2E00, 0x1200},
+    {0, 0, 56, 48, 0x2E00, 0xC00, 0x3500, 0x1200},
+    {0, 0, 56, 48, 0x3500, 0xC00, 0x3C00, 0x1200},
+    {0, 0, 56, 48, 0xB00, 0x1200, 0x1200, 0x1800},
+    {0, 0, 56, 48, 0x1200, 0x1200, 0x1900, 0x1800},
+    {0, 0, 56, 48, 0x1900, 0x1200, 0x2000, 0x1800},
+    {0, 0, 56, 48, 0x2000, 0x1200, 0x2700, 0x1800},
+    {0, 0, 56, 48, 0x2700, 0x1200, 0x2E00, 0x1800},
+    {0, 0, 56, 48, 0x0, 0x0, 0x700, 0x600},
+    {0, 0, 56, 48, 0x0, 0x0, 0x700, 0x600},
+    {0, 0, 56, 48, 0x2000, 0x1E00, 0x2700, 0x2400},
+    {0, 0, 56, 48, 0x2E00, 0x1200, 0x3500, 0x1800},
+    {0, 0, 56, 48, 0x3500, 0x1200, 0x3C00, 0x1800},
+    {0, 0, 56, 48, 0xB00, 0x1800, 0x1200, 0x1E00},
+    {0, 0, 56, 48, 0x1200, 0x1800, 0x1900, 0x1E00},
+    {0, 0, 56, 48, 0x1900, 0x1800, 0x2000, 0x1E00},
+    {0, 0, 56, 48, 0x2000, 0x1800, 0x2700, 0x1E00},
+    {0, 0, 56, 48, 0x2700, 0x1800, 0x2E00, 0x1E00},
+    {0, 0, 56, 48, 0x2E00, 0x1800, 0x3500, 0x1E00},
+    {0, 0, 56, 48, 0x3500, 0x1800, 0x3C00, 0x1E00},
+    {0, 0, 56, 48, 0xB00, 0x1E00, 0x1200, 0x2400},
+    {0, 0, 56, 48, 0x1200, 0x1E00, 0x1900, 0x2400},
+    {0, 0, 56, 48, 0x1900, 0x1E00, 0x2000, 0x2400},
+    {0, 0, 56, 48, 0x0, 0x0, 0x700, 0x600},
+    {0, 0, 56, 48, 0x0, 0x0, 0x700, 0x600},
+    {0, 0, 56, 48, 0x2000, 0x1E00, 0x2700, 0x2400},
+    {0, 0, 56, 48, 0x2700, 0x1E00, 0x2E00, 0x2400},
+    {0, 0, 56, 48, 0x2E00, 0x1E00, 0x3500, 0x2400},
+    {0, 0, 56, 48, 0x3500, 0x1E00, 0x3C00, 0x2400},
+    {0, 0, 56, 48, 0xB00, 0x2400, 0x1200, 0x2A00},
+    {0, 0, 56, 48, 0x1200, 0x2400, 0x1900, 0x2A00},
+    {0, 0, 56, 48, 0x1900, 0x2400, 0x2000, 0x2A00},
+    {0, 0, 56, 48, 0x2000, 0x2400, 0x2700, 0x2A00},
+    {0, 0, 56, 48, 0x2700, 0x2400, 0x2E00, 0x2A00},
+    {0, 0, 56, 48, 0x2E00, 0x2400, 0x3500, 0x2A00},
+    {0, 0, 56, 48, 0x3500, 0x2400, 0x3C00, 0x2A00},
+    {0, 0, 56, 48, 0x0, 0x3500, 0x700, 0x3B00},
+    {0, 0, 56, 48, 0x700, 0x3500, 0xE00, 0x3B00},
+    {0, 0, 56, 48, 0x0, 0x0, 0x700, 0x600},
+    {0, 0, 56, 48, 0x0, 0x0, 0x700, 0x600},
+    {0, 0, 8, 32, 0x3E00, 0x2D00, 0x3F00, 0x3100},
+    {0, 0, 16, 32, 0x3E00, 0x3100, 0x4000, 0x3500},
+    {126, 189, 302, 221, 0x0, 0x2D00, 0x1600, 0x3100},
+    {146, 220, 298, 252, 0xC00, 0x2E00, 0x1F00, 0x3200},
+    {126, 252, 302, 284, 0x0, 0x3100, 0x1600, 0x3500},
+    {146, 285, 298, 317, 0x1F00, 0x2E00, 0x3200, 0x3200},
+    {126, 318, 302, 350, 0x0, 0x3B00, 0x1600, 0x3F00},
+    {352, 189, 448, 221, 0x2200, 0x2D00, 0x2E00, 0x3100},
+    {461, 189, 557, 221, 0x1600, 0x3100, 0x2200, 0x3500},
+    {331, 224, 355, 248, 0x1100, 0x2A00, 0x1400, 0x2D00},
+    {378, 224, 402, 248, 0x1100, 0x2A00, 0x1400, 0x2D00},
+    {425, 224, 449, 248, 0x1100, 0x2A00, 0x1400, 0x2D00},
+    {472, 224, 496, 248, 0x1100, 0x2A00, 0x1400, 0x2D00},
+    {331, 255, 355, 279, 0x1400, 0x2A00, 0x1700, 0x2D00},
+    {378, 255, 402, 279, 0x1400, 0x2A00, 0x1700, 0x2D00},
+    {425, 255, 449, 279, 0x1400, 0x2A00, 0x1700, 0x2D00},
+    {472, 255, 496, 279, 0x1400, 0x2A00, 0x1700, 0x2D00},
+    {352, 285, 448, 317, 0x2E00, 0x3100, 0x3A00, 0x3500},
+    {461, 285, 557, 317, 0x3200, 0x3B00, 0x3E00, 0x3F00},
+    {364, 318, 396, 350, 0x3A00, 0x3100, 0x3E00, 0x3500},
+    {435, 318, 467, 350, 0x1A00, 0x3B00, 0x1E00, 0x3F00},
+    {508, 318, 540, 350, 0x2200, 0x3B00, 0x2600, 0x3F00},
+    {0, 0, 80, 40, 0x0, 0x3B00, 0xA00, 0x4000},
+    {0, 0, 80, 40, 0xA00, 0x3B00, 0x1400, 0x4000},
+    {0, 0, 80, 40, 0x1400, 0x3B00, 0x1E00, 0x4000},
+    {352, 189, 448, 221, 0x1600, 0x2D00, 0x2200, 0x3100},
+    {461, 189, 557, 221, 0x2E00, 0x2D00, 0x3A00, 0x3100},
+    {331, 224, 355, 248, 0xB00, 0x2A00, 0xE00, 0x2D00},
+    {378, 224, 402, 248, 0xB00, 0x2A00, 0xE00, 0x2D00},
+    {425, 224, 449, 248, 0xB00, 0x2A00, 0xE00, 0x2D00},
+    {472, 224, 496, 248, 0xB00, 0x2A00, 0xE00, 0x2D00},
+    {331, 255, 355, 279, 0xE00, 0x2A00, 0x1100, 0x2D00},
+    {378, 255, 402, 279, 0xE00, 0x2A00, 0x1100, 0x2D00},
+    {425, 255, 449, 279, 0xE00, 0x2A00, 0x1100, 0x2D00},
+    {472, 255, 496, 279, 0xE00, 0x2A00, 0x1100, 0x2D00},
+    {352, 285, 448, 317, 0x2200, 0x3100, 0x2E00, 0x3500},
+    {461, 285, 557, 317, 0x2600, 0x3B00, 0x3200, 0x3F00},
+    {364, 318, 396, 350, 0x3A00, 0x2D00, 0x3E00, 0x3100},
+    {435, 318, 467, 350, 0x1600, 0x3B00, 0x1A00, 0x3F00},
+    {508, 318, 540, 350, 0x1E00, 0x3B00, 0x2200, 0x3F00},
+    {96, 366, 232, 414, 0xE00, 0x3500, 0x1F00, 0x3B00},
+    {284, 366, 428, 414, 0x1F00, 0x3500, 0x3100, 0x3B00},
+    {471, 365, 583, 413, 0x3100, 0x3500, 0x3F00, 0x3B00},
+    {0, 0, 32, 24, 0x3C00, 0x1B00, 0x4000, 0x1E00},
+    {0, 0, 32, 24, 0x3C00, 0xF00, 0x4000, 0x1200},
+    {0, 0, 32, 24, 0x3C00, 0x1800, 0x4000, 0x1B00},
+    {0, 0, 32, 24, 0x3C00, 0xC00, 0x4000, 0xF00},
+    {0, 0, 32, 24, 0x3C00, 0x1200, 0x4000, 0x1500},
+    {0, 0, 32, 24, 0x3C00, 0x1500, 0x4000, 0x1800},
+    {0, 0, 32, 24, 0x3C00, 0x1500, 0x4000, 0x1800},
+    {0, 0, 32, 24, 0x3C00, 0x2100, 0x4000, 0x2400},
+    {0, 0, 32, 24, 0x3C00, 0x2100, 0x4000, 0x2400},
+    {0, 0, 32, 24, 0x3C00, 0x1E00, 0x4000, 0x2100},
+    {0, 0, 32, 24, 0x3C00, 0x1E00, 0x4000, 0x2100},
 };
 
 TexturedRect g_picwickTabRects[45] = {
-    {540, 79, 620, 439, 0, 0, 2560, 11520},
-    {29, 30, 229, 78, 2560, 0, 8960, 1536},
-    {225, 30, 425, 78, 2560, 1536, 8960, 3072},
-    {421, 30, 621, 78, 2560, 3072, 8960, 4608},
-    {29, 30, 229, 78, 8960, 0, 15360, 1536},
-    {225, 30, 425, 78, 8960, 1536, 15360, 3072},
-    {421, 30, 621, 78, 8960, 3072, 15360, 4608},
-    {38, 270, 70, 334, 13312, 4608, 14336, 6656},
-    {38, 270, 70, 334, 14336, 4608, 15360, 6656},
-    {38, 207, 70, 335, 15360, 4608, 16384, 8704},
-    {0, 0, 48, 56, 0, 11520, 1536, 13312},
-    {1, 1, 47, 47, 2592, 8736, 4064, 10208},
-    {1, 1, 47, 47, 4128, 8736, 5600, 10208},
-    {1, 1, 47, 47, 5664, 8736, 7136, 10208},
-    {1, 1, 47, 47, 7200, 8736, 8672, 10208},
-    {1, 1, 47, 47, 8736, 8736, 10208, 10208},
-    {1, 1, 47, 47, 10272, 8736, 11744, 10208},
-    {1, 1, 47, 47, 11808, 8736, 13280, 10208},
-    {1, 1, 47, 47, 13344, 8736, 14816, 10208},
-    {1, 1, 47, 47, 14880, 8736, 16352, 10208},
-    {1, 1, 47, 47, 2592, 10272, 4064, 11744},
-    {1, 1, 47, 47, 4128, 10272, 5600, 11744},
-    {1, 1, 47, 47, 5664, 10272, 7136, 11744},
-    {1, 1, 47, 47, 7200, 10272, 8672, 11744},
-    {1, 1, 47, 47, 8736, 10272, 10208, 11744},
-    {1, 1, 47, 47, 10272, 10272, 11744, 11744},
-    {1, 1, 47, 47, 11808, 10272, 13280, 11744},
-    {1, 1, 47, 47, 13344, 10272, 14816, 11744},
-    {0, 0, 48, 48, 14848, 10240, 16384, 11776},
-    {0, 0, 16, 24, 15360, 0, 15872, 768},
-    {0, 0, 16, 24, 15872, 0, 16384, 768},
-    {0, 0, 16, 24, 15360, 768, 15872, 1536},
-    {0, 0, 16, 24, 15872, 768, 16384, 1536},
-    {0, 0, 16, 24, 15360, 1536, 15872, 2304},
-    {0, 0, 16, 24, 15872, 1536, 16384, 2304},
-    {0, 0, 16, 24, 15360, 2304, 15872, 3072},
-    {0, 0, 16, 24, 15872, 2304, 16384, 3072},
-    {0, 0, 16, 24, 15360, 3072, 15872, 3840},
-    {0, 0, 16, 24, 15872, 3072, 16384, 3840},
-    {75, 88, 267, 152, 2560, 6656, 8704, 8704},
-    {275, 88, 595, 152, 2560, 4608, 12800, 6656},
-    {1, 1, 207, 55, 8736, 6688, 15328, 8416},
-    {146, 220, 298, 252, 3072, 11776, 7936, 12800},
-    {146, 285, 298, 317, 7936, 11776, 12800, 12800},
-    {0, 0, 48, 40, 1536, 11776, 3072, 13056},
+    {540, 79, 620, 439, 0x0, 0x0, 0xA00, 0x2D00},
+    {29, 30, 229, 78, 0xA00, 0x0, 0x2300, 0x600},
+    {225, 30, 425, 78, 0xA00, 0x600, 0x2300, 0xC00},
+    {421, 30, 621, 78, 0xA00, 0xC00, 0x2300, 0x1200},
+    {29, 30, 229, 78, 0x2300, 0x0, 0x3C00, 0x600},
+    {225, 30, 425, 78, 0x2300, 0x600, 0x3C00, 0xC00},
+    {421, 30, 621, 78, 0x2300, 0xC00, 0x3C00, 0x1200},
+    {38, 270, 70, 334, 0x3400, 0x1200, 0x3800, 0x1A00},
+    {38, 270, 70, 334, 0x3800, 0x1200, 0x3C00, 0x1A00},
+    {38, 207, 70, 335, 0x3C00, 0x1200, 0x4000, 0x2200},
+    {0, 0, 48, 56, 0x0, 0x2D00, 0x600, 0x3400},
+    {1, 1, 47, 47, 0xA20, 0x2220, 0xFE0, 0x27E0},
+    {1, 1, 47, 47, 0x1020, 0x2220, 0x15E0, 0x27E0},
+    {1, 1, 47, 47, 0x1620, 0x2220, 0x1BE0, 0x27E0},
+    {1, 1, 47, 47, 0x1C20, 0x2220, 0x21E0, 0x27E0},
+    {1, 1, 47, 47, 0x2220, 0x2220, 0x27E0, 0x27E0},
+    {1, 1, 47, 47, 0x2820, 0x2220, 0x2DE0, 0x27E0},
+    {1, 1, 47, 47, 0x2E20, 0x2220, 0x33E0, 0x27E0},
+    {1, 1, 47, 47, 0x3420, 0x2220, 0x39E0, 0x27E0},
+    {1, 1, 47, 47, 0x3A20, 0x2220, 0x3FE0, 0x27E0},
+    {1, 1, 47, 47, 0xA20, 0x2820, 0xFE0, 0x2DE0},
+    {1, 1, 47, 47, 0x1020, 0x2820, 0x15E0, 0x2DE0},
+    {1, 1, 47, 47, 0x1620, 0x2820, 0x1BE0, 0x2DE0},
+    {1, 1, 47, 47, 0x1C20, 0x2820, 0x21E0, 0x2DE0},
+    {1, 1, 47, 47, 0x2220, 0x2820, 0x27E0, 0x2DE0},
+    {1, 1, 47, 47, 0x2820, 0x2820, 0x2DE0, 0x2DE0},
+    {1, 1, 47, 47, 0x2E20, 0x2820, 0x33E0, 0x2DE0},
+    {1, 1, 47, 47, 0x3420, 0x2820, 0x39E0, 0x2DE0},
+    {0, 0, 48, 48, 0x3A00, 0x2800, 0x4000, 0x2E00},
+    {0, 0, 16, 24, 0x3C00, 0x0, 0x3E00, 0x300},
+    {0, 0, 16, 24, 0x3E00, 0x0, 0x4000, 0x300},
+    {0, 0, 16, 24, 0x3C00, 0x300, 0x3E00, 0x600},
+    {0, 0, 16, 24, 0x3E00, 0x300, 0x4000, 0x600},
+    {0, 0, 16, 24, 0x3C00, 0x600, 0x3E00, 0x900},
+    {0, 0, 16, 24, 0x3E00, 0x600, 0x4000, 0x900},
+    {0, 0, 16, 24, 0x3C00, 0x900, 0x3E00, 0xC00},
+    {0, 0, 16, 24, 0x3E00, 0x900, 0x4000, 0xC00},
+    {0, 0, 16, 24, 0x3C00, 0xC00, 0x3E00, 0xF00},
+    {0, 0, 16, 24, 0x3E00, 0xC00, 0x4000, 0xF00},
+    {75, 88, 267, 152, 0xA00, 0x1A00, 0x2200, 0x2200},
+    {275, 88, 595, 152, 0xA00, 0x1200, 0x3200, 0x1A00},
+    {1, 1, 207, 55, 0x2220, 0x1A20, 0x3BE0, 0x20E0},
+    {146, 220, 298, 252, 0xC00, 0x2E00, 0x1F00, 0x3200},
+    {146, 285, 298, 317, 0x1F00, 0x2E00, 0x3200, 0x3200},
+    {0, 0, 48, 40, 0x600, 0x2E00, 0xC00, 0x3300},
 };
 
 TexturedRect g_picwickBadgeRects[18] = {
-    { 0, 0, 32, 56, 0, 0, 4096, 7168 },
-    { 0, 0, 32, 8, 0, 7168, 4096, 8192 },
-    { 0, 0, 32, 32, 0, 8192, 4096, 12288 },
-    { 0, 0, 8, 56, 4096, 0, 5120, 7168 },
-    { 0, 0, 8, 8, 4096, 7168, 5120, 8192 },
-    { 0, 0, 8, 32, 4096, 8192, 5120, 12288 },
-    { 0, 0, 32, 56, 5120, 0, 9216, 7168 },
-    { 0, 0, 32, 8, 5120, 7168, 9216, 8192 },
-    { 0, 0, 32, 32, 5120, 8192, 9216, 12288 },
-    { 0, 0, 64, 32, 4096, 12288, 12288, 16384 },
-    { 0, 0, 32, 32, 12288, 3072, 16384, 7168 },
-    { 0, 0, 32, 32, 12288, 7168, 16384, 11264 },
-    { 0, 0, 24, 24, 9216, 0, 12288, 3072 },
-    { 0, 0, 24, 24, 9216, 3072, 12288, 6144 },
-    { 0, 0, 24, 24, 9216, 6144, 12288, 9216 },
-    { 0, 0, 24, 24, 9216, 9216, 12288, 12288 },
-    { 0, 0, 32, 24, 12288, 0, 16384, 3072 },
-    { 0, 0, 96, 32, 0, 12288, 12288, 16384 },
+    { 0, 0, 32, 56, 0x0, 0x0, 0x1000, 0x1C00 },
+    { 0, 0, 32, 8, 0x0, 0x1C00, 0x1000, 0x2000 },
+    { 0, 0, 32, 32, 0x0, 0x2000, 0x1000, 0x3000 },
+    { 0, 0, 8, 56, 0x1000, 0x0, 0x1400, 0x1C00 },
+    { 0, 0, 8, 8, 0x1000, 0x1C00, 0x1400, 0x2000 },
+    { 0, 0, 8, 32, 0x1000, 0x2000, 0x1400, 0x3000 },
+    { 0, 0, 32, 56, 0x1400, 0x0, 0x2400, 0x1C00 },
+    { 0, 0, 32, 8, 0x1400, 0x1C00, 0x2400, 0x2000 },
+    { 0, 0, 32, 32, 0x1400, 0x2000, 0x2400, 0x3000 },
+    { 0, 0, 64, 32, 0x1000, 0x3000, 0x3000, 0x4000 },
+    { 0, 0, 32, 32, 0x3000, 0xC00, 0x4000, 0x1C00 },
+    { 0, 0, 32, 32, 0x3000, 0x1C00, 0x4000, 0x2C00 },
+    { 0, 0, 24, 24, 0x2400, 0x0, 0x3000, 0xC00 },
+    { 0, 0, 24, 24, 0x2400, 0xC00, 0x3000, 0x1800 },
+    { 0, 0, 24, 24, 0x2400, 0x1800, 0x3000, 0x2400 },
+    { 0, 0, 24, 24, 0x2400, 0x2400, 0x3000, 0x3000 },
+    { 0, 0, 32, 24, 0x3000, 0x0, 0x4000, 0xC00 },
+    { 0, 0, 96, 32, 0x0, 0x3000, 0x3000, 0x4000 },
 };
 
 /**
@@ -469,7 +409,6 @@ void ExitPicwickState(void) {
     Z_Free(g_picwickState);
 
     g_picwickState = 0;
-
 }
 
 /**
@@ -519,9 +458,17 @@ void DrawPicwickSelectionWindow(PicwickScreen *state) {
     SetFontAtlas(0);
     if (state->tab == 2) {
         DrawMultilineText(0xE5, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->changeReturnPrompt, 0x1E6173FF);
-        return;
+    } else {
+        DrawMultilineText(0xE5, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->shopPrompt, 0x1E6173FF);
     }
-    DrawMultilineText(0xE5, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->shopPrompt, 0x1E6173FF);
+}
+
+static inline void BindColoredIconSheet(s32 slot) {
+    ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[slot]);
+
+    EnableBlendingB();
+    BindTexture(shape->firstPrimitive.textureId);
+    SetColoredTexturedQuadState(1);
 }
 
 /**
@@ -546,25 +493,14 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
     TexturedRect *capRight;
     TexturedRect *capLeft;
 
-    {
-        ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[5]);
-        color = (u8) (s32) (255.0f * state->tabPanels[2].level) | 0xFFFF0000 | 0xFF00;
-        EnableBlendingB();
-        BindTexture(shape->firstPrimitive.textureId);
-        SetColoredTexturedQuadState(1);
-    }
+    color = (u8) (s32) (255.0f * state->tabPanels[2].level) | 0xFFFF0000 | 0xFF00;
+    BindColoredIconSheet(5);
     DrawColoredQuad(&g_picwickTabRects[6], 1, color);
     DrawColoredQuad(&g_picwickTabRects[9], 1, color);
     DrawColoredQuad(&g_picwickTabRects[42], 1, color);
     DrawColoredQuad(&g_picwickTabRects[43], 1, color);
 
-    {
-        ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[4]);
-
-        EnableBlendingB();
-        BindTexture(shape->firstPrimitive.textureId);
-        SetColoredTexturedQuadState(1);
-    }
+    BindColoredIconSheet(4);
     capLeft = &g_picwickFrameRects[0x30];
     DrawColoredQuadAtCorners(capLeft, 1, color, 0x12E, 0xBD, 0x22E, 0xDD);
     capRight = &g_picwickFrameRects[0x31];
@@ -639,25 +575,12 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
     s32 i;
     u32 backdropColor;
 
-    {
-        ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[5]);
+    backdropColor = (u8) (s32) (255.0f * state->tabPanels[0].level) | 0xFFFF0000 | 0xFF00;
+    BindColoredIconSheet(5);
+    DrawColoredQuad(&g_picwickTabRects[4], 1, backdropColor);
+    DrawColoredQuad(&g_picwickTabRects[39], 1, backdropColor);
 
-        backdropColor = (u8) (s32) (255.0f * state->tabPanels[0].level) | 0xFFFF0000 | 0xFF00;
-
-        EnableBlendingB();
-        BindTexture(shape->firstPrimitive.textureId);
-        SetColoredTexturedQuadState(1);
-        DrawColoredQuad(&g_picwickTabRects[4], 1, backdropColor);
-        DrawColoredQuad(&g_picwickTabRects[39], 1, backdropColor);
-    }
-
-    {
-        ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[4]);
-
-        EnableBlendingB();
-        BindTexture(shape->firstPrimitive.textureId);
-        SetColoredTexturedQuadState(1);
-    }
+    BindColoredIconSheet(4);
 
     for (i = 0; i < 0xD; i++) {
         u8 count = saveSlot->frogGrowth[i];
@@ -713,14 +636,8 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
     u32 color;
     s32 i;
 
-    {
-        ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[5]);
-
-        color = (u8) (s32) (255.0f * state_->tabPanels[1].level) | 0xFFFF0000 | 0xFF00;
-        EnableBlendingB();
-        BindTexture(shape->firstPrimitive.textureId);
-        SetColoredTexturedQuadState(1);
-    }
+    color = (u8) (s32) (255.0f * state_->tabPanels[1].level) | 0xFFFF0000 | 0xFF00;
+    BindColoredIconSheet(5);
     DrawColoredQuad(&g_picwickTabRects[5], 1, color);
     DrawColoredQuad(&g_picwickTabRects[0x28], 1, color);
 
@@ -937,7 +854,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
             state->cursorX.current, state->cursorY.current);
     }
 
-    if (state->selectionWindow != 0) {
+    if (state->selectionWindow) {
         DrawPicwickSelectionWindow(state);
     }
 
@@ -998,31 +915,31 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
     held = pad->held;
 
     stickX = pad->prevStickX;
-    if (stickX < -0x1E) {
+    if (stickX < -PAD_STICK_THRESHOLD) {
         if (state->stickRepeatX == 0) {
             inputBits |= PAD_BUTTON_LEFT;
         }
-        state->stickRepeatX += stickX + 0x1E;
-    } else if (stickX > 0x1E) {
+        state->stickRepeatX += stickX + PAD_STICK_THRESHOLD;
+    } else if (stickX > PAD_STICK_THRESHOLD) {
         if (state->stickRepeatX == 0) {
             inputBits |= PAD_BUTTON_RIGHT;
         }
-        state->stickRepeatX += stickX - 0x1E;
+        state->stickRepeatX += stickX - PAD_STICK_THRESHOLD;
     } else {
         state->stickRepeatX = 0;
     }
 
     stickY = pad->prevStickY;
-    if (stickY < -0x1E) {
+    if (stickY < -PAD_STICK_THRESHOLD) {
         if (state->stickRepeatY == 0) {
             inputBits |= PAD_BUTTON_DOWN;
         }
-        state->stickRepeatY += stickY + 0x1E;
-    } else if (stickY > 0x1E) {
+        state->stickRepeatY += stickY + PAD_STICK_THRESHOLD;
+    } else if (stickY > PAD_STICK_THRESHOLD) {
         if (state->stickRepeatY == 0) {
             inputBits |= PAD_BUTTON_UP;
         }
-        state->stickRepeatY += stickY - 0x1E;
+        state->stickRepeatY += stickY - PAD_STICK_THRESHOLD;
     } else {
         state->stickRepeatY = 0;
     }
@@ -1050,7 +967,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 
     case 1: /* tab bar: LEFT/RIGHT highlight a tab, A commits it, DOWN enters it */
         state->selectionWindow = ((held >> 0xA) & 1);
-        if (state->selectionWindow == 0) {
+        if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
@@ -1144,7 +1061,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 
     case 2: /* ITEMS: the stock */
         state->selectionWindow = ((held >> 0xA) & 1);
-        if (state->selectionWindow == 0) {
+        if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
@@ -1283,7 +1200,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 
     case 3: /* ITEMS: the item grid */
         state->selectionWindow = ((held >> 0xA) & 1);
-        if (state->selectionWindow == 0) {
+        if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
@@ -1433,7 +1350,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 
     case 4: /* FROGS: the party */
         state->selectionWindow = ((held >> 0xA) & 1);
-        if (state->selectionWindow == 0) {
+        if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
@@ -1552,7 +1469,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 
     case 5: /* FROGS: the frog grid */
         state->selectionWindow = ((held >> 0xA) & 1);
-        if (state->selectionWindow == 0) {
+        if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
@@ -1680,7 +1597,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 
     case 6: /* OPTIONS: the same rows as UpdateSoundOptionsMenu */
         state->selectionWindow = ((held >> 0xA) & 1);
-        if (state->selectionWindow == 0) {
+        if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
@@ -1889,14 +1806,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
     u8 flashState;
 
     for (frame = 0; frame < frames; frame++) {
-        if (frame > 0) {
-            state->pads[0] = UpdatePadSystem(0);
-        } else {
-            state->pads[0] = g_padStatus;
-        }
-        state->pads[1] = UpdatePadSystem(1);
-        state->pads[2] = UpdatePadSystem(2);
-        state->pads[3] = UpdatePadSystem(3);
+        PollPads(state->pads, frame);
 
         UpdatePicwickMenuGrid(state, state->pads[0]);
 

@@ -109,7 +109,7 @@ void ReleaseLevelEffectActors(LevelData *level, Scene *scene) {
         Actor *actor = g_levelData->effectActors[i];
 
         if (actor != NULL) {
-            ReleasePoolNode(g_scene->actorPool, actor);
+            ReleaseActor(g_scene->actorPool, actor);
         }
     }
 }

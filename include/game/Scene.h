@@ -43,7 +43,7 @@
  * (AllocActorFromKey/FindNearestSteppableNodeY.c/
  * InitActorFromTemplate/ResolveActorSweepCollision.c):
  * include/game/PoolNodeList.h's disasm-confirmed comment
- * (double-indirection via the separate g_poolNodeListHead global) proves
+ * (double-indirection via the separate g_actorPool global) proves
  * +0x10 is really the intrusive owner/next-sibling/child-head Actor list
  * root (the same list ActorTree links new actors onto and
  * ReleaseActorPoolNode unlinks them from) - PoolNodeList.h's
@@ -234,9 +234,9 @@ typedef struct Scene {
      * list (fields +0/+4/+8 on each linked Actor) - see this header's own
      * top comment for the resolved +0x10 naming conflict. Confirmed via
      * include/game/PoolNodeList.h (the authoritative source, double
-     * indirection via g_poolNodeListHead), InitScene
+     * indirection via g_actorPool), InitScene
      * (registers this field's ADDRESS as the pool-node list head via
-     * SetPoolNodeListHead), and every LinkPoolNode(g_scene->
+     * SetActorPool), and every PoolActor(g_scene->
      * poolNodeListHead, actor) call site (e.g.
      * AllocActorFromKey). */
     struct Actor *poolNodeListHead;
@@ -261,7 +261,7 @@ typedef struct Scene {
      * of the root Actor list, or NULL if the course has none / `arg2` was 0. */
     struct OctreeRoot *octree;
     /* +0x20: singly-linked spawn-queue list head ("B") - nodes pushed via
-     * `node->4 = head; head = node` after UnlinkPoolNode (see
+     * `node->4 = head; head = node` after UnpoolActor (see
      * KeroNatives_80028B24's OpQueueLateTimedShapeNode).
      * DISTINCT from spawnQueueAHead below (same push shape, different
      * offset/queue). Released (FreeCodedActorExtraDataResources) and zeroed by

@@ -13,7 +13,7 @@ extern f32 g_numberPopupGlyphHalfHeight[2];
 s32 TickNumberPopup(Scene *scene, Actor *actor);
 void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *popup, f32 dt);
 void SetNumberPopupMode(s32 actor, s32 mode, f32 c, f32 d);
-Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s32 value, u32 initData);
+Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s32 value, Actor *owner);
 void DrawNumberPopup(SceneView *view, Actor *node);
 
 #endif

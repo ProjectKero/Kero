@@ -81,7 +81,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
     RenderSlotExtraData *parentSub;
 
     parent->flags |= ACTOR_FLAG_ROTATED | 0x104;
-    child = AllocActor(ACTOR_TYPE_CODED, (s32) parent, -1);
+    child = AllocActor(ACTOR_TYPE_CODED, parent, -1);
     InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER);
     sub = child->extraData;
     sub->owner = parent;
@@ -383,7 +383,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         if (player != NULL) {
             BOOL near;
 
-            if (g_levelData->flags & 0x820) {
+            if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
                 near = FALSE;
             } else {
                 Vec ahead;
@@ -464,7 +464,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         FaceBasisAlong(body->rot, &heading);
         if (bodyExtra->animIndex == 4) {
             if (state->sfxEmitter != NULL) {
-                ReleasePoolNode(g_scene->actorPool, state->sfxEmitter);
+                ReleaseActor(g_scene->actorPool, state->sfxEmitter);
                 state->sfxEmitter = NULL;
             }
             if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {

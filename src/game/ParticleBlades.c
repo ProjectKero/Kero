@@ -109,6 +109,7 @@ s16 g_ringUvRows[38][4] = {
     {0x0800, 0x3000, 0x0800, 0x4000},
 };
 
+/* The Slimy pulled and dented draws return 0 in retail, unlike the void slot type, hence their casts. */
 NodeItemDrawFn g_nodeItemDrawFns[32] = {
     DrawShapePrimitive, DrawShapePrimitiveFlagged,
     (NodeItemDrawFn) DrawPulledShapePrimitive, (NodeItemDrawFn) DrawPulledShapePrimitiveFlagged,

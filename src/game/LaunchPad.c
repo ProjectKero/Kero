@@ -173,7 +173,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
     if (player != NULL) {
         RenderSlotExtraData *extra;
 
-        if (g_levelData->flags & 0x820) {
+        if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 1;
         }
         extra = player->extraData;

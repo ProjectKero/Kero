@@ -1053,6 +1053,7 @@ void OpSetEventFlag(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *bits = (u8 *) dest->eventFlags;
     s32 idx = stack[-1];
+
     u8 old = bits[idx >> 3];
     u8 set = old | BIT_ARRAY_MASK(idx);
 
@@ -1092,6 +1093,7 @@ void OpClearEventFlag(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *bits = (u8 *) dest->eventFlags;
     s32 idx = stack[-1];
+
     u8 cleared = bits[idx >> 3] & ~BIT_ARRAY_MASK(idx);
 
     bits[idx >> 3] = cleared;
@@ -1367,7 +1369,7 @@ void LoadKeroScripts(KeroVM *manager, u32 *scripts) {
     manager->entryCount = scripts[0];
     scripts = (u32 *) ((u8 *) scripts + scripts[0] * 4 + 4);
     manager->codes = (s16 *) (scripts + 1);
-    scripts = (u32 *) ((u8 *) scripts + ((scripts[0] + 1) >> 1 << 2));
+    scripts = (u32 *) ((u8 *) scripts + ((scripts[0] + 1) / 2) * 4); /* the s16 codes, padded to a whole word */
     manager->resources = scripts + 2;
 
     for (i = 0; i < manager->fiberCount; i++) {

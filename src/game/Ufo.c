@@ -263,7 +263,7 @@ void TickUfo(Scene *scene, Actor *actor) {
         player = g_levelData->player;
         creature = extra->model->extraData;
 
-        if (!(g_levelData->flags & 0x820) && extra->flags == 0) {
+        if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && extra->flags == 0) {
             if (player != NULL) {
                 RenderSlotExtraData *playerExtra = player->extraData;
 
@@ -347,7 +347,7 @@ void TickUfo(Scene *scene, Actor *actor) {
 
             FireUfoEvent(actor, 2);
             if (extra->holdSfx != NULL) {
-                ReleasePoolNode(g_scene->actorPool, extra->holdSfx);
+                ReleaseActor(g_scene->actorPool, extra->holdSfx);
             }
             extra->timer = 0.0f;
             extra->state = 5;
@@ -519,12 +519,12 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
             StartKeroEvent(g_scene->vm, part->eventIndex, part, 6);
         }
         if (extra->idleSfx != NULL) {
-            ReleasePoolNode(g_scene->actorPool, extra->idleSfx);
+            ReleaseActor(g_scene->actorPool, extra->idleSfx);
             extra->idleSfx = NULL;
         }
         PlayUISound(0x15E);
         if (extra->frontEffect != NULL) {
-            ReleasePoolNode(g_scene->actorPool, extra->frontEffect);
+            ReleaseActor(g_scene->actorPool, extra->frontEffect);
             extra->frontEffect = NULL;
         }
         return TRUE;

@@ -24,7 +24,7 @@ BOOL IsInLocalRadius(Actor *node, Vec *center, f32 radius, Actor *target) {
     AlignedMtx44 toLocal;
     Vec local;
 
-    if (g_levelData->flags & 0x820) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return FALSE;
     }
     BuildNodeWorldToLocalMtx(toLocal.m, node);

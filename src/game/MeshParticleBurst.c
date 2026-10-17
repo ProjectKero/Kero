@@ -130,7 +130,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     if (primitiveCount == 0) {
         return 0;
     }
-    burst = AllocActor(ACTOR_TYPE_CODED, (u32) source, -1);
+    burst = AllocActor(ACTOR_TYPE_CODED, source, -1);
     burst->shapeIndex = source->shapeIndex;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_UNUSED_01);
     extra = burst->extraData;
@@ -318,7 +318,7 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
 
     extra->timer += dt;
     if (extra->timer >= extra->duration) {
-        ReleasePoolNode(actor->poolBackLink, actor);
+        ReleaseActor(actor->poolBackLink, actor);
     } else {
         group = extra->groups;
         dragStep = extra->drag * dt;

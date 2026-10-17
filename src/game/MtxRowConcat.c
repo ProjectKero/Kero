@@ -29,8 +29,8 @@
  * locals let MWCC's own allocator pick the physical f-regs, matching the
  * project's existing asm-block idiom (dolphin/gx/GXTransform.c).
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * Asm: written with paired-single multiply-accumulates; MWCC compiles the
+ * C form below to scalar loads and fused multiplies instead.
  */
 void ConcatMtx44(register void *dst, register void *rowSrc, register void *heldMtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
@@ -93,6 +93,25 @@ void ConcatMtx44(register void *dst, register void *rowSrc, register void *heldM
         ps_madds1 ps_11, ps_7, ps_9, ps_11
         psq_st    ps_10, 0x30(dst), 0, 0
         psq_st    ps_11, 0x38(dst), 0, 0
+    }
+#else
+    f32 (*out)[4] = dst;
+    const f32 (*rows)[4] = rowSrc;
+    f32 held[4][4];
+    s32 row, col;
+
+    /* The asm reads all of heldMtx and each rowSrc row before storing, so dst may alias either. */
+    for (row = 0; row < 4; row++) {
+        for (col = 0; col < 4; col++) {
+            held[row][col] = ((const f32 (*)[4]) heldMtx)[row][col];
+        }
+    }
+    for (row = 0; row < 4; row++) {
+        f32 a0 = rows[row][0], a1 = rows[row][1], a2 = rows[row][2], a3 = rows[row][3];
+
+        for (col = 0; col < 4; col++) {
+            out[row][col] = a0 * held[0][col] + a1 * held[1][col] + a2 * held[2][col] + a3 * held[3][col];
+        }
     }
 #endif // clang-format on
 }

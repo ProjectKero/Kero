@@ -430,7 +430,7 @@ void InitGashaponState(void) {
  *
  * GAME_STATE_GASHAPON (8)'s real exit handler: mutes the ambient sound
  * channel, clears pad slot 1's own flags, releases the state's own
- * machine model (if any) via ReleasePoolNode, releases its catalog
+ * machine model (if any) via ReleaseActor, releases its catalog
  * display, resets the scene, frees the
  * whole state blob via Z_Free, and clears the state pointer.
  */
@@ -441,7 +441,7 @@ void ExitGashaponState(void) {
     ClearPadSlotFlags(1);
     child = g_gashaponState->machine;
     if (child != NULL) {
-        ReleasePoolNode(g_scene->actorPool, child);
+        ReleaseActor(g_scene->actorPool, child);
     }
     ReleaseCatalogDisplay(g_scene, &g_gashaponState->catalog);
     ResetScene(g_scene);
@@ -618,14 +618,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
     s32 step;
 
     for (step = 0; step < frames; step++) {
-        if (step > 0) {
-            state->pads[0] = UpdatePadSystem(0);
-        } else {
-            state->pads[0] = g_padStatus;
-        }
-        state->pads[1] = UpdatePadSystem(1);
-        state->pads[2] = UpdatePadSystem(2);
-        state->pads[3] = UpdatePadSystem(3);
+        PollPads(state->pads, step);
 
         switch (state->phase) {
         case GASHAPON_PHASE_IDLE: {
@@ -641,7 +634,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             } else if (pad->trg & 0x100) {
                 PlayUISound(0x42);
                 state->phase = GASHAPON_PHASE_PAY;
-            } else if (pad->prevSubstickX < -0x1E || pad->prevSubstickX > 0x1E || pad->prevSubstickY < -0x1E || pad->prevSubstickY > 0x1E) {
+            } else if (pad->prevSubstickX < -PAD_STICK_THRESHOLD || pad->prevSubstickX > PAD_STICK_THRESHOLD || pad->prevSubstickY < -PAD_STICK_THRESHOLD || pad->prevSubstickY > PAD_STICK_THRESHOLD) {
                 state->phase = GASHAPON_PHASE_TILT;
             }
             break;
@@ -649,7 +642,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
         case GASHAPON_PHASE_TILT: {
             PadSlot *pad = state->pads[0];
 
-            if (pad->prevSubstickX >= -0x1E && pad->prevSubstickX <= 0x1E && pad->prevSubstickY >= -0x1E && pad->prevSubstickY <= 0x1E) {
+            if (pad->prevSubstickX >= -PAD_STICK_THRESHOLD && pad->prevSubstickX <= PAD_STICK_THRESHOLD && pad->prevSubstickY >= -PAD_STICK_THRESHOLD && pad->prevSubstickY <= PAD_STICK_THRESHOLD) {
                 if (GASHAPON_ANIM_DONE(state)) {
                     state->phase = GASHAPON_PHASE_IDLE;
                 }

@@ -261,7 +261,7 @@ void ExitJpTitleState(void) {
  * count (once per elapsed frame): advances the state blob's own +0xc timer by
  * a fixed per-frame rate, wrapping it past a threshold; then, once per loop
  * iteration, advances a wraparound counter (+8, wraps at 0x780), refreshes
- * the pad status (UpdatePadSystem/g_padStatus) on every iteration after the
+ * the pad status (GetPadState/g_padStatus) on every iteration after the
  * first, and dispatches through a real 6-entry function-pointer table
  * (g_jpTitlePhaseHandlers, indexed by the blob's own +0 sub-state byte) - on
  * a real state change, updates +0/+1/+2 (new/old state + a reset byte) and
@@ -303,7 +303,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
         }
 
         if (i > 0) {
-            g_padStatus = UpdatePadSystem(0);
+            g_padStatus = GetPadState(0);
         }
 
         newState = g_jpTitlePhaseHandlers[blob->phase](blob, g_padStatus, 1.0f / 30.0f);

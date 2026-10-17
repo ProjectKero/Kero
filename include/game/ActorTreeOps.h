@@ -16,7 +16,7 @@ void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings);
 void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings);
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings);
 void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings);
-Actor *AllocActor(s32 type, u32 initData, s32 param2);
+Actor *AllocActor(s32 type, Actor *owner, s32 param2);
 BOOL SnapActorToGroundHeight(void *entity);
 void PoolNodeReleaseHook(Actor *actor);
 

@@ -8,7 +8,7 @@
  * InitSoundTestState, freed by ExitSoundTestState
  * (game/SoundTestStateCluster.c). */
 typedef struct SoundTestState {
-    PadSlot *pads[4];  /* 0x00: per-slot UpdatePadSystem cache; slot 0 re-read from g_padStatus on frame 0 only */
+    PadSlot *pads[4];  /* 0x00: per-slot GetPadState cache; slot 0 re-read from g_padStatus on frame 0 only */
     s32 horizAccel;    /* 0x10: stick-X accelerating scroll counter (+-0x1F4 threshold) */
     s32 vertAccel;     /* 0x14: stick-Y accelerating scroll counter (+-0x1F4 threshold) */
     u8 tab;            /* 0x18: 0=SFX, 1=VOX, 0xFF=exit requested */

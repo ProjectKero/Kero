@@ -50,7 +50,7 @@ void TickPositionedSoundEmitter(Scene *scene, Actor *actor) {
     if (zero != extra->timer) {
         extra->timer -= scene->frameDt;
         if (extra->timer < zero) {
-            ReleasePoolNode(g_scene->actorPool, actor);
+            ReleaseActor(g_scene->actorPool, actor);
         }
     }
 }
@@ -111,8 +111,8 @@ void PlaySfxAtPositionA(s32 fxId, Vec *pos, f32 maxDistance, s32 unused) {
  * distance. The emitter sits at the actor's position, offset by its
  * linked node's position when it has one.
  */
-Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
-    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, (s32) arg1, -1);
+Actor *SpawnSfxEmitterActor(s32 arg0, Actor *arg1, f32 farg0) {
+    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, arg1, -1);
     Actor *actor;
     Actor *node;
     SfxEmitterExtraData *marker;
@@ -157,7 +157,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
  * position when it has one. Returns the actor, or NULL when none could be
  * allocated.
  */
-Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z, f32 range) {
+Actor *SpawnPositionedSfxEmitterActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32 range) {
     Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, parent, -1);
     Actor *actor;
     Actor *node;
@@ -204,7 +204,7 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z,
  * Returns the actor, or NULL when none could be allocated.
  */
 Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
-    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, (u32) parent, -1);
+    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, parent, -1);
     Actor *actor;
     Actor *node;
     SfxEmitterExtraData *marker;
@@ -248,7 +248,7 @@ Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
  * allocated.
  */
 Actor *SpawnPositionedSfxActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32 range, s32 maxVol, s32 tag) {
-    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, (u32) parent, -1);
+    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, parent, -1);
     Actor *actor;
     Actor *node;
     SfxEmitterExtraData *marker;

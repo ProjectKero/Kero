@@ -277,7 +277,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
         case 0: {
             Actor *player = g_levelData->player;
 
-            if (player != NULL && !(g_levelData->flags & 0x820)) {
+            if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 SwellActorCode7(scene, actor, body, IsNearActorCode7(player, actor, 0.09f));
                 if (body->armed != 0) {
                     RenderSlotExtraData *playerExtra = player->extraData;
@@ -328,7 +328,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
             body->unk20 = 1.0f;
             actor->flags &= ~ACTOR_FLAG_SOLID;
             if (g_actorCode07Sfx != NULL) {
-                ReleasePoolNode(g_scene->actorPool, g_actorCode07Sfx);
+                ReleaseActor(g_scene->actorPool, g_actorCode07Sfx);
                 g_actorCode07Sfx = NULL;
             }
             g_actorCode07ActiveBody = NULL;

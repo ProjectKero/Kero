@@ -707,7 +707,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  * @note Match: 99.33% (fuzzy) 58 (objcmp) 58 (rawdiff) equivalent
  *
  * The gallery's input for one frame, from `pad`'s newly pressed buttons plus
- * a press made by tilting the left stick past 0x1E and holding it (the
+ * a press made by tilting the left stick past PAD_STICK_THRESHOLD and holding it (the
  * tilt is counted up in stickRepeatX/Y, giving a left/right/up/down press
  * when it starts and again every time it passes 500).
  *
@@ -734,31 +734,31 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
     s8 stickY;
 
     stickX = pad->prevStickX;
-    if (stickX < -0x1E) {
+    if (stickX < -PAD_STICK_THRESHOLD) {
         if (gallery->stickRepeatX == 0) {
             buttons |= PAD_BUTTON_LEFT;
         }
-        gallery->stickRepeatX += stickX + 0x1E;
-    } else if (stickX > 0x1E) {
+        gallery->stickRepeatX += stickX + PAD_STICK_THRESHOLD;
+    } else if (stickX > PAD_STICK_THRESHOLD) {
         if (gallery->stickRepeatX == 0) {
             buttons |= PAD_BUTTON_RIGHT;
         }
-        gallery->stickRepeatX += stickX - 0x1E;
+        gallery->stickRepeatX += stickX - PAD_STICK_THRESHOLD;
     } else {
         gallery->stickRepeatX = 0;
     }
 
     stickY = pad->prevStickY;
-    if (stickY < -0x1E) {
+    if (stickY < -PAD_STICK_THRESHOLD) {
         if (gallery->stickRepeatY == 0) {
             buttons |= PAD_BUTTON_DOWN;
         }
-        gallery->stickRepeatY += stickY + 0x1E;
-    } else if (stickY > 0x1E) {
+        gallery->stickRepeatY += stickY + PAD_STICK_THRESHOLD;
+    } else if (stickY > PAD_STICK_THRESHOLD) {
         if (gallery->stickRepeatY == 0) {
             buttons |= PAD_BUTTON_UP;
         }
-        gallery->stickRepeatY += stickY - 0x1E;
+        gallery->stickRepeatY += stickY - PAD_STICK_THRESHOLD;
     } else {
         gallery->stickRepeatY = 0;
     }
@@ -981,14 +981,7 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
         BottleCapSlot *slot;
         s32 i;
 
-        if (frame > 0) {
-            gallery->pads[0] = UpdatePadSystem(0);
-        } else {
-            gallery->pads[0] = g_padStatus;
-        }
-        gallery->pads[1] = UpdatePadSystem(1);
-        gallery->pads[2] = UpdatePadSystem(2);
-        gallery->pads[3] = UpdatePadSystem(3);
+        PollPads(gallery->pads, frame);
         gallery->age = gallery->age + frameTime;
         HandleBottleCapGalleryInput(gallery, gallery->pads[0]);
 
