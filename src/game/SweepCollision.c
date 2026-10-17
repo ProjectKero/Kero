@@ -882,7 +882,7 @@ s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
- * @note Match: 99.41% (fuzzy) 21 (objcmp) 21 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 19 (objcmp) 19 (rawdiff)
  *
  * Tests the segment in `rec` (transformedPoints, in `node`'s local space)
  * against a collision face mesh: `node`'s own shape, or `shape` when it is
@@ -923,8 +923,8 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
             hit = 1;
         }
 
-        faceNormal++;
         face += face[0] + 1;
+        faceNormal++;
     }
 
     return hit != 0;
