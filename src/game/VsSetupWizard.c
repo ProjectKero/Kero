@@ -1725,31 +1725,10 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
     }
 }
 
-/**
- * @note Address: 0x8007D718
- * @note Size: 0x1234
- * @note Match: 98.39% (fuzzy) 144 (objcmp) 144 (rawdiff)
- *
- * Draws the Vs setup wizard. Each panel is drawn only while its slide-in
- * position (`panelX[]`, `playerPanelX[]`) is on screen, within
- * [-640, 640]: the scrolling 9x6 tiled background, the scoring-rule page,
- * the hole-count page, the item track page (DrawVsSetupWizardItemTrackPanel),
- * the player-order page, and one item-pick panel per player (written out
- * four times; retail does not loop over them). Ends with the screen fade
- * overlays.
- *
- * Residual: saved-register numbering (the background grid, the unused
- * loops and the player-order loop). The option loop's index is signed, as
- * retail's cmpwi shows, although the fuzzy score is lower that way.
- */
-void DrawVsSetupWizard(VsSetupWizard *wizard) {
-    int col, row;
+/* The 9x6 tiled background grid, phase-scrolled by the frame count. */
+static inline void DrawVsSetupWizardBackdrop(VsSetupWizard *wizard) {
+    int row, col;
 
-    ResetRenderState();
-    SetScreenRenderState();
-    BindSlotShapeTexture(4);
-
-    /* Repeating 9x6 tiled background grid, phase-scrolled by +0xB18. */
     for (col = 0; col < 9; col++) {
         for (row = 0; row < 6; row++) {
             int scroll = wizard->frameCount;
@@ -1759,6 +1738,127 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
                                (scroll & 0x7f) + (row << 7), ((col + 1) << 6) - (scroll & 0x3f));
         }
     }
+}
+
+/* Loops that compute nothing: `counter` is read before it is ever written. */
+static inline void RunVsSetupWizardIdleLoops(void) {
+    int counter;
+    int n;
+    int i2;
+
+    for (n = 0; n < 4; n++) {
+        for (i2 = 0; i2 < (counter >> 1); i2++) {
+            counter = (n + 1) * 2;
+        }
+    }
+}
+
+/* ASSIGN PLAYERS page: one join icon, row strip and pad badge per player. */
+static inline void DrawVsSetupWizardJoinSlots(VsSetupWizard *wizard, f32 base) {
+    int i;
+
+    for (i = 0; i < wizard->optionCursor + 1; i++) {
+        f32 panelY;
+
+        switch (i) {
+        case 0:
+            panelY = 34.0f + base;
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21], 1,
+                              (panelY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
+            break;
+        case 1:
+            panelY = 186.0f + base;
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x22], 1,
+                              (panelY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
+            break;
+        case 2:
+            panelY = 338.0f + base;
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x23], 1,
+                              (panelY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
+            break;
+        default:
+            panelY = 490.0f + base;
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x24], 1,
+                              (panelY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
+            break;
+        }
+
+        {
+            f32 rowY = (22.0f + base) + (i * 0x98);
+
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x29], 1,
+                              (rowY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x9d);
+            rowY = (17.0f + base) + (i * 0x98);
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x2a], 1,
+                              (rowY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x98);
+        }
+
+        {
+            s32 order = wizard->playerOrder[i];
+            int fixedWidth = (order > 3) ? 0x50 : 0x40;
+            f32 panelX = (89.0f + base) + (i * 0x98) +
+                         g_vsWizardJoinSlotX[wizard->optionCursor][i];
+
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0x2b + order], 1, panelX, 0x5a,
+                               ((s32) (0.8f * fixedWidth) + panelX), 0x8d);
+        }
+    }
+}
+
+/* One item-pick panel's 17 enabled-item icons. */
+static inline void DrawVsSetupWizardItemIcons(VsSetupWizard *wizard, f32 base) {
+    int i;
+
+    for (i = 0; i < 0x11; i++) {
+        int x = g_vsWizardIconPos[i].x + 0x20;
+        int itemId = wizard->itemEnabled[i];
+        int y = g_vsWizardIconPos[i].y - 4;
+
+        if (itemId != 0) {
+            DrawQuadOffsetXY(&g_vsSetupWizardRects[0x35 + itemId], 1,
+                              (12.0f + (base + x)), y);
+        }
+    }
+}
+
+/* The ruleset page's four option toggles, each scaled by its ApproachValue. */
+static inline void DrawVsSetupWizardOptionToggles(VsSetupWizard *wizard, f32 base) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        f32 scale = wizard->optionScale[i].current;
+        int dy = (24.0f * scale);
+        int dx = (20.0f * scale);
+        int y = 0x94 + i * 0x50;
+
+        DrawQuadAtCorners(&g_vsSetupWizardRects[0x16 + i], 1, ((83.0f + base) - dx), y - dy,
+                           ((83.0f + base) + dx), dy + y);
+    }
+}
+
+/**
+ * @note Address: 0x8007D718
+ * @note Size: 0x1234
+ * @note Match: 99.98% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ *
+ * Draws the Vs setup wizard. Each panel is drawn only while its slide-in
+ * position (`panelX[]`, `playerPanelX[]`) is on screen, within
+ * [-640, 640]: the scrolling 9x6 tiled background, the scoring-rule page,
+ * the hole-count page, the item track page (DrawVsSetupWizardItemTrackPanel),
+ * the player-order page, and one item-pick panel per player (written out
+ * four times; retail does not loop over them). Ends with the screen fade
+ * overlays.
+ *
+ * Residual: the option-toggle loop's two strength-reduced temporaries
+ * (walked ApproachValue pointer and row y) swap r21/r22.
+ */
+void DrawVsSetupWizard(VsSetupWizard *wizard) {
+
+    ResetRenderState();
+    SetScreenRenderState();
+    BindSlotShapeTexture(4);
+
+    DrawVsSetupWizardBackdrop(wizard);
 
     /* "VS SETTINGS" ruleset picker: hole-count choice (4-way). */
     if (wizard->panelX[0].current < 640.0f && wizard->panelX[0].current > -640.0f) {
@@ -1816,8 +1916,6 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
     /* "VS SETTINGS" ruleset picker page 2. */
     if (wizard->panelX[1].current < 640.0f && wizard->panelX[1].current > -640.0f) {
         f32 base = wizard->panelX[1].current;
-        s32 i;
-        int counter;
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x11], 1, (231.0f + base), 0x1d);
         DrawQuadAtCorners(&g_vsSetupWizardRects[2], 1, (65.0f + base), 0x11, (156.0f + (65.0f + base)), 0x39);
@@ -1827,29 +1925,9 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x14], 1, (104.0f + base), 0x126);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x15], 1, (104.0f + base), 0x176);
 
-        for (i = 0; i < 4; i++) {
-            f32 scale = wizard->optionScale[i].current;
-            int dy = (24.0f * scale);
-            int dx = (20.0f * scale);
-            int y = 0x94 + i * 0x50;
+        DrawVsSetupWizardOptionToggles(wizard, base);
 
-            DrawQuadAtCorners(&g_vsSetupWizardRects[0x16 + i], 1, ((83.0f + base) - dx), y - dy,
-                               ((83.0f + base) + dx), dy + y);
-        }
-
-        /* Retail keeps these loops although nothing they compute is used;
-         * `counter` is never initialised (an unwritten saved register in
-         * retail). */
-        {
-            int n;
-            int i2;
-
-            for (n = 0; n < 4; n++) {
-                for (i2 = 0; i2 < (counter >> 1); i2++) {
-                    counter = (n + 1) * 2;
-                }
-            }
-        }
+        RunVsSetupWizardIdleLoops();
     }
 
     /* Deferred entirely to the sibling draw function. */
@@ -1860,61 +1938,15 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
     /* ASSIGN PLAYERS: 4 per-player join icons. */
     if (wizard->panelX[3].current < 640.0f && wizard->panelX[3].current > -640.0f) {
         f32 base = wizard->panelX[3].current;
-        int i;
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x28], 1, (75.0f + base), 0x29);
-        for (i = 0; i < wizard->optionCursor + 1; i++) {
-            f32 panelY;
-
-            switch (i) {
-            case 0:
-                panelY = 34.0f + base;
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21], 1,
-                                  (panelY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
-                break;
-            case 1:
-                panelY = 186.0f + base;
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x22], 1,
-                                  (panelY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
-                break;
-            case 2:
-                panelY = 338.0f + base;
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x23], 1,
-                                  (panelY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
-                break;
-            default:
-                panelY = 490.0f + base;
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x24], 1,
-                                  (panelY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
-                break;
-            }
-
-            {
-                f32 rowY = (22.0f + base) + (i * 0x98);
-
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x29], 1,
-                                  (rowY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x9d);
-                rowY = (17.0f + base) + (i * 0x98);
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x2a], 1,
-                                  (rowY + g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x98);
-            }
-
-            {
-                int fixedWidth = ((s32) wizard->playerOrder[i] > 3) ? 0x50 : 0x40;
-                f32 panelX = (89.0f + base) + (i * 0x98) +
-                             g_vsWizardJoinSlotX[wizard->optionCursor][i];
-
-                DrawQuadAtCorners(&g_vsSetupWizardRects[0x2b + wizard->playerOrder[i]], 1, panelX, 0x5a,
-                                   ((s32) (0.8f * fixedWidth) + panelX), 0x8d);
-            }
-        }
+        DrawVsSetupWizardJoinSlots(wizard, base);
     }
 
     /* GET READY item shop: 4 fully unrolled near-identical panels, one per
      * player slot. */
     if (wizard->playerPanelX[0].current < 640.0f && wizard->playerPanelX[0].current > -640.0f) {
         f32 base = wizard->playerPanelX[0].current;
-        int i;
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (267.0f + base), 0x31);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (231.0f + base), 0x54);
@@ -1927,20 +1959,10 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21], 1, (154.0f + base), 0x30);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (221.0f + base), 0x1a4);
 
-        for (i = 0; i < 0x11; i++) {
-            int x = g_vsWizardIconPos[i].x + 0x20;
-            int itemId = wizard->itemEnabled[i];
-            int y = g_vsWizardIconPos[i].y - 4;
-
-            if (itemId != 0) {
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x35 + itemId], 1,
-                                  (12.0f + (base + x)), y);
-            }
-        }
+        DrawVsSetupWizardItemIcons(wizard, base);
     }
     if (wizard->playerPanelX[1].current < 640.0f && wizard->playerPanelX[1].current > -640.0f) {
         f32 base = wizard->playerPanelX[1].current;
-        int i;
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (267.0f + base), 0x31);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (231.0f + base), 0x54);
@@ -1953,20 +1975,10 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x22], 1, (154.0f + base), 0x30);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (221.0f + base), 0x1a4);
 
-        for (i = 0; i < 0x11; i++) {
-            int x = g_vsWizardIconPos[i].x + 0x20;
-            int itemId = wizard->itemEnabled[i];
-            int y = g_vsWizardIconPos[i].y - 4;
-
-            if (itemId != 0) {
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x35 + itemId], 1,
-                                  (12.0f + (base + x)), y);
-            }
-        }
+        DrawVsSetupWizardItemIcons(wizard, base);
     }
     if (wizard->playerPanelX[2].current < 640.0f && wizard->playerPanelX[2].current > -640.0f) {
         f32 base = wizard->playerPanelX[2].current;
-        int i;
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (267.0f + base), 0x31);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (231.0f + base), 0x54);
@@ -1979,20 +1991,10 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x23], 1, (154.0f + base), 0x30);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (221.0f + base), 0x1a4);
 
-        for (i = 0; i < 0x11; i++) {
-            int x = g_vsWizardIconPos[i].x + 0x20;
-            int itemId = wizard->itemEnabled[i];
-            int y = g_vsWizardIconPos[i].y - 4;
-
-            if (itemId != 0) {
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x35 + itemId], 1,
-                                  (12.0f + (base + x)), y);
-            }
-        }
+        DrawVsSetupWizardItemIcons(wizard, base);
     }
     if (wizard->playerPanelX[3].current < 640.0f && wizard->playerPanelX[3].current > -640.0f) {
         f32 base = wizard->playerPanelX[3].current;
-        int i;
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (267.0f + base), 0x31);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (231.0f + base), 0x54);
@@ -2005,16 +2007,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x24], 1, (154.0f + base), 0x30);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x34], 1, (221.0f + base), 0x1a4);
 
-        for (i = 0; i < 0x11; i++) {
-            int x = g_vsWizardIconPos[i].x + 0x20;
-            int itemId = wizard->itemEnabled[i];
-            int y = g_vsWizardIconPos[i].y - 4;
-
-            if (itemId != 0) {
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x35 + itemId], 1,
-                                  (12.0f + (base + x)), y);
-            }
-        }
+        DrawVsSetupWizardItemIcons(wizard, base);
     }
 
     BindSlotShapeTexture(6);
@@ -2022,8 +2015,9 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
     /* Another loop retail keeps although its count is never used. */
     if (wizard->panelX[3].current < 640.0f && wizard->panelX[3].current > -640.0f) {
         int i;
+        int limit = wizard->setupPlayer;
 
-        for (i = 0; i <= wizard->setupPlayer; i++) {
+        for (i = 0; i <= limit; i++) {
             if (i > wizard->optionCursor) {
                 break;
             }
