@@ -10,6 +10,7 @@
 #include "game/TrigPoly.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
+#include "game/PSMathAsm.h" // IWYU pragma: keep
 
 #if defined(__MWERKS__)
 #define ASM asm

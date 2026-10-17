@@ -52,6 +52,7 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/AccumulateCornerExtents.h"
 #include "game/SweepQuery.h"
 #include "game/ShapeRecord.h"
+#include "game/PSMathAsm.h" // IWYU pragma: keep
 
 /* The skinned vertices BlendVertexSkinningWeights writes. */
 Vec g_skinnedVertices[0x100];
