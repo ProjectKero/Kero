@@ -658,10 +658,15 @@ s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
     return next;
 }
 
+/* Binds a loaded texture's GX index. */
+static inline void BindLoadedTexture(TextureCacheEntry *entry) {
+    BindTexture(entry->boundIndex);
+}
+
 /**
  * @note Address: 0x80081D94
  * @note Size: 0x41C
- * @note Match: 96.25% (fuzzy) 213 (objcmp) 213 (rawdiff)
+ * @note Match: 86.87% (fuzzy) 79 (objcmp) 79 (rawdiff)
  *
  * Draws the JP title screen over the gradient backdrop with the scrolling
  * tiled background. Phases other than 5 show the main menu: the title banner
@@ -670,13 +675,19 @@ s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * the footer strip. Phase 5 shows the options menu: for each of the three
  * options the label and the on/off pair (the lit one chosen by the toggle),
  * the cursor bar at the highlighted option, and the three toggle markers.
+ *
+ * Retail indexes g_jpTitleMenuRects for the pulsed row (the compiler makes
+ * the row pointer) and for each plain row, rather than walking one pointer.
+ *
+ * NonMatching: the pulsed row's loads and conversions are scheduled
+ * differently (retail loads the y and uv fields later and earlier
+ * respectively); statement orders and a whole-rect copy did not fix it.
  */
 void DrawJpTitleState(JpTitleState *ctx) {
-    TexturedRect *row;
     s32 i;
 
     DrawFullscreenGradientQuad(0xA7D7FFFF, 0x12F2D2FF);
-    BindTexture(ctx->tex[ctx->phase == 5].boundIndex);
+    BindLoadedTexture(&ctx->tex[ctx->phase == 5]);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -690,24 +701,23 @@ void DrawJpTitleState(JpTitleState *ctx) {
         DrawTiledScrollBackground(&g_jpTitleMenuRects[0], 1, ctx->wrapCounter, 0x80, 0x40);
         DrawQuad(&g_jpTitleMenuRects[1], 1);
 
-        for (i = 0, row = &g_jpTitleMenuRects[0]; i < 3; i++, row++) {
+        for (i = 0; i < 3; i++) {
             if (i == ctx->menuIndex) {
-                TexturedRect *lit = &row[5];
                 TexturedRect pulsed;
-                f32 centerX = 0.5f * (lit->x1 + lit->x0);
-                f32 centerY = 0.5f * (lit->y1 + lit->y0);
+                f32 centerX = 0.5f * (g_jpTitleMenuRects[i + 5].x0 + g_jpTitleMenuRects[i + 5].x1);
+                f32 centerY = 0.5f * (g_jpTitleMenuRects[i + 5].y0 + g_jpTitleMenuRects[i + 5].y1);
 
-                pulsed.x0 = (1.2f * (lit->x0 - centerX) + centerX);
-                pulsed.x1 = (1.2f * (lit->x1 - centerX) + centerX);
-                pulsed.y0 = (1.2f * (lit->y0 - centerY) + centerY);
-                pulsed.y1 = (1.2f * (lit->y1 - centerY) + centerY);
-                pulsed.u0 = lit->u0;
-                pulsed.v0 = lit->v0;
-                pulsed.u1 = lit->u1;
-                pulsed.v1 = lit->v1;
+                pulsed.x0 = (1.2f * (g_jpTitleMenuRects[i + 5].x0 - centerX) + centerX);
+                pulsed.x1 = (1.2f * (g_jpTitleMenuRects[i + 5].x1 - centerX) + centerX);
+                pulsed.y0 = (1.2f * (g_jpTitleMenuRects[i + 5].y0 - centerY) + centerY);
+                pulsed.y1 = (1.2f * (g_jpTitleMenuRects[i + 5].y1 - centerY) + centerY);
+                pulsed.u0 = g_jpTitleMenuRects[i + 5].u0;
+                pulsed.v0 = g_jpTitleMenuRects[i + 5].v0;
+                pulsed.u1 = g_jpTitleMenuRects[i + 5].u1;
+                pulsed.v1 = g_jpTitleMenuRects[i + 5].v1;
                 DrawQuad(&pulsed, 1);
             } else {
-                DrawQuad(&row[2], 1);
+                DrawQuad(&g_jpTitleMenuRects[2 + i], 1);
             }
         }
 
