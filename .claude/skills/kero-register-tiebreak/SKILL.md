@@ -309,6 +309,19 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   Probe the two halves separately: a wrong store order with retail's
   registers wants the compound form; retail's order with rotated
   registers wants the local kept.
+- **Increment order of two loop pointers.** When a diff shows a loop's
+  two increments swapped (`addi rP, rP, stride` vs `addi rI, rI, 1`), move
+  the body-end `p++` into the for header after `i` (`i++, p++`), or give
+  a compiler-made induction value its own variable stepped in the header
+  (`for (i = 0, x = 0x17; i < 3; i++, x += 0xC4)`). Closed
+  SetupBallisticPowerTurnState, SetupStrokePlayTurnState, StepRailRide and
+  DrawPicwickScreenFrame.
+- **A load retail does early is a local.** When retail loads a field
+  before the code that uses it (ahead of a branch or another local's
+  load), declare a local for it in that position (`u8 *childExtra =
+  body->child->extraData;` before `next`), and use a pointer the function
+  already fetched instead of fetching it again (`rec` not `rec2`).
+  TickTinyTeeHolding 130 -> equivalent, SetupLevelStateTurn equivalent.
 - **Index literal form**: `(idx + 1) * 8` vs `idx * 8 + 8` changes whether
   the `addi` folds into the D-form load/store offset.
 - **Don't cache a pointer/struct field in a local.** Retail usually
@@ -559,6 +572,17 @@ disagree, a helper is defined somewhere other than where it is first used.
 Argument order also sets the order within a function, so a pool that lists
 `fovY` before the `/ 2.0f` constant means the float argument is evaluated
 first (a floats-first prototype).
+
+**Shared constants must be `const`.** A non-const global (e.g. a math
+constant in `.sdata` such as `kQuarter`, `g_colorQuantizeScale255`) can be
+written by any store through a pointer, so MWCC reloads it after stores
+and keeps its load in program order. Retail's freer scheduling or reuse
+of such a load (one load shared by two inlined blocks, the scale load
+hoisted above the color loads) means the object is const. Declare it
+`extern const` and define it `__declspec(section ".sdata") const` (kHalf's
+form), make any pointer to it `const f32 *`, and compile every includer
+before and after to confirm only the target units change. This closed
+StepRailRide, BuildNoisePool, BuildWavePool and OpAddSceneLight.
 
 **Anonymous vs named pooled constant.** A bare float/double literal
 compiles to an anonymous pool label (`@11`) where retail references a real
