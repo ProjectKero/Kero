@@ -356,7 +356,7 @@ static inline f32 *ExplosionVArr(ExplosionExtraData *e) {
 /**
  * @note Address: 0x80077B4C
  * @note Size: 0x370
- * @note Match: 99.66% (fuzzy) 9 (objcmp) 9 (rawdiff)
+ * @note Match: 99.70% (fuzzy) 8 (objcmp) 8 (rawdiff)
  *
  * Tick callback of a code 0x33 actor, an effect that swells, holds and fades
  * (the actor and its `linked` node). The state byte picks the stage. In 0 the
@@ -381,6 +381,7 @@ static inline f32 *ExplosionVArr(ExplosionExtraData *e) {
  */
 void TickExplosion(Scene *scene, Actor *actor) {
     ExplosionExtraData *extra = actor->extraData;
+    f32 pulseScale;
 
     switch (extra->unk24) {
     case 0: {
@@ -448,7 +449,8 @@ void TickExplosion(Scene *scene, Actor *actor) {
 
         extra->unkCC += scene->frameDt;
         pulse = SinPoly((3.1415927f * (extra->unkCC / (ExplosionVArr(extra)[4] + (extra->v[2] + extra->v[3])))) / 2.0f);
-        extra->unkC4 = pulse * -0.48f + 0.5f;
+        pulseScale = -0.48f;
+        extra->unkC4 = pulse * pulseScale + 0.5f;
         extra->unkC8 = 1.5f * extra->owner->scale.x * pulse + extra->owner->scale.x;
     }
     extra->jitterTime += scene->frameDt;
