@@ -5564,7 +5564,7 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
 /**
  * @note Address: 0x8001211C
  * @note Size: 0x560
- * @note Match: 99.79% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * Looks for a steppable collision node ahead of `actor`: the box of its extents
  * grown `reach` along its facing (rot[2]) is made the frame of a SweepQuery
@@ -5577,7 +5577,8 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
  *
  * NonMatching: EnsureProbeOffset's three uses of the extra data's +0x104 share
  * one hoisted address here where retail forms it separately (4 instructions
- * more), and the registers that follow are numbered differently.
+ * more), and the registers that follow are numbered differently. The
+ * `queryRef` alias of `query` brings the residual from 12 to 7 raw diffs.
  */
 s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     RenderSlotExtraData *extra = actor->extraData;
@@ -5586,6 +5587,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     Vec corners[8];
     Vec scaledMin;
     Vec scaledMax;
+    SweepQuery *queryRef;
     f32 grow;
     Actor *node;
     s32 hit;
@@ -5594,6 +5596,9 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     EnsureProbeOffset(actor, extra);
     AddVec(&query.origin, &extra->probeOffset, &actor->pos);
     grow = 1.5f * reach;
+    /* Artificial register-allocator perturbation: an alias of `query` for the corner build,
+     * with no confirmed basis in retail source. */
+    queryRef = &query;
     *(Vec *) query.axes[0] = actor->rot[0];
     *(Vec *) query.axes[1] = actor->rot[1];
     *(Vec *) query.axes[2] = actor->rot[2];
@@ -5636,7 +5641,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     if (CollectSweepQueryNodes(&query)) {
         ((RenderSlotExtraData *) actor->extraData)->supportNode = NULL;
         query.frameMax.z = actor->extentMax.z + reach;
-        BuildSweepQueryCorners(&query);
+        BuildSweepQueryCorners(queryRef);
         TransformPoints(query.toWorld, query.frameCorners, query.frameCorners, 8);
         for (node = query.hits; node != NULL; node = node->listNext) {
             switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
