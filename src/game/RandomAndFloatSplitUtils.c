@@ -174,9 +174,9 @@ void MTSeed(u32 seed) {
 /**
  * @note Address: 0x80141454
  * @note Size: 0x1E0
+ * @note Match: 100%
  *
  * A random 32-bit word.
- * @note Match: 100%
  */
 u32 MTRandom(void) {
     u32 y;
@@ -195,9 +195,9 @@ u32 MTRandom(void) {
 /**
  * @note Address: 0x8014126C
  * @note Size: 0x1F0
+ * @note Match: 100%
  *
  * A random number in [0, 0x7FFF].
- * @note Match: 100%
  */
 s32 MTRandomSmall(void) {
     u32 y;
@@ -216,9 +216,9 @@ s32 MTRandomSmall(void) {
 /**
  * @note Address: 0x80141044
  * @note Size: 0x228
+ * @note Match: 100%
  *
  * A random float in [0, 1).
- * @note Match: 100%
  */
 f32 MTRandomFloat(void) {
     u32 y;

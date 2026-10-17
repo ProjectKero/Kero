@@ -16,6 +16,7 @@
 /**
  * @note Address: 0x800A1878
  * @note Size: 0x368
+ * @note Match: 100%
  *
  * Builds a course's pool-node tree from `count` PoolNodeInitRecords and
  * returns its root. The records are read from `records` in memory, or, when
@@ -26,7 +27,6 @@
  * the scene's shape table). A node whose basis is not the identity is
  * marked rotated, one with a non-unit scale is marked scaled, and one with
  * a render slot is published in g_actorTable.
- * @note Match: 100%
  */
 Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNodeInitRecord *records, u32 size, u32 shapeIndexBias) {
     PoolNodeInitRecord *rec;

@@ -1400,6 +1400,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
 /**
  * @note Address: 0x8009F0EC
  * @note Size: 0x240
+ * @note Match: 100%
  *
  * Save screen phase 0: runs the save dialogue with the event scripts.
  * The first frame hides the widget, drops any popup, starts the dialogue
@@ -1412,7 +1413,6 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
  * and advance the step; 5 and 6 go to phases 3 and 4; 10 shows the save
  * result; 20 counts the save (the 50th unlocks King Hippity-Hop,
  * UnlockBottleCap 0x29) and returns phase 1.
- * @note Match: 100%
  */
 s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     KeroVM *events = g_scene->vm;
@@ -1523,13 +1523,13 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 /**
  * @note Address: 0x8009EF48
  * @note Size: 0x1A4
+ * @note Match: 100%
  *
  * Save screen phases 3 and 4: fades to black (alpha 0 to 1), unmounting the memory card if it is
  * mounted (otherwise just stopping the card worker) and waiting for that
  * job. Once the fade is done and the card worker is idle it leaves the
  * save screen: to state 0 if the scripts' dialogue answer was yes, else
  * back to the previous state. `pad` and `dt` are unused.
- * @note Match: 100%
  */
 s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     KeroVM *events = g_scene->vm;
@@ -2007,6 +2007,7 @@ s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009E6C8
  * @note Size: 0x1A0
+ * @note Match: 100%
  *
  * Builds the Memory Card save file: fills `state->cardStat` (file name
  * "RibbitKing", length, comment at file offset 0, RGB5A3 banner and a
@@ -2015,7 +2016,6 @@ s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * in `state->cardFile`: this language's comment, the banner/icon images, and
  * the save data. Called by SaveSlotPhaseWriteSaveFile, and inlined into
  * BuildOrRepairSaveRecord, before each writes the file.
- * @note Match: 100%
  */
 void PrepareSaveCardFile(SaveSlotSelectState *state) {
     memset(&state->cardStat, 0, sizeof(CARDStat));
@@ -2051,6 +2051,7 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
 /**
  * @note Address: 0x8009E46C
  * @note Size: 0x25C
+ * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
  * UpdateSaveScreenState (UpdateSaveScreenState), entry 11 of its own
@@ -2070,7 +2071,6 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
  * returns 0xC. Result -1 returns -1 unchanged. Anything else clears
  * `g_resetHandled`, sets `saveResult` to 2 and `messageKind` to 0xB,
  * returns 0xC.
- * @note Match: 100%
  */
 s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;

@@ -426,12 +426,12 @@ static void InitSceneView(SceneView *view) {
 /**
  * @note Address: 0x800AD1C4
  * @note Size: 0x294
+ * @note Match: 100%
  *
  * Walks the sibling chain `node` and the enabled branches below it, moving
  * each type-3 node flagged 0x800 onto the scene's field0x14 list and each
  * flagged 0x8 onto its field0x18 list. MWCC inlines the recursion three
  * levels deep.
- * @note Match: 100%
  */
 void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
     do {
@@ -469,10 +469,10 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
 /**
  * @note Address: 0x800AD144
  * @note Size: 0x80
+ * @note Match: 100%
  *
  * Advances the scene by one frame of `dt`: event records, the sound
  * listener, the node tree's tick handlers, the views and the spawn records.
- * @note Match: 100%
  */
 void TickChampionSceneFrame(Scene *scene, f32 dt) {
     scene->frameDt = dt;
@@ -492,13 +492,13 @@ void TickChampionSceneFrame(Scene *scene, f32 dt) {
 /**
  * @note Address: 0x800ACD78
  * @note Size: 0x3CC
+ * @note Match: 100%
  *
  * Draws the scene through its active view. If the scene has a focus node
  * whose box is not fully outside the view, first points the view's focus
  * data at the box centre: direction from the eye, the eye itself, the
  * reverse direction, and the offset of a plane facing the eye just past the
  * centre.
- * @note Match: 100%
  */
 void DrawChampionSceneFrame(Scene *scene) {
     SceneView *view = scene->activeView;
@@ -597,12 +597,12 @@ void DrawChampionSceneFrame(Scene *scene) {
 /**
  * @note Address: 0x800ACA70
  * @note Size: 0x308
+ * @note Match: 100%
  *
  * Draws the scene as reflected in `plane`: loads the projection, rebuilds
  * the view matrix with the reflection applied and flips the winding, draws
  * the node tree, both sprite lists, the marker queue, the draw stream and
  * the deferred nodes, then restores the view's camera.
- * @note Match: 100%
  */
 void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     SceneView *view = scene->activeView;
@@ -672,12 +672,12 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
 /**
  * @note Address: 0x800AC740
  * @note Size: 0x330
+ * @note Match: 100%
  *
  * Draws the node tree starting at the sibling chain `node`, dispatching on
  * each node's type: branches are culled against the view planes
  * (the root never is), type-9 branches draw through
  * DrawTransformedSubtree, and type-5 nodes flagged 0x40000 are deferred.
- * @note Match: 100%
  */
 void DrawRenderTree(Scene *mgr, Actor *node) {
     s32 type;
@@ -764,11 +764,11 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
 /**
  * @note Address: 0x800AC1A8
  * @note Size: 0x598
+ * @note Match: 100%
  *
  * Draws `parent`'s child chain with `parentMtx`, descending into visible
  * branch nodes with their matrices concatenated onto it. MWCC inlines the
  * recursion three levels deep.
- * @note Match: 100%
  */
 void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) {
     AlignedMtx44 mtx = *parentMtx;
@@ -805,10 +805,10 @@ void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) 
 /**
  * @note Address: 0x800AC024
  * @note Size: 0x184
+ * @note Match: 100%
  *
  * Draws the nodes DrawRenderTree deferred (the list starting at `node`,
  * linked through listNext).
- * @note Match: 100%
  */
 void DrawDeferredNodes(Scene *mgr, Actor *node) {
     s32 state;

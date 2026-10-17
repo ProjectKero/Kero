@@ -24,11 +24,11 @@
 /**
  * @note Address: 0x8012C2B0
  * @note Size: 0xE0
+ * @note Match: 100%
  *
  * Starts animation `animIndex` on a render slot from time 0: picks the
  * skeleton (bit 0x8000 selects the model's second one), reads the
  * animation's length, poses the skeleton and records the root position.
- * @note Match: 100%
  */
 void SwitchAnimChannel(Actor *actor, s32 animIndex) {
     RenderSlotExtraData *slot = actor->extraData;
@@ -56,9 +56,9 @@ void SwitchAnimChannel(Actor *actor, s32 animIndex) {
 /**
  * @note Address: 0x8012C180
  * @note Size: 0x130
+ * @note Match: 100%
  *
  * SwitchAnimChannel, then jumps to `time` and poses the skeleton there.
- * @note Match: 100%
  */
 void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time) {
     RenderSlotExtraData *slot = actor->extraData;
@@ -75,12 +75,12 @@ void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time) {
 /**
  * @note Address: 0x8012BF64
  * @note Size: 0x21C
+ * @note Match: 100%
  *
  * Advances a render slot's animation by `delta` at its speed. At the end
  * it holds (RENDER_SLOT_ANIM_HOLD), starts the pending animation, or loops
  * from the start. Then it poses the skeleton and stores how far the root
  * moved this frame in rootDelta, scaled by the node's scale if it has one.
- * @note Match: 100%
  */
 void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
     RenderSlotExtraData *slot = actor->extraData;
@@ -117,6 +117,7 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
 /**
  * @note Address: 0x8012BDC0
  * @note Size: 0x1A4
+ * @note Match: 100%
  *
  * Poses a render slot's skeleton at its current animation time and fills
  * g_boneMatrices: each bone's track matrix times its pose, times a
@@ -124,7 +125,6 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
  * `skipRootAdjust`, keeps the root in place per the slot's
  * RENDER_SLOT_CANCEL_ROOT_POSE / PIN_ROOT / PIN_ROOT_HEIGHT flags. Then
  * rewinds the slot's skinned-vertex cursor for SkinShapePrimitive.
- * @note Match: 100%
  */
 void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
     RenderSlotExtraData *slot = node->extraData;

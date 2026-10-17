@@ -13,6 +13,7 @@
 /**
  * @note Address: 0x800AF6EC
  * @note Size: 0x51C
+ * @note Match: 98.65% (fuzzy) 85 (objcmp) 85 (rawdiff) equivalent
  *
  * Card worker job 4: rebuilds the directory cache in `records` (which
  * becomes g_cardWorkerState.records; NULL just clears the cache) from every
@@ -26,7 +27,6 @@
  * addresses and fileNo/diskId/record trade registers).
  *
  * NonMatching: register numbering only (the record cursor and base pointers trade r24/r25/r27).
- * @note Match: 98.65% (fuzzy) 85 (objcmp) 85 (rawdiff) equivalent
  */
 s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
     CARDFileInfo fileInfo;

@@ -22,12 +22,12 @@
 /**
  * @note Address: 0x80037D54
  * @note Size: 0x2F0
+ * @note Match: 100%
  *
  * Draw callback of a particle task (ParticleTask, 0x70-byte particles) that
  * shows each live particle as a vertical line: from its position down by its
  * size, in its colour. Fog and lighting are switched off and additive-style
  * blending on while it draws.
- * @note Match: 100%
  */
 void DrawParticleLines(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 channelMtx;

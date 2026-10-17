@@ -34,6 +34,7 @@
 /**
  * @note Address: 0x80010F90
  * @note Size: 0x264
+ * @note Match: 100%
  *
  * Steers `node` with a stick (each axis up to 74): the stick turns into
  * a direction on the ground in `view`'s camera space, and the node turns
@@ -41,7 +42,6 @@
  * less below that, once the turn is at least a degree. The deflection
  * becomes its walkRequest (0 with the stick centred), which is
  * what walks the world hub's player (UpdateHubCharacterWalkPose).
- * @note Match: 100%
  */
 void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
     Vec stick;
@@ -426,6 +426,7 @@ void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
 /**
  * @note Address: 0x800104E8
  * @note Size: 0x1A8
+ * @note Match: 100%
  *
  * Steps an actor that mirrors another one (`actor->next`, its leader):
  * with no leader the actor is hidden (flags |= 0x20000040). Otherwise it
@@ -433,7 +434,6 @@ void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
  * leader's animation and pose when they differ, copies the leader's
  * FOLLOWER_COPIED_FLAGS (root pinning, skip-cull and mirroring), advances its own animation timer by `dt`
  * and, if that moved its root vertically, applies the root motion.
- * @note Match: 100%
  */
 void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Actor *leader = actor->parent;

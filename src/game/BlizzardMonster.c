@@ -84,10 +84,10 @@ static inline void CycleBlizzardMonsterStep(BlizzardMonsterPart *part, u16 count
 /**
  * @note Address: 0x80059C44
  * @note Size: 0x310
+ * @note Match: 100%
  *
  * The tick of the face: steps through its ten poses (shapes[0..9]) for the
  * body's current mode.
- * @note Match: 100%
  */
 void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;
@@ -232,10 +232,10 @@ void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
 /**
  * @note Address: 0x800599EC
  * @note Size: 0x258
+ * @note Match: 100%
  *
  * The tick of the second funnel layer: the first one's sizes and timing,
  * without the size bookkeeping.
- * @note Match: 100%
  */
 void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;
@@ -339,12 +339,12 @@ void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
 /**
  * @note Address: 0x800596A4
  * @note Size: 0x348
+ * @note Match: 100%
  *
  * The tick of the first funnel layer, which cycles through its four sizes
  * (shapes[10..13]). Which it shows next depends on the body's mode and the
  * step it has reached, and it records which size that is (body->pose, with
  * the one before in body->prevPose).
- * @note Match: 100%
  */
 void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;

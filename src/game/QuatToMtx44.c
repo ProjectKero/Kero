@@ -15,6 +15,7 @@
 /**
  * @note Address: 0x80143340
  * @note Size: 0x74
+ * @note Match: 100%
  *
  * dst = the rotation `axisAngle` describes: {axis * sin(angle / 2),
  * cos(angle / 2)}. Returns dst.
@@ -23,7 +24,6 @@
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).
- * @note Match: 100%
  */
 Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAngle) {
     f32 sinHalf;
@@ -54,6 +54,7 @@ Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAn
 /**
  * @note Address: 0x8014323C
  * @note Size: 0x104
+ * @note Match: 100%
  *
  * Converts the unit quaternion `quat` ({x, y, z, w}) into the rotation
  * matrix `dst` (row-vector convention, as ConcatMtx44):
@@ -68,7 +69,6 @@ Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAn
  * The `twoPtr` alias of `two` and the `if (1)` block are artificial
  * register-allocator perturbations with no confirmed basis in retail source.
  * They only shift register allocation and are value-identical.
- * @note Match: 100%
  */
 void QuatToMtx44(Mtx44 dst, Quaternion *quat) {
     f32 x = quat->x;

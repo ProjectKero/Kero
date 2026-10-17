@@ -107,6 +107,7 @@ void ResumeSmushy(Actor *actor) {
 /**
  * @note Address: 0x80042290
  * @note Size: 0x2C8
+ * @note Match: 100%
  *
  * Phase 5 of a Smushy: the throw. The phase becomes 6 with 0.46666667f
  * seconds on the clock, the sequence is logged on the `log` actor and a sound
@@ -116,7 +117,6 @@ void ResumeSmushy(Actor *actor) {
  * walker, and the player is launched with `launchSpeed` and `launchAngle`
  * plus random fractions of their spreads. Then `grabbed` is cleared and
  * script event 6 runs.
- * @note Match: 100%
  */
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     Actor *log = sub->log;
@@ -166,6 +166,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
 /**
  * @note Address: 0x80041CD4
  * @note Size: 0x5BC
+ * @note Match: 99.77% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
  *
  * Tick callback of a Smushy (actor code 8, Bottle Cap #33), which grabs the level player, plays
  * a scripted sequence and throws it. While `busy` is set nothing runs.
@@ -180,7 +181,6 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
  * `grabbed` is set the player is kept in pose 8. Returns 0.
  *
  * NonMatching: register numbering only.
- * @note Match: 99.77% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
  */
 s32 TickSmushy(Scene *scene, Actor *actor) {
     SmushyExtraData *extra = actor->extraData;

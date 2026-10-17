@@ -57,11 +57,11 @@ void SetMotionPosTrack(MotionTracks *tracks, TrackFile *src) {
 /**
  * @note Address: 0x80137EA4
  * @note Size: 0x78
+ * @note Match: 100%
  *
  * The frame of the last key of the rotation track of `tracks`, or 0 for an
  * empty or unrecognized one. Types 4 and 5 have the same key layout, and retail
  * compiled them as two separate cases.
- * @note Match: 100%
  */
 u32 GetQuatTrackLastFrame(MotionTracks *tracks) {
     QuatTrack *track = &tracks->rot;
@@ -83,10 +83,10 @@ u32 GetQuatTrackLastFrame(MotionTracks *tracks) {
 /**
  * @note Address: 0x80137E2C
  * @note Size: 0x78
+ * @note Match: 100%
  *
  * The frame of the last key of a Vec track, or 0 for an empty or
  * unrecognized one.
- * @note Match: 100%
  */
 u32 GetVecTrackLastFrame(VecTrack *track) {
     u16 count = track->keyCount;

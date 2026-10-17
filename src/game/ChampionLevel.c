@@ -2542,13 +2542,13 @@ void PickCourseKinds(void) {
 /**
  * @note Address: 0x80008FAC
  * @note Size: 0x280
+ * @note Match: 100%
  *
  * Turns player `playerIndex` to face the level's target (ctx+0x2DC, at the
  * frog's own height): the frog gets the look-at rotation and
  * the player's targetDistance is updated; the character (parts[0])
  * and its two attached parts, when present, get the same rotation and step
  * half a unit along their own x axis.
- * @note Match: 100%
  */
 void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
     Actor *frog = level->playerStates[playerIndex].frog;
@@ -3033,6 +3033,7 @@ static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
  * @note Address: 0x800085E0
  * @note Size: 0x104
  * @note Match: 100%
+ * @note Match: 100%
  *
  g_championStateHandlers[6], reached only through UpdateLevelState's
  * dispatch, so it has the LevelPhaseHandler signature; it reads only the
@@ -3062,7 +3063,6 @@ static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
  * completion signal lives in the `ctx+4` flag bit rather than the return
  * value, which never itself drives a sub-state transition (per
  * `UpdateLevelState`'s own dispatch rules).
- * @note Match: 100%
  */
 s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
 
@@ -3238,12 +3238,12 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
 /**
  * @note Address: 0x80007D50
  * @note Size: 0x308
+ * @note Match: 100%
  *
  * Spawns the gimmick model attached to an owner of `kind` (10: g_tanb,
  * 13/14: g_poch, 20: g_tanr in the second slot) at the owner actor's
  * position, then spawns whatever attaches to that one in turn. Returns the
  * first model spawned, or NULL. MWCC inlines the recursion two levels deep.
- * @note Match: 100%
  */
 Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
     s32 part;
@@ -4423,10 +4423,10 @@ void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad, f32 dt) {
 /**
  * @note Address: 0x80006238
  * @note Size: 0x4
+ * @note Match: 100%
  *
  * The init/update/exit target of g_gameStates' sentinel entry
  * (GAME_STATE_COUNT, see include/game/GameState.h) - all three slots.
- * @note Match: 100%
  */
 void NoStateHandler(void) {
 }

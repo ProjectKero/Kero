@@ -27,6 +27,7 @@
 /**
  * @note Address: 0x800ADFC4
  * @note Size: 0x1C0
+ * @note Match: 100%
  *
  * Takes `queue` = g_scene->0x64 (the AllocActorMarkerQueue-allocated
  * descriptor block). Both `bl` callers load `r3 = *(mgr + 0x64)` right
@@ -54,7 +55,6 @@
  *      uninitialized for a leading entry of that kind too).
  *    then draws the node via DrawActorMarkerGeometry(vertexArray, node,
  *    scale).
- * @note Match: 100%
  */
 void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
     f32 scale;

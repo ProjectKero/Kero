@@ -106,6 +106,7 @@ void AppendElevatorWaypoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x8008EEF4
  * @note Size: 0x444
+ * @note Match: 100%
  *
  * Tick of an Elevator, which carries the frog HitElevator took hold of
  * between its waypoints. Once
@@ -122,7 +123,6 @@ void AppendElevatorWaypoint(Actor *actor, Vec *pos) {
  * waypoint back before the first (state 7); 7 steps `cur` and `next` along
  * the waypoints (wrapping), works out the carry time from the distance, moves
  * the elevator to the waypoint and goes back to state 0.
- * @note Match: 100%
  */
 void TickElevator(Scene *scene, Actor *actor) {
     PlainMtx44 turn;
@@ -235,6 +235,7 @@ void TickElevator(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8008EBF0
  * @note Size: 0x304
+ * @note Match: 100%
  *
  * Hit handler of an Elevator: takes hold of the frog landing on it. Nothing
  * happens while the mover is in state 0x80, a round is
@@ -246,7 +247,6 @@ void TickElevator(Scene *scene, Actor *actor) {
  * mover is held by GrabFrog, put level with the elevator and
  * turned to face along the ground, its new basis is noted too and event 0
  * runs. Returns 1 when it took the mover.
- * @note Match: 100%
  */
 s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
     RenderSlotExtraData *moverExtra = mover->extraData;

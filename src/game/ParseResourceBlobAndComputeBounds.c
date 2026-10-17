@@ -19,6 +19,7 @@
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
+ * @note Match: 96.65% (fuzzy) 86 (objcmp) 86 (rawdiff)
  *
  * Loads a model resource: allocates a ParsedBlobHeader with a copy of
  * `data` (a ResourceBlob) right after it, registers the resource's
@@ -31,7 +32,6 @@
  * allocation fails.
  *
  * NonMatching: register numbering only.
- * @note Match: 96.65% (fuzzy) 86 (objcmp) 86 (rawdiff)
  */
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB) {
     TexObjCache *texObjCache;

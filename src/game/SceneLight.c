@@ -16,9 +16,9 @@ static inline SceneLightTable *HeapAllocSceneLightTable(s32 size) {
 /**
  * @note Address: 0x800A6378
  * @note Size: 0x64
+ * @note Match: 100%
  *
  * An empty table with room for `capacity` lights, or NULL.
- * @note Match: 100%
  */
 SceneLightTable *AllocSceneLightTable(s32 capacity) {
     s32 size = capacity * sizeof(SceneLight) + offsetof(SceneLightTable, lights);
@@ -43,9 +43,9 @@ void RemoveAllSceneLights(SceneLightTable *table) {
 /**
  * @note Address: 0x800A631C
  * @note Size: 0x50
+ * @note Match: 100%
  *
  * Appends a zeroed (so disabled) light. Doesn't check the capacity.
- * @note Match: 100%
  */
 SceneLight *AddSceneLight(SceneLightTable *table) {
     SceneLight *light = &table->lights[table->count++];
@@ -57,11 +57,11 @@ SceneLight *AddSceneLight(SceneLightTable *table) {
 /**
  * @note Address: 0x800A62EC
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Light `index`, or NULL if there's no such light. (A third argument the
  * decompilation passed was a leftover register: without it both callers
  * compile identically.)
- * @note Match: 100%
  */
 SceneLight *GetSceneLight(SceneLightTable *table, s32 index) {
     if (index < 0 || index >= table->count) {
@@ -86,11 +86,11 @@ void SetSceneLightEnabled(SceneLightTable *table, s32 index, BOOL enabled) {
 /**
  * @note Address: 0x800A61D8
  * @note Size: 0xDC
+ * @note Match: 100%
  *
  * Loads the first 8 enabled lights into GX (skipping ones faded out to
  * nothing). A camera light shines along `view`'s forward direction, as a
  * directional light.
- * @note Match: 100%
  */
 void SubmitSceneLights(SceneLightTable *table, struct SceneView *view) {
     s32 i;
@@ -125,11 +125,11 @@ void SubmitSceneLights(SceneLightTable *table, struct SceneView *view) {
 /**
  * @note Address: 0x800A6118
  * @note Size: 0xC0
+ * @note Match: 100%
  *
  * Advances every enabled, fading light by `dt`: its intensity moves
  * linearly from fadeFrom to fadeTo and scales its color. A fade that ends
  * at full intensity stops being a fade.
- * @note Match: 100%
  */
 void UpdateSceneLightFades(SceneLightTable *table, f32 dt) {
     s32 i;
@@ -156,11 +156,11 @@ void UpdateSceneLightFades(SceneLightTable *table, f32 dt) {
 /**
  * @note Address: 0x800A60C0
  * @note Size: 0x58
+ * @note Match: 100%
  *
  * Fades light `index`'s intensity from `from` to `to` over `duration`
  * (see UpdateSceneLightFades), keeping its current color as the
  * full-intensity one.
- * @note Match: 100%
  */
 void StartSceneLightFade(SceneLightTable *table, s32 index, f32 from, f32 to, f32 duration) {
     SceneLight *light = &table->lights[index];
@@ -187,10 +187,10 @@ static void EndFinishedFade(SceneLight *light, f32 t) {
 /**
  * @note Address: 0x800A60A8
  * @note Size: 0x18
+ * @note Match: 100%
  *
  * Puts light `index`'s full-intensity color back (a running fade still
  * rescales it on its next update).
- * @note Match: 100%
  */
 void RestoreSceneLightColor(SceneLightTable *table, s32 index) {
     SceneLight *light = &table->lights[index];

@@ -349,13 +349,13 @@ void InitSaveSlotSelectState(void) {
 /**
  * @note Address: 0x8009D74C
  * @note Size: 0x118
+ * @note Match: 100%
  *
  * Exit for the save-slot select state. Leaving for the front end (state 0)
  * silences the ambient channel; otherwise, if the chosen slot has a BGM
  * volume, applies its sound settings and copies them into g_gameSettings.
  * Then frees the state's widget, help popup, movie and DVD asset list, the
  * shared widget/popup records, and the state block itself.
- * @note Match: 100%
  */
 void ExitSaveSlotSelectState(void) {
     if (g_nextGameStateIndex == 0) {
@@ -746,10 +746,10 @@ s32 WaitAndFadeSaveSlotSelectTransition(SaveSlotSelectState *state, PadSlot *pad
 /**
  * @note Address: 0x8009CDCC
  * @note Size: 0x110
+ * @note Match: 100%
  *
  * Save slot select phase 4: mounts the memory card; phase 5 when mounted,
  * else a message and phase 0, 7 or 9.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseMountCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
@@ -789,10 +789,10 @@ s32 SaveSlotPhaseMountCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009CCE8
  * @note Size: 0xE4
+ * @note Match: 100%
  *
  * Save slot select phase 5: scans the card's files; with files goes to
  * phase 6, else to phase 7 with a message about the free space.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
@@ -832,6 +832,7 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009C960
  * @note Size: 0x388
+ * @note Match: 100%
  *
  * Save slot select phase 6: reads the "RibbitKing" save file (by name if
  * the card scan didn't list it). A file of the right length whose CRC
@@ -839,7 +840,6 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  * clear lose their KD magic; then phase 7 with a message about the free
  * space. A bad file goes to phase 8 (message 3), a missing one starts a new
  * save file in phase 7, and card errors go to phases 9, 7 or 0.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 i;
@@ -928,10 +928,10 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x8009C48C
  * @note Size: 0x4D4
+ * @note Match: 100%
  *
  * Save slot select phase 7: picks a save slot with the cursor and points
  * g_currentSaveSlot at it.
- * @note Match: 100%
  */
 s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 sectorSize;
@@ -1121,12 +1121,12 @@ void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
 /**
  * @note Address: 0x8009C1A4
  * @note Size: 0x268
+ * @note Match: 100%
  *
  * Save slot select phase 14: asks "Do you want to save your game data on the Memory Card?" (message 10) with a yes/no popup (no
  * default) while watching the card - no card sets message 1 and, like a
  * wrong device, returns phase 0. Once answered: no goes to phase 13, yes
  * to phase 15 with any of flags 0x1F0000 set, else phase 2.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 answer;
@@ -1175,10 +1175,10 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009BF64
  * @note Size: 0x240
+ * @note Match: 100%
  *
  * Save slot select phase 15: asks (message 9) whether to go on; yes goes
  * to phase 2, no - or a card that changed - to phase 0.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
@@ -1247,11 +1247,11 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
 /**
  * @note Address: 0x8009BC80
  * @note Size: 0x2E4
+ * @note Match: 100%
  *
  * Save slot select phase 9: asks (message 2) whether to format the card;
  * yes formats it (message 8) and returns phase 0, or phase 10 with
  * message 14 on failure; no goes to phase 7 with flag 0x20000.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
@@ -1457,9 +1457,9 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
 /**
  * @note Address: 0x8009B8AC
  * @note Size: 0x18
+ * @note Match: 100%
  *
  * Save slot select phase 10: waits for A or B, then returns phase 0.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseWaitForButton(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     return -(((pad->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) == 0) & 1);
@@ -1468,11 +1468,11 @@ s32 SaveSlotPhaseWaitForButton(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 /**
  * @note Address: 0x8009B638
  * @note Size: 0x274
+ * @note Match: 100%
  *
  * Save slot select phase 12: asks (message 12) whether to erase the slot
  * under the cursor; yes clears its used bit and KD magic and goes to
  * phase 13 to write the file, no (or a missing card) to phase 0.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
@@ -1547,12 +1547,12 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009B51C
  * @note Size: 0x11C
+ * @note Match: 100%
  *
  * Save slot select phase 13: writes the save file (PrepareSaveCardFile,
  * then a write by name) and reports the result: back to phase 0 (from
  * phase 12) or 2, phase 0 with message 1 on no card, else phase 10 with
  * message 11.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
@@ -1594,9 +1594,9 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x8009B514
  * @note Size: 0x8
+ * @note Match: 100%
  *
  * Save slot select phase 16: does nothing and stays.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseHold16(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
@@ -1607,9 +1607,9 @@ s32 SaveSlotPhaseHold16(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009B50C
  * @note Size: 0x8
+ * @note Match: 100%
  *
  * Save slot select phase 17: does nothing and stays.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseHold17(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
@@ -1840,9 +1840,9 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
 /**
  * @note Address: 0x8009AA3C
  * @note Size: 0x8
+ * @note Match: 100%
  *
  * Save slot select phase 11: does nothing and stays.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
@@ -1911,6 +1911,7 @@ void BindTextRenderState(void) {
 /**
  * @note Address: 0x8009A59C
  * @note Size: 0x33C
+ * @note Match: 97.09% (fuzzy) 50 (objcmp) 50 (rawdiff)
  *
  * DrawText's sibling: draws `text` starting at (`x`, `y`) instead of
  * centred, laid out by LayoutText, and when `scale` isn't 1.0f scales each
@@ -1924,7 +1925,6 @@ void BindTextRenderState(void) {
  *
  * The floats come first, as for DrawText: retail's callers evaluate them
  * before the other arguments (the registers are the same in either order).
- * @note Match: 97.09% (fuzzy) 50 (objcmp) 50 (rawdiff)
  */
 void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *text, s32 colorArg) {
     union {

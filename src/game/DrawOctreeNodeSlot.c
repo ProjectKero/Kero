@@ -23,12 +23,12 @@
 /**
  * @note Address: 0x800A63DC
  * @note Size: 0xB2C
+ * @note Match: 100%
  *
  * Draws a render node's faces of draw slot `slot`: points GX at the
  * node's vertex pool for positions, normals, colors (with `hasColor`) and
  * `texGenCount` texture coordinate sets, then sends the slot's triangles and
  * quads as vertex indices.
- * @note Match: 100%
  */
 void DrawOctreeNodeSlot(OctreeNode *node, s32 slot, s32 texGenCount, BOOL hasColor) {
     s32 i;

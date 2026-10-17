@@ -105,13 +105,13 @@ void DrawIndexedTriangles(Actor *node, void *item, void *vertices) {
 /**
  * @note Address: 0x800AAF18
  * @note Size: 0xA8
+ * @note Match: 100%
  *
  * Draws a primitive whose positions and normals come from `vertices` (see
  * DrawShapePrimitiveWithVertices) as indexed triangles: with
  * SHAPE_PRIMITIVE_REFLECTION_CENTERED the reflection texgen is first
  * centered on the bounding box, then the vertices are flushed and the
  * texture bound.
- * @note Match: 100%
  */
 void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;
@@ -148,6 +148,7 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
 /**
  * @note Address: 0x800AAB1C
  * @note Size: 0x3FC
+ * @note Match: 99.18% (fuzzy) 38 (objcmp) 38 (rawdiff) equivalent
  *
  * Draws a shape primitive from its own vertices. With
  * SHAPE_PRIMITIVE_REFLECTION_CENTERED, the reflection texgen is first
@@ -156,7 +157,6 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
  * from the tail of each vertex.
  *
  * NonMatching: register numbering only.
- * @note Match: 99.18% (fuzzy) 38 (objcmp) 38 (rawdiff) equivalent
  */
 void DrawShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;

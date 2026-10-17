@@ -139,13 +139,13 @@ TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index) {
 /**
  * @note Address: 0x8012D7E0
  * @note Size: 0x250
+ * @note Match: 99.66% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  *
  * Loads `tex`'s image into the loaded-texture table and, if `bind` is set,
  * also creates a text-texture binding for it with the given flags.
  *
  * NonMatching: register numbering only (the inlined AddTexImage's cache
  * and data pointers swap r31 and r29).
- * @note Match: 99.66% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  */
 void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
     tex->handle = AddRenderTexImage(tex->image + 1, tex->image);

@@ -126,6 +126,7 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
 /**
  * @note Address: 0x8004F024
  * @note Size: 0x454
+ * @note Match: 100%
  *
  * Per-frame update of a code 0x11 actor, the main half of the pair
  * LinkActorPair makes (the code 0x16 partner is what a mover hits to start
@@ -135,7 +136,6 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
  * back while the player is launched along its own facing (a walker launch)
  * and 4 it turns back to its starting basis. The durations come from
  * g_spinSwitchConfig and the actor's event is started at the end of each phase.
- * @note Match: 100%
  */
 void TickSpinSwitch(Scene *scene, Actor *actor) {
     Mtx44 turnOut;

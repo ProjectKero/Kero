@@ -624,6 +624,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
 /**
  * @note Address: 0x800619FC
  * @note Size: 0x3B0
+ * @note Match: 100%
  *
  * Draw callback of a billboard number node's queued primitive (queued by
  * DrawBillboardNode): sets the channel matrix to face the camera (or, with
@@ -636,7 +637,6 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
  * node's own matrix is put back if it was WORLD_ORIENTED, and unless
  * `number->hidden` is set the node's shape primitive is drawn with culling
  * set to the back faces.
- * @note Match: 100%
  */
 void DrawBillboardNodePrimitive(Actor *node, void *item) {
     AlignedMtx44 mtx3;
@@ -808,6 +808,7 @@ void DrawBillboardNumber(BillboardNumber *number) {
 /**
  * @note Address: 0x80060F38
  * @note Size: 0x400
+ * @note Match: 100%
  *
  * Draws `value` (a sign and two digits below 100, else a sign and three) as
  * glyph quads from the level's positive number texture, faded by `alpha`
@@ -816,7 +817,6 @@ void DrawBillboardNumber(BillboardNumber *number) {
  * sign from glyph 21, which is past the 12 glyphs of the table (retail reads
  * the small position rows there), so only non-negative values are ever drawn
  * that way.
- * @note Match: 100%
  */
 void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
     GlyphUVRect *rects[4];

@@ -263,11 +263,11 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8007CBF0
  * @note Size: 0x110
+ * @note Match: 100%
  *
  * Makes `node` a crane arm (code 0x32), saves its
  * orientation and position in it, and resets it to them (which also clears
  * the elapsed time and the mode).
- * @note Match: 100%
  */
 void InitCraneArm(Actor *node) {
     CraneArmExtraData *state;
@@ -284,10 +284,10 @@ void InitCraneArm(Actor *node) {
 /**
  * @note Address: 0x8007CB70
  * @note Size: 0x80
+ * @note Match: 100%
  *
  * Puts `node` back to the orientation and position it saved and stops
  * its turn (mode 0). Does nothing for NULL. StartCraneArm inlines it.
- * @note Match: 100%
  */
 void ResetCraneArm(Actor *node) {
     RestoreSavedTransform(node);
@@ -296,10 +296,10 @@ void ResetCraneArm(Actor *node) {
 /**
  * @note Address: 0x8007CABC
  * @note Size: 0xB4
+ * @note Match: 100%
  *
  * Restores the saved orientation and position, starts `node` turning
  * (mode 1) and plays its sound. Does nothing for NULL.
- * @note Match: 100%
  */
 void StartCraneArm(Actor *node) {
     if (node != NULL) {
@@ -314,6 +314,7 @@ void StartCraneArm(Actor *node) {
 /**
  * @note Address: 0x8007CA00
  * @note Size: 0xBC
+ * @note Match: 100%
  *
  * Per-frame update of a crane arm (code 0x32), the robotic bird that holds a
  * Mystery Space: while its mode is 1 the elapsed
@@ -321,7 +322,6 @@ void StartCraneArm(Actor *node) {
  * plays; before that the node's three basis vectors are the saved ones
  * rotated about the first saved vector by the eased fraction of a
  * quarter turn.
- * @note Match: 100%
  */
 void TickCraneArm(Scene *scene, Actor *node) {
     CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;

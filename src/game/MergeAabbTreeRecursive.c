@@ -6,6 +6,7 @@
 /**
  * @note Address: 0x800B21B4
  * @note Size: 0x618
+ * @note Match: 100%
  *
  * Walks the sibling chain starting at `node`, merging each node's bounds
  * into `parent`'s extents and propagating flag bits 0x800100 up to it.
@@ -13,7 +14,6 @@
  * before and after the merge. `node` is never NULL: every caller checks the
  * child pointer first. MWCC inlines the recursion two levels deep, so
  * retail's body holds seven copies of the loop and eight real calls.
- * @note Match: 100%
  */
 void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
     u32 flags;

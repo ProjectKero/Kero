@@ -91,12 +91,12 @@ static inline void SetFaceFrame(RenderSlotExtraData *extra, s32 frame) {
 /**
  * @note Address: 0x800482D4
  * @note Size: 0xB8
+ * @note Match: 100%
  *
  * Sets UpdateHubPosedCharacter's character's pose. Pose 1 starts animation 5. Pose 0
  * starts the idle animation 0, or, from pose 1, queues its closing
  * animation 8 unless 0 or 8 is already playing. Either way the walk
  * request is cleared, and an animation already playing isn't restarted.
- * @note Match: 100%
  */
 void SetHubCharacterPose(Actor *actor, s32 pose) {
     s32 anim = -1;
@@ -130,13 +130,13 @@ void SetHubCharacterPose(Actor *actor, s32 pose) {
 /**
  * @note Address: 0x80047FB8
  * @note Size: 0x31C
+ * @note Match: 100%
  *
  * Pose 0 of UpdateHubPosedCharacter's character: idle (animation 0) until
  * `walkRequest` turns positive, then walks (1, then the loop 2) until it
  * returns to zero, ending the walk with 3 or 4. The walk plays footstep
  * sounds 0x18D and 0x18E, flags 0x1000 and 0x2000 marking which step was
  * played.
- * @note Match: 100%
  */
 void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     RenderSlotExtraData *self = actor->extraData;
@@ -193,6 +193,7 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
 /**
  * @note Address: 0x80047DA8
  * @note Size: 0x210
+ * @note Match: 100%
  *
  * Update for the hub character posed by SetHubCharacterPose. Pose 0 walks
  * (UpdateHubCharacterWalkPose). Pose 1 plays animation 5, then loops 7, now and then
@@ -200,7 +201,6 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
  * it; animation 0 then returns it to pose 0. Each animation shows its
  * own face texture, and the root motion moves the character along its
  * facing direction.
- * @note Match: 100%
  */
 void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     s32 frame;
@@ -265,6 +265,7 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x80047A30
  * @note Size: 0x378
+ * @note Match: 99.55% (fuzzy) 16 (objcmp) 16 (rawdiff)
  *
  * Walks after the course select's first model (WorldHubState.models[0]):
  * idle (animation 0) until it is 1.5 away, then starts walking
@@ -275,7 +276,6 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  *
  * NonMatching: register numbering only (the distance temporaries, and
  * the step and its absolute value swap f28/f29).
- * @note Match: 99.55% (fuzzy) 16 (objcmp) 16 (rawdiff)
  */
 void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec toLeader;
@@ -332,10 +332,10 @@ void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x80047A00
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Update for the hub character that follows the course select's first
  * model: in pose 0 it walks after it (FollowCourseSelectModel).
- * @note Match: 100%
  */
 void UpdateHubFollower(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     switch (extra->pose) {
@@ -348,11 +348,11 @@ void UpdateHubFollower(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x800478EC
  * @note Size: 0x114
+ * @note Match: 100%
  *
  * Sets `actor`'s pose, queueing the animation it starts with (and, for
  * the idle variations, a random loop count); poses 10 and 11 switch
  * animation at once and hold it.
- * @note Match: 100%
  */
 void SetActorPose(Actor *actor, s32 pose) {
     s32 anim = -1;
@@ -396,11 +396,11 @@ void SetActorPose(Actor *actor, s32 pose) {
 /**
  * @note Address: 0x80047750
  * @note Size: 0x19C
+ * @note Match: 100%
  *
  * Idle poses 6-9: each idle variation (animations 8-15) runs its
  * start, loops `poseRepeats` times and ends, then the slot returns to the
  * plain idle loop (animation 0, pose 0).
- * @note Match: 100%
  */
 void UpdatePoseIdleLoops(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     if (extra->pendingAnim == -1) {
@@ -456,9 +456,9 @@ void UpdatePoseIdleLoops(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x8004769C
  * @note Size: 0xB4
+ * @note Match: 100%
  *
  * Advances a posed render slot one frame.
- * @note Match: 100%
  */
 void UpdatePosedActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     switch (extra->pose) {

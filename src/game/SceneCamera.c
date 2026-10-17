@@ -156,10 +156,10 @@ void SetVecXYZ(f32 *arg0, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x8012D1A0
  * @note Size: 0xD4
+ * @note Match: 100%
  *
  * Writes the camera's view matrix (world to camera space, columns right,
  * up and forward) into `out` and returns it.
- * @note Match: 100%
  */
 MtxPtr BuildCameraViewMtx(SceneCamera *camera, Mtx44 out) {
     out[0][0] = camera->right.x;
@@ -184,10 +184,10 @@ MtxPtr BuildCameraViewMtx(SceneCamera *camera, Mtx44 out) {
 /**
  * @note Address: 0x8012D0D8
  * @note Size: 0xC8
+ * @note Match: 100%
  *
  * Rotates the view's camera-space clip planes into world space (offset
  * by the eye) and clears its focus.
- * @note Match: 100%
  */
 void UpdateSceneViewPlanes(SceneView *view) {
     Plane *src = view->cameraPlanes;
@@ -331,6 +331,7 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
 /**
  * @note Address: 0x8012CD60
  * @note Size: 0x10C
+ * @note Match: 99.10% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * The game's own orthographic projection builder (not SDK code: it
  * shares a constant pool with its neighbours, and it clears the matrix
@@ -339,7 +340,6 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
  *
  * NonMatching: only the order of the prologue's parameter copies differs
  * (retail saves n and f before t, b, l and r; same registers).
- * @note Match: 99.10% (fuzzy) 6 (objcmp) 6 (rawdiff)
  */
 void BuildOrthoMtx44(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     f32 invDepth;

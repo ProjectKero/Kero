@@ -206,12 +206,12 @@ static inline BOOL LegHitsFaceMesh(Vec *start, Vec *end, Mtx44Ptr toMesh, ShapeF
 /**
  * @note Address: 0x80041A14
  * @note Size: 0xF4
+ * @note Match: 100%
  *
  * The inverse of CalcProjectileRange: the launch speed that carries a
  * projectile `range` at `angle`, `sqrt(g * range * divisor / sin(2 * -angle))`.
  * Returns 1.0f for (near-)horizontal or vertical angles, where no speed
  * works.
- * @note Match: 100%
  */
 f32 CalcProjectileSpeed(f32 range, f32 angle, f32 divisor) {
     f32 sinValue;

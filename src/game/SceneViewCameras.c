@@ -444,6 +444,7 @@ void UpdateSceneViewSideLook(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BDDA4
  * @note Size: 0xF8
+ * @note Match: 100%
  *
  * Camera mode 14 (entry 14 of the status table): a transition. The view's
  * clock runs on by `dt`; its progress through the duration (1 once it is
@@ -451,7 +452,6 @@ void UpdateSceneViewSideLook(SceneView *view, f32 dt) {
  * start and goal and the orientation between its start and goal rotations.
  * The rotation's matrix rows become the camera's right, up and forward
  * vectors.
- * @note Match: 100%
  */
 void UpdateSceneViewTransition(SceneView *view, f32 dt) {
     f32 progress;
@@ -558,12 +558,12 @@ void SetVec3(Vec *dst, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x800BDAA8
  * @note Size: 0x1A8
+ * @note Match: 100%
  *
  * Places the view's camera behind its followed actor, looking along
  * `direction` tilted by the view's pitch (unk334), at the follow distance
  * (unk344, or 0.3 of unk33C when `zoomed`), and resets the look target to
  * the actor.
- * @note Match: 100%
  */
 void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed) {
     Vec dir;
@@ -762,6 +762,7 @@ void PlaceFollowViewEye(SceneView *view, f32 yaw, f32 pitch, f32 distance) {
 /**
  * @note Address: 0x800BCF70
  * @note Size: 0x60C
+ * @note Match: 100%
  *
  * Starts one of the camera shots that follow a reaction (attract mode's and
  * stroke play's flight reactions, a hit that sends `target` flying): the view
@@ -780,7 +781,6 @@ void PlaceFollowViewEye(SceneView *view, f32 yaw, f32 pitch, f32 distance) {
  * (0x8025010C, in sweep_data_8024B138_2) starts on a 4-byte boundary, so it
  * shared a .data section with the data before it in retail; MWCC 8-aligns a
  * file's .data, and alone it links 4 bytes late.
- * @note Match: 100%
  */
 void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 shot) {
     Vec nodeDir;
@@ -884,6 +884,7 @@ void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 sh
 /**
  * @note Address: 0x800BCD38
  * @note Size: 0x238
+ * @note Match: 100%
  *
  * Starts scene view status 9 on `target`: the view follows it with no
  * offset, then the eye is put 1.5 units from it along a direction turned 30
@@ -892,7 +893,6 @@ void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 sh
  * least half a unit, else its stored direction reversed. The eye is lifted
  * above the ground there, the target saves a position snapshot and the
  * camera looks at it from there.
- * @note Match: 100%
  */
 void StartSceneViewRebound(SceneView *view, Actor *target) {
     AlignedMtx44 turn;
@@ -935,11 +935,11 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
 /**
  * @note Address: 0x800BCC38
  * @note Size: 0x100
+ * @note Match: 100%
  *
  * Unless `view` is already following (status 1), points it at `target`:
  * the look target sits 0.2f above the target's position, or on
  * it when `atTarget` is set. Also resets the follow tuning fields.
- * @note Match: 100%
  */
 void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {
     if (view->status == 1) {

@@ -10,11 +10,11 @@
 /**
  * @note Address: 0x8013B410
  * @note Size: 0xC0
+ * @note Match: 100%
  *
  * Finds `key` in the table's 16 value buckets (RENDER_SLOT_KEY_HASH); on
  * a match writes the node's value to `outData` and returns its record,
  * else returns NULL.
- * @note Match: 100%
  */
 AnimSkeleton *LookupRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void **outData) {
     s32 hash = RENDER_SLOT_KEY_HASH(key);

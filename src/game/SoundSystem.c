@@ -128,10 +128,10 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
 /**
  * @note Address: 0x800CDE7C
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Resets the music stream state and starts its state machine at phase 1
  * (open the stream file).
- * @note Match: 100%
  */
 void InitMusicStreamState(void) {
     memset(&g_musicStreamState, 0, sizeof(g_musicStreamState));
@@ -141,10 +141,10 @@ void InitMusicStreamState(void) {
 /**
  * @note Address: 0x800CDE34
  * @note Size: 0x48
+ * @note Match: 100%
  *
  * Applies sound mode `arg0` (0 stereo, 1 mono) to the mirror byte, the
  * OS (whose polarity is inverted) and MusyX's output mode.
- * @note Match: 100%
  */
 void ApplySoundMode(s32 arg0) {
     g_songBankState.soundMode = arg0;
@@ -155,9 +155,9 @@ void ApplySoundMode(s32 arg0) {
 /**
  * @note Address: 0x800CDE24
  * @note Size: 0x10
+ * @note Match: 100%
  *
  * Returns the applied sound mode (0 stereo, 1 mono).
- * @note Match: 100%
  */
 s32 GetAppliedSoundMode(void) {
     return g_songBankState.soundMode;
@@ -166,9 +166,9 @@ s32 GetAppliedSoundMode(void) {
 /**
  * @note Address: 0x800CDDE4
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Fades the music master volume to `volume` over `fadeMs` milliseconds.
- * @note Match: 100%
  */
 void FadeBgmMasterVolume(s32 volume, s32 fadeMs) {
     g_songBankState.bgmVolume = volume;
@@ -178,9 +178,9 @@ void FadeBgmMasterVolume(s32 volume, s32 fadeMs) {
 /**
  * @note Address: 0x800CDDA4
  * @note Size: 0x40
+ * @note Match: 100%
  *
  * Fades the sound effects master volume to `volume` over `fadeMs` milliseconds.
- * @note Match: 100%
  */
 void FadeSeMasterVolume(s32 volume, s32 fadeMs) {
     g_songBankState.seVolume = volume;
@@ -471,10 +471,10 @@ void SetSongBankEntry(s32 index, s32 groupId, s32 songId, void *arrangement) {
 /**
  * @note Address: 0x800CD7EC
  * @note Size: 0x74
+ * @note Match: 100%
  *
  * Fades song `channel` to `volume` (0-256) over `fadeMs` milliseconds, if
  * it is playing; fading to 0 pauses it.
- * @note Match: 100%
  */
 void SetSoundChannelVolume(s32 channel, s32 volume, s32 fadeMs) {
     SongBankEntry *entry = &g_songBankState.songTable[channel];
@@ -532,6 +532,7 @@ s32 AcquireSoundChannel(s32 channel) {
 /**
  * @note Address: 0x800CD660
  * @note Size: 0xBC
+ * @note Match: 100%
  *
  * Pushes ambient track `trackId`'s sound data as a MusyX sound group,
  * then shrinks `data` to end where the samples begin (MusyX has copied
@@ -539,7 +540,6 @@ s32 AcquireSoundChannel(s32 channel) {
  *
  * `groupId` is a signed short: retail converts trackId into r0 before the
  * register saves, and the short local is what keeps that order.
- * @note Match: 100%
  */
 s32 PushSoundGroup(s32 trackId, void *data) {
     SoundGroupData *header = data;
@@ -566,9 +566,9 @@ s32 PushSoundGroup(s32 trackId, void *data) {
 /**
  * @note Address: 0x800CD600
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * Pops the top sound group and frees its data.
- * @note Match: 100%
  */
 void PopSoundGroup(s32 groupId) {
     SoundGroupRecord *record = &g_songBankState.groupStack[g_songBankState.groupStackDepth - 1];
@@ -582,9 +582,9 @@ void PopSoundGroup(s32 groupId) {
 /**
  * @note Address: 0x800CD5D4
  * @note Size: 0x2C
+ * @note Match: 100%
  *
  * The group id on top of the sound group stack, or -1 when it is empty.
- * @note Match: 100%
  */
 s32 GetTopSoundGroup(void) {
     SoundBankState *state = &g_songBankState;
@@ -799,12 +799,12 @@ void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 m
 /**
  * @note Address: 0x800CD200
  * @note Size: 0x90
+ * @note Match: 100%
  *
  * Adds the 3D sound `fxid` to `emitter` at `pos`, with its y negated, no
  * facing (an all-zero direction), all flags set (0xF), volume `maxVol`, the
  * game's emitter compensation and the parameters `para`; `maxDis` is its
  * range. Returns the voice id.
- * @note Match: 100%
  */
 SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 maxVol, SND_PARAMETER_INFO *para, f32 maxDis) {
     SND_FVECTOR position;

@@ -57,11 +57,11 @@ static inline BOOL ProjectOntoFace(Vec *point, Vec *vtxTable, Vec *plane, u16 *f
 /**
  * @note Address: 0x800B0888
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * The texture binding of the `index`-th primitive of `node`'s shape, or -1
  * if the node has no shape or the shape has fewer primitives. The world hub
  * uses it to find which texture a placed hub object's primitive shows.
- * @note Match: 100%
  */
 s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
     ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
@@ -83,6 +83,7 @@ s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
 /**
  * @note Address: 0x800B0384
  * @note Size: 0x504
+ * @note Match: 99.55% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  *
  * Finds the surfaces above and below `probe->pos` across both of g_scene's
  * detached collision-node lists (field0x18, then field0x14). For each node
@@ -94,7 +95,6 @@ s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
  * ceiling and bit 2 for a platform, writing each height into `probe`.
  *
  * NonMatching: register numbering only (inside ProjectOntoFace).
- * @note Match: 99.55% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  */
 s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
     f32 hitY;
@@ -236,6 +236,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
 /**
  * @note Address: 0x800AFFB4
  * @note Size: 0x3D0
+ * @note Match: 99.41% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  *
  * The one-hit variant of FindSurfacesAboveAndBelow over g_scene's field0x14 list only:
  * the first face hit under or over `pos` ends the search. Its height goes
@@ -246,7 +247,6 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
  * overwritten before any use); some callers still load both registers.
  *
  * NonMatching: register numbering only (inside ProjectOntoFace).
- * @note Match: 99.41% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  */
 s32 FindFirstGroundHit(GroundProbe *probe) {
     f32 hitY;
@@ -332,6 +332,7 @@ found:
 /**
  * @note Address: 0x800AFC50
  * @note Size: 0x364
+ * @note Match: 99.56% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * Probes one collision node (`probe->node`) straight down/up through
  * `probe->pos`. Converts the point to node-local space into `probe->local`,
@@ -342,7 +343,6 @@ found:
  * returns 2. Returns 0 when nothing is hit.
  *
  * NonMatching: register numbering only (inside ProjectOntoFace).
- * @note Match: 99.56% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  */
 s32 ProbeNodeGroundHeight(GroundProbe *probe) {
     Actor *node = probe->node;

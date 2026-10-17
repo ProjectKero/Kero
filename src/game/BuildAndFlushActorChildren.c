@@ -35,6 +35,7 @@ static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedM
 /**
  * @note Address: 0x8005731C
  * @note Size: 0xBD4
+ * @note Match: 100%
  *
  * Draws a blended render-slot node: `node->extraData` holds three child
  * nodes, each blending between two shapes. Builds each child's world
@@ -47,7 +48,6 @@ static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedM
  * restored afterwards. `node`'s box is reset to empty first; the draws
  * refit it. The depth passed to the draws is the view-space depth of the
  * box centre.
- * @note Match: 100%
  */
 s32 BuildAndFlushActorChildren(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx) {
     AnimBlendChildSlots *slots = node->extraData;

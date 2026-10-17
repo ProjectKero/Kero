@@ -628,13 +628,13 @@ void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
 /**
  * @note Address: 0x80128568
  * @note Size: 0x1E8
+ * @note Match: 100%
  *
  * DrawShapeNode without the view culling or the focus-node fading: draws
  * every primitive of the shape node `node` not hidden, with `parentMtx`
  * (NULL at the top level) applied after the node's own matrix, a
  * translucent one queued depth-sorted at its centre. Returns the number of
  * primitives drawn.
- * @note Match: 100%
  */
 s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
     ShapeRecord *shape = shapeTable->entries[node->shapeIndex].shape;

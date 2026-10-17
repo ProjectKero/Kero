@@ -16,12 +16,12 @@ Actor *g_gimmickModelActors[18];
 /**
  * @note Address: 0x8007D4F0
  * @note Size: 0xB8
+ * @note Match: 100%
  *
  * Same subtype-0x31 extra-data init as InitMysterySpace above, minus the
  * g_gimmickModelActors[0] template link and the trailing decal spawn - just sets
  * ctx->extentMinY (0x24) to the negated y-vs-nearest-node facing delta.
  *
- * @note Match: 100%
  */
 void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
     MysterySpaceExtraData *extra;
@@ -44,6 +44,7 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
 /**
  * @note Address: 0x8007D40C
  * @note Size: 0xE4
+ * @note Match: 100%
  *
  * Initializes ctx's own subtype-0x31 extra data at ctx->extraData: sets
  * +0x2c to `c`, ORs bit 0x1 into +0x22, clears +0x23/+0x21, records the
@@ -54,7 +55,6 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
  * negated) into ctx->0x24, links `b` into extra->0x48, and finally spawns
  * a marker decal slot on the scene.
  *
- * @note Match: 100%
  */
 void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
     MysterySpaceExtraData *extra;
@@ -84,6 +84,7 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
 /**
  * @note Address: 0x8007D358
  * @note Size: 0xB4
+ * @note Match: 100%
  *
  * Spawns 17 coded actor, one per slot at g_actorTable[0x12B + i]
  * (0x4AC / 4 == 0x12B), reading each slot's own sub-object's +0x14 u16 as
@@ -91,7 +92,6 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
  * g_gimmickModelActors table (see game/SetMysterySpacePrize.c), gives each a
  * (9,9,9) scale, and OR's in flags 0x30000040.
  *
- * @note Match: 100%
  */
 void SpawnGimmickModels(void) {
     s32 i;

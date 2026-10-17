@@ -10,6 +10,7 @@
 /**
  * @note Address: 0x80127D5C
  * @note Size: 0x2CC
+ * @note Match: 98.88% (fuzzy) 35 (objcmp) 35 (rawdiff) equivalent
  *
  * Resizes an allocation. A big enough shrink splits the tail off in place
  * (merging it with a free successor); a small shrink changes nothing;
@@ -20,7 +21,6 @@
  *
  * NonMatching: register numbering only (the aligned size and Z_Malloc's
  * block trade r29/r30, and Z_Malloc's size and list head trade r4/r5).
- * @note Match: 98.88% (fuzzy) 35 (objcmp) 35 (rawdiff) equivalent
  */
 void *Z_Realloc(void *ptr, s32 newSize) {
     memblock_t *block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));

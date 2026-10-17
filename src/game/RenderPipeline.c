@@ -1980,9 +1980,9 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
 /**
  * @note Address: 0x80131F4C
  * @note Size: 0x144
+ * @note Match: 100%
  *
  * Copies channel `chan`'s current matrix (see SetChannelMtx) into `out`.
- * @note Match: 100%
  */
 void GetChannelMtx(s32 chan, Mtx44 out) {
     Mtx44 *src = NULL;

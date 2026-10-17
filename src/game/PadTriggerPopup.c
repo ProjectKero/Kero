@@ -118,11 +118,11 @@ static inline void FreePopupManager(PadTriggerPopupManager *mgr) {
 /**
  * @note Address: 0x800BCA38
  * @note Size: 0x10C
+ * @note Match: 100%
  *
  * Releases every popup and the old manager, then allocates a zeroed
  * manager for `count` records. Retail tests the old manager three times,
  * once per nesting level of the two inlined helpers.
- * @note Match: 100%
  */
 PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count) {
     PadTriggerPopupManager *mgr = g_padTriggerPopupManager;
@@ -146,13 +146,13 @@ PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count) {
 /**
  * @note Address: 0x800BC998
  * @note Size: 0xA0
+ * @note Match: 100%
  *
  * Runs one frame of every active popup and retires each one that has
  * finished closing (flags bit 0x10).
  *
  * `dt` comes first: retail's callers evaluate it before the buttons (the
  * registers are the same in either order).
- * @note Match: 100%
  */
 void UpdateActivePadTriggerPopupRecords(f32 dt, s32 buttons) {
     PadTriggerPopupManager *mgr;
@@ -178,6 +178,7 @@ void UpdateActivePadTriggerPopupRecords(f32 dt, s32 buttons) {
 /**
  * @note Address: 0x800BC8B8
  * @note Size: 0xE0
+ * @note Match: 100%
  *
  * Draws every active popup, first loading its resource slot's texture if
  * that hasn't been done yet, with the kind's draw function unless flags2
@@ -186,7 +187,6 @@ void UpdateActivePadTriggerPopupRecords(f32 dt, s32 buttons) {
  *
  * The texture read goes through GetTextureCacheBoundIndex; retail's
  * register use shows the accessor (the texture shares the bit's register).
- * @note Match: 100%
  */
 void DrawActivePadTriggerPopupRecords(void) {
     PadTriggerPopupManager *mgr;
@@ -220,10 +220,10 @@ void DrawActivePadTriggerPopupRecords(void) {
 /**
  * @note Address: 0x800BC7EC
  * @note Size: 0xCC
+ * @note Match: 100%
  *
  * Releases every active popup's slot and data, whether or not it is
  * closing.
- * @note Match: 100%
  */
 void ReleaseAllPadTriggerPopupRecords(void) {
     PadTriggerPopupManager *mgr = g_padTriggerPopupManager;
@@ -256,11 +256,11 @@ void ReleaseAllPadTriggerPopupRecords(void) {
 /**
  * @note Address: 0x800BC6D0
  * @note Size: 0x11C
+ * @note Match: 100%
  *
  * Claims a free popup record and sets its defaults: closed, opening at
  * rate 2, default colors, and the shared resource slot 0. Returns NULL
  * when the manager doesn't exist yet or every record is in use.
- * @note Match: 100%
  */
 PadTriggerPopupRecord *AllocPadTriggerPopupRecord(void) {
     PadTriggerPopupManager *mgr = g_padTriggerPopupManager;
@@ -296,10 +296,10 @@ PadTriggerPopupRecord *AllocPadTriggerPopupRecord(void) {
 /**
  * @note Address: 0x800BC618
  * @note Size: 0xB8
+ * @note Match: 100%
  *
  * Frees the popup's manager slot unless it is closing, then releases its
  * data: the callback's op 1 (flags2 0x4) and a heap free if owned.
- * @note Match: 100%
  */
 void ReleasePadTriggerPopupRecord(PadTriggerPopupRecord *record) {
     if (!(record->flags & 2)) {
@@ -323,11 +323,11 @@ void ReleasePadTriggerPopupRecord(PadTriggerPopupRecord *record) {
 /**
  * @note Address: 0x800BC59C
  * @note Size: 0x7C
+ * @note Match: 100%
  *
  * Installs the popup's callback. With flags2 0x2, `data` becomes a fresh
  * zeroed `dataSize`-byte buffer the popup owns; otherwise `dataSize` is
  * stored as the data pointer itself.
- * @note Match: 100%
  */
 void InitPadTriggerPopupRecord(PadTriggerPopupRecord *record, PadTriggerPopupCallback callback, s32 flags2, s32 dataSize) {
     record->callback = callback;
@@ -347,9 +347,9 @@ void InitPadTriggerPopupRecord(PadTriggerPopupRecord *record, PadTriggerPopupCal
 /**
  * @note Address: 0x800BC53C
  * @note Size: 0x60
+ * @note Match: 100%
  *
  * Appends an item and returns its index, or -1 when all 16 are in use.
- * @note Match: 100%
  */
 s32 AddPadTriggerPopupItem(PadTriggerPopupRecord *record, s32 id, char *text, s32 flags) {
     u32 count = record->itemCount;
@@ -377,12 +377,12 @@ s32 AddPadTriggerPopupItem(PadTriggerPopupRecord *record, s32 id, char *text, s3
 /**
  * @note Address: 0x800BC450
  * @note Size: 0xEC
+ * @note Match: 100%
  *
  * Changes item `index`'s flags: 0x20000000 clears disabled and hidden,
  * 0x80000000 clears 0x2, 0x40000000 clears highlighted, and the low bits
  * 0x1/0x2/0x4/0x8 set the same item flags. Recounts visibleCount. Returns
  * FALSE if `index` is out of range.
- * @note Match: 100%
  */
 BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 flagBits) {
     s32 count = record->itemCount;
@@ -424,6 +424,7 @@ BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 f
 /**
  * @note Address: 0x800BC168
  * @note Size: 0x2E8
+ * @note Match: 100%
  *
  * One frame of a popup: opens or closes it (clearing the opening bits once
  * fully open, and setting flags bit 0x10 once fully closed), then, once it
@@ -432,7 +433,6 @@ BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 f
  * confirm (0x100), playing the matching UI sound. Input is only taken
  * while neither flags bit 0x8000 (answered) nor 0x1000 is set; retail's
  * `beq; b` there is a switch on those bits.
- * @note Match: 100%
  */
 void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32 dt) {
     s32 sound;
@@ -567,10 +567,10 @@ void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s32 x, s32 y, s32
 /**
  * @note Address: 0x800BC10C
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Reports the confirmed item's id (or -1 if cancelled) once the popup has
  * been answered and isn't closing.
- * @note Match: 100%
  */
 BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result) {
     u16 flags;

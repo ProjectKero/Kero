@@ -157,6 +157,7 @@ static inline f32 DistSqXZ(Vec *a, Vec *b) {
 /**
  * @note Address: 0x8008E708
  * @note Size: 0x2B8
+ * @note Match: 100%
  *
  * The launch pad waiting step (state 0). When the level player is below the
  * launch pad, not in state 0x80, in an airborne pose (9 to 0x15) and within
@@ -165,7 +166,6 @@ static inline f32 DistSqXZ(Vec *a, Vec *b) {
  * (SetMovementPose 8, anim 4 at time 0x2D4), the aim is built from the
  * yaw and pitch, the player is put just under the launch pad along it, and the
  * state becomes 1. Returns 1.
- * @note Match: 100%
  */
 static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     Actor *player = g_levelData->player;
@@ -234,6 +234,7 @@ static inline void PopLaunchPadPartsBelow(LaunchPadExtraData *ctx, Actor *held) 
 /**
  * @note Address: 0x8008E380
  * @note Size: 0x388
+ * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
  *
  * The launch pad firing step (state 4). The time counts on. Once the aim is
  * done (flag 8) it waits 0.3f seconds and runs event 6. Until then
@@ -248,7 +249,6 @@ static inline void PopLaunchPadPartsBelow(LaunchPadExtraData *ctx, Actor *held) 
  * Returns 0.
  *
  * NonMatching: register numbering only (the parts cursor of the pop loop).
- * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
  */
 static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     PlainMtx44 yaw;

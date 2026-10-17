@@ -744,6 +744,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800467F4
  * @note Size: 0x298
+ * @note Match: 100%
  *
  * Steers the hub player with the stick (SteerActorWithStick) and runs
  * its idle timer. The stick counts past a deadzone of 4 per axis. `state`
@@ -759,7 +760,6 @@ void UpdateWorldHubState(s32 elapsedFrames) {
  * (SetHubCharacterPose pose 1, phase 4) for 10-15 seconds; phase 4 then closes
  * it (phase 5). Phases 1 and 5 wait until the player is back in pose 0
  * playing animation 0, then re-arm a 7.5-22.5 second wait.
- * @note Match: 100%
  */
 void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *player, SceneView *view, PadSlot *pad,
                                        f32 dt) {
@@ -879,6 +879,7 @@ static inline void StepPosedModelIdle(WorldHubState *state, f32 dt) {
 /**
  * @note Address: 0x800464E8
  * @note Size: 0x30C
+ * @note Match: 100%
  *
  * World hub phase 0, walking around. The first frame sets up the three
  * idle timers (player: models[0], spare: models[1], posed: models[2]).
@@ -892,7 +893,6 @@ static inline void StepPosedModelIdle(WorldHubState *state, f32 dt) {
  * seconds. A starts the event of the model the player points at, and
  * ends both characters' idle poses.
  *
- * @note Match: 100%
  */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -956,6 +956,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800463D4
  * @note Size: 0x114
+ * @note Match: 100%
  *
  * World hub phase 1, the hint menu: the first frame opens help popup
  * kind 7 (four lines) with pad repeat. Every frame the player stands
@@ -964,7 +965,6 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
  * phase 3 (UpdateCourseSelectHintCategoryBrowser), and any other line
  * returns to phase 0, first starting the course's hazard sound event
  * with the chosen line.
- * @note Match: 100%
  */
 s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -1155,6 +1155,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
 /**
  * @note Address: 0x80045F50
  * @note Size: 0x1F0
+ * @note Match: 100%
  *
  * Toggles FUV object `id` in the save slot's shown-objects mask. Objects
  * 0x1A-0x1C are textures swapped onto the state's cached message texture
@@ -1162,7 +1163,6 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
  * g_actorTable[0x32]) whose hidden flag follows its bit.
  * Switching an object on also switches off every object its
  * g_fuvConflicts entry lists.
- * @note Match: 100%
  */
 void ToggleFuvObject(WorldHubState *state, s32 id) {
     u64 bit = (u64) 1 << id;
@@ -1355,6 +1355,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
 /**
  * @note Address: 0x800459BC
  * @note Size: 0x3E0
+ * @note Match: 100%
  *
  * World hub phases 5 (pick a world: tilt in) and 6 (cancel: tilt back).
  * `orientationBlend` runs 0..1 and, Hermite-eased, slerps the camera
@@ -1373,7 +1374,6 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
  * the blend back to 0, then returns phase 0.
  *
  * Past half-way, the texture binding field0x4C fades in.
- * @note Match: 100%
  */
 s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     SceneView *view = &g_scene->views[0];
@@ -1486,13 +1486,13 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8004588C
  * @note Size: 0x130
+ * @note Match: 100%
  *
  * Turns the planet carousel (render slot 2's node) `blend` of the way
  * from world `from` to world `to`, eased: the node faces
  * (sin a, 0, cos a) for an angle between the two worlds'
  * g_worldHubCarouselAngles, taking the short way between the last world
  * (4) and the first (slot 5 repeats world 0 a full turn on).
- * @note Match: 100%
  */
 void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
     Actor *planet = g_actorTable[2];
@@ -1527,6 +1527,7 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
 /**
  * @note Address: 0x800451D4
  * @note Size: 0x6B8
+ * @note Match: 100%
  *
  * World hub phase 7, picking a world and course. The first frame opens
  * the name widget. Holding X only raises the help overlay.
@@ -1541,7 +1542,6 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
  * up/down move the cursor, wrapping; left/right start turning to the
  * next/previous world (wrapping over five), which also refreshes the
  * widget. Moves play 0x177.
- * @note Match: 100%
  */
 s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     WorldHubWorld *world;
@@ -1661,9 +1661,9 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800451CC
  * @note Size: 0x8
+ * @note Match: 100%
  *
  * World hub phase 8: stays in phase 8 (something else moves the hub on).
- * @note Match: 100%
  */
 s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
@@ -1741,6 +1741,7 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80044B74
  * @note Size: 0x3C8
+ * @note Match: 100%
  *
  * World hub phase 11, entered from the idle phase while the save slot has
  * a notice pending: shows the "New BottleCap!" popup for
@@ -1748,7 +1749,6 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
  * `pendingUnlocks`, and "Got a new clip!" for `clipNotice`, one popup at a
  * time; confirming one clears its flag. Returns to the idle phase once
  * none is left.
- * @note Match: 100%
  */
 s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -2153,6 +2153,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
 /**
  * @note Address: 0x80043EB4
  * @note Size: 0xE8
+ * @note Match: 100%
  *
  * World hub phase 9, entered by PlayWorldHubMovie: plays movie
  * `movieIndex` (one of Champion mode's cutscenes, started by the hub's
@@ -2160,7 +2161,6 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
  * pressed on a movie already watched, closes it, frees the subtitles,
  * marks the movie watched in the save slot and returns to the phase the
  * hub came from.
- * @note Match: 100%
  */
 s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
     UpdateMovieState(state->movie, dt);

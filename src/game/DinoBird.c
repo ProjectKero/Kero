@@ -408,6 +408,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
 /**
  * @note Address: 0x800494A4
  * @note Size: 0x330
+ * @note Match: 100%
  *
  * The Dino-Bird's waiting state. Once the owner's timer passes 0x834
  * ticks it starts carrying the rider (flag 2): the rider's animation 0x10, a
@@ -421,7 +422,6 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
  * handlers. Returns 0.
  *
  * Byte-identical to retail; the unit stays NonMatching with its two siblings.
- * @note Match: 100%
  */
 s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     Actor *carrier;

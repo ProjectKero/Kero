@@ -201,12 +201,12 @@ static inline u8 PickPlainGashaponPrize(void) {
 /**
  * @note Address: 0x80073070
  * @note Size: 0x4C0
+ * @note Match: 100%
  *
  * Picks the prize (0-19) a gashapon capsule holds. A first roll chooses the
  * kind: the common prizes, the rare ones or the plain ones, with the
  * common and rare shares shifting as the save's `progress` grows (below 6,
  * below 12, then beyond).
- * @note Match: 100%
  */
 u8 PickGashaponPrize(SaveSlotData *save) {
     u16 roll = MTRandom();

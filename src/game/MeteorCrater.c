@@ -50,11 +50,11 @@ DrawItemList g_scratchDrawItemList;
 /**
  * @note Address: 0x80078628
  * @note Size: 0xA0
+ * @note Match: 100%
  *
  * Makes `actor` a type-0x2D actor tied to `target`: stores itself, the
  * target, `value` and a copy of its own position in its extra data, with
  * the +0x20/+0x34/+0x38 defaults, and returns it.
- * @note Match: 100%
  */
 Actor *InitMeteorCrater(Actor *actor, Actor *target, f32 value) {
     MeteorCraterExtraData *ext;
@@ -470,12 +470,12 @@ void TickExplosion(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80077AB8
  * @note Size: 0x94
+ * @note Match: 100%
  *
  * A draw callback for a primitive: finds the owner node kept at +0x1C of
  * `node`'s extra data, takes the primitive's draw list, replaces the alpha
  * of its color `unk18` with the owner's +0xC4 float times 255, and draws
  * with it (after resetting the list). Always returns 1.
- * @note Match: 100%
  */
 BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
     Actor *owner = ((MeteorSmokeExtraData *) node->extraData)->owner;

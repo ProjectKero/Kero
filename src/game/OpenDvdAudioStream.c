@@ -12,12 +12,12 @@
 /**
  * @note Address: 0x8012EBD4
  * @note Size: 0xF0
+ * @note Match: 100%
  *
  * Opens the file `*path` (with the language suffix filled in) on the first
  * free stream buffer and resets its read state, for reading as it plays
  * (THP movies). Returns the buffer, or NULL if none is free or the open
  * fails. OpenAndReadDvdAudioStream is the read-it-all counterpart.
- * @note Match: 100%
  */
 StreamBuffer *OpenDvdAudioStream(char **path, char *mode) {
 

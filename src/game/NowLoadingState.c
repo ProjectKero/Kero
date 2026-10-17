@@ -8,11 +8,11 @@ u8 g_pendingPlayMode;
 /**
  * @note Address: 0x80022DAC
  * @note Size: 0x4
+ * @note Match: 100%
  *
  * Init for game state 1, a no-op. The state draws nothing and waits for
  * nothing: UpdateNowLoadingState routes to the queued destination on its first
  * tick.
- * @note Match: 100%
  */
 void InitNowLoadingState(void) {
 }
@@ -33,12 +33,12 @@ void ExitNowLoadingState(void) {
 /**
  * @note Address: 0x80022CBC
  * @note Size: 0xE4
+ * @note Match: 100%
  *
  * Routes to whatever was queued before entering this state: by
  * g_pendingStageIndex to the world hub (0), the save screen (7) or the
  * results (0x20-0x24), and for a course (8 and up) by g_pendingPlayMode
  * to attract mode, Stroke Play or Champion. It reads no input.
- * @note Match: 100%
  */
 void UpdateNowLoadingState(s32 elapsedFrames) {
 

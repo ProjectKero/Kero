@@ -226,6 +226,7 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
 /**
  * @note Address: 0x800685AC
  * @note Size: 0x474
+ * @note Match: 100%
  *
  * A state of the orbit ring while it turns up to speed: the ring angle
  * advances by dt * g_bubbleTowerParams[0] * (1 - the easing curve of the timer) and
@@ -237,7 +238,6 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
  * (to state 6 if flag 4 is set, otherwise to state 3 after running the
  * centre's event 2 and a sound). With nothing held it ends in state 1
  * instead once the level player has dropped below the hub.
- * @note Match: 100%
  */
 s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     PlainMtx44 base;
@@ -317,6 +317,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
 /**
  * @note Address: 0x800682EC
  * @note Size: 0x2C0
+ * @note Match: 100%
  *
  * A state of the orbit ring in which it spins about `axis` while the held
  * actor is carried round with it: the angle grows with the state's timer
@@ -324,7 +325,6 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * the ring goes to state 4). The ring, the hub, the bubbles and the spare are
  * moved by the matrix of that turn about the centre (lifted by 3.8f),
  * and so is the held actor, which takes the turned `heldPos` and `heldBasis`. Returns 1 when the state is over.
- * @note Match: 100%
  */
 s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;
@@ -387,6 +387,7 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
 /**
  * @note Address: 0x80067FB8
  * @note Size: 0x334
+ * @note Match: 100%
  *
  * StepBubbleTowerSpin's counterpart in which the spin slows to a stop: the
  * angle falls from g_bubbleTowerParams[1] to 0 over 0.2f seconds (then the
@@ -395,7 +396,6 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * relative to the centre (flat), normalised, and ResetWalkerForLaunch
  * launches it. Then the ring and the held actor are turned as in
  * StepBubbleTowerSpin. Returns 1 when the state is over.
- * @note Match: 100%
  */
 s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;

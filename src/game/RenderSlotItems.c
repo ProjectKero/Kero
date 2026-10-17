@@ -13,10 +13,10 @@
 /**
  * @note Address: 0x80058118
  * @note Size: 0x1E8
+ * @note Match: 100%
  *
  * FlushActorItems for a child whose box is wholly inside the view:
  * the same blended draw of every primitive, without per-primitive culling.
- * @note Match: 100%
  */
 void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
                                 ShapeRecord *to, AnimBlendState *anim, f32 depth) {
@@ -62,6 +62,7 @@ void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeReco
 /**
  * @note Address: 0x80057EF0
  * @note Size: 0x228
+ * @note Match: 100%
  *
  * Draws one child of a blended render-slot node (BuildAndFlushActorChildren)
  * whose box crosses a clip plane: each primitive of `from`, blended toward
@@ -70,7 +71,6 @@ void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeReco
  * scratch; a single-primitive shape is never culled). A translucent
  * primitive is queued depth-sorted at `depth`, any other drawn straight
  * away. Every drawn primitive's box widens `node`'s bounds.
- * @note Match: 100%
  */
 void FlushActorItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
                           ShapeRecord *to, AnimBlendState *anim, Vec *corners, f32 depth) {

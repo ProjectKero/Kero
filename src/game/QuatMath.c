@@ -12,11 +12,11 @@
 /**
  * @note Address: 0x80143168
  * @note Size: 0xD4
+ * @note Match: 100%
  *
  * The 3x3 rotation of the unit quaternion `q`, as QuatToMtx44's upper
  * left block.
  *
- * @note Match: 100%
  */
 void QuatToMtx33(Mtx33 dst, Quaternion *q) {
     f32 x = q->x;
@@ -47,12 +47,12 @@ void QuatToMtx33(Mtx33 dst, Quaternion *q) {
 /**
  * @note Address: 0x80142F3C
  * @note Size: 0x22C
+ * @note Match: 100%
  *
  * The quaternion of the rotation in `m` (row-vector convention, as
  * QuatToMtx44 builds), after Shoemake: from the trace when it is
  * positive, otherwise from the largest diagonal element. Retail indexes
  * the second case through the flat element array.
- * @note Match: 100%
  */
 void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
     f32 s, q[4];
@@ -170,9 +170,9 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
 /**
  * @note Address: 0x80142C0C
  * @note Size: 0xA8
+ * @note Match: 100%
  *
  * dst = a * b (dst may be either operand).
- * @note Match: 100%
  */
 void QuatMultiply(Quaternion *dst, Quaternion *a, Quaternion *b) {
     AlignedQuaternion product;

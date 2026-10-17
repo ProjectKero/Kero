@@ -783,6 +783,7 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6D94
  * @note Size: 0x24C
+ * @note Match: 100%
  *
  * Tests whether the point `pos`, padded by `threshold`, touches `node`.
  * Fills the shared segment record (self, threshold, the segment from
@@ -800,7 +801,6 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
  *   - 2 (sphere): `|node->pos - pos|^2 < (radius * node->scale.x +
  *     threshold)^2`, with `radius` the node's shape's.
  *   - 3 (capsule): `TestSegmentVsCapsuleNode((SweepQueryContext *) record, node)`.
- * @note Match: 100%
  */
 s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
     Actor *n = (Actor *) node;

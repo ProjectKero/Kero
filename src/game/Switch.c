@@ -62,6 +62,7 @@ Actor *InitSwitch(Actor *owner, Actor *partner) {
 /**
  * @note Address: 0x80087C80
  * @note Size: 0x340
+ * @note Match: 100%
  *
  * Per-frame update of a Switch (code 0x37), which stops the frog that lands
  * on it and rewards it. State 1 presses the switch down (and the rod on it) by 0.15f units over that many
@@ -72,7 +73,6 @@ Actor *InitSwitch(Actor *owner, Actor *partner) {
  * waits for that event, then runs event 2, gives the rod its value, turns
  * the rod to face along the ground and lets go of it (AbandonGroundMovement), state 4.
  * State 4 waits for the level player to be gone and resets to 0.
- * @note Match: 100%
  */
 void TickSwitch(Scene *scene, Actor *actor) {
     SwitchExtraData *extra = actor->extraData;

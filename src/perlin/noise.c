@@ -97,12 +97,12 @@ void SeedRandomState(u32 seed) {
 /**
  * @note Address: 0x80137520
  * @note Size: 0xA0
+ * @note Match: 100%
  *
  * 1D sibling of noise2 above: Ken Perlin noise1 over the same
  * permutation table, but its own separate per-lattice-point gradient
  * table (g_noiseGradient3, only the 4th of its 4 float columns read here).
  *
- * @note Match: 100%
  */
 f32 noise1(f32 x) {
     f32 bias = 4096.0f;

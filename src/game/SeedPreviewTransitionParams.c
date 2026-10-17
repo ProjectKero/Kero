@@ -8,6 +8,12 @@
 /**
  * @note Address: 0x800767B8
  * @note Size: 0x1DC
+ * @note Match: 100%
+ * own `bge`-range compare tree) plus courseIndex-computation placement
+ * closed the dispatch-shape and most scheduling gaps found on first
+ * landing (was 80.12%). 15/121 insns remain: a register-role swap
+ * (r0 vs r4) inside the mode-5/6 block's own mod-21 computation,
+ * confirmed a pure tiebreak after 3 statement-order permutations.
  *
  * Randomly seeds g_levelTransitionParams for a preview/practice roll,
  * shaped by `mode`:
@@ -24,12 +30,6 @@
  *
  * Only confirmed caller: OpRequestScorecardTransition.
  *
- * @note Match: 100%
- * own `bge`-range compare tree) plus courseIndex-computation placement
- * closed the dispatch-shape and most scheduling gaps found on first
- * landing (was 80.12%). 15/121 insns remain: a register-role swap
- * (r0 vs r4) inside the mode-5/6 block's own mod-21 computation,
- * confirmed a pure tiebreak after 3 statement-order permutations.
  */
 void SeedPreviewTransitionParams(s32 mode) {
     switch (mode) {

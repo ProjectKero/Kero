@@ -6137,13 +6137,13 @@ s32 GetSweepPathApexPoint(Actor *a, Vec *dest) {
 /**
  * @note Address: 0x800114F4
  * @note Size: 0xA4
+ * @note Match: 100%
  *
  * Puts `anim` back `rank` snapshots (at most one per eight sweep path
  * points it has covered): saves its current pose as the level's
  * fallbackSnapshot, rewinds the snapshot ring, and restores the pose it
  * gives back, marking the extra data with flag 0x80. The path cursor is
  * read into a u32 so the shift stays unsigned (srwi, as retail).
- * @note Match: 100%
  */
 void RewindActorSnapshot(Actor *anim, s32 rank) {
     RenderSlotExtraData *extraData = anim->extraData;

@@ -115,12 +115,12 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
 /**
  * @note Address: 0x800742EC
  * @note Size: 0x25C
+ * @note Match: 100%
  *
  * Per-frame update of a Target (code 0x2A). State 0 waits for a frog to
  * land in it (TickTargetIdle), 1 pulls the carried actor in while a timer runs, 2 lets the player go and starts the
  * actor's event, 3 waits for that event and for the player to be gone and 4
  * puts the carried actor back.
- * @note Match: 100%
  */
 void TickTarget(Scene *scene, Actor *actor) {
     TargetExtraData *extra = (TargetExtraData *) actor->extraData;

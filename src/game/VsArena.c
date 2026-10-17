@@ -1296,6 +1296,8 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
  * @note Match: 99.92% (fuzzy) 33 (objcmp) 33 (rawdiff) equivalent
+ * @note Match: 99.83% (fuzzy)
+ * Residual: volatile-register choices in the item pick and remove paths.
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview
@@ -1310,8 +1312,6 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
  * "Done" prompt; once the last player is done it moves on to
  * GAME_STATE_PLANET_SELECT. Widget targets set here animate the cursors and
  * the item icons flying between the grid and the picked row.
- * @note Match: 99.83% (fuzzy)
- * Residual: volatile-register choices in the item pick and remove paths.
  */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     s32 catchUpIndex;

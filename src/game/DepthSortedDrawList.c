@@ -4,9 +4,9 @@
 /**
  * @note Address: 0x8012E0F8
  * @note Size: 0x3E4
+ * @note Match: 100%
  *
  * MWCC inlines the recursion three levels deep.
- * @note Match: 100%
  */
 void InsertDepthSortedDraw(DepthSortedDraw *root, DepthSortedDraw *draw) {
     if (draw->depth <= root->depth) {
@@ -27,9 +27,9 @@ void InsertDepthSortedDraw(DepthSortedDraw *root, DepthSortedDraw *draw) {
 /**
  * @note Address: 0x8012E088
  * @note Size: 0x70
+ * @note Match: 100%
  *
  * AddDepthSortedDrawDepthFirst with no vertex buffer.
- * @note Match: 100%
  */
 void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, void *owner, void *item) {
     DepthSortedDraw *draw = &list->entries[list->count++];
@@ -50,9 +50,9 @@ void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, void *ow
 /**
  * @note Address: 0x8012E018
  * @note Size: 0x70
+ * @note Match: 100%
  *
  * Appends a draw to `list`'s entry array and links it into the depth tree.
- * @note Match: 100%
  */
 void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, void *vertices, f32 depth) {
     DepthSortedDraw *draw = &list->entries[list->count++];
@@ -73,9 +73,9 @@ void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, void
 /**
  * @note Address: 0x8012DFA8
  * @note Size: 0x70
+ * @note Match: 100%
  *
  * AddDepthSortedDraw with the depth passed first.
- * @note Match: 100%
  */
 void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, void *owner, void *item, void *vertices) {
     DepthSortedDraw *draw = &list->entries[list->count++];

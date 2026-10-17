@@ -334,6 +334,7 @@ void StopFadeAndDisable(void *actor) {
 /**
  * @note Address: 0x80032A60
  * @note Size: 0x44
+ * @note Match: 100%
  *
  * Reaches into `actor`'s own +0x74 substruct and writes: `kind` to
  * +0x5, the shared 0.0f pooled constant to +0x8, `duration` to +0xC,
@@ -342,7 +343,6 @@ void StopFadeAndDisable(void *actor) {
  * case +0x14 is left untouched instead of being overwritten with that
  * callback. Also sets bit 0x20000000 in `actor`'s own +0x10
  * flags word and always returns 1.
- * @note Match: 100%
  */
 s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) {
     ActorDrawHook callback = ((Actor *) ctx)->callback;
@@ -362,13 +362,13 @@ s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) 
 /**
  * @note Address: 0x80032930
  * @note Size: 0x130
+ * @note Match: 100%
  *
  * Starts the fade held by `node`'s state: enables the node, clears the
  * done flag, sets the mode, installs FadeTargetDrawCallback on the fade's
  * target node and `onDone` as the completion callback, then runs one step
  * of the fade with a zero frame time (finishing it at once if the timer is
  * already up). Always returns 1.
- * @note Match: 100%
  */
 s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
@@ -386,6 +386,7 @@ s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
 /**
  * @note Address: 0x80032840
  * @note Size: 0xF0
+ * @note Match: 100%
  *
  * Kind 27 of UpdateMotionNode: a timed fade of the node. Mode 1 ends up at
  * the eased progress, mode 2 at one minus it (both also kept in `amount`).
@@ -394,7 +395,6 @@ s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
  * if any, is called with the fade block.
  *
  * The empty `case 0` is what gives retail's dispatch tree.
- * @note Match: 100%
  */
 void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt) {
     MotionFade *fade = &state->u.fade;

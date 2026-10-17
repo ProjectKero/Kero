@@ -152,6 +152,7 @@ void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
 /**
  * @note Address: 0x80077274
  * @note Size: 0x3D8
+ * @note Match: 98.50% (fuzzy) 57 (objcmp) 57 (rawdiff) equivalent
  *
  * A state handler (returns 1 when the state is over) of a gadget that hands
  * the actor it holds on to the next gadget. Past 5.0f seconds the
@@ -165,7 +166,6 @@ void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
  * runs, once. Returns 0 until the handoff.
  *
  * NonMatching: retail keeps six callee-saved registers here (the tick and the actor in r26/r27, the basis pointers in r28/r29, the context in r30 and the object in r31) and ours five, so the saved-register numbering and the frame size differ.
- * @note Match: 98.50% (fuzzy) 57 (objcmp) 57 (rawdiff) equivalent
  */
 s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
     AlignedMtx44 settle;
@@ -233,6 +233,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
 /**
  * @note Address: 0x80076F48
  * @note Size: 0x2FC
+ * @note Match: 100%
  *
  * The gadget's releasing state (returns 1 when the state is over). Once the
  * state has run 3.0f seconds with an object held, the object is let
@@ -245,7 +246,6 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
  * re-orthogonalised. Returns 0 until then.
  *
  * Byte-identical to retail; the unit stays NonMatching with UpdateBlackHoleTransfer.
- * @note Match: 100%
  */
 s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
     AlignedMtx44 turn;
@@ -429,6 +429,7 @@ s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80076994
  * @note Size: 0x1B4
+ * @note Match: 100%
  *
  * Subtype 0x2F hit handler. No-op (returns 0) if g_levelData's own
  * +0x4 flags word has bits 0x820 set, or `target`'s own linked node
@@ -453,7 +454,6 @@ s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * Only confirmed caller: game/DispatchActorHit.c (subtype 0x2F dispatch).
  *
- * @note Match: 100%
  */
 s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
     BlackHoleTagExtraData *targetExtra = target->extraData;

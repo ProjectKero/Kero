@@ -190,9 +190,9 @@ void OpBitwiseAnd(KeroFiber *dest) {
 /**
  * @note Address: 0x80135F90
  * @note Size: 0x20
+ * @note Match: 100%
  *
  * Replaces the top with its logical not.
- * @note Match: 100%
  */
 void OpLogicalNot(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -256,9 +256,9 @@ void OpXor(KeroFiber *dest) {
 /**
  * @note Address: 0x80135E8C
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Pops `b` and replaces `a` below it with `a > b` (signed).
- * @note Match: 100%
  */
 void OpGreaterThan(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -272,9 +272,9 @@ void OpGreaterThan(KeroFiber *dest) {
 /**
  * @note Address: 0x80135E54
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Pops `b` and replaces `a` below it with `a >= b` (signed).
- * @note Match: 100%
  */
 void OpGreaterOrEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -288,9 +288,9 @@ void OpGreaterOrEqual(KeroFiber *dest) {
 /**
  * @note Address: 0x80135E18
  * @note Size: 0x3C
+ * @note Match: 100%
  *
  * Pops `b` and replaces `a` below it with `a < b` (signed).
- * @note Match: 100%
  */
 void OpLessThan(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -304,9 +304,9 @@ void OpLessThan(KeroFiber *dest) {
 /**
  * @note Address: 0x80135DE0
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Pops `b` and replaces `a` below it with `a <= b` (signed).
- * @note Match: 100%
  */
 void OpLessOrEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -320,9 +320,9 @@ void OpLessOrEqual(KeroFiber *dest) {
 /**
  * @note Address: 0x80135DAC
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Pops `b` and replaces `a` below it with `a == b`.
- * @note Match: 100%
  */
 void OpEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -336,9 +336,9 @@ void OpEqual(KeroFiber *dest) {
 /**
  * @note Address: 0x80135D74
  * @note Size: 0x38
+ * @note Match: 100%
  *
  * Pops `b` and replaces `a` below it with `a != b`.
- * @note Match: 100%
  */
 void OpNotEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -1350,11 +1350,11 @@ s32 StartKeroFiberAt(void *owner, s32 pc, void *arg0, void *arg1) {
 /**
  * @note Address: 0x80134BC4
  * @note Size: 0xB0
+ * @note Match: 100%
  *
  * Installs a script container, freeing the previous one. Layout: u32 entryCount,
  * u32 entryOffsets[entryCount], u32 codeCount, s16 codes[codeCount] padded to
  * 4 bytes, a u32, then the resource table. Stops every fiber.
- * @note Match: 100%
  */
 void LoadKeroScripts(KeroVM *manager, u32 *scripts) {
     s32 i;

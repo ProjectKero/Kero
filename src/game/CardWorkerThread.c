@@ -126,6 +126,7 @@ static inline s32 ReadCardFileByName(s32 channel, CARDStat *fileStat, void *buff
 /**
  * @note Address: 0x800AE8A4
  * @note Size: 0x3D0
+ * @note Match: 99.69% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * The card worker thread: waits until a job is submitted (`channel` != -1),
  * copies its channel/opcode/args, runs it, then stores its result and marks
@@ -137,7 +138,6 @@ static inline s32 ReadCardFileByName(s32 channel, CARDStat *fileStat, void *buff
  * &sectorSize trade registers).
  *
  * NonMatching: register numbering only (the job cursor and queue pointers trade r24/r26).
- * @note Match: 99.69% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  */
 void *CardWorkerThreadMain(void *arg) {
     s32 arg1;

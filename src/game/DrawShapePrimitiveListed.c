@@ -27,6 +27,7 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
 /**
  * @note Address: 0x80059F58
  * @note Size: 0x3D4
+ * @note Match: 99.22% (fuzzy) 34 (objcmp) 34 (rawdiff) equivalent
  *
  * DrawShapePrimitive without the reflection centering, for a node whose
  * extra data has a non-zero byte at +0x28: instead of binding the
@@ -35,7 +36,6 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
  * primitive's own vertices the same way, through the hook in `Actor.callback`.
  *
  * NonMatching: register numbering only (as in DrawShapePrimitive); a declaration-order sweep did not move it.
- * @note Match: 99.22% (fuzzy) 34 (objcmp) 34 (rawdiff) equivalent
  */
 void DrawShapePrimitiveListed(Actor *node, void *item) {
     ShapePrimitive *prim = item;

@@ -242,6 +242,7 @@ void SetSkyDomeVisible(SkyDome *dome, BOOL visible) {
 /**
  * @note Address: 0x8013A8BC
  * @note Size: 0x710
+ * @note Match: 99.67% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
  *
  * Builds the dome's mesh into two fresh heap buffers, tracking an
  * axis-aligned bounding box for each part:
@@ -267,7 +268,6 @@ void SetSkyDomeVisible(SkyDome *dome, BOOL visible) {
  *
  * Asm: it writes a GQR (GQR6), a special-purpose register that C cannot
  * reach.
- * @note Match: 99.67% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
  */
 BOOL GenerateDomeConeMesh(SkyDome *dome) {
     u16 *idx;

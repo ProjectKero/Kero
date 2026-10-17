@@ -887,12 +887,12 @@ void StartBootFinalLoadFade(void) {
 /**
  * @note Address: 0x80024858
  * @note Size: 0x348
+ * @note Match: 100%
  *
  * Front-end phase 0: the boot loading screens. Three rounds of: fade in,
  * hold for waits[cursor] seconds (Start skips once a save is loaded),
  * fade out, then fade back in for the next round; after the ninth step it
  * hands over to the title screen.
- * @note Match: 100%
  */
 s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     f32 waits[3] = {5.0f, 5.0f, 5.0f};
@@ -1085,12 +1085,12 @@ static inline void StepRowHighlights(FrontEndState *menuState, s32 count, f32 st
 /**
  * @note Address: 0x800245C4
  * @note Size: 0x1C4
+ * @note Match: 100%
  *
  * The main menu: B jumps straight to the title screen, A picks the
  * highlighted item (the first two load a save slot, the third opens the
  * options), up and down move the cursor, and each item's highlight eases
  * toward the cursor. See game/FrontEndState.h for how it is reached.
- * @note Match: 100%
  */
 s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds) {
 
@@ -1248,6 +1248,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
 /**
  * @note Address: 0x8002420C
  * @note Size: 0x1E0
+ * @note Match: 100%
  *
  * Phase 8: the Options-menu-reachable "change language" screen - confirmed
  * via disasm to embed ANOTHER instance of the exact same
@@ -1263,7 +1264,6 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * phase 7 (the shared idle/entry phase). The `initialized` field doubles as
  * the phase-8-local sub-state (0=first entry, 1=selecting, 2=applying);
  * dispatch on it is an if/else-if chain with one shared `return -1`.
- * @note Match: 100%
  */
 s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     u8 codes[2] = {1, 2};
@@ -1302,6 +1302,7 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
 /**
  * @note Address: 0x80023A8C
  * @note Size: 0x780
+ * @note Match: 100%
  *
  * The sound options menu: B restores the saved settings and leaves (back
  * to Hole Preview when it came from there), A saves the edited ones, up
@@ -1309,7 +1310,6 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
  * (stereo/mono, BGM and SE volume, vibration, controller layout) with
  * live previews. Every frame the rows' and choices' highlights ease
  * toward their targets and the cursor blink advances.
- * @note Match: 100%
  */
 s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds) {
 
@@ -1800,6 +1800,7 @@ static void StepHighlight(f32 *scale, BOOL on, f32 step) {
 /**
  * @note Address: 0x80022DEC
  * @note Size: 0x718
+ * @note Match: 100%
  *
  * Draws the sound options menu (input: UpdateSoundOptionsMenu): the
  * gradient and scrolling tiled background, the five row boxes with the
@@ -1808,7 +1809,6 @@ static void StepHighlight(f32 *scale, BOOL on, f32 step) {
  * selected/unselected pair), and then either the chosen controller
  * type's six button icons (cursor on row 4) or the row's help text in
  * the current language.
- * @note Match: 100%
  */
 void DrawSoundOptionsMenu(FrontEndState *menuState) {
     s32 i;

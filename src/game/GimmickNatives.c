@@ -172,9 +172,9 @@ void OpInitFly(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002F250
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Returns the fly stack[-1]'s kind (GetFlyKind).
- * @note Match: 100%
  */
 void OpGetFlyKind(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -254,9 +254,9 @@ static inline Actor *FindNthChildOfType(Actor *parent, s32 type, s32 wantedIndex
 /**
  * @note Address: 0x8002F16C
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Returns IsSpiderwebPicked for the stack[-1] actor.
- * @note Match: 100%
  */
 void OpIsSpiderwebPicked(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1753,9 +1753,9 @@ void OpSetMysterySpacePrize(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D5C8
  * @note Size: 0x34
+ * @note Match: 100%
  *
  * Returns the stack[-1] mystery space's kind.
- * @note Match: 100%
  */
 void OpGetMysterySpaceKind(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -3779,9 +3779,9 @@ void OpSwappedToInvokeSoundFnWithCriticalSection(KeroFiber *dest, void *stackRaw
 /**
  * @note Address: 0x8002B4F8
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Sets the volume of sound-effect voice stack[-2] to stack[-1].
- * @note Match: 100%
  */
 void OpSetSfxVolume(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -3791,9 +3791,9 @@ void OpSetSfxVolume(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B4D0
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Sets the panning of sound-effect voice stack[-2] to stack[-1].
- * @note Match: 100%
  */
 void OpSetSfxPanning(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -3803,9 +3803,9 @@ void OpSetSfxPanning(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B4A8
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Sets the surround panning of sound-effect voice stack[-2] to stack[-1].
- * @note Match: 100%
  */
 void OpSetSfxSurroundPanning(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -3815,9 +3815,9 @@ void OpSetSfxSurroundPanning(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B480
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Sets the pitch bend of sound-effect voice stack[-2] to stack[-1].
- * @note Match: 100%
  */
 void OpSetSfxPitchBend(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -3827,9 +3827,9 @@ void OpSetSfxPitchBend(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B458
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Sets the modulation of sound-effect voice stack[-2] to stack[-1].
- * @note Match: 100%
  */
 void OpSetSfxModulation(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -3839,9 +3839,9 @@ void OpSetSfxModulation(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B430
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Sets the reverb of sound-effect voice stack[-2] to stack[-1].
- * @note Match: 100%
  */
 void OpSetSfxReverb(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -3851,9 +3851,9 @@ void OpSetSfxReverb(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B408
  * @note Size: 0x28
+ * @note Match: 100%
  *
  * Sets the chorus of sound-effect voice stack[-2] to stack[-1].
- * @note Match: 100%
  */
 void OpSetSfxChorus(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -4922,9 +4922,9 @@ void OpSetStrokePlayThrowKind(KeroFiber *unused, void *ctx) {
 /**
  * @note Address: 0x8002A38C
  * @note Size: 0x30
+ * @note Match: 100%
  *
  * Returns the pending stroke-play throw kind (GetStrokePlayThrowKind).
- * @note Match: 100%
  */
 void OpGetStrokePlayThrowKind(KeroFiber *dest, void *stack) {
     dest->result = GetStrokePlayThrowKind();
