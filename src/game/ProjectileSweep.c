@@ -567,7 +567,8 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
  * back to the world with toWorld) for the others.
  *
  * NonMatching: register numbering (retail's saved registers run query, node,
- * path, count from r28; this has count in r28).
+ * path, count from r28; this has count in r28). No single move of the
+ * leading declarations changes it.
  */
 s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     Vec corners[8];
@@ -685,8 +686,12 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
  * that NodeTouchesSweepPath says the path touches is moved onto `sweep->touchedNodes`
  * and marked.
  *
- * NonMatching: register numbering (retail's loop and frame setup use r4/r7
- * where this uses r5/r8, and a different float register for zero).
+ * Passing `count - first` straight to NodeTouchesSweepPath (not updating
+ * `count`) gives retail's registers for the node walk.
+ *
+ * NonMatching: in the inlined BuildSweepQueryToLocal retail reads some axis
+ * elements through `dir` and a fresh g_sweepQuery base where this reads all
+ * of them through the saved base, which shifts that block's schedule.
  */
 s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
     Vec *dir = (Vec *) g_sweepQuery.axes[2];
@@ -746,10 +751,9 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
     if (CollectSweepQueryNodes(&g_sweepQuery)) {
         BuildSweepQueryToLocal(&g_sweepQuery, 0.0f, 1.0f);
 
-        count -= first;
         node = g_sweepQuery.hits;
         while (node != NULL) {
-            if (NodeTouchesSweepPath(&g_sweepQuery, node, start, count)) {
+            if (NodeTouchesSweepPath(&g_sweepQuery, node, start, count - first)) {
                 Actor *next = node->listNext;
 
                 node->listNext = sweep->touchedNodes;
@@ -765,6 +769,25 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
     return 0;
 }
 
+/* |v|^2, PSVECSquareMag's sequence */
+static inline f32 SquareMagVec(register Vec *v) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 xy;
+    register f32 z;
+
+    asm {
+        psq_l   xy, 0(v), 0, 0
+        psq_l   z, 8(v), 1, 0
+        ps_mul  xy, xy, xy
+        ps_madd z, z, z, xy
+        ps_sum0 xy, z, xy, xy
+    }
+    return xy;
+#else // clang-format on
+    return C_VECSquareMag(v);
+#endif
+}
+
 /**
  * @note Address: 0x800403BC
  * @note Size: 0x288
@@ -776,9 +799,8 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
  * That point is then rejected if all the vertices lie on one side of it along
  * some axis, and otherwise checked against every edge: it must not be on the
  * outer side of any edge that is long enough to have one.
- *
- * NonMatching: in the edge loop retail loads the edge before the offset to
- * the hit point and reloads the cross product for its second dot product.
+ * The edge's squared length uses PSVECSquareMag's sequence (one load per
+ * half), not DotVec, which is why it gets its own helper.
  */
 s32 SegmentHitsPolygon(Segment *segment, s32 count, Vec *vertices, Vec *normal) {
     f32 facing;
@@ -838,16 +860,16 @@ s32 SegmentHitsPolygon(Segment *segment, s32 count, Vec *vertices, Vec *normal) 
 
     last = vertices + (count - 1);
     for (i = 0; i < count; i++, vertices++) {
-        Vec toHit;
         Vec edge;
+        Vec toHit;
         Vec cross;
 
         prev = last;
         last = vertices;
-        SubVec(&toHit, &segment->hit, prev);
         SubVec(&edge, vertices, prev);
-        CrossVec(&toHit, &edge, &cross);
-        if (!(DotVec(&cross, &cross) < 1e-07f)) {
+        SubVec(&toHit, &segment->hit, prev);
+        CrossVec(&edge, &toHit, &cross);
+        if (!(SquareMagVec(&cross) < 1e-07f)) {
             if (DotVec(&cross, normal) < -1e-07f) {
                 return 0;
             }

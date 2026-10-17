@@ -734,8 +734,9 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
  * recursively, and the node's box shrinks to its children's. Returns FALSE
  * when the pool runs out.
  *
- * NonMatching: register numbering only (the octant sort's cursors and the
- * split loop's pointers).
+ * NonMatching: LerpF32 (include/game/Octree.h) multiplies t by (b - a)
+ * where retail multiplies (b - a) by t; with its body as
+ * `f32 d = b - a; return d * t + a;` this function is register-equivalent.
  */
 BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                               OctreeBuildQuad *quads, OctreeVertex *vertices) {
@@ -1011,7 +1012,9 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
  * nodePool built recursively, and the node's box shrinks to its children's
  * and its slotMask gathers theirs. Returns FALSE when the pool runs out.
  *
- * NonMatching: register numbering only (the octant sort).
+ * NonMatching: LerpF32 (include/game/Octree.h) multiplies t by (b - a)
+ * where retail multiplies (b - a) by t; with its body as
+ * `f32 d = b - a; return d * t + a;` this function is register-equivalent.
  */
 BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                      OctreeBuildQuad *quads) {
@@ -1136,7 +1139,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
                 return FALSE;
             }
             node->slotMask |= child->slotMask;
-            if (child->min.x < min.x) {
+            if (min.x > child->min.x) {
                 min.x = child->min.x;
             }
             if (min.y > child->min.y) {

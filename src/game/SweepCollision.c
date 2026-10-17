@@ -344,7 +344,10 @@ static inline s32 TestCornersAgainstBounds(Actor *node, Vec *corners, Vec *min, 
  * {0, ny, 0, d}, if it does so heading into the plane's front face.
  * `plane` is filled with that plane. */
 static inline s32 CrossesCapPlane(Plane *plane, f32 ny, f32 d, Vec *delta, Vec *start, Vec *hit) {
-    MakeCapPlane(plane, ny, d);
+    plane->d = d;
+    plane->normal.y = ny;
+    plane->normal.x = kSegmentIntersectZero;
+    plane->normal.z = kSegmentIntersectZero;
     return CrossesPlane(plane, delta, start, hit);
 }
 
@@ -378,8 +381,8 @@ static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *fa
         axisB = g_planeAxisPairs[axis * 2 + 0];
         axisA = g_planeAxisPairs[axis * 2 + 1];
     } else {
-        axisA = g_planeAxisPairs[axis * 2 + 0];
         axisB = g_planeAxisPairs[axis * 2 + 1];
+        axisA = g_planeAxisPairs[axis * 2 + 0];
     }
 
     if (PointInsideFace(vertices, face, count, axisA, axisB, &proj)) {
@@ -783,7 +786,6 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6D94
  * @note Size: 0x24C
- * @note Match: 100%
  *
  * Tests whether the point `pos`, padded by `threshold`, touches `node`.
  * Fills the shared segment record (self, threshold, the segment from
@@ -801,6 +803,7 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
  *   - 2 (sphere): `|node->pos - pos|^2 < (radius * node->scale.x +
  *     threshold)^2`, with `radius` the node's shape's.
  *   - 3 (capsule): `TestSegmentVsCapsuleNode((SweepQueryContext *) record, node)`.
+ * @note Match: 100%
  */
 s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
     Actor *n = (Actor *) node;
@@ -890,7 +893,8 @@ s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
  * (SegmentHitsFace); a hit makes `node` the record's winner. Returns
  * whether any face was hit.
  *
- * NonMatching: register allocation, and ours saves one more GPR.
+ * Equivalent: only float register numbers differ. Initializing `hit` in the
+ * loop header after `i` is what gives retail's integer registers.
  */
 s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shape) {
     AlignedMtx44 mtx;
@@ -916,8 +920,7 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
     faceNormal = vertices + shape->faceMesh.vertexCount;
     face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
 
-    hit = 0;
-    for (i = 0; i < shape->faceMesh.faceCount; i++) {
+    for (i = 0, hit = 0; i < shape->faceMesh.faceCount; i++) {
         if (SegmentHitsFace(rec, vertices, face, faceNormal)) {
             rec->winnerNode = node;
             hit = 1;
@@ -972,8 +975,12 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
  *
  * The Y bounds of the final containment test are inclusive.
  *
- * NonMatching: retail loads the end point's height before the threshold,
- * and the floating-point temporaries are numbered differently.
+ * Filling the plane's `d` first in CrossesCapPlane and naming the end
+ * height bring the float registers closest to retail's.
+ *
+ * NonMatching: retail still stores the plane fields in x, y, z, d order
+ * while loading 1.0f before the negated height, and numbers the cap hit's
+ * x/z loads the other way round.
  */
 s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     Actor *n = (Actor *) node;
@@ -984,13 +991,15 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     Vec hit;
     Vec delta;
     Plane plane;
+    f32 endY;
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
     TransformPoints(mtx.m, rec->transformedPoints, rec->srcPoints, 2);
 
+    endY = rec->transformedPoints[1].y;
     threshold = rec->threshold;
-    if (((rec->transformedPoints[1].y - threshold) > n->extentMax.y - kCapBandSlack && (rec->transformedPoints[0].y - threshold) > n->extentMax.y - kCapBandSlack) ||
-        ((rec->transformedPoints[1].y + threshold) < n->extentMin.y && (rec->transformedPoints[0].y + threshold) < n->extentMin.y)) {
+    if (((endY - threshold) > n->extentMax.y - kCapBandSlack && (rec->transformedPoints[0].y - threshold) > n->extentMax.y - kCapBandSlack) ||
+        ((endY + threshold) < n->extentMin.y && (rec->transformedPoints[0].y + threshold) < n->extentMin.y)) {
         return 0;
     }
 
@@ -2071,7 +2080,8 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
  *
  * NonMatching: the saved floating-point registers are assigned in a
  * different order (retail keeps the distance in f31 and the threshold in
- * f28), which renumbers the temporaries.
+ * f28), which renumbers the temporaries. Every single move of the inner
+ * block's declarations was tried without effect.
  */
 s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     Actor *nodeSelf = (Actor *) self;
@@ -2440,9 +2450,10 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
  * `self` is never read. Sphere hits write `out` unconditionally; the plane
  * cases skip the write when `out` is NULL.
  *
- * NonMatching: retail allocates the delta and probe pairs to f4-f7 (ours
- * f3-f6), keeps the plane's 0.0f in f3 and loads the top height after
- * 1.0f.
+ * NonMatching: retail loads the top plane's 1.0f before the top height
+ * (every field fill order and helper spelling tried keeps it after), the
+ * sphere case loads the radius earlier, and TopFaceContains' cross product
+ * uses one float register higher.
  */
 s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 threshold) {
     Vec probes[2];
@@ -2472,9 +2483,9 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 t
     case 3:
         if (CrossesTopPlane(&plane, node->extentMax.y, &delta, &probes[0], out)) {
             ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
-            f32 radius = shape->radius;
             f32 x = out->x;
             f32 z = out->z;
+            f32 radius = shape->radius;
 
             x *= x;
             x += z * z;

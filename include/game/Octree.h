@@ -44,7 +44,9 @@ extern OctreeVertexDecoder g_octreeVertexDecoders[8];
 
 /* a + (b - a) * t */
 static inline f32 LerpF32(f32 a, f32 b, f32 t) {
-    return (b - a) * t + a;
+    f32 d = b - a;
+
+    return d * t + a;
 }
 
 /* Grows the box `min`..`max` to take in `p`. */
