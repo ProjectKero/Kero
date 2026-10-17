@@ -3629,7 +3629,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 99.67% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 99.40% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -3665,10 +3665,14 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
  * off entirely to UpdateSwingRotationMovementState, returning 1.
  *
  * NonMatching: FPR numbering only (farg0 and the cross-product
- * temporaries).
+ * temporaries). The `rotX` copy and the `markerAngle` local are artificial
+ * register-allocator perturbations: raw diffs fall from 15 to 6 while the
+ * fuzzy score drops (99.67% to 99.40%); the fuzzy score is a heuristic.
  */
 s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
     s32 flags;
+    f32 rotX;
+    f32 markerAngle;
     GroundProbe probe;
 
     probe.pos = actor->pos;
@@ -3685,8 +3689,9 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
                 CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                 NormalizeVec3(&actor->rot[0]);
             } else {
+                rotX = actor->rot[2].x;
                 if ((obj->pose == 0x17) && (obj->flags & 0x10)) {
-                    actor->rot[2].x = -actor->rot[2].x;
+                    actor->rot[2].x = -rotX;
                     actor->rot[2].z = -actor->rot[2].z;
                 }
                 CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
@@ -3739,7 +3744,8 @@ steered:
 
                 dur = MTRandomFloat();
                 marker = obj->sweep;
-                marker->angle = -1.0471976f;
+                markerAngle = -1.0471976f;
+                marker->angle = markerAngle;
                 marker->speed = CalcProjectileSpeed(2.0f + dur, -1.0471976f, obj->scale);
                 marker->anchor = obj->unkF8;
                 marker->origin = actor->pos;
