@@ -200,10 +200,7 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
  * it; animation 0 then returns it to pose 0. Each animation shows its
  * own face texture, and the root motion moves the character along its
  * facing direction.
- *
- * NonMatching: register numbering only (`frame` and the model pointer
- * swap r28/r29).
- * @note Match: 99.70% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  */
 void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     s32 frame;
@@ -253,7 +250,12 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
             frame = 1;
             break;
         }
-        SetFaceFrame(extra, frame);
+        {
+            ParsedBlobHeader *link = extra->link;
+            DrawItemList *face = GetTextureCacheSlot(g_renderState.texBindingCache, link->recordTable[5]->firstPrimitive.textureId);
+
+            face->items->unk8 = frame + link->firstTexIndex;
+        }
         AdvanceAnimTimerAndEvaluate(actor, dt);
         ScaleAddVec(&actor->pos, &actor->rot[2], extra->rootDelta.y, &actor->pos);
         break;
