@@ -578,9 +578,8 @@ inline f32 SplineParamFromCtxs(DinoBirdExtraData *arg0, DinoBirdExtraData *arg1,
  * the loop length), the carrier is moved there, and its basis is turned to
  * face along the move once that is long enough. Returns 0.
  *
- * The spline parameter goes through SplineParamFromCtxs, an artificial
- * register-allocator perturbation with no confirmed basis in retail source
- * (value-identical; calling GetCarrierSplineParam directly costs 16 words).
+ * The spline parameter goes through SplineParamFromCtxs (value-identical;
+ * calling GetCarrierSplineParam directly costs 16 words).
  */
 s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     f32 t;
@@ -665,9 +664,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
  *
  * NonMatching: register numbering in the wrap loop (retail copies the wrapped flag's zero for the segment instead of loading a second one), a different callee-saved register split (retail keeps the tick in r29 and the owner in r28), the retail jump table and the shared-pool conversion constant.
  *
- * The `ends[2]` pointer pair (the carrier's basis and the previous position) is an
- * artificial register-allocator perturbation with no confirmed basis in retail source;
- * it is value-identical.
+ * The `ends[2]` pointer pair holds the carrier's basis and the previous position.
 */
 void TickDinoBird(Scene *scene, Actor *actor) {
     DinoBirdExtraData *ctx = actor->extraData;

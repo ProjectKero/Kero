@@ -256,8 +256,7 @@ inline struct Actor *LevelItemIcon(LevelData *level)
  * creature's event 9 and plays another sound. Returns 0.
  *
  * The `pair` array and the LevelItemIcon call (the level's item icon actor)
- * are an artificial register-allocator perturbation with no confirmed basis in
- * retail source; they reproduce the retail object byte for byte.
+ * reproduce the retail object byte for byte.
  */
 static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state)
 {

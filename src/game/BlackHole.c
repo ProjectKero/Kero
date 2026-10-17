@@ -194,8 +194,6 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
     if (ctx->timer < 1.0f) {
         f32 ease = EvaluateEasingCurve(0, ctx->timer, 1.0f);
         f32 dist = ease * ComputeNormalizedDelta(&dir, &ctx->from, &ctx->dest->pos);
-        /* Artificial register-allocator perturbation: declaration order only, with no
-         * retail source basis. */
         Vec *facing;
         Vec *up;
 

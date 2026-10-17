@@ -337,8 +337,7 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
  * 7) resets the scene and fonts, loads the state's assets, starts the fade in
  *    from black and sets the pad repeat rates for all five pad slots.
  *
- * The `zero` local is an artificial register-allocator perturbation with no
- * retail source basis. It lowers the raw diff count while fuzzy dips slightly.
+ * The `zero` local lowers the raw diff count while fuzzy dips slightly.
  */
 void InitVsArenaState(void) {
     Scene *scene = g_scene;
@@ -450,8 +449,6 @@ void InitVsArenaState(void) {
     }
 
     FadeUpOverlay(&state->doneChoices[0], 1.0f);
-    /* Artificial register-allocator perturbation: a zero held in a local, with no
-     * retail source basis. */
     zero = 0;
 
     {

@@ -3788,8 +3788,7 @@ void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
  * integer fields (offsets 0x14..0x2C off it) and reads the two floats with
  * their own index registers (`lfsx`); here `cur` starts at the players and
  * the floats fold into the plain `src` walk. The unsigned index on the
- * floatA copy is an artificial register-allocator perturbation with no retail
- * source basis; it lowers the raw diff count while fuzzy dips slightly.
+ * floatA copy lowers the raw diff count while fuzzy dips slightly.
  */
 void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;

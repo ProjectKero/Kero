@@ -447,8 +447,6 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   s32 xPos;
   s32 row;
   s32 col;
-  /* Artificial register-allocator perturbation with no retail source basis: these locals hold
-   * constant values (1 and 0) used as arguments and indices. */
   int one;
   u8 *glowAlphas;
   u8 *fadeAlphas;

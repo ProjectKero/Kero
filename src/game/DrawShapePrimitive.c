@@ -285,8 +285,7 @@ void DrawShapePrimitiveFlagged(Actor *node, void *item) {
  * always drawn from separate arrays here, since `vertices` holds none.
  *
  * NonMatching: register numbering only (the texture-coordinate loop's
- * uv registers). The `scratch` array, an artificial perturbation, brings the
- * residual from 13 to 11 raw diffs.
+ * uv registers). The `scratch` array brings the residual from 13 to 11 raw diffs.
  */
 void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;

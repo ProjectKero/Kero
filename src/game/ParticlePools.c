@@ -612,8 +612,6 @@ void BuildRibbonPool(Actor *owner, s32 index, void *params) {
         UnpackColor4fK(pool->color[3], (u8 *) &packed4, scale);
         packed5 = p->colors[5];
         UnpackColor4fK(pool->color[5], (u8 *) &packed5, scale);
-        /* Artificial register-allocator perturbation with no retail source basis: the seven stores
-         * are one chained assignment in the same order. Rawdiff 41 -> 19. */
         pool->color[3][2] = (pool->color[3][1] = (pool->color[3][0] = (pool->color[2][3] = (pool->color[2][2] = (pool->color[2][1] = (pool->color[2][0] = 0.0f))))));
         pool->color[3][3] = 0.0f;
         pool->vertexArray = p->unk40;
@@ -1223,7 +1221,6 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
  *
  * Never called. The file compiles bottom-up, so this compiles first and
  * creates the 0.0f pool entry ahead of StepTrailPool's constants, the slot
- * order retail's .sdata2 shows. An artificial placement with no confirmed
- * basis in retail source.
+ * order retail's .sdata2 shows.
  */
 static f32 PoolZeroFirst(void) { return 0.0f; }

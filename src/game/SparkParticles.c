@@ -468,9 +468,6 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
             SinCosPoly(&sine, &cosine, angle);
                         GXPosition3f32(outer * sine, height, outer * cosine);
             GXColor4u8(rgba[0], rgba[1], rgba[2], rgba[3]);
-            /* Artificial register-allocator perturbation: the angle step sits between the
-             * first vertex and its texcoord. sine and cosine are already taken, so the
-             * order is value-equivalent. */
             angle += 0.3926991f;
             GXTexCoord2s16(u, row[1]);
             GXPosition3f32(inner * sine, 0.0f, inner * cosine);

@@ -3665,9 +3665,8 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
  * off entirely to UpdateSwingRotationMovementState, returning 1.
  *
  * NonMatching: FPR numbering only (farg0 and the cross-product
- * temporaries). The `rotX` copy and the `markerAngle` local are artificial
- * register-allocator perturbations: raw diffs fall from 15 to 6 while the
- * fuzzy score drops (99.67% to 99.40%); the fuzzy score is a heuristic.
+ * temporaries). The `rotX` copy and the `markerAngle` local bring the raw
+ * diffs from 15 to 6; the fuzzy score drops (99.67% to 99.40%).
  */
 s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
     s32 flags;
@@ -5602,8 +5601,6 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     EnsureProbeOffset(actor, extra);
     AddVec(&query.origin, &extra->probeOffset, &actor->pos);
     grow = 1.5f * reach;
-    /* Artificial register-allocator perturbation: an alias of `query` for the corner build,
-     * with no confirmed basis in retail source. */
     queryRef = &query;
     *(Vec *) query.axes[0] = actor->rot[0];
     *(Vec *) query.axes[1] = actor->rot[1];

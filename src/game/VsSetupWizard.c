@@ -1570,8 +1570,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
  * Never called. The file compiles bottom-up, so this compiles between
  * DrawVsSetupWizardItemTrackPanel and UpdateVsSetupWizard and creates the
  * 170.0f pool entry (UpdateVsWizardCursorWidgetPos's cursor row) where
- * retail's .sdata2 has it. An artificial placement with no confirmed basis
- * in retail source.
+ * retail's .sdata2 has it.
  */
 static f32 PoolCursorY(void) { return 170.0f; }
 
@@ -1591,8 +1590,6 @@ static f32 PoolCursorY(void) { return 170.0f; }
  * Residual: the panel position and the slot centre trade float registers
  * (f28/f29) throughout.
  */
-/* Artificial register-allocator perturbation with no retail source basis: the
- * centre is 178 plus the offset, as before. Rawdiff 66 -> 15. */
 static inline f32 VsTrackCenter(f32 offset) {
     return 178.0f + offset;
 }

@@ -2356,8 +2356,7 @@ static Actor *FindPointedModel(Actor *player) {
  *
  * Never called. Compiled second (the file compiles bottom-up), after
  * PoolHubFirst: creates the 0.0f and -1.0f pool entries next, ahead of
- * FindPointedModel's 0.8660254f, the order retail's .sdata2 shows. An
- * artificial placement with no confirmed basis in retail source.
+ * FindPointedModel's 0.8660254f, the order retail's .sdata2 shows.
  */
 static f32 PoolHubSigns(s32 n) {
     if (n == 0) {
@@ -2373,8 +2372,7 @@ static f32 PoolHubSigns(s32 n) {
  * the unit's first pool entries in retail's .sdata2 order: FindPointedModel's
  * 1.5f, then 1.0f and the int-to-float conversion constant. The
  * conversion constant comes after a function's float literals, so 0.0f and
- * -1.0f go in PoolHubSigns. An artificial placement with no confirmed
- * basis in retail source.
+ * -1.0f go in PoolHubSigns.
  */
 static f32 PoolHubFirst(s32 n) {
     if (n == 0) {

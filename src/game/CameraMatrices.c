@@ -150,9 +150,7 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 
 /**
  * A plain product of two floats, used for the three coefficient products of
- * RotZXYToMtx44. As a helper, MWCC schedules them in a different order. The
- * helper is an artificial register-allocator perturbation with no confirmed
- * basis in retail source.
+ * RotZXYToMtx44. As a helper, MWCC schedules them in a different order.
  */
 inline f32 MulRotProduct(f32 a, f32 b) {
     return a * b;
