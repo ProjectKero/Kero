@@ -2,7 +2,6 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include <string.h>
-#include <float.h>
 #include "game/Octree.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/CollectLeafNodesRecursive.h"
@@ -86,8 +85,8 @@ OctreeRoot *AllocOctreeRoot(void) {
 
     if (root != NULL) {
         memset(root, 0, sizeof(OctreeRoot));
-        SplatVec(&root->node.min, FLT_MAX);
-        SplatVec(&root->node.max, -FLT_MAX);
+        SplatVec(&root->node.min, 3.4028235e+38f);
+        SplatVec(&root->node.max, -3.4028235e+38f);
     }
     return root;
 }
@@ -146,8 +145,8 @@ void FreeOctreeRoot(OctreeRoot *root) {
 
         memset(root, 0, sizeof(OctreeRoot));
         {
-            f32 negMax = -FLT_MAX;
-            f32 max = FLT_MAX;
+            f32 negMax = -3.4028235e+38f;
+            f32 max = 3.4028235e+38f;
 
             root->node.min.x = max;
             root->node.min.y = max;
@@ -180,12 +179,12 @@ void *DecodeOctreeVertexUv0(void *dest, void *src) {
 
     d->pos = s->pos;
     d->normal = s->normal;
-    d->texCoords[2].v = 0;
-    d->texCoords[2].u = 0;
-    d->texCoords[1].v = 0;
-    d->texCoords[1].u = 0;
-    d->texCoords[0].v = 0;
-    d->texCoords[0].u = 0;
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
+    d->texCoords[1][1] = 0;
+    d->texCoords[1][0] = 0;
+    d->texCoords[0][1] = 0;
+    d->texCoords[0][0] = 0;
 
     return &s->texCoords[0];
 }
@@ -210,11 +209,11 @@ void *DecodeOctreeVertexUv1(void *dest, void *src) {
 
     d->pos = s->pos;
     d->normal = s->normal;
-    d->texCoords[0] = s->texCoords[0];
-    d->texCoords[2].v = 0;
-    d->texCoords[2].u = 0;
-    d->texCoords[1].v = 0;
-    d->texCoords[1].u = 0;
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
+    d->texCoords[1][1] = 0;
+    d->texCoords[1][0] = 0;
 
     return &s->texCoords[1];
 }
@@ -239,10 +238,10 @@ void *DecodeOctreeVertexUv2(void *dest, void *src) {
 
     d->pos = s->pos;
     d->normal = s->normal;
-    d->texCoords[0] = s->texCoords[0];
-    d->texCoords[1] = s->texCoords[1];
-    d->texCoords[2].v = 0;
-    d->texCoords[2].u = 0;
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    *(u32 *) d->texCoords[1] = *(u32 *) s->texCoords[1];
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
 
     return &s->texCoords[2];
 }
@@ -266,9 +265,9 @@ void *DecodeOctreeVertexUv3(void *dest, void *src) {
 
     d->pos = s->pos;
     d->normal = s->normal;
-    d->texCoords[0] = s->texCoords[0];
-    d->texCoords[1] = s->texCoords[1];
-    d->texCoords[2] = s->texCoords[2];
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    *(u32 *) d->texCoords[1] = *(u32 *) s->texCoords[1];
+    *(u32 *) d->texCoords[2] = *(u32 *) s->texCoords[2];
 
     return s + 1;
 }
@@ -289,14 +288,13 @@ void *DecodeOctreeVertexColorUv0(void *dest, void *src) {
     OctreePackedColorVertex *s = src;
 
     d->pos = s->pos;
-    d->normal = s->normal;
-    d->color = s->color;
-    d->texCoords[2].v = 0;
-    d->texCoords[2].u = 0;
-    d->texCoords[1].v = 0;
-    d->texCoords[1].u = 0;
-    d->texCoords[0].v = 0;
-    d->texCoords[0].u = 0;
+    *(Vec *) &d->normal = *(Vec *) &s->normal; /* the normal and the color */
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
+    d->texCoords[1][1] = 0;
+    d->texCoords[1][0] = 0;
+    d->texCoords[0][1] = 0;
+    d->texCoords[0][0] = 0;
 
     return &s->texCoords[0];
 }
@@ -318,11 +316,11 @@ void *DecodeOctreeVertexColorUv1(void *dest, void *src) {
 
     d->pos = s->pos;
     *(Vec *) &d->normal = *(Vec *) &s->normal; /* the normal and the color */
-    d->texCoords[0] = s->texCoords[0];
-    d->texCoords[2].v = 0;
-    d->texCoords[2].u = 0;
-    d->texCoords[1].v = 0;
-    d->texCoords[1].u = 0;
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
+    d->texCoords[1][1] = 0;
+    d->texCoords[1][0] = 0;
 
     return &s->texCoords[1];
 }
@@ -344,10 +342,10 @@ void *DecodeOctreeVertexColorUv2(void *dest, void *src) {
 
     d->pos = s->pos;
     *(Vec *) &d->normal = *(Vec *) &s->normal; /* the normal and the color */
-    d->texCoords[0] = s->texCoords[0];
-    d->texCoords[1] = s->texCoords[1];
-    d->texCoords[2].v = 0;
-    d->texCoords[2].u = 0;
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    *(u32 *) d->texCoords[1] = *(u32 *) s->texCoords[1];
+    d->texCoords[2][1] = 0;
+    d->texCoords[2][0] = 0;
 
     return &s->texCoords[2];
 }
@@ -369,9 +367,9 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
 
     d->pos = s->pos;
     *(Vec *) &d->normal = *(Vec *) &s->normal; /* the normal and the color */
-    d->texCoords[0] = s->texCoords[0];
-    d->texCoords[1] = s->texCoords[1];
-    d->texCoords[2] = s->texCoords[2];
+    *(u32 *) d->texCoords[0] = *(u32 *) s->texCoords[0];
+    *(u32 *) d->texCoords[1] = *(u32 *) s->texCoords[1];
+    *(u32 *) d->texCoords[2] = *(u32 *) s->texCoords[2];
 
     return s + 1;
 }
@@ -679,12 +677,12 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     u32 *remap = root->vertexRemap;
 
     node->isLeaf = triCount + quadCount;
-    node->min.x = FLT_MAX;
-    node->min.y = FLT_MAX;
-    node->min.z = FLT_MAX;
-    node->max.x = -FLT_MAX;
-    node->max.y = -FLT_MAX;
-    node->max.z = -FLT_MAX;
+    node->min.x = 3.4028235e+38f;
+    node->min.y = 3.4028235e+38f;
+    node->min.z = 3.4028235e+38f;
+    node->max.x = -3.4028235e+38f;
+    node->max.y = -3.4028235e+38f;
+    node->max.z = -3.4028235e+38f;
     if (triCount > 0) {
         node->tris = (OctreeFace *) root->facePool->count;
         for (tri = tris, i = 0; i < triCount; tri++, i++) {
@@ -736,9 +734,7 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
  * recursively, and the node's box shrinks to its children's. Returns FALSE
  * when the pool runs out.
  *
- * NonMatching: LerpF32 (include/game/Octree.h) multiplies t by (b - a)
- * where retail multiplies (b - a) by t; with its body as
- * `f32 d = b - a; return d * t + a;` this function is register-equivalent.
+ * NonMatching: register numbering only.
  */
 BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                               OctreeBuildQuad *quads, OctreeVertex *vertices) {
@@ -831,12 +827,12 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
         }
     }
 
-    min.x = FLT_MAX;
-    min.y = FLT_MAX;
-    min.z = FLT_MAX;
-    max.x = -FLT_MAX;
-    max.y = -FLT_MAX;
-    max.z = -FLT_MAX;
+    min.x = 3.4028235e+38f;
+    min.y = 3.4028235e+38f;
+    min.z = 3.4028235e+38f;
+    max.x = -3.4028235e+38f;
+    max.y = -3.4028235e+38f;
+    max.z = -3.4028235e+38f;
     tri = tris;
     quad = quads;
     for (i = 0; i < 8; i++) {
@@ -898,9 +894,13 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
  * is then built by BuildOctreeCollisionNode. Returns FALSE, leaving `node`
  * for its caller to split, when more than 255 vertices are used.
  *
- * NonMatching: register numbering, and retail starts the vertex copy's
- * pointers from a zeroed index register and zeroes the counters by copying
- * one zero register where this build loads immediates.
+ * NonMatching: retail zero-extends every face index before subtracting 1
+ * (`(u8) vertexRemap[...] - 1`, as the last two quad writes here do; making
+ * all seven so gives retail's instructions but more raw diffs while the
+ * rest differs), starts the vertex copy's pointers from an unfolded zero
+ * index (`mulli`/`slwi` of 0), and numbers registers differently. Counter
+ * spellings of the vertex loop (for, while, an earlier `i = 0`) keep the
+ * zero folded.
  */
 BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                                 OctreeBuildQuad *quads) {
@@ -944,12 +944,12 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
         return FALSE;
     }
 
-    node->min.x = FLT_MAX;
-    node->min.y = FLT_MAX;
-    node->min.z = FLT_MAX;
-    node->max.x = -FLT_MAX;
-    node->max.y = -FLT_MAX;
-    node->max.z = -FLT_MAX;
+    node->min.x = 3.4028235e+38f;
+    node->min.y = 3.4028235e+38f;
+    node->min.z = 3.4028235e+38f;
+    node->max.x = -3.4028235e+38f;
+    node->max.y = -3.4028235e+38f;
+    node->max.z = -3.4028235e+38f;
     node->vertices = (OctreeVertex *) root->vertexPool->count;
     vertices = GetIndexedElementData(root->buildVertices);
     for (i = 0; i < root->vertexRemapCount; i++) {
@@ -1014,9 +1014,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
  * nodePool built recursively, and the node's box shrinks to its children's
  * and its slotMask gathers theirs. Returns FALSE when the pool runs out.
  *
- * NonMatching: LerpF32 (include/game/Octree.h) multiplies t by (b - a)
- * where retail multiplies (b - a) by t; with its body as
- * `f32 d = b - a; return d * t + a;` this function is register-equivalent.
+ * NonMatching: register numbering only.
  */
 BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                      OctreeBuildQuad *quads) {
@@ -1115,12 +1113,12 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
         }
     }
 
-    min.x = FLT_MAX;
-    min.y = FLT_MAX;
-    min.z = FLT_MAX;
-    max.x = -FLT_MAX;
-    max.y = -FLT_MAX;
-    max.z = -FLT_MAX;
+    min.x = 3.4028235e+38f;
+    min.y = 3.4028235e+38f;
+    min.z = 3.4028235e+38f;
+    max.x = -3.4028235e+38f;
+    max.y = -3.4028235e+38f;
+    max.z = -3.4028235e+38f;
     tri = tris;
     quad = quads;
     for (i = 0; i < 8; i++) {

@@ -144,7 +144,11 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * over, launches the held player (at `launchAngle` degrees when that is not
  * -1) by ResetWalkerForLaunch and goes to 3; 3 runs event 6 and 4 resets.
  *
- * NonMatching: the held player is loaded one instruction later than retail, and the frame saves one register fewer.
+ * NonMatching: retail keeps `actor` live (r30) through state 2's launch
+ * branch, so the held player and its sweep take r28/r29 and the frame saves
+ * one register more; ours reuses r30 there. Testing bit 0 with a separate
+ * `if` (not `else if`) reproduces that, 293 -> 13 diffs, but retail's
+ * launch branch jumps straight to the end, so the `else if` stays.
  */
 void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;
@@ -153,7 +157,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
     case 0: {
         Actor *player = g_levelData->player;
 
-        if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
+        if (player != NULL && !(g_levelData->flags & 0x820)) {
             RenderSlotExtraData *playerExtra = player->extraData;
 
             if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
