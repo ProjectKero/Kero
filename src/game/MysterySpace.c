@@ -93,7 +93,7 @@ static inline void RestoreSavedTransform(Actor *node) {
 /**
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
- * @note Match: 99.46% (fuzzy) 22 (objcmp) 22 (rawdiff)
+ * @note Match: 99.54% (fuzzy) 16 (objcmp) 16 (rawdiff)
  *
  * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
  * 0: armed and the level's player (a kind-6 carriable the level lets act)
@@ -125,7 +125,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         if ((extra->flags & 1) && player != NULL) {
             CarriedExtraData *playerExtra = (CarriedExtraData *) player->extraData;
 
-            if (!(playerExtra->flags & 0x80) && !(g_levelData->flags & 0x820) && playerExtra->kind == 6) {
+            if (!(((CarriedExtraData *) player->extraData)->flags & 0x80) && !(g_levelData->flags & 0x820) && playerExtra->kind == 6) {
                 Vec probe;
                 f32 radiusSq;
 
