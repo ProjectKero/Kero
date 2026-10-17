@@ -251,7 +251,7 @@ BOOL IsBonusBubbleUnpopped(Actor *actor) {
 /**
  * @note Address: 0x800624E0
  * @note Size: 0x2BC
- * @note Match: 99.74% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 99.80% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * The tick of a bonus bubble. While it waits (state 0) it wobbles: unless
  * mode bit 8 is set the position, and always the scale, follow noise2 of the
@@ -312,12 +312,13 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
                 }
             }
             {
-                f32 radius = actor->extentMax.z * actor->scale.z;
+                f32 radius = actor->extentMax.z;
                 f32 dz = actor->pos.z;
                 f32 dx = actor->pos.x;
 
                 dx -= player->pos.x;
                 dz -= player->pos.z;
+                radius *= actor->scale.z;
                 dx *= dx;
                 dx += dz * dz;
                 if (dx < radius * radius && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
