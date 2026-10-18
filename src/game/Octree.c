@@ -909,100 +909,115 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
  * spellings of the vertex loop (for, while, an earlier `i = 0`) keep the
  * zero folded.
  */
-BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
-                                OctreeBuildQuad *quads) {
-    OctreeBuildQuad *quad = quads;
-    s32 j;
-    OctreeBuildTri *tri = tris;
-    OctreeVertex *vertices;
-    u32 *remap = root->vertexRemap;
-    u64 slotMask;
-    s32 vertexCount;
-    s32 slot;
-    s32 faceCount;
-    s32 i;
+BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount, OctreeBuildQuad *quads)
+{
+  OctreeBuildQuad *quad = quads;
+  s32 j;
+  OctreeBuildTri *tri = tris;
+  u32 *remap = root->vertexRemap;
+  OctreeVertex *vertices;
+  OctreeNode *new_var2;
+  u64 slotMask;
+  u32 **new_var;
+  s32 vertexCount;
+  s32 slot;
+  s32 faceCount;
+  s32 i;
+  memset(root->vertexRemap, 0, root->vertexRemapCount * 4);
+  slotMask = 0;
+  for (i = 0; i < triCount; i++)
+  {
+    remap[tri->vtxIndex[0]]++;
+    remap[tri->vtxIndex[1]]++;
+    remap[tri->vtxIndex[2]]++;
+    slotMask |= ((u64) 1) << tri->slot;
+    tri++;
+  }
 
-    memset(remap, 0, root->vertexRemapCount * 4);
-    slotMask = 0;
-    for (i = 0; i < triCount; i++) {
-        remap[tri->vtxIndex[0]]++;
-        remap[tri->vtxIndex[1]]++;
-        remap[tri->vtxIndex[2]]++;
-        slotMask |= (u64) 1 << tri->slot;
-        tri++;
-    }
-    for (i = 0; i < quadCount; i++) {
-        remap[quad->vtxIndex[0]]++;
-        remap[quad->vtxIndex[1]]++;
-        remap[quad->vtxIndex[2]]++;
-        remap[quad->vtxIndex[3]]++;
-        slotMask |= (u64) 1 << quad->slot;
-        quad++;
-    }
+  for (i = 0; i < quadCount; i++)
+  {
+    remap[quad->vtxIndex[0]]++;
+    remap[quad->vtxIndex[1]]++;
+    remap[quad->vtxIndex[2]]++;
+    remap[quad->vtxIndex[3]]++;
+    slotMask |= ((u64) 1) << quad->slot;
+    quad++;
+  }
 
-    vertexCount = 0;
-    for (i = 0; i < root->vertexRemapCount; remap++, i++) {
-        if (*remap != 0) {
-            *remap = ++vertexCount;
+  vertexCount = 0;
+  for (i = 0; i < root->vertexRemapCount; remap++, i++)
+  {
+    if ((*remap) != 0)
+    {
+      *remap = ++vertexCount;
+    }
+  }
+
+  node->slotMask = slotMask;
+  if (vertexCount > 0xFF)
+  {
+    return 0;
+  }
+  node->min.x = 3.4028235e+38f;
+  node->min.y = 3.4028235e+38f;
+  node->min.z = 3.4028235e+38f;
+  node->max.x = -3.4028235e+38f;
+  node->max.y = -3.4028235e+38f;
+  node->max.z = -3.4028235e+38f;
+  node->vertices = (OctreeVertex *) root->vertexPool->count;
+  new_var2 = node;
+  vertices = GetIndexedElementData(root->buildVertices);
+  for (i = 0; i < root->vertexRemapCount; i++)
+  {
+    if (root->vertexRemap[i] != 0)
+    {
+      OctreeVertex *dst = PushIndexedElement(root->vertexPool);
+      *dst = vertices[i];
+      GrowBoxToPoint(&new_var2->min, &new_var2->max, &dst->pos);
+    }
+  }
+
+  for (slot = 0; slot < 64; slot++)
+  {
+    if (new_var2->slotMask & (((u64) 1) << slot))
+    {
+      new_var2->slotTris[slot] = (OctreeFace *) root->slotTriPool->count;
+      for (i = 0, faceCount = 0, tri = tris; i < triCount; tri++, i++)
+      {
+        if (slot == tri->slot)
+        {
+          u8 *face = PushIndexedElement(root->slotTriPool);
+          faceCount++;
+          face[0] = root->vertexRemap[tri->vtxIndex[0]] - 1;
+          new_var = &root->vertexRemap;
+          face[1] = (*new_var)[tri->vtxIndex[1]] - 1;
+          face[2] = root->vertexRemap[tri->vtxIndex[2]] - 1;
         }
-    }
-    node->slotMask = slotMask;
-    if (vertexCount > 0xFF) {
-        return FALSE;
-    }
+      }
 
-    node->min.x = FLT_MAX;
-    node->min.y = FLT_MAX;
-    node->min.z = FLT_MAX;
-    node->max.x = -FLT_MAX;
-    node->max.y = -FLT_MAX;
-    node->max.z = -FLT_MAX;
-    node->vertices = (OctreeVertex *) root->vertexPool->count;
-    vertices = GetIndexedElementData(root->buildVertices);
-    for (i = 0; i < root->vertexRemapCount; i++) {
-        if (root->vertexRemap[i] != 0) {
-            OctreeVertex *dst = PushIndexedElement(root->vertexPool);
-
-            *dst = vertices[i];
-            GrowBoxToPoint(&node->min, &node->max, &dst->pos);
+      new_var2->slotTriCount[slot] = faceCount;
+      new_var2->slotQuads[slot] = (OctreeFace *) root->slotQuadPool->count;
+      for (j = 0, faceCount = 0, quad = quads; j < quadCount; quad++, j++)
+      {
+        if (slot == quad->slot)
+        {
+          u8 *face = PushIndexedElement(root->slotQuadPool);
+          faceCount++;
+          face[0] = root->vertexRemap[quad->vtxIndex[0]] - 1;
+          face[1] = root->vertexRemap[quad->vtxIndex[1]] - 1;
+          face[2] = ((u8) root->vertexRemap[quad->vtxIndex[2]]) - 1;
+          face[3] = ((u8) root->vertexRemap[quad->vtxIndex[3]]) - 1;
         }
+      }
+
+      new_var2->slotQuadCount[slot] = faceCount;
     }
+  }
 
-    for (slot = 0; slot < 64; slot++) {
-        if (node->slotMask & ((u64) 1 << slot)) {
-            node->slotTris[slot] = (OctreeFace *) root->slotTriPool->count;
-            for (i = 0, faceCount = 0, tri = tris; i < triCount; tri++, i++) {
-                if (slot == tri->slot) {
-                    u8 *face = PushIndexedElement(root->slotTriPool);
-
-                    faceCount++;
-                    face[0] = root->vertexRemap[tri->vtxIndex[0]] - 1;
-                    face[1] = root->vertexRemap[tri->vtxIndex[1]] - 1;
-                    face[2] = root->vertexRemap[tri->vtxIndex[2]] - 1;
-                }
-            }
-            node->slotTriCount[slot] = faceCount;
-
-            node->slotQuads[slot] = (OctreeFace *) root->slotQuadPool->count;
-            for (j = 0, faceCount = 0, quad = quads; j < quadCount; quad++, j++) {
-                if (slot == quad->slot) {
-                    u8 *face = PushIndexedElement(root->slotQuadPool);
-
-                    faceCount++;
-                    face[0] = root->vertexRemap[quad->vtxIndex[0]] - 1;
-                    face[1] = root->vertexRemap[quad->vtxIndex[1]] - 1;
-                    face[2] = (u8) root->vertexRemap[quad->vtxIndex[2]] - 1;
-                    face[3] = (u8) root->vertexRemap[quad->vtxIndex[3]] - 1;
-                }
-            }
-            node->slotQuadCount[slot] = faceCount;
-        }
-    }
-
-    node->isRenderLeaf = vertexCount;
-    node->triCount = triCount;
-    node->quadCount = quadCount;
-    return BuildOctreeCollisionNode(root, node, triCount, tris, quadCount, quads, vertices);
+  new_var2->isRenderLeaf = vertexCount;
+  new_var2->triCount = triCount;
+  new_var2->quadCount = quadCount;
+  return BuildOctreeCollisionNode(root, new_var2, triCount, tris, quadCount, quads, vertices);
 }
 
 /* Retail recomputes each repeated subexpression here (the counts' and
