@@ -35,11 +35,11 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node);
 s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *node, ShapeRecord *shape);
 s32 TestLocalSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal);
 s32 TestVerticalProbeVsActor(Actor *node, Actor *mover, Vec *pos, Vec *out, f32 threshold);
-void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, Vec *pt);
+void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, struct Actor *actor, Vec *pt);
 s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold);
-s32 ResolveSweepVsCapsuleNode(void *self, struct SweepQueryContext *ctx, s32 canStepUp, f32 threshold, f32 yPad);
+s32 ResolveSweepVsCapsuleNode(struct Actor *node, struct SweepQueryContext *ctx, s32 canStepUp, f32 threshold, f32 yPad);
 s32 ResolveSweepVsQuadFootprint(void *node, struct Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad);
-s32 FindNearestSteppableNodeY(void *self, Vec *pos, f32 *outValue, void **outNode, f32 radius);
+s32 FindNearestSteppableNodeY(struct Actor *actor, Vec *pos, f32 *outValue, void **outNode, f32 radius);
 s32 ResolveActorSweepCollision(struct Actor *actor, Vec *dest, s32 canStepUp, f32 threshold, f32 yPad);
 s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f32 *segA, f32 *segB);
 
@@ -73,7 +73,7 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
 /* Tests the point `pos` against `node` for the
  * actor `self`, within `threshold`; returns non-zero on a hit. Not yet
  * decompiled (0x800B6D94). */
-s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold);
+s32 TestPointVsActor(struct Actor *actor, struct Actor *node, Vec *pos, f32 threshold);
 
 /* Collects every actor within `threshold` of the segment from `actor`'s
  * position to `*pos`, spliced into a list through listNext. */
