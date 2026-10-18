@@ -556,11 +556,8 @@ game/WeightedRollTable.c:
 	.text       start:0x8007D5A8 end:0x8007D6CC
 	.bss        start:0x80263F10 end:0x80264148
 
-game/VsSetupState.c:
-	.text       start:0x8007D6CC end:0x8007D718
-
 game/VsSetupWizard.c:
-	.text       start:0x8007D718 end:0x80081D94
+	.text       start:0x8007D6CC end:0x80081D94
 	.rodata     start:0x8014A740 end:0x8014A8B0
 	.data       start:0x8016CF90 end:0x8016D680
 	.sbss       start:0x8029C100 end:0x8029C108
