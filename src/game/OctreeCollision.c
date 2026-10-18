@@ -435,7 +435,7 @@ s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *pt
 /**
  * @note Address: 0x800CA310
  * @note Size: 0xBD0
- * @note Match: 99.00% (fuzzy) 124 (objcmp) 124 (rawdiff)
+ * @note Match: 99.00% (fuzzy) 699 (objcmp) 699 (rawdiff)
  *
  * Returns the first face of `leaf` (triangles, then quads) that the
  * segment from `ptA` along `delta` crosses from the front, storing the

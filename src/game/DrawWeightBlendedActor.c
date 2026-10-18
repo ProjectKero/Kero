@@ -26,7 +26,7 @@ static inline void WriteVtxAttrPair(u16 *first, u16 *rep, s32 count) {
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 97.28% (fuzzy) 348 (objcmp) 348 (rawdiff)
+ * @note Match: 97.28% (fuzzy) 290 (objcmp) 290 (rawdiff)
  *
  * `slot` is the node's WeightBlendedDrawData and `w` the ShapePrimitive
  * `item`. Binds a texture: `slot->textureOverride` when `slot->texMode` is
@@ -59,126 +59,147 @@ static inline void WriteVtxAttrPair(u16 *first, u16 *rep, s32 count) {
  * interleaved branch retail adds 0x14 to `arrays + i * 4` at each
  * GXSetArray where ours starts the offset at 0x14.
  */
-void DrawWeightBlendedActor(Actor *node, void *item) {
-    WeightBlendedDrawData *slot = node->extraData;
-    ShapePrimitive *w = (ShapePrimitive *) item;
-    s32 weightCount;
-
-    switch (slot->texMode) {
+void DrawWeightBlendedActor(Actor *node, void *item)
+{
+  WeightBlendedDrawData *slot = node->extraData;
+  ShapePrimitive *w = (ShapePrimitive *) item;
+  s32 weightCount;
+  switch (slot->texMode)
+  {
     case 1:
-        if (slot->textureOverride != -1) {
-            BindTexture(slot->textureOverride);
-        } else {
-            BindTexture(w->textureId);
-        }
-        break;
+      if (slot->textureOverride != (-1))
+    {
+      BindTexture(slot->textureOverride);
+    }
+    else
+    {
+      BindTexture(w->textureId);
+    }
+      break;
+
     default:
-        BindTexture(w->textureId);
+      BindTexture(w->textureId);
+      break;
+
+  }
+
+  if ((node->callback == 0) || node->callback(node, item))
+  {
+    switch (slot->texMode)
+    {
+      case 1:
+        g_renderState.unk6EB |= 1;
+        SetChannelMtx(6, slot->texMtx);
+        DisableTexCoordGen(0, 0, 4, 0x1E);
+        SetTevOrder(0, 0, 0, 4);
+        SetTexCoordGenCount(1);
         break;
+
     }
 
-    if (node->callback == NULL || node->callback(node, item)) {
-        switch (slot->texMode) {
-        case 1:
-            g_renderState.unk6EB |= 1;
-            SetChannelMtx(6, slot->texMtx);
-            DisableTexCoordGen(0, 0, 4, 0x1E);
-            SetTevOrder(0, 0, 0, 4);
-            SetTexCoordGenCount(1);
-            break;
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    weightCount = w->uvSetCount;
+    if ((weightCount > 0) && (w->flags & 0x80))
+    {
+      u8 *arrays = (u8 *) w->vertices;
+      u8 *texCoords = arrays + (w->vertexCount * 0x14);
+      int i;
+      u16 quadCount;
+      u16 triCount;
+      u16 *vtx;
+      GXSetArray(9, arrays, 0x14);
+      GXSetArray(0xA, arrays + 0xC, 0x14);
+      vtx = (u16 *) (texCoords + ((w->uvCount * weightCount) << 2));
+      for (i = 0; i < weightCount; i++)
+      {
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
+        GXSetArray(GX_VA_TEX0 + i, texCoords, weightCount * 4);
+        texCoords += 4;
+      }
+
+      FlushChannelState();
+      triCount = vtx[0];
+      quadCount = vtx[1];
+      vtx += 2;
+      if (((s32) triCount) > 0)
+      {
+        GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
+        for (i = 0; i < vtx[0]; i++)
+        {
+          WriteVtxAttrPair(&vtx[0], &vtx[1], weightCount);
+          WriteVtxAttrPair(&vtx[2], &vtx[3], weightCount);
+          WriteVtxAttrPair(&vtx[4], &vtx[5], weightCount);
+          vtx += 6;
         }
 
-        ClearVtxDesc(0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
-
-        weightCount = w->uvSetCount;
-        if (weightCount > 0 && (w->flags & 0x80)) {
-            u8 *arrays = (u8 *) w->vertices;
-            u8 *texCoords = arrays + w->vertexCount * 0x14;
-            int i;
-            u16 quadCount, triCount;
-            u16 *vtx;
-
-            GXSetArray(9, arrays, 0x14);
-            GXSetArray(0xA, arrays + 0xC, 0x14);
-            vtx = (u16 *) (texCoords + (w->uvCount * weightCount << 2));
-            for (i = 0; i < weightCount; i++) {
-                SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                GXSetArray(GX_VA_TEX0 + i, texCoords, weightCount * 4);
-                texCoords += 4;
-            }
-
-            FlushChannelState();
-            triCount = vtx[0];
-            quadCount = vtx[1];
-            vtx += 2;
-
-            if ((s32) triCount > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
-                for (i = 0; i < triCount; i++) {
-                    WriteVtxAttrPair(&vtx[0], &vtx[1], weightCount);
-                    WriteVtxAttrPair(&vtx[2], &vtx[3], weightCount);
-                    WriteVtxAttrPair(&vtx[4], &vtx[5], weightCount);
-                    vtx += 6;
-                }
-                GXEnd();
-            }
-
-            if ((s32) quadCount > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                for (i = 0; i < quadCount; i++) {
-                    WriteVtxAttrPair(&vtx[0], &vtx[1], weightCount);
-                    WriteVtxAttrPair(&vtx[2], &vtx[3], weightCount);
-                    WriteVtxAttrPair(&vtx[4], &vtx[5], weightCount);
-                    WriteVtxAttrPair(&vtx[6], &vtx[7], weightCount);
-                    vtx += 8;
-                }
-                GXEnd();
-            }
-        } else {
-            u8 *arrays = (u8 *) w->vertices;
-            int stride = weightCount * 4 + 0x14;
-            int off;
-            u16 *vtx;
-            u16 quadCount, triCount;
-            int i;
-
-            GXSetArray(9, arrays, stride);
-            GXSetArray(0xA, arrays + 0xC, stride);
-            for (i = off = 0; i < weightCount; i++, off += 4) {
-                SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                GXSetArray(i + 0xD, &arrays[off + 0x14], stride);
-            }
-
-            FlushChannelState();
-            vtx = (u16 *) (arrays + stride * w->vertexCount);
-            triCount = vtx[0];
-            quadCount = vtx[1];
-            vtx += 2;
-
-            if ((s32) triCount > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
-                for (i = 0; i < triCount; i++) {
-                    WriteVtxAttrPair(&vtx[0], &vtx[0], weightCount);
-                    WriteVtxAttrPair(&vtx[1], &vtx[1], weightCount);
-                    WriteVtxAttrPair(&vtx[2], &vtx[2], weightCount);
-                    vtx += 3;
-                }
-                GXEnd();
-            }
-
-            if ((s32) quadCount > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                for (i = 0; i < quadCount; i++) {
-                    WriteVtxAttrPair(&vtx[0], &vtx[0], weightCount);
-                    WriteVtxAttrPair(&vtx[1], &vtx[1], weightCount);
-                    WriteVtxAttrPair(&vtx[2], &vtx[2], weightCount);
-                    WriteVtxAttrPair(&vtx[3], &vtx[3], weightCount);
-                    vtx += 4;
-                }
-                GXEnd();
-            }
+        GXEnd();
+      }
+      if (((s32) quadCount) > 0)
+      {
+        GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+        for (i = 0; i < quadCount; i++)
+        {
+          WriteVtxAttrPair(&vtx[0], &vtx[1], weightCount);
+          WriteVtxAttrPair(&vtx[2], &vtx[3], weightCount);
+          WriteVtxAttrPair(&vtx[4], &vtx[5], weightCount);
+          WriteVtxAttrPair(&vtx[6], &vtx[7], weightCount);
+          vtx += 8;
         }
+
+        GXEnd();
+      }
     }
+    else
+    {
+      u8 *arrays = (u8 *) w->vertices;
+      int stride = (weightCount * 4) + 0x14;
+      int off;
+      u16 *vtx;
+      u16 quadCount;
+      u16 triCount;
+      int i;
+      GXSetArray(9, arrays, stride);
+      GXSetArray(0xA, arrays + 0xC, stride);
+      for (i = (off = 0); i < weightCount; i++, off += 4)
+      {
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
+        GXSetArray(i + 0xD, &arrays[off + 0x14], stride);
+      }
+
+      FlushChannelState();
+      vtx = (u16 *) (arrays + (stride * w->vertexCount));
+      triCount = vtx[0];
+      quadCount = vtx[1];
+      vtx += 2;
+      if (((s32) triCount) > 0)
+      {
+        GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
+        for (i = 0; i < triCount; i++)
+        {
+          WriteVtxAttrPair(&vtx[0], &vtx[0], weightCount);
+          WriteVtxAttrPair(&vtx[1], &vtx[1], weightCount);
+          WriteVtxAttrPair(&vtx[2], &vtx[2], weightCount);
+          vtx += 3;
+        }
+
+        GXEnd();
+      }
+      if (((s32) quadCount) > 0)
+      {
+        GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+        for (i = 0; i < quadCount; i++)
+        {
+          WriteVtxAttrPair(&vtx[0], &vtx[0], weightCount);
+          WriteVtxAttrPair(&vtx[1], &vtx[1], weightCount);
+          WriteVtxAttrPair(&vtx[2], &vtx[2], weightCount);
+          WriteVtxAttrPair(&vtx[3], &vtx[3], weightCount);
+          vtx += 4;
+        }
+
+        GXEnd();
+      }
+    }
+  }
 }
