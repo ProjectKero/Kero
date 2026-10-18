@@ -582,17 +582,8 @@ game/JpTitleState.c:
 game/CornerShotState.c:
 	.data       start:0x8016D8C8 end:0x8016D8E0
 
-game/UpdateSceneViewCornerShot.c:
-	.text       start:0x80082ECC end:0x800830A8
-
-game/SetCornerShotBase.c:
-	.text       start:0x800830A8 end:0x800830CC
-
-game/SetCornerShotCorner.c:
-	.text       start:0x800830CC end:0x80083178
-
-game/SetCornerShotSpread.c:
-	.text       start:0x80083178 end:0x800831D0
+game/SceneViewCornerShot.c:
+	.text       start:0x80082ECC end:0x800831D0
 
 game/SceneViewModes.c:
 	.text       start:0x800831D0 end:0x80083E94

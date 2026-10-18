@@ -980,10 +980,7 @@ config.libs = [
             Object(Matching, "game/VsSetupState.c"),
             Object(NonMatching, "game/VsSetupWizard.c"),  # one retail TU: the Vs setup wizard functions share one .sdata2 pool
             Object(NonMatching, "game/JpTitleState.c"),
-            Object(Matching, "game/UpdateSceneViewCornerShot.c"),
-            Object(Matching, "game/SetCornerShotBase.c"),
-            Object(Matching, "game/SetCornerShotCorner.c"),
-            Object(Matching, "game/SetCornerShotSpread.c"),
+            Object(Matching, "game/SceneViewCornerShot.c"),
             Object(Matching, "game/SceneViewModes.c"),
             Object(NonMatching, "game/PlanetSelect.c"),
             Object(Matching, "game/SortLevelTransitionPlayers.c"),
