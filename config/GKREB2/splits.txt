@@ -2180,28 +2180,10 @@ game/FadeState.c:
 	.data       start:0x80261AC8 end:0x80261AE8
 	.sdata2     start:0x8029FF08 end:0x8029FF28
 
-game/InitRumbleChannelPattern.c:
-	.text       start:0x8013F764 end:0x8013F7B8
-
-game/DriveRumbleMotor.c:
-	.text       start:0x8013F7B8 end:0x8013F894
-
-game/AdvanceRumbleWaveforms.c:
-	.text       start:0x8013F894 end:0x8013F924
-
-game/RumbleWaveforms.c:
-	.text       start:0x8013F924 end:0x8013FC14
+game/PadRumble.c:
+	.text       start:0x8013F764 end:0x8013FD1C
 	.data       start:0x80261AE8 end:0x80261AF8
 	.sdata2     start:0x8029FF28 end:0x8029FF38
-
-game/SetRumbleEnabled.c:
-	.text       start:0x8013FC14 end:0x8013FC1C
-
-game/StepPadRumbleChannels.c:
-	.text       start:0x8013FC1C end:0x8013FCA0
-
-game/InitPadRumbleChannelTable.c:
-	.text       start:0x8013FCA0 end:0x8013FD1C
 
 game/ScreenFade.c:
 	.text       start:0x8013FD1C end:0x80140120
