@@ -162,7 +162,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpAddDinoBirdLastSegmentChoice, /* 0x194 */
     OpStartSceneLightFade, /* 0x195 */
     OpRestoreSceneLightColor, /* 0x196 */
-    OpLinkActorPair2, /* 0x197 */
+    OpInitSpinSwitch2, /* 0x197 */
     OpInitSpinSwitchConfig, /* 0x198 */
     OpSetSnakeLaunch, /* 0x199 */
     OpSpawnSalamanderController, /* 0x19A */
@@ -236,7 +236,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpScatterTreeTextureOffsets, /* 0x1DE */
     OpInitScrollSurfaceMotion, /* 0x1DF */
     OpSetActorBorrowedExtraData, /* 0x1E0 */
-    OpLinkActorPair, /* 0x1E1 */
+    OpInitSpinSwitch, /* 0x1E1 */
     OpClassifySlotHeight, /* 0x1E2 */
     OpInitElectricBall, /* 0x1E3 */
     OpLinkRenderSlot, /* 0x1E4 */

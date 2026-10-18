@@ -35,87 +35,67 @@ SpinSwitchConfig g_spinSwitchConfig;
  * @note Size: 0x200
  * @note Match: 100%
  *
- * `unused` is a dead parameter, never read. `parent`/`partner` are raw `g_actorTable[]`-
- * table actor handles; `unk88` is a float. Wires up a linked pair of actors
- * `parent`/`partner` and spawns 2 child "marker" actors off them, all via the same
- * `actor+0x74` extra-data idiom used throughout this cluster:
- *  - Dispatches InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_SPIN_SWITCH) and InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_SPIN_SWITCH_BASE).
- *  - `extraData = b`'s own +0x74 extra-data pointer. Clears its +0x20
- *    byte and +0x22 halfword, copies a 3x3-matrix-shaped block of 9
- *    floats from `parent`+0x44..+0x64 into `extraData`+0x30..+0x50, plus one
- *    more float from `parent`+0x3c into `extraData`+0x2c, and stores `partner` and
- *    `unk88` into `extraData`+0x84/+0x88.
- *  - Links `partner`'s own field 0 to `parent` (`*(s32*)c = b`), and installs the
- *    per-actor "bind texture from nested extra-data field 0x32" pointer
- *    (BindTextureFromNestedActorExtraDataField0x32) into each
- *    actor's own +0x78 callback slot - the `_2` (double-indirection)
- *    variant on `parent`, the plain `_1` variant on `partner` - then ORs 0x20 into
- *    each actor's own +0x10 flag word.
- *  - Allocates 2 new motion node via AllocMotionActor (one parented
- *    to `parent`, one to `partner`), runs each through AddTextureKeyframe, and configures
- *    each via 2 (for the `parent`-child) or 3 (for the `partner`-child)
- *    AppendTextureKeyframe(actor, kind, scale, 0) calls whose `kind`/`scale` args
- *    come from g_spinSwitchConfig (each actor's shapeIndex, with the shared
- *    scale - unscaled for the first of each pair, times 2.0/3.0 for
- *    the rest). The 2 new actor
- *    pointers are stored into `extraData`+0x90/+0x94, then each is
- *    re-read straight back out of those same fields and passed to
- *    SetTextureKeyframeFlags(actor, 1).
- *  - Returns `parent` (unused by both real callers).
+ * Sets up a spin switch and its base: allocates both extra data blocks,
+ * parents the base to the switch, copies the switch's rotation basis and
+ * height, and stores the base and `launchSpeed` (the speed a hit launches the
+ * player at). Both draw through their keyframe texture callbacks. Then it
+ * gives each a motion marker child (stored in markerB and markerC)
+ * keyed with the marker kinds and scales from g_spinSwitchConfig. Returns
+ * `spinSwitch`; `unused` is never read.
  */
-Actor *LinkActorPair(Actor *unused, Actor *parent, Actor *partner, f32 unk88) {
+Actor *InitSpinSwitch(Actor *unused, Actor *spinSwitch, Actor *base, f32 launchSpeed) {
     SpinSwitchExtraData *extraData;
     Actor *newActor1;
 
-    InitCtxSubtypeAndAllocExtraData(parent, ACTOR_CODE_SPIN_SWITCH);
-    extraData = parent->extraData;
-    InitCtxSubtypeAndAllocExtraData(partner, ACTOR_CODE_SPIN_SWITCH_BASE);
+    InitCtxSubtypeAndAllocExtraData(spinSwitch, ACTOR_CODE_SPIN_SWITCH);
+    extraData = spinSwitch->extraData;
+    InitCtxSubtypeAndAllocExtraData(base, ACTOR_CODE_SPIN_SWITCH_BASE);
 
-    partner->parent = parent;
+    base->parent = spinSwitch;
 
     extraData->state = 0;
     extraData->flags = 0;
 
-    extraData->basis[0].x = parent->rot[0].x;
-    extraData->basis[0].y = parent->rot[0].y;
-    extraData->basis[0].z = parent->rot[0].z;
-    extraData->basis[1].x = parent->rot[1].x;
-    extraData->basis[1].y = parent->rot[1].y;
-    extraData->basis[1].z = parent->rot[1].z;
-    extraData->basis[2].x = parent->rot[2].x;
-    extraData->basis[2].y = parent->rot[2].y;
-    extraData->basis[2].z = parent->rot[2].z;
-    extraData->unk2C = parent->pos.y;
+    extraData->basis[0].x = spinSwitch->rot[0].x;
+    extraData->basis[0].y = spinSwitch->rot[0].y;
+    extraData->basis[0].z = spinSwitch->rot[0].z;
+    extraData->basis[1].x = spinSwitch->rot[1].x;
+    extraData->basis[1].y = spinSwitch->rot[1].y;
+    extraData->basis[1].z = spinSwitch->rot[1].z;
+    extraData->basis[2].x = spinSwitch->rot[2].x;
+    extraData->basis[2].y = spinSwitch->rot[2].y;
+    extraData->basis[2].z = spinSwitch->rot[2].z;
+    extraData->unk2C = spinSwitch->pos.y;
 
-    extraData->partner = partner;
-    extraData->unk88 = unk88;
+    extraData->partner = base;
+    extraData->launchSpeed = launchSpeed;
 
-    parent->callback = BindSpinSwitchKeyframeTextureViaLink;
-    partner->callback = BindSpinSwitchKeyframeTexture;
+    spinSwitch->callback = BindSpinSwitchKeyframeTextureViaLink;
+    base->callback = BindSpinSwitchKeyframeTexture;
 
-    parent->flags |= 0x20;
-    partner->flags |= 0x20;
+    spinSwitch->flags |= 0x20;
+    base->flags |= 0x20;
 
-    newActor1 = AllocMotionActor(parent, 0x11, 0);
+    newActor1 = AllocMotionActor(spinSwitch, 0x11, 0);
     AddTextureKeyframe(newActor1);
     AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[0]->shapeIndex, g_spinSwitchConfig.scale, 0);
     AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[1]->shapeIndex,
                 2.0f * g_spinSwitchConfig.scale, 0);
     extraData->markerB = newActor1;
 
-    partner = AllocMotionActor(partner, 0x11, 0);
-    AddTextureKeyframe(partner);
-    AppendTextureKeyframe(partner, g_spinSwitchConfig.actors[2]->shapeIndex, g_spinSwitchConfig.scale, 0);
-    AppendTextureKeyframe(partner, g_spinSwitchConfig.actors[3]->shapeIndex,
+    base = AllocMotionActor(base, 0x11, 0);
+    AddTextureKeyframe(base);
+    AppendTextureKeyframe(base, g_spinSwitchConfig.actors[2]->shapeIndex, g_spinSwitchConfig.scale, 0);
+    AppendTextureKeyframe(base, g_spinSwitchConfig.actors[3]->shapeIndex,
                 2.0f * g_spinSwitchConfig.scale, 0);
-    AppendTextureKeyframe(partner, g_spinSwitchConfig.actors[4]->shapeIndex,
+    AppendTextureKeyframe(base, g_spinSwitchConfig.actors[4]->shapeIndex,
                 3.0f * g_spinSwitchConfig.scale, 0);
-    extraData->markerC = partner;
+    extraData->markerC = base;
 
     SetTextureKeyframeFlags(extraData->markerB, 1);
     SetTextureKeyframeFlags(extraData->markerC, 1);
 
-    return parent;
+    return spinSwitch;
 }
 
 /**
@@ -124,7 +104,7 @@ Actor *LinkActorPair(Actor *unused, Actor *parent, Actor *partner, f32 unk88) {
  * @note Match: 100%
  *
  * Per-frame update of a code 0x11 actor, the main half of the pair
- * LinkActorPair makes (the code 0x16 partner is what a mover hits to start
+ * InitSpinSwitch makes (the code 0x16 partner is what a mover hits to start
  * it; what the pair is in the game is not identified yet). `state` runs
  * 0 idle, 1 the actor turns about Y by its swing angle while sinking and
  * carries the player that hit it round with it, 2 a short pause, 3 it rises
@@ -196,7 +176,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
             sweep->anchor.y = 0.0f;
             sweep->anchor.z = hitter->rot[2].z;
             NormalizeVec3(&sweep->anchor);
-            ResetWalkerForLaunch(hitter, 0, extra->unk88, -1.2217306f);
+            ResetWalkerForLaunch(hitter, 0, extra->launchSpeed, -1.2217306f);
         }
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -264,9 +244,9 @@ BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *actor, void *item) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * The draw hook LinkActorPair gives the Spin Switch base (code 0x16): binds texture
+ * The draw hook InitSpinSwitch gives the Spin Switch base (code 0x16): binds texture
  * slot 0 to the current item texture (u.keys.out0) of the texture keyframe
- * child LinkActorPair hung on it (Actor.child, the AllocMotionActor
+ * child InitSpinSwitch hung on it (Actor.child, the AllocMotionActor
  * kind 0x11 actor). Always returns 1.
  */
 BOOL BindSpinSwitchKeyframeTexture(Actor *actor, void *item) {
@@ -349,7 +329,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x26C
  * @note Match: 100%
  *
- * Hit handler of code 0x16, the partner LinkActorPair makes for a code 0x11
+ * Hit handler of code 0x16, the partner InitSpinSwitch makes for a code 0x11
  * actor (its parent). A mover in state 14 within 2.2 units of the pair
  * sets it off: the mover gets movement event 8, the pair remembers the
  * level's player and the mover's position and basis, notes on which side

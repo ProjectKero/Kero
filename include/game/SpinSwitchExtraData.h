@@ -6,7 +6,7 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
-/* The extra data of a code 0x11 actor (made by LinkActorPair, which also makes
+/* The extra data of a code 0x11 actor (made by InitSpinSwitch, which also makes
  * its code 0x16 partner). Only the fields the pair's code touches are named. */
 typedef struct SpinSwitchExtraData {
     AnimBlendState anim;
@@ -21,9 +21,9 @@ typedef struct SpinSwitchExtraData {
     Vec hitPos;        /* 0x54: where the hitter was */
     Vec hitBasis[3];   /* 0x60: the hitter's basis */
     Actor *partner;    /* 0x84: the Spin Switch base (code 0x16) */
-    f32 unk88;         /* 0x88 */
+    f32 launchSpeed;   /* 0x88: speed a hit launches the player at */
     u8 pad8C[4];
-    Actor *markerB;    /* 0x90: child actors, see LinkActorPair */
+    Actor *markerB;    /* 0x90: child actors, see InitSpinSwitch */
     Actor *markerC;    /* 0x94 */
 } SpinSwitchExtraData;
 

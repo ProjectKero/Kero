@@ -2,7 +2,10 @@
 #define GAME_TOUCHMAMMOTHEVENTCHILD_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 
-s32 TouchMammothEventChild(void *target, void *mover, void *moverPos);
+struct Actor;
+
+s32 TouchMammothEventChild(struct Actor *target, struct Actor *mover, Vec *moverPos);
 
 #endif

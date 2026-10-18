@@ -21,14 +21,14 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos);
 BOOL BindSpinSwitchKeyframeTexture(Actor *node, void *item);
 
 /* Kept `void *`, not `Actor *`: this function is assigned as a generic
- * callback into an Actor's own +0x78 callback slot (LinkActorPair),
+ * callback into an Actor's own +0x78 callback slot (InitSpinSwitch),
  * a uniform `s32 (*)(void *)` interface shared across many different
  * assigned functions - a real structural reason for void*, not an
  * unconverted leftover. */
 BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *node, void *item);
 
 void TickSpinSwitch(Scene *scene, Actor *actor);
-Actor *LinkActorPair(Actor *unused, Actor *parent, Actor *partner, f32 unk88);
+Actor *InitSpinSwitch(Actor *unused, Actor *spinSwitch, Actor *base, f32 launchSpeed);
 
 extern SpinSwitchConfig g_spinSwitchConfig;
 

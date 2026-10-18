@@ -163,7 +163,7 @@
 148 OpAddDinoBirdLastSegmentChoice
 149 OpStartSceneLightFade
 150 OpRestoreSceneLightColor
-151 OpLinkActorPair2
+151 OpInitSpinSwitch2
 152 OpInitSpinSwitchConfig
 153 OpSetSnakeLaunch
 154 OpSpawnSalamanderController
@@ -237,7 +237,7 @@
 222 OpScatterTreeTextureOffsets
 223 OpInitScrollSurfaceMotion
 224 OpSetActorBorrowedExtraData
-225 OpLinkActorPair
+225 OpInitSpinSwitch
 226 OpClassifySlotHeight
 227 OpInitElectricBall
 228 OpLinkRenderSlot

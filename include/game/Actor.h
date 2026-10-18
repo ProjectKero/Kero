@@ -100,7 +100,7 @@ typedef struct Actor {
     u16 shapeIndex;           /* 0x14 - the actor's scene shape-table index (g_scene->shapeTable,
                                * 8-byte entries): its model for render-slot actors, and the id
                                * GetSceneTextureId, AppendTextureKeyframe and AppendMotionFrame
-                               * take. Marker actors keep a marker kind here instead (LinkActorPair,
+                               * take. Marker actors keep a marker kind here instead (InitSpinSwitch,
                                * g_motionTrailBuffer). -1 from AllocActor callers */
     u8 type;                /* 0x16 - actor node kind, see ActorType (0 = freed slot) */
     u8 subtype;               /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */

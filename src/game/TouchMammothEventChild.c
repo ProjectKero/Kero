@@ -10,24 +10,17 @@
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Called like DispatchActorHit, with the node a mover hit, the mover, and the
- * mover's position; only the node is read. Walks the node's intrusive child list
- * (rooted at `ctx+8`, next-sibling at each node's own +4 - the exact
- * same owner/next-sibling/child-head shape game/PoolNodeList.c's own
- * PoolActor/UnpoolActor already confirm) looking for the first
- * child whose `type` (+0x16) is `0xC` (12) - the SAME "type 12" this
- * session's own game/InitCtxSubtypeAndAllocExtraData.c landing found the
- * real construction path for. Note retail never null-checks the list
- * head before this first read - reproduced as-is (a plain `while (node)`
- * loop that breaks on a type match, not a compound `&&` condition, is
- * what's needed to match retail's real branch layout). If no such child
- * exists, returns 0. If found: returns
- * `MarkMammothEventTouched(node)` when the node's own
- * `subtype` (+0x17) is `0xA` (10), otherwise returns 0 without calling
- * it.
+ * Called like DispatchActorHit, with the node a mover hit, the mover and the
+ * mover's position; only the node is read. Finds the node's first child of
+ * type ACTOR_TYPE_ANIM_BLEND and, when that child is a Mammoth event (subtype
+ * 0xA), marks it touched and returns 1. Otherwise returns 0.
+ *
+ * Retail reads the child list without a null check on `target`. A plain
+ * `while (node)` loop that breaks on a type match gives retail's branch
+ * layout; a compound `&&` condition does not.
  */
-s32 TouchMammothEventChild(void *target, void *mover, void *moverPos) {
-        Actor *node = ((Actor *) target)->child;
+s32 TouchMammothEventChild(Actor *target, Actor *mover, Vec *moverPos) {
+    Actor *node = target->child;
     while (node != NULL) {
         if (node->type == ACTOR_TYPE_ANIM_BLEND) {
             break;

@@ -301,8 +301,8 @@ Actor *FindNthChildByTreeState(Actor *parent, s32 type, s32 n);
 
 void OpInitSpiderweb(KeroFiber *record, void *stack);
 void OpInitSpinSwitchConfig(KeroFiber *record, void *stack);
-void OpLinkActorPair(KeroFiber *record, void *stack);
-void OpLinkActorPair2(KeroFiber *record, void *stack);
+void OpInitSpinSwitch(KeroFiber *record, void *stack);
+void OpInitSpinSwitch2(KeroFiber *record, void *stack);
 void OpAddSalamanderBonusBubble(KeroFiber *dest, void *stackRaw);
 void OpSlotGroundPosition(KeroFiber *dest, void *stackRaw);
 void OpSpawnSalamanderController(KeroFiber *dest, void *stackRaw);

@@ -6,7 +6,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-s32 DispatchActorHit(Actor *target, void *mover, void *moverPos);
+s32 DispatchActorHit(Actor *target, Actor *mover, Vec *moverPos);
 s32 DispatchActorTick(Scene *scene, Actor *actor);
 
 #endif

@@ -90,7 +90,8 @@ Functions available:
       redeclarations that used to only surface as a link failure, AND a
       dedicated header's own now-stale, unused prototype), plus the .c
       and/or .h file itself (git mv, if named exactly '<old>.c'/'<old>.h'),
-      plus splits.txt/configure.py/symbols.txt. Refuses if `new` already
+      plus splits.txt/configure.py/symbols.txt, kero_native_table.txt and
+      docs/event_scripts_c. Refuses if `new` already
       collides with an existing identifier.
     find_unclaimed_perfect_permutes(work_root=..., configure_path=...) -> [dict, ...]
       Scans permuter_work/<Func>/output-*-*/score.txt for score==0 (byte-
@@ -1732,6 +1733,20 @@ def rename_symbol(old: str, new: str, roots=("src", "include"),
         if sym_text2 != sym_text:
             open(symbols_path, "w", encoding="utf-8", newline="\n").write(sym_text2)
             symbols_updated = True
+
+    # Native names in the script opcode table, and the decompiled event
+    # scripts that call them
+    extra_files = [os.path.join(os.path.dirname(symbols_path), "kero_native_table.txt")]
+    if os.path.isdir("docs/event_scripts_c"):
+        extra_files += [os.path.join("docs/event_scripts_c", f) for f in sorted(os.listdir("docs/event_scripts_c"))]
+    for path in extra_files:
+        if not os.path.isfile(path):
+            continue
+        text = open(path, encoding="utf-8").read()
+        text2 = word_old.sub(new, text)
+        if text2 != text:
+            open(path, "w", encoding="utf-8", newline="\n").write(text2)
+            touched[path] = len(word_old.findall(text))
 
     print(f"Renamed '{old}' -> '{new}' in {len(touched)} file(s):")
     for p, n in touched.items():

@@ -607,15 +607,15 @@ void OpAddSalamanderBonusBubble(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x74
  * @note Match: 100%
  *
- * The same as OpLinkActorPair, in another
+ * The same as OpInitSpinSwitch, in another
  * g_keroNatives slot.
  */
-void OpLinkActorPair2(KeroFiber *record, void *stack) {
+void OpInitSpinSwitch2(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    Actor *a = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
-    Actor *b = ActorInSlot(argStack[-3]);
+    Actor *unused = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
+    Actor *spinSwitch = ActorInSlot(argStack[-3]);
 
-    LinkActorPair(a, b, ActorInSlot(argStack[-2]), *(f32 *) &argStack[-1]);
+    InitSpinSwitch(unused, spinSwitch, ActorInSlot(argStack[-2]), *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -623,16 +623,16 @@ void OpLinkActorPair2(KeroFiber *record, void *stack) {
  * @note Size: 0x74
  * @note Match: 100%
  *
- * Calls LinkActorPair with the actor in slot stack[-4] (NULL when stack[-4]
+ * Calls InitSpinSwitch with the actor in slot stack[-4] (NULL when stack[-4]
  * is negative), the actors in slots stack[-3] and stack[-2], and the float
  * stack[-1].
  */
-void OpLinkActorPair(KeroFiber *record, void *stack) {
+void OpInitSpinSwitch(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    Actor *a = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
-    Actor *b = ActorInSlot(argStack[-3]);
+    Actor *unused = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
+    Actor *spinSwitch = ActorInSlot(argStack[-3]);
 
-    LinkActorPair(a, b, ActorInSlot(argStack[-2]), *(f32 *) &argStack[-1]);
+    InitSpinSwitch(unused, spinSwitch, ActorInSlot(argStack[-2]), *(f32 *) &argStack[-1]);
 }
 
 /**

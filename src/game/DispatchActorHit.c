@@ -218,7 +218,7 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
  * DispatchActorTick's (0x80167FCC-0x801680D8), kept here to avoid a dtk link-order
  * cycle with game/sweep_data/sweep_data_80167448_2.c.
  */
-s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
+s32 DispatchActorHit(Actor *target, Actor *mover, Vec *moverPos) {
     switch (target->subtype) {
     case 2:
         return HitSpiderwebTrampoline(target, mover, moverPos);
