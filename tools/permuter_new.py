@@ -301,6 +301,9 @@ def main():
     # permuter_work/<Func> is 1 level deep, but earlier versions of this
     # template assumed a fixed 3-level nesting and silently cd'd outside
     # the repo for shallower dest_dirs, making mwcceppc.exe "not found").
+    # Forward slashes on purpose: Git Bash (the `bash` the permuter's
+    # Compiler spawns on Windows) accepts "C:/..." but not "C:\..." in
+    # cd, and it runs the Windows mwcceppc.exe directly - no WSL needed.
     root_posix = ROOT.replace("\\", "/")
     # Off Windows the compiler runs under wibo (build/tools/wibo, which the
     # build downloads), the same way build.ninja invokes it.

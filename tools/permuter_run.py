@@ -157,11 +157,30 @@ WINLIBS_BIN = (
     r"\mingw64\bin"
 )
 
+# The permuter's Compiler (tools/permuter/src/compiler.py) shells out to a
+# bare "bash". On Windows that can resolve to the WindowsApps WSL shim,
+# which is the wrong tool here: the permuter's temp files live in the
+# user's Windows TEMP (C:\Users\...\Temp) and its compile.sh cds to a
+# Windows path - neither exists inside WSL, and mwcceppc.exe cannot open
+# either a /tmp or /mnt/c path (it is a Windows PE). Git Bash is the
+# correct interpreter: it runs the native mwcceppc.exe and sees both the
+# Windows temp dir and the repo. Pin it ahead of whatever else is on PATH.
+GIT_BASH_CANDIDATES = (
+    r"C:\Program Files\Git\bin\bash.exe",
+    r"C:\Program Files (x86)\Git\bin\bash.exe",
+)
+
 
 def _env_with_cpp_on_path():
     env = os.environ.copy()
     if not shutil.which("cpp") and os.path.isdir(WINLIBS_BIN):
         env["PATH"] = env.get("PATH", "") + os.pathsep + WINLIBS_BIN
+    if os.name == "nt":
+        for cand in GIT_BASH_CANDIDATES:
+            if os.path.isfile(cand):
+                git_bin = os.path.dirname(cand)
+                env["PATH"] = git_bin + os.pathsep + env.get("PATH", "")
+                break
     # decomp-permuter's preprocess() runs `cpp -nostdinc`, which drops every
     # default include path - base.c's own `#include <dolphin/...>` lines then
     # fail unless the project's include dir is on CPATH (verified: with
