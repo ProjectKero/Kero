@@ -39,6 +39,13 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
     return result;
 }
 
+/* A separate symbol for two of the three drag calls in TickMeshParticleBurst:
+ * retail routes the x and y results through a different register than the z
+ * result, which a single ApproachZero spelling cannot reproduce. */
+static inline f32 DragStep(f32 speed, f32 amount) {
+    return ApproachZero(speed, amount);
+}
+
 /* A factor within 10% of 1. */
 #define MESH_BURST_JITTER() (6.1035157e-06f * ((s32) (MTRandom() & 0x7FFF) - 0x4000) + 1.0f)
 
@@ -289,7 +296,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
 /**
  * @note Address: 0x80039CD8
  * @note Size: 0x234
- * @note Match: 96.84% (fuzzy) 96 (objcmp) 96 (rawdiff)
+ * @note Match: 100%
  *
  * Tick of a mesh particle burst: counts its timer up and releases the actor
  * once it reaches the duration. Otherwise, for every particle of every group,
@@ -331,8 +338,8 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
                 f32 y = particle->velocity.y;
                 f32 z = particle->velocity.z;
 
-                vx = ApproachZero(x, dragStep);
-                vy = ApproachZero(y, dragStep);
+                vx = DragStep(x, dragStep);
+                vy = DragStep(y, dragStep);
                 vz = ApproachZero(z, dragStep);
                 vy -= gravityStep;
                 particle->velocity.x = vx;
