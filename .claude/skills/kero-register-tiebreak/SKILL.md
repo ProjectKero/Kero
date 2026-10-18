@@ -164,6 +164,15 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   Two inlined copies of a helper that share one slot in retail mean the
   buffer was declared once in the caller and passed in (ChampionIntro's
   `pivot`).
+- **Force scalars onto the stack with a local struct.** When retail keeps
+  a counter or index in a stack slot (`lwz`/`stw` at `N(r1)` around each
+  use) where ours holds it in a register, group those locals in one
+  struct: `struct { s32 player; s32 rowBase; } row;` and use
+  `row.player`. It compiles like the permuter's `s32 slot[2]` array but
+  keeps real names, so it needs no "artificial" label. Confirmed:
+  game/Results.c DrawResultsScreen (85 to 65, identical to the slot[2]
+  form). If the permuter lands an `x[2]` array of unrelated scalars,
+  rewrite it this way.
 - **Rescope a local to its tightest live-range block** (inside the `if` or
   loop that uses it) instead of function-top.
 - **The opposite works too: hoist a block-scoped local to function scope**
