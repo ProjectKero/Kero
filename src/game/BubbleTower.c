@@ -499,6 +499,13 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
  * pointer, and passes the player and its position to HitBonusBubble, which reads
  * only the bubble.
  */
+static inline Actor *GetHeldActor(BubbleTowerExtraData *arg0) {
+    return arg0->held;
+}
+
+/**
+ * @note Match: 97.57% (fuzzy) 24 (objcmp) 24 (rawdiff)
+ */
 void TickBubbleTower(Scene *scene, Actor *actor) {
     BubbleTowerExtraData *extra = actor->extraData;
     Actor *player = g_levelData->player;
@@ -506,22 +513,21 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     f32 reachSquared = reach * reach;
     s32 i;
     BubbleTowerExtraData *walk = extra;
-
-    if (player != NULL && IsAboveRingTop(extra, player)) {
-        if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
+    if ((player != 0) && IsAboveRingTop(extra, player)) {
+        if (!(((RenderSlotExtraData *)player->extraData)->flags & 0x80)) {
             for (i = 0; i < 6; i++) {
                 if (SquareDistVec(&walk->bubble[0]->pos, &player->pos) < reachSquared) {
                     HitBonusBubble(walk->bubble[0], player, &player->pos);
                 }
-                walk = (BubbleTowerExtraData *) ((u8 *) walk + 4);
+                walk = (BubbleTowerExtraData *)(((u8 *)walk) + 4);
             }
         }
     }
     switch (extra->unkDA) {
     case 0:
-        extra->angle = g_bubbleTowerParams[0] * scene->frameDt + extra->angle;
+        extra->angle = (g_bubbleTowerParams[0] * scene->frameDt) + extra->angle;
         if (extra->angle > 6.2831855f) {
-            extra->angle = extra->baseAngle = extra->angle - 6.2831855f;
+            extra->angle = (extra->baseAngle = extra->angle - 6.2831855f);
         }
         if (!(extra->top->flags & 0x100)) {
             extra->delay += scene->frameDt;
@@ -531,12 +537,15 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         }
         TurnBubbleTower(extra, extra->angle);
         break;
+
     case 2:
         StepBubbleTowerTurn(scene, actor, extra);
         break;
+
     case 3:
         StepBubbleTowerSpin(scene, actor, extra);
         break;
+
     case 4:
         extra->timer += scene->frameDt;
         if (extra->timer >= 1.0f) {
@@ -544,31 +553,34 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             extra->unkDA = 5;
         }
         break;
+
     case 5:
         StepBubbleTowerSpinDown(scene, actor, extra);
         break;
+
     case 6:
         extra->timer += scene->frameDt;
         if (extra->flags & 4) {
-            if (extra->spare != NULL) {
+            if (extra->spare != 0) {
                 StartHitReaction(extra->spare, extra->held);
             }
             extra->flags &= ~4;
         }
-        if (((BombExtraData *) extra->spare->extraData)->target == NULL) {
+        if (((BombExtraData *)extra->spare->extraData)->target == 0) {
             if (extra->center->flags & 0x800000) {
                 StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 3);
             }
             if (extra->center->flags & 0x800000) {
                 StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 5);
             }
-            if (extra->spare != NULL) {
+            if (extra->spare != 0) {
                 RestoreActorScaleAndFlags(extra->spare);
             }
-            extra->held = NULL;
+            extra->held = 0;
             extra->unkDA = 1;
         }
         break;
+
     case 8:
         extra->timer += scene->frameDt;
         if (extra->timer >= 1.0f) {
@@ -578,16 +590,14 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             extra->unkDA = 1;
         } else {
             Actor *held;
-
-            extra->angle = scene->frameDt * (g_bubbleTowerParams[0] * EvaluateEasingCurve(3, extra->timer, 1.0f)) + extra->angle;
+            extra->angle = (scene->frameDt * (g_bubbleTowerParams[0] * EvaluateEasingCurve(3, extra->timer, 1.0f))) + extra->angle;
             TurnBubbleTower(extra, extra->angle);
-            held = extra->held;
-            if (held != NULL) {
+            held = GetHeldActor(extra);
+            if (held != 0) {
                 PlainMtx44 base;
                 PlainMtx44 turn;
                 PlainMtx44 shift;
                 PlainMtx44 orbit;
-
                 Mtx44Identity(shift.m);
                 base = shift;
                 shift.m[3][0] = -extra->center->pos.x;
@@ -601,30 +611,33 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
                 ConcatMtx44(orbit.m, orbit.m, base.m);
                 TransformPoint(&held->pos, &held->pos, orbit.m);
                 RotateVectors(orbit.m, &held->rot[0], &held->rot[0], 3);
-                held->flags |= ACTOR_FLAG_ROTATED;
+                held->flags |= 0x08000000;
             }
         }
         break;
+
     case 7:
-        if (g_levelData->player == NULL) {
+        if (g_levelData->player == 0) {
             extra->unkDA = 1;
         } else {
-            extra->angle = g_bubbleTowerParams[0] * scene->frameDt + extra->angle;
+            extra->angle = (g_bubbleTowerParams[0] * scene->frameDt) + extra->angle;
             if (extra->angle > 6.2831855f) {
-                extra->angle = extra->baseAngle = extra->angle - 6.2831855f;
+                extra->angle = (extra->baseAngle = extra->angle - 6.2831855f);
             }
             TurnBubbleTower(extra, extra->angle);
         }
         break;
+
     case 1:
         extra->timer = 0.0f;
         extra->unkDA = 0;
         extra->unk30 = 0.0f;
         extra->flags = 0;
-        ((MotionNodeState *) extra->shadow->extraData)->u.keys.index = 0;
+        ((MotionNodeState *)extra->shadow->extraData)->u.keys.index = 0;
         extra->top->flags |= 4;
         break;
     }
+
     extra->baseAngle = extra->angle;
 }
 
