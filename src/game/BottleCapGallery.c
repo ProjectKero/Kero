@@ -484,7 +484,7 @@ static void BindSlotShapeTexture(s32 slotIdx) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 98.47% (fuzzy) 67 (objcmp) 67 (rawdiff) equivalent
+ * @note Match: 98.57% (fuzzy) 62 (objcmp) 62 (rawdiff) equivalent
  *
  * The Bottle Cap gallery screen's (game state 15, see BottleCapState)
  * top-level per-frame update+draw routine - called from UpdateBottleCapState
@@ -530,6 +530,7 @@ static void BindSlotShapeTexture(s32 slotIdx) {
 void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     BottleCapSlot *slot;
     s32 i;
+    Actor *spotlightActor;
 
     ResetRenderState();
     SetScreenRenderState();
@@ -605,9 +606,8 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
                     DrawShapeNode(view, targetActor, scene->shapeTable, identA);
                 }
 
+                spotlightActor = g_actorTable[19];
                 {
-                    Actor *spotlightActor = g_actorTable[19];
-
                     spotlightActor->pos.x = slot->x;
                     spotlightActor->pos.z = 2.5f;
                     spotlightActor->pos.y = ctx->titleX;
