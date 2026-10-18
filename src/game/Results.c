@@ -1828,10 +1828,10 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
  * registers than retail's.
  */
 void DrawResultsScreen(ResultsScreenContext *ctx) {
-    /* Artificial register-allocator perturbation: slot[0] is the player index and
-     * slot[1] the row base. The permuter's best output had this shape; it has no
-     * retail basis. */
-    s32 slot[2];
+    struct {
+        s32 player;
+        s32 rowBase;
+    } row;
     ScoreDigit *digit;
     s32 i;
 
@@ -1872,30 +1872,30 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
     default:
         if (ctx->flags & 3) {
 
-            for (slot[0] = 0; slot[0] < g_levelTransitionParams.playerCount; slot[0]++) {
+            for (row.player = 0; row.player < g_levelTransitionParams.playerCount; row.player++) {
                 s32 column;
 
                 switch (g_levelTransitionParams.playerCount) {
                 case 1:
-                    slot[1] = 6;
+                    row.rowBase = 6;
                     break;
                 case 2:
-                    slot[1] = 7;
+                    row.rowBase = 7;
                     break;
                 case 3:
-                    slot[1] = 9;
+                    row.rowBase = 9;
                     break;
                 case 4:
-                    slot[1] = 12;
+                    row.rowBase = 12;
                     break;
                 }
                 for (column = 0; column < 6; column++) {
-                    digit = &ctx->tally[slot[0]][column];
+                    digit = &ctx->tally[row.player][column];
 
                     if (digit->cur != 0xFF || digit->next != 0xFF) {
 
                         if (0.0f == digit->roll && digit->cur != 0xFF) {
-                            DrawQuadOffsetXU(&g_resultsRects[slot[1] + slot[0]], 1, (4 - column) * 24, (s16) ((digit->cur << 19) / 512));
+                            DrawQuadOffsetXU(&g_resultsRects[row.rowBase + row.player], 1, (4 - column) * 24, (s16) ((digit->cur << 19) / 512));
                         } else {
                             s32 dx = (4 - column) * 24;
                             TexturedRect quad;
@@ -1903,26 +1903,26 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                             s32 slide;
 
                             slide = (-40.0f * digit->roll);
-                            quad.x0 = g_resultsRects[slot[1] + slot[0]].x0 + dx;
-                            quad.x1 = g_resultsRects[slot[1] + slot[0]].x1 + dx;
+                            quad.x0 = g_resultsRects[row.rowBase + row.player].x0 + dx;
+                            quad.x1 = g_resultsRects[row.rowBase + row.player].x1 + dx;
                             for (half = 0; half < 2; half++) {
                                 u8 value = (&digit->cur)[half];
 
                                 if (value != 0xFF) {
                                     s32 du = (value << 19) / 512;
 
-                                    quad.u0 = g_resultsRects[slot[1] + slot[0]].u0 + du;
-                                    quad.u1 = g_resultsRects[slot[1] + slot[0]].u1 + (s16) du;
+                                    quad.u0 = g_resultsRects[row.rowBase + row.player].u0 + du;
+                                    quad.u1 = g_resultsRects[row.rowBase + row.player].u1 + (s16) du;
                                     if (slide <= 0) {
-                                        quad.y0 = g_resultsRects[slot[1] + slot[0]].y0;
-                                        quad.y1 = g_resultsRects[slot[1] + slot[0]].y1 + slide;
-                                        quad.v0 = g_resultsRects[slot[1] + slot[0]].v0 - (slide << 14) / 384;
-                                        quad.v1 = g_resultsRects[slot[1] + slot[0]].v1;
+                                        quad.y0 = g_resultsRects[row.rowBase + row.player].y0;
+                                        quad.y1 = g_resultsRects[row.rowBase + row.player].y1 + slide;
+                                        quad.v0 = g_resultsRects[row.rowBase + row.player].v0 - (slide << 14) / 384;
+                                        quad.v1 = g_resultsRects[row.rowBase + row.player].v1;
                                     } else {
-                                        quad.y1 = g_resultsRects[slot[1] + slot[0]].y1;
-                                        quad.y0 = g_resultsRects[slot[1] + slot[0]].y0 + slide;
-                                        quad.v0 = g_resultsRects[slot[1] + slot[0]].v0;
-                                        quad.v1 = g_resultsRects[slot[1] + slot[0]].v1 - (slide << 14) / 384;
+                                        quad.y1 = g_resultsRects[row.rowBase + row.player].y1;
+                                        quad.y0 = g_resultsRects[row.rowBase + row.player].y0 + slide;
+                                        quad.v0 = g_resultsRects[row.rowBase + row.player].v0;
+                                        quad.v1 = g_resultsRects[row.rowBase + row.player].v1 - (slide << 14) / 384;
                                     }
                                     if (quad.v0 < quad.v1) {
                                         DrawQuad(&quad, 1);
