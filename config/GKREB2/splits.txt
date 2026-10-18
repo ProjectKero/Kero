@@ -2098,11 +2098,8 @@ game/SkyDome.c:
 	.text       start:0x8013A4D4 end:0x8013B410
 	.sdata2     start:0x8029FEB8 end:0x8029FEF0
 
-game/LookupRenderSlotKeyRecordSlow.c:
-	.text       start:0x8013B410 end:0x8013B4D0
-
-game/LookupRenderSlotKeyRecordFast.c:
-	.text       start:0x8013B4D0 end:0x8013B5C4
+game/RenderSlotLookup.c:
+	.text       start:0x8013B410 end:0x8013B5C4
 
 game/ParseResourceBlobAndComputeBounds.c:
 	.text       start:0x8013B5C4 end:0x8013B860
