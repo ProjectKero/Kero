@@ -1088,7 +1088,6 @@ config.libs = [
             Object(Matching, "game/ModelNodeDraw.c"),
             Object(Matching, "game/AllocExtraBuffer.c"),
             Object(Matching, "game/PoolNodeList.c"),
-            Object(Matching, "game/SetPoolNodeListHead.c"),
             Object(Matching, "game/LinkPoolNodeToChain.c"),
             Object(Matching, "game/ShapeTable.c"),
             Object(NonMatching, "game/AnimSkeleton.c"),  # keyframe sampling registers; inline depth in SampleAnimBoneTree
