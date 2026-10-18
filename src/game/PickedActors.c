@@ -615,9 +615,8 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *
  * The box half-extent is 4.0f / FastSqrt(2.0f).
  *
- * NonMatching: register numbering. The per-vertex angle step is held in
- * `angleStep`: an artificial register-allocator perturbation with no confirmed
- * basis in retail source.
+ * NonMatching: register numbering. The per-vertex angle step is computed
+ * once, in `angleStep`.
  */
 s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     s32 next;

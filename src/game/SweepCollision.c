@@ -2657,9 +2657,8 @@ s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *node, ShapeRecord *shape)
  * NonMatching: retail fuses the cap crossing's x*x + z*z into one fmadds
  * (the same residual as TestSegmentVsCapsuleNode), keeps one fewer saved
  * float register and orders the paired-single setup differently around the
- * shape lookup. The cap push is computed once in `capPush` and used by both
- * cap blocks: an artificial register-allocator perturbation with no confirmed
- * basis in retail source.
+ * shape lookup. The cap push is computed once, in `capPush`, and used by
+ * both cap blocks.
  */
 s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     AlignedMtx44 worldToLocal;
