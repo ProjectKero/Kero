@@ -47,17 +47,13 @@ static f32 g_aimCurveTimings[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 
 u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
 
 
-/*
- * Single-argument forwarders for the child and texture-keyframe allocations.
- * Routing the calls through them schedules the registers the way retail
- * does. Artificial inline shape with no retail source basis.
- */
-static inline Actor *inline_fn(Actor *arg0) {
-    return AllocChildActorWithShapeRecordBuffer(arg0);
+/* The launcher's carrier actors and its motion decal. */
+static inline Actor *AllocCarrier(Actor *parent) {
+    return AllocChildActorWithShapeRecordBuffer(parent);
 }
 
-static inline Actor *inline_fn2(Actor *arg0) {
-    return AllocMotionActor(arg0, MOTION_KIND_TEXTURE_KEYFRAMES, MOTION_EASING_LINEAR);
+static inline Actor *AllocTextureMotion(Actor *parent) {
+    return AllocMotionActor(parent, MOTION_KIND_TEXTURE_KEYFRAMES, MOTION_EASING_LINEAR);
 }
 
 /**
@@ -100,8 +96,8 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
 
     InitCtxSubtypeAndAllocExtraData(curve, ACTOR_CODE_FROG_LAUNCHER);
     aim = curve->extraData;
-    carrierA = inline_fn(curve);
-    carrierB = inline_fn(landing);
+    carrierA = AllocCarrier(curve);
+    carrierB = AllocCarrier(landing);
     aim->trailA = carrierA;
     aim->trailB = carrierB;
     aim->curve = curve;
@@ -142,7 +138,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     }
 
-    targetDecal = inline_fn2(curve);
+    targetDecal = AllocTextureMotion(curve);
     ((MotionDecalData *) rainbow->extraData)->next = targetDecal;
     aim->targetDecal = targetDecal;
     AddTextureKeyframe(targetDecal);

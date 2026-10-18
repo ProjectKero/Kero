@@ -79,7 +79,7 @@ Vec *g_groundHitPosition;
 f32 g_groundMoveDamping = 0.975f;
 u16 g_trackSegmentPoints[2] = {3, 4};
 
-static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1);
+static void StartHoleCompletionCamera(Actor *actor, RenderSlotExtraData *obj);
 static void TiltTowardUpright(Actor *actor);
 static void StandUpright(Actor *actor);
 
