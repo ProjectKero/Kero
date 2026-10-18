@@ -1974,22 +1974,10 @@ game/ClassifyAabbCorners.c:
 game/BuildNodeWorldAabbCorners.c:
 	.text       start:0x8012C8F4 end:0x8012CAB0
 
-game/ReleasePoolNode.c:
-	.text       start:0x8012CAB0 end:0x8012CB54
-
-game/SetPoolNodeReleaseHook.c:
-	.text       start:0x8012CB54 end:0x8012CB5C
+game/ActorPool.c:
+	.text       start:0x8012CAB0 end:0x8012CD60
 	.sbss       start:0x8029C868 end:0x8029C86C
-
-game/AllocActorSlot.c:
-	.text       start:0x8012CB5C end:0x8012CC30
 	.sdata2     start:0x8029FD78 end:0x8029FD80
-
-game/ReleaseAllPoolNodesInArray.c:
-	.text       start:0x8012CC30 end:0x8012CCFC
-
-game/AllocActorPool.c:
-	.text       start:0x8012CCFC end:0x8012CD60
 
 game/SceneCamera.c:
 	.text       start:0x8012CD60 end:0x8012D4F8
