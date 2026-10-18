@@ -6,6 +6,8 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
+struct EmitterTemplate;
+
 void OpGetStrokePlayGrade(KeroFiber *dest, void *stackRaw);
 void OpGetStrokePlayThrowKind(KeroFiber *dest, void *stack);
 void OpSetStrokePlayThrowKind(KeroFiber *unused, void *ctx);
@@ -291,7 +293,7 @@ void OpLinkRenderSlot(KeroFiber *dest, void *stackRaw);
 void OpInitElectricBall(KeroFiber *dest, void *stackRaw);
 void OpEmpty471(KeroFiber *record, void *stack);
 void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, void *stackRaw);
-void InitTaskFromSpawnTemplate(void *task, void *tmpl);
+void InitTaskFromSpawnTemplate(void *task, struct EmitterTemplate *tmpl);
 void OpFindNthChildOfType(KeroFiber *dest, void *stackRaw);
 
 /* The `n`th (from 0) child of `parent` whose type is `type`, or NULL. */

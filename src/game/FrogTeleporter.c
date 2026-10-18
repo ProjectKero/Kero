@@ -716,20 +716,17 @@ void SetSplashParticleFade(void *actor, void *particle, f32 rate) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Accumulates a 2D delta from `a`'s own +0x38/+0x40 (an x/z-style
- * position pair) against `b`'s own +0x0/+0x8 fields into `out`'s own
+ * Accumulates a 2D delta from `origin`'s own +0x38/+0x40 (an x/z-style
+ * position pair) against `point`'s own +0x0/+0x8 fields into `out`'s own
  * +0x0/+0x8 fields: `out->0 += b->8 - a->0x40`, `out->8 -= b->0 -
  * a->0x38`. Was previously unclaimed; 6 real call sites confirmed
  * (0x80089300 and 5 siblings), all themselves still fully unclaimed.
  */
-void AddPerpendicularXZ(void *a, void *b, void *out) {
-    Actor *aB = a;
-    Vec *bB = b;
-    Vec *outB = out;
-    f32 dz = bB->x - aB->pos.x;
+void AddPerpendicularXZ(Actor *origin, Vec *point, Vec *out) {
+    f32 dz = point->x - origin->pos.x;
 
-    outB->x += bB->z - aB->pos.z;
-    outB->z -= dz;
+    out->x += point->z - origin->pos.z;
+    out->z -= dz;
 }
 
 /* Sets the untextured, alpha-tested, blended, unlit state the colour quads

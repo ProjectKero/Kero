@@ -10,6 +10,12 @@
 #include <dolphin/mtx.h>
 #include "game/StepTrailPool.h"
 
+struct WavePoolParams;
+
+struct RibbonPoolParams;
+
+struct NoisePoolParams;
+
 struct WavePool;
 
 struct TrailPool;
@@ -24,7 +30,7 @@ struct SceneView;
  * table[index] of `owner` from `params` (a TrailPoolParams); others do nothing. */
 void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params);
 
-void BuildWavePool(Actor *owner, s32 index, void *params);
+void BuildWavePool(Actor *owner, s32 index, struct WavePoolParams *params);
 void DrawWavePool(struct SceneView *view, Actor *node, void *item);
 s32 StepWavePool(struct WavePool *pool, f32 dt);
 void DrawTrailPool(struct SceneView *view, Actor *node, void *item);
@@ -38,14 +44,14 @@ s32 StepParticlePool(TrailPool *pool, f32 dt);
 
 /* Builds the ribbon pool table[index] of `owner` from `params` (a
  * RibbonPoolParams), the mode 2 of StepTrailPool. */
-void BuildRibbonPool(Actor *owner, s32 index, void *params);
+void BuildRibbonPool(Actor *owner, s32 index, struct RibbonPoolParams *params);
 
 void DrawRibbonPool(struct SceneView *view, Actor *node, void *item);
 
 /* The task callback of a RibbonPool (see BuildRibbonPool). */
 s32 UpdateRibbonPool(struct RibbonPool *pool, f32 dt);
 
-void BuildNoisePool(Actor *owner, s32 index, void *params);
+void BuildNoisePool(Actor *owner, s32 index, struct NoisePoolParams *params);
 void DrawNoisePool(struct SceneView *view, Actor *node, void *item);
 
 /* Steps the pool by `dt` seconds; returns 0. */

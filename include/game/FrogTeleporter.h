@@ -7,8 +7,11 @@
 #include "game/Scene.h"
 #include "game/FrogTeleporterState.h"
 
+
+struct Actor;
+
 void DrawParticleColorQuads(struct SceneView *view, Actor *node, void *item);
-void AddPerpendicularXZ(void *a, void *b, void *out);
+void AddPerpendicularXZ(struct Actor *origin, Vec *point, Vec *out);
 void SetSplashParticleFade(void *actor, void *particle, f32 rate);
 s32 AreTeleporterFollowerParticlesDone(void *ctx);
 

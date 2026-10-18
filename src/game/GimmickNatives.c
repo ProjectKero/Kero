@@ -718,60 +718,59 @@ void OpFindNthChildOfType(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Fills emitter task `task` from EmitterTemplate `tmpl`: kind 2, stride
- * 0x70, the template's rates, lifetimes, channels and colors (channel 3's
+ * 0x70, the template'tmpl rates, lifetimes, channels and colors (channel 3'tmpl
  * angles converted from degrees to radians), and marks every particle free
  * (age -1).
  */
-void InitTaskFromSpawnTemplate(void *task, void *tmpl) {
+void InitTaskFromSpawnTemplate(void *task, EmitterTemplate *tmpl) {
     ParticleEmitter *t = (ParticleEmitter *) task;
-    EmitterTemplate *s = (EmitterTemplate *) tmpl;
     s32 i;
 
-    t->vertexArray = s->vertexArray;
+    t->vertexArray = tmpl->vertexArray;
     t->kind = 2;
     t->flags = 0;
     t->stride = 0x70;
-    t->emitRate = s->emitRate;
+    t->emitRate = tmpl->emitRate;
     t->liveCount = 0;
-    t->channel0Start = s->channel0Start;
-    t->channel0Spread = s->channel0Spread;
+    t->channel0Start = tmpl->channel0Start;
+    t->channel0Spread = tmpl->channel0Spread;
     t->field44 = 0.0f;
     t->emitAccum = 0.0f;
     t->field4C = 0.0f;
-    t->delay = s->delay;
-    t->life = s->life;
-    t->lifeSpread = s->lifeSpread;
-    t->channel1Rate = s->channel1Rate;
-    t->channel1Spread = s->channel1Spread;
-    t->channel2Start = s->channel2Start;
-    t->channel2End = s->channel2End;
-    t->channel3Start = (3.1415927f * s->channel3Start) / 180.0f;
-    t->channel3Spread = (3.1415927f * s->channel3Spread) / 180.0f;
-    t->channel3End = (3.1415927f * s->channel3End) / 180.0f;
-    t->colorAStart[0] = s->colorAStart[0];
-    t->colorAStart[1] = s->colorAStart[1];
-    t->colorAStart[2] = s->colorAStart[2];
-    t->colorAStart[3] = s->colorAStart[3];
-    t->colorASpread[0] = s->colorASpread[0];
-    t->colorASpread[1] = s->colorASpread[1];
-    t->colorASpread[2] = s->colorASpread[2];
-    t->colorASpread[3] = s->colorASpread[3];
-    t->colorAEnd[0] = s->colorAEnd[0];
-    t->colorAEnd[1] = s->colorAEnd[1];
-    t->colorAEnd[2] = s->colorAEnd[2];
-    t->colorAEnd[3] = s->colorAEnd[3];
-    t->colorBStart[0] = s->colorBStart[0];
-    t->colorBStart[1] = s->colorBStart[1];
-    t->colorBStart[2] = s->colorBStart[2];
-    t->colorBStart[3] = s->colorBStart[3];
-    t->colorBSpread[0] = s->colorBSpread[0];
-    t->colorBSpread[1] = s->colorBSpread[1];
-    t->colorBSpread[2] = s->colorBSpread[2];
-    t->colorBSpread[3] = s->colorBSpread[3];
-    t->colorBEnd[0] = s->colorBEnd[0];
-    t->colorBEnd[1] = s->colorBEnd[1];
-    t->colorBEnd[2] = s->colorBEnd[2];
-    t->colorBEnd[3] = s->colorBEnd[3];
+    t->delay = tmpl->delay;
+    t->life = tmpl->life;
+    t->lifeSpread = tmpl->lifeSpread;
+    t->channel1Rate = tmpl->channel1Rate;
+    t->channel1Spread = tmpl->channel1Spread;
+    t->channel2Start = tmpl->channel2Start;
+    t->channel2End = tmpl->channel2End;
+    t->channel3Start = (3.1415927f * tmpl->channel3Start) / 180.0f;
+    t->channel3Spread = (3.1415927f * tmpl->channel3Spread) / 180.0f;
+    t->channel3End = (3.1415927f * tmpl->channel3End) / 180.0f;
+    t->colorAStart[0] = tmpl->colorAStart[0];
+    t->colorAStart[1] = tmpl->colorAStart[1];
+    t->colorAStart[2] = tmpl->colorAStart[2];
+    t->colorAStart[3] = tmpl->colorAStart[3];
+    t->colorASpread[0] = tmpl->colorASpread[0];
+    t->colorASpread[1] = tmpl->colorASpread[1];
+    t->colorASpread[2] = tmpl->colorASpread[2];
+    t->colorASpread[3] = tmpl->colorASpread[3];
+    t->colorAEnd[0] = tmpl->colorAEnd[0];
+    t->colorAEnd[1] = tmpl->colorAEnd[1];
+    t->colorAEnd[2] = tmpl->colorAEnd[2];
+    t->colorAEnd[3] = tmpl->colorAEnd[3];
+    t->colorBStart[0] = tmpl->colorBStart[0];
+    t->colorBStart[1] = tmpl->colorBStart[1];
+    t->colorBStart[2] = tmpl->colorBStart[2];
+    t->colorBStart[3] = tmpl->colorBStart[3];
+    t->colorBSpread[0] = tmpl->colorBSpread[0];
+    t->colorBSpread[1] = tmpl->colorBSpread[1];
+    t->colorBSpread[2] = tmpl->colorBSpread[2];
+    t->colorBSpread[3] = tmpl->colorBSpread[3];
+    t->colorBEnd[0] = tmpl->colorBEnd[0];
+    t->colorBEnd[1] = tmpl->colorBEnd[1];
+    t->colorBEnd[2] = tmpl->colorBEnd[2];
+    t->colorBEnd[3] = tmpl->colorBEnd[3];
 
     /* through `task`, not `t`: retail keeps a second copy of the pointer */
     for (i = 0; i < t->count; i++) {

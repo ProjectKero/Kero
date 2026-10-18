@@ -1728,7 +1728,7 @@ void OpQueueLateTimedShapeNode(KeroFiber *dest, void *stackRaw) {
         UnpoolActor(node);
         node->next = g_scene->spawnQueueBHead;
         g_scene->spawnQueueBHead = node;
-        AllocSpawnRangesFromTemplate(node, (u8 *) GetKeroResource(dest->vm, stack[-1]) + 4);
+        AllocSpawnRangesFromTemplate(node, (struct SpawnRangeTemplate *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
     }
 }
 
@@ -1749,7 +1749,7 @@ void OpQueueEarlyTimedShapeNode(KeroFiber *dest, void *stackRaw) {
         UnpoolActor(node);
         node->next = g_scene->spawnQueueAHead;
         g_scene->spawnQueueAHead = node;
-        AllocSpawnRangesFromTemplate(node, (u8 *) GetKeroResource(dest->vm, stack[-1]) + 4);
+        AllocSpawnRangesFromTemplate(node, (struct SpawnRangeTemplate *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
     }
 }
 

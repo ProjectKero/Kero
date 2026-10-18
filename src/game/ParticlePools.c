@@ -226,8 +226,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
  * both (mode 3) steps a count-th of the way round the color wheel from one
  * particle to the next.
  */
-void BuildNoisePool(Actor *owner, s32 index, void *params) {
-    NoisePoolParams *p = (NoisePoolParams *) params;
+void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
     NoisePool *pool;
     NoiseParticle *particle;
     AlignedVec4 rgbA;
@@ -242,21 +241,21 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocTask(p->count, NULL, (TaskTickFn) StepNoisePool, 0, 0x18);
+    pool = AllocTask(params->count, NULL, (TaskTickFn) StepNoisePool, 0, 0x18);
     if (pool != NULL) {
         ((NoisePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
-        pool->vertexArray = p->vertexArray;
+        pool->vertexArray = params->vertexArray;
         pool->flags |= 0x180;
-        pool->active = p->count;
+        pool->active = params->count;
         pool->time = 0.0f;
         pool->spin = 0.0f;
-        pool->spinRate = 3.1415927f * p->spinSpeed / 5400.0f;
-        pool->base = p->base;
-        pool->scale = p->scale;
-        pool->mode = p->mode;
-        pool->color = p->colorA;
-        pool->colorB = p->colorB;
+        pool->spinRate = 3.1415927f * params->spinSpeed / 5400.0f;
+        pool->base = params->base;
+        pool->scale = params->scale;
+        pool->mode = params->mode;
+        pool->color = params->colorA;
+        pool->colorB = params->colorB;
         rgbA.v[0] = pool->color.r / 255.0f;
         rgbA.v[1] = pool->color.g / 255.0f;
         rgbA.v[2] = pool->color.b / 255.0f;
@@ -270,15 +269,15 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
         particle = pool->particles;
         angle = 0.0f;
         pool->hsv = hsvA;
-        radius = p->radius;
-        hueStep = 1.0f / p->count;
-        angleStep = 6.2831855f / p->count;
-        for (i = 0; i < (s32) p->count; i++, particle++) {
+        radius = params->radius;
+        hueStep = 1.0f / params->count;
+        angleStep = 6.2831855f / params->count;
+        for (i = 0; i < (s32) params->count; i++, particle++) {
             SinCosPoly(&sinA, &cosA, angle);
             particle->pos.x = radius * cosA;
             particle->pos.y = 0.0f;
             particle->pos.z = radius * sinA;
-            switch (p->mode) {
+            switch (params->mode) {
             case 0:
             default:
                 particle->colorA = pool->color;
@@ -566,8 +565,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
  * build after them. Reordering the tail statements, separate zero stores
  * and other loop spellings do not reproduce it.
  */
-void BuildRibbonPool(Actor *owner, s32 index, void *params) {
-    RibbonPoolParams *p = (RibbonPoolParams *) params;
+void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
     RibbonPool *pool;
     RibbonParticle *particle;
     s32 i;
@@ -579,37 +577,37 @@ void BuildRibbonPool(Actor *owner, s32 index, void *params) {
     GXColor packed5;
     PsPair scale;
 
-    pool = AllocTask(p->taskCount, NULL, (TaskTickFn) UpdateRibbonPool, 0, 0x80);
+    pool = AllocTask(params->taskCount, NULL, (TaskTickFn) UpdateRibbonPool, 0, 0x80);
     if (pool != NULL) {
         ((RibbonPool **) owner->particleTasks)[index] = pool;
         pool->bounds = (Actor *) owner;
         pool->flags = 0;
-        pool->emitRate = p->unk4;
-        pool->life = p->unk8;
-        pool->lifeSpread = p->unkC;
-        pool->length = p->unk10;
-        pool->lengthEnd = p->unk14;
+        pool->emitRate = params->unk4;
+        pool->life = params->unk8;
+        pool->lifeSpread = params->unkC;
+        pool->length = params->unk10;
+        pool->lengthEnd = params->unk14;
         pool->lengthSpread = 0.25f * (pool->lengthEnd - pool->length);
-        pool->width = p->unk18;
-        pool->widthEnd = p->unk1C;
+        pool->width = params->unk18;
+        pool->widthEnd = params->unk1C;
         pool->widthSpread = 0.25f * (pool->widthEnd - pool->width);
-        pool->t = p->unk20;
-        pool->tSpread = p->unk24;
-        packed0 = p->colors[0];
+        pool->t = params->unk20;
+        pool->tSpread = params->unk24;
+        packed0 = params->colors[0];
         scale = UnpackColor4f(pool->color[0], (u8 *) &packed0, g_colorByteScale);
-        packed1 = p->colors[1];
+        packed1 = params->colors[1];
         UnpackColor4fK(pool->color[2], (u8 *) &packed1, scale);
-        packed2 = p->colors[2];
+        packed2 = params->colors[2];
         UnpackColor4fK(pool->color[4], (u8 *) &packed2, scale);
-        packed3 = p->colors[3];
+        packed3 = params->colors[3];
         UnpackColor4fK(pool->color[1], (u8 *) &packed3, scale);
-        packed4 = p->colors[4];
+        packed4 = params->colors[4];
         UnpackColor4fK(pool->color[3], (u8 *) &packed4, scale);
-        packed5 = p->colors[5];
+        packed5 = params->colors[5];
         UnpackColor4fK(pool->color[5], (u8 *) &packed5, scale);
         pool->color[3][2] = (pool->color[3][1] = (pool->color[3][0] = (pool->color[2][3] = (pool->color[2][2] = (pool->color[2][1] = (pool->color[2][0] = 0.0f))))));
         pool->color[3][3] = 0.0f;
-        pool->vertexArray = p->unk40;
+        pool->vertexArray = params->unk40;
         pool->state = 5;
         particle = pool->particles;
         for (i = 0; i < pool->count; i++, particle++) {
@@ -1039,8 +1037,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
  * both (mode 3) steps a count-th of the way round the color wheel from one
  * particle to the next.
  */
-void BuildWavePool(Actor *owner, s32 index, void *params) {
-    WavePoolParams *p = (WavePoolParams *) params;
+void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
     WavePool *pool;
     NoiseParticle *particle;
     AlignedVec4 rgbA;
@@ -1055,23 +1052,23 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocTask(p->count, NULL, (TaskTickFn) StepWavePool, 0, 0x18);
+    pool = AllocTask(params->count, NULL, (TaskTickFn) StepWavePool, 0, 0x18);
     if (pool != NULL) {
         ((WavePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
-        pool->vertexArray = p->vertexArray;
+        pool->vertexArray = params->vertexArray;
         pool->flags |= 0x180;
-        pool->active = p->count;
+        pool->active = params->count;
         pool->time = 0.0f;
         pool->spin = 0.0f;
-        pool->spinRate = 3.1415927f * p->spinSpeed / 5400.0f;
-        pool->base = p->base;
-        pool->peak = p->peak;
-        pool->duration = p->duration;
-        pool->amplitude = p->amplitude;
-        pool->mode = p->mode;
-        pool->color = p->colorA;
-        pool->colorB = p->colorB;
+        pool->spinRate = 3.1415927f * params->spinSpeed / 5400.0f;
+        pool->base = params->base;
+        pool->peak = params->peak;
+        pool->duration = params->duration;
+        pool->amplitude = params->amplitude;
+        pool->mode = params->mode;
+        pool->color = params->colorA;
+        pool->colorB = params->colorB;
         rgbA.v[0] = pool->color.r / 255.0f;
         rgbA.v[1] = pool->color.g / 255.0f;
         rgbA.v[2] = pool->color.b / 255.0f;
@@ -1085,15 +1082,15 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
         particle = pool->particles;
         angle = 0.0f;
         pool->hsv = hsvA;
-        radius = p->radius;
-        hueStep = 1.0f / p->count;
-        angleStep = 6.2831855f / p->count;
-        for (i = 0; i < (s32) p->count; i++, particle++) {
+        radius = params->radius;
+        hueStep = 1.0f / params->count;
+        angleStep = 6.2831855f / params->count;
+        for (i = 0; i < (s32) params->count; i++, particle++) {
             SinCosPoly(&sinA, &cosA, angle);
             particle->pos.x = radius * cosA;
             particle->pos.y = 0.0f;
             particle->pos.z = radius * sinA;
-            switch (p->mode & 7) {
+            switch (params->mode & 7) {
             case 0:
             default:
                 particle->colorA = pool->color;

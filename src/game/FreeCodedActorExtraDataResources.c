@@ -43,24 +43,23 @@ typedef struct SpawnRangeTemplate {
  * Stores the new buffer at `node->0x74` on success; does nothing if
  * allocation fails.
  */
-void AllocSpawnRangesFromTemplate(void *node, void *tmpl) {
+void AllocSpawnRangesFromTemplate(void *node, SpawnRangeTemplate *tmpl) {
     SpawnRanges *dst = (SpawnRanges *) AllocExtraBuffer(node, 0x38, 0);
-    SpawnRangeTemplate *src = tmpl;
 
     if (dst != NULL) {
-        dst->templateId = src->templateId;
-        dst->ranges[0].min = src->min[0];
-        dst->ranges[1].min = src->min[1];
-        dst->ranges[2].min = src->min[2];
-        dst->ranges[3].min = src->min[3];
-        dst->ranges[4].min = src->min[4];
-        dst->ranges[5].min = src->min[5];
-        dst->ranges[0].max = src->max[0];
-        dst->ranges[1].max = src->max[1];
-        dst->ranges[2].max = src->max[2];
-        dst->ranges[3].max = src->max[3];
-        dst->ranges[4].max = src->max[4];
-        dst->ranges[5].max = src->max[5];
+        dst->templateId = tmpl->templateId;
+        dst->ranges[0].min = tmpl->min[0];
+        dst->ranges[1].min = tmpl->min[1];
+        dst->ranges[2].min = tmpl->min[2];
+        dst->ranges[3].min = tmpl->min[3];
+        dst->ranges[4].min = tmpl->min[4];
+        dst->ranges[5].min = tmpl->min[5];
+        dst->ranges[0].max = tmpl->max[0];
+        dst->ranges[1].max = tmpl->max[1];
+        dst->ranges[2].max = tmpl->max[2];
+        dst->ranges[3].max = tmpl->max[3];
+        dst->ranges[4].max = tmpl->max[4];
+        dst->ranges[5].max = tmpl->max[5];
         dst->unk34 = 0;
         ((Actor *) node)->extraData = dst;
     }

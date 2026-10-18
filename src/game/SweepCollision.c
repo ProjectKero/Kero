@@ -491,15 +491,13 @@ Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) 
  * @note Size: 0x148
  * @note Match: 100%
  *
- * Whether `b`'s position is inside `a`'s collision face mesh: its height
- * must be within `a`'s vertical extent, and in `a`'s frame it must lie on
+ * Whether `other`'s position is inside `region`'s collision face mesh: its height
+ * must be within `region`'s vertical extent, and in `region`'s frame it must lie on
  * the inner side of every face (not behind any face's plane through its
  * first vertex).
  */
-s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
-    Actor *a1 = (Actor *) a;
-    Actor *b1 = (Actor *) b;
-    ShapeRecord *shape = g_scene->shapeTable->entries[a1->shapeIndex].shape;
+s32 TestPointInsideConvexFaceRegion(Actor *region, Actor *other) {
+    ShapeRecord *shape = g_scene->shapeTable->entries[region->shapeIndex].shape;
     Vec *faceNormal;
     u16 *face;
     Vec *vertices;
@@ -507,12 +505,12 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     AlignedMtx44 mtx;
     s32 i;
 
-    if (b1->pos.y > a1->extentMax.y + a1->pos.y || b1->pos.y < a1->extentMin.y + a1->pos.y) {
+    if (other->pos.y > region->extentMax.y + region->pos.y || other->pos.y < region->extentMin.y + region->pos.y) {
         return 0;
     }
 
-    BuildNodeWorldToLocalMtx(mtx.m, a1);
-    TransformPoint(&pt, &b1->pos, mtx.m);
+    BuildNodeWorldToLocalMtx(mtx.m, region);
+    TransformPoint(&pt, &other->pos, mtx.m);
 
     vertices = shape->faceMesh.vertices;
     faceNormal = vertices + shape->faceMesh.vertexCount;
@@ -1614,7 +1612,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  *     ResolveSweepVsCapsuleNode's `sweep->0x10/0x14/0x18` direction field -
  *     re-derived from `*other`'s CURRENT position at the top of every retry
  *   - `+0x28/0x2c/0x30` = `self`'s cached position, set ONCE (self never
- *     moves mid-resolve) / `+0x34/0x38/0x3c` = `other`'s cached position,
+ *     moves mid-resolve) / `+0x34/0x38/0x3c` = `otherRec`'s cached position,
  *     RE-READ every retry pass (it can move between passes via the commit
  *     below) - matching ResolveSweepVsCapsuleNode's `sweep->0x28.../
  *     0x34...` prevPos/curPos fields
@@ -1650,8 +1648,8 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  *     `sweep`-shaped param to self-manage the shared fields through), so
  *     this driver applies `node`'s own step-up escape (mirroring
  *     ResolveSweepVsCapsuleNode's internal one: if `canStepUp` and `node`'s flag bit
- *     0x100 is set and `other`'s Y is close enough under `node`'s top,
- *     nudge `other`'s cached Y up and re-cache the delta instead of
+ *     0x100 is set and `otherRec`'s Y is close enough under `node`'s top,
+ *     nudge `otherRec`'s cached Y up and re-cache the delta instead of
  *     committing a hit) and, absent that, commits the result into the
  *     shared record itself when it improves `+0x0c`.
  * After each full pass, if the accumulator improved past its sentinel,
@@ -1667,10 +1665,9 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  * itself; caching them in named pointer locals adds an instruction and
  * scrambles the allocation (235 raw diffs).
  */
-s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
+s32 ResolveActorSweepCollision(void *self, Vec *otherRec, s32 canStepUp, f32 threshold, f32 yPad) {
     f32 sentinel;
     Actor *selfRec = (Actor *) self;
-    Vec *otherRec = other;
     f32 box[2][3];
     SweepQueryContext sweep;
     void *head;
@@ -1944,11 +1941,10 @@ s32 FindNearestSteppableNodeY(void *self, void *point, f32 *outValue, void **out
  * edge case, or a `for (;;)` that `continue`s into the corner arm) the
  * function compiles further from retail (109-135 raw diffs against 93).
  */
-s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
+s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad) {
     f32 refOffZ;
     Vec quad[8];
     AlignedMtx44 scratch;
-    Actor *ref = refPos;
     Vec *p = pos;
     f32 radiusSq;
     Vec *cur;
@@ -2049,37 +2045,37 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
  * TestSweepVsFacePlaneAndPolygonWithThreshold's face/polygon test and ResolveSweepVsQuadFootprint). `self`
  * is the same octree/shape "node" struct family as FindNearestSteppableNodeY/
  * QueryCollisionTreeRange (flags @0x10, shapeIndex @0x14, heightBot @0x24,
- * heightTop @0x30, position Vec3 @0x38/0x3c/0x40); `other` is the moving
+ * heightTop @0x30, position Vec3 @0x38/0x3c/0x40); `ctx` is the moving
  * actor's own sweep record (facing/velocity direction Vec3 @0x10/0x14/
  * 0x18, running best-time-of-impact accumulator @0xc, "which node hit"
  * pointer @0x8, previous position Vec3 @0x28/0x2c/0x30, current position
  * Vec3 @0x34/0x38/0x3c, contact-point output Vec3 @0x154/0x158/0x15c -
  * same accumulator convention as TestSweepVsFacePlaneAndPolygonWithThreshold's `record->0xc`).
  *
- * 1. Early-out unless `other`'s current Y overlaps `self`'s
+ * 1. Early-out unless `ctx`'s current Y overlaps `self`'s
  *    [heightBot, heightTop] band (plus `farg1` padding) - same style of
  *    band test as ResolveCircleOverlapXZ's Y check.
  * 2. Looks up `self`'s shape (`g_scene->shapeTable->entries[self->
  *    shapeIndex].shape`) and tests the ground-plane
- *    (Y=0) delta from `self` to `other`'s current position against it via
+ *    (Y=0) delta from `self` to `ctx`'s current position against it via
  *    ComputeDistanceHelpers's ComputeXZDistance (a 1-arg pure length
  *    function; r4 is never read), compared at this call site against the
  *    shape's own radius field (`shape->radius`) plus `farg0` (`threshold`).
  * 3. If `canStepUp` is set and `self`'s flags have bit 0x100 (a "steppable"
  *    flag, matching the same bit tested by other functions in this
- *    cluster), and `other` is close enough to `self`'s top to step onto
- *    it, nudges `other`'s Y up onto the ledge, re-derives the cached
+ *    cluster), and `ctx` is close enough to `self`'s top to step onto
+ *    it, nudges `ctx`'s Y up onto the ledge, re-derives the cached
  *    `delta0` (other's position minus the querying object's position) and
  *    returns 0 (a "step up instead of colliding" escape).
  * 4. Otherwise, takes the Y-flattened direction `delta0`, normalizes it
  *    (NormalizeVec3 doubles as the pre-normalize magnitude, see
  *    OpSpawnActorFromDirectionVector), rejects the offset from
- *    `other`'s previous position to `self` against it to get the
+ *    `ctx`'s previous position to `self` against it to get the
  *    perpendicular distance, and solves the swept-circle half-chord against
  *    `shape->radius + threshold`. The along-track coordinate for the chord
- *    is measured from `other`'s CURRENT position. On improving the running
+ *    is measured from `ctx`'s CURRENT position. On improving the running
  *    best fraction it commits: `winnerNode`, and the contact point on the
- *    capsule's surface (the XZ offset from `self` to `other`, rescaled to
+ *    capsule's surface (the XZ offset from `self` to `ctx`, rescaled to
  *    the padded radius, around `self`'s position).
  *
  * NonMatching: the saved floating-point registers are assigned in a
@@ -2087,9 +2083,8 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
  * f28), which renumbers the temporaries. Every single move of the inner
  * block's declarations was tried without effect.
  */
-s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
+s32 ResolveSweepVsCapsuleNode(void *self, SweepQueryContext *ctx, s32 canStepUp, f32 threshold, f32 yPad) {
     Actor *nodeSelf = (Actor *) self;
-    SweepQueryContext *ctx = (SweepQueryContext *) other;
     f32 dist;
     Vec delta1;
     ShapeRecord *shape;
@@ -2311,11 +2306,11 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
  *
  * For each of `count` candidates in `array` (skipping NULL entries, `self`,
  * and any candidate whose own `+0x10` flags word HAS bit 0x20000000 set),
- * tests whether `point`'s Y falls within a band around candidate->0x3c
+ * tests whether `pt`'s Y falls within a band around candidate->0x3c
  * (from candidate->0x3c up to candidate->0x3c + candidate->0x74->0x128),
- * and whether the XZ-plane distance between `point` and candidate (fields
+ * and whether the XZ-plane distance between `pt` and candidate (fields
  * at +0x38/+0x40) is less than `candidate->0x74->0x80 + x` - if both
- * hold, pushes `point` away from the candidate along the XZ delta,
+ * hold, pushes `pt` away from the candidate along the XZ delta,
  * scaled by the overlap ratio (classic "resolve circle overlap" collision
  * response). Ground-plane only (Y forced to kSegmentIntersectZero/0.0f before the
  * distance call - ComputeDistance3D is a generic 3D-distance helper, every
@@ -2328,9 +2323,8 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
  * kept the caller's scratch values out of those registers) give retail's
  * float registers.
  */
-void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, void *point) {
+void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, Vec *pt) {
     void **arr = (void **) array;
-    Vec *pt = point;
     s32 i;
 
     for (i = 0; i < count; i++) {

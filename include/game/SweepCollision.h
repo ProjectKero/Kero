@@ -11,6 +11,11 @@
 #include "game/ShapeRecord.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 
+struct SweepQueryContext;
+
+
+struct Actor;
+
 s32 ClipSegmentAgainstAabbPlanes(struct Actor *node, Vec *start, Vec *end);
 
 /* Tests the sweep in `ctx` against the skinned mesh records of the render slot
@@ -30,12 +35,12 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node);
 s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *node, ShapeRecord *shape);
 s32 TestLocalSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal);
 s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 threshold);
-void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, void *point);
+void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, Vec *pt);
 s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold);
-s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad);
-s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad);
+s32 ResolveSweepVsCapsuleNode(void *self, struct SweepQueryContext *ctx, s32 canStepUp, f32 threshold, f32 yPad);
+s32 ResolveSweepVsQuadFootprint(void *node, struct Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad);
 s32 FindNearestSteppableNodeY(void *self, void *point, f32 *outValue, void **outNode, f32 radius);
-s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad);
+s32 ResolveActorSweepCollision(void *self, Vec *otherRec, s32 canStepUp, f32 threshold, f32 yPad);
 s32 CollectAabbNodesAlongClippedSegment(SweepQuery *query, Actor *listHead, f32 *segA, f32 *segB);
 
 /* Whether the segment from `start` by `delta` crosses `plane` from its front;
@@ -78,7 +83,7 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold);
  * node near `self`; the first node touched goes to `hitNode`. */
 s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 radius);
 
-s32 TestPointInsideConvexFaceRegion(void *a, void *b);
+s32 TestPointInsideConvexFaceRegion(struct Actor *region, struct Actor *other);
 BOOL TestActorAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax);
 BOOL IsActorCollisionEnabled(Actor *node);
 Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask);

@@ -3,9 +3,11 @@
 
 #include <dolphin/types.h>
 
+struct SpawnRangeTemplate;
+
 struct Actor;
 
 void FreeCodedActorExtraDataResources(struct Actor *node);
-void AllocSpawnRangesFromTemplate(void *node, void *tmpl);
+void AllocSpawnRangesFromTemplate(void *node, struct SpawnRangeTemplate *tmpl);
 
 #endif

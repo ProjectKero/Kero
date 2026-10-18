@@ -152,17 +152,16 @@ s32 IsDirtClodDustDone(void *ctx) {
  * Colours a dust particle dirt brown (0.61, 0.32, 0.11), with no colour
  * change over its life. `owner` and `scale` are not read.
  */
-void SetDirtClodDustColor(void *owner, void *dst, f32 scale) {
-    TaskParticle *aB = dst;
+void SetDirtClodDustColor(void *owner, TaskParticle *particle, f32 scale) {
 
-    aB->color[0] = 0.61f;
-    aB->colorStep[0] = 0.0f;
-    aB->color[1] = 0.32f;
-    aB->colorStep[1] = 0.0f;
-    aB->color[2] = 0.11f;
-    aB->colorStep[2] = 0.0f;
-    aB->color[3] = 1.0f;
-    aB->colorStep[3] = 0.0f;
+    particle->color[0] = 0.61f;
+    particle->colorStep[0] = 0.0f;
+    particle->color[1] = 0.32f;
+    particle->colorStep[1] = 0.0f;
+    particle->color[2] = 0.11f;
+    particle->colorStep[2] = 0.0f;
+    particle->color[3] = 1.0f;
+    particle->colorStep[3] = 0.0f;
 }
 
 /**
@@ -172,20 +171,17 @@ void SetDirtClodDustColor(void *owner, void *dst, f32 scale) {
  *
  * Byte-identical twin of AddPerpendicularXZ's own function (same
  * instruction sequence) - accumulates a 2D delta
- * from `a`'s own +0x38/+0x40 (an x/z-style position pair) against `b`'s
+ * from `origin`'s own +0x38/+0x40 (an x/z-style position pair) against `point`'s
  * own +0x0/+0x8 fields into `out`'s own +0x0/+0x8 fields: `out->0 +=
  * b->8 - a->0x40`, `out->8 -= b->0 - a->0x38`. Was previously
  * unclaimed; 4 real call sites confirmed (0x800885f0 and 3 siblings),
  * all themselves still fully unclaimed.
  */
-void AddPerpendicularXZ3C(void *a, void *b, void *out) {
-    Actor *aB = a;
-    Vec *bB = b;
-    Vec *outB = out;
-    f32 dz = bB->x - aB->pos.x;
+void AddPerpendicularXZ3C(Actor *origin, Vec *point, Vec *out) {
+    f32 dz = point->x - origin->pos.x;
 
-    outB->x += bB->z - aB->pos.z;
-    outB->z -= dz;
+    out->x += point->z - origin->pos.z;
+    out->z -= dz;
 }
 
 /* Spawns a dust emitter at `actor`'s space origin (half a unit up) with
