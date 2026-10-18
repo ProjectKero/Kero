@@ -1863,7 +1863,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
-        if (((u8 *) anim->extraData)[0x7A] != 6) {
+        if (((RenderSlotExtraData *) anim->extraData)->pose != 6) {
             level->field8608 += dt;
             if (level->field8608 > 3.0f || IsTextBannerFinished(level->banner) != 0) {
                 StopSparkleBurst();
@@ -1873,7 +1873,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (lv->flags & 0x200) {
-        switch (((u8 *) anim->extraData)[0x7A]) {
+        switch (((RenderSlotExtraData *) anim->extraData)->pose) {
         case 4:
         case 6:
             break;
@@ -1889,7 +1889,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (!(lv->flags & 0x400)) {
-        if ((lv->flags & 0x02000000) && ((u8 *) anim->extraData)[0x7A] != 0x1E) {
+        if ((lv->flags & 0x02000000) && ((RenderSlotExtraData *) anim->extraData)->pose != 0x1E) {
             f32 diff = level->field8614 - actor->goalDistance;
 
             if (fabsf(diff) > 0.05f) {
@@ -1899,7 +1899,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
         }
 
-        switch (((u8 *) anim->extraData)[0x7A]) {
+        switch (((RenderSlotExtraData *) anim->extraData)->pose) {
         case 1:
             if (IsModelAnimPastMarker(child1) == 1) {
                 level->snapshots = Z_Malloc(0x1000);
@@ -2682,7 +2682,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     case 1: {
         Actor *frog = lv->playerStates[lv->activePlayer].frog;
 
-        if (((u8 *) frog->extraData)[0x7A] == 8) {
+        if (((RenderSlotExtraData *) frog->extraData)->pose == 8) {
             lv->phaseStep = state + 1;
             level->field778 = 1;
             level->field77C = 0.0f;

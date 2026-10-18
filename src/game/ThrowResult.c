@@ -845,7 +845,7 @@ void DrawFrameWithIconWhenSet(void *screen, f32 *board, f32 boardW, f32 boardH, 
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
     SetTexturedQuadState(1);
-    DrawQuadOffsetXY(&g_frameIconsWhenSet[((u8 *) screen)[0xB] != 0], 1, x + 0x1C, y + 0xC);
+    DrawQuadOffsetXY(&g_frameIconsWhenSet[((ThrowResultScreen *) screen)->field00B != 0], 1, x + 0x1C, y + 0xC);
 }
 
 /**
@@ -867,7 +867,7 @@ void DrawFrameWithIconUnlessOne(void *screen, f32 *board, f32 boardW, f32 boardH
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
     SetTexturedQuadState(1);
-    DrawQuadOffsetXY(&g_frameIconsUnlessOne[((u8 *) screen)[0xB] != 1], 1, x + 0x1C, y + 0xC);
+    DrawQuadOffsetXY(&g_frameIconsUnlessOne[((ThrowResultScreen *) screen)->field00B != 1], 1, x + 0x1C, y + 0xC);
 }
 
 /**

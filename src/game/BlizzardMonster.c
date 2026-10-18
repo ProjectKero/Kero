@@ -26,6 +26,7 @@
 /* One frame at 30 fps: motion hold times are whole frames times this. */
 #define SECONDS_PER_FRAME (1.0f / 30.0f)
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/RenderSlotExtraData.h"
 
 /* Gives `part` a copy of `owner` and a child to show `shape` with, driven
  * by `tick`. */
@@ -572,7 +573,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
             s32 playerState;
 
             playerReady = 0;
-            playerState = ((u8 *) player->extraData)[0x7A];
+            playerState = ((RenderSlotExtraData *) player->extraData)->pose;
             if (playerState >= 9 && playerState <= 0x1D) {
                 playerReady = 1;
             }
@@ -604,7 +605,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                 f32 oz;
                 f32 inv;
 
-                ((u8 *) player->extraData)[0x7A] = 8;
+                ((RenderSlotExtraData *) player->extraData)->pose = 8;
                 body->state = 1;
                 body->mode = 1;
                 body->unk08 = 1;

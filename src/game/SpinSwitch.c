@@ -339,7 +339,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
  * and switches the two markers' flag 1 off. Returns 1 when it triggered.
  */
 s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 moverState = ((u8 *) mover->extraData)[0x7A];
+    u8 moverState = ((RenderSlotExtraData *) mover->extraData)->pose;
     SpinSwitchExtraData *extra;
     Actor *owner;
 

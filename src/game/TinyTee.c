@@ -212,7 +212,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
     f32 dt = scene->frameDt;
     Actor *next = body->next;
 
-    ((u8 *) player->extraData)[0x7A] = 7;
+    ((RenderSlotExtraData *) player->extraData)->pose = 7;
     SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
     if (next != NULL) {
         TinyTeeBody *nextBody = &((TinyTeeExtraData *) next->extraData)->body;

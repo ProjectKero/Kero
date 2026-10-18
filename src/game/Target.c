@@ -156,11 +156,10 @@ void SetCurrentBonusBubblePoints(s32 value) {
  * `dest`, the Target holding it, as armed (TargetExtraData.flags bit 1).
  */
 void ArmCurrentBonusBubble(Actor *dest, s32 value) {
-
-    void *extraData = dest->extraData;
+    TargetExtraData *extra = dest->extraData;
 
     SetBonusBubblePoints(g_currentActor, value);
-    *(u8 *) ((u8 *) extraData + 0x26) = (*(u8 *) ((u8 *) extraData + 0x26) | 2);
+    extra->flags |= 2;
 }
 
 TargetRingSets g_targetRings;
@@ -190,10 +189,10 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
-        if (*(u32 *) player->extraData & 0x80) {
+        if (((RenderSlotExtraData *) player->extraData)->flags & 0x80) {
             return 0;
         }
-        if (((u8 *) player->extraData)[0x7A] == 6) {
+        if (((RenderSlotExtraData *) player->extraData)->pose == 6) {
             found = -1;
             if (extra->table >= 0) {
                 for (i = 0; i < g_targetRings.sets[extra->table].count; i++) {
