@@ -384,7 +384,7 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 97.08% (fuzzy) 197 (objcmp) 197 (rawdiff) equivalent
+ * @note Match: 97.39% (fuzzy) 185 (objcmp) 185 (rawdiff) equivalent
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -396,24 +396,24 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
  * NonMatching: register numbering only.
  */
 BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
-    ShapeRecord *shape = root->shapeTable->entries[node->shapeIndex].shape;
-    ShapePrimitive *prim;
-    OctreeVertexDecoder decode;
-    OctreeVertex *vertex;
-    OctreeVertex *v0;
-    OctreeVertex *v1;
-    OctreeVertex *v2;
-    OctreeVertex *v3;
-    OctreeBuildTri *tri;
-    OctreeBuildQuad *quad;
-    u16 *faces;
-    u16 triCount;
+    s32 j;
     u16 quadCount;
     u32 firstVertex;
-    s32 k;
+    OctreeVertexDecoder decode;
+    u16 *faces;
     s32 slot;
+    OctreeVertex *v2;
+    ShapePrimitive *prim;
+    u16 triCount;
+    OctreeVertex *v3;
+    OctreeVertex *v1;
+    OctreeVertex *vertex;
+    s32 k;
+    ShapeRecord *shape = root->shapeTable->entries[node->shapeIndex].shape;
+    OctreeBuildTri *tri;
+    OctreeBuildQuad *quad;
+    OctreeVertex *v0;
     s32 i;
-    s32 j;
 
     if (root->nodePool == NULL) {
         root->nodePool = CreateIndexedElementArray(sizeof(OctreeNode), 0x1000, 0x100);
