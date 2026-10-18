@@ -1086,10 +1086,10 @@ event_12(arg0, arg1) {
     InitTarget(93);
     InitTarget(94);
     InitTarget(100);
-    InitActorCollisionShapeAndLevelExitCallback(51, 1.5f + 0.05f, 3.8f);
-    InitActorCollisionShapeAndLevelExitCallback(52, 1.5f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(53, 1.5f + 0.05f, 6.3f);
-    InitActorCollisionShapeAndLevelExitCallback(55, 1.5f + 0.05f, 4.5f);
+    InitSpiderwebTrampoline(51, 1.5f + 0.05f, 3.8f);
+    InitSpiderwebTrampoline(52, 1.5f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(53, 1.5f + 0.05f, 6.3f);
+    InitSpiderwebTrampoline(55, 1.5f + 0.05f, 4.5f);
     InitBonusBubble(GetActor(56), 50);
     InitBonusBubble(GetActor(57), 50);
     InitBonusBubble(GetActor(58), 50);

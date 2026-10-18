@@ -311,9 +311,9 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
  * The one-case switch on the kind byte (a signed char) is what makes retail
  * branch to the call and then jump over it.
  *
- * If `b`'s own +0x74 substruct's own +0 byte equals 1, forwards to
- * TickNumberPopupPulse with `a`, `b`, that same
- * substruct, and `a`'s own +4 float field. Always returns 0. Not directly called anywhere - only stored as
+ * If `actor`'s own +0x74 substruct's own +0 byte equals 1, forwards to
+ * TickNumberPopupPulse with `scene`, `actor`, that same
+ * substruct, and `scene`'s own +4 float field. Always returns 0. Not directly called anywhere - only stored as
  * a function-pointer table entry (GameStates_2's own
  * g_actorTypeCallbacks), so its real 2-arg signature (widest evidence: the
  * body itself, since no direct caller exists to disagree) is safe to

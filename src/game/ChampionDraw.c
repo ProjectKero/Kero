@@ -1193,7 +1193,7 @@ void LoadLevelTextureSets(LevelData *level) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Frees `obj`'s own `+0x5E4` and `+0x5E8` pointer fields (each only if
+ * Frees `level`'s own `+0x5E4` and `+0x5E8` pointer fields (each only if
  * non-NULL) via Z_Free, then clears both to NULL.
  */
 void FreeLevelTextureSets(LevelData *level) {

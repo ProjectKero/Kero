@@ -937,9 +937,8 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
  * @note Size: 0x32C
  * @note Match: 97.56% (fuzzy) 33 (objcmp) 33 (rawdiff)
  *
- * Tests a segment (`record`'s own cached `self`/`other` positions,
- * `posA`/`posB` - see ResolveActorSweepCollision's own doc
- * comment for this shared `record`/`sweep` layout) against `node`'s own
+ * Tests a segment (`rec->transformedPoints`, see ResolveActorSweepCollision's
+ * doc comment for this shared layout) against `node`'s own
  * capsule shape (a vertical cylinder with 2 flat disk caps at local
  * Y=`extentMax.y` (top) and Y=`extentMin.y` (bottom), radius from the
  * same `g_scene->0x4c` shape table lookup used throughout this
@@ -1436,7 +1435,7 @@ done:
  * @note Match: 97.58% (fuzzy) 48 (objcmp) 48 (rawdiff) equivalent
  *
  * Right after ResolveActorSweepCollision's own driver. Walks a singly-linked list
- * of shape nodes (`arg1`, each via its own `+4` "next" field), and for
+ * of shape nodes (`listHead`, each via its own `+4` "next" field), and for
  * every node whose world AABB overlaps `outList`'s own query box
  * (`outList->0x10/0x14/0x18` min, `outList->0x1c/0x20/0x24` max) AND
  * whose segment `(segA, segB)` survives a 4-pass Cyrus-Beck-style
@@ -1584,7 +1583,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  * @note Match: 98.33% (fuzzy) 78 (objcmp) 78 (rawdiff)
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
- * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
+ * octree ONCE for every node overlapping `actor`'s own AABB (`actor`'s position
  * @0x38/0x3c/0x40 expanded by its own per-axis extents @0x20/0x24/0x28
  * (min) and @0x2c/0x30/0x34 (max), padded outward by `kCollisionQueryPad`,
  * mask 4), then walks the returned node list against a single shared "sweep"
@@ -1595,10 +1594,10 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  * node list again (re-reading `*other`'s now-possibly-moved position to
  * reseed `+0x34.../+0x10...`), and only returns once a full pass touches zero
  * nodes. The one-time-only setup (octree query, dead
- * `BuildNodeWorldAabbCorners` scratch call, `self`'s own position cache) sits
+ * `BuildNodeWorldAabbCorners` scratch call, `actor`'s own position cache) sits
  * outside this retry loop; only the "other" position/delta reseed and the
  * `+0x08`/`+0x0c` reset are per-retry:
- *   - `+0x00` = `self` (set once)
+ *   - `+0x00` = `actor` (set once)
  *   - `+0x08` = winner candidate node (NULL until a hit improves) - also
  *     the exact field ResolveSweepVsCapsuleNode writes as its own `sweep->8`
  *     "hit node" output when passed this same record as its `sweep` arg;
@@ -1610,8 +1609,8 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  *   - `+0x10/0x14/0x18` = cached `other - self` delta, matching
  *     ResolveSweepVsCapsuleNode's `sweep->0x10/0x14/0x18` direction field -
  *     re-derived from `*other`'s CURRENT position at the top of every retry
- *   - `+0x28/0x2c/0x30` = `self`'s cached position, set ONCE (self never
- *     moves mid-resolve) / `+0x34/0x38/0x3c` = `otherRec`'s cached position,
+ *   - `+0x28/0x2c/0x30` = `actor`'s cached position, set ONCE (self never
+ *     moves mid-resolve) / `+0x34/0x38/0x3c` = `dest`'s cached position,
  *     RE-READ every retry pass (it can move between passes via the commit
  *     below) - matching ResolveSweepVsCapsuleNode's `sweep->0x28.../
  *     0x34...` prevPos/curPos fields
@@ -1628,7 +1627,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  *   - bit 0x80 set: a face/polygon candidate. Resolves its face-list via
  *     the same `g_scene->0x4c[node->0x14+1]` table-entry trick as
  *     TestSweepVsFaceMesh, builds `node`'s orientation matrix
- *     (BuildNodeWorldToLocalMtx) and transforms `self`'s cached position through it
+ *     (BuildNodeWorldToLocalMtx) and transforms `actor`'s cached position through it
  *     (TransformPoints) into the record's posA field, then calls
  *     TestSweepVsFacePlaneAndPolygonWithThreshold once per face record (same variable-length
  *     iteration idiom as TestSweepVsFaceMesh/AccumulateSweepAgainstFaceRecordList.c) - it manages the
@@ -1647,8 +1646,8 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  *     `sweep`-shaped param to self-manage the shared fields through), so
  *     this driver applies `node`'s own step-up escape (mirroring
  *     ResolveSweepVsCapsuleNode's internal one: if `canStepUp` and `node`'s flag bit
- *     0x100 is set and `otherRec`'s Y is close enough under `node`'s top,
- *     nudge `otherRec`'s cached Y up and re-cache the delta instead of
+ *     0x100 is set and `dest`'s Y is close enough under `node`'s top,
+ *     nudge `dest`'s cached Y up and re-cache the delta instead of
  *     committing a hit) and, absent that, commits the result into the
  *     shared record itself when it improves `+0x0c`.
  * After each full pass, if the accumulator improved past its sentinel,
@@ -1664,9 +1663,8 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  * itself; caching them in named pointer locals adds an instruction and
  * scrambles the allocation (235 raw diffs).
  */
-s32 ResolveActorSweepCollision(void *self, Vec *otherRec, s32 canStepUp, f32 threshold, f32 yPad) {
+s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 threshold, f32 yPad) {
     f32 sentinel;
-    Actor *selfRec = (Actor *) self;
     f32 box[2][3];
     SweepQueryContext sweep;
     void *head;
@@ -1674,12 +1672,12 @@ s32 ResolveActorSweepCollision(void *self, Vec *otherRec, s32 canStepUp, f32 thr
     Mtx44 mtx;
     s32 result;
 
-    box[0][0] = selfRec->pos.x + selfRec->extentMin.x - kCollisionQueryPad;
-    box[0][1] = selfRec->pos.y + selfRec->extentMin.y - kCollisionQueryPad;
-    box[0][2] = selfRec->pos.z + selfRec->extentMin.z - kCollisionQueryPad;
-    box[1][0] = selfRec->pos.x + selfRec->extentMax.x + kCollisionQueryPad;
-    box[1][1] = selfRec->pos.y + selfRec->extentMax.y + kCollisionQueryPad;
-    box[1][2] = selfRec->pos.z + selfRec->extentMax.z + kCollisionQueryPad;
+    box[0][0] = actor->pos.x + actor->extentMin.x - kCollisionQueryPad;
+    box[0][1] = actor->pos.y + actor->extentMin.y - kCollisionQueryPad;
+    box[0][2] = actor->pos.z + actor->extentMin.z - kCollisionQueryPad;
+    box[1][0] = actor->pos.x + actor->extentMax.x + kCollisionQueryPad;
+    box[1][1] = actor->pos.y + actor->extentMax.y + kCollisionQueryPad;
+    box[1][2] = actor->pos.z + actor->extentMax.z + kCollisionQueryPad;
 
     head = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 4);
     if (head == NULL) {
@@ -1693,26 +1691,26 @@ s32 ResolveActorSweepCollision(void *self, Vec *otherRec, s32 canStepUp, f32 thr
      * aligned local (the realigning prologue); `mtx` at 0x38 is not. See
      * game/BuildNodeWorldAabbCorners.c's own doc comment for why both
      * outputs are dead at this particular call site. */
-    BuildNodeWorldAabbCorners(sweep.unk40, self, initScratch.m);
+    BuildNodeWorldAabbCorners(sweep.unk40, actor, initScratch.m);
 
     /* Read once: f29 holds it for both the reseed and the commit test. */
     sentinel = kCollisionFltMax;
 
-    sweep.self = self;
-    sweep.srcPoints[0] = selfRec->pos;
+    sweep.self = actor;
+    sweep.srcPoints[0] = actor->pos;
     result = 0;
 
     do {
     void *list = head;
 
-    sweep.srcPoints[1] = *otherRec;
+    sweep.srcPoints[1] = *dest;
     sweep.winnerNode = NULL;
     sweep.bestFraction = sentinel;
-    /* retail computes this delta straight from `other`/`self->pos`
+    /* retail computes this delta straight from `dest`/`actor->pos`
      * (the ORIGINAL pointers), not from the sweep+0x34.../0x28... cache
      * words just stored above - same value either way, just a different
      * real source address. */
-    SubVec(&sweep.delta0, otherRec, &selfRec->pos);
+    SubVec(&sweep.delta0, dest, &actor->pos);
 
     for (; list != NULL; list = ((Actor *) list)->listNext) {
         Actor *node = (Actor *) list;
@@ -1722,7 +1720,7 @@ s32 ResolveActorSweepCollision(void *self, Vec *otherRec, s32 canStepUp, f32 thr
          * the AND result is nonzero, so a node is skipped when either bit is
          * set. 0x400000 is the "already won a previous retry pass" mark this
          * function sets on commit, so a node that won pass N is skipped on
-         * pass N+1 rather than re-tested against the (now moved) `other`
+         * pass N+1 rather than re-tested against the (now moved) `dest`
          * position. */
         if (flags & 0x400008) {
             continue;
@@ -1784,7 +1782,7 @@ s32 ResolveActorSweepCollision(void *self, Vec *otherRec, s32 canStepUp, f32 thr
 
             localPos = sweep.srcPoints[1];
 
-            if (ResolveSweepVsQuadFootprint(node, self, &localPos, &localT, threshold, yPad) != 0) {
+            if (ResolveSweepVsQuadFootprint(node, actor, &localPos, &localT, threshold, yPad) != 0) {
                 if (canStepUp != 0 && (node->flags & ACTOR_FLAG_STEPPABLE)) {
                     f32 overlap = (node->pos.y + node->extentMax.y) -
                                   sweep.srcPoints[1].y;
@@ -1796,7 +1794,7 @@ s32 ResolveActorSweepCollision(void *self, Vec *otherRec, s32 canStepUp, f32 thr
                          * schedules the z lane FIRST here (a different
                          * instruction order than the top-of-retry site,
                          * confirmed via disasm - not a shared helper). */
-                        SubVec(&sweep.delta0, &sweep.srcPoints[1], &selfRec->pos);
+                        SubVec(&sweep.delta0, &sweep.srcPoints[1], &actor->pos);
                         continue;
                     }
                 }
@@ -1821,7 +1819,7 @@ s32 ResolveActorSweepCollision(void *self, Vec *otherRec, s32 canStepUp, f32 thr
 
         result = 1;
         winner->flags |= ACTOR_FLAG_HIT_MARK;
-        *otherRec = sweep.contactPoint;
+        *dest = sweep.contactPoint;
     }
     } while (sweep.winnerNode != NULL);
 
@@ -2581,7 +2579,7 @@ s32 TestLocalSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *
  * then stores their delta (transformedPoints[1] - transformedPoints[0])
  * into `ctx->delta` - the same real `SweepQueryContext` (see
  * include/game/SweepQueryContext.h) every other consumer in this
- * cluster shares; `a` here is built the same way by an as-yet-
+ * cluster shares; `ctx` here is built the same way by an as-yet-
  * unidentified caller. `ctx` is typed `SweepQueryContext *` directly: keeping
  * it as `void*` with a separate `u8*` alias local costs an extra `mr` copy
  * retail doesn't have. `faceNormal`/`face` are computed from one shared

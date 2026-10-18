@@ -24,14 +24,14 @@
  * @note Size: 0x40
  * @note Match: 100%
  *
- * `radius`/`launchPower` feed InitActorCollisionShapeAndLevelExitCallback's real
+ * `radius`/`launchPower` feed InitSpiderwebTrampoline's real
  * collision-scale/polynomial logic there, not dead. `actor->subtype` is
  * the same byte ActorTree zero-initializes and
  * ForwardActorFields0x16And0x17/ForwardSwapActorField0x17.c
  * read/write; `extraData` is the actor's extra-data record.
  */
 void InitSpiderweb(Actor *actor, f32 radius, f32 launchPower) {
-    InitActorCollisionShapeAndLevelExitCallback(actor, radius, launchPower);
+    InitSpiderwebTrampoline(actor, radius, launchPower);
     actor->subtype = 0x13;
     ((SpiderwebExtraData *) actor->extraData)->state = 4;
 }

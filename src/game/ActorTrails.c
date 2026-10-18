@@ -211,8 +211,8 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Advances each of `b`'s four tasks (the words at +0x68) by the scene's
- * dt (`a` + 4). A g_actorTypeCallbacks table entry, so the signature is fixed by
+ * Advances each of `actor`'s four tasks (the words at +0x68) by the scene's
+ * dt (`scene` + 4). A g_actorTypeCallbacks table entry, so the signature is fixed by
  * that table.
  */
 s32 StepActorTrailTasks(Scene *scene, Actor *actor) {

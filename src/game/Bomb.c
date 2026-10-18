@@ -65,11 +65,11 @@ void InitBomb(Actor *ctx, f32 launchSpeed) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Resets `a`'s own extraData substruct: clears its own +0x20 byte,
- * copies its own +0x30/+0x34/+0x38 cached-scale words into `a`'s own
+ * Resets `actor`'s own extraData substruct: clears its own +0x20 byte,
+ * copies its own +0x30/+0x34/+0x38 cached-scale words into `actor`'s own
  * scaleX/scaleY/scaleZ (+0x68/+0x6C/+0x70), resets its own +0x24 timer
  * float to `0.0f`, clears its own +0x22 halfword.
- * Clears bits 0x20000000|0x40 on `a`'s own flags, and if the
+ * Clears bits 0x20000000|0x40 on `actor`'s own flags, and if the
  * substruct's own +0x28 pointer (another Actor-like object) is
  * non-NULL, clears the same 2 bits on ITS flags too. Finally clears
  * the substruct's own +0x21 byte. Was previously unclaimed, address-

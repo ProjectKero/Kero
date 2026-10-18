@@ -1139,8 +1139,8 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * `rec` is a small per-turn record whose own +0x4/+0x8/+0xC hold up to 3
  * `Actor*` slots (all already confirmed elsewhere in this cluster via
  * `SetActorReactionKindAndSwitchAnim(rec[N], 1)` calls) and +3 a real
- * "kind" byte; `childA` (this function's own `child` param) and
- * `childB` (`arg2`, sometimes NULL) come from `rec`'s own +0x10/+0x14.
+ * "kind" byte; `child` and
+ * `childB` (sometimes NULL) come from `rec`'s own +0x10/+0x14.
  *
  * Mirrors `child`'s own 3x3 rotation matrix into `rec[4]` (the "primary"
  * actor) and, if `childB` is non-NULL, into `childB` too. If `childB` is

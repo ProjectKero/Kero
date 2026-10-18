@@ -1602,21 +1602,21 @@ event_36(arg0, arg1) {
     }
     ConfigureActorFromCtx(GetActor(68), 1.7f, 5.0f, 0.25f);
     ConfigureActorFromCtx(GetActor(69), 1.7f, 5.0f, 0.25f);
-    InitActorCollisionShapeAndLevelExitCallback(137, 2.0f + 0.05f, 4.2f);
-    InitActorCollisionShapeAndLevelExitCallback(138, 2.0f + 0.05f, 3.7f);
-    InitActorCollisionShapeAndLevelExitCallback(139, 2.0f + 0.05f, 3.9f);
-    InitActorCollisionShapeAndLevelExitCallback(140, 2.0f + 0.05f, 4.0f);
-    InitActorCollisionShapeAndLevelExitCallback(141, 2.0f + 0.05f, 4.0f);
-    InitActorCollisionShapeAndLevelExitCallback(142, 2.0f + 0.05f, 3.9f);
-    InitActorCollisionShapeAndLevelExitCallback(143, 1.5f + 0.05f, 3.2f);
-    InitActorCollisionShapeAndLevelExitCallback(144, 2.0f + 0.05f, 3.5f);
-    InitActorCollisionShapeAndLevelExitCallback(145, 2.0f + 0.05f, 4.1f);
-    InitActorCollisionShapeAndLevelExitCallback(154, 1.5f + 0.05f, 3.2f);
-    InitActorCollisionShapeAndLevelExitCallback(157, 2.0f + 0.05f, 4.1f);
-    InitActorCollisionShapeAndLevelExitCallback(158, 1.5f + 0.05f, 4.0f);
-    InitActorCollisionShapeAndLevelExitCallback(191, 1.5f + 0.05f, 4.0f);
-    InitActorCollisionShapeAndLevelExitCallback(192, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(193, 1.5f + 0.05f, 4.2f);
+    InitSpiderwebTrampoline(137, 2.0f + 0.05f, 4.2f);
+    InitSpiderwebTrampoline(138, 2.0f + 0.05f, 3.7f);
+    InitSpiderwebTrampoline(139, 2.0f + 0.05f, 3.9f);
+    InitSpiderwebTrampoline(140, 2.0f + 0.05f, 4.0f);
+    InitSpiderwebTrampoline(141, 2.0f + 0.05f, 4.0f);
+    InitSpiderwebTrampoline(142, 2.0f + 0.05f, 3.9f);
+    InitSpiderwebTrampoline(143, 1.5f + 0.05f, 3.2f);
+    InitSpiderwebTrampoline(144, 2.0f + 0.05f, 3.5f);
+    InitSpiderwebTrampoline(145, 2.0f + 0.05f, 4.1f);
+    InitSpiderwebTrampoline(154, 1.5f + 0.05f, 3.2f);
+    InitSpiderwebTrampoline(157, 2.0f + 0.05f, 4.1f);
+    InitSpiderwebTrampoline(158, 1.5f + 0.05f, 4.0f);
+    InitSpiderwebTrampoline(191, 1.5f + 0.05f, 4.0f);
+    InitSpiderwebTrampoline(192, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(193, 1.5f + 0.05f, 4.2f);
     local_4 = Random() % 2 + 1;
     LoadPickedActors(64, local_4);
     if (local_4 == 1) {

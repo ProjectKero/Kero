@@ -54,7 +54,7 @@ s32 g_pickedActorsSettled;
 
 
 /* Real names/values confirmed via direct retail .sdata2 byte reads (same
- * method as InitActorCollisionShapeAndLevelExitCallback's own
+ * method as InitSpiderwebTrampoline's own
  * pooled-constant block). Referencing these instead of bare literals
  * closes the relocation-name gap against retail's own real symbols with
  * no byte/instruction change - see kero-register-tiebreak's
@@ -89,73 +89,30 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * @note Size: 0x158
  * @note Match: 100%
  *
- * The signature (see
- * InitActorCollisionShapeAndLevelExitCallback and the
- * arity-discrepancy note below): `actor` (r3), `radius` (f1), `launchPower` (f2). `actor` is
- * treated as a `Actor *` for its own
- * `flags`/`shapeIndex`/`extentMin`/`extentMax` fields (same convention as
- * ResolveActorSweepCollision's own `self`), and separately as a
- * generic actor for its `+0x74` extraData pointer / `+0x78` callback slot
- * (same convention as game/InitSpiderweb.c).
- *
- * Arity discrepancy resolution: KeroNatives_8002F1E8's
- * OpInitActorCollisionShapeAndLevelExitCallback (0x8002F210) passes all 3 real args
- * explicitly. game/InitSpiderweb.c (0x80053624)
- * calls it with 0 C-level args, but retail shows this is a
- * genuine dead-argument-setup pass-through, NOT a bug: that caller's own
- * single `actor` parameter is already sitting in r3 with no intervening float
- * op, so all 3 real args (actor via r3 reuse, b/c via whatever floats happen
- * to already be live in f1/f2) arrive "for free" with zero explicit setup
- * instructions - declaring real params at that call site would insert fmr/mr
- * instructions retail's own compiled bytes never have and regress that
- * caller's own verified match.
- *
- * Installs ResetPickedActorsSettled (ResetLevelExitGlobalsGroupA's own sibling,
- * which resets g_pickedActorsSettled and returns 1) as `actor`'s own `+0x78` callback,
- * then dispatches `InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE)`. Re-fetches the actor's `+0x74`
- * extraData pointer afterward and sets its own `+0x28`/`+0x44` floats to
- * `radius`/`launchPower`, `+0x2e` u16 to 0, `+0x56` u16 to 3.
- *
- * Lazily computes and caches 2 values (g_ringShapeIndex/g_ringTargetShapeIndex, reset to -1
- * by ResetPickedActorGlobals/ResetLevelExitGlobalsGroupA) from
- * `CreateActorRingShapeRecord(shape's first texture id, 1.0f)` - `shape` being
- * `g_scene->shapeTable->entries[actor's own original shapeIndex].shape`. The cached
- * g_ringShapeIndex is then written back into `actor->shapeIndex` itself,
- * repurposing that field (same dual-role ambiguity game/Actor.h's own
- * top comment already documents for this struct).
- *
- * Resets `actor`'s own collision extents to a fixed box
- * (extentMin=(-1,-0.1,-1), extentMax=(1,0,1)); if `radius` isn't exactly 1.0f,
- * also sets `scale` to a uniform `radius` and ORs flag bit 0x10000000. Always ORs
- * flag bit 0x20, then calls FlagParentGroup(actor) (real `void**` cast
- * confirmed - see that file's own comment). Finally writes extraData->0x38 =
- * extraData->0x28 * 0.25 + (pi * extraData->0x28) * 0.125 (re-reads the field
- * from memory rather than reusing `radius`, matching retail's own `lfs` after the
- * call). No return value used at either real call site.
- *
- * CreateActorRingShapeRecord (0x800854B0, size 0x4D0) is now landed - see
- * CreateActorRingShapeRecord for its own full writeup (a 0x45C-byte
- * "shape" record holding a 4-ring/32-point circular fan + a fixed AABB-ish
- * box + this file's own `texId`/`scale` args, appended to
- * g_scene->shapeTable). Its (s32, f32) -> s32 calling convention,
- * confirmed independently here via its 2 real argument registers (r3/f1) and
- * its result register (r3), matches exactly.
+ * Sets `actor` up as a spiderweb trampoline: installs ResetPickedActorsSettled
+ * as its callback, allocates its SpiderwebExtraData and stores `radius` and
+ * `launchPower` there. The first trampoline builds the two shared ring shapes
+ * (g_ringShapeIndex and g_ringTargetShapeIndex, from the actor's original
+ * shape's texture); every trampoline then draws with the first. The extents
+ * become a fixed flat box, a radius other than 1 scales the actor uniformly,
+ * and the parent group is flagged. Called by OpInitSpiderwebTrampoline and by
+ * InitSpiderweb.
  *
  * A `cached` local reloads g_ringShapeIndex only on the recompute path
  * (retail's skip-branch reuses the pre-comparison register). The last store
- * divides by 4.0f and 8.0f (compiled as * 0.25f and * 0.125f).
+ * re-reads `extra->radius` rather than reusing `radius`, as retail does after
+ * the call.
  */
-void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 radius, f32 launchPower) {
-    Actor *node = (Actor *) actor;
+void InitSpiderwebTrampoline(Actor *actor, f32 radius, f32 launchPower) {
     ShapeTable *table = g_scene->shapeTable;
-    u16 shapeIdx = node->shapeIndex;
+    u16 shapeIdx = actor->shapeIndex;
     SpiderwebExtraData *extra;
     ShapeRecord *shape = table->entries[shapeIdx].shape;
 
-    node->callback = (ActorDrawHook) ResetPickedActorsSettled;
+    actor->callback = (ActorDrawHook) ResetPickedActorsSettled;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE);
 
-    extra = node->extraData;
+    extra = actor->extraData;
     extra->radius = radius;
     extra->launchPower = launchPower;
     extra->picked = 0;
@@ -170,24 +127,24 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 radius, f32 la
             cached = g_ringShapeIndex;
         }
 
-        node->shapeIndex = cached;
+        actor->shapeIndex = cached;
     }
 
-    node->extentMax.x = 1.0f;
-    node->extentMax.y = 0.0f;
-    node->extentMax.z = 1.0f;
-    node->extentMin.x = -1.0f;
-    node->extentMin.y = -0.1f;
-    node->extentMin.z = -1.0f;
+    actor->extentMax.x = 1.0f;
+    actor->extentMax.y = 0.0f;
+    actor->extentMax.z = 1.0f;
+    actor->extentMin.x = -1.0f;
+    actor->extentMin.y = -0.1f;
+    actor->extentMin.z = -1.0f;
 
     if (1.0f != radius) {
-        node->scale.x = radius;
-        node->scale.y = radius;
-        node->scale.z = radius;
-        node->flags |= ACTOR_FLAG_SCALED;
+        actor->scale.x = radius;
+        actor->scale.y = radius;
+        actor->scale.z = radius;
+        actor->flags |= ACTOR_FLAG_SCALED;
     }
 
-    node->flags |= 0x20;
+    actor->flags |= 0x20;
     FlagParentGroup(actor);
 
     {
@@ -619,7 +576,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  * Real
  * signature confirmed via both real argument registers (r3=texId, f1=
  * scale) and result register (r3) - matches
- * InitActorCollisionShapeAndLevelExitCallback's own
+ * InitSpiderwebTrampoline's own
  * placeholder `extern s32 CreateActorRingShapeRecord(s32 texId, f32 scale);`, now
  * backed by this real definition.
  *
@@ -653,7 +610,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *    to `g_scene->shapeTable` via game/AppendShapeTableEntry.c,
  *    returning ITS return value (the new shape's own index)
  *    as this function's own result - this is the value
- *    InitActorCollisionShapeAndLevelExitCallback caches into
+ *    InitSpiderwebTrampoline caches into
  *    g_ringShapeIndex/g_ringTargetShapeIndex and writes back into `actor->shapeIndex`.
  *
  * The box half-extent is 4.0f / FastSqrt(2.0f).

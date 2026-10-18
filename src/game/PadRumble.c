@@ -270,7 +270,7 @@ void RumbleWaveformSine(VibrationWaveformChannel *channel, f32 dt) {
  * @note Match: 100%
  *
  * Per-frame "advance the vibration waveform" driver: for each of the 4
- * channels in `a` (game/InitRumbleChannelPattern.c's own array), if a
+ * channels in `table` (game/InitRumbleChannelPattern.c's own array), if a
  * waveform is selected (+0x4 bits 1-7 non-zero), calls the matching table
  * entry with `(channel+4, dt)` - the channel struct's OWN +0x4 origin, one
  * word past the "flags" byte the index itself came from (`addi r3, r30, 0x4`

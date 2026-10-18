@@ -1243,14 +1243,14 @@ event_21(arg0, arg1) {
     } else if (local_5 == 2 && local_6 == 3 || local_5 == 3 && local_6 == 2) {
         ClearActorFlags(GetActor(252), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
-    InitActorCollisionShapeAndLevelExitCallback(78, 3.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(79, 3.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(80, 3.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(81, 3.0f + 0.05f, 5.5f);
-    InitActorCollisionShapeAndLevelExitCallback(82, 3.0f + 0.05f, 5.7f);
-    InitActorCollisionShapeAndLevelExitCallback(83, 3.01f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(84, 3.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(124, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(78, 3.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(79, 3.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(80, 3.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(81, 3.0f + 0.05f, 5.5f);
+    InitSpiderwebTrampoline(82, 3.0f + 0.05f, 5.7f);
+    InitSpiderwebTrampoline(83, 3.01f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(84, 3.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(124, 2.0f + 0.05f, 5.0f);
     InitFrogTeleporter(GetActor(85), GetActor(88), 26515, 42.0f, 31.0f);
     AttachType8ControllerActor(GetActor(86), 1);
     SetFrogTeleporterLaunch(GetActor(85), 1.8f, 68.755f);

@@ -1058,11 +1058,11 @@ event_12(arg0, arg1) {
     QueueActorSpawnB(GetActor(16), 70);
     QueueActorSpawnB(GetActor(17), 70);
     QueueActorSpawnB(GetActor(18), 70);
-    InitActorCollisionShapeAndLevelExitCallback(50, 2.0f + 0.05f, 3.9f);
-    InitActorCollisionShapeAndLevelExitCallback(51, 2.0f + 0.05f, 3.9f);
-    InitActorCollisionShapeAndLevelExitCallback(52, 2.0f + 0.05f, 3.9f);
-    InitActorCollisionShapeAndLevelExitCallback(53, 2.0f + 0.05f, 3.9f);
-    InitActorCollisionShapeAndLevelExitCallback(54, 2.0f + 0.05f, 3.9f);
+    InitSpiderwebTrampoline(50, 2.0f + 0.05f, 3.9f);
+    InitSpiderwebTrampoline(51, 2.0f + 0.05f, 3.9f);
+    InitSpiderwebTrampoline(52, 2.0f + 0.05f, 3.9f);
+    InitSpiderwebTrampoline(53, 2.0f + 0.05f, 3.9f);
+    InitSpiderwebTrampoline(54, 2.0f + 0.05f, 3.9f);
     local_4 = Random() % 2 + 1;
     LoadPickedActors(211, local_4);
     if (local_4 == 1) {

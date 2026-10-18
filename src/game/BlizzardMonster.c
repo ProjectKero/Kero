@@ -997,7 +997,7 @@ s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 d
  * @note Match: 100%
  *
  * Looks up an
- * entry in a table of pointers at `a + 0x68` (real table/field shape
+ * entry in a table of pointers at `node + 0x68` (real table/field shape
  * unconfirmed) and stores `&RotateParticleAboutEmitter`'s own
  * address into that entry's own +0x14 field - a callback-pointer
  * initializer. `RotateParticleAboutEmitter` itself returns s32,

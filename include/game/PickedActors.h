@@ -37,19 +37,8 @@ void ResetPickedActorGlobals(void);
 
 s32 ResetPickedActorsSettled(void);
 
-/* The signature (see
- * InitActorCollisionShapeAndLevelExitCallback's own top comment). r3 is an actor pointer treated as a
- * Actor* for its own flags/shapeIndex/extentMin/extentMax
- * fields, f1/f2 are the 2 float args. See game/
- * InitSpiderweb.c for a verified-matching
- * caller that legitimately declares this 0-arg instead - its own single
- * `actor` parameter is already sitting in r3 and no float op precedes
- * the call, so the 3 real args arrive "for free" via register reuse
- * without any explicit C-level argument (same dead-argument-setup
- * pattern as game/ReleaseActor.c's callers); not reconciled onto
- * this header there since doing so would add real register setup
- * instructions retail's own call site never has. */
-void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 radius, f32 launchPower);
+/* Sets an actor up as a spiderweb trampoline with the given radius and launch power. */
+void InitSpiderwebTrampoline(struct Actor *actor, f32 radius, f32 launchPower);
 
 extern s32 g_candidateCount;
 

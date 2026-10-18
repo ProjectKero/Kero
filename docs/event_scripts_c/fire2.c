@@ -1014,16 +1014,16 @@ event_11(arg0, arg1) {
     sub_0A507();
     QueueActorSpawnB(GetActor(10), 69);
     FlagsToChain(GetActor(600), GetActor(601));
-    InitActorCollisionShapeAndLevelExitCallback(50, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(51, 2.0f + 0.05f, 6.8f);
-    InitActorCollisionShapeAndLevelExitCallback(52, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(53, 2.0f + 0.05f, 5.5f);
-    InitActorCollisionShapeAndLevelExitCallback(54, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(89, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(90, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(118, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(119, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(120, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(50, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(51, 2.0f + 0.05f, 6.8f);
+    InitSpiderwebTrampoline(52, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(53, 2.0f + 0.05f, 5.5f);
+    InitSpiderwebTrampoline(54, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(89, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(90, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(118, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(119, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(120, 2.0f + 0.05f, 5.0f);
     local_4 = Random() % 2 + 1;
     LoadPickedActors(116, local_4);
     if (local_4 == 1) {

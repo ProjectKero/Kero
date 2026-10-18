@@ -514,9 +514,9 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
  * @note Size: 0xB0C
  * @note Match: 100%
  *
- * A struct-repacking allocator: given a source array `arg2` of `arg0`
+ * A struct-repacking allocator: given a source array `src` of `count`
  * elements, allocates (via Z_Malloc) and fills a NEW array whose
- * per-element layout depends on `arg1` (a "kind" selector, 1-6), copying
+ * per-element layout depends on `kind` (a "kind" selector, 1-6), copying
  * fields from each source element into the new element - sometimes
  * straight positional copies (case 1: identical 0x10-byte layout), other
  * times real field permutations (cases 2/3/5/6 reorder several fields

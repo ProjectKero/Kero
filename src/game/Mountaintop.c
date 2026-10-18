@@ -115,7 +115,7 @@ void AppendSecondTimedPoint(Actor *actor, Vec *point, f32 time) {
  *
  * Stores `radius`
  * into the shared g_mountaintopTierRadii float table at index `tier`, and stores
- * `d+1` (truncated to a byte) into the extra data's tierValues[b]. Part of a large "forward 4 values to a 4-arg target"
+ * `value + 1` (truncated to a byte) into the extra data's tierValues[tier]. Part of a large "forward 4 values to a 4-arg target"
  * opcode cluster (see this file's sole real caller, game/
  * KeroNatives_8002E934.c) whose targets are mostly not
  * independently landed/verified.

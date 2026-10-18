@@ -85,7 +85,7 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 radius) {
  * position into +0x34/0x38/0x3c, resolves the nearest scene node
  * (FindNearestNodeAndStoreResult), computes a facing-angle delta from
  * ctx's own z minus the resolved node's own +0x40 (scaled by 1.05f,
- * negated) into ctx->0x24, links `b` into extra->0x48, and finally spawns
+ * negated) into ctx->0x24, links `link` into extra->0x48, and finally spawns
  * a marker decal slot on the scene.
  *
  */

@@ -399,12 +399,12 @@ void SetTargetIdAndFlag(void *ctx, s8 id) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * `b`'s +0x7A byte is a state selector. The case-1 path calls
+ * `extra->pose` selects the state. The case-1 path calls
  * AdvanceAnimTimerAndEvaluate's own real 2-arg canonical signature (f32(void
  * *ctx, f32 delta)) - retail disasm confirms no f1 setup happens anywhere in
  * THIS function before that call, meaning `delta` is whatever
  * UpdateWalkerPose's caller (UpdateModelActor) left in f1 at entry, so its
- * 3rd (float) parameter makes that forwarding explicit. `b` is unread in the
+ * 3rd (float) parameter makes that forwarding explicit. `extra` is unread in the
  * case-1 path.
  */
 void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {

@@ -40,7 +40,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
 s32 ResolveSweepVsCapsuleNode(void *self, struct SweepQueryContext *ctx, s32 canStepUp, f32 threshold, f32 yPad);
 s32 ResolveSweepVsQuadFootprint(void *node, struct Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad);
 s32 FindNearestSteppableNodeY(void *self, Vec *pos, f32 *outValue, void **outNode, f32 radius);
-s32 ResolveActorSweepCollision(void *self, Vec *otherRec, s32 canStepUp, f32 threshold, f32 yPad);
+s32 ResolveActorSweepCollision(struct Actor *actor, Vec *dest, s32 canStepUp, f32 threshold, f32 yPad);
 s32 CollectAabbNodesAlongClippedSegment(SweepQuery *query, Actor *listHead, f32 *segA, f32 *segB);
 
 /* Whether the segment from `start` by `delta` crosses `plane` from its front;

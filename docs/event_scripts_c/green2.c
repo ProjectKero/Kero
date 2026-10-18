@@ -1046,15 +1046,15 @@ event_22(arg0, arg1) {
     sub_00292(GetActor(51));
     InitCloud(GetActor(55), 28269, 1, GetActor(55), GetActor(52), GetActor(53));
     sub_00292(GetActor(55));
-    InitActorCollisionShapeAndLevelExitCallback(61, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(62, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(63, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(64, 2.0f + 0.05f, 5.3f);
-    InitActorCollisionShapeAndLevelExitCallback(65, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(66, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(67, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(68, 2.0f + 0.05f, 5.0f);
-    InitActorCollisionShapeAndLevelExitCallback(69, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(61, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(62, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(63, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(64, 2.0f + 0.05f, 5.3f);
+    InitSpiderwebTrampoline(65, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(66, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(67, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(68, 2.0f + 0.05f, 5.0f);
+    InitSpiderwebTrampoline(69, 2.0f + 0.05f, 5.0f);
     local_5 = Random() % 2 + 1;
     LoadPickedActors(58, local_5);
     if (local_5 == 1) {
