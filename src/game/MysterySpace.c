@@ -1,14 +1,26 @@
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
-#include <stddef.h>
-
+#include "game/ActorCode.h"
 #include "game/Actor.h"
+#include "game/MysterySpaceExtraData.h"
+#include "game/ActorTreeOps.h"
+#include "game/DolphinRuntimeState.h"
+#include "game/OctreeCollision.h"
+#include "game/ProjectActorDecal.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/Scene.h"
+#include "game/SpawnGimmickModels.h"
+#include "game/SetMysterySpacePrize.h"
+#include "game/GetMysterySpaceKind.h"
+#include "game/SetMysterySpaceBobMode.h"
+#include <stddef.h>
+#include "game/GetMysterySpaceRadius.h"
+#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/MysterySpace.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/MysterySpaceExtraData.h"
 #include "game/Mtx44Identity.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
@@ -16,17 +28,14 @@
 #include "game/TransposeMtx44InPlace.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3Math.h"
-#include "game/ActorCode.h"
 #include "game/CameraMatrices.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/SfxEmitters.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/CraneArmExtraData.h"
 #include "game/KeroVM.h"
 #include "game/CarryExtraData.h"
 #include "game/GameState.h"
 #include "game/PlainMtx44.h"
-#include "game/Scene.h"
 #include "game/ActorMovement.h"
 #include "game/LevelEffectActors.h"
 #include "perlin/noise.h"
@@ -34,6 +43,185 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "dolphin/os/OSCache.h"
+
+Actor *g_gimmickModelActors[18];
+
+/**
+ * @note Address: 0x8007D4F0
+ * @note Size: 0xB8
+ * @note Match: 100%
+ *
+ * Same subtype-0x31 extra-data init as InitMysterySpace above, minus the
+ * g_gimmickModelActors[0] template link and the trailing decal spawn - just sets
+ * ctx->extentMinY (0x24) to the negated y-vs-nearest-node facing delta.
+ *
+ */
+void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
+    MysterySpaceExtraData *extra;
+
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_MYSTERY_SPACE);
+    extra = ctx->extraData;
+
+    extra->radius = b;
+    extra->flags |= 1;
+    extra->mode = 0;
+    extra->kind = 0;
+    extra->model = g_gimmickModelActors[0];
+    extra->home = ctx->pos;
+
+    FindNearestNodeAndStoreResult(g_scene->octree, &ctx->pos.x, &extra->groundY);
+
+    ctx->extentMin.y = -(ctx->pos.y - extra->groundY);
+}
+
+/**
+ * @note Address: 0x8007D40C
+ * @note Size: 0xE4
+ * @note Match: 100%
+ *
+ * Initializes ctx's own subtype-0x31 extra data at ctx->extraData: sets
+ * +0x2c to `c`, ORs bit 0x1 into +0x22, clears +0x23/+0x21, records the
+ * shared g_gimmickModelActors[0] template pointer at +0x24, copies ctx's own
+ * position into +0x34/0x38/0x3c, resolves the nearest scene node
+ * (FindNearestNodeAndStoreResult), computes a facing-angle delta from
+ * ctx's own z minus the resolved node's own +0x40 (scaled by 1.05f,
+ * negated) into ctx->0x24, links `b` into extra->0x48, and finally spawns
+ * a marker decal slot on the scene.
+ *
+ */
+void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
+    MysterySpaceExtraData *extra;
+    f32 outDist;
+
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_MYSTERY_SPACE);
+    extra = ctx->extraData;
+
+    extra->radius = c;
+    extra->flags |= 1;
+    extra->mode = 0;
+    extra->kind = 0;
+    extra->model = g_gimmickModelActors[0];
+    extra->home = ctx->pos;
+
+    FindNearestNodeAndStoreResult(g_scene->octree, &ctx->pos.x, &extra->groundY);
+
+    outDist = extra->groundY;
+    ctx->extentMin.y = -(ctx->pos.y - outDist);
+    ((MysterySpaceExtraData *) ctx->extraData)->link = link;
+
+    ProjectActorDecal(g_scene->octree, link, 1.05f * c);
+}
+
+/* Scale applied to every gimmick-model actor spawned by SpawnGimmickModels below. */
+
+/**
+ * @note Address: 0x8007D358
+ * @note Size: 0xB4
+ * @note Match: 100%
+ *
+ * Spawns 17 coded actor, one per slot at g_actorTable[0x12B + i]
+ * (0x4AC / 4 == 0x12B), reading each slot's own sub-object's +0x14 u16 as
+ * AllocActor's shapeIndex. Stores the new actor pointers into the shared
+ * g_gimmickModelActors table (see game/SetMysterySpacePrize.c), gives each a
+ * (9,9,9) scale, and OR's in flags 0x30000040.
+ *
+ */
+void SpawnGimmickModels(void) {
+    s32 i;
+
+    for (i = 0; i < 17; i++) {
+        Actor *model = g_actorTable[0x12B + i];
+        Actor *actor = AllocActor(ACTOR_TYPE_CODED, 0, model->shapeIndex);
+
+        g_gimmickModelActors[i] = actor;
+        g_gimmickModelActors[i]->scale.x = 9.0f;
+        g_gimmickModelActors[i]->scale.y = 9.0f;
+        g_gimmickModelActors[i]->scale.z = 9.0f;
+        g_gimmickModelActors[i]->flags |= 0x30000040;
+    }
+}
+
+/**
+ * @note Address: 0x8007D334
+ * @note Size: 0x24
+ * @note Match: 100%
+ *
+ * Gives the Mystery Space actor `a` gimmick model `b - 1` of the shared
+ * g_gimmickModelActors table (MysterySpaceExtraData.model) and stores `b` as
+ * its kind. Sole real caller: an opcode forwarder in
+ * KeroNatives_8002D488.
+ */
+void SetMysterySpacePrize(s32 a, s32 b) {
+    MysterySpaceExtraData *obj = ((Actor *) a)->extraData;
+
+    obj->model = g_gimmickModelActors[b - 1];
+    obj->kind = b;
+}
+
+/**
+ * @note Address: 0x8007D324
+ * @note Size: 0x10
+ * @note Match: 100%
+ *
+ * Returns the Mystery Space actor's kind (MysterySpaceExtraData +0x21, signed).
+ */
+s32 GetMysterySpaceKind(Actor *actor) {
+    return ((MysterySpaceExtraData *) actor->extraData)->kind;
+}
+
+/**
+ * @note Address: 0x8007D300
+ * @note Size: 0x24
+ * @note Match: 100%
+ *
+ * Part of the Mystery Space cluster (between
+ * game/GetMysterySpaceRadius.c and game/GetMysterySpaceKind.c).
+ * Stores `value`'s low byte as the MysterySpaceExtraData mode; only when
+ * `value == 1` does it ALSO set the actor's draw kind to 13 (0xD) - the
+ * same 6-bit field InitWaterSplash sets (to 2 there).
+ *
+ * The low six bits of +0x1B are the node's draw kind (Actor.drawKind).
+ */
+void SetMysterySpaceBobMode(void *actor, s32 value) {
+    MysterySpaceExtraData *extraData = ((Actor *) actor)->extraData;
+
+    extraData->mode = value;
+    if (value != 1) {
+        return;
+    }
+    ((Actor *) actor)->drawKind = 0xD;
+}
+
+/**
+ * @note Address: 0x8007D2F4
+ * @note Size: 0xC
+ * @note Match: 100%
+ */
+f32 GetMysterySpaceRadius(Actor *actor) {
+    MysterySpaceExtraData *extraData = actor->extraData;
+    return extraData->radius;
+}
+
+/**
+ * @note Address: 0x8007D2A0
+ * @note Size: 0x54
+ * @note Match: 100%
+ *
+ * Moves `dest` to a position built from the Mystery Space `source`'s extra
+ * data: x and z from its home, y from groundY plus `lift`. Nothing happens if either actor is
+ * NULL.
+ */
+void SetActorPosFromExtraData(Actor *source, Actor *dest, f32 lift) {
+    if (source != NULL && dest != NULL) {
+        MysterySpaceExtraData *extraData = source->extraData;
+        Vec pos;
+
+        pos.x = extraData->home.x;
+        pos.y = extraData->groundY + lift;
+        pos.z = extraData->home.z;
+        dest->pos = pos;
+    }
+}
 
 /* One corner of the string's ribbon as it is staged before being sent. */
 typedef struct BalloonStringVertex {

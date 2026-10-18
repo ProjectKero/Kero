@@ -571,26 +571,10 @@ thp/THPPlayer.c:
 	.sdata2     start:0x8029E360 end:0x8029E378
 
 game/MysterySpace.c:
-	.text       start:0x8007C4D4 end:0x8007D2A0
+	.text       start:0x8007C4D4 end:0x8007D5A8
 	.data       start:0x8016CE78 end:0x8016CF90
-	.sdata2     start:0x8029E378 end:0x8029E3C0
-
-game/GetMysterySpaceRadius.c:
-	.text       start:0x8007D2A0 end:0x8007D300
-
-game/SetMysterySpaceBobMode.c:
-	.text       start:0x8007D300 end:0x8007D324
-
-game/GetMysterySpaceKind.c:
-	.text       start:0x8007D324 end:0x8007D334
-
-game/SetMysterySpacePrize.c:
-	.text       start:0x8007D334 end:0x8007D358
-
-game/SpawnGimmickModels.c:
-	.text       start:0x8007D358 end:0x8007D5A8
 	.bss        start:0x80263EC8 end:0x80263F10
-	.sdata2     start:0x8029E3C0 end:0x8029E3C8
+	.sdata2     start:0x8029E378 end:0x8029E3C8
 
 game/WeightedRollTable.c:
 	.text       start:0x8007D5A8 end:0x8007D6CC
