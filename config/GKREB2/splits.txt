@@ -628,19 +628,10 @@ game/StartFollowLimitTimer.c:
 game/SpawnPositionedEmitter.c:
 	.text       start:0x8008787C end:0x80087910
 
-game/BindSwitchSecondTexture.c:
-	.text       start:0x80087910 end:0x80087968
-
-game/BindSwitchFirstTexture.c:
-	.text       start:0x80087968 end:0x800879C0
-
 game/Switch.c:
-	.text       start:0x800879C0 end:0x80088098
+	.text       start:0x80087910 end:0x80088198
 	.bss        start:0x802641D8 end:0x80264280
 	.sdata2     start:0x8029E610 end:0x8029E628
-
-game/ResetSwitchList.c:
-	.text       start:0x80088098 end:0x80088198
 
 game/DrawPlayerMarkerBillboard.c:
 	.text       start:0x80088198 end:0x80088388
