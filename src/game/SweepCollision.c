@@ -1283,8 +1283,8 @@ s32 TestSphereVsOrientedBoxNode(Actor *node, Vec *corners) {
  * @note Size: 0x10C
  * @note Match: 100%
  *
- * `a`'s shape's radius, scaled by `a->scale.x`, is the test radius. Computes a
- * world position via `TransformPoint(&pos, a+0x38, c)` (`mtx` forwarded
+ * `actor`'s shape's radius, scaled by `actor->scale.x`, is the test radius.
+ * Computes a world position via `TransformPoint(&pos, actor+0x38, mtx)` (`mtx` forwarded
  * straight through - dead here otherwise, per DrawItemListSetup.c/
  * RenderSlotItems.c's confirmed 3-arg TransformPoint signature), then for
  * each of pos.x/y/z clamps against `aabb`'s min corner (+0x0/+0x4/+0x8) and

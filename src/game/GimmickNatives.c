@@ -718,7 +718,7 @@ void OpFindNthChildOfType(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Fills emitter task `task` from EmitterTemplate `tmpl`: kind 2, stride
- * 0x70, the template'tmpl rates, lifetimes, channels and colors (channel 3'tmpl
+ * 0x70, the template's rates, lifetimes, channels and colors (channel 3's
  * angles converted from degrees to radians), and marks every particle free
  * (age -1).
  */

@@ -36,10 +36,10 @@ typedef struct SpawnRangeTemplate {
  * @note Match: 100%
  *
  * Allocates a 0x38-byte "extra buffer" on `node` via AllocExtraBuffer
- * and populates it from `template`: builds 6 (min,max) range pairs by
- * zipping 2 separate runs of 6 consecutive floats from `template`
+ * and populates it from `tmpl`: builds 6 (min,max) range pairs by
+ * zipping 2 separate runs of 6 consecutive floats from `tmpl`
  * (+0x4..+0x18 as every range's min, +0x1C..+0x30 as every range's
- * max), plus `dst->templateId = template->0x0` and `dst->unk34 = 0`.
+ * max), plus `dst->templateId = tmpl->0x0` and `dst->unk34 = 0`.
  * Stores the new buffer at `node->0x74` on success; does nothing if
  * allocation fails.
  */
