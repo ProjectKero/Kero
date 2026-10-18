@@ -798,9 +798,9 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
     }
 }
 
-/* a * b + c * d: the squared length the reach test uses. */
-static inline f32 SumOfProducts(f32 a, f32 b, f32 c, f32 d) {
-    return (a * b) + (c * d);
+/* x * x + z * z. */
+static inline f32 LengthSqXZ(f32 x, f32 z) {
+    return x * x + z * z;
 }
 
 /**
@@ -903,7 +903,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
         f32 fwdX = camera->forward.x;
         f32 fwdZ = camera->forward.z;
         Actor *face = body->face.copy;
-        f32 distSq = SumOfProducts(fwdZ, fwdZ, fwdX, fwdX);
+        f32 distSq = LengthSqXZ(fwdZ, fwdX);
         f32 nx;
         f32 nz;
         f32 inv;
