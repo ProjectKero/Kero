@@ -1037,9 +1037,6 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
  * probe sweep.
  */
 void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-    u8 *obj = (u8 *) extra;
-    u8 *self = (u8 *) actor;
-
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (extra->animTime >= 0xD8U) {
@@ -1062,11 +1059,11 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
 
         {
             f32 height;
-            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, &height, NULL);
+            s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
 
             if (result == 5) {
                 extra->unk60 = *g_groundHitPosition;
-                ((RenderSlotExtraData *) obj)->supportNode = NULL;
+                extra->supportNode = NULL;
                 SetMovementPose(actor, 0x17);
             } else if (result >= 0) {
                 actor->pos.y = height + extra->rootPos.z;
@@ -1334,9 +1331,6 @@ steered:
  * probe sweep.
  */
 void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-    u8 *obj = (u8 *) extra;
-    u8 *self = (u8 *) actor;
-
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (extra->animTime >= 0xD8U) {
@@ -1361,11 +1355,11 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
 
         {
             f32 height;
-            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, &height, NULL);
+            s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
 
             if (result == 5) {
                 extra->unk60 = *g_groundHitPosition;
-                ((RenderSlotExtraData *) obj)->supportNode = NULL;
+                extra->supportNode = NULL;
                 SetMovementPose(actor, 0x17);
             } else if (result >= 0) {
                 actor->pos.y = height + extra->rootPos.z;
@@ -1859,7 +1853,6 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
  * second state-transition event switch.
  */
 void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-    u8 *obj = (u8 *) extra;
     Vec normal; /* FindGroundUnderActor's surface normal */
     Vec spos;
 
@@ -2161,8 +2154,6 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, RenderSlotExtraData *obj, v
  * test. The retail int-to-float magic-constant conversions are plain C casts.
  */
 void UpdateGroundLedgeProbeMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-    u8 *obj = (u8 *) extra;
-    u8 *self = (u8 *) actor;
     f32 scale;
     Vec boxMax;
     Vec boxMin;
@@ -2498,7 +2489,6 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
      * param is genuinely unread by the callee, filled with 0 here since
      * no real 3rd register was confirmed live at these specific call
      * sites. */
-    u8 *obj = (u8 *) extra;
     GroundProbe hitProbe;
     GroundProbe probe;
     GroundProbe bandProbe;
@@ -2761,7 +2751,6 @@ steered:
  * shared collision-dispatch tail (FindNodeHitBySweep/PushSweepEndOutOfNode).
  */
 void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
-    u8 *self = (u8 *) actor;
 
     if (obj->flags & 0x800) {
         obj->flags &= ~0x800;
@@ -2898,7 +2887,6 @@ steered:
  */
 void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 stepped;
-    u8 *self = (u8 *) actor;
 
     if (obj->flags & 0x80000000U) {
         if (obj->flags & 0x1000) {
@@ -3263,7 +3251,6 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
  */
 void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     MotionSweep *marker;
-    u8 *obj = (u8 *) extra;
     u32 flags = extra->flags;
 
     if (flags & 0x800) {
@@ -4050,7 +4037,6 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
     Vec delta;
     GroundPlane *plane;
     u8 kind;
-    u8 *obj = (u8 *) extra;
 
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
@@ -4183,7 +4169,6 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
  * or falls back to AbandonGroundMovement, and the shared probe sweep closes the frame.
  */
 void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-    u8 *obj = (u8 *) extra;
     Vec proj;
     Vec pos;
     Vec delta;
@@ -4335,7 +4320,6 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
  * intersection height is written into posAccum.y before RefineActorGroundY sees it.
  */
 void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
-    u8 *self = (u8 *) actor;
     Vec velAccum;
     f32 scale;
 
@@ -4549,7 +4533,6 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
  *
  */
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
-    u8 *self = (u8 *) actor;
 
     if (obj->flags & RENDER_SLOT_REWOUND) {
         ActorSnapshot *slot = AllocSnapshotRingSlot();
