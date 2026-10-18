@@ -4,9 +4,12 @@
 For each output-<score>-<n>/source.c under a permuter work directory, flag
 candidates that would not build or would not be landable:
 
-  * new-function: a function definition in the candidate that base.c does not
-    define (the permuter's inline mutation emits these; their calls then fail
-    with "function has no prototype").
+  * new-function / new-inline-definition (a note, not a disqualifier): the
+    candidate defines a helper that base.c does not (the permuter's inline
+    mutation). Test it like any other candidate; to land it, give the helper
+    a real name, named parameters and house style (reusing an existing helper
+    with that meaning when there is one, e.g. LengthSqXZ for x * x + z * z),
+    declare it before its first call, and confirm the object is unchanged.
   * unreachable-after-return: a statement follows a return in the same block,
     so a store the permuter moved past it never runs.
   * signature: the target's own definition line differs from base.c
@@ -22,8 +25,8 @@ Usage: python tools/screen_permuter_candidates.py tools/permuter_work/<Func> [--
 against the retail unit object; the base side is debug_compiled_object.o (from the
 permuter's --debug run) or a fresh compile of base.c.
 
-Prints one line per candidate: OK, or the flags it failed. Exit code 0 when
-every candidate is OK, 1 otherwise.
+Prints one line per candidate: OK (with any notes), or FLAGGED with the
+checks it failed. Exit code 0 when no candidate is FLAGGED, 1 otherwise.
 """
 
 import argparse
@@ -72,7 +75,16 @@ def screen(work_dir, target):
     ref = open(ref_path, encoding='utf-8', errors='replace').read() if os.path.exists(ref_path) else base
     base_words = set(re.findall(r'[A-Za-z_]\w*', ref))
     results = []
-    for path in sorted(glob.glob(os.path.join(work_dir, 'output-*', 'source.c'))):
+    paths = sorted(glob.glob(os.path.join(work_dir, 'output-*', 'source.c')))
+    # Without debug_source.c, the permuter's preamble (GX stubs etc.) would read
+    # as new definitions; anything every candidate defines is that preamble.
+    common = None
+    for path in paths:
+        names = set(definitions(open(path, encoding='utf-8', errors='replace').read()))
+        common = names if common is None else common & names
+    if len(paths) > 1:
+        base_words |= common
+    for path in paths:
         text = open(path, encoding='utf-8', errors='replace').read()
         flags = []
         cand_defs = definitions(text)
@@ -98,6 +110,9 @@ def screen(work_dir, target):
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Things to fix when landing, not reasons to skip a candidate.
+NOTES = ('new-function', 'new-inline-definition')
 
 
 def retail_object(target):
@@ -161,11 +176,14 @@ def main():
                             None: 'did not compile'}[base_eq])
     bad = 0
     for rel, flags in results:
+        notes = [f for f in flags if f.startswith(NOTES)]
+        flags = [f for f in flags if not f.startswith(NOTES)]
+        tail = ('  (note: %s; name the helper before landing)' % '; '.join(notes)) if notes else ''
         if flags:
             bad += 1
-            print('%s  FLAGGED  %s' % (rel, '; '.join(flags)))
+            print('%s  FLAGGED  %s%s' % (rel, '; '.join(flags), tail))
         else:
-            print('%s  OK' % rel)
+            print('%s  OK%s' % (rel, tail))
     print('%d of %d candidates flagged' % (bad, len(results)))
     return 1 if bad else 0
 
