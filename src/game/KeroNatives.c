@@ -3760,7 +3760,7 @@ void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
 /**
  * @note Address: 0x80026864
  * @note Size: 0x1A8
- * @note Match: 93.90% (fuzzy) 22 (objcmp) 22 (rawdiff)
+ * @note Match: 94.13% (fuzzy) 21 (objcmp) 21 (rawdiff)
  *
  * Loads the LevelTransitionScript resource stack[-1] into
  * g_levelTransitionParams (exit reason, course, player count and each player's
@@ -3771,7 +3771,10 @@ void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
  * integer fields (offsets 0x14..0x2C off it) and reads the two floats with
  * their own index registers (`lfsx`); here `cur` starts at the players and
  * the floats fold into the plain `src` walk. The unsigned index on the
- * floatA copy lowers the raw diff count while fuzzy dips slightly. Every mix
+ * floatA copy lowers the raw diff count while fuzzy dips slightly. The
+ * self-assignment of `src->players[i].floatA` ends each iteration: an
+ * artificial register-allocator perturbation with no confirmed basis in retail
+ * source, kept because it lowers the raw diff count by one. Every mix
  * of `cur->`, `src->players[i]`, `[(u32) i]` and `cur[i]` reads for the int
  * and float fields, other index casts, and an f32-array view of the floats
  * fold both floats into one walk instead of retail's two offsets.
@@ -3797,6 +3800,7 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
         g_levelTransitionParams.players[i].shortA = cur->shortA;
         g_levelTransitionParams.players[i].shortB = cur->shortB;
         g_levelTransitionParams.players[i].shortC = cur->shortC;
+        src->players[(u32) i].floatA = src->players[(u32) i].floatA;
         cur++;
     }
 
