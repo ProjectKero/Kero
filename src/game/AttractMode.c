@@ -1004,7 +1004,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.21% (fuzzy) 77 (objcmp) 77 (rawdiff) equivalent
+ * @note Match: 99.36% (fuzzy) 62 (objcmp) 62 (rawdiff) equivalent
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
@@ -1082,9 +1082,9 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            s32 i;
             s32 active;
             PlayerState *cur = lv->playerStates;
+            s32 i;
 
             lv->playerStates[lv->activePlayer].nextColor = 3;
             active = lv->activePlayer;
