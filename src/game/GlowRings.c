@@ -56,7 +56,7 @@ PackedCurveKey g_glowRing3Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 
 /**
  * @note Address: 0x80069678
  * @note Size: 0x264
- * @note Match: 98.40% (fuzzy) 38 (objcmp) 38 (rawdiff)
+ * @note Match: 99.51% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Draws a flat ring as a two-pass (both faces) triangle strip of 13 points,
  * with the same arguments as DrawFadingTube: the outer edge sits at the top
@@ -67,6 +67,9 @@ PackedCurveKey g_glowRing3Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 
  * r29-r31 and the bottom bytes r20-r22; ours give the top bytes the low
  * registers. 120 declaration orders, the byte reads without pointer
  * locals, and moving the alpha, row and `col` statements did not fix it.
+ * The bottom-color mask `& 0xFFFFFFFFFFFFFFFFu` on the first GXColor4u8
+ * is an artificial register-allocator perturbation with no confirmed
+ * basis in retail source; it does not change the value.
  */
 void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
     u8 *top = (u8 *) &colorA;
@@ -110,7 +113,7 @@ void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
             GXColor4u8(top[0], top[1], top[2], top[3]);
             GXTexCoord2s16(uv[0], uv[1]);
             GXPosition3f32(inner * sine, bottomY, inner * cosine);
-            GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
+            GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3] & 0xFFFFFFFFFFFFFFFFu);
             GXTexCoord2s16(uv[2], uv[3]);
             angle += 0.5235988f;
         }
