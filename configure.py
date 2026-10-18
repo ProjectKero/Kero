@@ -687,7 +687,6 @@ config.libs = [
             Object(Matching, "game/NormalizeVec2InPlace.c"),
             Object(NonMatching, "game/RenderPipeline.c"),
             Object(NonMatching, "game/ActorTreeOps.c"),
-            Object(Matching, "game/StartDvdDriveStatusThread.c"),
             Object(Matching, "game/GetCardJobSize.c"),
             Object(Matching, "game/StopCardWorkerThread.c"),
             Object(NonMatching, "game/CardWorkerThread.c"),  # CardWorkerThreadMain: register assignment

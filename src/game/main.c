@@ -1,22 +1,41 @@
 #include <dolphin/types.h>
+#include "game/DvdDriveStatusThread.h"
+#include "game/main.h"
+#include "game/StartDvdDriveStatusThread.h"
+#include "dolphin/os/OSThread.h"
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <stddef.h>
-
 #include "game/GameStates.h"
 #include "game/game.h"
-#include "game/main.h"
 #include "game/GameInit.h"
 #include "game/GameSystem.h"
 #include "game/FrontEnd.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/DvdDriveStatusThread.h"
 #include "dolphin/os/OSReset.h"
 #include "dolphin/os/OSResetSW.h"
-#include "dolphin/os/OSThread.h"
 #include "dolphin/vi/vifuncs.h"
+
+/**
+ * @note Address: 0x800AE6E0
+ * @note Size: 0x74
+ * @note Match: 100%
+ *
+ * Starts DvdDriveStatusThreadMain as a background thread on its own stack,
+ * after setting its command to 1 (poll DVDGetDriveStatus).
+ */
+s32 StartDvdDriveStatusThread(void) {
+    DvdDriveStatusThreadState *state = &g_dvdDriveStatusThreadState;
+
+    state->command = 1;
+    if (OSCreateThread(&state->osThread, (void *(*)(void *)) DvdDriveStatusThreadMain, state, state->stack + sizeof(state->stack), sizeof(state->stack), 0x1E, 1)) {
+        OSResumeThread(&state->osThread);
+        return 1;
+    }
+    return 0;
+}
 
 DvdDriveStatusThreadState g_dvdDriveStatusThreadState;
 

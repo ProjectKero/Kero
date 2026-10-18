@@ -918,13 +918,10 @@ game/AllocActorMarkerQueue.c:
 	.text       start:0x800AE208 end:0x800AE2D4
 
 game/main.c:
-	.text       start:0x800AE2D4 end:0x800AE6E0
+	.text       start:0x800AE2D4 end:0x800AE754
 	.rodata     start:0x8014C9E8 end:0x8014CA00
 	.bss        start:0x80264698 end:0x802689C0
 	.sdata2     start:0x8029ED28 end:0x8029ED38
-
-game/StartDvdDriveStatusThread.c:
-	.text       start:0x800AE6E0 end:0x800AE754
 
 game/GetCardJobSize.c:
 	.text       start:0x800AE754 end:0x800AE764
