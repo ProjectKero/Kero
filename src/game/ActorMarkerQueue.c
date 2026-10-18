@@ -1,6 +1,14 @@
 #include <dolphin/types.h>
+#include <string.h>
+#include "game/ActorMarkerQueue.h"
+#include "game/AllocActorMarkerQueue.h"
+#include "doom/z_zone.h"
+#include "dolphin/gx/GXEnum.h"
+#include "game/ResetActorMarkerQueue.h"
+#include "game/IndexedElementArray.h"
+#include "game/ClearActorMarkerQueue.h"
+#include "game/QueueActorMarkerNode.h"
 #include <stddef.h>
-
 #include "game/Scene.h"
 #include "game/Vec3Math.h"
 #include "game/RenderPipeline.h"
@@ -10,21 +18,111 @@
 #include "game/AlignedMtx44.h"
 #include "game/fabsf.h"
 #include "game/PsVec.h"
-#include "game/ActorMarkerQueue.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
-#include "game/IndexedElementArray.h"
 #include "game/ResourceSlotTable.h"
 #include "game/macros.h"
 #include "game/MarkerVertex.h"
-#include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/mtx.h"
 #include "game/Actor.h"
 #include "game/DrawItemList.h"
 #include "game/PlaneOutcode.h"
 #include "game/ShapeRecord.h"
+
+static inline ActorMarkerQueue *HeapAllocActorMarkerQueue(s32 size) {
+    return Z_Malloc(size);
+}
+
+/**
+ * @note Address: 0x800AE208
+ * @note Size: 0xCC
+ * @note Match: 100%
+ *
+ * Allocates an empty queue for up to `capacity` markers, with its draw
+ * list set up for untextured, blended marker drawing.
+ */
+ActorMarkerQueue *AllocActorMarkerQueue(s32 capacity) {
+    s32 size = capacity * sizeof(void *) + 0x58;
+    ActorMarkerQueue *queue = HeapAllocActorMarkerQueue(size);
+
+    if (queue != NULL) {
+        memset(queue, 0, size);
+        queue->record.type = 2;
+        queue->record.unk1 = 2;
+        queue->record.unk2 = 1;
+        queue->record.unk4 = 4;
+        queue->record.unk5 = 2;
+        queue->record.unk6 = 3;
+        queue->record.unk8 = -1;
+        queue->record.wrapS = GX_CLAMP;
+        queue->record.wrapT = GX_CLAMP;
+        queue->record.magFilt = GX_LINEAR;
+        queue->record.minFilt = GX_LINEAR;
+        queue->record.unk11 = 1;
+        queue->record.maxAniso = GX_ANISO_2;
+        queue->list.unk18 = 0xFFFFFFFF;
+        queue->list.unk1C = 0x30;
+        queue->list.itemCount = 1;
+        queue->list.blendFactors = 0x85;
+        queue->list.items = &queue->record;
+        queue->capacity = capacity;
+    }
+    return queue;
+}
+
+/**
+ * @note Address: 0x800AE1B8
+ * @note Size: 0x50
+ * @note Match: 100%
+ *
+ * Frees the queue's vertex array and forgets its cached texture and
+ * queued markers.
+ */
+void ResetActorMarkerQueue(ActorMarkerQueue *queue) {
+    if (queue->vertexArray != NULL) {
+        FreeIndexedElementArray(queue->vertexArray);
+        queue->vertexArray = NULL;
+    }
+    queue->record.unk8 = -1;
+    queue->count = 0;
+}
+
+/**
+ * @note Address: 0x800AE1AC
+ * @note Size: 0xC
+ * @note Match: 100%
+ *
+ * Empties the queue (returning it).
+ */
+ActorMarkerQueue *ClearActorMarkerQueue(ActorMarkerQueue *queue) {
+    queue->count = 0;
+    return queue;
+}
+
+/**
+ * @note Address: 0x800AE184
+ * @note Size: 0x28
+ * @note Match: 100%
+ *
+ * Bounded array-append: pushes `node` onto `queue`'s own +0x58
+ * pointer array at index +0x50 (current count) if it's still below
+ * the fixed capacity at +0x54, then increments +0x50. A no-op once
+ * the queue is full. `queue` is g_scene->0x64. The append
+ * indexes the original `void **` view of `queue` at `count + 0x16`
+ * (0x16*4 == 0x58) rather than pointer-arithmetic-and-cast, since the
+ * latter folds into an indexed `stwx` retail doesn't use - keep the
+ * index form.
+ */
+void QueueActorMarkerNode(ActorMarkerQueue *queue, void *node) {
+    s32 count = queue->count;
+
+    if (count < queue->capacity) {
+        queue->nodes[count] = node;
+        queue->count = count + 1;
+    }
+}
 
 /**
  * @note Address: 0x800ADFC4

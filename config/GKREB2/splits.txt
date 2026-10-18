@@ -868,20 +868,8 @@ game/Scene.c:
 	.sdata2     start:0x8029ECE0 end:0x8029ED18
 
 game/ActorMarkerQueue.c:
-	.text       start:0x800ADB64 end:0x800AE184
+	.text       start:0x800ADB64 end:0x800AE2D4
 	.sdata2     start:0x8029ED18 end:0x8029ED28
-
-game/QueueActorMarkerNode.c:
-	.text       start:0x800AE184 end:0x800AE1AC
-
-game/ClearActorMarkerQueue.c:
-	.text       start:0x800AE1AC end:0x800AE1B8
-
-game/ResetActorMarkerQueue.c:
-	.text       start:0x800AE1B8 end:0x800AE208
-
-game/AllocActorMarkerQueue.c:
-	.text       start:0x800AE208 end:0x800AE2D4
 
 game/main.c:
 	.text       start:0x800AE2D4 end:0x800AE754
