@@ -225,16 +225,10 @@ game/Fly.c:
 game/ResetLevelExitGlobalsGroupB.c:
 	.text       start:0x8004DB48 end:0x8004DB6C
 
-game/TickMammothEvent.c:
-	.text       start:0x8004DB6C end:0x8004E15C
+game/MammothEvent.c:
+	.text       start:0x8004DB6C end:0x8004E2DC
 	.data       start:0x80168968 end:0x80168990
 	.sdata2     start:0x8029D588 end:0x8029D5A8
-
-game/MammothEventPause.c:
-	.text       start:0x8004E15C end:0x8004E184
-
-game/SpawnMammothEvent.c:
-	.text       start:0x8004E184 end:0x8004E2DC
 
 game/DecalDraws.c:
 	.text       start:0x8004E2DC end:0x8004EA90

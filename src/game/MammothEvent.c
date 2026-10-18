@@ -1,9 +1,13 @@
 #include <dolphin/types.h>
-#include <stddef.h>
-
-#include "game/TickMammothEvent.h"
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/MammothEventExtraData.h"
+#include "game/ActorTreeOps.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/SpawnMammothEvent.h"
+#include "game/MammothEventPause.h"
+#include <stddef.h>
+#include "game/TickMammothEvent.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/GameState.h"
@@ -14,6 +18,66 @@
 #include "game/ActorMovement.h"
 #include "game/FastSqrt.h"
 
+/**
+ * @note Address: 0x8004E184
+ * @note Size: 0x158
+ * @note Match: 100%
+ *
+ * Makes a coded actor that copies `source`'s vectors (position, basis
+ * rows, scale and the two unnamed ones), its shapeIndex, and flags it as a copy
+ * (bit 0x40, low six bits of byte 0x1B cleared). `source` gets
+ * flag bit 0x08000000. The copy's extra data (code 0xA) remembers `source`
+ * and the two values `b` and `c`. Returns the copy.
+ */
+Actor *SpawnMammothEvent(Actor *source, s32 b, s32 c) {
+    Actor *copy = AllocActor(ACTOR_TYPE_CODED, source, -1);
+    MammothEventExtraData *extra;
+
+    copy->extentMin = source->extentMin;
+    copy->extentMax = source->extentMax;
+    copy->pos = source->pos;
+    copy->rot[0] = source->rot[0];
+    copy->rot[1] = source->rot[1];
+    copy->rot[2] = source->rot[2];
+    copy->scale = source->scale;
+    copy->flags |= ACTOR_FLAG_HIDDEN;
+    copy->unk1B_lo = 0;
+    copy->shapeIndex = source->shapeIndex;
+    source->flags |= ACTOR_FLAG_ROTATED;
+    InitCtxSubtypeAndAllocExtraData(copy, ACTOR_CODE_MAMMOTH_EVENT);
+    extra = (MammothEventExtraData *) copy->extraData;
+    extra->state = 0;
+    extra->source = source;
+    extra->nearActor = (Actor *) b;
+    extra->eventIndex = c;
+    return copy;
+}
+
+/**
+ * @note Address: 0x8004E170
+ * @note Size: 0x14
+ * @note Match: 100%
+ *
+ * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeMammothEvent;
+ * reached through g_keroNatives.
+ */
+void PauseMammothEvent(Actor *actor) {
+    u8 *extraData = actor->extraData;
+    extraData[0x1D] += 1;
+}
+
+/**
+ * @note Address: 0x8004E15C
+ * @note Size: 0x14
+ * @note Match: 100%
+ *
+ * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseMammothEvent;
+ * reached through g_keroNatives.
+ */
+void ResumeMammothEvent(Actor *actor) {
+    u8 *extraData = actor->extraData;
+    extraData[0x1D] -= 1;
+}
 
 /* True when the compare-actor at `sub+0x2c` exists and `target` is within
  * 6.0 units of it on the ground plane. Retail inlines this into states 0
