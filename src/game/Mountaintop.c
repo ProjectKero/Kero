@@ -77,8 +77,8 @@ Actor *InitMountaintop(Actor *owner, const Vec *pos) {
  *
  * Appends point `point` to the gadget's pathA, with time `time`.
  */
-void AppendTimedPoint(s32 actorWord, Vec *point, f32 time) {
-    MountaintopExtraData *sub = ((Actor *) actorWord)->extraData;
+void AppendTimedPoint(Actor *actor, Vec *point, f32 time) {
+    MountaintopExtraData *sub = actor->extraData;
 
     sub->pathA[sub->countA].x = point->x;
     sub->pathA[sub->countA].y = point->y;
@@ -97,8 +97,8 @@ void AppendTimedPoint(s32 actorWord, Vec *point, f32 time) {
  * segment that ends at it (retail stores it one slot before the point's
  * index).
  */
-void AppendSecondTimedPoint(s32 actorWord, Vec *point, f32 time) {
-    MountaintopExtraData *sub = ((Actor *) actorWord)->extraData;
+void AppendSecondTimedPoint(Actor *actor, Vec *point, f32 time) {
+    MountaintopExtraData *sub = actor->extraData;
 
     sub->pathB[sub->countB].x = point->x;
     sub->pathB[sub->countB].y = point->y;
@@ -122,8 +122,8 @@ void AppendSecondTimedPoint(s32 actorWord, Vec *point, f32 time) {
  *
  * The extra data is the code 0x29 gadget's (MountaintopExtraData).
  */
-void SetMountaintopTier(s32 actorWord, s32 tier, f32 radius, s32 value) {
-    MountaintopExtraData *obj = ((Actor *) actorWord)->extraData;
+void SetMountaintopTier(Actor *actor, s32 tier, f32 radius, s32 value) {
+    MountaintopExtraData *obj = actor->extraData;
     g_mountaintopTierRadii[tier] = radius;
     obj->tierValues[tier] = (value + 1);
 }
@@ -133,20 +133,20 @@ void SetMountaintopTier(s32 actorWord, s32 tier, f32 radius, s32 value) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Appends `colliderWord` to the actor's `colliders` (indexed by the byte counter
+ * Appends `collider` to the actor's `colliders` (indexed by the byte counter
  * `colliderCount`), then advances the counter.
  *
  * The extra data is the code 0x29 gadget's (MountaintopExtraData); its
  * counter is only a byte, so the index wraps at 256 although `colliders`
  * holds 6.
  */
-void AddMountaintopCollider(s32 actorWord, s32 colliderWord) {
+void AddMountaintopCollider(Actor *actor, Actor *collider) {
     s32 index;
-    MountaintopExtraData *sub = ((Actor *) actorWord)->extraData;
+    MountaintopExtraData *sub = actor->extraData;
 
     index = sub->colliderCount;
     sub->colliderCount = index + 1;
-    sub->colliders[index & 0xFF] = (Actor *) colliderWord;
+    sub->colliders[index & 0xFF] = collider;
 }
 
 // FIXME: I think we have misidentified this actor. The behaviors seem off. We need to re-investigate this. 

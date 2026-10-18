@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void SetMysterySpacePrize(s32 actorWord, s32 kind);
+struct Actor;
+
+void SetMysterySpacePrize(struct Actor *actor, s32 kind);
 
 #endif

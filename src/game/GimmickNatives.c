@@ -433,7 +433,7 @@ void OpAppendDinoBirdPathPoint(KeroFiber *record, void *stack) {
     v.y = *(f32 *) &argStack[-3];
     v.z = *(f32 *) &argStack[-2];
 
-    AppendDinoBirdPathPoint(argStack[-5], &v, *(f32 *) &argStack[-1]);
+    AppendDinoBirdPathPoint((Actor *) argStack[-5], &v, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -452,7 +452,7 @@ void OpAppendDinoBirdSecondPathPoint(KeroFiber *record, void *stack) {
     v.y = *(f32 *) &argStack[-3];
     v.z = *(f32 *) &argStack[-2];
 
-    AppendDinoBirdSecondPathPoint(argStack[-5], &v, *(f32 *) &argStack[-1]);
+    AppendDinoBirdSecondPathPoint((Actor *) argStack[-5], &v, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -504,14 +504,14 @@ void OpInitMountaintop(KeroFiber *record, void *stack) {
  */
 void OpAppendTimedPoint(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    s32 a = argStack[-5];
+    Actor *actor = (Actor *) argStack[-5];
     Vec v;
 
     v.x = *(f32 *) &argStack[-4];
     v.y = *(f32 *) &argStack[-3];
     v.z = *(f32 *) &argStack[-2];
 
-    AppendTimedPoint(a, &v, *(f32 *) &argStack[-1]);
+    AppendTimedPoint(actor, &v, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -524,14 +524,14 @@ void OpAppendTimedPoint(KeroFiber *record, void *stack) {
  */
 void OpAppendSecondTimedPoint(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    s32 a = argStack[-5];
+    Actor *actor = (Actor *) argStack[-5];
     Vec v;
 
     v.x = *(f32 *) &argStack[-4];
     v.y = *(f32 *) &argStack[-3];
     v.z = *(f32 *) &argStack[-2];
 
-    AppendSecondTimedPoint(a, &v, *(f32 *) &argStack[-1]);
+    AppendSecondTimedPoint(actor, &v, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -544,7 +544,7 @@ void OpAppendSecondTimedPoint(KeroFiber *record, void *stack) {
  */
 void OpSetMountaintopTier(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetMountaintopTier(stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
+    SetMountaintopTier((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
 }
 
 /**
@@ -556,7 +556,7 @@ void OpSetMountaintopTier(KeroFiber *dest, void *stackRaw) {
  */
 void OpAddMountaintopCollider(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AddMountaintopCollider(stack[-2], stack[-1]);
+    AddMountaintopCollider((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -599,7 +599,7 @@ void OpSlotGroundPosition(KeroFiber *dest, void *stackRaw) {
  */
 void OpAddSalamanderBonusBubble(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AddSalamanderBonusBubble(stack[-2], stack[-1]);
+    AddSalamanderBonusBubble((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -851,7 +851,7 @@ void OpLinkRenderSlot(KeroFiber *dest, void *stackRaw) {
 void OpInitBomb(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    InitBomb(argStack[-2], *(f32 *) &argStack[-1]);
+    InitBomb((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -1228,7 +1228,7 @@ void OpSpawnFrozo(KeroFiber *record, void *stack) {
  */
 void OpAddFrozoBonusBubble(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AddFrozoBonusBubble(stack[-2], stack[-1]);
+    AddFrozoBonusBubble((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -1742,7 +1742,7 @@ void OpInitMysterySpace(KeroFiber *dest, void *stackRaw) {
  */
 void OpSetMysterySpacePrize(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetMysterySpacePrize(stack[-2], stack[-1]);
+    SetMysterySpacePrize((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -2211,7 +2211,7 @@ void OpInitLaunchPad(KeroFiber *record, void *stack) {
  */
 void OpAddLaunchPadPart(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AddLaunchPadPart(stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    AddLaunchPadPart((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3553,7 +3553,7 @@ void OpSpawnNumberPopup(KeroFiber *dest, void *stackRaw) {
  */
 void OpSetNumberPopupMode(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetNumberPopupMode(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetNumberPopupMode((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

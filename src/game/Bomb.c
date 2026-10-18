@@ -41,8 +41,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * Only confirmed caller: KeroNatives_8002C040 (forwards
  * an actor-event's stack[-2]/stack[-1]-as-float pair).
  */
-void InitBomb(s32 actorWord, f32 launchSpeed) {
-    Actor *ctx = (Actor *) actorWord;
+void InitBomb(Actor *ctx, f32 launchSpeed) {
     BombExtraData *extra;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_BOMB);

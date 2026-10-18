@@ -3,9 +3,11 @@
 
 #include <dolphin/types.h>
 
-void AddMountaintopCollider(s32 actorWord, s32 colliderWord);
-void SetMountaintopTier(s32 actorWord, s32 tier, f32 radius, s32 value);
-void AppendSecondTimedPoint(s32 actorWord, Vec *point, f32 time);
-void AppendTimedPoint(s32 actorWord, Vec *point, f32 time);
+struct Actor;
+
+void AddMountaintopCollider(struct Actor *actor, struct Actor *collider);
+void SetMountaintopTier(struct Actor *actor, s32 tier, f32 radius, s32 value);
+void AppendSecondTimedPoint(struct Actor *actor, Vec *point, f32 time);
+void AppendTimedPoint(struct Actor *actor, Vec *point, f32 time);
 
 #endif

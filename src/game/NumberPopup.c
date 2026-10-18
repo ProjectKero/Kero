@@ -109,8 +109,7 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
  * game/ForwardSpawnParams1-6.c) - sole caller:
  * KeroNatives_8002B608's OpSetNumberPopupMode.
  */
-void SetNumberPopupMode(s32 actorWord, s32 kind, f32 timer, f32 unk08) {
-    Actor *ctx = (Actor *) actorWord;
+void SetNumberPopupMode(Actor *ctx, s32 kind, f32 timer, f32 unk08) {
     FadeSequenceExtraData *extraData = ctx->extraData;
 
     extraData->kind = kind;

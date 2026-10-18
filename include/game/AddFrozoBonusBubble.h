@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void AddFrozoBonusBubble(s32 actorWord, s32 bubbleWord);
+void AddFrozoBonusBubble(struct Actor *actor, struct Actor *bubble);
 Actor *SpawnFrozo(Actor *model);
 
 #endif

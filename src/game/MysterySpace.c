@@ -146,13 +146,13 @@ void SpawnGimmickModels(void) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Gives the Mystery Space actor `actorWord` gimmick model `kind - 1` of the shared
+ * Gives the Mystery Space actor `actor` gimmick model `kind - 1` of the shared
  * g_gimmickModelActors table (MysterySpaceExtraData.model) and stores `kind` as
  * its kind. Sole real caller: an opcode forwarder in
  * KeroNatives_8002D488.
  */
-void SetMysterySpacePrize(s32 actorWord, s32 kind) {
-    MysterySpaceExtraData *obj = ((Actor *) actorWord)->extraData;
+void SetMysterySpacePrize(Actor *actor, s32 kind) {
+    MysterySpaceExtraData *obj = actor->extraData;
 
     obj->model = g_gimmickModelActors[kind - 1];
     obj->kind = kind;

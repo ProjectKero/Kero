@@ -93,28 +93,27 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Blends `actorWord`'s own extraData substruct's own +0x70/+0x78 paired-float fields
- * with `actorWord`'s own +0x38/+0x40 fields, scaled by `offset` and added (`entry->0x70 *
+ * Blends `actor`'s own extraData substruct's own +0x70/+0x78 paired-float fields
+ * with `actor`'s own +0x38/+0x40 fields, scaled by `offset` and added (`entry->0x70 *
  * c + a->0x38`, `entry->0x78 * c + a->0x40`, paired- single throughout),
- * storing the results into `partWord`'s own extraData substruct's own +0x20/+0x28
- * fields. Also stores `partWord` (the raw int value) at `actorWord`'s own extraData `+ idx*4
- * + 0x20`, and copies a halfword from `partWord`'s own extraData+0x1c into `actorWord`'s own
- * extraData `+ idx*2 + 0x4c` (idx is a running signed-byte counter at `actorWord`'s
+ * storing the results into `part`'s own extraData substruct's own +0x20/+0x28
+ * fields. Also stores `part` at `actor`'s own extraData `+ idx*4
+ * + 0x20`, and copies a halfword from `part`'s own extraData+0x1c into `actor`'s own
+ * extraData `+ idx*2 + 0x4c` (idx is a running signed-byte counter at `actor`'s
  * own extraData+0x64, incremented at the end). Was previously unclaimed,
  * address-contiguous right after this file's own function; confirmed 1 real
  * caller (game/ KeroNatives_8002C040.c's OpAddLaunchPadPart).
  */
-void AddLaunchPadPart(register s32 actorWord, register s32 partWord, register f32 offset) {
-    Actor *aBytes = (Actor *) actorWord;
-    LaunchPadExtraData *extraData = aBytes->extraData;
+void AddLaunchPadPart(register Actor *actor, register Actor *part, register f32 offset) {
+    LaunchPadExtraData *extraData = actor->extraData;
     s8 idx = extraData->partCount;
     BonusBubbleExtraData *bExtraData;
 
-    extraData->parts[idx] = (Actor *) partWord;
+    extraData->parts[idx] = part;
 
-    bExtraData = ((Actor *) partWord)->extraData;
+    bExtraData = part->extraData;
 
-    ScaleAddVec(&bExtraData->base, &extraData->aim, offset, &aBytes->pos);
+    ScaleAddVec(&bExtraData->base, &extraData->aim, offset, &actor->pos);
 
     idx = extraData->partCount;
     extraData->partValues[idx] = bExtraData->points;

@@ -139,7 +139,7 @@ Actor *InitDinoBird(Actor *source, Actor *target) {
  *
  * Byte-shape-related twin of this file's own AppendDinoBirdSecondPathPoint, but uses a
  * single shared counter at +0x22 for both arrays: appends `point` (a Vec3)
- * into a 0xc-byte-stride array at `actorWord`'s own extra-data buffer +0x2C,
+ * into a 0xc-byte-stride array at `actor`'s own extra-data buffer +0x2C,
  * indexed by that counter. Then, into a 4-byte-stride array at +0xB4
  * (same index): if the counter is 0, does nothing to this 2nd array;
  * if the counter is 1, stores `knot` directly; otherwise (>=2) adds `knot`
@@ -148,8 +148,8 @@ Actor *InitDinoBird(Actor *source, Actor *target) {
  * unclaimed; sole real caller (KeroNatives_8002E934)
  * already used the pre-existing header's signature.
  */
-void AppendDinoBirdPathPoint(s32 actorWord, Vec *point, f32 knot) {
-    DinoBirdExtraData *extraData = ((Actor *) actorWord)->extraData;
+void AppendDinoBirdPathPoint(Actor *actor, Vec *point, f32 knot) {
+    DinoBirdExtraData *extraData = actor->extraData;
     u8 idx;
 
     extraData->splineA.points[extraData->countA].x = point->x;
@@ -173,7 +173,7 @@ void AppendDinoBirdPathPoint(s32 actorWord, Vec *point, f32 knot) {
  * @note Size: 0x88
  * @note Match: 100%
  *
- * Appends `point` (a Vec3) into a 0xc-byte-stride array at `actorWord`'s own
+ * Appends `point` (a Vec3) into a 0xc-byte-stride array at `actor`'s own
  * extra-data buffer +0xEC, indexed by the byte counter at +0x21. Then,
  * into a 4-byte-stride array at +0x17C (same index): if the extra-
  * data's own +0x22 byte is set, adds `knot` to the value at +0x178
@@ -183,8 +183,8 @@ void AppendDinoBirdPathPoint(s32 actorWord, Vec *point, f32 knot) {
  * unclaimed; sole real caller (KeroNatives_8002E934)
  * already used the pre-existing header's signature.
  */
-void AppendDinoBirdSecondPathPoint(s32 actorWord, Vec *point, f32 knot) {
-    DinoBirdExtraData *extraData = ((Actor *) actorWord)->extraData;
+void AppendDinoBirdSecondPathPoint(Actor *actor, Vec *point, f32 knot) {
+    DinoBirdExtraData *extraData = actor->extraData;
     u8 idx;
 
     extraData->splineB.points[extraData->countB].x = point->x;
