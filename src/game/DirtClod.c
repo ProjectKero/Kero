@@ -1,11 +1,15 @@
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
 #include <stddef.h>
-
+#include "game/ActorCode.h"
 #include "game/Actor.h"
+#include "game/DirtClodExtraData.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/GetSceneTextureId.h"
+#include "game/InitDirtClod.h"
+#include "game/RenderPipeline.h"
+#include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/ModelNodeDraw.h"
-#include "game/RenderPipeline.h"
 #include "game/DirtClod.h"
 #include "game/ParticleTask.h"
 #include "game/RenderPipelineState.h"
@@ -13,7 +17,6 @@
 #include "game/TrigPoly.h"
 #include "game/TransformPoints.h"
 #include "game/ParticleBlades.h"
-#include "game/DirtClodExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/LevelPlayerProximity.h"
 #include "game/GameState.h"
@@ -25,6 +28,31 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/DrawItemList.h"
+
+/**
+ * @note Address: 0x8008FDF4
+ * @note Size: 0x70
+ * @note Match: 100%
+ *
+ * Makes `ctx` a Dirt Clod (code 0x3C), waiting for the player. Its dust is
+ * picked by the texture of `dustSource`, or the plain preset with none.
+ * Returns `ctx`.
+ */
+void *InitDirtClod(void *ctx, void *dustSource) {
+    DirtClodExtraData *sub;
+    s32 result;
+
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_DIRT_CLOD);
+    sub = ((Actor *) ctx)->extraData;
+    sub->state = 0;
+    if (dustSource != NULL) {
+        result = GetSceneTextureId(((Actor *) dustSource)->shapeIndex);
+    } else {
+        result = NO_TEXTURE;
+    }
+    sub->dustTexture = result;
+    return ctx;
+}
 
 static void PuffDirtClodDust(Actor *actor);
 

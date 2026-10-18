@@ -737,11 +737,8 @@ game/Elevator.c:
 	.sdata2     start:0x8029E848 end:0x8029E878
 
 game/DirtClod.c:
-	.text       start:0x8008F4C8 end:0x8008FDF4
+	.text       start:0x8008F4C8 end:0x8008FE64
 	.sdata2     start:0x8029E878 end:0x8029E898
-
-game/InitDirtClod.c:
-	.text       start:0x8008FDF4 end:0x8008FE64
 
 game/StrokePlay.c:
 	.text       start:0x8008FE64 end:0x80094BFC
