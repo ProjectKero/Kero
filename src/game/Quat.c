@@ -28,7 +28,7 @@ Quaternion *QuatSlerp(Quaternion *outQuat, Quaternion *fromQuat, Quaternion *toQ
     s32 negate = 0;
     f32 coeffFrom;
 
-    if (dot < g_zeroFloat) {
+    if (dot < kZeroFloat) {
         dot = -dot;
         negate = 1;
     }
@@ -65,11 +65,11 @@ Quaternion *QuatSlerp(Quaternion *outQuat, Quaternion *fromQuat, Quaternion *toQ
 void NormalizeQuat(Quaternion *dst, Quaternion *src) {
     f32 length = FastSqrt(src->x * src->x + src->y * src->y + src->z * src->z + src->w * src->w);
 
-    if (length == g_zeroFloat) {
+    if (length == kZeroFloat) {
         dst->w = kFloatOne;
-        dst->x = g_zeroFloat;
-        dst->z = g_zeroFloat;
-        dst->y = g_zeroFloat;
+        dst->x = kZeroFloat;
+        dst->z = kZeroFloat;
+        dst->y = kZeroFloat;
     } else {
         f32 inverse = kFloatOne / length;
 
@@ -96,7 +96,7 @@ Quaternion *QuatInvert(Quaternion *q) {
     f32 norm = q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w;
     f32 scale;
 
-    if (norm == g_zeroFloat) {
+    if (norm == kZeroFloat) {
         norm = kFloatOne;
     }
     scale = -kFloatOne / norm;
@@ -120,13 +120,13 @@ Quaternion *QuatLog(Quaternion *dst, Quaternion *q) {
     f32 len = FastSqrt(q->x * q->x + q->y * q->y + q->z * q->z);
     f32 angle = Atan2Poly(len, q->w);
 
-    if (len > g_zeroFloat) {
+    if (len > kZeroFloat) {
         len = angle / len;
     }
     dst->x = q->x * len;
     dst->y = q->y * len;
     dst->z = q->z * len;
-    dst->w = g_zeroFloat;
+    dst->w = kZeroFloat;
     return dst;
 }
 

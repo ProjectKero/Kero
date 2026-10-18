@@ -944,7 +944,7 @@ PSVEC_INLINE f32 MagVec(register Vec *v) {
     register f32 w;
     register f32 t;
     register f32 coef;
-    register const f32 *pZero = &g_zeroFloat;
+    register const f32 *pZero = &kZeroFloat;
     register const f32 *pCoef = kRsqrtNRCoeffs;
 
     asm {

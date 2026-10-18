@@ -6,7 +6,7 @@
 
 /* 0.0f, never written: the math helpers' zero, e.g. a squared length of
  * exactly this skips the rsqrt. */
-extern const f32 g_zeroFloat;
+extern const f32 kZeroFloat;
 
 void Mtx44Identity(Mtx44 dst);
 

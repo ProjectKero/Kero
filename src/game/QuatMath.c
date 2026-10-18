@@ -58,7 +58,7 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
     s32 i, j, k;
     f32 *e = m[0];
 
-    if (m[0][0] + m[1][1] + m[2][2] > g_zeroFloat) {
+    if (m[0][0] + m[1][1] + m[2][2] > kZeroFloat) {
         f32 t = m[0][0] + m[1][1] + m[2][2] + m[3][3];
 
         s = kHalf * FastInvSqrt(t);
@@ -78,7 +78,7 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
         k = kQuatNextAxis[j];
         s = FastSqrt(kFloatOne + (e[i * 4 + i] - (e[j * 4 + j] + e[k * 4 + k])));
         q[i] = s * kHalf;
-        if (s != g_zeroFloat) {
+        if (s != kZeroFloat) {
             s = kHalf / s;
         }
         q[3] = s * (e[j * 4 + k] - e[k * 4 + j]);
@@ -121,21 +121,21 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     d[0] = m[0][0];
     d[1] = m[0][1];
     d[2] = m[0][2];
-    d[3] = g_zeroFloat;
+    d[3] = kZeroFloat;
     d[4] = m[1][0];
     d[5] = m[1][1];
     d[6] = m[1][2];
-    d[7] = g_zeroFloat;
+    d[7] = kZeroFloat;
     d[8] = m[2][0];
     d[9] = m[2][1];
     d[10] = m[2][2];
-    d[11] = g_zeroFloat;
-    d[12] = g_zeroFloat;
-    d[13] = g_zeroFloat;
-    d[14] = g_zeroFloat;
+    d[11] = kZeroFloat;
+    d[12] = kZeroFloat;
+    d[13] = kZeroFloat;
+    d[14] = kZeroFloat;
     d[15] = kFloatOne;
 
-    if (m[0][0] + m[1][1] + m[2][2] > g_zeroFloat) {
+    if (m[0][0] + m[1][1] + m[2][2] > kZeroFloat) {
         f32 t = m[0][0] + m[1][1] + m[2][2] + full.m[3][3];
 
         s = kHalf * FastInvSqrt(t);
@@ -155,7 +155,7 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
         k = kQuatNextAxis[j];
         s = FastSqrt(kFloatOne + (((f32 *) full.m)[i * 4 + i] - (((f32 *) full.m)[j * 4 + j] + ((f32 *) full.m)[k * 4 + k])));
         q[i] = s * kHalf;
-        if (s != g_zeroFloat) {
+        if (s != kZeroFloat) {
             s = kHalf / s;
         }
         q[3] = s * (((f32 *) full.m)[j * 4 + k] - ((f32 *) full.m)[k * 4 + j]);
