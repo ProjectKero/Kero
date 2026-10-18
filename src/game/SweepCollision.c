@@ -1934,7 +1934,7 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
  * register in retail). The shared corner block is reached by a goto from
  * the far-end case; without it (a fall-through corner block after the
  * edge case, or a `for (;;)` that `continue`s into the corner arm) the
- * function compiles further from retail (109-135 raw diffs against 93).
+ * function compiles further from retail.
  */
 s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad) {
     f32 refOffZ;
@@ -1943,7 +1943,6 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
     Vec *p = pos;
     f32 *zPtr;
     f32 radiusSq;
-    f32 radiusCopy;
     Vec *cur;
     s32 i;
 
@@ -2002,13 +2001,8 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
                 return 1;
             }
         } else if (proj > distSq) {
-            /* Artificial register-allocator perturbation: a no-op block around the
-             * dZ read through zPtr. The permuter's best output had this shape; it
-             * has no retail basis. */
-            if (1) {
-                dX = p->x - next->x;
-                dZ = *zPtr - next->z;
-            }
+            dX = p->x - next->x;
+            dZ = *zPtr - next->z;
             goto corner;
         } else {
             f32 invLen = FastInvSqrt(distSq);
@@ -2021,7 +2015,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
 
                 *outT = (projRef - radius) / (projRef - dist);
                 p->x += nX * (radius - dist);
-                p->z += nZ * ((radiusCopy = radius) - dist);
+                p->z += nZ * (radius - dist);
                 return 1;
             }
         }
