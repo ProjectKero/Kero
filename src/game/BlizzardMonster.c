@@ -798,10 +798,15 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
     }
 }
 
+/* a * b + c * d: the squared length the reach test uses. */
+static inline f32 SumOfProducts(f32 a, f32 b, f32 c, f32 d) {
+    return (a * b) + (c * d);
+}
+
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 97.60% (fuzzy) 66 (objcmp) 66 (rawdiff) equivalent
+ * @note Match: 97.81% (fuzzy) 65 (objcmp) 65 (rawdiff) equivalent
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),
@@ -898,7 +903,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
         f32 fwdX = camera->forward.x;
         f32 fwdZ = camera->forward.z;
         Actor *face = body->face.copy;
-        f32 distSq = fwdZ * fwdZ + fwdX * fwdX;
+        f32 distSq = SumOfProducts(fwdZ, fwdZ, fwdX, fwdX);
         f32 nx;
         f32 nz;
         f32 inv;
