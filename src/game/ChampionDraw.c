@@ -1716,93 +1716,88 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
  */
 void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec)
 {
-  f32 fade = 1.0f;
-  f32 phase = ctx->field8604;
-  u32 color;
-  FloatUvRect rect;
-  FloatUvRect *src;
-  FloatUvRect *digitRect;
-  s32 bonus;
-  if (phase < fade)
-  {
-    fade = phase;
-  }
-  else
-    if (phase > 4.0f)
-  {
-    fade = 5.0f - phase;
-  }
-  color = ((u8) ((s32) (255.0f * fade))) | 0xFFFFFF00;
-  BindTexture(ctx->textures[2].boundIndex);
-  SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-  SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-  SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-  SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
-  SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-  SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
-  SetChannelParams(0, 8, 1);
-  SetChannelParams(2, 8, 1);
-  ClearVtxDesc(0);
-  SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-  SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-  SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-  FlushChannelState();
-  src = &g_characterIconRects[((RenderSlotExtraData *) rec->parts[0]->extraData)->modelKind];
-  rect = *src;
-  rect.x0 = 183.0f;
-  rect.y0 = 58.0f;
-  rect.x1 = 267.0f;
-  rect.y1 = 130.0f;
-  DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
-  BindBlendedUiTexture(ctx->textures[1].boundIndex);
-  src = &g_hudRects[13];
-  rect = *src;
-  rect.x0 = 188.0f;
-  rect.y0 = 122.0f;
-  rect.x1 = 268.0f;
-  rect.y1 = 194.0f;
-  DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
-  if (rec->strokeIndex < 8)
-  {
-    BindBlendedUiTexture(ctx->textures[5].boundIndex);
-    DrawColoredFloatUvRectQuad(&g_bonusCounterRects[0], color, 1.0f);
-    BindBlendedUiTexture(ctx->textures[3].boundIndex);
-    rect = g_bonusCounterRects[1];
+    f32 fade = 1.0f;
+    f32 phase = ctx->field8604;
+    u32 color;
+    FloatUvRect rect;
+    FloatUvRect *src;
+    FloatUvRect *digitRect;
+    s32 bonus;
+    if (phase < fade)
     {
-      u8 turn = rec->strokeIndex;
-      if (turn < 4)
-      {
-        rect.uv.v0 = 0;
-        rect.uv.u0 = (turn << 0x14) / 256;
-        rect.uv.u1 = (((turn << 6) + 0x40) << 0xE) / 256;
-        rect.uv.v1 = 0x1492;
-      }
-      else
-      {
-        s32 column = turn - 4;
-        rect.uv.v0 = 0x1492;
-        rect.uv.v1 = 0x2924;
-        rect.uv.u0 = (column << 0x14) / 256;
-        rect.uv.u1 = (((column << 6) + 0x40) << 0xE) / 256;
-      }
+        fade = phase;
+    } else if (phase > 4.0f)
+    {
+        fade = 5.0f - phase;
     }
+    color = ((u8)((s32)(255.0f * fade))) | 0xFFFFFF00;
+    BindTexture(ctx->textures[2].boundIndex);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
+    SetChannelParams(0, 8, 1);
+    SetChannelParams(2, 8, 1);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+    FlushChannelState();
+    src = &g_characterIconRects[((RenderSlotExtraData *)rec->parts[0]->extraData)->modelKind];
+    rect = *src;
+    rect.x0 = 183.0f;
+    rect.y0 = 58.0f;
+    rect.x1 = 267.0f;
+    rect.y1 = 130.0f;
     DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
-  }
-  else
-  {
-    BindBlendedUiTexture(ctx->textures[3].boundIndex);
-  }
-  bonus = ctx->finishBonus;
-  digitRect = &g_bonusCounterRects[6];
-  do
-  {
-    digitRect--;
-    rect = *digitRect;
-    SetDigitUv(&rect.uv, bonus % 10);
+    BindBlendedUiTexture(ctx->textures[1].boundIndex);
+    src = &g_hudRects[13];
+    rect = *src;
+    rect.x0 = 188.0f;
+    rect.y0 = 122.0f;
+    rect.x1 = 268.0f;
+    rect.y1 = 194.0f;
     DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
-    bonus /= 10;
-  }
-  while (bonus > 0);
+    if (rec->strokeIndex < 8)
+    {
+        BindBlendedUiTexture(ctx->textures[5].boundIndex);
+        DrawColoredFloatUvRectQuad(&g_bonusCounterRects[0], color, 1.0f);
+        BindBlendedUiTexture(ctx->textures[3].boundIndex);
+        rect = g_bonusCounterRects[1];
+        {
+            u8 turn = rec->strokeIndex;
+            if (turn < 4)
+            {
+                rect.uv.v0 = 0;
+                rect.uv.u0 = (turn << 0x14) / 256;
+                rect.uv.u1 = (((turn << 6) + 0x40) << 0xE) / 256;
+                rect.uv.v1 = 0x1492;
+            } else
+            {
+                s32 column = turn - 4;
+                rect.uv.v0 = 0x1492;
+                rect.uv.v1 = 0x2924;
+                rect.uv.u0 = (column << 0x14) / 256;
+                rect.uv.u1 = (((column << 6) + 0x40) << 0xE) / 256;
+            }
+        }
+        DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
+    } else
+    {
+        BindBlendedUiTexture(ctx->textures[3].boundIndex);
+    }
+    bonus = ctx->finishBonus;
+    digitRect = &g_bonusCounterRects[6];
+    do
+    {
+        digitRect--;
+        rect = *digitRect;
+        SetDigitUv(&rect.uv, bonus % 10);
+        DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
+        bonus /= 10;
+    } while (bonus > 0);
 }
 
 /**

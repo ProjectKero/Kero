@@ -162,180 +162,174 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  */
 void TickChomp(Scene *scene, Actor *actor)
 {
-  Scene *new_var;
-  ChompExtraData *extra = actor->extraData;
-  for (;;)
-  {
-    switch (extra->state)
+    Scene *new_var;
+    ChompExtraData *extra = actor->extraData;
+    for (;;)
     {
-      case 0:
-      {
-        Actor *player;
-        if (extra->timer < 1.0f)
+        switch (extra->state)
         {
-          extra->timer += scene->frameDt;
-          return;
+        case 0: {
+            Actor *player;
+            if (extra->timer < 1.0f)
+            {
+                extra->timer += scene->frameDt;
+                return;
+            }
+            player = g_levelData->player;
+            if ((player != 0) && (!(g_levelData->flags & (0x20 | 0x800))))
+            {
+                f32 dx = actor->pos.x - player->pos.x;
+                f32 dz = actor->pos.z - player->pos.z;
+                if (((((dz * dz) + (dx * dx)) <= (g_chompGrabRadius * g_chompGrabRadius)) && (player->pos.y < (1.4f + (2.0f + extra->home.y)))) && (!(((CarriedExtraData *)player->extraData)->flags & 0x80)))
+                {
+                    s32 i;
+                    extra->carried = player;
+                    SetMovementPose(player, 8);
+                    extra->playerY = player->pos.y;
+                    player->pos = extra->owner->pos;
+                    extra->flags |= 1;
+                    extra->timer = 0.0f;
+                    if (actor->flags & 0x00800000)
+                    {
+                        StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
+                    }
+                    ResetMotionPlayback(extra->child);
+                    for (i = 0; i < g_timedEventPhaseLogs.counts[0]; i++)
+                    {
+                        AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->shapeIndex, g_timedEventPhaseLogs.times0[i], 0);
+                    }
+
+                    SetMotionFramesRepeats(extra->child, 1);
+                    PlaySfxAtPositionB(0xF5, &actor->pos, 100.0f);
+                    extra->timer = 0.0f;
+                    extra->state = 1;
+                    return;
+                }
+            }
+            return;
         }
-        player = g_levelData->player;
-        if ((player != 0) && (!(g_levelData->flags & (0x20 | 0x800))))
-        {
-          f32 dx = actor->pos.x - player->pos.x;
-          f32 dz = actor->pos.z - player->pos.z;
-          if (((((dz * dz) + (dx * dx)) <= (g_chompGrabRadius * g_chompGrabRadius)) && (player->pos.y < (1.4f + (2.0f + extra->home.y)))) && (!(((CarriedExtraData *) player->extraData)->flags & 0x80)))
-          {
+
+        case 1: {
             s32 i;
-            extra->carried = player;
-            SetMovementPose(player, 8);
-            extra->playerY = player->pos.y;
-            player->pos = extra->owner->pos;
-            extra->flags |= 1;
-            extra->timer = 0.0f;
-            if (actor->flags & 0x00800000)
+            extra->timer += scene->frameDt;
+            if (extra->timer >= g_timedEventPhaseLogs.durations[0])
             {
-              StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
+                extra->timer = 0.0f;
+                extra->state = 2;
+                ResetMotionPlayback(extra->child);
+                for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++)
+                {
+                    AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->shapeIndex, g_timedEventPhaseLogs.times1[i], 0);
+                }
+
+                SetMotionFramesRepeats(extra->child, 1);
+                StartStepTracker(&g_timedEventPhaseLog, 0);
+                extra->flags |= 2;
+                extra->sfx = SpawnSfxEmitterActor(0xF6, actor, 20.0f);
+                return;
             }
+            break;
+        }
+
+        case 2:
+            if (!UpdateChompTrackedPhase(scene, actor, extra))
+            {
+                return;
+            }
+            continue;
+
+        case 3: {
+            s32 i;
+            extra->timer += scene->frameDt;
+            if (extra->timer >= g_timedEventPhaseLogs.durations[2])
+            {
+                if (actor->flags & 0x00800000)
+                {
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
+                }
+                ResetStepTracker(&g_timedEventPhaseLog);
+                extra->timer = 0.0f;
+                extra->startY = actor->pos.y;
+                ResetMotionPlayback(extra->child);
+                for (i = 0; i < g_timedEventPhaseLogs.count3; i++)
+                {
+                    AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i], 0);
+                }
+
+                SetMotionFramesRepeats(extra->child, -1);
+                extra->state = 4;
+                return;
+            }
+            if ((extra->flags & 1) && (extra->timer >= 0.73333335f))
+            {
+                Actor *player = extra->carried;
+                MotionSweep *part = ((RenderSlotExtraData *)player->extraData)->sweep;
+                PlainMtx44 yawMtx;
+                Vec launchDir;
+                f32 reach;
+                f32 spread;
+                f32 random;
+                f32 speed;
+                s32 jitter;
+                player->pos = actor->pos;
+                extra->carried->pos.y += 3.86f;
+                launchDir = g_unitAxes[2];
+                reach = CalcProjectileSpeed(1.2f * g_chompGrabRadius, -45.0f, part->gravityScale);
+                spread = extra->maxSpeed - reach;
+                random = MTRandomFloat();
+                speed = Fmodf(random, spread);
+                speed = reach + speed;
+                new_var = g_scene;
+                jitter = MTRandomSmall() % extra->yawSpread;
+                if (MTRandomSmall() & 1)
+                {
+                    jitter *= -1;
+                }
+                RotYToMtx44(yawMtx.m, (3.1415927f * (jitter + extra->launchYaw)) / 180.0f);
+                RotatePoint(&launchDir, &launchDir, yawMtx.m);
+                part->anchor = launchDir;
+                ResetWalkerForLaunch(extra->carried, 0, speed, -0.7853982f);
+                extra->carried = 0;
+                extra->flags &= ~1;
+                PlaySfxAtPositionB(0xF7, &actor->pos, 100.0f);
+                if (actor->flags & 0x00800000)
+                {
+                    StartKeroEvent(new_var->vm, actor->eventIndex, actor, 2);
+                    return;
+                }
+            }
+            break;
+        }
+
+        case 4:
+            extra->timer += scene->frameDt;
+            if (extra->timer >= 1.0f)
+            {
+                extra->timer = 0.0f;
+                extra->state = 5;
+                return;
+            }
+            break;
+
+        case 5: {
+            s32 i;
             ResetMotionPlayback(extra->child);
-            for (i = 0; i < g_timedEventPhaseLogs.counts[0]; i++)
+            for (i = 0; i < g_timedEventPhaseLogs.count3; i++)
             {
-              AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->shapeIndex, g_timedEventPhaseLogs.times0[i], 0);
+                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i], 0);
             }
 
-            SetMotionFramesRepeats(extra->child, 1);
-            PlaySfxAtPositionB(0xF5, &actor->pos, 100.0f);
+            SetMotionFramesRepeats(extra->child, -1);
             extra->timer = 0.0f;
-            extra->state = 1;
-            return;
-          }
+            extra->flags = 0;
+            actor->pos = extra->home;
+            extra->state = 0;
+            break;
         }
+        }
+
         return;
-      }
-
-      case 1:
-      {
-        s32 i;
-        extra->timer += scene->frameDt;
-        if (extra->timer >= g_timedEventPhaseLogs.durations[0])
-        {
-          extra->timer = 0.0f;
-          extra->state = 2;
-          ResetMotionPlayback(extra->child);
-          for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++)
-          {
-            AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->shapeIndex, g_timedEventPhaseLogs.times1[i], 0);
-          }
-
-          SetMotionFramesRepeats(extra->child, 1);
-          StartStepTracker(&g_timedEventPhaseLog, 0);
-          extra->flags |= 2;
-          extra->sfx = SpawnSfxEmitterActor(0xF6, actor, 20.0f);
-          return;
-        }
-        break;
-      }
-
-      case 2:
-        if (!UpdateChompTrackedPhase(scene, actor, extra))
-      {
-        return;
-      }
-        continue;
-
-      case 3:
-      {
-        s32 i;
-        extra->timer += scene->frameDt;
-        if (extra->timer >= g_timedEventPhaseLogs.durations[2])
-        {
-          if (actor->flags & 0x00800000)
-          {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-          }
-          ResetStepTracker(&g_timedEventPhaseLog);
-          extra->timer = 0.0f;
-          extra->startY = actor->pos.y;
-          ResetMotionPlayback(extra->child);
-          for (i = 0; i < g_timedEventPhaseLogs.count3; i++)
-          {
-            AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i], 0);
-          }
-
-          SetMotionFramesRepeats(extra->child, -1);
-          extra->state = 4;
-          return;
-        }
-        if ((extra->flags & 1) && (extra->timer >= 0.73333335f))
-        {
-          Actor *player = extra->carried;
-          MotionSweep *part = ((RenderSlotExtraData *) player->extraData)->sweep;
-          PlainMtx44 yawMtx;
-          Vec launchDir;
-          f32 reach;
-          f32 spread;
-          f32 random;
-          f32 speed;
-          s32 jitter;
-          player->pos = actor->pos;
-          extra->carried->pos.y += 3.86f;
-          launchDir = g_unitAxes[2];
-          reach = CalcProjectileSpeed(1.2f * g_chompGrabRadius, -45.0f, part->gravityScale);
-          spread = extra->maxSpeed - reach;
-          random = MTRandomFloat();
-          speed = Fmodf(random, spread);
-          speed = reach + speed;
-          new_var = g_scene;
-          jitter = MTRandomSmall() % extra->yawSpread;
-          if (MTRandomSmall() & 1)
-          {
-            jitter *= -1;
-          }
-          RotYToMtx44(yawMtx.m, (3.1415927f * (jitter + extra->launchYaw)) / 180.0f);
-          RotatePoint(&launchDir, &launchDir, yawMtx.m);
-          part->anchor = launchDir;
-          ResetWalkerForLaunch(extra->carried, 0, speed, -0.7853982f);
-          extra->carried = 0;
-          extra->flags &= ~1;
-          PlaySfxAtPositionB(0xF7, &actor->pos, 100.0f);
-          if (actor->flags & 0x00800000)
-          {
-            StartKeroEvent(new_var->vm, actor->eventIndex, actor, 2);
-            return;
-          }
-        }
-        break;
-      }
-
-      case 4:
-        extra->timer += scene->frameDt;
-        if (extra->timer >= 1.0f)
-      {
-        extra->timer = 0.0f;
-        extra->state = 5;
-        return;
-      }
-        break;
-
-      case 5:
-      {
-        s32 i;
-        ResetMotionPlayback(extra->child);
-        for (i = 0; i < g_timedEventPhaseLogs.count3; i++)
-        {
-          AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i], 0);
-        }
-
-        SetMotionFramesRepeats(extra->child, -1);
-        extra->timer = 0.0f;
-        extra->flags = 0;
-        actor->pos = extra->home;
-        extra->state = 0;
-        break;
-      }
-
     }
-
-    return;
-  }
-
 }
 
 /**
