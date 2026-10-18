@@ -27,7 +27,7 @@ typedef struct FadeSequenceExtraData {
     u8 state;             /* 0x02: 0 and 1 pulse, 2 fades out */
     u8 signFlags;         /* 0x03: 1 draws a minus, 2 a plus, 3 and 0 are the popup's own */
     f32 timer;            /* 0x04: counted down (twice per step while pulsing) */
-    f32 unk08;            /* 0x08: set to 0.0 at spawn, SetNumberPopupMode's 4th argument */
+    f32 unused;           /* 0x08: SetNumberPopupMode's 4th argument (0 at spawn), never read */
     f32 phase;            /* 0x0C: counted up while pulsing, down while fading */
     s32 sizeKind;         /* 0x10: 0 or 1, which glyph size row of the popup tables */
     FadeSequenceEntry entries[1]; /* 0x14: really `count` */

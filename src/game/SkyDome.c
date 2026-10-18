@@ -49,7 +49,7 @@ static inline void SetSkyDomeVertex(SkyDomeVertex *vtx, Vec *pos, f32 s, f32 t) 
  * Scene.skyDome. The buffer frees and the slot scan are dead on a zeroed
  * object, but retail has them. Returns NULL if the allocation fails.
  */
-SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unk10, f32 centerY, f32 skirtY, f32 topAngle) {
+SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unused, f32 centerY, f32 skirtY, f32 topAngle) {
     s32 i;
     void *base;
     u8 *p;
@@ -69,8 +69,8 @@ SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unk10, f32 cente
 
         memset(dome, 0, sizeof(SkyDome));
 
-        dome->unk00 = 0.1f;
-        dome->unk04 = 0.25f;
+        dome->unused00 = 0.1f;
+        dome->unused04 = 0.25f;
 
         if (dome->vertices != NULL) {
             Z_Free(dome->vertices);
@@ -106,7 +106,7 @@ SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unk10, f32 cente
 
         dome->radius = radius;
         dome->topAngle = topAngle;
-        dome->unk10 = unk10;
+        dome->unused10 = unused;
         dome->centerY = centerY;
         dome->skirtY = skirtY;
         dome->rings = rings;
@@ -126,7 +126,7 @@ SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unk10, f32 cente
  * Declaring `i` before `base` and `p`, as in ReleaseSkyDome, gives
  * retail's register assignment.
  */
-void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unk10, f32 centerY, f32 skirtY, f32 topAngle) {
+void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unused, f32 centerY, f32 skirtY, f32 topAngle) {
     s32 i;
     void *base;
     u8 *p;
@@ -142,8 +142,8 @@ void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unk10,
 
     memset(dome, 0, sizeof(SkyDome));
 
-    dome->unk00 = 0.1f;
-    dome->unk04 = 0.25f;
+    dome->unused00 = 0.1f;
+    dome->unused04 = 0.25f;
 
     if (dome->vertices != NULL) {
         Z_Free(dome->vertices);
@@ -179,7 +179,7 @@ void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unk10,
 
     dome->radius = radius;
     dome->topAngle = topAngle;
-    dome->unk10 = unk10;
+    dome->unused10 = unused;
     dome->centerY = centerY;
     dome->skirtY = skirtY;
     dome->rings = rings;

@@ -28,11 +28,11 @@ typedef struct SkyDomeVertex {
  * then closes the opening with a triangle strip textured by
  * texCacheSlots[4]. */
 typedef struct SkyDome {
-    f32 unk00;              /* 0x00: 0.1f by default */
-    f32 unk04;              /* 0x04: 0.25f by default */
+    f32 unused00;           /* 0x00: set to 0.1f, never read */
+    f32 unused04;           /* 0x04: set to 0.25f, never read */
     f32 radius;             /* 0x08 */
     f32 topAngle;           /* 0x0C: polar angle of the ring around the top opening */
-    f32 unk10;              /* 0x10 */
+    f32 unused10;           /* 0x10: set from the setup argument, never read */
     f32 centerY;            /* 0x14 */
     f32 skirtY;             /* 0x18: height of the extra ring below the horizon */
     u16 rings;              /* 0x1C */
@@ -67,7 +67,7 @@ void DrawSkyDome(struct SceneView *view, SkyDome *dome);
 BOOL GenerateDomeConeMesh(SkyDome *dome);
 void SetSkyDomeVisible(SkyDome *dome, BOOL visible);
 void ReleaseSkyDome(SkyDome *dome);
-void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unk10, f32 centerY, f32 skirtY, f32 topAngle);
-SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unk10, f32 centerY, f32 skirtY, f32 topAngle);
+void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unused, f32 centerY, f32 skirtY, f32 topAngle);
+SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unused, f32 centerY, f32 skirtY, f32 topAngle);
 
 #endif

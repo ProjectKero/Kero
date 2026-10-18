@@ -104,17 +104,17 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
  * @note Match: 100%
  *
  * Writes the actor's FadeSequenceExtraData kind (`kind`), state (0), timer
- * (`timer`) and unk08 (`unk08`). When kind == 1, additionally zeroes the actor's
+ * (`timer`) and the never-read `unused`. When kind == 1, additionally zeroes the actor's
  * scale and the extra data's phase and sets bit 0x10000000 in its flags. Part of the SpawnParamsN family (see
  * game/ForwardSpawnParams1-6.c) - sole caller:
  * KeroNatives_8002B608's OpSetNumberPopupMode.
  */
-void SetNumberPopupMode(Actor *ctx, s32 kind, f32 timer, f32 unk08) {
+void SetNumberPopupMode(Actor *ctx, s32 kind, f32 timer, f32 unused) {
     FadeSequenceExtraData *extraData = ctx->extraData;
 
     extraData->kind = kind;
     extraData->timer = timer;
-    extraData->unk08 = unk08;
+    extraData->unused = unused;
     extraData->state = 0;
 
     if (kind == 1) {
@@ -178,7 +178,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     entry = popup->entries;
     popup->count = 0;
     popup->timer = 0.0f;
-    popup->unk08 = 0.0f;
+    popup->unused = 0.0f;
     popup->state = 0;
 
     if (value < 0) {
