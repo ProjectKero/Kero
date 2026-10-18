@@ -64,7 +64,6 @@
  * then still holds `code`, so that many bytes are allocated.
  */
 void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
-    u8 *base = (u8 *) ctx;
     u32 size;
 
     ctx->type = ACTOR_TYPE_ANIM_BLEND;

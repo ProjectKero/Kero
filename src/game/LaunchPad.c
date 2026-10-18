@@ -254,7 +254,6 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
     Vec step;
     f32 scale = g_launchPadPitchScale;
     Actor *held;
-    s32 i;
 
     ctx->timer += scene->frameDt;
     held = ctx->held;

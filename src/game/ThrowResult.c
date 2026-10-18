@@ -649,7 +649,6 @@ void OpenThrowResultFrogList(ThrowResultScreen *sub) {
  * with the neighbouring throw-result functions.
  */
 void StartThrowResultScreen(ThrowResultScreen *sub) {
-    u8 *s = (u8 *) sub;
 
     sub->field00D = 0;
     sub->field00C = 0;
@@ -710,7 +709,6 @@ void StartThrowResultScreen(ThrowResultScreen *sub) {
  * style choices.
  */
 void TickThrowResultApproachValues(ThrowResultScreen *ctx, f32 dt) {
-    u8 *base = (u8 *) ctx;
     f32 threshold;
     f32 step;
     f32 acc;

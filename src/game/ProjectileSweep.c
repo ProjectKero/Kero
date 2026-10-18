@@ -579,7 +579,6 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     s32 last;
     Vec *point;
     Vec *walk;
-    f32 z;
 
     BuildNodeLocalToWorldMtx(mtx.m, node);
     ConcatMtx44(mtx.m, mtx.m, query->toLocal);

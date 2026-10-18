@@ -1050,7 +1050,6 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
     ShapeRecord *mesh;
     f32 (*toWorld)[4] = query->toWorld;
     f32 (*axes)[3] = query->axes;
-    f32 box[2][3];
 
     query->hits = NULL;
     node = QueryCollisionTreeRange(g_scene->poolNodeListHead, &query->boxMin.x, &query->boxMax.x, 4);

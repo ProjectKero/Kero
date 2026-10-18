@@ -2160,7 +2160,6 @@ void UpdateGroundLedgeProbeMovementState(Actor *actor, RenderSlotExtraData *extr
     Vec proj;
     Vec spProbe; /* candidate probe position, projected ahead along obj's own direction */
     Plane *found; /* FindNearestNodeAndCacheResult's own result: the ground plane under the probe */
-    f32 result = 0.0f;
 
     {
         s32 flags = extra->flags;

@@ -302,7 +302,6 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
     MysterySpaceExtraData *extra = actor->extraData;
     Actor *player;
     Actor *burst;
-    Actor *model;
 
     switch (extra->state) {
     case 0:

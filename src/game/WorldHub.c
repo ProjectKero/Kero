@@ -1739,7 +1739,6 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
  */
 s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
-    u32 i;
 
     switch (state->phaseStep) {
     case 0:

@@ -393,7 +393,6 @@ void OpCloseEventMessageWidget(KeroFiber *record, void *stack) {
  * Starts a new text line in the VM's first message widget, if one is open.
  */
 void OpNewWidgetTextLine(KeroFiber *dest, void *stackRaw) {
-    s32 *stack = (s32 *) stackRaw;
     WidgetRecord *field = ((KeroVM *) dest->vm)->widgets[0];
     if (field != NULL) {
         NewWidgetTextLine(field);
@@ -3448,7 +3447,6 @@ void OpSetResultsPhaseStep(KeroFiber *unused, void *endRaw) {
  * result is left alone.
  */
 void OpIsScreenMessageFinished(KeroFiber *dest, void *stackRaw) {
-    s32 *stack = (s32 *) stackRaw;
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
         dest->result = IsResultsMessageFinished();
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {

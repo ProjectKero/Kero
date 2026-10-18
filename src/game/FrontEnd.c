@@ -1096,7 +1096,6 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
 
     s32 cursorDelta;
     f32 step;
-    s32 i;
 
     cursorDelta = 0;
 
@@ -1315,7 +1314,6 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
 
     s32 rowDelta;
     s32 playSound;
-    s32 i;
 
     rowDelta = 0;
 

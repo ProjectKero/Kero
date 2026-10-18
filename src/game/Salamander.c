@@ -482,7 +482,6 @@ void TickSalamander(Scene *scene, Actor *actor) {
         break;
     case 9: {
         RenderSlotExtraData *bodyExtra = state->owner->extraData;
-        Vec heading;
 
         bodyExtra->flags &= 0xBFFFFFFF;
         bodyExtra->pendingAnim = -1;

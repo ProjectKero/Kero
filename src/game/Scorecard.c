@@ -241,7 +241,6 @@ void InitScorecardState(void) {
      * (comparison-result block) directly off the one shared array. */
     if (ctx->viewMode != 0) {
         SaveSlotData *slot = g_currentSaveSlot;
-        u8 *snd = (u8 *) slot;
 
         if (slot->courseHole == 0) {
             g_levelTransitionParams.players[0].holeResults[0] = 0; g_levelTransitionParams.players[1].holeResults[0] = 0;

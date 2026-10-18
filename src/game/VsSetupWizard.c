@@ -763,7 +763,6 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
 void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     VsWizardIcon *pickedGridIcon;
     int padTrig;
-    int i;
     f32 current2;
     f32 current3;
     f32 current4;
