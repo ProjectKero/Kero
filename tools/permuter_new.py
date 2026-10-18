@@ -16,6 +16,7 @@ otherwise a stub base.c (needing manual completion) is written.
 import argparse
 import os
 import re
+import shlex
 import subprocess
 import sys
 
@@ -323,7 +324,7 @@ $MWCC {cflags} -c "$IN" -o "$OUT"
     # its own copy in the candidate object, and retail's has none.
     settings = f"""compiler_type = "mwcc"
 func_name = "{args.func_name}"
-objdump_command = "{objdump_abs} -dr -EB -mpowerpc -M broadway --disassemble={args.func_name}"
+objdump_command = "{shlex.quote(objdump_abs)} -dr -EB -mpowerpc -M broadway --disassemble={args.func_name}"
 """
     with open(os.path.join(args.dest_dir, "settings.toml"), "w", encoding="utf-8") as f:
         f.write(settings)
