@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 LoadAndPlayAmbientTrackFromDvd(s32 a, s32 b);
+s32 LoadAndPlayAmbientTrackFromDvd(s32 channel, s32 trackIndex);
 
 #endif

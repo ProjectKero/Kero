@@ -14,22 +14,22 @@
  * @note Size: 0x94
  * @note Match: 100%
  *
- * Starts sound bank `b` on ambient channel `a` by loading it from the DVD:
+ * Starts sound bank `trackIndex` on ambient channel `channel` by loading it from the DVD:
  * returns -1 if the channel already has it; otherwise stops the channel's
  * track, records the new one, loads the bank and pushes it as a sound
  * group (PushSoundGroup's index), or returns -1 if the load fails.
  */
-s32 LoadAndPlayAmbientTrackFromDvd(s32 a, s32 b) {
-    SfxBankEntry *track = &g_sfxBanks[b];
+s32 LoadAndPlayAmbientTrackFromDvd(s32 channel, s32 trackIndex) {
+    SfxBankEntry *track = &g_sfxBanks[trackIndex];
     s32 loadedSize;
     void *handle;
 
-    if (track->id == g_ambientSoundChannelState[a].loadedTrackId) {
+    if (track->id == g_ambientSoundChannelState[channel].loadedTrackId) {
         return -1;
     }
 
-    StopAmbientTrack(a);
-    g_ambientSoundChannelState[a].loadedTrackId = track->id;
+    StopAmbientTrack(channel);
+    g_ambientSoundChannelState[channel].loadedTrackId = track->id;
 
     handle = LoadDvdAssetEntry(&track->path, &loadedSize);
     if (handle != NULL) {

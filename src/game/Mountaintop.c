@@ -113,8 +113,8 @@ void AppendSecondTimedPoint(s32 actorWord, Vec *point, f32 time) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Stores `c`
- * into the shared g_mountaintopTierRadii float table at index `b`, and stores
+ * Stores `radius`
+ * into the shared g_mountaintopTierRadii float table at index `tier`, and stores
  * `d+1` (truncated to a byte) into the extra data's tierValues[b]. Part of a large "forward 4 values to a 4-arg target"
  * opcode cluster (see this file's sole real caller, game/
  * KeroNatives_8002E934.c) whose targets are mostly not
@@ -122,10 +122,10 @@ void AppendSecondTimedPoint(s32 actorWord, Vec *point, f32 time) {
  *
  * The extra data is the code 0x29 gadget's (MountaintopExtraData).
  */
-void SetMountaintopTier(s32 a, s32 b, f32 c, s32 d) {
-    MountaintopExtraData *obj = ((Actor *) a)->extraData;
-    g_mountaintopTierRadii[b] = c;
-    obj->tierValues[b] = (d + 1);
+void SetMountaintopTier(s32 actorWord, s32 tier, f32 radius, s32 value) {
+    MountaintopExtraData *obj = ((Actor *) actorWord)->extraData;
+    g_mountaintopTierRadii[tier] = radius;
+    obj->tierValues[tier] = (value + 1);
 }
 
 /**
@@ -133,20 +133,20 @@ void SetMountaintopTier(s32 a, s32 b, f32 c, s32 d) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Appends `b` to the actor's `colliders` (indexed by the byte counter
+ * Appends `colliderWord` to the actor's `colliders` (indexed by the byte counter
  * `colliderCount`), then advances the counter.
  *
  * The extra data is the code 0x29 gadget's (MountaintopExtraData); its
  * counter is only a byte, so the index wraps at 256 although `colliders`
  * holds 6.
  */
-void AppendS32RingBufferEntry(s32 a, s32 b) {
+void AppendS32RingBufferEntry(s32 actorWord, s32 colliderWord) {
     s32 index;
-    MountaintopExtraData *sub = ((Actor *) a)->extraData;
+    MountaintopExtraData *sub = ((Actor *) actorWord)->extraData;
 
     index = sub->colliderCount;
     sub->colliderCount = index + 1;
-    sub->colliders[index & 0xFF] = (Actor *) b;
+    sub->colliders[index & 0xFF] = (Actor *) colliderWord;
 }
 
 // FIXME: I think we have misidentified this actor. The behaviors seem off. We need to re-investigate this. 

@@ -13,12 +13,12 @@
  * @note Match: 100%
  *
  * Called once per frame from UpdateLevelState as `AccumulateStickWiggle(0,
- * 1, g_levelData)`; `a` is unread. Counts `ticks` frames, then adds the
+ * 1, g_levelData)`; `unused` is unread. Counts `ticks` frames, then adds the
  * frame's C-stick movement (the absolute X and Y deltas) on the active
  * player's pad to the wiggle amount while the meter is active. A CPU player
  * has no pad: it gains a fixed 0x49 a frame, but only in game state 0x10.
  */
-void AccumulateStickWiggle(s32 a, s32 ticks, LevelData *level) {
+void AccumulateStickWiggle(s32 unused, s32 ticks, LevelData *level) {
     StickWiggle *wiggle = &g_stickWiggle;
     s32 activeSlot;
     PadSlot *pad;

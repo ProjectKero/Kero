@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetTimingCountdownStep(s32 a, s32 b);
+void SetTimingCountdownStep(s32 unused, s32 remaining);
 
 #endif

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void ResetSwitchList(Actor *a, Actor *b, Actor *c, Actor *d);
+void ResetSwitchList(Actor *firstA, Actor *secondA, Actor *firstB, Actor *secondB);
 
 #endif

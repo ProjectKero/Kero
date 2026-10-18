@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 
-void AppendS32RingBufferEntry(s32 a, s32 b);
-void SetMountaintopTier(s32 a, s32 b, f32 c, s32 d);
+void AppendS32RingBufferEntry(s32 actorWord, s32 colliderWord);
+void SetMountaintopTier(s32 actorWord, s32 tier, f32 radius, s32 value);
 void AppendSecondTimedPoint(s32 actorWord, Vec *point, f32 time);
 void AppendTimedPoint(s32 actorWord, Vec *point, f32 time);
 

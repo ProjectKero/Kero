@@ -12,7 +12,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos);
 s32 TickSnake(Scene *scene, Actor *actor);
 void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state);
 void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state);
-void SetSnakeLaunch(Actor *actor, f32 a, f32 b);
+void SetSnakeLaunch(Actor *actor, f32 launchSpeed, f32 launchLift);
 void ResumeSnake(Actor *actor);
 void PauseSnake(Actor *actor);
 void *InitSnake(void *source, void *node, s32 eventIndex, f32 aimX, f32 aimZ);

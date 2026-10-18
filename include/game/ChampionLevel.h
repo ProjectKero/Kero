@@ -75,7 +75,7 @@ void DrawCameraTargetBillboard(struct LevelData *level, Scene *scene);
 
 BOOL InstallChannel6ScrollMtx(Actor *node, void *item);
 
-void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e);
+void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 x0, f32 y0, f32 x1, f32 y1, f32 scale);
 
 /* `scene` is not read. */
 void DrawLevelSlotHighlights(struct LevelData *level, struct Scene *scene);

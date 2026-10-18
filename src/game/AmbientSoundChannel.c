@@ -69,8 +69,8 @@ void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
  * forwards both incoming argSlot values unchanged into
  * SetMusicStreamVolumeRamp (targetVolume, durationMs).
  */
-void FadeMusicStreamVolume(s32 a, s32 b) {
-    SetMusicStreamVolumeRamp(a, b);
+void FadeMusicStreamVolume(s32 targetVolume, s32 durationMs) {
+    SetMusicStreamVolumeRamp(targetVolume, durationMs);
 }
 
 AmbientSoundChannelState g_ambientSoundChannelState[8];

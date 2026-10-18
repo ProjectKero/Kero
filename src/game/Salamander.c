@@ -135,23 +135,23 @@ void SetSalamanderPoint(Actor *ctx, void *values, s32 mode) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Appends `b`
- * to a small array hanging off `a`: reads `a->0x74`'s own object, uses
+ * Appends `holderWord`
+ * to a small array hanging off `actorWord`: reads `actorWord->0x74`'s own object, uses
  * its +0x21 byte as a running count/cursor (post-incrementing it in
- * place), and stores `b` into that object's own `+0x24 + count*4` slot.
+ * place), and stores `holderWord` into that object's own `+0x24 + count*4` slot.
  * Part of a large "forward 2 values to a 2-arg target" opcode
  * cluster (see this file's sole caller, KeroNatives_8002E934).
  *
  * The table is indexed from a base with its offset added, `((s32 *) (obj + 0x24))[count]`.
  */
-void AddSalamanderBonusBubble(s32 a, s32 b) {
+void AddSalamanderBonusBubble(s32 actorWord, s32 holderWord) {
     u8 count;
-    SalamanderExtraData *obj = ((Actor *) a)->extraData;
+    SalamanderExtraData *obj = ((Actor *) actorWord)->extraData;
 
     count = obj->holderCount;
 
     obj->holderCount = count + 1;
-    obj->holders[count] = (Actor *) b;
+    obj->holders[count] = (Actor *) holderWord;
 }
 
 /**

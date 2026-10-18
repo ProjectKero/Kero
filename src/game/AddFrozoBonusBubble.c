@@ -43,23 +43,23 @@ Actor *SpawnFrozo(Actor *model) {
  * @note Size: 0xB8
  * @note Match: 100%
  *
- * Only caller (KeroNatives_8002C040) passes `a` = an owner
- * Actor pointer (cast to `s32`) and `b` = a value to register - both
+ * Only caller (KeroNatives_8002C040) passes `actorWord` = an owner
+ * Actor pointer (cast to `s32`) and `bubbleWord` = a value to register - both
  * kept `s32` per the header's already-established signature.
  *
- * Finds the first empty (zero) slot among `a`'s own `extraData->0x28`
+ * Finds the first empty (zero) slot among `actorWord`'s own `extraData->0x28`
  * through `+0x4c` (11 consecutive `s32` slots), defaulting to the LAST
  * slot (`+0x4c`) if all 10 earlier ones are already occupied, and
- * stores `b` into it. Same "append to a fixed-size slot array,
+ * stores `bubbleWord` into it. Same "append to a fixed-size slot array,
  * clobbering the last slot once full" idiom the other
  * sibling functions use for small per-owner registries.
  *
  * The slot table is indexed from a base with its offset added,
  * `((u32 *) (extra + 0x28))[index]`, with `index` declared first.
  */
-void AddFrozoBonusBubble(s32 a, s32 b) {
+void AddFrozoBonusBubble(s32 actorWord, s32 bubbleWord) {
     s32 index = 0;
-    FrozoExtraData *extra = ((Actor *) a)->extraData;
+    FrozoExtraData *extra = ((Actor *) actorWord)->extraData;
 
     if (extra->bonusBubbles[0] != NULL) {
         index = 1;
@@ -92,5 +92,5 @@ void AddFrozoBonusBubble(s32 a, s32 b) {
         }
     }
 
-    extra->bonusBubbles[index] = (Actor *) b; /* index 10 lands on `model` */
+    extra->bonusBubbles[index] = (Actor *) bubbleWord; /* index 10 lands on `model` */
 }

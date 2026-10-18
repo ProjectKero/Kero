@@ -562,13 +562,6 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     return 0;
 }
 
-/* GetCarrierSplineParam with every argument read from its own ctx copy, for
- * UpdateDinoBirdState's register allocation (see there). */
-inline f32 SplineParamFromCtxs(DinoBirdExtraData *arg0, DinoBirdExtraData *arg1, DinoBirdExtraData *arg2, DinoBirdExtraData *arg3)
-{
-    return GetCarrierSplineParam(arg0, &arg1->splineA, arg2->countA, arg3->time);
-}
-
 /**
  * @note Address: 0x80048AF0
  * @note Size: 0x504
@@ -585,8 +578,8 @@ inline f32 SplineParamFromCtxs(DinoBirdExtraData *arg0, DinoBirdExtraData *arg1,
  * the loop length), the carrier is moved there, and its basis is turned to
  * face along the move once that is long enough. Returns 0.
  *
- * The spline parameter goes through SplineParamFromCtxs (value-identical;
- * calling GetCarrierSplineParam directly costs 16 words).
+ * The spline parameter goes through GetCarrierSplineAParam (calling
+ * GetCarrierSplineParam directly costs 16 words).
  */
 s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     f32 t;
@@ -632,7 +625,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
         ScaleAddVec(&rider->pos, &rider->rot[2], -0.05f, &rider->pos);
         ScaleAddVec(&rider->pos, &rider->rot[1], -0.04f, &rider->pos);
     }
-    t = SplineParamFromCtxs(ctx, ctx, ctx, ctx);
+    t = GetCarrierSplineAParam(ctx);
     EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, &spline, t);
     ctx->carrier->pos.x = spline.x;
     ctx->carrier->pos.y = spline.y;

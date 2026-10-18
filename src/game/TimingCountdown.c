@@ -66,17 +66,17 @@ void StartTimingCountdown(s32 value) {
  * @note Size: 0x88
  * @note Match: 100%
  *
- * First arg (`a`) is dead. Sets g_timingCountdown.remaining to `b`; at 0
- * it also records the tick count as refTicks. Then plays one of 4 UI sound effects selected by `b`
+ * First arg (`unused`) is dead. Sets g_timingCountdown.remaining to `remaining`; at 0
+ * it also records the tick count as refTicks. Then plays one of 4 UI sound effects selected by `remaining`
  * (0=0x13b, 1=0x13a, 2=0x139, 3=0x138); any other value plays nothing.
  */
-void SetTimingCountdownStep(s32 a, s32 b) {
-    g_timingCountdown.remaining = b;
-    if ((u8) b == 0) {
+void SetTimingCountdownStep(s32 unused, s32 remaining) {
+    g_timingCountdown.remaining = remaining;
+    if ((u8) remaining == 0) {
         g_timingCountdown.refTicks = g_timingCountdown.ticks;
     }
 
-    switch (b) {
+    switch (remaining) {
     case 3:
         PlayUISound(0x138);
         break;
@@ -146,15 +146,15 @@ s32 GetTimingPressError(s32 arg) {
  *
  * Called as `LatchTimingPress(0, 1, level)` right after
  * `AccumulateStickWiggle(0, 1, level)` by the three per-frame
- * level updates; `a` is unused.
+ * level updates; `unused` is unused.
  *
  * Does nothing without a level or while `g_timingCountdown` is disabled.
- * Adds `b` to its tick count, then, once (`marked` latches): for a
+ * Adds `ticks` to its tick count, then, once (`marked` latches): for a
  * computer player (no pad) records cpuAccuracy percent of 90 ticks as the
  * mark; for a human player records the current tick count the first frame
  * the pad holds A.
  */
-void LatchTimingPress(s32 a, s32 b, LevelData *level) {
+void LatchTimingPress(s32 unused, s32 ticks, LevelData *level) {
     u32 accum;
     TimingCountdown *p;
     s32 idx;
@@ -167,7 +167,7 @@ void LatchTimingPress(s32 a, s32 b, LevelData *level) {
     if (p->enabled == 0) {
         return;
     }
-    accum = (p->ticks = p->ticks + b);
+    accum = (p->ticks = p->ticks + ticks);
 
     idx = level->playerStates[level->activePlayer].padSlotIndex;
     if (idx < 0) {

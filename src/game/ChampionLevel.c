@@ -3325,17 +3325,17 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
  * +0x18/+0x28/+0x38) is negated first (a Z-axis flip). `ConcatMtx44`
  * concatenates `invCam`/`invView` into the channel matrix.
  *
- * Computes a scale from `rect` (a real `{x, y, w, h}` rect, `e` scaled
+ * Computes a scale from `rect` (a real `{x, y, w, h}` rect, `scale` scaled
  * by `2.0f`) and the rounded texture-space center pixel
  * (`(w|h)*0.5f + x|y`), converts the 4 screen-space rect corners
- * (`a`=left, `b`=top, `c`=right, `d`=bottom) into 4 3D points (constant
+ * (`x0`=left, `y0`=top, `x1`=right, `y1`=bottom) into 4 3D points (constant
  * `z` = `-1e-05f`), transforms them by the channel matrix
  * (`TransformPoints(mtx, dst, src, count)`), sets a fixed alpha-blended/Z-tested/untextured render
  * state, then draws the 4 transformed points as a triangle strip (a
  * quad) with a fixed per-corner color gradient (red/yellow/green/cyan) -
  * a debug or selection-highlight rect, not a normal textured UI element.
  */
-void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e) {
+void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 x0, f32 y0, f32 x1, f32 y1, f32 scale) {
     f32 scaleX, bottom, left, right, scaleY, top;
     s32 centerX, centerY;
     AlignedMtx44 channelMtx;
@@ -3360,20 +3360,20 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
     InverseAffineMtx44(invView.m, viewMtx.m);
     ConcatMtx44(channelMtx.m, invCam.m, invView.m);
 
-    scaleX = (2.0f * e) / rect->width;
+    scaleX = (2.0f * scale) / rect->width;
     centerX = ((rect->width / 2.0f) + rect->x);
     centerY = ((rect->height / 2.0f) + rect->y);
-    scaleY = (2.0f * e) / rect->height;
+    scaleY = (2.0f * scale) / rect->height;
 
-    left = scaleX * (a - centerX);
-    top = scaleY * (centerY - b);
+    left = scaleX * (x0 - centerX);
+    top = scaleY * (centerY - y0);
     points[0][0] = left;
     points[0][1] = top;
     points[0][2] = -1e-05f;
-    right = scaleX * (c - centerX);
+    right = scaleX * (x1 - centerX);
     points[1][0] = right;
     points[1][1] = top;
-    bottom = scaleY * (centerY - d);
+    bottom = scaleY * (centerY - y1);
     points[1][2] = -1e-05f;
     points[2][0] = left;
     points[2][1] = bottom;

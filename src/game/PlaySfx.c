@@ -39,12 +39,12 @@ void PlayUISound(s32 soundId) {
  * no position/float handling, unlike the PlaySfxAtPosition family. It is part
  * of the level-exit sound-category thunk cluster
  * (game/InvokeMarkerCallbackD.c and game/InvokeMarkerCallbackE.c also target
- * StartSfxVoice). `b` is a plain byte value here, not a pointer. 2
+ * StartSfxVoice). `volume` is a plain byte value here, not a pointer. 2
  * direct `bl` callers (0x8002B58C, 0x80045B48).
  */
 
-void PlaySfxAtVolume(s32 a, s32 b) {
-    StartSfxVoice(a, b, 0x40);
+void PlaySfxAtVolume(s32 sfxId, s32 volume) {
+    StartSfxVoice(sfxId, volume, 0x40);
 }
 
 /**

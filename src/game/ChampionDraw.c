@@ -1836,12 +1836,12 @@ void DrawIndexedLevelBox(u32 index, s32 unused) {
  * @note Size: 0xE4
  * @note Match: 92.54% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
- * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `b < 0`
+ * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `player < 0`
  * check reads the raw incoming register with no `extsb`, and its
  * `GetLanguage()` call has no `clrlwi` before it - both narrower types
  * inserted spurious truncations. Called once per frame from
  * `UpdateLevelState` as `DrawFormattedLevelMessage(ctx[
- * 0x861B], ctx[0x861A])`. A no-op unless `b >= 0`. Formats a
+ * 0x861B], ctx[0x861A])`. A no-op unless `player >= 0`. Formats a
  * message string via `sprintf` using the current language's format
  * string (`g_levelMessageFormats[lang][0]`) and `g_playerNumberStrings[b]`, draws it,
  * then draws the current language's fixed line-1/line-2 text
@@ -1855,18 +1855,18 @@ void DrawIndexedLevelBox(u32 index, s32 unused) {
  * before the last float argument; with DrawText's floats-first prototype
  * (which its other callers need) ours loads the float first.
  */
-void DrawFormattedLevelMessage(s32 a, s32 b) {
+void DrawFormattedLevelMessage(s32 unused, s32 player) {
     char buf[0x100];
     s32 lang;
 
-    if (b < 0) {
+    if (player < 0) {
         return;
     }
 
     lang = GetLanguage();
     BindTextRenderState();
 
-    sprintf(buf, g_levelMessageFormats[lang][0], g_playerNumberStrings[b]);
+    sprintf(buf, g_levelMessageFormats[lang][0], g_playerNumberStrings[player]);
     DrawText(1.0f, 320.0f, 140.0f, buf, 0xF2F264FF);
     DrawText(1.0f, 320.0f, 160.0f, g_levelMessageFormats[lang][1], 0xF2F264FF);
     if (g_levelMessageFormats[lang][2][0] != 0) {

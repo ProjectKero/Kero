@@ -18,7 +18,7 @@
  * between function entry and the `bl`). Looks up the
  * shared texture-cache slot for `entry->boundIndex` (same
  * g_renderState.texBindingCache as WorldHubStateInit) and, if the slot exists
- * and has items, stores `alpha` into its `transparency`, writes `r`/`g` into
+ * and has items, stores `alpha` into its `transparency`, writes `wrapS`/`wrapT` into
  * the first item's wrapS/wrapT bytes, converts `alpha` to a byte via the same
  * `(255.0f*(1.0f-alpha))` shape as FlushTextureCacheEntry, and
  * stores that byte as the alpha of defaultChanColor and color0C plus sets
@@ -27,22 +27,22 @@
  * `unused` (r5) is a genuine dead 3rd parameter - never referenced in the
  * body, but its register slot must still exist in the signature or every
  * downstream parameter shifts down one register and stops matching;
- * confirmed by the disasm's own r8/r9 source registers for `r`/`g`
+ * confirmed by the disasm's own r8/r9 source registers for `wrapS`/`wrapT`
  * (which only line up if r5 is consumed by something, here nothing).
  */
-s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused, s32 a, s32 b, s8 r, s8 g, f32 alpha) {
+s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused, s32 bind, s32 bindFlags, s8 wrapS, s8 wrapT, f32 alpha) {
     DrawItemList *slot;
 
     *(void **) entry = image;
-    LoadTextureCacheEntry(entry, a, b);
+    LoadTextureCacheEntry(entry, bind, bindFlags);
     slot = GetTextureCacheSlot(g_renderState.texBindingCache, entry->boundIndex);
     if (slot != NULL && slot->items != NULL) {
         s8 byteVal;
         f32 delta;
 
         slot->transparency = alpha;
-        slot->items->wrapS = r;
-        slot->items->wrapT = g;
+        slot->items->wrapS = wrapS;
+        slot->items->wrapT = wrapT;
         delta = 1.0f - slot->transparency;
         byteVal = (255.0f * delta);
         slot->defaultChanColor.rgba.a = byteVal;

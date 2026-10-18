@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void PlaySfxAtVolume(s32 a, s32 b);
+void PlaySfxAtVolume(s32 sfxId, s32 volume);
 
 #endif

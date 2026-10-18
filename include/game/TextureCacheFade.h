@@ -18,6 +18,6 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
  * `bindFlags`, see LoadTextureCacheEntry) and starts its fade at `alpha`;
  * `r` and `g` go into the bound texture's color bytes. `unused` (the image
  * size every caller passes) is never read. Always returns 1. */
-s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused, s32 bind, s32 bindFlags, s8 r, s8 g, f32 alpha);
+s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused, s32 bind, s32 bindFlags, s8 wrapS, s8 wrapT, f32 alpha);
 
 #endif

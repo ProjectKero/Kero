@@ -123,10 +123,10 @@ void ResumeSnake(Actor *actor) {
  * and a degrees-to-radians-converted stack float as the 2nd/3rd
  * args.
  */
-void SetSnakeLaunch(Actor *actor, f32 a, f32 b) {
+void SetSnakeLaunch(Actor *actor, f32 launchSpeed, f32 launchLift) {
     SnakeExtraData *extraData = actor->extraData;
-    extraData->state.launchSpeed = a;
-    extraData->state.launchLift = b;
+    extraData->state.launchSpeed = launchSpeed;
+    extraData->state.launchLift = launchLift;
 }
 
 /**

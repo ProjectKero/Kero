@@ -425,21 +425,21 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Match: 100%
  *
  * Initializes g_spinSwitchConfig: unk00[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
- * unk00[3]/unk10/unk14/unk18, the five actor handles, and `f`/`g` as
+ * unk00[3]/unk10/unk14/unk18, the five actor handles, and `scale`/`unk30` as
  * scale/unk30. Called by OpInitSpinSwitchConfig with five
  * g_actorTable entries.
  */
-void InitSpinSwitchConfig(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g) {
+void InitSpinSwitchConfig(Actor *actor0, Actor *actor1, f32 scale, Actor *actor2, Actor *actor3, Actor *actor4, f32 unk30) {
     g_spinSwitchConfig.unk00[3] = 1.2f;
     g_spinSwitchConfig.unk10 = 1.0f;
     g_spinSwitchConfig.unk14 = 0.2f;
     g_spinSwitchConfig.unk18 = 1.5f;
     g_spinSwitchConfig.unk00[2] = g_spinSwitchConfig.unk00[1] = g_spinSwitchConfig.unk00[0] = 1.5707964f;
-    g_spinSwitchConfig.actors[0] = a;
-    g_spinSwitchConfig.actors[1] = b;
-    g_spinSwitchConfig.actors[2] = c;
-    g_spinSwitchConfig.actors[3] = d;
-    g_spinSwitchConfig.actors[4] = e;
-    g_spinSwitchConfig.scale = f;
-    g_spinSwitchConfig.unk30 = g;
+    g_spinSwitchConfig.actors[0] = actor0;
+    g_spinSwitchConfig.actors[1] = actor1;
+    g_spinSwitchConfig.actors[2] = actor2;
+    g_spinSwitchConfig.actors[3] = actor3;
+    g_spinSwitchConfig.actors[4] = actor4;
+    g_spinSwitchConfig.scale = scale;
+    g_spinSwitchConfig.unk30 = unk30;
 }

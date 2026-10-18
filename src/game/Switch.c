@@ -29,11 +29,11 @@
  * @note Match: 100%
  *
  * Empties g_switchList and sets its four textures from the first
- * primitive of the shapes the four nodes use: `a` and `c` are what
- * BindSwitchFirstTexture binds (firstTex[0] and [1]), `b` and `d` what BindSwitchSecondTexture
+ * primitive of the shapes the four nodes use: `firstA` and `firstB` are what
+ * BindSwitchFirstTexture binds (firstTex[0] and [1]), `secondA` and `secondB` what BindSwitchSecondTexture
  * binds (secondTex[0] and [1]).
  */
-void ResetSwitchList(Actor *a, Actor *b, Actor *c, Actor *d) {
+void ResetSwitchList(Actor *firstA, Actor *secondA, Actor *firstB, Actor *secondB) {
     ShapeTable *shapes;
 
     g_switchList.count = 0;
@@ -72,10 +72,10 @@ void ResetSwitchList(Actor *a, Actor *b, Actor *c, Actor *d) {
     g_switchList.actors[30] = NULL;
     g_switchList.actors[31] = NULL;
     shapes = g_scene->shapeTable;
-    g_switchList.firstTex[0] = shapes->entries[a->shapeIndex].shape->firstPrimitive.textureId;
-    g_switchList.firstTex[1] = shapes->entries[c->shapeIndex].shape->firstPrimitive.textureId;
-    g_switchList.secondTex[0] = shapes->entries[b->shapeIndex].shape->firstPrimitive.textureId;
-    g_switchList.secondTex[1] = shapes->entries[d->shapeIndex].shape->firstPrimitive.textureId;
+    g_switchList.firstTex[0] = shapes->entries[firstA->shapeIndex].shape->firstPrimitive.textureId;
+    g_switchList.firstTex[1] = shapes->entries[firstB->shapeIndex].shape->firstPrimitive.textureId;
+    g_switchList.secondTex[0] = shapes->entries[secondA->shapeIndex].shape->firstPrimitive.textureId;
+    g_switchList.secondTex[1] = shapes->entries[secondB->shapeIndex].shape->firstPrimitive.textureId;
 }
 
 SwitchList g_switchList;

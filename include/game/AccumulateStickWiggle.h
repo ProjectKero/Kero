@@ -5,6 +5,6 @@
 
 struct LevelData;
 
-void AccumulateStickWiggle(s32 a, s32 ticks, struct LevelData *level);
+void AccumulateStickWiggle(s32 unused, s32 ticks, struct LevelData *level);
 
 #endif
