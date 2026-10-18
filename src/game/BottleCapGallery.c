@@ -531,6 +531,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     BottleCapSlot *slot;
     s32 i;
     Actor *spotlightActor;
+    ShapeTableEntry *shapeEntries;
 
     ResetRenderState();
     SetScreenRenderState();
@@ -631,7 +632,8 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoRect, 1, cursorColor, 0x1E0, 0x120);
 
-        shape = g_scene->shapeTable->entries[g_actorTable[10]->shapeIndex].shape;
+        shapeEntries = g_scene->shapeTable->entries;
+        shape = shapeEntries[g_actorTable[10]->shapeIndex].shape;
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);
         SetColoredTexturedQuadState(1);
