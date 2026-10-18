@@ -657,7 +657,7 @@ static inline void BindLoadedTexture(TextureCacheEntry *entry) {
 /**
  * @note Address: 0x80081D94
  * @note Size: 0x41C
- * @note Match: 86.87% (fuzzy) 79 (objcmp) 79 (rawdiff)
+ * @note Match: 87.27% (fuzzy) 62 (objcmp) 62 (rawdiff)
  *
  * Draws the JP title screen over the gradient backdrop with the scrolling
  * tiled background. Phases other than 5 show the main menu: the title banner
@@ -724,7 +724,7 @@ void DrawJpTitleState(JpTitleState *ctx) {
     DrawQuad(&g_jpTitleOptionsRects[1], 1);
 
     for (i = 0; i < 3; i++) {
-        s32 lit = ctx->option[i] != 0;
+        u8 lit = ctx->option[i] != 0;
 
         DrawQuad(&g_jpTitleOptionsRects[2 + i], 1);
         DrawQuad(&g_jpTitleOptionsRects[5 + i * 4 + lit], 1);
