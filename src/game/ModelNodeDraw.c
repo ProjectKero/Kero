@@ -237,38 +237,38 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
  * carried its own separate untyped `extern void BuildNodeWorldToLocalMtx(void*, void*);`
  * - now consolidated onto this one real header.
  */
-void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *n) {
+void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *node) {
 
-    out[0][0] = n->rot[0].x;
-    out[0][1] = n->rot[1].x;
-    out[0][2] = n->rot[2].x;
+    out[0][0] = node->rot[0].x;
+    out[0][1] = node->rot[1].x;
+    out[0][2] = node->rot[2].x;
     out[0][3] = 0.0f;
-    out[1][0] = n->rot[0].y;
-    out[1][1] = n->rot[1].y;
-    out[1][2] = n->rot[2].y;
+    out[1][0] = node->rot[0].y;
+    out[1][1] = node->rot[1].y;
+    out[1][2] = node->rot[2].y;
     out[1][3] = 0.0f;
-    out[2][0] = n->rot[0].z;
-    out[2][1] = n->rot[1].z;
-    out[2][2] = n->rot[2].z;
+    out[2][0] = node->rot[0].z;
+    out[2][1] = node->rot[1].z;
+    out[2][2] = node->rot[2].z;
     out[2][3] = 0.0f;
 
-    if (n->flags & ACTOR_FLAG_ROTATED) {
-        out[3][0] = -DotVec(&n->pos, &n->rot[0]);
-        out[3][1] = -DotVec(&n->pos, &n->rot[1]);
-        out[3][2] = -DotVec(&n->pos, &n->rot[2]);
+    if (node->flags & ACTOR_FLAG_ROTATED) {
+        out[3][0] = -DotVec(&node->pos, &node->rot[0]);
+        out[3][1] = -DotVec(&node->pos, &node->rot[1]);
+        out[3][2] = -DotVec(&node->pos, &node->rot[2]);
     } else {
-        out[3][0] = -n->pos.x;
-        out[3][1] = -n->pos.y;
-        out[3][2] = -n->pos.z;
+        out[3][0] = -node->pos.x;
+        out[3][1] = -node->pos.y;
+        out[3][2] = -node->pos.z;
     }
     out[3][3] = 1.0f;
 
-    if (n->flags & ACTOR_FLAG_SCALED) {
+    if (node->flags & ACTOR_FLAG_SCALED) {
         f32 invScale[3];
 
-        invScale[0] = 1.0f / n->scale.x;
-        invScale[1] = 1.0f / n->scale.y;
-        invScale[2] = 1.0f / n->scale.z;
+        invScale[0] = 1.0f / node->scale.x;
+        invScale[1] = 1.0f / node->scale.y;
+        invScale[2] = 1.0f / node->scale.z;
         ScaleMtx44ByAxisVec(out, invScale);
     }
 }

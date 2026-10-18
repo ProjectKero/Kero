@@ -11,7 +11,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor);
 
 BOOL TrailDecalPrimitiveHook(Actor *node, void *item);
 
-Actor *InitFrogLauncher(Actor *marker, Actor *landing);
+Actor *InitFrogLauncher(Actor *curve, Actor *landing);
 
 /* The 16 wing-beat frames, indexed by the fly's clock. */
 extern u8 g_flyFrameCycle[16];

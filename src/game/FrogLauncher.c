@@ -302,11 +302,11 @@ static void BuildAimTrails(FrogLauncherExtraData *mark);
  * and the launch sequence (retail uses r30 for `mark` and r31 for the
  * player, ours swaps them).
  */
-void TickFrogLauncher(Scene *scene, Actor *self) {
-    Actor *actor;
+void TickFrogLauncher(Scene *scene, Actor *actor) {
+    Actor *player;
     FrogLauncherExtraData *mark;
 
-    mark = self->extraData;
+    mark = actor->extraData;
     mark->timer += scene->frameDt;
     switch (mark->phase) {
     case 7: {
@@ -320,7 +320,7 @@ void TickFrogLauncher(Scene *scene, Actor *self) {
             }
             SetMotionFramesRepeats(mark->trailA, -1);
             mark->phase = 8U;
-            self->flags |= ACTOR_FLAG_SOLID;
+            actor->flags |= ACTOR_FLAG_SOLID;
         } else {
             mark->phase = 0U;
         }
@@ -338,27 +338,27 @@ void TickFrogLauncher(Scene *scene, Actor *self) {
     case 0: {
 
         mark->timer = 0.0f;
-        actor = g_levelData->player;
-        if (actor == NULL) {
+        player = g_levelData->player;
+        if (player == NULL) {
             mark->phase = 7U;
             break;
         }
 
-        if (TryLauncherGrab(self, actor)) {
+        if (TryLauncherGrab(actor, player)) {
             MotionDecalData *actorLink;
             MotionNodeState *actorLink2;
 
             mark->phase = 1U;
             BuildAimTrails(mark);
 
-            AimLandingAtFrog(mark, actor);
-            SetMovementPose(actor, 8);
+            AimLandingAtFrog(mark, player);
+            SetMovementPose(player, 8);
             actorLink = mark->rainbow->extraData;
             actorLink->flags &= ~1;
             actorLink2 = mark->targetDecal->extraData;
             actorLink2->u.keys.flags &= ~1;
             RunCurveEvent(mark->curve, 1);
-            PlaySfxAtPositionB(0x10B, &self->pos, 100.0f);
+            PlaySfxAtPositionB(0x10B, &actor->pos, 100.0f);
         }
         break;
     }
@@ -441,7 +441,7 @@ void TickFrogLauncher(Scene *scene, Actor *self) {
             Vec dir;
             Mtx44 basis;
 
-            self->flags &= ~ACTOR_FLAG_SOLID;
+            actor->flags &= ~ACTOR_FLAG_SOLID;
             SubVec(&dir, &mark->aimPoint, &mark->landing->pos);
             NormalizeVec3(&dir);
             sweep->anchor.x = dir.x;

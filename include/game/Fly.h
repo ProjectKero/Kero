@@ -7,11 +7,11 @@
 
 void DrawFlySprite(Actor *node, void *item);
 
-void ReleaseFly(void *hitNode);
+void ReleaseFly(struct Actor *fly);
 
 void TickFly(Scene *scene, Actor *actor);
 
-void EatFly(Actor *hitNode);
+void EatFly(Actor *fly);
 
 s32 GetFlyKind(Actor *actor);
 

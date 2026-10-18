@@ -8,7 +8,7 @@
 #include "game/RenderSlotExtraData.h"
 
 void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt);
-void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 dt);
+void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta);
 void SetTargetIdAndFlag(void *ctx, s8 id);
 void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt);
 

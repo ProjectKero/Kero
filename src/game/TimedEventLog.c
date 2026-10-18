@@ -41,12 +41,12 @@ void AppendTimedEventLogEntry(f32 time, s32 threshold, s32 id) {
  * @note Size: 0x38
  * @note Match: 100%
  */
-void AppendTimedEventLog0(Actor *id, f32 value) {
+void AppendTimedEventLog0(Actor *actor, f32 time) {
     int n = g_timedEventLogSet.counts[0];
 
-    g_timedEventLogSet.ids0[n] = id;
-    g_timedEventLogSet.values0[n] = value;
-    g_timedEventLogSet.sums[0] += value;
+    g_timedEventLogSet.ids0[n] = actor;
+    g_timedEventLogSet.values0[n] = time;
+    g_timedEventLogSet.sums[0] += time;
     g_timedEventLogSet.counts[0]++;
 }
 
@@ -55,12 +55,12 @@ void AppendTimedEventLog0(Actor *id, f32 value) {
  * @note Size: 0x38
  * @note Match: 100%
  */
-void AppendTimedEventLog1(Actor *id, f32 value) {
+void AppendTimedEventLog1(Actor *actor, f32 time) {
     int n = g_timedEventLogSet.counts[1];
 
-    g_timedEventLogSet.logs[0].ids[n] = id;
-    g_timedEventLogSet.logs[0].values[n] = value;
-    g_timedEventLogSet.sums[1] += value;
+    g_timedEventLogSet.logs[0].ids[n] = actor;
+    g_timedEventLogSet.logs[0].values[n] = time;
+    g_timedEventLogSet.sums[1] += time;
     g_timedEventLogSet.counts[1]++;
 }
 
@@ -69,12 +69,12 @@ void AppendTimedEventLog1(Actor *id, f32 value) {
  * @note Size: 0x38
  * @note Match: 100%
  */
-void AppendTimedEventLog2(Actor *id, f32 value) {
+void AppendTimedEventLog2(Actor *actor, f32 time) {
     int n = g_timedEventLogSet.counts[2];
 
-    g_timedEventLogSet.logs[1].ids[n] = id;
-    g_timedEventLogSet.logs[1].values[n] = value;
-    g_timedEventLogSet.sums[2] += value;
+    g_timedEventLogSet.logs[1].ids[n] = actor;
+    g_timedEventLogSet.logs[1].values[n] = time;
+    g_timedEventLogSet.sums[2] += time;
     g_timedEventLogSet.counts[2]++;
 }
 
@@ -87,11 +87,11 @@ void AppendTimedEventLog2(Actor *id, f32 value) {
  * @note Size: 0x38
  * @note Match: 100%
  */
-void AppendTimedEventLog3(Actor *id, f32 value) {
+void AppendTimedEventLog3(Actor *actor, f32 time) {
     int n = g_timedEventLogSet.counts[3];
 
-    g_timedEventLogSet.logs[2].ids[n] = id;
-    g_timedEventLogSet.logs[2].values[n] = value;
-    g_timedEventLogSet.sums[3] += value;
+    g_timedEventLogSet.logs[2].ids[n] = actor;
+    g_timedEventLogSet.logs[2].values[n] = time;
+    g_timedEventLogSet.sums[3] += time;
     g_timedEventLogSet.counts[3]++;
 }

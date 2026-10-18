@@ -627,13 +627,13 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
  * finally the name and description of the item under the cursor (the
  * stocked one in mode 2, the one in the held slot in mode 3).
  */
-void DrawPicwickItemsTab(PicwickScreen *state_) {
+void DrawPicwickItemsTab(PicwickScreen *screen) {
     SaveSlotData *saveSlot = g_currentSaveSlot;
-    u8 *state = (u8 *) state_;
+    u8 *state = (u8 *) screen;
     u32 color;
     s32 i;
 
-    color = (u8) (s32) (255.0f * state_->tabPanels[1].level) | 0xFFFF0000 | 0xFF00;
+    color = (u8) (s32) (255.0f * screen->tabPanels[1].level) | 0xFFFF0000 | 0xFF00;
     BindColoredIconSheet(5);
     DrawColoredQuad(&g_picwickTabRects[5], 1, color);
     DrawColoredQuad(&g_picwickTabRects[0x28], 1, color);
@@ -641,12 +641,12 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
     for (i = 0; i < 0x12; i++) {
         u8 count = saveSlot->itemCounts[i];
 
-        if (count != 0 && i != state_->itemCursor) {
+        if (count != 0 && i != screen->itemCursor) {
             u32 tens = count / 10;
             u32 ones = count % 10;
-            s32 cx = (24.0f + state_->itemX[i].current);
-            s32 cy = (24.0f + state_->itemY[i].current);
-            s32 half = (24.0f * state_->itemScale[i].current);
+            s32 cx = (24.0f + screen->itemX[i].current);
+            s32 cy = (24.0f + screen->itemY[i].current);
+            s32 half = (24.0f * screen->itemScale[i].current);
 
             DrawColoredQuadAtCorners(&g_picwickTabRects[i + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
             if (i < 0x11) {
@@ -662,15 +662,15 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
     {
         u8 count;
 
-        i = state_->itemCursor;
+        i = screen->itemCursor;
         count = saveSlot->itemCounts[i];
 
         if (count != 0) {
             u32 tens = count / 10;
             u32 ones = count % 10;
-            s32 cx = (24.0f + state_->itemX[i].current);
-            s32 cy = (24.0f + state_->itemY[i].current);
-            s32 half = (24.0f * state_->itemScale[i].current);
+            s32 cx = (24.0f + screen->itemX[i].current);
+            s32 cy = (24.0f + screen->itemY[i].current);
+            s32 half = (24.0f * screen->itemScale[i].current);
 
             DrawColoredQuadAtCorners(&g_picwickTabRects[i + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
             if (i < 0x11) {
@@ -682,29 +682,29 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
         }
     }
 
-    for (i = state_->stockCount; i < 5; i++) {
+    for (i = screen->stockCount; i < 5; i++) {
         u8 marker = state[0x7E8 + i]; /* stockMarkers[i]; the typed form changes the addressing */
 
-        if (marker != 0 && (state_->stockX[i].current != state_->stockX[i].target || state_->stockY[i].current != state_->stockY[i].target)) {
-            DrawColoredQuadOffset(&g_picwickTabRects[marker + 0xA], 1, color, state_->stockX[i].current, state_->stockY[i].current);
+        if (marker != 0 && (screen->stockX[i].current != screen->stockX[i].target || screen->stockY[i].current != screen->stockY[i].target)) {
+            DrawColoredQuadOffset(&g_picwickTabRects[marker + 0xA], 1, color, screen->stockX[i].current, screen->stockY[i].current);
         }
     }
 
     SetFontAtlas(0);
-    if (state_->mode == 2) {
-        u8 item = saveSlot->stockedItems[state_->stockCursor];
+    if (screen->mode == 2) {
+        u8 item = saveSlot->stockedItems[screen->stockCursor];
 
         if (item != 0) {
-            DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, g_activeStockedItemTable[item - 1].name, state_->tabPanels[1].alpha | 0xFA420000 | 0x9500);
-            DrawMultilineText(0x41, 0x189, 0x12, 0x15, 0, g_activeStockedItemTable[saveSlot->stockedItems[state_->stockCursor] - 1].desc, state_->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
+            DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, g_activeStockedItemTable[item - 1].name, screen->tabPanels[1].alpha | 0xFA420000 | 0x9500);
+            DrawMultilineText(0x41, 0x189, 0x12, 0x15, 0, g_activeStockedItemTable[saveSlot->stockedItems[screen->stockCursor] - 1].desc, screen->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
         }
     }
-    if (state_->mode == 3) {
-        u8 held = state_->itemCursor;
+    if (screen->mode == 3) {
+        u8 held = screen->itemCursor;
 
         if (saveSlot->itemCounts[held] != 0) {
-            DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, g_activeStockedItemTable[held].name, state_->tabPanels[1].alpha | 0xFA420000 | 0x9500);
-            DrawMultilineText(0x41, 0x189, 0x12, 0x17, 0, g_activeStockedItemTable[state_->itemCursor].desc, state_->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
+            DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, g_activeStockedItemTable[held].name, screen->tabPanels[1].alpha | 0xFA420000 | 0x9500);
+            DrawMultilineText(0x41, 0x189, 0x12, 0x17, 0, g_activeStockedItemTable[screen->itemCursor].desc, screen->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
         }
     }
 }
@@ -1933,10 +1933,10 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  * effect) is 0 - calls a 2nd per-mode function with the (pre-update) state-ID
  * value.
  */
-void UpdatePicwickState(s32 arg) {
+void UpdatePicwickState(s32 elapsedFrames) {
     PicwickScreen *state = g_picwickState;
 
-    UpdatePicwickScreenFrame(g_picwickState, arg);
+    UpdatePicwickScreenFrame(g_picwickState, elapsedFrames);
     if (g_frameUpdateSuspended == 0) {
         DrawPicwickScreenFrame(state);
     }

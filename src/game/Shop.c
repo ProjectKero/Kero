@@ -1152,13 +1152,13 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
  * item under the cursor, the scene, the bought item's popup spinning about
  * its centre (drawn far back until mode 5), and the screen fades.
  */
-void UpdateShopState(s32 arg) {
+void UpdateShopState(s32 elapsedFrames) {
 
     ShopState *ctx = g_shopState;
     f32 angleScale;
     f32 sumA, sumB;
 
-    UpdateShopMenuGrid(ctx, arg);
+    UpdateShopMenuGrid(ctx, elapsedFrames);
 
     if (g_frameUpdateSuspended == 0) {
         f32 cosRaw, sinRaw;

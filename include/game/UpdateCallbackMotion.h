@@ -19,6 +19,6 @@
 #include "game/Motion.h"
 #include "game/UpdateFollowMotion.h"
 
-void UpdateCallbackMotion(Actor *node, MotionNodeState *state, f32 dt);
+void UpdateCallbackMotion(Actor *actor, MotionNodeState *motion, f32 dt);
 
 #endif

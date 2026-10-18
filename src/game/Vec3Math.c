@@ -398,13 +398,13 @@ void ComputeTriangleCross(Vec *dst, Vec *p0, Vec *p1, Vec *p2) {
  * does (left unnormalized when shorter than 1e-07f).
  * TestSphereVsOrientedBoxNode passes three corners of a quad face.
  */
-void ComputeTriangleNormal(Vec *outNormal, Vec *p0, Vec *p1, Vec *p2) {
+void ComputeTriangleNormal(Vec *outNormal, Vec *v0, Vec *v1, Vec *v2) {
     Vec edgeA;
     Vec edgeB;
     f32 mag;
 
-    SubVec(&edgeA, p1, p0);
-    SubVec(&edgeB, p2, p1);
+    SubVec(&edgeA, v1, v0);
+    SubVec(&edgeB, v2, v1);
     CrossVec(&edgeA, &edgeB, outNormal);
     mag = MagVec(outNormal);
     if (mag >= 1e-07f) {

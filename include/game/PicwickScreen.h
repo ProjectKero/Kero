@@ -31,7 +31,7 @@ void DrawPicwickScreenFrame(struct PicwickScreen *state);
 
 void DrawPicwickScreenBackdrop(struct PicwickScreen *state);
 
-void DrawPicwickItemsTab(struct PicwickScreen *state);
+void DrawPicwickItemsTab(struct PicwickScreen *screen);
 
 /* Picwick's own FROGS-tab draw half - see DrawPicwickFrogsTab
  * for the full writeup. Called from DrawPicwickScreenFrame (DrawPicwickScreenFrame, now

@@ -666,7 +666,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
  * (see StartHitReaction), and exactly adjacent to it in.text
  * (0x80134C74..0x80134D70). The single caller is at 0x800584DC.
  */
-void UpdateWobbleSpring(Scene *scene, Actor *self, BlizzardMonsterBody *body) {
+void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     f32 cosAngle;
     f32 sinAngle;
     f32 speed;
@@ -695,11 +695,11 @@ void UpdateWobbleSpring(Scene *scene, Actor *self, BlizzardMonsterBody *body) {
         SinCosPoly(&sinAngle, &cosAngle, speed * angleMul);
         body->dirX = ((wobbleA * cosAngle) + (wobbleB * sinAngle));
         body->dirZ = ((wobbleB * cosAngle) - (wobbleA * sinAngle));
-        player->pos.x = ((body->dirX * countdown) + self->pos.x);
-        player->pos.z = ((body->dirZ * countdown) + self->pos.z);
+        player->pos.x = ((body->dirX * countdown) + actor->pos.x);
+        player->pos.z = ((body->dirZ * countdown) + actor->pos.z);
         {
             f32 angleScale = 14.0f * body->riseRate;
-            player->pos.y = ((body->invDist * (angleScale * countdown)) + self->pos.y);
+            player->pos.y = ((body->invDist * (angleScale * countdown)) + actor->pos.y);
         }
         return;
     }
@@ -713,7 +713,7 @@ void UpdateWobbleSpring(Scene *scene, Actor *self, BlizzardMonsterBody *body) {
     body->funnelA.step = 0;
     body->dirX = body->unk54;
     body->dirZ = body->unk58;
-    StartKeroFiberAt(g_scene->vm, body->param, self, (void *) 2);
+    StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 2);
 }
 
 /**

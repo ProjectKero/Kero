@@ -2076,10 +2076,10 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * instead of retail's add + stb, and two registers are numbered differently;
  * the switch-free body is otherwise instruction-identical.
  */
-s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
-    PlayerState *rec = &ctx_->playerStates[ctx_->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
+s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
+    PlayerState *rec = &levelData->playerStates[levelData->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
 
-    if ((pad != NULL && pad->trg != 0) || (ctx_->flags & 0x800) || (ctx_->phaseStep = (ctx_->phaseStep + 1)) > 0x5A) {
+    if ((pad != NULL && pad->trg != 0) || (levelData->flags & 0x800) || (levelData->phaseStep = (levelData->phaseStep + 1)) > 0x5A) {
         s32 count = rec->thrownCount;
 
         if (count != 0) {
@@ -2095,8 +2095,8 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
             rec->thrownCount = 0;
         }
 
-        ctx_->itemIcon->flags |= 0x20000000 | 0x40;
-        ctx_->activeItem = -1;
+        levelData->itemIcon->flags |= 0x20000000 | 0x40;
+        levelData->activeItem = -1;
 
         {
             if ((rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
@@ -2108,9 +2108,9 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
             }
         }
 
-        TurnPlayerTowardTarget(ctx_, ctx_->activePlayer);
+        TurnPlayerTowardTarget(levelData, levelData->activePlayer);
 
-        ctx_->flags |= 0x10000000;
+        levelData->flags |= 0x10000000;
         g_strokePlayThrowKind = 0;
         return 0;
     }
@@ -2146,7 +2146,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * deltas are declared power, turn, pitch: that numbering gives retail's
  * float registers. The pitch and curve checks work on `delta` in place.
  */
-void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
+void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f32 dt) {
     f32 dist;
     f32 powerDelta;
     f32 turnDelta;
@@ -2154,7 +2154,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
     f32 curve;
     f32 maxPower;
     BOOL changed = FALSE;
-    LevelData *level = ctx_;
+    LevelData *level = levelData;
     u32 held;
     s32 buttons;
     Vec stick;
@@ -2165,7 +2165,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
     held = pad->held;
     buttons = held & 0xFF0FFFFF;
 
-    switch (level->playerStates[ctx_->activePlayer].controlScheme) {
+    switch (level->playerStates[levelData->activePlayer].controlScheme) {
     case 0:
         if (buttons & 0x40) {
             if (held & 0x100000) {
@@ -2221,17 +2221,17 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
 
     tilt = ComputeDistance3D(&stick.x);
     if (tilt > 0.0f) {
-        MotionSweep *shot = &ctx_->sweep;
+        MotionSweep *shot = &levelData->sweep;
         f32 rate;
         f32 power;
 
-        if (ctx_->aimCharge < 1.0f) {
-            ctx_->aimCharge = 2.0f * (0.25f * tilt * dt) + ctx_->aimCharge;
-            if (ctx_->aimCharge > 1.0f) {
-                ctx_->aimCharge = 1.0f;
+        if (levelData->aimCharge < 1.0f) {
+            levelData->aimCharge = 2.0f * (0.25f * tilt * dt) + levelData->aimCharge;
+            if (levelData->aimCharge > 1.0f) {
+                levelData->aimCharge = 1.0f;
             }
         }
-        rate = ctx_->aimCharge * dt;
+        rate = levelData->aimCharge * dt;
         maxPower = shot->maxSpeed;
         powerDelta = 2.0f * (0.5f * (rate * stick.z)) + (power = shot->speed);
         if (powerDelta >= maxPower) {
@@ -2253,7 +2253,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             changed = TRUE;
         }
     } else {
-        ctx_->aimCharge = 0.0f;
+        levelData->aimCharge = 0.0f;
     }
 
     if (buttons & 0xC) {
@@ -2267,7 +2267,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
         }
         if (0.0f != delta) {
             pitchDelta = delta;
-            delta += ctx_->sweep.angle;
+            delta += levelData->sweep.angle;
             if (delta < -1.4835298f || delta > -0.17453294f) {
                 pitchDelta = 0.0f;
             }
@@ -2276,23 +2276,23 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             }
         }
         if (buttons & 8) {
-            if (!(ctx_->aimKeysHeld & 1)) {
-                ctx_->aimKeysHeld |= 1;
+            if (!(levelData->aimKeysHeld & 1)) {
+                levelData->aimKeysHeld |= 1;
                 PlayUISound(0x12B);
             }
         } else {
-            ctx_->aimKeysHeld &= ~1;
+            levelData->aimKeysHeld &= ~1;
         }
         if (buttons & 4) {
-            if (!(ctx_->aimKeysHeld & 2)) {
-                ctx_->aimKeysHeld |= 2;
+            if (!(levelData->aimKeysHeld & 2)) {
+                levelData->aimKeysHeld |= 2;
                 PlayUISound(0x12B);
             }
         } else {
-            ctx_->aimKeysHeld &= ~2;
+            levelData->aimKeysHeld &= ~2;
         }
     } else {
-        ctx_->aimKeysHeld &= ~3;
+        levelData->aimKeysHeld &= ~3;
     }
 
     if (buttons & 3) {
@@ -2305,7 +2305,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            f32 limit = level->playerStates[ctx_->activePlayer].stats.aimCap;
+            f32 limit = level->playerStates[levelData->activePlayer].stats.aimCap;
             s32 activeItem;
             f32 newCurve;
 
@@ -2317,7 +2317,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             if (activeItem == 5) {
                 limit = 1.5f;
             }
-            curve = ctx_->sweep.sideAccel;
+            curve = levelData->sweep.sideAccel;
             newCurve = curve + delta;
             if (newCurve > limit) {
                 newCurve = limit;
@@ -2325,32 +2325,32 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
                 newCurve = -limit;
             }
             if (newCurve != curve) {
-                ctx_->sweep.sideAccel = newCurve;
+                levelData->sweep.sideAccel = newCurve;
                 changed = TRUE;
             }
         }
         if (buttons & 1) {
-            if (!(ctx_->aimKeysHeld & 4)) {
-                ctx_->aimKeysHeld |= 4;
+            if (!(levelData->aimKeysHeld & 4)) {
+                levelData->aimKeysHeld |= 4;
                 PlayUISound(0x12C);
             }
         } else {
-            ctx_->aimKeysHeld &= ~4;
+            levelData->aimKeysHeld &= ~4;
         }
         if (buttons & 2) {
-            if (!(ctx_->aimKeysHeld & 8)) {
-                ctx_->aimKeysHeld |= 8;
+            if (!(levelData->aimKeysHeld & 8)) {
+                levelData->aimKeysHeld |= 8;
                 PlayUISound(0x12C);
             }
         } else {
-            ctx_->aimKeysHeld &= ~8;
+            levelData->aimKeysHeld &= ~8;
         }
     } else {
-        ctx_->aimKeysHeld &= ~0xC;
+        levelData->aimKeysHeld &= ~0xC;
     }
 
     if (changed) {
-        MotionSweep trial = ctx_->sweep;
+        MotionSweep trial = levelData->sweep;
         AlignedMtx44 turn;
 
         trial.angle += pitchDelta;
@@ -2361,10 +2361,10 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             NormalizeVec3(&trial.anchor);
         }
         if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
-            ctx_->sweep = trial;
-            CollectSweepHits(&ctx_->sweep);
+            levelData->sweep = trial;
+            CollectSweepHits(&levelData->sweep);
             if (fabsf(turnDelta) > kFloatEpsilon) {
-                PlayerState *rec = &level->playerStates[ctx_->activePlayer];
+                PlayerState *rec = &level->playerStates[levelData->activePlayer];
                 Actor *actor = rec->frog;
 
                 actor->rot[2] = trial.anchor;
@@ -2372,7 +2372,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
                 NormalizeVec3(&actor->rot[0]);
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
-                if (!(ctx_->flags & 1)) {
+                if (!(levelData->flags & 1)) {
                     PlaceAimTurnChildActors(rec, actor, rec->catapult);
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
@@ -2407,8 +2407,8 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
                 }
             }
             if (view->status == 3) {
-                StartArcChaseCamera(view, &ctx_->sweep, 1);
-                SetArcChaseGoals(view, &ctx_->sweep);
+                StartArcChaseCamera(view, &levelData->sweep, 1);
+                SetArcChaseGoals(view, &levelData->sweep);
             }
         }
     }

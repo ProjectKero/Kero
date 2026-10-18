@@ -37,37 +37,37 @@ Actor **g_actorPool;
  * become children of the very first parentless node, not siblings in
  * a flat list).
  */
-void PoolActor(Actor *owner, Actor *n) {
+void PoolActor(Actor *owner, Actor *node) {
     Actor *cur;
 
     if (owner == NULL) {
-        n->next = NULL;
-        n->parent = NULL;
+        node->next = NULL;
+        node->parent = NULL;
         if (g_actorPool != NULL) {
             cur = *g_actorPool;
             if (cur == NULL) {
-                *g_actorPool = n;
+                *g_actorPool = node;
                 return;
             }
-            n->parent = cur;
+            node->parent = cur;
             cur = g_actorPool[0]->child;
             while (cur->next != NULL) {
                 cur = cur->next;
             }
-            cur->next = n;
+            cur->next = node;
         }
         return;
     }
 
-    n->parent = owner;
+    node->parent = owner;
     cur = owner->child;
     if (cur != NULL) {
         while (cur->next != NULL) {
             cur = cur->next;
         }
-        cur->next = n;
+        cur->next = node;
     } else {
-        owner->child = n;
+        owner->child = node;
     }
 }
 
@@ -83,31 +83,31 @@ void PoolActor(Actor *owner, Actor *n) {
  * (owner==NULL), walks the global g_actorPool list instead.
  * Always clears both of `node`'s own +0/+4 fields at the end.
  */
-void UnpoolActor(Actor *n) {
+void UnpoolActor(Actor *node) {
     Actor *cur;
-    Actor *owner = n->parent;
+    Actor *owner = node->parent;
 
     if (owner != NULL) {
         cur = owner->child;
-        if (cur == n) {
-            owner->child = n->next;
+        if (cur == node) {
+            owner->child = node->next;
         } else {
-            while (cur != NULL && cur->next != n) {
+            while (cur != NULL && cur->next != node) {
                 cur = cur->next;
             }
             if (cur != NULL) {
-                cur->next = n->next;
+                cur->next = node->next;
             }
         }
     } else if (g_actorPool != NULL) {
         cur = *g_actorPool;
-        while (cur != NULL && cur->next != n) {
+        while (cur != NULL && cur->next != node) {
             cur = cur->next;
         }
         if (cur != NULL) {
-            cur->next = n->next;
+            cur->next = node->next;
         }
     }
-    n->next = NULL;
-    n->parent = NULL;
+    node->next = NULL;
+    node->parent = NULL;
 }

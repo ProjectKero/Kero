@@ -87,9 +87,9 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
 void UpdateGroundProbeMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
-void UpdateGroundSlideMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateGroundSlideMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
 
-void UpdateSurfaceSlideMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateSurfaceSlideMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
 
 void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt);
 
@@ -101,7 +101,7 @@ s32 CommitSwingHitReaction(struct Actor *actor, struct RenderSlotExtraData *obj,
 
 void UpdateTrajectoryLandingSearchMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
-void UpdateTexturedSurfaceRollMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateTexturedSurfaceRollMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
 
 void UpdateSwingTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
@@ -109,27 +109,27 @@ void UpdateSwingRotationMovementState(struct Actor *actor, struct RenderSlotExtr
 
 void UpdateYWindowMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
-void UpdateYBlendMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateYBlendMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
 
 /* Moves `actor` by its animation's root motion and settles it on the ground;
  * returns 1 when it is on a slope steep enough to slide down. */
 s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt);
 
-void UpdateGroundLedgeProbeMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateGroundLedgeProbeMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
 
-void UpdateTrajectoryGroundNormalMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateTrajectoryGroundNormalMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
 
 void UpdateTrajectoryFallbackSearchMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
 void UpdateJumpToFlyMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
-void UpdateLockedThrowTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateLockedThrowTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
 
 void UpdateBounceTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
 void UpdateLaunchTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
-void UpdateLockedLaunchTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateLockedLaunchTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
 
 s32 TryLandingBounce(struct Actor *actor, struct RenderSlotExtraData *obj, u16 state114);
 

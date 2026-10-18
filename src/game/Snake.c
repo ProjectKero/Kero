@@ -324,8 +324,8 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
  * The fuzzy score reads lower than with a `rec` per state (98.01%) although
  * the raw byte count is lower (179 against 229).
  */
-s32 TickSnake(Scene *scene, Actor *self) {
-    SnakeExtraData *sub = self->extraData;
+s32 TickSnake(Scene *scene, Actor *actor) {
+    SnakeExtraData *sub = actor->extraData;
     SnakeState *st = &sub->state;
     Actor *rec;
 
@@ -334,7 +334,7 @@ s32 TickSnake(Scene *scene, Actor *self) {
         case 0: {
             rec = st->target;
             if (g_levelData->player == NULL) {
-                rec->pos = self->pos;
+                rec->pos = actor->pos;
                 {
                     f32 adjusted;
                     if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
@@ -348,14 +348,14 @@ s32 TickSnake(Scene *scene, Actor *self) {
             break;
         }
         case 1: {
-            Actor *actor = g_levelData->player;
+            Actor *player = g_levelData->player;
 
             rec = st->target;
 
-            if ((actor == NULL) || (g_levelData->flags & 0x820)) {
+            if ((player == NULL) || (g_levelData->flags & 0x820)) {
                 st->state = 0U;
             } else {
-                RenderSlotExtraData *anim = actor->extraData;
+                RenderSlotExtraData *anim = player->extraData;
                 if (anim->pose == 6) {
                     anim->pose = 8U;
                     st->state = 0x11U;
@@ -364,13 +364,13 @@ s32 TickSnake(Scene *scene, Actor *self) {
                     rec->pos.y = st->home.y;
                     rec->pos.z = st->home.z;
                     FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                    StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 1);
+                    StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 1);
                 }
             }
             break;
         }
         case 17:
-            SpawnPieceBurst(scene, self, st);
+            SpawnPieceBurst(scene, actor, st);
             break;
         case 2: {
             RenderSlotExtraData *obj;
@@ -382,13 +382,13 @@ s32 TickSnake(Scene *scene, Actor *self) {
                 SwitchAnimChannel(rec, 0);
                 obj->flags &= ~RENDER_SLOT_ANIM_HOLD;
                 st->state = 3U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 2);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 2);
             }
             break;
         }
         case 3: {
             f32 dt = scene->frameDt;
-            Actor *actor = g_levelData->player;
+            Actor *player = g_levelData->player;
             f32 dx;
             f32 dz;
             f32 dist;
@@ -407,8 +407,8 @@ s32 TickSnake(Scene *scene, Actor *self) {
                 }
             }
 
-            dz = actor->pos.z - rec->pos.z;
-            dx = actor->pos.x;
+            dz = player->pos.z - rec->pos.z;
+            dx = player->pos.x;
             dx -= rec->pos.x;
             dist = FastSqrt(dx * dx + dz * dz);
 
@@ -418,12 +418,12 @@ s32 TickSnake(Scene *scene, Actor *self) {
                 flags = (s32 *) rec->extraData;
                 *flags |= 0x40000000;
                 st->state = 4U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 3);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 3);
             }
             break;
         }
         case 4: {
-            Actor *actor = g_levelData->player;
+            Actor *player = g_levelData->player;
 
             rec = st->target;
 
@@ -432,51 +432,51 @@ s32 TickSnake(Scene *scene, Actor *self) {
                 f32 dz;
                 f32 inv;
 
-                dz = actor->pos.z - rec->pos.z;
-                dx = actor->pos.x;
+                dz = player->pos.z - rec->pos.z;
+                dx = player->pos.x;
                 dx -= rec->pos.x;
                 inv = FastInvSqrt(dx * dx + dz * dz);
                 dx *= inv;
                 dz *= inv;
 
-                actor->rot[0].x = dx;
-                actor->rot[0].y = (f32) 0.0f;
-                actor->rot[0].z = dz;
-                actor->rot[1].x = (f32) 0.0f;
-                actor->rot[1].y = (f32) 1.0f;
-                actor->rot[1].z = (f32) 0.0f;
-                actor->rot[2].x = -dz;
-                actor->rot[2].y = (f32) 0.0f;
-                actor->rot[2].z = dx;
-                SwitchAnimChannel(actor, 0x10);
+                player->rot[0].x = dx;
+                player->rot[0].y = (f32) 0.0f;
+                player->rot[0].z = dz;
+                player->rot[1].x = (f32) 0.0f;
+                player->rot[1].y = (f32) 1.0f;
+                player->rot[1].z = (f32) 0.0f;
+                player->rot[2].x = -dz;
+                player->rot[2].y = (f32) 0.0f;
+                player->rot[2].z = dx;
+                SwitchAnimChannel(player, 0x10);
                 PlaySfxAtPositionB(0x170, &rec->pos, 20.0f);
                 st->sfxEmitter = NULL;
                 st->escaped = 0U;
                 st->state = 5U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 4);
             }
             break;
         }
         case 5: {
-            Actor *actor = g_levelData->player;
+            Actor *player = g_levelData->player;
             u16 idx = 0;
             Vec pos;
 
             rec = st->target;
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
-            actor->pos = pos;
+            player->pos = pos;
             if (*(s32 *) rec->extraData & 0x80000000) {
                 st->sfxEmitter = SpawnSfxEmitterActor(0x171, rec, 20.0f);
                 st->counter = 0U;
                 SwitchAnimChannel(rec, 4);
                 st->state = 6U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 5);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 5);
             }
             break;
         }
         case 6: {
-            Actor *actor = g_levelData->player;
+            Actor *player = g_levelData->player;
             u16 idx = 0;
             Vec pos;
             RenderSlotExtraData *obj;
@@ -484,7 +484,7 @@ s32 TickSnake(Scene *scene, Actor *self) {
             rec = st->target;
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
-            actor->pos = pos;
+            player->pos = pos;
             obj = rec->extraData;
             if (st->escaped == 0) {
                 s32 tblIdx = obj->animTime;
@@ -504,7 +504,7 @@ s32 TickSnake(Scene *scene, Actor *self) {
                     }
                     SwitchAnimChannel(rec, 5);
                     st->state = 9U;
-                    StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 8);
+                    StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 8);
                 } else {
                     SwitchAnimChannel(rec, 4);
                 }
@@ -512,22 +512,22 @@ s32 TickSnake(Scene *scene, Actor *self) {
             break;
         }
         case 9: {
-            Actor *actor = g_levelData->player;
+            Actor *player = g_levelData->player;
             u16 idx = 0;
             Vec pos;
 
             rec = st->target;
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
-            actor->pos = pos;
+            player->pos = pos;
             if (((RenderSlotExtraData *) rec->extraData)->animTime >= 0xFAU) {
-                MotionSweep *dst = ((RenderSlotExtraData *) actor->extraData)->sweep;
+                MotionSweep *dst = ((RenderSlotExtraData *) player->extraData)->sweep;
                 f32 dx;
                 f32 dz;
                 f32 inv;
 
-                dz = st->launchAimZ - actor->pos.z;
-                dx = st->launchAimX - actor->pos.x;
+                dz = st->launchAimZ - player->pos.z;
+                dx = st->launchAimX - player->pos.x;
                 inv = FastInvSqrt(dx * dx + dz * dz);
                 dx *= inv;
                 dz *= inv;
@@ -535,7 +535,7 @@ s32 TickSnake(Scene *scene, Actor *self) {
                 dst->anchor.x = dx;
                 dst->anchor.y = (f32) 0.0f;
                 dst->anchor.z = dz;
-                ResetWalkerForLaunch(actor, 0, st->launchSpeed, st->launchLift);
+                ResetWalkerForLaunch(player, 0, st->launchSpeed, st->launchLift);
                 st->field05 = 0U;
                 {
                     u16 count = g_currentSaveSlot->snakeEscapes;
@@ -552,18 +552,18 @@ s32 TickSnake(Scene *scene, Actor *self) {
             break;
         }
         case 10: {
-            Actor *actor = g_levelData->player;
+            Actor *player = g_levelData->player;
             u16 idx = 0;
             Vec pos;
 
             rec = st->target;
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
-            actor->pos = pos;
+            player->pos = pos;
             if (*(s32 *) rec->extraData & 0x80000000) {
                 SwitchAnimChannel(rec, 6);
                 st->state = 0xBU;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 9);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 9);
             }
             break;
         }
@@ -579,7 +579,7 @@ s32 TickSnake(Scene *scene, Actor *self) {
             break;
         }
         case 12:
-            TickPieceBurstWait(scene, self, st);
+            TickPieceBurstWait(scene, actor, st);
             break;
         case 13: {
             RenderSlotExtraData *obj;

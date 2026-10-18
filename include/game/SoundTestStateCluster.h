@@ -10,7 +10,7 @@
  * e.g. UpdateHolePreviewState). */
 void UpdateSoundTestState(s32 elapsedFrames);
 
-void UpdateSoundTestSelection(SoundTestState *soundTestState, s32 elapsedFrames);
+void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames);
 void ExitSoundTestState(void);
 void InitSoundTestState(void);
 

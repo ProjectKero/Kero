@@ -5,7 +5,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-BOOL ApplyBombGlowColor(Actor *node, void *item);
+BOOL ApplyBombGlowColor(Actor *actor, void *item);
 
 /* Starts `ctx`'s hit reaction, caused by `source`. */
 void StartHitReaction(Actor *ctx, Actor *source);

@@ -52,7 +52,7 @@ s32 SkipAttractModeCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt);
 
 void PickAttractModeKinds(void);
 
-void ApplyAttractAimInput(struct LevelData *level, SceneView *view, PadSlot *pad, f32 dt);
+void ApplyAttractAimInput(struct LevelData *levelData, SceneView *view, PadSlot *pad, f32 dt);
 
 void UpdateLevelStateAttractMode(s32 elapsedFrames);
 

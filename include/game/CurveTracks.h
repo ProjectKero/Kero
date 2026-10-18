@@ -9,7 +9,7 @@
 #include "game/CurveChannel.h"
 #include "game/GetVecTrackLastFrame.h"
 
-void *BuildTrackKeys(s32 count, s32 type, void *src);
+void *BuildTrackKeys(s32 count, s32 kind, void *src);
 
 /* Fills in the key's tangents from its neighbours on the spline (either may be NULL). */
 void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSplineKey *next);

@@ -186,7 +186,7 @@ static inline PlayerState *GetActivePlayerState(void) {
  * @note Size: 0x4F4
  * @note Match: 99.37% (fuzzy) 209 (objcmp) 209 (rawdiff)
  *
- * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
+ * Sets the throw-result board `screen` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
  * value and its target, followed by the eight tween slots from +0x558 (0x50
  * bytes each, the first five laid out 0x96 apart from x = 20, the rest
@@ -199,110 +199,110 @@ static inline PlayerState *GetActivePlayerState(void) {
  * (one extra `li`), where retail reuses the loop counter's. Setting `i` before
  * the fades, a loop over the fades and declaration order do not change it.
  */
-void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
+void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
     ApproachValue *slot;
     s32 i;
     f32 x;
 
     if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
-        sub->layoutKind = 1;
-        x = 211.0f + (sub->field00C * 0x43);
-        sub->slots[8][0].target = x;
-        sub->slots[8][0].current = x;
-        sub->slots[8][1].target = 281.0f;
-        sub->slots[8][1].current = 281.0f;
-        sub->pairs[0][0].target = -250.0f;
-        sub->pairs[0][0].current = -250.0f;
-        sub->pairs[0][1].target = 106.0f;
-        sub->pairs[0][1].current = 106.0f;
-        sub->pairs[0][1].threshold = 1.0f;
-        sub->pairs[0][0].threshold = 1.0f;
-        sub->pairs[1][0].target = 650.0f;
-        sub->pairs[1][0].current = 650.0f;
-        sub->pairs[1][1].target = 126.0f;
-        sub->pairs[1][1].current = 126.0f;
-        sub->pairs[1][1].threshold = 1.0f;
-        sub->pairs[1][0].threshold = 1.0f;
-        sub->pairs[2][0].current = 650.0f;
-        sub->pairs[2][0].current = 650.0f;
-        sub->pairs[2][1].current = 500.0f;
-        sub->pairs[2][1].current = 500.0f;
-        sub->pairs[2][1].threshold = 1.0f;
-        sub->pairs[2][0].threshold = 1.0f;
+        screen->layoutKind = 1;
+        x = 211.0f + (screen->field00C * 0x43);
+        screen->slots[8][0].target = x;
+        screen->slots[8][0].current = x;
+        screen->slots[8][1].target = 281.0f;
+        screen->slots[8][1].current = 281.0f;
+        screen->pairs[0][0].target = -250.0f;
+        screen->pairs[0][0].current = -250.0f;
+        screen->pairs[0][1].target = 106.0f;
+        screen->pairs[0][1].current = 106.0f;
+        screen->pairs[0][1].threshold = 1.0f;
+        screen->pairs[0][0].threshold = 1.0f;
+        screen->pairs[1][0].target = 650.0f;
+        screen->pairs[1][0].current = 650.0f;
+        screen->pairs[1][1].target = 126.0f;
+        screen->pairs[1][1].current = 126.0f;
+        screen->pairs[1][1].threshold = 1.0f;
+        screen->pairs[1][0].threshold = 1.0f;
+        screen->pairs[2][0].current = 650.0f;
+        screen->pairs[2][0].current = 650.0f;
+        screen->pairs[2][1].current = 500.0f;
+        screen->pairs[2][1].current = 500.0f;
+        screen->pairs[2][1].threshold = 1.0f;
+        screen->pairs[2][0].threshold = 1.0f;
     } else {
-        sub->layoutKind = 0;
-        sub->slots[8][0].target = 371.0f;
-        sub->slots[8][0].current = 371.0f;
-        x = 271.0f + (sub->field00B * 0x35);
-        sub->slots[8][1].target = x;
-        sub->slots[8][1].current = x;
-        sub->pairs[0][0].target = 206.0f;
-        sub->pairs[0][0].current = 206.0f;
-        sub->pairs[0][1].target = -150.0f;
-        sub->pairs[0][1].current = -150.0f;
-        sub->pairs[0][1].threshold = 1.0f;
-        sub->pairs[0][0].threshold = 1.0f;
-        sub->pairs[1][0].target = 244.0f;
-        sub->pairs[1][0].current = 244.0f;
-        sub->pairs[1][1].target = 500.0f;
-        sub->pairs[1][1].current = 500.0f;
-        sub->pairs[1][1].threshold = 1.0f;
-        sub->pairs[1][0].threshold = 1.0f;
-        sub->pairs[2][0].target = 244.0f;
-        sub->pairs[2][0].current = 244.0f;
-        sub->pairs[2][1].target = 500.0f;
-        sub->pairs[2][1].current = 500.0f;
-        sub->pairs[2][1].threshold = 1.0f;
-        sub->pairs[2][0].threshold = 1.0f;
+        screen->layoutKind = 0;
+        screen->slots[8][0].target = 371.0f;
+        screen->slots[8][0].current = 371.0f;
+        x = 271.0f + (screen->field00B * 0x35);
+        screen->slots[8][1].target = x;
+        screen->slots[8][1].current = x;
+        screen->pairs[0][0].target = 206.0f;
+        screen->pairs[0][0].current = 206.0f;
+        screen->pairs[0][1].target = -150.0f;
+        screen->pairs[0][1].current = -150.0f;
+        screen->pairs[0][1].threshold = 1.0f;
+        screen->pairs[0][0].threshold = 1.0f;
+        screen->pairs[1][0].target = 244.0f;
+        screen->pairs[1][0].current = 244.0f;
+        screen->pairs[1][1].target = 500.0f;
+        screen->pairs[1][1].current = 500.0f;
+        screen->pairs[1][1].threshold = 1.0f;
+        screen->pairs[1][0].threshold = 1.0f;
+        screen->pairs[2][0].target = 244.0f;
+        screen->pairs[2][0].current = 244.0f;
+        screen->pairs[2][1].target = 500.0f;
+        screen->pairs[2][1].current = 500.0f;
+        screen->pairs[2][1].threshold = 1.0f;
+        screen->pairs[2][0].threshold = 1.0f;
     }
-    sub->pairs[3][0].target = 650.0f;
-    sub->pairs[3][0].current = 650.0f;
-    sub->pairs[3][1].target = 207.0f;
-    sub->pairs[3][1].current = 207.0f;
-    sub->pairs[3][1].threshold = 1.0f;
-    sub->pairs[3][0].threshold = 1.0f;
-    sub->pairs[6][0].target = -450.0f;
-    sub->pairs[6][0].current = -450.0f;
-    sub->pairs[6][1].target = 298.0f;
-    sub->pairs[6][1].current = 298.0f;
-    sub->pairs[6][1].threshold = 1.0f;
-    sub->pairs[6][0].threshold = 1.0f;
-    sub->pairs[7][0].target = 9.0f;
-    sub->pairs[7][0].current = 9.0f;
-    sub->pairs[7][1].target = -20.0f;
-    sub->pairs[7][1].current = -20.0f;
-    sub->pairs[7][1].threshold = 1.0f;
-    sub->pairs[7][0].threshold = 1.0f;
-    sub->pairs[5][0].target = 9.0f;
-    sub->pairs[5][0].current = 9.0f;
-    sub->pairs[5][1].target = -20.0f;
-    sub->pairs[5][1].current = -20.0f;
-    sub->pairs[5][1].threshold = 1.0f;
-    sub->pairs[5][0].threshold = 1.0f;
-    sub->pairs[4][0].target = 650.0f;
-    sub->pairs[4][0].current = 650.0f;
-    sub->pairs[4][1].target = 207.0f;
-    sub->pairs[4][1].current = 207.0f;
-    sub->pairs[4][1].threshold = 1.0f;
-    sub->pairs[4][0].threshold = 1.0f;
-    sub->fades[0].rate = 0.0f;
-    sub->fades[0].target = 0.0f;
-    sub->fades[0].current = 0.0f;
-    sub->fades[0].threshold = 0.003921569f;
-    sub->fadeAlpha[0] = 0;
-    sub->fades[1].rate = 0.0f;
-    sub->fades[1].target = 0.0f;
-    sub->fades[1].current = 0.0f;
-    sub->fades[1].threshold = 0.003921569f;
-    sub->fadeAlpha[1] = 0;
-    sub->fades[2].rate = 0.0f;
-    sub->fades[2].target = 0.0f;
-    sub->fades[2].current = 0.0f;
-    sub->fades[2].threshold = 0.003921569f;
-    sub->fadeAlpha[2] = 0;
-    sub->fades[0].target = 0.5f;
-    sub->fades[0].rate = 0.3f;
-    slot = sub->slots[0];
+    screen->pairs[3][0].target = 650.0f;
+    screen->pairs[3][0].current = 650.0f;
+    screen->pairs[3][1].target = 207.0f;
+    screen->pairs[3][1].current = 207.0f;
+    screen->pairs[3][1].threshold = 1.0f;
+    screen->pairs[3][0].threshold = 1.0f;
+    screen->pairs[6][0].target = -450.0f;
+    screen->pairs[6][0].current = -450.0f;
+    screen->pairs[6][1].target = 298.0f;
+    screen->pairs[6][1].current = 298.0f;
+    screen->pairs[6][1].threshold = 1.0f;
+    screen->pairs[6][0].threshold = 1.0f;
+    screen->pairs[7][0].target = 9.0f;
+    screen->pairs[7][0].current = 9.0f;
+    screen->pairs[7][1].target = -20.0f;
+    screen->pairs[7][1].current = -20.0f;
+    screen->pairs[7][1].threshold = 1.0f;
+    screen->pairs[7][0].threshold = 1.0f;
+    screen->pairs[5][0].target = 9.0f;
+    screen->pairs[5][0].current = 9.0f;
+    screen->pairs[5][1].target = -20.0f;
+    screen->pairs[5][1].current = -20.0f;
+    screen->pairs[5][1].threshold = 1.0f;
+    screen->pairs[5][0].threshold = 1.0f;
+    screen->pairs[4][0].target = 650.0f;
+    screen->pairs[4][0].current = 650.0f;
+    screen->pairs[4][1].target = 207.0f;
+    screen->pairs[4][1].current = 207.0f;
+    screen->pairs[4][1].threshold = 1.0f;
+    screen->pairs[4][0].threshold = 1.0f;
+    screen->fades[0].rate = 0.0f;
+    screen->fades[0].target = 0.0f;
+    screen->fades[0].current = 0.0f;
+    screen->fades[0].threshold = 0.003921569f;
+    screen->fadeAlpha[0] = 0;
+    screen->fades[1].rate = 0.0f;
+    screen->fades[1].target = 0.0f;
+    screen->fades[1].current = 0.0f;
+    screen->fades[1].threshold = 0.003921569f;
+    screen->fadeAlpha[1] = 0;
+    screen->fades[2].rate = 0.0f;
+    screen->fades[2].target = 0.0f;
+    screen->fades[2].current = 0.0f;
+    screen->fades[2].threshold = 0.003921569f;
+    screen->fadeAlpha[2] = 0;
+    screen->fades[0].target = 0.5f;
+    screen->fades[0].rate = 0.3f;
+    slot = screen->slots[0];
     for (i = 0; i < 5; i++, slot += 5) {
         x = (0x14 + i * 0x96);
         slot[0].target = x;
@@ -364,7 +364,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
  * @note Size: 0x190
  * @note Match: 100%
  *
- * Sets up the throw-result screen's record `sub` (the one at ctx+0x808):
+ * Sets up the throw-result screen's record `screen` (the one at ctx+0x808):
  * lays out the seven action prompts of the language's VS-setup string table
  * (the five item actions, then the two frog actions; strings 13 to 19) into
  * its seven glyph blocks of 0xC0 bytes from +0x18, keeping each block's cell
@@ -372,10 +372,10 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
  * g_levelData+0x14) then has its thrownCount (+0x77) and frogInPlay (+0x7C)
  * cleared, and the first free one (its +3 byte zero) gets the current save
  * slot's look bytes and its three preset bytes when the level was left for
- * reason 0, 1 or 3. Finally runs ResetThrowResultBoardLayout on `sub` and clears its first
+ * reason 0, 1 or 3. Finally runs ResetThrowResultBoardLayout on `screen` and clears its first
  * two words.
  */
-void InitThrowResultScreen(ThrowResultScreen *sub) {
+void InitThrowResultScreen(ThrowResultScreen *screen) {
     PlayerState *record;
     PlayerState *freeRecord = NULL;
     SaveSlotData *slot = g_currentSaveSlot;
@@ -383,7 +383,7 @@ void InitThrowResultScreen(ThrowResultScreen *sub) {
 
     /* the five item prompts are followed directly by the two frog prompts */
     for (i = 0; i < 7; i++) {
-        sub->promptCellCounts[i] = LayoutGlyphCells(sub->prompts[i], (char *) g_activeVsSetupStringTable->actionPrompt[i], 0x42, 0x14);
+        screen->promptCellCounts[i] = LayoutGlyphCells(screen->prompts[i], (char *) g_activeVsSetupStringTable->actionPrompt[i], 0x42, 0x14);
     }
     record = g_levelData->playerStates;
     for (i = 0; i < 4; i++, record++) {
@@ -411,9 +411,9 @@ void InitThrowResultScreen(ThrowResultScreen *sub) {
         }
         break;
     }
-    ResetThrowResultBoardLayout(sub);
-    sub->field004 = 0;
-    sub->field000 = 0;
+    ResetThrowResultBoardLayout(screen);
+    screen->field004 = 0;
+    screen->field000 = 0;
 }
 
 /**
@@ -465,39 +465,39 @@ void CopyPlayerCustomization(ThrowResultScreen *screen) {
  * ease rates, moves the cursor to the selected item, and shows the "no
  * item" and thrown-count markers as they apply.
  */
-void OpenThrowResultItemList(ThrowResultScreen *sub) {
+void OpenThrowResultItemList(ThrowResultScreen *screen) {
     s32 pos;
     ApproachValue *entry;
     s32 i;
 
-    sub->phase = 1;
-    sub->layoutKind = 1;
-    sub->pairs[0][0].target = 126.0f;
-    sub->pairs[0][1].target = 106.0f;
-    sub->pairs[0][1].rate = 0.4f;
-    sub->pairs[0][0].rate = 0.4f;
-    sub->pairs[1][0].target = 345.0f;
-    sub->pairs[1][1].target = 126.0f;
-    sub->pairs[1][1].rate = 0.3f;
-    sub->pairs[1][0].rate = 0.3f;
-    sub->pairs[2][0].target = 244.0f;
-    sub->pairs[2][1].target = 500.0f;
-    sub->pairs[2][1].rate = 0.5f;
-    sub->pairs[2][0].rate = 0.5f;
-    sub->pairs[3][0].current = 650.0f;
-    sub->pairs[3][1].current = 207.0f;
-    sub->pairs[3][0].target = 136.0f;
-    sub->pairs[3][1].target = 207.0f;
-    sub->pairs[3][1].rate = 0.3f;
-    sub->pairs[3][0].rate = 0.3f;
-    sub->pairs[6][0].current = -450.0f;
-    sub->pairs[6][1].current = 298.0f;
-    sub->pairs[6][0].target = 96.0f;
-    sub->pairs[6][1].target = 298.0f;
-    sub->pairs[6][1].rate = 0.2f;
-    sub->pairs[6][0].rate = 0.2f;
+    screen->phase = 1;
+    screen->layoutKind = 1;
+    screen->pairs[0][0].target = 126.0f;
+    screen->pairs[0][1].target = 106.0f;
+    screen->pairs[0][1].rate = 0.4f;
+    screen->pairs[0][0].rate = 0.4f;
+    screen->pairs[1][0].target = 345.0f;
+    screen->pairs[1][1].target = 126.0f;
+    screen->pairs[1][1].rate = 0.3f;
+    screen->pairs[1][0].rate = 0.3f;
+    screen->pairs[2][0].target = 244.0f;
+    screen->pairs[2][1].target = 500.0f;
+    screen->pairs[2][1].rate = 0.5f;
+    screen->pairs[2][0].rate = 0.5f;
+    screen->pairs[3][0].current = 650.0f;
+    screen->pairs[3][1].current = 207.0f;
+    screen->pairs[3][0].target = 136.0f;
+    screen->pairs[3][1].target = 207.0f;
+    screen->pairs[3][1].rate = 0.3f;
+    screen->pairs[3][0].rate = 0.3f;
+    screen->pairs[6][0].current = -450.0f;
+    screen->pairs[6][1].current = 298.0f;
+    screen->pairs[6][0].target = 96.0f;
+    screen->pairs[6][1].target = 298.0f;
+    screen->pairs[6][1].rate = 0.2f;
+    screen->pairs[6][0].rate = 0.2f;
 
-    entry = sub->slots[0];
+    entry = screen->slots[0];
     for (i = 0, pos = 0xB4; i < 5; i++) {
         f32 posF = pos;
         entry[0].target = posF;
@@ -512,16 +512,16 @@ void OpenThrowResultItemList(ThrowResultScreen *sub) {
         entry += 5;
     }
 
-    sub->slots[8][0].target = 211.0f + (sub->field00C * 0x43);
-    sub->slots[8][1].target = 281.0f;
-    sub->slots[8][4].target = 255.0f;
+    screen->slots[8][0].target = 211.0f + (screen->field00C * 0x43);
+    screen->slots[8][1].target = 281.0f;
+    screen->slots[8][4].target = 255.0f;
 
-    if (GetItemActionKind(sub->field00C) == 4) {
-        sub->fades[2].target = 1.0f;
-        sub->fades[2].rate = 0.4f;
+    if (GetItemActionKind(screen->field00C) == 4) {
+        screen->fades[2].target = 1.0f;
+        screen->fades[2].rate = 0.4f;
     } else {
-        sub->fades[2].target = 0.0f;
-        sub->fades[2].rate = 0.3f;
+        screen->fades[2].target = 0.0f;
+        screen->fades[2].rate = 0.3f;
     }
 
     {
@@ -530,12 +530,12 @@ void OpenThrowResultItemList(ThrowResultScreen *sub) {
 
         if (thrownCount != 0) {
             f32 v = (((thrownCount - 1) * 0x43) + 9);
-            sub->fades[1].target = 1.0f;
-            sub->fades[1].rate = 0.4f;
-            sub->pairs[7][0].current = sub->pairs[7][0].target = v;
+            screen->fades[1].target = 1.0f;
+            screen->fades[1].rate = 0.4f;
+            screen->pairs[7][0].current = screen->pairs[7][0].target = v;
         } else {
-            sub->fades[1].target = 0.0f;
-            sub->fades[1].rate = 0.3f;
+            screen->fades[1].target = 0.0f;
+            screen->fades[1].rate = 0.3f;
         }
     }
 }
@@ -550,82 +550,82 @@ void OpenThrowResultItemList(ThrowResultScreen *sub) {
  * frog slots out with randomly jittered ease rates, moves the cursor to
  * the selected frog, and marks the frog in play.
  */
-void OpenThrowResultFrogList(ThrowResultScreen *sub) {
+void OpenThrowResultFrogList(ThrowResultScreen *screen) {
 
-    sub->phase = 2;
-    sub->layoutKind = 2;
-    sub->pairs[0][0].target = 126.0f;
-    sub->pairs[0][1].target = 106.0f;
-    sub->pairs[0][1].rate = 0.4f;
-    sub->pairs[0][0].rate = 0.4f;
-    sub->pairs[2][0].target = 345.0f;
-    sub->pairs[2][1].target = 126.0f;
-    sub->pairs[2][1].rate = 0.3f;
-    sub->pairs[2][0].rate = 0.3f;
-    sub->pairs[1][0].target = 244.0f;
-    sub->pairs[1][1].target = 500.0f;
-    sub->pairs[1][1].rate = 0.5f;
-    sub->pairs[1][0].rate = 0.5f;
-    sub->pairs[4][0].current = 650.0f;
-    sub->pairs[4][1].current = 207.0f;
-    sub->pairs[4][0].target = 207.0f;
-    sub->pairs[4][1].target = 207.0f;
-    sub->pairs[4][1].rate = 0.3f;
-    sub->pairs[4][0].rate = 0.3f;
-    sub->pairs[6][0].current = -450.0f;
-    sub->pairs[6][1].current = 298.0f;
-    sub->pairs[6][0].target = 136.0f;
-    sub->pairs[6][1].target = 298.0f;
-    sub->pairs[6][1].rate = 0.2f;
-    sub->pairs[6][0].rate = 0.2f;
-    sub->slots[5][0].target = 251.0f;
-    sub->slots[5][0].current = 251.0f;
-    sub->slots[5][1].current = 20.0f;
-    sub->slots[5][1].target = 247.0f;
-    sub->slots[5][2].target = 1.0f;
+    screen->phase = 2;
+    screen->layoutKind = 2;
+    screen->pairs[0][0].target = 126.0f;
+    screen->pairs[0][1].target = 106.0f;
+    screen->pairs[0][1].rate = 0.4f;
+    screen->pairs[0][0].rate = 0.4f;
+    screen->pairs[2][0].target = 345.0f;
+    screen->pairs[2][1].target = 126.0f;
+    screen->pairs[2][1].rate = 0.3f;
+    screen->pairs[2][0].rate = 0.3f;
+    screen->pairs[1][0].target = 244.0f;
+    screen->pairs[1][1].target = 500.0f;
+    screen->pairs[1][1].rate = 0.5f;
+    screen->pairs[1][0].rate = 0.5f;
+    screen->pairs[4][0].current = 650.0f;
+    screen->pairs[4][1].current = 207.0f;
+    screen->pairs[4][0].target = 207.0f;
+    screen->pairs[4][1].target = 207.0f;
+    screen->pairs[4][1].rate = 0.3f;
+    screen->pairs[4][0].rate = 0.3f;
+    screen->pairs[6][0].current = -450.0f;
+    screen->pairs[6][1].current = 298.0f;
+    screen->pairs[6][0].target = 136.0f;
+    screen->pairs[6][1].target = 298.0f;
+    screen->pairs[6][1].rate = 0.2f;
+    screen->pairs[6][0].rate = 0.2f;
+    screen->slots[5][0].target = 251.0f;
+    screen->slots[5][0].current = 251.0f;
+    screen->slots[5][1].current = 20.0f;
+    screen->slots[5][1].target = 247.0f;
+    screen->slots[5][2].target = 1.0f;
 
-    sub->slots[5][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
-    sub->slots[5][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    screen->slots[5][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    screen->slots[5][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
 
-    sub->slots[5][4].target = 255.0f;
-    sub->slots[6][0].target = 318.0f;
-    sub->slots[6][0].current = 318.0f;
-    sub->slots[6][1].current = 20.0f;
-    sub->slots[6][1].target = 247.0f;
-    sub->slots[6][2].target = 1.0f;
+    screen->slots[5][4].target = 255.0f;
+    screen->slots[6][0].target = 318.0f;
+    screen->slots[6][0].current = 318.0f;
+    screen->slots[6][1].current = 20.0f;
+    screen->slots[6][1].target = 247.0f;
+    screen->slots[6][2].target = 1.0f;
 
-    sub->slots[6][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
-    sub->slots[6][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    screen->slots[6][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    screen->slots[6][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
 
-    sub->slots[6][4].target = 255.0f;
-    sub->slots[7][0].target = 385.0f;
-    sub->slots[7][0].current = 385.0f;
-    sub->slots[7][1].current = 20.0f;
-    sub->slots[7][1].target = 247.0f;
-    sub->slots[7][2].target = 1.0f;
+    screen->slots[6][4].target = 255.0f;
+    screen->slots[7][0].target = 385.0f;
+    screen->slots[7][0].current = 385.0f;
+    screen->slots[7][1].current = 20.0f;
+    screen->slots[7][1].target = 247.0f;
+    screen->slots[7][2].target = 1.0f;
 
-    sub->slots[7][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
-    sub->slots[7][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    screen->slots[7][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    screen->slots[7][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
 
-    sub->slots[7][4].target = 255.0f;
-    sub->slots[8][0].target = 282.0f + (sub->field00D * 0x43);
-    sub->slots[8][1].target = 281.0f;
+    screen->slots[7][4].target = 255.0f;
+    screen->slots[8][0].target = 282.0f + (screen->field00D * 0x43);
+    screen->slots[8][1].target = 281.0f;
 
     {
-        if (sub->field00D == GetActivePlayerState()->frogInPlay) {
-            sub->fades[2].target = 1.0f;
-            sub->fades[2].rate = 0.4f;
+        if (screen->field00D == GetActivePlayerState()->frogInPlay) {
+            screen->fades[2].target = 1.0f;
+            screen->fades[2].rate = 0.4f;
         } else {
-            sub->fades[2].target = 0.0f;
-            sub->fades[2].rate = 0.3f;
+            screen->fades[2].target = 0.0f;
+            screen->fades[2].rate = 0.3f;
         }
     }
 
     {
         LevelData *level = g_levelData;
         f32 v = ((level->playerStates[level->activePlayer].frogInPlay * 0x43) + 9);
-        sub->pairs[5][0].target = v;
-        sub->pairs[5][0].current = v;
+        screen->pairs[5][0].target = v;
+        screen->pairs[5][0].current = v;
     }
 }
 
@@ -634,7 +634,7 @@ void OpenThrowResultFrogList(ThrowResultScreen *sub) {
  * @note Size: 0x144
  * @note Match: 100%
  *
- * Starts the throw-result screen on the record `sub` (ctx+0x808 of the
+ * Starts the throw-result screen on the record `screen` (ctx+0x808 of the
  * attract/level state): clears its +0xB..+0xD bytes, has ResetThrowResultBoardLayout set up
  * its later phase, then either resets the layout through
  * OpenThrowResultItemList (when the active player's record has byte
@@ -648,35 +648,35 @@ void OpenThrowResultFrogList(ThrowResultScreen *sub) {
  * only for the int-to-float bias double, which lives in the pool shared
  * with the neighbouring throw-result functions.
  */
-void StartThrowResultScreen(ThrowResultScreen *sub) {
+void StartThrowResultScreen(ThrowResultScreen *screen) {
 
-    sub->field00D = 0;
-    sub->field00C = 0;
-    sub->field00B = 0;
-    ResetThrowResultBoardLayout(sub);
+    screen->field00D = 0;
+    screen->field00C = 0;
+    screen->field00B = 0;
+    ResetThrowResultBoardLayout(screen);
     if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 ||
         (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
-        OpenThrowResultItemList(sub);
+        OpenThrowResultItemList(screen);
     } else {
-        sub->phase = 0;
-        sub->pairs[0][0].target = 206.0f;
-        sub->pairs[0][1].target = 125.0f;
-        sub->pairs[0][1].rate = 0.1f;
-        sub->pairs[0][0].rate = 0.1f;
-        sub->pairs[1][0].target = 244.0f;
-        sub->pairs[1][1].target = 223.0f;
-        sub->pairs[1][1].rate = 0.3f;
-        sub->pairs[1][0].rate = 0.3f;
-        sub->pairs[2][0].target = 244.0f;
-        sub->pairs[2][1].target = 276.0f;
-        sub->pairs[2][1].rate = 0.2f;
-        sub->pairs[2][0].rate = 0.2f;
-        sub->slots[8][0].target = 371.0f;
-        sub->slots[8][1].target = 271.0f + (sub->field00B * 0x35);
-        sub->slots[8][4].target = 255.0f;
+        screen->phase = 0;
+        screen->pairs[0][0].target = 206.0f;
+        screen->pairs[0][1].target = 125.0f;
+        screen->pairs[0][1].rate = 0.1f;
+        screen->pairs[0][0].rate = 0.1f;
+        screen->pairs[1][0].target = 244.0f;
+        screen->pairs[1][1].target = 223.0f;
+        screen->pairs[1][1].rate = 0.3f;
+        screen->pairs[1][0].rate = 0.3f;
+        screen->pairs[2][0].target = 244.0f;
+        screen->pairs[2][1].target = 276.0f;
+        screen->pairs[2][1].rate = 0.2f;
+        screen->pairs[2][0].rate = 0.2f;
+        screen->slots[8][0].target = 371.0f;
+        screen->slots[8][1].target = 271.0f + (screen->field00B * 0x35);
+        screen->slots[8][4].target = 255.0f;
     }
     ConfigurePadRepeatState(1, 0xF, 8, 4);
-    sub->started = 1;
+    screen->started = 1;
     PlayUISound(0x187);
 }
 
@@ -698,7 +698,7 @@ void StartThrowResultScreen(ThrowResultScreen *sub) {
  *    bytes apart) starting at `ctx+0x92C`, and after each call reads
  *    that integrator's own current value back out, scales it by
  *    `255.0f` (255.0f, the UNORM8 color-channel scale), and
- *    stores the truncated result as a byte into `ctx[0x928 + i]` -
+ *    stores the truncated result as a byte into `screen[0x928 + i]` -
  *    3 quantized RGB color-channel bytes derived from 3 smoothly-
  *    animated float channels.
  *
@@ -708,7 +708,7 @@ void StartThrowResultScreen(ThrowResultScreen *sub) {
  * pair - both are load-bearing register-allocation constraints, not
  * style choices.
  */
-void TickThrowResultApproachValues(ThrowResultScreen *ctx, f32 dt) {
+void TickThrowResultApproachValues(ThrowResultScreen *screen, f32 dt) {
     f32 threshold;
     f32 step;
     f32 acc;
@@ -718,7 +718,7 @@ void TickThrowResultApproachValues(ThrowResultScreen *ctx, f32 dt) {
     threshold = 0.0f;
     while (acc > threshold) {
         s32 i = 0;
-        ApproachValue *group = ctx->slots[0];
+        ApproachValue *group = screen->slots[0];
 
         for (; i < 9; i++) {
             TickApproachIntegratorWidget(&group[0]);
@@ -736,7 +736,7 @@ void TickThrowResultApproachValues(ThrowResultScreen *ctx, f32 dt) {
     threshold = 0.0f;
     while (acc > threshold) {
         s32 i = 0;
-        ApproachValue *group = ctx->pairs[0];
+        ApproachValue *group = screen->pairs[0];
 
         for (; i < 8; i++) {
             TickApproachIntegratorWidget(&group[0]);
@@ -752,11 +752,11 @@ void TickThrowResultApproachValues(ThrowResultScreen *ctx, f32 dt) {
         f32 blockThreshold = 0.0f;
         while (dt > blockThreshold) {
             s32 i = 0;
-            ApproachValue *entry = ctx->fades;
+            ApproachValue *entry = screen->fades;
 
             for (; i < 3; i++) {
                 TickApproachIntegratorWidget(entry);
-                ctx->fadeAlpha[i] = (scale * entry->current);
+                screen->fadeAlpha[i] = (scale * entry->current);
                 entry++;
             }
             dt -= blockStep;
@@ -1136,7 +1136,7 @@ void DrawAlphaBlendedOffsetQuad(void *screen, f32 *board, f32 boardW, f32 boardH
  *
  * Residual: saved-register numbering around the two marker loops.
  */
-void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
+void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     SceneView *actor = g_scene->activeView;
     f32 boardW = actor->viewportWidth;
     f32 boardH = actor->viewportHeight;
@@ -1170,7 +1170,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     SetColoredTexturedQuadState(1);
-    DrawColoredQuad(&g_throwMarkerBoardRect, 1, ((u32) (s32) (255.0f * (0.5f * ctx->fades[0].current)) & 0xFF) | 0x6400);
+    DrawColoredQuad(&g_throwMarkerBoardRect, 1, ((u32) (s32) (255.0f * (0.5f * screen->fades[0].current)) & 0xFF) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
@@ -1209,7 +1209,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     for (i = 0; i < 8; i++) {
         ThrowMarkerDrawFn f = g_throwMarkerDraws[i].drawBackground;
         if (f != NULL) {
-            f(ctx, &ctx->pairs[i][0].current, boardW, boardH, 9999.0f);
+            f(screen, &screen->pairs[i][0].current, boardW, boardH, 9999.0f);
         }
     }
 
@@ -1236,7 +1236,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     for (i = 0; i < 8; i++) {
         ThrowMarkerDrawFn f = g_throwMarkerDraws[i].drawForeground;
         if (f != NULL) {
-            f(ctx, &ctx->pairs[i][0].current, boardW, boardH, 9999.0f);
+            f(screen, &screen->pairs[i][0].current, boardW, boardH, 9999.0f);
         }
     }
 
@@ -1255,8 +1255,8 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
 
                 EnableBlendingA();
                 BindTexture(slot6->boundIndex);
-                x = (s32) ctx->pairs[3][0].current + i * 0x43;
-                y = ctx->pairs[3][1].current;
+                x = (s32) screen->pairs[3][0].current + i * 0x43;
+                y = screen->pairs[3][1].current;
                 SetTexturedQuadState(1);
                 DrawQuadAtCorners(&g_throwMarkerIcons[code - 1], 1,
                     x + 0x17, y + 0x10, x + 0x47, y + 0x40);
@@ -1291,8 +1291,8 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
 
                     EnableBlendingA();
                     BindTexture(level->textures[2].boundIndex);
-                    x = (s32) ctx->pairs[4][0].current + (i - 4) * 0x43;
-                    y = ctx->pairs[4][1].current;
+                    x = (s32) screen->pairs[4][0].current + (i - 4) * 0x43;
+                    y = screen->pairs[4][1].current;
                     texSlot = &g_levelData->textures[code2 + 0xC];
                     EnableBlendingA();
                     BindTexture(texSlot->boundIndex);
@@ -1303,21 +1303,21 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
         }
     }
 
-    switch (ctx->layoutKind) {
+    switch (screen->layoutKind) {
     case 1: {
         s32 kind;
         s32 itemId;
 
         SetFontAtlas(0);
-        kind = GetItemActionKind(ctx->field00C);
-        DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
+        kind = GetItemActionKind(screen->field00C);
+        DrawMultilineText((s32) screen->pairs[6][0].current + 0x42, (s32) screen->pairs[6][1].current + 0x14,
             0x12, 0x14, 0, g_activeVsSetupStringTable->actionPrompt[kind], 0xFFFF);
         /* item ID (0-16) into the language-selected STOCKED item table. */
-        itemId = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[ctx->field00C] - 1;
+        itemId = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[screen->field00C] - 1;
         if ((itemId >= 0) && (itemId <= 0x10)) {
-            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x36,
+            DrawMultilineText((s32) screen->pairs[6][0].current + 0x1B, (s32) screen->pairs[6][1].current + 0x36,
                 0x12, 0x15, 0, g_activeStockedItemTable[itemId].name, 0xF8588FFF);
-            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x4B,
+            DrawMultilineText((s32) screen->pairs[6][0].current + 0x1B, (s32) screen->pairs[6][1].current + 0x4B,
                 0x12, 0x15, 1, g_activeStockedItemTable[itemId].desc, 0xBEA0FF);
         }
         break;
@@ -1329,18 +1329,18 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
         s32 frogId;
 
         SetFontAtlas(0);
-        slot = ctx->field00D;
+        slot = screen->field00D;
         par1 = g_levelData->playerStates[g_levelData->activePlayer].frogInPlay;
         /* "In use" for the frog in play, "Swap frogs" for the others. */
         promptIndex = (slot == par1) ? 5 : 6;
-        DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
+        DrawMultilineText((s32) screen->pairs[6][0].current + 0x42, (s32) screen->pairs[6][1].current + 0x14,
             0x12, 0x14, 0, g_activeVsSetupStringTable->actionPrompt[promptIndex], 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
-        frogId = g_levelData->playerStates[g_levelData->activePlayer].frogIds[ctx->field00D] - 1;
+        frogId = g_levelData->playerStates[g_levelData->activePlayer].frogIds[screen->field00D] - 1;
         if ((frogId >= 0) && (frogId <= 0xE)) {
-            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x36,
+            DrawMultilineText((s32) screen->pairs[6][0].current + 0x1B, (s32) screen->pairs[6][1].current + 0x36,
                 0x12, 0x15, 0, g_activeFrogRosterTable[frogId].name, 0xF8588FFF);
-            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x4B,
+            DrawMultilineText((s32) screen->pairs[6][0].current + 0x1B, (s32) screen->pairs[6][1].current + 0x4B,
                 0x12, 0x15, 2, g_activeFrogRosterTable[frogId].bio, 0xBEA0FF);
         }
         break;
@@ -1365,10 +1365,10 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
 
     {
         f32 fc;
-        f32 fx = ctx->slots[8][1].current - 25.0f;
+        f32 fx = screen->slots[8][1].current - 25.0f;
         f32 fy;
-        fc = ctx->slots[8][2].current;
-        fy = ctx->slots[8][0].current - 15.0f;
+        fc = screen->slots[8][2].current;
+        fy = screen->slots[8][0].current - 15.0f;
 
         DrawQuadAtCorners(&g_throwResultCornerRectB, 1,
             -((7.0f * fc) - fy), -((6.0f * fc) - fx),

@@ -15,6 +15,6 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state);
 void SetSnakeLaunch(Actor *actor, f32 launchSpeed, f32 launchLift);
 void ResumeSnake(Actor *actor);
 void PauseSnake(Actor *actor);
-void *InitSnake(void *source, void *node, s32 eventIndex, f32 aimX, f32 aimZ);
+void *InitSnake(void *target, void *actor, s32 eventIndex, f32 aimX, f32 aimZ);
 
 #endif

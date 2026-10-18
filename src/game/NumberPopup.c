@@ -233,14 +233,14 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
  * @note Size: 0x210
  * @note Match: 100%
  *
- * Steps the sequence in `sub` (actor's extraData, kind 1) by `dt`. States 0
+ * Steps the sequence in `popup` (actor's extraData, kind 1) by `dt`. States 0
  * and 1 ease the actor's scale toward 1.2f (state 0) or
  * 0.8f (state 1) and swap to each other when the phase reaches
  * 0.3f; when the timer runs out they go to state 2 instead. State 2
  * counts the phase down, writing it into every entry's fade, and releases
  * the actor when it reaches 0.
  */
-void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub, f32 dt) {
+void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *popup, f32 dt) {
     s32 i;
     f32 scale;
     f32 current;
@@ -248,13 +248,13 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
     FadeSequenceEntry *entry;
     s32 n;
 
-    sub->timer -= dt;
-    switch (sub->state) {
+    popup->timer -= dt;
+    switch (popup->state) {
     case 0:
-        sub->timer -= dt;
-        if (sub->timer <= 0.0f) {
-            sub->state = 2;
-            sub->phase = 1.0f;
+        popup->timer -= dt;
+        if (popup->timer <= 0.0f) {
+            popup->state = 2;
+            popup->phase = 1.0f;
             return;
         }
         current = actor->scale.x;
@@ -263,17 +263,17 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
         actor->scale.z = scale;
         actor->scale.y = scale;
         actor->scale.x = scale;
-        sub->phase += dt;
-        if (sub->phase >= 0.3f) {
-            sub->state = 1;
-            sub->phase = 0.0f;
+        popup->phase += dt;
+        if (popup->phase >= 0.3f) {
+            popup->state = 1;
+            popup->phase = 0.0f;
         }
         break;
     case 1:
-        sub->timer -= dt;
-        if (sub->timer <= 0.0f) {
-            sub->state = 2;
-            sub->phase = 1.0f;
+        popup->timer -= dt;
+        if (popup->timer <= 0.0f) {
+            popup->state = 2;
+            popup->phase = 1.0f;
             return;
         }
         current = actor->scale.x;
@@ -282,19 +282,19 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
         actor->scale.z = scale;
         actor->scale.y = scale;
         actor->scale.x = scale;
-        sub->phase += dt;
-        if (sub->phase >= 0.3f) {
-            sub->state = 0;
-            sub->phase = 0.0f;
+        popup->phase += dt;
+        if (popup->phase >= 0.3f) {
+            popup->state = 0;
+            popup->phase = 0.0f;
         }
         break;
     case 2:
-        sub->phase -= dt;
-        if (sub->phase > 0.0f) {
-            entry = sub->entries;
-            n = sub->count;
+        popup->phase -= dt;
+        if (popup->phase > 0.0f) {
+            entry = popup->entries;
+            n = popup->count;
             for (i = 0; i < n; i++, entry++) {
-                entry->fade = sub->phase;
+                entry->fade = popup->phase;
             }
         } else {
             ReleaseActor(g_scene->actorPool, actor);

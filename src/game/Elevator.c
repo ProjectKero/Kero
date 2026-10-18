@@ -302,8 +302,8 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
  * Draw callback of an Elevator: binds its waiting face (texture0) in state
  * 0 and its busy face (texture1) otherwise. Always returns 1.
  */
-BOOL BindElevatorFace(Actor *ctx, void *item) {
-    ElevatorExtraData *slot = ctx->extraData;
+BOOL BindElevatorFace(Actor *node, void *item) {
+    ElevatorExtraData *slot = node->extraData;
 
     if (slot->state == 0) {
         BindTexture(slot->texture0);

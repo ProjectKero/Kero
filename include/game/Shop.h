@@ -11,7 +11,7 @@ void UpdateShopState(s32 elapsedFrames);
  * (ShopStateUpdate): `UpdateShopMenuGrid(g_shopState, arg)`,
  * where `arg` is UpdateShopState's own incoming parameter forwarded
  * unchanged (per-active-controller count). */
-void UpdateShopMenuGrid(struct ShopState *shop, s32 frames);
+void UpdateShopMenuGrid(struct ShopState *state, s32 catchUpFrames);
 
 /*
  * The Shop screen's (game state 5) second per-frame draw helper, called

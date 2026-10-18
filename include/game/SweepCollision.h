@@ -20,13 +20,13 @@ s32 ClipSegmentAgainstAabbPlanes(struct Actor *node, Vec *start, Vec *end);
 
 /* Tests the sweep in `ctx` against the skinned mesh records of the render slot
  * `node`, whose model is `model`. */
-s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobHeader *model);
+s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobHeader *entry);
 
 s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *vertices);
 
 /* Tests the sweep in `ctx` against the static mesh records of the render slot
  * `node`, whose model is `model`. */
-s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobHeader *model);
+s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobHeader *entry);
 
 s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target, Vec *hitPosOut, f32 threshold);
 s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal);
@@ -41,7 +41,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, struct SweepQueryContext *ctx, s32 can
 s32 ResolveSweepVsQuadFootprint(void *node, struct Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad);
 s32 FindNearestSteppableNodeY(void *self, Vec *pos, f32 *outValue, void **outNode, f32 radius);
 s32 ResolveActorSweepCollision(struct Actor *actor, Vec *dest, s32 canStepUp, f32 threshold, f32 yPad);
-s32 CollectAabbNodesAlongClippedSegment(SweepQuery *query, Actor *listHead, f32 *segA, f32 *segB);
+s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f32 *segA, f32 *segB);
 
 /* Whether the segment from `start` by `delta` crosses `plane` from its front;
  * the crossing point goes to `hit` unless that is NULL. */
@@ -49,7 +49,7 @@ s32 SegmentHitsPlane(Plane *plane, Vec *start, Vec *delta, Vec *hit);
 
 /* Whether the node's position, taken through `toLocal`, is within the node's
  * scaled shape radius of the box `box` (its minimum, then its maximum). */
-s32 TestPointWithinScaledRadiusOfAabb(Actor *node, Vec *box, Mtx44 toLocal);
+s32 TestPointWithinScaledRadiusOfAabb(Actor *actor, Vec *aabb, Mtx44 mtx);
 
 /* Whether the 8 world-space `corners` of a box touch the node's sphere shape. */
 s32 TestSphereVsOrientedBoxNode(Actor *node, Vec *corners);

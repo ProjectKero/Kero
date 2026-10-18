@@ -300,20 +300,20 @@ void OpWait(KeroFiber *dest, void *stackRaw) {
  * from the RGBA8 words stack[-3] and stack[-2], and duration stack[-1]
  * (SetScreenFadeOverlayThresholds); sets its flag 1 for a VISUAL fade.
  */
-void OpSetScreenFadeOverlayColors(KeroFiber *record, void *stackRaw) {
-    s32 *stack = (s32 *) stackRaw;
+void OpSetScreenFadeOverlayColors(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
-    s32 startWord = stack[-3];
+    s32 startWord = argStack[-3];
     PsPair scale = UnpackColor4f(&colorStart.c.r, (u8 *) &startWord, g_colorByteScale);
 
     {
-        s32 endWord = stack[-2];
+        s32 endWord = argStack[-2];
 
         UnpackColor4fK(&colorEnd.c.r, (u8 *) &endWord, scale);
     }
 
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, stack[-4], &colorStart.c, &colorEnd.c, *(f32 *) &stack[-1], 0.5f);
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, argStack[-4], &colorStart.c, &colorEnd.c, *(f32 *) &argStack[-1], 0.5f);
 
     if (g_screenFadeOverlay.kind == SCREEN_FADE_OVERLAY_KIND_VISUAL) {
         g_screenFadeOverlay.flags |= 1;

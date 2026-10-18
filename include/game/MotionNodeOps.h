@@ -24,7 +24,7 @@ struct Actor;
 
 /* The draw callback a fade installs on its target node: calls the
  * callback it replaced, then draws with the fade's alpha. Always returns 1. */
-BOOL FadeTargetDrawCallback(Actor *node, void *item);
+BOOL FadeTargetDrawCallback(Actor *root, void *arg);
 
 void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt);
 
@@ -45,15 +45,15 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
 
 void AddTextureKeyframe(Actor *actor);
 void SetTextureKeyframeFlags(Actor *actor, s32 flags);
-void StepTextureKeyframeMotion(Actor *node, MotionNodeState *state, f32 dt);
+void StepTextureKeyframeMotion(Actor *actor, MotionNodeState *motion, f32 dt);
 
 /* Appends one keyframe to the node's color track: `color` is held for
  * `duration` seconds after the previous ones. */
-void AppendColorKeyframe(Actor *node, u32 color, f32 duration);
+void AppendColorKeyframe(Actor *actor, u32 color, f32 duration);
 
 void ResetColorKeyframes(Actor *ctx);
-void SetActorModelFlags(Actor *ctx, s32 flag);
-void StepKeyframeTimerMotion(Actor *node, MotionNodeState *state, f32 dt);
+void SetActorModelFlags(Actor *ctx, s32 flags);
+void StepKeyframeTimerMotion(Actor *actor, MotionNodeState *motion, f32 dt);
 
 /* A draw-item list copied so a fade can change its colour. */
 extern DrawItemList g_drawItemListCopy;

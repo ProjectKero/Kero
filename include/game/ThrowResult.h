@@ -23,7 +23,7 @@ extern ThrowMarkerEntry g_throwMarkerDraws[8];
 
 void DrawAlphaBlendedOffsetQuad(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
-void DrawOffsetQuadWithScroll(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
+void DrawOffsetQuadWithScroll(void *arg, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
 void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth);
 
@@ -49,26 +49,26 @@ void DrawStackedPanel(void *screen, f32 *board, f32 boardW, f32 boardH, f32 dept
 
 s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt);
 
-void DrawAttractModeThrowMarkerBoard(struct ThrowResultScreen *board);
+void DrawAttractModeThrowMarkerBoard(struct ThrowResultScreen *screen);
 
-void TickThrowResultApproachValues(struct ThrowResultScreen *board, f32 dt);
+void TickThrowResultApproachValues(struct ThrowResultScreen *screen, f32 dt);
 
-void StartThrowResultScreen(struct ThrowResultScreen *board);
+void StartThrowResultScreen(struct ThrowResultScreen *screen);
 
-void OpenThrowResultFrogList(struct ThrowResultScreen *board);
+void OpenThrowResultFrogList(struct ThrowResultScreen *screen);
 
-void OpenThrowResultItemList(struct ThrowResultScreen *board);
+void OpenThrowResultItemList(struct ThrowResultScreen *screen);
 
 /* `screen` is not read; every caller passes its level's throw result screen. */
 void CopyPlayerCustomization(struct ThrowResultScreen *screen);
 
 /* `sub` is the throw-result screen record at ctx+0x808, see ResetThrowResultBoardLayout. */
-void InitThrowResultScreen(struct ThrowResultScreen *board);
+void InitThrowResultScreen(struct ThrowResultScreen *screen);
 
 /* The throw-result screen's layout reset for its later phase; `sub` is the
  * record at ctx+0x808 that StartThrowResultScreen and the ResetThrowResultLayoutPhase
  * functions set up. */
-void ResetThrowResultBoardLayout(struct ThrowResultScreen *board);
+void ResetThrowResultBoardLayout(struct ThrowResultScreen *screen);
 
 /* The pieces of the marker frames drawn through g_throwMarkerDraws; defined in
  * game/ThrowResult.c.

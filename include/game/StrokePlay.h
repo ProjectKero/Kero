@@ -19,9 +19,9 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt);
 
 void PickStrokePlayKinds(void);
 
-void ApplyStrokePlayAimInput(struct LevelData *level, SceneView *view, PadSlot *pad, f32 dt);
+void ApplyStrokePlayAimInput(struct LevelData *levelData, SceneView *view, PadSlot *pad, f32 dt);
 
-s32 AdvanceStrokePlayTurn(LevelData *level, PadSlot *pad, f32 dt);
+s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt);
 
 s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt);
 

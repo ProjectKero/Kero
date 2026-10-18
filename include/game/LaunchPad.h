@@ -6,7 +6,7 @@
 #include "game/Scene.h"
 
 void TickLaunchPad(Scene *scene, Actor *actor);
-void SetLaunchPadRange(struct Actor *cannon, f32 range);
+void SetLaunchPadRange(struct Actor *pad, f32 range);
 void AddLaunchPadPart(struct Actor *actor, struct Actor *part, f32 offset);
 Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch);
 

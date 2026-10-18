@@ -210,17 +210,17 @@ s32 GetFlyKind(Actor *actor) {
  * #19, "Fly"): stops the fly's buzz, hides it, runs its event 2, and restarts
  * its clock in state 2 so TickFly fades it out.
  */
-void EatFly(Actor *ctx) {
-    FlyExtraData *sub = ctx->extraData;
+void EatFly(Actor *fly) {
+    FlyExtraData *sub = fly->extraData;
     Actor *node = sub->emitter;
 
     if (node != NULL) {
         ReleaseActor(g_scene->actorPool, node);
         sub->emitter = NULL;
     }
-    ctx->flags |= ACTOR_FLAG_HIDDEN;
-    if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
-        StartKeroEvent(g_scene->vm, ctx->eventIndex, ctx, 2);
+    fly->flags |= ACTOR_FLAG_HIDDEN;
+    if (fly->flags & ACTOR_FLAG_HAS_EVENT) {
+        StartKeroEvent(g_scene->vm, fly->eventIndex, fly, 2);
     }
     sub->clock = 0.0f;
     sub->state = 2;
@@ -319,8 +319,8 @@ void TickFly(Scene *scene, Actor *actor) {
  * sets it hovering again (settled and state cleared), so it can catch a frog
  * again.
  */
-void ReleaseFly(void *ctx) {
-    FlyExtraData *sub = ((Actor *) ctx)->extraData;
+void ReleaseFly(Actor *fly) {
+    FlyExtraData *sub = fly->extraData;
     Actor *node = sub->emitter;
 
     if (node != NULL) {
@@ -328,8 +328,8 @@ void ReleaseFly(void *ctx) {
         sub->emitter = NULL;
     }
     /* pos = home, copied as two words and one */
-    *(U32Pair *) &((Actor *) ctx)->pos.x = *(U32Pair *) &sub->home.x;
-    *(u32 *) &((Actor *) ctx)->pos.z = *(u32 *) &sub->home.z;
+    *(U32Pair *) &fly->pos.x = *(U32Pair *) &sub->home.x;
+    *(u32 *) &fly->pos.z = *(u32 *) &sub->home.z;
     sub->settled = 0;
     sub->state = 0;
 }

@@ -43,7 +43,7 @@ void PointAimAt(Vec *target);
 
 void IncrementStickyErrorCounter(void);
 
-s32 GetLevelDataValue(s32 a, s32 b);
+s32 GetLevelDataValue(s32 kind, s32 player);
 
 void AddPlayerSlotFloatDelta(s32 index, f32 delta);
 
@@ -88,7 +88,7 @@ void SpawnLevelPlayer(struct LevelData *level, s32 playerIndex, LevelTransitionP
 
 void SetLevelSubState(s32 newState);
 
-s32 UpdateChampionCompletionPhase(struct LevelData *level, PadSlot *pad, f32 dt);
+s32 UpdateChampionCompletionPhase(struct LevelData *levelData, PadSlot *pad, f32 dt);
 
 s32 UpdateChampionResultsTransitionPhase(struct LevelData *level, PadSlot *pad, f32 dt);
 
@@ -108,7 +108,7 @@ void PickCourseKinds(void);
  * the scene view's camera mode, moves the view's eye goal along the aim line. */
 void AimLevelPlayerAlongDirection(struct LevelData *level, struct MotionSweep *sweep);
 
-void ApplyChampionAimInput(struct LevelData *level, SceneView *view, PadSlot *pad, f32 dt);
+void ApplyChampionAimInput(struct LevelData *levelData, SceneView *view, PadSlot *pad, f32 dt);
 
 s32 AdvanceChampionTurn(struct LevelData *level, PadSlot *pad, f32 dt);
 

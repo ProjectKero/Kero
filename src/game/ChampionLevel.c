@@ -2121,7 +2121,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * deltas are declared power, turn, pitch: that numbering gives retail's
  * float registers. The pitch and curve checks work on `delta` in place.
  */
-void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
+void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f32 dt) {
     f32 dist;
     f32 powerDelta;
     f32 turnDelta;
@@ -2129,7 +2129,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
     f32 curve;
     f32 maxPower;
     BOOL changed = FALSE;
-    LevelData *level = ctx_;
+    LevelData *level = levelData;
     u32 held;
     s32 buttons;
     Vec stick;
@@ -2140,7 +2140,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
     held = pad->held;
     buttons = held & 0xFF0FFFFF;
 
-    switch (level->playerStates[ctx_->activePlayer].controlScheme) {
+    switch (level->playerStates[levelData->activePlayer].controlScheme) {
     case 0:
         if (buttons & 0x40) {
             if (held & 0x100000) {
@@ -2196,17 +2196,17 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
 
     tilt = ComputeDistance3D(&stick.x);
     if (tilt > 0.0f) {
-        MotionSweep *shot = &ctx_->sweep;
+        MotionSweep *shot = &levelData->sweep;
         f32 rate;
         f32 power;
 
-        if (ctx_->aimCharge < 1.0f) {
-            ctx_->aimCharge = 2.0f * (0.25f * tilt * dt) + ctx_->aimCharge;
-            if (ctx_->aimCharge > 1.0f) {
-                ctx_->aimCharge = 1.0f;
+        if (levelData->aimCharge < 1.0f) {
+            levelData->aimCharge = 2.0f * (0.25f * tilt * dt) + levelData->aimCharge;
+            if (levelData->aimCharge > 1.0f) {
+                levelData->aimCharge = 1.0f;
             }
         }
-        rate = ctx_->aimCharge * dt;
+        rate = levelData->aimCharge * dt;
         maxPower = shot->maxSpeed;
         powerDelta = 2.0f * (0.5f * (rate * stick.z)) + (power = shot->speed);
         if (powerDelta >= maxPower) {
@@ -2228,7 +2228,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             changed = TRUE;
         }
     } else {
-        ctx_->aimCharge = 0.0f;
+        levelData->aimCharge = 0.0f;
     }
 
     if (buttons & 0xC) {
@@ -2242,7 +2242,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
         }
         if (0.0f != delta) {
             pitchDelta = delta;
-            delta += ctx_->sweep.angle;
+            delta += levelData->sweep.angle;
             if (delta < -1.4835298f || delta > -0.17453294f) {
                 pitchDelta = 0.0f;
             }
@@ -2251,23 +2251,23 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             }
         }
         if (buttons & 8) {
-            if (!(ctx_->aimKeysHeld & 1)) {
-                ctx_->aimKeysHeld |= 1;
+            if (!(levelData->aimKeysHeld & 1)) {
+                levelData->aimKeysHeld |= 1;
                 PlayUISound(0x12B);
             }
         } else {
-            ctx_->aimKeysHeld &= ~1;
+            levelData->aimKeysHeld &= ~1;
         }
         if (buttons & 4) {
-            if (!(ctx_->aimKeysHeld & 2)) {
-                ctx_->aimKeysHeld |= 2;
+            if (!(levelData->aimKeysHeld & 2)) {
+                levelData->aimKeysHeld |= 2;
                 PlayUISound(0x12B);
             }
         } else {
-            ctx_->aimKeysHeld &= ~2;
+            levelData->aimKeysHeld &= ~2;
         }
     } else {
-        ctx_->aimKeysHeld &= ~3;
+        levelData->aimKeysHeld &= ~3;
     }
 
     if (buttons & 3) {
@@ -2280,7 +2280,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            f32 limit = level->playerStates[ctx_->activePlayer].stats.aimCap;
+            f32 limit = level->playerStates[levelData->activePlayer].stats.aimCap;
             s32 activeItem;
             f32 newCurve;
 
@@ -2292,7 +2292,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             if (activeItem == 5) {
                 limit = 1.5f;
             }
-            curve = ctx_->sweep.sideAccel;
+            curve = levelData->sweep.sideAccel;
             newCurve = curve + delta;
             if (newCurve > limit) {
                 newCurve = limit;
@@ -2300,32 +2300,32 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
                 newCurve = -limit;
             }
             if (newCurve != curve) {
-                ctx_->sweep.sideAccel = newCurve;
+                levelData->sweep.sideAccel = newCurve;
                 changed = TRUE;
             }
         }
         if (buttons & 1) {
-            if (!(ctx_->aimKeysHeld & 4)) {
-                ctx_->aimKeysHeld |= 4;
+            if (!(levelData->aimKeysHeld & 4)) {
+                levelData->aimKeysHeld |= 4;
                 PlayUISound(0x12C);
             }
         } else {
-            ctx_->aimKeysHeld &= ~4;
+            levelData->aimKeysHeld &= ~4;
         }
         if (buttons & 2) {
-            if (!(ctx_->aimKeysHeld & 8)) {
-                ctx_->aimKeysHeld |= 8;
+            if (!(levelData->aimKeysHeld & 8)) {
+                levelData->aimKeysHeld |= 8;
                 PlayUISound(0x12C);
             }
         } else {
-            ctx_->aimKeysHeld &= ~8;
+            levelData->aimKeysHeld &= ~8;
         }
     } else {
-        ctx_->aimKeysHeld &= ~0xC;
+        levelData->aimKeysHeld &= ~0xC;
     }
 
     if (changed) {
-        MotionSweep trial = ctx_->sweep;
+        MotionSweep trial = levelData->sweep;
         AlignedMtx44 turn;
 
         trial.angle += pitchDelta;
@@ -2336,10 +2336,10 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             NormalizeVec3(&trial.anchor);
         }
         if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
-            ctx_->sweep = trial;
-            CollectSweepHits(&ctx_->sweep);
+            levelData->sweep = trial;
+            CollectSweepHits(&levelData->sweep);
             if (fabsf(turnDelta) > kFloatEpsilon) {
-                PlayerState *rec = &level->playerStates[ctx_->activePlayer];
+                PlayerState *rec = &level->playerStates[levelData->activePlayer];
                 Actor *actor = rec->frog;
 
                 actor->rot[2] = trial.anchor;
@@ -2347,7 +2347,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
                 NormalizeVec3(&actor->rot[0]);
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
-                if (!(ctx_->flags & 1)) {
+                if (!(levelData->flags & 1)) {
                     PlaceAimTurnChildActors(rec, actor, rec->catapult);
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
@@ -2382,8 +2382,8 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
                 }
             }
             if (view->status == 3) {
-                StartArcChaseCamera(view, &ctx_->sweep, 1);
-                SetArcChaseGoals(view, &ctx_->sweep);
+                StartArcChaseCamera(view, &levelData->sweep, 1);
+                SetArcChaseGoals(view, &levelData->sweep);
             }
         }
     }
@@ -3013,28 +3013,28 @@ static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
  * value, which never itself drives a sub-state transition (per
  * `UpdateLevelState`'s own dispatch rules).
  */
-s32 UpdateChampionCompletionPhase(LevelData *ctx, PadSlot *pad, f32 dt) {
+s32 UpdateChampionCompletionPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
 
-    if (ctx->phaseStep == 0) {
+    if (levelData->phaseStep == 0) {
         LevelData *level = g_levelData;
 
         level->finishOrder[level->finishedCount] = level->activePlayer;
         level->playerStates[level->activePlayer].finished = TRUE;
         level->finishedCount += 1;
-        ctx->field778 = 4;
-        SetTextBannerAnim(ctx->banner, 4, 0);
-        ctx->phaseTime = 0.0f;
-        ctx->phaseStep += 1;
-    } else if (ctx->phaseStep == 1) {
-        ctx->phaseTime += dt;
-        if (ctx->phaseTime >= 0.5f) {
+        levelData->field778 = 4;
+        SetTextBannerAnim(levelData->banner, 4, 0);
+        levelData->phaseTime = 0.0f;
+        levelData->phaseStep += 1;
+    } else if (levelData->phaseStep == 1) {
+        levelData->phaseTime += dt;
+        if (levelData->phaseTime >= 0.5f) {
             PlayUISound(0x174);
-            ctx->phaseStep += 1;
+            levelData->phaseStep += 1;
         }
     }
 
-    if (IsTextBannerFinished(ctx->banner) != 0) {
-        ctx->flags |= 0x10000000;
+    if (IsTextBannerFinished(levelData->banner) != 0) {
+        levelData->flags |= 0x10000000;
         return 0;
     }
     return -1;

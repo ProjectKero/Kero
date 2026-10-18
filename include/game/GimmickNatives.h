@@ -297,7 +297,7 @@ void InitTaskFromSpawnTemplate(void *task, struct EmitterTemplate *tmpl);
 void OpFindNthChildOfType(KeroFiber *dest, void *stackRaw);
 
 /* The `n`th (from 0) child of `parent` whose type is `type`, or NULL. */
-Actor *FindNthChildByTreeState(Actor *parent, s32 type, s32 n);
+Actor *FindNthChildByTreeState(Actor *parent, s32 type, s32 wantedIndex);
 
 void OpInitSpiderweb(KeroFiber *record, void *stack);
 void OpInitSpinSwitchConfig(KeroFiber *record, void *stack);

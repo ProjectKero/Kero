@@ -4,8 +4,8 @@
 #include <dolphin/types.h>
 
 void PreloadMusicTrack(s32 value);
-void PlayStreamTrackAsSe(s32 arg0);
-void PlayStreamTrackAsBgm(s32 arg0);
-void PlayStreamTrack(s32 arg0);
+void PlayStreamTrackAsSe(s32 track);
+void PlayStreamTrackAsBgm(s32 track);
+void PlayStreamTrack(s32 track);
 
 #endif

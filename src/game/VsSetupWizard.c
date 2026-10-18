@@ -2072,10 +2072,10 @@ static void BindSlotShapeTexture(s32 slotIndex) {
  * SAME wizard record, so multiple panels can be mid-crossfade at once during
  * a state transition.
  */
-void UpdateVsSetupState(s32 arg) {
+void UpdateVsSetupState(s32 elapsedFrames) {
     VsSetupWizard *w = g_vsSetupState;
 
-    UpdateVsSetupWizard(g_vsSetupState, arg);
+    UpdateVsSetupWizard(g_vsSetupState, elapsedFrames);
     if (g_frameUpdateSuspended == 0) {
         DrawVsSetupWizard(w);
     }

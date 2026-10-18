@@ -13,9 +13,9 @@ struct ParticleTask;
  * by the caller (a float strength) but never read. */
 s32 ShowGlowRingsAt(Vec *pos, f32 unused);
 
-void DrawGlowRings(SceneView *view, Actor *node, void *item);
-void DrawFadingTube(s32 row, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
-void DrawFadingRing(s32 row, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
+void DrawGlowRings(SceneView *view, Actor *node, void *rawItem);
+void DrawFadingTube(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
+void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
 s32 TickFadeOutCountdown(struct ParticleTask *base, f32 delta);
 
 #endif

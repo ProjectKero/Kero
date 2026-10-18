@@ -58,26 +58,26 @@ static inline void AllocShapeVertexBuffer(Actor *arg) {
  * NonMatching: retail loads the vertex sum's zero on its own; ours copies
  * it from the NULL stores' zero (3 words).
  */
-Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
-    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, arg, -1);
-    s32 kind = arg->type;
+Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
+    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, parent, -1);
+    s32 kind = parent->type;
     MotionNodeState *newExtra = (MotionNodeState *) actor->extraData;
 
     if (kind == 0xC) {
         u16 idx;
-        AnimBlendState *ctxExtra = arg->extraData;
+        AnimBlendState *ctxExtra = parent->extraData;
 
         ctxExtra->shapeChild = actor;
-        idx = arg->shapeIndex;
+        idx = parent->shapeIndex;
         ctxExtra->toShape = idx;
         ctxExtra->fromShape = idx;
         ctxExtra->weight = 0.0f;
         ctxExtra->vertexBuffer = NULL;
         ctxExtra->vertexStride = 0;
-        arg->flags |= ACTOR_FLAG_ANIM_BLEND;
+        parent->flags |= ACTOR_FLAG_ANIM_BLEND;
     } else {
-        arg->extraData = (u8 *) newExtra + 0x10;
-        arg->flags |= 0x84000000;
+        parent->extraData = (u8 *) newExtra + 0x10;
+        parent->flags |= 0x84000000;
     }
 
     newExtra->kind = MOTION_KIND_FRAMES;
@@ -93,7 +93,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
         u16 idx2;
 
         newExtra->u.frames.pause = constA;
-        idx2 = arg->shapeIndex;
+        idx2 = parent->shapeIndex;
         newExtra->u.frames.frame = newExtra->u.frames.nextFrame = idx2;
         newExtra->u.frames.vertexBuffer = NULL;
         newExtra->u.frames.vertexStride = 0;
@@ -111,7 +111,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
         }
     }
 
-    AllocShapeVertexBuffer(arg);
+    AllocShapeVertexBuffer(parent);
 
     return actor;
 }

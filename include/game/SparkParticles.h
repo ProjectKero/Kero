@@ -20,7 +20,7 @@ struct SparkPool;
  * passed g_levelData as a genuinely dead extra argument. */
 void StopSparkleBurst(void);
 
-s32 StartSparkleBurst(void *pos, s32 actor, f32 radius);
+s32 StartSparkleBurst(void *pos, s32 follow, f32 duration);
 s32 FadeSparkleBurstTail(void *self, struct TaskParticle *f);
 s32 TickSparkleBurst(struct ParticleTask *task, f32 dt);
 s32 StartSparkleGlow(void *actor, f32 duration);
@@ -31,7 +31,7 @@ s32 PullSparkleGlowParticles(void *unused, void *particle, f32 t);
 s32 TickSparkleGlow(struct ParticleTask *task, f32 dt);
 s32 StartSparkleFlash(Actor *actor);
 void DrawFadingParticleItem(SceneView *view, Actor *node, void *item);
-void DrawRingStrip(s32 row, s32 b, f32 c, f32 d, f32 e, f32 f);
+void DrawRingStrip(s32 rowIndex, s32 color, f32 outer, f32 inner, f32 height, f32 fade);
 s32 TickSparkleFlash(struct ParticleTask *task, f32 dt);
 void DrawParticleGlintQuads(struct SceneView *view, Actor *node, void *item);
 BOOL SpawnSpark(f32 *v);

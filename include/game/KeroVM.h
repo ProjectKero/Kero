@@ -121,7 +121,7 @@ void LoadKeroScripts(KeroVM *manager, u32 *scripts);
  * pointer; `c`/`d` are stored verbatim into the claimed slot and are
  * genuinely pointers at some real call sites, small int codes at
  * others - kept void* (cast at call sites that pass an int). */
-s32 StartKeroFiberAt(void *base, s32 b, void *c, void *d);
+s32 StartKeroFiberAt(void *owner, s32 pc, void *fiberArg0, void *fiberArg1);
 
 /* Starts the script of event `eventIndex` on a free record of `owner`, with
  * `arg0` and `arg1` as its arguments, and returns the record (NULL if the

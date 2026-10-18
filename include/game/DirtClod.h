@@ -14,8 +14,8 @@ struct TaskParticle;
 void DrawParticleBillboards(SceneView *view, Actor *node, void *item);
 void AddPerpendicularXZ3C(struct Actor *origin, Vec *point, Vec *out);
 void SetDirtClodDustColor(void *owner, struct TaskParticle *particle, f32 scale);
-s32 IsDirtClodDustDone(void *arg0);
-s32 StopDirtClodDust(void *arg0);
+s32 IsDirtClodDustDone(void *ctx);
+s32 StopDirtClodDust(void *ctx);
 s32 TickDirtClod(Scene *scene, Actor *actor);
 
 #endif

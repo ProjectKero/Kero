@@ -1049,10 +1049,10 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
  * ExitBottleCapState (BottleCapState). Same shape as
  * UpdatePicwickState/UpdateVsSetupState.
  */
-void UpdateBottleCapState(s32 arg) {
+void UpdateBottleCapState(s32 elapsedFrames) {
     BottleCapGallery *state = g_bottleCapState;
 
-    StepBottleCapGallery(g_bottleCapState, arg);
+    StepBottleCapGallery(g_bottleCapState, elapsedFrames);
     if (g_frameUpdateSuspended == 0) {
         UpdateBottleCapGallery(state);
     }

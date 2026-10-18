@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SeedPreviewTransitionParams(s32 a);
+void SeedPreviewTransitionParams(s32 mode);
 
 #endif

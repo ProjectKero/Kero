@@ -190,33 +190,33 @@ void SetPoolNodeReleaseHook(PoolNodeReleaseFunc hook) {
  * UnpoolActor/PoolActor's owner/sibling/child-list one. The entire body
  * is skipped if `node`'s own +8 field (its child-list head, per
  * UnpoolActor/PoolActor) is non-NULL - a node with children isn't
- * released. `pool` must be declared at function scope (before `n`,
+ * released. `pool` must be declared at function scope (before `node`,
  * uninitialized, assigned later) to get retail's r30/r31 register assignment
  * - a locally-scoped declaration at its first use compiles with the two
  * swapped.
  */
-void ReleaseActor(ActorPool *actorPool, Actor *n) {
+void ReleaseActor(ActorPool *actorPool, Actor *node) {
     ActorPool *pool;
 
-    if (n->child != NULL) {
+    if (node->child != NULL) {
         return;
     }
 
-    UnpoolActor(n);
-    if (n->type != ACTOR_TYPE_NONE) {
-        pool = n->poolBackLink;
+    UnpoolActor(node);
+    if (node->type != ACTOR_TYPE_NONE) {
+        pool = node->poolBackLink;
 
         if (g_poolNodeReleaseHook != NULL) {
-            g_poolNodeReleaseHook(n);
+            g_poolNodeReleaseHook(node);
         }
-        if (n->extraData != NULL) {
-            if ((n->flags & 0x80000000) == 0) {
-                Z_Free(n->extraData);
-                n->extraData = NULL;
+        if (node->extraData != NULL) {
+            if ((node->flags & 0x80000000) == 0) {
+                Z_Free(node->extraData);
+                node->extraData = NULL;
             }
         }
-        n->type = ACTOR_TYPE_NONE;
-        n->listNext = pool->freeList;
-        pool->freeList = n;
+        node->type = ACTOR_TYPE_NONE;
+        node->listNext = pool->freeList;
+        pool->freeList = node;
     }
 }

@@ -12,8 +12,8 @@ void ComputeTriangleNormal(Vec *outNormal, Vec *v0, Vec *v1, Vec *v2);
  * p0,p1,p2. */
 void ComputeTriangleCross(Vec *dst, Vec *p0, Vec *p1, Vec *p2);
 
-f32 ComputeNormalizedXZDelta(Vec *dst, Vec *a, Vec *b);
-f32 ComputeNormalizedDelta(Vec *out, Vec *a, Vec *b);
+f32 ComputeNormalizedXZDelta(Vec *dir, Vec *from, Vec *to);
+f32 ComputeNormalizedDelta(Vec *dir, Vec *a, Vec *b);
 f32 NormalizeVec3Into(Vec *dest, Vec *src);
 
 /* Scales the 3-float vector `v` to unit length (unless it is shorter than

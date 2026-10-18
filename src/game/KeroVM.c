@@ -1129,38 +1129,38 @@ KeroVM *AllocKeroVM(s32 count) {
  * slots, stops every fiber, and resets the widget rects (rect 0 to
  * {0x40, 0x140, 0x1A, 4}) and onWidgetOpen.
  */
-void ResetKeroVM(KeroVM *manager) {
+void ResetKeroVM(KeroVM *vm) {
     s32 i;
 
-    if (manager->scripts != NULL) {
-        Z_Free(manager->scripts);
+    if (vm->scripts != NULL) {
+        Z_Free(vm->scripts);
     }
-    manager->widgetActive = 0;
-    manager->scripts = NULL;
-    manager->codes = NULL;
-    manager->resources = NULL;
-    manager->entryOffsets = NULL;
-    manager->entryCount = 0;
+    vm->widgetActive = 0;
+    vm->scripts = NULL;
+    vm->codes = NULL;
+    vm->resources = NULL;
+    vm->entryOffsets = NULL;
+    vm->entryCount = 0;
 
     {
         for (i = 0; i < 4; i++) {
-            if (manager->widgets[i] != NULL) {
-                manager->widgets[i] = NULL;
+            if (vm->widgets[i] != NULL) {
+                vm->widgets[i] = NULL;
             }
         }
     }
 
-    for (i = 0; i < manager->fiberCount; i++) {
-        manager->fibers[i].code = NULL;
+    for (i = 0; i < vm->fiberCount; i++) {
+        vm->fibers[i].code = NULL;
     }
 
-    memset(manager->widgetRects, 0, sizeof(manager->widgetRects));
-    manager->widgetRectIndex = 0;
-    manager->widgetRects[0].x = 0x40;
-    manager->widgetRects[0].y = 0x140;
-    manager->widgetRects[0].cols = 0x1A;
-    manager->widgetRects[0].rows = 4;
-    manager->onWidgetOpen = NULL;
+    memset(vm->widgetRects, 0, sizeof(vm->widgetRects));
+    vm->widgetRectIndex = 0;
+    vm->widgetRects[0].x = 0x40;
+    vm->widgetRects[0].y = 0x140;
+    vm->widgetRects[0].cols = 0x1A;
+    vm->widgetRects[0].rows = 4;
+    vm->onWidgetOpen = NULL;
 }
 
 /**

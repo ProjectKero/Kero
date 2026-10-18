@@ -1791,7 +1791,7 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * float registers, the pitch test adds the angle onto `delta` in place, and
  * the camera distances are passed straight to ScaleAddVec.
  */
-void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
+void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f32 dt) {
     s32 padBits;
     BOOL anyDelta = FALSE;
     f32 powerDelta;
@@ -1816,29 +1816,29 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
         if (mag > 0.0f) {
             f32 scaledCharge;
 
-            if (ctx_->aimCharge < 1.0f) {
-                ctx_->aimCharge += (2.0f * (0.25f * mag * dt));
-                if (ctx_->aimCharge > 1.0f) {
-                    ctx_->aimCharge = 1.0f;
+            if (levelData->aimCharge < 1.0f) {
+                levelData->aimCharge += (2.0f * (0.25f * mag * dt));
+                if (levelData->aimCharge > 1.0f) {
+                    levelData->aimCharge = 1.0f;
                 }
             }
 
-            scaledCharge = ctx_->aimCharge * dt;
-            powerDelta = (2.0f * (0.5f * (scaledCharge * stick[2]))) + ctx_->sweep.speed;
+            scaledCharge = levelData->aimCharge * dt;
+            powerDelta = (2.0f * (0.5f * (scaledCharge * stick[2]))) + levelData->sweep.speed;
 
-            if (powerDelta >= ctx_->sweep.maxSpeed) {
-                if (ctx_->sweep.speed <= ctx_->sweep.maxSpeed) {
-                    ctx_->sweep.speed = ctx_->sweep.maxSpeed;
+            if (powerDelta >= levelData->sweep.maxSpeed) {
+                if (levelData->sweep.speed <= levelData->sweep.maxSpeed) {
+                    levelData->sweep.speed = levelData->sweep.maxSpeed;
                     powerDelta = 0.0f;
-                } else if (powerDelta >= ctx_->sweep.speed) {
+                } else if (powerDelta >= levelData->sweep.speed) {
                     powerDelta = 0.0f;
                 } else {
-                    powerDelta -= ctx_->sweep.speed;
+                    powerDelta -= levelData->sweep.speed;
                 }
             } else if (powerDelta < 1.0f) {
-                powerDelta = 1.0f - ctx_->sweep.speed;
+                powerDelta = 1.0f - levelData->sweep.speed;
             } else {
-                powerDelta -= ctx_->sweep.speed;
+                powerDelta -= levelData->sweep.speed;
             }
 
             stickDelta = 2.0f * (PI_F * (scaledCharge * stick[0]) / 8.0f);
@@ -1847,7 +1847,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
                 anyDelta = TRUE;
             }
         } else {
-            ctx_->aimCharge = 0.0f;
+            levelData->aimCharge = 0.0f;
         }
     }
 
@@ -1862,7 +1862,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
         }
         if (0.0f != delta) {
             angleDelta = delta;
-            delta += ctx_->sweep.angle;
+            delta += levelData->sweep.angle;
             if (delta < -DEG_TO_RAD(85.0f) || delta > -0.17453294f) {
                 angleDelta = 0.0f;
             }
@@ -1888,7 +1888,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            cap = ctx_->playerStates[ctx_->activePlayer].stats.aimCap;
+            cap = levelData->playerStates[levelData->activePlayer].stats.aimCap;
 
             if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
                 activeItemId = -1;
@@ -1899,7 +1899,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
                 cap = 1.5f;
             }
 
-            cur = ctx_->sweep.sideAccel;
+            cur = levelData->sweep.sideAccel;
             next = cur + delta;
             if (next > cap) {
                 next = cap;
@@ -1907,7 +1907,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
                 next = -cap;
             }
             if (next != cur) {
-                ctx_->sweep.sideAccel = next;
+                levelData->sweep.sideAccel = next;
                 anyDelta = TRUE;
             }
         }
@@ -1920,7 +1920,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
     {
         /* Trial copy of the shot setup (ctx_->sweep), modified below and
          * committed only if the trace over it succeeds. */
-        MotionSweep trial = ctx_->sweep;
+        MotionSweep trial = levelData->sweep;
         AlignedMtx44 turn;
 
         trial.angle += angleDelta;
@@ -1932,11 +1932,11 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
         }
 
         if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
-            ctx_->sweep = trial;
-            CollectSweepHits(&ctx_->sweep);
+            levelData->sweep = trial;
+            CollectSweepHits(&levelData->sweep);
 
             if (fabsf(stickDelta) > kFloatEpsilon) {
-                PlayerState *rec = &ctx_->playerStates[ctx_->activePlayer];
+                PlayerState *rec = &levelData->playerStates[levelData->activePlayer];
                 Actor *actor = rec->frog;
 
                 actor->rot[2] = trial.anchor;
@@ -1945,7 +1945,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
 
-                if (!(ctx_->flags & 1)) {
+                if (!(levelData->flags & 1)) {
                     PlaceAimTurnChildActors(rec, actor, rec->catapult);
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
@@ -1978,8 +1978,8 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
                 }
             }
             if (view->status == 3) {
-                StartArcChaseCamera(view, &ctx_->sweep, 1);
-                SetArcChaseGoals(view, &ctx_->sweep);
+                StartArcChaseCamera(view, &levelData->sweep, 1);
+                SetArcChaseGoals(view, &levelData->sweep);
             }
         }
     }

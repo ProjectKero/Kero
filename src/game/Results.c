@@ -913,8 +913,7 @@ s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * Results phase 2: fades the screen out and leaves the results state: back to
  * the front end after exit reasons 2, 4 and 5, to the world hub otherwise.
  */
-s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
-    ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
+s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 
     if (ctx->phaseStep == 0) {
         ctx->phaseStep = 1;
@@ -1236,8 +1235,7 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * and store the answered item in `winner` before moving to step 6. Once past
  * step 2 with a winner chosen, it flags the screen as finished (flags bit 8).
  */
-s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
-    ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
+s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     s32 i; /* the loop index below, and where the popup answer lands */
 
     switch (ctx->phaseStep) {

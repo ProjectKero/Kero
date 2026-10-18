@@ -12,7 +12,7 @@
 
 void SetBlizzardMonsterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
 
-void AddBlizzardMonsterLaunch(Actor *actor, f32 b, f32 c, f32 d, f32 e);
+void AddBlizzardMonsterLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angleDeg);
 
 void SetParticleRotateHook(Actor *node, s32 index);
 

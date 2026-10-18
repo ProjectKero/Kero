@@ -209,7 +209,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
  * @note Size: 0xB8
  * @note Match: 100%
  *
- * Initializes `ctx`'s own +0x14/+0x16 fields, registers it via
+ * Initializes `actor`'s own +0x14/+0x16 fields, registers it via
  * PoolActor(g_scene->poolNodeListHead, ctx), then allocates a
  * RenderSlotExtraData (game/RenderSlotExtraData.h) via AllocExtraBuffer(ctx,
  * 0x180, 0) and fills in its 5 confirmed fields: a default scale
@@ -219,15 +219,15 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
  * non-NULL) the vertex buffer from AllocShapeVertexBuffer(link). Finishes with
  * SwitchAnimChannel(ctx, 0).
  */
-void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
+void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
     RenderSlotExtraData *extraData;
     f32 scale;
 
-    ctx->shapeIndex = 0;
-    ctx->type = ACTOR_TYPE_RENDER_SLOT;
-    PoolActor(g_scene->poolNodeListHead, ctx);
+    actor->shapeIndex = 0;
+    actor->type = ACTOR_TYPE_RENDER_SLOT;
+    PoolActor(g_scene->poolNodeListHead, actor);
 
-    extraData = (RenderSlotExtraData *) AllocExtraBuffer(ctx, 0x180, 0);
+    extraData = (RenderSlotExtraData *) AllocExtraBuffer(actor, 0x180, 0);
     scale = 1.0f;
     extraData->scale = scale;
     extraData->pendingAnim = -1;
@@ -238,7 +238,7 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
     if (link != NULL) {
         extraData->vertexBuffer = AllocShapeVertexBuffer(link);
     }
-    SwitchAnimChannel(ctx, 0);
+    SwitchAnimChannel(actor, 0);
 }
 
 /**
