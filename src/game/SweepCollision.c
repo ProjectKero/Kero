@@ -1576,10 +1576,17 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  * isn't otherwise read by this driver, an apparent dead/vestigial call at
  * this particular site (see that file's own comment). */
 
+/* Artificial register-allocator perturbation: a one-context wrapper around the
+ * list-node cast in the loop below. The permuter's best output had this shape;
+ * it has no retail basis. */
+static inline Actor *inline_fn(void *arg0) {
+    return (Actor *) arg0;
+}
+
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 98.33% (fuzzy) 78 (objcmp) 78 (rawdiff)
+ * @note Match: 98.53% (fuzzy) 68 (objcmp) 68 (rawdiff)
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
  * octree ONCE for every node overlapping `actor`'s own AABB (`actor`'s position
@@ -1712,7 +1719,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
     SubVec(&sweep.delta0, dest, &actor->pos);
 
     for (; list != NULL; list = ((Actor *) list)->listNext) {
-        Actor *node = (Actor *) list;
+        Actor *node = inline_fn(list);
         u32 flags = node->flags;
 
         /* `and.`+`bne` branches to the loop's advance-to-next-node tail when
