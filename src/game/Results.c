@@ -954,8 +954,8 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  */
 s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     s32 p;
-    u8 *new_var2;
-    s32 new_var;
+    u8 *digits;
+    s32 whole;
 
     if (ctx->phaseStep == 0) {
         ctx->flags = (ctx->flags & ~1) | 2;
@@ -967,13 +967,13 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
             s32 d;
 
             WriteScoreDigits(ctx->bonusDigits[p], g_levelTransitionParams.time[p]);
-            new_var2 = ctx->bonusDigits[p];
-            ctx->prevBonusDigits[p][0] = new_var2[0];
+            digits = ctx->bonusDigits[p];
+            ctx->prevBonusDigits[p][0] = digits[0];
             for (d = 0; d < 6; d++) {
                 ctx->tally[p][d].roll = 0.0f;
                 ctx->tally[p][d].next = ctx->tally[p][d].cur = 0xFF;
-                ctx->tally[p][d].from = new_var2[d];
-                ctx->tally[p][d].to = new_var2[d];
+                ctx->tally[p][d].from = digits[d];
+                ctx->tally[p][d].to = digits[d];
             }
         }
         ctx->sfxEmitter = SpawnSfxEmitterActor(0x18F, ctx->characterParts[0][0], 100.0f);
@@ -1014,11 +1014,10 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
 
             if (digit->from != 0xFF) {
                 f32 sweep = 10.0f * progress;
-                s32 whole = sweep;
 
-                new_var = whole;
-                digit->roll = sweep - new_var;
-                digit->cur = digit->from + new_var;
+                whole = sweep;
+                digit->roll = sweep - whole;
+                digit->cur = digit->from + whole;
                 if (digit->cur > 9) {
                     digit->cur -= 10;
                 }
