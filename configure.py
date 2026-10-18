@@ -1046,8 +1046,6 @@ config.libs = [
             Object(Matching, "game/UpdateSceneViewIdle.c"),
             Object(Matching, "game/OverlayFade.c"),
             Object(Matching, "game/HolePreviewStateCluster.c"),
-            Object(Matching, "game/FadeMusicStreamVolume.c"),
-            Object(Matching, "game/UpdateAmbientSoundChannelAndMusicStream.c"),
             Object(Matching, "game/PlayUISound.c"),
             Object(Matching, "game/SoundMode.c"),
             Object(Matching, "game/InitMusicStream.c"),

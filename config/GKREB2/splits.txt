@@ -1054,15 +1054,9 @@ game/SfxVoiceControls.c:
 	.text       start:0x800CB970 end:0x800CBA54
 
 game/AmbientSoundChannel.c:
-	.text       start:0x800CBA54 end:0x800CBC24
+	.text       start:0x800CBA54 end:0x800CBD38
 	.bss        start:0x80269950 end:0x80269990
 	.sbss       start:0x8029C1B0 end:0x8029C1B8
-
-game/FadeMusicStreamVolume.c:
-	.text       start:0x800CBC24 end:0x800CBC44
-
-game/UpdateAmbientSoundChannelAndMusicStream.c:
-	.text       start:0x800CBC44 end:0x800CBD38
 
 game/ActorInitValueSecondHopTargets.c:
 	.text       start:0x800CBD38 end:0x800CBDD4
