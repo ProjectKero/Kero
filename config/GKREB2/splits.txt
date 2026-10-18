@@ -2021,20 +2021,8 @@ game/TexObjCache.c:
 	.text       start:0x8012D7E0 end:0x8012DD0C
 	.sdata2     start:0x8029FDA8 end:0x8029FDB8
 
-game/DrawDepthSortedDrawList.c:
-	.text       start:0x8012DD0C end:0x8012DD44
-
-game/DrawDepthSortedDraws.c:
-	.text       start:0x8012DD44 end:0x8012DFA8
-
 game/DepthSortedDrawList.c:
-	.text       start:0x8012DFA8 end:0x8012E4DC
-
-game/ClearDepthSortedDrawList.c:
-	.text       start:0x8012E4DC end:0x8012E504
-
-game/AllocDepthSortedDrawList.c:
-	.text       start:0x8012E504 end:0x8012E548
+	.text       start:0x8012DD0C end:0x8012E548
 
 game/DvdReadMode.c:
 	.text       start:0x8012E548 end:0x8012E55C
