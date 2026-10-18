@@ -1917,7 +1917,7 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 97.03% (fuzzy) 67 (objcmp) 67 (rawdiff)
+ * @note Match: 97.99% (fuzzy) 47 (objcmp) 47 (rawdiff)
  *
  * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
  * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
@@ -1941,7 +1941,9 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
     Vec quad[8];
     AlignedMtx44 scratch;
     Vec *p = pos;
+    f32 *zPtr;
     f32 radiusSq;
+    f32 radiusCopy;
     Vec *cur;
     s32 i;
 
@@ -1949,6 +1951,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
     if (kCapBandSlack + p->y > quad[0].y || p->y + yPad < quad[4].y) {
         return 0;
     }
+    zPtr = &p->z;
     radiusSq = radius * radius;
     cur = quad;
     for (i = 0; i < 4; i++, cur++) {
@@ -1999,8 +2002,13 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
                 return 1;
             }
         } else if (proj > distSq) {
-            dX = p->x - next->x;
-            dZ = p->z - next->z;
+            /* Artificial register-allocator perturbation: a no-op block around the
+             * dZ read through zPtr. The permuter's best output had this shape; it
+             * has no retail basis. */
+            if (1) {
+                dX = p->x - next->x;
+                dZ = *zPtr - next->z;
+            }
             goto corner;
         } else {
             f32 invLen = FastInvSqrt(distSq);
@@ -2013,7 +2021,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
 
                 *outT = (projRef - radius) / (projRef - dist);
                 p->x += nX * (radius - dist);
-                p->z += nZ * (radius - dist);
+                p->z += nZ * ((radiusCopy = radius) - dist);
                 return 1;
             }
         }
