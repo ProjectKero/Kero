@@ -1427,7 +1427,7 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  * The remap loop is written out once per category.
  *
  * Case bodies are in jump-table order (1,2,3,4,5,6,0x1A,0x1B,0x1C,0xB,
- * 0x1D,0x1E). `param` is u32; case 0xB masks it with 0xFFFF. The alpha
+ * 0x1D,0x1E). `param` is u32; case 0xB compares it as a u16. The alpha
  * cases compare `entry[k]`. The remap loops start with
  * `for (i = rascMask = 0; ...)`, which gives a counted ctr loop.
  *
@@ -1626,7 +1626,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
 
     case SLOT_OPTION_TEX_COORD:
-        if (stage->texCoord != (param & 0xFFFF)) {
+        if ((u16) stage->texCoord != (u16) param) {
             stage->texCoord = param;
             stage->dirty |= 0x10;
             rs->tevStageDirtyMask |= chanMask;
