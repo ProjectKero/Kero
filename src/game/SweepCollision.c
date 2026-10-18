@@ -1284,7 +1284,7 @@ s32 TestSphereVsOrientedBoxNode(Actor *node, Vec *corners) {
  * @note Match: 100%
  *
  * `actor`'s shape's radius, scaled by `actor->scale.x`, is the test radius.
- * Computes a world position via `TransformPoint(&pos, actor+0x38, mtx)` (`mtx` forwarded
+ * Computes a world position via `TransformPoint(&pos, &actor->pos, mtx)` (`mtx` forwarded
  * straight through - dead here otherwise, per DrawItemListSetup.c/
  * RenderSlotItems.c's confirmed 3-arg TransformPoint signature), then for
  * each of pos.x/y/z clamps against `aabb`'s min corner (+0x0/+0x4/+0x8) and
@@ -1846,19 +1846,18 @@ s32 ResolveActorSweepCollision(void *self, Vec *otherRec, s32 canStepUp, f32 thr
  * `self` is unused: the caller (SettleYOnGround) passes its own first
  * argument through.
  */
-s32 FindNearestSteppableNodeY(void *self, void *point, f32 *outValue, void **outNode, f32 radius) {
-    f32 *pos = (f32 *) point;
+s32 FindNearestSteppableNodeY(void *self, Vec *pos, f32 *outValue, void **outNode, f32 radius) {
     f32 box[2][3];
     void *list;
     f32 best;
     f32 bestValue;
 
-    box[0][0] = pos[0] - radius;
-    box[0][1] = (pos[1] - radius) - kSteppableQueryPadY;
-    box[0][2] = pos[2] - radius;
-    box[1][0] = pos[0] + radius;
-    box[1][1] = kSteppableQueryPadY + (pos[1] + radius);
-    box[1][2] = pos[2] + radius;
+    box[0][0] = pos->x - radius;
+    box[0][1] = (pos->y - radius) - kSteppableQueryPadY;
+    box[0][2] = pos->z - radius;
+    box[1][0] = pos->x + radius;
+    box[1][1] = kSteppableQueryPadY + (pos->y + radius);
+    box[1][2] = pos->z + radius;
 
     list = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 0x104);
     if (list == NULL) {
@@ -1896,11 +1895,11 @@ s32 FindNearestSteppableNodeY(void *self, void *point, f32 *outValue, void **out
              * compare (`lwz`+`cmpwi`), not a floating-point `>= 0.0f`
              * (`fcmpo`) - reinterpret each value's stack/memory word as
              * `s32` directly, matching the real cheaper-than-FPU idiom. */
-            if ((*(s32 *) &value < 0 && *(s32 *) &pos[1] < 0) ||
-                (*(s32 *) &value >= 0 && *(s32 *) &pos[1] >= 0)) {
-                d = fabsf(fabsf(pos[1]) - fabsf(value));
+            if ((*(s32 *) &value < 0 && *(s32 *) &pos->y < 0) ||
+                (*(s32 *) &value >= 0 && *(s32 *) &pos->y >= 0)) {
+                d = fabsf(fabsf(pos->y) - fabsf(value));
             } else {
-                d = fabsf(fabsf(pos[1]) + fabsf(value));
+                d = fabsf(fabsf(pos->y) + fabsf(value));
             }
 
             if (d < best) {

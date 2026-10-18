@@ -153,10 +153,10 @@ void ResolveNodeAabb(Actor *node, Vec *outMin, Vec *outMax) {
  * Classifies `node`'s world-space box (built with view's +0xD0 matrix)
  * against `planeCount` planes, as ClassifyAabbCorners (inlined here).
  */
-s32 ClassifyNodeWorldAabbCorners(void *view, void *node, s32 planeCount, Plane *planes) {
+s32 ClassifyNodeWorldAabbCorners(SceneView *view, void *node, s32 planeCount, Plane *planes) {
     Vec corners[8];
 
-    BuildNodeWorldAabbCorners(corners, node, (u8 *) view + 0xD0);
+    BuildNodeWorldAabbCorners(corners, node, view->modelMtx.m);
     return ClassifyAabbCorners(corners, planeCount, planes);
 }
 #pragma inline_depth reset

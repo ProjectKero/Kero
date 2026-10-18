@@ -2628,7 +2628,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, void *stack) {
  */
 void OpProjectActorDecal(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ProjectActorDecal((void *) g_scene->octree, (void *) stack[-2], *(f32 *) &stack[-1]);
+    ProjectActorDecal(g_scene->octree, (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

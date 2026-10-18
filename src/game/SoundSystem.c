@@ -600,20 +600,20 @@ void RemoveSfxEmitter(SND_EMITTER *emitter) {
  * own body - a live-through passthrough) plus those 2 locals, `maxVolume` masked
  * to a byte, and a literal 0 into the still-unclaimed sndUpdateEmitter.
  */
-void UpdateSoundEmitter(void *emitter, f32 *vecA, f32 *vecB, u32 maxVolume) {
+void UpdateSoundEmitter(SND_EMITTER *emitter, f32 *pos, f32 *velocity, u32 maxVolume) {
     f32 localA[3];
     f32 localB[3];
     u8 clean = maxVolume;
 
-    localA[0] = vecA[0];
-    localA[1] = -vecA[1];
-    localA[2] = vecA[2];
+    localA[0] = pos[0];
+    localA[1] = -pos[1];
+    localA[2] = pos[2];
 
-    localB[0] = vecB[0];
-    localB[1] = -vecB[1];
-    localB[2] = vecB[2];
+    localB[0] = velocity[0];
+    localB[1] = -velocity[1];
+    localB[2] = velocity[2];
 
-    sndUpdateEmitter((SND_EMITTER *) emitter, (SND_FVECTOR *) localA, (SND_FVECTOR *) localB, clean, NULL);
+    sndUpdateEmitter(emitter, (SND_FVECTOR *) localA, (SND_FVECTOR *) localB, clean, NULL);
 }
 
 /**

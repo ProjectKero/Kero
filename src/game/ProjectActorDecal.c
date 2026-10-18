@@ -73,16 +73,14 @@ f32 g_markerDecalCorners[20] = {
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).
  */
-s32 ProjectActorDecal(void *octree, void *actor, f32 radius) {
-    OctreeRoot *a0 = (OctreeRoot *) octree;
-    Actor *a1 = (Actor *) actor;
-    s32 count = a0->decalCount;
+s32 ProjectActorDecal(OctreeRoot *octree, Actor *actor, f32 radius) {
+    s32 count = octree->decalCount;
 
     if (count < 0x40) {
-        ShapeTable *table = a0->shapeTable;
-        u16 idx = a1->shapeIndex;
+        ShapeTable *table = octree->shapeTable;
+        u16 idx = actor->shapeIndex;
         ShapeRecord *entry = table->entries[idx].shape;
-        OctreeDecal *ctx = &a0->decals[count];
+        OctreeDecal *ctx = &octree->decals[count];
 
         ctx->textureId = entry->firstPrimitive.textureId;
         ctx->vertices = CreateIndexedElementArray(4, 0x200, 0x100);
@@ -93,7 +91,7 @@ s32 ProjectActorDecal(void *octree, void *actor, f32 radius) {
             {
                 register f32 *corners = g_markerDecalCorners;
                 register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
-                register f32 *pQuery = (f32 *) a1;
+                register f32 *pQuery = (f32 *) actor;
                 /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
                 ASM {
@@ -143,13 +141,13 @@ s32 ProjectActorDecal(void *octree, void *actor, f32 radius) {
 
             if ((s32) ctx->vertices->count > 0) {
                 SealIndexedElementArray(ctx->vertices, TRUE);
-                ctx->pos.x = a1->pos.x;
-                ctx->pos.y = a1->pos.y;
-                ctx->pos.z = a1->pos.z;
+                ctx->pos.x = actor->pos.x;
+                ctx->pos.y = actor->pos.y;
+                ctx->pos.z = actor->pos.z;
                 ctx->node = actor;
                 ctx->radius = radius;
-                a1->flags |= 0x40;
-                a0->decalCount++;
+                actor->flags |= 0x40;
+                octree->decalCount++;
                 return 1;
             }
 

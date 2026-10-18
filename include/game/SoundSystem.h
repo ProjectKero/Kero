@@ -26,7 +26,7 @@ bool SetSfxVoiceSurroundPanning(SND_VOICEID vid, s32 surroundPanning);
 bool SetSfxVoicePanning(SND_VOICEID vid, s32 panning);
 bool SetSfxVoiceVolume(SND_VOICEID vid, s32 volume);
 BOOL IsSfxEmitterActive(SND_EMITTER *em);
-void UpdateSoundEmitter(void *emitter, f32 *vecA, f32 *vecB, u32 maxVolume);
+void UpdateSoundEmitter(SND_EMITTER *emitter, f32 *pos, f32 *velocity, u32 maxVolume);
 void RemoveSfxEmitter(SND_EMITTER *emitter);
 
 

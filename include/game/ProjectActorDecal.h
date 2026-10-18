@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-s32 ProjectActorDecal(void *octree, void *actor, f32 radius);
+struct OctreeRoot;
+struct Actor;
+s32 ProjectActorDecal(struct OctreeRoot *octree, struct Actor *actor, f32 radius);
 
 #endif

@@ -685,30 +685,30 @@ s32 AreTeleporterFollowerParticlesDone(void *ctx) {
  * subtract a shared `0.2f * MTRandomFloat()` jitter term from the first 3
  * thresholds. No caller found yet.
  */
-void SetSplashParticleFade(void *actor, void *particle, f32 rate) {
-    FrogTeleporterExtraData *sub = ((Actor *) actor)->extraData;
+void SetSplashParticleFade(Actor *actor, TaskParticle *particle, f32 rate) {
+    FrogTeleporterExtraData *sub = actor->extraData;
     f32 jitter = 0.2f * MTRandomFloat();
 
     if (sub->state.courseGroup == 1) {
-        ((TaskParticle *) particle)->color[0] = 1.0f - jitter;
-        ((TaskParticle *) particle)->colorStep[0] = 0.0f;
-        ((TaskParticle *) particle)->color[1] = 0.95f - jitter;
-        ((TaskParticle *) particle)->colorStep[1] = 0.0f;
-        ((TaskParticle *) particle)->color[2] = 0.85f - jitter;
-        ((TaskParticle *) particle)->colorStep[2] = 0.0f;
-        ((TaskParticle *) particle)->color[3] = 0.8f;
-        ((TaskParticle *) particle)->colorStep[3] = -0.19999999f * rate;
+        particle->color[0] = 1.0f - jitter;
+        particle->colorStep[0] = 0.0f;
+        particle->color[1] = 0.95f - jitter;
+        particle->colorStep[1] = 0.0f;
+        particle->color[2] = 0.85f - jitter;
+        particle->colorStep[2] = 0.0f;
+        particle->color[3] = 0.8f;
+        particle->colorStep[3] = -0.19999999f * rate;
         return;
     }
 
-    ((TaskParticle *) particle)->color[0] = 0.7f - jitter;
-    ((TaskParticle *) particle)->colorStep[0] = 0.0f;
-    ((TaskParticle *) particle)->color[1] = 0.9f - jitter;
-    ((TaskParticle *) particle)->colorStep[1] = 0.0f;
-    ((TaskParticle *) particle)->color[2] = 1.0f - jitter;
-    ((TaskParticle *) particle)->colorStep[2] = 0.0f;
-    ((TaskParticle *) particle)->color[3] = 0.6f;
-    ((TaskParticle *) particle)->colorStep[3] = -0.20000002f * rate;
+    particle->color[0] = 0.7f - jitter;
+    particle->colorStep[0] = 0.0f;
+    particle->color[1] = 0.9f - jitter;
+    particle->colorStep[1] = 0.0f;
+    particle->color[2] = 1.0f - jitter;
+    particle->colorStep[2] = 0.0f;
+    particle->color[3] = 0.6f;
+    particle->colorStep[3] = -0.20000002f * rate;
 }
 
 /**
