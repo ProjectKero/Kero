@@ -46,8 +46,8 @@
  * cycles the hue (its value wraps at 1.0f) and stores the color
  * packed into the pool. Returns 0.
  */
-s32 StepNoisePool(void *arg0, f32 dt) {
-    NoisePool *pool = (NoisePool *) arg0;
+s32 StepNoisePool(void *self, f32 dt) {
+    NoisePool *pool = (NoisePool *) self;
     NoiseParticle *particle;
     Actor *owner = pool->owner;
     s32 i;
@@ -344,8 +344,8 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
  * emitter's position as its origin and a direction in the xy plane. Always
  * returns 0.
  */
-s32 UpdateRibbonPool(void *arg0, f32 dt) {
-    RibbonPool *pool = (RibbonPool *) arg0;
+s32 UpdateRibbonPool(void *self, f32 dt) {
+    RibbonPool *pool = (RibbonPool *) self;
     Actor *bounds = pool->bounds;
     RibbonParticle *particles = pool->particles;
     s32 spawn;
@@ -702,8 +702,8 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
  * to their end values over the lifetime, an origin at the emitter and a
  * direction picked inside the spawn cone. Always returns 0.
  */
-s32 UpdateTrailPoolEmitter(void *arg0, f32 dt) {
-    TrailPool *pool = (TrailPool *) arg0;
+s32 UpdateTrailPoolEmitter(void *self, f32 dt) {
+    TrailPool *pool = (TrailPool *) self;
     s32 spawn;
     s32 i;
     f32 owed;
@@ -856,8 +856,8 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
  * packed into the pool. Returns 0. Written like StepNoisePool; the sine is
  * its own statement so that `base` is read after the call, as in retail.
  */
-s32 StepWavePool(void *arg0, f32 dt) {
-    WavePool *pool = (WavePool *) arg0;
+s32 StepWavePool(void *self, f32 dt) {
+    WavePool *pool = (WavePool *) self;
     NoiseParticle *particle;
     Actor *owner = pool->owner;
     s32 i;

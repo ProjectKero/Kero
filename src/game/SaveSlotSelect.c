@@ -565,37 +565,37 @@ s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel) {
  * Returns -1 if `cardMounted` is set, else 1.
  * Phase 0.
  */
-s32 SaveSlotPhaseInit(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
     s32 nextPhase;
 
-    if (arg0->subStep == 0) {
-        arg0->flags &= 0xFFF0FFC0;
-        arg0->recordCount = 0;
-        arg0->unk69 = 0;
-        arg0->cardStatus = 0;
+    if (state->subStep == 0) {
+        state->flags &= 0xFFF0FFC0;
+        state->recordCount = 0;
+        state->unk69 = 0;
+        state->cardStatus = 0;
         g_saveDataBuffer.slots[3].kdMagic = 0;
         g_saveDataBuffer.slots[2].kdMagic = 0;
         g_saveDataBuffer.slots[1].kdMagic = 0;
         g_saveDataBuffer.slots[0].kdMagic = 0;
-        arg0->cursor = 0;
-        arg0->newSaveFile = 1;
-        arg0->unk6E = 1;
-        arg0->savedSlotCount = 0;
-        arg0->foundFileLength = 0;
-        if (arg0->cardMounted != 0) {
+        state->cursor = 0;
+        state->newSaveFile = 1;
+        state->unk6E = 1;
+        state->savedSlotCount = 0;
+        state->foundFileLength = 0;
+        if (state->cardMounted != 0) {
             SubmitCardUnmountJob(0);
         }
-        arg0->subStep = 1;
+        state->subStep = 1;
     }
-    if (arg0->cardMounted != 0) {
+    if (state->cardMounted != 0) {
         getCardWorkerResult = GetCardWorkerResult();
         switch (getCardWorkerResult) {
         case -1:
             break;
         case -3:
         case 0:
-            arg0->cardMounted = 0;
+            state->cardMounted = 0;
             break;
         default:
             SubmitCardUnmountJob(0);
@@ -603,7 +603,7 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         }
     }
     nextPhase = 1;
-    if (arg0->cardMounted != 0) {
+    if (state->cardMounted != 0) {
         nextPhase = -1;
     }
     return nextPhase;
@@ -750,35 +750,35 @@ s32 WaitAndFadeSaveSlotSelectTransition(SaveSlotSelectState *state, PadSlot *pad
  * Save slot select phase 4: mounts the memory card; phase 5 when mounted,
  * else a message and phase 0, 7 or 9.
  */
-s32 SaveSlotPhaseMountCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseMountCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
 
-    if (arg0->subStep == 0) {
-        SubmitCardMountJob(0, arg0->workArea);
-        arg0->subStep = 1;
+    if (state->subStep == 0) {
+        SubmitCardMountJob(0, state->workArea);
+        state->subStep = 1;
     }
     getCardWorkerResult = GetCardWorkerResult();
     switch (getCardWorkerResult) {
     case 0:
-        arg0->messageKind = 0;
-        arg0->cardMounted = 1;
+        state->messageKind = 0;
+        state->cardMounted = 1;
         return 5;
     case -6:
-        arg0->messageKind = 2;
+        state->messageKind = 2;
         return 9;
     case -13:
-        arg0->messageKind = 2;
+        state->messageKind = 2;
         return 9;
     case -3:
-        arg0->messageKind = 1;
+        state->messageKind = 1;
     default:
         return 0;
     case -2:
-        arg0->messageKind = 5;
+        state->messageKind = 5;
         return 7;
     case -5:
     case -128:
-        arg0->messageKind = 4;
+        state->messageKind = 4;
         return 7;
     case -1:
         return -1;
@@ -793,35 +793,35 @@ s32 SaveSlotPhaseMountCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  * Save slot select phase 5: scans the card's files; with files goes to
  * phase 6, else to phase 7 with a message about the free space.
  */
-s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
     s32 recordCount;
 
-    if (arg0->subStep == 0) {
-        SubmitCardScanRecordsJob(0, arg0->records);
-        arg0->subStep = 1;
+    if (state->subStep == 0) {
+        SubmitCardScanRecordsJob(0, state->records);
+        state->subStep = 1;
     }
     getCardWorkerResult = GetCardWorkerResult();
     switch (getCardWorkerResult) {
     case -3:
-        arg0->messageKind = 1;
+        state->messageKind = 1;
     default:
         return 0;
     case 0:
         recordCount = GetCardRecordCount();
         if (recordCount > 0) {
-            arg0->recordCount = recordCount;
+            state->recordCount = recordCount;
             return 6;
         }
         if (GetCardFreeFileCount() >= 2) {
             if (GetCardFreeBlockCount() >= 4) {
-                arg0->messageKind = 0;
+                state->messageKind = 0;
                 return 7;
             }
-            arg0->messageKind = 7;
+            state->messageKind = 7;
             return 7;
         }
-        arg0->messageKind = 6;
+        state->messageKind = 6;
         return 7;
     case -1:
         return -1;
@@ -932,7 +932,7 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
  * Save slot select phase 7: picks a save slot with the cursor and points
  * g_currentSaveSlot at it.
  */
-s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 sectorSize;
     s32 memSize;
     s16 messageKind2;
@@ -944,36 +944,36 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s64 now;
     u8 newSaveFile2;
 
-    if (arg0->subStep == 0) {
-        messageKind2 = arg0->messageKind;
+    if (state->subStep == 0) {
+        messageKind2 = state->messageKind;
         switch (messageKind2) {
         case 4:
-            arg0->flags |= 0x10000;
-            arg0->newSaveFile = 1U;
+            state->flags |= 0x10000;
+            state->newSaveFile = 1U;
             break;
         case 1:
-            arg0->newSaveFile = 1U;
-            arg0->cardStatus = 3U;
+            state->newSaveFile = 1U;
+            state->cardStatus = 3U;
             break;
         case 5:
-            arg0->flags |= 0x40000;
-            arg0->cardStatus = 2U;
-            arg0->newSaveFile = 1U;
+            state->flags |= 0x40000;
+            state->cardStatus = 2U;
+            state->newSaveFile = 1U;
             break;
         case 6:
-            arg0->flags |= 0x80000;
-            arg0->cardStatus = 1U;
+            state->flags |= 0x80000;
+            state->cardStatus = 1U;
             break;
         case 7:
-            arg0->flags |= 0x100000;
-            arg0->cardStatus = 1U;
+            state->flags |= 0x100000;
+            state->cardStatus = 1U;
             break;
         }
-        arg0->flags |= 0xB;
-        if ((arg0->newSaveFile == 0) && (arg0->savedSlotCount != 0)) {
-            arg0->flags |= 4;
+        state->flags |= 0xB;
+        if ((state->newSaveFile == 0) && (state->savedSlotCount != 0)) {
+            state->flags |= 4;
         }
-        arg0->subStep += 1;
+        state->subStep += 1;
     }
     trg3 = pad->trg;
     result = 0;
@@ -984,13 +984,13 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         result = 1;
     }
     if (result != 0) {
-        result += arg0->cursor;
+        result += state->cursor;
         if (result < 0) {
             result = 3;
         } else if (result > 3) {
             result = 0;
         }
-        arg0->cursor = result;
+        state->cursor = result;
         PlayUISound(0x177);
     }
     probeResult = CARDProbeEx(0, &memSize, &sectorSize);
@@ -1007,21 +1007,21 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         break;
     case 0:
         cardState = 1;
-        arg0->cardMemSize[0] = memSize;
-        arg0->cardSectorSize[0] = sectorSize;
+        state->cardMemSize[0] = memSize;
+        state->cardSectorSize[0] = sectorSize;
         break;
     default:
         cardState = 0;
         break;
     }
-    if ((cardState != 0) && (arg0->cardStatus != cardState)) {
+    if ((cardState != 0) && (state->cardStatus != cardState)) {
         return 0;
     }
     if (pad->held & 0x400) {
-        arg0->showHelpOverlay = 1;
+        state->showHelpOverlay = 1;
         return -1;
     }
-    arg0->showHelpOverlay = 0;
+    state->showHelpOverlay = 0;
     trg2 = pad->trg;
     if (trg2 & 0x200) {
         return 3;
@@ -1029,20 +1029,20 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     if (trg2 & 0x100) {
         s32 cursor2;
 
-        cursor2 = arg0->cursor;
+        cursor2 = state->cursor;
         g_currentSaveSlot = &g_saveDataBuffer.slots[cursor2];
-        if (arg0->cardStatus != 1) {
-            arg0->newSaveFile = 1U;
+        if (state->cardStatus != 1) {
+            state->newSaveFile = 1U;
         }
-        if (arg0->deleteMode != 0) {
-            if ((arg0->newSaveFile == 0) && (g_saveDataBuffer.usedSlotMask & (1 << arg0->cursor))) {
+        if (state->deleteMode != 0) {
+            if ((state->newSaveFile == 0) && (g_saveDataBuffer.usedSlotMask & (1 << state->cursor))) {
                 PlayUISound(0x179);
                 return 0xC;
             }
             PlayUISound(0x17C);
             return -1;
         }
-        if (arg0->newSaveFile != 0) {
+        if (state->newSaveFile != 0) {
             memset(&g_saveDataBuffer, 0, sizeof(SaveDataBuffer));
             now = OSGetTime() / OS_TIMER_CLOCK;
             g_saveDataBuffer.createdTime = now;
@@ -1061,9 +1061,9 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
             g_currentSaveSlot->seVolume = g_gameSettings.seVolume;
             g_currentSaveSlot->controllerLayout = g_gameSettings.controllerLayout;
             g_currentSaveSlot->playSeconds = 0;
-            arg0->unk6E = 1;
+            state->unk6E = 1;
         } else {
-            arg0->newSaveFile = 0U;
+            state->newSaveFile = 0U;
         }
         PlayUISound(0x179);
         if (OSGetSoundMode() != 0U) {
@@ -1075,13 +1075,13 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         g_saveDataBuffer.selectedSlot = cursor2;
         g_saveDataBuffer.language = g_gameSettings.language;
         g_playTimeSaveSlot = g_currentSaveSlot;
-        newSaveFile2 = arg0->newSaveFile;
-        if ((newSaveFile2 == 0) && (arg0->cardStatus == 1)) {
+        newSaveFile2 = state->newSaveFile;
+        if ((newSaveFile2 == 0) && (state->cardStatus == 1)) {
             g_saveDataBuffer.isNewFile = 0U;
             return 2;
         }
         g_saveDataBuffer.isNewFile = newSaveFile2;
-        if ((arg0->flags & 0x1F0000) || (arg0->cardStatus != 1)) {
+        if ((state->flags & 0x1F0000) || (state->cardStatus != 1)) {
             return 0xF;
         }
         return 0xE;
@@ -1179,7 +1179,7 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * Save slot select phase 15: asks (message 9) whether to go on; yes goes
  * to phase 2, no - or a card that changed - to phase 0.
  */
-s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
     s32 sectorSize;
     s32 memSize;
@@ -1191,17 +1191,17 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
     WidgetRecord *widget3;
 
     result = -1;
-    if (arg0->subStep == 0) {
-        ClearWidgetRecordText(arg0->widget);
-        SetWidgetRecordText(arg0->widget, g_saveMessageTexts[GetLanguage()][8]);
-        widget3 = arg0->widget;
+    if (state->subStep == 0) {
+        ClearWidgetRecordText(state->widget);
+        SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][8]);
+        widget3 = state->widget;
         widgetFlags = widget3->flags & ~4;
         widget3->flags = widgetFlags;
-        arg0->prevMessageKind = 0;
-        arg0->messageKind = 0;
-        arg0->flags &= ~7;
-        arg0->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
-        arg0->subStep = 1;
+        state->prevMessageKind = 0;
+        state->messageKind = 0;
+        state->flags &= ~7;
+        state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
+        state->subStep = 1;
     }
     probeResult = CARDProbeEx(0, &memSize, &sectorSize);
     switch (probeResult) {
@@ -1217,17 +1217,17 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
         break;
     case 0:
         cardState = 1;
-        arg0->cardMemSize[0] = memSize;
-        arg0->cardSectorSize[0] = sectorSize;
+        state->cardMemSize[0] = memSize;
+        state->cardSectorSize[0] = sectorSize;
         break;
     default:
         cardState = 0;
         break;
     }
-    if ((cardState != 0) && (arg0->cardStatus != cardState)) {
+    if ((cardState != 0) && (state->cardStatus != cardState)) {
         result = 0;
     }
-    if ((result == -1) && (GetPadTriggerPopupResult(arg0->popup, &popupAnswer) != 0)) {
+    if ((result == -1) && (GetPadTriggerPopupResult(state->popup, &popupAnswer) != 0)) {
         if (popupAnswer == 0) {
             result = 2;
         } else {
@@ -1235,10 +1235,10 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
         }
     }
     if (result != -1) {
-        widget2 = arg0->widget;
+        widget2 = state->widget;
         widget2->flags |= 4;
-        ReleasePadTriggerPopupRecord(arg0->popup);
-        arg0->popup = NULL;
+        ReleasePadTriggerPopupRecord(state->popup);
+        state->popup = NULL;
     }
     return result;
 }
@@ -1252,7 +1252,7 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
  * yes formats it (message 8) and returns phase 0, or phase 10 with
  * message 14 on failure; no goes to phase 7 with flag 0x20000.
  */
-s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
     s32 sectorSize;
     s32 memSize;
@@ -1266,19 +1266,19 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
     WidgetRecord *widget2;
 
     result = -1;
-    subStep2 = arg0->subStep;
+    subStep2 = state->subStep;
     switch (subStep2) {
     case 0:
-        ClearWidgetRecordText(arg0->widget);
-        SetWidgetRecordText(arg0->widget, g_saveMessageTexts[GetLanguage()][1]);
-        widget2 = arg0->widget;
+        ClearWidgetRecordText(state->widget);
+        SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][1]);
+        widget2 = state->widget;
         widgetFlags = widget2->flags & ~4;
         widget2->flags = widgetFlags;
-        arg0->prevMessageKind = 0;
-        arg0->messageKind = 0;
-        arg0->flags &= ~7;
-        arg0->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
-        arg0->subStep = 1;
+        state->prevMessageKind = 0;
+        state->messageKind = 0;
+        state->flags &= ~7;
+        state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
+        state->subStep = 1;
         break;
     case 1:
         probeResult = CARDProbeEx(0, &memSize, &sectorSize);
@@ -1295,8 +1295,8 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
             break;
         case 0:
             cardState = 1;
-            arg0->cardMemSize[0] = memSize;
-            arg0->cardSectorSize[0] = sectorSize;
+            state->cardMemSize[0] = memSize;
+            state->cardSectorSize[0] = sectorSize;
             break;
         default:
             cardState = 0;
@@ -1305,25 +1305,25 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
         if ((cardState >= 2) || (cardState < 0)) {
             result = 0;
         }
-        if ((result == -1) && (GetPadTriggerPopupResult(arg0->popup, &popupAnswer) != 0)) {
+        if ((result == -1) && (GetPadTriggerPopupResult(state->popup, &popupAnswer) != 0)) {
             if (popupAnswer == 0) {
-                arg0->subStep += 1;
+                state->subStep += 1;
             } else {
                 result = 7;
-                arg0->flags |= 0x20000;
+                state->flags |= 0x20000;
             }
         }
-        if ((result != -1) || (arg0->subStep != 1)) {
-            widget = arg0->widget;
+        if ((result != -1) || (state->subStep != 1)) {
+            widget = state->widget;
             widget->flags |= 4;
-            ReleasePadTriggerPopupRecord(arg0->popup);
-            arg0->popup = NULL;
+            ReleasePadTriggerPopupRecord(state->popup);
+            state->popup = NULL;
         }
         break;
     case 2:
         SubmitCardFormatJob(0);
-        arg0->messageKind = 8;
-        arg0->subStep += 1;
+        state->messageKind = 8;
+        state->subStep += 1;
         break;
     case 3:
         getCardWorkerResult = GetCardWorkerResult();
@@ -1333,11 +1333,11 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
         case 0:
         case -3:
             result = 0;
-            arg0->messageKind = 0;
+            state->messageKind = 0;
             break;
         default:
             result = 0xA;
-            arg0->messageKind = 0xE;
+            state->messageKind = 0xE;
             break;
         }
         break;
@@ -1473,7 +1473,7 @@ s32 SaveSlotPhaseWaitForButton(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * under the cursor; yes clears its used bit and KD magic and goes to
  * phase 13 to write the file, no (or a missing card) to phase 0.
  */
-s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
     s32 sectorSize;
     s32 memSize;
@@ -1485,19 +1485,19 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     WidgetRecord *widget2;
     s32 widgetFlags;
 
-    if (arg0->subStep == 0) {
-        ClearWidgetRecordText(arg0->widget);
-        SetWidgetRecordText(arg0->widget, g_saveMessageTexts[GetLanguage()][11]);
-        widget = arg0->widget;
+    if (state->subStep == 0) {
+        ClearWidgetRecordText(state->widget);
+        SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][11]);
+        widget = state->widget;
         widgetFlags = widget->flags & ~4;
         widget->flags = widgetFlags;
-        arg0->prevMessageKind = 0;
-        arg0->messageKind = 0;
-        arg0->flags &= ~0xE;
-        arg0->flags |= 0x30;
-        arg0->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
-        arg0->unk6F = 1;
-        arg0->subStep = 1U;
+        state->prevMessageKind = 0;
+        state->messageKind = 0;
+        state->flags &= ~0xE;
+        state->flags |= 0x30;
+        state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
+        state->unk6F = 1;
+        state->subStep = 1U;
     }
     result = -1;
     probeResult = CARDProbeEx(0, &memSize, &sectorSize);
@@ -1514,8 +1514,8 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         break;
     case 0:
         cardState = 1;
-        arg0->cardMemSize[0] = memSize;
-        arg0->cardSectorSize[0] = sectorSize;
+        state->cardMemSize[0] = memSize;
+        state->cardSectorSize[0] = sectorSize;
         break;
     default:
         cardState = 0;
@@ -1524,9 +1524,9 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     if ((cardState != 1) && (cardState != 0)) {
         result = 0;
     }
-    if ((result == -1) && (GetPadTriggerPopupResult(arg0->popup, &popupAnswer) != 0)) {
+    if ((result == -1) && (GetPadTriggerPopupResult(state->popup, &popupAnswer) != 0)) {
         if (popupAnswer == 0) {
-            cursor2 = arg0->cursor;
+            cursor2 = state->cursor;
             result = 0xD;
             g_saveDataBuffer.usedSlotMask &= ~(1 << cursor2);
             g_saveDataBuffer.slots[cursor2].kdMagic = 0;
@@ -1535,10 +1535,10 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         }
     }
     if (result != -1) {
-        widget2 = arg0->widget;
+        widget2 = state->widget;
         widget2->flags |= 4;
-        ReleasePadTriggerPopupRecord(arg0->popup);
-        arg0->popup = NULL;
+        ReleasePadTriggerPopupRecord(state->popup);
+        state->popup = NULL;
     }
     return result;
 }
@@ -1553,36 +1553,36 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  * phase 12) or 2, phase 0 with message 1 on no card, else phase 10 with
  * message 11.
  */
-s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
     u8 prevPhase2;
 
-    if (arg0->subStep == 0) {
-        arg0->flags &= ~0x26;
-        arg0->prevMessageKind = 0;
-        if (arg0->deleteMode != 0) {
-            arg0->messageKind = 0x13;
+    if (state->subStep == 0) {
+        state->flags &= ~0x26;
+        state->prevMessageKind = 0;
+        if (state->deleteMode != 0) {
+            state->messageKind = 0x13;
         } else {
-            arg0->messageKind = 0x10;
+            state->messageKind = 0x10;
         }
-        PrepareSaveCardFile(arg0);
+        PrepareSaveCardFile(state);
         g_resetHandled = TRUE;
-        SubmitCardWriteByNameJob(0, &arg0->cardStat, &arg0->cardFile);
-        arg0->subStep = 1;
+        SubmitCardWriteByNameJob(0, &state->cardStat, &state->cardFile);
+        state->subStep = 1;
     }
     getCardWorkerResult = GetCardWorkerResult();
     switch (getCardWorkerResult) {
     case 0:
-        arg0->messageKind = 0;
+        state->messageKind = 0;
         g_resetHandled = FALSE;
-        prevPhase2 = arg0->prevPhase;
+        prevPhase2 = state->prevPhase;
         return (prevPhase2 == 0xC) ? 0 : 2;
     case -3:
         g_resetHandled = FALSE;
-        arg0->messageKind = 1;
+        state->messageKind = 1;
         return 0;
     default:
-        arg0->messageKind = 0xB;
+        state->messageKind = 0xB;
         g_resetHandled = FALSE;
         return 0xA;
     case -1:

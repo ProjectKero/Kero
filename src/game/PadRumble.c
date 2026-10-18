@@ -120,21 +120,21 @@ void (*g_rumbleWaveformSteps[4])(VibrationWaveformChannel *channel, f32 dt) = {
  * "active" bit and pinning +0x10 to zero once reached. Quantizes the
  * final +0x10 value to the output byte (+0x3).
  */
-void RumbleWaveformRamp(VibrationWaveformChannel *arg0, f32 farg0) {
-    if (arg0->direction == 0) {
-        arg0->value = arg0->rateUp * farg0 + arg0->value;
-        if (arg0->value >= arg0->max) {
-            arg0->direction = 1U;
-            arg0->value = arg0->max;
+void RumbleWaveformRamp(VibrationWaveformChannel *channel, f32 dt) {
+    if (channel->direction == 0) {
+        channel->value = channel->rateUp * dt + channel->value;
+        if (channel->value >= channel->max) {
+            channel->direction = 1U;
+            channel->value = channel->max;
         }
     } else {
-        arg0->value = arg0->value - arg0->rateDown * farg0;
-        if (arg0->value <= arg0->bound) {
-            arg0->flags.kind = 0;
-            arg0->value = 0.0f;
+        channel->value = channel->value - channel->rateDown * dt;
+        if (channel->value <= channel->bound) {
+            channel->flags.kind = 0;
+            channel->value = 0.0f;
         }
     }
-    arg0->output = arg0->value;
+    channel->output = channel->value;
 }
 
  /* 0.0f */
@@ -149,7 +149,7 @@ void RumbleWaveformRamp(VibrationWaveformChannel *arg0, f32 farg0) {
  * the "active" bit and pins both +0x10 and +0x14 to zero. Otherwise
  * decrements the level (+0x4) by `dt`, and once THAT drops to/below
  * zero, flips a 2-state toggle (+0x2, 0/1) and re-seeds +0x4/+0x14 from
- * one of 2 fixed alternate sub-records at `arg0 + toggle*4` (+0x8/
+ * one of 2 fixed alternate sub-records at `channel + toggle*4` (+0x8/
  * +0x1C respectively). Quantizes the final +0x14 value to the output
  * byte (+0x3).
  *
@@ -158,28 +158,28 @@ void RumbleWaveformRamp(VibrationWaveformChannel *arg0, f32 farg0) {
  * addressing-mode difference on the toggle-indexed re-seed reads (a
  * struct-subscript rewrite of that access regressed further, reverted).
  */
-void RumbleWaveformPulse(VibrationWaveformChannel *arg0, f32 farg0) {
+void RumbleWaveformPulse(VibrationWaveformChannel *channel, f32 dt) {
     f32 newValue;
     f32 newLevel;
 
-    newValue = arg0->value - arg0->rateDown * farg0;
-    arg0->value = newValue;
+    newValue = channel->value - channel->rateDown * dt;
+    channel->value = newValue;
     if (newValue <= 0.0f) {
-        arg0->value = 0.0f;
-        arg0->flags.kind = 0;
-        arg0->rateUp = 0.0f;
+        channel->value = 0.0f;
+        channel->flags.kind = 0;
+        channel->rateUp = 0.0f;
     } else {
-        newLevel = arg0->level - farg0;
-        arg0->level = newLevel;
+        newLevel = channel->level - dt;
+        channel->level = newLevel;
         if (newLevel <= 0.0f) {
-            arg0->direction = (arg0->direction == 0);
-            /* Variable-offset loads (arg0 + direction*4 + 8 / +0x1C) - not fixed
+            channel->direction = (channel->direction == 0);
+            /* Variable-offset loads (channel + direction*4 + 8 / +0x1C) - not fixed
              * fields, so they stay raw. */
-            arg0->level = ((f32 *) ((u8 *) arg0 + 8))[arg0->direction];
-            arg0->rateUp = ((f32 *) ((u8 *) arg0 + 0x1C))[arg0->direction];
+            channel->level = ((f32 *) ((u8 *) channel + 8))[channel->direction];
+            channel->rateUp = ((f32 *) ((u8 *) channel + 0x1C))[channel->direction];
         }
     }
-    arg0->output = arg0->rateUp;
+    channel->output = channel->rateUp;
 }
 
  /* 0.0f */
@@ -199,34 +199,34 @@ void RumbleWaveformPulse(VibrationWaveformChannel *arg0, f32 farg0) {
  * value to the output byte (+0x3), with an explicit zero short-circuit when
  * it's at/below the +0x1C bound.
  */
-void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
+void RumbleWaveformDecay(VibrationWaveformChannel *channel, f32 dt) {
     f32 newLevel;
     f32 value2;
 
-    newLevel = arg0->level - farg0;
-    arg0->level = newLevel;
+    newLevel = channel->level - dt;
+    channel->level = newLevel;
     if (newLevel <= 0.0f) {
-        arg0->flags.kind = 0;
-        arg0->value = 0.0f;
-    } else if (arg0->direction == 0) {
-        arg0->value = arg0->rateUp * farg0 + arg0->value;
-        if (arg0->value >= arg0->max) {
-            arg0->direction = 1U;
-            arg0->value = arg0->max;
+        channel->flags.kind = 0;
+        channel->value = 0.0f;
+    } else if (channel->direction == 0) {
+        channel->value = channel->rateUp * dt + channel->value;
+        if (channel->value >= channel->max) {
+            channel->direction = 1U;
+            channel->value = channel->max;
         }
     } else {
-        arg0->value = arg0->value - arg0->rateDown * farg0;
-        if (arg0->value <= 0.0f) {
-            arg0->direction = 0U;
-            arg0->value = 0.0f;
+        channel->value = channel->value - channel->rateDown * dt;
+        if (channel->value <= 0.0f) {
+            channel->direction = 0U;
+            channel->value = 0.0f;
         }
     }
-    value2 = arg0->value;
-    if (value2 <= arg0->bound) {
-        arg0->output = 0;
+    value2 = channel->value;
+    if (value2 <= channel->bound) {
+        channel->output = 0;
         return;
     }
-    arg0->output = value2;
+    channel->output = value2;
 }
 
  /* 0.0f */
@@ -245,23 +245,23 @@ void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
  * via a fixed 255.0f scale to produce the final quantized output byte
  * (+0x3). A finished waveform outputs 0.
  */
-void RumbleWaveformSine(VibrationWaveformChannel *arg0, f32 farg0) {
+void RumbleWaveformSine(VibrationWaveformChannel *channel, f32 dt) {
     f32 result = 0.0f;
 
-    arg0->level += arg0->rateUp * farg0;
-    arg0->value = arg0->value - arg0->rateDown * farg0;
-    if (arg0->value <= 0.0f) {
-        arg0->flags.kind = 0;
+    channel->level += channel->rateUp * dt;
+    channel->value = channel->value - channel->rateDown * dt;
+    if (channel->value <= 0.0f) {
+        channel->flags.kind = 0;
     } else {
-        result = 0.5f * SinPoly(arg0->level) + 0.5f;
-        if (result < arg0->bound) {
+        result = 0.5f * SinPoly(channel->level) + 0.5f;
+        if (result < channel->bound) {
             result = 0.0f;
-        } else if (result > arg0->max) {
-            result = arg0->max;
+        } else if (result > channel->max) {
+            result = channel->max;
         }
-        result = 255.0f * (result * arg0->value);
+        result = 255.0f * (result * channel->value);
     }
-    arg0->output = result;
+    channel->output = result;
 }
 
 /**

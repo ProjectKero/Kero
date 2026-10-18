@@ -41,29 +41,29 @@ DrawItemList g_drawItemListCopy;
  * @note Match: 100%
  *
  * Steps the color keyframe motion built by AppendColorKeyframe: unless
- * paused (flags2 bit 0), adds `farg0` seconds to the timer and advances
+ * paused (flags2 bit 0), adds `dt` seconds to the timer and advances
  * `entryIndex` while the timer is past that entry's end time. Past the last
  * entry it either loops back to entry 0 (flags2 bit 1) or pauses and rewinds.
  * Finishes by storing the 0-1 progress through the current entry in
  * `thresholds[0]` and clearing `entryChanged`.
  *
  * One of the case bodies UpdateMotionNode dispatches to (see
- * UpdateYawSpinMotion); `arg0` is only used to re-read the extra data on the
+ * UpdateYawSpinMotion); `actor` is only used to re-read the extra data on the
  * pause path, as retail does.
  */
-void StepKeyframeTimerMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
-    EntryWalkTimer *ctx = (EntryWalkTimer *) &arg1->u;
+void StepKeyframeTimerMotion(Actor *actor, MotionNodeState *motion, f32 dt) {
+    EntryWalkTimer *ctx = (EntryWalkTimer *) &motion->u;
     u8 index;
 
-    if (!(((EntryWalkTimer *) &arg1->u)->flags2 & 1)) {
-        ctx->timer += farg0;
+    if (!(((EntryWalkTimer *) &motion->u)->flags2 & 1)) {
+        ctx->timer += dt;
         while (ctx->thresholds1[ctx->entryIndex] < ctx->timer) {
             if (!(ctx->entryIndex + 1 < ctx->entryCount)) {
                 if (ctx->flags2 & 2) {
                     ctx->entryIndex = 0;
                     ctx->timer = 0.0f;
                 } else {
-                    EntryWalkTimer *freshCtx = (EntryWalkTimer *) &((MotionNodeState *) arg0->extraData)->u;
+                    EntryWalkTimer *freshCtx = (EntryWalkTimer *) &((MotionNodeState *) actor->extraData)->u;
                     freshCtx->flags2 |= 1;
                     freshCtx->timer = 0.0f;
                     freshCtx->entryIndex = 0;
@@ -174,18 +174,18 @@ void AppendColorKeyframe(Actor *arg0, u32 color, f32 duration) {
  * @note Match: 100%
  *
  * Steps the texture-keyframe motion (kind 17): unless bit 0 of its flags
- * pauses it, adds `farg0` seconds to the timer and moves the key index
+ * pauses it, adds `dt` seconds to the timer and moves the key index
  * forward while the timer is past the current key's threshold, wrapping to
  * key 0 with the timer reset once the last key is passed. Either way the
  * current key's item texture and texture id are copied out and the changed
  * flag cleared. One of the case bodies UpdateMotionNode dispatches to (see
- * UpdateYawSpinMotion); `arg0` is unused.
+ * UpdateYawSpinMotion); `actor` is unused.
  */
-void StepTextureKeyframeMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
-    MotionKeyframes *keys = &arg1->u.keys;
+void StepTextureKeyframeMotion(Actor *actor, MotionNodeState *motion, f32 dt) {
+    MotionKeyframes *keys = &motion->u.keys;
 
     if (!(keys->flags & 1)) {
-        keys->timer += farg0;
+        keys->timer += dt;
         while (keys->timer > keys->thresholds[keys->index]) {
             keys->index++;
             if (keys->index >= keys->keyCount) {
