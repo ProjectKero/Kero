@@ -469,13 +469,13 @@ BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
     if (copy->itemCount == 0) {
         u8 alpha = copy->defaultChanColor.rgba.a * state->u.fade.remaining;
 
-        copy->defaultChanColor.packed = (copy->defaultChanColor.rgba.r << 24) | ((copy->defaultChanColor.rgba.g & 0xFF) << 16)
+        copy->defaultChanColor.packed = (copy->defaultChanColor.rgba.r << 24) | ((u8) copy->defaultChanColor.rgba.g << 16)
             | (copy->defaultChanColor.rgba.b << 8) | alpha;
         SetDrawItemList(copy);
     } else {
         u8 *bytes = (u8 *) &copy->unk18;
 
-        copy->unk18 = (bytes[0] << 24) | ((bytes[1] & 0xFF) << 16) | (bytes[2] << 8) | (u8) (255.0f * state->u.fade.remaining);
+        copy->unk18 = (bytes[0] << 24) | ((u8) bytes[1] << 16) | (bytes[2] << 8) | (u8) (255.0f * state->u.fade.remaining);
         SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, copy->unk18);
     }
     return 1;

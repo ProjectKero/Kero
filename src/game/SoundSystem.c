@@ -537,7 +537,7 @@ s32 PushSoundGroup(s32 trackId, void *data) {
     void *sampleDir;
 
     record = &g_songBankState.groupStack[index];
-    groupId = trackId & 0xFFFF;
+    groupId = (u16) trackId;
     g_songBankState.groupStackDepth++;
 
     record->groupId = groupId;

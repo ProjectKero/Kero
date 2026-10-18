@@ -146,7 +146,7 @@ void AddMountaintopCollider(Actor *actor, Actor *collider) {
 
     index = sub->colliderCount;
     sub->colliderCount = index + 1;
-    sub->colliders[index & 0xFF] = collider;
+    sub->colliders[(u8) index] = collider;
 }
 
 // FIXME: I think we have misidentified this actor. The behaviors seem off. We need to re-investigate this. 

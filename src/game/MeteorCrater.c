@@ -501,7 +501,7 @@ BOOL PreDrawExplosion(Actor *node, void *item) {
     {
         PackedColor *color = &g_scratchDrawItemList.defaultChanColor;
 
-        color->packed = ((color->rgba.r & 0xFF) << 24) | ((color->rgba.g & 0xFF) << 16) | ((color->rgba.b & 0xFF) << 8) | ((s32) (255.0f * extra->alpha) & 0xFF);
+        color->packed = ((u8) color->rgba.r << 24) | ((u8) color->rgba.g << 16) | ((u8) color->rgba.b << 8) | (u8) (s32) (255.0f * extra->alpha);
     }
     g_scratchDrawItemList.unk18 = *(u32 *) &extra->color;
     SetTexObjByIndex(1, extra->textures[extra->flip]);

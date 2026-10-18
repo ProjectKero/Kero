@@ -1163,7 +1163,7 @@ BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
         *value = *(u32 *) &rs->tevKColorCache[tevKColorIndex];
         break;
     case RENDER_OPTION_SCISSOR_OFFSET:
-        *value = (rs->scissorOffsetY << 16) | (rs->scissorOffsetX & 0xFFFF);
+        *value = (rs->scissorOffsetY << 16) | (u16) rs->scissorOffsetX;
         break;
     case 0x80:
     case 0x81:

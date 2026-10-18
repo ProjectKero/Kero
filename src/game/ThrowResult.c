@@ -1170,7 +1170,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     SetColoredTexturedQuadState(1);
-    DrawColoredQuad(&g_throwMarkerBoardRect, 1, ((u32) (s32) (255.0f * (0.5f * screen->fades[0].current)) & 0xFF) | 0x6400);
+    DrawColoredQuad(&g_throwMarkerBoardRect, 1, (u8) (s32) (255.0f * (0.5f * screen->fades[0].current)) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);

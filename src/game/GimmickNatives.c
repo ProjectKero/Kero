@@ -383,7 +383,7 @@ void OpAppendMotionTrailHistoryEntries(KeroFiber *record, void *stack) {
 
     if (argStack[-3] >= 0) {
         s32 counter = g_motionTrailBuffer.ringCounter;
-        u32 color = ((argStack[-6] & 0xFF) << 24) | ((argStack[-5] & 0xFF) << 16) | ((argStack[-4] & 0xFF) << 8) | 0xFF;
+        u32 color = ((u8) argStack[-6] << 24) | ((u8) argStack[-5] << 16) | ((u8) argStack[-4] << 8) | 0xFF;
         s32 prevIdx;
 
         g_motionTrailBuffer.ring[counter].color = color;
