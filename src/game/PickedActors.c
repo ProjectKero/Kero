@@ -571,7 +571,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 96.99% (fuzzy) 49 (objcmp) 49 (rawdiff)
+ * @note Match: 97.45% (fuzzy) 44 (objcmp) 44 (rawdiff)
  *
  * Real
  * signature confirmed via both real argument registers (r3=texId, f1=
@@ -615,7 +615,9 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *
  * The box half-extent is 4.0f / FastSqrt(2.0f).
  *
- * NonMatching: register numbering.
+ * NonMatching: register numbering. The per-vertex angle step is held in
+ * `angleStep`: an artificial register-allocator perturbation with no confirmed
+ * basis in retail source.
  */
 s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     s32 next;
@@ -630,6 +632,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     FanIndexEntry *fan;
     f32 diag;
     s32 ring, i;
+    f32 angleStep = 0.7853982f;
     void *raw;
 
     raw = Z_Malloc(0x45C);
@@ -698,7 +701,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
         for (i = 0; i < 8; i++) {
             f32 s, c;
 
-            SinCosPoly(&s, &c, i * 0.7853982f);
+            SinCosPoly(&s, &c, i * angleStep);
 
             vtx->pos.x = c * radius;
             vtx->pos.y = 0.0f;
