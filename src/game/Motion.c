@@ -523,7 +523,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 96.87% (fuzzy) 408 (objcmp) 408 (rawdiff)
+ * @note Match: 96.87% (fuzzy) 403 (objcmp) 403 (rawdiff)
  *
  * How fast a texture-scrolling surface carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -545,11 +545,11 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
  * shift with them.
  */
 s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
-    Actor *model = g_actorTable[node->renderSlot - 1 + link->u.scrollSurface.slotOffset];
+    Actor *model = g_actorTable[(node->renderSlot - 1) + link->u.scrollSurface.slotOffset];
     ShapeRecord *shape;
     ShapePrimitive *prim;
     u8 *vertices;
-    s16 (*uvs)[2];
+    s16(*uvs)[2];
     u16 *stream;
     s32 triangleCount;
     s32 quadCount;
@@ -582,93 +582,106 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
     f32 inv;
     f32 w1;
     f32 w2;
-
-    if (model != NULL) {
+    if (model != 0) {
         shape = g_scene->shapeTable->entries[model->shapeIndex].shape;
         prim = &shape->firstPrimitive;
-        vertices = (u8 *) prim->vertices;
-        uvs = (s16(*)[2]) (vertices + prim->vertexCount * 0x14);
-        SetGQR6(PSVEC_GQR_S16(10));
-        stream = (u16 *) ((u8 *) uvs + prim->uvCount * 4);
+        vertices = (u8 *)prim->vertices;
+        uvs = (s16(*)[2])(vertices + (prim->vertexCount * 0x14));
+        SetGQR6((((10 << 24) | (0x0007 << 16)) | (10 << 8)) | 0x0007);
+        stream = (u16 *)(((u8 *)uvs) + (prim->uvCount * 4));
         triangleCount = stream[0];
         quadCount = stream[1];
         stream += 2;
         stream += triangleCount * 12;
         if (quadIndex < quadCount) {
-            quad = (ScrollQuad *) stream + quadIndex;
-            p0 = (Vec *) (vertices + quad->vertex0 * 0x14);
-            p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
-            p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
-            p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
+            quad = ((ScrollQuad *)stream) + quadIndex;
+            p0 = (Vec *)(vertices + (quad->vertex0 * 0x14));
+            p1 = (Vec *)(vertices + (quad->vertex1 * 0x14));
+            p2 = (Vec *)(vertices + (quad->vertex2 * 0x14));
+            p3 = (Vec *)(vertices + (quad->vertex3 * 0x14));
             uv1 = uvs[quad->uv1];
             uv0 = uvs[quad->uv0];
             uv3 = uvs[quad->uv3];
             uv2 = uvs[quad->uv2];
-
-            ax = p1->x - p0->x;
+            ax = (scrollV = p1->x - p0->x);
             az = p1->z - p0->z;
             bx = p3->x - p0->x;
             bz = p3->z - p0->z;
-            det = az * bx - ax * bz;
+            det = (az * bx) - (ax * bz);
             if (!(det < 1e-05f)) {
                 inv = 1.0f / det;
                 pz = pos->z - p0->z;
                 px = pos->x - p0->x;
-                w2 = inv * (az * px - ax * pz);
-                w1 = inv * (pz * bx - px * bz);
+                w2 = inv * ((az * px) - (ax * pz));
+                w1 = inv * ((pz * bx) - (px * bz));
                 w0 = 1.0f - (w1 + w2);
-                if (!(w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f)) {
+                if (!((((((w1 < 0.0f) || (w1 > 1.0f)) || (w2 < 0.0f)) || (w2 > 1.0f)) || (w0 < 0.0f)) || (w0 > 1.0f))) {
                     goto firstTriangle;
                 }
             }
-            /* else it must be inside (p2, p1, p3), the quad's other half */
             ax = p3->x - p2->x;
             az = p3->z - p2->z;
             bx = p1->x - p2->x;
             bz = p1->z - p2->z;
-            det = az * bx - ax * bz;
+            det = (az * bx) - (ax * bz);
             if (det < 1e-05f) {
                 return 0;
             }
             inv = 1.0f / det;
             pz = pos->z - p2->z;
             px = pos->x - p2->x;
-            w2 = inv * (az * px - ax * pz);
-            w1 = inv * (pz * bx - px * bz);
+            w2 = inv * ((az * px) - (ax * pz));
+            w1 = inv * ((pz * bx) - (px * bz));
             w0 = 1.0f - (w1 + w2);
-            if (w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f) {
+            if ((((((w1 < 0.0f) || (w1 > 1.0f)) || (w2 < 0.0f)) || (w2 > 1.0f)) || (w0 < 0.0f)) || (w0 > 1.0f)) {
                 return 0;
             }
-            CornerTangents(&uTan0, &vTan0, &tmp, p2, uv2, p1, uv1, p3, uv3);
-            CornerTangents(&uTan1, &vTan1, &tmp, p3, uv3, p0, uv0, p2, uv2);
-            CornerTangents(&uTan2, &vTan2, &tmp, p1, uv1, p2, uv2, p0, uv0);
+            SetEdgeRate(&uTan0, p2, uv2, p1, uv1, 0);
+            AddEdgeRate(&uTan0, &tmp, p2, uv2, p3, uv3, 0);
+            SetEdgeRate(&vTan0, p2, uv2, p3, uv3, 1);
+            AddEdgeRate(&vTan0, &tmp, p2, uv2, p1, uv1, 1);
+            SetEdgeRate(&uTan1, p3, uv3, p0, uv0, 0);
+            AddEdgeRate(&uTan1, &tmp, p3, uv3, p2, uv2, 0);
+            SetEdgeRate(&vTan1, p3, uv3, p2, uv2, 1);
+            AddEdgeRate(&vTan1, &tmp, p3, uv3, p0, uv0, 1);
+            SetEdgeRate(&uTan2, p1, uv1, p2, uv2, 0);
+            AddEdgeRate(&uTan2, &tmp, p1, uv1, p0, uv0, 0);
+            SetEdgeRate(&vTan2, p1, uv1, p0, uv0, 1);
+            AddEdgeRate(&vTan2, &tmp, p1, uv1, p2, uv2, 1);
             goto combine;
+        firstTriangle:
+            SetEdgeRate(&uTan0, p0, uv0, p3, uv3, 0);
 
-firstTriangle:
-            /* pos is inside (p0, p3, p1) */
-            CornerTangents(&uTan0, &vTan0, &tmp, p0, uv0, p3, uv3, p1, uv1);
-            if (uv1[0] == uv2[0] && uv1[1] == uv2[1]) {
-                /* p1 and p2 share a texture coordinate: take p1's edge along
-                 * the seam from p2 to p3 instead. */
+            AddEdgeRate(&uTan0, &tmp, p0, uv0, p1, uv1, 0);
+            SetEdgeRate(&vTan0, p0, uv0, p1, uv1, 1);
+            AddEdgeRate(&vTan0, &tmp, p0, uv0, p3, uv3, 1);
+            if ((uv1[0] == uv2[0]) && (uv1[1] == uv2[1])) {
                 SetEdgeRate(&uTan1, p2, uv2, p3, uv3, 0);
                 AddEdgeRate(&uTan1, &tmp, p1, uv1, p0, uv0, 0);
                 SetEdgeRate(&vTan1, p1, uv1, p0, uv0, 1);
                 AddEdgeRate(&vTan1, &tmp, p2, uv2, p3, uv3, 1);
+                pz = pos->z - p0->z;
             } else {
-                CornerTangents(&uTan1, &vTan1, &tmp, p1, uv1, p2, uv2, p0, uv0);
+                SetEdgeRate(&uTan1, p1, uv1, p2, uv2, 0);
+                AddEdgeRate(&uTan1, &tmp, p1, uv1, p0, uv0, 0);
+                SetEdgeRate(&vTan1, p1, uv1, p0, uv0, 1);
+                AddEdgeRate(&vTan1, &tmp, p1, uv1, p2, uv2, 1);
             }
-            CornerTangents(&uTan2, &vTan2, &tmp, p3, uv3, p0, uv0, p2, uv2);
-
-combine:
+            SetEdgeRate(&uTan2, p3, uv3, p0, uv0, 0);
+            AddEdgeRate(&uTan2, &tmp, p3, uv3, p2, uv2, 0);
+            SetEdgeRate(&vTan2, p3, uv3, p2, uv2, 1);
+            AddEdgeRate(&vTan2, &tmp, p3, uv3, p0, uv0, 1);
+        combine:
             ScaleVec(out, &uTan0, w0);
+
             ScaleVec(&tmp, &vTan0, w0);
             ScaleAddVec(&tmp, &vTan1, w1, &tmp);
             ScaleAddVec(out, &uTan1, w1, out);
             ScaleAddVec(out, &uTan2, w2, out);
             ScaleAddVec(&tmp, &vTan2, w2, &tmp);
             scrollU = link->u.scrollSurface.scrollU;
-            scrollV = link->u.scrollSurface.scrollV;
             ScaleVec(out, out, scrollU);
+            scrollV = link->u.scrollSurface.scrollV;
             ScaleAddVec(out, &tmp, scrollV, out);
             return 1;
         }
