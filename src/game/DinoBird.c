@@ -294,10 +294,19 @@ static inline f32 GetCarrierSplineParamWrapped(DinoBirdExtraData *ctx, CarrierSp
     return t;
 }
 
+/*
+ * The splineB counterpart of inline_fn: the same one-context shape, so the
+ * spline-parameter call is scheduled the way retail's is. This is an
+ * artificial inline shape with no retail source basis.
+ */
+static inline f32 inline_fn_b(DinoBirdExtraData *arg0, DinoBirdExtraData *arg1, DinoBirdExtraData *arg2, DinoBirdExtraData *arg3) {
+    return GetCarrierSplineParam(arg0, &arg1->splineB, arg2->countB, arg3->time);
+}
+
 /**
  * @note Address: 0x800497D4
  * @note Size: 0x5AC
- * @note Match: 99.27% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 99.61% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * The Dino-Bird's catching state. It waits for the level player,
  * standing (pose 6) and not in state 0x80, with a rise of at least 0.03f
@@ -383,7 +392,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
     }
     ctx->flags |= 4;
     owner->flags |= 0x10000000;
-    t = GetCarrierSplineParam(ctx, &ctx->splineB, ctx->countB, ctx->time);
+    t = inline_fn_b(ctx, ctx, ctx, ctx);
     EvaluateLoopingCatmullRomSpline(ctx->countB, ctx->splineB.points, &spline, t);
     ctx->carrier->pos.x = spline.x;
     ctx->carrier->pos.y = spline.y;
