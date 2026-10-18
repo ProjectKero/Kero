@@ -18,7 +18,7 @@
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 97.07% (fuzzy) 84 (objcmp) 84 (rawdiff) equivalent
+ * @note Match: 97.37% (fuzzy) 75 (objcmp) 75 (rawdiff) equivalent
  *
  * Loads a model resource: allocates a ParsedBlobHeader with a copy of
  * `data` (a ResourceBlob) right after it, registers the resource's
@@ -96,10 +96,10 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         if (!(recFlags & SHAPE_RECORD_DISABLED)) {
             Vec *min = (Vec *) outVecA;
             Vec *max = (Vec *) outVecB;
-            Vec *recMin = &record->min;
-            Vec *recMax = &record->max;
+            Vec *recMin = &table[i]->min;
+            Vec *recMax = &table[i]->max;
 
-            RebaseShapeTextureIds(record, node->firstTexBindingIndex);
+            RebaseShapeTextureIds(table[i], node->firstTexBindingIndex);
 
             if (min->x > recMin->x) min->x = recMin->x;
             if (min->y > recMin->y) min->y = recMin->y;
