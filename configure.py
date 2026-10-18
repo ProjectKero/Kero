@@ -908,7 +908,7 @@ config.libs = [
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
             Object(Matching, "game/AllocMotionActor.c"),
-            Object(NonMatching, "game/RenderSlotPose.c"),
+            Object(Matching, "game/RenderSlotPose.c"),
         ],
     },
     {
