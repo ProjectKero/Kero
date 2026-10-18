@@ -484,7 +484,7 @@ static void BindSlotShapeTexture(s32 slotIdx) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 98.57% (fuzzy) 62 (objcmp) 62 (rawdiff) equivalent
+ * @note Match: 98.65% (fuzzy) 59 (objcmp) 59 (rawdiff) equivalent
  *
  * The Bottle Cap gallery screen's (game state 15, see BottleCapState)
  * top-level per-frame update+draw routine - called from UpdateBottleCapState
@@ -540,7 +540,8 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         u32 flashColor;
 
         SetTexturedBlendState();
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
+        i = 4;
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, i);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
         flashColor = 0x28780A00U | (u8) ctx->flashAlpha;
         SetColoredTexturedQuadState(1);
