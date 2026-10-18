@@ -149,7 +149,7 @@ void OpShowMessage(KeroFiber *dest);
 void OpEnd(KeroFiber *dest);
 void OpStringEquals(KeroFiber *dest);
 void OpPushResult(KeroFiber *dest);
-void OpSetResult(KeroFiber *self);
+void OpSetResult(KeroFiber *fiber);
 void OpAdd(KeroFiber *dest);
 void OpXorAssignIndirect(KeroFiber *dest);
 void OpOrAssignIndirect(KeroFiber *dest);

@@ -28,7 +28,7 @@ typedef struct FrogTeleporterState {
     struct Actor *owner; /* 0x08: SetFrogTeleporterTextures' owner, searched for a kind 0x15 child */
     Actor *follower;  /* 0x0C: the emitter trailing the frog's orbit, or NULL */
     s16 textures[4];  /* 0x10: scene texture ids from SetFrogTeleporterTextures */
-    Actor *self;      /* 0x18: the teleporter actor itself */
+    Actor *launchPad; /* 0x18: the actor the frog is launched from */
     s32 eventIndex;   /* 0x1C: event started when the orbit begins and ends */
     f32 targetX;      /* 0x20: where the frog is flung to */
     f32 targetZ;      /* 0x24 */

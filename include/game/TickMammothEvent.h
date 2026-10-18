@@ -6,6 +6,6 @@
 
 struct Scene;
 
-s32 TickMammothEvent(struct Scene *scene, Actor *self);
+s32 TickMammothEvent(struct Scene *scene, Actor *actor);
 
 #endif

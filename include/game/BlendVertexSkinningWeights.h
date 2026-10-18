@@ -10,6 +10,6 @@
  * (TestSweepVsSkinnedMeshEntry, TestSweepVsStaticMeshEntry's
  * own `g_skinnedVertices` at every real call site - confirmed element
  * type, not the opaque scratch blob it used to be treated as). */
-void BlendVertexSkinningWeights(SkinnedMeshEntry *self, f32 *outBounds, Vec *positions);
+void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *positions);
 
 #endif

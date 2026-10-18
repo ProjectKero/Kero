@@ -30,11 +30,11 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobHe
 
 s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target, Vec *hitPosOut, f32 threshold);
 s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal);
-BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 radius);
+BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 radius);
 s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node);
 s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *node, ShapeRecord *shape);
 s32 TestLocalSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal);
-s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 threshold);
+s32 TestVerticalProbeVsActor(Actor *node, Actor *mover, Vec *pos, Vec *out, f32 threshold);
 void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, Vec *pt);
 s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold);
 s32 ResolveSweepVsCapsuleNode(void *self, struct SweepQueryContext *ctx, s32 canStepUp, f32 threshold, f32 yPad);
@@ -81,7 +81,7 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold);
 
 /* Whether a sweep from `from` to `to`, `radius` thick, touches any collision
  * node near `self`; the first node touched goes to `hitNode`. */
-s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 radius);
+s32 FindNodeHitBySweep(Actor *actor, Actor **hitNode, Vec *from, Vec *to, f32 radius);
 
 s32 TestPointInsideConvexFaceRegion(struct Actor *region, struct Actor *other);
 BOOL TestActorAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax);

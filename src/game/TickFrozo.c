@@ -28,7 +28,7 @@ u8 g_actorCode26Picks[8] = {1, 2, 3};
  * @note Match: 100%
  *
  * Only caller is this file's own `TickFrozo`'s state-3 case (tail
- * call, `TickFrozoSwing(a, self, extra)`); `scene`/`self` (the first 2 params)
+ * call, `TickFrozoSwing(a, self, extra)`); `scene`/`actor` (the first 2 params)
  * are both genuinely dead here (never read - same class of gap as this
  * project's other documented dead-argument cases), only `extra` is
  * used. `target` is `extra->0x1c` (cached by state 0/2's own handlers).
@@ -57,7 +57,7 @@ u8 g_actorCode26Picks[8] = {1, 2, 3};
  * `>=2000` (bit `0x2`) - forwards event 4, sets the bit. Returns 1 when
  * it launched the target and 0 otherwise (the only caller ignores it).
  */
-s32 TickFrozoSwing(void *scene, Actor *self, void *extra) {
+s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
     Actor *target;
     RenderSlotExtraData *ownerExtra;
     FrozoExtraData *rec;
@@ -134,7 +134,7 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target);
  * the 1-2-3 timing countdown around it. Per-frame state machine for the actor kind game/InitMountaintop.c's own
  * sibling family spawns into (same `extra->0x74`/state-at-`+0x24`/
  * "owner at +0x50" shape). `scene`'s own `+0x4` is the per-frame delta time
- * (same `scene` idiom as game/TickMammothEvent.c's own doc comment); `self` is
+ * (same `scene` idiom as game/TickMammothEvent.c's own doc comment); `actor` is
  * only used to fetch `extra` at the very top, never read again directly.
  *
  * State 0 (idle/wait): accumulates `extra->0x20` by delta time; once it
@@ -193,8 +193,8 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target);
  *
  * NonMatching: the player and ownerExtra still trade r28/r29.
  */
-void TickFrozo(void *scene, Actor *self) {
-    FrozoExtraData *extra = self->extraData;
+void TickFrozo(void *scene, Actor *actor) {
+    FrozoExtraData *extra = actor->extraData;
     u8 state = extra->state;
 
     switch (state) {
@@ -210,7 +210,7 @@ void TickFrozo(void *scene, Actor *self) {
         target = g_levelData->player;
         ownerExtra = extra->model->extraData;
         if (target != NULL) {
-            s32 result = TryFrozoGrab(self, target);
+            s32 result = TryFrozoGrab(actor, target);
 
             if (result != 0) {
                 if (extra->model->flags & 0x800000) {
@@ -261,7 +261,7 @@ void TickFrozo(void *scene, Actor *self) {
         break;
     }
     case 3:
-        TickFrozoSwing(scene, self, extra);
+        TickFrozoSwing(scene, actor, extra);
         break;
     case 4: {
         if (g_levelData->player == NULL) {

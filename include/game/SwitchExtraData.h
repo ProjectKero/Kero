@@ -17,7 +17,7 @@ typedef struct SwitchExtraData {
     u8 state;               /* 0x28: 0 idle, 1 lowering, 2 raising, 3 waiting on its event, 4 waiting for the player to go */
     u8 pad29[3];
     Actor *platform;        /* 0x2C */
-    Actor *self;            /* 0x30: the lift's own actor; the rider stands on it once let go */
+    Actor *lift;            /* 0x30: the lift actor; the rider stands on it once let go */
     KeroFiber *event; /* 0x34: the event of state 3 while it runs */
 } SwitchExtraData;
 

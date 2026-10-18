@@ -7,7 +7,7 @@
 #include "game/InitBubblePost.h"
 
 s32 HitBubblePost(Actor *target, Actor *mover, Vec *moverPos);
-void TickBubblePost(void *scene, Actor *self);
+void TickBubblePost(void *scene, Actor *actor);
 
 extern BubblePostList g_bubblePosts;
 

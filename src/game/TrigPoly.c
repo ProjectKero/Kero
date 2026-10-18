@@ -61,7 +61,7 @@ __declspec(section ".sdata2") const f32 kArcSinZero = 0.0f;
  * paired-single intrinsics and never emits them from C). Its loads and
  * stores convert through GQR 3, which only psq_l/psq_st can do.
  */
-f32 SinPoly(register f32 a) {
+f32 SinPoly(register f32 angle) {
     register f32 ps0, ps2, ps3, ps4;
     register s32 quadrant;
     register const f32 *table;
@@ -71,7 +71,7 @@ f32 SinPoly(register f32 a) {
     /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
-        fmr        ps3, a
+        fmr        ps3, angle
     }
 #endif // clang-format on
     table = g_sinCosRangeReduction;
@@ -79,12 +79,12 @@ f32 SinPoly(register f32 a) {
 #ifdef __MWERKS__ // clang-format off
     asm {
         psq_l      ps0, 0x0(table), 0, 0
-        ps_abs     a, ps3
-        ps_muls1   ps2, a, ps0
+        ps_abs     angle, ps3
+        ps_muls1   ps2, angle, ps0
         psq_st     ps2, 0(pSlot), 1, 3
         psq_l      ps2, 0(pSlot), 1, 3
         lha        quadrant, 0(pSlot)
-        fnmsubs    ps2, ps2, ps0, a
+        fnmsubs    ps2, ps2, ps0, angle
         andi.      table, quadrant, 1
         stfs       ps3, 0(pSlot)
         beq        reduced
@@ -93,7 +93,7 @@ f32 SinPoly(register f32 a) {
         fmuls      ps0, ps2, ps2
         lwz        table, 0(pSlot)
         srwi       table, table, 30
-        ps_mul     a, ps0, ps2
+        ps_mul     angle, ps0, ps2
         andi.      table, table, 2
         ps_mul     ps0, ps0, ps0
         xor        quadrant, quadrant, table
@@ -103,24 +103,24 @@ f32 SinPoly(register f32 a) {
     /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
-        ps_merge00 a, a, ps2
+        ps_merge00 angle, angle, ps2
         psq_l      ps2, 0x0(table), 0, 0
         psq_l      ps3, 0x8(table), 0, 0
         andi.      quadrant, quadrant, 2
         psq_l      ps4, 0x10(table), 0, 0
-        ps_mul     ps2, ps2, a
-        ps_mul     ps3, ps3, a
-        ps_mul     ps4, ps4, a
+        ps_mul     ps2, ps2, angle
+        ps_mul     ps3, ps3, angle
+        ps_mul     ps4, ps4, angle
         ps_mul     ps2, ps2, ps0
         ps_madd    ps3, ps3, ps0, ps4
         ps_madd    ps2, ps2, ps0, ps3
-        ps_sum0    a, ps2, ps2, ps2
+        ps_sum0    angle, ps2, ps2, ps2
         beq        done
-        ps_neg     a, a
+        ps_neg     angle, angle
     done:
     }
 #endif // clang-format on
-    return a;
+    return angle;
 }
 
 /**
@@ -134,7 +134,7 @@ f32 SinPoly(register f32 a) {
  * paired-single intrinsics and never emits them from C). Its loads and
  * stores convert through GQR 3, which only psq_l/psq_st can do.
  */
-f32 CosPoly(register f32 a) {
+f32 CosPoly(register f32 angle) {
     register f32 ps0, ps2, ps3, ps4;
     register s32 quadrant;
     register const f32 *table;
@@ -145,13 +145,13 @@ f32 CosPoly(register f32 a) {
     /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
-        ps_abs     a, a
+        ps_abs     angle, angle
         psq_l      ps0, 0x0(table), 0, 0
-        ps_muls1   ps2, a, ps0
+        ps_muls1   ps2, angle, ps0
         psq_st     ps2, 0(pSlot), 1, 3
         psq_l      ps2, 0(pSlot), 1, 3
         lha        quadrant, 0(pSlot)
-        fnmsubs    ps2, ps2, ps0, a
+        fnmsubs    ps2, ps2, ps0, angle
         andi.      table, quadrant, 1
         beq        reduced
         fsubs      ps2, ps0, ps2
@@ -168,21 +168,21 @@ f32 CosPoly(register f32 a) {
         psq_l      ps2, 0x0(table), 0, 0
         andi.      quadrant, quadrant, 2
         psq_l      ps3, 0x8(table), 0, 0
-        ps_merge01 a, ps0, ps4
+        ps_merge01 angle, ps0, ps4
         ps_mul     ps0, ps0, ps0
-        ps_mul     ps2, ps2, a
-        ps_mul     ps3, ps3, a
-        ps_mul     ps4, ps4, a
+        ps_mul     ps2, ps2, angle
+        ps_mul     ps3, ps3, angle
+        ps_mul     ps4, ps4, angle
         ps_mul     ps2, ps2, ps0
         ps_madd    ps3, ps3, ps0, ps4
         ps_madd    ps2, ps2, ps0, ps3
-        ps_sum0    a, ps2, ps2, ps2
+        ps_sum0    angle, ps2, ps2, ps2
         beq        done
-        ps_neg     a, a
+        ps_neg     angle, angle
     done:
     }
 #endif // clang-format on
-    return a;
+    return angle;
 }
 
 /**
@@ -274,7 +274,7 @@ void SinCosPoly(register f32 *outSin, register f32 *outCos, register f32 angle) 
  * paired-single intrinsics and never emits them from C). Its loads and
  * stores convert through GQR 3, which only psq_l/psq_st can do.
  */
-f32 TanPoly(register f32 a) {
+f32 TanPoly(register f32 angle) {
     register f32 ps0, ps2, ps3, ps4, ps5, ps6;
     register s32 slice;
     register s32 quadrant;
@@ -285,7 +285,7 @@ f32 TanPoly(register f32 a) {
     /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
-        fmr        ps3, a
+        fmr        ps3, angle
     }
 #endif // clang-format on
     table = kTanRangeReduction;
@@ -318,32 +318,32 @@ f32 TanPoly(register f32 a) {
     asm {
         andi.      slice, slice, 3
         psq_l      ps4, 0x0(table), 0, 0
-        fmuls      a, ps0, ps3
+        fmuls      angle, ps0, ps3
         psq_l      ps5, 0x8(table), 0, 0
         psq_l      ps6, 0x10(table), 0, 0
         cmpwi      slice, 2
-        fmuls      ps2, a, ps0
+        fmuls      ps2, angle, ps0
         fmuls      ps0, ps0, ps0
-        ps_merge00 a, ps2, a
-        ps_mul     ps4, ps4, a
-        ps_mul     ps5, ps5, a
-        ps_mul     ps6, ps6, a
+        ps_merge00 angle, ps2, angle
+        ps_mul     ps4, ps4, angle
+        ps_mul     ps5, ps5, angle
+        ps_mul     ps6, ps6, angle
         ps_mul     ps4, ps4, ps0
         ps_madd    ps5, ps5, ps0, ps6
         ps_madd    ps4, ps4, ps0, ps5
-        ps_sum0    a, ps4, ps4, ps4
-        fadds      a, a, ps3
+        ps_sum0    angle, ps4, ps4, ps4
+        fadds      angle, angle, ps3
         blt        no_reciprocal
         lfs        ps4, kFloatOne(r0)
-        fdivs      a, ps4, a
+        fdivs      angle, ps4, angle
     no_reciprocal:
         andi.      quadrant, quadrant, 2
         beq        done
-        ps_neg     a, a
+        ps_neg     angle, angle
     done:
     }
 #endif // clang-format on
-    return a;
+    return angle;
 }
 
 /**

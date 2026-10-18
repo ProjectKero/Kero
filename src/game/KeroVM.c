@@ -789,10 +789,10 @@ void OpAdd(KeroFiber *dest) {
  * Sets result to the top of the stack, without popping. Indexed off the fiber
  * base so MWCC uses retail's immediate-offset addressing.
  */
-void OpSetResult(KeroFiber *self) {
-    s32 idx = self->sp;
-    s32 *elems = (s32 *) self;
-    self->result = elems[idx + 11];
+void OpSetResult(KeroFiber *fiber) {
+    s32 idx = fiber->sp;
+    s32 *elems = (s32 *) fiber;
+    fiber->result = elems[idx + 11];
 }
 
 /**

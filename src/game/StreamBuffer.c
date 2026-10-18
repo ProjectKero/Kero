@@ -367,39 +367,39 @@ void *OpenAndReadDvdAudioStream(char **path, s32 *out) {
  * loop invokes g_dvdStreamStatusCallback once per poll, so a lengthy
  * loading-screen read can detect a mid-load disc error while it waits.
  */
-int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
+int ServiceStreamBuffer(StreamBuffer* stream, void* dst, u32 size)
 {
     int total = 0;
     int remaining;
     int avail;
     int status;
 
-    if (self->cachedAvail != 0) {
-        total = MIN(self->cachedAvail, size);
-        memcpy(dst, self->cachedReadPtr, total);
-        self->cachedReadPtr += total;
+    if (stream->cachedAvail != 0) {
+        total = MIN(stream->cachedAvail, size);
+        memcpy(dst, stream->cachedReadPtr, total);
+        stream->cachedReadPtr += total;
         dst = (u8*) dst + total;
-        self->cachedAvail -= total;
+        stream->cachedAvail -= total;
     }
 
     if (total < size) {
         remaining = size - total;
-        avail = self->limit - self->writePos;
+        avail = stream->limit - stream->writePos;
         if (remaining > avail) {
             remaining = avail;
         }
         if (remaining > 0) {
-            self->flag = 0;
+            stream->flag = 0;
 
             {
-                u32 offset = self->writePos;
+                u32 offset = stream->writePos;
 
                 if (!g_useAsyncDvdRead) {
-                    status = DVDReadPrio((DVDFileInfo *) self, dst, remaining, offset, 2);
+                    status = DVDReadPrio((DVDFileInfo *) stream, dst, remaining, offset, 2);
                 } else {
-                    DVDReadAsyncPrio((DVDFileInfo *) self, dst, remaining, offset, NULL, 2);
+                    DVDReadAsyncPrio((DVDFileInfo *) stream, dst, remaining, offset, NULL, 2);
                     for (;;) {
-                        status = DVDGetCommandBlockStatus(&self->block);
+                        status = DVDGetCommandBlockStatus(&stream->block);
                         if (status != DVD_STATE_END) {
                             if (status < 0) {
                                 continue;
@@ -422,7 +422,7 @@ int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
                 return status;
             }
             if (status > 0) {
-                self->writePos += status;
+                stream->writePos += status;
                 total += status;
             }
         }
@@ -438,10 +438,10 @@ int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
  * Drops the bytes cached from the last read, so the next
  * ServiceStreamBuffer reads straight from the disc.
  */
-void ResetStreamBufferCache(StreamBuffer *self) {
-    self->cachedAvail = 0;
-    self->flag = 0;
-    self->cachedReadPtr = NULL;
+void ResetStreamBufferCache(StreamBuffer *stream) {
+    stream->cachedAvail = 0;
+    stream->flag = 0;
+    stream->cachedReadPtr = NULL;
 }
 
 /**

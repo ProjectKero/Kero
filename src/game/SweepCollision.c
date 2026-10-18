@@ -537,8 +537,8 @@ s32 TestPointInsideConvexFaceRegion(Actor *region, Actor *other) {
  * @note Match: 100%
  *
  * Whether a sweep from `from` to `to`, `radius` thick, touches any node near
- * `self`. The nodes whose bounds overlap `self`'s own box (padded by
- * kCollisionQueryPad, mask 4) are walked, `self` skipped, and each tested by what
+ * `actor`. The nodes whose bounds overlap `actor`'s own box (padded by
+ * kCollisionQueryPad, mask 4) are walked, `actor` skipped, and each tested by what
  * it is: a render slot with static mesh records against the mesh
  * (TestSweepVsStaticMeshEntry); a face node, or a node with face meshes
  * flagged 0x20, against its faces (TestSegmentVsFaceNode); otherwise by its
@@ -547,26 +547,26 @@ s32 TestPointInsideConvexFaceRegion(Actor *region, Actor *other) {
  * within its scaled shape radius plus `radius`) or a capsule
  * (TestSegmentVsCapsuleNode). The first node touched goes to `hitNode`.
  */
-s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 radius) {
+s32 FindNodeHitBySweep(Actor *actor, Actor **hitNode, Vec *from, Vec *to, f32 radius) {
     SweepQueryContext sweep;
     Mtx44 mtx;
     f32 box[2][3];
     Actor *node;
     ShapeRecord *mesh;
 
-    box[0][0] = self->pos.x + self->extentMin.x - kCollisionQueryPad;
-    box[0][1] = self->pos.y + self->extentMin.y - kCollisionQueryPad;
-    box[0][2] = self->pos.z + self->extentMin.z - kCollisionQueryPad;
-    box[1][0] = self->pos.x + self->extentMax.x + kCollisionQueryPad;
-    box[1][1] = self->pos.y + self->extentMax.y + kCollisionQueryPad;
-    box[1][2] = self->pos.z + self->extentMax.z + kCollisionQueryPad;
+    box[0][0] = actor->pos.x + actor->extentMin.x - kCollisionQueryPad;
+    box[0][1] = actor->pos.y + actor->extentMin.y - kCollisionQueryPad;
+    box[0][2] = actor->pos.z + actor->extentMin.z - kCollisionQueryPad;
+    box[1][0] = actor->pos.x + actor->extentMax.x + kCollisionQueryPad;
+    box[1][1] = actor->pos.y + actor->extentMax.y + kCollisionQueryPad;
+    box[1][2] = actor->pos.z + actor->extentMax.z + kCollisionQueryPad;
 
     node = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 4);
     if (node == NULL) {
         return 0;
     }
 
-    sweep.self = self;
+    sweep.self = actor;
     sweep.threshold = radius;
     sweep.srcPoints[0] = *from;
     sweep.srcPoints[1] = *to;
@@ -575,7 +575,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
     SubVec(&sweep.delta0, to, from);
 
     for (; node != NULL; node = node->listNext) {
-        if (node == self) {
+        if (node == actor) {
             continue;
         }
         if (node->type == ACTOR_TYPE_RENDER_SLOT && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
@@ -2441,7 +2441,7 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
  * sphere's quadratic, reusing the probe's far end as the centre. On a hit
  * the contact point in `out` (which also holds the local-space point while
  * it is being tested) is moved back to world space and 1 is returned.
- * `self` is never read. Sphere hits write `out` unconditionally; the plane
+ * `mover` is never read. Sphere hits write `out` unconditionally; the plane
  * cases skip the write when `out` is NULL.
  *
  * NonMatching: retail loads the top plane's 1.0f before the top height
@@ -2449,7 +2449,7 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
  * sphere case loads the radius earlier, and TopFaceContains' cross product
  * uses one float register higher.
  */
-s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 threshold) {
+s32 TestVerticalProbeVsActor(Actor *node, Actor *mover, Vec *pos, Vec *out, f32 threshold) {
     Vec probes[2];
     Vec delta;
     AlignedMtx44 mtx;
@@ -2739,14 +2739,14 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
  * constants loaded at the top (the earlier retail registers are f2/f0 where
  * this takes f0/f1); the instructions are all there.
  */
-BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 radius) {
+BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 radius) {
     Vec offset;
     AlignedMtx44 localToWorld;
     SweepQueryContext ctx;
     s32 hit = 0;
     ShapeRecord *mesh;
 
-    ctx.self = self;
+    ctx.self = mover;
     ctx.threshold = radius;
     ctx.srcPoints[0] = *from;
     ctx.srcPoints[1] = *to;

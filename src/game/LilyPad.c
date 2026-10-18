@@ -151,7 +151,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * path, after the rest of this function's own work below. Otherwise
  * computes a progress ratio and an oscillating angle; once that angle
  * exceeds pi and `extra->0x36` bit 0 is still set, forwards event 3 (if
- * `self`'s own flags bit `0x800000` is set) and, on `extra->0x1c`'s own
+ * `actor`'s own flags bit `0x800000` is set) and, on `extra->0x1c`'s own
  * cached actor: writes a derived offset into its own `extraData->0x110`
  * sub-object's `+0x24/+0x28/+0x2c`, calls `ResetWalkerForLaunch(linked, 0,
  * extra->0x38, -pi/4)`, clears `extra->0x36` bit 0, and clears
@@ -160,10 +160,10 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * Always (whether or not the above hit-apply ran): computes a
  * shrinking-oscillation rotation angle from 2 nested `SinPoly` calls and
  * builds a rotation matrix (`AxisAngleToMtx44`) around the axis cached
- * at `extra->0x28`, applying it to `self->0x44` (a basis) into
- * `extra->0x6c`, then marks `self` ACTOR_FLAG_ROTATED. If
+ * at `extra->0x28`, applying it to `actor->0x44` (a basis) into
+ * `extra->0x6c`, then marks `actor` ACTOR_FLAG_ROTATED. If
  * `extra->0x36` bit 0 is (still) set, additionally builds a
- * rotate-about-`self`'s-own-position matrix (translate by `-self->pos`,
+ * rotate-about-`actor`'s-own-position matrix (translate by `-self->pos`,
  * apply the axis-angle matrix, translate back by `+self->pos`) and
  * applies it to the linked actor's own position (`TransformPoint`) and
  * basis (`RotateVectors` into its own `+0x90`), setting its own flags
@@ -175,7 +175,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * Written as plain scalar C (retail's own real body here is ordinary scalar
  * float math, no paired-single SIMD).
  */
-s32 TickLilyPadWobble(void *scene, Actor *self, LilyPadExtraData *rec) {
+s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
     Actor *linked;
     f32 threshold = 7.0f * rec->settleDuration;
 
@@ -194,8 +194,8 @@ s32 TickLilyPadWobble(void *scene, Actor *self, LilyPadExtraData *rec) {
         if (angle > 3.1415927f && (rec->flags & 1) != 0) {
             MotionSweep *sub;
 
-            if (self->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, self->eventIndex, self, 3);
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
             }
 
             sub = ((RenderSlotExtraData *) rec->rider->extraData)->sweep;
@@ -220,8 +220,8 @@ s32 TickLilyPadWobble(void *scene, Actor *self, LilyPadExtraData *rec) {
          * confirmed basis in retail source. */
         linked->rot[2].z = linked->rot[2].z;
         AxisAngleToMtx44(axisMtx.m, &rec->axis, rotAngle);
-        RotateVectors(axisMtx.m, self->rot, rec->riderStartRot, 3);
-        self->flags |= ACTOR_FLAG_ROTATED;
+        RotateVectors(axisMtx.m, actor->rot, rec->riderStartRot, 3);
+        actor->flags |= ACTOR_FLAG_ROTATED;
 
         if (rec->flags & 1) {
             AlignedMtx44 negTranslate;
@@ -229,12 +229,12 @@ s32 TickLilyPadWobble(void *scene, Actor *self, LilyPadExtraData *rec) {
             AlignedMtx44 combined;
             Mtx44Identity(negTranslate.m);
             Mtx44Identity(posTranslate.m);
-            negTranslate.m[3][0] = -self->pos.x;
-            negTranslate.m[3][1] = -self->pos.y;
-            negTranslate.m[3][2] = -self->pos.z;
-            posTranslate.m[3][0] = self->pos.x;
-            posTranslate.m[3][1] = self->pos.y;
-            posTranslate.m[3][2] = self->pos.z;
+            negTranslate.m[3][0] = -actor->pos.x;
+            negTranslate.m[3][1] = -actor->pos.y;
+            negTranslate.m[3][2] = -actor->pos.z;
+            posTranslate.m[3][0] = actor->pos.x;
+            posTranslate.m[3][1] = actor->pos.y;
+            posTranslate.m[3][2] = actor->pos.z;
 
             ConcatMtx44(combined.m, negTranslate.m, axisMtx.m);
             ConcatMtx44(negTranslate.m, combined.m, posTranslate.m);

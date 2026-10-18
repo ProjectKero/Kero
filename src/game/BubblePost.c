@@ -60,27 +60,27 @@ BubblePostList g_bubblePosts;
  * The `case 0:` falling into `default` keeps retail's compare order, and
  * the state 2 stores are in retail's order.
  */
-void TickBubblePost(void *scene, Actor *self) {
-    BubblePostExtraData *extra = self->extraData;
+void TickBubblePost(void *scene, Actor *actor) {
+    BubblePostExtraData *extra = actor->extraData;
     u8 state = extra->state;
 
     switch (state) {
     case 1: {
         u8 toggle;
 
-        if (self->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, self->eventIndex, self, 0);
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
         }
 
         g_bubblePosts.toggle = (g_bubblePosts.toggle + 1);
         toggle = g_bubblePosts.toggle & 1;
         g_bubblePosts.toggle = toggle;
 
-        if (self->flags & ACTOR_FLAG_HAS_EVENT) {
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             if (toggle != 0) {
-                StartKeroEvent(g_scene->vm, self->eventIndex, self, 1);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
             } else {
-                StartKeroEvent(g_scene->vm, self->eventIndex, self, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             }
         }
 
@@ -89,17 +89,17 @@ void TickBubblePost(void *scene, Actor *self) {
         break;
     }
     case 2: {
-        self->flags &= ~ACTOR_FLAG_SOLID;
+        actor->flags &= ~ACTOR_FLAG_SOLID;
         extra->timer += ((Scene *) scene)->frameDt;
 
         if (extra->timer >= 1.5f) {
             u32 flags;
 
-            if (self->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, self->eventIndex, self, 3);
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
             }
-            flags = self->flags;
-            self->flags = flags | 4;
+            flags = actor->flags;
+            actor->flags = flags | 4;
             extra->timer = 0.0f;
             extra->mover = NULL;
             extra->state = 3;

@@ -334,14 +334,14 @@ f32 NormalizeVec3Into(Vec *dest, Vec *src) {
  * @note Size: 0x94
  * @note Match: 100%
  *
- * Writes the direction from `a` to `b` into `dir` and returns the
+ * Writes the direction from `from` to `to` into `dir` and returns the
  * distance; `dir` is normalized unless the distance is below
  * 1e-07f.
  */
-f32 ComputeNormalizedDelta(Vec *dir, Vec *a, Vec *b) {
+f32 ComputeNormalizedDelta(Vec *dir, Vec *from, Vec *to) {
     f32 mag;
 
-    SubVec(dir, b, a);
+    SubVec(dir, to, from);
     mag = MagVec(dir);
     if (mag >= 1e-07f) {
         ScaleVec(dir, dir, kFloatOne / mag);

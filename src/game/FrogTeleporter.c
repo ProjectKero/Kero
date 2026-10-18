@@ -51,7 +51,7 @@
  * values. Its group (extraData+0x1F) follows the current course: 1 for
  * courses 12-15, 2 for 20-23, 3 for 24-27 and 0 otherwise. Returns the actor.
  */
-Actor *InitFrogTeleporter(Actor *actor, Actor *self, s32 eventIndex, f32 targetX, f32 targetZ) {
+Actor *InitFrogTeleporter(Actor *actor, Actor *launchPad, s32 eventIndex, f32 targetX, f32 targetZ) {
     FrogTeleporterExtraData *extra;
     s32 course;
 
@@ -62,7 +62,7 @@ Actor *InitFrogTeleporter(Actor *actor, Actor *self, s32 eventIndex, f32 targetX
     FlagParentGroup(actor);
     extra->state.owner = NULL;
     extra->state.follower = NULL;
-    extra->state.self = self;
+    extra->state.launchPad = launchPad;
     extra->state.eventIndex = eventIndex;
     extra->state.targetX = targetX;
     extra->state.targetZ = targetZ;
@@ -200,7 +200,7 @@ static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind);
  */
 void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *state) {
     Actor *player = g_levelData->player;
-    Actor *self = state->self;
+    Actor *launchPad = state->launchPad;
     MotionSweep *part = ((RenderSlotExtraData *) player->extraData)->sweep;
     Actor *marker;
     f32 dx;
@@ -211,7 +211,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     f32 speedExtra;
     f32 angleExtra;
 
-    player->pos = self->pos;
+    player->pos = launchPad->pos;
     player->pos.y += 0.5f;
     dx = state->targetX - player->pos.x;
     dz = state->targetZ - player->pos.z;
@@ -228,19 +228,19 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     state->launched = 0;
     switch (state->courseGroup) {
     case 1:
-        PlaySfxAtPositionB(0xFB, &self->pos, 20.0f);
+        PlaySfxAtPositionB(0xFB, &launchPad->pos, 20.0f);
         break;
     case 2:
-        PlaySfxAtPositionB(0xE9, &self->pos, 20.0f);
+        PlaySfxAtPositionB(0xE9, &launchPad->pos, 20.0f);
         break;
     case 3:
-        PlaySfxAtPositionB(0xDD, &self->pos, 20.0f);
+        PlaySfxAtPositionB(0xDD, &launchPad->pos, 20.0f);
         break;
     default:
-        PlaySfxAtPositionB(0x11B, &self->pos, 20.0f);
+        PlaySfxAtPositionB(0x11B, &launchPad->pos, 20.0f);
         break;
     }
-    marker = SpawnTeleportMarker(self, player, 3);
+    marker = SpawnTeleportMarker(launchPad, player, 3);
     StartFollowLimitTimer(marker, 1.0f, StopTeleportMarkerParticles, AreTeleportMarkerParticlesDone);
     if (state->follower != NULL) {
         StartFollowLimitTimer(state->follower, 1.0f, StopTeleporterFollowerParticles, AreTeleporterFollowerParticlesDone);

@@ -40,8 +40,8 @@ extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
 s32 CancelStreamBufferRead(DVDCommandBlock *block);
 
-void ResetStreamBufferCache(StreamBuffer *self);
+void ResetStreamBufferCache(StreamBuffer *stream);
 
-int ServiceStreamBuffer(StreamBuffer *self, void *dst, u32 size);
+int ServiceStreamBuffer(StreamBuffer *stream, void *dst, u32 size);
 
 #endif

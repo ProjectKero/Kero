@@ -17,10 +17,10 @@ __declspec(section ".sdata2") extern const f32 g_arcSinPolyCoeffs[9];
 __declspec(section ".sdata2") extern const f32 kArcSinDomainEdge;
 __declspec(section ".sdata2") extern const f32 kArcSinZero;
 
-f32 SinPoly(f32 a);
-f32 CosPoly(f32 a);
+f32 SinPoly(f32 angle);
+f32 CosPoly(f32 angle);
 void SinCosPoly(f32 *outSin, f32 *outCos, f32 angle);
-f32 TanPoly(f32 a);
+f32 TanPoly(f32 angle);
 f32 ArcTanPoly(f32 x);
 f32 Atan2Poly(f32 y, f32 x);
 f32 ArcSinPoly(f32 x);

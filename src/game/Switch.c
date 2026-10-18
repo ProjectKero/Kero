@@ -102,9 +102,9 @@ Actor *InitSwitch(Actor *owner, Actor *partner) {
     extra->state = 4;
     extra->baseY = owner->pos.y;
     extra->platform = owner;
-    extra->self = partner;
+    extra->lift = partner;
     extra->platform->callback = BindSwitchFirstTexture;
-    extra->self->callback = BindSwitchSecondTexture;
+    extra->lift->callback = BindSwitchSecondTexture;
     partner->flags |= ACTOR_FLAG_HAS_EVENT;
     partner->eventIndex = owner->eventIndex;
     owner->flags |= 0x20;
@@ -187,7 +187,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             }
             rod = extra->rod;
-            ((RenderSlotExtraData *) rod->extraData)->contact = extra->self;
+            ((RenderSlotExtraData *) rod->extraData)->contact = extra->lift;
             rod->rot[1] = g_unitAxes[1];
             rod->rot[2].y = 0.0f;
             NormalizeVec3(&rod->rot[2]);
