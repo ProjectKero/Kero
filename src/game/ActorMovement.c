@@ -4511,68 +4511,83 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
  * node once the state leaves 0x18/0x19.
  *
  */
+static inline struct Actor *GetItemIcon() {
+    return g_levelData->itemIcon;
+}
+
+/**
+ * @note Match: 99.53% (fuzzy) 143 (objcmp) 143 (rawdiff)
+ */
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-
-    if (extra->flags & RENDER_SLOT_REWOUND) {
+    int new_var;
+    new_var = 0x00000080;
+    if (extra->flags & new_var) {
         ActorSnapshot *slot = AllocSnapshotRingSlot();
-
-        if (slot != NULL) {
+        if (slot != 0) {
             RestoreActorSnapshot(slot, actor, extra);
-            extra->flags |= RENDER_SLOT_REWOUND;
+            extra->flags |= 0x00000080;
         } else {
             RestoreActorSnapshot(&g_levelData->fallbackSnapshot, actor, extra);
         }
-
         {
-            Actor *partner = g_levelData->itemIcon;
-
-            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
+            Actor *partner = GetItemIcon();
+            if (!(partner->flags & 0x20000000)) {
                 SnapToAttachPoints(actor, partner);
             }
         }
         return;
     }
-
     extra->prevPos = actor->pos;
-    extra->flags &= ~RENDER_SLOT_PROBE_OFFSET;
-
+    extra->flags &= ~0x00002000;
     switch (extra->pose) {
     case 0:
+
     case 4:
         AdvanceAnimTimerAndEvaluate(actor, dt);
         RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
-        if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {
-            g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;
+        if (g_levelData->flags & 0x400) {
+            g_levelData->flags &= ~0x400;
         }
         break;
 
     case 9:
         UpdateLockedLaunchTrajectoryMovementState(actor, extra, dt);
         break;
+
     case 10:
         UpdateLaunchTrajectoryMovementState(actor, extra, dt);
         break;
+
     case 11:
         UpdateBounceTrajectoryMovementState(actor, extra, dt);
         break;
+
     case 3:
         UpdateLockedThrowTrajectoryMovementState(actor, extra, dt);
         break;
+
     case 12:
+
     case 13:
         UpdateTrajectoryFallbackSearchMovementState(actor, extra, dt);
         break;
+
     case 14:
+
     case 15:
         UpdateTrajectoryGroundNormalMovementState(actor, extra, dt);
         break;
+
     case 6:
+
     case 32:
         UpdateTexturedSurfaceRollMovementState(actor, extra, dt);
         break;
+
     case 31:
         UpdateJumpToFlyMovementState(actor, extra, dt);
         break;
+
     case 25:
         UpdateGroundLedgeProbeMovementState(actor, extra, dt);
         break;
@@ -4581,30 +4596,26 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         Vec *node;
         s32 atEnd;
         Vec pos;
-
         node = AdvanceTrackCursor(actor, extra, dt, &atEnd);
-
         pos = *node;
         actor->pos = pos;
-
         AlignActorToMotion(actor, extra);
-
         {
             void *hitOut;
             s32 kind;
-
             kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
             switch (kind) {
             case 2:
-                if (!(extra->preset->unk26 & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
+                if ((((!(extra->preset->unk26 & 2)) && (GetActiveItem(g_levelData->flags) != 0xA)) && (hitOut != 0)) && (((Actor *)hitOut)->flags & 0x1000)) {
                     SetMovementPose(actor, 0x12);
                     goto turn;
                 }
-                /* fallthrough */
+
             case 3:
                 SetMovementPose(actor, 0x11);
             turn:
                 NormalizeVec3Into(&actor->rot[2], &extra->unkF8);
+
                 CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
                 actor->rot[1] = g_unitAxes[1];
                 break;
@@ -4616,19 +4627,27 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
     case 17:
         UpdateYBlendMovementState(actor, extra, dt);
         break;
+
     case 18:
         UpdateYWindowMovementState(actor, extra, dt);
         break;
+
     case 19:
+        if (dt) {
+        }
         UpdateSwingRotationMovementState(actor, extra, dt);
         break;
+
     case 20:
+
     case 21:
         UpdateSwingTrajectoryMovementState(actor, extra, dt);
         break;
+
     case 22:
         UpdateTrajectoryLandingSearchMovementState(actor, extra, dt);
         break;
+
     case 23:
         UpdateHoleCompletionMovementState(actor, extra, dt);
         break;
@@ -4645,17 +4664,14 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
     case 5: {
         MotionSweep *track = extra->sweep;
         u16 cursor = track->pathCursor;
-        Vec *nodes = (Vec *) track->path->data;
-
+        Vec *nodes = (Vec *)track->path->data;
         if (cursor >= extra->replayPathEnd) {
             actor->pos = extra->unk20;
             extra->pose = 8;
             break;
         }
-
         actor->pos = nodes[cursor];
         track->pathCursor += 2;
-
         AlignActorToTrackSegment(actor, extra);
         break;
     }
@@ -4663,44 +4679,43 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
     case 24:
         UpdateScrollSurfaceMovementState(actor, extra, dt);
         break;
+
     case 26:
+
     case 29:
         UpdateSurfaceSlideMovementState(actor, extra, dt);
         break;
+
     case 7:
         AdvanceAnimTimerAndEvaluate(actor, dt);
         break;
+
     case 27:
         UpdateGroundSlideMovementState(actor, extra, dt);
         break;
+
     case 28:
         UpdateGroundProbeMovementState(actor, extra, dt);
         break;
 
     case 33: {
-        f32 wB, wA;
+        f32 wB;
+        f32 wA;
         Vec moved;
-
         AdvanceAnimTimerAndEvaluate(actor, dt);
-
         wB = extra->rootDelta.z;
         wA = extra->rootDelta.y;
-
         ScaleAddVec(&moved, &actor->rot[1], wB, &actor->pos);
         ScaleAddVec(&moved, &actor->rot[2], wA, &moved);
         actor->pos = moved;
-
         if (extra->flags & 0x80000000U) {
             SetMovementPose(actor, extra->unk7B);
         }
-
         {
             Actor *hitNode = SweepProbeAt(actor, extra, &actor->pos);
-
-            if (hitNode != NULL && !IsStoppedPose(extra) && ACTOR_IS_WALL(hitNode->flags)) {
+            if (((hitNode != 0) && (!IsStoppedPose(extra))) && ((hitNode->flags & ((0x00000004 | 0x00000100) | 0x00200000)) == 0x00000004)) {
                 Vec start;
                 Vec end;
-
                 extra->supportNode = hitNode;
                 EnsureProbeOffset(actor, extra);
                 AddVec(&end, &extra->probeOffset, &actor->pos);
@@ -4716,15 +4731,12 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         u8 state = extra->pose;
-        if (state == 0x11 || state == 0x13 || state == 0x18 || state == 0x1E) {
+        if ((((state == 0x11) || (state == 0x13)) || (state == 0x18)) || (state == 0x1E)) {
             f32 accum = extra->stateTime + dt;
-
             f32 whole;
-
             SplitFloatToFloat(&whole, accum);
             if (whole > extra->stateTime) {
                 s32 idx;
-
                 if (extra->pose == 0x18) {
                     idx = 3;
                 } else {
@@ -4733,19 +4745,16 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
                         idx = 0xA;
                     }
                 }
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, whole);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *)idx, whole);
             }
             extra->stateTime = accum;
         }
     }
-
     if (extra->pose >= 7U) {
         Vec delta;
         f32 dist;
-
         SubVecXZ(&delta, &actor->pos, &extra->prevPos);
         dist = ComputeXZDistance(&delta.x);
-
         if (dist > kFloatEpsilon) {
             AddPlayerSlotFloatDelta(0, dist);
             if (extra->pose == 0x13) {
@@ -4753,46 +4762,52 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
             }
         }
     }
-
     {
         if (g_levelData->playerStates[g_levelData->activePlayer].frog == actor) {
-            Actor *partner = g_levelData->itemIcon;
+            Actor *partner = GetItemIcon();
             s32 nudge = 0;
             s8 diff;
-
-            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
+            if (!(partner->flags & 0x20000000)) {
                 SnapToAttachPoints(actor, partner);
             }
-
             diff = g_levelData->courseIndex;
             switch (diff) {
             case 0x14: {
                 u8 state = extra->pose;
-                if (state != 8 && state != 7 && actor->pos.y < 0.05f) {
+                if (((state != 8) && (state != 7)) && (actor->pos.y < 0.05f)) {
                     IncrementStickyErrorCounter();
                 }
                 break;
             }
+
             case 0x15:
+
             case 0x16:
+
             case 0x17: {
                 u8 state = extra->pose;
-                if (state != 8 && state != 7 && actor->pos.y < -0.95f) {
+                if (((state != 8) && (state != 7)) && (actor->pos.y < (-0.95f))) {
                     IncrementStickyErrorCounter();
                 }
                 break;
             }
+
             case 0x18:
+
             case 0x19:
+
             case 0x1A:
+
             case 0x1B:
+
             case 0x1C:
-                if (actor->pos.y < -5.0f) {
+                if (actor->pos.y < (-5.0f)) {
                     nudge = 1;
                 }
                 break;
+
             default:
-                if (actor->pos.y < g_scene->octree->node.min.y - 5.0f) {
+                if (actor->pos.y < (g_scene->octree->node.min.y - 5.0f)) {
                     nudge = 1;
                 }
                 break;
@@ -4800,22 +4815,19 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
             if (nudge) {
                 SceneView *am = g_scene->activeView;
-
-                g_levelData->flags |= LEVEL_FLAG_SCRIPT_CAMERA | LEVEL_FLAG_SHOT_LOST;
+                g_levelData->flags |= 0x400 | 0x20;
                 if (am->status != 4) {
                     am->status = 4;
                 }
             }
-
-            PushActorSnapshot((Actor *) actor, (RenderSlotExtraData *) extra);
+            PushActorSnapshot((Actor *)actor, (RenderSlotExtraData *)extra);
         }
     }
-
-    if (extra->sfxEmitter != NULL) {
+    if (extra->sfxEmitter != 0) {
         u8 state = extra->pose;
-        if (state != 0x19 && state != 0x18) {
+        if ((state != 0x19) && (state != 0x18)) {
             ReleaseActor(actor->poolBackLink, extra->sfxEmitter);
-            extra->sfxEmitter = NULL;
+            extra->sfxEmitter = 0;
         }
     }
 }

@@ -92,7 +92,7 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
- * @note Match: 97.39% (fuzzy) 114 (objcmp) 114 (rawdiff)
+ * @note Match: 97.39% (fuzzy) 381 (objcmp) 381 (rawdiff)
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the
