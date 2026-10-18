@@ -455,7 +455,7 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
 /**
  * @note Address: 0x8003CEA4
  * @note Size: 0x45C
- * @note Match: 96.17% (fuzzy) 65 (objcmp) 65 (rawdiff)
+ * @note Match: 96.74% (fuzzy) 46 (objcmp) 46 (rawdiff)
  *
  * Draw callback of a RibbonPool: every live particle is a ribbon quad along
  * `origin + velocity * t` to `origin + velocity * (t + length)`, as seen
@@ -477,6 +477,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
     s32 fogWasOn;
     s32 i;
     RibbonParticle *p;
+    f32 *width;
 
     if (((RibbonPool *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
@@ -484,7 +485,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
         cameraMtx.m[3][1] = 0.0f;
         cameraMtx.m[3][2] = 0.0f;
         fogWasOn = SetActorTexturedBlendState(item);
-        if (((RibbonPool *) item)->flags & 0x20) {
+        if ((((RibbonPool *) item)->flags & 0x20) != 0U) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -518,12 +519,13 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 perp.x = corners[2][1];
                 perp.y = -corners[2][0];
                 perp.z = 0.0f;
-                half = 0.25f * p->width;
+                width = &p->width;
+                half = 0.25f * (*width);
                 wholeNeg = 0.25f * -p->width;
                 ScaleAddVec((Vec *) corners[2], &perp, half, (Vec *) corners[0]);
                 ScaleAddVec((Vec *) corners[3], &perp, wholeNeg, (Vec *) corners[0]);
                 ScaleAddVec((Vec *) corners[0], &perp, -p->width, (Vec *) corners[1]);
-                ScaleAddVec((Vec *) corners[1], &perp, p->width, (Vec *) corners[1]);
+                ScaleAddVec((Vec *) corners[1], &perp, *width, (Vec *) corners[1]);
                 TransformPoints(cameraMtx.m, corners, corners, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(corners[0][0], corners[0][1], corners[0][2]);
