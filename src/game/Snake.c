@@ -296,7 +296,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 94.88% (fuzzy) 179 (objcmp) 179 (rawdiff)
+ * @note Match: 94.88% (fuzzy) 476 (objcmp) 476 (rawdiff)
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the

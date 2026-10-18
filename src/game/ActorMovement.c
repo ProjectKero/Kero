@@ -1564,7 +1564,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 97.74% (fuzzy) 301 (objcmp) 301 (rawdiff)
+ * @note Match: 97.74% (fuzzy) 147 (objcmp) 147 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1588,233 +1588,173 @@ finish_hit_reaction:
  * matrices also take each other's stack slots. Declaration order does not
  * move either.
  */
-void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
-    s32 atEnd;
-    Vec *node;
-    Vec trajectoryPos;
-    Vec start;
-
-    /* One chained assignment: retail evaluates the 0 once, into atEnd's
-     * register, and stores that register into all three fields. */
-    obj->supportNode = obj->contact = obj->groundNode = (Actor *) (atEnd = 0);
-
+void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt)
+{
+  s32 atEnd;
+  Vec *node;
+  Vec trajectoryPos;
+  Vec start;
+  obj->supportNode = (obj->contact = (obj->groundNode = (Actor *) (atEnd = 0)));
+  {
+    MotionSweep *track = obj->sweep;
+    IndexedElementArray *trackDesc = track->path;
+    u16 cursor = track->pathCursor;
+    s32 count = trackDesc->count;
+    Vec *nodeArr = (Vec *) trackDesc->data;
+    if (cursor >= count)
     {
-        MotionSweep *track = obj->sweep;
-        IndexedElementArray *trackDesc = track->path;
-        u16 cursor = track->pathCursor;
-        s32 count = trackDesc->count;
-        Vec *nodeArr = (Vec *) trackDesc->data;
-
-        if (cursor >= count) {
-            atEnd = 1;
-            node = nodeArr + (count - 1);
-        } else {
-            track->pathCursor = (cursor + 8);
-            node = nodeArr + cursor;
-
-            if (obj->flags & RENDER_SLOT_RISING) {
-                if (node->y <= actor->pos.y) {
-                    obj->flags = (obj->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
-                }
-            }
-
-            {
-                Vec delta;
-                SubVecXZ(&delta, node, &obj->prevPos);
-                if (NormalizeVec3(&delta) > 1e-07f) {
-                    obj->unkF8 = delta;
-                }
-            }
-            SubScaleVec(&obj->velocity, node, &obj->prevPos, 1.0f / dt);
-        }
+      atEnd = 1;
+      node = nodeArr + (count - 1);
     }
-
-    trajectoryPos = *node;
-
-    if (atEnd) {
-        f32 dot;
-
-        actor->pos = trajectoryPos;
-
-        dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
-        if (dot > 0.9f) {
-            actor->rot[2].x = -actor->rot[1].x;
-            actor->rot[2].y = -actor->rot[1].y;
-            actor->rot[2].z = -actor->rot[1].z;
-        } else if (dot < -0.9f) {
-            actor->rot[2] = actor->rot[1];
-        }
-
-        actor->rot[1] = g_unitAxes[1];
-
-        CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-        NormalizeVec3(&actor->rot[0]);
-        CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
-        NormalizeVec3(&actor->rot[2]);
-
-        SetMovementPose(actor, 0xF); return;
-    }
-
+    else
     {
-        s32 flags = obj->flags;
-        if (flags & 4) {
-            MotionSweep *track = obj->sweep;
-            if (track->pathCursor >= track->apexStep) {
-                obj->flags = (flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
-                obj->pose = 0xD;
-            }
+      track->pathCursor = cursor + 8;
+      node = nodeArr + cursor;
+      if (obj->flags & 0x00000004)
+      {
+        if (node->y <= actor->pos.y)
+        {
+          obj->flags = (obj->flags & (~0x00000004)) | 0x00000001;
         }
+      }
+      {
+        Vec delta;
+        SubVecXZ(&delta, node, &obj->prevPos);
+        if (NormalizeVec3(&delta) > 1e-07f)
+        {
+          obj->unkF8 = delta;
+        }
+      }
+      SubScaleVec(&obj->velocity, node, &obj->prevPos, 1.0f / dt);
     }
-
+  }
+  trajectoryPos = *node;
+  if (atEnd)
+  {
+    f32 dot;
     actor->pos = trajectoryPos;
-
-    AlignActorToMotion(actor, obj);
-
+    dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
+    if (dot > 0.9f)
     {
-        s32 code = FindGroundHeight(actor, obj, 0);
-        switch (code) {
-        case 0:
-        case 1:
-        case 3:
-            SetMovementPose(actor, 0xF); return;
-        case 4:
-            if (obj->animIndex == 0x14) {
-                SetMovementPose(actor, 0x12); return;
+      actor->rot[2].x = -actor->rot[1].x;
+      actor->rot[2].y = -actor->rot[1].y;
+      actor->rot[2].z = -actor->rot[1].z;
+    }
+    else
+      if (dot < (-0.9f))
+    {
+      actor->rot[2] = actor->rot[1];
+    }
+    actor->rot[1] = g_unitAxes[1];
+    CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+    NormalizeVec3(&actor->rot[0]);
+    CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
+    NormalizeVec3(&actor->rot[2]);
+    SetMovementPose(actor, 0xF);
+    return;
+  }
+  {
+    s32 flags = obj->flags;
+    if (flags & 4)
+    {
+      MotionSweep *track = obj->sweep;
+      if (track->pathCursor >= track->apexStep)
+      {
+        obj->flags = (flags & (~0x00000004)) | 0x00000001;
+        obj->pose = 0xD;
+      }
+    }
+  }
+  actor->pos = trajectoryPos;
+  AlignActorToMotion(actor, obj);
+  {
+    s32 code = FindGroundHeight(actor, obj, 0);
+    switch (code)
+    {
+      case 0:
+
+      case 1:
+
+      case 3:
+        SetMovementPose(actor, 0xF);
+        return;
+
+      case 4:
+        if (obj->animIndex == 0x14)
+      {
+        SetMovementPose(actor, 0x12);
+        return;
+      }
+
+      case 2:
+        SetMovementPose(actor, 0x11);
+        return;
+
+      default:
+
+      case -1:
+      {
+        Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
+        if (hitNode != 0)
+        {
+          if (IsStoppedPose(obj))
+          {
+            return;
+          }
+          if ((hitNode->flags & ((0x00000004 | 0x00000100) | 0x00200000)) == 0x00000004)
+          {
+            obj->supportNode = hitNode;
+            EnsureProbeOffset(actor, obj);
+            AddVec(&trajectoryPos, &obj->probeOffset, &actor->pos);
+            AddVec(&start, &obj->prevPos, &obj->probeOffset);
+            if (PushSweepEndOutOfNode(hitNode, actor, &start, &trajectoryPos, obj->modelScale) != 0)
+            {
+              SubVec(&actor->pos, &trajectoryPos, &obj->probeOffset);
             }
-            /* fallthrough */
-        case 2:
-            SetMovementPose(actor, 0x11); return;
-        default:
-        case -1: {
-            Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
-
-            if (hitNode != NULL) {
-                if (IsStoppedPose(obj)) {
-                    return;
+            SetMovementPose(actor, 0x17);
+            return;
+          }
+        }
+        else
+        {
+          hitNode = FindSolidNodeAlongPathAhead(actor, obj, 0x18);
+          if (hitNode != 0)
+          {
+            obj->supportNode = (Actor *) hitNode;
+            if (((Actor *) hitNode)->flags & 0x00000100)
+            {
+              MotionSweep *track = obj->sweep;
+              u16 cursor = track->pathCursor;
+              u16 count = track->pathCount;
+              IndexedElementArray *path = track->path;
+              s32 idx = cursor + 0x18;
+              void *candidate;
+              s32 probeResult;
+              if (idx >= ((s32) count))
+              {
+                idx = count - 1;
+              }
+              candidate = GetIndexedElement(path, idx);
+              EnsureProbeOffset(actor, obj);
+              {
+                Vec probeOut;
+                Vec probePos;
+                AddVec(&probePos, &obj->probeOffset, (Vec *) candidate);
+                probeResult = TestVerticalProbeVsActor(hitNode, actor, &probePos, &probeOut, 1.0f) != 0;
+              }
+              if (probeResult != 0)
+              {
+                f32 dot2 = DotVec(&g_unitAxes[1], &actor->rot[2]);
+                if (dot2 > 0.9f)
+                {
+                  actor->rot[2].x = -actor->rot[1].x;
+                  actor->rot[2].y = -actor->rot[1].y;
+                  actor->rot[2].z = -actor->rot[1].z;
                 }
-                if (ACTOR_IS_WALL(hitNode->flags)) {
-                    /* StopAgainstWall, with trajectoryPos (dead from here on)
-                     * as the sweep end, as retail's stack slots show. */
-                    obj->supportNode = hitNode;
-                    EnsureProbeOffset(actor, obj);
-                    AddVec(&trajectoryPos, &obj->probeOffset, &actor->pos);
-                    AddVec(&start, &obj->prevPos, &obj->probeOffset);
-                    if (PushSweepEndOutOfNode(hitNode, actor, &start, &trajectoryPos, obj->modelScale) != 0) {
-                        SubVec(&actor->pos, &trajectoryPos, &obj->probeOffset);
-                    }
-                    SetMovementPose(actor, 0x17);
-                    return;
-                }
-            } else {
-                hitNode = FindSolidNodeAlongPathAhead(actor, obj, 0x18);
-                if (hitNode != NULL) {
-                    obj->supportNode = (Actor *) hitNode;
-
-                    if (((Actor *) hitNode)->flags & ACTOR_FLAG_STEPPABLE) {
-                        MotionSweep *track = obj->sweep;
-                        u16 cursor = track->pathCursor;
-                        u16 count = track->pathCount;
-                        IndexedElementArray *path = track->path;
-                        s32 idx = cursor + 0x18;
-                        void *candidate;
-                        s32 probeResult;
-
-                        if (idx >= (s32) count) {
-                            idx = count - 1;
-                        }
-                        candidate = GetIndexedElement(path, idx);
-
-                        EnsureProbeOffset(actor, obj);
-
-                        {
-                            Vec probeOut, probePos;
-
-                            AddVec(&probePos, &obj->probeOffset, (Vec *) candidate);
-                            probeResult = TestVerticalProbeVsActor(hitNode, actor, &probePos, &probeOut, 1.0f) != 0;
-                        }
-
-                        if (probeResult != 0) {
-                            f32 dot2 = DotVec(&g_unitAxes[1], &actor->rot[2]);
-                            if (dot2 > 0.9f) {
-                                actor->rot[2].x = -actor->rot[1].x;
-                                actor->rot[2].y = -actor->rot[1].y;
-                                actor->rot[2].z = -actor->rot[1].z;
-                            } else if (dot2 < -0.9f) {
-                                actor->rot[2] = actor->rot[1];
-                            }
-                            actor->rot[1] = g_unitAxes[1];
-                            CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-                            NormalizeVec3(&actor->rot[0]);
-                            CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
-                            NormalizeVec3(&actor->rot[2]);
-                            SetMovementPose(actor, 0xE); return;
-                        }
-
-                        switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
-                        case 2:
-                            SetMovementPose(actor, 0x10);
-                            break;
-                        }
-                        return;
-                    }
-
-                    if (ACTOR_IS_PROBED_SOLID(((Actor *) hitNode)->flags)) {
-                        switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
-                        case 1:
-                            SetMovementPose(actor, 0xE);
-                            break;
-                        case 2:
-                            SetMovementPose(actor, 0x10);
-                            break;
-                        }
-                    }
-                    return;
-                }
-            }
-
-            switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
-            case 2:
-            event_10:
-                SetMovementPose(actor, 0x10);
-                return;
-            case 3: {
-                OctreeNode *list;
-                Plane *found;
-                OctreeRoot *actorNode;
-                f32 best;
-
-                if (GroundHeightAbove(&trajectoryPos, &best) && best < actor->pos.y) {
-                    goto event_10;
-                }
-
-                actorNode = g_scene->octree;
-                found = NULL;
-                list = CollectLeavesInBox(actorNode, &actor->pos, (Vec *) &trajectoryPos);
-                if (list != NULL) {
-                    found = FindNearestFaceInLeaves(actorNode, list, &trajectoryPos, NULL);
-                }
-
-                if (found != NULL) {
-                    if ((actorNode->cachedKind & 0xFF00) == 0xB00) {
-                        return;
-                    }
-                    if (found->normal.y < 0.25881904f) {
-                        obj->unk60 = found->normal;
-                        obj->supportNode = NULL;
-                        SetMovementPose(actor, 0x17);
-                        return;
-                    }
-                }
-            }
-            /* fallthrough */
-            case 1: {
-                f32 dot3 = DotVec(&g_unitAxes[1], &actor->rot[2]);
-                if (dot3 > 0.9f) {
-                    actor->rot[2].x = -actor->rot[1].x;
-                    actor->rot[2].y = -actor->rot[1].y;
-                    actor->rot[2].z = -actor->rot[1].z;
-                } else if (dot3 < -0.9f) {
-                    actor->rot[2] = actor->rot[1];
+                else
+                  if (dot2 < (-0.9f))
+                {
+                  actor->rot[2] = actor->rot[1];
                 }
                 actor->rot[1] = g_unitAxes[1];
                 CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
@@ -1822,14 +1762,111 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                 CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
                 NormalizeVec3(&actor->rot[2]);
                 SetMovementPose(actor, 0xE);
-                break;
+                return;
+              }
+              switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0))
+              {
+                case 2:
+                  SetMovementPose(actor, 0x10);
+                  break;
+
+              }
+
+              return;
             }
-            case 0:
-                break;
+            if ((((Actor *) hitNode)->flags & (0x00000004 | 0x00200000)) == 0x00000004)
+            {
+              switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0))
+              {
+                case 1:
+                  SetMovementPose(actor, 0xE);
+                  break;
+
+                case 2:
+                  SetMovementPose(actor, 0x10);
+                  break;
+
+              }
+
             }
+            return;
+          }
         }
+        switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0))
+        {
+          case 2:
+            event_10:
+          SetMovementPose(actor, 0x10);
+
+            return;
+
+          case 3:
+          {
+            OctreeNode *list;
+            Plane *found;
+            OctreeRoot *actorNode;
+            f32 best;
+            if (GroundHeightAbove(&trajectoryPos, &best) && (best < actor->pos.y))
+            {
+              goto event_10;
+            }
+            actorNode = g_scene->octree;
+            found = 0;
+            list = CollectLeavesInBox(actorNode, &actor->pos, (Vec *) (&trajectoryPos));
+            if (list != 0)
+            {
+              found = FindNearestFaceInLeaves(actorNode, list, &trajectoryPos, 0);
+            }
+            if (found != 0)
+            {
+              if ((actorNode->cachedKind & 0xFF00) == 0xB00)
+              {
+                return;
+              }
+              if (found->normal.y < 0.25881904f)
+              {
+                obj->unk60 = found->normal;
+                obj->supportNode = 0;
+                SetMovementPose(actor, 0x17);
+                return;
+              }
+            }
+          }
+
+          case 1:
+          {
+            f32 dot3 = DotVec(&g_unitAxes[1], &actor->rot[2]);
+            if (dot3 > 0.9f)
+            {
+              actor->rot[2].x = -actor->rot[1].x;
+              actor->rot[2].y = -actor->rot[1].y;
+              actor->rot[2].z = -actor->rot[1].z;
+            }
+            else
+              if (dot3 < (-0.9f))
+            {
+              actor->rot[2] = actor->rot[1];
+            }
+            actor->rot[1] = g_unitAxes[1];
+            CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+            NormalizeVec3(&actor->rot[0]);
+            CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
+            NormalizeVec3(&actor->rot[2]);
+            SetMovementPose(actor, 0xE);
+            break;
+          }
+
+          case 0:
+            break;
+
         }
+
+      }
+        obj->contact = (obj->groundNode = (Actor *) (atEnd = 0));
+
     }
+
+  }
 }
 /**
  * @note Address: 0x8001D348
