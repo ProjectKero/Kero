@@ -940,7 +940,7 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070978
  * @note Size: 0x3F0
- * @note Match: 97.26% (fuzzy) 73 (objcmp) 73 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Results phase 3: reveals each player's time one digit column at a time,
  * every half second (0.5f), each column rolling up from blank to its
@@ -954,6 +954,8 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  */
 s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     s32 p;
+    u8 *new_var2;
+    s32 new_var;
 
     if (ctx->phaseStep == 0) {
         ctx->flags = (ctx->flags & ~1) | 2;
@@ -965,12 +967,13 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
             s32 d;
 
             WriteScoreDigits(ctx->bonusDigits[p], g_levelTransitionParams.time[p]);
-            ctx->prevBonusDigits[p][0] = ctx->bonusDigits[p][0];
+            new_var2 = ctx->bonusDigits[p];
+            ctx->prevBonusDigits[p][0] = new_var2[0];
             for (d = 0; d < 6; d++) {
                 ctx->tally[p][d].roll = 0.0f;
                 ctx->tally[p][d].next = ctx->tally[p][d].cur = 0xFF;
-                ctx->tally[p][d].from = ctx->bonusDigits[p][d];
-                ctx->tally[p][d].to = ctx->bonusDigits[p][d];
+                ctx->tally[p][d].from = new_var2[d];
+                ctx->tally[p][d].to = new_var2[d];
             }
         }
         ctx->sfxEmitter = SpawnSfxEmitterActor(0x18F, ctx->characterParts[0][0], 100.0f);
@@ -1013,8 +1016,9 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
                 f32 sweep = 10.0f * progress;
                 s32 whole = sweep;
 
-                digit->roll = sweep - whole;
-                digit->cur = digit->from + whole;
+                new_var = whole;
+                digit->roll = sweep - new_var;
+                digit->cur = digit->from + new_var;
                 if (digit->cur > 9) {
                     digit->cur -= 10;
                 }
