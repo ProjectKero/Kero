@@ -1114,7 +1114,7 @@ void DrawAlphaBlendedOffsetQuad(void *screen, f32 *board, f32 boardW, f32 boardH
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 99.50% (fuzzy) 61 (objcmp) 61 (rawdiff) equivalent
+ * @note Match: 99.50% (fuzzy) 44 (objcmp) 44 (rawdiff) equivalent
  *
  * The throw-result board, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateSuddenDeathThrowResult takes
@@ -1249,7 +1249,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
         /* The active player's stocked items. */
         player = GetActivePlayerState();
         for (i = 0; i < 5; i++) {
-            s32 code = player->stockedItems[i];
+            s32 code = player->stockedItems[i] & 0xFFu;
             if (code != 0) {
                 s32 x, y;
 
