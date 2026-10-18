@@ -2111,26 +2111,8 @@ game/ScreenFade.c:
 	.text       start:0x8013FD1C end:0x80140120
 	.sdata2     start:0x8029FF38 end:0x8029FF58
 
-game/ScaleMtx44Rows3.c:
-	.text       start:0x80140120 end:0x801401E0
-
-game/MtxTranspose44.c:
-	.text       start:0x801401E0 end:0x80140244
-
-game/TransposeMtx44InPlace.c:
-	.text       start:0x80140244 end:0x801402A8
-
-game/MtxRowConcat.c:
-	.text       start:0x801402A8 end:0x8014038C
-
-game/TransformPoints.c:
-	.text       start:0x8014038C end:0x8014052C
-
-game/RotatePoint.c:
-	.text       start:0x8014052C end:0x80140570
-
-game/Mtx44Identity.c:
-	.text       start:0x80140570 end:0x801405A4
+game/Mtx44.c:
+	.text       start:0x80140120 end:0x801405A4
 	.sbss       start:0x8029C898 end:0x8029C89C
 
 game/GetReflectionAngle.c:
