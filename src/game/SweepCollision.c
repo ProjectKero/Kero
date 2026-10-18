@@ -2636,7 +2636,7 @@ s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *node, ShapeRecord *shape)
 /**
  * @note Address: 0x800B3768
  * @note Size: 0x4DC
- * @note Match: 97.87% (fuzzy) 47 (objcmp) 47 (rawdiff)
+ * @note Match: 98.34% (fuzzy) 32 (objcmp) 32 (rawdiff)
  *
  * The capsule kind of PushSweepEndOutOfNode: a vertical cylinder with flat
  * caps at the node's local extentMax.y and extentMin.y, its radius from the
@@ -2657,7 +2657,9 @@ s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *node, ShapeRecord *shape)
  * NonMatching: retail fuses the cap crossing's x*x + z*z into one fmadds
  * (the same residual as TestSegmentVsCapsuleNode), keeps one fewer saved
  * float register and orders the paired-single setup differently around the
- * shape lookup.
+ * shape lookup. The cap push is computed once in `capPush` and used by both
+ * cap blocks: an artificial register-allocator perturbation with no confirmed
+ * basis in retail source.
  */
 s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     AlignedMtx44 worldToLocal;
@@ -2668,6 +2670,7 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     f32 reach;
     f32 reachSq;
     f32 lenSq;
+    f32 capPush;
 
     BuildNodeWorldToLocalMtx(worldToLocal.m, node);
     TransformPoints(worldToLocal.m, ctx->transformedPoints, ctx->srcPoints, 2);
@@ -2683,14 +2686,14 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     if (DotVec(&delta, &delta) > kSegmentIntersectEpsilon) {
         MakeCapPlane(&plane, kSegmentIntersectOne, -node->extentMax.y);
         if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.x, hit.z) < reachSq) {
-            ScaleVec(&ctx->delta, &plane.normal,
-                     kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1])));
+            capPush = kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1]));
+            ScaleVec(&ctx->delta, &plane.normal, capPush);
             return 1;
         }
         MakeCapPlane(&plane, kBottomCapNormalY, node->extentMin.y);
         if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.x, hit.z) < reachSq) {
-            ScaleVec(&ctx->delta, &plane.normal,
-                     kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1])));
+            capPush = kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1]));
+            ScaleVec(&ctx->delta, &plane.normal, capPush);
             return 1;
         }
         lenSq = DotVec(&ctx->transformedPoints[1], &ctx->transformedPoints[1]);
