@@ -953,7 +953,7 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 98.89% (fuzzy) 604 (objcmp) 604 (rawdiff)
+ * @note Match: 98.89% (fuzzy) 273 (objcmp) 273 (rawdiff)
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at

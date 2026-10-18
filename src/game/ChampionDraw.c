@@ -1340,7 +1340,7 @@ static void DrawChampionBlink(LevelData *level);
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 95.92% (fuzzy) 1075 (objcmp) 1075 (rawdiff)
+ * @note Match: 95.92% (fuzzy) 297 (objcmp) 297 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
