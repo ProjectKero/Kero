@@ -11,8 +11,16 @@ candidates that would not build or would not be landable:
     so a store the permuter moved past it never runs.
   * signature: the target's own definition line differs from base.c
     (return type, qualifiers or parameters changed).
+  * loses-equivalence (with --equiv): the base compile is proven equivalent
+    to retail by tools/asm_equiv.py and the candidate's compile is not. Such a
+    candidate can win bytes only by computing something else (a different
+    operand pairing, rounding or order), so it must not land.
 
-Usage: python tools/screen_permuter_candidates.py tools/permuter_work/<Func> [--target <Func>]
+Usage: python tools/screen_permuter_candidates.py tools/permuter_work/<Func> [--target <Func>] [--equiv]
+
+--equiv compiles every candidate with the scaffold's compile.sh and checks it
+against the retail unit object; the base side is debug_compiled_object.o (from the
+permuter's --debug run) or a fresh compile of base.c.
 
 Prints one line per candidate: OK, or the flags it failed. Exit code 0 when
 every candidate is OK, 1 otherwise.
@@ -22,7 +30,9 @@ import argparse
 import glob
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 # A function definition starts at column 0 with a return type and a name
 # followed by "(", and the body opens on that line or the next "{".
@@ -87,16 +97,68 @@ def screen(work_dir, target):
     return results
 
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def retail_object(target):
+    """The retail unit object holding `target`. The scaffold's target.o is
+    assembled from target.s, whose pool constants are undefined symbols, so
+    asm_equiv could not compare their values against it."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import asm_equiv
+    return os.path.join(ROOT, 'build', 'GKREB2', 'obj', asm_equiv.unit_of(target) + '.o')
+
+
+def equivalent(retail, obj, target):
+    """True when asm_equiv proves `obj`'s target behaves like retail's."""
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'asm_equiv.py'), retail, obj, target],
+                       capture_output=True, text=True, cwd=ROOT)
+    first = r.stdout.split('\n', 1)[0]
+    return ': EQUIVALENT' in first or ': IDENTICAL' in first
+
+
+def compile_to(work_dir, source, out):
+    r = subprocess.run(['bash', os.path.join(work_dir, 'compile.sh'), os.path.abspath(source), '-o', out],
+                       capture_output=True, text=True, cwd=ROOT)
+    return r.returncode == 0 and os.path.exists(out)
+
+
+def check_equivalence(work_dir, target, results):
+    """Add loses-equivalence flags in place. Returns whether the base is equivalent."""
+    tmp = tempfile.mkdtemp(prefix='screen_equiv_')
+    retail = retail_object(target)
+    base_obj = os.path.join(work_dir, 'debug_compiled_object.o')
+    if not os.path.exists(base_obj):
+        base_obj = os.path.join(tmp, 'base.o')
+        if not compile_to(work_dir, os.path.join(work_dir, 'base.c'), base_obj):
+            return None
+    if not equivalent(retail, base_obj, target):
+        return False
+    for rel, flags in results:
+        obj = os.path.join(tmp, rel.replace(os.sep, '_') + '.o')
+        if not compile_to(work_dir, os.path.join(work_dir, rel), obj):
+            flags.append('does-not-compile')
+        elif not equivalent(retail, obj, target):
+            flags.append('loses-equivalence')
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('work_dir')
     ap.add_argument('--target', help='target function name (default: the work dir name)')
+    ap.add_argument('--equiv', action='store_true',
+                    help='flag candidates that lose the base\'s proven equivalence to retail')
     args = ap.parse_args()
     target = args.target or os.path.basename(os.path.normpath(args.work_dir))
     results = screen(args.work_dir, target)
     if not results:
         print('no output-*/source.c candidates in %s' % args.work_dir)
         return 0
+    if args.equiv:
+        base_eq = check_equivalence(args.work_dir, target, results)
+        print('base: %s' % {True: 'equivalent', False: 'not equivalent (no candidate can lose it)',
+                            None: 'did not compile'}[base_eq])
     bad = 0
     for rel, flags in results:
         if flags:

@@ -142,6 +142,13 @@ reports don't count. If such a candidate still appears, extend the check.
 
 ## Trusting and landing a result
 
+Before anything else, run
+`python tools/screen_permuter_candidates.py tools/permuter_work/<func> --equiv`.
+It flags candidates that would not build, and (with `--equiv`) any whose
+compile loses the base's proven equivalence to retail: those can only win
+bytes by computing something else, and an equivalent function is worth more
+than a few fewer differences. Never land a flagged candidate.
+
 The permuter's score aligns the two listings by MNEMONIC (`difflib`), then
 counts operand differences on the aligned lines. It skips operands that look
 like symbols or `@N` labels and never compares relocations or raw bytes. It
