@@ -294,13 +294,9 @@ static inline f32 GetCarrierSplineParamWrapped(DinoBirdExtraData *ctx, CarrierSp
     return t;
 }
 
-/*
- * The splineB counterpart of inline_fn: the same one-context shape, so the
- * spline-parameter call is scheduled the way retail's is. This is an
- * artificial inline shape with no retail source basis.
- */
-static inline f32 inline_fn_b(DinoBirdExtraData *arg0, DinoBirdExtraData *arg1, DinoBirdExtraData *arg2, DinoBirdExtraData *arg3) {
-    return GetCarrierSplineParam(arg0, &arg1->splineB, arg2->countB, arg3->time);
+/* The carrier's position along its catch spline (spline B). */
+static inline f32 GetCarrierSplineBParam(DinoBirdExtraData *ctx) {
+    return GetCarrierSplineParam(ctx, &ctx->splineB, ctx->countB, ctx->time);
 }
 
 /**
@@ -392,7 +388,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
     }
     ctx->flags |= 4;
     owner->flags |= 0x10000000;
-    t = inline_fn_b(ctx, ctx, ctx, ctx);
+    t = GetCarrierSplineBParam(ctx);
     EvaluateLoopingCatmullRomSpline(ctx->countB, ctx->splineB.points, &spline, t);
     ctx->carrier->pos.x = spline.x;
     ctx->carrier->pos.y = spline.y;
@@ -487,13 +483,9 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     return 0;
 }
 
-/*
- * Passes the one DinoBirdExtraData four times, so the spline-parameter call
- * is scheduled the way retail's is. This is an artificial inline shape with
- * no retail source basis.
- */
-static inline f32 inline_fn(DinoBirdExtraData *arg0, DinoBirdExtraData *arg1, DinoBirdExtraData *arg2, DinoBirdExtraData *arg3) {
-    return GetCarrierSplineParam(arg0, &arg1->splineA, arg2->countA, arg3->time);
+/* The carrier's position along its ride spline (spline A). */
+static inline f32 GetCarrierSplineAParam(DinoBirdExtraData *ctx) {
+    return GetCarrierSplineParam(ctx, &ctx->splineA, ctx->countA, ctx->time);
 }
 
 /**
@@ -531,7 +523,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
             ctx->eventTimer -= 2.0f;
         }
     }
-    t = inline_fn(ctx, ctx, ctx, ctx);
+    t = GetCarrierSplineAParam(ctx);
     if (ctx->segment > ctx->lastSegment) {
         SwitchAnimChannel(ctx->carrier, 3);
         owner->unkC4 = 1.0f;
