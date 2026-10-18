@@ -3,7 +3,7 @@
 
 #include "game/MathConstants.h"
 #include "game/PickedActors.h"
-#include "game/ResetLevelExitGlobalsGroupB.h"
+#include "game/Fly.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
@@ -174,14 +174,13 @@ void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
                                      * Vec3MathUtils's own
                                      * definition. */
 
-
 /**
  * @note Address: 0x80042700
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Calls ResetPickedActorGlobals (ResetLevelExitGlobalsGroupA, resets 6 s32
- * globals) then ResetFlyKindCounts (game/ResetLevelExitGlobalsGroupB.c,
+ * Calls ResetPickedActorGlobals (resets 6 s32
+ * globals) then ResetFlyKindCounts (game/Fly.c,
  * resets 2 more). Sole caller is ExitLevelState
  * (LevelStateExit), called unconditionally as its very first
  * step.

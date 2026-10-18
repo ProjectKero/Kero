@@ -65,7 +65,7 @@ extern Actor *g_currentSpiderweb;
 extern Actor *g_candidateActors[30];
 
 /* The two ring-shape record indices a level creates lazily (-1 until
- * then, reset by ResetLevelExitGlobalsGroupA). InitActorCollisionShape...
+ * then, reset by ResetPickedActorGlobals). InitSpiderwebTrampoline
  * creates both; the level-exit ring actors write them into their
  * `shapeIndex` (+0x14). */
 extern s32 g_ringShapeIndex;

@@ -1074,17 +1074,16 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
  * @note Size: 0x7C
  * @note Match: 100%
  *
- * Calls SetTexturedQuadState(1), then draws `g_offsetQuadRect` via
- * DrawQuadOffsetXY(&g_offsetQuadRect, 1, (b[0]+a->0x8a8),
- * (b[4]+a->0x8b8)) - a version of DrawStackedPanelForeground that also adds a scroll/camera-style offset (`screen`'s own
- * +0x8a8/+0x8b8 floats) to the base position (`board`) before truncating -
- * similar offset family to this file's own DrawAlphaBlendedOffsetQuad
- * (+0x888/+0x898). One of g_throwMarkerDraws' entries.
+ * Draws `g_offsetQuadRect` with the textured quad state at the board
+ * position plus the screen's scroll offset (pairs[4]), truncated to whole
+ * pixels: a version of DrawStackedPanelForeground with that offset, like
+ * DrawAlphaBlendedOffsetQuad (pairs[3]). One of g_throwMarkerDraws' entries,
+ * so the screen arrives as `void *`.
  */
-void DrawOffsetQuadWithScroll(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
-    ThrowResultScreen *aB = screen;
-    s32 dx = (board[0] + aB->pairs[4][0].current);
-    s32 dy = (board[4] + aB->pairs[4][1].current);
+void DrawOffsetQuadWithScroll(void *arg, f32 *board, f32 boardW, f32 boardH, f32 depth) {
+    ThrowResultScreen *screen = arg;
+    s32 dx = (board[0] + screen->pairs[4][0].current);
+    s32 dy = (board[4] + screen->pairs[4][1].current);
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_offsetQuadRect, 1, dx, dy);

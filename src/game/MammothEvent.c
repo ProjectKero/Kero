@@ -8,6 +8,7 @@
 #include "game/MammothEventPause.h"
 #include <stddef.h>
 #include "game/TickMammothEvent.h"
+#include "game/MammothEvent.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/GameState.h"
@@ -309,9 +310,22 @@ s32 TickMammothEvent(Scene *scene, Actor *self) {
     }
 
     AdvanceAnimTimerAndEvaluate(sub->source, scene->frameDt);
-    sub->unk1E = 0;
+    sub->touched = 0;
     if (sub->holdPlayer != 0) {
         ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
     }
     return 0;
+}
+
+/**
+ * @note Address: 0x8004DB58
+ * @note Size: 0x14
+ * @note Match: 100%
+ *
+ * Sets the event's `touched` flag and returns it.
+ */
+s32 MarkMammothEventTouched(Actor *actor) {
+    MammothEventExtraData *extra = actor->extraData;
+    extra->touched = 1;
+    return extra->touched;
 }

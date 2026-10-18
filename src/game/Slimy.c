@@ -320,8 +320,8 @@ void ResumeSlimy(Actor *actor) {
  * is read).
  */
 void OnSlimySecondPoseReached(MotionFrames *seq, void *data) {
-    Actor *aB = data;
-    SlimyExtraData *sub = aB->extraData;
+    Actor *actor = data;
+    SlimyExtraData *sub = actor->extraData;
     Actor *child = sub->body.child;
     Actor *other = sub->body.copy;
     MotionNodeState *inner;
@@ -330,11 +330,11 @@ void OnSlimySecondPoseReached(MotionFrames *seq, void *data) {
     inner->u.frames.onFrame = NULL;
     inner->u.frames.onFrameArg = NULL;
 
-    aB->flags &= ~0x40;
+    actor->flags &= ~0x40;
     other->flags |= 0x40;
 
     sub->body.state = 7;
-    aB->shapeIndex = sub->body.frames[0][2];
+    actor->shapeIndex = sub->body.frames[0][2];
 }
 
 /**

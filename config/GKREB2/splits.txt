@@ -217,16 +217,13 @@ game/SetFrogLauncherAimPoint.c:
 	.text       start:0x8004D254 end:0x8004D2A0
 
 game/Fly.c:
-	.text       start:0x8004D2A0 end:0x8004DB48
+	.text       start:0x8004D2A0 end:0x8004DB58
 	.data       start:0x801688D8 end:0x80168968
 	.sbss       start:0x8029C0B0 end:0x8029C0B8
 	.sdata2     start:0x8029D548 end:0x8029D588
 
-game/ResetLevelExitGlobalsGroupB.c:
-	.text       start:0x8004DB48 end:0x8004DB6C
-
 game/MammothEvent.c:
-	.text       start:0x8004DB6C end:0x8004E2DC
+	.text       start:0x8004DB58 end:0x8004E2DC
 	.data       start:0x80168968 end:0x80168990
 	.sdata2     start:0x8029D588 end:0x8029D5A8
 

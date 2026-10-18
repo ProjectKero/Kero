@@ -17,6 +17,8 @@ s32 GetFlyKind(Actor *actor);
 
 void InitFly(Actor *actor, s32 kind, s32 mirrored);
 
+void ResetFlyKindCounts(void);
+
 extern s32 g_flyKind1Count;
 
 extern s32 g_flyKind2Count;

@@ -119,6 +119,19 @@ static inline s32 FrogInFlyReach(Actor *actor) {
 }
 
 /**
+ * @note Address: 0x8004DB48
+ * @note Size: 0x14
+ * @note Match: 100%
+ *
+ * Zeroes g_flyKind1Count and g_flyKind2Count. Called by ResetLevelExitState
+ * when a level exits.
+ */
+void ResetFlyKindCounts(void) {
+    g_flyKind1Count = 0;
+    g_flyKind2Count = 0;
+}
+
+/**
  * @note Address: 0x8004D9A8
  * @note Size: 0x1A0
  * @note Match: 100%

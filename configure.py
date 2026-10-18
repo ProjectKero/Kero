@@ -744,7 +744,6 @@ config.libs = [
             Object(NonMatching, "game/Snake.c"),
             Object(NonMatching, "game/FrogLauncher.c"),
             Object(NonMatching, "game/Fly.c"),
-            Object(Matching, "game/ResetLevelExitGlobalsGroupB.c"),
             Object(NonMatching, "game/MammothEvent.c"),
             Object(NonMatching, "game/DecalDraws.c"),
             Object(Matching, "game/SpinSwitch.c"),

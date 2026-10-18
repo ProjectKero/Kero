@@ -12,7 +12,7 @@ typedef struct MammothEventExtraData {
     AnimBlendState anim;
     u8 state;              /* 0x1C: TickMammothEvent's state, 0-9 */
     u8 paused;             /* 0x1D: TickMammothEvent does nothing while it is set */
-    u8 unk1E;              /* 0x1E: cleared every tick */
+    u8 touched;            /* 0x1E: set by MarkMammothEventTouched, cleared every tick */
     u8 sfxPlayed;          /* 0x1F: set once state 4's sound has played */
     u8 holdPlayer;         /* 0x20: while set, the player's pose is held at 8 */
     u8 pad21[3];
