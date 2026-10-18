@@ -115,8 +115,11 @@ u8 g_tevColorInputRemap[8] = {0x0A, 0x00, 0x08, 0x02, 0x0A, 0x04, 0x00, 0x00};
 u8 g_tevAlphaInputRemap[8] = {0x05, 0x00, 0x04, 0x01, 0x05, 0x02, 0x00, 0x00};
 
 
-extern s8 g_videoInitialized;
-extern u8 g_pendingUnblack;
+/* MWCC lays .sbss out in reverse definition order: these sit at
+ * g_videoInitialized, g_skipFrameCopy, g_pendingUnblack. */
+u8 g_pendingUnblack;
+u8 g_skipFrameCopy;
+s8 g_videoInitialized;
 
 
 /* The viewport rect (6 f32 fields) is copied as six raw 32-bit words. */

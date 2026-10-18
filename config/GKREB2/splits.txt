@@ -24,14 +24,14 @@ game/UpdateCardBootLoad.c:
 
 game/GameStates.c:
 	.text       start:0x800059C0 end:0x80006238
-	.data       start:0x80164600 end:0x80164758
+	.data       start:0x80164600 end:0x80164760
 	.sbss       start:0x8029C038 end:0x8029C088
 	.sdata2     start:0x8029C8A0 end:0x8029C8C0
 
 game/ChampionLevel.c:
 	.text       start:0x80006238 end:0x8000D4C4
 	.rodata     start:0x80143650 end:0x80143680
-	.data       start:0x80164760 end:0x80164988
+	.data       start:0x80164760 end:0x80164988 align:32
 	.sdata2     start:0x8029C8C0 end:0x8029C9A8
 
 game/ChampionDraw.c:
@@ -861,7 +861,7 @@ game/GroundHeightProbes.c:
 
 game/ActorTreeOps.c:
 	.text       start:0x800B08E8 end:0x800B21B4
-	.data       start:0x8024FD40 end:0x8024FD98
+	.data       start:0x8024FD40 end:0x8024FDA0
 	.sdata2     start:0x8029ED48 end:0x8029ED58
 
 game/MergeAabbTreeRecursive.c:
@@ -1022,7 +1022,7 @@ game/SoundSystem.c:
 	.text       start:0x800CD028 end:0x800CE0F0
 	.rodata     start:0x8014CC08 end:0x8014CC30
 	.data       start:0x80251110 end:0x80251130
-	.bss        start:0x80269990 end:0x80269E68
+	.bss        start:0x80269990 end:0x80269E80
 	.sdata2     start:0x8029F150 end:0x8029F170
 
 game/BottleCapTableItalian.c:
@@ -1844,7 +1844,7 @@ musyx/runtime/hw_aramdma.c:
 musyx/runtime/hw_dolphin.c:
 	.text       start:0x8011ED0C end:0x8011F198
 	.bss        start:0x80295400 end:0x80297460 align:32
-	.sbss       start:0x8029C710 end:0x8029C738
+	.sbss       start:0x8029C710 end:0x8029C740
 
 musyx/runtime/hw_memory.c:
 	.text       start:0x8011F198 end:0x8011F1EC
@@ -1970,6 +1970,7 @@ game/RenderPipeline.c:
 	.rodata     start:0x80164108 end:0x80164140
 	.data       start:0x8025EC40 end:0x8025EDD8
 	.sdata      start:0x8029BF90 end:0x8029BFA0
+	.sbss       start:0x8029C880 end:0x8029C888
 	.sdata2     start:0x8029FDC0 end:0x8029FDF8
 
 game/KeroVM.c:
