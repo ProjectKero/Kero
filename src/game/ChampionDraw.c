@@ -1702,7 +1702,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
- * @note Match: 94.24% (fuzzy) 86 (objcmp) 86 (rawdiff)
+ * @note Match: 94.24% (fuzzy) 80 (objcmp) 80 (rawdiff)
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
