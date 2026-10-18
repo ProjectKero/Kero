@@ -20,10 +20,16 @@
 
 /* the shared 640-entry render-slot-handle array, see LevelStateUpdate's own extern comment */
 
+/* Byte offset into a blob: the record-pointer arithmetic the loader repeats. */
+inline u8 *inline_fn(u8 *arg0, u32 arg1)
+{
+  return arg0 + arg1;
+}
+
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 97.76% (fuzzy) 80 (objcmp) 80 (rawdiff) equivalent
+ * @note Match: 98.01% (fuzzy) 72 (objcmp) 72 (rawdiff) equivalent
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
@@ -83,7 +89,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     if (ch->poolNodeInitRecordCount != 0) {
         scene->poolNodeListHead = LoadPoolNodeTree(scene->actorPool, NULL,
             ch->poolNodeInitRecordCount,
-            (PoolNodeInitRecord *) ((u8 *) raw + ch->poolNodeInitRecordOffset),
+            (PoolNodeInitRecord *) inline_fn((u8 *) raw, ch->poolNodeInitRecordOffset),
             ch->poolNodeInitRecordSize, shapeTableGeneration);
     } else {
         scene->poolNodeListHead = NULL;
@@ -91,21 +97,21 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
     if (ch->indexFixupRecordCount != 0) {
         s32 count = ch->indexFixupRecordCount;
-        DrawItemListDesc *desc = (DrawItemListDesc *) ((u8 *) raw + ch->indexFixupRecordOffset);
+        DrawItemListDesc *desc = (DrawItemListDesc *) inline_fn((u8 *) raw, ch->indexFixupRecordOffset);
         TexBindingCache *texBindingCache = scene->texBindingCache;
 
         for (i = 0; i < count; i++) {
             DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
 
             RebaseDrawItemTextures(list, indexBias);
-            desc = (DrawItemListDesc *) ((u8 *) desc + (list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE));
+            desc = (DrawItemListDesc *) inline_fn((u8 *) desc, (list->itemCount * (sizeof(DrawItemRecord))) + 0x20);
         }
     }
 
     if (ch->shapeRecordCount != 0) {
         s32 count = ch->shapeRecordCount;
         u32 size = ch->shapeRecordSize;
-        u8 *shapeBlobRaw = (u8 *) raw + ch->shapeRecordOffset;
+        u8 *shapeBlobRaw = inline_fn((u8 *) raw, ch->shapeRecordOffset);
         ShapeTable *shapeTable = scene->shapeTable;
         u8 *shapeBlob = (u8 *) Z_Malloc(size);
         u32 *offsetTable = (u32 *) shapeBlob;
@@ -126,10 +132,10 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
                 for (j = 0; j < shape->primitiveCount; j++) {
                     prim->textureId = (prim->textureId + bindingIndexBias);
-                    prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+                    prim = (ShapePrimitive *) inline_fn((u8 *) prim, prim->size);
                 }
             }
-            shape = (ShapeRecord *) ((u8 *) shape + (offsetTable[i + 1] - offsetTable[i]));
+            shape = (ShapeRecord *) inline_fn((u8 *) shape, offsetTable[i + 1] - offsetTable[i]);
         }
         scene->field0x68 = shapeBlob;
     }
@@ -138,7 +144,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         s32 count = ch->texCacheRecordCount;
         u32 size = ch->texCacheRecordSize;
         TexObjCache *texObjCache = scene->texObjCache;
-        u8 *texCacheBlobRaw = (u8 *) raw + ch->texCacheRecordOffset;
+        u8 *texCacheBlobRaw = inline_fn((u8 *) raw, ch->texCacheRecordOffset);
         u8 *texCacheBlob = (u8 *) Z_Malloc(size);
         TexImageDesc *image;
 
@@ -147,14 +153,14 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
         for (i = 0; i < count; i++) {
             AddTexObjCacheEntry(texObjCache, image + 1, image);
-            image = (TexImageDesc *) ((u8 *) (image + 1) + image->size);
+            image = (TexImageDesc *) inline_fn((u8 *) (image + 1), image->size);
         }
         scene->field0x6C = texCacheBlob;
     }
 
     if (ch->eventScriptBlobSize != 0) {
         u32 size = ch->eventScriptBlobSize;
-        u8 *eventBlobRaw = (u8 *) raw + ch->eventScriptBlobOffset;
+        u8 *eventBlobRaw = inline_fn((u8 *) raw, ch->eventScriptBlobOffset);
         u32 *eventBlob = Z_Malloc(size);
 
         memcpy(eventBlob, eventBlobRaw, size);
