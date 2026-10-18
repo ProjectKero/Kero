@@ -822,6 +822,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
     BlizzardMonsterBody *body = &extra->body;
     Actor *player;
     Actor *layer;
+    Actor *funnelACopy;
     f32 dt;
 
     if (body->paused == 0) {
@@ -931,7 +932,8 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
         layer->rot[2].x = x * cosA + z * sinA;
         layer->rot[2].z = z * cosA - x * sinA;
     }
-    layer = body->funnelA.copy;
+    funnelACopy = body->funnelA.copy;
+    layer = funnelACopy;
     SinCosPoly(&sinA, &cosA, 11.0f * dt);
     {
         f32 x = layer->rot[0].x;
