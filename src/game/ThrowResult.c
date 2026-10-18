@@ -1249,7 +1249,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
         /* The active player's stocked items. */
         player = GetActivePlayerState();
         for (i = 0; i < 5; i++) {
-            s32 code = player->stockedItems[i] & 0xFFu;
+            s32 code = (u8) player->stockedItems[i];
             if (code != 0) {
                 s32 x, y;
 
