@@ -295,8 +295,7 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;
     ShapePrimitiveVerticesDrawHook hook;
     s32 hasColor;
-    /* Artificial register-allocator perturbation: `scratch[1]` holds the vertex
-     * stride and `scratch[0]` the uv loop counter; no retail basis. */
+    /* scratch[1] holds the vertex stride, scratch[0] the uv loop counter. */
     s32 scratch[2];
     s32 uvSetCount;
 

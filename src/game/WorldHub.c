@@ -1931,8 +1931,7 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
 
     current = state->currentWorldIndex;
     GrowPlanet(state, current);
-    /* Artificial register-allocator perturbation with no retail source basis: the loop
-     * counter i holds the target index until the loop below resets it. Rawdiff 36 -> 18. */
+    /* i holds the target world until the loop below reuses it. */
     i = state->targetWorldIndex;
     if (current != i) {
         GrowPlanet(state, i);

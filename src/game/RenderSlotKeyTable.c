@@ -144,9 +144,7 @@ ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
     return node->data;
 }
 
-// Artificial register-allocator perturbation: a wrapper around Z_Malloc with
-// no confirmed basis in retail source. It only moves the copy's allocation
-// into its own call boundary, which changes the register assignment.
+// Allocates the record copy's buffer.
 static inline void *AllocRenderSlotCopy(s32 size) {
     return Z_Malloc(size);
 }

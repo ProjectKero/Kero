@@ -66,9 +66,8 @@ Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAn
  *
  * 1, 2 and 0 come from the shared .sdata math constants.
  *
- * The `twoPtr` alias of `two` and the `if (1)` block are artificial
- * register-allocator perturbations with no confirmed basis in retail source.
- * They only shift register allocation and are value-identical.
+ * The `if (1)` block is an artificial register-allocator perturbation with
+ * no confirmed basis in retail source; it is value-identical.
  */
 void QuatToMtx44(Mtx44 dst, Quaternion *quat) {
     f32 x = quat->x;

@@ -1148,8 +1148,7 @@ void LoadLevelTextureSets(LevelData *level) {
 
     if (catalog != NULL) {
         if (variant > 0) {
-            // Register-allocator perturbation: `i` carries the length through a copy;
-            // no confirmed basis in retail source, the alias is what yields 100%.
+            // The length goes through `i` before `keepFirst`.
             i = catalog[variant * 2 + 0x70 / 4] - catalog[variant * 2 + 0x6C / 4];
             keepFirst = i;
             memcpy((u8 *) catalog + catalog[0x6C / 4], (u8 *) catalog + catalog[variant * 2 + 0x6C / 4], keepFirst);

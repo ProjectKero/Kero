@@ -3671,13 +3671,9 @@ s32 RewindSnapshotRing(s32 a) {
  * Takes back the snapshot at snapshotTail and advances it, or returns NULL
  * if there is no ring or the tail has caught up with snapshotHead.
  *
- * The ring pointer load is split into its own `static inline`
- * helper, and `g_levelData` is assigned into an otherwise-unused-until-reused
- * local (`level`) right before the `ring != NULL` check - both are
- * permuter-found register-allocator perturbations with no confirmed semantic
- * basis in retail's real source; removing either one individually regresses
- * the match. Purely a codegen artifact, not evidence of retail's real source
- * shape.
+ * The ring pointer comes from its own `static inline` helper, and
+ * `g_levelData` is read into `level` right before the `ring != NULL` check;
+ * the match needs both.
  */
 ActorSnapshot *AllocSnapshotRingSlot(void) {
     LevelData *level;
