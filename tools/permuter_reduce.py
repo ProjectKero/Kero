@@ -170,6 +170,15 @@ def wrap_attributes(text):
     return "".join(out)
 
 
+def paren_sizeof(text):
+    """Wrap each `sizeof(type)` in parentheses. pycparser reads
+    `sizeof(T) + (x)` as the sizeof of a cast, `sizeof((T) +x)`, and the
+    reprinted candidate then fails to compile; `(sizeof(T)) + (x)` parses
+    as written and compiles the same."""
+    return re.sub(r"(?<!\()\bsizeof\s*\(\s*((?:struct\s+)?[A-Za-z_]\w*(?:\s*\*)*)\s*\)",
+                  r"(sizeof(\1))", text)
+
+
 def main():
     work = sys.argv[1]
     target = os.path.basename(os.path.normpath(work))
@@ -179,7 +188,7 @@ def main():
     # each inlined header, and the unit's code follows the last marker.
     split = text.rfind('/* end "')
     split = text.index("\n", split) + 1 if split >= 0 else 0
-    reduced = wrap_attributes(wrap_mwcc_decls(text[:split] + reduce(text[split:], target)))
+    reduced = wrap_attributes(wrap_mwcc_decls(text[:split] + paren_sizeof(reduce(text[split:], target))))
     open(path, "w", encoding="utf-8").write(reduced)
     print(f"{path}: {text.count(chr(10))} -> {reduced.count(chr(10))} lines")
 
