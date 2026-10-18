@@ -15,7 +15,7 @@
  * Does nothing; takes (and ignores) the level message argument its caller
  * LevelStateUpdate sets up.
  */
-void OnLevelMessageClosed(s32 arg0) {
+void OnLevelMessageClosed(s32 message) {
 }
 
 /**

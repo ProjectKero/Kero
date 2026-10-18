@@ -3013,28 +3013,28 @@ static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
  * value, which never itself drives a sub-state transition (per
  * `UpdateLevelState`'s own dispatch rules).
  */
-s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
+s32 UpdateChampionCompletionPhase(LevelData *ctx, PadSlot *pad, f32 dt) {
 
-    if (arg0->phaseStep == 0) {
+    if (ctx->phaseStep == 0) {
         LevelData *level = g_levelData;
 
         level->finishOrder[level->finishedCount] = level->activePlayer;
         level->playerStates[level->activePlayer].finished = TRUE;
         level->finishedCount += 1;
-        arg0->field778 = 4;
-        SetTextBannerAnim(arg0->banner, 4, 0);
-        arg0->phaseTime = 0.0f;
-        arg0->phaseStep += 1;
-    } else if (arg0->phaseStep == 1) {
-        arg0->phaseTime += dt;
-        if (arg0->phaseTime >= 0.5f) {
+        ctx->field778 = 4;
+        SetTextBannerAnim(ctx->banner, 4, 0);
+        ctx->phaseTime = 0.0f;
+        ctx->phaseStep += 1;
+    } else if (ctx->phaseStep == 1) {
+        ctx->phaseTime += dt;
+        if (ctx->phaseTime >= 0.5f) {
             PlayUISound(0x174);
-            arg0->phaseStep += 1;
+            ctx->phaseStep += 1;
         }
     }
 
-    if (IsTextBannerFinished(arg0->banner) != 0) {
-        arg0->flags |= 0x10000000;
+    if (IsTextBannerFinished(ctx->banner) != 0) {
+        ctx->flags |= 0x10000000;
         return 0;
     }
     return -1;

@@ -103,13 +103,13 @@ void PlaySfxAtPositionA(s32 fxId, Vec *pos, f32 maxDistance, s32 unused) {
  * @note Size: 0xFC
  * @note Match: 100%
  *
- * Allocates a sound-emitter actor (`arg1` is its init data) and starts sound
- * effect `arg0` on its emitter at full volume, with `farg0` as the maximum
+ * Allocates a sound-emitter actor (`initData` is its init data) and starts sound
+ * effect `sfxId` on its emitter at full volume, with `maxDistance` as the maximum
  * distance. The emitter sits at the actor's position, offset by its
  * linked node's position when it has one.
  */
-Actor *SpawnSfxEmitterActor(s32 arg0, Actor *arg1, f32 farg0) {
-    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, arg1, -1);
+Actor *SpawnSfxEmitterActor(s32 sfxId, Actor *initData, f32 maxDistance) {
+    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, initData, -1);
     Actor *actor;
     Actor *node;
     SfxEmitterExtraData *marker;
@@ -126,7 +126,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, Actor *arg1, f32 farg0) {
 
     node = actor->parent;
     marker = (SfxEmitterExtraData *) actor->extraData;
-    marker->unk0 = (100.0f * farg0);
+    marker->unk0 = (100.0f * maxDistance);
 
     if (node != NULL) {
         AddVec(&pos, &actor->pos, &node->pos);
@@ -137,7 +137,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, Actor *arg1, f32 farg0) {
     }
 
     marker->volume = 0x7F;
-    StartSfxEmitter(arg0, &marker->emitter, &pos, 0x7F, farg0);
+    StartSfxEmitter(sfxId, &marker->emitter, &pos, 0x7F, maxDistance);
 
     return actor;
 }

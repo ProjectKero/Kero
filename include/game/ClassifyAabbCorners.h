@@ -7,7 +7,7 @@
 #include "game/SceneCamera.h"
 
 s32 ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes);
-s32 ClassifyNodeWorldAabbCorners(void *arg0, void *node, s32 planeCount, Plane *planes);
+s32 ClassifyNodeWorldAabbCorners(void *view, void *node, s32 planeCount, Plane *planes);
 void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx);
 void ResolveNodeAabb(struct Actor *node, Vec *outMin, Vec *outMax);
 

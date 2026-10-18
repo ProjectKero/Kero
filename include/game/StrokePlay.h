@@ -48,7 +48,7 @@ s32 GetStrokePlayThrowKind(void);
  * global (`g_strokePlayThrowKind = arg0`), which truncates identically via
  * `stb` no matter how wide the incoming parameter is declared - see
  * SetStrokePlayRampGate's own comment below for the sibling case. */
-void SetStrokePlayThrowKind(s32 arg0);
+void SetStrokePlayThrowKind(s32 kind);
 
 /* arg0 is s32-wide here, not s8: the real body (game/
  * StateByte8029C142Cluster.c) only ever STORES this into an 8-bit
@@ -59,7 +59,7 @@ void SetStrokePlayThrowKind(s32 arg0);
  * which forwards a raw un-narrowed argSlot word) use this header
  * directly. Verified 100% fuzzy-matched on both this function and its
  * caller after this change. */
-void SetStrokePlayRampGate(s32 arg0);
+void SetStrokePlayRampGate(s32 rampUp);
 
 /* Set by OpSetUseEventTick: while nonzero, stroke play ticks its scene
  * through the shared per-actor-event tick instead of TickChampionSceneFrame. */

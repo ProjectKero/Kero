@@ -131,13 +131,13 @@ void InitMusicStreamState(void) {
  * @note Size: 0x48
  * @note Match: 100%
  *
- * Applies sound mode `arg0` (0 stereo, 1 mono) to the mirror byte, the
+ * Applies sound mode `mode` (0 stereo, 1 mono) to the mirror byte, the
  * OS (whose polarity is inverted) and MusyX's output mode.
  */
-void ApplySoundMode(s32 arg0) {
-    g_songBankState.soundMode = arg0;
-    OSSetSoundMode(arg0 ^ 1);
-    sndOutputMode(!arg0);
+void ApplySoundMode(s32 mode) {
+    g_songBankState.soundMode = mode;
+    OSSetSoundMode(mode ^ 1);
+    sndOutputMode(!mode);
 }
 
 /**
@@ -596,14 +596,14 @@ void RemoveSfxEmitter(SND_EMITTER *emitter) {
  * @note Match: 100%
  *
  * Copies 2 Vec3s into local stack buffers with their own Y component negated,
- * then forwards `arg0` unchanged (never touched anywhere in this function's
- * own body - a live-through passthrough) plus those 2 locals, `arg3` masked
+ * then forwards `emitter` unchanged (never touched anywhere in this function's
+ * own body - a live-through passthrough) plus those 2 locals, `maxVolume` masked
  * to a byte, and a literal 0 into the still-unclaimed sndUpdateEmitter.
  */
-void UpdateSoundEmitter(void *arg0, f32 *vecA, f32 *vecB, u32 arg3) {
+void UpdateSoundEmitter(void *emitter, f32 *vecA, f32 *vecB, u32 maxVolume) {
     f32 localA[3];
     f32 localB[3];
-    u8 clean = arg3;
+    u8 clean = maxVolume;
 
     localA[0] = vecA[0];
     localA[1] = -vecA[1];
@@ -613,7 +613,7 @@ void UpdateSoundEmitter(void *arg0, f32 *vecA, f32 *vecB, u32 arg3) {
     localB[1] = -vecB[1];
     localB[2] = vecB[2];
 
-    sndUpdateEmitter((SND_EMITTER *) arg0, (SND_FVECTOR *) localA, (SND_FVECTOR *) localB, clean, NULL);
+    sndUpdateEmitter((SND_EMITTER *) emitter, (SND_FVECTOR *) localA, (SND_FVECTOR *) localB, clean, NULL);
 }
 
 /**
@@ -735,8 +735,8 @@ bool SetSfxVoiceChorus(SND_VOICEID vid, s32 chorus) {
  * StartSfxVoice call there. Sole confirmed
  * caller: PlaySfxPannedAtVolume below.
  */
-s32 StartSfxVoice(s32 arg0, s32 arg1, s32 arg2) {
-    return sndFXStartEx(arg0, arg1, arg2, 0);
+s32 StartSfxVoice(s32 sfxId, s32 volume, s32 pan) {
+    return sndFXStartEx(sfxId, volume, pan, 0);
 }
 
 /**

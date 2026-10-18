@@ -17,7 +17,7 @@ SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 m
 void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 maxDistance);
 void PlaySfxAtPosition(s32 fxId, Vec *pos, s32 volume, f32 maxDistance);
 BOOL StopSfxVoice(SND_VOICEID vid);
-s32 StartSfxVoice(s32 arg0, s32 arg1, s32 arg2);
+s32 StartSfxVoice(s32 sfxId, s32 volume, s32 pan);
 bool SetSfxVoiceChorus(SND_VOICEID vid, s32 chorus);
 bool SetSfxVoiceReverb(SND_VOICEID vid, s32 reverb);
 bool SetSfxVoiceModulation(SND_VOICEID vid, s32 modulation);
@@ -26,7 +26,7 @@ bool SetSfxVoiceSurroundPanning(SND_VOICEID vid, s32 surroundPanning);
 bool SetSfxVoicePanning(SND_VOICEID vid, s32 panning);
 bool SetSfxVoiceVolume(SND_VOICEID vid, s32 volume);
 BOOL IsSfxEmitterActive(SND_EMITTER *em);
-void UpdateSoundEmitter(void *arg0, f32 *vecA, f32 *vecB, u32 arg3);
+void UpdateSoundEmitter(void *emitter, f32 *vecA, f32 *vecB, u32 maxVolume);
 void RemoveSfxEmitter(SND_EMITTER *emitter);
 
 
@@ -64,7 +64,7 @@ void OnMusicStreamPrepared(s32 result, DVDFileInfo *info);
 void FadeSeMasterVolume(s32 volume, s32 fadeMs);
 void FadeBgmMasterVolume(s32 volume, s32 fadeMs);
 s32 GetAppliedSoundMode(void);
-void ApplySoundMode(s32 arg0);
+void ApplySoundMode(s32 mode);
 void InitMusicStreamState(void);
 void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *));
 

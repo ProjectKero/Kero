@@ -38,36 +38,36 @@ static void SpawnGrassBurst(Actor *target, s32 value);
  * @note Size: 0x140
  * @note Match: 100%
  *
- * Calls InitCtxSubtypeAndAllocExtraData(arg1, ACTOR_CODE_SNAKE), then
- * initializes arg1's own +0x74 substruct: clears +0x1C, caches
- * arg0/arg2/farg0/farg1 into +0x24/+0x2C/+0x34/+0x38, sets fixed +0x3C/+0x40
- * constants (3.0f/-1.0f), copies 3 f32 fields from arg0 (+0x38/+0x3C/+0x40 ->
+ * Calls InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SNAKE), then
+ * initializes actor's own +0x74 substruct: clears +0x1C, caches
+ * target/eventIndex/aimX/aimZ into +0x24/+0x2C/+0x34/+0x38, sets fixed +0x3C/+0x40
+ * constants (3.0f/-1.0f), copies 3 f32 fields from target (+0x38/+0x3C/+0x40 ->
  * +0x44/+0x48/+0x4C), and sets +0x50 to `10.0f*MTRandomFloat+2.0f`. ORs flag
- * bits into both arg0's and arg1's own +0x10 flags words, then selects a
- * fixed ARGB color constant for +0x30 based on arg0's own +0x74 substruct's
- * own +0x78 u16 field (11/12/15, else a default). Returns arg1.
+ * bits into both target's and actor's own +0x10 flags words, then selects a
+ * fixed ARGB color constant for +0x30 based on target's own +0x74 substruct's
+ * own +0x78 u16 field (11/12/15, else a default). Returns actor.
  */
-void *InitSnake(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
+void *InitSnake(void *target, void *actor, s32 eventIndex, f32 aimX, f32 aimZ) {
     SnakeExtraData *sub;
     RenderSlotExtraData *outer;
     u16 kind;
 
-    outer = ((Actor *) arg0)->extraData;
-    InitCtxSubtypeAndAllocExtraData(arg1, ACTOR_CODE_SNAKE);
-    sub = ((Actor *) arg1)->extraData;
+    outer = ((Actor *) target)->extraData;
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SNAKE);
+    sub = ((Actor *) actor)->extraData;
     sub->state.state = 0;
-    sub->state.target = arg0;
-    sub->state.eventIndex = arg2;
-    sub->state.launchAimX = farg0;
-    sub->state.launchAimZ = farg1;
+    sub->state.target = target;
+    sub->state.eventIndex = eventIndex;
+    sub->state.launchAimX = aimX;
+    sub->state.launchAimZ = aimZ;
     sub->state.launchSpeed = 3.0f;
     sub->state.launchLift = -1.0f;
-    sub->state.home.x = ((Actor *) arg0)->pos.x;
-    sub->state.home.y = ((Actor *) arg0)->pos.y;
-    sub->state.home.z = ((Actor *) arg0)->pos.z;
+    sub->state.home.x = ((Actor *) target)->pos.x;
+    sub->state.home.y = ((Actor *) target)->pos.y;
+    sub->state.home.z = ((Actor *) target)->pos.z;
     sub->state.timer = 10.0f * MTRandomFloat() + 2.0f;
-    ((Actor *) arg0)->flags |= 0x40;
-    ((Actor *) arg1)->flags |= 4;
+    ((Actor *) target)->flags |= 0x40;
+    ((Actor *) actor)->flags |= 4;
     kind = outer->modelKind;
     switch (kind) {
     case 11:
@@ -83,7 +83,7 @@ void *InitSnake(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
         sub->state.burstValue = 0x148232FF;
         break;
     }
-    return arg1;
+    return actor;
 }
 
 /**
@@ -324,8 +324,8 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
  * The fuzzy score reads lower than with a `rec` per state (98.01%) although
  * the raw byte count is lower (179 against 229).
  */
-s32 TickSnake(Scene *arg0, Actor *arg1) {
-    SnakeExtraData *sub = arg1->extraData;
+s32 TickSnake(Scene *scene, Actor *self) {
+    SnakeExtraData *sub = self->extraData;
     SnakeState *st = &sub->state;
     Actor *rec;
 
@@ -334,7 +334,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
         case 0: {
             rec = st->target;
             if (g_levelData->player == NULL) {
-                rec->pos = arg1->pos;
+                rec->pos = self->pos;
                 {
                     f32 adjusted;
                     if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
@@ -364,13 +364,13 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                     rec->pos.y = st->home.y;
                     rec->pos.z = st->home.z;
                     FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                    StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 1);
+                    StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 1);
                 }
             }
             break;
         }
         case 17:
-            SpawnPieceBurst(arg0, arg1, st);
+            SpawnPieceBurst(scene, self, st);
             break;
         case 2: {
             RenderSlotExtraData *obj;
@@ -382,12 +382,12 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 SwitchAnimChannel(rec, 0);
                 obj->flags &= ~RENDER_SLOT_ANIM_HOLD;
                 st->state = 3U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 2);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 2);
             }
             break;
         }
         case 3: {
-            f32 dt = arg0->frameDt;
+            f32 dt = scene->frameDt;
             Actor *actor = g_levelData->player;
             f32 dx;
             f32 dz;
@@ -418,7 +418,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 flags = (s32 *) rec->extraData;
                 *flags |= 0x40000000;
                 st->state = 4U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 3);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 3);
             }
             break;
         }
@@ -453,7 +453,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 st->sfxEmitter = NULL;
                 st->escaped = 0U;
                 st->state = 5U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 4);
             }
             break;
         }
@@ -471,7 +471,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 st->counter = 0U;
                 SwitchAnimChannel(rec, 4);
                 st->state = 6U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 5);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 5);
             }
             break;
         }
@@ -504,7 +504,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                     }
                     SwitchAnimChannel(rec, 5);
                     st->state = 9U;
-                    StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 8);
+                    StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 8);
                 } else {
                     SwitchAnimChannel(rec, 4);
                 }
@@ -563,7 +563,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             if (*(s32 *) rec->extraData & 0x80000000) {
                 SwitchAnimChannel(rec, 6);
                 st->state = 0xBU;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 9);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, self, (void *) 9);
             }
             break;
         }
@@ -579,7 +579,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 12:
-            TickPieceBurstWait(arg0, arg1, st);
+            TickPieceBurstWait(scene, self, st);
             break;
         case 13: {
             RenderSlotExtraData *obj;
@@ -613,7 +613,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
         }
         case 15: {
             s32 *flags;
-            f32 dt = arg0->frameDt;
+            f32 dt = scene->frameDt;
 
             rec = st->target;
             flags = (s32 *) rec->extraData;
@@ -656,7 +656,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
         }
     }
 
-    AdvanceAnimTimerAndEvaluate(st->target, arg0->frameDt);
+    AdvanceAnimTimerAndEvaluate(st->target, scene->frameDt);
     st->field03 = 0U;
     if (st->field05 != 0) {
         ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;

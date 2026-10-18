@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 ProjectActorDecal(void *arg0, void *arg1, f32 farg0);
+s32 ProjectActorDecal(void *octree, void *actor, f32 radius);
 
 #endif

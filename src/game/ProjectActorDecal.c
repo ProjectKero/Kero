@@ -30,8 +30,8 @@ f32 g_markerDecalCorners[20] = {
  * @note Size: 0x1B4
  * @note Match: 100%
  *
- * Appends a new decal to the octree root `arg0`'s fixed-capacity (64)
- * `decals` array - a NO-OP if already full. Looks up the actor `arg1`'s
+ * Appends a new decal to the octree root `octree`'s fixed-capacity (64)
+ * `decals` array - a NO-OP if already full. Looks up the actor `actor`'s
  * `shapeIndex` in the root's shapeTable, and the shape's first primitive's
  * textureId seeds the new decal's textureId. Allocates an
  * IndexedElementArray via CreateIndexedElementArray(4, 0x200, 0x100) -
@@ -43,14 +43,14 @@ f32 g_markerDecalCorners[20] = {
  * template corners (real content not confirmed - likely a symmetric
  * footprint/basis, same role as DrawActorMarkerGeometry's own
  * local `corners[10]`), dots the template's xyz against
- * the actor's `pos` and stores `farg0 - dot` back into each group's 4th
+ * the actor's `pos` and stores `radius - dot` back into each group's 4th
  * float. Hands that buffer to SetGqr6AndCullOctree (4 arguments) along
  * with the slot's own vertex-record list
  * (`vertices`, freshly allocated above).
  *
  * If that produced any vertex-record words (`vertices->count > 0`), commits
  * the new decal: caches the actor's position, a back-pointer to it and
- * `farg0` (as `radius`), marks the actor's flags bit 0x40 (a "marker already spawned" latch,
+ * `radius` (as `radius`), marks the actor's flags bit 0x40 (a "marker already spawned" latch,
  * plausibly), increments the slot count, and returns 1. Otherwise frees
  * the just-allocated (but empty) list via FreeIndexedElementArray
  * and returns 0 (also the return value whenever the slot array is
@@ -73,9 +73,9 @@ f32 g_markerDecalCorners[20] = {
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).
  */
-s32 ProjectActorDecal(void *arg0, void *arg1, f32 farg0) {
-    OctreeRoot *a0 = (OctreeRoot *) arg0;
-    Actor *a1 = (Actor *) arg1;
+s32 ProjectActorDecal(void *octree, void *actor, f32 radius) {
+    OctreeRoot *a0 = (OctreeRoot *) octree;
+    Actor *a1 = (Actor *) actor;
     s32 count = a0->decalCount;
 
     if (count < 0x40) {
@@ -133,21 +133,21 @@ s32 ProjectActorDecal(void *arg0, void *arg1, f32 farg0) {
                 dot4 = ps_11;
             }
 
-            g_markerDecalCorners[3] = farg0 - dot0;
-            g_markerDecalCorners[7] = farg0 - dot1;
-            g_markerDecalCorners[11] = farg0 - dot2;
-            g_markerDecalCorners[15] = farg0 - dot3;
-            g_markerDecalCorners[19] = farg0 - dot4;
+            g_markerDecalCorners[3] = radius - dot0;
+            g_markerDecalCorners[7] = radius - dot1;
+            g_markerDecalCorners[11] = radius - dot2;
+            g_markerDecalCorners[15] = radius - dot3;
+            g_markerDecalCorners[19] = radius - dot4;
 
-            SetGqr6AndCullOctree(arg0, 5, (Plane *) g_markerDecalCorners, ctx->vertices);
+            SetGqr6AndCullOctree(octree, 5, (Plane *) g_markerDecalCorners, ctx->vertices);
 
             if ((s32) ctx->vertices->count > 0) {
                 SealIndexedElementArray(ctx->vertices, TRUE);
                 ctx->pos.x = a1->pos.x;
                 ctx->pos.y = a1->pos.y;
                 ctx->pos.z = a1->pos.z;
-                ctx->node = arg1;
-                ctx->radius = farg0;
+                ctx->node = actor;
+                ctx->radius = radius;
                 a1->flags |= 0x40;
                 a0->decalCount++;
                 return 1;

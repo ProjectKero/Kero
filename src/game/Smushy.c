@@ -317,8 +317,8 @@ s32 PauseEmitterTasks(void *ctx) {
  * two particleTasks) still have live. Returns 1 if there is no child or the
  * total is 0, else 0.
  */
-s32 AreEmitterTasksIdle(void *arg0) {
-    Actor *emitter = ((Actor *) arg0)->child;
+s32 AreEmitterTasksIdle(void *owner) {
+    Actor *emitter = ((Actor *) owner)->child;
     ParticleTask *a;
     ParticleTask *b;
     s32 total = 0;

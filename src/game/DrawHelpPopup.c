@@ -208,8 +208,8 @@ static inline void BindLoadedTexture(TextureCacheEntry *entry) {
  * @note Size: 0x850
  * @note Match: 100%
  *
- * The help popup's draw function (its callback's op 3, `arg1` being the
- * popup's texture). Draws the frame for `arg0->style` and each item's
+ * The help popup's draw function (its callback's op 3, `textureId` being the
+ * popup's texture). Draws the frame for `record->style` and each item's
  * icon, then the per-style caption (localized by GetLanguage) with its
  * title ornaments, then each item's text, in disabledColor when the item
  * is disabled and textColor otherwise. Styles 3-9 also get the highlight
@@ -217,7 +217,7 @@ static inline void BindLoadedTexture(TextureCacheEntry *entry) {
  * shows whether that item's id is set in the save slot's
  * fuvObjectsShown mask. Returns 1 (drawn).
  */
-s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
+s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
     AlignedMtx44 mtx;
     s32 textY;
     s32 itemIndex;
@@ -226,24 +226,24 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
     s32 highlightedItem;
 
     Mtx44Identity(mtx.m);
-    mtx.m[3][0] = arg0->pos.x;
-    mtx.m[3][1] = arg0->pos.y;
+    mtx.m[3][0] = record->pos.x;
+    mtx.m[3][1] = record->pos.y;
     SetChannelMtx(0, mtx.m);
-    BindTexture(arg1);
+    BindTexture(textureId);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    DrawNineSliceFrame(&g_helpPopupFrames[arg0->style], 2, arg0->style < 3 ? 0 : -1);
+    DrawNineSliceFrame(&g_helpPopupFrames[record->style], 2, record->style < 3 ? 0 : -1);
 
-    for (entryRow = 0; entryRow < arg0->itemCount; entryRow++) {
-        u8 entryKind = arg0->items[entryRow].icon;
+    for (entryRow = 0; entryRow < record->itemCount; entryRow++) {
+        u8 entryKind = record->items[entryRow].icon;
         if ((s32) entryKind > 0) {
             DrawQuadOffsetXY(&g_helpPopupEntryKindRects[entryKind - 1], 1, 0x2E, entryRow * 0x18 + 0x33);
         }
     }
 
     SetFontAtlas(0);
-    switch (arg0->style) {
+    switch (record->style) {
     case 2:
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
@@ -280,7 +280,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(161.0f, 11.0f, 1.0f, 0x1E6173FF, g_helpPopupStyleTexts[arg0->style - 6], 0x12);
+        DrawTextGlyphs(161.0f, 11.0f, 1.0f, 0x1E6173FF, g_helpPopupStyleTexts[record->style - 6], 0x12);
         textX = 0x64;
         textY = 0x38;
         break;
@@ -311,9 +311,9 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
     }
 
     highlightedItem = -1;
-    for (itemIndex = 0; itemIndex < arg0->itemCount; itemIndex++) {
-        DrawTextGlyphs(textX, (textY + itemIndex * 0x18), 1.0f, (arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_DISABLED) ? arg0->disabledColor : arg0->textColor, arg0->items[itemIndex].text, 0x12);
-        if (arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
+    for (itemIndex = 0; itemIndex < record->itemCount; itemIndex++) {
+        DrawTextGlyphs(textX, (textY + itemIndex * 0x18), 1.0f, (record->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_DISABLED) ? record->disabledColor : record->textColor, record->items[itemIndex].text, 0x12);
+        if (record->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
             highlightedItem = itemIndex;
         }
     }
@@ -321,16 +321,16 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    if ((arg0->style >= 3U) && (arg0->style < 0xAU)) {
+    if ((record->style >= 3U) && (record->style < 0xAU)) {
         BindLoadedTexture(&g_selectScreenState.courseSelect->texCache[3]);
         FlushChannelState();
-        if (arg0->style == 5) {
+        if (record->style == 5) {
             DrawQuadOffsetXY(&g_helpPopupRowRects[0], 1, 0x29, highlightedItem * 0x18);
         } else {
             DrawQuadOffsetY(&g_helpPopupRowRects[0], 1, highlightedItem * 0x18);
         }
-        if (arg0->style >= 6U) {
-            DrawHelpPopupItemMarkers(arg0);
+        if (record->style >= 6U) {
+            DrawHelpPopupItemMarkers(record);
         }
     }
 

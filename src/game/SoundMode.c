@@ -58,6 +58,6 @@ void SetSeVolume(s32 level) {
  * options row, PicwickMenuGrid, SaveSlotSelectState,
  * game/HolePreviewStateCluster.c - each via its own local 1-arg extern.
  */
-void SetSoundMode(s32 arg0) {
-    ApplySoundMode(arg0);
+void SetSoundMode(s32 mode) {
+    ApplySoundMode(mode);
 }

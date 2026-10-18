@@ -24,7 +24,7 @@ void *SetMotionFramesRepeats(Actor *actor, s32 value);
  * frame sequence of `actor` (its MotionNodeState's MotionFrames). */
 void AppendMotionFrame(Actor *actor, u16 frame, f32 duration, s32 mode);
 
-void ResetMotionPlayback(Actor *arg0);
+void ResetMotionPlayback(Actor *actor);
 void ReleaseActorPoolNode(Actor *node);
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent);
 

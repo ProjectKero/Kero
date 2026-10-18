@@ -1266,10 +1266,10 @@ s32 RunKeroVM(void *owner) {
  * @note Match: 100%
  *
  * Starts event `eventIndex` in the first free fiber, skipping the leading
- * KERO_SCRIPT_MAGIC (0x1F is not accepted). Pushes `arg0`, `arg1` and the
+ * KERO_SCRIPT_MAGIC (0x1F is not accepted). Pushes `eventArg0`, `eventArg1` and the
  * count 2. Returns the fiber, or NULL if the code is wrong or none is free.
  */
-KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *arg0, s32 arg1) {
+KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *eventArg0, s32 eventArg1) {
     KeroFiber *record = owner->fibers;
     s32 i;
 
@@ -1292,9 +1292,9 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *arg0, s32 arg1) {
             record->eventFlags = (u8 *) owner + 0x414;
             record->vm = owner;
             record->sp++;
-            record->stack[record->sp] = (s32) arg0;
+            record->stack[record->sp] = (s32) eventArg0;
             record->sp++;
-            record->stack[record->sp] = arg1;
+            record->stack[record->sp] = eventArg1;
             record->sp++;
             record->stack[record->sp] = 2;
             return record;
@@ -1310,10 +1310,10 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *arg0, s32 arg1) {
  * @note Match: 100%
  *
  * Starts a fiber in the first free slot at code index `pc`, which must hold
- * KERO_SCRIPT_MAGIC (or 0x1F). Pushes `arg0`, `arg1` and the count 2.
+ * KERO_SCRIPT_MAGIC (or 0x1F). Pushes `fiberArg0`, `fiberArg1` and the count 2.
  * Returns the fiber's index, or -1 if the code is wrong or no slot is free.
  */
-s32 StartKeroFiberAt(void *owner, s32 pc, void *arg0, void *arg1) {
+s32 StartKeroFiberAt(void *owner, s32 pc, void *fiberArg0, void *fiberArg1) {
     KeroVM *mgr = (KeroVM *) owner;
     KeroFiber *record = mgr->fibers;
     s32 i;
@@ -1337,9 +1337,9 @@ s32 StartKeroFiberAt(void *owner, s32 pc, void *arg0, void *arg1) {
             record->eventFlags = mgr->eventFlags;
             record->vm = owner;
             record->sp++;
-            record->stack[record->sp] = (s32) arg0;
+            record->stack[record->sp] = (s32) fiberArg0;
             record->sp++;
-            record->stack[record->sp] = (s32) arg1;
+            record->stack[record->sp] = (s32) fiberArg1;
             record->sp++;
             record->stack[record->sp] = 2;
             return i;

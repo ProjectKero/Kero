@@ -672,7 +672,7 @@ s32 PullSparkleGlowParticles(void *unused, void *a, f32 t) {
  *
  * Same the level's sparkNode "maybe absent" pointer idiom and same +0x70
  * sub-object as StartSparkleGlow. If present, copies `pos`'s own 3 leading
- * words into the sub-object's +0x88/+0x8C/+0x90 fields, stores `farg0` and 2
+ * words into the sub-object's +0x88/+0x8C/+0x90 fields, stores `duration` and 2
  * pooled float constants into its own +0x44/+0x48/+0x4C/+0x68/+0x70 fields,
  * and clears bit 0x4 of its own +0x18 flags field - same as StartSparkleGlow
  * so far. Then branches on `actor`: if non-NULL, stores a 3rd pooled float
@@ -683,7 +683,7 @@ s32 PullSparkleGlowParticles(void *unused, void *a, f32 t) {
  * pooled float constant from the sub-object's own +0x8C field in place.
  * Always returns 1 once the sub-object is found, 0 otherwise.
  */
-s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
+s32 StartSparkleGlowAt(void *pos, void *actor, f32 duration) {
     Actor *outer = g_levelData->sparkNode;
     ParticleTask *inner;
     u16 flags;
@@ -698,7 +698,7 @@ s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
         c = 2.0f;
 
         inner->emitAccum = a;
-        inner->timer = farg0;
+        inner->timer = duration;
 
         flags = inner->flags;
         inner->flags = flags & ~4;
@@ -773,13 +773,13 @@ void StopSparkleGlow(void) {
  * cluster (StartSparkleBurst, StopSparkleGlow), reading its sub-object from
  * +0x70 (same sub-object StopSparkleGlow operates on). If present, copies
  * `actor`'s own 3 leading words (its own +0x38/+0x3C/+0x40 fields) into the
- * sub-object's +0x88/+0x8C/+0x90 fields, stores `farg0` and 3 pooled float
+ * sub-object's +0x88/+0x8C/+0x90 fields, stores `duration` and 3 pooled float
  * constants into its own +0x44/+0x48/+0x4C/+0x50/+0x68/+0x70 fields, clears
  * bit 0x4 of its own +0x18 flags field, stores `actor` itself into its own
  * +0xA0 field, and returns 1; returns 0 if the sub-object is absent. The
  * position copy is a Vec struct copy (retail's two-loads-two-stores shape).
  */
-s32 StartSparkleGlow(void *actor, f32 farg0) {
+s32 StartSparkleGlow(void *actor, f32 duration) {
     Actor *outer = g_levelData->sparkNode;
     ParticleTask *inner;
     u16 flags;
@@ -795,7 +795,7 @@ s32 StartSparkleGlow(void *actor, f32 farg0) {
         d = 180.0f;
 
         inner->emitAccum = a;
-        inner->timer = farg0;
+        inner->timer = duration;
 
         flags = inner->flags;
         inner->flags = flags & ~4;
@@ -898,14 +898,14 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
  * Address-contiguous with the StopSparkleBurst/
  * StopSparkleGlow/IsSparkleGlowActive.c cluster (same the level's sparkNode
  * "maybe absent" pointer, same +0x74 sub-object StopSparkleBurst already
- * operates on). If that sub-object exists, copies `arg0`'s own 3 leading
- * words into its own +0x88/+0x8C/+0x90 fields, stores `farg0`/0.0f/180.0f
+ * operates on). If that sub-object exists, copies `pos`'s own 3 leading
+ * words into its own +0x88/+0x8C/+0x90 fields, stores `duration`/0.0f/180.0f
  * into its own +0x44/+0x48/+0x50 float fields, clears bit 0x4 of its own
- * +0x18 flags field, stores `arg1` into its own +0xA0 field, and returns 1;
+ * +0x18 flags field, stores `follow` into its own +0xA0 field, and returns 1;
  * returns 0 if the sub-object is absent.
  */
 
-s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
+s32 StartSparkleBurst(void *pos, s32 follow, f32 duration) {
     Actor *outer;
     ParticleTask *inner;
     u16 *flagsPtr;
@@ -915,18 +915,18 @@ s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
     outer = g_levelData->sparkNode;
     if (outer != NULL) {
         inner = outer->particleTasks[3];
-        inner->pos = *(Vec *) arg0;
+        inner->pos = *(Vec *) pos;
         a = 0.0f;
         b = 180.0f;
         flagsPtr = &inner->flags;
 
-        inner->timer = farg0;
+        inner->timer = duration;
         inner->emitAccum = a;
 
         *flagsPtr = *flagsPtr & ~4;
 
         inner->cone = b;
-        inner->follow = (Actor *) arg1;
+        inner->follow = (Actor *) follow;
         return 1;
     }
     return 0;

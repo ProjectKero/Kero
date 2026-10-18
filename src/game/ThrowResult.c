@@ -1097,19 +1097,19 @@ void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
  * @note Size: 0xCC
  * @note Match: 100%
  *
- * If `arg0`'s +0x93C alpha field (as a 0-255 byte) is nonzero, sets the
+ * If `screen`'s +0x93C alpha field (as a 0-255 byte) is nonzero, sets the
  * TEV preset then draws a fixed white quad with that alpha, offset by
- * `arg1`'s position (+0/+0x10) plus `arg0`'s +0x888/+0x898 offsets.
+ * `board`'s position (+0/+0x10) plus `screen`'s +0x888/+0x898 offsets.
  */
-void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f32 depth) {
+void DrawAlphaBlendedOffsetQuad(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
     s32 dx, dy;
 
-    dx = (arg1[0] + ((ThrowResultScreen *) arg0)->pairs[3][0].current);
-    dy = (arg1[4] + ((ThrowResultScreen *) arg0)->pairs[3][1].current);
-    if ((s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) != 0) {
+    dx = (board[0] + ((ThrowResultScreen *) screen)->pairs[3][0].current);
+    dy = (board[4] + ((ThrowResultScreen *) screen)->pairs[3][1].current);
+    if ((s32) (255.0f * ((ThrowResultScreen *) screen)->fades[1].current) != 0) {
         SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_offsetQuadRect, 1,
-            (u8) (s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) | 0xFFFFFF00,
+            (u8) (s32) (255.0f * ((ThrowResultScreen *) screen)->fades[1].current) | 0xFFFFFF00,
             dx, dy);
     }
 }

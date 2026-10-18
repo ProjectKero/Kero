@@ -2228,8 +2228,8 @@ void OpSetCameraFov(KeroFiber *record, void *stack) {
  *
  * Activates scene view stack[-1].
  */
-void OpActivateView(KeroFiber *unused, void *arg1) {
-    ActivateSceneView(g_scene, *(s32 *) ((u8 *) arg1 - 4));
+void OpActivateView(KeroFiber *unused, void *end) {
+    ActivateSceneView(g_scene, *(s32 *) ((u8 *) end - 4));
 }
 
 /**

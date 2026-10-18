@@ -152,8 +152,8 @@ typedef struct ColorKeyframeNode {
  * and extends the cumulative end-time table by `duration`. Called by
  * InitFrogLauncher once per motion-trail entry.
  */
-void AppendColorKeyframe(Actor *arg0, u32 color, f32 duration) {
-    ColorKeyframeNode *node = arg0->extraData;
+void AppendColorKeyframe(Actor *actor, u32 color, f32 duration) {
+    ColorKeyframeNode *node = actor->extraData;
     u8 count;
 
     node->entries[node->entryCount] = color;
@@ -224,8 +224,8 @@ void SetTextureKeyframeFlags(Actor *actor, s32 flags) {
 /**
  * @note Match: 100%
  */
-void AddTextureKeyframe(Actor *arg0) {
-    MotionKeyframes *keys = &((MotionNodeState *) arg0->extraData)->u.keys;
+void AddTextureKeyframe(Actor *actor) {
+    MotionKeyframes *keys = &((MotionNodeState *) actor->extraData)->u.keys;
 
     keys->timer = 0.0f;
     keys->keyCount = 0;

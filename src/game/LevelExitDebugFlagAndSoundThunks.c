@@ -13,8 +13,8 @@
  * StartSfxVoice (LevelExitSoundCategoryThunks) with its last
  * two arguments swapped.
  */
-s32 PlaySfxPannedAtVolume(s32 arg0, s32 argA, s32 argB) {
-    return StartSfxVoice(arg0, argB, argA);
+s32 PlaySfxPannedAtVolume(s32 sfxId, s32 pan, s32 volume) {
+    return StartSfxVoice(sfxId, volume, pan);
 }
 
 /**

@@ -231,8 +231,8 @@ static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 
  * Sets the gate byte that picks the direction of the g_strokePlayRamp ramp in
  * StrokePlayLevelState (unrelated to the throw kind).
  */
-void SetStrokePlayRampGate(s32 arg0) {
-    g_strokePlayRampUp = arg0;
+void SetStrokePlayRampGate(s32 rampUp) {
+    g_strokePlayRampUp = rampUp;
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -247,9 +247,9 @@ void SetStrokePlayRampGate(s32 arg0) {
  * Sets the pending stroke-play throw kind and resets the neighbouring
  * g_strokePlayCameraStarted/g_strokePlayAngleVariant flags and the g_strokePlayPhaseTime timer.
  */
-void SetStrokePlayThrowKind(s32 arg0) {
+void SetStrokePlayThrowKind(s32 kind) {
 
-    g_strokePlayThrowKind = arg0;
+    g_strokePlayThrowKind = kind;
     g_strokePlayAngleVariant = 0;
     g_strokePlayCameraStarted = 0;
     g_strokePlayPhaseTime = 0.0f;

@@ -13,6 +13,6 @@ s32 GetSoundMode(void);
  * does take an s32 argument (see game/GetSoundMode.c's
  * own doc comment). This header itself is currently unused - every real
  * caller declares its own matching local extern instead. */
-void OnLevelMessageClosed(s32 arg0);
+void OnLevelMessageClosed(s32 message);
 
 #endif

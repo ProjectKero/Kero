@@ -569,14 +569,14 @@ void SetMovementPose(Actor *actor, s32 b) {
  * @note Size: 0x7C
  * @note Match: 100%
  *
- * `obj = a->0x74`. Sets obj->0x7A to 7, obj->0xC4 to 1.0f, and updates obj's
+ * `obj = actor->0x74`. Sets obj->0x7A to 7, obj->0xC4 to 1.0f, and updates obj's
  * own flags word (obj+0): clears bits 0x60002227, sets bit 0x10000000 always,
- * bit 0x40000000 only if `arg5` is 0, and bit 0x800 always. If `arg4` isn't
- * -1, calls SwitchAnimChannel(a, arg4) and sets obj->0xA0/0xA4/0xA8 all to
+ * bit 0x40000000 only if `skipFlag` is 0, and bit 0x800 always. If `animChannel` isn't
+ * -1, calls SwitchAnimChannel(actor, animChannel) and sets obj->0xA0/0xA4/0xA8 all to
  * 0.0f.
  */
-void GrabFrog(Actor *a, s32 arg4, s32 arg5) {
-    RenderSlotExtraData *obj = a->extraData;
+void GrabFrog(Actor *actor, s32 animChannel, s32 skipFlag) {
+    RenderSlotExtraData *obj = actor->extraData;
     u32 flags;
 
     obj->pose = 7;
@@ -584,16 +584,16 @@ void GrabFrog(Actor *a, s32 arg4, s32 arg5) {
 
     flags = obj->flags & 0x9FFFDDD8;
     flags |= 0x10000000;
-    if (arg5 == 0) {
+    if (skipFlag == 0) {
         flags |= 0x40000000;
     }
     flags |= 0x800;
     obj->flags = flags;
 
-    if (arg4 != -1) {
+    if (animChannel != -1) {
         f32 v;
 
-        SwitchAnimChannel(a, arg4);
+        SwitchAnimChannel(actor, animChannel);
         v = 0.0f;
         obj->rootDelta.x = v;
         obj->rootDelta.y = v;
@@ -664,14 +664,14 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * +0x44, sets +0x45 to the byte at +0x25 of the record at +0x118 plus a
  * random bit, keeps the actor's position at +0xEC and the sub-record's
  * position (+0x24) at +0xF8, then puts the actor's position in the sub-record
- * at +0x110 (+0x18), stores `arg2`/`arg3` in its +0x0/+0xC, clears +0x8C,
+ * at +0x110 (+0x18), stores `speed`/`angle` in its +0x0/+0xC, clears +0x8C,
  * creates its element array (+0x78) on first use, has it reset by
  * SimulateProjectileLanding (and CollectSweepHits when that succeeds), clears
  * +0x7E, fires event 10 (9 when `flag` is set) on the actor, cancels pending
  * level event 9 and clears bit 0 of g_levelData's flags word (+0x4). Every
  * caller passes 0 for `flag`.
  */
-void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
+void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 speed, f32 angle) {
     RenderSlotExtraData *extra = actor->extraData;
     MotionSweep *sweep = extra->sweep;
 
@@ -680,8 +680,8 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
     extra->prevPos = actor->pos;
     extra->unkF8 = sweep->anchor;
     sweep->origin = actor->pos;
-    sweep->speed = arg2;
-    sweep->angle = arg3;
+    sweep->speed = speed;
+    sweep->angle = angle;
     sweep->sideAccel = 0.0f;
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
@@ -3471,11 +3471,11 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
  * If that whole condition is false, instead fires event 0x13 and hands
  * off entirely to UpdateSwingRotationMovementState, returning 1.
  *
- * NonMatching: FPR numbering only (farg0 and the cross-product
+ * NonMatching: FPR numbering only (dt and the cross-product
  * temporaries). Reading rot[2].x before the pose test instead hoists the
  * load above the branch.
  */
-s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
+s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 flags;
     f32 markerAngle;
     GroundProbe probe;
@@ -3573,7 +3573,7 @@ steered:
         }
 
         SetMovementPose(actor, 0x13);
-        UpdateSwingRotationMovementState(actor, obj, farg0);
+        UpdateSwingRotationMovementState(actor, obj, dt);
         return 1;
     }
     return 0;

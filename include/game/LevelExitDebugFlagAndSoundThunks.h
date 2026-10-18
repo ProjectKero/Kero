@@ -6,6 +6,6 @@
 
 void StopMusicStream(void);
 BOOL StopSfx(SND_VOICEID vid);
-s32 PlaySfxPannedAtVolume(s32 arg0, s32 argA, s32 argB);
+s32 PlaySfxPannedAtVolume(s32 sfxId, s32 pan, s32 volume);
 
 #endif

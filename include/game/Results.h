@@ -29,7 +29,7 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits);
 
 void FreeResultsWidget(void);
 
-void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void CreateResultsWidget(s32 x, s32 y, s32 cols, s32 rows);
 
 s32 IsResultsMessageFinished(void);
 

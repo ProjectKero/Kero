@@ -34,7 +34,7 @@ void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, vo
 s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold);
 s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad);
 s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad);
-s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outNode, f32 radius);
+s32 FindNearestSteppableNodeY(void *self, void *point, f32 *outValue, void **outNode, f32 radius);
 s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad);
 s32 CollectAabbNodesAlongClippedSegment(SweepQuery *query, Actor *listHead, f32 *segA, f32 *segB);
 

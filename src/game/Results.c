@@ -1697,7 +1697,7 @@ s32 IsResultsMessageFinished(void) {
  * Fix 2: `SetWidgetRecordPivot(ptr, 0.5f, 0.5f)` passes the same global float
  * twice; MWCC loads it once (f1) and copies it to the 2nd arg register (f2)
  * via `fmr`. Materializing 2 locals (f1 = the load, f2 = f1) reproduces it.
- * Fix 3: the cleanup call is `FreeRecordHeapBuffers(void *arg0)`, which takes
+ * Fix 3: the cleanup call is `FreeRecordHeapBuffers(void *x)`, which takes
  * the pointer being freed; retail keeps the loaded pointer in r3 (shared
  * between the null-check and the call argument), so passing the pointer
  * through keeps the null-check in r3.
@@ -1708,7 +1708,7 @@ s32 IsResultsMessageFinished(void) {
  * that no source statement ordering reproduces exactly.
  */
 
-void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void CreateResultsWidget(s32 x, s32 y, s32 cols, s32 rows) {
     ResultsScreenContext *resultsScreenContext;
     WidgetRecord *widget2;
     f32 f1, f2;
@@ -1718,7 +1718,7 @@ void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         FreeRecordHeapBuffers(resultsScreenContext->widget);
         resultsScreenContext->widget = NULL;
     }
-    resultsScreenContext->widget = AllocWidgetRecord(arg0, arg1, arg2, arg3);
+    resultsScreenContext->widget = AllocWidgetRecord(x, y, cols, rows);
     f1 = 0.5f;
     f2 = f1;
     resultsScreenContext->widget->flags |= 0x400;

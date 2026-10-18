@@ -10,7 +10,7 @@ void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed)
 Actor *SpawnSmushyEmitter(Actor *a, f32 value);
 
 /* The two sub-state callbacks SpawnSmushyEmitter installs. */
-s32 AreEmitterTasksIdle(void *arg0);
+s32 AreEmitterTasksIdle(void *owner);
 
 s32 PauseEmitterTasks(void *arg0);
 s32 TickSmushy(Scene *scene, Actor *actor);

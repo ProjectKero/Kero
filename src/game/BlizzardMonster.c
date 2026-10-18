@@ -647,26 +647,26 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
  * @note Size: 0x194
  * @note Match: 100%
  *
- * `angleScale = 14.0f * arg2->0xB0` is its own local computed before the
+ * `angleScale = 14.0f * body->0xB0` is its own local computed before the
  * final multiply, which fixes the fmuls operand order.
  *
- * Advances a decaying spring/wobble oscillator: arg2->0xBC/0xC0 are a pair of
+ * Advances a decaying spring/wobble oscillator: body->0xBC/0xC0 are a pair of
  * linearly-growing phase accumulators (+11*speed and +15.5*speed per call,
- * where speed = arg0->4), arg2->0xAC is a countdown that's decremented by
+ * where speed = scene->4), body->0xAC is a countdown that's decremented by
  * speed*old-0xBC each call. While the countdown is still positive, rotates
  * the (0xA4,0xA8) wobble-offset vector by SinCosPoly(speed * speed*old-0xC0)
- * and adds the rotated, countdown- scaled result onto arg1's own
+ * and adds the rotated, countdown- scaled result onto self's own
  * +0x38/+0x3C/+0x40 (a position/transform, likely the disc's visual offset)
  * via a level-global sub-struct (g_levelData->0x294) - +0x3C additionally
- * involves an arg2->0xB0/0xB4 coefficient pair. Once the countdown expires,
+ * involves an body->0xB0/0xB4 coefficient pair. Once the countdown expires,
  * resets the wobble state (0xB8/0xAC/0xC8 to 0, mode bytes 0/3 to 2, 3 u16
  * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
- * StartKeroFiberAt(g_scene->0x44, arg2->0xF8, arg1, 2) - the same
+ * StartKeroFiberAt(g_scene->0x44, body->0xF8, self, 2) - the same
  * g_scene->0x44 first-argument shape as StartKeroEvent's dispatch calls
  * (see StartHitReaction), and exactly adjacent to it in.text
  * (0x80134C74..0x80134D70). The single caller is at 0x800584DC.
  */
-void UpdateWobbleSpring(Scene *arg0, Actor *arg1, BlizzardMonsterBody *arg2) {
+void UpdateWobbleSpring(Scene *scene, Actor *self, BlizzardMonsterBody *body) {
     f32 cosAngle;
     f32 sinAngle;
     f32 speed;
@@ -679,41 +679,41 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, BlizzardMonsterBody *arg2) {
     f32 angleMul;
     Actor *player;
 
-    speed = arg0->frameDt;
-    oldPhase1 = arg2->unkBC;
+    speed = scene->frameDt;
+    oldPhase1 = body->unkBC;
     decay = speed * oldPhase1;
     player = g_levelData->player;
-    angleMul = speed * arg2->unkC0;
-    arg2->unkBC = ((11.0f * speed) + oldPhase1);
-    arg2->unkC0 = ((15.5f * speed) + arg2->unkC0);
-    oldPhase2 = arg2->dist;
+    angleMul = speed * body->unkC0;
+    body->unkBC = ((11.0f * speed) + oldPhase1);
+    body->unkC0 = ((15.5f * speed) + body->unkC0);
+    oldPhase2 = body->dist;
     if (oldPhase2 > decay) {
-        arg2->dist = (oldPhase2 - decay);
-        countdown = arg2->dist;
-        wobbleA = arg2->dirX;
-        wobbleB = arg2->dirZ;
+        body->dist = (oldPhase2 - decay);
+        countdown = body->dist;
+        wobbleA = body->dirX;
+        wobbleB = body->dirZ;
         SinCosPoly(&sinAngle, &cosAngle, speed * angleMul);
-        arg2->dirX = ((wobbleA * cosAngle) + (wobbleB * sinAngle));
-        arg2->dirZ = ((wobbleB * cosAngle) - (wobbleA * sinAngle));
-        player->pos.x = ((arg2->dirX * countdown) + arg1->pos.x);
-        player->pos.z = ((arg2->dirZ * countdown) + arg1->pos.z);
+        body->dirX = ((wobbleA * cosAngle) + (wobbleB * sinAngle));
+        body->dirZ = ((wobbleB * cosAngle) - (wobbleA * sinAngle));
+        player->pos.x = ((body->dirX * countdown) + self->pos.x);
+        player->pos.z = ((body->dirZ * countdown) + self->pos.z);
         {
-            f32 angleScale = 14.0f * arg2->riseRate;
-            player->pos.y = ((arg2->invDist * (angleScale * countdown)) + arg1->pos.y);
+            f32 angleScale = 14.0f * body->riseRate;
+            player->pos.y = ((body->invDist * (angleScale * countdown)) + self->pos.y);
         }
         return;
     }
-    arg2->unkB8 = 0.0f;
-    arg2->dist = 0.0f;
-    arg2->unkC8 = 0.0f;
-    arg2->state = 2;
-    arg2->mode = 2;
-    arg2->face.step = 0;
-    arg2->funnelB.step = 0;
-    arg2->funnelA.step = 0;
-    arg2->dirX = arg2->unk54;
-    arg2->dirZ = arg2->unk58;
-    StartKeroFiberAt(g_scene->vm, arg2->param, arg1, (void *) 2);
+    body->unkB8 = 0.0f;
+    body->dist = 0.0f;
+    body->unkC8 = 0.0f;
+    body->state = 2;
+    body->mode = 2;
+    body->face.step = 0;
+    body->funnelB.step = 0;
+    body->funnelA.step = 0;
+    body->dirX = body->unk54;
+    body->dirZ = body->unk58;
+    StartKeroFiberAt(g_scene->vm, body->param, self, (void *) 2);
 }
 
 /**

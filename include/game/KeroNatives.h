@@ -106,7 +106,7 @@ void OpSetSceneRotationFromEulerAngles(KeroFiber *record, void *stack);
 void OpStartCameraTransition(KeroFiber *record, void *stack);
 void OpPlaceFollowViewEye(KeroFiber *record, void *stack);
 void OpCopySceneSlotView(KeroFiber *dest, void *stackRaw);
-void OpActivateView(KeroFiber *unused, void *arg1);
+void OpActivateView(KeroFiber *unused, void *end);
 void OpSetCameraFov(KeroFiber *record, void *stack);
 void OpAspectRatio(KeroFiber *dest, void *stack);
 void OpSetCameraFollowTarget(KeroFiber *record, void *stack);

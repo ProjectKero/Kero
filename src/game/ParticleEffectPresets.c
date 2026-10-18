@@ -102,8 +102,8 @@ void InitSmushySmokePreset(void **owner, TaskParticle *record) {
  * Preset-init: id=0xd (+0xa, u16), +0x34=0x1e (s32), +0x48=5.0f,
  * +0x3c=2.0f, +0x40=-0.5571429f.
  */
-void ConfigureSmushySmokeEffect(void *arg0) {
-    ParticleTask *base = arg0;
+void ConfigureSmushySmokeEffect(void *task) {
+    ParticleTask *base = task;
 
     base->vertexArray = 0xd;
     base->emitRate = 0x1e;
@@ -167,8 +167,8 @@ void InitSmushyFlashPreset(void **owner, TaskParticle *record) {
  * Preset-init: id=0xd (+0xa, u16), +0x34=0x3c (s32), +0x48=5.0f,
  * +0x3c=1.0f, +0x40=-0.28285715f.
  */
-void ConfigureSmushyFlashEffect(void *arg0) {
-    ParticleTask *base = arg0;
+void ConfigureSmushyFlashEffect(void *task) {
+    ParticleTask *base = task;
 
     base->vertexArray = 0xd;
     base->emitRate = 0x3c;

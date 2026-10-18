@@ -632,7 +632,7 @@ static inline void UpdateShopItemBlock(ShopState *ctx, ShopItem *item, SaveSlotD
  * @note Size: 0x16FC
  * @note Match: 100%
  *
- * The shop's per-frame update, run once per catch-up frame (`arg1`
+ * The shop's per-frame update, run once per catch-up frame (`catchUpFrames`
  * frames). Each frame refreshes the four pads (pad 0 is the cached
  * g_padStatus on the first frame), turns the stick into repeating d-pad
  * presses, and runs the mode:
@@ -650,7 +650,7 @@ static inline void UpdateShopItemBlock(ShopState *ctx, ShopItem *item, SaveSlotD
  * back to 0, moves the hand toward the tab's camera target, scrolls the
  * background, and ticks the scene and the screen fade.
  */
-void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
+void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
     SaveSlotData *save = g_currentSaveSlot;
     s32 playerIndex;
     s8 stickX, stickY;
@@ -666,59 +666,59 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
     AlignedMtx44 tmp0;
 
 
-    for (playerIndex = 0; playerIndex < arg1; playerIndex++) {
-        PollPads(arg0->pads, playerIndex);
+    for (playerIndex = 0; playerIndex < catchUpFrames; playerIndex++) {
+        PollPads(state->pads, playerIndex);
 
-        pad = arg0->pads[0];
+        pad = state->pads[0];
         inputBits = pad->trg;
 
         stickX = pad->prevStickX;
         if (stickX < -PAD_STICK_THRESHOLD) {
-            if (arg0->stickRepeatX == 0) {
+            if (state->stickRepeatX == 0) {
                 inputBits |= PAD_BUTTON_LEFT;
             }
-            arg0->stickRepeatX = stickX + arg0->stickRepeatX + PAD_STICK_THRESHOLD;
+            state->stickRepeatX = stickX + state->stickRepeatX + PAD_STICK_THRESHOLD;
         } else if (stickX > PAD_STICK_THRESHOLD) {
-            if (arg0->stickRepeatX == 0) {
+            if (state->stickRepeatX == 0) {
                 inputBits |= PAD_BUTTON_RIGHT;
             }
-            arg0->stickRepeatX = (stickX + arg0->stickRepeatX) - PAD_STICK_THRESHOLD;
+            state->stickRepeatX = (stickX + state->stickRepeatX) - PAD_STICK_THRESHOLD;
         } else {
-            arg0->stickRepeatX = 0;
+            state->stickRepeatX = 0;
         }
 
         stickY = pad->prevStickY;
         if (stickY < -PAD_STICK_THRESHOLD) {
-            if (arg0->stickRepeatY == 0) {
+            if (state->stickRepeatY == 0) {
                 inputBits |= PAD_BUTTON_DOWN;
             }
-            arg0->stickRepeatY = stickY + arg0->stickRepeatY + PAD_STICK_THRESHOLD;
+            state->stickRepeatY = stickY + state->stickRepeatY + PAD_STICK_THRESHOLD;
         } else if (stickY > PAD_STICK_THRESHOLD) {
-            if (arg0->stickRepeatY == 0) {
+            if (state->stickRepeatY == 0) {
                 inputBits |= PAD_BUTTON_UP;
             }
-            arg0->stickRepeatY = (stickY + arg0->stickRepeatY) - PAD_STICK_THRESHOLD;
+            state->stickRepeatY = (stickY + state->stickRepeatY) - PAD_STICK_THRESHOLD;
         } else {
-            arg0->stickRepeatY = 0;
+            state->stickRepeatY = 0;
         }
 
-        if (arg0->stickRepeatX < -500) {
+        if (state->stickRepeatX < -500) {
             inputBits |= PAD_BUTTON_LEFT;
-            arg0->stickRepeatX += 200;
-        } else if (arg0->stickRepeatX > 500) {
+            state->stickRepeatX += 200;
+        } else if (state->stickRepeatX > 500) {
             inputBits |= PAD_BUTTON_RIGHT;
-            arg0->stickRepeatX -= 200;
+            state->stickRepeatX -= 200;
         }
 
-        if (arg0->stickRepeatY < -500) {
+        if (state->stickRepeatY < -500) {
             inputBits |= PAD_BUTTON_DOWN;
-            arg0->stickRepeatY += 200;
-        } else if (arg0->stickRepeatY > 500) {
+            state->stickRepeatY += 200;
+        } else if (state->stickRepeatY > 500) {
             inputBits |= PAD_BUTTON_UP;
-            arg0->stickRepeatY -= 200;
+            state->stickRepeatY -= 200;
         }
 
-        mode = arg0->mode;
+        mode = state->mode;
         switch (mode) {
         case SHOP_GRID_MODE_IDLE: /* idle - awaiting input */
             if (inputBits & PAD_BUTTON_B) {
@@ -731,43 +731,43 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_PICWICK;
             } else if (inputBits & PAD_BUTTON_A) {
-                if (arg0->items[arg0->tab].blocked == 0) {
-                    g_currentSaveSlot->money -= arg0->items[arg0->tab].price;
-                    arg0->mode = SHOP_GRID_MODE_UNKNOWN_2;
-                    arg0->field30C = 0.23333335f;
-                    arg0->field310 = 0.0f;
-                    SwitchAnimChannel(arg0->catalog.hand, 3);
+                if (state->items[state->tab].blocked == 0) {
+                    g_currentSaveSlot->money -= state->items[state->tab].price;
+                    state->mode = SHOP_GRID_MODE_UNKNOWN_2;
+                    state->field30C = 0.23333335f;
+                    state->field310 = 0.0f;
+                    SwitchAnimChannel(state->catalog.hand, 3);
                 } else {
                     PlayUISound(0x17C);
                 }
             } else {
                 if (inputBits & PAD_BUTTON_UP) {
-                    if (arg0->field002 != 0 && arg0->field003 == 0) {
-                        arg0->field002 = 0;
+                    if (state->field002 != 0 && state->field003 == 0) {
+                        state->field002 = 0;
                         PlayUISound(0x184);
                     } else {
                         PlayUISound(0x17C);
                     }
                 }
                 if (inputBits & PAD_BUTTON_DOWN) {
-                    if (arg0->field002 == 0 && arg0->field003 == 0) {
-                        arg0->field002 = 1;
+                    if (state->field002 == 0 && state->field003 == 0) {
+                        state->field002 = 1;
                         PlayUISound(0x184);
                     } else {
                         PlayUISound(0x17C);
                     }
                 }
                 if (inputBits & PAD_BUTTON_LEFT) {
-                    if (arg0->tab != 0) {
-                        arg0->tab -= 1;
+                    if (state->tab != 0) {
+                        state->tab -= 1;
                         PlayUISound(0x184);
                     } else {
                         PlayUISound(0x17C);
                     }
                 }
                 if (inputBits & PAD_BUTTON_RIGHT) {
-                    if (arg0->tab < 2) {
-                        arg0->tab += 1;
+                    if (state->tab < 2) {
+                        state->tab += 1;
                         PlayUISound(0x184);
                     } else {
                         PlayUISound(0x17C);
@@ -776,149 +776,149 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_1:
-            if (arg0->field30C > 0.0f) {
-                arg0->field30C -= (1.0f / 30.0f);
+            if (state->field30C > 0.0f) {
+                state->field30C -= (1.0f / 30.0f);
             } else {
                 u32 price = g_currentSaveSlot->money;
-                if (arg0->money > price) {
+                if (state->money > price) {
                     PlayUISound(0x42);
-                    arg0->money -= 100;
-                    arg0->field30C = (1.0f / 15.0f);
+                    state->money -= 100;
+                    state->field30C = (1.0f / 15.0f);
                 } else {
-                    arg0->money = price;
-                    arg0->field30C = 0.23333335f;
-                    arg0->field310 = 0.0f;
-                    arg0->mode = SHOP_GRID_MODE_IDLE;
+                    state->money = price;
+                    state->field30C = 0.23333335f;
+                    state->field310 = 0.0f;
+                    state->mode = SHOP_GRID_MODE_IDLE;
                 }
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_2: {
-            u8 itemId = arg0->items[arg0->tab].kind;
+            u8 itemId = state->items[state->tab].kind;
             Actor *anchor = g_actorTable[itemId + 10];
-            if (arg0->field30C > 0.0f) {
-                arg0->field30C -= (1.0f / 30.0f);
-                if (arg0->field30C <= 0.0f) {
+            if (state->field30C > 0.0f) {
+                state->field30C -= (1.0f / 30.0f);
+                if (state->field30C <= 0.0f) {
                     PlayUISound(0x3F);
                 }
             } else {
-                if (arg0->field310 < 0.03f) {
-                    arg0->field310 += 0.02f;
+                if (state->field310 < 0.03f) {
+                    state->field310 += 0.02f;
                     anchor->pos.y -= 0.02f;
                 } else {
-                    anchor->pos.y += 0.03f - arg0->field310;
-                    arg0->field310 = 0.03f;
-                    arg0->field30C = 0.10000001f;
-                    arg0->mode = SHOP_GRID_MODE_UNKNOWN_3;
-                    arg0->fallSpeed = 0.0f;
-                    arg0->popupX = 500.0f;
-                    arg0->popupY = 250.0f;
-                    arg0->field2F8 = 0.664f;
-                    arg0->popupScale = 1.0f;
-                    arg0->dropY = 200.0f;
-                    arg0->field0B4 = 8450.0f;
-                    arg0->dropSpeed = 0.0f;
-                    arg0->shownKind = arg0->items[arg0->tab].kind;
+                    anchor->pos.y += 0.03f - state->field310;
+                    state->field310 = 0.03f;
+                    state->field30C = 0.10000001f;
+                    state->mode = SHOP_GRID_MODE_UNKNOWN_3;
+                    state->fallSpeed = 0.0f;
+                    state->popupX = 500.0f;
+                    state->popupY = 250.0f;
+                    state->field2F8 = 0.664f;
+                    state->popupScale = 1.0f;
+                    state->dropY = 200.0f;
+                    state->field0B4 = 8450.0f;
+                    state->dropSpeed = 0.0f;
+                    state->shownKind = state->items[state->tab].kind;
                 }
             }
             break;
         }
         case SHOP_GRID_MODE_UNKNOWN_3: {
             Actor *anchor;
-            arg0->spin += 0.6f;
-            if (arg0->spin > 6.281853f) {
-                arg0->spin -= 6.281853f;
+            state->spin += 0.6f;
+            if (state->spin > 6.281853f) {
+                state->spin -= 6.281853f;
             }
-            arg0->dropY += 20.000002f;
-            if (arg0->dropY >= 321.0f) {
-                arg0->dropY = 321.0f;
+            state->dropY += 20.000002f;
+            if (state->dropY >= 321.0f) {
+                state->dropY = 321.0f;
             }
             {
-                u8 itemId = arg0->items[arg0->tab].kind;
+                u8 itemId = state->items[state->tab].kind;
                 anchor = g_actorTable[itemId + 10];
             }
-            if (arg0->field30C > 0.0f) {
-                arg0->field30C -= (1.0f / 30.0f);
-            } else if (arg0->field310 > 0.0f) {
-                arg0->field310 -= 0.02f;
+            if (state->field30C > 0.0f) {
+                state->field30C -= (1.0f / 30.0f);
+            } else if (state->field310 > 0.0f) {
+                state->field310 -= 0.02f;
                 anchor->pos.y += 0.02f;
             } else {
-                anchor->pos.y -= arg0->field310;
-                arg0->mode = SHOP_GRID_MODE_UNKNOWN_4;
-                arg0->field310 = 0.0f;
+                anchor->pos.y -= state->field310;
+                state->mode = SHOP_GRID_MODE_UNKNOWN_4;
+                state->field310 = 0.0f;
                 PlayUISound(0x46);
             }
-            arg0->fallSpeed += 1.2f;
-            arg0->popupY += arg0->fallSpeed;
-            if (arg0->popupY >= 365.0f) {
-                arg0->popupY = 365.0f;
+            state->fallSpeed += 1.2f;
+            state->popupY += state->fallSpeed;
+            if (state->popupY >= 365.0f) {
+                state->popupY = 365.0f;
             }
             break;
         }
         case SHOP_GRID_MODE_UNKNOWN_4:
-            arg0->spin += 0.6f;
-            if (arg0->spin > 6.281853f) {
-                arg0->spin -= 6.281853f;
+            state->spin += 0.6f;
+            if (state->spin > 6.281853f) {
+                state->spin -= 6.281853f;
             }
-            arg0->dropY += 20.000002f;
-            if (arg0->dropY >= 356.0f) {
-                arg0->dropY = 356.0f;
-                arg0->field30C = (1.0f / 6.0f);
-                arg0->mode = SHOP_GRID_MODE_UNKNOWN_5;
+            state->dropY += 20.000002f;
+            if (state->dropY >= 356.0f) {
+                state->dropY = 356.0f;
+                state->field30C = (1.0f / 6.0f);
+                state->mode = SHOP_GRID_MODE_UNKNOWN_5;
             }
-            arg0->fallSpeed += 1.2f;
-            arg0->popupY += arg0->fallSpeed;
-            if (arg0->popupY >= 365.0f) {
-                arg0->popupY = 365.0f;
+            state->fallSpeed += 1.2f;
+            state->popupY += state->fallSpeed;
+            if (state->popupY >= 365.0f) {
+                state->popupY = 365.0f;
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_5: {
             f32 frameTime = 1.0f / 30.0f;
 
-            arg0->field0B4 += 0.3f * (8400.0f - arg0->field0B4);
-            arg0->dropSpeed += 0.8000001f;
-            arg0->dropY += arg0->dropSpeed;
-            arg0->spin -= 60.0f * (0.2f * arg0->spin) * frameTime;
-            if (arg0->dropY >= 424.0f) {
-                arg0->dropY = 424.0f;
-                arg0->field30C = (1.0f / 3.0f);
-                arg0->mode = SHOP_GRID_MODE_CAMERA_PAN;
+            state->field0B4 += 0.3f * (8400.0f - state->field0B4);
+            state->dropSpeed += 0.8000001f;
+            state->dropY += state->dropSpeed;
+            state->spin -= 60.0f * (0.2f * state->spin) * frameTime;
+            if (state->dropY >= 424.0f) {
+                state->dropY = 424.0f;
+                state->field30C = (1.0f / 3.0f);
+                state->mode = SHOP_GRID_MODE_CAMERA_PAN;
             }
             break;
         }
         case SHOP_GRID_MODE_CAMERA_PAN:
-            Mtx33ToMtx44Alt(tmp3.m, &arg0->rotation[0]);
+            Mtx33ToMtx44Alt(tmp3.m, &state->rotation[0]);
             RotYXZToMtx44(tmp2.m, -DEG_TO_RAD(48.0f), 0.0f, 0.0f);
             ConcatMtx44(tmp1.m, tmp3.m, tmp2.m);
-            Mtx44ToMtx33(tmp1.m, &arg0->rotation[0]);
-            arg0->popupY += 3.5f;
-            arg0->field2F8 -= 0.0009f;
-            arg0->popupScale += 0.04f;
-            arg0->field30C -= (1.0f / 30.0f);
-            if (arg0->field30C <= 0.0f) {
+            Mtx44ToMtx33(tmp1.m, &state->rotation[0]);
+            state->popupY += 3.5f;
+            state->field2F8 -= 0.0009f;
+            state->popupScale += 0.04f;
+            state->field30C -= (1.0f / 30.0f);
+            if (state->field30C <= 0.0f) {
                 Mtx44Identity(tmp0.m);
-                Mtx44ToMtx33(tmp0.m, &arg0->rotation[0]);
-                arg0->popupY = 420.0f;
-                arg0->field2F8 = 0.6f;
-                arg0->field30C = (1.0f / 3.0f);
-                arg0->mode = SHOP_GRID_MODE_UNKNOWN_7;
+                Mtx44ToMtx33(tmp0.m, &state->rotation[0]);
+                state->popupY = 420.0f;
+                state->field2F8 = 0.6f;
+                state->field30C = (1.0f / 3.0f);
+                state->mode = SHOP_GRID_MODE_UNKNOWN_7;
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_7:
-            arg0->field30C -= (1.0f / 30.0f);
-            if (arg0->field30C <= 0.0f) {
-                arg0->dropY = -100.0f;
-                if (arg0->field002 != 0) {
-                    u8 tab = arg0->items[arg0->tab].kind;
+            state->field30C -= (1.0f / 30.0f);
+            if (state->field30C <= 0.0f) {
+                state->dropY = -100.0f;
+                if (state->field002 != 0) {
+                    u8 tab = state->items[state->tab].kind;
                     if (save->itemCounts[tab] != 0) {
-                        arg0->cursorTab = tab;
-                        arg0->cursorX = (tab * 0x61 + 0x4C);
-                        arg0->cursorY = 284.0f;
+                        state->cursorTab = tab;
+                        state->cursorX = (tab * 0x61 + 0x4C);
+                        state->cursorY = 284.0f;
                     }
                     save->itemCounts[tab]++;
-                    arg0->popupGoalX = (tab * 0x61 + 0x5A);
-                    arg0->popupGoalY = 308.0f;
-                    arg0->counterOffsetX[tab] = (0x1E0 - (tab * 0x61 + 0x4C));
-                    arg0->counterOffsetY[tab] = 116.0f;
+                    state->popupGoalX = (tab * 0x61 + 0x5A);
+                    state->popupGoalY = 308.0f;
+                    state->counterOffsetX[tab] = (0x1E0 - (tab * 0x61 + 0x4C));
+                    state->counterOffsetY[tab] = 116.0f;
                 } else {
                     s32 tab = -1;
                     if (save->stockedItems[0] == 0) {
@@ -932,208 +932,208 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                     } else if (save->stockedItems[4] == 0) {
                         tab = 4;
                     }
-                    arg0->stockSlot = tab;
-                    save->stockedItems[tab] = arg0->items[arg0->tab].kind + 1;
-                    arg0->popupGoalX = (tab * 0x3D + 0x5A);
-                    arg0->popupGoalY = 234.0f;
-                    arg0->stockOffsetX[tab] = (0x1E0 - (tab * 0x3D + 0x42));
-                    arg0->stockOffsetY[tab] = 188.0f;
+                    state->stockSlot = tab;
+                    save->stockedItems[tab] = state->items[state->tab].kind + 1;
+                    state->popupGoalX = (tab * 0x3D + 0x5A);
+                    state->popupGoalY = 234.0f;
+                    state->stockOffsetX[tab] = (0x1E0 - (tab * 0x3D + 0x42));
+                    state->stockOffsetY[tab] = 188.0f;
                 }
                 if (g_currentSaveSlot->purchaseCount < 0x32) {
                     if (++g_currentSaveSlot->purchaseCount >= 0x32) {
                         UnlockBottleCap(0x2F);
                     }
                 }
-                arg0->field310 = 1.0f;
-                arg0->mode = SHOP_GRID_MODE_UNKNOWN_8;
+                state->field310 = 1.0f;
+                state->mode = SHOP_GRID_MODE_UNKNOWN_8;
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_8:
-            arg0->field310 -= 0.20000002f;
-            arg0->popupX = ((500.0f - arg0->popupGoalX) * arg0->field310) + arg0->popupGoalX;
-            arg0->popupY = ((420.0f - arg0->popupGoalY) * arg0->field310) + arg0->popupGoalY;
-            arg0->field2F8 = (-0.181f * arg0->field310) + 0.8f;
-            arg0->popupScale = (0.5f * arg0->field310) + 1.0f;
-            if (arg0->field310 <= 0.0f) {
-                arg0->field310 = 0.0f;
-                if (arg0->field002 != 0) {
-                    arg0->itemCounts[arg0->items[arg0->tab].kind] += 1;
+            state->field310 -= 0.20000002f;
+            state->popupX = ((500.0f - state->popupGoalX) * state->field310) + state->popupGoalX;
+            state->popupY = ((420.0f - state->popupGoalY) * state->field310) + state->popupGoalY;
+            state->field2F8 = (-0.181f * state->field310) + 0.8f;
+            state->popupScale = (0.5f * state->field310) + 1.0f;
+            if (state->field310 <= 0.0f) {
+                state->field310 = 0.0f;
+                if (state->field002 != 0) {
+                    state->itemCounts[state->items[state->tab].kind] += 1;
                 } else {
-                    arg0->stock[arg0->stockSlot] = arg0->items[arg0->tab].kind;
-                    arg0->stockCount += 1;
+                    state->stock[state->stockSlot] = state->items[state->tab].kind;
+                    state->stockCount += 1;
                 }
-                StockShopItems(arg0, g_currentSaveSlot);
-                arg0->mode = SHOP_GRID_MODE_UNKNOWN_1;
+                StockShopItems(state, g_currentSaveSlot);
+                state->mode = SHOP_GRID_MODE_UNKNOWN_1;
             }
             break;
         }
 
-        UpdateShopItemBlock(arg0, &arg0->items[arg0->tab], g_currentSaveSlot);
+        UpdateShopItemBlock(state, &state->items[state->tab], g_currentSaveSlot);
 
-        if (arg0->mode == 0) {
+        if (state->mode == 0) {
             /* The glow under the cursor item's block state fades in and the
              * others fade out. */
             for (i = 0; i < 4; i++) {
-                if (i == arg0->items[arg0->tab].blocked) {
-                    arg0->glowLevel[i] += 0.23333335f;
-                    if (arg0->glowLevel[i] > 1.0f) {
-                        arg0->glowLevel[i] = 1.0f;
+                if (i == state->items[state->tab].blocked) {
+                    state->glowLevel[i] += 0.23333335f;
+                    if (state->glowLevel[i] > 1.0f) {
+                        state->glowLevel[i] = 1.0f;
                     }
-                    arg0->glowAlpha[i] = (255.0f * arg0->glowLevel[i]);
+                    state->glowAlpha[i] = (255.0f * state->glowLevel[i]);
                 } else {
-                    arg0->glowLevel[i] -= 0.23333335f;
-                    if (arg0->glowLevel[i] < 0.0f) {
-                        arg0->glowLevel[i] = 0.0f;
+                    state->glowLevel[i] -= 0.23333335f;
+                    if (state->glowLevel[i] < 0.0f) {
+                        state->glowLevel[i] = 0.0f;
                     }
-                    arg0->glowAlpha[i] = (255.0f * arg0->glowLevel[i]);
+                    state->glowAlpha[i] = (255.0f * state->glowLevel[i]);
                 }
             }
 
-            if (arg0->items[arg0->tab].blocked != 0) {
-                arg0->fadeLevel[0] += (1.0f / 6.0f);
-                if (arg0->fadeLevel[0] > 1.0f) {
-                    arg0->fadeLevel[0] = 1.0f;
+            if (state->items[state->tab].blocked != 0) {
+                state->fadeLevel[0] += (1.0f / 6.0f);
+                if (state->fadeLevel[0] > 1.0f) {
+                    state->fadeLevel[0] = 1.0f;
                 }
-                arg0->fadeAlpha[0] = (255.0f * arg0->fadeLevel[0]);
+                state->fadeAlpha[0] = (255.0f * state->fadeLevel[0]);
             } else {
-                arg0->fadeLevel[0] -= (1.0f / 6.0f);
-                if (arg0->fadeLevel[0] < 0.0f) {
-                    arg0->fadeLevel[0] = 0.0f;
+                state->fadeLevel[0] -= (1.0f / 6.0f);
+                if (state->fadeLevel[0] < 0.0f) {
+                    state->fadeLevel[0] = 0.0f;
                 }
-                arg0->fadeAlpha[0] = (255.0f * arg0->fadeLevel[0]);
+                state->fadeAlpha[0] = (255.0f * state->fadeLevel[0]);
             }
         }
 
         /* The tab fades, by field 3. */
-        switch (arg0->field003) {
+        switch (state->field003) {
         case 0:
-            if (arg0->field002 != 0) {
-                arg0->fadeLevel[1] -= 0.10000001f;
-                if (arg0->fadeLevel[1] < 0.0f) arg0->fadeLevel[1] = 0.0f;
-                arg0->fadeAlpha[1] = (255.0f * arg0->fadeLevel[1]);
-                arg0->fadeLevel[2] += (1.0f / 6.0f);
-                if (arg0->fadeLevel[2] > 1.0f) arg0->fadeLevel[2] = 1.0f;
-                arg0->fadeAlpha[2] = (255.0f * arg0->fadeLevel[2]);
-                arg0->fadeLevel[5] -= 0.10000001f;
-                if (arg0->fadeLevel[5] < 0.0f) arg0->fadeLevel[5] = 0.0f;
-                arg0->fadeAlpha[5] = (255.0f * arg0->fadeLevel[5]);
-                arg0->fadeLevel[6] += (1.0f / 6.0f);
-                if (arg0->fadeLevel[6] > 1.0f) arg0->fadeLevel[6] = 1.0f;
-                arg0->fadeAlpha[6] = (255.0f * arg0->fadeLevel[6]);
+            if (state->field002 != 0) {
+                state->fadeLevel[1] -= 0.10000001f;
+                if (state->fadeLevel[1] < 0.0f) state->fadeLevel[1] = 0.0f;
+                state->fadeAlpha[1] = (255.0f * state->fadeLevel[1]);
+                state->fadeLevel[2] += (1.0f / 6.0f);
+                if (state->fadeLevel[2] > 1.0f) state->fadeLevel[2] = 1.0f;
+                state->fadeAlpha[2] = (255.0f * state->fadeLevel[2]);
+                state->fadeLevel[5] -= 0.10000001f;
+                if (state->fadeLevel[5] < 0.0f) state->fadeLevel[5] = 0.0f;
+                state->fadeAlpha[5] = (255.0f * state->fadeLevel[5]);
+                state->fadeLevel[6] += (1.0f / 6.0f);
+                if (state->fadeLevel[6] > 1.0f) state->fadeLevel[6] = 1.0f;
+                state->fadeAlpha[6] = (255.0f * state->fadeLevel[6]);
             } else {
-                arg0->fadeLevel[1] += (1.0f / 6.0f);
-                if (arg0->fadeLevel[1] > 1.0f) arg0->fadeLevel[1] = 1.0f;
-                arg0->fadeAlpha[1] = (255.0f * arg0->fadeLevel[1]);
-                arg0->fadeLevel[2] -= 0.10000001f;
-                if (arg0->fadeLevel[2] < 0.0f) arg0->fadeLevel[2] = 0.0f;
-                arg0->fadeAlpha[2] = (255.0f * arg0->fadeLevel[2]);
-                arg0->fadeLevel[5] += (1.0f / 6.0f);
-                if (arg0->fadeLevel[5] > 1.0f) arg0->fadeLevel[5] = 1.0f;
-                arg0->fadeAlpha[5] = (255.0f * arg0->fadeLevel[5]);
-                arg0->fadeLevel[6] -= 0.10000001f;
-                if (arg0->fadeLevel[6] < 0.0f) arg0->fadeLevel[6] = 0.0f;
-                arg0->fadeAlpha[6] = (255.0f * arg0->fadeLevel[6]);
+                state->fadeLevel[1] += (1.0f / 6.0f);
+                if (state->fadeLevel[1] > 1.0f) state->fadeLevel[1] = 1.0f;
+                state->fadeAlpha[1] = (255.0f * state->fadeLevel[1]);
+                state->fadeLevel[2] -= 0.10000001f;
+                if (state->fadeLevel[2] < 0.0f) state->fadeLevel[2] = 0.0f;
+                state->fadeAlpha[2] = (255.0f * state->fadeLevel[2]);
+                state->fadeLevel[5] += (1.0f / 6.0f);
+                if (state->fadeLevel[5] > 1.0f) state->fadeLevel[5] = 1.0f;
+                state->fadeAlpha[5] = (255.0f * state->fadeLevel[5]);
+                state->fadeLevel[6] -= 0.10000001f;
+                if (state->fadeLevel[6] < 0.0f) state->fadeLevel[6] = 0.0f;
+                state->fadeAlpha[6] = (255.0f * state->fadeLevel[6]);
             }
-            arg0->fadeLevel[3] -= 0.10000001f;
-            if (arg0->fadeLevel[3] < 0.0f) arg0->fadeLevel[3] = 0.0f;
-            arg0->fadeAlpha[3] = (255.0f * arg0->fadeLevel[3]);
-            arg0->fadeLevel[4] -= 0.10000001f;
-            if (arg0->fadeLevel[4] < 0.0f) arg0->fadeLevel[4] = 0.0f;
-            arg0->fadeAlpha[4] = (255.0f * arg0->fadeLevel[4]);
+            state->fadeLevel[3] -= 0.10000001f;
+            if (state->fadeLevel[3] < 0.0f) state->fadeLevel[3] = 0.0f;
+            state->fadeAlpha[3] = (255.0f * state->fadeLevel[3]);
+            state->fadeLevel[4] -= 0.10000001f;
+            if (state->fadeLevel[4] < 0.0f) state->fadeLevel[4] = 0.0f;
+            state->fadeAlpha[4] = (255.0f * state->fadeLevel[4]);
             break;
         case 1:
-            arg0->fadeLevel[1] -= 0.10000001f;
-            if (arg0->fadeLevel[1] < 0.0f) arg0->fadeLevel[1] = 0.0f;
-            arg0->fadeAlpha[1] = (255.0f * arg0->fadeLevel[1]);
-            arg0->fadeLevel[2] += (1.0f / 6.0f);
-            if (arg0->fadeLevel[2] > 1.0f) arg0->fadeLevel[2] = 1.0f;
-            arg0->fadeAlpha[2] = (255.0f * arg0->fadeLevel[2]);
-            arg0->fadeLevel[3] += 0.23333335f;
-            if (arg0->fadeLevel[3] > 1.0f) arg0->fadeLevel[3] = 1.0f;
-            arg0->fadeAlpha[3] = (255.0f * arg0->fadeLevel[3]);
-            arg0->fadeLevel[4] -= 0.23333335f;
-            if (arg0->fadeLevel[4] < 0.0f) arg0->fadeLevel[4] = 0.0f;
-            arg0->fadeAlpha[4] = (255.0f * arg0->fadeLevel[4]);
-            arg0->fadeLevel[5] -= 0.10000001f;
-            if (arg0->fadeLevel[5] < 0.0f) arg0->fadeLevel[5] = 0.0f;
-            arg0->fadeAlpha[5] = (255.0f * arg0->fadeLevel[5]);
-            arg0->fadeLevel[6] += (1.0f / 6.0f);
-            if (arg0->fadeLevel[6] > 1.0f) arg0->fadeLevel[6] = 1.0f;
-            arg0->fadeAlpha[6] = (255.0f * arg0->fadeLevel[6]);
+            state->fadeLevel[1] -= 0.10000001f;
+            if (state->fadeLevel[1] < 0.0f) state->fadeLevel[1] = 0.0f;
+            state->fadeAlpha[1] = (255.0f * state->fadeLevel[1]);
+            state->fadeLevel[2] += (1.0f / 6.0f);
+            if (state->fadeLevel[2] > 1.0f) state->fadeLevel[2] = 1.0f;
+            state->fadeAlpha[2] = (255.0f * state->fadeLevel[2]);
+            state->fadeLevel[3] += 0.23333335f;
+            if (state->fadeLevel[3] > 1.0f) state->fadeLevel[3] = 1.0f;
+            state->fadeAlpha[3] = (255.0f * state->fadeLevel[3]);
+            state->fadeLevel[4] -= 0.23333335f;
+            if (state->fadeLevel[4] < 0.0f) state->fadeLevel[4] = 0.0f;
+            state->fadeAlpha[4] = (255.0f * state->fadeLevel[4]);
+            state->fadeLevel[5] -= 0.10000001f;
+            if (state->fadeLevel[5] < 0.0f) state->fadeLevel[5] = 0.0f;
+            state->fadeAlpha[5] = (255.0f * state->fadeLevel[5]);
+            state->fadeLevel[6] += (1.0f / 6.0f);
+            if (state->fadeLevel[6] > 1.0f) state->fadeLevel[6] = 1.0f;
+            state->fadeAlpha[6] = (255.0f * state->fadeLevel[6]);
             break;
         case 2:
-            arg0->fadeLevel[1] += (1.0f / 6.0f);
-            if (arg0->fadeLevel[1] > 1.0f) arg0->fadeLevel[1] = 1.0f;
-            arg0->fadeAlpha[1] = (255.0f * arg0->fadeLevel[1]);
-            arg0->fadeLevel[2] -= 0.10000001f;
-            if (arg0->fadeLevel[2] < 0.0f) arg0->fadeLevel[2] = 0.0f;
-            arg0->fadeAlpha[2] = (255.0f * arg0->fadeLevel[2]);
-            arg0->fadeLevel[3] -= 0.23333335f;
-            if (arg0->fadeLevel[3] < 0.0f) arg0->fadeLevel[3] = 0.0f;
-            arg0->fadeAlpha[3] = (255.0f * arg0->fadeLevel[3]);
-            arg0->fadeLevel[4] += 0.23333335f;
-            if (arg0->fadeLevel[4] > 1.0f) arg0->fadeLevel[4] = 1.0f;
-            arg0->fadeAlpha[4] = (255.0f * arg0->fadeLevel[4]);
-            arg0->fadeLevel[5] += (1.0f / 6.0f);
-            if (arg0->fadeLevel[5] > 1.0f) arg0->fadeLevel[5] = 1.0f;
-            arg0->fadeAlpha[5] = (255.0f * arg0->fadeLevel[5]);
-            arg0->fadeLevel[6] -= 0.10000001f;
-            if (arg0->fadeLevel[6] < 0.0f) arg0->fadeLevel[6] = 0.0f;
-            arg0->fadeAlpha[6] = (255.0f * arg0->fadeLevel[6]);
+            state->fadeLevel[1] += (1.0f / 6.0f);
+            if (state->fadeLevel[1] > 1.0f) state->fadeLevel[1] = 1.0f;
+            state->fadeAlpha[1] = (255.0f * state->fadeLevel[1]);
+            state->fadeLevel[2] -= 0.10000001f;
+            if (state->fadeLevel[2] < 0.0f) state->fadeLevel[2] = 0.0f;
+            state->fadeAlpha[2] = (255.0f * state->fadeLevel[2]);
+            state->fadeLevel[3] -= 0.23333335f;
+            if (state->fadeLevel[3] < 0.0f) state->fadeLevel[3] = 0.0f;
+            state->fadeAlpha[3] = (255.0f * state->fadeLevel[3]);
+            state->fadeLevel[4] += 0.23333335f;
+            if (state->fadeLevel[4] > 1.0f) state->fadeLevel[4] = 1.0f;
+            state->fadeAlpha[4] = (255.0f * state->fadeLevel[4]);
+            state->fadeLevel[5] += (1.0f / 6.0f);
+            if (state->fadeLevel[5] > 1.0f) state->fadeLevel[5] = 1.0f;
+            state->fadeAlpha[5] = (255.0f * state->fadeLevel[5]);
+            state->fadeLevel[6] -= 0.10000001f;
+            if (state->fadeLevel[6] < 0.0f) state->fadeLevel[6] = 0.0f;
+            state->fadeAlpha[6] = (255.0f * state->fadeLevel[6]);
             break;
         case 3:
-            arg0->fadeLevel[1] -= 0.10000001f;
-            if (arg0->fadeLevel[1] < 0.0f) arg0->fadeLevel[1] = 0.0f;
-            arg0->fadeAlpha[1] = (255.0f * arg0->fadeLevel[1]);
-            arg0->fadeLevel[2] -= 0.10000001f;
-            if (arg0->fadeLevel[2] < 0.0f) arg0->fadeLevel[2] = 0.0f;
-            arg0->fadeAlpha[2] = (255.0f * arg0->fadeLevel[2]);
-            arg0->fadeLevel[3] += 0.23333335f;
-            if (arg0->fadeLevel[3] > 1.0f) arg0->fadeLevel[3] = 1.0f;
-            arg0->fadeAlpha[3] = (255.0f * arg0->fadeLevel[3]);
-            arg0->fadeLevel[4] += 0.23333335f;
-            if (arg0->fadeLevel[4] > 1.0f) arg0->fadeLevel[4] = 1.0f;
-            arg0->fadeAlpha[4] = (255.0f * arg0->fadeLevel[4]);
-            arg0->fadeLevel[5] -= (1.0f / 15.0f);
-            if (arg0->fadeLevel[5] < 0.0f) arg0->fadeLevel[5] = 0.0f;
-            arg0->fadeAlpha[5] = (255.0f * arg0->fadeLevel[5]);
-            arg0->fadeLevel[6] -= (1.0f / 15.0f);
-            if (arg0->fadeLevel[6] < 0.0f) arg0->fadeLevel[6] = 0.0f;
-            arg0->fadeAlpha[6] = (255.0f * arg0->fadeLevel[6]);
+            state->fadeLevel[1] -= 0.10000001f;
+            if (state->fadeLevel[1] < 0.0f) state->fadeLevel[1] = 0.0f;
+            state->fadeAlpha[1] = (255.0f * state->fadeLevel[1]);
+            state->fadeLevel[2] -= 0.10000001f;
+            if (state->fadeLevel[2] < 0.0f) state->fadeLevel[2] = 0.0f;
+            state->fadeAlpha[2] = (255.0f * state->fadeLevel[2]);
+            state->fadeLevel[3] += 0.23333335f;
+            if (state->fadeLevel[3] > 1.0f) state->fadeLevel[3] = 1.0f;
+            state->fadeAlpha[3] = (255.0f * state->fadeLevel[3]);
+            state->fadeLevel[4] += 0.23333335f;
+            if (state->fadeLevel[4] > 1.0f) state->fadeLevel[4] = 1.0f;
+            state->fadeAlpha[4] = (255.0f * state->fadeLevel[4]);
+            state->fadeLevel[5] -= (1.0f / 15.0f);
+            if (state->fadeLevel[5] < 0.0f) state->fadeLevel[5] = 0.0f;
+            state->fadeAlpha[5] = (255.0f * state->fadeLevel[5]);
+            state->fadeLevel[6] -= (1.0f / 15.0f);
+            if (state->fadeLevel[6] < 0.0f) state->fadeLevel[6] = 0.0f;
+            state->fadeAlpha[6] = (255.0f * state->fadeLevel[6]);
             break;
         }
 
         /* The stock and counter offsets ease back to 0. */
-        arg0->stockOffsetX[0] -= 0.2f * arg0->stockOffsetX[0];
-        arg0->stockOffsetY[0] -= 0.2f * arg0->stockOffsetY[0];
-        arg0->stockOffsetX[1] -= 0.2f * arg0->stockOffsetX[1];
-        arg0->stockOffsetY[1] -= 0.2f * arg0->stockOffsetY[1];
-        arg0->stockOffsetX[2] -= 0.2f * arg0->stockOffsetX[2];
-        arg0->stockOffsetY[2] -= 0.2f * arg0->stockOffsetY[2];
-        arg0->stockOffsetX[3] -= 0.2f * arg0->stockOffsetX[3];
-        arg0->stockOffsetY[3] -= 0.2f * arg0->stockOffsetY[3];
-        arg0->stockOffsetX[4] -= 0.2f * arg0->stockOffsetX[4];
-        arg0->stockOffsetY[4] -= 0.2f * arg0->stockOffsetY[4];
-        arg0->counterOffsetX[0] -= 0.2f * arg0->counterOffsetX[0];
-        arg0->counterOffsetY[0] -= 0.2f * arg0->counterOffsetY[0];
-        arg0->counterOffsetX[1] -= 0.2f * arg0->counterOffsetX[1];
-        arg0->counterOffsetY[1] -= 0.2f * arg0->counterOffsetY[1];
-        arg0->counterOffsetX[2] -= 0.2f * arg0->counterOffsetX[2];
-        arg0->counterOffsetY[2] -= 0.2f * arg0->counterOffsetY[2];
+        state->stockOffsetX[0] -= 0.2f * state->stockOffsetX[0];
+        state->stockOffsetY[0] -= 0.2f * state->stockOffsetY[0];
+        state->stockOffsetX[1] -= 0.2f * state->stockOffsetX[1];
+        state->stockOffsetY[1] -= 0.2f * state->stockOffsetY[1];
+        state->stockOffsetX[2] -= 0.2f * state->stockOffsetX[2];
+        state->stockOffsetY[2] -= 0.2f * state->stockOffsetY[2];
+        state->stockOffsetX[3] -= 0.2f * state->stockOffsetX[3];
+        state->stockOffsetY[3] -= 0.2f * state->stockOffsetY[3];
+        state->stockOffsetX[4] -= 0.2f * state->stockOffsetX[4];
+        state->stockOffsetY[4] -= 0.2f * state->stockOffsetY[4];
+        state->counterOffsetX[0] -= 0.2f * state->counterOffsetX[0];
+        state->counterOffsetY[0] -= 0.2f * state->counterOffsetY[0];
+        state->counterOffsetX[1] -= 0.2f * state->counterOffsetX[1];
+        state->counterOffsetY[1] -= 0.2f * state->counterOffsetY[1];
+        state->counterOffsetX[2] -= 0.2f * state->counterOffsetX[2];
+        state->counterOffsetY[2] -= 0.2f * state->counterOffsetY[2];
 
         /* The hand moves 40% of the way to the tab's camera target. */
         {
             Vec delta;
 
-            SubVec(&delta, &g_shopTabCameraTargets[arg0->tab], &arg0->catalog.hand->pos);
+            SubVec(&delta, &g_shopTabCameraTargets[state->tab], &state->catalog.hand->pos);
             ScaleVec(&delta, &delta, 0.4f);
-            AddVec(&arg0->catalog.hand->pos, &arg0->catalog.hand->pos, &delta);
-            AdvanceAnimTimerAndEvaluate(arg0->catalog.hand, (1.0f / 30.0f));
+            AddVec(&state->catalog.hand->pos, &state->catalog.hand->pos, &delta);
+            AdvanceAnimTimerAndEvaluate(state->catalog.hand, (1.0f / 30.0f));
         }
 
-        arg0->scroll += 0.0078125f;
-        while (arg0->scroll > 1.0f) {
-            arg0->scroll -= 1.0f;
+        state->scroll += 0.0078125f;
+        while (state->scroll > 1.0f) {
+            state->scroll -= 1.0f;
         }
 
         TickChampionSceneFrame(g_scene, (1.0f / 30.0f));

@@ -974,25 +974,25 @@ s32 IsSlimyInSecondPose(void *actor) {
  * @note Size: 0x9C
  * @note Match: 100%
  *
- * Sets up the launch of a Slimy toward (farg0, farg1) in x and z: the unit
+ * Sets up the launch of a Slimy toward (targetX, targetZ) in x and z: the unit
  * direction from `outer` to that point, and the launch's speed, angles
  * (degrees in, radians stored, the first negated) and spreads. `outer` is
  * the Slimy actor, passed as a script word.
  */
-void SetSlimyLaunchParams(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5, f32 farg6) {
-    f32 dy = farg1 - ((Actor *) outer)->pos.z;
-    f32 dx = farg0 - ((Actor *) outer)->pos.x;
+void SetSlimyLaunchParams(s32 outer, f32 targetX, f32 targetZ, f32 speed, f32 angle, f32 directionSpread, f32 speedSpread, f32 angleSpread) {
+    f32 dy = targetZ - ((Actor *) outer)->pos.z;
+    f32 dx = targetX - ((Actor *) outer)->pos.x;
     SlimyExtraData *sub = ((Actor *) outer)->extraData;
     f32 scale = DEG_TO_RAD(1.0f);
     f32 rsqrt = FastInvSqrt(dx * dx + dy * dy);
 
     sub->body.launchDirX = dx * rsqrt;
     sub->body.launchDirZ = dy * rsqrt;
-    sub->body.launchSpeed = farg2;
-    sub->body.launchAngle = scale * -farg3;
-    sub->body.speedSpread = farg5;
-    sub->body.directionSpread = scale * farg4;
-    sub->body.angleSpread = scale * farg6;
+    sub->body.launchSpeed = speed;
+    sub->body.launchAngle = scale * -angle;
+    sub->body.speedSpread = speedSpread;
+    sub->body.directionSpread = scale * directionSpread;
+    sub->body.angleSpread = scale * angleSpread;
     sub->body.randomizeLaunch = 1;
 }
 

@@ -88,7 +88,7 @@ void SpawnLevelPlayer(struct LevelData *level, s32 playerIndex, LevelTransitionP
 
 void SetLevelSubState(s32 newState);
 
-s32 UpdateChampionCompletionPhase(struct LevelData *arg0, PadSlot *pad, f32 dt);
+s32 UpdateChampionCompletionPhase(struct LevelData *level, PadSlot *pad, f32 dt);
 
 s32 UpdateChampionResultsTransitionPhase(struct LevelData *level, PadSlot *pad, f32 dt);
 

@@ -13,7 +13,7 @@ void DrawParticleChannelQuads(struct SceneView *view, Actor *node, void *item);
 
 s32 SetActorTexturedBlendState(void *ctx);
 
-void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx);
+void GetInverseViewRotation(void *item, void *node, Mtx44 mtx);
 
 /* The particle quads' texture-coordinate tables: rows of four s16 (left and right
  * texture coordinates, then top and bottom), picked by a task's `vertexArray`. */

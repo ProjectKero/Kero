@@ -139,16 +139,16 @@ void ResetSceneViewCameraAxes(SceneView *view) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Stores 3 floats into `arg0[0]`/`arg0[1]`/`arg0[2]` - a plain Vec3
+ * Stores 3 floats into `out[0]`/`out[1]`/`out[2]` - a plain Vec3
  * write. Confirmed caller is OpSetVecXYZ
  * (ForwardPtrThreeFloats1), which forwards g_scene's
  * own +0xC field as the destination pointer, reached only through
  * g_keroNatives.
  */
-void SetVecXYZ(f32 *arg0, f32 x, f32 y, f32 z) {
-    arg0[0] = x;
-    arg0[1] = y;
-    arg0[2] = z;
+void SetVecXYZ(f32 *out, f32 x, f32 y, f32 z) {
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
 }
 
 /**

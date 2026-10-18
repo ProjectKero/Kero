@@ -41,7 +41,7 @@ void SetYawSpinRate(Actor *actor, f32 degrees);
  * `duration` seconds. Returns that primitive's texture id. */
 u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primitiveIndex);
 
-void AddTextureKeyframe(Actor *arg0);
+void AddTextureKeyframe(Actor *actor);
 void SetTextureKeyframeFlags(Actor *actor, s32 flags);
 void StepTextureKeyframeMotion(Actor *node, MotionNodeState *state, f32 dt);
 

@@ -148,7 +148,7 @@ void ReleaseActorPoolNode(Actor *node) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Initializes a record pointed to by arg0's own +0x74 field: clears
+ * Initializes a record pointed to by actor's own +0x74 field: clears
  * its +5 byte, sets +8/+0xC f32 fields to 0.0f/1.0f (and
  * +0x14 to the same value as +8), sets +6 s16 to 0x2000, and clears
  * +0x28 s16/+0x25/+0x24 bytes. The 1.0f load needs its own
@@ -156,9 +156,9 @@ void ReleaseActorPoolNode(Actor *node) {
  * load itself positioned right after the +5 byte clear, to match
  * retail's real instruction order.
  */
-void ResetMotionPlayback(Actor *arg0) {
+void ResetMotionPlayback(Actor *actor) {
     f32 value2;
-    MotionNodeState *record = arg0->extraData;
+    MotionNodeState *record = actor->extraData;
     f32 value = 0.0f;
 
     record->easing = 0;

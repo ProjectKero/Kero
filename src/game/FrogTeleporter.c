@@ -678,37 +678,37 @@ s32 AreTeleporterFollowerParticlesDone(void *ctx) {
  * @note Size: 0xF4
  * @note Match: 100%
  *
- * Fills `arg1`'s own 8 f32 fields (+0x40/+0x44/+0x48/+0x4C = 3 fade
+ * Fills `particle`'s own 8 f32 fields (+0x40/+0x44/+0x48/+0x4C = 3 fade
  * thresholds + a fixed "hold" level, +0x50/+0x54/+0x58/+0x5C = 3 zeros +
- * a rate scaled by `farg0`) from 2 fixed presets, selected by whether
- * `arg0`'s own +0x74 substruct's +0x1F byte equals 1. Both presets
+ * a rate scaled by `rate`) from 2 fixed presets, selected by whether
+ * `actor`'s own +0x74 substruct's +0x1F byte equals 1. Both presets
  * subtract a shared `0.2f * MTRandomFloat()` jitter term from the first 3
  * thresholds. No caller found yet.
  */
-void SetSplashParticleFade(void *arg0, void *arg1, f32 farg0) {
-    FrogTeleporterExtraData *sub = ((Actor *) arg0)->extraData;
+void SetSplashParticleFade(void *actor, void *particle, f32 rate) {
+    FrogTeleporterExtraData *sub = ((Actor *) actor)->extraData;
     f32 jitter = 0.2f * MTRandomFloat();
 
     if (sub->state.courseGroup == 1) {
-        ((TaskParticle *) arg1)->color[0] = 1.0f - jitter;
-        ((TaskParticle *) arg1)->colorStep[0] = 0.0f;
-        ((TaskParticle *) arg1)->color[1] = 0.95f - jitter;
-        ((TaskParticle *) arg1)->colorStep[1] = 0.0f;
-        ((TaskParticle *) arg1)->color[2] = 0.85f - jitter;
-        ((TaskParticle *) arg1)->colorStep[2] = 0.0f;
-        ((TaskParticle *) arg1)->color[3] = 0.8f;
-        ((TaskParticle *) arg1)->colorStep[3] = -0.19999999f * farg0;
+        ((TaskParticle *) particle)->color[0] = 1.0f - jitter;
+        ((TaskParticle *) particle)->colorStep[0] = 0.0f;
+        ((TaskParticle *) particle)->color[1] = 0.95f - jitter;
+        ((TaskParticle *) particle)->colorStep[1] = 0.0f;
+        ((TaskParticle *) particle)->color[2] = 0.85f - jitter;
+        ((TaskParticle *) particle)->colorStep[2] = 0.0f;
+        ((TaskParticle *) particle)->color[3] = 0.8f;
+        ((TaskParticle *) particle)->colorStep[3] = -0.19999999f * rate;
         return;
     }
 
-    ((TaskParticle *) arg1)->color[0] = 0.7f - jitter;
-    ((TaskParticle *) arg1)->colorStep[0] = 0.0f;
-    ((TaskParticle *) arg1)->color[1] = 0.9f - jitter;
-    ((TaskParticle *) arg1)->colorStep[1] = 0.0f;
-    ((TaskParticle *) arg1)->color[2] = 1.0f - jitter;
-    ((TaskParticle *) arg1)->colorStep[2] = 0.0f;
-    ((TaskParticle *) arg1)->color[3] = 0.6f;
-    ((TaskParticle *) arg1)->colorStep[3] = -0.20000002f * farg0;
+    ((TaskParticle *) particle)->color[0] = 0.7f - jitter;
+    ((TaskParticle *) particle)->colorStep[0] = 0.0f;
+    ((TaskParticle *) particle)->color[1] = 0.9f - jitter;
+    ((TaskParticle *) particle)->colorStep[1] = 0.0f;
+    ((TaskParticle *) particle)->color[2] = 1.0f - jitter;
+    ((TaskParticle *) particle)->colorStep[2] = 0.0f;
+    ((TaskParticle *) particle)->color[3] = 0.6f;
+    ((TaskParticle *) particle)->colorStep[3] = -0.20000002f * rate;
 }
 
 /**

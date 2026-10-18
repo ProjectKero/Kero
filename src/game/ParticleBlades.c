@@ -151,10 +151,10 @@ NodeHandleDrawFn g_nodeHandleDrawFns[6] = {
  * fields (+0x30/+0x34/+0x38) to the same constant (0.0f, real
  * value 0.0f) before calling TransposeMtx44InPlace(arg2). A single local `val`,
  * assigned once right after the 3 calls and reused for all 3 stores, matches
- * retail's real codegen - 3 separate per-field reloads would not. arg0/arg1
+ * retail's real codegen - 3 separate per-field reloads would not. item/node
  * are unused; only arg2 is read (in r5).
  */
-void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx) {
+void GetInverseViewRotation(void *item, void *node, Mtx44 mtx) {
     f32 val;
 
     Mtx44Identity(mtx);

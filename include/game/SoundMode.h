@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetSoundMode(s32 arg0);
+void SetSoundMode(s32 mode);
 
 #endif

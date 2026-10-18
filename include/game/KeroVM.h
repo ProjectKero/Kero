@@ -127,7 +127,7 @@ s32 StartKeroFiberAt(void *base, s32 b, void *c, void *d);
  * `arg0` and `arg1` as its arguments, and returns the record (NULL if the
  * index is not a script or no record is free). The record's waitFlags bit 0x80
  * is set once the script has ended. */
-KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *arg0, s32 arg1);
+KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *eventArg0, s32 eventArg1);
 
 s32 RunKeroVM(void *owner);
 void *GetKeroResource(void *owner, s32 index);

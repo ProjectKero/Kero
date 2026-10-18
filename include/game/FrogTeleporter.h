@@ -9,7 +9,7 @@
 
 void DrawParticleColorQuads(struct SceneView *view, Actor *node, void *item);
 void AddPerpendicularXZ(void *a, void *b, void *out);
-void SetSplashParticleFade(void *arg0, void *arg1, f32 farg0);
+void SetSplashParticleFade(void *actor, void *particle, f32 rate);
 s32 AreTeleporterFollowerParticlesDone(void *ctx);
 
 /* The hook pairs StartFollowLimitTimer is given: the Set* function starts the

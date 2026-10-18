@@ -1289,14 +1289,14 @@ s32 TestSphereVsOrientedBoxNode(Actor *node, Vec *corners) {
  * world position via `TransformPoint(&pos, a+0x38, c)` (`c` forwarded
  * straight through - dead here otherwise, per DrawItemListSetup.c/
  * RenderSlotItems.c's confirmed 3-arg TransformPoint signature), then for
- * each of pos.x/y/z clamps against `b`'s min corner (+0x0/+0x4/+0x8) and
+ * each of pos.x/y/z clamps against `aabb`'s min corner (+0x0/+0x4/+0x8) and
  * max corner (+0xc/+0x10/+0x14) - classic point-to-AABB clamped squared
  * distance - and returns whether the accumulated squared distance is
  * within radius^2. 0.0f is both the axis-clamp threshold and the sum's
  * initial value.
  */
-s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
-    f32 *box = &b->x;
+s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *aabb, Mtx44 c) {
+    f32 *box = &aabb->x;
     ShapeTable *table = g_scene->shapeTable;
     u16 idx = a1->shapeIndex;
     ShapeRecord *shape = table->entries[idx].shape;
@@ -1849,8 +1849,8 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
  * `self` is unused: the caller (SettleYOnGround) passes its own first
  * argument through.
  */
-s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outNode, f32 radius) {
-    f32 *pos = (f32 *) arg1;
+s32 FindNearestSteppableNodeY(void *self, void *point, f32 *outValue, void **outNode, f32 radius) {
+    f32 *pos = (f32 *) point;
     f32 box[2][3];
     void *list;
     f32 best;

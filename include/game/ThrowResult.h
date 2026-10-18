@@ -21,7 +21,7 @@ typedef struct ThrowMarkerEntry {
 
 extern ThrowMarkerEntry g_throwMarkerDraws[8];
 
-void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f32 depth);
+void DrawAlphaBlendedOffsetQuad(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
 void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 

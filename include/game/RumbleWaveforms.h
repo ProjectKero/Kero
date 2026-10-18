@@ -7,23 +7,23 @@
 /* Vibration-waveform table entry 3 (of 4) - see game/AdvanceRumbleWaveforms.c's
  * own doc comment for the table/indexing scheme. Real 2-arg
  * (channel, dt) shape shared by all 4 table entries. */
-void RumbleWaveformSine(VibrationWaveformChannel *arg0, f32 farg0);
+void RumbleWaveformSine(VibrationWaveformChannel *channel, f32 dt);
 
 /* Vibration-waveform table entry 2 (of 4) - see game/AdvanceRumbleWaveforms.c's
  * own doc comment for the table/indexing scheme. Real 2-arg
  * (channel, dt) shape shared by all 4 table entries. */
-void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0);
+void RumbleWaveformDecay(VibrationWaveformChannel *channel, f32 dt);
 
 /* Vibration-waveform table entry 1 (of 4, 0-indexed) - see
  * game/AdvanceRumbleWaveforms.c's own doc comment for the table/indexing scheme.
  * Real 2-arg (channel, dt) shape shared by all 4 table entries. */
-void RumbleWaveformPulse(VibrationWaveformChannel *arg0, f32 farg0);
+void RumbleWaveformPulse(VibrationWaveformChannel *channel, f32 dt);
 
 /* Vibration-waveform table entry 0 (of 4) - see game/AdvanceRumbleWaveforms.c's
  * own doc comment for the table/indexing scheme. Real 2-arg
  * (channel, dt) shape shared by all 4 table entries. Also
  * game/InitRumbleChannelPattern.c's own hardcoded default pattern. */
-void RumbleWaveformRamp(VibrationWaveformChannel *arg0, f32 farg0);
+void RumbleWaveformRamp(VibrationWaveformChannel *channel, f32 dt);
 
 /* The waveform step of each channel kind (VibrationWaveformFlags.kind - 1). */
 extern void (*g_rumbleWaveformSteps[4])(VibrationWaveformChannel *channel, f32 dt);
