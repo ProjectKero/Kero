@@ -63,6 +63,11 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
     WeightBlendedDrawData *slot = node->extraData;
     ShapePrimitive *w = (ShapePrimitive *)item;
     s32 weightCount;
+    /* Artificial register-allocator perturbation (A74): the triangle loop
+     * iterates `i < vtx[0]` (re-reading the count from the stream each
+     * iteration) rather than the cached `triCount` local. That keeps `vtx`
+     * live across the loop body and is what lowers the rawdiff to 290; the
+     * cached-bound "clean" form regresses it to 348. Kept as-is on purpose. */
     switch (slot->texMode) {
     case 1:
         if (slot->textureOverride != (-1)) {

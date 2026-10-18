@@ -582,23 +582,23 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
     f32 inv;
     f32 w1;
     f32 w2;
-    if (model != 0) {
+    if (model != NULL) {
         shape = g_scene->shapeTable->entries[model->shapeIndex].shape;
         prim = &shape->firstPrimitive;
         vertices = (u8 *)prim->vertices;
-        uvs = (s16(*)[2])(vertices + (prim->vertexCount * 0x14));
-        SetGQR6((((10 << 24) | (0x0007 << 16)) | (10 << 8)) | 0x0007);
-        stream = (u16 *)(((u8 *)uvs) + (prim->uvCount * 4));
+        uvs = (s16(*)[2]) (vertices + prim->vertexCount * 0x14);
+        SetGQR6((10 << 24) | (0x0007 << 16) | (10 << 8) | 0x0007);
+        stream = (u16 *) ((u8 *) uvs + prim->uvCount * 4);
         triangleCount = stream[0];
         quadCount = stream[1];
         stream += 2;
         stream += triangleCount * 12;
         if (quadIndex < quadCount) {
-            quad = ((ScrollQuad *)stream) + quadIndex;
-            p0 = (Vec *)(vertices + (quad->vertex0 * 0x14));
-            p1 = (Vec *)(vertices + (quad->vertex1 * 0x14));
-            p2 = (Vec *)(vertices + (quad->vertex2 * 0x14));
-            p3 = (Vec *)(vertices + (quad->vertex3 * 0x14));
+            quad = (ScrollQuad *) stream + quadIndex;
+            p0 = (Vec *) (vertices + quad->vertex0 * 0x14);
+            p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
+            p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
+            p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
             uv1 = uvs[quad->uv1];
             uv0 = uvs[quad->uv0];
             uv3 = uvs[quad->uv3];
@@ -615,7 +615,7 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
                 w2 = inv * ((az * px) - (ax * pz));
                 w1 = inv * ((pz * bx) - (px * bz));
                 w0 = 1.0f - (w1 + w2);
-                if (!((((((w1 < 0.0f) || (w1 > 1.0f)) || (w2 < 0.0f)) || (w2 > 1.0f)) || (w0 < 0.0f)) || (w0 > 1.0f))) {
+                if (!(w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f)) {
                     goto firstTriangle;
                 }
             }
@@ -633,7 +633,7 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
             w2 = inv * ((az * px) - (ax * pz));
             w1 = inv * ((pz * bx) - (px * bz));
             w0 = 1.0f - (w1 + w2);
-            if ((((((w1 < 0.0f) || (w1 > 1.0f)) || (w2 < 0.0f)) || (w2 > 1.0f)) || (w0 < 0.0f)) || (w0 > 1.0f)) {
+            if (w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f) {
                 return 0;
             }
             SetEdgeRate(&uTan0, p2, uv2, p1, uv1, 0);

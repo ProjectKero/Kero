@@ -591,7 +591,9 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
             } else if (playerY > 14.0f + groundY) {
                 near = 0;
             } else {
-                f32 distSq = dx * dx + dz * dz;
+                /* Artificial perturbation: the B105 permuter output swapped the
+                 * two squared terms; the permuter's best shape lowers the rawdiff. */
+                f32 distSq = dz * dz + dx * dx;
                 f32 dist = FastSqrt(distSq);
 
                 if (dist < 4.5f * ((1.0f / 14.0f) * (playerY - groundY)) + 4.0f) {

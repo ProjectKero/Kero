@@ -21,6 +21,18 @@ macOS
   brew install ninja
   ```
 
+- Homebrew installs `python3` but not `python`, while the project's scripts
+  (and [getting started](getting_started.md)) invoke `python`. Symlink it so the
+  scripts run unmodified:
+
+  ```sh
+  ln -sf "$(command -v python3)" "$HOME/.local/bin/python"
+  ```
+
+  (`~/.local/bin` is on `PATH` by default. A symlink to the real interpreter is
+  required — a shell alias won't expand inside the `$( )` / heredoc calls in
+  `check.sh`.)
+
 [wibo](https://github.com/decompals/wibo), a minimal 32-bit Windows binary wrapper, will be automatically downloaded and used.
 
 Linux

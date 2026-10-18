@@ -161,29 +161,35 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  * build adds a dead branch. The rest differs only in register numbering.
  */
 void TickChomp(Scene *scene, Actor *actor) {
-    Scene *new_var;
+    Scene *activeScene;
     ChompExtraData *extra = actor->extraData;
+
     for (;;) {
         switch (extra->state) {
         case 0: {
             Actor *player;
+
             if (extra->timer < 1.0f) {
                 extra->timer += scene->frameDt;
                 return;
             }
             player = g_levelData->player;
-            if ((player != 0) && (!(g_levelData->flags & (0x20 | 0x800)))) {
+            if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 f32 dx = actor->pos.x - player->pos.x;
                 f32 dz = actor->pos.z - player->pos.z;
-                if (((((dz * dz) + (dx * dx)) <= (g_chompGrabRadius * g_chompGrabRadius)) && (player->pos.y < (1.4f + (2.0f + extra->home.y)))) && (!(((CarriedExtraData *)player->extraData)->flags & 0x80))) {
+
+                if (dz * dz + dx * dx <= g_chompGrabRadius * g_chompGrabRadius
+                    && player->pos.y < 1.4f + (2.0f + extra->home.y)
+                    && !(((CarriedExtraData *) player->extraData)->flags & 0x80)) {
                     s32 i;
+
                     extra->carried = player;
                     SetMovementPose(player, 8);
                     extra->playerY = player->pos.y;
                     player->pos = extra->owner->pos;
                     extra->flags |= 1;
                     extra->timer = 0.0f;
-                    if (actor->flags & 0x00800000) {
+                    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                         StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
                     }
                     ResetMotionPlayback(extra->child);
@@ -231,7 +237,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             s32 i;
             extra->timer += scene->frameDt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[2]) {
-                if (actor->flags & 0x00800000) {
+                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
                 }
                 ResetStepTracker(&g_timedEventPhaseLog);
@@ -246,9 +252,9 @@ void TickChomp(Scene *scene, Actor *actor) {
                 extra->state = 4;
                 return;
             }
-            if ((extra->flags & 1) && (extra->timer >= 0.73333335f)) {
+            if ((extra->flags & 1) && extra->timer >= 0.73333335f) {
                 Actor *player = extra->carried;
-                MotionSweep *part = ((RenderSlotExtraData *)player->extraData)->sweep;
+                MotionSweep *part = ((RenderSlotExtraData *) player->extraData)->sweep;
                 PlainMtx44 yawMtx;
                 Vec launchDir;
                 f32 reach;
@@ -256,6 +262,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 f32 random;
                 f32 speed;
                 s32 jitter;
+
                 player->pos = actor->pos;
                 extra->carried->pos.y += 3.86f;
                 launchDir = g_unitAxes[2];
@@ -264,20 +271,23 @@ void TickChomp(Scene *scene, Actor *actor) {
                 random = MTRandomFloat();
                 speed = Fmodf(random, spread);
                 speed = reach + speed;
-                new_var = g_scene;
+                /* Artificial register-allocator perturbation: route the event's VM
+                 * read through a local alias of `g_scene`; the permuter's best output
+                 * had this shape and it lowers the rawdiff. */
+                activeScene = g_scene;
                 jitter = MTRandomSmall() % extra->yawSpread;
                 if (MTRandomSmall() & 1) {
                     jitter *= -1;
                 }
-                RotYToMtx44(yawMtx.m, (3.1415927f * (jitter + extra->launchYaw)) / 180.0f);
+                RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
                 RotatePoint(&launchDir, &launchDir, yawMtx.m);
                 part->anchor = launchDir;
                 ResetWalkerForLaunch(extra->carried, 0, speed, -0.7853982f);
-                extra->carried = 0;
+                extra->carried = NULL;
                 extra->flags &= ~1;
                 PlaySfxAtPositionB(0xF7, &actor->pos, 100.0f);
-                if (actor->flags & 0x00800000) {
-                    StartKeroEvent(new_var->vm, actor->eventIndex, actor, 2);
+                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+                    StartKeroEvent(activeScene->vm, actor->eventIndex, actor, 2);
                     return;
                 }
             }
@@ -295,6 +305,7 @@ void TickChomp(Scene *scene, Actor *actor) {
 
         case 5: {
             s32 i;
+
             ResetMotionPlayback(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
                 AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i], 0);
