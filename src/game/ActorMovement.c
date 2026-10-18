@@ -1405,33 +1405,36 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
  * retail, including case 5/23 falling through to default before 0xE9 (the
  * frog freezes as the jump anim starts if it does not).
  */
+static inline Vec *AdvanceTrackCursor2(Actor *arg0, RenderSlotExtraData *arg1, f32 arg2, s32 *arg3) {
+    return AdvanceTrackCursor(arg0, arg1, arg2, arg3);
+}
+
+/**
+ * @note Match: 99.36% (fuzzy) 88 (objcmp) 88 (rawdiff)
+ */
 void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *cachedHit = obj->supportNode;
     Vec nodePos;
-
+    Vec *new_var;
     obj->groundNode = 0;
     obj->contact = 0;
     {
         s32 flags = obj->flags;
         if (flags & 0x800) {
-            obj->flags = flags & ~0x810;
+            obj->flags = flags & (~0x810);
         }
     }
-
     switch (obj->animIndex) {
     case 0:
         AdvanceAnimTimerAndEvaluate(actor, dt);
         obj->unk10 = obj->unk10 + dt;
         if (obj->unk10 >= obj->unk14) {
             MotionSweep *marker;
-
             SwitchAnimChannel(actor, 0x17);
             obj->flags &= ~3;
-
             marker = obj->sweep;
             {
                 obj->unkF8 = marker->anchor;
-
                 if (SimulateProjectileLanding(marker, &marker->landing, 0) == 0) {
                     SwitchAnimChannel(actor, 4);
                 } else {
@@ -1444,38 +1447,38 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
         break;
 
     case 5:
+
     case 23:
         if (obj->animTime >= 0xE9U) {
             s32 atEnd;
-            Vec *node = AdvanceTrackCursor(actor, obj, dt, &atEnd);
+            Vec *node = AdvanceTrackCursor2(actor, obj, dt, &atEnd);
             Actor *hitNode;
-
             nodePos = *node;
             actor->pos = nodePos;
-
             hitNode = SweepProbeAt(actor, obj, &nodePos);
-            if (hitNode != NULL) {
-                if (!IsStoppedPose(obj) && hitNode == obj->supportNode
-                    && hitNode->type == ACTOR_TYPE_ANIM_BLEND
-                    && hitNode->subtype == 3) {
-finish_hit_reaction:
+            if (hitNode != 0) {
+                if ((((!IsStoppedPose(obj)) && (hitNode == obj->supportNode)) && (hitNode->type == ACTOR_TYPE_ANIM_BLEND)) && (hitNode->subtype == 3)) {
+                finish_hit_reaction:
                     PlaySfxAtPositionB(0x159, &hitNode->pos, 100.0f);
+
                     EatFly(hitNode);
                     {
                         u16 count4 = g_currentSaveSlot->fliesEaten;
                         if (count4 < 0x32U) {
-                            g_currentSaveSlot->fliesEaten = (count4 + 1);
+                            if (!actor) {
+                            }
+                            g_currentSaveSlot->fliesEaten = count4 + 1;
                             if (g_currentSaveSlot->fliesEaten >= 0x32U) {
                                 UnlockBottleCap(0x12);
                             }
                         }
                     }
-                    obj->supportNode = NULL;
+                    obj->supportNode = 0;
                     if (actor->pos.y > obj->prevPos.y) {
-                        obj->flags |= RENDER_SLOT_RISING;
+                        obj->flags |= 0x00000004;
                         obj->pose = 0xC;
                     } else {
-                        obj->flags |= RENDER_SLOT_FALLING;
+                        obj->flags |= 0x00000001;
                         obj->pose = 0xD;
                     }
                     obj->flags |= 0x10;
@@ -1483,9 +1486,8 @@ finish_hit_reaction:
                 }
             } else {
                 hitNode = FindSolidNodeAlongPathAhead(actor, obj, 0x18);
-
-                if (hitNode != NULL) {
-                    if (hitNode != obj->supportNode && (hitNode->flags & 0x100)) {
+                if (hitNode != 0) {
+                    if ((hitNode != obj->supportNode) && (hitNode->flags & 0x100)) {
                         MotionSweep *track3 = obj->sweep;
                         u16 cursor3 = track3->pathCursor;
                         u16 count3 = track3->pathCount;
@@ -1493,42 +1495,40 @@ finish_hit_reaction:
                         s32 idx = cursor3 + 0x18;
                         void *candidate2;
                         s32 probeResult;
-
-                        if (idx >= (s32) count3) {
+                        if (idx >= ((s32)count3)) {
                             idx = count3 - 1;
                         }
                         candidate2 = GetIndexedElement(path, idx);
-
                         EnsureProbeOffset(actor, obj);
                         {
-                            Vec probeOut, probePos;
-                            AddVec(&probePos, &obj->probeOffset, (Vec *) candidate2);
+                            Vec probeOut;
+                            Vec probePos;
+                            AddVec(&probePos, &obj->probeOffset, (Vec *)candidate2);
                             probeResult = TestVerticalProbeVsActor(hitNode, actor, &probePos, &probeOut, 1.0f) != 0;
                         }
-
                         if (probeResult != 0) {
                             f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
                             if (dot > 0.9f) {
                                 actor->rot[2].x = -actor->rot[1].x;
                                 actor->rot[2].y = -actor->rot[1].y;
                                 actor->rot[2].z = -actor->rot[1].z;
-                            } else if (dot < -0.9f) {
+                            } else if (dot < (-0.9f)) {
                                 actor->rot[2] = actor->rot[1];
                             }
                             actor->rot[1] = g_unitAxes[1];
                             CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                             NormalizeVec3(&actor->rot[0]);
-                            CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
+                            new_var = &actor->rot[0];
+                            CrossVec(new_var, &actor->rot[1], &actor->rot[2]);
                             NormalizeVec3(&actor->rot[2]);
                             SetMovementPose(actor, 0xE);
                         }
                     }
                 } else {
                     AlignActorToMotion(actor, obj);
-
                     if (node->y < obj->prevPos.y) {
                         hitNode = obj->supportNode;
-                        if (hitNode != NULL) {
+                        if (hitNode != 0) {
                             goto finish_hit_reaction;
                         }
                     }
@@ -1536,28 +1536,20 @@ finish_hit_reaction:
             }
             break;
         }
-        /* Before frame 0xE9 the jump animation advances. Other indexes do
-         * nothing here. */
         AdvanceAnimTimerAndEvaluate(actor, dt);
         if (obj->animTime >= 0xD8U) {
             s32 atEnd;
             Vec *node;
-
             obj->flags |= 0x40000000;
             node = AdvanceTrackCursor(actor, obj, dt, &atEnd);
-
             nodePos = *node;
             actor->pos = nodePos;
-
             AlignActorToMotion(actor, obj);
         }
         break;
     }
 
-    if (obj->pose != 0x1F && !(obj->flags & 0x10)
-        && cachedHit != NULL
-        && (s32) cachedHit->type == ACTOR_TYPE_ANIM_BLEND
-        && cachedHit->subtype == 3) {
+    if (((((obj->pose != 0x1F) && (!(obj->flags & 0x10))) && (cachedHit != 0)) && (((s32)cachedHit->type) == ACTOR_TYPE_ANIM_BLEND)) && (cachedHit->subtype == 3)) {
         ReleaseFly(cachedHit);
     }
 }
