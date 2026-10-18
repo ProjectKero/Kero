@@ -143,29 +143,23 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * `if` (not `else if`) reproduces that, 293 -> 13 diffs, but retail's
  * launch branch jumps straight to the end, so the `else if` stays.
  */
-void TickMeteorCrater(Scene *scene, Actor *actor)
-{
+void TickMeteorCrater(Scene *scene, Actor *actor) {
     Actor *new_var;
     MeteorCraterExtraData *extra = actor->extraData;
-    switch (extra->state)
-    {
+    switch (extra->state) {
     case 0: {
         Actor *player = g_levelData->player;
-        if ((player != 0) && (!(g_levelData->flags & (0x20 | 0x800))))
-        {
+        if ((player != 0) && (!(g_levelData->flags & (0x20 | 0x800)))) {
             RenderSlotExtraData *playerExtra = player->extraData;
-            if ((playerExtra->pose == 6) && (!(playerExtra->flags & 0x80)))
-            {
+            if ((playerExtra->pose == 6) && (!(playerExtra->flags & 0x80))) {
                 Actor *center = extra->meteor;
                 f32 radius = extra->radius;
                 f32 dx = player->pos.x - center->pos.x;
                 f32 dz = player->pos.z - center->pos.z;
                 dx *= dx;
                 dx += dz * dz;
-                if (dx < (radius * radius))
-                {
-                    if (actor->flags & 0x00800000)
-                    {
+                if (dx < (radius * radius)) {
+                    if (actor->flags & 0x00800000) {
                         extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
                     }
                     extra->marker->flags &= ~0x40;
@@ -186,42 +180,32 @@ void TickMeteorCrater(Scene *scene, Actor *actor)
 
     case 1:
         extra->timer += scene->frameDt;
-        if (extra->timer >= 4.0f)
-        {
-            if (actor->flags & 0x00800000)
-            {
+        if (extra->timer >= 4.0f) {
+            if (actor->flags & 0x00800000) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
             }
             extra->timer = 0.0f;
             extra->state = 2;
             PlaySfxAtPositionB(0x15F, &extra->marker->pos, 50.0f);
-        } else
-        {
-            if (extra->timer > 3.0f)
-            {
+        } else {
+            if (extra->timer > 3.0f) {
                 f32 ease = EvaluateEasingCurve(0, extra->timer - 3.0f, 1.0f);
                 Vec dir;
                 f32 dist = ComputeNormalizedDelta(&dir, &extra->from, &extra->meteor->pos);
                 ScaleAddVec(&extra->marker->pos, &dir, dist * ease, &extra->from);
             }
-            if ((1.0f < extra->timer) && (!(extra->flags & 4)))
-            {
-                if (actor->flags & 0x00800000)
-                {
+            if ((1.0f < extra->timer) && (!(extra->flags & 4))) {
+                if (actor->flags & 0x00800000) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
                 }
                 extra->flags |= 4;
-            } else if ((2.0f < extra->timer) && (!(extra->flags & 8)))
-            {
-                if (actor->flags & 0x00800000)
-                {
+            } else if ((2.0f < extra->timer) && (!(extra->flags & 8))) {
+                if (actor->flags & 0x00800000) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
                 }
                 extra->flags |= 8;
-            } else if ((3.0f < extra->timer) && (!(extra->flags & 0x10)))
-            {
-                if (actor->flags & 0x00800000)
-                {
+            } else if ((3.0f < extra->timer) && (!(extra->flags & 0x10))) {
+                if (actor->flags & 0x00800000) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
                 }
                 extra->flags |= 0x10;
@@ -233,21 +217,16 @@ void TickMeteorCrater(Scene *scene, Actor *actor)
         Actor *held = extra->held;
         extra->timer += scene->frameDt;
         new_var = extra->marker;
-        if (extra->flags & 2)
-        {
-            if (extra->event != 0)
-            {
-                if (extra->event->waitFlags & 0x80)
-                {
+        if (extra->flags & 2) {
+            if (extra->event != 0) {
+                if (extra->event->waitFlags & 0x80) {
                     extra->event = 0;
                 }
                 return;
             }
-            if (extra->launchAngle == (-1))
-            {
+            if (extra->launchAngle == (-1)) {
                 ResetWalkerForLaunch(held, 0, 3.0f, -1.0471976f);
-            } else
-            {
+            } else {
                 RenderSlotExtraData *walker = held->extraData;
                 MotionSweep *walkerMtx = walker->sweep;
                 Mtx44 rot;
@@ -257,10 +236,8 @@ void TickMeteorCrater(Scene *scene, Actor *actor)
             }
             extra->held = 0;
             extra->state = 3;
-        } else if (extra->flags & 1)
-        {
-            if (actor->flags & 0x00800000)
-            {
+        } else if (extra->flags & 1) {
+            if (actor->flags & 0x00800000) {
                 extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 5);
             }
             new_var->flags |= 0x40;
@@ -271,8 +248,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor)
     }
 
     case 3:
-        if (actor->flags & 0x00800000)
-        {
+        if (actor->flags & 0x00800000) {
             StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 6);
         }
         extra->timer = 0.0f;

@@ -1588,8 +1588,7 @@ finish_hit_reaction:
  * matrices also take each other's stack slots. Declaration order does not
  * move either.
  */
-void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt)
-{
+void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 atEnd;
     Vec *node;
     Vec trajectoryPos;
@@ -1601,26 +1600,21 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
         u16 cursor = track->pathCursor;
         s32 count = trackDesc->count;
         Vec *nodeArr = (Vec *)trackDesc->data;
-        if (cursor >= count)
-        {
+        if (cursor >= count) {
             atEnd = 1;
             node = nodeArr + (count - 1);
-        } else
-        {
+        } else {
             track->pathCursor = cursor + 8;
             node = nodeArr + cursor;
-            if (obj->flags & 0x00000004)
-            {
-                if (node->y <= actor->pos.y)
-                {
+            if (obj->flags & 0x00000004) {
+                if (node->y <= actor->pos.y) {
                     obj->flags = (obj->flags & (~0x00000004)) | 0x00000001;
                 }
             }
             {
                 Vec delta;
                 SubVecXZ(&delta, node, &obj->prevPos);
-                if (NormalizeVec3(&delta) > 1e-07f)
-                {
+                if (NormalizeVec3(&delta) > 1e-07f) {
                     obj->unkF8 = delta;
                 }
             }
@@ -1628,18 +1622,15 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
         }
     }
     trajectoryPos = *node;
-    if (atEnd)
-    {
+    if (atEnd) {
         f32 dot;
         actor->pos = trajectoryPos;
         dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
-        if (dot > 0.9f)
-        {
+        if (dot > 0.9f) {
             actor->rot[2].x = -actor->rot[1].x;
             actor->rot[2].y = -actor->rot[1].y;
             actor->rot[2].z = -actor->rot[1].z;
-        } else if (dot < (-0.9f))
-        {
+        } else if (dot < (-0.9f)) {
             actor->rot[2] = actor->rot[1];
         }
         actor->rot[1] = g_unitAxes[1];
@@ -1652,11 +1643,9 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
     }
     {
         s32 flags = obj->flags;
-        if (flags & 4)
-        {
+        if (flags & 4) {
             MotionSweep *track = obj->sweep;
-            if (track->pathCursor >= track->apexStep)
-            {
+            if (track->pathCursor >= track->apexStep) {
                 obj->flags = (flags & (~0x00000004)) | 0x00000001;
                 obj->pose = 0xD;
             }
@@ -1666,8 +1655,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
     AlignActorToMotion(actor, obj);
     {
         s32 code = FindGroundHeight(actor, obj, 0);
-        switch (code)
-        {
+        switch (code) {
         case 0:
 
         case 1:
@@ -1677,8 +1665,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             return;
 
         case 4:
-            if (obj->animIndex == 0x14)
-            {
+            if (obj->animIndex == 0x14) {
                 SetMovementPose(actor, 0x12);
                 return;
             }
@@ -1691,33 +1678,26 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
 
         case -1: {
             Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
-            if (hitNode != 0)
-            {
-                if (IsStoppedPose(obj))
-                {
+            if (hitNode != 0) {
+                if (IsStoppedPose(obj)) {
                     return;
                 }
-                if ((hitNode->flags & ((0x00000004 | 0x00000100) | 0x00200000)) == 0x00000004)
-                {
+                if ((hitNode->flags & ((0x00000004 | 0x00000100) | 0x00200000)) == 0x00000004) {
                     obj->supportNode = hitNode;
                     EnsureProbeOffset(actor, obj);
                     AddVec(&trajectoryPos, &obj->probeOffset, &actor->pos);
                     AddVec(&start, &obj->prevPos, &obj->probeOffset);
-                    if (PushSweepEndOutOfNode(hitNode, actor, &start, &trajectoryPos, obj->modelScale) != 0)
-                    {
+                    if (PushSweepEndOutOfNode(hitNode, actor, &start, &trajectoryPos, obj->modelScale) != 0) {
                         SubVec(&actor->pos, &trajectoryPos, &obj->probeOffset);
                     }
                     SetMovementPose(actor, 0x17);
                     return;
                 }
-            } else
-            {
+            } else {
                 hitNode = FindSolidNodeAlongPathAhead(actor, obj, 0x18);
-                if (hitNode != 0)
-                {
+                if (hitNode != 0) {
                     obj->supportNode = (Actor *)hitNode;
-                    if (((Actor *)hitNode)->flags & 0x00000100)
-                    {
+                    if (((Actor *)hitNode)->flags & 0x00000100) {
                         MotionSweep *track = obj->sweep;
                         u16 cursor = track->pathCursor;
                         u16 count = track->pathCount;
@@ -1725,8 +1705,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                         s32 idx = cursor + 0x18;
                         void *candidate;
                         s32 probeResult;
-                        if (idx >= ((s32)count))
-                        {
+                        if (idx >= ((s32)count)) {
                             idx = count - 1;
                         }
                         candidate = GetIndexedElement(path, idx);
@@ -1737,16 +1716,13 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                             AddVec(&probePos, &obj->probeOffset, (Vec *)candidate);
                             probeResult = TestVerticalProbeVsActor(hitNode, actor, &probePos, &probeOut, 1.0f) != 0;
                         }
-                        if (probeResult != 0)
-                        {
+                        if (probeResult != 0) {
                             f32 dot2 = DotVec(&g_unitAxes[1], &actor->rot[2]);
-                            if (dot2 > 0.9f)
-                            {
+                            if (dot2 > 0.9f) {
                                 actor->rot[2].x = -actor->rot[1].x;
                                 actor->rot[2].y = -actor->rot[1].y;
                                 actor->rot[2].z = -actor->rot[1].z;
-                            } else if (dot2 < (-0.9f))
-                            {
+                            } else if (dot2 < (-0.9f)) {
                                 actor->rot[2] = actor->rot[1];
                             }
                             actor->rot[1] = g_unitAxes[1];
@@ -1757,8 +1733,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                             SetMovementPose(actor, 0xE);
                             return;
                         }
-                        switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0))
-                        {
+                        switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
                         case 2:
                             SetMovementPose(actor, 0x10);
                             break;
@@ -1766,10 +1741,8 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
 
                         return;
                     }
-                    if ((((Actor *)hitNode)->flags & (0x00000004 | 0x00200000)) == 0x00000004)
-                    {
-                        switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0))
-                        {
+                    if ((((Actor *)hitNode)->flags & (0x00000004 | 0x00200000)) == 0x00000004) {
+                        switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
                         case 1:
                             SetMovementPose(actor, 0xE);
                             break;
@@ -1782,8 +1755,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     return;
                 }
             }
-            switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0))
-            {
+            switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
             case 2:
             event_10:
                 SetMovementPose(actor, 0x10);
@@ -1795,25 +1767,20 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                 Plane *found;
                 OctreeRoot *actorNode;
                 f32 best;
-                if (GroundHeightAbove(&trajectoryPos, &best) && (best < actor->pos.y))
-                {
+                if (GroundHeightAbove(&trajectoryPos, &best) && (best < actor->pos.y)) {
                     goto event_10;
                 }
                 actorNode = g_scene->octree;
                 found = 0;
                 list = CollectLeavesInBox(actorNode, &actor->pos, (Vec *)(&trajectoryPos));
-                if (list != 0)
-                {
+                if (list != 0) {
                     found = FindNearestFaceInLeaves(actorNode, list, &trajectoryPos, 0);
                 }
-                if (found != 0)
-                {
-                    if ((actorNode->cachedKind & 0xFF00) == 0xB00)
-                    {
+                if (found != 0) {
+                    if ((actorNode->cachedKind & 0xFF00) == 0xB00) {
                         return;
                     }
-                    if (found->normal.y < 0.25881904f)
-                    {
+                    if (found->normal.y < 0.25881904f) {
                         obj->unk60 = found->normal;
                         obj->supportNode = 0;
                         SetMovementPose(actor, 0x17);
@@ -1824,13 +1791,11 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
 
             case 1: {
                 f32 dot3 = DotVec(&g_unitAxes[1], &actor->rot[2]);
-                if (dot3 > 0.9f)
-                {
+                if (dot3 > 0.9f) {
                     actor->rot[2].x = -actor->rot[1].x;
                     actor->rot[2].y = -actor->rot[1].y;
                     actor->rot[2].z = -actor->rot[1].z;
-                } else if (dot3 < (-0.9f))
-                {
+                } else if (dot3 < (-0.9f)) {
                     actor->rot[2] = actor->rot[1];
                 }
                 actor->rot[1] = g_unitAxes[1];

@@ -333,23 +333,20 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
  *
  * NonMatching: register numbering and the order of the paired-single loads.
  */
-void TickSalamander(Scene *scene, Actor *actor)
-{
+void TickSalamander(Scene *scene, Actor *actor) {
     SalamanderExtraData *state = actor->extraData;
     Actor *owner = state->owner;
     Actor *new_var3[2];
     Actor *rider = state->rider;
     RenderSlotExtraData *ownerExtra = owner->extraData;
     int i;
-    if (state->flags & 1)
-    {
+    if (state->flags & 1) {
         GroundProbe probe;
         f32 y;
         probe.pos.x = owner->pos.x;
         probe.pos.y = owner->pos.y;
         probe.pos.z = owner->pos.z;
-        switch (FindFirstGroundHit(&probe))
-        {
+        switch (FindFirstGroundHit(&probe)) {
         case 0:
             y = 0.0f;
             break;
@@ -378,18 +375,14 @@ void TickSalamander(Scene *scene, Actor *actor)
         state->flags &= ~1;
     }
     owner->flags &= ~(0x20000000 | 0x00000040);
-    switch (state->state)
-    {
+    switch (state->state) {
     case 0: {
         Actor *player = g_levelData->player;
-        if (player != 0)
-        {
+        if (player != 0) {
             BOOL near;
-            if (g_levelData->flags & (0x20 | 0x800))
-            {
+            if (g_levelData->flags & (0x20 | 0x800)) {
                 near = 0;
-            } else
-            {
+            } else {
                 Vec ahead;
                 f32 dz;
                 f32 dx;
@@ -399,29 +392,23 @@ void TickSalamander(Scene *scene, Actor *actor)
                 dz -= ahead.z;
                 dx = player->pos.x;
                 dx -= ahead.x;
-                if ((((dz * dz) + (dx * dx)) < 1.44f) && (((pose = ((RenderSlotExtraData *)player->extraData)->pose) == 0x13) || (pose == 0x11)))
-                {
+                if ((((dz * dz) + (dx * dx)) < 1.44f) && (((pose = ((RenderSlotExtraData *)player->extraData)->pose) == 0x13) || (pose == 0x11))) {
                     near = 1;
-                } else
-                {
+                } else {
                     near = 0;
                 }
             }
-            if (near)
-            {
+            if (near) {
                 state->rider = player;
-                if (DotVec(&player->rot[2], &state->owner->rot[2]) > 0.0f)
-                {
+                if (DotVec(&player->rot[2], &state->owner->rot[2]) > 0.0f) {
                     state->timer = 0.0f;
                     state->state = 1;
-                } else
-                {
+                } else {
                     SwitchAnimChannel(state->owner, 3);
                     state->timer = 0.0f;
                     state->state = 3;
                 }
-                if (state->owner->flags & 0x00800000)
-                {
+                if (state->owner->flags & 0x00800000) {
                     StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 1);
                 }
                 PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
@@ -436,13 +423,11 @@ void TickSalamander(Scene *scene, Actor *actor)
         Vec heading;
         new_var3[1] = body;
         state->timer += scene->frameDt;
-        if (state->timer >= 0.4f)
-        {
+        if (state->timer >= 0.4f) {
             SwitchAnimChannel(state->owner, 3);
             state->timer = 0.0f;
             state->state = 3;
-        } else
-        {
+        } else {
             SubVecXZ(&dir, &state->rider->pos, &new_var3[1]->pos);
             NormalizeVec3(&dir);
             SteerHeadingToward(&heading, body, &dir, scene->frameDt);
@@ -469,22 +454,18 @@ void TickSalamander(Scene *scene, Actor *actor)
         bodyExtra = body->extraData;
         dz *= dz;
         dz += dx * dx;
-        if (dz <= 2.4837759f)
-        {
+        if (dz <= 2.4837759f) {
             bodyExtra->pendingAnim = 4 & 0xFFFFFFFF;
         }
         ComputeNormalizedDelta(&dir, &body->pos, &state->target);
         SteerHeadingToward(&heading, body, &dir, scene->frameDt);
         FaceBasisAlong(body->rot, &heading);
-        if (bodyExtra->animIndex == 4)
-        {
-            if (state->sfxEmitter != 0)
-            {
+        if (bodyExtra->animIndex == 4) {
+            if (state->sfxEmitter != 0) {
                 ReleaseActor(g_scene->actorPool, state->sfxEmitter);
                 state->sfxEmitter = 0;
             }
-            if (state->owner->flags & 0x00800000)
-            {
+            if (state->owner->flags & 0x00800000) {
                 StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 8);
             }
             state->timer = 0.0f;
@@ -494,15 +475,13 @@ void TickSalamander(Scene *scene, Actor *actor)
     }
 
     case 6:
-        if (1)
-        {
+        if (1) {
         }
         StepSalamanderThrow(scene, actor, state);
         break;
 
     case 8:
-        if (state->owner->flags & 0x00800000)
-        {
+        if (state->owner->flags & 0x00800000) {
             StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 10);
         }
         state->timer = 0.0f;
@@ -524,41 +503,33 @@ void TickSalamander(Scene *scene, Actor *actor)
     }
     }
 
-    if (((state->state != 0) && (state->state != 3)) && HasRootMotion(ownerExtra))
-    {
+    if (((state->state != 0) && (state->state != 3)) && HasRootMotion(ownerExtra)) {
         new_var3[0] = owner;
         ScaleAddVec(&new_var3[0]->pos, &new_var3[0]->rot[2], ownerExtra->rootDelta.y, &new_var3[0]->pos);
-        if (rider != 0)
-        {
-            for (i = 0; i < state->holderCount; i++)
-            {
+        if (rider != 0) {
+            for (i = 0; i < state->holderCount; i++) {
                 Actor *holder = state->holders[i];
-                if ((holder != 0) && IsBonusBubbleUnpopped(holder))
-                {
+                if ((holder != 0) && IsBonusBubbleUnpopped(holder)) {
                     Vec gap;
                     f32 reach = holder->extentMax.z * holder->scale.x;
                     SubVecXZ(&gap, &rider->pos, &holder->pos);
-                    if (ComputeXZDistance(&gap.x) < (0.5f + reach))
-                    {
+                    if (ComputeXZDistance(&gap.x) < (0.5f + reach)) {
                         HitBonusBubble(holder, rider, &holder->pos);
                     }
                 }
             }
         }
-        if ((rider != 0) && (g_resolvedCourseHandle.hazardSoundSlot != 0))
-        {
+        if ((rider != 0) && (g_resolvedCourseHandle.hazardSoundSlot != 0)) {
             f32 clock = state->eventClock + scene->frameDt;
             f32 whole;
             SplitFloatToFloat(&whole, clock);
-            if (whole > state->eventClock)
-            {
+            if (whole > state->eventClock) {
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *)6, whole);
             }
             state->eventClock = clock;
         }
     }
-    if ((rider != 0) && (state->flags & 2))
-    {
+    if ((rider != 0) && (state->flags & 2)) {
         HoldRider(scene, actor, state, rider);
     }
     AdvanceAnimTimerAndEvaluate(owner, scene->frameDt);

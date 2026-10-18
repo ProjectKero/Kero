@@ -1714,8 +1714,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
  *
  * NonMatching: register allocation and scheduling in the digit cells (retail turns the layout base register itself into the digit-rect cursor).
  */
-void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec)
-{
+void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     f32 fade = 1.0f;
     f32 phase = ctx->field8604;
     u32 color;
@@ -1723,11 +1722,9 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec)
     FloatUvRect *src;
     FloatUvRect *digitRect;
     s32 bonus;
-    if (phase < fade)
-    {
+    if (phase < fade) {
         fade = phase;
-    } else if (phase > 4.0f)
-    {
+    } else if (phase > 4.0f) {
         fade = 5.0f - phase;
     }
     color = ((u8)((s32)(255.0f * fade))) | 0xFFFFFF00;
@@ -1760,22 +1757,19 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec)
     rect.x1 = 268.0f;
     rect.y1 = 194.0f;
     DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
-    if (rec->strokeIndex < 8)
-    {
+    if (rec->strokeIndex < 8) {
         BindBlendedUiTexture(ctx->textures[5].boundIndex);
         DrawColoredFloatUvRectQuad(&g_bonusCounterRects[0], color, 1.0f);
         BindBlendedUiTexture(ctx->textures[3].boundIndex);
         rect = g_bonusCounterRects[1];
         {
             u8 turn = rec->strokeIndex;
-            if (turn < 4)
-            {
+            if (turn < 4) {
                 rect.uv.v0 = 0;
                 rect.uv.u0 = (turn << 0x14) / 256;
                 rect.uv.u1 = (((turn << 6) + 0x40) << 0xE) / 256;
                 rect.uv.v1 = 0x1492;
-            } else
-            {
+            } else {
                 s32 column = turn - 4;
                 rect.uv.v0 = 0x1492;
                 rect.uv.v1 = 0x2924;
@@ -1784,14 +1778,12 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec)
             }
         }
         DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
-    } else
-    {
+    } else {
         BindBlendedUiTexture(ctx->textures[3].boundIndex);
     }
     bonus = ctx->finishBonus;
     digitRect = &g_bonusCounterRects[6];
-    do
-    {
+    do {
         digitRect--;
         rect = *digitRect;
         SetDigitUv(&rect.uv, bonus % 10);

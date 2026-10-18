@@ -160,28 +160,22 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  * hoisted out of the loop, and branches straight out of state 0 where this
  * build adds a dead branch. The rest differs only in register numbering.
  */
-void TickChomp(Scene *scene, Actor *actor)
-{
+void TickChomp(Scene *scene, Actor *actor) {
     Scene *new_var;
     ChompExtraData *extra = actor->extraData;
-    for (;;)
-    {
-        switch (extra->state)
-        {
+    for (;;) {
+        switch (extra->state) {
         case 0: {
             Actor *player;
-            if (extra->timer < 1.0f)
-            {
+            if (extra->timer < 1.0f) {
                 extra->timer += scene->frameDt;
                 return;
             }
             player = g_levelData->player;
-            if ((player != 0) && (!(g_levelData->flags & (0x20 | 0x800))))
-            {
+            if ((player != 0) && (!(g_levelData->flags & (0x20 | 0x800)))) {
                 f32 dx = actor->pos.x - player->pos.x;
                 f32 dz = actor->pos.z - player->pos.z;
-                if (((((dz * dz) + (dx * dx)) <= (g_chompGrabRadius * g_chompGrabRadius)) && (player->pos.y < (1.4f + (2.0f + extra->home.y)))) && (!(((CarriedExtraData *)player->extraData)->flags & 0x80)))
-                {
+                if (((((dz * dz) + (dx * dx)) <= (g_chompGrabRadius * g_chompGrabRadius)) && (player->pos.y < (1.4f + (2.0f + extra->home.y)))) && (!(((CarriedExtraData *)player->extraData)->flags & 0x80))) {
                     s32 i;
                     extra->carried = player;
                     SetMovementPose(player, 8);
@@ -189,13 +183,11 @@ void TickChomp(Scene *scene, Actor *actor)
                     player->pos = extra->owner->pos;
                     extra->flags |= 1;
                     extra->timer = 0.0f;
-                    if (actor->flags & 0x00800000)
-                    {
+                    if (actor->flags & 0x00800000) {
                         StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
                     }
                     ResetMotionPlayback(extra->child);
-                    for (i = 0; i < g_timedEventPhaseLogs.counts[0]; i++)
-                    {
+                    for (i = 0; i < g_timedEventPhaseLogs.counts[0]; i++) {
                         AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->shapeIndex, g_timedEventPhaseLogs.times0[i], 0);
                     }
 
@@ -212,13 +204,11 @@ void TickChomp(Scene *scene, Actor *actor)
         case 1: {
             s32 i;
             extra->timer += scene->frameDt;
-            if (extra->timer >= g_timedEventPhaseLogs.durations[0])
-            {
+            if (extra->timer >= g_timedEventPhaseLogs.durations[0]) {
                 extra->timer = 0.0f;
                 extra->state = 2;
                 ResetMotionPlayback(extra->child);
-                for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++)
-                {
+                for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
                     AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->shapeIndex, g_timedEventPhaseLogs.times1[i], 0);
                 }
 
@@ -232,8 +222,7 @@ void TickChomp(Scene *scene, Actor *actor)
         }
 
         case 2:
-            if (!UpdateChompTrackedPhase(scene, actor, extra))
-            {
+            if (!UpdateChompTrackedPhase(scene, actor, extra)) {
                 return;
             }
             continue;
@@ -241,18 +230,15 @@ void TickChomp(Scene *scene, Actor *actor)
         case 3: {
             s32 i;
             extra->timer += scene->frameDt;
-            if (extra->timer >= g_timedEventPhaseLogs.durations[2])
-            {
-                if (actor->flags & 0x00800000)
-                {
+            if (extra->timer >= g_timedEventPhaseLogs.durations[2]) {
+                if (actor->flags & 0x00800000) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
                 }
                 ResetStepTracker(&g_timedEventPhaseLog);
                 extra->timer = 0.0f;
                 extra->startY = actor->pos.y;
                 ResetMotionPlayback(extra->child);
-                for (i = 0; i < g_timedEventPhaseLogs.count3; i++)
-                {
+                for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
                     AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i], 0);
                 }
 
@@ -260,8 +246,7 @@ void TickChomp(Scene *scene, Actor *actor)
                 extra->state = 4;
                 return;
             }
-            if ((extra->flags & 1) && (extra->timer >= 0.73333335f))
-            {
+            if ((extra->flags & 1) && (extra->timer >= 0.73333335f)) {
                 Actor *player = extra->carried;
                 MotionSweep *part = ((RenderSlotExtraData *)player->extraData)->sweep;
                 PlainMtx44 yawMtx;
@@ -281,8 +266,7 @@ void TickChomp(Scene *scene, Actor *actor)
                 speed = reach + speed;
                 new_var = g_scene;
                 jitter = MTRandomSmall() % extra->yawSpread;
-                if (MTRandomSmall() & 1)
-                {
+                if (MTRandomSmall() & 1) {
                     jitter *= -1;
                 }
                 RotYToMtx44(yawMtx.m, (3.1415927f * (jitter + extra->launchYaw)) / 180.0f);
@@ -292,8 +276,7 @@ void TickChomp(Scene *scene, Actor *actor)
                 extra->carried = 0;
                 extra->flags &= ~1;
                 PlaySfxAtPositionB(0xF7, &actor->pos, 100.0f);
-                if (actor->flags & 0x00800000)
-                {
+                if (actor->flags & 0x00800000) {
                     StartKeroEvent(new_var->vm, actor->eventIndex, actor, 2);
                     return;
                 }
@@ -303,8 +286,7 @@ void TickChomp(Scene *scene, Actor *actor)
 
         case 4:
             extra->timer += scene->frameDt;
-            if (extra->timer >= 1.0f)
-            {
+            if (extra->timer >= 1.0f) {
                 extra->timer = 0.0f;
                 extra->state = 5;
                 return;
@@ -314,8 +296,7 @@ void TickChomp(Scene *scene, Actor *actor)
         case 5: {
             s32 i;
             ResetMotionPlayback(extra->child);
-            for (i = 0; i < g_timedEventPhaseLogs.count3; i++)
-            {
+            for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
                 AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i], 0);
             }
 

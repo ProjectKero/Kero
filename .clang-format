@@ -5,8 +5,8 @@ IndentWidth: 4
 UseTab: Never
 BreakBeforeBraces: Custom
 BraceWrapping:
-  AfterFunction: true
-  AfterControlStatement: true
+  AfterFunction: false
+  AfterControlStatement: false
   AfterClass: false
   AfterEnum: false
   BeforeCatch: false
