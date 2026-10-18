@@ -607,13 +607,11 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
                 }
 
                 spotlightActor = g_actorTable[19];
-                {
-                    spotlightActor->pos.x = slot->x;
-                    spotlightActor->pos.z = 2.5f;
-                    spotlightActor->pos.y = ctx->titleX;
-                    Mtx44ToMtx33(identB, spotlightActor->rotMtx);
-                    DrawShapeNode(scene->activeView, spotlightActor, scene->shapeTable, identA);
-                }
+                spotlightActor->pos.x = slot->x;
+                spotlightActor->pos.z = 2.5f;
+                spotlightActor->pos.y = ctx->titleX;
+                Mtx44ToMtx33(identB, spotlightActor->rotMtx);
+                DrawShapeNode(scene->activeView, spotlightActor, scene->shapeTable, identA);
             }
         }
 
