@@ -1,8 +1,15 @@
-#include <dolphin/mtx.h>
-#include <stddef.h>
-
+#include <dolphin/types.h>
+#include "game/ActorCode.h"
+#include "game/InitMountaintop.h"
 #include "game/Actor.h"
 #include "game/MountaintopExtraData.h"
+#include "game/ActorTreeOps.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "dolphin/mtx.h"
+#include <dolphin/mtx.h>
+#include "game/RingBufferEntryHelpers.h"
+#include "game/Mountaintop.h"
+#include <stddef.h>
 #include "game/KeroVM.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/BillboardNumberActor.h"
@@ -17,7 +24,6 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/Scene.h"
-#include "game/Mountaintop.h"
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/CatmullRomSpline.h"
 #include "game/RotatePoint.h"
@@ -27,6 +33,121 @@
 #include "game/DinoBird.h"
 #include "game/UnitAxes.h"
 #include "musyx/musyx.h"
+
+/**
+ * @note Address: 0x80074248
+ * @note Size: 0xA4
+ * @note Match: 100%
+ *
+ * Allocates a Mountaintop's extra data (code 0x29) for `owner` (the actor it
+ * draws and moves, which is flagged 0x8000000), sets it at `pos` and at its
+ * first state (6, TickMountaintop puts it at rest), 2 points of pathB and no
+ * colliders. Returns the new actor.
+ *
+ * The `home` copy is an 8-byte block move of the first two words and then the
+ * third: retail loads both source words before storing either.
+ */
+Actor *InitMountaintop(Actor *owner, const Vec *pos) {
+    Actor *newActor = AllocActor(ACTOR_TYPE_CODED, owner, -1);
+    MountaintopExtraData *extra;
+
+    owner->flags |= ACTOR_FLAG_ROTATED;
+    InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_MOUNTAINTOP);
+
+    extra = newActor->extraData;
+    {
+        typedef struct { u32 a; u32 b; } U32Pair;
+
+        *(U32Pair *) &extra->home = *(const U32Pair *) pos;
+    }
+    *(u32 *) &extra->home.z = *(const u32 *) &pos->z;
+    extra->flags = 0;
+    extra->colliderCount = 0;
+    extra->owner = owner;
+    extra->state = 6;
+    extra->countB = 2;
+
+    return newActor;
+}
+
+/**
+ * @note Address: 0x800741E8
+ * @note Size: 0x60
+ * @note Match: 100%
+ *
+ * Appends point `b` to the gadget's pathA, with time `c`.
+ */
+void AppendTimedPoint(s32 a, Vec *b, f32 c) {
+    MountaintopExtraData *sub = ((Actor *) a)->extraData;
+
+    sub->pathA[sub->countA].x = b->x;
+    sub->pathA[sub->countA].y = b->y;
+    sub->pathA[sub->countA].z = b->z;
+    sub->timesA[sub->countA] = c;
+
+    sub->countA += 1;
+}
+
+/**
+ * @note Address: 0x80074188
+ * @note Size: 0x60
+ * @note Match: 100%
+ *
+ * Appends point `b` to the gadget's pathB, and `c` as the time of the
+ * segment that ends at it (retail stores it one slot before the point's
+ * index).
+ */
+void AppendSecondTimedPoint(s32 a, Vec *b, f32 c) {
+    MountaintopExtraData *sub = ((Actor *) a)->extraData;
+
+    sub->pathB[sub->countB].x = b->x;
+    sub->pathB[sub->countB].y = b->y;
+    sub->pathB[sub->countB].z = b->z;
+    sub->timesB[sub->countB - 1] = c; /* retail: 0x1D4 + countB * 4, the time of the segment ending at this point */
+
+    sub->countB += 1;
+}
+
+/**
+ * @note Address: 0x80074164
+ * @note Size: 0x24
+ * @note Match: 100%
+ *
+ * Stores `c`
+ * into the shared g_mountaintopTierRadii float table at index `b`, and stores
+ * `d+1` (truncated to a byte) into the extra data's tierValues[b]. Part of a large "forward 4 values to a 4-arg target"
+ * opcode cluster (see this file's sole real caller, game/
+ * KeroNatives_8002E934.c) whose targets are mostly not
+ * independently landed/verified.
+ *
+ * The extra data is the code 0x29 gadget's (MountaintopExtraData).
+ */
+void SetMountaintopTier(s32 a, s32 b, f32 c, s32 d) {
+    MountaintopExtraData *obj = ((Actor *) a)->extraData;
+    g_mountaintopTierRadii[b] = c;
+    obj->tierValues[b] = (d + 1);
+}
+
+/**
+ * @note Address: 0x80074144
+ * @note Size: 0x20
+ * @note Match: 100%
+ *
+ * Appends `b` to the actor's `colliders` (indexed by the byte counter
+ * `colliderCount`), then advances the counter.
+ *
+ * The extra data is the code 0x29 gadget's (MountaintopExtraData); its
+ * counter is only a byte, so the index wraps at 256 although `colliders`
+ * holds 6.
+ */
+void AppendS32RingBufferEntry(s32 a, s32 b) {
+    s32 index;
+    MountaintopExtraData *sub = ((Actor *) a)->extraData;
+
+    index = sub->colliderCount;
+    sub->colliderCount = index + 1;
+    sub->colliders[index & 0xFF] = (Actor *) b;
+}
 
 // FIXME: I think we have misidentified this actor. The behaviors seem off. We need to re-investigate this. 
 

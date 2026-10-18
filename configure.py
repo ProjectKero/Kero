@@ -797,8 +797,6 @@ config.libs = [
             Object(Matching, "game/TargetZoneSets.c"),
             Object(NonMatching, "game/Gashapon.c"),
             Object(NonMatching, "game/Mountaintop.c"),
-            Object(Matching, "game/RingBufferEntryHelpers.c"),
-            Object(Matching, "game/InitMountaintop.c"),
             Object(NonMatching, "game/Scorecard.c"),
             Object(NonMatching, "game/Ufo.c"),
             Object(NonMatching, "game/PickedActors.c"),
