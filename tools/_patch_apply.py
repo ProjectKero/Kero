@@ -101,8 +101,17 @@ def apply_patches(repo_dir: Path, patches_dir: Path, clone_hint: str) -> int:
 
     applied = 0
     skipped = 0
+    listing = patches_dir / "superseded.txt"
+    superseded = set()
+    if listing.is_file():
+        superseded = {s.strip() for s in listing.read_text(encoding="utf-8").splitlines()
+                      if s.strip() and not s.startswith("#")}
     for patch in patches:
         subject = _patch_subject(patch)
+        if subject in superseded:
+            # a fresh clone never needs it: a later patch replaces it
+            print(f"skip (superseded): {patch.name}")
+            continue
         if _already_applied(repo_dir, subject):
             print(f"skip (already applied): {patch.name}")
             skipped += 1
