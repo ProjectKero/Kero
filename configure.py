@@ -1071,10 +1071,7 @@ config.libs = [
             Object(NonMatching, "game/AnimSkeleton.c"),  # keyframe sampling registers; inline depth in SampleAnimBoneTree
             Object(Matching, "game/BlendVertexSkinningWeights.c"),
             Object(NonMatching, "game/ShapeSkinning.c"),
-            Object(Matching, "game/SetAnimChannelNodeFlag.c"),
-            Object(Matching, "game/FreeActorVertexBuffer.c"),
-            Object(Matching, "game/AllocShapeVertexBuffer.c"),
-            Object(Matching, "game/RebaseShapeTextureIds.c"),
+            Object(Matching, "game/ShapeVertexBuffers.c"),
         ],
     },
     {
@@ -1083,7 +1080,6 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/SetActorPoolShapeTable.c"),
             Object(Matching, "game/SetPoolNodeReleaseHook.c"),
             Object(Matching, "game/AllocActorSlot.c"),
             Object(Matching, "game/ReleaseAllPoolNodesInArray.c"),

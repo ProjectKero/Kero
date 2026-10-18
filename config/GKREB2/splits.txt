@@ -1965,20 +1965,8 @@ game/ShapeSkinning.c:
 	.text       start:0x8012B7E4 end:0x8012C390
 	.sdata2     start:0x8029FD68 end:0x8029FD78
 
-game/SetAnimChannelNodeFlag.c:
-	.text       start:0x8012C390 end:0x8012C3E0
-
-game/FreeActorVertexBuffer.c:
-	.text       start:0x8012C3E0 end:0x8012C428
-
-game/AllocShapeVertexBuffer.c:
-	.text       start:0x8012C428 end:0x8012C4F0
-
-game/RebaseShapeTextureIds.c:
-	.text       start:0x8012C4F0 end:0x8012C524
-
-game/SetActorPoolShapeTable.c:
-	.text       start:0x8012C524 end:0x8012C52C
+game/ShapeVertexBuffers.c:
+	.text       start:0x8012C390 end:0x8012C52C
 
 game/ClassifyAabbCorners.c:
 	.text       start:0x8012C52C end:0x8012C8F4
