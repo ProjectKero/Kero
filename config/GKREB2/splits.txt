@@ -715,14 +715,8 @@ game/AttractMode.c:
 game/AttractCourseTable.c:
 	.data       start:0x8016E850 end:0x8016EF30
 
-game/ReadSearchTableWord.c:
-	.text       start:0x8009888C end:0x800988C4
-
-game/NextTableSearchHit.c:
-	.text       start:0x800988C4 end:0x800988F8
-
-game/StartTableSearch.c:
-	.text       start:0x800988F8 end:0x80098A5C
+game/TableSearch.c:
+	.text       start:0x8009888C end:0x80098A5C
 
 game/GetActiveWidgetRecordMask.c:
 	.text       start:0x80098A5C end:0x80098A78

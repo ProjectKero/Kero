@@ -1,11 +1,12 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-
 #include "game/Vec3Math.h"
 #include "game/TrigPoly.h"
 #include "game/PsVec.h"
 #include "game/StartTableSearch.h"
 #include "game/GameState.h"
+#include "game/NextTableSearchHit.h"
+#include "game/ReadSearchTableWord.h"
 
 /**
  * @note Address: 0x800988F8
@@ -53,4 +54,39 @@ s32 StartTableSearch(LevelData *level, u32 *table, s32 stride, f32 angle, f32 ra
         return 0;
     }
     return level->searchHits[level->searchCursor++];
+}
+
+/**
+ * @note Address: 0x800988C4
+ * @note Size: 0x34
+ * @note Match: 100%
+ *
+ * Pops the next record StartTableSearch found (searchHits at
+ * searchCursor), or returns 0 once all searchHitCount of them are used.
+ */
+s32 NextTableSearchHit(LevelData *level) {
+    u16 *limit = &level->searchHitCount;
+    u16 *cursor = &level->searchCursor;
+
+    if (*cursor < *limit) {
+        u16 old = (*cursor)++;
+        return level->searchHits[old];
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x8009888C
+ * @note Size: 0x38
+ * @note Match: 100%
+ *
+ * Reads word `word` of record `record` of the level's search table (each
+ * record searchStride words, after the table's size word), or returns -1
+ * when `record` is past the last one.
+ */
+s32 ReadSearchTableWord(LevelData *level, s32 record, s32 word) {
+    if (record < level->searchCount) {
+        return level->searchTable[word + record * level->searchStride + 1];
+    }
+    return -1;
 }
