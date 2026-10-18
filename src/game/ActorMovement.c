@@ -1026,7 +1026,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
  * @note Size: 0x6A8
  * @note Match: 100%
  *
- * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
+ * The trajectory-follow movement state used past frame 0xD8 (extra->animTime), the
  * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
  * re-seeks the track cursor on the first frame, walks the track one step,
  * turns the heading onto the motion, hands off to event 0xC from 0x14D on,
@@ -1086,13 +1086,13 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
  *
  * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
- * exact collision-dispatch tail (the `obj->0x0` bit-0x2000 gate,
+ * exact collision-dispatch tail (the `obj->flags` bit-0x2000 gate,
  * midpoint+BuildNodeLocalToWorldMtx+RotatePoint dance, and
  * FindNodeHitBySweep/PushSweepEndOutOfNode dispatch) verbatim.
  *
- * Branches on `obj->0xb8` (a frame/phase counter): below 0x50c, blends
+ * Branches on `obj->animTime` (a frame/phase counter): below 0x50c, blends
  * the actor's own cached position with 2 weighted vectors
- * (`self->0x50.../0x5c...` scaled by `obj->0xa4`/`obj->0xa8`) via
+ * (`self->0x50.../0x5c...` scaled by `obj->rootDelta.y`/`obj->rootDelta.z`) via
  * RefineActorGroundY, then re-scans forward from the trajectory cursor for the
  * closest node (bounded by a `bdnz` bounded search) and advances the
  * cursor if it improved. At/above 0x50c: if flag bit 0x800 is set,
@@ -1106,15 +1106,15 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
  * rotation axis as the cross product of 2 opaque outputs, and if
  * its dot with the trajectory delta clears `1e-07f`, builds a
  * rotation matrix from that axis (AxisAngleToMtx44) and applies it to
- * `self->0x44` (TransformAndNormalizeVectors) - the purpose of this
+ * `actor->rot` (TransformAndNormalizeVectors) - the purpose of this
  * cross-product/rotation step is unknown.
  *
  *
- * Once `obj->0xb8 >= 0x50c` (the track-following branch) it also calls
+ * Once `obj->animTime >= 0x50c` (the track-following branch) it also calls
  * `SetMovementPose(self, 0xc)` past 0x580, then always
  * `FindGroundHeightWithOctree`: 5 copies `*g_groundHitPosition` into
- * `obj->0x60`, clears `obj->0x4` and switches to pose 0x17; >= 0 sets
- * `self->0x3c = localVec[0] + obj->0x9c`. Only below 0x50c does it blend
+ * `obj->unk60`, clears `obj->supportNode` and switches to pose 0x17; >= 0 sets
+ * `actor->pos.y = localVec[0] + obj->rootPos.z`. Only below 0x50c does it blend
  * the root motion, RefineActorGroundY and search the trajectory array;
  * both then reach the shared sweep tail. (An earlier version gated the
  * ground check on 0x580 and ran the blend for 0x50c-0x580 too, so a frog
@@ -1189,7 +1189,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
  * previously-unclaimed 0x800114F4-0x80021000 span (siblings include
  * UpdateYBlendMovementState, UpdateYWindowMovementState, UpdateSwingRotationMovementState, UpdateLaunchTrajectoryMovementState, etc - all share
  * the same FindFirstGroundHit "classify against a movement band" call, the
- * same `obj->0x104` BuildNodeLocalToWorldMtx+RotatePoint dance, and the
+ * same `obj->probeOffset` BuildNodeLocalToWorldMtx+RotatePoint dance, and the
  * same FindNodeHitBySweep/PushSweepEndOutOfNode collision-dispatch tail). `actor` is the
  * actor being moved, `obj` a per-actor movement record (flags @0x0,
  * cached position @0x38/0x3c/0x40, trajectory cursor @0x7e, target anchor
@@ -1210,7 +1210,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
  * unit vector (NormalizeVec3) and a `1.0f/dt`-scaled delta into
  * `obj->0xac/0xb0/0xb4`, then dispatches the corresponding collision
  * probe (FindNodeHitBySweep, with a second PushSweepEndOutOfNode refinement against any
- * hit node) that rotates `obj->0x104` into world space first.
+ * hit node) that rotates `obj->probeOffset` into world space first.
  *
  * `FindFirstGroundHit`'s own `out` argument is a pointer into the MIDDLE of a
  * caller-owned record - confirmed because the SAME physical stack words
@@ -1319,9 +1319,9 @@ steered:
  * @note Size: 0x6C8
  * @note Match: 100%
  *
- * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
+ * The trajectory-follow movement state used past frame 0xD8 (extra->animTime), the
  * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
- * by the movement kind in obj->0x78). Past the threshold it re-seeks the
+ * by the movement kind in extra->modelKind). Past the threshold it re-seeks the
  * track cursor on the first frame, walks the track one step, turns the
  * heading onto the motion, hands off to event 0xC from 0xE9 on,
  * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result 5 starts
@@ -2455,18 +2455,18 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
  * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
  * UpdateSwingRotationMovementState/UpdateYWindowMovementState). Shares UpdateSwingRotationMovementState's own entry dispatch
  * shape (bit 0x80000000 forwards to UpdateSwingTrajectoryMovementState or UpdateSwingRotationMovementState; bit
- * 0x800 clears and re-derives a fixed local frame from `self->0x5c` via
+ * 0x800 clears and re-derives a fixed local frame from `actor->rot[2]` via
  * a Gekko cross-product against `g_unitAxes`'s row, then tries
  * FindGroundReachFraction/FindSteppableNodeAhead against the shared `g_frogKindMovementParams` per-segment
  * table) and its own tail (fixed-axis cross-product/rotation, then the
  * standard collision-dispatch block).
  *
- * The middle section blends `self`'s cached Y toward `obj->0x9c` (a
- * target), scaled by `obj->0xa4*obj->0x10` when clamped by
+ * The middle section blends `self`'s cached Y toward `extra->rootPos.z` (a
+ * target), scaled by `extra->rootDelta.y*extra->unk10` when clamped by
  * `1e-07f`, classifies the blended position against the movement
  * band (FindFirstGroundHit, out of scope) twice (once to decide whether to
  * spawn a trail-marker record when the actor is moving the "wrong way"
- * relative to `obj->0xa8`'s sign, matching UpdateBounceTrajectoryMovementState's own
+ * relative to `extra->rootDelta.z`'s sign, matching UpdateBounceTrajectoryMovementState's own
  * spawn block; once more - only when NOT spawning - to nudge the
  * blended Y toward one of 3 band-boundary candidates before committing
  * it and calling StepRootMotionOnGround), then runs the same normalized-delta /
@@ -2733,17 +2733,17 @@ steered:
  * cross-product/tail-dispatch block verbatim (the `else` branch below),
  * and UpdateBounceTrajectoryMovementState's own trail-marker-spawn block verbatim (the `if`
  * branch), but gates between them on the ACTOR'S OWN cached Y position
- * vs a window (`self->0x3c` vs `self->0x3c+self->0x24`) rather than a
+ * vs a window (`actor->pos.y` vs `actor->pos.y+actor->extentMin.y`) rather than a
  * trajectory-array cursor - this variant has no trajectory array at all.
  *
- * On entry, if `obj->0x0` bit 0x100000 is set, clears it and derives a
- * fixed local frame from `self->0x5c` (NormalizeVec3Into + a Gekko paired-
+ * On entry, if `obj->flags` bit 0x100000 is set, clears it and derives a
+ * fixed local frame from `actor->rot[2]` (NormalizeVec3Into + a Gekko paired-
  * single cross-product against `g_unitAxes`'s row) into `self->0x44/
  * 0x48` and `self->0x50/0x54/0x58`. Ticks the anim clock, integrates
  * `self`'s own position by its cached velocity (`self->0xac...`
  * scaled by `dt`), then classifies the new Y against the movement band
  * (FindFirstGroundHit, out of scope) to pick a boundary. If that boundary
- * exceeds `self->0x3c+self->0x24`, spawns a fade-out trail-marker
+ * exceeds `actor->pos.y+actor->extentMin.y`, spawns a fade-out trail-marker
  * record (same shape as UpdateBounceTrajectoryMovementState's own); otherwise
  * normalizes the self-to-obj delta, mirrors it (negated if pointing
  * the "wrong way") into `obj->0xf8...`, and runs the same fixed-axis
@@ -2862,26 +2862,26 @@ steered:
  * exact collision-dispatch tail verbatim.
  *
  * Unlike the trajectory-follower siblings, this variant doesn't walk a
- * waypoint array: on entry, if `obj->0x0` bit 0x80000000 is set,
+ * waypoint array: on entry, if `obj->flags` bit 0x80000000 is set,
  * forwards to UpdateSwingTrajectoryMovementState (bit 0x1000 also set) or fires a
  * PlaySfxAtPositionB event (index 0x152/0x153 based on
- * `obj->0x78==4`) and falls through. If bit 0x800 is set, clears it and
+ * `obj->modelKind==4`) and falls through. If bit 0x800 is set, clears it and
  * tries FindGroundReachFraction then FindSteppableNodeAhead (both passed a per-segment
  * threshold from the shared `g_frogKindMovementParams` table, indexed by
- * `obj->0x78`), forwarding to UpdateSwingTrajectoryMovementState on success; otherwise resets
- * `obj->0x46` (a sub-phase byte) and `obj->0xC4` (from one of 2 level-
+ * `obj->modelKind`), forwarding to UpdateSwingTrajectoryMovementState on success; otherwise resets
+ * `obj->unk46` (a sub-phase byte) and `obj->animSpeed` (from one of 2 level-
  * state-gated constants). Then ticks the anim clock and calls
  * StepRootMotionOnGround (its return latched for later), normalizes the
  * self-to-obj delta and mirrors it into `obj->0xf8.../0x100...`
- * (negated if it and `obj->0xa4` both point the "wrong way" against
- * `self->0x5c...`, a fixed heading vector). Runs `obj->0x46`'s own
+ * (negated if it and `obj->rootDelta.y` both point the "wrong way" against
+ * `self->0x5c...`, a fixed heading vector). Runs `obj->unk46`'s own
  * 2-stage swing-duration state machine (gated by
- * `g_frogKindMovementParams[obj->0x78].0xC/0xE`), and while `obj->0x47`'s swing
+ * `g_frogKindMovementParams[obj->modelKind].0xC/0xE`), and while `obj->unk47`'s swing
  * counter is running, applies a scaled position nudge (segment
  * midpoint blended via FindFirstGroundHit's band classification) then
  * SpawnSpark. If StepRootMotionOnGround returned 0, computes a fixed-axis
  * (`g_unitAxes` row) cross-product/rotation step identical in shape
- * to UpdateLaunchTrajectoryMovementState's own GetAttachPointPositions-derived one, applied to `self->0x44`
+ * to UpdateLaunchTrajectoryMovementState's own GetAttachPointPositions-derived one, applied to `actor->rot`
  * when the dot product clears `0.9961947f`.
  *
  */
@@ -3246,7 +3246,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
  * (slot + 0x84, mirrored to slot + 0x7B once the sound plays) and points the
  * surface texture at the matching frame. Each frame it follows the ground
  * (RefineActorGroundY); when that finds nothing it launches the trail marker from the
- * actor's own record (event 0xD), and after the state timer (obj->0x10)
+ * actor's own record (event 0xD), and after the state timer (extra->unk10)
  * passes 1.0f it hands off to event 4.
  */
 void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
@@ -3440,17 +3440,17 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
  * flag 0x10) and squares up rot[0] and rot[2] against the Y axis instead.
  *
  * Then, if the hit node FindFirstGroundHit found has its own 0x1000 flag set
- * and the companion object's own linked node (`obj->0x118`) doesn't
+ * and the companion object's own linked node (`obj->preset`) doesn't
  * already have flag 0x2 set (and the level isn't in the final-hole
  * "sunk" dispatch state), either bumps the "no-progress" shot counter
- * (`obj->0x7e`) toward a give-up bailout (event 0xe, once it exceeds
+ * (`obj->markerTime`) toward a give-up bailout (event 0xe, once it exceeds
  * 4) or fires 2 hazard marker callbacks plus a fade-out trail-marker
  * re-aim (`StartSparkleBurst`/`GetStickWorldDirection`, falling back to a fixed-angle
  * `RotYToMtx44`/`RotatePoint` re-aim when that fails) before
  * re-deriving a swing-duration bound (FindFirstGroundHit's 2nd, differently-
  * shaped call, same case-1/2/3/default bound select as
  * UpdateYWindowMovementState's own sibling block) and spawning
- * a splash/impact hit-reaction node into `obj->0x110` (CalcProjectileSpeed
+ * a splash/impact hit-reaction node into `obj->sweep` (CalcProjectileSpeed
  * duration, SimulateProjectileLanding probe, CollectSweepHits spawn, SetMovementPose event
  * 0xB, InitRumbleChannelPattern) - same shared shape as
  * UpdateGroundProbeMovementState's own sibling block. Returns 2.
@@ -3821,7 +3821,7 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
  * @note Match: 100%
  *
  * The movement state that follows the trajectory while the frame counter
- * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
+ * (obj->animTime) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
  * Past the threshold: on the first frame (flag 0x800) it re-seeks the track
  * cursor to the nearest node at or below the actor's height and plays the
  * entry sound for the current course mode; then it walks the track one step
@@ -4277,19 +4277,19 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
  * shares their exact collision-dispatch tail verbatim.
  *
- * On entry, if `obj->0x0` bit 0x800 is set, clears bits 0x4810 and
+ * On entry, if `obj->flags` bit 0x800 is set, clears bits 0x4810 and
  * fires StartSceneViewFollow(g_scene->0xC, self, 0). Ticks the anim clock
  * (AdvanceAnimTimerAndEvaluate), then scales `obj->0x2C...` (a velocity-shaped vec3) by
  * `2.0f * dt` into a scratch (`velAccum`, NOT written back to
- * `obj->0x2C` yet). If bit 0x2000 isn't set, computes the midpoint of
+ * `obj->moveVelocity` yet). If bit 0x2000 isn't set, computes the midpoint of
  * the current track node into `obj->0x104...` and rotates it to world
  * space. Pushes a sphere moving by `velAccum` from `posAccum =
  * obj->0x104... + self->0x38...` out of the ground octree twice
- * (PushSphereOutOfOctree, radius `obj->0x108`, then `obj->0x80`), each
+ * (PushSphereOutOfOctree, radius `obj->probeOffset.y`, then `obj->modelScale`), each
  * hit adding the push to `velAccum` and subtracting the radius from its Y. Recomputes
  * `posAccum = self->0x38... + velAccum`, then integrates the walker's
  * acceleration into its velocity (`moveVelocity += moveAccel * (2.0f*dt) /
- * obj->0x18`) - and if `obj->0x0` bit 0x100 is set (left over from a prior
+ * obj->scale`) - and if `obj->flags` bit 0x100 is set (left over from a prior
  * frame's reflection below), damps it by `g_groundMoveDamping`.
  *
  * Resets a second accumulator to 0 and, if the pool-node list is
@@ -4299,13 +4299,13 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
  * advancing `posAccum` to the hit position. Looks up the final ground
  * node via FindNearestNodeAndCacheResult: if found, adopts `posAccum` as `self`'s new
  * position, computes a plane-intersection duration from the node's own
- * plane equation, and (if it beats `self->0x3C`) adopts the node as
+ * plane equation, and (if it beats `actor->pos.y`) adopts the node as
  * `self`'s new ground normal (`self->0x50...`) and dots
- * `{0,-9.81f*obj->0x18,0}` against the normal; a dot whose
+ * `{0,-9.81f*obj->scale,0}` against the normal; a dot whose
  * magnitude clears `1e-07f` projects a purely-vertical
  * reference vector onto the ground plane into `obj->0x6C.../0x74`,
- * scaling `obj->0x70` by `0.5f` if still positive, and sets
- * `obj->0x0` bit 0x100 (the gravity and its rejected part reuse the
+ * scaling `obj->moveAccel.y` by `0.5f` if still positive, and sets
+ * `obj->flags` bit 0x100 (the gravity and its rejected part reuse the
  * posAccum and velAccum locals). On ground of class 0x400 a walker whose
  * XZ acceleration and velocity have both died out (or ground marked 0x7F)
  * abandons ground movement; otherwise with bit 0x100 set it hops off the
@@ -4498,12 +4498,12 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
- * `extra->0x7A` to one of ~30 movement-state
+ * `extra->pose` to one of ~30 movement-state
  * handlers, including the siblings UpdateBounceTrajectoryMovementState/
  * UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingTrajectoryMovementState/
  * UpdateGroundProbeMovementState/UpdateHoleCompletionMovementState.
  *
- * On entry, if `extra->0x0` bit 0x80 is set, forwards to RestoreActorSnapshot
+ * On entry, if `extra->flags` bit 0x80 is set, forwards to RestoreActorSnapshot
  * (either with `AllocSnapshotRingSlot()`'s own non-null return as the first arg,
  * or `g_levelData+0x7C0` as a fallback) and, if the level's own course-
  * state (`g_levelData->0x298`) isn't flagged done (bit 0x20000000),
@@ -4512,23 +4512,23 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
  * course-state's own 0x50/0x54/0x58 and 0x44/0x48 fields, then returns
  * immediately (never reaching the switch below).
  *
- * Otherwise, dispatches on `extra->0x7A`. Cases 0/4 tick the anim clock
+ * Otherwise, dispatches on `extra->pose`. Cases 0/4 tick the anim clock
  * and reset a pending "reduce accuracy" flag. Cases 16 and 5 each
  * independently re-derive the same "advance to next trajectory node,
- * cross-product-rotate `self->0x44` if the delta clears a threshold,
+ * cross-product-rotate `actor->rot` if the delta clears a threshold,
  * then dispatch on ProbePathGroundAhead's own classification" shape (real
  * retail duplication, not shared here either). Case 33 blends `self`'s
  * position toward a fixed target using `self->0x50/0x58`/`self->0x5C/
  * 0x64` weights, then runs the exact same collision-dispatch tail as
  * UpdateSwingRotationMovementState's own ending. After the switch, if the level has a
  * hazard sound slot (`g_resolvedCourseHandle.hazardSoundSlot`) and the state is one of
- * 0x11/0x13/0x18/0x1E, accumulates dt into `extra->0x11C` and fires
- * `StartKeroEvent` once it crosses a threshold; if `extra->0x7A>=7`, checks
+ * 0x11/0x13/0x18/0x1E, accumulates dt into `extra->stateTime` and fires
+ * `StartKeroEvent` once it crosses a threshold; if `extra->pose>=7`, checks
  * `ComputeXZDistance` against `kFloatEpsilon` for `AddPlayerSlotFloatDelta`;
  * if this actor owns the level's "active" slot, re-derives the same
  * course-state cross-product axes as the entry block and checks
  * `g_levelData->0x85F0` against several difficulty-scaled Y thresholds
- * to flag a sticky-error counter; finally releases `extra->0x120`'s pool
+ * to flag a sticky-error counter; finally releases `extra->sfxEmitter`'s pool
  * node once the state leaves 0x18/0x19.
  *
  */
@@ -4891,11 +4891,11 @@ static void TiltTowardUpright(Actor *actor) {
  * UpdateHoleCompletionMovementState, UpdateSwingTrajectoryMovementState all call it as
  * `RefineActorGroundY(actor, obj, pos, weight)`).
  *
- * If `obj->0x8` (a cached collision-node pointer) is set, runs
+ * If `obj->contact` (a cached collision-node pointer) is set, runs
  * TestVerticalProbeVsActor against `pos`; on a hit, blends
  * `pos->y` (Y) toward the probe's own found height by `weight` whenever
  * the gap exceeds `0.5f` in either direction, and returns 8. On
- * a miss, it clears `obj->0x8` and falls through into the same re-search
+ * a miss, it clears `obj->contact` and falls through into the same re-search
  * block used when no cached node exists at all.
  *
  * The re-search block calls FindNearestNodeAndStoreResult against
@@ -4907,12 +4907,12 @@ static void TiltTowardUpright(Actor *actor) {
  * each independently nudge the search distance (weighted toward either
  * a fixed constant, the probe's floor height, or a
  * per-actor `+0x24`/`+0x30`-derived threshold vs the probe's ceiling
- * height), caching an intermediate word into `obj->0x1C` (the same
+ * height), caching an intermediate word into `obj->groundNode` (the same
  * "hitTrack" slot AbandonGroundMovement's own doc comment also reads) on 2
  * of those 3 paths; code 3 is not a 4th independent rule - it branches
  * into code 2's or code 1's own shared code, picked by which of the 2
  * output fields is closer to `pos->y`. A final bias check (identical
- * shape to the `obj->0x8` path above) then adjusts `pos->y` toward the
+ * shape to the `obj->contact` path above) then adjusts `pos->y` toward the
  * resulting distance and returns a masked combination of the
  * search-found flag and FindSurfacesAboveAndBelow's own status bits.
  */
@@ -5219,7 +5219,7 @@ sel2_unrecognized: {
  * @note Match: 100%
  *
  * Ground/ledge-probe search helper - see ProbePathGroundAhead's own
- * comment for the signature derivation. `obj->0x110` owns the same
+ * comment for the signature derivation. `obj->sweep` owns the same
  * `track` descriptor documented across this cluster's siblings (`track->
  * 0x78` an indexed Vec3 array context passed to `GetIndexedElement`,
  * `track->0x7e` the current cursor, `track->0x80` its count, `track->0x94`
@@ -5235,11 +5235,11 @@ sel2_unrecognized: {
  * BuildNodeLocalToWorldMtx/RotatePoint` idiom as DispatchActorMovementState's
  * own case 33/UpdateTrajectoryFallbackSearchMovementState.c's sibling copies - independent
  * duplicate per the established branch-duplication pattern, reading the
- * model's first shape record, `link->recordTable[0]`), combines `obj->0x104` (the just-built
+ * model's first shape record, `link->recordTable[0]`), combines `obj->probeOffset` (the just-built
  * transformed Vec3) with `*pos` into a local Vec3, then probes each
  * of the sweep's contacts' nodes at that point
  * with `ProbeNodeGroundHeight`. A floor (1) or ceiling (2) hit moves `*pos` onto the
- * hit height less `obj->0x80` and returns a classification from the hit
+ * hit height less `obj->modelScale` and returns a classification from the hit
  * node's flags; anything else continues the loop; falling off the end
  * returns 0.
  *

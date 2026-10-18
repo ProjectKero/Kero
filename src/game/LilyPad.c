@@ -160,7 +160,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * Always (whether or not the above hit-apply ran): computes a
  * shrinking-oscillation rotation angle from 2 nested `SinPoly` calls and
  * builds a rotation matrix (`AxisAngleToMtx44`) around the axis cached
- * at `extra->0x28`, applying it to `actor->0x44` (a basis) into
+ * at `extra->0x28`, applying it to `actor->rot` (a basis) into
  * `extra->0x6c`, then marks `actor` ACTOR_FLAG_ROTATED. If
  * `extra->0x36` bit 0 is (still) set, additionally builds a
  * rotate-about-`actor`'s-own-position matrix (translate by `-self->pos`,

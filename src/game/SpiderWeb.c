@@ -70,7 +70,7 @@ void InitSpiderweb(Actor *actor, f32 radius, f32 launchPower) {
  * larger of the two (retail computes the angle-based one twice, reproduced
  * literally), forwards it and the angle to `ResetWalkerForLaunch`, clears the
  * attached-actor field, plays SFX 0x107, and dispatches event 4 or 5
- * depending on `sub->0x2c`'s own near/far flags (gated on `actor->0x10` bit
+ * depending on `sub->0x2c`'s own near/far flags (gated on `actor->flags` bit
  * 0x800000) before clearing those flags.
  *
  * `scaled` is built in place (`*=`) and `angle` is declared before the
