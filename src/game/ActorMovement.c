@@ -3882,6 +3882,13 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
  * numbering (retail packs the probes, matrices and vectors by size, with the
  * sampling position shared by the two lookahead probes).
  */
+static inline void *GetExtraData(Actor *arg0) {
+    return arg0->extraData;
+}
+
+/**
+ * @note Match: 99.56% (fuzzy) 89 (objcmp) 89 (rawdiff)
+ */
 void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *ground = obj->groundNode;
     s32 count = 0;
@@ -3892,30 +3899,26 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
     Vec total;
     Vec axis;
     AlignedMtx44 turn;
-
-    if (obj->flags & RENDER_SLOT_POSE_SET) {
-        obj->flags &= ~RENDER_SLOT_POSE_SET;
+    if (obj->flags & 0x00000800) {
+        obj->flags &= ~0x00000800;
         obj->stateTime = 0.0f;
     }
     AdvanceAnimTimerAndEvaluate(actor, dt);
     total.x = 0.0f;
     total.y = 0.0f;
     total.z = 0.0f;
-    if (ground != NULL) {
+    if (ground != 0) {
         MotionNodeState *link;
-
         holder = ground->extraData;
-        if (holder != NULL && holder->type == ACTOR_TYPE_MOTION && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
+        if (((holder != 0) && (holder->type == ACTOR_TYPE_MOTION)) && ((link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE)) {
             GroundProbe probe;
             s32 retried = 0;
-
             probe.node = ground;
             probe.pos = actor->pos;
-            while (TRUE) {
+            while (1) {
                 if (ProbeNodeGroundHeight(&probe) != 0) {
                     if (GetScrollSurfaceVelocity(ground, link, &probe.local, probe.faceIndex, &velocity) != 0) {
                         AlignedMtx44 mtx;
-
                         BuildNodeLocalToWorldMtx(mtx.m, ground);
                         RotatePoint(&total, &velocity, mtx.m);
                         RotatePoint(&probe.normal, &probe.normal, mtx.m);
@@ -3934,12 +3937,11 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                     break;
                 }
                 retried = 1;
-                if (FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == 1 && (holder = ground->extraData) != NULL
-                    && holder->type == ACTOR_TYPE_MOTION && ground != obj->groundNode && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
+                if (((((FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == 1) && ((holder = GetExtraData(ground)) != 0)) && (holder->type == ACTOR_TYPE_MOTION)) && (ground != obj->groundNode)) && ((link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE)) {
                     obj->groundNode = ground;
                     continue;
                 }
-                obj->groundNode = NULL;
+                obj->groundNode = 0;
                 break;
             }
         }
@@ -3963,7 +3965,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
             }
             SubVecXZ(&dir, &actor->pos, &obj->prevPos);
             if (NormalizeVec3(&dir) > 1e-07f) {
-                if (DotVec(&dir, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
+                if ((DotVec(&dir, &actor->rot[2]) < 0.0f) && (obj->rootDelta.y < 0.0f)) {
                     obj->unkF8.x = -dir.x;
                     obj->unkF8.y = -dir.y;
                     obj->unkF8.z = -dir.z;
@@ -3972,11 +3974,12 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                 }
             }
             RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
-            if (obj->sfxEmitter == NULL) {
+            if (obj->sfxEmitter == 0) {
                 switch (GetCoursePlanetIndex()) {
                 case 2:
                     obj->sfxEmitter = SpawnSfxEmitterActor(0x10A, actor, 120.0f);
                     break;
+
                 case 3:
                     obj->sfxEmitter = SpawnSfxEmitterActor(0xEE, actor, 120.0f);
                     break;
@@ -3985,13 +3988,13 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
             return;
         }
     }
-    obj->groundNode = NULL;
+    obj->groundNode = 0;
     JitterHeading(obj, 0.0f);
     if (!LaunchLedgeMarker(actor, obj, -1.0471976f, 1.0f, 2.0f)) {
         AbandonGroundMovement(actor, obj);
-        if (obj->sfxEmitter != NULL) {
+        if (obj->sfxEmitter != 0) {
             ReleaseActor(actor->poolBackLink, obj->sfxEmitter);
-            obj->sfxEmitter = NULL;
+            obj->sfxEmitter = 0;
         }
     }
 }
