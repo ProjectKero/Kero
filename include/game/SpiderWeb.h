@@ -7,7 +7,7 @@
 #include "game/SpiderwebExtraData.h"
 
 s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos);
-void TickSpiderWeb(void *a, Actor *b);
-s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub);
+void TickSpiderWeb(void *scene, Actor *self);
+s32 TickSpiderWebLaunch(void *scene, Actor *self, SpiderwebExtraData *sub);
 
 #endif

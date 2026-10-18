@@ -130,11 +130,11 @@ Actor *InitChomp(Actor *ctx) {
  * merged OpSetChompLaunch half, which forwards 3 raw
  * stack values plus a trailing float.
  */
-void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
+void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
     ChompExtraData *extraData = ((Actor *) actor)->extraData;
-    extraData->launchYaw = a;
-    extraData->yawSpread = b;
-    extraData->maxSpeed = c;
+    extraData->launchYaw = launchYaw;
+    extraData->yawSpread = yawSpread;
+    extraData->maxSpeed = maxSpeed;
 }
 
 /**
@@ -323,13 +323,13 @@ void TickChomp(Scene *scene, Actor *actor) {
  * Allocates a motion node (`AllocActor(ACTOR_TYPE_MOTION, a, -1)`), sets its
  * extraData's own `kind` field to 0x1A, zeroes its own kind-0x1A data
  * (embedded at extraData+0x10, 0x48 bytes), then stores `callback` into that
- * data's own +0x24 field. Also mutates `a` itself: replaces the low 6
- * bits of `a`'s own +0x1B byte with 7, sets bit 0x80000000 of `a`'s own
+ * data's own +0x24 field. Also mutates `actor` itself: replaces the low 6
+ * bits of `actor`'s own +0x1B byte with 7, sets bit 0x80000000 of `actor`'s own
  * +0x10 flags word, and stores extraData+0x10 (the callback block of the new
- * motion node) into `a`'s own +0x74 field. Returns the new actor.
+ * motion node) into `actor`'s own +0x74 field. Returns the new actor.
  */
-Actor *AttachActorEffect(Actor *a, void *callback) {
-    Actor *obj = AllocActor(ACTOR_TYPE_MOTION, a, -1);
+Actor *AttachActorEffect(Actor *actor, void *callback) {
+    Actor *obj = AllocActor(ACTOR_TYPE_MOTION, actor, -1);
     MotionNodeState *sub = (MotionNodeState *) obj->extraData;
     MotionCallback *extra = &sub->u.call;
 
@@ -337,8 +337,8 @@ Actor *AttachActorEffect(Actor *a, void *callback) {
     memset(extra, 0, 0x48);
     extra->callback = (MotionCallbackFn) callback;
 
-    a->unk1B_lo = 7;
-    a->flags |= 0x80000000;
-    a->extraData = extra;
+    actor->unk1B_lo = 7;
+    actor->flags |= 0x80000000;
+    actor->extraData = extra;
     return obj;
 }

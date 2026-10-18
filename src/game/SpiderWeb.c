@@ -24,14 +24,14 @@
  * @note Size: 0x40
  * @note Match: 100%
  *
- * `b`/`c` feed InitActorCollisionShapeAndLevelExitCallback's real
+ * `radius`/`launchPower` feed InitActorCollisionShapeAndLevelExitCallback's real
  * collision-scale/polynomial logic there, not dead. `actor->subtype` is
  * the same byte ActorTree zero-initializes and
  * ForwardActorFields0x16And0x17/ForwardSwapActorField0x17.c
  * read/write; `extraData` is the actor's extra-data record.
  */
-void InitSpiderweb(Actor *actor, f32 b, f32 c) {
-    InitActorCollisionShapeAndLevelExitCallback(actor, b, c);
+void InitSpiderweb(Actor *actor, f32 radius, f32 launchPower) {
+    InitActorCollisionShapeAndLevelExitCallback(actor, radius, launchPower);
     actor->subtype = 0x13;
     ((SpiderwebExtraData *) actor->extraData)->state = 4;
 }
@@ -57,7 +57,7 @@ void InitSpiderweb(Actor *actor, f32 b, f32 c) {
  * same `SetSpiderwebSpokeDepth` ring press game/
  * TickSpiderWeb's own state 2 uses. If the record has an attached
  * actor, blends its own position via `GetShapeVertexHeight` (same as state 2);
- * otherwise integrates `sub->0x24` and sets a flag bit on `b` once it
+ * otherwise integrates `sub->0x24` and sets a flag bit on `self` once it
  * crosses 0.5. Then, if there IS an attached actor and the scaled
  * launch value is positive: copies the attached actor's own extraData
  * direction (`+0xf8`) into its `+0x110` sub-object's `+0x24` and
@@ -70,23 +70,23 @@ void InitSpiderweb(Actor *actor, f32 b, f32 c) {
  * larger of the two (retail computes the angle-based one twice, reproduced
  * literally), forwards it and the angle to `ResetWalkerForLaunch`, clears the
  * attached-actor field, plays SFX 0x107, and dispatches event 4 or 5
- * depending on `sub->0x2c`'s own near/far flags (gated on `b->0x10` bit
+ * depending on `sub->0x2c`'s own near/far flags (gated on `self->0x10` bit
  * 0x800000) before clearing those flags.
  *
  * `scaled` is built in place (`*=`) and `angle` is declared before the
  * speeds: both pick retail's float registers.
  */
-s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
+s32 TickSpiderWebLaunch(void *scene, Actor *self, SpiderwebExtraData *sub) {
     f32 remaining;
 
-    sub->timer += ((Scene *) a)->frameDt;
+    sub->timer += ((Scene *) scene)->frameDt;
     remaining = 2.0f - sub->timer;
 
     if (remaining < 0.0f) {
         sub->timer = 0.0f;
         sub->amplitude = 0.0f;
-        if (b->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, b->eventIndex, b, 6);
+        if (self->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, self->eventIndex, self, 6);
         }
         sub->state = 4;
         return 1;
@@ -104,21 +104,21 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
         cosVal = CosPoly(sub->timer * sqrtRatio);
         scaled = sub->amplitude * cosVal;
         scaled *= remaining;
-        tableEntry = g_scene->shapeTable->entries[b->shapeIndex].shape;
+        tableEntry = g_scene->shapeTable->entries[self->shapeIndex].shape;
 
         SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, scaled);
 
         attached = sub->holder;
         if (attached != NULL) {
-            f32 blended = GetShapeVertexHeight(b, sub->spoke);
+            f32 blended = GetShapeVertexHeight(self, sub->spoke);
 
-            blended = b->scale.y * blended + b->pos.y;
+            blended = self->scale.y * blended + self->pos.y;
             attached->pos.y = blended;
             sub->holderPos.y = attached->pos.y;
-        } else if (!(b->flags & ACTOR_FLAG_SOLID)) {
-            sub->idleTimer += ((Scene *) a)->frameDt;
+        } else if (!(self->flags & ACTOR_FLAG_SOLID)) {
+            sub->idleTimer += ((Scene *) scene)->frameDt;
             if (sub->idleTimer >= 0.5f) {
-                b->flags |= ACTOR_FLAG_SOLID;
+                self->flags |= ACTOR_FLAG_SOLID;
             }
         }
 
@@ -148,13 +148,13 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
 
             ResetWalkerForLaunch((Actor *) attached, 0, speed2, angle);
             sub->holder = NULL;
-            PlaySfxAtPositionB(0x107, &b->pos, 60.0f);
+            PlaySfxAtPositionB(0x107, &self->pos, 60.0f);
 
-            if (b->flags & ACTOR_FLAG_HAS_EVENT) {
+            if (self->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (sub->sides & 1) {
-                    StartKeroEvent(g_scene->vm, b->eventIndex, b, 4);
+                    StartKeroEvent(g_scene->vm, self->eventIndex, self, 4);
                 } else if (sub->sides & 2) {
-                    StartKeroEvent(g_scene->vm, b->eventIndex, b, 5);
+                    StartKeroEvent(g_scene->vm, self->eventIndex, self, 5);
                 }
             }
             sub->sides &= ~3;
@@ -174,9 +174,9 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
  * frog with it, then runs event 3; 3 launches (TickSpiderWebLaunch); 4 puts
  * the web back to rest. A frog held off-centre wobbles while it is held.
  */
-void TickSpiderWeb(void *a, Actor *b) {
+void TickSpiderWeb(void *scene, Actor *self) {
     Actor *attached;
-    SpiderwebExtraData *sub = b->extraData;
+    SpiderwebExtraData *sub = self->extraData;
     u16 phase = sub->state;
 
     attached = sub->holder;
@@ -185,7 +185,7 @@ void TickSpiderWeb(void *a, Actor *b) {
     case 0:
         break;
     case 1:
-        sub->timer += ((Scene *) a)->frameDt;
+        sub->timer += ((Scene *) scene)->frameDt;
         if (sub->sides & 2) {
             sub->timer = 0.0f;
             sub->state = 2;
@@ -199,13 +199,13 @@ void TickSpiderWeb(void *a, Actor *b) {
         void *tableEntry;
         f32 blended;
 
-        sub->timer += ((Scene *) a)->frameDt;
+        sub->timer += ((Scene *) scene)->frameDt;
         cosVal = CosPoly(sub->timer / 0.8f);
-        tableEntry = g_scene->shapeTable->entries[b->shapeIndex].shape;
+        tableEntry = g_scene->shapeTable->entries[self->shapeIndex].shape;
 
         SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, sub->depth * cosVal);
-        blended = GetShapeVertexHeight(b, sub->spoke);
-        blended = b->scale.y * blended + b->pos.y;
+        blended = GetShapeVertexHeight(self, sub->spoke);
+        blended = self->scale.y * blended + self->pos.y;
         attached->pos.y = blended;
         sub->holderPos.y = attached->pos.y;
 
@@ -213,27 +213,27 @@ void TickSpiderWeb(void *a, Actor *b) {
             sub->timer = 0.0f;
             sub->amplitude = sub->depth;
             sub->state = 3;
-            if (b->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, b->eventIndex, b, 3);
+            if (self->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartKeroEvent(g_scene->vm, self->eventIndex, self, 3);
             }
         }
         break;
     }
     case 3:
-        TickSpiderWebLaunch(a, b, sub);
+        TickSpiderWebLaunch(scene, self, sub);
         break;
     case 4:
         sub->timer = 0.0f;
-        b->shapeIndex = g_ringShapeIndex;
+        self->shapeIndex = g_ringShapeIndex;
         sub->state = 0;
-        b->shapeIndex = g_ringShapeIndex;
+        self->shapeIndex = g_ringShapeIndex;
         break;
     }
 
     if (attached != NULL && (sub->sides & 2)) {
-        attached->pos.x = sub->holderPos.x + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
-        attached->pos.y = sub->holderPos.y + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
-        attached->pos.z = sub->holderPos.z + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
+        attached->pos.x = sub->holderPos.x + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);
+        attached->pos.y = sub->holderPos.y + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);
+        attached->pos.z = sub->holderPos.z + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);
     }
 }
 

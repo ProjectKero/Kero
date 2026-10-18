@@ -113,9 +113,9 @@ typedef struct MessageStringTable {
 
 extern MessageStringTable g_sysMessageStringTable;
 
-FontAtlasContext *GetFontAtlas(s32 a);
+FontAtlasContext *GetFontAtlas(s32 atlas);
 
-FontAtlasContext *SetFontAtlas(s32 a);
+FontAtlasContext *SetFontAtlas(s32 atlas);
 
 void ResetFontAtlases(void);
 

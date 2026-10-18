@@ -3490,21 +3490,21 @@ void OpGetRenderSlotModelKind(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0xB0
  * @note Match: 100%
  *
- * Collects Bottle Cap `a`: if its bottleCaps bit is clear, sets it, raises
+ * Collects Bottle Cap `capIndex`: if its bottleCaps bit is clear, sets it, raises
  * bottleCapNotice (the world hub's "New BottleCap!" popup) and counts it in
  * bottleCapCount, up to 30, calling SetUnlockFlag(1), (4) and (6) once the
  * count reaches 10, 20 and 30.
  */
-void UnlockBottleCap(s32 a) {
+void UnlockBottleCap(s32 capIndex) {
     s32 mask;
     {
-        u8 byteVal = g_currentSaveSlot->bottleCaps[a >> 3];
-        mask = BIT_ARRAY_MASK(a);
+        u8 byteVal = g_currentSaveSlot->bottleCaps[capIndex >> 3];
+        mask = BIT_ARRAY_MASK(capIndex);
 
         if (byteVal & mask) {
             return;
         }
-        g_currentSaveSlot->bottleCaps[a >> 3] |= mask;
+        g_currentSaveSlot->bottleCaps[capIndex >> 3] |= mask;
     }
 
     g_currentSaveSlot->bottleCapNotice = 1;

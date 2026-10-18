@@ -313,13 +313,13 @@ void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Stops `a`'s motion-node fade (mode 0) and disables the actor
+ * Stops `actor`'s motion-node fade (mode 0) and disables the actor
  * (ACTOR_FLAG_DISABLED).
  */
-void StopFadeAndDisable(Actor *a) {
-    MotionNodeState *extraData = a->extraData;
+void StopFadeAndDisable(Actor *actor) {
+    MotionNodeState *extraData = actor->extraData;
     extraData->u.fade.mode = 0;
-    a->flags |= ACTOR_FLAG_DISABLED;
+    actor->flags |= ACTOR_FLAG_DISABLED;
 }
 
 /**

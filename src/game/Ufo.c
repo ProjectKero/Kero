@@ -631,13 +631,13 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
  * @note Size: 0x80
  * @note Match: 100%
  *
- * Picks one of `a`'s own +0x74 sub-object's +0x30/+0x34 fields (+0x30
+ * Picks one of `actor`'s own +0x74 sub-object's +0x30/+0x34 fields (+0x30
  * if its own +0x25 byte is 0 or 1, else +0x34) and writes it into the
  * current drawItemList's own +0x18 field, then calls SetDrawItemList(NULL)
  * followed by SetDrawItemList(drawItemList). Always returns 1.
  */
-BOOL ApplyUfoBeamColor(Actor *a, void *item) {
-    UfoBeamExtraData *sub = a->extraData;
+BOOL ApplyUfoBeamColor(Actor *actor, void *item) {
+    UfoBeamExtraData *sub = actor->extraData;
     DrawItemList *list = g_renderState.drawItemList;
     u8 kind = sub->unk25;
 

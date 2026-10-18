@@ -8,6 +8,6 @@
 void SetCornerShotSpread(f32 value);
 void SetCornerShotField4(f32 value);
 void UpdateSceneViewIdle16(SceneView *view, f32 dt);
-void SetSceneViewLookAt(SceneView *view, s32 b, s32 c, Vec *v1, Vec *v2);
+void SetSceneViewLookAt(SceneView *view, s32 unused1, s32 unused2, Vec *v1, Vec *v2);
 
 #endif

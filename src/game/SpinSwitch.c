@@ -35,25 +35,25 @@ SpinSwitchConfig g_spinSwitchConfig;
  * @note Size: 0x200
  * @note Match: 100%
  *
- * `a` is a dead parameter, never read. `b`/`c` are raw `g_actorTable[]`-
- * table actor handles; `d` is a float. Wires up a linked pair of actors
- * `b`/`c` and spawns 2 child "marker" actors off them, all via the same
+ * `unused` is a dead parameter, never read. `parent`/`partner` are raw `g_actorTable[]`-
+ * table actor handles; `unk88` is a float. Wires up a linked pair of actors
+ * `parent`/`partner` and spawns 2 child "marker" actors off them, all via the same
  * `actor+0x74` extra-data idiom used throughout this cluster:
  *  - Dispatches InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_SPIN_SWITCH) and InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_SPIN_SWITCH_BASE).
  *  - `extraData = b`'s own +0x74 extra-data pointer. Clears its +0x20
  *    byte and +0x22 halfword, copies a 3x3-matrix-shaped block of 9
- *    floats from `b`+0x44..+0x64 into `extraData`+0x30..+0x50, plus one
- *    more float from `b`+0x3c into `extraData`+0x2c, and stores `c` and
- *    `d` into `extraData`+0x84/+0x88.
- *  - Links `c`'s own field 0 to `b` (`*(s32*)c = b`), and installs the
+ *    floats from `parent`+0x44..+0x64 into `extraData`+0x30..+0x50, plus one
+ *    more float from `parent`+0x3c into `extraData`+0x2c, and stores `partner` and
+ *    `unk88` into `extraData`+0x84/+0x88.
+ *  - Links `partner`'s own field 0 to `parent` (`*(s32*)c = b`), and installs the
  *    per-actor "bind texture from nested extra-data field 0x32" pointer
  *    (BindTextureFromNestedActorExtraDataField0x32) into each
  *    actor's own +0x78 callback slot - the `_2` (double-indirection)
- *    variant on `b`, the plain `_1` variant on `c` - then ORs 0x20 into
+ *    variant on `parent`, the plain `_1` variant on `partner` - then ORs 0x20 into
  *    each actor's own +0x10 flag word.
  *  - Allocates 2 new motion node via AllocMotionActor (one parented
- *    to `b`, one to `c`), runs each through AddTextureKeyframe, and configures
- *    each via 2 (for the `b`-child) or 3 (for the `c`-child)
+ *    to `parent`, one to `partner`), runs each through AddTextureKeyframe, and configures
+ *    each via 2 (for the `parent`-child) or 3 (for the `partner`-child)
  *    AppendTextureKeyframe(actor, kind, scale, 0) calls whose `kind`/`scale` args
  *    come from g_spinSwitchConfig (each actor's shapeIndex, with the shared
  *    scale - unscaled for the first of each pair, times 2.0/3.0 for
@@ -61,61 +61,61 @@ SpinSwitchConfig g_spinSwitchConfig;
  *    pointers are stored into `extraData`+0x90/+0x94, then each is
  *    re-read straight back out of those same fields and passed to
  *    SetTextureKeyframeFlags(actor, 1).
- *  - Returns `b` (unused by both real callers).
+ *  - Returns `parent` (unused by both real callers).
  */
-Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
+Actor *LinkActorPair(Actor *unused, Actor *parent, Actor *partner, f32 unk88) {
     SpinSwitchExtraData *extraData;
     Actor *newActor1;
 
-    InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_SPIN_SWITCH);
-    extraData = b->extraData;
-    InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_SPIN_SWITCH_BASE);
+    InitCtxSubtypeAndAllocExtraData(parent, ACTOR_CODE_SPIN_SWITCH);
+    extraData = parent->extraData;
+    InitCtxSubtypeAndAllocExtraData(partner, ACTOR_CODE_SPIN_SWITCH_BASE);
 
-    c->parent = b;
+    partner->parent = parent;
 
     extraData->state = 0;
     extraData->flags = 0;
 
-    extraData->basis[0].x = b->rot[0].x;
-    extraData->basis[0].y = b->rot[0].y;
-    extraData->basis[0].z = b->rot[0].z;
-    extraData->basis[1].x = b->rot[1].x;
-    extraData->basis[1].y = b->rot[1].y;
-    extraData->basis[1].z = b->rot[1].z;
-    extraData->basis[2].x = b->rot[2].x;
-    extraData->basis[2].y = b->rot[2].y;
-    extraData->basis[2].z = b->rot[2].z;
-    extraData->unk2C = b->pos.y;
+    extraData->basis[0].x = parent->rot[0].x;
+    extraData->basis[0].y = parent->rot[0].y;
+    extraData->basis[0].z = parent->rot[0].z;
+    extraData->basis[1].x = parent->rot[1].x;
+    extraData->basis[1].y = parent->rot[1].y;
+    extraData->basis[1].z = parent->rot[1].z;
+    extraData->basis[2].x = parent->rot[2].x;
+    extraData->basis[2].y = parent->rot[2].y;
+    extraData->basis[2].z = parent->rot[2].z;
+    extraData->unk2C = parent->pos.y;
 
-    extraData->partner = c;
-    extraData->unk88 = d;
+    extraData->partner = partner;
+    extraData->unk88 = unk88;
 
-    b->callback = BindSpinSwitchKeyframeTextureViaLink;
-    c->callback = BindSpinSwitchKeyframeTexture;
+    parent->callback = BindSpinSwitchKeyframeTextureViaLink;
+    partner->callback = BindSpinSwitchKeyframeTexture;
 
-    b->flags |= 0x20;
-    c->flags |= 0x20;
+    parent->flags |= 0x20;
+    partner->flags |= 0x20;
 
-    newActor1 = AllocMotionActor(b, 0x11, 0);
+    newActor1 = AllocMotionActor(parent, 0x11, 0);
     AddTextureKeyframe(newActor1);
     AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[0]->shapeIndex, g_spinSwitchConfig.scale, 0);
     AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[1]->shapeIndex,
                 2.0f * g_spinSwitchConfig.scale, 0);
     extraData->markerB = newActor1;
 
-    c = AllocMotionActor(c, 0x11, 0);
-    AddTextureKeyframe(c);
-    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[2]->shapeIndex, g_spinSwitchConfig.scale, 0);
-    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[3]->shapeIndex,
+    partner = AllocMotionActor(partner, 0x11, 0);
+    AddTextureKeyframe(partner);
+    AppendTextureKeyframe(partner, g_spinSwitchConfig.actors[2]->shapeIndex, g_spinSwitchConfig.scale, 0);
+    AppendTextureKeyframe(partner, g_spinSwitchConfig.actors[3]->shapeIndex,
                 2.0f * g_spinSwitchConfig.scale, 0);
-    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[4]->shapeIndex,
+    AppendTextureKeyframe(partner, g_spinSwitchConfig.actors[4]->shapeIndex,
                 3.0f * g_spinSwitchConfig.scale, 0);
-    extraData->markerC = c;
+    extraData->markerC = partner;
 
     SetTextureKeyframeFlags(extraData->markerB, 1);
     SetTextureKeyframeFlags(extraData->markerC, 1);
 
-    return b;
+    return parent;
 }
 
 /**

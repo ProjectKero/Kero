@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void TickFrozo(void *a, Actor *self);
-s32 TickFrozoSwing(void *a, Actor *self, void *extra);
+void TickFrozo(void *scene, Actor *self);
+s32 TickFrozoSwing(void *scene, Actor *self, void *extra);
 
 #endif

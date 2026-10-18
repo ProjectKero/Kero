@@ -56,13 +56,13 @@ Actor *g_gimmickModelActors[18];
  * ctx->extentMinY (0x24) to the negated y-vs-nearest-node facing delta.
  *
  */
-void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
+void InitMysterySpaceNoDecal(Actor *ctx, f32 radius) {
     MysterySpaceExtraData *extra;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_MYSTERY_SPACE);
     extra = ctx->extraData;
 
-    extra->radius = b;
+    extra->radius = radius;
     extra->flags |= 1;
     extra->mode = 0;
     extra->kind = 0;
@@ -80,7 +80,7 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
  * @note Match: 100%
  *
  * Initializes ctx's own subtype-0x31 extra data at ctx->extraData: sets
- * +0x2c to `c`, ORs bit 0x1 into +0x22, clears +0x23/+0x21, records the
+ * +0x2c to `radius`, ORs bit 0x1 into +0x22, clears +0x23/+0x21, records the
  * shared g_gimmickModelActors[0] template pointer at +0x24, copies ctx's own
  * position into +0x34/0x38/0x3c, resolves the nearest scene node
  * (FindNearestNodeAndStoreResult), computes a facing-angle delta from
@@ -89,14 +89,14 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
  * a marker decal slot on the scene.
  *
  */
-void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
+void InitMysterySpace(Actor *ctx, Actor *link, f32 radius) {
     MysterySpaceExtraData *extra;
     f32 outDist;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_MYSTERY_SPACE);
     extra = ctx->extraData;
 
-    extra->radius = c;
+    extra->radius = radius;
     extra->flags |= 1;
     extra->mode = 0;
     extra->kind = 0;
@@ -109,7 +109,7 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
     ctx->extentMin.y = -(ctx->pos.y - outDist);
     ((MysterySpaceExtraData *) ctx->extraData)->link = link;
 
-    ProjectActorDecal(g_scene->octree, link, 1.05f * c);
+    ProjectActorDecal(g_scene->octree, link, 1.05f * radius);
 }
 
 /* Scale applied to every gimmick-model actor spawned by SpawnGimmickModels below. */
@@ -146,16 +146,16 @@ void SpawnGimmickModels(void) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Gives the Mystery Space actor `a` gimmick model `b - 1` of the shared
- * g_gimmickModelActors table (MysterySpaceExtraData.model) and stores `b` as
+ * Gives the Mystery Space actor `actorWord` gimmick model `kind - 1` of the shared
+ * g_gimmickModelActors table (MysterySpaceExtraData.model) and stores `kind` as
  * its kind. Sole real caller: an opcode forwarder in
  * KeroNatives_8002D488.
  */
-void SetMysterySpacePrize(s32 a, s32 b) {
-    MysterySpaceExtraData *obj = ((Actor *) a)->extraData;
+void SetMysterySpacePrize(s32 actorWord, s32 kind) {
+    MysterySpaceExtraData *obj = ((Actor *) actorWord)->extraData;
 
-    obj->model = g_gimmickModelActors[b - 1];
-    obj->kind = b;
+    obj->model = g_gimmickModelActors[kind - 1];
+    obj->kind = kind;
 }
 
 /**

@@ -35,11 +35,11 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
  *
  * Sets up a smushy gadget (actor code 8) on `actor`: marks it (flag 0x100000 set, 0x60000040
  * cleared, low six bits of byte 0x1B cleared, FlagAncestorGroups with mask 4), gives it extra data with a child actor and the shape indices of the
- * six actors whose render slot ids `slotIds` lists, keeps `c`, starts its
+ * six actors whose render slot ids `slotIds` lists, keeps `eventCode`, starts its
  * timers, and queues history entries on the child for the first, fifth and
  * sixth of them. Returns `actor`.
  */
-Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 c) {
+Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 eventCode) {
     SmushyExtraData *extra;
     Actor *child;
 
@@ -57,7 +57,7 @@ Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 c) {
     extra->state.ids[3] = (g_actorTable[slotIds[3] - 1])->shapeIndex;
     extra->state.ids[4] = (g_actorTable[slotIds[4] - 1])->shapeIndex;
     extra->state.ids[5] = (g_actorTable[slotIds[5] - 1])->shapeIndex;
-    extra->state.eventCode = c;
+    extra->state.eventCode = eventCode;
     extra->state.launchSpeed = 3.0f;
     extra->state.launchAngle = -0.8f;
     extra->state.spreadDir = 0.0f;
@@ -350,9 +350,9 @@ s32 AreEmitterTasksIdle(void *owner) {
  * actor's sub-state callbacks with `value`. Returns the first actor.
  */
 #pragma opt_common_subs off
-Actor *SpawnSmushyEmitter(Actor *a, f32 value) {
+Actor *SpawnSmushyEmitter(Actor *owner, f32 value) {
     f32 zero = 0.0f;
-    Actor *actor = SpawnPositionedEmitter(a, zero, 1.0f, 0.0f);
+    Actor *actor = SpawnPositionedEmitter(owner, zero, 1.0f, 0.0f);
     Actor *shadow;
 
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);

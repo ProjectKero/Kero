@@ -49,7 +49,7 @@ s32 ResetPickedActorsSettled(void);
  * pattern as game/ReleaseActor.c's callers); not reconciled onto
  * this header there since doing so would add real register setup
  * instructions retail's own call site never has. */
-void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c);
+void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 radius, f32 launchPower);
 
 extern s32 g_candidateCount;
 

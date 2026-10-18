@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetMysterySpacePrize(s32 a, s32 b);
+void SetMysterySpacePrize(s32 actorWord, s32 kind);
 
 #endif

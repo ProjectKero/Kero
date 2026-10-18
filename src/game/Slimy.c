@@ -319,8 +319,8 @@ void ResumeSlimy(Actor *actor) {
  * actor's shape to frames[0][2]. The leading parameter is unused (only r4
  * is read).
  */
-void OnSlimySecondPoseReached(MotionFrames *seq, void *a) {
-    Actor *aB = a;
+void OnSlimySecondPoseReached(MotionFrames *seq, void *data) {
+    Actor *aB = data;
     SlimyExtraData *sub = aB->extraData;
     Actor *child = sub->body.child;
     Actor *other = sub->body.copy;
@@ -348,8 +348,8 @@ void OnSlimySecondPoseReached(MotionFrames *seq, void *a) {
  * low 0x1B bits to 2 and its shape to the first pose's first frame. The
  * leading parameter is unused (only r4 is read).
  */
-void OnSlimyFirstPoseReached(MotionFrames *seq, void *a) {
-    Actor *actor = (Actor *) a;
+void OnSlimyFirstPoseReached(MotionFrames *seq, void *data) {
+    Actor *actor = (Actor *) data;
     SlimyBody *body = &((SlimyExtraData *) actor->extraData)->body;
     MotionNodeState *childExtra = (MotionNodeState *) body->child->extraData;
     Actor *copy = body->copy;

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void PlaySfxPanned(s32 a, s32 c);
+void PlaySfxPanned(s32 sfxId, s32 pan);
 
 #endif

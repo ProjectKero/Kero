@@ -18,13 +18,13 @@ s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade);
 
 s32 OnBubbleGhostEffectFaded(MotionFade *fade);
 
-void TriggerBubbleGhostEffect(struct Actor *a);
+void TriggerBubbleGhostEffect(struct Actor *actor);
 
 s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extra);
 
 s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *extra);
 
-void SetBubbleGhostLaunch(void *a, s32 c, s32 d, f32 x, f32 y);
+void SetBubbleGhostLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 x, f32 y);
 
 void SetBubbleGhostTimes(f32 x, f32 y, f32 z);
 

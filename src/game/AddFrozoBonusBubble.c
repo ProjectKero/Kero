@@ -15,19 +15,19 @@
  * @note Match: 100%
  *
  * Allocates a coded actor whose extra data (subtype 0x26, state 1) points
- * back at its owner `a`, and records the owner's position plus twice its
+ * back at its owner `model`, and records the owner's position plus twice its
  * +0x5C vector at +0x54. Then snaps the owner to the ground and returns the
  * new actor.
  */
-Actor *SpawnFrozo(Actor *a) {
-    Actor *newActor = AllocActor(ACTOR_TYPE_CODED, a, -1);
+Actor *SpawnFrozo(Actor *model) {
+    Actor *newActor = AllocActor(ACTOR_TYPE_CODED, model, -1);
     Actor *owner;
     FrozoExtraData *extra;
 
     InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_FROZO);
     extra = newActor->extraData;
     extra->state = 1;
-    extra->model = a;
+    extra->model = model;
 
     owner = extra->model;
     ScaleAddVec(&extra->grabPoint, &owner->rot[2], 2.0f, &owner->pos);

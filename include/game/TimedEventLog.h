@@ -11,7 +11,7 @@ void AppendTimedEventLog2(Actor *actor, f32 time);
 void AppendTimedEventLog1(Actor *actor, f32 time);
 void AppendTimedEventLog0(Actor *actor, f32 time);
 
-void AppendTimedEventLogEntry(f32 a, s32 b, s32 c);
+void AppendTimedEventLogEntry(f32 time, s32 threshold, s32 id);
 
 void ResetTimedEventLogSet(void);
 

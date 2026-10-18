@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetCornerShotCorner(s32 a);
+void SetCornerShotCorner(s32 corner);
 
 #endif

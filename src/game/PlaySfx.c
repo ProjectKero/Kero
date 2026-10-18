@@ -72,6 +72,6 @@ s32 PlaySfx(s32 sfxId) {
  * 2nd argument is forwarded straight through as the 3rd slot instead
  * of being replaced by a constant.
  */
-void PlaySfxPanned(s32 a, s32 c) {
-    StartSfxVoice(a, 0x7f, c);
+void PlaySfxPanned(s32 sfxId, s32 pan) {
+    StartSfxVoice(sfxId, 0x7f, pan);
 }

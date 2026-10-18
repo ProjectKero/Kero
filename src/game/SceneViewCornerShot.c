@@ -22,12 +22,12 @@
  * @note Match: 100%
  *
  * Calls SetSceneCameraLookAt with the view and the Y axis as up, where `scratch`
- * is a local, never-initialized 0xc-byte stack buffer. `b`/`c`/`v1`/
+ * is a local, never-initialized 0xc-byte stack buffer. `unused1`/`unused2`/`v1`/
  * `v2` are never read in this function's body; the caller's own 6 floats
  * built into `v1`/`v2` are dead setup at this call site. Its one caller is
  * OpSetSceneViewLookAt (game/KeroNatives).
  */
-void SetSceneViewLookAt(SceneView *view, s32 b, s32 c, Vec *v1, Vec *v2) {
+void SetSceneViewLookAt(SceneView *view, s32 unused1, s32 unused2, Vec *v1, Vec *v2) {
     Vec target;
 
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &g_unitAxes[1]);
@@ -72,20 +72,20 @@ void SetCornerShotSpread(f32 value) {
  * @note Size: 0xAC
  * @note Match: 100%
  *
- * Sets `g_cornerShot.corner`: `a == -1` picks a random value
- * in [0,4); `a == -2` picks a random value in [4,8); `a == -3` picks a
- * random value in [0,8); anything else stores `a` directly (truncated
+ * Sets `g_cornerShot.corner`: `corner == -1` picks a random value
+ * in [0,4); `corner == -2` picks a random value in [4,8); `corner == -3` picks a
+ * random value in [0,8); anything else stores `corner` directly (truncated
  * to a byte).
  */
-void SetCornerShotCorner(s32 a) {
-    if (a == -1) {
+void SetCornerShotCorner(s32 corner) {
+    if (corner == -1) {
         g_cornerShot.corner = (MTRandomSmall() % 4);
-    } else if (a == -2) {
+    } else if (corner == -2) {
         g_cornerShot.corner = ((MTRandomSmall() % 4) + 4);
-    } else if (a == -3) {
+    } else if (corner == -3) {
         g_cornerShot.corner = (MTRandomSmall() % 8);
     } else {
-        g_cornerShot.corner = a;
+        g_cornerShot.corner = corner;
     }
 }
 

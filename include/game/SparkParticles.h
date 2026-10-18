@@ -22,17 +22,17 @@ void StopSparkleBurst(void);
 
 s32 StartSparkleBurst(void *pos, s32 actor, f32 radius);
 s32 FadeSparkleBurstTail(void *self, struct TaskParticle *f);
-s32 TickSparkleBurst(struct ParticleTask *aB, f32 b);
+s32 TickSparkleBurst(struct ParticleTask *task, f32 dt);
 s32 StartSparkleGlow(void *actor, f32 duration);
 void StopSparkleGlow(void);
 s32 IsSparkleGlowActive(void);
 s32 StartSparkleGlowAt(void *pos, void *actor, f32 duration);
-s32 PullSparkleGlowParticles(void *unused, void *a, f32 t);
-s32 TickSparkleGlow(struct ParticleTask *aB, f32 b);
+s32 PullSparkleGlowParticles(void *unused, void *particle, f32 t);
+s32 TickSparkleGlow(struct ParticleTask *task, f32 dt);
 s32 StartSparkleFlash(Actor *actor);
 void DrawFadingParticleItem(SceneView *view, Actor *node, void *item);
-void DrawRingStrip(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f);
-s32 TickSparkleFlash(struct ParticleTask *aB, f32 b);
+void DrawRingStrip(s32 row, s32 b, f32 c, f32 d, f32 e, f32 f);
+s32 TickSparkleFlash(struct ParticleTask *task, f32 dt);
 void DrawParticleGlintQuads(struct SceneView *view, Actor *node, void *item);
 BOOL SpawnSpark(f32 *v);
 

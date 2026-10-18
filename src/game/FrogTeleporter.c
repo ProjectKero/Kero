@@ -51,7 +51,7 @@
  * values. Its group (extraData+0x1F) follows the current course: 1 for
  * courses 12-15, 2 for 20-23, 3 for 24-27 and 0 otherwise. Returns the actor.
  */
-Actor *InitFrogTeleporter(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
+Actor *InitFrogTeleporter(Actor *actor, Actor *self, s32 eventIndex, f32 targetX, f32 targetZ) {
     FrogTeleporterExtraData *extra;
     s32 course;
 
@@ -62,10 +62,10 @@ Actor *InitFrogTeleporter(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
     FlagParentGroup(actor);
     extra->state.owner = NULL;
     extra->state.follower = NULL;
-    extra->state.self = a;
-    extra->state.eventIndex = b;
-    extra->state.targetX = c;
-    extra->state.targetZ = d;
+    extra->state.self = self;
+    extra->state.eventIndex = eventIndex;
+    extra->state.targetX = targetX;
+    extra->state.targetZ = targetZ;
     extra->state.launchSpeed = 2.5f;
     extra->state.launchAngle = -1.2f;
     extra->state.orbitRadius = 0.5f;

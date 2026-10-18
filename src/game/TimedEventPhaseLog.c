@@ -16,11 +16,11 @@ StepTracker g_timedEventPhaseLog;
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Thin forwarder: passes `b`/`c` plus the fixed `g_timedEventPhaseLog` base
- * pointer and `a` straight through to AppendTimedEventToLog.
+ * Thin forwarder: passes `threshold`/`id` plus the fixed `g_timedEventPhaseLog` base
+ * pointer and `time` straight through to AppendTimedEventToLog.
  */
-void AppendTimedEventPhaseLogEntry(f32 a, s32 b, s32 c) {
-    AppendTimedEventToLog(&g_timedEventPhaseLog, b, c, a);
+void AppendTimedEventPhaseLogEntry(f32 time, s32 threshold, s32 id) {
+    AppendTimedEventToLog(&g_timedEventPhaseLog, threshold, id, time);
 }
 
 /**

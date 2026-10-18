@@ -23,29 +23,29 @@ extern ThrowMarkerEntry g_throwMarkerDraws[8];
 
 void DrawAlphaBlendedOffsetQuad(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
-void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawOffsetQuadWithScroll(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
 void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth);
 
 void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth);
 
-void DrawSplitFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawSplitFrameForeground(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
-void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawSplitFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
-void DrawWideFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawWideFrameForeground(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
-void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawWideFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
-void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawFrameWithIconUnlessOne(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
-void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawFrameWithIconWhenSet(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
-void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawSmallFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
-void DrawStackedPanelForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawStackedPanelForeground(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
-void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawStackedPanel(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
 s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt);
 

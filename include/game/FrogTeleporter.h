@@ -34,6 +34,6 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *state);
 void ResumeFrogTeleporter(Actor *actor);
 void PauseFrogTeleporter(Actor *actor);
-Actor *InitFrogTeleporter(Actor *actor, Actor *a, s32 b, f32 c, f32 d);
+Actor *InitFrogTeleporter(Actor *actor, Actor *self, s32 eventIndex, f32 targetX, f32 targetZ);
 
 #endif

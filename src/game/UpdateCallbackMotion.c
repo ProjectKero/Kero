@@ -15,11 +15,11 @@
  * time like the other motion updaters but does not use it. Its only caller
  * is UpdateMotionNode.
  */
-void UpdateCallbackMotion(Actor *a, MotionNodeState *b, f32 dt) {
-    MotionCallback *call = &b->u.call;
+void UpdateCallbackMotion(Actor *actor, MotionNodeState *motion, f32 dt) {
+    MotionCallback *call = &motion->u.call;
     MotionCallbackFn func = call->callback;
 
     if (func != NULL) {
-        func(*(void **) a, call);
+        func(*(void **) actor, call);
     }
 }

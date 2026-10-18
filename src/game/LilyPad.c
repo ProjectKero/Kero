@@ -39,16 +39,16 @@
  * motionB take a/c/d/b (in that order), unk34 is cleared, the actor is
  * flagged 0x20, and the 9 floats at its +0x44 are copied into motionSync.
  */
-void InitLilyPad(void *ctx, f32 a, f32 b, f32 c, f32 d) {
+void InitLilyPad(void *ctx, f32 motionA, f32 motionB, f32 motionC, f32 motionD) {
     RenderSlot *slot;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_LILY_PAD);
     slot = ((Actor *) ctx)->extraData;
     slot->unk34 = 0;
-    slot->motionA = a;
-    slot->motionC = c;
-    slot->motionD = d;
-    slot->motionB = b;
+    slot->motionA = motionA;
+    slot->motionC = motionC;
+    slot->motionD = motionD;
+    slot->motionB = motionB;
 
     ((Actor *) ctx)->flags |= 0x20;
 
@@ -142,7 +142,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * state delegates - only caller is this cluster's own state machine
  * (TickLilyPad, not yet landed), tail-called as
  * `TickLilyPadWobble(a, self, extra)` (same `(a, self, extra)` shape as game/
- * TickFrozoSwing's own sibling). `a`'s own `+0x4` is the per-frame delta
+ * TickFrozoSwing's own sibling). `scene`'s own `+0x4` is the per-frame delta
  * time.
  *
  * Returns 1 ("finished") once `extra->0x20` (a timer) exceeds
@@ -169,13 +169,13 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * basis (`RotateVectors` into its own `+0x90`), setting its own flags
  * ACTOR_FLAG_ROTATED too.
  *
- * Finishes by advancing `extra->0x20` by `a->0x4` (delta time) unless
+ * Finishes by advancing `extra->0x20` by `scene->0x4` (delta time) unless
  * the early-exit (timer threshold) path already returned.
  *
  * Written as plain scalar C (retail's own real body here is ordinary scalar
  * float math, no paired-single SIMD).
  */
-s32 TickLilyPadWobble(void *a, Actor *self, LilyPadExtraData *rec) {
+s32 TickLilyPadWobble(void *scene, Actor *self, LilyPadExtraData *rec) {
     Actor *linked;
     f32 threshold = 7.0f * rec->settleDuration;
 
@@ -245,7 +245,7 @@ s32 TickLilyPadWobble(void *a, Actor *self, LilyPadExtraData *rec) {
         }
     }
 
-    rec->timer += ((Scene *) a)->frameDt;
+    rec->timer += ((Scene *) scene)->frameDt;
     return 0;
 }
 

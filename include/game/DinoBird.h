@@ -19,8 +19,8 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
 s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx, OwnerStateExtraData *owner);
 void AddDinoBirdBonusBubble(Actor *actor, s32 value);
 void AddDinoBirdLastSegmentChoice(Actor *actor, s32 value);
-void AppendDinoBirdSecondPathPoint(s32 a, Vec *b, f32 c);
-void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c);
+void AppendDinoBirdSecondPathPoint(s32 actorWord, Vec *point, f32 knot);
+void AppendDinoBirdPathPoint(s32 actorWord, Vec *point, f32 knot);
 Actor *InitDinoBird(Actor *source, Actor *target);
 DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b, f32 turn);
 

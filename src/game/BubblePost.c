@@ -60,7 +60,7 @@ BubblePostList g_bubblePosts;
  * The `case 0:` falling into `default` keeps retail's compare order, and
  * the state 2 stores are in retail's order.
  */
-void TickBubblePost(void *a, Actor *self) {
+void TickBubblePost(void *scene, Actor *self) {
     BubblePostExtraData *extra = self->extraData;
     u8 state = extra->state;
 
@@ -90,7 +90,7 @@ void TickBubblePost(void *a, Actor *self) {
     }
     case 2: {
         self->flags &= ~ACTOR_FLAG_SOLID;
-        extra->timer += ((Scene *) a)->frameDt;
+        extra->timer += ((Scene *) scene)->frameDt;
 
         if (extra->timer >= 1.5f) {
             u32 flags;

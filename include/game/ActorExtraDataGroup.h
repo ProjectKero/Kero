@@ -20,6 +20,6 @@ s32 GetTimedEventLogId(StepTracker *log, s32 index);
 s32 GetTrackerStep(StepTracker *tracker);
 
 s32 StepTimedTracker(StepTracker *tracker, f32 dt);
-void AppendTimedEventToLog(StepTracker *ctx, s32 b, s32 c, f32 a);
+void AppendTimedEventToLog(StepTracker *ctx, s32 threshold, s32 id, f32 time);
 
 #endif

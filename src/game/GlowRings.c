@@ -68,7 +68,7 @@ PackedCurveKey g_glowRing3Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 
  * registers. 120 declaration orders, the byte reads without pointer
  * locals, and moving the alpha, row and `col` statements did not fix it.
  */
-void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
+void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
     u8 *top = (u8 *) &colorA;
     u8 *bottom = (u8 *) &colorB;
     f32 topY;
@@ -89,7 +89,7 @@ void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
     outer = from[1] + blend * (to[1] - from[1]);
     bottomY = from[2] + blend * (to[2] - from[2]);
     inner = from[3] + blend * (to[3] - from[3]);
-    row = g_ringUvRows[a];
+    row = g_ringUvRows[rowIndex];
     bottom[3] = top[3] = (s32) (255.0f * (1.0f - fade));
     for (pass = 0; pass < 2; pass++) {
         cull = pass == 0 ? GX_CULL_FRONT : GX_CULL_BACK;
@@ -126,10 +126,10 @@ void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
  * Draws a four-sided open tube of quads (both faces) turned 90 degrees per
  * side: `from` and `to` are {top height, outer radius, bottom height, inner
  * radius} shapes mixed by `blend`, `colorA` colors the top edge and `colorB`
- * the bottom, `fade` (0 to 1) sets the alpha byte, and `a` picks the texture
+ * the bottom, `fade` (0 to 1) sets the alpha byte, and `rowIndex` picks the texture
  * rectangle row of g_ringUvRows.
  */
-void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
+void DrawFadingTube(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
     u8 *top = (u8 *) &colorA;
     u8 *bottom = (u8 *) &colorB;
     f32 topY;
@@ -146,7 +146,7 @@ void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
     outer = from[1] + blend * (to[1] - from[1]);
     bottomY = from[2] + blend * (to[2] - from[2]);
     inner = from[3] + blend * (to[3] - from[3]);
-    row = g_ringUvRows[a];
+    row = g_ringUvRows[rowIndex];
     bottom[3] = top[3] = (s32) (255.0f * (1.0f - fade));
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);

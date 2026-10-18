@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void InitLilyPad(void *ctx, f32 a, f32 b, f32 c, f32 d);
+void InitLilyPad(void *ctx, f32 motionA, f32 motionB, f32 motionC, f32 motionD);
 
 #endif

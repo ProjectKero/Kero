@@ -238,8 +238,8 @@ void InitInwardHalfScatterPreset(void **owner, TaskParticle *record) {
  * Byte-identical duplicate of ConfigureOutwardScatterEffect - see
  * its own comment for the full field-shape writeup.
  */
-void ConfigureInwardHalfScatterEffect(void *a) {
-    ParticleTask *base = a;
+void ConfigureInwardHalfScatterEffect(void *task) {
+    ParticleTask *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -316,8 +316,8 @@ void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
  * stay declared in that reverse order to reproduce retail's real
  * register assignment - do not reorder them.
  */
-void ConfigureOutwardScatterEffect(void *a) {
-    ParticleTask *base = a;
+void ConfigureOutwardScatterEffect(void *task) {
+    ParticleTask *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -399,8 +399,8 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
  * declared in that reverse order to reproduce retail's real register
  * assignment - do not reorder them.
  */
-void ConfigureInwardScatterEffect(void *a) {
-    ParticleTask *base = a;
+void ConfigureInwardScatterEffect(void *task) {
+    ParticleTask *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -503,8 +503,8 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
  * declared in that reverse order to reproduce retail's real register
  * assignment - do not reorder them.
  */
-void ConfigurePlayerChaseEffect(void *a) {
-    ParticleTask *base = a;
+void ConfigurePlayerChaseEffect(void *task) {
+    ParticleTask *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -580,8 +580,8 @@ void InitDirtClodDustPreset(void **owner, TaskParticle *record) {
  * Byte-identical duplicate of ConfigureUnusedDirtClodDustEffect - see
  * its own comment for the full field-shape writeup.
  */
-void ConfigureDirtClodDustEffect(void *a) {
-    ParticleTask *base = a;
+void ConfigureDirtClodDustEffect(void *task) {
+    ParticleTask *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -603,8 +603,8 @@ void ConfigureDirtClodDustEffect(void *a) {
  * Byte-identical duplicate of ConfigureUnusedTexturedDirtClodDustEffect - see
  * its own comment for the full field-shape writeup.
  */
-void ConfigureTexturedDirtClodDustEffect(void *a) {
-    ParticleTask *base = a;
+void ConfigureTexturedDirtClodDustEffect(void *task) {
+    ParticleTask *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -677,8 +677,8 @@ void InitUnusedDirtClodDustPreset(void **owner, TaskParticle *record) {
  * Preset-init, same shape as ConfigureUnusedTexturedDirtClodDustEffect above: id=0xd (+0xc),
  * +0x48=128.0f.
  */
-void ConfigureUnusedDirtClodDustEffect(void *a) {
-    ParticleTask *base = a;
+void ConfigureUnusedDirtClodDustEffect(void *task) {
+    ParticleTask *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
@@ -703,8 +703,8 @@ void ConfigureUnusedDirtClodDustEffect(void *a) {
  * temps `t2, t1, t0` must stay declared in that reverse order to reproduce
  * retail's real f2/f1/f0 register assignment - do not reorder them.
  */
-void ConfigureUnusedTexturedDirtClodDustEffect(void *a) {
-    ParticleTask *base = a;
+void ConfigureUnusedTexturedDirtClodDustEffect(void *task) {
+    ParticleTask *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;

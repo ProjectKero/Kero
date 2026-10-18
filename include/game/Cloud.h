@@ -10,12 +10,12 @@ struct FlickerTextureMotion;
 
 void DrawLightningBolt(Actor *node, void *item);
 Actor *SpawnCloudLightning(Actor *owner, s32 *handles);
-Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds);
+Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds);
 void StepFlickerTexture(void *owner, struct FlickerTextureMotion *rec, f32 dt);
 s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos);
 s32 TickCloud(Scene *scene, Actor *actor);
 void ResumeCloud(Actor *actor);
 void PauseCloud(Actor *actor);
-Actor *InitCloud(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 third);
+Actor *InitCloud(Actor *actor, s32 eventCode, s32 order, u16 first, u16 second, u16 third);
 
 #endif

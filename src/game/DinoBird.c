@@ -138,30 +138,30 @@ Actor *InitDinoBird(Actor *source, Actor *target) {
  * @note Match: 100%
  *
  * Byte-shape-related twin of this file's own AppendDinoBirdSecondPathPoint, but uses a
- * single shared counter at +0x22 for both arrays: appends `b` (a Vec3)
- * into a 0xc-byte-stride array at `a`'s own extra-data buffer +0x2C,
+ * single shared counter at +0x22 for both arrays: appends `point` (a Vec3)
+ * into a 0xc-byte-stride array at `actorWord`'s own extra-data buffer +0x2C,
  * indexed by that counter. Then, into a 4-byte-stride array at +0xB4
  * (same index): if the counter is 0, does nothing to this 2nd array;
- * if the counter is 1, stores `c` directly; otherwise (>=2) adds `c`
+ * if the counter is 1, stores `knot` directly; otherwise (>=2) adds `knot`
  * to the value at the previous slot (+0xB4 relative to the current
  * entry). Finally increments the +0x22 counter. Was previously
  * unclaimed; sole real caller (KeroNatives_8002E934)
  * already used the pre-existing header's signature.
  */
-void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {
-    DinoBirdExtraData *extraData = ((Actor *) a)->extraData;
+void AppendDinoBirdPathPoint(s32 actorWord, Vec *point, f32 knot) {
+    DinoBirdExtraData *extraData = ((Actor *) actorWord)->extraData;
     u8 idx;
 
-    extraData->splineA.points[extraData->countA].x = b->x;
-    extraData->splineA.points[extraData->countA].y = b->y;
-    extraData->splineA.points[extraData->countA].z = b->z;
+    extraData->splineA.points[extraData->countA].x = point->x;
+    extraData->splineA.points[extraData->countA].y = point->y;
+    extraData->splineA.points[extraData->countA].z = point->z;
 
     idx = extraData->countA;
     if (idx != 0) {
         if (idx == 1) {
-            extraData->splineA.knots[idx] = c;
+            extraData->splineA.knots[idx] = knot;
         } else {
-            extraData->splineA.knots[idx] = c + extraData->splineA.knots[idx - 1];
+            extraData->splineA.knots[idx] = knot + extraData->splineA.knots[idx - 1];
         }
     }
 
@@ -173,29 +173,29 @@ void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {
  * @note Size: 0x88
  * @note Match: 100%
  *
- * Appends `b` (a Vec3) into a 0xc-byte-stride array at `a`'s own
+ * Appends `point` (a Vec3) into a 0xc-byte-stride array at `actorWord`'s own
  * extra-data buffer +0xEC, indexed by the byte counter at +0x21. Then,
  * into a 4-byte-stride array at +0x17C (same index): if the extra-
- * data's own +0x22 byte is set, adds `c` to the value at +0x178
+ * data's own +0x22 byte is set, adds `knot` to the value at +0x178
  * relative to the current entry (i.e. the same index's own "previous"
- * slot); otherwise stores `c` directly. Finally increments the +0x21
+ * slot); otherwise stores `knot` directly. Finally increments the +0x21
  * counter. Was previously
  * unclaimed; sole real caller (KeroNatives_8002E934)
  * already used the pre-existing header's signature.
  */
-void AppendDinoBirdSecondPathPoint(s32 a, Vec *b, f32 c) {
-    DinoBirdExtraData *extraData = ((Actor *) a)->extraData;
+void AppendDinoBirdSecondPathPoint(s32 actorWord, Vec *point, f32 knot) {
+    DinoBirdExtraData *extraData = ((Actor *) actorWord)->extraData;
     u8 idx;
 
-    extraData->splineB.points[extraData->countB].x = b->x;
-    extraData->splineB.points[extraData->countB].y = b->y;
-    extraData->splineB.points[extraData->countB].z = b->z;
+    extraData->splineB.points[extraData->countB].x = point->x;
+    extraData->splineB.points[extraData->countB].y = point->y;
+    extraData->splineB.points[extraData->countB].z = point->z;
 
     if (extraData->countA == 0) {
-        extraData->splineB.knots[extraData->countB + 1] = c;
+        extraData->splineB.knots[extraData->countB + 1] = knot;
     } else {
         idx = extraData->countB;
-        extraData->splineB.knots[idx + 1] = c + extraData->splineB.knots[idx];
+        extraData->splineB.knots[idx + 1] = knot + extraData->splineB.knots[idx];
     }
 
     extraData->countB += 1;

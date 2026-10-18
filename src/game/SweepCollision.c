@@ -1130,36 +1130,36 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
  * @note Size: 0xD8
  * @note Match: 100%
  *
- * `a`'s own AABB (extentMin at +0x20, extentMax at +0x2c - confirmed by
+ * `node`'s own AABB (extentMin at +0x20, extentMax at +0x2c - confirmed by
  * cross-referencing this function's 6 plane-distance patches against
  * g_nodeInsidePlanes's real fixed normal directions) defines 6 half-space culling
- * planes. Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
- * transforms 8 points read from `b` through it via TransformPoints, then
+ * planes. Builds a matrix from `node` via BuildNodeWorldToLocalMtx,
+ * transforms 8 points read from `corners` through it via TransformPoints, then
  * tests each transformed point against all 6 planes
  * (ComputePointPlaneOutcode) and AND-reduces the per-point "outside" bitmasks
  * together - the classic "AABB entirely outside a single plane" frustum-cull
  * test. Returns 1 (potentially visible) if no single plane rejected every
  * point, 0 (culled) otherwise. Sibling of
  * BuildAabbCorners/TestSphereVsOrientedBoxNode in the same
- * previously-unclaimed 33-function cluster - `b` is presumably an
+ * previously-unclaimed 33-function cluster - `corners` is presumably an
  * already-built 8-corner point array (0x60 bytes) like BuildAabbCorners
  * produces.
  */
-s32 TestAabbAgainstFrustum(Actor *a, Vec *b) {
+s32 TestAabbAgainstFrustum(Actor *node, Vec *corners) {
     AlignedMtx44 mtx;
     f32 pts[8][3];
     s32 i;
     s32 mask;
 
-    BuildNodeWorldToLocalMtx(mtx.m, a);
-    TransformPoints(mtx.m, pts, b, 8);
+    BuildNodeWorldToLocalMtx(mtx.m, node);
+    TransformPoints(mtx.m, pts, corners, 8);
 
-    g_nodeInsidePlanes[0].dist = -a->extentMin.x;
-    g_nodeInsidePlanes[1].dist = a->extentMax.z;
-    g_nodeInsidePlanes[2].dist = a->extentMax.x;
-    g_nodeInsidePlanes[3].dist = -a->extentMin.z;
-    g_nodeInsidePlanes[4].dist = a->extentMax.y;
-    g_nodeInsidePlanes[5].dist = -a->extentMin.y;
+    g_nodeInsidePlanes[0].dist = -node->extentMin.x;
+    g_nodeInsidePlanes[1].dist = node->extentMax.z;
+    g_nodeInsidePlanes[2].dist = node->extentMax.x;
+    g_nodeInsidePlanes[3].dist = -node->extentMin.z;
+    g_nodeInsidePlanes[4].dist = node->extentMax.y;
+    g_nodeInsidePlanes[5].dist = -node->extentMin.y;
 
     mask = 0x3f;
     for (i = 0; i < 8; i++) {
@@ -1284,7 +1284,7 @@ s32 TestSphereVsOrientedBoxNode(Actor *node, Vec *corners) {
  * @note Match: 100%
  *
  * `a`'s shape's radius, scaled by `a->scale.x`, is the test radius. Computes a
- * world position via `TransformPoint(&pos, a+0x38, c)` (`c` forwarded
+ * world position via `TransformPoint(&pos, a+0x38, c)` (`mtx` forwarded
  * straight through - dead here otherwise, per DrawItemListSetup.c/
  * RenderSlotItems.c's confirmed 3-arg TransformPoint signature), then for
  * each of pos.x/y/z clamps against `aabb`'s min corner (+0x0/+0x4/+0x8) and
@@ -1293,18 +1293,18 @@ s32 TestSphereVsOrientedBoxNode(Actor *node, Vec *corners) {
  * within radius^2. 0.0f is both the axis-clamp threshold and the sum's
  * initial value.
  */
-s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *aabb, Mtx44 c) {
+s32 TestPointWithinScaledRadiusOfAabb(Actor *actor, Vec *aabb, Mtx44 mtx) {
     f32 *box = &aabb->x;
     ShapeTable *table = g_scene->shapeTable;
-    u16 idx = a1->shapeIndex;
+    u16 idx = actor->shapeIndex;
     ShapeRecord *shape = table->entries[idx].shape;
     f32 radius = shape->radius;
     f32 pos[3];
     f32 sum;
     f32 d;
 
-    radius *= a1->scale.x;
-    TransformPoint(pos, &a1->pos, c);
+    radius *= actor->scale.x;
+    TransformPoint(pos, &actor->pos, mtx);
 
     sum = kSegmentIntersectZero;
 
@@ -2574,11 +2574,11 @@ s32 TestLocalSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *
  * a collision face mesh's normals and length-prefixed face index lists,
  * but calls TestLocalSweepVsFacePlaneAndPolygon per face instead of
  * TestSweepVsFacePlaneAndPolygon, and returns as soon as any face matches (no
- * accumulation pass). If `shape` is NULL, uses `b`'s own shape (its
+ * accumulation pass). If `shape` is NULL, uses `node`'s own shape (its
  * `+0x14` u16 indexes g_scene->shapeTable) - otherwise uses it
  * directly, so callers can either pass a resolved shape or let this
  * function resolve one from a record. Builds an orientation matrix from
- * `b` via BuildNodeWorldToLocalMtx, transforms `ctx->srcPoints[2]` into
+ * `node` via BuildNodeWorldToLocalMtx, transforms `ctx->srcPoints[2]` into
  * `ctx->transformedPoints[2]` via the confirmed 4-arg TransformPoints,
  * then stores their delta (transformedPoints[1] - transformedPoints[0])
  * into `ctx->delta` - the same real `SweepQueryContext` (see
@@ -2596,7 +2596,7 @@ s32 TestLocalSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *
  * register assignment (MWCC assigns saved registers r26-r31 by first-use scan
  * order over that list).
  */
-s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
+s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *node, ShapeRecord *shape) {
     Vec *faceNormal;
     u16 *face;
     Vec *vertices;
@@ -2605,11 +2605,11 @@ s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
 
     if (shape == NULL) {
         ShapeTable *table = g_scene->shapeTable;
-        u16 idx = b->shapeIndex;
+        u16 idx = node->shapeIndex;
         shape = table->entries[idx].shape;
     }
 
-    BuildNodeWorldToLocalMtx(mtx.m, b);
+    BuildNodeWorldToLocalMtx(mtx.m, node);
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
 
     SubVec(&ctx->delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
@@ -2934,14 +2934,14 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
  *
  * TestSweepVsSkinnedMeshEntry with the plain six-sided box test.
  */
-s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeader *entry) {
+s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobHeader *entry) {
     AlignedMtx44 mtx;
     f32 bounds[6];
     s32 i;
 
-    BuildNodeWorldToLocalMtx(mtx.m, b);
+    BuildNodeWorldToLocalMtx(mtx.m, node);
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
-    PoseActorSkeleton(b, FALSE);
+    PoseActorSkeleton(node, FALSE);
 
     for (i = 0; i < entry->recordCount; i++) {
         ShapeRecord *record = entry->recordTable[i];
@@ -3040,8 +3040,8 @@ s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *ve
  * @note Size: 0x1C4
  * @note Match: 100%
  *
- * Sweeps the segment in `ctx` (srcPoints, moved into `b`'s local space)
- * against the collision meshes of `b`'s model (`entry`, its parsed blob):
+ * Sweeps the segment in `ctx` (srcPoints, moved into `node`'s local space)
+ * against the collision meshes of `node`'s model (`entry`, its parsed blob):
  * every SHAPE_RECORD_DISABLED record whose mesh, skinned to the current
  * pose when it has blend weights, has a bounding box the sweep's start
  * reaches within ctx->threshold. The box test skips an axis's lower bound
@@ -3049,14 +3049,14 @@ s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *ve
  * tests all six). An unskinned mesh leaves `bounds` holding the last
  * skinned one's box, as retail does. Returns 1 on the first face hit.
  */
-s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeader *entry) {
+s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobHeader *entry) {
     AlignedMtx44 mtx;
     f32 bounds[6];
     s32 i;
 
-    BuildNodeWorldToLocalMtx(mtx.m, b);
+    BuildNodeWorldToLocalMtx(mtx.m, node);
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
-    PoseActorSkeleton(b, FALSE);
+    PoseActorSkeleton(node, FALSE);
 
     for (i = 0; i < entry->recordCount; i++) {
         ShapeRecord *record = entry->recordTable[i];

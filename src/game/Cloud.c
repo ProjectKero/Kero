@@ -52,7 +52,7 @@
  * first, second, third; 1: first, third, second; 2: the same order with
  * later times), and gets short field 0x28 set to -1. Returns `actor`.
  */
-Actor *InitCloud(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 third) {
+Actor *InitCloud(Actor *actor, s32 eventCode, s32 order, u16 first, u16 second, u16 third) {
     CloudExtraData *extra;
     Actor *child;
 
@@ -67,7 +67,7 @@ Actor *InitCloud(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 thir
     extra->phase = 0;
     extra->actor = actor;
     extra->child = child;
-    extra->eventCode = b;
+    extra->eventCode = eventCode;
     extra->order = order;
     switch (order) {
     case 0:
@@ -314,12 +314,12 @@ void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
  * @note Match: 100%
  *
  * Makes a coded actor that copies `source`'s vectors, scaled by
- * 1.9499999f, flagged (0x10100000, plus bit 0x08000000 of `b`'s flags) and
- * with `b`'s shapeIndex. Gives it an effect (AttachActorEffect with StepFlickerTexture as the
+ * 1.9499999f, flagged (0x10100000, plus bit 0x08000000 of `model`'s flags) and
+ * with `model`'s shapeIndex. Gives it an effect (AttachActorEffect with StepFlickerTexture as the
  * callback) and fills that effect's eight texture ids from the render slots
  * `slotIds` lists. Returns the actor.
  */
-Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
+Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
     Actor *copy = AllocActor(ACTOR_TYPE_CODED, source, -1);
     Actor *effect;
     s16 *ids;
@@ -335,8 +335,8 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
     ScaleVec(&copy->scale, &copy->scale, 1.9499999f);
     copy->unk1B_lo = 7;
     copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    copy->flags |= (b->flags & ACTOR_FLAG_ROTATED) | 0x10100000;
-    copy->shapeIndex = b->shapeIndex;
+    copy->flags |= (model->flags & ACTOR_FLAG_ROTATED) | 0x10100000;
+    copy->shapeIndex = model->shapeIndex;
     effect = AttachActorEffect(copy, StepFlickerTexture);
     ids = (s16 *) ((FlickerTextureMotion *) &((MotionNodeState *) effect->extraData)->u)->anim.textureIds;
     ((FlickerAnim *) ids)->brightness = 0.0f;

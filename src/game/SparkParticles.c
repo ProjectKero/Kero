@@ -393,24 +393,24 @@ static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node) {
  * @note Size: 0x40
  * @note Match: 100%
  *
- * If `aB`'s own +0x44 float field is `> 0.0f` (the same pooled
+ * If `task`'s own +0x44 float field is `> 0.0f` (the same pooled
  * constant StartSparkleFlash's own sub-object family uses), subtracts
- * `b` from it; if the result is then `<= 0.0f`, sets bit 0x4
- * of `aB`'s own +0x18 flags word and clamps +0x44 back to
+ * `dt` from it; if the result is then `<= 0.0f`, sets bit 0x4
+ * of `task`'s own +0x18 flags word and clamps +0x44 back to
  * `0.0f`. Always returns 1. Was previously unclaimed; no real
  * caller (direct `bl` or function-pointer table) found via static
  * analysis - may be reached via a still-unidentified indirect call.
  */
-s32 TickSparkleFlash(ParticleTask *aB, f32 b) {
-    f32 current = aB->timer;
+s32 TickSparkleFlash(ParticleTask *task, f32 dt) {
+    f32 current = task->timer;
     f32 threshold = 0.0f;
 
     if (current > threshold) {
-        aB->timer -= b;
+        task->timer -= dt;
 
-        if (aB->timer <= threshold) {
-            aB->flags |= 4;
-            aB->timer = threshold;
+        if (task->timer <= threshold) {
+            task->flags |= 4;
+            task->timer = threshold;
         }
     }
 
@@ -423,14 +423,14 @@ s32 TickSparkleFlash(ParticleTask *aB, f32 b) {
  * @note Match: 100%
  *
  * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
- * `a` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
+ * `rowIndex` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
  * packed in its bytes 0-2, `outer` and `inner` are the radii of the two edges
  * (at heights `height` and 0) and `fade` (0 to 1) sets the alpha byte to fade
  * out. Each vertex is a position, a color and a texture coordinate pair;
  * the texture coordinate steps along the row's width.
  */
-void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade) {
-    s16 *row = g_ringUvRows[a];
+void DrawRingStrip(s32 rowIndex, s32 color, f32 outer, f32 inner, f32 height, f32 fade) {
+    s16 *row = g_ringUvRows[rowIndex];
     u8 *rgba = (u8 *) &color;
     f32 angle;
     f32 sine;
@@ -606,7 +606,7 @@ static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node) {
  * @note Size: 0x6C
  * @note Match: 100%
  *
- * Tick of the sparkle node's third glow task (`aB`, `b` the frame time).
+ * Tick of the sparkle node's third glow task (`task`, `dt` the frame time).
  * While its countdown at +0x44 runs (an effect start such as
  * StartSparkleGlow/StartSparkleGlowAt set it): counts it down, flags the task (0x4 at
  * +0x18) once it runs out, keeps the emitter on the followed actor at +0xA0
@@ -616,24 +616,24 @@ static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node) {
  * AllocTask's identity matrix at +0xA0, so reading it as an actor outside
  * the test (as an earlier version here did) read through 1.0f.
  */
-s32 TickSparkleGlow(ParticleTask *aB, f32 b) {
-    f32 current = aB->timer;
+s32 TickSparkleGlow(ParticleTask *task, f32 dt) {
+    f32 current = task->timer;
     f32 threshold = 0.0f;
     Actor *other;
 
     if (current > threshold) {
-        aB->timer -= b;
+        task->timer -= dt;
 
-        if (aB->timer <= threshold) {
-            aB->flags |= 4;
+        if (task->timer <= threshold) {
+            task->flags |= 4;
         }
 
-        other = aB->follow;
+        other = task->follow;
         if (other != NULL) {
-            aB->pos = other->pos;
+            task->pos = other->pos;
         }
 
-        aB->rollSpread = -aB->rollSpread;
+        task->rollSpread = -task->rollSpread;
     }
 
     return 1;
@@ -644,16 +644,16 @@ s32 TickSparkleGlow(ParticleTask *aB, f32 b) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Scales `a`'s own +0x28 Vec3 by the pooled constant 0.25f into
- * a local buffer, then calls LerpVec3 to lerp `a`'s own +0x28 Vec3
+ * Scales `particle`'s own +0x28 Vec3 by the pooled constant 0.25f into
+ * a local buffer, then calls LerpVec3 to lerp `particle`'s own +0x28 Vec3
  * TOWARD that scaled buffer by `t`, in place. Always returns 1.
  * `unused` (the real first param) is dead - retail's own body
  * overwrites r3 before ever reading it. Was previously unclaimed; no
  * real caller (direct `bl` or function-pointer table) found via static
  * analysis - may be reached via a still-unidentified indirect call.
  */
-s32 PullSparkleGlowParticles(void *unused, void *a, f32 t) {
-    Vec *pos = &((TaskParticle *) a)->velocity;
+s32 PullSparkleGlowParticles(void *unused, void *particle, f32 t) {
+    Vec *pos = &((TaskParticle *) particle)->velocity;
     Vec scaled;
 
     ScaleVec(&scaled, pos, 0.25f);
@@ -816,25 +816,25 @@ s32 StartSparkleGlow(void *actor, f32 duration) {
  * Tick of the sparkle node's fourth glow task: like TickSparkleGlow, and while
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
  */
-s32 TickSparkleBurst(ParticleTask *aB, f32 b) {
-    f32 current = aB->timer;
+s32 TickSparkleBurst(ParticleTask *task, f32 dt) {
+    f32 current = task->timer;
     f32 threshold = 0.0f;
     Actor *other;
 
     if (current > threshold) {
-        aB->timer -= b;
+        task->timer -= dt;
 
-        if (aB->timer <= threshold) {
-            aB->flags |= 4;
+        if (task->timer <= threshold) {
+            task->flags |= 4;
         }
 
-        other = aB->follow;
+        other = task->follow;
         if (other != NULL) {
-            aB->pos = other->pos;
+            task->pos = other->pos;
         }
 
-        aB->roll = 2.0f * (3.1415927f * MTRandomFloat());
-        aB->rollSpread = -aB->rollSpread;
+        task->roll = 2.0f * (3.1415927f * MTRandomFloat());
+        task->rollSpread = -task->rollSpread;
     }
 
     return 1;

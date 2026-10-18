@@ -418,10 +418,10 @@ static inline void SeekTrackCursorToActorHeight(Actor *actor, RenderSlotExtraDat
  * @note Size: 0x23C
  * @note Match: 100%
  *
- * The movement-state cluster's shared "fire event `b` on `actor`"
+ * The movement-state cluster's shared "fire event `pose` on `actor`"
  * dispatcher - reached from 70+ call sites project-wide. Shifts
  * `actor->extraData`'s own +0x7A "current event" byte into +0x7B
- * ("previous event"), stores `b` into +0x7A, resets +0xC4 to
+ * ("previous event"), stores `pose` into +0x7A, resets +0xC4 to
  * `1.0f`, then recomputes +0x0's own 32-bit flags word
  * (masking off bits 0x60002007 and setting bit 0x10000000) before the
  * `switch`. Each case ORs in its own additional flag bits and/or picks
@@ -436,18 +436,18 @@ static inline void SeekTrackCursorToActorHeight(Actor *actor, RenderSlotExtraDat
  * `ReleaseFly` when it's a live "kind 0xC, sub 3" node; cases 9/10
  * call `PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f)`.
  */
-void SetMovementPose(Actor *actor, s32 b) {
+void SetMovementPose(Actor *actor, s32 pose) {
     RenderSlotExtraData *sub = actor->extraData;
     u32 flags;
     s32 newPhase = -1;
 
     sub->unk7B = sub->pose;
-    sub->pose = b;
+    sub->pose = pose;
     sub->animSpeed = 1.0f;
     flags = sub->flags & 0x9FFFDFF8;
     flags |= 0x10000000;
 
-    switch (b) {
+    switch (pose) {
     case 6:
     case 0x20:
         sub->unk10 = 0.0f;
@@ -5887,13 +5887,13 @@ s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, A
  * @note Size: 0x8C
  * @note Match: 100%
  *
- * Copies the point of `a`'s sweep path at the apex step into `dest` and
+ * Copies the point of `actor`'s sweep path at the apex step into `dest` and
  * returns 1 when that step lies inside the path. With no apex recorded
  * (step -1) it copies the first point and returns 0; a step past the end
  * copies the last point and returns 0.
  */
-s32 GetSweepPathApexPoint(Actor *a, Vec *dest) {
-    MotionSweep *tr = ((RenderSlotExtraData *) a->extraData)->sweep;
+s32 GetSweepPathApexPoint(Actor *actor, Vec *dest) {
+    MotionSweep *tr = ((RenderSlotExtraData *) actor->extraData)->sweep;
     s32 idx;
     s32 inPath = 0;
 

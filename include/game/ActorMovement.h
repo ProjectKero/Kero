@@ -156,7 +156,7 @@ void GrabFrog(Actor *actor, s32 anim, s32 holdFlag);
 /* Real 1st param is Actor* - confirmed via AbandonGroundMovement's own
  * actor->rot[1]/rot[2]/posX field reads feeding this exact argument,
  * and this function's own actor->extraData/posX field accesses. */
-void SetMovementPose(Actor *actor, s32 b);
+void SetMovementPose(Actor *actor, s32 pose);
 
 /* The hit position FindGroundHeightWithOctree found when it returns 5. */
 extern Vec *g_groundHitPosition;

@@ -27,9 +27,9 @@
  * rows, scale and the two unnamed ones), its shapeIndex, and flags it as a copy
  * (bit 0x40, low six bits of byte 0x1B cleared). `source` gets
  * flag bit 0x08000000. The copy's extra data (code 0xA) remembers `source`
- * and the two values `b` and `c`. Returns the copy.
+ * and the two values `nearActor` and `eventIndex`. Returns the copy.
  */
-Actor *SpawnMammothEvent(Actor *source, s32 b, s32 c) {
+Actor *SpawnMammothEvent(Actor *source, s32 nearActor, s32 eventIndex) {
     Actor *copy = AllocActor(ACTOR_TYPE_CODED, source, -1);
     MammothEventExtraData *extra;
 
@@ -48,8 +48,8 @@ Actor *SpawnMammothEvent(Actor *source, s32 b, s32 c) {
     extra = (MammothEventExtraData *) copy->extraData;
     extra->state = 0;
     extra->source = source;
-    extra->nearActor = (Actor *) b;
-    extra->eventIndex = c;
+    extra->nearActor = (Actor *) nearActor;
+    extra->eventIndex = eventIndex;
     return copy;
 }
 

@@ -75,15 +75,15 @@ Actor *InitMountaintop(Actor *owner, const Vec *pos) {
  * @note Size: 0x60
  * @note Match: 100%
  *
- * Appends point `b` to the gadget's pathA, with time `c`.
+ * Appends point `point` to the gadget's pathA, with time `time`.
  */
-void AppendTimedPoint(s32 a, Vec *b, f32 c) {
-    MountaintopExtraData *sub = ((Actor *) a)->extraData;
+void AppendTimedPoint(s32 actorWord, Vec *point, f32 time) {
+    MountaintopExtraData *sub = ((Actor *) actorWord)->extraData;
 
-    sub->pathA[sub->countA].x = b->x;
-    sub->pathA[sub->countA].y = b->y;
-    sub->pathA[sub->countA].z = b->z;
-    sub->timesA[sub->countA] = c;
+    sub->pathA[sub->countA].x = point->x;
+    sub->pathA[sub->countA].y = point->y;
+    sub->pathA[sub->countA].z = point->z;
+    sub->timesA[sub->countA] = time;
 
     sub->countA += 1;
 }
@@ -93,17 +93,17 @@ void AppendTimedPoint(s32 a, Vec *b, f32 c) {
  * @note Size: 0x60
  * @note Match: 100%
  *
- * Appends point `b` to the gadget's pathB, and `c` as the time of the
+ * Appends point `point` to the gadget's pathB, and `time` as the time of the
  * segment that ends at it (retail stores it one slot before the point's
  * index).
  */
-void AppendSecondTimedPoint(s32 a, Vec *b, f32 c) {
-    MountaintopExtraData *sub = ((Actor *) a)->extraData;
+void AppendSecondTimedPoint(s32 actorWord, Vec *point, f32 time) {
+    MountaintopExtraData *sub = ((Actor *) actorWord)->extraData;
 
-    sub->pathB[sub->countB].x = b->x;
-    sub->pathB[sub->countB].y = b->y;
-    sub->pathB[sub->countB].z = b->z;
-    sub->timesB[sub->countB - 1] = c; /* retail: 0x1D4 + countB * 4, the time of the segment ending at this point */
+    sub->pathB[sub->countB].x = point->x;
+    sub->pathB[sub->countB].y = point->y;
+    sub->pathB[sub->countB].z = point->z;
+    sub->timesB[sub->countB - 1] = time; /* retail: 0x1D4 + countB * 4, the time of the segment ending at this point */
 
     sub->countB += 1;
 }

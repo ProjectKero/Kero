@@ -5,6 +5,6 @@
 
 struct Actor;
 
-void InitSpiderweb(struct Actor *actor, f32 b, f32 c);
+void InitSpiderweb(struct Actor *actor, f32 radius, f32 launchPower);
 
 #endif

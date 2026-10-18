@@ -1691,15 +1691,15 @@ void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
  * tevStageDirtyMask bit `1<<stage` plus the record's own
  * `dirty` bit 2 only when a field actually changes.
  */
-void SetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
+void SetTevColorIn(s32 stage, s32 inA, s32 inB, s32 inC, s32 inD) {
     RenderState *rs = &g_renderState;
     TevStageRecord *rec = &rs->tevStages[stage];
 
-    if (rec->colorInA != a || rec->colorInB != b || rec->colorInC != c || rec->colorInD != d) {
-        rec->colorInA = a;
-        rec->colorInB = b;
-        rec->colorInC = c;
-        rec->colorInD = d;
+    if (rec->colorInA != inA || rec->colorInB != inB || rec->colorInC != inC || rec->colorInD != inD) {
+        rec->colorInA = inA;
+        rec->colorInB = inB;
+        rec->colorInC = inC;
+        rec->colorInD = inD;
         rs->tevStageDirtyMask |= 1 << stage;
         rec->dirty |= 2;
     }
@@ -1743,15 +1743,15 @@ void SetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
  * tevStageDirtyMask bit `1<<stage` plus the record's own
  * `dirty` bit 8 only when a field actually changes.
  */
-void SetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
+void SetTevAlphaIn(s32 stage, s32 inA, s32 inB, s32 inC, s32 inD) {
     RenderState *rs = &g_renderState;
     TevStageRecord *rec = &rs->tevStages[stage];
 
-    if (rec->alphaInA != a || rec->alphaInB != b || rec->alphaInC != c || rec->alphaInD != d) {
-        rec->alphaInA = a;
-        rec->alphaInB = b;
-        rec->alphaInC = c;
-        rec->alphaInD = d;
+    if (rec->alphaInA != inA || rec->alphaInB != inB || rec->alphaInC != inC || rec->alphaInD != inD) {
+        rec->alphaInA = inA;
+        rec->alphaInB = inB;
+        rec->alphaInC = inC;
+        rec->alphaInD = inD;
         rs->tevStageDirtyMask |= 1 << stage;
         rec->dirty |= 8;
     }

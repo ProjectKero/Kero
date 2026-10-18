@@ -12,17 +12,17 @@
  *
  * Appends one entry to the timed-event log at `ctx` (see
  * game/StepTracker.h): `ctx->count` indexes 3 parallel arrays
- * (`thresholds`/`times`/`ids`), written from `b`/`a`/`c` respectively,
+ * (`thresholds`/`times`/`ids`), written from `threshold`/`time`/`id` respectively,
  * then increments.
  */
-void AppendTimedEventToLog(StepTracker *ctx, s32 b, s32 c, f32 a) {
+void AppendTimedEventToLog(StepTracker *ctx, s32 threshold, s32 id, f32 time) {
     s8 idx = ctx->count;
 
-    ctx->times[idx] = a;
+    ctx->times[idx] = time;
     idx = ctx->count;
-    ctx->thresholds[idx] = b;
+    ctx->thresholds[idx] = threshold;
     idx = ctx->count;
-    ctx->ids[idx] = c;
+    ctx->ids[idx] = id;
     ctx->count += 1;
 }
 

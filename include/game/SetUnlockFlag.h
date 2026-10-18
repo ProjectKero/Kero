@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetUnlockFlag(s32 a);
+void SetUnlockFlag(s32 flag);
 
 #endif

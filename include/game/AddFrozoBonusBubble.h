@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 
 void AddFrozoBonusBubble(s32 a, s32 b);
-Actor *SpawnFrozo(Actor *a);
+Actor *SpawnFrozo(Actor *model);
 
 #endif

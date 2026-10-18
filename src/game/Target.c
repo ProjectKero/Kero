@@ -62,11 +62,11 @@ void SetTargetTable(Actor *actor, s32 value) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Appends `b` squared to ring set 0 of g_targetRings. `a` is unused.
+ * Appends `radius` squared to ring set 0 of g_targetRings. `unused` is unused.
  * Mode 0 of the OpAddTargetRingRadius script op.
  */
-void AddTargetRingRadius0(s32 a, f32 b) {
-    g_targetRings.sets[0].radiusSq[g_targetRings.sets[0].count] = b * b;
+void AddTargetRingRadius0(s32 unused, f32 radius) {
+    g_targetRings.sets[0].radiusSq[g_targetRings.sets[0].count] = radius * radius;
     g_targetRings.sets[0].count++;
 }
 
@@ -75,11 +75,11 @@ void AddTargetRingRadius0(s32 a, f32 b) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Appends `b` squared (a ring radius) to ring set 1 of g_targetRings.
- * `a` is unused. Mode 1 of the OpAddTargetRingRadius script op.
+ * Appends `radius` squared (a ring radius) to ring set 1 of g_targetRings.
+ * `unused` is unused. Mode 1 of the OpAddTargetRingRadius script op.
  */
-void AddTargetRingRadius1(s32 a, f32 b) {
-    f32 sq = b * b;
+void AddTargetRingRadius1(s32 unused, f32 radius) {
+    f32 sq = radius * radius;
     TargetRings *rings = &g_targetRings.sets[1];
 
     rings->radiusSq[rings->count] = sq;

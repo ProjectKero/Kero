@@ -25,6 +25,6 @@ void SetSfxVolume(SND_VOICEID vid, s32 value);
  * function is a total no-op regardless, but its widest real caller
  * (KeroNatives_8002AE94) sets up both args as
  * real, deliberately-loaded values. */
-void ConfigureSpawnedSfxActor(void *a, f32 b);
+void ConfigureSpawnedSfxActor(void *unused1, f32 unused2);
 
 #endif

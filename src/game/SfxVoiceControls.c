@@ -14,7 +14,7 @@
  * SpawnActorWithColor.c all call this exact symbol as their own
  * intentional no-op tail (see those files' own doc comments).
  */
-void ConfigureSpawnedSfxActor(void *a, f32 b) {
+void ConfigureSpawnedSfxActor(void *unused1, f32 unused2) {
 }
 
 /**

@@ -31,7 +31,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * this file's own siblings (DisableBombHold's
  * DisableBombHold/RestoreActorScaleAndFlags - same +0x20/+0x22/
  * +0x24/+0x28/+0x30-0x38 fields, confirmed by that file's own reset
- * logic being this function's exact inverse): sets +0x40 to `b`, clears
+ * logic being this function's exact inverse): sets +0x40 to `launchSpeed`, clears
  * the +0x28 linked-actor pointer, clears +0x20, resets the +0x24 timer
  * to 0.0f, ORs bit 0x2 into the +0x22 flags halfword,
  * caches ctx's own current scale into +0x30/+0x34/+0x38, clears +0x3E,
@@ -41,14 +41,14 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * Only confirmed caller: KeroNatives_8002C040 (forwards
  * an actor-event's stack[-2]/stack[-1]-as-float pair).
  */
-void InitBomb(s32 a, f32 b) {
-    Actor *ctx = (Actor *) a;
+void InitBomb(s32 actorWord, f32 launchSpeed) {
+    Actor *ctx = (Actor *) actorWord;
     BombExtraData *extra;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_BOMB);
     extra = ctx->extraData;
 
-    extra->launchSpeed = b;
+    extra->launchSpeed = launchSpeed;
     extra->linked = NULL;
     extra->state = 0;
     extra->timer = 0.0f;

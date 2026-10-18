@@ -28,7 +28,7 @@ BOOL BindSpinSwitchKeyframeTexture(Actor *node, void *item);
 BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *node, void *item);
 
 void TickSpinSwitch(Scene *scene, Actor *actor);
-Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d);
+Actor *LinkActorPair(Actor *unused, Actor *parent, Actor *partner, f32 unk88);
 
 extern SpinSwitchConfig g_spinSwitchConfig;
 

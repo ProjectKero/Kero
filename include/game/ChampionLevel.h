@@ -58,7 +58,7 @@ s32 GetStickWorldDirection(Vec *out);
 
 struct ActorSnapshot *AllocSnapshotRingSlot(void);
 
-s32 RewindSnapshotRing(s32 a);
+s32 RewindSnapshotRing(s32 steps);
 
 /* Puts the actor back as `snapshot` recorded it. */
 void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraData *extra);

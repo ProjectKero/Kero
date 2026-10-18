@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *AttachActorEffect(Actor *a, void *callback);
+Actor *AttachActorEffect(Actor *actor, void *callback);
 
 #endif

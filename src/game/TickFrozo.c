@@ -28,7 +28,7 @@ u8 g_actorCode26Picks[8] = {1, 2, 3};
  * @note Match: 100%
  *
  * Only caller is this file's own `TickFrozo`'s state-3 case (tail
- * call, `TickFrozoSwing(a, self, extra)`); `a`/`self` (the first 2 params)
+ * call, `TickFrozoSwing(a, self, extra)`); `scene`/`self` (the first 2 params)
  * are both genuinely dead here (never read - same class of gap as this
  * project's other documented dead-argument cases), only `extra` is
  * used. `target` is `extra->0x1c` (cached by state 0/2's own handlers).
@@ -57,7 +57,7 @@ u8 g_actorCode26Picks[8] = {1, 2, 3};
  * `>=2000` (bit `0x2`) - forwards event 4, sets the bit. Returns 1 when
  * it launched the target and 0 otherwise (the only caller ignores it).
  */
-s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
+s32 TickFrozoSwing(void *scene, Actor *self, void *extra) {
     Actor *target;
     RenderSlotExtraData *ownerExtra;
     FrozoExtraData *rec;
@@ -133,8 +133,8 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target);
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs
  * the 1-2-3 timing countdown around it. Per-frame state machine for the actor kind game/InitMountaintop.c's own
  * sibling family spawns into (same `extra->0x74`/state-at-`+0x24`/
- * "owner at +0x50" shape). `a`'s own `+0x4` is the per-frame delta time
- * (same `a` idiom as game/TickMammothEvent.c's own doc comment); `self` is
+ * "owner at +0x50" shape). `scene`'s own `+0x4` is the per-frame delta time
+ * (same `scene` idiom as game/TickMammothEvent.c's own doc comment); `self` is
  * only used to fetch `extra` at the very top, never read again directly.
  *
  * State 0 (idle/wait): accumulates `extra->0x20` by delta time; once it
@@ -189,11 +189,11 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target);
  * Every path ends with the shared tail:
  * `AdvanceAnimTimerAndEvaluate(extra->0x50, a->0x4)`.
  *
- * Declaring `target` before `ownerExtra` puts `a` in retail's r30.
+ * Declaring `target` before `ownerExtra` puts `scene` in retail's r30.
  *
  * NonMatching: the player and ownerExtra still trade r28/r29.
  */
-void TickFrozo(void *a, Actor *self) {
+void TickFrozo(void *scene, Actor *self) {
     FrozoExtraData *extra = self->extraData;
     u8 state = extra->state;
 
@@ -202,7 +202,7 @@ void TickFrozo(void *a, Actor *self) {
         Actor *target;
         RenderSlotExtraData *ownerExtra;
 
-        extra->timer += ((Scene *) a)->frameDt;
+        extra->timer += ((Scene *) scene)->frameDt;
         if (extra->timer > 1.0f) {
             extra->model->flags |= ACTOR_FLAG_SOLID;
         }
@@ -261,7 +261,7 @@ void TickFrozo(void *a, Actor *self) {
         break;
     }
     case 3:
-        TickFrozoSwing(a, self, extra);
+        TickFrozoSwing(scene, self, extra);
         break;
     case 4: {
         if (g_levelData->player == NULL) {
@@ -299,7 +299,7 @@ void TickFrozo(void *a, Actor *self) {
         break;
     }
 
-    AdvanceAnimTimerAndEvaluate(extra->model, ((Scene *) a)->frameDt);
+    AdvanceAnimTimerAndEvaluate(extra->model, ((Scene *) scene)->frameDt);
 }
 
 /* Grabs the frog if it is standing still within reach of the gadget.

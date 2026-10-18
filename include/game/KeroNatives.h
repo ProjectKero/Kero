@@ -43,7 +43,7 @@ void OpSetGimmickSeenBits(KeroFiber *record, void *stack);
 void OpTestBottleCapUnlocked(KeroFiber *record, void *stack);
 void OpClearBottleCapUnlocked(KeroFiber *record, void *stack);
 void OpUnlockBottleCap(KeroFiber *dest, void *stackRaw);
-void UnlockBottleCap(s32 a);
+void UnlockBottleCap(s32 capIndex);
 void OpGetRenderSlotModelKind(KeroFiber *dest, void *stackRaw);
 void OpGetResultsCharacterPart(KeroFiber *record, void *stack);
 void OpIsScreenMessageFinished(KeroFiber *dest, void *stackRaw);

@@ -16,7 +16,7 @@ void TickChomp(Scene *scene, Actor *actor);
  * OpSetChompLaunch half, which forwards raw un-narrowed
  * argSlot words) use this header directly. Verified 100% fuzzy-matched
  * on both this function and its caller after this change. */
-void SetChompLaunch(void *actor, s32 a, s32 b, f32 c);
+void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed);
 
 Actor *InitChomp(Actor *ctx);
 

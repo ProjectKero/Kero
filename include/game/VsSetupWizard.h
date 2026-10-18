@@ -153,7 +153,7 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  * the planet picked is which of the 5 course groups the round will draw its 4 (randomly order-shuffled)
  * courses from.
  */
-void UpdateVsSetupWizard(struct VsSetupWizard *wizard, s32 b);
+void UpdateVsSetupWizard(struct VsSetupWizard *wizard, s32 catchUpFrames);
 
 void BuildVsPlayerOrder(struct VsSetupWizard *wizard);
 void FillVsPickList(LevelTransitionPlayerRecord *player);

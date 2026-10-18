@@ -156,7 +156,7 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Initializes `a->0x74`'s own +0x2c/+0x2e u16 fields to `c`/`d` and +0x34 to
+ * Initializes `actor->0x74`'s own +0x2c/+0x2e u16 fields to `launchYaw`/`yawSpread` and +0x34 to
  * `x`. Computes +0x30 as `y`, unless `y - x` is below a threshold
  * (1e-07f), in which case +0x30 becomes `0.5f + x` instead - a
  * minimum-gap clamp between the two float values. Sole caller:
@@ -172,14 +172,14 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
  * this file's byte-exact match as accurate for section bytes, not as a
  * verified claim about retail's real source text.
  */
-void SetBubbleGhostLaunch(void *a, s32 c, s32 d, f32 x, f32 y) {
-    BubbleGhostExtraData *sub = ((Actor *) a)->extraData;
+void SetBubbleGhostLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 x, f32 y) {
+    BubbleGhostExtraData *sub = ((Actor *) actor)->extraData;
     f32 threshold = 1e-07f;
     f32 gap = y - x;
     f32 *xDest = &sub->minSpeed;
 
-    sub->launchYaw = c;
-    sub->yawSpread = d;
+    sub->launchYaw = launchYaw;
+    sub->yawSpread = yawSpread;
     *xDest = x;
     if ((!x) && (!x) && (!x)) {
     }
@@ -369,18 +369,18 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
  * @note Size: 0x94
  * @note Match: 100%
  *
- * Given `a`'s own +0x74 substruct (`tr`): calls
+ * Given `actor`'s own +0x74 substruct (`tr`): calls
  * ConfigureActorSubStateEffect(tr->0x44, a, 2, 1.0f), then
- * StartFadeMotion(tr->0x44, 2, NULL), then plays sound 0xFF at `a`. Increments `tr`'s own +0x27 counter byte; sets
+ * StartFadeMotion(tr->0x44, 2, NULL), then plays sound 0xFF at `actor`. Increments `tr`'s own +0x27 counter byte; sets
  * `tr`'s own +0x26 byte to 8 if the counter is still < 4, else 9. Real
  * caller confirmed (KeroNatives_8002DC24).
  */
-void TriggerBubbleGhostEffect(Actor *a) {
-    BubbleGhostExtraData *tr = a->extraData;
+void TriggerBubbleGhostEffect(Actor *actor) {
+    BubbleGhostExtraData *tr = actor->extraData;
 
-    ConfigureActorSubStateEffect(tr->effectA, a, 2, 1.0f);
+    ConfigureActorSubStateEffect(tr->effectA, actor, 2, 1.0f);
     StartFadeMotion(tr->effectA, 2, NULL);
-    PlaySfxAtPositionB(0xff, &a->pos, 15.0f);
+    PlaySfxAtPositionB(0xff, &actor->pos, 15.0f);
 
     tr->pointColumn += 1;
 

@@ -13,7 +13,7 @@ void AppendTimedEventPhase3(Actor *actor, f32 time);
 
 void ResetTimedEventPhaseLogs(void);
 
-void AppendTimedEventPhaseLogEntry(f32 a, s32 b, s32 c);
+void AppendTimedEventPhaseLogEntry(f32 time, s32 threshold, s32 id);
 
 extern TimedEventPhaseLogs g_timedEventPhaseLogs;
 /* The log TickChomp tracks (game/DolphinRuntimeState.c). */

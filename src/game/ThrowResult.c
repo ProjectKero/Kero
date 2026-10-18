@@ -771,15 +771,15 @@ void TickThrowResultApproachValues(ThrowResultScreen *ctx, f32 dt) {
  * @note Size: 0x88
  * @note Match: 100%
  *
- * `a` is dead (retail's own body overwrites r3 before ever reading it).
+ * `screen` is dead (retail's own body overwrites r3 before ever reading it).
  * Calls SetTexturedQuadState(1), then draws both rects of
  * `g_stackedPanelRects` (a 2-element array) via DrawQuadOffsetXY, each with
- * the same truncated (round-toward-zero) offsets read from `b[0]`/
- * `b[4]` (except the 2nd call's dy offset has 0x30 added). One of g_throwMarkerDraws' entries.
+ * the same truncated (round-toward-zero) offsets read from `board[0]`/
+ * `board[4]` (except the 2nd call's dy offset has 0x30 added). One of g_throwMarkerDraws' entries.
  */
-void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 dx = b[0];
-    s32 dy = b[4];
+void DrawStackedPanel(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
+    s32 dx = board[0];
+    s32 dy = board[4];
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_stackedPanelRects[0], 1, dx, dy);
@@ -791,15 +791,15 @@ void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * @note Size: 0x6C
  * @note Match: 100%
  *
- * `a` is dead (retail's own body overwrites r3 before ever reading it).
+ * `screen` is dead (retail's own body overwrites r3 before ever reading it).
  * Calls SetTexturedQuadState(1), then draws `g_stackedPanelForegroundRect` via
  * DrawQuadOffsetXY(&g_stackedPanelForegroundRect, 1, b[0], b[4]) - the 2
- * float-to-int truncated (round-toward-zero) offsets read from `b`.
+ * float-to-int truncated (round-toward-zero) offsets read from `board`.
  * One of g_throwMarkerDraws' entries.
  */
-void DrawStackedPanelForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 dx = b[0];
-    s32 dy = b[4];
+void DrawStackedPanelForeground(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
+    s32 dx = board[0];
+    s32 dy = board[4];
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_stackedPanelForegroundRect, 1, dx, dy);
@@ -811,15 +811,15 @@ void DrawStackedPanelForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 dep
  * @note Match: 100%
  *
  * A three-piece frame (left cap, 0x68-wide strip, right cap) placed one pixel
- * up and left of the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
+ * up and left of the truncated x/y in `board[0]`/`board[4]`. `screen` is dead.
  */
-void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+void DrawSmallFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
     s32 x;
     s32 right;
 
-    x = (s32) b[0] - 1;
-    y = (s32) b[4] - 1;
+    x = (s32) board[0] - 1;
+    y = (s32) board[4] - 1;
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_smallFrameRects[0], 1, x, y);
@@ -836,9 +836,9 @@ void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * The same three-piece frame as DrawFrameWithIconUnlessOne, with an icon that is the first
  * picture when the byte at a[0xB] is 0 and the second otherwise.
  */
-void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = b[0];
-    s32 y = b[4];
+void DrawFrameWithIconWhenSet(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
+    s32 x = board[0];
+    s32 y = board[4];
     s32 right;
 
     SetTexturedQuadState(1);
@@ -847,7 +847,7 @@ void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
     SetTexturedQuadState(1);
-    DrawQuadOffsetXY(&g_frameIconsWhenSet[((u8 *) a)[0xB] != 0], 1, x + 0x1C, y + 0xC);
+    DrawQuadOffsetXY(&g_frameIconsWhenSet[((u8 *) screen)[0xB] != 0], 1, x + 0x1C, y + 0xC);
 }
 
 /**
@@ -858,9 +858,9 @@ void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
  * A three-piece frame (left cap, strip, right cap) with an icon on it: the
  * icon is the second picture unless the byte at a[0xB] is 1.
  */
-void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = b[0];
-    s32 y = b[4];
+void DrawFrameWithIconUnlessOne(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
+    s32 x = board[0];
+    s32 y = board[4];
     s32 right;
 
     SetTexturedQuadState(1);
@@ -869,7 +869,7 @@ void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 dep
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
     SetTexturedQuadState(1);
-    DrawQuadOffsetXY(&g_frameIconsUnlessOne[((u8 *) a)[0xB] != 1], 1, x + 0x1C, y + 0xC);
+    DrawQuadOffsetXY(&g_frameIconsUnlessOne[((u8 *) screen)[0xB] != 1], 1, x + 0x1C, y + 0xC);
 }
 
 /**
@@ -878,12 +878,12 @@ void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 dep
  * @note Match: 100%
  *
  * A three-piece wide frame (top cap, a 0x170-wide strip, bottom cap) placed
- * from the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
+ * from the truncated x/y in `board[0]`/`board[4]`. `screen` is dead.
  */
-void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+void DrawWideFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
     s32 bottom;
-    s32 x = b[0];
-    s32 y = b[4];
+    s32 x = board[0];
+    s32 y = board[4];
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_wideFrameRects[0], 1, x, y);
@@ -898,15 +898,15 @@ void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * @note Match: 100%
  *
  * Byte-shape twin of DrawSplitFrameForeground:
- * `a` is dead. Calls SetTexturedQuadState(1), then draws
+ * `screen` is dead. Calls SetTexturedQuadState(1), then draws
  * `g_wideFrameForegroundRects[0]` via DrawQuadAtCorners with corners offset from the
- * truncated (round-toward-zero) x/y read from `b[0]`/`b[4]`
+ * truncated (round-toward-zero) x/y read from `board[0]`/`board[4]`
  * (x+0x12,y+0xc,x+0x157,y+0x44), then draws `g_wideFrameForegroundRects[1]` via
  * DrawQuadOffsetXY using the same x/y unmodified. One of g_throwMarkerDraws' entries.
  */
-void DrawWideFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = b[0];
-    s32 y = b[4];
+void DrawWideFrameForeground(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
+    s32 x = board[0];
+    s32 y = board[4];
 
     SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_wideFrameForegroundRects[0], 1, x + 0x12, y + 0xc, x + 0x157, y + 0x44);
@@ -920,17 +920,17 @@ void DrawWideFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth)
  *
  * A six-piece frame (a 200-wide left half, a 32-wide right cap): left cap,
  * body strip, bottom-left corner, top of the right half, its strip and its
- * bottom corner, all placed from the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
+ * bottom corner, all placed from the truncated x/y in `board[0]`/`board[4]`. `screen` is dead.
  */
-void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+void DrawSplitFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
     s32 bottom;
     s32 mid;
     s32 shelf;
     s32 x;
     s32 y;
 
-    x = b[0];
-    y = b[4];
+    x = board[0];
+    y = board[4];
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_splitFrameRects[0], 1, x, y);
@@ -949,16 +949,16 @@ void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * @note Size: 0x90
  * @note Match: 100%
  *
- * `a` is dead (retail's own body overwrites r3 before ever reading
+ * `screen` is dead (retail's own body overwrites r3 before ever reading
  * it). Calls SetTexturedQuadState(1), then draws `g_splitFrameForegroundRects[0]` via
  * DrawQuadAtCorners with corners offset from the truncated
- * (round-toward-zero) x/y read from `b[0]`/`b[4]` (x+0x12,y+0xc,
+ * (round-toward-zero) x/y read from `board[0]`/`board[4]` (x+0x12,y+0xc,
  * x+0xd0,y+0x44), then draws `g_splitFrameForegroundRects[1]` via DrawQuadOffsetXY
  * using the same x/y unmodified. One of g_throwMarkerDraws' entries.
  */
-void DrawSplitFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = b[0];
-    s32 y = b[4];
+void DrawSplitFrameForeground(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
+    s32 x = board[0];
+    s32 y = board[4];
 
     SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_splitFrameForegroundRects[0], 1, x + 0x12, y + 0xc, x + 0xd0, y + 0x44);
@@ -1078,15 +1078,15 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
  *
  * Calls SetTexturedQuadState(1), then draws `g_offsetQuadRect` via
  * DrawQuadOffsetXY(&g_offsetQuadRect, 1, (b[0]+a->0x8a8),
- * (b[4]+a->0x8b8)) - a version of DrawStackedPanelForeground that also adds a scroll/camera-style offset (`a`'s own
- * +0x8a8/+0x8b8 floats) to the base position (`b`) before truncating -
+ * (b[4]+a->0x8b8)) - a version of DrawStackedPanelForeground that also adds a scroll/camera-style offset (`screen`'s own
+ * +0x8a8/+0x8b8 floats) to the base position (`board`) before truncating -
  * similar offset family to this file's own DrawAlphaBlendedOffsetQuad
  * (+0x888/+0x898). One of g_throwMarkerDraws' entries.
  */
-void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    ThrowResultScreen *aB = a;
-    s32 dx = (b[0] + aB->pairs[4][0].current);
-    s32 dy = (b[4] + aB->pairs[4][1].current);
+void DrawOffsetQuadWithScroll(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
+    ThrowResultScreen *aB = screen;
+    s32 dx = (board[0] + aB->pairs[4][0].current);
+    s32 dy = (board[4] + aB->pairs[4][1].current);
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_offsetQuadRect, 1, dx, dy);

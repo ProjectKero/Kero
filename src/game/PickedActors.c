@@ -91,7 +91,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  *
  * The signature (see
  * InitActorCollisionShapeAndLevelExitCallback and the
- * arity-discrepancy note below): `actor` (r3), `b` (f1), `c` (f2). `actor` is
+ * arity-discrepancy note below): `actor` (r3), `radius` (f1), `launchPower` (f2). `actor` is
  * treated as a `Actor *` for its own
  * `flags`/`shapeIndex`/`extentMin`/`extentMax` fields (same convention as
  * ResolveActorSweepCollision's own `self`), and separately as a
@@ -114,7 +114,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * which resets g_pickedActorsSettled and returns 1) as `actor`'s own `+0x78` callback,
  * then dispatches `InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE)`. Re-fetches the actor's `+0x74`
  * extraData pointer afterward and sets its own `+0x28`/`+0x44` floats to
- * `b`/`c`, `+0x2e` u16 to 0, `+0x56` u16 to 3.
+ * `radius`/`launchPower`, `+0x2e` u16 to 0, `+0x56` u16 to 3.
  *
  * Lazily computes and caches 2 values (g_ringShapeIndex/g_ringTargetShapeIndex, reset to -1
  * by ResetPickedActorGlobals/ResetLevelExitGlobalsGroupA) from
@@ -125,12 +125,12 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * top comment already documents for this struct).
  *
  * Resets `actor`'s own collision extents to a fixed box
- * (extentMin=(-1,-0.1,-1), extentMax=(1,0,1)); if `b` isn't exactly 1.0f,
- * also sets `scale` to a uniform `b` and ORs flag bit 0x10000000. Always ORs
+ * (extentMin=(-1,-0.1,-1), extentMax=(1,0,1)); if `radius` isn't exactly 1.0f,
+ * also sets `scale` to a uniform `radius` and ORs flag bit 0x10000000. Always ORs
  * flag bit 0x20, then calls FlagParentGroup(actor) (real `void**` cast
  * confirmed - see that file's own comment). Finally writes extraData->0x38 =
  * extraData->0x28 * 0.25 + (pi * extraData->0x28) * 0.125 (re-reads the field
- * from memory rather than reusing `b`, matching retail's own `lfs` after the
+ * from memory rather than reusing `radius`, matching retail's own `lfs` after the
  * call). No return value used at either real call site.
  *
  * CreateActorRingShapeRecord (0x800854B0, size 0x4D0) is now landed - see
@@ -145,7 +145,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * (retail's skip-branch reuses the pre-comparison register). The last store
  * divides by 4.0f and 8.0f (compiled as * 0.25f and * 0.125f).
  */
-void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
+void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 radius, f32 launchPower) {
     Actor *node = (Actor *) actor;
     ShapeTable *table = g_scene->shapeTable;
     u16 shapeIdx = node->shapeIndex;
@@ -156,8 +156,8 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE);
 
     extra = node->extraData;
-    extra->radius = b;
-    extra->launchPower = c;
+    extra->radius = radius;
+    extra->launchPower = launchPower;
     extra->picked = 0;
     extra->state = SPIDERWEB_DONE;
 
@@ -180,10 +180,10 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     node->extentMin.y = -0.1f;
     node->extentMin.z = -1.0f;
 
-    if (1.0f != b) {
-        node->scale.x = b;
-        node->scale.y = b;
-        node->scale.z = b;
+    if (1.0f != radius) {
+        node->scale.x = radius;
+        node->scale.y = radius;
+        node->scale.z = radius;
         node->flags |= ACTOR_FLAG_SCALED;
     }
 

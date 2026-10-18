@@ -744,7 +744,7 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
  * @note Match: 99.86% (fuzzy) 48 (objcmp) 48 (rawdiff) equivalent
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
- * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the
+ * state 13): runs `catchUpFrames` catch-up ticks of the phase machine (`phase`: the
  * ruleset picker, ASSIGN PLAYERS, SELECT A CHARACTER AND FROG, a
  * transition tick, and GET READY's per-player item picking), then ticks
  * every icon and widget. It runs once when VS mode starts from the main
@@ -760,7 +760,7 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
  * Residual: saved-register numbering (the pad trigger bits and the phase 5
  * player loop).
  */
-void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
+void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     VsWizardIcon *pickedGridIcon;
     int padTrig;
     int i;
@@ -827,7 +827,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     int nextActive;
     int foundPlayer;
 
-    for (rowIndex = 0; rowIndex < b; rowIndex++) {
+    for (rowIndex = 0; rowIndex < catchUpFrames; rowIndex++) {
         if (rowIndex > 0) {
             wizard->pads[0] = GetPadState(0);
         } else {

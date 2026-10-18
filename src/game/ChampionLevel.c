@@ -3634,15 +3634,15 @@ void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtra
  * @note Size: 0x50
  * @note Match: 100%
  *
- * Moves the snapshot ring's tail to `a` entries (at most snapshotCount)
- * behind its head, so AllocSnapshotRingSlot gives back the pose from `a`
+ * Moves the snapshot ring's tail to `steps` entries (at most snapshotCount)
+ * behind its head, so AllocSnapshotRingSlot gives back the pose from `steps`
  * pushes ago. Returns 0 if there is no ring, else 1. Called by
  * RewindActorSnapshot.
  */
-s32 RewindSnapshotRing(s32 a) {
+s32 RewindSnapshotRing(s32 steps) {
     if (LoadRingBufferArray() != NULL) {
         u8 held = g_levelData->snapshotCount;
-        s32 dist = a;
+        s32 dist = steps;
 
         if (dist > held) {
             dist = held;

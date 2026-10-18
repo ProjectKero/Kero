@@ -62,8 +62,8 @@ void ResetFontAtlases(void) {
  * respectively (returning that same pointer); leaves g_activeFontAtlas
  * untouched and returns NULL for any other index.
  */
-FontAtlasContext *SetFontAtlas(s32 a) {
-    switch (a) {
+FontAtlasContext *SetFontAtlas(s32 atlas) {
+    switch (atlas) {
     case 0:
         return g_activeFontAtlas = &g_fontAtlas0;
     case 1:
@@ -80,8 +80,8 @@ FontAtlasContext *SetFontAtlas(s32 a) {
  * Returns &g_fontAtlas0 for index 0, &g_fontAtlas1 for index 1, NULL
  * otherwise.
  */
-FontAtlasContext *GetFontAtlas(s32 a) {
-    switch (a) {
+FontAtlasContext *GetFontAtlas(s32 atlas) {
+    switch (atlas) {
     case 0:
         return &g_fontAtlas0;
     case 1:

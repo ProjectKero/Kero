@@ -1014,18 +1014,18 @@ static inline void BindBlendedUiTexture(s32 texture) {
     FlushChannelState();
 }
 
-/* Sets the corners of the atlas cell for digit `d`: the digits 1-4 and 5-8
+/* Sets the corners of the atlas cell for digit `digit`: the digits 1-4 and 5-8
  * are two rows of four cells, 9 and 0 start a third. */
-static inline void SetDigitUv(FloatUvUvCorners *uv, s32 d) {
-    if (d > 0 && d < 5) {
-        s32 column = d - 1;
+static inline void SetDigitUv(FloatUvUvCorners *uv, s32 digit) {
+    if (digit > 0 && digit < 5) {
+        s32 column = digit - 1;
 
         uv->v0 = 0;
         uv->v1 = 0x1492;
         uv->u0 = DIGIT_CELL_U0(column);
         uv->u1 = DIGIT_CELL_U1(column);
-    } else if (d > 0 && d < 9) {
-        s32 column = d - 5;
+    } else if (digit > 0 && digit < 9) {
+        s32 column = digit - 5;
 
         uv->v0 = 0x1492;
         uv->v1 = 0x2924;
@@ -1035,7 +1035,7 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 d) {
         /* Retail materializes the 0x40 and ANDs it (`li 0x40; and`); this
          * form gives that and the function's size. Fuzzy scores it lower than
          * the folded mask, but it is fewer real differences. */
-        s32 column = (d == 0) ? 0x40 : 0;
+        s32 column = (digit == 0) ? 0x40 : 0;
 
         uv->v0 = 0x2924;
         uv->v1 = 0x3DB6;
@@ -1804,11 +1804,11 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
  * @note Size: 0xB4
  * @note Match: 100%
  *
- * Every caller passes `b` (the level states a byte of their context, the
+ * Every caller passes `unused` (the level states a byte of their context, the
  * world hub -1), but it is never read.
  * Lazily kicks a resource load (`GetResourceSlot(8)` -> `LoadTextureCacheEntry`) the
  * first time `IsResourceSlotLoaded(8)` reports not-yet-loaded, then always sets
- * up a fixed TEV/texture render state and draws the `a`'th
+ * up a fixed TEV/texture render state and draws the `index`'th
  * `g_levelBoxUvRects` rect via `DrawFloatUvRectQuad`.
  *
  * `BindTexture`'s argument is `GetResourceSlotBinding(8)`'s
@@ -1817,7 +1817,7 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
  * as the second's argument) - not 2 independent calls, confirmed via
  * disasm.
  */
-void DrawIndexedLevelBox(u32 a, s32 b) {
+void DrawIndexedLevelBox(u32 index, s32 unused) {
     if (IsResourceSlotLoaded(8) == 0) {
         LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
     }
@@ -1828,7 +1828,7 @@ void DrawIndexedLevelBox(u32 a, s32 b) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
 
-    DrawFloatUvRectQuad(&g_levelBoxUvRects[a], 1.0f);
+    DrawFloatUvRectQuad(&g_levelBoxUvRects[index], 1.0f);
 }
 
 /**
