@@ -995,9 +995,7 @@ config.libs = [
             Object(NonMatching, "game/ActorMarkerQueue.c"),
             Object(Matching, "game/RenderSlotLookup.c"),
             Object(NonMatching, "game/ParseResourceBlobAndComputeBounds.c"),  # fn_8013B5C4: first-time decompile (new split - previously unclaimed retail-passthrough range with no source file at all). Sibling of fn_8013B860.c/fn_8013B968.c but a different shape: parses a whole raw resource blob into ONE combined Z_Malloc'd allocation (own 0x60-byte header + copied data, not a separate bump-pool node) and computes an elementwise min/max bounding box over a table of flagged records inside it. See file's own comment for the full disasm-verified 3-pass breakdown. VERIFIED via elfutil.py diff --full on a freshly rebuilt object: byte-length-EXACT (0x29C/668 bytes) but 87/170 raw instruction mismatches (raw_bytes_match confirms 86 real differences) - every mismatch is a pure register-number/addressing-mode substitution, zero control-flow/call-argument/offset differences. Permuter tried (~14000 iterations, 1600->1185 best score) and plateaued short of 0 - not chased further.
-            Object(NonMatching, "game/InsertRenderSlotKeyRecordSlow.c"),  # register numbering only
-            Object(NonMatching, "game/InsertRenderSlotKeyRecordFast.c"),  # register numbering only
-            Object(Matching, "game/ResetRenderSlotLookupTable.c"),
+            Object(NonMatching, "game/RenderSlotKeyTable.c"),  # register numbering only; register numbering only
             Object(NonMatching, "game/SweepCollision.c"),
             Object(Matching, "game/MergeAabbTreeRecursive.c"),
             Object(Matching, "game/TextureCacheFade.c"),
@@ -1069,7 +1067,6 @@ config.libs = [
             Object(Matching, "game/CurveChannel.c"),
             Object(Matching, "game/JitteredWaves.c"),
             Object(NonMatching, "game/SkyDome.c"),  # GenerateDomeConeMesh: register numbering only
-            Object(Matching, "game/AllocRenderSlotKeyTable.c"),
             Object(Matching, "game/InflateBuffer.c", extra_cflags=["-sdata2 8"]),
             Object(Matching, "zlib/zcfree.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
             Object(Matching, "zlib/zcalloc.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),

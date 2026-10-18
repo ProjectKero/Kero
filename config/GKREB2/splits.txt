@@ -2027,17 +2027,8 @@ game/ParseResourceBlobAndComputeBounds.c:
 	.text       start:0x8013B5C4 end:0x8013B860
 	.sdata2     start:0x8029FEF0 end:0x8029FEF8
 
-game/InsertRenderSlotKeyRecordSlow.c:
-	.text       start:0x8013B860 end:0x8013B968
-
-game/InsertRenderSlotKeyRecordFast.c:
-	.text       start:0x8013B968 end:0x8013BA7C
-
-game/ResetRenderSlotLookupTable.c:
-	.text       start:0x8013BA7C end:0x8013BB58
-
-game/AllocRenderSlotKeyTable.c:
-	.text       start:0x8013BB58 end:0x8013BBBC
+game/RenderSlotKeyTable.c:
+	.text       start:0x8013B860 end:0x8013BBBC
 
 zlib/inftrees.c:
 	.text       start:0x8013BBBC end:0x8013C3DC
