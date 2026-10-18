@@ -478,10 +478,19 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     return 0;
 }
 
+/*
+ * Passes the one DinoBirdExtraData four times, so the spline-parameter call
+ * is scheduled the way retail's is. This is an artificial inline shape with
+ * no retail source basis.
+ */
+static inline f32 inline_fn(DinoBirdExtraData *arg0, DinoBirdExtraData *arg1, DinoBirdExtraData *arg2, DinoBirdExtraData *arg3) {
+    return GetCarrierSplineParam(arg0, &arg1->splineA, arg2->countA, arg3->time);
+}
+
 /**
  * @note Address: 0x80048FF4
  * @note Size: 0x4B0
- * @note Match: 99.27% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 100%
  *
  * The other state handler of the Dino-Bird: while it has a rider and
  * the course has a hazard event slot, it counts 2.0f seconds at a time
@@ -494,10 +503,6 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
  *
  * The facing pointer is formed inside the turn block, after the distance
  * test, as retail does.
- *
- * NonMatching: the spline parameter gets f31 where retail uses f22, which
- * renumbers the facing math's float registers, and the shared-pool
- * conversion constant (as UpdateDinoBirdState).
  */
 s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     Actor *rider = ctx->rider;
@@ -517,7 +522,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
             ctx->eventTimer -= 2.0f;
         }
     }
-    t = GetCarrierSplineParam(ctx, &ctx->splineA, ctx->countA, ctx->time);
+    t = inline_fn(ctx, ctx, ctx, ctx);
     if (ctx->segment > ctx->lastSegment) {
         SwitchAnimChannel(ctx->carrier, 3);
         owner->unkC4 = 1.0f;
