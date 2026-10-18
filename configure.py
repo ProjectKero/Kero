@@ -766,7 +766,6 @@ config.libs = [
             Object(NonMatching, "game/NumberPopup.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
             Object(NonMatching, "game/LilyPad.c"),
-            Object(Matching, "game/InitLilyPad.c"),
             Object(Matching, "game/SpinMotion.c"),
             Object(Matching, "game/ParticleQuads.c"),
             Object(NonMatching, "game/DrawWeightBlendedActor.c"),  # fn_8005435C: real address 0x8005435C, size 0xCB4. Same ctx+0x74 render-slot pattern as game/RenderSlotMotion.c. Binds a texture (via slot->4/slot->8 or widget->0xE), then - if an optional ctx+0x78 callback allows it - draws a weight-blended vertex batch (triangles then quads) straight to the WGPIPE, using either a fixed 0x14-byte vertex stride (when widget->0xC bit 0x80 is set) or a computed `weightCount*4+0x14` stride otherwise; each vertex writes `weightCount` (widget->0x2D) extra matrix-index attributes via GXSetArray-registered arrays. NonMatching, first cut - every field offset/call argument confirmed against disasm (including 2 corrected m2c dead-register artifacts: SetChannelMtx's real signature is 2-arg, and the mid-branch BindTexture call forwards the just-compared `slot->8` value, not a literal no-arg call); the many spill/reload round-trips through the many inlined vertex-attribute writes are not expected to land register-exact on a first pass.

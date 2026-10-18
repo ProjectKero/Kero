@@ -274,11 +274,8 @@ game/SpiderWeb.c:
 	.sdata2     start:0x8029D990 end:0x8029D9C8
 
 game/LilyPad.c:
-	.text       start:0x80053664 end:0x8005426C
+	.text       start:0x80053664 end:0x8005435C
 	.sdata2     start:0x8029D9C8 end:0x8029DA08
-
-game/InitLilyPad.c:
-	.text       start:0x8005426C end:0x8005435C
 
 game/DrawWeightBlendedActor.c:
 	.text       start:0x8005435C end:0x80055010
