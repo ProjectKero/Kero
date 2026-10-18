@@ -115,7 +115,7 @@ void StopTimingCountdown(s32 value) {
  * g_timingCountdown global as StopTimingCountdown below. The signature has an
  * s32 argument (see game/GetTimingPressError.h) even though this body never reads it.
  */
-s32 GetTimingPressError(s32 arg) {
+s32 GetTimingPressError(s32 unused) {
     TimingCountdown *ptr = &g_timingCountdown;
     s32 a;
     s32 result;

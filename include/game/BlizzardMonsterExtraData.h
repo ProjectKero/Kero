@@ -66,7 +66,7 @@ typedef struct BlizzardMonsterBody {
     f32 unkCC;              /* 0xCC */
     u16 shapes[19];         /* 0xD0: shape index of each of the 19 poses the script names */
     u8 padF6[2];
-    s32 param;              /* 0xF8: the caller's third argument */
+    s32 eventIndex;         /* 0xF8: the script event its states start */
 } BlizzardMonsterBody;
 
 /* Actor.extraData of code 0x1C (InitBlizzardMonster). */

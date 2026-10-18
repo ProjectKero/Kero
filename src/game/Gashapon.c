@@ -877,10 +877,10 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * uses `table[idx+1].a` array-indexed addressing so the constant folds into
  * the load's displacement.
  */
-void UpdateGashaponState(s32 arg) {
+void UpdateGashaponState(s32 elapsedFrames) {
     GashaponState *state = g_gashaponState;
 
-    RunGashaponFrames(state, arg);
+    RunGashaponFrames(state, elapsedFrames);
 
     if (g_frameUpdateSuspended == 0) {
         ShapeRecord *shape;

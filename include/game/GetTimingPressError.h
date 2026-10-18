@@ -22,7 +22,7 @@ typedef struct TimingCountdown {
  * parameter anyway, not void(void): its sole real caller (OpGetTimingPressError, which always
  * forwards its argSlot) sets a real r3 argument up before the `bl` - same "dead-but-real parameter" pattern as
  * StopStickWiggle/StopTimingCountdown in the same file. */
-s32 GetTimingPressError(s32 arg);
+s32 GetTimingPressError(s32 unused);
 
 /* Real body (src/game/GetTimingPressError.c) never reads its argument, but the
  * real caller (OpStopTimingCountdown, which forwards its

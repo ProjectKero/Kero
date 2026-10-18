@@ -34,9 +34,9 @@ void AppendTimedEventToLog(StepTracker *ctx, s32 threshold, s32 id, f32 time) {
  * Starts a tracker: leaves a run that was in progress behind (step -1 reset
  * as ResetStepTracker does), begins at step 0, running, on the active
  * player's pad slot, and starts the stick wiggle meter with the last step's
- * goal (`arg` is passed along unread).
+ * goal (`unused` is passed along unread).
  */
-void StartStepTracker(StepTracker *tracker, s32 arg) {
+void StartStepTracker(StepTracker *tracker, s32 unused) {
     if (tracker->step != -1) {
         tracker->wigglePadSlot = -1;
         tracker->timer = 0.0f;
@@ -46,7 +46,7 @@ void StartStepTracker(StepTracker *tracker, s32 arg) {
     tracker->step = 0;
     tracker->state = 1;
     tracker->wigglePadSlot = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-    StartStickWiggle(arg, tracker->thresholds[tracker->count - 1]);
+    StartStickWiggle(unused, tracker->thresholds[tracker->count - 1]);
 }
 
 /**

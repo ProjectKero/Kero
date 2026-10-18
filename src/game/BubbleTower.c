@@ -157,15 +157,15 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Stores the 5 float arguments into the real .data global g_bubbleTowerParams, in a
- * disasm-confirmed non-sequential order: [0]=a, [1]=c, [2]=d, [3]=e, [4]=b.
+ * Sets g_bubbleTowerParams: [0] the spin speed, [1] the tilt angle and [4]
+ * the spin time. Slots 2 and 3 are stored but nothing reads them.
  */
-void SetBubbleTowerParams(f32 a, f32 b, f32 c, f32 d, f32 e) {
-    g_bubbleTowerParams[0] = a;
-    g_bubbleTowerParams[1] = c;
-    g_bubbleTowerParams[2] = d;
-    g_bubbleTowerParams[3] = e;
-    g_bubbleTowerParams[4] = b;
+void SetBubbleTowerParams(f32 spinSpeed, f32 spinTime, f32 tilt, f32 unused2, f32 unused3) {
+    g_bubbleTowerParams[0] = spinSpeed;
+    g_bubbleTowerParams[1] = tilt;
+    g_bubbleTowerParams[2] = unused2;
+    g_bubbleTowerParams[3] = unused3;
+    g_bubbleTowerParams[4] = spinTime;
 }
 
 /**

@@ -8,7 +8,7 @@
 void ResetStepTracker(StepTracker *tracker);
 
 /* Starts a tracker on the active player's pad slot (see the definition). */
-void StartStepTracker(StepTracker *tracker, s32 arg);
+void StartStepTracker(StepTracker *tracker, s32 unused);
 
 /* Stops the stick wiggle meter the tracker drives. */
 void StopTrackerStickWiggle(StepTracker *tracker);

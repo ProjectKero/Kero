@@ -17,7 +17,7 @@ struct GashaponState;
  * `GameStateUpdateFunc` slot, `void(s32)`, see game/GameState.h's own
  * slot-typedef comment, so this file's real 1-arg shape matches its own
  * table slot directly.) */
-void UpdateGashaponState(s32 arg);
+void UpdateGashaponState(s32 elapsedFrames);
 
 void RunGashaponFrames(struct GashaponState *state, s32 frames);
 

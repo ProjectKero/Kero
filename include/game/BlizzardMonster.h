@@ -33,7 +33,7 @@ void ResumeBlizzardMonster(Actor *actor);
 
 void PauseBlizzardMonster(Actor *actor);
 
-Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 param);
+Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 eventIndex);
 
 void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg);
 

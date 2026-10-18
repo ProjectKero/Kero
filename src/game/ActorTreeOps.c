@@ -437,7 +437,7 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
  * (type 5), AllocRenderSlotEntry (type 8), and
  * game/KeroNatives.c (type from caller).
  */
-Actor *AllocActor(s32 type, Actor *owner, s32 param2) {
+Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
     Actor *actor;
     u32 extraSize = 0;
 
@@ -465,7 +465,7 @@ Actor *AllocActor(s32 type, Actor *owner, s32 param2) {
     actor = AllocActorSlot(g_scene->actorPool);
     if (actor != NULL) {
         actor->type = type;
-        actor->shapeIndex = param2;
+        actor->shapeIndex = shapeIndex;
 
         if (extraSize != 0) {
             void *extra = AllocExtraBuffer(actor, extraSize, 0);

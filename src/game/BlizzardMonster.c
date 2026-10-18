@@ -485,9 +485,9 @@ void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
  * layers of swirling funnel (slots 60-63 and 64-67, four sizes each, in
  * rest, squashed and stretched forms; 68 is a small glint). The 19
  * g_actorTable slots in `slots` become the shape indices the pieces choose
- * from, `param` is kept and a sound emitter is started.
+ * from, `eventIndex` is kept and a sound emitter is started.
  */
-Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 param) {
+Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 eventIndex) {
     BlizzardMonsterExtraData *extra;
     BlizzardMonsterBody *body;
     Actor *shapeActor;
@@ -516,7 +516,7 @@ Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 param)
     body->face.copy->extentMin = shapeActor->extentMin;
     body->face.copy->extentMax = shapeActor->extentMax;
     body->state = 0;
-    body->param = param;
+    body->eventIndex = eventIndex;
     body->sfx = SpawnSfxEmitterActor(0xE6, owner, 20.0f);
     owner->flags |= ACTOR_FLAG_DYNAMIC;
     return owner;
@@ -636,7 +636,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                     body->unk5C = 5.0f;
                     body->unk60 = -1.3f;
                 }
-                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 1);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 1);
             }
         }
     }
@@ -713,7 +713,7 @@ void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     body->funnelA.step = 0;
     body->dirX = body->unk54;
     body->dirZ = body->unk58;
-    StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 2);
+    StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 2);
 }
 
 /**
@@ -792,7 +792,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
         spreadA = RANDOM_SPREAD(body->speedSpread);
         spreadB = RANDOM_SPREAD(body->angleSpread);
         StartWalkerLaunch(player, &launchDir, body->unk5C + spreadA, body->unk60 + spreadB);
-        StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 3);
+        StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 3);
         body->unk08 = 0;
     }
 }
@@ -848,7 +848,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
                 body->funnelB.step = 0;
                 body->funnelA.step = 0;
                 body->unkCC = 5.0f;
-                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 4);
             } else {
                 s32 near;
                 f32 groundY = actor->pos.y;
@@ -876,7 +876,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
                     body->funnelB.step = 0;
                     body->funnelA.step = 0;
                     body->unkCC = 5.0f;
-                    StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 4);
+                    StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 4);
                 }
             }
             break;

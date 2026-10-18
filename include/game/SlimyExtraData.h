@@ -50,7 +50,7 @@ typedef struct SlimyBody {
     u16 frames[2][7];       /* 0x88: shape indices, one row of seven per pose */
     u16 texture;            /* 0xA4: scene texture id */
     u8 pad8A[2];
-    s32 param;              /* 0xA8: the caller's third argument */
+    s32 eventIndex;         /* 0xA8: the script event its states start */
 } SlimyBody;
 
 typedef struct SlimyExtraData {

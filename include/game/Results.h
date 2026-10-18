@@ -37,7 +37,7 @@ s32 AwardRandomBonus(void);
 
 s32 FindBestTimePlayer(void);
 
-s32 GetResultsValue(s32 arg);
+s32 GetResultsValue(s32 kind);
 
 void AssignResultsPlaceBanners(s32 show);
 

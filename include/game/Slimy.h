@@ -39,6 +39,6 @@ void OnSlimyFirstPoseReached(struct MotionFrames *seq, void *data);
 void OnSlimySecondPoseReached(struct MotionFrames *seq, void *data);
 void ResumeSlimy(Actor *actor);
 void PauseSlimy(Actor *actor);
-Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param);
+Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 eventIndex);
 
 #endif

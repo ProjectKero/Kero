@@ -1454,17 +1454,17 @@ void AssignResultsPlaceBanners(s32 show) {
  * @note Size: 0xD0
  * @note Match: 100%
  *
- * Query the results screen's event scripts use: `arg` picks a value out of
+ * Query the results screen's event scripts use: `kind` picks a value out of
  * the results context or the level transition parameters. 0 is the
  * character count minus one; 1 is bit 0 of the flags while in phase 3; 2 and
  * 3 are AwardRandomBonus and FindBestTimePlayer; 4 maps the exit reason (1 -> 1,
  * 7 -> 2, 0 -> 3, else 0); 5 is the winner; 6 is the exit reason itself.
  * Anything else gives 0.
  */
-s32 GetResultsValue(s32 arg) {
+s32 GetResultsValue(s32 kind) {
     ResultsScreenContext *ctx = g_resultsScreenContext;
 
-    switch (arg) {
+    switch (kind) {
     case 0:
         return ctx->characterCount - 1;
     case 1:
