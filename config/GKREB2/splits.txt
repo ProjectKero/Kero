@@ -1011,17 +1011,8 @@ game/MusicTracks.c:
 game/LevelExitDebugFlagAndSoundThunks.c:
 	.text       start:0x800CC500 end:0x800CC56C
 
-game/InvokeMarkerCallbackD.c:
-	.text       start:0x800CC56C end:0x800CC594
-
-game/InvokeMarkerCallbackE.c:
-	.text       start:0x800CC594 end:0x800CC5BC
-
-game/PlaySfxAtVolume.c:
-	.text       start:0x800CC5BC end:0x800CC5E0
-
-game/PlayUISound.c:
-	.text       start:0x800CC5E0 end:0x800CC608
+game/PlaySfx.c:
+	.text       start:0x800CC56C end:0x800CC608
 
 game/SoundMode.c:
 	.text       start:0x800CC608 end:0x800CC690
