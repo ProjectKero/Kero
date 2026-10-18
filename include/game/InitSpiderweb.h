@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void InitSpiderweb(void *actor, f32 b, f32 c);
+struct Actor;
+
+void InitSpiderweb(struct Actor *actor, f32 b, f32 c);
 
 #endif

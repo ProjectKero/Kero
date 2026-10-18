@@ -6,6 +6,10 @@
 #include <dolphin/mtx.h>
 #include "game/ParseResourceBlobAndComputeBounds.h"
 
+struct Actor;
+
+struct ActorPool;
+
 /* Fills `dst` with a level basis around `actor`: row 1 is the world up axis,
  * row 2 the actor's horizontal heading and row 0 their cross product. */
 void BuildFacingBasisMtx44(Mtx44 dst, Actor *actor);
@@ -17,13 +21,13 @@ void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings);
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings);
 void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings);
 Actor *AllocActor(s32 type, Actor *owner, s32 param2);
-BOOL SnapActorToGroundHeight(void *entity);
+BOOL SnapActorToGroundHeight(struct Actor *actor);
 void PoolNodeReleaseHook(Actor *actor);
 
 /* Makes `actor` a render slot (type 4) showing the model `link`. */
 void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link);
 
 Actor *AllocActorFromKey(char **msfPath, char *key);
-void RecomputePoolBounds(void *a);
+void RecomputePoolBounds(struct ActorPool *base);
 
 #endif

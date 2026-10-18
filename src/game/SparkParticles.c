@@ -83,25 +83,25 @@ Actor *SpawnSparkleNode(void) {
     SparkleGlowPool *glow;
 
     if (node != NULL) {
-        light = AllocTask(0x20, NULL, StepSparkPoolParticles, 0, 0x50);
+        light = AllocTask(0x20, NULL, (TaskTickFn) StepSparkPoolParticles, 0, 0x50);
         if (light != NULL) {
             InitSparkleLightPool(light, node);
         }
         node->particleTasks[0] = (ParticleTask *) light;
 
-        glow = AllocTask(0x80, NULL, TickSparkleFlash, 0, 0x70);
+        glow = AllocTask(0x80, NULL, (TaskTickFn) TickSparkleFlash, 0, 0x70);
         if (glow != NULL) {
             InitSparkleFlashPool(glow, node);
         }
         node->particleTasks[1] = (ParticleTask *) glow;
 
-        glow = AllocTask(0x80, NULL, TickSparkleGlow, (s32) PullSparkleGlowParticles, 0x70);
+        glow = AllocTask(0x80, NULL, (TaskTickFn) TickSparkleGlow, (s32) PullSparkleGlowParticles, 0x70);
         if (glow != NULL) {
             InitSparkleGlowPool(glow, node);
         }
         node->particleTasks[2] = (ParticleTask *) glow;
 
-        glow = AllocTask(0x40, NULL, TickSparkleBurst, (s32) FadeSparkleBurstTail, 0x70);
+        glow = AllocTask(0x40, NULL, (TaskTickFn) TickSparkleBurst, (s32) (TaskTickFn) FadeSparkleBurstTail, 0x70);
         if (glow != NULL) {
             InitSparkleBurstPool(glow, node);
         }
@@ -124,8 +124,7 @@ Actor *SpawnSparkleNode(void) {
  * pool's bounds to hold the particle's box (x and z by the size, y by the
  * point alone). `liveCount` becomes how many were stepped. Returns 0.
  */
-s32 StepSparkPoolParticles(void *task, f32 dt) {
-    SparkPool *pool = (SparkPool *) task;
+s32 StepSparkPoolParticles(SparkPool *pool, f32 dt) {
     f32 zero;
     SparkParticle *p;
     s32 i;
@@ -394,16 +393,15 @@ static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node) {
  * @note Size: 0x40
  * @note Match: 100%
  *
- * If `a`'s own +0x44 float field is `> 0.0f` (the same pooled
+ * If `aB`'s own +0x44 float field is `> 0.0f` (the same pooled
  * constant StartSparkleFlash's own sub-object family uses), subtracts
  * `b` from it; if the result is then `<= 0.0f`, sets bit 0x4
- * of `a`'s own +0x18 flags word and clamps +0x44 back to
+ * of `aB`'s own +0x18 flags word and clamps +0x44 back to
  * `0.0f`. Always returns 1. Was previously unclaimed; no real
  * caller (direct `bl` or function-pointer table) found via static
  * analysis - may be reached via a still-unidentified indirect call.
  */
-s32 TickSparkleFlash(void *a, f32 b) {
-    ParticleTask *aB = a;
+s32 TickSparkleFlash(ParticleTask *aB, f32 b) {
     f32 current = aB->timer;
     f32 threshold = 0.0f;
 
@@ -608,7 +606,7 @@ static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node) {
  * @note Size: 0x6C
  * @note Match: 100%
  *
- * Tick of the sparkle node's third glow task (`a`, `b` the frame time).
+ * Tick of the sparkle node's third glow task (`aB`, `b` the frame time).
  * While its countdown at +0x44 runs (an effect start such as
  * StartSparkleGlow/StartSparkleGlowAt set it): counts it down, flags the task (0x4 at
  * +0x18) once it runs out, keeps the emitter on the followed actor at +0xA0
@@ -618,8 +616,7 @@ static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node) {
  * AllocTask's identity matrix at +0xA0, so reading it as an actor outside
  * the test (as an earlier version here did) read through 1.0f.
  */
-s32 TickSparkleGlow(void *a, f32 b) {
-    ParticleTask *aB = a;
+s32 TickSparkleGlow(ParticleTask *aB, f32 b) {
     f32 current = aB->timer;
     f32 threshold = 0.0f;
     Actor *other;
@@ -819,8 +816,7 @@ s32 StartSparkleGlow(void *actor, f32 duration) {
  * Tick of the sparkle node's fourth glow task: like TickSparkleGlow, and while
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
  */
-s32 TickSparkleBurst(void *a, f32 b) {
-    ParticleTask *aB = a;
+s32 TickSparkleBurst(ParticleTask *aB, f32 b) {
     f32 current = aB->timer;
     f32 threshold = 0.0f;
     Actor *other;
@@ -853,8 +849,7 @@ s32 TickSparkleBurst(void *a, f32 b) {
  * / (0.2f * field4)`. Always returns 1.
  */
 
-s32 FadeSparkleBurstTail(void *self, void *data) {
-    TaskParticle *f = data;
+s32 FadeSparkleBurstTail(void *self, TaskParticle *f) {
 
     if (f->age >= 0.8f * f->lifetime) {
         f->color[3] = (f->lifetime - f->age) / (0.2f * f->lifetime);

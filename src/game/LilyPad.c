@@ -175,8 +175,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * Written as plain scalar C (retail's own real body here is ordinary scalar
  * float math, no paired-single SIMD).
  */
-s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
-    LilyPadExtraData *rec = extra;
+s32 TickLilyPadWobble(void *a, Actor *self, LilyPadExtraData *rec) {
     Actor *linked;
     f32 threshold = 7.0f * rec->settleDuration;
 

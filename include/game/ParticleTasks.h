@@ -8,7 +8,11 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
-void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, u32 stride);
+/* A task's per-frame callback. Each one takes its own task type, so it is
+ * cast to this type where the task is allocated. */
+typedef s32 (*TaskTickFn)(void *task, f32 dt);
+
+void *AllocTask(s32 count, void *initVec, TaskTickFn tick, s32 userData, u32 stride);
 
 void ResetTaskManager(void);
 

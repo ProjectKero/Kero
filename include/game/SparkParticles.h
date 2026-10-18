@@ -6,6 +6,12 @@
 #include "game/SparkPool.h"
 #include "game/Scene.h"
 
+struct TaskParticle;
+
+struct ParticleTask;
+
+struct SparkPool;
+
 /* Real canonical signature is 0-arg - confirmed via its own ground-
  * truth disasm (StartSparkleBurst's own doc comment): the very first
  * instruction unconditionally overwrites r3 with its own sda21 global
@@ -15,25 +21,25 @@
 void StopSparkleBurst(void);
 
 s32 StartSparkleBurst(void *pos, s32 actor, f32 radius);
-s32 FadeSparkleBurstTail(void *self, void *data);
-s32 TickSparkleBurst(void *a, f32 b);
+s32 FadeSparkleBurstTail(void *self, struct TaskParticle *f);
+s32 TickSparkleBurst(struct ParticleTask *aB, f32 b);
 s32 StartSparkleGlow(void *actor, f32 duration);
 void StopSparkleGlow(void);
 s32 IsSparkleGlowActive(void);
 s32 StartSparkleGlowAt(void *pos, void *actor, f32 duration);
 s32 PullSparkleGlowParticles(void *unused, void *a, f32 t);
-s32 TickSparkleGlow(void *a, f32 b);
+s32 TickSparkleGlow(struct ParticleTask *aB, f32 b);
 s32 StartSparkleFlash(Actor *actor);
 void DrawFadingParticleItem(SceneView *view, Actor *node, void *item);
 void DrawRingStrip(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f);
-s32 TickSparkleFlash(void *a, f32 b);
+s32 TickSparkleFlash(struct ParticleTask *aB, f32 b);
 void DrawParticleGlintQuads(struct SceneView *view, Actor *node, void *item);
 BOOL SpawnSpark(f32 *v);
 
 /* Steps every live particle of the SparkPool `task` by `dt` seconds (the task
  * function of the sparkle node's light pool): ages it, grows it, advances its
  * color (AddScaledVec4) and grows the pool's bounds to hold it. Returns 0. */
-s32 StepSparkPoolParticles(void *task, f32 dt);
+s32 StepSparkPoolParticles(struct SparkPool *pool, f32 dt);
 
 Actor *SpawnSparkleNode(void);
 

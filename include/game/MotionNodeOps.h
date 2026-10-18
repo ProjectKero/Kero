@@ -20,6 +20,8 @@
 #include "game/TexBindingCacheAlloc.h"
 #include "game/ShapeRecord.h"
 
+struct Actor;
+
 /* The draw callback a fade installs on its target node: calls the
  * callback it replaced, then draws with the fade's alpha. Always returns 1. */
 BOOL FadeTargetDrawCallback(Actor *node, void *item);
@@ -32,7 +34,7 @@ void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt);
 s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone);
 
 s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration);
-void StopFadeAndDisable(void *actor);
+void StopFadeAndDisable(struct Actor *a);
 void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt);
 void SetYawSpinRate(Actor *actor, f32 degrees);
 

@@ -105,8 +105,7 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
  * NonMatching: float registers rotate (dt, the 0.0f, 1/dt and invLife take
  * f29/f28/f31/f30 where retail has f28/f31/f30/f29).
  */
-s32 UpdateDelayedEmitter(void *self, f32 dt) {
-    ParticleEmitter *emitter = (ParticleEmitter *) self;
+s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
     s32 i;
     s32 spawn;
     Vec emitVel;
@@ -520,8 +519,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
  * at a random point of the way the emitter moved since last time (jittered by
  * `radius`) and a direction picked inside the spawn cone. Always returns 0.
  */
-s32 UpdateQuadParticleEmitter(void *self, f32 dt) {
-    QuadParticleTask *task = (QuadParticleTask *) self;
+s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
     s32 spawn;
     s32 i;
     f32 owed;
@@ -754,8 +752,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
  * keeps the box's sides there), not along the way the emitter moved. Always
  * returns 0.
  */
-s32 UpdateParticleBoxEmitter(void *self, f32 dt) {
-    ParticleTask *task = (ParticleTask *) self;
+s32 UpdateParticleBoxEmitter(ParticleTask *task, f32 dt) {
     s32 spawn;
     s32 i;
     f32 owed;

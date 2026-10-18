@@ -7,9 +7,11 @@
 #include "game/Scene.h"
 #include "game/LilyPadExtraData.h"
 
+struct LilyPadExtraData;
+
 s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos);
 void TickLilyPad(Scene *scene, Actor *actor);
-s32 TickLilyPadWobble(void *a, Actor *self, void *extra);
+s32 TickLilyPadWobble(void *a, Actor *self, struct LilyPadExtraData *rec);
 s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra);
 
 #endif

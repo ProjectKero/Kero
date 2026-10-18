@@ -71,14 +71,13 @@ void AllocSpawnRangesFromTemplate(void *node, void *tmpl) {
  * @note Size: 0x78
  * @note Match: 100%
  *
- * Walks an actor pool-node list starting at `actor` (+0x4 next
+ * Walks an actor pool-node list starting at `node` (+0x4 next
  * sibling, +0x10 flags, +0x16 type byte). For each node whose type is
  * 3 and whose flags word has neither of bits 0x40/0x80 set, frees its
  * extra-data buffer's (+0x74) own +0x34 resource pointer via
  * Z_Free if non-NULL, then zeroes it.
  */
-void FreeCodedActorExtraDataResources(void *actor) {
-    Actor *node = actor;
+void FreeCodedActorExtraDataResources(Actor *node) {
 
     do {
         if (node->type == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {

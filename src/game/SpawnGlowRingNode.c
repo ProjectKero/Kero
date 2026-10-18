@@ -22,7 +22,7 @@ Actor *SpawnGlowRingNode(void) {
     Actor *node = AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
 
     if (node != NULL) {
-        ParticleTask *task = AllocTask(0x40, 0, TickFadeOutCountdown, 0, 0x70);
+        ParticleTask *task = AllocTask(0x40, 0, (TaskTickFn) TickFadeOutCountdown, 0, 0x70);
 
         if (task != NULL) {
             task->bounds = node;

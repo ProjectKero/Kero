@@ -62,15 +62,14 @@ typedef struct MsfFile {
  * @note Size: 0x15C
  * @note Match: 100%
  *
- * Recomputes the bounds of every node in the actor pool `pool` (the node
+ * Recomputes the bounds of every node in the actor pool `base` (the node
  * count at +8, the 0x80-byte nodes from +0x10, the shape table at +0).
  * A shape node (type 3) takes its shape's box; one flagged 0x10 with
  * shape kind 0 also becomes type 11 and drops flags 0x800100. A
  * branch (type 2) starts empty, then every root branch with a child
  * is merged up from its subtree (MergeAabbTreeRecursive).
  */
-void RecomputePoolBounds(void *pool) {
-    ActorPool *base = pool;
+void RecomputePoolBounds(ActorPool *base) {
     s32 i;
     Actor *node;
 
@@ -327,8 +326,8 @@ void PoolNodeReleaseHook(Actor *actor) {
  * actor" (called by WorldHubStateInit, LevelStateAttractMode,
  * LevelStateStrokePlay, SpawnCharacterActor, always right
  * after the actor's own position/scale fields are set up) - picks a
- * candidate ground Y for `entity` from up to 2 independent height sources
- * and, if it clears a sentinel floor, writes it into `entity`'s own
+ * candidate ground Y for `actor` from up to 2 independent height sources
+ * and, if it clears a sentinel floor, writes it into `actor`'s own
  * position Y (`entity+0x3c`).
  *
  * Source 1: `g_scene->octree` (a collision/ground-probe context,
@@ -348,7 +347,7 @@ void PoolNodeReleaseHook(Actor *actor) {
  *   `candidate` is still exactly the `-3.4028235e+38f` sentinel, or if the
  *   ceiling is lower than `candidate`.
  * - both: `candidate` raised to the floor height if higher, THEN clamped
- *   down to the ceiling height if the ceiling is lower - i.e. squeezed
+ *   down to the ceiling height if the ceiling is lower - i.actor. squeezed
  *   into the found floor/ceiling gap.
  * - neither: `candidate` is left exactly as source 1 produced it.
  *
@@ -357,18 +356,17 @@ void PoolNodeReleaseHook(Actor *actor) {
  * already zeroed by every known caller before this call) is left alone.
  * Always returns TRUE - every known caller discards the result.
  */
-BOOL SnapActorToGroundHeight(void *entity) {
-    Actor *e = entity;
+BOOL SnapActorToGroundHeight(Actor *actor) {
     void *ctx = g_scene->octree;
     f32 candidate;
     GroundProbe probe;
     s32 bits;
 
-    if (ctx == NULL || FindNearestNodeAndStoreResult(ctx, &e->pos, &candidate) == 0) {
+    if (ctx == NULL || FindNearestNodeAndStoreResult(ctx, &actor->pos, &candidate) == 0) {
         candidate = -3.4028235e+38f;
     }
 
-    probe.pos = e->pos;
+    probe.pos = actor->pos;
 
     bits = FindSurfacesAboveAndBelow(&probe) & 3;
 
@@ -405,7 +403,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
     }
 
     if (candidate > -3.4028235e+38f) {
-        e->pos.y = candidate;
+        actor->pos.y = candidate;
     }
 
     return TRUE;

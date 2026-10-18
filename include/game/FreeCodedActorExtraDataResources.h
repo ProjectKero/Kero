@@ -3,7 +3,9 @@
 
 #include <dolphin/types.h>
 
-void FreeCodedActorExtraDataResources(void *actor);
+struct Actor;
+
+void FreeCodedActorExtraDataResources(struct Actor *node);
 void AllocSpawnRangesFromTemplate(void *node, void *tmpl);
 
 #endif

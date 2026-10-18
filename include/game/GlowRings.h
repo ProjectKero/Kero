@@ -7,6 +7,8 @@
 #include "game/DepthSortedDrawList.h"
 #include "game/Scene.h"
 
+struct ParticleTask;
+
 /* Shows the level's glow rings at `pos` for two seconds. `unused` is passed
  * by the caller (a float strength) but never read. */
 s32 ShowGlowRingsAt(Vec *pos, f32 unused);
@@ -14,6 +16,6 @@ s32 ShowGlowRingsAt(Vec *pos, f32 unused);
 void DrawGlowRings(SceneView *view, Actor *node, void *item);
 void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
 void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
-s32 TickFadeOutCountdown(void *self, f32 delta);
+s32 TickFadeOutCountdown(struct ParticleTask *base, f32 delta);
 
 #endif

@@ -30,8 +30,7 @@
  * ForwardActorFields0x16And0x17/ForwardSwapActorField0x17.c
  * read/write; `extraData` is the actor's extra-data record.
  */
-void InitSpiderweb(void *actorArg, f32 b, f32 c) {
-    Actor *actor = (Actor *) actorArg;
+void InitSpiderweb(Actor *actor, f32 b, f32 c) {
     InitActorCollisionShapeAndLevelExitCallback(actor, b, c);
     actor->subtype = 0x13;
     ((SpiderwebExtraData *) actor->extraData)->state = 4;

@@ -1714,9 +1714,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
  *
  * NonMatching: register allocation and scheduling in the digit cells (retail turns the layout base register itself into the digit-rect cursor).
  */
-void DrawChampionTurnIntro(void *ctx_, void *rec_) {
-    LevelData *ctx = (LevelData *) ctx_;
-    PlayerState *rec = (PlayerState *) rec_;
+void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     f32 fade = 1.0f;
     f32 phase = ctx->field8604;
     u32 color;

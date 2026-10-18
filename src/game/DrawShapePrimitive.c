@@ -34,8 +34,7 @@ ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (Extra
  * NonMatching: register numbering (retail keeps `vertices` and the
  * texture-coordinate pointer in r29/r28, the reverse of this build).
  */
-void DrawIndexedTriangles(Actor *node, void *item, void *vertices) {
-    ShapePrimitive *prim = item;
+void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertices) {
     u16 flags;
     u8 *data;
     u16 *indices;

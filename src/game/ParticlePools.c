@@ -46,8 +46,7 @@
  * cycles the hue (its value wraps at 1.0f) and stores the color
  * packed into the pool. Returns 0.
  */
-s32 StepNoisePool(void *self, f32 dt) {
-    NoisePool *pool = (NoisePool *) self;
+s32 StepNoisePool(NoisePool *pool, f32 dt) {
     NoiseParticle *particle;
     Actor *owner = pool->owner;
     s32 i;
@@ -243,7 +242,7 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocTask(p->count, NULL, StepNoisePool, 0, 0x18);
+    pool = AllocTask(p->count, NULL, (TaskTickFn) StepNoisePool, 0, 0x18);
     if (pool != NULL) {
         ((NoisePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
@@ -344,8 +343,7 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
  * emitter's position as its origin and a direction in the xy plane. Always
  * returns 0.
  */
-s32 UpdateRibbonPool(void *self, f32 dt) {
-    RibbonPool *pool = (RibbonPool *) self;
+s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
     Actor *bounds = pool->bounds;
     RibbonParticle *particles = pool->particles;
     s32 spawn;
@@ -581,7 +579,7 @@ void BuildRibbonPool(Actor *owner, s32 index, void *params) {
     GXColor packed5;
     PsPair scale;
 
-    pool = AllocTask(p->taskCount, NULL, UpdateRibbonPool, 0, 0x80);
+    pool = AllocTask(p->taskCount, NULL, (TaskTickFn) UpdateRibbonPool, 0, 0x80);
     if (pool != NULL) {
         ((RibbonPool **) owner->particleTasks)[index] = pool;
         pool->bounds = (Actor *) owner;
@@ -702,8 +700,7 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
  * to their end values over the lifetime, an origin at the emitter and a
  * direction picked inside the spawn cone. Always returns 0.
  */
-s32 UpdateTrailPoolEmitter(void *self, f32 dt) {
-    TrailPool *pool = (TrailPool *) self;
+s32 UpdateTrailPoolEmitter(TrailPool *pool, f32 dt) {
     s32 spawn;
     s32 i;
     f32 owed;
@@ -856,8 +853,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
  * packed into the pool. Returns 0. Written like StepNoisePool; the sine is
  * its own statement so that `base` is read after the call, as in retail.
  */
-s32 StepWavePool(void *self, f32 dt) {
-    WavePool *pool = (WavePool *) self;
+s32 StepWavePool(WavePool *pool, f32 dt) {
     NoiseParticle *particle;
     Actor *owner = pool->owner;
     s32 i;
@@ -1059,7 +1055,7 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocTask(p->count, NULL, StepWavePool, 0, 0x18);
+    pool = AllocTask(p->count, NULL, (TaskTickFn) StepWavePool, 0, 0x18);
     if (pool != NULL) {
         ((WavePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
@@ -1180,7 +1176,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
         BuildRibbonPool(owner, index, params);
         break;
     case 3:
-        pool = AllocTask(p->taskCount, NULL, UpdateTrailPoolEmitter, 0, 0x50);
+        pool = AllocTask(p->taskCount, NULL, (TaskTickFn) UpdateTrailPoolEmitter, 0, 0x50);
         if (pool != NULL) {
             ((TrailPool **) owner->particleTasks)[index] = pool;
             pool->bounds = (Actor *) owner;

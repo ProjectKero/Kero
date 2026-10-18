@@ -257,14 +257,13 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
  * @note Match: 100%
  *
  * Task tick callback for the fade-out countdown task
- * (game/SpawnGlowRingNode.c's SpawnGlowRingNode). While `self`'s timer is above the floor value 0.0f,
+ * (game/SpawnGlowRingNode.c's SpawnGlowRingNode). While `base`'s timer is above the floor value 0.0f,
  * subtracts `delta` from it, clamping back up to the floor if it
  * undershoots. Always returns 0. The trailing `current++; current--;`
  * is a semantically-empty perturbation needed to reproduce retail's
  * load scheduling - do not remove it.
  */
-s32 TickFadeOutCountdown(void *self, f32 delta) {
-    ParticleTask *base = self;
+s32 TickFadeOutCountdown(ParticleTask *base, f32 delta) {
     f32 current = base->timer;
     f32 floor = 0.0f;
 

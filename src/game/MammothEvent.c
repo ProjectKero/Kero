@@ -144,8 +144,7 @@ static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target)
  *
  * NonMatching.
  */
-s32 TickMammothEvent(void *a, Actor *self) {
-    Scene *scene = a;
+s32 TickMammothEvent(Scene *scene, Actor *self) {
     MammothEventExtraData *sub = self->extraData;
 
     if (sub->paused == 0) {

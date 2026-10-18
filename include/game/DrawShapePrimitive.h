@@ -4,6 +4,8 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
+struct ShapePrimitive;
+
 /* Real canonical signature is 3-arg - the function is a total no-op
  * regardless, but its sole real caller (game/RenderSlotItems.c)
  * genuinely sets up 3 real (non-garbage) arguments before calling it,
@@ -24,6 +26,6 @@ void DrawShapePrimitive(Actor *node, void *item);
  * (a blended or skinned copy of its vertices) and, with
  * SHAPE_PRIMITIVE_INDEXED_UVS, its texture coordinates. */
 void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices);
-void DrawIndexedTriangles(Actor *node, void *item, void *vertices);
+void DrawIndexedTriangles(Actor *node, struct ShapePrimitive *prim, void *vertices);
 
 #endif
