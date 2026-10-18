@@ -140,7 +140,7 @@ void SetMountaintopTier(s32 actorWord, s32 tier, f32 radius, s32 value) {
  * counter is only a byte, so the index wraps at 256 although `colliders`
  * holds 6.
  */
-void AppendS32RingBufferEntry(s32 actorWord, s32 colliderWord) {
+void AddMountaintopCollider(s32 actorWord, s32 colliderWord) {
     s32 index;
     MountaintopExtraData *sub = ((Actor *) actorWord)->extraData;
 

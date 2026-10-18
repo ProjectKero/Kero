@@ -89,7 +89,7 @@ typedef void (*MotionCallbackFn)(void *arg, struct MotionCallback *block);
 /* The block of a callback (kind 26) motion at MotionNodeState + 0x10. */
 typedef struct MotionCallback {
     u8 pad00[0x24];
-    MotionCallbackFn callback; /* 0x24: called with the target's first word and this block */
+    MotionCallbackFn callback; /* 0x24: called with the target's parent and this block */
 } MotionCallback;
 
 /* The block of a fade (kind 27) motion at MotionNodeState + 0x10. */

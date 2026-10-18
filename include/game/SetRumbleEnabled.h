@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetRumbleEnabled(s32 *dest, s32 enabled);
+void SetRumbleEnabled(s32 *enabledFlag, s32 enabled);
 
 #endif

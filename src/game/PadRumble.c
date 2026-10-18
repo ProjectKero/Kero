@@ -92,12 +92,12 @@ void StepPadRumbleChannels(void *channels) {
  *
  * Stores `enabled` into `*dest`. Confirmed caller is
  * PicwickState's ExitPicwickState, which passes
- * g_padRumbleChannels's own value as `dest` (that global is declared `s32`
+ * g_padRumbleChannels's own value as `enabledFlag` (that global is declared `s32`
  * elsewhere in the project but is evidently used as a pointer-valued
  * handle here) and a 1-bit sound-mode flag as `enabled`.
  */
-void SetRumbleEnabled(s32 *dest, s32 enabled) {
-    *dest = enabled;
+void SetRumbleEnabled(s32 *enabledFlag, s32 enabled) {
+    *enabledFlag = enabled;
 }
 
 /* The waveform step of each channel kind (VibrationWaveformFlags.kind - 1). */

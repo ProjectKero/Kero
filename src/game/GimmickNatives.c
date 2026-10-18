@@ -552,11 +552,11 @@ void OpSetMountaintopTier(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Calls AppendS32RingBufferEntry(stack[-2], stack[-1]).
+ * Calls AddMountaintopCollider(stack[-2], stack[-1]).
  */
-void OpAppendS32RingBufferEntry(KeroFiber *dest, void *stackRaw) {
+void OpAddMountaintopCollider(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendS32RingBufferEntry(stack[-2], stack[-1]);
+    AddMountaintopCollider(stack[-2], stack[-1]);
 }
 
 /**

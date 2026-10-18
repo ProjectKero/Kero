@@ -306,7 +306,7 @@ void OpLinkActorPair2(KeroFiber *record, void *stack);
 void OpAddSalamanderBonusBubble(KeroFiber *dest, void *stackRaw);
 void OpSlotGroundPosition(KeroFiber *dest, void *stackRaw);
 void OpSpawnSalamanderController(KeroFiber *dest, void *stackRaw);
-void OpAppendS32RingBufferEntry(KeroFiber *dest, void *stackRaw);
+void OpAddMountaintopCollider(KeroFiber *dest, void *stackRaw);
 void OpSetMountaintopTier(KeroFiber *dest, void *stackRaw);
 void OpAppendSecondTimedPoint(KeroFiber *record, void *stack);
 void OpAppendTimedPoint(KeroFiber *record, void *stack);

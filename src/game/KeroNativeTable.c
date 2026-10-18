@@ -387,7 +387,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpIsInLocalRadius, /* 0x275 */
     OpIsInLocalBox, /* 0x276 */
     OpSetSquareTargetBubble, /* 0x277 */
-    OpAppendS32RingBufferEntry, /* 0x278 */
+    OpAddMountaintopCollider, /* 0x278 */
     OpAddDinoBirdBonusBubble, /* 0x279 */
     OpSetSlimyLaunchParams, /* 0x27A */
     OpStartCameraTransition, /* 0x27B */

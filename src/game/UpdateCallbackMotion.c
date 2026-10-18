@@ -20,6 +20,6 @@ void UpdateCallbackMotion(Actor *actor, MotionNodeState *motion, f32 dt) {
     MotionCallbackFn func = call->callback;
 
     if (func != NULL) {
-        func(*(void **) actor, call);
+        func(actor->parent, call);
     }
 }
