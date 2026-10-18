@@ -569,13 +569,14 @@ void SetMovementPose(Actor *actor, s32 pose) {
  * @note Size: 0x7C
  * @note Match: 100%
  *
- * `obj = actor->0x74`. Sets obj->0x7A to 7, obj->0xC4 to 1.0f, and updates obj's
- * own flags word (obj+0): clears bits 0x60002227, sets bit 0x10000000 always,
- * bit 0x40000000 only if `skipFlag` is 0, and bit 0x800 always. If `animChannel` isn't
- * -1, calls SwitchAnimChannel(actor, animChannel) and sets obj->0xA0/0xA4/0xA8 all to
- * 0.0f.
+ * Puts the frog in the grabbed pose (7) at normal anim speed. Clears flags
+ * 0x60002227 (among them airborne, landed, hold, height pin and probe
+ * offset), pins the root and marks the pose changed; the animation holds at
+ * its end unless `loop` is nonzero. Unless
+ * `animChannel` is -1 it also switches to that channel and zeroes the root
+ * delta.
  */
-void GrabFrog(Actor *actor, s32 animChannel, s32 skipFlag) {
+void GrabFrog(Actor *actor, s32 animChannel, s32 loop) {
     RenderSlotExtraData *obj = actor->extraData;
     u32 flags;
 
@@ -583,11 +584,11 @@ void GrabFrog(Actor *actor, s32 animChannel, s32 skipFlag) {
     obj->animSpeed = 1.0f;
 
     flags = obj->flags & 0x9FFFDDD8;
-    flags |= 0x10000000;
-    if (skipFlag == 0) {
-        flags |= 0x40000000;
+    flags |= RENDER_SLOT_PIN_ROOT;
+    if (loop == 0) {
+        flags |= RENDER_SLOT_ANIM_HOLD;
     }
-    flags |= 0x800;
+    flags |= RENDER_SLOT_POSE_SET;
     obj->flags = flags;
 
     if (animChannel != -1) {

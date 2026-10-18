@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *AllocMotionActor(Actor *parent, s8 field4, s8 field5);
+Actor *AllocMotionActor(Actor *parent, s8 kind, s8 easing);
 s32 RandomSign(void);
 
 #endif

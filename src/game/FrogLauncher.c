@@ -111,7 +111,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     landing->rot[2] = curve->rot[2];
 
     trailExtra = aim->anim.shapeChild->extraData;
-    rainbow = AllocMotionActor(curve, 0x10, 0);
+    rainbow = AllocMotionActor(curve, MOTION_KIND_KEYFRAME_TIMER, MOTION_EASING_LINEAR);
     trailExtra->u.frames.decal = rainbow;
     aim->rainbow = rainbow;
     ResetColorKeyframes(rainbow);
@@ -129,7 +129,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     }
 
-    targetDecal = AllocMotionActor(curve, 0x11, 0);
+    targetDecal = AllocMotionActor(curve, MOTION_KIND_TEXTURE_KEYFRAMES, MOTION_EASING_LINEAR);
     ((MotionDecalData *) rainbow->extraData)->next = targetDecal;
     aim->targetDecal = targetDecal;
     AddTextureKeyframe(targetDecal);

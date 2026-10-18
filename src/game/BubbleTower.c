@@ -142,7 +142,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
     }
     extra->unkDA = 1;
     if (shapeSource != NULL) {
-        extra->shadow = AllocMotionActor(actor, 0x11, 2);
+        extra->shadow = AllocMotionActor(actor, MOTION_KIND_TEXTURE_KEYFRAMES, MOTION_EASING_EASE_OUT);
         AddTextureKeyframe(extra->shadow);
         AppendTextureKeyframe(extra->shadow, actor->shapeIndex, 3.0f, 1);
         AppendTextureKeyframe(extra->shadow, shapeSource->shapeIndex, 6.0f, 0);

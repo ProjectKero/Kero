@@ -151,7 +151,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter);
 
 void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter);
 
-void GrabFrog(Actor *actor, s32 anim, s32 holdFlag);
+void GrabFrog(Actor *actor, s32 animChannel, s32 loop);
 
 /* Real 1st param is Actor* - confirmed via AbandonGroundMovement's own
  * actor->rot[1]/rot[2]/posX field reads feeding this exact argument,

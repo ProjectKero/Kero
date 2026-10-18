@@ -103,9 +103,9 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     extra->yawSpread = 0x168;
     extra->minSpeed = 3.0f;
     extra->maxSpeed = 3.5f;
-    extra->effectA = AllocMotionActor(actor, 0x1B, 2);
+    extra->effectA = AllocMotionActor(actor, MOTION_KIND_FADE, MOTION_EASING_EASE_OUT);
     StopFadeAndDisable(extra->effectA);
-    extra->effectB = AllocMotionActor(extra->partner, 0x1B, 2);
+    extra->effectB = AllocMotionActor(extra->partner, MOTION_KIND_FADE, MOTION_EASING_EASE_OUT);
     StopFadeAndDisable(extra->effectB);
     ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
     ConfigureActorSubStateEffect(extra->effectB, extra->partner, 2, g_timedEventLogSet.vec.z);

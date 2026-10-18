@@ -76,14 +76,14 @@ Actor *InitSpinSwitch(Actor *unused, Actor *spinSwitch, Actor *base, f32 launchS
     spinSwitch->flags |= 0x20;
     base->flags |= 0x20;
 
-    newActor1 = AllocMotionActor(spinSwitch, 0x11, 0);
+    newActor1 = AllocMotionActor(spinSwitch, MOTION_KIND_TEXTURE_KEYFRAMES, MOTION_EASING_LINEAR);
     AddTextureKeyframe(newActor1);
     AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[0]->shapeIndex, g_spinSwitchConfig.scale, 0);
     AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[1]->shapeIndex,
                 2.0f * g_spinSwitchConfig.scale, 0);
     extraData->markerB = newActor1;
 
-    base = AllocMotionActor(base, 0x11, 0);
+    base = AllocMotionActor(base, MOTION_KIND_TEXTURE_KEYFRAMES, MOTION_EASING_LINEAR);
     AddTextureKeyframe(base);
     AppendTextureKeyframe(base, g_spinSwitchConfig.actors[2]->shapeIndex, g_spinSwitchConfig.scale, 0);
     AppendTextureKeyframe(base, g_spinSwitchConfig.actors[3]->shapeIndex,
