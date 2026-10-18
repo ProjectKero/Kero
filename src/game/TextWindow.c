@@ -1,10 +1,14 @@
 #include <dolphin/types.h>
-#include <stddef.h>
-
+#include <string.h>
+#include "doom/z_zone.h"
+#include "game/CreateTextWindow.h"
 #include "game/TextWindow.h"
+#include "game/DestroyTextWindow.h"
+#include "game/Font.h"
+#include "game/SetTextWindowBuffer.h"
+#include <stddef.h>
 #include "game/LoadDvdAssetEntry.h"
 #include "game/ResetFontAtlas.h"
-#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/TextData.h"
 #include "game/TextLayout.h"
@@ -13,6 +17,58 @@
 #include "dolphin/gx/GXEnum.h"
 #include "game/Movie.h"
 #include "game/TexObjCache.h"
+
+/**
+ * @note Address: 0x800CEC48
+ * @note Size: 0x8C
+ * @note Match: 100%
+ *
+ * Allocates a zeroed subtitle window with the given line positions and
+ * widths, playing subtitle script `msgSet` in `language` (NULL if the
+ * allocation fails).
+ */
+TextWindowState *CreateTextWindow(s32 msgSet, s32 language, s32 line1Y, s32 line1Width, s32 line2Y, s32 line2Width) {
+    TextWindowState *window = Z_Malloc(sizeof(TextWindowState));
+
+    if (window != NULL) {
+        memset(window, 0, sizeof(TextWindowState));
+        window->line1Y = line1Y;
+        window->line1Width = line1Width;
+        window->line2Y = line2Y;
+        window->line2Width = line2Width;
+        window->script = g_subtitleScripts.sets[msgSet].langScripts[language - 2];
+    }
+    return window;
+}
+
+/**
+ * @note Address: 0x800CEC28
+ * @note Size: 0x20
+ * @note Match: 100%
+ *
+ * The body has exactly one bl to Z_Free. It passes its own
+ * incoming argument straight through with no r3 setup at all (unlike
+ * Z_Free's other 8 real call sites, all "Z_Free(ptr); ptr=0;") -
+ * genuinely takes a dead pass-through parameter, same class as
+ * game/AmbientSoundChannel.c's SetAmbientSoundChannelVolume and
+ * GameBoot's FlushTextRingSegment1/2 elsewhere. Real
+ * caller not yet found (likely referenced by address via a function-pointer
+ * table, no direct `bl` site in the whole DOL).
+ */
+void DestroyTextWindow(void *ptr) {
+    Z_Free(ptr);
+}
+
+/**
+ * @note Address: 0x800CEBF4
+ * @note Size: 0x34
+ * @note Match: 100%
+ *
+ * Sets `window`'s font to font atlas `fontId`.
+ */
+void SetTextWindowBuffer(TextWindowState *window, s32 fontId) {
+    window->atlas = SetFontAtlas(fontId);
+}
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 RingBuffer *g_textStringData;
