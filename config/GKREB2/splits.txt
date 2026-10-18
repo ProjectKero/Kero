@@ -495,8 +495,9 @@ game/Mountaintop.c:
 	.sdata2     start:0x8029E0E0 end:0x8029E110
 
 game/Target.c:
-	.text       start:0x800742EC end:0x800747FC
+	.text       start:0x800742EC end:0x800749B0
 	.bss        start:0x80263DC8 end:0x80263E18
+	.sbss       start:0x8029C0E8 end:0x8029C0F0
 	.sdata2     start:0x8029E110 end:0x8029E128
 
 game/FrogRosterTableJapanese.c:
@@ -504,19 +505,6 @@ game/FrogRosterTableJapanese.c:
 	.data       start:0x8016C938 end:0x8016C9B0
 	.sdata      start:0x8029BD50 end:0x8029BD58
 	.sdata2     start:0x8029E128 end:0x8029E140
-
-game/SetCurrentActorContext.c:
-	.text       start:0x800747FC end:0x8007487C
-	.sbss       start:0x8029C0E8 end:0x8029C0F0
-
-game/ResetTargetZoneSets.c:
-	.text       start:0x8007487C end:0x800748C0
-
-game/TargetZoneSets.c:
-	.text       start:0x800748C0 end:0x8007494C
-
-game/InitTarget.c:
-	.text       start:0x8007494C end:0x800749B0
 
 game/Scorecard.c:
 	.text       start:0x800749B0 end:0x800767B8

@@ -1,20 +1,167 @@
 #include <dolphin/types.h>
-#include <stddef.h>
-
-#include "game/RenderSlotExtraData.h"
+#include "game/ActorCode.h"
+#include "game/Scene.h"
+#include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/InitTarget.h"
 #include "game/Actor.h"
-#include "game/BonusBubbleExtraData.h"
 #include "game/TargetExtraData.h"
+#include "game/ProjectActorDecal.h"
+#include "game/TargetZoneSets.h"
+#include "game/Target.h"
+#include <string.h>
+#include "game/ResetTargetZoneSets.h"
+#include "game/SetCurrentActorContext.h"
 #include "game/BillboardNumberActor.h"
+#include <stddef.h>
+#include "game/RenderSlotExtraData.h"
+#include "game/BonusBubbleExtraData.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
 #include "game/SfxEmitters.h"
-#include "game/Scene.h"
-#include "game/SetCurrentActorContext.h"
 #include "game/KeroVM.h"
-#include "game/Target.h"
 #include "dolphin/mtx.h"
+
+/**
+ * @note Address: 0x80074958
+ * @note Size: 0x58
+ * @note Match: 100%
+ *
+ * Calls InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_TARGET), sets 2
+ * fields on ctx's own extra-data buffer (`+0x24` = 4, `+0x27` = 0),
+ * then calls ProjectActorDecal with the global actor pool's own
+ * `+0x1C` context, `ctx`, the extra-data pointer, and `ctx`'s own scale
+ * X field. Sole caller (fn_8002DCD0, itself unnamed) not investigated -
+ * real purpose/event meaning not confirmed, hence the Maybe prefix.
+ */
+void InitTarget(Actor *ctx) {
+        TargetExtraData *extraData;
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_TARGET);
+    extraData = ctx->extraData;
+    extraData->state = 4;
+    extraData->table = 0;
+    ProjectActorDecal((void *) g_scene->octree, ctx, ctx->scale.x);
+}
+
+/**
+ * @note Address: 0x8007494C
+ * @note Size: 0xC
+ * @note Match: 100%
+ *
+ * Stores a byte into the actor's own extra-data buffer at +0x27.
+ * Confirmed caller is OpSetTargetTable (ForwardTwoValues33),
+ * reached only through g_keroNatives.
+ */
+void SetTargetTable(Actor *actor, s32 value) {
+        TargetExtraData *extraData = actor->extraData;
+    extraData->table = value;
+}
+
+/**
+ * @note Address: 0x80074920
+ * @note Size: 0x2C
+ * @note Match: 100%
+ *
+ * Appends `b` squared to ring set 0 of g_targetRings. `a` is unused.
+ * Mode 0 of the OpAddTargetRingRadius script op.
+ */
+void AddTargetRingRadius0(s32 a, f32 b) {
+    g_targetRings.sets[0].radiusSq[g_targetRings.sets[0].count] = b * b;
+    g_targetRings.sets[0].count++;
+}
+
+/**
+ * @note Address: 0x800748F0
+ * @note Size: 0x30
+ * @note Match: 100%
+ *
+ * Appends `b` squared (a ring radius) to ring set 1 of g_targetRings.
+ * `a` is unused. Mode 1 of the OpAddTargetRingRadius script op.
+ */
+void AddTargetRingRadius1(s32 a, f32 b) {
+    f32 sq = b * b;
+    TargetRings *rings = &g_targetRings.sets[1];
+
+    rings->radiusSq[rings->count] = sq;
+    rings->count++;
+}
+
+/**
+ * @note Address: 0x800748C0
+ * @note Size: 0x30
+ * @note Match: 100%
+ *
+ * Adds a box of half extents `halfX`/`halfZ` as entry `index` of box set
+ * `table` (g_targetBoxes) and counts it. Called by the
+ * OpAddTargetBox script op.
+ */
+void AddTargetBox(s32 table, s32 index, f32 halfX, f32 halfZ) {
+    TargetBoxes *boxes = &g_targetBoxes[table];
+
+    boxes->halfX[index] = halfX;
+    boxes->halfZ[index] = halfZ;
+    boxes->count++;
+}
+
+/**
+ * @note Address: 0x8007487C
+ * @note Size: 0x44
+ * @note Match: 100%
+ *
+ * Empties the target zone sets: the ring sets (g_targetRings) and the box
+ * sets (g_targetBoxes) of game/TargetZoneSets.c.
+ */
+void ResetTargetZoneSets(void) {
+    memset(g_targetRings.sets, 0, sizeof(g_targetRings.sets));
+    memset(g_targetBoxes, 0, 0x28);
+}
+
+/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+Actor *g_currentActor;
+void *g_currentActorExtra;
+
+/**
+ * @note Address: 0x80074860
+ * @note Size: 0x1C
+ * @note Match: 100%
+ *
+ * Makes `actor` the current bonus bubble, the one a Target raises for the
+ * frog it catches, and hides it until then.
+ */
+void SetCurrentActorContext(Actor *actor) {
+
+    g_currentActor = actor;
+    g_currentActorExtra = actor->extraData;
+    actor->flags |= ACTOR_FLAG_HIDDEN;
+}
+
+/**
+ * @note Address: 0x80074838
+ * @note Size: 0x28
+ * @note Match: 100%
+ *
+ * Sets the points of the current bonus bubble (SetCurrentActorContext).
+ */
+void SetCurrentBonusBubblePoints(s32 value) {
+
+    SetBonusBubblePoints(g_currentActor, value);
+}
+
+/**
+ * @note Address: 0x800747FC
+ * @note Size: 0x3C
+ * @note Match: 100%
+ *
+ * Sets the current bonus bubble's points (SetCurrentActorContext) and marks
+ * `dest`, the Target holding it, as armed (TargetExtraData.flags bit 1).
+ */
+void ArmCurrentBonusBubble(Actor *dest, s32 value) {
+
+    void *extraData = dest->extraData;
+
+    SetBonusBubblePoints(g_currentActor, value);
+    *(u8 *) ((u8 *) extraData + 0x26) = (*(u8 *) ((u8 *) extraData + 0x26) | 2);
+}
 
 TargetRingSets g_targetRings;
 TargetBoxes g_targetBoxes[1];

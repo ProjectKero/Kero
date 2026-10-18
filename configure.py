@@ -792,9 +792,6 @@ config.libs = [
             Object(NonMatching, "game/BubbleTower.c"),
             Object(NonMatching, "game/GlowRings.c"),
             Object(NonMatching, "game/Target.c"),
-            Object(Matching, "game/SetCurrentActorContext.c"),
-            Object(Matching, "game/ResetTargetZoneSets.c"),
-            Object(Matching, "game/TargetZoneSets.c"),
             Object(NonMatching, "game/Gashapon.c"),
             Object(NonMatching, "game/Mountaintop.c"),
             Object(NonMatching, "game/Scorecard.c"),
@@ -970,7 +967,6 @@ config.libs = [
             Object(Matching, "game/CornerShotState.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/BottleCapTableJapanese.c"),
             Object(NonMatching, "game/LoadResultsDemoArchive.c"),
-            Object(Matching, "game/InitTarget.c"),
             Object(Matching, "game/SeedPreviewTransitionParams.c"),
             Object(NonMatching, "game/BlackHole.c"),  # black holes: the gadget, its tick/hit handlers and its script hooks
             Object(NonMatching, "game/MeteorCrater.c"),
