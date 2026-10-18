@@ -327,7 +327,7 @@ sub_02F47() {
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
         AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
-        QueueActorSpawnB(local_4, 60);
+        QueueLateTimedShapeNode(local_4, 60);
     }
     return;
 }
@@ -791,7 +791,7 @@ sub_05374() {
         Wait(1);
     }
     Wait(20);
-    ForwardVoidCallToRecordPlayerTurn();
+    RecordPlayerTurn();
     Wait(2);
     SetActorSubtype(local_7, 1);
     if (local_11) {
@@ -1257,16 +1257,16 @@ event_27(arg0, arg1) {
     FlagsToChain(GetActor(602), GetActor(603));
     FlagsToChain(GetActor(604), GetActor(605));
     ClearEventFlag(0);
-    QueueActorSpawnB(GetActor(10), 69);
-    QueueActorSpawnB(GetActor(11), 69);
-    QueueActorSpawnB(GetActor(12), 69);
-    QueueActorSpawnB(GetActor(13), 69);
-    QueueActorSpawnB(GetActor(14), 69);
-    QueueActorSpawnB(GetActor(15), 69);
-    QueueActorSpawnB(GetActor(16), 69);
-    QueueActorSpawnB(GetActor(17), 69);
-    QueueActorSpawnB(GetActor(18), 69);
-    QueueActorSpawnB(GetActor(19), 69);
+    QueueLateTimedShapeNode(GetActor(10), 69);
+    QueueLateTimedShapeNode(GetActor(11), 69);
+    QueueLateTimedShapeNode(GetActor(12), 69);
+    QueueLateTimedShapeNode(GetActor(13), 69);
+    QueueLateTimedShapeNode(GetActor(14), 69);
+    QueueLateTimedShapeNode(GetActor(15), 69);
+    QueueLateTimedShapeNode(GetActor(16), 69);
+    QueueLateTimedShapeNode(GetActor(17), 69);
+    QueueLateTimedShapeNode(GetActor(18), 69);
+    QueueLateTimedShapeNode(GetActor(19), 69);
     InitBonusBubble(GetActor(65), 10);
     InitBonusBubble(GetActor(66), 10);
     InitBonusBubble(GetActor(67), 10);
@@ -1573,19 +1573,19 @@ event_27(arg0, arg1) {
     SetFrogTeleporterOrbitRadius(GetActor(262), 0.7f);
     SetFrogTeleporterLaunch(GetActor(262), 3.0f, 74.0f);
     SetFrogTeleporterLaunchSpread(GetActor(262), 10.0f, 1.0f, 4.5f);
-    AttachType8ControllerActor(GetActor(263), 1);
+    AttachMatrixSpinMotion(GetActor(263), 1);
     SetFrogTeleporterTextures(GetActor(262), GetActor(263), 271, 272, 273, 274);
     InitFrogTeleporter(GetActor(265), GetActor(262), 28650, 32.0f, 67.5f);
     SetFrogTeleporterOrbitRadius(GetActor(265), 0.7f);
     SetFrogTeleporterLaunch(GetActor(265), 3.0f, 74.0f);
     SetFrogTeleporterLaunchSpread(GetActor(265), 10.0f, 1.0f, 2.0f);
-    AttachType8ControllerActor(GetActor(266), 1);
+    AttachMatrixSpinMotion(GetActor(266), 1);
     SetFrogTeleporterTextures(GetActor(265), GetActor(266), 271, 272, 273, 274);
     InitFrogTeleporter(GetActor(268), GetActor(265), 28986, 44.0f, 38.0f);
     SetFrogTeleporterOrbitRadius(GetActor(268), 0.7f);
     SetFrogTeleporterLaunch(GetActor(268), 3.0f, 74.0f);
     SetFrogTeleporterLaunchSpread(GetActor(268), 10.0f, 1.0f, 4.5f);
-    AttachType8ControllerActor(GetActor(269), 1);
+    AttachMatrixSpinMotion(GetActor(269), 1);
     SetFrogTeleporterTextures(GetActor(268), GetActor(269), 271, 272, 273, 274);
     InitCloud(GetActor(367), 29319, 1, GetActor(367), GetActor(368), GetActor(369));
     sub_00292(GetActor(367));

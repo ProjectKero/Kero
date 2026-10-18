@@ -266,7 +266,7 @@ def global_name(ref):
 
 # Selector multiplexers: each code of these handlers is really its own call.
 # (name, takes the second argument)
-LEVEL_CMDS = {  # OpDispatchLevelDataField(code, value): the current shot
+LEVEL_CMDS = {  # OpQueryShot(code, value): the current shot
     0: ('LandingToAimAngle', False), 1: ('ShotAngle', False), 2: ('ShotSpeed', False),
     3: ('TurnAim', True), 4: ('SetShotAngle', True), 5: ('SetShotSpeed', True),
     6: ('TurnAim', True), 7: ('AddShotAngle', True), 8: ('AddShotSpeed', True),
@@ -288,7 +288,7 @@ LEVEL_VALUES = {  # GetLevelDataValue(kind, player)
     15: ('ActivePlayer', False), 16: ('PlayerIsCpu', True), 17: ('ActivePlayerGimmick1', False),
     18: ('ActivePlayerGimmick2', False), 19: ('PlayerControlScheme', True),
 }
-SELECTORS = {'DispatchLevelDataField': LEVEL_CMDS, 'GetLevelDataValue': LEVEL_VALUES}
+SELECTORS = {'QueryShot': LEVEL_CMDS, 'GetLevelDataValue': LEVEL_VALUES}
 INFIX = {'FloatAdd': '+', 'FloatSub': '-', 'FloatMul': '*', 'FloatDiv': '/', 'IntMul': '*', 'IntDiv': '/'}
 CASTS = {'IntToFloat': '(float)', 'FloatToIntCast': '(int)'}
 

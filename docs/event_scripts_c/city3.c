@@ -284,7 +284,7 @@ sub_02185() {
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
         AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
-        QueueActorSpawnB(local_4, 60);
+        QueueLateTimedShapeNode(local_4, 60);
     }
     return;
 }
@@ -851,7 +851,7 @@ sub_05458() {
         Wait(1);
     }
     Wait(20);
-    ForwardVoidCallToRecordPlayerTurn();
+    RecordPlayerTurn();
     Wait(2);
     SetActorSubtype(local_7, 1);
     if (local_11) {
@@ -1558,9 +1558,9 @@ event_41(arg0, arg1) {
     FlagsToChain(GetActor(610), GetActor(611));
     ClearEventFlag(0);
     sub_08D0F();
-    QueueActorSpawnB(GetActor(10), 62);
-    QueueActorSpawnB(GetActor(11), 62);
-    QueueActorSpawnB(GetActor(12), 62);
+    QueueLateTimedShapeNode(GetActor(10), 62);
+    QueueLateTimedShapeNode(GetActor(11), 62);
+    QueueLateTimedShapeNode(GetActor(12), 62);
     InitSpiderweb(60, 2.0f + 0.05f, 6.5f);
     InitSpiderweb(61, 3.0f + 0.05f, 6.5f);
     InitSpiderweb(62, 3.0f + 0.05f, 6.7f);
@@ -1939,7 +1939,7 @@ sub_08D0F() {
         InitScrollSurfaceMotion(local_4, 0, 1.0f, 43);
         local_2 = 0;
         while (local_2 < 11) {
-            ActorExtraDataPtrEvent(local_4, GetActor(local_2 + 32));
+            SetActorBorrowedExtraData(local_4, GetActor(local_2 + 32));
             local_2 += 1;
         }
     }

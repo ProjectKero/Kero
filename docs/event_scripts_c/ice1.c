@@ -251,7 +251,7 @@ sub_02284() {
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
         AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
-        QueueActorSpawnB(local_4, 60);
+        QueueLateTimedShapeNode(local_4, 60);
     }
     return;
 }
@@ -787,7 +787,7 @@ sub_05557() {
         Wait(1);
     }
     Wait(20);
-    ForwardVoidCallToRecordPlayerTurn();
+    RecordPlayerTurn();
     Wait(2);
     SetActorSubtype(local_10, 1);
     if (local_14) {
@@ -1049,26 +1049,26 @@ event_12(arg0, arg1) {
     SetIntroCurveTable(68);
     sub_02284();
     SetSkyDomePosition(25.0f, -5.0f, 20.0f);
-    QueueActorSpawnB(GetActor(10), 69);
-    QueueActorSpawnB(GetActor(11), 69);
-    QueueActorSpawnB(GetActor(12), 69);
-    QueueActorSpawnB(GetActor(13), 69);
-    QueueActorSpawnB(GetActor(14), 69);
-    QueueActorSpawnB(GetActor(15), 69);
-    QueueActorSpawnB(GetActor(16), 69);
-    QueueActorSpawnB(GetActor(17), 69);
-    QueueActorSpawnB(GetActor(18), 69);
-    QueueActorSpawnB(GetActor(19), 69);
-    QueueActorSpawnB(GetActor(20), 69);
-    QueueActorSpawnB(GetActor(21), 69);
+    QueueLateTimedShapeNode(GetActor(10), 69);
+    QueueLateTimedShapeNode(GetActor(11), 69);
+    QueueLateTimedShapeNode(GetActor(12), 69);
+    QueueLateTimedShapeNode(GetActor(13), 69);
+    QueueLateTimedShapeNode(GetActor(14), 69);
+    QueueLateTimedShapeNode(GetActor(15), 69);
+    QueueLateTimedShapeNode(GetActor(16), 69);
+    QueueLateTimedShapeNode(GetActor(17), 69);
+    QueueLateTimedShapeNode(GetActor(18), 69);
+    QueueLateTimedShapeNode(GetActor(19), 69);
+    QueueLateTimedShapeNode(GetActor(20), 69);
+    QueueLateTimedShapeNode(GetActor(21), 69);
     sub_0991C();
-    ForwardVoidCallToResetSpawnParamRecordCluster();
+    ResetTargetZoneSets();
     AddTargetRingRadius(0, 0, 1.5f);
     AddTargetRingRadius(0, 1, 1.1562f);
     AddTargetRingRadius(0, 2, 0.812475f);
     AddTargetRingRadius(0, 3, 0.46875f);
     InitBonusBubble(GetActor(76), 50);
-    LookupToSetCurrentActorContext(76);
+    SetCurrentBonusBubble(76);
     InitTarget(77);
     InitTarget(78);
     InitTarget(79);

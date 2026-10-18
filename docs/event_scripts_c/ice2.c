@@ -222,7 +222,7 @@ sub_0222A() {
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
         AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
-        QueueActorSpawnB(local_4, 60);
+        QueueLateTimedShapeNode(local_4, 60);
     }
     return;
 }
@@ -757,7 +757,7 @@ sub_054F7() {
         Wait(1);
     }
     Wait(20);
-    ForwardVoidCallToRecordPlayerTurn();
+    RecordPlayerTurn();
     Wait(2);
     SetActorSubtype(local_7, 1);
     if (local_11) {
@@ -1064,20 +1064,20 @@ event_21(arg0, arg1) {
     SetIntroCurveTable(69);
     sub_0222A();
     SetSkyDomePosition(50.0f, -5.0f, 30.0f);
-    QueueActorSpawnB(GetActor(10), 70);
-    QueueActorSpawnB(GetActor(13), 70);
-    QueueActorSpawnB(GetActor(14), 70);
-    QueueActorSpawnB(GetActor(15), 70);
-    QueueActorSpawnB(GetActor(11), 71);
-    QueueActorSpawnB(GetActor(12), 71);
+    QueueLateTimedShapeNode(GetActor(10), 70);
+    QueueLateTimedShapeNode(GetActor(13), 70);
+    QueueLateTimedShapeNode(GetActor(14), 70);
+    QueueLateTimedShapeNode(GetActor(15), 70);
+    QueueLateTimedShapeNode(GetActor(11), 71);
+    QueueLateTimedShapeNode(GetActor(12), 71);
     sub_0B087();
-    ForwardVoidCallToResetSpawnParamRecordCluster();
+    ResetTargetZoneSets();
     AddTargetRingRadius(0, 0, 1.8f);
     AddTargetRingRadius(0, 1, 1.38834f);
     AddTargetRingRadius(0, 2, 0.97497f);
     AddTargetRingRadius(0, 3, 0.5625f);
     InitBonusBubble(GetActor(168), 50);
-    LookupToSetCurrentActorContext(168);
+    SetCurrentBonusBubble(168);
     InitTarget(115);
     InitTarget(116);
     InitTarget(117);
@@ -1107,13 +1107,13 @@ event_21(arg0, arg1) {
     InitTarget(229);
     InitBlizzardMonster(GetActor(70), 61, 25255);
     sub_00001(GetActor(70));
-    AddActorCode1CLaunch(GetActor(70), 58.0f, 37.0f, 2.5f, 40.0f);
+    AddBlizzardMonsterLaunch(GetActor(70), 58.0f, 37.0f, 2.5f, 40.0f);
     InitBlizzardMonster(GetActor(71), 61, 25602);
     sub_00001(GetActor(71));
-    AddActorCode1CLaunch(GetActor(71), 41.5f, 34.0f, 3.5f, 40.0f);
+    AddBlizzardMonsterLaunch(GetActor(71), 41.5f, 34.0f, 3.5f, 40.0f);
     InitBlizzardMonster(GetActor(72), 61, 25948);
     sub_00001(GetActor(72));
-    AddActorCode1CLaunch(GetActor(72), 50.0f, 22.0f, 2.5f, 40.0f);
+    AddBlizzardMonsterLaunch(GetActor(72), 50.0f, 22.0f, 2.5f, 40.0f);
     InitBonusBubble(GetActor(73), 50);
     InitBonusBubble(GetActor(74), 100);
     InitBonusBubble(GetActor(75), 50);
@@ -1252,27 +1252,27 @@ event_21(arg0, arg1) {
     InitSpiderwebTrampoline(84, 3.0f + 0.05f, 5.0f);
     InitSpiderwebTrampoline(124, 2.0f + 0.05f, 5.0f);
     InitFrogTeleporter(GetActor(85), GetActor(88), 26515, 42.0f, 31.0f);
-    AttachType8ControllerActor(GetActor(86), 1);
+    AttachMatrixSpinMotion(GetActor(86), 1);
     SetFrogTeleporterLaunch(GetActor(85), 1.8f, 68.755f);
     SetFrogTeleporterTextures(GetActor(85), GetActor(86), 204, 205, 206, 207);
     InitFrogTeleporter(GetActor(88), GetActor(85), 26848, 40.0f, 52.0f);
-    AttachType8ControllerActor(GetActor(89), 1);
+    AttachMatrixSpinMotion(GetActor(89), 1);
     SetFrogTeleporterLaunch(GetActor(88), 1.8f, 68.755f);
     SetFrogTeleporterTextures(GetActor(88), GetActor(89), 204, 205, 206, 207);
     InitFrogTeleporter(GetActor(91), GetActor(94), 27181, 46.0f, 6.0f);
-    AttachType8ControllerActor(GetActor(92), 1);
+    AttachMatrixSpinMotion(GetActor(92), 1);
     SetFrogTeleporterLaunch(GetActor(91), 1.8f, 68.755f);
     SetFrogTeleporterTextures(GetActor(91), GetActor(92), 204, 205, 206, 207);
     InitFrogTeleporter(GetActor(94), GetActor(91), 27513, 43.0f, 23.0f);
-    AttachType8ControllerActor(GetActor(95), 1);
+    AttachMatrixSpinMotion(GetActor(95), 1);
     SetFrogTeleporterLaunch(GetActor(94), 1.8f, 68.755f);
     SetFrogTeleporterTextures(GetActor(94), GetActor(95), 204, 205, 206, 207);
     InitFrogTeleporter(GetActor(97), GetActor(120), 27846, 85.0f, 17.0f);
-    AttachType8ControllerActor(GetActor(98), 1);
+    AttachMatrixSpinMotion(GetActor(98), 1);
     SetFrogTeleporterLaunch(GetActor(97), 1.8f, 68.755f);
     SetFrogTeleporterTextures(GetActor(97), GetActor(98), 204, 205, 206, 207);
     InitFrogTeleporter(GetActor(120), GetActor(97), 28179, 48.0f, 28.0f);
-    AttachType8ControllerActor(GetActor(121), 1);
+    AttachMatrixSpinMotion(GetActor(121), 1);
     SetFrogTeleporterLaunch(GetActor(120), 1.8f, 68.755f);
     SetFrogTeleporterTextures(GetActor(120), GetActor(121), 204, 205, 206, 207);
     InitCloud(GetActor(138), 28512, 0, GetActor(138), GetActor(139), GetActor(140));

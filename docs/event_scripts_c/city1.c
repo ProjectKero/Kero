@@ -245,7 +245,7 @@ sub_01BA9() {
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
         AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
-        QueueActorSpawnB(local_4, 60);
+        QueueLateTimedShapeNode(local_4, 60);
     }
     return;
 }
@@ -801,7 +801,7 @@ sub_0537A() {
         Wait(1);
     }
     Wait(20);
-    ForwardVoidCallToRecordPlayerTurn();
+    RecordPlayerTurn();
     Wait(2);
     SetActorSubtype(local_7, 1);
     if (local_11) {
@@ -1489,11 +1489,11 @@ event_13(arg0, arg1) {
 
 sub_078E0() {
     var local_2, local_3;
-    QueueActorSpawnB(GetActor(10), 72);
-    QueueActorSpawnB(GetActor(11), 71);
-    QueueActorSpawnB(GetActor(12), 72);
-    QueueActorSpawnB(GetActor(13), 72);
-    QueueActorSpawnB(GetActor(14), 72);
+    QueueLateTimedShapeNode(GetActor(10), 72);
+    QueueLateTimedShapeNode(GetActor(11), 71);
+    QueueLateTimedShapeNode(GetActor(12), 72);
+    QueueLateTimedShapeNode(GetActor(13), 72);
+    QueueLateTimedShapeNode(GetActor(14), 72);
     local_3 = GetActor(15);
     local_2 = AllocActor(5, local_3, -1);
     if (local_2) {

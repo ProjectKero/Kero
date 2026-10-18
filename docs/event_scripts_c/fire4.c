@@ -208,7 +208,7 @@ sub_02284() {
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
         AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
-        QueueActorSpawnB(local_4, 60);
+        QueueLateTimedShapeNode(local_4, 60);
     }
     return;
 }
@@ -725,7 +725,7 @@ sub_05476() {
         Wait(1);
     }
     Wait(20);
-    ForwardVoidCallToRecordPlayerTurn();
+    RecordPlayerTurn();
     Wait(2);
     SetActorSubtype(local_7, 1);
     if (local_11) {
@@ -920,18 +920,18 @@ event_14(arg0, arg1) {
     sub_02284();
     SetSkyDomePosition(50.0f, 0, 60.0f);
     sub_0A00B();
-    QueueActorSpawnA(GetActor(10), 70);
-    QueueActorSpawnA(GetActor(11), 70);
-    QueueActorSpawnA(GetActor(12), 70);
-    QueueActorSpawnA(GetActor(13), 70);
-    QueueActorSpawnA(GetActor(14), 70);
-    QueueActorSpawnA(GetActor(15), 70);
-    QueueActorSpawnA(GetActor(16), 70);
-    QueueActorSpawnA(GetActor(17), 70);
-    QueueActorSpawnA(GetActor(18), 70);
-    QueueActorSpawnA(GetActor(19), 70);
-    QueueActorSpawnA(GetActor(20), 70);
-    QueueActorSpawnA(GetActor(21), 70);
+    QueueEarlyTimedShapeNode(GetActor(10), 70);
+    QueueEarlyTimedShapeNode(GetActor(11), 70);
+    QueueEarlyTimedShapeNode(GetActor(12), 70);
+    QueueEarlyTimedShapeNode(GetActor(13), 70);
+    QueueEarlyTimedShapeNode(GetActor(14), 70);
+    QueueEarlyTimedShapeNode(GetActor(15), 70);
+    QueueEarlyTimedShapeNode(GetActor(16), 70);
+    QueueEarlyTimedShapeNode(GetActor(17), 70);
+    QueueEarlyTimedShapeNode(GetActor(18), 70);
+    QueueEarlyTimedShapeNode(GetActor(19), 70);
+    QueueEarlyTimedShapeNode(GetActor(20), 70);
+    QueueEarlyTimedShapeNode(GetActor(21), 70);
     InitSmushy(GetActor(54), 61, 24860);
     InitSmushy(GetActor(55), 61, 24860);
     InitSmushy(GetActor(56), 61, 24860);

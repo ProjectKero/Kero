@@ -231,7 +231,7 @@ sub_02185() {
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
         AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
-        QueueActorSpawnB(local_4, 60);
+        QueueLateTimedShapeNode(local_4, 60);
     }
     return;
 }
@@ -776,7 +776,7 @@ sub_05461() {
         Wait(1);
     }
     Wait(20);
-    ForwardVoidCallToRecordPlayerTurn();
+    RecordPlayerTurn();
     Wait(2);
     SetActorSubtype(local_7, 1);
     if (local_11) {
@@ -1241,18 +1241,18 @@ event_17(arg0, arg1) {
     sub_02185();
     SetSkyDomePosition(45.0f, 0, 35.0f);
     sub_0B81C();
-    QueueActorSpawnA(GetActor(10), 72);
-    QueueActorSpawnA(GetActor(11), 72);
-    QueueActorSpawnA(GetActor(12), 72);
-    QueueActorSpawnA(GetActor(13), 72);
-    QueueActorSpawnA(GetActor(14), 72);
+    QueueEarlyTimedShapeNode(GetActor(10), 72);
+    QueueEarlyTimedShapeNode(GetActor(11), 72);
+    QueueEarlyTimedShapeNode(GetActor(12), 72);
+    QueueEarlyTimedShapeNode(GetActor(13), 72);
+    QueueEarlyTimedShapeNode(GetActor(14), 72);
     local_2 = AllocRenderSlotEntry(0, 30, 0);
     if (local_2) {
         InitUvRotateMotion(local_2, GetActor(10), 0, 20.0f);
     }
-    QueueActorSpawnB(GetActor(20), 71);
-    QueueActorSpawnB(GetActor(21), 71);
-    QueueActorSpawnB(GetActor(22), 71);
+    QueueLateTimedShapeNode(GetActor(20), 71);
+    QueueLateTimedShapeNode(GetActor(21), 71);
+    QueueLateTimedShapeNode(GetActor(22), 71);
     InitSpiderwebTrampoline(50, 3.0f + 0.05f, 5.0f);
     InitSpiderwebTrampoline(51, 3.0f + 0.05f, 5.0f);
     InitSpiderwebTrampoline(52, 3.0f + 0.05f, 5.0f);

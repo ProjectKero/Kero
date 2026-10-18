@@ -106,7 +106,7 @@ sub_0121C(arg0) {
 }
 
 sub_0163F(arg0, arg1) {
-    ForwardVoidCallToResetTimedEventLog();
+    ResetTimedEventLog();
     AddBlackHoleIdleFramePair(arg0 + 0, arg1 + 0, 15);
     AddBlackHoleIdleFramePair(arg0 + 1, arg1 + 1, 15);
     AddBlackHoleIdleFramePair(arg0 + 2, arg1 + 2, 15);
@@ -267,7 +267,7 @@ sub_02185() {
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
         AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
-        QueueActorSpawnB(local_4, 60);
+        QueueLateTimedShapeNode(local_4, 60);
     }
     return;
 }
@@ -868,7 +868,7 @@ sub_05458() {
         Wait(1);
     }
     Wait(20);
-    ForwardVoidCallToRecordPlayerTurn();
+    RecordPlayerTurn();
     Wait(2);
     SetActorSubtype(local_7, 1);
     if (local_11) {
@@ -1447,13 +1447,13 @@ event_36(arg0, arg1) {
     SetIntroCurveTable(69);
     sub_02185();
     SetSkyDomePosition(40.0f, 0, 38.0f);
-    QueueActorSpawnB(GetActor(10), 70);
-    QueueActorSpawnB(GetActor(11), 70);
-    QueueActorSpawnB(GetActor(12), 70);
-    QueueActorSpawnB(GetActor(13), 70);
-    QueueActorSpawnB(GetActor(14), 70);
-    QueueActorSpawnB(GetActor(15), 70);
-    QueueActorSpawnB(GetActor(16), 70);
+    QueueLateTimedShapeNode(GetActor(10), 70);
+    QueueLateTimedShapeNode(GetActor(11), 70);
+    QueueLateTimedShapeNode(GetActor(12), 70);
+    QueueLateTimedShapeNode(GetActor(13), 70);
+    QueueLateTimedShapeNode(GetActor(14), 70);
+    QueueLateTimedShapeNode(GetActor(15), 70);
+    QueueLateTimedShapeNode(GetActor(16), 70);
     sub_0B800();
     local_7 = InitUfo(100, 50, 51, 66);
     local_8 = sub_00B29(local_7);

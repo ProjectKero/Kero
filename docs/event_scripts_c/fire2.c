@@ -246,7 +246,7 @@ sub_02185() {
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
         AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
-        QueueActorSpawnB(local_4, 60);
+        QueueLateTimedShapeNode(local_4, 60);
     }
     return;
 }
@@ -780,7 +780,7 @@ sub_05458() {
         Wait(1);
     }
     Wait(20);
-    ForwardVoidCallToRecordPlayerTurn();
+    RecordPlayerTurn();
     Wait(2);
     SetActorSubtype(local_7, 1);
     if (local_11) {
@@ -1012,7 +1012,7 @@ event_11(arg0, arg1) {
     sub_02185();
     SetSkyDomePosition(44.0f, 0, 44.0f);
     sub_0A507();
-    QueueActorSpawnB(GetActor(10), 69);
+    QueueLateTimedShapeNode(GetActor(10), 69);
     FlagsToChain(GetActor(600), GetActor(601));
     InitSpiderwebTrampoline(50, 2.0f + 0.05f, 5.0f);
     InitSpiderwebTrampoline(51, 2.0f + 0.05f, 6.8f);
@@ -1295,8 +1295,8 @@ event_11(arg0, arg1) {
     sub_011D4(341);
     InitFrogTeleporter(GetActor(126), GetActor(128), 25245, 41.5f, 29.0f);
     InitFrogTeleporter(GetActor(128), GetActor(126), 25566, 52.0f, 66.0f);
-    AttachType8ControllerActor(GetActor(125), 1);
-    AttachType8ControllerActor(GetActor(127), 1);
+    AttachMatrixSpinMotion(GetActor(125), 1);
+    AttachMatrixSpinMotion(GetActor(127), 1);
     SetFrogTeleporterLaunch(GetActor(126), 2.0f, 45.0f);
     SetFrogTeleporterLaunch(GetActor(128), 2.0f, 45.0f);
     SetFrogTeleporterTextures(GetActor(126), GetActor(125), 121, 122, 123, 124);

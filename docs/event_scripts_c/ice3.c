@@ -225,7 +225,7 @@ sub_02284() {
         StepTrailPool(local_4, 1, 0, 58);
         local_4 = GetActor(29);
         AddStatePositionOffsetToTarget(local_4, 0, -0.2f, 0);
-        QueueActorSpawnB(local_4, 60);
+        QueueLateTimedShapeNode(local_4, 60);
     }
     return;
 }
@@ -804,7 +804,7 @@ sub_05551() {
         Wait(1);
     }
     Wait(20);
-    ForwardVoidCallToRecordPlayerTurn();
+    RecordPlayerTurn();
     Wait(2);
     SetActorSubtype(local_7, 1);
     if (local_11) {
@@ -1235,23 +1235,23 @@ event_28(arg0, arg1) {
     }
     SetIntroCurveTable(68);
     sub_02284();
-    QueueActorSpawnB(GetActor(10), 69);
-    QueueActorSpawnB(GetActor(11), 69);
-    QueueActorSpawnB(GetActor(12), 69);
-    QueueActorSpawnB(GetActor(13), 69);
-    QueueActorSpawnB(GetActor(14), 69);
-    QueueActorSpawnB(GetActor(15), 69);
-    QueueActorSpawnB(GetActor(16), 69);
-    QueueActorSpawnB(GetActor(17), 69);
-    QueueActorSpawnB(GetActor(18), 69);
-    QueueActorSpawnB(GetActor(19), 69);
-    QueueActorSpawnB(GetActor(20), 69);
-    QueueActorSpawnB(GetActor(21), 69);
+    QueueLateTimedShapeNode(GetActor(10), 69);
+    QueueLateTimedShapeNode(GetActor(11), 69);
+    QueueLateTimedShapeNode(GetActor(12), 69);
+    QueueLateTimedShapeNode(GetActor(13), 69);
+    QueueLateTimedShapeNode(GetActor(14), 69);
+    QueueLateTimedShapeNode(GetActor(15), 69);
+    QueueLateTimedShapeNode(GetActor(16), 69);
+    QueueLateTimedShapeNode(GetActor(17), 69);
+    QueueLateTimedShapeNode(GetActor(18), 69);
+    QueueLateTimedShapeNode(GetActor(19), 69);
+    QueueLateTimedShapeNode(GetActor(20), 69);
+    QueueLateTimedShapeNode(GetActor(21), 69);
     SetSkyDomePosition(37.0f, 0, 37.0f);
     sub_08620();
     SetSceneCollisionActor(0, GetActor(40));
     sub_0B00E();
-    ForwardVoidCallToResetSpawnParamRecordCluster();
+    ResetTargetZoneSets();
     AddTargetRingRadius(0, 0, 1.0f);
     AddTargetRingRadius(0, 1, 0.7708f);
     AddTargetRingRadius(0, 2, 0.54165f);
@@ -1261,7 +1261,7 @@ event_28(arg0, arg1) {
     AddTargetRingRadius(1, 2, 1.0833f);
     AddTargetRingRadius(1, 3, 0.625f);
     InitBonusBubble(GetActor(67), 50);
-    LookupToSetCurrentActorContext(67);
+    SetCurrentBonusBubble(67);
     InitTarget(59);
     InitTarget(60);
     InitTarget(61);
@@ -1326,16 +1326,16 @@ event_28(arg0, arg1) {
     InitSpiderwebTrampoline(130, 2.01f + 0.05f, 5.0f);
     InitSpiderwebTrampoline(131, 2.01f + 0.05f, 5.0f);
     InitFrogTeleporter(GetActor(89), GetActor(95), 25520, 52.0f, 7.0f);
-    AttachType8ControllerActor(GetActor(90), 1);
+    AttachMatrixSpinMotion(GetActor(90), 1);
     SetFrogTeleporterTextures(GetActor(89), GetActor(90), 101, 102, 103, 104);
     InitFrogTeleporter(GetActor(95), GetActor(98), 26186, 47.0f, 67.0f);
-    AttachType8ControllerActor(GetActor(96), 1);
+    AttachMatrixSpinMotion(GetActor(96), 1);
     SetFrogTeleporterTextures(GetActor(95), GetActor(96), 101, 102, 103, 104);
     InitFrogTeleporter(GetActor(92), GetActor(95), 25853, 52.0f, 7.0f);
-    AttachType8ControllerActor(GetActor(93), 1);
+    AttachMatrixSpinMotion(GetActor(93), 1);
     SetFrogTeleporterTextures(GetActor(92), GetActor(93), 101, 102, 103, 104);
     InitFrogTeleporter(GetActor(98), GetActor(89), 26519, 9.0f, 28.0f);
-    AttachType8ControllerActor(GetActor(99), 1);
+    AttachMatrixSpinMotion(GetActor(99), 1);
     SetFrogTeleporterTextures(GetActor(98), GetActor(99), 101, 102, 103, 104);
     sub_031A2();
     SpawnGimmickModels();
@@ -1624,8 +1624,8 @@ sub_08620() {
     local_4 = AllocRenderSlotEntry(0, 24, -1);
     if (local_4) {
         InitScrollSurfaceMotion(local_4, 0, 1.0f, 2);
-        ActorExtraDataPtrEvent(local_4, GetActor(54));
-        ActorExtraDataPtrEvent(local_4, GetActor(55));
+        SetActorBorrowedExtraData(local_4, GetActor(54));
+        SetActorBorrowedExtraData(local_4, GetActor(55));
     }
     return;
 }

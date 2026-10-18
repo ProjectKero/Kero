@@ -16,7 +16,7 @@ into C-like code:
 - Readability rewrites of native calls: the float/int arithmetic handlers
   (`FloatAdd`, `IntMul`, ...) print as infix operators, `IntToFloat` /
   `FloatToIntCast` as `(float)` / `(int)` casts, and the selector
-  multiplexers `DispatchLevelDataField(code, v)` and
+  multiplexers `QueryShot(code, v)` and
   `GetLevelDataValue(code, player)` print as one named pseudo-call per code
   (`SetShotSpeed(v)`, `PlayerScore(player)`, ...; see `LEVEL_CMDS` /
   `LEVEL_VALUES` in the tool).
