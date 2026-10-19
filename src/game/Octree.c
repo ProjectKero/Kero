@@ -923,8 +923,6 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     s32 faceCount;
     s32 i;
 
-    /* Artificial perturbation: the A66 permuter output zeroed the field directly
-     * rather than through the `remap` local; the permuter's best shape. */
     memset(root->vertexRemap, 0, root->vertexRemapCount * 4);
     slotMask = 0;
     for (i = 0; i < triCount; i++) {
@@ -960,8 +958,6 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     node->max.y = -3.4028235e+38f;
     node->max.z = -3.4028235e+38f;
     node->vertices = (OctreeVertex *) root->vertexPool->count;
-    /* Artificial register-allocator perturbation: alias `node` in a local; the
-     * permuter's best output had this shape and it lowers the rawdiff. */
     leaf = node;
     vertices = GetIndexedElementData(root->buildVertices);
     for (i = 0; i < root->vertexRemapCount; i++) {

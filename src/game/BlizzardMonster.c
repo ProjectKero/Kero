@@ -552,7 +552,7 @@ void ResumeBlizzardMonster(Actor *actor) {
 /**
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
- * @note Match: 97.01% (fuzzy) 75 (objcmp) 75 (rawdiff) equivalent
+ * @note Match: 97.06% (fuzzy) 73 (objcmp) 73 (rawdiff)
  *
  * State 0 of the Blizzard Monster: waits for the player (in one of its
  * states 9-29) to come within a cone that widens with the player's height
@@ -591,8 +591,6 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
             } else if (playerY > 14.0f + groundY) {
                 near = 0;
             } else {
-                /* Artificial perturbation: the B105 permuter output swapped the
-                 * two squared terms; the permuter's best shape lowers the rawdiff. */
                 f32 distSq = dz * dz + dx * dx;
                 f32 dist = FastSqrt(distSq);
 

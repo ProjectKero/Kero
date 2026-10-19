@@ -271,9 +271,6 @@ void TickChomp(Scene *scene, Actor *actor) {
                 random = MTRandomFloat();
                 speed = Fmodf(random, spread);
                 speed = reach + speed;
-                /* Artificial register-allocator perturbation: route the event's VM
-                 * read through a local alias of `g_scene`; the permuter's best output
-                 * had this shape and it lowers the rawdiff. */
                 activeScene = g_scene;
                 jitter = MTRandomSmall() % extra->yawSpread;
                 if (MTRandomSmall() & 1) {

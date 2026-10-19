@@ -219,9 +219,6 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         Actor *held = extra->held;
 
         extra->timer += scene->frameDt;
-        /* Artificial register-allocator perturbation: alias `extra->marker` in a
-         * local so the `|=` below reads through it; the permuter's best output had
-         * this shape and it lowers the rawdiff. */
         marker = extra->marker;
         if (extra->flags & 2) {
             if (extra->event != NULL) {

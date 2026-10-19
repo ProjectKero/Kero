@@ -421,9 +421,6 @@ void TickSalamander(Scene *scene, Actor *actor) {
         Vec dir;
         Vec heading;
 
-        /* Artificial register-allocator perturbation: alias the body in the
-         * permuter's two-slot array so the reads below go through it; the A68
-         * permuter's best output had this shape and it lowers the rawdiff. */
         bodyRef[1] = body;
         state->timer += scene->frameDt;
         if (state->timer >= 0.4f) {
@@ -457,9 +454,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         dz *= dz;
         dz += dx * dx;
         if (dz <= 2.4837759f) {
-            /* Artificial perturbation: the A68 output masked the anim id; the
-             * permuter's best shape. */
-            bodyExtra->pendingAnim = 4 & 0xFFFFFFFF;
+            bodyExtra->pendingAnim = 4u;
         }
         ComputeNormalizedDelta(&dir, &body->pos, &state->target);
         SteerHeadingToward(&heading, body, &dir, scene->frameDt);
@@ -478,10 +473,6 @@ void TickSalamander(Scene *scene, Actor *actor) {
         break;
     }
     case 6:
-        /* Artificial perturbation: a dead branch the permuter's best output
-         * carried; it changes register allocation. */
-        if (1) {
-        }
         StepSalamanderThrow(scene, actor, state);
         break;
     case 8:
@@ -507,8 +498,6 @@ void TickSalamander(Scene *scene, Actor *actor) {
     }
     }
     if (state->state != 0 && state->state != 3 && HasRootMotion(ownerExtra)) {
-        /* Artificial register-allocator perturbation: route the root-motion
-         * update through the permuter's two-slot array. */
         bodyRef[0] = owner;
         ScaleAddVec(&bodyRef[0]->pos, &bodyRef[0]->rot[2], ownerExtra->rootDelta.y, &bodyRef[0]->pos);
         if (rider != NULL) {

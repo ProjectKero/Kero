@@ -1722,11 +1722,6 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     FloatUvRect *src;
     FloatUvRect *digitRect;
     s32 bonus;
-    /* Artificial perturbation (A45): the permuter's best shape for this
-     * function is the tight-paren cast, the space-less `*)` in the icon
-     * lookup, and the inlined digit-cell shift expressions below. The rawdiff
-     * is shape-sensitive (80 vs 86), so these are kept as-is rather than
-     * "cleaned" to house style. */
     if (phase < fade) {
         fade = phase;
     } else if (phase > 4.0f) {
