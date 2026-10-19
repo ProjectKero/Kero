@@ -446,10 +446,10 @@ s32 GetStrokePlayGrade(s32 kind) {
  */
 void InitLevelStateStrokePlay(void) {
     LevelData *level;
-    s32 channel;
+    s32 i;
     Scene *scene;
     CourseTemplateEntry *tmpl;
-    s32 i;
+    s32 channel;
 
     g_strokePlayThrowKind = 0;
     scene = g_scene;
