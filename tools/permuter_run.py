@@ -221,6 +221,90 @@ def _kill_tree(pid: int):
                 pass
 
 
+# --- POSIX (macOS/Linux) orphan sweep -----------------------------------------
+#
+# Windows gets a Job Object (kill-on-close) above, which the kernel enforces.
+# POSIX has no equivalent, so the only kernel-level guarantee is: make the
+# coordinator its own session+group (start_new_session=True, done in main) so
+# os.killpg reaches every worker it forks. That covers a clean stall-kill or
+# normal exit, but NOT a hard kill of the wrapper (SIGKILL of this process):
+# the workers then reparent to launchd/init and linger - the 2026-10-19
+# 96-orphan incident. To close that gap we sweep for orphaned permuter
+# multiprocessing workers at STARTUP (before claiming a lock) and, best-effort,
+# on every exit path.
+_PERMUTER_WORKER_MARKERS = (
+    "from multiprocessing.spawn import spawn_main",
+    "from multiprocessing.resource_tracker import main",
+)
+
+
+def _posix_proc_tree():
+    """Return {pid: (ppid, pgroup, command)} for every process on POSIX."""
+    tree = {}
+    try:
+        out = subprocess.run(
+            ["ps", "-axo", "pid=,ppid=,pgid=,command="],
+            capture_output=True, text=True, timeout=20,
+        ).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return tree
+    for line in out.splitlines():
+        parts = line.split(None, 3)
+        if len(parts) < 4:
+            continue
+        try:
+            pid, ppid, pgid = int(parts[0]), int(parts[1]), int(parts[2])
+        except ValueError:
+            continue
+        tree[pid] = (ppid, pgid, parts[3])
+    return tree
+
+
+def _kill_permuter_worker_group(pgid: int):
+    import signal
+    try:
+        os.killpg(pgid, signal.SIGKILL)
+    except OSError:
+        pass
+
+
+def _sweep_orphaned_permuter_workers(quiet: bool = False):
+    """Kill permuter multiprocessing workers whose coordinator session is gone.
+
+    A worker is an orphan when its command line is a multiprocessing
+    spawn/resource_tracker child AND its process group contains no live
+    permuter.py coordinator (the session leader we created with
+    start_new_session). If the coordinator is still alive we leave the group
+    alone - it is a run in flight, not a straggler.
+
+    Returns the number of groups killed. Safe to call repeatedly.
+    """
+    if os.name == "nt":
+        return 0
+    tree = _posix_proc_tree()
+    if not tree:
+        return 0
+    # Group pids by process group; track whether each group has a live
+    # coordinator (permuter.py) and whether it holds any worker.
+    has_coordinator = {}
+    has_worker = {}
+    for pid, (ppid, pgid, cmd) in tree.items():
+        if "permuter" in cmd and "permuter.py" in cmd:
+            has_coordinator[pgid] = True
+        if any(m in cmd for m in _PERMUTER_WORKER_MARKERS):
+            has_worker[pgid] = True
+    killed = 0
+    for pgid in has_worker:
+        if has_coordinator.get(pgid):
+            continue  # run in flight - do not touch
+        _kill_permuter_worker_group(pgid)
+        killed += 1
+    if killed and not quiet:
+        print(f"note: swept {killed} orphaned permuter worker group(s) from a "
+              f"dead run (no live permuter.py coordinator in their process group)")
+    return killed
+
+
 def _parse_args(argv):
     # permuter.py's own positional "directory [directory ...]" args are
     # everything not starting with "-" and not consumed as an option's own
@@ -301,6 +385,13 @@ def main():
               "[--stall-timeout SECONDS | --no-stall-timeout] [--no-genetic]")
         sys.exit(1)
 
+    # Sweep orphaned workers from any EARLIER dead run before we start. This is
+    # the belt for the suspenders: start_new_session + killpg handles THIS run's
+    # clean exits; the sweep reaps what a hard-killed wrapper (SIGKILL) left
+    # behind - the 2026-10-19 96-orphan incident. Runs before lock claiming so
+    # the machine is not loaded down by stragglers while we do real work.
+    _sweep_orphaned_permuter_workers()
+
     lock_paths = []
     for d in dirs:
         if not os.path.isdir(d):
@@ -331,9 +422,17 @@ def main():
     job_handle = None
     try:
         permuter_py = os.path.join(os.path.dirname(__file__), "permuter", "permuter.py")
+        # start_new_session=True makes permuter.py a new session AND process-group
+        # leader, so os.killpg(proc.pid, ...) in _kill_tree reaches permuter.py and
+        # every multiprocessing worker it forks (they inherit the new group). Without
+        # this the child shares THIS wrapper's group and killpg either misses the
+        # workers or kills the wrong tree - the root cause of the 96-orphan incident
+        # (2026-10-19): a killed wrapper left the whole -j 7 worker pool reparented
+        # to launchd, spinning CPU for 3+ hours.
         proc = subprocess.Popen(
             [sys.executable, permuter_py] + passthrough_argv,
             env=_env_with_cpp_on_path(),
+            start_new_session=True,
         )
 
         job_handle = _create_kill_on_close_job()
@@ -385,6 +484,14 @@ def main():
         # all, which is the entire point of using a job object here.
         if job_handle:
             ctypes.windll.kernel32.CloseHandle(job_handle)
+        # POSIX: on every exit path through this function (normal, stall-kill,
+        # exception) reap any workers the coordinator left behind. With
+        # start_new_session + _kill_tree this is usually a no-op (the tree is
+        # already dead); it is a safety net in case a worker outlived the
+        # killpg (e.g. a mid-spawn race). On Windows the Job Object above
+        # already handled this at the kernel level, so skip the sweep there.
+        if os.name != "nt":
+            _sweep_orphaned_permuter_workers(quiet=True)
         for lock_path in lock_paths:
             try:
                 os.remove(lock_path)
