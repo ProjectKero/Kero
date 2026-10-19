@@ -1062,10 +1062,10 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
  * NonMatching: register numbering only.
  */
 s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
-    struct Actor *new_var2;
+    struct Actor *mainActor;
     Scene *scene = g_scene;
     LevelData *lv = (LevelData *) level;
-    short new_var;
+    short bonusDecrement;
 
     switch (g_strokePlayThrowKind) {
     case 0:
@@ -1108,11 +1108,11 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 if (lv->finishedCount == 0) {
                     level->finishBonus = 0x3E8;
                 } else {
-                    new_var = 0x64;
+                    bonusDecrement = 0x64;
                     if (level->finishBonus > 0x3E8) {
                         level->finishBonus = 0x384;
                     } else {
-                        level->finishBonus -= new_var;
+                        level->finishBonus -= bonusDecrement;
                     }
                     level->field803 += 1;
                 }
@@ -1181,7 +1181,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
-            new_var2 = rec->parts[0];
+            mainActor = rec->parts[0];
             child1 = rec->parts[0];
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
@@ -1203,7 +1203,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
 
-            SetActorReactionKindAndSwitchAnim(new_var2, 0);
+            SetActorReactionKindAndSwitchAnim(mainActor, 0);
             if (rec->parts[1] != NULL) {
                 SetActorReactionKindAndSwitchAnim(rec->parts[1], 0);
             }
