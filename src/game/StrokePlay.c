@@ -1108,7 +1108,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 if (lv->finishedCount == 0) {
                     level->finishBonus = 0x3E8;
                 } else {
-                    bonusDecrement = 0x64;
+                    bonusDecrement = 100;
                     if (level->finishBonus > 0x3E8) {
                         level->finishBonus = 0x384;
                     } else {
