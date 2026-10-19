@@ -140,6 +140,16 @@ next parent and not added to the population. Other candidates never run
 the check, so iterations cost what upstream's do. Names the base already
 reports don't count. If such a candidate still appears, extend the check.
 
+## Never guess about how something might score
+
+When evaluating a candidate, do not infer its effect from the permuter's
+heuristic score or from a structural inspection. A candidate that looks like
+a "formatting change" or a "pure reorder" may in fact be a real structural
+change (e.g. an array of locals replacing two scalars, a parenthesization
+shift, a declaration-order change that moves a store across a call). The
+only way to know whether it wins is to splice it into the real source, build,
+and measure `rawdiff`. Score it; never guess.
+
 ## Trusting and landing a result
 
 Before anything else, run
