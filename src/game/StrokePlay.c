@@ -323,7 +323,7 @@ s32 GetStrokePlayGrade(s32 kind) {
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 97.31% (fuzzy) 85 (objcmp) 85 (rawdiff)
+ * @note Match: 97.31% (fuzzy) 103 (objcmp) 103 (rawdiff)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of LevelStateAttractMode's own InitLevelStateAttractMode
