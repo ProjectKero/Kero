@@ -1042,7 +1042,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 97.98% (fuzzy) 336 (objcmp) 336 (rawdiff) equivalent
+ * @note Match: 99.01% (fuzzy) 149 (objcmp) 149 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
