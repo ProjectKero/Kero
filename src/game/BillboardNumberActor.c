@@ -570,7 +570,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
         uv += 4;
     }
 
-    triangleCount = stream[quadCount2 & 0xFFFFu];
+    triangleCount = stream[quadCount2];
     quadCount = stream[1];
     stream += 2;
     quadCount2 = quadCount;
