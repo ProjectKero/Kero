@@ -313,6 +313,7 @@ def _parse_args(argv):
     # call sites (always a single directory, no exotic flag combos).
     value_flags = {
         "--algorithm", "--keep-prob", "-j", "--priority", "--only-if-below", "--speed",
+        "--max-iterations",
         # Population/evolutionary mode (tools/patches/permuter/0002-*.patch)
         "--population-size", "--generation-interval", "--population-fresh-fraction",
     }
