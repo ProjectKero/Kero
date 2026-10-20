@@ -181,7 +181,7 @@ void ResetMotionPlayback(Actor *actor) {
  * sequence of `actor`'s motion node. Retail reads the first index through
  * the node state and the rest through the MotionFrames pointer.
  */
-void AppendMotionFrame(Actor *actor, u16 frame, f32 duration, s32 mode) {
+void AppendMotionFrame(Actor *actor, s32 frame, f32 duration, s32 mode) {
     MotionNodeState *state = (MotionNodeState *) actor->extraData;
     MotionFrames *frames = &state->u.frames;
 

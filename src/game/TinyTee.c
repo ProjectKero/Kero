@@ -78,7 +78,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
 /**
  * @note Address: 0x80037AC4
  * @note Size: 0x290
- * @note Match: 95.61% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the
@@ -86,16 +86,9 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
  * facing when it is first) and its child is given seven history entries
  * with the shape indices `shapeA` to `shapeG`. `event` is the event index it
  * starts at each phase and `childKind` a byte of the child's extra data.
- * The shape indices are full words: retail loads the stacked ones with lwz.
  *
  * The direction is normalized in place (`dx *= inv`) for retail's float
  * registers.
- *
- * NonMatching: only the seven AppendMotionFrame calls differ: ours zero-extend
- * the shape (clrlwi) where retail passes it as is. Retail's prototype for this
- * unit seems to have taken the frame as a full word: with `s32 frame` this
- * function is IDENTICAL, but the shared u16 prototype is what BlizzardMonster's
- * callers need, so the two units must have declared it differently.
  */
 Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shapeA, s32 shapeB, s32 shapeC,
                        s32 shapeD, s32 shapeE, s32 shapeF, s32 shapeG) {

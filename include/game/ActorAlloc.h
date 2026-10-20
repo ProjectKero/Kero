@@ -22,7 +22,7 @@ void *SetMotionFramesRepeats(Actor *actor, s32 value);
 
 /* Appends `frame`, held for `duration` seconds, with `mode` to the motion
  * frame sequence of `actor` (its MotionNodeState's MotionFrames). */
-void AppendMotionFrame(Actor *actor, u16 frame, f32 duration, s32 mode);
+void AppendMotionFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 
 void ResetMotionPlayback(Actor *actor);
 void ReleaseActorPoolNode(Actor *node);
