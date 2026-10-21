@@ -18,7 +18,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/ShapeRecord.h"
 
-/* the shared 640-entry render-slot-handle array, see LevelStateUpdate's own extern comment */
+/* the shared 640-entry render-slot-handle array, see LevelStateUpdate's own extern comment */ // FIXME: orphaned comment
 
 /* `offset` bytes past `base` in a loaded blob. */
 static inline u8 *BlobOffset(u8 *base, u32 offset) {

@@ -279,7 +279,7 @@ void DrawShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x800AA834
  * @note Size: 0x2E4
- * @note Match: 99.65% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 99.73% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Draws a shape primitive whose positions, normals and colors come from
  * `vertices` (a blended or skinned copy laid out like the primitive's own
