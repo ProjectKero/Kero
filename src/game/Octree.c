@@ -1179,7 +1179,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
 /**
  * @note Address: 0x800A7970
  * @note Size: 0x388
- * @note Match: 99.31% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
+ * @note Match: 99.71% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  *
  * Draws the static scene mesh under `root`: collects the render nodes in
  * view, then for each draw slot any of them uses binds the slot's texture,
@@ -1194,8 +1194,10 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
     OctreeNode *leaves;
     s32 slot;
     s32 texGenCount;
+    BOOL needFlush;
     u64 bit;
     u64 slotMask;
+    long long new_var;
     s32 i;
 
     if (root->node.slotMask != 0) {
@@ -1219,8 +1221,9 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
         if (root->node.children[5] != NULL) {
             slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[5], &leaves);
         }
-        if (root->node.children[6] != NULL) {
-            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[6], &leaves);
+        new_var = 6;
+        if (root->node.children[new_var] != NULL) {
+            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[new_var], &leaves);
         }
         if (root->node.children[7] != NULL) {
             slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[7], &leaves);
@@ -1232,7 +1235,6 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
             texGenCount = -1;
             for (bit = 1, slot = 0; slot < 64 && slotMask != 0; slot++, bit <<= 1) {
                 if (slotMask & bit) {
-                    BOOL needFlush;
                     s32 hasColor;
                     s32 newTexGenCount;
                     OctreeNode *leaf;
@@ -1268,7 +1270,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
                 }
             }
             for (i = 0; i < root->decalCount; i++) {
-                if (ClassifyNodeWorldAabbCorners(view, root->decals[i].node, 6, view->planes) != -1) {
+                if (ClassifyNodeWorldAabbCorners(view, root->decals[i].node, new_var, view->planes) != -1) {
                     DrawOctreeDecal(&root->decals[i]);
                 }
             }
