@@ -69,8 +69,9 @@ static inline s32 GetStrokePlayHudTextureId(void) {
  *
  * The float locals are declared at function scope in this order and both
  * branches convert `top` the same way; that gives retail's float registers.
- * Register-equivalent to retail: only the int scratch for `i`'s conversion
- * (r3 vs r0) and the second branch's topInt/capX registers differ.
+ * Register-allocation nudge from permuter output-20-1 (straggler salvage):
+ * residual is the int scratch for `i`'s conversion and the second branch's
+ * topInt/capX registers.
  */
 void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openness, f32 viewportWidth, f32 viewportHeight)
 {

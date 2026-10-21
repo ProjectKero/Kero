@@ -334,7 +334,7 @@ void *RotXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle) {
  * eye and target coincide or no usable up is found. The Z fallback
  * subtracts forward scaled by its y component, as the Y fallback does.
  *
- * NonMatching: register numbering only.
+ * Register-allocation nudge from permuter output-0-1 (straggler salvage).
  */
 BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up)
 {
