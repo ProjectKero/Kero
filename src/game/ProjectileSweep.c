@@ -363,7 +363,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
 /**
  * @note Address: 0x80040FEC
  * @note Size: 0x624
- * @note Match: 99.06% (fuzzy) 191 (objcmp) 191 (rawdiff)
+ * @note Match: 99.09% (fuzzy) 39 (objcmp) 39 (rawdiff)
  *
  * Launches the arc as FindProjectileGroundHits does (heading tipped up by
  * `angle`, `speed`, gravity and the sideways acceleration), plus the extra
@@ -400,7 +400,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     f32 minFall;
     f32 height;
 
-    if (sweep->path != NULL) {
+    if (sweep->path != 0) {
         sweep->path->count = 0;
     }
     cur = sweep->origin;
@@ -421,7 +421,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     if (useExtraAccel) {
         s32 mode;
 
-        if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
+        if (g_levelData->flags & 0x08000000) {
             mode = -1;
         } else {
             mode = g_levelData->activeItem;
@@ -441,13 +441,13 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     plane = &world->cachedPlane;
     minFall = -40.0f;
     step = 0;
-    sweep->touchedNodes = NULL;
+    sweep->touchedNodes = 0;
     zero = 0.0f;
     sweep->contactCount = 0;
     sweep->landed = 0;
     sweep->pathCount = 0;
     for (;; step++, prev = cur, cur = next) {
-        if (sweep->path != NULL) {
+        if (sweep->path != 0) {
             Vec *slot;
 
             if (step < (s32) sweep->path->count) {
@@ -455,7 +455,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
             } else {
                 slot = PushIndexedElement(sweep->path);
             }
-            if (slot != NULL) {
+            if (slot != 0) {
                 *slot = cur;
             }
         }
@@ -470,22 +470,22 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 
         if (!(next.y < world->node.min.y)) {
             leaf = CollectLeavesInBox(world, &prev, &next);
-            if (leaf == NULL) {
+            if (leaf == 0) {
                 continue;
             }
             if (!(FindClosestGroundPlane(world, leaf, &next, &floorHeight) && next.y <= floorHeight)) {
                 goto faces;
             }
-            if (sweep->path != NULL) {
+            if (sweep->path != 0) {
                 s8 crossed = 0;
                 s32 j;
 
-                for (j = 0; j < step && j < 4; j++) {
+                for (j = 0; (j - 1) < (step - 1) && j < 4; j++) {
                     Vec *point = GetIndexedElement(sweep->path, step - j);
 
-                    if (point != NULL) {
+                    if (point != 0) {
                         SubVec(&delta, &next, point);
-                        if (SegmentHitsPlane(plane, point, &delta, NULL)) {
+                        if (SegmentHitsPlane(plane, point, &delta, 0)) {
                             crossed = 1;
                             break;
                         }
@@ -506,7 +506,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
         } else {
             *landing = cur;
         }
-        if (sweep->path != NULL) {
+        if (sweep->path != 0) {
             Vec *slot;
 
             if (step + 1 < (s32) sweep->path->count) {
@@ -514,11 +514,11 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
             } else {
                 slot = PushIndexedElement(sweep->path);
             }
-            if (slot != NULL) {
+            if (slot != 0) {
                 *slot = *landing;
             }
         }
-        if (sweep->path != NULL) {
+        if (sweep->path != 0) {
             sweep->pathCount = sweep->path->count;
         }
         return 1;
@@ -527,7 +527,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
             sweep->landingNormal = plane->normal;
             sweep->landed = 1;
             *landing = hitPoint;
-            if (sweep->path != NULL) {
+            if (sweep->path != 0) {
                 Vec *slot;
 
                 if (step + 1 < (s32) sweep->path->count) {
@@ -535,11 +535,11 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
                 } else {
                     slot = PushIndexedElement(sweep->path);
                 }
-                if (slot != NULL) {
+                if (slot != 0) {
                     *slot = *landing;
                 }
             }
-            if (sweep->path != NULL) {
+            if (sweep->path != 0) {
                 sweep->pathCount = sweep->path->count;
             }
             return 1;
@@ -550,7 +550,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 /**
  * @note Address: 0x80040A14
  * @note Size: 0x5D8
- * @note Match: 97.49% (fuzzy) 97 (objcmp) 97 (rawdiff)
+ * @note Match: 99.20% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * Whether `node` touches the part of the swept path that lies beside it. The
  * node's box corners are taken into the query's frame (the node's
@@ -575,7 +575,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     Vec zRel;
     Vec rel;
     s32 i;
-    s32 first;
+    long long first;
     s32 last;
     Vec *point;
     Vec *walk;
@@ -583,9 +583,9 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     BuildNodeLocalToWorldMtx(mtx.m, node);
     ConcatMtx44(mtx.m, mtx.m, query->toLocal);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, mtx.m);
-    box[0].y = box[0].x = 3.4028235e+38f;
+    box[0].y = (box[0].x = 3.4028235e+38f);
     box[0].z = corners[0].z;
-    box[1].y = box[1].x = -3.4028235e+38f;
+    box[1].y = (box[1].x = -3.4028235e+38f);
     box[1].z = corners[0].z;
     walk = &corners[1];
     for (i = 0; i < 7; i++, walk++) {
@@ -605,7 +605,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
         f32 across;
 
         SubVec(&rel, walk, path);
-        across = query->axes[2][2] * rel.x - query->axes[2][0] * rel.z;
+        across = (query->axes[2][2] * rel.x) - (query->axes[2][0] * rel.z);
         if (box[0].x > across) {
             box[0].x = across;
         }

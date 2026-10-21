@@ -644,7 +644,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 96.46% (fuzzy) 186 (objcmp) 186 (rawdiff)
+ * @note Match: 97.80% (fuzzy) 46 (objcmp) 46 (rawdiff)
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
@@ -681,14 +681,14 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     if (moverExtra->flags & 0x80) {
         return 0;
     }
-    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
+    if (g_levelData->flags & (0x20 | 0x800)) {
         return 0;
     }
-    if (ring->unkDA == 0 || ring->unkDA == 2) {
+    if ((ring->unkDA == 0) || (ring->unkDA == 2)) {
         u8 pose = moverExtra->pose;
 
         closeToRing = 0;
-        if (pose == 0xE || pose == 6 || IsInAirbornePose(mover)) {
+        if (((pose == 0xE) || (pose == 6)) || IsInAirbornePose(mover)) {
             center = ring->center;
             point[0] = center->pos.x;
             point[1] = 3.8f + center->pos.y;
@@ -703,11 +703,13 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
                      * two-pass counted loop with the three tests unrolled. */
                     {
                         s32 j;
+                        Vec *pos;
 
                         hit = 0;
                         for (i = 0; i < 2; i++) {
                             for (j = 0; j < 3; j++) {
-                                if (GroundDistanceSquared(&((Actor *(*)[3]) ring->ring)[i][j]->pos, &mover->pos) < 1.44f) {
+                                pos = &mover->pos;
+                                if (GroundDistanceSquared(&((Actor *(*)[3]) ring->ring)[i][j]->pos, pos) < 1.44f) {
                                     hit = 1;
                                     goto ring_done;
                                 }
@@ -721,11 +723,11 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             }
             if (!hit) {
                 ring->delay = 0.0f;
-                moverExtra->supportNode = NULL;
+                moverExtra->supportNode = 0;
                 ring->top->flags &= ~0x100;
                 return 0;
             }
-            if (center->flags & ACTOR_FLAG_HAS_EVENT) {
+            if (center->flags & 0x00800000) {
                 StartKeroEvent(g_scene->vm, center->eventIndex, center, 1);
             }
             ring->flags |= 1;
@@ -738,7 +740,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             NormalizeVec3(&mover->rot[0]);
             GrabFrog(mover, 0, 1);
             ring->held = mover;
-            for (i = 0; i < 6 && closeToRing == 0; i++) {
+            for (i = 0; (i < 6) && (closeToRing == 0); i++) {
                 if (GroundDistanceSquared(&ring->ring[i]->pos, &mover->pos) < 1.44f) {
                     closeToRing = 1;
                 }
