@@ -575,6 +575,11 @@ def cmd_scavenge(args):
             except Exception as e:
                 git('checkout', '--', 'src', check=False)
                 status, detail = 'error', f'{type(e).__name__}: {e}'
+        if status == 'matched':
+            print(f'{func}: already matches; nothing to scavenge', flush=True)
+            if not args.keep and not args.dry_run:
+                shutil.rmtree(d, ignore_errors=True)
+            continue
         record(func, status, detail + ' (scavenged)', args, 'scavenge')
     print('scavenge finished', flush=True)
 
