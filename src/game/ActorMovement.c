@@ -3343,10 +3343,33 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
         SetMovementPose(actor, 4);
     }
 }
+
+/* Lands the actor on `found` when the vertical probe from path point `pathPoint`
+ * (plus the probe offset) hits it: `found` becomes the support node, the
+ * contact is cleared, the actor stands upright and takes pose 0xE. Retail's
+ * stack layout puts these locals after FindSolidNodeAlongPathAhead's, which
+ * an inlined body gives and a nested block does not. */
+static inline void LandIfProbeHits(Actor *actor, RenderSlotExtraData *obj, Actor *found, Vec *pathPoint) {
+    Vec out;
+    Vec point;
+    s32 probeResult;
+
+    EnsureProbeOffset(actor, obj);
+    AddVec(&point, &obj->probeOffset, pathPoint);
+
+    probeResult = TestVerticalProbeVsActor(found, actor, &point, &out, 1.0f) != 0;
+    if (probeResult != 0) {
+        obj->supportNode = (Actor *) found;
+        obj->contact = NULL;
+        StandUpright(actor);
+        SetMovementPose(actor, 0xE);
+    }
+}
+
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 99.25% (fuzzy) 32 (objcmp) 32 (rawdiff)
+ * @note Match: 99.75% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3359,6 +3382,12 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
  * onto the world up axis (event 0xE); otherwise any node that is neither
  * kind 0xC nor kind 4 ends the state with event 0x17. With no node found at
  * all, a cursor that has run off the end falls back to AbandonGroundMovement.
+ *
+ * Residual: two register swaps. The inlined AdvanceTrackCursorAtVia's node
+ * pointer gets r25 (retail r30), and FindSolidNodeAlongPathAhead's track and
+ * index trade r25/r26. Tried without gain: every position of each scalar
+ * declaration, scoping `node` to a block, other forms of the pos copy, and a
+ * helper around the cursor step (Dispatch then inlines this function).
  */
 void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     u32 flags = obj->flags;
@@ -3394,25 +3423,13 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
                 u32 next = obj->sweep->pathCursor + 8;
                 MotionSweep *track = obj->sweep;
                 void *candidate;
-                Vec point;
-                Vec out;
-                s32 probeResult;
                 pathArray = track->path;
 
                 if ((s32) next >= track->pathCount) {
                     next = track->pathCount - 1;
                 }
                 candidate = GetIndexedElement(pathArray, next);
-                EnsureProbeOffset(actor, obj);
-                AddVec(&point, &obj->probeOffset, (Vec *) candidate);
-
-                probeResult = TestVerticalProbeVsActor(found, actor, &point, &out, 1.0f) != 0;
-                if (probeResult != 0) {
-                    obj->supportNode = (Actor *) found;
-                    obj->contact = NULL;
-                    StandUpright(actor);
-                    SetMovementPose(actor, 0xE);
-                }
+                LandIfProbeHits(actor, obj, found, (Vec *) candidate);
             }
 
             {
