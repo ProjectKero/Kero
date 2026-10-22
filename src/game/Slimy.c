@@ -59,7 +59,6 @@ static f32 DecayRelease(f32 t, f32 dt);
  * `amount` at `peak`, then back to 0 at 15. */
 static inline f32 PullBend(f32 height, f32 peak, f32 amount) {
     f32 weight;
-    s32 belowTop;
 
     if (height <= 0.0f) {
         return 0.0f;
@@ -67,15 +66,7 @@ static inline f32 PullBend(f32 height, f32 peak, f32 amount) {
     if (height <= peak) {
         weight = height / peak;
     } else {
-        belowTop = 0;
-        if (height < 15.0f && peak < 15.0f) {
-            belowTop = 1;
-        }
-        if (belowTop) {
-            weight = (15.0f - height) / (15.0f - peak);
-        } else {
-            weight = 0.0f;
-        }
+        weight = (height < 15.0f && peak < 15.0f) ? (15.0f - height) / (15.0f - peak) : 0.0f;
     }
     return amount * weight;
 }
@@ -84,13 +75,6 @@ static inline f32 PullBend(f32 height, f32 peak, f32 amount) {
 static inline void WritePulledPosition(Vec *pos, f32 peak, f32 amount, f32 pullX, f32 pullZ) {
     f32 bend = PullBend(pos->y, peak, amount);
 
-    /* Artificial register-allocator perturbation (found by the permuter): an
-     * empty test with no basis in retail source. It makes this helper bigger,
-     * which changes how DrawPulledShapePrimitive's registers are colored
-     * (rawdiff 436 -> 274); a single test, temporaries and other forms of the
-     * write do not. */
-    if (!pos->x && !pos->x && !pos->x) {
-    }
     GXPosition3f32(pullX * bend + pos->x, pos->y, pullZ * bend + pos->z);
 }
 
@@ -1194,7 +1178,7 @@ s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x80033380
  * @note Size: 0x1070
- * @note Match: 97.19% (fuzzy) 274 (objcmp) 274 (rawdiff) equivalent
+ * @note Match: 98.56% (fuzzy) 217 (objcmp) 217 (rawdiff) equivalent
  *
  * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
  * primitive of a Slimy's (code 6) model, bent toward the player who is

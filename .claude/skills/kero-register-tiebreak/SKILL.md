@@ -516,6 +516,12 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   uninitialized and assign the fallback in an explicit `else` -
   initializing it at declaration can produce an inline `beqlr`/`bgelr`
   instead of the shared tail.
+- **Ternary vs `if` assignment.** `x = c ? a : b;` and `if (c) x = a; else
+  x = b;` (or `if (x < 0) x = -x;` vs `x = (x < 0) ? -x : x;`) compile to
+  different code, and the difference can move a whole function's register
+  coloring when it sits in an inlined helper. Try the other form before
+  reaching for an artificial perturbation: in Slimy.c it replaced two
+  permuter junk perturbations and beat them (436 -> 217, 420 -> 287).
 - **`switch` vs `if/else if`.** `bge`-style range comparisons for a small
   dispatch mean a real `switch`; an `if` chain gives sequential equality
   tests.
