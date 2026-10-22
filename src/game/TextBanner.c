@@ -34319,35 +34319,6 @@ typedef struct {
     f32 x, y;
 } BannerScale;
 
-/* Writes each glyph's four corners at the current frame to `out`, 8 floats
- * a glyph: its position channel scaled by posScale and offset by the anchor
- * (y flipped), plus its corner channels scaled by quadScale. */
-static inline void EvaluateCorners(TextBanner *banner, f32 *out) {
-    f32 frame = 30.0f * banner->elapsed;
-    s32 i;
-
-    for (i = 0; i < banner->count; i++) {
-        f32 values[5][6];
-        s32 c;
-
-        for (c = 0; c < 5; c++) {
-            EvaluateCurveChannel(&banner->glyphs[i][c], 6, values[c], frame);
-        }
-        values[0][0] = values[0][0] * banner->posScale + banner->x;
-        values[0][1] = -values[0][1] * banner->posScale + banner->y;
-
-        out[0] = banner->quadScale * values[1][0] + values[0][0];
-        out[1] = -(banner->quadScale * values[1][1] - values[0][1]);
-        out[2] = banner->quadScale * values[2][0] + values[0][0];
-        out[3] = -(banner->quadScale * values[2][1] - values[0][1]);
-        out[4] = banner->quadScale * values[3][0] + values[0][0];
-        out[5] = -(banner->quadScale * values[3][1] - values[0][1]);
-        out[6] = banner->quadScale * values[4][0] + values[0][0];
-        out[7] = -(banner->quadScale * values[4][1] - values[0][1]);
-        out += 8;
-    }
-}
-
 static inline void ResetTextBanner(TextBanner *banner) {
     memset(banner, 0, sizeof(TextBanner));
     banner->capacity = 25;
@@ -35573,7 +35544,7 @@ void DrawTextBanner(TextBanner *banner, void *texture, FloatUvUvCorners *uvRects
     f32 *quad;
     s32 i;
 
-    EvaluateCorners(banner, corners[0]);
+    EvaluateTextBannerCorners(banner, corners[0]);
 
     BindTexture(((s32 *) texture)[2]);
     ClearVtxDesc(0);
