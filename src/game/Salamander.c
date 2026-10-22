@@ -304,7 +304,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 96.61% (fuzzy) 230 (objcmp) 230 (rawdiff)
+ * @note Match: 97.61% (fuzzy) 213 (objcmp) 213 (rawdiff)
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -411,6 +411,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         Actor *body = state->owner;
         Vec dir;
         Vec heading;
+        Actor *target = state->rider;
 
         ref.body = body;
 
@@ -420,7 +421,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
             state->timer = 0.0f;
             state->state = 3;
         } else {
-            SubVecXZ(&dir, &state->rider->pos, &body->pos);
+            SubVecXZ(&dir, &target->pos, &body->pos);
             NormalizeVec3(&dir);
             SteerHeadingToward(&heading, body, &dir, scene->frameDt);
             FaceBasisAlong(ref.body->rot, &heading);
