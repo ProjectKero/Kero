@@ -267,8 +267,8 @@ SUSPECT = [
     (r'\bnew_var\w*|\binline_fn\w*|\barg\d+\b', 'permuter name'),
     (r'\{\s*\}', 'empty block'),
     (r'\bif\s*\(\s*1\s*\)', 'if (1)'),
-    (r'\b([A-Za-z_][\w.\->\[\]]*)\s*=\s*\1\s*;', 'self-assignment'),
-    (r'(!?[A-Za-z_][\w.\->\[\]]*)\)*\s*(?:&&|\|\|)\s*\(*\1(?![\w.\[(]|->)', 'repeated condition'),
+    (r'(?<![\w.>])([A-Za-z_][\w.\->\[\]]*)\s*=\s*\1\s*;', 'self-assignment'),
+    (r'(?<![\w.>&*])(!?[A-Za-z_][\w.\->\[\]]*)\)*\s*(?:&&|\|\|)\s*\(*\1\)*\s*(?:\)|&&|\|\|)', 'repeated condition'),
 ]
 
 
