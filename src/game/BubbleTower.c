@@ -487,7 +487,7 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
 /**
  * @note Address: 0x80067A94
  * @note Size: 0x524
- * @note Match: 98.71% (fuzzy) 20 (objcmp) 20 (rawdiff)
+ * @note Match: 98.78% (fuzzy) 18 (objcmp) 18 (rawdiff)
  *
  * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing.h). First
  * it hits the six bubbles against the level player when the player is above
@@ -504,12 +504,17 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
  * only the bubble.
  */
 void TickBubbleTower(Scene *scene, Actor *actor) {
-    BubbleTowerExtraData *extra = actor->extraData;
-    Actor *player = g_levelData->player;
-    f32 reach = extra->bubble[0]->extentMax.x * extra->bubble[0]->scale.x;
-    f32 reachSquared = reach * reach;
+    BubbleTowerExtraData *extra;
+    Actor *player;
+    f32 reach;
+    f32 reachSquared;
     s32 i;
-    BubbleTowerExtraData *walk = extra;
+    BubbleTowerExtraData *walk;
+
+    extra = walk = actor->extraData;
+    player = g_levelData->player;
+    reach = extra->bubble[0]->extentMax.x * extra->bubble[0]->scale.x;
+    reachSquared = reach * reach;
 
     if (player != NULL && IsAboveRingTop(extra, player)) {
         if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
@@ -523,7 +528,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     }
     switch (extra->unkDA) {
     case 0:
-        extra->angle = g_bubbleTowerParams[0] * scene->frameDt + extra->angle;
+        extra->angle += g_bubbleTowerParams[0] * scene->frameDt;
         if (extra->angle > 6.2831855f) {
             extra->baseAngle = extra->angle -= 6.2831855f;
         }
@@ -583,7 +588,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         } else {
             Actor *held;
 
-            extra->angle = scene->frameDt * (g_bubbleTowerParams[0] * EvaluateEasingCurve(3, extra->timer, 1.0f)) + extra->angle;
+            extra->angle += scene->frameDt * (g_bubbleTowerParams[0] * EvaluateEasingCurve(3, extra->timer, 1.0f));
             TurnBubbleTower(extra, extra->angle);
             held = GetHeldActor(extra);
             if (held != NULL) {
@@ -613,7 +618,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         if (g_levelData->player == NULL) {
             extra->unkDA = 1;
         } else {
-            extra->angle = g_bubbleTowerParams[0] * scene->frameDt + extra->angle;
+            extra->angle += g_bubbleTowerParams[0] * scene->frameDt;
             if (extra->angle > 6.2831855f) {
                 extra->baseAngle = extra->angle -= 6.2831855f;
             }
