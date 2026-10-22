@@ -162,7 +162,7 @@ def house_style(body):
     for line in body:
         stripped = line.strip()
         indent = len(line) - len(line.lstrip(' '))
-        text = ' ' * (indent * 2 + 4) + stripped if stripped else ''
+        text = ' ' * (indent * 2) + stripped if stripped else ''
         if stripped == '{' and out and out[-1].strip():
             out[-1] = out[-1].rstrip() + ' {'
             continue
@@ -284,10 +284,16 @@ def process(func, args, state):
     if before is None:
         return 'not-found', 'rawdiff failed'
     work = os.path.join(ROOT, 'tools', 'permuter_work', func)
-    base_score, err = build_scaffold(func, unit, work)
-    if err:
-        return 'unfaithful', err
-    r = run([sys.executable, 'tools/permuter_run.py', work, '-j', str(args.j), '--best-only',
+    reuse = args.reuse_outputs and glob.glob(os.path.join(work, 'output-*')) and os.path.exists(
+        os.path.join(work, 'base_score.txt'))
+    if reuse:
+        base_score = int(open(os.path.join(work, 'base_score.txt')).read())
+    else:
+        base_score, err = build_scaffold(func, unit, work)
+        if err:
+            return 'unfaithful', err
+        open(os.path.join(work, 'base_score.txt'), 'w').write(str(base_score))
+        run([sys.executable, 'tools/permuter_run.py', work, '-j', str(args.j), '--best-only',
              '--stall-timeout', str(args.stall), '--max-iterations', str(args.iterations)], capture_output=False,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     outputs = []
@@ -301,6 +307,7 @@ def process(func, args, state):
     flags = dict(screen.screen(work, func))
     base_text = open(path).read()
     obj = f'build/GKREB2/src/{unit}.o'
+    os.makedirs(os.path.join(ROOT, 'build', 'permuter_autorun'), exist_ok=True)
     shutil.copy(os.path.join(ROOT, obj), os.path.join(ROOT, 'build', 'permuter_autorun', 'before.o'))
     before_obj = os.path.join(ROOT, 'build', 'permuter_autorun', 'before.o')
     was_equiv = proven(f'build/GKREB2/obj/{unit}.o', before_obj, func)
@@ -323,12 +330,17 @@ def process(func, args, state):
         open(path, 'w').write(base_text)
         splice(path, func, cand, helpers)
         res = source_minimize.measure(path, func)
-        if res and res[1] == rest0 and res[0] < before and (best is None or res[0] < best[0]):
-            best = (res[0], os.path.basename(d), open(path).read(), helpers)
+        if not (res and res[1] == rest0 and res[0] < before and (best is None or res[0] < best[0])):
+            continue
+        # Equivalence to retail is worth more than any rawdiff gain.
+        if was_equiv and not proven(f'build/GKREB2/obj/{unit}.o', obj, func):
+            continue
+        best = (res[0], os.path.basename(d), open(path).read(), helpers)
     open(path, 'w').write(base_text)
     if best is None:
         source_minimize.measure(path, func)
-        return 'no-win', f'rawdiff {before}; {len(outputs)} output(s) at or below base, none lowers rawdiff'
+        return 'no-win', (f'rawdiff {before}; {len(outputs)} output(s) at or below base, none lowers rawdiff'
+                          + (' and keeps equivalence' if was_equiv else ''))
 
     count, out_name, spliced, helpers = best
     open(path, 'w').write(spliced)
@@ -382,8 +394,8 @@ def cmd_run(args):
     for func in queue:
         if state.get(func, {}).get('status') in DONE:
             continue
-        if git('status', '--porcelain', '--untracked-files=no').strip():
-            sys.exit('the working tree has uncommitted changes; commit or stash them first')
+        if git('status', '--porcelain', '--untracked-files=no', '--', 'src', 'include').strip():
+            sys.exit('src/ or include/ has uncommitted changes; commit or stash them first')
         if args.push and not args.dry_run and run(['git', 'pull', '-q', '--rebase', 'origin', 'main']).returncode:
             run(['git', 'rebase', '--abort'])
             sys.exit('git pull failed')
@@ -395,6 +407,7 @@ def cmd_run(args):
             git('checkout', '--', 'src', check=False)
             status, detail = 'error', f'{type(e).__name__}: {e}'
         if args.dry_run:
+            print(f'{func}: {status}: {detail}', flush=True)
             print(run(['git', 'diff', '--', 'src', 'include']).stdout)
             git('checkout', '--', 'src', 'include', check=False)
             continue
@@ -473,6 +486,8 @@ def main():
     r.add_argument('--iterations', type=int, default=20000)
     r.add_argument('--stall', type=int, default=1800, help='seconds without a new output before a run stops')
     r.add_argument('--no-push', dest='push', action='store_false', help='commit locally only')
+    r.add_argument('--reuse-outputs', action='store_true',
+                   help='judge the outputs already in tools/permuter_work/<Func> instead of running again')
     r.add_argument('--dry-run', action='store_true',
                    help='do everything but commit: print the landing diff and restore the source')
     p = sub.add_parser('prepare')
