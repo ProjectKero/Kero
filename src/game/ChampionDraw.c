@@ -46,6 +46,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/TextureCacheFade.h"
 #include "game/ChampionLevel.h"
+#include "game/BindLevelTexture.h"
 
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
 #define LEVEL_TEX(k) (&level->textures[k])
@@ -1048,12 +1049,6 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 digit) {
  * character for a player's parts[0], the frog preset for its frog. */
 static inline u16 GetModelKind(Actor *actor) {
     return ((RenderSlotExtraData *) actor->extraData)->modelKind;
-}
-
-/* Binds the level's HUD texture `index`. */
-static inline void BindLevelTexture(LevelData *level, s32 index) {
-    TextureCacheEntry *entry = &level->textures[index];
-    BindTexture(entry->boundIndex);
 }
 
 /* Draws rects[index], or while the shot HUD slides in or out (`slide` below

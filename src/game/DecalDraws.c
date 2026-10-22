@@ -32,20 +32,6 @@ static inline void SendDecalVertex(ClipVertex *v, OctreeDecal *decal, f32 uvScal
     GXTexCoord2f32(d.x * uvScale + half, -d.z * uvScale + half);
 }
 
-/* Sends one `count`-vertex face of ClipVertex records as a `prim`
- * primitive with SendMarkerVertex; returns the record after the face. */
-static inline s32 *SendMarkerFace(s32 *cursor, GXPrimitive prim, s32 count, Vec *center, Vec *side, Vec *across, f32 step) {
-    s32 j;
-
-    GXBegin(prim, GX_VTXFMT7, count);
-    for (j = 0; j < count; j++) {
-        SendMarkerVertex((ClipVertex *) cursor, center, side, across, step);
-        cursor += sizeof(ClipVertex) / sizeof(s32);
-    }
-    GXEnd();
-    return cursor;
-}
-
 /**
  * @note Address: 0x8004E574
  * @note Size: 0x51C

@@ -52,6 +52,7 @@
 #include "dolphin/gx/GXEnum.h"
 #include "game/DrawItemList.h"
 #include "musyx/musyx.h"
+#include "game/ScaleFloatUvRect.h"
 
 
 FrontEndState *g_frontEndState;
@@ -1768,8 +1769,7 @@ static void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
     center[0] = centerX;
     center[1] = centerY;
 
-    ScalePointAboutPivot(&box->x0, center, scale);
-    ScalePointAboutPivot(&box->x1, center, scale);
+    ScaleFloatUvRect(box, center, scale);
 
     DrawFloatUvRectQuad(box, 1.0f);
 }

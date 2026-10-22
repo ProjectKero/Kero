@@ -70,6 +70,7 @@
 #include "game/DrawItemList.h"
 #include "musyx/musyx.h"
 #include "game/MTRandom.h"
+#include "game/ScaleFloatUvRect.h"
 
 SaveDataBuffer g_saveDataBuffer;
 
@@ -195,12 +196,6 @@ static inline DrawItemList *GetFontTextureSlot(FontAtlasContext *font) {
     return GetTextureCacheSlot(g_renderState.texBindingCache, font->textureId);
 }
 
-/* Scales `rect` about `pivot` by `k`. */
-static inline void ScaleFloatUvRect(FloatUvRect *rect, f32 *pivot, f32 k) {
-    ScalePointAboutPivot(&rect->x0, pivot, k);
-    ScalePointAboutPivot(&rect->x1, pivot, k);
-}
-
 /* Copies `src` to `dst`, moved by (`x`, `y`). */
 static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f32 y) {
     *dst = *src;
@@ -233,6 +228,8 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
 /* Retail calls this out of line. */
 #pragma dont_inline on
 void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
+    /* Inline copy of LoadSaveScreenTextureAssets: calling it changes this
+     * function's code (the dont_inline pragma keeps it from inlining). */
     TextureCatalog *list;
     s32 i;
     s32 size;

@@ -17,6 +17,7 @@
 #include "game/fabsf.h"
 #include "game/QuatSlerp.h"
 #include "game/NormalizeVec2InPlace.h"
+#include "game/SplatVec.h"
 
 /* Finds the keys either side of `frame` (the first and last hold outside
  * their range) and how far `frame` is between them; both keys are
@@ -297,9 +298,7 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
         VecKey1 *to;
         f32 t = FindVecKey1Pair(track->keys, track->keyCount, frame, &from, &to);
         if (from == NULL) {
-            out->x = 0.0f;
-            out->y = 0.0f;
-            out->z = 0.0f;
+            SplatVec(out, 0.0f);
         } else {
             LerpVec3(out, &from->value, &to->value, t);
         }
@@ -310,9 +309,7 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
         VecKey2 *prev;
         f32 t = FindVecKey2Pair(track->keys, track->keyCount, frame, &prev, &next);
         if (prev == NULL) {
-            out->x = 0.0f;
-            out->y = 0.0f;
-            out->z = 0.0f;
+            SplatVec(out, 0.0f);
         } else {
             LerpVec3(out, &prev->value, &next->value, t);
         }
@@ -323,9 +320,7 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
         VecKey3 *prev;
         f32 t = FindVecKey3Pair(track->keys, track->keyCount, frame, &prev, &next);
         if (prev == NULL) {
-            out->x = 0.0f;
-            out->y = 0.0f;
-            out->z = 0.0f;
+            SplatVec(out, 0.0f);
         } else {
             LerpVec3(out, &prev->value, &next->value, t);
         }

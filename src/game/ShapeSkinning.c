@@ -17,6 +17,7 @@
 #include "game/MathConstants.h"
 #include "game/CameraMatrices.h"
 #include "game/PsVec.h"
+#include "game/SplatVec.h"
 
 #pragma inline_depth(5)
 /**
@@ -447,9 +448,7 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
 
         cur = &out[loop.i];
 
-        cur->x = loop.zero;
-        cur->y = loop.zero;
-        cur->z = loop.zero;
+        SplatVec(cur, loop.zero);
         if (index < model->attachPointCount) {
             AttachPoint *point = model->attachPoints;
             AttachInfluence *influence;

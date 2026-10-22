@@ -26,6 +26,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/TextureCacheEntry.h"
+#include "game/BindLevelTexture.h"
 
 /* A digit glyph's width and half height, in world units. */
 f32 g_numberPopupGlyphWidth[2] = {0.44f, 0.5f};
@@ -382,9 +383,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     {
         s32 tex = (popup->signFlags & 1) + 3;
-        TextureCacheEntry *texture = &g_levelData->textures[tex];
-
-        BindTexture(texture->boundIndex);
+        BindLevelTexture(g_levelData, tex);
     }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);

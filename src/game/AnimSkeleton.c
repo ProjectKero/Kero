@@ -277,6 +277,7 @@ void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternio
         LerpAnimKeyframes(pos, &from, &to, key, &key[1], t);
         QuatSlerp(rot, &from, &to, t);
     } else {
+        /* Inline copy of SplatVec: calling it changes this function's code. */
         pos->x = 0.0f;
         pos->y = 0.0f;
         pos->z = 0.0f;

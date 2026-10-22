@@ -39,6 +39,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
+#include "game/SplatVec.h"
 
 s32 g_ringShapeIndex = -1;
 s32 g_ringTargetShapeIndex = -1;
@@ -682,9 +683,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     ((u16 *) &entry->firstPrimitive.vertices[33])[0] = 8;
     ((u16 *) &entry->firstPrimitive.vertices[33])[1] = 0x18;
 
-    zeroVec->x = 0.0f;
-    zeroVec->y = 0.0f;
-    zeroVec->z = 0.0f;
+    SplatVec(zeroVec, 0.0f);
 
     entry->firstPrimitive.vertices[0].v = 0x200;
     entry->firstPrimitive.vertices[0].u = 0x200;

@@ -22,6 +22,7 @@
 #include "game/Actor.h"
 #include "game/DrawItemList.h"
 #include "game/OctreeNode.h"
+#include "game/SplatVec.h"
 
 /* Classifies the 8 box corners against the view's 6 planes: 1 if all are
  * inside, -1 if all are outside one plane, else 0. */
@@ -65,13 +66,6 @@ static inline s32 ClassifyCornersInFrustum(SceneView *view, Vec *corners) {
 /* The plane through `v0` with the face's normal. */
 static inline void SetFacePlaneDistance(OctreeFace *face, OctreeVertex *v0) {
     face->plane.d = -DotVec(&face->plane.normal, &v0->pos);
-}
-
-/* Sets all of `v`'s components to `value`. */
-static inline void SplatVec(Vec *v, f32 value) {
-    v->x = value;
-    v->y = value;
-    v->z = value;
 }
 
 /**
