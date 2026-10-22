@@ -9,6 +9,18 @@ Reach for the permuter early: after 1-2 manual source tries on a
 register/scheduling residual fail, dispatch a run rather than continuing to
 hand-guess. Runs cost CPU and wall-clock only, no tokens.
 
+## Unattended runs: use permuter_autorun.py
+
+To work through many functions, don't scaffold, splice or land by hand: run
+`python tools/permuter_autorun.py run --queue handoffs/autorun/queue.txt`
+(see `handoffs/autorun/README.md`). It builds and checks each scaffold, runs
+the permuter, splices and minimizes the best output, lands only what
+`asm_equiv` proves safe, and writes everything else to
+`handoffs/autorun/review/` for a reviewer (`list-review`, `accept`,
+`reject`). To shrink any hand-made change to the lines the code needs, use
+`python tools/source_minimize.py src/<unit>.c <Func> [REV]`. The rest of
+this skill is for a single function worked by hand.
+
 ## Before starting: is the user gaming?
 
 The user games on this PC (mainly `spice2x`), and permuter runs peg most
