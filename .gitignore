@@ -54,6 +54,7 @@ tmp/
 # decomp-permuter checkout and run directories (tools/permuter_new.py, permuter_run.py)
 /tools/permuter
 /tools/permuter_work/
+/tools/permuter_work_delete_me/
 # tools/stmt_order_search.py scratch sources
 .sos_*.c
 
