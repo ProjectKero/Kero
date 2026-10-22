@@ -189,7 +189,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
-        if (((RenderSlotExtraData * )player->extraData)->flags & 0x80) {
+        if (((RenderSlotExtraData *) player->extraData)->flags & 0x80) {
             return 0;
         }
         if (((RenderSlotExtraData *) player->extraData)->pose == 6) {

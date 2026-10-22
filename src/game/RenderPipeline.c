@@ -1163,7 +1163,7 @@ BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
         *value = *(u32 *) &rs->tevKColorCache[tevKColorIndex];
         break;
     case RENDER_OPTION_SCISSOR_OFFSET:
-        *value = rs->scissorOffsetY << 16 | (u16) rs->scissorOffsetX;
+        *value = (rs->scissorOffsetY << 16) | (u16) rs->scissorOffsetX;
         break;
     case 0x80:
     case 0x81:
@@ -1626,7 +1626,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
 
     case SLOT_OPTION_TEX_COORD:
-        if ((u16 )stage->texCoord != (u16) param) {
+        if ((u16) stage->texCoord != (u16) param) {
             stage->texCoord = param;
             stage->dirty |= 0x10;
             rs->tevStageDirtyMask |= chanMask;

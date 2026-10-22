@@ -485,7 +485,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
         cameraMtx.m[3][1] = 0.0f;
         cameraMtx.m[3][2] = 0.0f;
         fogWasOn = SetActorTexturedBlendState(item);
-        if ((((RibbonPool *) item)->flags & 0x20) != 0U ){
+        if ((((RibbonPool *) item)->flags & 0x20) != 0U) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -520,7 +520,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 perp.y = -corners[2][0];
                 perp.z = 0.0f;
                 width = &p->width;
-                half = 0.25f * *width;
+                half = 0.25f * (*width);
                 wholeNeg = 0.25f * -p->width;
                 ScaleAddVec((Vec *) corners[2], &perp, half, (Vec *) corners[0]);
                 ScaleAddVec((Vec *) corners[3], &perp, wholeNeg, (Vec *) corners[0]);
