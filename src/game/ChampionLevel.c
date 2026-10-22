@@ -868,10 +868,14 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
 
 static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
 
+static inline Actor *GetCatapult(PlayerState *rec) {
+    return rec->catapult;
+}
+
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 98.20% (fuzzy) 218 (objcmp) 218 (rawdiff) equivalent
+ * @note Match: 98.26% (fuzzy) 212 (objcmp) 212 (rawdiff) equivalent
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
@@ -999,7 +1003,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 playerCursor->frog->flags |= 0x20000000 | 0x40;
             }
             /* The fifth child is flagged for every slot, the current one too. */
-            playerCursor->catapult->flags |= 0x20000000 | 0x40;
+            GetCatapult(playerCursor)->flags |= 0x20000000 | 0x40;
         }
 
         {
@@ -1046,7 +1050,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             {
                 PlayerState *rec2 = &level->playerStates[level->activePlayer];
                 Actor *childA = rec2->frog;
-                Actor *childB = rec2->catapult;
+                Actor *childB = GetCatapult(rec2);
 
                 if (!(level->flags & 1)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
@@ -2348,7 +2352,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
                 if (!(levelData->flags & 1)) {
-                    PlaceAimTurnChildActors(rec, actor, rec->catapult);
+                    PlaceAimTurnChildActors(rec, actor, GetCatapult(rec));
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
                 }
@@ -2421,7 +2425,7 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
     CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
     NormalizeVec3(&actor->rot[1]);
     if (!(level->flags & 1)) {
-        PlaceAimTurnChildActors(player, actor, player->catapult);
+        PlaceAimTurnChildActors(player, actor, GetCatapult(player));
     } else {
         PlaceAimTurnChildActors(player, actor, NULL);
     }
@@ -3171,7 +3175,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     }
 
     if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, "capapult")) != NULL) {
-        actor = rec->catapult;
+        actor = GetCatapult(rec);
         actor->pos = level->startPos;
         actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | 0x40;
         actor->subtype = 0xC;

@@ -143,22 +143,16 @@ __declspec(section ".data") u8 g_attractZoneEntries[4][3] = {
 };
 
 /* Each player's ring colour, RGBA. */
-u8 g_attractSlotColors[32] = {
-    0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF,
-    0xFA, 0x66, 0x40, 0xFF, 0x80, 0xE6, 0xF5, 0xFF, 0xF0, 0xF0, 0x80, 0xFF, 0xE8, 0x80, 0xF0, 0xFF,
+GXColor g_attractSlotColors[8] = {
+    { 0xFF, 0xFF, 0xFF, 0xFF }, { 0x00, 0x00, 0xFF, 0xFF }, { 0xFF, 0x00, 0x00, 0xFF }, { 0x00, 0xFF, 0x00, 0xFF },
+    { 0xFA, 0x66, 0x40, 0xFF }, { 0x80, 0xE6, 0xF5, 0xFF }, { 0xF0, 0xF0, 0x80, 0xFF }, { 0xE8, 0x80, 0xF0, 0xFF },
 };
-
-/* Takes (dst, src), as in StartShotMeterCharge's definition; the per-player
- * record pointer is only used for the `->0x58` read just above. */
 
 /* The attract-mode course sequence: the step StartNewGameSetup is on
  * (-1 before the first) and the g_levelTable indices it plays. */
 s8 g_attractCourseStep = 4;
 extern u16 g_attractCourseOrder[6];
 
-
-/* 0x800A4FA8 is DrawQuadAtCorners; the call sets up only r3-r8 (six integer
- * arguments). */
 
 /* The shake scale of the attract screen's overlay, vertical and horizontal. */
 f32 g_attractShakeY = 1.0f;
@@ -1147,9 +1141,9 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 for (j = 0; j < shape->primitiveCount; j++) {
                     DrawItemList *texSlot = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
 
-                    texSlot->defaultChanColor.rgba.r = g_attractSlotColors[slot * 4];
-                    texSlot->defaultChanColor.rgba.g = g_attractSlotColors[slot * 4 + 1];
-                    texSlot->defaultChanColor.rgba.b = g_attractSlotColors[slot * 4 + 2];
+                    texSlot->defaultChanColor.rgba.r = g_attractSlotColors[slot].r;
+                    texSlot->defaultChanColor.rgba.g = g_attractSlotColors[slot].g;
+                    texSlot->defaultChanColor.rgba.b = g_attractSlotColors[slot].b;
                     prim = NextShapePrimitive(prim);
                 }
             }
