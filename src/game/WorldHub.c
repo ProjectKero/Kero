@@ -320,7 +320,7 @@ void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 99.72% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 99.72% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  *
  * GAME_STATE_WORLD_HUB (3)'s init. Allocates and zeroes the WorldHubState,
  * resets the scene and font atlases, preloads the state's asset table
@@ -350,6 +350,8 @@ void InitWorldHubState(void) {
     AlignedMtx44 rotMtx;
     u8 *asset;
     CourseTemplateEntry *tmpl;
+    WorldHubState *hub;
+    f32 tmplX;
 
     ResetScene(scene);
     SetTaskManagerSlot(0, GetResourceSlot(1));
@@ -359,6 +361,7 @@ void InitWorldHubState(void) {
 
     g_selectScreenState.courseSelect = Z_Malloc(sizeof(WorldHubState));
     state = g_selectScreenState.courseSelect;
+    hub = state;
     memset(state, 0, sizeof(WorldHubState));
     state->phase = 0;
     SetDvdReadMode(1);
@@ -429,7 +432,8 @@ void InitWorldHubState(void) {
             node->rot[2].y = rotMtx.m[2][1];
             node->rot[2].z = rotMtx.m[2][2];
 
-            node->pos.x = tmpl->x;
+            tmplX = tmpl->x;
+            node->pos.x = tmplX;
             node->pos.y = tmpl->y;
             node->pos.z = tmpl->z;
 
@@ -482,7 +486,7 @@ void InitWorldHubState(void) {
 
     scene->activeView->status = 5;
     SetVec3(&scene->activeView->camera.eye, 0.0f, 1.2f, -4.5f);
-    SetSceneViewFollowTarget(scene->activeView, state->models[0], 0.0f, 1.0f, 0.0f);
+    SetSceneViewFollowTarget(scene->activeView, hub->models[0], 0.0f, 1.0f, 0.0f);
     SetupWorldHubScene(state, scene);
 
     for (i = 0; i < FUV_OBJECT_COUNT; i++) {
@@ -492,8 +496,8 @@ void InitWorldHubState(void) {
             if (i >= 0x1A && i < 0x1D) {
                 s32 tex = GetNodePrimitiveTextureId(g_actorTable[0x4C], i - 0x1A);
 
-                if (tex >= 0 && state->msgTexCacheSlot != NULL) {
-                    state->msgTexCacheSlot->items->unk8 =
+                if (tex >= 0 && hub->msgTexCacheSlot != NULL) {
+                    hub->msgTexCacheSlot->items->unk8 =
                         GetTextureCacheSlot(g_renderState.texBindingCache, tex)->items->unk8;
                 }
             } else if (obj != NULL) {
@@ -517,9 +521,9 @@ void InitWorldHubState(void) {
     SetFadeWipeTexture(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, 1, 1.5f, 0.01f, 0.0f, 2.5f);
     SetFadeStateEasing(&g_fadeState, 1);
-    g_frameTimeNeedsReset = 1;
     g_fadeState.flags |= 1;
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
+    g_frameTimeNeedsReset = 1;
 }
 
 #pragma inline_depth reset
