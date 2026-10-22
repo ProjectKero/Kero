@@ -144,6 +144,8 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * one register more; ours reuses r30 there. Testing bit 0 with a separate
  * `if` (not `else if`) reproduces that, 293 -> 13 diffs, but retail's
  * launch branch jumps straight to the end, so the `else if` stays.
+ * Likewise, reading `extra->marker` into a local before state 0's
+ * StartActorEventFiber gives 23, but retail reads it after the call.
  */
 void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;

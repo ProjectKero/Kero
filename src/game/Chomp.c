@@ -141,7 +141,7 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 97.48% (fuzzy) 248 (objcmp) 248 (rawdiff)
+ * @note Match: 97.67% (fuzzy) 169 (objcmp) 169 (rawdiff)
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
@@ -160,9 +160,13 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  * NonMatching: retail keeps a second copy of the actor pointer (r28),
  * hoisted out of the loop, and branches straight out of state 0 where this
  * build adds a dead branch. The rest differs only in register numbering.
+ * Reading `owner` (the actor itself) once at the top stands in for that
+ * copy (248 -> 169); retail reads extra->owner where it is used, and a
+ * plain `Actor *self = actor;` is folded away.
  */
 void TickChomp(Scene *scene, Actor *actor) {
     ChompExtraData *extra = actor->extraData;
+    Actor *owner = extra->owner;
 
     for (;;) {
         switch (extra->state) {
@@ -186,7 +190,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     extra->carried = player;
                     SetMovementPose(player, 8);
                     extra->playerY = player->pos.y;
-                    player->pos = extra->owner->pos;
+                    player->pos = owner->pos;
                     extra->flags |= 1;
                     extra->timer = 0.0f;
                     StartActorEvent(actor, 1);
