@@ -699,10 +699,15 @@ void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degr
     state->u.uv.rate = PI_F * degreesPerSecond / 180.0f;
 }
 
+/* The node's clock in motion ticks (4800 a second). */
+static inline s32 MotionTick(MotionNodeState *state) {
+    return (s32) (MOTION_TICKS_PER_SECOND * state->time);
+}
+
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
- * @note Match: 99.47% (fuzzy) 30 (objcmp) 30 (rawdiff)
+ * @note Match: 99.52% (fuzzy) 23 (objcmp) 23 (rawdiff)
  *
  * The per-frame callback of scripted-motion nodes (type 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
@@ -745,7 +750,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
             Vec pos;
 
             state->time += dt;
-            tick = (s32) (MOTION_TICKS_PER_SECOND * state->time);
+            tick = MotionTick(state);
 
             if (state->u.tracks.pos.keys != NULL) {
                 last = GetVecTrackLastFrame(&state->u.tracks.pos);
@@ -806,13 +811,13 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
             u32 tick;
 
             state->time += dt;
-            tick = (s32) (MOTION_TICKS_PER_SECOND * state->time);
+            tick = MotionTick(state);
 
             if (target == MOTION_TARGET_VIEW && tick >= state->u.fov.startTick) {
                 SceneView *view = g_scene->activeView;
                 f32 fov;
 
-                if (tick < state->u.fov.endTick) {
+                if (MotionTick(state) < state->u.fov.endTick) {
                     f32 t = (tick - state->u.fov.startTick) / (f32) (state->u.fov.endTick - state->u.fov.startTick);
 
                     fov = state->u.fov.from * (1.0f - t) + state->u.fov.to * t;
