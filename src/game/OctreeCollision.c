@@ -1040,7 +1040,7 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 97.98% (fuzzy) 104 (objcmp) 104 (rawdiff) equivalent
+ * @note Match: 98.41% (fuzzy) 81 (objcmp) 81 (rawdiff) equivalent
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and
@@ -1063,7 +1063,6 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             f32 approach = DotVec(&face->plane.normal, &query->move);
             f32 dist;
             f32 u, v, w;
-            OctreeVertex *vertices;
             Vec *v0, *v1, *v2;
             Vec e1, e2, p;
 
@@ -1078,10 +1077,9 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
                 continue;
             }
             dist += approach;
-            vertices = node->vertices;
-            v0 = &vertices[face->vtxIndex[0]].pos;
-            v1 = &vertices[face->vtxIndex[1]].pos;
-            v2 = &vertices[face->vtxIndex[2]].pos;
+            v0 = &node->vertices[face->vtxIndex[0]].pos;
+            v1 = &node->vertices[face->vtxIndex[1]].pos;
+            v2 = &node->vertices[face->vtxIndex[2]].pos;
             SubVec(&p, &query->end, v0);
             SubVec(&e1, v1, v0);
             SubVec(&e2, v2, v0);
@@ -1106,7 +1104,6 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             f32 approach = DotVec(&face->plane.normal, &query->move);
             f32 dist;
             f32 u, v, w;
-            OctreeVertex *vertices;
             Vec *v0, *v1, *v2, *v3;
             Vec e1, e2, p;
 
@@ -1121,11 +1118,10 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
                 continue;
             }
             dist += approach;
-            vertices = node->vertices;
-            v0 = &vertices[face->vtxIndex[0]].pos;
-            v1 = &vertices[face->vtxIndex[1]].pos;
-            v2 = &vertices[face->vtxIndex[2]].pos;
-            v3 = &vertices[face->vtxIndex[3]].pos;
+            v0 = &node->vertices[face->vtxIndex[0]].pos;
+            v1 = &node->vertices[face->vtxIndex[1]].pos;
+            v2 = &node->vertices[face->vtxIndex[2]].pos;
+            v3 = &node->vertices[face->vtxIndex[3]].pos;
             SubVec(&p, &query->end, v0);
             SubVec(&e1, v1, v0);
             SubVec(&e2, v3, v0);
