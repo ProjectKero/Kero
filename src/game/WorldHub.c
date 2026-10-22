@@ -317,10 +317,33 @@ void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 
  /* -4.5 */
 
+/* Shows the FUV objects the save slot has unlocked. Objects 0x1A-0x1C are
+ * textures copied onto the state's message texture slot. */
+static inline void ShowUnlockedFuvObjects(WorldHubState *state) {
+    s32 i;
+
+    for (i = 0; i < FUV_OBJECT_COUNT; i++) {
+        Actor *obj = g_actorTable[FUV_OBJECT_SLOT_BASE + i];
+
+        if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << i)) {
+            if (i >= 0x1A && i < 0x1D) {
+                s32 tex = GetNodePrimitiveTextureId(g_actorTable[0x4C], i - 0x1A);
+
+                if (tex >= 0 && state->msgTexCacheSlot != NULL) {
+                    state->msgTexCacheSlot->items->unk8 =
+                        GetTextureCacheSlot(g_renderState.texBindingCache, tex)->items->unk8;
+                }
+            } else if (obj != NULL) {
+                obj->flags &= ~FUV_OBJECT_HIDDEN;
+            }
+        }
+    }
+}
+
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 99.72% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * GAME_STATE_WORLD_HUB (3)'s init. Allocates and zeroes the WorldHubState,
  * resets the scene and font atlases, preloads the state's asset table
@@ -337,9 +360,6 @@ void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * entries (texCache[1] is left alone), places the camera, shows every FUV
  * object the save slot has switched on (the same per-object rule as
  * ToggleFuvObject), and starts the fade-in.
- *
- * NonMatching: register numbering only (the FUV loop's counter and table
- * cursor swap r26/r27; the fade tail's temporaries differ).
  */
 void InitWorldHubState(void) {
     Scene *scene = g_scene;
@@ -485,22 +505,7 @@ void InitWorldHubState(void) {
     SetSceneViewFollowTarget(scene->activeView, state->models[0], 0.0f, 1.0f, 0.0f);
     SetupWorldHubScene(state, scene);
 
-    for (i = 0; i < FUV_OBJECT_COUNT; i++) {
-        Actor *obj = g_actorTable[FUV_OBJECT_SLOT_BASE + i];
-
-        if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << i)) {
-            if (i >= 0x1A && i < 0x1D) {
-                s32 tex = GetNodePrimitiveTextureId(g_actorTable[0x4C], i - 0x1A);
-
-                if (tex >= 0 && state->msgTexCacheSlot != NULL) {
-                    state->msgTexCacheSlot->items->unk8 =
-                        GetTextureCacheSlot(g_renderState.texBindingCache, tex)->items->unk8;
-                }
-            } else if (obj != NULL) {
-                obj->flags &= ~FUV_OBJECT_HIDDEN;
-            }
-        }
-    }
+    ShowUnlockedFuvObjects(state);
 
     scene->skyDome->depthTest = TRUE;
     g_levelTransitionParams.mode0 = -1;
