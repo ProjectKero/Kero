@@ -68,9 +68,6 @@ void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
  * individual tiles. The inner loop starts an extra fixed 0x80 (128px)
  * further left than the phase alone requires, guaranteeing the
  * leftmost column starts off-screen so no gap shows at the left edge.
- * The `& 0xFFFFFFFFu` mask on `y1` is semantically inert but required
- * to reproduce retail's exact register allocation - do not remove it as
- * dead code.
  */
 void DrawTiledScrollBackground(TexturedRect *uv, s32 depth, s32 span, s32 tileW, s32 tileH) {
     TexturedRect rect = *uv;
@@ -80,13 +77,11 @@ void DrawTiledScrollBackground(TexturedRect *uv, s32 depth, s32 span, s32 tileW,
     s32 x0 = span % tileW;
 
     for (y = y0; y < 0x1E0; y += tileH) {
-        s32 y1 = y + tileH;
-
         for (x = x0 - 0x80; x < 0x280; x += tileW) {
             rect.x0 = x;
             rect.y0 = y;
-            rect.x1 = (x + tileW);
-            rect.y1 = (y1 & 0xFFFFFFFFu);
+            rect.x1 = x + tileW;
+            rect.y1 = y + tileH;
             DrawQuad(&rect, depth);
         }
     }
