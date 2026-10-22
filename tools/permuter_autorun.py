@@ -1,0 +1,489 @@
+"""Run the permuter over a queue of functions, unattended, and land what is safe.
+
+    python tools/permuter_autorun.py prepare --out handoffs/autorun/<machine>.txt [Func ...]
+    python tools/permuter_autorun.py run --queue handoffs/autorun/<machine>.txt [-j 7]
+    python tools/permuter_autorun.py status
+    python tools/permuter_autorun.py list-review
+
+The queue file lists one function per line (blank lines and `#` comments are
+ignored). For each function, in order:
+
+ 1. Pull main. Skip the function if it already matches.
+ 2. Build the scaffold (permuter_new, permuter_reduce, permuter.py --debug)
+    and check it with permuter_ties. A scaffold that does not reproduce the
+    real build is skipped ("unfaithful").
+ 3. Run the permuter (permuter_run.py) until it stalls or reaches
+    --iterations.
+ 4. Splice each output that scores at or below the base into the real
+    source and rebuild the unit. The best one that lowers rawdiff, with every
+    other function in the unit unchanged, wins.
+ 5. Minimize the winner (tools/source_minimize.py): every hunk the code does
+    not need goes back to the old text.
+ 6. Decide, with no judgment involved:
+      - The change lands when it is proven safe: a function that was
+        equivalent to retail is still equivalent (tools/asm_equiv.py), and a
+        function that was not is equivalent to our own previous compile,
+        i.e. only register allocation changed. It must also leave no
+        permuter names (new_var, inline_fn), new helpers, empty blocks,
+        `if (1)`, self-assignments or comma expressions behind.
+      - Anything else that lowers rawdiff is written to
+        handoffs/autorun/review/<Func>.patch for a reviewer, and the source
+        is left alone.
+ 7. Landing updates the match note, checks main.dol, commits and pushes.
+
+Progress is kept in build/permuter_autorun/state.json, so a restarted run
+picks up at the next unfinished function. Each machine should have its own
+queue file. Results are appended to handoffs/autorun/<queue name>.log.md and
+pushed with the next commit.
+"""
+import argparse
+import datetime
+import glob
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import source_minimize  # noqa: E402
+import screen_permuter_candidates as screen  # noqa: E402
+
+STATE = os.path.join(ROOT, 'build', 'permuter_autorun', 'state.json')
+REVIEW_DIR = os.path.join(ROOT, 'handoffs', 'autorun', 'review')
+MAX_CANDIDATES = 12
+DONE = ('landed', 'no-win', 'review', 'unfaithful', 'matched', 'not-found')
+
+
+def run(cmd, **kw):
+    kw.setdefault('cwd', ROOT)
+    kw.setdefault('capture_output', True)
+    kw.setdefault('text', True)
+    return subprocess.run(cmd, **kw)
+
+
+def git(*args, check=True):
+    r = run(['git', *args])
+    if check and r.returncode:
+        raise RuntimeError(f'git {" ".join(args)} failed: {r.stderr.strip()}')
+    return r.stdout
+
+
+def load_state():
+    try:
+        return json.load(open(STATE))
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(state):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    tmp = STATE + '.tmp'
+    json.dump(state, open(tmp, 'w'), indent=1, sort_keys=True)
+    os.replace(tmp, STATE)
+
+
+def unit_of(func):
+    rep = json.load(open(os.path.join(ROOT, 'build/GKREB2/report.json')))
+    for u in rep['units']:
+        for f in u.get('functions', []):
+            if f['name'] == func:
+                return u['name'][len('main/'):]
+    return None
+
+
+def rawdiff(unit, func, obj=None):
+    obj = obj or f'build/GKREB2/src/{unit}.o'
+    out = run([sys.executable, 'tools/elfutil.py', 'rawdiff', f'build/GKREB2/obj/{unit}.o', obj, func]).stdout
+    first = out.splitlines()[0] if out else ''
+    if 'IDENTICAL' in first:
+        return 0
+    m = re.search(r'(\d+) real', first)
+    return int(m.group(1)) if m else None
+
+
+def proven(a, b, func):
+    """True when asm_equiv proves `func` in object b behaves like in object a."""
+    out = run([sys.executable, 'tools/asm_equiv.py', a, b, func]).stdout
+    first = out.split('\n', 1)[0]
+    return ': EQUIVALENT' in first or ': IDENTICAL' in first
+
+
+def build_scaffold(func, unit, work):
+    shutil.rmtree(work, ignore_errors=True)
+    src = f'src/{unit}.c'
+    r = run([sys.executable, 'tools/permuter_new.py', func, f'build/GKREB2/asm/{unit}.s', work,
+             '--base', src, '--src-path', src])
+    if r.returncode:
+        return None, 'permuter_new failed: ' + (r.stderr or r.stdout).strip()[-300:]
+    r = run([sys.executable, 'tools/permuter_reduce.py', work])
+    if r.returncode:
+        return None, 'permuter_reduce failed: ' + (r.stderr or r.stdout).strip()[-300:]
+    for name in ('debug_compiled_object.o', 'debug_source.c'):
+        if os.path.exists(os.path.join(ROOT, name)):
+            os.remove(os.path.join(ROOT, name))
+    r = run([sys.executable, 'tools/permuter/permuter.py', work, '--debug'], timeout=1200)
+    m = re.search(r'base score = (\d+)', r.stdout + r.stderr)
+    for name in ('debug_compiled_object.o', 'debug_source.c'):
+        if os.path.exists(os.path.join(ROOT, name)):
+            shutil.move(os.path.join(ROOT, name), os.path.join(work, name))
+    if not m:
+        return None, 'permuter --debug gave no base score'
+    r = run([sys.executable, 'tools/permuter_ties.py', 'check', func])
+    first = (r.stdout.strip().splitlines() or [''])[0]
+    if not first.startswith('FAITHFUL'):
+        return None, 'scaffold not faithful: ' + first[:200]
+    return int(m.group(1)), None
+
+
+def candidate_function(text, func):
+    """(signature line, body lines) of `func` in a permuter output."""
+    lines = text.splitlines()
+    starts = [i for i, l in enumerate(lines)
+              if re.match(r'^[A-Za-z_][\w\s\*]*?\b' + re.escape(func) + r'\s*\(', l) and not l.rstrip().endswith(';')]
+    if not starts:
+        return None
+    i = starts[-1]
+    j = i + 1
+    while lines[j].strip() != '{' and not lines[i].rstrip().endswith('{'):
+        j += 1
+    k = j + 1
+    while lines[k] != '}':
+        k += 1
+    return lines[i], lines[j + 1:k]
+
+
+def house_style(body):
+    """Permuter output (Allman braces, 2-space indent) in this project's style."""
+    out = []
+    for line in body:
+        stripped = line.strip()
+        indent = len(line) - len(line.lstrip(' '))
+        text = ' ' * (indent * 2 + 4) + stripped if stripped else ''
+        if stripped == '{' and out and out[-1].strip():
+            out[-1] = out[-1].rstrip() + ' {'
+            continue
+        if stripped.startswith('else') and out and out[-1].strip() == '}':
+            out[-1] = out[-1].rstrip() + ' ' + stripped
+            continue
+        text = re.sub(r'\((\w[\w\s]*?\*+)\)(?=[\w(&*])', r'(\1) ', text)
+        text = text.replace('((void *) 0)', 'NULL')
+        out.append(text)
+    return out
+
+
+def new_helpers(text, base_words):
+    """Definitions in a permuter output that base.c does not have, as source text."""
+    out = []
+    lines = text.splitlines()
+    for name in screen.definitions(text):
+        if name in base_words:
+            continue
+        i = next(n for n, l in enumerate(lines) if screen.DEF_RE.match(l) and re.search(r'\b' + name + r'\s*\(', l))
+        k = i + 1
+        while lines[k] != '}':
+            k += 1
+        sig = lines[i].strip()
+        body = house_style(lines[i + 2:k] if lines[i + 1].strip() == '{' else lines[i + 1:k])
+        out.append((name, sig + ' {\n' + '\n'.join(body) + '\n}\n\n'))
+    return out
+
+
+def splice(path, func, sig_body, helpers):
+    """Put a candidate's body for `func` (and its new helpers) into `path`."""
+    text = open(path).read()
+    span = source_minimize.function_span(text, func)
+    head = text[span[0]:text.index('\n', span[0]) + 1]
+    body = '\n'.join(house_style(sig_body[1])) + '\n'
+    text = text[:span[0]] + head + body + '}\n' + text[span[1]:]
+    if helpers:
+        # Before the function's doc comment, if it has one.
+        at = span[0]
+        before = text[:at]
+        doc = before.rfind('/**')
+        if doc != -1 and before[doc:].count('*/') == 1 and before.rstrip().endswith('*/'):
+            at = doc
+        text = text[:at] + ''.join(h for _, h in helpers) + text[at:]
+    open(path, 'w').write(text)
+
+
+def drop_unused_helpers(path, func, helpers):
+    text = open(path).read()
+    kept = []
+    for name, src in helpers:
+        span = source_minimize.function_span(text, func)
+        body = text[span[0]:span[1]]
+        if re.search(r'\b' + re.escape(name) + r'\s*\(', body):
+            kept.append(name)
+        else:
+            text = text.replace(src, '', 1)
+    open(path, 'w').write(text)
+    return kept
+
+
+SUSPECT = [
+    (r'\bnew_var\w*|\binline_fn\w*|\barg\d+\b', 'permuter name'),
+    (r'\{\s*\}', 'empty block'),
+    (r'\bif\s*\(\s*1\s*\)', 'if (1)'),
+    (r'\b([A-Za-z_][\w.\->\[\]]*)\s*=\s*\1\s*;', 'self-assignment'),
+    (r'\(\s*[^()]+,\s*[^()]+\)\s*[;)]', 'comma expression'),
+]
+
+
+def suspects(kept, helpers):
+    found = ['new helper ' + h for h in helpers]
+    for _, news in kept:
+        for line in news:
+            for pat, what in SUSPECT:
+                if re.search(pat, line) and what not in found:
+                    found.append(what)
+    return found
+
+
+def log(queue, line):
+    path = os.path.join(ROOT, 'handoffs', 'autorun', os.path.splitext(os.path.basename(queue))[0] + '.log.md')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    new = not os.path.exists(path)
+    with open(path, 'a') as f:
+        if new:
+            f.write('| Date | Function | Result |\n|---|---|---|\n')
+        f.write(f'| {datetime.date.today()} | {line[0]} | {line[1]} |\n')
+    print(f'{line[0]}: {line[1]}', flush=True)
+    return os.path.relpath(path, ROOT)
+
+
+def commit_and_push(paths, message, push):
+    git('add', '--', *paths)
+    if not git('diff', '--cached', '--name-only').strip():
+        return
+    git('commit', '-q', '-m', message)
+    if not push:
+        return
+    for _ in range(4):
+        if run(['git', 'pull', '-q', '--rebase', 'origin', 'main']).returncode:
+            run(['git', 'rebase', '--abort'])
+            raise RuntimeError('rebase onto origin/main failed; resolve by hand')
+        if run(['git', 'push', '-q', 'origin', 'HEAD:main']).returncode == 0:
+            return
+    raise RuntimeError('push failed four times')
+
+
+def process(func, args, state):
+    unit = unit_of(func)
+    if unit is None:
+        return 'not-found', 'not in report.json'
+    path = os.path.join(ROOT, 'src', unit + '.c')
+    rel = os.path.relpath(path, ROOT)
+    run(['ninja', f'build/GKREB2/src/{unit}.o'])
+    before = rawdiff(unit, func)
+    if before == 0:
+        return 'matched', 'already matches'
+    if before is None:
+        return 'not-found', 'rawdiff failed'
+    work = os.path.join(ROOT, 'tools', 'permuter_work', func)
+    base_score, err = build_scaffold(func, unit, work)
+    if err:
+        return 'unfaithful', err
+    r = run([sys.executable, 'tools/permuter_run.py', work, '-j', str(args.j), '--best-only',
+             '--stall-timeout', str(args.stall), '--max-iterations', str(args.iterations)], capture_output=False,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    outputs = []
+    for d in glob.glob(os.path.join(work, 'output-*')):
+        m = re.match(r'output-(\d+)-\d+$', os.path.basename(d))
+        if m and int(m.group(1)) <= base_score:
+            outputs.append((int(m.group(1)), d))
+    outputs.sort()
+    if not outputs:
+        return 'no-win', f'rawdiff {before}; no output at or below base score {base_score}'
+    flags = dict(screen.screen(work, func))
+    base_text = open(path).read()
+    obj = f'build/GKREB2/src/{unit}.o'
+    shutil.copy(os.path.join(ROOT, obj), os.path.join(ROOT, 'build', 'permuter_autorun', 'before.o'))
+    before_obj = os.path.join(ROOT, 'build', 'permuter_autorun', 'before.o')
+    was_equiv = proven(f'build/GKREB2/obj/{unit}.o', before_obj, func)
+    rest0 = source_minimize.measure(path, func)[1]
+    ref_path = os.path.join(work, 'debug_source.c')
+    ref = open(ref_path if os.path.exists(ref_path) else os.path.join(work, 'base.c'), errors='replace').read()
+    base_words = set(re.findall(r'[A-Za-z_]\w*', ref))
+
+    best = None
+    for score, d in outputs[:MAX_CANDIDATES]:
+        name = os.path.relpath(os.path.join(d, 'source.c'), work)
+        bad = [f for f in flags.get(name, []) if not f.startswith(screen.NOTES)]
+        if bad:
+            continue
+        text = open(os.path.join(d, 'source.c'), errors='replace').read()
+        cand = candidate_function(text, func)
+        if not cand:
+            continue
+        helpers = new_helpers(text, base_words)
+        open(path, 'w').write(base_text)
+        splice(path, func, cand, helpers)
+        res = source_minimize.measure(path, func)
+        if res and res[1] == rest0 and res[0] < before and (best is None or res[0] < best[0]):
+            best = (res[0], os.path.basename(d), open(path).read(), helpers)
+    open(path, 'w').write(base_text)
+    if best is None:
+        source_minimize.measure(path, func)
+        return 'no-win', f'rawdiff {before}; {len(outputs)} output(s) at or below base, none lowers rawdiff'
+
+    count, out_name, spliced, helpers = best
+    open(path, 'w').write(spliced)
+    result = source_minimize.minimize(path, func, base_text)
+    if result is None:
+        open(path, 'w').write(base_text)
+        source_minimize.measure(path, func)
+        return 'no-win', f'{out_name} stopped building during minimization'
+    after, kept = result
+    remaining = drop_unused_helpers(path, func, helpers)
+    res = source_minimize.measure(path, func)
+    if not res or res[0] != after or res[1] != rest0:
+        open(path, 'w').write(base_text)
+        source_minimize.measure(path, func)
+        return 'no-win', f'{out_name}: result changed after removing unused helpers'
+
+    now_equiv = proven(f'build/GKREB2/obj/{unit}.o', obj, func)
+    if was_equiv:
+        safe = now_equiv
+        why = 'still equivalent to retail' if safe else 'loses equivalence to retail'
+    else:
+        safe = proven(before_obj, obj, func)
+        why = 'register allocation only' if safe else 'changes the instruction stream'
+    issues = suspects(kept, remaining)
+    summary = f'{before} -> {after} ({out_name}; {why})'
+
+    if safe and not issues and not (was_equiv and not now_equiv):
+        run([sys.executable, 'tools/update_match_note.py', func])
+        if run(['ninja']).returncode or run(['ninja', 'build/GKREB2/ok']).returncode:
+            open(path, 'w').write(base_text)
+            source_minimize.measure(path, func)
+            return 'no-win', summary + '; the full build or the main.dol check failed'
+        run([sys.executable, 'tools/sync_match_percentages.py', '--apply'])
+        return 'landed', summary
+    os.makedirs(REVIEW_DIR, exist_ok=True)
+    patch = run(['git', 'diff', '--', rel]).stdout
+    reasons = ([] if safe else [why]) + issues
+    header = (f'# {func} ({unit}): rawdiff {before} -> {after}, from {out_name}\n'
+              f'# Needs review: {"; ".join(reasons)}\n'
+              f'# Apply with: git apply handoffs/autorun/review/{func}.patch\n')
+    open(os.path.join(REVIEW_DIR, func + '.patch'), 'w').write(header + patch)
+    open(path, 'w').write(base_text)
+    source_minimize.measure(path, func)
+    return 'review', summary + '; needs review: ' + '; '.join(reasons)
+
+
+def cmd_run(args):
+    state = load_state()
+    queue = [l.split('#')[0].strip() for l in open(args.queue)]
+    queue = [q for q in queue if q]
+    for func in queue:
+        if state.get(func, {}).get('status') in DONE:
+            continue
+        if git('status', '--porcelain', '--untracked-files=no').strip():
+            sys.exit('the working tree has uncommitted changes; commit or stash them first')
+        if args.push and not args.dry_run and run(['git', 'pull', '-q', '--rebase', 'origin', 'main']).returncode:
+            run(['git', 'rebase', '--abort'])
+            sys.exit('git pull failed')
+        run(['ninja', 'build/GKREB2/report.json'])
+        print(f'== {func} {datetime.datetime.now():%H:%M}', flush=True)
+        try:
+            status, detail = process(func, args, state)
+        except Exception as e:  # keep the queue moving; the log says what broke
+            git('checkout', '--', 'src', check=False)
+            status, detail = 'error', f'{type(e).__name__}: {e}'
+        if args.dry_run:
+            print(run(['git', 'diff', '--', 'src', 'include']).stdout)
+            git('checkout', '--', 'src', 'include', check=False)
+            continue
+        state[func] = {'status': status, 'detail': detail, 'at': datetime.datetime.now().isoformat(timespec='seconds'),
+                       'host': socket.gethostname()}
+        save_state(state)
+        logfile = log(args.queue, (func, f'{status}: {detail}'))
+        paths = [logfile]
+        if status == 'landed':
+            paths += ['src', 'include']
+        if status == 'review':
+            paths.append(os.path.relpath(os.path.join(REVIEW_DIR, func + '.patch'), ROOT))
+        title = {'landed': f'Autorun: {func} rawdiff {detail.split(" (")[0]}',
+                 'review': f'Autorun: {func} needs review'}.get(status, f'Autorun: {func} {status}')
+        try:
+            commit_and_push(paths, f'{title}\n\n{detail}\n', args.push)
+        except RuntimeError as e:
+            sys.exit(str(e))
+        shutil.rmtree(os.path.join(ROOT, 'tools', 'permuter_work', func), ignore_errors=True)
+    print('queue finished', flush=True)
+
+
+def cmd_prepare(args):
+    """Check which functions scaffold faithfully and write them to a queue,
+    most bytes first. A weak model then only has to run the queue."""
+    rep = json.load(open(os.path.join(ROOT, 'build/GKREB2/report.json')))
+    funcs = []
+    for u in rep['units']:
+        name = u['name'][len('main/'):]
+        if not name.startswith(args.prefix):
+            continue
+        for f in u.get('functions', []):
+            if f.get('fuzzy_match_percent', 0) < 100:
+                funcs.append((int(f.get('size', 0)), f['name'], name))
+    if args.functions:
+        wanted = set(args.functions)
+        funcs = [f for f in funcs if f[1] in wanted]
+    funcs.sort(reverse=True)
+    good, bad = [], []
+    for size, func, unit in funcs:
+        work = os.path.join(ROOT, 'tools', 'permuter_work', func)
+        base_score, err = build_scaffold(func, unit, work)
+        shutil.rmtree(work, ignore_errors=True)
+        before = rawdiff(unit, func)
+        if err:
+            bad.append(f'# {func} ({unit}): {err}')
+            print(f'{func}: {err}', flush=True)
+        else:
+            good.append(f'{func}  # {unit}, {size} bytes, rawdiff {before}, base score {base_score}')
+            print(f'{func}: faithful (base {base_score}, rawdiff {before})', flush=True)
+    with open(args.out, 'w') as f:
+        f.write('# Written by `permuter_autorun.py prepare`. One function per line; the\n'
+                '# runner takes them in order. Unfaithful scaffolds are listed at the end,\n'
+                '# commented out, with the reason.\n')
+        f.write('\n'.join(good) + '\n\n' + '\n'.join(bad) + '\n')
+    print(f'{len(good)} faithful, {len(bad)} not; wrote {args.out}')
+
+
+def cmd_status(args):
+    state = load_state()
+    for func, s in sorted(state.items(), key=lambda kv: kv[1].get('at', '')):
+        print(f'{s.get("at", "?")}  {s["status"]:<10} {func}: {s.get("detail", "")}')
+
+
+def cmd_list_review(args):
+    for p in sorted(glob.glob(os.path.join(REVIEW_DIR, '*.patch'))):
+        print(open(p).readline().strip('# \n'))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    r = sub.add_parser('run')
+    r.add_argument('--queue', required=True)
+    r.add_argument('-j', type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    r.add_argument('--iterations', type=int, default=20000)
+    r.add_argument('--stall', type=int, default=1800, help='seconds without a new output before a run stops')
+    r.add_argument('--no-push', dest='push', action='store_false', help='commit locally only')
+    r.add_argument('--dry-run', action='store_true',
+                   help='do everything but commit: print the landing diff and restore the source')
+    p = sub.add_parser('prepare')
+    p.add_argument('--out', required=True)
+    p.add_argument('--prefix', default='game/', help='only units whose name starts with this')
+    p.add_argument('functions', nargs='*', help='only these functions (default: every non-matching one)')
+    sub.add_parser('status')
+    sub.add_parser('list-review')
+    args = ap.parse_args()
+    {'run': cmd_run, 'prepare': cmd_prepare, 'status': cmd_status, 'list-review': cmd_list_review}[args.cmd](args)
+
+
+if __name__ == '__main__':
+    main()
