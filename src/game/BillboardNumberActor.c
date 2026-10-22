@@ -702,15 +702,8 @@ void DrawBillboardNumber(BillboardNumber *number) {
         for (i = 0; i < 2; i++) {
             GlyphUVRect *rect = rects[i];
             u8 *quad = g_billboardQuadVertices[i * 2];
-        
-            GXPosition1x8(quad[0]);
-            GXTexCoord2s16(rect->u0, rect->v0);
-            GXPosition1x8(quad[1]);
-            GXTexCoord2s16(rect->u1, rect->v0);
-            GXPosition1x8(quad[2]);
-            GXTexCoord2s16(rect->u1, rect->v1);
-            GXPosition1x8(quad[3]);
-            GXTexCoord2s16(rect->u0, rect->v1);
+
+            DrawGlyphQuad(quad, rect);
         }
         GXEnd();
         return;
@@ -733,15 +726,8 @@ void DrawBillboardNumber(BillboardNumber *number) {
         for (i = 0; i < 3; i++) {
             GlyphUVRect *rect = rects[i];
             u8 *quad = g_billboardQuadVertices[i];
-        
-            GXPosition1x8(quad[0]);
-            GXTexCoord2s16(rect->u0, rect->v0);
-            GXPosition1x8(quad[1]);
-            GXTexCoord2s16(rect->u1, rect->v0);
-            GXPosition1x8(quad[2]);
-            GXTexCoord2s16(rect->u1, rect->v1);
-            GXPosition1x8(quad[3]);
-            GXTexCoord2s16(rect->u0, rect->v1);
+
+            DrawGlyphQuad(quad, rect);
         }
         GXEnd();
         return;
@@ -763,15 +749,8 @@ void DrawBillboardNumber(BillboardNumber *number) {
     for (i = 0; i < 4; i++) {
         GlyphUVRect *rect = rects[i];
         u8 *quad = g_billboardQuadVertices[i];
-    
-        GXPosition1x8(quad[0]);
-        GXTexCoord2s16(rect->u0, rect->v0);
-        GXPosition1x8(quad[1]);
-        GXTexCoord2s16(rect->u1, rect->v0);
-        GXPosition1x8(quad[2]);
-        GXTexCoord2s16(rect->u1, rect->v1);
-        GXPosition1x8(quad[3]);
-        GXTexCoord2s16(rect->u0, rect->v1);
+
+        DrawGlyphQuad(quad, rect);
     }
     GXEnd();
 }
@@ -831,15 +810,8 @@ void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
         for (i = 0; i < 3; i++) {
             GlyphUVRect *rect = rects[i];
             u8 *quad = g_billboardQuadVertices[i];
-        
-            GXPosition1x8(quad[0]);
-            GXTexCoord2s16(rect->u0, rect->v0);
-            GXPosition1x8(quad[1]);
-            GXTexCoord2s16(rect->u1, rect->v0);
-            GXPosition1x8(quad[2]);
-            GXTexCoord2s16(rect->u1, rect->v1);
-            GXPosition1x8(quad[3]);
-            GXTexCoord2s16(rect->u0, rect->v1);
+
+            DrawGlyphQuad(quad, rect);
         }
         GXEnd();
         return;
@@ -866,15 +838,8 @@ void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
     for (i = 0; i < 4; i++) {
         GlyphUVRect *rect = rects[i];
         u8 *quad = g_billboardQuadVertices[i];
-    
-        GXPosition1x8(quad[0]);
-        GXTexCoord2s16(rect->u0, rect->v0);
-        GXPosition1x8(quad[1]);
-        GXTexCoord2s16(rect->u1, rect->v0);
-        GXPosition1x8(quad[2]);
-        GXTexCoord2s16(rect->u1, rect->v1);
-        GXPosition1x8(quad[3]);
-        GXTexCoord2s16(rect->u0, rect->v1);
+
+        DrawGlyphQuad(quad, rect);
     }
     GXEnd();
 }
