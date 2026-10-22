@@ -16,7 +16,7 @@
  * 0xA), marks it touched and returns 1. Otherwise returns 0.
  *
  * Retail reads the child list without a null check on `target`. A plain
- * `while node` loop that breaks on a type match gives retail's branch
+ * `while (node)` loop that breaks on a type match gives retail's branch
  * layout; a compound `&&` condition does not.
  */
 s32 TouchMammothEventChild(Actor *target, Actor *mover, Vec *moverPos) {

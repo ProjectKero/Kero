@@ -571,7 +571,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 97.45% fuzzy 44 objcmp 44 rawdiff
+ * @note Match: 97.45% (fuzzy) 44 (objcmp) 44 (rawdiff)
  *
  * Real
  * signature confirmed via both real argument registers (r3=texId, f1=

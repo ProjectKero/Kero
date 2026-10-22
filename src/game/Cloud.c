@@ -43,7 +43,7 @@
 /**
  * @note Address: 0x800438AC
  * @note Size: 0x1C8
- * @note Match: 91.32% fuzzy 9 ojcmp  rawiff
+ * @note Match: 91.32% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * Sets up `actor` with extra data code 9: flags 0x100000 set and 0x60000044
  * cleared, the low six bits of byte 0x1B cleared, and a child actor (with
@@ -314,7 +314,7 @@ void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
  * @note Match: 100%
  *
  * Makes a coded actor that copies `source`'s vectors, scaled by
- * 1.9499999f, flagged 0x10100000, plus bit 0x08000000 of `model`'s flags and
+ * 1.9499999f, flagged (0x10100000, plus bit 0x08000000 of `model`'s flags) and
  * with `model`'s shapeIndex. Gives it an effect (AttachActorEffect with StepFlickerTexture as the
  * callback) and fills that effect's eight texture ids from the render slots
  * `slotIds` lists. Returns the actor.
