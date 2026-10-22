@@ -146,6 +146,10 @@ def build_scaffold(func, unit, work):
     r = run([sys.executable, 'tools/permuter_reduce.py', work])
     if r.returncode:
         return None, 'permuter_reduce failed: ' + (r.stderr or r.stdout).strip()[-300:]
+    helpers = inline_helpers(open(os.path.join(ROOT, src)).read(), func)
+    if helpers:
+        with open(os.path.join(work, 'settings.toml'), 'a') as f:
+            f.write('also_randomize = [' + ', '.join(f'"{h}"' for h in helpers) + ']\n')
     for name in ('debug_compiled_object.o', 'debug_source.c'):
         if os.path.exists(os.path.join(ROOT, name)):
             os.remove(os.path.join(ROOT, name))
@@ -390,6 +394,50 @@ def outputs_of(work):
     return sorted(outputs)
 
 
+def inline_helpers(text, func):
+    """The static inline functions defined in `text` that `func` calls,
+    directly or through each other. Patch 0007 lets the permuter mutate them,
+    since their bodies are compiled into `func`. Helpers from headers are left
+    out: changing one would change other units too."""
+    defs = {}
+    for m in re.finditer(r'^static\s+inline\b[^\n;{]*?\b(\w+)\s*\([^;{]*\)\s*\{\n', text, re.M):
+        span = source_minimize.function_span(text, m.group(1))
+        if span:
+            defs[m.group(1)] = text[span[0]:span[1]]
+    span = source_minimize.function_span(text, func)
+    todo, found = [text[span[0]:span[1]]], []
+    while todo:
+        body = todo.pop()
+        for name, src in defs.items():
+            if name != func and name not in found and re.search(r'\b' + re.escape(name) + r'\s*\(', body):
+                found.append(name)
+                todo.append(src)
+    return found
+
+
+def settings_helpers(work):
+    try:
+        text = open(os.path.join(work, 'settings.toml')).read()
+    except OSError:
+        return []
+    m = re.search(r'^also_randomize\s*=\s*\[(.*?)\]', text, re.M | re.S)
+    return re.findall(r'"([^"]+)"', m.group(1)) if m else []
+
+
+def unit_functions(rest):
+    return list(source_minimize.counts(rest)[0])
+
+
+def changed_functions(before_obj, obj, names):
+    """The functions among `names` whose bytes differ between two objects."""
+    out = []
+    for name in names:
+        r = run([sys.executable, 'tools/elfutil.py', 'rawdiff', before_obj, obj, name]).stdout
+        if 'IDENTICAL' not in (r.splitlines() or [''])[0]:
+            out.append(name)
+    return out
+
+
 def judge(func, unit, work, before):
     """Splice, minimize and classify the outputs in `work`."""
     path = os.path.join(ROOT, 'src', unit + '.c')
@@ -400,23 +448,40 @@ def judge(func, unit, work, before):
     flags = dict(screen.screen(work, func)) if os.path.exists(os.path.join(work, 'base.c')) else {}
     base_text = open(path).read()
     obj = f'build/GKREB2/src/{unit}.o'
+    retail = f'build/GKREB2/obj/{unit}.o'
     os.makedirs(os.path.join(ROOT, 'build', 'permuter_autorun'), exist_ok=True)
     shutil.copy(os.path.join(ROOT, obj), os.path.join(ROOT, 'build', 'permuter_autorun', 'before.o'))
     before_obj = os.path.join(ROOT, 'build', 'permuter_autorun', 'before.o')
-    was_equiv = proven(f'build/GKREB2/obj/{unit}.o', before_obj, func)
     rest0 = source_minimize.measure(path, func)[1]
+    names = [func] + unit_functions(rest0)
+    equiv_cache = {}
+
+    def was_equiv(name):
+        if name not in equiv_cache:
+            equiv_cache[name] = proven(retail, before_obj, name)
+        return equiv_cache[name]
+
+    def loses_equivalence(changed):
+        return [n for n in changed if was_equiv(n) and not proven(retail, obj, n)]
+
     # Names the scaffold already had; anything else a candidate defines is a
     # new helper. Without the scaffold's sources (a wreck), names every
     # output defines are taken as the scaffold's.
     refs = [os.path.join(work, n) for n in ('debug_source.c', 'base.c') if os.path.exists(os.path.join(work, n))]
+    ref_text = open(refs[0], errors='replace').read() if refs else ''
     if refs:
-        base_words = set(re.findall(r'[A-Za-z_]\w*', open(refs[0], errors='replace').read()))
+        base_words = set(re.findall(r'[A-Za-z_]\w*', ref_text))
     else:
         common = None
         for _, d in outputs:
-            names = set(screen.definitions(open(os.path.join(d, 'source.c'), errors='replace').read()))
-            common = names if common is None else common & names
+            defs = set(screen.definitions(open(os.path.join(d, 'source.c'), errors='replace').read()))
+            common = defs if common is None else common & defs
         base_words = (common or set()) | set(re.findall(r'[A-Za-z_]\w*', base_text))
+    inlined = [h for h in settings_helpers(work) if source_minimize.function_span(base_text, h)]
+
+    def body_of(text, name):
+        got = candidate_function(text, name)
+        return re.sub(r'\s+', '', '\n'.join(got[1])) if got else None
 
     best = None
     for score, d in outputs[:MAX_CANDIDATES]:
@@ -431,54 +496,74 @@ def judge(func, unit, work, before):
         helpers = new_helpers(text, base_words)
         open(path, 'w').write(base_text)
         splice(path, func, cand, helpers)
+        # Helpers the permuter changed (patch 0007) go in too.
+        touched = [h for h in inlined
+                   if candidate_function(text, h) and (not ref_text or body_of(text, h) != body_of(ref_text, h))]
+        for h in touched:
+            splice(path, h, candidate_function(text, h), [])
         res = source_minimize.measure(path, func)
-        if not (res and res[1] == rest0 and res[0] < before and (best is None or res[0] < best[0])):
+        if not (res and res[0] < before and (best is None or res[0] < best[0])):
+            continue
+        if not (source_minimize.not_worse(res[1], rest0) if touched else res[1] == rest0):
             continue
         # Equivalence to retail is worth more than any rawdiff gain.
-        if was_equiv and not proven(f'build/GKREB2/obj/{unit}.o', obj, func):
+        if loses_equivalence(changed_functions(before_obj, obj, names)):
             continue
-        best = (res[0], os.path.basename(d), open(path).read(), helpers)
+        best = (res[0], os.path.basename(d), open(path).read(), helpers, touched)
     open(path, 'w').write(base_text)
     if best is None:
         source_minimize.measure(path, func)
         return 'no-win', (f'rawdiff {before}; {len(outputs)} output(s) at or below base, none lowers rawdiff'
-                          + (' and keeps equivalence' if was_equiv else ''))
+                          + (' and keeps equivalence' if was_equiv(func) else ''))
 
-    count, out_name, spliced, helpers = best
+    count, out_name, spliced, helpers, touched = best
     open(path, 'w').write(spliced)
-    result = source_minimize.minimize(path, func, base_text)
-    if result is None:
-        open(path, 'w').write(base_text)
-        source_minimize.measure(path, func)
-        return 'no-win', f'{out_name} stopped building during minimization'
-    after, kept = result
+    kept = []
+    for h in touched + [func]:
+        result = source_minimize.minimize(path, func, base_text, edit_func=h, relaxed=bool(touched))
+        if result is None:
+            open(path, 'w').write(base_text)
+            source_minimize.measure(path, func)
+            return 'no-win', f'{out_name} stopped building during minimization'
+        after, k = result
+        kept += k
     remaining = drop_unused_helpers(path, func, helpers)
-    touched = set()
+    words = set()
     for olds, news in kept:
         for line in olds + news:
-            touched |= set(re.findall(r'[A-Za-z_]\w*', line))
+            words |= set(re.findall(r'[A-Za-z_]\w*', line))
     span = source_minimize.function_span(open(path).read(), func)
     body_text = open(path).read()[span[0]:span[1]]
-    local_names = [n for n in touched if re.search(r'^\s+[\w\s\*]+\b' + re.escape(n) + r'\s*[;=\[]', body_text, re.M)]
+    local_names = [n for n in words if re.search(r'^\s+[\w\s\*]+\b' + re.escape(n) + r'\s*[;=\[]', body_text, re.M)]
     source_minimize.drop_dead_lines(path, func, local_names)
     res = source_minimize.measure(path, func)
-    if not res or res[0] != after or res[1] != rest0:
+    if not res or res[0] != after or not (source_minimize.not_worse(res[1], rest0) if touched else res[1] == rest0):
         open(path, 'w').write(base_text)
         source_minimize.measure(path, func)
-        return 'no-win', f'{out_name}: result changed after removing unused helpers'
+        return 'no-win', f'{out_name}: the result changed during cleanup'
 
-    now_equiv = proven(f'build/GKREB2/obj/{unit}.o', obj, func)
-    if was_equiv:
-        safe = now_equiv
-        why = 'still equivalent to retail' if safe else 'loses equivalence to retail'
-    else:
-        safe = proven(before_obj, obj, func)
-        why = 'register allocation only' if safe else 'changes the instruction stream'
+    # Safe when every function whose bytes changed is proven: still
+    # equivalent to retail if it was, otherwise equivalent to our previous
+    # compile (only register allocation moved).
+    changed = changed_functions(before_obj, obj, names)
+    problems = []
+    for n in changed:
+        if was_equiv(n):
+            if not proven(retail, obj, n):
+                problems.append(f'{n} loses equivalence to retail')
+        elif not proven(before_obj, obj, n):
+            problems.append(f'{n} changes its instruction stream')
+    safe = not problems
+    others = [n for n in changed if n != func]
+    why = ('still equivalent to retail' if was_equiv(func) else 'register allocation only') if safe else '; '.join(problems)
+    if others:
+        why += f'; also changes {", ".join(others)} (none gets worse)'
     issues = suspects(kept, remaining)
-    summary = f'{before} -> {after} ({out_name}; {why})'
+    summary = f'{before} -> {after} ({out_name}' + (f', via {", ".join(touched)}' if touched else '') + f'; {why})'
 
-    if safe and not issues and not (was_equiv and not now_equiv):
-        run([sys.executable, 'tools/update_match_note.py', func])
+    if safe and not issues:
+        for n in [func] + others:
+            run([sys.executable, 'tools/update_match_note.py', n])
         if run(['ninja']).returncode or run(['ninja', 'build/GKREB2/ok']).returncode:
             open(path, 'w').write(base_text)
             source_minimize.measure(path, func)
@@ -487,7 +572,7 @@ def judge(func, unit, work, before):
         return 'landed', summary
     os.makedirs(REVIEW_DIR, exist_ok=True)
     patch = run(['git', 'diff', '--', rel]).stdout
-    reasons = ([] if safe else [why]) + issues
+    reasons = problems + issues
     header = (f'# {func} ({unit}): rawdiff {before} -> {after}, from {out_name}\n'
               f'# Needs review: {"; ".join(reasons)}\n'
               f'# Apply with: git apply handoffs/autorun/review/{func}.patch\n')

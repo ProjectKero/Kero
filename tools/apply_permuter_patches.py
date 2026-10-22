@@ -16,6 +16,8 @@ every function definition (MWCC's deferred inlining inlines any of them
 into the target), and
 scoring as a compile error any candidate good enough to output that adds
 a local which can be read before it is assigned (never landable).
+`--max-iterations N` (0006), and mutating the static inline helpers the
+target inlines, listed in settings.toml as `also_randomize` (0007).
 No include-path patch is needed - tools/permuter_new.py generates base.c
 via tools/decompctx.py, which inlines every #include before permuter's
 own `cpp` ever sees the file.

@@ -99,14 +99,54 @@ def measure(path, func):
     return (int(m.group(1)), rest) if m else None
 
 
-def minimize(path, func, old_text, verbose=False):
-    """Minimize `func` in `path` (its current text) against `old_text` (the
-    whole old file). Returns (rawdiff, kept) where kept lists the surviving
-    (old lines, new lines) pairs, or None when the current source does not
-    build."""
+def counts(rest):
+    """{function: (code differences, relocation differences)} and the warnings
+    from a measure() result's second element."""
+    out, warnings = {}, []
+    for line in rest:
+        if line.startswith('warning: '):
+            warnings.append(line)
+            continue
+        name, _, tail = line.partition(':')
+        nums = [int(n) for n in re.findall(r'(\d+) (?:code|relocation)', tail)]
+        out[name] = tuple(nums) if nums else (0, 0)
+    return out, sorted(warnings)
+
+
+def not_worse(rest, rest0):
+    """No function in `rest` has more differences than in `rest0`, and no
+    warning is new."""
+    now, w = counts(rest)
+    before, w0 = counts(rest0)
+    if any(x not in w0 for x in w):
+        return False
+    return all(now.get(name, (0, 0)) <= c for name, c in before.items()) and set(now) <= set(before)
+
+
+def dead_after_return(text):
+    """Whether a statement follows a `return` in the same block: unreachable
+    code compiles to nothing, so a revert can leave it behind unnoticed."""
+    lines = [l.strip() for l in text.splitlines() if normalize(l)]
+    for i, line in enumerate(lines[:-1]):
+        if re.match(r'^return\b[^;]*;$', line):
+            nxt = lines[i + 1]
+            if not re.match(r'^(\}|case\b|default\b|else\b)', nxt):
+                return True
+    return False
+
+
+def minimize(path, func, old_text, verbose=False, edit_func=None, relaxed=False):
+    """Minimize `edit_func`'s change in `path` (its current text) against
+    `old_text` (the whole old file), scoring `func`'s rawdiff. `edit_func`
+    defaults to `func`; it can be a helper `func` inlines. Every other
+    function must compile as before; with `relaxed`, it may change but not
+    get worse than it is at the start. Returns (rawdiff, kept) where kept
+    lists the surviving (old lines, new lines) pairs, or None when the
+    current source does not build."""
+    edit_func = edit_func or func
     cur = open(path).read()
-    a, b = function_span(old_text, func)
-    c, d = function_span(cur, func)
+    a, b = function_span(old_text, edit_func)
+    c, d = function_span(cur, edit_func)
     old, old_tail = code_lines(old_text[a:b])
     new, _ = code_lines(cur[c:d])
     matcher = difflib.SequenceMatcher(None, [x[0] for x in old], [x[0] for x in new], autojunk=False)
@@ -147,11 +187,15 @@ def minimize(path, func, old_text, verbose=False):
         trial = take_new[:]
         for k in indices:
             trial[k] = False
-        open(path, 'w').write(render(trial))
+        text = render(trial)
+        span = function_span(text, edit_func)
+        if span and dead_after_return(text[span[0]:span[1]]):
+            return
+        open(path, 'w').write(text)
         res = measure(path, func)
         if verbose:
             print('  try', indices, res and res[0])
-        if res and res[0] <= best and res[1] == rest0:
+        if res and res[0] <= best and (not_worse(res[1], rest0) if relaxed else res[1] == rest0):
             take_new, best = trial, res[0]
 
     for h in hunks:

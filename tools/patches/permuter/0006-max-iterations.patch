@@ -1,0 +1,65 @@
+From 8dccc2440d686042dd6926bb5ff16108f3db5b6d Mon Sep 17 00:00:00 2001
+From: Kero <kero@local>
+Date: Thu, 22 Oct 2026 15:35:08 +0000
+Subject: [PATCH] Kero-local patch: --max-iterations
+
+---
+ src/main.py | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/src/main.py b/src/main.py
+index 08ecbe7..618c540 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -86,6 +86,8 @@ class Options:
+     no_context_output: bool = False
+     debug_mode: bool = False
+     speed: int = 100
++    # Kero-local: stop after this many scored candidates (0: no limit).
++    max_iterations: int = 0
+     ign_branch_targets: bool = False
+     # Opt-in evolutionary/population mode (see the module-level docstring
+     # near run_inner's generation-dispatch code below for the full design).
+@@ -574,6 +576,8 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
+                 found_zero = True
+                 if options.stop_on_zero:
+                     break
++            if options.max_iterations and context.iteration >= options.max_iterations:
++                break
+ 
+             if permuter.speed != 100:
+                 end = time.time()
+@@ -698,6 +702,8 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
+                     found_zero = True
+                     if options.stop_on_zero:
+                         break
++                if options.max_iterations and context.iteration >= options.max_iterations:
++                    break
+             elif isinstance(feedback, NeedMoreWork):
+                 task = get_task(source)
+                 if task is not None:
+@@ -912,6 +918,13 @@ def main() -> None:
+         action="store_true",
+         help="Debug mode, only compiles and scores the base for debugging issues",
+     )
++    parser.add_argument(
++        "--max-iterations",
++        dest="max_iterations",
++        type=int,
++        default=0,
++        help="Stop after this many iterations (0, the default: run until stopped).",
++    )
+     parser.add_argument(
+         "--speed",
+         dest="speed",
+@@ -1010,6 +1023,7 @@ def main() -> None:
+         no_context_output=args.no_context_output,
+         debug_mode=args.debug_mode,
+         speed=args.speed,
++        max_iterations=args.max_iterations,
+         ign_branch_targets=args.ign_branch_targets,
+         population_size=args.population_size,
+         generation_interval=args.generation_interval,
+-- 
+2.43.0
+

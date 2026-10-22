@@ -1,0 +1,160 @@
+From eca2a850c92032d76e06dd17e646b9d892380f28 Mon Sep 17 00:00:00 2001
+From: Kero <kero@local>
+Date: Thu, 22 Oct 2026 15:35:15 +0000
+Subject: [PATCH] Kero-local patch: also randomize the helpers a target inlines
+
+---
+ src/candidate.py  | 18 +++++++++++++++---
+ src/main.py       |  5 ++++-
+ src/permuter.py   |  4 ++++
+ src/randomizer.py | 12 +++++++++++-
+ 4 files changed, 34 insertions(+), 5 deletions(-)
+
+diff --git a/src/candidate.py b/src/candidate.py
+index d4c7d64..52f12d6 100644
+--- a/src/candidate.py
++++ b/src/candidate.py
+@@ -38,6 +38,9 @@ class Candidate:
+     fn_name: str
+     rng_seed: int
+     randomizer: Randomizer
++    # Kero-local: other functions the randomizer may mutate (helpers the
++    # target inlines); scoring is still the target's code.
++    extra_fns: Tuple[str, ...] = ()
+     score_value: Optional[int] = field(init=False, default=None)
+     score_hash: Optional[str] = field(init=False, default=None)
+     _cache_source: Optional[str] = field(init=False, default=None)
+@@ -45,11 +48,13 @@ class Candidate:
+     @staticmethod
+     @functools.lru_cache(maxsize=16)
+     def _cached_shared_ast(
+-        source: str, fn_name: str
++        source: str, fn_name: str, extra_fns: Tuple[str, ...] = ()
+     ) -> Tuple[ca.FuncDef, int, ca.FileAST]:
+         ast = ast_util.parse_c(source)
+         orig_fn, fn_index = ast_util.extract_fn(ast, fn_name)
+         ast_util.normalize_ast(orig_fn, ast)
++        for name in extra_fns:
++            ast_util.normalize_ast(ast_util.extract_fn(ast, name)[0], ast)
+         return orig_fn, fn_index, ast
+ 
+     @staticmethod
+@@ -59,26 +64,33 @@ class Candidate:
+         fn_name: str,
+         randomization_weights: Mapping[str, float],
+         rng_seed: int,
++        extra_fns: Tuple[str, ...] = (),
+     ) -> "Candidate":
+         # Use the same AST for all instances of the same original source, but
+         # with the target function deeply copied. Since we never change the
+         # AST outside of the target function, this is fine, and it saves us
+         # performance (deepcopy is really slow).
+-        orig_fn, fn_index, ast = Candidate._cached_shared_ast(source, fn_name)
++        orig_fn, fn_index, ast = Candidate._cached_shared_ast(source, fn_name, extra_fns)
+         ast = copy.copy(ast)
+         ast.ext = copy.copy(ast.ext)
+         fn_copy = copy.deepcopy(orig_fn)
+         ast.ext[fn_index] = fn_copy
++        # The extra functions are mutated too, so each candidate needs its
++        # own copies of them as well.
++        for name in extra_fns:
++            extra_fn, extra_index = ast_util.extract_fn(ast, name)
++            ast.ext[extra_index] = copy.deepcopy(extra_fn)
+         apply_ast_perms(fn_copy, eval_state)
+         return Candidate(
+             ast=ast,
+             fn_name=fn_name,
+             rng_seed=rng_seed,
+             randomizer=Randomizer(randomization_weights, rng_seed),
++            extra_fns=extra_fns,
+         )
+ 
+     def randomize_ast(self) -> None:
+-        self.randomizer.randomize(self.ast, self.fn_name)
++        self.randomizer.randomize(self.ast, self.fn_name, self.extra_fns)
+         self._cache_source = None
+ 
+     def get_source(self) -> str:
+diff --git a/src/main.py b/src/main.py
+index 618c540..0229106 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -485,8 +485,10 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
+             except FileNotFoundError:
+                 pass
+ 
++        # Kero-local: helpers the target inlines, mutated along with it.
++        extra_fns = tuple(json_prop(settings, "also_randomize", list, []))
+         if fn_name:
+-            print(f"{base_c} ({fn_name})")
++            print(f"{base_c} ({fn_name})" + (f" + {', '.join(extra_fns)}" if extra_fns else ""))
+         else:
+             print(base_c)
+ 
+@@ -526,6 +528,7 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
+                 score_threshold=options.score_threshold,
+                 debug_mode=options.debug_mode,
+                 speed=options.speed,
++                extra_fns=extra_fns,
+             )
+         except CandidateConstructionFailure as e:
+             print(e.message, file=sys.stderr)
+diff --git a/src/permuter.py b/src/permuter.py
+index 3820be6..02beb3f 100644
+--- a/src/permuter.py
++++ b/src/permuter.py
+@@ -108,8 +108,10 @@ class Permuter:
+         score_threshold: Optional[int],
+         debug_mode: bool,
+         speed: int,
++        extra_fns: Tuple[str, ...] = (),
+     ) -> None:
+         self.dir = dir
++        self.extra_fns = extra_fns
+         self.compiler = compiler
+         self.scorer = scorer
+         self.source_file = source_file
+@@ -164,6 +166,7 @@ class Permuter:
+             self.fn_name,
+             self.randomization_weights,
+             rng_seed=0,
++            extra_fns=self.extra_fns,
+         )
+ 
+         if self._debug_mode:
+@@ -232,6 +235,7 @@ class Permuter:
+                 self.fn_name,
+                 self.randomization_weights,
+                 rng_seed=rng_seed,
++                extra_fns=self.extra_fns,
+             )
+ 
+         if self._permutations.is_random():
+diff --git a/src/randomizer.py b/src/randomizer.py
+index e88808d..0a61566 100644
+--- a/src/randomizer.py
++++ b/src/randomizer.py
+@@ -2655,9 +2655,19 @@ class Randomizer:
+             for method in RANDOMIZATION_PASSES
+         ]
+ 
+-    def randomize(self, ast: ca.FileAST, fn_name: str) -> None:
++    def randomize(
++        self, ast: ca.FileAST, fn_name: str, extra_fns: Sequence[str] = ()
++    ) -> None:
+         fn = ast_util.extract_fn(ast, fn_name)[0]
+         indices = ast_util.compute_node_indices(fn)
++        if extra_fns:
++            # Kero-local: mutate the target or one of the helpers it inlines,
++            # in proportion to their size.
++            fns = [fn] + [ast_util.extract_fn(ast, name)[0] for name in extra_fns]
++            all_indices = [indices] + [ast_util.compute_node_indices(f) for f in fns[1:]]
++            sizes = [max(1, len(ix.starts)) for ix in all_indices]
++            pick = self.random.choices(range(len(fns)), weights=sizes)[0]
++            fn, indices = fns[pick], all_indices[pick]
+         region = get_randomization_region(fn, indices, self.random)
+         while True:
+             method = random_weighted(self.random, self.methods)
+-- 
+2.43.0
+

@@ -65,16 +65,16 @@ python tools/permuter_run.py tools/permuter_work/<func> -j 16 --best-only --stop
   and compare `./debug_compiled_object.o` against the real `.o` (only `@N`
   label numbers may differ) before starting a run.
 - A target that inlines a `static`/`static inline` helper: patch 0005
-  (`keep-every-function-definition`, superseding 0003) keeps every
-  function body in the AST, so the helper is present. But the randomizer
-  only mutates the **named** target function — it calls
-  `extract_fn(ast, fn_name)` and randomizes only that one. The inlined
-  helper's codegen (register allocation, instruction order inside the
-  helper) is NOT reachable by the permuter's mutations. If the rawdiff
-  residual lives in the inlined helper's body, the permuter cannot fix it
-  from the caller's source. Workaround: make the helper non-inline (a
-  real out-of-line function) so it gets its own `.fn` block and can be
-  scaffolded/permuted independently, or match the helper manually.
+  (`keep-every-function-definition`) keeps every function body in the
+  AST, so the helper is present, and patch 0007 lets the randomizer mutate
+  it: list it in settings.toml as `also_randomize = ["Helper", ...]`.
+  Scoring stays on the target, where the inlined copy lives.
+  `permuter_autorun.py` fills the list itself with the static inlines of
+  the same .c file that the target reaches; helpers from headers are left
+  out (a change would ripple into other units). A helper change may
+  change the helper's other callers: the runner accepts that only when
+  none gets worse and each is still proven safe.
+- `--max-iterations N` (patch 0006) stops a run after N iterations.
 - Off Windows, pass `--no-genetic` (the vendored `permuter.py` has no
   `--genetic`) and keep `-j` below the core count.
 - Always launch through `permuter_run.py`, never `permuter.py` directly.
