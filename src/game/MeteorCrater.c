@@ -126,7 +126,7 @@ s32 ClassifySlotHeight(Actor *ctx) {
 /**
  * @note Address: 0x80078114
  * @note Size: 0x4D0
- * @note Match: 98.53% (fuzzy) 293 (objcmp) 293 (rawdiff)
+ * @note Match: 99.17% (fuzzy) 296 (objcmp) 296 (rawdiff)
  *
  * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
  * level player, standing (frog state 6), to come within `radius` of `meteor`: event 0 runs,
@@ -139,13 +139,16 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * over, launches the held player (at `launchAngle` degrees when that is not
  * -1) by ResetWalkerForLaunch and goes to 3; 3 runs event 6 and 4 resets.
  *
- * NonMatching: retail keeps `actor` live (r30) through state 2's launch
- * branch, so the held player and its sweep take r28/r29 and the frame saves
- * one register more; ours reuses r30 there. Testing bit 0 with a separate
- * `if` (not `else if`) reproduces that, 293 -> 13 diffs, but retail's
- * launch branch jumps straight to the end, so the `else if` stays.
- * Likewise, reading `extra->marker` into a local before state 0's
- * StartActorEventFiber gives 23, but retail reads it after the call.
+ * NonMatching: one register. Retail saves r28 as well and, in state 2's
+ * launch at an angle, keeps the held player in r28 and its sweep in r29;
+ * ours puts the sweep in `actor`'s r30, so the prologue lacks one store and
+ * every later branch offset moves by 4 (hence the large rawdiff). Testing
+ * bit 0 with a separate `if` instead of `else if` frees r30 the same way
+ * (13 diffs) but reloads the flags, and reading `extra->marker` into a
+ * local before state 0's StartActorEventFiber (retail reads it after) gives
+ * 19. Neither is retail's shape. Not found yet: declaration order and scope,
+ * branch order, launch helpers, writing out the event calls, and a short
+ * permuter run.
  */
 void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;
@@ -210,10 +213,13 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         }
         break;
     case 2: {
-        Actor *held = extra->held;
+        Actor *held;
+        u16 flags;
 
         extra->timer += scene->frameDt;
-        if (extra->flags & 2) {
+        flags = extra->flags;
+        held = extra->held;
+        if (flags & 2) {
             if (extra->event != NULL) {
                 if (extra->event->waitFlags & 0x80) {
                     extra->event = NULL;
@@ -233,7 +239,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
             }
             extra->held = NULL;
             extra->state = 3;
-        } else if (extra->flags & 1) {
+        } else if (flags & 1) {
             StartActorEventFiber(actor, 5, &extra->event);
             extra->marker->flags |= 0x40;
             extra->flags &= ~1;
