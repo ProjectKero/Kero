@@ -587,6 +587,11 @@ def preflight():
     others: every measurement would be wrong. main.dol must build
     byte-identical, and every function must compile to what its @note Match
     line records."""
+    # The local permuter patches (--max-iterations, also_randomize, ...) must
+    # be in this machine's tools/permuter; applying them is idempotent.
+    r = run([sys.executable, 'tools/apply_permuter_patches.py'])
+    if r.returncode:
+        sys.exit('preflight: tools/apply_permuter_patches.py failed:\n' + (r.stdout + r.stderr)[-1500:])
     if run(['ninja']).returncode or run(['ninja', 'build/GKREB2/ok']).returncode:
         sys.exit('preflight: the build or the main.dol check fails on this machine; not running')
     out = run([sys.executable, 'tools/sync_match_percentages.py']).stdout
