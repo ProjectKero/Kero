@@ -39,7 +39,7 @@ SpinSwitchConfig g_spinSwitchConfig;
  * parents the base to the switch, copies the switch's rotation basis and
  * height, and stores the base and `launchSpeed` (the speed a hit launches the
  * player at). Both draw through their keyframe texture callbacks. Then it
- * gives each a motion marker child (stored in markerB and markerC)
+ * gives each a motion marker child stored in markerB and markerC
  * keyed with the marker kinds and scales from g_spinSwitchConfig. Returns
  * `spinSwitch`; `unused` is never read.
  */
@@ -244,7 +244,7 @@ BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *actor, void *item) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * The draw hook InitSpinSwitch gives the Spin Switch base (code 0x16): binds texture
+ * The draw hook InitSpinSwitch gives the Spin Switch base code 0x16: binds texture
  * slot 0 to the current item texture (u.keys.out0) of the texture keyframe
  * child InitSpinSwitch hung on it (Actor.child, the AllocMotionActor
  * kind 0x11 actor). Always returns 1.

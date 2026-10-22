@@ -140,7 +140,7 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 99.13% (fuzzy) 135 (objcmp) 135 (rawdiff)
+ * @note Match: 99.13% fuzzy 135 objcmp 135 rawdiff
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
@@ -253,7 +253,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 extra->state = 4;
                 return;
             }
-            if ((extra->flags & 1) && (extra->timer >= 0.73333335f)) {
+            if ((extra->flags & 1) && extra->timer >= 0.73333335f) {
                 Actor *player = extra->carried;
                 MotionSweep *part = ((RenderSlotExtraData *) player->extraData)->sweep;
                 PlainMtx44 yawMtx;
@@ -276,7 +276,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 if (MTRandomSmall() & 1) {
                     jitter *= -1;
                 }
-                RotYToMtx44(yawMtx.m, (3.1415927f * (jitter + extra->launchYaw)) / 180.0f);
+                RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
                 RotatePoint(&launchDir, &launchDir, yawMtx.m);
                 part->anchor = launchDir;
                 ResetWalkerForLaunch(extra->carried, 0, speed, -0.7853982f);

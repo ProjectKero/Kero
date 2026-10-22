@@ -23,7 +23,7 @@ s32 RandomSign(void) {
  * @note Size: 0x60
  * @note Match: 100%
  *
- * Allocates a motion actor (shape -1) under `parent` and, on success, sets
+ * Allocates a motion actor shape -1 under `parent` and, on success, sets
  * its motion `kind` and `easing`.
  */
 Actor *AllocMotionActor(Actor *parent, s8 kind, s8 easing) {

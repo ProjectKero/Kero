@@ -1646,7 +1646,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             actor->rot[2].x = -actor->rot[1].x;
             actor->rot[2].y = -actor->rot[1].y;
             actor->rot[2].z = -actor->rot[1].z;
-        } else if (dot < (-0.9f)) {
+        } else if (dot < -0.9f) {
             actor->rot[2] = actor->rot[1];
         }
         actor->rot[1] = g_unitAxes[1];
@@ -1721,7 +1721,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                         s32 idx = cursor + 0x18;
                         void *candidate;
                         s32 probeResult;
-                        if (idx >= ((s32)count)) {
+                        if (idx >= (s32)count) {
                             idx = count - 1;
                         }
                         candidate = GetIndexedElement(path, idx);
@@ -1738,7 +1738,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                                 actor->rot[2].x = -actor->rot[1].x;
                                 actor->rot[2].y = -actor->rot[1].y;
                                 actor->rot[2].z = -actor->rot[1].z;
-                            } else if (dot2 < (-0.9f)) {
+                            } else if (dot2 < -0.9f) {
                                 actor->rot[2] = actor->rot[1];
                             }
                             actor->rot[1] = g_unitAxes[1];
@@ -1811,7 +1811,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     actor->rot[2].x = -actor->rot[1].x;
                     actor->rot[2].y = -actor->rot[1].y;
                     actor->rot[2].z = -actor->rot[1].z;
-                } else if (dot3 < (-0.9f)) {
+                } else if (dot3 < -0.9f) {
                     actor->rot[2] = actor->rot[1];
                 }
                 actor->rot[1] = g_unitAxes[1];

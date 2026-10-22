@@ -75,7 +75,7 @@ void AddTargetRingRadius0(s32 unused, f32 radius) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Appends `radius` squared (a ring radius) to ring set 1 of g_targetRings.
+ * Appends `radius` squared a ring radius to ring set 1 of g_targetRings.
  * `unused` is unused. Mode 1 of the OpAddTargetRingRadius script op.
  */
 void AddTargetRingRadius1(s32 unused, f32 radius) {
@@ -189,7 +189,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
-        if (((RenderSlotExtraData *) player->extraData)->flags & 0x80) {
+        if (((RenderSlotExtraData * )player->extraData)->flags & 0x80) {
             return 0;
         }
         if (((RenderSlotExtraData *) player->extraData)->pose == 6) {

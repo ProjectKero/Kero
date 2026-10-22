@@ -384,7 +384,7 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 97.39% (fuzzy) 185 (objcmp) 185 (rawdiff) equivalent
+ * @note Match: 97.39% fuzzy 185 objcmp 185 rawdiff equivalent
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -731,7 +731,7 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 97.72% (fuzzy) 113 (objcmp) 113 (rawdiff) equivalent
+ * @note Match: 97.72% fuzzy 113 objcmp 113 rawdiff equivalent
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
@@ -893,7 +893,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 97.84% (fuzzy) 197 (objcmp) 197 (rawdiff)
+ * @note Match: 97.84% fuzzy 197 objcmp 197 rawdiff
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -945,7 +945,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 
     vertexCount = 0;
     for (i = 0; i < root->vertexRemapCount; remap++, i++) {
-        if ((*remap) != 0) {
+        if (*remap != 0) {
             *remap = ++vertexCount;
         }
     }
@@ -971,7 +971,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     }
 
     for (slot = 0; slot < 64; slot++) {
-        if (leaf->slotMask & (1ull << slot)) {
+        if (leaf->slotMask & 1ull << slot) {
             leaf->slotTris[slot] = (OctreeFace *) root->slotTriPool->count;
             for (i = 0, faceCount = 0, tri = tris; i < triCount; tri++, i++) {
                 if (slot == tri->slot) {
@@ -994,8 +994,8 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
                     faceCount++;
                     face[0] = root->vertexRemap[quad->vtxIndex[0]] - 1;
                     face[1] = root->vertexRemap[quad->vtxIndex[1]] - 1;
-                    face[2] = ((u8) root->vertexRemap[quad->vtxIndex[2]]) - 1;
-                    face[3] = ((u8) root->vertexRemap[quad->vtxIndex[3]]) - 1;
+                    face[2] = (u8) root->vertexRemap[quad->vtxIndex[2]] - 1;
+                    face[3] = (u8) root->vertexRemap[quad->vtxIndex[3]] - 1;
                 }
             }
 
@@ -1015,7 +1015,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 98.15% (fuzzy) 115 (objcmp) 115 (rawdiff) equivalent
+ * @note Match: 98.15% fuzzy 115 objcmp 115 rawdiff equivalent
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer
@@ -1182,7 +1182,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
 /**
  * @note Address: 0x800A7970
  * @note Size: 0x388
- * @note Match: 99.71% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ * @note Match: 99.71% fuzzy 10 objcmp 10 rawdiff equivalent
  *
  * Draws the static scene mesh under `root`: collects the render nodes in
  * view, then for each draw slot any of them uses binds the slot's texture,

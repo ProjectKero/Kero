@@ -186,7 +186,7 @@ static inline PlayerState *GetActivePlayerState(void) {
  * @note Size: 0x4F4
  * @note Match: 99.37% (fuzzy) 209 (objcmp) 209 (rawdiff)
  *
- * Sets the throw-result board `screen` (ctx+0x808) to its resting layout: the
+ * Sets the throw-result board `screen` ctx+0x808 to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
  * value and its target, followed by the eight tween slots from +0x558 (0x50
  * bytes each, the first five laid out 0x96 apart from x = 20, the rest
@@ -206,7 +206,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
 
     if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
         screen->layoutKind = 1;
-        x = 211.0f + (screen->field00C * 0x43);
+        x = 211.0f + screen->field00C * 0x43;
         screen->slots[8][0].target = x;
         screen->slots[8][0].current = x;
         screen->slots[8][1].target = 281.0f;
@@ -233,7 +233,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
         screen->layoutKind = 0;
         screen->slots[8][0].target = 371.0f;
         screen->slots[8][0].current = 371.0f;
-        x = 271.0f + (screen->field00B * 0x35);
+        x = 271.0f + screen->field00B * 0x35;
         screen->slots[8][1].target = x;
         screen->slots[8][1].current = x;
         screen->pairs[0][0].target = 206.0f;
@@ -364,7 +364,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
  * @note Size: 0x190
  * @note Match: 100%
  *
- * Sets up the throw-result screen's record `screen` (the one at ctx+0x808):
+ * Sets up the throw-result screen's record `screen` the one at ctx+0x808:
  * lays out the seven action prompts of the language's VS-setup string table
  * (the five item actions, then the two frog actions; strings 13 to 19) into
  * its seven glyph blocks of 0xC0 bytes from +0x18, keeping each block's cell
@@ -512,7 +512,7 @@ void OpenThrowResultItemList(ThrowResultScreen *screen) {
         entry += 5;
     }
 
-    screen->slots[8][0].target = 211.0f + (screen->field00C * 0x43);
+    screen->slots[8][0].target = 211.0f + screen->field00C * 0x43;
     screen->slots[8][1].target = 281.0f;
     screen->slots[8][4].target = 255.0f;
 
@@ -584,8 +584,8 @@ void OpenThrowResultFrogList(ThrowResultScreen *screen) {
     screen->slots[5][1].target = 247.0f;
     screen->slots[5][2].target = 1.0f;
 
-    screen->slots[5][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
-    screen->slots[5][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    screen->slots[5][1].rate = 9.155553e-06f * (MTRandom() & 0x7FFF) + 0.2f;
+    screen->slots[5][2].rate = 9.155553e-06f * (MTRandom() & 0x7FFF) + 0.2f;
 
     screen->slots[5][4].target = 255.0f;
     screen->slots[6][0].target = 318.0f;
@@ -594,8 +594,8 @@ void OpenThrowResultFrogList(ThrowResultScreen *screen) {
     screen->slots[6][1].target = 247.0f;
     screen->slots[6][2].target = 1.0f;
 
-    screen->slots[6][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
-    screen->slots[6][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    screen->slots[6][1].rate = 9.155553e-06f * (MTRandom() & 0x7FFF) + 0.2f;
+    screen->slots[6][2].rate = 9.155553e-06f * (MTRandom() & 0x7FFF) + 0.2f;
 
     screen->slots[6][4].target = 255.0f;
     screen->slots[7][0].target = 385.0f;
@@ -604,11 +604,11 @@ void OpenThrowResultFrogList(ThrowResultScreen *screen) {
     screen->slots[7][1].target = 247.0f;
     screen->slots[7][2].target = 1.0f;
 
-    screen->slots[7][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
-    screen->slots[7][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    screen->slots[7][1].rate = 9.155553e-06f * (MTRandom() & 0x7FFF) + 0.2f;
+    screen->slots[7][2].rate = 9.155553e-06f * (MTRandom() & 0x7FFF) + 0.2f;
 
     screen->slots[7][4].target = 255.0f;
-    screen->slots[8][0].target = 282.0f + (screen->field00D * 0x43);
+    screen->slots[8][0].target = 282.0f + screen->field00D * 0x43;
     screen->slots[8][1].target = 281.0f;
 
     {
@@ -672,7 +672,7 @@ void StartThrowResultScreen(ThrowResultScreen *screen) {
         screen->pairs[2][1].rate = 0.2f;
         screen->pairs[2][0].rate = 0.2f;
         screen->slots[8][0].target = 371.0f;
-        screen->slots[8][1].target = 271.0f + (screen->field00B * 0x35);
+        screen->slots[8][1].target = 271.0f + screen->field00B * 0x35;
         screen->slots[8][4].target = 255.0f;
     }
     ConfigurePadRepeatState(1, 0xF, 8, 4);
@@ -756,7 +756,7 @@ void TickThrowResultApproachValues(ThrowResultScreen *screen, f32 dt) {
 
             for (; i < 3; i++) {
                 TickApproachIntegratorWidget(entry);
-                screen->fadeAlpha[i] = (scale * entry->current);
+                screen->fadeAlpha[i] = scale * entry->current;
                 entry++;
             }
             dt -= blockStep;
@@ -769,11 +769,11 @@ void TickThrowResultApproachValues(ThrowResultScreen *screen, f32 dt) {
  * @note Size: 0x88
  * @note Match: 100%
  *
- * `screen` is dead (retail's own body overwrites r3 before ever reading it).
+ * `screen` is dead retail's own body overwrites r3 before ever reading it.
  * Calls SetTexturedQuadState(1), then draws both rects of
  * `g_stackedPanelRects` (a 2-element array) via DrawQuadOffsetXY, each with
- * the same truncated (round-toward-zero) offsets read from `board[0]`/
- * `board[4]` (except the 2nd call's dy offset has 0x30 added). One of g_throwMarkerDraws' entries.
+ * the same truncated round-toward-zero offsets read from `board[0]`/
+ * `board[4]` except the 2nd call's dy offset has 0x30 added. One of g_throwMarkerDraws' entries.
  */
 void DrawStackedPanel(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
     s32 dx = board[0];
@@ -789,10 +789,10 @@ void DrawStackedPanel(void *screen, f32 *board, f32 boardW, f32 boardH, f32 dept
  * @note Size: 0x6C
  * @note Match: 100%
  *
- * `screen` is dead (retail's own body overwrites r3 before ever reading it).
+ * `screen` is dead retail's own body overwrites r3 before ever reading it.
  * Calls SetTexturedQuadState(1), then draws `g_stackedPanelForegroundRect` via
  * DrawQuadOffsetXY(&g_stackedPanelForegroundRect, 1, b[0], b[4]) - the 2
- * float-to-int truncated (round-toward-zero) offsets read from `board`.
+ * float-to-int truncated round-toward-zero offsets read from `board`.
  * One of g_throwMarkerDraws' entries.
  */
 void DrawStackedPanelForeground(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
@@ -896,9 +896,9 @@ void DrawWideFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) 
  * @note Match: 100%
  *
  * Byte-shape twin of DrawSplitFrameForeground:
- * `screen` is dead. Calls SetTexturedQuadState(1), then draws
+ * `screen` is dead. Calls SetTexturedQuadState1, then draws
  * `g_wideFrameForegroundRects[0]` via DrawQuadAtCorners with corners offset from the
- * truncated (round-toward-zero) x/y read from `board[0]`/`board[4]`
+ * truncated round-toward-zero x/y read from `board[0]`/`board[4]`
  * (x+0x12,y+0xc,x+0x157,y+0x44), then draws `g_wideFrameForegroundRects[1]` via
  * DrawQuadOffsetXY using the same x/y unmodified. One of g_throwMarkerDraws' entries.
  */
@@ -950,7 +950,7 @@ void DrawSplitFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth)
  * `screen` is dead (retail's own body overwrites r3 before ever reading
  * it). Calls SetTexturedQuadState(1), then draws `g_splitFrameForegroundRects[0]` via
  * DrawQuadAtCorners with corners offset from the truncated
- * (round-toward-zero) x/y read from `board[0]`/`board[4]` (x+0x12,y+0xc,
+ * round-toward-zero x/y read from `board[0]`/`board[4]` (x+0x12,y+0xc,
  * x+0xd0,y+0x44), then draws `g_splitFrameForegroundRects[1]` via DrawQuadOffsetXY
  * using the same x/y unmodified. One of g_throwMarkerDraws' entries.
  */
@@ -1075,15 +1075,15 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
  * @note Match: 100%
  *
  * Draws `g_offsetQuadRect` with the textured quad state at the board
- * position plus the screen's scroll offset (pairs[4]), truncated to whole
+ * position plus the screen's scroll offset pairs[4], truncated to whole
  * pixels: a version of DrawStackedPanelForeground with that offset, like
- * DrawAlphaBlendedOffsetQuad (pairs[3]). One of g_throwMarkerDraws' entries,
+ * DrawAlphaBlendedOffsetQuad pairs[3]. One of g_throwMarkerDraws' entries,
  * so the screen arrives as `void *`.
  */
 void DrawOffsetQuadWithScroll(void *arg, f32 *board, f32 boardW, f32 boardH, f32 depth) {
     ThrowResultScreen *screen = arg;
-    s32 dx = (board[0] + screen->pairs[4][0].current);
-    s32 dy = (board[4] + screen->pairs[4][1].current);
+    s32 dx = board[0] + screen->pairs[4][0].current;
+    s32 dy = board[4] + screen->pairs[4][1].current;
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_offsetQuadRect, 1, dx, dy);
@@ -1114,7 +1114,7 @@ void DrawAlphaBlendedOffsetQuad(void *screen, f32 *board, f32 boardW, f32 boardH
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 99.50% (fuzzy) 44 (objcmp) 44 (rawdiff) equivalent
+ * @note Match: 99.50% fuzzy 44 objcmp 44 rawdiff equivalent
  *
  * The throw-result board, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateSuddenDeathThrowResult takes
@@ -1249,7 +1249,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
         /* The active player's stocked items. */
         player = GetActivePlayerState();
         for (i = 0; i < 5; i++) {
-            s32 code = (u8) player->stockedItems[i];
+            s32 code = (u8 )player->stockedItems[i];
             if (code != 0) {
                 s32 x, y;
 
