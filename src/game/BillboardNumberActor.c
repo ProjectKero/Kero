@@ -37,6 +37,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorEvent.h"
+#include "game/ActorShape.h"
 
 Mtx44 g_rotatingTexMtx;
 
@@ -508,7 +509,7 @@ void DrawBonusBubble(Actor *node, void *item) {
         if (node->flags & 0x80000) {
             slot = g_actorTable[47];
             if (slot != NULL && (extra->bits & 1)) {
-                shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
+                shape = GetActorShape(slot);
                 GetTextureCacheSlot(g_renderState.texBindingCache, shape->firstPrimitive.textureId);
                 RotZToMtx44(roll.m, extra->flickerAngle);
                 ConcatMtx44(roll.m, roll.m, mtx.m);
