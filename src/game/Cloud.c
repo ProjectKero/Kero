@@ -43,7 +43,7 @@
 /**
  * @note Address: 0x800438AC
  * @note Size: 0x1C8
- * @note Match: 91.32% (fuzzy) 9 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up `actor` with extra data code 9: flags 0x100000 set and 0x60000044
  * cleared, the low six bits of byte 0x1B cleared, and a child actor (with
