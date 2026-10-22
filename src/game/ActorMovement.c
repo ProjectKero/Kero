@@ -140,6 +140,7 @@ static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f
  * probe offset) lies inside. Returns the first one found, or NULL. */
 static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraData *obj, s32 span) {
     MotionSweep *track = obj->sweep;
+    Actor *node;
     int i = track->pathCursor;
     int last = i + span;
 
@@ -150,7 +151,6 @@ static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraDa
     for (; i <= last; i++) {
         void *candidate = GetIndexedElement(track->path, i);
         Vec probePoint;
-        Actor *node;
 
         EnsureProbeOffset(actor, obj);
         AddVec(&probePoint, &obj->probeOffset, (Vec *) candidate);
@@ -1573,7 +1573,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 97.74% (fuzzy) 147 (objcmp) 147 (rawdiff)
+ * @note Match: 98.55% (fuzzy) 125 (objcmp) 125 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
