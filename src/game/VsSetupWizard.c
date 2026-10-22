@@ -848,29 +848,29 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     }
                     wizard->phase = 3U;
                     wizard->panelX[0].target = -640.0f;
-                    wizard->panelX[0].rate = (f32) 0.3f;
-                    wizard->panelX[2].target = (f32) 0.0f;
-                    wizard->panelX[2].rate = (f32) 0.2f;
+                    wizard->panelX[0].rate = 0.3f;
+                    wizard->panelX[2].target = 0.0f;
+                    wizard->panelX[2].rate = 0.2f;
                 } else {
                     wizard->phase = 2U;
                     wizard->panelX[0].target = -640.0f;
-                    wizard->panelX[0].rate = (f32) 0.3f;
-                    wizard->panelX[1].target = (f32) 0.0f;
-                    wizard->panelX[1].rate = (f32) 0.2f;
+                    wizard->panelX[0].rate = 0.3f;
+                    wizard->panelX[1].target = 0.0f;
+                    wizard->panelX[1].rate = 0.2f;
                 }
                 PlayUISound(0x178);
             } else {
                 if (padTrig & 8) {
                     if (wizard->scoringMode != 0) {
                         wizard->scoringMode = 0U;
-                        wizard->scoringChoices[0].scale.target = (f32) 1.25f;
+                        wizard->scoringChoices[0].scale.target = 1.25f;
                         wizard->scoringChoices[0].scale.rate = 0.4f;
-                        wizard->scoringChoices[0].alpha.target = (f32) 255.0f;
-                        wizard->scoringChoices[0].alpha.rate = (f32) 0.2f;
-                        wizard->scoringChoices[1].scale.target = (f32) 1.0f;
-                        wizard->scoringChoices[1].scale.rate = (f32) 0.3f;
-                        wizard->scoringChoices[1].alpha.target = (f32) 0.0f;
-                        wizard->scoringChoices[1].alpha.rate = (f32) 0.3f;
+                        wizard->scoringChoices[0].alpha.target = 255.0f;
+                        wizard->scoringChoices[0].alpha.rate = 0.2f;
+                        wizard->scoringChoices[1].scale.target = 1.0f;
+                        wizard->scoringChoices[1].scale.rate = 0.3f;
+                        wizard->scoringChoices[1].alpha.target = 0.0f;
+                        wizard->scoringChoices[1].alpha.rate = 0.3f;
                         PlayUISound(0x177);
                     } else {
                         PlayUISound(0x17C);
@@ -879,14 +879,14 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 if (padTrig & 4) {
                     if (wizard->scoringMode == 0) {
                         wizard->scoringMode = 1U;
-                        wizard->scoringChoices[1].scale.target = (f32) 1.25f;
+                        wizard->scoringChoices[1].scale.target = 1.25f;
                         wizard->scoringChoices[1].scale.rate = 0.4f;
-                        wizard->scoringChoices[1].alpha.target = (f32) 255.0f;
-                        wizard->scoringChoices[1].alpha.rate = (f32) 0.2f;
-                        wizard->scoringChoices[0].scale.target = (f32) 1.0f;
-                        wizard->scoringChoices[0].scale.rate = (f32) 0.3f;
-                        wizard->scoringChoices[0].alpha.target = (f32) 0.0f;
-                        wizard->scoringChoices[0].alpha.rate = (f32) 0.3f;
+                        wizard->scoringChoices[1].alpha.target = 255.0f;
+                        wizard->scoringChoices[1].alpha.rate = 0.2f;
+                        wizard->scoringChoices[0].scale.target = 1.0f;
+                        wizard->scoringChoices[0].scale.rate = 0.3f;
+                        wizard->scoringChoices[0].alpha.target = 0.0f;
+                        wizard->scoringChoices[0].alpha.rate = 0.3f;
                         PlayUISound(0x177);
                     } else {
                         PlayUISound(0x17C);
@@ -898,10 +898,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             BuildVsPlayerOrder(wizard);
             if (padTrig & 0x200) {
                 wizard->phase = 1U;
-                wizard->panelX[1].target = (f32) 640.0f;
-                wizard->panelX[1].rate = (f32) 0.3f;
-                wizard->panelX[0].target = (f32) 0.0f;
-                wizard->panelX[0].rate = (f32) 0.2f;
+                wizard->panelX[1].target = 640.0f;
+                wizard->panelX[1].rate = 0.3f;
+                wizard->panelX[0].target = 0.0f;
+                wizard->panelX[0].rate = 0.2f;
                 PlayUISound(0x17B);
             } else if (padTrig & 0x100) {
                 optionCursor = wizard->optionCursor;
@@ -913,7 +913,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->setupPlayer = 0U;
                     wizard->panelX[1].target = -640.0f;
                     wizard->panelX[1].rate = slideRate;
-                    wizard->panelX[3].target = (f32) 0.0f;
+                    wizard->panelX[3].target = 0.0f;
                     wizard->panelX[3].rate = slideRate;
                 } else {
                     u8 previous = wizard->slotCursor;
@@ -927,9 +927,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     }
                     wizard->phase = 3U;
                     wizard->panelX[1].target = -640.0f;
-                    wizard->panelX[1].rate = (f32) 0.2f;
-                    wizard->panelX[2].target = (f32) 0.0f;
-                    wizard->panelX[2].rate = (f32) 0.2f;
+                    wizard->panelX[1].rate = 0.2f;
+                    wizard->panelX[2].target = 0.0f;
+                    wizard->panelX[2].rate = 0.2f;
                 }
                 PlayUISound(0x178);
             } else {
@@ -996,16 +996,16 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             if (padTrig & 0x200) {
                 if (wizard->scoringMode != 0) {
                     wizard->phase = 1U;
-                    wizard->panelX[2].target = (f32) 640.0f;
-                    wizard->panelX[2].rate = (f32) 0.3f;
-                    wizard->panelX[0].target = (f32) 0.0f;
-                    wizard->panelX[0].rate = (f32) 0.2f;
+                    wizard->panelX[2].target = 640.0f;
+                    wizard->panelX[2].rate = 0.3f;
+                    wizard->panelX[0].target = 0.0f;
+                    wizard->panelX[0].rate = 0.2f;
                 } else {
                     wizard->phase = 2U;
-                    wizard->panelX[2].target = (f32) 640.0f;
-                    wizard->panelX[2].rate = (f32) 0.3f;
-                    wizard->panelX[1].target = (f32) 0.0f;
-                    wizard->panelX[1].rate = (f32) 0.2f;
+                    wizard->panelX[2].target = 640.0f;
+                    wizard->panelX[2].rate = 0.3f;
+                    wizard->panelX[1].target = 0.0f;
+                    wizard->panelX[1].rate = 0.2f;
                 }
                 wizard->fieldB1B = 0U;
                 PlayUISound(0x17B);
@@ -1018,9 +1018,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->field36 = 0U;
                     wizard->setupPlayer = 0U;
                     wizard->panelX[2].target = -640.0f;
-                    wizard->panelX[2].rate = (f32) 0.2f;
-                    wizard->panelX[3].target = (f32) 0.0f;
-                    wizard->panelX[3].rate = (f32) 0.2f;
+                    wizard->panelX[2].rate = 0.2f;
+                    wizard->panelX[3].target = 0.0f;
+                    wizard->panelX[3].rate = 0.2f;
                     PlayUISound(0x178);
                 }
             } else {
@@ -1097,16 +1097,16 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->field31 = 1U;
                     } else if (wizard->optionCursor == 0) {
                         wizard->phase = 2U;
-                        wizard->panelX[3].target = (f32) 640.0f;
-                        wizard->panelX[3].rate = (f32) 0.3f;
-                        wizard->panelX[1].target = (f32) 0.0f;
-                        wizard->panelX[1].rate = (f32) 0.2f;
+                        wizard->panelX[3].target = 640.0f;
+                        wizard->panelX[3].rate = 0.3f;
+                        wizard->panelX[1].target = 0.0f;
+                        wizard->panelX[1].rate = 0.2f;
                     } else {
                         wizard->phase = 3U;
-                        wizard->panelX[3].target = (f32) 640.0f;
-                        wizard->panelX[3].rate = (f32) 0.3f;
-                        wizard->panelX[2].target = (f32) 0.0f;
-                        wizard->panelX[2].rate = (f32) 0.2f;
+                        wizard->panelX[3].target = 640.0f;
+                        wizard->panelX[3].rate = 0.3f;
+                        wizard->panelX[2].target = 0.0f;
+                        wizard->panelX[2].rate = 0.2f;
                     }
                 }
                 PlayUISound(0x17B);
@@ -1118,7 +1118,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     setupPlayer = wizard->setupPlayer;
                     if (setupPlayer > wizard->optionCursor) {
                         wizard->phase = 5U;
-                        wizard->startDelay = (f32) 1.0f;
+                        wizard->startDelay = 1.0f;
                     } else {
                         wizard->field36 = g_vsWizardNextCharacter[wizard->field40[setupPlayer - 1]];
                         for (;;) {
@@ -1211,16 +1211,16 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->listCursor = 0U;
                     wizard->pickCount = 0U;
                     ResetVsWizardItemScales(wizard, nextActive);
-                    wizard->itemIcons[nextActive][0].scale.target = (f32) 1.5f;
-                    wizard->itemIcons[nextActive][0].scale.current = (f32) 1.5f;
+                    wizard->itemIcons[nextActive][0].scale.target = 1.5f;
+                    wizard->itemIcons[nextActive][0].scale.current = 1.5f;
                     wizard->panelX[3].target = -640.0f;
-                    wizard->panelX[3].rate = (f32) 0.3f;
-                    wizard->playerPanelX[nextActive].target = (f32) 0.0f;
-                    wizard->playerPanelX[nextActive].rate = (f32) 0.2f;
-                    wizard->gridScale.target = (f32) 0.7f;
-                    wizard->gridScale.current = (f32) 0.7f;
-                    wizard->cursorIcon.scale.target = (f32) 1.0f;
-                    wizard->cursorIcon.scale.current = (f32) 1.0f;
+                    wizard->panelX[3].rate = 0.3f;
+                    wizard->playerPanelX[nextActive].target = 0.0f;
+                    wizard->playerPanelX[nextActive].rate = 0.2f;
+                    wizard->gridScale.target = 0.7f;
+                    wizard->gridScale.current = 0.7f;
+                    wizard->cursorIcon.scale.target = 1.0f;
+                    wizard->cursorIcon.scale.current = 1.0f;
                     UpdateVsWizardCursorWidgetPos(wizard);
                 } else {
                     wizard->phase = 0U;
@@ -1236,7 +1236,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             pickIcons = &wizard->icons[68 + pickRowBase];
             if (padTrig & 0x1000) {
                 wizard->playerPanelX[activePlayer].target = -640.0f;
-                wizard->playerPanelX[activePlayer].rate = (f32) 0.3f;
+                wizard->playerPanelX[activePlayer].rate = 0.3f;
                                 scanIndex = activePlayer + 1;
                 foundNext = 0;
                 nextActive = 0;
@@ -1261,12 +1261,12 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->listCursor = 0U;
                     wizard->pickCount = 0U;
                     ResetVsWizardItemScales(wizard, nextActive);
-                    wizard->itemIcons[nextActive][0].scale.target = (f32) 1.5f;
-                    wizard->itemIcons[nextActive][0].scale.current = (f32) 1.5f;
-                    wizard->playerPanelX[nextActive].target = (f32) 0.0f;
-                    wizard->playerPanelX[nextActive].rate = (f32) 0.2f;
-                    wizard->gridScale.target = (f32) 0.7f;
-                    wizard->gridScale.current = (f32) 0.7f;
+                    wizard->itemIcons[nextActive][0].scale.target = 1.5f;
+                    wizard->itemIcons[nextActive][0].scale.current = 1.5f;
+                    wizard->playerPanelX[nextActive].target = 0.0f;
+                    wizard->playerPanelX[nextActive].rate = 0.2f;
+                    wizard->gridScale.target = 0.7f;
+                    wizard->gridScale.current = 0.7f;
                     UpdateVsWizardCursorWidgetPos(wizard);
                 } else {
                     wizard->phase = 0U;
@@ -1305,8 +1305,8 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                             y = g_vsWizardIconPos[68 + wizard->listCursor].y;
                             pickedGridIcon->y.target = y;
                             pickedGridIcon->y.current = y;
-                            pickedGridIcon->scale.target = (f32) 1.0f;
-                            pickedGridIcon->scale.current = (f32) 1.0f;
+                            pickedGridIcon->scale.target = 1.0f;
+                            pickedGridIcon->scale.current = 1.0f;
                             pickedGridIcon->x.target = g_vsWizardIconPos[pickedItem].x;
                             pickedGridIcon->x.rate = 0.4f;
                             pickedGridIcon->y.target = g_vsWizardIconPos[pickedItem].y;
@@ -1319,8 +1319,8 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                             y = g_vsWizardIconPos[68 + wizard->listCursor].y;
                             lastPickIcon->y.target = y;
                             lastPickIcon->y.current = y;
-                            lastPickIcon->scale.target = (f32) 1.0f;
-                            lastPickIcon->scale.current = (f32) 1.0f;
+                            lastPickIcon->scale.target = 1.0f;
+                            lastPickIcon->scale.current = 1.0f;
                             lastPickIcon->x.target = g_vsWizardIconPos[pickedItem].x;
                             lastPickIcon->x.rate = 0.4f;
                             lastPickIcon->y.target = g_vsWizardIconPos[pickedItem].y;
@@ -1396,11 +1396,11 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                 pickIcon->x.rate = 0.4f;
                                 pickIcon->y.target = g_vsWizardIconPos[68 + wizard->pickCount].y;
                                 pickIcon->y.rate = 0.4f;
-                                pickIcon->scale.target = (f32) 1.0f;
+                                pickIcon->scale.target = 1.0f;
                                 pickIcon->scale.rate = 0.4f;
                                 if (--wizard->itemEnabled[wizard->gridCursor] == 0) {
-                                    gridIcon->scale.target = (f32) 0.0f;
-                                    gridIcon->scale.current = (f32) 0.0f;
+                                    gridIcon->scale.target = 0.0f;
+                                    gridIcon->scale.current = 0.0f;
                                 }
                                 wizard->picks[wizard->activePlayer][wizard->pickCount] = wizard->gridCursor + 1;
                                 wizard->pickMarkers[wizard->activePlayer][wizard->pickCount] = wizard->gridCursor + 1;

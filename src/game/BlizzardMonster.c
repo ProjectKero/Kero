@@ -953,7 +953,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
     }
     body->unk02 = 0;
     if (body->unk08 != 0) {
-        ((u8 *) g_levelData->player->extraData)[0x7A] = 8;
+        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
     }
     return 0;
 }
