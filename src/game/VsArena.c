@@ -335,8 +335,7 @@ void InitVsArenaState(void) {
     Scene *scene = g_scene;
     SaveSlotData *saveSlot = g_currentSaveSlot;
     VsArenaSetupState *state;
-    s32 saveFlags32;
-    s32 saveFlags33;
+    s32 saveFlags;
     s32 saveFlags7C;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
@@ -404,28 +403,28 @@ void InitVsArenaState(void) {
     }
 
     state->availableFrogMask = 0xF;
-    saveFlags32 = saveSlot->bottleCaps[0];
-    if ((saveFlags32 & 0x10) || (saveFlags32 & 0x20)) {
+    saveFlags = saveSlot->bottleCaps[0];
+    if ((saveFlags & 0x10) || (saveFlags & 0x20)) {
         state->availableFrogMask |= 0x10;
     }
-    saveFlags33 = saveSlot->bottleCaps[1];
-    if ((saveFlags33 & 0x10) || (saveFlags33 & 0x20)) {
+    saveFlags = saveSlot->bottleCaps[1];
+    if ((saveFlags & 0x10) || (saveFlags & 0x20)) {
         state->availableFrogMask |= 0x20;
     }
-    saveFlags33 = saveSlot->bottleCaps[1];
-    if ((saveFlags33 & 0x40) || (saveFlags33 & 0x80)) {
+    saveFlags = saveSlot->bottleCaps[1];
+    if ((saveFlags & 0x40) || (saveFlags & 0x80)) {
         state->availableFrogMask |= 0x40;
     }
-    saveFlags33 = saveSlot->bottleCaps[1];
-    if ((saveFlags33 & 0x01) || (saveFlags33 & 0x02)) {
+    saveFlags = saveSlot->bottleCaps[1];
+    if ((saveFlags & 0x01) || (saveFlags & 0x02)) {
         state->availableFrogMask |= 0x80;
     }
-    saveFlags33 = saveSlot->bottleCaps[1];
-    if ((saveFlags33 & 0x04) || (saveFlags33 & 0x08)) {
+    saveFlags = saveSlot->bottleCaps[1];
+    if ((saveFlags & 0x04) || (saveFlags & 0x08)) {
         state->availableFrogMask |= 0x100;
     }
-    saveFlags32 = saveSlot->bottleCaps[0];
-    if ((saveFlags32 & 0x40) || (saveFlags32 & 0x80)) {
+    saveFlags = saveSlot->bottleCaps[0];
+    if ((saveFlags & 0x40) || (saveFlags & 0x80)) {
         state->availableFrogMask |= 0x200;
     }
     if (saveSlot->bottleCaps[2] & 0x01) {
