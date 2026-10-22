@@ -369,37 +369,6 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
     }
 }
 
-/* Sets the additive, alpha-tested, unlit state the blades draw with, bound
- * to the task's texture (resolved first if need be), writing depth per the
- * task's flag 0x2000. Returns whether fog was on (it is switched off). */
-static inline s32 SetBladeBlendState(BladeTask *task) {
-    s32 fogWasOn;
-
-    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
-    if (fogWasOn != 0) {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-    }
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    if (task->texture == -1U) {
-        ResolveTaskManagerTexture(task, task->textureName);
-    }
-    BindTexture(NO_TEXTURE);
-    SetTexObjByIndex(0, task->texture);
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
-    DisableTexCoordGen(0, 0, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
-    SetTexCoordGenCount(1);
-    SetSlotOption(0, 4, 5);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    return fogWasOn;
-}
 
 /**
  * @note Address: 0x800AB21C
@@ -435,7 +404,7 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_CULL_MODE, 0);
         Mtx44Identity(cameraMtx.m);
         SetChannelMtx(0, cameraMtx.m);
-        fogWasOn = SetBladeBlendState(item);
+        fogWasOn = SetChannelQuadBlendState(item);
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
