@@ -627,8 +627,8 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     ShapeRecord *entry;
     Vec *extentMin;
     Vec *extentMax;
-    Vec *extentMinCopy;
-    Vec *extentMaxCopy;
+    Vec *primMin;
+    Vec *primMax;
     Vec *zeroVec;
     ShapeVertex *vtx;
     FanIndexEntry *fan;
@@ -641,8 +641,8 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     entry = raw;
     extentMin = &entry->min;
     extentMax = &entry->max;
-    extentMinCopy = &entry->firstPrimitive.min;
-    extentMaxCopy = &entry->firstPrimitive.max;
+    primMin = &entry->firstPrimitive.min;
+    primMax = &entry->firstPrimitive.max;
     zeroVec = &entry->firstPrimitive.vertices[0].pos;
     memset(raw, 0xFF, 0x45C);
 
@@ -673,8 +673,8 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     entry->firstPrimitive.unk1E = 0x7a;
     entry->firstPrimitive.size = 0x43c;
 
-    *extentMaxCopy = *extentMax;
-    *extentMinCopy = *extentMin;
+    *primMax = *extentMax;
+    *primMin = *extentMin;
 
     entry->firstPrimitive.unk24 = 0;
     entry->firstPrimitive.uvCount = 0;
