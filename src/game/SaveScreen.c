@@ -1838,9 +1838,8 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * threshold checks, then cross-checks the read save data's +4 word and +8
  * u64 against `g_saveDataBuffer`'s same header fields (return 0xE on
  * mismatch, 8 on match). If `state->fileLength` does NOT match
- * `GetCardJobSize()`, returns a real branchless
- * `(g_saveDataBuffer[0x13] != 0) ? 8 : 9` (the exact `neg|or,srawi,+9` bit
- * trick retail uses, reproduced verbatim to match its real codegen).
+ * `GetCardJobSize()`, returns `isNewFile != 0 ? 8 : 9` (MWCC compiles the
+ * ternary branch-free, as neg/or/srawi plus 9).
  *
  * The buffer's +8..+0xF header is one u64, compared whole. The save data
  * is raw bytes (g_saveDataBuffer's image), so its header words are read
