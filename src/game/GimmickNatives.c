@@ -228,25 +228,6 @@ void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, void *stack) {
     PlaceActorsAtRandomCandidates(*(s32 *) ((u8 *) stack - 4));
 }
 
-/* Returns the wantedIndex'th (0-based) child of `parent` whose type is
- * `type`, or NULL if there are fewer. */
-static inline Actor *FindNthChildOfType(Actor *parent, s32 type, s32 wantedIndex) {
-    Actor *node = parent->child;
-    s32 count = 0;
-
-    while (node != NULL) {
-        if (node->type == type) {
-            if (wantedIndex == count) {
-                return node;
-            }
-            count++;
-        }
-        node = node->next;
-    }
-
-    return NULL;
-}
-
 /**
  * @note Address: 0x8002F16C
  * @note Size: 0x34
@@ -678,9 +659,23 @@ void OpInitSpiderweb(KeroFiber *record, void *stack) {
  * Returns the wantedIndex'th (0-based) child of `parent` whose type is
  * `type`, or NULL if there are fewer.
  */
-Actor *FindNthChildByTreeState(Actor *parent, s32 type, s32 wantedIndex) {
-    return FindNthChildOfType(parent, type, wantedIndex);
+Actor *FindNthChildOfType(Actor *parent, s32 type, s32 wantedIndex) {
+    Actor *node = parent->child;
+    s32 count = 0;
+
+    while (node != NULL) {
+        if (node->type == type) {
+            if (wantedIndex == count) {
+                return node;
+            }
+            count++;
+        }
+        node = node->next;
+    }
+
+    return NULL;
 }
+
 
 /**
  * @note Address: 0x8002E8B0

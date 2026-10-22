@@ -160,7 +160,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
                 extra->carried = player;
                 extra->unk20 = 0.0f;
                 extra->state = 1;
-                child = FindNthChildByTreeState(extra->trigger, 5, 0);
+                child = FindNthChildOfType(extra->trigger, 5, 0);
                 if (child != NULL) {
                     switch (extra->flags & 1) {
                     case 1:

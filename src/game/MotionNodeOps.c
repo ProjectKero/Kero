@@ -439,7 +439,7 @@ BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
     s32 mode;
 
     for (;; i++) {
-        Actor *node = FindNthChildByTreeState(root, 8, i);
+        Actor *node = FindNthChildOfType(root, 8, i);
 
         if (node != NULL) {
             state = (MotionNodeState *) node->extraData;
