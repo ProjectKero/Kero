@@ -454,7 +454,7 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
                         pair += 2;
                     }
                     DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, primitive->uvCount * 4);
-                    primitive = (ShapePrimitive *) ((u8 *) primitive + primitive->size);
+                    primitive = NextShapePrimitive(primitive);
                 }
             }
         }
@@ -513,7 +513,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
                         pair += 2;
                     }
                     DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, count * 4);
-                    primitive = (ShapePrimitive *) ((u8 *) primitive + primitive->size);
+                    primitive = NextShapePrimitive(primitive);
                 }
             }
         }

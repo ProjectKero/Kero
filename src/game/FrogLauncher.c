@@ -135,7 +135,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
             ((MotionDecalData *) rainbow->extraData)->textureId = prim->textureId;
             break;
         }
-        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+        prim = NextShapePrimitive(prim);
     }
 
     targetDecal = AllocTextureMotion(curve);
@@ -153,7 +153,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
             texture = prim->textureId;
             break;
         }
-        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+        prim = NextShapePrimitive(prim);
     }
     g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = texture;
     SetActorModelFlags(aim->rainbow, 1);

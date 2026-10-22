@@ -262,7 +262,7 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
             break;
         }
         i++;
-        primitive = (ShapePrimitive *) ((u8 *) primitive + primitive->size);
+        primitive = NextShapePrimitive(primitive);
     }
     keys->thresholds[keys->keyCount] = duration;
     keys->keyCount++;

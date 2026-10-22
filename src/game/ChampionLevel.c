@@ -1029,7 +1029,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     slotTex->defaultChanColor.rgba.r = g_championSlotColors[slot5].r;
                     slotTex->defaultChanColor.rgba.g = g_championSlotColors[slot5].g;
                     slotTex->defaultChanColor.rgba.b = g_championSlotColors[slot5].b;
-                    prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+                    prim = NextShapePrimitive(prim);
                 }
             }
 

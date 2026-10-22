@@ -288,7 +288,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
         group->count = count > 64 ? 64 : count;
         groupsLeft--;
         group++;
-        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+        prim = NextShapePrimitive(prim);
     }
     return burst;
 }

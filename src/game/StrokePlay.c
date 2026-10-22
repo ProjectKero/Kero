@@ -1195,7 +1195,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     texSlot->defaultChanColor.rgba.r = g_strokePlaySlotColors[slot * 4];
                     texSlot->defaultChanColor.rgba.g = g_strokePlaySlotColors[slot * 4 + 1];
                     texSlot->defaultChanColor.rgba.b = g_strokePlaySlotColors[slot * 4 + 2];
-                    prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+                    prim = NextShapePrimitive(prim);
                 }
             }
 

@@ -52,7 +52,7 @@ s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time
                 DrawTimedShapePrimitive(node, prim, time);
                 drawn++;
             }
-            prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+            prim = NextShapePrimitive(prim);
         }
         break;
     case 0:
@@ -64,7 +64,7 @@ s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time
                 DrawTimedShapePrimitive(node, prim, time);
                 drawn++;
             }
-            prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+            prim = NextShapePrimitive(prim);
         }
         break;
     }

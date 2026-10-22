@@ -40,7 +40,7 @@ void RebaseShapeTextureIds(ShapeRecord *shape, u16 firstTexBindingIndex) {
     while (i < shape->primitiveCount) {
         prim->textureId += firstTexBindingIndex;
         i++;
-        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+        prim = NextShapePrimitive(prim);
     }
 }
 
@@ -71,7 +71,7 @@ void *AllocShapeVertexBuffer(ParsedBlobHeader *model) {
                 if (prim->flags & SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER) {
                     vertexCount += prim->vertexCount;
                 }
-                prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+                prim = NextShapePrimitive(prim);
             }
         }
     }
