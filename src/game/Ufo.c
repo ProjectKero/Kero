@@ -41,6 +41,7 @@
 #include "game/ActorTreeOps.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXStruct.h"
+#include "game/ActorEvent.h"
 
 /* Sets the alpha of a colour, writing the whole packed colour back. */
 static inline void SetGlowAlpha(GXColor *color, s32 alpha) {
@@ -54,13 +55,6 @@ static inline void FadeGlowAlpha(GXColor *color, u8 maxAlpha, f32 fraction) {
     u32 rgb = (color->r << 24) | ((u8) color->g << 16) | (color->b << 8);
 
     *(u32 *) color = rgb | (u8) alpha;
-}
-
-/* Starts event `index` of the actor's script, if it has one. */
-static inline void FireUfoEvent(Actor *actor, s32 index) {
-    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-        StartKeroEvent(g_scene->vm, actor->eventIndex, actor, index);
-    }
 }
 
 /**
@@ -273,7 +267,7 @@ void TickUfo(Scene *scene, Actor *actor) {
                     dx *= dx;
                     dx += dz * dz;
                     if (dx < 4.0f) {
-                        FireUfoEvent(actor, 0);
+                        StartActorEvent(actor, 0);
                         GrabFrog(player, -1, 1);
                         extra->held = player;
                         creature->pendingAnim = 1;
@@ -281,7 +275,7 @@ void TickUfo(Scene *scene, Actor *actor) {
                 }
             }
             if (extra->held != NULL && creature->animIndex == 1) {
-                FireUfoEvent(actor, 1);
+                StartActorEvent(actor, 1);
                 creature->flags |= RENDER_SLOT_ANIM_HOLD;
                 extra->target = player->pos;
                 extra->timer = 0.0f;
@@ -340,7 +334,7 @@ void TickUfo(Scene *scene, Actor *actor) {
         if (extra->timer >= 3.0f) {
             Actor *markerActor;
 
-            FireUfoEvent(actor, 2);
+            StartActorEvent(actor, 2);
             if (extra->holdSfx != NULL) {
                 ReleaseActor(g_scene->actorPool, extra->holdSfx);
             }
@@ -395,8 +389,8 @@ void TickUfo(Scene *scene, Actor *actor) {
                 extra->held = NULL;
                 extra->timer = 0.0f;
                 extra->state = 10;
-                FireUfoEvent(actor, 3);
-                FireUfoEvent(actor, 4);
+                StartActorEvent(actor, 3);
+                StartActorEvent(actor, 4);
             }
         }
         break;
@@ -418,7 +412,7 @@ void TickUfo(Scene *scene, Actor *actor) {
             creature->flags &= ~RENDER_SLOT_ANIM_HOLD;
             creature->pendingAnim = 5;
             extra->state = 9;
-            FireUfoEvent(actor, 7);
+            StartActorEvent(actor, 7);
         }
         break;
     }
@@ -490,7 +484,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
     } else {
         RewindActorSnapshot(mover, 10);
         extra->flags |= 4;
-        FireUfoEvent(owner, 5);
+        StartActorEvent(owner, 5);
         return FALSE;
     }
     if (extra->state == 0 && !(flags & 1)) {
@@ -508,7 +502,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
         SetMovementPose(mover, 8);
         extra->held = mover;
         part = extra->dome;
-        FireUfoEvent(part, 6);
+        StartActorEvent(part, 6);
         if (extra->idleSfx != NULL) {
             ReleaseActor(g_scene->actorPool, extra->idleSfx);
             extra->idleSfx = NULL;

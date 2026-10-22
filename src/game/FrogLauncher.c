@@ -38,6 +38,7 @@
 #include "dolphin/gx/GXStruct.h"
 #include "game/MotionSweep.h"
 #include "game/RenderSlotExtraData.h"
+#include "game/ActorEvent.h"
 
 MotionTrailBuffer g_motionTrailBuffer;
 
@@ -281,13 +282,6 @@ static inline void LaunchFrogAtAim(Actor *frog, RenderSlotExtraData *anim, FrogL
     ResetWalkerForLaunch(frog, 0, Fmodf(MTRandomFloat(), 0.2f) * RandomSign() + speed, -(PI_F / 4.0f));
 }
 
-/* Runs `curve`'s event script, if it has one, with `kind`. */
-static inline void RunCurveEvent(Actor *curve, s32 kind) {
-    if (curve->flags & ACTOR_FLAG_HAS_EVENT) {
-        StartKeroEvent(g_scene->vm, curve->eventIndex, curve, kind);
-    }
-}
-
 static void BuildAimTrails(FrogLauncherExtraData *mark);
 
 /**
@@ -366,7 +360,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             actorLink->flags &= ~1;
             actorLink2 = mark->targetDecal->extraData;
             actorLink2->u.keys.flags &= ~1;
-            RunCurveEvent(mark->curve, 1);
+            StartActorEvent(mark->curve, 1);
             PlaySfxAtPositionB(0x10B, &actor->pos, 100.0f);
         }
         break;
@@ -388,7 +382,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         if (t > g_aimCurveTimings[2]) {
             mark->flags = (mark->flags | 1);
             mark->phase = 3U;
-            RunCurveEvent(mark->curve, 2);
+            StartActorEvent(mark->curve, 2);
         } else {
             result = EvaluateEasingCurve(1, (t - g_aimCurveTimings[1]) / (g_aimCurveTimings[2] - g_aimCurveTimings[1]), 1.0f);
             anim->u.frames.hold = result * mark->flightTime;
@@ -402,7 +396,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         if (t > g_aimCurveTimings[3]) {
             anim->u.frames.hold = 0.0f;
             ResetMotionPlayback(mark->trailB);
-            RunCurveEvent(mark->curve, 3);
+            StartActorEvent(mark->curve, 3);
             mark->phase = 4U;
         } else {
             f32 ease = 1.0f - (t - g_aimCurveTimings[2]) / (g_aimCurveTimings[3] - g_aimCurveTimings[2]);
@@ -422,16 +416,16 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             mark->target->pos.z = mark->landing->pos.z;
             mark->phase = 5U;
             PlaySfxAtPositionB(0x10D, &mark->curve->pos, 100.0f);
-            RunCurveEvent(mark->curve, 9);
+            StartActorEvent(mark->curve, 9);
         } else if (!(mark->flags & 0x100) && t >= 1.0f) {
             mark->flags |= 0x100;
-            RunCurveEvent(mark->curve, 6);
+            StartActorEvent(mark->curve, 6);
         } else if (!(mark->flags & 0x80) && t >= 2.0f) {
             mark->flags |= 0x80;
-            RunCurveEvent(mark->curve, 7);
+            StartActorEvent(mark->curve, 7);
         } else if (!(mark->flags & 0x40) && t >= 3.0f) {
             mark->flags |= 0x40;
-            RunCurveEvent(mark->curve, 8);
+            StartActorEvent(mark->curve, 8);
         }
         break;
     }
@@ -460,14 +454,14 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             CopyMtx34ToVecRows(frog->rot, basis);
             LaunchFrogAtAim(frog, anim, mark);
             mark->target = NULL;
-            RunCurveEvent(mark->curve, 4);
+            StartActorEvent(mark->curve, 4);
             mark->flags = (mark->flags & 0xFFFE);
         }
 
         if (mark->timer > g_aimCurveTimings[6]) {
             SetActorModelFlags(mark->rainbow, 1);
             SetTextureKeyframeFlags(mark->targetDecal, 1);
-            RunCurveEvent(mark->curve, 5);
+            StartActorEvent(mark->curve, 5);
             mark->phase = 7U;
         }
         break;
