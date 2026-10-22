@@ -1837,7 +1837,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 99.02% (fuzzy) 110 (objcmp) 110 (rawdiff)
+ * @note Match: 99.02% (fuzzy) 57 (objcmp) 57 (rawdiff)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
@@ -1859,6 +1859,9 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
 void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec normal; /* FindGroundUnderActor's surface normal */
     Vec spos;
+    int isSupport;
+    int hasCode;
+    f32 facingScale;
 
     {
         s32 flags = extra->flags;
@@ -1887,7 +1890,8 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     if (IsStoppedPose(extra)) {
                         return;
                     }
-                    if (hitNode == extra->supportNode || (hitNode->flags & 0x100)) {
+                    isSupport = hitNode == extra->supportNode;
+                    if (isSupport || (hitNode->flags & 0x100)) {
                         f32 combinedH = hitNode->extentMax.y + hitNode->pos.y;
 
                         EnsureProbeOffset(actor, extra);
@@ -1901,7 +1905,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                             Vec sum;
 
                             AddVec(&sum, &extra->probeOffset, &spos);
-                            if (sum.y >= (combinedH - 0.25f) && sum.y < (combinedH + 0.25f)) {
+                            if (sum.y >= (combinedH - 0.25f) && sum.y < (0.25f + combinedH)) {
                                 extra->contact = hitNode;
                             }
                         }
@@ -2014,10 +2018,13 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 
             if (code == 0 && (s32) g_levelData->courseIndex == 0x11) {
                 PlaySfxAtPositionB(0x102, &actor->pos, 100.0f);
-            } else if (code >= 0) {
-                int table = g_landingSurfaceSfxIds[code][GetCoursePlanetIndex()];
-                if (table >= 0) {
-                    PlaySfxAtPositionB(table, &actor->pos, 100.0f);
+            } else {
+                hasCode = code >= 0;
+                if (hasCode) {
+                    int table = g_landingSurfaceSfxIds[code][GetCoursePlanetIndex()];
+                    if (table >= 0) {
+                        PlaySfxAtPositionB(table, &actor->pos, 100.0f);
+                    }
                 }
             }
 
@@ -2040,7 +2047,8 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     s32 evt;
 
                     /* keep half the stored velocity's component along the facing */
-                    ScaleVec(&extra->moveVelocity, &actor->rot[2], DotVec(&actor->rot[2], &extra->velocity) * 0.5f);
+                    facingScale = DotVec(&actor->rot[2], &extra->velocity) * 0.5f;
+                    ScaleVec(&extra->moveVelocity, &actor->rot[2], facingScale);
                     extra->moveAccel.x = 0.0f;
                     extra->moveAccel.y = 0.0f;
                     extra->walkRequest = 0.0f;
@@ -2996,7 +3004,7 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.46% (fuzzy) 158 (objcmp) 158 (rawdiff)
+ * @note Match: 99.46% (fuzzy) 152 (objcmp) 152 (rawdiff)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3100,9 +3108,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
             }
         } else {
             Vec delta;
-            f32 stepB = obj->rootDelta.z;
-
-            ScaleAddVec(&actor->pos, &actor->rot[1], stepB, &actor->pos);
+            ScaleAddVec(&actor->pos, &actor->rot[1], obj->rootDelta.z, &actor->pos);
             if (fabsf(obj->rootDelta.y) > 1e-07f) {
                 f32 stepA = obj->rootDelta.y;
 
@@ -3332,7 +3338,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 99.25% (fuzzy) 36 (objcmp) 36 (rawdiff)
+ * @note Match: 99.25% (fuzzy) 32 (objcmp) 32 (rawdiff)
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3353,6 +3359,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
     Vec pos;
     Vec delta;
     Actor *hitNode;
+    IndexedElementArray *pathArray;
 
     if (flags & 0x800) {
         obj->flags = flags & ~0x4800;
@@ -3382,11 +3389,12 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
                 Vec point;
                 Vec out;
                 s32 probeResult;
+                pathArray = track->path;
 
                 if ((s32) next >= track->pathCount) {
                     next = track->pathCount - 1;
                 }
-                candidate = GetIndexedElement(track->path, next);
+                candidate = GetIndexedElement(pathArray, next);
                 EnsureProbeOffset(actor, obj);
                 AddVec(&point, &obj->probeOffset, (Vec *) candidate);
 
