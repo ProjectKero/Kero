@@ -425,40 +425,65 @@ class Model:
     # --- rendering --------------------------------------------------------
     def render(self, state, indent="    "):
         out = []
-        bare = []   # (type, name) bare declarations for assign-style movables
+        # The declaration block follows state["order"], so a movable's bare
+        # declaration (and an initialized one still in the block) keeps its
+        # place among the fixed declarations; declaration order changes
+        # register and stack allocation.
+        lead = 0
+        while lead < len(self.fixed) and self.fixed[lead][0] == "decl":
+            lead += 1
+        item_of = {}
+        for i, (kind, it, rest) in enumerate(self.fixed[:lead]):
+            for n, _ in rest:
+                item_of[re.sub(r"\[.*", "", n.lstrip("*"))] = i
+        done_items, declared_init = set(), set()
+
+        def emit_decl_item(it, rest):
+            parts = [f"{n} = {i2}" if i2 is not None else n for n, i2 in rest]
+            comment = ""
+            cm = re.search(r"(//[^\n]*)$", it.text)
+            if cm: comment = " " + cm.group(1)
+            out.append(f"{indent}{it.typ} {', '.join(parts)};{comment}")
+
         for nm in state["order"]:
-            if nm in self.movable and state["style"][nm] == "assign":
-                bare.append((self.movable[nm][0], nm))
-        # group bare declarations by type, in order
-        by_type = []
-        for typ, nm in bare:
-            for t, names in by_type:
-                if t == typ:
-                    names.append(nm); break
-            else:
-                by_type.append((typ, [nm]))
-        for typ, names in by_type:
-            out.append(f"{indent}{typ} {', '.join(names)};")
+            if nm in self.movable:
+                typ, init = self.movable[nm]
+                if state["style"][nm] == "assign":
+                    out.append(f"{indent}{typ} {nm};")
+                elif state["pos"][nm] < lead:
+                    out.append(f"{indent}{typ} {nm} = {init};")
+                    declared_init.add(nm)
+            elif nm in item_of and item_of[nm] not in done_items:
+                kind, it, rest = self.fixed[item_of[nm]]
+                emit_decl_item(it, rest)
+                done_items.add(item_of[nm])
+        for i in range(lead):
+            if i not in done_items:
+                emit_decl_item(self.fixed[i][1], self.fixed[i][2])
+                done_items.add(i)
         per_slot = {}
         for nm in state["seq"]:
             per_slot.setdefault(state["pos"][nm], []).append(nm)
 
         def emit_movables(slot):
             for nm in per_slot.get(slot, []):
+                if nm in declared_init:
+                    continue
                 typ, init = self.movable[nm]
                 if state["style"][nm] == "init":
                     out.append(f"{indent}{typ} {nm} = {init};")
                 else:
                     out.append(f"{indent}{nm} = {init};")
 
-        for i, (kind, it, rest) in enumerate(self.fixed):
+        # Movables placed among the declarations come right after them.
+        for i in range(lead):
             emit_movables(i)
+        for i, (kind, it, rest) in enumerate(self.fixed):
+            if i >= lead:
+                emit_movables(i)
             if kind == "decl":
-                parts = [f"{n} = {i2}" if i2 is not None else n for n, i2 in rest]
-                comment = ""
-                cm = re.search(r"(//[^\n]*)$", it.text)
-                if cm: comment = " " + cm.group(1)
-                out.append(f"{indent}{it.typ} {', '.join(parts)};{comment}")
+                if i not in done_items:
+                    emit_decl_item(it, rest)
             else:
                 for line in it.text.split("\n"):
                     out.append(indent + line.strip() if line.strip() else "")
