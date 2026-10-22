@@ -710,7 +710,10 @@ void DrawBillboardNumber(BillboardNumber *number) {
     }
 
     value = number->value;
-    absValue = ((value >> 31) ^ value) - (value >> 31); /* |value| */
+    absValue = value;
+    if (absValue < 0) {
+        absValue = -absValue;
+    }
     if (absValue < 100) {
         if (value >= 0) {
             BeginBillboardNumber(LEVEL_NUMBER_TEXTURE(0).boundIndex);

@@ -516,6 +516,11 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   uninitialized and assign the fallback in an explicit `else` -
   initializing it at declaration can produce an inline `beqlr`/`bgelr`
   instead of the shared tail.
+- **Branch-free abs (`srawi rX, rY, 31` / `xor` / `subf`) means an `int`.**
+  MWCC emits that sequence for the absolute value of a 32-bit `int`
+  (`if (v < 0) v = -v;` or a ternary); on an `s16`/`s8` operand it compares
+  and branches instead. Copy a short into an `s32` local first, then negate
+  it; never write the xor/shift trick by hand (BillboardNumberActor).
 - **Ternary vs `if` assignment.** `x = c ? a : b;` and `if (c) x = a; else
   x = b;` (or `if (x < 0) x = -x;` vs `x = (x < 0) ? -x : x;`) compile to
   different code, and the difference can move a whole function's register
