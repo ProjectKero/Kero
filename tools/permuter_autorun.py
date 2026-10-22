@@ -63,6 +63,7 @@ pushes; `reject <Func>` deletes it.
 """
 import argparse
 import datetime
+import difflib
 import glob
 import json
 import os
@@ -304,15 +305,18 @@ DECL_RE = re.compile(r'^\s*(?:(?:static|const|volatile|register|unsigned|signed|
                      r'[A-Za-z_]\w*[\s\*]+[A-Za-z_]\w*\s*(?:\[[^\]]*\]\s*)*(?:=|,|;)')
 
 
-def suspects(kept, helpers):
+def suspects(old_text, new_text, helpers):
+    """What a person should look at in the final change: the lines of
+    `new_text` that `old_text` lacks (after cleanup, so a flagged line that
+    cleanup deleted does not count)."""
     found = ['new helper ' + h for h in helpers]
-    for _, news in kept:
-        for line in news:
-            for pat, what in SUSPECT:
-                if re.search(pat, line) and what not in found:
-                    found.append(what)
-            if has_comma_expression(line) and 'comma expression' not in found:
-                found.append('comma expression')
+    added = [l[2:] for l in difflib.ndiff(old_text.splitlines(), new_text.splitlines()) if l.startswith('+ ')]
+    for line in added:
+        for pat, what in SUSPECT:
+            if re.search(pat, line) and what not in found:
+                found.append(what)
+        if has_comma_expression(line) and 'comma expression' not in found:
+            found.append('comma expression')
     return found
 
 
@@ -568,7 +572,7 @@ def judge(func, unit, work, before):
     why = ('still equivalent to retail' if was_equiv(func) else 'register allocation only') if safe else '; '.join(problems)
     if others:
         why += f'; also changes {", ".join(others)} (none gets worse)'
-    issues = suspects(kept, remaining)
+    issues = suspects(base_text, open(path).read(), remaining)
     summary = f'{before} -> {after} ({out_name}' + (f', via {", ".join(touched)}' if touched else '') + f'; {why})'
 
     if safe and not issues:
