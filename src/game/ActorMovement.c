@@ -142,7 +142,7 @@ static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraDa
     MotionSweep *track = obj->sweep;
     Actor *node;
     int i = track->pathCursor;
-    int last = i + span;
+    int last = track->pathCursor + span;
 
     if (last >= track->pathCount) {
         last = track->pathCount - 1;
@@ -1390,7 +1390,7 @@ static inline Vec *NextTrackNode(Actor *actor, RenderSlotExtraData *obj, f32 dt)
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 99.36% (fuzzy) 88 (objcmp) 88 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 69 (objcmp) 69 (rawdiff)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1573,7 +1573,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 98.55% (fuzzy) 125 (objcmp) 125 (rawdiff)
+ * @note Match: 98.69% (fuzzy) 103 (objcmp) 103 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -3362,7 +3362,7 @@ static inline void LandIfProbeHits(Actor *actor, RenderSlotExtraData *obj, Actor
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 99.75% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
+ * @note Match: 99.75% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -4523,7 +4523,7 @@ static inline Actor *GetItemIcon(void) {
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 99.10% (fuzzy) 142 (objcmp) 142 (rawdiff)
+ * @note Match: 99.70% (fuzzy) 143 (objcmp) 143 (rawdiff)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
