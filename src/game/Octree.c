@@ -728,6 +728,23 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /* Retail recomputes each repeated subexpression here (the counts' and
  * children's addresses in the split loop): it was built without CSE. */
 #pragma opt_common_subs off
+/* Which of the eight octants around `center` the point `p` is in: bit 0 set
+ * for +x, bit 1 for +z, bit 2 for +y. */
+static inline s32 OctantOf(Vec *p, Vec *center) {
+    s32 octant = 0;
+
+    if (p->x >= center->x) {
+        octant |= 1;
+    }
+    if (p->z >= center->z) {
+        octant |= 2;
+    }
+    if (p->y >= center->y) {
+        octant |= 4;
+    }
+    return octant;
+}
+
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
@@ -767,16 +784,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
         triCounts[i] = 0;
     }
     for (i = 0, tri = tris; i < triCount; i++, tri++) {
-        octant = 0;
-        if (tri->center.x >= center.x) {
-            octant |= 1;
-        }
-        if (tri->center.z >= center.z) {
-            octant |= 2;
-        }
-        if (tri->center.y >= center.y) {
-            octant |= 4;
-        }
+        octant = OctantOf(&tri->center, &center);
         tri->octant = octant;
         triCounts[octant]++;
     }
@@ -784,16 +792,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
         quadCounts[i] = 0;
     }
     for (i = 0, quad = quads; i < quadCount; i++, quad++) {
-        octant = 0;
-        if (quad->center.x >= center.x) {
-            octant |= 1;
-        }
-        if (quad->center.z >= center.z) {
-            octant |= 2;
-        }
-        if (quad->center.y >= center.y) {
-            octant |= 4;
-        }
+        octant = OctantOf(&quad->center, &center);
         quad->octant = octant;
         quadCounts[octant]++;
     }
@@ -1013,7 +1012,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 98.15% (fuzzy) 115 (objcmp) 115 (rawdiff) equivalent
+ * @note Match: 98.41% (fuzzy) 117 (objcmp) 117 (rawdiff) equivalent
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer
@@ -1058,18 +1057,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
         triCounts[i] = 0;
     }
     for (i = 0, tri = tris; i < triCount; i++, tri++) {
-        octant = 0;
-        if (tri->center.x >= center.x) {
-            octant |= 1;
-        }
-        if (tri->center.z >= center.z) {
-            /* Artificial: a dead store that only changes register allocation. */
-            j = 0;
-            octant |= 2;
-        }
-        if (tri->center.y >= center.y) {
-            octant |= 4;
-        }
+        octant = OctantOf(&tri->center, &center);
         tri->octant = octant;
         triCounts[octant]++;
     }
@@ -1077,16 +1065,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
         quadCounts[i] = 0;
     }
     for (i = 0, quad = quads; i < quadCount; i++, quad++) {
-        octant = 0;
-        if (quad->center.x >= center.x) {
-            octant |= 1;
-        }
-        if (quad->center.z >= center.z) {
-            octant |= 2;
-        }
-        if (quad->center.y >= center.y) {
-            octant |= 4;
-        }
+        octant = OctantOf(&quad->center, &center);
         quad->octant = octant;
         quadCounts[octant]++;
     }
