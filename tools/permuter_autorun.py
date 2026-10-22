@@ -5,6 +5,7 @@
     python tools/permuter_autorun.py prepare --out handoffs/autorun/<machine>.txt [Func ...]
     python tools/permuter_autorun.py run --queue handoffs/autorun/<machine>.txt [-j 7]
     python tools/permuter_autorun.py scavenge [Func ...]
+    python tools/permuter_autorun.py set-aside <Func>
     python tools/permuter_autorun.py status
     python tools/permuter_autorun.py list-review
     python tools/permuter_autorun.py accept <Func> | reject <Func>
@@ -545,10 +546,42 @@ def cmd_run(args):
     print('queue finished', flush=True)
 
 
+UNJUDGED = 'tools/permuter_wreckage_unjudged'
+
+
+def error_help(func):
+    work = f'tools/permuter_work/{func}'
+    return (f'\n!! {func}: judging its outputs failed, so they are kept in {work}.\n'
+            f'!! Fix the cause (the message above says what broke) and rerun\n'
+            f'!!     python tools/permuter_autorun.py scavenge {func}\n'
+            f'!! If it cannot be fixed, move the directory out of the way so it stops failing:\n'
+            f'!!     python tools/permuter_autorun.py set-aside {func}\n'
+            f'!! That moves it to {UNJUDGED}/, which this tool never judges or deletes.\n')
+
+
+def cmd_set_aside(args):
+    src = os.path.join(ROOT, 'tools', 'permuter_work', args.func)
+    if not os.path.isdir(src):
+        sys.exit(f'{src} does not exist')
+    if is_live(src):
+        sys.exit(f'a live permuter run holds {src}')
+    dest_root = os.path.join(ROOT, UNJUDGED)
+    os.makedirs(dest_root, exist_ok=True)
+    dest = os.path.join(dest_root, args.func)
+    n = 1
+    while os.path.exists(dest):
+        n += 1
+        dest = os.path.join(dest_root, f'{args.func}.{n}')
+    shutil.move(src, dest)
+    print(f'moved {os.path.relpath(src, ROOT)} to {os.path.relpath(dest, ROOT)}')
+
+
 def record(func, status, detail, args, logname):
     """Log an outcome, commit and push it, and clear the function's work dir."""
     if args.dry_run:
         print(f'{func}: {status}: {detail}', flush=True)
+        if status == 'error':
+            print(error_help(func), flush=True)
         print(run(['git', 'diff', '--', 'src', 'include']).stdout)
         git('checkout', '--', 'src', 'include', check=False)
         return
@@ -565,7 +598,9 @@ def record(func, status, detail, args, logname):
     except RuntimeError as e:
         sys.exit(str(e))
     # An error means the outputs were not judged: keep them for the next try.
-    if not args.keep and status != 'error':
+    if status == 'error':
+        print(error_help(func), flush=True)
+    elif not args.keep:
         shutil.rmtree(os.path.join(ROOT, 'tools', 'permuter_work', func), ignore_errors=True)
 
 
@@ -721,6 +756,8 @@ def main():
     sc.add_argument('--no-push', dest='push', action='store_false')
     sc.add_argument('--dry-run', action='store_true')
     sc.add_argument('--keep', action='store_true', help='keep each work dir after judging it')
+    a = sub.add_parser('set-aside', help=f'move a work dir whose judging keeps failing to {UNJUDGED}')
+    a.add_argument('func')
     a = sub.add_parser('accept', help='land a review patch')
     a.add_argument('func')
     a = sub.add_parser('reject', help='delete a review patch')
@@ -728,7 +765,7 @@ def main():
     sub.add_parser('status')
     sub.add_parser('list-review')
     args = ap.parse_args()
-    {'run': cmd_run, 'prepare': cmd_prepare, 'scavenge': cmd_scavenge, 'accept': cmd_accept, 'reject': cmd_reject, 'status': cmd_status,
+    {'run': cmd_run, 'prepare': cmd_prepare, 'scavenge': cmd_scavenge, 'set-aside': cmd_set_aside, 'accept': cmd_accept, 'reject': cmd_reject, 'status': cmd_status,
      'list-review': cmd_list_review}[args.cmd](args)
 
 

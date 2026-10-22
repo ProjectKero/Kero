@@ -55,6 +55,7 @@ tmp/
 /tools/permuter
 /tools/permuter_work/
 /tools/permuter_work_delete_me/
+/tools/permuter_wreckage_unjudged/
 # tools/stmt_order_search.py scratch sources
 .sos_*.c
 
