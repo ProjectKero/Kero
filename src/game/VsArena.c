@@ -1287,7 +1287,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 99.92% (fuzzy) 33 (objcmp) 33 (rawdiff) equivalent
+ * @note Match: 99.97% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  * Residual: volatile-register choices in the item pick and remove paths.
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
@@ -1806,8 +1806,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 state->stockedItemCounts[state->stockedCursor[playerIndex]] -= 1;
                                 state->pickedItems[playerIndex][state->pickedCount[playerIndex]] = state->stockedCursor[playerIndex];
                                 x0 = g_vsSlotPos[state->stockedCursor[playerIndex]].x;
-                                state->widgets[89 + widgetIdx].target = x0;
-                                state->widgets[89 + widgetIdx].current = x0;
+                                state->widgets[89 + widgetIdx].current = state->widgets[89 + widgetIdx].target = x0;
                                 y0 = g_vsSlotPos[state->stockedCursor[playerIndex]].y;
                                 state->widgets[177 + widgetIdx].target = y0;
                                 state->widgets[177 + widgetIdx].current = y0;
