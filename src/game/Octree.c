@@ -728,19 +728,23 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /* Retail recomputes each repeated subexpression here (the counts' and
  * children's addresses in the split loop): it was built without CSE. */
 #pragma opt_common_subs off
-/* Which of the eight octants around `center` the point `p` is in: bit 0 set
- * for +x, bit 1 for +z, bit 2 for +y. */
+/* Octant bits: set for the side at or above the node's center on each axis. */
+#define OCTANT_POS_X 1
+#define OCTANT_POS_Z 2
+#define OCTANT_POS_Y 4
+
+/* Which of the eight octants around `center` the point `p` is in. */
 static inline s32 OctantOf(Vec *p, Vec *center) {
     s32 octant = 0;
 
     if (p->x >= center->x) {
-        octant |= 1;
+        octant |= OCTANT_POS_X;
     }
     if (p->z >= center->z) {
-        octant |= 2;
+        octant |= OCTANT_POS_Z;
     }
     if (p->y >= center->y) {
-        octant |= 4;
+        octant |= OCTANT_POS_Y;
     }
     return octant;
 }
