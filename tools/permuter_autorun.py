@@ -703,7 +703,9 @@ def record(func, status, detail, args, logname, work):
     except RuntimeError as e:
         sys.exit(str(e))
     # An error means the outputs were not judged: keep them for the next try.
-    if status == 'error':
+    # An error before there were any (while building the scaffold) leaves
+    # nothing worth keeping, and a half-built scaffold would block the retry.
+    if status == 'error' and outputs_of(work):
         print(error_help(func, work), flush=True)
     elif not args.keep:
         shutil.rmtree(work, ignore_errors=True)
