@@ -3616,15 +3616,7 @@ void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtra
     PoseAnimSkeleton(extra->skeleton, extra->animIndex & 0x7FFF, extra->animTime);
     actor->pos = snapshot->pos;
     QuatToMtx44(m.m, &snapshot->rot);
-    actor->rot[0].x = m.m[0][0];
-    actor->rot[0].y = m.m[1][0];
-    actor->rot[0].z = m.m[2][0];
-    actor->rot[1].x = m.m[0][1];
-    actor->rot[1].y = m.m[1][1];
-    actor->rot[1].z = m.m[2][1];
-    actor->rot[2].x = m.m[0][2];
-    actor->rot[2].y = m.m[1][2];
-    actor->rot[2].z = m.m[2][2];
+    SetActorRotFromMtxColumns(actor, m.m);
 }
 
 /**
