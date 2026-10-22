@@ -1042,7 +1042,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 99.01% (fuzzy) 149 (objcmp) 149 (rawdiff)
+ * @note Match: 97.98% (fuzzy) 336 (objcmp) 336 (rawdiff) equivalent
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1062,10 +1062,8 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
  * NonMatching: register numbering only.
  */
 s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
-    struct Actor *mainActor;
     Scene *scene = g_scene;
     LevelData *lv = (LevelData *) level;
-    short bonusDecrement;
 
     switch (g_strokePlayThrowKind) {
     case 0:
@@ -1108,11 +1106,10 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 if (lv->finishedCount == 0) {
                     level->finishBonus = 0x3E8;
                 } else {
-                    bonusDecrement = 100;
                     if (level->finishBonus > 0x3E8) {
                         level->finishBonus = 0x384;
                     } else {
-                        level->finishBonus -= bonusDecrement;
+                        level->finishBonus -= 0x64;
                     }
                     level->field803 += 1;
                 }
@@ -1181,7 +1178,6 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
-            mainActor = rec->parts[0];
             child1 = rec->parts[0];
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
@@ -1203,7 +1199,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
 
-            SetActorReactionKindAndSwitchAnim(mainActor, 0);
+            SetActorReactionKindAndSwitchAnim(rec->parts[0], 0);
             if (rec->parts[1] != NULL) {
                 SetActorReactionKindAndSwitchAnim(rec->parts[1], 0);
             }
