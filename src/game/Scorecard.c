@@ -799,11 +799,6 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
                       ((ctx->sprites[7].y.current + (103.0f * ctx->sprites[7].size.current)) - 16.0f));
 }
 
-/* The shape record shown by `actor`. */
-static inline ShapeRecord *GetActorShapeRecord(Actor *actor) {
-    return g_scene->shapeTable->entries[actor->shapeIndex].shape;
-}
-
 /**
  * @note Address: 0x80074C78
  * @note Size: 0x590
@@ -828,7 +823,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     ScorecardSprite *sprite;
     s32 j;
 
-    shape = GetActorShapeRecord(g_actorTable[5]);
+    shape = GetActorShape(g_actorTable[5]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -841,7 +836,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
         }
     }
 
-    shape = GetActorShapeRecord(g_actorTable[6]);
+    shape = GetActorShape(g_actorTable[6]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -875,7 +870,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
         }
     }
 
-    shape = GetActorShapeRecord(g_actorTable[4]);
+    shape = GetActorShape(g_actorTable[4]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     if (ctx->playerCount != 0) {
