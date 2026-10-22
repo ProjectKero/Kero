@@ -1054,6 +1054,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     s32 row;
     s32 y;
     s32 col;
+    OverlayFade *tabGlow;
 
     icon = GetRenderSlotIcon(g_actorTable[4]);
     EnableBlendingB();
@@ -1063,7 +1064,8 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     DrawColoredQuadOffset(&g_vsEntryRects[12], 1, color, 0xE7, 0x1D);
 
     rowY = g_vsPlayerRowY;
-    for (row = 0; row < 4; row++) {
+    col = 0;
+    for (row = col; row < 4; row++) {
         s32 rowCenter = rowY[row];
         s32 half = (24.0f * state->widgets[row].current);
 
@@ -1073,9 +1075,9 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
 
     for (row = 0, y = 0x93; row < 4; row++, y += 0x50) {
         s32 bottom = y + 0x24;
-        s32 top = y - 0x24;
         u32 cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].level * (2.0f * (state->widgets[row].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
         s32 x = 0x113;
+        s32 top = y - 0x24;
 
         for (col = 0; col <= row; col++, x += 0x60) {
             u8 port = state->playerPadSlot[col];
@@ -1106,7 +1108,8 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     BindVsArenaBadge();
     DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_BADGE], 1, color, 0x201, 0x28);
     if (state->menuInputLocked != 0) {
-        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[1].alpha);
+        tabGlow = state->tabGlow;
+        DrawVsArenaPromptBar(state, 0, &color, tabGlow[1].alpha);
     }
 }
 
