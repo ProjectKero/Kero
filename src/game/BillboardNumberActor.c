@@ -36,6 +36,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/RenderSlotExtraData.h"
+#include "game/ActorEvent.h"
 
 Mtx44 g_rotatingTexMtx;
 
@@ -386,9 +387,7 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
 
         target->flags &= ~ACTOR_FLAG_SOLID;
 
-        if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, target->eventIndex, target, leftover);
-        }
+        StartActorEvent(target, leftover);
 
         sub->mode |= 0x20;
 
