@@ -387,6 +387,7 @@ void UpdateEndingState(s32 elapsedFrames) {
             u16 (*size)[2];
             s32 count;
 
+            /* Inline copy of GetActorShape: calling it changes this function's code. */
             BindBlendedTexture(g_scene->shapeTable->entries[entry->shapeIndex].shape);
             SetTexturedQuadState(1);
 

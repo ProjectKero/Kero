@@ -626,6 +626,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         u32 cursorColor = 0xFFFFFF00U | (u8) ctx->infoAlpha;
         ShapeRecord *shape;
 
+        /* Inline copy of GetActorShape: calling it changes this function's code. */
         shape = g_scene->shapeTable->entries[g_actorTable[9]->shapeIndex].shape;
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);

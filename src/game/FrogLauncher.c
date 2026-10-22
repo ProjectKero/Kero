@@ -128,6 +128,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     for (i = 0; i < g_motionTrailBuffer.ringCounter; i++) {
         AppendColorKeyframe(rainbow, g_motionTrailBuffer.ring[i].color, g_motionTrailBuffer.ring[i].time);
     }
+    /* Inline copy of GetActorShape: calling it changes this function's code. */
     shape = g_scene->shapeTable->entries[curve->shapeIndex].shape;
     prim = &shape->firstPrimitive;
     for (i = 0; i < shape->primitiveCount; i++) {
@@ -146,6 +147,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     for (j = 0; j < g_motionTrailBuffer.entryCount2; j++) {
         g_motionTrailBuffer.trackedKinds[j] = AppendTextureKeyframe(targetDecal, g_motionTrailBuffer.entryKinds2[j], g_motionTrailBuffer.entryTimes2[j], 4);
     }
+    /* Inline copy of GetActorShape: calling it changes this function's code. */
     shape = g_scene->shapeTable->entries[curve->shapeIndex].shape;
     prim = &shape->firstPrimitive;
     for (j = 0; j < shape->primitiveCount; j++) {

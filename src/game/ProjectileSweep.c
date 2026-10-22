@@ -1024,6 +1024,7 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
     if (NarrowSortedRange((KeyedElement *) path, &first, &last, lowest, highest) == 0) {
         return 0;
     }
+    /* Inline copy of GetActorShape: calling it changes this function's code. */
     shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
     BuildNodeWorldToLocalMtx(mtx.m, node);
     if (first < apexStep && apexStep > last) {

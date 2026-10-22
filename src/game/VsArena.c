@@ -940,6 +940,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 
 /* Binds the badge icon for colored quads. */
 static inline void BindVsArenaBadge(void) {
+    /* Inline copy of GetActorShape: calling it changes this function's code. */
     ShapeRecord *icon = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
 
     EnableBlendingB();
@@ -1325,6 +1326,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
 
     state->unk40 = 0;
     for (catchUpIndex = 0; catchUpIndex < catchUpFrames; catchUpIndex++) {
+        /* Inline copy of PollPads: calling it changes this function's code. */
         if (catchUpIndex > 0) {
             state->pads[0] = GetPadState(0);
         } else {

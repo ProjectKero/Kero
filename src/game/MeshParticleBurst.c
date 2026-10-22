@@ -131,6 +131,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     MeshBurstGroup *group;
     ShapePrimitive *prim;
 
+    /* Inline copy of GetActorShape: calling it changes this function's code. */
     shape = g_scene->shapeTable->entries[source->shapeIndex].shape;
     primitiveCount = shape->primitiveCount;
     if (primitiveCount == 0) {

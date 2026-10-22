@@ -13,6 +13,7 @@
 #include "doom/z_zone.h"
 #include "game/macros.h"
 #include "dolphin/mtx.h"
+#include "game/ActorShape.h"
 
 /* Sizes the actor's blend vertex buffer from its shape's primitives: one
  * vertex per primitive vertex, 0x18 bytes each if any primitive has vertex
@@ -25,12 +26,13 @@ static inline void AllocBlendVertexBuffer(Actor *arg) {
     ShapePrimitive *prim;
     u16 count;
 
-    shape = g_scene->shapeTable->entries[arg->shapeIndex].shape;
+    shape = GetActorShape(arg);
     count = shape->primitiveCount;
     prim = &shape->firstPrimitive;
     for (i = 0, sum = 0, colorFlags = 0; i < count; i++) {
         sum += prim->vertexCount;
         colorFlags |= prim->flags & SHAPE_PRIMITIVE_HAS_COLOR;
+        /* Inline copy of NextShapePrimitive: calling it changes this function's code. */
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     }
 

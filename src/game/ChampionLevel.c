@@ -1016,6 +1016,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             slot5 = level->field803;
             if (g_actorTable[6] != NULL) {
                 Actor *entry = g_actorTable[6];
+                /* Inline copy of GetActorShape: calling it changes this function's code. */
                 ShapeRecord *shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
 
                 prim = &shape->firstPrimitive;

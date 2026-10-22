@@ -75,6 +75,7 @@ StreamBuffer *OpenDvdAudioStream(char **path, char *mode) {
 
     FormatLangSuffixedFilename(filename, *path);
 
+    /* Inline copy of OpenStreamBufferSlot: calling it changes this function's code. */
     for (slotIndex = 0; slotIndex < 4; slotIndex++) {
         if (!((1 << slotIndex) & g_streamBufferMask)) {
             break;

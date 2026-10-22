@@ -980,6 +980,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         Actor *slotRec = g_actorTable[0x958 / 4];
 
         if (slotRec != NULL) {
+            /* Inline copy of GetActorShape: calling it changes this function's code. */
             ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) slotRec)->shapeIndex].shape;
             ShapePrimitive *prim = &shape->firstPrimitive;
             f32 dx, dy;
@@ -1132,6 +1133,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             slot = level->field803;
             if (g_actorTable[6] != NULL) {
+                /* Inline copy of GetActorShape: calling it changes this function's code. */
                 ShapeRecord *shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
                 ShapePrimitive *prim = &shape->firstPrimitive;
                 s32 j;

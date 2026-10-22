@@ -255,6 +255,7 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
             frame = 1;
             break;
         }
+        /* Inline copy of SetFaceFrame: calling it changes this function's code. */
         {
             ParsedBlobHeader *link = extra->link;
             DrawItemList *face = GetTextureCacheSlot(g_renderState.texBindingCache, link->recordTable[5]->firstPrimitive.textureId);

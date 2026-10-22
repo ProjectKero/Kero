@@ -289,6 +289,7 @@ static inline s32 ProbeHitsSphere(Actor *node, Vec *start, Vec *delta, Vec *cent
     ShapeRecord *shape;
     f32 radius, lenSq, dot, distSq, t;
 
+    /* Inline copy of GetActorShape: calling it changes this function's code. */
     shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
     MidpointVec(centre, &node->extentMin, &node->extentMax);
     AddVecInPlace(centre, &node->pos);
@@ -637,6 +638,7 @@ s32 FindNodeHitBySweep(Actor *actor, Actor **hitNode, Vec *from, Vec *to, f32 ra
             }
             break;
         case 2: {
+            /* Inline copy of GetActorShape: calling it changes this function's code. */
             f32 reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius * node->scale.x + sweep.threshold;
 
             if (SquareDistVec(&node->pos, &sweep.srcPoints[1]) < reach * reach) {
@@ -1002,6 +1004,7 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     }
 
     SubVec(&delta, &rec->transformedPoints[1], &rec->transformedPoints[0]);
+    /* Inline copy of GetActorShape: calling it changes this function's code. */
     radiusPlusThresh = g_scene->shapeTable->entries[n->shapeIndex].shape->radius + threshold;
 
     radiusSq = radiusPlusThresh * radiusPlusThresh;
@@ -1732,6 +1735,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
 
         if (flags & 0x80) {
             /* face/polygon candidate */
+            /* Inline copy of GetActorShape: calling it changes this function's code. */
             ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
             Vec *vertices;
             Vec *faceNormal;
@@ -2686,6 +2690,7 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
             && (ctx->transformedPoints[0].y + threshold) < node->extentMin.y)) {
         return 0;
     }
+    /* Inline copy of GetActorShape: calling it changes this function's code. */
     reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius + threshold;
     SubVec(&delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
     reachSq = reach * reach;
@@ -2788,6 +2793,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 ra
                 BOOL inside;
 
                 SubVec(&offset, &ctx.srcPoints[1], &node->pos);
+                /* Inline copy of GetActorShape: calling it changes this function's code. */
                 reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius + ctx.threshold;
                 lenSq = DotVec(&offset, &offset);
                 if (lenSq < reach * reach) {

@@ -398,6 +398,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
             web->state = SPIDERWEB_REBOUND;
             StartActorEvent(actor, 2);
         } else {
+            /* Inline copy of GetActorShape: calling it changes this function's code. */
             SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->shapeIndex].shape, web->spoke,
                                    web->depth * CosPoly(web->timer / 0.8f));
             holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
