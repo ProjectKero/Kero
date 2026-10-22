@@ -14,11 +14,13 @@
 #include "game/macros.h"
 #include "dolphin/mtx.h"
 
-/* Sizes the actor's blend vertex buffer from its shape's primitives. */
-static inline void AllocShapeVertexBuffer(Actor *arg) {
+/* Sizes the actor's blend vertex buffer from its shape's primitives: one
+ * vertex per primitive vertex, 0x18 bytes each if any primitive has vertex
+ * colors (SHAPE_PRIMITIVE_HAS_COLOR), else 0x14. */
+static inline void AllocBlendVertexBuffer(Actor *arg) {
     s32 i;
     s32 sum;
-    s32 orMask;
+    s32 colorFlags;
     ShapeRecord *shape;
     ShapePrimitive *prim;
     u16 count;
@@ -26,14 +28,14 @@ static inline void AllocShapeVertexBuffer(Actor *arg) {
     shape = g_scene->shapeTable->entries[arg->shapeIndex].shape;
     count = shape->primitiveCount;
     prim = &shape->firstPrimitive;
-    for (i = 0, sum = 0, orMask = 0; i < count; i++) {
+    for (i = 0, sum = 0, colorFlags = 0; i < count; i++) {
         sum += prim->vertexCount;
-        orMask |= prim->flags & 2; // what is 2 here? I want an enum for the flag name and I want `orMask` renamed to something meaningful. This pattern is common in the code so search it out.
+        colorFlags |= prim->flags & SHAPE_PRIMITIVE_HAS_COLOR;
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     }
 
     if (sum > 0) {
-        s32 elemSize = (orMask & 2) ? 0x18 : 0x14;
+        s32 elemSize = (colorFlags & SHAPE_PRIMITIVE_HAS_COLOR) ? 0x18 : 0x14;
         void *buf = Z_Malloc(sum * elemSize);
         ((MotionFrames *) arg->extraData)->vertexBuffer = buf;
         if (buf != NULL) {
@@ -58,9 +60,9 @@ static inline void AllocShapeVertexBuffer(Actor *arg) {
  * NonMatching: retail loads the vertex sum's zero on its own; ours copies
  * it from the NULL stores' zero (3 words).
  *
- * Tried without gain: `for (i = 0, sum = 0, orMask = 0; ...)` gives the
+ * Tried without gain: `for (i = 0, sum = 0, colorFlags = 0; ...)` gives the
  * mask retail's copy from the sum; the sum's own `li` still comes from the
- * NULL stores' zero. Types of sum/orMask, their declaration order, `if
+ * NULL stores' zero. Types of sum/colorFlags, their declaration order, `if
  * (count > 0)` around the loop and the initializer orderings leave it at 3
  * or worse.
  */
@@ -117,7 +119,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
         }
     }
 
-    AllocShapeVertexBuffer(parent);
+    AllocBlendVertexBuffer(parent);
 
     return actor;
 }
