@@ -19,6 +19,7 @@
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderSlotExtraData.h"
+#include "game/ActorEvent.h"
 
 static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *extra);
 
@@ -201,9 +202,7 @@ void TickBomb(Scene *scene, Actor *actor) {
         break;
     case 3:
         if (extra->flags & 1) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 7);
-            }
+            StartActorEvent(actor, 7);
             actor->flags |= ACTOR_FLAG_HIDDEN;
             extra->state = 4;
             extra->timer = 0.0f;

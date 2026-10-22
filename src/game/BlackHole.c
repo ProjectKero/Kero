@@ -30,6 +30,7 @@
 #include "game/TransformPoints.h"
 #include "game/MotionSweep.h"
 #include "game/RenderSlotExtraData.h"
+#include "game/ActorEvent.h"
 
 PairedTimedEventLogs g_pairedTimedEventLogs;
 
@@ -179,9 +180,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
         next->object = object;
         object->pos = next->dest->pos;
         next->timer = 0.0f;
-        if (next->dest->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, next->dest->eventIndex, next->dest, 2);
-        }
+        StartActorEvent(next->dest, 2);
         next->state = 4;
         ctx->object = NULL;
         ctx->timer = 0.0f;
@@ -216,9 +215,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
     CrossVec(&basis[2], &basis[0], &basis[1]);
     NormalizeVec3(&basis[1]);
     if (SquareDistVec(&object->pos, &actor->pos) <= 2.25f && !(ctx->flags & 2)) {
-        if (ctx->dest->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, ctx->dest->eventIndex, ctx->dest, 5);
-        }
+        StartActorEvent(ctx->dest, 5);
         ctx->flags |= 2;
     }
     return 0;
@@ -268,12 +265,8 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
         object->rot[2].z = -object->rot[2].z;
         ResetWalkerForLaunch(object, 0, speed, -0.5235988f);
         ctx->object = NULL;
-        if (ctx->dest->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, ctx->dest->eventIndex, ctx->dest, 3);
-        }
-        if (ctx->dest->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, ctx->dest->eventIndex, ctx->dest, 5);
-        }
+        StartActorEvent(ctx->dest, 3);
+        StartActorEvent(ctx->dest, 5);
         if (ctx->effect != NULL) {
             ReleaseActor(g_scene->actorPool, ctx->effect);
             ctx->effect = NULL;
@@ -317,9 +310,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
 
     switch (ctx->state) {
     case 1:
-        if (ctx->dest->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, ctx->dest->eventIndex, ctx->dest, 1);
-        }
+        StartActorEvent(ctx->dest, 1);
         ctx->timer = 0.0f;
         ctx->state = 2;
         break;
@@ -355,9 +346,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
 
         ctx->timer += scene->frameDt;
         if (ctx->timer >= 1.0f) {
-            if (ctx->dest->flags & 0x800000) {
-                StartKeroEvent(g_scene->vm, ctx->dest->eventIndex, ctx->dest, 4);
-            }
+            StartActorEvent(ctx->dest, 4);
             ctx->state = 7;
             break;
         }
