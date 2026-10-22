@@ -41,9 +41,9 @@ Wreckage: when a function's work dir still holds outputs from a run that was
 killed (no live permuter_run.py lock), `run` judges those first and only
 starts over when they hold nothing. `scavenge` does the same for every work
 dir in tools/permuter_work, whoever left it there, and lands or queues for
-review what it finds. Every judged dir is deleted afterwards (unless the
-judging failed with an error), and so are husks with no outputs and loose
-files in tools/permuter_work; a dir a live run holds is never touched.
+review what it finds. A dir is deleted only once its outputs
+have been judged and the outcome recorded (never after an error); dirs
+without outputs, loose files and a dir a live run holds are left alone.
 
 Before `run` or `scavenge` starts, a preflight check makes sure this
 machine's compiler output matches everyone else's: main.dol must build
@@ -578,10 +578,6 @@ def cmd_scavenge(args):
     for d in dirs:
         func = os.path.basename(os.path.dirname(d))
         if not outputs_of(d):
-            # A husk: a scaffold whose run found nothing, or was cleared.
-            if not is_live(d) and not args.keep and not args.dry_run and not args.functions:
-                shutil.rmtree(d, ignore_errors=True)
-                print(f'{func}: no outputs; removed', flush=True)
             continue
         if is_live(d):
             print(f'{func}: a live permuter run holds it; skipped', flush=True)
@@ -612,15 +608,6 @@ def cmd_scavenge(args):
                 shutil.rmtree(d, ignore_errors=True)
             continue
         record(func, status, detail + ' (scavenged)', args, 'scavenge')
-    if not args.keep and not args.dry_run and not args.functions:
-        # Loose files left by old runs: logs and --debug leftovers.
-        work_root = os.path.join(ROOT, 'tools', 'permuter_work')
-        for f in glob.glob(os.path.join(work_root, '*')):
-            if os.path.isfile(f):
-                os.remove(f)
-        for name in ('debug_compiled_object.o', 'debug_source.c'):
-            if os.path.exists(os.path.join(ROOT, name)):
-                os.remove(os.path.join(ROOT, name))
     print('scavenge finished', flush=True)
 
 
