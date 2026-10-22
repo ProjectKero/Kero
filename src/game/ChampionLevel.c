@@ -1652,16 +1652,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             return 3;
         }
     } else {
-        u32 mask = pad->trg;
-
-        if (level->playerStates[level->activePlayer].controlScheme == 2) {
-            if (mask & 0x40) {
-                mask |= 0x100;
-            }
-            if (mask & 0x20) {
-                mask |= 0x200;
-            }
-        }
+        u32 mask = RemapAimButtons(level, pad->trg);
 
         if (mask & 0x200) {
             return 1;

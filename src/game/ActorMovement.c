@@ -4167,13 +4167,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
         if (surface == 0x400) {
             SetMovementPose(actor, 0x1C);
         } else {
-            f32 speed = ComputeDistance3D(&extra->moveVelocity.x) / 6.0f;
-
-            if (speed > 1.0f) {
-                speed = 1.0f;
-            }
-            JitterHeading(extra, 0.0f);
-            if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 2.0f * speed, 1.0f)) {
+            if (!HopOffGround(actor, extra)) {
                 AbandonGroundMovement(actor, extra);
             }
         }
