@@ -120,6 +120,7 @@ static inline BOOL IsInsidePolygon(Vec *normal, Vec *p, Vec **verts, s32 count) 
     f32 ax = fabsf(normal->x);
     f32 ay = fabsf(normal->y);
     f32 az = fabsf(normal->z);
+    f32 *coords;
     s32 axis, a, b;
     s32 k;
     Point2 pt, prev, cur;
@@ -137,14 +138,16 @@ static inline BOOL IsInsidePolygon(Vec *normal, Vec *p, Vec **verts, s32 count) 
         b = sAxisPairs[axis][0];
     }
 
-    cur.x = (&verts[count - 1]->x)[a];
-    cur.y = (&verts[count - 1]->x)[b];
+    coords = &verts[count - 1]->x;
+    cur.x = coords[a];
+    cur.y = coords[b];
     pt.x = (&p->x)[a];
     pt.y = (&p->x)[b];
     for (k = 0; k < count; k++) {
         prev = cur;
-        cur.x = (&verts[k]->x)[a];
-        cur.y = (&verts[k]->x)[b];
+        coords = &verts[k]->x;
+        cur.x = coords[a];
+        cur.y = coords[b];
         if ((cur.x - prev.x) * (pt.y - prev.y) - (cur.y - prev.y) * (pt.x - prev.x) > 1e-7f) {
             return FALSE;
         }
@@ -435,7 +438,7 @@ s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *pt
 /**
  * @note Address: 0x800CA310
  * @note Size: 0xBD0
- * @note Match: 99.00% (fuzzy) 124 (objcmp) 124 (rawdiff)
+ * @note Match: 99.99% (fuzzy) 1 (objcmp) 1 (rawdiff)
  *
  * Returns the first face of `leaf` (triangles, then quads) that the
  * segment from `ptA` along `delta` crosses from the front, storing the
@@ -448,10 +451,11 @@ s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *pt
  * The hit point is computed before the vertices are gathered, which is
  * where retail schedules its store.
  *
- * NonMatching: register numbering around the inlined IsInsidePolygon, and
- * the first fallback's last vertex is read through the saved `verts`
- * pointer (0xc(r31)) where retail reads the stack slot (0x6c(r1)).
- * Declaration order of the helper's locals and `verts + 1` do not change it.
+ * NonMatching: one load. In the last fallback, IsInsidePolygon's first
+ * read of `verts[3]` goes through the saved `verts` pointer (0xc(r31))
+ * where retail reads the stack slot (0x6c(r1)). Declaration order of the
+ * helper's locals, `verts + 1`, and moving `verts[2] = verts[3]` do not
+ * change it.
  */
 OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
     OctreeFace *face;
@@ -613,14 +617,12 @@ void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **list
 /**
  * @note Address: 0x800C99F0
  * @note Size: 0x544
- * @note Match: 99.04% (fuzzy) 49 (objcmp) 49 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Returns the face of `leaf` (triangles, then quads) nearest to `point`
  * whose plane distance beats |*outDist| and whose projection of `point`
  * onto its plane lies inside it, storing that signed distance in
  * `*outDist`. Returns NULL if none does.
- *
- * NonMatching: register numbering around the inlined IsInsidePolygon.
  */
 OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
     f32 best = fabsf(*outDist);
