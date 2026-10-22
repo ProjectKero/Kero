@@ -198,10 +198,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
         AxisAngleToMtx44(tilt.m, &dir, 18.849556f * scene->frameDt);
         RotateVectors(tilt.m, &object->rot[0], &object->rot[0], 3);
         up = &object->rot[1];
-        facing = &object->rot[2];
         NormalizeVec3(up);
-        /* Artificial register-allocator perturbation: the same pointer stored again;
-         * no retail source basis. */
         facing = &object->rot[2];
         NormalizeVec3(facing);
         CrossVec(up, facing, &object->rot[0]);

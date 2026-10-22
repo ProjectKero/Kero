@@ -109,7 +109,11 @@ void SetClodField25(Actor *actor, s32 value) {
  * first child (type 5) over the end that was taken.
  *
  * NonMatching: float register numbering in the two distance tests. The no-op
- * self-assignment of `endA.z` in the first test is an artificial perturbation.
+ * self-assignment of `endA.z` in the first test is an artificial perturbation:
+ * as a float store it makes the second test reload the player's x and z, as
+ * retail does; without it they stay in registers (rawdiff 16 -> 140). A
+ * shared helper for the two tests, `dx` first, other sum orders, and a
+ * separate `if (!taken)` for the second test all keep them cached.
  */
 s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
     Actor *player = g_levelData->player;
