@@ -1199,13 +1199,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
 
-            SetActorReactionKindAndSwitchAnim(rec->parts[0], 0);
-            if (rec->parts[1] != NULL) {
-                SetActorReactionKindAndSwitchAnim(rec->parts[1], 0);
-            }
-            if (rec->parts[2] != NULL) {
-                SetActorReactionKindAndSwitchAnim(rec->parts[2], 0);
-            }
+            SetCharacterReaction(rec, 0);
             SetMovementPose(anim, 0);
             lv->flags &= 0xBFFFFFFC;
             view = ActivateSceneView(scene, 0);
@@ -1352,13 +1346,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (level->phaseStep == 0) {
-        SetActorReactionKindAndSwitchAnim(rec->parts[0], 1);
-        if (rec->parts[1] != NULL) {
-            SetActorReactionKindAndSwitchAnim(rec->parts[1], 1);
-        }
-        if (rec->parts[2] != NULL) {
-            SetActorReactionKindAndSwitchAnim(rec->parts[2], 1);
-        }
+        SetCharacterReaction(rec, 1);
         RefreshAimReticle(level);
 
         lv->flags |= 0xC0000000;
@@ -2654,13 +2642,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
             rec->parts[0]->flags |= 0x20000000 | 0x40;
             partner->flags |= ACTOR_FLAG_DISABLED | 0x40;
-            SetActorReactionKindAndSwitchAnim(rec->parts[0], 0);
-            if (rec->parts[1] != NULL) {
-                SetActorReactionKindAndSwitchAnim(rec->parts[1], 0);
-            }
-            if (rec->parts[2] != NULL) {
-                SetActorReactionKindAndSwitchAnim(rec->parts[2], 0);
-            }
+            SetCharacterReaction(rec, 0);
 
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
             ScaleAddVec((Vec *) obj, &delta, 4.0f, &target->pos);
