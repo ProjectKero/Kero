@@ -38,10 +38,12 @@ ignored). For each function, in order:
         is left alone.
  7. Landing updates the match note, checks main.dol, commits and pushes.
 
-Wreckage: when a function's work dir still holds outputs from a run that was
-killed (no live permuter_run.py lock), `run` judges those first and only
-starts over when they hold nothing. `scavenge` does the same for every work
-dir in tools/permuter_work, whoever left it there, and lands or queues for
+Work dirs: this tool builds and runs in tools/permuter_autorun_work/<Func>,
+never in tools/permuter_work (hand-built scaffolds). When a function's work
+dir still holds outputs from a run that was killed (no live permuter_run.py
+lock), `run` judges those first and only starts over when they hold nothing.
+`scavenge` does the same for every work dir in both places, whoever left it
+there, and lands or queues for
 review what it finds. A dir is deleted only once its outputs
 have been judged and the outcome recorded (never after an error); dirs
 without outputs, loose files and a dir a live run holds are left alone.
@@ -76,6 +78,10 @@ import source_minimize  # noqa: E402
 import screen_permuter_candidates as screen  # noqa: E402
 
 STATE = os.path.join(ROOT, 'build', 'permuter_autorun', 'state.json')
+# This tool's own work dirs, apart from tools/permuter_work (hand-built
+# scaffolds), so neither can trip over the other. scavenge looks in both.
+AUTO_WORK = os.path.join(ROOT, 'tools', 'permuter_autorun_work')
+WORK_ROOTS = (AUTO_WORK, os.path.join(ROOT, 'tools', 'permuter_work'))
 REVIEW_DIR = os.path.join(ROOT, 'handoffs', 'autorun', 'review')
 MAX_CANDIDATES = 12
 DONE = ('landed', 'no-win', 'review', 'unfaithful', 'matched', 'not-found')
@@ -346,7 +352,7 @@ def process(func, args, state):
         return 'matched', 'already matches'
     if before is None:
         return 'not-found', 'rawdiff failed'
-    work = os.path.join(ROOT, 'tools', 'permuter_work', func)
+    work = os.path.join(AUTO_WORK, func)
     if is_live(work):
         return 'busy', 'a live permuter run holds this directory'
     # Outputs left by a run that was killed: judge them before starting over.
@@ -632,15 +638,15 @@ def cmd_run(args):
             state[func] = {'status': status, 'detail': detail,
                            'at': datetime.datetime.now().isoformat(timespec='seconds'), 'host': socket.gethostname()}
             save_state(state)
-        record(func, status, detail, args, args.queue)
+        record(func, status, detail, args, args.queue, os.path.join(AUTO_WORK, func))
     print('queue finished', flush=True)
 
 
 UNJUDGED = 'tools/permuter_wreckage_unjudged'
 
 
-def error_help(func):
-    work = f'tools/permuter_work/{func}'
+def error_help(func, work):
+    work = os.path.relpath(work, ROOT)
     return (f'\n!! {func}: judging its outputs failed, so they are kept in {work}.\n'
             f'!! Fix the cause (the message above says what broke) and rerun\n'
             f'!!     python tools/permuter_autorun.py scavenge {func}\n'
@@ -650,9 +656,10 @@ def error_help(func):
 
 
 def cmd_set_aside(args):
-    src = os.path.join(ROOT, 'tools', 'permuter_work', args.func)
-    if not os.path.isdir(src):
-        sys.exit(f'{src} does not exist')
+    found = [os.path.join(r, args.func) for r in WORK_ROOTS if os.path.isdir(os.path.join(r, args.func))]
+    if not found:
+        sys.exit(f'{args.func} has no work dir in {" or ".join(os.path.relpath(r, ROOT) for r in WORK_ROOTS)}')
+    src = found[0]
     if is_live(src):
         sys.exit(f'a live permuter run holds {src}')
     dest_root = os.path.join(ROOT, UNJUDGED)
@@ -666,12 +673,12 @@ def cmd_set_aside(args):
     print(f'moved {os.path.relpath(src, ROOT)} to {os.path.relpath(dest, ROOT)}')
 
 
-def record(func, status, detail, args, logname):
-    """Log an outcome, commit and push it, and clear the function's work dir."""
+def record(func, status, detail, args, logname, work):
+    """Log an outcome, commit and push it, and clear the judged work dir."""
     if args.dry_run:
         print(f'{func}: {status}: {detail}', flush=True)
         if status == 'error':
-            print(error_help(func), flush=True)
+            print(error_help(func, work), flush=True)
         print(run(['git', 'diff', '--', 'src', 'include']).stdout)
         git('checkout', '--', 'src', 'include', check=False)
         return
@@ -689,9 +696,9 @@ def record(func, status, detail, args, logname):
         sys.exit(str(e))
     # An error means the outputs were not judged: keep them for the next try.
     if status == 'error':
-        print(error_help(func), flush=True)
+        print(error_help(func, work), flush=True)
     elif not args.keep:
-        shutil.rmtree(os.path.join(ROOT, 'tools', 'permuter_work', func), ignore_errors=True)
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def cmd_scavenge(args):
@@ -699,7 +706,7 @@ def cmd_scavenge(args):
     tools/permuter_work, and land or queue for review what they found."""
     if not args.dry_run:
         preflight()
-    dirs = sorted(glob.glob(os.path.join(ROOT, 'tools', 'permuter_work', '*', '')))
+    dirs = sorted(d for r in WORK_ROOTS for d in glob.glob(os.path.join(r, '*', '')))
     if args.functions:
         dirs = [d for d in dirs if os.path.basename(os.path.dirname(d)) in args.functions]
     run(['ninja', 'build/GKREB2/report.json'])
@@ -735,7 +742,7 @@ def cmd_scavenge(args):
             if not args.keep and not args.dry_run:
                 shutil.rmtree(d, ignore_errors=True)
             continue
-        record(func, status, detail + ' (scavenged)', args, 'scavenge')
+        record(func, status, detail + ' (scavenged)', args, 'scavenge', d)
     print('scavenge finished', flush=True)
 
 
@@ -841,7 +848,7 @@ def main():
     p.add_argument('--out', required=True)
     p.add_argument('--prefix', default='game/', help='only units whose name starts with this')
     p.add_argument('functions', nargs='*', help='only these functions (default: every non-matching one)')
-    sc = sub.add_parser('scavenge', help='judge the outputs of killed or abandoned runs in tools/permuter_work')
+    sc = sub.add_parser('scavenge', help='judge the outputs of killed or abandoned runs (tools/permuter_autorun_work and tools/permuter_work)')
     sc.add_argument('functions', nargs='*', help='only these work dirs (default: all)')
     sc.add_argument('--no-push', dest='push', action='store_false')
     sc.add_argument('--dry-run', action='store_true')
