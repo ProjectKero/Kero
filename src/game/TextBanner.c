@@ -35452,7 +35452,9 @@ void AdvanceTextBanner(TextBanner *banner, f32 dt) {
  * @note Match: 100%
  *
  * Writes each glyph's four corners at the current frame to `out`, 8 floats
- * a glyph, laid out as DrawTextBanner draws them.
+ * a glyph, laid out as DrawTextBanner draws them: its position channel scaled
+ * by posScale and offset by the anchor (y flipped), plus its corner channels
+ * scaled by quadScale.
  */
 void EvaluateTextBannerCorners(TextBanner *banner, f32 *out) {
     f32 frame = 30.0f * banner->elapsed;
