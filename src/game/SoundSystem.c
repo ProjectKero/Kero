@@ -375,7 +375,7 @@ void PreloadMusicFile(s32 value) {
 /**
  * @note Address: 0x800CD9C0
  * @note Size: 0x68
- * @note Match: 96.92% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Address-contiguous with RequestMusicStreamStart (0x800CDA2C) - sets a new music-stream volume-ramp target. Converts
  * `durationMs` to a frame count at 30 fps (`durationMs * 30 / 1000`);
@@ -390,30 +390,21 @@ void PreloadMusicFile(s32 value) {
  * target of OpSetMusicStreamVolumeRamp, an actor-event opcode) forwards its
  * own 2 argSlot values here unchanged; both are read.
  *
- * NonMatching: register numbering only (which register holds the cached
- * `g_musicStreamState` base and which `frames`). The step's delta uses
- * `targetVolume << 8` unmasked, unlike the two stores of the Q8 value. The
- * `& 0xFFFFFFFFFFFFFFFFu` on the zero-frame `current` store is an artificial
- * register-allocator perturbation (a no-op mask) with no confirmed basis in retail
- * source; it brings the object from 15 to 10 raw differences. The
- * `(0, frames - 1)` wrapper of `framesMinus1` is a second such perturbation
- * (10 to 8).
+ * The step's delta uses `targetVolume << 8` unmasked, unlike the two stores
+ * of the Q8 value.
  */
 void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
     MusicStreamState *base = &g_musicStreamState;
     u32 frames = (durationMs * 30) / 1000u;
 
     if (frames == 0) {
-        base->current = ((((u8) targetVolume) & 0xFFFFFFFFFFFFFFFFu) << 8);
+        base->current = ((u8) targetVolume << 8);
         base->step = 0;
     } else {
-        /* Artificial register-allocator perturbation: `(0, ...)` evaluates to
-         * frames - 1 and has no basis in retail source. */
-        u32 framesMinus1 = (0, frames - 1);
         s32 delta = (targetVolume << 8) - base->current;
         s32 absDelta = (delta < 0) ? -delta : delta;
 
-        base->step = ((absDelta + framesMinus1) / frames);
+        base->step = (absDelta + frames - 1) / frames;
     }
     base->target = ((targetVolume) << 8);
 }
