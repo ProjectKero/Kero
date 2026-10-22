@@ -164,9 +164,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
                 dx *= dx;
                 dx += dz * dz;
                 if (dx < radius * radius) {
-                    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                        extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
-                    }
+                    StartActorEventFiber(actor, 0, &extra->event);
                     extra->marker->flags &= ~0x40;
                     actor->pos.x = 100.0f;
                     actor->pos.y = 100.0f;
@@ -234,9 +232,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
             extra->held = NULL;
             extra->state = 3;
         } else if (extra->flags & 1) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 5);
-            }
+            StartActorEventFiber(actor, 5, &extra->event);
             extra->marker->flags |= 0x40;
             extra->flags &= ~1;
             extra->flags |= 2;

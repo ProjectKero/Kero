@@ -137,9 +137,7 @@ void TickBomb(Scene *scene, Actor *actor) {
         player = g_levelData->player;
         if (player != NULL) {
             if (IsPlayerReadyToBeHeld(player, actor, extra)) {
-                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
-                }
+                StartActorEventFiber(actor, 1, &extra->event);
                 extra->target = player;
                 GrabFrog(player, -1, 1);
                 extra->flags |= 1;
@@ -250,9 +248,7 @@ void StartHitReaction(Actor *ctx, Actor *source) {
 
     sub->state = 1;
     sub->timer = 0.0f;
-    if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
-        sub->event = StartKeroEvent(g_scene->vm, ctx->eventIndex, ctx, 1);
-    }
+    StartActorEventFiber(ctx, 1, &sub->event);
     sub->target = source;
     GrabFrog(source, -1, 1);
     sub->flags |= 1;

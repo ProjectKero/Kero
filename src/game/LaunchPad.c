@@ -185,9 +185,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
                     s16 yawDeg;
                     s16 pitchDeg;
 
-                    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                        ctx->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
-                    }
+                    StartActorEventFiber(actor, 0, &ctx->event);
                     for (i = 0; i < ctx->partCount; i++) {
                         ((BonusBubbleExtraData *) ctx->parts[i]->extraData)->points = ctx->partValues[i];
                     }

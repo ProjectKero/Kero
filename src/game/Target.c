@@ -21,6 +21,7 @@
 #include "game/SfxEmitters.h"
 #include "game/KeroVM.h"
 #include "dolphin/mtx.h"
+#include "game/ActorEvent.h"
 
 /**
  * @note Address: 0x80074958
@@ -314,9 +315,7 @@ void TickTarget(Scene *scene, Actor *actor) {
         }
         AbandonGroundMovement(caught, caughtExtra);
         extra->caught = NULL;
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
-        }
+        StartActorEventFiber(actor, 0, &extra->event);
         extra->timer = 0.0f;
         extra->state = 3;
         break;

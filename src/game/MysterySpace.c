@@ -313,9 +313,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
                     dx *= dx;
                     dx += dz * dz;
                     if (dx <= radiusSq) {
-                        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
-                        }
+                        StartActorEventFiber(actor, 0, &extra->event);
                         PlaySfxAtPositionB(0x176, &actor->pos, 40.0f);
                         GrabFrog(player, -1, 1);
                         extra->target = player;

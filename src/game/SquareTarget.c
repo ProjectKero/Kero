@@ -18,6 +18,7 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/TransformPoints.h"
+#include "game/ActorEvent.h"
 
 f32 g_squareTargetHeightRange = 0.5f;
 
@@ -99,9 +100,7 @@ void TickSquareTarget(Scene *scene, Actor *actor) {
 
             if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
                 if (SquareTargetContains(actor, player)) {
-                    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                        extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
-                    }
+                    StartActorEventFiber(actor, 0, &extra->event);
                     extra->state = 1;
                     GrabFrog(player, -1, 1);
                     extra->held = player;

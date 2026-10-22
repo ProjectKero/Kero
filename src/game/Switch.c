@@ -168,9 +168,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
             extra->platform->pos.y = extra->baseY;
             extra->rod->pos.y = 0.02f + extra->baseY;
             extra->state = 3;
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 7);
-            }
+            StartActorEventFiber(actor, 7, &extra->event);
             break;
         }
         extra->platform->pos.y = 0.15f * (extra->timer / 0.15f) + (extra->baseY - 0.15f);

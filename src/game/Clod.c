@@ -292,18 +292,14 @@ void TickClod(Scene *scene, Actor *actor) {
         break;
     case 2:
         trigger = extra->trigger;
-        if (extra->trigger->flags & ACTOR_FLAG_HAS_EVENT) {
-            extra->event = StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, trigger, 0xA);
-        }
+        StartActorEventFiber(trigger, 0xA, &extra->event);
         extra->state = 3;
         break;
     case 3:
         trigger = extra->trigger;
         carried = extra->carried;
         carriedExtra = carried->extraData;
-        if (trigger->flags & ACTOR_FLAG_HAS_EVENT) {
-            extra->event = StartKeroEvent(g_scene->vm, trigger->eventIndex, trigger, 0xB);
-        }
+        StartActorEventFiber(trigger, 0xB, &extra->event);
         SwitchAnimChannel(carried, 0x15);
         carriedExtra->flags &= ~0x10000000;
         carriedExtra->flags |= 0x40000000;
@@ -327,9 +323,7 @@ void TickClod(Scene *scene, Actor *actor) {
     case 6:
         trigger = extra->trigger;
         if (!(trigger->flags & ACTOR_FLAG_HAS_EVENT) || (((Actor *) extra->event)->shapeIndex & 0x80)) {
-            if (trigger->flags & ACTOR_FLAG_HAS_EVENT) {
-                extra->event = StartKeroEvent(g_scene->vm, trigger->eventIndex, trigger, 0xC);
-            }
+            StartActorEventFiber(trigger, 0xC, &extra->event);
             actor->flags |= ACTOR_FLAG_SOLID;
             AbandonGroundMovement(extra->carried, extra->carried->extraData);
             extra->carried = NULL;

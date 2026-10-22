@@ -14,6 +14,14 @@ static inline void StartActorEvent(Actor *actor, s32 index) {
     }
 }
 
+/* StartActorEvent that keeps the started fiber in `*fiber`; `*fiber` is left
+ * alone when the actor has no event. */
+static inline void StartActorEventFiber(Actor *actor, s32 index, KeroFiber **fiber) {
+    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+        *fiber = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, index);
+    }
+}
+
 /* Starts the course script's event, if the course has one, with the two
  * event arguments. */
 static inline void StartCourseEvent(void *arg0, s32 arg1) {
