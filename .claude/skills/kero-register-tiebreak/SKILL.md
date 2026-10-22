@@ -202,6 +202,12 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   `static` function only when it has exactly one call site. Changing
   `static`/extern or the number of call sites can add or remove an
   out-of-line copy. Treat it as an experiment; confirm with `nm` sizes.
+- **No helper-plus-wrapper pairs.** A global function that a retail address
+  has, and that same-file code also uses inline, is ONE global definition:
+  `-inline auto` inlines it into its callers in the same file and still
+  emits the out-of-line copy for other files. Never write a `static inline`
+  helper plus a global whose body only calls it. FindNthChildOfType,
+  DecompressLzBuffer and eight more were folded this way, byte-identically.
 - **A candidate that makes MWCC inline the function into a caller** (the
   caller's length jumps, its `bl` to it disappears) keeps its gain under
   `#pragma dont_inline on` ... `reset` around the function's DEFINITION
