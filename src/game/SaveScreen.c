@@ -50,7 +50,6 @@
 #include "dolphin/gx/GXEnum.h"
 #include "game/KeroVM.h"
 #include "musyx/musyx.h"
-#include "game/LoadSaveScreenTextureAssets.h"
 
 /* Shared sda2 float-constant-pool entries (confirmed via direct DOL byte read: 1.0f/564.0f/349.0f/1.5f/
  * 384.0f respectively) - WaitAndFadeSaveScreenTransition's own extern comment already references 2 nearby siblings
@@ -1032,6 +1031,28 @@ TexturedRect g_saveCrawlRects[13] = {
 };
 
 #pragma inline_depth(5)
+
+/* Loads the texture catalogue at `path` into `ctx->textures` (one entry per
+ * sub-asset) and keeps the loaded blob in `ctx->dvdAssetList`. Same body as
+ * SaveSlotSelect's out-of-line LoadSaveSlotSelectTextureAssets. */
+static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState *ctx) {
+    TextureCatalog *list;
+    s32 i;
+    s32 size;
+
+    list = LoadDvdAssetEntry(path, &size);
+    if (list != NULL) {
+        s32 count = list->count;
+
+        for (i = 0; i < count; i++) {
+            s32 start = list->offsets[i];
+            s32 end = list->offsets[i + 1];
+
+            FlushTextureCacheEntry(&ctx->textures[i], (u8 *) list + start, end - start, 0x530);
+        }
+    }
+    ctx->dvdAssetList = list;
+}
 
 /**
  * @note Address: 0x8009F668

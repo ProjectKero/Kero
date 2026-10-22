@@ -329,7 +329,8 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
         kind = *cursor++;
         switch (kind) {
         case 3:
-            /* Inline copy of SendMarkerFace: calling it changes this function's code. */
+            /* Inline copy of DecalDraws.c's SendMarkerFace: calling it (from a
+             * shared header) changes this function's code. */
             GXBegin(GX_TRIANGLES, GX_VTXFMT7, 3);
             for (j = 0; j < 3; j++) {
                 SendMarkerVertex((ClipVertex *) cursor, &node->pos, &side, &across, step);
@@ -338,7 +339,8 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
             GXEnd();
             break;
         case 4:
-            /* Inline copy of SendMarkerFace: calling it changes this function's code. */
+            /* Inline copy of DecalDraws.c's SendMarkerFace: calling it (from a
+             * shared header) changes this function's code. */
             GXBegin(GX_QUADS, GX_VTXFMT7, 4);
             for (j = 0; j < 4; j++) {
                 SendMarkerVertex((ClipVertex *) cursor, &node->pos, &side, &across, step);

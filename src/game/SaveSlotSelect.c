@@ -228,8 +228,9 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
 /* Retail calls this out of line. */
 #pragma dont_inline on
 void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
-    /* Inline copy of LoadSaveScreenTextureAssets: calling it changes this
-     * function's code (the dont_inline pragma keeps it from inlining). */
+    /* Same body as SaveScreen.c's LoadSaveScreenTextureAssets. A shared
+     * header helper changes this function's code (the dont_inline pragma
+     * keeps it from inlining), so both copies stay. */
     TextureCatalog *list;
     s32 i;
     s32 size;
