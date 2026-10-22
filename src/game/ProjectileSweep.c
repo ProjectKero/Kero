@@ -552,7 +552,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 /**
  * @note Address: 0x80040A14
  * @note Size: 0x5D8
- * @note Match: 99.20% (fuzzy) 9 (objcmp) 9 (rawdiff)
+ * @note Match: 99.20% (fuzzy) 3 (objcmp) 3 (rawdiff)
  *
  * Whether `node` touches the part of the swept path that lies beside it. The
  * node's box corners are taken into the query's frame (the node's
@@ -566,9 +566,9 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
  * test for shape kind 2, the box-corner tests (after turning its corners
  * back to the world with toWorld) for the others.
  *
- * NonMatching: register numbering (retail's saved registers run query, node,
- * path, count from r28; this has count in r28). No single move of the
- * leading declarations changes it.
+ * NonMatching: only the argument setup of the TransformPoints call: retail
+ * copies the source pointer before loading the count, ours after. Naming
+ * `out` or `query->frameCorners` in either argument does not move it.
  */
 s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     Vec corners[8];
@@ -581,6 +581,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     s32 last;
     Vec *point;
     Vec *walk;
+    Vec *corner;
 
     BuildNodeLocalToWorldMtx(mtx.m, node);
     ConcatMtx44(mtx.m, mtx.m, query->toLocal);
@@ -589,20 +590,21 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     box[0].z = corners[0].z;
     box[1].y = box[1].x = -3.4028235e+38f;
     box[1].z = corners[0].z;
-    walk = &corners[1];
-    for (i = 0; i < 7; i++, walk++) {
-        if (box[0].z > walk->z) {
-            box[0].z = walk->z;
+    corner = &corners[1];
+    for (i = 0; i < 7; i++, corner++) {
+        if (box[0].z > corner->z) {
+            box[0].z = corner->z;
         }
-        if (box[1].z < walk->z) {
-            box[1].z = walk->z;
+        if (box[1].z < corner->z) {
+            box[1].z = corner->z;
         }
     }
 
     first = PathIndexBefore(query, path, count, box[0].z);
     last = PathIndexAfter(query, path, count, box[1].z);
 
-    point = (walk = path + first);
+    point = path + first;
+    walk = point;
     for (i = first; i <= last; i++, walk++) {
         f32 across;
 
