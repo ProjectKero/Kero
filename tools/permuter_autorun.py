@@ -2,6 +2,7 @@
 
     python tools/permuter_autorun.py prepare --out handoffs/autorun/<machine>.txt [Func ...]
     python tools/permuter_autorun.py run --queue handoffs/autorun/<machine>.txt [-j 7]
+    python tools/permuter_autorun.py scavenge [Func ...]
     python tools/permuter_autorun.py status
     python tools/permuter_autorun.py list-review
     python tools/permuter_autorun.py accept <Func> | reject <Func>
@@ -34,6 +35,12 @@ ignored). For each function, in order:
         is left alone.
  7. Landing updates the match note, checks main.dol, commits and pushes.
 
+Wreckage: when a function's work dir still holds outputs from a run that was
+killed (no live permuter_run.py lock), `run` judges those first and only
+starts over when they hold nothing. `scavenge` does the same for every work
+dir in tools/permuter_work, whoever left it there, and lands or queues for
+review what it finds.
+
 Progress is kept in build/permuter_autorun/state.json, so a restarted run
 picks up at the next unfinished function. Machines can share one queue with
 --shard K/N (machine K of N takes every Nth entry). Results are appended to
@@ -63,6 +70,7 @@ STATE = os.path.join(ROOT, 'build', 'permuter_autorun', 'state.json')
 REVIEW_DIR = os.path.join(ROOT, 'handoffs', 'autorun', 'review')
 MAX_CANDIDATES = 12
 DONE = ('landed', 'no-win', 'review', 'unfaithful', 'matched', 'not-found')
+# 'busy' (another run holds the work dir) and 'error' are retried next time.
 
 
 def run(cmd, **kw):
@@ -326,27 +334,58 @@ def process(func, args, state):
     if before is None:
         return 'not-found', 'rawdiff failed'
     work = os.path.join(ROOT, 'tools', 'permuter_work', func)
-    reuse = args.reuse_outputs and glob.glob(os.path.join(work, 'output-*')) and os.path.exists(
-        os.path.join(work, 'base_score.txt'))
-    if reuse:
-        base_score = int(open(os.path.join(work, 'base_score.txt')).read())
-    else:
-        base_score, err = build_scaffold(func, unit, work)
-        if err:
-            return 'unfaithful', err
-        open(os.path.join(work, 'base_score.txt'), 'w').write(str(base_score))
-        run([sys.executable, 'tools/permuter_run.py', work, '-j', str(args.j), '--best-only',
-             '--stall-timeout', str(args.stall), '--max-iterations', str(args.iterations)], capture_output=False,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if is_live(work):
+        return 'busy', 'a live permuter run holds this directory'
+    # Outputs left by a run that was killed: judge them before starting over.
+    if outputs_of(work):
+        status, detail = judge(func, unit, work, before)
+        if status in ('landed', 'review') or args.reuse_outputs:
+            return status, detail + ' (from the outputs of an earlier run)'
+    base_score, err = build_scaffold(func, unit, work)
+    if err:
+        return 'unfaithful', err
+    open(os.path.join(work, 'base_score.txt'), 'w').write(str(base_score))
+    run([sys.executable, 'tools/permuter_run.py', work, '-j', str(args.j), '--best-only',
+         '--stall-timeout', str(args.stall), '--max-iterations', str(args.iterations)], capture_output=False,
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return judge(func, unit, work, before)
+
+
+def is_live(work):
+    """Whether a live permuter_run.py holds `work` (its .permuter.lock)."""
+    from permuter_run import _pid_alive, LOCK_NAME
+    lock = os.path.join(work, LOCK_NAME)
+    try:
+        pid = int(open(lock).read().strip())
+    except (OSError, ValueError):
+        return False
+    return _pid_alive(pid)
+
+
+def outputs_of(work):
+    """(score, dir) of every output in `work`, best first; at or below the base
+    score when the scaffold recorded one."""
+    limit = None
+    try:
+        limit = int(open(os.path.join(work, 'base_score.txt')).read())
+    except (OSError, ValueError):
+        pass
     outputs = []
     for d in glob.glob(os.path.join(work, 'output-*')):
         m = re.match(r'output-(\d+)-\d+$', os.path.basename(d))
-        if m and int(m.group(1)) <= base_score:
+        if m and os.path.exists(os.path.join(d, 'source.c')) and (limit is None or int(m.group(1)) <= limit):
             outputs.append((int(m.group(1)), d))
-    outputs.sort()
+    return sorted(outputs)
+
+
+def judge(func, unit, work, before):
+    """Splice, minimize and classify the outputs in `work`."""
+    path = os.path.join(ROOT, 'src', unit + '.c')
+    rel = os.path.relpath(path, ROOT)
+    outputs = outputs_of(work)
     if not outputs:
-        return 'no-win', f'rawdiff {before}; no output at or below base score {base_score}'
-    flags = dict(screen.screen(work, func))
+        return 'no-win', f'rawdiff {before}; no output at or below the base score'
+    flags = dict(screen.screen(work, func)) if os.path.exists(os.path.join(work, 'base.c')) else {}
     base_text = open(path).read()
     obj = f'build/GKREB2/src/{unit}.o'
     os.makedirs(os.path.join(ROOT, 'build', 'permuter_autorun'), exist_ok=True)
@@ -354,9 +393,18 @@ def process(func, args, state):
     before_obj = os.path.join(ROOT, 'build', 'permuter_autorun', 'before.o')
     was_equiv = proven(f'build/GKREB2/obj/{unit}.o', before_obj, func)
     rest0 = source_minimize.measure(path, func)[1]
-    ref_path = os.path.join(work, 'debug_source.c')
-    ref = open(ref_path if os.path.exists(ref_path) else os.path.join(work, 'base.c'), errors='replace').read()
-    base_words = set(re.findall(r'[A-Za-z_]\w*', ref))
+    # Names the scaffold already had; anything else a candidate defines is a
+    # new helper. Without the scaffold's sources (a wreck), names every
+    # output defines are taken as the scaffold's.
+    refs = [os.path.join(work, n) for n in ('debug_source.c', 'base.c') if os.path.exists(os.path.join(work, n))]
+    if refs:
+        base_words = set(re.findall(r'[A-Za-z_]\w*', open(refs[0], errors='replace').read()))
+    else:
+        common = None
+        for _, d in outputs:
+            names = set(screen.definitions(open(os.path.join(d, 'source.c'), errors='replace').read()))
+            common = names if common is None else common & names
+        base_words = (common or set()) | set(re.findall(r'[A-Za-z_]\w*', base_text))
 
     best = None
     for score, d in outputs[:MAX_CANDIDATES]:
@@ -459,28 +507,76 @@ def cmd_run(args):
         except Exception as e:  # keep the queue moving; the log says what broke
             git('checkout', '--', 'src', check=False)
             status, detail = 'error', f'{type(e).__name__}: {e}'
-        if args.dry_run:
-            print(f'{func}: {status}: {detail}', flush=True)
-            print(run(['git', 'diff', '--', 'src', 'include']).stdout)
-            git('checkout', '--', 'src', 'include', check=False)
+        if status == 'busy':
+            print(f'{func}: {detail}; skipped', flush=True)
             continue
-        state[func] = {'status': status, 'detail': detail, 'at': datetime.datetime.now().isoformat(timespec='seconds'),
-                       'host': socket.gethostname()}
-        save_state(state)
-        logfile = log(args.queue, (func, f'{status}: {detail}'))
-        paths = [logfile]
-        if status == 'landed':
-            paths += ['src', 'include']
-        if status == 'review':
-            paths.append(os.path.relpath(os.path.join(REVIEW_DIR, func + '.patch'), ROOT))
-        title = {'landed': f'Autorun: {func} rawdiff {detail.split(" (")[0]}',
-                 'review': f'Autorun: {func} needs review'}.get(status, f'Autorun: {func} {status}')
-        try:
-            commit_and_push(paths, f'{title}\n\n{detail}\n', args.push)
-        except RuntimeError as e:
-            sys.exit(str(e))
-        shutil.rmtree(os.path.join(ROOT, 'tools', 'permuter_work', func), ignore_errors=True)
+        if not args.dry_run:
+            state[func] = {'status': status, 'detail': detail,
+                           'at': datetime.datetime.now().isoformat(timespec='seconds'), 'host': socket.gethostname()}
+            save_state(state)
+        record(func, status, detail, args, args.queue)
     print('queue finished', flush=True)
+
+
+def record(func, status, detail, args, logname):
+    """Log an outcome, commit and push it, and clear the function's work dir."""
+    if args.dry_run:
+        print(f'{func}: {status}: {detail}', flush=True)
+        print(run(['git', 'diff', '--', 'src', 'include']).stdout)
+        git('checkout', '--', 'src', 'include', check=False)
+        return
+    logfile = log(logname, (func, f'{status}: {detail}'))
+    paths = [logfile]
+    if status == 'landed':
+        paths += ['src', 'include']
+    if status == 'review':
+        paths.append(os.path.relpath(os.path.join(REVIEW_DIR, func + '.patch'), ROOT))
+    title = {'landed': f'Autorun: {func} rawdiff {detail.split(" (")[0]}',
+             'review': f'Autorun: {func} needs review'}.get(status, f'Autorun: {func} {status}')
+    try:
+        commit_and_push(paths, f'{title}\n\n{detail}\n', args.push)
+    except RuntimeError as e:
+        sys.exit(str(e))
+    if not args.keep:
+        shutil.rmtree(os.path.join(ROOT, 'tools', 'permuter_work', func), ignore_errors=True)
+
+
+def cmd_scavenge(args):
+    """Judge the outputs that killed or abandoned runs left in
+    tools/permuter_work, and land or queue for review what they found."""
+    dirs = sorted(glob.glob(os.path.join(ROOT, 'tools', 'permuter_work', '*', '')))
+    if args.functions:
+        dirs = [d for d in dirs if os.path.basename(os.path.dirname(d)) in args.functions]
+    run(['ninja', 'build/GKREB2/report.json'])
+    for d in dirs:
+        func = os.path.basename(os.path.dirname(d))
+        if not outputs_of(d):
+            continue
+        if is_live(d):
+            print(f'{func}: a live permuter run holds it; skipped', flush=True)
+            continue
+        if git('status', '--porcelain', '--untracked-files=no', '--', 'src', 'include').strip():
+            sys.exit('src/ or include/ has uncommitted changes; commit or stash them first')
+        if args.push and not args.dry_run and run(['git', 'pull', '-q', '--rebase', 'origin', 'main']).returncode:
+            run(['git', 'rebase', '--abort'])
+            sys.exit('git pull failed')
+        unit = unit_of(func)
+        if unit is None:
+            print(f'{func}: not in report.json; skipped', flush=True)
+            continue
+        run(['ninja', f'build/GKREB2/src/{unit}.o'])
+        before = rawdiff(unit, func)
+        print(f'== {func} {datetime.datetime.now():%H:%M} ({len(outputs_of(d))} outputs)', flush=True)
+        if before == 0:
+            status, detail = 'matched', 'already matches'
+        else:
+            try:
+                status, detail = judge(func, unit, d, before)
+            except Exception as e:
+                git('checkout', '--', 'src', check=False)
+                status, detail = 'error', f'{type(e).__name__}: {e}'
+        record(func, status, detail + ' (scavenged)', args, 'scavenge')
+    print('scavenge finished', flush=True)
 
 
 def cmd_prepare(args):
@@ -576,12 +672,18 @@ def main():
                    'between N machines')
     r.add_argument('--reuse-outputs', action='store_true',
                    help='judge the outputs already in tools/permuter_work/<Func> instead of running again')
+    r.add_argument('--keep', action='store_true', help='keep each work dir after judging it')
     r.add_argument('--dry-run', action='store_true',
                    help='do everything but commit: print the landing diff and restore the source')
     p = sub.add_parser('prepare')
     p.add_argument('--out', required=True)
     p.add_argument('--prefix', default='game/', help='only units whose name starts with this')
     p.add_argument('functions', nargs='*', help='only these functions (default: every non-matching one)')
+    sc = sub.add_parser('scavenge', help='judge the outputs of killed or abandoned runs in tools/permuter_work')
+    sc.add_argument('functions', nargs='*', help='only these work dirs (default: all)')
+    sc.add_argument('--no-push', dest='push', action='store_false')
+    sc.add_argument('--dry-run', action='store_true')
+    sc.add_argument('--keep', action='store_true', help='keep each work dir after judging it')
     a = sub.add_parser('accept', help='land a review patch')
     a.add_argument('func')
     a = sub.add_parser('reject', help='delete a review patch')
@@ -589,7 +691,7 @@ def main():
     sub.add_parser('status')
     sub.add_parser('list-review')
     args = ap.parse_args()
-    {'run': cmd_run, 'prepare': cmd_prepare, 'accept': cmd_accept, 'reject': cmd_reject, 'status': cmd_status,
+    {'run': cmd_run, 'prepare': cmd_prepare, 'scavenge': cmd_scavenge, 'accept': cmd_accept, 'reject': cmd_reject, 'status': cmd_status,
      'list-review': cmd_list_review}[args.cmd](args)
 
 
