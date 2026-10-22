@@ -1283,8 +1283,8 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
         {
             PlayerState *activeState = GetActivePlayerState();
             for (i = 5; i < 8; i++) {
-                s32 code2 = activeState->frogIds[i - 5];
-                if (code2 != 0) {
+                s32 frogKind = activeState->frogIds[i - 5];
+                if (frogKind != 0) {
                     s32 x;
                     s32 y;
                     TextureCacheEntry *texSlot;
@@ -1293,7 +1293,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
                     BindTexture(level->textures[2].boundIndex);
                     x = (s32) screen->pairs[4][0].current + (i - 4) * 0x43;
                     y = screen->pairs[4][1].current;
-                    texSlot = &g_levelData->textures[code2 + 0xC];
+                    texSlot = &g_levelData->textures[frogKind + 0xC];
                     EnableBlendingA();
                     BindTexture(texSlot->boundIndex);
                     SetTexturedQuadState(1);
