@@ -313,7 +313,7 @@ def commit_and_push(paths, message, push):
     if not push:
         return
     for _ in range(4):
-        if run(['git', 'pull', '-q', '--rebase', 'origin', 'main']).returncode:
+        if run(['git', 'pull', '-q', '--rebase', '--autostash', 'origin', 'main']).returncode:
             run(['git', 'rebase', '--abort'])
             raise RuntimeError('rebase onto origin/main failed; resolve by hand')
         if run(['git', 'push', '-q', 'origin', 'HEAD:main']).returncode == 0:
@@ -497,7 +497,7 @@ def cmd_run(args):
             continue
         if git('status', '--porcelain', '--untracked-files=no', '--', 'src', 'include').strip():
             sys.exit('src/ or include/ has uncommitted changes; commit or stash them first')
-        if args.push and not args.dry_run and run(['git', 'pull', '-q', '--rebase', 'origin', 'main']).returncode:
+        if args.push and not args.dry_run and run(['git', 'pull', '-q', '--rebase', '--autostash', 'origin', 'main']).returncode:
             run(['git', 'rebase', '--abort'])
             sys.exit('git pull failed')
         run(['ninja', 'build/GKREB2/report.json'])
@@ -557,7 +557,7 @@ def cmd_scavenge(args):
             continue
         if git('status', '--porcelain', '--untracked-files=no', '--', 'src', 'include').strip():
             sys.exit('src/ or include/ has uncommitted changes; commit or stash them first')
-        if args.push and not args.dry_run and run(['git', 'pull', '-q', '--rebase', 'origin', 'main']).returncode:
+        if args.push and not args.dry_run and run(['git', 'pull', '-q', '--rebase', '--autostash', 'origin', 'main']).returncode:
             run(['git', 'rebase', '--abort'])
             sys.exit('git pull failed')
         unit = unit_of(func)
@@ -627,7 +627,7 @@ def cmd_accept(args):
     patch = os.path.join(REVIEW_DIR, args.func + '.patch')
     if not os.path.exists(patch):
         sys.exit(f'no review patch for {args.func}')
-    run(['git', 'pull', '-q', '--rebase', 'origin', 'main'])
+    run(['git', 'pull', '-q', '--rebase', '--autostash', 'origin', 'main'])
     unit = unit_of(args.func)
     before = rawdiff(unit, args.func)
     r = run(['git', 'apply', patch])
