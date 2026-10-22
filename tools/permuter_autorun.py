@@ -547,10 +547,16 @@ def judge(func, unit, work, before):
     for olds, news in kept:
         for line in olds + news:
             words |= set(re.findall(r'[A-Za-z_]\w*', line))
-    span = source_minimize.function_span(open(path).read(), func)
-    body_text = open(path).read()[span[0]:span[1]]
-    local_names = [n for n in words if re.search(r'^\s+[\w\s\*]+\b' + re.escape(n) + r'\s*[;=\[]', body_text, re.M)]
-    source_minimize.drop_dead_lines(path, func, local_names)
+    # Dead stores and unused declarations the candidate leaves behind, in the
+    # function and in every helper it changed (a declaration and its only
+    # store must go together, which the hunk-by-hunk minimizer cannot do).
+    for h in [func] + [t for t in touched if t != func]:
+        span = source_minimize.function_span(open(path).read(), h)
+        if not span:
+            continue
+        body_text = open(path).read()[span[0]:span[1]]
+        local_names = [n for n in words if re.search(r'^\s+[\w\s\*]+\b' + re.escape(n) + r'\s*[;=\[]', body_text, re.M)]
+        source_minimize.drop_dead_lines(path, func, local_names, edit_func=h)
     res = source_minimize.measure(path, func)
     if not res or res[0] != after or not (source_minimize.not_worse(res[1], rest0) if touched else res[1] == rest0):
         open(path, 'w').write(base_text)

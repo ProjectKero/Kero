@@ -228,11 +228,13 @@ def minimize(path, func, old_text, verbose=False, edit_func=None, relaxed=False)
     return best, kept
 
 
-def drop_dead_lines(path, func, names):
-    """Delete lines of `func` that mention one of `names` when the function's
-    compiled bytes stay identical (so behavior cannot change) and the rest of
-    the unit is unchanged: dead stores and unused declarations a candidate
-    leaves behind. Returns the deleted lines."""
+def drop_dead_lines(path, func, names, edit_func=None):
+    """Delete lines of `edit_func` (default `func`, or a static inline helper
+    it calls) that mention one of `names` when `func`'s compiled bytes stay
+    identical (so behavior cannot change) and the rest of the unit is
+    unchanged: dead stores and unused declarations a candidate leaves behind.
+    Returns the deleted lines."""
+    edit_func = edit_func or func
     unit = unit_of_path(path)
     obj = os.path.join(ROOT, f'build/GKREB2/src/{unit}.o')
     ref = obj + '.ref'
@@ -242,12 +244,35 @@ def drop_dead_lines(path, func, names):
     shutil.copy(obj, ref)
     rest0 = measure(path, func)[1]
     dropped = []
+
+    def identical():
+        res = measure(path, func)
+        return res and res[1] == rest0 and 'IDENTICAL' in subprocess.run(
+            [sys.executable, 'tools/elfutil.py', 'rawdiff', ref, obj, func], cwd=ROOT,
+            capture_output=True, text=True, encoding='utf-8', errors='surrogateescape').stdout.split('\n', 1)[0]
+
+    # Whole names first: a local that is only declared and stored to must lose
+    # its declaration and its stores together (either alone warns or fails).
+    for name in names:
+        text = open(path).read()
+        a, b = function_span(text, edit_func)
+        lines = text[a:b].splitlines(keepends=True)
+        hit = [i for i in range(1, len(lines) - 1) if re.search(r'\b%s\b' % re.escape(name), lines[i])]
+        if not hit or any(not lines[i].strip().endswith(';') or lines[i].strip().startswith(('return', '/*', '*'))
+                          for i in hit):
+            continue
+        trial = text[:a] + ''.join(l for i, l in enumerate(lines) if i not in hit) + text[b:]
+        open(path, 'w').write(trial)
+        if identical():
+            dropped += [lines[i].strip() for i in hit]
+        else:
+            open(path, 'w').write(text)
     pattern = re.compile(r'\b(' + '|'.join(map(re.escape, names)) + r')\b') if names else None
     changed = True
     while changed and pattern:
         changed = False
         text = open(path).read()
-        a, b = function_span(text, func)
+        a, b = function_span(text, edit_func)
         lines = text[a:b].splitlines(keepends=True)
         for i in range(1, len(lines) - 1):
             line = lines[i]
