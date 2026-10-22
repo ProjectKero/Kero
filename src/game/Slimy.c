@@ -108,15 +108,11 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
     f32 y;
 
     d = x - centerX;
-    if (d < 0.0f) {
-        d = -d;
-    }
+    d = (d < 0.0f) ? -d : d;
     z = pos->z;
     dx = (10.0f / 3.0f) * d;
     d = z - centerZ;
-    if (d < 0.0f) {
-        d = -d;
-    }
+    d = (d < 0.0f) ? -d : d;
     y = pos->y;
     dz = (10.0f / 3.0f) * d;
     outside = 0;
@@ -1024,7 +1020,7 @@ void SetSlimyBounceSpeed(Actor *actor, f32 value) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 96.70% (fuzzy) 420 (objcmp) 420 (rawdiff) equivalent
+ * @note Match: 98.48% (fuzzy) 287 (objcmp) 287 (rawdiff) equivalent
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
