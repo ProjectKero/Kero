@@ -30,6 +30,7 @@
 #include "game/MotionSweep.h"
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
+#include "game/ActorShape.h"
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 static inline s32 IsInAirbornePose(Actor *actor) {
@@ -81,7 +82,7 @@ Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
         extra->launchAngle = launchAngle;
     }
     AppendElevatorWaypoint(actor, &actor->pos);
-    shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
+    shape = GetActorShape(actor);
     first = &shape->firstPrimitive;
     extra->texture0 = first->textureId;
     extra->texture1 = NextShapePrimitive(first)->textureId;

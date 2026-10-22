@@ -9,6 +9,7 @@
 #include "game/ShapeRecord.h"
 #include "game/DrawShapeAfterLinkedBillboard.h"
 #include "game/BillboardNumberActor.h"
+#include "game/ActorShape.h"
 
 /**
  * @note Address: 0x8005FBEC
@@ -31,7 +32,7 @@ void DrawShapeAfterLinkedBillboard(Actor *node, void *item, void *vertices) {
 
         if (!(flags & 1) && !(flags & 4)) {
             Actor *model = *(Actor **) (extra + 0x40);
-            ShapePrimitive *primitive = &g_scene->shapeTable->entries[model->shapeIndex].shape->firstPrimitive;
+            ShapePrimitive *primitive = &GetActorShape(model)->firstPrimitive;
 
             SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
             BindTexture(primitive->textureId);
