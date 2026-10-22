@@ -273,12 +273,17 @@ s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, void *data) {
 OSThread g_cardWorkerThread;
 CardWorkerState g_cardWorkerState;
 
-static inline s32 MountCard(s32 channel, void *workArea) {
-    s32 result;
-
+/* Empties the card's record list. */
+static inline void ClearCardRecords(void) {
     OSLockMutex(&g_cardWorkerState.recordMutex);
     g_cardWorkerState.recordCount = 0;
     OSUnlockMutex(&g_cardWorkerState.recordMutex);
+}
+
+static inline s32 MountCard(s32 channel, void *workArea) {
+    s32 result;
+
+    ClearCardRecords();
     g_cardWorkerState.freeFileCount = 0;
     g_cardWorkerState.freeBytes = 0;
     g_cardWorkerState.jobSize = CARD_WORKAREA_SIZE;
@@ -308,18 +313,14 @@ static inline s32 MountCard(s32 channel, void *workArea) {
 }
 
 static inline s32 UnmountCard(s32 channel) {
-    OSLockMutex(&g_cardWorkerState.recordMutex);
-    g_cardWorkerState.recordCount = 0;
-    OSUnlockMutex(&g_cardWorkerState.recordMutex);
+    ClearCardRecords();
     return CARDUnmount(channel);
 }
 
 static inline s32 FormatCard(s32 channel) {
     s32 result;
 
-    OSLockMutex(&g_cardWorkerState.recordMutex);
-    g_cardWorkerState.recordCount = 0;
-    OSUnlockMutex(&g_cardWorkerState.recordMutex);
+    ClearCardRecords();
     g_cardWorkerState.jobSize = CARD_WORKAREA_SIZE;
     result = CARDFormat(channel);
     if (result == CARD_RESULT_READY) {
