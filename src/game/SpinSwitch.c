@@ -27,6 +27,7 @@
 #include "game/Vec3Math.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocMotionActor.h"
+#include "game/ActorEvent.h"
 
 SpinSwitchConfig g_spinSwitchConfig;
 
@@ -131,9 +132,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         extra->timer += scene->frameDt;
         t = extra->timer / g_spinSwitchConfig.unk10;
         if (t >= 1.0f) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
-            }
+            StartActorEvent(actor, 2);
             extra->timer = 0.0f;
             extra->state = 2;
             return;
@@ -179,9 +178,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
             ResetWalkerForLaunch(hitter, 0, extra->launchSpeed, -1.2217306f);
         }
         if (t >= 1.0f) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-            }
+            StartActorEvent(actor, 3);
             actor->pos.y = extra->unk2C;
             extra->timer = 0.0f;
             extra->state = 4;
@@ -198,9 +195,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         extra->timer += scene->frameDt;
         t = extra->timer / g_spinSwitchConfig.unk18;
         if (t >= 1.0f) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
-            }
+            StartActorEvent(actor, 4);
             SetTextureKeyframeFlags(extra->markerB, 1);
             SetTextureKeyframeFlags(extra->markerC, 1);
             actor->rot[0] = extra->basis[0];
@@ -302,18 +297,14 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
                 extra->flags |= 2;
                 extra->swing = -g_spinSwitchConfig.unk00[MTRandomSmall() & 3];
             }
-            if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, target->eventIndex, target, 1);
-            }
+            StartActorEvent(target, 1);
             extra->state = 1;
             ((MotionNodeState *) extra->markerB->extraData)->u.keys.flags &= ~1;
             ((MotionNodeState *) extra->markerC->extraData)->u.keys.flags &= ~1;
             extra->hitPos.x = mover->pos.x;
             extra->hitPos.y = mover->pos.y;
             extra->hitPos.z = mover->pos.z;
-            if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, target->eventIndex, target, 1);
-            }
+            StartActorEvent(target, 1);
             PlaySfxAtPositionB(0x109, &target->pos, 40.0f);
             extra->hitBasis[0] = mover->rot[0];
             extra->hitBasis[1] = mover->rot[1];
@@ -375,18 +366,14 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
                     extra->flags |= 2;
                     extra->swing = -g_spinSwitchConfig.unk00[MTRandomSmall() & 3];
                 }
-                if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 1);
-                }
+                StartActorEvent(owner, 1);
                 extra->state = 1;
                 ((MotionNodeState *) extra->markerB->extraData)->u.keys.flags &= 0xFFFE;
                 ((MotionNodeState *) extra->markerC->extraData)->u.keys.flags &= 0xFFFE;
                 extra->hitPos.x = mover->pos.x;
                 extra->hitPos.y = mover->pos.y;
                 extra->hitPos.z = mover->pos.z;
-                if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 1);
-                }
+                StartActorEvent(owner, 1);
                 PlaySfxAtPositionB(0x109, &owner->pos, 40.0f);
                 extra->hitBasis[0] = mover->rot[0];
                 extra->hitBasis[1] = mover->rot[1];

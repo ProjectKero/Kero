@@ -22,6 +22,7 @@
 #include "game/BindSwitchSecondTexture.h"
 #include "game/BindSwitchFirstTexture.h"
 #include "game/RenderPipeline.h"
+#include "game/ActorEvent.h"
 
 /**
  * @note Address: 0x80088098
@@ -183,9 +184,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
         } else {
             Actor *rod;
 
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
-            }
+            StartActorEvent(actor, 2);
             rod = extra->rod;
             ((RenderSlotExtraData *) rod->extraData)->contact = extra->lift;
             rod->rot[1] = g_unitAxes[1];
@@ -249,9 +248,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
             anchorY = anchor->pos.y;
             moverY = mover->pos.y;
             if (anchorY - 1.0f < moverY && moverY < 1.0f + anchorY && carrierExtra->holding == 0) {
-                if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, target->eventIndex, target, 1);
-                }
+                StartActorEvent(target, 1);
                 SetMovementPose(mover, 8);
                 carrierExtra->carried = mover;
                 carrierExtra->holding = 1;
@@ -305,9 +302,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
         dx *= dx;
         dx += dz * dz;
         if (dx <= 2.25f) {
-            if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, carrier->eventIndex, carrier, 1);
-            }
+            StartActorEvent(carrier, 1);
             SetMovementPose(item, 8);
             itemExtra->carrier = carrier;
             carrierExtra->carried = item;

@@ -18,6 +18,7 @@
 #include "game/PlayUISound.h"
 #include "game/MathConstants.h"
 #include "game/PsVec.h"
+#include "game/ActorEvent.h"
 
 /* The candidate states, picked by MTRandomSmall() % 3. */
 u8 g_actorCode26Picks[8] = {1, 2, 3};
@@ -78,9 +79,7 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
         ResetWalkerForLaunch(target, 0, speed, -DEG_TO_RAD(55.0f));
 
         rec->target = NULL;
-        if (rec->model->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, rec->model->eventIndex, rec->model, 7);
-        }
+        StartActorEvent(rec->model, 7);
         rec->model->flags &= ~ACTOR_FLAG_SOLID;
         rec->state = 4;
         g_levelData->flags &= ~0xCU;
@@ -98,25 +97,19 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
             }
         }
 
-        if (rec->model->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, rec->model->eventIndex, rec->model, 5);
-        }
+        StartActorEvent(rec->model, 5);
         PlayUISound(0x160);
         rec->swingEvents |= 0x4;
         PlayUISound(0xeb);
     }
 
     if (ownerExtra->animTime >= 1000 && !(rec->swingEvents & 0x1)) {
-        if (rec->model->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, rec->model->eventIndex, rec->model, 3);
-        }
+        StartActorEvent(rec->model, 3);
         rec->swingEvents |= 0x1;
     }
 
     if (ownerExtra->animTime >= 2000 && !(rec->swingEvents & 0x2)) {
-        if (rec->model->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, rec->model->eventIndex, rec->model, 4);
-        }
+        StartActorEvent(rec->model, 4);
         rec->swingEvents |= 0x2;
     }
     return 0;
@@ -213,9 +206,7 @@ void TickFrozo(void *scene, Actor *actor) {
             s32 result = TryFrozoGrab(actor, target);
 
             if (result != 0) {
-                if (extra->model->flags & 0x800000) {
-                    StartKeroEvent(g_scene->vm, extra->model->eventIndex, extra->model, 1);
-                }
+                StartActorEvent(extra->model, 1);
                 GrabFrog(target, -1, 1);
                 extra->timer = 0.0f;
             }
@@ -250,9 +241,7 @@ void TickFrozo(void *scene, Actor *actor) {
         if (ownerExtra->animIndex == 4) {
             ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
             if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
-                if (extra->model->flags & 0x800000) {
-                    StartKeroEvent(g_scene->vm, extra->model->eventIndex, extra->model, 2);
-                }
+                StartActorEvent(extra->model, 2);
                 ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
                 ownerExtra->pendingAnim = 5;
                 extra->state = 3;

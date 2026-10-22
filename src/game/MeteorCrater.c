@@ -37,6 +37,7 @@
 #include "game/KeroVM.h"
 #include "game/UnitAxes.h"
 #include "dolphin/gx/GXStruct.h"
+#include "game/ActorEvent.h"
 
 DrawItemList g_scratchDrawItemList;
 
@@ -183,9 +184,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
     case 1:
         extra->timer += scene->frameDt;
         if (extra->timer >= 4.0f) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
-            }
+            StartActorEvent(actor, 4);
             extra->timer = 0.0f;
             extra->state = 2;
             PlaySfxAtPositionB(0x15F, &extra->marker->pos, 50.0f);
@@ -198,19 +197,13 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
                 ScaleAddVec(&extra->marker->pos, &dir, dist * ease, &extra->from);
             }
             if (1.0f < extra->timer && !(extra->flags & 4)) {
-                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
-                }
+                StartActorEvent(actor, 1);
                 extra->flags |= 4;
             } else if (2.0f < extra->timer && !(extra->flags & 8)) {
-                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
-                }
+                StartActorEvent(actor, 2);
                 extra->flags |= 8;
             } else if (3.0f < extra->timer && !(extra->flags & 0x10)) {
-                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-                }
+                StartActorEvent(actor, 3);
                 extra->flags |= 0x10;
             }
         }
@@ -250,9 +243,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         break;
     }
     case 3:
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 6);
-        }
+        StartActorEvent(actor, 6);
         extra->timer = 0.0f;
         extra->state = 4;
         break;

@@ -43,6 +43,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "dolphin/os/OSCache.h"
+#include "game/ActorEvent.h"
 
 Actor *g_gimmickModelActors[18];
 
@@ -344,9 +345,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
                 extra->event = NULL;
             }
         } else {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
-            }
+            StartActorEvent(actor, 1);
             extra->state = 2;
         }
         break;
@@ -358,9 +357,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         }
         break;
     case 3:
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
-        }
+        StartActorEvent(actor, 2);
         PlaySfxAtPositionB(0x15D, &actor->pos, 20.0f);
         actor->flags |= ACTOR_FLAG_HIDDEN;
         extra->model->flags &= ~0x40;
@@ -402,9 +399,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         extra->state = 6;
         break;
     case 6:
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-        }
+        StartActorEvent(actor, 3);
         extra->timer = 0.0f;
         extra->model->flags |= 0x40;
         extra->state = 7;
@@ -414,9 +409,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         extra->state = 8;
         break;
     case 8:
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
-        }
+        StartActorEvent(actor, 4);
         AbandonGroundMovement(extra->target, extra->target->extraData);
         extra->target = NULL;
         actor->flags |= ACTOR_FLAG_DISABLED;

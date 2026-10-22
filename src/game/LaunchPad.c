@@ -25,6 +25,7 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/MotionSweep.h"
+#include "game/ActorEvent.h"
 
 f32 g_launchPadPitchScale = 15.0f;
 f32 g_launchPadAimEaseRange = 2.5f;
@@ -291,9 +292,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             NormalizeVec3(&fire);
             StartWalkerLaunch(held, &fire, 1.5f * length, -(factor * dot));
             ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * -ctx->pitch / 180.0f;
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 7);
-            }
+            StartActorEvent(actor, 7);
             ctx->timer = 0.0f;
             ctx->state = 5;
             return 0;
@@ -359,24 +358,16 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
     case 2:
         ctx->timer += scene->frameDt;
         if (1.0f < ctx->timer && !(ctx->flags & 1)) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
-            }
+            StartActorEvent(actor, 1);
             ctx->flags |= 1;
         } else if (2.0f < ctx->timer && !(ctx->flags & 2)) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
-            }
+            StartActorEvent(actor, 2);
             ctx->flags |= 2;
         } else if (3.0f < ctx->timer && !(ctx->flags & 4)) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-            }
+            StartActorEvent(actor, 3);
             ctx->flags |= 4;
         } else if (4.0f < ctx->timer) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
-            }
+            StartActorEvent(actor, 4);
             PlaySfxAtPositionB(0x114, &actor->pos, 20.0f);
             ctx->timer = 0.0f;
             ctx->state = 3;
@@ -385,9 +376,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
     case 3: {
         Actor *held = ctx->held;
 
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 5);
-        }
+        StartActorEvent(actor, 5);
         ctx->dist = 0.0f;
         PlaySfxAtPositionB(0x15E, &actor->pos, 40.0f);
         held->pos = actor->pos;
@@ -408,9 +397,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         break;
     case 6:
         if (g_levelData->player == NULL) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 8);
-            }
+            StartActorEvent(actor, 8);
             ctx->timer = 0.0f;
             ctx->state = 7;
         }

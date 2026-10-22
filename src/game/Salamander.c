@@ -31,6 +31,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/MotionSweep.h"
 #include "game/fabsf.h"
+#include "game/ActorEvent.h"
 
 /* The attach points a held rider is carried between. */
 u16 kRiderAttachPoints[2] = {0, 1};
@@ -197,12 +198,8 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
         if (level->activeItem != -1) {
             partner->flags |= ACTOR_FLAG_HIDDEN;
         }
-        if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 3);
-        }
-        if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 0xB);
-        }
+        StartActorEvent(state->owner, 3);
+        StartActorEvent(state->owner, 0xB);
         PlaySfxAtPositionB(0x120, &state->owner->pos, 40.0f);
     }
     if (state->flags & 2) {
@@ -219,9 +216,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
         ScaleAddVec(&owner->pos, &owner->rot[2], ownerExtra->rootDelta.y * state->stride, &owner->pos);
     }
     if (ownerExtra->animIndex == 2) {
-        if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 4);
-        }
+        StartActorEvent(state->owner, 4);
         ownerExtra->flags &= 0xBFFFFFFF;
         state->timer = 0.0f;
         state->state = 4;
@@ -412,9 +407,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                     state->timer = 0.0f;
                     state->state = 3;
                 }
-                if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 1);
-                }
+                StartActorEvent(state->owner, 1);
                 PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
             }
         }
@@ -469,9 +462,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                 ReleaseActor(g_scene->actorPool, state->sfxEmitter);
                 state->sfxEmitter = NULL;
             }
-            if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 8);
-            }
+            StartActorEvent(state->owner, 8);
             state->timer = 0.0f;
             state->state = 6;
         }
@@ -481,9 +472,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         StepSalamanderThrow(scene, actor, state);
         break;
     case 8:
-        if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 10);
-        }
+        StartActorEvent(state->owner, 10);
         state->timer = 0.0f;
         state->state = 9;
         break;

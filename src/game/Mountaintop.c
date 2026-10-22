@@ -33,6 +33,7 @@
 #include "game/DinoBird.h"
 #include "game/UnitAxes.h"
 #include "musyx/musyx.h"
+#include "game/ActorEvent.h"
 
 /**
  * @note Address: 0x80074248
@@ -231,9 +232,7 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
                 ctx->flags &= ~2;
                 ctx->state = 1;
                 visual = ctx->owner;
-                if (visual->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, visual->eventIndex, visual, 1);
-                }
+                StartActorEvent(visual, 1);
                 PlaySfxAtPositionB(0xEC, &ctx->owner->pos, 50.0f);
                 return 1;
             }
@@ -373,9 +372,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
             extra->sfx = PlaySfx(0xF0);
         }
         if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
-            if (extra->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, extra->owner->eventIndex, extra->owner, 2);
-            }
+            StartActorEvent(extra->owner, 2);
             extra->pathB[1] = extra->owner->pos;
             extra->index = 1;
             extra->timer = 0.0f;
@@ -433,9 +430,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
             extra->state = 4;
             extra->flags &= ~1;
             ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
-            if (extra->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, extra->owner->eventIndex, extra->owner, 3);
-            }
+            StartActorEvent(extra->owner, 3);
         }
         break;
     case 6: {
@@ -464,9 +459,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
     }
     AdvanceAnimTimerAndEvaluate(extra->owner, scene->frameDt);
     if (MoveMountaintopOwner(scene, actor, extra, scene->frameDt) == 0) {
-        if (extra->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, extra->owner->eventIndex, extra->owner, 4);
-        }
+        StartActorEvent(extra->owner, 4);
         extra->state &= ~4;
         extra->state = 6;
     }

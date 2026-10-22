@@ -18,6 +18,7 @@
 #include "game/Vec3Math.h"
 #include "game/ProjectileSweep.h"
 #include "dolphin/mtx.h"
+#include "game/ActorEvent.h"
 
 /**
  * @note Address: 0x80053624
@@ -85,9 +86,7 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, SpiderwebExtraData *sub) {
     if (remaining < 0.0f) {
         sub->timer = 0.0f;
         sub->amplitude = 0.0f;
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 6);
-        }
+        StartActorEvent(actor, 6);
         sub->state = 4;
         return 1;
     }
@@ -213,9 +212,7 @@ void TickSpiderWeb(void *scene, Actor *actor) {
             sub->timer = 0.0f;
             sub->amplitude = sub->depth;
             sub->state = 3;
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-            }
+            StartActorEvent(actor, 3);
         }
         break;
     }

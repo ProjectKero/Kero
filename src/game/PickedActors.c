@@ -37,6 +37,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/ActorEvent.h"
 
 s32 g_ringShapeIndex = -1;
 s32 g_ringTargetShapeIndex = -1;
@@ -307,9 +308,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
         web->timer = 0.0f;
         web->amplitude = 0.0f;
         web->state = SPIDERWEB_DONE;
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
-        }
+        StartActorEvent(actor, 4);
         count = g_currentSaveSlot->webBounceCount;
         if (count < 50) {
             count++;
@@ -365,9 +364,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
         }
         ResetWalkerForLaunch(holder, 0, speed, angle);
         web->holder = NULL;
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-        }
+        StartActorEvent(actor, 3);
     }
     return 0;
 }
@@ -398,9 +395,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
             web->timer = 0.0f;
             web->amplitude = web->depth;
             web->state = SPIDERWEB_REBOUND;
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
-            }
+            StartActorEvent(actor, 2);
         } else {
             SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->shapeIndex].shape, web->spoke,
                                    web->depth * CosPoly(web->timer / 0.8f));
@@ -498,9 +493,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         web->depth = -0.5f;
         web->state = SPIDERWEB_PRESSING;
         web->holderDistance = 30.0f * DistanceBetween(&moverExtra->prevPos, &web->holder->pos);
-        if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, target->eventIndex, target, 1);
-        }
+        StartActorEvent(target, 1);
         course = g_levelData->courseIndex;
         if (course == 0x14 || (u32) (course - 0x15) <= 1 || course == 0x17) {
             PlaySfxAtPositionB(0xE4, &mover->pos, 20.0f);
