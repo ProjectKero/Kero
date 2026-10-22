@@ -731,7 +731,7 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 97.72% (fuzzy) 148 (objcmp) 148 (rawdiff) equivalent
+ * @note Match: 97.72% (fuzzy) 113 (objcmp) 113 (rawdiff) equivalent
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
@@ -749,6 +749,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     u32 quadCounts[8];
     Vec center;
     Vec min;
+    u32 *quadCountPtr;
     Vec max;
     OctreeBuildTri *tri;
     OctreeBuildQuad *quad;
@@ -843,7 +844,8 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     tri = tris;
     quad = quads;
     for (i = 0; i < 8; i++) {
-        if (triCounts[i] != 0 || quadCounts[i] != 0) {
+        quadCountPtr = quadCounts;
+        if (triCounts[i] != 0 || quadCountPtr[i] != 0) {
             OctreeNode *child;
             child = PushIndexedElement(root->nodePool);
             if (child == NULL) {
@@ -857,7 +859,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
             child->max.x = LerpF32(node->min.x, node->max.x, g_octantBounds[i].maxX);
             child->max.y = LerpF32(node->min.y, node->max.y, g_octantBounds[i].maxY);
             child->max.z = LerpF32(node->min.z, node->max.z, g_octantBounds[i].maxZ);
-            if (!BuildOctreeCollisionNode(root, child, triCounts[i], tri, quadCounts[i], quad, vertices)) {
+            if (!BuildOctreeCollisionNode(root, child, triCounts[i], tri, quadCountPtr[i], quad, vertices)) {
                 return FALSE;
             }
             if (min.x > child->min.x) {
@@ -879,7 +881,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
                 max.z = child->max.z;
             }
             tri += triCounts[i];
-            quad += quadCounts[i];
+            quad += quadCountPtr[i];
         }
     }
     node->min = min;
