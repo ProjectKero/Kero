@@ -1036,7 +1036,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
- * @note Match: 98.66% (fuzzy) 40 (objcmp) 40 (rawdiff)
+ * @note Match: 98.94% (fuzzy) 39 (objcmp) 39 (rawdiff)
  *
  * Draws the player rows of the VS arena setup (tab 1), faded by that
  * tab's glow: the header, then for each of the four rows its label and a
@@ -1064,8 +1064,11 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
 
     rowY = g_vsPlayerRowY;
     for (row = 0; row < 4; row++) {
-        s32 rowCenter = rowY[row];
-        s32 half = (24.0f * state->widgets[row].current);
+        s32 half;
+        s32 rowCenter;
+
+        rowCenter = rowY[row];
+        half = (24.0f * state->widgets[row].current);
 
         DrawColoredQuadOffset(&g_vsEntryRects[row + 0xD], 1, color, 0x40, rowCenter - 0x10);
         DrawColoredQuadAtCorners(&g_vsEntryRects[row + 0x11], 1, color, 0xB4, rowCenter - half, 0xDC, rowCenter + half);
