@@ -919,7 +919,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
 
             SetTextBannerAnim(level->banner, 0, 0);
             level->field778 = 6;
-            level->field8604 = (f32) 0.0f;
+            level->field8604 = 0.0f;
             if (level->flags & 0x20) {
                 Actor *dst = level->playerStates[level->activePlayer].frog;
 
@@ -1098,8 +1098,8 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                             }
                         }
                         level->sweep.maxSpeed = level->sweep.speed;
-                        level->aimCharge = (f32) 0.0f;
-                        level->sweep.sideAccel = (f32) 0.0f;
+                        level->aimCharge = 0.0f;
+                        level->sweep.sideAccel = 0.0f;
                         level->sweep.unk14 = rec->preset.params[3];
 
                         SubVecXZ(&aimDelta, &level->aimFrom, &level->aimTarget);
@@ -1406,7 +1406,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         RefreshChampionAimReticle(level);
 
         level->flags |= 0xC0000000;
-        level->shot.power = (f32) 0.0f;
+        level->shot.power = 0.0f;
         SlideShotHud(&level->shot, 1);
 
         marker = ActivateSceneView(scene, 0);
@@ -1424,8 +1424,8 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         SetThrowKindTexture(channel, channel->extraData);
         CopySceneSlotView(scene, 1, 0);
 
-        level->aimCharge = (f32) 0.0f;
-        level->phaseTime = (f32) 0.0f;
+        level->aimCharge = 0.0f;
+        level->phaseTime = 0.0f;
         level->phaseStep = (level->phaseStep + 1);
     }
 
@@ -1516,10 +1516,10 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if (tiltY) {
             marker->arcProgress = (marker->arcProgress + ((2.0f * (tiltY * dt)) / 74.0f));
             if (marker->arcProgress > 1.0f) {
-                marker->arcProgress = (f32) 1.0f;
+                marker->arcProgress = 1.0f;
             }
             if (marker->arcProgress < 0.0f) {
-                marker->arcProgress = (f32) 0.0f;
+                marker->arcProgress = 0.0f;
             }
             SetArcChaseGoals(marker, &level->sweep);
         }
@@ -1747,7 +1747,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 (level->shot.power >= threshold)) {
                 /* THE REAL "POWERED-UP" POWER THRESHOLD: power >= 0.98
                  * (or >= 0.95 for the ctx->29C == 8 costume variant). */
-                level->shot.power = (f32) 1.0f;
+                level->shot.power = 1.0f;
                 level->flags |= 0x100;
                 SetCharacterReaction(rec, 3);
                 kind = 0;
@@ -1775,7 +1775,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     if (level->flags & 0x20) {
         if (level->field778 != 3) {
             level->field778 = 3U;
-            level->field8608 = (f32) 0.0f;
+            level->field8608 = 0.0f;
             PlayUISound(0x13C);
             StartCourseEvent((void *) 9, 0);
         }
@@ -1866,7 +1866,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         } else {
                             if (!(flags3 & 0x200)) {
                                 level->flags = (flags3 | 0x200);
-                                level->field8610 = (f32) 0.0f;
+                                level->field8610 = 0.0f;
                             } else {
                                 if (level->field8610 < 1.0f) {
                                     level->field8610 += 2.0f * dt;

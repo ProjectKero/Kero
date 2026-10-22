@@ -440,13 +440,13 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                 dz *= inv;
 
                 player->rot[0].x = dx;
-                player->rot[0].y = (f32) 0.0f;
+                player->rot[0].y = 0.0f;
                 player->rot[0].z = dz;
-                player->rot[1].x = (f32) 0.0f;
-                player->rot[1].y = (f32) 1.0f;
-                player->rot[1].z = (f32) 0.0f;
+                player->rot[1].x = 0.0f;
+                player->rot[1].y = 1.0f;
+                player->rot[1].z = 0.0f;
                 player->rot[2].x = -dz;
-                player->rot[2].y = (f32) 0.0f;
+                player->rot[2].y = 0.0f;
                 player->rot[2].z = dx;
                 SwitchAnimChannel(player, 0x10);
                 PlaySfxAtPositionB(0x170, &rec->pos, 20.0f);
@@ -533,7 +533,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                 dz *= inv;
 
                 dst->anchor.x = dx;
-                dst->anchor.y = (f32) 0.0f;
+                dst->anchor.y = 0.0f;
                 dst->anchor.z = dz;
                 ResetWalkerForLaunch(player, 0, st->launchSpeed, st->launchLift);
                 st->field05 = 0U;
