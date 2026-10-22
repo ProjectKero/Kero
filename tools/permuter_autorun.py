@@ -268,6 +268,8 @@ SUSPECT = [
     (r'\{\s*\}', 'empty block'),
     (r'\bif\s*\(\s*1\s*\)', 'if (1)'),
     (r'(?<![\w.>])([A-Za-z_][\w.\->\[\]]*)\s*=\s*\1\s*;', 'self-assignment'),
+    (r'&\s*0x[Ff]{8}(?:[Ff]{8})?[uUlL]*\b', 'no-op mask'),
+    (r'\(f32\)\s*-?\d+\.\d*f\b', 'cast float literal'),
     (r'(?<![\w.>&*])(!?[A-Za-z_][\w.\->\[\]]*)\)*\s*(?:&&|\|\|)\s*\(*\1\)*\s*(?:\)|&&|\|\|)', 'repeated condition'),
 ]
 
