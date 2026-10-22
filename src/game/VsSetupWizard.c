@@ -40,6 +40,7 @@
 #include "game/MathConstants.h"
 #include "game/main.h"
 #include "game/VsSetupState.h"
+#include "game/PollPads.h"
 
 /* Real 640-entry render-slot-handle array, see LevelStateUpdateAttractMode's
  * own comment ("the SAME 640-entry render-slot-handle array Champion's own
@@ -827,20 +828,13 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     int foundPlayer;
 
     for (rowIndex = 0; rowIndex < catchUpFrames; rowIndex++) {
-        if (rowIndex > 0) {
-            wizard->pads[0] = GetPadState(0);
-        } else {
-            wizard->pads[0] = (PadSlot *) g_padStatus;
-        }
-        wizard->pads[1] = GetPadState(1);
-        wizard->pads[2] = GetPadState(2);
-        wizard->pads[3] = GetPadState(3);
+        PollPads(wizard->pads, rowIndex);
         phase2 = wizard->phase;
         if (phase2 == 6) {
             playerOrder9 = wizard->playerOrder[wizard->activePlayer];
             padTrig = wizard->pads[playerOrder9]->trg;
             padTrig |= StickToDpad(wizard, playerOrder9);
-        } else if ((phase2 == 4) && (orderedPad = wizard->playerOrder[wizard->setupPlayer], ((orderedPad < 4U) != 0))) {
+        } else if (phase2 == 4 && (orderedPad = wizard->playerOrder[wizard->setupPlayer]) < 4U) {
             padTrig = wizard->pads[orderedPad]->trg;
             padTrig |= StickToDpad(wizard, orderedPad);
         } else {
