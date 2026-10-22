@@ -38,6 +38,7 @@
 #include "game/UnitAxes.h"
 #include "dolphin/gx/GXStruct.h"
 #include "game/ActorEvent.h"
+#include "game/ActorShape.h"
 
 DrawItemList g_scratchDrawItemList;
 
@@ -300,7 +301,7 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
     extra->words[0] = tmpl->words[3];
     extra->unk1C = 0.0f;
     extra->unk24 = 0;
-    extra->texture = g_scene->shapeTable->entries[actor->shapeIndex].shape->firstPrimitive.textureId;
+    extra->texture = GetActorShape(actor)->firstPrimitive.textureId;
     GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture);
     extra->linked = NULL;
     extra->unkCC = 0.0f;
@@ -535,7 +536,7 @@ void DrawExplosion(Actor *node, void *item) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     DrawShapePrimitive(node, item);
     if (extra->linked != NULL) {
-        prim = &g_scene->shapeTable->entries[extra->linked->shapeIndex].shape->firstPrimitive;
+        prim = &GetActorShape(extra->linked)->firstPrimitive;
         extra->unkD0 = prim->textureId;
         size = extra->unkC8;
         extra->linked->scale.z = size;

@@ -42,6 +42,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AnimBlendState.h"
+#include "game/ActorShape.h"
 
 /* One quad of a model's face stream: four corners, each a vertex index and a
  * texture coordinate row index. */
@@ -258,7 +259,7 @@ void InitScrollMotion(Actor *node, f32 speedU, f32 speedV) {
         state->u.scroll.unk18 = 0;
         state->u.scroll.minU = 0;
 
-        shape = g_scene->shapeTable->entries[parent->shapeIndex].shape;
+        shape = GetActorShape(parent);
 
         if (shape->unkD == 0 || shape->unkD == 1) {
             state->u.scroll.target = shape;
@@ -584,7 +585,7 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
     f32 w2;
 
     if (model != NULL) {
-        shape = g_scene->shapeTable->entries[model->shapeIndex].shape;
+        shape = GetActorShape(model);
         prim = &shape->firstPrimitive;
         vertices = (u8 *) prim->vertices;
         uvs = (s16(*)[2]) (vertices + prim->vertexCount * 0x14);
@@ -687,7 +688,7 @@ combine:
  * starts at zero and the rate is `degreesPerSecond` in radians.
  */
 void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degreesPerSecond) {
-    DrawItemList *texture = GetTextureCacheSlot(g_renderState.texBindingCache, g_scene->shapeTable->entries[node->shapeIndex].shape->firstPrimitive.textureId);
+    DrawItemList *texture = GetTextureCacheSlot(g_renderState.texBindingCache, GetActorShape(node)->firstPrimitive.textureId);
 
     state->u.uv.texture = texture;
     state->u.uv.entry = entry;

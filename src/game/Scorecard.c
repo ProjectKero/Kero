@@ -38,6 +38,7 @@
 #include "game/ScrollingBackdrop.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
+#include "game/ActorShape.h"
 
 
 ScorecardContext *g_scorecardContext;
@@ -733,7 +734,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     s32 i;
     u8 holes;
 
-    shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
+    shape = GetActorShape(g_actorTable[5]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -742,7 +743,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
                       (416.0f + ctx->sprites[7].x.current),
                       ((ctx->sprites[7].y.current + (128.0f * ctx->sprites[7].size.current)) - 16.0f));
 
-    shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
+    shape = GetActorShape(g_actorTable[6]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -784,7 +785,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
         offset += 70.0f;
     }
 
-    shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
+    shape = GetActorShape(g_actorTable[4]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);

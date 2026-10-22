@@ -26,6 +26,7 @@
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
+#include "game/ActorShape.h"
 
 /* The texture cell of each flipbook frame. */
 u8 g_flipbookTexCoordIndex[8] = {12, 22, 23, 23};
@@ -178,7 +179,7 @@ s32 SetBurstPoolOwnerExtents(BurstPool *pool) {
  */
 void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
     BurstPool *pool = ((BurstPool **) ((Actor *) table)->particleTasks)[index];
-    ShapeRecord *shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
+    ShapeRecord *shape = GetActorShape(actor);
     Vec *point;
     BurstParticle *p;
     int i;

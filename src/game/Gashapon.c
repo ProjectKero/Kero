@@ -45,6 +45,7 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 #include "game/MTRandom.h"
+#include "game/ActorShape.h"
 
 /* Real 2-arg still-unclaimed sibling, address-contiguous right after this
  * function (0x80071E98, size 0x7F8) - forwards `state`/this function's own
@@ -470,7 +471,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     f32 posY;
     f32 posX;
 
-    shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
+    shape = GetActorShape(g_actorTable[5]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -480,7 +481,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     DrawQuadAtCorners(&g_gashaponPanelRects[5], 1, (-128.0f * scale + posX), (-124.0f * scale + posY),
                       (128.0f * scale + posX), (124.0f * scale + posY));
 
-    shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
+    shape = GetActorShape(g_actorTable[4]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -490,7 +491,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     DrawQuadAtCorners(&g_gashaponRects[0x11], 1, (-124.0f * scale + (s32) posX), (-120.0f * scale + (s32) posY),
                       (124.0f * scale + posX), (120.0f * scale + posY));
 
-    shape = g_scene->shapeTable->entries[g_actorTable[7]->shapeIndex].shape;
+    shape = GetActorShape(g_actorTable[7]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -534,7 +535,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     s32 x;
     s32 digits;
 
-    shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
+    shape = GetActorShape(g_actorTable[5]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -546,7 +547,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     DrawQuadOffsetXY(&g_gashaponPanelRects[3], 1, 0x1B7, 0x13A);
     DrawQuadOffsetXY(&g_gashaponPanelRects[4], 1, 0x198, 0x16E);
 
-    shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
+    shape = GetActorShape(g_actorTable[4]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -683,9 +684,9 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 u32 pick;
 
                 capsule->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                capsuleShape = g_scene->shapeTable->entries[capsule->shapeIndex].shape;
+                capsuleShape = GetActorShape(capsule);
                 pick = MTRandom() % 6;
-                capsuleShape->firstPrimitive.textureId = g_scene->shapeTable->entries[g_actorTable[20 + pick]->shapeIndex].shape->firstPrimitive.textureId;
+                capsuleShape->firstPrimitive.textureId = GetActorShape(g_actorTable[20 + pick])->firstPrimitive.textureId;
                 state->capsuleShown = 1;
                 state->popupX = 220.0f;
                 state->popupY = 330.0f;
@@ -897,7 +898,7 @@ void UpdateGashaponState(s32 elapsedFrames) {
         {
             Actor *slot = g_actorTable[4];
 
-            shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
+            shape = GetActorShape(slot);
         }
 
         EnableBlendingB();

@@ -12,6 +12,7 @@
 #include "game/PsVec.h"
 #include "game/GroundProbe.h"
 #include "game/ShapeRecord.h"
+#include "game/ActorShape.h"
 
 /*
  * Whether `point` lies over one face of a collision mesh in XZ: `face` is
@@ -67,7 +68,7 @@ static inline BOOL ProjectOntoFace(Vec *point, Vec *vtxTable, Vec *plane, u16 *f
  * uses it to find which texture a placed hub object's primitive shows.
  */
 s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+    ShapeRecord *shape = GetActorShape(node);
 
     if (shape != NULL) {
         ShapePrimitive *prim = &shape->firstPrimitive;
@@ -131,7 +132,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
 
             if (!(node->extentMin.x > local.x || node->extentMax.x < local.x ||
                   node->extentMin.z > local.z || node->extentMax.z < local.z)) {
-                ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+                ShapeRecord *shape = GetActorShape(node);
 
                 if (shape->flags & SHAPE_RECORD_DISABLED) {
                     u16 *faceStream;
@@ -276,7 +277,7 @@ s32 FindFirstGroundHit(GroundProbe *probe) {
 
         if (!(node->extentMin.x > local.x || node->extentMax.x < local.x ||
               node->extentMin.z > local.z || node->extentMax.z < local.z)) {
-            ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+            ShapeRecord *shape = GetActorShape(node);
 
             if (shape->flags & SHAPE_RECORD_DISABLED) {
                 u16 *faceStream;
@@ -368,7 +369,7 @@ s32 ProbeNodeGroundHeight(GroundProbe *probe) {
         return 0;
     }
 
-    shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+    shape = GetActorShape(node);
     if (shape->flags & SHAPE_RECORD_DISABLED) {
         vtxTable = shape->faceMesh.vertices;
         planeTable = vtxTable + shape->faceMesh.vertexCount;

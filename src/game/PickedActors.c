@@ -38,6 +38,7 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ActorEvent.h"
+#include "game/ActorShape.h"
 
 s32 g_ringShapeIndex = -1;
 s32 g_ringTargetShapeIndex = -1;
@@ -322,7 +323,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
     remaining = remaining / 6.0f;
     amplitude = web->amplitude * CosPoly(web->timer * FastSqrt(20.0f / web->mass));
     amplitude *= remaining;
-    SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->shapeIndex].shape, web->spoke, amplitude);
+    SetSpiderwebSpokeDepth(web, GetActorShape(actor), web->spoke, amplitude);
     if (holder != NULL) {
         holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
     } else if (!(actor->flags & ACTOR_FLAG_SOLID)) {
@@ -528,7 +529,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
  * or -1 when none is close enough. The last 8 vertices are not searched.
  */
 s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
+    ShapeRecord *shape = GetActorShape(actor);
     s32 best = -1;
     ShapeVertex *points = shape->firstPrimitive.vertices;
     ShapeVertex *vertex;
@@ -874,7 +875,7 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
  * shape.
  */
 f32 GetShapeVertexHeight(Actor *actor, s32 index) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
+    ShapeRecord *shape = GetActorShape(actor);
 
     return shape->firstPrimitive.vertices[index].pos.y;
 }

@@ -42,6 +42,7 @@
 #include "game/Actor.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
+#include "game/ActorShape.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 /* Set by ShopMenuGrid when leaving the Shop into Picwick via PAD_BUTTON_X;
@@ -422,7 +423,7 @@ void ExitPicwickState(void) {
  */
 void DrawPicwickSelectionWindow(PicwickScreen *state) {
     Actor *slot = g_actorTable[6];
-    ShapeRecord *shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
+    ShapeRecord *shape = GetActorShape(slot);
 
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
