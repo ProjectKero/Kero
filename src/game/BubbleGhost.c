@@ -157,34 +157,18 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Initializes `actor->0x74`'s own +0x2c/+0x2e u16 fields to `launchYaw`/`yawSpread` and +0x34 to
- * `x`. Computes +0x30 as `y`, unless `y - x` is below a threshold
- * (1e-07f), in which case +0x30 becomes `0.5f + x` instead - a
- * minimum-gap clamp between the two float values. Sole caller:
+ * Sets the bubble ghost's launch yaw and spread and its speed range
+ * [`x`, `y`]; when `y` is not above `x` (within 1e-07f), the maximum
+ * becomes `x + 0.5f` instead. Sole caller:
  * OpSetBubbleGhostLaunch (KeroNatives_8002DC24).
- *
- * The `if ((!x) && (!x) && (!x)) { }` guard below (with no body and no side
- * effect) is a confirmed-necessary but semantically-empty register-allocation
- * perturbation for the f0/f3 tie-break between `gap`/`threshold` - removing
- * it regresses the match. This is not a claim that retail's source literally
- * contained this exact triple-redundant condition; plausible explanations for
- * something that touches `x` without changing behavior include a stripped
- * debug/assert macro or a parameter-unused-warning suppression idiom. Treat
- * this file's byte-exact match as accurate for section bytes, not as a
- * verified claim about retail's real source text.
  */
 void SetBubbleGhostLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 x, f32 y) {
     BubbleGhostExtraData *sub = ((Actor *) actor)->extraData;
-    f32 threshold = 1e-07f;
-    f32 gap = y - x;
-    f32 *xDest = &sub->minSpeed;
 
     sub->launchYaw = launchYaw;
     sub->yawSpread = yawSpread;
-    *xDest = x;
-    if ((!x) && (!x) && (!x)) {
-    }
-    if (gap < threshold) {
+    sub->minSpeed = x;
+    if (y - x < 1e-07f) {
         y = 0.5f + x;
     }
     sub->maxSpeed = y;

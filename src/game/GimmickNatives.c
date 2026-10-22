@@ -2557,7 +2557,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, void *stack) {
     Actor *base = (Actor *) argStack[-4];
     s32 index = argStack[-3];
     ParticleTask *task = AllocTask(argStack[-2], &base->pos, (TaskTickFn) UpdateParticleBoxEmitter, 0, 0x70);
-    void *src;
+    Actor *src;
 
     *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
@@ -2566,37 +2566,19 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, void *stack) {
         task->bounds = base;
     }
 
-    src = (void *) argStack[-5];
+    src = (Actor *) argStack[-5];
     if (src != NULL) {
-        Actor *s = (Actor *) src;
-        f32 v2c = s->extentMax.x;
-        f32 v20 = s->extentMin.x;
-        f32 v68 = s->scale.x;
-        f32 diff1 = v2c - v20;
-        f32 v34 = s->extentMax.z;
-        f32 v28 = s->extentMin.z;
-        f32 v70 = s->scale.z;
-        f32 rate1 = v68 * diff1;
-        f32 c = 1.0f;
-        f32 diff2 = v34 - v28;
+        f32 sizeX = src->scale.x * (src->extentMax.x - src->extentMin.x);
+        f32 sizeZ = src->scale.z * (src->extentMax.z - src->extentMin.z);
 
-        task->prevPos.x = rate1;
+        task->prevPos.x = sizeX;
+        task->prevPos.y = 1.0f;
+        task->prevPos.z = sizeZ;
 
-        {
-            f32 rate2 = v70 * diff2;
-
-            task->prevPos.y = c;
-            /* Empty test of diff2: not computation, but the statement shape that
-             * gives MWCC retail's register allocation here. */
-            if (diff2 && diff2) {
-            }
-            task->prevPos.z = rate2;
-        }
-
-        base->pos = s->pos;
-        base->rot[0] = s->rot[0];
-        base->rot[1] = s->rot[1];
-        base->rot[2] = s->rot[2];
+        base->pos = src->pos;
+        base->rot[0] = src->rot[0];
+        base->rot[1] = src->rot[1];
+        base->rot[2] = src->rot[2];
     }
 }
 

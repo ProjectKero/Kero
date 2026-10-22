@@ -404,7 +404,6 @@ void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * the smallest coordinates of the last step (kept in the state); then each
  * child that is enabled, is not a face mesh and has type 3 has every
  * primitive of its shape shifted and flushed from the data cache.
-
  */
 void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
     Actor *target = (Actor *) state->target;

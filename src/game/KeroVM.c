@@ -817,18 +817,11 @@ void OpPushResult(KeroFiber *dest) {
  */
 void OpStringEquals(KeroFiber *dest) {
     KeroVM *owner = dest->vm;
-    u8 *table = owner->resources;
     s32 idxTop = dest->stack[dest->sp];
     s32 idxBelow = dest->stack[dest->sp - 1];
-    char *strBelow = (char *) (table + *(s32 *) (table + idxBelow * 4));
-    char *strTop = (char *) (table + *(s32 *) (table + idxTop * 4));
-    s32 cmp = strcmp(strBelow, strTop);
+    s32 cmp = strcmp(GetKeroResource(owner, idxBelow), GetKeroResource(owner, idxTop));
 
     dest->sp -= 1;
-    /* Empty test of strTop: not computation, but the statement shape that gives
-     * MWCC retail's register allocation here. */
-    if (!strTop && !strTop && !strTop) {
-    }
     if (cmp == 0) {
         dest->stack[dest->sp] = 1;
     } else {
