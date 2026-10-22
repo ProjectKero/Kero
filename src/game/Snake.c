@@ -33,6 +33,11 @@
 
 static void SpawnGrassBurst(Actor *target, s32 value);
 
+/* The level's player. */
+static inline Actor *GetLevelPlayer(void) {
+    return g_levelData->player;
+}
+
 /**
  * @note Address: 0x8004C2B4
  * @note Size: 0x140
@@ -152,7 +157,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     f32 dz;
 
     target = state->target;
-    player = g_levelData->player;
+    player = GetLevelPlayer();
     targetExtra = target->extraData;
     SwitchAnimChannel(target, 2);
     targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
@@ -213,7 +218,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     f32 lenSq;
     f32 targetZ;
 
-    if (g_levelData->player != NULL || (g_levelData->flags & 0x800)) {
+    if (GetLevelPlayer() != NULL || (g_levelData->flags & 0x800)) {
         state->state = 0;
         return;
     }
@@ -296,7 +301,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 94.88% (fuzzy) 179 (objcmp) 179 (rawdiff)
+ * @note Match: 95.05% (fuzzy) 159 (objcmp) 159 (rawdiff)
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
@@ -333,7 +338,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
         switch (st->state) {
         case 0: {
             rec = st->target;
-            if (g_levelData->player == NULL) {
+            if (GetLevelPlayer() == NULL) {
                 rec->pos = actor->pos;
                 {
                     f32 adjusted;
@@ -388,7 +393,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
         }
         case 3: {
             f32 dt = scene->frameDt;
-            Actor *player = g_levelData->player;
+            Actor *player = GetLevelPlayer();
             f32 dx;
             f32 dz;
             f32 dist;
@@ -423,7 +428,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             break;
         }
         case 4: {
-            Actor *player = g_levelData->player;
+            Actor *player = GetLevelPlayer();
 
             rec = st->target;
 
@@ -458,7 +463,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             break;
         }
         case 5: {
-            Actor *player = g_levelData->player;
+            Actor *player = GetLevelPlayer();
             u16 idx = 0;
             Vec pos;
 
@@ -476,7 +481,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             break;
         }
         case 6: {
-            Actor *player = g_levelData->player;
+            Actor *player = GetLevelPlayer();
             u16 idx = 0;
             Vec pos;
             RenderSlotExtraData *obj;
@@ -573,7 +578,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             rec = st->target;
             obj = rec->extraData;
 
-            if ((g_levelData->player == NULL) && (obj->flags & RENDER_SLOT_ANIM_DONE)) {
+            if ((GetLevelPlayer() == NULL) && (obj->flags & RENDER_SLOT_ANIM_DONE)) {
                 HideTargetAtHome(rec, st);
             }
             break;
@@ -587,7 +592,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             rec = st->target;
             obj = rec->extraData;
 
-            if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
+            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & 0x800)) {
                 HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 rec->flags = (rec->flags | ACTOR_FLAG_HIDDEN);
@@ -602,7 +607,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             rec = st->target;
             obj = rec->extraData;
 
-            if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
+            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & 0x800)) {
                 HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 SwitchAnimChannel(rec, 0);
@@ -618,7 +623,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             rec = st->target;
             flags = (s32 *) rec->extraData;
 
-            if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
+            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & 0x800)) {
                 HideTargetAtHome(rec, st);
             } else {
                 rec->pos.x = 0.5f * rec->rot[2].x * dt + rec->pos.x;
@@ -644,7 +649,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             rec = st->target;
             obj = rec->extraData;
 
-            if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
+            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & 0x800)) {
                 HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 rec->flags = (rec->flags | ACTOR_FLAG_HIDDEN);
@@ -659,7 +664,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
     AdvanceAnimTimerAndEvaluate(st->target, scene->frameDt);
     st->field03 = 0U;
     if (st->field05 != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
+        ((RenderSlotExtraData *) GetLevelPlayer()->extraData)->pose = 8;
     }
     return 0;
 }
@@ -717,7 +722,7 @@ static void SpawnGrassBurst(Actor *target, s32 value) {
  * also call it on other actors through OpHitSnake.
  */
 s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
-    Actor *level = g_levelData->player;
+    Actor *level = GetLevelPlayer();
 
     if (level == NULL) {
         return 0;
