@@ -73,6 +73,7 @@
 #include "game/ShapeRecord.h"
 #include "game/ShotMeter.h"
 #include "musyx/musyx.h"
+#include "game/ActorEvent.h"
 
 Vec *g_groundHitPosition;
 
@@ -298,9 +299,7 @@ static inline void AnnounceFrogIn(Actor *actor) {
     int markerIdx;
 
     if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-        if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
-        }
+        StartCourseEvent((void *) 2, 0);
         AddPlayerSlotCounterDelta(2, 1);
     }
 
@@ -1299,9 +1298,7 @@ steered:
 
                 if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(actor, 0xB);
-                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
-                    }
+                    StartCourseEvent((void *) 8, 0);
                     {
                         int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
@@ -2633,9 +2630,7 @@ steered:
                             {
                                 if (TryCollectMotionSweep(marker)) {
                                     SetMovementPose(actor, 0xB);
-                                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
-                                    }
+                                    StartCourseEvent((void *) 8, 0);
                                     {
                                         int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                                         if (idx >= 0) {
@@ -2839,9 +2834,7 @@ steered:
             {
                 if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(actor, 0xB);
-                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
-                    }
+                    StartCourseEvent((void *) 8, 0);
                     {
                         int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
@@ -3580,9 +3573,7 @@ steered:
 
                 if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(actor, 0xb);
-                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
-                    }
+                    StartCourseEvent((void *) 8, 0);
                     {
                         int rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (rumbleIdx >= 0) {

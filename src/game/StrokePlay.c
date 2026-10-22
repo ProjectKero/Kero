@@ -92,6 +92,7 @@
 #include "game/GetActiveWidgetRecordMask.h"
 #include "game/Font.h"
 #include "musyx/musyx.h"
+#include "game/ActorEvent.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -567,6 +568,7 @@ void InitLevelStateStrokePlay(void) {
     ClearTimingCountdown();
     level->banner = AllocTextBanner();
 
+    /* Inline copy of StartCourseEvent: calling it changes this function's code. */
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
     }
@@ -1129,6 +1131,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     UseStockedItem(item);
                 }
             }
+            /* Inline copy of StartCourseEvent: calling it changes this function's code. */
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
             }
@@ -1848,9 +1851,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             level->field778 = 3;
             level->field8608 = 0.0f;
             PlayUISound(0x13C);
-            if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
-            }
+            StartCourseEvent((void *) 9, 0);
         }
         if (((RenderSlotExtraData *) anim->extraData)->pose != 6) {
             level->field8608 += dt;

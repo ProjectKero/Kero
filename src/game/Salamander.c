@@ -266,10 +266,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
   if ((ownerExtra->animTime >= 0x1D7) && (!(state->flags & 4)))
   {
     owner = state->owner;
-    if (owner->flags & 0x00800000)
-    {
-      StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 0xB);
-    }
+    StartActorEvent(owner, 0xB);
     state->flags |= 4;
     PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
   }
@@ -298,10 +295,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     state->flags &= ~2;
     ownerExtra->flags |= 0x40000000;
     owner = state->owner;
-    if (owner->flags & 0x00800000)
-    {
-      StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 9);
-    }
+    StartActorEvent(owner, 9);
     PlaySfxAtPositionB(0x122, &state->owner->pos, 30.0f);
   }
   return 0;

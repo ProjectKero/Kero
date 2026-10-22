@@ -285,15 +285,11 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
 
             if (dx < half * half) {
                 targetExtra->sides |= 1;
-                if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, target->eventIndex, (void *) target, 1);
-                }
+                StartActorEvent(target, 1);
                 PlaySfxAtPositionB(0x105, &target->pos, 20.0f);
             } else {
                 targetExtra->sides |= 2;
-                if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, target->eventIndex, (void *) target, 2);
-                }
+                StartActorEvent(target, 2);
                 PlaySfxAtPositionB(0x106, &target->pos, 20.0f);
             }
 

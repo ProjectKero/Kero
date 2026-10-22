@@ -131,6 +131,7 @@
 #include "game/WorkerThread.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/SetTaskManagerSlot.h"
+#include "game/ActorEvent.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -409,6 +410,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     scene->activeView->status = 1;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
     level->landingViewHeight = 25.0f;
+    /* Inline copy of StartCourseEvent: calling it changes this function's code. */
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
     }
@@ -960,6 +962,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 level->flags |= 0x200000;
                 slotRec->field7E = 0U;
             }
+            /* Inline copy of StartCourseEvent: calling it changes this function's code. */
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
             }
@@ -1774,9 +1777,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->field778 = 3U;
             level->field8608 = (f32) 0.0f;
             PlayUISound(0x13C);
-            if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
-            }
+            StartCourseEvent((void *) 9, 0);
         }
         if ((((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
             (((level->field8608 = (level->field8608 + dt)), (level->field8608 > 3.0f)) ||

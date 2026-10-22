@@ -652,9 +652,7 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
         ctx->segment = 0;
         SwitchAnimChannel(ctx->carrier, 0);
         ctx->state = 0;
-        if (ctx->carrier->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, ctx->carrier->eventIndex, ctx->carrier, 0xA);
-        }
+        StartActorEvent(ctx->carrier, 0xA);
         ctx->eventTimer = 0.0f;
     } else {
         EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, spline, t);

@@ -476,9 +476,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
 
             {
                 Actor *other2 = linkedExtra->dest;
-                if (other2->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, other2->eventIndex, (void *) other2, 0);
-                }
+                StartActorEvent(other2, 0);
             }
 
             linkedExtra->flags |= 1;
