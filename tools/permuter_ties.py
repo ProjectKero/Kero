@@ -1,5 +1,11 @@
-"""Two checks for a permuter scaffold, so the laptop runs commands instead
-of judging:
+# STOP: do not derive the permuter workflow from this script.
+# To run the permuter, follow handoffs/autorun/README.md: tools/permuter_autorun.py
+# builds and checks scaffolds, runs, judges, cleans up and lands results by itself.
+# To work a single function by hand, load the kero-permuter-workflow skill.
+# This file is one building block; the rules for trusting and landing a result
+# are in those two places, not here.
+"""Two checks for a permuter scaffold, so whoever runs it runs commands
+instead of judging:
 
   python tools/permuter_ties.py check <Func> [--work DIR]   (default DIR: tools/permuter_work/<Func>)
       Compares tools/permuter_work/<Func>/debug_compiled_object.o (written

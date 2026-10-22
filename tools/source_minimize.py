@@ -1,3 +1,9 @@
+# STOP: do not derive the permuter workflow from this script.
+# To run the permuter, follow handoffs/autorun/README.md: tools/permuter_autorun.py
+# builds and checks scaffolds, runs, judges, cleans up and lands results by itself.
+# To work a single function by hand, load the kero-permuter-workflow skill.
+# This file is one building block; the rules for trusting and landing a result
+# are in those two places, not here.
 """Strip a function's source change down to the lines that change its code.
 
 Given a function's old text (from a git revision) and its new text (in the

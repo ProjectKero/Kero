@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# STOP: do not derive the permuter workflow from this script.
+# To run the permuter, follow handoffs/autorun/README.md: tools/permuter_autorun.py
+# builds and checks scaffolds, runs, judges, cleans up and lands results by itself.
+# To work a single function by hand, load the kero-permuter-workflow skill.
+# This file is one building block; the rules for trusting and landing a result
+# are in those two places, not here.
 """Screen permuter candidates before batch-testing them in the real build.
 
 For each output-<score>-<n>/source.c under a permuter work directory, flag
