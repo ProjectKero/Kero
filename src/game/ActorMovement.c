@@ -3674,56 +3674,56 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
 
     if (!(obj->flags & 0x1A)) {
         Vec end;
-        Vec pos0;
+        Vec nodePos;
         Vec start;
         Vec *node;
         s32 atEnd;
 
         node = AdvanceTrackCursor(actor, obj, dt, &atEnd);
 
-        pos0 = *node;
+        nodePos = *node;
 
         if (!atEnd) {
             void *tree = g_scene->octree;
-            OctreeNode *list = CollectLeavesInBox(tree, &actor->pos, &pos0);
+            OctreeNode *list = CollectLeavesInBox(tree, &actor->pos, &nodePos);
             if (list != NULL) {
                 f32 planeY;
-                Plane *plane = FindNearestFaceInLeaves(tree, list, &pos0, &planeY);
+                Plane *plane = FindNearestFaceInLeaves(tree, list, &nodePos, &planeY);
 
                 if (plane != NULL && planeY < 0.0f) {
-                    ScaleAddVec(&pos0, &plane->normal, -planeY, &pos0);
+                    ScaleAddVec(&nodePos, &plane->normal, -planeY, &nodePos);
                 }
             }
         } else if (obj->supportNode == NULL) {
             obj->flags |= 0x10;
             AnnounceFrogIn(actor);
             RumbleFrogIn();
-            SweepProbeAt(actor, obj, &pos0);
+            SweepProbeAt(actor, obj, &nodePos);
             if (IsStoppedPose(obj)) {
-                actor->pos = pos0;
+                actor->pos = nodePos;
                 return;
             }
         }
 
         if (obj->supportNode != NULL) {
-            if (SweepProbeAt(actor, obj, &pos0) != NULL) {
+            if (SweepProbeAt(actor, obj, &nodePos) != NULL) {
                 AnnounceFrogIn(actor);
                 if (IsStoppedPose(obj)) {
-                    actor->pos = pos0;
+                    actor->pos = nodePos;
                     return;
                 }
                 obj->flags |= 0x10;
                 EnsureProbeOffset(actor, obj);
-                AddVec(&end, &obj->probeOffset, &pos0);
+                AddVec(&end, &obj->probeOffset, &nodePos);
                 AddVec(&start, &obj->prevPos, &obj->probeOffset);
                 if (PushSweepEndOutOfNode(obj->supportNode, actor, &start, &end, obj->modelScale) != 0) {
-                    SubVec(&pos0, &end, &obj->probeOffset);
+                    SubVec(&nodePos, &end, &obj->probeOffset);
                 }
                 RumbleFrogIn();
             }
         }
 
-        actor->pos = pos0;
+        actor->pos = nodePos;
     }
 
     if (obj->animTime < 0x425U) {

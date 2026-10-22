@@ -649,13 +649,13 @@ void ExitLevelStateAttractMode(void) {
     for (; count < level->playerCount; count++) {
         /* Retail checks player 0 on every pass instead of advancing
          * through the players. */
-        PlayerState *player0 = &level->playerStates[0];
+        PlayerState *firstPlayer = &level->playerStates[0];
         s32 k;
 
         for (k = 0; k < level->playerCount; k++) {
-            if (player0->finished == 0) {
-                g_levelTransitionParams.rank[count] = player0->character;
-                g_levelTransitionParams.time[count] = player0->score;
+            if (firstPlayer->finished == 0) {
+                g_levelTransitionParams.rank[count] = firstPlayer->character;
+                g_levelTransitionParams.time[count] = firstPlayer->score;
                 break;
             }
         }
@@ -944,17 +944,17 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             s32 packed;
 
             if (level->fadeTime > 0.0f) {
-                f32 in4[4];
-                f32 out4[4];
+                f32 white[4];
+                f32 fadeColor[4];
                 s32 quantized;
 
-                in4[0] = kOne;
-                in4[1] = kOne;
-                in4[2] = kOne;
-                in4[3] = kOne;
-                LerpScreenFadeOverlay(out4, in4, level->fadeColor, level->fadeTime);
+                white[0] = kOne;
+                white[1] = kOne;
+                white[2] = kOne;
+                white[3] = kOne;
+                LerpScreenFadeOverlay(fadeColor, white, level->fadeColor, level->fadeTime);
 
-                QuantizeColor4f((u8 *) &quantized, out4);
+                QuantizeColor4f((u8 *) &quantized, fadeColor);
                 packed = quantized;
             } else {
                 packed = -1;

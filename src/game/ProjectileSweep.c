@@ -1174,7 +1174,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             Vec *points = (Vec *) rec->data;
             Vec *cur = points + count - 1;
             Mtx44 mtx;
-            f32 color4[4];
+            f32 rgb[4];
             AlignedVec4 params;
             Vec pos;
             Vec perp;
@@ -1233,10 +1233,10 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             }
 
             for (i = count; i > 0; i--, cur--) {
-                HsvToRgb(color4, params.v);
+                HsvToRgb(rgb, params.v);
                 {
                     register f32 ba;
-                    register f32 *src = color4;
+                    register f32 *src = rgb;
                     register f32 rg;
                     register u8 *dst = rgba;
 

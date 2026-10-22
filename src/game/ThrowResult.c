@@ -1281,9 +1281,9 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
 
         /* The active player's frogs, each over a frame. */
         {
-            PlayerState *player2 = GetActivePlayerState();
+            PlayerState *activeState = GetActivePlayerState();
             for (i = 5; i < 8; i++) {
-                s32 code2 = player2->frogIds[i - 5];
+                s32 code2 = activeState->frogIds[i - 5];
                 if (code2 != 0) {
                     s32 x;
                     s32 y;
@@ -1324,15 +1324,15 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     }
     case 2: {
         u8 slot;
-        u8 par1;
+        u8 frogInPlay;
         s32 promptIndex;
         s32 frogId;
 
         SetFontAtlas(0);
         slot = screen->field00D;
-        par1 = g_levelData->playerStates[g_levelData->activePlayer].frogInPlay;
+        frogInPlay = g_levelData->playerStates[g_levelData->activePlayer].frogInPlay;
         /* "In use" for the frog in play, "Swap frogs" for the others. */
-        promptIndex = (slot == par1) ? 5 : 6;
+        promptIndex = (slot == frogInPlay) ? 5 : 6;
         DrawMultilineText((s32) screen->pairs[6][0].current + 0x42, (s32) screen->pairs[6][1].current + 0x14,
             0x12, 0x14, 0, g_activeVsSetupStringTable->actionPrompt[promptIndex], 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
