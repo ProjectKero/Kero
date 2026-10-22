@@ -19,6 +19,7 @@
 #include "game/ProjectileSweep.h"
 #include "dolphin/mtx.h"
 #include "game/ActorEvent.h"
+#include "game/ActorShape.h"
 
 /**
  * @note Address: 0x80053624
@@ -103,7 +104,7 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, SpiderwebExtraData *sub) {
         cosVal = CosPoly(sub->timer * sqrtRatio);
         scaled = sub->amplitude * cosVal;
         scaled *= remaining;
-        tableEntry = g_scene->shapeTable->entries[actor->shapeIndex].shape;
+        tableEntry = GetActorShape(actor);
 
         SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, scaled);
 
@@ -200,7 +201,7 @@ void TickSpiderWeb(void *scene, Actor *actor) {
 
         sub->timer += ((Scene *) scene)->frameDt;
         cosVal = CosPoly(sub->timer / 0.8f);
-        tableEntry = g_scene->shapeTable->entries[actor->shapeIndex].shape;
+        tableEntry = GetActorShape(actor);
 
         SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, sub->depth * cosVal);
         blended = GetShapeVertexHeight(actor, sub->spoke);

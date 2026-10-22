@@ -25,6 +25,7 @@
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
+#include "game/ActorShape.h"
 
 /* Whether the player is in one of the walking poses (9 to 0x1D) a path can be grabbed from. */
 static inline BOOL IsPlayerInGrabPose(Actor *player) {
@@ -66,7 +67,7 @@ void BuildShapePathExtraData(Actor *actor) {
     s32 i;
     s32 j;
 
-    shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
+    shape = GetActorShape(actor);
     size = shape->faceMesh.faceCount * sizeof(PathStretch) + 0x5C;
     extra = (PathExtraData *) AllocExtraBuffer(actor, size, 0);
     if (extra == NULL) {

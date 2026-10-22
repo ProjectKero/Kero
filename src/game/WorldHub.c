@@ -101,6 +101,7 @@
 #define WORLD_HUB_WORLD_COUNT 5
 #include "game/TextLinePair.h"
 #include "game/GetSoundMode.h"
+#include "game/ActorShape.h"
 
 
 SelectScreenState g_selectScreenState;
@@ -2078,7 +2079,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
 
     if (state->overrideTextureId != -1 && (slot = g_actorTable[3]) != NULL) {
         DrawItemList *binding = GetTextureCacheSlot(
-            g_renderState.texBindingCache, g_scene->shapeTable->entries[slot->shapeIndex].shape->firstPrimitive.textureId);
+            g_renderState.texBindingCache, GetActorShape(slot)->firstPrimitive.textureId);
 
         binding->items->unk8 = g_selectScreenState.courseSelect->overrideTextureId;
     }

@@ -53,6 +53,7 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/SweepQuery.h"
 #include "game/ShapeRecord.h"
 #include "game/PSMathAsm.h" // IWYU pragma: keep
+#include "game/ActorShape.h"
 
 /* The skinned vertices BlendVertexSkinningWeights writes. */
 Vec g_skinnedVertices[0x100];
@@ -497,7 +498,7 @@ Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) 
  * first vertex).
  */
 s32 TestPointInsideConvexFaceRegion(Actor *region, Actor *other) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[region->shapeIndex].shape;
+    ShapeRecord *shape = GetActorShape(region);
     Vec *faceNormal;
     u16 *face;
     Vec *vertices;
@@ -762,7 +763,7 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
                         hit = TestSegmentVsCapsuleNode(&record, node);
                         break;
                     case 2: {
-                        ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+                        ShapeRecord *shape = GetActorShape(node);
                         f32 paddedRadius = shape->radius * node->scale.x + record.threshold;
 
                         hit = (SquareDistVec(&node->pos, &record.srcPoints[1]) < paddedRadius * paddedRadius) ? 1 : 0;
@@ -862,7 +863,7 @@ s32 TestPointVsActor(Actor *actor, Actor *node, Vec *pos, f32 threshold) {
         case 3:
             return TestSegmentVsCapsuleNode((SweepQueryContext *) record, node);
         case 2: {
-            ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+            ShapeRecord *shape = GetActorShape(node);
             f32 distSq = SquareDistVec(&node->pos, (Vec *) (record + 0x34));
             f32 radius = shape->radius * node->scale.x + *(f32 *) (record + 0x04);
 
@@ -903,7 +904,7 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
     s32 hit;
 
     if (shape == NULL) {
-        shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+        shape = GetActorShape(node);
     }
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
@@ -1232,7 +1233,7 @@ static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
  * reloads it, and the floating-point registers are numbered differently.
  */
 s32 TestSphereVsOrientedBoxNode(Actor *node, Vec *corners) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+    ShapeRecord *shape = GetActorShape(node);
     f32 radiusSq = shape->radius * shape->radius;
     AlignedMtx44 mtx;
     Vec pts[8];
@@ -2096,7 +2097,7 @@ s32 ResolveSweepVsCapsuleNode(Actor *node, SweepQueryContext *ctx, s32 canStepUp
 
     /* The shape pointer is taken before ComputeXZDistance but its radius is
      * only read after it, as retail does. */
-    shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+    shape = GetActorShape(node);
 
     SubVecXZ(&delta1, &ctx->srcPoints[1], &node->pos);
     dist = ComputeXZDistance(&delta1.x);
@@ -2480,7 +2481,7 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *mover, Vec *pos, Vec *out, f32 
         break;
     case 3:
         if (CrossesTopPlane(&plane, node->extentMax.y, &delta, &probes[0], out)) {
-            ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+            ShapeRecord *shape = GetActorShape(node);
             f32 x = out->x;
             f32 z = out->z;
             f32 radius = shape->radius;

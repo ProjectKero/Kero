@@ -42,6 +42,7 @@
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXStruct.h"
 #include "game/ActorEvent.h"
+#include "game/ActorShape.h"
 
 /* Sets the alpha of a colour, writing the whole packed colour back. */
 static inline void SetGlowAlpha(GXColor *color, s32 alpha) {
@@ -106,7 +107,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
         partExtra = (UfoBeamExtraData *) third->extraData;
         partExtra->owner = extra;
         partExtra->colorWords[0] = partExtra->colorWords[1] = partExtra->colorWords[2] =
-            GetTextureCacheSlot(g_renderState.texBindingCache, g_scene->shapeTable->entries[third->shapeIndex].shape->firstPrimitive.textureId)->unk18;
+            GetTextureCacheSlot(g_renderState.texBindingCache, GetActorShape(third)->firstPrimitive.textureId)->unk18;
         partExtra->state = 3;
     }
     return dome;
