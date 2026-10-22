@@ -555,7 +555,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 /**
  * @note Address: 0x80040A14
  * @note Size: 0x5D8
- * @note Match: 99.20% (fuzzy) 3 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Whether `node` touches the part of the swept path that lies beside it. The
  * node's box corners are taken into the query's frame (the node's
@@ -568,10 +568,6 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
  * the node's. That box is the one handed to the node's own test: the point
  * test for shape kind 2, the box-corner tests (after turning its corners
  * back to the world with toWorld) for the others.
- *
- * NonMatching: only the argument setup of the TransformPoints call: retail
- * copies the source pointer before loading the count, ours after. Naming
- * `out` or `query->frameCorners` in either argument does not move it.
  */
 s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     Vec corners[8];
@@ -633,33 +629,31 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     box[1].z = DotVec((Vec *) query->axes[2], &zRel);
 
     if ((node->flags & 3) != 2) {
-        Vec *out = query->frameCorners;
-
-        out[0].x = box[0].x;
-        out[0].y = box[1].y;
-        out[0].z = box[1].z;
-        out[1].x = box[1].x;
-        out[1].y = box[1].y;
-        out[1].z = box[1].z;
-        out[2].x = box[1].x;
-        out[2].y = box[1].y;
-        out[2].z = box[0].z;
-        out[3].x = box[0].x;
-        out[3].y = box[1].y;
-        out[3].z = box[0].z;
-        out[4].x = box[0].x;
-        out[4].y = box[0].y;
-        out[4].z = box[1].z;
-        out[5].x = box[1].x;
-        out[5].y = box[0].y;
-        out[5].z = box[1].z;
-        out[6].x = box[1].x;
-        out[6].y = box[0].y;
-        out[6].z = box[0].z;
-        out[7].x = box[0].x;
-        out[7].y = box[0].y;
-        out[7].z = box[0].z;
-        TransformPoints(query->toWorld, out, out, 8);
+        query->frameCorners[0].x = box[0].x;
+        query->frameCorners[0].y = box[1].y;
+        query->frameCorners[0].z = box[1].z;
+        query->frameCorners[1].x = box[1].x;
+        query->frameCorners[1].y = box[1].y;
+        query->frameCorners[1].z = box[1].z;
+        query->frameCorners[2].x = box[1].x;
+        query->frameCorners[2].y = box[1].y;
+        query->frameCorners[2].z = box[0].z;
+        query->frameCorners[3].x = box[0].x;
+        query->frameCorners[3].y = box[1].y;
+        query->frameCorners[3].z = box[0].z;
+        query->frameCorners[4].x = box[0].x;
+        query->frameCorners[4].y = box[0].y;
+        query->frameCorners[4].z = box[1].z;
+        query->frameCorners[5].x = box[1].x;
+        query->frameCorners[5].y = box[0].y;
+        query->frameCorners[5].z = box[1].z;
+        query->frameCorners[6].x = box[1].x;
+        query->frameCorners[6].y = box[0].y;
+        query->frameCorners[6].z = box[0].z;
+        query->frameCorners[7].x = box[0].x;
+        query->frameCorners[7].y = box[0].y;
+        query->frameCorners[7].z = box[0].z;
+        TransformPoints(query->toWorld, query->frameCorners, query->frameCorners, 8);
     }
 
     switch (node->flags & 3) {

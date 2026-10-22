@@ -4523,7 +4523,7 @@ static inline Actor *GetItemIcon(void) {
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 99.53% (fuzzy) 143 (objcmp) 143 (rawdiff)
+ * @note Match: 99.10% (fuzzy) 142 (objcmp) 142 (rawdiff)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
