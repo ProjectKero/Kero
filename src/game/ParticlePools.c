@@ -464,6 +464,9 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
  * the tail color. The camera matrix is moved to each particle's origin, in
  * the node's space when `flags` has bit 0x20. Fog is put back afterwards if
  * SetActorTexturedBlendState had switched it off.
+ *
+ * Reading the width through the `width` pointer is load-bearing (rawdiff 65
+ * without it, 259 with a value local); no retail reason is known.
  */
 void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -477,7 +480,6 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
     s32 fogWasOn;
     s32 i;
     RibbonParticle *p;
-    f32 *width;
 
     if (((RibbonPool *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
@@ -485,7 +487,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
         cameraMtx.m[3][1] = 0.0f;
         cameraMtx.m[3][2] = 0.0f;
         fogWasOn = SetActorTexturedBlendState(item);
-        if ((((RibbonPool *) item)->flags & 0x20) != 0U) {
+        if (((RibbonPool *) item)->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -498,8 +500,9 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
         for (i = 0; i < ((RibbonPool *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
                 f32 reach;
-                f32 half;
-                f32 wholeNeg;
+                f32 nearWidth;
+                f32 nearWidthNeg;
+                f32 *width;
 
                 tailPacked = QuantizedColor(p->tailColor);
                 headPacked = QuantizedColor(p->headColor);
@@ -520,10 +523,10 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 perp.y = -corners[2][0];
                 perp.z = 0.0f;
                 width = &p->width;
-                half = 0.25f * (*width);
-                wholeNeg = 0.25f * -p->width;
-                ScaleAddVec((Vec *) corners[2], &perp, half, (Vec *) corners[0]);
-                ScaleAddVec((Vec *) corners[3], &perp, wholeNeg, (Vec *) corners[0]);
+                nearWidth = 0.25f * *width;
+                nearWidthNeg = 0.25f * -p->width;
+                ScaleAddVec((Vec *) corners[2], &perp, nearWidth, (Vec *) corners[0]);
+                ScaleAddVec((Vec *) corners[3], &perp, nearWidthNeg, (Vec *) corners[0]);
                 ScaleAddVec((Vec *) corners[0], &perp, -p->width, (Vec *) corners[1]);
                 ScaleAddVec((Vec *) corners[1], &perp, *width, (Vec *) corners[1]);
                 TransformPoints(cameraMtx.m, corners, corners, 4);
