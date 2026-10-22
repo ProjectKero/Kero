@@ -291,102 +291,89 @@ void DrawShapePrimitiveFlagged(Actor *node, void *item) {
  * uv registers). Keeping the stride and the uv loop counter in the `vtx`
  * struct brings the residual from 13 to 11 raw diffs.
  */
-void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices)
-{
-  ShapePrimitive *prim = item;
-  s32 quadCount;
-  ShapePrimitiveVerticesDrawHook hook;
-  s32 hasColor;
-  struct 
-  {
-    s32 uvSet;
-    s32 stride;
-  } vtx;
-  s32 uvSetCount;
-  BindTexture(prim->textureId);
-  hook = (ShapePrimitiveVerticesDrawHook) node->callback;
-  if ((hook == 0) || hook(node, item, vertices))
-  {
-    vtx.stride = 0x14;
-    hasColor = (prim->flags >> 1) & 1;
-    if (hasColor)
-    {
-      vtx.stride = 0x18;
-    }
-    DCFlushRange(vertices, prim->vertexCount * vtx.stride);
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
-    if (hasColor)
-    {
-      SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_INDEX16, GX_CLR_RGBA, GX_RGBA8, 0);
-    }
-    uvSetCount = prim->uvSetCount;
-    if (uvSetCount > 0)
-    {
-      u16 *stream;
-      u8 *uvs;
-      u8 *uv;
-      s32 triangleCount;
-      s32 quadCount;
-      GXSetArray(GX_VA_POS, vertices, vtx.stride);
-      GXSetArray(GX_VA_NRM, ((u8 *) vertices) + 0xC, vtx.stride);
-      if (hasColor)
-      {
-        GXSetArray(GX_VA_CLR0, ((u8 *) vertices) + 0x14, vtx.stride);
-        uvs = ((u8 *) prim->vertices) + (prim->vertexCount * 0x18);
-      }
-      else
-      {
-        uvs = ((u8 *) prim->vertices) + (prim->vertexCount * 0x14);
-      }
-      uv = uvs;
-      stream = (u16 *) (uvs + ((prim->uvCount * uvSetCount) * 4));
-      for (vtx.uvSet = 0; vtx.uvSet < uvSetCount; vtx.uvSet++)
-      {
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + vtx.uvSet, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-        GXSetArray(vtx.uvSet + GX_VA_TEX0, uv, uvSetCount * 4);
-        uv += 4;
-      }
+void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
+    ShapePrimitive *prim = item;
+    ShapePrimitiveVerticesDrawHook hook;
+    s32 hasColor;
+    struct {
+        s32 uvSet;
+        s32 stride;
+    } vtx;
+    s32 uvSetCount;
+    s32 quadCount;
 
-      FlushChannelState();
-      triangleCount = stream[0];
-      quadCount = stream[1];
-      stream += 2;
-      if (triangleCount > 0)
-      {
-        stream = g_triangleDrawFns[((hasColor * 9) + 18) + uvSetCount](GX_VTXFMT0, triangleCount, stream);
-      }
-      if (quadCount > 0)
-      {
-        g_quadDrawFns[((hasColor * 9) + 18) + uvSetCount](GX_VTXFMT0, quadCount, stream);
-      }
+    BindTexture(prim->textureId);
+    /* Retail passes the vertices as a third argument, which no hook reads. */
+    hook = (ShapePrimitiveVerticesDrawHook) node->callback;
+    if (hook == NULL || hook(node, item, vertices)) {
+        vtx.stride = 0x14;
+        hasColor = (prim->flags >> 1) & 1;
+        if (hasColor) {
+            vtx.stride = 0x18;
+        }
+        DCFlushRange(vertices, prim->vertexCount * vtx.stride);
+        ClearVtxDesc(GX_VTXFMT0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+        if (hasColor) {
+            SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_INDEX16, GX_CLR_RGBA, GX_RGBA8, 0);
+        }
+
+        uvSetCount = prim->uvSetCount;
+        if (uvSetCount > 0) {
+            u16 *stream;
+            u8 *uvs;
+            u8 *uv;
+            s32 triangleCount;
+            s32 quadCount;
+
+            GXSetArray(GX_VA_POS, vertices, vtx.stride);
+            GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, vtx.stride);
+            if (hasColor) {
+                GXSetArray(GX_VA_CLR0, (u8 *) vertices + 0x14, vtx.stride);
+                uvs = (u8 *) prim->vertices + prim->vertexCount * 0x18;
+            } else {
+                uvs = (u8 *) prim->vertices + prim->vertexCount * 0x14;
+            }
+            uv = uvs;
+            stream = (u16 *) (uvs + prim->uvCount * uvSetCount * 4);
+            for (vtx.uvSet = 0; vtx.uvSet < uvSetCount; vtx.uvSet++) {
+                SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + vtx.uvSet, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
+                GXSetArray(vtx.uvSet + GX_VA_TEX0, uv, uvSetCount * 4);
+                uv += 4;
+            }
+            FlushChannelState();
+            triangleCount = stream[0];
+            quadCount = stream[1];
+            stream += 2;
+            if (triangleCount > 0) {
+                stream = g_triangleDrawFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
+            }
+            if (quadCount > 0) {
+                g_quadDrawFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
+            }
+        } else {
+            u16 *stream;
+            s32 triangleCount;
+
+            GXSetArray(GX_VA_POS, vertices, vtx.stride);
+            GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, vtx.stride);
+            if (hasColor) {
+                GXSetArray(GX_VA_CLR0, (u8 *) vertices + 0x14, vtx.stride);
+            }
+            FlushChannelState();
+            stream = (u16 *) ((u8 *) prim->vertices + vtx.stride * prim->vertexCount);
+            triangleCount = stream[0];
+            quadCount = stream[1];
+            stream += 2;
+            if (triangleCount > 0) {
+                stream = g_triangleDrawFns[hasColor * 9 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
+            }
+            if (quadCount > 0) {
+                g_quadDrawFns[hasColor * 9 + uvSetCount](GX_VTXFMT0, quadCount, stream);
+            }
+        }
     }
-    else
-    {
-      u16 *stream;
-      s32 triangleCount;
-      GXSetArray(GX_VA_POS, vertices, vtx.stride);
-      GXSetArray(GX_VA_NRM, ((u8 *) vertices) + 0xC, vtx.stride);
-      if (hasColor)
-      {
-        GXSetArray(GX_VA_CLR0, ((u8 *) vertices) + 0x14, vtx.stride);
-      }
-      FlushChannelState();
-      stream = (u16 *) (((u8 *) prim->vertices) + (vtx.stride * prim->vertexCount));
-      triangleCount = stream[0];
-      quadCount = stream[1];
-      stream += 2;
-      if (triangleCount > 0)
-      {
-        stream = g_triangleDrawFns[(hasColor * 9) + uvSetCount](GX_VTXFMT0, triangleCount, stream);
-      }
-      if (quadCount > 0)
-      {
-        g_quadDrawFns[(hasColor * 9) + uvSetCount](GX_VTXFMT0, quadCount, stream);
-      }
-    }
-  }
 }
 
 #pragma opt_common_subs reset

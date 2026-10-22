@@ -931,7 +931,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
         remap[tri->vtxIndex[0]]++;
         remap[tri->vtxIndex[1]]++;
         remap[tri->vtxIndex[2]]++;
-        slotMask |= ((u64) 1) << tri->slot;
+        slotMask |= 1ull << tri->slot;
         tri++;
     }
     for (i = 0; i < quadCount; i++) {
@@ -939,7 +939,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
         remap[quad->vtxIndex[1]]++;
         remap[quad->vtxIndex[2]]++;
         remap[quad->vtxIndex[3]]++;
-        slotMask |= ((u64) 1) << quad->slot;
+        slotMask |= 1ull << quad->slot;
         quad++;
     }
 
@@ -971,7 +971,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     }
 
     for (slot = 0; slot < 64; slot++) {
-        if (leaf->slotMask & (((u64) 1) << slot)) {
+        if (leaf->slotMask & (1ull << slot)) {
             leaf->slotTris[slot] = (OctreeFace *) root->slotTriPool->count;
             for (i = 0, faceCount = 0, tri = tris; i < triCount; tri++, i++) {
                 if (slot == tri->slot) {
