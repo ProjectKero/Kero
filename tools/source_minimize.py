@@ -21,11 +21,23 @@ together, while an unneeded declaration inside a needed hunk still goes.
 
 REV defaults to HEAD. The result is written back to the file.
 """
+import builtins
 import difflib
 import os
 import re
 import subprocess
 import sys
+
+
+def open(file, mode='r', *args, **kw):
+    """open() that reads and writes text as UTF-8, like the sources. Windows'
+    default codec (cp1252) fails on some of their bytes; surrogateescape
+    carries any byte through a read and write unchanged."""
+    if 'b' not in mode:
+        kw.setdefault('encoding', 'utf-8')
+        kw.setdefault('errors', 'surrogateescape')
+    return builtins.open(file, mode, *args, **kw)
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -78,7 +90,7 @@ def measure(path, func):
     or None when it does not build."""
     unit = unit_of_path(path)
     obj = f'build/GKREB2/src/{unit}.o'
-    r = subprocess.run(['ninja', obj], cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run(['ninja', obj], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='surrogateescape')
     if r.returncode:
         return None
     # A compiler warning (an uninitialized variable, above all) counts as a
@@ -87,11 +99,11 @@ def measure(path, func):
                 if re.match(r'#\s+\S', l) and not re.match(r'#\s+(File:|Warning:|-+$|\d+:)', l)
                 and 'mwcceppc' not in l]
     out = subprocess.run([sys.executable, 'tools/elfutil.py', 'objcmp', unit], cwd=ROOT,
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, encoding='utf-8', errors='surrogateescape').stdout
     rest = sorted(l for l in out.splitlines() if 'function(s)' not in l and not l.startswith(func + ':'))
     rest += ['warning: ' + w for w in warnings]
     rd = subprocess.run([sys.executable, 'tools/elfutil.py', 'rawdiff', f'build/GKREB2/obj/{unit}.o', obj, func],
-                        cwd=ROOT, capture_output=True, text=True).stdout
+                        cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='surrogateescape').stdout
     first = rd.splitlines()[0] if rd else ''
     if 'IDENTICAL' in first:
         return 0, rest
@@ -247,7 +259,7 @@ def drop_dead_lines(path, func, names):
             res = measure(path, func)
             same = res and res[1] == rest0 and 'IDENTICAL' in subprocess.run(
                 [sys.executable, 'tools/elfutil.py', 'rawdiff', ref, obj, func], cwd=ROOT,
-                capture_output=True, text=True).stdout.split('\n', 1)[0]
+                capture_output=True, text=True, encoding='utf-8', errors='surrogateescape').stdout.split('\n', 1)[0]
             if same:
                 dropped.append(s)
                 changed = True
@@ -262,7 +274,7 @@ def main(argv):
     path, func = argv[0], argv[1]
     rev = argv[2] if len(argv) > 2 and not argv[2].startswith('-') else 'HEAD'
     rel = os.path.relpath(os.path.abspath(path), ROOT)
-    old_text = subprocess.run(['git', 'show', f'{rev}:{rel}'], cwd=ROOT, capture_output=True, text=True).stdout
+    old_text = subprocess.run(['git', 'show', f'{rev}:{rel}'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='surrogateescape').stdout
     res = minimize(os.path.abspath(path), func, old_text, verbose='-v' in argv)
     if res is None:
         print(f'{func}: the current source does not build')

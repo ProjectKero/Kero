@@ -75,6 +75,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import source_minimize  # noqa: E402
+from source_minimize import open  # noqa: E402,A004  (UTF-8 text files)
 import screen_permuter_candidates as screen  # noqa: E402
 
 STATE = os.path.join(ROOT, 'build', 'permuter_autorun', 'state.json')
@@ -92,6 +93,9 @@ def run(cmd, **kw):
     kw.setdefault('cwd', ROOT)
     kw.setdefault('capture_output', True)
     kw.setdefault('text', True)
+    if kw['text']:
+        kw.setdefault('encoding', 'utf-8')
+        kw.setdefault('errors', 'surrogateescape')
     return subprocess.run(cmd, **kw)
 
 
@@ -495,7 +499,7 @@ def judge(func, unit, work, before):
         bad = [f for f in flags.get(name, []) if not f.startswith(screen.NOTES)]
         if bad:
             continue
-        text = open(os.path.join(d, 'source.c'), errors='replace').read()
+        text = open(os.path.join(d, 'source.c')).read()
         cand = candidate_function(text, func)
         if not cand:
             continue
