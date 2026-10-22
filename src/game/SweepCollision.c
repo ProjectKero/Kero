@@ -289,8 +289,7 @@ static inline s32 ProbeHitsSphere(Actor *node, Vec *start, Vec *delta, Vec *cent
     ShapeRecord *shape;
     f32 radius, lenSq, dot, distSq, t;
 
-    /* Inline copy of GetActorShape: calling it changes this function's code. */
-    shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+    shape = GetActorShape(node);
     MidpointVec(centre, &node->extentMin, &node->extentMax);
     AddVecInPlace(centre, &node->pos);
     SubVec(&toCentre, centre, start);
