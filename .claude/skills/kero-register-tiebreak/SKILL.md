@@ -155,6 +155,14 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   cos at the lower stack address, so declare `f32 c, s;` (cos first) and
   keep the call unchanged. Untested candidate:
   `src/dsp/GenerateDomeConeMesh.c` (declares `sin, cos`).
+- **Rotated stack slots across scopes mean a missing inlined helper.** The
+  function's own locals (nested blocks included) are laid out before those
+  of inlined bodies, which follow in inlining order. When retail puts one
+  block's locals after an inlined helper's (e.g. its `Vec`s and an inlined
+  matrix sit below the helper's), move just that block's stack locals into a
+  `static inline` helper. Keep the register-only part in the caller: a body
+  made small enough gets auto-inlined into its callers (check that their
+  frame sizes stay put). UpdateTrajectoryLandingSearchMovementState 32 -> 19.
 - **A local's position relative to a large array** can shift the array's
   stack offset even when unrelated. Match the reference source's
   declaration order when one exists.
