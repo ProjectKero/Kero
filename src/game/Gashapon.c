@@ -592,7 +592,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 /**
  * @note Address: 0x80071E98
  * @note Size: 0x7F8
- * @note Match: 99.76% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
+ * @note Match: 99.76% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * The Gashapon screen update, run `frames` times. Each step refreshes the four
  * pads and runs the machine for the current phase: wait for A (B leaves, and
@@ -681,12 +681,10 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             } else {
                 Actor *capsule = g_actorTable[19];
                 AlignedMtx44 identity;
-                u32 pick;
 
                 capsule->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 capsuleShape = GetActorShape(capsule);
-                pick = MTRandom() % 6;
-                capsuleShape->firstPrimitive.textureId = GetActorShape(g_actorTable[20 + pick])->firstPrimitive.textureId;
+                capsuleShape->firstPrimitive.textureId = GetActorShape(g_actorTable[20 + (MTRandom() % 6)])->firstPrimitive.textureId;
                 state->capsuleShown = 1;
                 state->popupX = 220.0f;
                 state->popupY = 330.0f;
