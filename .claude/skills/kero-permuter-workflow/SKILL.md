@@ -101,8 +101,8 @@ break, a long wait on something else), start a run on the current
 residual instead of idling. It is still second to reasoning. Reading the
 disasm and the compiler's logic finds fixes the permuter cannot, so go
 back to that as soon as the wait ends. In the cloud container this is
-the one case where a local run is allowed; otherwise the laptop queue
-(`handoffs/laptop-permuter-requests.md`) runs them.
+the one case where a local run is allowed; otherwise the queue in
+`handoffs/autorun/queue.txt` runs them (`tools/permuter_autorun.py`).
 
 Pin what must not change: keep calls and every statement you are sure
 of outside `PERM_RANDOMIZE`, and put only the suspect statements inside

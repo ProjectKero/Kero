@@ -601,6 +601,13 @@ static inline void DrawPlayerMarkers(LevelData *level) {
  *
  * NonMatching: the active player's pad slot loads into r0 before its
  * sign extension; retail loads it into the slot's register (2 words).
+ *
+ * Tried without gain: the player- marker loop as an inline helper
+ * (`DrawPlayerMarkers`) gives its walked pointer and counter retail's
+ * registers. Left: the active pad slot's byte loads into r0 before `extsb`
+ * into r29; retail loads straight into r29. An `s8` local for the byte (top
+ * or block), a cast, a `u8` load and an index local change nothing or
+ * regress (17-504).
  */
 void UpdateLevelState(s32 elapsedFrames) {
     s32 activeSlot;

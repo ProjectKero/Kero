@@ -422,6 +422,12 @@ s32 StartNewGameSetup(void) {
  * retail (r23-r31 vs r24-r31) and a 0x10-larger stack frame, shifting
  * register choices throughout; moving the `scene` local to the top
  * of the declarations had no effect.
+ *
+ * Tried without gain: retail colors the first player loop's counter first
+ * (r31), the inlined-body signature, but a `SpawnAttractPlayers` helper
+ * makes value numbering reuse the counter's zero for `playerCount = 0`
+ * (retail loads it separately) and swaps scene/level: 307-316 with `level`
+ * passed, 79-82 reading g_levelData.
  */
 void InitLevelStateAttractMode(void) {
     AttractCourse *entry;

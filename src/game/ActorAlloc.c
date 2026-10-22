@@ -57,6 +57,12 @@ static inline void AllocShapeVertexBuffer(Actor *arg) {
  *
  * NonMatching: retail loads the vertex sum's zero on its own; ours copies
  * it from the NULL stores' zero (3 words).
+ *
+ * Tried without gain: `for (i = 0, sum = 0, orMask = 0; ...)` gives the
+ * mask retail's copy from the sum; the sum's own `li` still comes from the
+ * NULL stores' zero. Types of sum/orMask, their declaration order, `if
+ * (count > 0)` around the loop and the initializer orderings leave it at 3
+ * or worse.
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
     Actor *actor = AllocActor(ACTOR_TYPE_MOTION, parent, -1);

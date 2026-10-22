@@ -1222,6 +1222,11 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
  * struct shape isn't independently confirmed and a named split would
  * either lose or fabricate that aliasing.
  *
+ *
+ * Tried without gain: the inlined ProbeForWall's `hitNode` takes r29 where
+ * retail reuses r28. Declaring `node`/`atEnd` in the other order, at
+ * function top, or initializing `atEnd` in its declaration changes nothing;
+ * `if (!atEnd) ProbeForWall else` is far worse.
  */
 void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Vec delta;

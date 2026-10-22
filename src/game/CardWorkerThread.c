@@ -401,6 +401,11 @@ static inline s32 ReadCardFileByName(s32 channel, CARDStat *fileStat, void *buff
  * &sectorSize trade registers).
  *
  * NonMatching: register numbering only (the job cursor and queue pointers trade r24/r26).
+ *
+ * Tried without gain: `channel` (retail r26) and the hoisted
+ * `&g_cardWorkerState.mutex` (retail r24) swap. `channel` first, last or
+ * after `opcode`, `exit` first, a named mutex local first or last: all 15;
+ * `s32 channel` 209; reversed declarations 28.
  */
 void *CardWorkerThreadMain(void *arg) {
     s32 arg1;

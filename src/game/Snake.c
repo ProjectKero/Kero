@@ -748,6 +748,11 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * NonMatching: float register numbering of the pitch and heading
  * temporaries (retail f23, ours f27) and of dt (f22 against f23).
+ *
+ * Tried without gain: `bend` and the pitch-branch `c` swap f23/f26. `c`/`s`
+ * hoisted to the function top (12), swapped (12), `bend` computed last
+ * (14), `bend` declared first (16), `dt` first (19), reversed declarations
+ * (41): nothing lands.
  */
 s32 TickGrassBurst(Scene *scene, Actor *actor) {
     GrassBurst *burst = &((GrassBurstExtraData *) actor->extraData)->burst;

@@ -142,6 +142,11 @@ void ResumeCloud(Actor *actor) {
  * Returns 0.
  *
  * NonMatching: float register numbering inside the inlined proximity tests.
+ *
+ * Tried without gain: `dy` (retail f6) against the FastSqrt coefficient
+ * pair (f7) and the squared sum (f8). All six declaration orders of
+ * dx/dy/dz, `length` first, computing dx first, the sum's association, no
+ * `length` local: all 12 or worse; initialized declarations 190.
  */
 s32 TickCloud(Scene *scene, Actor *actor) {
     CloudExtraData *extra = actor->extraData;

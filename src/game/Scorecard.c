@@ -906,6 +906,13 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
  * out once per view mode.
  *
  * NonMatching: the ranking view's icon pointer takes r28 (retail r29).
+ *
+ * Tried without gain: the ranking view's icon shape colors r28 where retail
+ * reuses r29 (the head-to-head expansion matches). All six declaration
+ * orders in ScrollingBackdrop.h are worse for Scorecard or VsArena (`col,
+ * row, shape` is the only order that keeps UpdateVsArenaState at 0); the
+ * ranking branch as its own inline helper, both branches as helpers, and a
+ * named icon-slot local all stay at 2.
  */
 void UpdateScorecardState(s32 elapsedFrames) {
     ScorecardContext *ctx = g_scorecardContext;

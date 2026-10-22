@@ -617,6 +617,13 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *
  * NonMatching: register numbering. The per-vertex angle step is computed
  * once, in `angleStep`.
+ *
+ * Tried without gain: three coupled issues (quad/ring saved registers, the
+ * gap loop's `lo` seeded by `mr` from the counter, the f28/f29 pool order).
+ * The gap loop as a helper gives the `mr` but copies the quad pointer;
+ * zeroing `gap` before the fan loop (89) and all 24 declaration orders of
+ * quad/vtx/fan/ring at the list's end (81-120) are worse than the current
+ * shape.
  */
 s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     s32 next;

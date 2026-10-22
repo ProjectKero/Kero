@@ -864,6 +864,11 @@ but a load that picks the other slot can be a real bug (Shop's swapped
 
 ## Inlined bodies (deferred inlining)
 
+- How MWCC colors (from the compiler source): colors are picked
+  lowest-free, and callee-saved registers are claimed r31 downward in
+  coloring order. Coloring order is descending virtual register index.
+  Plain locals are colored in declaration order; IR optimizer temps
+  (hoisted addresses, strength-reduced products) come last.
 - With `-inline auto,deferred` an inlined body is expanded after the
   caller's codegen, so its locals get the highest virtual indices: they
   are colored before every caller local (reverse declaration order within
@@ -872,5 +877,9 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   that loop or block into a `static inline` helper. A value retail colors
   late was a caller local or an IR temp. A helper's return value assigned
   to a caller local becomes an IR temp (colored last): write the
-  expression directly or keep it as the helper's last local. See
-  handoffs/register-only-residuals.md for the current register-only list.
+  expression directly or keep it as the helper's last local.
+- Where a header of shared inlines is included changes the order of pooled
+  float constants and of deferred expansions: include it at the spot in
+  the unit that gives retail's order.
+- `python tools/regswap_tiers.py` lists the functions whose only residual
+  is register numbering, sorted by how consistent the renaming is.

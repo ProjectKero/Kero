@@ -247,6 +247,11 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
  * planes need, and the sixth slot is never written. NonMatching: `node`
  * and the face index `i` swap callee-saved registers (r30/r31); everything
  * else matches.
+ *
+ * Tried without gain: retail colors the face index `i` before the `node`
+ * parameter. `i` first in the declarations keeps 21; every other position
+ * is worse (44-47); the face loop as an inline helper (with the aligned
+ * matrix moved into it) is 136.
  */
 void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale) {
     Vec side;

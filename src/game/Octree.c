@@ -1191,6 +1191,13 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
  *
  * NonMatching: register numbering only: the `bit` constants and the texgen
  * loop counter rotate among r18-r22.
+ *
+ * Tried without gain: two ties. The slot loop's `bit` pair and `slot`
+ * (retail r20/r21 and r22, ours r21/r22 and r20): every declaration order
+ * tried is 32 except `i` first (26). The texgen loops' `i` versus
+ * `newTexGenCount` (retail r19/r18): a helper for those loops (26), one
+ * that also reads and returns the count (58), the decal loop as a helper
+ * (33-39).
  */
 void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
     OctreeNode *leaves;

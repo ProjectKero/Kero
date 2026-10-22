@@ -630,6 +630,17 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
  * position. Unlike the world hub's, the centre model does not spin here.
  *
  * NonMatching.
+ *
+ * Tried without gain: the same tie in both units' inlined `GrowPlanet`:
+ * retail colors the hoisted `&g_actorTable[5]` base first (r28), the
+ * caller's index next (r27) and the planet pointer last (r26); ours planet,
+ * base, index. In PlanetSelect nothing moves it: `scale` declared first, a
+ * named `planets` base in either order, `planet` assigned after its
+ * declaration, the index as `s8`, a caller local for the target index (all
+ * 18); the planet through a pointer-returning inline helper, with or
+ * without the named base (18); passing the planet in, dropping the local,
+ * or a named slot index (209-220). Fixing one unit's GrowPlanet should
+ * carry to the other.
  */
 void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
     SceneView *view;

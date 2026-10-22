@@ -1508,6 +1508,11 @@ s32 GetResultsValue(s32 kind) {
  *
  * NonMatching: register allocation only - retail keeps the sort's counters
  * in r30/r31 and the best-time scan's count/flag in r0/r9 the other way round.
+ *
+ * Tried without gain: the sort's `x = order[a]` colors r30 and the outer
+ * counter `a` r12, retail the other way. `x` at the function top (after
+ * `y`: 9, before `y`: 15, after `b`: 8, after `order`: 9) and `y` as a
+ * block local (15) do not land.
  */
 s32 FindBestTimePlayer(void) {
     s32 t;
