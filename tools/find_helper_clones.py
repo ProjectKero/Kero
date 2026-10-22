@@ -8,8 +8,13 @@ parameters match any expression (the same one at every use), the helper's
 own locals match any identifier (consistently), everything else must match
 token for token. Declarations are compared without their type, so
 `f32 d = e;` matches `d = e;`. A helper that is just `return EXPR;` is
-matched as EXPR. Every place where the helper is visible (its own file, or any file
-for a header helper) and the pattern occurs is printed as `file:line  function  helper(args)`.
+matched as EXPR. Casts are ignored on both sides, so `(u8 *) p + 4` in a
+caller matches `p + 4` in the helper and vice versa; such a match is tagged
+`[casts differ]` (the helper may then need a different parameter type, or
+the cast may change the code). Every place where the helper is visible (its
+own file, or any file for a header helper; src/game only for include/game)
+and the pattern occurs is printed
+as `file:line  function  helper(args)`.
 
 It only finds candidates. Whether a caller can use the helper is decided by
 compiling it (see the kero-shape-search / register-tiebreak skills). A place
@@ -44,6 +49,32 @@ def tokens(text):
     out = []
     for m in TOKEN.finditer(text):
         out.append((m.group(0), text.count('\n', 0, m.start())))
+    return out
+
+
+OPERAND_START = re.compile(r'[A-Za-z_0-9.(]|[-&*!~]$|\+\+|--')
+
+
+def strip_casts(toks, type_names):
+    """Remove `(T)` / `(T *)` / `(struct S *)` casts: a parenthesized run of
+    type words and `*` that is not a call's argument list (`f(T)`, `sizeof(T)`)
+    and is followed by an operand."""
+    out = []
+    i = 0
+    while i < len(toks):
+        if toks[i][0] == '(' and not (out and re.match(r'[A-Za-z_]\w*$|[)\]]$', out[-1][0])
+                                       and out[-1][0] not in ('return', 'case')):
+            j = i + 1
+            words = 0
+            while j < len(toks) and (toks[j][0] in TYPES or toks[j][0] in type_names or toks[j][0] == '*'
+                                     or (j > i + 1 and toks[j - 1][0] in ('struct', 'union', 'enum'))):
+                words += toks[j][0] != '*'
+                j += 1
+            if words and j + 1 < len(toks) and toks[j][0] == ')' and OPERAND_START.match(toks[j + 1][0]):
+                i = j + 1
+                continue
+        out.append(toks[i])
+        i += 1
     return out
 
 
@@ -101,8 +132,10 @@ def parse_helpers(paths):
     return helpers
 
 
-def build_pattern(h, type_names):
+def build_pattern(h, type_names, casts=True):
     toks = tokens(h['body'])
+    if not casts:
+        toks = strip_casts(toks, type_names)
     locals_ = set(re.findall(r'(?:^|[;{}])\s*(?:(?:const|register|unsigned|signed|struct|union)\s+)*\w+[\s*]+(\w+)\s*(?:=|;|\[|,)',
                              h['body']))
     locals_ -= set(h['params'])
@@ -188,7 +221,8 @@ def main():
     os.chdir(ROOT)
     srcs = args.files or sorted(glob.glob('src/**/*.c', recursive=True))
     headers = sorted(glob.glob('include/**/*.h', recursive=True))
-    all_text = ''.join(open(p, encoding='utf-8', errors='replace').read() for p in headers)
+    all_text = ''.join(open(p, encoding='utf-8', errors='replace').read()
+                       for p in headers + glob.glob('src/**/*.c', recursive=True))
     type_names = type_names_in(all_text)
     helpers = [h for h in parse_helpers(sorted(set(srcs + headers + glob.glob('src/**/*.c', recursive=True))))
                if not args.helper or h['name'] == args.helper]
@@ -197,7 +231,7 @@ def main():
         pat = build_pattern(h, type_names)
         literal = sum(1 for k, _ in pat if k == 'T')
         if len(pat) >= args.min_tokens and literal >= args.min_tokens // 2:
-            pats.append((h, pat))
+            pats.append((h, pat, build_pattern(h, type_names, casts=False)))
     for path in srcs:
         text = open(path, encoding='utf-8', errors='replace').read()
         clean = strip_comments(text)
@@ -208,22 +242,35 @@ def main():
                 continue
             body = clean[fm.end():span[1]]
             base_line = clean.count('\n', 0, fm.end()) + 1
-            toks = drop_decl_types(tokens(body), type_names)
-            for h, pat in pats:
+            raw = tokens(body)
+            toks = drop_decl_types(raw, type_names)
+            bare = drop_decl_types(strip_casts(raw, type_names), type_names)
+            for h, pat, bare_pat in pats:
                 # Only where the helper can be called: its own file, or a header.
                 if h['name'] == fn or (not h['path'].startswith('include/') and h['path'] != path):
                     continue
-                first = pat[0]
-                for i in range(len(toks)):
-                    if first[0] == 'T' and toks[i][0] != first[1]:
-                        continue
-                    binds = {}
-                    end = match_at(pat, toks, i, binds)
-                    if end is None:
-                        continue
-                    argv = [' '.join(binds.get(('P', p), ('?',))) for p in h['params']]
-                    print(f'{path}:{base_line + toks[i][1]}  {fn}  {h["name"]}({", ".join(argv)})'
-                          f'  [{os.path.relpath(h["path"])}:{h["line"]}]', flush=True)
+                # A game header's helpers are not for the SDK and libraries.
+                if h['path'].startswith('include/game/') and not path.startswith('src/game/'):
+                    continue
+                exact = {line for line, _ in find(pat, toks, h)}
+                for line, argv in find(bare_pat, bare, h):
+                    tag = '' if line in exact else '  [casts differ]'
+                    print(f'{path}:{base_line + line}  {fn}  {h["name"]}({", ".join(argv)})'
+                          f'  [{os.path.relpath(h["path"])}:{h["line"]}]{tag}', flush=True)
+
+
+def find(pat, toks, h):
+    """[(line offset, [arg text])] of each place `pat` matches in `toks`."""
+    out = []
+    first = pat[0]
+    for i in range(len(toks)):
+        if first[0] == 'T' and toks[i][0] != first[1]:
+            continue
+        binds = {}
+        if match_at(pat, toks, i, binds) is None:
+            continue
+        out.append((toks[i][1], [' '.join(binds.get(('P', p), ('?',))) for p in h['params']]))
+    return out
 
 
 if __name__ == '__main__':

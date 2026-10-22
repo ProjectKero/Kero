@@ -59,6 +59,7 @@
 #include "game/ClearDepthSortedDrawList.h"
 #include "game/DrawDepthSortedDrawList.h"
 #include "game/main.h"
+#include "game/VsArenaIcon.h"
 
 
 BottleCapGallery *g_bottleCapState;
@@ -464,18 +465,13 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
 }
 
 /*
- * Binds the texture of the message-channel render-slot handle
- * `g_actorTable[slotIdx]` (a "count" index into `g_scene`'s own
- * +0x4C array of 8-byte records, whose own +0x8 field is the textured
- * object bound below) - the SAME `g_actorTable[N]->0x14`-count-indexed
- * `g_scene->0x4C` lookup ShopGridBadgeDraw's own
- * DrawShopGridBadges already confirmed real. Factored into a helper
- * purely for readability (this exact 6-instruction sequence repeats 5
- * times in the real function with only the slot index changing) - not
- * expected to be codegen-neutral with retail's inlined copies.
+ * Turns on blending and binds the icon texture of render slot
+ * `g_actorTable[slotIdx]`. DrawBottleCapGalleryPanel binds five icons this
+ * way; retail has the sequence inlined at each, so the out-of-line helper is
+ * part of that function's remaining difference.
  */
 static void BindSlotShapeTexture(s32 slotIdx) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[(g_actorTable[slotIdx])->shapeIndex].shape;
+    ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[slotIdx]);
 
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);

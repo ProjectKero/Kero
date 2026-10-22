@@ -20,6 +20,7 @@
 #include "dolphin/mtx.h"
 #include "game/GlyphQuadCursor.h"
 #include "game/ShapeRecord.h"
+#include "game/VsArenaIcon.h"
 
 static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v);
 
@@ -48,7 +49,7 @@ void (*g_strokePlayPopupDrawFns[2])(PadTriggerPopupRecord *record, s32 textureId
 };
 
 static inline s32 GetStrokePlayHudTextureId(void) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[(g_actorTable[0x126])->shapeIndex].shape;
+    ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[0x126]);
 
     return shape->firstPrimitive.textureId;
 }
