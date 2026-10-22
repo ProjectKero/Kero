@@ -6,18 +6,26 @@
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/InflateBuffer.h"
 
-/* Decompresses an "LZ"-tagged buffer (`src`, `srcSize` bytes) into a new
- * heap buffer, storing the decompressed size to `sizeOut` if given.
- * Returns NULL if it isn't compressed or the allocation or inflate fails. */
-static inline void *DecompressLz(u8 *src, s32 srcSize, s32 *sizeOut) {
+/**
+ * @note Address: 0x800A112C
+ * @note Size: 0xD4
+ * @note Match: 100%
+ *
+ * If `src` is an "LZ" block (a 32-bit little-endian size after the tag,
+ * then a zlib stream), inflates it into a new heap buffer, storing the
+ * decompressed size to `sizeOut` if given. Returns NULL if it isn't
+ * compressed or the allocation or inflate fails.
+ */
+void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
+    u8 *bytes = src;
     void *decompressed = NULL;
 
-    if (src[0] == 'L' && src[1] == 'Z') {
-        s32 size = src[2] + (src[3] << 8) + (src[4] << 16) + (src[5] << 24);
+    if (bytes[0] == 'L' && bytes[1] == 'Z') {
+        s32 size = bytes[2] + (bytes[3] << 8) + (bytes[4] << 16) + (bytes[5] << 24);
 
         decompressed = Z_Malloc(size);
         if (decompressed != NULL) {
-            if (InflateBuffer(decompressed, &size, src + 6, srcSize - 6) != 0) {
+            if (InflateBuffer(decompressed, &size, bytes + 6, srcSize - 6) != 0) {
                 Z_Free(decompressed);
                 decompressed = NULL;
             }
@@ -27,17 +35,6 @@ static inline void *DecompressLz(u8 *src, s32 srcSize, s32 *sizeOut) {
         }
     }
     return decompressed;
-}
-
-/**
- * @note Address: 0x800A112C
- * @note Size: 0xD4
- * @note Match: 100%
- *
- * See DecompressLz.
- */
-void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
-    return DecompressLz(src, srcSize, sizeOut);
 }
 
 /**
@@ -81,7 +78,7 @@ void *LoadDvdAssetEntry(char **path, s32 *sizeOut) {
     u8 *raw = (u8 *) OpenAndReadDvdAudioStream(path, sizeOut);
 
     if (raw != NULL) {
-        void *decompressed = DecompressLz(raw, *sizeOut, sizeOut);
+        void *decompressed = DecompressLzBuffer(raw, *sizeOut, sizeOut);
 
         Z_Free(raw);
         raw = (u8 *) decompressed;
