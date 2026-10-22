@@ -147,7 +147,7 @@ def build_scaffold(func, unit, work):
             shutil.move(os.path.join(ROOT, name), os.path.join(work, name))
     if not m:
         return None, 'permuter --debug gave no base score'
-    r = run([sys.executable, 'tools/permuter_ties.py', 'check', func])
+    r = run([sys.executable, 'tools/permuter_ties.py', 'check', func, '--work', work])
     first = (r.stdout.strip().splitlines() or [''])[0]
     if not first.startswith('FAITHFUL'):
         return None, 'scaffold not faithful: ' + first[:200]
@@ -597,7 +597,9 @@ def cmd_prepare(args):
     funcs.sort(reverse=True)
     good, bad = [], []
     for size, func, unit in funcs:
-        work = os.path.join(ROOT, 'tools', 'permuter_work', func)
+        # A scratch dir of its own: tools/permuter_work may hold a killed
+        # run's outputs, which only `scavenge` or `run` may judge and clear.
+        work = os.path.join(ROOT, 'build', 'permuter_autorun', 'prepare', func)
         base_score, err = build_scaffold(func, unit, work)
         shutil.rmtree(work, ignore_errors=True)
         before = rawdiff(unit, func)

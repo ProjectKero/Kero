@@ -1,7 +1,7 @@
 """Two checks for a permuter scaffold, so the laptop runs commands instead
 of judging:
 
-  python tools/permuter_ties.py check <Func>
+  python tools/permuter_ties.py check <Func> [--work DIR]   (default DIR: tools/permuter_work/<Func>)
       Compares tools/permuter_work/<Func>/debug_compiled_object.o (written
       by `permuter.py --debug`) against the real build's object for <Func>,
       instruction by instruction, with every `@N` pool label and every
@@ -61,8 +61,8 @@ def normalize(line):
     return line
 
 
-def check(func):
-    work = os.path.join(ROOT, "tools/permuter_work", func)
+def check(func, work=None):
+    work = work or os.path.join(ROOT, "tools/permuter_work", func)
     debug = os.path.join(work, "debug_compiled_object.o")
     if not os.path.exists(debug):
         raise SystemExit(f"{debug} is missing: run `python tools/permuter/permuter.py {work} --debug` first")
@@ -217,10 +217,13 @@ def ties(func):
 
 
 def main(argv):
+    work = None
+    if len(argv) == 5 and argv[3] == "--work":
+        work, argv = argv[4], argv[:3]
     if len(argv) != 3 or argv[1] not in ("check", "ties"):
         print(__doc__)
         return 2
-    return check(argv[2]) if argv[1] == "check" else ties(argv[2])
+    return check(argv[2], work) if argv[1] == "check" else ties(argv[2])
 
 
 if __name__ == "__main__":
