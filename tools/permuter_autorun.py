@@ -229,8 +229,41 @@ SUSPECT = [
     (r'\{\s*\}', 'empty block'),
     (r'\bif\s*\(\s*1\s*\)', 'if (1)'),
     (r'\b([A-Za-z_][\w.\->\[\]]*)\s*=\s*\1\s*;', 'self-assignment'),
-    (r'\(\s*[^()]+,\s*[^()]+\)\s*[;)]', 'comma expression'),
 ]
+
+
+def has_comma_expression(line):
+    """A comma operator: a comma inside brackets, an if/while/switch condition
+    or plain parentheses. Commas between call arguments and in a for header
+    are not comma operators."""
+    stack = []
+    for i, ch in enumerate(line):
+        if ch in '([':
+            before = line[:i].rstrip()
+            word = re.search(r'(\w+)$', before)
+            if ch == '[':
+                stack.append('index')
+            elif word and word.group(1) == 'for':
+                stack.append('for')
+            elif word and word.group(1) not in ('if', 'while', 'switch', 'return', 'sizeof'):
+                stack.append('call')
+            elif before.endswith((')', ']')) and not word:
+                stack.append('call')
+            else:
+                stack.append('group')
+        elif ch in ')]':
+            if stack:
+                stack.pop()
+        elif ch == ',' and stack and stack[-1] in ('index', 'group'):
+            return True
+        elif ch == ',' and not stack and not DECL_RE.match(line):
+            return True
+    return False
+
+
+# `T name...`, `T *name...`: a declaration, whose commas separate declarators.
+DECL_RE = re.compile(r'^\s*(?:(?:static|const|volatile|register|unsigned|signed|struct|union|enum)\s+)*'
+                     r'[A-Za-z_]\w*[\s\*]+[A-Za-z_]\w*\s*(?:\[[^\]]*\]\s*)*(?:=|,|;)')
 
 
 def suspects(kept, helpers):
@@ -240,6 +273,8 @@ def suspects(kept, helpers):
             for pat, what in SUSPECT:
                 if re.search(pat, line) and what not in found:
                     found.append(what)
+            if has_comma_expression(line) and 'comma expression' not in found:
+                found.append('comma expression')
     return found
 
 
@@ -351,6 +386,14 @@ def process(func, args, state):
         return 'no-win', f'{out_name} stopped building during minimization'
     after, kept = result
     remaining = drop_unused_helpers(path, func, helpers)
+    touched = set()
+    for olds, news in kept:
+        for line in olds + news:
+            touched |= set(re.findall(r'[A-Za-z_]\w*', line))
+    span = source_minimize.function_span(open(path).read(), func)
+    body_text = open(path).read()[span[0]:span[1]]
+    local_names = [n for n in touched if re.search(r'^\s+[\w\s\*]+\b' + re.escape(n) + r'\s*[;=\[]', body_text, re.M)]
+    source_minimize.drop_dead_lines(path, func, local_names)
     res = source_minimize.measure(path, func)
     if not res or res[0] != after or res[1] != rest0:
         open(path, 'w').write(base_text)

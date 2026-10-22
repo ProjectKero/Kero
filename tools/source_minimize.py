@@ -166,6 +166,48 @@ def minimize(path, func, old_text, verbose=False):
     return best, kept
 
 
+def drop_dead_lines(path, func, names):
+    """Delete lines of `func` that mention one of `names` when the function's
+    compiled bytes stay identical (so behavior cannot change) and the rest of
+    the unit is unchanged: dead stores and unused declarations a candidate
+    leaves behind. Returns the deleted lines."""
+    unit = unit_of_path(path)
+    obj = os.path.join(ROOT, f'build/GKREB2/src/{unit}.o')
+    ref = obj + '.ref'
+    if measure(path, func) is None:
+        return []
+    import shutil
+    shutil.copy(obj, ref)
+    rest0 = measure(path, func)[1]
+    dropped = []
+    pattern = re.compile(r'\b(' + '|'.join(map(re.escape, names)) + r')\b') if names else None
+    changed = True
+    while changed and pattern:
+        changed = False
+        text = open(path).read()
+        a, b = function_span(text, func)
+        lines = text[a:b].splitlines(keepends=True)
+        for i in range(1, len(lines) - 1):
+            line = lines[i]
+            s = line.strip()
+            if not s.endswith(';') or not pattern.search(line) or s.startswith(('return', '/*', '*')):
+                continue
+            trial = text[:a] + ''.join(lines[:i] + lines[i + 1:]) + text[b:]
+            open(path, 'w').write(trial)
+            res = measure(path, func)
+            same = res and res[1] == rest0 and 'IDENTICAL' in subprocess.run(
+                [sys.executable, 'tools/elfutil.py', 'rawdiff', ref, obj, func], cwd=ROOT,
+                capture_output=True, text=True).stdout.split('\n', 1)[0]
+            if same:
+                dropped.append(s)
+                changed = True
+                break
+            open(path, 'w').write(text)
+    measure(path, func)
+    os.remove(ref)
+    return dropped
+
+
 def main(argv):
     path, func = argv[0], argv[1]
     rev = argv[2] if len(argv) > 2 and not argv[2].startswith('-') else 'HEAD'
