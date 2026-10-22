@@ -883,12 +883,9 @@ void *SpawnCharacterActor(Character character) {
 
     {
         ResultsScreenContext *ctx = g_resultsScreenContext;
-        s32 count = ctx->characterCount;
-        // Artificial register-allocator perturbation: `(0, ctx)` evaluates to ctx
-        // and has no basis in retail source.
-        void *result = ctx->characterParts[((0, ctx))->characterCount][0];
+        void *result = ctx->characterParts[ctx->characterCount][0];
 
-        ctx->characterCount = count + 1;
+        ctx->characterCount++;
         return result;
     }
 }
