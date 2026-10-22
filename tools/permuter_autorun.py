@@ -370,7 +370,7 @@ def process(func, args, state):
             return status, detail + ' (from the outputs of an earlier run)'
     if os.path.isdir(work) and not os.path.exists(os.path.join(work, 'base_score.txt')) and not outputs_of(work):
         # Someone else's scaffold (perhaps hand-fixed), not yet run: leave it.
-        return 'busy', 'tools/permuter_work holds a scaffold this tool did not make; left alone'
+        return 'busy', f'{os.path.relpath(work, ROOT)} holds a scaffold this tool did not make; left alone'
     base_score, err = build_scaffold(func, unit, work)
     if err:
         return 'unfaithful', err
