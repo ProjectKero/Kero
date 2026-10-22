@@ -351,6 +351,12 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   re-reads the full dereference chain before each use (the tell: repeated
   identical `lwz`). For a plain scalar GLOBAL the opposite sometimes
   holds - diff both ways.
+- **Name a pointer that is indexed twice.** The exception to the rule
+  above: `f32 *coords = &v->x; x = coords[a]; y = coords[b];` instead of
+  `(&v->x)[a]` and `(&v->x)[b]` took OctreeCollision's IsInsidePolygon
+  callers from 124/49 to 1/0. Conversely, dropping a `vertices = node->vertices`
+  local used only as an array base can help (PushSphereOutOfLeafFaces
+  104 -> 81). Try both directions.
 - **Load-both-then-store-both copies**: two field-to-field assignments that
   compile interleaved can be forced into a block move with one named
   struct typedef: `*(PairType *)&dst->a = *(PairType *)src;`. An anonymous
