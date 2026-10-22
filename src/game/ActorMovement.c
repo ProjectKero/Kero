@@ -1382,11 +1382,12 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
 }
 #pragma dont_inline reset
 
-/* Artificial register-allocator perturbation: a thin alias of AdvanceTrackCursor
- * that the permuter's best output routed case 5/23 through; the distinct symbol
- * changes register allocation and lowers the rawdiff. */
-static inline Vec *AdvanceTrackCursor2(Actor *actor, RenderSlotExtraData *obj, f32 dt, s32 *atEnd) {
-    return AdvanceTrackCursor(actor, obj, dt, atEnd);
+/* AdvanceTrackCursor for callers that do not need to know whether the
+ * cursor had already run off the end. */
+static inline Vec *NextTrackNode(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+    s32 atEnd;
+
+    return AdvanceTrackCursor(actor, obj, dt, &atEnd);
 }
 
 /**
@@ -1458,8 +1459,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
     case 5:
     case 23:
         if (obj->animTime >= 0xE9U) {
-            s32 atEnd;
-            Vec *node = AdvanceTrackCursor2(actor, obj, dt, &atEnd);
+            Vec *node = NextTrackNode(actor, obj, dt);
             Actor *hitNode;
 
             nodePos = *node;
