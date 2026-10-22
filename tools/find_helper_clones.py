@@ -12,7 +12,10 @@ matched as EXPR. Every place where the helper is visible (its own file, or any f
 for a header helper) and the pattern occurs is printed as `file:line  function  helper(args)`.
 
 It only finds candidates. Whether a caller can use the helper is decided by
-compiling it (see the kero-shape-search / register-tiebreak skills).
+compiling it (see the kero-shape-search / register-tiebreak skills). A place
+where calling the helper changed the code is marked with a comment
+`Inline copy of <Helper>: calling it changes this function's code.`; those
+are worth retrying after the function's other residuals are fixed.
 """
 import argparse
 import glob
