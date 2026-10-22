@@ -1,19 +1,23 @@
-"""Block until a handoff file on origin/main gets a new numbered reply, then print it.
+"""Print the replies in a handoff file that you have not seen yet, waiting for one if there are none.
 
     python tools/wait_for_reply.py [handoffs/permuter-bot.md]
 
-Run it with the Bash tool and wait for it to finish. It fetches origin/main
-every 30 seconds without touching the working tree. It first prints the
-newest reply already there, then exits as soon as the file has more `## N.`
-sections than when it started, printing the new ones.
-After 9 minutes it prints "no reply yet" and exits: run it again.
+Run it with the Bash tool and let it finish. It reads the file from
+origin/main (git fetch; the working tree is not touched) and remembers, in
+.git/, how many `## N.` replies it has already shown this checkout. Replies
+you have not seen are printed at once. If there are none, it checks every 30
+seconds and prints the next one as soon as it appears. After 9 minutes
+without one it prints "no reply yet": run it again.
 """
+import os
 import re
 import subprocess
 import sys
 import time
 
 path = sys.argv[1] if len(sys.argv) > 1 else 'handoffs/permuter-bot.md'
+git_dir = subprocess.run(['git', 'rev-parse', '--git-dir'], capture_output=True, text=True).stdout.strip()
+seen_file = os.path.join(git_dir, 'wait_for_reply.' + re.sub(r'\W', '_', path))
 
 
 def sections():
@@ -22,18 +26,18 @@ def sections():
     return re.split(r'(?m)^(?=## \d+\.)', text)[1:]
 
 
-first = sections()
-start = len(first)
-if first:
-    # The newest reply may already be the answer: show it before waiting.
-    print('Latest reply so far:\n\n' + first[-1].strip() + '\n\n'
-          + 'If that answers your last message, act on it now and stop this command. '
-          + 'Waiting for a newer reply...', flush=True)
+try:
+    seen = int(open(seen_file).read())
+except (OSError, ValueError):
+    seen = 0
 deadline = time.time() + 540
-while time.time() < deadline:
-    time.sleep(30)
+while True:
     now = sections()
-    if len(now) > start:
-        print(''.join(now[start:]).strip())
+    if len(now) > seen:
+        print(''.join(now[seen:]).strip())
+        open(seen_file, 'w').write(str(len(now)))
         sys.exit(0)
+    if time.time() > deadline:
+        break
+    time.sleep(30)
 print(f'no reply yet in {path}; run this command again: python tools/wait_for_reply.py {path}')
