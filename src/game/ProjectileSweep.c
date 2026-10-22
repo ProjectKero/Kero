@@ -363,7 +363,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
 /**
  * @note Address: 0x80040FEC
  * @note Size: 0x624
- * @note Match: 99.09% (fuzzy) 39 (objcmp) 39 (rawdiff)
+ * @note Match: 99.09% (fuzzy) 13 (objcmp) 13 (rawdiff)
  *
  * Launches the arc as FindProjectileGroundHits does (heading tipped up by
  * `angle`, `speed`, gravity and the sideways acceleration), plus the extra
@@ -376,8 +376,11 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
  * between the step's ends that is level with the ground under its start
  * (LerpVec3 by the two heights above and below it).
  *
- * NonMatching: register numbering (retail keeps the plane, the delta's address
- * and the crossing flag in registers of their own, two more saved registers).
+ * NonMatching: register numbering. Retail reads sweep->path afresh in the
+ * crossing loop and keeps a copy of the plane in a saved register, where this
+ * keeps a copy of the path; the leaf and the delta pointer swap r24/r26. A
+ * plane alias instead of the path alias gives 191, both together 13 in every
+ * declaration order.
  */
 s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAccel) {
     Vec vel;
@@ -477,17 +480,17 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
                 goto faces;
             }
             if (sweep->path != NULL) {
-                s8 crossed = 0;
+                IndexedElementArray *path = sweep->path;
+                Vec *d = &delta;
                 s32 j;
+                s8 crossed = 0;
 
-                /* Artificial: `j - 1 < step - 1` is `j < step`, spelled to change
-                 * register allocation. */
-                for (j = 0; (j - 1) < (step - 1) && j < 4; j++) {
-                    Vec *point = GetIndexedElement(sweep->path, step - j);
+                for (j = 0; j < step && j < 4; j++) {
+                    Vec *point = GetIndexedElement(path, step - j);
 
                     if (point != NULL) {
-                        SubVec(&delta, &next, point);
-                        if (SegmentHitsPlane(plane, point, &delta, NULL)) {
+                        SubVec(d, &next, point);
+                        if (SegmentHitsPlane(plane, point, d, NULL)) {
                             crossed = 1;
                             break;
                         }
