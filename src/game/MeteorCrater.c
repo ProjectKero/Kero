@@ -38,14 +38,6 @@
 #include "game/UnitAxes.h"
 #include "dolphin/gx/GXStruct.h"
 
-/* TickMeteorCrater writes `one` inside `-(one = 1)` so the value stays in a
- * register across the GrabFrog call (matches retail's allocation); MWCC
- * flags that in-expression read as uninitialised. With deferred codegen
- * MWCC checks every function at end-of-file, so this pragma covers the whole
- * file and is never reset; TickMeteorCrater is the only function with such a
- * read. */
-#pragma warn_uninitializedvar off
-
 DrawItemList g_scratchDrawItemList;
 
 /**
@@ -132,7 +124,7 @@ s32 ClassifySlotHeight(Actor *ctx) {
 /**
  * @note Address: 0x80078114
  * @note Size: 0x4D0
- * @note Match: 98.97% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 98.53% (fuzzy) 293 (objcmp) 293 (rawdiff)
  *
  * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
  * level player, standing (frog state 6), to come within `radius` of `meteor`: event 0 runs,
@@ -153,7 +145,7 @@ s32 ClassifySlotHeight(Actor *ctx) {
  */
 void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;
-    int one;
+
     switch (extra->state) {
     case 0: {
         Actor *player = g_levelData->player;
@@ -161,7 +153,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
             RenderSlotExtraData *playerExtra = player->extraData;
 
-            if ((playerExtra->pose == 6) && (!(playerExtra->flags & 0x80))) {
+            if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
                 Actor *center = extra->meteor;
                 f32 radius = extra->radius;
                 f32 dx = player->pos.x - center->pos.x;
@@ -169,7 +161,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
 
                 dx *= dx;
                 dx += dz * dz;
-                if (dx < (radius * radius)) {
+                if (dx < radius * radius) {
                     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                         extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
                     }
@@ -177,9 +169,9 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
                     actor->pos.x = 100.0f;
                     actor->pos.y = 100.0f;
                     actor->pos.z = 100.0f;
-                    GrabFrog(player, -(one = 1), one);
+                    GrabFrog(player, -1, 1);
                     extra->held = player;
-                    extra->flags |= one;
+                    extra->flags |= 1;
                     extra->timer = 0.0f;
                     extra->state = 1;
                     PlaySfxAtPositionB(0xCB, &extra->meteor->pos, 150.0f);
@@ -205,17 +197,17 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
 
                 ScaleAddVec(&extra->marker->pos, &dir, dist * ease, &extra->from);
             }
-            if ((1.0f < extra->timer) && (!(extra->flags & 4))) {
+            if (1.0f < extra->timer && !(extra->flags & 4)) {
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
                 }
                 extra->flags |= 4;
-            } else if ((2.0f < extra->timer) && (!(extra->flags & 8))) {
+            } else if (2.0f < extra->timer && !(extra->flags & 8)) {
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
                 }
                 extra->flags |= 8;
-            } else if ((3.0f < extra->timer) && (!(extra->flags & 0x10))) {
+            } else if (3.0f < extra->timer && !(extra->flags & 0x10)) {
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
                 }
@@ -234,14 +226,14 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
                 }
                 return;
             }
-            if (extra->launchAngle == (-1)) {
+            if (extra->launchAngle == -1) {
                 ResetWalkerForLaunch(held, 0, 3.0f, -1.0471976f);
             } else {
                 RenderSlotExtraData *walker = held->extraData;
                 MotionSweep *walkerMtx = walker->sweep;
                 Mtx44 rot;
 
-                RotYToMtx44(rot, (3.1415927f * extra->launchAngle) / 180.0f);
+                RotYToMtx44(rot, 3.1415927f * extra->launchAngle / 180.0f);
                 RotatePoint(&walkerMtx->anchor, &g_unitAxes[2], rot);
                 ResetWalkerForLaunch(held, 0, extra->launchSpeed, -1.0471976f);
             }

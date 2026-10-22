@@ -336,7 +336,11 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
 void TickSalamander(Scene *scene, Actor *actor) {
     SalamanderExtraData *state = actor->extraData;
     Actor *owner = state->owner;
-    Actor *bodyRef[2];
+    /* The body pointer lives in the second word of a stack pair, as in retail. */
+    struct {
+        Actor *unused;
+        Actor *body;
+    } ref;
     Actor *rider = state->rider;
     RenderSlotExtraData *ownerExtra = owner->extraData;
     int i;
@@ -421,17 +425,18 @@ void TickSalamander(Scene *scene, Actor *actor) {
         Vec dir;
         Vec heading;
 
-        bodyRef[1] = body;
+        ref.body = body;
+
         state->timer += scene->frameDt;
         if (state->timer >= 0.4f) {
             SwitchAnimChannel(state->owner, 3);
             state->timer = 0.0f;
             state->state = 3;
         } else {
-            SubVecXZ(&dir, &state->rider->pos, &bodyRef[1]->pos);
+            SubVecXZ(&dir, &state->rider->pos, &body->pos);
             NormalizeVec3(&dir);
             SteerHeadingToward(&heading, body, &dir, scene->frameDt);
-            FaceBasisAlong(bodyRef[1]->rot, &heading);
+            FaceBasisAlong(ref.body->rot, &heading);
         }
         break;
     }
@@ -454,7 +459,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         dz *= dz;
         dz += dx * dx;
         if (dz <= 2.4837759f) {
-            bodyExtra->pendingAnim = 4u;
+            bodyExtra->pendingAnim = 4;
         }
         ComputeNormalizedDelta(&dir, &body->pos, &state->target);
         SteerHeadingToward(&heading, body, &dir, scene->frameDt);
@@ -498,8 +503,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
     }
     }
     if (state->state != 0 && state->state != 3 && HasRootMotion(ownerExtra)) {
-        bodyRef[0] = owner;
-        ScaleAddVec(&bodyRef[0]->pos, &bodyRef[0]->rot[2], ownerExtra->rootDelta.y, &bodyRef[0]->pos);
+        ScaleAddVec(&owner->pos, &owner->rot[2], ownerExtra->rootDelta.y, &owner->pos);
         if (rider != NULL) {
             for (i = 0; i < state->holderCount; i++) {
                 Actor *holder = state->holders[i];

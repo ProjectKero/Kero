@@ -408,7 +408,10 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     AlignedMtx44 local;
     ParsedBlobHeader *model;
     RenderSlotExtraData *slot;
-    struct { s32 zero; s32 idx; } nv;
+    struct {
+        f32 zero;
+        s32 i;
+    } loop;
 
     slot = actor->extraData;
     model = slot->link;
@@ -438,15 +441,15 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     BuildNodeLocalToWorldMtx(local.m, actor);
     ConcatMtx44(world.m, world.m, local.m);
 
-    nv.zero = 0.0f;
-    for (nv.idx = 0; nv.idx < count; nv.idx++) {
+    loop.zero = 0.0f;
+    for (loop.i = 0; loop.i < count; loop.i++) {
         s32 index = *indices++;
 
-        cur = &out[nv.idx];
+        cur = &out[loop.i];
 
-        cur->x = nv.zero;
-        cur->y = nv.zero;
-        cur->z = nv.zero;
+        cur->x = loop.zero;
+        cur->y = loop.zero;
+        cur->z = loop.zero;
         if (index < model->attachPointCount) {
             AttachPoint *point = model->attachPoints;
             AttachInfluence *influence;

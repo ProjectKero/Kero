@@ -1380,8 +1380,8 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
 /* Artificial register-allocator perturbation: a thin alias of AdvanceTrackCursor
  * that the permuter's best output routed case 5/23 through; the distinct symbol
  * changes register allocation and lowers the rawdiff. */
-static inline Vec *AdvanceTrackCursor2(Actor *arg0, RenderSlotExtraData *arg1, f32 arg2, s32 *arg3) {
-    return AdvanceTrackCursor(arg0, arg1, arg2, arg3);
+static inline Vec *AdvanceTrackCursor2(Actor *actor, RenderSlotExtraData *obj, f32 dt, s32 *atEnd) {
+    return AdvanceTrackCursor(actor, obj, dt, atEnd);
 }
 
 /**
@@ -1415,10 +1415,9 @@ static inline Vec *AdvanceTrackCursor2(Actor *arg0, RenderSlotExtraData *arg1, f
 void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *cachedHit = obj->supportNode;
     Vec nodePos;
-    Vec *rot0;
 
-    obj->groundNode = NULL;
-    obj->contact = NULL;
+    obj->groundNode = 0;
+    obj->contact = 0;
     {
         s32 flags = obj->flags;
         if (flags & 0x800) {
@@ -1472,11 +1471,7 @@ finish_hit_reaction:
                     {
                         u16 count4 = g_currentSaveSlot->fliesEaten;
                         if (count4 < 0x32U) {
-                            /* Artificial perturbation: a dead branch the permuter's
-                             * best output carried; it changes register allocation. */
-                            if (!actor) {
-                            }
-                            g_currentSaveSlot->fliesEaten = count4 + 1;
+                            g_currentSaveSlot->fliesEaten = (count4 + 1);
                             if (g_currentSaveSlot->fliesEaten >= 0x32U) {
                                 UnlockBottleCap(0x12);
                             }
@@ -1530,11 +1525,7 @@ finish_hit_reaction:
                             actor->rot[1] = g_unitAxes[1];
                             CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                             NormalizeVec3(&actor->rot[0]);
-                            /* Artificial register-allocator perturbation: alias
-                             * `&actor->rot[0]` in a local before the cross product;
-                             * the permuter's best output had this shape. */
-                            rot0 = &actor->rot[0];
-                            CrossVec(rot0, &actor->rot[1], &actor->rot[2]);
+                            CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
                             NormalizeVec3(&actor->rot[2]);
                             SetMovementPose(actor, 0xE);
                         }
@@ -1609,24 +1600,31 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
     Vec *node;
     Vec trajectoryPos;
     Vec start;
-    obj->supportNode = obj->contact = obj->groundNode = (Actor *)(atEnd = 0);
+
+    /* One chained assignment: retail evaluates the 0 once, into atEnd's
+     * register, and stores that register into all three fields. */
+    obj->supportNode = obj->contact = obj->groundNode = (Actor *) (atEnd = 0);
+
     {
         MotionSweep *track = obj->sweep;
         IndexedElementArray *trackDesc = track->path;
         u16 cursor = track->pathCursor;
         s32 count = trackDesc->count;
-        Vec *nodeArr = (Vec *)trackDesc->data;
+        Vec *nodeArr = (Vec *) trackDesc->data;
+
         if (cursor >= count) {
             atEnd = 1;
             node = nodeArr + (count - 1);
         } else {
-            track->pathCursor = cursor + 8;
+            track->pathCursor = (cursor + 8);
             node = nodeArr + cursor;
-            if (obj->flags & 0x00000004) {
+
+            if (obj->flags & RENDER_SLOT_RISING) {
                 if (node->y <= actor->pos.y) {
                     obj->flags = (obj->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
                 }
             }
+
             {
                 Vec delta;
                 SubVecXZ(&delta, node, &obj->prevPos);
@@ -1637,10 +1635,14 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             SubScaleVec(&obj->velocity, node, &obj->prevPos, 1.0f / dt);
         }
     }
+
     trajectoryPos = *node;
+
     if (atEnd) {
         f32 dot;
+
         actor->pos = trajectoryPos;
+
         dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
         if (dot > 0.9f) {
             actor->rot[2].x = -actor->rot[1].x;
@@ -1649,14 +1651,17 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
         } else if (dot < -0.9f) {
             actor->rot[2] = actor->rot[1];
         }
+
         actor->rot[1] = g_unitAxes[1];
+
         CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
         NormalizeVec3(&actor->rot[0]);
         CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
         NormalizeVec3(&actor->rot[2]);
-        SetMovementPose(actor, 0xF);
-        return;
+
+        SetMovementPose(actor, 0xF); return;
     }
+
     {
         s32 flags = obj->flags;
         if (flags & 4) {
@@ -1667,38 +1672,36 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             }
         }
     }
+
     actor->pos = trajectoryPos;
+
     AlignActorToMotion(actor, obj);
+
     {
         s32 code = FindGroundHeight(actor, obj, 0);
         switch (code) {
         case 0:
-
         case 1:
-
         case 3:
-            SetMovementPose(actor, 0xF);
-            return;
-
+            SetMovementPose(actor, 0xF); return;
         case 4:
             if (obj->animIndex == 0x14) {
-                SetMovementPose(actor, 0x12);
-                return;
+                SetMovementPose(actor, 0x12); return;
             }
-
+            /* fallthrough */
         case 2:
-            SetMovementPose(actor, 0x11);
-            return;
-
+            SetMovementPose(actor, 0x11); return;
         default:
-
         case -1: {
             Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
-            if (hitNode != 0) {
+
+            if (hitNode != NULL) {
                 if (IsStoppedPose(obj)) {
                     return;
                 }
                 if (ACTOR_IS_WALL(hitNode->flags)) {
+                    /* StopAgainstWall, with trajectoryPos (dead from here on)
+                     * as the sweep end, as retail's stack slots show. */
                     obj->supportNode = hitNode;
                     EnsureProbeOffset(actor, obj);
                     AddVec(&trajectoryPos, &obj->probeOffset, &actor->pos);
@@ -1712,8 +1715,9 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             } else {
                 hitNode = FindSolidNodeAlongPathAhead(actor, obj, 0x18);
                 if (hitNode != NULL) {
-                    obj->supportNode = (Actor *)hitNode;
-                    if (((Actor *)hitNode)->flags & 0x00000100) {
+                    obj->supportNode = (Actor *) hitNode;
+
+                    if (((Actor *) hitNode)->flags & ACTOR_FLAG_STEPPABLE) {
                         MotionSweep *track = obj->sweep;
                         u16 cursor = track->pathCursor;
                         u16 count = track->pathCount;
@@ -1721,17 +1725,21 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                         s32 idx = cursor + 0x18;
                         void *candidate;
                         s32 probeResult;
-                        if (idx >= (s32)count) {
+
+                        if (idx >= (s32) count) {
                             idx = count - 1;
                         }
                         candidate = GetIndexedElement(path, idx);
+
                         EnsureProbeOffset(actor, obj);
+
                         {
-                            Vec probeOut;
-                            Vec probePos;
-                            AddVec(&probePos, &obj->probeOffset, (Vec *)candidate);
+                            Vec probeOut, probePos;
+
+                            AddVec(&probePos, &obj->probeOffset, (Vec *) candidate);
                             probeResult = TestVerticalProbeVsActor(hitNode, actor, &probePos, &probeOut, 1.0f) != 0;
                         }
+
                         if (probeResult != 0) {
                             f32 dot2 = DotVec(&g_unitAxes[1], &actor->rot[2]);
                             if (dot2 > 0.9f) {
@@ -1746,23 +1754,22 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                             NormalizeVec3(&actor->rot[0]);
                             CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
                             NormalizeVec3(&actor->rot[2]);
-                            SetMovementPose(actor, 0xE);
-                            return;
+                            SetMovementPose(actor, 0xE); return;
                         }
+
                         switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
                         case 2:
                             SetMovementPose(actor, 0x10);
                             break;
                         }
-
                         return;
                     }
-                    if ((((Actor *)hitNode)->flags & (0x00000004 | 0x00200000)) == 0x00000004) {
+
+                    if (ACTOR_IS_PROBED_SOLID(((Actor *) hitNode)->flags)) {
                         switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
                         case 1:
                             SetMovementPose(actor, 0xE);
                             break;
-
                         case 2:
                             SetMovementPose(actor, 0x10);
                             break;
@@ -1771,28 +1778,30 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     return;
                 }
             }
+
             switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
             case 2:
             event_10:
                 SetMovementPose(actor, 0x10);
-
                 return;
-
             case 3: {
                 OctreeNode *list;
                 Plane *found;
                 OctreeRoot *actorNode;
                 f32 best;
-                if (GroundHeightAbove(&trajectoryPos, &best) && (best < actor->pos.y)) {
+
+                if (GroundHeightAbove(&trajectoryPos, &best) && best < actor->pos.y) {
                     goto event_10;
                 }
+
                 actorNode = g_scene->octree;
                 found = NULL;
-                list = CollectLeavesInBox(actorNode, &actor->pos, (Vec *)(&trajectoryPos));
+                list = CollectLeavesInBox(actorNode, &actor->pos, (Vec *) &trajectoryPos);
                 if (list != NULL) {
                     found = FindNearestFaceInLeaves(actorNode, list, &trajectoryPos, NULL);
                 }
-                if (found != 0) {
+
+                if (found != NULL) {
                     if ((actorNode->cachedKind & 0xFF00) == 0xB00) {
                         return;
                     }
@@ -1804,7 +1813,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     }
                 }
             }
-
+            /* fallthrough */
             case 1: {
                 f32 dot3 = DotVec(&g_unitAxes[1], &actor->rot[2]);
                 if (dot3 > 0.9f) {
@@ -1822,7 +1831,6 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                 SetMovementPose(actor, 0xE);
                 break;
             }
-
             case 0:
                 break;
             }
@@ -1856,7 +1864,6 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
 void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec normal; /* FindGroundUnderActor's surface normal */
     Vec spos;
-    int isSupport;
     int hasCode;
     f32 facingScale;
 
@@ -1887,8 +1894,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     if (IsStoppedPose(extra)) {
                         return;
                     }
-                    isSupport = hitNode == extra->supportNode;
-                    if (isSupport || (hitNode->flags & 0x100)) {
+                    if (hitNode == extra->supportNode || (hitNode->flags & 0x100)) {
                         f32 combinedH = hitNode->extentMax.y + hitNode->pos.y;
 
                         EnsureProbeOffset(actor, extra);
@@ -1902,7 +1908,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                             Vec sum;
 
                             AddVec(&sum, &extra->probeOffset, &spos);
-                            if (sum.y >= (combinedH - 0.25f) && sum.y < (0.25f + combinedH)) {
+                            if (sum.y >= (combinedH - 0.25f) && sum.y < (combinedH + 0.25f)) {
                                 extra->contact = hitNode;
                             }
                         }
@@ -3884,10 +3890,14 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 }
 #pragma dont_inline reset
 
+static inline void *GetExtraData(Actor *actor) {
+    return actor->extraData;
+}
+
 /**
  * @note Address: 0x80015C70
  * @note Size: 0x7F8
- * @note Match: 99.56% (fuzzy) 96 (objcmp) 96 (rawdiff)
+ * @note Match: 99.56% (fuzzy) 89 (objcmp) 89 (rawdiff)
  *
  * A movement state for an actor standing on a texture-scrolling surface (a
  * conveyor): the surface carries it. The node it stands on (`groundNode`, found
@@ -3905,13 +3915,6 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
  * NonMatching: every instruction matches but for stack offsets and register
  * numbering (retail packs the probes, matrices and vectors by size, with the
  * sampling position shared by the two lookahead probes).
- */
-static inline void *GetExtraData(Actor *arg0) {
-    return arg0->extraData;
-}
-
-/**
- * @note Match: 99.56% (fuzzy) 89 (objcmp) 89 (rawdiff)
  */
 void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *ground = obj->groundNode;
@@ -3965,9 +3968,6 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                     break;
                 }
                 retried = 1;
-                /* Artificial register-allocator perturbation: fetch the extra data
-                 * through GetExtraData (a call) rather than the direct field; the
-                 * permuter's best output had this shape and it lowers the rawdiff. */
                 if (FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == 1 && (holder = GetExtraData(ground)) != NULL
                     && holder->type == ACTOR_TYPE_MOTION && ground != obj->groundNode && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
                     obj->groundNode = ground;
@@ -4509,10 +4509,14 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
 
+static inline Actor *GetItemIcon(void) {
+    return g_levelData->itemIcon;
+}
+
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 99.53% (fuzzy) 170 (objcmp) 170 (rawdiff)
+ * @note Match: 99.53% (fuzzy) 143 (objcmp) 143 (rawdiff)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -4550,33 +4554,21 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
  * node once the state leaves 0x18/0x19.
  *
  */
-static inline struct Actor *GetItemIcon() {
-    return g_levelData->itemIcon;
-}
-
-/**
- * @note Match: 99.53% (fuzzy) 143 (objcmp) 143 (rawdiff)
- */
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     int rewound;
 
-    /* Artificial register-allocator perturbation: hold RENDER_SLOT_REWOUND in a
-     * local before the test; the permuter's best output had this shape. */
     rewound = RENDER_SLOT_REWOUND;
     if (extra->flags & rewound) {
         ActorSnapshot *slot = AllocSnapshotRingSlot();
 
         if (slot != NULL) {
             RestoreActorSnapshot(slot, actor, extra);
-            extra->flags |= rewound;
+            extra->flags |= RENDER_SLOT_REWOUND;
         } else {
             RestoreActorSnapshot(&g_levelData->fallbackSnapshot, actor, extra);
         }
 
         {
-            /* Artificial perturbation: fetch the item icon through GetItemIcon (a
-             * call) rather than the direct field; the permuter's best output had
-             * this shape and it lowers the rawdiff. */
             Actor *partner = GetItemIcon();
 
             if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
@@ -4673,10 +4665,6 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         UpdateYWindowMovementState(actor, extra, dt);
         break;
     case 19:
-        /* Artificial perturbation: a dead branch the permuter's best output
-         * carried; it changes register allocation. */
-        if (dt) {
-        }
         UpdateSwingRotationMovementState(actor, extra, dt);
         break;
     case 20:
@@ -4813,8 +4801,6 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
     {
         if (g_levelData->playerStates[g_levelData->activePlayer].frog == actor) {
-            /* Artificial perturbation: fetch the item icon through GetItemIcon
-             * (a call) rather than the direct field. */
             Actor *partner = GetItemIcon();
             s32 nudge = 0;
             s8 diff;

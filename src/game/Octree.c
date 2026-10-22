@@ -911,15 +911,14 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
  * spellings of the vertex loop (for, while, an earlier `i = 0`) keep the
  * zero folded.
  */
-BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount, OctreeBuildQuad *quads) {
+BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
+                                OctreeBuildQuad *quads) {
     OctreeBuildQuad *quad = quads;
     s32 j;
     OctreeBuildTri *tri = tris;
     u32 *remap = root->vertexRemap;
     OctreeVertex *vertices;
-    OctreeNode *leaf;
     u64 slotMask;
-    u32 **remapPtr;
     s32 vertexCount;
     s32 slot;
     s32 faceCount;
@@ -931,7 +930,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
         remap[tri->vtxIndex[0]]++;
         remap[tri->vtxIndex[1]]++;
         remap[tri->vtxIndex[2]]++;
-        slotMask |= 1ull << tri->slot;
+        slotMask |= (u64) 1 << tri->slot;
         tri++;
     }
     for (i = 0; i < quadCount; i++) {
@@ -939,7 +938,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
         remap[quad->vtxIndex[1]]++;
         remap[quad->vtxIndex[2]]++;
         remap[quad->vtxIndex[3]]++;
-        slotMask |= 1ull << quad->slot;
+        slotMask |= (u64) 1 << quad->slot;
         quad++;
     }
 
@@ -953,6 +952,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     if (vertexCount > 0xFF) {
         return FALSE;
     }
+
     node->min.x = FLT_MAX;
     node->min.y = FLT_MAX;
     node->min.z = FLT_MAX;
@@ -960,37 +960,36 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     node->max.y = -FLT_MAX;
     node->max.z = -FLT_MAX;
     node->vertices = (OctreeVertex *) root->vertexPool->count;
-    leaf = node;
     vertices = GetIndexedElementData(root->buildVertices);
     for (i = 0; i < root->vertexRemapCount; i++) {
         if (root->vertexRemap[i] != 0) {
             OctreeVertex *dst = PushIndexedElement(root->vertexPool);
+
             *dst = vertices[i];
-            GrowBoxToPoint(&leaf->min, &leaf->max, &dst->pos);
+            GrowBoxToPoint(&node->min, &node->max, &dst->pos);
         }
     }
 
     for (slot = 0; slot < 64; slot++) {
-        if (leaf->slotMask & 1ull << slot) {
-            leaf->slotTris[slot] = (OctreeFace *) root->slotTriPool->count;
+        if (node->slotMask & ((u64) 1 << slot)) {
+            node->slotTris[slot] = (OctreeFace *) root->slotTriPool->count;
             for (i = 0, faceCount = 0, tri = tris; i < triCount; tri++, i++) {
                 if (slot == tri->slot) {
                     u8 *face = PushIndexedElement(root->slotTriPool);
+
                     faceCount++;
                     face[0] = root->vertexRemap[tri->vtxIndex[0]] - 1;
-                    /* Artificial perturbation: alias the remap table pointer for
-                     * this one read; the permuter's best shape. */
-                    remapPtr = &root->vertexRemap;
-                    face[1] = (*remapPtr)[tri->vtxIndex[1]] - 1;
+                    face[1] = root->vertexRemap[tri->vtxIndex[1]] - 1;
                     face[2] = root->vertexRemap[tri->vtxIndex[2]] - 1;
                 }
             }
+            node->slotTriCount[slot] = faceCount;
 
-            leaf->slotTriCount[slot] = faceCount;
-            leaf->slotQuads[slot] = (OctreeFace *) root->slotQuadPool->count;
+            node->slotQuads[slot] = (OctreeFace *) root->slotQuadPool->count;
             for (j = 0, faceCount = 0, quad = quads; j < quadCount; quad++, j++) {
                 if (slot == quad->slot) {
                     u8 *face = PushIndexedElement(root->slotQuadPool);
+
                     faceCount++;
                     face[0] = root->vertexRemap[quad->vtxIndex[0]] - 1;
                     face[1] = root->vertexRemap[quad->vtxIndex[1]] - 1;
@@ -998,15 +997,14 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
                     face[3] = (u8) root->vertexRemap[quad->vtxIndex[3]] - 1;
                 }
             }
-
-            leaf->slotQuadCount[slot] = faceCount;
+            node->slotQuadCount[slot] = faceCount;
         }
     }
 
-    leaf->isRenderLeaf = vertexCount;
-    leaf->triCount = triCount;
-    leaf->quadCount = quadCount;
-    return BuildOctreeCollisionNode(root, leaf, triCount, tris, quadCount, quads, vertices);
+    node->isRenderLeaf = vertexCount;
+    node->triCount = triCount;
+    node->quadCount = quadCount;
+    return BuildOctreeCollisionNode(root, node, triCount, tris, quadCount, quads, vertices);
 }
 
 /* Retail recomputes each repeated subexpression here (the counts' and
@@ -1065,6 +1063,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
             octant |= 1;
         }
         if (tri->center.z >= center.z) {
+            /* Artificial: a dead store that only changes register allocation. */
             j = 0;
             octant |= 2;
         }
@@ -1200,7 +1199,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
     BOOL needFlush;
     u64 bit;
     u64 slotMask;
-    long long six;
+    s64 six;
     s32 i;
 
     if (root->node.slotMask != 0) {
@@ -1224,6 +1223,8 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
         if (root->node.children[5] != NULL) {
             slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[5], &leaves);
         }
+        /* Artificial: indexing through a 64-bit local only changes register
+         * allocation. */
         six = 6;
         if (root->node.children[six] != NULL) {
             slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[six], &leaves);
@@ -1273,7 +1274,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
                 }
             }
             for (i = 0; i < root->decalCount; i++) {
-                if (ClassifyNodeWorldAabbCorners(view, root->decals[i].node, six, view->planes) != -1) {
+                if (ClassifyNodeWorldAabbCorners(view, root->decals[i].node, 6, view->planes) != -1) {
                     DrawOctreeDecal(&root->decals[i]);
                 }
             }

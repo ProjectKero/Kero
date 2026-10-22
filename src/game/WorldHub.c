@@ -350,8 +350,6 @@ void InitWorldHubState(void) {
     AlignedMtx44 rotMtx;
     u8 *asset;
     CourseTemplateEntry *tmpl;
-    WorldHubState *hub;
-    f32 tmplX;
 
     ResetScene(scene);
     SetTaskManagerSlot(0, GetResourceSlot(1));
@@ -361,7 +359,6 @@ void InitWorldHubState(void) {
 
     g_selectScreenState.courseSelect = Z_Malloc(sizeof(WorldHubState));
     state = g_selectScreenState.courseSelect;
-    hub = state;
     memset(state, 0, sizeof(WorldHubState));
     state->phase = 0;
     SetDvdReadMode(1);
@@ -432,8 +429,7 @@ void InitWorldHubState(void) {
             node->rot[2].y = rotMtx.m[2][1];
             node->rot[2].z = rotMtx.m[2][2];
 
-            tmplX = tmpl->x;
-            node->pos.x = tmplX;
+            node->pos.x = tmpl->x;
             node->pos.y = tmpl->y;
             node->pos.z = tmpl->z;
 
@@ -486,7 +482,7 @@ void InitWorldHubState(void) {
 
     scene->activeView->status = 5;
     SetVec3(&scene->activeView->camera.eye, 0.0f, 1.2f, -4.5f);
-    SetSceneViewFollowTarget(scene->activeView, hub->models[0], 0.0f, 1.0f, 0.0f);
+    SetSceneViewFollowTarget(scene->activeView, state->models[0], 0.0f, 1.0f, 0.0f);
     SetupWorldHubScene(state, scene);
 
     for (i = 0; i < FUV_OBJECT_COUNT; i++) {
@@ -496,8 +492,8 @@ void InitWorldHubState(void) {
             if (i >= 0x1A && i < 0x1D) {
                 s32 tex = GetNodePrimitiveTextureId(g_actorTable[0x4C], i - 0x1A);
 
-                if (tex >= 0 && hub->msgTexCacheSlot != NULL) {
-                    hub->msgTexCacheSlot->items->unk8 =
+                if (tex >= 0 && state->msgTexCacheSlot != NULL) {
+                    state->msgTexCacheSlot->items->unk8 =
                         GetTextureCacheSlot(g_renderState.texBindingCache, tex)->items->unk8;
                 }
             } else if (obj != NULL) {

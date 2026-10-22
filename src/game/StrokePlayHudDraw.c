@@ -69,115 +69,104 @@ static inline s32 GetStrokePlayHudTextureId(void) {
  *
  * The float locals are declared at function scope in this order and both
  * branches convert `top` the same way; that gives retail's float registers.
- * Register-allocation nudge from permuter output-20-1 (straggler salvage):
- * residual is the int scratch for `i`'s conversion and the second branch's
- * topInt/capX registers.
+ * Register-equivalent to retail: only the int scratch for `i`'s conversion
+ * (r3 vs r0) and the second branch's topInt register differ.
  */
-void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openness, f32 viewportWidth, f32 viewportHeight)
-{
-  Vec pos;
-  f32 left;
-  f32 top;
-  f32 step;
-  f32 slide;
-  f32 y;
-  s32 shown;
-  s32 i;
-  if (record->flags & 0xC)
-  {
-    LerpS16Vec(&pos, &record->pos, &record->slidePos, openness);
-  }
-  else
-  {
-    S16VecToVec(&pos, &record->pos);
-  }
-  step = 1.0f / record->visibleCount;
-  shown = (openness * record->visibleCount) + 1.0f;
-  if (shown > record->visibleCount)
-  {
-    shown = record->visibleCount;
-  }
-  for (i = 0; i < record->itemCount; i++)
-  {
-    if (!(record->items[i].flags & 0x4))
-    {
-      if ((--shown) == 0)
-      {
-        break;
-      }
-    }
-  }
+void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openness, f32 viewportWidth,
+                         f32 viewportHeight) {
+    Vec pos;
+    f32 left;
+    f32 top;
+    f32 step;
+    f32 slide;
+    f32 y;
+    s32 shown;
+    s32 i;
 
-  for (; i >= 0; i--)
-  {
-    s32 highlighted;
-    if (openness >= 1.0f)
-    {
-      slide = 0.0f;
+    if (record->flags & 0xC) {
+        LerpS16Vec(&pos, &record->pos, &record->slidePos, openness);
+    } else {
+        S16VecToVec(&pos, &record->pos);
     }
-    else
-    {
-      slide = openness - (i * step);
-      if (slide >= step)
-      {
-        slide = 0.0f;
-      }
+    step = 1.0f / record->visibleCount;
+    shown = openness * record->visibleCount + 1.0f;
+    if (shown > record->visibleCount) {
+        shown = record->visibleCount;
     }
-    highlighted = (record->items[i].flags >> 3) & 1;
-    y = (record->lineHeight * (i + slide)) + pos.y;
-    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    SetSlotOption(0, 1, 2);
-    SetSlotOption(0, 2, 0);
-    SetSlotOption(0, 4, 2);
-    SetSlotOption(0, 5, 0);
-    SetSlotOption(1, 1, 1);
-    SetSlotOption(1, 4, 1);
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
-    SetTexCoordGenCount(0);
-    DisableTexCoordGen(0, 1, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
-    SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-    EnableBlendingB();
-    BindTexture(textureId);
-    left = pos.x;
-    left -= 55.0f;
-    top = y - 6.5f;
-    SetTexturedQuadState(1);
-    if (highlighted)
-    {
-      u32 topInt = (s32) top;
-      int capX;
-      DrawQuadOffsetXY(&g_strokePlayHudRects[6], 1, left, topInt);
-      capX = 376.0f + left;
-      DrawQuadOffsetXY(&g_strokePlayHudRects[7], 1, capX, topInt);
-      DrawQuadAtCorners(&g_strokePlayHudRects[8], 1, 64.0f + left, topInt, capX, 48.0f + top);
+    for (i = 0; i < record->itemCount; i++) {
+        if (!(record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
+            if (--shown == 0) {
+                break;
+            }
+        }
     }
-    else
-    {
-      u32 topInt = (s32) top;
-      s32 capX;
-      DrawQuadOffsetXY(&g_strokePlayHudRects[9], 1, left, topInt);
-      capX = 376.0f + left;
-      DrawQuadOffsetXY(&g_strokePlayHudRects[10], 1, capX, topInt);
-      DrawQuadAtCorners(&g_strokePlayHudRects[11], 1, 64.0f + left, topInt, capX, 48.0f + top);
-    }
-    ClearVtxDesc(0);
-    SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-    SetFontAtlas(0);
-    DrawMultilineText(pos.x, ((s32) y) + 6, 0x12, 0x18, 1, record->items[i].text, (record->items[i].flags & 0x8) ? (0x78FF) : (0x49FF));
-  }
+    for (; i >= 0; i--) {
+        s32 highlighted;
 
+        if (openness >= 1.0f) {
+            slide = 0.0f;
+        } else {
+            slide = openness - i * step;
+            if (slide >= step) {
+                slide = 0.0f;
+            }
+        }
+        highlighted = (record->items[i].flags >> 3) & 1;
+        y = record->lineHeight * (i + slide) + pos.y;
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+        SetSlotOption(0, 1, 2);
+        SetSlotOption(0, 2, 0);
+        SetSlotOption(0, 4, 2);
+        SetSlotOption(0, 5, 0);
+        SetSlotOption(1, 1, 1);
+        SetSlotOption(1, 4, 1);
+        SetChannelParams(0, 0xF, 0, 0, 0, 1);
+        SetChannelParams(2, 0xF, 0, 0, 0, 1);
+        SetTevOrder(0, 0xFF, 0xFF, 4);
+        SetTexCoordGenCount(0);
+        DisableTexCoordGen(0, 1, 4, 0x3C);
+        SetTevOrder(0, 0, 0, 4);
+        SetTexCoordGenCount(1);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+        SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+        EnableBlendingB();
+        BindTexture(textureId);
+        left = pos.x;
+        left -= 55.0f;
+        top = y - 6.5f;
+        SetTexturedQuadState(1);
+        if (highlighted) {
+            u32 topInt = (s32) top;
+            int capX;
+
+            DrawQuadOffsetXY(&g_strokePlayHudRects[6], 1, left, topInt);
+            capX = (376.0f + left);
+            DrawQuadOffsetXY(&g_strokePlayHudRects[7], 1, capX, topInt);
+            DrawQuadAtCorners(&g_strokePlayHudRects[8], 1, (64.0f + left), topInt, capX,
+                              (48.0f + top));
+        } else {
+            u32 topInt = (s32) top;
+            s32 capX;
+
+            DrawQuadOffsetXY(&g_strokePlayHudRects[9], 1, left, topInt);
+            capX = (376.0f + left);
+            DrawQuadOffsetXY(&g_strokePlayHudRects[10], 1, capX, topInt);
+            DrawQuadAtCorners(&g_strokePlayHudRects[11], 1, (64.0f + left), topInt, capX,
+                              (48.0f + top));
+        }
+        ClearVtxDesc(0);
+        SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+        SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+        SetFontAtlas(0);
+        DrawMultilineText(pos.x, (s32) y + 6, 0x12, 0x18, 1, record->items[i].text,
+                          (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
+    }
 }
 
 /**

@@ -1722,12 +1722,14 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     FloatUvRect *src;
     FloatUvRect *digitRect;
     s32 bonus;
+
     if (phase < fade) {
         fade = phase;
     } else if (phase > 4.0f) {
         fade = 5.0f - phase;
     }
-    color = ((u8)((s32)(255.0f * fade))) | 0xFFFFFF00;
+    color = (u8) (s32) (255.0f * fade) | 0xFFFFFF00;
+
     BindTexture(ctx->textures[2].boundIndex);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
@@ -1742,13 +1744,14 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
-    src = &g_characterIconRects[((RenderSlotExtraData *)rec->parts[0]->extraData)->modelKind];
+    src = &g_characterIconRects[((RenderSlotExtraData *) rec->parts[0]->extraData)->modelKind];
     rect = *src;
     rect.x0 = 183.0f;
     rect.y0 = 58.0f;
     rect.x1 = 267.0f;
     rect.y1 = 130.0f;
     DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
+
     BindBlendedUiTexture(ctx->textures[1].boundIndex);
     src = &g_hudRects[13];
     rect = *src;
@@ -1757,6 +1760,7 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     rect.x1 = 268.0f;
     rect.y1 = 194.0f;
     DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
+
     if (rec->strokeIndex < 8) {
         BindBlendedUiTexture(ctx->textures[5].boundIndex);
         DrawColoredFloatUvRectQuad(&g_bonusCounterRects[0], color, 1.0f);
@@ -1764,13 +1768,15 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
         rect = g_bonusCounterRects[1];
         {
             u8 turn = rec->strokeIndex;
+
             if (turn < 4) {
                 rect.uv.v0 = 0;
-                rect.uv.u0 = (turn << 0x14) / 256;
-                rect.uv.u1 = (((turn << 6) + 0x40) << 0xE) / 256;
+                rect.uv.u0 = DIGIT_CELL_U0(turn);
+                rect.uv.u1 = DIGIT_CELL_U1(turn);
                 rect.uv.v1 = 0x1492;
             } else {
                 s32 column = turn - 4;
+
                 rect.uv.v0 = 0x1492;
                 rect.uv.v1 = 0x2924;
                 rect.uv.u0 = DIGIT_CELL_U0(column);
@@ -1781,6 +1787,7 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     } else {
         BindBlendedUiTexture(ctx->textures[3].boundIndex);
     }
+
     bonus = ctx->finishBonus;
     digitRect = &g_bonusCounterRects[6];
     do {

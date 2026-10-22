@@ -480,6 +480,8 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
                 s8 crossed = 0;
                 s32 j;
 
+                /* Artificial: `j - 1 < step - 1` is `j < step`, spelled to change
+                 * register allocation. */
                 for (j = 0; (j - 1) < (step - 1) && j < 4; j++) {
                     Vec *point = GetIndexedElement(sweep->path, step - j);
 
@@ -575,7 +577,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     Vec zRel;
     Vec rel;
     s32 i;
-    long long first;
+    s64 first;
     s32 last;
     Vec *point;
     Vec *walk;
@@ -583,9 +585,9 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     BuildNodeLocalToWorldMtx(mtx.m, node);
     ConcatMtx44(mtx.m, mtx.m, query->toLocal);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, mtx.m);
-    box[0].y = (box[0].x = 3.4028235e+38f);
+    box[0].y = box[0].x = 3.4028235e+38f;
     box[0].z = corners[0].z;
-    box[1].y = (box[1].x = -3.4028235e+38f);
+    box[1].y = box[1].x = -3.4028235e+38f;
     box[1].z = corners[0].z;
     walk = &corners[1];
     for (i = 0; i < 7; i++, walk++) {
@@ -605,7 +607,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
         f32 across;
 
         SubVec(&rel, walk, path);
-        across = (query->axes[2][2] * rel.x) - (query->axes[2][0] * rel.z);
+        across = query->axes[2][2] * rel.x - query->axes[2][0] * rel.z;
         if (box[0].x > across) {
             box[0].x = across;
         }

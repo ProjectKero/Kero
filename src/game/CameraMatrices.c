@@ -333,65 +333,59 @@ void *RotXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle) {
  * projections onto them in row 3. Returns FALSE, leaving `m` untouched, if
  * eye and target coincide or no usable up is found. The Z fallback
  * subtracts forward scaled by its y component, as the Y fallback does.
- *
- * Register-allocation nudge from permuter output-0-1 (straggler salvage).
  */
-BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up)
-{
-  Vec forward;
-  Vec upPerp;
-  Vec right;
-  f32 upDot;
-  Vec axis;
-  f32 length;
-  f32 inv;
-  if (ComputeNormalizedDelta(&forward, eye, target) < 1e-07f)
-  {
-    return 0;
-  }
-  upDot = DotVec(up, &forward);
-  ScaleAddVec(&upPerp, &forward, -upDot, up);
-  length = ComputeDistance3D(&upPerp.x);
-  if (1e-07f > length)
-  {
-    axis.z = 0.0f;
-    axis.x = 0.0f;
-    axis.y = 1.0f;
-    ScaleAddVec(&upPerp, &forward, -forward.y, &axis);
-    length = ComputeDistance3D(&upPerp.x);
-    if (1e-07f > length)
-    {
-      axis.x = 0.0f;
-      axis.z = 1.0f;
-      axis.y = 0.0f;
-      ScaleAddVec(&upPerp, &forward, -forward.y, &axis);
-      length = ComputeDistance3D(&upPerp.x);
-      if (1e-07f > length)
-      {
-        return 0;
-      }
+BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up) {
+    Vec forward;
+    Vec upPerp;
+    Vec right;
+    f32 upDot;
+    Vec axis;
+    f32 length;
+
+    if (ComputeNormalizedDelta(&forward, eye, target) < 1e-07f) {
+        return FALSE;
     }
-  }
-  ;
-  ScaleVec(&upPerp, &upPerp, 1.0f / length);
-  CrossVec(&upPerp, &forward, &right);
-  m[0][0] = right.x;
-  m[1][0] = right.y;
-  m[2][0] = right.z;
-  m[0][1] = upPerp.x;
-  m[1][1] = upPerp.y;
-  m[2][1] = upPerp.z;
-  m[0][2] = forward.x;
-  m[1][2] = forward.y;
-  m[2][2] = forward.z;
-  m[2][3] = 0.0f;
-  m[1][3] = 0.0f;
-  m[0][3] = 0.0f;
-  m[3][3] = 1.0f;
-  m[3][0] = -DotVec(eye, &right);
-  m[3][1] = -DotVec(eye, &upPerp);
-  m[3][2] = -DotVec(eye, &forward);
-  return 1;
+    upDot = DotVec(up, &forward);
+    ScaleAddVec(&upPerp, &forward, -upDot, up);
+    length = ComputeDistance3D(&upPerp.x);
+    if (1e-07f > length) {
+        axis.z = 0.0f;
+        axis.x = 0.0f;
+        axis.y = 1.0f;
+        ScaleAddVec(&upPerp, &forward, -forward.y, &axis);
+        length = ComputeDistance3D(&upPerp.x);
+        if (1e-07f > length) {
+            axis.x = 0.0f;
+            axis.z = 1.0f;
+            axis.y = 0.0f;
+            ScaleAddVec(&upPerp, &forward, -forward.y, &axis);
+            length = ComputeDistance3D(&upPerp.x);
+            if (1e-07f > length) {
+                return FALSE;
+            }
+        }
+    }
+
+    ScaleVec(&upPerp, &upPerp, 1.0f / length);
+    CrossVec(&upPerp, &forward, &right);
+
+    m[0][0] = right.x;
+    m[1][0] = right.y;
+    m[2][0] = right.z;
+    m[0][1] = upPerp.x;
+    m[1][1] = upPerp.y;
+    m[2][1] = upPerp.z;
+    m[0][2] = forward.x;
+    m[1][2] = forward.y;
+    m[2][2] = forward.z;
+    m[2][3] = 0.0f;
+    m[1][3] = 0.0f;
+    m[0][3] = 0.0f;
+    m[3][3] = 1.0f;
+    m[3][0] = -DotVec(eye, &right);
+    m[3][1] = -DotVec(eye, &upPerp);
+    m[3][2] = -DotVec(eye, &forward);
+    return TRUE;
 }
 
 /**
