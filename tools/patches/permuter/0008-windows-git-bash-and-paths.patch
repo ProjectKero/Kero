@@ -1,0 +1,56 @@
+From 8403d61a3c6dda1c70fb5a53f2951b30a2518081 Mon Sep 17 00:00:00 2001
+From: Kero <kero@local>
+Date: Thu, 22 Oct 2026 16:24:52 +0000
+Subject: [PATCH] Kero-local patch: Windows Git Bash and forward-slash paths in
+ Compiler
+
+---
+ src/compiler.py | 22 ++++++++++++++++++++--
+ 1 file changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/src/compiler.py b/src/compiler.py
+index d9161dd..11695c2 100644
+--- a/src/compiler.py
++++ b/src/compiler.py
+@@ -13,7 +13,20 @@ class Compiler:
+         self.compile_cmd = compile_cmd
+         self.show_errors = show_errors
+         self.debug_mode = debug_mode
+-
++        import os
++        # On Windows, `shutil.which("bash")` can resolve to the WindowsApps
++        # WSL shim, which is the wrong tool: the permuter's temp files live in
++        # the Windows user TEMP and its compile.sh cds to a Windows path -
++        # neither exists inside WSL, and mwcceppc.exe cannot open a /tmp or
++        # /mnt/c path (it is a Windows PE). Git Bash is the right interpreter:
++        # it runs the native mwcceppc.exe and sees both the temp dir and the
++        # repo. Pin it ahead of whatever else is on PATH.
++        if os.name == "nt":
++            for cand in (r"C:\Program Files\Git\bin\bash.exe",
++                          r"C:\Program Files (x86)\Git\bin\bash.exe"):
++                if os.path.isfile(cand):
++                    self._bash = cand
++                    return
+         bash = shutil.which("bash")
+         if bash is None:
+             raise Exception(
+@@ -46,10 +59,15 @@ class Compiler:
+         ) as f2:
+             o_name = f2.name
+ 
++        import os
++        c_path = c_name.replace(os.sep, "/") if os.sep != "/" else c_name
++        o_path = o_name.replace(os.sep, "/") if os.sep != "/" else o_name
++        cmd_path = self.compile_cmd.replace(os.sep, "/") if os.sep != "/" else self.compile_cmd
++
+         try:
+             stderr = 2 if show_errors else subprocess.DEVNULL
+             subprocess.check_call(
+-                [self._bash, self.compile_cmd, c_name, "-o", o_name],
++                [self._bash, cmd_path, c_path, "-o", o_path],
+                 stdout=stderr,
+                 stderr=stderr,
+             )
+-- 
+2.43.0
+
