@@ -65,6 +65,10 @@ f32 GetHermiteWeight01(f32 t) {
     return -((2.0f * t) - 3.0f) * (t * t);
 }
 
+static inline f32 Square(f32 x) {
+    return x * x;
+}
+
 /**
  * @note Address: 0x801433B4
  * @note Size: 0x1A4
@@ -113,23 +117,17 @@ Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, Vec *out, f32 t) {
     }
     segment = whole;
 
-    // Artificial register-allocator perturbation: `(whole > count) * 0` is always
-    // zero and has no basis in retail source.
-    p0 = &points[((segment > ((whole > count) * 0)) ? segment : count) - 1];
+    p0 = &points[((segment > 0) ? segment : count) - 1];
     p1 = &points[segment];
     p2 = &points[(segment < count - 1) ? (segment + 1) : 0];
     if (segment < count - 2) {
         i3 = segment + 2;
     } else {
-        // Artificial register-allocator perturbation: an empty test with no effect.
-        if (segment) {
-        }
         i3 = (segment - count) + 2;
     }
     p3 = &points[i3];
 
-    // Artificial register-allocator perturbation: `(0, x)` evaluates to x.
-    t2 = (0, local * local);
+    t2 = Square(local);
     t3 = t2 * local;
 
     b0 = (-0.5f * local + t2) - (0.5f * t3);
