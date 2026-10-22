@@ -4,6 +4,7 @@
     python tools/permuter_autorun.py run --queue handoffs/autorun/<machine>.txt [-j 7]
     python tools/permuter_autorun.py status
     python tools/permuter_autorun.py list-review
+    python tools/permuter_autorun.py accept <Func> | reject <Func>
 
 The queue file lists one function per line (blank lines and `#` comments are
 ignored). For each function, in order:
@@ -18,7 +19,9 @@ ignored). For each function, in order:
     source and rebuild the unit. The best one that lowers rawdiff, with every
     other function in the unit unchanged, wins.
  5. Minimize the winner (tools/source_minimize.py): every hunk the code does
-    not need goes back to the old text.
+    not need goes back to the old text, and lines the change leaves dead are
+    deleted when the function's bytes stay identical. A new compiler warning
+    (an uninitialized variable) blocks any step.
  6. Decide, with no judgment involved:
       - The change lands when it is proven safe: a function that was
         equivalent to retail is still equivalent (tools/asm_equiv.py), and a
@@ -32,9 +35,13 @@ ignored). For each function, in order:
  7. Landing updates the match note, checks main.dol, commits and pushes.
 
 Progress is kept in build/permuter_autorun/state.json, so a restarted run
-picks up at the next unfinished function. Each machine should have its own
-queue file. Results are appended to handoffs/autorun/<queue name>.log.md and
-pushed with the next commit.
+picks up at the next unfinished function. Machines can share one queue with
+--shard K/N (machine K of N takes every Nth entry). Results are appended to
+handoffs/autorun/<queue name>.log.md and pushed with the next commit.
+
+Review: `list-review` shows the waiting patches with the reason each needs a
+look; `accept <Func>` applies one, re-measures, updates the note, commits and
+pushes; `reject <Func>` deletes it.
 """
 import argparse
 import datetime
@@ -434,6 +441,9 @@ def cmd_run(args):
     state = load_state()
     queue = [l.split('#')[0].strip() for l in open(args.queue)]
     queue = [q for q in queue if q]
+    if args.shard:
+        k, n = map(int, args.shard.split('/'))
+        queue = queue[k - 1::n]
     for func in queue:
         if state.get(func, {}).get('status') in DONE:
             continue
@@ -509,6 +519,39 @@ def cmd_prepare(args):
     print(f'{len(good)} faithful, {len(bad)} not; wrote {args.out}')
 
 
+def cmd_accept(args):
+    """Land a review patch after a reviewer has read it."""
+    patch = os.path.join(REVIEW_DIR, args.func + '.patch')
+    if not os.path.exists(patch):
+        sys.exit(f'no review patch for {args.func}')
+    run(['git', 'pull', '-q', '--rebase', 'origin', 'main'])
+    unit = unit_of(args.func)
+    before = rawdiff(unit, args.func)
+    r = run(['git', 'apply', patch])
+    if r.returncode:
+        sys.exit(f'the patch no longer applies (the source changed since): {r.stderr.strip()}')
+    run(['ninja', f'build/GKREB2/src/{unit}.o'])
+    after = rawdiff(unit, args.func)
+    if after is None or before is None or after >= before:
+        git('checkout', '--', 'src', 'include', check=False)
+        sys.exit(f'rawdiff {before} -> {after}: no longer an improvement; nothing landed')
+    run([sys.executable, 'tools/update_match_note.py', args.func])
+    if run(['ninja']).returncode or run(['ninja', 'build/GKREB2/ok']).returncode:
+        git('checkout', '--', 'src', 'include', check=False)
+        sys.exit('the full build or the main.dol check failed; nothing landed')
+    run([sys.executable, 'tools/sync_match_percentages.py', '--apply'])
+    os.remove(patch)
+    commit_and_push(['src', 'include', os.path.relpath(patch, ROOT)],
+                    f'{args.func}: rawdiff {before} -> {after} (reviewed autorun patch)\n', True)
+    print(f'landed {args.func}: rawdiff {before} -> {after}')
+
+
+def cmd_reject(args):
+    patch = os.path.join(REVIEW_DIR, args.func + '.patch')
+    os.remove(patch)
+    commit_and_push([os.path.relpath(patch, ROOT)], f'Autorun: reject the {args.func} review patch\n', True)
+
+
 def cmd_status(args):
     state = load_state()
     for func, s in sorted(state.items(), key=lambda kv: kv[1].get('at', '')):
@@ -529,6 +572,8 @@ def main():
     r.add_argument('--iterations', type=int, default=20000)
     r.add_argument('--stall', type=int, default=1800, help='seconds without a new output before a run stops')
     r.add_argument('--no-push', dest='push', action='store_false', help='commit locally only')
+    r.add_argument('--shard', help='K/N: take every Nth queue entry starting at the Kth, to split one queue '
+                   'between N machines')
     r.add_argument('--reuse-outputs', action='store_true',
                    help='judge the outputs already in tools/permuter_work/<Func> instead of running again')
     r.add_argument('--dry-run', action='store_true',
@@ -537,10 +582,15 @@ def main():
     p.add_argument('--out', required=True)
     p.add_argument('--prefix', default='game/', help='only units whose name starts with this')
     p.add_argument('functions', nargs='*', help='only these functions (default: every non-matching one)')
+    a = sub.add_parser('accept', help='land a review patch')
+    a.add_argument('func')
+    a = sub.add_parser('reject', help='delete a review patch')
+    a.add_argument('func')
     sub.add_parser('status')
     sub.add_parser('list-review')
     args = ap.parse_args()
-    {'run': cmd_run, 'prepare': cmd_prepare, 'status': cmd_status, 'list-review': cmd_list_review}[args.cmd](args)
+    {'run': cmd_run, 'prepare': cmd_prepare, 'accept': cmd_accept, 'reject': cmd_reject, 'status': cmd_status,
+     'list-review': cmd_list_review}[args.cmd](args)
 
 
 if __name__ == '__main__':
