@@ -163,14 +163,14 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
         MsfFile *blob = LoadDvdAssetEntry(msfPath, &size);
 
         if (blob != NULL) {
-            s32 off1 = blob->modelOffset;
-            s32 off2 = blob->skeletonOffset;
+            s32 modelOffset = blob->modelOffset;
+            s32 skeletonOffset = blob->skeletonOffset;
 
-            link = InsertRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, key, (u8 *) blob + off1, off2 - off1, &vecA, &vecB);
+            link = InsertRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, key, (u8 *) blob + modelOffset, skeletonOffset - modelOffset, &vecA, &vecB);
             if (link != NULL) {
                 s32 off2b = blob->skeletonOffset;
-                s32 off3 = blob->endOffset;
-                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, (u8 *) blob + off2b, off3 - off2b, link->skeletonData);
+                s32 endOffset = blob->endOffset;
+                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, (u8 *) blob + off2b, endOffset - off2b, link->skeletonData);
                 *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
             }
 

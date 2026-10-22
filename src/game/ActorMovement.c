@@ -1471,9 +1471,9 @@ finish_hit_reaction:
                     PlaySfxAtPositionB(0x159, &hitNode->pos, 100.0f);
                     EatFly(hitNode);
                     {
-                        u16 count4 = g_currentSaveSlot->fliesEaten;
-                        if (count4 < 0x32U) {
-                            g_currentSaveSlot->fliesEaten = (count4 + 1);
+                        u16 flies = g_currentSaveSlot->fliesEaten;
+                        if (flies < 0x32U) {
+                            g_currentSaveSlot->fliesEaten = (flies + 1);
                             if (g_currentSaveSlot->fliesEaten >= 0x32U) {
                                 UnlockBottleCap(0x12);
                             }
@@ -1495,23 +1495,23 @@ finish_hit_reaction:
 
                 if (hitNode != NULL) {
                     if (hitNode != obj->supportNode && (hitNode->flags & 0x100)) {
-                        MotionSweep *track3 = obj->sweep;
-                        u16 cursor3 = track3->pathCursor;
-                        u16 count3 = track3->pathCount;
-                        IndexedElementArray *path = track3->path;
-                        s32 idx = cursor3 + 0x18;
-                        void *candidate2;
+                        MotionSweep *track = obj->sweep;
+                        u16 cursor = track->pathCursor;
+                        u16 count = track->pathCount;
+                        IndexedElementArray *path = track->path;
+                        s32 idx = cursor + 0x18;
+                        void *candidate;
                         s32 probeResult;
 
-                        if (idx >= (s32) count3) {
-                            idx = count3 - 1;
+                        if (idx >= (s32) count) {
+                            idx = count - 1;
                         }
-                        candidate2 = GetIndexedElement(path, idx);
+                        candidate = GetIndexedElement(path, idx);
 
                         EnsureProbeOffset(actor, obj);
                         {
                             Vec probeOut, probePos;
-                            AddVec(&probePos, &obj->probeOffset, (Vec *) candidate2);
+                            AddVec(&probePos, &obj->probeOffset, (Vec *) candidate);
                             probeResult = TestVerticalProbeVsActor(hitNode, actor, &probePos, &probeOut, 1.0f) != 0;
                         }
 
@@ -1743,12 +1743,12 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                         }
 
                         if (probeResult != 0) {
-                            f32 dot2 = DotVec(&g_unitAxes[1], &actor->rot[2]);
-                            if (dot2 > 0.9f) {
+                            f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
+                            if (dot > 0.9f) {
                                 actor->rot[2].x = -actor->rot[1].x;
                                 actor->rot[2].y = -actor->rot[1].y;
                                 actor->rot[2].z = -actor->rot[1].z;
-                            } else if (dot2 < -0.9f) {
+                            } else if (dot < -0.9f) {
                                 actor->rot[2] = actor->rot[1];
                             }
                             actor->rot[1] = g_unitAxes[1];
@@ -1817,12 +1817,12 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             }
             /* fallthrough */
             case 1: {
-                f32 dot3 = DotVec(&g_unitAxes[1], &actor->rot[2]);
-                if (dot3 > 0.9f) {
+                f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
+                if (dot > 0.9f) {
                     actor->rot[2].x = -actor->rot[1].x;
                     actor->rot[2].y = -actor->rot[1].y;
                     actor->rot[2].z = -actor->rot[1].z;
-                } else if (dot3 < -0.9f) {
+                } else if (dot < -0.9f) {
                     actor->rot[2] = actor->rot[1];
                 }
                 actor->rot[1] = g_unitAxes[1];
@@ -1955,9 +1955,9 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             }
 
             {
-                s32 flags3 = extra->flags;
-                if (!(flags3 & 0x10)) {
-                    extra->flags = flags3 | 0x10;
+                s32 flags = extra->flags;
+                if (!(flags & 0x10)) {
+                    extra->flags = flags | 0x10;
                     PlaySfxAtPositionB((extra->modelKind == 7) ? 0x149 : 0x148, &actor->pos, 100.0f);
                 }
             }
@@ -2039,16 +2039,16 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     StartSparkleGlow(actor, 0.2f);
                 }
             } else {
-                u16 flags114 = extra->markerSfx;
-                s32 sel2 = flags114 & 0xFF00;
+                u16 markerSfx = extra->markerSfx;
+                s32 surface = markerSfx & 0xFF00;
 
-                if (sel2 == 0x500) {
+                if (surface == 0x500) {
                     ProjectToPlaneVec(&extra->moveVelocity, &extra->velocity, &g_scene->octree->cachedPlane.normal);
                     extra->moveAccel.x = 0.0f;
                     extra->moveAccel.y = 0.0f;
                     extra->walkRequest = 0.0f;
                     SetMovementPose(actor, 0x1B);
-                } else if (sel2 == 0x300 || sel2 == 0x700 || sel2 == 0x400 || (s8) (u8) flags114 < 0) {
+                } else if (surface == 0x300 || surface == 0x700 || surface == 0x400 || (s8) (u8) markerSfx < 0) {
                     s32 evt;
 
                     /* keep half the stored velocity's component along the facing */
@@ -2057,13 +2057,13 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     extra->moveAccel.x = 0.0f;
                     extra->moveAccel.y = 0.0f;
                     extra->walkRequest = 0.0f;
-                    if (sel2 == 0x300) {
+                    if (surface == 0x300) {
                         evt = 0x1A;
-                    } else if (sel2 == 0x700) {
+                    } else if (surface == 0x700) {
                         evt = 0x1D;
                     } else {
                         evt = 0x19;
-                        if (sel2 == 0x400) {
+                        if (surface == 0x400) {
                             evt = 0x1C;
                         }
                     }
@@ -2072,7 +2072,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     AbandonGroundMovement(actor, extra);
                 }
 
-                if (sel2 == 0x200 || sel2 == 0x800) {
+                if (surface == 0x200 || surface == 0x800) {
                     if (extra->pose == 0x19) {
                         StartSparkleGlowAt(&actor->pos, actor, 9999.9f);
                     } else {
