@@ -17,6 +17,7 @@
 #include "game/PlayUISound.h"
 #include "game/StartTimingCountdown.h"
 #include "game/ClearTimingCountdown.h"
+#include "game/macros.h"
 
 TimingCountdown g_timingCountdown;
 
@@ -130,9 +131,7 @@ s32 GetTimingPressError(s32 unused) {
     a = ptr->markTicks;
     result = 0x7fff;
     diff = ptr->refTicks - a;
-    if (diff < 0) {
-        diff = -diff;
-    }
+    diff = ABS(diff);
     if (diff <= 0x7fff) {
         result = diff;
     }

@@ -52,6 +52,7 @@
 #include "game/GetSceneTextureId.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ActorSlots.h"
+#include "game/macros.h"
 
 static f32 DecayRelease(f32 t, f32 dt);
 
@@ -92,11 +93,11 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
     f32 y;
 
     d = x - centerX;
-    d = (d < 0.0f) ? -d : d;
+    d = ABS(d);
     z = pos->z;
     dx = (10.0f / 3.0f) * d;
     d = z - centerZ;
-    d = (d < 0.0f) ? -d : d;
+    d = ABS(d);
     y = pos->y;
     dz = (10.0f / 3.0f) * d;
     outside = 0;

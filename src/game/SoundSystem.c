@@ -13,6 +13,7 @@
 #include "game/SongBank.h"
 #include "game/MusicStreamState.h"
 #include "dolphin/ai/InitAudioDmaQueue.h"
+#include "game/macros.h"
 
 SoundBankState g_songBankState;
 MusicStreamState g_musicStreamState;
@@ -402,7 +403,7 @@ void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
         base->step = 0;
     } else {
         s32 delta = (targetVolume << 8) - base->current;
-        s32 absDelta = (delta < 0) ? -delta : delta;
+        s32 absDelta = ABS(delta);
 
         base->step = (absDelta + frames - 1) / frames;
     }
