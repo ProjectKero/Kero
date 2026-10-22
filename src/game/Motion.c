@@ -587,7 +587,7 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
         prim = &shape->firstPrimitive;
         vertices = (u8 *)prim->vertices;
         uvs = (s16(*)[2]) (vertices + prim->vertexCount * 0x14);
-        SetGQR6((10 << 24) | (0x0007 << 16) | (10 << 8) | 0x0007);
+        SetGQR6(PSVEC_GQR_S16(10));
         stream = (u16 *) ((u8 *) uvs + prim->uvCount * 4);
         triangleCount = stream[0];
         quadCount = stream[1];

@@ -175,11 +175,13 @@ void TickChomp(Scene *scene, Actor *actor) {
                 return;
             }
             player = g_levelData->player;
-            if ((player != 0) && (!(g_levelData->flags & (0x20 | 0x800)))) {
+            if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 f32 dx = actor->pos.x - player->pos.x;
                 f32 dz = actor->pos.z - player->pos.z;
 
-                if (((((dz * dz) + (dx * dx)) <= (g_chompGrabRadius * g_chompGrabRadius)) && (player->pos.y < (1.4f + (2.0f + extra->home.y)))) && (!(((CarriedExtraData *) player->extraData)->flags & 0x80))) {
+                if (dz * dz + dx * dx <= g_chompGrabRadius * g_chompGrabRadius
+                    && player->pos.y < 1.4f + (2.0f + extra->home.y)
+                    && !(((CarriedExtraData *) player->extraData)->flags & 0x80)) {
                     s32 i;
 
                     extra->carried = player;
@@ -188,7 +190,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     player->pos = extra->owner->pos;
                     extra->flags |= 1;
                     extra->timer = 0.0f;
-                    if (actor->flags & 0x00800000) {
+                    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                         StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
                     }
                     ResetMotionPlayback(extra->child);
@@ -236,7 +238,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             s32 i;
             extra->timer += scene->frameDt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[2]) {
-                if (actor->flags & 0x00800000) {
+                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
                 }
                 ResetStepTracker(&g_timedEventPhaseLog);
@@ -278,10 +280,10 @@ void TickChomp(Scene *scene, Actor *actor) {
                 RotatePoint(&launchDir, &launchDir, yawMtx.m);
                 part->anchor = launchDir;
                 ResetWalkerForLaunch(extra->carried, 0, speed, -0.7853982f);
-                extra->carried = 0;
+                extra->carried = NULL;
                 extra->flags &= ~1;
                 PlaySfxAtPositionB(0xF7, &actor->pos, 100.0f);
-                if (actor->flags & 0x00800000) {
+                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
                     return;
                 }

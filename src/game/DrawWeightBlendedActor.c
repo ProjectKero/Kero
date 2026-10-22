@@ -77,7 +77,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
         break;
     }
 
-    if ((node->callback == 0) || node->callback(node, item)) {
+    if (node->callback == NULL || node->callback(node, item)) {
         switch (slot->texMode) {
         case 1:
             g_renderState.unk6EB |= 1;

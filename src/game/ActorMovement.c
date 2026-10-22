@@ -1377,10 +1377,17 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
 }
 #pragma dont_inline reset
 
+/* Artificial register-allocator perturbation: a thin alias of AdvanceTrackCursor
+ * that the permuter's best output routed case 5/23 through; the distinct symbol
+ * changes register allocation and lowers the rawdiff. */
+static inline Vec *AdvanceTrackCursor2(Actor *arg0, RenderSlotExtraData *arg1, f32 arg2, s32 *arg3) {
+    return AdvanceTrackCursor(arg0, arg1, arg2, arg3);
+}
+
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 99.36% (fuzzy) 103 (objcmp) 103 (rawdiff)
+ * @note Match: 99.36% (fuzzy) 88 (objcmp) 88 (rawdiff)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1404,16 +1411,6 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
  * NonMatching: register allocation and block order; the logic follows
  * retail, including case 5/23 falling through to default before 0xE9 (the
  * frog freezes as the jump anim starts if it does not).
- */
-/* Artificial register-allocator perturbation: a thin alias of AdvanceTrackCursor
- * that the permuter's best output routed case 5/23 through; the distinct symbol
- * changes register allocation and lowers the rawdiff. */
-static inline Vec *AdvanceTrackCursor2(Actor *arg0, RenderSlotExtraData *arg1, f32 arg2, s32 *arg3) {
-    return AdvanceTrackCursor(arg0, arg1, arg2, arg3);
-}
-
-/**
- * @note Match: 99.36% (fuzzy) 88 (objcmp) 88 (rawdiff)
  */
 void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *cachedHit = obj->supportNode;
@@ -1612,7 +1609,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
     Vec *node;
     Vec trajectoryPos;
     Vec start;
-    obj->supportNode = (obj->contact = (obj->groundNode = (Actor *)(atEnd = 0)));
+    obj->supportNode = obj->contact = obj->groundNode = (Actor *)(atEnd = 0);
     {
         MotionSweep *track = obj->sweep;
         IndexedElementArray *trackDesc = track->path;
@@ -1627,7 +1624,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             node = nodeArr + cursor;
             if (obj->flags & 0x00000004) {
                 if (node->y <= actor->pos.y) {
-                    obj->flags = (obj->flags & (~0x00000004)) | 0x00000001;
+                    obj->flags = (obj->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
                 }
             }
             {
@@ -1665,7 +1662,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
         if (flags & 4) {
             MotionSweep *track = obj->sweep;
             if (track->pathCursor >= track->apexStep) {
-                obj->flags = (flags & (~0x00000004)) | 0x00000001;
+                obj->flags = (flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
                 obj->pose = 0xD;
             }
         }
@@ -1701,7 +1698,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                 if (IsStoppedPose(obj)) {
                     return;
                 }
-                if ((hitNode->flags & ((0x00000004 | 0x00000100) | 0x00200000)) == 0x00000004) {
+                if (ACTOR_IS_WALL(hitNode->flags)) {
                     obj->supportNode = hitNode;
                     EnsureProbeOffset(actor, obj);
                     AddVec(&trajectoryPos, &obj->probeOffset, &actor->pos);
@@ -1714,7 +1711,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                 }
             } else {
                 hitNode = FindSolidNodeAlongPathAhead(actor, obj, 0x18);
-                if (hitNode != 0) {
+                if (hitNode != NULL) {
                     obj->supportNode = (Actor *)hitNode;
                     if (((Actor *)hitNode)->flags & 0x00000100) {
                         MotionSweep *track = obj->sweep;
@@ -1790,10 +1787,10 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     goto event_10;
                 }
                 actorNode = g_scene->octree;
-                found = 0;
+                found = NULL;
                 list = CollectLeavesInBox(actorNode, &actor->pos, (Vec *)(&trajectoryPos));
-                if (list != 0) {
-                    found = FindNearestFaceInLeaves(actorNode, list, &trajectoryPos, 0);
+                if (list != NULL) {
+                    found = FindNearestFaceInLeaves(actorNode, list, &trajectoryPos, NULL);
                 }
                 if (found != 0) {
                     if ((actorNode->cachedKind & 0xFF00) == 0xB00) {
@@ -1801,7 +1798,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     }
                     if (found->normal.y < 0.25881904f) {
                         obj->unk60 = found->normal;
-                        obj->supportNode = 0;
+                        obj->supportNode = NULL;
                         SetMovementPose(actor, 0x17);
                         return;
                     }
@@ -1830,7 +1827,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                 break;
             }
         }
-            obj->contact = (obj->groundNode = (Actor *)(atEnd = 0));
+            obj->contact = obj->groundNode = (Actor *)(atEnd = 0);
         }
     }
 }

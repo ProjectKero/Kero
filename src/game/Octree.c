@@ -951,14 +951,14 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     }
     node->slotMask = slotMask;
     if (vertexCount > 0xFF) {
-        return 0;
+        return FALSE;
     }
-    node->min.x = 3.4028235e+38f;
-    node->min.y = 3.4028235e+38f;
-    node->min.z = 3.4028235e+38f;
-    node->max.x = -3.4028235e+38f;
-    node->max.y = -3.4028235e+38f;
-    node->max.z = -3.4028235e+38f;
+    node->min.x = FLT_MAX;
+    node->min.y = FLT_MAX;
+    node->min.z = FLT_MAX;
+    node->max.x = -FLT_MAX;
+    node->max.y = -FLT_MAX;
+    node->max.z = -FLT_MAX;
     node->vertices = (OctreeVertex *) root->vertexPool->count;
     leaf = node;
     vertices = GetIndexedElementData(root->buildVertices);
@@ -1200,7 +1200,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
     BOOL needFlush;
     u64 bit;
     u64 slotMask;
-    long long new_var;
+    long long six;
     s32 i;
 
     if (root->node.slotMask != 0) {
@@ -1224,9 +1224,9 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
         if (root->node.children[5] != NULL) {
             slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[5], &leaves);
         }
-        new_var = 6;
-        if (root->node.children[new_var] != NULL) {
-            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[new_var], &leaves);
+        six = 6;
+        if (root->node.children[six] != NULL) {
+            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[six], &leaves);
         }
         if (root->node.children[7] != NULL) {
             slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[7], &leaves);
@@ -1273,7 +1273,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
                 }
             }
             for (i = 0; i < root->decalCount; i++) {
-                if (ClassifyNodeWorldAabbCorners(view, root->decals[i].node, new_var, view->planes) != -1) {
+                if (ClassifyNodeWorldAabbCorners(view, root->decals[i].node, six, view->planes) != -1) {
                     DrawOctreeDecal(&root->decals[i]);
                 }
             }

@@ -1773,8 +1773,8 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
                 s32 column = turn - 4;
                 rect.uv.v0 = 0x1492;
                 rect.uv.v1 = 0x2924;
-                rect.uv.u0 = (column << 0x14) / 256;
-                rect.uv.u1 = (((column << 6) + 0x40) << 0xE) / 256;
+                rect.uv.u0 = DIGIT_CELL_U0(column);
+                rect.uv.u1 = DIGIT_CELL_U1(column);
             }
         }
         DrawColoredFloatUvRectQuad(&rect, color, 1.0f);

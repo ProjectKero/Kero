@@ -400,7 +400,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     f32 minFall;
     f32 height;
 
-    if (sweep->path != 0) {
+    if (sweep->path != NULL) {
         sweep->path->count = 0;
     }
     cur = sweep->origin;
@@ -421,7 +421,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     if (useExtraAccel) {
         s32 mode;
 
-        if (g_levelData->flags & 0x08000000) {
+        if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
             mode = -1;
         } else {
             mode = g_levelData->activeItem;
@@ -441,13 +441,13 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     plane = &world->cachedPlane;
     minFall = -40.0f;
     step = 0;
-    sweep->touchedNodes = 0;
+    sweep->touchedNodes = NULL;
     zero = 0.0f;
     sweep->contactCount = 0;
     sweep->landed = 0;
     sweep->pathCount = 0;
     for (;; step++, prev = cur, cur = next) {
-        if (sweep->path != 0) {
+        if (sweep->path != NULL) {
             Vec *slot;
 
             if (step < (s32) sweep->path->count) {
@@ -455,7 +455,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
             } else {
                 slot = PushIndexedElement(sweep->path);
             }
-            if (slot != 0) {
+            if (slot != NULL) {
                 *slot = cur;
             }
         }
@@ -470,22 +470,22 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 
         if (!(next.y < world->node.min.y)) {
             leaf = CollectLeavesInBox(world, &prev, &next);
-            if (leaf == 0) {
+            if (leaf == NULL) {
                 continue;
             }
             if (!(FindClosestGroundPlane(world, leaf, &next, &floorHeight) && next.y <= floorHeight)) {
                 goto faces;
             }
-            if (sweep->path != 0) {
+            if (sweep->path != NULL) {
                 s8 crossed = 0;
                 s32 j;
 
                 for (j = 0; (j - 1) < (step - 1) && j < 4; j++) {
                     Vec *point = GetIndexedElement(sweep->path, step - j);
 
-                    if (point != 0) {
+                    if (point != NULL) {
                         SubVec(&delta, &next, point);
-                        if (SegmentHitsPlane(plane, point, &delta, 0)) {
+                        if (SegmentHitsPlane(plane, point, &delta, NULL)) {
                             crossed = 1;
                             break;
                         }
@@ -506,7 +506,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
         } else {
             *landing = cur;
         }
-        if (sweep->path != 0) {
+        if (sweep->path != NULL) {
             Vec *slot;
 
             if (step + 1 < (s32) sweep->path->count) {
@@ -514,11 +514,11 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
             } else {
                 slot = PushIndexedElement(sweep->path);
             }
-            if (slot != 0) {
+            if (slot != NULL) {
                 *slot = *landing;
             }
         }
-        if (sweep->path != 0) {
+        if (sweep->path != NULL) {
             sweep->pathCount = sweep->path->count;
         }
         return 1;
@@ -527,7 +527,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
             sweep->landingNormal = plane->normal;
             sweep->landed = 1;
             *landing = hitPoint;
-            if (sweep->path != 0) {
+            if (sweep->path != NULL) {
                 Vec *slot;
 
                 if (step + 1 < (s32) sweep->path->count) {
@@ -535,11 +535,11 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
                 } else {
                     slot = PushIndexedElement(sweep->path);
                 }
-                if (slot != 0) {
+                if (slot != NULL) {
                     *slot = *landing;
                 }
             }
-            if (sweep->path != 0) {
+            if (sweep->path != NULL) {
                 sweep->pathCount = sweep->path->count;
             }
             return 1;

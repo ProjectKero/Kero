@@ -561,22 +561,22 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     case 6:
         extra->timer += scene->frameDt;
         if (extra->flags & 4) {
-            if (extra->spare != 0) {
+            if (extra->spare != NULL) {
                 StartHitReaction(extra->spare, extra->held);
             }
             extra->flags &= ~4;
         }
-        if (((BombExtraData *)extra->spare->extraData)->target == 0) {
+        if (((BombExtraData *)extra->spare->extraData)->target == NULL) {
             if (extra->center->flags & 0x800000) {
                 StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 3);
             }
             if (extra->center->flags & 0x800000) {
                 StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 5);
             }
-            if (extra->spare != 0) {
+            if (extra->spare != NULL) {
                 RestoreActorScaleAndFlags(extra->spare);
             }
-            extra->held = 0;
+            extra->held = NULL;
             extra->unkDA = 1;
         }
         break;
@@ -593,7 +593,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             extra->angle = (scene->frameDt * (g_bubbleTowerParams[0] * EvaluateEasingCurve(3, extra->timer, 1.0f))) + extra->angle;
             TurnBubbleTower(extra, extra->angle);
             held = GetHeldActor(extra);
-            if (held != 0) {
+            if (held != NULL) {
                 PlainMtx44 base;
                 PlainMtx44 turn;
                 PlainMtx44 shift;
@@ -611,13 +611,13 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
                 ConcatMtx44(orbit.m, orbit.m, base.m);
                 TransformPoint(&held->pos, &held->pos, orbit.m);
                 RotateVectors(orbit.m, &held->rot[0], &held->rot[0], 3);
-                held->flags |= 0x08000000;
+                held->flags |= ACTOR_FLAG_ROTATED;
             }
         }
         break;
 
     case 7:
-        if (g_levelData->player == 0) {
+        if (g_levelData->player == NULL) {
             extra->unkDA = 1;
         } else {
             extra->angle = (g_bubbleTowerParams[0] * scene->frameDt) + extra->angle;
@@ -681,7 +681,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     if (moverExtra->flags & 0x80) {
         return 0;
     }
-    if (g_levelData->flags & (0x20 | 0x800)) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
     if ((ring->unkDA == 0) || (ring->unkDA == 2)) {
@@ -723,11 +723,11 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             }
             if (!hit) {
                 ring->delay = 0.0f;
-                moverExtra->supportNode = 0;
+                moverExtra->supportNode = NULL;
                 ring->top->flags &= ~0x100;
                 return 0;
             }
-            if (center->flags & 0x00800000) {
+            if (center->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, center->eventIndex, center, 1);
             }
             ring->flags |= 1;
