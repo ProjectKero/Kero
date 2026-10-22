@@ -1657,11 +1657,7 @@ s32 AwardRandomBonus(void) {
                 }
                 value = g_levelTransitionParams.time[j];
                 digit = g_resultsScreenContext->bonusDigits[j];
-                do {
-                    *digit++ = value % 10;
-                    value /= 10;
-                } while (value > 0);
-                *digit = 0xFF;
+                WriteScoreDigits(digit, value);
                 return (j << 16) + category;
             }
         }

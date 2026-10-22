@@ -490,9 +490,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
     } else {
         RewindActorSnapshot(mover, 10);
         extra->flags |= 4;
-        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 5);
-        }
+        FireUfoEvent(owner, 5);
         return FALSE;
     }
     if (extra->state == 0 && !(flags & 1)) {
@@ -510,9 +508,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
         SetMovementPose(mover, 8);
         extra->held = mover;
         part = extra->dome;
-        if (part->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, part->eventIndex, part, 6);
-        }
+        FireUfoEvent(part, 6);
         if (extra->idleSfx != NULL) {
             ReleaseActor(g_scene->actorPool, extra->idleSfx);
             extra->idleSfx = NULL;
