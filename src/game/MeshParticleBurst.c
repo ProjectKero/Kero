@@ -145,16 +145,12 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     groupsLeft = primitiveCount;
     group = extra->groups;
     prim = &shape->firstPrimitive;
-    {
-        /* The extents, position and basis: six Vecs in a row. */
-        Vec *dst = &burst->extentMin;
-        Vec *src = &source->extentMin;
-        int i;
-
-        for (i = 0; i < 6; i++) {
-            dst[i] = src[i];
-        }
-    }
+    burst->extentMin = source->extentMin;
+    burst->extentMax = source->extentMax;
+    burst->pos = source->pos;
+    burst->rot[0] = source->rot[0];
+    burst->rot[1] = source->rot[1];
+    burst->rot[2] = source->rot[2];
     burst->flags |= 0x02000000;
     extra->shape = shape;
     extra->timer = 0.0f;
