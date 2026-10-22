@@ -268,6 +268,7 @@ SUSPECT = [
     (r'\{\s*\}', 'empty block'),
     (r'\bif\s*\(\s*1\s*\)', 'if (1)'),
     (r'\b([A-Za-z_][\w.\->\[\]]*)\s*=\s*\1\s*;', 'self-assignment'),
+    (r'(!?[A-Za-z_][\w.\->\[\]]*)\)*\s*(?:&&|\|\|)\s*\(*\1(?![\w.\[(]|->)', 'repeated condition'),
 ]
 
 
@@ -306,17 +307,17 @@ DECL_RE = re.compile(r'^\s*(?:(?:static|const|volatile|register|unsigned|signed|
 
 
 def suspects(old_text, new_text, helpers):
-    """What a person should look at in the final change: the lines of
-    `new_text` that `old_text` lacks (after cleanup, so a flagged line that
-    cleanup deleted does not count)."""
+    """What a person should look at in the final change. A pattern counts
+    when the new text has more matches of it than the old one (patterns may
+    span lines: an empty block is often `{` and `}` on two lines); comma
+    operators are looked for on the added lines."""
     found = ['new helper ' + h for h in helpers]
+    for pat, what in SUSPECT:
+        if len(re.findall(pat, new_text)) > len(re.findall(pat, old_text)) and what not in found:
+            found.append(what)
     added = [l[2:] for l in difflib.ndiff(old_text.splitlines(), new_text.splitlines()) if l.startswith('+ ')]
-    for line in added:
-        for pat, what in SUSPECT:
-            if re.search(pat, line) and what not in found:
-                found.append(what)
-        if has_comma_expression(line) and 'comma expression' not in found:
-            found.append('comma expression')
+    if any(has_comma_expression(line) for line in added):
+        found.append('comma expression')
     return found
 
 

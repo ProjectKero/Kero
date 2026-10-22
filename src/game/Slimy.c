@@ -83,9 +83,15 @@ static inline f32 PullBend(f32 height, f32 peak, f32 amount) {
 /* Writes `pos` bent along (pullX, pullZ) by PullBend. */
 static inline void WritePulledPosition(Vec *pos, f32 peak, f32 amount, f32 pullX, f32 pullZ) {
     f32 bend = PullBend(pos->y, peak, amount);
-    if (((!pos->x) && (!pos->x)) && (!pos->x)) {
-}
-    GXPosition3f32((pullX * bend) + pos->x, pos->y, (pullZ * bend) + pos->z);
+
+    /* Artificial register-allocator perturbation (found by the permuter): an
+     * empty test with no basis in retail source. It makes this helper bigger,
+     * which changes how DrawPulledShapePrimitive's registers are colored
+     * (rawdiff 436 -> 274); a single test, temporaries and other forms of the
+     * write do not. */
+    if (!pos->x && !pos->x && !pos->x) {
+    }
+    GXPosition3f32(pullX * bend + pos->x, pos->y, pullZ * bend + pos->z);
 }
 
 /* Writes `pos` sunk into the dent around (centerX, centerZ): `depth` at its
