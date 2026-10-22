@@ -1181,23 +1181,13 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
 /**
  * @note Address: 0x800A7970
  * @note Size: 0x388
- * @note Match: 99.71% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the static scene mesh under `root`: collects the render nodes in
  * view, then for each draw slot any of them uses binds the slot's texture,
  * sets up the vertex format (vertex colors when the bound draw list takes
  * them, one texture coordinate set per texgen) and draws every collected
  * node's faces of that slot. Then draws the decals whose node is in view.
- *
- * NonMatching: register numbering only: the `bit` constants and the texgen
- * loop counter rotate among r18-r22.
- *
- * Tried without gain: two ties. The slot loop's `bit` pair and `slot`
- * (retail r20/r21 and r22, ours r21/r22 and r20): every declaration order
- * tried is 32 except `i` first (26). The texgen loops' `i` versus
- * `newTexGenCount` (retail r19/r18): a helper for those loops (26), one
- * that also reads and returns the count (58), the decal loop as a helper
- * (33-39).
  */
 void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
     OctreeNode *leaves;
@@ -1206,7 +1196,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
     BOOL needFlush;
     u64 bit;
     u64 slotMask;
-    s64 six;
+    s32 newTexGenCount;
     s32 i;
 
     if (root->node.slotMask != 0) {
@@ -1230,11 +1220,8 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
         if (root->node.children[5] != NULL) {
             slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[5], &leaves);
         }
-        /* Artificial: indexing through a 64-bit local only changes register
-         * allocation. */
-        six = 6;
-        if (root->node.children[six] != NULL) {
-            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[six], &leaves);
+        if (root->node.children[6] != NULL) {
+            slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[6], &leaves);
         }
         if (root->node.children[7] != NULL) {
             slotMask |= CollectOctreeLeavesInFrustum(view, root->node.children[7], &leaves);
@@ -1247,7 +1234,6 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
             for (bit = 1, slot = 0; slot < 64 && slotMask != 0; slot++, bit <<= 1) {
                 if (slotMask & bit) {
                     s32 hasColor;
-                    s32 newTexGenCount;
                     OctreeNode *leaf;
 
                     BindTexture(root->slotTextureIds[slot]);
