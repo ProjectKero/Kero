@@ -525,7 +525,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     case 0:
         extra->angle = g_bubbleTowerParams[0] * scene->frameDt + extra->angle;
         if (extra->angle > 6.2831855f) {
-            extra->baseAngle = extra->angle = extra->angle - 6.2831855f;
+            extra->baseAngle = extra->angle -= 6.2831855f;
         }
         if (!(extra->top->flags & 0x100)) {
             extra->delay += scene->frameDt;
@@ -615,7 +615,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         } else {
             extra->angle = g_bubbleTowerParams[0] * scene->frameDt + extra->angle;
             if (extra->angle > 6.2831855f) {
-                extra->baseAngle = extra->angle = extra->angle - 6.2831855f;
+                extra->baseAngle = extra->angle -= 6.2831855f;
             }
             TurnBubbleTower(extra, extra->angle);
         }
