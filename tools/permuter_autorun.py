@@ -41,6 +41,10 @@ starts over when they hold nothing. `scavenge` does the same for every work
 dir in tools/permuter_work, whoever left it there, and lands or queues for
 review what it finds.
 
+Before `run` or `scavenge` starts, a preflight check makes sure this
+machine's compiler output matches everyone else's: main.dol must build
+byte-identical and every @note Match line must hold. Otherwise it stops.
+
 Progress is kept in build/permuter_autorun/state.json, so a restarted run
 picks up at the next unfinished function. Machines can share one queue with
 --shard K/N (machine K of N takes every Nth entry). Results are appended to
@@ -485,7 +489,23 @@ def judge(func, unit, work, before):
     return 'review', summary + '; needs review: ' + '; '.join(reasons)
 
 
+def preflight():
+    """Refuse to run on a machine whose compiler output differs from the
+    others: every measurement would be wrong. main.dol must build
+    byte-identical, and every function must compile to what its @note Match
+    line records."""
+    if run(['ninja']).returncode or run(['ninja', 'build/GKREB2/ok']).returncode:
+        sys.exit('preflight: the build or the main.dol check fails on this machine; not running')
+    out = run([sys.executable, 'tools/sync_match_percentages.py']).stdout
+    if 'No stale or missing @note Match claims found' not in out:
+        sys.exit('preflight: this machine compiles some functions differently from what their '
+                 '@note Match lines record, so its measurements cannot be trusted; not running.\n'
+                 + '\n'.join(out.strip().splitlines()[-15:]))
+
+
 def cmd_run(args):
+    if not args.dry_run:
+        preflight()
     state = load_state()
     queue = [l.split('#')[0].strip() for l in open(args.queue)]
     queue = [q for q in queue if q]
@@ -544,6 +564,8 @@ def record(func, status, detail, args, logname):
 def cmd_scavenge(args):
     """Judge the outputs that killed or abandoned runs left in
     tools/permuter_work, and land or queue for review what they found."""
+    if not args.dry_run:
+        preflight()
     dirs = sorted(glob.glob(os.path.join(ROOT, 'tools', 'permuter_work', '*', '')))
     if args.functions:
         dirs = [d for d in dirs if os.path.basename(os.path.dirname(d)) in args.functions]
