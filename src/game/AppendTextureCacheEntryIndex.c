@@ -4,11 +4,17 @@
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 
-/* Copies `desc` into the next binding in `cache`, giving its items room in
+/**
+ * @note Address: 0x8012D658
+ * @note Size: 0xEC
+ * @note Match: 100%
+ *
+ * Copies `desc` into the next binding in `cache`, giving its items room in
  * the shared record pool, and derives both colors' alpha from its
- * transparency. Returns the new DrawItemList, or NULL if the table is
- * full. */
-static inline DrawItemList *AppendBinding(TexBindingCache *cache, DrawItemListDesc *desc) {
+ * transparency. Returns the new DrawItemList, or NULL if the table is full
+ * (AppendTextureCacheEntryIndex returns its index instead).
+ */
+DrawItemList *AppendTextureCacheEntry(TexBindingCache *cache, DrawItemListDesc *desc) {
     DrawItemList *list = NULL;
     s32 count = cache->count;
     s32 capacity = cache->capacity;
@@ -39,17 +45,6 @@ static inline DrawItemList *AppendBinding(TexBindingCache *cache, DrawItemListDe
         }
     }
     return list;
-}
-
-/**
- * @note Address: 0x8012D658
- * @note Size: 0xEC
- * @note Match: 100%
- *
- * AppendTextureCacheEntryIndex returning the new DrawItemList itself.
- */
-DrawItemList *AppendTextureCacheEntry(TexBindingCache *cache, DrawItemListDesc *desc) {
-    return AppendBinding(cache, desc);
 }
 
 /**

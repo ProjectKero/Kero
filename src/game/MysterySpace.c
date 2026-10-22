@@ -262,20 +262,6 @@ s16 kBalloonStringUv[8] = {
     0x300, 0x000, 0x400, 0x000, 0x400, 0x400, 0x300, 0x400,
 };
 
-/* Puts `node` back to the orientation and position it saved and stops its turn. */
-static inline void RestoreSavedTransform(Actor *node) {
-    if (node != NULL) {
-        CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
-
-        node->rot[0] = state->savedBasis[0];
-        node->rot[1] = state->savedBasis[1];
-        node->rot[2] = state->savedBasis[2];
-        node->pos = state->savedPos;
-        state->elapsed = 0.0f;
-        state->mode = 0;
-    }
-}
-
 /**
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
@@ -455,7 +441,7 @@ void InitCraneArm(Actor *node) {
     state->savedBasis[1] = node->rot[1];
     state->savedBasis[2] = node->rot[2];
     state->savedPos = node->pos;
-    RestoreSavedTransform(node);
+    ResetCraneArm(node);
 }
 
 /**
@@ -467,7 +453,16 @@ void InitCraneArm(Actor *node) {
  * its turn (mode 0). Does nothing for NULL. StartCraneArm inlines it.
  */
 void ResetCraneArm(Actor *node) {
-    RestoreSavedTransform(node);
+    if (node != NULL) {
+        CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
+
+        node->rot[0] = state->savedBasis[0];
+        node->rot[1] = state->savedBasis[1];
+        node->rot[2] = state->savedBasis[2];
+        node->pos = state->savedPos;
+        state->elapsed = 0.0f;
+        state->mode = 0;
+    }
 }
 
 /**
@@ -482,7 +477,7 @@ void StartCraneArm(Actor *node) {
     if (node != NULL) {
         CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
 
-        RestoreSavedTransform(node);
+        ResetCraneArm(node);
         state->mode = 1;
         PlaySfxAtPositionB(0x10E, &node->pos, 20.0f);
     }

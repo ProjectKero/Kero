@@ -130,21 +130,6 @@ typedef struct ViewportWords {
 static void ApplyDepthBias(void);
 static void UpdateLightView(s32 index);
 
-/* Caches GXSetTexCoordGen2(slot, func, src, mtx) with no post-transform
- * (mode 0xFF), dirtying texGenDirtyMask only when a field changes. */
-static inline void SetTexCoordGenNoPostMtx(s32 slot, s32 func, s32 src, s32 mtx) {
-    RenderState *rs = &g_renderState;
-    TexCoordGenRecord *rec = &rs->texGens[slot];
-
-    if (rec->compCode != func || rec->shapeCode != src || rec->texGenMtx != mtx || rec->mode != 0xFF) {
-        rec->compCode = func;
-        rec->shapeCode = src;
-        rec->texGenMtx = mtx;
-        rec->mode = 0xFF;
-        rs->texGenDirtyMask |= 1 << slot;
-    }
-}
-
 /* Caches GXSetTexCoordGen2(slot, func, src, mtx, normalize, postMtx);
  * `mode` packs normalize into bit 7 above the post-transform matrix. */
 static inline void SetTexCoordGenPostMtx(s32 slot, s32 func, s32 src, s32 mtx, s32 normalize, s32 postMtx) {
@@ -157,30 +142,6 @@ static inline void SetTexCoordGenPostMtx(s32 slot, s32 func, s32 src, s32 mtx, s
         rec->texGenMtx = mtx;
         rec->mode = (postMtx | (normalize << 7));
         rs->texGenDirtyMask |= 1 << slot;
-    }
-}
-
-/* Caches GXSetNumTexGens(count). */
-static inline void UpdateTexCoordGenCount(s32 count) {
-    RenderState *rs = &g_renderState;
-
-    if (rs->numTexGens != count) {
-        rs->numTexGens = count;
-        rs->pendingRenderFlags |= RENDER_DIRTY_TEX_COORD_GEN;
-    }
-}
-
-/* Caches GXSetTevOrder(stage, texCoord, texMap, channel). */
-static inline void UpdateTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
-    RenderState *rs = &g_renderState;
-    TevStageRecord *rec = &rs->tevStages[stage];
-
-    if (rec->texCoord != texCoord || rec->texMap != texMap || rec->channel != channel) {
-        rec->texCoord = texCoord;
-        rec->texMap = texMap;
-        rec->channel = channel;
-        rs->tevStageDirtyMask |= 1 << stage;
-        rec->dirty |= 0x10;
     }
 }
 
@@ -1770,7 +1731,16 @@ void SetTevAlphaIn(s32 stage, s32 inA, s32 inB, s32 inC, s32 inD) {
  * thp/THPDraw.c (4x), and SetTexturedBlendState.
  */
 void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
-    UpdateTevOrder(stage, texCoord, texMap, channel);
+    RenderState *rs = &g_renderState;
+    TevStageRecord *rec = &rs->tevStages[stage];
+
+    if (rec->texCoord != texCoord || rec->texMap != texMap || rec->channel != channel) {
+        rec->texCoord = texCoord;
+        rec->texMap = texMap;
+        rec->channel = channel;
+        rs->tevStageDirtyMask |= 1 << stage;
+        rec->dirty |= 0x10;
+    }
 }
 
 /**
@@ -1828,7 +1798,16 @@ void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
  * 0/1) and SetTexturedBlendState.
  */
 void DisableTexCoordGen(s32 slot, s32 compCode, s32 shapeCode, s32 value) {
-    SetTexCoordGenNoPostMtx(slot, compCode, shapeCode, value);
+    RenderState *rs = &g_renderState;
+    TexCoordGenRecord *rec = &rs->texGens[slot];
+
+    if (rec->compCode != compCode || rec->shapeCode != shapeCode || rec->texGenMtx != value || rec->mode != 0xFF) {
+        rec->compCode = compCode;
+        rec->shapeCode = shapeCode;
+        rec->texGenMtx = value;
+        rec->mode = 0xFF;
+        rs->texGenDirtyMask |= 1 << slot;
+    }
 }
 
 /**
@@ -1860,7 +1839,12 @@ void SetTexCoordGenMtx(s32 slot, s32 mtx) {
  * thp/THPDraw.c, and SetTexturedBlendState.
  */
 void SetTexCoordGenCount(s32 count) {
-    UpdateTexCoordGenCount(count);
+    RenderState *rs = &g_renderState;
+
+    if (rs->numTexGens != count) {
+        rs->numTexGens = count;
+        rs->pendingRenderFlags |= RENDER_DIRTY_TEX_COORD_GEN;
+    }
 }
 
 /**
@@ -2251,7 +2235,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
         if (rs->unk6EB & bit) {
             rs->unk6EB &= ~bit;
         }
-        SetTexCoordGenNoPostMtx(texSlot, GX_TG_MTX3x4, GX_TG_TEX0 + loNibble, GX_IDENTITY);
+        DisableTexCoordGen(texSlot, GX_TG_MTX3x4, GX_TG_TEX0 + loNibble, GX_IDENTITY);
         break;
     }
     case 0x30:
@@ -2317,7 +2301,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
  * indirect-texture item: it sets up an indirect stage for the TEV stage the
  * next item uses. Texture maps past the last used slot are unbound.
  *
- * The cached-setter inlines above (UpdateTevOrder, UpdateTevIndirect, ...)
+ * The cached setters above (SetTevOrder, UpdateTevIndirect, ...)
  * are inlined here; their int params give the signed compares.
  * The chained zero assignments (`rs->indStageMask = itemIndex = maxTexSlot = 0`,
  * `indStage = regMatChans = 0`, `stage = itemIndex`) hide the loop's start
@@ -2405,12 +2389,12 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     if (list->itemCount == 0) {
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
         SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
-        UpdateTexCoordGenCount(0);
+        SetTexCoordGenCount(0);
         rs->texObjs[0] = NULL;
         SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 3);
         SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3);
         SetTevDirect(0);
-        UpdateTevOrder(0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+        SetTevOrder(0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
         if (!(list->unk1C & 0x1800)) {
             regMatChans |= 1;
         }
@@ -2501,16 +2485,16 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
             if (item->unk8 >= 0) {
                 s32 usedSlot = BindDrawItemTexture(rs, itemIndex, item, texSlot, list);
 
-                UpdateTevOrder(stage, texSlot, texSlot, channel);
+                SetTevOrder(stage, texSlot, texSlot, channel);
                 if (maxTexSlot < usedSlot) {
                     maxTexSlot = usedSlot;
                 }
                 texSlot++;
             } else {
-                UpdateTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, channel);
+                SetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, channel);
             }
         }
-        UpdateTexCoordGenCount(texSlot);
+        SetTexCoordGenCount(texSlot);
         rs->drawListNumTexGens = maxTexSlot + 1;
     }
     if (stage < 0x10) {
@@ -2528,7 +2512,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
             if (pendingTexMtx & bit) {
                 SetChannelMtx(slot + 6, g_texIdentityMtx);
                 SetChannelMtx(slot + 0x10, g_texIdentityMtx);
-                SetTexCoordGenNoPostMtx(slot, GX_TG_MTX3x4, GX_TG_TEX0, GX_IDENTITY);
+                DisableTexCoordGen(slot, GX_TG_MTX3x4, GX_TG_TEX0, GX_IDENTITY);
                 pendingTexMtx &= ~bit;
             }
         }

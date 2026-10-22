@@ -94,23 +94,6 @@ static inline void DrawBoxMeshQuad(f32 x, f32 y0, f32 y1, f32 z, f32 width, cons
     GXTexCoord2s16(u, v + dv);
 }
 
-/* Starts a new line of `record`'s glyph grid at its indent column,
- * scrolling the grid up a row once the cursor runs off the bottom. */
-static inline void StartNewTextLine(WidgetRecord *record) {
-    u8 row;
-
-    record->col = record->indentCol;
-    record->lineWidth = record->indentCol * record->measureCellWidth;
-    row = record->row + 1;
-    record->row = row;
-    if (row >= record->rows) {
-        record->row = record->rows - 1;
-        memcpy(record->glyphs, record->glyphs + record->cols, record->cols * (record->rows - 1) * 4);
-        memset(record->glyphs + (record->rows - 1) * record->cols, 0, record->cols * 4);
-    }
-    record->flags &= ~0x200;
-}
-
 /* Continues reading `savedText` once the substituted `text` ends. */
 static inline BOOL ResumeSavedText(WidgetRecord *record) {
     if (record->savedText != NULL) {
@@ -191,21 +174,6 @@ static inline BOOL InsertFormatArg(WidgetRecord *record) {
         return TRUE;
     }
     return FALSE;
-}
-
-/* Frees `record`'s buffers and returns its slot to the manager. */
-static inline void ReleaseWidgetRecord(WidgetRecord *record) {
-    g_widgetRecordManager->activeMask &= ~(1 << record->slotIndex);
-    if (record->glyphs != NULL) {
-        Z_Free(record->glyphs);
-        record->glyphs = NULL;
-    }
-    if (record->buffer2 != NULL) {
-        if (record->flags2 & 1) {
-            Z_Free(record->buffer2);
-        }
-        record->buffer2 = NULL;
-    }
 }
 
 /* Scales `m` by `scale` in x and y about the point (x, y). */
@@ -417,7 +385,7 @@ void FreeAllWidgetRecords(void) {
 
         while (mgr->activeMask != 0) {
             if (mgr->activeMask & (1 << i)) {
-                ReleaseWidgetRecord(&mgr->records[i]);
+                FreeRecordHeapBuffers(&mgr->records[i]);
             }
             i++;
         }
@@ -523,10 +491,20 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
  * @note Size: 0x80
  * @note Match: 100%
  *
- * Releases one record (ReleaseWidgetRecord).
+ * Frees `record`'s buffers and returns its slot to the manager.
  */
 void FreeRecordHeapBuffers(WidgetRecord *record) {
-    ReleaseWidgetRecord(record);
+    g_widgetRecordManager->activeMask &= ~(1 << record->slotIndex);
+    if (record->glyphs != NULL) {
+        Z_Free(record->glyphs);
+        record->glyphs = NULL;
+    }
+    if (record->buffer2 != NULL) {
+        if (record->flags2 & 1) {
+            Z_Free(record->buffer2);
+        }
+        record->buffer2 = NULL;
+    }
 }
 
 /**
@@ -543,7 +521,7 @@ void CloseWidgetRecord(WidgetRecord *record) {
     u16 flags = record->flags;
 
     if (flags & 0x20) {
-        ReleaseWidgetRecord(record);
+        FreeRecordHeapBuffers(record);
     } else {
         record->flags = flags | 0x1000;
         record->phase = 0.0f;
@@ -653,11 +631,23 @@ void SetWidgetRecordPivot(WidgetRecord *record, f32 pivotX, f32 pivotY) {
  * @note Size: 0xBC
  * @note Match: 100%
  *
- * Moves `record`'s typewriter cursor to the start of a new line (see
- * StartNewTextLine).
+ * Moves `record`'s typewriter cursor to the start of a new line of its
+ * glyph grid, at its indent column, scrolling the grid up a row once the
+ * cursor runs off the bottom.
  */
 void NewWidgetTextLine(WidgetRecord *record) {
-    StartNewTextLine(record);
+    u8 row;
+
+    record->col = record->indentCol;
+    record->lineWidth = record->indentCol * record->measureCellWidth;
+    row = record->row + 1;
+    record->row = row;
+    if (row >= record->rows) {
+        record->row = record->rows - 1;
+        memcpy(record->glyphs, record->glyphs + record->cols, record->cols * (record->rows - 1) * 4);
+        memset(record->glyphs + (record->rows - 1) * record->cols, 0, record->cols * 4);
+    }
+    record->flags &= ~0x200;
 }
 
 /**
@@ -778,7 +768,7 @@ void AdvanceMessageTypewriter(WidgetRecord *record, s32 flags, f32 dt) {
         }
 
         if ((record->flags & 0x200) || record->lineWidth >= record->cols * record->measureCellWidth) {
-            StartNewTextLine(record);
+            NewWidgetTextLine(record);
             if (!(record->flags & 0x402)) {
                 break;
             }
@@ -876,7 +866,7 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
 
         if (record->phase >= 1.0f) {
             if (record->flags & 0x1000) {
-                ReleaseWidgetRecord(record);
+                FreeRecordHeapBuffers(record);
                 return;
             }
             record->flags &= ~0x3000;

@@ -25,54 +25,9 @@ typedef struct TexLodParams {
     GXAnisotropy maxAniso;
 } TexLodParams;
 
-/* Adds the texture image `desc` (pixels at `data`) to `cache`: fills the
- * next entry, flushes the pixels, builds its GXTexObj and records the LOD
- * state GX chose (for a mipmapped image, the whole LOD range). Returns the
- * entry's index, or -1 if the cache is full. */
-static inline s32 AddTexImage(TexObjCache *cache, void *data, TexImageDesc *desc) {
-    if (cache->count < cache->capacity) {
-        TexObjCacheEntry *entry = &cache->entries[cache->count];
-        TexLodParams lod;
-
-        entry->width = desc->width;
-        entry->height = desc->height;
-        entry->format = desc->format;
-        entry->numLods = desc->numLods;
-        entry->size = desc->size;
-        entry->flags = desc->flags;
-        entry->data = data;
-        entry->wrapS = entry->wrapT = GX_CLAMP;
-        if (!(desc->flags & 1)) {
-            entry->numLods = 1;
-        }
-
-        DCFlushRange(data, desc->size);
-        GXInitTexObj(&entry->texObj, data, desc->width, desc->height, desc->format, GX_CLAMP, GX_CLAMP, entry->numLods > 1);
-        GXGetTexObjLODAll(&entry->texObj, &lod.minFilt, &lod.magFilt, &lod.minLod, &lod.maxLod, &lod.lodBias, &lod.biasClamp, &lod.doEdgeLod, &lod.maxAniso);
-        entry->minFilt = lod.minFilt;
-        entry->magFilt = lod.magFilt;
-        entry->minLod = lod.minLod;
-        entry->maxLod = lod.maxLod;
-        entry->lodBias = lod.lodBias;
-        entry->biasClamp = lod.biasClamp;
-        entry->doEdgeLod = lod.doEdgeLod;
-        entry->maxAniso = lod.maxAniso;
-
-        if (entry->numLods > 1) {
-            entry->minLod = 0.0f;
-            entry->maxLod = entry->numLods - 1;
-            GXInitTexObjLOD(&entry->texObj, entry->minFilt, entry->magFilt, entry->minLod, entry->maxLod, entry->lodBias,
-                            entry->biasClamp, entry->doEdgeLod, entry->maxAniso);
-        }
-
-        return cache->count++;
-    }
-    return -1;
-}
-
 /* Adds an image to the render state's texObjCache. */
 static inline s32 AddRenderTexImage(void *data, TexImageDesc *desc) {
-    return AddTexImage(g_renderState.texObjCache, data, desc);
+    return AddTexObjCacheEntry(g_renderState.texObjCache, data, desc);
 }
 
 static inline TexObjCache *HeapAllocTexObjCache(s32 size) {
@@ -121,10 +76,50 @@ void ClearTexObjCache(TexObjCache *cache) {
  * @note Size: 0x1F0
  * @note Match: 100%
  *
- * See AddTexImage.
+ * Adds the texture image `desc` (pixels at `data`) to `cache`: fills the next
+ * entry, flushes the pixels, builds its GXTexObj and records the LOD state GX
+ * chose (for a mipmapped image, the whole LOD range). Returns the entry's
+ * index, or -1 if the cache is full.
  */
 s32 AddTexObjCacheEntry(TexObjCache *cache, void *data, TexImageDesc *desc) {
-    return AddTexImage(cache, data, desc);
+    if (cache->count < cache->capacity) {
+        TexObjCacheEntry *entry = &cache->entries[cache->count];
+        TexLodParams lod;
+
+        entry->width = desc->width;
+        entry->height = desc->height;
+        entry->format = desc->format;
+        entry->numLods = desc->numLods;
+        entry->size = desc->size;
+        entry->flags = desc->flags;
+        entry->data = data;
+        entry->wrapS = entry->wrapT = GX_CLAMP;
+        if (!(desc->flags & 1)) {
+            entry->numLods = 1;
+        }
+
+        DCFlushRange(data, desc->size);
+        GXInitTexObj(&entry->texObj, data, desc->width, desc->height, desc->format, GX_CLAMP, GX_CLAMP, entry->numLods > 1);
+        GXGetTexObjLODAll(&entry->texObj, &lod.minFilt, &lod.magFilt, &lod.minLod, &lod.maxLod, &lod.lodBias, &lod.biasClamp, &lod.doEdgeLod, &lod.maxAniso);
+        entry->minFilt = lod.minFilt;
+        entry->magFilt = lod.magFilt;
+        entry->minLod = lod.minLod;
+        entry->maxLod = lod.maxLod;
+        entry->lodBias = lod.lodBias;
+        entry->biasClamp = lod.biasClamp;
+        entry->doEdgeLod = lod.doEdgeLod;
+        entry->maxAniso = lod.maxAniso;
+
+        if (entry->numLods > 1) {
+            entry->minLod = 0.0f;
+            entry->maxLod = entry->numLods - 1;
+            GXInitTexObjLOD(&entry->texObj, entry->minFilt, entry->magFilt, entry->minLod, entry->maxLod, entry->lodBias,
+                            entry->biasClamp, entry->doEdgeLod, entry->maxAniso);
+        }
+
+        return cache->count++;
+    }
+    return -1;
 }
 
 /**
@@ -144,7 +139,7 @@ TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index) {
  * Loads `tex`'s image into the loaded-texture table and, if `bind` is set,
  * also creates a text-texture binding for it with the given flags.
  *
- * NonMatching: register numbering only (the inlined AddTexImage's cache
+ * NonMatching: register numbering only (the inlined AddTexObjCacheEntry's cache
  * and data pointers swap r31 and r29).
  */
 void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
