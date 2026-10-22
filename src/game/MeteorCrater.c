@@ -38,6 +38,14 @@
 #include "game/UnitAxes.h"
 #include "dolphin/gx/GXStruct.h"
 
+/* TickMeteorCrater writes `one` inside `-(one = 1)` so the value stays in a
+ * register across the GrabFrog call (matches retail's allocation); MWCC
+ * flags that in-expression read as uninitialised. With deferred codegen
+ * MWCC checks every function at end-of-file, so this pragma covers the whole
+ * file and is never reset; TickMeteorCrater is the only function with such a
+ * read. */
+#pragma warn_uninitializedvar off
+
 DrawItemList g_scratchDrawItemList;
 
 /**
