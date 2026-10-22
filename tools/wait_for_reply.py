@@ -3,8 +3,9 @@
     python tools/wait_for_reply.py [handoffs/permuter-bot.md]
 
 Run it with the Bash tool and wait for it to finish. It fetches origin/main
-every 30 seconds without touching the working tree, and exits as soon as the
-file has more `## N.` sections than when it started, printing the new ones.
+every 30 seconds without touching the working tree. It first prints the
+newest reply already there, then exits as soon as the file has more `## N.`
+sections than when it started, printing the new ones.
 After 9 minutes it prints "no reply yet" and exits: run it again.
 """
 import re
@@ -21,7 +22,13 @@ def sections():
     return re.split(r'(?m)^(?=## \d+\.)', text)[1:]
 
 
-start = len(sections())
+first = sections()
+start = len(first)
+if first:
+    # The newest reply may already be the answer: show it before waiting.
+    print('Latest reply so far:\n\n' + first[-1].strip() + '\n\n'
+          + 'If that answers your last message, act on it now and stop this command. '
+          + 'Waiting for a newer reply...', flush=True)
 deadline = time.time() + 540
 while time.time() < deadline:
     time.sleep(30)
