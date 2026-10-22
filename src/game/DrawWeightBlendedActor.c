@@ -26,7 +26,7 @@ static inline void WriteVtxAttrPair(u16 *first, u16 *rep, s32 count) {
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 97.28% (fuzzy) 348 (objcmp) 348 (rawdiff)
+ * @note Match: 97.28% (fuzzy) 266 (objcmp) 266 (rawdiff)
  *
  * `slot` is the node's WeightBlendedDrawData and `w` the ShapePrimitive
  * `item`. Binds a texture: `slot->textureOverride` when `slot->texMode` is
@@ -97,8 +97,9 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             u8 *arrays = (u8 *) w->vertices;
             u8 *texCoords = arrays + w->vertexCount * 0x14;
             int i;
-            u16 quadCount, triCount;
+            u16 quadCount;
             u16 *vtx;
+            u16 triCount;
 
             GXSetArray(9, arrays, 0x14);
             GXSetArray(0xA, arrays + 0xC, 0x14);
