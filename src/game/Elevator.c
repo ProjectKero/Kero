@@ -29,6 +29,7 @@
 #include "game/ShapeRecord.h"
 #include "game/MotionSweep.h"
 #include "musyx/musyx.h"
+#include "game/ActorEvent.h"
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 static inline s32 IsInAirbornePose(Actor *actor) {
@@ -165,9 +166,7 @@ void TickElevator(Scene *scene, Actor *actor) {
         break;
     }
     case 3:
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
-        }
+        StartActorEvent(actor, 1);
         if (extra->voice != SND_ID_ERROR) {
             KeyOffSfxVoice(extra->voice);
         }
@@ -187,17 +186,13 @@ void TickElevator(Scene *scene, Actor *actor) {
             RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
             ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
             extra->held = NULL;
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
-            }
+            StartActorEvent(actor, 2);
             extra->timer = 0.0f;
             extra->state = 5;
         }
         break;
     case 5:
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-        }
+        StartActorEvent(actor, 3);
         extra->timer = 0.0f;
         extra->state = 6;
         break;
@@ -286,9 +281,7 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
         extra->heldBasis[1] = mover->rot[1];
         extra->heldBasis[2] = mover->rot[2];
         SubVec(&extra->offset, &mover->pos, &target->pos);
-        if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, target->eventIndex, target, 0);
-        }
+        StartActorEvent(target, 0);
         return 1;
     }
     return 0;

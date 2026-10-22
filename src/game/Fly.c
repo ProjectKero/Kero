@@ -28,6 +28,7 @@
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
+#include "game/ActorEvent.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 s32 g_flyKind1Count;
@@ -219,9 +220,7 @@ void EatFly(Actor *fly) {
         sub->emitter = NULL;
     }
     fly->flags |= ACTOR_FLAG_HIDDEN;
-    if (fly->flags & ACTOR_FLAG_HAS_EVENT) {
-        StartKeroEvent(g_scene->vm, fly->eventIndex, fly, 2);
-    }
+    StartActorEvent(fly, 2);
     sub->clock = 0.0f;
     sub->state = 2;
 }
@@ -276,9 +275,7 @@ void TickFly(Scene *scene, Actor *actor) {
                 actor->pos.y += 2.5f;
             }
             extra->home = actor->pos;
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
-            }
+            StartActorEvent(actor, 1);
             GrabFrog(frog, -1, 1);
             extra->frog = frog;
             extra->holdTimer = 0.0f;
@@ -296,9 +293,7 @@ void TickFly(Scene *scene, Actor *actor) {
     case 2:
         extra->clock += scene->frameDt;
         if (extra->clock >= 0.5f) {
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-            }
+            StartActorEvent(actor, 3);
             actor->flags |= ACTOR_FLAG_DISABLED;
             extra->state = 4;
         }

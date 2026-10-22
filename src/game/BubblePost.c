@@ -11,6 +11,7 @@
 #include "game/KeroVM.h"
 #include "game/SfxEmitters.h"
 #include "dolphin/mtx.h"
+#include "game/ActorEvent.h"
 
 /**
  * @note Address: 0x800869F8
@@ -68,9 +69,7 @@ void TickBubblePost(void *scene, Actor *actor) {
     case 1: {
         u8 toggle;
 
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
-        }
+        StartActorEvent(actor, 0);
 
         g_bubblePosts.toggle = (g_bubblePosts.toggle + 1);
         toggle = g_bubblePosts.toggle & 1;
@@ -95,9 +94,7 @@ void TickBubblePost(void *scene, Actor *actor) {
         if (extra->timer >= 1.5f) {
             u32 flags;
 
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-            }
+            StartActorEvent(actor, 3);
             flags = actor->flags;
             actor->flags = flags | 4;
             extra->timer = 0.0f;

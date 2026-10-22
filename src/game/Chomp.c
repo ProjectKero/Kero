@@ -28,6 +28,7 @@
 #include "game/TimedEventPhaseLog.h"
 #include "game/MotionSweep.h"
 #include "game/RenderSlotExtraData.h"
+#include "game/ActorEvent.h"
 
 /* The launcher gadget's grab radius, scaled by its actor at init. */
 f32 g_chompGrabRadius = 2.0f;
@@ -188,9 +189,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     player->pos = extra->owner->pos;
                     extra->flags |= 1;
                     extra->timer = 0.0f;
-                    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                        StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
-                    }
+                    StartActorEvent(actor, 1);
                     ResetMotionPlayback(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[0]; i++) {
                         AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->shapeIndex, g_timedEventPhaseLogs.times0[i],
@@ -235,9 +234,7 @@ void TickChomp(Scene *scene, Actor *actor) {
 
             extra->timer += scene->frameDt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[2]) {
-                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-                }
+                StartActorEvent(actor, 3);
                 ResetStepTracker(&g_timedEventPhaseLog);
                 extra->timer = 0.0f;
                 extra->startY = actor->pos.y;

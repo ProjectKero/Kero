@@ -32,6 +32,7 @@
 #include "game/AllocMotionActor.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/MotionSweep.h"
+#include "game/ActorEvent.h"
 
 /* The orbit ring's tuning: [0] the angle it turns at, per second, [1] the
  * spin angle StepBubbleTowerSpin reaches, [4] how long StepBubbleTowerTurn
@@ -277,9 +278,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
                 extra->timer = 0.0f;
                 extra->unkDA = 6;
             } else {
-                if (extra->center->flags & 0x800000) {
-                    StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 2);
-                }
+                StartActorEvent(extra->center, 2);
                 extra->unkDA = 3;
                 ((MotionNodeState *) extra->shadow->extraData)->u.keys.index = 0;
                 PlaySfxAtPositionB(0x113, &extra->hub->pos, 20.0f);
@@ -565,12 +564,8 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             extra->flags &= ~4;
         }
         if (((BombExtraData *) extra->spare->extraData)->target == NULL) {
-            if (extra->center->flags & 0x800000) {
-                StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 3);
-            }
-            if (extra->center->flags & 0x800000) {
-                StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 5);
-            }
+            StartActorEvent(extra->center, 3);
+            StartActorEvent(extra->center, 5);
             if (extra->spare != NULL) {
                 RestoreActorScaleAndFlags(extra->spare);
             }
@@ -581,9 +576,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     case 8:
         extra->timer += scene->frameDt;
         if (extra->timer >= 1.0f) {
-            if (extra->center->flags & 0x800000) {
-                StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 5);
-            }
+            StartActorEvent(extra->center, 5);
             extra->unkDA = 1;
         } else {
             Actor *held;
@@ -723,9 +716,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
                 ring->top->flags &= ~0x100;
                 return 0;
             }
-            if (center->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, center->eventIndex, center, 1);
-            }
+            StartActorEvent(center, 1);
             ring->flags |= 1;
             ring->unkDA = 2;
             mover->pos.y = 0.48f + ring->hub->pos.y;
@@ -743,13 +734,9 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             }
             if (closeToRing == 0) {
                 ring->flags |= 4;
-                if (ring->center->flags & 0x800000) {
-                    StartKeroEvent(g_scene->vm, ring->center->eventIndex, ring->center, 7);
-                }
+                StartActorEvent(ring->center, 7);
             } else {
-                if (ring->center->flags & 0x800000) {
-                    StartKeroEvent(g_scene->vm, ring->center->eventIndex, ring->center, 6);
-                }
+                StartActorEvent(ring->center, 6);
             }
             return 1;
         }

@@ -33,6 +33,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/BuildSideBasisFromDirection.h"
 #include "musyx/musyx.h"
+#include "game/ActorEvent.h"
 
 u16 g_actorCode0DAttachPoints[3] = {0, 1, 2};
 
@@ -364,9 +365,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
         RotatePoint(&ctx->splineA.points[1], &dir, ctx->pointMtx);
         AddVec(&ctx->splineA.points[1], &ctx->splineA.points[1], &ctx->home);
         carrier = ctx->carrier;
-        if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, carrier->eventIndex, carrier, 1);
-        }
+        StartActorEvent(carrier, 1);
         PlaySfxAtPositionB(0x11E, &ctx->carrier->pos, 50.0f);
         pick = abs(MTRandomSmall() % 5);
         if (pick < 2) {
@@ -435,9 +434,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         SwitchAnimChannel(ctx->rider, 0x10);
         ctx->voice = PlaySfx(0x11D);
         carrier = ctx->carrier;
-        if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, carrier->eventIndex, carrier, 2);
-        }
+        StartActorEvent(carrier, 2);
     }
     if (owner->flags & 0x80000000) {
         owner->flags &= ~0x40000000;
@@ -451,9 +448,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         ctx->time = ctx->splineA.knots[1];
         ctx->segment = 0;
         carrier = ctx->carrier;
-        if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, carrier->eventIndex, carrier, 0xB);
-        }
+        StartActorEvent(carrier, 0xB);
         owner->unkC4 = 1.1f;
         ctx->state = 3;
         return 1;
@@ -606,9 +601,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
             KeyOffSfxVoice(ctx->voice);
         }
         PlaySfxAtPositionB(0x154, &ctx->rider->pos, 50.0f);
-        if (ctx->carrier->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, ctx->carrier->eventIndex, ctx->carrier, 9);
-        }
+        StartActorEvent(ctx->carrier, 9);
     }
     if (ctx->flags & 2) {
         Actor *rider = ctx->rider;

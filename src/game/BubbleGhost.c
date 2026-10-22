@@ -57,6 +57,7 @@
 #include "game/TimedEventLog.h"
 #include "game/MotionSweep.h"
 #include "game/RenderSlotExtraData.h"
+#include "game/ActorEvent.h"
 
 
 s16 kBubbleGhostPointTable[2][4] = {
@@ -315,9 +316,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
             part->anchor = launchDir;
             ResetWalkerForLaunch(extra->carried, 0, speed, -0.87266463f);
             extra->carried = NULL;
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
-            }
+            StartActorEvent(actor, 3);
             id = GetTimedEventLogId(&g_timedEventLog, GetTrackerStep(&g_timedEventLog));
             if (id != 0) {
                 KeroVM *records = g_scene->vm;
@@ -455,9 +454,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[0].ids, g_timedEventLogSet.logs[0].values, &g_timedEventLogSet.counts[1]);
             SetMotionFramesRepeats(extra->child, 1);
             extra->state = 4;
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
-            }
+            StartActorEvent(actor, 1);
             SwitchAnimChannel(player, 0x10);
             SetMovementPose(player, 8);
             extra->grabPos = player->pos;
