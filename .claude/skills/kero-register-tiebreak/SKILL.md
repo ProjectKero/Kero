@@ -769,6 +769,13 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   adjacent global/field stores have at most 24 orders; compile them all
   (`vts.py` with itertools.permutations). InitPlanetSelectState's fade
   tail matched as `flags |= 1; phase = 0; needsReset = 1;`.
+- **A one-element array local can become a struct.** MWCC treats a
+  `T x[1]` local and a struct member alike (both colored after the plain
+  locals), so the array a permuter finds can usually be a struct, and other
+  values the code uses alongside it can join so the struct means something.
+  PopupItemListCallback's `dy[1]` became `struct { s32 textX; s32 dy; } row`
+  (still 0). Check that each added field keeps the match: a field that moves
+  another local's stack slot (FindGroundHeightWithOctree's `Vec out`) breaks it.
 - **A permuter's no-op mask is a clue, not a dead end.** Masks such as
   `x & 0xFFFFFFFFFFFFFFFFu` are seldom the only do-nothing op in a function;
   they can often be replaced by a cast of the same width (`(u64)`, `(u16)`)
