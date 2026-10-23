@@ -363,7 +363,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
 /**
  * @note Address: 0x80040FEC
  * @note Size: 0x624
- * @note Match: 99.09% (fuzzy) 13 (objcmp) 13 (rawdiff)
+ * @note Match: 99.22% (fuzzy) 13 (objcmp) 13 (rawdiff)
  *
  * Launches the arc as FindProjectileGroundHits does (heading tipped up by
  * `angle`, `speed`, gravity and the sideways acceleration), plus the extra

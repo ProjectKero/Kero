@@ -228,8 +228,9 @@ def scan_file(path, measured_cache, fuzzy_map, threshold):
         # equivalence proof. The fuzzy % is a derived value; the byte counts
         # are ground truth.
         if kind == 'new':
-            if c_oc == a_oc and c_rd == a_rd and c_eq == a_eq:
-                continue  # byte counts unchanged (fuzzy may differ, but bytes are truth)
+            fuzzy_ok = a_fz is None or c_fz is None or abs(c_fz - a_fz) < 0.006
+            if c_oc == a_oc and c_rd == a_rd and c_eq == a_eq and fuzzy_ok:
+                continue  # unchanged; a fuzzy percent off by a rounding step or more is stale too
         elif kind == 'new2':
             if c_oc == a_oc and c_rd == a_rd and c_eq == a_eq and a_fz is None:
                 continue  # 2-part, no fuzzy available: already correct

@@ -190,7 +190,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 99.27% (fuzzy) 31 (objcmp) 31 (rawdiff) equivalent
+ * @note Match: 99.31% (fuzzy) 31 (objcmp) 31 (rawdiff) equivalent
  *
  * Sub-state 12 of ACTOR_CODE_SNAKE, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by

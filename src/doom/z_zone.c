@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x80127D5C
  * @note Size: 0x2CC
- * @note Match: 98.88% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
+ * @note Match: 99.53% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
  *
  * Resizes an allocation. A big enough shrink splits the tail off in place
  * (merging it with a free successor); a small shrink changes nothing;

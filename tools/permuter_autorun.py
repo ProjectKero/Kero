@@ -640,6 +640,10 @@ def judge(func, unit, work, before):
     summary = f'{before} -> {after} ({out_name}' + (f', via {", ".join(touched)}' if touched else '') + f'; {why})'
 
     if safe and not issues:
+        # The report must be rebuilt from the landed source first: judging
+        # compiled other candidates, and update_match_note reads its fuzzy
+        # percent from report.json (the raw diffs it measures itself).
+        run(['ninja', 'build/GKREB2/report.json'])
         for n in [func] + others:
             run([sys.executable, 'tools/update_match_note.py', n])
         if run(['ninja']).returncode or run(['ninja', 'build/GKREB2/ok']).returncode:
@@ -887,6 +891,7 @@ def cmd_accept(args):
     if after is None or before is None or after >= before:
         git('checkout', '--', 'src', 'include', check=False)
         sys.exit(f'rawdiff {before} -> {after}: no longer an improvement; nothing landed')
+    run(['ninja', 'build/GKREB2/report.json'])
     run([sys.executable, 'tools/update_match_note.py', args.func])
     if run(['ninja']).returncode or run(['ninja', 'build/GKREB2/ok']).returncode:
         git('checkout', '--', 'src', 'include', check=False)

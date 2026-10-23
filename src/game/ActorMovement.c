@@ -3359,7 +3359,7 @@ static inline void LandIfProbeHits(Actor *actor, RenderSlotExtraData *obj, Actor
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 99.75% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ * @note Match: 99.88% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor

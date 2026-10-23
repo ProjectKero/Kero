@@ -56,7 +56,7 @@ PackedCurveKey g_glowRing3Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 
 /**
  * @note Address: 0x80069678
  * @note Size: 0x264
- * @note Match: 99.51% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 99.80% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Draws a flat ring as a two-pass (both faces) triangle strip of 13 points,
  * with the same arguments as DrawFadingTube: the outer edge sits at the top

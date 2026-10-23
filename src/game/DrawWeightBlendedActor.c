@@ -26,7 +26,7 @@ static inline void WriteVtxAttrPair(u16 *first, u16 *rep, s32 count) {
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 97.28% (fuzzy) 266 (objcmp) 266 (rawdiff)
+ * @note Match: 97.81% (fuzzy) 266 (objcmp) 266 (rawdiff)
  *
  * `slot` is the node's WeightBlendedDrawData and `w` the ShapePrimitive
  * `item`. Binds a texture: `slot->textureOverride` when `slot->texMode` is

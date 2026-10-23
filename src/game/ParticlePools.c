@@ -455,7 +455,7 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
 /**
  * @note Address: 0x8003CEA4
  * @note Size: 0x45C
- * @note Match: 99.41% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
+ * @note Match: 99.62% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
  *
  * Draw callback of a RibbonPool: every live particle is a ribbon quad along
  * `origin + velocity * t` to `origin + velocity * (t + length)`, as seen
