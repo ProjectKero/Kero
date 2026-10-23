@@ -1604,7 +1604,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 98.89% (fuzzy) 80 (objcmp) 80 (rawdiff)
+ * @note Match: 98.08% (fuzzy) 237 (objcmp) 237 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1626,7 +1626,10 @@ finish_hit_reaction:
  * NonMatching: actor and obj take r31/r30 where retail has r30/r31, and that
  * cascades through every callee-saved register in the body; the two inlined
  * matrices also take each other's stack slots. Declaration order does not
- * move either.
+ * move either. An earlier permuter landing hid the swap behind a second
+ * `contact = groundNode = 0` store after the pose-0xE probe; retail has no
+ * such store (it changed behaviour), so it is gone and the rawdiff is the
+ * honest one.
  *
  * Artificial: the `node->y = node->y;` self-assignment in the pose-0x12 case
  * compiles to nothing but steers register allocation (rawdiff 103 without
@@ -1867,7 +1870,6 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                 break;
             }
         }
-            obj->contact = obj->groundNode = (Actor *)(atEnd = 0);
         }
     }
 }
