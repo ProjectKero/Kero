@@ -2285,7 +2285,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
- * @note Match: 99.97% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 99.97% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Configures the lighting channels, TEV stages, texture maps and blend state
  * for a draw-item list; called from SetDrawItemList and BindTexture when
@@ -2298,12 +2298,15 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
  *
  * The cached setters above (SetTevOrder, UpdateTevIndirect, ...)
  * are inlined here; their int params give the signed compares.
- * The chained zero assignments (`rs->indStageMask = itemIndex = maxTexSlot = 0`,
- * `indStage = regMatChans = 0`, `stage = itemIndex`) hide the loop's start
- * values, so its pointer inductions are set up from those registers.
+ * The chained zero assignments (`rs->indStageMask = maxTexSlot = 0`,
+ * `indStage = itemIndex = regMatChans = 0`, `stage = itemIndex`) hide the
+ * loop's start values, so its pointer inductions are set up from those
+ * registers.
  *
- * NonMatching: register numbering only. The zero-init'd maxTexSlot/itemIndex/
- * regMatChans rotate across r20/r26/r31 (retail r26/r31/r20).
+ * NonMatching: register numbering only. itemIndex and maxTexSlot trade
+ * r20/r26 (retail keeps itemIndex in r26, the register it stores to
+ * indStageMask). No grouping or order of the zero assignments (745 tried)
+ * does better.
  */
 void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     s32 bit;
@@ -2377,8 +2380,8 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
         }
     }
 
-    rs->indStageMask = itemIndex = maxTexSlot = 0;
-    indStage = regMatChans = 0;
+    rs->indStageMask = maxTexSlot = 0;
+    indStage = itemIndex = regMatChans = 0;
     texSlot = 0;
     usesTevColor0 = FALSE;
     if (list->itemCount == 0) {
