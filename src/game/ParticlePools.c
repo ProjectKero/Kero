@@ -455,7 +455,7 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
 /**
  * @note Address: 0x8003CEA4
  * @note Size: 0x45C
- * @note Match: 99.41% (fuzzy) 33 (objcmp) 33 (rawdiff) equivalent
+ * @note Match: 99.41% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
  *
  * Draw callback of a RibbonPool: every live particle is a ribbon quad along
  * `origin + velocity * t` to `origin + velocity * (t + length)`, as seen
@@ -530,7 +530,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 TransformPoints(cameraMtx.m, corners, corners, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(corners[0][0], corners[0][1], corners[0][2]);
-                GXColor4u8(headBytes->r, headBytes->g, headBytes->b, headBytes->a);
+                GXColor4u8((&headPacked)->r, (&headPacked)->g, (&headPacked)->b, (&headPacked)->a);
                 GXWGFifo.u8 = 0;
                 GXPosition3f32(corners[1][0], corners[1][1], corners[1][2]);
                 GXColor4u8(headBytes->r, headBytes->g, headBytes->b, headBytes->a);
