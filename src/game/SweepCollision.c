@@ -339,17 +339,6 @@ static inline s32 TestCornersAgainstBounds(Actor *node, Vec *corners, Vec *min, 
  * but kept for parity with the shared "record" scratch layout this whole
  * cluster reuses) - same global, both real uses. */
 
-/* Where the segment `delta` from `start` crosses the horizontal plane
- * {0, ny, 0, d}, if it does so heading into the plane's front face.
- * `plane` is filled with that plane. */
-static inline s32 CrossesCapPlane(Plane *plane, f32 ny, f32 d, Vec *delta, Vec *start, Vec *hit) {
-    plane->d = d;
-    plane->normal.y = ny;
-    plane->normal.x = kSegmentIntersectZero;
-    plane->normal.z = kSegmentIntersectZero;
-    return CrossesPlane(plane, delta, start, hit);
-}
-
 /* Whether the segment from rec->transformedPoints[0] to [1] ends within
  * rec->threshold in front of the face (first vertex `face[1]`, plane
  * `normal`) and its end, dropped onto the plane, lies inside the face. */
@@ -933,7 +922,7 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
 /**
  * @note Address: 0x800B66E0
  * @note Size: 0x32C
- * @note Match: 97.56% (fuzzy) 33 (objcmp) 33 (rawdiff)
+ * @note Match: 99.51% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  *
  * Tests a segment (`rec->transformedPoints`, see ResolveActorSweepCollision's
  * doc comment for this shared layout) against `node`'s own
@@ -971,12 +960,10 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
  *
  * The Y bounds of the final containment test are inclusive.
  *
- * Filling the plane's `d` first in CrossesCapPlane and naming the end
- * height bring the float registers closest to retail's.
+ * Each cap plane is filled in place, x, y, z, d, before CrossesPlane; a
+ * shared helper taking the height as an argument negates it too early.
  *
- * NonMatching: retail still stores the plane fields in x, y, z, d order
- * while loading 1.0f before the negated height, and numbers the cap hit's
- * x/z loads the other way round.
+ * NonMatching, equivalent to retail: register numbering only.
  */
 s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     Actor *n = (Actor *) node;
@@ -1005,12 +992,20 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
 
     radiusSq = radiusPlusThresh * radiusPlusThresh;
 
-    if (CrossesCapPlane(&plane, kSegmentIntersectOne, -n->extentMax.y, &delta, &rec->transformedPoints[0], &hit) &&
+    plane.normal.x = kSegmentIntersectZero;
+    plane.normal.y = kSegmentIntersectOne;
+    plane.normal.z = kSegmentIntersectZero;
+    plane.d = -n->extentMax.y;
+    if (CrossesPlane(&plane, &delta, &rec->transformedPoints[0], &hit) &&
         LengthSqXZ(hit.x, hit.z) < radiusSq) {
         return 1;
     }
 
-    if (CrossesCapPlane(&plane, kBottomCapNormalY, n->extentMin.y, &delta, &rec->transformedPoints[0], &hit) &&
+    plane.normal.x = kSegmentIntersectZero;
+    plane.normal.y = kBottomCapNormalY;
+    plane.normal.z = kSegmentIntersectZero;
+    plane.d = n->extentMin.y;
+    if (CrossesPlane(&plane, &delta, &rec->transformedPoints[0], &hit) &&
         LengthSqXZ(hit.x, hit.z) < radiusSq) {
         return 1;
     }
