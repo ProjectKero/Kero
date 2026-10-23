@@ -1832,7 +1832,7 @@ void DrawIndexedLevelBox(u32 index, s32 unused) {
 /**
  * @note Address: 0x8000D988
  * @note Size: 0xE4
- * @note Match: 92.54% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `player < 0`
  * check reads the raw incoming register with no `extsb`, and its
@@ -1856,6 +1856,7 @@ void DrawIndexedLevelBox(u32 index, s32 unused) {
 void DrawFormattedLevelMessage(s32 unused, s32 player) {
     char buf[0x100];
     s32 lang;
+    char *line;
 
     if (player < 0) {
         return;
@@ -1866,9 +1867,11 @@ void DrawFormattedLevelMessage(s32 unused, s32 player) {
 
     sprintf(buf, g_levelMessageFormats[lang][0], g_playerNumberStrings[player]);
     DrawText(1.0f, 320.0f, 140.0f, buf, 0xF2F264FF);
-    DrawText(1.0f, 320.0f, 160.0f, g_levelMessageFormats[lang][1], 0xF2F264FF);
-    if (g_levelMessageFormats[lang][2][0] != 0) {
-        DrawText(1.0f, 320.0f, 180.0f, g_levelMessageFormats[lang][2], 0xF2F264FF);
+    line = g_levelMessageFormats[lang][1];
+    DrawText(1.0f, 320.0f, 160.0f, line, 0xF2F264FF);
+    line = g_levelMessageFormats[lang][2];
+    if (line[0] != 0) {
+        DrawText(1.0f, 320.0f, 180.0f, line, 0xF2F264FF);
     }
 }
 
