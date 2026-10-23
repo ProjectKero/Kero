@@ -1592,7 +1592,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 98.88% (fuzzy) 93 (objcmp) 93 (rawdiff)
+ * @note Match: 98.89% (fuzzy) 82 (objcmp) 82 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1758,14 +1758,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                         }
                         candidate = GetIndexedElement(path, idx);
 
-                        EnsureProbeOffset(actor, obj);
-
-                        {
-                            Vec probeOut, probePos;
-
-                            AddVec(&probePos, &obj->probeOffset, candidate);
-                            probeResult = TestVerticalProbeVsActor(hitNode, actor, &probePos, &probeOut, 1.0f) != 0;
-                        }
+                        probeResult = ProbeDownOnto(hitNode, actor, obj, candidate);
 
                         if (probeResult != 0) {
                             f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
