@@ -323,8 +323,21 @@ def suspects(old_text, new_text, helpers):
     return found
 
 
+def log_path(queue):
+    return os.path.join(ROOT, 'handoffs', 'autorun', os.path.splitext(os.path.basename(queue))[0] + '.log.md')
+
+
+def logged_functions(queue):
+    """Functions with a row in the queue's log: done here or by another machine
+    running the same queue (each pulls before every function)."""
+    path = log_path(queue)
+    if not os.path.exists(path):
+        return set()
+    return set(re.findall(r'^\|[^|]*\|\s*(\w+)\s*\|', open(path, encoding='utf-8').read(), re.M))
+
+
 def log(queue, line):
-    path = os.path.join(ROOT, 'handoffs', 'autorun', os.path.splitext(os.path.basename(queue))[0] + '.log.md')
+    path = log_path(queue)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     new = not os.path.exists(path)
     with open(path, 'a') as f:
@@ -633,6 +646,8 @@ def cmd_run(args):
     if args.shard:
         k, n = map(int, args.shard.split('/'))
         queue = queue[k - 1::n]
+    if args.reverse:
+        queue.reverse()
     for func in queue:
         if state.get(func, {}).get('status') in DONE:
             continue
@@ -641,6 +656,10 @@ def cmd_run(args):
         if args.push and not args.dry_run and run(['git', 'pull', '-q', '--rebase', '--autostash', 'origin', 'main']).returncode:
             run(['git', 'rebase', '--abort'])
             sys.exit('git pull failed')
+        if func in logged_functions(args.queue):
+            # Another machine on the same queue (one runs it bottom to top
+            # with --reverse) got here first.
+            continue
         run(['ninja', 'build/GKREB2/report.json'])
         print(f'== {func} {datetime.datetime.now():%H:%M}', flush=True)
         try:
@@ -858,6 +877,9 @@ def main():
     r.add_argument('--no-push', dest='push', action='store_false', help='commit locally only')
     r.add_argument('--shard', help='K/N: take every Nth queue entry starting at the Kth, to split one queue '
                    'between N machines')
+    r.add_argument('--reverse', action='store_true',
+                   help='take the queue bottom to top, for a second machine on the same queue; each machine '
+                   'skips functions the other has already logged')
     r.add_argument('--reuse-outputs', action='store_true',
                    help='judge the outputs already in tools/permuter_work/<Func> instead of running again')
     r.add_argument('--keep', action='store_true', help='keep each work dir after judging it')
