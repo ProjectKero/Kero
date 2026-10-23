@@ -165,11 +165,11 @@ static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraDa
     }
 
     for (; i <= last; i++) {
-        void *candidate = GetIndexedElement(track->path, i);
+        Vec *candidate = GetIndexedElement(track->path, i);
         Vec probePoint;
 
         EnsureProbeOffset(actor, obj);
-        AddVec(&probePoint, &obj->probeOffset, (Vec *) candidate);
+        AddVec(&probePoint, &obj->probeOffset, candidate);
 
         for (node = track->touchedNodes; node != NULL; node = node->listNext) {
             if ((node->flags & ACTOR_FLAG_SOLID) &&
@@ -1525,7 +1525,7 @@ finish_hit_reaction:
                         u16 count = track->pathCount;
                         IndexedElementArray *path = track->path;
                         s32 idx = cursor + 0x18;
-                        void *candidate;
+                        Vec *candidate;
                         s32 probeResult;
 
                         if (idx >= (s32) count) {
@@ -1533,7 +1533,7 @@ finish_hit_reaction:
                         }
                         candidate = GetIndexedElement(path, idx);
 
-                        probeResult = ProbeDownOnto(hitNode, actor, obj, (Vec *) candidate);
+                        probeResult = ProbeDownOnto(hitNode, actor, obj, candidate);
 
                         if (probeResult != 0) {
                             f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
@@ -1750,7 +1750,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                         u16 count = track->pathCount;
                         IndexedElementArray *path = track->path;
                         s32 idx = cursor + 0x18;
-                        void *candidate;
+                        Vec *candidate;
                         s32 probeResult;
 
                         if (idx >= (s32) count) {
@@ -1763,7 +1763,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                         {
                             Vec probeOut, probePos;
 
-                            AddVec(&probePos, &obj->probeOffset, (Vec *) candidate);
+                            AddVec(&probePos, &obj->probeOffset, candidate);
                             probeResult = TestVerticalProbeVsActor(hitNode, actor, &probePos, &probeOut, 1.0f) != 0;
                         }
 
@@ -3426,7 +3426,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
                     next = track->pathCount - 1;
                 }
                 candidate = GetIndexedElement(pathArray, next);
-                LandIfProbeHits(actor, obj, found, (Vec *) candidate);
+                LandIfProbeHits(actor, obj, found, candidate);
             }
 
             {
