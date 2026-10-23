@@ -181,8 +181,8 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   `pivot`). The same goes for one helper's scratch that retail places next
   to a caller-scope local: declare it in the caller and pass it in
   (UpdateJumpToFly's track-step `delta` beside `nodePos`, 40 -> 26,
-  equivalent). Read the slot map with a script that pairs retail and our
-  `N(r1)` offsets per differing instruction, so you see which local moved.
+  equivalent). `python tools/stack_slot_map.py <unit> <Func>` pairs retail's
+  and our `N(r1)` offsets, so you see which local moved.
 - **Identical code in sibling functions is a lost helper.** A block copied
   verbatim into 2-3 functions (the swing states' spark at the shape
   midpoint) was one inline helper in retail; extracting it fixed
