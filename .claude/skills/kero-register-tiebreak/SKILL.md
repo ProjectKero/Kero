@@ -773,7 +773,7 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   `T x[1]` local and a struct member alike (both colored after the plain
   locals), so the array a permuter finds can usually be a struct, and other
   values the code uses alongside it can join so the struct means something.
-  PopupItemListCallback's `dy[1]` became `struct { s32 textX; s32 dy; } row`
+  PopupItemListCallback's `dy[1]` became `struct { s32 x; s32 y; } row`
   (still 0). Check that each added field keeps the match: a field that moves
   another local's stack slot (FindGroundHeightWithOctree's `Vec out`) breaks it.
 - **A permuter's no-op mask is a clue, not a dead end.** Masks such as
