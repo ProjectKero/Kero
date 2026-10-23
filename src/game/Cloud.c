@@ -124,7 +124,7 @@ void ResumeCloud(Actor *actor) {
 /**
  * @note Address: 0x800432E4
  * @note Size: 0x5A0
- * @note Match: 99.78% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
+ * @note Match: 99.88% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Tick callback of a Cloud (actor code 9, Bottle Cap #36), which takes the level player and
  * sends it along a track. While `busy` is set nothing runs. Phase 0 waits for
@@ -148,6 +148,11 @@ void ResumeCloud(Actor *actor) {
  * dx/dy/dz, `length` first, computing dx first, the sum's association, no
  * `length` local: all 12 or worse; initialized declarations 190.
  */
+/* a*a + (b*b + c*c), in that order. */
+static inline f32 SumOfSquares(f32 a, f32 b, f32 c) {
+    return a * a + (b * b + c * c);
+}
+
 s32 TickCloud(Scene *scene, Actor *actor) {
     CloudExtraData *extra = actor->extraData;
 
@@ -204,7 +209,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
             dy = segment[1].y - segment[0].y;
             dx = segment[1].x - segment[0].x;
             dz = segment[1].z - segment[0].z;
-            length = FastSqrt(dz * dz + (dx * dx + dy * dy));
+            length = FastSqrt(SumOfSquares(dz, dx, dy));
             StartWalkerLaunch(player, &dir, 20.0f * length, -0.1f);
             extra->phase = 2;
             extra->held = 0;
