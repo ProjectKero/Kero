@@ -1802,10 +1802,15 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
     }
 }
 
+/* Award banners play animations 0xF on; their UVs are indexed from 0. */
+static inline s32 AwardUvIndex(s32 anim) {
+    return anim - 0xF;
+}
+
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 94.99% (fuzzy) 65 (objcmp) 65 (rawdiff)
+ * @note Match: 97.45% (fuzzy) 47 (objcmp) 47 (rawdiff)
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
@@ -1938,7 +1943,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
 
     for (i = 0; i < 4; i++) {
         if (IsTextBannerActive(ctx->banners[i]) != 0) {
-            DrawTextBanner(ctx->banners[i], &ctx->texCache[0], &g_resultsAwardUvs[GetTextBannerAnim(ctx->banners[i]) - 0xF], 1, 1.0f);
+            DrawTextBanner(ctx->banners[i], &ctx->texCache[0], &g_resultsAwardUvs[AwardUvIndex(GetTextBannerAnim(ctx->banners[i]))], 1, 1.0f);
         }
     }
     if (ctx->phase == 6 && (ctx->flags & 8)) {
