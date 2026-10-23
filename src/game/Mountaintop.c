@@ -329,10 +329,15 @@ static inline f32 DistanceBetween(Vec *a, Vec *b) {
     return ComputeDistance3D(&delta.x);
 }
 
+/* The player the mountaintop is carrying. */
+static inline Actor *GetCarriedPlayer(MountaintopExtraData *extra) {
+    return extra->player;
+}
+
 /**
  * @note Address: 0x80073530
  * @note Size: 0x5CC
- * @note Match: 99.35% (fuzzy) 47 (objcmp) 47 (rawdiff) equivalent
+ * @note Match: 99.80% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * Per-frame update of the Mountaintop (code 0x29, InitMountaintop), which waits for the
  * level's player, catches it and flings it out. 0: waiting for the player
@@ -384,7 +389,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         }
         break;
     case 2:
-        player = extra->player;
+        player = GetCarriedPlayer(extra);
         if (extra->index >= extra->tierValue) {
             ((RenderSlotExtraData *) extra->owner->extraData)->pendingAnim = 3;
             extra->state = 3;
@@ -400,7 +405,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         }
         break;
     case 3:
-        player = extra->player;
+        player = GetCarriedPlayer(extra);
         ownerExtra = extra->owner->extraData;
         ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
         if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
@@ -464,7 +469,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         extra->state = 6;
     }
     if (extra->flags & 1) {
-        player = extra->player;
+        player = GetCarriedPlayer(extra);
         if (player != NULL && (extra->flags & 1)) {
             Vec points[3];
             Vec along;
