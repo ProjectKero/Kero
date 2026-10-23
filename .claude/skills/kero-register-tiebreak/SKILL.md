@@ -11,6 +11,9 @@ description: Use when a Kero decomp function is "logic correct, only register al
   `equivalent` (asm_equiv.py: same instructions in the same order, only
   register numbers differ). Close the non-equivalent functions (instruction
   order or count differs) before polishing equivalent ones to 100%.
+  Equivalent means checkable by reading the two listings: same
+  instructions in the same order. Never make asm_equiv.py accept
+  reordering; fix the source instead.
 - **Prove a register-only residual first.** `python tools/asm_equiv.py <Func>`
   says IDENTICAL, EQUIVALENT (same instruction stream, registers renamed,
   every read provably sees the same value) or NOT PROVEN with the first

@@ -16,6 +16,13 @@ Options:
         callee's prototype, else every argument register.
     -v                 print every problem, not just the first few
 
+Policy: equivalence must be checkable by a person reading the
+two listings side by side, so it never accepts reordered instructions, and
+every rule below must hold for every input. Do not extend this tool with
+rules that accept a value computed at a different position (moved
+constants, values read through a copy, scheduling): that asks the reader
+to trust the tool instead of the listing.
+
 What it accepts. The two functions must have the same instructions in the
 same order: every word must be identical once its register fields are
 masked, with the same immediates and relocation targets. A literal-zero
