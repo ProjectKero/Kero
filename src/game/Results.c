@@ -1810,7 +1810,7 @@ static inline s32 AwardUvIndex(s32 anim) {
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 97.45% (fuzzy) 47 (objcmp) 47 (rawdiff)
+ * @note Match: 99.18% (fuzzy) 36 (objcmp) 36 (rawdiff)
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
@@ -1922,8 +1922,8 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                                         quad.v0 = g_resultsRects[row.rowBase + row.player].v0 - (slide << 14) / 384;
                                         quad.v1 = g_resultsRects[row.rowBase + row.player].v1;
                                     } else {
-                                        quad.y1 = g_resultsRects[row.rowBase + row.player].y1;
                                         quad.y0 = g_resultsRects[row.rowBase + row.player].y0 + slide;
+                                        quad.y1 = g_resultsRects[row.rowBase + row.player].y1;
                                         quad.v0 = g_resultsRects[row.rowBase + row.player].v0;
                                         quad.v1 = g_resultsRects[row.rowBase + row.player].v1 - (slide << 14) / 384;
                                     }
