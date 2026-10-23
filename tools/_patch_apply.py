@@ -16,6 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from with_dir_unlocked import unlocked
+
 
 def _git(repo_dir: Path, *args, check=True):
     return subprocess.run(
@@ -49,27 +51,35 @@ def _already_applied(repo_dir: Path, subject: str) -> bool:
     return subject in result.stdout.splitlines()
 
 
+def _superseded_to_revert(repo_dir: Path, patches_dir: Path):
+    """(subject, sha) of each superseded patch still applied and not yet
+    reverted."""
+    listing = patches_dir / "superseded.txt"
+    if not listing.is_file():
+        return []
+    found = _git(repo_dir, "log", "--format=%H %s", check=True).stdout.splitlines()
+    pending = []
+    for subject in listing.read_text(encoding="utf-8").splitlines():
+        subject = subject.strip()
+        if not subject or subject.startswith("#"):
+            continue
+        shas = [line.split(" ", 1)[0] for line in found if line.split(" ", 1)[1:] == [subject]]
+        reverted = any(
+            line.split(" ", 1)[1:] == [f'Revert "{subject}"'] for line in found
+        )
+        if shas and not reverted:
+            pending.append((subject, shas[0]))
+    return pending
+
+
 def _revert_superseded(repo_dir: Path, patches_dir: Path) -> int:
     """Revert commits of patches that a later patch replaced. Each line of
     patches_dir/superseded.txt is the subject of such a patch. A matching
     commit on the current branch is reverted once (git records the revert
     as `Revert "<subject>"`, which is how a rerun knows it's done)."""
-    listing = patches_dir / "superseded.txt"
-    if not listing.is_file():
-        return 0
-    for subject in listing.read_text(encoding="utf-8").splitlines():
-        subject = subject.strip()
-        if not subject or subject.startswith("#"):
-            continue
-        found = _git(repo_dir, "log", "--format=%H %s", check=True).stdout.splitlines()
-        shas = [line.split(" ", 1)[0] for line in found if line.split(" ", 1)[1:] == [subject]]
-        reverted = any(
-            line.split(" ", 1)[1:] == [f'Revert "{subject}"'] for line in found
-        )
-        if not shas or reverted:
-            continue
+    for subject, sha in _superseded_to_revert(repo_dir, patches_dir):
         print(f"reverting superseded patch: {subject}")
-        result = _git(repo_dir, "revert", "--no-edit", shas[0], check=False)
+        result = _git(repo_dir, "revert", "--no-edit", sha, check=False)
         if result.returncode != 0:
             print(result.stdout)
             print(result.stderr)
@@ -96,35 +106,51 @@ def apply_patches(repo_dir: Path, patches_dir: Path, clone_hint: str) -> int:
         print(f"no patches found in {patches_dir}")
         return 0
 
-    if _revert_superseded(repo_dir, patches_dir) != 0:
-        return 1
-
-    applied = 0
-    skipped = 0
     listing = patches_dir / "superseded.txt"
     superseded = set()
     if listing.is_file():
         superseded = {s.strip() for s in listing.read_text(encoding="utf-8").splitlines()
                       if s.strip() and not s.startswith("#")}
+    todo = []
+    skipped = 0
     for patch in patches:
         subject = _patch_subject(patch)
         if subject in superseded:
             # a fresh clone never needs it: a later patch replaces it
             print(f"skip (superseded): {patch.name}")
-            continue
-        if _already_applied(repo_dir, subject):
+        elif _already_applied(repo_dir, subject):
             print(f"skip (already applied): {patch.name}")
             skipped += 1
-            continue
-        print(f"applying: {patch.name} ({subject})")
-        result = _git(repo_dir, "am", str(patch), check=False)
-        if result.returncode != 0:
-            print(result.stdout)
-            print(result.stderr)
-            _git(repo_dir, "am", "--abort", check=False)
-            print(f"error: failed to apply {patch.name} - see output above")
+        else:
+            todo.append((patch, subject))
+    stale_am = (repo_dir / ".git" / "rebase-apply").exists()
+    if not todo and not stale_am and not _superseded_to_revert(repo_dir, patches_dir):
+        print(f"done: 0 applied, {skipped} already present")
+        return 0
+
+    # tools/permuter and tools/m2c carry a deny-delete ACL on Windows, and
+    # git must delete its own lock files to commit, so every change to the
+    # clone runs with the ACL lifted (and always reapplied).
+    with unlocked([repo_dir]):
+        if stale_am:
+            # A `git am` an earlier run could not finish (e.g. under the ACL).
+            # --quit, not --abort: --abort would also reset HEAD to where
+            # that run started.
+            print("dropping a stale `git am` left in the clone")
+            _git(repo_dir, "am", "--quit", check=False)
+        if _revert_superseded(repo_dir, patches_dir) != 0:
             return 1
-        applied += 1
+        applied = 0
+        for patch, subject in todo:
+            print(f"applying: {patch.name} ({subject})")
+            result = _git(repo_dir, "am", str(patch), check=False)
+            if result.returncode != 0:
+                print(result.stdout)
+                print(result.stderr)
+                _git(repo_dir, "am", "--abort", check=False)
+                print(f"error: failed to apply {patch.name} - see output above")
+                return 1
+            applied += 1
 
     print(f"done: {applied} applied, {skipped} already present")
     return 0

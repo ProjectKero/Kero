@@ -27,6 +27,7 @@ Example (re-verify a permuter patch reapplies cleanly on a fresh clone):
 Only meaningful on Windows (the ACL mechanism is icacls-based); on other
 platforms this just runs the command as-is with a warning.
 """
+import contextlib
 import os
 import subprocess
 import sys
@@ -66,29 +67,37 @@ def main():
 
     if os.name != "nt":
         print("note: not Windows, the ACL mechanism doesn't apply here - running command as-is.")
-        sys.exit(subprocess.run(command).returncode)
 
+    with unlocked(dirs):
+        print(f"running: {' '.join(command)}")
+        return_code = subprocess.run(command).returncode
+    sys.exit(return_code)
+
+
+@contextlib.contextmanager
+def unlocked(dirs):
+    """Lift the deny-delete ACL on `dirs` for the body of a with-block and
+    always reapply it afterward. Does nothing outside Windows. Also used by
+    tools/_patch_apply.py, since `git am` must delete its own lock files."""
+    if os.name != "nt":
+        yield
+        return
     user = _current_user()
     lifted = []
     try:
         for d in dirs:
-            result = _icacls(d, "/remove:d", user)
+            result = _icacls(str(d), "/remove:d", user)
             if result.returncode != 0:
                 print(f"warning: could not lift ACL on {d} (may not have had one): {result.stderr.strip()}")
             else:
-                lifted.append(d)
-
-        print(f"running: {' '.join(command)}")
-        result = subprocess.run(command)
-        return_code = result.returncode
+                lifted.append(str(d))
+        yield
     finally:
         for d in lifted:
             reapply = _icacls(d, "/deny", f"{user}:(OI)(CI)(DE,DC)")
             status = "reapplied" if reapply.returncode == 0 else f"FAILED: {reapply.stderr.strip()}"
             print(f"ACL on {d}: {status}")
             _allow_pycache(d, user)
-
-    sys.exit(return_code)
 
 
 def _allow_pycache(root: str, user: str):
