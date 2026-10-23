@@ -309,7 +309,7 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   first as retail does, make the field cheaper (index the array with ONE
   variable) and/or the other side costlier: write the offset inline
   (`(4 - column) * 24`) instead of through a local, and prefer a multiply
-  over a shift (`(v * 8 << 16) / 512` keeps the field first where
+  over a shift (`((v * 8) << 16) / 512` keeps the field first where
   `(v << 19) / 512` does not, with identical instructions). Check candidate
   forms in a tiny scratch file built with the unit's flags: it takes
   seconds. DrawResultsScreen went 36 -> 28 this way. A loop-carried

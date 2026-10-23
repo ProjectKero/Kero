@@ -1909,7 +1909,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                     if (digit->cur != 0xFF || digit->next != 0xFF) {
 
                         if (0.0f == digit->roll && digit->cur != 0xFF) {
-                            DrawQuadOffsetXU(&g_resultsRects[rectIndex], 1, (4 - column) * 24, (s16) ((digit->cur * 8 << 16) / 512));
+                            DrawQuadOffsetXU(&g_resultsRects[rectIndex], 1, (4 - column) * 24, (s16) (((digit->cur * 8) << 16) / 512));
                         } else {
                             TexturedRect quad;
                             s32 half;
@@ -1922,8 +1922,8 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                                 u8 value = (&digit->cur)[half];
 
                                 if (value != 0xFF) {
-                                    quad.u0 = g_resultsRects[rectIndex].u0 + (s16) ((value * 8 << 16) / 512);
-                                    quad.u1 = g_resultsRects[rectIndex].u1 + (s16) ((value * 8 << 16) / 512);
+                                    quad.u0 = g_resultsRects[rectIndex].u0 + (s16) (((value * 8) << 16) / 512);
+                                    quad.u1 = g_resultsRects[rectIndex].u1 + (s16) (((value * 8) << 16) / 512);
                                     if (slide <= 0) {
                                         quad.y0 = g_resultsRects[rectIndex].y0;
                                         quad.y1 = g_resultsRects[rectIndex].y1 + slide;
