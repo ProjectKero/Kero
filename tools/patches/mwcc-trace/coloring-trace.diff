@@ -1,0 +1,80 @@
+diff --git a/src/backend/Coloring.c b/src/backend/Coloring.c
+index 529a5ac..e850d02 100644
+--- a/src/backend/Coloring.c
++++ b/src/backend/Coloring.c
+@@ -19,6 +19,19 @@
+ #include "compiler/Scheduler.h"
+ #include "compiler/SpillCode.h"
+ #include "compiler/StackFrameEABI.h"
++#include <stdio.h>
++
++/* Coloring trace (not in the original): one line per virtual register,
++ * printed to stderr. */
++static const char *gTraceFunction = "?";
++static const char *gTraceClassNames[10] = {"GPR", "FPR", "?", "?", "?", "?", "?", "?", "?", "VR"};
++
++static const char *Trace_ObjectName(InterferenceNode *node)
++{
++    if (node->object == NULL || node->object->name == NULL)
++        return "-";
++    return node->object->name->name;
++}
+ 
+ struct InterferenceNode **gInterferenceGraph;
+ 
+@@ -143,10 +156,18 @@ InterferenceNode *Coloring_SimplifyGraph(int allocation, int register_count, int
+     unsigned int scan_index;
+     int removed;
+     int degree;
++    int trace_pass = 0;
+     stack = NULL;
++    for (scan_index = 32; scan_index < node_count; ++scan_index) {
++        node = gInterferenceGraph[scan_index];
++        fprintf(stderr, "COLOR %s %s v%u %s degree=%d neighbors=%d flags=%x (K=%d)\n", gTraceFunction,
++                gTraceClassNames[allocation], scan_index, Trace_ObjectName(node), node->degree, node->neighbor_count,
++                node->flags, register_count);
++    }
+     do {
+         remaining = NULL;
+         removed = 0;
++        ++trace_pass;
+         for (scan_index = 32; scan_index < node_count; ++scan_index) {
+             node = gInterferenceGraph[scan_index];
+             if ((node->flags & 6) == 0) {
+@@ -158,6 +179,8 @@ InterferenceNode *Coloring_SimplifyGraph(int allocation, int register_count, int
+                     node->next = stack;
+                     stack = node;
+                     removed = 1;
++                    fprintf(stderr, "COLOR %s %s v%u simplified in pass %d\n", gTraceFunction,
++                            gTraceClassNames[allocation], scan_index, trace_pass);
+                 } else {
+                     node->next = remaining;
+                     remaining = node;
+@@ -206,6 +229,8 @@ InterferenceNode *Coloring_SimplifyGraph(int allocation, int register_count, int
+         node->flags |= 2;
+         node->next = stack;
+         stack = node;
++        fprintf(stderr, "COLOR %s %s v%u spill candidate (cost %f)\n", gTraceFunction, gTraceClassNames[allocation],
++                node->virtual_register, best_cost);
+         do {
+             remaining = NULL;
+             changed = 0;
+@@ -294,6 +319,8 @@ int Coloring_SelectColors(int register_class, InterferenceNode *node)
+                 success = 0;
+             }
+         }
++        fprintf(stderr, "COLOR %s %s v%u %s -> %d\n", gTraceFunction, gTraceClassNames[register_class],
++                node->virtual_register, Trace_ObjectName(node), node->physical_register);
+         node = node->next;
+     }
+     return success;
+@@ -414,6 +441,9 @@ void Coloring_AllocateRegisters(Object *function)
+ {
+     unsigned int spill;
+ 
++    if (function != NULL && function->name != NULL)
++        gTraceFunction = function->name->name;
++
+     Registers_SetupVRs();
+     gColoringRegisterCount = gUsedVirtualRegistersVR;
+     if (gUsedVirtualRegistersVR > 0x20 && Registers_AvailableVRs() == 0) {
