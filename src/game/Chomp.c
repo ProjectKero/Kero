@@ -58,8 +58,8 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
 
             ResetMotionPlayback(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.counts[2]; i++) {
-                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids2[i]->shapeIndex, g_timedEventPhaseLogs.times2[i],
-                                        0);
+                id = g_timedEventPhaseLogs.ids2[i]->shapeIndex;
+                AppendMotionFrame(extra->child, id, g_timedEventPhaseLogs.times2[i], 0);
             }
             SetMotionFramesRepeats(extra->child, 1);
             id = GetTimedEventLogId(&g_timedEventPhaseLog, GetTrackerStep(&g_timedEventPhaseLog));
@@ -141,7 +141,7 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 97.67% (fuzzy) 169 (objcmp) 169 (rawdiff)
+ * @note Match: 97.67% (fuzzy) 81 (objcmp) 81 (rawdiff)
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
