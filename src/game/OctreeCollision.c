@@ -39,8 +39,8 @@ static inline void GetBarycentric(Vec *p, Vec *e1, Vec *e2, f32 *u, f32 *v) {
     f32 inv = 1.0f / (d12 * d12 - d11 * d22);
     f32 dp2 = DotVec(p, e2);
     f32 dp1 = DotVec(p, e1);
-
-    *u = inv * (d12 * dp2 - d22 * dp1);
+    *u = (1.0f / ((d12 * d12) - (d11 * d22))) * ((d12 * dp2) - (d22 * dp1));
+    *v = inv * ((d12 * dp1) - (d11 * dp2));
     *v = inv * (d12 * dp1 - d11 * dp2);
 }
 
@@ -1035,7 +1035,7 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 98.41% (fuzzy) 81 (objcmp) 81 (rawdiff) equivalent
+ * @note Match: 98.41% (fuzzy) 56 (objcmp) 56 (rawdiff) equivalent
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and

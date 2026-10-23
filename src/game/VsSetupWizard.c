@@ -567,6 +567,9 @@ static inline u8 *GetStockedItems(LevelTransitionPlayerRecord *players, int i) {
     return players[i].stockedItems;
 }
 
+/**
+ * @note Match: 98.53% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ */
 void ExitVsSetupState(void) {
     LevelTransitionPlayerRecord *players = g_levelTransitionParams.players;
     SaveSlotData *slot = g_currentSaveSlot;

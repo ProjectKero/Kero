@@ -153,6 +153,9 @@ static inline f32 SumOfSquares(f32 a, f32 b, f32 c) {
     return a * a + (b * b + c * c);
 }
 
+/**
+ * @note Match: 99.88% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ */
 s32 TickCloud(Scene *scene, Actor *actor) {
     CloudExtraData *extra = actor->extraData;
 
