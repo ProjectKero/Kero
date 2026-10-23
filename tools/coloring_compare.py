@@ -54,7 +54,7 @@ def main():
                            capture_output=True, text=True).stdout
     print(trace.splitlines()[0] if trace else f'no trace for {func}')
     for line in trace.splitlines()[1:]:
-        m = re.match(r'\s+v(\d+) (\S+) deg=(\d+) flags=\w+ -> r(\d+)', line)
+        m = re.match(r'\s+v(\d+) (\S+) deg=(\d+) flags=\w+ (?:cost=\d+ )?-> r(\d+)', line)
         if not m or int(m.group(4)) < 13:
             continue
         reg = int(m.group(4))

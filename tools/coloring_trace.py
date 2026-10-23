@@ -128,7 +128,11 @@ class K(gdb.Breakpoint):
         st['K'] = u32(esp()); return False
 class AfterSimplify(gdb.Breakpoint):
     def stop(self):
-        st['stack'] = int(gdb.parse_and_eval('$rax')) & 0xffffffff; return False
+        st['stack'] = int(gdb.parse_and_eval('$rax')) & 0xffffffff
+        if st['nodes'] is not None:
+            # spill costs are only computed during simplification
+            st['cost'] = {i: u32(u32(u32(GRAPH) + 4 * i) + 0xc) for i in st['nodes']}
+        return False
 class AfterSelect(gdb.Breakpoint):
     def stop(self):
         if st['nodes'] is None: return False
@@ -140,7 +144,8 @@ class AfterSelect(gdb.Breakpoint):
             nm, deg, fl, nb = st['nodes'][v]
             virt = ' '.join(f'v{x}' for x in sorted(x for x in nb if x >= 32))
             phys = ' '.join(f'r{x}' for x in sorted(x for x in nb if x < 32))
-            OUT.write(f'  v{v} {nm} deg={deg} flags={fl:x} -> r{r}  nbrs: {virt} | {phys}\n')
+            cost = st.get('cost', {}).get(v, 0)
+            OUT.write(f'  v{v} {nm} deg={deg} flags={fl:x} cost={cost} -> r{r}  nbrs: {virt} | {phys}\n')
         if st['pcode']: OUT.write('  pcode:\n' + st['pcode'])
         OUT.flush()
         return False
