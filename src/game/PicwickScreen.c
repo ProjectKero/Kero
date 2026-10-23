@@ -786,7 +786,7 @@ static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *sa
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 99.44% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
+ * @note Match: 99.70% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
  *
  * Draws the Picwick screen: a flat background, the backdrop, each tab
  * panel while it is faded in (FROGS, ITEMS, OPTIONS), the stocked item
@@ -804,9 +804,10 @@ static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *sa
  */
 void DrawPicwickScreenFrame(PicwickScreen *state) {
     SaveSlotData *saveSlot;
-    int i;
     s32 x;
     ShapeRecord *shape;
+    Actor *slotActor;
+    int i;
 
     ResetRenderState();
     SetScreenRenderState();
@@ -825,7 +826,8 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     }
 
     saveSlot = g_currentSaveSlot;
-    shape = GetRenderSlotIcon(g_actorTable[5]);
+    slotActor = g_actorTable[5];
+    shape = GetRenderSlotIcon(slotActor);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -837,7 +839,8 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     SetTexturedQuadState(1);
     DrawPicwickPartyBadges(state, saveSlot);
 
-    shape = GetRenderSlotIcon(g_actorTable[5]);
+    slotActor = g_actorTable[5];
+    shape = GetRenderSlotIcon(slotActor);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetColoredTexturedQuadState(1);
@@ -858,7 +861,8 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
         DrawPicwickSelectionWindow(state);
     }
 
-    shape = GetRenderSlotIcon(g_actorTable[5]);
+    slotActor = g_actorTable[5];
+    shape = GetRenderSlotIcon(slotActor);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetColoredTexturedQuadState(1);
