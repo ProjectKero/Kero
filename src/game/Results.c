@@ -1592,7 +1592,7 @@ s32 AwardRandomBonus(void) {
     f32 bestB;
     s32 bestC;
     s32 bestD;
-    u8 count = g_levelTransitionParams.playerCount;
+    u8 count;
     s32 i;
     s32 found;
     s32 bestE;
@@ -1610,7 +1610,7 @@ s32 AwardRandomBonus(void) {
     leader[2] = -1;
     leader[1] = -1;
     leader[0] = -1;
-    for (i = found = 0; i < count; i++) {
+    for (count = g_levelTransitionParams.playerCount, i = found = 0; i < count; i++) {
         if (bestA < g_levelTransitionParams.players[i].floatA) {
             bestA = g_levelTransitionParams.players[i].floatA;
             leader[0] = i;
