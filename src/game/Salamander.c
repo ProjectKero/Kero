@@ -326,6 +326,12 @@ static inline Actor *GetSalamanderBody(SalamanderExtraData *state) {
  * (5 and 7, with the player turning to face where the creature faces).
  *
  * NonMatching: register numbering and the order of the paired-single loads.
+ * Also the ground-hit switch: retail tests 0 first (to the shared
+ * zero-height body) and then searches 1..3; ours pivots on 2. Without
+ * case 0 the 1..3 tree is retail's, but no spelling with 0 found gets the
+ * leading test: case 0 merged with default (first or last), case orders,
+ * an if on 0 before the switch, y = 0 before the switch. And retail loads
+ * the body pointer into r4 and copies it to r29 after two other loads.
  */
 void TickSalamander(Scene *scene, Actor *actor) {
     SalamanderExtraData *state = actor->extraData;
