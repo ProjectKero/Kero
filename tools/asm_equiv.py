@@ -22,6 +22,13 @@ masked, with the same immediates and relocation targets. A literal-zero
 base (`0(0)`, `li`) is not a register field. Only GPR, FPR and CR-field
 operands may differ.
 
+Two spellings count as the same instruction: the two read operands of a
+commutative instruction (add, addc, adde, mullw, mulhw, mulhwu, and, or,
+xor, nand, nor, eqv, fadd(s), fmul(s), the A and C of the fmadd family,
+and their paired-single forms) may come in either order, and a register
+copy may be `mr`, `addi rD,rA,0` or `ori rA,rS,0`. (Swapped float operands
+differ only in which NaN comes out when both inputs are NaN.)
+
 What it proves. For every register read, explicit or implicit (call
 arguments, the return value, the callee-saved registers at a return), the
 set of instructions whose result can reach that read must be the same in
@@ -1199,6 +1206,48 @@ def shape(fn, ins):
     return (w & ~mask & 0xFFFFFFFF, tuple(key))
 
 
+def commutative(w):
+    """True when the instruction's first two register reads can trade places
+    without changing its result: add, addc, adde, mullw, mulhw(u), and, or,
+    xor, nand, nor, eqv, fadd(s), fmul(s), the fmadd family (A*C) and their
+    paired-single forms."""
+    op = w >> 26
+    if op == 31:
+        if fld(w, 1, 9) in (266, 10, 138, 235, 11, 75) and not (w >> 10) & 1:
+            return True
+        return fld(w, 1, 10) in (28, 444, 316, 476, 124, 284)
+    if op in (4, 59, 63):
+        return fld(w, 1, 5) in (21, 25, 28, 29, 30, 31) and not (op == 4 and fld(w, 1, 6) in (6, 7, 38, 39))
+    return False
+
+
+def move_source(ins, relocs):
+    """The register a plain register-to-register move copies (`mr`, which is
+    `or rA,rS,rS`, `addi rD,rA,0`, `ori rA,rS,0`), else None."""
+    w = ins.word
+    op = w >> 26
+    if relocs:
+        return None
+    if op == 31 and fld(w, 1, 10) == 444 and not w & 1 and fld(w, 21) == fld(w, 11):
+        return f"r{fld(w, 21)}"
+    if op == 14 and fld(w, 16) != 0 and w & 0xFFFF == 0:
+        return f"r{fld(w, 16)}"
+    if op == 24 and w & 0xFFFF == 0:
+        return f"r{fld(w, 21)}"
+    return None
+
+
+def read_groups(ins):
+    """(start, length) in reads() of each explicit register read."""
+    out, at = [], 0
+    for o in ins.ops:
+        if o[3]:
+            n = len(expand_cr(expand_ps([o[0]], ins.ps_r)))
+            out.append((at, n))
+            at += n
+    return out
+
+
 def _key_match(x, y):
     if isinstance(x, frozenset) and isinstance(y, frozenset):
         return bool(x & y)
@@ -1220,7 +1269,8 @@ def compare(A, B, in_regs, out_regs, callee_args, verbose):
     if A.n != B.n:
         return [(None, f"instruction count differs: {A.n} vs {B.n}")]
     for pa, pb in zip(A.insns, B.insns):
-        if not shapes_match(shape(A, pa), shape(B, pb)):
+        if not shapes_match(shape(A, pa), shape(B, pb)) and not (
+                move_source(pa, A.data["relocs"][pa.pos]) and move_source(pb, B.data["relocs"][pb.pos])):
             problem(pa.pos, f"instructions differ beyond register fields: `{pa.text}` vs `{pb.text}`")
             if len(problems) > 5 and not verbose:
                 return problems
@@ -1268,10 +1318,27 @@ def compare(A, B, in_regs, out_regs, callee_args, verbose):
         is_save_store = pos in A.slot_of and A.slot_of[pos][0] in ("store", "stmw")
         reads_a = ia.reads()
         reads_b = ib.reads()
+        explicit = ia.explicit_reads()
+        mva, mvb = move_source(ia, A.data["relocs"][pos]), move_source(ib, B.data["relocs"][pos])
+        if mva and mvb and not shapes_match(shape(A, ia), shape(B, ib)):
+            # the same move spelled two ways: compare what it copies
+            reads_a, reads_b, explicit = [mva], [mvb], 1
+        elif commutative(ia.word) and commutative(ib.word):
+            ga, gb = read_groups(ia), read_groups(ib)
+            if len(ga) >= 2 and ga[:2] == gb[:2] and ga[0][1] == ga[1][1]:
+                def key(F, st, regs):
+                    return [frozenset(classify(d, False) for d in F.get(st, r)) for r in regs]
+                (s0, n0), (s1, n1) = ga[0], ga[1]
+                xa = key(A, sta, reads_a[s0:s0 + n0]) + key(A, sta, reads_a[s1:s1 + n1])
+                yb = key(B, stb, reads_b[s0:s0 + n0]) + key(B, stb, reads_b[s1:s1 + n1])
+                xb = key(B, stb, reads_b[s1:s1 + n1]) + key(B, stb, reads_b[s0:s0 + n0])
+                if xa != yb and xa == xb:
+                    # the operands come in the other order: same result
+                    reads_b = (reads_b[:s0] + reads_b[s1:s1 + n1] + reads_b[s0 + n0:s1]
+                               + reads_b[s0:s0 + n0] + reads_b[s1 + n1:])
         if len(reads_a) != len(reads_b):
             problem(pos, "operand lists differ")
             continue
-        explicit = ia.explicit_reads()
         call_reads = set(getattr(ia, "call_reads", []))
         for k, (ra, rb) in enumerate(zip(reads_a, reads_b)):
             da = A.get(sta, ra)
