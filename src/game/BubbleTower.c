@@ -512,7 +512,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
 
     extra = walk = actor->extraData;
     player = g_levelData->player;
-    reach = extra->bubble[0]->extentMax.x * extra->bubble[0]->scale.x;
+    reach = extra->bubble[0]->scale.x * extra->bubble[0]->extentMax.x;
     reachSquared = reach * reach;
 
     if (player != NULL && IsAboveRingTop(extra, player)) {
