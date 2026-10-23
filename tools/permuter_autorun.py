@@ -691,8 +691,11 @@ def cmd_run(args):
         queue = queue[k - 1::n]
     if args.reverse:
         queue.reverse()
+    qname = os.path.basename(args.queue)
     for func in queue:
-        if state.get(func, {}).get('status') in DONE:
+        # Finished on this machine for this queue. A function another queue
+        # finished (an older entry without a queue name included) runs again.
+        if state.get(func, {}).get('status') in DONE and state[func].get('queue') == qname:
             continue
         if git('status', '--porcelain', '--untracked-files=no', '--', 'src', 'include').strip():
             sys.exit('src/ or include/ has uncommitted changes; commit or stash them first')
@@ -714,7 +717,7 @@ def cmd_run(args):
             print(f'{func}: {detail}; skipped', flush=True)
             continue
         if not args.dry_run:
-            state[func] = {'status': status, 'detail': detail,
+            state[func] = {'status': status, 'detail': detail, 'queue': qname,
                            'at': datetime.datetime.now().isoformat(timespec='seconds'), 'host': socket.gethostname()}
             save_state(state)
         record(func, status, detail, args, args.queue, os.path.join(AUTO_WORK, func))

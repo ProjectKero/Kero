@@ -4,8 +4,9 @@
 
 Run it with the Bash tool and let it finish. It reads the file from
 origin/main (git fetch; the working tree is not touched) and remembers, in
-.git/, how many `## N.` replies it has already shown this checkout. Replies
-you have not seen are printed at once. If there are none, it checks every 30
+.git/, the highest `## N.` reply number it has already shown this checkout,
+so a file trimmed down to its current replies still works. Replies you have
+not seen are printed at once. If there are none, it checks every 30
 seconds and prints the next one as soon as it appears. After 9 minutes
 without one it prints "no reply yet": run it again.
 """
@@ -21,9 +22,10 @@ seen_file = os.path.join(git_dir, 'wait_for_reply.' + re.sub(r'\W', '_', path))
 
 
 def sections():
+    """(number, text) of each `## N.` reply."""
     subprocess.run(['git', 'fetch', '-q', 'origin', 'main'], capture_output=True)
     text = subprocess.run(['git', 'show', f'origin/main:{path}'], capture_output=True, text=True).stdout
-    return re.split(r'(?m)^(?=## \d+\.)', text)[1:]
+    return [(int(re.match(r'## (\d+)\.', p).group(1)), p) for p in re.split(r'(?m)^(?=## \d+\.)', text)[1:]]
 
 
 try:
@@ -32,10 +34,10 @@ except (OSError, ValueError):
     seen = 0
 deadline = time.time() + 540
 while True:
-    now = sections()
-    if len(now) > seen:
-        print(''.join(now[seen:]).strip())
-        open(seen_file, 'w').write(str(len(now)))
+    new = [(n, p) for n, p in sections() if n > seen]
+    if new:
+        print(''.join(p for _, p in new).strip())
+        open(seen_file, 'w').write(str(max(n for n, _ in new)))
         sys.exit(0)
     if time.time() > deadline:
         break
