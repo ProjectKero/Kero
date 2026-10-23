@@ -110,22 +110,18 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   routines (PCodeListing.c fn_004c4bd0 etc.) are empty in the shipped
   compiler, so stage dumps are not available.
 
-- **Unfolded `addi rX, rY, 0` (DrawGlowRings in game/GlowRings,
-  DrawFadingParticleItem in game/SparkParticles).** Retail forms each shape
-  pointer as base + 0 in a new register, then copies and adds 0x10 for the
-  pair's second shape, and puts `&g_glowRings` straight into r30. About 30
-  spellings tried (index forms, pair and accessor helpers, typed pointers,
-  `&x[0][0]`, `+ 0`, a 2-D shape type, global access); none changes the
-  code. DrawGashaponPrizePopup (game/Gashapon) shows the same thing for its
-  rects: `addi rX, base, 0x60` then `addi rX, rX, 0x110` where ours folds to
-  0x170. Passing the table and index through an inline
-  `RectAt(table, index)` helper changes nothing.
-  DrawFadingParticleItem's other symptom (the table address built in r0 and
-  moved into its saved register) went away with a named pointer to the first
-  table, `PackedCurveKey *innerSize = (PackedCurveKey *) curves;` (raw
-  111 -> 13). The same alias in DrawGlowRings (`data->shapes[0]`,
-  `data->rings[0].fade`) gets its own saved register instead, and inline
-  shape helpers fold away; the `addi 0` itself is still unexplained.
+- **Unfolded `addi rX, rY, 0` is a section-base address (solved).** When a
+  function uses several .data objects of its own unit, MWCC loads the
+  section's address once into a saved register and forms each object's
+  address as `addi rX, base, offset`; the object at the section's start gives
+  `addi rX, base, 0`, and `addi base, 0x60` then `addi rX, rX, 0x110` means
+  two separate objects. One big table addressed by offsets folds instead. The
+  fix is the data, not the code: split the table into the real arrays (with
+  their symbols.txt entries). Done: DrawGlowRings (ten arrays),
+  DrawFadingParticleItem (five curves, 4 -> 0). Retail has 22 such
+  instructions in game code; the functions holding them that do not match
+  yet are listed by `objdump -dr` of build/GKREB2/obj (an `addi` with a 0
+  immediate and no relocation).
 - **SampleAnimBoneTree (game/AnimSkeleton).** Retail has no out-of-line
   copies of LerpAnimKeyPos, GetAnimKeyPos or GetAnimKeyRot, so it never
   called them at any inline depth: the paired-single code was probably
