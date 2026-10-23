@@ -178,7 +178,22 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   above them. To reorder slots, move the block into its own inline helper.
   Two inlined copies of a helper that share one slot in retail mean the
   buffer was declared once in the caller and passed in (ChampionIntro's
-  `pivot`).
+  `pivot`). The same goes for one helper's scratch that retail places next
+  to a caller-scope local: declare it in the caller and pass it in
+  (UpdateJumpToFly's track-step `delta` beside `nodePos`, 40 -> 26,
+  equivalent). Read the slot map with a script that pairs retail and our
+  `N(r1)` offsets per differing instruction, so you see which local moved.
+- **Identical code in sibling functions is a lost helper.** A block copied
+  verbatim into 2-3 functions (the swing states' spark at the shape
+  midpoint) was one inline helper in retail; extracting it fixed
+  UpdateSwingTrajectory's frame (139 -> 94) and kept the siblings at 0.
+  Give the helper's scratch struct (a GroundProbe) to the innermost helper
+  that uses it.
+- **A helper argument written `-x` negates at the call.** If retail loads
+  `x` early but `fneg`s it late, at the store, the original filled the
+  struct in place (`plane.d = -n->extentMax.y;`), not through a
+  `MakePlane(&p, ny, -h)` helper. Cap planes in SweepCollision: three
+  functions, two now equivalent.
 - **Force scalars onto the stack with a local struct.** When retail keeps
   a counter or index in a stack slot (`lwz`/`stw` at `N(r1)` around each
   use) where ours holds it in a register, group those locals in one
