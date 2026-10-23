@@ -486,7 +486,7 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
 /**
  * @note Address: 0x80067A94
  * @note Size: 0x524
- * @note Match: 98.78% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 98.84% (fuzzy) 14 (objcmp) 14 (rawdiff)
  *
  * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing.h). First
  * it hits the six bubbles against the level player when the player is above
@@ -580,8 +580,9 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             extra->unkDA = 1;
         } else {
             Actor *held;
+            f32 ease = EvaluateEasingCurve(3, extra->timer, 1.0f);
 
-            extra->angle += scene->frameDt * (g_bubbleTowerParams[0] * EvaluateEasingCurve(3, extra->timer, 1.0f));
+            extra->angle += scene->frameDt * (g_bubbleTowerParams[0] * ease);
             TurnBubbleTower(extra, extra->angle);
             held = GetHeldActor(extra);
             if (held != NULL) {

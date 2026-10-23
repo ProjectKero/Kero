@@ -438,7 +438,7 @@ s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *pt
 /**
  * @note Address: 0x800CA310
  * @note Size: 0xBD0
- * @note Match: 99.99% (fuzzy) 1 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Returns the first face of `leaf` (triangles, then quads) that the
  * segment from `ptA` along `delta` crosses from the front, storing the
@@ -450,12 +450,6 @@ s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *pt
  *
  * The hit point is computed before the vertices are gathered, which is
  * where retail schedules its store.
- *
- * NonMatching: one load. In the last fallback, IsInsidePolygon's first
- * read of `verts[3]` goes through the saved `verts` pointer (0xc(r31))
- * where retail reads the stack slot (0x6c(r1)). Declaration order of the
- * helper's locals, `verts + 1`, and moving `verts[2] = verts[3]` do not
- * change it.
  */
 OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
     OctreeFace *face;
@@ -524,6 +518,7 @@ OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec
 
         if (face->quadFallbackFlags & 1) {
             Vec normal;
+            Vec **firstTri = &verts[1];
 
             ComputeTriangleNormal(&normal, verts[1], verts[2], verts[3]);
             dnd = DotVec(delta, &normal);
@@ -531,7 +526,7 @@ OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec
                 t = -(-DotVec(&normal, verts[1]) + DotVec(ptA, &normal)) / dnd;
                 if (t >= -1e-7f && t <= 1.0000001f) {
                     ScaleAddVec(&hit, delta, t, ptA);
-                    if (IsInsidePolygon(&normal, &hit, &verts[1], 3)) {
+                    if (IsInsidePolygon(&normal, &hit, firstTri, 3)) {
                         *outHit = hit;
                         return face;
                     }
