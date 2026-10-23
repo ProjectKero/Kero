@@ -1035,13 +1035,14 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 digit) {
     } else {
         /* Retail materializes the 0x40 and ANDs it (`li 0x40; and`); this
          * form gives that and the function's size. Fuzzy scores it lower than
-         * the folded mask, but it is fewer real differences. */
+         * the folded mask, but it is fewer real differences. Setting u before
+         * v gives retail's schedule for this branch's stores. */
         s32 column = (digit == 0) ? 0x40 : 0;
 
+        uv->u0 = (column << 0xE) / 256;
+        uv->u1 = ((column + 0x40) << 0xE) / 256;
         uv->v0 = 0x2924;
         uv->v1 = 0x3DB6;
-        uv->u0 = ((column << 0xE) / 256);
-        uv->u1 = (((column + 0x40) << 0xE) / 256);
     }
 }
 
@@ -1699,7 +1700,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
- * @note Match: 94.24% (fuzzy) 80 (objcmp) 80 (rawdiff)
+ * @note Match: 96.11% (fuzzy) 66 (objcmp) 66 (rawdiff)
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,

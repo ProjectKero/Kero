@@ -120,7 +120,7 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 99.61% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
+ * @note Match: 99.83% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
  *
  * One step of the player riding `path` (TickTube): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
@@ -145,7 +145,6 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     Vec *start = &path->stretches[index].center;
     f32 length;
     f32 progress;
-    f32 along;
     Vec points[5];
     Vec offset;
     Vec direction;
@@ -185,9 +184,8 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
         progress = DotVec(&offset, &direction);
     }
     ScaleVec(&velocity, &direction, path->speed);
-    along = fabsf(progress);
+    ScaleVec(&anchor, &direction, fabsf(progress));
     progress /= length;
-    ScaleVec(&anchor, &direction, along);
     SubVec(&anchor, &anchor, &offset);
     ScaleAddVec(&velocity, &anchor, path->pull, &velocity);
     ScaleAddVec(&path->position, &velocity, scene->frameDt, &path->position);

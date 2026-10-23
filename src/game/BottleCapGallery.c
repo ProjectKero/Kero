@@ -703,7 +703,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008B248
  * @note Size: 0x7E8
- * @note Match: 99.33% (fuzzy) 58 (objcmp) 58 (rawdiff) equivalent
+ * @note Match: 99.62% (fuzzy) 30 (objcmp) 30 (rawdiff) equivalent
  *
  * The gallery's input for one frame, from `pad`'s newly pressed buttons plus
  * a press made by tilting the left stick past PAD_STICK_THRESHOLD and holding it (the
@@ -729,6 +729,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
     u32 buttons = pad->trg;
     u32 held = pad->held;
+    BottleCapSlot *slot;
     s8 stickX;
     s8 stickY;
 
@@ -804,7 +805,6 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             } else {
                 if (buttons & PAD_BUTTON_A) {
                     if (gallery->slots[gallery->selected].unlocked != 0) {
-                        BottleCapSlot *slot;
                         s32 i;
 
                         gallery->mode = BOTTLE_CAP_GALLERY_INSPECT;
@@ -909,13 +909,13 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             }
         }
         if (pad->prevSubstickX != 0) {
-            BottleCapSlot *slot = &gallery->slots[gallery->selected];
             f32 cosA;
             f32 sinA;
             f32 a;
             f32 b;
             s32 row;
 
+            slot = &gallery->slots[gallery->selected];
             SinCosPoly(&sinA, &cosA, 0.003125f * pad->prevSubstickX);
             for (row = 0; row < 3; row++) {
                 a = slot->spin[row][0];
@@ -925,13 +925,13 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             }
         }
         if (pad->prevSubstickY != 0) {
-            BottleCapSlot *slot = &gallery->slots[gallery->selected];
             f32 cosA;
             f32 sinA;
             f32 a;
             f32 b;
             s32 row;
 
+            slot = &gallery->slots[gallery->selected];
             SinCosPoly(&sinA, &cosA, 0.003125f * pad->prevSubstickY);
             for (row = 0; row < 3; row++) {
                 a = slot->spin[row][1];
@@ -941,8 +941,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             }
         }
         if (pad->prevStickY != 0) {
-            BottleCapSlot *slot = &gallery->slots[gallery->selected];
-
+            slot = &gallery->slots[gallery->selected];
             slot->scale += 0.005f * pad->prevStickY;
             if (slot->scale > 2.8f) {
                 slot->scale = 2.8f;
