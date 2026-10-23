@@ -25,10 +25,14 @@
  * fails. Unlike WriteCardFileByName, a frame whose icon format is NONE
  * shows the image of the next frame that has one (image 0 if none does).
  *
- * Residual: callee-saved register assignment only (the loop's hoisted
- * addresses and fileNo/diskId/record trade registers).
+ * NonMatching: register numbering only (the record cursor and base
+ * pointers trade r24/r25/r27).
  *
- * NonMatching: register numbering only (the record cursor and base pointers trade r24/r25/r27).
+ * Clue: a permuter output reached 10 by passing the comment read's length
+ * through an inline CARDRead wrapper as `(end & ~511) & 0xFFFFFFFFFFFFFFFFu`
+ * (a no-op 64-bit mask, so not landed; without the mask, 76). A plain
+ * wrapper, or the rounding done inside a helper with u32, s32, int, u64 or
+ * s64 lengths, stays at 82 or worse.
  */
 s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
     CARDFileInfo fileInfo;
