@@ -1036,7 +1036,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
- * @note Match: 98.96% (fuzzy) 30 (objcmp) 30 (rawdiff)
+ * @note Match: 99.17% (fuzzy) 30 (objcmp) 30 (rawdiff)
  *
  * Draws the player rows of the VS arena setup (tab 1), faded by that
  * tab's glow: the header, then for each of the four rows its label and a
@@ -1049,7 +1049,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
  */
 void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     s32 half;
-    s32 color = (((u8) ((s32) (255.0f * state->tabGlow[1].level))) | 0xFFFF0000) | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[1].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 *rowY;
     s32 row;
