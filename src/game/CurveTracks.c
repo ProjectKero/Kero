@@ -397,7 +397,7 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
 /**
  * @note Address: 0x80138B30
  * @note Size: 0x430
- * @note Match: 95.64% (fuzzy) 34 (objcmp) 34 (rawdiff)
+ * @note Match: 95.64% (fuzzy) 31 (objcmp) 31 (rawdiff)
  *
  * Fills in the tangents of a rotation spline key, Kochanek-Bartels style but on
  * quaternions. The logs of the rotation from the key to its previous and to its
@@ -481,10 +481,10 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
     {
         f32 halfTension = 0.5f * (1.0f - key->tension);
         f32 oneMinusBias = 1.0f - key->bias;
-        f32 inBase = halfTension * (2.0f - oneMinusContinuity);
         f32 outBase = halfTension * oneMinusContinuity;
         f32 onePlusBias = 2.0f - oneMinusBias;
-        f32 prevWeightOut = -((prevScale * (outBase * onePlusBias)) - 1.0f) / 2.0f;
+        f32 prevWeightOut = (-((prevScale * (outBase * onePlusBias)) - 1.0f)) / 2.0f;
+        f32 inBase = halfTension * (2.0f - oneMinusContinuity);
         f32 nextWeightOut = ((nextScale * (outBase * oneMinusBias)) - 1.0f) / 2.0f;
         f32 nextWeightIn = nextScale * (inBase * onePlusBias) / 2.0f;
         f32 prevWeightIn = prevScale * (-inBase * oneMinusBias) / 2.0f;
