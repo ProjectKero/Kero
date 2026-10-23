@@ -170,7 +170,10 @@ def build_scaffold(func, unit, work):
         if os.path.exists(os.path.join(ROOT, name)):
             shutil.move(os.path.join(ROOT, name), os.path.join(work, name))
     if not m:
-        return None, 'permuter --debug gave no base score'
+        # Say why: the last lines the permuter printed, joined so they fit the log row.
+        tail = [l.strip() for l in (r.stdout + r.stderr).strip().splitlines() if l.strip()][-4:]
+        open(os.path.join(work, 'debug_output.txt'), 'w', encoding='utf-8').write(r.stdout + r.stderr)
+        return None, 'permuter --debug gave no base score: ' + (' / '.join(tail) or 'no output')[:300]
     r = run([sys.executable, 'tools/permuter_ties.py', 'check', func, '--work', work])
     first = (r.stdout.strip().splitlines() or [''])[0]
     if not first.startswith('FAITHFUL'):
