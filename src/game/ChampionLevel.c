@@ -2550,16 +2550,18 @@ void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
  * The text Y is derived from the index (`0xD0 + i * 0x28`), which retail
  * strength-reduces after the item pointer; `dy` is its own counter.
  *
- * Matches only with `dy` declared as a one-element array, an artificial
- * register-allocator perturbation (found with the permuter): as a plain
- * local, the popup and `dy` take each other's registers (retail: popup r30,
- * dy r29; 11 differences). A struct holding dy also works; volatile does not.
+ * The row's text x and y offset live in a `row` struct. That grouping is
+ * what matches: as plain locals the popup and `dy` take each other's
+ * registers (retail: popup r30, dy r29; 11 differences). Found from a
+ * permuter output that made `dy` a one-element array; volatile does not
+ * work.
  */
 s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     s32 i;
-    /* Artificial: dy as a one-element array only steers register
-     * allocation (see the doc). */
-    s32 dy[1];
+    struct {
+        s32 textX;
+        s32 dy;
+    } row;
 
     if (op == 2) {
         return 0;
@@ -2569,23 +2571,24 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
             LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
         }
         SetFontAtlas(0);
-        for (i = 0, dy[0] = 0; i < record->itemCount; i++) {
+        row.textX = 0xFE;
+        for (i = 0, row.dy = 0; i < record->itemCount; i++) {
             BindTexture(GetResourceSlotBinding(8));
             ClearVtxDesc(0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
             if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
-                DrawQuadOffsetY(&g_itemListPopupRects[0], 1, dy[0]);
-                DrawQuadOffsetY(&g_itemListPopupRects[1], 1, dy[0]);
-                DrawQuadOffsetY(&g_itemListPopupRects[2], 1, dy[0]);
+                DrawQuadOffsetY(&g_itemListPopupRects[0], 1, row.dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[1], 1, row.dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[2], 1, row.dy);
             } else {
-                DrawQuadOffsetY(&g_itemListPopupRects[3], 1, dy[0]);
-                DrawQuadOffsetY(&g_itemListPopupRects[4], 1, dy[0]);
-                DrawQuadOffsetY(&g_itemListPopupRects[5], 1, dy[0]);
+                DrawQuadOffsetY(&g_itemListPopupRects[3], 1, row.dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[4], 1, row.dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[5], 1, row.dy);
             }
-            DrawTextLineById(0xFE, 0xD0 + i * 0x28, record->items[i].text, (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
-            dy[0] += 0x28;
+            DrawTextLineById(row.textX, 0xD0 + i * 0x28, record->items[i].text, (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
+            row.dy += 0x28;
         }
     }
     return 1;
