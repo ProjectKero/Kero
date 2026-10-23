@@ -21,7 +21,9 @@ ignored). For each function, in order:
     --iterations.
  4. Splice each output that scores at or below the base into the real
     source and rebuild the unit. The best one that lowers rawdiff, with every
-    other function in the unit unchanged, wins.
+    other function in the unit unchanged, wins. For a function that is not
+    equivalent to retail yet, any output that makes it equivalent
+    (tools/asm_equiv.py) beats every output that does not, at any rawdiff.
  5. Minimize the winner (tools/source_minimize.py): every hunk the code does
     not need goes back to the old text, and lines the change leaves dead are
     deleted when the function's bytes stay identical. A new compiler warning
@@ -29,10 +31,11 @@ ignored). For each function, in order:
  6. Decide, with no judgment involved:
       - The change lands when it is proven safe: a function that was
         equivalent to retail is still equivalent (tools/asm_equiv.py), and a
-        function that was not is equivalent to our own previous compile,
-        i.e. only register allocation changed. It must also leave no
-        permuter names (new_var, inline_fn), new helpers, empty blocks,
-        `if (1)`, self-assignments or comma expressions behind.
+        function that was not is now equivalent to retail or is equivalent
+        to our own previous compile, i.e. only register allocation changed.
+        It must also leave no permuter names (new_var, inline_fn), new
+        helpers, empty blocks, `if (1)`, self-assignments or comma
+        expressions behind.
       - Anything else that lowers rawdiff is written to
         handoffs/autorun/review/<Func>.patch for a reviewer, and the source
         is left alone.
@@ -191,8 +194,8 @@ def candidate_function(text, func):
     if not starts:
         return None
     i = starts[-1]
-    j = i + 1
-    while lines[j].strip() != '{' and not lines[i].rstrip().endswith('{'):
+    j = i  # the line that opens the body: the signature itself or a later `{`
+    while not lines[j].rstrip().endswith('{'):
         j += 1
     k = j + 1
     while lines[k] != '}':
@@ -547,21 +550,28 @@ def judge(func, unit, work, before):
         for h in touched:
             splice(path, h, candidate_function(text, h), [])
         res = source_minimize.measure(path, func)
-        if not (res and res[0] < before and (best is None or res[0] < best[0])):
+        if not res:
+            continue
+        # Equivalence to retail is worth more than any rawdiff gain: for a
+        # function that is not equivalent yet, a candidate that makes it
+        # equivalent wins over every one that does not, at any rawdiff.
+        reaches = not was_equiv(func) and proven(retail, obj, func)
+        if not (reaches or res[0] < before):
+            continue
+        if best is not None and (not reaches, res[0]) >= (not best[5], best[0]):
             continue
         if not (source_minimize.not_worse(res[1], rest0) if touched else res[1] == rest0):
             continue
-        # Equivalence to retail is worth more than any rawdiff gain.
         if loses_equivalence(changed_functions(before_obj, obj, names)):
             continue
-        best = (res[0], os.path.basename(d), open(path).read(), helpers, touched)
+        best = (res[0], os.path.basename(d), open(path).read(), helpers, touched, reaches)
     open(path, 'w').write(base_text)
     if best is None:
         source_minimize.measure(path, func)
         return 'no-win', (f'rawdiff {before}; {len(outputs)} output(s) at or below base, none lowers rawdiff'
-                          + (' and keeps equivalence' if was_equiv(func) else ''))
+                          + (' and keeps equivalence' if was_equiv(func) else ' or makes it equivalent'))
 
-    count, out_name, spliced, helpers, touched = best
+    count, out_name, spliced, helpers, touched, reaches = best
     open(path, 'w').write(spliced)
     kept = []
     for h in touched + [func]:
@@ -592,21 +602,38 @@ def judge(func, unit, work, before):
         open(path, 'w').write(base_text)
         source_minimize.measure(path, func)
         return 'no-win', f'{out_name}: the result changed during cleanup'
+    if reaches and not proven(retail, obj, func):
+        # Minimizing scores rawdiff only and undid something equivalence
+        # needs: keep the whole candidate instead.
+        open(path, 'w').write(spliced)
+        res = source_minimize.measure(path, func)
+        after = res[0]
+        remaining = helpers
 
     # Safe when every function whose bytes changed is proven: still
     # equivalent to retail if it was, otherwise equivalent to our previous
     # compile (only register allocation moved).
     changed = changed_functions(before_obj, obj, names)
     problems = []
+    now_equiv = []
     for n in changed:
         if was_equiv(n):
             if not proven(retail, obj, n):
                 problems.append(f'{n} loses equivalence to retail')
+        elif proven(retail, obj, n):
+            now_equiv.append(n)  # proven to behave like retail: safe
         elif not proven(before_obj, obj, n):
             problems.append(f'{n} changes its instruction stream')
     safe = not problems
     others = [n for n in changed if n != func]
-    why = ('still equivalent to retail' if was_equiv(func) else 'register allocation only') if safe else '; '.join(problems)
+    if func in now_equiv:
+        why = 'now matches retail' if after == 0 else 'now equivalent to retail'
+    else:
+        why = 'still equivalent to retail' if was_equiv(func) else 'register allocation only'
+    if not safe:
+        why = '; '.join(problems)
+    if [n for n in now_equiv if n != func]:
+        why += f'; {", ".join(n for n in now_equiv if n != func)} now equivalent to retail'
     if others:
         why += f'; also changes {", ".join(others)} (none gets worse)'
     issues = suspects(base_text, open(path).read(), remaining)
@@ -624,7 +651,8 @@ def judge(func, unit, work, before):
     os.makedirs(REVIEW_DIR, exist_ok=True)
     patch = run(['git', 'diff', '--', rel]).stdout
     reasons = problems + issues
-    header = (f'# {func} ({unit}): rawdiff {before} -> {after}, from {out_name}\n'
+    header = (f'# {func} ({unit}): rawdiff {before} -> {after}, from {out_name}'
+              + (' (NOW EQUIVALENT TO RETAIL)' if func in now_equiv else '') + '\n'
               f'# Needs review: {"; ".join(reasons)}\n'
               f'# Apply with: git apply handoffs/autorun/review/{func}.patch\n')
     open(os.path.join(REVIEW_DIR, func + '.patch'), 'w').write(header + patch)
@@ -739,8 +767,11 @@ def record(func, status, detail, args, logname, work):
         paths += ['src', 'include']
     if status == 'review':
         paths.append(os.path.relpath(os.path.join(REVIEW_DIR, func + '.patch'), ROOT))
-    title = {'landed': f'Autorun: {func} rawdiff {detail.split(" (")[0]}',
-             'review': f'Autorun: {func} needs review'}.get(status, f'Autorun: {func} {status}')
+    # judge() puts the function's own '; now equivalent to retail' right
+    # after the output name (other functions' come as '; F now ...').
+    equiv = ', now equivalent' if '; now equivalent to retail' in detail else ''
+    title = {'landed': f'Autorun: {func} rawdiff {detail.split(" (")[0]}{equiv}',
+             'review': f'Autorun: {func} needs review{equiv}'}.get(status, f'Autorun: {func} {status}')
     try:
         commit_and_push(paths, f'{title}\n\n{detail}\n', args.push)
     except RuntimeError as e:

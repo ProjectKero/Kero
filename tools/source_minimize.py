@@ -100,7 +100,10 @@ def measure(path, func):
                 and 'mwcceppc' not in l]
     out = subprocess.run([sys.executable, 'tools/elfutil.py', 'objcmp', unit], cwd=ROOT,
                          capture_output=True, text=True, encoding='utf-8', errors='surrogateescape').stdout
-    rest = sorted(l for l in out.splitlines() if 'function(s)' not in l and not l.startswith(func + ':'))
+    # objcmp's summary line ('N function(s) ...', or 'ALL CODE IDENTICAL'
+    # once nothing differs) is not about any one function.
+    rest = sorted(l for l in out.splitlines()
+                  if 'function(s)' not in l and 'ALL CODE IDENTICAL' not in l and not l.startswith(func + ':'))
     rest += ['warning: ' + w for w in warnings]
     rd = subprocess.run([sys.executable, 'tools/elfutil.py', 'rawdiff', f'build/GKREB2/obj/{unit}.o', obj, func],
                         cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='surrogateescape').stdout
