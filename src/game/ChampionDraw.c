@@ -1369,6 +1369,10 @@ static void DrawChampionBlink(LevelData *level);
  *
  * NonMatching: register numbering in the score loops and the banner cases,
  * and scheduling in the scaled icon quads.
+ *
+ * Not equivalent: besides register numbering, retail keeps the
+ * int-to-float bias word in one register (r27) for every conversion through
+ * the 0x258 slot, and one block near the end is scheduled differently.
  */
 void DrawChampionOverlay(LevelData *level) {
     PlayerState *player = &level->playerStates[level->activePlayer];

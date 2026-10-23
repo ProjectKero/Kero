@@ -280,6 +280,10 @@ void TickElectricBall(Scene *scene, Actor *actor) {
  * a tint byte and another between the node, the stride and the loop
  * counter, so it saves one GPR fewer; the float constants and tint bytes
  * take different register numbers as a result.
+ *
+ * The hoisted tint-byte loads also come in another order (retail loads
+ * byte 2 before byte 0); tint as a GXColor, or the bytes read into locals
+ * in either order, is worse.
  */
 void DrawShimmerShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;

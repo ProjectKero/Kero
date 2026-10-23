@@ -970,6 +970,12 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
  *
  * NonMatching: register allocation differs (the path, output and shape
  * pointers sit one register lower than in retail).
+ *
+ * Not equivalent: retail recomputes &shape->faceMesh (addi rN, shape, 0x30)
+ * for the second LegHitsFaceMesh of the apex pair, where ours reuses the
+ * first call's, so ours is one instruction short there. Giving the pair
+ * (or the loop) its own faceMesh local, or dropping the loop's, does not
+ * reproduce it.
  */
 s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int count, int apexStep, SweepContact *out) {
     Vec corners[8];
