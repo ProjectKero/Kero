@@ -530,7 +530,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 TransformPoints(cameraMtx.m, corners, corners, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(corners[0][0], corners[0][1], corners[0][2]);
-                GXColor4u8((&headPacked)->r, (&headPacked)->g, (&headPacked)->b, (&headPacked)->a);
+                GXColor4u8(headPacked.r, headPacked.g, headPacked.b, headPacked.a);
                 GXWGFifo.u8 = 0;
                 GXPosition3f32(corners[1][0], corners[1][1], corners[1][2]);
                 GXColor4u8(headBytes->r, headBytes->g, headBytes->b, headBytes->a);
