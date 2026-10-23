@@ -2303,10 +2303,11 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
  * loop's start values, so its pointer inductions are set up from those
  * registers.
  *
- * NonMatching: register numbering only. itemIndex and maxTexSlot trade
- * r20/r26 (retail keeps itemIndex in r26, the register it stores to
- * indStageMask). No grouping or order of the zero assignments (745 tried)
- * does better.
+ * NonMatching: register numbering only. Retail takes the zero it stores to
+ * indStageMask, and the one it shifts for the first stage's offset, from
+ * itemIndex (r26); ours takes them from maxTexSlot (r20) and stage (r31),
+ * and itemIndex and maxTexSlot trade r20/r26. No grouping or order of the
+ * zero assignments (745 tried) does better.
  */
 void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     s32 bit;
