@@ -1940,6 +1940,13 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
  * the far-end case; without it (a fall-through corner block after the
  * edge case, or a `for (;;)` that `continue`s into the corner arm) the
  * function compiles further from retail.
+ *
+ * Not equivalent: edgeLenSq and distSq are the same LengthSqXZ, which MWCC
+ * turns into one evaluation and a copy; retail keeps the evaluation in
+ * edgeLenSq and copies it to distSq, ours the other way round. Computing
+ * distSq first, a plain copy either way, a chained assignment, either
+ * declaration order, inline x*x + z*z spellings, and a separate cornerSq
+ * for the corner distance do not swap them.
  */
 s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad) {
     f32 refOffZ;
