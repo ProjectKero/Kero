@@ -1399,7 +1399,7 @@ static inline s32 ProbeDownOnto(Actor *node, Actor *actor, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 99.68% (fuzzy) 44 (objcmp) 44 (rawdiff)
+ * @note Match: 99.69% (fuzzy) 40 (objcmp) 40 (rawdiff)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1553,11 +1553,10 @@ finish_hit_reaction:
          * nothing here. */
         AdvanceAnimTimerAndEvaluate(actor, dt);
         if (obj->animTime >= 0xD8U) {
-            s32 atEnd;
             Vec *node;
 
             obj->flags |= 0x40000000;
-            node = AdvanceTrackCursor(actor, obj, dt, &atEnd);
+            node = NextTrackNode(actor, obj, dt);
 
             nodePos = *node;
             actor->pos = nodePos;
