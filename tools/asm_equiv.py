@@ -26,7 +26,8 @@ Two spellings count as the same instruction, each exact for every input:
 the two read operands of a commutative integer instruction (add, addc,
 adde, mullw, mulhw, mulhwu, and, or, xor, nand, nor, eqv) may come in
 either order, and a register copy may be `mr` (`or rA,rS,rS`),
-`and rA,rS,rS`, `addi rD,rA,0` (rA not r0) or `ori rA,rS,0`. Float
+`and rA,rS,rS`, `addi rD,rA,0` or `addis rD,rA,0` (rA not r0) or
+`ori rA,rS,0`. Float
 operands may not be swapped: with two NaN inputs the result is the first
 operand's NaN.
 
@@ -1223,15 +1224,15 @@ def commutative(w):
 
 def move_source(ins, relocs):
     """The register a plain register-to-register copy reads (`mr`, which is
-    `or rA,rS,rS`; `and rA,rS,rS`; `addi rD,rA,0` with rA not r0;
-    `ori rA,rS,0`), else None. Each copies its source exactly."""
+    `or rA,rS,rS`; `and rA,rS,rS`; `addi rD,rA,0` or `addis rD,rA,0` with
+    rA not r0; `ori rA,rS,0`), else None. Each copies its source exactly."""
     w = ins.word
     op = w >> 26
     if relocs:
         return None
     if op == 31 and fld(w, 1, 10) in (444, 28) and not w & 1 and fld(w, 21) == fld(w, 11):
         return f"r{fld(w, 21)}"
-    if op == 14 and fld(w, 16) != 0 and w & 0xFFFF == 0:
+    if op in (14, 15) and fld(w, 16) != 0 and w & 0xFFFF == 0:  # addi, addis
         return f"r{fld(w, 16)}"
     if op == 24 and w & 0xFFFF == 0:
         return f"r{fld(w, 21)}"
