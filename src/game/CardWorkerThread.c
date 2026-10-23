@@ -330,17 +330,18 @@ static inline s32 FormatCard(s32 channel) {
 }
 
 static inline s32 DeleteCardFile(s32 channel, s32 fileNo) {
-    CardFileRecord *record;
     s32 result;
+    CardFileRecord *records;
+    CardFileRecord *record;
 
     g_cardWorkerState.jobSize = 0x4000;
     result = CARDFastDelete(channel, fileNo);
     if (result < 0) {
         return result;
     }
-    record = g_cardWorkerState.records;
-    if (record != NULL) {
-        for (; record < g_cardWorkerState.records + g_cardWorkerState.recordCount; record++) {
+    records = g_cardWorkerState.records;
+    if (records != NULL) {
+        for (record = records; record < g_cardWorkerState.records + g_cardWorkerState.recordCount; record++) {
             if (record->fileNo == fileNo) {
                 OSLockMutex(&g_cardWorkerState.recordMutex);
                 memmove(record, record + 1,
@@ -390,7 +391,7 @@ static inline s32 ReadCardFileByName(s32 channel, CARDStat *fileStat, void *buff
 /**
  * @note Address: 0x800AE8A4
  * @note Size: 0x3D0
- * @note Match: 99.69% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The card worker thread: waits until a job is submitted (`channel` != -1),
  * copies its channel/opcode/args, runs it, then stores its result and marks
@@ -398,15 +399,9 @@ static inline s32 ReadCardFileByName(s32 channel, CARDStat *fileStat, void *buff
  * result again; job 9 (StopCardWorkerThread) ends the thread. Jobs 1-3 also
  * clear the directory cache.
  *
- * Residual: callee-saved register assignment only (arg1 and the hoisted
- * &sectorSize trade registers).
- *
- * NonMatching: register numbering only (the job cursor and queue pointers trade r24/r26).
- *
- * Tried without gain: `channel` (retail r26) and the hoisted
- * `&g_cardWorkerState.mutex` (retail r24) swap. `channel` first, last or
- * after `opcode`, `exit` first, a named mutex local first or last: all 15;
- * `s32 channel` 209; reversed declarations 28.
+ * DeleteCardFile reads the record list into `records` and tests that before
+ * walking it with `record`; walking the list pointer itself numbers this
+ * function's registers differently.
  */
 void *CardWorkerThreadMain(void *arg) {
     s32 arg1;
