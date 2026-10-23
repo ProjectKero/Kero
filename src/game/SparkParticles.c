@@ -29,34 +29,13 @@
 #include "dolphin/gx/GXStruct.h"
 #include "dolphin/gx/GXVert.h"
 
-/* Accessor search done: real callers found (disasm) - SetActorTexturedBlendState,
- * Mtx44Identity, SetChannelMtx, DrawRingStrip, EvaluatePackedCurve - the same real-
- * material/channel-matrix setup calls this file's TevStage/RenderState
- * clusters already use elsewhere, but no clean, fixed-offset field access
- * pattern was found (raw content mixes small integer counts and IEEE-754
- * floats, consistent with a per-slot particle/effect parameter block, not
- * confirmed). Left opaque - field-level layout not determined. */
-u8 g_fadingParticleCurves[0x130] = {
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x40,0x00,0x00,0x00,0x00,0x1E,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x3C,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x00,0x1E,0x00,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x3E,0x2E,0xF5,0x2D,0x00,0x32,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x3F,0x80,0x00,0x00,0x00,0x3C,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x3F,0xC0,0x00,0x00,0x00,0x1E,0x00,0x00,0x3F,0x80,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x03,0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x0F,0x00,0x00,
-    0x3F,0x80,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x3F,0x70,0xA3,0xD7,
-    0x00,0x28,0x00,0x00,0x3E,0xC7,0xAE,0x14,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x3F,0x80,0x00,0x00,0x00,0x3C,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x32,0x00,0x00,0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x3F,0x00,0x00,0x00,0x00,0x3C,0x00,0x00,
-    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-};
+/* The packed curves of DrawFadingParticleItem's two glow rings, by the
+ * item's fade: ring 0's height and fade, ring 1's height, swell and fade. */
+PackedCurveKey g_fadingRing0Height[3] = { { 0.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 2.0f, 30, 0, 0.0f, 0.0f, 0.0f }, { 0.0f, 60, 0, 0.0f, 0.0f, 0.0f } };
+PackedCurveKey g_fadingRing0Fade[4] = { { 0.0f, 0, 3, 0.0f, 0.0f, 0.0f }, { 0.0f, 30, 3, 0.0f, 0.0f, 0.0f }, { 0.17085715f, 50, 0, 0.0f, 0.0f, 0.0f }, { 1.0f, 60, 0, 0.0f, 0.0f, 0.0f } };
+PackedCurveKey g_fadingRing1Height[2] = { { 0.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 1.5f, 30, 0, 1.0f, 0.0f, 0.0f } };
+PackedCurveKey g_fadingRing1Swell[4] = { { 0.0f, 0, 3, 0.0f, 0.0f, 0.0f }, { 0.0f, 15, 0, 1.0f, 0.0f, 0.0f }, { 0.94f, 40, 0, 0.39f, 0.0f, 0.0f }, { 1.0f, 60, 0, 0.0f, 0.0f, 0.0f } };
+PackedCurveKey g_fadingRing1Fade[2] = { { 0.0f, 50, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 60, 0, 0.0f, 0.0f, 0.0f } };
 
 static void InitSparkleLightPool(SparkleLightPool *light, Actor *node);
 static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node);
@@ -472,31 +451,27 @@ void DrawRingStrip(s32 rowIndex, s32 color, f32 outer, f32 inner, f32 height, f3
 /**
  * @note Address: 0x8004FA60
  * @note Size: 0x200
- * @note Match: 96.41% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * The draw handler of a particle item that fades out over its last moments:
  * while the item's timer (+0x44) is positive, it takes the elapsed share of
  * the fade, puts an identity matrix at the item's position, switches to the
  * textured blend state and draws two glow layers (DrawRingStrip) whose sizes
- * and tints follow the packed curves in g_fadingParticleCurves. Items with a
- * count in +0x38 go on to DrawParticleChannelQuads. When it changed the
- * render state it puts fog, depth writes, blending and lighting back.
+ * and tints follow its packed curves (g_fadingRing0Height and the rest).
+ * Items with a count in +0x38 go on to DrawParticleChannelQuads. When it
+ * changed the render state it puts fog, depth writes, blending and lighting
+ * back.
  *
- * NonMatching: retail forms the first curve's address as `addi rX, curves, 0`
- * (see the kero-backlog skill's unfolded-addi entry) and schedules the
- * table's address one slot later. The `innerSize` pointer cuts the differing
- * words from 111 to 13 (the table's address goes straight into its saved
- * register, as in retail); a typed struct of the five curves, or
- * `curves + 0x0`, gives 111 again. Declaring the locals bare and assigning
- * them in order fixes the fade/widthLo register swap (13 to 4). Retail also reads 0.2f and 0.8f
- * from the named globals kPointTwo and kPointEight; defining them here as
- * `const` lets MWCC fold them into pool literals.
+ * The five curves are separate .data arrays: retail reaches them all through
+ * one section base register, the first at offset 0 (`addi rX, base, 0`).
+ * Declaring the locals bare and assigning them in order gives retail's
+ * fade/widthLo registers. Retail also reads 0.2f and 0.8f from the named
+ * .sdata2 floats kPointTwo and kPointEight; written as literals here they
+ * are the same bytes in an anonymous pool slot.
  */
 void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
     ParticleTask *itemBytes;
     AlignedMtx44 mtx;
-    u8 *curves;
-    PackedCurveKey *innerSize;
     f32 curve;
     f32 sizeA;
     f32 sizeB;
@@ -506,8 +481,6 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
     s32 blend;
 
     itemBytes = item;
-    curves = g_fadingParticleCurves;
-    innerSize = (PackedCurveKey *) curves;
     drawn = 0;
 
     if (itemBytes->timer > 0.0f) {
@@ -519,15 +492,15 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
         SetChannelMtx(0, mtx.m);
         blend = SetActorTexturedBlendState(item);
         drawn = 1;
-        sizeB = EvaluatePackedCurve(innerSize, 3, fade);
+        sizeB = EvaluatePackedCurve(g_fadingRing0Height, 3, fade);
         DrawRingStrip(0x21, -0x100, 0.25f, 0.25f, 0.5f * sizeB,
-                    EvaluatePackedCurve((PackedCurveKey *) (curves + 0x3C), 4, fade));
-        sizeB = EvaluatePackedCurve((PackedCurveKey *) (curves + 0x8C), 2, fade);
-        widthLo = EvaluatePackedCurve((PackedCurveKey *) (curves + 0x104), 2, fade);
+                    EvaluatePackedCurve(g_fadingRing0Fade, 4, fade));
+        sizeB = EvaluatePackedCurve(g_fadingRing1Height, 2, fade);
+        widthLo = EvaluatePackedCurve(g_fadingRing1Fade, 2, fade);
         if (fade < 0.5f) {
             sizeA = 0.4f;
         } else {
-            curve = EvaluatePackedCurve((PackedCurveKey *) (curves + 0xB4), 4, fade);
+            curve = EvaluatePackedCurve(g_fadingRing1Swell, 4, fade);
             sizeB = -1.01f * curve + 1.5f;
             sizeA = 1.2f * curve + 0.4f;
         }

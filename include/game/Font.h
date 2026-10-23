@@ -102,7 +102,7 @@ extern RingBuffer *g_textStringData;
  * Italian) extracted directly from the retail DOL - see MessageStrings.c.
  * Wrapped in a struct with a trailing pad word: retail's own object is
  * 0x25C bytes (confirmed via symbols.txt and the immediately-following
- * g_fadingParticleCurves symbol), 4 bytes more than the bare [6][5][5] pointer array
+ * g_fadingRing0Height symbol), 4 bytes more than the bare [6][5][5] pointer array
  * (0x258) - the extra word is genuinely part of THIS symbol's own span, not
  * a neighboring object, so it must be represented inside the same C object
  * rather than left as an unexplained gap. */

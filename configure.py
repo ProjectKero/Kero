@@ -747,7 +747,7 @@ config.libs = [
             Object(NonMatching, "game/MammothEvent.c"),
             Object(NonMatching, "game/DecalDraws.c"),
             Object(Matching, "game/SpinSwitch.c"),
-            Object(NonMatching, "game/SparkParticles.c"),
+            Object(Matching, "game/SparkParticles.c"),
             Object(NonMatching, "game/FrogTeleporter.c"),
             Object(NonMatching, "game/NumberPopup.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
