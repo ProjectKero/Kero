@@ -739,10 +739,14 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
     }
 }
 
+static inline u8 GetOrderedPad(VsSetupWizard *wizard, int index) {
+    return wizard->playerOrder[index];
+}
+
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 99.86% (fuzzy) 48 (objcmp) 48 (rawdiff) equivalent
+ * @note Match: 99.87% (fuzzy) 45 (objcmp) 45 (rawdiff) equivalent
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `catchUpFrames` catch-up ticks of the phase machine (`phase`: the
@@ -805,10 +809,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
         PollPads(wizard->pads, rowIndex);
         phase = wizard->phase;
         if (phase == 6) {
-            playerOrder = wizard->playerOrder[wizard->activePlayer];
+            playerOrder = GetOrderedPad(wizard, wizard->activePlayer);
             padTrig = wizard->pads[playerOrder]->trg;
             padTrig |= StickToDpad(wizard, playerOrder);
-        } else if (phase == 4 && (orderedPad = wizard->playerOrder[wizard->setupPlayer]) < 4U) {
+        } else if (phase == 4 && (orderedPad = GetOrderedPad(wizard, wizard->setupPlayer)) < 4U) {
             padTrig = wizard->pads[orderedPad]->trg;
             padTrig |= StickToDpad(wizard, orderedPad);
         } else {
@@ -979,7 +983,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             break;
         case 3:                                     /* switch 1 */
             for (orderIdx = 0; orderIdx < 4; orderIdx++) {
-                u8 order = wizard->playerOrder[orderIdx];
+                u8 order = GetOrderedPad(wizard, orderIdx);
 
                 if ((order != 4) && (wizard->pads[order]->err == PAD_ERR_NO_CONTROLLER)) {
                     wizard->playerOrder[orderIdx] = 4U;
@@ -988,7 +992,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             wizard->fieldB1B = 1U;
             optionCursor = wizard->optionCursor;
             for (orderIdx = 0; orderIdx <= optionCursor; orderIdx++) {
-                if (wizard->playerOrder[orderIdx] != 4) {
+                if (GetOrderedPad(wizard, orderIdx) != 4) {
                     wizard->fieldB1B = 0U;
                     break;
                 }
@@ -1026,14 +1030,14 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             } else {
                 if (padTrig & 8) {
                     do {
-                        wizard->playerOrder[wizard->slotCursor] = (wizard->playerOrder[wizard->slotCursor] + 4) % 5;
-                        playerOrder = wizard->playerOrder[wizard->slotCursor];
+                        wizard->playerOrder[wizard->slotCursor] = (GetOrderedPad(wizard, wizard->slotCursor) + 4) % 5;
+                        playerOrder = GetOrderedPad(wizard, wizard->slotCursor);
                     } while (playerOrder != 4 && wizard->pads[playerOrder]->err == PAD_ERR_NO_CONTROLLER);
                     PlayUISound(0x177);
                     wizard->fieldB1B = 1U;
                     optionCursor = wizard->optionCursor;
                     for (orderIdx = 0; orderIdx <= optionCursor; orderIdx++) {
-                        if (wizard->playerOrder[orderIdx] != 4) {
+                        if (GetOrderedPad(wizard, orderIdx) != 4) {
                             wizard->fieldB1B = 0U;
                             break;
                         }
@@ -1041,14 +1045,14 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
                 if (padTrig & 4) {
                     do {
-                        wizard->playerOrder[wizard->slotCursor] = (wizard->playerOrder[wizard->slotCursor] + 1) % 5;
-                        playerOrder = wizard->playerOrder[wizard->slotCursor];
+                        wizard->playerOrder[wizard->slotCursor] = (GetOrderedPad(wizard, wizard->slotCursor) + 1) % 5;
+                        playerOrder = GetOrderedPad(wizard, wizard->slotCursor);
                     } while (playerOrder != 4 && wizard->pads[playerOrder]->err == PAD_ERR_NO_CONTROLLER);
                     PlayUISound(0x177);
                     wizard->fieldB1B = 1U;
                     optionCursor = wizard->optionCursor;
                     for (orderIdx = 0; orderIdx <= optionCursor; orderIdx++) {
-                        if (wizard->playerOrder[orderIdx] != 4) {
+                        if (GetOrderedPad(wizard, orderIdx) != 4) {
                             wizard->fieldB1B = 0U;
                             break;
                         }
@@ -1188,7 +1192,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 g_levelTransitionParams.exitReason = exitReasonValue;
                 g_levelTransitionParams.playerCount = wizard->setupPlayer;
                 while (orderIndex < wizard->setupPlayer) {
-                    if (wizard->playerOrder[orderIndex] < 4U) {
+                    if (GetOrderedPad(wizard, orderIndex) < 4U) {
                         if (foundPlayer == 0) {
                             nextActive = orderIndex;
                             foundPlayer = 1;
@@ -1198,7 +1202,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     }
                     g_levelTransitionParams.players[orderIndex].id = wizard->field40[orderIndex];
                     g_levelTransitionParams.players[orderIndex].field2 = wizard->field44[orderIndex];
-                    playerOrder = wizard->playerOrder[orderIndex];
+                    playerOrder = GetOrderedPad(wizard, orderIndex);
                     g_levelTransitionParams.players[orderIndex].padSlot = (playerOrder <= 3U) ? playerOrder : -1;
                     orderIndex += 1;
                 }
@@ -1247,7 +1251,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 g_levelTransitionParams.players[activePlayer].stockedItems[4] = wizard->picks[activePlayer][4];
                 setupPlayer = wizard->setupPlayer;
                 for (; scanIndex < setupPlayer; scanIndex++) {
-                    if ((wizard->playerOrder[scanIndex] < 4U) && (foundNext == 0)) {
+                    if ((GetOrderedPad(wizard, scanIndex) < 4U) && (foundNext == 0)) {
                         nextActive = scanIndex;
                         foundNext = 1;
                     }
@@ -1600,7 +1604,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
                 spread = wizard->slotScale[i].current;
                 dy = 40.0f * spread;
                 dx = 48.0f * spread;
-                DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[i]], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
+                DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + GetOrderedPad(wizard, i)], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
             }
         }
         {
@@ -1615,7 +1619,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             spread = wizard->slotScale[sel].current;
             dy = 40.0f * spread;
             dx = 48.0f * spread;
-            DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[sel]], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + GetOrderedPad(wizard, sel)], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x26], 1, (250.0f + (progress + (wizard->slotCursor * 0x60))), 0xC8);
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x27], 1, (250.0f + (progress + (wizard->slotCursor * 0x60))), 0x12D);
         }
@@ -1633,7 +1637,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
                 spread = wizard->slotScale[i].current;
                 dy = 40.0f * spread;
                 dx = 48.0f * spread;
-                DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[i]], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
+                DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + GetOrderedPad(wizard, i)], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
             }
         }
         {
@@ -1648,7 +1652,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             spread = wizard->slotScale[sel].current;
             dy = 40.0f * spread;
             dx = 48.0f * spread;
-            DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[sel]], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + GetOrderedPad(wizard, sel)], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x26], 1, (202.0f + (progress + (wizard->slotCursor * 0x60))), 0xC8);
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x27], 1, (202.0f + (progress + (wizard->slotCursor * 0x60))), 0x12D);
         }
@@ -1666,7 +1670,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
                 spread = wizard->slotScale[i].current;
                 dy = 40.0f * spread;
                 dx = 48.0f * spread;
-                DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[i]], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
+                DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + GetOrderedPad(wizard, i)], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
             }
         }
         {
@@ -1681,7 +1685,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             spread = wizard->slotScale[sel].current;
             dy = 40.0f * spread;
             dx = 48.0f * spread;
-            DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + wizard->playerOrder[sel]], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
+            DrawQuadAtCorners(&g_vsSetupWizardRects[0x1B + GetOrderedPad(wizard, sel)], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x26], 1, (154.0f + (progress + (wizard->slotCursor * 0x60))), 0xC8);
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x27], 1, (154.0f + (progress + (wizard->slotCursor * 0x60))), 0x12D);
         }
