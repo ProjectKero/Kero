@@ -301,10 +301,15 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
   return 0;
 }
 
+/* The salamander's own actor. */
+static inline Actor *GetSalamanderBody(SalamanderExtraData *state) {
+    return state->owner;
+}
+
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 97.61% (fuzzy) 213 (objcmp) 213 (rawdiff)
+ * @note Match: 97.68% (fuzzy) 202 (objcmp) 202 (rawdiff)
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -324,7 +329,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
  */
 void TickSalamander(Scene *scene, Actor *actor) {
     SalamanderExtraData *state = actor->extraData;
-    Actor *owner = state->owner;
+    Actor *owner = GetSalamanderBody(state);
     /* The body pointer lives in the second word of a stack pair, as in retail. */
     struct {
         Actor *unused;
@@ -380,7 +385,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                 f32 dx;
                 u8 pose;
 
-                ScaleAddVec(&ahead, &state->owner->rot[2], 1.2f, &state->owner->pos);
+                ScaleAddVec(&ahead, &GetSalamanderBody(state)->rot[2], 1.2f, &GetSalamanderBody(state)->pos);
                 dz = player->pos.z;
                 dz -= ahead.z;
                 dx = player->pos.x;
@@ -393,22 +398,22 @@ void TickSalamander(Scene *scene, Actor *actor) {
             }
             if (near) {
                 state->rider = player;
-                if (DotVec(&player->rot[2], &state->owner->rot[2]) > 0.0f) {
+                if (DotVec(&player->rot[2], &GetSalamanderBody(state)->rot[2]) > 0.0f) {
                     state->timer = 0.0f;
                     state->state = 1;
                 } else {
-                    SwitchAnimChannel(state->owner, 3);
+                    SwitchAnimChannel(GetSalamanderBody(state), 3);
                     state->timer = 0.0f;
                     state->state = 3;
                 }
-                StartActorEvent(state->owner, 1);
-                PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
+                StartActorEvent(GetSalamanderBody(state), 1);
+                PlaySfxAtPositionB(0x128, &GetSalamanderBody(state)->pos, 40.0f);
             }
         }
         break;
     }
     case 1: {
-        Actor *body = state->owner;
+        Actor *body = GetSalamanderBody(state);
         Vec dir;
         Vec heading;
         Actor *target = state->rider;
@@ -417,7 +422,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
 
         state->timer += scene->frameDt;
         if (state->timer >= 0.4f) {
-            SwitchAnimChannel(state->owner, 3);
+            SwitchAnimChannel(GetSalamanderBody(state), 3);
             state->timer = 0.0f;
             state->state = 3;
         } else {
@@ -457,7 +462,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                 ReleaseActor(g_scene->actorPool, state->sfxEmitter);
                 state->sfxEmitter = NULL;
             }
-            StartActorEvent(state->owner, 8);
+            StartActorEvent(GetSalamanderBody(state), 8);
             state->timer = 0.0f;
             state->state = 6;
         }
@@ -467,18 +472,18 @@ void TickSalamander(Scene *scene, Actor *actor) {
         StepSalamanderThrow(scene, actor, state);
         break;
     case 8:
-        StartActorEvent(state->owner, 10);
+        StartActorEvent(GetSalamanderBody(state), 10);
         state->timer = 0.0f;
         state->state = 9;
         break;
     case 9: {
-        RenderSlotExtraData *bodyExtra = state->owner->extraData;
+        RenderSlotExtraData *bodyExtra = GetSalamanderBody(state)->extraData;
 
         bodyExtra->flags &= 0xBFFFFFFF;
         bodyExtra->pendingAnim = -1;
-        state->owner->pos = state->home;
-        SwitchAnimChannel(state->owner, 0);
-        FaceBasisAlong(state->owner->rot, &state->homeForward);
+        GetSalamanderBody(state)->pos = state->home;
+        SwitchAnimChannel(GetSalamanderBody(state), 0);
+        FaceBasisAlong(GetSalamanderBody(state)->rot, &state->homeForward);
         state->flags = 0;
         state->flags |= 1;
         state->timer = 0.0f;
@@ -538,7 +543,7 @@ static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Ac
     case 3:
     case 4:
     case 6:
-        GetAttachPointPositions(state->owner, 1, &kRiderAttachPoints[0], &attach, FALSE);
+        GetAttachPointPositions(GetSalamanderBody(state), 1, &kRiderAttachPoints[0], &attach, FALSE);
         rider->pos = attach;
         break;
     case 5:
@@ -547,7 +552,7 @@ static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Ac
                                 &kRiderAttachPoints[1], &attach, FALSE);
         attach.y += 0.1f;
         rider->pos = attach;
-        SteerHeadingToward(&heading, rider, &state->owner->rot[2], scene->frameDt);
+        SteerHeadingToward(&heading, rider, &GetSalamanderBody(state)->rot[2], scene->frameDt);
         FaceBasisAlong(rider->rot, &heading);
         break;
     }

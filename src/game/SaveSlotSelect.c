@@ -1721,8 +1721,8 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
  * NonMatching: register numbering only.
  */
 void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
-    u8 gradTop[4];
-    u8 gradBottom[4];
+    GXColor gradTop;
+    GXColor gradBottom;
     TexturedRect tile;
     s32 phase;
     s32 xScroll;
@@ -1731,8 +1731,8 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     s32 i;
 
     SetFontAtlas(0);
-    *(u32 *) gradBottom = 0x33A5CBFF;
-    *(u32 *) gradTop = 0xA1D8E1FF;
+    *(u32 *) &gradBottom = 0x33A5CBFF;
+    *(u32 *) &gradTop = 0xA1D8E1FF;
 
     BindTexture(NO_TEXTURE);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
@@ -1752,13 +1752,13 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s16(0, 0, 1);
-    GXColor4u8(gradTop[0], gradTop[1], gradTop[2], gradTop[3]);
+    GXColor4u8(gradTop.r, gradTop.g, gradTop.b, gradTop.a);
     GXPosition3s16(0x280, 0, 1);
-    GXColor4u8(gradTop[0], gradTop[1], gradTop[2], gradTop[3]);
+    GXColor4u8(gradTop.r, gradTop.g, gradTop.b, gradTop.a);
     GXPosition3s16(0x280, 0x1E0, 1);
-    GXColor4u8(gradBottom[0], gradBottom[1], gradBottom[2], gradBottom[3]);
+    GXColor4u8(gradBottom.r, gradBottom.g, gradBottom.b, gradBottom.a);
     GXPosition3s16(0, 0x1E0, 1);
-    GXColor4u8(gradBottom[0], gradBottom[1], gradBottom[2], gradBottom[3]);
+    GXColor4u8(gradBottom.r, gradBottom.g, gradBottom.b, gradBottom.a);
     GXEnd();
 
     BindTexture(state->textures[0].boundIndex);
