@@ -351,7 +351,7 @@ static inline GXRenderModeObj *RenderModeOf(RenderState *rs) {
 /**
  * @note Address: 0x80134584
  * @note Size: 0x544
- * @note Match: 99.41% (fuzzy) 2 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * One-shot GX/VI video init, guarded by g_videoInitialized. Allocates the GP FIFO, picks the SDK render mode for
  * the TV format (PAL/EURGB60 use a copy of GXPal528IntDf cut to a 480-line
@@ -363,20 +363,10 @@ static inline GXRenderModeObj *RenderModeOf(RenderState *rs) {
  * with srcMode unset, and GXSetDispCopyDst's height is an uninitialized
  * local. `rm` and `mode` both point at g_renderState.renderMode: one is
  * formed from the global (overscan adjust, the final viTVmode test) and
- * one from `rs` (VIConfigure).
+ * one from `rs` (the XFB size, as the SDK computes it, and VIConfigure).
  *
  * The XFB allocation is an inline helper (AllocFrameBuffers), which gives
  * the loop counter retail's register.
- *
- * NonMatching: retail forms `mode` (&rs->renderMode) before the helper's
- * copy of `rs`, and the two trade r26/r27. Placing the `mode` assignment
- * before or after the size computation or the call, and either helper
- * parameter order, did not change it. Neither did any declaration position
- * of `mode`, `mode = &rs->renderMode`, passing &rs->renderMode straight to
- * VIConfigure, or reordering the helper's tail stores. The permuter found
- * nothing either: 7.8k of the 9.2k combinations of those choices (as PERM_
- * macros: statement order, `rs` vs the global, the helper inlined or not),
- * then 15k random mutations on top of them.
  */
 void RenderEngine_init(void) {
     RenderState *rs;
@@ -422,7 +412,7 @@ void RenderEngine_init(void) {
     g_renderState.xfbCount = 2;
     mode = RenderModeOf(rs);
 
-    fbSize = ((rs->renderMode.fbWidth + 0xF) & 0xFFF0) * rs->renderMode.xfbHeight * 2;
+    fbSize = VIPadFrameBufferWidth(mode->fbWidth) * mode->xfbHeight * VI_DISPLAY_PIX_SZ;
     AllocFrameBuffers(rs, fbSize);
 
     VIConfigure(mode);

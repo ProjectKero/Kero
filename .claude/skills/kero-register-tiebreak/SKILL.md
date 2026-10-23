@@ -532,6 +532,14 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
 - **Drop mathematically redundant masks.** `(count * 4) & 0xFFFC` as a
   `GXBegin` vertex count perturbs argument scheduling; any no-op mask does.
   Remove it entirely.
+- **Write SDK idioms the way the SDK does.** Hand-expanded SDK macros
+  can compile to the same instructions in a different order. RenderEngine_init
+  matched only with `VIPadFrameBufferWidth(mode->fbWidth) * mode->xfbHeight
+  * VI_DISPLAY_PIX_SZ`: reading the size through `mode` gave `mode`'s
+  `addi` the scheduling height to issue before the loop pointer's `mr`,
+  even though MWCC folds the loads back to the base register. When a
+  residual sits near SDK-style code (video, GX, card, DVD setup), check
+  the SDK's demo/library source for the idiom and its macros.
 - **Write a plain literal when a macro emits the wrong load form.** If an
   `OS_INTERRUPTMASK()`-style macro produces `li` where retail has `lis`,
   write the literal value directly.
