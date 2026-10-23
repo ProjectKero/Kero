@@ -19,7 +19,10 @@ a local which can be read before it is assigned (never landable).
 `--max-iterations N` (0006), and mutating the static inline helpers the
 target inlines, listed in settings.toml as `also_randomize` (0007).
 On Windows, the compiler runs under Git Bash rather than the WSL shim, with
-forward-slash paths (0008).
+forward-slash paths (0008). Population mode reseeds from source that still
+parses: before 0009 every reseed reparsed compiled text in which the
+PERM_IGNORE'd asm blocks were already expanded, and the reseeded worker
+failed on every candidate from then on.
 No include-path patch is needed - tools/permuter_new.py generates base.c
 via tools/decompctx.py, which inlines every #include before permuter's
 own `cpp` ever sees the file.

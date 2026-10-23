@@ -1,0 +1,127 @@
+From e1fe5a6a0169516b93bdc53600614e8aa7f99cd4 Mon Sep 17 00:00:00 2001
+From: Kero <kero@local>
+Date: Fri, 23 Oct 2026 19:31:18 +0000
+Subject: [PATCH] Kero-local patch: reseed from parseable sources in population
+ mode
+
+---
+ src/ast_util.py  |  7 +++++++
+ src/candidate.py |  8 ++++++++
+ src/main.py      |  6 +++---
+ src/permuter.py  | 17 ++++++++++-------
+ 4 files changed, 28 insertions(+), 10 deletions(-)
+
+diff --git a/src/ast_util.py b/src/ast_util.py
+index 7d16464..a23e274 100644
+--- a/src/ast_util.py
++++ b/src/ast_util.py
+@@ -39,6 +39,13 @@ def to_c(node: ca.Node, *, from_import: bool = False) -> str:
+     return process_pragmas(source)
+ 
+ 
++def to_c_unprocessed(node: ca.Node) -> str:
++    """Like to_c, but leaves the permuter pragmas in place, so the result
++    parses again."""
++    source: str = PatchedCGenerator().visit(node)
++    return source
++
++
+ def process_pragmas(source: str) -> str:
+     # Support MWCC-specific "u32 var : 0x1234;" syntax encoded as standard C
+     # "u32 var = FIXEDADDR(0x1234)".
+diff --git a/src/candidate.py b/src/candidate.py
+index 52f12d6..bf409b1 100644
+--- a/src/candidate.py
++++ b/src/candidate.py
+@@ -24,6 +24,11 @@ class CandidateResult:
+     hash: Optional[str]
+     source: Optional[str]
+     profiler: Optional[Profiler] = None
++    # The same candidate with PERM_IGNORE/PERM_PRETEND regions still encoded
++    # as `#pragma _permuter` lines, so it can be parsed again (`source` has
++    # them expanded back to raw text such as asm blocks, which pycparser
++    # rejects). Used by --population-size reseeding.
++    reseed_source: Optional[str] = None
+ 
+ 
+ @dataclass
+@@ -98,6 +103,9 @@ class Candidate:
+             self._cache_source = ast_util.to_c(self.ast)
+         return self._cache_source
+ 
++    def get_reseed_source(self) -> str:
++        return ast_util.to_c_unprocessed(self.ast)
++
+     def compile(self, compiler: Compiler, show_errors: bool = False) -> Optional[str]:
+         source: str = self.get_source()
+         return compiler.compile(source, show_errors=show_errors)
+diff --git a/src/main.py b/src/main.py
+index 0229106..23184b8 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -287,9 +287,9 @@ def post_score(
+         if (
+             context.options.population_size > 0
+             and perm_index is not None
+-            and result.source is not None
++            and result.reseed_source is not None
+         ):
+-            _update_population(context, perm_index, score_value, result.source)
++            _update_population(context, perm_index, score_value, result.reseed_source)
+     if not context.options.quiet:
+         context.printer.progress(status_line)
+     return score_value == 0
+@@ -551,7 +551,7 @@ def run_inner(options: Options, heartbeat: Callable[[], None]) -> List[int]:
+             # candidate, so the very first generation already has something
+             # to (optionally) branch off of.
+             context.populations[perm_index] = [
+-                (permuter.best_score, permuter.base_source)
++                (permuter.best_score, permuter.raw_source)
+             ]
+ 
+     if options.population_size > 0 and (options.threads == 1 and not options.use_network):
+diff --git a/src/permuter.py b/src/permuter.py
+index 02beb3f..a8c8f20 100644
+--- a/src/permuter.py
++++ b/src/permuter.py
+@@ -133,6 +133,7 @@ class Permuter:
+         self.unique_name = self.fn_name
+ 
+         self._permutations = perm_parse(source)
++        self.raw_source = source
+ 
+         self._force_seed = force_seed
+         self._force_rng_seed = force_rng_seed
+@@ -191,13 +192,13 @@ class Permuter:
+         base_hash/base_source/hashes (the ground truth used for scoring and
+         dedup) are untouched, since `source` here has no relation to those
+         other than being a previously-accepted candidate for the same
+-        function. Re-parsing is safe even though `source` has no PERM_*
+-        macros left in it (they were already resolved when it was first
+-        generated) -- perm_parse auto-wraps any macro-free text in a
+-        RandomizerPerm (see perm/parse.py), which is exactly what base.c
+-        itself goes through, so a population member is just as randomizable
+-        as base.c was."""
+-        text = source if source is not None else self.base_source
++        function. `source` is a candidate's reseed_source: its PERM_IGNORE/
++        PERM_PRETEND regions are still encoded as permuter pragmas (the
++        compiled text has them expanded back to raw asm blocks and fixed
++        addresses, which do not parse), and its other PERM_* macros are
++        already resolved, so perm_parse wraps it in a RandomizerPerm. None
++        reparses the original base.c text, macros and all."""
++        text = source if source is not None else self.raw_source
+         self._permutations = perm_parse(text)
+         self._cur_cand = None
+         self._last_score = None
+@@ -282,6 +283,8 @@ class Permuter:
+         if not self._need_to_send_source(result):
+             result.source = None
+             result.hash = None
++        elif self._cur_cand is not None:
++            result.reseed_source = self._cur_cand.get_reseed_source()
+ 
+         return result
+ 
+-- 
+2.43.0
+
