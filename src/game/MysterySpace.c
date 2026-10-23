@@ -281,9 +281,6 @@ s16 kBalloonStringUv[8] = {
  * once the level has no player; 10 puts it back to its start. Except while
  * popped, in modes 1 and 2 the balloon bobs about its home on perlin noise
  * during states 0-2.
- *
- * NonMatching: the same instructions as retail; the float registers of the
- * landing test and the jump table (this compile's own copy) differ.
  */
 void TickMysterySpace(Scene *scene, Actor *actor) {
     MysterySpaceExtraData *extra = actor->extraData;
@@ -306,8 +303,8 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
                 probe.x = extra->home.x;
                 probe.y = extra->groundY;
                 probe.z = extra->home.z;
-                radiusSq = extra->radius * (*radiusRef);
-                if (SquareDistVec(&player->pos, &probe) <= (2.0f * radiusSq)) {
+                radiusSq = extra->radius * *radiusRef;
+                if (SquareDistVec(&player->pos, &probe) <= 2.0f * radiusSq) {
                     f32 dz = player->pos.z;
                     f32 dx = player->pos.x;
 

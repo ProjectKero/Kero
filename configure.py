@@ -955,7 +955,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "game/MysterySpace.c"),
+            Object(Matching, "game/MysterySpace.c"),
             Object(Matching, "game/WeightedRollTable.c"),
             Object(NonMatching, "game/VsSetupWizard.c"),  # one retail TU: the Vs setup wizard functions share one .sdata2 pool
             Object(Matching, "game/JpTitleState.c"),
