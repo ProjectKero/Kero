@@ -75,6 +75,23 @@
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
 
+/* Aims unkF8 along the actor's flat motion since the last frame, reversed
+ * when it moves against its facing while sinking. */
+static inline void AimAlongMotion(Actor *actor, RenderSlotExtraData *obj) {
+    Vec dir;
+
+    SubVecXZ(&dir, &actor->pos, &obj->prevPos);
+    if (NormalizeVec3(&dir) > 1e-07f) {
+        if (DotVec(&dir, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
+            obj->unkF8.x = -dir.x;
+            obj->unkF8.y = -dir.y;
+            obj->unkF8.z = -dir.z;
+        } else {
+            obj->unkF8 = dir;
+        }
+    }
+}
+
 Vec *g_groundHitPosition;
 
 f32 g_groundMoveDamping = 0.975f;
@@ -2852,19 +2869,8 @@ steered:
                 }
             }
         } else {
-            Vec delta;
 
-            SubVecXZ(&delta, &actor->pos, &obj->prevPos);
-            if (NormalizeVec3(&delta) > 1e-07f) {
-                f32 dot = DotVec(&delta, &actor->rot[2]);
-                if (dot < 0.0f && obj->rootDelta.y < 0.0f) {
-                    obj->unkF8.x = -delta.x;
-                    obj->unkF8.y = -delta.y;
-                    obj->unkF8.z = -delta.z;
-                } else {
-                    obj->unkF8 = delta;
-                }
-            }
+            AimAlongMotion(actor, obj);
 
             TiltTowardUpright(actor);
 
@@ -3013,7 +3019,7 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.46% (fuzzy) 152 (objcmp) 152 (rawdiff)
+ * @note Match: 99.49% (fuzzy) 139 (objcmp) 139 (rawdiff)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3116,23 +3122,13 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
                 }
             }
         } else {
-            Vec delta;
             ScaleAddVec(&actor->pos, &actor->rot[1], obj->rootDelta.z, &actor->pos);
             if (fabsf(obj->rootDelta.y) > 1e-07f) {
                 f32 stepA = obj->rootDelta.y;
 
                 ScaleAddVec(&actor->pos, &actor->rot[2], stepA, &actor->pos);
             }
-            SubVecXZ(&delta, &actor->pos, &obj->prevPos);
-            if (NormalizeVec3(&delta) > 1e-07f) {
-                if (DotVec(&delta, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
-                    obj->unkF8.x = -delta.x;
-                    obj->unkF8.y = -delta.y;
-                    obj->unkF8.z = -delta.z;
-                } else {
-                    obj->unkF8 = delta;
-                }
-            }
+            AimAlongMotion(actor, obj);
         }
 
         if (!(obj->flags & 8)) {
@@ -3911,23 +3907,6 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 }
 #pragma dont_inline reset
 
-/* Aims unkF8 along the actor's flat motion since the last frame, reversed
- * when it moves against its facing while sinking. */
-static inline void AimAlongMotion(Actor *actor, RenderSlotExtraData *obj) {
-    Vec dir;
-
-    SubVecXZ(&dir, &actor->pos, &obj->prevPos);
-    if (NormalizeVec3(&dir) > 1e-07f) {
-        if (DotVec(&dir, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
-            obj->unkF8.x = -dir.x;
-            obj->unkF8.y = -dir.y;
-            obj->unkF8.z = -dir.z;
-        } else {
-            obj->unkF8 = dir;
-        }
-    }
-}
-
 static inline void *GetExtraData(Actor *actor) {
     return actor->extraData;
 }
@@ -4084,7 +4063,6 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
     void *found;
     f32 step;
     Vec pos;
-    Vec delta;
     GroundPlane *plane;
     u8 kind;
 
@@ -4150,16 +4128,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
             RejectVecScaleNz(&extra->moveAccel, &proj, &pos, &actor->rot[1]);
         }
 
-        SubVecXZ(&delta, &actor->pos, &extra->prevPos);
-        if (NormalizeVec3(&delta) > 1e-07f) {
-            if (DotVec(&delta, &actor->rot[2]) < 0.0f && extra->rootDelta.y < 0.0f) {
-                extra->unkF8.x = -delta.x;
-                extra->unkF8.y = -delta.y;
-                extra->unkF8.z = -delta.z;
-            } else {
-                extra->unkF8 = delta;
-            }
-        }
+        AimAlongMotion(actor, extra);
     } else {
         extra->markerSfx = 0x8000;
     }
@@ -4215,7 +4184,6 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
 void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec proj;
     Vec pos;
-    Vec delta;
     f32 step;
     f32 damp;
     void *found;
@@ -4280,16 +4248,7 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
         /* Dead scratch - retail stores the projection but never reads it back. */
         RejectVecScaleNz(&extra->moveAccel, &proj, &pos, &actor->rot[1]);
 
-        SubVecXZ(&delta, &actor->pos, &extra->prevPos);
-        if (NormalizeVec3(&delta) > 1e-07f) {
-            if (DotVec(&delta, &actor->rot[2]) < 0.0f && extra->rootDelta.y < 0.0f) {
-                extra->unkF8.x = -delta.x;
-                extra->unkF8.y = -delta.y;
-                extra->unkF8.z = -delta.z;
-            } else {
-                extra->unkF8 = delta;
-            }
-        }
+        AimAlongMotion(actor, extra);
     } else {
         extra->markerSfx = 0x8000;
     }
@@ -4490,18 +4449,8 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
 
                 /* Travel direction across the ground, flipped when it runs against the tangent. */
                 {
-                    Vec dir;
 
-                    SubVecXZ(&dir, &actor->pos, &obj->prevPos);
-                    if (NormalizeVec3(&dir) > 1e-07f) {
-                        if (DotVec(&dir, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
-                            obj->unkF8.x = -dir.x;
-                            obj->unkF8.y = -dir.y;
-                            obj->unkF8.z = -dir.z;
-                        } else {
-                            obj->unkF8 = dir;
-                        }
-                    }
+                    AimAlongMotion(actor, obj);
                 }
             } else {
                 obj->markerSfx = 0x8000;
