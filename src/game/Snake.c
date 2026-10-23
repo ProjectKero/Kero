@@ -301,7 +301,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 95.05% (fuzzy) 159 (objcmp) 159 (rawdiff)
+ * @note Match: 98.75% (fuzzy) 130 (objcmp) 130 (rawdiff) equivalent
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
@@ -323,11 +323,9 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
  * `frameDt` and clearing `st->field03`; while `st->field05` is set the
  * player is held in pose 8.
  *
- * NonMatching: scratch-register numbering (the player and level pointers
- * in r3/r4, the inverse-square-root temporaries), and state 6's
- * configuration index is loaded one instruction later than in retail.
- * The fuzzy score reads lower than with a `rec` per state (98.01%) although
- * the raw byte count is lower (179 against 229).
+ * The attach-point states read the target before clearing `idx`, and
+ * state 15 reads the frame's dt after the target's flags, as retail does;
+ * with those only register numbering differs.
  */
 s32 TickSnake(Scene *scene, Actor *actor) {
     SnakeExtraData *sub = actor->extraData;
@@ -464,10 +462,11 @@ s32 TickSnake(Scene *scene, Actor *actor) {
         }
         case 5: {
             Actor *player = GetLevelPlayer();
-            u16 idx = 0;
+            u16 idx;
             Vec pos;
 
             rec = st->target;
+            idx = 0;
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             player->pos = pos;
@@ -482,11 +481,12 @@ s32 TickSnake(Scene *scene, Actor *actor) {
         }
         case 6: {
             Actor *player = GetLevelPlayer();
-            u16 idx = 0;
+            u16 idx;
             Vec pos;
             RenderSlotExtraData *obj;
 
             rec = st->target;
+            idx = 0;
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             player->pos = pos;
@@ -518,10 +518,11 @@ s32 TickSnake(Scene *scene, Actor *actor) {
         }
         case 9: {
             Actor *player = g_levelData->player;
-            u16 idx = 0;
+            u16 idx;
             Vec pos;
 
             rec = st->target;
+            idx = 0;
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             player->pos = pos;
@@ -558,10 +559,11 @@ s32 TickSnake(Scene *scene, Actor *actor) {
         }
         case 10: {
             Actor *player = g_levelData->player;
-            u16 idx = 0;
+            u16 idx;
             Vec pos;
 
             rec = st->target;
+            idx = 0;
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             player->pos = pos;
@@ -618,10 +620,11 @@ s32 TickSnake(Scene *scene, Actor *actor) {
         }
         case 15: {
             s32 *flags;
-            f32 dt = scene->frameDt;
+            f32 dt;
 
             rec = st->target;
             flags = (s32 *) rec->extraData;
+            dt = scene->frameDt;
 
             if ((GetLevelPlayer() != NULL) || (g_levelData->flags & 0x800)) {
                 HideTargetAtHome(rec, st);
