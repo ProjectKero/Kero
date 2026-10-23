@@ -717,6 +717,20 @@ but a load that picks the other slot can be a real bug (Shop's swapped
 
 ## Structural
 
+- **Stack-offset-only mismatches: read the slot map.** When asm_equiv's
+  only complaints are `0xNN(r1)` offsets, list retail offset -> ours for
+  every differing instruction. A one-to-many entry (one retail slot, two of
+  ours) means retail reused one variable for both jobs (a scratch Vec doubling
+  as a cross-product axis, a probe's matrix reused for the turn) or the
+  caller owned storage that an inline helper filled twice. A one-to-one
+  permutation is placement: MWCC lays locals out roughly in reverse source
+  order, with an inline helper's locals placed by the helper's nesting, so a
+  caller-level local that sits out of order usually belonged to an inline
+  helper in retail (UpdateScrollSurfaceMovementState: AimAlongMotion's `dir`;
+  UpdateJumpToFlyMovementState: the downward probe as ProbeDownOnto), and a
+  block-level matrix vs a function-level one flips with the declaring
+  scope. Declaration order alone rarely fixes it; nesting does.
+
 - **A fresh local fed to an inline asm input gets its own register.** The
   value read by an asm block's `register` parameter (or any asm-read
   object) is kept apart from every other such value: with N inlined
