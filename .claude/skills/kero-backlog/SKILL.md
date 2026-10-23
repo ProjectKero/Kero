@@ -77,7 +77,9 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   local. UpdateModelActor has no float local at all; its candidate is the
   frame time (`scene->frameDt`) held across the switch's calls. Whatever
   the late-deleted use is, it fixes both.
-  What the compiler source says (/home/user/rayanht/mwcc/src/backend): the
+  What the compiler source says (/home/user/rayanht/mwcc/src/backend; the
+  decomp is technically newer than our GC 1.3.2, so confirm any rule it shows
+  against a real 1.3.2 compile, e.g. one with `-schedule off`): the
   saved set is `gUsedPhysicalFPR`, marked when Coloring_SelectColors claims
   a callee-saved color (Coloring_ClaimFPRColor) for a value live across a
   call, and never unmarked afterwards. After coloring,
