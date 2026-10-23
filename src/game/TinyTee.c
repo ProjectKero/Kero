@@ -2,6 +2,31 @@
 #include <stddef.h>
 
 #include "game/Actor.h"
+
+/*
+ * UNDEFINED BEHAVIOUR, MWCC ONLY - read before touching.
+ *
+ * Retail's InitTinyTee passes its s32 shape indices to AppendMotionFrame
+ * unchanged (`mr r4, rN`), where every other caller zero-extends a u16
+ * (`clrlwi r4, rN, 16`). The original TinyTee unit must have called it
+ * through a prototype taking an int frame, or with no prototype at all,
+ * while ActorAlloc (and Cloud, BlizzardMonster, Chomp, ...) used u16. The
+ * shapes really are words here: E-G are read off the stack with lwz, so
+ * u16 parameters are wrong too.
+ *
+ * To reproduce that, MWCC builds hide ActorAlloc.h's u16 prototype behind a
+ * macro and declare an s32 one for this file only. Calling a function
+ * through a prototype that does not match its definition is undefined
+ * behaviour in C; on PowerPC it is harmless (the callee stores the low
+ * half). Other compilers see the real u16 prototype.
+ */
+#ifdef __MWERKS__
+#define AppendMotionFrame AppendMotionFrame_u16Prototype
+#include "game/ActorAlloc.h"
+#undef AppendMotionFrame
+void AppendMotionFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
+#endif
+
 #include "dolphin/mtx.h"
 #include "game/MathConstants.h"
 
@@ -78,7 +103,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
 /**
  * @note Address: 0x80037AC4
  * @note Size: 0x290
- * @note Match: 95.61% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the
@@ -91,10 +116,8 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
  * The direction is normalized in place (`dx *= inv`) for retail's float
  * registers.
  *
- * NonMatching: only the seven AppendMotionFrame calls differ: ours zero-extend
- * the shape (clrlwi) where retail passes it as is. An `s32 frame` prototype
- * makes this function IDENTICAL but costs BlizzardMonster's three callers
- * their match, so the u16 prototype stays.
+ * The seven AppendMotionFrame calls pass the shapes unextended through this
+ * file's s32 prototype (see the UNDEFINED BEHAVIOUR note at the top).
  */
 Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shapeA, s32 shapeB, s32 shapeC,
                        s32 shapeD, s32 shapeE, s32 shapeF, s32 shapeG) {
