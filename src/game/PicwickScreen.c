@@ -786,7 +786,7 @@ static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *sa
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 99.70% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
+ * @note Match: 99.83% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Draws the Picwick screen: a flat background, the backdrop, each tab
  * panel while it is faded in (FROGS, ITEMS, OPTIONS), the stocked item
@@ -805,6 +805,7 @@ static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *sa
 void DrawPicwickScreenFrame(PicwickScreen *state) {
     SaveSlotData *saveSlot;
     s32 x;
+    TexturedRect *tab;
     ShapeRecord *shape;
     Actor *slotActor;
     int i;
@@ -844,10 +845,11 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetColoredTexturedQuadState(1);
+    tab = &g_picwickTabRects[41];
     for (i = 0, x = 0x17; i < 3; i++, x += 0xC4) {
         u32 color = ((u8) (s32) (255.0f * state->tabIcons[i].level)) | 0xFFFF0000 | 0xFF00;
 
-        DrawColoredQuadOffset(&g_picwickTabRects[41], 1, color, x, 0x18);
+        DrawColoredQuadOffset(tab, 1, color, x, 0x18);
     }
 
     if (state->cursorFade.alpha != 0) {
