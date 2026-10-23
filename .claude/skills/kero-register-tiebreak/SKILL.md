@@ -161,8 +161,8 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   loops were a nested helper: UpdateScorecardState matched once
   DrawScrollingBackdrop's tile loops became DrawBackdropTiles.
 - **Simulate before you edit.** `coloring_trace.py --all` dumps the whole
-  graph. A small simulator of simplify and select (it reproduces 1.3.2
-  exactly) can then try renumbering nodes or adding edges until it
+  graph, and `tools/coloring_sim.py` replays simplify and select on it
+  (reproducing 1.3.2 exactly). Import it to renumber nodes or add edges until it
   produces retail's registers. That says what the source must change
   (which value is numbered above which, or which pair must overlap)
   before any source is touched.
