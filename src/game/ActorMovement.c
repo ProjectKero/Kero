@@ -1403,9 +1403,18 @@ static inline Vec *NextTrackNode(Actor *actor, RenderSlotExtraData *obj, f32 dt)
     return AdvanceTrackCursor(actor, obj, dt, &atEnd);
 }
 
+/* NextTrackNode with the caller's scratch vector for the heading, which puts
+ * it in the caller's stack frame as retail's is. */
+static inline Vec *NextTrackNodeVia(Actor *actor, RenderSlotExtraData *obj, f32 dt, Vec *delta) {
+    Vec *node;
+
+    AdvanceTrackCursorAtVia(actor, obj, dt, &node, delta);
+    return node;
+}
+
 /* Probes straight down at `point`, offset by the actor's probe offset, onto `node`. */
 static inline s32 ProbeDownOnto(Actor *node, Actor *actor, RenderSlotExtraData *obj, Vec *point) {
-    Vec probePos, probeOut;
+    Vec probeOut, probePos;
 
     EnsureProbeOffset(actor, obj);
     AddVec(&probePos, &obj->probeOffset, point);
@@ -1415,7 +1424,7 @@ static inline s32 ProbeDownOnto(Actor *node, Actor *actor, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 99.69% (fuzzy) 40 (objcmp) 40 (rawdiff)
+ * @note Match: 99.73% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1436,13 +1445,16 @@ static inline s32 ProbeDownOnto(Actor *node, Actor *actor, RenderSlotExtraData *
  *
  * Leaving pose 0x1F without having eaten the fly releases it (ReleaseFly).
  *
- * NonMatching: register allocation and block order; the logic follows
- * retail, including case 5/23 falling through to default before 0xE9 (the
- * frog freezes as the jump anim starts if it does not).
+ * NonMatching, equivalent to retail: register numbering only. Case 5/23
+ * falls through to default before 0xE9 as in retail (the frog freezes as
+ * the jump anim starts if it does not). The heading scratch vector of the
+ * first track step belongs to this function (NextTrackNodeVia), which
+ * places it next to nodePos as retail's is.
  */
 void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *cachedHit = obj->supportNode;
     Vec nodePos;
+    Vec delta;
 
     obj->groundNode = 0;
     obj->contact = 0;
@@ -1481,7 +1493,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
     case 5:
     case 23:
         if (obj->animTime >= 0xE9U) {
-            Vec *node = NextTrackNode(actor, obj, dt);
+            Vec *node = NextTrackNodeVia(actor, obj, dt, &delta);
             Actor *hitNode;
 
             nodePos = *node;
@@ -1555,7 +1567,7 @@ finish_hit_reaction:
                 } else {
                     AlignActorToMotion(actor, obj);
 
-                    if (node->y < obj->prevPos.y) {
+                    if (nodePos.y < obj->prevPos.y) {
                         hitNode = obj->supportNode;
                         if (hitNode != NULL) {
                             goto finish_hit_reaction;
@@ -1592,7 +1604,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 98.89% (fuzzy) 82 (objcmp) 82 (rawdiff)
+ * @note Match: 98.89% (fuzzy) 80 (objcmp) 80 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
