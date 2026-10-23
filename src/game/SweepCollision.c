@@ -140,15 +140,12 @@ static inline s32 PointInsideFace(Vec *vertices, u16 *idxArr, s32 count, s32 axi
     cur.a = last[axisA];
     for (i = 0; i < count; i++) {
         f32 *vtx;
-        f32 curB, curA;
 
         prev = cur;
         vtx = &vertices[idxArr[i]].x;
-        curB = vtx[axisB];
-        curA = vtx[axisA];
-        cur.b = curB;
-        cur.a = curA;
-        if ((((vtx[axisB] - prev.b) * (pointA - prev.a)) - ((curA - prev.a) * (pointB - prev.b))) > kSegmentIntersectEpsilon) {
+        cur.b = vtx[axisB];
+        cur.a = vtx[axisA];
+        if ((cur.b - prev.b) * (pointA - prev.a) - (cur.a - prev.a) * (pointB - prev.b) > kSegmentIntersectEpsilon) {
             return 0;
         }
     }
@@ -885,7 +882,7 @@ s32 TestPointVsActor(Actor *actor, Actor *node, Vec *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
- * @note Match: 99.71% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
+ * @note Match: 99.91% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
  *
  * Tests the segment in `rec` (transformedPoints, in `node`'s local space)
  * against a collision face mesh: `node`'s own shape, or `shape` when it is
