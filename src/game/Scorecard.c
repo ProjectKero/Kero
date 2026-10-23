@@ -809,16 +809,17 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
  * the head to head card also has.
  *
  * NonMatching: 2 words. The portrait (3rd) shape pointer is r26 in retail,
- * r24 here. tools/coloring_trace.py shows why: the hoisted 0x4330 int-to-float
- * constant (`lis r24, 0x4330`) has degree 31, above K=29, so it is a spill
- * candidate, and those are colored before every first-pass node. It claims
- * r24 first, and the 3rd shape pointer (split range @573, degree 14) then
- * takes the lowest free register, r24. Retail colors that pointer before r24
- * is claimed, so it gets r26 (free of it: the r26 value is dead by then).
- * A fix needs the constant below K or the pointer colored earlier. Already
- * ruled out: a fresh top-level local, the k/row loop locals at the top, the
- * explicit dereference chain, the 12 top-declaration orders, and a 20k+
- * iteration permuter run.
+ * r24 here. Simulating 1.3.2's coloring over tools/coloring_trace.py's graph
+ * shows the only single changes that give retail's registers: the pointer
+ * numbered above the hoisted 0x4330 int-to-float constant (which claims r24
+ * first), or the pointer overlapping that constant or the first two blocks'
+ * shape pointers. Numbers above the constant belong to values created during
+ * code generation, so retail did not hold the pointer in a variable or an
+ * inline temporary. Not found by: the explicit chain in any subset of the
+ * blocks, a block-scoped local, inline helpers taking the actor or the shape,
+ * every spelling of the digit offset (`j * 0x26`), inline_depth 1-5,
+ * defer_codegen, auto_inline, top-declaration orders, and a 20k+ iteration
+ * permuter run.
  */
 void DrawScorecardRanking(ScorecardContext *ctx) {
     ShapeRecord *shape;
