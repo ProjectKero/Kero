@@ -1812,7 +1812,7 @@ static inline s32 AwardUvIndex(s32 anim) {
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 99.18% (fuzzy) 36 (objcmp) 36 (rawdiff)
+ * @note Match: 99.39% (fuzzy) 28 (objcmp) 28 (rawdiff)
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
@@ -1830,7 +1830,14 @@ static inline s32 AwardUvIndex(s32 anim) {
  *
  * NonMatching: the instructions match; the tally loops' induction variables
  * (column, slide, shift, the two halves) take different callee-saved
- * registers than retail's.
+ * registers than retail's. Retail keeps every rectangle field as the first
+ * `add` operand. MWCC's front end (optimizecomm) swaps an integer add whose
+ * left operand costs more than its right, so the field reads go through one
+ * index variable and the x/u offsets are written inline (a plain `dx`/`du`
+ * local would sort first). `y + slide` still sorts slide first, and with it
+ * the loop registers; forcing that order alone (an s16 temp for the field)
+ * leaves only a register permutation. The unset row base when the player
+ * count is not 1-4 keeps asm_equiv from proving that.
  */
 void DrawResultsScreen(ResultsScreenContext *ctx) {
     struct {
@@ -1879,6 +1886,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
 
             for (row.player = 0; row.player < g_levelTransitionParams.playerCount; row.player++) {
                 s32 column;
+                s32 rectIndex;
 
                 switch (g_levelTransitionParams.playerCount) {
                 case 1:
@@ -1894,40 +1902,38 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                     row.rowBase = 12;
                     break;
                 }
+                rectIndex = row.rowBase + row.player;
                 for (column = 0; column < 6; column++) {
                     digit = &ctx->tally[row.player][column];
 
                     if (digit->cur != 0xFF || digit->next != 0xFF) {
 
                         if (0.0f == digit->roll && digit->cur != 0xFF) {
-                            DrawQuadOffsetXU(&g_resultsRects[row.rowBase + row.player], 1, (4 - column) * 24, (s16) ((digit->cur << 19) / 512));
+                            DrawQuadOffsetXU(&g_resultsRects[rectIndex], 1, (4 - column) * 24, (s16) ((digit->cur * 8 << 16) / 512));
                         } else {
-                            s32 dx = (4 - column) * 24;
                             TexturedRect quad;
                             s32 half;
                             s32 slide;
 
                             slide = (-40.0f * digit->roll);
-                            quad.x0 = g_resultsRects[row.rowBase + row.player].x0 + dx;
-                            quad.x1 = g_resultsRects[row.rowBase + row.player].x1 + dx;
+                            quad.x0 = g_resultsRects[rectIndex].x0 + (4 - column) * 24;
+                            quad.x1 = g_resultsRects[rectIndex].x1 + (4 - column) * 24;
                             for (half = 0; half < 2; half++) {
                                 u8 value = (&digit->cur)[half];
 
                                 if (value != 0xFF) {
-                                    s32 du = (value << 19) / 512;
-
-                                    quad.u0 = g_resultsRects[row.rowBase + row.player].u0 + du;
-                                    quad.u1 = g_resultsRects[row.rowBase + row.player].u1 + (s16) du;
+                                    quad.u0 = g_resultsRects[rectIndex].u0 + (s16) ((value * 8 << 16) / 512);
+                                    quad.u1 = g_resultsRects[rectIndex].u1 + (s16) ((value * 8 << 16) / 512);
                                     if (slide <= 0) {
-                                        quad.y0 = g_resultsRects[row.rowBase + row.player].y0;
-                                        quad.y1 = g_resultsRects[row.rowBase + row.player].y1 + slide;
-                                        quad.v0 = g_resultsRects[row.rowBase + row.player].v0 - (slide << 14) / 384;
-                                        quad.v1 = g_resultsRects[row.rowBase + row.player].v1;
+                                        quad.y0 = g_resultsRects[rectIndex].y0;
+                                        quad.y1 = g_resultsRects[rectIndex].y1 + slide;
+                                        quad.v0 = g_resultsRects[rectIndex].v0 - (slide << 14) / 384;
+                                        quad.v1 = g_resultsRects[rectIndex].v1;
                                     } else {
-                                        quad.y0 = g_resultsRects[row.rowBase + row.player].y0 + slide;
-                                        quad.y1 = g_resultsRects[row.rowBase + row.player].y1;
-                                        quad.v0 = g_resultsRects[row.rowBase + row.player].v0;
-                                        quad.v1 = g_resultsRects[row.rowBase + row.player].v1 - (slide << 14) / 384;
+                                        quad.y0 = g_resultsRects[rectIndex].y0 + slide;
+                                        quad.y1 = g_resultsRects[rectIndex].y1;
+                                        quad.v0 = g_resultsRects[rectIndex].v0;
+                                        quad.v1 = g_resultsRects[rectIndex].v1 - (slide << 14) / 384;
                                     }
                                     if (quad.v0 < quad.v1) {
                                         DrawQuad(&quad, 1);
