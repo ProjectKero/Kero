@@ -41,10 +41,10 @@ static inline BOOL ProjectOntoFace(Vec *point, Vec *vtxTable, Vec *plane, u16 *f
         *cur = vtxTable[*face++];
         SubVecXZ(&edge, cur, prev);
         SubVecXZ(&v, point, prev);
-        if ((((-edge.z) * (d = v.x)) + (edge.x * v.z)) > 0.0f) {
-            return 0;
+        if (-edge.z * (d = v.x) + edge.x * v.z > 0.0f) {
+            return FALSE;
         }
-        distSq = (v.z * v.z) + (d * d);
+        distSq = v.z * v.z + d * d;
         if (distSq < minDistSq) {
             minDistSq = distSq;
             closestIdx = j;
@@ -186,7 +186,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
                                     floorY = hitPt.y;
                                     probe->floorNode = node;
                                 }
-                            } else
+                            } else {
                                 if (hitPt.y <= probe->pos.y) {
                                     if (floorY < hitPt.y) {
                                         floorY = hitPt.y;
@@ -195,6 +195,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
                                 } else if (ceilY > hitPt.y) {
                                     ceilY = hitPt.y;
                                     probe->ceilNode = node;
+                                }
                             }
                             break;
                         }
