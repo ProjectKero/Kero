@@ -324,6 +324,11 @@ def suspects(old_text, new_text, helpers):
     for pat, what in SUSPECT:
         if len(re.findall(pat, new_text)) > len(re.findall(pat, old_text)) and what not in found:
             found.append(what)
+    # The permuter's preprocessing drops `#ifdef`/`#endif` lines, and a splice
+    # can carry that loss into the source (asm blocks lose their guards).
+    directive = r'(?m)^[ \t]*#'
+    if len(re.findall(directive, new_text)) < len(re.findall(directive, old_text)):
+        found.append('preprocessor line removed')
     added = [l[2:] for l in difflib.ndiff(old_text.splitlines(), new_text.splitlines()) if l.startswith('+ ')]
     if any(has_comma_expression(line) for line in added):
         found.append('comma expression')
