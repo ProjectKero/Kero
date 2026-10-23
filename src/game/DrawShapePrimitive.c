@@ -151,7 +151,7 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
 /**
  * @note Address: 0x800AAB1C
  * @note Size: 0x3FC
- * @note Match: 99.18% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ * @note Match: 99.59% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
  *
  * Draws a shape primitive from its own vertices. With
  * SHAPE_PRIMITIVE_REFLECTION_CENTERED, the reflection texgen is first
@@ -189,7 +189,7 @@ void DrawShapePrimitive(Actor *node, void *item) {
         }
 
         uvSetCount = prim->uvSetCount;
-        if ((uvSetCount > 0) && (prim->flags & 0x80)) {
+        if (uvSetCount > 0 && (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
             u8 *uv;
             s32 triangleCount;
             s32 quadCount;
