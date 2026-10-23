@@ -486,7 +486,7 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
 /**
  * @note Address: 0x80067A94
  * @note Size: 0x524
- * @note Match: 98.84% (fuzzy) 14 (objcmp) 14 (rawdiff)
+ * @note Match: 99.29% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing.h). First
  * it hits the six bubbles against the level player when the player is above
@@ -503,11 +503,12 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
  * only the bubble.
  */
 void TickBubbleTower(Scene *scene, Actor *actor) {
+    s32 i;
     BubbleTowerExtraData *extra;
     Actor *player;
     f32 reach;
     f32 reachSquared;
-    s32 i;
+    Vec *playerPos;
     BubbleTowerExtraData *walk;
 
     extra = walk = actor->extraData;
@@ -517,9 +518,10 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
 
     if (player != NULL && IsAboveRingTop(extra, player)) {
         if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
+            playerPos = &player->pos;
             for (i = 0; i < 6; i++) {
-                if (SquareDistVec(&walk->bubble[0]->pos, &player->pos) < reachSquared) {
-                    HitBonusBubble(walk->bubble[0], player, &player->pos);
+                if (SquareDistVec(&walk->bubble[0]->pos, playerPos) < reachSquared) {
+                    HitBonusBubble(walk->bubble[0], player, playerPos);
                 }
                 walk = (BubbleTowerExtraData *) ((u8 *) walk + 4);
             }
