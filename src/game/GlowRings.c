@@ -56,7 +56,7 @@ PackedCurveKey g_glowRing3Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 
 /**
  * @note Address: 0x80069678
  * @note Size: 0x264
- * @note Match: 99.51% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.51% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Draws a flat ring as a two-pass (both faces) triangle strip of 13 points,
  * with the same arguments as DrawFadingTube: the outer edge sits at the top
@@ -92,7 +92,6 @@ void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
     outer = from[1] + blend * (to[1] - from[1]);
     bottomY = from[2] + blend * (to[2] - from[2]);
     inner = from[3] + blend * (to[3] - from[3]);
-    row = g_ringUvRows[rowIndex];
     bottom[3] = top[3] = (s32) (255.0f * (1.0f - fade));
     for (pass = 0; pass < 2; pass++) {
         cull = pass == 0 ? GX_CULL_FRONT : GX_CULL_BACK;
@@ -107,6 +106,7 @@ void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
         col = 0;
         for (segment = 0; segment <= 12; segment++) {
             SinCosPoly(&sine, &cosine, angle);
+            row = g_ringUvRows[rowIndex];
             uv = row + col * 2;
             col ^= 2;
             GXPosition3f32(outer * sine, topY, outer * cosine);
