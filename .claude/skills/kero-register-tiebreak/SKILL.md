@@ -153,6 +153,19 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   (`u8 *vertices = vertexBuffer;`). A `void *` copy is propagated away
   and does nothing; the typed one survives. DrawIndexedTriangles went
   from 9 to identical this way.
+- **Inlined locals are numbered in reverse creation order**, and the inliner
+  creates them at first use, one expansion at a time. A nested inline
+  helper is expanded in a later round, so its locals are created after
+  every outer expansion's. When two expansions of one helper need their
+  values interleaved (copy 2's pointer above copy 1's loop counter), the
+  loops were a nested helper: UpdateScorecardState matched once
+  DrawScrollingBackdrop's tile loops became DrawBackdropTiles.
+- **Simulate before you edit.** `coloring_trace.py --all` dumps the whole
+  graph. A small simulator of simplify and select (it reproduces 1.3.2
+  exactly) can then try renumbering nodes or adding edges until it
+  produces retail's registers. That says what the source must change
+  (which value is numbered above which, or which pair must overlap)
+  before any source is touched.
 - **See it directly.** `python tools/coloring_trace.py src/<unit>.c <Func>`
   runs the real 1.3.2 compile under gdb and prints each GPR virtual
   register: its variable (`@N` is a split range), degree, neighbors and
