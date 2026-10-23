@@ -28,7 +28,7 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
 /**
  * @note Address: 0x80059F58
  * @note Size: 0x3D4
- * @note Match: 99.22% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ * @note Match: 99.57% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
  *
  * DrawShapePrimitive without the reflection centering, for a node whose
  * extra data has a non-zero byte at +0x28: instead of binding the
@@ -64,7 +64,7 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
         }
 
         uvSetCount = prim->uvSetCount;
-        if ((uvSetCount > 0) && (prim->flags & 0x80)) {
+        if (uvSetCount > 0 && (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
             u8 *uv;
             s32 triangleCount;
             s32 quadCount;
