@@ -17,7 +17,9 @@ a pass once its degree is below K (printed per function), and nodes are
 colored in the order listed (last simplified first), so a node simplified
 in a later pass gets the higher callee-saved register. By default only
 named variables and nodes that got a callee-saved register are shown;
---all shows every node. The output object is a scratch file; the build is
+--all shows every node. --pcode also prints the function's instructions
+as the allocator sees them (after the first scheduling pass), with GPR
+virtual registers as vN. The output object is a scratch file; the build is
 not touched. Linux only (gdb and wibo).
 """
 import os
@@ -28,6 +30,38 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+COMPILER = os.path.join(ROOT, 'build/compilers/GC/1.3.2/mwcceppc.exe')
+
+
+def opcode_names():
+    """PCode opcode number -> mnemonic, from 1.3.2's inline-assembler table
+    (0x14-byte entries at 0x5c1fa0: name pointer, then the opcode)."""
+    import struct
+    data = open(COMPILER, 'rb').read()
+    pe = struct.unpack_from('<I', data, 0x3c)[0]
+    count = struct.unpack_from('<H', data, pe + 6)[0]
+    opt = struct.unpack_from('<H', data, pe + 20)[0]
+    base = struct.unpack_from('<I', data, pe + 24 + 28)[0]
+    sections = [struct.unpack_from('<IIII', data, pe + 24 + opt + 40 * i + 8) for i in range(count)]
+
+    def offset(va):
+        for size, start, raw_size, raw in sections:
+            if start + base <= va < start + base + raw_size:
+                return raw + va - base - start
+        return None
+
+    names, va = {}, 0x5c1fa0
+    while True:
+        ptr, op = struct.unpack_from('<Ih', data, offset(va))
+        at = offset(ptr)
+        if at is None:
+            break
+        name = data[at:at + 16].split(b'\0')[0].decode('latin-1')
+        if not name:
+            break
+        names.setdefault(op, name)
+        va += 0x14
+    return names
 
 GDB_SCRIPT = r'''
 import gdb, struct
@@ -47,7 +81,32 @@ def name_of(obj):
         return nm.decode('latin-1') or '?'
     except Exception:
         return '?'
-st = {'fn': '?', 'nodes': {}, 'K': 0, 'pass': {}, 'stack': 0}
+st = {'fn': '?', 'nodes': {}, 'K': 0, 'pass': {}, 'stack': 0, 'pcode': ''}
+def pcode():
+    # The instruction list as the allocator sees it (after the first
+    # scheduling pass): blocks at 0x5e87b0, instructions from +0x14,
+    # opcode at +0x20, operand count at +0x22, 0xc-byte operands from +0x24.
+    lines = []
+    b = u32(0x5e87b0)
+    while b:
+        lines.append('   B')
+        i = u32(b + 0x14)
+        while i:
+            ops = []
+            for k in range(s16(i + 0x22)):
+                o = i + 0x24 + 0xc * k
+                kind, cls = mem(o, 2)
+                if kind == 0:
+                    r = s16(o + 4)
+                    prefix = {GPR: 'r', 3: 'f', 1: 'cr'}.get(cls, f'c{cls}:')
+                    ops.append(f'v{r}' if cls == GPR and r >= 32 else f'{prefix}{r}')
+                else:
+                    ops.append('#' + str(struct.unpack('<i', mem(o + 4, 4))[0]))
+            lines.append('     ' + NAMES.get(s16(i + 0x20), f'op{s16(i + 0x20)}') + ' ' + ', '.join(ops))
+            i = u32(i)
+        b = u32(b)
+    return '\n'.join(lines) + '\n'
+
 class Driver(gdb.Breakpoint):
     def stop(self):
         st['fn'] = name_of(u32(esp() + 4)); return False
@@ -61,7 +120,9 @@ class Simplify(gdb.Breakpoint):
             n = u32(u32(GRAPH) + 4 * i)
             nb = [s16(n + 0x1a + 2 * k) for k in range(s16(n + 0x18))]
             nodes[i] = (name_of(u32(n + 4)), s16(n + 0x12), u16(n + 0x16), nb)
-        st['nodes'] = nodes; return False
+        st['nodes'] = nodes
+        if WANT_PCODE: st['pcode'] = pcode()
+        return False
 class K(gdb.Breakpoint):
     def stop(self):
         st['K'] = u32(esp()); return False
@@ -80,6 +141,7 @@ class AfterSelect(gdb.Breakpoint):
             virt = ' '.join(f'v{x}' for x in sorted(x for x in nb if x >= 32))
             phys = ' '.join(f'r{x}' for x in sorted(x for x in nb if x < 32))
             OUT.write(f'  v{v} {nm} deg={deg} flags={fl:x} -> r{r}  nbrs: {virt} | {phys}\n')
+        if st['pcode']: OUT.write('  pcode:\n' + st['pcode'])
         OUT.flush()
         return False
 gdb.execute('set pagination off'); gdb.execute('set confirm off')
@@ -104,10 +166,11 @@ def compile_command(src):
 
 
 def main():
-    if len([a for a in sys.argv[1:] if a != '--all']) < 1:
+    if len([a for a in sys.argv[1:] if not a.startswith('--')]) < 1:
         sys.exit(__doc__)
     show_all = '--all' in sys.argv
-    rest = [a for a in sys.argv[1:] if a != '--all']
+    show_pcode = '--pcode' in sys.argv
+    rest = [a for a in sys.argv[1:] if a not in ('--all', '--pcode')]
     src, funcs = rest[0], rest[1:]
     args = compile_command(src)
     with tempfile.TemporaryDirectory() as tmp:
@@ -115,7 +178,8 @@ def main():
         args = [a for a in args if a != '-MMD']
         out = os.path.join(tmp, 'trace.txt')
         script = os.path.join(tmp, 'trace.py')
-        open(script, 'w').write(f'OUT_PATH = {out!r}\n' + GDB_SCRIPT)
+        open(script, 'w').write(f'OUT_PATH = {out!r}\nNAMES = {opcode_names()!r}\nWANT_PCODE = {show_pcode}\n'
+                                + GDB_SCRIPT)
         subprocess.run(['gdb', '-q', '-batch', '-x', script, '--args'] + args, cwd=ROOT,
                        capture_output=True, text=True)
         text = open(out).read() if os.path.exists(out) else ''
@@ -125,7 +189,8 @@ def main():
     shown = [b for b in blocks if b.strip() and (not funcs or b.split()[1] in funcs)]
     if not show_all:
         shown = [''.join(l for l in b.splitlines(True)
-                         if l.startswith('==') or l.split()[1] != '-' or int(l.split('-> r')[1].split()[0]) >= 13)
+                         if l.startswith(('==', '  pcode', '   ')) or l.split()[1] != '-'
+                         or int(l.split('-> r')[1].split()[0]) >= 13)
                  for b in shown]
     print(''.join(shown) if shown else f'no GPR coloring for {", ".join(funcs)}', end='')
 
