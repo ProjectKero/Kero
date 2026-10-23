@@ -27,6 +27,7 @@ static inline BOOL ProjectOntoFace(Vec *point, Vec *vtxTable, Vec *plane, u16 *f
     s32 closestIdx = 0;
     u16 vtxCount = *face++;
     f32 minDistSq = FLT_MAX;
+    f32 dz;
     Vec scratch[32];
     f32 d;
 
@@ -41,10 +42,11 @@ static inline BOOL ProjectOntoFace(Vec *point, Vec *vtxTable, Vec *plane, u16 *f
         *cur = vtxTable[*face++];
         SubVecXZ(&edge, cur, prev);
         SubVecXZ(&v, point, prev);
-        if (-edge.z * (d = v.x) + edge.x * v.z > 0.0f) {
+        dz = v.z;
+        if (-edge.z * (d = v.x) + edge.x * dz > 0.0f) {
             return FALSE;
         }
-        distSq = v.z * v.z + d * d;
+        distSq = dz * dz + d * d;
         if (distSq < minDistSq) {
             minDistSq = distSq;
             closestIdx = j;
@@ -87,7 +89,7 @@ s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
 /**
  * @note Address: 0x800B0384
  * @note Size: 0x504
- * @note Match: 99.55% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
+ * @note Match: 99.72% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * Finds the surfaces above and below `probe->pos` across both of g_scene's
  * detached collision-node lists (field0x18, then field0x14). For each node
@@ -240,7 +242,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
 /**
  * @note Address: 0x800AFFB4
  * @note Size: 0x3D0
- * @note Match: 99.41% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
+ * @note Match: 99.63% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * The one-hit variant of FindSurfacesAboveAndBelow over g_scene's field0x14 list only:
  * the first face hit under or over `pos` ends the search. Its height goes
@@ -336,7 +338,7 @@ found:
 /**
  * @note Address: 0x800AFC50
  * @note Size: 0x364
- * @note Match: 99.56% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
+ * @note Match: 99.82% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * Probes one collision node (`probe->node`) straight down/up through
  * `probe->pos`. Converts the point to node-local space into `probe->local`,
