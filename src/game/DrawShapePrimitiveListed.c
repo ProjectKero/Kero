@@ -25,10 +25,15 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
     }
 }
 
+/* The vertex data of `prim`. */
+static inline u8 *PrimitiveVertices(ShapePrimitive *prim) {
+    return (u8 *) prim->vertices;
+}
+
 /**
  * @note Address: 0x80059F58
  * @note Size: 0x3D4
- * @note Match: 99.57% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ * @note Match: 99.69% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
  *
  * DrawShapePrimitive without the reflection centering, for a node whose
  * extra data has a non-zero byte at +0x28: instead of binding the
@@ -103,7 +108,7 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
             s32 triangleCount;
             s32 quadCount;
 
-            vertices = (u8 *) prim->vertices;
+            vertices = PrimitiveVertices(prim);
             if (hasColor) {
                 stride = uvSetCount * 4 + 0x18;
                 GXSetArray(GX_VA_POS, vertices, stride);
