@@ -1874,7 +1874,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 99.02% (fuzzy) 57 (objcmp) 57 (rawdiff)
+ * @note Match: 99.62% (fuzzy) 44 (objcmp) 44 (rawdiff)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
@@ -1893,14 +1893,18 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
  * finally dispatching a `+0x114`-state-keyed marker/sound event and a
  * second state-transition event switch.
  *
- * Not equivalent: the band check's `sum` and `normal` trade stack slots
- * (retail has normal lower), and one block near the end is scheduled
- * differently. Declaring sum at function level (any position) or in the
- * hit block, and the band check as an inline helper, do not fix it.
+ * The three Vec locals are declared in retail's slot order (probePos highest,
+ * normal lowest).
+ *
+ * Not equivalent: in the half-velocity landing branch retail loads
+ * SetMovementPose's actor argument before the velocity math, as in
+ * UpdateSwingTrajectoryMovementState; a shared helper for the whole landing
+ * dispatch, or for its tail, does not reproduce it.
  */
 void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-    Vec normal; /* FindGroundUnderActor's surface normal */
+    Vec probePos;
     Vec spos;
+    Vec normal; /* FindGroundUnderActor's surface normal */
     int hasCode;
     f32 facingScale;
 
@@ -1941,13 +1945,9 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                          * disasm confirms the pair-add's SECOND lane
                          * (the Y component) is what's compared, not
                          * the pair as a whole. */
-                        {
-                            Vec sum;
-
-                            AddVec(&sum, &extra->probeOffset, &spos);
-                            if (sum.y >= (combinedH - 0.25f) && sum.y < (combinedH + 0.25f)) {
-                                extra->contact = hitNode;
-                            }
+                        AddVec(&probePos, &extra->probeOffset, &spos);
+                        if (probePos.y >= (combinedH - 0.25f) && probePos.y < (combinedH + 0.25f)) {
+                            extra->contact = hitNode;
                         }
                     } else if (ACTOR_IS_WALL(hitNode->flags)) {
                         extra->supportNode = hitNode;
