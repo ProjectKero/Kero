@@ -148,9 +148,9 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * local before state 0's StartActorEventFiber (retail reads it after) gives
  * 19, and dropping state 2's `break` so it falls into state 3 gives 10,
  * because state 3's use of `actor` keeps it live through the launch. None
- * is retail's shape: retail branches from the launch to the end. Not found yet: declaration order and scope,
- * branch order, launch helpers, writing out the event calls, and a short
- * permuter run.
+ * is retail's shape: retail branches from the launch to the end. Not
+ * found yet: declaration order and scope, branch order, launch helpers,
+ * writing out the event calls, and a short permuter run.
  */
 void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;
