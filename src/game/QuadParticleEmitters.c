@@ -88,7 +88,7 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
 /**
  * @note Address: 0x80039784
  * @note Size: 0x430
- * @note Match: 99.45% (fuzzy) 28 (objcmp) 28 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The emitter callback of a delayed emitter: counts `delay` down by `dt` and,
  * while it is still above zero, does nothing. After that it steps its live
@@ -102,8 +102,10 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
  * The particle step is written as a call to UpdateEmitterParticles, which
  * MWCC inlines; only that gives retail's copied zero for the loop counter.
  *
- * NonMatching: float registers rotate (dt, the 0.0f, 1/dt and invLife take
- * f29/f28/f31/f30 where retail has f28/f31/f30/f29).
+ * Artificial: the self-assignment of `delay` after the countdown does
+ * nothing, but without it the float registers rotate (dt, the 0.0f, 1/dt and
+ * invLife take f29/f28/f31/f30 where retail has f28/f31/f30/f29; rawdiff 28).
+ * Found by the permuter; no natural form of the countdown matches.
  */
 s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
     s32 i;
@@ -118,6 +120,7 @@ s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
     if (remaining > 0.0f) {
         return 0;
     }
+    emitter->delay = emitter->delay; /* Artificial: see the doc comment */
     emitter->liveCount = UpdateEmitterParticles(emitter, dt);
 
     spawn = emitter->count;
