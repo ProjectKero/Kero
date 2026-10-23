@@ -2732,10 +2732,16 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     return 0;
 }
 
+/* Artificial register-allocator perturbation for PushSweepEndOutOfNode
+ * (found with the permuter): returns its argument. */
+static inline f32 PassReach(f32 reach) {
+    return reach;
+}
+
 /**
  * @note Address: 0x800B32D0
  * @note Size: 0x498
- * @note Match: 99.06% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Whether the point `to`, taken `radius` thick, is inside `node`, and if so
  * moves it out along the way of least depth. `from` is where the sweep that
@@ -2751,9 +2757,9 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
  * pushes are turned back out of the node's frame before they are added to
  * `to`.
  *
- * NonMatching: float register numbering in the sphere's push and the
- * constants loaded at the top (the earlier retail registers are f2/f0 where
- * this takes f0/f1); the instructions are all there.
+ * Matches only with the artificial PassReach call around the reach sum
+ * (see that helper); without it the float registers of the sphere's push
+ * and of the constants loaded at the top differ (21 differences).
  */
 BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 radius) {
     Vec offset;
@@ -2797,8 +2803,10 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 ra
                 BOOL inside;
 
                 SubVec(&offset, &ctx.srcPoints[1], &node->pos);
-                /* Inline copy of GetActorShape: calling it changes this function's code. */
-                reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius + ctx.threshold;
+                /* Inline copy of GetActorShape: calling it changes this function's code.
+                 * Artificial: PassReach does nothing, but retail's register
+                 * allocation needs the sum to cross a call boundary. */
+                reach = PassReach(g_scene->shapeTable->entries[node->shapeIndex].shape->radius + ctx.threshold);
                 lenSq = DotVec(&offset, &offset);
                 if (lenSq < reach * reach) {
                     inside = TRUE;
