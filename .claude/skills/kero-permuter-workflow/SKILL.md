@@ -214,6 +214,15 @@ Run it before tearing down any worktree that ran a permuter job.
 
 ## Process and cleanup
 
+- **Never stop a running permuter or delete its work directory on your
+  own judgment.** Not when it looks orphaned, not when it seems to be
+  going nowhere, not to free cores, and not on an instruction you have to
+  interpret ("wrap it up" meant "solve it", not "stop it"). Ask first and
+  wait for a clear yes. A stopped run's progress cannot be resumed.
+  Restarting a run with different flags means starting the new one
+  alongside, or asking. Stopping a run that is genuinely broken (stuck,
+  every candidate failing) is the one exception; say what you saw and keep
+  its directory.
 - Default to bounded foreground runs (`--stop-on-zero` plus a cap you
   actually wait out), not detached background runs, unless one is
   explicitly requested. If the user says background load is overwhelming,
