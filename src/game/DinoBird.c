@@ -67,7 +67,7 @@ static inline void AppendPoint(Actor *actor) {
 /**
  * @note Address: 0x8004A074
  * @note Size: 0x210
- * @note Match: 99.05% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Turns `basis` toward the direction from `b` to `a`: does nothing (returns
  * `basis`) when they are closer than 1e-07f. Otherwise `basis->dir`
@@ -75,9 +75,6 @@ static inline void AppendPoint(Actor *actor) {
  * that direction by kSceneViewCatchUpRate times its distance and `turn`, and
  * right and up are rebuilt from it (right the Y axis crossed with dir, up dir
  * crossed with right, both normalized). Returns `basis`.
- *
- * NonMatching: register numbering only (retail keeps the step in f31 and
- * the two cross products in f29/f30 and f27/f28).
  */
 DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b, f32 turn) {
     Vec dir;
@@ -94,8 +91,7 @@ DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b
     basis->dir = *from;
     SubVec(&toward, &dir, from);
     step = kSceneViewCatchUpRate * NormalizeVec3(&toward);
-    step *= turn;
-    ScaleAddVec(&basis->dir, &toward, step, &basis->dir);
+    ScaleAddVec(&basis->dir, &toward, step * turn, &basis->dir);
     CrossVec(&g_unitAxes[1], &basis->dir, &basis->right);
     NormalizeVec3(&basis->right);
     CrossVec(&basis->dir, &basis->right, &basis->up);
