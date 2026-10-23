@@ -146,7 +146,9 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * bit 0 with a separate `if` instead of `else if` frees r30 the same way
  * (13 diffs) but reloads the flags, and reading `extra->marker` into a
  * local before state 0's StartActorEventFiber (retail reads it after) gives
- * 19. Neither is retail's shape. Not found yet: declaration order and scope,
+ * 19, and dropping state 2's `break` so it falls into state 3 gives 10,
+ * because state 3's use of `actor` keeps it live through the launch. None
+ * is retail's shape: retail branches from the launch to the end. Not found yet: declaration order and scope,
  * branch order, launch helpers, writing out the event calls, and a short
  * permuter run.
  */
