@@ -1838,6 +1838,10 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
  * cursorCourseIndex; then the prompt frame.
  *
  * NonMatching: register numbering only (world and the row loops' counters).
+ * Not equivalent: in the else branch retail copies the rects[3] pointer into
+ * r3 before slideX into r5; ours copies them the other way round. All 120
+ * declaration orders, an inverted if, `character -= 9`, a `u` local and a
+ * rect-pointer local do not change it.
  */
 void DrawWorldHubCourseList(WorldHubState *state) {
     s32 y;

@@ -3937,7 +3937,10 @@ static inline void *GetExtraData(Actor *actor) {
  *
  * NonMatching: every instruction matches but for stack offsets and register
  * numbering (retail packs the probes, matrices and vectors by size, with the
- * sampling position shared by the two lookahead probes).
+ * sampling position shared by the two lookahead probes). Retail gives both
+ * inlined SampleScrollSurface calls the same slots for pos, local and mtx;
+ * declaring probe, local or mtx in the helper's inner blocks (all seven
+ * combinations) changes nothing.
  */
 void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *ground = obj->groundNode;

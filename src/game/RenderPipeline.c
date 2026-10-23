@@ -371,7 +371,9 @@ static inline GXRenderModeObj *RenderModeOf(RenderState *rs) {
  * NonMatching: retail forms `mode` (&rs->renderMode) before the helper's
  * copy of `rs`, and the two trade r26/r27. Placing the `mode` assignment
  * before or after the size computation or the call, and either helper
- * parameter order, did not change it.
+ * parameter order, did not change it. Neither did any declaration position
+ * of `mode`, `mode = &rs->renderMode`, passing &rs->renderMode straight to
+ * VIConfigure, or reordering the helper's tail stores.
  */
 void RenderEngine_init(void) {
     RenderState *rs;
