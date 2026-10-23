@@ -41,6 +41,7 @@ f32 g_chompGrabRadius = 2.0f;
  * Returns TRUE when it moved to state 3.
  */
 static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtraData *extra) {
+    s32 id;
     s32 i;
 
     extra->timer += scene->frameDt;
@@ -54,7 +55,6 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
             }
             SetMotionFramesRepeats(extra->child, 1);
         } else {
-            s32 id;
 
             ResetMotionPlayback(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.counts[2]; i++) {
@@ -141,7 +141,7 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 97.67% (fuzzy) 81 (objcmp) 81 (rawdiff)
+ * @note Match: 98.72% (fuzzy) 74 (objcmp) 74 (rawdiff)
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
