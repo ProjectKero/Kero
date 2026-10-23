@@ -61,7 +61,9 @@ Assumptions (the proof is relative to these):
     pool constants by their bytes, jump tables entry by entry, and
     file-local objects by their place in the unit's data.
 
-An FPR is a pair. Double-precision loads and arithmetic write ps0 only;
+An FPR is a pair. ps_muls0/ps_madds0 read only ps0 of their C operand
+and ps_muls1/ps_madds1 only its ps1 (C scales both halves of A).
+Double-precision loads and arithmetic write ps0 only;
 single-precision loads and arithmetic, frsp and paired-single operations
 write both halves, so a callee-saved FPR needs its stfd/lfd and its
 psq_st/psq_l.
@@ -169,12 +171,16 @@ class Insn:
 
 
 def expand_ps(names, both):
-    if not both:
-        return names
+    """`fN#0` / `fN#1` name one half of a paired-single register: an
+    operand the instruction reads only that half of, whatever `both` says."""
     out = []
     for n in names:
+        m = re.match(r"^(f\d+)#([01])$", n)
+        if m:
+            out.append(m.group(1) if m.group(2) == "0" else m.group(1) + ".1")
+            continue
         out.append(n)
-        if re.match(r"^f\d+$", n):
+        if both and re.match(r"^f\d+$", n):
             out.append(n + ".1")
     return out
 
@@ -535,9 +541,13 @@ def decode4(i, w, D, A, B, C, rc, fpr, base_a):
     xo5 = fld(w, 1, 5)
     xo = fld(w, 1, 10)
     xo6 = fld(w, 1, 6)
-    if xo5 in (10, 11, 14, 15, 23, 28, 29, 30, 31):
+    if xo5 in (14, 15):  # ps_madds0/1: C's ps0 (madds0) or ps1 (madds1) scales both halves
+        i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(f"{fpr(C)}#{xo5 - 14}", 6).op(fpr(B), 11)
+    elif xo5 in (12, 13):  # ps_muls0/1: likewise
+        i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(f"{fpr(C)}#{xo5 - 12}", 6)
+    elif xo5 in (10, 11, 23, 28, 29, 30, 31):
         i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(fpr(C), 6).op(fpr(B), 11)
-    elif xo5 in (12, 13, 25):
+    elif xo5 == 25:
         i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(fpr(C), 6)
     elif xo5 in (18, 20, 21):
         i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(fpr(B), 11)

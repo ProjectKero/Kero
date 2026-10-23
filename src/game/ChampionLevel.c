@@ -2396,7 +2396,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
 /**
  * @note Address: 0x8000942C
  * @note Size: 0x238
- * @note Match: 98.77% (fuzzy) 24 (objcmp) 24 (rawdiff)
+ * @note Match: 98.77% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
  *
  * Aims the actor of the level's current player along the sweep's heading: it
  * becomes its third basis row, the first is that crossed with the second and
@@ -4199,7 +4199,7 @@ static inline void AimActivePlayerAlong(LevelData *level, Vec *dir) {
 /**
  * @note Address: 0x800065CC
  * @note Size: 0x284
- * @note Match: 99.25% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.25% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
  *
  * Points the active player's aim at `target`: the point is kept as
  * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,
