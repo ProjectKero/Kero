@@ -191,10 +191,15 @@ void ResumeTinyTee(Actor *actor) {
     extraData[0x32] -= 1;
 }
 
+/* The tee linked after this one. */
+static inline Actor *GetNextTee(TinyTeeBody *body) {
+    return body->next;
+}
+
 /**
  * @note Address: 0x80037710
  * @note Size: 0x38C
- * @note Match: 99.30% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
+ * @note Match: 99.52% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
  *
  * State 1 of a code 7 actor: the player is held (its state 7) and eased
  * towards the actor (or, while the actor's child is in its state 3, towards
@@ -209,7 +214,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
     Actor *player = g_levelData->player;
     u8 *childExtra = body->child->extraData;
     f32 dt = scene->frameDt;
-    Actor *next = body->next;
+    Actor *next = GetNextTee(body);
 
     ((RenderSlotExtraData *) player->extraData)->pose = 7;
     SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));

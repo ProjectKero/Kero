@@ -174,7 +174,7 @@ static inline s32 DominantAxis(Vec *n) {
 
 /* The box kind of node: takes the sweep's points into the node's frame and
  * sets `ctx->delta` to the push out of the box's face nearest the second
- * point, unless that point is more than `ctx->threshold` away from a face. */
+ * point, unless that point is more than `GetSweepThreshold(ctx)` away from a face. */
 static inline BOOL PushPointOutOfBox(SweepQueryContext *ctx, Actor *node) {
     AlignedMtx44 worldToLocal;
     f32 best;
@@ -2643,10 +2643,15 @@ s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *node, ShapeRecord *shape)
 }
 #pragma dont_inline reset
 
+/* The query's radius. */
+static inline f32 GetSweepThreshold(SweepQueryContext *ctx) {
+    return ctx->threshold;
+}
+
 /**
  * @note Address: 0x800B3768
  * @note Size: 0x4DC
- * @note Match: 98.34% (fuzzy) 32 (objcmp) 32 (rawdiff)
+ * @note Match: 98.43% (fuzzy) 27 (objcmp) 27 (rawdiff)
  *
  * The capsule kind of PushSweepEndOutOfNode: a vertical cylinder with flat
  * caps at the node's local extentMax.y and extentMin.y, its radius from the
@@ -2683,7 +2688,7 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
 
     BuildNodeWorldToLocalMtx(worldToLocal.m, node);
     TransformPoints(worldToLocal.m, ctx->transformedPoints, ctx->srcPoints, 2);
-    threshold = ctx->threshold;
+    threshold = GetSweepThreshold(ctx);
     if (((ctx->transformedPoints[1].y - threshold) > node->extentMax.y - kCapBandSlack && (ctx->transformedPoints[0].y - threshold) > node->extentMax.y - kCapBandSlack)
         || ((ctx->transformedPoints[1].y + threshold) < node->extentMin.y
             && (ctx->transformedPoints[0].y + threshold) < node->extentMin.y)) {
@@ -2827,7 +2832,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 ra
  * Tests the sweep from ctx->srcPoints[0] to [1] against one face of a
  * mesh: `face` is its u16 vertex count followed by indices into
  * `vertices`, `normal` its plane normal. The sweep's end must be no more
- * than ctx->threshold in front of the plane and its start no more than
+ * than GetSweepThreshold(ctx) in front of the plane and its start no more than
  * that behind it, and the end, dropped onto the plane, must lie inside the
  * face (PointInsideFace). On a hit writes the push `normal * (threshold -
  * dotB)` to ctx->delta0 and returns 1.
@@ -2852,13 +2857,13 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
 
     SubVec(&delta, &ctx->srcPoints[1], v0);
     dotB = DotVec(&delta, normal);
-    if (dotB > ctx->threshold) {
+    if (dotB > GetSweepThreshold(ctx)) {
         return 0;
     }
 
     SubVec(&delta, &ctx->srcPoints[0], v0);
     dotA = DotVec(&delta, normal);
-    if (dotA < -ctx->threshold) {
+    if (dotA < -GetSweepThreshold(ctx)) {
         return 0;
     }
 
@@ -2875,7 +2880,7 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
     }
 
     if (PointInsideFace(vertices, face, count, axisA, axisB, &hit)) {
-        ScaleVec(&ctx->delta0, normal, ctx->threshold - dotB);
+        ScaleVec(&ctx->delta0, normal, GetSweepThreshold(ctx) - dotB);
         return 1;
     }
     return 0;
@@ -2970,9 +2975,9 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobHe
             }
 
             {
-                if (!(ctx->transformedPoints[0].x + ctx->threshold < bounds[0]) && !(ctx->transformedPoints[0].x - ctx->threshold > bounds[3]) &&
-                    !(ctx->transformedPoints[0].y + ctx->threshold < bounds[1]) && !(ctx->transformedPoints[0].y - ctx->threshold > bounds[4]) &&
-                    !(ctx->transformedPoints[0].z + ctx->threshold < bounds[2]) && !(ctx->transformedPoints[0].z - ctx->threshold > bounds[5])) {
+                if (!(ctx->transformedPoints[0].x + GetSweepThreshold(ctx) < bounds[0]) && !(ctx->transformedPoints[0].x - GetSweepThreshold(ctx) > bounds[3]) &&
+                    !(ctx->transformedPoints[0].y + GetSweepThreshold(ctx) < bounds[1]) && !(ctx->transformedPoints[0].y - GetSweepThreshold(ctx) > bounds[4]) &&
+                    !(ctx->transformedPoints[0].z + GetSweepThreshold(ctx) < bounds[2]) && !(ctx->transformedPoints[0].z - GetSweepThreshold(ctx) > bounds[5])) {
                     for (j = 0; j < mesh->faceCount; j++) {
                         if (TestSweepVsFaceWithComputedNormal(ctx, face, vertices) != 0) {
                             return 1;
@@ -3020,7 +3025,7 @@ s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *ve
 
     SubVec(&delta, &ctx->transformedPoints[1], v0);
     dotB = DotVec(&delta, &normal);
-    if (dotB > ctx->threshold) {
+    if (dotB > GetSweepThreshold(ctx)) {
         return 0;
     }
 
@@ -3037,7 +3042,7 @@ s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *ve
     }
 
     if (PointInsideFace(vertices, face, count, axisA, axisB, &hit)) {
-        ScaleVec(&ctx->delta, &normal, ctx->threshold - dotB);
+        ScaleVec(&ctx->delta, &normal, GetSweepThreshold(ctx) - dotB);
         return 1;
     }
     return 0;
@@ -3052,7 +3057,7 @@ s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *ve
  * against the collision meshes of `node`'s model (`entry`, its parsed blob):
  * every SHAPE_RECORD_DISABLED record whose mesh, skinned to the current
  * pose when it has blend weights, has a bounding box the sweep's start
- * reaches within ctx->threshold. The box test skips an axis's lower bound
+ * reaches within GetSweepThreshold(ctx). The box test skips an axis's lower bound
  * unless the previous axis's upper bound failed (TestSweepVsStaticMeshEntry
  * tests all six). An unskinned mesh leaves `bounds` holding the last
  * skinned one's box, as retail does. Returns 1 on the first face hit.
@@ -3085,10 +3090,10 @@ s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobH
             }
 
             {
-                if (!(ctx->transformedPoints[0].x + ctx->threshold < bounds[0]) &&
-                    (!(ctx->transformedPoints[0].x - ctx->threshold > bounds[3]) || !(ctx->transformedPoints[0].y + ctx->threshold < bounds[1])) &&
-                    (!(ctx->transformedPoints[0].y - ctx->threshold > bounds[4]) || !(ctx->transformedPoints[0].z + ctx->threshold < bounds[2])) &&
-                    !(ctx->transformedPoints[0].z - ctx->threshold > bounds[5])) {
+                if (!(ctx->transformedPoints[0].x + GetSweepThreshold(ctx) < bounds[0]) &&
+                    (!(ctx->transformedPoints[0].x - GetSweepThreshold(ctx) > bounds[3]) || !(ctx->transformedPoints[0].y + GetSweepThreshold(ctx) < bounds[1])) &&
+                    (!(ctx->transformedPoints[0].y - GetSweepThreshold(ctx) > bounds[4]) || !(ctx->transformedPoints[0].z + GetSweepThreshold(ctx) < bounds[2])) &&
+                    !(ctx->transformedPoints[0].z - GetSweepThreshold(ctx) > bounds[5])) {
                     for (j = 0; j < mesh->faceCount; j++) {
                         if (TestSweepVsFaceWithComputedNormal(ctx, face, vertices) != 0) {
                             return 1;

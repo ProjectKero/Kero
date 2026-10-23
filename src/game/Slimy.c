@@ -1002,10 +1002,15 @@ void SetSlimyBounceSpeed(Actor *actor, f32 value) {
     extraData->body.unk5C = value;
 }
 
+/* How deep the slimy's body is pulled in. */
+static inline f32 GetPullDepth(SlimyBody *body) {
+    return body->pull;
+}
+
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 98.48% (fuzzy) 287 (objcmp) 287 (rawdiff) equivalent
+ * @note Match: 98.48% (fuzzy) 266 (objcmp) 266 (rawdiff) equivalent
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
@@ -1018,7 +1023,7 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
     s32 i;
-    f32 depth = body->pull;
+    f32 depth = GetPullDepth(body);
     centerX = body->pullX;
     centerZ = body->pullZ;
     BindTexture(prim->textureId);
