@@ -113,8 +113,7 @@ static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
 /* Looks `reach` ahead of `actor` along its aim for a scrolling surface and, if
  * the ground there is one, puts in `velocity` how fast it carries that
  * point, in the world. */
-static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f32 reach, Vec *velocity) {
-    Vec pos;
+static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f32 reach, Vec *velocity, Vec *pos) {
     Actor *hit;
     Actor *holder;
     MotionNodeState *link;
@@ -122,11 +121,11 @@ static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f
     AlignedMtx44 mtx;
     Vec local;
 
-    ScaleAddVec(&pos, &obj->unkF8, reach, &actor->pos);
-    if (FindGroundHeightForActor(actor, obj, &pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == ACTOR_TYPE_MOTION
+    ScaleAddVec(pos, &obj->unkF8, reach, &actor->pos);
+    if (FindGroundHeightForActor(actor, obj, pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == ACTOR_TYPE_MOTION
         && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
         probe.node = hit;
-        probe.pos = pos;
+        probe.pos = *pos;
         if (ProbeNodeGroundHeight(&probe) != 0 && GetScrollSurfaceVelocity(hit, link, &probe.local, probe.faceIndex, &local) != 0) {
             BuildNodeLocalToWorldMtx(mtx.m, hit);
             RotatePoint(velocity, &local, mtx.m);
@@ -3912,6 +3911,23 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 }
 #pragma dont_inline reset
 
+/* Aims unkF8 along the actor's flat motion since the last frame, reversed
+ * when it moves against its facing while sinking. */
+static inline void AimAlongMotion(Actor *actor, RenderSlotExtraData *obj) {
+    Vec dir;
+
+    SubVecXZ(&dir, &actor->pos, &obj->prevPos);
+    if (NormalizeVec3(&dir) > 1e-07f) {
+        if (DotVec(&dir, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
+            obj->unkF8.x = -dir.x;
+            obj->unkF8.y = -dir.y;
+            obj->unkF8.z = -dir.z;
+        } else {
+            obj->unkF8 = dir;
+        }
+    }
+}
+
 static inline void *GetExtraData(Actor *actor) {
     return actor->extraData;
 }
@@ -3919,7 +3935,7 @@ static inline void *GetExtraData(Actor *actor) {
 /**
  * @note Address: 0x80015C70
  * @note Size: 0x7F8
- * @note Match: 99.56% (fuzzy) 89 (objcmp) 89 (rawdiff)
+ * @note Match: 99.77% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * A movement state for an actor standing on a texture-scrolling surface (a
  * conveyor): the surface carries it. The node it stands on (`groundNode`, found
@@ -3934,23 +3950,21 @@ static inline void *GetExtraData(Actor *actor) {
  * ground (a random speed, its arc simulated and event 10 fired) and, if that
  * fails, put to the state that comes next with the sound released.
  *
- * NonMatching: every instruction matches but for stack offsets and register
- * numbering (retail packs the probes, matrices and vectors by size, with the
- * sampling position shared by the two lookahead probes). Retail gives both
- * inlined SampleScrollSurface calls the same slots for pos, local and mtx;
- * declaring probe, local or mtx in the helper's inner blocks (all seven
- * combinations) changes nothing.
+ * Retail's stack layout follows its locals and inline helpers: the two
+ * lookahead samples share the caller's `pos`, `velocity` doubles as the turn
+ * axis, the first turn reuses the probe's `mtx`, `turn` lives in the
+ * count > 0 block, and the heading update is an inline helper
+ * (AimAlongMotion) with its own `dir`. With those, register numbering is
+ * all that differs.
  */
 void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *ground = obj->groundNode;
     s32 count = 0;
     f32 cosine;
     Actor *holder;
-    Vec velocity;
-    Vec dir;
     Vec total;
-    Vec axis;
-    AlignedMtx44 turn;
+    Vec pos;
+    Vec velocity;
 
     if (obj->flags & RENDER_SLOT_POSE_SET) {
         obj->flags &= ~RENDER_SLOT_POSE_SET;
@@ -3980,10 +3994,10 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                         RotatePoint(&probe.normal, &probe.normal, mtx.m);
                         cosine = DotVec(&actor->rot[1], &probe.normal);
                         if (cosine < 0.99939084f) {
-                            CrossVec(&actor->rot[1], &probe.normal, &axis);
-                            NormalizeVec3(&axis);
-                            AxisAngleToMtx44(turn.m, &axis, GetReflectionAngle(cosine));
-                            TransformAndNormalizeVectors(turn.m, actor->rot, actor->rot, 3);
+                            CrossVec(&actor->rot[1], &probe.normal, &velocity);
+                            NormalizeVec3(&velocity);
+                            AxisAngleToMtx44(mtx.m, &velocity, GetReflectionAngle(cosine));
+                            TransformAndNormalizeVectors(mtx.m, actor->rot, actor->rot, 3);
                         }
                         count = 1;
                     }
@@ -4002,34 +4016,27 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                 break;
             }
         }
-        if (SampleScrollSurface(actor, obj, 0.1f, &velocity)) {
+        if (SampleScrollSurface(actor, obj, 0.1f, &velocity, &pos)) {
             count++;
             AddVecInPlace(&total, &velocity);
         }
-        if (SampleScrollSurface(actor, obj, -0.1f, &velocity)) {
+        if (SampleScrollSurface(actor, obj, -0.1f, &velocity, &pos)) {
             count++;
             AddVecInPlace(&total, &velocity);
         }
         if (count > 0) {
+            AlignedMtx44 turn;
+
             ScaleAddVec(&actor->pos, &total, dt / count, &actor->pos);
             NormalizeVec3(&total);
             cosine = DotVec(&actor->rot[2], &total);
             if (cosine < 0.99939084f) {
-                CrossVec(&actor->rot[2], &total, &axis);
-                NormalizeVec3(&axis);
-                AxisAngleToMtx44(turn.m, &axis, GetReflectionAngle(cosine));
+                CrossVec(&actor->rot[2], &total, &velocity);
+                NormalizeVec3(&velocity);
+                AxisAngleToMtx44(turn.m, &velocity, GetReflectionAngle(cosine));
                 TransformAndNormalizeVectors(turn.m, actor->rot, actor->rot, 3);
             }
-            SubVecXZ(&dir, &actor->pos, &obj->prevPos);
-            if (NormalizeVec3(&dir) > 1e-07f) {
-                if (DotVec(&dir, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
-                    obj->unkF8.x = -dir.x;
-                    obj->unkF8.y = -dir.y;
-                    obj->unkF8.z = -dir.z;
-                } else {
-                    obj->unkF8 = dir;
-                }
-            }
+            AimAlongMotion(actor, obj);
             RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
             if (obj->sfxEmitter == NULL) {
                 switch (GetCoursePlanetIndex()) {
