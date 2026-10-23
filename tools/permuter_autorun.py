@@ -174,7 +174,9 @@ def build_scaffold(func, unit, work):
     r = run([sys.executable, 'tools/permuter_ties.py', 'check', func, '--work', work])
     first = (r.stdout.strip().splitlines() or [''])[0]
     if not first.startswith('FAITHFUL'):
-        return None, 'scaffold not faithful: ' + first[:200]
+        # permuter_ties prints nothing when it fails outright; show why.
+        why = first or (r.stderr.strip().splitlines() or ['no output'])[-1]
+        return None, 'scaffold not faithful: ' + why[:200]
     return int(m.group(1)), None
 
 
@@ -328,12 +330,15 @@ def log_path(queue):
 
 
 def logged_functions(queue):
-    """Functions with a row in the queue's log: done here or by another machine
-    running the same queue (each pulls before every function)."""
+    """Functions with a real outcome in the queue's log, from this machine or
+    another one running the same queue (each pulls before every function).
+    A failure that says nothing about the function (unfaithful, error) does
+    not count: the other machine may well manage it."""
     path = log_path(queue)
     if not os.path.exists(path):
         return set()
-    return set(re.findall(r'^\|[^|]*\|\s*(\w+)\s*\|', open(path, encoding='utf-8').read(), re.M))
+    rows = re.findall(r'^\|[^|]*\|\s*(\w+)\s*\|\s*([\w-]+)', open(path, encoding='utf-8').read(), re.M)
+    return {func for func, status in rows if status in ('landed', 'review', 'no-win', 'matched')}
 
 
 def log(queue, line):
