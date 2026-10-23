@@ -782,7 +782,7 @@ config.libs = [
             Object(NonMatching, "game/Gashapon.c"),
             Object(NonMatching, "game/Mountaintop.c"),
             Object(NonMatching, "game/Scorecard.c"),
-            Object(NonMatching, "game/Ufo.c"),
+            Object(Matching, "game/Ufo.c"),
             Object(NonMatching, "game/PickedActors.c"),
             Object(Matching, "game/BubblePost.c"),
             Object(Matching, "game/ParticleEffectPresets.c"),
@@ -921,7 +921,7 @@ config.libs = [
             Object(Matching, "game/GetSnakeTarget.c"),
             Object(Matching, "game/DrawQuadBatchNode.c"),
             Object(Matching, "game/SetFrogLauncherAimPoint.c"),
-            Object(NonMatching, "game/SpiderWeb.c"),
+            Object(Matching, "game/SpiderWeb.c"),
             Object(Matching, "game/DrawShapePrimitiveListedFlagged.c"),
             Object(NonMatching, "game/DrawShapePrimitiveListed.c"),
             Object(Matching, "game/UpdateCallbackMotion.c"),  # fn_8005A32C: kind 26 of UpdateMotionNode, calls the motion's optional callback.
