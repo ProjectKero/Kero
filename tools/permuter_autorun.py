@@ -654,6 +654,12 @@ def judge(func, unit, work, before):
         return 'landed', summary
     os.makedirs(REVIEW_DIR, exist_ok=True)
     patch = run(['git', 'diff', '--', rel]).stdout
+    if not patch:
+        # The candidate is the committed source: someone landed the same
+        # change while the run was going.
+        open(path, 'w').write(base_text)
+        source_minimize.measure(path, func)
+        return 'no-win', summary + '; already in the committed source'
     reasons = problems + issues
     header = (f'# {func} ({unit}): rawdiff {before} -> {after}, from {out_name}'
               + (' (NOW EQUIVALENT TO RETAIL)' if func in now_equiv else '') + '\n'
