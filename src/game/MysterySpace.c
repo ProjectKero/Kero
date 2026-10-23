@@ -265,7 +265,7 @@ s16 kBalloonStringUv[8] = {
 /**
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
- * @note Match: 99.81% (fuzzy) 7 (objcmp) 7 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
  * 0: armed and the level's player (a kind-6 carriable the level lets act)
@@ -306,10 +306,10 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
                 probe.x = extra->home.x;
                 probe.y = extra->groundY;
                 probe.z = extra->home.z;
-                radiusSq = extra->radius * *radiusRef;
-                if (SquareDistVec(&player->pos, &probe) <= 2.0f * radiusSq) {
-                    f32 dx = player->pos.x;
+                radiusSq = extra->radius * (*radiusRef);
+                if (SquareDistVec(&player->pos, &probe) <= (2.0f * radiusSq)) {
                     f32 dz = player->pos.z;
+                    f32 dx = player->pos.x;
 
                     dx -= actor->pos.x;
                     dz -= actor->pos.z;
