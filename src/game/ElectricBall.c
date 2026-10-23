@@ -88,9 +88,10 @@ static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, Shap
     GXWGFifo.u8 = (u32) (255.0f * alpha);
 }
 
-/* SendShimmerCorner as retail has it for the third corner of each quad: the
- * alpha byte there is the corner's height plus the shimmer alpha (a quirk of
- * the original; the other six corners send the alpha alone). */
+/* SendShimmerCorner as retail has it for the third corner of each quad, with
+ * two quirks of the original: the wave's phase is the corner's x alone (not
+ * x + y), and the alpha byte is the corner's height plus the shimmer alpha
+ * (the other six corners send the alpha alone). */
 static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *entry, ShapeShimmerState *state, Vec *eye,
                                      u8 *tint) {
     ShapeSkinVertex *vertex;
@@ -104,7 +105,7 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
     GXWGFifo.u16 = *entry;
     clock = state->clock;
     vertex = &vertices[*entry];
-    phase = vertex->pos.x + vertex->pos.y;
+    phase = vertex->pos.x;
     S16VecToVecGQR6(&normal, &vertex->normal);
     ComputeNormalizedDelta(&toward, &vertex->pos, eye);
     alpha = 0.1f
@@ -123,7 +124,7 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
     GXWGFifo.u8 = tint[0];
     GXWGFifo.u8 = tint[1];
     GXWGFifo.u8 = tint[2];
-    GXWGFifo.u8 = (vertex->pos.y + (u32) (255.0f * alpha));
+    GXWGFifo.u8 = (vertices[*entry].pos.y + (u32) (255.0f * alpha));
 }
 
 /**
@@ -266,7 +267,7 @@ void TickElectricBall(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800566CC
  * @note Size: 0x8F8
- * @note Match: 96.50% (fuzzy) 156 (objcmp) 156 (rawdiff)
+ * @note Match: 97.91% (fuzzy) 113 (objcmp) 113 (rawdiff)
  *
  * Draws a shape primitive that has no vertex colors (kind 6 of the node-item
  * draw table), its triangles and then its quads, with a shimmering alpha: each
