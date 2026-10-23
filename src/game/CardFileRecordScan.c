@@ -12,10 +12,14 @@
 
 #define TRUNC(n, a) (((n)) & ~((a) - 1))
 
+static inline s32 ReadCardBlock(CARDFileInfo *fileInfo, void *buf, s32 length, s32 offset) {
+    return CARDRead(fileInfo, buf, length, offset);
+}
+
 /**
  * @note Address: 0x800AF6EC
  * @note Size: 0x51C
- * @note Match: 98.65% (fuzzy) 85 (objcmp) 85 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Card worker job 4: rebuilds the directory cache in `records` (which
  * becomes g_cardWorkerState.records; NULL just clears the cache) from every
@@ -25,21 +29,17 @@
  * fails. Unlike WriteCardFileByName, a frame whose icon format is NONE
  * shows the image of the next frame that has one (image 0 if none does).
  *
- * NonMatching: register numbering only (the record cursor and base
- * pointers trade r24/r25/r27).
- *
- * Clue: a permuter output reached 10 by passing the comment read's length
- * through an inline CARDRead wrapper as `(end & ~511) & 0xFFFFFFFFFFFFFFFFu`
- * (a no-op 64-bit mask, so not landed; without the mask, 76). A plain
- * wrapper, or the rounding done inside a helper with u32, s32, int, u64 or
- * s64 lengths, stays at 82 or worse.
+ * Both card reads go through ReadCardBlock, a plain CARDRead forwarder; with
+ * it, and fileNo declared before diskId, the saved registers match retail
+ * (rawdiff 85 calling CARDRead directly). The forwarder was found from a
+ * permuter output that wrapped the comment read in an inline helper.
  */
 s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
     CARDFileInfo fileInfo;
     char realName[CARD_FILENAME_MAX + 1];
     char tempName[CARD_FILENAME_MAX + 1];
-    DVDDiskID *diskId;
     s32 fileNo;
+    DVDDiskID *diskId;
     CardFileRecord *record;
     s32 result;
     s32 n;
@@ -97,7 +97,7 @@ s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
             if (result < 0) {
                 return result;
             }
-            result = CARDRead(&fileInfo, record->iconData,
+            result = ReadCardBlock(&fileInfo, record->iconData,
                               ROUND(record->stat.commentAddr + sizeof(record->comment) - TRUNC(record->stat.commentAddr, CARD_READ_SIZE),
                                     CARD_READ_SIZE),
                               TRUNC(record->stat.commentAddr, CARD_READ_SIZE));
@@ -114,7 +114,7 @@ s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
             if (result < 0) {
                 return result;
             }
-            result = CARDRead(&fileInfo, record->iconData,
+            result = ReadCardBlock(&fileInfo, record->iconData,
                               ROUND(record->stat.offsetData - TRUNC(record->stat.iconAddr, CARD_READ_SIZE), CARD_READ_SIZE),
                               TRUNC(record->stat.iconAddr, CARD_READ_SIZE));
             CARDClose(&fileInfo);

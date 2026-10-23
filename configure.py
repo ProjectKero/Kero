@@ -682,7 +682,7 @@ config.libs = [
             Object(NonMatching, "game/RenderPipeline.c"),
             Object(NonMatching, "game/ActorTreeOps.c"),
             Object(NonMatching, "game/CardWorkerThread.c"),  # CardWorkerThreadMain: register assignment
-            Object(NonMatching, "game/CardFileRecordScan.c"),  # ScanCardFileRecords: register assignment
+            Object(Matching, "game/CardFileRecordScan.c"),
             Object(Matching, "game/CardWorkerStateGetters.c"),
             Object(NonMatching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
             Object(NonMatching, "game/ParticlePools.c"),

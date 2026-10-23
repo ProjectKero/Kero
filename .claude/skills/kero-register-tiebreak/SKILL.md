@@ -769,6 +769,13 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   adjacent global/field stores have at most 24 orders; compile them all
   (`vts.py` with itertools.permutations). InitPlanetSelectState's fade
   tail matched as `flags |= 1; phase = 0; needsReset = 1;`.
+- **A permuter's no-op mask is a clue, not a dead end.** Masks such as
+  `x & 0xFFFFFFFFFFFFFFFFu` are seldom the only do-nothing op in a function;
+  they can often be replaced by a cast of the same width (`(u64)`, `(u16)`)
+  or by what the mask really changes, usually a call boundary. Example:
+  ScanCardFileRecords' patch wrapped one CARDRead in an inline helper with a
+  64-bit mask (85 -> 10); a plain `ReadCardBlock` CARDRead forwarder at both
+  reads, plus `fileNo` declared before `diskId`, matched (0) with no mask.
 - **Same-TU forwarder around an allocator call**
   (`static inline s32 *Alloc(s32 n) { return GameHeapAlloc(n); }`) can fix
   an r30/r31 tie across sibling functions. Match the wrapper's return type
