@@ -190,7 +190,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 99.27% (fuzzy) 32 (objcmp) 32 (rawdiff) equivalent
+ * @note Match: 99.27% (fuzzy) 31 (objcmp) 31 (rawdiff) equivalent
  *
  * Sub-state 12 of ACTOR_CODE_SNAKE, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by
@@ -233,7 +233,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
             Actor *turned = state->target;
             f32 fz = -scene->activeView->camera.forward.z;
             f32 fx = -scene->activeView->camera.forward.x;
-            f32 fLenSq = fz * fz + fx * fx;
+            f32 fLenSq = (fz * fz) + (fx * (-scene->activeView->camera.forward.x));
 
             if (!(fLenSq < 0.0001f)) {
                 f32 inv = FastInvSqrt(fLenSq);
