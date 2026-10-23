@@ -227,7 +227,7 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 97.24% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 97.86% (fuzzy) 14 (objcmp) 14 (rawdiff)
  *
  * Init handler of GAME_STATE_VS_SETUP (13). Allocates and zeroes the
  * wizard (g_vsSetupState) and g_levelTransitionParams, loads the state's
@@ -393,13 +393,9 @@ void InitVsSetupState(void) {
 
         SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
         view->camera.right.x = 1.0f;
-        view->camera.right.y = 0.0f;
-        view->camera.right.z = 0.0f;
-        view->camera.up.x = 0.0f;
+        view->camera.up.x = view->camera.right.z = view->camera.right.y = 0.0f;
         view->camera.up.y = 1.0f;
-        view->camera.up.z = 0.0f;
-        view->camera.forward.x = 0.0f;
-        view->camera.forward.y = 0.0f;
+        view->camera.forward.y = view->camera.forward.x = view->camera.up.z = 0.0f;
         view->camera.forward.z = 1.0f;
     }
 
