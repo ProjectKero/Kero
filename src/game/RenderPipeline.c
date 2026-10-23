@@ -373,7 +373,10 @@ static inline GXRenderModeObj *RenderModeOf(RenderState *rs) {
  * before or after the size computation or the call, and either helper
  * parameter order, did not change it. Neither did any declaration position
  * of `mode`, `mode = &rs->renderMode`, passing &rs->renderMode straight to
- * VIConfigure, or reordering the helper's tail stores.
+ * VIConfigure, or reordering the helper's tail stores. The permuter found
+ * nothing either: 7.8k of the 9.2k combinations of those choices (as PERM_
+ * macros: statement order, `rs` vs the global, the helper inlined or not),
+ * then 15k random mutations on top of them.
  */
 void RenderEngine_init(void) {
     RenderState *rs;
