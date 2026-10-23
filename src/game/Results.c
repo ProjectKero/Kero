@@ -1571,7 +1571,7 @@ s32 FindBestTimePlayer(void) {
 /**
  * @note Address: 0x8006F794
  * @note Size: 0x26C
- * @note Match: 95.42% (fuzzy) 23 (objcmp) 23 (rawdiff)
+ * @note Match: 95.19% (fuzzy) 20 (objcmp) 20 (rawdiff)
  *
  * Awards a random bonus. Finds the player leading each of the five
  * per-player stats (two floats and three shorts, strictly greater than the
@@ -1592,6 +1592,7 @@ s32 AwardRandomBonus(void) {
     f32 bestB;
     s32 bestC;
     s32 bestD;
+    u8 count = g_levelTransitionParams.playerCount;
     s32 i;
     s32 found;
     s32 bestE;
@@ -1609,7 +1610,7 @@ s32 AwardRandomBonus(void) {
     leader[2] = -1;
     leader[1] = -1;
     leader[0] = -1;
-    for (i = found = 0; i < g_levelTransitionParams.playerCount; i++) {
+    for (i = found = 0; i < count; i++) {
         if (bestA < g_levelTransitionParams.players[i].floatA) {
             bestA = g_levelTransitionParams.players[i].floatA;
             leader[0] = i;
