@@ -2497,6 +2497,34 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     actor->pos.z = newPos.z;
     return onSlope;
 }
+
+/* FloorBoundAt with its own scratch probe. */
+static inline f32 FloorBoundUnder(Vec *pos) {
+    GroundProbe probe;
+
+    return FloorBoundAt(&probe, pos);
+}
+
+/* Spawns a spark on the floor under the middle of the actor's first shape
+ * record, pushed halfway to its far end. */
+static inline void SparkUnderShapeMidpoint(Actor *actor, RenderSlotExtraData *obj) {
+    ShapeRecord *p2;
+    Vec mid;
+
+    p2 = obj->link->recordTable[0];
+    MidpointVec(&mid, &p2->min, &p2->max);
+    mid.z = (mid.z + p2->max.z) / 2.0f;
+
+    {
+        Mtx44 mtx;
+        BuildNodeLocalToWorldMtx(mtx, actor);
+        TransformPoint(&mid, &mid, mtx);
+    }
+
+    mid.y = FloorBoundUnder(&mid);
+    SpawnSpark(&mid.x);
+}
+
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
@@ -2544,7 +2572,6 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
     GroundProbe probe;
     GroundProbe bandProbe;
     GroundProbe landingProbe;
-    GroundProbe midProbe;
 
     if (extra->flags & 0x80000000U) {
         extra->flags = (extra->flags & ~0x4210) | 0x20;
@@ -2734,25 +2761,8 @@ steered:
                 }
 
                 if (extra->unk47 != 0) {
-                    ShapeRecord *p2;
-                    Vec mid;
-                    f32 bound2;
-
                     extra->unk47 -= 1;
-
-                    p2 = extra->link->recordTable[0];
-                    MidpointVec(&mid, &p2->min, &p2->max);
-                    mid.z = (mid.z + p2->max.z) / 2.0f;
-
-                    {
-                        Mtx44 mtx;
-                        BuildNodeLocalToWorldMtx(mtx, actor);
-                        TransformPoint(&mid, &mid, mtx);
-                    }
-
-                    bound2 = FloorBoundAt(&midProbe, &mid);
-                    mid.y = bound2;
-                    SpawnSpark(&mid.x);
+                    SparkUnderShapeMidpoint(actor, extra);
                 }
 
                 if (stepped == 0) {
@@ -2998,26 +3008,8 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
     }
 
     if (obj->unk47 != 0) {
-        ShapeRecord *p2;
-        Vec mid;
-        f32 bound;
-        GroundProbe probe;
-
         obj->unk47 -= 1;
-
-        p2 = obj->link->recordTable[0];
-        MidpointVec(&mid, &p2->min, &p2->max);
-        mid.z = (mid.z + p2->max.z) / 2.0f;
-
-        {
-            Mtx44 mtx;
-            BuildNodeLocalToWorldMtx(mtx, actor);
-            TransformPoint(&mid, &mid, mtx);
-        }
-
-        bound = FloorBoundAt(&probe, &mid);
-        mid.y = bound;
-        SpawnSpark(&mid.x);
+        SparkUnderShapeMidpoint(actor, obj);
     }
 
     if (stepped == 0) {
@@ -3029,7 +3021,7 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.49% (fuzzy) 139 (objcmp) 139 (rawdiff)
+ * @note Match: 99.52% (fuzzy) 94 (objcmp) 94 (rawdiff)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3043,6 +3035,13 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
  * the final RefineActorGroundY use the same point) against the node hit.
  * The swing launches at -60 degrees on the courses from 0x18 on and on
  * course 0x12, at -45 degrees elsewhere.
+ *
+ * NonMatching: the stack frame matches retail (the spark comes from
+ * SparkUnderShapeMidpoint, as in the two swing siblings). Retail keeps the
+ * marker kind `hi` in r4 and loads SetMovementPose's actor argument before
+ * the velocity math of the half-velocity branch; here `hi` takes r3 and
+ * that load waits for the call. Not yet found: reusing `hi` for the pose
+ * index or SeatOnGround's result.
  */
 void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Vec pos;
@@ -3069,26 +3068,8 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
         }
 
         if (obj->unk47 != 0) {
-            ShapeRecord *p2;
-            Vec mid;
-            f32 bound;
-            GroundProbe probe;
-
             obj->unk47 -= 1;
-
-            p2 = obj->link->recordTable[0];
-            MidpointVec(&mid, &p2->min, &p2->max);
-            mid.z = (mid.z + p2->max.z) / 2.0f;
-
-            {
-                Mtx44 mtx;
-                BuildNodeLocalToWorldMtx(mtx, actor);
-                TransformPoint(&mid, &mid, mtx);
-            }
-
-            bound = FloorBoundAt(&probe, &mid);
-            mid.y = bound;
-            SpawnSpark(&mid.x);
+            SparkUnderShapeMidpoint(actor, obj);
         }
 
         if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].unk12) {
