@@ -483,7 +483,7 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
         f32 oneMinusBias = 1.0f - key->bias;
         f32 outBase = halfTension * oneMinusContinuity;
         f32 onePlusBias = 2.0f - oneMinusBias;
-        f32 prevWeightOut = (-((prevScale * (outBase * onePlusBias)) - 1.0f)) / 2.0f;
+        f32 prevWeightOut = -((prevScale * (outBase * onePlusBias)) - 1.0f) / 2.0f;
         f32 inBase = halfTension * (2.0f - oneMinusContinuity);
         f32 nextWeightOut = ((nextScale * (outBase * oneMinusBias)) - 1.0f) / 2.0f;
         f32 nextWeightIn = nextScale * (inBase * onePlusBias) / 2.0f;
