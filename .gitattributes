@@ -11,3 +11,7 @@
 
 # decomp-toolkit writes files with LF
 config/**/*.txt  text eol=lf
+
+# The autorun logs are append-only tables that several machines add rows to
+# at once; a union merge keeps every row instead of stopping a rebase.
+handoffs/autorun/*.log.md merge=union
