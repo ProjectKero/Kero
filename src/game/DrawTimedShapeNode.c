@@ -77,7 +77,7 @@ s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
- * @note Match: 98.81% (fuzzy) 41 (objcmp) 41 (rawdiff) equivalent
+ * @note Match: 99.03% (fuzzy) 41 (objcmp) 41 (rawdiff) equivalent
  *
  * Draws `prim` with `node`'s texture animation at `time`: the texgens in
  * the animation's texGenMask get a texture matrix whose u and v scales
@@ -159,8 +159,8 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
         s16 *dst;
         PsPair freq;
         PsPair amp;
-        if (anim->noisyUVs == 0) {
-        s32 k;
+
+        if (anim->noisyUVs == NULL) {
             anim->noisyUVs = Z_Malloc(size);
         }
         dst = anim->noisyUVs;
