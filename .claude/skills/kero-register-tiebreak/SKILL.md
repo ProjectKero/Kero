@@ -351,6 +351,16 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   re-reads the full dereference chain before each use (the tell: repeated
   identical `lwz`). For a plain scalar GLOBAL the opposite sometimes
   holds - diff both ways.
+- **Read a field through an accessor.** `x = GetCatapult(rec);` with
+  `static inline Actor *GetCatapult(PlayerState *rec) { return rec->catapult; }`
+  instead of `x = rec->catapult;`: the call boundary colors registers
+  differently even fully inlined. Retail clearly had such accessors - the
+  permuter keeps finding them (TickMountaintop 47 -> 14, HandleBottleCapGalleryInput
+  58 -> 30, TickTinyTeeHolding 27 -> 17, ...). `python tools/accessor_search.py`
+  tries one at every `x = p->field;`. Give a hit a real name, then try it at the
+  file's other reads of that field and keep the sites that compile the same.
+  Parameter types matter: an array index as `s32` instead of `int` broke
+  UpdateVsSetupWizard's (48 -> 806).
 - **Name a pointer that is indexed twice.** The exception to the rule
   above: `f32 *coords = &v->x; x = coords[a]; y = coords[b];` instead of
   `(&v->x)[a]` and `(&v->x)[b]` took OctreeCollision's IsInsidePolygon
