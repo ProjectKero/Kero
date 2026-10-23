@@ -123,6 +123,31 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   earlier `memcpy`/struct copy in the same function, not a missing
   statement.
 
+## How MWCC picks callee-saved registers
+
+From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
+
+- **Numbering.** Virtual registers are numbered parameters first, then
+  named locals (in the `locals` list), then unnamed temporaries. The
+  temporaries include the extra webs `split_variable_range` makes when
+  `opt_lifetimes` is on. Codegen temporaries come after that.
+- **Simplify.** It scans the virtual registers in increasing number,
+  repeating the scan until nothing changes. Each pass pushes every node
+  whose degree is below the number of free GPRs (about 29) onto a stack.
+- **Select.** It pops the stack, so the last node pushed is colored
+  first. A value live across a call takes the next callee-saved
+  register, starting at r31.
+- **So:** among values simplified in the same pass, the higher-numbered
+  one gets the higher register. A long-lived, high-degree value (a
+  parameter used everywhere) is pushed in a later pass and gets r31 even
+  though its number is low.
+- **Swapped pair.** If two callee-saved values are swapped, either their
+  numbering differs (a temporary vs a named local) or one sits at the
+  degree threshold in only one build. A copy that coalesces away still
+  adds a node, so it can tip a value over the threshold.
+- **No listing.** The release compiler's PCode listing functions are
+  empty stubs, so `#pragma debug_listing on` prints nothing.
+
 ## Declarations and scope
 
 - **Named local or temporary decides a callee-saved register.** MWCC
