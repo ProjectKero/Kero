@@ -1573,7 +1573,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 98.69% (fuzzy) 103 (objcmp) 103 (rawdiff)
+ * @note Match: 98.88% (fuzzy) 93 (objcmp) 93 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1596,6 +1596,10 @@ finish_hit_reaction:
  * cascades through every callee-saved register in the body; the two inlined
  * matrices also take each other's stack slots. Declaration order does not
  * move either.
+ *
+ * Artificial: the `node->y = node->y;` self-assignment in the pose-0x12 case
+ * compiles to nothing but steers register allocation (rawdiff 103 without
+ * it). Found by the permuter; no retail basis is known.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 atEnd;
@@ -1688,7 +1692,9 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             SetMovementPose(actor, 0xF); return;
         case 4:
             if (obj->animIndex == 0x14) {
-                SetMovementPose(actor, 0x12); return;
+                SetMovementPose(actor, 0x12);
+                node->y = node->y; /* Artificial: see the doc comment */
+                return;
             }
             /* fallthrough */
         case 2:

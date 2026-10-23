@@ -786,7 +786,7 @@ static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *sa
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 99.70% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
+ * @note Match: 99.70% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
  *
  * Draws the Picwick screen: a flat background, the backdrop, each tab
  * panel while it is faded in (FROGS, ITEMS, OPTIONS), the stocked item
