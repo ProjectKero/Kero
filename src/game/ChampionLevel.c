@@ -2393,42 +2393,15 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
     }
 }
 
-/**
- * @note Address: 0x8000942C
- * @note Size: 0x238
- * @note Match: 98.77% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
- *
- * Aims the actor of the level's current player along the sweep's heading: it
- * becomes its third basis row, the first is that crossed with the second and
- * the second the third crossed with the first (both normalized). Places the
- * aim's child actors (with the player's own value unless flag 1 of the
- * level's flags is set), then, by the scene view's camera mode: 1 puts the
- * eye goal on the aim line as far back from the actor as the eye is now, and
- * marks the view (+0x2F1 bit 2); 2 and 3 do the same to the view's second
- * goal, restoring its Y.
- *
- * NonMatching: register numbering only (retail uses f29-f31 for the cross
- * product temporaries and the eye distance in a different order).
- */
-void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
-    SceneView *view = g_scene->activeView;
-    PlayerState *player = &level->playerStates[level->activePlayer];
-    Actor *actor = player->frog;
-    Vec deltaGoal;
+/* Puts the view's camera goal on the line behind `actor` along its facing,
+ * as far back as it is now: the eye goal in status 1 (flagging the view),
+ * the arc-chase point in status 3 (keeping its height). */
+static inline void FollowAimWithView(SceneView *view, Actor *actor) {
     Vec deltaEye;
+    Vec deltaGoal;
     f32 savedY;
     f32 distance;
 
-    actor->rot[2] = sweep->anchor;
-    CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-    NormalizeVec3(&actor->rot[0]);
-    CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
-    NormalizeVec3(&actor->rot[1]);
-    if (!(level->flags & 1)) {
-        PlaceAimTurnChildActors(player, actor, GetCatapult(player));
-    } else {
-        PlaceAimTurnChildActors(player, actor, NULL);
-    }
     switch (view->status) {
     case 3:
         savedY = view->unk350.y;
@@ -2448,6 +2421,42 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
         view->unk2F1 |= 2;
         break;
     }
+}
+
+/**
+ * @note Address: 0x8000942C
+ * @note Size: 0x238
+ * @note Match: 99.40% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ *
+ * Aims the actor of the level's current player along the sweep's heading: it
+ * becomes its third basis row, the first is that crossed with the second and
+ * the second the third crossed with the first (both normalized). Places the
+ * aim's child actors (with the player's own value unless flag 1 of the
+ * level's flags is set), then, by the scene view's camera mode: 1 puts the
+ * eye goal on the aim line as far back from the actor as the eye is now, and
+ * marks the view (+0x2F1 bit 2); 2 and 3 do the same to the view's second
+ * goal, restoring its Y.
+ *
+ * NonMatching: register numbering only. The first cross product's two
+ * volatile loads of the second basis row swap f2 and f3; the oracle's graph
+ * search wants the `lfs` numbered after the `psq_l`.
+ */
+void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
+    SceneView *view = g_scene->activeView;
+    PlayerState *player = &level->playerStates[level->activePlayer];
+    Actor *actor = player->frog;
+
+    actor->rot[2] = sweep->anchor;
+    CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+    NormalizeVec3(&actor->rot[0]);
+    CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
+    NormalizeVec3(&actor->rot[1]);
+    if (!(level->flags & 1)) {
+        PlaceAimTurnChildActors(player, actor, GetCatapult(player));
+    } else {
+        PlaceAimTurnChildActors(player, actor, NULL);
+    }
+    FollowAimWithView(view, actor);
 }
 
 /**
@@ -4160,10 +4169,6 @@ static inline void AimActivePlayerAlong(LevelData *level, Vec *dir) {
     SceneView *view = g_scene->activeView;
     PlayerState *player = &level->playerStates[level->activePlayer];
     Actor *actor = player->frog;
-    Vec deltaEye;
-    Vec deltaGoal;
-    f32 distance;
-    f32 savedY;
 
     actor->rot[2] = *dir;
     CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
@@ -4175,31 +4180,13 @@ static inline void AimActivePlayerAlong(LevelData *level, Vec *dir) {
     } else {
         PlaceAimTurnChildActors(player, actor, NULL);
     }
-    switch (view->status) {
-    case 3:
-        savedY = view->unk350.y;
-        view->unk350.y = actor->pos.y;
-        SubVec(&deltaGoal, &view->unk350, &actor->pos);
-        distance = -ComputeDistance3D(&deltaGoal.x);
-        ScaleAddVec(&view->unk350, &actor->rot[2], distance, &actor->pos);
-        view->unk350.y = savedY;
-        break;
-    case 2:
-        break;
-    case 1:
-        SubVec(&deltaEye, &view->camera.eye, &actor->pos);
-        distance = -ComputeDistance3D(&deltaEye.x);
-        ScaleAddVec(&view->eyeGoal, &actor->rot[2], distance, &actor->pos);
-        view->eyeGoal.y = view->camera.eye.y;
-        view->unk2F1 |= 2;
-        break;
-    }
+    FollowAimWithView(view, actor);
 }
 
 /**
  * @note Address: 0x800065CC
  * @note Size: 0x284
- * @note Match: 99.25% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ * @note Match: 99.94% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * Points the active player's aim at `target`: the point is kept as
  * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,
@@ -4212,9 +4199,12 @@ static inline void AimActivePlayerAlong(LevelData *level, Vec *dir) {
  * its height left alone. Other statuses are left as they are.
  *
  * The turn is an inline helper: written in place, every saved register came
- * out in the reverse of retail's order.
- * NonMatching: the cross products' and the camera distance's saved float
- * registers are rotated (retail keeps the distance in f27).
+ * out in the reverse of retail's order. The view's follow is a second inline
+ * shared with AimLevelPlayerAlongDirection; inlined one level deeper, it
+ * gives the distance retail's f27.
+ * NonMatching: register numbering only. `savedY` takes f28 where retail has
+ * f31; the oracle's graph search wants it numbered above the cross products'
+ * temporaries, i.e. created before them.
  */
 void PointAimAt(Vec *target) {
     LevelData *lv = g_levelData;
