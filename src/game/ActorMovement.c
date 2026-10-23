@@ -1880,6 +1880,11 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
  * per this cluster's established branch-duplication pattern) before
  * finally dispatching a `+0x114`-state-keyed marker/sound event and a
  * second state-transition event switch.
+ *
+ * Not equivalent: the band check's `sum` and `normal` trade stack slots
+ * (retail has normal lower), and one block near the end is scheduled
+ * differently. Declaring sum at function level (any position) or in the
+ * hit block, and the band check as an inline helper, do not fix it.
  */
 void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec normal; /* FindGroundUnderActor's surface normal */

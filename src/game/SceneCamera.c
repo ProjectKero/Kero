@@ -339,7 +339,9 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
  * 1 / (f - n).
  *
  * NonMatching: only the order of the prologue's parameter copies differs
- * (retail saves n and f before t, b, l and r; same registers).
+ * (retail saves n and f before t, b, l and r; same registers). Computing
+ * invDepth first (or before the memset), declaring it last, or storing the
+ * z row first all make it worse.
  */
 void BuildOrthoMtx44(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     f32 invDepth;

@@ -1921,7 +1921,10 @@ void BindTextRenderState(void) {
  * int-to-float temporary where ours has two. Declaring the params before an
  * {x0, y0, x1, y1} quad gets the relative order but not the 0xc slot. Tried
  * without gain: every order of the four stack locals with either quad field
- * order, two f32[2] corners, an extra unused local (gets no slot).
+ * order, two f32[2] corners, an extra unused local (gets no slot), one
+ * converted advance (x = quad.x1, an f32 width, or x advanced first), and
+ * wrapping quad and params (with or without the color union, either quad
+ * field order) in one struct: all much worse.
  *
  * The floats come first, as for DrawText: retail's callers evaluate them
  * before the other arguments (the registers are the same in either order).
