@@ -657,7 +657,7 @@ static inline void BindLoadedTexture(TextureCacheEntry *entry) {
 /**
  * @note Address: 0x80081D94
  * @note Size: 0x41C
- * @note Match: 87.27% (fuzzy) 62 (objcmp) 62 (rawdiff)
+ * @note Match: 100%
  *
  * Draws the JP title screen over the gradient backdrop with the scrolling
  * tiled background. Phases other than 5 show the main menu: the title banner
@@ -670,9 +670,8 @@ static inline void BindLoadedTexture(TextureCacheEntry *entry) {
  * Retail indexes g_jpTitleMenuRects for the pulsed row (the compiler makes
  * the row pointer) and for each plain row, rather than walking one pointer.
  *
- * NonMatching: the pulsed row's loads and conversions are scheduled
- * differently (retail loads the y and uv fields later and earlier
- * respectively); statement orders and a whole-rect copy did not fix it.
+ * The pulsed corners convert to s32 before the s16 store; converting
+ * straight to s16 schedules the row's loads differently (rawdiff 62).
  */
 void DrawJpTitleState(JpTitleState *ctx) {
     s32 i;
@@ -698,10 +697,10 @@ void DrawJpTitleState(JpTitleState *ctx) {
                 f32 centerX = 0.5f * (g_jpTitleMenuRects[i + 5].x0 + g_jpTitleMenuRects[i + 5].x1);
                 f32 centerY = 0.5f * (g_jpTitleMenuRects[i + 5].y0 + g_jpTitleMenuRects[i + 5].y1);
 
-                pulsed.x0 = (1.2f * (g_jpTitleMenuRects[i + 5].x0 - centerX) + centerX);
-                pulsed.x1 = (1.2f * (g_jpTitleMenuRects[i + 5].x1 - centerX) + centerX);
-                pulsed.y0 = (1.2f * (g_jpTitleMenuRects[i + 5].y0 - centerY) + centerY);
-                pulsed.y1 = (1.2f * (g_jpTitleMenuRects[i + 5].y1 - centerY) + centerY);
+                pulsed.x0 = (s32) (1.2f * (g_jpTitleMenuRects[i + 5].x0 - centerX) + centerX);
+                pulsed.x1 = (s32) (1.2f * (g_jpTitleMenuRects[i + 5].x1 - centerX) + centerX);
+                pulsed.y0 = (s32) (1.2f * (g_jpTitleMenuRects[i + 5].y0 - centerY) + centerY);
+                pulsed.y1 = (s32) (1.2f * (g_jpTitleMenuRects[i + 5].y1 - centerY) + centerY);
                 pulsed.u0 = g_jpTitleMenuRects[i + 5].u0;
                 pulsed.v0 = g_jpTitleMenuRects[i + 5].v0;
                 pulsed.u1 = g_jpTitleMenuRects[i + 5].u1;
