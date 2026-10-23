@@ -213,13 +213,18 @@ static inline f32 LengthSqXZ(f32 x, f32 z) {
 }
 
 /* Whether the probe segment (`start` to `start + delta`, in the node's local
- * space) crosses the node's top plane at height `top` going down; on a hit
- * stores the crossing point in `out`. `plane` is filled with the top plane. */
-static inline s32 CrossesTopPlane(Plane *plane, f32 top, Vec *delta, Vec *start, Vec *out) {
+ * space) crosses `node`'s top plane (at extentMax.y) going down; on a hit
+ * stores the crossing point in `out`. `plane` is filled with the top plane
+ * in place, as retail's cap planes are everywhere: a helper taking the
+ * height as an argument negates it too early. */
+static inline s32 CrossesTopPlane(Plane *plane, Actor *node, Vec *delta, Vec *start, Vec *out) {
     f32 denom;
     f32 t;
 
-    MakeCapPlane(plane, kSegmentIntersectOne, -top);
+    plane->normal.x = kSegmentIntersectZero;
+    plane->normal.y = kSegmentIntersectOne;
+    plane->normal.z = kSegmentIntersectZero;
+    plane->d = -node->extentMax.y;
     denom = DotVec(delta, &plane->normal);
     if (fabsf(denom) < kSegmentIntersectEpsilon) {
         return 0;
@@ -2437,7 +2442,7 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
 /**
  * @note Address: 0x800B3F90
  * @note Size: 0x558
- * @note Match: 97.25% (fuzzy) 20 (objcmp) 20 (rawdiff)
+ * @note Match: 99.12% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Tests a vertical probe at `pos` against `node` by its shape (the low two
  * flag bits): the probe is a segment from `pos.y + threshold` down to
@@ -2451,10 +2456,10 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
  * `mover` is never read. Sphere hits write `out` unconditionally; the plane
  * cases skip the write when `out` is NULL.
  *
- * NonMatching: retail loads the top plane's 1.0f before the top height
- * (every field fill order and helper spelling tried keeps it after), the
- * sphere case loads the radius earlier, and TopFaceContains' cross product
- * uses one float register higher.
+ * NonMatching: the sphere case loads the radius before storing the
+ * probe-to-centre vector in retail and after it here (moving the radius
+ * statement in ProbeHitsSphere does not change that); otherwise register
+ * numbering only.
  */
 s32 TestVerticalProbeVsActor(Actor *node, Actor *mover, Vec *pos, Vec *out, f32 threshold) {
     Vec probes[2];
@@ -2477,12 +2482,12 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *mover, Vec *pos, Vec *out, f32 
     switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
     case 0:
     case 1:
-        if (CrossesTopPlane(&plane, node->extentMax.y, &delta, &probes[0], out)) {
+        if (CrossesTopPlane(&plane, node, &delta, &probes[0], out)) {
             hit = TopFaceContains(node, out);
         }
         break;
     case 3:
-        if (CrossesTopPlane(&plane, node->extentMax.y, &delta, &probes[0], out)) {
+        if (CrossesTopPlane(&plane, node, &delta, &probes[0], out)) {
             ShapeRecord *shape = GetActorShape(node);
             f32 x = out->x;
             f32 z = out->z;
@@ -2650,7 +2655,7 @@ static inline f32 GetSweepThreshold(SweepQueryContext *ctx) {
 /**
  * @note Address: 0x800B3768
  * @note Size: 0x4DC
- * @note Match: 98.43% (fuzzy) 27 (objcmp) 27 (rawdiff)
+ * @note Match: 99.63% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
  *
  * The capsule kind of PushSweepEndOutOfNode: a vertical cylinder with flat
  * caps at the node's local extentMax.y and extentMin.y, its radius from the
@@ -2668,11 +2673,11 @@ static inline f32 GetSweepThreshold(SweepQueryContext *ctx) {
  *  - a sweep that does not move pushes an end so placed straight out from
  *    the axis, to the radius.
  *
- * NonMatching: retail fuses the cap crossing's x*x + z*z into one fmadds
- * (the same residual as TestSegmentVsCapsuleNode), keeps one fewer saved
- * float register and orders the paired-single setup differently around the
- * shape lookup. The cap push is computed once, in `capPush`, and used by
- * both cap blocks.
+ * The cap push is computed once, in `capPush`, and used by both cap
+ * blocks. Each cap plane is filled in place and the end height is read
+ * before the threshold, as in TestSegmentVsCapsuleNode.
+ *
+ * NonMatching, equivalent to retail: register numbering only.
  */
 s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     AlignedMtx44 worldToLocal;
@@ -2684,12 +2689,14 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     f32 reachSq;
     f32 lenSq;
     f32 capPush;
+    f32 endY;
 
     BuildNodeWorldToLocalMtx(worldToLocal.m, node);
     TransformPoints(worldToLocal.m, ctx->transformedPoints, ctx->srcPoints, 2);
+    endY = ctx->transformedPoints[1].y;
     threshold = GetSweepThreshold(ctx);
-    if (((ctx->transformedPoints[1].y - threshold) > node->extentMax.y - kCapBandSlack && (ctx->transformedPoints[0].y - threshold) > node->extentMax.y - kCapBandSlack)
-        || ((ctx->transformedPoints[1].y + threshold) < node->extentMin.y
+    if (((endY - threshold) > node->extentMax.y - kCapBandSlack && (ctx->transformedPoints[0].y - threshold) > node->extentMax.y - kCapBandSlack)
+        || ((endY + threshold) < node->extentMin.y
             && (ctx->transformedPoints[0].y + threshold) < node->extentMin.y)) {
         return 0;
     }
@@ -2698,13 +2705,19 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     SubVec(&delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
     reachSq = reach * reach;
     if (DotVec(&delta, &delta) > kSegmentIntersectEpsilon) {
-        MakeCapPlane(&plane, kSegmentIntersectOne, -node->extentMax.y);
+        plane.normal.x = kSegmentIntersectZero;
+        plane.normal.y = kSegmentIntersectOne;
+        plane.normal.z = kSegmentIntersectZero;
+        plane.d = -node->extentMax.y;
         if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.x, hit.z) < reachSq) {
             capPush = kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1]));
             ScaleVec(&ctx->delta, &plane.normal, capPush);
             return 1;
         }
-        MakeCapPlane(&plane, kBottomCapNormalY, node->extentMin.y);
+        plane.normal.x = kSegmentIntersectZero;
+        plane.normal.y = kBottomCapNormalY;
+        plane.normal.z = kSegmentIntersectZero;
+        plane.d = node->extentMin.y;
         if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.x, hit.z) < reachSq) {
             capPush = kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1]));
             ScaleVec(&ctx->delta, &plane.normal, capPush);

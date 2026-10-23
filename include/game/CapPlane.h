@@ -9,14 +9,6 @@
 #include "game/SharedConstants.h"
 #include "game/fabsf.h"
 
-/* Sets `plane` to the horizontal plane {0, ny, 0, d}. */
-static inline void MakeCapPlane(Plane *plane, f32 ny, f32 d) {
-    plane->normal.x = kSegmentIntersectZero;
-    plane->normal.y = ny;
-    plane->normal.z = kSegmentIntersectZero;
-    plane->d = d;
-}
-
 /* Where the segment `delta` from `start` crosses `plane`, if it does so
  * heading into the plane's front face. */
 static inline s32 CrossesPlane(Plane *plane, Vec *delta, Vec *start, Vec *hit) {
