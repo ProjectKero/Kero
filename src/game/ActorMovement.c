@@ -1387,10 +1387,19 @@ static inline Vec *NextTrackNode(Actor *actor, RenderSlotExtraData *obj, f32 dt)
     return AdvanceTrackCursor(actor, obj, dt, &atEnd);
 }
 
+/* Probes straight down at `point`, offset by the actor's probe offset, onto `node`. */
+static inline s32 ProbeDownOnto(Actor *node, Actor *actor, RenderSlotExtraData *obj, Vec *point) {
+    Vec probePos, probeOut;
+
+    EnsureProbeOffset(actor, obj);
+    AddVec(&probePos, &obj->probeOffset, point);
+    return TestVerticalProbeVsActor(node, actor, &probePos, &probeOut, 1.0f) != 0;
+}
+
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 99.50% (fuzzy) 69 (objcmp) 69 (rawdiff)
+ * @note Match: 99.68% (fuzzy) 44 (objcmp) 44 (rawdiff)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1508,12 +1517,7 @@ finish_hit_reaction:
                         }
                         candidate = GetIndexedElement(path, idx);
 
-                        EnsureProbeOffset(actor, obj);
-                        {
-                            Vec probeOut, probePos;
-                            AddVec(&probePos, &obj->probeOffset, (Vec *) candidate);
-                            probeResult = TestVerticalProbeVsActor(hitNode, actor, &probePos, &probeOut, 1.0f) != 0;
-                        }
+                        probeResult = ProbeDownOnto(hitNode, actor, obj, (Vec *) candidate);
 
                         if (probeResult != 0) {
                             f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
