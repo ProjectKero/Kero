@@ -145,8 +145,13 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   numbering differs (a temporary vs a named local) or one sits at the
   degree threshold in only one build. A copy that coalesces away still
   adds a node, so it can tip a value over the threshold.
-- **No listing.** The release compiler's PCode listing functions are
-  empty stubs, so `#pragma debug_listing on` prints nothing.
+- **See it directly.** `python tools/coloring_trace.py src/<unit>.c <Func>`
+  runs the real 1.3.2 compile under gdb and prints each GPR virtual
+  register: its variable (`@N` is a split range), degree, neighbors and
+  the register it got, in coloring order, plus K (29 in a normal
+  function). A value one conflict short of K is simplified early and gets
+  the lower register. The release compiler's own PCode listing is an
+  empty stub, so `#pragma debug_listing on` prints nothing.
 
 ## Declarations and scope
 
