@@ -22,12 +22,13 @@ masked, with the same immediates and relocation targets. A literal-zero
 base (`0(0)`, `li`) is not a register field. Only GPR, FPR and CR-field
 operands may differ.
 
-Two spellings count as the same instruction: the two read operands of a
-commutative instruction (add, addc, adde, mullw, mulhw, mulhwu, and, or,
-xor, nand, nor, eqv, fadd(s), fmul(s), the A and C of the fmadd family,
-and their paired-single forms) may come in either order, and a register
-copy may be `mr`, `addi rD,rA,0` or `ori rA,rS,0`. (Swapped float operands
-differ only in which NaN comes out when both inputs are NaN.)
+Two spellings count as the same instruction, each exact for every input:
+the two read operands of a commutative integer instruction (add, addc,
+adde, mullw, mulhw, mulhwu, and, or, xor, nand, nor, eqv) may come in
+either order, and a register copy may be `mr` (`or rA,rS,rS`),
+`and rA,rS,rS`, `addi rD,rA,0` (rA not r0) or `ori rA,rS,0`. Float
+operands may not be swapped: with two NaN inputs the result is the first
+operand's NaN.
 
 What it proves. For every register read, explicit or implicit (call
 arguments, the return value, the callee-saved registers at a return), the
@@ -1207,28 +1208,28 @@ def shape(fn, ins):
 
 
 def commutative(w):
-    """True when the instruction's first two register reads can trade places
-    without changing its result: add, addc, adde, mullw, mulhw(u), and, or,
-    xor, nand, nor, eqv, fadd(s), fmul(s), the fmadd family (A*C) and their
-    paired-single forms."""
+    """True when the instruction's two register reads can trade places with
+    the result (and the carry and CR0 it sets) the same for every input:
+    add, addc, adde, mullw, mulhw, mulhwu, and, or, xor, nand, nor, eqv.
+    Float arithmetic is not here: with two NaN inputs the result is the
+    first operand's NaN, so the order can change the bits."""
     op = w >> 26
     if op == 31:
         if fld(w, 1, 9) in (266, 10, 138, 235, 11, 75) and not (w >> 10) & 1:
             return True
         return fld(w, 1, 10) in (28, 444, 316, 476, 124, 284)
-    if op in (4, 59, 63):
-        return fld(w, 1, 5) in (21, 25, 28, 29, 30, 31) and not (op == 4 and fld(w, 1, 6) in (6, 7, 38, 39))
     return False
 
 
 def move_source(ins, relocs):
-    """The register a plain register-to-register move copies (`mr`, which is
-    `or rA,rS,rS`, `addi rD,rA,0`, `ori rA,rS,0`), else None."""
+    """The register a plain register-to-register copy reads (`mr`, which is
+    `or rA,rS,rS`; `and rA,rS,rS`; `addi rD,rA,0` with rA not r0;
+    `ori rA,rS,0`), else None. Each copies its source exactly."""
     w = ins.word
     op = w >> 26
     if relocs:
         return None
-    if op == 31 and fld(w, 1, 10) == 444 and not w & 1 and fld(w, 21) == fld(w, 11):
+    if op == 31 and fld(w, 1, 10) in (444, 28) and not w & 1 and fld(w, 21) == fld(w, 11):
         return f"r{fld(w, 21)}"
     if op == 14 and fld(w, 16) != 0 and w & 0xFFFF == 0:
         return f"r{fld(w, 16)}"
