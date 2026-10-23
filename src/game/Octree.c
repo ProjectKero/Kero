@@ -890,7 +890,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 97.84% (fuzzy) 197 (objcmp) 197 (rawdiff)
+ * @note Match: 98.60% (fuzzy) 213 (objcmp) 213 (rawdiff)
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -900,13 +900,14 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
  * is then built by BuildOctreeCollisionNode. Returns FALSE, leaving `node`
  * for its caller to split, when more than 255 vertices are used.
  *
- * NonMatching: retail zero-extends every face index before subtracting 1
- * (`(u8) vertexRemap[...] - 1`, as the last two quad writes here do; making
- * all seven so gives retail's instructions but more raw diffs while the
- * rest differs), starts the vertex copy's pointers from an unfolded zero
- * index (`mulli`/`slwi` of 0), and numbers registers differently. Counter
- * spellings of the vertex loop (for, while, an earlier `i = 0`) keep the
- * zero folded.
+ * Every face index is zero-extended before the 1 is subtracted
+ * (`(u8) vertexRemap[...] - 1`), as retail does.
+ *
+ * NonMatching: retail starts the vertex copy's pointers from an unfolded
+ * zero index (`mulli`/`slwi` of 0, with the counter in its own register)
+ * and numbers registers differently. Counter spellings of the vertex loop
+ * (for, while, an earlier `i = 0`, another index variable, `i = j = 0`)
+ * keep the zero folded.
  */
 BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                                 OctreeBuildQuad *quads) {
@@ -975,9 +976,9 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
                     u8 *face = PushIndexedElement(root->slotTriPool);
 
                     faceCount++;
-                    face[0] = root->vertexRemap[tri->vtxIndex[0]] - 1;
-                    face[1] = root->vertexRemap[tri->vtxIndex[1]] - 1;
-                    face[2] = root->vertexRemap[tri->vtxIndex[2]] - 1;
+                    face[0] = (u8) root->vertexRemap[tri->vtxIndex[0]] - 1;
+                    face[1] = (u8) root->vertexRemap[tri->vtxIndex[1]] - 1;
+                    face[2] = (u8) root->vertexRemap[tri->vtxIndex[2]] - 1;
                 }
             }
             node->slotTriCount[slot] = faceCount;
@@ -988,8 +989,8 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
                     u8 *face = PushIndexedElement(root->slotQuadPool);
 
                     faceCount++;
-                    face[0] = root->vertexRemap[quad->vtxIndex[0]] - 1;
-                    face[1] = root->vertexRemap[quad->vtxIndex[1]] - 1;
+                    face[0] = (u8) root->vertexRemap[quad->vtxIndex[0]] - 1;
+                    face[1] = (u8) root->vertexRemap[quad->vtxIndex[1]] - 1;
                     face[2] = (u8) root->vertexRemap[quad->vtxIndex[2]] - 1;
                     face[3] = (u8) root->vertexRemap[quad->vtxIndex[3]] - 1;
                 }
