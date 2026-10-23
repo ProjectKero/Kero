@@ -56,18 +56,17 @@ PackedCurveKey g_glowRing3Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 
 /**
  * @note Address: 0x80069678
  * @note Size: 0x264
- * @note Match: 99.80% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 99.74% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * Draws a flat ring as a two-pass (both faces) triangle strip of 13 points,
  * with the same arguments as DrawFadingTube: the outer edge sits at the top
  * height and the inner edge at the bottom, and the texture coordinates
  * alternate between the row and the next row's.
  *
- * NonMatching: register numbering only. Retail gives the top color bytes
- * r29-r31 and the bottom bytes r20-r22; ours give the top bytes the low
- * registers. 120 declaration orders, the byte reads without pointer
- * locals, and moving the alpha, row and `col` statements did not fix it.
- * The bottom-color mask `& 0xFFFFFFFFFFFFFFFFu` on the first GXColor4u8
+ * NonMatching: register numbering only (segment and col trade r23/r25).
+ * Initializing col in the loop header after segment puts their zeros in
+ * retail's order; a separate `col = 0;` before the loop rotates them
+ * (4 words, not equivalent). The bottom-color mask `& 0xFFFFFFFFFFFFFFFFu` on the first GXColor4u8
  * is an artificial register-allocator perturbation with no confirmed
  * basis in retail source; it does not change the value.
  */
@@ -103,8 +102,7 @@ void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
         FlushChannelState();
         angle = 0.0f;
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 0x1A);
-        col = 0;
-        for (segment = 0; segment <= 12; segment++) {
+        for (segment = 0, col = 0; segment <= 12; segment++) {
             SinCosPoly(&sine, &cosine, angle);
             row = g_ringUvRows[rowIndex];
             uv = row + col * 2;
