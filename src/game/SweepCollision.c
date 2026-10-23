@@ -2001,11 +2001,11 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
             if (distSq < radiusSq) {
                 f32 invLen = FastInvSqrt(edgeLenSq);
                 f32 invDist = FastInvSqrt(distSq);
-                f32 nX = (-edgeZ) * invLen;
+                f32 nX = -edgeZ * invLen;
                 f32 nZ = edgeX * invLen;
-                f32 pushScale = (radius * invDist) - kSegmentIntersectOne;
-                f32 projRef = (nX * refOffX) + (nZ * refOffZ);
-                f32 dist = (nX * dX) + (nZ * dZ);
+                f32 pushScale = radius * invDist - kSegmentIntersectOne;
+                f32 projRef = nX * refOffX + nZ * refOffZ;
+                f32 dist = nX * dX + nZ * dZ;
 
                 *outT = (projRef - radius) / (projRef - dist);
                 p->x += dX * pushScale;
