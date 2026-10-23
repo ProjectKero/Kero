@@ -91,10 +91,16 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
     }
 }
 
+/* The axis after `axis` in x, y, z order, wrapping. Mtx33ToQuat looks the
+ * axes up through it; Mtx44ToQuat indexes kQuatNextAxis directly. */
+static inline s32 NextQuatAxis(s32 axis) {
+    return kQuatNextAxis[axis];
+}
+
 /**
  * @note Address: 0x80142CB4
  * @note Size: 0x288
- * @note Match: 95.12% (fuzzy) 40 (objcmp) 40 (rawdiff)
+ * @note Match: 98.49% (fuzzy) 28 (objcmp) 28 (rawdiff) equivalent
  *
  * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows),
  * padded to a 4x4 matrix and converted as Mtx44ToQuat does. Retail fills
@@ -103,14 +109,16 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
  * diagonal and indexes the padded matrix as 16 floats, recomputing its
  * stack address at each access.
  *
- * NonMatching: 40 raw diffs remain, all GPR numbering and scheduling of
- * the pivot branch's index arithmetic (retail keeps i * 4 in r31 and
- * computes &e[i * 5] before loading k); FPRs and instruction count are
- * the same. Tried without gain: declaration orders and block scopes, int,
- * u8 and u32 indices, other index spellings, two-dimensional or `d[]` pivot
- * reads, j and k written inline as table reads, the ternary for
- * `kHalf / s`, sharing Mtx44ToQuat's body as an inline, and calling
- * Mtx44ToQuat (MWCC inlines it but keeps the matrix base in a register).
+ * j and k come through the NextQuatAxis accessor: that call boundary puts
+ * the pivot branch's index arithmetic in retail's order (40 raw diffs
+ * reading the table directly, 28 through it).
+ *
+ * NonMatching, equivalent to retail: register numbering only. Tried
+ * without gain before the accessor: declaration orders and block scopes,
+ * int, u8 and u32 indices, other index spellings, two-dimensional or `d[]`
+ * pivot reads, the ternary for `kHalf / s`, sharing Mtx44ToQuat's body as
+ * an inline, and calling Mtx44ToQuat (MWCC inlines it but keeps the matrix
+ * base in a register).
  */
 void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     AlignedMtx44 full;
@@ -151,8 +159,8 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
         if (m[2][2] > ((f32 *) full.m)[i * 4 + i]) {
             i = 2;
         }
-        j = kQuatNextAxis[i];
-        k = kQuatNextAxis[j];
+        j = NextQuatAxis(i);
+        k = NextQuatAxis(j);
         s = FastSqrt(kFloatOne + (((f32 *) full.m)[i * 4 + i] - (((f32 *) full.m)[j * 4 + j] + ((f32 *) full.m)[k * 4 + k])));
         q[i] = s * kHalf;
         if (s != kZeroFloat) {
