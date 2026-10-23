@@ -85,7 +85,7 @@ void ResumeMammothEvent(Actor *actor) {
  * and 1 separately. */
 static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target) {
     Actor *cmp = sub->nearActor;
-    f32 dz, dx, distSq;
+    f32 dx, dz;
 
     if (target == NULL) {
         return FALSE;
@@ -95,8 +95,7 @@ static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target)
     }
     dx = target->pos.x - cmp->pos.x;
     dz = target->pos.z - cmp->pos.z;
-    distSq = dx * dx + dz * dz;
-    if (FastSqrt(distSq) < 6.0f) {
+    if (FastSqrt(dx * dx + dz * dz) < 6.0f) {
         return TRUE;
     }
     return FALSE;
@@ -105,7 +104,7 @@ static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target)
 /**
  * @note Address: 0x8004DB6C
  * @note Size: 0x5F0
- * @note Match: 98.97% (fuzzy) 51 (objcmp) 51 (rawdiff) equivalent
+ * @note Match: 99.32% (fuzzy) 31 (objcmp) 31 (rawdiff) equivalent
  *
  * A real 2-argument `(a, self)` state machine, dispatched on `actor`'s
  * own `extraData->0x1c` state byte (0-9). No-ops entirely if `extraData->0x1d`

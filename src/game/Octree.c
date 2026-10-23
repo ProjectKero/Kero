@@ -378,7 +378,7 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 97.39% (fuzzy) 185 (objcmp) 185 (rawdiff) equivalent
+ * @note Match: 97.52% (fuzzy) 176 (objcmp) 176 (rawdiff) equivalent
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -441,9 +441,9 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
         GrowIndexedElementArray(root->buildVertices, root->buildVertices->count + prim->vertexCount);
         decode = g_octreeVertexDecoders[prim->uvSetCount + ((prim->flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 4 : 0)];
         vertex = GetIndexedElement(root->buildVertices, firstVertex);
-        for (j = 0; j < prim->vertexCount; vertex++, j++) {
-            src = decode(vertex, src);
-            GrowBoxToPoint(&root->node.min, &root->node.max, &vertex->pos);
+        for (j = 0; j < prim->vertexCount; j++) {
+            src = decode(&vertex[j], src);
+            GrowBoxToPoint(&root->node.min, &root->node.max, &vertex[j].pos);
         }
 
         faces = src;
