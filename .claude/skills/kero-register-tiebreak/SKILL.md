@@ -145,6 +145,14 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   numbering differs (a temporary vs a named local) or one sits at the
   degree threshold in only one build. A copy that coalesces away still
   adds a node, so it can tip a value over the threshold.
+- **Locals are numbered in reverse declaration order** (the first declared
+  gets the highest number, so it is colored first among same-pass values).
+  A parameter is always numbered below every local, so a parameter that
+  retail keeps in a higher register than some local was really held in a
+  local: copy it into a typed local declared first
+  (`u8 *vertices = vertexBuffer;`). A `void *` copy is propagated away
+  and does nothing; the typed one survives. DrawIndexedTriangles went
+  from 9 to identical this way.
 - **See it directly.** `python tools/coloring_trace.py src/<unit>.c <Func>`
   runs the real 1.3.2 compile under gdb and prints each GPR virtual
   register: its variable (`@N` is a split range), degree, neighbors and

@@ -26,6 +26,6 @@ void DrawShapePrimitive(Actor *node, void *item);
  * (a blended or skinned copy of its vertices) and, with
  * SHAPE_PRIMITIVE_INDEXED_UVS, its texture coordinates. */
 void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices);
-void DrawIndexedTriangles(Actor *node, struct ShapePrimitive *prim, void *vertices);
+void DrawIndexedTriangles(Actor *node, struct ShapePrimitive *prim, void *vertexBuffer);
 
 #endif

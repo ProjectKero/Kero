@@ -21,7 +21,7 @@ ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (Extra
 /**
  * @note Address: 0x800AAFC0
  * @note Size: 0x258
- * @note Match: 98.40% (fuzzy) 9 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * Sends the primitive's `triangleCount` triangles: positions and normals
  * are indexed from `vertices` (0x14 bytes each) by one shared u16 per
@@ -30,11 +30,9 @@ ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (Extra
  * vertices. The indices start 4 bytes into the data after the vertices
  * and their texture coordinates, past a further `unk24` bytes when the
  * primitive is skinned.
- *
- * NonMatching: register numbering (retail keeps `vertices` and the
- * texture-coordinate pointer in r29/r28, the reverse of this build).
  */
-void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertices) {
+void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertexBuffer) {
+    u8 *vertices = vertexBuffer;
     u16 flags;
     u8 *data;
     u16 *indices;
@@ -61,7 +59,7 @@ void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertices) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
         FlushChannelState();
         GXSetArray(GX_VA_POS, vertices, 0x14);
-        GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, 0x14);
+        GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
         GXSetArray(GX_VA_TEX0, uvs, 4);
         GXBegin(GX_TRIANGLES, GX_VTXFMT0, (prim->triangleCount * 3));
         for (i = 0; i < prim->triangleCount; i++) {
@@ -85,7 +83,7 @@ void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertices) {
         indices += 2;
         FlushChannelState();
         GXSetArray(GX_VA_POS, vertices, 0x14);
-        GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, 0x14);
+        GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
         GXBegin(GX_TRIANGLES, GX_VTXFMT0, (prim->triangleCount * 3));
         for (i = 0; i < prim->triangleCount; i++) {
             GXWGFifo.u16 = indices[0];
