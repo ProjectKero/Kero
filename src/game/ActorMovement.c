@@ -4484,7 +4484,7 @@ static inline Actor *GetItemIcon(void) {
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 99.70% (fuzzy) 143 (objcmp) 143 (rawdiff)
+ * @note Match: 98.69% (fuzzy) 240 (objcmp) 240 (rawdiff)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -4521,6 +4521,11 @@ static inline Actor *GetItemIcon(void) {
  * to flag a sticky-error counter; finally releases `extra->sfxEmitter`'s pool
  * node once the state leaves 0x18/0x19.
  *
+ * NonMatching: the instruction stream matches retail's; the stack slots of
+ * the inlined case bodies (case 16's track step scratch and hitOut among
+ * them) and the registers differ. The course switch reads the u8
+ * courseIndex as is: an earlier `s8 diff` scored lower but added an extsb
+ * retail does not have.
  */
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     int rewound;
@@ -4771,14 +4776,12 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         if (g_levelData->playerStates[g_levelData->activePlayer].frog == actor) {
             Actor *partner = GetItemIcon();
             s32 nudge = 0;
-            s8 diff;
 
             if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
                 SnapToAttachPoints(actor, partner);
             }
 
-            diff = g_levelData->courseIndex;
-            switch (diff) {
+            switch (g_levelData->courseIndex) {
             case 0x14: {
                 u8 state = extra->pose;
                 if (state != 8 && state != 7 && actor->pos.y < 0.05f) {
