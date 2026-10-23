@@ -31,6 +31,10 @@ def binutils_url(tag):
         arch = "universal"
     elif arch == "amd64":
         arch = "x86_64"
+    elif system == "windows" and arch == "arm64":
+        # No Windows ARM64 build is published; the x86_64 one runs under
+        # Windows' x64 emulation.
+        arch = "x86_64"
 
     repo = "https://github.com/encounter/gc-wii-binutils"
     return f"{repo}/releases/download/{tag}/{system}-{arch}.zip"
