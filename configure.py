@@ -1054,7 +1054,7 @@ config.libs = [
             Object(Matching, "game/InitDrawItemRecord.c"),
             Object(Matching, "game/AppendTextureCacheEntryIndex.c"),
             Object(Matching, "game/TexBindingCacheAlloc.c"),
-            Object(NonMatching, "game/TexObjCache.c"),  # fn_8012D7E0 (0x8012D7E0, size 0x250): message/glyph texture-cache entry resolution - looks entry->0's texture descriptor up in the 0x40-byte-stride cache at lbl_8029A810+0x116C, copies the fields in, DCFlushRange + GXInitTexObj + GXGetTexObjLODAll, bumps insertIdx, stores the slot index (or -1) into entry->handle; a!=0 additionally builds a 0x48-byte setup buffer and forwards it to fn_8012D560. ~21 real callers. Faithful C port (control flow / field offsets / call args / the 0x40-byte slot layout all confirmed against disasm). NonMatching residual is a register-allocation + instruction-scheduling tiebreak: retail allocates src->r28/slot->r30 (mine r30/r28), uses 1x rlwimi where mine uses clrlwi for the flags &= 0xF fiddle, and interleaves the field load/stores in a different order - netting 140 vs 148 insns (0x230 vs 0x250). The 0x8 size word IS a 24-bit C bitfield (lo:24 declared first so MWCC places it at bits 0-23) - that spelling reproduces retail's `rlwimi rD,rA,8,0,0x17` exactly. Not yet byte-identical; needs permuter to close the reg-alloc/scheduling gap. Landing also promoted fn_8012D560 to a canonical 3-arg header (include/game/fn_8012D560.h) per the widest-caller rule, updating its two existing 2-arg call sites.
+            Object(Matching, "game/TexObjCache.c"),
             Object(Matching, "game/DepthSortedDrawList.c"),
             Object(Matching, "game/SetTaskManagerSlot.c"),
             Object(NonMatching, "game/ParticleTasks.c"),
