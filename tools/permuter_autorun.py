@@ -276,6 +276,8 @@ SUSPECT = [
     (r'&\s*0x[Ff]{8}(?:[Ff]{8})?[uUlL]*\b', 'no-op mask'),
     (r'\(f32\)\s*-?\d+\.\d*f\b', 'cast float literal'),
     (r'(?<![\w.>&*])(!?[A-Za-z_][\w.\->\[\]]*)\)*\s*(?:&&|\|\|)\s*\(*\1\)*\s*(?:\)|&&|\|\|)', 'repeated condition'),
+    # The same statement twice in a row (blank lines aside), e.g. a call repeated.
+    (r'(?m)^[ \t]*(\S[^\n]*;)[ \t]*\n(?:[ \t]*\n)*[ \t]*\1[ \t]*$', 'repeated statement'),
 ]
 
 
