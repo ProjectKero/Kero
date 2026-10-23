@@ -60,7 +60,7 @@ static inline Actor *AllocTextureMotion(Actor *parent) {
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 99.06% (fuzzy) 28 (objcmp) 28 (rawdiff)
+ * @note Match: 99.06% (fuzzy) 22 (objcmp) 22 (rawdiff)
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -126,7 +126,8 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     aim->rainbow = rainbow;
     ResetColorKeyframes(rainbow);
     for (i = 0; i < g_motionTrailBuffer.ringCounter; i++) {
-        AppendColorKeyframe(rainbow, g_motionTrailBuffer.ring[i].color, g_motionTrailBuffer.ring[i].time);
+        j = g_motionTrailBuffer.ring[i].color;
+        AppendColorKeyframe(rainbow, j, g_motionTrailBuffer.ring[i].time);
     }
     /* Inline copy of GetActorShape: calling it changes this function's code. */
     shape = g_scene->shapeTable->entries[curve->shapeIndex].shape;
