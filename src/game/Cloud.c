@@ -121,6 +121,11 @@ void ResumeCloud(Actor *actor) {
     extraData[0x1E] -= 1;
 }
 
+/* a*a + (b*b + c*c), in that order. */
+static inline f32 SumOfSquares(f32 a, f32 b, f32 c) {
+    return a * a + (b * b + c * c);
+}
+
 /**
  * @note Address: 0x800432E4
  * @note Size: 0x5A0
@@ -146,15 +151,8 @@ void ResumeCloud(Actor *actor) {
  * Tried without gain: `dy` (retail f6) against the FastSqrt coefficient
  * pair (f7) and the squared sum (f8). All six declaration orders of
  * dx/dy/dz, `length` first, computing dx first, the sum's association, no
- * `length` local: all 12 or worse; initialized declarations 190.
- */
-/* a*a + (b*b + c*c), in that order. */
-static inline f32 SumOfSquares(f32 a, f32 b, f32 c) {
-    return a * a + (b * b + c * c);
-}
-
-/**
- * @note Match: 99.88% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * `length` local: all 12 or worse; initialized declarations 190. The
+ * squared sum through SumOfSquares brought it from 12 to 8.
  */
 s32 TickCloud(Scene *scene, Actor *actor) {
     CloudExtraData *extra = actor->extraData;

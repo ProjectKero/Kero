@@ -550,6 +550,11 @@ void InitVsSetupState(void) {
     g_frameTimeNeedsReset = 1;
 }
 
+/* The items player `i` has stocked. */
+static inline u8 *GetStockedItems(LevelTransitionPlayerRecord *players, int i) {
+    return players[i].stockedItems;
+}
+
 /**
  * @note Address: 0x8008150C
  * @note Size: 0xE8
@@ -561,14 +566,6 @@ void InitVsSetupState(void) {
  * releases the wizard's catalog, resets the scene and frees the wizard.
  *
  * Residual: the save slot and player pointers trade registers (r5/r6).
- */
-/* The items player `i` has stocked. */
-static inline u8 *GetStockedItems(LevelTransitionPlayerRecord *players, int i) {
-    return players[i].stockedItems;
-}
-
-/**
- * @note Match: 98.53% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
  */
 void ExitVsSetupState(void) {
     LevelTransitionPlayerRecord *players = g_levelTransitionParams.players;
