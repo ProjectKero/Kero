@@ -725,29 +725,22 @@ void DrawPicwickItemsTab(PicwickScreen *screen) {
 #pragma dont_inline on
 
 void DrawPicwickScreenBackdrop(PicwickScreen *state) {
-    ShapeRecord *shape;
     s32 i;
 
-    shape = GetRenderSlotIcon(g_actorTable[4]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[4]);
     SetTexturedQuadState(1);
     for (i = 0; i < 2; i++) {
         DrawQuad(&g_picwickFrameRects[i], 1);
     }
     DrawQuadAtCorners(&g_picwickFrameRects[2], 1, 0x64, 0xA7, 0x21C, 0x1B7);
 
-    shape = GetRenderSlotIcon(g_actorTable[5]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[5]);
     SetTexturedQuadState(1);
     for (i = 0; i < 4; i++) {
         DrawQuad(&g_picwickTabRects[i], 1);
     }
 
-    shape = GetRenderSlotIcon(g_actorTable[6]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[6]);
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_picwickBadgeRects[17], 1, 0x10E, 0x1AA);
 }
@@ -806,7 +799,6 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     SaveSlotData *saveSlot;
     s32 x;
     TexturedRect *tab;
-    ShapeRecord *shape;
     Actor *slotActor;
     int i;
 
@@ -828,22 +820,16 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
 
     saveSlot = g_currentSaveSlot;
     slotActor = g_actorTable[5];
-    shape = GetRenderSlotIcon(slotActor);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotIcon(slotActor);
     SetTexturedQuadState(1);
     DrawPicwickStockBadges(state, saveSlot);
 
-    shape = GetRenderSlotIcon(g_actorTable[4]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[4]);
     SetTexturedQuadState(1);
     DrawPicwickPartyBadges(state, saveSlot);
 
     slotActor = g_actorTable[5];
-    shape = GetRenderSlotIcon(slotActor);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotIcon(slotActor);
     SetColoredTexturedQuadState(1);
     tab = &g_picwickTabRects[41];
     for (i = 0, x = 0x17; i < 3; i++, x += 0xC4) {
@@ -864,9 +850,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     }
 
     slotActor = g_actorTable[5];
-    shape = GetRenderSlotIcon(slotActor);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotIcon(slotActor);
     SetColoredTexturedQuadState(1);
     if (state->cursorFade.alpha < 0xFF) {
         u32 color = ((u8) (s32) (255.0f * (1.0f - state->cursorFade.level))) | 0xFFFF0000 | 0xFF00;

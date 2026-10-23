@@ -440,7 +440,6 @@ void DrawShopGridBadges(ShopState *ctx) {
 void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
 {
   SaveSlotData *save = g_currentSaveSlot;
-  ShapeRecord *shape;
   s32 i;
   s32 amount;
   s32 xPos;
@@ -456,9 +455,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   Actor *iconActor;
   /* Artificial register-allocator perturbation with no retail source basis: the table read is
    * also stored in iconActor, which nothing else uses. */
-  shape = GetRenderSlotIcon(iconActor = g_actorTable[4]);
-  EnableBlendingB();
-  BindTexture(shape->firstPrimitive.textureId);
+  BindRenderSlotIcon(iconActor = g_actorTable[4]);
   rectIndex = 0;
   SetTexturedQuadState(1);
   for (row = 0; row < 10; row++)
@@ -474,9 +471,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
 
   }
 
-  shape = GetRenderSlotIcon(g_actorTable[5]);
-  EnableBlendingB();
-  BindTexture(shape->firstPrimitive.textureId);
+  BindRenderSlotIcon(g_actorTable[5]);
   SetTexturedQuadState(1);
   DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x2B);
   DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x2B, 0xD2, 0x63);
@@ -505,9 +500,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   DrawColoredQuadOffset(&g_shopGlowPanelRects[15], one, ShopGlowColor(ctx->glowAlpha[one]), 0x2F, 0x96);
   DrawColoredQuadOffset(&g_shopGlowPanelRects[16], one, ShopGlowColor(ctx->glowAlpha[2]), 0x2F, 0x96);
   DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, ShopGlowColor(ctx->glowAlpha[3]), 0x2F, 0x96);
-  shape = GetRenderSlotIcon(g_actorTable[4]);
-  EnableBlendingB();
-  BindTexture(shape->firstPrimitive.textureId);
+  BindRenderSlotIcon(g_actorTable[4]);
   SetTexturedQuadState(one);
   DrawQuadOffsetXY(&g_shopRects[1], one, 0x14, 0x2D);
   DrawQuadOffsetXY(&g_shopRects[3], one, 0x14, 0x5D);
@@ -1164,7 +1157,6 @@ void UpdateShopState(s32 elapsedFrames) {
         f32 cosRaw, sinRaw;
         u8 tab;
         s32 itemTabByte;
-        ShapeRecord *shape;
 
         ResetRenderState();
         SetScreenRenderState();
@@ -1187,9 +1179,7 @@ void UpdateShopState(s32 elapsedFrames) {
         DrawChampionSceneFrame(g_scene);
         SetScreenRenderState();
 
-        shape = GetRenderSlotIcon(g_actorTable[4]);
-        EnableBlendingB();
-        BindTexture(shape->firstPrimitive.textureId);
+        BindRenderSlotIcon(g_actorTable[4]);
 
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
         SetTexturedQuadState(1);

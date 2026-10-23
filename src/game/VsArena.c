@@ -662,16 +662,12 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     rightColor = (u8) (s32) (255.0f * (tabValue * state->doneMenuFade.level)) | 0xFFFFFF00;
 
     renderSlot = g_actorTable[4];
-    icon = GetRenderSlotIcon(renderSlot);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(renderSlot);
     SetColoredTexturedQuadState(1);
     DrawColoredQuadOffset(&g_vsEntryRects[playerIndex + 0x1D], 1, panelColor, 0x9D, 0x21);
 
     renderSlot = g_actorTable[5];
-    icon = GetRenderSlotIcon(renderSlot);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(renderSlot);
     SetColoredTexturedQuadState(1);
     DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_BADGE], 1, panelColor, 0x207, 0x26);
     DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_SHOP_TITLE], 1, panelColor, 0xC7, 0x1F);
@@ -689,16 +685,12 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     }
     if (state->doneMenuFade.alpha < 0xFF) {
         renderSlot = g_actorTable[6];
-        icon = GetRenderSlotIcon(renderSlot);
-        EnableBlendingB();
-        BindTexture(icon->firstPrimitive.textureId);
+        BindRenderSlotIcon(renderSlot);
         SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_vsStockGridPanelRect, 1, leftColor, 0x1D, 0xAD);
 
         renderSlot = g_actorTable[5];
-        icon = GetRenderSlotIcon(renderSlot);
-        EnableBlendingB();
-        BindTexture(icon->firstPrimitive.textureId);
+        BindRenderSlotIcon(renderSlot);
         SetColoredTexturedQuadState(1);
 
         for (i = 0; i < 0x11; i++) {
@@ -741,9 +733,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         s32 y = 0xB0;
 
         renderSlot = g_actorTable[5];
-        icon = GetRenderSlotIcon(renderSlot);
-        EnableBlendingB();
-        BindTexture(icon->firstPrimitive.textureId);
+        BindRenderSlotIcon(renderSlot);
         SetColoredTexturedQuadState(1);
 
         for (i = 0; i < 3; i++) {
@@ -772,9 +762,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     }
 
     renderSlot = g_actorTable[7];
-    icon = GetRenderSlotIcon(renderSlot);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(renderSlot);
     SetColoredTexturedQuadState(1);
 
     for (i = 0; i < state->pickedCount[playerIndex]; i++) {
@@ -783,9 +771,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     }
 
     renderSlot = g_actorTable[5];
-    icon = GetRenderSlotIcon(renderSlot);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(renderSlot);
     SetColoredTexturedQuadState(1);
     DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_CURSOR], 1, panelColor,
                           state->widgets[playerIndex + 13].current, state->widgets[playerIndex + 17].current);
@@ -794,17 +780,13 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         Actor *charSlot = g_actorTable[state->characterCursor[playerIndex] / 9 + 9];
 
         renderSlot = charSlot;
-        icon = GetRenderSlotIcon(renderSlot);
-        EnableBlendingB();
-        BindTexture(icon->firstPrimitive.textureId);
+        BindRenderSlotIcon(renderSlot);
         SetColoredTexturedQuadState(1);
         DrawColoredQuadAtCorners(&g_vsCharacterPortraitRects[state->characterCursor[playerIndex]], 1, panelColor, 0x23, 0x13, 0x93, 0x83);
     }
 
     renderSlot = g_actorTable[0xB];
-    icon = GetRenderSlotIcon(renderSlot);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(renderSlot);
     SetColoredTexturedQuadState(1);
     DrawColoredQuadAtCorners(&g_vsFrogPortraitRects[state->frogCursor[playerIndex]], 1, panelColor, 0x8A, 0x57, 0xB6, 0x83);
 
@@ -857,13 +839,10 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
     s16 *slotX = g_vsPickSlotX[joined];
     s32 color = (u8) (s32) (255.0f * state->tabGlow[3].level) | 0xFFFF0000 | 0xFF00;
-    ShapeRecord *icon;
     s32 i;
     s32 count = joined + 1;
 
-    icon = GetRenderSlotIcon(g_actorTable[4]);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[4]);
     SetColoredTexturedQuadState(1);
     DrawColoredQuad(&g_vsEntryRects[0x23], 1, color);
     for (i = 0; i < count; i++) {
@@ -895,24 +874,18 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     }
 
     for (i = 0; i <= state->charPickTurn; i++) {
-        icon = GetRenderSlotIcon(g_actorTable[state->characterCursor[i] / 9 + 9]);
-        EnableBlendingB();
-        BindTexture(icon->firstPrimitive.textureId);
+        BindRenderSlotIcon(g_actorTable[state->characterCursor[i] / 9 + 9]);
         SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_vsCharacterPortraitRects[state->characterCursor[i]], 1, color, slotX[i] - 0x50, 0xA2);
     }
 
-    icon = GetRenderSlotIcon(g_actorTable[11]);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[11]);
     SetColoredTexturedQuadState(1);
     for (i = 0; i <= state->frogPickTurn; i++) {
         DrawColoredQuadOffset(&g_vsFrogPortraitRects[state->frogCursor[i]], 1, color, slotX[i] - 0x20, 0x14A);
     }
 
-    icon = GetRenderSlotIcon(g_actorTable[4]);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[4]);
     SetColoredTexturedQuadState(1);
     if (state->unk55 == 3) {
         s32 turn = state->charPickTurn;
@@ -927,9 +900,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
         DrawColoredQuadOffset(&g_vsEntryRects[0x2D], 1, color, slotX[turn] + 0x2D, 0x15E);
     }
 
-    icon = GetRenderSlotIcon(g_actorTable[5]);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[5]);
     SetColoredTexturedQuadState(1);
     DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_BADGE], 1, color, 0x113, 0x1A6);
     if (state->menuInputLocked != 0) {
@@ -965,16 +936,13 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     s32 count = joined + 1;
     s16 *slotX = g_vsJoinSlotX[joined];
     s32 color = (u8) (s32) (255.0f * state->tabGlow[2].level) | 0xFFFF0000 | 0xFF00;
-    ShapeRecord *icon;
     s32 i;
     u8 cursor;
     s32 right;
     s32 left;
     f32 grow;
 
-    icon = GetRenderSlotIcon(g_actorTable[4]);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[4]);
     SetColoredTexturedQuadState(1);
     DrawColoredQuad(&g_vsEntryRects[0x1C], 1, color);
     for (i = 0; i < count; i++) {
@@ -1050,15 +1018,12 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
 void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     s32 half;
     s32 color = (u8) (s32) (255.0f * state->tabGlow[1].level) | 0xFFFF0000 | 0xFF00;
-    ShapeRecord *icon;
     s32 *rowY;
     s32 row;
     s32 y;
     s32 col;
 
-    icon = GetRenderSlotIcon(g_actorTable[4]);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[4]);
     SetColoredTexturedQuadState(1);
     DrawColoredQuadAtCorners(&g_vsEntryRects[10], 1, color, 0x41, 0x25, 0xD7, 0x4E);
     DrawColoredQuadOffset(&g_vsEntryRects[12], 1, color, 0xE7, 0x1D);
@@ -1127,9 +1092,7 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
     s32 color = (u8) (s32) (255.0f * state->tabGlow[0].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
 
-    icon = GetRenderSlotIcon(g_actorTable[4]);
-    EnableBlendingB();
-    BindTexture(icon->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[4]);
     SetColoredTexturedQuadState(1);
     DrawColoredQuad(&g_vsEntryRects[0], 1, color);
     DrawColoredQuadAtCorners(&g_vsEntryRects[1], 1, color, 0x80, 0x140, 0x200, 0x180);
