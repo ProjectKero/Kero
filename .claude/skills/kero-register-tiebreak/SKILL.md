@@ -379,6 +379,13 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   body->child->extraData;` before `next`), and use a pointer the function
   already fetched instead of fetching it again (`rec` not `rec2`).
   TickTinyTeeHolding 130 -> equivalent, SetupLevelStateTurn equivalent.
+- **Zero-init order decides whether a register swap is provable.** When two
+  counters both start at 0 and only their registers differ, check the
+  order of their `li rN, 0` lines. If ours are in the opposite order,
+  asm_equiv can't prove it. Move the inits to put them in retail's order
+  (e.g. `for (segment = 0, col = 0; ...)` instead of `col = 0;` before
+  the loop). The swap is then a pure rename and EQUIVALENT, even if
+  rawdiff goes up (DrawFadingRing, 4 not equivalent -> 6 equivalent).
 - **Index literal form**: `(idx + 1) * 8` vs `idx * 8 + 8` changes whether
   the `addi` folds into the D-form load/store offset.
 - **Don't cache a pointer/struct field in a local.** Retail usually
