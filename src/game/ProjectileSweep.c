@@ -380,7 +380,15 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
  * crossing loop and keeps a copy of the plane in a saved register, where this
  * keeps a copy of the path; the leaf and the delta pointer swap r24/r26. A
  * plane alias instead of the path alias gives 191, both together 13 in every
- * declaration order.
+ * declaration order. What retail's block does: it copies the plane
+ * (`mr r25, r28`, the address computed before the loop) before testing
+ * sweep->path, and its `crossed` and `j` zeros are two `li`s. The second
+ * rules out an inline helper for the loop: the backend's value numbering
+ * merges an inline's two zero `li`s into `li` + `mr`. A plain copy of
+ * `plane` is coalesced away unless one side is redefined, so the copy's
+ * source is still unknown. Without the path alias and with `plane = ...`
+ * moved into the loop the count is right (90) but the address is no longer
+ * hoisted.
  */
 s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAccel) {
     Vec vel;
