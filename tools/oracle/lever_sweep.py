@@ -441,13 +441,14 @@ def main():
                  'semantic check before it lands.\n\n')
         shown = 0
         for s, p, f in ranked:
-            if s > base or shown >= 8:
+            if s >= base or shown >= 8:
                 break
             shown += 1
             diff = ''.join(difflib.unified_diff(base_fn.splitlines(True), f.splitlines(True), n=1))
             fh.write(f'## differing {s}: {" + ".join(p[1:])}\n\n```diff\n{diff}```\n\n')
         if not shown:
-            fh.write('No variant scored at or below the base.\n')
+            ties = sum(1 for s, p, f in ranked if s == base)
+            fh.write(f'No variant scored below the base ({ties} tied it).\n')
     print(f'wrote {os.path.relpath(out, ROOT)}', flush=True)
 
 
