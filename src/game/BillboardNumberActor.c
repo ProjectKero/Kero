@@ -523,7 +523,7 @@ void DrawBonusBubble(Actor *node, void *item) {
 /**
  * @note Address: 0x80061DAC
  * @note Size: 0x25C
- * @note Match: 99.34% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the shape primitive `item` of `node` with separate texture
  * coordinate arrays and no vertex colors (the layout of DrawShapePrimitive's
@@ -566,7 +566,8 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
         GXSetArray(i + GX_VA_TEX0, uv, stride);
         uv += 4;
     }
-    triangleCount = stream[0];
+
+    triangleCount = (unsigned short) stream[0];
     quadCount = stream[1];
     stream += 2;
     if (100.0f > SquareDistVec(&g_scene->activeView->camera.eye, &((Actor *) node)->pos)) {
