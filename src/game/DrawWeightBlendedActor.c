@@ -23,10 +23,22 @@ static inline void WriteVtxAttrPair(u16 *first, u16 *rep, s32 count) {
     }
 }
 
+/* Registers interleaved array 0xD + i for each of `weightCount` coordinates,
+ * each `i * 4` into the 0x14-byte header of a `stride`-byte record. */
+static inline void SetInterleavedWeightArrays(u8 *arrays, int stride, int weightCount) {
+    int off;
+    int i;
+
+    for (i = 0, off = 0; i < weightCount; i++, off += 4) {
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
+        GXSetArray(i + 0xD, &arrays[off + 0x14], stride);
+    }
+}
+
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 97.81% (fuzzy) 266 (objcmp) 266 (rawdiff)
+ * @note Match: 97.91% (fuzzy) 261 (objcmp) 261 (rawdiff) equivalent
  *
  * `slot` is the node's WeightBlendedDrawData and `w` the ShapePrimitive
  * `item`. Binds a texture: `slot->textureOverride` when `slot->texMode` is
@@ -54,10 +66,11 @@ static inline void WriteVtxAttrPair(u16 *first, u16 *rep, s32 count) {
  * vertex is then a single u16 index used for every attribute (triangles
  * 3 u16s, quads 4).
  *
- * NonMatching: the callee-saved registers are assigned in a different
- * order (`w`, `slot` and the coordinate count trade r27-r31), and in the
- * interleaved branch retail adds 0x14 to `arrays + i * 4` at each
- * GXSetArray where ours starts the offset at 0x14.
+ * Equivalent: the callee-saved registers are assigned in a different
+ * order (`w`, `slot` and the coordinate count trade r27-r31). The
+ * interleaved coordinate loop is an inline helper: its `i` and `off` are
+ * inline locals, so their two zeros share one `li` (the second a copy), as
+ * in retail; as locals of this function each gets its own `li`.
  */
 void DrawWeightBlendedActor(Actor *node, void *item) {
     WeightBlendedDrawData *slot = node->extraData;
@@ -140,17 +153,13 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
         } else {
             u8 *arrays = (u8 *) w->vertices;
             int stride = weightCount * 4 + 0x14;
-            int off;
             u16 *vtx;
             u16 quadCount, triCount;
             int i;
 
             GXSetArray(9, arrays, stride);
             GXSetArray(0xA, arrays + 0xC, stride);
-            for (i = off = 0; i < weightCount; i++, off += 4) {
-                SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                GXSetArray(i + 0xD, &arrays[off + 0x14], stride);
-            }
+            SetInterleavedWeightArrays(arrays, stride, weightCount);
 
             FlushChannelState();
             vtx = (u16 *) (arrays + stride * w->vertexCount);
