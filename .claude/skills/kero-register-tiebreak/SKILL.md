@@ -963,6 +963,17 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
 - **"Hand-unrolled" loops may be MWCC's auto-unroller.** Try a plain
   single `for` loop first; the unroll factor can be steered by inert
   perturbations (a permuter job).
+- **The backend's unroll factor follows the body size.** A counted loop
+  with branches and no call is unrolled by the largest factor that divides
+  the trip count with `(bodySize - 2) * factor <= 70` pcode instructions
+  (gc2 `LoopOptimization.c unrollloopconditional`). A factor equal to the
+  trip count removes the loop. Retail's tell is a `mtctr` loop of N tests
+  per pass with a dead counter stepping by N-1. So if ours fully unrolls
+  where retail does N per pass, our body is too small. Loads of an
+  invariant value through a pointer local (`Vec *pos = &mover->pos;`) stay
+  in the loop and grow it, where `&mover->pos` written in place is hoisted.
+  HitBubbleTowerPart went 46 -> 27 (equivalent) by making its 2x3 nested
+  loops a plain six-pass loop inside an inline helper.
 
 - **More saved registers than retail: find the extra live values.** When
   our prologue saves more GPRs (`stmw r26` vs retail's `stw r28-r31`),
