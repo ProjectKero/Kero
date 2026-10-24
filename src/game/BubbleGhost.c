@@ -396,10 +396,18 @@ s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade) {
     return 0;
 }
 
+/* Artificial: an identity. Retail numbers state 0's player as an inline's
+ * return value, after the compiler's temporaries; a plain read of
+ * g_levelData->player into the local puts it, and with it every saved
+ * register, elsewhere (73 -> 15 differences). */
+static inline Actor *PassActor(Actor *a) {
+    return a;
+}
+
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 98.72% (fuzzy) 85 (objcmp) 85 (rawdiff)
+ * @note Match: 99.39% (fuzzy) 29 (objcmp) 29 (rawdiff)
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), one of a pair (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
@@ -410,15 +418,14 @@ s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade) {
  * partner. 6 waits one of the logs' times, 7 waits out the cooldown and
  * puts the gadgets back to rest, and 8 waits for the player to leave.
  *
- * NonMatching: the saved registers are numbered differently (retail keeps the
- * tick in r29 and the actor in r30), and retail reads g_levelData again after
- * the state 8 loop where this keeps the first read. Retail's loop walks
- * g_levelData itself (fields at +0x16/+0x24), as an indexed
- * `g_levelData->playerStates[i]` does; with that spelling ours keeps a copy
- * of the load for after the loop instead of re-reading it. Passing state
- * 0's player through an identity inline fixes the saved registers
- * (85 -> 29), but that is a do-nothing perturbation and the function stays
- * non-equivalent.
+ * State 0's player goes through the PassActor identity, which puts the
+ * saved registers where retail has them.
+ *
+ * NonMatching: retail reads g_levelData again after the state 8 loop where
+ * this keeps the first read. Retail's loop walks g_levelData itself (fields
+ * at +0x16/+0x24), as an indexed `g_levelData->playerStates[i]` does; with
+ * that spelling ours keeps a copy of the load for after the loop instead of
+ * re-reading it.
  */
 void TickBubbleGhost(Scene *scene, Actor *actor) {
     BubbleGhostExtraData *extra = actor->extraData;
@@ -437,7 +444,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
     switch (extra->state) {
     case 0:
         extra->timer += scene->frameDt;
-        player = g_levelData->player;
+        player = PassActor(g_levelData->player);
         if (player != NULL && IsPlayerInGadgetRange(player, actor)) {
             extra->carried = player;
             extra->timer = 0.0f;
