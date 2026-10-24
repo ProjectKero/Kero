@@ -33,7 +33,7 @@ static inline u8 *PrimitiveVertices(ShapePrimitive *prim) {
 /**
  * @note Address: 0x80059F58
  * @note Size: 0x3D4
- * @note Match: 99.69% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
+ * @note Match: 99.94% (fuzzy) 3 (objcmp) 3 (rawdiff) equivalent
  *
  * DrawShapePrimitive without the reflection centering, for a node whose
  * extra data has a non-zero byte at +0x28: instead of binding the
@@ -41,7 +41,9 @@ static inline u8 *PrimitiveVertices(ShapePrimitive *prim) {
  * extra data is a draw item list; the byte says it is set up). Draws the
  * primitive's own vertices the same way, through the hook in `Actor.callback`.
  *
- * NonMatching: register numbering only (as in DrawShapePrimitive); a declaration-order sweep did not move it.
+ * NonMatching: register numbering only. The separate-UV branch's stride is
+ * a local, as retail's; the plain branch's quad count takes r25 for
+ * retail's r27 (the 1.3.2 oracle's search numbers it with the temporaries).
  */
 void DrawShapePrimitiveListed(Actor *node, void *item) {
     ShapePrimitive *prim = item;
@@ -71,6 +73,7 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
         uvSetCount = prim->uvSetCount;
         if (uvSetCount > 0 && (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
             u8 *uv;
+            s32 stride;
             s32 triangleCount;
             s32 quadCount;
 
@@ -87,10 +90,11 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
                 GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
             }
             uv = (u8 *) stream;
+            stride = uvSetCount * 4;
             stream += prim->uvCount * uvSetCount * 2;
             for (i = 0; i < uvSetCount; i++) {
                 SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                GXSetArray(i + GX_VA_TEX0, uv, uvSetCount * 4);
+                GXSetArray(i + GX_VA_TEX0, uv, stride);
                 uv += 4;
             }
             FlushChannelState();
