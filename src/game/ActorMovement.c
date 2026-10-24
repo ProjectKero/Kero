@@ -3004,7 +3004,7 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.52% (fuzzy) 94 (objcmp) 94 (rawdiff)
+ * @note Match: 99.71% (fuzzy) 66 (objcmp) 66 (rawdiff)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3019,12 +3019,14 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
  * The swing launches at -60 degrees on the courses from 0x18 on and on
  * course 0x12, at -45 degrees elsewhere.
  *
+ * The half-velocity branch picks its pose inside SetMovementPose's argument
+ * list (retail loads the actor argument before the velocity math). A swept
+ * node that is neither stepped onto nor a wall still lets the actor follow
+ * the ground, as when nothing is hit; only a stopped pose skips that.
+ *
  * NonMatching: the stack frame matches retail (the spark comes from
- * SparkUnderShapeMidpoint, as in the two swing siblings). Retail keeps the
- * marker kind `hi` in r4 and loads SetMovementPose's actor argument before
- * the velocity math of the half-velocity branch; here `hi` takes r3 and
- * that load waits for the call. Not yet found: reusing `hi` for the pose
- * index or SeatOnGround's result.
+ * SparkUnderShapeMidpoint, as in the two swing siblings); the saved
+ * floating-point registers are numbered differently.
  */
 void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Vec pos;
@@ -3159,24 +3161,12 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
                     SetMovementPose(actor, 0x1B);
                     return;
                 } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) obj->markerSfx < 0) {
-                    s32 index;
-
                     /* keep half the stored velocity's component along the facing */
                     ScaleVec(&obj->moveVelocity, &actor->rot[2], DotVec(&actor->rot[2], &obj->velocity) / 2.0f);
                     obj->moveAccel.x = 0.0f;
                     obj->moveAccel.y = 0.0f;
                     obj->walkRequest = 0.0f;
-                    if (hi == 0x300) {
-                        index = 0x1A;
-                    } else if (hi == 0x700) {
-                        index = 0x1D;
-                    } else {
-                        index = 0x19;
-                        if (hi == 0x400) {
-                            index = 0x1C;
-                        }
-                    }
-                    SetMovementPose(actor, index);
+                    SetMovementPose(actor, hi == 0x300 ? 0x1A : hi == 0x700 ? 0x1D : hi == 0x400 ? 0x1C : 0x19);
                     return;
                 } else {
                     AbandonGroundMovement(actor, obj);
@@ -3188,35 +3178,36 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
             Actor *hitNode = SweepProbeAt(actor, obj, &pos);
 
             if (hitNode != NULL) {
-                if (!IsStoppedPose(obj)) {
-                    u32 flags = hitNode->flags;
+                u32 flags;
 
-                    if (flags & ACTOR_FLAG_STEPPABLE) {
-                        Vec out;
+                if (IsStoppedPose(obj)) {
+                    break;
+                }
+                flags = hitNode->flags;
+                if (flags & ACTOR_FLAG_STEPPABLE) {
+                    Vec out;
 
-                        if (TestVerticalProbeVsActor(hitNode, actor, &pos, &out, 1.0f) != 0) {
-                            f32 span = hitNode->extentMax.y + hitNode->pos.y;
+                    if (TestVerticalProbeVsActor(hitNode, actor, &pos, &out, 1.0f) != 0) {
+                        f32 span = hitNode->extentMax.y + hitNode->pos.y;
 
-                            if (pos.y >= span - 0.25f && pos.y < 0.25f + span) {
-                                obj->contact = hitNode;
-                                SeatOnGround(actor, obj);
-                                AbandonGroundMovement(actor, obj);
-                                return;
-                            }
+                        if (pos.y >= span - 0.25f && pos.y < 0.25f + span) {
+                            obj->contact = hitNode;
+                            SeatOnGround(actor, obj);
+                            AbandonGroundMovement(actor, obj);
+                            return;
                         }
-                    } else if (ACTOR_IS_WALL(flags)) {
-                        obj->supportNode = hitNode;
-                        SetMovementPose(actor, 0x17);
-                        return;
                     }
+                } else if (ACTOR_IS_WALL(flags)) {
+                    obj->supportNode = hitNode;
+                    SetMovementPose(actor, 0x17);
+                    return;
                 }
-            } else {
-                AlignActorToMotion(actor, obj);
+            }
+            AlignActorToMotion(actor, obj);
 
-                RefineActorGroundY(actor, obj, &pos, 0.0f);
-                if (actor->pos.y < pos.y) {
-                    actor->pos.y = pos.y;
-                }
+            RefineActorGroundY(actor, obj, &pos, 0.0f);
+            if (actor->pos.y < pos.y) {
+                actor->pos.y = pos.y;
             }
         }
         break;
