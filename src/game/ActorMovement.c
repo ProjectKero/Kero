@@ -5411,10 +5411,95 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     return 0;
 }
 
+/* The bisection behind FindGroundReachFraction, from the probe at the far
+ * end on: leaves the fraction in `fraction` and returns whether a bisection
+ * ran. Its locals being an inline's is what lets the walk-back loop's counter
+ * share the found flag's zero (`li` then `mr`), as retail does; the chained
+ * `*fraction = step = 0.5f` keeps it under the inline threshold. */
+static inline s32 BisectGroundReach(Actor *actor, GroundProbe *probe, OctreeRoot *root, f32 *nearest, f32 reach,
+                                    f32 span, f32 limit, f32 *fraction) {
+    s32 found;
+    s32 j;
+    s32 k;
+    f32 step;
+    s32 i;
+    s32 bits;
+
+    bits = FindSurfacesAboveAndBelow(probe);
+    if (bits & 4) {
+        if (probe->platformY < *nearest) {
+            *fraction = step = 0.5f;
+            for (i = 0; i < 4; i++) {
+                step = step / 2.0f;
+                ScaleAddVec(&probe->pos, (Vec *) &actor->rot[2], *fraction * reach + limit, &actor->pos);
+                if (FindNearestNodeAndStoreResult(root, &probe->pos, nearest) != 0) {
+                    if (*nearest < probe->pos.y) {
+                        *fraction += step;
+                    } else {
+                        *fraction -= step;
+                    }
+                } else {
+                    *fraction += step;
+                }
+            }
+            found = 1;
+        } else if ((bits & 2) && probe->ceilY - probe->pos.y <= 0.6f) {
+            *fraction = step = 0.5f;
+            for (k = 0; k < 4; k++) {
+                step = step / 2.0f;
+                ScaleAddVec(&probe->pos, (Vec *) &actor->rot[2], *fraction * reach + limit, &actor->pos);
+                if (FindSurfacesAboveAndBelow(probe) & 2) {
+                    *fraction -= step;
+                } else {
+                    *fraction += step;
+                }
+            }
+            found = 1;
+        } else {
+            found = 0;
+            *fraction = 0.75f;
+            for (j = 0; j < 3; j++) {
+                ScaleAddVec(&probe->pos, (Vec *) &actor->rot[2], *fraction * span, &actor->pos);
+                if (!(FindSurfacesAboveAndBelow(probe) & 4)) {
+                    found = 1;
+                    break;
+                }
+                if (FindNearestNodeAndStoreResult(root, &probe->pos, nearest) == 0 || !(*nearest < probe->platformY)) {
+                    *fraction -= 0.25f;
+                } else {
+                    break;
+                }
+            }
+            if (found) {
+                f32 over = span * *fraction - limit;
+
+                if (over <= 0.0f) {
+                    *fraction = 0.0f;
+                } else {
+                    *fraction = over / reach;
+                }
+            }
+        }
+    } else {
+        *fraction = step = 0.5f;
+        for (i = 0; i < 4; i++) {
+            step = step / 2.0f;
+            ScaleAddVec(&probe->pos, (Vec *) &actor->rot[2], *fraction * reach + limit, &actor->pos);
+            if (FindFirstGroundHit(probe) != 0) {
+                *fraction += step;
+            } else {
+                *fraction -= step;
+            }
+        }
+        found = 1;
+    }
+    return found;
+}
+
 /**
  * @note Address: 0x80011DD0
  * @note Size: 0x34C
- * @note Match: 98.74% (fuzzy) 3 (objcmp) 3 (rawdiff)
+ * @note Match: 98.08% (fuzzy) 54 (objcmp) 54 (rawdiff) equivalent
  *
  * How far along the actor's facing (rot[2]) the ground stays under it, as a
  * fraction of `reach`: the distance runs from its movement kind's distance
@@ -5426,18 +5511,12 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
  * bisection ran.
  */
 s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, f32 reach) {
-    f32 distance;
-    s32 found;
-    s32 j;
-    s32 k;
-    f32 step;
     f32 nearest;
+    f32 fraction;
+    s32 found;
     OctreeRoot *root;
     f32 span;
     f32 limit;
-    s32 i;
-    s32 bits;
-    f32 fraction;
     GroundProbe probe;
 
     limit = g_frogKindMovementParams[extra->modelKind].unk08;
@@ -5448,80 +5527,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
     if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0) {
         nearest = -FLT_MAX;
     }
-    bits = FindSurfacesAboveAndBelow(&probe);
-    if (bits & 4) {
-        if (probe.platformY < nearest) {
-            step = 0.5f;
-            fraction = step;
-            for (i = 0; i < 4; i++) {
-                step = step / 2.0f;
-                distance = fraction * reach + limit;
-                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
-                if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) != 0) {
-                    if (nearest < probe.pos.y) {
-                        fraction += step;
-                    } else {
-                        fraction -= step;
-                    }
-                } else {
-                    fraction += step;
-                }
-            }
-            found = 1;
-        } else if ((bits & 2) && probe.ceilY - probe.pos.y <= 0.6f) {
-            step = 0.5f;
-            fraction = step;
-            for (k = 0; k < 4; k++) {
-                step = step / 2.0f;
-                distance = fraction * reach + limit;
-                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
-                if (FindSurfacesAboveAndBelow(&probe) & 2) {
-                    fraction -= step;
-                } else {
-                    fraction += step;
-                }
-            }
-            found = 1;
-        } else {
-            found = 0;
-            fraction = 0.75f;
-            for (j = 0; j < 3; j++) {
-                distance = fraction * span;
-                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
-                if (!(FindSurfacesAboveAndBelow(&probe) & 4)) {
-                    found = 1;
-                    break;
-                }
-                if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0 || !(nearest < probe.platformY)) {
-                    fraction -= 0.25f;
-                } else {
-                    break;
-                }
-            }
-            if (found) {
-                f32 over = span * fraction - limit;
-
-                if (over <= 0.0f) {
-                    fraction = 0.0f;
-                } else {
-                    fraction = over / reach;
-                }
-            }
-        }
-    } else {
-        step = 0.5f;
-        fraction = step;
-        for (i = 0; i < 4; i++) {
-            step = step / 2.0f;
-            ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], fraction * reach + limit, &actor->pos);
-            if (FindFirstGroundHit(&probe) != 0) {
-                fraction += step;
-            } else {
-                fraction -= step;
-            }
-        }
-        found = 1;
-    }
+    found = BisectGroundReach(actor, &probe, root, &nearest, reach, span, limit, &fraction);
     *dst = fraction;
     return found;
 }
