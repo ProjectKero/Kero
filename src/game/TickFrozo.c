@@ -117,10 +117,18 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
 
 static s32 TryFrozoGrab(Actor *frozo, Actor *target);
 
+/* Artificial: an identity. Retail numbers the player after the extra data
+ * TryFrozoGrab (inlined) reloads from `frozo`, as an inline parameter's
+ * value; a plain local, a getter, or the player read at each use do not
+ * (the 1.3.2 oracle's search: the player's value just after that reload). */
+static inline Actor *PassActor(Actor *a) {
+    return a;
+}
+
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 99.59% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs
@@ -182,9 +190,8 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target);
  * Every path ends with the shared tail:
  * `AdvanceAnimTimerAndEvaluate(extra->0x50, a->0x4)`.
  *
- * Declaring `target` before `ownerExtra` puts `scene` in retail's r30.
- *
- * NonMatching: the player and ownerExtra still trade r28/r29.
+ * Declaring `target` before `ownerExtra` puts `scene` in retail's r30, and
+ * the player goes through PassActor (artificial) for retail's r28.
  */
 void TickFrozo(void *scene, Actor *actor) {
     FrozoExtraData *extra = actor->extraData;
@@ -200,7 +207,7 @@ void TickFrozo(void *scene, Actor *actor) {
             extra->model->flags |= ACTOR_FLAG_SOLID;
         }
 
-        target = g_levelData->player;
+        target = PassActor(g_levelData->player);
         ownerExtra = extra->model->extraData;
         if (target != NULL) {
             s32 result = TryFrozoGrab(actor, target);
