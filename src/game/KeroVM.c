@@ -1282,7 +1282,7 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *eventArg0, s32 ev
             }
 
             record->globals = owner->globals;
-            record->eventFlags = (u8 *) owner + 0x414;
+            record->eventFlags = owner->eventFlags;
             record->vm = owner;
             record->sp++;
             record->stack[record->sp] = (s32) eventArg0;

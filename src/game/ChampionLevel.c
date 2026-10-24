@@ -4136,31 +4136,28 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * If g_levelData's own `+4` flags word already has bit 0x800 OR bit
- * 0x20 set, returns immediately (already flagged, nothing to do).
- * Otherwise increments a sticky byte counter at g_levelData+0x85F2,
- * and once it reaches 3, sets flags bit 0x20. Reads as an error/retry
+ * If g_levelData's flags already have bit 0x800 or bit 0x20 set, returns
+ * immediately (already flagged, nothing to do). Otherwise increments the
+ * sticky byte counter field85F2, and once it reaches 3, sets flags bit 0x20. Reads as an error/retry
  * counter that becomes "sticky" after 3 occurrences.
  */
 void IncrementStickyErrorCounter(void) {
-    /* LevelData.flags (+4) and field85F2; typed access renumbers this unit's
-     * constant labels, which objdiff scores against the callers' relocations */
-    u8 *level = (u8 *) g_levelData;
-    u32 flags = *(u32 *) (level + 4);
+    LevelData *level = g_levelData;
+    u32 flags = level->flags;
     s32 count;
 
     if ((flags & LEVEL_FLAGS_ROUND_ENDING) != 0) {
         return;
     }
 
-    count = *(u8 *) (level + 0x85F2) + 1;
-    *(u8 *) (level + 0x85F2) = count;
+    count = level->field85F2 + 1;
+    level->field85F2 = count;
 
     if ((u8) count < 3) {
         return;
     }
 
-    *(u32 *) (level + 4) = *(u32 *) (level + 4) | 0x20;
+    level->flags = level->flags | 0x20;
 }
 
 /* PointAimAt's turn of the active player toward `dir`: the same steps as

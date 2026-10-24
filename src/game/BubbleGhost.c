@@ -112,7 +112,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     ConfigureActorSubStateEffect(extra->effectB, extra->partner, 2, g_timedEventLogSet.vec.z);
     partnerExtra = (BubbleGhostPartnerExtraData *) partner->extraData;
     partnerExtra->mode = 2;
-    partnerExtra->effectData = (u8 *) extra->effectB->extraData + 0x1C;
+    partnerExtra->effectData = &((MotionNodeState *) extra->effectB->extraData)->u.fade.remaining;
     partnerExtra->owner = actor;
     extra->cooldown = (MTRandomSmall() % 5);
     extra->partner->flags |= 0x40;

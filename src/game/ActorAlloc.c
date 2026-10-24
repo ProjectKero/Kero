@@ -77,7 +77,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
         ctxExtra->vertexStride = 0;
         parent->flags |= ACTOR_FLAG_ANIM_BLEND;
     } else {
-        parent->extraData = (u8 *) newExtra + 0x10;
+        parent->extraData = &newExtra->u;
         parent->flags |= 0x84000000;
     }
 
