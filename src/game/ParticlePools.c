@@ -105,7 +105,7 @@ s32 StepNoisePool(NoisePool *pool, f32 dt) {
 /**
  * @note Address: 0x8003DC4C
  * @note Size: 0x570
- * @note Match: 98.95% (fuzzy) 44 (objcmp) 44 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a NoisePool: a triangle strip with a pair of vertices per
  * particle, one on the ground at its position and one `height` above it, each
@@ -117,43 +117,42 @@ s32 StepNoisePool(NoisePool *pool, f32 dt) {
  * pair is repeated at the end to close the loop. DrawWavePool is the same draw
  * for the other pool.
  *
- * NonMatching: retail walks the particles with a pointer that starts at
- * `particles` while this indexes them from `item`, which moves the loop's
- * registers around. A pointer walk through the casts keeps a copy of the
- * start for the closing pair (an extra `mr`); through a `NoisePool *`
- * local it has retail's loop but the pool lands in r31 instead of r30.
+ * Each branch has its own `corner`, set in the loop header; with one
+ * shared `corner` the second loop's counter and corner swap registers.
  */
 void DrawNoisePool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 worldMtx;
+    NoiseParticle *p;
     s32 j;
     AlignedMtx44 spinMtx;
     s16 *row;
     s32 i;
-    s32 corner;
+    NoisePool *pool;
 
-    if (((NoisePool *) item)->active > 0) {
+    pool = item;
+    if (pool->active > 0) {
         BuildNodeLocalToWorldMtx(worldMtx.m, node);
-        if (fabsf(((NoisePool *) item)->spin) > kFloatEpsilon) {
-            RotYToMtx44(spinMtx.m, ((NoisePool *) item)->spin);
+        if (fabsf(pool->spin) > kFloatEpsilon) {
+            RotYToMtx44(spinMtx.m, pool->spin);
             ConcatMtx44(worldMtx.m, spinMtx.m, worldMtx.m);
         }
         SetChannelMtx(0, worldMtx.m);
-        if (((NoisePool *) item)->texture == -1U) {
-            ResolveTaskManagerTexture(item, ((NoisePool *) item)->textureName);
+        if (pool->texture == -1U) {
+            ResolveTaskManagerTexture(item, pool->textureName);
         }
         BindTexture(NO_TEXTURE);
-        SetTexObjByIndex(0, ((NoisePool *) item)->texture);
+        SetTexObjByIndex(0, pool->texture);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-        if (((NoisePool *) item)->flags & 0x200) {
+        if (pool->flags & 0x200) {
             SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
         } else {
             SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
         }
-        ((NoisePool *) item)->flags ^= 0x200;
+        pool->flags ^= 0x200;
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -164,46 +163,46 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        row = g_ringUvRows[((NoisePool *) item)->vertexArray];
-        if (((NoisePool *) item)->mode == 4) {
-            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (((NoisePool *) item)->active + 1) * 2);
-            corner = 0;
-            for (j = 0; j < ((NoisePool *) item)->count; j++) {
-                GXPosition3f32(((NoisePool *) item)->particles[j].pos.x, ((NoisePool *) item)->particles[j].pos.y, ((NoisePool *) item)->particles[j].pos.z);
-                GXColor4u8(((NoisePool *) item)->color.r, ((NoisePool *) item)->color.g,
-                           ((NoisePool *) item)->color.b, ((NoisePool *) item)->color.a);
+        row = g_ringUvRows[pool->vertexArray];
+        if (pool->mode == 4) {
+            s32 corner;
+
+            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (pool->active + 1) * 2);
+            p = pool->particles;
+            for (j = 0, corner = 0; j < pool->count; j++, p++) {
+                GXPosition3f32(p->pos.x, p->pos.y, p->pos.z);
+                GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
                 GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
-                GXPosition3f32(((NoisePool *) item)->particles[j].pos.x, ((NoisePool *) item)->particles[j].pos.y + ((NoisePool *) item)->particles[j].height, ((NoisePool *) item)->particles[j].pos.z);
-                GXColor4u8(((NoisePool *) item)->color.r, ((NoisePool *) item)->color.g,
-                           ((NoisePool *) item)->color.b, ((NoisePool *) item)->color.a);
+                GXPosition3f32(p->pos.x, p->pos.y + p->height, p->pos.z);
+                GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
                 GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
                 corner = (corner == 0) << 1;
             }
-            GXPosition3f32(((NoisePool *) item)->particles[0].pos.x, ((NoisePool *) item)->particles[0].pos.y, ((NoisePool *) item)->particles[0].pos.z);
-            GXColor4u8(((NoisePool *) item)->color.r, ((NoisePool *) item)->color.g,
-                       ((NoisePool *) item)->color.b, ((NoisePool *) item)->color.a);
+            GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y, pool->particles[0].pos.z);
+            GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
             GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
-            GXPosition3f32(((NoisePool *) item)->particles[0].pos.x, ((NoisePool *) item)->particles[0].pos.y + ((NoisePool *) item)->particles[0].height, ((NoisePool *) item)->particles[0].pos.z);
-            GXColor4u8(((NoisePool *) item)->color.r, ((NoisePool *) item)->color.g,
-                       ((NoisePool *) item)->color.b, ((NoisePool *) item)->color.a);
+            GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y + pool->particles[0].height, pool->particles[0].pos.z);
+            GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
             GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
         } else {
-            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (((NoisePool *) item)->active + 1) * 2);
-            corner = 0;
-            for (i = 0; i < ((NoisePool *) item)->count; i++) {
-                GXPosition3f32(((NoisePool *) item)->particles[i].pos.x, ((NoisePool *) item)->particles[i].pos.y, ((NoisePool *) item)->particles[i].pos.z);
-                GXColor4u8(((NoisePool *) item)->particles[i].colorA.r, ((NoisePool *) item)->particles[i].colorA.g, ((NoisePool *) item)->particles[i].colorA.b, ((NoisePool *) item)->particles[i].colorA.a);
+            s32 corner;
+
+            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (pool->active + 1) * 2);
+            p = pool->particles;
+            for (i = 0, corner = 0; i < pool->count; i++, p++) {
+                GXPosition3f32(p->pos.x, p->pos.y, p->pos.z);
+                GXColor4u8(p->colorA.r, p->colorA.g, p->colorA.b, p->colorA.a);
                 GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
-                GXPosition3f32(((NoisePool *) item)->particles[i].pos.x, ((NoisePool *) item)->particles[i].pos.y + ((NoisePool *) item)->particles[i].height, ((NoisePool *) item)->particles[i].pos.z);
-                GXColor4u8(((NoisePool *) item)->particles[i].colorB.r, ((NoisePool *) item)->particles[i].colorB.g, ((NoisePool *) item)->particles[i].colorB.b, ((NoisePool *) item)->particles[i].colorB.a);
+                GXPosition3f32(p->pos.x, p->pos.y + p->height, p->pos.z);
+                GXColor4u8(p->colorB.r, p->colorB.g, p->colorB.b, p->colorB.a);
                 GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
                 corner = (corner == 0) << 1;
             }
-            GXPosition3f32(((NoisePool *) item)->particles[0].pos.x, ((NoisePool *) item)->particles[0].pos.y, ((NoisePool *) item)->particles[0].pos.z);
-            GXColor4u8(((NoisePool *) item)->particles[0].colorA.r, ((NoisePool *) item)->particles[0].colorA.g, ((NoisePool *) item)->particles[0].colorA.b, ((NoisePool *) item)->particles[0].colorA.a);
+            GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y, pool->particles[0].pos.z);
+            GXColor4u8(pool->particles[0].colorA.r, pool->particles[0].colorA.g, pool->particles[0].colorA.b, pool->particles[0].colorA.a);
             GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
-            GXPosition3f32(((NoisePool *) item)->particles[0].pos.x, ((NoisePool *) item)->particles[0].pos.y + ((NoisePool *) item)->particles[0].height, ((NoisePool *) item)->particles[0].pos.z);
-            GXColor4u8(((NoisePool *) item)->particles[0].colorB.r, ((NoisePool *) item)->particles[0].colorB.g, ((NoisePool *) item)->particles[0].colorB.b, ((NoisePool *) item)->particles[0].colorB.a);
+            GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y + pool->particles[0].height, pool->particles[0].pos.z);
+            GXColor4u8(pool->particles[0].colorB.r, pool->particles[0].colorB.g, pool->particles[0].colorB.b, pool->particles[0].colorB.a);
             GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
         }
         SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
@@ -907,7 +906,7 @@ s32 StepWavePool(WavePool *pool, f32 dt) {
 /**
  * @note Address: 0x8003BC88
  * @note Size: 0x580
- * @note Match: 98.96% (fuzzy) 44 (objcmp) 44 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a WavePool: a triangle strip with a pair of vertices per
  * particle, one on the ground at its position and one `height` above it, each
@@ -917,43 +916,41 @@ s32 StepWavePool(WavePool *pool, f32 dt) {
  * The strip is drawn in the node's space turned about the vertical by `spin`,
  * with blending on, Z not written and the culled face flipped every draw
  * (flag 0x200); the first pair is repeated at the end to close the loop.
- *
- * NonMatching: retail walks the particles with a pointer that starts at
- * `particles` while this indexes them from `item`, which moves the loop's
- * registers around.
  */
 void DrawWavePool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 worldMtx;
+    NoiseParticle *p;
     s32 j;
     AlignedMtx44 spinMtx;
     s16 *row;
     s32 i;
-    s32 corner;
+    WavePool *pool;
 
-    if (((WavePool *) item)->active > 0) {
+    pool = item;
+    if (pool->active > 0) {
         BuildNodeLocalToWorldMtx(worldMtx.m, node);
-        if (fabsf(((WavePool *) item)->spin) > kFloatEpsilon) {
-            RotYToMtx44(spinMtx.m, ((WavePool *) item)->spin);
+        if (fabsf(pool->spin) > kFloatEpsilon) {
+            RotYToMtx44(spinMtx.m, pool->spin);
             ConcatMtx44(worldMtx.m, spinMtx.m, worldMtx.m);
         }
         SetChannelMtx(0, worldMtx.m);
-        if (((WavePool *) item)->texture == -1U) {
-            ResolveTaskManagerTexture(item, ((WavePool *) item)->textureName);
+        if (pool->texture == -1U) {
+            ResolveTaskManagerTexture(item, pool->textureName);
         }
         BindTexture(NO_TEXTURE);
-        SetTexObjByIndex(0, ((WavePool *) item)->texture);
+        SetTexObjByIndex(0, pool->texture);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-        if (((WavePool *) item)->flags & 0x200) {
+        if (pool->flags & 0x200) {
             SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
         } else {
             SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
         }
-        ((WavePool *) item)->flags ^= 0x200;
+        pool->flags ^= 0x200;
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -964,46 +961,46 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        row = g_ringUvRows[((WavePool *) item)->vertexArray];
-        if ((((WavePool *) item)->mode & 7) == 4) {
-            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (((WavePool *) item)->active + 1) * 2);
-            corner = 0;
-            for (j = 0; j < ((WavePool *) item)->count; j++) {
-                GXPosition3f32(((WavePool *) item)->particles[j].pos.x, ((WavePool *) item)->particles[j].pos.y, ((WavePool *) item)->particles[j].pos.z);
-                GXColor4u8(((WavePool *) item)->color.r, ((WavePool *) item)->color.g,
-                           ((WavePool *) item)->color.b, ((WavePool *) item)->color.a);
+        row = g_ringUvRows[pool->vertexArray];
+        if ((pool->mode & 7) == 4) {
+            s32 corner;
+
+            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (pool->active + 1) * 2);
+            p = pool->particles;
+            for (j = 0, corner = 0; j < pool->count; j++, p++) {
+                GXPosition3f32(p->pos.x, p->pos.y, p->pos.z);
+                GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
                 GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
-                GXPosition3f32(((WavePool *) item)->particles[j].pos.x, ((WavePool *) item)->particles[j].pos.y + ((WavePool *) item)->particles[j].height, ((WavePool *) item)->particles[j].pos.z);
-                GXColor4u8(((WavePool *) item)->color.r, ((WavePool *) item)->color.g,
-                           ((WavePool *) item)->color.b, ((WavePool *) item)->color.a);
+                GXPosition3f32(p->pos.x, p->pos.y + p->height, p->pos.z);
+                GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
                 GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
                 corner = (corner == 0) << 1;
             }
-            GXPosition3f32(((WavePool *) item)->particles[0].pos.x, ((WavePool *) item)->particles[0].pos.y, ((WavePool *) item)->particles[0].pos.z);
-            GXColor4u8(((WavePool *) item)->color.r, ((WavePool *) item)->color.g,
-                       ((WavePool *) item)->color.b, ((WavePool *) item)->color.a);
+            GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y, pool->particles[0].pos.z);
+            GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
             GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
-            GXPosition3f32(((WavePool *) item)->particles[0].pos.x, ((WavePool *) item)->particles[0].pos.y + ((WavePool *) item)->particles[0].height, ((WavePool *) item)->particles[0].pos.z);
-            GXColor4u8(((WavePool *) item)->color.r, ((WavePool *) item)->color.g,
-                       ((WavePool *) item)->color.b, ((WavePool *) item)->color.a);
+            GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y + pool->particles[0].height, pool->particles[0].pos.z);
+            GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
             GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
         } else {
-            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (((WavePool *) item)->active + 1) * 2);
-            corner = 0;
-            for (i = 0; i < ((WavePool *) item)->count; i++) {
-                GXPosition3f32(((WavePool *) item)->particles[i].pos.x, ((WavePool *) item)->particles[i].pos.y, ((WavePool *) item)->particles[i].pos.z);
-                GXColor4u8(((WavePool *) item)->particles[i].colorA.r, ((WavePool *) item)->particles[i].colorA.g, ((WavePool *) item)->particles[i].colorA.b, ((WavePool *) item)->particles[i].colorA.a);
+            s32 corner;
+
+            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (pool->active + 1) * 2);
+            p = pool->particles;
+            for (i = 0, corner = 0; i < pool->count; i++, p++) {
+                GXPosition3f32(p->pos.x, p->pos.y, p->pos.z);
+                GXColor4u8(p->colorA.r, p->colorA.g, p->colorA.b, p->colorA.a);
                 GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
-                GXPosition3f32(((WavePool *) item)->particles[i].pos.x, ((WavePool *) item)->particles[i].pos.y + ((WavePool *) item)->particles[i].height, ((WavePool *) item)->particles[i].pos.z);
-                GXColor4u8(((WavePool *) item)->particles[i].colorB.r, ((WavePool *) item)->particles[i].colorB.g, ((WavePool *) item)->particles[i].colorB.b, ((WavePool *) item)->particles[i].colorB.a);
+                GXPosition3f32(p->pos.x, p->pos.y + p->height, p->pos.z);
+                GXColor4u8(p->colorB.r, p->colorB.g, p->colorB.b, p->colorB.a);
                 GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
                 corner = (corner == 0) << 1;
             }
-            GXPosition3f32(((WavePool *) item)->particles[0].pos.x, ((WavePool *) item)->particles[0].pos.y, ((WavePool *) item)->particles[0].pos.z);
-            GXColor4u8(((WavePool *) item)->particles[0].colorA.r, ((WavePool *) item)->particles[0].colorA.g, ((WavePool *) item)->particles[0].colorA.b, ((WavePool *) item)->particles[0].colorA.a);
+            GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y, pool->particles[0].pos.z);
+            GXColor4u8(pool->particles[0].colorA.r, pool->particles[0].colorA.g, pool->particles[0].colorA.b, pool->particles[0].colorA.a);
             GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
-            GXPosition3f32(((WavePool *) item)->particles[0].pos.x, ((WavePool *) item)->particles[0].pos.y + ((WavePool *) item)->particles[0].height, ((WavePool *) item)->particles[0].pos.z);
-            GXColor4u8(((WavePool *) item)->particles[0].colorB.r, ((WavePool *) item)->particles[0].colorB.g, ((WavePool *) item)->particles[0].colorB.b, ((WavePool *) item)->particles[0].colorB.a);
+            GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y + pool->particles[0].height, pool->particles[0].pos.z);
+            GXColor4u8(pool->particles[0].colorB.r, pool->particles[0].colorB.g, pool->particles[0].colorB.b, pool->particles[0].colorB.a);
             GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
         }
         SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
