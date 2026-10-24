@@ -3533,26 +3533,25 @@ void UnlockBottleCap(s32 capIndex) {
  */
 void OpUnlockBottleCap(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    s32 idx;
-    s32 mask;
-    u8 *snd = (u8 *) g_currentSaveSlot;
+    struct {
+        s32 idx;
+        s32 mask;
+    } bit;
 
-    if (snd == NULL) {
+    if (g_currentSaveSlot == NULL) {
         return;
     }
 
-    idx = stack[-1];
+    bit.idx = stack[-1];
 
-    /* Same as UnlockBottleCap's bottleCaps access, but through a byte
-     * pointer to the slot: the field form allocates registers differently. */
     {
-        u8 byteVal = snd[(idx >> 3) + offsetof(SaveSlotData, bottleCaps)];
-        mask = BIT_ARRAY_MASK(idx);
+        u8 byteVal = g_currentSaveSlot->bottleCaps[bit.idx >> 3];
+        bit.mask = BIT_ARRAY_MASK(bit.idx);
 
-        if (byteVal & mask) {
+        if (byteVal & bit.mask) {
             return;
         }
-        snd[(idx >> 3) + offsetof(SaveSlotData, bottleCaps)] |= mask;
+        g_currentSaveSlot->bottleCaps[bit.idx >> 3] |= bit.mask;
     }
 
     g_currentSaveSlot->bottleCapNotice = 1;

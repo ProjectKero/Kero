@@ -1980,7 +1980,7 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
 
     memset(&state->cardFile, 0, state->fileLength);
     memcpy(state->cardFile.comment, g_saveFileComments[GetLanguage()], 0x40);
-    memcpy((u8 *) &state->cardFile + offsetof(SaveCardFile, bannerIcons), g_saveBannerIcons, sizeof(state->cardFile.bannerIcons));
+    memcpy((u8 *) &state->cardFile + SAVE_CARD_FILE_ICON_ADDR, g_saveBannerIcons, sizeof(state->cardFile.bannerIcons));
     memcpy(state->cardFile.saveData, &g_saveDataBuffer, sizeof(SaveDataBuffer));
 }
 
