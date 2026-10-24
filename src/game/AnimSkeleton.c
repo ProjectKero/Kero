@@ -139,7 +139,7 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
 /**
  * @note Address: 0x8012B138
  * @note Size: 0x470
- * @note Match: 90.94% (fuzzy) 128 (objcmp) 128 (rawdiff)
+ * @note Match: 99.79% (fuzzy) 11 (objcmp) 11 (rawdiff) equivalent
  *
  * Poses `bone` and every bone below it for animation `anim` at frame
  * `time`: from `time` = `duration` on, each bone holds its last keyframe
@@ -148,18 +148,10 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
  * and the position its translation row. MWCC inlines this function into
  * itself two levels deep.
  *
- * NonMatching: at the second inlined level retail still inlines the
- * paired-single keyframe loads while calling FindAnimKeyframe,
- * SampleAnimBoneTrack and the child accessors. With GetAnimKeyPos and
- * GetAnimKeyRot as inline calls this build calls them there; written as the
- * LOAD_ANIM_KEY_* statements they are inline at every level, as in retail.
- * What remains is that the inlined SampleAnimBoneTrack copy calls
- * LerpAnimKeyframes at the second level where retail has it inline
- * (written as a macro, SampleAnimBoneTrack stops being inlined here). No
- * inline
- * pragma changes the levels: inline_depth (3-255), always_inline and
- * inline_max_total_size change nothing, and inline_max_size only moves
- * whole levels (548, 1104 or 1588+ bytes; retail is 1136).
+ * With SampleAnimBoneTrack inline (and its lerp written out), every level
+ * has retail's calls and inline loads.
+ *
+ * NonMatching: register numbering only.
  */
 void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration) {
     Vec pos;
@@ -251,22 +243,61 @@ void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr
     }
 }
 
+/* LerpAnimKeyframes written out as statements, for SampleAnimBoneTrack: as
+ * the inline call its registers come out in another order, and at the
+ * second level SampleAnimBoneTree inlines it at, it is still a call. */
+#ifdef __MWERKS__ // clang-format off
+#define LERP_ANIM_KEYFRAMES(pos, from, to, keyA, keyB, tv)               \
+    do {                                                                \
+        register AnimKeyframe *a_ = (keyA);                             \
+        register AnimKeyframe *b_ = (keyB);                             \
+        register f32 t_ = (tv);                                         \
+        register f32 axy;                                               \
+        register f32 az;                                                \
+        register f32 bxy;                                               \
+        register f32 bz;                                                \
+        register f32 *dst_;                                             \
+        dst_ = (f32 *) (pos);                                           \
+        asm { psq_l axy, 0(a_), 0, ANIM_GQR_POS;                        \
+              psq_l az, 4(a_), 1, ANIM_GQR_POS;                         \
+              psq_l bxy, 0(b_), 0, ANIM_GQR_POS;                        \
+              psq_l bz, 4(b_), 1, ANIM_GQR_POS;                         \
+              ps_sub bxy, bxy, axy;                                     \
+              ps_sub bz, bz, az;                                        \
+              ps_madds0 bxy, bxy, t_, axy;                              \
+              ps_madds0 bz, bz, t_, az;                                 \
+              psq_st bxy, 0(dst_), 0, 0;                                \
+              psq_st bz, 8(dst_), 1, 0 }                                \
+        dst_ = (f32 *) (from);                                          \
+        asm { psq_l axy, 8(a_), 0, ANIM_GQR_ROT;                        \
+              psq_l az, 12(a_), 0, ANIM_GQR_ROT;                        \
+              psq_st axy, 0(dst_), 0, 0;                                \
+              psq_st az, 8(dst_), 0, 0 }                                \
+        dst_ = (f32 *) (to);                                            \
+        asm { psq_l axy, 8(b_), 0, ANIM_GQR_ROT;                        \
+              psq_l az, 12(b_), 0, ANIM_GQR_ROT;                        \
+              psq_st axy, 0(dst_), 0, 0;                                \
+              psq_st az, 8(dst_), 0, 0 }                                \
+    } while (0)
+#else // clang-format on
+#define LERP_ANIM_KEYFRAMES(pos, from, to, keyA, keyB, tv) LerpAnimKeyframes(pos, from, to, keyA, keyB, tv)
+#endif
+
 /**
  * @note Address: 0x8012AD58
  * @note Size: 0x13C
- * @note Match: 98.35% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Samples `bone`'s track for animation `anim` at frame `time`: the
  * position lerped and the rotation slerped between the keyframe at or
  * before `time` and the next one, or both zero when the track has no
  * keyframes.
  *
- * NonMatching: register numbering only. Retail's
- * LerpAnimKeyframes registers here run f0/f2/f3/f4 where this build has
- * f4/f3/f2/f0; written as a macro this function matches, but then it is no
- * longer inlined into SampleAnimBoneTree.
+ * The lerp is written out (LERP_ANIM_KEYFRAMES), which gives retail's
+ * registers; that makes the function too big for -inline auto, and the
+ * explicit `inline` keeps it inlined into SampleAnimBoneTree, as retail is.
  */
-void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternion *rot) {
+inline void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternion *rot) {
     AnimKeyframe *key = FindAnimKeyframe(&bone->tracks[anim], time);
 
     if (key != NULL) {
@@ -274,7 +305,7 @@ void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternio
         AlignedQuaternion from;
         AlignedQuaternion to;
 
-        LerpAnimKeyframes(pos, &from, &to, key, &key[1], t);
+        LERP_ANIM_KEYFRAMES(pos, &from, &to, key, &key[1], t);
         QuatSlerp(rot, &from, &to, t);
     } else {
         /* Inline copy of SplatVec: calling it changes this function's code. */
