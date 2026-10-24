@@ -1866,7 +1866,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 99.62% (fuzzy) 44 (objcmp) 44 (rawdiff)
+ * @note Match: 99.84% (fuzzy) 18 (objcmp) 18 (rawdiff)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
@@ -1888,10 +1888,13 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
  * The three Vec locals are declared in retail's slot order (probePos highest,
  * normal lowest).
  *
- * Not equivalent: in the half-velocity landing branch retail loads
- * SetMovementPose's actor argument before the velocity math, as in
- * UpdateSwingTrajectoryMovementState; a shared helper for the whole landing
- * dispatch, or for its tail, does not reproduce it.
+ * The half-velocity landing branch picks its pose inside SetMovementPose's
+ * argument list, which loads the actor argument before the velocity math as
+ * retail does.
+ *
+ * Not equivalent: retail multiplies the facing dot product by 0.5f with the
+ * dot product as the first operand, where ours has the constant first; the
+ * floating-point registers around it are numbered differently.
  */
 void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec probePos;
@@ -2076,7 +2079,6 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     extra->walkRequest = 0.0f;
                     SetMovementPose(actor, 0x1B);
                 } else if (surface == 0x300 || surface == 0x700 || surface == 0x400 || (s8) (u8) markerSfx < 0) {
-                    s32 evt;
 
                     /* keep half the stored velocity's component along the facing */
                     facingScale = DotVec(&actor->rot[2], &extra->velocity) * 0.5f;
@@ -2084,17 +2086,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     extra->moveAccel.x = 0.0f;
                     extra->moveAccel.y = 0.0f;
                     extra->walkRequest = 0.0f;
-                    if (surface == 0x300) {
-                        evt = 0x1A;
-                    } else if (surface == 0x700) {
-                        evt = 0x1D;
-                    } else {
-                        evt = 0x19;
-                        if (surface == 0x400) {
-                            evt = 0x1C;
-                        }
-                    }
-                    SetMovementPose(actor, evt);
+                    SetMovementPose(actor, surface == 0x300 ? 0x1A : surface == 0x700 ? 0x1D : surface == 0x400 ? 0x1C : 0x19);
                 } else {
                     AbandonGroundMovement(actor, extra);
                 }
