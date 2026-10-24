@@ -261,6 +261,17 @@ value-numbering and stage views need gc2 probes, so they don't work on
     (FindBestTimePlayer).
   - Write an expression where a named local was: DrawRibbonPool's
     `reach` and near-corner scales.
+- **A product in a statement of its own renumbers it.** TickLilyPadWobble's
+  `rotAngle = swing * (wave * decay)` needed a do-nothing store; writing
+  `rotAngle = wave * decay; rotAngle = swing * rotAngle;` replaced it
+  (6 -> 2). Keep the operands in retail's order: `rotAngle *= swing`
+  emits `fmuls d, rotAngle, swing`, the same value but asm_equiv cannot
+  prove it, so the function stops being equivalent. Check the verdict, not
+  just the count, before landing.
+- **A "block layout" residual can be a logic bug.** LoadResultsDemoArchive's
+  exit-reason test branched past the "item" prop load in retail: the load
+  belonged inside the `if`. Read where each branch lands before blaming
+  layout.
 - **Initialization order is a lever.** `for (i = 0, live = 0; ...)`
   against `live = 0;` before the loop decides which zero comes first.
   `*stream++` for two counts can replace a cast a bot added. Try these

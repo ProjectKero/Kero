@@ -49,6 +49,11 @@ python tools/shape_search.py apply tools/shape_work/<Func>        # write it int
   about 16 GB.
 - `apply` only writes the file. It is never a verification.
 
+- `best.json` survives `init`: a rerun on a function searched before
+  starts from the old best, which may come from older source. Re-measure
+  `show`'s result with `equiv.py` (it must stay EQUIVALENT) before
+  applying.
+
 ## Reading the score
 
 `score = sched*1000 + full`. `sched` is the register-blind instruction
