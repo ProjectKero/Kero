@@ -873,6 +873,14 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
 - **Fold a pre-switch early-return `if` on one of the switch's own values
   into the switch** as a case. Put an empty-body case LAST; an empty case
   elsewhere can leave a dead `blr`. Prefer `break` over `return` there.
+- **Unfolded zero start index = chained zero through a loop-modified
+  variable.** When retail starts a loop's strength-reduced pointers from a
+  register holding 0 (`li rA, 0` then `mulli`/`slwi` of rA, the counter in
+  its own `li rB, 0`), the counter was initialized by a chain whose inner
+  variable the loop also writes: `for (i = x = 0; ...) { ... x++; }`. The
+  comma form `i = 0, x = 0` and a dead `x` both fold the zero. Confirmed:
+  InitScorecardState (`p = bestVal = bestIdx = 0`), BuildOctreeRenderNode
+  (211 -> 53, a dead `faceCount++`).
 - **Counted loops (`mtctr`/`bdnz`) need a LITERAL trip count.** A
   variable bound never gets `mtctr`, even when hoisted - and hoisting can
   create an unwanted ctr loop elsewhere.
