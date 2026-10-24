@@ -122,6 +122,17 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   inline** (TickPieceBurstWait's camera-facing turn, FaceAwayFromCamera,
   31 -> 0). Once it is, an odd expression inside it may want its natural
   form again (`fx * fx`, not `fx * (-forward.x)`).
+- **Two argument moves swapped before a call: check the coalesced copies.**
+  MWCC schedules each block once before allocation, then again after it
+  only for blocks something inserted into (PCode_InsertInstructionBefore /
+  After clear the block's "scheduled" flag). Coalescing a copy into an
+  argument register (`mr r7, %r81` when the argument's conversion did not
+  compute straight into r7) is such an insertion, and the second pass,
+  with physical registers, can reorder the block's argument moves.
+  `views.schedule` shows which blocks got the "after the allocation"
+  pass; `removed` in the trace lists the coalesced copies. The fix is the
+  argument's real type: DrawQuadOffsetXYU's u offset is `s16`, so the
+  callers' (s16) values go straight into r7 (DrawWorldHubCourseList 2 -> 0).
 - **Not every load order is a source choice.** `GetActorShape`'s
   `entries[actor->shapeIndex]` add is canonicalised by the front end: no
   spelling (index first, reversed subscript, helpers taking the index)

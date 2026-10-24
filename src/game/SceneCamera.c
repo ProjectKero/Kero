@@ -341,7 +341,12 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
  * NonMatching: only the order of the prologue's parameter copies differs
  * (retail saves n and f before t, b, l and r; same registers). Computing
  * invDepth first (or before the memset), declaring it last, or storing the
- * z row first all make it worse.
+ * z row first all make it worse. The copies are emitted in parameter order
+ * (CodeGen_EnumerateArgumentRegisters) and tie in the first scheduling pass,
+ * and our copy block is not rescheduled after allocation; retail's order is
+ * what that block would give scheduled after its saves (f31/f30 first).
+ * Locals copying n and f, qualifiers and types on the parameters change
+ * nothing.
  */
 void BuildOrthoMtx44(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     f32 invDepth;
