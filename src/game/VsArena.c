@@ -626,7 +626,7 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 99.60% (fuzzy) 26 (objcmp) 26 (rawdiff)
+ * @note Match: 99.62% (fuzzy) 25 (objcmp) 25 (rawdiff)
  *
  * Draws the GET READY item shop for one player (UpdateVsArenaSetupState's
  * states 6-9), faded by that player's tab glow (tabGlow[4 + playerIndex]).
@@ -644,9 +644,16 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
  * (a stocked item while browsing, a picked one while reviewing); and while
  * the menu is locked, DrawVsArenaPromptBar over it all.
  *
- * NonMatching: register numbering in the stocked-item and Done-row loops.
+ * NonMatching: register numbering in the stocked-item and Done-row loops,
+ * and the Done button's first load: retail loads the -100.0f before
+ * widgets[12].current. Ours has the widget load first: the global optimizer
+ * hoists its common subexpression ahead of the whole call, because its uses
+ * are spread across the arguments. Retail's order needs the first corner's
+ * product computed in a statement of its own (an inline function's return
+ * does that), but a plain local is propagated back into the argument.
  * Indexing g_vsDoneMenuIcons[i] directly (not a cursor local) took it from
- * 97 to 26 raw differences.
+ * 97 to 26 raw differences. Stepping y in the for header (y's add before the
+ * icon pointer's, as retail) took it to 25.
  */
 void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     OverlayFade *glow = &state->tabGlow[4 + playerIndex];
@@ -736,7 +743,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         BindRenderSlotIcon(renderSlot);
         SetColoredTexturedQuadState(1);
 
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < 3; i++, y += 0x50) {
             s32 y2;
             u32 topY;
             u32 bottomY;
@@ -756,8 +763,6 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             DrawColoredQuadOffset(&g_vsArenaRects[g_vsDoneMenuIcons[i][3] + VS_RECT_DONE_ICONS], 1, rightColor, 0x108, bottomY);
             DrawColoredQuadOffset(&g_vsArenaRects[g_vsDoneMenuIcons[i][4] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, topY);
             DrawColoredQuadOffset(&g_vsArenaRects[g_vsDoneMenuIcons[i][5] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, bottomY);
-
-            y += 0x50;
         }
     }
 
