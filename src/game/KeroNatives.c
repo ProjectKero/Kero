@@ -3758,7 +3758,7 @@ void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
 /**
  * @note Address: 0x80026864
  * @note Size: 0x1A8
- * @note Match: 94.13% (fuzzy) 21 (objcmp) 21 (rawdiff)
+ * @note Match: 95.51% (fuzzy) 20 (objcmp) 20 (rawdiff)
  *
  * Loads the LevelTransitionScript resource stack[-1] into
  * g_levelTransitionParams (exit reason, course, player count and each player's
@@ -3794,7 +3794,7 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
         g_levelTransitionParams.players[i].id = cur->id;
         g_levelTransitionParams.players[i].score = cur->score;
         g_levelTransitionParams.players[i].floatB = src->players[i].floatB;
-        g_levelTransitionParams.players[i].floatA = src->players[(u32) i].floatA;
+        g_levelTransitionParams.players[i].floatA = src->players[i].floatA;
         g_levelTransitionParams.players[i].shortA = cur->shortA;
         g_levelTransitionParams.players[i].shortB = cur->shortB;
         g_levelTransitionParams.players[i].shortC = cur->shortC;
