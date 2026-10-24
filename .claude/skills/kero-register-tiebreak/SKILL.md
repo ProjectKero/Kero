@@ -506,6 +506,17 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   `static` function only when it has exactly one call site. Changing
   `static`/extern or the number of call sites can add or remove an
   out-of-line copy. Treat it as an experiment; confirm with `nm` sizes.
+- **Extracting a helper can make the caller auto-inlinable.** Under
+  `-inline auto`, any function of at most 30 statements (an inlined call
+  counts as one) and at most 1024 bytes of locals is inlined into later
+  callers in the unit (gc2 `CInline_IsSmallFunction`). Moving a loop into a
+  helper can push a function under 30, so its caller grows: always
+  rawdiff the whole unit, not just the function (DrawVsArenaPlayerRows
+  into UpdateVsArenaState).
+- **An inline helper's locals are numbered late.** Locals of an inlined
+  function are created at expansion, after the caller's own locals, so
+  moving values into a helper changes the colouring order the way no
+  declaration order in the caller can.
 - **No helper-plus-wrapper pairs.** A global function that a retail address
   has, and that same-file code also uses inline, is ONE global definition:
   `-inline auto` inlines it into its callers in the same file and still
