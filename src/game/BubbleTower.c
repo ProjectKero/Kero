@@ -39,7 +39,7 @@
  * runs; the rest are not read. */
 f32 g_bubbleTowerParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f, 3.5f};
 
-static BOOL IsAboveRingTop(BubbleTowerExtraData *extra, Actor *player);
+static BOOL IsAboveRingTop(Vec *topPos, Actor *player);
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 static inline s32 IsInAirbornePose(Actor *actor) {
@@ -486,7 +486,7 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
 /**
  * @note Address: 0x80067A94
  * @note Size: 0x524
- * @note Match: 99.35% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing.h). First
  * it hits the six bubbles against the level player when the player is above
@@ -498,10 +498,9 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
  * 7 turns the ring while the level player is there; 8 turns it up while
  * carrying the held actor and runs events 5 at the end; 1 resets the ring.
  *
- * NonMatching: retail loads the ring's top actor before the player NULL
- * test, where ours loads it after; a `top` local is propagated back to its
- * use, and IsAboveRingTop taking `top` with the NULL test inside loads it
- * early but materializes the result. The reach is squared in place.
+ * The top actor's position is read before the player NULL test (a `top`
+ * local instead is propagated back to its use). The reach is squared in
+ * place.
  */
 void TickBubbleTower(Scene *scene, Actor *actor) {
     s32 i;
@@ -510,13 +509,15 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     f32 reach;
     Vec *playerPos;
     BubbleTowerExtraData *walk;
+    Vec *topPos;
 
     extra = walk = actor->extraData;
+    topPos = &extra->top->pos;
     player = g_levelData->player;
     reach = extra->bubble[0]->extentMax.x * extra->bubble[0]->scale.x;
     reach *= reach;
 
-    if (player != NULL && IsAboveRingTop(extra, player)) {
+    if (player != NULL && IsAboveRingTop(topPos, player)) {
         if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
             playerPos = &player->pos;
             for (i = 0; i < 6; i++) {
@@ -747,9 +748,9 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     return 0;
 }
 
-/* Whether `player` is above the ring's top actor (with a little margin).
+/* Whether `player` is above the ring's top actor at `topPos` (with a little margin).
  * A plain static: retail pools its 0.24f here, ahead of HitBubbleTowerPart's
  * constants, although its only user is TickBubbleTower. */
-static BOOL IsAboveRingTop(BubbleTowerExtraData *extra, Actor *player) {
-    return 0.24f + extra->top->pos.y < player->pos.y;
+static BOOL IsAboveRingTop(Vec *topPos, Actor *player) {
+    return 0.24f + topPos->y < player->pos.y;
 }
