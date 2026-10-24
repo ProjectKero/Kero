@@ -1209,6 +1209,15 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   are temporaries: an inline loop's `crossed = 0` and `j = 0` merge into
   `li` + `mr`, and moving AwardRandomBonus's scan into an inline merges every
   zero, where retail merges only `bestC`/`bestD`.
+  **Solved shape (2026-10-24):** a store of a zero followed by a loop whose
+  counter reuses that register (`stb r31` then `r31` counts) means the loop
+  is an inline: its counter is a temporary defined after the store's zero,
+  so the later `li` merges into the earlier one. Make the loop (and what
+  belongs with it) a static inline: InitLevelStateStrokePlay's player spawn
+  loop after `playerCount = 0` (103 -> 57, equivalent),
+  ResetThrowResultBoardLayout's slot layout after the fade-alpha zeros
+  (209 -> 0). Then fix the inline's declaration order (`i` before `slot`
+  there). TickTargetIdle's box test as an inline matched the same day.
 - **Two loop increments in the other order** (a pointer `addi` against the
   counter's `addi 1`): ResolveActorSweepCollision, FindSteppableNodeAhead,
   AdvanceStrokePlayTurn, DrawVsArenaPlayerRows. The order is the
