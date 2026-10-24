@@ -28,7 +28,7 @@ static inline u8 *BlobOffset(u8 *base, u32 offset) {
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 98.01% (fuzzy) 72 (objcmp) 72 (rawdiff) equivalent
+ * @note Match: 98.24% (fuzzy) 65 (objcmp) 65 (rawdiff) equivalent
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
@@ -113,6 +113,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u8 *shapeBlobRaw = BlobOffset((u8 *) raw, ch->shapeRecordOffset);
         ShapeTable *shapeTable = scene->shapeTable;
         u8 *shapeBlob = (u8 *) Z_Malloc(size);
+        s32 j;
         u32 *offsetTable = (u32 *) shapeBlob;
         ShapeRecord *shape;
 
@@ -127,7 +128,6 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
                 shape->faceMesh.unk2A = 0;
             } else if ((s32) bindingIndexBias > 0) {
                 ShapePrimitive *prim = &shape->firstPrimitive;
-                s32 j;
 
                 for (j = 0; j < shape->primitiveCount; j++) {
                     prim->textureId = (prim->textureId + bindingIndexBias);
