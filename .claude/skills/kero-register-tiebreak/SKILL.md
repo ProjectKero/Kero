@@ -511,8 +511,10 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   counts as one) and at most 1024 bytes of locals is inlined into later
   callers in the unit (gc2 `CInline_IsSmallFunction`). Moving a loop into a
   helper can push a function under 30, so its caller grows: always
-  rawdiff the whole unit, not just the function (DrawVsArenaPlayerRows
-  into UpdateVsArenaState).
+  rawdiff the whole unit, not just the function. When retail doesn't
+  inline it, wrap the function in `#pragma auto_inline off` /
+  `#pragma auto_inline reset` (DrawVsArenaPlayerRows, which
+  UpdateVsArenaState otherwise inlines).
 - **An inline helper's locals are numbered late.** Locals of an inlined
   function are created at expansion, after the caller's own locals, so
   moving values into a helper changes the colouring order the way no
