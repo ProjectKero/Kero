@@ -425,6 +425,19 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   `static inline` helper. Keep the register-only part in the caller: a body
   made small enough gets auto-inlined into its callers (check that their
   frame sizes stay put). UpdateTrajectoryLandingSearchMovementState 32 -> 19.
+  The same reading works in reverse for a 4-byte local: when retail puts a
+  block's out-parameter (`void *hitOut`) below a later block's scalar, the
+  first block was an inline helper. DispatchActorMovementState went from
+  non-equivalent to equivalent once case 16's ground check and case 33's
+  wall push-out became helpers; TickSalamander 202 -> 189 the same way.
+- **Pool order tells a separate helper from code written in place.** A
+  static helper that MWCC inlines still registers its float constants
+  before the caller's own, so its literal sits early in `.sdata2`. Writing
+  that helper's body into the caller moves the literal behind the caller's
+  constants and shifts every later pool reference (check with
+  `section_by_name(data, '.sdata2')` in `tools/elfutil.py`). If retail's
+  pool has the literal early, keep the helper even when the stack slots
+  suggest otherwise (TickSalamander's HoldRider).
 - **A local's position relative to a large array** can shift the array's
   stack offset even when unrelated. Match the reference source's
   declaration order when one exists.
