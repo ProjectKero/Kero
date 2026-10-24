@@ -1196,6 +1196,14 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   `for`/`while`, an explicit pointer variable and indexed spellings do not
   change the result.
 
+- **An inline's returned shape numbered too early**: DrawScorecardRanking
+  (third GetActorShape), UpdateEndingState (BindBlendedTexture's shapes).
+  The shape is an EFORCELOAD temporary (`{'cse': True}` lists it as
+  "linearization: an inlined function's return"), numbered with the locals,
+  while retail numbers it after codegen temporaries such as the int-to-float
+  `lis 0x4330`. The written-out lookup, a texture-binding inline taking the
+  actor or the shape, and dropping the `entry` local do not change it.
+
 ## Known negative results
 
 - **Hoisting loop invariants** that retail clearly hoists can make a
