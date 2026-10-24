@@ -349,7 +349,6 @@ s32 AreEmitterTasksIdle(void *owner) {
  * actor the same way, and installs PauseEmitterTasks and AreEmitterTasksIdle as the first
  * actor's sub-state callbacks with `value`. Returns the first actor.
  */
-#pragma opt_common_subs off
 Actor *SpawnSmushyEmitter(Actor *owner, f32 value) {
     f32 zero = 0.0f;
     Actor *actor = SpawnPositionedEmitter(owner, zero, 1.0f, 0.0f);
@@ -365,7 +364,6 @@ Actor *SpawnSmushyEmitter(Actor *owner, f32 value) {
     StartFollowLimitTimer(actor, value, PauseEmitterTasks, AreEmitterTasksIdle);
     return actor;
 }
-#pragma opt_common_subs reset
 
 /**
  * @note Address: 0x80041B28

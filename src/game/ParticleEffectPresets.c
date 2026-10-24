@@ -352,10 +352,8 @@ s32 TickOutwardScatterPreset(void *task, f32 dt) {
  * moves the position fields +0x1C and +0x24 (and drops +0x20 by 5), but
  * sets the velocity +0x28, +0x30 to the opposite direction. The owner's
  * effect then adds the record (AddPerpendicularXZ with the position and velocity,
- * SetSplashParticleFade with scale 1). Retail loads 0.2 afresh at each use, hence no
- * common subexpression elimination.
+ * SetSplashParticleFade with scale 1).
  */
-#pragma opt_common_subs off
 void InitInwardScatterPreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
@@ -386,7 +384,6 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
     AddPerpendicularXZ(*effect, &record->pos, &record->velocity);
     SetSplashParticleFade(*effect, record, 1.0f);
 }
-#pragma opt_common_subs reset
 
 /**
  * @note Address: 0x80089390
@@ -421,11 +418,9 @@ void ConfigureInwardScatterEffect(void *task) {
  *
  * The tick of the effect task whose particles InitInwardScatterPreset sets up.
  */
-#pragma opt_common_subs off
 s32 TickInwardScatterPreset(void *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitInwardScatterPreset);
 }
-#pragma opt_common_subs reset
 
 #pragma dont_inline on
 /**

@@ -16,8 +16,6 @@
 
 ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (ExtraDrawFn) DrawShapePrimitiveIndexed};
 
-#pragma opt_common_subs off
-
 /**
  * @note Address: 0x800AAFC0
  * @note Size: 0x258
@@ -97,12 +95,6 @@ void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertexBuffer)
     }
 }
 
-#pragma opt_common_subs reset
-
-/* Retail recomputes every repeated subexpression here: this code was
- * built without CSE. */
-#pragma opt_common_subs off
-
 /**
  * @note Address: 0x800AAF18
  * @note Size: 0xA8
@@ -127,8 +119,6 @@ void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
     BindTexture(prim->textureId);
     DrawIndexedTriangles(node, item, vertices);
 }
-
-#pragma opt_common_subs reset
 
 /* Retail recomputes every repeated subexpression (GX_VA_TEX0 + i, the
  * stream-table index) at each use: this code was built without CSE. */

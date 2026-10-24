@@ -221,11 +221,8 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
  * and its values cleared. Otherwise it derives a wobble from the running
  * time, a pulse from the timer (a cosine, scaled and offset) and stretches
  * the shell's scale along `direction` by the pulse, then puts both actors
- * on the frog if there is one. Retail
- * loads the shared constant afresh at each use, hence no common
- * subexpression elimination.
+ * on the frog if there is one.
  */
-#pragma opt_common_subs off
 void TickElectricBall(Scene *scene, Actor *actor) {
     ElectricBallExtraData *extra = (ElectricBallExtraData *) actor->extraData;
     Actor *player;
@@ -262,7 +259,6 @@ void TickElectricBall(Scene *scene, Actor *actor) {
         break;
     }
 }
-#pragma opt_common_subs reset
 
 /**
  * @note Address: 0x800566CC
