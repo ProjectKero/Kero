@@ -1537,7 +1537,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 backToAim:
                     view = ActivateSceneView(scene, 0);
                     OrbitSceneViewCamera(view, &level->aimDir, 0);
-                    memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
+                    memcpy(&scene->views[2], view, sizeof(SceneView));
                     SlideShotHud(&level->shot, 1);
                     lv->flags |= 0x80000000;
                 } else {
@@ -1548,7 +1548,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             if (view == &scene->views[0] && (dx != 0 || dy != 0)) {
-                memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
+                memcpy(&scene->views[2], view, sizeof(SceneView));
                 view = ActivateSceneView(scene, 2);
                 StartArcChaseCamera(view, &level->sweep, 0);
                 SetArcChaseGoals(view, &level->sweep);

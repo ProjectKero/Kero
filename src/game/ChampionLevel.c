@@ -1397,7 +1397,7 @@ static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
  * offset casts, like every other sibling in this cluster.
  */
 s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    void *scene = g_scene;
+    Scene *scene = g_scene;
     SceneView *marker;
     PlayerState *rec = &level->playerStates[level->activePlayer];
     f32 tiltX, tiltY;
@@ -1449,7 +1449,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         return -1;
     }
 
-    marker = ((Scene *) scene)->activeView;
+    marker = scene->activeView;
 
     if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & 0x1000)) {
         PlayUISound(0x180);
@@ -1460,14 +1460,14 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         u32 mask = RemapAimButtons(level, pad->trg);
 
         if (mask & 0x200) {
-            if (marker != &((Scene *) scene)->views[1]) {
+            if (marker != &scene->views[1]) {
                 SlideShotHud(&level->shot, 0);
                 return 0;
             }
             goto reset_marker;
         } else if (mask & 0x800) {
-            if (marker != &((Scene *) scene)->views[1]) {
-                if (marker == &((Scene *) scene)->views[0]) {
+            if (marker != &scene->views[1]) {
+                if (marker == &scene->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
                     StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
                 }
@@ -1479,11 +1479,11 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 goto reset_marker;
             }
         } else if (mask & 0x100) {
-            if (marker != &((Scene *) scene)->views[0]) {
+            if (marker != &scene->views[0]) {
             reset_marker : {
                 marker = ActivateSceneView(scene, 0);
                 OrbitSceneViewCamera(marker, &level->aimDir, FALSE);
-                memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
+                memcpy(&scene->views[2], marker, sizeof(SceneView));
                 SlideShotHud(&level->shot, 1);
                 level->flags |= 0x80000000;
             }
@@ -1508,8 +1508,8 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         tiltY = pad->prevSubstickY;
     }
 
-    if ((marker == &((Scene *) scene)->views[0]) && ((tiltX) || (tiltY))) {
-        memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
+    if ((marker == &scene->views[0]) && ((tiltX) || (tiltY))) {
+        memcpy(&scene->views[2], marker, sizeof(SceneView));
         marker = ActivateSceneView(scene, 2);
         StartArcChaseCamera(marker, &level->sweep, 0);
         SetArcChaseGoals(marker, &level->sweep);
