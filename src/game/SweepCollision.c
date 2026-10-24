@@ -1229,7 +1229,18 @@ static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
  * the bottom and top.
  *
  * NonMatching: the edge projection keeps delta.x in a register where retail
- * reloads it, and the floating-point registers are numbered differently.
+ * reloads it (one instruction), and the floating-point registers are
+ * numbered differently. delta lives on the stack (SubVecXZ's asm stores it,
+ * ComputeXZInverseDistance takes its address). delta.x, at offset 0, is read
+ * as the variable itself: MWCC substitutes that read for LengthSqXZ's x and
+ * CSE reuses it in `t`. delta.z is a load through an address held in
+ * LengthSqXZ's z parameter, and retail keeps it too. A call or pointer store
+ * before `t` reloads both; `delta.x = delta.x;` reloads only x but leaves a
+ * store. Tried without effect: LengthSqXZ bodies (in place, `return` forms,
+ * swapped or extra parameters), the length written out or through pointer
+ * helpers (loses the fmadds), projection operand/term orders and helpers
+ * taking &delta, every order of the four locals, the assignment inside the
+ * condition, and restructured branches.
  */
 s32 TestSphereVsOrientedBoxNode(Actor *node, Vec *corners) {
     ShapeRecord *shape = GetActorShape(node);
