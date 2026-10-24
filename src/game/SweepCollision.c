@@ -2652,10 +2652,16 @@ static inline f32 GetSweepThreshold(SweepQueryContext *ctx) {
     return ctx->threshold;
 }
 
+/* How far to push a point that is `depth` past a cap plane back out: twice
+ * the depth, the other way. */
+static inline f32 CapPushOut(f32 depth) {
+    return kSweepTwo * -depth;
+}
+
 /**
  * @note Address: 0x800B3768
  * @note Size: 0x4DC
- * @note Match: 99.63% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
+ * @note Match: 99.68% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  *
  * The capsule kind of PushSweepEndOutOfNode: a vertical cylinder with flat
  * caps at the node's local extentMax.y and extentMin.y, its radius from the
@@ -2710,7 +2716,7 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
         plane.normal.z = kSegmentIntersectZero;
         plane.d = -node->extentMax.y;
         if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.x, hit.z) < reachSq) {
-            capPush = kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1]));
+            capPush = CapPushOut(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1]));
             ScaleVec(&ctx->delta, &plane.normal, capPush);
             return 1;
         }
@@ -2719,7 +2725,7 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
         plane.normal.z = kSegmentIntersectZero;
         plane.d = node->extentMin.y;
         if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.x, hit.z) < reachSq) {
-            capPush = kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1]));
+            capPush = CapPushOut(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1]));
             ScaleVec(&ctx->delta, &plane.normal, capPush);
             return 1;
         }
