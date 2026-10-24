@@ -125,8 +125,6 @@ static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
     }
 }
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /* Looks `reach` ahead of `actor` along its aim for a scrolling surface and, if
  * the ground there is one, puts in `velocity` how fast it carries that
  * point, in the world. */
@@ -189,8 +187,6 @@ static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKin
         tex->items->unk8 = (owner->color + obj->unkE0);
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
 /* Whether the course launches swings at the steeper angle. */
 static inline BOOL IsSteepSwingCourse(void) {
@@ -426,8 +422,6 @@ static inline void SeekTrackCursorToActorHeight(Actor *actor, RenderSlotExtraDat
     track->pathCursor = idx;
 }
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x800224DC
  * @note Size: 0x23C
@@ -1035,7 +1029,6 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 
     return 0;
 }
-#pragma dont_inline on
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
@@ -1192,7 +1185,6 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
 
     ProbeForWall(actor, obj);
 }
-#pragma dont_inline reset
 
 /**
  * @note Address: 0x80020134
@@ -1331,7 +1323,6 @@ steered:
 
     UpdateTrajectoryFallbackSearchMovementState(actor, obj, dt);
 }
-#pragma dont_inline on
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
@@ -1393,7 +1384,6 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
 
     ProbeForWall(actor, extra);
 }
-#pragma dont_inline reset
 
 /* AdvanceTrackCursor for callers that do not need to know whether the
  * cursor had already run off the end. */
@@ -2655,7 +2645,6 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
                             f32 angle;
                             MotionSweep *marker;
 
-
                             if (counter > 4U) {
                                 g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
                                 g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
@@ -3838,7 +3827,6 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
         }
     }
 }
-#pragma dont_inline on
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
@@ -3898,7 +3886,6 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 
     ProbeForWall(actor, obj);
 }
-#pragma dont_inline reset
 
 static inline void *GetExtraData(Actor *actor) {
     return actor->extraData;
@@ -4474,8 +4461,6 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
 
     ProbeForWall(actor, obj);
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
 static inline Actor *GetItemIcon(void) {
     return g_levelData->itemIcon;

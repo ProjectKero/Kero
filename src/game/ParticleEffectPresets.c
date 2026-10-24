@@ -422,7 +422,6 @@ s32 TickInwardScatterPreset(void *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitInwardScatterPreset);
 }
 
-#pragma dont_inline on
 /**
  * @note Address: 0x80088F08
  * @note Size: 0x160
@@ -485,7 +484,6 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
     record->velocity.y = 0.0f;
     record->velocity.z = -turnedZ * speed;
 }
-#pragma dont_inline reset
 
 /**
  * @note Address: 0x80088ED8

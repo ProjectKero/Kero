@@ -96,19 +96,15 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 
-
 #define WORLD_HUB_PLANET_SLOT 5
 #define WORLD_HUB_WORLD_COUNT 5
 #include "game/TextLinePair.h"
 #include "game/GetSoundMode.h"
 #include "game/ActorShape.h"
 
-
 SelectScreenState g_selectScreenState;
 
-
 extern u8 g_fuvConflicts[][4];
-
 
 Vec g_worldHubCameraRestPos = {0.0f, 1.2f, -4.5f};
 
@@ -191,14 +187,6 @@ u32 g_worldHubUnusedRects[21] = {
     0x00000000,
 };
 
- /* -1.0 */
-
-#pragma force_active on
-
-#pragma force_active reset
-
-#pragma inline_depth(5)
-
 /* Scales carousel planet `world` up by its selection highlight. */
 static inline void GrowPlanet(WorldHubState *state, s32 world) {
     Actor *planet = g_actorTable[WORLD_HUB_PLANET_SLOT + world];
@@ -211,24 +199,12 @@ static inline void GrowPlanet(WorldHubState *state, s32 world) {
     planet->scale.x = scale;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /* Shows the current world's name in the cursor widget. */
 static inline void ShowWorldName(WorldHubState *state) {
     SetWidgetRecordText(state->cursorWidget, g_selectionDescriptions[GetLanguage()][state->currentWorldIndex]);
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 static Actor *FindPointedModel(Actor *player);
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /* Pad 0 connected, phase 0 and the pause menu up. UpdateWorldHubState
  * only asks while the pause menu is down, so there it is always FALSE. */
@@ -241,10 +217,6 @@ static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
     }
     return state->paused;
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /* Draws the eight digit glyphs of phase 8's panel, 42 pixels apart;
  * glyph 0 is a blank. */
@@ -260,10 +232,6 @@ static inline void DrawDigitGlyphs(WorldHubState *state) {
         }
     }
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /* Applies the save slot's pending unlocks (ids from 0x33, until a 0): ids
  * from 0x55 mark a hint seen and, the first time, set that key's progress;
@@ -298,10 +266,6 @@ static inline void ApplyPendingUnlocks(WorldHubState *state) {
     }
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x80047698
  * @note Size: 0x4
@@ -311,10 +275,6 @@ static inline void ApplyPendingUnlocks(WorldHubState *state) {
  */
 void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
  /* -4.5 */
 
@@ -528,10 +488,6 @@ void InitWorldHubState(void) {
     g_frameTimeNeedsReset = 1;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x80046F3C
  * @note Size: 0xD4
@@ -570,10 +526,6 @@ void ExitWorldHubState(void) {
     Z_Free(g_selectScreenState.courseSelect);
     g_selectScreenState.courseSelect = NULL;
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /**
  * @note Address: 0x80046A8C
@@ -730,10 +682,6 @@ void UpdateWorldHubState(s32 elapsedFrames) {
     }
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x800467F4
  * @note Size: 0x298
@@ -839,10 +787,6 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
     SteerActorWithStick((Actor *) player->actor, stickX, stickY, view);
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /* The posed hub model's idle cycle: it waits out its threshold, plays a
  * random pose 6-9, and once that ends waits a new random 10-20 seconds. */
 static inline void StepPosedModelIdle(WorldHubState *state, f32 dt) {
@@ -942,10 +886,6 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x800463D4
  * @note Size: 0x114
@@ -992,10 +932,6 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /**
  * @note Address: 0x800462B0
@@ -1061,10 +997,6 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /**
  * @note Address: 0x80046140
@@ -1141,10 +1073,6 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
     return -1;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x80045F50
  * @note Size: 0x1F0
@@ -1199,10 +1127,6 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
         obj->flags |= FUV_OBJECT_HIDDEN;
     }
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
  /* fade target constant, real value TBD - passed to InitFadeState */
 
@@ -1291,10 +1215,6 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
     return -1;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x80045D9C
  * @note Size: 0x7C
@@ -1336,10 +1256,6 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
     g_selectScreenState.courseSelect->phase = 4;
     g_selectScreenState.courseSelect->phaseStep = 0;
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /* Still-unclaimed neighbors - real arities confirmed via this file's own
  * call sites only; none independently decompiled yet. */
@@ -1472,10 +1388,6 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     return newPhase;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x8004588C
  * @note Size: 0x130
@@ -1512,10 +1424,6 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
     planet->rot[2].z = cosAngle;
     CrossVec(&planet->rot[1], &planet->rot[2], &planet->rot[0]);
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /**
  * @note Address: 0x800451D4
@@ -1647,10 +1555,6 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x800451CC
  * @note Size: 0x8
@@ -1661,10 +1565,6 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
 s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /**
  * @note Address: 0x80044F3C
@@ -1726,10 +1626,6 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
     g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
     return -1;
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /**
  * @note Address: 0x80044B74
@@ -1822,10 +1718,6 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x8004484C
  * @note Size: 0x328
@@ -1898,10 +1790,6 @@ void DrawWorldHubCourseList(WorldHubState *state) {
     FlushChannelState();
     DrawQuad(&g_worldHubCourseListPromptRect, 100);
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /**
  * @note Address: 0x8004443C
@@ -2014,10 +1902,6 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
 
     ActivateSceneView(scene, 0);
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /* Activates scene view slot 1; SetupWorldHubScene reaches it through an inline. */
 static inline SceneView *ActivateSceneViewSlot1(Scene *scene) {
@@ -2146,10 +2030,6 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     }
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x80043EB4
  * @note Size: 0xE8
@@ -2182,10 +2062,6 @@ s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /**
  * @note Address: 0x80043D68
@@ -2230,10 +2106,6 @@ void PlayWorldHubMovie(s32 movieIndex) {
     }
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x80043D4C
  * @note Size: 0x1C
@@ -2250,8 +2122,6 @@ void *GetWorldHubPlayer(void) {
     }
     return NULL;
 }
-
-#pragma inline_depth reset
 
 /**
  * @note Address: 0x80043A74

@@ -19,7 +19,6 @@
 #include "game/PsVec.h"
 #include "game/SplatVec.h"
 
-#pragma inline_depth(5)
 /**
  * @note Address: 0x8012C2B0
  * @note Size: 0xE0
@@ -49,9 +48,7 @@ void SwitchAnimChannel(Actor *actor, s32 animIndex) {
         slot->prevRootPos = slot->rootPos;
     }
 }
-#pragma inline_depth reset
 
-#pragma inline_depth(5)
 /**
  * @note Address: 0x8012C180
  * @note Size: 0x130
@@ -68,9 +65,7 @@ void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time) {
     EvaluateAnimChannel(slot->skeleton, slot->animIndex & 0x7FFF, slot->animTime);
     slot->rootPos = *(Vec *) slot->skeleton->root->mtx[3];
 }
-#pragma inline_depth reset
 
-#pragma inline_depth(5)
 /**
  * @note Address: 0x8012BF64
  * @note Size: 0x21C
@@ -110,9 +105,7 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
         MulVec(&slot->rootDelta, &actor->scale, &slot->rootDelta);
     }
 }
-#pragma inline_depth reset
 
-#pragma inline_depth(5)
 /**
  * @note Address: 0x8012BDC0
  * @note Size: 0x1A4
@@ -169,7 +162,6 @@ void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
     }
     slot->vertexCursor = slot->vertexBuffer;
 }
-#pragma inline_depth reset
 
 /**
  * @note Address: 0x8012BAD4

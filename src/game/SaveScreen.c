@@ -56,7 +56,6 @@
  * (1.0f/0.1f) for an unrelated purpose there; these are generic reused pool constants, not
  * given use-specific names. */
 
-
 extern void *g_saveFileComments[6]; /* real .data object, size 0x18 = 6 pointers - a per-language table indexed by
                                 * GetLanguage()'s return value, same convention as the already-confirmed
                                 * g_saveMessageTexts[6] (UpdateSaveScreenState's own extern comment). */
@@ -73,25 +72,20 @@ extern void *g_saveFileComments[6]; /* real .data object, size 0x18 = 6 pointers
  * src/game/sweep_data/sweep_data_8016F3C0.c for the raw table
  * definition. */
 
-
 typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 
 /* The signature is the 4-register shape (entry/srcPtr/size/flags) - see
  * FlushTextureCacheEntry's own comment and
  * FrontEndEntry's identical local shadow. */
 
-
 /* The save screen's fades: in from black on entry and out to black on exit.
  * File-scope constants: retail pools them ahead of the unit's strings, in
  * this order. */
 const Color4f kSaveScreenFadeInColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
 
-
 const Color4f kSaveScreenFadeInColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
-
 const Color4f kSaveScreenFadeColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
-
 
 const Color4f kSaveScreenFadeColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
@@ -1030,8 +1024,6 @@ TexturedRect g_saveCrawlRects[13] = {
     { 46, 340, 418, 438, 14720, 11008, 14976, 11178 },
 };
 
-#pragma inline_depth(5)
-
 /* Loads the texture catalogue at `path` into `ctx->textures` (one entry per
  * sub-asset) and keeps the loaded blob in `ctx->dvdAssetList`. Same body as
  * SaveSlotSelect's out-of-line LoadSaveSlotSelectTextureAssets. */
@@ -1170,10 +1162,6 @@ void InitSaveScreenState(void) {
     g_frameTimeNeedsReset = 1;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x8009F5CC
  * @note Size: 0x9C
@@ -1207,10 +1195,6 @@ void ExitSaveScreenState(void) {
     Z_Free(g_saveSlotSelectState);
     g_saveSlotSelectState = NULL;
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /* Real .data object, size 0x80 (32 pointers) - see GetWorldHubPlayer's
  * own extern comment for the real definition (game/sweep_data/sweep_data_80167448.c's
@@ -1371,10 +1355,6 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
     }
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /* Real 2-arg signature confirmed via this call site (called with (0,
  * 0)); not yet independently landed. */
 /* Real 1-arg signature confirmed via this call site (called with the
@@ -1504,10 +1484,6 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
     return -1;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /* Real 1-arg signature confirmed via this call site (called once per
  * elapsed-frame loop iteration with just `state`, return value unused) -
  * not yet independently landed; size 0x2C4 suggests real per-frame movie
@@ -1568,10 +1544,6 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
     return -1;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x8009EE6C
  * @note Size: 0xDC
@@ -1624,10 +1596,6 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
     return nextState;
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /* SubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was
  * fn_800AF078/fn_800AE764 - see include/game/CardWorkerState.h for the
@@ -1687,10 +1655,6 @@ s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     return result;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x8009EC90
  * @note Size: 0xF8
@@ -1746,10 +1710,6 @@ s32 UpdateSaveCardMountPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x8009EBB4
  * @note Size: 0xDC
@@ -1801,10 +1761,6 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         return -1;
     }
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /**
  * @note Address: 0x8009E96C
@@ -1920,10 +1876,6 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
     }
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x8009E868
  * @note Size: 0x104
@@ -1992,10 +1944,6 @@ s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     return result;
 }
 
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
-
 /**
  * @note Address: 0x8009E6C8
  * @note Size: 0x1A0
@@ -2035,10 +1983,6 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
     memcpy((u8 *) &state->cardFile + offsetof(SaveCardFile, bannerIcons), g_saveBannerIcons, sizeof(state->cardFile.bannerIcons));
     memcpy(state->cardFile.saveData, &g_saveDataBuffer, sizeof(SaveDataBuffer));
 }
-
-#pragma inline_depth reset
-
-#pragma inline_depth(5)
 
 /**
  * @note Address: 0x8009E46C
@@ -2100,8 +2044,6 @@ s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         return -1;
     }
 }
-
-#pragma inline_depth reset
 
 /**
  * @note Address: 0x8009E2E8
