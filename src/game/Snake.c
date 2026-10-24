@@ -187,10 +187,33 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     StartKeroFiberAt(g_scene->vm, state->eventIndex, actor, (void *) 1);
 }
 
+/* Turns `turned` flat to face away from the camera of `scene`'s view. */
+static inline void FaceAwayFromCamera(Scene *scene, Actor *turned) {
+    f32 fz = -scene->activeView->camera.forward.z;
+    f32 fx = -scene->activeView->camera.forward.x;
+    f32 fLenSq = fz * fz + fx * fx;
+
+    if (!(fLenSq < 0.0001f)) {
+        f32 inv = FastInvSqrt(fLenSq);
+
+        fz *= inv;
+        fx *= inv;
+        turned->rot[0].x = fz;
+        turned->rot[0].y = 0.0f;
+        turned->rot[0].z = -fx;
+        turned->rot[1].x = 0.0f;
+        turned->rot[1].y = 1.0f;
+        turned->rot[1].z = 0.0f;
+        turned->rot[2].x = fx;
+        turned->rot[2].y = 0.0f;
+        turned->rot[2].z = fz;
+    }
+}
+
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 99.31% (fuzzy) 31 (objcmp) 31 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Sub-state 12 of ACTOR_CODE_SNAKE, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by
@@ -204,10 +227,6 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
  *
  * The random draw subtracts targetX in its own statement, which gives
  * retail's schedule.
- *
- * NonMatching: only the camera-facing turn's float registers
- * and the `turned`/coefficient pointers (r3/r4) are numbered differently.
- * Reordering its declarations and the normalization did not change them.
  */
 void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     f32 targetX;
@@ -229,28 +248,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     if (MTRandomFloat() < 0.7f) {
         state->state = 13;
         FindNearestNodeAndStoreResult(g_scene->octree, &target->pos, &target->pos.y);
-        {
-            Actor *turned = state->target;
-            f32 fz = -scene->activeView->camera.forward.z;
-            f32 fx = -scene->activeView->camera.forward.x;
-            f32 fLenSq = (fz * fz) + (fx * (-scene->activeView->camera.forward.x));
-
-            if (!(fLenSq < 0.0001f)) {
-                f32 inv = FastInvSqrt(fLenSq);
-
-                fz *= inv;
-                fx *= inv;
-                turned->rot[0].x = fz;
-                turned->rot[0].y = 0.0f;
-                turned->rot[0].z = -fx;
-                turned->rot[1].x = 0.0f;
-                turned->rot[1].y = 1.0f;
-                turned->rot[1].z = 0.0f;
-                turned->rot[2].x = fx;
-                turned->rot[2].y = 0.0f;
-                turned->rot[2].z = fz;
-            }
-        }
+        FaceAwayFromCamera(scene, state->target);
         target->flags &= ~ACTOR_FLAG_HIDDEN;
         targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
         SwitchAnimChannel(target, 1);
