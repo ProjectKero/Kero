@@ -363,7 +363,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
 /**
  * @note Address: 0x80040FEC
  * @note Size: 0x624
- * @note Match: 99.24% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.33% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Launches the arc as FindProjectileGroundHits does (heading tipped up by
  * `angle`, `speed`, gravity and the sideways acceleration), plus the extra
@@ -377,19 +377,20 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
  * between the step's ends that is level with the ground under its start
  * (LerpVec3 by the two heights above and below it).
  *
- * NonMatching: register numbering. Retail reads sweep->path afresh in the
- * crossing loop and keeps a copy of the plane in a saved register, where this
- * keeps a copy of the path; the leaf and the delta pointer swap r24/r26. A
- * plane alias instead of the path alias gives 191, both together 13 in every
- * declaration order. What retail's block does: it copies the plane
- * (`mr r25, r28`, the address computed before the loop) before testing
- * sweep->path, and its `crossed` and `j` zeros are two `li`s. The second
- * rules out an inline helper for the loop: the backend's value numbering
- * merges an inline's two zero `li`s into `li` + `mr`. A plain copy of
- * `plane` is coalesced away unless one side is redefined, so the copy's
- * source is still unknown. Without the path alias and with `plane = ...`
- * moved into the loop the count is right (90) but the address is no longer
- * hoisted.
+ * NonMatching: one copy. Retail copies `plane` into a register of its own
+ * (`mr r25, r28`) before it tests sweep->path, passes that copy to
+ * SegmentHitsPlane, and reads sweep->path afresh for each GetIndexedElement.
+ * This keeps a copy of the path instead. With `d` and `path` declared at the
+ * top between `plane` and `leaf`, every register matches retail's
+ * (block-scoped, the leaf and the delta pointer swapped r24/r26). What is
+ * known about retail's copy: a same-typed copy of `plane`, whatever its
+ * position or qualifiers, is removed by the optimizer's first copy
+ * propagation, which runs before loop depths are known; so is an inline
+ * helper's parameter. Only a copy whose right side is not a bare variable
+ * survives, e.g. a round trip through `u32`, and that one needs its
+ * conversion temporary numbered before `world`, which no declaration gives.
+ * `&world->cachedPlane` in the loop is not a common subexpression
+ * (a register local plus a constant never is), so it is recomputed.
  */
 s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAccel) {
     Vec vel;
@@ -406,6 +407,8 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     AlignedMtx44 mtx;
     OctreeRoot *world;
     Plane *plane;
+    Vec *d;
+    IndexedElementArray *path;
     OctreeNode *leaf;
     s32 step;
     f32 zero;
@@ -489,10 +492,11 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
                 goto faces;
             }
             if (sweep->path != NULL) {
-                IndexedElementArray *path = sweep->path;
-                Vec *d = &delta;
                 s32 j;
                 s8 crossed = 0;
+
+                path = sweep->path;
+                d = &delta;
 
                 for (j = 0; j < step && j < 4; j++) {
                     Vec *point = GetIndexedElement(path, step - j);
