@@ -210,7 +210,7 @@ one run scores dozens of spellings.
 | `dump.py UNIT FUNC V.py NAME "{views}"` | Any view: `{'schedule': True}` (all blocks plus the allocator's report per vreg), `{'cse': True}` (CSE temporaries, and whether each is assigned in place or where its uses meet), `{'ir': 'LINE'}` / `'all'` (linear IR per CSE pass, plus which propagations removed a local). |
 | `tools/cfg_compare.py UNIT FUNC` (or `--list FILE`) | Whether the branch structure differs: compares each branch's target index on both sides. A target that lands elsewhere (not just shifted by one with its branch) is a control-flow difference, often a logic bug. Found LoadResultsDemoArchive's misplaced item load and SimulateProjectileLanding's `continue` that retail writes as `break`. |
 | `cutlim.py UNIT FUNC [LIMIT ...]` | Whether the residual is where code generation cut a basic block: compiles the current source with other cut limits (default 100; `none` never cuts) and rawdiffs each. |
-| `lever_sweep.py FUNC [--source FILE]` | Which of this file's levers close the gap: generates variants (declaration order, split/join, s32/int, chains, `(u32)` indexes, statement swaps, local reuse, inlining a local, named loads, scalar pairs as arrays), beam-searches combinations (keeping steps that score worse first) and writes `handoffs/sweeps/FUNC.md`. `sweep_queue.py` runs a queue of them (the bots' job). It rediscovers AwardRandomBonus's fix from the old source. Review every candidate's semantics before landing. |
+| `lever_sweep.py FUNC [--source FILE]` | Which of this file's levers close the gap: generates variants (declaration order, split/join, s32/int, chains, `(u32)` indexes, statement swaps, local reuse, inlining a local, named loads, scalar pairs as arrays or two-field structs, a loop moved into an inline helper, a search loop moved into an inline helper that returns its result), beam-searches combinations (keeping steps that score worse first) and writes `handoffs/sweeps/FUNC.md`. `sweep_queue.py` runs a queue of them (the bots' job). It rediscovers AwardRandomBonus's fix from the old source. Review every candidate's semantics before landing. |
 | `equiv.py WORKTREE V.py NAME SRC FUNC` | The real build of one variant in a scratch worktree: rawdiff and asm_equiv against retail. Run it on the winner before landing. |
 
 `UNIT` is report.json's name (`main/game/Octree`). 1.3.2 runs as a
@@ -428,6 +428,20 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   separately re-check fill-statement order; doing only one can regress.
   Moving an unrelated scalar's computation is a separate lever - don't
   conflate the two.
+- **A pair that wants to be an array is a struct.** When a sweep closes
+  part of a gap by turning two scalars into a two-element array, land a
+  struct instead (a `Vec` for an x/z delta): it gives the same code
+  without inventing an indexable array. TickChomp's dx/dz: `Vec delta`.
+  Arrays and structs are different levers (only an array can be indexed
+  by a variable), so try both.
+- **A value read unset belongs to an inline helper.** When asm_equiv fails
+  because a register comes from function entry (a local the compiler
+  thinks can be read before it is set), retail's register often needs
+  that local numbered after the compiler's temporaries: make the loop
+  that sets it an inline helper returning it (InitFrogLauncher's fifth
+  texture, equivalent). An identity inline on a value (`PassActor`)
+  numbers it the same way; label that one Artificial (TickFrozo,
+  TickBubbleGhost 85 -> 29).
 - **Output-pointer pairs.** `SinCosPoly(&s, &c, a)` callers: retail puts
   cos at the lower stack address, so declare `f32 c, s;` (cos first) and
   keep the call unchanged. Untested candidate:
