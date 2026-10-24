@@ -328,7 +328,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
 /**
  * @note Address: 0x8003D300
  * @note Size: 0x4C4
- * @note Match: 99.07% (fuzzy) 167 (objcmp) 167 (rawdiff)
+ * @note Match: 100%
  *
  * The task callback of a RibbonPool. Every live ribbon ages by `dt` (a ribbon
  * past its lifetime is freed), grows by its length and width rates and has its
@@ -340,6 +340,10 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
  * colors, width and length to their end values over the lifetime, the
  * emitter's position as its origin and a direction in the xy plane. Always
  * returns 0.
+ *
+ * The spawn loop walks its own pointer, declared just before `p`, and `live`
+ * is cleared in the first loop's header; with `p` reused, retail's copy of
+ * the particle base is lost and both loops' registers move.
  */
 s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
     Actor *bounds = pool->bounds;
@@ -347,14 +351,14 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
     s32 spawn;
     s32 live;
     s32 i;
+    RibbonParticle *slot;
     RibbonParticle *p;
     s32 j;
     f32 owed;
     f32 age;
 
-    live = 0;
     p = particles;
-    for (i = 0; i < pool->count; i++, p++) {
+    for (i = 0, live = 0; i < pool->count; i++, p++) {
         if (p->age < 0.0f) {
             continue;
         }
@@ -408,8 +412,8 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
         spawn = 0;
     }
 
-    p = particles;
-    for (j = 0; spawn > 0 && j < pool->count; j++, p++) {
+    slot = particles;
+    for (j = 0; spawn > 0 && j < pool->count; j++, slot++) {
         f32 invLife;
         f32 azimuth;
         f32 elevationSin;
@@ -417,34 +421,34 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
         f32 azimuthSin;
         f32 azimuthCos;
 
-        if (p->age >= 0.0f) {
+        if (slot->age >= 0.0f) {
             continue;
         }
-        p->age = 0.0f;
-        p->lifetime = RandomSpreadClamped(pool->life, pool->lifeSpread, 0.01f, 30.0f);
-        invLife = 1.0f / p->lifetime;
-        p->tailColor[0] = RandomSpreadClamped(pool->color[0][0], pool->color[2][0], 0.0f, 1.0f);
-        p->tailColor[1] = RandomSpreadClamped(pool->color[0][1], pool->color[2][1], 0.0f, 1.0f);
-        p->tailColor[2] = RandomSpreadClamped(pool->color[0][2], pool->color[2][2], 0.0f, 1.0f);
-        p->tailColor[3] = RandomSpreadClamped(pool->color[0][3], pool->color[2][3], 0.0f, 1.0f);
-        SubScaleFloat4(p->tailColorStep, pool->color[4], p->tailColor, invLife);
-        p->headColor[0] = RandomSpreadClamped(pool->color[1][0], pool->color[3][0], 0.0f, 1.0f);
-        p->headColor[1] = RandomSpreadClamped(pool->color[1][1], pool->color[3][1], 0.0f, 1.0f);
-        p->headColor[2] = RandomSpreadClamped(pool->color[1][2], pool->color[3][2], 0.0f, 1.0f);
-        p->headColor[3] = RandomSpreadClamped(pool->color[1][3], pool->color[3][3], 0.0f, 1.0f);
-        SubScaleFloat4(p->headColorStep, pool->color[5], p->headColor, invLife);
-        p->width = RandomSpreadClamped(pool->width, pool->widthSpread, 0.001f, 10.0f);
-        p->widthRate = invLife * (pool->widthEnd - p->width);
-        p->length = RandomSpreadClamped(pool->length, pool->lengthSpread, 0.0f, 100.0f);
-        p->lengthRate = invLife * (pool->lengthEnd - p->length);
+        slot->age = 0.0f;
+        slot->lifetime = RandomSpreadClamped(pool->life, pool->lifeSpread, 0.01f, 30.0f);
+        invLife = 1.0f / slot->lifetime;
+        slot->tailColor[0] = RandomSpreadClamped(pool->color[0][0], pool->color[2][0], 0.0f, 1.0f);
+        slot->tailColor[1] = RandomSpreadClamped(pool->color[0][1], pool->color[2][1], 0.0f, 1.0f);
+        slot->tailColor[2] = RandomSpreadClamped(pool->color[0][2], pool->color[2][2], 0.0f, 1.0f);
+        slot->tailColor[3] = RandomSpreadClamped(pool->color[0][3], pool->color[2][3], 0.0f, 1.0f);
+        SubScaleFloat4(slot->tailColorStep, pool->color[4], slot->tailColor, invLife);
+        slot->headColor[0] = RandomSpreadClamped(pool->color[1][0], pool->color[3][0], 0.0f, 1.0f);
+        slot->headColor[1] = RandomSpreadClamped(pool->color[1][1], pool->color[3][1], 0.0f, 1.0f);
+        slot->headColor[2] = RandomSpreadClamped(pool->color[1][2], pool->color[3][2], 0.0f, 1.0f);
+        slot->headColor[3] = RandomSpreadClamped(pool->color[1][3], pool->color[3][3], 0.0f, 1.0f);
+        SubScaleFloat4(slot->headColorStep, pool->color[5], slot->headColor, invLife);
+        slot->width = RandomSpreadClamped(pool->width, pool->widthSpread, 0.001f, 10.0f);
+        slot->widthRate = invLife * (pool->widthEnd - slot->width);
+        slot->length = RandomSpreadClamped(pool->length, pool->lengthSpread, 0.0f, 100.0f);
+        slot->lengthRate = invLife * (pool->lengthEnd - slot->length);
         azimuth = 2.0f * (3.1415927f * MTRandomFloat());
         SinCosPoly(&elevationSin, &elevationCos, 3.1415927f * MTRandomFloat());
         SinCosPoly(&azimuthSin, &azimuthCos, azimuth);
-        p->velocity.x = elevationSin * azimuthSin;
-        p->velocity.y = elevationCos;
-        p->velocity.z = 0.0f;
-        p->origin = pool->pos;
-        p->t = RandomSpreadClamped(pool->t, pool->tSpread, 0.0f, 100.0f);
+        slot->velocity.x = elevationSin * azimuthSin;
+        slot->velocity.y = elevationCos;
+        slot->velocity.z = 0.0f;
+        slot->origin = pool->pos;
+        slot->t = RandomSpreadClamped(pool->t, pool->tSpread, 0.0f, 100.0f);
         spawn--;
         pool->liveCount++;
     }
