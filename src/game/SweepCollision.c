@@ -1583,7 +1583,7 @@ static inline Actor *ListNodeActor(void *node) {
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 98.53% (fuzzy) 68 (objcmp) 68 (rawdiff)
+ * @note Match: 98.95% (fuzzy) 46 (objcmp) 46 (rawdiff)
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
  * octree ONCE for every node overlapping `actor`'s own AABB (`actor`'s position
@@ -1748,6 +1748,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
             vertices = shape->faceMesh.vertices;
             faceNormal = vertices + shape->faceMesh.vertexCount;
             face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
+                faceNormal = vertices + shape->faceMesh.vertexCount;
             anyFaceHit = 0;
 
             /* retail re-reads `faceMesh.faceCount` fresh from memory
