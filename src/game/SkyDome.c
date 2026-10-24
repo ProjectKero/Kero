@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-#include <stddef.h>
 #include <string.h>
 #include <float.h>
 
@@ -40,6 +39,21 @@ static inline void SetSkyDomeVertex(SkyDomeVertex *vtx, Vec *pos, f32 s, f32 t) 
     StoreTexCoord(t, &vtx->texCoord[1]);
 }
 
+/* Clears the texture cache entries of the dome's texture slots. */
+static inline void ReleaseSkyDomeTexSlots(SkyDome *dome) {
+    void *base = g_renderState.texBindingCache;
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        s32 slot = dome->texCacheSlots[i];
+
+        if (slot >= 0) {
+            s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
+            *entry = -1;
+        }
+    }
+}
+
 /**
  * @note Address: 0x8013B24C
  * @note Size: 0x1C4
@@ -50,9 +64,6 @@ static inline void SetSkyDomeVertex(SkyDomeVertex *vtx, Vec *pos, f32 s, f32 t) 
  * object, but retail has them. Returns NULL if the allocation fails.
  */
 SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unused, f32 centerY, f32 skirtY, f32 topAngle) {
-    s32 i;
-    void *base;
-    u8 *p;
     SkyDome *dome = Z_Malloc(sizeof(SkyDome));
 
     if (dome != NULL) {
@@ -87,15 +98,7 @@ SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unused, f32 cent
         dome->texCacheSlots[3] = -1;
         dome->texCacheSlots[4] = -1;
 
-        base = g_renderState.texBindingCache;
-        p = (u8 *) dome;
-        for (i = 0; i < 5; i++, p += 4) {
-            s32 slot = *(s32 *) (p + offsetof(SkyDome, texCacheSlots));
-            if (slot >= 0) {
-                s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
-                *entry = -1;
-            }
-        }
+        ReleaseSkyDomeTexSlots(dome);
 
         dome->pos.x = 0.0f;
         dome->pos.y = 0.0f;
@@ -123,14 +126,8 @@ SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unused, f32 cent
  *
  * Re-initializes an existing dome with a new shape: CreateSkyDome's body,
  * including its dead buffer frees and slot scan, without the allocation.
- * Declaring `i` before `base` and `p`, as in ReleaseSkyDome, gives
- * retail's register assignment.
  */
 void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unused, f32 centerY, f32 skirtY, f32 topAngle) {
-    s32 i;
-    void *base;
-    u8 *p;
-
     if (dome->vertices != NULL) {
         Z_Free(dome->vertices);
         dome->vertices = NULL;
@@ -160,15 +157,7 @@ void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unused
     dome->texCacheSlots[3] = -1;
     dome->texCacheSlots[4] = -1;
 
-    base = g_renderState.texBindingCache;
-    p = (u8 *) dome;
-    for (i = 0; i < 5; i++, p += 4) {
-        s32 slot = *(s32 *) (p + offsetof(SkyDome, texCacheSlots));
-        if (slot >= 0) {
-            s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
-            *entry = -1;
-        }
-    }
+    ReleaseSkyDomeTexSlots(dome);
 
     dome->pos.x = 0.0f;
     dome->pos.y = 0.0f;
@@ -193,15 +182,10 @@ void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unused
  *
  * Frees the mesh and empties every texture slot. The slot scan that
  * would release each slot's binding runs after the slots were already
- * reset to -1, so it never does anything; retail keeps it. Its pointer
- * walks the dome itself with `texCacheSlots`' offset applied per load,
- * which is retail's shape.
+ * reset to -1, so it never does anything; retail keeps it
+ * (ReleaseSkyDomeTexSlots, shared with CreateSkyDome and ResetSkyDome).
  */
 void ReleaseSkyDome(SkyDome *dome) {
-    s32 i;
-    void *base;
-    u8 *p;
-
     if (dome->vertices != NULL) {
         Z_Free(dome->vertices);
         dome->vertices = NULL;
@@ -217,15 +201,7 @@ void ReleaseSkyDome(SkyDome *dome) {
     dome->texCacheSlots[3] = -1;
     dome->texCacheSlots[4] = -1;
 
-    base = g_renderState.texBindingCache;
-    p = (u8 *) dome;
-    for (i = 0; i < 5; i++, p += 4) {
-        s32 slot = *(s32 *) (p + offsetof(SkyDome, texCacheSlots));
-        if (slot >= 0) {
-            s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
-            *entry = -1;
-        }
-    }
+    ReleaseSkyDomeTexSlots(dome);
 
     dome->pos.x = 0.0f;
     dome->pos.y = 0.0f;
