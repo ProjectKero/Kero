@@ -1704,7 +1704,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
- * @note Match: 96.11% (fuzzy) 66 (objcmp) 66 (rawdiff)
+ * @note Match: 96.16% (fuzzy) 62 (objcmp) 62 (rawdiff)
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
@@ -1772,9 +1772,9 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
             u8 turn = rec->strokeIndex;
 
             if (turn < 4) {
+                rect.uv.u0 = (turn << 0x14) / 256;
                 rect.uv.v0 = 0;
-                rect.uv.u0 = DIGIT_CELL_U0(turn);
-                rect.uv.u1 = DIGIT_CELL_U1(turn);
+                rect.uv.u1 = (((turn << 6) + 0x40) << 0xE) / 256;
                 rect.uv.v1 = 0x1492;
             } else {
                 s32 column = turn - 4;
@@ -1798,7 +1798,8 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
         SetDigitUv(&rect.uv, bonus % 10);
         DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
         bonus /= 10;
-    } while (bonus > 0);
+}
+    while (bonus > 0);
 }
 
 /**
