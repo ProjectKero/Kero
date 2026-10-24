@@ -1186,6 +1186,12 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   chained or separate spelling (`a = b = 0`, `j = found`, `for (j = found =
   0; ...)`) into a plain 0, so retail's zero was not a visible constant at
   that point. Narrower types (`u16`/`s16` bests) do not keep the copy either.
+  The copy itself comes from the backend's value numbering
+  (`removecommonsubexpressions`), which merges two `li` of the same value in
+  one extended block only when they load *temporaries*. An inline's locals
+  are temporaries: an inline loop's `crossed = 0` and `j = 0` merge into
+  `li` + `mr`, and moving AwardRandomBonus's scan into an inline merges every
+  zero, where retail merges only `bestC`/`bestD`.
 - **Two loop increments in the other order** (a pointer `addi` against the
   counter's `addi 1`): ResolveActorSweepCollision, FindSteppableNodeAhead,
   AdvanceStrokePlayTurn, DrawVsArenaPlayerRows. The order is the
