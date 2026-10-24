@@ -237,6 +237,23 @@ value-numbering and stage views need gc2 probes, so they don't work on
   fix is raw instructions added or removed before that point, in code that
   optimizes to the same output. Inline wrappers do not change the count:
   inlining comes first. Example: BuildRibbonPool (still open).
+- **The oracle wants a named local numbered with the temporaries, or a
+  temporary next to a named local.** Named locals number in reverse
+  declaration order (inner scopes lower), then inline locals and
+  temporaries. So the usual fixes are:
+  - Make the value an inline's local: DrawPrimitiveStream's counts
+    (DrawShapePrimitive), AddItemToInventory's `state` (OpGivePlayerItem).
+  - Give it its own declaration in the right place: a second walking
+    pointer declared just before the first (UpdateRibbonPool); a counter
+    per loop (OpGivePlayerItem); a `corner` per branch, set in the loop
+    header (DrawNoisePool); sort locals declared `x, b, a`
+    (FindBestTimePlayer).
+  - Write an expression where a named local was: DrawRibbonPool's
+    `reach` and near-corner scales.
+- **Initialization order is a lever.** `for (i = 0, live = 0; ...)`
+  against `live = 0;` before the loop decides which zero comes first.
+  `*stream++` for two counts can replace a cast a bot added. Try these
+  before accepting a do-nothing perturbation.
 - **Any brute-forced pragma or "Artificial" helper:** remove it under the
   oracle, then diff. The difference it covered is usually one value with
   a natural respelling.
