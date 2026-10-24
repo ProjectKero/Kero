@@ -22,9 +22,12 @@ change inside the function:
   reuse      one local for two same-typed values whose uses don't overlap
   inline     a single-assignment local replaced by its expression at each use
   load       `if (x < e) { x = e; }` reads e into a new local declared last
-  pair       two adjacent same-typed scalars become a two-element array
+  pair       two adjacent same-typed scalars become a two-element array, or
+             (pairstruct) a two-field struct
   helper     one `for` loop moved into a static inline helper (and the same with
              the caller wrapped in `#pragma auto_inline off`)
+  findhelper a loop that leaves one result in a caller variable moved into a static
+             inline helper returning it (`r = Find(...)`)
 
 Some levers can change what the code computes (u32index for a negative
 index, swap when an identifier hides an alias): every candidate needs a
@@ -172,6 +175,7 @@ def levers(fn):
             yield f'chain-split:{i}', '\n'.join(new)
     yield from value_levers(fn, lines)
     yield from helper_levers(fn, lines)
+    yield from find_helper_levers(fn, lines)
     counters = set(re.findall(r'for \(([A-Za-z_]\w*) = ', fn))
     for c in sorted(counters):
         if re.search(r'\[' + c + r'\]', fn):
@@ -279,6 +283,19 @@ def value_levers(fn, lines):
         text = re.sub(r'(?<![\w.>])' + re.escape(b) + r'\b', arr + '[1]', text)
         text = text.replace(f'{ta} {arr}[0]Pair[2];', f'{ta} {arr}[2];')
         yield f'pair:{a},{b}', text
+        # the same pair as a two-field struct: not indexable, so it is scalarized
+        # differently from the array (TickChomp's dx/dz)
+        st = a + b[:1].upper() + b[1:]
+        new = list(lines)
+        new[ia] = f'{inda}struct {{ {ta} {a}; {tb} {b}; }} {st};'
+        del new[ib]
+        text = '\n'.join(new)
+        decl_line = new[ia]
+        text = re.sub(r'(?<![\w.>])' + re.escape(a) + r'\b', f'{st}.{a}', text)
+        text = re.sub(r'(?<![\w.>])' + re.escape(b) + r'\b', f'{st}.{b}', text)
+        text = text.replace(re.sub(r'(?<![\w.>])' + re.escape(b) + r'\b', f'{st}.{b}',
+                                   re.sub(r'(?<![\w.>])' + re.escape(a) + r'\b', f'{st}.{a}', decl_line)), decl_line)
+        yield f'pairstruct:{a},{b}', text
 
 ASSIGN = r'\s*(=[^=]|\+\+|--|[-+*/|&^]=)'
 
@@ -372,6 +389,91 @@ def helper_levers(fn, lines):
         if guarded[-2] == '':
             guarded = guarded[:-2] + ['#pragma auto_inline reset', '']
         yield f'helper+noauto:{hname}', '\n'.join(guarded)
+
+
+def find_helper_levers(fn, lines):
+    """Move one `for` loop that leaves a result in a caller variable (read
+    after the loop) into a static inline helper that returns it: `r = Find(...)`.
+    The helper's locals, the result among them, are numbered after the
+    caller's, which matters most for a result read unset when the loop never
+    sets it (InitFrogLauncher). The assignments just before the loop to the
+    result or to variables the loop sets move in with it. Only when that keeps
+    the meaning: the result is unset before the loop or set right before it,
+    and no other variable the loop sets is read after it. Skips loops that
+    return, goto or take an address of a caller local."""
+    header = next((i for i, l in enumerate(lines) if not l.startswith((' ', '\t', '#', '/', ' *'))
+                   and l.rstrip().endswith(') {')), None)
+    if header is None:
+        return
+    fname = re.search(r'([A-Za-z_]\w*)\(', lines[header]).group(1)
+    known = dict(signature_params(lines))
+    decls = {}
+    for j, l in enumerate(lines[header:], header):
+        m = is_decl(l)
+        if m:
+            t = m.group(2).strip()
+            known[m.group(3)] = (t + ' *') if m.group(4) else t
+            decls.setdefault(m.group(3), (j, m))
+    k = 0
+    for i, l in enumerate(lines):
+        m = re.match(r'^(\s+)for \(([A-Za-z_]\w*) = ', l)
+        if not m or i < header:
+            continue
+        ind = m.group(1)
+        end = next((j for j in range(i + 1, len(lines)) if lines[j] == ind + '}'), None)
+        if end is None:
+            continue
+        body = '\n'.join(lines[i:end + 1])
+        if re.search(r'\breturn\b|\bgoto\b', body):
+            continue
+        counter = m.group(2)
+        after = '\n'.join(lines[end + 1:])
+        if counter not in known or uses(after, counter):
+            continue
+        inner = {mm.group(3) for mm in (is_decl(x) for x in lines[i + 1:end]) if mm}
+        used = [v for v in dict.fromkeys(re.findall(r'(?<![\w.])[A-Za-z_]\w*', body))
+                if v in known and v not in inner and v not in KEYWORDS]
+        if any(re.search(r'&\s*' + re.escape(v) + r'\b(?!\s*(\[|->|\.))', body) for v in used):
+            continue
+        assigned = [v for v in used if v != counter and (re.search(r'(?<![\w.>])' + re.escape(v) + ASSIGN, body)
+                                                        or re.search(r'(\+\+|--)' + re.escape(v) + r'\b', body))]
+        results = [v for v in assigned if uses(after, v)]
+        if len(results) != 1:
+            continue
+        res = results[0]
+        rdecl = decls.get(res)
+        if rdecl is None or rdecl[1].group(4) or rdecl[1].group(6) or rdecl[0] > i:
+            continue
+        # the simple assignments right before the loop to variables it sets move in with it
+        pre = i
+        while pre - 1 > header:
+            mm = re.match(r'^' + re.escape(ind) + r'([A-Za-z_]\w*) = ([^;]+);$', lines[pre - 1])
+            if not mm or mm.group(1) not in assigned or mm.group(1) in idents(mm.group(2)):
+                break
+            pre -= 1
+        before = '\n'.join(x for j, x in enumerate(lines[header + 1:pre], header + 1) if j != rdecl[0])
+        if uses(before, res) and not any(re.match(r'^\s*' + re.escape(res) + r' = ', x) for x in lines[pre:i]):
+            continue  # the result's earlier value could survive the loop
+        k += 1
+        hname = f'{fname}Find{k}'
+        pre_text = '\n'.join(lines[pre:i])
+        params = [v for v in dict.fromkeys(used + [w for w in re.findall(r'(?<![\w.])[A-Za-z_]\w*', pre_text)])
+                  if v in known and v != counter and v != res and v not in assigned and v not in KEYWORDS]
+        sig = ', '.join(f'{known[v]}{"" if known[v].endswith("*") else " "}{v}' for v in params) or 'void'
+        local = [res, counter] + [v for v in assigned if v != res]
+        hdecls = [f'    {known[v]}{"" if known[v].endswith("*") else " "}{v};' for v in local]
+        dedent = len(ind) - 4
+        hbody = [x[dedent:] if x.startswith(' ' * dedent) else x for x in lines[pre:end + 1]]
+        rtype = known[res] if known[res].endswith('*') else known[res] + ' '
+        helper = [f'static inline {rtype}{hname}({sig}) {{'] + hdecls + [''] + hbody + [f'    return {res};', '}', '']
+        new = lines[:pre] + [f'{ind}{res} = {hname}({", ".join(params)});'] + lines[end + 1:]
+        # drop caller declarations no longer used (the counter, the loop's own scratch)
+        for v in local[1:]:
+            d = decls.get(v)
+            if d and not uses('\n'.join(x for x in new[header + 1:] if x != lines[d[0]]), v) and not d[1].group(6):
+                new = [x for x in new if x != lines[d[0]]]
+        h = next(j for j, x in enumerate(new) if x == lines[header])
+        yield f'findhelper:{hname}', '\n'.join(new[:h] + helper + new[h:])
 
 
 _engine = None
