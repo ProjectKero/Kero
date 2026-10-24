@@ -442,6 +442,12 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   numbered after the compiler's temporaries (CollectSweepHits). When a loop
   shared by several functions needs a byte cursor, the same loop as one
   inline helper indexing the field often matches (SkyDome, FreeOctreeRoot).
+- **`inline` on a global function inlines it past -inline auto's limits.**
+  When a rewrite that fixes a callee (writing an asm helper out as
+  statements, say) makes it too big to be auto-inlined into its caller,
+  declare the definition `inline`: MWCC still emits the out-of-line copy
+  and inlines the calls. SampleAnimBoneTrack (matching) and
+  SampleAnimBoneTree (128 -> 11, equivalent).
 - **A value read unset belongs to an inline helper.** When asm_equiv fails
   because a register comes from function entry (a local the compiler
   thinks can be read before it is set), retail's register often needs
