@@ -161,6 +161,72 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   reorders its g_scene and actor loads (DrawGashaponPrizePopup,
   DrawBottleCapGalleryPanel, DrawScorecardRanking).
 
+### Oracle scripts (`tools/oracle/`): use these first, not guesses
+
+These scripts drive the real 1.3.2 compiler's own decisions. They tell
+you which register, temporary, schedule pick or CSE placement differs,
+and why, before you touch any source. Every win in this file since they
+existed came from reading their output. Guessing at restructurings (and
+permuter runs) without them cost hours and often ended in the wrong
+explanation.
+
+**Setup** (a new container needs it again; about 10 minutes):
+
+```
+git clone https://github.com/PrimeDecomp/mwcc-tools <dir> && cd <dir>
+cargo build --locked --release -p mwcc-tools
+curl -sSL --cacert /root/.ccr/ca-bundle.crt -o build/tools/wibo \
+  https://github.com/decompals/wibo/releases/download/1.2.0/wibo-x86_64 && chmod +x build/tools/wibo
+apt-get install -y unshield
+export MWCC_ORACLE_ROOT=<dir>
+```
+
+**Variant files** are Python: `VARIANTS = {'name': [(old, new), ...]}`.
+Each `old` must occur once in the unit's source, and `'base': []` is the
+source as it is. Generate them with a small script (itertools over
+declaration orders, chains or types) rather than writing them by hand:
+one run scores dozens of spellings.
+
+| Script | Question it answers |
+|---|---|
+| `vtrace.py UNIT FUNC V.py [GPR] [FPR]` | Which registers are wrong per variant, and the renumbering that fixes them (`trace.target` + `trace.search`: "number %46 just after %65", EXACT orders). |
+| `batch.py [MIN%] [ITER]` | The same for every function above MIN% at once (adds `trace.force`: "EXACT" there means reordering alone suffices). Reports go to `build/oracle/batch/`. |
+| `block.py UNIT FUNC V.py BLOCK` | One block's schedule before and after allocation, with the scheduler's reason for every pick ("a tie: the pick comes first in the block", "must issue by this cycle"). |
+| `dump.py UNIT FUNC V.py NAME "{views}"` | Any view: `{'schedule': True}` (all blocks plus the allocator's report per vreg), `{'cse': True}` (CSE temporaries, and whether each is assigned in place or where its uses meet), `{'ir': 'LINE'}` / `'all'` (linear IR per CSE pass, plus which propagations removed a local). |
+| `equiv.py WORKTREE V.py NAME SRC FUNC` | The real build of one variant in a scratch worktree: rawdiff and asm_equiv against retail. Run it on the winner before landing. |
+
+`UNIT` is report.json's name (`main/game/Octree`). 1.3.2 runs as a
+process, so only the unit's source can be overlaid. To try a different
+prototype from a header, `#define Name Name_hdr` before the includes,
+then `#undef` and redeclare it after them, in the variant. The
+value-numbering and stage views need gc2 probes, so they don't work on
+1.3.2.
+
+**Playbook, from landed fixes:**
+
+- **Wrong registers only:** `vtrace.py` on the current source. A "number
+  X just after Y" answer maps to the declaration and inline rules above.
+  When it says "the graph must change", look for a missing or extra value
+  instead (a CSE temp, a copy).
+- **Two instructions swapped in one block:** `block.py` on that block.
+  Check whether the block got the after-allocation pass (something was
+  inserted into it), and which tie-break picked ours. Fixed this way:
+  DrawWorldHubCourseList (an argument's real type removes the coalesced
+  copy), DrawVsArenaItemShop's loop (`y += 0x50` in the for header).
+- **Ours shares a value retail recomputes, or the reverse:** `dump.py`
+  with `{'cse': True}`, then `{'ir': LINE}` on the first use and the
+  repeat. A temp "assigned where all uses meet" is hoisted ahead of the
+  whole call (DrawVsArenaItemShop's Done button). Two expressions that
+  look identical but are not identical IR: SetVtxAttr's `s32 attr`;
+  `<< 2` against `* 4` (five CSE pragmas retired this way).
+- **Zero or copy reuse:** `dump.py` schedule view. The allocator's report
+  names each vreg's defining line, so you can see which variable's `li 0`
+  a use reads, and which variable a loop induction's start copies
+  (ApplyDrawItemList).
+- **Any brute-forced pragma or "Artificial" helper:** remove it under the
+  oracle, then diff. The difference it covered is usually one value with
+  a natural respelling.
+
 ## Diagnose before tuning
 
 - **A callee-saved register that retail saves but never touches** (a
