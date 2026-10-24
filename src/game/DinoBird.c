@@ -1,5 +1,4 @@
 #include <dolphin/mtx.h>
-#include <stdlib.h>
 
 #include "game/Actor.h"
 #include "game/CameraPathExtra.h"
@@ -34,6 +33,7 @@
 #include "game/BuildSideBasisFromDirection.h"
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
+#include "game/DistSqXZ.h"
 
 u16 g_actorCode0DAttachPoints[3] = {0, 1, 2};
 
@@ -299,7 +299,7 @@ static inline f32 GetCarrierSplineBParam(DinoBirdExtraData *ctx) {
 /**
  * @note Address: 0x800497D4
  * @note Size: 0x5AC
- * @note Match: 99.61% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The Dino-Bird's catching state. It waits for the level player,
  * standing (pose 6) and not in state 0x80, with a rise of at least 0.03f
@@ -314,8 +314,6 @@ static inline f32 GetCarrierSplineBParam(DinoBirdExtraData *ctx) {
  * becomes 1. Without a catch the rider is dropped, the sound timer counts to
  * 10.0f for a repeating sound, the carrier is marked and the owner
  * flagged 0x10000000, and the carrier follows splineB.
- *
- * NonMatching: the shared-pool conversion constant (as UpdateDinoBirdState); the catch test's float registers and abs() differ in numbering.
  */
 s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     DinoBirdExtraData *self;
@@ -363,7 +361,10 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
         carrier = ctx->carrier;
         StartActorEvent(carrier, 1);
         PlaySfxAtPositionB(0x11E, &ctx->carrier->pos, 50.0f);
-        pick = abs(MTRandomSmall() % 5);
+        pick = MTRandomSmall() % 5;
+        if (pick < 0) {
+            pick = -pick;
+        }
         if (pick < 2) {
             ctx->lastSegment = ctx->lastSegmentChoices[0];
         } else if (pick < 4) {
@@ -759,17 +760,12 @@ static s32 CatchLevelPlayer(DinoBirdExtraData *self) {
             if (playerExtra->unk10 < 0.03f) {
                 return 0;
             }
-            {
-                f32 dx = self->anchor->pos.x - player->pos.x;
-                f32 dz = self->anchor->pos.z - player->pos.z;
-
-                if (dz * dz + dx * dx < 4.0f) {
-                    self->home.x = player->pos.x;
-                    self->home.y = player->pos.y;
-                    self->home.z = player->pos.z;
-                    self->rider = player;
-                    return 1;
-                }
+            if (DistSqXZ(&self->anchor->pos, &player->pos) < 4.0f) {
+                self->home.x = player->pos.x;
+                self->home.y = player->pos.y;
+                self->home.z = player->pos.z;
+                self->rider = player;
+                return 1;
             }
         }
     }
