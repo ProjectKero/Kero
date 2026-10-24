@@ -736,7 +736,7 @@ config.libs = [
             Object(NonMatching, "game/Slimy.c"),
             Object(Matching, "game/TinyTee.c"),
             Object(Matching, "game/DrawParticleLines.c"),
-            Object(NonMatching, "game/QuadParticleEmitters.c"),
+            Object(Matching, "game/QuadParticleEmitters.c"),
             Object(NonMatching, "game/ProjectileSweep.c"),
             Object(NonMatching, "game/Smushy.c"),
             Object(NonMatching, "game/Cloud.c"),

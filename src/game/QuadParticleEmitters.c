@@ -617,7 +617,7 @@ s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
 /**
  * @note Address: 0x8003851C
  * @note Size: 0x3F4
- * @note Match: 99.78% (fuzzy) 11 (objcmp) 11 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draw callback of a QuadParticleTask: every live particle is a quad facing
  * the camera, `size` either side of its position (turned by `angle` when that
@@ -629,9 +629,6 @@ s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
  *
  * `item` is typed (retail's prologue saves one register fewer than with a
  * `void *` cast at each use), so the draw-function table casts it.
- *
- * NonMatching: register numbering in the size branch only (0.0f and -size
- * swap f0/f2).
  */
 void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
     AlignedMtx44 cameraMtx;
@@ -685,20 +682,17 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
                     in[3][1] = -a;
                     in[3][2] = 0.0f;
                 } else {
-                    f32 s = p->size;
-                    f32 neg = -s;
-
-                    in[0][0] = neg;
-                    in[0][1] = s;
+                    in[0][0] = -p->size;
+                    in[0][1] = p->size;
                     in[0][2] = 0.0f;
-                    in[1][0] = s;
-                    in[1][1] = s;
+                    in[1][0] = p->size;
+                    in[1][1] = p->size;
                     in[1][2] = 0.0f;
-                    in[2][0] = s;
-                    in[2][1] = neg;
+                    in[2][0] = p->size;
+                    in[2][1] = -p->size;
                     in[2][2] = 0.0f;
-                    in[3][0] = neg;
-                    in[3][1] = neg;
+                    in[3][0] = -p->size;
+                    in[3][1] = -p->size;
                     in[3][2] = 0.0f;
                 }
                 if (item->flags & 0x20) {
