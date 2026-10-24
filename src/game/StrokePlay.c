@@ -299,10 +299,20 @@ s32 GetStrokePlayGrade(s32 kind) {
 
  /* per-player character/costume selection lookup, see LevelStateAttractMode's own comment */
 
+/* Spawns each player of the level transition, counting them in. */
+static inline void SpawnLevelPlayers(LevelData *level) {
+    s32 i;
+
+    for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
+        SpawnLevelPlayer(level, i, &g_levelTransitionParams.players[i]);
+        level->playerCount++;
+    }
+}
+
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 97.31% (fuzzy) 103 (objcmp) 103 (rawdiff)
+ * @note Match: 99.05% (fuzzy) 57 (objcmp) 57 (rawdiff) equivalent
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of LevelStateAttractMode's own InitLevelStateAttractMode
@@ -403,25 +413,13 @@ s32 GetStrokePlayGrade(s32 kind) {
  * IDENTICAL memcpy-based bug (same wrong RotYToMtx44 signature/call shape)
  * - fix there too, not just here.
  *
- * Remaining gap after these 3 fixes is a real, chased-but-unresolved
- * register-allocation tie-break: retail caches `g_scene` into ONE
- * callee-saved register (r28) for the WHOLE function (reused at
- * ResetScene/LoadStateScene/InitCatalogDisplay/SpawnSceneModel/
- * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
- * the 2 `->0x44` field reads (SetEventWidgetRect/StartKeroEvent's args) - reproduced
- * here via a local `scene` variable read at the same early point in
- * the function (before `Z_Malloc`), used at the same call sites,
- * leaving the 2 `->0x44` reads as raw `g_scene` reads. This closed
- * the large majority of the gap, but our compile still uses 1 more
- * callee-saved register than retail (r23-r31 vs r24-r31) and a bigger stack
- * frame (0xe0 vs 0x90) - tried a bounded permuter run (~3500 iterations,
- * `-j 8 --best-only --stop-on-zero`), base score was anomalously high
- * (11240, not the "tens" a clean single-function base.c should show - this
- * function calls ~25 different `fn_` externs, several still-unlanded,
- * matching the documented "heavy extern-to-unlanded-function
- * use inflates the score" caveat) and it plateaued without reaching 0 -
- * not chased further this session, a good candidate for a future longer run
- * or a structural lever.
+ * The player spawn loop is an inline (SpawnLevelPlayers): its counter is a
+ * temporary, so the backend's value numbering gives it the zero just stored
+ * to playerCount, as retail does. Each model's extra data is written through
+ * `model->extraData` both times (retail reloads it).
+ *
+ * NonMatching: register numbering only (level, the spawn counter and its
+ * player pointer take other saved registers).
  */
 void InitLevelStateStrokePlay(void) {
     LevelData *level;
@@ -467,10 +465,7 @@ void InitLevelStateStrokePlay(void) {
     }
 
     level->playerCount = 0;
-    for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
-        SpawnLevelPlayer(level, i, &g_levelTransitionParams.players[i]);
-        level->playerCount++;
-    }
+    SpawnLevelPlayers(level);
 
     /* One model per course entity, placed on the ground with its template's
      * rotation, flags, event and render slot, and kept in sceneActors. */
@@ -479,7 +474,6 @@ void InitLevelStateStrokePlay(void) {
         Actor *model = SpawnSceneModel(scene, &g_courseEntityModels[tmpl->kind - 1].msfPath, g_courseEntityModels[tmpl->kind - 1].name);
 
         if (model != NULL) {
-            RenderSlotExtraData *extra;
             Mtx44 rotMtx;
 
             model->subtype = tmpl->actorField0x17;
@@ -494,9 +488,8 @@ void InitLevelStateStrokePlay(void) {
                     SetActorInSlot(tmpl->packedSlot, model);
                 }
             }
-            extra = model->extraData;
-            extra->scale = 1.0f;
-            extra->modelKind = tmpl->kind;
+            ((RenderSlotExtraData *) model->extraData)->scale = 1.0f;
+            ((RenderSlotExtraData *) model->extraData)->modelKind = tmpl->kind;
             RotYToMtx44(rotMtx, tmpl->yRotation);
             model->rot[0].x = rotMtx[0][0];
             model->rot[0].y = rotMtx[0][1];
