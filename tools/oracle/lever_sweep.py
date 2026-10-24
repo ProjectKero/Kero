@@ -18,7 +18,7 @@ change inside the function:
   forincr    swap the two increments of `for (...; ...; a, b)`
   chain      `a = b = v;` -> `b = v;` `a = b;` and `a = v;` `b = v;`
   u32index   `[i]` -> `[(u32) i]` for a loop counter used as an index
-  swap       swap two adjacent simple statements that share no identifier
+  swap       swap two adjacent simple statements, neither a call, that share no identifier
   reuse      one local for two same-typed values whose uses don't overlap
   inline     a single-assignment local replaced by its expression at each use
   load       `if (x < e) { x = e; }` reads e into a new local declared last
@@ -177,6 +177,9 @@ def levers(fn):
             yield f'u32index:{c}', re.sub(r'\[' + c + r'\]', f'[(u32) {c}]', fn)
     for i in range(len(lines) - 1):
         a, b2 = lines[i], lines[i + 1]
+        calls = re.compile(r'(?<![\w.>])(?!sizeof\b)[A-Za-z_]\w*\s*\(')
+        if calls.search(a) or calls.search(b2):
+            continue  # calls have side effects: never reorder them
         if simple_stmt(a) and simple_stmt(b2) and not (idents(a) & idents(b2) - {'state', 'self', 'actor'}):
             if re.match(r'\s*', a).group(0) == re.match(r'\s*', b2).group(0):
                 new = list(lines)
