@@ -1083,6 +1083,11 @@ int CompareSweepContacts(const void *a, const void *b) {
     return ((const SweepContact *) a)->key - ((const SweepContact *) b)->key;
 }
 
+/* The scene's actor pool. */
+static inline ActorPool *SceneActorPool(void) {
+    return g_scene->actorPool;
+}
+
 /**
  * @note Address: 0x8003ED64
  * @note Size: 0x3C8
@@ -1098,8 +1103,7 @@ int CompareSweepContacts(const void *a, const void *b) {
  * The contacts are then sorted. Returns 0 (at once when there is no path).
  */
 s32 CollectSweepHits(MotionSweep *sweep) {
-    u8 *pool;
-    Actor *node;
+    ActorPool *pool;
     s32 i;
     Vec *points;
 
@@ -1108,16 +1112,11 @@ s32 CollectSweepHits(MotionSweep *sweep) {
     if (sweep->path == NULL) {
         return 0;
     }
-    pool = (u8 *) g_scene->actorPool;
-    node = (Actor *) pool;
-    /* `node` walks from the pool header, 0x10 bytes before slots[i], so
-     * +0x26/+0x20 are slots[i].type/.flags (the typed walk changes the
-     * addressing). */
-    for (i = 0; i < ((ActorPool *) pool)->highWater; i++) {
-        if (*(u8 *) ((u8 *) node + 0x26) > 2) {
-            *(u32 *) ((u8 *) node + 0x20) &= ~SWEEP_NODE_FLAG_CONTACT;
+    pool = SceneActorPool();
+    for (i = 0; i < pool->highWater; i++) {
+        if (pool->slots[i].type > 2) {
+            pool->slots[i].flags &= ~SWEEP_NODE_FLAG_CONTACT;
         }
-        node = (Actor *) ((u8 *) node + 0x80);
     }
     points = GetIndexedElementData(sweep->path);
     CollectSweepPathNodes(sweep, points, 0, sweep->pathCount);
