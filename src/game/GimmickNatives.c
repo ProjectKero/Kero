@@ -4405,18 +4405,10 @@ void OpGetLastThrownItem(KeroFiber *dest, void *stackRaw) {
     }
 }
 
-/**
- * @note Address: 0x8002AAF4
- * @note Size: 0x60
- * @note Match: 100%
- *
- * Adds one of item stack[-1] (item + 1; 0 does nothing) to the save slot's
- * itemCounts, unless GetItemPurchaseCount already gives 99.
- */
-void OpAddItemToInventory(KeroFiber *record, void *stack) {
-    s32 *argStack = (s32 *) stack;
+/* Adds one of item `index` (item + 1; 0 does nothing) to the save slot's
+ * itemCounts, unless GetItemPurchaseCount already gives 99. */
+static inline void AddItemToInventory(s32 index) {
     SaveSlotData *state = g_currentSaveSlot;
-    s32 index = argStack[-1];
 
     if (index != 0) {
         if (GetItemPurchaseCount(state, index - 1) < 0x63) {
@@ -4426,9 +4418,20 @@ void OpAddItemToInventory(KeroFiber *record, void *stack) {
 }
 
 /**
+ * @note Address: 0x8002AAF4
+ * @note Size: 0x60
+ * @note Match: 100%
+ *
+ * Event op: AddItemToInventory of item stack[-1].
+ */
+void OpAddItemToInventory(KeroFiber *record, void *stack) {
+    AddItemToInventory(((s32 *) stack)[-1]);
+}
+
+/**
  * @note Address: 0x8002A9B4
  * @note Size: 0x140
- * @note Match: 99.31% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Gives player stack[-2] item stack[-1] (item + 1; 0 does nothing): puts
  * it in the player's first empty stockedItems slot, first capping the save
@@ -4436,15 +4439,13 @@ void OpAddItemToInventory(KeroFiber *record, void *stack) {
  * no level loaded, or with all five slots full and the player's character
  * 0, adds one to the save slot's count instead (up to 99).
  *
- * The add-one block is OpAddItemToInventory's body duplicated inline at
- * both spots, as in retail; calling it would emit a bl.
- *
- * NonMatching: register numbering only: retail keeps the save slot in r31
- * and the stocked-item index in r29, ours the other way round. Declaration
- * orders and a function-scope `state` do not swap them.
+ * The two loops have their own counters, and `state` is declared at the top
+ * though only the level branch uses it; otherwise the save slot and the
+ * stocked-item index swap registers.
  */
 void OpGivePlayerItem(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
+    SaveSlotData *state;
     s32 itemId = argStack[-1];
 
     if (itemId == 0) {
@@ -4452,20 +4453,14 @@ void OpGivePlayerItem(KeroFiber *record, void *stack) {
     }
 
     if (g_levelData == NULL) {
-        /* OpAddItemToInventory's body, inlined by hand (retail re-tests itemId). */
-        SaveSlotData *state = g_currentSaveSlot;
-        if (itemId == 0) {
-            return;
-        }
-        if (GetItemPurchaseCount(state, itemId - 1) < 0x63) {
-            state->itemCounts[itemId - 1]++;
-        }
+        AddItemToInventory(itemId);
     } else {
-        SaveSlotData *state = g_currentSaveSlot;
         s32 i;
+        s32 j;
         s32 count;
         PlayerState *player = &g_levelData->playerStates[argStack[-2]];
 
+        state = g_currentSaveSlot;
         /* Retail counts matches in itemCounts[0..4], not in stockedItems. */
         for (i = count = 0; i < 5; i++) {
             if (state->itemCounts[i] == itemId) {
@@ -4473,23 +4468,18 @@ void OpGivePlayerItem(KeroFiber *record, void *stack) {
             }
         }
 
-        for (i = 0; i < 5; i++) {
-            if (player->stockedItems[i] == 0) {
+        for (j = 0; j < 5; j++) {
+            if (player->stockedItems[j] == 0) {
                 if (GetItemPurchaseCount(state, itemId - 1) > 0x63 - count) {
                     state->itemCounts[itemId - 1] = 0x63 - count;
                 }
-                player->stockedItems[i] = itemId;
+                player->stockedItems[j] = itemId;
                 return;
             }
         }
 
         if (player->character == 0) {
-            if (itemId == 0) {
-                return;
-            }
-            if (GetItemPurchaseCount(state, itemId - 1) < 0x63) {
-                state->itemCounts[itemId - 1]++;
-            }
+            AddItemToInventory(itemId);
         }
     }
 }
