@@ -63,25 +63,22 @@ static inline void BuildSweepQueryCorners(SweepQuery *query) {
  * constants for 0.0 and 1.0. */
 static inline void BuildSweepQueryToLocal(SweepQuery *query, const f32 zero, const f32 one) {
     if (query->hasToLocal == 0) {
-        f32 (*m)[4] = query->toLocal;
-        f32 (*axes)[3] = query->axes;
-
-        m[0][0] = axes[0][0];
-        m[0][1] = axes[1][0];
-        m[0][2] = axes[2][0];
-        m[0][3] = zero;
-        m[1][0] = axes[0][1];
-        m[1][1] = axes[1][1];
-        m[1][2] = axes[2][1];
-        m[1][3] = zero;
-        m[2][0] = axes[0][2];
-        m[2][1] = axes[1][2];
-        m[2][2] = axes[2][2];
-        m[2][3] = zero;
-        m[3][0] = -DotVec(&query->origin, (Vec *) axes[0]);
-        m[3][1] = -DotVec(&query->origin, (Vec *) axes[1]);
-        m[3][2] = -DotVec(&query->origin, (Vec *) axes[2]);
-        m[3][3] = one;
+        query->toLocal[0][0] = query->axes[0][0];
+        query->toLocal[0][1] = query->axes[1][0];
+        query->toLocal[0][2] = query->axes[2][0];
+        query->toLocal[0][3] = zero;
+        query->toLocal[1][0] = query->axes[0][1];
+        query->toLocal[1][1] = query->axes[1][1];
+        query->toLocal[1][2] = query->axes[2][1];
+        query->toLocal[1][3] = zero;
+        query->toLocal[2][0] = query->axes[0][2];
+        query->toLocal[2][1] = query->axes[1][2];
+        query->toLocal[2][2] = query->axes[2][2];
+        query->toLocal[2][3] = zero;
+        query->toLocal[3][0] = -DotVec(&query->origin, (Vec *) query->axes[0]);
+        query->toLocal[3][1] = -DotVec(&query->origin, (Vec *) query->axes[1]);
+        query->toLocal[3][2] = -DotVec(&query->origin, (Vec *) query->axes[2]);
+        query->toLocal[3][3] = one;
         query->hasToLocal = 1;
     }
 }

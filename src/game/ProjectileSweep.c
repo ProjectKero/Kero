@@ -672,7 +672,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
 /**
  * @note Address: 0x80040644
  * @note Size: 0x3D0
- * @note Match: 98.02% (fuzzy) 14 (objcmp) 14 (rawdiff)
+ * @note Match: 100%
  *
  * Builds g_sweepQuery for the part of `path` from `first`: its frame has the
  * horizontal direction from the first point to the last as axes[2], up as
@@ -686,10 +686,6 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
  *
  * Passing `count - first` straight to NodeTouchesSweepPath (not updating
  * `count`) gives retail's registers for the node walk.
- *
- * NonMatching: in the inlined BuildSweepQueryToLocal retail reads some axis
- * elements through `dir` and a fresh g_sweepQuery base where this reads all
- * of them through the saved base, which shifts that block's schedule.
  */
 s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
     Vec *dir = (Vec *) g_sweepQuery.axes[2];
