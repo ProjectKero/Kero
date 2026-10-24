@@ -884,39 +884,11 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     return TRUE;
 }
 
-/**
- * @note Address: 0x800A8390
- * @note Size: 0xAD4
- * @note Match: 98.60% (fuzzy) 213 (objcmp) 213 (rawdiff)
- *
- * Tries to make `node` a render node over the given faces: its vertex pool
- * is the build vertices they use (in the root's vertexPool, remapped to
- * 1-based indices through vertexRemap), its box fits those vertices, and
- * each draw slot the faces use gets a face list (in slotTriPool and
- * slotQuadPool) of pool-local vertex indices. The collision level below it
- * is then built by BuildOctreeCollisionNode. Returns FALSE, leaving `node`
- * for its caller to split, when more than 255 vertices are used.
- *
- * Every face index is zero-extended before the 1 is subtracted
- * (`(u8) vertexRemap[...] - 1`), as retail does.
- *
- * NonMatching: retail starts the vertex copy's pointers from an unfolded
- * zero index (`mulli`/`slwi` of 0, with the counter in its own register)
- * and numbers registers differently. Counter spellings of the vertex loop
- * (for, while, an earlier `i = 0`, another index variable, `i = j = 0`)
- * keep the zero folded.
- */
-BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
-                                OctreeBuildQuad *quads) {
-    OctreeBuildQuad *quad = quads;
-    s32 j;
-    OctreeBuildTri *tri = tris;
-    u32 *remap = root->vertexRemap;
-    OctreeVertex *vertices;
+/* Clears `remap` and counts each build vertex's uses by the faces into `remap` and returns
+ * the mask of the draw slots the faces use. */
+static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount, OctreeBuildTri *tri,
+                                      s32 quadCount, OctreeBuildQuad *quad) {
     u64 slotMask;
-    s32 vertexCount;
-    s32 slot;
-    s32 faceCount;
     s32 i;
 
     memset(root->vertexRemap, 0, root->vertexRemapCount * 4);
@@ -936,6 +908,49 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
         slotMask |= (u64) 1 << quad->slot;
         quad++;
     }
+    return slotMask;
+}
+
+/**
+ * @note Address: 0x800A8390
+ * @note Size: 0xAD4
+ * @note Match: 98.73% (fuzzy) 211 (objcmp) 211 (rawdiff)
+ *
+ * Tries to make `node` a render node over the given faces: its vertex pool
+ * is the build vertices they use (in the root's vertexPool, remapped to
+ * 1-based indices through vertexRemap), its box fits those vertices, and
+ * each draw slot the faces use gets a face list (in slotTriPool and
+ * slotQuadPool) of pool-local vertex indices. The collision level below it
+ * is then built by BuildOctreeCollisionNode. Returns FALSE, leaving `node`
+ * for its caller to split, when more than 255 vertices are used.
+ *
+ * Every face index is zero-extended before the 1 is subtracted
+ * (`(u8) vertexRemap[...] - 1`), as retail does.
+ *
+ * The use count is CountFaceVertexUses, an inline: its zeros are
+ * temporaries, which the backend's value numbering merges into one `li` and
+ * two copies as in retail, and its memset comes after the parameter copies.
+ *
+ * NonMatching: retail starts the vertex copy's pointers from an unfolded
+ * zero index (`mulli`/`slwi` of 0, with the counter in its own register)
+ * and numbers registers differently. Counter spellings of the vertex loop
+ * (for, while, an earlier `i = 0`, another index variable, `i = j = 0`)
+ * keep the zero folded.
+ */
+BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
+                                OctreeBuildQuad *quads) {
+    OctreeBuildQuad *quad;
+    s32 j;
+    OctreeBuildTri *tri;
+    u32 *remap = root->vertexRemap;
+    OctreeVertex *vertices;
+    u64 slotMask;
+    s32 vertexCount;
+    s32 slot;
+    s32 faceCount;
+    s32 i;
+
+    slotMask = CountFaceVertexUses(root, remap, triCount, tris, quadCount, quads);
 
     vertexCount = 0;
     for (i = 0; i < root->vertexRemapCount; remap++, i++) {
