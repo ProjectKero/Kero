@@ -1495,7 +1495,7 @@ s32 GetResultsValue(s32 kind) {
 /**
  * @note Address: 0x8006FA00
  * @note Size: 0x168
- * @note Match: 99.50% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Finds the player with the best (largest) time among the level's players,
  * stores it in the results screen (`bestTimePlayer`) and returns it, or returns -1
@@ -1503,13 +1503,8 @@ s32 GetResultsValue(s32 kind) {
  * best first, and hands their 1-based places to the event scripts through
  * the four step/choice slots at vm+0x14..+0x20.
  *
- * NonMatching: register allocation only - retail keeps the sort's counters
- * in r30/r31 and the best-time scan's count/flag in r0/r9 the other way round.
- *
- * Tried without gain: the sort's `x = order[a]` colors r30 and the outer
- * counter `a` r12, retail the other way. `x` at the function top (after
- * `y`: 9, before `y`: 15, after `b`: 8, after `order`: 9) and `y` as a
- * block local (15) do not land.
+ * `firstPlace` is load-bearing: `order[0] = 0` and `for (a = 0; ...)`
+ * spelled plainly cost 60 words.
  */
 s32 FindBestTimePlayer(void) {
     s32 t;
@@ -1522,8 +1517,9 @@ s32 FindBestTimePlayer(void) {
     s32 tied;
     s32 count;
     s32 order[4];
-    s32 a;
+    s32 x;
     s32 b;
+    s32 a;
 
     tied = 0;
     bestTime = -1;
@@ -1552,7 +1548,7 @@ s32 FindBestTimePlayer(void) {
     order[3] = 3;
     for (; a < g_levelTransitionParams.playerCount; a++) {
         for (b = a + 1; b < g_levelTransitionParams.playerCount; b++) {
-            s32 x = order[a];
+            x = order[a];
             y = order[b];
 
             if (g_levelTransitionParams.time[x] < (u32) g_levelTransitionParams.time[y]) {
