@@ -336,14 +336,16 @@ PSVEC_INLINE void SubVecSingleXZ(register Vec *dst, register Vec *a, register Ve
 #endif
 }
 
-/* dst = (a + b) * 0.5; `bxy` is reused for the 0.5, as retail's register is */
+/* dst = (a + b) * 0.5; `bxy` is reused for the 0.5, as retail's register is.
+ * The 0.5 is loaded by name: a pointer to it leaves an `li` that the backend
+ * folds into the load after allocation, which reschedules the block
+ * (TestVerticalProbeVsActor). */
 PSVEC_INLINE void MidpointVec(register Vec *dst, register Vec *a, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off
     register f32 axy;
     register f32 az;
     register f32 bxy;
     register f32 bz;
-    register const f32 *pHalf = &kHalf;
 
     asm {
         psq_l  axy, 0(a), 0, 0
@@ -351,7 +353,7 @@ PSVEC_INLINE void MidpointVec(register Vec *dst, register Vec *a, register Vec *
         psq_l  az, 8(a), 1, 0
         ps_add axy, axy, bxy
         psq_l  bz, 8(b), 1, 0
-        lfs    bxy, 0(pHalf)
+        lfs    bxy, kHalf
         ps_add az, az, bz
         ps_mul axy, axy, bxy
         ps_mul az, az, bxy
