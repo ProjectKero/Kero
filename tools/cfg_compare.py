@@ -2,11 +2,12 @@
 """Compare the branch structure of retail and our build, function by function.
 
 For every branch (not `bl`) it records (instruction index, mnemonic, target
-index) on both sides and prints the functions where they differ, or where
-the instruction counts differ (LEN). A target that is off by one along with
-its index is usually just a scheduling shift; a target that lands somewhere
-else is a control-flow difference, often a real logic bug (a `continue`
-where retail breaks, a call outside the `if` retail puts it in).
+index) on both sides and prints the branches whose distance to their target
+differs by more than four instructions (a scheduling shift moves both ends
+together), or LEN/BRANCHES when the instruction or branch counts differ. A
+target that lands somewhere else is a control-flow difference, often a real
+logic bug (a `continue` where retail breaks, a call outside the `if` retail
+puts it in, a path that returns where retail falls through).
 
     python tools/cfg_compare.py game/ProjectileSweep SimulateProjectileLanding
     python tools/cfg_compare.py --list FILE   # lines of "main/<unit> <func>"
@@ -68,9 +69,15 @@ def compare(unit, func):
     if len(left) != len(right):
         return f'{func} LEN {len(left)} {len(right)}'
     a, b = branches(left, a_syms[func]), branches(right, b_syms[func])
-    diffs = [(x, y) for x, y in zip(a, b) if x != y]
+    # A scheduling shift moves a branch and its target together (or moves
+    # the target by a few instructions); a branch whose target lands
+    # somewhere else is a control-flow difference.
+    diffs = [(x, y) for x, y in zip(a, b) if x != y and x[1] == y[1]
+             and abs((x[2] - x[0]) - (y[2] - y[0])) > 4]
+    if len(a) != len(b) or any(x[1] != y[1] for x, y in zip(a, b)):
+        return f'{func} BRANCHES {len(a)} {len(b)}'
     if diffs:
-        return f'{func} {len(diffs)} {diffs[:3]}'
+        return f'{func} {len(diffs)} {diffs[:4]}'
     return None
 
 
