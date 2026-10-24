@@ -434,6 +434,14 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   without inventing an indexable array. TickChomp's dx/dz: `Vec delta`.
   Arrays and structs are different levers (only an array can be indexed
   by a variable), so try both.
+- **Field access over offsets, and how to keep it matching.** Prefer
+  `foo->mbr` to `*(T *)((u8 *)foo + offsetof(Foo, mbr))`, and either to a
+  raw `+ 0x123`. When the typed form only swaps registers (the walking
+  pointer of a strength-reduced `p->arr[i]` against the base), read the
+  base through an inline getter (`SceneActorPool()`): its return value is
+  numbered after the compiler's temporaries (CollectSweepHits). When a loop
+  shared by several functions needs a byte cursor, the same loop as one
+  inline helper indexing the field often matches (SkyDome, FreeOctreeRoot).
 - **A value read unset belongs to an inline helper.** When asm_equiv fails
   because a register comes from function entry (a local the compiler
   thinks can be read before it is set), retail's register often needs
