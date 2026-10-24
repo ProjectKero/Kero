@@ -57,10 +57,29 @@ static inline Actor *AllocTextureMotion(Actor *parent) {
     return AllocMotionActor(parent, MOTION_KIND_TEXTURE_KEYFRAMES, MOTION_EASING_LINEAR);
 }
 
+/* Binds the textures of `shape`'s primitives in turn, up to the fifth, and
+ * returns the fifth one's texture id. A shape with fewer primitives leaves
+ * `texture` unset, as retail does. */
+static inline u16 BindShapeTexturesUpTo(ShapeRecord *shape) {
+    u16 texture;
+    s32 j;
+    ShapePrimitive *prim = &shape->firstPrimitive;
+
+    for (j = 0; j < shape->primitiveCount; j++) {
+        GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
+        if (j == 4) {
+            texture = prim->textureId;
+            break;
+        }
+        prim = NextShapePrimitive(prim);
+    }
+    return texture;
+}
+
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 99.27% (fuzzy) 22 (objcmp) 22 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -70,26 +89,18 @@ static inline Actor *AllocTextureMotion(Actor *parent) {
  * second list (the texture ids it will bind are noted in trackedKinds). Both
  * decals are started and the curve is returned.
  *
- * NonMatching: saved-register numbering - retail has `texture` in r30 and
- * carrierA, trailExtra, the first ring cursor's base, the second list's time
- * cursor and the last primitive cursor in r29 (ours r29 and r30/r23), and the
- * first loop's counter and cursor in r25/r24. Since `texture` is read without
- * a set when the shape has fewer than five primitives, the different register
- * also changes that read. The last scan reuses `j`, which put its counter and
- * shape in retail's registers. Tried without gain: declaration-order searches,
- * other loop-counter assignments, a block-scoped `texture`, split shape/prim
- * locals. The oracle's renumbering search: an inline getter for trailExtra
- * (its value then lives in the getter's return temporary) and `i` declared
- * before `j` put those two where retail has them, but `texture`, live from
- * entry because of the unset read, would have to be numbered among the
- * compiler's temporaries, which no declaration does. A scalarized aggregate
- * element is numbered that way: with those two fixes, `u16 texture[1]`
- * leaves 7 differing (only the first loop's counter and cursor swapped),
- * but nothing natural found holds it in an aggregate (an inline helper
- * writing through `&texture` keeps it a named local).
+ * The fifth primitive's texture comes from the BindShapeTexturesUpTo
+ * helper. Its `texture` is read unset when the shape has fewer than five
+ * primitives; as the helper's local it is numbered after the compiler's
+ * temporaries, which puts that read in retail's register (a
+ * function-scope `texture` cannot get there).
+ *
+ * NonMatching: saved-register numbering only: `i`, trailExtra and the
+ * first loop's cursor and counter sit in other registers than retail's
+ * (an inline getter for trailExtra and `i` declared before `j` fix two of
+ * them and move others).
  */
 Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
-    u16 texture;
     Actor *carrierA;
     Actor *carrierB;
     FrogLauncherExtraData *aim;
@@ -158,16 +169,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     }
     /* Inline copy of GetActorShape: calling it changes this function's code. */
     shape = g_scene->shapeTable->entries[curve->shapeIndex].shape;
-    prim = &shape->firstPrimitive;
-    for (j = 0; j < shape->primitiveCount; j++) {
-        GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
-        if (j == 4) {
-            texture = prim->textureId;
-            break;
-        }
-        prim = NextShapePrimitive(prim);
-    }
-    g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = texture;
+    g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = BindShapeTexturesUpTo(shape);
     SetActorModelFlags(aim->rainbow, 1);
     SetTextureKeyframeFlags(aim->targetDecal, 1);
     return curve;
