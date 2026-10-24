@@ -241,9 +241,13 @@ value-numbering and stage views need gc2 probes, so they don't work on
   (add `'pcode': True` for the raw list) shows where ours cuts, and the
   fix is raw instructions added or removed before that point, in code that
   optimizes to the same output. Inline wrappers do not change the count:
-  inlining comes first. Example: BuildRibbonPool (still open). A sweep of
-  all 151 unmatched functions at 85% or more over limits 45-100 and `none`
-  found no other case, so reach for this only when the symptom fits.
+  inlining comes first. Test limits above 100 too, one by one (101-115):
+  a limit above 100 matching means retail's source is shorter before the
+  cut. InitVsSetupState matched only at 107-108; chaining eight
+  `current = target = 640.0f` pairs (one `lfs` fewer each) moved the cut
+  and matched it. A chained assignment is the usual way to drop raw
+  instructions in a run of constant stores. Open: BuildRibbonPool. (An
+  earlier sweep tried only 45-100 and `none`.)
 - **The oracle wants a named local numbered with the temporaries, or a
   temporary next to a named local.** Named locals number in reverse
   declaration order (inner scopes lower), then inline locals and
