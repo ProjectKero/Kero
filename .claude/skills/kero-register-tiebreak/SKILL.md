@@ -1290,6 +1290,21 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   `lis 0x4330`. The written-out lookup, a texture-binding inline taking the
   actor or the shape, and dropping the `entry` local do not change it.
 
+- **Entry parameter copies out of parameter order: a dead computation
+  under `-opt nodeadstore`.** MWCC emits parameter copies in parameter
+  order, and the first scheduling pass keeps that order on ties. A dead
+  statement reading some parameters before the first call (BuildOrthoMtx44's
+  `depth = f - n;`) survives the tree optimizer only with dead-store
+  elimination off; in the backend its instruction depends on those
+  parameters' copies, so they schedule first, and the allocator deletes
+  the unused instruction. Set it per file with
+  `extra_cflags=["-opt nodeadstore"]` in configure.py (never a pragma) and
+  check every function in the unit: functions without dead code are
+  unaffected. Dead *copies* (`x = n;`) don't work, because copy propagation
+  removes them anyway; it has to be arithmetic. A plain C variable never
+  changes the copy order (struct fields, arrays, inline arguments, casts and
+  inert `if`s are all propagated or deleted first).
+
 ## Known negative results
 
 - **Hoisting loop invariants** that retail clearly hoists can make a

@@ -63,10 +63,10 @@ void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 
  *
  * Retail saves f31 and never uses it: BuildPerspectiveMtx44 (inlined here)
  * computes a sine whose only use is a dead assignment, which survives the
- * tree optimizer only with dead-store elimination off. See UpdateModelActor
- * in ActorTrails.c for the mechanism.
+ * tree optimizer only with dead-store elimination off (this file is built
+ * with -opt nodeadstore, see configure.py). See UpdateModelActor in
+ * ActorTrails.c for the mechanism.
  */
-#pragma opt_dead_assignments off /* see the comment above */
 void UpdateSceneViewProjection(SceneView *view) {
     f32 s;
     f32 c;
@@ -106,7 +106,6 @@ void UpdateSceneViewProjection(SceneView *view) {
     SetRenderOption(RENDER_OPTION_FOG_NEAR_Z, *(u32 *) &view->nearZ);
     SetRenderOption(RENDER_OPTION_FOG_FAR_Z, *(u32 *) &view->farZ);
 }
-#pragma opt_dead_assignments reset
 
 /**
  * @note Address: 0x8012D284
@@ -331,28 +330,26 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
 /**
  * @note Address: 0x8012CD60
  * @note Size: 0x10C
- * @note Match: 99.10% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * The game's own orthographic projection builder (not SDK code: it
  * shares a constant pool with its neighbours, and it clears the matrix
  * with memset first). The z row uses 1 / (n - f) where the SDK negates
  * 1 / (f - n).
  *
- * NonMatching: only the order of the prologue's parameter copies differs
- * (retail saves n and f before t, b, l and r; same registers). Computing
- * invDepth first (or before the memset), declaring it last, or storing the
- * z row first all make it worse. The copies are emitted in parameter order
- * (CodeGen_EnumerateArgumentRegisters) and tie in the first scheduling pass,
- * and our copy block is not rescheduled after allocation; retail's order is
- * what that block would give scheduled after its saves (f31/f30 first).
- * Locals copying n and f, qualifiers and types on the parameters change
- * nothing.
+ * `depth` is dead. With dead-store elimination off (-opt nodeadstore) its
+ * fsubs reaches the backend, where it depends on n's and f's parameter
+ * copies, so the first scheduling pass issues those two ahead of t, b, l
+ * and r; the register allocator then deletes the unused fsubs. That is
+ * retail's prologue order (n and f copied first).
  */
 void BuildOrthoMtx44(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     f32 invDepth;
     f32 invWidth;
     f32 invHeight;
+    f32 depth;
 
+    depth = f - n;
     memset(m, 0, sizeof(Mtx44));
     invWidth = 1.0f / (r - l);
     invHeight = 1.0f / (t - b);
