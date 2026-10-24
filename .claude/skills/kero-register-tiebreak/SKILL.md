@@ -48,7 +48,8 @@ From reverse-engineering of the ARM Metrowerks compiler, which shares our
 compiler's optimizer (IRO) lineage. Treat the specifics as ARM findings;
 the declaration-order sweep's results on PowerPC fit them.
 
-- **Surviving locals get virtual-register numbers in declaration order.**
+- **Surviving locals get virtual-register numbers by declaration order**
+  (reverse order on GC 1.3.2, the first declared highest; see below).
   A local the optimizer propagates away (a single-use value inside one
   block) never gets one, so its declaration position cannot matter. A
   value defined in one block and read after a branch join survives. So:
@@ -77,6 +78,40 @@ the declaration-order sweep's results on PowerPC fit them.
 
 Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
 `docs/matching-playbook.md`), not in this repo.
+
+### The 1.3.2 oracle (mwcc-tools) tells you which number to change
+
+PrimeDecomp/mwcc-tools relinks the real 1.3.2 compiler with trace hooks.
+Its `trace.search` replays the colouring and names the single renumbering
+that gives retail's registers (e.g. `number %40 (body) just after %35
+(sweep)`). Its compile of a Kero unit is checked against our object, so
+the trace is the real compiler's. How to read the answer, from landed fixes:
+
+- **Named locals number in reverse declaration order, inner scopes
+  lower.** A local that must move up: declare it earlier, or at function
+  scope instead of in a block (HandleBottleCapGalleryInput: `s32 next;`
+  first at function scope, 30 -> 0). A local wanted next to another
+  local: declare it beside that one, or give a split loop counter its own
+  variable (FindGroundReachFraction's second bisection, `k`).
+- **A named local wanted above every other named local** cannot get there
+  by declaration order. Locals of an inline helper number after all the
+  caller's named locals, so move the code that owns it into a `static
+  inline` (TickTinyTee: the throw state as ThrowTinyTeePlayer, 46 -> 0).
+  Expect a second round: inside an inline the helper's own pairs (sin/cos,
+  dirX/dirZ) may want the natural order again.
+- **A wanted number among the `@` temporaries for a named local** means
+  retail had no variable there: a repeated expression (CSE temp) or an
+  inline's local. TickTinyTeeHolding recomputes `actor->pos.x -
+  player->pos.x` for the step instead of reusing `dx` (17 -> 0).
+- **A shared inline's locals** number after the caller's: two functions
+  with the same tail switch (PointAimAt, AimLevelPlayerAlongDirection)
+  share FollowAimWithView.
+- **The oracle's `trace.realize` writes C++** (`__typeof__`, mid-block
+  declarations); our C89 build rejects those. Write the C forms by hand
+  and score them with `unit.score`.
+- **A typed local copy of a `void *` parameter survives** copy
+  propagation and takes a number (`u8 *pixels = data;` in
+  LoadTextureCacheEntry, as in DrawIndexedTriangles).
 
 ## Diagnose before tuning
 
