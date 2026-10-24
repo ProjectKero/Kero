@@ -1772,9 +1772,9 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
             u8 turn = rec->strokeIndex;
 
             if (turn < 4) {
-                rect.uv.u0 = (turn << 0x14) / 256;
+                rect.uv.u0 = DIGIT_CELL_U0(turn);
                 rect.uv.v0 = 0;
-                rect.uv.u1 = (((turn << 6) + 0x40) << 0xE) / 256;
+                rect.uv.u1 = DIGIT_CELL_U1(turn);
                 rect.uv.v1 = 0x1492;
             } else {
                 s32 column = turn - 4;
@@ -1798,8 +1798,7 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
         SetDigitUv(&rect.uv, bonus % 10);
         DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
         bonus /= 10;
-}
-    while (bonus > 0);
+    } while (bonus > 0);
 }
 
 /**
