@@ -566,10 +566,8 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
         GXSetArray(i + GX_VA_TEX0, uv, stride);
         uv += 4;
     }
-
-    triangleCount = (unsigned short) stream[0];
-    quadCount = stream[1];
-    stream += 2;
+    triangleCount = *stream++;
+    quadCount = *stream++;
     if (100.0f > SquareDistVec(&g_scene->activeView->camera.eye, &((Actor *) node)->pos)) {
         SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
         FlushChannelState();
