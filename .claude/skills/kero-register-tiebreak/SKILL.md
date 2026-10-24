@@ -231,6 +231,12 @@ value-numbering and stage views need gc2 probes, so they don't work on
   ours. Fixed this way:
   DrawWorldHubCourseList (an argument's real type removes the coalesced
   copy), DrawVsArenaItemShop's loop (`y += 0x50` in the for header).
+  A removal can be invisible in the source: an asm helper reading a
+  constant through `register const f32 *p = &kConst` leaves an `li` that
+  the backend folds into the load after allocation. Loading it by name in
+  the asm (`lfs x, kConst`) keeps the block's first schedule
+  (TestVerticalProbeVsActor 4 -> 0, via MidpointVec). Compare the two
+  instruction lists of `{'schedule': True}` to find what was removed.
 - **Ours shares a value retail recomputes, or the reverse:** `dump.py`
   with `{'cse': True}`, then `{'ir': LINE}` on the first use and the
   repeat. A temp "assigned where all uses meet" is hoisted ahead of the
