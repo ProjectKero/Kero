@@ -306,10 +306,29 @@ static inline Actor *GetSalamanderBody(SalamanderExtraData *state) {
     return state->owner;
 }
 
+/* Whether `player` is rolling (pose 0x11 or 0x13) within reach of the point
+ * just ahead of the creature's mouth. */
+static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
+    Vec ahead;
+    f32 dz;
+    f32 dx;
+    u8 pose;
+
+    ScaleAddVec(&ahead, &GetSalamanderBody(state)->rot[2], 1.2f, &GetSalamanderBody(state)->pos);
+    dz = player->pos.z;
+    dz -= ahead.z;
+    dx = player->pos.x;
+    dx -= ahead.x;
+    if (dz * dz + dx * dx < 1.44f && ((pose = ((RenderSlotExtraData *) player->extraData)->pose) == 0x13 || pose == 0x11)) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 97.68% (fuzzy) 202 (objcmp) 202 (rawdiff)
+ * @note Match: 97.69% (fuzzy) 189 (objcmp) 189 (rawdiff)
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -332,6 +351,15 @@ static inline Actor *GetSalamanderBody(SalamanderExtraData *state) {
  * leading test: case 0 merged with default (first or last), case orders,
  * an if on 0 before the switch, y = 0 before the switch. And retail loads
  * the body pointer into r4 and copies it to r29 after two other loads.
+ *
+ * Stack slots: state 0's reach test is an inline helper (IsPlayerAtMouth)
+ * and states 1 and 4 declare `heading` before `dir`, as retail's slots
+ * show. HoldRider's attach/heading are the one remaining slot difference:
+ * retail puts them right under this function's own locals, ahead of the
+ * other inlined bodies'. Written in place in TickSalamander they land
+ * there (178), but its 0.1f then moves behind TickSalamander's constants
+ * in .sdata2, where retail has it before StepSalamanderCarry's, the order
+ * of a separately compiled helper.
  */
 void TickSalamander(Scene *scene, Actor *actor) {
     SalamanderExtraData *state = actor->extraData;
@@ -386,21 +414,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
             if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
                 near = FALSE;
             } else {
-                Vec ahead;
-                f32 dz;
-                f32 dx;
-                u8 pose;
-
-                ScaleAddVec(&ahead, &GetSalamanderBody(state)->rot[2], 1.2f, &GetSalamanderBody(state)->pos);
-                dz = player->pos.z;
-                dz -= ahead.z;
-                dx = player->pos.x;
-                dx -= ahead.x;
-                if (dz * dz + dx * dx < 1.44f && ((pose = ((RenderSlotExtraData *) player->extraData)->pose) == 0x13 || pose == 0x11)) {
-                    near = TRUE;
-                } else {
-                    near = FALSE;
-                }
+                near = IsPlayerAtMouth(state, player);
             }
             if (near) {
                 state->rider = player;
@@ -420,8 +434,8 @@ void TickSalamander(Scene *scene, Actor *actor) {
     }
     case 1: {
         Actor *body = GetSalamanderBody(state);
-        Vec dir;
         Vec heading;
+        Vec dir;
         Actor *target = state->rider;
 
         ref.body = body;
@@ -445,8 +459,8 @@ void TickSalamander(Scene *scene, Actor *actor) {
     case 4: {
         Actor *body = state->owner;
         RenderSlotExtraData *bodyExtra;
-        Vec dir;
         Vec heading;
+        Vec dir;
         f32 dx;
         f32 dz;
 
