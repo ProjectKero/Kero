@@ -377,10 +377,7 @@ void ExitSaveSlotSelectState(void) {
     if (g_saveSlotSelectState->movie != NULL) {
         DestroyMovie(g_saveSlotSelectState->movie);
     }
-    if (g_saveSlotSelectState->dvdAssetList != NULL) {
-        Z_Free(g_saveSlotSelectState->dvdAssetList);
-        g_saveSlotSelectState->dvdAssetList = NULL;
-    }
+    FREE_IF_USED(g_saveSlotSelectState->dvdAssetList);
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();

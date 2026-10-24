@@ -232,10 +232,7 @@ void ExitJpTitleState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
-    if (g_jpTitleState->asset != NULL) {
-        Z_Free(g_jpTitleState->asset);
-        g_jpTitleState->asset = NULL;
-    }
+    FREE_IF_USED(g_jpTitleState->asset);
     if (g_jpTitleState != NULL) {
         Z_Free(g_jpTitleState);
     }

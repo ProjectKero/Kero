@@ -37,12 +37,6 @@ void ReleaseCatalogDisplay(Scene *scene, CatalogDisplay *catalog) {
         ReleasePoolNodeTree(g_scene->actorPool, catalog->poolTree);
         catalog->poolTree = NULL;
     }
-    if (catalog->buffer3C4 != NULL) {
-        Z_Free(catalog->buffer3C4);
-        catalog->buffer3C4 = NULL;
-    }
-    if (catalog->buffer3C8 != NULL) {
-        Z_Free(catalog->buffer3C8);
-        catalog->buffer3C8 = NULL;
-    }
+    FREE_IF_USED(catalog->buffer3C4);
+    FREE_IF_USED(catalog->buffer3C8);
 }

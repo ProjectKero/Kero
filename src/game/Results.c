@@ -611,10 +611,7 @@ void ExitResultsState(void) {
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
 
-    if (g_resultsScreenContext->awardTexBuffer != NULL) {
-        Z_Free(g_resultsScreenContext->awardTexBuffer);
-        g_resultsScreenContext->awardTexBuffer = NULL;
-    }
+    FREE_IF_USED(g_resultsScreenContext->awardTexBuffer);
 
     Z_Free(g_resultsScreenContext);
     g_resultsScreenContext = NULL;

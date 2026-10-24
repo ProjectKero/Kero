@@ -98,10 +98,7 @@ void FreeActorVertexBuffer(Actor *actor) {
     RenderSlotExtraData *obj = actor->extraData;
 
     obj->link = NULL;
-    if (obj->vertexBuffer != NULL) {
-        Z_Free(obj->vertexBuffer);
-        obj->vertexBuffer = NULL;
-    }
+    FREE_IF_USED(obj->vertexBuffer);
 }
 
 /**

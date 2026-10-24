@@ -1028,10 +1028,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (lv->phaseStep == 0) {
-        if (level->snapshots != NULL) {
-            Z_Free(level->snapshots);
-            level->snapshots = NULL;
-        }
+        FREE_IF_USED(level->snapshots);
         if (lv->finishedCount == lv->playerCount) {
             g_gameStateFlags |= 0x1000;
             g_nextGameStateIndex = GAME_STATE_SCORECARD;

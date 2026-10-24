@@ -330,10 +330,7 @@ void FreeAnimSkeleton(AnimSkeleton *skeleton) {
         Z_Free(skeleton->bones);
     }
 
-    if (skeleton->tracks != NULL) {
-        Z_Free(skeleton->tracks);
-        skeleton->tracks = NULL;
-    }
+    FREE_IF_USED(skeleton->tracks);
 
     skeleton->boneCount = 0;
     skeleton->bones = NULL;

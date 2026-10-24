@@ -122,10 +122,7 @@ void CloseMovie(Movie *movie) {
         THPPlayerClose(movie->player);
         break;
     }
-    if (movie->buffer != NULL) {
-        Z_Free(movie->buffer);
-        movie->buffer = NULL;
-    }
+    FREE_IF_USED(movie->buffer);
     movie->state = MOVIE_CLOSED;
 }
 

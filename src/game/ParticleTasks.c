@@ -403,10 +403,7 @@ void ResetTaskManager(void) {
         s32 i;
 
         for (i = 0; i < manager->taskCount; i++) {
-            if (manager->tasks[i] != NULL) {
-                Z_Free(manager->tasks[i]);
-                manager->tasks[i] = NULL;
-            }
+            FREE_IF_USED(manager->tasks[i]);
         }
 
         for (i = 0; i < 8; i++) {

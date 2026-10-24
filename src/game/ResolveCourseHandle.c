@@ -66,14 +66,8 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     u32 shapeTableGeneration;
     s32 i;
 
-    if (scene->field0x68 != NULL) {
-        Z_Free(scene->field0x68);
-        scene->field0x68 = NULL;
-    }
-    if (scene->field0x6C != NULL) {
-        Z_Free(scene->field0x6C);
-        scene->field0x6C = NULL;
-    }
+    FREE_IF_USED(scene->field0x68);
+    FREE_IF_USED(scene->field0x6C);
 
     memset(g_actorTable, 0, sizeof(g_actorTable));
 

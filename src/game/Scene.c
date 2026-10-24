@@ -270,14 +270,8 @@ void ResetScene(void *scene) {
         }
         ResetResourceSlots();
 
-        if (base->field0x68 != NULL) {
-            Z_Free(base->field0x68);
-            base->field0x68 = NULL;
-        }
-        if (base->field0x6C != NULL) {
-            Z_Free(base->field0x6C);
-            base->field0x6C = NULL;
-        }
+        FREE_IF_USED(base->field0x68);
+        FREE_IF_USED(base->field0x6C);
 
         *(s8 *) ((u8 *) &base->views[0] + 0x2F0) = 0;
         *(s8 *) ((u8 *) &base->views[1] + 0x2F0) = 0;

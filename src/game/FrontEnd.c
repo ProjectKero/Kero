@@ -547,14 +547,8 @@ void ExitFrontEndState(void) {
     if (g_frontEndState->helpOverlayHandle != NULL) {
         ReleasePadTriggerPopupRecord(g_frontEndState->helpOverlayHandle);
     }
-    if (g_frontEndState->titleCatBuffer != NULL) {
-        Z_Free(g_frontEndState->titleCatBuffer);
-        g_frontEndState->titleCatBuffer = NULL;
-    }
-    if (g_frontEndState->unkA0Buffer != NULL) {
-        Z_Free(g_frontEndState->unkA0Buffer);
-        g_frontEndState->unkA0Buffer = NULL;
-    }
+    FREE_IF_USED(g_frontEndState->titleCatBuffer);
+    FREE_IF_USED(g_frontEndState->unkA0Buffer);
     Z_Free(g_frontEndState);
     g_frontEndState = NULL;
 }

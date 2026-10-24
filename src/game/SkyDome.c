@@ -69,28 +69,16 @@ SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unused, f32 cent
     if (dome != NULL) {
         memset(dome, 0, sizeof(SkyDome));
 
-        if (dome->vertices != NULL) {
-            Z_Free(dome->vertices);
-            dome->vertices = NULL;
-        }
-        if (dome->indices != NULL) {
-            Z_Free(dome->indices);
-            dome->indices = NULL;
-        }
+        FREE_IF_USED(dome->vertices);
+        FREE_IF_USED(dome->indices);
 
         memset(dome, 0, sizeof(SkyDome));
 
         dome->unused00 = 0.1f;
         dome->unused04 = 0.25f;
 
-        if (dome->vertices != NULL) {
-            Z_Free(dome->vertices);
-            dome->vertices = NULL;
-        }
-        if (dome->indices != NULL) {
-            Z_Free(dome->indices);
-            dome->indices = NULL;
-        }
+        FREE_IF_USED(dome->vertices);
+        FREE_IF_USED(dome->indices);
 
         dome->texCacheSlots[0] = -1;
         dome->texCacheSlots[1] = -1;
@@ -128,28 +116,16 @@ SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unused, f32 cent
  * including its dead buffer frees and slot scan, without the allocation.
  */
 void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unused, f32 centerY, f32 skirtY, f32 topAngle) {
-    if (dome->vertices != NULL) {
-        Z_Free(dome->vertices);
-        dome->vertices = NULL;
-    }
-    if (dome->indices != NULL) {
-        Z_Free(dome->indices);
-        dome->indices = NULL;
-    }
+    FREE_IF_USED(dome->vertices);
+    FREE_IF_USED(dome->indices);
 
     memset(dome, 0, sizeof(SkyDome));
 
     dome->unused00 = 0.1f;
     dome->unused04 = 0.25f;
 
-    if (dome->vertices != NULL) {
-        Z_Free(dome->vertices);
-        dome->vertices = NULL;
-    }
-    if (dome->indices != NULL) {
-        Z_Free(dome->indices);
-        dome->indices = NULL;
-    }
+    FREE_IF_USED(dome->vertices);
+    FREE_IF_USED(dome->indices);
 
     dome->texCacheSlots[0] = -1;
     dome->texCacheSlots[1] = -1;
@@ -186,14 +162,8 @@ void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unused
  * (ReleaseSkyDomeTexSlots, shared with CreateSkyDome and ResetSkyDome).
  */
 void ReleaseSkyDome(SkyDome *dome) {
-    if (dome->vertices != NULL) {
-        Z_Free(dome->vertices);
-        dome->vertices = NULL;
-    }
-    if (dome->indices != NULL) {
-        Z_Free(dome->indices);
-        dome->indices = NULL;
-    }
+    FREE_IF_USED(dome->vertices);
+    FREE_IF_USED(dome->indices);
 
     dome->texCacheSlots[0] = -1;
     dome->texCacheSlots[1] = -1;
@@ -281,14 +251,8 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
     dome->quarterBoundsMax.y = -FLT_MAX;
     dome->quarterBoundsMax.z = -FLT_MAX;
 
-    if (dome->vertices != NULL) {
-        Z_Free(dome->vertices);
-        dome->vertices = NULL;
-    }
-    if (dome->indices != NULL) {
-        Z_Free(dome->indices);
-        dome->indices = NULL;
-    }
+    FREE_IF_USED(dome->vertices);
+    FREE_IF_USED(dome->indices);
     dome->vertices = Z_Malloc((dome->quarterVertexCount + dome->capVertexCount) * sizeof(SkyDomeVertex));
     dome->indices = Z_Malloc((dome->indexCount + dome->unk6E) * sizeof(u16));
 

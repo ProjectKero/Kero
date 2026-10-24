@@ -495,10 +495,7 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
  */
 void FreeRecordHeapBuffers(WidgetRecord *record) {
     g_widgetRecordManager->activeMask &= ~(1 << record->slotIndex);
-    if (record->glyphs != NULL) {
-        Z_Free(record->glyphs);
-        record->glyphs = NULL;
-    }
+    FREE_IF_USED(record->glyphs);
     if (record->buffer2 != NULL) {
         if (record->flags2 & 1) {
             Z_Free(record->buffer2);

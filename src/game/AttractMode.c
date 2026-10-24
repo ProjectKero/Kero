@@ -1037,10 +1037,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             cfg = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];
         }
 
-        if (level->snapshots != NULL) {
-            Z_Free(level->snapshots);
-            level->snapshots = NULL;
-        }
+        FREE_IF_USED(level->snapshots);
 
         if (lv->flags & 0x10400000) {
             SetTextBannerAnim(level->banner, 0, 0);

@@ -515,10 +515,7 @@ void ExitWorldHubState(void) {
     if (state->helpOverlayHandle != 0) {
         ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
     }
-    if (state->dvdAssetEntry != NULL) {
-        Z_Free(state->dvdAssetEntry);
-        state->dvdAssetEntry = NULL;
-    }
+    FREE_IF_USED(state->dvdAssetEntry);
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
