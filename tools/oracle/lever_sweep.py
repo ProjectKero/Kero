@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate source variants of one function from the levers that have closed
 register and scheduling gaps in this project, score each with the oracle,
-hill-climb from the best, and write a ranked report. It never edits source:
+beam-search from the best, and write a ranked report. It never edits source:
 a person (or the cloud session) reviews the report, checks semantics and
 lands a candidate the usual way.
 
@@ -19,6 +19,10 @@ change inside the function:
   chain      `a = b = v;` -> `b = v;` `a = b;` and `a = v;` `b = v;`
   u32index   `[i]` -> `[(u32) i]` for a loop counter used as an index
   swap       swap two adjacent simple statements that share no identifier
+  reuse      one local for two same-typed values whose uses don't overlap
+  inline     a single-assignment local replaced by its expression at each use
+  load       `if (x < e) { x = e; }` reads e into a new local declared last
+  pair       two adjacent same-typed scalars become a two-element array
 
 Some levers can change what the code computes (u32index for a negative
 index, swap when an identifier hides an alias): every candidate needs a
@@ -163,6 +167,7 @@ def levers(fn):
             new = list(lines)
             new[i:i + 1] = [f'{ind}{b2} = {v};', f'{ind}{a} = {v};']
             yield f'chain-split:{i}', '\n'.join(new)
+    yield from value_levers(fn, lines)
     counters = set(re.findall(r'for \(([A-Za-z_]\w*) = ', fn))
     for c in sorted(counters):
         if re.search(r'\[' + c + r'\]', fn):
@@ -174,6 +179,85 @@ def levers(fn):
                 new = list(lines)
                 new[i], new[i + 1] = b2, a
                 yield f'swap:{i}', '\n'.join(new)
+
+
+def uses(fn, name):
+    return [m.start() for m in re.finditer(r'(?<![\w.>])' + re.escape(name) + r'\b', fn)]
+
+
+def value_levers(fn, lines):
+    """Levers on which locals hold which values (they move coloring the way no
+    declaration order can): reuse, inline and pair."""
+    decls = []
+    for i, l in enumerate(lines):
+        m = is_decl(l)
+        if m and not m.group(4):
+            decls.append((i, m.group(1), m.group(2).strip(), m.group(3), m.group(6)))
+    # reuse: B's first use comes after A's last use, same type -> B becomes A.
+    for ia, _, ta, a, _ in decls:
+        for ib, _, tb, b, _ in decls:
+            if a == b or ta != tb:
+                continue
+            ua, ub = uses(fn, a), uses(fn, b)
+            decl_b = sum(len(x) + 1 for x in lines[:ib])
+            ub_body = [p for p in ub if p > decl_b + len(lines[ib])]
+            if not ua or not ub_body or max(ua) >= min(ub_body):
+                continue
+            new = list(lines)
+            del new[ib]
+            text = '\n'.join(new)
+            text = re.sub(r'(?<![\w.>])' + re.escape(b) + r'\b', a, text)
+            yield f'reuse:{b}->{a}', text
+    # inline: `T x = e;` assigned once, e's names unassigned afterwards -> e at each use.
+    for i, ind, t, x, init in decls:
+        if not init or '(' in init or re.search(r'\b' + re.escape(x) + r'\s*(=[^=]|\+\+|--|[-+*/|&]=)', fn.split('\n', 1)[1].replace(lines[i], '')):
+            continue
+        rest = '\n'.join(lines[i + 1:])
+        if any(re.search(r'\b' + re.escape(v) + r'\s*(=[^=]|\+\+|--|[-+*/|&]=)', rest) for v in idents(init)):
+            continue
+        new = lines[:i] + lines[i + 1:]
+        text = '\n'.join(new)
+        text = re.sub(r'(?<![\w.>])' + re.escape(x) + r'\b', '(' + init + ')' if re.search(r'[-+*/|&<>?]', init) else init, text)
+        text = text.replace('(' + init + ') + ', init + ' + ')
+        yield f'inline:{x}', text
+    # load: `if (x < e) { ... x = e; }` -> `t = e; if (x < t) { ... x = t; }`, with t
+    # declared after the function's other locals (so it is numbered first).
+    top = decl_blocks(lines)
+    if top:
+        last_decl = top[0][-1]
+        k = max([int(n) for n in re.findall(r'\bload(\d+)\b', fn)] or [0])
+        for i, l in enumerate(lines):
+            m = re.match(r'^(\s+)if \((\S+) (<=?|>=?) ([^()]+?(?:\[[^\]]+\])?(?:(?:\.|->)\w+)+)\) \{$', l)
+            if not m:
+                continue
+            ind, x, op, e = m.groups()
+            body_end = next((j for j in range(i + 1, len(lines)) if lines[j] == ind + '}'), None)
+            if body_end is None or not any(lines[j].strip() == f'{x} = {e};' for j in range(i + 1, body_end)):
+                continue
+            k += 1
+            for t in ('s32', 'f32'):
+                name = f'load{k}'
+                new = list(lines)
+                for j in range(i + 1, body_end):
+                    if new[j].strip() == f'{x} = {e};':
+                        new[j] = new[j].replace(f'= {e};', f'= {name};')
+                new[i] = f'{ind}if ({x} {op} {name}) {{'
+                new.insert(i, f'{ind}{name} = {e};')
+                new.insert(last_decl + 1, f'{DECL_RE.match(lines[last_decl]).group(1)}{t} {name};')
+                yield f'load:{x}:{t}', '\n'.join(new)
+    # pair: two adjacent same-type scalar declarations -> a two-element array.
+    for (ia, inda, ta, a, inita), (ib, indb, tb, b, initb) in zip(decls, decls[1:]):
+        if ib != ia + 1 or ta != tb or inita or initb or '*' in ta:
+            continue
+        arr = a + 'Pair'
+        new = list(lines)
+        new[ia] = f'{inda}{ta} {arr}[2];'
+        del new[ib]
+        text = '\n'.join(new)
+        text = re.sub(r'(?<![\w.>])' + re.escape(a) + r'\b', arr + '[0]', text)
+        text = re.sub(r'(?<![\w.>])' + re.escape(b) + r'\b', arr + '[1]', text)
+        text = text.replace(f'{ta} {arr}[0]Pair[2];', f'{ta} {arr}[2];')
+        yield f'pair:{a},{b}', text
 
 
 _engine = None
@@ -200,16 +284,17 @@ def _score(job):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('func')
-    ap.add_argument('--rounds', type=int, default=3, help='hill-climbing rounds after the first')
-    ap.add_argument('--keep', type=int, default=6, help='candidates carried into each round')
+    ap.add_argument('--rounds', type=int, default=5, help='beam rounds after the first')
+    ap.add_argument('--keep', type=int, default=8, help='best new candidates carried into each round')
     ap.add_argument('--workers', type=int, default=max(1, min(16, (os.cpu_count() or 2) - 2)))
     ap.add_argument('--out')
+    ap.add_argument('--source', help='start from this copy of the unit source instead of the file in src/')
     args = ap.parse_args()
     unit_name = unit_of(args.func)
     with Engine(project=ROOT) as engine:
         unit = Unit(engine, unit_name)
         src_path = unit.info['source']
-    text = open(os.path.join(ROOT, src_path), encoding='utf-8').read()
+    text = open(args.source or os.path.join(ROOT, src_path), encoding='utf-8').read()
     a, b = function_span(text, args.func)
     base_fn = text[a:b]
     out = args.out or os.path.join(ROOT, 'handoffs', 'sweeps', args.func + '.md')
@@ -244,7 +329,10 @@ def main():
         ranked = sorted(((s, p, f) for p, (s, f) in results.items() if p != ('base',)), key=lambda x: (x[0], len(x[1])))
         best = ranked[0][0] if ranked else None
         print(f'round {rnd}: {len(cands)} variants, best {best} ({time.time() - t0:.0f}s)', flush=True)
-        frontier = [(p, f) for s, p, f in ranked[:args.keep] if s is not None and s <= base]
+        # Keep the best few even when worse than the base: the fixes found by hand
+        # took several steps whose middle scored worse (AwardRandomBonus: 20 -> 37 -> 0).
+        newest = [(s, p, f) for s, p, f in ranked if len(p) == rnd + 2]
+        frontier = [(p, f) for s, p, f in newest[:args.keep]]
         if best == 0 or not frontier:
             break
     pool.close()
