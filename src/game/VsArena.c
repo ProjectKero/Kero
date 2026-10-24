@@ -634,7 +634,7 @@ static inline f32 Scale(f32 value, f32 scale) {
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 99.79% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the GET READY item shop for one player (UpdateVsArenaSetupState's
  * states 6-9), faded by that player's tab glow (tabGlow[4 + playerIndex]).
@@ -652,15 +652,14 @@ static inline f32 Scale(f32 value, f32 scale) {
  * (a stocked item while browsing, a picked one while reviewing); and while
  * the menu is locked, DrawVsArenaPromptBar over it all.
  *
- * NonMatching: register numbering in the stocked-item and Done-row loops.
  * The Done button's first corner goes through Scale (artificial): retail
  * loads the -100.0f before widgets[12].current, so its common subexpression
  * was assigned in that corner's own statement; written plainly, the global
  * optimizer hoists the load ahead of the whole call instead, because its
  * uses are spread across the arguments. The second quad keeps the hoist, as
- * retail. Indexing g_vsDoneMenuIcons[i] directly (not a cursor local) took
- * it from 97 to 26 raw differences, stepping y in the for header (y's add
- * before the icon pointer's, as retail) to 25, and Scale to 23.
+ * retail. The stocked icons and the Done-row icons are indexed directly
+ * (g_vsItemIconRects[i], g_vsDoneMenuIcons[i]), not walked with cursors, and
+ * y steps in the Done-row for header.
  */
 void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     OverlayFade *glow = &state->tabGlow[4 + playerIndex];
@@ -722,16 +721,10 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         BindTexture(icon->firstPrimitive.textureId);
         SetColoredTexturedQuadState(1);
 
-        {
-            /* Stocked item i's icon is g_vsItemIconRects[i]. */
-            TexturedRect *rect = g_vsItemIconRects;
-
-            for (i = 0; i < 0x11; i++, rect++) {
-                if (state->stockedItemCounts[i] != 0) {
-                    DrawColoredQuadOffset(rect, 1, leftColor,
-                                          state->widgets[0x15 + i + playerIndex * 0x11].current, state->widgets[0x6D + i + playerIndex * 0x11].current);
-
-                }
+        for (i = 0; i < 0x11; i++) {
+            if (state->stockedItemCounts[i] != 0) {
+                DrawColoredQuadOffset(&g_vsItemIconRects[i], 1, leftColor,
+                                      state->widgets[0x15 + i + playerIndex * 0x11].current, state->widgets[0x6D + i + playerIndex * 0x11].current);
             }
         }
 
