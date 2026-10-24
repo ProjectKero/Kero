@@ -329,11 +329,11 @@ static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, reg
     register f32 *src = &pos->x;
     register f32 v;
     register f32 pXY;
-    register f32 pZ;
-    register f32 rowA;
     register f32 rowB;
     register f32 oXY;
+    register f32 rowA;
     register f32 oZ;
+    register f32 pZ;
 
     /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
@@ -373,7 +373,7 @@ static inline ParsedBlobHeader *GetSlotModel(RenderSlotExtraData *slot) {
 /**
  * @note Address: 0x8012B7E4
  * @note Size: 0x2F0
- * @note Match: 98.78% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
+ * @note Match: 99.15% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
  *
  * Poses the render slot's skeleton at its current animation time and builds
  * the matrix that takes it from model space to the world: a correction that
