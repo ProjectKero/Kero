@@ -342,7 +342,9 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
  * fsubs reaches the backend, where it depends on n's and f's parameter
  * copies, so the first scheduling pass issues those two ahead of t, b, l
  * and r; the register allocator then deletes the unused fsubs. That is
- * retail's prologue order (n and f copied first).
+ * retail's prologue order (n and f copied first). Without the pragma the
+ * tree optimizer drops it in every form tried: chained, inside an empty
+ * `if`, a ternary, a comma, a `(void)` cast, times zero.
  */
 #pragma opt_dead_assignments off /* see the comment above */
 void BuildOrthoMtx44(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
