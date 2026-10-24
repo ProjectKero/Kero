@@ -428,6 +428,19 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   separately re-check fill-statement order; doing only one can regress.
   Moving an unrelated scalar's computation is a separate lever - don't
   conflate the two.
+- **The exact slot rule (gc2 StackFrame.c assign_locals_to_memory).**
+  Memory locals are laid out upward from 0x8 in power-of-two size classes
+  (<=1, <=2, <=4, <=8, ... <=512 bytes, then larger), and within a class in
+  REVERSE declaration order: of a 12-byte and a 16-byte struct, the one
+  declared later sits lower. A size class jump explains "declaration order
+  had no effect". An unreferenced 4-byte gap in retail is a second 4-byte
+  object (one the optimizer still referenced), not padding.
+- **Int-to-float temporaries are freed only at a branch or label**
+  (CodeGen.c maketemporary/free_temporaries). Two `(f32)` conversions with
+  no branch between them take two 8-byte slots at the top of the frame;
+  retail with one slot had a branch between them. Moving one conversion
+  past an `if` (e.g. `x += advance;` at the end of the loop body) shares the
+  slot (DrawTextScaledAbout 50 -> 41).
 - **A pair that wants to be an array is a struct.** When a sweep closes
   part of a gap by turning two scalars into a two-element array, land a
   struct instead (a `Vec` for an x/z delta): it gives the same code
