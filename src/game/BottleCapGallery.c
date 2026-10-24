@@ -471,10 +471,25 @@ static void BindSlotShapeTexture(s32 slotIdx) {
     BindTexture(shape->firstPrimitive.textureId);
 }
 
+/* Each on-screen cap's name and description, at its slot's slide position. */
+static inline void DrawBottleCapTexts(BottleCapGallery *ctx) {
+    s32 i;
+    BottleCapSlot *slot = ctx->slots;
+
+    for (i = 0; i < 0x32; i++, slot++) {
+        if ((slot->y > -640.0f) && (slot->y < 640.0f)) {
+            DrawMultilineText((85.0f + slot->y), (426.0f + ctx->titleY - 80.0f), 0x12, 0x15, 2,
+                              g_activeBottleCapTable[i].name, -1);
+            DrawMultilineText((85.0f + slot->y), (380.0f + ctx->titleY), 0x12, 0x15, 2,
+                              g_activeBottleCapTable[i].desc, -1);
+        }
+    }
+}
+
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 98.79% (fuzzy) 51 (objcmp) 51 (rawdiff) equivalent
+ * @note Match: 99.67% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
  *
  * The Bottle Cap gallery screen's (game state 15, see BottleCapState)
  * top-level per-frame update+draw routine - called from UpdateBottleCapState
@@ -514,13 +529,17 @@ static void BindSlotShapeTexture(s32 slotIdx) {
  *     (`DrawScreenFadeOverlay`/`DrawFadeState`) gated by their own flag bytes
  *     (`g_screenFadeOverlay`/`g_fadeState`), then finishes the frame.
  *
- * NonMatching: register allocation and a swapped f1/f2 pair through the
- * rsqrt refinement.
+ * NonMatching: register numbering only. The 1.3.2 oracle's graph search
+ * wants the text loop's table cursor (the compiler's copy of the helper's
+ * `i`) numbered after `i` itself; the slot loops' scene pointer and the
+ * actor table's address are numbered around it.
  */
 void UpdateBottleCapGallery(BottleCapGallery *ctx) {
+    ShapeRecord *shape;
+    u32 flashColor;
     Actor *spotlightActor;
-    BottleCapSlot *slot;
     s32 i;
+    BottleCapSlot *slot;
     ShapeTableEntry *shapeEntries;
 
     ResetRenderState();
@@ -528,11 +547,8 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     DrawBottleCapGalleryPanel(ctx);
 
     if (ctx->flashAlpha != 0) {
-        u32 flashColor;
-
         SetTexturedBlendState();
-        i = 4;
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, i);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
         flashColor = 0x28780A00U | (u8) ctx->flashAlpha;
         SetColoredTexturedQuadState(1);
@@ -614,7 +630,6 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
     if (ctx->infoAlpha != 0) {
         u32 cursorColor = 0xFFFFFF00U | (u8) ctx->infoAlpha;
-        ShapeRecord *shape;
 
         /* Inline copy of GetActorShape: calling it changes this function's code. */
         shape = g_scene->shapeTable->entries[g_actorTable[9]->shapeIndex].shape;
@@ -636,16 +651,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         (ctx->infoAlpha != 0) &&
         !(ctx->titleY > 480.0f)) {
         SetFontAtlas(0);
-
-        slot = ctx->slots;
-        for (i = 0; i < 0x32; i++, slot++) {
-            if ((slot->y > -640.0f) && (slot->y < 640.0f)) {
-                DrawMultilineText((85.0f + slot->y), (426.0f + ctx->titleY - 80.0f), 0x12, 0x15, 2,
-                                  g_activeBottleCapTable[i].name, -1);
-                DrawMultilineText((85.0f + slot->y), (380.0f + ctx->titleY), 0x12, 0x15, 2,
-                                  g_activeBottleCapTable[i].desc, -1);
-            }
-        }
+        DrawBottleCapTexts(ctx);
     }
 
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
@@ -669,7 +675,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
  * paired-single intrinsics and never emits them from C). It takes the
  * ps_rsqrte estimate. */
 static f32 RsqrtNewtonRaphson3(register f32 x) {
-    register f32 y0, y1, coef;
+    register f32 y1, y0, coef;
     register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
     /* FIXME: asm with no C equivalent for non-MWCC builds. */
