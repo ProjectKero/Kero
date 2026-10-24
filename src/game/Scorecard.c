@@ -449,9 +449,7 @@ void ExitScorecardState(void) {
 
     ResetScene(g_scene);
 
-    Z_Free(g_scorecardContext);
-
-    g_scorecardContext = NULL;
+    FREE(g_scorecardContext);
 }
 
 /**

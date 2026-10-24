@@ -613,8 +613,7 @@ void ExitResultsState(void) {
 
     FREE_IF_USED(g_resultsScreenContext->awardTexBuffer);
 
-    Z_Free(g_resultsScreenContext);
-    g_resultsScreenContext = NULL;
+    FREE(g_resultsScreenContext);
 }
 
 /**

@@ -26,8 +26,7 @@ void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
         decompressed = Z_Malloc(size);
         if (decompressed != NULL) {
             if (InflateBuffer(decompressed, &size, bytes + 6, srcSize - 6) != 0) {
-                Z_Free(decompressed);
-                decompressed = NULL;
+                FREE(decompressed);
             }
             if (sizeOut != NULL) {
                 *sizeOut = size;

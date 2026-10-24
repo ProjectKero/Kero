@@ -28,8 +28,7 @@ WorkerThreadBlock *CreateWorkerThread(LevelData *level) {
         if (OSCreateThread(&block->thread, LoadLevelThread, level, &block->thread, sizeof(block->stack), 0x11, 1) != 0) {
             return block;
         }
-        Z_Free(block);
-        block = NULL;
+        FREE(block);
     }
     return block;
 }
@@ -89,7 +88,6 @@ void DestroyWorkerThread(LevelData *level) {
                 notTerminated = 0;
             }
         } while (notTerminated != 0);
-        Z_Free(level->workerThread);
-        level->workerThread = NULL;
+        FREE(level->workerThread);
     }
 }

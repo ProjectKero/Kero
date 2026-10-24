@@ -520,8 +520,7 @@ void ExitWorldHubState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
-    Z_Free(g_selectScreenState.courseSelect);
-    g_selectScreenState.courseSelect = NULL;
+    FREE(g_selectScreenState.courseSelect);
 }
 
 /**

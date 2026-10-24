@@ -215,9 +215,7 @@ void ExitSoundTestState(void) {
 
     ResetScene(g_scene);
 
-    Z_Free(g_soundTestState);
-
-    g_soundTestState = NULL;
+    FREE(g_soundTestState);
 
 }
 

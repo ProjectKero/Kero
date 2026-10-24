@@ -204,8 +204,7 @@ void ExitPlanetSelectState(void) {
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
 
-    Z_Free(g_selectScreenState.planetSelect);
-    g_selectScreenState.planetSelect = NULL;
+    FREE(g_selectScreenState.planetSelect);
 }
 
 static void DrawPlanetSelectPrompt(PlanetSelectState *state);

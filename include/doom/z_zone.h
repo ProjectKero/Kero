@@ -34,6 +34,13 @@ void *Z_Malloc(u32 size);
 void Z_Free(void *ptr);
 void *Z_Realloc(void *ptr, s32 newSize);
 
+/* Frees `p` and clears it. */
+#define FREE(p) \
+    { \
+        Z_Free(p); \
+        (p) = NULL; \
+    }
+
 /* Frees `p` when it is set and clears it (a statement: no trailing
  * semicolon needed, and no do-while wrapper, which would change the code). */
 #define FREE_IF_USED(p) \

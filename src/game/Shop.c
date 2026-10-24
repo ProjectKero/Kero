@@ -365,8 +365,7 @@ void ExitShopState(void) {
     ClearPadSlotFlags(1U);
     ReleaseCatalogDisplay(g_scene, &g_shopState->catalog);
     ResetScene(g_scene);
-    Z_Free(g_shopState);
-    g_shopState = NULL;
+    FREE(g_shopState);
 }
 
 /**

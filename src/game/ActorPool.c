@@ -92,8 +92,7 @@ void ReleaseAllPoolNodesInArray(void *ctx) {
             }
             if (node->extraData != NULL) {
                 if ((node->flags & 0x80000000) == 0) {
-                    Z_Free(node->extraData);
-                    node->extraData = NULL;
+                    FREE(node->extraData);
                 }
             }
             node->type = ACTOR_TYPE_NONE;
@@ -211,8 +210,7 @@ void ReleaseActor(ActorPool *actorPool, Actor *node) {
         }
         if (node->extraData != NULL) {
             if ((node->flags & 0x80000000) == 0) {
-                Z_Free(node->extraData);
-                node->extraData = NULL;
+                FREE(node->extraData);
             }
         }
         node->type = ACTOR_TYPE_NONE;

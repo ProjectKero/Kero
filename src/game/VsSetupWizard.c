@@ -575,8 +575,7 @@ void ExitVsSetupState(void) {
     ClearPadSlotFlags(1);
     ReleaseCatalogDisplay(g_scene, &g_vsSetupState->catalog);
     ResetScene(g_scene);
-    Z_Free(g_vsSetupState);
-    g_vsSetupState = NULL;
+    FREE(g_vsSetupState);
 }
 
 /**

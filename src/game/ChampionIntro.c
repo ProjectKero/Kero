@@ -159,8 +159,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
         level->introBanner = Z_Malloc(sizeof(*level->introBanner));
         created = level->introBanner;
         if (created == NULL) {
-            Z_Free(level->introCatalog);
-            level->introCatalog = NULL;
+            FREE(level->introCatalog);
             return 0xA;
         }
 
@@ -227,8 +226,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
             FinishChampionLevelLoad(level);
             SetTextBannerAnim(level->banner, 0, 0);
             Z_Free(level->introBanner);
-            Z_Free(level->introCatalog);
-            level->introCatalog = NULL;
+            FREE(level->introCatalog);
             g_frameTimeNeedsReset = 1;
             return 0xA;
         }
@@ -270,8 +268,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
         banner = level->introBanner;
 
         if (banner == NULL) {
-            Z_Free(level->introCatalog);
-            level->introCatalog = NULL;
+            FREE(level->introCatalog);
             return 0xA;
         }
 
@@ -288,8 +285,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
             DestroyWorkerThread(level);
             FinishChampionLevelLoad(level);
             Z_Free(level->introBanner);
-            Z_Free(level->introCatalog);
-            level->introCatalog = NULL;
+            FREE(level->introCatalog);
             g_frameTimeNeedsReset = 1;
             return 0xA;
         }

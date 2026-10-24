@@ -549,8 +549,7 @@ void ExitFrontEndState(void) {
     }
     FREE_IF_USED(g_frontEndState->titleCatBuffer);
     FREE_IF_USED(g_frontEndState->unkA0Buffer);
-    Z_Free(g_frontEndState);
-    g_frontEndState = NULL;
+    FREE(g_frontEndState);
 }
 
 /**

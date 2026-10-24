@@ -1189,8 +1189,7 @@ void ExitSaveScreenState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
-    Z_Free(g_saveSlotSelectState);
-    g_saveSlotSelectState = NULL;
+    FREE(g_saveSlotSelectState);
 }
 
 /* Real .data object, size 0x80 (32 pointers) - see GetWorldHubPlayer's

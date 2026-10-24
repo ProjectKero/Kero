@@ -443,8 +443,7 @@ void ExitGashaponState(void) {
     }
     ReleaseCatalogDisplay(g_scene, &g_gashaponState->catalog);
     ResetScene(g_scene);
-    Z_Free(g_gashaponState);
-    g_gashaponState = NULL;
+    FREE(g_gashaponState);
 }
 
 /**

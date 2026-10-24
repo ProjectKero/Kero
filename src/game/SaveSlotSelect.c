@@ -381,8 +381,7 @@ void ExitSaveSlotSelectState(void) {
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    Z_Free(g_saveSlotSelectState);
-    g_saveSlotSelectState = NULL;
+    FREE(g_saveSlotSelectState);
 }
 
 /**

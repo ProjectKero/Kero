@@ -45,8 +45,7 @@ IndexedElementArray *CreateIndexedElementArray(u32 stride, u32 initialCapacity, 
         array->growBy = growBy;
         array->count = 0;
         if (!ResetIndexedElementCapacity(array)) {
-            Z_Free(array);
-            array = NULL;
+            FREE(array);
         }
     }
     return array;
@@ -173,8 +172,7 @@ s32 ShrinkIndexedElementArray(IndexedElementArray *array) {
     count = array->count;
     if (count < array->capacity) {
         if (count == 0) {
-            Z_Free(array->data);
-            array->data = NULL;
+            FREE(array->data);
             return 1;
         }
         data = Z_Realloc(array->data, count * array->stride);
@@ -231,8 +229,7 @@ s32 SealIndexedElementArray(IndexedElementArray *array, BOOL flush) {
     }
     if (count < array->capacity) {
         if (count == 0) {
-            Z_Free(array->data);
-            array->data = NULL;
+            FREE(array->data);
         } else {
             data = Z_Realloc(array->data, count * array->stride);
             if (data != NULL) {

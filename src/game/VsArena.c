@@ -572,8 +572,7 @@ void ExitVsArenaState(void) {
 
     ClearPadSlotFlags(0x1f);
     ResetScene(g_scene);
-    Z_Free(g_vsArenaSetupState);
-    g_vsArenaSetupState = NULL;
+    FREE(g_vsArenaSetupState);
 }
 
 /**

@@ -42,8 +42,7 @@ static inline void *InflateArchiveSection(u8 *archive, s32 index, s32 *sizeOut) 
 
     if (data != NULL) {
         if (InflateBuffer(data, &size, section + 1, length - 4) != 0) {
-            Z_Free(data);
-            data = NULL;
+            FREE(data);
         }
         if (sizeOut != NULL) {
             *sizeOut = size;
