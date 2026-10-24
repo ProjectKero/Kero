@@ -891,7 +891,7 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
     u64 slotMask;
     s32 i;
 
-    memset(root->vertexRemap, 0, root->vertexRemapCount * 4);
+    memset(remap, 0, root->vertexRemapCount * 4);
     slotMask = 0;
     for (i = 0; i < triCount; i++) {
         remap[tri->vtxIndex[0]]++;
@@ -914,7 +914,7 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 99.12% (fuzzy) 53 (objcmp) 53 (rawdiff)
+ * @note Match: 99.21% (fuzzy) 92 (objcmp) 92 (rawdiff) equivalent
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -931,9 +931,13 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
  * temporaries, which the backend's value numbering merges into one `li` and
  * two copies as in retail, and its memset comes after the parameter copies.
  *
- * NonMatching: registers are numbered differently, and retail loads
- * vertexRemapCount before vertexRemap for the memset (ours loads them the
- * other way round).
+ * The memset clears through the helper's remap parameter, which loads
+ * vertexRemapCount first and vertexRemap straight into remap's saved
+ * register, as retail does. In each face loop the face count is the inner
+ * variable of a chained zero (`faceCount = i = 0`), which leaves the loop
+ * counter sharing the slot test's zero and the count with its own `li`.
+ *
+ * NonMatching: registers are numbered differently.
  */
 BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                                 OctreeBuildQuad *quads) {
@@ -950,8 +954,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 
     slotMask = CountFaceVertexUses(root, remap, triCount, tris, quadCount, quads);
 
-    vertexCount = 0;
-    for (i = 0; i < root->vertexRemapCount; remap++, i++) {
+    for (i = 0, vertexCount = 0; i < root->vertexRemapCount; remap++, i++) {
         if (*remap != 0) {
             *remap = ++vertexCount;
         }
@@ -974,7 +977,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
      * loop's pointers from a register holding 0 (an unfolded mulli/slwi,
      * with the counter in its own register), which is what a chained zero
      * through a variable the loop modifies gives (as in InitScorecardState's
-     * `p = bestVal = bestIdx = 0`); 211 -> 53 differing bytes. */
+     * `p = bestVal = bestIdx = 0`). */
     for (i = faceCount = 0; i < root->vertexRemapCount; i++) {
         if (root->vertexRemap[i] != 0) {
             OctreeVertex *dst = PushIndexedElement(root->vertexPool);
@@ -988,7 +991,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     for (slot = 0; slot < 64; slot++) {
         if (node->slotMask & ((u64) 1 << slot)) {
             node->slotTris[slot] = (OctreeFace *) root->slotTriPool->count;
-            for (i = 0, faceCount = 0, tri = tris; i < triCount; tri++, i++) {
+            for (faceCount = i = 0, tri = tris; i < triCount; tri++, i++) {
                 if (slot == tri->slot) {
                     u8 *face = PushIndexedElement(root->slotTriPool);
 
@@ -1001,7 +1004,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
             node->slotTriCount[slot] = faceCount;
 
             node->slotQuads[slot] = (OctreeFace *) root->slotQuadPool->count;
-            for (j = 0, faceCount = 0, quad = quads; j < quadCount; quad++, j++) {
+            for (faceCount = j = 0, quad = quads; j < quadCount; quad++, j++) {
                 if (slot == quad->slot) {
                     u8 *face = PushIndexedElement(root->slotQuadPool);
 
