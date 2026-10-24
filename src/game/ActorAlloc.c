@@ -29,7 +29,7 @@ static inline void AllocBlendVertexBuffer(Actor *arg) {
     shape = GetActorShape(arg);
     count = shape->primitiveCount;
     prim = &shape->firstPrimitive;
-    for (i = 0, sum = 0, colorFlags = 0; i < count; i++) {
+    for (colorFlags = sum = i = 0; i < count; i++) {
         sum += prim->vertexCount;
         colorFlags |= prim->flags & SHAPE_PRIMITIVE_HAS_COLOR;
         /* Inline copy of NextShapePrimitive: calling it changes this function's code. */
@@ -49,7 +49,7 @@ static inline void AllocBlendVertexBuffer(Actor *arg) {
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 99.59% (fuzzy) 3 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Allocates a motion node under `ctx` (a frame-sequence node, MOTION_KIND_FRAMES) that
  * animates `ctx`'s shape. For a type 0xC (ACTOR_TYPE_ANIM_BLEND) actor, `ctx`'s extra data starts with an
@@ -58,15 +58,6 @@ static inline void AllocBlendVertexBuffer(Actor *arg) {
  * is zeroed except for its frame, nextFrame (both `ctx`'s shape index), a 1.0 duration and
  * the DONE flag. If the shape has vertices, a skinned vertex buffer (0x14 or 0x18 bytes a
  * vertex) is allocated and stored in whichever frame block `ctx` now points at.
- *
- * NonMatching: retail loads the vertex sum's zero on its own; ours copies
- * it from the NULL stores' zero (3 words).
- *
- * Tried without gain: `for (i = 0, sum = 0, colorFlags = 0; ...)` gives the
- * mask retail's copy from the sum; the sum's own `li` still comes from the
- * NULL stores' zero. Types of sum/colorFlags, their declaration order, `if
- * (count > 0)` around the loop and the initializer orderings leave it at 3
- * or worse.
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
     Actor *actor = AllocActor(ACTOR_TYPE_MOTION, parent, -1);

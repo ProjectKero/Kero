@@ -898,7 +898,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "game/ActorAlloc.c"),
+            Object(Matching, "game/ActorAlloc.c"),
             Object(NonMatching, "game/Motion.c"),
             Object(Matching, "game/MotionNodeOps.c"),
             Object(Matching, "game/CountActorChainLength.c"),
