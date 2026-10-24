@@ -239,10 +239,46 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     }
 }
 
+/* Grabs the player onto the stretch of `path` it is within the grab radius of
+ * (`radiusSq` is its square) and between the ends of, if there is one. */
+static inline void TryGrabPath(PathExtraData *path, Actor *player, f32 radiusSq) {
+    s32 i;
+
+    for (i = 0; i < path->count - 1; i++) {
+        Vec direction;
+        Vec toStart;
+        f32 length;
+        f32 along;
+
+        if (!(SquareDistVec(&player->pos, &path->stretches[i].midpoint) <= path->stretches[i].length)) {
+            continue;
+        }
+        length = ComputeNormalizedDelta(&direction, &path->stretches[i].center, &path->stretches[i + 1].center);
+        SubVec(&toStart, &player->pos, &path->stretches[i].center);
+        along = DotVec(&toStart, &direction);
+        if (!(along >= 0.0f) || !(along <= length)) {
+            continue;
+        }
+        ScaleVec(&direction, &direction, along);
+        if (SquareDistVec(&toStart, &direction) <= radiusSq) {
+            path->index = i;
+            path->flags |= 1;
+            ((RenderSlotExtraData *) player->extraData)->stateTime = 0.0f;
+            SetMovementPose(player, 0x1E);
+            path->position = player->pos;
+            path->current = player->pos;
+            path->previous = path->current;
+            PlaySfxAtPositionB(0xD0, &player->pos, 30.0f);
+            path->sfx = PlaySfx(0xD1);
+            return;
+        }
+    }
+}
+
 /**
  * @note Address: 0x80086A24
  * @note Size: 0x36C
- * @note Match: 99.66% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The tick of ACTOR_CODE_TUBE, a path (the stretches BuildShapePathExtraData
  * made from its shape) the player can ride. While nobody is on it
@@ -254,14 +290,10 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
  * starts at the player and a sound plays at its position and the sliding
  * sound starts. While riding it steps the ride (StepRailRide), or lets go if
  * the player is gone.
- *
- * NonMatching: register numbering only (the loop's stretch pointer and index
- * swap, and the pose test keeps its flag in r3).
  */
 void TickTube(Scene *scene, Actor *actor) {
     Actor *player = g_levelData->player;
     PathExtraData *path = actor->extraData;
-    s32 i;
 
     if (path->flags & 1) {
         if (player == NULL || path->index < 0) {
@@ -292,35 +324,7 @@ void TickTube(Scene *scene, Actor *actor) {
             && actor->pos.z + actor->extentMax.z >= player->pos.z + player->extentMin.z) {
             radiusSq = path->radius * path->radius;
             if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-                for (i = 0; i < path->count - 1; i++) {
-                    Vec toStart;
-                    Vec direction;
-                    f32 length;
-                    f32 along;
-
-                    if (!(SquareDistVec(&player->pos, &path->stretches[i].midpoint) <= path->stretches[i].length)) {
-                        continue;
-                    }
-                    length = ComputeNormalizedDelta(&direction, &path->stretches[i].center, &path->stretches[i + 1].center);
-                    SubVec(&toStart, &player->pos, &path->stretches[i].center);
-                    along = DotVec(&toStart, &direction);
-                    if (!(along >= 0.0f) || !(along <= length)) {
-                        continue;
-                    }
-                    ScaleVec(&direction, &direction, along);
-                    if (SquareDistVec(&toStart, &direction) <= radiusSq) {
-                        path->index = i;
-                        path->flags |= 1;
-                        ((RenderSlotExtraData *) player->extraData)->stateTime = 0.0f;
-                        SetMovementPose(player, 0x1E);
-                        path->position = player->pos;
-                        path->current = player->pos;
-                        path->previous = path->current;
-                        PlaySfxAtPositionB(0xD0, &player->pos, 30.0f);
-                        path->sfx = PlaySfx(0xD1);
-                        return;
-                    }
-                }
+                TryGrabPath(path, player, radiusSq);
             }
         }
     }
