@@ -181,10 +181,74 @@ static inline PlayerState *GetActivePlayerState(void) {
     return &g_levelData->playerStates[g_levelData->activePlayer];
 }
 
+/* Lays out the eight tween slots: the first five 0x96 apart from x = 20,
+ * the rest 0x118 apart from x = 40. */
+static inline void LayOutThrowResultSlots(ThrowResultScreen *screen) {
+    s32 i;
+    ApproachValue *slot;
+    f32 x;
+
+    slot = screen->slots[0];
+    for (i = 0; i < 5; i++, slot += 5) {
+        x = (0x14 + i * 0x96);
+        slot[0].target = x;
+        slot[0].current = x;
+        slot[1].target = 460.0f;
+        slot[1].current = 460.0f;
+        slot[2].target = 0.0f;
+        slot[2].current = 0.0f;
+        slot[3].target = 0.0f;
+        slot[3].current = 0.0f;
+        slot[3].rate = 0.0f;
+        slot[2].rate = 0.0f;
+        slot[1].rate = 0.0f;
+        slot[0].rate = 0.0f;
+        slot[1].threshold = 1.0f;
+        slot[0].threshold = 1.0f;
+        slot[2].threshold = 0.015625f;
+        slot[3].threshold = 0.001f;
+    }
+    for (; i < 8; i++, slot += 5) {
+        x = ((i - 5) * 0x118 + 0x28);
+        slot[0].target = x;
+        slot[0].current = x;
+        slot[1].target = 400.0f;
+        slot[1].current = 400.0f;
+        slot[2].target = 0.0f;
+        slot[2].current = 0.0f;
+        slot[4].target = 0.0f;
+        slot[4].current = 0.0f;
+        slot[3].rate = 0.0f;
+        slot[2].rate = 0.0f;
+        slot[1].rate = 0.0f;
+        slot[0].rate = 0.0f;
+        slot[4].threshold = 1.0f;
+        slot[1].threshold = 1.0f;
+        slot[0].threshold = 1.0f;
+        slot[2].threshold = 0.015625f;
+        slot[3].threshold = 0.001f;
+        slot[4].rate = 0.3f;
+    }
+    slot[4].target = 0.0f;
+    slot[4].current = 0.0f;
+    slot[4].threshold = 1.0f;
+    slot[1].threshold = 1.0f;
+    slot[0].threshold = 1.0f;
+    slot[2].threshold = 0.015625f;
+    slot[3].threshold = 0.001f;
+    slot[2].current = 0.0f;
+    slot[2].target = 1.0f;
+    slot[1].rate = 0.3f;
+    slot[0].rate = 0.3f;
+    slot[3].rate = 0.0f;
+    slot[2].rate = 0.1f;
+    slot[4].rate = 0.3f;
+}
+
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
- * @note Match: 99.37% (fuzzy) 209 (objcmp) 209 (rawdiff)
+ * @note Match: 100%
  *
  * Sets the throw-result board `screen` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
@@ -195,13 +259,11 @@ static inline PlayerState *GetActivePlayerState(void) {
  * 0 otherwise; the two kinds differ in the position and size of the top
  * widgets.
  *
- * NonMatching: the zero stored into the fade alphas is its own register here
- * (one extra `li`), where retail reuses the loop counter's. Setting `i` before
- * the fades, a loop over the fades and declaration order do not change it.
+ * The slots are laid out by an inline (LayOutThrowResultSlots): its counter
+ * is a temporary, so the backend's value numbering gives it the zero just
+ * stored to the fade alphas, as retail does.
  */
 void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
-    ApproachValue *slot;
-    s32 i;
     f32 x;
 
     if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
@@ -302,61 +364,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
     screen->fadeAlpha[2] = 0;
     screen->fades[0].target = 0.5f;
     screen->fades[0].rate = 0.3f;
-    slot = screen->slots[0];
-    for (i = 0; i < 5; i++, slot += 5) {
-        x = (0x14 + i * 0x96);
-        slot[0].target = x;
-        slot[0].current = x;
-        slot[1].target = 460.0f;
-        slot[1].current = 460.0f;
-        slot[2].target = 0.0f;
-        slot[2].current = 0.0f;
-        slot[3].target = 0.0f;
-        slot[3].current = 0.0f;
-        slot[3].rate = 0.0f;
-        slot[2].rate = 0.0f;
-        slot[1].rate = 0.0f;
-        slot[0].rate = 0.0f;
-        slot[1].threshold = 1.0f;
-        slot[0].threshold = 1.0f;
-        slot[2].threshold = 0.015625f;
-        slot[3].threshold = 0.001f;
-    }
-    for (; i < 8; i++, slot += 5) {
-        x = ((i - 5) * 0x118 + 0x28);
-        slot[0].target = x;
-        slot[0].current = x;
-        slot[1].target = 400.0f;
-        slot[1].current = 400.0f;
-        slot[2].target = 0.0f;
-        slot[2].current = 0.0f;
-        slot[4].target = 0.0f;
-        slot[4].current = 0.0f;
-        slot[3].rate = 0.0f;
-        slot[2].rate = 0.0f;
-        slot[1].rate = 0.0f;
-        slot[0].rate = 0.0f;
-        slot[4].threshold = 1.0f;
-        slot[1].threshold = 1.0f;
-        slot[0].threshold = 1.0f;
-        slot[2].threshold = 0.015625f;
-        slot[3].threshold = 0.001f;
-        slot[4].rate = 0.3f;
-    }
-    slot[4].target = 0.0f;
-    slot[4].current = 0.0f;
-    slot[4].threshold = 1.0f;
-    slot[1].threshold = 1.0f;
-    slot[0].threshold = 1.0f;
-    slot[2].threshold = 0.015625f;
-    slot[3].threshold = 0.001f;
-    slot[2].current = 0.0f;
-    slot[2].target = 1.0f;
-    slot[1].rate = 0.3f;
-    slot[0].rate = 0.3f;
-    slot[3].rate = 0.0f;
-    slot[2].rate = 0.1f;
-    slot[4].rate = 0.3f;
+    LayOutThrowResultSlots(screen);
 }
 
 /**
