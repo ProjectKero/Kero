@@ -4,7 +4,7 @@ report (handoffs/sweeps/<Func>.md) as it is written. Functions that already
 have a report are skipped, so the command can be rerun after a stop.
 
     MWCC_ORACLE_ROOT=... python tools/oracle/sweep_queue.py handoffs/sweeps/queue.txt [--reverse]
-        [--workers N] [--rounds 5]
+        [--workers N] [--rounds 1]
 
 The queue file lists one function per line (`#` starts a comment).
 """
@@ -26,7 +26,7 @@ def main():
     ap.add_argument('queue')
     ap.add_argument('--reverse', action='store_true')
     ap.add_argument('--workers', type=int)
-    ap.add_argument('--rounds', type=int, default=5)
+    ap.add_argument('--rounds', type=int, default=1)
     args = ap.parse_args()
     funcs = [l.split('#')[0].strip() for l in open(os.path.join(ROOT, args.queue), encoding='utf-8')]
     funcs = [f for f in funcs if f]

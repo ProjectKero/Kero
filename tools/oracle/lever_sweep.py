@@ -5,7 +5,7 @@ beam-search from the best, and write a ranked report. It never edits source:
 a person (or the cloud session) reviews the report, checks semantics and
 lands a candidate the usual way.
 
-    MWCC_ORACLE_ROOT=... python tools/oracle/lever_sweep.py FUNC [--rounds 3] [--keep 6]
+    MWCC_ORACLE_ROOT=... python tools/oracle/lever_sweep.py FUNC [--rounds 1] [--always] [--keep 6]
         [--workers N] [--out handoffs/sweeps/FUNC.md]
 
 The unit comes from build/GKREB2/report.json. Each lever is a small textual
@@ -500,7 +500,9 @@ def _score(job):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('func')
-    ap.add_argument('--rounds', type=int, default=5, help='beam rounds after the first')
+    ap.add_argument('--rounds', type=int, default=1, help='beam rounds after the first')
+    ap.add_argument('--always', action='store_true',
+                    help='run the later rounds even when the first finds nothing below the base')
     ap.add_argument('--keep', type=int, default=8, help='best new candidates carried into each round')
     ap.add_argument('--per-kind', type=int, default=2, help='also carry the best N of each lever kind')
     ap.add_argument('--workers', type=int, default=max(1, min(16, (os.cpu_count() or 2) - 2)))
@@ -546,6 +548,10 @@ def main():
         ranked = sorted(((s, p, f) for p, (s, f) in results.items() if p != ('base',)), key=lambda x: (x[0], len(x[1])))
         best = ranked[0][0] if ranked else None
         print(f'round {rnd}: {len(cands)} variants, best {best} ({time.time() - t0:.0f}s)', flush=True)
+        # Every gain the bots' sweeps found was one lever; later rounds only paid
+        # off after a first-round gain, so they run only then (unless --always).
+        if rnd == 0 and not args.always and (best is None or best >= base):
+            break
         # Keep the best few even when worse than the base: the fixes found by hand
         # took several steps whose middle scored worse (AwardRandomBonus: 20 -> 37 -> 0).
         newest = [(s, p, f) for s, p, f in ranked if len(p) == rnd + 2]
