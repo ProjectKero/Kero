@@ -2972,7 +2972,7 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.71% (fuzzy) 66 (objcmp) 66 (rawdiff)
+ * @note Match: 99.72% (fuzzy) 63 (objcmp) 63 (rawdiff)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3068,9 +3068,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
         } else {
             ScaleAddVec(&actor->pos, &actor->rot[1], obj->rootDelta.z, &actor->pos);
             if (fabsf(obj->rootDelta.y) > 1e-07f) {
-                f32 stepA = obj->rootDelta.y;
-
-                ScaleAddVec(&actor->pos, &actor->rot[2], stepA, &actor->pos);
+                ScaleAddVec(&actor->pos, &actor->rot[2], obj->rootDelta.y, &actor->pos);
             }
             AimAlongMotion(actor, obj);
         }
