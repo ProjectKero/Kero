@@ -736,6 +736,12 @@ static inline s32 MotionTick(MotionNodeState *state) {
  * whose fabsf and duration temporaries retail numbers copy by copy, where
  * this build numbers both duration CSE temporaries first. A duration local
  * in the helper breaks its three matching users.
+ * Kind 0's rotation clamp: retail sets up EvaluateQuatTrack's first two
+ * arguments, then branches and clamps `tick` in its own register (`mr r30,
+ * r0`) before passing it; ours selects into r5. `if (tick > last) tick =
+ * last;` gives the conditional move but puts the arguments after the branch
+ * (25); the clamp inside the argument, an assignment there, or an inline
+ * clamping helper don't change the code.
  */
 s32 UpdateMotionNode(Scene *scene, Actor *node) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
