@@ -634,10 +634,34 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     extra->baseAngle = extra->angle;
 }
 
+/* Whether `mover`, above `point` (the ring's centre, raised), is within the
+ * ring's reach of it and touches the hub or one of the six ring actors. The
+ * ring loop reads the mover's position through `pos`, which keeps the two
+ * loads in the loop: retail's counted loop is then unrolled by three, not six. */
+static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *point) {
+    s32 i;
+    Vec *pos = &mover->pos;
+
+    if (mover->pos.y <= point[1]) {
+        return 0;
+    }
+    if (GroundDistanceSquared((Vec *) point, &mover->pos) < 14.244585f) {
+        if (GroundDistanceSquared(&ring->hub->pos, &mover->pos) < 3.61f) {
+            return 1;
+        }
+        for (i = 0; i < 6; i++) {
+            if (GroundDistanceSquared(&ring->ring[i]->pos, pos) < 1.44f) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 97.80% (fuzzy) 46 (objcmp) 46 (rawdiff)
+ * @note Match: 99.18% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
@@ -657,10 +681,13 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
  * The pose test uses an IsInAirbornePose helper (as in Elevator.c), which
  * gives retail's branch shape.
  *
- * NonMatching: the ring loop has retail's shape (two counted passes of
- * three tests). Retail still keeps the extra-data base with 0x40 as each
- * load's displacement, re-reads the mover's position on each pass, and
- * carries a dead counter stepping by 2; the rest is register numbering.
+ * The touch test is the TouchesRing helper: its plain six-pass ring loop is
+ * what retail unrolls into two counted passes of three tests (with the
+ * dead counter stepping by 2), and its shared `return 0` gives retail's
+ * single `hit = 0` block.
+ *
+ * NonMatching: every integer register matches; eight floating-point
+ * registers in the touch test are numbered differently.
  */
 s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     BubbleTowerExtraData *ring = ((BubbleTowerPartExtraData *) target->extraData)->ring;
@@ -686,34 +713,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             point[0] = center->pos.x;
             point[1] = 3.8f + center->pos.y;
             point[2] = center->pos.z;
-            if (mover->pos.y <= point[1]) {
-                hit = 0;
-            } else if (GroundDistanceSquared((Vec *) point, &mover->pos) < 14.244585f) {
-                if (GroundDistanceSquared(&ring->hub->pos, &mover->pos) < 3.61f) {
-                    hit = 1;
-                } else {
-                    /* Retail walks the six ring actors as two rows of three: a
-                     * two-pass counted loop with the three tests unrolled. */
-                    {
-                        s32 j;
-                        Vec *pos;
-
-                        hit = 0;
-                        for (i = 0; i < 2; i++) {
-                            for (j = 0; j < 3; j++) {
-                                pos = &mover->pos;
-                                if (GroundDistanceSquared(&((Actor *(*)[3]) ring->ring)[i][j]->pos, pos) < 1.44f) {
-                                    hit = 1;
-                                    goto ring_done;
-                                }
-                            }
-                        }
-                    ring_done:;
-                    }
-                }
-            } else {
-                hit = 0;
-            }
+            hit = TouchesRing(ring, mover, point);
             if (!hit) {
                 ring->delay = 0.0f;
                 moverExtra->supportNode = NULL;
