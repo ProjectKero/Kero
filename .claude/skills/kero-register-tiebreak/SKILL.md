@@ -236,7 +236,9 @@ value-numbering and stage views need gc2 probes, so they don't work on
   (add `'pcode': True` for the raw list) shows where ours cuts, and the
   fix is raw instructions added or removed before that point, in code that
   optimizes to the same output. Inline wrappers do not change the count:
-  inlining comes first. Example: BuildRibbonPool (still open).
+  inlining comes first. Example: BuildRibbonPool (still open). A sweep of
+  all 151 unmatched functions at 85% or more over limits 45-100 and `none`
+  found no other case, so reach for this only when the symptom fits.
 - **The oracle wants a named local numbered with the temporaries, or a
   temporary next to a named local.** Named locals number in reverse
   declaration order (inner scopes lower), then inline locals and
