@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include <float.h>
-#include <stddef.h>
 
 #include "game/Octree.h"
 #include "game/ClassifyAabbCorners.h"
@@ -88,6 +87,17 @@ OctreeRoot *AllocOctreeRoot(void) {
     return root;
 }
 
+/* Frees the vertex arrays of the root's decals. */
+static inline void FreeOctreeDecals(OctreeRoot *root) {
+    s32 i;
+
+    for (i = 0; i < root->decalCount; i++) {
+        if (root->decals[i].vertices != NULL) {
+            FreeIndexedElementArray(root->decals[i].vertices);
+        }
+    }
+}
+
 /**
  * @note Address: 0x800AA6A8
  * @note Size: 0x124
@@ -97,12 +107,10 @@ OctreeRoot *AllocOctreeRoot(void) {
  * pool it owns, including the decals' vertex arrays. The root is cleared
  * back to AllocOctreeRoot's empty state before it is freed.
  *
- * The decal cursor walks from the root itself with the decals' offset
- * folded into each read, which is the codegen retail has.
+ * The decals' loop is the FreeOctreeDecals helper, which gives retail's
+ * registers.
  */
 void FreeOctreeRoot(OctreeRoot *root) {
-    s32 i;
-    u8 *cursor;
 
     if (root != NULL) {
         if (root->nodePool != NULL) {
@@ -130,15 +138,7 @@ void FreeOctreeRoot(OctreeRoot *root) {
             FreeIndexedElementArray(root->facePool);
         }
 
-        cursor = (u8 *) root;
-        for (i = 0; i < root->decalCount; i++) {
-            OctreeDecal *decal = (OctreeDecal *) (cursor + offsetof(OctreeRoot, decals));
-
-            if (decal->vertices != NULL) {
-                FreeIndexedElementArray(decal->vertices);
-            }
-            cursor += sizeof(OctreeDecal);
-        }
+        FreeOctreeDecals(root);
 
         memset(root, 0, sizeof(OctreeRoot));
         {
