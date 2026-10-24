@@ -881,6 +881,15 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   comma form `i = 0, x = 0` and a dead `x` both fold the zero. Confirmed:
   InitScorecardState (`p = bestVal = bestIdx = 0`), BuildOctreeRenderNode
   (211 -> 53, a dead `faceCount++`).
+- **Chained zeros set where pointer inductions start.** Each strength-reduced
+  pointer starts from the innermost variable of its counter's chain
+  (`indStage = maxTexSlot = regMatChans = 0` starts indStage's pointers from
+  regMatChans's register); a stored chain stores its innermost variable;
+  `stage = X` starts stage's pointers from X's innermost; and the chains'
+  order is the zeros' `li` order (ties go by block order). A counter started
+  from the very variable it steps with merges the inductions. Sweep the
+  arrangements with `tools/oracle/score.py` (0.4 s a variant) rather than by
+  hand: ApplyDrawItemList matched this way after 745 hand tries.
 - **`li rA, 0` then `mr rB, rA` (two zeros sharing one `li`) means inline
   locals.** The backend's value numbering merges `li` only for temporaries
   (inline locals, CSE/LICM temps); two plain locals, chained or not, always
