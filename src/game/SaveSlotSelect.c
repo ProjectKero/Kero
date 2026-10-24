@@ -1904,7 +1904,7 @@ void BindTextRenderState(void) {
 /**
  * @note Address: 0x8009A59C
  * @note Size: 0x33C
- * @note Match: 97.09% (fuzzy) 50 (objcmp) 50 (rawdiff)
+ * @note Match: 99.80% (fuzzy) 41 (objcmp) 41 (rawdiff)
  *
  * DrawText's sibling: draws `text` starting at (`x`, `y`) instead of
  * centred, laid out by LayoutText, and when `scale` isn't 1.0f scales each
@@ -1912,15 +1912,18 @@ void BindTextRenderState(void) {
  * pass the text's centre). `unused` is passed by every caller but never
  * read.
  *
- * NonMatching: the stack layout - retail has an unreferenced 4-byte slot at
- * 0xc, the quad at 0x10 (x0 first) and the glyph params at 0x20, and one
- * int-to-float temporary where ours has two. Declaring the params before an
- * {x0, y0, x1, y1} quad gets the relative order but not the 0xc slot. Tried
- * without gain: every order of the four stack locals with either quad field
- * order, two f32[2] corners, an extra unused local (gets no slot), one
- * converted advance (x = quad.x1, an f32 width, or x advanced first), and
- * wrapping quad and params (with or without the color union, either quad
- * field order) in one struct: all much worse.
+ * NonMatching: the stack layout. Retail has an unreferenced 4-byte slot at
+ * 0xc, so its quad sits at 0x10, the glyph params at 0x20 and the glyphs at
+ * 0x2c; ours start 4 bytes lower. MWCC lays locals out in power-of-two size
+ * classes, each in reverse declaration order (so params is declared before
+ * the quad), and frees a conversion temporary only at a branch or label:
+ * advancing `x` at the end of the loop, past the `scale` test, lets both
+ * advance conversions share retail's one temporary. A second 4-byte object
+ * gives the slot (a GXColor copy of the colour: 5 differing), but every
+ * spelling tried keeps a store to it that retail does not have. Tried
+ * without gain: an extra unused local or `&local` (gets no slot), every
+ * order of the four stack locals with either quad field order, two f32[2]
+ * corners, an f32 width, and wrapping quad and params in one struct.
  *
  * The floats come first, as for DrawText: retail's callers evaluate them
  * before the other arguments (the registers are the same in either order).
@@ -1930,10 +1933,10 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
         s32 i;
         u8 b[4];
     } color;
-    struct {
-        f32 x1, y1, x0, y0;
-    } quad;
     DrawGlyphParams params;
+    struct {
+        f32 x0, y0, x1, y1;
+    } quad;
     GlyphMetric glyphs[256];
     s32 count;
     s32 r, g, b;
@@ -1962,7 +1965,6 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
         quad.y0 = y;
         quad.x1 = x + advance;
         quad.y1 = y + params.cellHeight;
-        x += advance;
 
         if (scale != 1.0f) {
             ScalePointAboutPivot(&quad.x0, pivot, scale);
@@ -1984,6 +1986,7 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
         GXPosition3f32(quad.x0, quad.y1, 1.0f);
         GXColor3u8(r, g, b);
         GXTexCoord2s16(u, v + params.unkA);
+        x += advance;
     }
     GXEnd();
 }
