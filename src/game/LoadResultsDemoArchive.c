@@ -58,6 +58,12 @@ static inline void BuildActorSecondSkeleton(Actor *actor, void *data) {
     link->skeletonData[1] = BuildAnimSkeleton(&((RenderSlotExtraData *) actor->extraData)->link->skeletons[1], data);
 }
 
+/* Builds the second skeleton of the model whose extra data is `extra` from `data`. */
+static inline void BuildExtraSecondSkeleton(RenderSlotExtraData *extra, void *data) {
+    ParsedBlobHeader *link = extra->link;
+    link->skeletonData[1] = BuildAnimSkeleton(&extra->link->skeletons[1], data);
+}
+
 /* Spawns a render slot of the model in sections `index` (its bounds) and
  * `index + 1` (its skeleton record), keyed `key`, stored at `*out`. */
 static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor **out, s32 *sizePtr) {
@@ -91,7 +97,7 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
- * @note Match: 97.56% (fuzzy) 103 (objcmp) 103 (rawdiff)
+ * @note Match: 98.45% (fuzzy) 96 (objcmp) 96 (rawdiff)
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the
@@ -102,6 +108,10 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
  * into `characterParts[5]`. Every exit reason then spawns the "box" prop
  * from sections 5-6 into `characterParts[6]`. Marks the screen's assets
  * loaded (`unk13B8` = 2).
+ *
+ * The first character's skeleton is built from the chosen extra data
+ * (BuildExtraSecondSkeleton): retail loads the extra data of
+ * characterParts[1][0] once, for the test and for the build.
  *
  * NonMatching: register numbering, and in LoadPropModel retail fetches the
  * scene before the first insert yet still copies the insert's result
@@ -127,8 +137,8 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                 void *data = InflateArchiveSection(archive, 1, NULL);
 
                 if (data != NULL) {
-                    actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind == 0 ? ctx->characterParts[1][0] : ctx->characterParts[2][0];
-                    BuildActorSecondSkeleton(actor, data);
+                    extra = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind == 0 ? ctx->characterParts[1][0]->extraData : ctx->characterParts[2][0]->extraData;
+                    BuildExtraSecondSkeleton(extra, data);
                 }
                 data = InflateArchiveSection(archive, 2, NULL);
                 if (data != NULL) {
