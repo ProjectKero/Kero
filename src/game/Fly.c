@@ -380,8 +380,8 @@ void DrawFlySprite(Actor *node, void *item) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
     FlushChannelState();
-    GXSetArray(GX_VA_POS, vertices, 0x18);
-    GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, 0x18);
+    GXSetArray(GX_VA_POS, vertices, sizeof(ShapeVertex));
+    GXSetArray(GX_VA_NRM, &vertices->normal, sizeof(ShapeVertex));
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition1x16(face[2]);
     GXNormal1x16(face[2]);

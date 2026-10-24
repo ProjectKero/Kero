@@ -296,9 +296,9 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
             s32 quadCount;
 
             GXSetArray(GX_VA_POS, vertices, vtx.stride);
-            GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, vtx.stride);
+            GXSetArray(GX_VA_NRM, &((ShapeColorVertex *) vertices)->normal, vtx.stride);
             if (hasColor) {
-                GXSetArray(GX_VA_CLR0, (u8 *) vertices + 0x14, vtx.stride);
+                GXSetArray(GX_VA_CLR0, &((ShapeColorVertex *) vertices)->color, vtx.stride);
                 uvs = (u8 *) prim->vertices + prim->vertexCount * 0x18;
             } else {
                 uvs = (u8 *) prim->vertices + prim->vertexCount * 0x14;
@@ -325,9 +325,9 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
             s32 triangleCount;
 
             GXSetArray(GX_VA_POS, vertices, vtx.stride);
-            GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, vtx.stride);
+            GXSetArray(GX_VA_NRM, &((ShapeColorVertex *) vertices)->normal, vtx.stride);
             if (hasColor) {
-                GXSetArray(GX_VA_CLR0, (u8 *) vertices + 0x14, vtx.stride);
+                GXSetArray(GX_VA_CLR0, &((ShapeColorVertex *) vertices)->color, vtx.stride);
             }
             FlushChannelState();
             stream = (u16 *) ((u8 *) prim->vertices + vtx.stride * prim->vertexCount);
