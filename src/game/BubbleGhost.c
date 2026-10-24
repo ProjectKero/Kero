@@ -412,7 +412,13 @@ s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade) {
  *
  * NonMatching: the saved registers are numbered differently (retail keeps the
  * tick in r29 and the actor in r30), and retail reads g_levelData again after
- * the state 8 loop where this keeps the first read.
+ * the state 8 loop where this keeps the first read. Retail's loop walks
+ * g_levelData itself (fields at +0x16/+0x24), as an indexed
+ * `g_levelData->playerStates[i]` does; with that spelling ours keeps a copy
+ * of the load for after the loop instead of re-reading it. Passing state
+ * 0's player through an identity inline fixes the saved registers
+ * (85 -> 29), but that is a do-nothing perturbation and the function stays
+ * non-equivalent.
  */
 void TickBubbleGhost(Scene *scene, Actor *actor) {
     BubbleGhostExtraData *extra = actor->extraData;
