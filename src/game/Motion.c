@@ -515,7 +515,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 97.19% (fuzzy) 403 (objcmp) 403 (rawdiff)
+ * @note Match: 97.28% (fuzzy) 330 (objcmp) 330 (rawdiff)
  *
  * How fast a texture-scrolling surface carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -531,10 +531,14 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
  * triangle, when corners 1 and 2 share a texture coordinate, corner 1 takes
  * the edge from 2 to 3 in place of its edge to 2.
  *
- * NonMatching: register numbering only; the instruction stream matches
- * retail. Retail colors the two scroll scales f4/f5 early, this build
- * colors them last, and the corner coordinates, edge vectors and weights
- * shift with them.
+ * Corner 0's x and z are read once into x0/z0, and the second triangle's
+ * weights are worked out w1 first: both bring the registers closer to
+ * retail's (403 -> 330).
+ *
+ * NonMatching: register numbering, and the quad's uv indices are loaded
+ * in another order. Retail colors the two scroll scales f4/f5 early, this
+ * build colors them last, and the corner coordinates, edge vectors and
+ * weights shift with them.
  */
 s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
     Actor *model = g_actorTable[node->renderSlot - 1 + link->u.scrollSurface.slotOffset];
@@ -563,9 +567,9 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
     f32 bx;
     f32 pz;
     f32 scrollV;
-    f32 px;
     f32 scrollU;
     f32 az;
+    f32 px;
     f32 ax;
     f32 bz;
     f32 det;
@@ -574,6 +578,8 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
     f32 inv;
     f32 w1;
     f32 w2;
+    f32 x0;
+    f32 z0;
 
     if (model != NULL) {
         shape = GetActorShape(model);
@@ -589,6 +595,8 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
         if (quadIndex < quadCount) {
             quad = (ScrollQuad *) stream + quadIndex;
             p0 = (Vec *) (vertices + quad->vertex0 * 0x14);
+            x0 = p0->x;
+            z0 = p0->z;
             p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
             p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
             p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
@@ -597,15 +605,15 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
             uv3 = uvs[quad->uv3];
             uv2 = uvs[quad->uv2];
 
-            ax = p1->x - p0->x;
-            az = p1->z - p0->z;
-            bx = p3->x - p0->x;
-            bz = p3->z - p0->z;
+            ax = p1->x - x0;
+            az = p1->z - z0;
+            bx = p3->x - x0;
+            bz = p3->z - z0;
             det = az * bx - ax * bz;
             if (!(det < 1e-05f)) {
                 inv = 1.0f / det;
-                pz = pos->z - p0->z;
-                px = pos->x - p0->x;
+                pz = pos->z - z0;
+                px = pos->x - x0;
                 w2 = inv * (az * px - ax * pz);
                 w1 = inv * (pz * bx - px * bz);
                 w0 = 1.0f - (w1 + w2);
@@ -625,8 +633,8 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
             inv = 1.0f / det;
             pz = pos->z - p2->z;
             px = pos->x - p2->x;
-            w2 = inv * (az * px - ax * pz);
             w1 = inv * (pz * bx - px * bz);
+            w2 = inv * (az * px - ax * pz);
             w0 = 1.0f - (w1 + w2);
             if (w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f) {
                 return 0;
