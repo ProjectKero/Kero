@@ -923,7 +923,7 @@ config.libs = [
             Object(Matching, "game/SetFrogLauncherAimPoint.c"),
             Object(Matching, "game/SpiderWeb.c"),
             Object(Matching, "game/DrawShapePrimitiveListedFlagged.c"),
-            Object(NonMatching, "game/DrawShapePrimitiveListed.c"),
+            Object(Matching, "game/DrawShapePrimitiveListed.c"),
             Object(Matching, "game/UpdateCallbackMotion.c"),  # fn_8005A32C: kind 26 of UpdateMotionNode, calls the motion's optional callback.
             Object(Matching, "game/CopyTexBindingCacheEntry.c"),
             Object(Matching, "game/GetSceneTextureId.c"),

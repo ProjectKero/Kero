@@ -30,17 +30,13 @@ static inline u8 *PrimitiveVertices(ShapePrimitive *prim) {
 /**
  * @note Address: 0x80059F58
  * @note Size: 0x3D4
- * @note Match: 99.94% (fuzzy) 3 (objcmp) 3 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * DrawShapePrimitive without the reflection centering, for a node whose
  * extra data has a non-zero byte at +0x28: instead of binding the
  * primitive's texture it hands that extra data to SetDrawItemList (so the
  * extra data is a draw item list; the byte says it is set up). Draws the
  * primitive's own vertices the same way, through the hook in `Actor.callback`.
- *
- * NonMatching: register numbering only. The separate-UV branch's stride is
- * a local, as retail's; the plain branch's quad count takes r25 for
- * retail's r27 (the 1.3.2 oracle's search numbers it with the temporaries).
  */
 void DrawShapePrimitiveListed(Actor *node, void *item) {
     ShapePrimitive *prim = item;
@@ -106,8 +102,6 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
             }
         } else {
             s32 stride;
-            s32 triangleCount;
-            s32 quadCount;
 
             vertices = PrimitiveVertices(prim);
             if (hasColor) {
@@ -126,16 +120,7 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
                 }
             }
             FlushChannelState();
-            stream = (u16 *) (vertices + stride * prim->vertexCount);
-            triangleCount = stream[0];
-            quadCount = stream[1];
-            stream += 2;
-            if (triangleCount > 0) {
-                stream = g_triangleDrawFns[hasColor * 9 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
-            }
-            if (quadCount > 0) {
-                g_quadDrawFns[hasColor * 9 + uvSetCount](GX_VTXFMT0, quadCount, stream);
-            }
+            DrawPrimitiveStream((u16 *) (vertices + stride * prim->vertexCount), hasColor * 9 + uvSetCount);
         }
     }
 }

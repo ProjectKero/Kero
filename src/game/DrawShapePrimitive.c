@@ -136,15 +136,13 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
 /**
  * @note Address: 0x800AAB1C
  * @note Size: 0x3FC
- * @note Match: 99.94% (fuzzy) 3 (objcmp) 3 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws a shape primitive from its own vertices. With
  * SHAPE_PRIMITIVE_REFLECTION_CENTERED, the reflection texgen is first
  * centered on the primitive's bounding box. Texture coordinates come from
  * the separate arrays after the vertices (SHAPE_PRIMITIVE_SEPARATE_UVS) or
  * from the tail of each vertex.
- *
- * NonMatching: register numbering only.
  */
 void DrawShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
@@ -212,8 +210,6 @@ void DrawShapePrimitive(Actor *node, void *item) {
             }
         } else {
             s32 stride;
-            s32 triangleCount;
-            s32 quadCount;
 
             vertices = (u8 *) prim->vertices;
             if (hasColor) {
@@ -232,16 +228,7 @@ void DrawShapePrimitive(Actor *node, void *item) {
                 }
             }
             FlushChannelState();
-            stream = (u16 *) (vertices + stride * prim->vertexCount);
-            triangleCount = stream[0];
-            quadCount = stream[1];
-            stream += 2;
-            if (triangleCount > 0) {
-                stream = g_triangleDrawFns[hasColor * 9 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
-            }
-            if (quadCount > 0) {
-                g_quadDrawFns[hasColor * 9 + uvSetCount](GX_VTXFMT0, quadCount, stream);
-            }
+            DrawPrimitiveStream((u16 *) (vertices + stride * prim->vertexCount), hasColor * 9 + uvSetCount);
         }
     }
 }

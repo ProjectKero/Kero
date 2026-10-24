@@ -82,4 +82,21 @@ void *DrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data);
 void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data);
 void *DrawUnrolledDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data);
 
+/* Draws the triangles and then the quads of `stream` (each count first)
+ * with draw function `fn` of g_triangleDrawFns/g_quadDrawFns. */
+static inline void DrawPrimitiveStream(u16 *stream, s32 fn) {
+    s32 triangleCount;
+    s32 quadCount;
+
+    triangleCount = stream[0];
+    quadCount = stream[1];
+    stream += 2;
+    if (triangleCount > 0) {
+        stream = g_triangleDrawFns[fn](GX_VTXFMT0, triangleCount, stream);
+    }
+    if (quadCount > 0) {
+        g_quadDrawFns[fn](GX_VTXFMT0, quadCount, stream);
+    }
+}
+
 #endif
