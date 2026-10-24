@@ -4451,7 +4451,7 @@ static inline Actor *GetItemIcon(void) {
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 98.69% (fuzzy) 240 (objcmp) 240 (rawdiff)
+ * @note Match: 98.58% (fuzzy) 237 (objcmp) 237 (rawdiff) equivalent
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -4488,11 +4488,62 @@ static inline Actor *GetItemIcon(void) {
  * to flag a sticky-error counter; finally releases `extra->sfxEmitter`'s pool
  * node once the state leaves 0x18/0x19.
  *
- * NonMatching: the instruction stream matches retail's; the stack slots of
- * the inlined case bodies (case 16's track step scratch and hitOut among
- * them) and the registers differ. The course switch reads the u8
- * courseIndex as is: an earlier `s8 diff` scored lower but added an extsb
- * retail does not have.
+ * Case 16's ground check and case 33's wall push-out are inline helpers
+ * (ProbeAheadOfTrackStep, PushOutOfWallAhead): written in place, their
+ * locals took the caller's stack slots ahead of the other inlined bodies'
+ * instead of after them, as retail has.
+ *
+ * NonMatching: register numbering only; the stack layout and instruction
+ * stream match retail. Retail keeps a case 16 pointer in r31 and actor/extra
+ * in r29/r30; ours has them one register higher. The course switch reads
+ * the u8 courseIndex as is: an earlier `s8 diff` scored lower but added an
+ * extsb retail does not have.
+ */
+/* Sweeps the probe box to the actor's position and, when it hits a wall
+ * node (and the actor is not stopped), makes that node the support node and
+ * pushes the actor back out of it. */
+static inline void PushOutOfWallAhead(Actor *actor, RenderSlotExtraData *obj) {
+    Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
+
+    if (hitNode != NULL && !IsStoppedPose(obj) && ACTOR_IS_WALL(hitNode->flags)) {
+        Vec end;
+        Vec start;
+
+        obj->supportNode = hitNode;
+        EnsureProbeOffset(actor, obj);
+        AddVec(&end, &obj->probeOffset, &actor->pos);
+        AddVec(&start, &obj->prevPos, &obj->probeOffset);
+        if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->modelScale) != 0) {
+            SubVec(&actor->pos, &end, &obj->probeOffset);
+        }
+    }
+}
+
+/* After a track step: what the ground ahead of `pos` means for the actor. */
+static inline void ProbeAheadOfTrackStep(Actor *actor, RenderSlotExtraData *extra, Vec *pos) {
+    void *hitOut;
+    s32 kind;
+
+    kind = ProbePathGroundAhead(actor, extra, 4, pos, &hitOut);
+    switch (kind) {
+    case 2:
+        if (!(extra->preset->unk26 & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
+            SetMovementPose(actor, 0x12);
+            goto turn;
+        }
+        /* fallthrough */
+    case 3:
+        SetMovementPose(actor, 0x11);
+    turn:
+        NormalizeVec3Into(&actor->rot[2], &extra->unkF8);
+        CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
+        actor->rot[1] = g_unitAxes[1];
+        break;
+    }
+}
+
+/**
+ * @note Match: 98.58% (fuzzy) 237 (objcmp) 237 (rawdiff) equivalent
  */
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     int rewound;
@@ -4574,27 +4625,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
         AlignActorToMotion(actor, extra);
 
-        {
-            void *hitOut;
-            s32 kind;
-
-            kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
-            switch (kind) {
-            case 2:
-                if (!(extra->preset->unk26 & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
-                    SetMovementPose(actor, 0x12);
-                    goto turn;
-                }
-                /* fallthrough */
-            case 3:
-                SetMovementPose(actor, 0x11);
-            turn:
-                NormalizeVec3Into(&actor->rot[2], &extra->unkF8);
-                CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
-                actor->rot[1] = g_unitAxes[1];
-                break;
-            }
-        }
+        ProbeAheadOfTrackStep(actor, extra, &pos);
         break;
     }
 
@@ -4679,22 +4710,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
             SetMovementPose(actor, extra->unk7B);
         }
 
-        {
-            Actor *hitNode = SweepProbeAt(actor, extra, &actor->pos);
-
-            if (hitNode != NULL && !IsStoppedPose(extra) && ACTOR_IS_WALL(hitNode->flags)) {
-                Vec start;
-                Vec end;
-
-                extra->supportNode = hitNode;
-                EnsureProbeOffset(actor, extra);
-                AddVec(&end, &extra->probeOffset, &actor->pos);
-                AddVec(&start, &extra->prevPos, &extra->probeOffset);
-                if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, extra->modelScale) != 0) {
-                    SubVec(&actor->pos, &end, &extra->probeOffset);
-                }
-            }
-        }
+        PushOutOfWallAhead(actor, extra);
         break;
     }
     }
