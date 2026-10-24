@@ -443,6 +443,25 @@ def main():
     pool.close()
 
     ranked = sorted(((s, p, f) for p, (s, f) in results.items() if p != ('base',)), key=lambda x: (x[0], len(x[1])))
+    shown_c = [(s, p, f) for s, p, f in ranked if s < base][:8]
+
+    # The whole unit for each reported candidate: a helper or a type change can
+    # change other functions (inlining decisions, pool constants).
+    rep = json.load(open(os.path.join(ROOT, 'build/GKREB2/report.json'), encoding='utf-8'))
+    names = [fn_['name'] for u in rep['units'] if u['name'] == unit_name for fn_ in u.get('functions', [])]
+    collateral = {}
+    if shown_c and names:
+        with Engine(project=ROOT) as engine:
+            unit = Unit(engine, unit_name)
+
+            def unit_scores(t):
+                sc = unit.score({src_path: t}, symbols=names, rows=True)
+                return {x['name']: x['stats'].get('differing') for x in (sc.get('score') or {}).get('functions', [])}
+            base_all = unit_scores(text)
+            for s, p, f in shown_c:
+                cand = unit_scores(text[:a] + f + text[b:])
+                collateral[p] = [f'{n} {base_all.get(n)} -> {cand.get(n)}' for n in names
+                                 if n != args.func and cand.get(n) != base_all.get(n)]
     with open(out, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(f'# lever_sweep: {args.func}\n\n')
         fh.write(f'Unit {unit_name}, base differing {base}, {len(results) - 1} variants scored, '
@@ -454,7 +473,10 @@ def main():
                 break
             shown += 1
             diff = ''.join(difflib.unified_diff(base_fn.splitlines(True), f.splitlines(True), n=1))
-            fh.write(f'## differing {s}: {" + ".join(p[1:])}\n\n```diff\n{diff}```\n\n')
+            fh.write(f'## differing {s}: {" + ".join(p[1:])}\n\n')
+            if collateral.get(p):
+                fh.write('Other functions in the unit change: ' + '; '.join(collateral[p]) + '\n\n')
+            fh.write(f'```diff\n{diff}```\n\n')
         if not shown:
             ties = sum(1 for s, p, f in ranked if s == base)
             fh.write(f'No variant scored below the base ({ties} tied it).\n')
