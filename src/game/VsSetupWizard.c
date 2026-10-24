@@ -227,7 +227,7 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 97.86% (fuzzy) 14 (objcmp) 14 (rawdiff)
+ * @note Match: 100%
  *
  * Init handler of GAME_STATE_VS_SETUP (13). Allocates and zeroes the
  * wizard (g_vsSetupState) and g_levelTransitionParams, loads the state's
@@ -238,10 +238,9 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
  * starts on its g_vsWizardIconPos slot), and starts the fade in from black.
  * The rotation matrix built early is never read.
  *
- * Residual: the scheduler places the icon loop's setup a few stores
- * earlier than retail. Moving `icon = w->icons` to other statements,
- * indexing `w->icons[i]`, other gx/gy spellings and splitting the chained
- * 1.0f assignment did not move it.
+ * The panel slides set current and target in one chained assignment: the
+ * shorter code moves where the long run of stores is cut into blocks, which
+ * places the icon loop's setup among the stores where retail has it.
  */
 void InitVsSetupState(void) {
     Vec zero = {0.0f, 0.0f, 0.0f}; /* unused; its constant still leads this file's .rodata */
@@ -399,36 +398,28 @@ void InitVsSetupState(void) {
         view->camera.forward.z = 1.0f;
     }
 
-    w->panelX[0].target = 640.0f;
-    w->panelX[0].current = 640.0f;
+    w->panelX[0].current = w->panelX[0].target = 640.0f;
     w->panelX[0].rate = 0.0f;
     w->panelX[0].threshold = 0.5f;
-    w->panelX[1].target = 640.0f;
-    w->panelX[1].current = 640.0f;
+    w->panelX[1].current = w->panelX[1].target = 640.0f;
     w->panelX[1].rate = 0.0f;
     w->panelX[1].threshold = 0.5f;
-    w->panelX[2].target = 640.0f;
-    w->panelX[2].current = 640.0f;
+    w->panelX[2].current = w->panelX[2].target = 640.0f;
     w->panelX[2].rate = 0.0f;
     w->panelX[2].threshold = 0.5f;
-    w->panelX[3].target = 640.0f;
-    w->panelX[3].current = 640.0f;
+    w->panelX[3].current = w->panelX[3].target = 640.0f;
     w->panelX[3].rate = 0.0f;
     w->panelX[3].threshold = 0.5f;
-    w->playerPanelX[0].target = 640.0f;
-    w->playerPanelX[0].current = 640.0f;
+    w->playerPanelX[0].current = w->playerPanelX[0].target = 640.0f;
     w->playerPanelX[0].rate = 0.0f;
     w->playerPanelX[0].threshold = 0.5f;
-    w->playerPanelX[1].target = 640.0f;
-    w->playerPanelX[1].current = 640.0f;
+    w->playerPanelX[1].current = w->playerPanelX[1].target = 640.0f;
     w->playerPanelX[1].rate = 0.0f;
     w->playerPanelX[1].threshold = 0.5f;
-    w->playerPanelX[2].target = 640.0f;
-    w->playerPanelX[2].current = 640.0f;
+    w->playerPanelX[2].current = w->playerPanelX[2].target = 640.0f;
     w->playerPanelX[2].rate = 0.0f;
     w->playerPanelX[2].threshold = 0.5f;
-    w->playerPanelX[3].target = 640.0f;
-    w->playerPanelX[3].current = 640.0f;
+    w->playerPanelX[3].current = w->playerPanelX[3].target = 640.0f;
     w->playerPanelX[3].rate = 0.0f;
     w->playerPanelX[3].threshold = 0.5f;
     w->panelX[0].target = 0.0f;
