@@ -5305,7 +5305,7 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
 /**
  * @note Address: 0x8001211C
  * @note Size: 0x560
- * @note Match: 99.86% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 99.92% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Looks for a steppable collision node ahead of `actor`: the box of its extents
  * grown `reach` along its facing (rot[2]) is made the frame of a SweepQuery
@@ -5316,11 +5316,12 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
  * extra data's supportNode, which starts out cleared. Returns whether there
  * is one.
  *
- * NonMatching: the corner loop's counter and pointer steps come in the
- * other order, retail stores the first toLocal element through the
+ * NonMatching: retail stores the first toLocal element through the
  * register holding &query.toLocal (ours addresses it from r1), and
  * &query.frameMin and &query.toLocal swap r29/r31. The `queryRef` alias of
- * `query` brings the residual from 12 to 7 raw diffs. Tried without gain:
+ * `query` brings the residual from 12 to 7 raw diffs, and walking the
+ * corners with a pointer declared after `corners` puts the loop's counter
+ * step before the pointer step, as in retail (7 to 5). Tried without gain:
  * queryRef in the toLocal build or the radius test's arguments, the
  * toLocal argument spelled &query.toLocal[0] or &query.toLocal[0][0], and
  * the corner loop through a Vec pointer or as a while loop.
@@ -5330,6 +5331,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     SweepQuery query;
     AlignedMtx44 mtx;
     Vec corners[8];
+    Vec *c;
     Vec scaledMin;
     Vec scaledMax;
     SweepQuery *queryRef;
@@ -5360,24 +5362,24 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     query.boxMax.x = -FLT_MAX;
     query.boxMax.y = -FLT_MAX;
     query.boxMax.z = -FLT_MAX;
-    for (i = 0; i < 8; i++) {
-        if (query.boxMin.x > corners[i].x) {
-            query.boxMin.x = corners[i].x;
+    for (i = 0, c = corners; i < 8; i++, c++) {
+        if (query.boxMin.x > c->x) {
+            query.boxMin.x = c->x;
         }
-        if (query.boxMin.y > corners[i].y) {
-            query.boxMin.y = corners[i].y;
+        if (query.boxMin.y > c->y) {
+            query.boxMin.y = c->y;
         }
-        if (query.boxMin.z > corners[i].z) {
-            query.boxMin.z = corners[i].z;
+        if (query.boxMin.z > c->z) {
+            query.boxMin.z = c->z;
         }
-        if (query.boxMax.x < corners[i].x) {
-            query.boxMax.x = corners[i].x;
+        if (query.boxMax.x < c->x) {
+            query.boxMax.x = c->x;
         }
-        if (query.boxMax.y < corners[i].y) {
-            query.boxMax.y = corners[i].y;
+        if (query.boxMax.y < c->y) {
+            query.boxMax.y = c->y;
         }
-        if (query.boxMax.z < corners[i].z) {
-            query.boxMax.z = corners[i].z;
+        if (query.boxMax.z < c->z) {
+            query.boxMax.z = c->z;
         }
     }
     query.hasToLocal = 0;
