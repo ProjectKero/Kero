@@ -1006,10 +1006,45 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     }
 }
 
+/* Draws the cells of the players up to `row` on the row at `y`. */
+static inline void DrawVsPlayerRowCells(VsArenaSetupState *state, s32 row, s32 y, u32 cellColor) {
+    s32 col;
+    s32 top;
+    s32 bottom;
+    s32 x;
+
+    bottom = y + 0x24;
+    top = y - 0x24;
+    for (col = 0, x = 0x113; col <= row; x += 0x60, col++) {
+        u8 port = state->playerPadSlot[col];
+
+        switch (port) {
+        case 0:
+        case 2:
+        case 3:
+        case 4:
+            DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x15], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+            break;
+        case 1: {
+            s32 cell = 0x16;
+
+            if (state->unk40 != 0) {
+                cell = 0x1B;
+            }
+            DrawColoredQuadAtCorners(&g_vsEntryRects[cell], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+            break;
+        }
+        default:
+            DrawColoredQuadAtCorners(&g_vsEntryRects[0x1A], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+            break;
+        }
+    }
+}
+
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
- * @note Match: 99.17% (fuzzy) 30 (objcmp) 30 (rawdiff)
+ * @note Match: 99.51% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
  *
  * Draws the player rows of the VS arena setup (tab 1), faded by that
  * tab's glow: the header, then for each of the four rows its label and a
@@ -1018,22 +1053,19 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
  * player was given, the highlighted one while port 1 is taken in the
  * alternate state). While the menu is locked DrawVsArenaPromptBar draws over it.
  *
- * NonMatching: register allocation. The oracle's renumbering wants `y`,
- * `top` and `bottom` numbered above the second loop's temporaries. Moving
- * the cell loop into a static inline helper taking (state, row, y,
- * cellColor), with `col` and `x` as its locals, proves equivalent (16
- * registers differ), but leaves this function under the 30 statements
- * that `-inline auto` allows (CInline_IsSmallFunction), so
- * UpdateVsArenaState inlines it. A per-cell helper keeps the count but
- * gains nothing.
+ * The cells come from an inline helper: its locals are numbered after
+ * this function's, which gives retail's colouring of the cell loop. Only
+ * registers differ from retail. With the helper this function is under the
+ * 30 statements `-inline auto` takes, so the pragma keeps
+ * UpdateVsArenaState from inlining it, as retail does not.
  */
+#pragma auto_inline off
 void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     s32 half;
     s32 color = (u8) (s32) (255.0f * state->tabGlow[1].level) | 0xFFFF0000 | 0xFF00;
     s32 *rowY;
     s32 row;
     s32 y;
-    s32 col;
 
     BindRenderSlotIcon(g_actorTable[4]);
     SetColoredTexturedQuadState(1);
@@ -1050,36 +1082,10 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
         DrawColoredQuadAtCorners(&g_vsEntryRects[row + 0x11], 1, color, 0xB4, rowCenter - half, 0xDC, rowCenter + half);
     }
 
-    for (row = 0, y = 0x93; row < 4; row++, y += 0x50) {
-        s32 bottom = y + 0x24;
+    for (row = 0, y = 0x93; row < 4; y += 0x50, row++) {
         u32 cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].level * (2.0f * (state->widgets[row].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
-        s32 x = 0x113;
-        s32 top = y - 0x24;
 
-        for (col = 0; col <= row; col++, x += 0x60) {
-            u8 port = state->playerPadSlot[col];
-
-            switch (port) {
-            case 0:
-            case 2:
-            case 3:
-            case 4:
-                DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x15], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
-                break;
-            case 1: {
-                s32 cell = 0x16;
-
-                if (state->unk40 != 0) {
-                    cell = 0x1B;
-                }
-                DrawColoredQuadAtCorners(&g_vsEntryRects[cell], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
-                break;
-            }
-            default:
-                DrawColoredQuadAtCorners(&g_vsEntryRects[0x1A], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
-                break;
-            }
-        }
+        DrawVsPlayerRowCells(state, row, y, cellColor);
     }
 
     BindVsArenaBadge();
@@ -1088,6 +1094,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
         DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[1].alpha);
     }
 }
+#pragma auto_inline reset
 
 /**
  * @note Address: 0x800C2FC0
