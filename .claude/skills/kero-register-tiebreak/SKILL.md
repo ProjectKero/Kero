@@ -124,10 +124,14 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   form again (`fx * fx`, not `fx * (-forward.x)`).
 - **Two argument moves swapped before a call: check the coalesced copies.**
   MWCC schedules each block once before allocation, then again after it
-  only for blocks something inserted into (PCode_InsertInstructionBefore /
-  After clear the block's "scheduled" flag). Coalescing a copy into an
-  argument register (`mr r7, %r81` when the argument's conversion did not
-  compute straight into r7) is such an insertion, and the second pass,
+  (`Scheduler_Schedule(1)`, after the prologue/epilogue merge and the
+  peephole) only for blocks whose "scheduled" flag (8) was cleared:
+  PCode_InsertInstructionBefore/After *and* PCode_UnlinkInstruction clear
+  it, so any block an instruction was inserted into or deleted from (a
+  coalesced copy the allocator removes, a peephole deletion) is scheduled
+  again, as are the prologue and epilogue blocks. Coalescing a copy into
+  an argument register (`mr r7, %r81` when the argument's conversion did
+  not compute straight into r7) is such a change, and the second pass,
   with physical registers, can reorder the block's argument moves.
   `views.schedule` shows which blocks got the "after the allocation"
   pass; `removed` in the trace lists the coalesced copies. The fix is the
@@ -213,8 +217,9 @@ value-numbering and stage views need gc2 probes, so they don't work on
   When it says "the graph must change", look for a missing or extra value
   instead (a CSE temp, a copy).
 - **Two instructions swapped in one block:** `block.py` on that block.
-  Check whether the block got the after-allocation pass (something was
-  inserted into it), and which tie-break picked ours. Fixed this way:
+  Check whether the block got the after-allocation pass (an instruction
+  was inserted into it or removed from it), and which tie-break picked
+  ours. Fixed this way:
   DrawWorldHubCourseList (an argument's real type removes the coalesced
   copy), DrawVsArenaItemShop's loop (`y += 0x50` in the for header).
 - **Ours shares a value retail recomputes, or the reverse:** `dump.py`
