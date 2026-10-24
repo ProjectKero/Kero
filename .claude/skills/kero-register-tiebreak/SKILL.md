@@ -142,6 +142,15 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   return is not (DrawVsArenaItemShop's Done button, artificial `Scale`).
   If `#pragma opt_common_subs off` reproduces retail's order as a
   diagnostic, this is the case.
+- **Never land `#pragma opt_common_subs off`.** No developer toggled CSE
+  around single functions. Where retail recomputes a value that ours
+  shares, its two expressions were different IR: find what differs.
+  Confirmed causes: a parameter type (SetVtxAttr's `attr` is `s32`, i.e.
+  `long`, so `GX_VA_TEX0 + i` converted for it is not the `GXAttr` one
+  GXSetArray gets); `x << 2` against `x * 4` (a stride or a buffer size
+  written as a shift is not the `* 4` of an array index or a pointer
+  step). Remove the pragma under the oracle and diff: the value ours keeps
+  in a register across a call is the one to re-spell.
 - **A loop's induction steps keep the order the for header gives them.**
   DrawVsArenaItemShop's `y += 0x50` at the end of the body was rescheduled
   after the strength-reduced pointer's step; in the header
