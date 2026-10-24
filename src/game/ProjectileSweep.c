@@ -363,14 +363,15 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
 /**
  * @note Address: 0x80040FEC
  * @note Size: 0x624
- * @note Match: 99.22% (fuzzy) 13 (objcmp) 13 (rawdiff)
+ * @note Match: 99.24% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Launches the arc as FindProjectileGroundHits does (heading tipped up by
  * `angle`, `speed`, gravity and the sideways acceleration), plus the extra
  * acceleration when asked, and marches it in steps of 1/120 s. A step whose
  * segment ends at or below the ground of a leaf it meets is a landing: when
  * the path is kept, the earlier points of the path (up to four back) must
- * not already have crossed the ground plane there (SegmentHitsPlane), else
+ * not already have crossed the ground plane there (SegmentHitsPlane; a
+ * missing point ends that check), else
  * the segment is tested against the leaf's faces (SegmentHitsLeafFaces) for the
  * exact point. A step below the world's floor lands too, at the point
  * between the step's ends that is level with the ground under its start
@@ -496,12 +497,13 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
                 for (j = 0; j < step && j < 4; j++) {
                     Vec *point = GetIndexedElement(path, step - j);
 
-                    if (point != NULL) {
-                        SubVec(d, &next, point);
-                        if (SegmentHitsPlane(plane, point, d, NULL)) {
-                            crossed = 1;
-                            break;
-                        }
+                    if (point == NULL) {
+                        break;
+                    }
+                    SubVec(d, &next, point);
+                    if (SegmentHitsPlane(plane, point, d, NULL)) {
+                        crossed = 1;
+                        break;
                     }
                 }
                 if (!crossed) {
