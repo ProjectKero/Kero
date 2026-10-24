@@ -964,7 +964,7 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 98.89% (fuzzy) 273 (objcmp) 273 (rawdiff)
+ * @note Match: 99.01% (fuzzy) 249 (objcmp) 249 (rawdiff)
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at
@@ -993,8 +993,7 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
     AlignedMtx44 nodeToWorld;
     Vec hit;
     ShapeRecord *shape;
-    f32 low;
-    f32 high;
+    f32 zRange[2]; /* the corners' lowest and highest z */
     f32 lowest;
     f32 highest;
     s32 first;
@@ -1005,20 +1004,20 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
     BuildNodeLocalToWorldMtx(nodeToWorld.m, node);
     ConcatMtx44(mtx.m, nodeToWorld.m, query->toLocal);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, mtx.m);
-    low = corners[0].z;
-    high = low;
+    zRange[0] = corners[0].z;
+    zRange[1] = zRange[0];
     lowest = 3.4028235e+38f;
     highest = -3.4028235e+38f;
     for (i = 1; i < 8; i++) {
-        if (low > corners[i].z) {
-            low = corners[i].z;
+        if (zRange[0] > corners[i].z) {
+            zRange[0] = corners[i].z;
         }
-        if (high < corners[i].z) {
-            high = corners[i].z;
+        if (zRange[1] < corners[i].z) {
+            zRange[1] = corners[i].z;
         }
     }
-    first = PathIndexBefore(query, path, count, low);
-    last = PathIndexAfter(query, path, count, high);
+    first = PathIndexBefore(query, path, count, zRange[0]);
+    last = PathIndexAfter(query, path, count, zRange[1]);
     if (first == last) {
         return 0;
     }
