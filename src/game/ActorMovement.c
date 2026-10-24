@@ -1871,7 +1871,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 99.84% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
@@ -1897,9 +1897,12 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
  * argument list, which loads the actor argument before the velocity math as
  * retail does.
  *
- * Not equivalent: retail multiplies the facing dot product by 0.5f with the
- * dot product as the first operand, where ours has the constant first; the
- * floating-point registers around it are numbered differently.
+ * Both half-velocity branches halve the facing dot product with `/ 2.0f`
+ * (as UpdateSwingTrajectoryMovementState does), which MWCC turns into a
+ * multiply with the dot product first, as retail has it; `* 0.5f` puts the
+ * constant first.
+ *
+ * NonMatching: floating-point register numbering only.
  */
 void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec probePos;
@@ -1980,7 +1983,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                 s32 evt;
 
                 /* keep half the stored velocity's component along the facing */
-                ScaleVec(&extra->moveVelocity, &actor->rot[2], DotVec(&actor->rot[2], &extra->velocity) * 0.5f);
+                ScaleVec(&extra->moveVelocity, &actor->rot[2], DotVec(&actor->rot[2], &extra->velocity) / 2.0f);
                 extra->moveAccel.x = 0.0f;
                 extra->moveAccel.y = 0.0f;
                 extra->walkRequest = 0.0f;
@@ -2086,7 +2089,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                 } else if (surface == 0x300 || surface == 0x700 || surface == 0x400 || (s8) (u8) markerSfx < 0) {
 
                     /* keep half the stored velocity's component along the facing */
-                    facingScale = DotVec(&actor->rot[2], &extra->velocity) * 0.5f;
+                    facingScale = DotVec(&actor->rot[2], &extra->velocity) / 2.0f;
                     ScaleVec(&extra->moveVelocity, &actor->rot[2], facingScale);
                     extra->moveAccel.x = 0.0f;
                     extra->moveAccel.y = 0.0f;
