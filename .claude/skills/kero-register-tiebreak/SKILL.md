@@ -881,6 +881,20 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   comma form `i = 0, x = 0` and a dead `x` both fold the zero. Confirmed:
   InitScorecardState (`p = bestVal = bestIdx = 0`), BuildOctreeRenderNode
   (211 -> 53, a dead `faceCount++`).
+- **`li rA, 0` then `mr rB, rA` (two zeros sharing one `li`) means inline
+  locals.** The backend's value numbering merges `li` only for temporaries
+  (inline locals, CSE/LICM temps); two plain locals, chained or not, always
+  get two `li`s. Put the code that owns both zeros in a `static inline`
+  helper (confirmed: FindNearestOctreeNode's inlined recursion,
+  FindGroundReachFraction). A value retail copies from a constant register
+  into a variable (`lfs f0, 0.0` then `fmr f28, f0`) is a caller variable the
+  helper writes through a pointer, not a helper local.
+- **Check a helper's inline cost with the oracle** when it is emitted as a
+  call: `dump.py UNIT FUNC V.py NAME "{'inline_cost': 'Helper'}"` prints the
+  estimate against the threshold (512 under `-inline auto`). Chained
+  assignments (`*fraction = step = 0.5f`) and expressions passed straight as
+  arguments instead of through a local each cut a statement's cost; a
+  helper a few points over usually had one of those in retail.
 - **Counted loops (`mtctr`/`bdnz`) need a LITERAL trip count.** A
   variable bound never gets `mtctr`, even when hoisted - and hoisting can
   create an unwanted ctr loop elsewhere.
