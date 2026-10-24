@@ -1018,7 +1018,14 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
  * player was given, the highlighted one while port 1 is taken in the
  * alternate state). While the menu is locked DrawVsArenaPromptBar draws over it.
  *
- * NonMatching: register allocation.
+ * NonMatching: register allocation. The oracle's renumbering wants `y`,
+ * `top` and `bottom` numbered above the second loop's temporaries. Moving
+ * the cell loop into a static inline helper taking (state, row, y,
+ * cellColor), with `col` and `x` as its locals, proves equivalent (16
+ * registers differ), but leaves this function under the 30 statements
+ * that `-inline auto` allows (CInline_IsSmallFunction), so
+ * UpdateVsArenaState inlines it. A per-cell helper keeps the count but
+ * gains nothing.
  */
 void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     s32 half;
