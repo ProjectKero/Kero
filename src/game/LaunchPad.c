@@ -26,6 +26,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/ActorEvent.h"
+#include "game/DistSqXZ.h"
 
 f32 g_launchPadPitchScale = 15.0f;
 f32 g_launchPadAimEaseRange = 2.5f;
@@ -137,18 +138,6 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
     ctx->range = range;
 
     PlaySfxAtPositionB(0x160, &pad->pos, 40.0f);
-}
-
-/* The squared ground-plane (XZ) distance between `a` and `b`. */
-static inline f32 DistSqXZ(Vec *a, Vec *b) {
-    f32 dx = a->x;
-    f32 dz = a->z;
-
-    dx -= b->x;
-    dz -= b->z;
-    dx *= dx;
-    dx += dz * dz;
-    return dx;
 }
 
 /**

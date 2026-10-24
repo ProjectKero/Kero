@@ -20,6 +20,7 @@
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/ShapeRecord.h"
 #include "game/WorldHubState.h"
+#include "game/DistSqXZ.h"
 
 /*
  * Posed render slots: a hub character's current pose picks its animation.
@@ -31,19 +32,6 @@
 /* Whether the current animation reaches its end this frame. */
 static inline BOOL AnimEndsThisFrame(RenderSlotExtraData *extra, f32 dt) {
     return (extra->animTime + (s32) (1000.0f * (extra->animSpeed * dt))) > extra->animDuration;
-}
-
-/* The squared distance between `a` and `b` on the ground plane, computed
- * in place in `dx` (retail keeps every value in its load register). */
-static inline f32 DistSqXZ(Vec *a, Vec *b) {
-    f32 dx = a->x;
-    f32 dz = a->z;
-
-    dx -= b->x;
-    dz -= b->z;
-    dx *= dx;
-    dx += dz * dz;
-    return dx;
 }
 
 /* Moves a walking hub character along its facing direction by this
