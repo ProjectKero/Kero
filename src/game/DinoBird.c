@@ -34,6 +34,7 @@
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
 #include "game/DistSqXZ.h"
+#include "game/macros.h"
 
 u16 g_actorCode0DAttachPoints[3] = {0, 1, 2};
 
@@ -366,9 +367,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
         StartActorEvent(carrier, 1);
         PlaySfxAtPositionB(0x11E, &ctx->carrier->pos, 50.0f);
         pick = MTRandomSmall() % 5;
-        if (pick < 0) {
-            pick = -pick;
-        }
+        pick = ABS(pick);
         if (pick < 2) {
             ctx->lastSegment = ctx->lastSegmentChoices[0];
         } else if (pick < 4) {
