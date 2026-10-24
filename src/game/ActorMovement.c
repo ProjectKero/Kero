@@ -5319,10 +5319,14 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
  * extra data's supportNode, which starts out cleared. Returns whether there
  * is one.
  *
- * NonMatching: EnsureProbeOffset's three uses of the extra data's +0x104 share
- * one hoisted address here where retail forms it separately (4 instructions
- * more), and the registers that follow are numbered differently. The
- * `queryRef` alias of `query` brings the residual from 12 to 7 raw diffs.
+ * NonMatching: the corner loop's counter and pointer steps come in the
+ * other order, retail stores the first toLocal element through the
+ * register holding &query.toLocal (ours addresses it from r1), and
+ * &query.frameMin and &query.toLocal swap r29/r31. The `queryRef` alias of
+ * `query` brings the residual from 12 to 7 raw diffs. Tried without gain:
+ * queryRef in the toLocal build or the radius test's arguments, the
+ * toLocal argument spelled &query.toLocal[0] or &query.toLocal[0][0], and
+ * the corner loop through a Vec pointer or as a while loop.
  */
 s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     RenderSlotExtraData *extra = actor->extraData;
