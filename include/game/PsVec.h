@@ -261,22 +261,24 @@ PSVEC_INLINE void SubFloat2(register f32 *dst, register f32 *a, register f32 *b)
 #endif
 }
 
-/* a[0] * b[1] - a[1] * b[0]: the 2D cross product of two pairs */
+/* a[0] * b[1] - a[1] * b[0]: the 2D cross product of two pairs. The
+ * product goes to its own register and the swapped copy back into `bp`, as
+ * in TopFaceContains (SweepCollision.c), its only caller. */
 PSVEC_INLINE f32 CrossFloat2(register f32 *a, register f32 *b) {
 #ifdef __MWERKS__ // clang-format off
     register f32 ap;
-    register f32 bp;
     register f32 t;
+    register f32 bp;
 
     asm {
         psq_l      ap, 0(a), 0, 0
         psq_l      bp, 0(b), 0, 0
         ps_merge10 bp, bp, bp
-        ps_mul     ap, ap, bp
-        ps_merge10 t, ap, ap
-        ps_sub     ap, ap, t
+        ps_mul     t, ap, bp
+        ps_merge10 bp, t, t
+        ps_sub     t, t, bp
     }
-    return ap;
+    return t;
 #else // clang-format on
     return a[0] * b[1] - a[1] * b[0];
 #endif

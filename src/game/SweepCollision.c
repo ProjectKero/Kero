@@ -2464,7 +2464,7 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
 /**
  * @note Address: 0x800B3F90
  * @note Size: 0x558
- * @note Match: 99.12% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.35% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Tests a vertical probe at `pos` against `node` by its shape (the low two
  * flag bits): the probe is a segment from `pos.y + threshold` down to
@@ -2480,8 +2480,10 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
  *
  * NonMatching: the sphere case loads the radius before storing the
  * probe-to-centre vector in retail and after it here (moving the radius
- * statement in ProbeHitsSphere does not change that); otherwise register
- * numbering only.
+ * statement in ProbeHitsSphere does not change that). The order comes from
+ * the post-allocation scheduler: the centre's z store loses to the
+ * probe-to-centre store on height (17 against 19) with identical registers,
+ * so retail's dependence graph differs there, not its numbering.
  */
 s32 TestVerticalProbeVsActor(Actor *node, Actor *mover, Vec *pos, Vec *out, f32 threshold) {
     Vec probes[2];
