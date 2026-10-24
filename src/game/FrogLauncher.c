@@ -82,7 +82,11 @@ static inline Actor *AllocTextureMotion(Actor *parent) {
  * (its value then lives in the getter's return temporary) and `i` declared
  * before `j` put those two where retail has them, but `texture`, live from
  * entry because of the unset read, would have to be numbered among the
- * compiler's temporaries, which no declaration does.
+ * compiler's temporaries, which no declaration does. A scalarized aggregate
+ * element is numbered that way: with those two fixes, `u16 texture[1]`
+ * leaves 7 differing (only the first loop's counter and cursor swapped),
+ * but nothing natural found holds it in an aggregate (an inline helper
+ * writing through `&texture` keeps it a named local).
  */
 Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     u16 texture;
