@@ -1918,9 +1918,13 @@ void BindTextRenderState(void) {
  * classes, each in reverse declaration order (so params is declared before
  * the quad), and frees a conversion temporary only at a branch or label:
  * advancing `x` at the end of the loop, past the `scale` test, lets both
- * advance conversions share retail's one temporary. A second 4-byte object
- * gives the slot (a GXColor copy of the colour: 5 differing), but every
- * spelling tried keeps a store to it that retail does not have. Tried
+ * advance conversions share retail's one temporary. Parameters get slots
+ * before locals, so retail's 0x8 fits colorArg's own home read byte by byte
+ * (as DrawGlyphQuads reads colorInt) and 0xc a local the optimizer still
+ * counts as used but that emits no code. memcpy(&color, &colorArg, 4) with
+ * the bytes read from &colorArg gives exactly that layout (8 differing: the
+ * call itself); a GXColor copy gives it too (5) but keeps a store retail
+ * does not have. Tried
  * without gain: an extra unused local or `&local` (gets no slot), every
  * order of the four stack locals with either quad field order, two f32[2]
  * corners, an f32 width, and wrapping quad and params in one struct.
