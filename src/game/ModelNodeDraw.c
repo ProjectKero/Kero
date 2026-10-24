@@ -32,7 +32,6 @@ u8 g_boxFaceCorners[6][4] = {
     { 0, 1, 2, 3 }, { 7, 6, 5, 4 }, { 0, 4, 5, 1 }, { 1, 5, 6, 2 }, { 2, 6, 7, 3 }, { 3, 7, 4, 0 },
 };
 
-#pragma inline_max_size(1000)
 /* The 8 world-space corners of `node`'s box: a particle node's extents are
  * already in world space; any other node's go through its matrix, which is
  * left in the view's modelMtx. */
@@ -67,9 +66,7 @@ static inline void BuildNodeViewCorners(SceneView *view, Actor *node, Vec *corne
         BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
     }
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /* Queues `item` on the view's depth-sorted draws: at the depth its flags
  * pick from the node's world bounds (computed once, on first use), or at
  * the node's centre. */
@@ -94,18 +91,14 @@ static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleTask 
         }
     }
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /* Whether the box `min`/`max`, through the view's modelMtx, is not wholly
  * outside the view; `corners` is scratch. */
 static inline BOOL BoxInView(SceneView *view, Vec *min, Vec *max, Vec *corners) {
     BuildAabbCorners(corners, &min->x, &max->x, view->modelMtx.m);
     return ClassifyAabbCorners(corners, 6, view->planes) != -1;
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /* Draws one primitive of a blended shape node, blended into `vertexBuffer`:
  * a translucent or faded one is queued depth-sorted at its centre, any
  * other drawn straight away (loading the node's matrix first if
@@ -131,9 +124,7 @@ static inline void DrawAnimBlendPrimitive(SceneView *view, Actor *node, ShapePri
         }
     }
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /* Whether the face mesh `mesh` of `node` hides the view's focus node. */
 static inline BOOL FaceMeshHidesFocus(Actor *node, ShapeRecord *mesh, s32 focusActive,
                                       SceneViewFocus *focus) {
@@ -144,9 +135,7 @@ static inline BOOL FaceMeshHidesFocus(Actor *node, ShapeRecord *mesh, s32 focusA
     BuildAabbCorners(corners, &mesh->min.x, &mesh->max.x, mtx);
     return ClipFocusSegmentToBox(corners, focusActive, focus) != -1 ? TRUE : FALSE;
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /* Draws one primitive of a shape node: a translucent or faded one is
  * queued depth-sorted at its centre, any other drawn straight away through
  * the node's g_nodeItemDrawFns handler (loading the node's matrix first if
@@ -165,9 +154,7 @@ static inline void SubmitShapePrimitive(SceneView *view, Actor *node, ShapePrimi
         g_nodeItemDrawFns[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
     }
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /**
  * @note Address: 0x8012A244
  * @note Size: 0xA8
@@ -182,9 +169,7 @@ static inline void SubmitShapePrimitive(SceneView *view, Actor *node, ShapePrimi
 void BuildNodeLocalToWorldMtx(void *outMtx, void *node) {
     NodeLocalToWorldMtx(outMtx, node);
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /**
  * @note Address: 0x8012A190
  * @note Size: 0xB4
@@ -197,9 +182,7 @@ void BuildNodeLocalToWorldMtx(void *outMtx, void *node) {
 void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
     NodeMirroredLocalToWorldMtx(outMtx, node);
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /* still-undecompiled orientation helper - ground-truth disasm confirms a
  * real 2-arg call (r3=outMtx untouched throughout this function, r4=&invScale).
  * Sibling of ScaleMtx44Rows3 (BuildNodeLocalToWorldMtx), which applies
@@ -272,9 +255,7 @@ void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *node) {
         ScaleMtx44ByAxisVec(out, invScale);
     }
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /**
  * @note Address: 0x80129A10
  * @note Size: 0x62C
@@ -362,9 +343,7 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
     }
     return drawn;
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /**
  * @note Address: 0x80129364
  * @note Size: 0x6AC
@@ -488,9 +467,7 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
     SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
     return drawn;
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /**
  * @note Address: 0x80128E40
  * @note Size: 0x524
@@ -557,9 +534,7 @@ s32 DrawAnimBlendShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable,
     }
     return drawn;
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /**
  * @note Address: 0x80128990
  * @note Size: 0x4B0
@@ -585,9 +560,7 @@ void QueueParticleNodeDraws(SceneView *view, Actor *node, s32 unused) {
         QueueParticleItem(view, node, node->particleTasks[3], &boundsMin, &boundsMax, &centre);
     }
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /**
  * @note Address: 0x80128750
  * @note Size: 0x240
@@ -622,9 +595,7 @@ void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
         }
     }
 }
-#pragma inline_max_size reset
 
-#pragma inline_max_size(1000)
 /**
  * @note Address: 0x80128568
  * @note Size: 0x1E8
@@ -667,7 +638,6 @@ s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, 
     }
     return drawn;
 }
-#pragma inline_max_size reset
 
 /* Retail inlines BuildNodeViewCorners into both particle draws, past the
  * default inline size limit. */

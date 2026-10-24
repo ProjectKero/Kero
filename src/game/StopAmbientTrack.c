@@ -3,7 +3,6 @@
 #include "game/AmbientSoundChannel.h"
 #include "musyx/musyx.h"
 
-#pragma inline_depth(5)
 /**
  * @note Address: 0x800CCEAC
  * @note Size: 0xC8
@@ -21,9 +20,7 @@ s32 FindChannelForTrack(s32 trackId) {
     }
     return -1;
 }
-#pragma inline_depth reset
 
-#pragma inline_depth(5)
 /**
  * @note Address: 0x800CCDE4
  * @note Size: 0xC8
@@ -35,9 +32,7 @@ s32 FindChannelForTrack(s32 trackId) {
 s32 FindAmbientTrackChannel(s32 trackId) {
     return FindChannelForTrack(trackId);
 }
-#pragma inline_depth reset
 
-#pragma inline_depth(5)
 /**
  * @note Address: 0x800CC850
  * @note Size: 0x594
@@ -62,7 +57,6 @@ void ReleaseAmbientTrack(s32 trackId) {
         }
     }
 }
-#pragma inline_depth reset
 
 #pragma inline_depth(5)
 /**

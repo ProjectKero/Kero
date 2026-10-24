@@ -195,8 +195,6 @@ static inline f32 DistanceBetween(Vec *a, Vec *b) {
     return ComputeDistance3D(&delta.x);
 }
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /* Where a scripted throw starts and which way it faces: the tee position,
  * and the facing as (x, z) with the frog's basis built from it. */
 static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 *height, f32 teeX, f32 teeZ, f32 faceX, f32 faceZ, f32 negFaceX) {
@@ -219,11 +217,7 @@ static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 
     anim->rot[1].z = 0.0f;
     anim->rot[1].x = 0.0f;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80094BF4
  * @note Size: 0xC
@@ -235,11 +229,7 @@ static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 
 void SetStrokePlayRampGate(s32 rampUp) {
     g_strokePlayRampUp = rampUp;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80094BD8
  * @note Size: 0x38
@@ -255,11 +245,7 @@ void SetStrokePlayThrowKind(s32 kind) {
     g_strokePlayCameraStarted = 0;
     g_strokePlayPhaseTime = 0.0f;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80094BD0
  * @note Size: 0xC
@@ -271,11 +257,7 @@ void SetStrokePlayThrowKind(s32 kind) {
 s32 GetStrokePlayThrowKind(void) {
     return g_strokePlayThrowKind;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80094AD0
  * @note Size: 0xF8
@@ -314,11 +296,7 @@ s32 GetStrokePlayGrade(s32 kind) {
         return 0;
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
  /* per-player character/costume selection lookup, see LevelStateAttractMode's own comment */
 
 /**
@@ -588,11 +566,7 @@ void InitLevelStateStrokePlay(void) {
 
     g_frameTimeNeedsReset = 1;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x800943F0
  * @note Size: 0x1CC
@@ -683,11 +657,7 @@ void ExitLevelStateStrokePlay(void) {
     Z_Free(level);
     g_levelData = NULL;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
@@ -992,11 +962,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     RestoreRenderState();
     FinishFrameCopy();
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80093C88
  * @note Size: 0xD8
@@ -1036,11 +1002,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
@@ -1312,11 +1274,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
@@ -1657,11 +1615,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         return -1;
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80091E3C
  * @note Size: 0x1C4
@@ -1755,11 +1709,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     return -1;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80091460
  * @note Size: 0x9DC
@@ -2041,11 +1991,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
     return -1;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80091080
  * @note Size: 0x3E0
@@ -2107,11 +2053,7 @@ s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
 
     return -1;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
@@ -2403,11 +2345,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
         }
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /* Lowers the shot until its arc reaches `dist`: the speed that lands it
  * there, capped at the maximum; a steep shot that would hit the ground
  * before its apex is flattened by ten degrees and solved again. */
@@ -2453,14 +2391,9 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
         }
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /* Stroke play's turn of a player's frog and its attached parts toward the aim
- * target (AimPlayerAtTarget makes the same turn). The file
- * raises the inline limits with `#pragma inline_max_size`. */
+ * target (AimPlayerAtTarget makes the same turn). */
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
     Actor *frog = level->playerStates[playerIndex].frog;
     Actor *model;
@@ -2487,11 +2420,7 @@ static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
         ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x800905C0
  * @note Size: 0x200
@@ -2537,11 +2466,7 @@ void PickStrokePlayKinds(void) {
         }
     }
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80090420
  * @note Size: 0x1A0
@@ -2601,11 +2526,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     return -1;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x800901FC
  * @note Size: 0x224
@@ -2683,11 +2604,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     return -1;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x800901D0
  * @note Size: 0x2C
@@ -2706,11 +2623,7 @@ s32 SkipStrokePlayCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 static s32 FlyStrokePlayIntroCurve(LevelData *level, SceneView *view);
 
 /**
@@ -2843,14 +2756,10 @@ static s32 FlyStrokePlayIntroCurve(LevelData *level, SceneView *view) {
     view->camera.forward = *(Vec *) mtx[2];
     return (s32) frame > channel.lastFrame;
 }
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
 
 #pragma inline_max_size(10000)
-#pragma inline_max_total_size(100000)
 /* The speed of a throw at the sweep's angle with the player's power. */
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec) {
     return CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
 }
 #pragma inline_max_size reset
-#pragma inline_max_total_size reset
