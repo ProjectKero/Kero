@@ -2044,10 +2044,16 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
 /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-
  * Raphson refine, then *lenSq to recover sqrt - see ResolveCircleOverlapXZ. */
 
+/* `radiusSq` less the square of `dist`: the squared half chord a line at `dist`
+ * from a circle's centre cuts from it. */
+static inline f32 HalfChordSq(f32 radiusSq, f32 dist) {
+    return radiusSq - dist * dist;
+}
+
 /**
  * @note Address: 0x800B4A04
  * @note Size: 0x334
- * @note Match: 97.85% (fuzzy) 51 (objcmp) 51 (rawdiff) equivalent
+ * @note Match: 99.51% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
  * tests ResolveActorSweepCollision's driver dispatches into (sibling of
@@ -2087,12 +2093,14 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
  *    capsule's surface (the XZ offset from `node` to `ctx`, rescaled to
  *    the padded radius, around `node`'s position).
  *
- * NonMatching: the saved floating-point registers are assigned in a
- * different order (retail keeps the distance in f31 and the threshold in
- * f28), which renumbers the temporaries. Every single move of the inner
- * block's declarations was tried without effect.
+ * The squared half chord goes through HalfChordSq and the contact scale
+ * through a local, which give retail's saved-register order.
+ *
+ * NonMatching: register numbering only, in the step-up test and the contact
+ * point.
  */
 s32 ResolveSweepVsCapsuleNode(Actor *node, SweepQueryContext *ctx, s32 canStepUp, f32 threshold, f32 yPad) {
+    f32 scale;
     f32 dist;
     Vec delta1;
     ShapeRecord *shape;
@@ -2143,7 +2151,7 @@ s32 ResolveSweepVsCapsuleNode(Actor *node, SweepQueryContext *ctx, s32 canStepUp
 
         radius = shape->radius + threshold;
         chordSq = radius * radius;
-        chordSq = chordSq - perpDist * perpDist;
+        chordSq = HalfChordSq(chordSq, perpDist);
         SubVec(&offset, &node->pos, &ctx->srcPoints[1]);
         offset.y = kSegmentIntersectZero;
         proj = DotVec(&offset, &dir);
@@ -2152,7 +2160,8 @@ s32 ResolveSweepVsCapsuleNode(Actor *node, SweepQueryContext *ctx, s32 canStepUp
         if (t < ctx->bestFraction) {
             ctx->bestFraction = t;
             ctx->winnerNode = node;
-            ScaleVec(&delta1, &delta1, (shape->radius + threshold) / dist);
+            scale = (shape->radius + threshold) / dist;
+            ScaleVec(&delta1, &delta1, scale);
             ctx->contactPoint.x = node->pos.x + delta1.x;
             ctx->contactPoint.y = ctx->srcPoints[1].y;
             ctx->contactPoint.z = node->pos.z + delta1.z;
