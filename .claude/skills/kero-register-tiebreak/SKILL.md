@@ -112,6 +112,21 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
 - **A typed local copy of a `void *` parameter survives** copy
   propagation and takes a number (`u8 *pixels = data;` in
   LoadTextureCacheEntry, as in DrawIndexedTriangles).
+- **Look for the same code elsewhere before inventing a spelling.** An odd
+  hand-written idiom that several files share is usually one retail
+  inline: `dx -= b->x; ... dx *= dx; dx += dz * dz;` is DistSqXZ
+  (`include/game/DistSqXZ.h`; UpdateMountaintopWaiting 20 -> 0), and the
+  separate-UV loops' `uvSetCount * 4` is a named `stride` local
+  (DrawShapePrimitive 17 -> 3, DrawShapePrimitiveListed 13 -> 3).
+- **A block that re-reads a pointer into its own local is often an
+  inline** (TickPieceBurstWait's camera-facing turn, FaceAwayFromCamera,
+  31 -> 0). Once it is, an odd expression inside it may want its natural
+  form again (`fx * fx`, not `fx * (-forward.x)`).
+- **Not every load order is a source choice.** `GetActorShape`'s
+  `entries[actor->shapeIndex]` add is canonicalised by the front end: no
+  spelling (index first, reversed subscript, helpers taking the index)
+  reorders its g_scene and actor loads (DrawGashaponPrizePopup,
+  DrawBottleCapGalleryPanel, DrawScorecardRanking).
 
 ## Diagnose before tuning
 
