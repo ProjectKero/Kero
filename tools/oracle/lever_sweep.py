@@ -188,6 +188,18 @@ def levers(fn):
                 yield f'swap:{i}', '\n'.join(new)
 
 
+def loop_spans(lines):
+    """The text of every for/while/do loop (header to closing brace)."""
+    out = []
+    for i, l in enumerate(lines):
+        m = re.match(r'^(\s+)(for|while|do)\b.*\{$', l)
+        if m:
+            end = next((j for j in range(i + 1, len(lines)) if lines[j].startswith(m.group(1) + '}')), None)
+            if end is not None:
+                out.append('\n'.join(lines[i:end + 1]))
+    return out
+
+
 def uses(fn, name):
     return [m.start() for m in re.finditer(r'(?<![\w.>])' + re.escape(name) + r'\b', fn)]
 
@@ -210,6 +222,8 @@ def value_levers(fn, lines):
             ub_body = [p for p in ub if p > decl_b + len(lines[ib])]
             if not ua or not ub_body or max(ua) >= min(ub_body):
                 continue
+            if any(uses(span, a) and uses(span, b) for span in loop_spans(lines)):
+                continue  # inside one loop, a's value may still be needed on the next pass
             new = list(lines)
             del new[ib]
             text = '\n'.join(new)
