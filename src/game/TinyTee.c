@@ -276,10 +276,51 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
     }
 }
 
+/* State 2: throws the held player along the tee's direction, turned by a
+ * random spread, and rests the tee. */
+static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *body) {
+    f32 cosV;
+    f32 sinV;
+    RenderSlotExtraData *playerExtra;
+    Actor *player;
+    MotionSweep *sweep;
+    f32 spreadA;
+    f32 spreadB;
+
+    player = g_levelData->player;
+    playerExtra = player->extraData;
+    playerExtra->pose = 7;
+    sweep = playerExtra->sweep;
+    if (0.0f != body->unk24) {
+        body->unk24 = body->unk24 - 2.0f * scene->frameDt;
+    }
+    SinCosPoly(&sinV, &cosV, RANDOM_SPREAD(body->aimSpread));
+    {
+        f32 dirX = body->dirX;
+        f32 dirZ = body->dirZ;
+
+        sweep->anchor.x = dirX * cosV - dirZ * sinV;
+        sweep->anchor.y = 0.0f;
+        sweep->anchor.z = dirZ * cosV + dirX * sinV;
+    }
+    spreadA = RANDOM_SPREAD(body->speedSpread);
+    spreadB = RANDOM_SPREAD(body->angleSpread);
+    ResetWalkerForLaunch(player, 0, body->launchSpeed + spreadA, body->launchAngle + spreadB);
+    body->state = 3;
+    body->unk20 = 1.0f;
+    actor->flags &= ~ACTOR_FLAG_SOLID;
+    if (g_actorCode07Sfx != NULL) {
+        ReleaseActor(g_scene->actorPool, g_actorCode07Sfx);
+        g_actorCode07Sfx = NULL;
+    }
+    g_actorCode07ActiveBody = NULL;
+    StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 3);
+}
+
 /**
  * @note Address: 0x80037240
  * @note Size: 0x4D0
- * @note Match: 99.25% (fuzzy) 46 (objcmp) 46 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Per-frame update of a Tiny Tee (actor code 7, Bottle Cap #26), one of a list of them that hand the
  * player on. `state` runs 0 waiting (the actor swells while the player is
@@ -289,15 +330,11 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
  * the player to leave before it can take it again. While it is the
  * current one of the list its own clock starts the next event every second.
  *
- * Case 2's declaration order, `dirZ` read before `dirX` and the sweep read
- * after the pose store give retail's schedule.
- *
- * NonMatching: `body` and case 2's `player` trade r30/r31; no order of the
- * case 2 declarations or of `body`'s declaration changes it.
+ * The throw (state 2) is its own inline, ThrowTinyTeePlayer: its locals are
+ * numbered after `body`, which gives retail's r30/r31. Its declaration order
+ * and the sweep read after the pose store give retail's schedule.
  */
 s32 TickTinyTee(Scene *scene, Actor *actor) {
-    f32 sinV;
-    f32 cosV;
     TinyTeeBody *body = &((TinyTeeExtraData *) actor->extraData)->body;
 
     if (body->paused == 0) {
@@ -326,43 +363,9 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
         case 1:
             TickTinyTeeHolding(scene, actor, body);
             break;
-        case 2: {
-            RenderSlotExtraData *playerExtra;
-            Actor *player;
-            MotionSweep *sweep;
-            f32 spreadA;
-            f32 spreadB;
-
-            player = g_levelData->player;
-            playerExtra = player->extraData;
-            playerExtra->pose = 7;
-            sweep = playerExtra->sweep;
-            if (0.0f != body->unk24) {
-                body->unk24 = body->unk24 - 2.0f * scene->frameDt;
-            }
-            SinCosPoly(&sinV, &cosV, RANDOM_SPREAD(body->aimSpread));
-            {
-                f32 dirZ = body->dirZ;
-                f32 dirX = body->dirX;
-
-                sweep->anchor.x = dirX * cosV - dirZ * sinV;
-                sweep->anchor.y = 0.0f;
-                sweep->anchor.z = dirZ * cosV + dirX * sinV;
-            }
-            spreadA = RANDOM_SPREAD(body->speedSpread);
-            spreadB = RANDOM_SPREAD(body->angleSpread);
-            ResetWalkerForLaunch(player, 0, body->launchSpeed + spreadA, body->launchAngle + spreadB);
-            body->state = 3;
-            body->unk20 = 1.0f;
-            actor->flags &= ~ACTOR_FLAG_SOLID;
-            if (g_actorCode07Sfx != NULL) {
-                ReleaseActor(g_scene->actorPool, g_actorCode07Sfx);
-                g_actorCode07Sfx = NULL;
-            }
-            g_actorCode07ActiveBody = NULL;
-            StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 3);
+        case 2:
+            ThrowTinyTeePlayer(scene, actor, body);
             break;
-        }
         case 3:
             body->unk20 = body->unk20 - scene->frameDt;
             if (!(body->unk20 > 0.0f)) {
