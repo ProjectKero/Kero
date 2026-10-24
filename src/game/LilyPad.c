@@ -135,7 +135,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
 /**
  * @note Address: 0x80053D78
  * @note Size: 0x268
- * @note Match: 99.68% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 99.90% (fuzzy) 2 (objcmp) 2 (rawdiff)
  *
  * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine
@@ -172,7 +172,11 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * the early-exit (timer threshold) path already returned.
  *
  * Written as plain scalar C (retail's own real body here is ordinary scalar
- * float math, no paired-single SIMD).
+ * float math, no paired-single SIMD). The swing angle multiplies the decayed
+ * wave in a statement of its own.
+ *
+ * NonMatching: register numbering only (the decayed wave takes f1 where
+ * retail has f2).
  */
 s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
     Actor *linked;
@@ -211,11 +215,10 @@ s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
         f32 s1 = SinPoly(t2);
         f32 s2 = SinPoly(3.1415927f * s1 / 2.0f + 1.5707964f);
         f32 progress = rec->timer / threshold;
-        f32 rotAngle = rec->swingAngle * ((2.0f * (s2 - 0.5f)) * (1.0f - progress));
+        f32 rotAngle = (2.0f * (s2 - 0.5f)) * (1.0f - progress);
 
-        /* Artificial register-allocator perturbation: a no-op self-assignment with no
-         * confirmed basis in retail source. */
-        linked->rot[2].z = linked->rot[2].z;
+        rotAngle *= rec->swingAngle;
+
         AxisAngleToMtx44(axisMtx.m, &rec->axis, rotAngle);
         RotateVectors(axisMtx.m, actor->rot, rec->riderStartRot, 3);
         actor->flags |= ACTOR_FLAG_ROTATED;
