@@ -520,9 +520,6 @@ void DrawBonusBubble(Actor *node, void *item) {
     }
 }
 
-/* Retail recomputes the stream-table index at each use: this code was built
- * without CSE (as in DrawShapePrimitive). */
-#pragma opt_common_subs off
 /**
  * @note Address: 0x80061DAC
  * @note Size: 0x25C
@@ -562,7 +559,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
     GXSetArray(GX_VA_POS, vertices, 0x14);
     GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
-    stride = uvSetCount * 4;
+    stride = uvSetCount << 2;
     stream = (u16 *) (uv + prim->uvCount * uvSetCount * 4);
     for (i = 0; i < uvSetCount; i++) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
@@ -592,7 +589,6 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
         g_quadDrawFns[18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
     }
 }
-#pragma opt_common_subs reset
 
 /**
  * @note Address: 0x800619FC

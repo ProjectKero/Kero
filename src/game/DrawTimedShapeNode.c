@@ -71,9 +71,6 @@ s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time
     return drawn;
 }
 
-/* Built without CSE, like DrawShapePrimitive: retail recomputes each
- * repeated subexpression. */
-#pragma opt_common_subs off
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
@@ -155,7 +152,7 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     uvCount = prim->uvCount * uvSetCount;
     stream += uvCount * 2;
     if (anim->noiseAmp[0] || anim->noiseAmp[1]) {
-        u32 size = uvCount * 4;
+        u32 size = uvCount << 2;
         s16 *dst;
         PsPair freq;
         PsPair amp;
@@ -198,4 +195,3 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
         g_quadDrawFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
     }
 }
-#pragma opt_common_subs reset
