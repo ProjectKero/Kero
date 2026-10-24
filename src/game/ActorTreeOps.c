@@ -244,7 +244,7 @@ void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
 /**
  * @note Address: 0x800B1C58
  * @note Size: 0x130
- * @note Match: 96.05% (fuzzy) 19 (objcmp) 19 (rawdiff)
+ * @note Match: 100%
  *
  * The scene pool's release hook (InitScene registers it): frees what a
  * released actor owns, by type. Anim-blend actors free their motion vertex
@@ -253,15 +253,14 @@ void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
  * four tasks, and motion nodes of the frames or sequence kind their vertex
  * buffer (left dangling, as retail does).
  *
- * NonMatching: register order only. Retail keeps `actor` in r30 and the
- * particle loop counter in r29; ours swaps them. Tried: the counter at
- * function scope, `int`, the update clause reordered, a separate pointer, an
- * indexed `particleTasks[i]` loop (bigger code), the permuter (~18,000
- * iterations), every order of the five locals at function scope, inline
- * helpers for the particle loop or the skeleton free, while/body-increment
- * loop forms, a task temporary, and `u8`/`s16` counters.
+ * The particle loop walks its own pointer `cur`, declared at function
+ * scope before `i`: with `actor` itself walked (or `cur` declared in the
+ * case block) the allocator swaps `actor` and the loop counter between r29
+ * and r30.
  */
 void PoolNodeReleaseHook(Actor *actor) {
+    Actor *cur;
+    s32 i;
 
     switch (actor->type) {
     case ACTOR_TYPE_CODED:
@@ -292,17 +291,14 @@ void PoolNodeReleaseHook(Actor *actor) {
         RemoveActorSoundEmitter(actor);
         break;
     case ACTOR_TYPE_PARTICLE:
-    case ACTOR_TYPE_PARTICLE_POOL: {
-        s32 i;
-
-        for (i = 0; i < 4; i++, actor = (Actor *) ((u8 *) actor + 4)) {
-            if (actor->particleTasks[0] != NULL) {
-                FreeTaskFromPool(actor->particleTasks[0]);
-                actor->particleTasks[0] = NULL;
+    case ACTOR_TYPE_PARTICLE_POOL:
+        for (i = 0, cur = actor; i < 4; i++, cur = (Actor *) ((u8 *) cur + 4)) {
+            if (cur->particleTasks[0] != NULL) {
+                FreeTaskFromPool(cur->particleTasks[0]);
+                cur->particleTasks[0] = NULL;
             }
         }
         break;
-    }
     case ACTOR_TYPE_MOTION: {
         MotionNodeState *sub = (MotionNodeState *) actor->extraData;
         u32 kind = sub->kind;

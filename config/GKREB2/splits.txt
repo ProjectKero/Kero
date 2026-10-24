@@ -858,7 +858,7 @@ game/GroundHeightProbes.c:
 
 game/ActorTreeOps.c:
 	.text       start:0x800B08E8 end:0x800B21B4
-	.data       start:0x8024FD40 end:0x8024FDA0
+	.data       start:0x8024FD40 end:0x8024FD98
 	.sdata2     start:0x8029ED48 end:0x8029ED58
 
 game/MergeAabbTreeRecursive.c:
@@ -866,7 +866,7 @@ game/MergeAabbTreeRecursive.c:
 
 game/SweepCollision.c:
 	.text       start:0x800B27CC end:0x800B7C14
-	.data       start:0x8024FDA0 end:0x8024FED0
+	.data       start:0x8024FDA0 end:0x8024FED0 align:16
 	.bss        start:0x80268D40 end:0x80269940
 	.sdata      start:0x8029BDB8 end:0x8029BDBE
 	.sdata2     start:0x8029ED58 end:0x8029ED90
