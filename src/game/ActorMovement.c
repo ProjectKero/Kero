@@ -1594,7 +1594,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 99.27% (fuzzy) 33 (objcmp) 33 (rawdiff)
+ * @note Match: 99.49% (fuzzy) 61 (objcmp) 61 (rawdiff) equivalent
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1613,17 +1613,10 @@ finish_hit_reaction:
  * TestVerticalProbeVsActor) and finally the ground/ledge search
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
  *
- * NonMatching: actor and obj take r31/r30 where retail has r30/r31, and that
- * cascades through every callee-saved register in the body; the two inlined
- * matrices also take each other's stack slots. Declaration order does not
- * move either. An earlier permuter landing hid the swap behind a second
- * `contact = groundNode = 0` store after the pose-0xE probe; retail has no
- * such store (it changed behaviour), so it is gone and the rawdiff is the
- * honest one.
- *
- * Artificial: the `node->y = node->y;` self-assignment in the pose-0x12 case
- * compiles to nothing but steers register allocation (rawdiff 103 without
- * it). Found by the permuter; no retail basis is known.
+ * Equivalent: register numbering only. The cursor step is
+ * AdvanceTrackCursorAt, as in this cluster's other updaters; with the
+ * at-end flag one of its locals rather than this function's, the zero it
+ * starts from and its register follow retail.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 atEnd;
@@ -1631,40 +1624,8 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
     Vec trajectoryPos;
     Vec start;
 
-    /* One chained assignment: retail evaluates the 0 once, into atEnd's
-     * register, and stores that register into all three fields. */
-    obj->supportNode = obj->contact = obj->groundNode = (Actor *) (atEnd = 0);
-
-    {
-        MotionSweep *track = obj->sweep;
-        IndexedElementArray *trackDesc = track->path;
-        s32 count = trackDesc->count;
-        u16 cursor = track->pathCursor;
-        Vec *nodeArr = (Vec *) trackDesc->data;
-
-        if (cursor >= count) {
-            atEnd = 1;
-            node = nodeArr + (count - 1);
-        } else {
-            track->pathCursor = (cursor + 8);
-            node = nodeArr + cursor;
-
-            if (obj->flags & RENDER_SLOT_RISING) {
-                if (node->y <= actor->pos.y) {
-                    obj->flags = (obj->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
-                }
-            }
-
-            {
-                Vec delta;
-                SubVecXZ(&delta, node, &obj->prevPos);
-                if (NormalizeVec3(&delta) > 1e-07f) {
-                    obj->unkF8 = delta;
-                }
-            }
-            SubScaleVec(&obj->velocity, node, &obj->prevPos, 1.0f / dt);
-        }
-    }
+    obj->supportNode = obj->contact = obj->groundNode = NULL;
+    atEnd = AdvanceTrackCursorAt(actor, obj, dt, &node);
 
     trajectoryPos = *node;
 
@@ -1717,7 +1678,6 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
         case 4:
             if (obj->animIndex == 0x14) {
                 SetMovementPose(actor, 0x12);
-                node->y = node->y; /* Artificial: see the doc comment */
                 return;
             }
             /* fallthrough */
