@@ -9,9 +9,6 @@
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 
-/* Retail recomputes every repeated subexpression (GX_VA_TEX0 + i, the
- * stream-table index) at each use: this code was built without CSE. */
-#pragma opt_common_subs off
 
 /* Points texture coordinate set i's array at offset 0x18 + i * 4 of each
  * `stride`-byte coloured vertex (after its position, normal and color). */

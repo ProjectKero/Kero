@@ -19,7 +19,7 @@ void FlushChannelState(void);
  * pending-render-state field-by-field breakdown. */
 void ClearVtxDesc(s32 fmt);
 
-void SetVtxAttr(s32 fmt, GXAttr attr, GXAttrType type, GXCompCnt compCnt, GXCompType compType, u8 frac);
+void SetVtxAttr(s32 fmt, s32 attr, GXAttrType type, GXCompCnt compCnt, GXCompType compType, u8 frac);
 TexObjCacheEntry *SetTexObj(s32 slot, TexObjCacheEntry *texObj);
 TexObjCacheEntry *SetTexObjByIndex(s32 slot, s32 texCacheIndex);
 void SetDrawItemList(void *list);

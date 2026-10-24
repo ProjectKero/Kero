@@ -120,9 +120,6 @@ void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
     DrawIndexedTriangles(node, item, vertices);
 }
 
-/* Retail recomputes every repeated subexpression (GX_VA_TEX0 + i, the
- * stream-table index) at each use: this code was built without CSE. */
-#pragma opt_common_subs off
 
 /* Points texture coordinate set i's array at offset 0x18 + i * 4 of each
  * `stride`-byte coloured vertex (after its position, normal and color). */
@@ -249,8 +246,6 @@ void DrawShapePrimitive(Actor *node, void *item) {
     }
 }
 
-#pragma opt_common_subs reset
-
 /**
  * @note Address: 0x800AAB18
  * @note Size: 0x4
@@ -261,9 +256,6 @@ void DrawShapePrimitive(Actor *node, void *item) {
 void DrawShapePrimitiveFlagged(Actor *node, void *item) {
 }
 
-/* Retail recomputes every repeated subexpression (GX_VA_TEX0 + i, the
- * stream-table index) at each use: this code was built without CSE. */
-#pragma opt_common_subs off
 
 /**
  * @note Address: 0x800AA834
@@ -364,8 +356,6 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
         }
     }
 }
-
-#pragma opt_common_subs reset
 
 /**
  * @note Address: 0x800AA830

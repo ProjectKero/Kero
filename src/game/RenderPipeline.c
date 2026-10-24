@@ -2682,7 +2682,7 @@ TexObjCacheEntry *SetTexObj(s32 slot, TexObjCacheEntry *texObj) {
  * `fmt`'s type and format for `attr`, and marks the format dirty for
  * FlushChannelState if anything changed. GX_NONE disables the attribute.
  */
-void SetVtxAttr(s32 fmt, GXAttr attr, GXAttrType type, GXCompCnt compCnt, GXCompType compType, u8 frac) {
+void SetVtxAttr(s32 fmt, s32 attr, GXAttrType type, GXCompCnt compCnt, GXCompType compType, u8 frac) {
     VtxAttrRecord *attrRecord = &g_renderState.vtxDescs[fmt].attrs[attr - GX_VA_POS];
 
     if (attrRecord->type != (u8) type || attrRecord->compCnt != (u8) compCnt || attrRecord->compType != (u8) compType || attrRecord->frac != frac) {
