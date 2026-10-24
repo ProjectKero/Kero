@@ -610,7 +610,10 @@ def main():
             break
     pool.close()
 
-    ranked = sorted(((s, p, f) for p, (s, f) in results.items() if p != ('base',)), key=lambda x: (x[0], len(x[1])))
+    # On a tie, a struct pair ranks ahead of the same pair as an array: the
+    # struct names the fields and does not invent an indexable array.
+    ranked = sorted(((s, p, f) for p, (s, f) in results.items() if p != ('base',)),
+                    key=lambda x: (x[0], len(x[1]), any(step.startswith('pair:') for step in x[1])))
     shown_c = [(s, p, f) for s, p, f in ranked if s < base][:8]
 
     # The whole unit for each reported candidate: a helper or a type change can
