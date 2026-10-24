@@ -731,7 +731,11 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
 - **Halve by dividing.** `k / 2.0f * x` compiles to the same `fmuls` by
   0.5 as `k * 0.5f * x`, but loads `k` before the pooled 0.5 (retail's
   order); closed UpdateSceneViewDuel. Try it whenever a `* 0.5f` product
-  has its two loads swapped.
+  has its two loads swapped. It also fixes the operands of the `fmuls`
+  itself: `dot / 2.0f` gives `fmuls fD, dot, half` where `dot * 0.5f` gives
+  `fmuls fD, half, dot` (UpdateTrajectoryGroundNormalMovementState became
+  equivalent once both of its copies were spelled this way; one alone
+  changed nothing).
 - **`a += expr` vs `a = expr + a`** changes which register holds the reload
   of `a`; closed the duel distance spring.
 - **Color bytes through a `GXColor` value.** When retail loads the four
