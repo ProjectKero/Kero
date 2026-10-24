@@ -1189,7 +1189,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 99.92% (fuzzy) 7 (objcmp) 7 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -1414,7 +1414,7 @@ static inline s32 ProbeDownOnto(Actor *node, Actor *actor, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 99.73% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
+ * @note Match: 99.66% (fuzzy) 36 (objcmp) 36 (rawdiff) equivalent
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -3348,7 +3348,7 @@ static inline void LandIfProbeHits(Actor *actor, RenderSlotExtraData *obj, Actor
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 99.88% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3361,12 +3361,6 @@ static inline void LandIfProbeHits(Actor *actor, RenderSlotExtraData *obj, Actor
  * onto the world up axis (event 0xE); otherwise any node that is neither
  * kind 0xC nor kind 4 ends the state with event 0x17. With no node found at
  * all, a cursor that has run off the end falls back to AbandonGroundMovement.
- *
- * Residual: two register swaps. The inlined AdvanceTrackCursorAtVia's node
- * pointer gets r25 (retail r30), and FindSolidNodeAlongPathAhead's track and
- * index trade r25/r26. Tried without gain: every position of each scalar
- * declaration, scoping `node` to a block, other forms of the pos copy, and a
- * helper around the cursor step (Dispatch then inlines this function).
  */
 void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     u32 flags = obj->flags;

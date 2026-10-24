@@ -64,6 +64,7 @@ static inline s32 AdvanceTrackCursorAtVia(Actor *actor, RenderSlotExtraData *obj
     Vec *nodes;
     IndexedElementArray *desc;
     MotionSweep *track;
+    Vec *node;
     s32 atEnd;
 
     track = obj->sweep;
@@ -74,21 +75,22 @@ static inline s32 AdvanceTrackCursorAtVia(Actor *actor, RenderSlotExtraData *obj
     atEnd = 0;
     if ((s32) cursor >= count) {
         atEnd = 1;
-        *nodeOut = &nodes[count - 1];
+        node = &nodes[count - 1];
     } else {
         track->pathCursor = cursor + 8;
-        *nodeOut = &nodes[cursor];
+        node = &nodes[cursor];
         if (obj->flags & RENDER_SLOT_RISING) {
-            if ((*nodeOut)->y <= actor->pos.y) {
+            if (node->y <= actor->pos.y) {
                 obj->flags = (obj->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
             }
         }
-        SubVecXZ(delta, *nodeOut, &obj->prevPos);
+        SubVecXZ(delta, node, &obj->prevPos);
         if (NormalizeVec3(delta) > 1e-07f) {
             obj->unkF8 = *delta;
         }
-        SubScaleVec(&obj->velocity, *nodeOut, &obj->prevPos, 1.0f / dt);
+        SubScaleVec(&obj->velocity, node, &obj->prevPos, 1.0f / dt);
     }
+    *nodeOut = node;
     return atEnd;
 }
 
