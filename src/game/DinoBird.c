@@ -314,6 +314,10 @@ static inline f32 GetCarrierSplineBParam(DinoBirdExtraData *ctx) {
  * becomes 1. Without a catch the rider is dropped, the sound timer counts to
  * 10.0f for a repeating sound, the carrier is marked and the owner
  * flagged 0x10000000, and the carrier follows splineB.
+ *
+ * Byte-identical to retail, but the unit stays NonMatching: linked as
+ * Matching its pooled int-to-float conversion constant breaks the DOL
+ * checksum.
  */
 s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     DinoBirdExtraData *self;

@@ -916,7 +916,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/DinoBird.c"),
+            Object(NonMatching, "game/DinoBird.c"),
             Object(Matching, "game/ShapeEffect.c"),
             Object(Matching, "game/GetSnakeTarget.c"),
             Object(Matching, "game/DrawQuadBatchNode.c"),
