@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
+#include "game/DistSqXZ.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/ActorCode.h"
@@ -276,13 +277,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
         return 0;
     }
     if (((CarriedExtraData *) mover->extraData)->kind == 0xE) {
-        dx = target->pos.x;
-        dx -= mover->pos.x;
-        dz = target->pos.z;
-        dz -= mover->pos.z;
-        dx *= dx;
-        dx += dz * dz;
-        if (dx < 4.84f) {
+        if (DistSqXZ(&target->pos, &mover->pos) < 4.84f) {
             SetMovementPose(mover, 8);
             extra->hitter = g_levelData->player;
             extra->timer = 0.0f;
@@ -344,13 +339,7 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
             f32 dz;
             f32 dx;
 
-            dx = owner->pos.x;
-            dx -= mover->pos.x;
-            dz = owner->pos.z;
-            dz -= mover->pos.z;
-            dx *= dx;
-            dx += dz * dz;
-            if (dx < 4.84f) {
+            if (DistSqXZ(&owner->pos, &mover->pos) < 4.84f) {
                 Vec heading;
 
                 SetMovementPose(mover, 8);

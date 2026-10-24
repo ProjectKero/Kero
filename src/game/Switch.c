@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include "game/DistSqXZ.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/ResetSwitchList.h"
@@ -236,13 +237,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     if (moverExtra->kind == 6) {
         carrierExtra = (CarrierExtraData *) target->extraData;
         anchor = carrierExtra->target;
-        dx = mover->pos.x;
-        dx -= anchor->pos.x;
-        dz = mover->pos.z;
-        dz -= anchor->pos.z;
-        dx *= dx;
-        dx += dz * dz;
-        if (dx <= 2.25f) {
+        if (DistSqXZ(&mover->pos, &anchor->pos) <= 2.25f) {
             anchorY = anchor->pos.y;
             moverY = mover->pos.y;
             if (anchorY - 1.0f < moverY && moverY < 1.0f + anchorY && carrierExtra->holding == 0) {
@@ -293,13 +288,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
     carrierExtra = (CarrierExtraData *) carrier->extraData;
     if (carrierExtra->holding == 0) {
         target = carrierExtra->target;
-        dx = item->pos.x;
-        dx -= target->pos.x;
-        dz = item->pos.z;
-        dz -= target->pos.z;
-        dx *= dx;
-        dx += dz * dz;
-        if (dx <= 2.25f) {
+        if (DistSqXZ(&item->pos, &target->pos) <= 2.25f) {
             StartActorEvent(carrier, 1);
             SetMovementPose(item, 8);
             itemExtra->carrier = carrier;

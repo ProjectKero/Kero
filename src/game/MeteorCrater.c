@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include <string.h>
 
+#include "game/DistSqXZ.h"
 #include "game/Actor.h"
 #include "game/ExplosionExtraData.h"
 #include "game/DrawShapePrimitive.h"
@@ -126,7 +127,7 @@ s32 ClassifySlotHeight(Actor *ctx) {
 /**
  * @note Address: 0x80078114
  * @note Size: 0x4D0
- * @note Match: 99.95% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
  * level player, standing (frog state 6), to come within `radius` of `meteor`: event 0 runs,
@@ -142,10 +143,8 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * State 2's sweep pointer is declared first in its case, ahead of `held`;
  * declared in the angled-launch block, it numbers below `held` and takes
  * `actor`'s r30, so the prologue lacks retail's r28 store and every later
- * branch moves by 4.
- *
- * NonMatching: register numbering only (state 0's `dz` takes the
- * subtrahend's register, retail the minuend's).
+ * branch moves by 4. State 0's range test is DistSqXZ, whose in-place
+ * steps give retail's registers.
  */
 void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;
@@ -160,12 +159,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
             if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
                 Actor *center = extra->meteor;
                 f32 radius = extra->radius;
-                f32 dx = player->pos.x - center->pos.x;
-                f32 dz = player->pos.z - center->pos.z;
-
-                dx *= dx;
-                dx += dz * dz;
-                if (dx < radius * radius) {
+                if (DistSqXZ(&player->pos, &center->pos) < radius * radius) {
                     StartActorEventFiber(actor, 0, &extra->event);
                     extra->marker->flags &= ~0x40;
                     actor->pos.x = 100.0f;

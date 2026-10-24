@@ -946,7 +946,7 @@ config.libs = [
             Object(NonMatching, "game/LoadResultsDemoArchive.c"),
             Object(Matching, "game/SeedPreviewTransitionParams.c"),
             Object(NonMatching, "game/BlackHole.c"),  # black holes: the gadget, its tick/hit handlers and its script hooks
-            Object(NonMatching, "game/MeteorCrater.c"),
+            Object(Matching, "game/MeteorCrater.c"),
         ],
     },
     {
