@@ -126,7 +126,7 @@ s32 ClassifySlotHeight(Actor *ctx) {
 /**
  * @note Address: 0x80078114
  * @note Size: 0x4D0
- * @note Match: 99.17% (fuzzy) 296 (objcmp) 296 (rawdiff)
+ * @note Match: 99.95% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
  * level player, standing (frog state 6), to come within `radius` of `meteor`: event 0 runs,
@@ -139,18 +139,13 @@ s32 ClassifySlotHeight(Actor *ctx) {
  * over, launches the held player (at `launchAngle` degrees when that is not
  * -1) by ResetWalkerForLaunch and goes to 3; 3 runs event 6 and 4 resets.
  *
- * NonMatching: one register. Retail saves r28 as well and, in state 2's
- * launch at an angle, keeps the held player in r28 and its sweep in r29;
- * ours puts the sweep in `actor`'s r30, so the prologue lacks one store and
- * every later branch offset moves by 4 (hence the large rawdiff). Testing
- * bit 0 with a separate `if` instead of `else if` frees r30 the same way
- * (13 diffs) but reloads the flags, and reading `extra->marker` into a
- * local before state 0's StartActorEventFiber (retail reads it after) gives
- * 19, and dropping state 2's `break` so it falls into state 3 gives 10,
- * because state 3's use of `actor` keeps it live through the launch. None
- * is retail's shape: retail branches from the launch to the end. Not
- * found yet: declaration order and scope, branch order, launch helpers,
- * writing out the event calls, and a short permuter run.
+ * State 2's sweep pointer is declared first in its case, ahead of `held`;
+ * declared in the angled-launch block, it numbers below `held` and takes
+ * `actor`'s r30, so the prologue lacks retail's r28 store and every later
+ * branch moves by 4.
+ *
+ * NonMatching: register numbering only (state 0's `dz` takes the
+ * subtrahend's register, retail the minuend's).
  */
 void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;
@@ -215,6 +210,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         }
         break;
     case 2: {
+        MotionSweep *sweep;
         Actor *held;
         u16 flags;
 
@@ -231,12 +227,11 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
             if (extra->launchAngle == -1) {
                 ResetWalkerForLaunch(held, 0, 3.0f, -1.0471976f);
             } else {
-                RenderSlotExtraData *walker = held->extraData;
-                MotionSweep *walkerMtx = walker->sweep;
                 Mtx44 rot;
 
+                sweep = ((RenderSlotExtraData *) held->extraData)->sweep;
                 RotYToMtx44(rot, 3.1415927f * extra->launchAngle / 180.0f);
-                RotatePoint(&walkerMtx->anchor, &g_unitAxes[2], rot);
+                RotatePoint(&sweep->anchor, &g_unitAxes[2], rot);
                 ResetWalkerForLaunch(held, 0, extra->launchSpeed, -1.0471976f);
             }
             extra->held = NULL;
