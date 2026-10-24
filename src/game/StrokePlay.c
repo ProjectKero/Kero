@@ -2001,9 +2001,13 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * player's frog and its attached parts toward the target (the same turn
  * AimPlayerAtTarget makes), resets the throw kind and returns 0.
  *
- * NonMatching: the finished-player flag store compiles to an indexed stbx
- * instead of retail's add + stb, and two registers are numbered differently;
- * the switch-free body is otherwise instruction-identical.
+ * NonMatching: in the inlined TurnPlayerTowardTarget's parts loop retail
+ * steps the parts pointer before the counter and keeps the pointer in r4
+ * and the part in r5 (ours: the counter first, r5 and r4). Tried without
+ * gain: the loop as a for with the step in its header, the counter bumped
+ * at the end of the body or in the condition, indexing parts from 1, a
+ * PlayerState pointer for the player, the helper declared inline, and `i`
+ * declared first.
  */
 s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
     PlayerState *rec = &levelData->playerStates[levelData->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
