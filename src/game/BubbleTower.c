@@ -486,7 +486,7 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
 /**
  * @note Address: 0x80067A94
  * @note Size: 0x524
- * @note Match: 99.29% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 99.35% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing.h). First
  * it hits the six bubbles against the level player when the player is above
@@ -498,29 +498,29 @@ static inline Actor *GetHeldActor(BubbleTowerExtraData *extra) {
  * 7 turns the ring while the level player is there; 8 turns it up while
  * carrying the held actor and runs events 5 at the end; 1 resets the ring.
  *
- * NonMatching: retail loads the top actor through the unadvanced extra data
- * pointer, and passes the player and its position to HitBonusBubble, which reads
- * only the bubble.
+ * NonMatching: retail loads the ring's top actor before the player NULL
+ * test, where ours loads it after; a `top` local is propagated back to its
+ * use, and IsAboveRingTop taking `top` with the NULL test inside loads it
+ * early but materializes the result. The reach is squared in place.
  */
 void TickBubbleTower(Scene *scene, Actor *actor) {
     s32 i;
     BubbleTowerExtraData *extra;
     Actor *player;
     f32 reach;
-    f32 reachSquared;
     Vec *playerPos;
     BubbleTowerExtraData *walk;
 
     extra = walk = actor->extraData;
     player = g_levelData->player;
-    reach = extra->bubble[0]->scale.x * extra->bubble[0]->extentMax.x;
-    reachSquared = reach * reach;
+    reach = extra->bubble[0]->extentMax.x * extra->bubble[0]->scale.x;
+    reach *= reach;
 
     if (player != NULL && IsAboveRingTop(extra, player)) {
         if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
             playerPos = &player->pos;
             for (i = 0; i < 6; i++) {
-                if (SquareDistVec(&walk->bubble[0]->pos, playerPos) < reachSquared) {
+                if (SquareDistVec(&walk->bubble[0]->pos, playerPos) < reach) {
                     HitBonusBubble(walk->bubble[0], player, playerPos);
                 }
                 walk = (BubbleTowerExtraData *) ((u8 *) walk + 4);
