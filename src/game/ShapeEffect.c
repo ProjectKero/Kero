@@ -13,7 +13,8 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/MTRandom.h"
 
-u32 g_shapeEffectSpinMtx[16] = {
+/* 32-byte aligned in retail: the linker pads DinoBird's data up to it. */
+u32 g_shapeEffectSpinMtx[16] __attribute__((aligned(32))) = {
     0x3f74d068, 0xbe95b1c8, 0x00000000, 0x00000000, 0x3e936b90, 0x3f71183b,
     0xbe31d0c8, 0x00000000, 0x3d4ff434, 0x3e2a0be5, 0x3f7c1c61, 0x00000000,
     0x00000000, 0x00000000, 0x00000000, 0x3f800000,
