@@ -166,10 +166,29 @@ void ArmCurrentBonusBubble(Actor *dest, s32 value) {
 TargetRingSets g_targetRings;
 TargetBoxes g_targetBoxes[1];
 
+/* Whether `player` is inside the `sizeX` by `sizeZ` box centred on `actor`
+ * (retail takes the box's near z edge from the x position). */
+static inline s32 IsInTargetBox(Actor *actor, Actor *player, f32 sizeX, f32 sizeZ) {
+    f32 hx = sizeX / 2.0f;
+    f32 hz = sizeZ / 2.0f;
+    f32 maxX = actor->pos.x + hx;
+    f32 maxZ = actor->pos.z + hz;
+    f32 minX = actor->pos.x - hx;
+    f32 minZ = actor->pos.x - hz;
+    s32 inside;
+
+    if (player->pos.x <= maxX && player->pos.z <= maxZ && player->pos.x > minX && player->pos.z > minZ) {
+        inside = 1;
+    } else {
+        inside = 0;
+    }
+    return inside;
+}
+
 /**
  * @note Address: 0x80074548
  * @note Size: 0x2B4
- * @note Match: 99.45% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * State 0 of a Target: with the level's player on the ground (state
  * 6), not locked out and not flagged 0x80, finds the innermost ring or box of
@@ -178,8 +197,7 @@ TargetBoxes g_targetBoxes[1];
  * started twice (0 and ring number + 1), the carried actor is moved to the
  * actor, the player gets movement event 8 and the actor goes to state 1.
  *
- * NonMatching: float register numbering, and the box loop's offset counter
- * starts as a copy of the index in retail.
+ * The box test is an inline that halves the box's sizes itself.
  */
 s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
     s32 found;
@@ -211,22 +229,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                 }
             } else {
                 for (i = 0; i < g_targetBoxes[extra->table].count; i++) {
-                    f32 hx = g_targetBoxes[extra->table].halfX[i] / 2.0f;
-                    f32 hz = g_targetBoxes[extra->table].halfZ[i] / 2.0f;
-                    f32 maxX = actor->pos.x + hx;
-                    f32 maxZ = actor->pos.z + hz;
-                    f32 minX = actor->pos.x - hx;
-                    /* Retail takes the box's near z edge from the x position. */
-                    f32 minZ = actor->pos.x - hz;
-                    s32 inside;
-
-                    if (player->pos.x <= maxX && player->pos.z <= maxZ && player->pos.x > minX
-                        && player->pos.z > minZ) {
-                        inside = 1;
-                    } else {
-                        inside = 0;
-                    }
-                    if (!inside) {
+                    if (!IsInTargetBox(actor, player, g_targetBoxes[extra->table].halfX[i], g_targetBoxes[extra->table].halfZ[i])) {
                         break;
                     }
                     found = i;
