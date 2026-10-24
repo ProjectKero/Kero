@@ -1305,6 +1305,23 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   changes the copy order (struct fields, arrays, inline arguments, casts and
   inert `if`s are all propagated or deleted first).
 
+- **Saved-FPR count off by one: declaration order and scope.** Values
+  passed into an inline asm helper (FastInvSqrt) have their defining
+  instruction's operand marked use+def, so they look live from function
+  entry, cross any call, and take saved registers first. After those,
+  colouring goes by descending virtual register, and locals are numbered in
+  reverse declaration order, so declaration order and scope decide which
+  long-lived value runs out of volatile registers. ResolveSweepVsQuadFootprint
+  reached retail's five saved FPRs only once its loop locals moved to
+  function scope in first-use order. Sample declaration orders with
+  `tools/oracle/score.py` and check the saved set before register numbers.
+- **Copy direction of a CSE'd pair.** For two identical expressions, MWCC
+  evaluates once into a temporary that serves the second statement's
+  variable, and the first statement's variable gets a copy. Order the
+  statements to choose which variable holds the evaluation
+  (ResolveSweepVsQuadFootprint: distSq first). Mixed spellings (an inline
+  helper vs `x*x + z*z`) don't CSE at all.
+
 ## Known negative results
 
 - **Hoisting loop invariants** that retail clearly hoists can make a
