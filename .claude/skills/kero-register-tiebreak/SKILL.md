@@ -932,6 +932,19 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   assignments (`*fraction = step = 0.5f`) and expressions passed straight as
   arguments instead of through a local each cut a statement's cost; a
   helper a few points over usually had one of those in retail.
+- **Increment order at a loop's end is the peephole's, not the source's.**
+  gc2 `Peephole.c` `adjustforward` (run in the global optimizer and again
+  after the first schedule) moves each `addi rX, rX, imm` down to just
+  before the next use of rX, or to the end of the block when nothing
+  after it uses rX and it passed a non-addi; it stops early at a store
+  whose `args[0]` register NUMBER equals rX, whatever the class (`stfs
+  %f70` stops `addi %r70`). Ties then keep block order. So an increment
+  followed by other code sinks below the ones written after it: write the
+  step retail does first LAST (ResolveActorSweepCollision: `faceNormal++`
+  after `face += len + 1`), and when a float store blocks the sink, change
+  the counter's vreg number (AdvanceStrokePlayTurn: `i` declared first plus
+  a named `f32 dist`). Moving the step anywhere ahead of other code changes
+  nothing, which looks like "the order is fixed".
 - **Counted loops (`mtctr`/`bdnz`) need a LITERAL trip count.** A
   variable bound never gets `mtctr`, even when hoisted - and hoisting can
   create an unwanted ctr loop elsewhere.
