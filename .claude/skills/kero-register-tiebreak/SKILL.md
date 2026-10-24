@@ -41,6 +41,12 @@ description: Use when a Kero decomp function is "logic correct, only register al
   with no source change - re-check old plateau notes next to newly filled
   gaps.
 - Verify every lever's effect with `rawdiff` (`kero-verification-discipline`).
+- **`asm` is never a tie-break lever.** An `#ifdef __MWERKS__ asm {}` body
+  is only for code C cannot express (paired-single `ps_*`/`psq_*`, special
+  registers), as in the SDK-style matrix functions. Plain scalar float/int
+  ops, parameter copies or a `bl` to a C function (memset) written as asm
+  to force retail's order is a fake match, not a solution: leave the
+  function NonMatching and say what differs.
 
 ## How MWCC numbers and colours registers
 
