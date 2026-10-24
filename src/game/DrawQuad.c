@@ -204,7 +204,7 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
  * DrawQuad with the position shifted by (dx, dy) and u shifted by du; v is
  * untouched. Works on a stack copy of the rect.
  */
-void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
+void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s16 du) {
     TexturedRect r = *rect;
 
     r.x0 += dx;

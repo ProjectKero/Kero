@@ -1829,19 +1829,13 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8004484C
  * @note Size: 0x328
- * @note Match: 99.90% (fuzzy) 2 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Draws the displayed world's course list (switching to the target world
  * halfway through a carousel turn), slid in from the right as the planet
  * tilt finishes: each row with its rival's icon and name, a mark on
  * courses the save slot hasn't cleared yet, and the cursor on
  * cursorCourseIndex; then the prompt frame.
- *
- * NonMatching: register numbering only (world and the row loops' counters).
- * Not equivalent: in the else branch retail copies the rects[3] pointer into
- * r3 before slideX into r5; ours copies them the other way round. All 120
- * declaration orders, an inverted if, `character -= 9`, a `u` local and a
- * rect-pointer local do not change it.
  */
 void DrawWorldHubCourseList(WorldHubState *state) {
     s32 y;
@@ -1881,9 +1875,9 @@ void DrawWorldHubCourseList(WorldHubState *state) {
                 DrawQuadOffsetXY(&g_worldHubCourseListRects[1], 1, slideX, y);
             }
             if (character < 9) {
-                DrawQuadOffsetXYU(&g_worldHubCourseListRects[2], 1, slideX, y, (s16) ((character * 0xE0000) / 512));
+                DrawQuadOffsetXYU(&g_worldHubCourseListRects[2], 1, slideX, y, (character * 0xE0000) / 512);
             } else {
-                DrawQuadOffsetXYU(&g_worldHubCourseListRects[3], 1, slideX, y, (s16) (((character - 9) * 0xE0000) / 512));
+                DrawQuadOffsetXYU(&g_worldHubCourseListRects[3], 1, slideX, y, ((character - 9) * 0xE0000) / 512);
             }
         }
         if (world->courseCount != 0) {
