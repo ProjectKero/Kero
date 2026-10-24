@@ -703,7 +703,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008B248
  * @note Size: 0x7E8
- * @note Match: 99.62% (fuzzy) 30 (objcmp) 30 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The gallery's input for one frame, from `pad`'s newly pressed buttons plus
  * a press made by tilting the left stick past PAD_STICK_THRESHOLD and holding it (the
@@ -722,11 +722,9 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  * cap, and the left stick's Y zooms it between 0.8f and
  * 2.8f. BOTTLE_CAP_GALLERY_LEAVE waits for the fade to end
  * and then asks for the hub.
- *
- * NonMatching: the pressed-button mask and the next selection take each
- * other's saved registers.
  */
 void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
+    s32 next;
     u32 buttons = pad->trg;
     u32 held = pad->held;
     BottleCapSlot *slot;
@@ -879,7 +877,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             gallery->age = 0.0f;
             PlayUISound(0x17B);
         } else if (buttons & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
-            s32 next = gallery->selected;
+            next = gallery->selected;
 
             if (buttons & PAD_TRIGGER_R) {
                 do {
