@@ -119,6 +119,21 @@ inlined, so new inlining after a fusion is also a hint that the run spans
 two retail files. It is only a hint (see the `ASSERTMSG` explanation
 above); prefer data evidence before splitting a run.
 
+What the oracle says about the four `dont_inline` helpers left
+(LoadSaveSlotSelectTextureAssets, DrawShopGridBadges,
+ClipPolygonAgainstPlane, DrawPicwickScreenBackdrop): each call is a
+"bottom-up inline decision" (`tools/oracle/dump.py ... "{'inline_cost':
+'NAME'}"`), not a cost estimate. The helper was flagged an automatic
+inline candidate when it was defined, and retail's was not. Only
+LoadSaveSlotSelectTextureAssets sits at a unit edge (the last function
+before 0x8009DB04). The other three are mid-unit, so a file boundary does
+not explain them. Each helper has a loop and is defined before its
+caller. In gc2's sources the candidate test is `CInline_IsSmallFunction`
+(at most 30 statements, at most 1024 bytes of locals), but 1.3.2's
+inliner was rewritten (mwcc-tools docs/gc132-differences.md), so the
+1.3.2 rule is still open. The other inlining pragmas were fusion
+leftovers and are gone (4c0a26f, 5d66fe3).
+
 ## One straggler shouldn't hide a verified file
 
 If fusing leaves exactly one function with a real open residual while
