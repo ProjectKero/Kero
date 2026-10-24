@@ -1594,7 +1594,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 98.08% (fuzzy) 237 (objcmp) 237 (rawdiff)
+ * @note Match: 99.27% (fuzzy) 33 (objcmp) 33 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1638,8 +1638,8 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
     {
         MotionSweep *track = obj->sweep;
         IndexedElementArray *trackDesc = track->path;
-        u16 cursor = track->pathCursor;
         s32 count = trackDesc->count;
+        u16 cursor = track->pathCursor;
         Vec *nodeArr = (Vec *) trackDesc->data;
 
         if (cursor >= count) {
@@ -1815,7 +1815,12 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                 OctreeRoot *actorNode;
                 f32 best;
 
-                if (GroundHeightAbove(&trajectoryPos, &best) && best < actor->pos.y) {
+                /* Artificial: a single-use alias. Passing &trajectoryPos directly
+                 * lets the inline re-derive the address at each use; retail holds
+                 * it in a register (237 -> 33 differing bytes). */
+                Vec *probe = &trajectoryPos;
+
+                if (GroundHeightAbove(probe, &best) && best < actor->pos.y) {
                     goto event_10;
                 }
 
