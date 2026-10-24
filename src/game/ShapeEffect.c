@@ -12,13 +12,16 @@
 #include "game/OctreeCollision.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/MTRandom.h"
+#include "game/AlignedMtx44.h"
 
-/* 32-byte aligned in retail: the linker pads DinoBird's data up to it. */
-u32 g_shapeEffectSpinMtx[16] __attribute__((aligned(32))) = {
-    0x3f74d068, 0xbe95b1c8, 0x00000000, 0x00000000, 0x3e936b90, 0x3f71183b,
-    0xbe31d0c8, 0x00000000, 0x3d4ff434, 0x3e2a0be5, 0x3f7c1c61, 0x00000000,
-    0x00000000, 0x00000000, 0x00000000, 0x3f800000,
-};
+/* The turn the shape effect's basis takes each frame. Its alignment pads
+ * DinoBird's data up to it, as in retail. */
+AlignedMtx44 g_shapeEffectSpinMtx = {{
+    {0.956305f, -0.292372f, 0.0f, 0.0f},
+    {0.28793f, 0.941776f, -0.173648f, 0.0f},
+    {0.05077f, 0.166061f, 0.984808f, 0.0f},
+    {0.0f, 0.0f, 0.0f, 1.0f},
+}};
 
 /**
  * @note Address: 0x8004A3CC
@@ -136,11 +139,11 @@ s32 TickShapeEffect(Scene *scene, Actor *actor) {
             break;
         }
         case 1:
-            RotatePoint(&turned, &actor->rot[0], g_shapeEffectSpinMtx);
+            RotatePoint(&turned, &actor->rot[0], g_shapeEffectSpinMtx.m);
             actor->rot[0] = turned;
-            RotatePoint(&turned, &actor->rot[1], g_shapeEffectSpinMtx);
+            RotatePoint(&turned, &actor->rot[1], g_shapeEffectSpinMtx.m);
             actor->rot[1] = turned;
-            RotatePoint(&turned, &actor->rot[2], g_shapeEffectSpinMtx);
+            RotatePoint(&turned, &actor->rot[2], g_shapeEffectSpinMtx.m);
             actor->rot[2] = turned;
             break;
         case 2:
