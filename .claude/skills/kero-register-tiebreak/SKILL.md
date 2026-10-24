@@ -149,7 +149,10 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   `long`, so `GX_VA_TEX0 + i` converted for it is not the `GXAttr` one
   GXSetArray gets); `x << 2` against `x * 4` (a stride or a buffer size
   written as a shift is not the `* 4` of an array index or a pointer
-  step). Remove the pragma under the oracle and diff: the value ours keeps
+  step); a loop walking a pointer (`count = triCounts; ... count++`, so its
+  start is the bare array, not the strength-reduced `triCounts + 0` that
+  a later `triCounts[i]` loop also starts from: BuildOctreeNode and
+  BuildOctreeCollisionNode, better than with the pragma). Remove the pragma under the oracle and diff: the value ours keeps
   in a register across a call is the one to re-spell.
 - **A loop's induction steps keep the order the for header gives them.**
   DrawVsArenaItemShop's `y += 0x50` at the end of the body was rescheduled

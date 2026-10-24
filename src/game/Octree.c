@@ -719,9 +719,6 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     }
 }
 
-/* Retail recomputes each repeated subexpression here (the counts' and
- * children's addresses in the split loop): it was built without CSE. */
-#pragma opt_common_subs off
 /* Octant bits: set for the side at or above the node's center on each axis. */
 #define OCTANT_POS_X 1
 #define OCTANT_POS_Z 2
@@ -746,7 +743,7 @@ static inline s32 OctantOf(Vec *p, Vec *center) {
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 98.36% (fuzzy) 113 (objcmp) 113 (rawdiff) equivalent
+ * @note Match: 98.50% (fuzzy) 106 (objcmp) 106 (rawdiff) equivalent
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
@@ -768,6 +765,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     Vec max;
     OctreeBuildTri *tri;
     OctreeBuildQuad *quad;
+    u32 *count;
     u32 j;
     s32 octant;
     s32 i;
@@ -796,10 +794,10 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     }
 
     tri = tris;
-    for (octant = 0; octant < 7; octant++) {
+    for (octant = 0, count = triCounts; octant < 7; octant++, count++) {
         OctreeBuildTri *search;
-        search = tri + triCounts[octant];
-        for (j = 0; j < triCounts[octant]; tri++, j++) {
+        search = tri + *count;
+        for (j = 0; j < *count; tri++, j++) {
             if (tri->octant != octant) {
                 for (; search < tris + triCount; search++) {
                     if (search->octant == octant) {
@@ -814,10 +812,10 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
         }
     }
     quad = quads;
-    for (octant = 0; octant < 7; octant++) {
+    for (octant = 0, count = quadCounts; octant < 7; octant++, count++) {
         OctreeBuildQuad *searchQuad;
-        searchQuad = quad + quadCounts[octant];
-        for (j = 0; j < quadCounts[octant]; quad++, j++) {
+        searchQuad = quad + *count;
+        for (j = 0; j < *count; quad++, j++) {
             if (quad->octant != octant) {
                 for (; searchQuad < quads + quadCount; searchQuad++) {
                     if (searchQuad->octant == octant) {
@@ -885,7 +883,6 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     node->max = max;
     return TRUE;
 }
-#pragma opt_common_subs reset
 
 /**
  * @note Address: 0x800A8390
@@ -1005,13 +1002,10 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     return BuildOctreeCollisionNode(root, node, triCount, tris, quadCount, quads, vertices);
 }
 
-/* Retail recomputes each repeated subexpression here (the counts' and
- * children's addresses in the split loop): it was built without CSE. */
-#pragma opt_common_subs off
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 98.41% (fuzzy) 117 (objcmp) 117 (rawdiff) equivalent
+ * @note Match: 98.58% (fuzzy) 107 (objcmp) 107 (rawdiff) equivalent
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer
@@ -1037,6 +1031,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
     OctreeBuildQuad *quad;
     OctreeBuildQuad *searchQuad;
     OctreeNode *child;
+    u32 *count;
     u32 j;
     s32 octant;
     s32 i;
@@ -1070,9 +1065,9 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
     }
 
     tri = tris;
-    for (octant = 0; octant < 7; octant++) {
-        search = tri + triCounts[octant];
-        for (j = 0; j < triCounts[octant]; tri++, j++) {
+    for (octant = 0, count = triCounts; octant < 7; octant++, count++) {
+        search = tri + *count;
+        for (j = 0; j < *count; tri++, j++) {
             if (tri->octant != octant) {
                 for (; search < tris + triCount; search++) {
                     if (search->octant == octant) {
@@ -1086,9 +1081,9 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
         }
     }
     quad = quads;
-    for (octant = 0; octant < 7; octant++) {
-        searchQuad = quad + quadCounts[octant];
-        for (j = 0; j < quadCounts[octant]; quad++, j++) {
+    for (octant = 0, count = quadCounts; octant < 7; octant++, count++) {
+        searchQuad = quad + *count;
+        for (j = 0; j < *count; quad++, j++) {
             if (quad->octant != octant) {
                 for (; searchQuad < quads + quadCount; searchQuad++) {
                     if (searchQuad->octant == octant) {
@@ -1154,7 +1149,6 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
     node->max = max;
     return TRUE;
 }
-#pragma opt_common_subs reset
 
 /**
  * @note Address: 0x800A7970
