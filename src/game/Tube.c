@@ -29,11 +29,11 @@
 
 /* Whether the player is in one of the walking poses (9 to 0x1D) a path can be grabbed from. */
 static inline BOOL IsPlayerInGrabPose(Actor *player) {
+    s32 pose;
     BOOL grabbable;
 
     if (player != NULL) {
-        s32 pose = ((RenderSlotExtraData *) player->extraData)->pose;
-
+        pose = ((RenderSlotExtraData *) player->extraData)->pose;
         grabbable = FALSE;
         if (pose >= 9 && pose <= 0x1D) {
             grabbable = TRUE;
@@ -242,7 +242,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
 /**
  * @note Address: 0x80086A24
  * @note Size: 0x36C
- * @note Match: 99.50% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
+ * @note Match: 99.66% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
  *
  * The tick of ACTOR_CODE_TUBE, a path (the stretches BuildShapePathExtraData
  * made from its shape) the player can ride. While nobody is on it
