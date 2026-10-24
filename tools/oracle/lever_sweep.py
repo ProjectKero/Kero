@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Generate source variants of one function from the levers that have closed
+register and scheduling gaps in this project, score each with the oracle,
+hill-climb from the best, and write a ranked report. It never edits source:
+a person (or the cloud session) reviews the report, checks semantics and
+lands a candidate the usual way.
+
+    MWCC_ORACLE_ROOT=... python tools/oracle/lever_sweep.py FUNC [--rounds 3] [--keep 6]
+        [--workers N] [--out handoffs/sweeps/FUNC.md]
+
+The unit comes from build/GKREB2/report.json. Each lever is a small textual
+change inside the function:
+
+  declorder  move one declaration up or down within its declaration block
+  split      `T x = e;` -> `T x;` plus `x = e;` where the block's statements start
+  join       the reverse, for a local assigned once right after the declarations
+  type       s32 <-> int, u32 <-> unsigned int (same meaning, different C type)
+  forincr    swap the two increments of `for (...; ...; a, b)`
+  chain      `a = b = v;` -> `b = v;` `a = b;` and `a = v;` `b = v;`
+  u32index   `[i]` -> `[(u32) i]` for a loop counter used as an index
+  swap       swap two adjacent simple statements that share no identifier
+
+Some levers can change what the code computes (u32index for a negative
+index, swap when an identifier hides an alias): every candidate needs a
+person's semantic check before it lands, and asm_equiv/rawdiff after.
+
+Score is the oracle's differing-instruction count (0 = byte-identical).
+"""
+import argparse
+import difflib
+import json
+import multiprocessing as mp
+import os
+import re
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _env import Engine, Unit, ROOT  # noqa: E402
+
+DECL_RE = re.compile(r'^(\s+)((?:const |static |volatile |register |unsigned |signed |struct |union |enum )*'
+                     r'[A-Za-z_]\w*(?:\s+[A-Za-z_]\w*)*[\s\*]+)([A-Za-z_]\w*)((?:\[[^\]]*\])*)(\s*=\s*(.+))?;\s*$')
+KEYWORDS = {'return', 'goto', 'break', 'continue', 'case', 'default', 'else', 'do', 'if', 'for', 'while',
+            'switch', 'sizeof'}
+
+
+def unit_of(func):
+    rep = json.load(open(os.path.join(ROOT, 'build/GKREB2/report.json'), encoding='utf-8'))
+    for u in rep['units']:
+        for f in u.get('functions', []):
+            if f['name'] == func:
+                return u['name']
+    sys.exit(f'{func}: not in build/GKREB2/report.json')
+
+
+def function_span(text, func):
+    m = re.search(r'^[A-Za-z_][^\n;]*\b' + re.escape(func) + r'\([^;{]*\)\s*\{\n', text, re.M)
+    if not m:
+        sys.exit(f'{func}: definition not found')
+    end = text.index('\n}\n', m.end()) + 2
+    return m.start(), end
+
+
+def is_decl(line):
+    m = DECL_RE.match(line)
+    if not m:
+        return None
+    words = m.group(2).split()
+    if words and words[0] in KEYWORDS:
+        return None
+    if '(' in m.group(2) or (m.group(6) and m.group(6).count('(') != m.group(6).count(')')):
+        return None
+    return m
+
+
+def decl_blocks(lines):
+    """Runs of consecutive declaration lines (any indent), as index lists."""
+    blocks, cur = [], []
+    for i, l in enumerate(lines):
+        if is_decl(l):
+            if cur and DECL_RE.match(lines[cur[-1]]).group(1) != DECL_RE.match(l).group(1):
+                blocks.append(cur)
+                cur = []
+            cur.append(i)
+        else:
+            if cur:
+                blocks.append(cur)
+            cur = []
+    if cur:
+        blocks.append(cur)
+    return blocks
+
+
+def idents(s):
+    return set(re.findall(r'[A-Za-z_]\w*', s)) - KEYWORDS
+
+
+def simple_stmt(l):
+    s = l.strip()
+    return (s.endswith(';') and not s.startswith(('return', 'goto', 'break', 'continue', 'case', 'default'))
+            and '{' not in s and '}' not in s and not is_decl(l) and s.count(';') == 1)
+
+
+def levers(fn):
+    """Yield (name, new_fn) single-lever variants of the function text."""
+    lines = fn.split('\n')
+    blocks = decl_blocks(lines)
+    for b in blocks:
+        for j in range(len(b)):
+            for k in range(len(b)):
+                if k == j:
+                    continue
+                order = [lines[i] for i in b]
+                item = order.pop(j)
+                order.insert(k, item)
+                new = lines[:b[0]] + order + lines[b[-1] + 1:]
+                yield f'declorder:{DECL_RE.match(item).group(3)}->{k}', '\n'.join(new)
+        # split / join around the block's first statements
+        after = b[-1] + 1
+        while after < len(lines) and not lines[after].strip():
+            after += 1
+        for i in b:
+            m = DECL_RE.match(lines[i])
+            ind, typ, name, arr, init = m.group(1), m.group(2), m.group(3), m.group(4), m.group(6)
+            if init and not arr:
+                new = list(lines)
+                new[i] = f'{ind}{typ}{name};'
+                new.insert(after, f'{ind}{name} = {init};')
+                yield f'split:{name}', '\n'.join(new)
+        if after < len(lines):
+            mm = re.match(r'^(\s+)([A-Za-z_]\w*) = (.+);$', lines[after])
+            if mm:
+                for i in b:
+                    m = DECL_RE.match(lines[i])
+                    if m.group(3) == mm.group(2) and not m.group(6) and not m.group(4):
+                        rest = '\n'.join(lines[after + 1:])
+                        if re.search(r'\b' + mm.group(2) + r'\s*=[^=]', rest) or mm.group(2) in idents(mm.group(3)):
+                            continue
+                        new = list(lines)
+                        new[i] = f'{m.group(1)}{m.group(2)}{mm.group(2)} = {mm.group(3)};'
+                        del new[after]
+                        yield f'join:{mm.group(2)}', '\n'.join(new)
+    for i, l in enumerate(lines):
+        m = is_decl(l)
+        if m:
+            t = m.group(2)
+            for a, b2 in (('s32 ', 'int '), ('int ', 's32 '), ('u32 ', 'unsigned int '), ('unsigned int ', 'u32 ')):
+                if t.strip() + ' ' == a or t.startswith(a):
+                    new = list(lines)
+                    new[i] = l.replace(t, t.replace(a, b2, 1), 1)
+                    yield f'type:{m.group(3)}:{b2.strip()}', '\n'.join(new)
+        m = re.match(r'^(\s+for \(([^;]*);([^;]*);\s*)([^,()]+),\s*([^()]+)\) \{$', l)
+        if m:
+            new = list(lines)
+            new[i] = f'{m.group(1)}{m.group(5).strip()}, {m.group(4).strip()}) {{'
+            yield f'forincr:{i}', '\n'.join(new)
+        m = re.match(r'^(\s+)([^=;]+?) = ([^=;]+?) = ([^=;]+);$', l)
+        if m:
+            ind, a, b2, v = m.groups()
+            new = list(lines)
+            new[i:i + 1] = [f'{ind}{b2} = {v};', f'{ind}{a} = {b2};']
+            yield f'chain-copy:{i}', '\n'.join(new)
+            new = list(lines)
+            new[i:i + 1] = [f'{ind}{b2} = {v};', f'{ind}{a} = {v};']
+            yield f'chain-split:{i}', '\n'.join(new)
+    counters = set(re.findall(r'for \(([A-Za-z_]\w*) = ', fn))
+    for c in sorted(counters):
+        if re.search(r'\[' + c + r'\]', fn):
+            yield f'u32index:{c}', re.sub(r'\[' + c + r'\]', f'[(u32) {c}]', fn)
+    for i in range(len(lines) - 1):
+        a, b2 = lines[i], lines[i + 1]
+        if simple_stmt(a) and simple_stmt(b2) and not (idents(a) & idents(b2) - {'state', 'self', 'actor'}):
+            if re.match(r'\s*', a).group(0) == re.match(r'\s*', b2).group(0):
+                new = list(lines)
+                new[i], new[i + 1] = b2, a
+                yield f'swap:{i}', '\n'.join(new)
+
+
+_engine = None
+_unit = None
+
+
+def _init(unit_name):
+    global _engine, _unit
+    _engine = Engine(project=ROOT).__enter__()
+    _unit = Unit(_engine, unit_name)
+
+
+def _score(job):
+    name, text, src_path, func = job
+    try:
+        sc = _unit.score({src_path: text}, symbols=[func], rows=True)
+        if not sc.get('score'):
+            return name, None
+        return name, sc['score']['functions'][0]['stats'].get('differing')
+    except Exception:  # a variant that does not compile, or an engine hiccup
+        return name, None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('func')
+    ap.add_argument('--rounds', type=int, default=3, help='hill-climbing rounds after the first')
+    ap.add_argument('--keep', type=int, default=6, help='candidates carried into each round')
+    ap.add_argument('--workers', type=int, default=max(1, min(16, (os.cpu_count() or 2) - 2)))
+    ap.add_argument('--out')
+    args = ap.parse_args()
+    unit_name = unit_of(args.func)
+    with Engine(project=ROOT) as engine:
+        unit = Unit(engine, unit_name)
+        src_path = unit.info['source']
+    text = open(os.path.join(ROOT, src_path), encoding='utf-8').read()
+    a, b = function_span(text, args.func)
+    base_fn = text[a:b]
+    out = args.out or os.path.join(ROOT, 'handoffs', 'sweeps', args.func + '.md')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+
+    pool = mp.Pool(args.workers, initializer=_init, initargs=(unit_name,))
+    t0 = time.time()
+
+    def score_all(cands):
+        jobs = [(n, text[:a] + f + text[b:], src_path, args.func) for n, f in cands]
+        return dict(pool.map(_score, jobs, chunksize=1))
+
+    base = score_all([('base', base_fn)])['base']
+    print(f'{args.func}: base {base}', flush=True)
+    seen = {base_fn}
+    results = {('base',): (base, base_fn)}
+    frontier = [(('base',), base_fn)]
+    for rnd in range(args.rounds + 1):
+        cands = []
+        for path, fn in frontier:
+            for lname, nf in levers(fn):
+                if nf not in seen:
+                    seen.add(nf)
+                    cands.append((path + (lname,), nf))
+        if not cands:
+            break
+        scores = score_all([('|'.join(p), f) for p, f in cands])
+        for p, f in cands:
+            s = scores['|'.join(p)]
+            if s is not None:
+                results[p] = (s, f)
+        ranked = sorted(((s, p, f) for p, (s, f) in results.items() if p != ('base',)), key=lambda x: (x[0], len(x[1])))
+        best = ranked[0][0] if ranked else None
+        print(f'round {rnd}: {len(cands)} variants, best {best} ({time.time() - t0:.0f}s)', flush=True)
+        frontier = [(p, f) for s, p, f in ranked[:args.keep] if s is not None and s <= base]
+        if best == 0 or not frontier:
+            break
+    pool.close()
+
+    ranked = sorted(((s, p, f) for p, (s, f) in results.items() if p != ('base',)), key=lambda x: (x[0], len(x[1])))
+    with open(out, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(f'# lever_sweep: {args.func}\n\n')
+        fh.write(f'Unit {unit_name}, base differing {base}, {len(results) - 1} variants scored, '
+                 f'{time.time() - t0:.0f}s. Lower is better; 0 is byte-identical. Every candidate needs a '
+                 'semantic check before it lands.\n\n')
+        shown = 0
+        for s, p, f in ranked:
+            if s > base or shown >= 8:
+                break
+            shown += 1
+            diff = ''.join(difflib.unified_diff(base_fn.splitlines(True), f.splitlines(True), n=1))
+            fh.write(f'## differing {s}: {" + ".join(p[1:])}\n\n```diff\n{diff}```\n\n')
+        if not shown:
+            fh.write('No variant scored at or below the base.\n')
+    print(f'wrote {os.path.relpath(out, ROOT)}', flush=True)
+
+
+if __name__ == '__main__':
+    main()
