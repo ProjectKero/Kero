@@ -133,6 +133,19 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   pass; `removed` in the trace lists the coalesced copies. The fix is the
   argument's real type: DrawQuadOffsetXYU's u offset is `s16`, so the
   callers' (s16) values go straight into r7 (DrawWorldHubCourseList 2 -> 0).
+- **A repeated load in one call's arguments is hoisted ahead of the call.**
+  The global optimizer's CSE (`views.ir: "LINE"`, `views.cse`) assigns a
+  temporary "where all uses meet" when its uses sit in different arguments,
+  so the load comes first in the block; it is "assigned in place", after
+  the constant it multiplies, only when the first use is a statement of its
+  own. Plain locals are propagated back into the argument; an inline's
+  return is not (DrawVsArenaItemShop's Done button, artificial `Scale`).
+  If `#pragma opt_common_subs off` reproduces retail's order as a
+  diagnostic, this is the case.
+- **A loop's induction steps keep the order the for header gives them.**
+  DrawVsArenaItemShop's `y += 0x50` at the end of the body was rescheduled
+  after the strength-reduced pointer's step; in the header
+  (`i++, y += 0x50`) it keeps retail's place.
 - **Not every load order is a source choice.** `GetActorShape`'s
   `entries[actor->shapeIndex]` add is canonicalised by the front end: no
   spelling (index first, reversed subscript, helpers taking the index)

@@ -623,10 +623,18 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
     DrawMultilineText(0xF7, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->selectOkReturnPrompt, textAlpha | 0x1E610000 | 0x7300);
 }
 
+/* Artificial: retail computes the Done button's first corner product ahead
+ * of the call, so its widget load follows the -100.0f. An inline's return is
+ * the only form found that keeps that product out of the argument list (a
+ * local is propagated back into it); see DrawVsArenaItemShop. */
+static inline f32 Scale(f32 value, f32 scale) {
+    return value * scale;
+}
+
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 99.62% (fuzzy) 25 (objcmp) 25 (rawdiff)
+ * @note Match: 99.79% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  *
  * Draws the GET READY item shop for one player (UpdateVsArenaSetupState's
  * states 6-9), faded by that player's tab glow (tabGlow[4 + playerIndex]).
@@ -644,16 +652,15 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
  * (a stocked item while browsing, a picked one while reviewing); and while
  * the menu is locked, DrawVsArenaPromptBar over it all.
  *
- * NonMatching: register numbering in the stocked-item and Done-row loops,
- * and the Done button's first load: retail loads the -100.0f before
- * widgets[12].current. Ours has the widget load first: the global optimizer
- * hoists its common subexpression ahead of the whole call, because its uses
- * are spread across the arguments. Retail's order needs the first corner's
- * product computed in a statement of its own (an inline function's return
- * does that), but a plain local is propagated back into the argument.
- * Indexing g_vsDoneMenuIcons[i] directly (not a cursor local) took it from
- * 97 to 26 raw differences. Stepping y in the for header (y's add before the
- * icon pointer's, as retail) took it to 25.
+ * NonMatching: register numbering in the stocked-item and Done-row loops.
+ * The Done button's first corner goes through Scale (artificial): retail
+ * loads the -100.0f before widgets[12].current, so its common subexpression
+ * was assigned in that corner's own statement; written plainly, the global
+ * optimizer hoists the load ahead of the whole call instead, because its
+ * uses are spread across the arguments. The second quad keeps the hoist, as
+ * retail. Indexing g_vsDoneMenuIcons[i] directly (not a cursor local) took
+ * it from 97 to 26 raw differences, stepping y in the for header (y's add
+ * before the icon pointer's, as retail) to 25, and Scale to 23.
  */
 void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     OverlayFade *glow = &state->tabGlow[4 + playerIndex];
@@ -681,7 +688,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_SHOP_PANEL], 1, panelColor, 0xE7, 0x56);
     DrawColoredQuad(&g_vsArenaRects[VS_RECT_SHOP_BOTTOM_BAR], 1, panelColor);
     DrawColoredQuadAtCorners(&g_vsArenaRects[VS_RECT_DONE_BUTTON], 1, panelColor,
-                              (s32) (-100.0f * state->widgets[12].current) + 0x81, (s32) (-28.0f * state->widgets[12].current) + 0x90,
+                              (s32) Scale(-100.0f, state->widgets[12].current) + 0x81, (s32) (-28.0f * state->widgets[12].current) + 0x90,
                               (s32) (100.0f * state->widgets[12].current) + 0x81, (s32) (28.0f * state->widgets[12].current) + 0x90);
     DrawColoredQuadAtCorners(&g_vsArenaRects[state->doneMenuCursor[playerIndex] + VS_RECT_DONE_OPTIONS], 1, panelColor,
                               (s32) (56.0f * state->widgets[12].current) + 0x81, (s32) (-15.0f * state->widgets[12].current) + 0x90,
