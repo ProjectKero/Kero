@@ -24,6 +24,7 @@ change inside the function:
   load       `if (x < e) { x = e; }` reads e into a new local declared last
   pair       two adjacent same-typed scalars become a two-element array, or
              (pairstruct) a two-field struct
+  vecdelta   f32 locals named by axis (dx, dz) become one Vec's fields
   helper     one `for` loop moved into a static inline helper (and the same with
              the caller wrapped in `#pragma auto_inline off`)
   findhelper a loop that leaves one result in a caller variable moved into a static
@@ -174,6 +175,7 @@ def levers(fn):
             new[i:i + 1] = [f'{ind}{b2} = {v};', f'{ind}{a} = {v};']
             yield f'chain-split:{i}', '\n'.join(new)
     yield from value_levers(fn, lines)
+    yield from vec_levers(fn, lines)
     yield from helper_levers(fn, lines)
     yield from find_helper_levers(fn, lines)
     counters = set(re.findall(r'for \(([A-Za-z_]\w*) = ', fn))
@@ -296,6 +298,46 @@ def value_levers(fn, lines):
         text = text.replace(re.sub(r'(?<![\w.>])' + re.escape(b) + r'\b', f'{st}.{b}',
                                    re.sub(r'(?<![\w.>])' + re.escape(a) + r'\b', f'{st}.{a}', decl_line)), decl_line)
         yield f'pairstruct:{a},{b}', text
+
+def vec_levers(fn, lines):
+    """vecdelta: f32 locals of one declaration block named by axis (dx/dz,
+    offX/offZ) become the fields of one Vec (TickChomp's ground-plane delta).
+    Initializers become assignments where the block's statements start."""
+    for b in decl_blocks(lines):
+        groups = {}
+        for i in b:
+            m = DECL_RE.match(lines[i])
+            if m.group(2).strip() != 'f32' or m.group(4):
+                continue
+            mm = re.match(r'^([A-Za-z_]\w*?)([xyzXYZ])$', m.group(3))
+            if mm:
+                groups.setdefault(mm.group(1), []).append((i, mm.group(2).lower(), m.group(3), m.group(6)))
+        for prefix, members in groups.items():
+            axes = [a for _, a, _, _ in members]
+            if len(members) < 2 or len(set(axes)) != len(axes):
+                continue
+            names = ['delta', 'diff', 'offset'] if prefix in ('d', 'delta') else [prefix.rstrip('_') + 'Vec']
+            name = next((x for x in names if not re.search(r'(?<![\w.>])' + x + r'\b', fn)), None)
+            if name is None:
+                continue
+            ind = DECL_RE.match(lines[members[0][0]]).group(1)
+            drop = {i for i, _, _, _ in members}
+            new = []
+            for j, l in enumerate(lines):
+                if j == members[0][0]:
+                    new.append(f'{ind}Vec {name};')
+                elif j not in drop:
+                    new.append(l)
+                if j == b[-1]:
+                    inits = [f'{ind}{name}.{a} = {init};' for _, a, _, init in members if init]
+                    if inits:
+                        new += [''] + inits
+            text = '\n'.join(new)
+            for _, a, var, _ in members:
+                text = re.sub(r'(?<![\w.>])' + var + r'\b', f'{name}.{a}', text)
+            text = text.replace(f'Vec {name}.{members[0][1]};', f'Vec {name};')
+            yield f'vecdelta:{",".join(v for _, _, v, _ in members)}', text
+
 
 ASSIGN = r'\s*(=[^=]|\+\+|--|[-+*/|&^]=)'
 
