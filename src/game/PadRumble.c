@@ -18,17 +18,10 @@
  * @note Size: 0x7C
  * @note Match: 100%
  *
- * Allocates and zeroes a 0x250-byte buffer holding 4 "pad-rumble
- * channel" records (0x24-byte stride, see game/InitRumbleChannelPattern.h),
- * seeding
- * each channel's own +0x0 "mode/slot" byte to its own index (0-3) - the
- * array itself starts 5 bytes into the buffer (buffer+5, +0x29, +0x4D,
- * +0x71). Returns the buffer (later cached by GameBoot's own
- * caller into `g_padRumbleChannels`, the array-base global every
- * InitRumbleChannelPattern/DriveRumbleMotor/AdvanceRumbleWaveforms/SetRumbleEnabled/StepPadRumbleChannels call site
- * project-wide already uses). Also zeroes a local 4-word command buffer
- * and calls PADControlAllMotors(command) to stop all 4 controllers'
- * rumble motors - real boot-time pad-rumble subsystem init.
+ * Allocates and zeroes the 0x250-byte pad rumble table, sets each of its
+ * four channels' padIndex to its own pad (0-3) and returns it (GameStates
+ * keeps it in g_padRumbleChannels). Also stops all four controllers'
+ * motors with an all-zero PADControlAllMotors command.
  */
 PadRumbleTable *InitPadRumbleChannelTable(void) {
     PadRumbleTable *table = Z_Malloc(0x250);
