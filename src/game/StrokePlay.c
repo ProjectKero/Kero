@@ -312,7 +312,7 @@ static inline void SpawnLevelPlayers(LevelData *level) {
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 99.05% (fuzzy) 57 (objcmp) 57 (rawdiff) equivalent
+ * @note Match: 99.85% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of LevelStateAttractMode's own InitLevelStateAttractMode
@@ -418,13 +418,13 @@ static inline void SpawnLevelPlayers(LevelData *level) {
  * to playerCount, as retail does. Each model's extra data is written through
  * `model->extraData` both times (retail reloads it).
  *
- * NonMatching: register numbering only (level, the spawn counter and its
- * player pointer take other saved registers).
+ * NonMatching: register numbering only (the spawn counter and its player
+ * pointer trade r30/r31).
  */
 void InitLevelStateStrokePlay(void) {
+    Scene *scene;
     LevelData *level;
     s32 i;
-    Scene *scene;
     CourseTemplateEntry *tmpl;
     s32 channel;
 
