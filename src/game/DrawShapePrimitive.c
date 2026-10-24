@@ -149,7 +149,7 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
 /**
  * @note Address: 0x800AAB1C
  * @note Size: 0x3FC
- * @note Match: 99.59% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ * @note Match: 99.94% (fuzzy) 3 (objcmp) 3 (rawdiff) equivalent
  *
  * Draws a shape primitive from its own vertices. With
  * SHAPE_PRIMITIVE_REFLECTION_CENTERED, the reflection texgen is first
@@ -189,6 +189,7 @@ void DrawShapePrimitive(Actor *node, void *item) {
         uvSetCount = prim->uvSetCount;
         if (uvSetCount > 0 && (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
             u8 *uv;
+            s32 stride;
             s32 triangleCount;
             s32 quadCount;
 
@@ -205,10 +206,11 @@ void DrawShapePrimitive(Actor *node, void *item) {
                 GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
             }
             uv = (u8 *) stream;
+            stride = uvSetCount * 4;
             stream += prim->uvCount * uvSetCount * 2;
             for (i = 0; i < uvSetCount; i++) {
                 SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                GXSetArray(i + GX_VA_TEX0, uv, uvSetCount * 4);
+                GXSetArray(i + GX_VA_TEX0, uv, stride);
                 uv += 4;
             }
             FlushChannelState();
