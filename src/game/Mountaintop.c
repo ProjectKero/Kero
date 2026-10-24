@@ -313,8 +313,8 @@ s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra
 
 /* Puts every collider of the Mountaintop back to rest. */
 static inline void ResetMountaintopColliders(Actor *actor) {
-    MountaintopExtraData *self = actor->extraData;
     s32 i;
+    MountaintopExtraData *self = actor->extraData;
 
     for (i = 0; i < self->colliderCount; i++) {
         ResetBonusBubble(self->colliders[i]);
@@ -337,7 +337,7 @@ static inline Actor *GetCarriedPlayer(MountaintopExtraData *extra) {
 /**
  * @note Address: 0x80073530
  * @note Size: 0x5CC
- * @note Match: 99.80% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
+ * @note Match: 99.92% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * Per-frame update of the Mountaintop (code 0x29, InitMountaintop), which waits for the
  * level's player, catches it and flings it out. 0: waiting for the player
@@ -356,9 +356,12 @@ static inline Actor *GetCarriedPlayer(MountaintopExtraData *extra) {
  *
  * State 6's collider reset is an inline helper, which is why retail reads
  * the extra data pointer again there, and the throw distance goes through
- * DistanceBetween for retail's stack layout. NonMatching: r30 and r31 are
- * swapped between the owner's extra data and the player / reset counter;
- * declaration orders and per-case locals did not fix it.
+ * DistanceBetween for retail's stack layout; the helper declares its counter
+ * first. NonMatching: register numbering only. The owner's extra data in
+ * state 1 takes r30 for retail's r31: the 1.3.2 oracle's graph search wants
+ * it numbered with the inline temporaries (as the later states' reloads
+ * are). Case 1 as an inline helper, or the extra data re-read each time,
+ * change the code; declaration orders and per-case locals did not fix it.
  */
 void TickMountaintop(Scene *scene, Actor *actor) {
     MountaintopExtraData *extra = actor->extraData;
