@@ -11,7 +11,7 @@
  * retail disasm. */
 typedef struct VibrationWaveformChannel {
     VibrationWaveformFlags flags; /* +0x00 - active bit + reserved */
-    u8 pad01;                     /* +0x01 */
+    u8 padIndex;                  /* +0x01 - the pad this channel drives (InitPadRumbleChannelTable) */
     u8 direction;                 /* +0x02 - 0 = ramp up, 1 = ramp down */
     u8 output;                    /* +0x03 - quantized from value */
     f32 level;                    /* +0x04 - channel's own level, decremented by dt */

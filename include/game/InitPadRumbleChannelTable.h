@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/VibrationWaveformChannel.h"
 
-void *InitPadRumbleChannelTable(void);
+PadRumbleTable *InitPadRumbleChannelTable(void);
 
 #endif

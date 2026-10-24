@@ -30,57 +30,43 @@
  * and calls PADControlAllMotors(command) to stop all 4 controllers'
  * rumble motors - real boot-time pad-rumble subsystem init.
  */
-void *InitPadRumbleChannelTable(void) {
-    void *buf = Z_Malloc(0x250);
+PadRumbleTable *InitPadRumbleChannelTable(void) {
+    PadRumbleTable *table = Z_Malloc(0x250);
     u32 command[4];
 
-    if (buf != NULL) {
-        memset(buf, 0, 0x250);
-        *((u8 *) buf + 5) = 0;
-        *((u8 *) buf + 0x29) = 1;
-        *((u8 *) buf + 0x4D) = 2;
-        *((u8 *) buf + 0x71) = 3;
+    if (table != NULL) {
+        memset(table, 0, 0x250);
+        table->channels[0].padIndex = 0;
+        table->channels[1].padIndex = 1;
+        table->channels[2].padIndex = 2;
+        table->channels[3].padIndex = 3;
     }
 
     memset(command, 0, sizeof(command));
     PADControlAllMotors(command);
 
-    return buf;
+    return table;
 }
-
-/* Retail's real codegen for this byte's 2 writes below uses `rlwimi`
- * with a materialized 0 register (an INSERT, not a mask-with-`&=`) -
- * the tell for a real C bitfield write, not manual bit twiddling. */
-typedef struct RumbleChannelFlags {
-    u8 reserved : 7; /* +0x4, bits 0x02-0x80 - real meaning unconfirmed */
-    u8 active : 1;   /* +0x4, bit 0x01 - gates the PADStopMotorHard call below */
-} RumbleChannelFlags;
 
 /**
  * @note Address: 0x8013FC1C
  * @note Size: 0x84
  * @note Match: 100%
  *
- * No-op if `channels` is NULL. Otherwise walks the 4-entry, 0x24-byte-stride
- * pad-rumble channel array `channels` (g_padRumbleChannels) and, for each channel `i`: if the channel's own
- * `+0x4` byte has bit 0 set, clears just that bit and calls
- * `PADStopMotorHard(i)`; then unconditionally clears the channel's own
- * `+0x4` byte down to just bit 0.
+ * No-op if `table` is NULL. Otherwise, for each of the table's four channels
+ * (g_padRumbleChannels): if its flags are active, clears that and calls
+ * `PADStopMotorHard(i)`; then clears its waveform kind.
  */
-void StepPadRumbleChannels(void *channels) {
-    if (channels != NULL) {
-        void *p = channels;
+void StepPadRumbleChannels(PadRumbleTable *table) {
+    if (table != NULL) {
         s32 i;
 
-        for (i = 0; i < 4; i++, p = (u8 *) p + 0x24) {
-            RumbleChannelFlags *flags = (RumbleChannelFlags *) ((u8 *) p + 4);
-
-            if (flags->active) {
-                flags->active = 0;
+        for (i = 0; i < 4; i++) {
+            if (table->channels[i].flags.active) {
+                table->channels[i].flags.active = 0;
                 PADStopMotorHard(i);
             }
-            flags = (RumbleChannelFlags *) ((u8 *) p + 4);
-            flags->reserved = 0;
+            table->channels[i].flags.kind = 0;
         }
     }
 }
