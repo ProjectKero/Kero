@@ -153,7 +153,9 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   If `#pragma opt_common_subs off` reproduces retail's order as a
   diagnostic, this is the case.
 - **Never land `#pragma opt_common_subs off`.** No developer toggled CSE
-  around single functions. Where retail recomputes a value that ours
+  around single functions. (When some artificial lever is unavoidable,
+  the user slightly prefers a false barrier such as `x = x;`, labelled
+  Artificial, to any pragma.) Where retail recomputes a value that ours
   shares, its two expressions were different IR: find what differs.
   Confirmed causes: a parameter type (SetVtxAttr's `attr` is `s32`, i.e.
   `long`, so `GX_VA_TEX0 + i` converted for it is not the `GXAttr` one
@@ -1181,6 +1183,13 @@ but a load that picks the other slot can be a real bug (Shop's swapped
 
 ## Paired-single asm and helpers
 
+- **Transcribe a helper's asm dataflow as retail's registers show it.**
+  When retail's `ps_mul` writes a fresh register where ours overwrites a
+  source, the helper used a new variable for the product, and the order of
+  its `register` declarations then numbers them (CrossFloat2's `t`:
+  TestVerticalProbeVsActor 12 -> 4). Only when every caller of the helper
+  stays matched.
+
 - **Hand-copied asm islands are usually inlined PsVec helpers.** A function
   with its own `asm {}` blocks for a cross product, a scale-add or a
   subtract (often with a "scratch" Vec it stores and reloads) almost always
@@ -1199,6 +1208,22 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   written at that point, not before it.
 
 ## Values, copies and reloads
+
+- **Which copies survive (gc2 `IroPropagate.c`).** The first
+  copy-propagation pass runs before loop depths exist, so every `x = y`
+  between two register variables is forwarded. Pointer types and
+  qualifiers don't count as different (`void *`, `const`, another struct
+  pointer). A copy that retail keeps (`mr rA, rB` with both live) had a
+  right side that was not a bare variable: an inline's return, a CSE
+  temporary, an integer conversion. `local + constant` (an address such as
+  `&world->cachedPlane`) is never a common subexpression (`IroSubable.c`),
+  so it is recomputed rather than copied (SimulateProjectileLanding, still
+  open).
+- **An inline getter makes a local a temporary.** After `x = Get(...)`
+  with Get inlined, copy propagation forwards the getter's return
+  temporary into x's uses, so the value is numbered among the `@`
+  temporaries, not the named locals. Use it when `trace.search` wants a
+  named local numbered after temporaries (InitFrogLauncher's trailExtra).
 
 - **A `fmr` copy retail keeps is CSE output.** `distSq = edgeLenSq;` is
   copy-propagated away; `distSq = LengthSqXZ(same args);` evaluated a second
