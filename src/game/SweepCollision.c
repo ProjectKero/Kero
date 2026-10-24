@@ -1922,7 +1922,7 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 98.07% (fuzzy) 46 (objcmp) 46 (rawdiff)
+ * @note Match: 97.61% (fuzzy) 49 (objcmp) 49 (rawdiff) equivalent
  *
  * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
  * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
@@ -1935,21 +1935,22 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
  * `pos` at which the circle met the edge's line and returns 1; returns 0
  * when none is.
  *
- * NonMatching: float register numbering only (radiusSq sits in a saved
- * register in retail). The shared corner block is reached by a goto from
- * the far-end case; without it (a fall-through corner block after the
- * edge case, or a `for (;;)` that `continue`s into the corner arm) the
- * function compiles further from retail.
+ * Equivalent: float register numbering only. The shared corner block is
+ * reached by a goto from the far-end case; without it (a fall-through
+ * corner block after the edge case, or a `for (;;)` that `continue`s into
+ * the corner arm) the function compiles further from retail.
  *
- * Not equivalent: edgeLenSq and distSq are the same LengthSqXZ, which MWCC
- * turns into one evaluation and a copy; retail keeps the evaluation in
- * edgeLenSq and copies it to distSq, ours the other way round. Computing
- * distSq first, a plain copy either way, a chained assignment, either
- * declaration order, inline x*x + z*z spellings, and a separate cornerSq
- * for the corner distance do not swap them.
+ * distSq starts as the edge's squared length, computed before edgeLenSq
+ * with the same expression: MWCC evaluates it once into edgeLenSq and
+ * copies it to distSq, as retail does (computing edgeLenSq first, or via
+ * LengthSqXZ, copies the other way round). The declarations sit at
+ * function scope in this order for the register count: retail saves five
+ * FPRs (radiusSq in the fifth); here edgeZ and refOffZ run out of volatile
+ * registers and take f28/f27 while radiusSq stays volatile, which keeps the
+ * same instruction stream. With the loop variables declared in the loop
+ * only four are saved and the prologue is one save shorter.
  */
 s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad) {
-    f32 refOffZ;
     Vec quad[8];
     AlignedMtx44 scratch;
     Vec *p = pos;
@@ -1957,6 +1958,17 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
     f32 radiusSq;
     Vec *cur;
     s32 i;
+    Vec *next;
+    f32 edgeX;
+    f32 edgeZ;
+    f32 refOffZ;
+    f32 refOffX;
+    f32 side;
+    f32 dZ;
+    f32 distSq;
+    f32 dX;
+    f32 proj;
+    f32 edgeLenSq;
 
     BuildNodeWorldAabbCorners(quad, node, &scratch);
     if (kCapBandSlack + p->y > quad[0].y || p->y + yPad < quad[4].y) {
@@ -1966,17 +1978,9 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
     radiusSq = radius * radius;
     cur = quad;
     for (i = 0; i < 4; i++, cur++) {
-        Vec *next = (i < 3) ? cur + 1 : quad;
-        f32 edgeX = next->x - cur->x;
-        f32 edgeZ = next->z - cur->z;
-        f32 refOffX;
-        f32 dX;
-        f32 dZ;
-        f32 edgeLenSq;
-        f32 distSq;
-        f32 proj;
-        f32 side;
-
+        next = (i < 3) ? cur + 1 : quad;
+        edgeX = next->x - cur->x;
+        edgeZ = next->z - cur->z;
         if (kSegmentIntersectZero == edgeX && kSegmentIntersectZero == edgeZ) {
             continue;
         }
@@ -1988,16 +1992,14 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
             continue;
         }
         dZ = p->z - cur->z;
-        edgeLenSq = LengthSqXZ(edgeZ, edgeX);
+        distSq = edgeX * edgeX + edgeZ * edgeZ;
         dX = p->x - cur->x;
         proj = edgeZ * dZ;
         proj = edgeX * dX + proj;
-        /* Recomputed rather than copied: retail's fmr is CSE turning a
-         * second evaluation into a copy, which a plain copy never survives. */
-        distSq = LengthSqXZ(edgeZ, edgeX);
+        edgeLenSq = edgeX * edgeX + edgeZ * edgeZ;
         if (proj < kSegmentIntersectZero) {
         corner:
-            distSq = LengthSqXZ(dZ, dX);
+            distSq = dX * dX + dZ * dZ;
             if (distSq < radiusSq) {
                 f32 invLen = FastInvSqrt(edgeLenSq);
                 f32 invDist = FastInvSqrt(distSq);
