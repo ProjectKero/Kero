@@ -307,7 +307,7 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 96.52% (fuzzy) 183 (objcmp) 183 (rawdiff)
+ * @note Match: 96.72% (fuzzy) 172 (objcmp) 172 (rawdiff)
  *
  * GAME_STATE_VS_ARENA (20)'s init handler. Allocates and zeroes the
  * VsArenaSetupState (g_vsArenaSetupState), then:
@@ -464,7 +464,7 @@ void InitVsArenaState(void) {
     }
 
     for (player = zero; player < 4; player++) {
-        int stockedBase = player * 0x11;
+        int stockedBase = player * 0x11u;
         int pickedBase = player * 5u;
 
         for (item = zero; item < 0x11; item++) {
