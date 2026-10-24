@@ -455,7 +455,7 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
 /**
  * @note Address: 0x8003CEA4
  * @note Size: 0x45C
- * @note Match: 99.62% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draw callback of a RibbonPool: every live particle is a ribbon quad along
  * `origin + velocity * t` to `origin + velocity * (t + length)`, as seen
@@ -464,9 +464,6 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
  * the tail color. The camera matrix is moved to each particle's origin, in
  * the node's space when `flags` has bit 0x20. Fog is put back afterwards if
  * SetActorTexturedBlendState had switched it off.
- *
- * The near corners are built negative side first, each scale in its own
- * local just before its ScaleAddVec; other orders cost 3-13 more words.
  */
 void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -475,8 +472,6 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
     Vec perp;
     GXColor tailPacked;
     GXColor headPacked;
-    GXColor *tailBytes;
-    GXColor *headBytes;
     s32 fogWasOn;
     s32 i;
     RibbonParticle *p;
@@ -499,17 +494,10 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
         p = ((RibbonPool *) item)->particles;
         for (i = 0; i < ((RibbonPool *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
-                f32 reach;
-                f32 nearWidth;
-                f32 nearWidthNeg;
-
                 tailPacked = QuantizedColor(p->tailColor);
                 headPacked = QuantizedColor(p->headColor);
-                tailBytes = &tailPacked;
-                headBytes = &headPacked;
                 ScaleVec((Vec *) corners[0], &p->velocity, p->t);
-                reach = p->length + p->t;
-                ScaleVec((Vec *) corners[1], &p->velocity, reach);
+                ScaleVec((Vec *) corners[1], &p->velocity, p->length + p->t);
                 if (((RibbonPool *) item)->flags & 0x20) {
                     TransformPoint(&cameraMtx.m[3][0], &p->origin, worldMtx.m);
                 } else {
@@ -521,10 +509,8 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 perp.x = corners[2][1];
                 perp.y = -corners[2][0];
                 perp.z = 0.0f;
-                nearWidthNeg = 0.25f * -p->width;
-                ScaleAddVec((Vec *) corners[3], &perp, nearWidthNeg, (Vec *) corners[0]);
-                nearWidth = 0.25f * p->width;
-                ScaleAddVec((Vec *) corners[2], &perp, nearWidth, (Vec *) corners[0]);
+                ScaleAddVec((Vec *) corners[3], &perp, 0.25f * -p->width, (Vec *) corners[0]);
+                ScaleAddVec((Vec *) corners[2], &perp, 0.25f * p->width, (Vec *) corners[0]);
                 ScaleAddVec((Vec *) corners[0], &perp, -p->width, (Vec *) corners[1]);
                 ScaleAddVec((Vec *) corners[1], &perp, p->width, (Vec *) corners[1]);
                 TransformPoints(cameraMtx.m, corners, corners, 4);
@@ -533,13 +519,13 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 GXColor4u8(headPacked.r, headPacked.g, headPacked.b, headPacked.a);
                 GXWGFifo.u8 = 0;
                 GXPosition3f32(corners[1][0], corners[1][1], corners[1][2]);
-                GXColor4u8(headBytes->r, headBytes->g, headBytes->b, headBytes->a);
+                GXColor4u8(headPacked.r, headPacked.g, headPacked.b, headPacked.a);
                 GXWGFifo.u8 = 2;
                 GXPosition3f32(corners[2][0], corners[2][1], corners[2][2]);
-                GXColor4u8(tailBytes->r, tailBytes->g, tailBytes->b, tailBytes->a);
+                GXColor4u8(tailPacked.r, tailPacked.g, tailPacked.b, tailPacked.a);
                 GXWGFifo.u8 = 3;
                 GXPosition3f32(corners[3][0], corners[3][1], corners[3][2]);
-                GXColor4u8(tailBytes->r, tailBytes->g, tailBytes->b, tailBytes->a);
+                GXColor4u8(tailPacked.r, tailPacked.g, tailPacked.b, tailPacked.a);
                 GXWGFifo.u8 = 1;
             }
         }
