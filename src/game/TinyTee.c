@@ -222,7 +222,7 @@ static inline Actor *GetNextTee(TinyTeeBody *body) {
 /**
  * @note Address: 0x80037710
  * @note Size: 0x38C
- * @note Match: 99.52% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * State 1 of a code 7 actor: the player is held (its state 7) and eased
  * towards the actor (or, while the actor's child is in its state 3, towards
@@ -230,8 +230,6 @@ static inline Actor *GetNextTee(TinyTeeBody *body) {
  * hands it on (state 4, the next actor goes to its state 1). With no next
  * actor the player is eased in until it is within a tenth of a unit and the
  * actor goes to state 2.
- *
- * NonMatching: register numbering only.
  */
 void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
     Actor *player = g_levelData->player;
@@ -263,11 +261,11 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
         }
         AdvanceAnimTimerAndEvaluate(player, scene->frameDt);
     } else {
-        f32 dz = actor->pos.z - player->pos.z;
         f32 dx = actor->pos.x - player->pos.x;
+        f32 dz = actor->pos.z - player->pos.z;
 
         if (FastSqrt(dx * dx + dz * dz) > 0.1f) {
-            player->pos.x = dt * (6.0f * dx) + player->pos.x;
+            player->pos.x += dt * (6.0f * (actor->pos.x - player->pos.x));
             player->pos.z += dt * (6.0f * (actor->pos.z - player->pos.z));
             player->pos.y += dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y));
             return;
