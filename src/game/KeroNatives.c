@@ -3758,24 +3758,17 @@ void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
 /**
  * @note Address: 0x80026864
  * @note Size: 0x1A8
- * @note Match: 95.51% (fuzzy) 20 (objcmp) 20 (rawdiff)
+ * @note Match: 100%
  *
  * Loads the LevelTransitionScript resource stack[-1] into
  * g_levelTransitionParams (exit reason, course, player count and each player's
  * record), sorts the four players by score, highest first, and fills rank with
  * their ids and time with their scores.
  *
- * NonMatching: the copy loop only. Retail walks a copy of `src` for the
- * integer fields (offsets 0x14..0x2C off it) and reads the two floats with
- * their own index registers (`lfsx`); here `cur` starts at the players and
- * the floats fold into the plain `src` walk. The self-assignment of
- * `src->players[(u32) i].floatA` ends each iteration: an artificial
- * register-allocator perturbation with no confirmed basis in retail source,
- * kept because it lowers the raw diff count (without it, or without its
- * casts, the function is two words further from retail). Every mix
- * of `cur->`, `src->players[i]`, `[(u32) i]` and `cur[i]` reads for the int
- * and float fields, other index casts, and an f32-array view of the floats
- * fold both floats into one walk instead of retail's two offsets.
+ * The two floats are read as words of the resource, at an unsigned word
+ * index (7 per player, from word 7): retail gives each its own offset
+ * register and an `lfsx` off `src`, where the player fields walk a copy of
+ * `src`. Read through `src->players[i]`, they would share the fields' walk.
  */
 void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
@@ -3783,23 +3776,19 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
     s32 i;
     s32 j;
     u8 order[4];
-    LevelTransitionScriptPlayer *cur;
 
     g_levelTransitionParams.exitReason = src->exitReason;
     g_levelTransitionParams.courseIndex = src->courseIndex;
     g_levelTransitionParams.playerCount = src->playerCount;
     g_levelTransitionParams.field3 = src->field3;
-    cur = src->players;
     for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
-        g_levelTransitionParams.players[i].id = cur->id;
-        g_levelTransitionParams.players[i].score = cur->score;
-        g_levelTransitionParams.players[i].floatB = src->players[i].floatB;
-        g_levelTransitionParams.players[i].floatA = src->players[i].floatA;
-        g_levelTransitionParams.players[i].shortA = cur->shortA;
-        g_levelTransitionParams.players[i].shortB = cur->shortB;
-        g_levelTransitionParams.players[i].shortC = cur->shortC;
-        src->players[(u32) i].floatA = src->players[(u32) i].floatA;
-        cur++;
+        g_levelTransitionParams.players[i].id = src->players[i].id;
+        g_levelTransitionParams.players[i].score = src->players[i].score;
+        g_levelTransitionParams.players[i].floatB = ((f32 *) src)[(u32) (i * 7 + 7)];
+        g_levelTransitionParams.players[i].floatA = ((f32 *) src)[(u32) (i * 7 + 8)];
+        g_levelTransitionParams.players[i].shortA = src->players[i].shortA;
+        g_levelTransitionParams.players[i].shortB = src->players[i].shortB;
+        g_levelTransitionParams.players[i].shortC = src->players[i].shortC;
     }
 
     order[0] = 0;
