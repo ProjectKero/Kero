@@ -23,6 +23,8 @@ change inside the function:
   inline     a single-assignment local replaced by its expression at each use
   load       `if (x < e) { x = e; }` reads e into a new local declared last
   pair       two adjacent same-typed scalars become a two-element array
+  helper     one `for` loop moved into a static inline helper (and the same with
+             the caller wrapped in `#pragma auto_inline off`)
 
 Some levers can change what the code computes (u32index for a negative
 index, swap when an identifier hides an alias): every candidate needs a
@@ -96,7 +98,7 @@ def decl_blocks(lines):
 
 
 def idents(s):
-    return set(re.findall(r'[A-Za-z_]\w*', s)) - KEYWORDS
+    return set(re.findall(r'(?<![\w.])[A-Za-z_]\w*', s)) - KEYWORDS
 
 
 def simple_stmt(l):
@@ -168,6 +170,7 @@ def levers(fn):
             new[i:i + 1] = [f'{ind}{b2} = {v};', f'{ind}{a} = {v};']
             yield f'chain-split:{i}', '\n'.join(new)
     yield from value_levers(fn, lines)
+    yield from helper_levers(fn, lines)
     counters = set(re.findall(r'for \(([A-Za-z_]\w*) = ', fn))
     for c in sorted(counters):
         if re.search(r'\[' + c + r'\]', fn):
@@ -258,6 +261,99 @@ def value_levers(fn, lines):
         text = re.sub(r'(?<![\w.>])' + re.escape(b) + r'\b', arr + '[1]', text)
         text = text.replace(f'{ta} {arr}[0]Pair[2];', f'{ta} {arr}[2];')
         yield f'pair:{a},{b}', text
+
+ASSIGN = r'\s*(=[^=]|\+\+|--|[-+*/|&^]=)'
+
+
+def signature_params(lines):
+    """name -> type of the function's parameters (the header is the first line
+    ending in `) {` that is not indented)."""
+    for l in lines:
+        if not l.startswith((' ', '\t', '#', '/', ' *')) and l.rstrip().endswith(') {'):
+            inside = l[l.index('(') + 1:l.rindex(')')]
+            out = {}
+            for p in inside.split(','):
+                m = re.match(r'^\s*(.*?[\s\*])([A-Za-z_]\w*)\s*$', p)
+                if m and m.group(2) != 'void':
+                    out[m.group(2)] = m.group(1).strip()
+            return out
+    return {}
+
+
+def helper_levers(fn, lines):
+    """Move one `for` loop into a static inline helper (its locals are then
+    numbered after the caller's: DrawVsArenaPlayerRows). Also the same with the
+    caller wrapped in `#pragma auto_inline off`, for when the move leaves it
+    small enough for -inline auto. Skips loops that return, goto, take an
+    address of a caller local, or assign a caller variable other than their
+    counter (whose value must not be read after the loop)."""
+    header = next((i for i, l in enumerate(lines) if not l.startswith((' ', '\t', '#', '/', ' *'))
+                   and l.rstrip().endswith(') {')), None)
+    if header is None:
+        return
+    fname = re.search(r'([A-Za-z_]\w*)\(', lines[header]).group(1)
+    known = dict(signature_params(lines))
+    for l in lines[header:]:
+        m = is_decl(l)
+        if m:
+            t = m.group(2).strip()
+            known[m.group(3)] = (t + ' *') if m.group(4) else t
+    k = 0
+    for i, l in enumerate(lines):
+        m = re.match(r'^(\s+)for \(([A-Za-z_]\w*) = ', l)
+        if not m or i < header:
+            continue
+        ind = m.group(1)
+        end = next((j for j in range(i + 1, len(lines)) if lines[j] == ind + '}'), None)
+        if end is None:
+            continue
+        body = '\n'.join(lines[i:end + 1])
+        if re.search(r'\breturn\b|\bgoto\b', body):
+            continue
+        counter = m.group(2)
+        inner = {mm.group(3) for mm in (is_decl(x) for x in lines[i + 1:end]) if mm}
+        order = [w for w in re.findall(r'(?<![\w.])[A-Za-z_]\w*', body)]
+        used = [v for v in dict.fromkeys(order) if v in known and v not in inner and v not in KEYWORDS]
+        bad = False
+        moved = []  # caller locals used only by this loop: their declarations move in
+        for v in used:
+            if v == counter:
+                continue
+            if re.search(r'&\s*' + re.escape(v) + r'\b(?!\s*(\[|->|\.))', body):
+                bad = True
+            elif re.search(r'(?<![\w.>])' + re.escape(v) + ASSIGN, body) or re.search(r'(\+\+|--)' + re.escape(v) + r'\b', body):
+                decl = next((j for j, x in enumerate(lines) if (mm := is_decl(x)) and mm.group(3) == v), None)
+                outside = [x for j, x in enumerate(lines) if (j < i or j > end) and j != decl and j > header]
+                init = is_decl(lines[decl]).group(6) if decl is not None else None
+                if decl is None or decl < header or uses('\n'.join(outside), v) or (init and idents(init)):
+                    bad = True
+                else:
+                    moved.append((v, decl))
+        after = '\n'.join(lines[end + 1:])
+        if bad or counter not in known or uses(after, counter):
+            continue
+        k += 1
+        params = [v for v in used if v != counter and v not in dict(moved)]
+        hname = f'{fname}Loop{k}'
+        sig = ', '.join(f'{known[v]}{"" if known[v].endswith("*") else " "}{v}' for v in params) or 'void'
+        dedent = len(ind) - 4
+        hbody = [x[dedent:] if x.startswith(' ' * dedent) else x for x in lines[i:end + 1]]
+        mdecls = ['    ' + lines[d].strip() for _, d in moved]
+        helper = [f'static inline void {hname}({sig}) {{', f'    {known[counter]} {counter};'] + mdecls + [''] + hbody + ['}', '']
+        drop = {d for _, d in moved}
+        new = [x for j, x in enumerate(lines[:i]) if j not in drop] + [f'{ind}{hname}({", ".join(params)});'] + \
+            [x for j, x in enumerate(lines[end + 1:], end + 1) if j not in drop]
+        cdecl = re.compile(r'^\s+' + re.escape(known[counter]) + r'\s+' + re.escape(counter) + r';$')
+        rest = '\n'.join(x for x in new[header + 1:] if not cdecl.match(x))
+        if not uses(rest, counter):
+            new = [x for x in new if not cdecl.match(x)]
+        h = next(j for j, x in enumerate(new) if x == lines[header])
+        plain = new[:h] + helper + new[h:]
+        yield f'helper:{hname}', '\n'.join(plain)
+        guarded = new[:h] + helper + ['#pragma auto_inline off'] + new[h:] + ['#pragma auto_inline reset']
+        if guarded[-2] == '':
+            guarded = guarded[:-2] + ['#pragma auto_inline reset', '']
+        yield f'helper+noauto:{hname}', '\n'.join(guarded)
 
 
 _engine = None
