@@ -307,7 +307,7 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 96.72% (fuzzy) 172 (objcmp) 172 (rawdiff)
+ * @note Match: 97.15% (fuzzy) 152 (objcmp) 152 (rawdiff)
  *
  * GAME_STATE_VS_ARENA (20)'s init handler. Allocates and zeroes the
  * VsArenaSetupState (g_vsArenaSetupState), then:
@@ -330,16 +330,20 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
  *    from black and sets the pad repeat rates for all five pad slots.
  *
  * The `zero` local lowers the raw diff count while fuzzy dips slightly.
+ *
+ * NonMatching: register allocation in the unrolled widget loops. Retail
+ * keeps the player counter in the save flags' register, so the two share
+ * `n`, and indexes the stocked grid as `stockedBase + item + k` (a shared
+ * `stockedBase + item` local costs 10 more differences).
  */
 void InitVsArenaState(void) {
     Scene *scene = g_scene;
     SaveSlotData *saveSlot = g_currentSaveSlot;
     VsArenaSetupState *state;
-    s32 saveFlags;
+    s32 n; /* the save flags, then the player in the widget loop */
     s32 saveFlags7C;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
-    int player;
     int item;
     int i;
     int zero;
@@ -403,28 +407,28 @@ void InitVsArenaState(void) {
     }
 
     state->availableFrogMask = 0xF;
-    saveFlags = saveSlot->bottleCaps[0];
-    if ((saveFlags & 0x10) || (saveFlags & 0x20)) {
+    n = saveSlot->bottleCaps[0];
+    if ((n & 0x10) || (n & 0x20)) {
         state->availableFrogMask |= 0x10;
     }
-    saveFlags = saveSlot->bottleCaps[1];
-    if ((saveFlags & 0x10) || (saveFlags & 0x20)) {
+    n = saveSlot->bottleCaps[1];
+    if ((n & 0x10) || (n & 0x20)) {
         state->availableFrogMask |= 0x20;
     }
-    saveFlags = saveSlot->bottleCaps[1];
-    if ((saveFlags & 0x40) || (saveFlags & 0x80)) {
+    n = saveSlot->bottleCaps[1];
+    if ((n & 0x40) || (n & 0x80)) {
         state->availableFrogMask |= 0x40;
     }
-    saveFlags = saveSlot->bottleCaps[1];
-    if ((saveFlags & 0x01) || (saveFlags & 0x02)) {
+    n = saveSlot->bottleCaps[1];
+    if ((n & 0x01) || (n & 0x02)) {
         state->availableFrogMask |= 0x80;
     }
-    saveFlags = saveSlot->bottleCaps[1];
-    if ((saveFlags & 0x04) || (saveFlags & 0x08)) {
+    n = saveSlot->bottleCaps[1];
+    if ((n & 0x04) || (n & 0x08)) {
         state->availableFrogMask |= 0x100;
     }
-    saveFlags = saveSlot->bottleCaps[0];
-    if ((saveFlags & 0x40) || (saveFlags & 0x80)) {
+    n = saveSlot->bottleCaps[0];
+    if ((n & 0x40) || (n & 0x80)) {
         state->availableFrogMask |= 0x200;
     }
     if (saveSlot->bottleCaps[2] & 0x01) {
@@ -463,14 +467,13 @@ void InitVsArenaState(void) {
         state->widgets[17 + i].current = state->widgets[17 + i].target = (g_vsSlotPos[zero].y + 0x12);
     }
 
-    for (player = zero; player < 4; player++) {
-        int stockedBase = player * 0x11u;
-        int pickedBase = player * 5u;
+    for (n = zero; n < 4; n++) {
+        int pickedBase = n * 5u;
+        int stockedBase = n * 0x11u;
 
         for (item = zero; item < 0x11; item++) {
-            int w = stockedBase + item;
-            int wx = w + 0x15;
-            int wy = w + 0x6D;
+            int wx = stockedBase + item + 0x15;
+            int wy = stockedBase + item + 0x6D;
 
             state->widgets[wx].current = state->widgets[wx].target = g_vsSlotPos[item].x;
             state->widgets[wy].current = state->widgets[wy].target = g_vsSlotPos[item].y;
