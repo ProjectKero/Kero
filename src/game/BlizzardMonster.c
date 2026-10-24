@@ -803,10 +803,33 @@ static inline f32 LengthSqXZ(f32 x, f32 z) {
     return x * x + z * z;
 }
 
+/* Turns `turned` upright to face along the camera's heading on the ground plane. */
+static inline void FaceCamera(Scene *scene, Actor *turned) {
+    f32 fz = scene->activeView->camera.forward.z;
+    f32 fx = scene->activeView->camera.forward.x;
+    f32 fLenSq = LengthSqXZ(fz, fx);
+
+    if (!(fLenSq < 0.0001f)) {
+        f32 inv = FastInvSqrt(fLenSq);
+
+        fz *= inv;
+        fx *= inv;
+        turned->rot[0].x = fz;
+        turned->rot[0].y = 0.0f;
+        turned->rot[0].z = -fx;
+        turned->rot[1].x = 0.0f;
+        turned->rot[1].y = 1.0f;
+        turned->rot[1].z = 0.0f;
+        turned->rot[2].x = fx;
+        turned->rot[2].y = 0.0f;
+        turned->rot[2].z = fz;
+    }
+}
+
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 97.81% (fuzzy) 65 (objcmp) 65 (rawdiff) equivalent
+ * @note Match: 98.82% (fuzzy) 34 (objcmp) 34 (rawdiff) equivalent
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),
@@ -898,31 +921,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
             break;
         }
     }
-    {
-        SceneCamera *camera = &scene->activeView->camera;
-        f32 fwdX = camera->forward.x;
-        f32 fwdZ = camera->forward.z;
-        Actor *face = body->face.copy;
-        f32 distSq = LengthSqXZ(fwdZ, fwdX);
-        f32 nx;
-        f32 nz;
-        f32 inv;
-
-        if (!(distSq < 0.0001f)) {
-            inv = FastInvSqrt(distSq);
-            nz = fwdZ * inv;
-            nx = fwdX * inv;
-            face->rot[0].x = nz;
-            face->rot[0].y = 0.0f;
-            face->rot[0].z = -nx;
-            face->rot[1].x = 0.0f;
-            face->rot[1].y = 1.0f;
-            face->rot[1].z = 0.0f;
-            face->rot[2].x = nx;
-            face->rot[2].y = 0.0f;
-            face->rot[2].z = nz;
-        }
-    }
+    FaceCamera(scene, body->face.copy);
     dt = scene->frameDt;
     layer = body->funnelB.copy;
     SinCosPoly(&sinA, &cosA, 17.0f * dt);
