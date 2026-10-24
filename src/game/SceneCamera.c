@@ -63,10 +63,10 @@ void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 
  *
  * Retail saves f31 and never uses it: BuildPerspectiveMtx44 (inlined here)
  * computes a sine whose only use is a dead assignment, which survives the
- * tree optimizer only with dead-store elimination off (this file is built
- * with -opt nodeadstore, see configure.py). See UpdateModelActor in
- * ActorTrails.c for the mechanism.
+ * tree optimizer only with dead-store elimination off. See UpdateModelActor
+ * in ActorTrails.c for the mechanism.
  */
+#pragma opt_dead_assignments off /* see the comment above */
 void UpdateSceneViewProjection(SceneView *view) {
     f32 s;
     f32 c;
@@ -106,6 +106,7 @@ void UpdateSceneViewProjection(SceneView *view) {
     SetRenderOption(RENDER_OPTION_FOG_NEAR_Z, *(u32 *) &view->nearZ);
     SetRenderOption(RENDER_OPTION_FOG_FAR_Z, *(u32 *) &view->farZ);
 }
+#pragma opt_dead_assignments reset
 
 /**
  * @note Address: 0x8012D284
@@ -337,12 +338,13 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
  * with memset first). The z row uses 1 / (n - f) where the SDK negates
  * 1 / (f - n).
  *
- * `depth` is dead. With dead-store elimination off (-opt nodeadstore) its
+ * `depth` is dead. With dead-store elimination off (the pragma) its
  * fsubs reaches the backend, where it depends on n's and f's parameter
  * copies, so the first scheduling pass issues those two ahead of t, b, l
  * and r; the register allocator then deletes the unused fsubs. That is
  * retail's prologue order (n and f copied first).
  */
+#pragma opt_dead_assignments off /* see the comment above */
 void BuildOrthoMtx44(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     f32 invDepth;
     f32 invWidth;
@@ -362,3 +364,4 @@ void BuildOrthoMtx44(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     m[2][3] = invDepth * f;
     m[3][3] = 1.0f;
 }
+#pragma opt_dead_assignments reset

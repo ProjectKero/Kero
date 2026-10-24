@@ -1050,7 +1050,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/SceneCamera.c", extra_cflags=["-opt nodeadstore"]),
+            Object(Matching, "game/SceneCamera.c"),
             Object(Matching, "game/InitDrawItemRecord.c"),
             Object(Matching, "game/AppendTextureCacheEntryIndex.c"),
             Object(Matching, "game/TexBindingCacheAlloc.c"),
