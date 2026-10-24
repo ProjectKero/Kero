@@ -91,23 +91,22 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
- * @note Match: 97.54% (fuzzy) 104 (objcmp) 104 (rawdiff)
+ * @note Match: 97.56% (fuzzy) 103 (objcmp) 103 (rawdiff)
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the
  * level ended with exit reason 1 it rebuilds the animation skeletons of
  * the results characters' models from the archive's sections 1, 2, 7 and 8
  * (the second character's from 7 and 8, when its model part table row
- * says it has them), then spawns the two prop models "item" and "box"
- * from sections 3-4 and 5-6 into `characterParts[5]` and `characterParts[6]`.
- * Marks the screen's assets loaded (`unk13B8` = 2).
+ * says it has them) and spawns the "item" prop model from sections 3-4
+ * into `characterParts[5]`. Every exit reason then spawns the "box" prop
+ * from sections 5-6 into `characterParts[6]`. Marks the screen's assets
+ * loaded (`unk13B8` = 2).
  *
- * In LoadPropModel the scene is fetched after the first insert, which gives
- * the insert's result retail's copy through r0.
- *
- * NonMatching: block layout of the exit-reason-1 skeleton branch (retail
- * places its nested ifs before the prop loads; part of ours comes after),
- * the selected-actor ternaries' register use, and the "rb"/"item"/"box"
+ * NonMatching: register numbering, and in LoadPropModel retail fetches the
+ * scene before the first insert yet still copies the insert's result
+ * through r0. Fetching it before (the natural form) loses that copy (217);
+ * fetching it after keeps the copy (103). Also the "rb"/"item"/"box"
  * literals until a unit owns that .sdata2 range.
  */
 s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
@@ -152,8 +151,8 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                         }
                     }
                 }
+                LoadPropModel(archive, 3, "item", &ctx->characterParts[5][0], &size);
             }
-            LoadPropModel(archive, 3, "item", &ctx->characterParts[5][0], &size);
             LoadPropModel(archive, 5, "box", &ctx->characterParts[6][0], &size);
             Z_Free(archive);
         }
