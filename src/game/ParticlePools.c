@@ -562,9 +562,18 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
  * (none, 120). So retail's source has 11 or 12 more raw instructions before
  * `packed5` (which starts at raw 88, the last call at 90), or about 13 fewer
  * through `state`, in code that optimizes to
- * the same output. Inline wrappers do not change the count (inlining comes
- * first); moving the vertexArray/state stores earlier and reading the
- * spreads from `params` make it worse.
+ * the same output. Measured with the oracle: cut limits 84-90 are
+ * identical to retail (a cut before `packed5`'s copy or before the last
+ * call), 91-97 leave 43 differences, 98-105 this build's 19. Of block 4's
+ * 106 raw instructions, 13 fold away (each unpack's two address `addi`s
+ * and one repeated constant), so those are where retail's extra or missing
+ * raw count can hide. Inline wrappers do not change the count (inlining
+ * comes first; passing each GXColor by value to a helper gives the same
+ * 106), a pointer local (`colors = params->colors`) adds one, and moving
+ * the vertexArray/state stores earlier or reading the spreads from
+ * `params` make it worse. The destinations show the layout: colors[k] goes
+ * to color[(k % 3) * 2 + k / 3], three start/end pairs, of which the zero
+ * stores clear pair 1.
  */
 void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
     RibbonPool *pool;
