@@ -242,7 +242,7 @@ static void BindSlotShapeTexture(s32 slotIdx);
 /**
  * @note Address: 0x8008C3C0
  * @note Size: 0x294
- * @note Match: 99.30% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
@@ -278,15 +278,14 @@ static void BindSlotShapeTexture(s32 slotIdx);
  * written to +0xC..+0x2C), a fade from opaque to transparent black on
  * g_screenFadeOverlay (kBottleCapFadeInStart -> kBottleCapFadeInEnd), and
  * SetAmbientSoundChannel(0, 7).
- *
- * NonMatching: inside the 50-entry loop the slot pointer, the actor table
- * walk and the model take different saved registers than retail's.
  */
 void InitBottleCapState(void) {
     Scene *scene = g_scene;
     SaveSlotData *saveSlot = g_currentSaveSlot;
     BottleCapGallery *state;
+    BottleCapSlot *slot;
     s32 unlockedCount;
+    Actor *model;
     s32 i;
 
     state = Z_Malloc(sizeof(BottleCapGallery));
@@ -301,25 +300,20 @@ void InitBottleCapState(void) {
     LoadStateScene(scene, &g_stateAssetTable[6], FALSE, NULL);
     SetSyncDvdRead();
 
-    {
-        BottleCapSlot *slot = state->slots;
+    slot = state->slots;
+    for (i = unlockedCount = 0; i < 0x32; i++, slot++) {
+        if (BIT_ARRAY_TEST(saveSlot->bottleCaps, i)) {
+            slot->unlocked = 1;
+            unlockedCount += 1;
+        }
 
-        for (i = unlockedCount = 0; i < 0x32; i++, slot++) {
-            Actor *model;
-
-            if (BIT_ARRAY_TEST(saveSlot->bottleCaps, i)) {
-                slot->unlocked = 1;
-                unlockedCount += 1;
-            }
-
-            model = slot->model = g_actorTable[199 + i];
-            slot->x = 3.6f;
-            slot->y = 640.1f;
-            slot->scale = 1.8f;
-            Mtx33ToMtx44Alt(slot->modelMtx, model->rotMtx);
-            if (model != NULL) {
-                model->flags |= (ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_DYNAMIC | ACTOR_FLAG_HIDDEN);
-            }
+        slot->model = model = g_actorTable[199 + i];
+        slot->x = 3.6f;
+        slot->y = 640.1f;
+        slot->scale = 1.8f;
+        Mtx33ToMtx44Alt(slot->modelMtx, model->rotMtx);
+        if (model != NULL) {
+            model->flags |= (ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_DYNAMIC | ACTOR_FLAG_HIDDEN);
         }
     }
     state->unlockedCount = unlockedCount;
