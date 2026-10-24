@@ -999,7 +999,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 98.26% (fuzzy) 288 (objcmp) 288 (rawdiff) equivalent
+ * @note Match: 98.24% (fuzzy) 291 (objcmp) 291 (rawdiff) equivalent
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1988,7 +1988,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091080
  * @note Size: 0x3E0
- * @note Match: 99.17% (fuzzy) 37 (objcmp) 37 (rawdiff)
+ * @note Match: 99.13% (fuzzy) 39 (objcmp) 39 (rawdiff) equivalent
  *
  * `g_strokePlayPhaseHandlers[4]`, stroke play's "advance to the next turn" phase: the twin
  * of AdvanceChampionTurn. It advances on any pad press, on the 0x800 flag
@@ -2001,14 +2001,13 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * player's frog and its attached parts toward the target (the same turn
  * AimPlayerAtTarget makes), resets the throw kind and returns 0.
  *
- * NonMatching: in the inlined TurnPlayerTowardTarget's parts loop retail
- * steps the parts pointer before the counter and keeps the pointer in r4
- * and the part in r5 (ours: the counter first, r5 and r4). Tried without
- * gain: the loop as a for with the step in its header, the counter bumped
- * at the end of the body or in the condition, indexing parts from 1, a
- * PlayerState pointer for the player, the helper declared inline, and `i`
- * declared first. The oracle's renumbering search finds no numbering that
- * gives retail's registers: the allocation graph itself differs.
+ * Only registers differ from retail. In the inlined TurnPlayerTowardTarget's
+ * parts loop retail steps the parts pointer before the counter: the
+ * peephole pass sinks an increment with nothing after it to the end of its
+ * block unless a store's register number equals its own (whatever the
+ * class), and the inlined SetActorRotFromMtxColumns stores f68-f76. With
+ * `i` declared first and the distance through a named local, `i` is
+ * numbered outside those and sinks after the pointer step.
  */
 s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
     PlayerState *rec = &levelData->playerStates[levelData->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
@@ -2393,12 +2392,13 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
 /* Stroke play's turn of a player's frog and its attached parts toward the aim
  * target (AimPlayerAtTarget makes the same turn). */
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
+    s32 i;
     Actor *frog = level->playerStates[playerIndex].frog;
     Actor *model;
     Mtx44 look;
     Vec toTarget;
     Vec target;
-    s32 i;
+    f32 dist;
 
     target.x = level->aimTarget.x;
     target.y = frog->pos.y;
@@ -2406,7 +2406,8 @@ static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
     BuildLookAtMtx44(look, &frog->pos, &target, &g_unitAxes[1]);
     SetActorRotFromMtxColumns(frog, look);
     SubVec(&toTarget, &level->aimTarget, &frog->pos);
-    level->playerStates[playerIndex].targetDistance = ComputeDistance3D(&toTarget.x);
+    dist = ComputeDistance3D(&toTarget.x);
+    level->playerStates[playerIndex].targetDistance = dist;
 
     model = level->playerStates[playerIndex].parts[0];
     SetActorRotFromMtxColumns(model, look);
