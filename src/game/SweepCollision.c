@@ -1594,7 +1594,7 @@ static inline Actor *ListNodeActor(void *node) {
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 98.53% (fuzzy) 68 (objcmp) 68 (rawdiff)
+ * @note Match: 98.53% (fuzzy) 68 (objcmp) 68 (rawdiff) equivalent
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
  * octree ONCE for every node overlapping `actor`'s own AABB (`actor`'s position
@@ -1670,10 +1670,13 @@ static inline Actor *ListNodeActor(void *node) {
  * latched to 1 (sticky across retries - once any pass commits a hit, the
  * final return is 1 even if a later retry pass finds nothing further).
  *
- * NonMatching: register allocation only (78 raw diffs). The schedule
- * matches, but retail gives the parameters, `head` and the list cursor
- * r27-r31 and the face branch's locals r17-r25, where ours swaps the two
- * groups. The `sweep` field addresses are loop invariants MWCC hoists
+ * Only registers differ from retail: it gives the parameters, `head` and
+ * the list cursor r27-r31 and the face branch's locals r17-r25, where ours
+ * swaps the two groups. The face loop steps `faceNormal` last and clears
+ * `anyFaceHit` in its header, after `i`: the peephole pass sinks an
+ * increment with nothing after it to the end of its block, so this puts
+ * the pointer step before the counter's, and the two clears in retail's
+ * order. The `sweep` field addresses are loop invariants MWCC hoists
  * itself; caching them in named pointer locals adds an instruction and
  * scrambles the allocation (235 raw diffs).
  */
@@ -1759,12 +1762,11 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
             vertices = shape->faceMesh.vertices;
             faceNormal = vertices + shape->faceMesh.vertexCount;
             face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
-            anyFaceHit = 0;
 
             /* retail re-reads `faceMesh.faceCount` fresh from memory
              * every iteration of this loop condition rather than caching
              * it into a local before the loop. */
-            for (i = 0; i < shape->faceMesh.faceCount; i++) {
+            for (i = 0, anyFaceHit = 0; i < shape->faceMesh.faceCount; i++) {
                 u16 len;
 
                 if (TestSweepVsFacePlaneAndPolygonWithThreshold(&sweep, vertices, face, faceNormal, threshold) != 0) {
@@ -1773,8 +1775,8 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
                 }
 
                 len = *face;
-                faceNormal++;
                 face += len + 1;
+                faceNormal++;
             }
 
             if (anyFaceHit) {
