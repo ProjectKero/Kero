@@ -4451,6 +4451,49 @@ static inline Actor *GetItemIcon(void) {
     return g_levelData->itemIcon;
 }
 
+/* Sweeps the probe box to the actor's position and, when it hits a wall
+ * node (and the actor is not stopped), makes that node the support node and
+ * pushes the actor back out of it. */
+static inline void PushOutOfWallAhead(Actor *actor, RenderSlotExtraData *obj) {
+    Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
+
+    if (hitNode != NULL && !IsStoppedPose(obj) && ACTOR_IS_WALL(hitNode->flags)) {
+        Vec end;
+        Vec start;
+
+        obj->supportNode = hitNode;
+        EnsureProbeOffset(actor, obj);
+        AddVec(&end, &obj->probeOffset, &actor->pos);
+        AddVec(&start, &obj->prevPos, &obj->probeOffset);
+        if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->modelScale) != 0) {
+            SubVec(&actor->pos, &end, &obj->probeOffset);
+        }
+    }
+}
+
+/* After a track step: what the ground ahead of `pos` means for the actor. */
+static inline void ProbeAheadOfTrackStep(Actor *actor, RenderSlotExtraData *extra, Vec *pos) {
+    void *hitOut;
+    s32 kind;
+
+    kind = ProbePathGroundAhead(actor, extra, 4, pos, &hitOut);
+    switch (kind) {
+    case 2:
+        if (!(extra->preset->unk26 & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
+            SetMovementPose(actor, 0x12);
+            goto turn;
+        }
+        /* fallthrough */
+    case 3:
+        SetMovementPose(actor, 0x11);
+    turn:
+        NormalizeVec3Into(&actor->rot[2], &extra->unkF8);
+        CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
+        actor->rot[1] = g_unitAxes[1];
+        break;
+    }
+}
+
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
@@ -4501,52 +4544,6 @@ static inline Actor *GetItemIcon(void) {
  * in r29/r30; ours has them one register higher. The course switch reads
  * the u8 courseIndex as is: an earlier `s8 diff` scored lower but added an
  * extsb retail does not have.
- */
-/* Sweeps the probe box to the actor's position and, when it hits a wall
- * node (and the actor is not stopped), makes that node the support node and
- * pushes the actor back out of it. */
-static inline void PushOutOfWallAhead(Actor *actor, RenderSlotExtraData *obj) {
-    Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
-
-    if (hitNode != NULL && !IsStoppedPose(obj) && ACTOR_IS_WALL(hitNode->flags)) {
-        Vec end;
-        Vec start;
-
-        obj->supportNode = hitNode;
-        EnsureProbeOffset(actor, obj);
-        AddVec(&end, &obj->probeOffset, &actor->pos);
-        AddVec(&start, &obj->prevPos, &obj->probeOffset);
-        if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->modelScale) != 0) {
-            SubVec(&actor->pos, &end, &obj->probeOffset);
-        }
-    }
-}
-
-/* After a track step: what the ground ahead of `pos` means for the actor. */
-static inline void ProbeAheadOfTrackStep(Actor *actor, RenderSlotExtraData *extra, Vec *pos) {
-    void *hitOut;
-    s32 kind;
-
-    kind = ProbePathGroundAhead(actor, extra, 4, pos, &hitOut);
-    switch (kind) {
-    case 2:
-        if (!(extra->preset->unk26 & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
-            SetMovementPose(actor, 0x12);
-            goto turn;
-        }
-        /* fallthrough */
-    case 3:
-        SetMovementPose(actor, 0x11);
-    turn:
-        NormalizeVec3Into(&actor->rot[2], &extra->unkF8);
-        CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
-        actor->rot[1] = g_unitAxes[1];
-        break;
-    }
-}
-
-/**
- * @note Match: 98.58% (fuzzy) 237 (objcmp) 237 (rawdiff) equivalent
  */
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     int rewound;

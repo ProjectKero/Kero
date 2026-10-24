@@ -914,7 +914,7 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 98.73% (fuzzy) 211 (objcmp) 211 (rawdiff)
+ * @note Match: 99.12% (fuzzy) 53 (objcmp) 53 (rawdiff)
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -931,11 +931,9 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
  * temporaries, which the backend's value numbering merges into one `li` and
  * two copies as in retail, and its memset comes after the parameter copies.
  *
- * NonMatching: retail starts the vertex copy's pointers from an unfolded
- * zero index (`mulli`/`slwi` of 0, with the counter in its own register)
- * and numbers registers differently. Counter spellings of the vertex loop
- * (for, while, an earlier `i = 0`, another index variable, `i = j = 0`)
- * keep the zero folded.
+ * NonMatching: registers are numbered differently, and retail loads
+ * vertexRemapCount before vertexRemap for the memset (ours loads them the
+ * other way round).
  */
 BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                                 OctreeBuildQuad *quads) {
@@ -971,12 +969,19 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     node->max.z = -FLT_MAX;
     node->vertices = (OctreeVertex *) root->vertexPool->count;
     vertices = GetIndexedElementData(root->buildVertices);
-    for (i = 0; i < root->vertexRemapCount; i++) {
+    /* Artificial: faceCount also counts the pushed vertices here, which
+     * nothing reads before the face loops reset it. Retail starts this
+     * loop's pointers from a register holding 0 (an unfolded mulli/slwi,
+     * with the counter in its own register), which is what a chained zero
+     * through a variable the loop modifies gives (as in InitScorecardState's
+     * `p = bestVal = bestIdx = 0`); 211 -> 53 differing bytes. */
+    for (i = faceCount = 0; i < root->vertexRemapCount; i++) {
         if (root->vertexRemap[i] != 0) {
             OctreeVertex *dst = PushIndexedElement(root->vertexPool);
 
             *dst = vertices[i];
             GrowBoxToPoint(&node->min, &node->max, &dst->pos);
+            faceCount++;
         }
     }
 
