@@ -56,7 +56,7 @@ static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *b
     part->step = 0;
     childExtra->u.frames.onFrame = tick;
     childExtra->u.frames.onFrameArg = part;
-    tick((MotionFrames *) ((u8 *) childExtra + 0x10), part);
+    tick(&childExtra->u.frames, part);
 }
 
 /* The end of every piece's tick: the child's two history entries, the

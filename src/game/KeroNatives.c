@@ -4460,14 +4460,13 @@ void OpFireActorMovementEvent(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Reached only through g_keroNatives - `dest`/`stack` are
- * the real record/stack pair. Reads `stack[-1]`'s own extra-data
- * buffer (`+0x74`, same field game/AllocExtraBuffer.c manages) and
- * forwards its `+0x7A` byte (the same offset SetTargetIdAndFlag
- * writes) into `dest->result`.
+ * the real record/stack pair. Forwards the pose of `stack[-1]`'s extra
+ * data (the byte SetTargetIdAndFlag writes) into `dest->result`.
  */
 void OpGetActorPose(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
-    void *extraData = actor->extraData;
-    dest->result = *((u8 *) extraData + 0x7A);
+    RenderSlotExtraData *extraData = actor->extraData;
+
+    dest->result = extraData->pose;
 }
