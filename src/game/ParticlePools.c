@@ -550,8 +550,16 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
  *
  * NonMatching: scheduling at the end: retail sets up `state` (li r0,5)
  * and the particle loop's pointer and counter before the zero stores, this
- * build after them. Reordering the tail statements, separate zero stores
- * and other loop spellings do not reproduce it.
+ * build after them. The cause is where code generation cuts the basic
+ * block: this source reaches 100 raw instructions during the zero stores, so
+ * the tail starts a new block. The mwcc-tools oracle compiled with other
+ * cut limits matches retail byte for byte when the last UnpackColor4fK
+ * starts the new block (limits 36-40, 60, 87-90) or when nothing is cut
+ * (none, 120). So retail's source has about 10 more raw instructions before
+ * that call, or about 13 fewer through `state`, in code that optimizes to
+ * the same output. Inline wrappers do not change the count (inlining comes
+ * first); moving the vertexArray/state stores earlier and reading the
+ * spreads from `params` make it worse.
  */
 void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
     RibbonPool *pool;
