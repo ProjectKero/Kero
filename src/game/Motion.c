@@ -515,7 +515,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 98.27% (fuzzy) 185 (objcmp) 185 (rawdiff)
+ * @note Match: 98.80% (fuzzy) 170 (objcmp) 170 (rawdiff) equivalent
  *
  * How fast a texture-scrolling surface carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -536,9 +536,11 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
  * the scalar declarations follow the order the oracle's register search
  * gives: each brings the registers closer to retail's.
  *
- * NonMatching: the first triangle spills pos->z and pos->x (all 32 FPRs are
- * live there) as retail does, but to the other's stack slot, and the
- * registers are numbered differently.
+ * Vertex 2's pointer is formed between the uv1 and uv2 lookups and z0 is
+ * declared above det: with those the first triangle spills pos->z and pos->x
+ * (all 32 FPRs are live there) to retail's stack slots.
+ *
+ * NonMatching: register numbering only.
  */
 s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
     Actor *model = g_actorTable[node->renderSlot - 1 + link->u.scrollSurface.slotOffset];
@@ -573,13 +575,13 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
     f32 px;
     f32 ax;
     f32 bz;
+    f32 z0;
     f32 det;
     s16 *uv0;
     f32 inv;
     f32 w0;
     f32 w1;
     f32 w2;
-    f32 z0;
 
     if (model != NULL) {
         shape = GetActorShape(model);
@@ -598,10 +600,10 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
             x0 = p0->x;
             z0 = p0->z;
             p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
-            p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
             p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
             uv0 = uvs[quad->uv0];
             uv1 = uvs[quad->uv1];
+            p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
             uv2 = uvs[quad->uv2];
             uv3 = uvs[quad->uv3];
 
