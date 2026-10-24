@@ -2285,7 +2285,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
- * @note Match: 99.97% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Configures the lighting channels, TEV stages, texture maps and blend state
  * for a draw-item list; called from SetDrawItemList and BindTexture when
@@ -2298,25 +2298,12 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
  *
  * The cached setters above (SetTevOrder, UpdateTevIndirect, ...)
  * are inlined here; their int params give the signed compares.
- * The chained zero assignments (`rs->indStageMask = maxTexSlot = 0`,
- * `indStage = itemIndex = regMatChans = 0`, `stage = itemIndex`) hide the
- * loop's start values, so its pointer inductions are set up from those
- * registers.
- *
- * NonMatching: register numbering only. Retail takes the zero it stores to
- * indStageMask, and the one it shifts for the first stage's offset, from
- * itemIndex (r26); ours takes them from maxTexSlot (r20) and stage (r31),
- * and itemIndex and maxTexSlot trade r20/r26. No grouping or order of the
- * zero assignments (745 tried) does better. The 1.3.2 oracle shows the
- * pieces: the stored zero is the head of its chain, and the loop's pointer
- * inductions start from whatever variable each counter's start copies. The
- * x28, x4 and x8 ones follow itemIndex (its inner itemIndex++ steps them) and
- * retail starts them from regMatChans; the x64 one (tevStages[stage]) follows
- * stage and retail starts it from itemIndex's zero. `rs->indStageMask =
- * itemIndex = 0; indStage = maxTexSlot = regMatChans = 0;` with
- * `stage = indStage` (or maxTexSlot) leaves only that x64 start (1 word);
- * starting stage from itemIndex, or from a constant, merges or folds the
- * inductions (176 words).
+ * The chained zero assignments (`indStage = maxTexSlot = regMatChans = 0`,
+ * `rs->indStageMask = texSlot = itemIndex = 0`, `stage = texSlot`) hide the
+ * loop's start values: each pointer induction starts from the innermost
+ * variable of its counter's chain (indStage's from regMatChans, stage's
+ * from itemIndex), the store takes itemIndex's zero, and the order of the
+ * chains is the order of the zeros' `li`s.
  */
 void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     s32 bit;
@@ -2390,9 +2377,8 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
         }
     }
 
-    rs->indStageMask = maxTexSlot = 0;
-    indStage = itemIndex = regMatChans = 0;
-    texSlot = 0;
+    indStage = maxTexSlot = regMatChans = 0;
+    rs->indStageMask = texSlot = itemIndex = 0;
     usesTevColor0 = FALSE;
     if (list->itemCount == 0) {
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
@@ -2410,7 +2396,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
         rs->drawListNumTexGens = 0;
     } else {
         item = list->items;
-        for (stage = itemIndex; itemIndex < list->itemCount; stage++, itemIndex++, item++) {
+        for (stage = texSlot; itemIndex < list->itemCount; stage++, itemIndex++, item++) {
             s32 channel = GX_COLOR_NULL;
 
             if (item->type == 0x16) {
