@@ -200,6 +200,7 @@ one run scores dozens of spellings.
 | `batch.py [MIN%] [ITER]` | The same for every function above MIN% at once (adds `trace.force`: "EXACT" there means reordering alone suffices). Reports go to `build/oracle/batch/`. |
 | `block.py UNIT FUNC V.py BLOCK` | One block's schedule before and after allocation, with the scheduler's reason for every pick ("a tie: the pick comes first in the block", "must issue by this cycle"). |
 | `dump.py UNIT FUNC V.py NAME "{views}"` | Any view: `{'schedule': True}` (all blocks plus the allocator's report per vreg), `{'cse': True}` (CSE temporaries, and whether each is assigned in place or where its uses meet), `{'ir': 'LINE'}` / `'all'` (linear IR per CSE pass, plus which propagations removed a local). |
+| `tools/cfg_compare.py UNIT FUNC` (or `--list FILE`) | Whether the branch structure differs: compares each branch's target index on both sides. A target that lands elsewhere (not just shifted by one with its branch) is a control-flow difference, often a logic bug. Found LoadResultsDemoArchive's misplaced item load and SimulateProjectileLanding's `continue` that retail writes as `break`. |
 | `cutlim.py UNIT FUNC [LIMIT ...]` | Whether the residual is where code generation cut a basic block: compiles the current source with other cut limits (default 100; `none` never cuts) and rawdiffs each. |
 | `equiv.py WORKTREE V.py NAME SRC FUNC` | The real build of one variant in a scratch worktree: rawdiff and asm_equiv against retail. Run it on the winner before landing. |
 
@@ -272,7 +273,7 @@ value-numbering and stage views need gc2 probes, so they don't work on
 - **A "block layout" residual can be a logic bug.** LoadResultsDemoArchive's
   exit-reason test branched past the "item" prop load in retail: the load
   belonged inside the `if`. Read where each branch lands before blaming
-  layout.
+  layout (`tools/cfg_compare.py`).
 - **Initialization order is a lever.** `for (i = 0, live = 0; ...)`
   against `live = 0;` before the loop decides which zero comes first.
   `*stream++` for two counts can replace a cast a bot added. Try these
