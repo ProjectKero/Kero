@@ -1173,6 +1173,24 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   returning it, defined last in the file (it compiles first and mwld strips
   it), puts it in slot 0 (ParticlePools' 0.0f).
 
+## Open patterns (seen in several functions, cause not found)
+
+- **Retail copies a zero where ours loads it again** (`li r28, 0` then
+  `mr r27, r28` against two `li`): AwardRandomBonus, FindGroundReachFraction,
+  BuildOctreeRenderNode. IRO's copy and constant propagation turns every
+  chained or separate spelling (`a = b = 0`, `j = found`, `for (j = found =
+  0; ...)`) into a plain 0, so retail's zero was not a visible constant at
+  that point. Narrower types (`u16`/`s16` bests) do not keep the copy either.
+- **Two loop increments in the other order** (a pointer `addi` against the
+  counter's `addi 1`): ResolveActorSweepCollision, FindSteppableNodeAhead,
+  AdvanceStrokePlayTurn, DrawVsArenaPlayerRows. The order is the
+  scheduler's tie ("the pick comes first in the block"). The
+  strength-reduced pointer increment sits last in the block. Moving `i++`
+  to the end of the body makes the pre-allocation schedule pick the pointer
+  first, but the post-allocation pass orders them back. Declaration order,
+  `for`/`while`, an explicit pointer variable and indexed spellings do not
+  change the result.
+
 ## Known negative results
 
 - **Hoisting loop invariants** that retail clearly hoists can make a
