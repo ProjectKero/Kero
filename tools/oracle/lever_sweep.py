@@ -128,7 +128,8 @@ def levers(fn):
         for i in b:
             m = DECL_RE.match(lines[i])
             ind, typ, name, arr, init = m.group(1), m.group(2), m.group(3), m.group(4), m.group(6)
-            if init and not arr:
+            later = ' '.join((is_decl(lines[j]).group(6) or '') for j in b if j > i)
+            if init and not arr and name not in idents(later):
                 new = list(lines)
                 new[i] = f'{ind}{typ}{name};'
                 new.insert(after, f'{ind}{name} = {init};')
