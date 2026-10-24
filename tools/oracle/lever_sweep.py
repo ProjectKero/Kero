@@ -382,6 +382,7 @@ def main():
     ap.add_argument('func')
     ap.add_argument('--rounds', type=int, default=5, help='beam rounds after the first')
     ap.add_argument('--keep', type=int, default=8, help='best new candidates carried into each round')
+    ap.add_argument('--per-kind', type=int, default=2, help='also carry the best N of each lever kind')
     ap.add_argument('--workers', type=int, default=max(1, min(16, (os.cpu_count() or 2) - 2)))
     ap.add_argument('--out')
     ap.add_argument('--source', help='start from this copy of the unit source instead of the file in src/')
@@ -429,6 +430,14 @@ def main():
         # took several steps whose middle scored worse (AwardRandomBonus: 20 -> 37 -> 0).
         newest = [(s, p, f) for s, p, f in ranked if len(p) == rnd + 2]
         frontier = [(p, f) for s, p, f in newest[:args.keep]]
+        # ...and the best two of each lever kind, so a structural step (pair, load,
+        # helper) whose first move scores badly still gets its follow-up moves.
+        per_kind = {}
+        for s_, p, f in newest:
+            kind = p[-1].split(':')[0]
+            if per_kind.get(kind, 0) < args.per_kind and (p, f) not in frontier:
+                per_kind[kind] = per_kind.get(kind, 0) + 1
+                frontier.append((p, f))
         if best == 0 or not frontier:
             break
     pool.close()
