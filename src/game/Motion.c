@@ -731,7 +731,11 @@ static inline s32 MotionTick(MotionNodeState *state) {
  * NonMatching: register numbering in kind 0's rotation clamp, kind 3's
  * tick test and kinds 8 and 30, and the frame matrices of kinds 9 and 11,
  * which share one helper where retail has two copies. Its jump table is
- * this unit's own .data.
+ * this unit's own .data. The oracle's register trace finds every GPR right;
+ * the wrong FPRs are in the StepMotionProgress copies of kinds 5 and 6,
+ * whose fabsf and duration temporaries retail numbers copy by copy, where
+ * this build numbers both duration CSE temporaries first. A duration local
+ * in the helper breaks its three matching users.
  */
 s32 UpdateMotionNode(Scene *scene, Actor *node) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;

@@ -559,8 +559,9 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
  * the tail starts a new block. The mwcc-tools oracle compiled with other
  * cut limits matches retail byte for byte when the last UnpackColor4fK
  * starts the new block (limits 36-40, 60, 87-90) or when nothing is cut
- * (none, 120). So retail's source has about 10 more raw instructions before
- * that call, or about 13 fewer through `state`, in code that optimizes to
+ * (none, 120). So retail's source has 11 or 12 more raw instructions before
+ * `packed5` (which starts at raw 88, the last call at 90), or about 13 fewer
+ * through `state`, in code that optimizes to
  * the same output. Inline wrappers do not change the count (inlining comes
  * first); moving the vertexArray/state stores earlier and reading the
  * spreads from `params` make it worse.

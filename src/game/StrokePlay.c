@@ -2007,7 +2007,8 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * gain: the loop as a for with the step in its header, the counter bumped
  * at the end of the body or in the condition, indexing parts from 1, a
  * PlayerState pointer for the player, the helper declared inline, and `i`
- * declared first.
+ * declared first. The oracle's renumbering search finds no numbering that
+ * gives retail's registers: the allocation graph itself differs.
  */
 s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
     PlayerState *rec = &levelData->playerStates[levelData->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */

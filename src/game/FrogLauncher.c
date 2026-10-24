@@ -78,7 +78,11 @@ static inline Actor *AllocTextureMotion(Actor *parent) {
  * also changes that read. The last scan reuses `j`, which put its counter and
  * shape in retail's registers. Tried without gain: declaration-order searches,
  * other loop-counter assignments, a block-scoped `texture`, split shape/prim
- * locals.
+ * locals. The oracle's renumbering search: an inline getter for trailExtra
+ * (its value then lives in the getter's return temporary) and `i` declared
+ * before `j` put those two where retail has them, but `texture`, live from
+ * entry because of the unset read, would have to be numbered among the
+ * compiler's temporaries, which no declaration does.
  */
 Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     u16 texture;
