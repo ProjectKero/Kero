@@ -1230,6 +1230,18 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   temporary into x's uses, so the value is numbered among the `@`
   temporaries, not the named locals. Use it when `trace.search` wants a
   named local numbered after temporaries (InitFrogLauncher's trailExtra).
+- **Colouring order follows vreg index.** Select colours the higher index
+  first, and named locals are numbered in reverse declaration order, below
+  every temporary. When `trace.search` wants a local numbered after some
+  load temporaries (so it takes r0 and they take r3), name those loads as
+  locals declared last (`u16 shortA = p->shortA;` before the compare); they
+  now number below it. One reused local doesn't work: its webs are
+  renumbered above the others.
+- **A constant stored to a scalarized array becomes a copy.** Small local
+  arrays with constant indices are promoted to registers numbered as
+  temporaries, and a second `arr[k] = 0` reads the first's zero (`mr`),
+  where two scalar locals each get `li` (AwardRandomBonus: retail's
+  `mr r5,r4` for two running bests was `s32 bestShort[2]`).
 
 - **A `fmr` copy retail keeps is CSE output.** `distSq = edgeLenSq;` is
   copy-propagated away; `distSq = LengthSqXZ(same args);` evaluated a second
