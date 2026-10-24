@@ -245,15 +245,18 @@ inline struct Actor *LevelItemIcon(LevelData *level)
  * level's two actors their flag (0x40 cleared), lets go of it, runs the
  * creature's event 9 and plays another sound. Returns 0.
  *
- * The `pair` array and the LevelItemIcon call (the level's item icon actor)
- * reproduce the retail object byte for byte.
+ * The `pair` struct (item icon and player) and the LevelItemIcon call (the
+ * level's item icon actor) reproduce the retail object byte for byte.
  */
 static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state)
 {
   Actor *child = state->rider;
   RenderSlotExtraData *ownerExtra = state->owner->extraData;
   Actor *owner;
-  Actor *pair[2]; /* [0] = level->itemIcon, [1] = level->player */
+  struct {
+    Actor *itemIcon;
+    Actor *player;
+  } pair;
   MotionSweep *part;
   LevelData *level;
   ownerExtra->flags |= 0x40000000;
@@ -279,15 +282,15 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     child->rot[1] = state->owner->rot[1];
     child->rot[2] = state->owner->rot[2];
     level = g_levelData;
-    pair[1] = level->player;
-    pair[0] = LevelItemIcon(level);
-    if (pair[1] != 0)
+    pair.player = level->player;
+    pair.itemIcon = LevelItemIcon(level);
+    if (pair.player != 0)
     {
-      pair[1]->flags &= ~0x00000040;
+      pair.player->flags &= ~0x00000040;
     }
     if (level->activeItem != (-1))
     {
-      pair[0]->flags &= ~0x00000040;
+      pair.itemIcon->flags &= ~0x00000040;
     }
     ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
     state->rider = 0;

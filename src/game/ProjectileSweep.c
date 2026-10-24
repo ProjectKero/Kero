@@ -993,7 +993,10 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
     AlignedMtx44 nodeToWorld;
     Vec hit;
     ShapeRecord *shape;
-    f32 zRange[2]; /* the corners' lowest and highest z */
+    struct {
+        f32 low;
+        f32 high;
+    } zRange; /* the corners' lowest and highest z */
     f32 lowest;
     f32 highest;
     s32 first;
@@ -1004,20 +1007,20 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
     BuildNodeLocalToWorldMtx(nodeToWorld.m, node);
     ConcatMtx44(mtx.m, nodeToWorld.m, query->toLocal);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, mtx.m);
-    zRange[0] = corners[0].z;
-    zRange[1] = zRange[0];
+    zRange.low = corners[0].z;
+    zRange.high = zRange.low;
     lowest = 3.4028235e+38f;
     highest = -3.4028235e+38f;
     for (i = 1; i < 8; i++) {
-        if (zRange[0] > corners[i].z) {
-            zRange[0] = corners[i].z;
+        if (zRange.low > corners[i].z) {
+            zRange.low = corners[i].z;
         }
-        if (zRange[1] < corners[i].z) {
-            zRange[1] = corners[i].z;
+        if (zRange.high < corners[i].z) {
+            zRange.high = corners[i].z;
         }
     }
-    first = PathIndexBefore(query, path, count, zRange[0]);
-    last = PathIndexAfter(query, path, count, zRange[1]);
+    first = PathIndexBefore(query, path, count, zRange.low);
+    last = PathIndexAfter(query, path, count, zRange.high);
     if (first == last) {
         return 0;
     }

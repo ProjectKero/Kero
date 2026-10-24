@@ -637,7 +637,10 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
     f32 t;
     s32 wrapped;
     Vec delta;
-    Vec *ends[2];
+    struct {
+        Vec *prev;
+        Vec *basis;
+    } ends;
 
     wrapped = 0;
     ctx->time += (0, scene->frameDt);
@@ -655,16 +658,16 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
         ctx->carrier->pos.x = spline->x;
         ctx->carrier->pos.y = spline->y;
         ctx->carrier->pos.z = spline->z;
-        ends[1] = ctx->carrier->rot;
-        ends[0] = &ctx->prevPos;
-        SubVec(&delta, spline, ends[0]);
+        ends.basis = ctx->carrier->rot;
+        ends.prev = &ctx->prevPos;
+        SubVec(&delta, spline, ends.prev);
         if (!(ComputeDistance3D(&delta.x) < 1e-07f)) {
-            SubVec(&ends[1][2], spline, ends[0]);
-            NormalizeVec3(&ends[1][2]);
-            CrossVec(&g_unitAxes[1], &ends[1][2], &ends[1][0]);
-            NormalizeVec3(&ends[1][0]);
-            CrossVec(&ends[1][2], &ends[1][0], &ends[1][1]);
-            NormalizeVec3(&ends[1][1]);
+            SubVec(&ends.basis[2], spline, ends.prev);
+            NormalizeVec3(&ends.basis[2]);
+            CrossVec(&g_unitAxes[1], &ends.basis[2], &ends.basis[0]);
+            NormalizeVec3(&ends.basis[0]);
+            CrossVec(&ends.basis[2], &ends.basis[0], &ends.basis[1]);
+            NormalizeVec3(&ends.basis[1]);
         }
     }
 }

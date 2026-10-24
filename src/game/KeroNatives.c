@@ -2273,15 +2273,18 @@ void OpPlaceFollowViewEye(KeroFiber *record, void *stack) {
  */
 void OpStartCameraTransition(KeroFiber *record, void *stack) {
     f32 *listF = (f32 *) stack;
-    Vec points[2];
+    struct {
+        Vec eye;
+        Vec target;
+    } points;
 
-    points[0].x = listF[-6];
-    points[0].y = listF[-5];
-    points[0].z = listF[-4];
-    points[1].x = listF[-3];
-    points[1].y = listF[-2];
-    points[1].z = listF[-1];
-    StartSceneViewTransition(g_scene->activeView, listF[-7], &points[0], &points[1]);
+    points.eye.x = listF[-6];
+    points.eye.y = listF[-5];
+    points.eye.z = listF[-4];
+    points.target.x = listF[-3];
+    points.target.y = listF[-2];
+    points.target.z = listF[-1];
+    StartSceneViewTransition(g_scene->activeView, listF[-7], &points.eye, &points.target);
 }
 
 /**

@@ -1573,15 +1573,18 @@ s32 FindBestTimePlayer(void) {
  * reversed decimal digits into the results screen's bonusDigits. Returns
  * (leader << 16) + category, or 0 when no category has a leader.
  *
- * The first two short stats' running bests are a two-element array and
- * each short is read into its own local first: as an array, the second best
+ * The first two short stats' running bests are a two-field struct and
+ * each short is read into its own local first: as a struct, the second best
  * starts as a copy of the first's zero (retail's `mr`), and the named
  * shorts, declared last, are coloured after `bestShortC`, which leaves it
  * r0 and the loaded shorts r3.
  */
 s32 AwardRandomBonus(void) {
     s32 leader[5];
-    s32 bestShort[2];
+    struct {
+        s32 a;
+        s32 b;
+    } bestShort;
     f32 bestA;
     f32 bestB;
     u8 count;
@@ -1598,8 +1601,8 @@ s32 AwardRandomBonus(void) {
     u16 shortC;
 
     bestA = bestB = 0.0f;
-    bestShort[1] = 0;
-    bestShort[0] = 0;
+    bestShort.b = 0;
+    bestShort.a = 0;
     bestShortC = 0;
     leader[4] = -1;
     leader[3] = -1;
@@ -1619,15 +1622,15 @@ s32 AwardRandomBonus(void) {
             found |= 2;
         }
         shortA = g_levelTransitionParams.players[i].shortA;
-        if (bestShort[0] < shortA) {
+        if (bestShort.a < shortA) {
             leader[2] = i;
-            bestShort[0] = shortA;
+            bestShort.a = shortA;
             found |= 4;
         }
         shortB = g_levelTransitionParams.players[i].shortB;
-        if (bestShort[1] < shortB) {
+        if (bestShort.b < shortB) {
             leader[3] = i;
-            bestShort[1] = shortB;
+            bestShort.b = shortB;
             found |= 8;
         }
         shortC = g_levelTransitionParams.players[i].shortC;
