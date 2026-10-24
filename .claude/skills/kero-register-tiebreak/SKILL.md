@@ -246,8 +246,9 @@ value-numbering and stage views need gc2 probes, so they don't work on
   cut. InitVsSetupState matched only at 107-108; chaining eight
   `current = target = 640.0f` pairs (one `lfs` fewer each) moved the cut
   and matched it. A chained assignment is the usual way to drop raw
-  instructions in a run of constant stores. Open: BuildRibbonPool. (An
-  earlier sweep tried only 45-100 and `none`.)
+  instructions in a run of constant stores. Open: BuildRibbonPool. A sweep
+  of all 137 unmatched functions of 300+ bytes over limits 92-112 found no
+  other case (2026-10-24), so reach for this only when the symptom fits.
 - **The oracle wants a named local numbered with the temporaries, or a
   temporary next to a named local.** Named locals number in reverse
   declaration order (inner scopes lower), then inline locals and
