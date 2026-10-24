@@ -141,7 +141,7 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 98.81% (fuzzy) 74 (objcmp) 74 (rawdiff)
+ * @note Match: 98.87% (fuzzy) 72 (objcmp) 72 (rawdiff)
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
@@ -156,6 +156,9 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  * player is shot out at a random speed and yaw (its launch direction is set,
  * ResetWalkerForLaunch) and event 2 runs. 4: rests 1.0f seconds. 5:
  * plays the fourth log, puts the actor back at its home and goes to 0.
+ *
+ * State 0's ground-plane delta to the player is a Vec (two scalars number
+ * its floating-point registers differently).
  *
  * NonMatching: retail keeps a second copy of the actor pointer (r28),
  * hoisted out of the loop, and branches straight out of state 0 where this
@@ -179,10 +182,11 @@ void TickChomp(Scene *scene, Actor *actor) {
             }
             player = g_levelData->player;
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-                f32 dx = actor->pos.x - player->pos.x;
-                f32 dz = actor->pos.z - player->pos.z;
+                Vec delta;
 
-                if (dz * dz + dx * dx <= g_chompGrabRadius * g_chompGrabRadius
+                delta.x = actor->pos.x - player->pos.x;
+                delta.z = actor->pos.z - player->pos.z;
+                if (delta.z * delta.z + delta.x * delta.x <= g_chompGrabRadius * g_chompGrabRadius
                     && player->pos.y < 1.4f + (2.0f + extra->home.y)
                     && !(((CarriedExtraData *) player->extraData)->flags & 0x80)) {
                     s32 i;
