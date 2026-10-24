@@ -1567,7 +1567,7 @@ s32 FindBestTimePlayer(void) {
 /**
  * @note Address: 0x8006F794
  * @note Size: 0x26C
- * @note Match: 95.19% (fuzzy) 20 (objcmp) 20 (rawdiff)
+ * @note Match: 100%
  *
  * Awards a random bonus. Finds the player leading each of the five
  * per-player stats (two floats and three shorts, strictly greater than the
@@ -1577,30 +1577,34 @@ s32 FindBestTimePlayer(void) {
  * reversed decimal digits into the results screen's bonusDigits. Returns
  * (leader << 16) + category, or 0 when no category has a leader.
  *
- * NonMatching: the first loop's counters and running bests take different
- * volatile registers than retail's; retail keeps `bestC` as a copy of
- * `bestD`'s zero (mr) where this build loads 0 into each, whichever way
- * the zeroing is chained.
+ * The first two short stats' running bests are a two-element array and
+ * each short is read into its own local first: as an array, the second best
+ * starts as a copy of the first's zero (retail's `mr`), and the named
+ * shorts, declared last, are coloured after `bestShortC`, which leaves it
+ * r0 and the loaded shorts r3.
  */
 s32 AwardRandomBonus(void) {
     s32 leader[5];
+    s32 bestShort[2];
     f32 bestA;
     f32 bestB;
-    s32 bestC;
-    s32 bestD;
     u8 count;
     s32 i;
     s32 found;
-    s32 bestE;
+    s32 bestShortC;
     s32 j;
     s32 category;
     s32 winner;
     u8 *digit;
     s32 value;
+    u16 shortA;
+    u16 shortB;
+    u16 shortC;
 
     bestA = bestB = 0.0f;
-    bestC = bestD = 0;
-    bestE = 0;
+    bestShort[1] = 0;
+    bestShort[0] = 0;
+    bestShortC = 0;
     leader[4] = -1;
     leader[3] = -1;
     leader[2] = -1;
@@ -1618,19 +1622,22 @@ s32 AwardRandomBonus(void) {
             leader[1] = i;
             found |= 2;
         }
-        if (bestC < g_levelTransitionParams.players[i].shortA) {
+        shortA = g_levelTransitionParams.players[i].shortA;
+        if (bestShort[0] < shortA) {
             leader[2] = i;
-            bestC = g_levelTransitionParams.players[i].shortA;
+            bestShort[0] = shortA;
             found |= 4;
         }
-        if (bestD < g_levelTransitionParams.players[i].shortB) {
+        shortB = g_levelTransitionParams.players[i].shortB;
+        if (bestShort[1] < shortB) {
             leader[3] = i;
-            bestD = g_levelTransitionParams.players[i].shortB;
+            bestShort[1] = shortB;
             found |= 8;
         }
-        if (bestE < g_levelTransitionParams.players[i].shortC) {
+        shortC = g_levelTransitionParams.players[i].shortC;
+        if (bestShortC < shortC) {
             leader[4] = i;
-            bestE = g_levelTransitionParams.players[i].shortC;
+            bestShortC = shortC;
             found |= 0x10;
         }
     }
