@@ -196,6 +196,7 @@ one run scores dozens of spellings.
 | `batch.py [MIN%] [ITER]` | The same for every function above MIN% at once (adds `trace.force`: "EXACT" there means reordering alone suffices). Reports go to `build/oracle/batch/`. |
 | `block.py UNIT FUNC V.py BLOCK` | One block's schedule before and after allocation, with the scheduler's reason for every pick ("a tie: the pick comes first in the block", "must issue by this cycle"). |
 | `dump.py UNIT FUNC V.py NAME "{views}"` | Any view: `{'schedule': True}` (all blocks plus the allocator's report per vreg), `{'cse': True}` (CSE temporaries, and whether each is assigned in place or where its uses meet), `{'ir': 'LINE'}` / `'all'` (linear IR per CSE pass, plus which propagations removed a local). |
+| `cutlim.py UNIT FUNC [LIMIT ...]` | Whether the residual is where code generation cut a basic block: compiles the current source with other cut limits (default 100; `none` never cuts) and rawdiffs each. |
 | `equiv.py WORKTREE V.py NAME SRC FUNC` | The real build of one variant in a scratch worktree: rawdiff and asm_equiv against retail. Run it on the winner before landing. |
 
 `UNIT` is report.json's name (`main/game/Octree`). 1.3.2 runs as a
@@ -226,6 +227,16 @@ value-numbering and stage views need gc2 probes, so they don't work on
   names each vreg's defining line, so you can see which variable's `li 0`
   a use reads, and which variable a loop induction's start copies
   (ApplyDrawItemList).
+- **Instructions that retail schedules across a point where ours stops**
+  (a tail moved above a run of stores, a constant load hoisted into the
+  previous statement's asm): `cutlim.py`. Code generation starts a new
+  block at a statement once the block holds more than 100 raw
+  instructions, and the scheduler never crosses blocks. If another limit
+  is IDENTICAL, retail cut elsewhere: `dump.py` with `{'blocks': True}`
+  (add `'pcode': True` for the raw list) shows where ours cuts, and the
+  fix is raw instructions added or removed before that point, in code that
+  optimizes to the same output. Inline wrappers do not change the count:
+  inlining comes first. Example: BuildRibbonPool (still open).
 - **Any brute-forced pragma or "Artificial" helper:** remove it under the
   oracle, then diff. The difference it covered is usually one value with
   a natural respelling.
