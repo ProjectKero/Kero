@@ -397,7 +397,7 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
 /**
  * @note Address: 0x80138B30
  * @note Size: 0x430
- * @note Match: 95.72% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 95.77% (fuzzy) 28 (objcmp) 28 (rawdiff)
  *
  * Fills in the tangents of a rotation spline key, Kochanek-Bartels style but on
  * quaternions. The logs of the rotation from the key to its previous and to its
@@ -409,9 +409,12 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
  * Each mix goes through QuatExp and is multiplied onto the key's rotation to
  * make `tangentOut` and `tangentIn`.
  *
- * NonMatching: float register numbering in the weights (retail divides
- * straight into prevScale's register), and retail copies `to` from `next` with
- * all four words loaded before any is stored.
+ * NonMatching: float register numbering in the weights, and retail copies
+ * `to` from `next` with all four words loaded before any is stored (its
+ * scheduler treats the stores to `to` and the loads from `next` as
+ * independent; ours waits, because `to` escapes to QuatMultiply). The two
+ * scales are the divisions themselves, then adjusted: retail divides
+ * straight into their registers.
  */
 void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSplineKey *next) {
     AlignedQuaternion prevLog;
@@ -469,14 +472,15 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
     if (prev != NULL && next != NULL) {
         f32 continuityAbs = fabsf(key->continuity);
         f32 span = 0.5f * (next->frame - prev->frame);
-        f32 before = (key->frame - prev->frame) / span;
-        f32 after = (next->frame - key->frame) / span;
+        f32 beforeAdjust;
+        f32 afterAdjust;
 
-        f32 beforeAdjust = -(continuityAbs * before - continuityAbs);
-        f32 afterAdjust = -(continuityAbs * after - continuityAbs);
-
-        prevScale = before + beforeAdjust;
-        nextScale = after + afterAdjust;
+        prevScale = (key->frame - prev->frame) / span;
+        nextScale = (next->frame - key->frame) / span;
+        beforeAdjust = -(continuityAbs * prevScale - continuityAbs);
+        afterAdjust = -(continuityAbs * nextScale - continuityAbs);
+        prevScale += beforeAdjust;
+        nextScale += afterAdjust;
     }
     {
         f32 halfTension = 0.5f * (1.0f - key->tension);
