@@ -373,10 +373,22 @@ void ExitBottleCapState(void) {
     FREE(g_bottleCapState);
 }
 
+/* The shelf icon of every unlocked cap. */
+static inline void DrawUnlockedBottleCapIcons(BottleCapGallery *ctx) {
+    s32 i;
+    BottleCapSlot *slot;
+
+    for (i = 0, slot = ctx->slots; i < 0x32; i++, slot++) {
+        if (slot->unlocked != 0) {
+            DrawQuad(&g_bottleCapGalleryShelfRects[1 + i], 1);
+        }
+    }
+}
+
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
- * @note Match: 99.62% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
+ * @note Match: 99.62% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
  *
  * Draws the Bottle Cap gallery's background and chrome, once per frame from
  * UpdateBottleCapGallery:
@@ -395,8 +407,6 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     f32 easedAngle;
     u32 highlightColor;
     u8 highlightByte;
-    s32 i;
-    BottleCapSlot *slot;
     SaveSlotData *save;
     s32 focusedId;
 
@@ -421,11 +431,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
 
     if (ctx->unlockedCount != 0) {
         SetTexturedQuadState(1);
-        for (i = 0, slot = ctx->slots; i < 0x32; i++, slot++) {
-            if (slot->unlocked != 0) {
-                DrawQuad(&g_bottleCapGalleryShelfRects[1 + i], 1);
-            }
-        }
+        DrawUnlockedBottleCapIcons(ctx);
     }
 
     focusedId = ctx->selected;
