@@ -404,6 +404,17 @@ static inline Actor *PassActor(Actor *a) {
     return a;
 }
 
+/* Starts the ghost's hop to its partner (state 2): the partner is hidden,
+ * the ghost's own effect fades out and the partner's fades in. */
+static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
+    extra->state = 2;
+    extra->partner->flags |= 4;
+    StartFadeMotion((Actor *) extra->effectA, 2, OnBubbleGhostEffectFaded);
+    StartFadeMotion((Actor *) extra->effectB, 1, NULL);
+    extra->flags &= ~4;
+    extra->partner->flags |= 0x40;
+}
+
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
@@ -460,12 +471,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         }
         if (extra->timer >= g_timedEventLogSet.vec.y) {
             extra->timer = 0.0f;
-            extra->state = 2;
-            extra->partner->flags |= 4;
-            StartFadeMotion((Actor *) extra->effectA, 2, OnBubbleGhostEffectFaded);
-            StartFadeMotion((Actor *) extra->effectB, 1, NULL);
-            extra->flags &= ~4;
-            extra->partner->flags |= 0x40;
+            StartBubbleGhostHop(extra);
             return;
         }
         break;
@@ -548,12 +554,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         actor->flags &= ~ACTOR_FLAG_HIDDEN;
         extra->partner->flags |= 0x40;
         if ((extra->flags & 8) && (MTRandomSmall() & 2)) {
-            extra->state = 2;
-            extra->partner->flags |= 4;
-            StartFadeMotion((Actor *) extra->effectA, 2, OnBubbleGhostEffectFaded);
-            StartFadeMotion((Actor *) extra->effectB, 1, NULL);
-            extra->flags &= ~4;
-            extra->partner->flags |= 0x40;
+            StartBubbleGhostHop(extra);
             extra->flags &= ~8;
         }
         break;
