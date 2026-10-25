@@ -574,7 +574,7 @@ static inline s32 IsPlayerNearBlizzard(Actor *player, Actor *actor, f32 groundY,
 /**
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
- * @note Match: 97.01% (fuzzy) 70 (objcmp) 70 (rawdiff) equivalent
+ * @note Match: 97.61% (fuzzy) 70 (objcmp) 70 (rawdiff) equivalent
  *
  * State 0 of the Blizzard Monster: waits for the player (in one of its
  * states 9-29) to come within a cone that widens with the player's height

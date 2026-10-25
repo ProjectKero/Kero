@@ -947,7 +947,7 @@ static inline void BuildSlotFaceLists(OctreeNode *node, OctreeRoot *root, s32 *f
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 99.21% (fuzzy) 83 (objcmp) 83 (rawdiff) equivalent
+ * @note Match: 99.31% (fuzzy) 83 (objcmp) 83 (rawdiff) equivalent
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
