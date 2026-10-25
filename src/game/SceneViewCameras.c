@@ -744,6 +744,23 @@ void PlaceFollowViewEye(SceneView *view, f32 yaw, f32 pitch, f32 distance) {
     }
 }
 
+/* Follows `target`, `height` above it. */
+static inline void SetFollowTarget(SceneView *view, Actor *target, f32 height) {
+    view->followTarget = target;
+    view->targetOffset.x = 0.0f;
+    view->targetOffset.y = height;
+    view->targetOffset.z = 0.0f;
+}
+
+/* Follows `target`, `height` above it, the look target starting there. */
+static inline void StartFollowLook(SceneView *view, Actor *target, f32 height) {
+    SetFollowTarget(view, target, height);
+    AddVec(&view->lookTarget, &target->pos, &view->targetOffset);
+    view->lookTargetStart.x = view->lookTarget.x;
+    view->lookTargetStart.y = view->lookTarget.y;
+    view->lookTargetStart.z = view->lookTarget.z;
+}
+
 /**
  * @note Address: 0x800BCF70
  * @note Size: 0x60C
@@ -775,14 +792,7 @@ void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 sh
     if (shot == -1) {
         shot = (MTRandomSmall() & 7) + 1;
     }
-    view->followTarget = target;
-    view->targetOffset.x = 0.0f;
-    view->targetOffset.y = 0.0f;
-    view->targetOffset.z = 0.0f;
-    AddVec(&view->lookTarget, &target->pos, &view->targetOffset);
-    view->lookTargetStart.x = view->lookTarget.x;
-    view->lookTargetStart.y = view->lookTarget.y;
-    view->lookTargetStart.z = view->lookTarget.z;
+    StartFollowLook(view, target, 0.0f);
     view->shot = shot;
     switch (shot) {
     case 0:
@@ -885,14 +895,7 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
     Vec heading;
     f32 dist; /* first the heading's height along up, then the ground height under the eye */
 
-    view->followTarget = target;
-    view->targetOffset.x = 0.0f;
-    view->targetOffset.y = 0.0f;
-    view->targetOffset.z = 0.0f;
-    AddVec(&view->lookTarget, &target->pos, &view->targetOffset);
-    view->lookTargetStart.x = view->lookTarget.x;
-    view->lookTargetStart.y = view->lookTarget.y;
-    view->lookTargetStart.z = view->lookTarget.z;
+    StartFollowLook(view, target, 0.0f);
     view->status = 9;
 
     if (GetSweepPathApexPoint(target, &heading) == 0
@@ -938,23 +941,9 @@ void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {
     view->springStiffness = 2.5f;
     view->springDamping = 0.5f;
     if (!atTarget) {
-        view->followTarget = target;
-        view->targetOffset.x = 0.0f;
-        view->targetOffset.y = 0.2f;
-        view->targetOffset.z = 0.0f;
-        AddVec(&view->lookTarget, &target->pos, &view->targetOffset);
-        view->lookTargetStart.x = view->lookTarget.x;
-        view->lookTargetStart.y = view->lookTarget.y;
-        view->lookTargetStart.z = view->lookTarget.z;
+        StartFollowLook(view, target, 0.2f);
     } else {
-        view->followTarget = target;
-        view->targetOffset.x = 0.0f;
-        view->targetOffset.y = 0.0f;
-        view->targetOffset.z = 0.0f;
-        AddVec(&view->lookTarget, &target->pos, &view->targetOffset);
-        view->lookTargetStart.x = view->lookTarget.x;
-        view->lookTargetStart.y = view->lookTarget.y;
-        view->lookTargetStart.z = view->lookTarget.z;
+        StartFollowLook(view, target, 0.0f);
     }
     view->status = 1;
     view->lookTargetStart = view->lookTarget;
@@ -974,10 +963,7 @@ void StartSceneViewCloseOrbit(SceneView *view, Actor *target) {
     view->goalPitch = -0.5235988f;
     view->springStiffness = 2.5f;
     view->springDamping = 0.5f;
-    view->followTarget = target;
-    view->targetOffset.x = 0.0f;
-    view->targetOffset.y = 0.5f;
-    view->targetOffset.z = 0.0f;
+    SetFollowTarget(view, target, 0.5f);
     view->status = 0x11;
 }
 
