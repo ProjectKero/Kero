@@ -1253,6 +1253,16 @@ s32 RunKeroVM(void *owner) {
     return activeCount;
 }
 
+/* Clears a fiber's result, frame and stack pointers and its block and wait
+ * flags. */
+static inline void ResetKeroFiberState(KeroFiber *record) {
+    record->result = 0;
+    record->fp = 0;
+    record->sp = 0;
+    record->blockFlags = 0;
+    record->waitFlags = 0;
+}
+
 /**
  * @note Address: 0x80134D70
  * @note Size: 0x100
@@ -1268,11 +1278,7 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *eventArg0, s32 ev
 
     for (i = 0; i < owner->fiberCount; i++, record++) {
         if (record->code == NULL) {
-            record->result = 0;
-            record->fp = 0;
-            record->sp = 0;
-            record->blockFlags = 0;
-            record->waitFlags = 0;
+            ResetKeroFiberState(record);
             record->pc = owner->entryOffsets[eventIndex];
             record->code = owner->codes;
 
@@ -1313,11 +1319,7 @@ s32 StartKeroFiberAt(void *owner, s32 pc, void *fiberArg0, void *fiberArg1) {
 
     for (i = 0; i < mgr->fiberCount; i++, record++) {
         if (record->code == NULL) {
-            record->result = 0;
-            record->fp = 0;
-            record->sp = 0;
-            record->blockFlags = 0;
-            record->waitFlags = 0;
+            ResetKeroFiberState(record);
             record->pc = pc;
             record->code = mgr->codes;
 
