@@ -328,10 +328,27 @@ static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
     return FALSE;
 }
 
+/* The height FindFirstGroundHit found under `probe` (0 when none). */
+static inline f32 GroundHitHeight(GroundProbe *probe) {
+    s32 hit = FindFirstGroundHit(probe);
+
+    if (hit != 0) {
+        switch (hit) {
+        case 1:
+            return probe->floorY;
+        case 2:
+            return probe->ceilY;
+        case 3:
+            return probe->ceilY;
+        }
+    }
+    return 0.0f;
+}
+
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 97.72% (fuzzy) 176 (objcmp) 176 (rawdiff)
+ * @note Match: 98.26% (fuzzy) 696 (objcmp) 696 (rawdiff)
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -348,12 +365,12 @@ static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
  * (5 and 7, with the player turning to face where the creature faces).
  *
  * NonMatching: register numbering and the order of the paired-single loads.
- * Also the ground-hit switch: retail tests 0 first (to the shared
- * zero-height body) and then searches 1..3; ours pivots on 2. Without
- * case 0 the 1..3 tree is retail's, but no spelling with 0 found gets the
- * leading test: case 0 merged with default (first or last), case orders,
- * an if on 0 before the switch, y = 0 before the switch. And retail loads
- * the body pointer into r4 and copies it to r29 after two other loads.
+ * The ground-hit switch is GroundHitHeight's: a test of 0 first, then the
+ * 1..3 tree, both missing it sharing one `return 0.0f`, as in retail. Retail
+ * loads the body pointer into r4 and copies it to r29 after two other
+ * loads, so the code before the probe call is one instruction longer there;
+ * that shift runs to the end of the function, which is why the raw count
+ * is high while the fuzzy match is up.
  *
  * Stack slots: state 0's reach test is an inline helper (IsPlayerAtMouth)
  * and states 1 and 4 declare `heading` before `dir`, as retail's slots
@@ -381,23 +398,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         probe.pos.x = owner->pos.x;
         probe.pos.y = owner->pos.y;
         probe.pos.z = owner->pos.z;
-        switch (FindFirstGroundHit(&probe)) {
-        case 0:
-            y = 0.0f;
-            break;
-        case 1:
-            y = probe.floorY;
-            break;
-        case 2:
-            y = probe.ceilY;
-            break;
-        case 3:
-            y = probe.ceilY;
-            break;
-        default:
-            y = 0.0f;
-            break;
-        }
+        y = GroundHitHeight(&probe);
         state->home.y = y;
         state->target.y = y;
         state->groundY = y;
