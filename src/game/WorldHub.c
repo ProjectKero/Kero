@@ -882,6 +882,20 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
 }
 
+/* Opens help popup `topic` with the menus' pad repeat, moving to step 1. */
+static inline void OpenHubHelpPopup(WorldHubState *state, s32 topic) {
+    state->activePopupWidget = SetupHelpPopupWidget(topic, 0, GetResourceSlot(9));
+    ConfigurePadRepeatState(1, 0xF, 0xA, 5);
+    state->phaseStep = 1;
+}
+
+/* Closes the open popup and clears pad slot 1's flags. */
+static inline void CloseHubPopup(WorldHubState *state) {
+    ReleasePadTriggerPopupRecord(state->activePopupWidget);
+    state->activePopupWidget = NULL;
+    ClearPadSlotFlags(1);
+}
+
 /**
  * @note Address: 0x800463D4
  * @note Size: 0x114
@@ -900,17 +914,13 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     SceneView *view = g_scene->activeView;
 
     if (state->phaseStep == 0) {
-        state->activePopupWidget = SetupHelpPopupWidget(7, 0, GetResourceSlot(9));
-        ConfigurePadRepeatState(1, 0xF, 0xA, 5);
-        state->phaseStep = 1;
+        OpenHubHelpPopup(state, 7);
     }
 
     SteerActorWithStick(state->models[0], 0, 0, view);
 
     if (GetPadTriggerPopupResult(state->activePopupWidget, &result) != 0) {
-        ReleasePadTriggerPopupRecord(state->activePopupWidget);
-        state->activePopupWidget = NULL;
-        ClearPadSlotFlags(1);
+        CloseHubPopup(state);
 
         switch (result) {
         default: {
@@ -964,17 +974,13 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     SceneView *view = g_scene->activeView;
 
     if (state->phaseStep == 0) {
-        state->activePopupWidget = SetupHelpPopupWidget(8, 0, GetResourceSlot(9));
-        ConfigurePadRepeatState(1, 0xF, 0xA, 5);
-        state->phaseStep = 1;
+        OpenHubHelpPopup(state, 8);
     }
 
     SteerActorWithStick(state->models[0], 0, 0, view);
 
     if (GetPadTriggerPopupResult(state->activePopupWidget, &result) != 0) {
-        ReleasePadTriggerPopupRecord(state->activePopupWidget);
-        state->activePopupWidget = NULL;
-        ClearPadSlotFlags(1);
+        CloseHubPopup(state);
 
         switch (result) {
         case 0: {
@@ -1035,9 +1041,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
 
     switch (state->phaseStep) {
     case 0:
-        state->activePopupWidget = SetupHelpPopupWidget(9, 0, GetResourceSlot(9));
-        ConfigurePadRepeatState(1, 0xF, 0xA, 5);
-        state->phaseStep = 1;
+        OpenHubHelpPopup(state, 9);
         break;
 
     case 1:
@@ -1623,6 +1627,14 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
 }
 
+/* Opens unlock notice `topic` (a help popup that stays open when
+ * answered) with the select sound. */
+static inline void OpenUnlockNotice(WorldHubState *state, s32 topic) {
+    state->activePopupWidget = SetupHelpPopupWidget(topic, 0, GetResourceSlot(9));
+    PlayUISound(0x182);
+    state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;
+}
+
 /**
  * @note Address: 0x80044B74
  * @note Size: 0x3C8
@@ -1652,9 +1664,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
         break;
     case 1:
         if (state->activePopupWidget == NULL) {
-            state->activePopupWidget = SetupHelpPopupWidget(14, 0, GetResourceSlot(9));
-            PlayUISound(0x182);
-            state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;
+            OpenUnlockNotice(state, 14);
         } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
             if (result == 0) {
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
@@ -1673,9 +1683,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
         break;
     case 2:
         if (state->activePopupWidget == NULL) {
-            state->activePopupWidget = SetupHelpPopupWidget(15, 0, GetResourceSlot(9));
-            PlayUISound(0x182);
-            state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;
+            OpenUnlockNotice(state, 15);
         } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
             if (result == 0) {
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
@@ -1696,9 +1704,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
         break;
     case 3:
         if (state->activePopupWidget == NULL) {
-            state->activePopupWidget = SetupHelpPopupWidget(16, 0, GetResourceSlot(9));
-            PlayUISound(0x182);
-            state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;
+            OpenUnlockNotice(state, 16);
         } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
             if (result == 0) {
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
@@ -2174,9 +2180,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         }
     } else if (state->pauseMenuStep == 3) {
         if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
-            ReleasePadTriggerPopupRecord(state->activePopupWidget);
-            state->activePopupWidget = NULL;
-            ClearPadSlotFlags(1);
+            CloseHubPopup(state);
             if (result == 0) {
                 OnLevelMessageClosed(0);
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
