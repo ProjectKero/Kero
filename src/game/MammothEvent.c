@@ -104,7 +104,7 @@ static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target)
 /**
  * @note Address: 0x8004DB6C
  * @note Size: 0x5F0
- * @note Match: 99.32% (fuzzy) 31 (objcmp) 31 (rawdiff) equivalent
+ * @note Match: 99.43% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  *
  * A real 2-argument `(a, self)` state machine, dispatched on `actor`'s
  * own `extraData->0x1c` state byte (0-9). No-ops entirely if `extraData->0x1d`
@@ -285,9 +285,9 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             break;
         }
         case 9: {
-            Actor *owner = sub->source;
-            Actor *target = g_levelData->player;
             RenderSlotExtraData *ownerExtra;
+            Actor *target = g_levelData->player;
+            Actor *owner = sub->source;
 
             if (target != NULL) {
                 break;
