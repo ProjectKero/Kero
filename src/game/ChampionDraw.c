@@ -1342,14 +1342,20 @@ static inline void EnableAlphaBlend(void) {
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
 }
 
+/* Vertex format 0 as float positions and 2.14 fixed-point texture
+ * coordinates, sent directly. */
+static inline void SetPosTexVtxFormat(void) {
+    ClearVtxDesc(GX_VTXFMT0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+}
+
 /* Binds HUD texture `texture` for alpha-tested quads of positions and
  * texture coordinates. */
 static inline void BeginHudQuads(LevelData *level, s32 texture) {
     BindLevelTexture(level, texture);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     FlushChannelState();
 }
 
@@ -1584,9 +1590,7 @@ void DrawChampionOverlay(LevelData *level) {
 
             BindLevelTexture(level, GetModelKind(level->playerStates[level->activePlayer].frog) + 13);
             EnableAlphaBlend();
-            ClearVtxDesc(GX_VTXFMT0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+            SetPosTexVtxFormat();
             FlushChannelState();
             cell = level->playerStates[level->activePlayer].preset.color;
             DrawSlidingRect(g_frogPortraitRects, cell, slide);
@@ -1670,9 +1674,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
 
     EvaluateTextBannerCorners(((LevelData *) ctx)->banner, corners[0]);
     BindTexture(texture);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, (countA + countB) * 4);
     quad = corners[0];
@@ -1747,9 +1749,7 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
     src = &g_characterIconRects[GetModelKind(rec->parts[0])];
@@ -1833,9 +1833,7 @@ void DrawIndexedLevelBox(u32 index, s32 unused) {
     }
 
     BindTexture(GetResourceSlotBinding(8));
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     FlushChannelState();
 
     DrawFloatUvRectQuad(&g_levelBoxUvRects[index], 1.0f);
@@ -1899,9 +1897,7 @@ static void DrawChampionBlink(LevelData *level) {
     EnableAlphaBlend();
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     FlushChannelState();
     DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[0], 1.0f, 522.0f, 185.0f);
     DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[1], 1.0f, 522.0f, 185.0f);
@@ -1974,9 +1970,7 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     DisableTexCoordGen(0, 0, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
 
