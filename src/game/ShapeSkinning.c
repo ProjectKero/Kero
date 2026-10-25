@@ -188,8 +188,8 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
     register u16 *stream;
     register ShapeSkinVertex *src;
     register ShapeSkinVertex *dst;
-    register s32 i;
-    register ShapeSkinVertex *start;
+    s32 i;
+    ShapeSkinVertex *start;
     register f32 minXY;
     register f32 minZ;
     register f32 maxXY;
@@ -219,8 +219,8 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
     }
     dst = start;
     for (i = 0; i < prim->vertexCount; dst++, src++, i++) {
-        register s32 count = *stream++;
-        register s32 j;
+        s32 count = *stream++;
+        s32 j;
         register f32 posXY;
         register f32 posZ;
         register f32 nrmXY;
@@ -325,7 +325,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
 
 /* dst += (m * src) * w's quantized weight, the bone's share of an attach
  * point. */
-static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, register Vec *pos, register AttachInfluence *w) {
+static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, Vec *pos, register AttachInfluence *w) {
     register f32 *src = &pos->x;
     register f32 v;
     register f32 pXY;

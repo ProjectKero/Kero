@@ -1090,7 +1090,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
 
                     {
                         RenderSlotExtraData *animLink = anim->extraData;
-                        register f32 dist;
+                        f32 dist;
 
                         level->sweep.gravityScale = animLink->scale;
                         level->sweep.angle = -0.7853982f;

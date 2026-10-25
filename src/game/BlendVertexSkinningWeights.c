@@ -23,7 +23,7 @@
  */
 /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
-asm void BlendVertexSkinningWeights(register SkinnedMeshEntry *entry, register f32 *outBounds, register Vec *positions) {
+asm void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *positions) {
     // clang-format off
     nofralloc
     lhz        r0, 0x0(r3)

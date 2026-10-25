@@ -270,7 +270,7 @@ void ReleaseActorFromScene(Actor *actor) {
  * stores convert through GQR 6, which only psq_l/psq_st can do.
  */
 #ifdef __MWERKS__ // clang-format off
-void *BlendShapePrimitiveVertices(register void *dst, register ShapePrimitive *from, register ShapePrimitive *to,
+void *BlendShapePrimitiveVertices(void *dst, register ShapePrimitive *from, ShapePrimitive *to,
                                   register f32 t) {
     register PsPair minXY;
     register PsPair minZ;

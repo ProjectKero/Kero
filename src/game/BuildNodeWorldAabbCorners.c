@@ -39,7 +39,7 @@
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).
  */
-void BuildNodeWorldAabbCorners(register void *out, register void *node, register void *scratch) {
+void BuildNodeWorldAabbCorners(register void *out, register void *node, void *scratch) {
     Actor *n = (Actor *) node;
 
     BuildNodeLocalToWorldMtx(scratch, node);

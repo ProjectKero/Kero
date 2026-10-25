@@ -106,7 +106,7 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
  * address-contiguous right after this file's own function; confirmed 1 real
  * caller (game/ KeroNatives_8002C040.c's OpAddLaunchPadPart).
  */
-void AddLaunchPadPart(register Actor *actor, register Actor *part, register f32 offset) {
+void AddLaunchPadPart(Actor *actor, Actor *part, f32 offset) {
     LaunchPadExtraData *extraData = actor->extraData;
     s8 idx = extraData->partCount;
     BonusBubbleExtraData *bExtraData;
