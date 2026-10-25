@@ -260,6 +260,14 @@ static void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale);
 
 static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc);
 
+/* Vertex format 0 as 16-bit integer positions and 2.14 fixed-point texture
+ * coordinates, sent directly. */
+static inline void SetPosS16TexVtxFormat(void) {
+    ClearVtxDesc(GX_VTXFMT0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+}
+
 /* The shared opaque background-quad pair every phase 2/3/4/5 draw case
  * below starts with - 2 of the 5 title%s.cat sub-images FrontEndEntry
  * (FrontEndEntry) registers into the front-end state's own texture-
@@ -271,9 +279,7 @@ static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc);
  * exclusive to any one of them. */
 static inline void DrawFrontEndBackground(FrontEndState *item) {
     BindTexture(item->entries[2].boundIndex);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
     DrawQuad(&g_frontEndBackgroundRect, 0x64);
 
@@ -353,9 +359,7 @@ static inline void DrawLoadingScreenBackground(FrontEndState *item) {
         BindTexture(item->entries[1].boundIndex);
     }
 
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
 
     if (item->initialized < 5) {
@@ -1619,9 +1623,7 @@ void DrawBootSplashBackground(TextureCacheEntry *cache) {
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
     DrawQuad(&g_bootSplashRect, 0x64);
 }
@@ -1694,9 +1696,7 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
 
@@ -1810,9 +1810,7 @@ void DrawSoundOptionsMenu(FrontEndState *menuState) {
     DrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
     BindTexture(menuState->entries[4].boundIndex);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
 
     DrawTiledScrollBackground(&g_soundOptionsRects[0], 1, menuState->scrollPhase, 0x80, 0x40);
