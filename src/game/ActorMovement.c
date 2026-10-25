@@ -1779,6 +1779,14 @@ static inline void ClearMoveInput(RenderSlotExtraData *extra) {
     extra->walkRequest = 0.0f;
 }
 
+/* ClearMoveInput, but leaving gravity: the input accelerates `extra` down
+ * by -9.81 times its scale. */
+static inline void ClearMoveInputToGravity(RenderSlotExtraData *extra) {
+    extra->moveAccel.x = 0.0f;
+    extra->moveAccel.y = -9.81f * extra->scale;
+    extra->walkRequest = 0.0f;
+}
+
 /* Sends `actor` along its facing at `speed`, drops the move input and
  * switches to movement pose `pose`. */
 static inline void MoveAlongFacingInPose(Actor *actor, RenderSlotExtraData *extra, f32 speed, s32 pose) {
@@ -3484,9 +3492,7 @@ steered:
 void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     if (obj->flags & 0x800) {
         obj->flags &= ~0x481A;
-        obj->moveAccel.x = 0.0f;
-        obj->moveAccel.y = -9.81f * obj->scale;
-        obj->walkRequest = 0.0f;
+        ClearMoveInputToGravity(obj);
         obj->moveVelocity.x = 0.0f;
         obj->moveVelocity.y = 0.0f;
         obj->moveVelocity.z = 0.0f;
@@ -4282,9 +4288,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
                         obj->flags |= 0x100;
                     }
                 } else {
-                    obj->moveAccel.x = 0.0f;
-                    obj->moveAccel.y = -9.81f * obj->scale;
-                    obj->walkRequest = 0.0f;
+                    ClearMoveInputToGravity(obj);
                 }
 
                 AddVecInPlace(&obj->moveAccel, &push);
