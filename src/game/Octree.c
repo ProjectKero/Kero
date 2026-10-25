@@ -739,7 +739,7 @@ static inline s32 OctantOf(Vec *p, Vec *center) {
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 98.50% (fuzzy) 106 (objcmp) 106 (rawdiff) equivalent
+ * @note Match: 98.50% (fuzzy) 81 (objcmp) 81 (rawdiff) equivalent
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
@@ -762,6 +762,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     OctreeBuildTri *tri;
     OctreeBuildQuad *quad;
     u32 *count;
+    OctreeBuildTri *search;
     u32 j;
     s32 octant;
     s32 i;
@@ -791,7 +792,6 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 
     tri = tris;
     for (octant = 0, count = triCounts; octant < 7; octant++, count++) {
-        OctreeBuildTri *search;
         search = tri + *count;
         for (j = 0; j < *count; tri++, j++) {
             if (tri->octant != octant) {
