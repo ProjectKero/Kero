@@ -1936,7 +1936,7 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 97.84% (fuzzy) 46 (objcmp) 46 (rawdiff) equivalent
+ * @note Match: 97.84% (fuzzy) 44 (objcmp) 44 (rawdiff) equivalent
  *
  * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
  * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
@@ -1969,12 +1969,12 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
     AlignedMtx44 scratch;
     Vec *p = pos;
     f32 *zPtr;
-    f32 radiusSq;
     Vec *cur;
     s32 i;
     Vec *next;
     f32 edgeX;
     f32 refOffZ;
+    f32 radiusSq;
     f32 edgeZ;
     f32 refOffX;
     f32 side;
