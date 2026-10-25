@@ -1114,7 +1114,7 @@ static inline s32 BindFrogMarkerTexture(ThrowResultScreen *screen, s32 frogKind)
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 99.64% (fuzzy) 41 (objcmp) 41 (rawdiff) equivalent
+ * @note Match: 99.66% (fuzzy) 41 (objcmp) 41 (rawdiff) equivalent
  *
  * The throw-result board, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateSuddenDeathThrowResult takes

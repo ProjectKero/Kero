@@ -1727,7 +1727,7 @@ static inline s32 DrawScrollingBackdrop(SaveSlotSelectState *state, s32 x) {
 /**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
- * @note Match: 99.34% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
+ * @note Match: 99.67% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
  *
  * Draws the save slot select screen: a vertical gradient over the whole
  * screen, the scrolling tiled background, the four slots

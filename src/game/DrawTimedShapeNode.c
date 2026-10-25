@@ -82,7 +82,7 @@ static inline void LoadNoiseFrequency(PsPair *freq, ShapeTexAnim *anim) {
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
- * @note Match: 99.18% (fuzzy) 32 (objcmp) 32 (rawdiff) equivalent
+ * @note Match: 99.31% (fuzzy) 32 (objcmp) 32 (rawdiff) equivalent
  *
  * Draws `prim` with `node`'s texture animation at `time`: the texgens in
  * the animation's texGenMask get a texture matrix whose u and v scales

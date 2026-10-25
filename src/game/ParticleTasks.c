@@ -427,7 +427,7 @@ static inline void MarkParticlesUnborn(s32 count, ParticleTask *task) {
 /**
  * @note Address: 0x80136270
  * @note Size: 0x198
- * @note Match: 97.70% (fuzzy) 29 (objcmp) 29 (rawdiff) equivalent
+ * @note Match: 98.53% (fuzzy) 29 (objcmp) 29 (rawdiff) equivalent
  *
  * Allocates a task with room for `count` elements of `stride` bytes after
  * its 0x110-byte header and registers it in the first free entry of

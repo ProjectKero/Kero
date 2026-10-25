@@ -1432,7 +1432,7 @@ static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Act
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 99.66% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * @note Match: 99.89% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
