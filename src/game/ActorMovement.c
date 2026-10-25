@@ -1828,6 +1828,13 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
         }
     }
 }
+/* Drops the walker's movement input: no acceleration, no walk request. */
+static inline void ClearMoveInput(RenderSlotExtraData *extra) {
+    extra->moveAccel.x = 0.0f;
+    extra->moveAccel.y = 0.0f;
+    extra->walkRequest = 0.0f;
+}
+
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
@@ -1944,9 +1951,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 
                 /* keep half the stored velocity's component along the facing */
                 ScaleVec(&extra->moveVelocity, &actor->rot[2], DotVec(&actor->rot[2], &extra->velocity) / 2.0f);
-                extra->moveAccel.x = 0.0f;
-                extra->moveAccel.y = 0.0f;
-                extra->walkRequest = 0.0f;
+                ClearMoveInput(extra);
 
                 evt = (sel == 0x300) ? 0x1A : ((sel == 0x700) ? 0x1D : 0x1C);
                 SetMovementPose(actor, evt);
@@ -2042,18 +2047,14 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 
                 if (surface == 0x500) {
                     ProjectToPlaneVec(&extra->moveVelocity, &extra->velocity, &g_scene->octree->cachedPlane.normal);
-                    extra->moveAccel.x = 0.0f;
-                    extra->moveAccel.y = 0.0f;
-                    extra->walkRequest = 0.0f;
+                    ClearMoveInput(extra);
                     SetMovementPose(actor, 0x1B);
                 } else if (surface == 0x300 || surface == 0x700 || surface == 0x400 || (s8) (u8) markerSfx < 0) {
 
                     /* keep half the stored velocity's component along the facing */
                     facingScale = DotVec(&actor->rot[2], &extra->velocity) / 2.0f;
                     ScaleVec(&extra->moveVelocity, &actor->rot[2], facingScale);
-                    extra->moveAccel.x = 0.0f;
-                    extra->moveAccel.y = 0.0f;
-                    extra->walkRequest = 0.0f;
+                    ClearMoveInput(extra);
                     SetMovementPose(actor, surface == 0x300 ? 0x1A : surface == 0x700 ? 0x1D : surface == 0x400 ? 0x1C : 0x19);
                 } else {
                     AbandonGroundMovement(actor, extra);
@@ -2193,9 +2194,7 @@ void UpdateGroundLedgeProbeMovementState(Actor *actor, RenderSlotExtraData *extr
     ScaleVec(&extra->moveVelocity, &extra->moveVelocity, scale);
 
     found = FindNearestNodeAndCacheResult(g_scene->octree, &spProbe);
-    extra->moveAccel.x = 0.0f;
-    extra->moveAccel.y = 0.0f;
-    extra->walkRequest = 0.0f;
+    ClearMoveInput(extra);
 
     if (found != NULL) {
         if (((extra->markerSfx & 0xFF00) != 0xB00) && (found->normal.y < 0.17364818f)) {
@@ -3130,17 +3129,13 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 
                     /* slide the stored velocity along the ground plane */
                     ProjectToPlaneVec(&obj->moveVelocity, &obj->velocity, groundNormal);
-                    obj->moveAccel.x = 0.0f;
-                    obj->moveAccel.y = 0.0f;
-                    obj->walkRequest = 0.0f;
+                    ClearMoveInput(obj);
                     SetMovementPose(actor, 0x1B);
                     return;
                 } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) obj->markerSfx < 0) {
                     /* keep half the stored velocity's component along the facing */
                     ScaleVec(&obj->moveVelocity, &actor->rot[2], DotVec(&actor->rot[2], &obj->velocity) / 2.0f);
-                    obj->moveAccel.x = 0.0f;
-                    obj->moveAccel.y = 0.0f;
-                    obj->walkRequest = 0.0f;
+                    ClearMoveInput(obj);
                     SetMovementPose(actor, hi == 0x300 ? 0x1A : hi == 0x700 ? 0x1D : hi == 0x400 ? 0x1C : 0x19);
                     return;
                 } else {
@@ -4008,9 +4003,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
     ScaleVec(&extra->moveVelocity, &extra->moveVelocity, step);
 
     found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
-    extra->moveAccel.x = 0.0f;
-    extra->moveAccel.y = 0.0f;
-    extra->walkRequest = 0.0f;
+    ClearMoveInput(extra);
 
     plane = found;
     if (plane != NULL) {
@@ -4131,9 +4124,7 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
     ScaleVec(&extra->moveVelocity, &extra->moveVelocity, damp);
 
     found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
-    extra->moveAccel.x = 0.0f;
-    extra->moveAccel.y = 0.0f;
-    extra->walkRequest = 0.0f;
+    ClearMoveInput(extra);
 
     plane = found;
     if (plane != NULL) {
@@ -4329,9 +4320,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
             Plane *hit = FindNearestNodeAndCacheResult(g_scene->octree, &posAccum);
 
             obj->flags &= ~0x100;
-            obj->moveAccel.x = 0.0f;
-            obj->moveAccel.y = 0.0f;
-            obj->walkRequest = 0.0f;
+            ClearMoveInput(obj);
 
             if (hit != NULL) {
                 actor->pos = posAccum;
@@ -5111,9 +5100,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
                 }
 
                 ScaleVec(&obj->moveVelocity, &actor->rot[2], dot1 / 2.0f);
-                obj->moveAccel.x = 0.0f;
-                obj->moveAccel.y = 0.0f;
-                obj->walkRequest = 0.0f;
+                ClearMoveInput(obj);
 
                 SetMovementPose(actor, idx);
             }
