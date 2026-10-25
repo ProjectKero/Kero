@@ -77,6 +77,19 @@ static inline s32 GetTextureCacheBoundIndex(TextureCacheEntry *tex) {
     return tex->boundIndex;
 }
 
+/* Lets the record's data go: its release callback when it asks for one,
+ * its data freed when it owns it. */
+static inline void ReleasePopupRecordData(PadTriggerPopupRecord *record) {
+    if (record->flags2 & PAD_TRIGGER_POPUP_CALL_RELEASE) {
+        record->callback(record, 1, 0);
+    }
+    if (record->flags2 & PAD_TRIGGER_POPUP_OWNS_DATA) {
+        Z_Free(record->data);
+    }
+    record->flags2 = 0;
+    record->data = NULL;
+}
+
 /* Releases every active record's slot and data. */
 static inline void ReleasePopupManagerRecords(PadTriggerPopupManager *mgr) {
     if (mgr != NULL) {
@@ -92,14 +105,7 @@ static inline void ReleasePopupManagerRecords(PadTriggerPopupManager *mgr) {
                 mgr->activeMask &= ~bit;
 
                 if (record->data != NULL) {
-                    if (record->flags2 & PAD_TRIGGER_POPUP_CALL_RELEASE) {
-                        record->callback(record, 1, 0);
-                    }
-                    if (record->flags2 & PAD_TRIGGER_POPUP_OWNS_DATA) {
-                        Z_Free(record->data);
-                    }
-                    record->flags2 = 0;
-                    record->data = NULL;
+                    ReleasePopupRecordData(record);
                 }
             }
         }
@@ -308,14 +314,7 @@ void ReleasePadTriggerPopupRecord(PadTriggerPopupRecord *record) {
         g_padTriggerPopupManager->activeMask &= ~(1 << index);
 
         if (record->data != NULL) {
-            if (record->flags2 & PAD_TRIGGER_POPUP_CALL_RELEASE) {
-                record->callback(record, 1, 0);
-            }
-            if (record->flags2 & PAD_TRIGGER_POPUP_OWNS_DATA) {
-                Z_Free(record->data);
-            }
-            record->flags2 = 0;
-            record->data = NULL;
+            ReleasePopupRecordData(record);
         }
     }
 }
