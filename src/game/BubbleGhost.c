@@ -418,7 +418,7 @@ static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 99.39% (fuzzy) 29 (objcmp) 29 (rawdiff)
+ * @note Match: 99.41% (fuzzy) 27 (objcmp) 27 (rawdiff)
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), one of a pair (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
@@ -519,12 +519,13 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             extra->sfx = SpawnSfxEmitterActor(0xFE, actor, 40.0f);
         } else {
             Vec target;
+            f32 t;
 
-            EvaluateEasingCurve(2, extra->timer, g_timedEventLogSet.sums[1]);
+            t = EvaluateEasingCurve(2, extra->timer, g_timedEventLogSet.sums[1]);
             target.x = actor->pos.x;
             target.y = 1.0f + actor->pos.y;
             target.z = actor->pos.z;
-            LerpVec3(&extra->carried->pos, &extra->grabPos, &target, 1.0f);
+            LerpVec3(&extra->carried->pos, &extra->grabPos, &target, t);
         }
         break;
     case 5:
