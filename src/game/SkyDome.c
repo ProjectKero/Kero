@@ -77,23 +77,7 @@ SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unused, f32 cent
         dome->unused00 = 0.1f;
         dome->unused04 = 0.25f;
 
-        FREE_IF_USED(dome->vertices);
-        FREE_IF_USED(dome->indices);
-
-        dome->texCacheSlots[0] = -1;
-        dome->texCacheSlots[1] = -1;
-        dome->texCacheSlots[2] = -1;
-        dome->texCacheSlots[3] = -1;
-        dome->texCacheSlots[4] = -1;
-
-        ReleaseSkyDomeTexSlots(dome);
-
-        dome->pos.x = 0.0f;
-        dome->pos.y = 0.0f;
-        dome->pos.z = 0.0f;
-        dome->unk68 = -1;
-        dome->textureMask = 0;
-        dome->meshBuilt = FALSE;
+        ReleaseSkyDome(dome);
 
         dome->radius = radius;
         dome->topAngle = topAngle;
@@ -124,23 +108,7 @@ void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unused
     dome->unused00 = 0.1f;
     dome->unused04 = 0.25f;
 
-    FREE_IF_USED(dome->vertices);
-    FREE_IF_USED(dome->indices);
-
-    dome->texCacheSlots[0] = -1;
-    dome->texCacheSlots[1] = -1;
-    dome->texCacheSlots[2] = -1;
-    dome->texCacheSlots[3] = -1;
-    dome->texCacheSlots[4] = -1;
-
-    ReleaseSkyDomeTexSlots(dome);
-
-    dome->pos.x = 0.0f;
-    dome->pos.y = 0.0f;
-    dome->pos.z = 0.0f;
-    dome->unk68 = -1;
-    dome->textureMask = 0;
-    dome->meshBuilt = FALSE;
+    ReleaseSkyDome(dome);
 
     dome->radius = radius;
     dome->topAngle = topAngle;
