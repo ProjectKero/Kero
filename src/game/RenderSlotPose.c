@@ -120,6 +120,13 @@ void SetHubCharacterPose(Actor *actor, s32 pose) {
     }
 }
 
+/* Puts the model on its walk channel (1) with the next anim pending. */
+static inline void StartWalkPose(Actor *actor, RenderSlotExtraData *extra) {
+    SwitchAnimChannel(actor, 1);
+    extra->pendingAnim = 2;
+    extra->flags &= ~0x3010;
+}
+
 /**
  * @note Address: 0x80047FB8
  * @note Size: 0x31C
@@ -138,9 +145,7 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
     switch (self->animIndex) {
     case 0:
         if (extra->walkRequest > 0.0f) {
-            SwitchAnimChannel(actor, 1);
-            extra->pendingAnim = 2;
-            extra->flags &= ~0x3010;
+            StartWalkPose(actor, extra);
         }
         break;
     case 2:
@@ -277,9 +282,7 @@ void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     switch (self->animIndex) {
     case 0:
         if (DistSqXZ(&actor->pos, &leader->pos) >= 2.25f) {
-            SwitchAnimChannel(actor, 1);
-            extra->pendingAnim = 2;
-            extra->flags &= ~0x3010;
+            StartWalkPose(actor, extra);
             extra->animSpeed = 1.25f;
         }
         break;
