@@ -515,7 +515,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 98.80% (fuzzy) 170 (objcmp) 170 (rawdiff) equivalent
+ * @note Match: 98.92% (fuzzy) 149 (objcmp) 149 (rawdiff) equivalent
  *
  * How fast a texture-scrolling surface carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -557,8 +557,8 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
     Vec *p2;
     Vec *p3;
     s16 *uv3;
-    s16 *uv1;
     s16 *uv2;
+    s16 *uv1;
     Vec tmp;
     Vec uTan0;
     Vec vTan0;
@@ -566,9 +566,9 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
     Vec vTan1;
     Vec uTan2;
     Vec vTan2;
-    f32 bx;
-    f32 scrollV;
     f32 scrollU;
+    f32 scrollV;
+    f32 bx;
     f32 x0;
     f32 pz;
     f32 az;
