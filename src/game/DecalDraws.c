@@ -19,6 +19,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "game/OctreeNode.h"
 #include "game/PlaneOutcode.h"
+#include "game/VertexFormats.h"
 
 /* Sends one decal vertex: its position, its normal, and a texture
  * coordinate projected straight down onto the decal's square. */
@@ -44,16 +45,6 @@ static inline s32 *SendMarkerFace(s32 *cursor, GXPrimitive prim, s32 count, Vec 
     }
     GXEnd();
     return cursor;
-}
-
-/* The decals' vertex format 7: float positions, 16-bit normals and float
- * texture coordinates, sent directly; flushed. */
-static inline void SetDecalVtxFormat(void) {
-    ClearVtxDesc(GX_VTXFMT7);
-    SetVtxAttr(GX_VTXFMT7, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT7, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT7, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
-    FlushChannelState();
 }
 
 /**
