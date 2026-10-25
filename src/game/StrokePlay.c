@@ -1001,7 +1001,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 98.24% (fuzzy) 291 (objcmp) 291 (rawdiff) equivalent
+ * @note Match: 98.41% (fuzzy) 266 (objcmp) 266 (rawdiff) equivalent
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1092,9 +1092,9 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            s32 i;
-            s32 active;
             PlayerState *cur = lv->playerStates;
+            s32 active;
+            s32 i;
 
             lv->playerStates[lv->activePlayer].nextColor = 3;
             active = lv->activePlayer;
@@ -1125,9 +1125,9 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         {
             ShapeRecord *shape;
             ShapePrimitive *prim;
-            PlayerState *rec = &lv->playerStates[lv->activePlayer];
-            Actor *anim;
             Actor *child1;
+            Actor *anim;
+            PlayerState *rec = &lv->playerStates[lv->activePlayer];
             SceneView *view;
             s32 slot;
             s32 j;
