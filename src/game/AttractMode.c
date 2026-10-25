@@ -273,6 +273,14 @@ void SeedNewGameRandomOrder(void) {
     }
 }
 
+/* No player has a rank yet. */
+static inline void ClearRanks(void) {
+    g_levelTransitionParams.rank[3] = -1;
+    g_levelTransitionParams.rank[2] = -1;
+    g_levelTransitionParams.rank[1] = -1;
+    g_levelTransitionParams.rank[0] = -1;
+}
+
 /**
  * @note Address: 0x800985CC
  * @note Size: 0x1EC
@@ -337,10 +345,7 @@ s32 StartNewGameSetup(void) {
         g_levelTransitionParams.players[0].unk1 = 0;
         g_levelTransitionParams.players[0].unk9 = 0;
         g_levelTransitionParams.players[0].score = 0;
-        g_levelTransitionParams.rank[3] = -1;
-        g_levelTransitionParams.rank[2] = -1;
-        g_levelTransitionParams.rank[1] = -1;
-        g_levelTransitionParams.rank[0] = -1;
+        ClearRanks();
         g_levelTransitionParams.exitReason = 6;
         g_pendingStageIndex = entry->courseIndex;
         g_levelTransitionParams.courseIndex = entry->courseIndex;
@@ -613,10 +618,7 @@ void ExitLevelStateAttractMode(void) {
     ResetLevelExitState();
     ReleaseLevelEffectActors(g_levelData, g_scene);
 
-    g_levelTransitionParams.rank[3] = -1;
-    g_levelTransitionParams.rank[2] = -1;
-    g_levelTransitionParams.rank[1] = -1;
-    g_levelTransitionParams.rank[0] = -1;
+    ClearRanks();
     g_levelTransitionParams.time[3] = 0;
     g_levelTransitionParams.time[2] = 0;
     g_levelTransitionParams.time[1] = 0;
