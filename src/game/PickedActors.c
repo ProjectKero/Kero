@@ -567,7 +567,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 97.45% (fuzzy) 44 (objcmp) 44 (rawdiff)
+ * @note Match: 97.84% (fuzzy) 24 (objcmp) 24 (rawdiff)
  *
  * Real
  * signature confirmed via both real argument registers (r3=texId, f1=
@@ -612,7 +612,10 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  * The box half-extent is 4.0f / FastSqrt(2.0f).
  *
  * NonMatching: register numbering. The per-vertex angle step is computed
- * once, in `angleStep`.
+ * once, in `angleStep`. `ring, i` declared ahead of `vtx` and `fan` (locals
+ * are numbered in reverse declaration order) gives retail's order for
+ * raw, quad, fan, vtx and ring (44 -> 24); what is left is numbering `next`
+ * after the int-to-float constant and the gap loop's counters.
  *
  * Tried without gain: three coupled issues (quad/ring saved registers, the
  * gap loop's `lo` seeded by `mr` from the counter, the f28/f29 pool order).
@@ -623,19 +626,19 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  */
 s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     s32 next;
+    s32 ring, i;
+    ShapeVertex *vtx;
+    FanIndexEntry *fan;
     QuadIndexEntry *quad;
+    void *raw;
     ShapeRecord *entry;
     Vec *extentMin;
     Vec *extentMax;
     Vec *primMin;
     Vec *primMax;
     Vec *zeroVec;
-    ShapeVertex *vtx;
-    FanIndexEntry *fan;
     f32 diag;
-    s32 ring, i;
     f32 angleStep = 0.7853982f;
-    void *raw;
 
     raw = Z_Malloc(0x45C);
     entry = raw;
