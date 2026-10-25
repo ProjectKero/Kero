@@ -252,10 +252,53 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     state->mode = FROG_TELEPORTER_COOLDOWN;
 }
 
+/* Lowers the frog onto the teleporter; once it is level, puts it on the orbit and turns it
+ * tangent to it. Returns the frog. */
+static inline Actor *SettleFrogOntoTeleporter(Actor *player, Actor *actor, FrogTeleporterState *state, Scene *scene) {
+    f32 limit;
+
+    player = g_levelData->player;
+    limit = actor->pos.y - 0.5f;
+    if (player->pos.y <= limit) {
+        f32 dx;
+        f32 dz;
+        f32 inv;
+
+        player->pos.y = limit;
+        dx = actor->pos.x - player->pos.x;
+        dz = actor->pos.z - player->pos.z;
+        inv = FastInvSqrt(dx * dx + dz * dz);
+        dx *= inv;
+        dz *= inv;
+        state->dirX = dx;
+        state->dirZ = dz;
+        state->radius = state->orbitRadius;
+        state->progress = 0.0f;
+        state->spinAngle = 0.0f;
+        player->pos.x = dx * state->orbitRadius + actor->pos.x;
+        player->pos.z = dz * state->orbitRadius + actor->pos.z;
+        /* The frog is turned a quarter turn from the direction to the teleporter: its
+         * first basis row becomes the tangent of the orbit. */
+        player->rot[0].x = dz;
+        player->rot[0].y = 0.0f;
+        player->rot[0].z = -dx;
+        player->rot[1].x = -dx;
+        player->rot[1].y = 0.0f;
+        player->rot[1].z = -dz;
+        player->rot[2].x = 0.0f;
+        player->rot[2].y = 1.0f;
+        player->rot[2].z = 0.0f;
+        state->mode = FROG_TELEPORTER_TILT;
+    } else {
+        player->pos.y = player->pos.y - scene->frameDt;
+    }
+    return player;
+}
+
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 99.75% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
@@ -268,9 +311,6 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
  * while the teleporter has it. Returns 0.
  *
  * The landing sound is a one-case switch, as retail's cmpwi/beq/b is.
- *
- * NonMatching: float register numbering in the orbit setup (f5 and f7
- * swap).
  */
 s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
     FrogTeleporterExtraData *extra = actor->extraData;
@@ -279,7 +319,6 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
     RenderSlotExtraData *playerExtra;
     Actor *marker;
     FrogTeleporterState *state = &extra->state;
-    f32 limit;
     f32 turn;
     f32 sine;
     f32 cosine;
@@ -311,41 +350,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
             }
             break;
         case FROG_TELEPORTER_SETTLE:
-            player = g_levelData->player;
-            limit = actor->pos.y - 0.5f;
-            if (player->pos.y <= limit) {
-                f32 dx;
-                f32 dz;
-                f32 inv;
-
-                player->pos.y = limit;
-                dx = actor->pos.x - player->pos.x;
-                dz = actor->pos.z - player->pos.z;
-                inv = FastInvSqrt(dx * dx + dz * dz);
-                dx *= inv;
-                dz *= inv;
-                state->dirX = dx;
-                state->dirZ = dz;
-                state->radius = state->orbitRadius;
-                state->progress = 0.0f;
-                state->spinAngle = 0.0f;
-                player->pos.x = dx * state->orbitRadius + actor->pos.x;
-                player->pos.z = dz * state->orbitRadius + actor->pos.z;
-                /* The frog is turned a quarter turn from the direction to the teleporter: its
-                 * first basis row becomes the tangent of the orbit. */
-                player->rot[0].x = dz;
-                player->rot[0].y = 0.0f;
-                player->rot[0].z = -dx;
-                player->rot[1].x = -dx;
-                player->rot[1].y = 0.0f;
-                player->rot[1].z = -dz;
-                player->rot[2].x = 0.0f;
-                player->rot[2].y = 1.0f;
-                player->rot[2].z = 0.0f;
-                state->mode = FROG_TELEPORTER_TILT;
-            } else {
-                player->pos.y = player->pos.y - scene->frameDt;
-            }
+            player = SettleFrogOntoTeleporter(player, actor, state, scene);
             break;
         case FROG_TELEPORTER_TILT:
             player = g_levelData->player;
