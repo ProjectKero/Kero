@@ -296,10 +296,84 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
     st->state = 0;
 }
 
+/* Once the snake's animation reaches tick 0x258, turns the player toward the snake and hands it
+ * on to state 5. */
+static inline void ReleaseSnakeCaptive(Actor **rec, SnakeState *st, Actor *player, Actor *actor) {
+    (*rec) = st->target;
+
+    if (((RenderSlotExtraData *) (*rec)->extraData)->animTime >= 0x258U) {
+        f32 dx;
+        f32 dz;
+        f32 inv;
+
+        dz = player->pos.z - (*rec)->pos.z;
+        dx = player->pos.x;
+        dx -= (*rec)->pos.x;
+        inv = FastInvSqrt(dx * dx + dz * dz);
+        dx *= inv;
+        dz *= inv;
+
+        player->rot[0].x = dx;
+        player->rot[0].y = 0.0f;
+        player->rot[0].z = dz;
+        player->rot[1].x = 0.0f;
+        player->rot[1].y = 1.0f;
+        player->rot[1].z = 0.0f;
+        player->rot[2].x = -dz;
+        player->rot[2].y = 0.0f;
+        player->rot[2].z = dx;
+        SwitchAnimChannel(player, 0x10);
+        PlaySfxAtPositionB(0x170, &(*rec)->pos, 20.0f);
+        st->sfxEmitter = NULL;
+        st->escaped = 0U;
+        st->state = 5U;
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 4);
+    }
+}
+
+/* Carries the player on the snake's attach point; at tick 0xFA launches it toward the aim, counts
+ * the escape and unlocks the bottle cap at 50. */
+static inline void LaunchSnakeCaptive(Actor **rec, SnakeState *st, u16 *idx, Vec *pos, Actor *player) {
+    (*rec) = st->target;
+    (*idx) = 0;
+
+    GetAttachPointPositions((*rec), 1, idx, pos, 0);
+    player->pos = (*pos);
+    if (((RenderSlotExtraData *) (*rec)->extraData)->animTime >= 0xFAU) {
+        MotionSweep *dst = ((RenderSlotExtraData *) player->extraData)->sweep;
+        f32 dx;
+        f32 dz;
+        f32 inv;
+
+        dz = st->launchAimZ - player->pos.z;
+        dx = st->launchAimX - player->pos.x;
+        inv = FastInvSqrt(dx * dx + dz * dz);
+        dx *= inv;
+        dz *= inv;
+
+        dst->anchor.x = dx;
+        dst->anchor.y = 0.0f;
+        dst->anchor.z = dz;
+        ResetWalkerForLaunch(player, 0, st->launchSpeed, st->launchLift);
+        st->field05 = 0U;
+        {
+            u16 count = g_currentSaveSlot->snakeEscapes;
+            if (count < 0x32U) {
+                count++;
+                g_currentSaveSlot->snakeEscapes = count;
+                if (count >= 0x32U) {
+                    UnlockBottleCap(0x14);
+                }
+            }
+        }
+        st->state = 0xAU;
+    }
+}
+
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 98.75% (fuzzy) 130 (objcmp) 130 (rawdiff) equivalent
+ * @note Match: 98.75% (fuzzy) 86 (objcmp) 86 (rawdiff) equivalent
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
@@ -426,36 +500,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
         case 4: {
             Actor *player = GetLevelPlayer();
 
-            rec = st->target;
-
-            if (((RenderSlotExtraData *) rec->extraData)->animTime >= 0x258U) {
-                f32 dx;
-                f32 dz;
-                f32 inv;
-
-                dz = player->pos.z - rec->pos.z;
-                dx = player->pos.x;
-                dx -= rec->pos.x;
-                inv = FastInvSqrt(dx * dx + dz * dz);
-                dx *= inv;
-                dz *= inv;
-
-                player->rot[0].x = dx;
-                player->rot[0].y = 0.0f;
-                player->rot[0].z = dz;
-                player->rot[1].x = 0.0f;
-                player->rot[1].y = 1.0f;
-                player->rot[1].z = 0.0f;
-                player->rot[2].x = -dz;
-                player->rot[2].y = 0.0f;
-                player->rot[2].z = dx;
-                SwitchAnimChannel(player, 0x10);
-                PlaySfxAtPositionB(0x170, &rec->pos, 20.0f);
-                st->sfxEmitter = NULL;
-                st->escaped = 0U;
-                st->state = 5U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 4);
-            }
+            ReleaseSnakeCaptive(&rec, st, player, actor);
             break;
         }
         case 5: {
@@ -519,40 +564,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             u16 idx;
             Vec pos;
 
-            rec = st->target;
-            idx = 0;
-
-            GetAttachPointPositions(rec, 1, &idx, &pos, 0);
-            player->pos = pos;
-            if (((RenderSlotExtraData *) rec->extraData)->animTime >= 0xFAU) {
-                MotionSweep *dst = ((RenderSlotExtraData *) player->extraData)->sweep;
-                f32 dx;
-                f32 dz;
-                f32 inv;
-
-                dz = st->launchAimZ - player->pos.z;
-                dx = st->launchAimX - player->pos.x;
-                inv = FastInvSqrt(dx * dx + dz * dz);
-                dx *= inv;
-                dz *= inv;
-
-                dst->anchor.x = dx;
-                dst->anchor.y = 0.0f;
-                dst->anchor.z = dz;
-                ResetWalkerForLaunch(player, 0, st->launchSpeed, st->launchLift);
-                st->field05 = 0U;
-                {
-                    u16 count = g_currentSaveSlot->snakeEscapes;
-                    if (count < 0x32U) {
-                        count++;
-                        g_currentSaveSlot->snakeEscapes = count;
-                        if (count >= 0x32U) {
-                            UnlockBottleCap(0x14);
-                        }
-                    }
-                }
-                st->state = 0xAU;
-            }
+            LaunchSnakeCaptive(&rec, st, &idx, &pos, player);
             break;
         }
         case 10: {
