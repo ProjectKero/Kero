@@ -26,17 +26,6 @@ static inline void RewindStreamBuffer(StreamBuffer *slot) {
     ResetStreamBufferCache(slot);
 }
 
-/* Every non-error exit funnels through one shared tail (`mr r3, r30` +
- * epilogue) rather than a `return total;` at each early-out, so the
- * early-outs are nested `if (total < size) { ... if (remaining > 0) { ... } }`
- * guards. On a negative DVD status the raw status code is returned directly
- * (`if (status < 0) return status;`); the update-and-fold-into-total step only
- * runs for status >= 0. The sync/async branch selects on
- * `!g_useAsyncDvdRead`. The async status-polling loop checks
- * `status != DVD_STATE_END` as an if/else (`{ ...range-check... } else {
- * status = remaining; break; }`), and `status < 0 || status >= 0xC` is split
- * into 2 separate `if`s. */
-
 /* Opens `filename` in the first free stream slot, or returns NULL if every
  * slot is busy or the open fails. */
 static inline StreamBuffer *OpenStreamBufferSlot(char *filename) {
@@ -368,6 +357,17 @@ void *OpenAndReadDvdAudioStream(char **path, s32 *out) {
  * otherwise the total number of bytes copied into dst. The async polling
  * loop invokes g_dvdStreamStatusCallback once per poll, so a lengthy
  * loading-screen read can detect a mid-load disc error while it waits.
+ *
+ * Every non-error exit funnels through one shared tail (`mr r3, r30` +
+ * epilogue) rather than a `return total;` at each early-out, so the
+ * early-outs are nested `if (total < size) { ... if (remaining > 0) { ... } }`
+ * guards. On a negative DVD status the raw status code is returned directly
+ * (`if (status < 0) return status;`); the update-and-fold-into-total step only
+ * runs for status >= 0. The sync/async branch selects on
+ * `!g_useAsyncDvdRead`. The async status-polling loop checks
+ * `status != DVD_STATE_END` as an if/else (`{ ...range-check... } else {
+ * status = remaining; break; }`), and `status < 0 || status >= 0xC` is split
+ * into 2 separate `if`s.
  */
 int ServiceStreamBuffer(StreamBuffer* stream, void* dst, u32 size)
 {
