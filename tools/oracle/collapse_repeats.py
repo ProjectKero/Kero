@@ -31,7 +31,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lever_sweep as L  # noqa: E402
-from _env import Engine, Unit, ROOT  # noqa: E402
+from _env import Engine, Unit, ROOT, differing  # noqa: E402
 
 MAX_PARAMS = 4  # most parameters a helper may take (--max-params)
 TOK = re.compile(r'0x[0-9A-Fa-f]+[uUlL]*|\d+\.\d*(?:e[-+]?\d+)?f?|\d+[uUlL]*|[A-Za-z_]\w*|->|\+\+|--|<<=|>>=|<<|>>'
@@ -436,7 +436,7 @@ def _score(job):
     name, text, src, names = job
     try:
         sc = _unit.score({src: text}, symbols=names, rows=True)
-        return name, {x['name']: x['stats'].get('differing') for x in (sc.get('score') or {}).get('functions', [])}
+        return name, {x['name']: differing(x) for x in (sc.get('score') or {}).get('functions', [])}
     except Exception:
         return name, None
 

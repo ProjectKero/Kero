@@ -8,7 +8,7 @@ Fast enough to sweep thousands of variants; check the best with equiv.py.
 import sys
 import time
 
-from _env import Engine, Unit, apply_edits, load_variants, unit_source, ROOT
+from _env import Engine, Unit, apply_edits, differing, load_variants, unit_source, ROOT
 
 unit_name, function, vfile = sys.argv[1:4]
 names = sys.argv[4:]
@@ -24,4 +24,4 @@ with Engine(project=ROOT) as engine:
             print(f'{name}: compile failed', flush=True)
             continue
         f = sc['score']['functions'][0]
-        print(f"{name}: differing {f['stats'].get('differing')} ({time.time() - t0:.1f}s)", flush=True)
+        print(f"{name}: differing {differing(f)} ({time.time() - t0:.1f}s)", flush=True)

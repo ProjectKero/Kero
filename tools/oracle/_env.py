@@ -10,6 +10,7 @@ where each old_text occurs exactly once in the unit's source; an empty
 list is the source as it is.
 """
 import os
+import re
 import runpy
 import sys
 
@@ -39,3 +40,32 @@ def apply_edits(text, edits, name=''):
 def unit_source(unit):
     src = unit.info['source']
     return src, open(os.path.join(ROOT, src), encoding='utf-8').read()
+
+
+def _positional_seq(rows, side):
+    ins = [((r.get(side) or {}).get('instruction') or {}) for r in rows]
+    ins = [i for i in ins if i.get('formatted')]
+    base = ins[0]['address'] if ins else 0
+    out = []
+    for i in ins:
+        x = re.sub(r'@\d+', '@', i['formatted'])
+        x = re.sub(r'\b(b\w*\s+(?:cr\d, )?)0x([0-9a-f]+)',
+                   lambda m: '%s+%x' % (m.group(1), int(m.group(2), 16) - base), x)
+        out.append(x)
+    return out
+
+
+def differing(fn):
+    """A scored function's differing count, comparable to `elfutil.py rawdiff`.
+
+    The oracle's own stats['differing'] comes from an aligned diff: when a
+    variant emits more or fewer instructions than the target, the alignment
+    hides the shift and the count can be far below rawdiff (HandleHelpPopupInput:
+    one dropped instruction, differing 15, rawdiff 137). For those, count by
+    position instead, the way rawdiff does. Needs the score's rows.
+    """
+    stats = fn['stats']
+    if stats.get('emitted') == stats.get('original') or 'rows' not in fn:
+        return stats.get('differing')
+    t, o = _positional_seq(fn['rows'], 'target'), _positional_seq(fn['rows'], 'ours')
+    return sum(1 for a, b in zip(t, o) if a != b) + abs(len(t) - len(o))

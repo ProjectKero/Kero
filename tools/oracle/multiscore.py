@@ -14,7 +14,7 @@ import argparse
 import multiprocessing
 import sys
 
-from _env import Engine, Unit, apply_edits, load_variants, unit_source, ROOT
+from _env import Engine, Unit, apply_edits, differing, load_variants, unit_source, ROOT
 
 
 def work(args):
@@ -34,7 +34,7 @@ def work(args):
                 if not sc.get('score'):
                     out.put('%s compile failed: %s' % (name, str(sc.get('compile', {}).get('console'))[:200]))
                     continue
-                out.put(name + ' ' + ' '.join('%s=%s' % (f['name'], f['stats'].get('differing'))
+                out.put(name + ' ' + ' '.join('%s=%s' % (f['name'], differing(f))
                                               for f in sc['score']['functions']))
     except BaseException as e:  # any other failure: say so, rather than leave main() waiting for ever
         out.put('worker failed: %s: %s' % (type(e).__name__, str(e)[:200]))

@@ -12,7 +12,7 @@ import os
 import sys
 import tempfile
 
-from _env import Engine, Unit, apply_edits, load_variants, unit_source, ROOT
+from _env import Engine, Unit, apply_edits, differing as fn_differing, load_variants, unit_source, ROOT
 import metrics
 
 unit_name, func, vfile, spec = sys.argv[1:5]
@@ -35,7 +35,7 @@ try:
             if not sc.get('score'):
                 print(f'{name}: compile failed', flush=True)
                 continue
-            differing = sc['score']['functions'][0]['stats'].get('differing')
+            differing = fn_differing(sc['score']['functions'][0])
             stmts = metrics.statement_counts(engine, unit.info, src, t, func, scratch)
             with open(scratch, encoding='utf-8') as fh:
                 reduced = fh.read()

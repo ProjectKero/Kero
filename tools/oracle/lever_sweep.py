@@ -42,7 +42,9 @@ Some levers can change what the code computes (u32index for a negative
 index, swap when an identifier hides an alias): every candidate needs a
 person's semantic check before it lands, and asm_equiv/rawdiff after.
 
-Score is the oracle's differing-instruction count (0 = byte-identical).
+Score is the oracle's differing-instruction count (0 = byte-identical), counted
+by position like rawdiff when a variant emits a different number of
+instructions (_env.differing).
 """
 import argparse
 import difflib
@@ -55,7 +57,7 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _env import Engine, Unit, ROOT  # noqa: E402
+from _env import Engine, Unit, ROOT, differing as fn_differing  # noqa: E402
 
 DECL_RE = re.compile(r'^(\s+)((?:const |static |volatile |register |unsigned |signed |struct |union |enum )*'
                      r'[A-Za-z_]\w*(?:\s+[A-Za-z_]\w*)*[\s\*]+)([A-Za-z_]\w*)((?:\[[^\]]*\])*)(\s*=\s*(.+))?;\s*$')
@@ -1116,7 +1118,7 @@ def _score(job):
         sc = _unit.score({src_path: text}, symbols=[func], rows=True)
         if not sc.get('score'):
             return name, None
-        differing = sc['score']['functions'][0]['stats'].get('differing')
+        differing = fn_differing(sc['score']['functions'][0])
         if _metric is None or differing is None:
             return name, differing
         m = _metric(_engine, _unit.info, src_path, text, func, _scratch)
@@ -1237,7 +1239,7 @@ def main():
 
             def unit_scores(t):
                 sc = unit.score({src_path: t}, symbols=names, rows=True)
-                return {x['name']: x['stats'].get('differing') for x in (sc.get('score') or {}).get('functions', [])}
+                return {x['name']: fn_differing(x) for x in (sc.get('score') or {}).get('functions', [])}
             base_all = unit_scores(text)
             for s, p, f in shown_c:
                 cand = unit_scores(text[:a] + f + text[b:])
