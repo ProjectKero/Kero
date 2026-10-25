@@ -113,6 +113,14 @@ void DisableBombHold(Actor *actor) {
     extra->flags &= 0xFFFFFFFD;
 }
 
+/* Starts event 1 and takes hold of `player`. */
+static inline void GrabBombTarget(Actor *actor, BombExtraData *extra, Actor *player) {
+    StartActorEventFiber(actor, 1, &extra->event);
+    extra->target = player;
+    GrabFrog(player, -1, 1);
+    extra->flags |= 1;
+}
+
 /**
  * @note Address: 0x8005AEE8
  * @note Size: 0x458
@@ -137,10 +145,7 @@ void TickBomb(Scene *scene, Actor *actor) {
         player = g_levelData->player;
         if (player != NULL) {
             if (IsPlayerReadyToBeHeld(player, actor, extra)) {
-                StartActorEventFiber(actor, 1, &extra->event);
-                extra->target = player;
-                GrabFrog(player, -1, 1);
-                extra->flags |= 1;
+                GrabBombTarget(actor, extra, player);
                 if (extra->linked != NULL) {
                     extra->linked->flags |= 0x20000000 | 0x40;
                 }
@@ -248,10 +253,7 @@ void StartHitReaction(Actor *ctx, Actor *source) {
 
     sub->state = 1;
     sub->timer = 0.0f;
-    StartActorEventFiber(ctx, 1, &sub->event);
-    sub->target = source;
-    GrabFrog(source, -1, 1);
-    sub->flags |= 1;
+    GrabBombTarget(ctx, sub, source);
 }
 
 /* Whether the level's player is close enough for the actor to take hold of
