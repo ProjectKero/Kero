@@ -1387,6 +1387,23 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
     return fogWasOn;
 }
 
+/* The quad's corners turned about its centre: (-a, b), (b, a), (a, -b),
+ * (-b, -a), in the plane z = 0. */
+static inline void SetSpunQuadCorners(f32 (*quad)[3], f32 a, f32 b) {
+    quad[0][0] = -a;
+    quad[0][1] = b;
+    quad[0][2] = 0.0f;
+    quad[1][0] = b;
+    quad[1][1] = a;
+    quad[1][2] = 0.0f;
+    quad[2][0] = a;
+    quad[2][1] = -b;
+    quad[2][2] = 0.0f;
+    quad[3][0] = -b;
+    quad[3][1] = -a;
+    quad[3][2] = 0.0f;
+}
+
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
@@ -1436,33 +1453,11 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
                     SinCosPoly(&sinA, &cosA, p->random);
                     a = p->unk8 * (cosA + sinA);
                     b = p->unk8 * (cosA - sinA);
-                    quad[0][0] = -a;
-                    quad[0][1] = b;
-                    quad[0][2] = 0.0f;
-                    quad[1][0] = b;
-                    quad[1][1] = a;
-                    quad[1][2] = 0.0f;
-                    quad[2][0] = a;
-                    quad[2][1] = -b;
-                    quad[2][2] = 0.0f;
-                    quad[3][0] = -b;
-                    quad[3][1] = -a;
-                    quad[3][2] = 0.0f;
+                    SetSpunQuadCorners(quad, a, b);
                 } else {
                     f32 size = p->unk8;
 
-                    quad[0][0] = -size;
-                    quad[0][1] = size;
-                    quad[0][2] = 0.0f;
-                    quad[1][0] = size;
-                    quad[1][1] = size;
-                    quad[1][2] = 0.0f;
-                    quad[2][0] = size;
-                    quad[2][1] = -size;
-                    quad[2][2] = 0.0f;
-                    quad[3][0] = -size;
-                    quad[3][1] = -size;
-                    quad[3][2] = 0.0f;
+                    SetSpunQuadCorners(quad, size, size);
                 }
                 if (pool->flags & 0x20) {
                     TransformPoint(&viewMtx.m[3][0], &p->pos, worldMtx.m);
