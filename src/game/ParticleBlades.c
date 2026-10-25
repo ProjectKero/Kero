@@ -50,6 +50,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXStruct.h"
 #include "dolphin/gx/GXVert.h"
+#include "game/SpunQuadCorners.h"
 
 s16 g_ringUvRows[38][4] = {
     {0x0000, 0x0000, 0x0000, 0x1000},
@@ -309,33 +310,11 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
                     SinCosPoly(&sinA, &cosA, p->roll);
                     a = p->size * (cosA + sinA);
                     b = p->size * (cosA - sinA);
-                    in[0][0] = -a;
-                    in[0][1] = b;
-                    in[0][2] = 0.0f;
-                    in[1][0] = b;
-                    in[1][1] = a;
-                    in[1][2] = 0.0f;
-                    in[2][0] = a;
-                    in[2][1] = -b;
-                    in[2][2] = 0.0f;
-                    in[3][0] = -b;
-                    in[3][1] = -a;
-                    in[3][2] = 0.0f;
+                    SetSpunQuadCorners(in, a, b);
                 } else {
                     f32 s = p->size;
 
-                    in[0][0] = -s;
-                    in[0][1] = s;
-                    in[0][2] = 0.0f;
-                    in[1][0] = s;
-                    in[1][1] = s;
-                    in[1][2] = 0.0f;
-                    in[2][0] = s;
-                    in[2][1] = -s;
-                    in[2][2] = 0.0f;
-                    in[3][0] = -s;
-                    in[3][1] = -s;
-                    in[3][2] = 0.0f;
+                    SetSpunQuadCorners(in, s, s);
                 }
                 if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);

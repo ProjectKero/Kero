@@ -28,6 +28,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXStruct.h"
 #include "dolphin/gx/GXVert.h"
+#include "game/SpunQuadCorners.h"
 
 /* Gravity on the particles. */
 Vec g_quadParticleGravity = { 0.0f, -9.8f, 0.0f };
@@ -230,23 +231,6 @@ s32 SetParticleQuadBlendState(void *ctx) {
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
 
     return tmp;
-}
-
-/* The quad's corners turned about its centre: (-a, b), (b, a), (a, -b),
- * (-b, -a), in the plane z = 0. */
-static inline void SetSpunQuadCorners(f32 (*in)[3], f32 a, f32 b) {
-    in[0][0] = -a;
-    in[0][1] = b;
-    in[0][2] = 0.0f;
-    in[1][0] = b;
-    in[1][1] = a;
-    in[1][2] = 0.0f;
-    in[2][0] = a;
-    in[2][1] = -b;
-    in[2][2] = 0.0f;
-    in[3][0] = -b;
-    in[3][1] = -a;
-    in[3][2] = 0.0f;
 }
 
 /**

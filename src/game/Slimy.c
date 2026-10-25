@@ -53,6 +53,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ActorSlots.h"
 #include "game/macros.h"
+#include "game/SpunQuadCorners.h"
 
 static f32 DecayRelease(f32 t, f32 dt);
 
@@ -1385,23 +1386,6 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
 
     return fogWasOn;
-}
-
-/* The quad's corners turned about its centre: (-a, b), (b, a), (a, -b),
- * (-b, -a), in the plane z = 0. */
-static inline void SetSpunQuadCorners(f32 (*quad)[3], f32 a, f32 b) {
-    quad[0][0] = -a;
-    quad[0][1] = b;
-    quad[0][2] = 0.0f;
-    quad[1][0] = b;
-    quad[1][1] = a;
-    quad[1][2] = 0.0f;
-    quad[2][0] = a;
-    quad[2][1] = -b;
-    quad[2][2] = 0.0f;
-    quad[3][0] = -b;
-    quad[3][1] = -a;
-    quad[3][2] = 0.0f;
 }
 
 /**
