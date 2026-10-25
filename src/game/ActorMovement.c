@@ -1538,19 +1538,7 @@ finish_hit_reaction:
                         probeResult = ProbeDownOnto(hitNode, actor, obj, candidate);
 
                         if (probeResult != 0) {
-                            f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
-                            if (dot > 0.9f) {
-                                actor->rot[2].x = -actor->rot[1].x;
-                                actor->rot[2].y = -actor->rot[1].y;
-                                actor->rot[2].z = -actor->rot[1].z;
-                            } else if (dot < -0.9f) {
-                                actor->rot[2] = actor->rot[1];
-                            }
-                            actor->rot[1] = g_unitAxes[1];
-                            CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-                            NormalizeVec3(&actor->rot[0]);
-                            CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
-                            NormalizeVec3(&actor->rot[2]);
+                            StandUpright(actor);
                             SetMovementPose(actor, 0xE);
                         }
                     }
@@ -1726,19 +1714,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                         probeResult = ProbeDownOnto(hitNode, actor, obj, candidate);
 
                         if (probeResult != 0) {
-                            f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
-                            if (dot > 0.9f) {
-                                actor->rot[2].x = -actor->rot[1].x;
-                                actor->rot[2].y = -actor->rot[1].y;
-                                actor->rot[2].z = -actor->rot[1].z;
-                            } else if (dot < -0.9f) {
-                                actor->rot[2] = actor->rot[1];
-                            }
-                            actor->rot[1] = g_unitAxes[1];
-                            CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-                            NormalizeVec3(&actor->rot[0]);
-                            CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
-                            NormalizeVec3(&actor->rot[2]);
+                            StandUpright(actor);
                             SetMovementPose(actor, 0xE); return;
                         }
 
@@ -1805,19 +1781,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             }
             /* fallthrough */
             case 1: {
-                f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
-                if (dot > 0.9f) {
-                    actor->rot[2].x = -actor->rot[1].x;
-                    actor->rot[2].y = -actor->rot[1].y;
-                    actor->rot[2].z = -actor->rot[1].z;
-                } else if (dot < -0.9f) {
-                    actor->rot[2] = actor->rot[1];
-                }
-                actor->rot[1] = g_unitAxes[1];
-                CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-                NormalizeVec3(&actor->rot[0]);
-                CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
-                NormalizeVec3(&actor->rot[2]);
+                StandUpright(actor);
                 SetMovementPose(actor, 0xE);
                 break;
             }
