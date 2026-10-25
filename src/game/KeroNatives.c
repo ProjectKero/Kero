@@ -2443,7 +2443,7 @@ void ApplySpawnTemplateToTask(ParticleTask *task, ParticleTemplate *tmpl) {
  *
  * Allocates task stack[-2] of owner stack[-4] into its tasks[stack[-3]]
  * (AllocTask, stride 0x70) and fills it from the ParticleTemplate script
- * resource stack[-1] as ApplySpawnTemplateToTask does (inlined in retail), then
+ * resource stack[-1] with ApplySpawnTemplateToTask (inlined in retail), then
  * sets the owner as its bounds.
  */
 void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, void *stack) {
@@ -2457,24 +2457,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, void *stack) {
     if (task != NULL) {
         ParticleTemplate *tmpl = GetKeroResource(record->vm, listI[-1]);
 
-        task->emitRate = tmpl->emitRate;
-        task->life = tmpl->life;
-        task->lifeSpread = tmpl->lifeSpread;
-        task->cone = tmpl->cone;
-        task->speed = tmpl->speed;
-        task->gravity = tmpl->gravity;
-        task->gravityEnd = tmpl->gravityEnd;
-        task->size = tmpl->size;
-        task->sizeEnd = tmpl->sizeEnd;
-        task->colorStart[0] = tmpl->colorStart[0];
-        task->colorStart[1] = tmpl->colorStart[1];
-        task->colorStart[2] = tmpl->colorStart[2];
-        task->colorStart[3] = tmpl->colorStart[3];
-        task->colorEnd[0] = tmpl->colorEnd[0];
-        task->colorEnd[1] = tmpl->colorEnd[1];
-        task->colorEnd[2] = tmpl->colorEnd[2];
-        task->colorEnd[3] = tmpl->colorEnd[3];
-        task->vertexArray = tmpl->vertexArray;
+        ApplySpawnTemplateToTask(task, tmpl);
 
         task->bounds = (Actor *) owner;
     }
