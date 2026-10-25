@@ -397,7 +397,7 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
 /**
  * @note Address: 0x80138B30
  * @note Size: 0x430
- * @note Match: 95.77% (fuzzy) 28 (objcmp) 28 (rawdiff)
+ * @note Match: 97.66% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * Fills in the tangents of a rotation spline key, Kochanek-Bartels style but on
  * quaternions. The logs of the rotation from the key to its previous and to its
@@ -409,12 +409,11 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
  * Each mix goes through QuatExp and is multiplied onto the key's rotation to
  * make `tangentOut` and `tangentIn`.
  *
- * NonMatching: float register numbering in the weights, and retail copies
- * `to` from `next` with all four words loaded before any is stored (its
- * scheduler treats the stores to `to` and the loads from `next` as
- * independent; ours waits, because `to` escapes to QuatMultiply). The two
- * scales are the divisions themselves, then adjusted: retail divides
- * straight into their registers.
+ * NonMatching: retail copies `to` from `next` with all four words loaded
+ * before any is stored (its scheduler treats the stores to `to` and the loads
+ * from `next` as independent; ours waits, because `to` escapes to
+ * QuatMultiply). The two scales are the divisions themselves, then adjusted:
+ * retail divides straight into their registers.
  */
 void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSplineKey *next) {
     AlignedQuaternion prevLog;
@@ -487,11 +486,16 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
         f32 oneMinusBias = 1.0f - key->bias;
         f32 outBase = halfTension * oneMinusContinuity;
         f32 onePlusBias = 2.0f - oneMinusBias;
-        f32 prevWeightOut = -((prevScale * (outBase * onePlusBias)) - 1.0f) / 2.0f;
+        f32 prevWeightOut = -((prevScale * (outBase * onePlusBias)) - 1.0f);
         f32 inBase = halfTension * (2.0f - oneMinusContinuity);
-        f32 nextWeightOut = ((nextScale * (outBase * oneMinusBias)) - 1.0f) / 2.0f;
-        f32 nextWeightIn = nextScale * (inBase * onePlusBias) / 2.0f;
-        f32 prevWeightIn = prevScale * (-inBase * oneMinusBias) / 2.0f;
+        f32 prevWeightIn = prevScale * (-inBase * oneMinusBias);
+        f32 nextWeightIn = nextScale * (inBase * onePlusBias);
+        f32 nextWeightOut = (nextScale * (outBase * oneMinusBias)) - 1.0f;
+
+        nextWeightIn /= 2.0f;
+        nextWeightOut /= 2.0f;
+        prevWeightIn /= 2.0f;
+        prevWeightOut /= 2.0f;
 
         tangentOutMix.x = nextWeightIn * prevLog.x + nextWeightOut * nextLog.x;
         tangentOutMix.y = nextWeightIn * prevLog.y + nextWeightOut * nextLog.y;
