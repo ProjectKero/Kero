@@ -37,7 +37,7 @@
 u16 kRiderAttachPoints[2] = {0, 1};
 f32 kSteerRate = 5.0f;
 
-static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Actor *rider);
+static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading);
 static BOOL HasRootMotion(RenderSlotExtraData *extra);
 static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state);
 static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state);
@@ -331,7 +331,7 @@ static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 97.69% (fuzzy) 189 (objcmp) 189 (rawdiff)
+ * @note Match: 97.72% (fuzzy) 176 (objcmp) 176 (rawdiff)
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -357,12 +357,10 @@ static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
  *
  * Stack slots: state 0's reach test is an inline helper (IsPlayerAtMouth)
  * and states 1 and 4 declare `heading` before `dir`, as retail's slots
- * show. HoldRider's attach/heading are the one remaining slot difference:
- * retail puts them right under this function's own locals, ahead of the
- * other inlined bodies'. Written in place in TickSalamander they land
- * there (178), but its 0.1f then moves behind TickSalamander's constants
- * in .sdata2, where retail has it before StepSalamanderCarry's, the order
- * of a separately compiled helper.
+ * show. HoldRider works in two Vecs the caller declares in the block that
+ * calls it (`heading` first): its own locals would be created last, when
+ * the bottom-up inliner expands it, and land below the other inlined
+ * bodies' (MWCC gives slots in reverse order of creation).
  */
 void TickSalamander(Scene *scene, Actor *actor) {
     SalamanderExtraData *state = actor->extraData;
@@ -544,7 +542,10 @@ void TickSalamander(Scene *scene, Actor *actor) {
         }
     }
     if (rider != NULL && (state->flags & 2)) {
-        HoldRider(scene, actor, state, rider);
+        Vec heading;
+        Vec attach;
+
+        HoldRider(scene, actor, state, rider, &attach, &heading);
     }
     AdvanceAnimTimerAndEvaluate(owner, scene->frameDt);
     ownerExtra->prevPos = owner->pos;
@@ -557,26 +558,24 @@ static BOOL HasRootMotion(RenderSlotExtraData *extra) {
 
 /* Holds the carried player at the creature's attach point: point 0 in
  * states 3, 4 and 6; point 1, a little higher, in 5 and 7, turning the
- * player toward where the creature faces. */
-static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Actor *rider) {
-    Vec attach;
-    Vec heading;
-
+ * player toward where the creature faces. `attach` and `heading` are the
+ * caller's scratch Vecs. */
+static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading) {
     switch (state->state) {
     case 3:
     case 4:
     case 6:
-        GetAttachPointPositions(GetSalamanderBody(state), 1, &kRiderAttachPoints[0], &attach, FALSE);
-        rider->pos = attach;
+        GetAttachPointPositions(GetSalamanderBody(state), 1, &kRiderAttachPoints[0], attach, FALSE);
+        rider->pos = *attach;
         break;
     case 5:
     case 7:
         GetAttachPointPositions(((SalamanderExtraData *) actor->extraData)->owner, 1,
-                                &kRiderAttachPoints[1], &attach, FALSE);
-        attach.y += 0.1f;
-        rider->pos = attach;
-        SteerHeadingToward(&heading, rider, &GetSalamanderBody(state)->rot[2], scene->frameDt);
-        FaceBasisAlong(rider->rot, &heading);
+                                &kRiderAttachPoints[1], attach, FALSE);
+        attach->y += 0.1f;
+        rider->pos = *attach;
+        SteerHeadingToward(heading, rider, &GetSalamanderBody(state)->rot[2], scene->frameDt);
+        FaceBasisAlong(rider->rot, heading);
         break;
     }
 }
