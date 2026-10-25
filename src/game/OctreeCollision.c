@@ -433,6 +433,13 @@ s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *pt
     return 0;
 }
 
+/* Points `verts` at the positions of `face`'s three vertices. */
+static inline void GetFaceVertexPositions(Vec * *verts, OctreeVertex *vertices, OctreeFace *face) {
+    verts[0] = &vertices[face->vtxIndex[0]].pos;
+    verts[1] = &vertices[face->vtxIndex[1]].pos;
+    verts[2] = &vertices[face->vtxIndex[2]].pos;
+}
+
 /**
  * @note Address: 0x800CA310
  * @note Size: 0xBD0
@@ -476,9 +483,7 @@ OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec
         }
         ScaleAddVec(&hit, delta, t, ptA);
         vertices = leaf->vertices;
-        verts[0] = &vertices[face->vtxIndex[0]].pos;
-        verts[1] = &vertices[face->vtxIndex[1]].pos;
-        verts[2] = &vertices[face->vtxIndex[2]].pos;
+        GetFaceVertexPositions(verts, vertices, face);
         if (IsInsidePolygon(&face->plane.normal, &hit, verts, 3)) {
             *outHit = hit;
             return face;
@@ -505,9 +510,7 @@ OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec
         }
         ScaleAddVec(&hit, delta, t, ptA);
         vertices = leaf->vertices;
-        verts[0] = &vertices[face->vtxIndex[0]].pos;
-        verts[1] = &vertices[face->vtxIndex[1]].pos;
-        verts[2] = &vertices[face->vtxIndex[2]].pos;
+        GetFaceVertexPositions(verts, vertices, face);
         verts[3] = &vertices[face->vtxIndex[3]].pos;
         if (IsInsidePolygon(&face->plane.normal, &hit, verts, 4)) {
             *outHit = hit;
@@ -633,9 +636,7 @@ OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
             OctreeVertex *vertices = leaf->vertices;
 
             ScaleAddVec(&proj, &face->plane.normal, -dist, point);
-            verts[0] = &vertices[face->vtxIndex[0]].pos;
-            verts[1] = &vertices[face->vtxIndex[1]].pos;
-            verts[2] = &vertices[face->vtxIndex[2]].pos;
+            GetFaceVertexPositions(verts, vertices, face);
             if (IsInsidePolygon(&face->plane.normal, &proj, verts, 3)) {
                 best = fabsf(dist);
                 *outDist = dist;
@@ -652,9 +653,7 @@ OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
             OctreeVertex *vertices = leaf->vertices;
 
             ScaleAddVec(&proj, &face->plane.normal, -dist, point);
-            verts[0] = &vertices[face->vtxIndex[0]].pos;
-            verts[1] = &vertices[face->vtxIndex[1]].pos;
-            verts[2] = &vertices[face->vtxIndex[2]].pos;
+            GetFaceVertexPositions(verts, vertices, face);
             verts[3] = &vertices[face->vtxIndex[3]].pos;
             if (IsInsidePolygon(&face->plane.normal, &proj, verts, 4)) {
                 best = fabsf(dist);
