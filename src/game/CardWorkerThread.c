@@ -25,11 +25,15 @@ s32 GetCardWorkerResult(void) {
     return g_cardWorkerState.result;
 }
 
-/* Sets the worker's next job: `opcode` on `channel`. */
-static inline void SetCardWorkerJob(s32 channel, s32 opcode) {
+/* Hands the worker its next job, `opcode` on `channel` with no first
+ * argument and `arg2`: no result yet, and the card's transfer count so far. */
+static inline void SubmitCardWorkerJob(s32 channel, s32 opcode, s32 arg2) {
     g_cardWorkerState.channel = channel;
     g_cardWorkerState.opcode = opcode;
     g_cardWorkerState.arg1 = 0;
+    g_cardWorkerState.arg2 = arg2;
+    g_cardWorkerState.result = -1;
+    g_cardWorkerState.xferred = GetCardXferred(channel);
 }
 
 /**
@@ -51,10 +55,7 @@ s32 SubmitCardMountJob(s32 channel, void *workArea) {
     if (g_cardWorkerState.channel != -1) {
         result = g_cardWorkerState.result;
     } else {
-        SetCardWorkerJob(channel, 1);
-        g_cardWorkerState.arg2 = (s32) workArea;
-        g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = GetCardXferred(channel);
+        SubmitCardWorkerJob(channel, 1, (s32) workArea);
         result = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }
@@ -75,10 +76,7 @@ s32 SubmitCardUnmountJob(s32 channel) {
     if (g_cardWorkerState.channel != -1) {
         channel = g_cardWorkerState.result;
     } else {
-        SetCardWorkerJob(channel, 2);
-        g_cardWorkerState.arg2 = 0;
-        g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = GetCardXferred(channel);
+        SubmitCardWorkerJob(channel, 2, 0);
         channel = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }
@@ -131,10 +129,7 @@ s32 SubmitCardFormatJob(s32 channel) {
     if (g_cardWorkerState.channel != -1) {
         channel = g_cardWorkerState.result;
     } else {
-        SetCardWorkerJob(channel, 3);
-        g_cardWorkerState.arg2 = 0;
-        g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = GetCardXferred(channel);
+        SubmitCardWorkerJob(channel, 3, 0);
         channel = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }
@@ -505,10 +500,7 @@ s32 StopCardWorkerThread(s32 channel) {
     if (g_cardWorkerState.channel != -1) {
         channel = g_cardWorkerState.result;
     } else {
-        SetCardWorkerJob(channel, 9);
-        g_cardWorkerState.arg2 = 0;
-        g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = GetCardXferred(channel);
+        SubmitCardWorkerJob(channel, 9, 0);
         channel = 0;
         OSSignalCond(&g_cardWorkerState.cond);
     }
