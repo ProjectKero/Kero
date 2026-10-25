@@ -1062,7 +1062,7 @@ config.libs = [
             Object(Matching, "game/LookupGlyphCell.c"),
             Object(Matching, "game/ResetFontAtlas.c"),
             Object(Matching, "game/GetVecTrackLastFrame.c"),
-            Object(NonMatching, "game/CurveTracks.c"),
+            Object(Matching, "game/CurveTracks.c"),
             Object(Matching, "game/CurveChannel.c"),
             Object(Matching, "game/JitteredWaves.c"),
             Object(NonMatching, "game/SkyDome.c"),  # GenerateDomeConeMesh: register numbering only

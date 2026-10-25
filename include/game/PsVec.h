@@ -507,7 +507,7 @@ PSVEC_INLINE f32 DotVec(register Vec *a, register Vec *b) {
 }
 
 /* dst = {src.x, src.y, src.z, 1}: the quaternion with `src` as its vector part and w = 1 */
-PSVEC_INLINE void VecToQuatW1(register Quaternion *dst, register Vec *src) {
+PSVEC_INLINE void VecToQuatW1(register Quaternion *dst, register const Vec *src) {
 #ifdef __MWERKS__ // clang-format off
     register f32 xy;
     register f32 zw;

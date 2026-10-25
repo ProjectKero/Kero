@@ -397,7 +397,7 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
 /**
  * @note Address: 0x80138B30
  * @note Size: 0x430
- * @note Match: 97.66% (fuzzy) 9 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * Fills in the tangents of a rotation spline key, Kochanek-Bartels style but on
  * quaternions. The logs of the rotation from the key to its previous and to its
@@ -409,13 +409,11 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
  * Each mix goes through QuatExp and is multiplied onto the key's rotation to
  * make `tangentOut` and `tangentIn`.
  *
- * NonMatching: retail copies `to` from `next` with all four words loaded
- * before any is stored (its scheduler treats the stores to `to` and the loads
- * from `next` as independent; ours waits, because `to` escapes to
- * QuatMultiply). The two scales are the divisions themselves, then adjusted:
- * retail divides straight into their registers.
+ * `next` points to const: its memory gets an alias of its own, so the
+ * scheduler loads all four words of `next->rotation` before storing any of
+ * them into `to` (`prev`'s copy into `from` stays in pairs).
  */
-void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSplineKey *next) {
+void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, const QuatSplineKey *next) {
     AlignedQuaternion prevLog;
     AlignedQuaternion nextLog;
     Quaternion from;
