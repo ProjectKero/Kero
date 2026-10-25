@@ -25,6 +25,13 @@ s32 GetCardWorkerResult(void) {
     return g_cardWorkerState.result;
 }
 
+/* Sets the worker's next job: `opcode` on `channel`. */
+static inline void SetCardWorkerJob(s32 channel, s32 opcode) {
+    g_cardWorkerState.channel = channel;
+    g_cardWorkerState.opcode = opcode;
+    g_cardWorkerState.arg1 = 0;
+}
+
 /**
  * @note Address: 0x800AF118
  * @note Size: 0xAC
@@ -44,9 +51,7 @@ s32 SubmitCardMountJob(s32 channel, void *workArea) {
     if (g_cardWorkerState.channel != -1) {
         result = g_cardWorkerState.result;
     } else {
-        g_cardWorkerState.channel = channel;
-        g_cardWorkerState.opcode = 1;
-        g_cardWorkerState.arg1 = 0;
+        SetCardWorkerJob(channel, 1);
         g_cardWorkerState.arg2 = (s32) workArea;
         g_cardWorkerState.result = -1;
         g_cardWorkerState.xferred = GetCardXferred(channel);
@@ -70,9 +75,7 @@ s32 SubmitCardUnmountJob(s32 channel) {
     if (g_cardWorkerState.channel != -1) {
         channel = g_cardWorkerState.result;
     } else {
-        g_cardWorkerState.channel = channel;
-        g_cardWorkerState.opcode = 2;
-        g_cardWorkerState.arg1 = 0;
+        SetCardWorkerJob(channel, 2);
         g_cardWorkerState.arg2 = 0;
         g_cardWorkerState.result = -1;
         g_cardWorkerState.xferred = GetCardXferred(channel);
@@ -128,9 +131,7 @@ s32 SubmitCardFormatJob(s32 channel) {
     if (g_cardWorkerState.channel != -1) {
         channel = g_cardWorkerState.result;
     } else {
-        g_cardWorkerState.channel = channel;
-        g_cardWorkerState.opcode = 3;
-        g_cardWorkerState.arg1 = 0;
+        SetCardWorkerJob(channel, 3);
         g_cardWorkerState.arg2 = 0;
         g_cardWorkerState.result = -1;
         g_cardWorkerState.xferred = GetCardXferred(channel);
@@ -504,9 +505,7 @@ s32 StopCardWorkerThread(s32 channel) {
     if (g_cardWorkerState.channel != -1) {
         channel = g_cardWorkerState.result;
     } else {
-        g_cardWorkerState.channel = channel;
-        g_cardWorkerState.opcode = 9;
-        g_cardWorkerState.arg1 = 0;
+        SetCardWorkerJob(channel, 9);
         g_cardWorkerState.arg2 = 0;
         g_cardWorkerState.result = -1;
         g_cardWorkerState.xferred = GetCardXferred(channel);
