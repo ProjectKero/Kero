@@ -1104,7 +1104,7 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
                         }
                         break;
                     case 2:
-                        BuildSweepQueryToLocal(query, kSegmentIntersectZero, kSegmentIntersectOne);
+                        BuildSweepQueryToLocal(query, query->toLocal, kSegmentIntersectZero, kSegmentIntersectOne);
                         if (TestPointWithinScaledRadiusOfAabb(node, &query->frameMin, query->toLocal)) {
                             hit = node;
                         }

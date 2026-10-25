@@ -5179,7 +5179,7 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
 /**
  * @note Address: 0x8001211C
  * @note Size: 0x560
- * @note Match: 99.92% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 99.98% (fuzzy) 1 (objcmp) 1 (rawdiff)
  *
  * Looks for a steppable collision node ahead of `actor`: the box of its extents
  * grown `reach` along its facing (rot[2]) is made the frame of a SweepQuery
@@ -5190,15 +5190,22 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
  * extra data's supportNode, which starts out cleared. Returns whether there
  * is one.
  *
- * NonMatching: retail stores the first toLocal element through the
- * register holding &query.toLocal (ours addresses it from r1), and
- * &query.frameMin and &query.toLocal swap r29/r31. The `queryRef` alias of
- * `query` brings the residual from 12 to 7 raw diffs, and walking the
- * corners with a pointer declared after `corners` puts the loop's counter
- * step before the pointer step, as in retail (7 to 5). Tried without gain:
- * queryRef in the toLocal build or the radius test's arguments, the
- * toLocal argument spelled &query.toLocal[0] or &query.toLocal[0][0], and
- * the corner loop through a Vec pointer or as a while loop.
+ * The matrix is built into `toLocal`, the query's own, taken before the
+ * loop: as a variable it is numbered below the loop's temporaries, which
+ * gives &query.toLocal retail's r29 and &query.frameMin its r31.
+ * BuildSweepQueryCorners takes &query, so its read of frameMin makes that
+ * address a common subexpression before frameCorners'.
+ *
+ * NonMatching: retail stores the first toLocal element through r29 (the
+ * register holding toLocal); ours folds that store's address back into
+ * r1, as it does the other fifteen. In DrawRibbonPool the same register
+ * store comes from an earlier store to that element, which makes the
+ * loop's address a copy of a register rather than a constant; this
+ * function has no earlier store. Tried without gain: toLocal assigned in
+ * the case, at its declaration or elsewhere before the loop, qualified
+ * register, typed f32 *, the call's argument as the expression or an
+ * element address (also with a void * matrix parameter), the build as a
+ * loop over rows, and the alias pointer the function used to have.
  */
 s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     RenderSlotExtraData *extra = actor->extraData;
@@ -5208,8 +5215,8 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     Vec *c;
     Vec scaledMin;
     Vec scaledMax;
-    SweepQuery *queryRef;
     f32 grow;
+    Mtx44Ptr toLocal;
     Actor *node;
     s32 hit;
     s32 i;
@@ -5217,7 +5224,6 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     EnsureProbeOffset(actor, extra);
     AddVec(&query.origin, &extra->probeOffset, &actor->pos);
     grow = 1.5f * reach;
-    queryRef = &query;
     *(Vec *) query.axes[0] = actor->rot[0];
     *(Vec *) query.axes[1] = actor->rot[1];
     *(Vec *) query.axes[2] = actor->rot[2];
@@ -5260,8 +5266,9 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     if (CollectSweepQueryNodes(&query)) {
         ((RenderSlotExtraData *) actor->extraData)->supportNode = NULL;
         query.frameMax.z = actor->extentMax.z + reach;
-        BuildSweepQueryCorners(queryRef);
+        BuildSweepQueryCorners(&query);
         TransformPoints(query.toWorld, query.frameCorners, query.frameCorners, 8);
+        toLocal = query.toLocal;
         for (node = query.hits; node != NULL; node = node->listNext) {
             switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
             case 0:
@@ -5272,8 +5279,8 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
                 hit = TestSphereVsOrientedBoxNode(node, query.frameCorners);
                 break;
             case 2:
-                BuildSweepQueryToLocal(&query, 0.0f, 1.0f);
-                hit = TestPointWithinScaledRadiusOfAabb(node, &query.frameMin, query.toLocal);
+                BuildSweepQueryToLocal(&query, toLocal, 0.0f, 1.0f);
+                hit = TestPointWithinScaledRadiusOfAabb(node, &query.frameMin, toLocal);
                 break;
             }
             if (hit != 0 && (node->flags & ACTOR_FLAG_STEPPABLE)) {
