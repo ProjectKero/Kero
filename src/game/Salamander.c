@@ -186,7 +186,7 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
 /**
  * @note Address: 0x8008D8B4
  * @note Size: 0x48C
- * @note Match: 99.35% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
+ * @note Match: 99.35% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
  *
  * State 3 of ACTOR_CODE_SALAMANDER, the carry: the creature faces the rider until
  * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
