@@ -739,7 +739,7 @@ static inline s32 OctantOf(Vec *p, Vec *center) {
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 98.50% (fuzzy) 81 (objcmp) 81 (rawdiff) equivalent
+ * @note Match: 98.84% (fuzzy) 81 (objcmp) 81 (rawdiff) equivalent
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
