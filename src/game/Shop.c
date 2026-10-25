@@ -614,6 +614,20 @@ static inline void UpdateShopItemBlock(ShopState *ctx, ShopItem *item, SaveSlotD
     }
 }
 
+/* Fades item `i` of the menu down by `step`, to no less than 0. */
+static inline void FadeShopLevelDown(ShopState *state, s32 i, f32 step) {
+    state->fadeLevel[i] -= step;
+    if (state->fadeLevel[i] < 0.0f) state->fadeLevel[i] = 0.0f;
+    state->fadeAlpha[i] = (255.0f * state->fadeLevel[i]);
+}
+
+/* Fades item `i` of the menu up by `step`, to no more than 1. */
+static inline void FadeShopLevelUp(ShopState *state, s32 i, f32 step) {
+    state->fadeLevel[i] += step;
+    if (state->fadeLevel[i] > 1.0f) state->fadeLevel[i] = 1.0f;
+    state->fadeAlpha[i] = (255.0f * state->fadeLevel[i]);
+}
+
 /**
  * @note Address: 0x80063F84
  * @note Size: 0x16FC
@@ -995,98 +1009,42 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
         switch (state->field003) {
         case 0:
             if (state->field002 != 0) {
-                state->fadeLevel[1] -= 0.10000001f;
-                if (state->fadeLevel[1] < 0.0f) state->fadeLevel[1] = 0.0f;
-                state->fadeAlpha[1] = (255.0f * state->fadeLevel[1]);
-                state->fadeLevel[2] += (1.0f / 6.0f);
-                if (state->fadeLevel[2] > 1.0f) state->fadeLevel[2] = 1.0f;
-                state->fadeAlpha[2] = (255.0f * state->fadeLevel[2]);
-                state->fadeLevel[5] -= 0.10000001f;
-                if (state->fadeLevel[5] < 0.0f) state->fadeLevel[5] = 0.0f;
-                state->fadeAlpha[5] = (255.0f * state->fadeLevel[5]);
-                state->fadeLevel[6] += (1.0f / 6.0f);
-                if (state->fadeLevel[6] > 1.0f) state->fadeLevel[6] = 1.0f;
-                state->fadeAlpha[6] = (255.0f * state->fadeLevel[6]);
+                FadeShopLevelDown(state, 1, 0.10000001f);
+                FadeShopLevelUp(state, 2, (1.0f / 6.0f));
+                FadeShopLevelDown(state, 5, 0.10000001f);
+                FadeShopLevelUp(state, 6, (1.0f / 6.0f));
             } else {
-                state->fadeLevel[1] += (1.0f / 6.0f);
-                if (state->fadeLevel[1] > 1.0f) state->fadeLevel[1] = 1.0f;
-                state->fadeAlpha[1] = (255.0f * state->fadeLevel[1]);
-                state->fadeLevel[2] -= 0.10000001f;
-                if (state->fadeLevel[2] < 0.0f) state->fadeLevel[2] = 0.0f;
-                state->fadeAlpha[2] = (255.0f * state->fadeLevel[2]);
-                state->fadeLevel[5] += (1.0f / 6.0f);
-                if (state->fadeLevel[5] > 1.0f) state->fadeLevel[5] = 1.0f;
-                state->fadeAlpha[5] = (255.0f * state->fadeLevel[5]);
-                state->fadeLevel[6] -= 0.10000001f;
-                if (state->fadeLevel[6] < 0.0f) state->fadeLevel[6] = 0.0f;
-                state->fadeAlpha[6] = (255.0f * state->fadeLevel[6]);
+                FadeShopLevelUp(state, 1, (1.0f / 6.0f));
+                FadeShopLevelDown(state, 2, 0.10000001f);
+                FadeShopLevelUp(state, 5, (1.0f / 6.0f));
+                FadeShopLevelDown(state, 6, 0.10000001f);
             }
-            state->fadeLevel[3] -= 0.10000001f;
-            if (state->fadeLevel[3] < 0.0f) state->fadeLevel[3] = 0.0f;
-            state->fadeAlpha[3] = (255.0f * state->fadeLevel[3]);
-            state->fadeLevel[4] -= 0.10000001f;
-            if (state->fadeLevel[4] < 0.0f) state->fadeLevel[4] = 0.0f;
-            state->fadeAlpha[4] = (255.0f * state->fadeLevel[4]);
+            FadeShopLevelDown(state, 3, 0.10000001f);
+            FadeShopLevelDown(state, 4, 0.10000001f);
             break;
         case 1:
-            state->fadeLevel[1] -= 0.10000001f;
-            if (state->fadeLevel[1] < 0.0f) state->fadeLevel[1] = 0.0f;
-            state->fadeAlpha[1] = (255.0f * state->fadeLevel[1]);
-            state->fadeLevel[2] += (1.0f / 6.0f);
-            if (state->fadeLevel[2] > 1.0f) state->fadeLevel[2] = 1.0f;
-            state->fadeAlpha[2] = (255.0f * state->fadeLevel[2]);
-            state->fadeLevel[3] += 0.23333335f;
-            if (state->fadeLevel[3] > 1.0f) state->fadeLevel[3] = 1.0f;
-            state->fadeAlpha[3] = (255.0f * state->fadeLevel[3]);
-            state->fadeLevel[4] -= 0.23333335f;
-            if (state->fadeLevel[4] < 0.0f) state->fadeLevel[4] = 0.0f;
-            state->fadeAlpha[4] = (255.0f * state->fadeLevel[4]);
-            state->fadeLevel[5] -= 0.10000001f;
-            if (state->fadeLevel[5] < 0.0f) state->fadeLevel[5] = 0.0f;
-            state->fadeAlpha[5] = (255.0f * state->fadeLevel[5]);
-            state->fadeLevel[6] += (1.0f / 6.0f);
-            if (state->fadeLevel[6] > 1.0f) state->fadeLevel[6] = 1.0f;
-            state->fadeAlpha[6] = (255.0f * state->fadeLevel[6]);
+            FadeShopLevelDown(state, 1, 0.10000001f);
+            FadeShopLevelUp(state, 2, (1.0f / 6.0f));
+            FadeShopLevelUp(state, 3, 0.23333335f);
+            FadeShopLevelDown(state, 4, 0.23333335f);
+            FadeShopLevelDown(state, 5, 0.10000001f);
+            FadeShopLevelUp(state, 6, (1.0f / 6.0f));
             break;
         case 2:
-            state->fadeLevel[1] += (1.0f / 6.0f);
-            if (state->fadeLevel[1] > 1.0f) state->fadeLevel[1] = 1.0f;
-            state->fadeAlpha[1] = (255.0f * state->fadeLevel[1]);
-            state->fadeLevel[2] -= 0.10000001f;
-            if (state->fadeLevel[2] < 0.0f) state->fadeLevel[2] = 0.0f;
-            state->fadeAlpha[2] = (255.0f * state->fadeLevel[2]);
-            state->fadeLevel[3] -= 0.23333335f;
-            if (state->fadeLevel[3] < 0.0f) state->fadeLevel[3] = 0.0f;
-            state->fadeAlpha[3] = (255.0f * state->fadeLevel[3]);
-            state->fadeLevel[4] += 0.23333335f;
-            if (state->fadeLevel[4] > 1.0f) state->fadeLevel[4] = 1.0f;
-            state->fadeAlpha[4] = (255.0f * state->fadeLevel[4]);
-            state->fadeLevel[5] += (1.0f / 6.0f);
-            if (state->fadeLevel[5] > 1.0f) state->fadeLevel[5] = 1.0f;
-            state->fadeAlpha[5] = (255.0f * state->fadeLevel[5]);
-            state->fadeLevel[6] -= 0.10000001f;
-            if (state->fadeLevel[6] < 0.0f) state->fadeLevel[6] = 0.0f;
-            state->fadeAlpha[6] = (255.0f * state->fadeLevel[6]);
+            FadeShopLevelUp(state, 1, (1.0f / 6.0f));
+            FadeShopLevelDown(state, 2, 0.10000001f);
+            FadeShopLevelDown(state, 3, 0.23333335f);
+            FadeShopLevelUp(state, 4, 0.23333335f);
+            FadeShopLevelUp(state, 5, (1.0f / 6.0f));
+            FadeShopLevelDown(state, 6, 0.10000001f);
             break;
         case 3:
-            state->fadeLevel[1] -= 0.10000001f;
-            if (state->fadeLevel[1] < 0.0f) state->fadeLevel[1] = 0.0f;
-            state->fadeAlpha[1] = (255.0f * state->fadeLevel[1]);
-            state->fadeLevel[2] -= 0.10000001f;
-            if (state->fadeLevel[2] < 0.0f) state->fadeLevel[2] = 0.0f;
-            state->fadeAlpha[2] = (255.0f * state->fadeLevel[2]);
-            state->fadeLevel[3] += 0.23333335f;
-            if (state->fadeLevel[3] > 1.0f) state->fadeLevel[3] = 1.0f;
-            state->fadeAlpha[3] = (255.0f * state->fadeLevel[3]);
-            state->fadeLevel[4] += 0.23333335f;
-            if (state->fadeLevel[4] > 1.0f) state->fadeLevel[4] = 1.0f;
-            state->fadeAlpha[4] = (255.0f * state->fadeLevel[4]);
-            state->fadeLevel[5] -= (1.0f / 15.0f);
-            if (state->fadeLevel[5] < 0.0f) state->fadeLevel[5] = 0.0f;
-            state->fadeAlpha[5] = (255.0f * state->fadeLevel[5]);
-            state->fadeLevel[6] -= (1.0f / 15.0f);
-            if (state->fadeLevel[6] < 0.0f) state->fadeLevel[6] = 0.0f;
-            state->fadeAlpha[6] = (255.0f * state->fadeLevel[6]);
+            FadeShopLevelDown(state, 1, 0.10000001f);
+            FadeShopLevelDown(state, 2, 0.10000001f);
+            FadeShopLevelUp(state, 3, 0.23333335f);
+            FadeShopLevelUp(state, 4, 0.23333335f);
+            FadeShopLevelDown(state, 5, (1.0f / 15.0f));
+            FadeShopLevelDown(state, 6, (1.0f / 15.0f));
             break;
         }
 
