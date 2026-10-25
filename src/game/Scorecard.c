@@ -889,6 +889,15 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     }
 }
 
+/* Draws the tie banner and its description text. */
+static inline void DrawScorecardTieBanner(void) {
+    SetTexturedBlendState();
+    SetColoredTexturedQuadState(1);
+    DrawColoredQuadAtCorners(&g_scorecardTieBannerRect, 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
+    SetFontAtlas(0);
+    DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], -1);
+}
+
 /**
  * @note Address: 0x800749B0
  * @note Size: 0x2C8
@@ -920,19 +929,11 @@ void UpdateScorecardState(s32 elapsedFrames) {
 
             if (ctx->viewMode == 2) {
                 if (ctx->holeCount < 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
-                    SetTexturedBlendState();
-                    SetColoredTexturedQuadState(1);
-                    DrawColoredQuadAtCorners(&g_scorecardTieBannerRect, 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
-                    SetFontAtlas(0);
-                    DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], -1);
+                    DrawScorecardTieBanner();
                 }
             } else {
                 if (ctx->holeCount == 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
-                    SetTexturedBlendState();
-                    SetColoredTexturedQuadState(1);
-                    DrawColoredQuadAtCorners(&g_scorecardTieBannerRect, 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
-                    SetFontAtlas(0);
-                    DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], -1);
+                    DrawScorecardTieBanner();
                 }
             }
         } else {
