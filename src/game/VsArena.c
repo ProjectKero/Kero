@@ -314,22 +314,10 @@ static inline void UnlockFrogByCaps(VsArenaSetupState *state, SaveSlotData *slot
     }
 }
 
-/* Snaps the four players' cursors (widgets 13-16 x, 17-20 y) onto the first
- * stocked item slot. */
-static inline void ParkCursorsOnFirstSlot(VsArenaSetupState *state) {
-    int slot = 0;
-    int i;
-
-    for (i = 0; i < 4; i++) {
-        state->widgets[13 + i].current = state->widgets[13 + i].target = (g_vsSlotPos[slot].x + 0x1A);
-        state->widgets[17 + i].current = state->widgets[17 + i].target = (g_vsSlotPos[slot].y + 0x12);
-    }
-}
-
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 98.80% (fuzzy) 64 (objcmp) 64 (rawdiff)
+ * @note Match: 100%
  *
  * GAME_STATE_VS_ARENA (20)'s init handler. Allocates and zeroes the
  * VsArenaSetupState (g_vsArenaSetupState), then:
@@ -350,23 +338,15 @@ static inline void ParkCursorsOnFirstSlot(VsArenaSetupState *state) {
  *    g_vsSlotPos slots;
  * 7) resets the scene and fonts, loads the state's assets, starts the fade in
  *    from black and sets the pad repeat rates for all five pad slots.
- *
- * NonMatching: register allocation in the unrolled stocked-grid loop: retail
- * gives the slot pointer r5 and `stockedBase + item` r3 (ours swap them),
- * and sets `pickedBase` with a copy of `stockedBase`'s zero. Declaring `n`
- * after `item` and writing the picked indices directly took this from 89
- * to 59; the stocked indices written directly score 71.
  */
 void InitVsArenaState(void) {
     Scene *scene = g_scene;
     SaveSlotData *saveSlot = g_currentSaveSlot;
     VsArenaSetupState *state;
-    int stockedBase;
-    int pickedBase;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
     int item;
-    s32 n;
+    int n;
     int i;
 
     state = Z_Malloc(sizeof(*state));
@@ -462,24 +442,20 @@ void InitVsArenaState(void) {
     state->widgets[state->joinedPlayerCount + 4].target = 1.2f;
     state->widgets[state->joinedPlayerCount + 4].current = 1.2f;
 
-    ParkCursorsOnFirstSlot(state);
+    for (i = 0; i < 4; i++) {
+        state->widgets[13 + i].current = state->widgets[13 + i].target = (g_vsSlotPos[0].x + 0x1A);
+        state->widgets[17 + i].current = state->widgets[17 + i].target = (g_vsSlotPos[0].y + 0x12);
+    }
 
-    for (n = 0, pickedBase = stockedBase = 0; n < 4; n++) {
+    for (n = 0; n < 4; n++) {
         for (item = 0; item < 0x11; item++) {
-            int wx = stockedBase + item;
-            int wy = stockedBase + item;
-
-            wx += 0x15;
-            wy += 0x6D;
-            state->widgets[wx].current = state->widgets[wx].target = g_vsSlotPos[item].x;
-            state->widgets[wy].current = state->widgets[wy].target = g_vsSlotPos[item].y;
+            state->widgets[0x15 + item + n * 0x11].current = state->widgets[0x15 + item + n * 0x11].target = g_vsSlotPos[item].x;
+            state->widgets[0x6D + item + n * 0x11].current = state->widgets[0x6D + item + n * 0x11].target = g_vsSlotPos[item].y;
         }
         for (item = 0; item < 5; item++) {
-            state->widgets[0x59 + pickedBase + item].current = state->widgets[0x59 + pickedBase + item].target = g_vsSlotPos[0x11 + item].x;
-            state->widgets[0xB1 + pickedBase + item].current = state->widgets[0xB1 + pickedBase + item].target = g_vsSlotPos[0x11 + item].y;
+            state->widgets[0x59 + item + n * 5].current = state->widgets[0x59 + item + n * 5].target = g_vsSlotPos[0x11 + item].x;
+            state->widgets[0xB1 + item + n * 5].current = state->widgets[0xB1 + item + n * 5].target = g_vsSlotPos[0x11 + item].y;
         }
-        stockedBase += 0x11;
-        pickedBase += 5;
     }
 
     ResetScene(scene);
