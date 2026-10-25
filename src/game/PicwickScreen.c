@@ -462,10 +462,7 @@ void DrawPicwickSelectionWindow(PicwickScreen *state) {
 }
 
 static inline void BindColoredIconSheet(s32 slot) {
-    ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[slot]);
-
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotIcon(g_actorTable[slot]);
     SetColoredTexturedQuadState(1);
 }
 
