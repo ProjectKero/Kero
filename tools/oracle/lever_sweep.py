@@ -25,10 +25,18 @@ change inside the function:
   pair       two adjacent same-typed scalars become a two-element array, or
              (pairstruct) a two-field struct
   vecdelta   f32 locals named by axis (dx, dz) become one Vec's fields
+  unpair     a local anonymous struct of scalars becomes one local per field (the
+             reverse of pairstruct)
+  hoist      an inner block's declaration (no initializer) moved into the function's
+             top declaration block, at each place
   helper     one `for` loop moved into a static inline helper (and the same with
              the caller wrapped in `#pragma auto_inline off`)
   findhelper a loop that leaves one result in a caller variable moved into a static
              inline helper returning it (`r = Find(...)`)
+  block      a run of 1..--block-max statements of one block moved into a static
+             inline helper: free variables by value, by pointer, returned or moved
+             in; also with a following `if (F(local))` as its return value, and a
+             repeated indexed global (`g_rects[i].`) as a pointer parameter
 
 Some levers can change what the code computes (u32index for a negative
 index, swap when an identifier hides an alias): every candidate needs a
@@ -176,8 +184,11 @@ def levers(fn):
             yield f'chain-split:{i}', '\n'.join(new)
     yield from value_levers(fn, lines)
     yield from vec_levers(fn, lines)
+    yield from unpair_levers(fn, lines)
+    yield from hoist_levers(fn, lines)
     yield from helper_levers(fn, lines)
     yield from find_helper_levers(fn, lines)
+    yield from block_helper_levers(fn, lines)
     counters = set(re.findall(r'for \(([A-Za-z_]\w*) = ', fn))
     for c in sorted(counters):
         if re.search(r'\[' + c + r'\]', fn):
@@ -298,6 +309,69 @@ def value_levers(fn, lines):
         text = text.replace(re.sub(r'(?<![\w.>])' + re.escape(b) + r'\b', f'{st}.{b}',
                                    re.sub(r'(?<![\w.>])' + re.escape(a) + r'\b', f'{st}.{a}', decl_line)), decl_line)
         yield f'pairstruct:{a},{b}', text
+
+def unpair_levers(fn, lines):
+    """unpair: a local anonymous struct of scalars (`struct { s32 a; s32 b; }
+    row;`, on one line or several) becomes one plain local per field, the
+    reverse of pairstruct (DrawResultsScreen's tally row, which only paid off
+    together with the rolling-digit helper)."""
+    code = [x.rstrip() for x in code_lines(lines)]
+    for i, l in enumerate(code):
+        one = re.match(r'^(\s+)struct \{ (.*) \} ([A-Za-z_]\w*);$', l)
+        if one:
+            ind, fields, name, end = one.group(1), one.group(2).split(';'), one.group(3), i
+            fields = [f.strip() for f in fields if f.strip()]
+        else:
+            m = re.match(r'^(\s+)struct \{$', l)
+            if not m:
+                continue
+            ind = m.group(1)
+            end = next((j for j in range(i + 1, len(code)) if code[j].startswith(ind + '}')), None)
+            mm = re.match(r'^\s*\}\s*([A-Za-z_]\w*);$', code[end]) if end is not None else None
+            if not mm:
+                continue
+            name = mm.group(1)
+            fields = [x.strip().rstrip(';') for x in code[i + 1:end] if x.strip()]
+        parsed = [re.match(r'^((?:unsigned |signed )?[A-Za-z_]\w*(?:\s*\*)*)\s*([A-Za-z_]\w*)$', f) for f in fields]
+        if not parsed or not all(parsed):
+            continue
+        rest = '\n'.join(lines[:i] + lines[end + 1:])
+        if re.search(r'(?<![\w.>])' + re.escape(name) + r'\b(?!\s*\.)', rest) or re.search(r'&\s*' + re.escape(name) + r'\b', rest):
+            continue  # the struct is used whole (copied, passed or address taken)
+        new_names = {}
+        for p in parsed:
+            f = p.group(2)
+            new_names[f] = f if not uses(rest, f) else name + f[:1].upper() + f[1:]
+        decls = [f'{ind}{p.group(1)} {new_names[p.group(2)]};' for p in parsed]
+        text = '\n'.join(lines[:i] + decls + lines[end + 1:])
+        for f, nf in new_names.items():
+            text = re.sub(r'(?<![\w.>])' + re.escape(name) + r'\s*\.\s*' + re.escape(f) + r'\b', nf, text)
+        yield f'unpair:{name}', text
+
+
+def hoist_levers(fn, lines):
+    """hoist: a declaration without initializer in an inner block moves to each
+    place in the function's top declaration block (DrawResultsScreen's
+    `column`), when no other declaration has that name."""
+    blocks = decl_blocks(lines)
+    if not blocks:
+        return
+    top = blocks[0]
+    tind = DECL_RE.match(lines[top[0]]).group(1)
+    for b in blocks[1:]:
+        for i in b:
+            m = DECL_RE.match(lines[i])
+            if m.group(6) or m.group(1) == tind:
+                continue
+            name = m.group(3)
+            if sum(1 for l in lines if (mm := is_decl(l)) and mm.group(3) == name) != 1:
+                continue
+            for pos in range(len(top) + 1):
+                new = list(lines)
+                del new[i]
+                new.insert(top[0] + pos, tind + lines[i].strip())
+                yield f'hoist:{name}->{pos}', '\n'.join(new)
+
 
 def vec_levers(fn, lines):
     """vecdelta: f32 locals of one declaration block named by axis (dx/dz,
@@ -518,6 +592,472 @@ def find_helper_levers(fn, lines):
         yield f'findhelper:{hname}', '\n'.join(new[:h] + helper + new[h:])
 
 
+BLOCK_MAX = 8  # most non-declaration statements in one block helper (--block-max)
+UNIT_TEXT = ''  # the unit's source, for prototypes and global array types
+SCALARS = {'s8', 's16', 's32', 's64', 'u8', 'u16', 'u32', 'u64', 'int', 'unsigned int', 'unsigned', 'char',
+           'unsigned char', 'signed char', 'short', 'unsigned short', 'long', 'unsigned long', 'f32', 'f64',
+           'float', 'double', 'BOOL', 'bool', 'size_t'}
+LABEL_RE = re.compile(r'^(case\b[^:]*|default|[A-Za-z_]\w*)\s*:(?!:)')
+_headers = None
+
+
+def code_lines(lines):
+    """Each line with its comments and string/char literals blanked, so braces
+    and keywords can be counted on the code alone."""
+    out, in_comment = [], False
+    for l in lines:
+        s = ''
+        i = 0
+        while i < len(l):
+            if in_comment:
+                j = l.find('*/', i)
+                if j < 0:
+                    i = len(l)
+                else:
+                    in_comment, i = False, j + 2
+            elif l.startswith('/*', i):
+                in_comment, i = True, i + 2
+            elif l.startswith('//', i):
+                break
+            elif l[i] in '"\'':
+                q = l[i]
+                j = i + 1
+                while j < len(l) and l[j] != q:
+                    j += 2 if l[j] == '\\' else 1
+                s += q + q
+                i = j + 1
+            else:
+                s += l[i]
+                i += 1
+        out.append(s)
+    return out
+
+
+def header_text():
+    global _headers
+    if _headers is None:
+        parts = []
+        for d in ('include', 'src'):
+            for dp, _, fs in os.walk(os.path.join(ROOT, d)):
+                parts += [open(os.path.join(dp, f), encoding='utf-8', errors='replace').read()
+                          for f in fs if f.endswith('.h')]
+        _headers = '\n'.join(parts)
+    return _headers
+
+
+def lookup_type(pattern):
+    """The first group of `pattern` in the unit's source, else in the headers."""
+    for t in (UNIT_TEXT, header_text()):
+        m = re.search(pattern, t, re.M)
+        if m:
+            return re.sub(r'\s+', ' ', m.group(1)).strip()
+    return None
+
+
+def parse_stmts(code, i, end):
+    """The statements of the block contents code[i:end], each as
+    (first line, last line, kind, [(a, b) line ranges of its inner blocks])."""
+    out = []
+    j = i
+    while j < end:
+        c = code[j].strip()
+        if not c:
+            j += 1
+            continue
+        if c.startswith('#') or LABEL_RE.match(c):
+            out.append((j, j, 'label', []))
+            j += 1
+            continue
+        depth = paren = 0
+        blocks, opened = [], None
+        k = j
+        while k < end:
+            for ch in code[k]:
+                if ch == '(':
+                    paren += 1
+                elif ch == ')':
+                    paren -= 1
+                elif ch == '{':
+                    depth += 1
+                    if depth == 1:
+                        opened = k
+                elif ch == '}':
+                    depth -= 1
+                    if depth == 0 and opened is not None:
+                        if k > opened:
+                            blocks.append((opened + 1, k))
+                        opened = None
+            s = code[k].strip()
+            if depth == 0 and paren == 0 and (s.endswith(';') or s.endswith('}')):
+                nxt = next((m for m in range(k + 1, end) if code[m].strip()), None)
+                if nxt is None or not re.match(r'else\b', code[nxt].strip()):
+                    break
+            k += 1
+        word = re.match(r'[A-Za-z_]\w*|\{', c)
+        word = word.group(0) if word else ''
+        if word in ('if', 'for', 'while', 'do', 'switch'):
+            kind = 'compound'
+        elif word == '{':
+            kind = 'bare'
+        elif k == j and is_decl(code[j]):
+            kind = 'decl'
+        else:
+            kind = 'simple'
+        out.append((j, min(k, end - 1), kind, blocks))
+        j = k + 1
+    return out
+
+
+def indent(l):
+    return len(l) - len(l.lstrip())
+
+
+def addr_before(text, pos):
+    """The start of a unary `&` just before text[pos] (not `&&`, not a binary
+    `a & b`), else None."""
+    i = pos - 1
+    while i >= 0 and text[i] in ' \t':
+        i -= 1
+    if i < 0 or text[i] != '&' or (i > 0 and text[i - 1] == '&'):
+        return None
+    j = i - 1
+    while j >= 0 and text[j] in ' \t':
+        j -= 1
+    if j >= 0 and (text[j].isalnum() or text[j] in '_)]'):
+        return None
+    return i
+
+
+def addr_taken(text, v):
+    """Whether `&v` or `&v.f` occurs (`&v->f` and `&v[i]` go through v's value)."""
+    return any(addr_before(text, m.start()) is not None and not re.match(r'\s*(->|\[)', text[m.end():])
+               for m in re.finditer(r'(?<![\w.>])' + re.escape(v) + r'\b', text))
+
+
+def to_pointer(text, v):
+    """Rewrite uses of the variable v as uses through a pointer named v: `&v`
+    -> `v`, `v.f` -> `v->f`, otherwise `(*v)`."""
+    out, last = [], 0
+    for m in re.finditer(r'(?<![\w.>])' + re.escape(v) + r'\b', text):
+        amp = addr_before(text, m.start())
+        tail = text[m.end():]
+        dot = re.match(r'\s*\.(?!\.)', tail)
+        if dot:
+            out.append(text[last:m.start()] + v + '->')
+            last = m.end() + dot.end()
+        elif amp is not None and not re.match(r'\s*(->|\[)', tail):
+            out.append(text[last:amp] + v)
+            last = m.end()
+        else:
+            out.append(text[last:m.start()] + f'(*{v})')
+            last = m.end()
+    return ''.join(out) + text[last:]
+
+
+def jumps_ok(lines, code, a, b):
+    """No return, goto or label in lines[a..b], and every break/continue binds
+    to a loop (or, for break, a switch) inside the range."""
+    for L in range(a, b + 1):
+        c = code[L].strip()
+        if re.search(r'\breturn\b|\bgoto\b', c):
+            return False
+        if LABEL_RE.match(c) and not re.match(r'(case\b|default\b)', c):
+            return False
+        m = re.search(r'\b(break|continue)\s*;', c)
+        if not m:
+            continue
+        want = ('for', 'while', 'do') + (('switch',) if m.group(1) == 'break' else ())
+        cur = indent(lines[L])
+        ok = False
+        for M in range(L - 1, a - 1, -1):
+            cm = code[M].strip()
+            if not cm or re.match(r'(case\b|default\b)', cm) or indent(lines[M]) >= cur:
+                continue
+            cur = indent(lines[M])
+            w = re.match(r'[A-Za-z_]\w*', cm)
+            if w and w.group(0) in want:
+                ok = True
+                break
+            if w and w.group(0) in ('for', 'while', 'do', 'switch'):
+                break  # the nearest enclosing loop or switch is the wrong kind
+        if not ok:
+            return False
+    return True
+
+
+def block_helper_levers(fn, lines):
+    """Move a contiguous run of 1..BLOCK_MAX statements of one compound
+    statement (a bare `{ }` block's contents, a branch, part of a loop body)
+    into a static inline helper (DrawRollingDigit, LaunchSwingSweep). The
+    helper's locals and parameters are numbered as temporaries after the
+    caller's own variables. Free variables the run only reads are passed by
+    value (structs by pointer); ones it assigns or takes the address of are
+    passed by pointer, or returned when there is exactly one, or become the
+    helper's own locals when the caller uses them nowhere else and the run
+    assigns them first. Also tried: an `if` right after the run whose
+    condition calls a function on the run's own locals becomes the helper's
+    return value (`if (!H(...))`), and an indexed global read twice or more
+    (`g_rects[i].x0`) becomes a pointer parameter. Skips runs that return,
+    goto, or break/continue out of themselves."""
+    code = code_lines(lines)
+    tops = [i for i, l in enumerate(lines) if l and not l[0].isspace() and '(' in code[i]
+            and not l.startswith(('#', '/', '*', '}', 'static inline')) and not code[i].rstrip().endswith(';')]
+    if not tops:
+        return
+    h = tops[-1]
+    body = next((i for i in range(h, len(lines)) if code[i].rstrip().endswith('{')), None)
+    if body is None or lines[-1].rstrip() != '}':
+        return
+    fname = re.search(r'([A-Za-z_]\w*)\s*\(', lines[h]).group(1)
+    sig_text = ' '.join(code[h:body + 1])
+    known, arrays = {}, set()
+    for p in sig_text[sig_text.index('(') + 1:sig_text.rindex(')')].split(','):
+        m = re.match(r'^\s*(.*?[\s\*])([A-Za-z_]\w*)\s*$', p)
+        if m and m.group(2) != 'void':
+            known[m.group(2)] = m.group(1).strip()
+    decl_line = {}
+    for j in range(body + 1, len(lines)):
+        m = is_decl(code[j])
+        if m and m.group(3) not in known:
+            t = m.group(2).strip()
+            known[m.group(3)] = (t + ' *') if m.group(4) else t
+            decl_line[m.group(3)] = j
+            if m.group(4):
+                arrays.add(m.group(3))
+    # locals declared in a form is_decl does not read (`struct { ... } row;`,
+    # `s32 a, b;`): a run that uses one cannot pass it on
+    opaque = set()
+    for j in range(body + 1, len(lines)):
+        m = re.match(r'^\s*\}\s*([A-Za-z_]\w*)\s*;\s*$', code[j]) or \
+            re.match(r'^\s+[A-Za-z_][\w \*]*\s[\s\*]*([A-Za-z_]\w*(?:\s*,\s*\**\s*[A-Za-z_]\w*)+)\s*;\s*$', code[j])
+        if m and not re.match(r'^\s*(return|goto)\b', code[j]):
+            opaque |= {x.strip(' *') for x in m.group(1).split(',')} - set(known)
+    blocks = []
+
+    def collect(a, b):
+        st = parse_stmts(code, a, b)
+        blocks.append(st)
+        for s in st:
+            for x, y in s[3]:
+                collect(x, y)
+    collect(body + 1, len(lines) - 1)
+    k = max([int(n) for n in re.findall(r'\b' + re.escape(fname) + r'Block(\d+)\b', fn)] or [0])
+    done = set()
+    for st in blocks:
+        for s0 in range(len(st)):
+            if st[s0][2] == 'label':
+                continue
+            count = 0
+            for s1 in range(s0, len(st)):
+                if st[s1][2] == 'label':
+                    break
+                if st[s1][2] != 'decl':
+                    count += 1
+                if count > BLOCK_MAX:
+                    break
+                if st[s1][2] == 'decl' or (count == 1 and st[s1][2] == 'simple' and s1 + 1 >= len(st)):
+                    continue
+                a, b = st[s0][0], st[s1][1]
+                if (a, b) in done or not jumps_ok(lines, code, a, b) or \
+                        idents('\n'.join(code[a:b + 1])) & opaque:
+                    continue
+                done.add((a, b))
+                nxt = st[s1 + 1] if s1 + 1 < len(st) and st[s1 + 1][2] == 'compound' else None
+                # the run's leading declarations can also stay in the caller (moved
+                # first, passed in): LaunchSwingSweep's radius
+                lead = [j for j in range(a, b + 1) if st[s0][2] == 'decl' and j - a < sum(
+                    1 for x in st[s0:s1 + 1] if x[2] == 'decl') and is_decl(code[j])]
+                if len(lead) > 3:
+                    lead = []
+                for mask in range(1 << len(lead)):
+                    keep = [lead[i] for i in range(len(lead)) if mask >> i & 1]
+                    if len(keep) == len(lead) and keep:
+                        continue  # that is the run without its declarations, generated anyway
+                    order = keep + [j for j in lead if j not in keep]
+                    ls = lines[:a] + [lines[j] for j in order] + lines[a + len(lead):]
+                    cs = code[:a] + [code[j] for j in order] + code[a + len(lead):]
+                    dl = {v: (a + order.index(j) if j in order else j) for v, j in decl_line.items()}
+                    for name, new in _block_variants(ls, cs, body, a + len(keep), b, nxt, count, known, arrays,
+                                                     dl, h, fname, k + 1):
+                        yield name + (f'+keep{len(keep)}:{mask}' if keep else ''), new
+
+
+def _block_variants(lines, code, body, a, b, nxt, count, known, arrays, decl_line, h, fname, num):
+    hname = f'{fname}Block{num}'
+    ind = re.match(r'\s*', lines[a]).group(0)
+    run_code = '\n'.join(code[a:b + 1])
+    rlocals = [m.group(3) for m in (is_decl(code[j]) for j in range(a, b + 1)
+                                    if indent(lines[j]) == len(ind)) if m]
+    inner = {m.group(3) for m in (is_decl(code[j]) for j in range(a, b + 1)) if m}
+    after = '\n'.join(code[b + 1:])
+    before = '\n'.join(code[body + 1:a])
+    outside = before + '\n' + after
+    # absorb: `if (... F(args on run locals) ...) {` right after the run
+    absorb = None
+    if nxt is not None:
+        cond = re.match(r'^\s*if \((.*)\) \{$', code[nxt[0]])
+        if cond:
+            calls = [m for m in re.finditer(r'(?<![\w.>])([A-Za-z_]\w*)\(([^()]*)\)', cond.group(1))
+                     if idents(m.group(2)) & set(rlocals)]
+            if len(calls) == 1:
+                rest_cond = cond.group(1).replace(calls[0].group(0), '')
+                if not idents(rest_cond) & set(rlocals):
+                    absorb = (nxt[0], calls[0].group(0), calls[0].group(1))
+    used_after = [v for v in rlocals if uses(after, v)]
+    if used_after:
+        if absorb is None:
+            return
+        rest = '\n'.join([code[absorb[0]].replace(absorb[1], '')] + code[absorb[0] + 1:])
+        if any(uses(rest, v) for v in rlocals):
+            return
+        absorbs = [absorb]
+    else:
+        if count < 2 and not any(re.match(r'\s*(if|for|while|do|switch)\b|\s*\{', code[j]) for j in range(a, b + 1)) \
+                and absorb is None:
+            return
+        absorbs = [None] + ([absorb] if absorb else [])
+    # indexed global reads repeated in the run: `NAME[idx].`
+    subs = [None]
+    reps = {}
+    for m in re.finditer(r'(?<![\w.>])([A-Za-z_]\w*)\[([^\[\]]+)\]\.', run_code):
+        if (m.group(1) not in known or m.group(1) in arrays) and m.group(1) not in inner:
+            reps.setdefault(m.group(0)[:-1], []).append(m)
+    for expr, ms in reps.items():
+        nm, idx = ms[0].group(1), ms[0].group(2)
+        if len(ms) < 2 or any(re.search(r'(?<![\w.>])' + re.escape(v) + ASSIGN, run_code) for v in idents(idx)):
+            continue
+        et = known[nm][:-2].strip() if nm in arrays else \
+            lookup_type(r'^[ \t]*(?:extern\s+)?(?:static\s+)?(?:const\s+)?([A-Za-z_]\w*(?:\s*\*)*)\s+'
+                        + re.escape(nm) + r'\s*\[')
+        if not et:
+            continue
+        words = re.findall(r'[A-Z][a-z0-9]*|^[a-z]+', et)
+        pn = (words[-1].lower() if words else 'p')
+        while re.search(r'(?<![\w.>])' + pn + r'\b', '\n'.join(lines)):
+            pn += '_'
+        subs.append((expr, et, pn))
+    for sub in subs[:3]:
+        rtext = '\n'.join(lines[a:b + 1])
+        rcode = run_code
+        extra = {}
+        if sub:
+            expr, et, pn = sub
+            pat = re.compile(r'(?<![\w.>])' + re.escape(expr) + r'\.')
+            rtext, rcode = pat.sub(pn + '->', rtext), pat.sub(pn + '->', rcode)
+            extra[pn] = (et + ' *', '&' + expr)
+        for ab in absorbs:
+            full = rcode + ('\n' + ab[1] if ab else '')
+            order = [v for v in dict.fromkeys(re.findall(r'(?<![\w.>])[A-Za-z_]\w*', full))
+                     if (v in known or v in extra) and v not in inner and v not in KEYWORDS]
+            kinds = {}
+            for v in order:
+                if v in extra:
+                    kinds[v] = 'val'
+                    continue
+                t = known[v]
+                ptr_t = t.endswith('*')
+                scalar = ptr_t or t in SCALARS or v in arrays
+                direct = re.search(r'(?<![\w.>])' + re.escape(v) + ASSIGN, full) or \
+                    re.search(r'(\+\+|--)\s*' + re.escape(v) + r'\b', full) or \
+                    re.search(r'(?<![\w.>])' + re.escape(v) + r'\s*(<<=|>>=)', full)
+                field = not ptr_t and v not in arrays and re.search(
+                    r'(?<![\w.>])' + re.escape(v) + r'(?:\.\w+|\[[^\]]*\])+' + ASSIGN, full)
+                addr = v not in arrays and addr_taken(full, v)
+                if v in arrays:
+                    if re.search(r'sizeof\s*\(?\s*' + re.escape(v) + r'\b', full) or direct:
+                        break
+                    kinds[v] = 'val'
+                elif not (direct or field or addr):
+                    kinds[v] = 'val' if scalar else 'ptr'
+                else:
+                    first = re.search(r'(?<![\w.>])' + re.escape(v) + r'\b', rcode)
+                    top = False
+                    if first:
+                        line = rcode[:first.start()].count('\n')
+                        lt = code[a + line]
+                        top = indent(lines[a + line]) == len(ind) and (
+                            re.match(r'^\s*' + re.escape(v) + r' = ', lt) or re.match(r'^\s*for \(' + re.escape(v) + r' = ', lt))
+                        top = top and v not in idents(lt.split('=', 1)[1].split(';')[0])
+                    d = decl_line.get(v)
+                    init = is_decl(code[d]).group(6) if d is not None else None
+                    other = outside.replace(code[d], '') if d is not None else outside
+                    if not uses(other, v) and top and d is not None and not (init and '(' in init):
+                        kinds[v] = 'local'
+                    elif scalar and not addr and not field:
+                        kinds[v] = 'ret?' if not top else 'ret'
+                    else:
+                        kinds[v] = 'ptr'
+            else:
+                rets = [v for v in order if kinds[v] in ('ret', 'ret?')]
+                choices = [None] if not rets else ([rets[0], None] if len(rets) == 1 and not ab else [None])
+                for ret in choices:
+                    ks = dict(kinds)
+                    for v in rets:
+                        if v != ret:
+                            ks[v] = 'ptr'
+                    decl_order = [v for v in known if v in ks] + [v for v in extra if v in ks]
+                    for oname, ordr in (('', order), ('decl', decl_order)):
+                        yield from _emit(lines, code, a, b, ind, h, hname, rtext, ks, ordr, known, extra,
+                                         ret, ab, decl_line, sub, oname)
+
+
+def _emit(lines, code, a, b, ind, h, hname, rtext, ks, order, known, extra, ret, ab, decl_line, sub, oname):
+    def typed(t, v):
+        return f'{t}{"" if t.endswith("*") else " "}{v}'
+    params, args, hdecls = [], [], []
+    body_text = rtext
+    for v in order:
+        kd = ks[v]
+        t = extra[v][0] if v in extra else known[v]
+        if kd == 'val':
+            params.append(typed(t, v))
+            args.append(extra[v][1] if v in extra else v)
+        elif kd == 'ptr':
+            params.append(typed(t + ' *' if not t.endswith('*') else t + '*', v))
+            args.append('&' + v)
+            body_text = to_pointer(body_text, v)
+        elif kd == 'local' or (kd in ('ret', 'ret?') and v == ret and kd == 'ret'):
+            hdecls.append('    ' + typed(t, v) + ';')
+        elif kd == 'ret?' and v == ret:
+            params.append(typed(t, v))
+            args.append(v)
+    dedent = len(ind) - 4
+    hbody = [x[dedent:] if x.startswith(' ' * dedent) else x for x in body_text.split('\n')]
+    lead = [x for x in hbody if is_decl(x) and indent(x) == 4]
+    hbody = [x for x in hbody if x not in lead] if hdecls else hbody
+    decls = lead + hdecls if hdecls else []
+    call = f'{hname}({", ".join(args)})'
+    if ab:
+        rt = lookup_type(r'^[ \t]*(?:extern\s+)?(?:static\s+)?(?:inline\s+)?([A-Za-z_][\w \t]*?[\s\*]+)'
+                         + re.escape(ab[2]) + r'\s*\(') or 's32'
+        rt = re.sub(r'\b(static|inline|extern)\b\s*', '', rt).strip()
+        tail = [f'    return {ab[1]};']
+    elif ret:
+        rt = known[ret]
+        tail = [f'    return {ret};']
+    else:
+        rt = 'void'
+        tail = []
+    helper = [f'static inline {typed(rt, hname)}({", ".join(params) or "void"}) {{'] + \
+        (decls + [''] if decls else []) + hbody + tail + ['}', '']
+    drop = {decl_line[v] for v in order if ks[v] == 'local' and v in decl_line}
+    if ret and ks[ret] == 'ret' and ret in decl_line and not uses(
+            '\n'.join(x for j, x in enumerate(code) if j > h and (j < a or j > b) and j != decl_line[ret]), ret):
+        drop.add(decl_line[ret])
+    if ab:
+        cond_line = lines[ab[0]].replace(ab[1], call, 1)
+        new = [x for j, x in enumerate(lines[:a]) if j not in drop] + \
+            [x for j, x in enumerate(lines[b + 1:ab[0]], b + 1) if j not in drop and x.strip()] + [cond_line] + \
+            [x for j, x in enumerate(lines[ab[0] + 1:], ab[0] + 1) if j not in drop]
+    else:
+        stmt = f'{ind}{ret} = {call};' if ret else f'{ind}{call};'
+        new = [x for j, x in enumerate(lines[:a]) if j not in drop] + [stmt] + \
+            [x for j, x in enumerate(lines[b + 1:], b + 1) if j not in drop]
+    hh = next(j for j, x in enumerate(new) if x == lines[h])
+    tag = '+'.join(x for x in (f'L{a - h}-{b - h}', 'ret' if (ab or ret) else '', 'ptr' if sub else '', oname) if x)
+    yield f'block:{hname}:{tag}', '\n'.join(new[:hh] + helper + new[hh:])
+
+
 _engine = None
 _unit = None
 
@@ -550,12 +1090,16 @@ def main():
     ap.add_argument('--workers', type=int, default=max(1, min(16, (os.cpu_count() or 2) - 2)))
     ap.add_argument('--out')
     ap.add_argument('--source', help='start from this copy of the unit source instead of the file in src/')
+    ap.add_argument('--block-max', type=int, default=BLOCK_MAX,
+                    help='most statements the block lever moves into one helper (0 turns it off)')
     args = ap.parse_args()
+    globals()['BLOCK_MAX'] = args.block_max
     unit_name = unit_of(args.func)
     with Engine(project=ROOT) as engine:
         unit = Unit(engine, unit_name)
         src_path = unit.info['source']
     text = open(args.source or os.path.join(ROOT, src_path), encoding='utf-8').read()
+    globals()['UNIT_TEXT'] = text
     a, b = function_span(text, args.func)
     base_fn = text[a:b]
     out = args.out or os.path.join(ROOT, 'handoffs', 'sweeps', args.func + '.md')

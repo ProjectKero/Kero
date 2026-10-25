@@ -11,7 +11,7 @@ shared helper in retail's source; the matching side shows its exact form.
 Each hit prints how many K-statement windows the two share and where in the
 queue function (statement indices) they start.
 """
-import re, glob, sys, collections
+import re, glob, os, sys, collections
 K = int(sys.argv[1]) if len(sys.argv) > 1 else 3
 NUMS = len(sys.argv) > 2 and sys.argv[2] == 'nums'
 KW = set('if else for while do switch case default break continue return goto sizeof struct union enum typedef static inline const volatile register extern void char short int long float double signed unsigned u8 u16 u32 s8 s16 s32 f32 f64 BOOL Vec Mtx Mtx44'.split())
@@ -21,7 +21,7 @@ def strip(src):
     src = re.sub(r'//[^\n]*', ' ', src)
     return re.sub(r'^\s*#.*$', ' ', src, flags=re.M)
 def functions(path):
-    src = strip(open(path, errors='replace').read())
+    src = strip(open(path, encoding='utf-8', errors='replace').read())
     for m in re.finditer(r'^[A-Za-z_][\w \*]*?\b(\w+)\s*\(([^;{]*?)\)\s*\{', src, re.M):
         name = m.group(1)
         if name in KW: continue
@@ -45,9 +45,9 @@ def statements(body):
             if s not in ('{', '}', ';') and len(cur) > 2: out.append(s)
             cur = []
     return out
-queue = [l.strip() for l in open('handoffs/sweeps/queue.txt') if l.strip() and not l.startswith('#')]
+queue = [l.strip() for l in open('handoffs/sweeps/queue.txt', encoding='utf-8') if l.strip() and not l.startswith('#')]
 allf = []
-for p in glob.glob('src/**/*.c', recursive=True) + glob.glob('include/**/*.h', recursive=True):
+for p in [p for p in glob.glob('src/**/*.c', recursive=True) + glob.glob('include/**/*.h', recursive=True) if os.path.isfile(p)]:
     for name, body, line in functions(p):
         allf.append((name, p, line, statements(body)))
 index = collections.defaultdict(set)
