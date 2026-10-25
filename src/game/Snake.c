@@ -373,7 +373,7 @@ static inline void LaunchSnakeCaptive(Actor **rec, SnakeState *st, u16 *idx, Vec
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 98.75% (fuzzy) 86 (objcmp) 86 (rawdiff) equivalent
+ * @note Match: 99.29% (fuzzy) 86 (objcmp) 86 (rawdiff) equivalent
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
