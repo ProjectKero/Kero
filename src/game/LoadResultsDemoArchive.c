@@ -57,7 +57,6 @@ static inline void BuildExtraSecondSkeleton(RenderSlotExtraData *extra, void *da
     link->skeletonData[1] = BuildAnimSkeleton(&extra->link->skeletons[1], data);
 }
 
-
 /* Spawns a render slot of the model in sections `index` (its bounds) and
  * `index + 1` (its skeleton record), keyed `key`, stored at `*out`. */
 static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor **out, s32 *sizePtr) {
