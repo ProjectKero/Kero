@@ -1872,6 +1872,21 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
     }
 }
 
+/* Shows message `message` and opens the memory-card confirm popup with
+ * choice `selected` highlighted, moving to sub-step 1. */
+static inline void OpenSaveConfirm(SaveSlotSelectState *state, s32 message, s32 selected) {
+    ShowSaveScreenMessage(state, message);
+    state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, selected);
+    state->subStep = 1;
+}
+
+/* Closes the confirm popup, setting its widget's flag 4. */
+static inline void CloseSaveConfirm(SaveSlotSelectState *state) {
+    state->widget->flags |= 4;
+    ReleasePadTriggerPopupRecord(state->popup);
+    state->popup = NULL;
+}
+
 /**
  * @note Address: 0x8009E868
  * @note Size: 0x104
@@ -1904,9 +1919,7 @@ s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     result = -1;
 
     if (state->subStep == 0) {
-        ShowSaveScreenMessage(state, 0x11);
-        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0);
-        state->subStep = 1;
+        OpenSaveConfirm(state, 0x11, 0);
     }
 
     switch (ProbeCardStatus(state, 0)) {
@@ -1932,9 +1945,7 @@ s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
 
     if (result != -1) {
-        state->widget->flags |= 4;
-        ReleasePadTriggerPopupRecord(state->popup);
-        state->popup = NULL;
+        CloseSaveConfirm(state);
     }
 
     return result;
@@ -2073,9 +2084,7 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     result = -1;
     switch (state->subStep) {
     case 0:
-        ShowSaveScreenMessage(state, 2);
-        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1);
-        state->subStep = 1;
+        OpenSaveConfirm(state, 2, 1);
         break;
     case 1: {
         s32 outResult;
@@ -2093,9 +2102,7 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             }
         }
         if (result != -1 || state->subStep != 1) {
-            state->widget->flags |= 4;
-            ReleasePadTriggerPopupRecord(state->popup);
-            state->popup = NULL;
+            CloseSaveConfirm(state);
         }
         break;
     }
@@ -2186,9 +2193,7 @@ s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             return 1;
         }
 
-        ShowSaveScreenMessage(state, 3);
-        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1);
-        state->subStep = 1;
+        OpenSaveConfirm(state, 3, 1);
         break;
     }
 
@@ -2208,9 +2213,7 @@ s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         }
 
         if (result != -1 || state->subStep != 1) {
-            state->widget->flags |= 4;
-            ReleasePadTriggerPopupRecord(state->popup);
-            state->popup = NULL;
+            CloseSaveConfirm(state);
         }
         break;
 
@@ -2361,9 +2364,7 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     result = -1;
 
     if (state->subStep == 0) {
-        ShowSaveScreenMessage(state, 0xF);
-        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0);
-        state->subStep = 1;
+        OpenSaveConfirm(state, 0xF, 0);
     }
 
     switch (ProbeCardStatus(state, 0)) {
@@ -2389,9 +2390,7 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
 
     if (result != -1) {
-        state->widget->flags |= 4;
-        ReleasePadTriggerPopupRecord(state->popup);
-        state->popup = NULL;
+        CloseSaveConfirm(state);
     }
 
     return result;
