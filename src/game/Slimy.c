@@ -85,11 +85,11 @@ static inline void WritePulledPosition(Vec *pos, f32 peak, f32 amount, f32 pullX
  * middle, shallower toward its edges, and nothing 0.69 or more away on
  * either axis. */
 static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 depth) {
-    f32 x = pos->x;
+    f32 dz;
     f32 z;
     f32 d;
     f32 dx;
-    f32 dz;
+    f32 x = pos->x;
     f32 dent;
     s32 outside;
     f32 y;
@@ -1012,7 +1012,7 @@ static inline f32 GetPullDepth(SlimyBody *body) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 98.48% (fuzzy) 266 (objcmp) 266 (rawdiff) equivalent
+ * @note Match: 99.11% (fuzzy) 179 (objcmp) 179 (rawdiff) equivalent
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
