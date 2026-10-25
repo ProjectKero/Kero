@@ -1104,21 +1104,48 @@ static inline void DrawScoreDigit(FloatUvRect *src, s32 digit, f32 rowY, f32 dx)
 
 /* Draws a copy of `icon` shifted down by yShift and scaled about its own
  * centre by `scale`, tinted grey by the same factor (0.8 gives the dim
- * default 0xCCCCCCFF). */
+ * default 0xCCCCCCFF). The half extents are scaled in place, as retail keeps
+ * each one in a single register. */
 static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scale) {
-    FloatUvRect rect = *icon;
+    FloatUvRect rect;
     f32 cx, cy, hx, hy;
-    f32 width;
     s32 grey;
 
+    rect = *icon;
+    hx = 0.5f * (rect.x1 - rect.x0);
     rect.y0 += yShift;
-    width = rect.x1 - rect.x0;
     rect.y1 += yShift;
-    hy = 0.5f * (rect.y1 - rect.y0) * scale;
-    hx = 0.5f * width * scale;
+    hy = (rect.y1 - rect.y0) * 0.5f;
     cx = 0.5f * (rect.x0 + rect.x1);
-    cy = 0.5f * (rect.y0 + rect.y1);
+    cy = (rect.y0 + rect.y1) * 0.5f;
     grey = (255.0f * scale);
+    hy *= scale;
+    hx *= scale;
+    rect.x0 = cx - hx;
+    rect.x1 = cx + hx;
+    rect.y0 = cy - hy;
+    rect.y1 = cy + hy;
+    DrawColoredFloatUvRectQuad(&rect, (grey << 24) | ((grey & 0xFF) << 16) | ((grey & 0xFF) << 8) | 0xFF, 1.0f);
+}
+
+/* Artificial: DrawScaledColoredQuad with the half width computed after the
+ * centre's x. The shrinking icon's quad schedules like retail only with this
+ * order; no single body yet gives every call site retail's order. */
+static inline void DrawShrinkingColoredQuad(FloatUvRect *icon, f32 yShift, f32 scale) {
+    FloatUvRect rect;
+    f32 cx, cy, hx, hy;
+    s32 grey;
+
+    rect = *icon;
+    rect.y0 += yShift;
+    rect.y1 += yShift;
+    hy = (rect.y1 - rect.y0) * 0.5f;
+    cx = 0.5f * (rect.x0 + rect.x1);
+    hx = 0.5f * (rect.x1 - rect.x0);
+    cy = (rect.y0 + rect.y1) * 0.5f;
+    grey = (255.0f * scale);
+    hy *= scale;
+    hx *= scale;
     rect.x0 = cx - hx;
     rect.x1 = cx + hx;
     rect.y0 = cy - hy;
@@ -1354,7 +1381,7 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 96.41% (fuzzy) 282 (objcmp) 282 (rawdiff)
+ * @note Match: 97.52% (fuzzy) 267 (objcmp) 267 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
@@ -1384,7 +1411,9 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
  * only its u1 texture coordinate.
  *
  * NonMatching: register numbering in the score loops and the banner cases,
- * and scheduling in the scaled icon quads.
+ * and scheduling in four of the six scaled icon quads. The dim icons'
+ * quads schedule like retail; the growing and shrinking ones still differ
+ * (the N-player loop's most, chiefly the shrinking icon's).
  *
  * Not equivalent: besides register numbering, retail keeps the
  * int-to-float bias word in one register (r27) for every conversion through
@@ -1557,7 +1586,7 @@ void DrawChampionOverlay(LevelData *level) {
                 if (i == level->shot.player) {
                     DrawScaledColoredQuad(&icon, yShift, 0.2f * level->shot.swapTime + 0.8f);
                 } else if (i == level->shot.previousPlayer) {
-                    DrawScaledColoredQuad(&icon, yShift, 1.0f - 0.2f * level->shot.swapTime);
+                    DrawShrinkingColoredQuad(&icon, yShift, 1.0f - 0.2f * level->shot.swapTime);
                 } else {
                     DrawScaledColoredQuad(&icon, yShift, 0.8f);
                 }
@@ -1570,7 +1599,7 @@ void DrawChampionOverlay(LevelData *level) {
                 if (i == level->shot.player) {
                     DrawScaledColoredQuad(icon, yShift, 0.2f * level->shot.swapTime + 0.8f);
                 } else if (i == level->shot.previousPlayer) {
-                    DrawScaledColoredQuad(icon, yShift, 1.0f - 0.2f * level->shot.swapTime);
+                    DrawShrinkingColoredQuad(icon, yShift, 1.0f - 0.2f * level->shot.swapTime);
                 } else {
                     DrawScaledColoredQuad(icon, yShift, 0.8f);
                 }
