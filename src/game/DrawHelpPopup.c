@@ -61,10 +61,20 @@ TexturedRect g_helpPopupRowRects[5] = {
  * PAD_TRIGGER_POPUP_ITEM_HIDDEN until the cursor scrolls to them. */
 #define HELP_POPUP_VISIBLE_ROWS 6
 
+/* The first item after `index` that is neither disabled nor hidden, or
+ * `count` when there is none. */
+static inline s32 FindNextSelectableItem(PadTriggerPopupRecord *record, s32 index, u8 count) {
+    for (index++; index < count
+                  && (record->items[index].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN));
+         index++) {
+    }
+    return index;
+}
+
 /**
  * @note Address: 0x800BF94C
  * @note Size: 0x2C8
- * @note Match: 98.37% (fuzzy) 46 (objcmp) 46 (rawdiff) equivalent
+ * @note Match: 99.21% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  *
  * The help popup's pad handler (its callback's op 2), in place of
  * UpdatePadTriggerPopupRecord's own handling. Wraps `elapsed` into
@@ -79,16 +89,21 @@ TexturedRect g_helpPopupRowRects[5] = {
  * `next` keeps `index + 1` in its own register through the scroll step, as
  * retail does.
  *
- * NonMatching: volatile register numbering only (retail holds the
- * item count in r5, the index in r7 and `next` in r4). Tried without gain:
- * declaration and initializer orders, the counter types, other first-loop
- * forms.
+ * NonMatching: equivalent; volatile register numbering only. The
+ * FindNextSelectableItem boundary and the `int` counter put the item count in
+ * r5 as retail does; retail also holds the index in r7 and `next` in r4, where
+ * ours has them in r6 and r7 (and the item pointer in r4 for retail's r6).
+ * The oracle's colouring model says numbering `next` right after the
+ * `&record->items[index + 1]` common subexpression would give retail's
+ * registers; no source spelling that does that has been found. Tried without
+ * gain: declaration and initializer orders, `next` spelled out as
+ * `index + 1`, a helper for the upward search too.
  */
 s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     PadTriggerPopupItem *entry;
     u8 count;
     s32 index;
-    s32 i;
+    int i;
 
     if (record->elapsed > (2.0f * PI_F)) {
         record->elapsed -= (2.0f * PI_F);
@@ -119,10 +134,7 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
             record->items[index + 1].flags &= ~PAD_TRIGGER_POPUP_ITEM_HIDDEN;
             index = next;
         } else {
-            for (index++; index < count
-                          && (record->items[index].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN));
-                 index++) {
-            }
+            index = FindNextSelectableItem(record, index, count);
         }
         if (index < record->itemCount) {
             entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
