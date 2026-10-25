@@ -1354,7 +1354,7 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 96.38% (fuzzy) 289 (objcmp) 289 (rawdiff)
+ * @note Match: 96.41% (fuzzy) 282 (objcmp) 282 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
@@ -1549,8 +1549,8 @@ void DrawChampionOverlay(LevelData *level) {
         FlushChannelState();
         if (level->playerCount == 2) {
             for (i = 0; i < 2; i++) {
-                FloatUvRect icon = g_characterIconRects[GetModelKind(level->playerStates[i].parts[0])];
                 f32 yShift = 88.0f * i;
+                FloatUvRect icon = g_characterIconRects[GetModelKind(level->playerStates[i].parts[0])];
 
                 icon.x0 += 12.0f;
                 icon.x1 += 12.0f;
