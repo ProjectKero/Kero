@@ -643,6 +643,13 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
     }
 }
 
+/* Restarts the face's and both funnels' animation steps. */
+static inline void ResetBlizzardSteps(BlizzardMonsterBody *body) {
+    body->face.step = 0;
+    body->funnelB.step = 0;
+    body->funnelA.step = 0;
+}
+
 /**
  * @note Address: 0x80058BFC
  * @note Size: 0x194
@@ -709,9 +716,7 @@ void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     body->unkC8 = 0.0f;
     body->state = 2;
     body->mode = 2;
-    body->face.step = 0;
-    body->funnelB.step = 0;
-    body->funnelA.step = 0;
+    ResetBlizzardSteps(body);
     body->dirX = body->unk54;
     body->dirZ = body->unk58;
     StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 2);
@@ -826,6 +831,15 @@ static inline void FaceCamera(Scene *scene, Actor *turned) {
     }
 }
 
+/* Enters state 4: the steps restarted, unkCC at 5 and the event fiber
+ * at step 4. */
+static inline void StartBlizzardState4(BlizzardMonsterBody *body, Actor *actor) {
+    body->state = 4;
+    ResetBlizzardSteps(body);
+    body->unkCC = 5.0f;
+    StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 4);
+}
+
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
@@ -873,12 +887,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
             if (body->unkC4 > 0.0f) {
                 body->unkC4 -= scene->frameDt;
             } else if (player == NULL) {
-                body->state = 4;
-                body->face.step = 0;
-                body->funnelB.step = 0;
-                body->funnelA.step = 0;
-                body->unkCC = 5.0f;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 4);
+                StartBlizzardState4(body, actor);
             } else {
                 s32 near;
                 f32 groundY = actor->pos.y;
@@ -901,12 +910,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
                     }
                 }
                 if (near == 0) {
-                    body->state = 4;
-                    body->face.step = 0;
-                    body->funnelB.step = 0;
-                    body->funnelA.step = 0;
-                    body->unkCC = 5.0f;
-                    StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 4);
+                    StartBlizzardState4(body, actor);
                 }
             }
             break;
