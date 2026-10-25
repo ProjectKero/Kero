@@ -51,16 +51,15 @@ static inline void *InflateArchiveSection(u8 *archive, s32 index, s32 *sizeOut) 
     return data;
 }
 
-/* Builds the second skeleton of the model of `actor` from `data`. */
-static inline void BuildActorSecondSkeleton(Actor *actor, void *data) {
-    ParsedBlobHeader *link = ((RenderSlotExtraData *) actor->extraData)->link;
-    link->skeletonData[1] = BuildAnimSkeleton(&((RenderSlotExtraData *) actor->extraData)->link->skeletons[1], data);
-}
-
 /* Builds the second skeleton of the model whose extra data is `extra` from `data`. */
 static inline void BuildExtraSecondSkeleton(RenderSlotExtraData *extra, void *data) {
     ParsedBlobHeader *link = extra->link;
     link->skeletonData[1] = BuildAnimSkeleton(&extra->link->skeletons[1], data);
+}
+
+/* Builds the second skeleton of the model of `actor` from `data`. */
+static inline void BuildActorSecondSkeleton(Actor *actor, void *data) {
+    BuildExtraSecondSkeleton(actor->extraData, data);
 }
 
 /* Spawns a render slot of the model in sections `index` (its bounds) and
