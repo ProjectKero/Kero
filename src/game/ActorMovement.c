@@ -1408,10 +1408,31 @@ static inline s32 ProbeDownOnto(Actor *node, Actor *actor, RenderSlotExtraData *
     return TestVerticalProbeVsActor(node, actor, &probePos, &probeOut, 1.0f) != 0;
 }
 
+/* Probes the point 0x18 steps ahead on the track's path (clamped to its end) and, if the actor
+ * can stand on what is below it, stands it upright in pose 0xE. */
+static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Actor *hitNode, Actor *actor, RenderSlotExtraData *obj) {
+    IndexedElementArray *path = track->path;
+    s32 idx = cursor + 0x18;
+    Vec *candidate;
+    s32 probeResult;
+
+    if (idx >= (s32) count) {
+        idx = count - 1;
+    }
+    candidate = GetIndexedElement(path, idx);
+
+    probeResult = ProbeDownOnto(hitNode, actor, obj, candidate);
+
+    if (probeResult != 0) {
+        StandUpright(actor);
+        SetMovementPose(actor, 0xE);
+    }
+}
+
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 99.66% (fuzzy) 36 (objcmp) 36 (rawdiff) equivalent
+ * @note Match: 99.66% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1522,22 +1543,7 @@ finish_hit_reaction:
                         MotionSweep *track = obj->sweep;
                         u16 cursor = track->pathCursor;
                         u16 count = track->pathCount;
-                        IndexedElementArray *path = track->path;
-                        s32 idx = cursor + 0x18;
-                        Vec *candidate;
-                        s32 probeResult;
-
-                        if (idx >= (s32) count) {
-                            idx = count - 1;
-                        }
-                        candidate = GetIndexedElement(path, idx);
-
-                        probeResult = ProbeDownOnto(hitNode, actor, obj, candidate);
-
-                        if (probeResult != 0) {
-                            StandUpright(actor);
-                            SetMovementPose(actor, 0xE);
-                        }
+                        LandJumpOnPath(track, cursor, count, hitNode, actor, obj);
                     }
                 } else {
                     AlignActorToMotion(actor, obj);
