@@ -347,7 +347,6 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     switch (mark->phase) {
     case 7: {
         if (g_motionTrailBuffer.ptrCount != 0) {
-
             ResetMotionPlayback(mark->trailA);
             AppendLaunchTrailFrames(mark);
             SetMotionFramesRepeats(mark->trailA, -1);
