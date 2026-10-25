@@ -239,6 +239,13 @@ static void BindSlotShapeTexture(s32 slotIdx);
 
 /* Pooled .sdata2 float constants. */
 
+/* Puts the slot at (`x`, `y`) at its full 1.8 scale. */
+static inline void PlaceBottleCapSlot(BottleCapSlot *slot, f32 x, f32 y) {
+    slot->x = x;
+    slot->y = y;
+    slot->scale = 1.8f;
+}
+
 /**
  * @note Address: 0x8008C3C0
  * @note Size: 0x294
@@ -308,9 +315,7 @@ void InitBottleCapState(void) {
         }
 
         slot->model = model = g_actorTable[199 + i];
-        slot->x = 3.6f;
-        slot->y = 640.1f;
-        slot->scale = 1.8f;
+        PlaceBottleCapSlot(slot, 3.6f, 640.1f);
         Mtx33ToMtx44Alt(slot->modelMtx, model->rotMtx);
         if (model != NULL) {
             model->flags |= (ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_DYNAMIC | ACTOR_FLAG_HIDDEN);
@@ -812,15 +817,11 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                         for (i = 0; i < 50; i++, slot++) {
                             if (i == gallery->selected) {
                                 slot->mode = BOTTLE_CAP_SLOT_INSPECTED;
-                                slot->x = 0.0f;
-                                slot->y = 0.0f;
-                                slot->scale = 1.8f;
+                                PlaceBottleCapSlot(slot, 0.0f, 0.0f);
                                 Mtx44Identity(slot->spin);
                             } else {
                                 slot->mode = BOTTLE_CAP_SLOT_GRID;
-                                slot->x = 3.6f;
-                                slot->y = 640.1f;
-                                slot->scale = 1.8f;
+                                PlaceBottleCapSlot(slot, 3.6f, 640.1f);
                             }
                         }
                         PlayUISound(0x178);
