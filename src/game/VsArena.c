@@ -304,10 +304,32 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
     }
 }
 
+/* Unlocks frog `bit` when either bottle cap `a` or `b` of the slot's byte
+ * `byte` is collected. */
+static inline void UnlockFrogByCaps(VsArenaSetupState *state, SaveSlotData *slot, int byte, int a, int b, int bit) {
+    s32 caps = slot->bottleCaps[byte];
+
+    if ((caps & a) || (caps & b)) {
+        state->availableFrogMask |= bit;
+    }
+}
+
+/* Snaps the four players' cursors (widgets 13-16 x, 17-20 y) onto the first
+ * stocked item slot. */
+static inline void ParkCursorsOnFirstSlot(VsArenaSetupState *state) {
+    int slot = 0;
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        state->widgets[13 + i].current = state->widgets[13 + i].target = (g_vsSlotPos[slot].x + 0x1A);
+        state->widgets[17 + i].current = state->widgets[17 + i].target = (g_vsSlotPos[slot].y + 0x12);
+    }
+}
+
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 99.25% (fuzzy) 89 (objcmp) 89 (rawdiff)
+ * @note Match: 98.80% (fuzzy) 64 (objcmp) 64 (rawdiff)
  *
  * GAME_STATE_VS_ARENA (20)'s init handler. Allocates and zeroes the
  * VsArenaSetupState (g_vsArenaSetupState), then:
@@ -329,27 +351,23 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
  * 7) resets the scene and fonts, loads the state's assets, starts the fade in
  *    from black and sets the pad repeat rates for all five pad slots.
  *
- * The `zero` local lowers the raw diff count while fuzzy dips slightly.
- *
- * The stocked grid's two widget indices start as `stockedBase + item` and
- * add their row offset in statements of their own (152 -> 89; one shared
- * `stockedBase + item` local costs 10 more differences).
- *
- * NonMatching: register allocation in the unrolled widget loops. Retail
- * keeps the player counter in the save flags' register, so the two share
- * `n`.
+ * NonMatching: register allocation in the unrolled stocked-grid loop: retail
+ * gives the slot pointer r5 and `stockedBase + item` r3 (ours swap them),
+ * and sets `pickedBase` with a copy of `stockedBase`'s zero. Declaring `n`
+ * after `item` and writing the picked indices directly took this from 89
+ * to 59; the stocked indices written directly score 71.
  */
 void InitVsArenaState(void) {
     Scene *scene = g_scene;
     SaveSlotData *saveSlot = g_currentSaveSlot;
     VsArenaSetupState *state;
-    s32 n; /* the save flags, then the player in the widget loop */
-    s32 saveFlags7C;
+    int stockedBase;
+    int pickedBase;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
     int item;
+    s32 n;
     int i;
-    int zero;
 
     state = Z_Malloc(sizeof(*state));
     g_vsArenaSetupState = state;
@@ -410,49 +428,28 @@ void InitVsArenaState(void) {
     }
 
     state->availableFrogMask = 0xF;
-    n = saveSlot->bottleCaps[0];
-    if ((n & 0x10) || (n & 0x20)) {
-        state->availableFrogMask |= 0x10;
-    }
-    n = saveSlot->bottleCaps[1];
-    if ((n & 0x10) || (n & 0x20)) {
-        state->availableFrogMask |= 0x20;
-    }
-    n = saveSlot->bottleCaps[1];
-    if ((n & 0x40) || (n & 0x80)) {
-        state->availableFrogMask |= 0x40;
-    }
-    n = saveSlot->bottleCaps[1];
-    if ((n & 0x01) || (n & 0x02)) {
-        state->availableFrogMask |= 0x80;
-    }
-    n = saveSlot->bottleCaps[1];
-    if ((n & 0x04) || (n & 0x08)) {
-        state->availableFrogMask |= 0x100;
-    }
-    n = saveSlot->bottleCaps[0];
-    if ((n & 0x40) || (n & 0x80)) {
-        state->availableFrogMask |= 0x200;
-    }
+    UnlockFrogByCaps(state, saveSlot, 0, 0x10, 0x20, 0x10);
+    UnlockFrogByCaps(state, saveSlot, 1, 0x10, 0x20, 0x20);
+    UnlockFrogByCaps(state, saveSlot, 1, 0x40, 0x80, 0x40);
+    UnlockFrogByCaps(state, saveSlot, 1, 0x01, 0x02, 0x80);
+    UnlockFrogByCaps(state, saveSlot, 1, 0x04, 0x08, 0x100);
+    UnlockFrogByCaps(state, saveSlot, 0, 0x40, 0x80, 0x200);
     if (saveSlot->bottleCaps[2] & 0x01) {
         state->availableFrogMask |= 0x400;
     }
-    saveFlags7C = saveSlot->unlockMask;
-    if (saveFlags7C & 0x10) {
+    if (saveSlot->unlockMask & 0x10) {
         state->availableFrogMask |= 0x1000;
     }
-    saveFlags7C = saveSlot->unlockMask;
-    if (saveFlags7C & 0x20) {
+    if (saveSlot->unlockMask & 0x20) {
         state->availableFrogMask |= 0x2000;
     }
 
     FadeUpOverlay(&state->doneChoices[0], 1.0f);
-    zero = 0;
 
     {
         int w;
 
-        for (w = zero; w < 0xC5; w++) {
+        for (w = 0; w < 0xC5; w++) {
             state->widgets[w].target = 1.0f;
             state->widgets[w].current = 1.0f;
             state->widgets[w].rate = 0.0f;
@@ -465,16 +462,10 @@ void InitVsArenaState(void) {
     state->widgets[state->joinedPlayerCount + 4].target = 1.2f;
     state->widgets[state->joinedPlayerCount + 4].current = 1.2f;
 
-    for (i = zero; i < 4; i++) {
-        state->widgets[13 + i].current = state->widgets[13 + i].target = (g_vsSlotPos[zero].x + 0x1A);
-        state->widgets[17 + i].current = state->widgets[17 + i].target = (g_vsSlotPos[zero].y + 0x12);
-    }
+    ParkCursorsOnFirstSlot(state);
 
-    for (n = zero; n < 4; n++) {
-        int pickedBase = n * 5u;
-        int stockedBase = n * 0x11u;
-
-        for (item = zero; item < 0x11; item++) {
+    for (n = 0, pickedBase = stockedBase = 0; n < 4; n++) {
+        for (item = 0; item < 0x11; item++) {
             int wx = stockedBase + item;
             int wy = stockedBase + item;
 
@@ -483,13 +474,12 @@ void InitVsArenaState(void) {
             state->widgets[wx].current = state->widgets[wx].target = g_vsSlotPos[item].x;
             state->widgets[wy].current = state->widgets[wy].target = g_vsSlotPos[item].y;
         }
-        for (item = zero; item < 5; item++) {
-            int wx = pickedBase + item + 0x59;
-            int wy = pickedBase + item + 0xB1;
-
-            state->widgets[wx].current = state->widgets[wx].target = g_vsSlotPos[0x11 + item].x;
-            state->widgets[wy].current = state->widgets[wy].target = g_vsSlotPos[0x11 + item].y;
+        for (item = 0; item < 5; item++) {
+            state->widgets[0x59 + pickedBase + item].current = state->widgets[0x59 + pickedBase + item].target = g_vsSlotPos[0x11 + item].x;
+            state->widgets[0xB1 + pickedBase + item].current = state->widgets[0xB1 + pickedBase + item].target = g_vsSlotPos[0x11 + item].y;
         }
+        stockedBase += 0x11;
+        pickedBase += 5;
     }
 
     ResetScene(scene);
@@ -504,7 +494,7 @@ void InitVsArenaState(void) {
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState.phase = zero;
+    g_fadeState.phase = 0;
     ConfigurePadRepeatState(0x1F, 0xF, 8, 4);
 }
 
