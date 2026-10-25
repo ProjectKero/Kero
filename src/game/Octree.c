@@ -156,6 +156,14 @@ void FreeOctreeRoot(OctreeRoot *root) {
     }
 }
 
+/* A vertex with one set of texture coordinates: the other two are zero. */
+static inline void ClearExtraTexCoords(OctreeVertex *d) {
+    d->texCoords[2].v = 0;
+    d->texCoords[2].u = 0;
+    d->texCoords[1].v = 0;
+    d->texCoords[1].u = 0;
+}
+
 /**
  * @note Address: 0x800AA65C
  * @note Size: 0x4C
@@ -176,10 +184,7 @@ void *DecodeOctreeVertexUv0(void *dest, void *src) {
 
     d->pos = s->pos;
     d->normal = s->normal;
-    d->texCoords[2].v = 0;
-    d->texCoords[2].u = 0;
-    d->texCoords[1].v = 0;
-    d->texCoords[1].u = 0;
+    ClearExtraTexCoords(d);
     d->texCoords[0].v = 0;
     d->texCoords[0].u = 0;
 
@@ -207,10 +212,7 @@ void *DecodeOctreeVertexUv1(void *dest, void *src) {
     d->pos = s->pos;
     d->normal = s->normal;
     d->texCoords[0] = s->texCoords[0];
-    d->texCoords[2].v = 0;
-    d->texCoords[2].u = 0;
-    d->texCoords[1].v = 0;
-    d->texCoords[1].u = 0;
+    ClearExtraTexCoords(d);
 
     return &s->texCoords[1];
 }
@@ -287,10 +289,7 @@ void *DecodeOctreeVertexColorUv0(void *dest, void *src) {
     d->pos = s->pos;
     d->normal = s->normal;
     d->color = s->color;
-    d->texCoords[2].v = 0;
-    d->texCoords[2].u = 0;
-    d->texCoords[1].v = 0;
-    d->texCoords[1].u = 0;
+    ClearExtraTexCoords(d);
     d->texCoords[0].v = 0;
     d->texCoords[0].u = 0;
 
@@ -316,10 +315,7 @@ void *DecodeOctreeVertexColorUv1(void *dest, void *src) {
     d->normal = s->normal;
     d->color = s->color;
     d->texCoords[0] = s->texCoords[0];
-    d->texCoords[2].v = 0;
-    d->texCoords[2].u = 0;
-    d->texCoords[1].v = 0;
-    d->texCoords[1].u = 0;
+    ClearExtraTexCoords(d);
 
     return &s->texCoords[1];
 }
