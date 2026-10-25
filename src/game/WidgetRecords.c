@@ -114,6 +114,16 @@ static inline void InsertText(WidgetRecord *record, char *str) {
     record->text = str;
 }
 
+/* Empties the record's glyph grid and puts the cursor back at the indent
+ * on the first row. */
+static inline void ResetWidgetText(WidgetRecord *record) {
+    memset(record->glyphs, 0, record->cols * record->rows * 4);
+    record->col = record->indentCol;
+    record->lineWidth = record->indentCol * record->measureCellWidth;
+    record->row = 0;
+    record->flags &= ~0x200;
+}
+
 /* Control code 0x0F and its sub-code: 0 n stores n in typewriterDelay
  * (which the ending step then reloads from charDelay), 1 waits for
  * `skipWaits`, 2 clears the glyph grid and 3 skips two bytes. Returns
@@ -130,11 +140,7 @@ static inline BOOL RunTextCommand(WidgetRecord *record, u32 skipWaits) {
         record->textPos -= 2;
         break;
     case 2:
-        memset(record->glyphs, 0, record->cols * record->rows * 4);
-        record->col = record->indentCol;
-        record->lineWidth = record->indentCol * record->measureCellWidth;
-        record->row = 0;
-        record->flags &= ~0x200;
+        ResetWidgetText(record);
         break;
     case 3:
         record->textPos += 2;
@@ -825,11 +831,7 @@ void SetWidgetRecordFormattedText(WidgetRecord *record, char *text, WidgetFormat
  * start of the first line and drops the current and queued text.
  */
 void ClearWidgetRecordText(WidgetRecord *record) {
-    memset(record->glyphs, 0, record->cols * record->rows * 4);
-    record->col = record->indentCol;
-    record->lineWidth = record->indentCol * record->measureCellWidth;
-    record->row = 0;
-    record->flags &= ~0x200;
+    ResetWidgetText(record);
     record->savedText = NULL;
     record->text = NULL;
     record->savedTextPos = 0;
