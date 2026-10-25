@@ -1023,32 +1023,32 @@ static inline void BindBlendedUiTexture(s32 texture) {
 }
 
 /* Sets the corners of the atlas cell for digit `digit`: the digits 1-4 and 5-8
- * are two rows of four cells, 9 and 0 start a third. */
+ * are two rows of four cells, 9 and 0 start a third. Each branch sets the
+ * corners in order, u0 v0 then u1 v1, which gives retail's store schedule. */
 static inline void SetDigitUv(FloatUvUvCorners *uv, s32 digit) {
     if (digit > 0 && digit < 5) {
         s32 x = (digit - 1) << 6;
 
-        uv->v0 = 0;
-        uv->v1 = 0x1492;
         uv->u0 = DIGIT_CELL_U0(x);
+        uv->v0 = 0;
         uv->u1 = DIGIT_CELL_U1(x);
+        uv->v1 = 0x1492;
     } else if (digit > 0 && digit < 9) {
         s32 x = (digit - 5) << 6;
 
-        uv->v0 = 0x1492;
-        uv->v1 = 0x2924;
         uv->u0 = DIGIT_CELL_U0(x);
+        uv->v0 = 0x1492;
         uv->u1 = DIGIT_CELL_U1(x);
+        uv->v1 = 0x2924;
     } else {
         /* Retail materializes the 0x40 and ANDs it (`li 0x40; and`); this
          * form gives that and the function's size. Fuzzy scores it lower than
-         * the folded mask, but it is fewer real differences. Setting u before
-         * v gives retail's schedule for this branch's stores. */
+         * the folded mask, but it is fewer real differences. */
         s32 column = (digit == 0) ? 0x40 : 0;
 
         uv->u0 = DIGIT_CELL_U0(column);
-        uv->u1 = DIGIT_CELL_U1(column);
         uv->v0 = 0x2924;
+        uv->u1 = DIGIT_CELL_U1(column);
         uv->v1 = 0x3DB6;
     }
 }
@@ -1700,7 +1700,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
- * @note Match: 96.32% (fuzzy) 54 (objcmp) 54 (rawdiff)
+ * @note Match: 99.65% (fuzzy) 23 (objcmp) 23 (rawdiff)
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
@@ -1773,10 +1773,10 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
             } else {
                 s32 x = (turn - 4) << 6;
 
-                rect.uv.v0 = 0x1492;
-                rect.uv.v1 = 0x2924;
                 rect.uv.u0 = DIGIT_CELL_U0(x);
+                rect.uv.v0 = 0x1492;
                 rect.uv.u1 = DIGIT_CELL_U1(x);
+                rect.uv.v1 = 0x2924;
             }
         }
         DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
