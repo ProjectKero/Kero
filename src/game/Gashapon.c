@@ -446,6 +446,13 @@ void ExitGashaponState(void) {
     FREE(g_gashaponState);
 }
 
+/* Binds `shape`'s texture for blended textured quads. */
+static inline void BindBlendedShapeQuads(ShapeRecord *shape) {
+    EnableBlendingB();
+    BindTexture(shape->firstPrimitive.textureId);
+    SetTexturedQuadState(1);
+}
+
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
@@ -471,9 +478,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     f32 posX;
 
     shape = GetActorShape(g_actorTable[5]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
-    SetTexturedQuadState(1);
+    BindBlendedShapeQuads(shape);
     scale = state->popupScale;
     posY = state->popupY;
     posX = state->popupX;
@@ -481,9 +486,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
                       (128.0f * scale + posX), (124.0f * scale + posY));
 
     shape = GetActorShape(g_actorTable[4]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
-    SetTexturedQuadState(1);
+    BindBlendedShapeQuads(shape);
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
@@ -491,9 +494,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
                       (124.0f * scale + posX), (120.0f * scale + posY));
 
     shape = GetActorShape(g_actorTable[7]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
-    SetTexturedQuadState(1);
+    BindBlendedShapeQuads(shape);
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
@@ -535,9 +536,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     s32 digits;
 
     shape = GetActorShape(g_actorTable[5]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
-    SetTexturedQuadState(1);
+    BindBlendedShapeQuads(shape);
     DrawQuadOffsetXY(&g_gashaponPanelRects[0], 1, 0x176, 0x1F);
     if (state->phase != 3) {
         DrawQuadOffsetXY(&g_gashaponPanelRects[1], 1, 0x1B7, 0xEA);
@@ -547,9 +546,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     DrawQuadOffsetXY(&g_gashaponPanelRects[4], 1, 0x198, 0x16E);
 
     shape = GetActorShape(g_actorTable[4]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
-    SetTexturedQuadState(1);
+    BindBlendedShapeQuads(shape);
     DrawQuadOffsetXY(&g_gashaponRects[0], 1, 0x176, 0x1F);
     if (state->phase != 3) {
         DrawQuadOffsetXY(&g_gashaponRects[1], 1, 0x1B9, 0xEC);
@@ -898,9 +895,7 @@ void UpdateGashaponState(s32 elapsedFrames) {
             shape = GetActorShape(slot);
         }
 
-        EnableBlendingB();
-        BindTexture(shape->firstPrimitive.textureId);
-        SetTexturedQuadState(1);
+        BindBlendedShapeQuads(shape);
 
         {
             TexturedRect *rect = &g_gashaponRects[0x12];
