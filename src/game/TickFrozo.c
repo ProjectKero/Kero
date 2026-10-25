@@ -125,6 +125,13 @@ static inline Actor *PassActor(Actor *a) {
     return a;
 }
 
+/* Releases the owner's held anim for `anim` and enters state `next`. */
+static inline void SetFrozoAnim(RenderSlotExtraData *ownerExtra, s32 anim, FrozoExtraData *extra, s32 next) {
+    ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+    ownerExtra->pendingAnim = anim;
+    extra->state = next;
+}
+
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
@@ -249,9 +256,7 @@ void TickFrozo(void *scene, Actor *actor) {
             ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
             if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
                 StartActorEvent(extra->model, 2);
-                ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
-                ownerExtra->pendingAnim = 5;
-                extra->state = 3;
+                SetFrozoAnim(ownerExtra, 5, extra, 3);
             }
         }
         break;
@@ -278,9 +283,7 @@ void TickFrozo(void *scene, Actor *actor) {
 
         if (msb != 0) {
             extra->timer = 0.0f;
-            ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
-            ownerExtra->pendingAnim = 0;
-            extra->state = 0;
+            SetFrozoAnim(ownerExtra, 0, extra, 0);
         } else if (g_levelData->player != NULL) {
             SwitchAnimChannel(extra->model, 0);
             extra->timer = 0.0f;
