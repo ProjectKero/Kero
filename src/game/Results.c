@@ -1849,7 +1849,7 @@ static inline void DrawRollingDigit(ScoreDigit *digit, TexturedRect *rect, s32 c
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 99.88% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
@@ -1865,11 +1865,11 @@ static inline void DrawRollingDigit(ScoreDigit *digit, TexturedRect *rect, s32 c
  *  - the award icons of the players' scale records, then (phase 6, flag 8)
  *    the award picture from the second texture.
  *
- * Equivalent: register numbering only. The money counter's rectangle and
- * its divide-by-ten constant swap r16 and r17. Everything else, including
- * the tally loops' registers, matches. The rolling digit is its own inline:
- * its `slide` and `half` are numbered as the inline's temporaries after the
- * tally's player, column and row base, which is retail's colouring order.
+ * The rolling digit is its own inline: its `slide` and `half` are numbered
+ * as the inline's temporaries after the tally's player, column and row
+ * base, which is retail's colouring order. The money counter's value and x
+ * share one struct of ints (as separate locals, or as s32 fields, its
+ * rectangle and divide-by-ten constant swap registers).
  */
 void DrawResultsScreen(ResultsScreenContext *ctx) {
     s32 player;
@@ -1896,20 +1896,19 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
     case 7:
     case 2:
         if (ctx->flags & 8) {
-            s32 money;
-            s32 x;
+            struct { int money; int x; } counter;
 
             DrawQuad(&g_resultsRects[1], 1);
-            money = g_currentSaveSlot->money + g_resultsScreenContext->moneyCounter;
-            if (money > 999999) {
-                money = 999999;
+            counter.money = g_currentSaveSlot->money + g_resultsScreenContext->moneyCounter;
+            if (counter.money > 999999) {
+                counter.money = 999999;
             }
-            x = 60;
+            counter.x = 60;
             do {
-                DrawQuadOffsetXU(&g_resultsRects[2], 1, x, (s16) ((money % 10 << 18) / 512));
-                x -= 12;
-                money /= 10;
-            } while (money > 0);
+                DrawQuadOffsetXU(&g_resultsRects[2], 1, counter.x, (s16) ((counter.money % 10 << 18) / 512));
+                counter.x -= 12;
+                counter.money /= 10;
+            } while (counter.money > 0);
         }
         break;
     default:
