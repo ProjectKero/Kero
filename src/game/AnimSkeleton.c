@@ -50,10 +50,10 @@
 /* Allocates `count` zeroed bones with identity matrices (NULL if the heap is
  * full). */
 static inline AnimBone *AllocAnimBones(s32 count) {
+    AnimBone *bone;
     AnimBone *bones = Z_Malloc(count * sizeof(AnimBone));
 
     if (bones != NULL) {
-        AnimBone *bone;
         s32 i;
 
         memset(bones, 0, count * sizeof(AnimBone));
@@ -68,10 +68,10 @@ static inline AnimBone *AllocAnimBones(s32 count) {
 /* Allocates `count` zeroed tracks with identity matrices (NULL if the heap
  * is full). */
 static inline AnimBoneTrack *AllocAnimBoneTracks(s32 count) {
+    AnimBoneTrack *track;
     AnimBoneTrack *tracks = Z_Malloc(count * sizeof(AnimBoneTrack));
 
     if (tracks != NULL) {
-        AnimBoneTrack *track;
         s32 i;
 
         memset(tracks, 0, count * sizeof(AnimBoneTrack));
@@ -486,7 +486,7 @@ void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time) {
 /**
  * @note Address: 0x8012A628
  * @note Size: 0x2C8
- * @note Match: 99.21% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
+ * @note Match: 99.38% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
  *
  * Builds `skeleton` from the skeleton data `data`: allocates its bones and
  * a track per bone per animation (each matrix starting as identity), links
