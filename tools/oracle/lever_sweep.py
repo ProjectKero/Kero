@@ -593,6 +593,8 @@ def find_helper_levers(fn, lines):
 
 
 BLOCK_MAX = 8  # most non-declaration statements in one block helper (--block-max)
+BLOCK_PLAIN = False  # also generate block helpers that own nothing (they always tie)
+ROUND = 0  # the beam round being generated (set by main)
 UNIT_TEXT = ''  # the unit's source, for prototypes and global array types
 SCALARS = {'s8', 's16', 's32', 's64', 'u8', 'u16', 'u32', 'u64', 'int', 'unsigned int', 'unsigned', 'char',
            'unsigned char', 'signed char', 'short', 'unsigned short', 'long', 'unsigned long', 'f32', 'f64',
@@ -1031,6 +1033,20 @@ def _emit(lines, code, a, b, ind, h, hname, rtext, ks, order, known, extra, ret,
     lead = [x for x in hbody if is_decl(x) and indent(x) == 4]
     hbody = [x for x in hbody if x not in lead] if hdecls else hbody
     decls = lead + hdecls if hdecls else []
+    # A helper that owns nothing (no declaration, no returned value, every
+    # parameter a plain copy of a caller variable) inlines away without a trace:
+    # it ties its parent, so it is skipped (BLOCK_PLAIN keeps it, tagged +plain).
+    plain = not hdecls and not ab and not ret and not any(is_decl(x) for x in hbody) and \
+        all(ks[v] == 'val' and v not in extra for v in order)
+    if plain and not BLOCK_PLAIN:
+        return
+    # One that owns no local and returns nothing (its parameters only point at
+    # caller variables) ties its parent nineteen times in twenty (FindSteppable-
+    # NodeAhead 263 of 277, ComputeQuatSplineTangents 194 of 214): it is tried
+    # in round 0, where one that does change the score is carried on by
+    # --per-block, and not again on every frontier entry after that.
+    if ROUND > 0 and not hdecls and not ab and not ret and not sub and not any(is_decl(x) for x in hbody):
+        return
     call = f'{hname}({", ".join(args)})'
     if ab:
         rt = lookup_type(r'^[ \t]*(?:extern\s+)?(?:static\s+)?(?:inline\s+)?([A-Za-z_][\w \t]*?[\s\*]+)'
@@ -1059,7 +1075,8 @@ def _emit(lines, code, a, b, ind, h, hname, rtext, ks, order, known, extra, ret,
         new = [x for j, x in enumerate(lines[:a]) if j not in drop] + [stmt] + \
             [x for j, x in enumerate(lines[b + 1:], b + 1) if j not in drop]
     hh = next(j for j, x in enumerate(new) if x == lines[h])
-    tag = '+'.join(x for x in (f'L{a - h}-{b - h}', 'ret' if (ab or ret) else '', 'ptr' if sub else '', oname) if x)
+    tag = '+'.join(x for x in (f'L{a - h}-{b - h}', 'ret' if (ab or ret) else '', 'ptr' if sub else '', oname,
+                               'plain' if plain else '') if x)
     yield f'block:{hname}:{tag}', '\n'.join(new[:hh] + helper + new[hh:])
 
 
@@ -1125,6 +1142,7 @@ def main():
     results = {('base',): (base, base_fn)}
     frontier = [(('base',), base_fn)]
     for rnd in range(args.rounds + 1):
+        globals()['ROUND'] = rnd
         cands = []
         for path, fn in frontier:
             for lname, nf in levers(fn):
