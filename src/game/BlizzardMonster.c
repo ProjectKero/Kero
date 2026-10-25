@@ -852,7 +852,7 @@ static inline f32 SpinBasisAxisX(Actor *layer, f32 cosA, f32 z, f32 sinA) {
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 98.82% (fuzzy) 28 (objcmp) 28 (rawdiff) equivalent
+ * @note Match: 98.92% (fuzzy) 28 (objcmp) 28 (rawdiff) equivalent
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),
