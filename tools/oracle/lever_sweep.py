@@ -666,15 +666,22 @@ def parse_stmts(code, i, end):
         if not c:
             j += 1
             continue
-        if c.startswith('#') or LABEL_RE.match(c):
+        lab = LABEL_RE.match(c)
+        skip = 0
+        if c.startswith('#') or (lab and not c[lab.end():].strip()):
             out.append((j, j, 'label', []))
             j += 1
             continue
+        if lab:
+            # `case 8: {`: the label opens a block on its own line. Runs must not
+            # take the label with them, so the whole statement stays a label
+            # (a breaker), but its inner block is parsed like any other.
+            skip = code[j].index(c) + lab.end()
         depth = paren = 0
         blocks, opened = [], None
         k = j
         while k < end:
-            for ch in code[k]:
+            for ch in (code[k][skip:] if k == j else code[k]):
                 if ch == '(':
                     paren += 1
                 elif ch == ')':
@@ -697,7 +704,9 @@ def parse_stmts(code, i, end):
             k += 1
         word = re.match(r'[A-Za-z_]\w*|\{', c)
         word = word.group(0) if word else ''
-        if word in ('if', 'for', 'while', 'do', 'switch'):
+        if lab:
+            kind = 'label'
+        elif word in ('if', 'for', 'while', 'do', 'switch'):
             kind = 'compound'
         elif word == '{':
             kind = 'bare'
