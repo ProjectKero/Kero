@@ -27,7 +27,7 @@ def work(args):
             for name in names:
                 try:
                     t = apply_edits(text, variants[name], name)
-                except Exception as e:  # an edit that does not apply
+                except BaseException as e:  # an edit that does not apply (apply_edits exits: SystemExit)
                     out.put('%s edit failed: %s' % (name, str(e)[:120]))
                     continue
                 sc = unit.score({src: t}, symbols=funcs, rows=True)
@@ -36,7 +36,7 @@ def work(args):
                     continue
                 out.put(name + ' ' + ' '.join('%s=%s' % (f['name'], f['stats'].get('differing'))
                                               for f in sc['score']['functions']))
-    except Exception as e:  # any other failure: say so, rather than leave main() waiting for ever
+    except BaseException as e:  # any other failure: say so, rather than leave main() waiting for ever
         out.put('worker failed: %s: %s' % (type(e).__name__, str(e)[:200]))
     finally:
         out.put(None)
