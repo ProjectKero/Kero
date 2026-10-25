@@ -709,7 +709,7 @@ static inline u32 MotionTick(MotionNodeState *state) {
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
- * @note Match: 99.91% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 99.91% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * The per-frame callback of scripted-motion nodes (type 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
@@ -728,12 +728,12 @@ static inline u32 MotionTick(MotionNodeState *state) {
  * 1, 15-18, 20, 21, 23, 26, 27 and 29 are stepped by their own updaters,
  * and any other kind does nothing.
  *
- * NonMatching: f2 and f3 swap in the StepMotionProgress copies of kinds 5
- * and 6 (dt and the reloaded time against fabsf's operand); the oracle's
- * register trace finds every GPR right. fabsf's operand is an asm inline's
- * local with no definition the allocator sees, so it is live back to the
- * case's start, meets dt and the time temporary, and is coloured first.
- * Its jump table is this unit's own .data.
+ * Equivalent: float register numbering only. f2 and f3 swap in the
+ * StepMotionProgress copies of kinds 5 and 6 (dt and the reloaded time
+ * against fabsf's operand); every GPR matches. fabsf's operand is an asm
+ * inline's local with no definition the allocator sees, so it is live
+ * back to the case's start, meets dt and the time temporary, and is
+ * coloured first. Its jump table is this unit's own .data.
  * Kind 0's rotation clamp: MotionTick returns u32, so `tick` is copy
  * propagated into its return temporary, and MWCC coalesces a copy only
  * between two temporaries (or into a machine register): the clamp's result
