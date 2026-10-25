@@ -840,10 +840,19 @@ static inline void StartBlizzardState4(BlizzardMonsterBody *body, Actor *actor) 
     StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 4);
 }
 
+/* Turns the basis row's x toward its z by the (cos, sin) pair and returns the x it had. */
+static inline f32 SpinBasisAxisX(Actor *layer, f32 cosA, f32 z, f32 sinA) {
+    f32 x;
+
+    x = layer->rot[2].x;
+    layer->rot[2].x = x * cosA + z * sinA;
+    return x;
+}
+
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 98.82% (fuzzy) 34 (objcmp) 34 (rawdiff) equivalent
+ * @note Match: 98.82% (fuzzy) 28 (objcmp) 28 (rawdiff) equivalent
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),
@@ -936,8 +945,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
         layer->rot[0].x = x * cosA + z * sinA;
         layer->rot[0].z = z * cosA - x * sinA;
         z = layer->rot[2].z;
-        x = layer->rot[2].x;
-        layer->rot[2].x = x * cosA + z * sinA;
+        x = SpinBasisAxisX(layer, cosA, z, sinA);
         layer->rot[2].z = z * cosA - x * sinA;
     }
     funnelACopy = body->funnelA.copy;
