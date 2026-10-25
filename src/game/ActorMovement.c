@@ -1591,7 +1591,7 @@ static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 99.49% (fuzzy) 53 (objcmp) 53 (rawdiff) equivalent
+ * @note Match: 99.59% (fuzzy) 53 (objcmp) 53 (rawdiff) equivalent
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same

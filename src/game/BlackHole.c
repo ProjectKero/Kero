@@ -179,7 +179,7 @@ static inline Vec *StepBlackHoleTransferPose(BlackHoleExtraData *ctx, Vec *dir, 
 /**
  * @note Address: 0x80077274
  * @note Size: 0x3D8
- * @note Match: 98.50% (fuzzy) 34 (objcmp) 34 (rawdiff) equivalent
+ * @note Match: 98.96% (fuzzy) 34 (objcmp) 34 (rawdiff) equivalent
  *
  * A state handler (returns 1 when the state is over) of a gadget that hands
  * the actor it holds on to the next gadget. Past 5.0f seconds the

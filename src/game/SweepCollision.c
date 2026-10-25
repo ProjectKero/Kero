@@ -1936,7 +1936,7 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 97.84% (fuzzy) 44 (objcmp) 44 (rawdiff) equivalent
+ * @note Match: 97.89% (fuzzy) 44 (objcmp) 44 (rawdiff) equivalent
  *
  * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
  * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
