@@ -5176,7 +5176,7 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
 /**
  * @note Address: 0x8001211C
  * @note Size: 0x560
- * @note Match: 99.98% (fuzzy) 1 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Looks for a steppable collision node ahead of `actor`: the box of its extents
  * grown `reach` along its facing (rot[2]) is made the frame of a SweepQuery
@@ -5187,22 +5187,10 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
  * extra data's supportNode, which starts out cleared. Returns whether there
  * is one.
  *
- * The matrix is built into `toLocal`, the query's own, taken before the
- * loop: as a variable it is numbered below the loop's temporaries, which
- * gives &query.toLocal retail's r29 and &query.frameMin its r31.
- * BuildSweepQueryCorners takes &query, so its read of frameMin makes that
- * address a common subexpression before frameCorners'.
- *
- * NonMatching: retail stores the first toLocal element through r29 (the
- * register holding toLocal); ours folds that store's address back into
- * r1, as it does the other fifteen. In DrawRibbonPool the same register
- * store comes from an earlier store to that element, which makes the
- * loop's address a copy of a register rather than a constant; this
- * function has no earlier store. Tried without gain: toLocal assigned in
- * the case, at its declaration or elsewhere before the loop, qualified
- * register, typed f32 *, the call's argument as the expression or an
- * element address (also with a void * matrix parameter), the build as a
- * loop over rows, and the alias pointer the function used to have.
+ * The matrix is built through `(f32 *) query.toLocal`: each element's
+ * address stays &query.toLocal plus an offset, so the loop's copy of that
+ * address (shared by the first element and the call) starts from one taken
+ * after TransformPoints, as retail's r29 does.
  */
 s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     RenderSlotExtraData *extra = actor->extraData;
@@ -5213,7 +5201,6 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     Vec scaledMin;
     Vec scaledMax;
     f32 grow;
-    Mtx44Ptr toLocal;
     Actor *node;
     s32 hit;
     s32 i;
@@ -5265,7 +5252,6 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
         query.frameMax.z = actor->extentMax.z + reach;
         BuildSweepQueryCorners(&query);
         TransformPoints(query.toWorld, query.frameCorners, query.frameCorners, 8);
-        toLocal = query.toLocal;
         for (node = query.hits; node != NULL; node = node->listNext) {
             switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
             case 0:
@@ -5276,8 +5262,8 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
                 hit = TestSphereVsOrientedBoxNode(node, query.frameCorners);
                 break;
             case 2:
-                BuildSweepQueryToLocal(&query, toLocal, 0.0f, 1.0f);
-                hit = TestPointWithinScaledRadiusOfAabb(node, &query.frameMin, toLocal);
+                BuildSweepQueryToLocal(&query, (f32 *) query.toLocal, 0.0f, 1.0f);
+                hit = TestPointWithinScaledRadiusOfAabb(node, &query.frameMin, query.toLocal);
                 break;
             }
             if (hit != 0 && (node->flags & ACTOR_FLAG_STEPPABLE)) {
