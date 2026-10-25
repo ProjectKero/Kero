@@ -60,9 +60,10 @@ static inline s32 IsInAirbornePose(Actor *actor) {
 
 /* How far apart a and b are on the ground, squared. */
 static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
-    f32 dx = a->x - b->x;
+    f32 dx = a->x;
     f32 dz = a->z - b->z;
 
+    dx -= b->x;
     dx *= dx;
     dx += dz * dz;
     return dx;
@@ -661,7 +662,7 @@ static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *poi
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 99.18% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
+ * @note Match: 99.34% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
