@@ -46,6 +46,16 @@ static inline s32 *SendMarkerFace(s32 *cursor, GXPrimitive prim, s32 count, Vec 
     return cursor;
 }
 
+/* The decals' vertex format 7: float positions, 16-bit normals and float
+ * texture coordinates, sent directly; flushed. */
+static inline void SetDecalVtxFormat(void) {
+    ClearVtxDesc(GX_VTXFMT7);
+    SetVtxAttr(GX_VTXFMT7, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT7, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT7, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
+    FlushChannelState();
+}
+
 /**
  * @note Address: 0x8004E574
  * @note Size: 0x51C
@@ -125,11 +135,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
         BindTexture(texCacheIndex);
         SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-        ClearVtxDesc(7);
-        SetVtxAttr(GX_VTXFMT7, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT7, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);
-        SetVtxAttr(GX_VTXFMT7, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
-        FlushChannelState();
+        SetDecalVtxFormat();
 
         step = 0.5f / scale;
         for (i = 0; i < count; i += kind * sizeof(ClipVertex) / sizeof(s32) + 1) {
@@ -171,11 +177,7 @@ void DrawOctreeDecal(OctreeDecal *decal) {
         uvScale = 0.5f / decal->radius;
         words = (s32 *) faces->data;
         BindTexture(decal->textureId);
-        ClearVtxDesc(GX_VTXFMT7);
-        SetVtxAttr(GX_VTXFMT7, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT7, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);
-        SetVtxAttr(GX_VTXFMT7, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
-        FlushChannelState();
+        SetDecalVtxFormat();
         for (i = 0; i < count; i += kind * sizeof(ClipVertex) / sizeof(s32) + 1) {
             kind = *words++;
             switch (kind) {
