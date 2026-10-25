@@ -119,6 +119,18 @@ void RecomputePoolBounds(ActorPool *base) {
     }
 }
 
+/* Gives the render slot the parsed shape `link`: its first texture and
+ * binding, a vertex buffer for it, animation channel 0. */
+static inline void AttachShapeLink(RenderSlotExtraData *extraData, ParsedBlobHeader *link, Actor *actor) {
+    extraData->link = link;
+    extraData->unkE0 = link->firstTexIndex;
+    extraData->unkE2 = link->firstTexBindingIndex;
+    if (link != NULL) {
+        extraData->vertexBuffer = AllocShapeVertexBuffer(link);
+    }
+    SwitchAnimChannel(actor, 0);
+}
+
 /**
  * @note Address: 0x800B1E40
  * @note Size: 0x218
@@ -193,13 +205,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
         extraData->pendingAnim = -1;
         extraData->animSpeed = scale;
     }
-    extraData->link = link;
-    extraData->unkE0 = link->firstTexIndex;
-    extraData->unkE2 = link->firstTexBindingIndex;
-    if (link != NULL) {
-        extraData->vertexBuffer = AllocShapeVertexBuffer(link);
-    }
-    SwitchAnimChannel(actor, 0);
+    AttachShapeLink(extraData, link, actor);
 
     return actor;
 }
@@ -232,13 +238,7 @@ void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
     extraData->scale = scale;
     extraData->pendingAnim = -1;
     extraData->animSpeed = scale;
-    extraData->link = link;
-    extraData->unkE0 = link->firstTexIndex;
-    extraData->unkE2 = link->firstTexBindingIndex;
-    if (link != NULL) {
-        extraData->vertexBuffer = AllocShapeVertexBuffer(link);
-    }
-    SwitchAnimChannel(actor, 0);
+    AttachShapeLink(extraData, link, actor);
 }
 
 /**
