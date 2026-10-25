@@ -2969,10 +2969,24 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 
     ProbeForWall(actor, obj);
 }
+
+/* Launches the walker's motion sweep at `angle` over `radius`; nonzero when
+ * the sweep found a landing. */
+static inline s32 LaunchSwingSweep(Actor *actor, RenderSlotExtraData *obj, f32 radius, f32 angle) {
+    MotionSweep *marker = obj->sweep;
+
+    marker->angle = angle;
+    marker->speed = CalcProjectileSpeed(radius, angle, obj->scale);
+    marker->anchor = obj->unkF8;
+    marker->origin = actor->pos;
+    marker->sideAccel = 0.0f;
+    return TryCollectMotionSweep(marker);
+}
+
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.72% (fuzzy) 63 (objcmp) 63 (rawdiff)
+ * @note Match: 99.77% (fuzzy) 49 (objcmp) 49 (rawdiff)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -2993,8 +3007,10 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
  * the ground, as when nothing is hit; only a stopped pose skips that.
  *
  * NonMatching: the stack frame matches retail (the spark comes from
- * SparkUnderShapeMidpoint, as in the two swing siblings); the saved
- * floating-point registers are numbered differently.
+ * SparkUnderShapeMidpoint, as in the two swing siblings) and every GPR
+ * matches (the launch's sweep pointer is LaunchSwingSweep's local, numbered
+ * after the temporaries as retail colours it); the saved floating-point
+ * registers are numbered differently: dt and the three ground heights.
  */
 void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Vec pos;
@@ -3036,16 +3052,9 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
             dur = IsSteepSwingCourse() ? -1.0471976f : -0.7853982f;
 
             {
-                MotionSweep *marker = obj->sweep;
                 f32 launchRadius = 1.5f * g_frogKindMovementParams[obj->modelKind].unk04;
 
-                marker->angle = dur;
-                marker->speed = CalcProjectileSpeed(launchRadius, dur, obj->scale);
-                marker->anchor = obj->unkF8;
-                marker->origin = actor->pos;
-                marker->sideAccel = 0.0f;
-
-                if (!TryCollectMotionSweep(marker)) {
+                if (!LaunchSwingSweep(actor, obj, launchRadius, dur)) {
                     SwitchAnimChannel(actor, 4);
                 } else {
                     SeekAnimChannel(actor, 5, 0x64);
