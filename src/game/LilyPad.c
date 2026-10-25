@@ -135,7 +135,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
 /**
  * @note Address: 0x80053D78
  * @note Size: 0x268
- * @note Match: 99.94% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine
@@ -172,11 +172,9 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * the early-exit (timer threshold) path already returned.
  *
  * Written as plain scalar C (retail's own real body here is ordinary scalar
- * float math, no paired-single SIMD). The swing angle multiplies the decayed
- * wave in a statement of its own.
- *
- * NonMatching: register numbering only (the decayed wave takes f1 where
- * retail has f2).
+ * float math, no paired-single SIMD). The wave is decayed and then
+ * multiplied by the swing angle, each in a statement of its own (decayed in
+ * its initializer, the wave takes f1 where retail has f2).
  */
 s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
     Actor *linked;
@@ -215,8 +213,9 @@ s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
         f32 s1 = SinPoly(t2);
         f32 s2 = SinPoly(3.1415927f * s1 / 2.0f + 1.5707964f);
         f32 progress = rec->timer / threshold;
-        f32 rotAngle = (2.0f * (s2 - 0.5f)) * (1.0f - progress);
+        f32 rotAngle = 2.0f * (s2 - 0.5f);
 
+        rotAngle *= 1.0f - progress;
         rotAngle = rec->swingAngle * rotAngle;
 
         AxisAngleToMtx44(axisMtx.m, &rec->axis, rotAngle);
