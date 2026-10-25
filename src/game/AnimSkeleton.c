@@ -483,10 +483,21 @@ void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time) {
     }
 }
 
+/* The root is the last bone with no parent. */
+static inline void FindAnimSkeletonRoot(AnimSkeleton *skeleton) {
+    s32 i;
+
+    for (i = 0; i < skeleton->boneCount; i++) {
+        if (skeleton->bones[i].parent == NULL) {
+            skeleton->root = &skeleton->bones[i];
+        }
+    }
+}
+
 /**
  * @note Address: 0x8012A628
  * @note Size: 0x2C8
- * @note Match: 99.38% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
+ * @note Match: 99.38% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * Builds `skeleton` from the skeleton data `data`: allocates its bones and
  * a track per bone per animation (each matrix starting as identity), links
@@ -555,11 +566,7 @@ void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
         }
     }
 
-    for (i = 0; i < skeleton->boneCount; i++) {
-        if (skeleton->bones[i].parent == NULL) {
-            skeleton->root = &skeleton->bones[i];
-        }
-    }
+    FindAnimSkeletonRoot(skeleton);
 
     skeleton->cachedTime = -1;
     skeleton->cachedAnim = -1;
