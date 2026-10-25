@@ -57,6 +57,12 @@ static inline void BuildExtraSecondSkeleton(RenderSlotExtraData *extra, void *da
     link->skeletonData[1] = BuildAnimSkeleton(&extra->link->skeletons[1], data);
 }
 
+/* Artificial: an identity; retail treats the insert's result as an inline's
+ * return value. */
+static inline ParsedBlobHeader *PassHeader(ParsedBlobHeader *header) {
+    return header;
+}
+
 /* Spawns a render slot of the model in sections `index` (its bounds) and
  * `index + 1` (its skeleton record), keyed `key`, stored at `*out`. */
 static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor **out, s32 *sizePtr) {
@@ -66,7 +72,7 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
         Actor *actor = AllocActorSlot(g_scene->actorPool);
 
         if (actor != NULL) {
-            ParsedBlobHeader *link = InsertRenderSlotKeyRecordFast(g_scene->renderSlotLookupTable, key, data, *sizePtr, &actor->extentMin, &actor->extentMax);
+            ParsedBlobHeader *link = PassHeader(InsertRenderSlotKeyRecordFast(g_scene->renderSlotLookupTable, key, data, *sizePtr, &actor->extentMin, &actor->extentMax));
             Scene *scene = g_scene;
 
             Z_Free(data);
@@ -90,7 +96,7 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
- * @note Match: 98.45% (fuzzy) 96 (objcmp) 96 (rawdiff)
+ * @note Match: 98.68% (fuzzy) 78 (objcmp) 78 (rawdiff)
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the
