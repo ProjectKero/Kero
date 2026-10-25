@@ -96,7 +96,7 @@ static inline MotionNodeState *PlaceLandingAtCurve(Vec *offset, AlignedMtx44 *ba
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 99.50% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
+ * @note Match: 99.55% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -320,7 +320,7 @@ static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 99.79% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
+ * @note Match: 99.83% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog

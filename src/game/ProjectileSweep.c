@@ -1134,7 +1134,7 @@ static inline void StepAimRibbonEdge(u8 *finalColor, f32 alphaScale, f32 fadeFra
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 99.66% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 99.89% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * Draws the rainbow shot-aiming preview ribbon through the points of
  * `sweep->path`, called each frame by the three level-state updates while

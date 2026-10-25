@@ -616,7 +616,7 @@ static inline void LaunchPlayerFromSlimy(Actor **player, SlimyBody *body, Actor 
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 99.88% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
+ * @note Match: 99.92% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * Per-frame update of a Slimy (code 6) actor while its pause byte
  * (body.field01) is clear: a switch on its state (0-21). Most states count

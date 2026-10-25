@@ -186,7 +186,7 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
 /**
  * @note Address: 0x8008D8B4
  * @note Size: 0x48C
- * @note Match: 99.35% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
+ * @note Match: 99.47% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
  *
  * State 3 of ACTOR_CODE_SALAMANDER, the carry: the creature faces the rider until
  * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
@@ -412,7 +412,7 @@ static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *d
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 98.26% (fuzzy) 85 (objcmp) 85 (rawdiff) equivalent
+ * @note Match: 99.17% (fuzzy) 85 (objcmp) 85 (rawdiff) equivalent
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front

@@ -388,7 +388,7 @@ static inline void DrawUnlockedBottleCapIcons(BottleCapGallery *ctx) {
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
- * @note Match: 99.62% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ * @note Match: 99.65% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
  *
  * Draws the Bottle Cap gallery's background and chrome, once per frame from
  * UpdateBottleCapGallery:

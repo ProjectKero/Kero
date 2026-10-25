@@ -497,7 +497,7 @@ static inline void FindAnimSkeletonRoot(AnimSkeleton *skeleton) {
 /**
  * @note Address: 0x8012A628
  * @note Size: 0x2C8
- * @note Match: 99.38% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 99.35% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * Builds `skeleton` from the skeleton data `data`: allocates its bones and
  * a track per bone per animation (each matrix starting as identity), links

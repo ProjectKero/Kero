@@ -1823,7 +1823,7 @@ static inline void AlignActorToGroundNormal(RenderSlotExtraData *extra, Actor *a
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 99.86% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * @note Match: 99.87% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
