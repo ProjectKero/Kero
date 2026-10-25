@@ -1615,27 +1615,10 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
     trajectoryPos = *node;
 
     if (atEnd) {
-        f32 dot;
-
         actor->pos = trajectoryPos;
-
-        dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
-        if (dot > 0.9f) {
-            actor->rot[2].x = -actor->rot[1].x;
-            actor->rot[2].y = -actor->rot[1].y;
-            actor->rot[2].z = -actor->rot[1].z;
-        } else if (dot < -0.9f) {
-            actor->rot[2] = actor->rot[1];
-        }
-
-        actor->rot[1] = g_unitAxes[1];
-
-        CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-        NormalizeVec3(&actor->rot[0]);
-        CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
-        NormalizeVec3(&actor->rot[2]);
-
-        SetMovementPose(actor, 0xF); return;
+        StandUpright(actor);
+        SetMovementPose(actor, 0xF);
+        return;
     }
 
     {
