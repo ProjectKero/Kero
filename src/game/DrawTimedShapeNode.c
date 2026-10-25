@@ -72,10 +72,17 @@ s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time
     return drawn;
 }
 
+/* Sets the s16 quantization with 10 fraction bits for the texture coordinates and loads the noise
+ * frequency. */
+static inline void LoadNoiseFrequency(PsPair *freq, ShapeTexAnim *anim) {
+    SetGQR6(PSVEC_GQR_S16(10));
+    *freq = PsLoadPair(anim->noiseFreq);
+}
+
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
- * @note Match: 99.18% (fuzzy) 35 (objcmp) 35 (rawdiff) equivalent
+ * @note Match: 99.18% (fuzzy) 32 (objcmp) 32 (rawdiff) equivalent
  *
  * Draws `prim` with `node`'s texture animation at `time`: the texgens in
  * the animation's texGenMask get a texture matrix whose u and v scales
@@ -163,8 +170,7 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
         if (dst == NULL) {
             return;
         }
-        SetGQR6(PSVEC_GQR_S16(10));
-        freq = PsLoadPair(anim->noiseFreq);
+        LoadNoiseFrequency(&freq, anim);
         amp = PsLoadPair(anim->noiseAmp);
         for (k = 0; k < uvCount; uvs += 2, dst += 2, k++) {
             PsPair uv = PsLoadS16PairGQR6(uvs, 10);
