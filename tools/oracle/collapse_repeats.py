@@ -175,7 +175,9 @@ def function_infos(text):
             d = L.is_decl(code[j])
             if d and d.group(3) not in known:
                 t = d.group(2).strip()
-                known[d.group(3)] = (t + ' *') if d.group(4) else t
+                dims = re.findall(r'\[[^\]]*\]', d.group(4) or '')
+                # an array decays to a pointer to its first element: T (*v)[N]... for more dimensions
+                known[d.group(3)] = (t + ' (*@)' + ''.join(dims[1:])) if len(dims) > 1 else ((t + ' *') if dims else t)
                 if d.group(4):
                     arrays.add(d.group(3))
         blocks = []
@@ -340,7 +342,7 @@ def build(lines, code, fns, oc, num):
                 if re.search(r'(?<![\w.>])' + re.escape(v) + L.ASSIGN, body) or \
                         re.search(r'(\+\+|--)\s*' + re.escape(v) + r'\b', body) or L.addr_taken(body, v):
                     return None, f'{v}: assigned or address taken'
-                if not (types[-1].endswith('*') or types[-1] in L.SCALARS) or v in f['arrays']:
+                if not (types[-1].endswith('*') or '@' in types[-1] or types[-1] in L.SCALARS) or v in f['arrays']:
                     if v not in f['arrays']:
                         return None, f'{v}: a struct by value'
             if len(set(types)) != 1:
@@ -370,7 +372,8 @@ def build(lines, code, fns, oc, num):
     ind = L.indent(lines[oc[0][1]])
     hb = [x[ind - 4:] if x.startswith(' ' * (ind - 4)) else x for x in body.split('\n')]
     hname = f'SharedBlock{num}'
-    sig = ', '.join(f'{t}{"" if t.endswith("*") else " "}{p}' for p, t, _ in params) or 'void'
+    sig = ', '.join(t.replace('@', p) if '@' in t else f'{t}{"" if t.endswith("*") else " "}{p}'
+                    for p, t, _ in params) or 'void'
     note = f' REVIEW: evaluated before the run\'s calls: {"; ".join(sorted(set(review)))}.' if review else ''
     helper = [f'/* TODO: name and describe ({len(oc)} copies).{note} */', f'static inline void {hname}({sig}) {{'] + hb + ['}', '']
     calls = [f'{" " * L.indent(lines[a])}{hname}({", ".join(p[2][c] for p in params)});'
