@@ -1111,6 +1111,16 @@ void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
     state->messageKind = 0;
 }
 
+/* Clears the message and opens the memory-card confirm popup with choice
+ * `selected` highlighted, moving to sub-step 1. */
+static inline void OpenSaveSlotConfirm(SaveSlotSelectState *state, s32 selected) {
+    state->prevMessageKind = 0;
+    state->messageKind = 0;
+    state->flags &= ~7;
+    state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, selected);
+    state->subStep = 1;
+}
+
 /**
  * @note Address: 0x8009C1A4
  * @note Size: 0x268
@@ -1130,11 +1140,7 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         ClearWidgetRecordText(state->widget);
         SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][9]);
         state->widget->flags = (state->widget->flags & ~4);
-        state->prevMessageKind = 0;
-        state->messageKind = 0;
-        state->flags &= ~7;
-        state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 0);
-        state->subStep = 1;
+        OpenSaveSlotConfirm(state, 0);
     }
     switch (ClassifyCardProbe(state, 0)) {
     case 3:
@@ -1191,11 +1197,7 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 d
         widget3 = state->widget;
         widgetFlags = widget3->flags & ~4;
         widget3->flags = widgetFlags;
-        state->prevMessageKind = 0;
-        state->messageKind = 0;
-        state->flags &= ~7;
-        state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
-        state->subStep = 1;
+        OpenSaveSlotConfirm(state, 1);
     }
     probeResult = CARDProbeEx(0, &memSize, &sectorSize);
     switch (probeResult) {
@@ -1268,11 +1270,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         widget2 = state->widget;
         widgetFlags = widget2->flags & ~4;
         widget2->flags = widgetFlags;
-        state->prevMessageKind = 0;
-        state->messageKind = 0;
-        state->flags &= ~7;
-        state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
-        state->subStep = 1;
+        OpenSaveSlotConfirm(state, 1);
         break;
     case 1:
         probeResult = CARDProbeEx(0, &memSize, &sectorSize);
@@ -1374,11 +1372,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
         ClearWidgetRecordText(state->widget);
         SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][2]);
         state->widget->flags = (state->widget->flags & ~4);
-        state->prevMessageKind = 0;
-        state->messageKind = 0;
-        state->flags &= ~7;
-        state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
-        state->subStep = 1;
+        OpenSaveSlotConfirm(state, 1);
         break;
     case 1:
         cardStatus = ClassifyCardProbe(state, 0);
