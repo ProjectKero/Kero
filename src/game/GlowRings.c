@@ -56,17 +56,17 @@ PackedCurveKey g_glowRing3Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 
 /**
  * @note Address: 0x80069678
  * @note Size: 0x264
- * @note Match: 99.74% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws a flat ring as a two-pass (both faces) triangle strip of 13 points,
  * with the same arguments as DrawFadingTube: the outer edge sits at the top
  * height and the inner edge at the bottom, and the texture coordinates
  * alternate between the row and the next row's.
  *
- * NonMatching: register numbering only (segment and col trade r23/r25).
- * Initializing col in the loop header after segment puts their zeros in
- * retail's order; a separate `col = 0;` before the loop rotates them
- * (4 words, not equivalent). The bottom-color mask `& 0xFFFFFFFFFFFFFFFFu` on the first GXColor4u8
+ * `segment` is declared before `col` (the other way round they trade
+ * r23/r25). Initializing col in the loop header after segment puts their
+ * zeros in retail's order; a separate `col = 0;` before the loop rotates
+ * them (4 words, not equivalent). The bottom-color mask `& 0xFFFFFFFFFFFFFFFFu` on the first GXColor4u8
  * is an artificial register-allocator perturbation with no confirmed
  * basis in retail source; it does not change the value.
  */
@@ -81,10 +81,10 @@ void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
     f32 sine;
     f32 cosine;
     s16 *uv;
-    s32 col;
+    s32 segment;
     u32 cull;
     s32 pass;
-    s32 segment;
+    s32 col;
     s16 *row;
 
     topY = from[0] + blend * (to[0] - from[0]);
@@ -111,6 +111,7 @@ void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
             GXColor4u8(top[0], top[1], top[2], top[3]);
             GXTexCoord2s16(uv[0], uv[1]);
             GXPosition3f32(inner * sine, bottomY, inner * cosine);
+            /* Artificial: the mask changes nothing but the register allocation. */
             GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3] & 0xFFFFFFFFFFFFFFFFu);
             GXTexCoord2s16(uv[2], uv[3]);
             angle += 0.5235988f;
