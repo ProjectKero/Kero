@@ -57,10 +57,6 @@ static inline void BuildExtraSecondSkeleton(RenderSlotExtraData *extra, void *da
     link->skeletonData[1] = BuildAnimSkeleton(&extra->link->skeletons[1], data);
 }
 
-/* Builds the second skeleton of the model of `actor` from `data`. */
-static inline void BuildActorSecondSkeleton(Actor *actor, void *data) {
-    BuildExtraSecondSkeleton(actor->extraData, data);
-}
 
 /* Spawns a render slot of the model in sections `index` (its bounds) and
  * `index + 1` (its skeleton record), keyed `key`, stored at `*out`. */
@@ -142,20 +138,20 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                 if (data != NULL) {
                     actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][0] : ctx->characterParts[2][0];
                     extra = actor->extraData;
-                    BuildActorSecondSkeleton(actor, data);
+                    BuildExtraSecondSkeleton(actor->extraData, data);
                     if (g_characterModelParts[extra->modelKind][1] >= 0) {
                         data = InflateArchiveSection(archive, 7, NULL);
                         if (data != NULL) {
                             actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][1] : ctx->characterParts[2][1];
                             extra = actor->extraData;
-                            BuildActorSecondSkeleton(actor, data);
+                            BuildExtraSecondSkeleton(actor->extraData, data);
                         }
                     }
                     if (g_characterModelParts[extra->modelKind][2] >= 0) {
                         data = InflateArchiveSection(archive, 8, NULL);
                         if (data != NULL) {
                             actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][2] : ctx->characterParts[2][2];
-                            BuildActorSecondSkeleton(actor, data);
+                            BuildExtraSecondSkeleton(actor->extraData, data);
                         }
                     }
                 }
