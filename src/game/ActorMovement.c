@@ -1779,6 +1779,14 @@ static inline void ClearMoveInput(RenderSlotExtraData *extra) {
     extra->walkRequest = 0.0f;
 }
 
+/* Sends `actor` along its facing at `speed`, drops the move input and
+ * switches to movement pose `pose`. */
+static inline void MoveAlongFacingInPose(Actor *actor, RenderSlotExtraData *extra, f32 speed, s32 pose) {
+    ScaleVec(&extra->moveVelocity, &actor->rot[2], speed);
+    ClearMoveInput(extra);
+    SetMovementPose(actor, pose);
+}
+
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
@@ -1997,9 +2005,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 
                     /* keep half the stored velocity's component along the facing */
                     facingScale = DotVec(&actor->rot[2], &extra->velocity) / 2.0f;
-                    ScaleVec(&extra->moveVelocity, &actor->rot[2], facingScale);
-                    ClearMoveInput(extra);
-                    SetMovementPose(actor, surface == 0x300 ? 0x1A : surface == 0x700 ? 0x1D : surface == 0x400 ? 0x1C : 0x19);
+                    MoveAlongFacingInPose(actor, extra, facingScale, surface == 0x300 ? 0x1A : surface == 0x700 ? 0x1D : surface == 0x400 ? 0x1C : 0x19);
                 } else {
                     AbandonGroundMovement(actor, extra);
                 }
@@ -3063,9 +3069,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
                 } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) obj->markerSfx < 0) {
                     /* keep half the stored velocity's component along the facing */
                     along = DotVec(&actor->rot[2], &obj->velocity) / 2.0f;
-                    ScaleVec(&obj->moveVelocity, &actor->rot[2], along);
-                    ClearMoveInput(obj);
-                    SetMovementPose(actor, hi == 0x300 ? 0x1A : hi == 0x700 ? 0x1D : hi == 0x400 ? 0x1C : 0x19);
+                    MoveAlongFacingInPose(actor, obj, along, hi == 0x300 ? 0x1A : hi == 0x700 ? 0x1D : hi == 0x400 ? 0x1C : 0x19);
                     return;
                 } else {
                     AbandonGroundMovement(actor, obj);
@@ -5016,10 +5020,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
                     return;
                 }
 
-                ScaleVec(&obj->moveVelocity, &actor->rot[2], dot1 / 2.0f);
-                ClearMoveInput(obj);
-
-                SetMovementPose(actor, idx);
+                MoveAlongFacingInPose(actor, obj, dot1 / 2.0f, idx);
             }
             return;
 
