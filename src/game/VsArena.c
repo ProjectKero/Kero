@@ -307,7 +307,7 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 97.15% (fuzzy) 152 (objcmp) 152 (rawdiff)
+ * @note Match: 99.25% (fuzzy) 89 (objcmp) 89 (rawdiff)
  *
  * GAME_STATE_VS_ARENA (20)'s init handler. Allocates and zeroes the
  * VsArenaSetupState (g_vsArenaSetupState), then:
@@ -331,10 +331,13 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
  *
  * The `zero` local lowers the raw diff count while fuzzy dips slightly.
  *
+ * The stocked grid's two widget indices start as `stockedBase + item` and
+ * add their row offset in statements of their own (152 -> 89; one shared
+ * `stockedBase + item` local costs 10 more differences).
+ *
  * NonMatching: register allocation in the unrolled widget loops. Retail
  * keeps the player counter in the save flags' register, so the two share
- * `n`, and indexes the stocked grid as `stockedBase + item + k` (a shared
- * `stockedBase + item` local costs 10 more differences).
+ * `n`.
  */
 void InitVsArenaState(void) {
     Scene *scene = g_scene;
@@ -472,9 +475,11 @@ void InitVsArenaState(void) {
         int stockedBase = n * 0x11u;
 
         for (item = zero; item < 0x11; item++) {
-            int wx = stockedBase + item + 0x15;
-            int wy = stockedBase + item + 0x6D;
+            int wx = stockedBase + item;
+            int wy = stockedBase + item;
 
+            wx += 0x15;
+            wy += 0x6D;
             state->widgets[wx].current = state->widgets[wx].target = g_vsSlotPos[item].x;
             state->widgets[wy].current = state->widgets[wy].target = g_vsSlotPos[item].y;
         }
