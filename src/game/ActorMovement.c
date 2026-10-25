@@ -332,15 +332,21 @@ static inline void RumbleFrogIn(void) {
     StopSparkleBurst();
 }
 
+/* Aims the sweep along `dir` from the actor's position, untilted and with
+ * no sideways acceleration. */
+static inline void AimSweepFromActor(MotionSweep *sweep, Vec *dir, Actor *actor) {
+    sweep->angle = 0.0f;
+    sweep->sideAccel = 0.0f;
+    NormalizeVec3Into(&sweep->anchor, dir);
+    sweep->origin = actor->pos;
+}
+
 /* Restarts the sweep from the actor's position, heading along `dir` at unit
  * speed, and simulates its landing. Returns whether it lands. */
 static inline BOOL LaunchSweepFromActor(Actor *actor, RenderSlotExtraData *obj, Vec *dir) {
     MotionSweep *sweep = obj->sweep;
 
-    sweep->angle = 0.0f;
-    sweep->sideAccel = 0.0f;
-    NormalizeVec3Into(&sweep->anchor, dir);
-    sweep->origin = actor->pos;
+    AimSweepFromActor(sweep, dir, actor);
     sweep->speed = 1.0f;
     obj->unkF8 = sweep->anchor;
     obj->prevPos = actor->pos;
@@ -610,6 +616,18 @@ void GrabFrog(Actor *actor, s32 animChannel, s32 loop) {
         obj->rootDelta.z = v;
     }
 }
+/* Flies the sweep into its path (created on first use), collects what it
+ * hits and rewinds the path cursor. */
+static inline void SimulateSweepPath(MotionSweep *sweep, s32 useExtraAccel) {
+    if (sweep->path == NULL) {
+        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+    }
+    if (SimulateProjectileLanding(sweep, &sweep->landing, useExtraAccel) != 0) {
+        CollectSweepHits(sweep);
+    }
+    sweep->pathCursor = 0;
+}
+
 /**
  * @note Address: 0x80022368
  * @note Size: 0xF8
@@ -627,13 +645,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
     extra->prevPos = actor->pos;
     extra->unkF8 = sweep->anchor;
     sweep->speed = sweep->speed * meter->power;
-    if (sweep->path == NULL) {
-        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-    }
-    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
-        CollectSweepHits(sweep);
-    }
-    sweep->pathCursor = 0;
+    SimulateSweepPath(sweep, 1);
 }
 /**
  * @note Address: 0x8002226C
@@ -656,13 +668,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     extra->prevPos = actor->pos;
     extra->unkF8 = sweep->anchor;
     sweep->speed = sweep->speed * meter->power;
-    if (sweep->path == NULL) {
-        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-    }
-    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
-        CollectSweepHits(sweep);
-    }
-    sweep->pathCursor = 0;
+    SimulateSweepPath(sweep, 1);
     sweep->speed *= 0.1f;
 }
 /**
@@ -693,13 +699,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 speed, f32 angle) {
     sweep->speed = speed;
     sweep->angle = angle;
     sweep->sideAccel = 0.0f;
-    if (sweep->path == NULL) {
-        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-    }
-    if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
-        CollectSweepHits(sweep);
-    }
-    sweep->pathCursor = 0;
+    SimulateSweepPath(sweep, 0);
     SetMovementPose(actor, flag != 0 ? 9 : 10);
     CancelActiveItem(9);
     g_levelData->flags &= ~1;
@@ -731,13 +731,7 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     RotatePoint(&extra->unkF8, &sweep->anchor, rot.m);
     sweep->angle = -(0.17453294f * MTRandomFloat() + 1.2217306f);
     sweep->speed = CalcProjectileSpeed(1.5f + MTRandomFloat(), sweep->angle, extra->scale);
-    if (sweep->path == NULL) {
-        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-    }
-    if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
-        CollectSweepHits(sweep);
-    }
-    sweep->pathCursor = 0;
+    SimulateSweepPath(sweep, 0);
 }
 /* Builds in `frame` the actor's basis re-seated on the ground under it: the
  * cached ground record's normal, or else the nearest ground node's. Returns
@@ -848,10 +842,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     RenderSlotExtraData *extra = actor->extraData;
     MotionSweep *sweep = extra->sweep;
 
-    sweep->angle = 0.0f;
-    sweep->sideAccel = 0.0f;
-    NormalizeVec3Into(&sweep->anchor, dir);
-    sweep->origin = actor->pos;
+    AimSweepFromActor(sweep, dir, actor);
     sweep->speed = speed;
     extra->unkF8 = sweep->anchor;
     extra->poseRepeats = 0;
@@ -1029,6 +1020,14 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 
     return 0;
 }
+/* Moves the actor `dist` along its row `axis`, settles it on the ground and
+ * advances the path cursor to it. */
+static inline void StepAlongPath(Actor *actor, s32 axis, f32 dist, RenderSlotExtraData *extra) {
+    ScaleAddVec(&actor->pos, &actor->rot[axis], dist, &actor->pos);
+    RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
+    SeekNearestPathNode(extra->sweep, &actor->pos);
+}
+
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
@@ -1079,10 +1078,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
             }
         }
     } else {
-        ScaleAddVec(&actor->pos, &actor->rot[2], extra->rootDelta.y, &actor->pos);
-        RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
-
-        SeekNearestPathNode(extra->sweep, &actor->pos);
+        StepAlongPath(actor, 2, extra->rootDelta.y, extra);
     }
 
     ProbeForWall(actor, extra);
@@ -1172,18 +1168,28 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
         }
     } else {
         ScaleAddVec(&actor->pos, &actor->rot[2], obj->rootDelta.y, &actor->pos);
-        ScaleAddVec(&actor->pos, &actor->rot[1], obj->rootDelta.z, &actor->pos);
-        RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
-
-    /* The < 0x50c branch's trajectory search: a `bdnz`-bounded search
-     * comparing SELF's own position against `arrBase[0]` (the trajectory
-     * array's FIRST entry) REPEATEDLY - confirmed via disasm the
-     * candidate pointer is never advanced per-iteration, only the counted
-     * index is, so this can only ever improve on its first iteration. */
-    SeekNearestPathNode(obj->sweep, &actor->pos);
+        StepAlongPath(actor, 1, obj->rootDelta.z, obj);
     }
 
     ProbeForWall(actor, obj);
+}
+
+/* Sets the marker sweep up for a lob from the actor along unkF8 at the
+ * fixed lob angle (-1.0471976, 60 degrees), `angle` adding to its range. */
+static inline void AimLobMarker(MotionSweep *marker, f32 angle, RenderSlotExtraData *obj, Actor *actor) {
+    marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, obj->scale);
+    marker->anchor = obj->unkF8;
+    marker->origin = actor->pos;
+    marker->sideAccel = 0.0f;
+}
+
+/* The shot is lost: the lava sparkles stop, the lost-shot flag is set, the
+ * loss sound plays and the actor takes `pose`. */
+static inline void LoseShot(Actor *actor, s32 pose) {
+    g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
+    g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
+    PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
+    SetMovementPose(actor, pose);
 }
 
 /**
@@ -1270,10 +1276,7 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
                 MotionSweep *marker;
 
                 if (counter > 4U) {
-                    g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
-                    g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
-                    PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
-                    SetMovementPose(actor, 0xE);
+                    LoseShot(actor, 0xE);
                 } else {
                     Vec stickDir;
 
@@ -1299,10 +1302,7 @@ steered:
                 angle = MTRandomFloat();
                 marker = obj->sweep;
                 marker->angle = -1.0471976f;
-                marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, obj->scale);
-                marker->anchor = obj->unkF8;
-                marker->origin = actor->pos;
-                marker->sideAccel = 0.0f;
+                AimLobMarker(marker, angle, obj, actor);
 
                 if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(actor, 0xB);
@@ -1376,10 +1376,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
             }
         }
     } else {
-        ScaleAddVec(&actor->pos, &actor->rot[2], extra->rootDelta.y, &actor->pos);
-        RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
-
-        SeekNearestPathNode(extra->sweep, &actor->pos);
+        StepAlongPath(actor, 2, extra->rootDelta.y, extra);
     }
 
     ProbeForWall(actor, extra);
@@ -2569,10 +2566,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
                             MotionSweep *marker;
 
                             if (counter > 4U) {
-                                g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
-                                g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
-                                PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
-                                SetMovementPose(actor, 0xE);
+                                LoseShot(actor, 0xE);
                             } else {
                                 Vec stickDir;
 
@@ -2598,10 +2592,7 @@ steered:
                             angle = MTRandomFloat();
                             marker = extra->sweep;
                             marker->angle = -1.0471976f;
-                            marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, extra->scale);
-                            marker->anchor = extra->unkF8;
-                            marker->origin = actor->pos;
-                            marker->sideAccel = 0.0f;
+                            AimLobMarker(marker, angle, extra, actor);
 
                             {
                                 if (TryCollectMotionSweep(marker)) {
@@ -2756,10 +2747,7 @@ void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) 
             MotionSweep *marker;
 
             if (++obj->lavaBounces > 4U) {
-                g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
-                g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
-                PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
-                SetMovementPose(actor, 0xE);
+                LoseShot(actor, 0xE);
             } else {
                 Vec stickDir;
 
@@ -2785,10 +2773,7 @@ steered:
             angle = MTRandomFloat();
             marker = obj->sweep;
             marker->angle = -1.0471976f;
-            marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, obj->scale);
-            marker->anchor = obj->unkF8;
-            marker->origin = actor->pos;
-            marker->sideAccel = 0.0f;
+            AimLobMarker(marker, angle, obj, actor);
 
             {
                 if (TryCollectMotionSweep(marker)) {
@@ -3217,10 +3202,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
         RenderSlotExtraData *record = actor->extraData;
 
         marker = record->sweep;
-        marker->angle = 0.0f;
-        marker->sideAccel = 0.0f;
-        NormalizeVec3Into(&marker->anchor, &actor->rot[2]);
-        marker->origin = actor->pos;
+        AimSweepFromActor(marker, &actor->rot[2], actor);
         marker->speed = 0.0f;
         record->unkF8 = marker->anchor;
         record->poseRepeats = 0;
@@ -3434,10 +3416,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
                 MotionSweep *marker;
 
                 if (++obj->lavaBounces > 4U) {
-                    g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
-                    g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
-                    PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
-                    SetMovementPose(actor, 0xe);
+                    LoseShot(actor, 0xe);
                 } else {
                     Vec aim;
 
@@ -3463,10 +3442,7 @@ steered:
                 marker = obj->sweep;
                 markerAngle = -1.0471976f;
                 marker->angle = markerAngle;
-                marker->speed = CalcProjectileSpeed(2.0f + dur, -1.0471976f, obj->scale);
-                marker->anchor = obj->unkF8;
-                marker->origin = actor->pos;
-                marker->sideAccel = 0.0f;
+                AimLobMarker(marker, dur, obj, actor);
 
                 if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(actor, 0xb);
@@ -3789,10 +3765,7 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
             SetMovementPose(actor, 0xC);
         }
     } else {
-        ScaleAddVec(&actor->pos, &actor->rot[2], obj->rootDelta.y, &actor->pos);
-        RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
-
-        SeekNearestPathNode(obj->sweep, &actor->pos);
+        StepAlongPath(actor, 2, obj->rootDelta.y, obj);
     }
 
     ProbeForWall(actor, obj);
