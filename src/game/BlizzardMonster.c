@@ -549,10 +549,32 @@ void ResumeBlizzardMonster(Actor *actor) {
     extraData[0x1D] -= 1;
 }
 
+static inline s32 IsPlayerNearBlizzard(Actor *player, Actor *actor, f32 groundY, s32 near) {
+    f32 dx = player->pos.x - actor->pos.x;
+    f32 playerY = player->pos.y;
+    f32 dz = player->pos.z - actor->pos.z;
+
+    if (playerY < groundY - 0.5f) {
+        near = 0;
+    } else if (playerY > 14.0f + groundY) {
+        near = 0;
+    } else {
+        f32 distSq = dx * dx + dz * dz;
+        f32 dist = FastSqrt(distSq);
+
+        if (dist < 4.5f * ((1.0f / 14.0f) * (playerY - groundY)) + 4.0f) {
+            near = 1;
+        } else {
+            near = 0;
+        }
+    }
+    return near;
+}
+
 /**
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
- * @note Match: 97.01% (fuzzy) 75 (objcmp) 75 (rawdiff) equivalent
+ * @note Match: 97.01% (fuzzy) 70 (objcmp) 70 (rawdiff) equivalent
  *
  * State 0 of the Blizzard Monster: waits for the player (in one of its
  * states 9-29) to come within a cone that widens with the player's height
@@ -582,24 +604,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
         }
         if (playerReady) {
             f32 groundY = actor->pos.y;
-            f32 dx = player->pos.x - actor->pos.x;
-            f32 playerY = player->pos.y;
-            f32 dz = player->pos.z - actor->pos.z;
-
-            if (playerY < groundY - 0.5f) {
-                near = 0;
-            } else if (playerY > 14.0f + groundY) {
-                near = 0;
-            } else {
-                f32 distSq = dx * dx + dz * dz;
-                f32 dist = FastSqrt(distSq);
-
-                if (dist < 4.5f * ((1.0f / 14.0f) * (playerY - groundY)) + 4.0f) {
-                    near = 1;
-                } else {
-                    near = 0;
-                }
-            }
+            near = IsPlayerNearBlizzard(player, actor, groundY, near);
             if (near) {
                 f32 ox;
                 f32 oz;
