@@ -45,6 +45,14 @@ static inline u8 GetMusicStreamVolume(void) {
     return (g_musicStreamState.rateSelect != 0) ? bank->bgmVolume : bank->seVolume;
 }
 
+/* Fades the music and effects master volumes to `volume` over `time`. */
+static inline void FadeMasterVolumes(s32 volume, s32 time) {
+    FadeBgmMasterVolume(volume, time);
+    FadeSeMasterVolume(volume, time);
+
+    g_songBankState.flagA = volume;
+}
+
 /**
  * @note Address: 0x800CDEB8
  * @note Size: 0x238
@@ -80,10 +88,7 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     g_songBankState.soundMode = OSGetSoundMode() ^ 1;
     ApplySoundMode(g_songBankState.soundMode);
 
-    FadeBgmMasterVolume(0, 0);
-    FadeSeMasterVolume(0, 0);
-
-    g_songBankState.flagA = 0;
+    FadeMasterVolumes(0, 0);
     bank->reverb.tempDisableFX = FALSE;
     bank->reverb.time = 3.0f;
     bank->reverb.preDelay = 0.1f;
@@ -107,10 +112,7 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
                                  sndAuxCallbackChorus, &bank->chorus, 0xFF, 0);
 
     sndVolume(0x7F, 0x64, 0xFF);
-    FadeBgmMasterVolume(0x7F, 0x1F4);
-    FadeSeMasterVolume(0x7F, 0x1F4);
-
-    g_songBankState.flagA = 0x7F;
+    FadeMasterVolumes(0x7F, 0x1F4);
     bank->busy = 0;
 }
 
