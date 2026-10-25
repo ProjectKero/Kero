@@ -124,6 +124,13 @@ s32 ClassifySlotHeight(Actor *ctx) {
     return 2;
 }
 
+/* Moves on to state `next` with event `event`, the timer restarted. */
+static inline void StartMeteorCraterStep(Actor *actor, s32 event, MeteorCraterExtraData *extra, s32 next) {
+    StartActorEvent(actor, event);
+    extra->timer = 0.0f;
+    extra->state = next;
+}
+
 /**
  * @note Address: 0x80078114
  * @note Size: 0x4D0
@@ -179,9 +186,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
     case 1:
         extra->timer += scene->frameDt;
         if (extra->timer >= 4.0f) {
-            StartActorEvent(actor, 4);
-            extra->timer = 0.0f;
-            extra->state = 2;
+            StartMeteorCraterStep(actor, 4, extra, 2);
             PlaySfxAtPositionB(0x15F, &extra->marker->pos, 50.0f);
         } else {
             if (extra->timer > 3.0f) {
@@ -239,9 +244,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         break;
     }
     case 3:
-        StartActorEvent(actor, 6);
-        extra->timer = 0.0f;
-        extra->state = 4;
+        StartMeteorCraterStep(actor, 6, extra, 4);
         break;
     case 4:
         extra->timer = 0.0f;
