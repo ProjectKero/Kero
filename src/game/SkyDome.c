@@ -158,10 +158,28 @@ void SetSkyDomeVisible(SkyDome *dome, BOOL visible) {
     dome->visible = visible;
 }
 
+/* Writes the quads of every ring; the loop counters and the running index stay
+ * the caller's, which is how the retail registers are laid out. */
+static inline void WriteDomeRingQuads(s32 *ring, SkyDome *dome, s32 ringVertexCount, u16 **idx, s32 *seg) {
+    for (*ring = 0; *ring < dome->rings + 1; (*ring)++) {
+        s32 base = *ring * ringVertexCount;
+        s32 next = base + ringVertexCount;
+
+        u16 *quad = *idx;
+
+        for (*seg = 0; *seg < dome->segments; quad += 4, *idx += 4, (*seg)++, next++) {
+            quad[0] = base + *seg;
+            quad[1] = base + *seg + 1;
+            quad[2] = next + 1;
+            quad[3] = next;
+        }
+    }
+}
+
 /**
  * @note Address: 0x8013A8BC
  * @note Size: 0x710
- * @note Match: 99.67% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Builds the dome's mesh into two fresh heap buffers, tracking an
  * axis-aligned bounding box for each part:
@@ -182,8 +200,6 @@ void SetSkyDomeVisible(SkyDome *dome, BOOL visible) {
  *
  * Each ring's quads are written through `quad`, a copy of the running
  * `idx` taken at the start of the ring; both advance together.
- *
- * NonMatching: register numbering only.
  *
  * Asm: it writes a GQR (GQR6), a special-purpose register that C cannot
  * reach.
@@ -368,19 +384,7 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
     {
         s32 ringVertexCount = dome->segments + 1;
 
-        for (ring = 0; ring < dome->rings + 1; ring++) {
-            s32 base = ring * ringVertexCount;
-            s32 next = base + ringVertexCount;
-
-            u16 *quad = idx;
-
-            for (seg = 0; seg < dome->segments; quad += 4, idx += 4, seg++, next++) {
-                quad[0] = base + seg;
-                quad[1] = base + seg + 1;
-                quad[2] = next + 1;
-                quad[3] = next;
-            }
-        }
+        WriteDomeRingQuads(&ring, dome, ringVertexCount, &idx, &seg);
     }
 
     DCFlushRange(dome->vertices, (dome->capVertexCount + dome->quarterVertexCount) * sizeof(SkyDomeVertex));
