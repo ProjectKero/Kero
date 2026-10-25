@@ -12,6 +12,7 @@ import argparse
 import os
 import subprocess
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,8 +50,16 @@ def main():
         if r.returncode or not os.path.exists(out):
             print(f'{func}: lever_sweep failed (exit {r.returncode}); continuing', flush=True)
             continue
-        git('add', out)
-        git('commit', '-q', '-m', f'Sweep: {func}')
+        # Another git command in this checkout (a person landing a change) holds
+        # the index lock now and then: wait and retry rather than stop the queue.
+        # The commit names its file, so it never takes someone else's staged work.
+        for attempt in range(30):
+            if git('add', out, check=False).returncode == 0 and \
+                    git('commit', '-q', '-m', f'Sweep: {func}', '--', out, check=False).returncode == 0:
+                break
+            time.sleep(10)
+        else:
+            print(f'{func}: could not commit {out}; continuing', flush=True)
         for _ in range(4):
             if git('pull', '--rebase', '-q', check=False).returncode == 0 and git('push', '-q', check=False).returncode == 0:
                 break
