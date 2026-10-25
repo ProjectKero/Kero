@@ -8,6 +8,7 @@
 #include "game/DrawPrimitiveStreams.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
+#include "game/VertexFormats.h"
 
 
 /* Points texture coordinate set i's array at offset 0x18 + i * 4 of each
@@ -56,9 +57,7 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
     hook = node->callback;
     if (hook == NULL || hook(node, item)) {
         hasColor = (prim->flags >> 1) & 1;
-        ClearVtxDesc(GX_VTXFMT0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+        SetIndexedPosNrmVtxFormat();
         if (hasColor) {
             SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_INDEX16, GX_CLR_RGBA, GX_RGBA8, 0);
         }

@@ -35,6 +35,7 @@
 #include "dolphin/gx/GXEnum.h"
 #include "game/TextureCacheEntry.h"
 #include "musyx/musyx.h"
+#include "game/VertexFormats.h"
 
 JpTitleState *g_jpTitleState;
 
@@ -675,9 +676,7 @@ void DrawJpTitleState(JpTitleState *ctx) {
 
     DrawFullscreenGradientQuad(0xA7D7FFFF, 0x12F2D2FF);
     BindLoadedTexture(&ctx->tex[ctx->phase == 5]);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
 
     /* Retail compares the phase byte as a signed int here (cmpwi); the phase

@@ -7,6 +7,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/RenderPipelineState.h"
+#include "game/VertexFormats.h"
 
 /**
  * @note Address: 0x800A5A48
@@ -347,9 +348,7 @@ void SetTexturedBlendState(void) {
  */
 void SetTexturedQuadState(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     SetChannelParams(0, 8, 0);
     SetChannelParams(2, 8, 0);
     if (flush != 0) {
@@ -369,9 +368,7 @@ void SetTexturedQuadState(s32 flush) {
  */
 void SetColoredTexturedQuadState(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);

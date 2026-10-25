@@ -101,6 +101,7 @@
 #include "game/TextLinePair.h"
 #include "game/GetSoundMode.h"
 #include "game/ActorShape.h"
+#include "game/VertexFormats.h"
 
 SelectScreenState g_selectScreenState;
 
@@ -624,9 +625,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         case 5:
             if (state->phaseStep == 2 && state->field0x224 != 0) {
                 BindTexture(state->texCache[5].boundIndex);
-                ClearVtxDesc(0);
-                SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-                SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+                SetPosS16TexVtxFormat();
                 FlushChannelState();
                 DrawTiledScrollBackground(&sScrollTileRect, 1, MTRandomSmall() & 0x7F, 0x80, 0x80);
             }
@@ -1753,9 +1752,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 
     if (world->courseCount != 0) {
         BindTexture(state->texCache[0].boundIndex);
-        ClearVtxDesc(0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+        SetPosS16TexVtxFormat();
         FlushChannelState();
 
         for (i = 0; i < world->courseCount; i++) {
@@ -1786,9 +1783,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 
     LoadResourceSlot(9);
     BindTexture(GetResourceSlotBinding(9));
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
     DrawQuad(&g_worldHubCourseListPromptRect, 100);
 }

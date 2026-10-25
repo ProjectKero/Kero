@@ -47,6 +47,7 @@
 #include "game/TextureCacheFade.h"
 #include "game/ChampionLevel.h"
 #include "game/BindLevelTexture.h"
+#include "game/VertexFormats.h"
 
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
 #define LEVEL_TEX(k) (&level->textures[k])
@@ -1347,14 +1348,6 @@ static inline void EnableAlphaBlend(void) {
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
 }
 
-/* Vertex format 0 as float positions and 2.14 fixed-point texture
- * coordinates, sent directly. */
-static inline void SetPosTexVtxFormat(void) {
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-}
-
 /* Binds HUD texture `texture` for alpha-tested quads of positions and
  * texture coordinates. */
 static inline void BeginHudQuads(LevelData *level, s32 texture) {
@@ -1708,13 +1701,6 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
         uvB++;
     }
     GXEnd();
-}
-
-/* SetPosTexVtxFormat with a direct RGBA colour per vertex, flushed. */
-static inline void SetPosTexColorVtxFormat(void) {
-    SetPosTexVtxFormat();
-    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-    FlushChannelState();
 }
 
 /**

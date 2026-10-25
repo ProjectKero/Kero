@@ -30,6 +30,7 @@
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
+#include "game/VertexFormats.h"
 
 WidgetRecordManager *g_widgetRecordManager;
 
@@ -905,9 +906,7 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
     f32 y;
     s32 row;
 
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, ((rows + 1) / 2) * ((cols + 1) / 2) * 4);
@@ -1049,11 +1048,7 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
     SetSlotOption(2, SLOT_OPTION_ALPHA_PRESET, 1);
     SetRenderOption(RENDER_OPTION_TEV_COLOR2, cursor.color);
     SetTevColorIn(1, 0xF, 0, 6, 0xF);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-    FlushChannelState();
+    SetPosTexColorVtxFormat();
 
     cursor.y = record->textOffsetY;
     cursor.z = record->z;

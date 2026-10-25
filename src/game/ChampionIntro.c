@@ -25,6 +25,7 @@
 #include "game/GameSystem.h"
 #include "game/LevelTransitionParams.h"
 #include "musyx/musyx.h"
+#include "game/VertexFormats.h"
 
 TexturedRect g_nameBannerBackRect = { 0, 165, 640, 405, 0, 0, 10240, 16384 };
 
@@ -347,16 +348,12 @@ void DrawChampionCourseIntro(LevelData *level) {
     }
 
     BindTexture(widget->textures[0].boundIndex);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
     DrawQuad(&g_nameBannerBackRect, 1);
 
     BindTexture(widget->textures[1].boundIndex);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     FlushChannelState();
 
     params = &g_levelTransitionParams;
@@ -407,9 +404,7 @@ void DrawChampionLoadingScreen(LevelData *level) {
     ChampionIntroBanner *banner = level->introBanner;
 
     BindTexture(banner->textures[0].boundIndex);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
     DrawQuad(&g_loadingScreenRect, 1);
 }

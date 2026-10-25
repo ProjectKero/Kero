@@ -15,6 +15,7 @@
 #include "game/ParticleEffectPresets.h"
 #include "game/ParticleTask.h"
 #include "dolphin/gx/GXEnum.h"
+#include "game/VertexFormats.h"
 
 /* Same 0x18 record shape as FloatUvRect: 4 f32 screen-space corners +
  * 8 trailing bytes that DrawFloatUvRectQuad reads as s16 UV halfwords
@@ -128,9 +129,7 @@ void DrawPlayerMarkerBillboard(LevelData *level, Actor *actor, s32 playerIndex) 
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
     SetTevOrder(0, 0, 0, 0xFF);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     FlushChannelState();
 
     DrawFloatUvRectQuad(&g_playerMarkerUvRects[0], 0.0f);

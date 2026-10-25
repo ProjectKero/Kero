@@ -13,6 +13,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/Font.h"
+#include "game/VertexFormats.h"
 
 /**
  * Appends one glyph per elapsed `charInterval`, stopping at the text's
@@ -243,11 +244,7 @@ void DrawTypewriterText(TypewriterText *tw) {
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
-        ClearVtxDesc(0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        FlushChannelState();
+        SetPosTexColorVtxFormat();
 
         x = tw->x;
         y = tw->y;

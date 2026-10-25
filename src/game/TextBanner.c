@@ -12,6 +12,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/DrawFloatUvRectQuad.h"
+#include "game/VertexFormats.h"
 
 /* The curves of every banner animation: each glyph is a set of five
  * channels (position, then four corners) over its own key arrays. */
@@ -35549,9 +35550,7 @@ void DrawTextBanner(TextBanner *banner, void *texture, FloatUvUvCorners *uvRects
     EvaluateTextBannerCorners(banner, corners[0]);
 
     BindTexture(((s32 *) texture)[2]);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);

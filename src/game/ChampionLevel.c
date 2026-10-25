@@ -132,6 +132,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ActorEvent.h"
+#include "game/VertexFormats.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -2584,9 +2585,7 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
         row.x = 0xFE;
         for (i = 0, row.y = 0; i < record->itemCount; i++) {
             BindTexture(GetResourceSlotBinding(8));
-            ClearVtxDesc(0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+            SetPosS16TexVtxFormat();
             FlushChannelState();
             if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
                 DrawQuadOffsetY(&g_itemListPopupRects[0], 1, row.y);

@@ -21,6 +21,7 @@
 #include "game/GlyphQuadCursor.h"
 #include "game/ShapeRecord.h"
 #include "game/VsArenaIcon.h"
+#include "game/VertexFormats.h"
 
 static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v);
 
@@ -160,9 +161,7 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
             DrawQuadAtCorners(&g_strokePlayHudRects[11], 1, (64.0f + left), topInt, capX,
                               (48.0f + top));
         }
-        ClearVtxDesc(0);
-        SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+        SetPosTexVtxFormat();
         SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetFontAtlas(0);
         DrawMultilineText(pos.x, (s32) y + 6, 0x12, 0x18, 1, record->items[i].text,
@@ -292,11 +291,7 @@ void DrawStrokePlayWidgetText(WidgetRecord *record, FontAtlasContext *atlas) {
     SetSlotOption(2, SLOT_OPTION_ALPHA_PRESET, 1);
     SetRenderOption(RENDER_OPTION_TEV_COLOR2, cursor.color);
     SetTevColorIn(1, 0xF, 6, 0xC, 0xF);
-    ClearVtxDesc(0);
-    SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-    FlushChannelState();
+    SetPosTexColorVtxFormat();
 
     cursor.y = 43.0f;
     cursor.z = record->z;

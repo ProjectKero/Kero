@@ -71,6 +71,7 @@
 #include "musyx/musyx.h"
 #include "game/MTRandom.h"
 #include "game/ScaleFloatUvRect.h"
+#include "game/VertexFormats.h"
 
 SaveDataBuffer g_saveDataBuffer;
 
@@ -1756,9 +1757,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
 
     phase = state->bgScrollPhase;
@@ -1784,9 +1783,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
                     &g_saveDataBuffer.slots[3]);
 
     BindTexture(state->textures[0].boundIndex);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
 
     DrawQuad(&kSaveSlotSelectDecor[11], 0x708);
@@ -2111,9 +2108,7 @@ s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 ar
         for (i = 0; i < record->itemCount; i++) {
             rowY = y + i * 0x28;
             BindTexture(GetResourceSlotBinding(8));
-            ClearVtxDesc(0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+            SetPosS16TexVtxFormat();
             FlushChannelState();
             if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
                 DrawQuadOffsetXY(&kConfirmPopupRowRects[0], 1, x, rowY);

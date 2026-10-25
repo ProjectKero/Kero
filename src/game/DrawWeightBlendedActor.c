@@ -9,6 +9,7 @@
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "game/Actor.h"
+#include "game/VertexFormats.h"
 
 
 /* Writes one u16 vertex attribute index to the GX FIFO twice, then a
@@ -101,9 +102,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             break;
         }
 
-        ClearVtxDesc(0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+        SetIndexedPosNrmVtxFormat();
 
         weightCount = w->uvSetCount;
         if (weightCount > 0 && (w->flags & 0x80)) {

@@ -53,6 +53,7 @@
 #include "game/DrawItemList.h"
 #include "musyx/musyx.h"
 #include "game/ScaleFloatUvRect.h"
+#include "game/VertexFormats.h"
 
 
 FrontEndState *g_frontEndState;
@@ -259,14 +260,6 @@ static void StepHighlight(f32 *scale, BOOL on, f32 step);
 static void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale);
 
 static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc);
-
-/* Vertex format 0 as 16-bit integer positions and 2.14 fixed-point texture
- * coordinates, sent directly. */
-static inline void SetPosS16TexVtxFormat(void) {
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-}
 
 /* The shared opaque background-quad pair every phase 2/3/4/5 draw case
  * below starts with - 2 of the 5 title%s.cat sub-images FrontEndEntry
@@ -1902,9 +1895,7 @@ void DrawSoundOptionsMenu(FrontEndState *menuState) {
         break;
     }
 
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
 
     if (helpLine0 != NULL) {

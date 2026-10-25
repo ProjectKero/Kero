@@ -22,6 +22,7 @@
 #include "dolphin/os/OSCache.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
+#include "game/VertexFormats.h"
 
 /**
  * @note Address: 0x80063760
@@ -128,9 +129,7 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
 
     hasColor = (prim->flags >> 1) & 1;
     uvSetCount = prim->uvSetCount;
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    SetIndexedPosNrmVtxFormat();
     if (hasColor) {
         u8 *vertices;
 

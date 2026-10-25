@@ -38,6 +38,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
+#include "game/VertexFormats.h"
 
 Mtx44 g_rotatingTexMtx;
 
@@ -554,9 +555,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
     vertices = (u8 *) prim->vertices;
     uvSetCount = prim->uvSetCount;
     uv = vertices + prim->vertexCount * 0x14;
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    SetIndexedPosNrmVtxFormat();
     GXSetArray(GX_VA_POS, vertices, 0x14);
     GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
     stride = uvSetCount << 2;

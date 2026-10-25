@@ -17,6 +17,7 @@
 #include "game/SaveSlotState.h"
 #include "game/MathConstants.h"
 #include "dolphin/gx/GXEnum.h"
+#include "game/VertexFormats.h"
 
 
 /* The scoreboard message frame per style (DrawNineSliceFrame). */
@@ -230,9 +231,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
     mtx.m[3][1] = record->pos.y;
     SetChannelMtx(0, mtx.m);
     BindTexture(textureId);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     DrawNineSliceFrame(&g_helpPopupFrames[record->style], 2, record->style < 3 ? 0 : -1);
 
     for (entryRow = 0; entryRow < record->itemCount; entryRow++) {
@@ -318,9 +317,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
         }
     }
 
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     if ((record->style >= 3U) && (record->style < 0xAU)) {
         BindLoadedTexture(&g_selectScreenState.courseSelect->texCache[3]);
         FlushChannelState();

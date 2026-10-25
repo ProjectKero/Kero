@@ -29,6 +29,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/ActorEvent.h"
+#include "game/VertexFormats.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 s32 g_flyKind1Count;
@@ -383,9 +384,7 @@ void DrawFlySprite(Actor *node, void *item) {
     frame = g_flyKindUvOffsets[extra->kind].dv;
     top = frame + g_flyFrameUvs[extra->frame].uv[0][1];
     bottom = frame + g_flyFrameUvs[extra->frame].uv[1][1];
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    SetIndexedPosNrmVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
     FlushChannelState();
     GXSetArray(GX_VA_POS, vertices, sizeof(ShapeVertex));

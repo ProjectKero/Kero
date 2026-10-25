@@ -64,6 +64,7 @@
 #include "game/LoadResultsDemoArchive.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/TextureCacheFade.h"
+#include "game/VertexFormats.h"
 
 ResultsScreenContext *g_resultsScreenContext;
 
@@ -1773,9 +1774,7 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
         record->flags |= 0x800;
         BindTexture(g_resultsScreenContext->texCache[0].boundIndex);
         SetRenderOption(0x18, 1);
-        ClearVtxDesc(0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+        SetPosS16TexVtxFormat();
         FlushChannelState();
         DrawQuad(&g_resultsRects[5], 1);
         break;
@@ -1879,9 +1878,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
 
     BindTexture(ctx->texCache[0].boundIndex);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
     if (ctx->flags & 4) {
         DrawQuad(&g_resultsRects[0], 1);

@@ -29,6 +29,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/Scene.h"
+#include "game/VertexFormats.h"
 
 f32 g_uvJitterScratch[2];
 
@@ -258,13 +259,6 @@ void TickElectricBall(Scene *scene, Actor *actor) {
         }
         break;
     }
-}
-
-/* Vertex format 0 as indexed float positions and indexed 16-bit normals. */
-static inline void SetIndexedPosNrmVtxFormat(void) {
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
 }
 
 /**

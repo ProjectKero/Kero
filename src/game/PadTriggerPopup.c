@@ -19,6 +19,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "dolphin/mtx.h"
 #include "game/RenderPipelineState.h"
+#include "game/VertexFormats.h"
 
 PadTriggerPopupManager *g_padTriggerPopupManager;
 
@@ -732,9 +733,7 @@ void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 opennes
     }
 
     SetFontAtlas(record->font);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosTexVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, 0);
 

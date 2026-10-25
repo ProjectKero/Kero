@@ -50,6 +50,7 @@
 #include "dolphin/gx/GXEnum.h"
 #include "game/KeroVM.h"
 #include "musyx/musyx.h"
+#include "game/VertexFormats.h"
 
 /* Shared sda2 float-constant-pool entries (confirmed via direct DOL byte read: 1.0f/564.0f/349.0f/1.5f/
  * 384.0f respectively) - WaitAndFadeSaveScreenTransition's own extern comment already references 2 nearby siblings
@@ -2434,9 +2435,7 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
     SetFontAtlas(0);
     BindTexture(g_saveSlotSelectState->textures[0].boundIndex);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetPosS16TexVtxFormat();
     FlushChannelState();
 
     DrawQuad(&g_saveCrawlRects[0], 1);

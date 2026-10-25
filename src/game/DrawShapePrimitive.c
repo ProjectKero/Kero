@@ -13,6 +13,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os/OSCache.h"
+#include "game/VertexFormats.h"
 
 ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (ExtraDrawFn) DrawShapePrimitiveIndexed};
 
@@ -37,9 +38,7 @@ void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertexBuffer)
     u16 *uvs;
     s32 i;
 
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    SetIndexedPosNrmVtxFormat();
     DCFlushRange(vertices, prim->vertexCount * 0x14);
     data = (u8 *) prim->vertices + prim->vertexCount * 0x14;
     flags = prim->flags;
@@ -164,9 +163,7 @@ void DrawShapePrimitive(Actor *node, void *item) {
     hook = node->callback;
     if (hook == NULL || hook(node, item)) {
         hasColor = (prim->flags >> 1) & 1;
-        ClearVtxDesc(GX_VTXFMT0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+        SetIndexedPosNrmVtxFormat();
         if (hasColor) {
             SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_INDEX16, GX_CLR_RGBA, GX_RGBA8, 0);
         }
@@ -280,9 +277,7 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
             vtx.stride = 0x18;
         }
         DCFlushRange(vertices, prim->vertexCount * vtx.stride);
-        ClearVtxDesc(GX_VTXFMT0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+        SetIndexedPosNrmVtxFormat();
         if (hasColor) {
             SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_INDEX16, GX_CLR_RGBA, GX_RGBA8, 0);
         }
