@@ -19,6 +19,13 @@
 DvdStreamStatusCallback g_dvdStreamStatusCallback;
 u8 g_streamBufferMask;
 
+/* A freshly opened slot: writing starts at the beginning and nothing read
+ * is cached. */
+static inline void RewindStreamBuffer(StreamBuffer *slot) {
+    slot->writePos = 0;
+    ResetStreamBufferCache(slot);
+}
+
 /* Every non-error exit funnels through one shared tail (`mr r3, r30` +
  * epilogue) rather than a `return total;` at each early-out, so the
  * early-outs are nested `if (total < size) { ... if (remaining > 0) { ... } }`
@@ -47,8 +54,7 @@ static inline StreamBuffer *OpenStreamBufferSlot(char *filename) {
 
     slot = &g_streamBuffers[slotIndex];
     if (DVDOpen(filename, (DVDFileInfo *) slot)) {
-        slot->writePos = 0;
-        ResetStreamBufferCache(slot);
+        RewindStreamBuffer(slot);
         g_streamBufferMask |= 1 << slotIndex;
         return slot;
     }
@@ -86,8 +92,7 @@ StreamBuffer *OpenDvdAudioStream(char **path, char *mode) {
 
     slot = &g_streamBuffers[slotIndex];
     if (DVDOpen(filename, (DVDFileInfo *) slot)) {
-        slot->writePos = 0;
-        ResetStreamBufferCache(slot);
+        RewindStreamBuffer(slot);
         g_streamBufferMask |= 1 << slotIndex;
         return slot;
     }
