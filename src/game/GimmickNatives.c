@@ -4720,7 +4720,7 @@ void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
 /**
  * @note Address: 0x8002A3EC
  * @note Size: 0x284
- * @note Match: 99.35% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Starts tutorial preset stack[-1] (stored in g_strokePlaySelected): sets
  * up a two-player g_levelTransitionParams on course 0x1D (the tutorial)
@@ -4730,9 +4730,8 @@ void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
  * courseHole and requests GAME_STATE_NOW_LOADING.
  *
  * For a preset above 10 `flag` is left uninitialized, as in retail.
- *
- * NonMatching: register allocation through the shared tail (retail keeps
- * g_currentSaveSlot in another callee-saved register).
+ * g_pendingStageIndex is stored after both players' ids and pad slots, which
+ * is what gives retail's registers through the shared tail.
  */
 void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
     extern u8 g_strokePlaySelected;
@@ -4809,12 +4808,12 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
         g_levelTransitionParams.players[flag ^ 1].id = 1;
         g_levelTransitionParams.players[flag ^ 1].field2 = 1;
         g_levelTransitionParams.players[flag ^ 1].padSlot = -1;
-        g_pendingStageIndex = 0x1D;
         g_levelTransitionParams.players[flag ^ 1].stockedItems[0] = 1;
         g_levelTransitionParams.players[flag ^ 1].stockedItems[1] = 5;
         g_levelTransitionParams.players[flag].id = 0;
         g_levelTransitionParams.players[flag].field2 = 0;
         g_levelTransitionParams.players[flag].padSlot = 0;
+        g_pendingStageIndex = 0x1D;
 
         g_levelTransitionParams.players[1].unk1 = 0;
         g_levelTransitionParams.players[0].unk1 = 0;

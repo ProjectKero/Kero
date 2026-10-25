@@ -718,7 +718,7 @@ config.libs = [
             Object(Matching, "game/FrogRosterTableSpanish.c"),
             Object(Matching, "game/FrogRosterTableFrench.c"),
             Object(NonMatching, "game/KeroNatives.c"),
-            Object(NonMatching, "game/GimmickNatives.c"),
+            Object(Matching, "game/GimmickNatives.c"),
         ],
     },
     {
