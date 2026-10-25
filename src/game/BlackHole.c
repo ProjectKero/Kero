@@ -147,10 +147,39 @@ void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
     g_pairedTimedEventLogs.counts[1]++;
 }
 
+/* Carries the transferred object along its flight (turning it as it goes) while the destination
+ * settles into its resting orientation. Returns the destination's basis rows. */
+static inline Vec *StepBlackHoleTransferPose(BlackHoleExtraData *ctx, Vec *dir, Actor *object, AlignedMtx44 *tilt, Scene *scene, AlignedMtx44 *settle) {
+    Vec *up;
+    Vec *basis;
+
+    if (ctx->timer < 1.0f) {
+        f32 ease = EvaluateEasingCurve(0, ctx->timer, 1.0f);
+        f32 dist = ease * ComputeNormalizedDelta(dir, &ctx->from, &ctx->dest->pos);
+        Vec *facing;
+
+        ScaleAddVec(&object->pos, dir, dist, &ctx->from);
+        AxisAngleToMtx44(tilt->m, dir, 18.849556f * scene->frameDt);
+        RotateVectors(tilt->m, &object->rot[0], &object->rot[0], 3);
+        up = &object->rot[1];
+        NormalizeVec3(up);
+        facing = &object->rot[2];
+        NormalizeVec3(facing);
+        CrossVec(up, facing, &object->rot[0]);
+        NormalizeVec3(&object->rot[0]);
+        CrossVec(facing, &object->rot[0], up);
+        NormalizeVec3(up);
+    }
+    AxisAngleToMtx44(settle->m, &ctx->dest->rot[2], 25.132742f * scene->frameDt);
+    RotateVectors(settle->m, &ctx->dest->rot[0], &ctx->dest->rot[0], 3);
+    basis = ctx->dest->rot;
+    return basis;
+}
+
 /**
  * @note Address: 0x80077274
  * @note Size: 0x3D8
- * @note Match: 98.50% (fuzzy) 57 (objcmp) 57 (rawdiff) equivalent
+ * @note Match: 98.50% (fuzzy) 34 (objcmp) 34 (rawdiff) equivalent
  *
  * A state handler (returns 1 when the state is over) of a gadget that hands
  * the actor it holds on to the next gadget. Past 5.0f seconds the
@@ -187,27 +216,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
         ctx->state = 3;
         return 1;
     }
-    if (ctx->timer < 1.0f) {
-        f32 ease = EvaluateEasingCurve(0, ctx->timer, 1.0f);
-        f32 dist = ease * ComputeNormalizedDelta(&dir, &ctx->from, &ctx->dest->pos);
-        Vec *facing;
-        Vec *up;
-
-        ScaleAddVec(&object->pos, &dir, dist, &ctx->from);
-        AxisAngleToMtx44(tilt.m, &dir, 18.849556f * scene->frameDt);
-        RotateVectors(tilt.m, &object->rot[0], &object->rot[0], 3);
-        up = &object->rot[1];
-        NormalizeVec3(up);
-        facing = &object->rot[2];
-        NormalizeVec3(facing);
-        CrossVec(up, facing, &object->rot[0]);
-        NormalizeVec3(&object->rot[0]);
-        CrossVec(facing, &object->rot[0], up);
-        NormalizeVec3(up);
-    }
-    AxisAngleToMtx44(settle.m, &ctx->dest->rot[2], 25.132742f * scene->frameDt);
-    RotateVectors(settle.m, &ctx->dest->rot[0], &ctx->dest->rot[0], 3);
-    basis = ctx->dest->rot;
+    basis = StepBlackHoleTransferPose(ctx, &dir, object, &tilt, scene, &settle);
     NormalizeVec3(&basis[1]);
     NormalizeVec3(&basis[2]);
     CrossVec(&basis[1], &basis[2], &basis[0]);
