@@ -415,10 +415,19 @@ void ResetTaskManager(void) {
     }
 }
 
+/* Marks every particle of a fresh task as unborn. */
+static inline void MarkParticlesUnborn(s32 count, ParticleTask *task) {
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        task->particles[i].age = -1.0f;
+    }
+}
+
 /**
  * @note Address: 0x80136270
  * @note Size: 0x198
- * @note Match: 97.70% (fuzzy) 41 (objcmp) 41 (rawdiff) equivalent
+ * @note Match: 97.70% (fuzzy) 29 (objcmp) 29 (rawdiff) equivalent
  *
  * Allocates a task with room for `count` elements of `stride` bytes after
  * its 0x110-byte header and registers it in the first free entry of
@@ -462,10 +471,7 @@ void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData
                     task->stride = stride;
 
                     if (stride == 0x70) {
-                        s32 i;
-                        for (i = 0; i < count; i++) {
-                            task->particles[i].age = -1.0f;
-                        }
+                        MarkParticlesUnborn(count, task);
                     }
 
                     Mtx44Identity(task->transform);
