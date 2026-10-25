@@ -170,8 +170,6 @@ static inline void LaunchPlayerFromMammoth(Actor *target, MammothEventExtraData 
  * Common tail (always runs): `AdvanceAnimTimerAndEvaluate(a, delta)`,
  * clears `extraData->0x1e`, and if `+0x20` is set, stores 8 into
  * `g_levelData`'s own current-target extraData `+0x7a`.
- *
- * NonMatching.
  */
 s32 TickMammothEvent(Scene *scene, Actor *actor) {
     MammothEventExtraData *sub = actor->extraData;
