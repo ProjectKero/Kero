@@ -3038,11 +3038,7 @@ static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
 s32 UpdateChampionCompletionPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
 
     if (levelData->phaseStep == 0) {
-        LevelData *level = g_levelData;
-
-        level->finishOrder[level->finishedCount] = level->activePlayer;
-        level->playerStates[level->activePlayer].finished = TRUE;
-        level->finishedCount += 1;
+        RecordPlayerTurn();
         levelData->field778 = 4;
         SetTextBannerAnim(levelData->banner, 4, 0);
         levelData->phaseTime = 0.0f;
