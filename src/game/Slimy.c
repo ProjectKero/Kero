@@ -457,6 +457,14 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
     }
 }
 
+/* Enters state `next` with the body shown, starting its event fiber at
+ * step `step`. */
+static inline void EnterSlimyState(SlimyBody *body, s32 next, Actor *actor, s32 step) {
+    body->state = next;
+    ShowSlimyBody(actor, body);
+    StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) step);
+}
+
 /**
  * @note Address: 0x800367B4
  * @note Size: 0x270
@@ -472,9 +480,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
     s32 near;
 
     if (player == NULL) {
-        body->state = 0;
-        ShowSlimyBody(actor, body);
-        StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0x12);
+        EnterSlimyState(body, 0, actor, 0x12);
         return;
     }
     near = IsPlayerOnSlimy(player, actor);
@@ -662,9 +668,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
 
             player = g_levelData->player;
             if (player == NULL) {
-                body->state = 0U;
-                ShowSlimyBody(actor, body);
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0x12);
+                EnterSlimyState(body, 0U, actor, 0x12);
             } else {
                 body->unk20 -= dt;
                 inRange = IsPlayerOnSlimy(player, actor);
@@ -713,16 +717,12 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
         case 5:
             body->pull -= 0.3f * body->pull;
             if (body->pull < 0.01f) {
-                body->state = 6U;
-                ShowSlimyBody(actor, body);
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 6);
+                EnterSlimyState(body, 6U, actor, 6);
             }
             break;
         case 6:
             if ((void *) g_levelData->player == NULL) {
-                body->state = 0U;
-                ShowSlimyBody(actor, body);
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0x13);
+                EnterSlimyState(body, 0U, actor, 0x13);
             } else {
                 TickSlimyTryGrab(scene, actor, body);
             }
