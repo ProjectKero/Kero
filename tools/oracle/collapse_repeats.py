@@ -10,7 +10,8 @@ naturally); one that makes a function worse is what retail wrote inline.
 
 Copies are runs of at least --min consecutive statements of one block that
 are the same once locals and constants are renamed away (find_shared_code's
-normalisation). Where the copies differ (a constant, a different variable)
+normalisation). Where the copies differ (a constant, a different variable,
+or with --exprs a whole call argument, typed from the callee's prototype)
 the helper takes a parameter; a caller variable the run reads becomes a
 parameter of its own type; the run's own declarations stay its locals.
 Skipped, as they would need more than a call: runs that assign a caller
@@ -32,6 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lever_sweep as L  # noqa: E402
 from _env import Engine, Unit, ROOT  # noqa: E402
 
+MAX_PARAMS = 4  # most parameters a helper may take (--max-params)
 TOK = re.compile(r'0x[0-9A-Fa-f]+[uUlL]*|\d+\.\d*(?:e[-+]?\d+)?f?|\d+[uUlL]*|[A-Za-z_]\w*|->|\+\+|--|<<=|>>=|<<|>>'
                  r'|[-+*/%&|^!=<>]=|&&|\|\||\S')
 SCALAR_RE = re.compile(r'^(?:const )?(?:unsigned |signed )?\w+(?: \*+| ?\*+)?$')
@@ -62,6 +64,89 @@ def tokens(text):
 
 def norm(toks):
     return ' '.join(k or t for t, _, _, k in toks)
+
+
+def call_args(toks):
+    """(callee, argument index, first token, end token) of every argument of
+    every outermost call in toks (a call nested in an argument is part of it)."""
+    out = []
+    i = 0
+    while i < len(toks):
+        t = toks[i][0]
+        if re.match(r'[A-Za-z_]\w*$', t) and t not in L.KEYWORDS and i + 1 < len(toks) and toks[i + 1][0] == '(':
+            depth, j, start, arg = 0, i + 1, i + 2, 0
+            while j < len(toks):
+                c = toks[j][0]
+                if c in '([':
+                    depth += 1
+                elif c in ')]':
+                    depth -= 1
+                    if depth == 0:
+                        if j > start:
+                            out.append((t, arg, start, j))
+                        break
+                elif c == ',' and depth == 1:
+                    out.append((t, arg, start, j))
+                    arg += 1
+                    start = j + 1
+                j += 1
+            i = j + 1
+            continue
+        i += 1
+    return out
+
+
+def skeleton(toks):
+    """norm() with every outermost call argument as `E`: copies that differ
+    only inside arguments share it."""
+    spans = {a: b for _, _, a, b in call_args(toks)}
+    out, i = [], 0
+    while i < len(toks):
+        if i in spans:
+            out.append('E')
+            i = spans[i]
+            continue
+        out.append(toks[i][3] or toks[i][0])
+        i += 1
+    return ' '.join(out)
+
+
+def items_of(toks, slots):
+    """The copy's tokens with each argument span in `slots` as one item."""
+    spans = {a: b for a, b in slots}
+    out, i = [], 0
+    while i < len(toks):
+        if i in spans:
+            b = spans[i]
+            out.append(('E', toks[i][1], toks[b - 1][2], 'E'))
+            i = b
+            continue
+        out.append(toks[i])
+        i += 1
+    return out
+
+
+_protos = {}
+
+
+def arg_type(fname, idx):
+    """The declared type of argument idx of fname, from its prototype."""
+    if fname not in _protos:
+        m = None
+        for t in (L.UNIT_TEXT, L.header_text()):
+            m = re.search(r'^[ \t]*(?:(?:extern|static|inline)\s+)*[A-Za-z_][\w \t]*?[\s\*]+'
+                          + re.escape(fname) + r'\s*\(([^()]*)\)\s*[;{]', t, re.M)
+            if m:
+                break
+        ps = [p.strip() for p in m.group(1).split(',')] if m else None
+        _protos[fname] = ps
+    ps = _protos[fname]
+    if not ps or idx >= len(ps) or '...' in ps:
+        return None
+    p = re.sub(r'\b(const|volatile|register)\b\s*', '', ps[idx]).strip()
+    mm = re.match(r'^(.*?[\s\*])([A-Za-z_]\w*)(\[\])?$', p)
+    t = (mm.group(1).strip() + (' *' if mm.group(3) else '')) if mm else p
+    return re.sub(r'\s*\*', ' *', t).replace(' * *', ' **').strip()
 
 
 def function_infos(text):
@@ -106,7 +191,7 @@ def function_infos(text):
     return lines, code, out
 
 
-def find_groups(text, min_len, only=None):
+def find_groups(text, min_len, only=None, exprs=False):
     lines, code, fns = function_infos(text)
     occ = collections.defaultdict(list)
     for fi, f in enumerate(fns):
@@ -126,7 +211,9 @@ def find_groups(text, min_len, only=None):
                     rtext = '\n'.join(code[a:b + 1])
                     toks = tokens(rtext)
                     occ[norm(toks)].append((fi, a, b, s1 - s0 + 1))
-    groups = []
+                    if exprs:
+                        occ['E:' + skeleton(toks)].append((fi, a, b, s1 - s0 + 1))
+    groups, seen = [], set()
     for key, oc in occ.items():
         # distinct, non-overlapping copies
         oc = sorted(set(oc))
@@ -138,6 +225,9 @@ def find_groups(text, min_len, only=None):
             continue
         if only and not any(fns[o[0]]['name'] in only for o in keep):
             continue
+        if tuple(keep) in seen:
+            continue  # the skeleton found the same copies as the exact key
+        seen.add(tuple(keep))
         groups.append((key, keep))
     # keep maximal groups: drop one whose every copy sits inside a longer group's copies
     groups.sort(key=lambda g: -(g[1][0][2] - g[1][0][1]))
@@ -165,15 +255,74 @@ def build(lines, code, fns, oc, num):
     for fi, a, b, _ in oc:
         if not L.jumps_ok(lines, code, a, b):
             return None, 'jumps out'
-    n = len(toks[0])
     # names the copies declare themselves stay locals
     own = [{m.group(3) for m in (L.is_decl(code[j]) for j in range(a, b + 1)) if m} for _, a, b, _ in oc]
+    # ...and must not be read after the copy (the helper would drop their values)
+    for c, (fi, a, b, _) in enumerate(oc):
+        top = {m.group(3) for m in (L.is_decl(code[j]) for j in range(a, b + 1)
+                                    if L.indent(lines[j]) == L.indent(lines[a])) if m}
+        rest = '\n'.join(code[b + 1:fns[fi]['end']])
+        live = [v for v in top if L.uses(rest, v)]
+        if live:
+            return None, f'{", ".join(live)}: used after the copy'
+    # call arguments that differ between the copies become whole parameters
+    review = []
+    if len({norm(t) for t in toks}) > 1:
+        args = [call_args(t) for t in toks]
+        if len({len(a) for a in args}) != 1 or any([(x[0], x[1]) for x in a] != [(x[0], x[1]) for x in args[0]] for a in args):
+            return None, 'calls differ'
+        slots = [[] for _ in toks]
+        for k in range(len(args[0])):
+            spans = [norm(toks[c][a[k][2]:a[k][3]]) for c, a in enumerate(args)]
+            if len(set(spans)) == 1:
+                continue
+            for c, a in enumerate(args):
+                slots[c].append((a[k][2], a[k][3]))
+        items = [items_of(t, s) for t, s in zip(toks, slots)]
+        callee = [(x[0], x[1]) for x in args[0] if (x[2], x[3]) in set(slots[0])]
+        if len({len(x) for x in items}) != 1 or len({norm(x) for x in items}) != 1:
+            return None, 'copies do not line up'
+    else:
+        items, callee = toks, []
+    n = len(items[0])
     params = []          # (name, type, [arg per copy])
     slot_of = {}         # (tuple of values) -> param index
-    subst = {}           # token index in copy 0 -> param name
+    subst = {}           # item index in copy 0 -> param name
+    e_seen = exprs = 0
     for i in range(n):
-        vals = tuple(tk[i][0] for tk in toks)
-        k = toks[0][i][3]
+        k = items[0][i][3]
+        if k == 'E':
+            vals = tuple(texts[c][items[c][i][1]:items[c][i][2]].strip() for c in range(len(oc)))
+            fname, aidx = callee[e_seen]
+            e_seen += 1
+            typ = arg_type(fname, aidx)
+            if typ is None:
+                return None, f'{fname}: no prototype for argument {aidx}'
+            for c, v in enumerate(vals):
+                if re.search(r'(?<!sizeof)\b[A-Za-z_]\w*\s*\(', v):
+                    return None, f'{v}: an argument that calls'
+                names = L.idents(v)
+                if names & own[c]:
+                    return None, f'{v}: uses a local of the run'
+                before = texts[c][:items[c][i][1]]
+                for nm in names:
+                    if re.search(r'(?<![\w.>])' + re.escape(nm) + L.ASSIGN, before) or \
+                            re.search(r'(\+\+|--)\s*' + re.escape(nm) + r'\b', before) or L.addr_taken(before, nm):
+                        return None, f'{v}: {nm} is written earlier in the run'
+                if re.search(r'->|\[|\*', v) and re.search(r'\b[A-Za-z_]\w*\s*\(', before):
+                    review.append(v)
+            if all(re.match(r'^[A-Z][A-Z0-9_]*$', v) for v in vals):
+                return None, f'{"/".join(vals)}: different named constants (a different meaning)'
+            if vals not in slot_of:
+                exprs += 1
+                if exprs > 2 or len(params) >= MAX_PARAMS:
+                    return None, 'too many parameters to read naturally'
+                pname = f'arg{len([p for p in params if p[0].startswith("arg")])}'
+                slot_of[vals] = len(params)
+                params.append((pname, typ, list(vals)))
+            subst[i] = params[slot_of[vals]][0]
+            continue
+        vals = tuple(it[i][0] for it in items)
         if k is None:
             continue
         if k == 'V' and all(v in own[c] for c, v in enumerate(vals)):
@@ -204,6 +353,8 @@ def build(lines, code, fns, oc, num):
             if typ is None:
                 return None, 'constants of different types'
         if vals not in slot_of:
+            if len(params) >= MAX_PARAMS:
+                return None, 'too many parameters to read naturally'
             pname = vals[0] if k == 'V' and len(set(vals)) == 1 else \
                 (vals[0] if k == 'V' else f'arg{len([p for p in params if p[0].startswith("arg")])}')
             while pname in [p[0] for p in params]:
@@ -214,13 +365,14 @@ def build(lines, code, fns, oc, num):
     # helper body: copy 0's text with the parameter slots renamed
     body = texts[0]
     for i in sorted(subst, reverse=True):
-        _, a, b, _ = toks[0][i]
+        _, a, b, _ = items[0][i]
         body = body[:a] + subst[i] + body[b:]
     ind = L.indent(lines[oc[0][1]])
     hb = [x[ind - 4:] if x.startswith(' ' * (ind - 4)) else x for x in body.split('\n')]
     hname = f'SharedBlock{num}'
     sig = ', '.join(f'{t}{"" if t.endswith("*") else " "}{p}' for p, t, _ in params) or 'void'
-    helper = [f'/* TODO: name and describe ({len(oc)} copies). */', f'static inline void {hname}({sig}) {{'] + hb + ['}', '']
+    note = f' REVIEW: evaluated before the run\'s calls: {"; ".join(sorted(set(review)))}.' if review else ''
+    helper = [f'/* TODO: name and describe ({len(oc)} copies).{note} */', f'static inline void {hname}({sig}) {{'] + hb + ['}', '']
     calls = [f'{" " * L.indent(lines[a])}{hname}({", ".join(p[2][c] for p in params)});'
              for c, (_, a, _, _) in enumerate(oc)]
     return (hname, helper, calls), None
@@ -261,9 +413,13 @@ def main():
     ap.add_argument('files', nargs='*')
     ap.add_argument('--queue', help='also every source file of the functions listed in this queue')
     ap.add_argument('--min', type=int, default=3, help='fewest statements in a copy')
+    ap.add_argument('--exprs', action='store_true',
+                    help='also copies that differ inside call arguments (each such argument a parameter)')
     ap.add_argument('--workers', type=int, default=max(1, min(16, (os.cpu_count() or 2) - 2)))
     ap.add_argument('--out', default=os.path.join(ROOT, 'build', 'collapse'))
+    ap.add_argument('--max-params', type=int, default=MAX_PARAMS, help='most parameters a helper may take')
     args = ap.parse_args()
+    globals()['MAX_PARAMS'] = args.max_params
     rep = json.load(open(os.path.join(ROOT, 'build/GKREB2/report.json'), encoding='utf-8'))
     unit_of_src, names_of = {}, {}
     for u in rep['units']:
@@ -291,7 +447,7 @@ def main():
             continue
         text = open(os.path.join(ROOT, path), encoding='utf-8').read()
         L.UNIT_TEXT = text
-        lines, code, fns, groups = find_groups(text, args.min, only)
+        lines, code, fns, groups = find_groups(text, args.min, only, args.exprs)
         jobs, built = [('base', text, path, names_of[unit])], {}
         for key, oc in groups:
             res, why = build(lines, code, fns, oc, num + 1)
