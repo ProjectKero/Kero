@@ -8,6 +8,13 @@
 #include "game/TextureCacheFade.h"
 #include "game/DrawItemList.h"
 
+/* Sets the slot's default and colour-0C alpha to `alpha`, invalidated. */
+static inline void SetSlotAlpha(DrawItemList *slot, s8 alpha) {
+    slot->defaultChanColor.rgba.a = alpha;
+    slot->color0C.rgba.a = alpha;
+    slot->unk04 = -1;
+}
+
 /**
  * @note Address: 0x800B99C4
  * @note Size: 0xD4
@@ -45,9 +52,7 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
         slot->items->wrapT = wrapT;
         delta = 1.0f - slot->transparency;
         byteVal = (255.0f * delta);
-        slot->defaultChanColor.rgba.a = byteVal;
-        slot->color0C.rgba.a = byteVal;
-        slot->unk04 = -1;
+        SetSlotAlpha(slot, byteVal);
     }
     return 1;
 }
@@ -110,9 +115,7 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
         slot->items->wrapS = 0;
         slot->items->wrapT = 0;
         alpha = (255.0f * (1.0f - slot->transparency));
-        slot->defaultChanColor.rgba.a = alpha;
-        slot->color0C.rgba.a = alpha;
-        slot->unk04 = -1;
+        SetSlotAlpha(slot, alpha);
     }
 
     slot = GetTextureCacheSlot(rs->texBindingCache, ((TextureCacheEntry *) entry)->boundIndex);
