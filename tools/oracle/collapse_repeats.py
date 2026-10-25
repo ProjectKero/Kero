@@ -375,7 +375,37 @@ def build(lines, code, fns, oc, num):
     helper = [f'/* TODO: name and describe ({len(oc)} copies).{note} */', f'static inline void {hname}({sig}) {{'] + hb + ['}', '']
     calls = [f'{" " * L.indent(lines[a])}{hname}({", ".join(p[2][c] for p in params)});'
              for c, (_, a, _, _) in enumerate(oc)]
+    PARAMS[hname] = params
     return (hname, helper, calls), None
+
+
+PARAMS = {}  # helper name -> its (name, type, [argument per copy]) parameters
+
+
+def existing_call(lines, code, fns, oc, hname):
+    """When one copy is the whole body of a void function whose parameters are
+    exactly that copy's free variables, that function already is the helper:
+    (its name, the copy's index, a call for each other copy), else None."""
+    params = PARAMS.get(hname) or []
+    for c, (fi, a, b, _) in enumerate(oc):
+        f = fns[fi]
+        if any(code[j].strip() for j in list(range(f['body'] + 1, a)) + list(range(b + 1, f['end']))):
+            continue
+        head = ' '.join(code[f['head']:f['body'] + 1])
+        if not re.match(r'^\s*(?:static\s+)?void\s+' + re.escape(f['name']) + r'\s*\(', head):
+            continue
+        sig = head[head.index('(') + 1:head.index(')')]
+        names = [] if sig.strip() in ('', 'void') else \
+            [re.match(r'^.*?([A-Za-z_]\w*)\s*$', p).group(1) for p in sig.split(',')]
+        if sorted(p[2][c] for p in params) != sorted(names) or len(params) != len(names):
+            continue
+        by_name = {p[2][c]: p for p in params}
+        calls = {}
+        for d, (_, a2, _, _) in enumerate(oc):
+            if d != c:
+                calls[d] = f'{" " * L.indent(lines[a2])}{f["name"]}({", ".join(by_name[n][2][d] for n in names)});'
+        return f['name'], c, calls
+    return None
 
 
 def apply(text, lines, fns, oc, helper, calls):
@@ -460,6 +490,16 @@ def main():
             new = apply(text, lines, fns, oc, helper, calls)
             built[hname] = (where, helper, text, new)
             jobs.append((hname, new, path, names_of[unit]))
+            ex = existing_call(lines, code, fns, oc, hname)
+            if ex:
+                fname, keep, ecalls = ex
+                nl = list(lines)
+                for d, (fi, a, b, _) in sorted(enumerate(oc), key=lambda x: -x[1][1]):
+                    if d != keep:
+                        nl[a:b + 1] = [ecalls[d]]
+                key2 = f'{hname}:call:{fname}'
+                built[key2] = (where, [f'/* rule 2: call the existing {fname} at the other copies */'], text, '\n'.join(nl))
+                jobs.append((key2, '\n'.join(nl), path, names_of[unit]))
         print(f'{path}: {len(groups)} groups, {len(jobs) - 1} to score', flush=True)
         if len(jobs) == 1:
             continue
