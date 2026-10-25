@@ -1904,7 +1904,7 @@ void BindTextRenderState(void) {
 /**
  * @note Address: 0x8009A59C
  * @note Size: 0x33C
- * @note Match: 99.80% (fuzzy) 41 (objcmp) 41 (rawdiff)
+ * @note Match: 100%
  *
  * DrawText's sibling: draws `text` starting at (`x`, `y`) instead of
  * centred, laid out by LayoutText, and when `scale` isn't 1.0f scales each
@@ -1912,27 +1912,25 @@ void BindTextRenderState(void) {
  * pass the text's centre). `unused` is passed by every caller but never
  * read.
  *
- * NonMatching: the stack layout. Retail has an unreferenced 4-byte slot at
- * 0xc, so its quad sits at 0x10, the glyph params at 0x20 and the glyphs at
- * 0x2c; ours start 4 bytes lower. MWCC lays locals out in power-of-two size
- * classes, each in reverse declaration order (so params is declared before
- * the quad), and frees a conversion temporary only at a branch or label:
- * advancing `x` at the end of the loop, past the `scale` test, lets both
- * advance conversions share retail's one temporary. Parameters get slots
- * before locals, so retail's 0x8 fits colorArg's own home read byte by byte
- * (as DrawGlyphQuads reads colorInt) and 0xc a local the optimizer still
- * counts as used but that emits no code. memcpy(&color, &colorArg, 4) with
- * the bytes read from &colorArg gives exactly that layout (8 differing: the
- * call itself); a GXColor copy gives it too (5) but keeps a store retail
- * does not have. Tried
- * without gain: an extra unused local or `&local` (gets no slot), every
- * order of the four stack locals with either quad field order, two f32[2]
- * corners, an f32 width, and wrapping quad and params in one struct.
+ * Retail's frame is DrawText's without its 8-byte `pivot`: `color` at 0x8,
+ * a 4-byte slot at 0xc that no instruction touches (DrawText's `width`), the
+ * quad at 0x10, the glyph params at 0x20 and the glyphs at 0x2c. MWCC lays
+ * locals out in power-of-two size classes, each in reverse declaration
+ * order, so `width` is declared before `color` and the params before the
+ * quad. It fixes the frame from the code as it stands after register
+ * allocation, and only the peephole pass after that deletes dead code: a
+ * load of `width` stored straight back keeps its slot until then, and the
+ * peephole removes the store (L_S) and then the dead load. That statement
+ * is artificial; whatever retail did with `width` is gone. A conversion
+ * temporary is freed only at a branch or label, so `x` advances at the end
+ * of the loop, past the `scale` test, and both conversions of `advance`
+ * share retail's one temporary.
  *
  * The floats come first, as for DrawText: retail's callers evaluate them
  * before the other arguments (the registers are the same in either order).
  */
 void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *text, s32 colorArg) {
+    s32 width; /* DrawText's slot: see the note */
     union {
         s32 i;
         u8 b[4];
@@ -1949,6 +1947,8 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
     color.i = colorArg;
 
     count = LayoutText(text, glyphs, &params);
+    /* Artificial: keeps `width`'s slot, as retail's frame has it; no code. */
+    width = *(s32 *) &width;
     if (count <= 0) {
         return;
     }

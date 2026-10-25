@@ -441,6 +441,16 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   retail with one slot had a branch between them. Moving one conversion
   past an `if` (e.g. `x += advance;` at the end of the loop body) shares the
   slot (DrawTextScaledAbout 50 -> 41).
+- **A retail slot no instruction touches** is a local the code still
+  referenced when the frame was fixed. gc2 lays the frame out from the
+  code after register allocation (compute_frame_sizes), and only the
+  peephole pass after it deletes dead code. A load stored straight back
+  (`width = *(s32 *) &width;`, placed outside the prologue block) keeps the
+  slot; the peephole then deletes the store (L_S) and the dead load,
+  leaving no code. Label it artificial. Find the slot's owner by comparing
+  with a sibling function's frame (DrawTextScaledAbout's 0xc is DrawText's
+  `width`: 41 -> 0). Read the frame with the oracle's raw trace
+  (`fr.local name= offset= size= used=`).
 - **A pair that wants to be an array is a struct.** When a sweep closes
   part of a gap by turning two scalars into a two-element array, land a
   struct instead (a `Vec` for an x/z delta): it gives the same code
