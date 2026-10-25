@@ -585,10 +585,38 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
     }
 }
 
+/* Puts the player above the slimy and launches it, with a random spread on the direction, speed
+ * and angle when the slimy randomizes its launches. The player and the scratch values are the
+ * caller's locals. */
+static inline void LaunchPlayerFromSlimy(Actor **player, SlimyBody *body, Actor *actor, RenderSlotExtraData **extraData7, MotionSweep **sweep2, f32 *sinAngle, f32 *cosAngle, f32 *launchDirZ2, f32 *launchDirX2) {
+    f32 savedAngle;
+    f32 savedSpeed;
+
+    *player = g_levelData->player;
+    body->state = 0x14U;
+    (*player)->pos.y = (6.8f + actor->pos.y);
+    (*player)->flags = ((*player)->flags & ~ACTOR_FLAG_HIDDEN);
+    savedAngle = body->launchAngle;
+    savedSpeed = body->launchSpeed;
+    if (body->randomizeLaunch != 0) {
+        *extraData7 = (*player)->extraData;
+        *sweep2 = (*extraData7)->sweep;
+        SinCosPoly(sinAngle, cosAngle, RANDOM_SPREAD(body->directionSpread));
+        *launchDirZ2 = body->launchDirZ;
+        *launchDirX2 = body->launchDirX;
+        (*sweep2)->anchor.x = ((*launchDirX2 * *cosAngle) - (*launchDirZ2 * *sinAngle));
+        (*sweep2)->anchor.y = 0.0f;
+        (*sweep2)->anchor.z = ((*launchDirZ2 * *cosAngle) + (*launchDirX2 * *sinAngle));
+        savedSpeed += RANDOM_SPREAD(body->speedSpread);
+        savedAngle += RANDOM_SPREAD(body->angleSpread);
+    }
+    ResetWalkerForLaunch(*player, 0, savedSpeed, savedAngle);
+}
+
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 99.88% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
+ * @note Match: 99.88% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * Per-frame update of a Slimy (code 6) actor while its pause byte
  * (body.field01) is clear: a switch on its state (0-21). Most states count
@@ -613,8 +641,6 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     f32 pull6;
     f32 launchDirZ2;
     f32 launchDirX2;
-    f32 savedSpeed;
-    f32 savedAngle;
     s32 inRange;
     s32 inRange2;
     s32 inRange3;
@@ -838,25 +864,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             }
             break;
         case 19:
-            player = g_levelData->player;
-            body->state = 0x14U;
-            player->pos.y = (6.8f + actor->pos.y);
-            player->flags = (player->flags & ~ACTOR_FLAG_HIDDEN);
-            savedAngle = body->launchAngle;
-            savedSpeed = body->launchSpeed;
-            if (body->randomizeLaunch != 0) {
-                extraData7 = player->extraData;
-                sweep2 = extraData7->sweep;
-                SinCosPoly(&sinAngle, &cosAngle, RANDOM_SPREAD(body->directionSpread));
-                launchDirZ2 = body->launchDirZ;
-                launchDirX2 = body->launchDirX;
-                sweep2->anchor.x = ((launchDirX2 * cosAngle) - (launchDirZ2 * sinAngle));
-                sweep2->anchor.y = 0.0f;
-                sweep2->anchor.z = ((launchDirZ2 * cosAngle) + (launchDirX2 * sinAngle));
-                savedSpeed += RANDOM_SPREAD(body->speedSpread);
-                savedAngle += RANDOM_SPREAD(body->angleSpread);
-            }
-            ResetWalkerForLaunch(player, 0, savedSpeed, savedAngle);
+            LaunchPlayerFromSlimy(&player, body, actor, &extraData7, &sweep2, &sinAngle, &cosAngle, &launchDirZ2, &launchDirX2);
             body->unk02 = 0U;
             break;
         case 20:
