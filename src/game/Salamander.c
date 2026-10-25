@@ -412,7 +412,7 @@ static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *d
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 99.17% (fuzzy) 85 (objcmp) 85 (rawdiff) equivalent
+ * @note Match: 98.26% (fuzzy) 85 (objcmp) 85 (rawdiff) equivalent
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
