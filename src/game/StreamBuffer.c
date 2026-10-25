@@ -48,9 +48,7 @@ static inline StreamBuffer *OpenStreamBufferSlot(char *filename) {
     slot = &g_streamBuffers[slotIndex];
     if (DVDOpen(filename, (DVDFileInfo *) slot)) {
         slot->writePos = 0;
-        slot->cachedAvail = 0;
-        slot->flag = 0;
-        slot->cachedReadPtr = NULL;
+        ResetStreamBufferCache(slot);
         g_streamBufferMask |= 1 << slotIndex;
         return slot;
     }
@@ -89,9 +87,7 @@ StreamBuffer *OpenDvdAudioStream(char **path, char *mode) {
     slot = &g_streamBuffers[slotIndex];
     if (DVDOpen(filename, (DVDFileInfo *) slot)) {
         slot->writePos = 0;
-        slot->cachedAvail = 0;
-        slot->flag = 0;
-        slot->cachedReadPtr = NULL;
+        ResetStreamBufferCache(slot);
         g_streamBufferMask |= 1 << slotIndex;
         return slot;
     }
