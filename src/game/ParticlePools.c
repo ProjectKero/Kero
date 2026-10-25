@@ -455,6 +455,17 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
     return 0;
 }
 
+/* Puts back what drawing a pool changed: fog when it was on, depth writes,
+ * no blending, lighting. */
+static inline void RestoreAfterPoolDraw(s32 fogWasOn) {
+    if (fogWasOn != 0) {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+    }
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+}
+
 /**
  * @note Address: 0x8003CEA4
  * @note Size: 0x45C
@@ -532,12 +543,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 GXWGFifo.u8 = 1;
             }
         }
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
-        }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        RestoreAfterPoolDraw(fogWasOn);
     }
 }
 
@@ -839,12 +845,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
                 GXWGFifo.u8 = 1;
             }
         }
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
-        }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        RestoreAfterPoolDraw(fogWasOn);
     }
 }
 
