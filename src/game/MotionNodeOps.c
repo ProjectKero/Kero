@@ -16,6 +16,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
+#include "game/AlphaBlend.h"
 
 
 typedef struct EntryWalkTimer {
@@ -460,9 +461,7 @@ BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
         return 1;
     }
 
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    EnableAlphaBlend();
     memcpy(&g_drawItemListCopy, list, sizeof(DrawItemList));
     copy = &g_drawItemListCopy;
 

@@ -54,6 +54,7 @@
 #include "game/ActorSlots.h"
 #include "game/macros.h"
 #include "game/SpunQuadCorners.h"
+#include "game/AlphaBlend.h"
 
 static f32 DecayRelease(f32 t, f32 dt);
 
@@ -1377,9 +1378,7 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
     DisableTexCoordGen(0, 0, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    EnableAlphaBlend();
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (pool->flags >> 0xD) & 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);

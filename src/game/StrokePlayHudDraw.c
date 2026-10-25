@@ -22,6 +22,7 @@
 #include "game/ShapeRecord.h"
 #include "game/VsArenaIcon.h"
 #include "game/VertexFormats.h"
+#include "game/AlphaBlend.h"
 
 static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v);
 
@@ -130,9 +131,7 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         DisableTexCoordGen(0, 1, 4, 0x3C);
         SetTevOrder(0, 0, 0, 4);
         SetTexCoordGenCount(1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+        EnableAlphaBlend();
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);

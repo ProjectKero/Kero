@@ -48,6 +48,7 @@
 #include "game/ChampionLevel.h"
 #include "game/BindLevelTexture.h"
 #include "game/VertexFormats.h"
+#include "game/AlphaBlend.h"
 
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
 #define LEVEL_TEX(k) (&level->textures[k])
@@ -1340,13 +1341,6 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
 }
 
 static void DrawChampionBlink(LevelData *level);
-
-/* Turns on blending by source alpha (source alpha, one minus source alpha). */
-static inline void EnableAlphaBlend(void) {
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-}
 
 /* Binds HUD texture `texture` for alpha-tested quads of positions and
  * texture coordinates. */

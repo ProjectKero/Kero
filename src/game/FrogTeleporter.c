@@ -41,6 +41,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "game/MotionSweep.h"
 #include "game/SpunQuadCorners.h"
+#include "game/AlphaBlend.h"
 
 /**
  * @note Address: 0x80051DF4
@@ -754,9 +755,7 @@ static inline s32 SetColorQuadBlendState(ParticleTask *task) {
     SetSlotOption(1, 4, 1);
     SetSlotOption(0, 3, 0);
     SetSlotOption(0, 6, 0);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    EnableAlphaBlend();
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);

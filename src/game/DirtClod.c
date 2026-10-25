@@ -29,6 +29,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "game/DrawItemList.h"
 #include "game/SpunQuadCorners.h"
+#include "game/AlphaBlend.h"
 
 /**
  * @note Address: 0x8008FDF4
@@ -229,9 +230,7 @@ static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *
     DisableTexCoordGen(0, 0, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    EnableAlphaBlend();
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);

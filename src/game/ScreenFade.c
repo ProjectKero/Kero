@@ -32,6 +32,7 @@
 #include "game/TrigPoly.h"
 #include "game/PsVec.h"
 #include "game/MathConstants.h"
+#include "game/AlphaBlend.h"
 
 /**
  * @note Address: 0x801400A0
@@ -162,9 +163,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     SetTevOrder(0, 0xff, 0xff, 4);
     SetTexCoordGenCount(0);
 
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    EnableAlphaBlend();
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
 

@@ -27,6 +27,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "game/TextureCacheEntry.h"
 #include "game/BindLevelTexture.h"
+#include "game/AlphaBlend.h"
 
 /* A digit glyph's width and half height, in world units. */
 f32 g_numberPopupGlyphWidth[2] = {0.44f, 0.5f};
@@ -391,9 +392,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    EnableAlphaBlend();
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 0x40);

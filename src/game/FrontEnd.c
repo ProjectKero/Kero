@@ -54,6 +54,7 @@
 #include "musyx/musyx.h"
 #include "game/ScaleFloatUvRect.h"
 #include "game/VertexFormats.h"
+#include "game/AlphaBlend.h"
 
 
 FrontEndState *g_frontEndState;
@@ -1684,9 +1685,7 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     SetDrawItemList(NULL);
     SetDrawItemList(blobPtr);
 
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    EnableAlphaBlend();
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);
     SetPosS16TexVtxFormat();

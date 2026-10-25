@@ -27,6 +27,7 @@
 #include "game/ApproachValue.h"
 #include "game/ThrowResultScreen.h"
 #include "game/MTRandom.h"
+#include "game/AlphaBlend.h"
 
 
 /* The signature confirmed via disasm: a 4-float "approach" integrator
@@ -1094,9 +1095,7 @@ static inline void BeginMarkerBoardQuads(void) {
     DisableTexCoordGen(0, 1, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    EnableAlphaBlend();
     FlushChannelState();
 }
 
@@ -1145,9 +1144,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     BeginMarkerBoardQuads();
     SetTexturedBlendState();
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    EnableAlphaBlend();
     SetColoredTexturedQuadState(1);
     DrawColoredQuad(&g_throwMarkerBoardRect, 1, (u8) (s32) (255.0f * (0.5f * screen->fades[0].current)) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
