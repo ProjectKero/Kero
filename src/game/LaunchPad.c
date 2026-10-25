@@ -215,6 +215,13 @@ static inline void PopLaunchPadPartsBelow(LaunchPadExtraData *ctx, Actor *held) 
     }
 }
 
+/* Moves on to state `next` with event `event`, the timer restarted. */
+static inline void StartLaunchPadStep(Actor *actor, s32 event, LaunchPadExtraData *ctx, s32 next) {
+    StartActorEvent(actor, event);
+    ctx->timer = 0.0f;
+    ctx->state = next;
+}
+
 /**
  * @note Address: 0x8008E380
  * @note Size: 0x388
@@ -279,9 +286,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             NormalizeVec3(&fire);
             StartWalkerLaunch(held, &fire, 1.5f * length, -(factor * dot));
             ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * -ctx->pitch / 180.0f;
-            StartActorEvent(actor, 7);
-            ctx->timer = 0.0f;
-            ctx->state = 5;
+            StartLaunchPadStep(actor, 7, ctx, 5);
             return 0;
         }
     }
@@ -384,9 +389,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         break;
     case 6:
         if (g_levelData->player == NULL) {
-            StartActorEvent(actor, 8);
-            ctx->timer = 0.0f;
-            ctx->state = 7;
+            StartLaunchPadStep(actor, 8, ctx, 7);
         }
         break;
     case 7:
