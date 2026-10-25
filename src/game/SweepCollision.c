@@ -1933,7 +1933,7 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 97.77% (fuzzy) 47 (objcmp) 47 (rawdiff) equivalent
+ * @note Match: 97.84% (fuzzy) 46 (objcmp) 46 (rawdiff) equivalent
  *
  * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
  * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
@@ -2026,7 +2026,8 @@ s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f3
                 return 1;
             }
         } else if (proj > distSq) {
-            dX = p->x - next->x;
+            dX = p->x;
+            dX -= next->x;
             dZ = *zPtr - next->z;
             goto corner;
         } else {
@@ -2194,7 +2195,7 @@ s32 ResolveSweepVsCapsuleNode(Actor *node, SweepQueryContext *ctx, s32 canStepUp
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 99.76% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
+ * @note Match: 99.80% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Tests the sweep in `rec` (transformedPoints) against one face of a mesh
  * as a circle of radius `threshold`: the sweep's start must be in front of
@@ -2279,9 +2280,10 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
                     f32 *cur = &vertices[face[j]].x;
                     f32 dB = posB_ - last[axisB];
                     f32 dA = posA_ - last[axisA];
-                    f32 edgeB = cur[axisB] - last[axisB];
+                    f32 edgeB = cur[axisB];
                     f32 edgeA = cur[axisA] - last[axisA];
 
+                    edgeB -= last[axisB];
                     last = cur;
                     if (-dB * edgeA + dA * edgeB > kSegmentIntersectZero) {
                         /* Outside this edge: survive only within `threshold` of it,
