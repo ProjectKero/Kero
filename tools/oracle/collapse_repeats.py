@@ -497,7 +497,7 @@ def main():
                 for d, (fi, a, b, _) in sorted(enumerate(oc), key=lambda x: -x[1][1]):
                     if d != keep:
                         nl[a:b + 1] = [ecalls[d]]
-                key2 = f'{hname}:call:{fname}'
+                key2 = f'{hname}_call_{fname}'
                 built[key2] = (where, [f'/* rule 2: call the existing {fname} at the other copies */'], text, '\n'.join(nl))
                 jobs.append((key2, '\n'.join(nl), path, names_of[unit]))
         print(f'{path}: {len(groups)} groups, {len(jobs) - 1} to score', flush=True)
