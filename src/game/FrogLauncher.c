@@ -307,10 +307,20 @@ static inline void LaunchFrogAtAim(Actor *frog, RenderSlotExtraData *anim, FrogL
 
 static void BuildAimTrails(FrogLauncherExtraData *mark);
 
+/* Appends the buffered shapes, each with its time, to the launcher's trail. */
+static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
+    s32 i;
+
+    for (i = 0; i < g_motionTrailBuffer.ptrCount; i++) {
+        Actor *entry = g_motionTrailBuffer.actorEntries[i];
+        AppendMotionFrame(mark->trailA, entry->shapeIndex, g_motionTrailBuffer.floatEntries[i], 0);
+    }
+}
+
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 99.79% (fuzzy) 22 (objcmp) 22 (rawdiff) equivalent
+ * @note Match: 99.79% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog
@@ -337,13 +347,9 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     switch (mark->phase) {
     case 7: {
         if (g_motionTrailBuffer.ptrCount != 0) {
-            s32 i;
 
             ResetMotionPlayback(mark->trailA);
-            for (i = 0; i < g_motionTrailBuffer.ptrCount; i++) {
-                Actor *entry = g_motionTrailBuffer.actorEntries[i];
-                AppendMotionFrame(mark->trailA, entry->shapeIndex, g_motionTrailBuffer.floatEntries[i], 0);
-            }
+            AppendLaunchTrailFrames(mark);
             SetMotionFramesRepeats(mark->trailA, -1);
             mark->phase = 8U;
             actor->flags |= ACTOR_FLAG_SOLID;
