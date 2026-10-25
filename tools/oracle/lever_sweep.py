@@ -899,7 +899,12 @@ def _block_variants(lines, code, body, a, b, nxt, count, known, arrays, decl_lin
         if cond:
             calls = [m for m in re.finditer(r'(?<![\w.>])([A-Za-z_]\w*)\(([^()]*)\)', cond.group(1))
                      if idents(m.group(2)) & set(rlocals)]
-            if len(calls) == 1:
+            # The run moves to where the call is evaluated, so the call must be
+            # evaluated first and always: nothing before it that could
+            # short-circuit (`flag && F(x)` would skip the run) or call out.
+            prefix = cond.group(1)[:calls[0].start()] if len(calls) == 1 else ''
+            first = not re.search(r'&&|\|\||\?|,|[\w\]\)]\s*\(', prefix)
+            if len(calls) == 1 and first:
                 rest_cond = cond.group(1).replace(calls[0].group(0), '')
                 if not idents(rest_cond) & set(rlocals):
                     absorb = (nxt[0], calls[0].group(0), calls[0].group(1))
