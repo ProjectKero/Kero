@@ -1697,10 +1697,37 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
     }
 }
 
+/* Tiles the scrolling backdrop over the screen. Returns the x the tiling ended on. */
+static inline s32 DrawScrollingBackdrop(SaveSlotSelectState *state, s32 x) {
+    s32 phase;
+    TexturedRect tile;
+    s32 y;
+    s32 xScroll;
+
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetPosS16TexVtxFormat();
+    FlushChannelState();
+
+    phase = state->bgScrollPhase;
+    tile = kSaveSlotSelectBgTile;
+    xScroll = phase % 128;
+    for (y = -(phase % 64); y < 0x1E0; y += 0x40) {
+        for (x = xScroll - 0x80; x < 0x280; x += 0x80) {
+            tile.x0 = x;
+            tile.y0 = y;
+            tile.x1 = x + 0x80;
+            tile.y1 = y + 0x40;
+            DrawQuad(&tile, 0x7D0);
+        }
+    }
+    return x;
+}
+
 /**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
- * @note Match: 99.34% (fuzzy) 42 (objcmp) 42 (rawdiff) equivalent
+ * @note Match: 99.34% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
  *
  * Draws the save slot select screen: a vertical gradient over the whole
  * screen, the scrolling tiled background, the four slots
@@ -1714,10 +1741,6 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
 void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     GXColor gradTop;
     GXColor gradBottom;
-    TexturedRect tile;
-    s32 phase;
-    s32 xScroll;
-    s32 y;
     s32 x;
     s32 i;
 
@@ -1755,23 +1778,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     BindTexture(state->textures[0].boundIndex);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetPosS16TexVtxFormat();
-    FlushChannelState();
-
-    phase = state->bgScrollPhase;
-    tile = kSaveSlotSelectBgTile;
-    xScroll = phase % 128;
-    for (y = -(phase % 64); y < 0x1E0; y += 0x40) {
-        for (x = xScroll - 0x80; x < 0x280; x += 0x80) {
-            tile.x0 = x;
-            tile.y0 = y;
-            tile.x1 = x + 0x80;
-            tile.y1 = y + 0x40;
-            DrawQuad(&tile, 0x7D0);
-        }
-    }
+    x = DrawScrollingBackdrop(state, x);
 
     DrawSaveSlotBox(&kSaveSlotRects.boxes[0][0], &kSaveSlotRects.boxes[0][1], 1.9e+03f, 0, state->cursor == 0,
                     &g_saveDataBuffer.slots[0]);
