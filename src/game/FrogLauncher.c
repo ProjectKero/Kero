@@ -76,10 +76,27 @@ static inline u16 BindShapeTexturesUpTo(ShapeRecord *shape) {
     return texture;
 }
 
+/* Puts the landing marker 0.47 ahead of the curve's start, in its pose, and returns the trail
+ * node's extra data. */
+static inline MotionNodeState *PlaceLandingAtCurve(Vec *offset, AlignedMtx44 *basis, Actor *curve, Actor *landing, FrogLauncherExtraData *aim) {
+    MotionNodeState *trailExtra;
+
+    offset->z = 0.47f;
+    Mtx33ToMtx44(basis->m, curve->rot);
+    RotatePoint(offset, offset, basis->m);
+    AddVec(&landing->pos, &landing->pos, offset);
+    landing->rot[0] = curve->rot[0];
+    landing->rot[1] = curve->rot[1];
+    landing->rot[2] = curve->rot[2];
+
+    trailExtra = aim->anim.shapeChild->extraData;
+    return trailExtra;
+}
+
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 99.50% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
+ * @note Match: 99.50% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -131,15 +148,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     landing->pos.z = curve->pos.z;
     offset.x = 0.0f;
     offset.y = 0.4575f;
-    offset.z = 0.47f;
-    Mtx33ToMtx44(basis.m, curve->rot);
-    RotatePoint(&offset, &offset, basis.m);
-    AddVec(&landing->pos, &landing->pos, &offset);
-    landing->rot[0] = curve->rot[0];
-    landing->rot[1] = curve->rot[1];
-    landing->rot[2] = curve->rot[2];
-
-    trailExtra = aim->anim.shapeChild->extraData;
+    trailExtra = PlaceLandingAtCurve(&offset, &basis, curve, landing, aim);
     rainbow = AllocMotionActor(curve, MOTION_KIND_KEYFRAME_TIMER, MOTION_EASING_LINEAR);
     trailExtra->u.frames.decal = rainbow;
     aim->rainbow = rainbow;
