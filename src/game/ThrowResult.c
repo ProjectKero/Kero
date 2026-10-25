@@ -245,6 +245,16 @@ static inline void LayOutThrowResultSlots(ThrowResultScreen *screen) {
     slot[4].rate = 0.3f;
 }
 
+/* Puts pair `i` at (`x`, `y`) at once, settled. */
+static inline void PlaceThrowResultPair(ThrowResultScreen *screen, s32 i, f32 x, f32 y) {
+    screen->pairs[i][0].target = x;
+    screen->pairs[i][0].current = x;
+    screen->pairs[i][1].target = y;
+    screen->pairs[i][1].current = y;
+    screen->pairs[i][1].threshold = 1.0f;
+    screen->pairs[i][0].threshold = 1.0f;
+}
+
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
@@ -273,18 +283,8 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
         screen->slots[8][0].current = x;
         screen->slots[8][1].target = 281.0f;
         screen->slots[8][1].current = 281.0f;
-        screen->pairs[0][0].target = -250.0f;
-        screen->pairs[0][0].current = -250.0f;
-        screen->pairs[0][1].target = 106.0f;
-        screen->pairs[0][1].current = 106.0f;
-        screen->pairs[0][1].threshold = 1.0f;
-        screen->pairs[0][0].threshold = 1.0f;
-        screen->pairs[1][0].target = 650.0f;
-        screen->pairs[1][0].current = 650.0f;
-        screen->pairs[1][1].target = 126.0f;
-        screen->pairs[1][1].current = 126.0f;
-        screen->pairs[1][1].threshold = 1.0f;
-        screen->pairs[1][0].threshold = 1.0f;
+        PlaceThrowResultPair(screen, 0, -250.0f, 106.0f);
+        PlaceThrowResultPair(screen, 1, 650.0f, 126.0f);
         screen->pairs[2][0].current = 650.0f;
         screen->pairs[2][0].current = 650.0f;
         screen->pairs[2][1].current = 500.0f;
@@ -298,55 +298,15 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
         x = 271.0f + screen->field00B * 0x35;
         screen->slots[8][1].target = x;
         screen->slots[8][1].current = x;
-        screen->pairs[0][0].target = 206.0f;
-        screen->pairs[0][0].current = 206.0f;
-        screen->pairs[0][1].target = -150.0f;
-        screen->pairs[0][1].current = -150.0f;
-        screen->pairs[0][1].threshold = 1.0f;
-        screen->pairs[0][0].threshold = 1.0f;
-        screen->pairs[1][0].target = 244.0f;
-        screen->pairs[1][0].current = 244.0f;
-        screen->pairs[1][1].target = 500.0f;
-        screen->pairs[1][1].current = 500.0f;
-        screen->pairs[1][1].threshold = 1.0f;
-        screen->pairs[1][0].threshold = 1.0f;
-        screen->pairs[2][0].target = 244.0f;
-        screen->pairs[2][0].current = 244.0f;
-        screen->pairs[2][1].target = 500.0f;
-        screen->pairs[2][1].current = 500.0f;
-        screen->pairs[2][1].threshold = 1.0f;
-        screen->pairs[2][0].threshold = 1.0f;
+        PlaceThrowResultPair(screen, 0, 206.0f, -150.0f);
+        PlaceThrowResultPair(screen, 1, 244.0f, 500.0f);
+        PlaceThrowResultPair(screen, 2, 244.0f, 500.0f);
     }
-    screen->pairs[3][0].target = 650.0f;
-    screen->pairs[3][0].current = 650.0f;
-    screen->pairs[3][1].target = 207.0f;
-    screen->pairs[3][1].current = 207.0f;
-    screen->pairs[3][1].threshold = 1.0f;
-    screen->pairs[3][0].threshold = 1.0f;
-    screen->pairs[6][0].target = -450.0f;
-    screen->pairs[6][0].current = -450.0f;
-    screen->pairs[6][1].target = 298.0f;
-    screen->pairs[6][1].current = 298.0f;
-    screen->pairs[6][1].threshold = 1.0f;
-    screen->pairs[6][0].threshold = 1.0f;
-    screen->pairs[7][0].target = 9.0f;
-    screen->pairs[7][0].current = 9.0f;
-    screen->pairs[7][1].target = -20.0f;
-    screen->pairs[7][1].current = -20.0f;
-    screen->pairs[7][1].threshold = 1.0f;
-    screen->pairs[7][0].threshold = 1.0f;
-    screen->pairs[5][0].target = 9.0f;
-    screen->pairs[5][0].current = 9.0f;
-    screen->pairs[5][1].target = -20.0f;
-    screen->pairs[5][1].current = -20.0f;
-    screen->pairs[5][1].threshold = 1.0f;
-    screen->pairs[5][0].threshold = 1.0f;
-    screen->pairs[4][0].target = 650.0f;
-    screen->pairs[4][0].current = 650.0f;
-    screen->pairs[4][1].target = 207.0f;
-    screen->pairs[4][1].current = 207.0f;
-    screen->pairs[4][1].threshold = 1.0f;
-    screen->pairs[4][0].threshold = 1.0f;
+    PlaceThrowResultPair(screen, 3, 650.0f, 207.0f);
+    PlaceThrowResultPair(screen, 6, -450.0f, 298.0f);
+    PlaceThrowResultPair(screen, 7, 9.0f, -20.0f);
+    PlaceThrowResultPair(screen, 5, 9.0f, -20.0f);
+    PlaceThrowResultPair(screen, 4, 650.0f, 207.0f);
     screen->fades[0].rate = 0.0f;
     screen->fades[0].target = 0.0f;
     screen->fades[0].current = 0.0f;
