@@ -57,8 +57,8 @@ static inline void SendJitteredUv(u8 *uvTable, s32 index, f32 time, s16 *pair) {
 static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, ShapeShimmerState *state, Vec *eye,
                                      u8 *tint) {
     ShapeSkinVertex *vertex;
-    f32 clock;
     f32 phase;
+    f32 clock;
     Vec normal;
     Vec toward;
     f32 alpha;
@@ -96,8 +96,8 @@ static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, Shap
 static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *entry, ShapeShimmerState *state, Vec *eye,
                                      u8 *tint) {
     ShapeSkinVertex *vertex;
-    f32 clock;
     f32 phase;
+    f32 clock;
     Vec normal;
     Vec toward;
     f32 alpha;
@@ -264,7 +264,7 @@ void TickElectricBall(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800566CC
  * @note Size: 0x8F8
- * @note Match: 97.91% (fuzzy) 113 (objcmp) 113 (rawdiff)
+ * @note Match: 98.83% (fuzzy) 30 (objcmp) 30 (rawdiff)
  *
  * Draws a shape primitive that has no vertex colors (kind 6 of the node-item
  * draw table), its triangles and then its quads, with a shimmering alpha: each
@@ -273,24 +273,22 @@ void TickElectricBall(Scene *scene, Actor *actor) {
  * jittered wave over time (SendShimmerCorner). The camera is found as the
  * channel 1 matrix's translation taken into the node's space.
  *
- * NonMatching: retail shares one callee-saved register between `prim` and
- * a tint byte and another between the node, the stride and the loop
- * counter, so it saves one GPR fewer; the float constants and tint bytes
- * take different register numbers as a result.
+ * The helpers' `phase` is declared before `clock`, and `quadCount`,
+ * `stream`, `state` and `vertices` in that order, for retail's registers.
  *
- * The hoisted tint-byte loads also come in another order (retail loads
- * byte 2 before byte 0); tint as a GXColor, or the bytes read into locals
- * in either order, is worse.
+ * NonMatching: the hoisted tint bytes 0 and 2 swap registers (retail keeps
+ * byte 0 in r26 and byte 2 in r24); tint as a GXColor, the bytes read
+ * into locals in any order or through `*tint++` are no better.
  */
 void DrawShimmerShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
-    ShapeShimmerState *state;
     AlignedMtx44 worldToLocal;
     AlignedMtx44 cameraMtx;
     Vec eye;
     u32 tint;
-    u16 *stream;
     s32 quadCount;
+    u16 *stream;
+    ShapeShimmerState *state;
     u8 *vertices;
     s32 stride;
     s32 i;
