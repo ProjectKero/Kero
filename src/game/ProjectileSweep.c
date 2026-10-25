@@ -248,6 +248,29 @@ f32 CalcProjectileRange(f32 speed, f32 angle, f32 divisor) {
     return (cosValue * (sinValue * (2.0f * (speed * speed)))) / (9.81f * divisor);
 }
 
+/* Records `point` as step `step` of the sweep's path, when it keeps one. */
+static inline void StorePathPoint(MotionSweep *sweep, s32 step, Vec *point) {
+    if (sweep->path != NULL) {
+        Vec *slot;
+
+        if (step < (s32) sweep->path->count) {
+            slot = GetIndexedElement(sweep->path, step);
+        } else {
+            slot = PushIndexedElement(sweep->path);
+        }
+        if (slot != NULL) {
+            *slot = *point;
+        }
+    }
+}
+
+/* Notes how many points the sweep's path ended with, when it keeps one. */
+static inline void EndSweepPath(MotionSweep *sweep) {
+    if (sweep->path != NULL) {
+        sweep->pathCount = sweep->path->count;
+    }
+}
+
 /**
  * @note Address: 0x80041610
  * @note Size: 0x388
@@ -315,18 +338,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
     sweep->landed = 0;
     sweep->pathCount = 0;
     while (TRUE) {
-        if (sweep->path != NULL) {
-            Vec *slot;
-
-            if (step < (s32) sweep->path->count) {
-                slot = GetIndexedElement(sweep->path, step);
-            } else {
-                slot = PushIndexedElement(sweep->path);
-            }
-            if (slot != NULL) {
-                *slot = pos;
-            }
-        }
+        StorePathPoint(sweep, step, &pos);
         ScaleAddVec(&next, &vel, 0.033333335f, &pos);
         ScaleAddVec(&vel, &accel, 0.033333335f, &vel);
         if (vel.y < minFall) {
@@ -342,16 +354,12 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
             sweep->landed = 1;
             hitSteps[stored++] = step;
             if (sweep->apexStep >= 0) {
-                if (sweep->path != NULL) {
-                    sweep->pathCount = sweep->path->count;
-                }
+                EndSweepPath(sweep);
                 return hits;
             }
         } else {
             if (next.y < world->node.min.y) {
-                if (sweep->path != NULL) {
-                    sweep->pathCount = sweep->path->count;
-                }
+                EndSweepPath(sweep);
                 return -hits;
             }
             pos = next;
@@ -462,18 +470,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     sweep->landed = 0;
     sweep->pathCount = 0;
     for (;; step++, prev = cur, cur = next) {
-        if (sweep->path != NULL) {
-            Vec *slot;
-
-            if (step < (s32) sweep->path->count) {
-                slot = GetIndexedElement(sweep->path, step);
-            } else {
-                slot = PushIndexedElement(sweep->path);
-            }
-            if (slot != NULL) {
-                *slot = cur;
-            }
-        }
+        StorePathPoint(sweep, step, &cur);
         ScaleAddVec(&next, &vel, 0.008333334f, &cur);
         ScaleAddVec(&vel, &accel, 0.008333334f, &vel);
         if (vel.y < minFall) {
@@ -525,42 +522,16 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
         } else {
             *landing = cur;
         }
-        if (sweep->path != NULL) {
-            Vec *slot;
-
-            if (step + 1 < (s32) sweep->path->count) {
-                slot = GetIndexedElement(sweep->path, step + 1);
-            } else {
-                slot = PushIndexedElement(sweep->path);
-            }
-            if (slot != NULL) {
-                *slot = *landing;
-            }
-        }
-        if (sweep->path != NULL) {
-            sweep->pathCount = sweep->path->count;
-        }
+        StorePathPoint(sweep, step + 1, landing);
+        EndSweepPath(sweep);
         return 1;
     faces:
         if (SegmentHitsLeafFaces(world, leaf, &cur, &next, &hitPoint)) {
             sweep->landingNormal = plane->normal;
             sweep->landed = 1;
             *landing = hitPoint;
-            if (sweep->path != NULL) {
-                Vec *slot;
-
-                if (step + 1 < (s32) sweep->path->count) {
-                    slot = GetIndexedElement(sweep->path, step + 1);
-                } else {
-                    slot = PushIndexedElement(sweep->path);
-                }
-                if (slot != NULL) {
-                    *slot = *landing;
-                }
-            }
-            if (sweep->path != NULL) {
-                sweep->pathCount = sweep->path->count;
-            }
+            StorePathPoint(sweep, step + 1, landing);
+            EndSweepPath(sweep);
             return 1;
         }
     }
