@@ -1024,7 +1024,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 98.58% (fuzzy) 107 (objcmp) 107 (rawdiff) equivalent
+ * @note Match: 98.64% (fuzzy) 103 (objcmp) 103 (rawdiff) equivalent
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer
@@ -1050,9 +1050,9 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
     OctreeBuildQuad *quad;
     OctreeBuildQuad *searchQuad;
     OctreeNode *child;
-    u32 *count;
-    u32 j;
     s32 octant;
+    u32 j;
+    u32 *count;
     s32 i;
 
     MidpointVec(&center, &node->max, &node->min);
