@@ -1002,16 +1002,21 @@ static inline void DrawColorRing(FloatUvRect *rect, u32 *packed, f32 phase, f32 
     DrawColoredFloatUvRectQuad(rect, *packed, depth);
 }
 
-/* Binds `texture` for the next UI quad: alpha blended, the texture's color
- * and alpha taken as they are. */
-static inline void BindBlendedUiTexture(s32 texture) {
-    BindTexture(texture);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+/* Texture stage 0 takes the texture's color and alpha as they are. */
+static inline void UseTextureColorAndAlpha(void) {
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);
+}
+
+/* Binds `texture` for the next UI quad: alpha blended, the texture's color
+ * and alpha taken as they are. */
+static inline void BindBlendedUiTexture(s32 texture) {
+    BindTexture(texture);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    UseTextureColorAndAlpha();
     FlushChannelState();
 }
 
@@ -1744,11 +1749,7 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
 
     BindTexture(ctx->textures[2].boundIndex);
     EnableAlphaBlend();
-    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
-    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
-    SetChannelParams(0, 8, 1);
-    SetChannelParams(2, 8, 1);
+    UseTextureColorAndAlpha();
     SetPosTexVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();
