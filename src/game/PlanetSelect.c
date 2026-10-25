@@ -306,6 +306,27 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 /* Return type unconfirmed; used here as void. */
 /* real 3-arg signature confirmed via this call site only - no other known caller yet */
 
+/* Clears player `player`'s score and round fields. */
+static inline void ClearPlayerRound(s32 player) {
+    g_levelTransitionParams.players[player].score = 0;
+    g_levelTransitionParams.players[player].unk9 = 0;
+    g_levelTransitionParams.players[player].unk1 = 0;
+}
+
+/* Moves the highlight to the target slot and shows its description (but
+ * for the two planets still locked). */
+static inline void SelectTargetPlanet(PlanetSelectState *state) {
+    state->slots[state->selectedIndex].highlight = 0.0f;
+    state->slots[state->targetIndex].highlight = 1.0f;
+    state->selectedIndex = state->targetIndex;
+    state->transitionBlend = 0.0f;
+
+    if ((g_currentSaveSlot->rivalWins[11] != 0 || state->selectedIndex != 2) &&
+        (g_currentSaveSlot->rivalWins[4] != 0 || state->selectedIndex != 4)) {
+        SetWidgetRecordText(state->widget, g_selectionDescriptions[GetLanguage()][state->selectedIndex]);
+    }
+}
+
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
@@ -414,15 +435,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
             state->transitionBlend += dt;
             RotateWorldCarousel(state->selectedIndex, state->targetIndex, state->transitionBlend);
             if (state->transitionBlend >= 1.0f) {
-                state->slots[state->selectedIndex].highlight = 0.0f;
-                state->slots[state->targetIndex].highlight = 1.0f;
-                state->selectedIndex = state->targetIndex;
-                state->transitionBlend = 0.0f;
-
-                if ((g_currentSaveSlot->rivalWins[11] != 0 || state->selectedIndex != 2) &&
-                    (g_currentSaveSlot->rivalWins[4] != 0 || state->selectedIndex != 4)) {
-                    SetWidgetRecordText(state->widget, g_selectionDescriptions[GetLanguage()][state->selectedIndex]);
-                }
+                SelectTargetPlanet(state);
             } else {
                 state->slots[state->selectedIndex].highlight -= dt;
                 state->slots[state->targetIndex].highlight += dt;
@@ -431,15 +444,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
             state->transitionBlend -= dt;
             RotateWorldCarousel(state->selectedIndex, state->targetIndex, state->transitionBlend);
             if (state->transitionBlend <= -1.0f) {
-                state->slots[state->selectedIndex].highlight = 0.0f;
-                state->slots[state->targetIndex].highlight = 1.0f;
-                state->selectedIndex = state->targetIndex;
-                state->transitionBlend = 0.0f;
-
-                if ((g_currentSaveSlot->rivalWins[11] != 0 || state->selectedIndex != 2) &&
-                    (g_currentSaveSlot->rivalWins[4] != 0 || state->selectedIndex != 4)) {
-                    SetWidgetRecordText(state->widget, g_selectionDescriptions[GetLanguage()][state->selectedIndex]);
-                }
+                SelectTargetPlanet(state);
             } else {
                 state->slots[state->selectedIndex].highlight -= dt;
                 state->slots[state->targetIndex].highlight += dt;
@@ -490,18 +495,10 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
                 }
 
                 g_activeCourse = course;
-                g_levelTransitionParams.players[0].score = 0;
-                g_levelTransitionParams.players[0].unk9 = 0;
-                g_levelTransitionParams.players[0].unk1 = 0;
-                g_levelTransitionParams.players[1].score = 0;
-                g_levelTransitionParams.players[1].unk9 = 0;
-                g_levelTransitionParams.players[1].unk1 = 0;
-                g_levelTransitionParams.players[2].score = 0;
-                g_levelTransitionParams.players[2].unk9 = 0;
-                g_levelTransitionParams.players[2].unk1 = 0;
-                g_levelTransitionParams.players[3].score = 0;
-                g_levelTransitionParams.players[3].unk9 = 0;
-                g_levelTransitionParams.players[3].unk1 = 0;
+                ClearPlayerRound(0);
+                ClearPlayerRound(1);
+                ClearPlayerRound(2);
+                ClearPlayerRound(3);
                 g_levelTransitionParams.courseIndex = course->holes[0].stage;
                 g_pendingStageIndex = course->holes[0].stage;
                 g_levelTransitionParams.mode0 = g_holeModePairs[course->holes[0].mode][0];
