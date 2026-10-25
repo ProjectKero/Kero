@@ -31,6 +31,24 @@
 /* The texture cell of each flipbook frame. */
 u8 g_flipbookTexCoordIndex[8] = {12, 22, 23, 23};
 
+/* Sends corner `corner` of the quad in the particle's colour, with texture
+ * corner index `uv`. */
+static inline void SendParticleCorner(f32 (*quad)[3], s32 corner, u8 *color, s32 uv) {
+    GXPosition3f32(quad[corner][0], quad[corner][1], quad[corner][2]);
+    GXColor4u8(color[0], color[1], color[2], color[3]);
+    GXWGFifo.u8 = uv;
+}
+
+/* Draws the quad in the particle's colour, its texture corners turned to
+ * the 0, 2, 3, 1 order the corners are listed in. */
+static inline void DrawParticleQuad(f32 (*quad)[3], u8 *color) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    SendParticleCorner(quad, 0, color, 0);
+    SendParticleCorner(quad, 1, color, 2);
+    SendParticleCorner(quad, 2, color, 3);
+    SendParticleCorner(quad, 3, color, 1);
+}
+
 /**
  * @note Address: 0x80055D38
  * @note Size: 0x478
@@ -127,19 +145,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             }
             TransformPoints(cameraMtx.m, quad, quad, 4);
             GXSetArray(GX_VA_TEX0, g_ringUvRows[g_flipbookTexCoordIndex[((ParticleTask *) item)->flipbookFrame]], 4);
-            GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-            GXPosition3f32(quad[0][0], quad[0][1], quad[0][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 0;
-            GXPosition3f32(quad[1][0], quad[1][1], quad[1][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 2;
-            GXPosition3f32(quad[2][0], quad[2][1], quad[2][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 3;
-            GXPosition3f32(quad[3][0], quad[3][1], quad[3][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 1;
+            DrawParticleQuad(quad, color);
         }
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
@@ -311,19 +317,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
                 cameraMtx.m[3][2] = p->pos.z;
             }
             TransformPoints(cameraMtx.m, quad, quad, 4);
-            GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-            GXPosition3f32(quad[0][0], quad[0][1], quad[0][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 0;
-            GXPosition3f32(quad[1][0], quad[1][1], quad[1][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 2;
-            GXPosition3f32(quad[2][0], quad[2][1], quad[2][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 3;
-            GXPosition3f32(quad[3][0], quad[3][1], quad[3][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 1;
+            DrawParticleQuad(quad, color);
         }
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
@@ -423,19 +417,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
                 cameraMtx.m[3][2] = p->pos.z;
             }
             TransformPoints(cameraMtx.m, quad, quad, 4);
-            GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-            GXPosition3f32(quad[0][0], quad[0][1], quad[0][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 0;
-            GXPosition3f32(quad[1][0], quad[1][1], quad[1][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 2;
-            GXPosition3f32(quad[2][0], quad[2][1], quad[2][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 3;
-            GXPosition3f32(quad[3][0], quad[3][1], quad[3][2]);
-            GXColor4u8(color[0], color[1], color[2], color[3]);
-            GXWGFifo.u8 = 1;
+            DrawParticleQuad(quad, color);
         }
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
