@@ -270,7 +270,15 @@ value-numbering and stage views need gc2 probes, so they don't work on
   declaration order (inner scopes lower), then inline locals and
   temporaries. So the usual fixes are:
   - Make the value an inline's local: DrawPrimitiveStream's counts
-    (DrawShapePrimitive), AddItemToInventory's `state` (OpGivePlayerItem).
+    (DrawShapePrimitive), AddItemToInventory's `state` (OpGivePlayerItem),
+    DrawRollingDigit's `slide`/`half` (DrawResultsScreen 28 -> 6),
+    LaunchSwingSweep's sweep pointer (UpdateSwingTrajectoryMovementState).
+  - The reverse: a scalarized struct's fields number as temporaries, so a
+    struct pair moves two named locals into the temporary range and plain
+    locals move them out. DrawResultsScreen needed both: its tally's
+    `player`/`rowBase` out of a struct, its money counter's value and x into
+    `struct { int money; int x; }` (6 -> 0; `s32` fields gave 54, so try
+    both typedefs).
   - Give it its own declaration in the right place: a second walking
     pointer declared just before the first (UpdateRibbonPool); a counter
     per loop (OpGivePlayerItem); a `corner` per branch, set in the loop
