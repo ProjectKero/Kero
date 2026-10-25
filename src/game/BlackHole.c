@@ -288,6 +288,20 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
     return 0;
 }
 
+/* Hides the destination and both other parts (flag 4). */
+static inline void HideBlackHoleParts(BlackHoleExtraData *ctx) {
+    ctx->dest->flags |= 4;
+    ctx->partB->flags |= 4;
+    ctx->partC->flags |= 4;
+}
+
+/* Shows the destination and both other parts again. */
+static inline void ShowBlackHoleParts(BlackHoleExtraData *ctx) {
+    ctx->dest->flags &= ~4;
+    ctx->partB->flags &= ~4;
+    ctx->partC->flags &= ~4;
+}
+
 /**
  * @note Address: 0x80076B50
  * @note Size: 0x3F8
@@ -327,13 +341,9 @@ void TickBlackHole(Scene *scene, Actor *actor) {
 
         ctx->timer = 0.0f;
         ctx->state = 5;
-        ctx->dest->flags &= ~4;
-        ctx->partB->flags &= ~4;
-        ctx->partC->flags &= ~4;
+        ShowBlackHoleParts(ctx);
         next = ctx->next->extraData;
-        next->dest->flags &= ~4;
-        next->partB->flags &= ~4;
-        next->partC->flags &= ~4;
+        ShowBlackHoleParts(next);
         ctx->effect = SpawnSfxEmitterActor(0xD3, actor, 20.0f);
         break;
     }
@@ -384,13 +394,9 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         }
         SetMotionFramesRepeats(ctx->logA, -1);
         SetMotionFramesRepeats(ctx->logB, -1);
-        ctx->dest->flags |= 4;
-        ctx->partB->flags |= 4;
-        ctx->partC->flags |= 4;
+        HideBlackHoleParts(ctx);
         next = ctx->next->extraData;
-        next->dest->flags |= 4;
-        next->partB->flags |= 4;
-        next->partC->flags |= 4;
+        HideBlackHoleParts(next);
         ctx->flags &= ~2;
         ctx->unk26 = 0;
         ctx->timer = 0.0f;
