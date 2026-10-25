@@ -1710,6 +1710,13 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
     GXEnd();
 }
 
+/* SetPosTexVtxFormat with a direct RGBA colour per vertex, flushed. */
+static inline void SetPosTexColorVtxFormat(void) {
+    SetPosTexVtxFormat();
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+    FlushChannelState();
+}
+
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
@@ -1750,9 +1757,7 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     BindTexture(ctx->textures[2].boundIndex);
     EnableAlphaBlend();
     UseTextureColorAndAlpha();
-    SetPosTexVtxFormat();
-    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-    FlushChannelState();
+    SetPosTexColorVtxFormat();
     src = &g_characterIconRects[GetModelKind(rec->parts[0])];
     rect = *src;
     rect.x0 = 183.0f;
@@ -1971,9 +1976,7 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     DisableTexCoordGen(0, 0, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
-    SetPosTexVtxFormat();
-    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-    FlushChannelState();
+    SetPosTexColorVtxFormat();
 
     phaseTime = Fmodf(time, 3.0f);
     if (fade < 1.0f) {
