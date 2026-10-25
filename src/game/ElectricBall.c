@@ -127,6 +127,18 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
     GXWGFifo.u8 = (vertices[*entry].pos.y + (u32) (255.0f * alpha));
 }
 
+/* Ends the ball: both of its actors are flagged 0x20000040 and its values
+ * cleared, state 0. */
+static inline void StopElectricBall(ElectricBallExtraData *extra) {
+    extra->first->flags |= 0x20000000 | 0x40;
+    extra->second->flags |= 0x20000000 | 0x40;
+    extra->pulse = 0.0f;
+    extra->unk40 = 0.0f;
+    extra->unk3C = 0.0f;
+    extra->timer = 0.0f;
+    extra->state = 0;
+}
+
 /**
  * @note Address: 0x80057210
  * @note Size: 0x110
@@ -156,13 +168,7 @@ void InitElectricBall(Actor *owner, Actor *other) {
     extra->direction = (extra->second)->scale;
     (extra->second)->flags |= 0x80000000;
     (extra->second)->extraData = extra;
-    (extra->first)->flags |= 0x20000040;
-    (extra->second)->flags |= 0x20000040;
-    extra->pulse = 0.0f;
-    extra->unk40 = 0.0f;
-    extra->unk3C = 0.0f;
-    extra->timer = 0.0f;
-    extra->state = 0;
+    StopElectricBall(extra);
 }
 
 /**
@@ -235,13 +241,7 @@ void TickElectricBall(Scene *scene, Actor *actor) {
         extra->timer += scene->frameDt;
         if (extra->timer >= extra->duration) {
             extra->unk1C = 0;
-            extra->first->flags |= 0x20000000 | 0x40;
-            extra->second->flags |= 0x20000000 | 0x40;
-            extra->pulse = 0.0f;
-            extra->unk40 = 0.0f;
-            extra->unk3C = 0.0f;
-            extra->timer = 0.0f;
-            extra->state = 0;
+            StopElectricBall(extra);
             break;
         }
         extra->unk3C = Fmodf(scene->elapsedTime, 4.0f);
@@ -258,6 +258,13 @@ void TickElectricBall(Scene *scene, Actor *actor) {
         }
         break;
     }
+}
+
+/* Vertex format 0 as indexed float positions and indexed 16-bit normals. */
+static inline void SetIndexedPosNrmVtxFormat(void) {
+    ClearVtxDesc(GX_VTXFMT0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
 }
 
 /**
@@ -307,9 +314,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     BindTexture(prim->textureId);
     tint = g_renderState.drawItemList->unk18;
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    SetIndexedPosNrmVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGB, GX_RGBA8, 0);
     vertices = (u8 *) prim->vertices;
     stride = prim->uvSetCount * 4 + 0x14;
@@ -371,9 +376,7 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
     SetGQR6(PSVEC_GQR6_FIXED14);
     time = ((ShapeJitterState *) node->extraData)->time;
     BindTexture(prim->textureId);
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    SetIndexedPosNrmVtxFormat();
     vertices = (u8 *) prim->vertices;
     setCount = prim->uvSetCount;
     uvTable = vertices + prim->vertexCount * 0x14;
