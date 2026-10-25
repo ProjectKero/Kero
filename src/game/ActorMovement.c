@@ -3765,10 +3765,23 @@ static inline void *GetExtraData(Actor *actor) {
     return actor->extraData;
 }
 
+/* Moves the actor along the summed scroll velocity and turns its basis onto that heading. */
+static inline void CarryAndTurnAlongScroll(Actor *actor, Vec *total, f32 dt, s32 count, f32 *cosine, Vec *velocity, AlignedMtx44 *turn) {
+    ScaleAddVec(&actor->pos, total, dt / count, &actor->pos);
+    NormalizeVec3(total);
+    *cosine = DotVec(&actor->rot[2], total);
+    if (*cosine < 0.99939084f) {
+        CrossVec(&actor->rot[2], total, velocity);
+        NormalizeVec3(velocity);
+        AxisAngleToMtx44(turn->m, velocity, GetReflectionAngle(*cosine));
+        TransformAndNormalizeVectors(turn->m, actor->rot, actor->rot, 3);
+    }
+}
+
 /**
  * @note Address: 0x80015C70
  * @note Size: 0x7F8
- * @note Match: 99.77% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * A movement state for an actor standing on a texture-scrolling surface (a
  * conveyor): the surface carries it. The node it stands on (`groundNode`, found
@@ -3787,8 +3800,8 @@ static inline void *GetExtraData(Actor *actor) {
  * lookahead samples share the caller's `pos`, `velocity` doubles as the turn
  * axis, the first turn reuses the probe's `mtx`, `turn` lives in the
  * count > 0 block, and the heading update is an inline helper
- * (AimAlongMotion) with its own `dir`. With those, register numbering is
- * all that differs.
+ * (AimAlongMotion) with its own `dir`; the final turn is an inline helper
+ * (CarryAndTurnAlongScroll) that takes the caller's locals.
  */
 void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *ground = obj->groundNode;
@@ -3860,15 +3873,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         if (count > 0) {
             AlignedMtx44 turn;
 
-            ScaleAddVec(&actor->pos, &total, dt / count, &actor->pos);
-            NormalizeVec3(&total);
-            cosine = DotVec(&actor->rot[2], &total);
-            if (cosine < 0.99939084f) {
-                CrossVec(&actor->rot[2], &total, &velocity);
-                NormalizeVec3(&velocity);
-                AxisAngleToMtx44(turn.m, &velocity, GetReflectionAngle(cosine));
-                TransformAndNormalizeVectors(turn.m, actor->rot, actor->rot, 3);
-            }
+            CarryAndTurnAlongScroll(actor, &total, dt, count, &cosine, &velocity, &turn);
             AimAlongMotion(actor, obj);
             RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
             if (obj->sfxEmitter == NULL) {
