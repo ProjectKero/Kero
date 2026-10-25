@@ -319,6 +319,13 @@ static inline Actor *GetCarriedPlayer(MountaintopExtraData *extra) {
     return extra->player;
 }
 
+/* Starts on entry `index` with both clocks at zero. */
+static inline void StartMountaintopIndex(MountaintopExtraData *extra, s32 index) {
+    extra->index = index;
+    extra->timer = 0.0f;
+    extra->time = 0.0f;
+}
+
 /**
  * @note Address: 0x80073530
  * @note Size: 0x5CC
@@ -367,9 +374,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
             StartActorEvent(extra->owner, 2);
             extra->pathB[1] = extra->owner->pos;
-            extra->index = 1;
-            extra->timer = 0.0f;
-            extra->time = 0.0f;
+            StartMountaintopIndex(extra, 1);
             extra->flags |= 4;
             ownerExtra->pendingAnim = 2;
             ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
@@ -427,9 +432,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         }
         break;
     case 6: {
-        extra->index = 0;
-        extra->timer = 0.0f;
-        extra->time = 0.0f;
+        StartMountaintopIndex(extra, 0);
         extra->state = 0;
         extra->flags = 2;
         ResetMountaintopColliders(actor);
