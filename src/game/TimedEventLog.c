@@ -50,18 +50,24 @@ void AppendTimedEventLog0(Actor *actor, f32 time) {
     g_timedEventLogSet.counts[0]++;
 }
 
+/* Appends (`actor`, `time`) to log `log`, adding to the count and running
+ * sum of slot `slot`. */
+static inline void LogTimedEvent(s32 slot, s32 log, Actor *actor, f32 time) {
+    int n = g_timedEventLogSet.counts[slot];
+
+    g_timedEventLogSet.logs[log].ids[n] = actor;
+    g_timedEventLogSet.logs[log].values[n] = time;
+    g_timedEventLogSet.sums[slot] += time;
+    g_timedEventLogSet.counts[slot]++;
+}
+
 /**
  * @note Address: 0x80060E58
  * @note Size: 0x38
  * @note Match: 100%
  */
 void AppendTimedEventLog1(Actor *actor, f32 time) {
-    int n = g_timedEventLogSet.counts[1];
-
-    g_timedEventLogSet.logs[0].ids[n] = actor;
-    g_timedEventLogSet.logs[0].values[n] = time;
-    g_timedEventLogSet.sums[1] += time;
-    g_timedEventLogSet.counts[1]++;
+    LogTimedEvent(1, 0, actor, time);
 }
 
 /**
@@ -70,12 +76,7 @@ void AppendTimedEventLog1(Actor *actor, f32 time) {
  * @note Match: 100%
  */
 void AppendTimedEventLog2(Actor *actor, f32 time) {
-    int n = g_timedEventLogSet.counts[2];
-
-    g_timedEventLogSet.logs[1].ids[n] = actor;
-    g_timedEventLogSet.logs[1].values[n] = time;
-    g_timedEventLogSet.sums[2] += time;
-    g_timedEventLogSet.counts[2]++;
+    LogTimedEvent(2, 1, actor, time);
 }
 
 /* Four separate functions, one per log of g_timedEventLogSet: each appends
@@ -88,10 +89,5 @@ void AppendTimedEventLog2(Actor *actor, f32 time) {
  * @note Match: 100%
  */
 void AppendTimedEventLog3(Actor *actor, f32 time) {
-    int n = g_timedEventLogSet.counts[3];
-
-    g_timedEventLogSet.logs[2].ids[n] = actor;
-    g_timedEventLogSet.logs[2].values[n] = time;
-    g_timedEventLogSet.sums[3] += time;
-    g_timedEventLogSet.counts[3]++;
+    LogTimedEvent(3, 2, actor, time);
 }
