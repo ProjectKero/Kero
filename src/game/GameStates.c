@@ -226,6 +226,14 @@ SaveSlotData *g_currentSaveSlot;
 typedef struct { u8 codes[2]; } LanguageCodePair;
 static const LanguageCodePair sLanguageCodes = {{1, 2}};
 
+/* Blacks the screen out and resets the console. */
+static inline void ResetToBoot(void) {
+    VISetBlack(TRUE);
+    VIFlush();
+    VIWaitForRetrace();
+    OSResetSystem(0, 0, 0);
+}
+
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
@@ -331,10 +339,7 @@ void MainLoop(void) {
     for (;;) {
         if (g_resetButtonPressed) {
             if (!OSGetResetButtonState() && !g_resetHandled) {
-                VISetBlack(TRUE);
-                VIFlush();
-                VIWaitForRetrace();
-                OSResetSystem(0, 0, 0);
+                ResetToBoot();
             }
         } else if (OSGetResetButtonState()) {
             g_resetButtonPressed = TRUE;
@@ -530,10 +535,7 @@ void RunBootSequence(void) {
             if (!OSGetResetButtonState()) {
                 g_resetInProgress = 1;
                 if (!g_resetHandled) {
-                    VISetBlack(TRUE);
-                    VIFlush();
-                    VIWaitForRetrace();
-                    OSResetSystem(0, 0, 0);
+                    ResetToBoot();
                 }
             }
         } else if (OSGetResetButtonState()) {
