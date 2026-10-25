@@ -235,7 +235,6 @@ TexturedRect g_bottleCapGalleryDetailRects[0x12] = {
 static f32 RsqrtNewtonRaphson3(register f32 x);
 
 
-static void BindSlotShapeTexture(s32 slotIdx);
 
 /* Pooled .sdata2 float constants. */
 
@@ -403,22 +402,22 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
 
     easedAngle = 0.35f * SinPoly(ctx->spin) + 0.65f;
 
-    BindSlotShapeTexture(4);
+    BindRenderSlotIcon(g_actorTable[4]);
     SetTexturedQuadState(1);
     DrawQuad(&g_bottleCapGalleryBackdropRects[0], 1);
 
-    BindSlotShapeTexture(5);
+    BindRenderSlotIcon(g_actorTable[5]);
     SetTexturedQuadState(1);
     DrawQuad(&g_bottleCapGalleryShelfRects[0], 1);
 
-    BindSlotShapeTexture(7);
+    BindRenderSlotIcon(g_actorTable[7]);
     SetColoredTexturedQuadState(1);
 
     highlightByte = (u8) (s32) (255.0f * easedAngle);
     highlightColor = ((u32) highlightByte << 24) | ((u32) highlightByte << 16) | 0xFFU;
     DrawColoredQuad(&g_bottleCapGalleryHighlightRects[ctx->previousSelected], 1, highlightColor);
 
-    BindSlotShapeTexture(5);
+    BindRenderSlotIcon(g_actorTable[5]);
 
     if (ctx->unlockedCount != 0) {
         SetTexturedQuadState(1);
@@ -438,7 +437,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
                       0x362F2DFFU);
 
     if (ctx->hideUi != 0) {
-        BindSlotShapeTexture(6);
+        BindRenderSlotIcon(g_actorTable[6]);
         SetTexturedQuadState(1);
         DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[0], 1, 0xC8, 0x96);
         DrawQuadAtCorners(&g_bottleCapGalleryDetailRects[1], 1, 0xC8, 0xCE, 0xE8, 0x106);
@@ -460,19 +459,6 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
         SetFontAtlas(0);
         DrawMultilineText(0x117, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->itemGalleryHeaderPrompt, 0x1E6173FFU);
     }
-}
-
-/*
- * Turns on blending and binds the icon texture of render slot
- * `g_actorTable[slotIdx]`. DrawBottleCapGalleryPanel binds five icons this
- * way; retail has the sequence inlined at each, so the out-of-line helper is
- * part of that function's remaining difference.
- */
-static void BindSlotShapeTexture(s32 slotIdx) {
-    ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[slotIdx]);
-
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
 }
 
 /* Each on-screen cap's name and description, at its slot's slide position. */
