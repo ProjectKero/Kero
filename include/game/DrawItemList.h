@@ -58,7 +58,7 @@ typedef struct DrawItemList {
     PackedColor color0C;          /* 0x0C */
     u8 pad10[4];
     f32 transparency;             /* 0x14 - 0 opaque; sets both colors' alpha */
-    u32 unk18;                    /* 0x18 - fed to SetRenderOption(0x3C, ...) (tevColorCache[0]) when any item's slot 2/6 field == 3 */
+    PackedColor tevColor0;        /* 0x18 - fed to SetRenderOption(0x3C, ...) (tevColorCache[0]) when any item's slot 2/6 field == 3 */
     u16 unk1C;                    /* 0x1C - flags, tested against 0x10/0x20/0x400/0x800/0x1000/0x1800 */
     u8 itemCount;                 /* 0x1E */
     u8 blendFactors;              /* 0x1F - packed nibbles: >>4 = blendSrcFactor default, &0xF = blendDstFactor default */

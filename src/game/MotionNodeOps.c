@@ -472,10 +472,10 @@ BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
             | (copy->defaultChanColor.rgba.b << 8) | alpha;
         SetDrawItemList(copy);
     } else {
-        u8 *bytes = (u8 *) &copy->unk18;
+        u8 *bytes = &copy->tevColor0.rgba.r;
 
-        copy->unk18 = (bytes[0] << 24) | ((u8) bytes[1] << 16) | (bytes[2] << 8) | (u8) (255.0f * state->u.fade.remaining);
-        SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, copy->unk18);
+        copy->tevColor0.packed = (bytes[0] << 24) | ((u8) bytes[1] << 16) | (bytes[2] << 8) | (u8) (255.0f * state->u.fade.remaining);
+        SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, copy->tevColor0.packed);
     }
     return 1;
 }

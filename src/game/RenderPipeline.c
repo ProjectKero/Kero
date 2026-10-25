@@ -2514,7 +2514,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     g_renderState.unk6EB = pendingTexMtx;
 
     if (usesTevColor0 != FALSE) {
-        SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, list->unk18);
+        SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, list->tevColor0.packed);
     }
     if (list->unk1C & 0x10) {
         s32 factor;

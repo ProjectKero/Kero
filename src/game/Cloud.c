@@ -316,7 +316,7 @@ void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
             anim->brightness = 0.0f;
         }
     }
-    rec->texture.unk18 = (s32) (255.0f * anim->brightness);
+    rec->texture.tevColor0.packed = (s32) (255.0f * anim->brightness);
 }
 
 /**

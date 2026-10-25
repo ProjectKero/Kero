@@ -451,16 +451,16 @@ void TickExplosion(Scene *scene, Actor *actor) {
  *
  * A draw callback for a primitive: finds the owner node kept at +0x1C of
  * `node`'s extra data, takes the primitive's draw list, replaces the alpha
- * of its color `unk18` with the owner's +0xC4 float times 255, and draws
+ * of its color `tevColor0` with the owner's +0xC4 float times 255, and draws
  * with it (after resetting the list). Always returns 1.
  */
 BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
     Actor *owner = ((MeteorSmokeExtraData *) node->extraData)->owner;
     RenderSlotExtraData *ownerState = (RenderSlotExtraData *) owner->extraData;
     DrawItemList *list = GetTextureCacheSlot(g_renderState.texBindingCache, ((ShapePrimitive *) item)->textureId);
-    u8 *color = (u8 *) &list->unk18;
+    u8 *color = &list->tevColor0.rgba.r;
 
-    list->unk18 = (color[0] << 24) | ((color[1] << 16) & 0xFF0000) | (color[2] << 8) | (u8) (255.0f * ownerState->animSpeed);
+    list->tevColor0.packed = (color[0] << 24) | ((color[1] << 16) & 0xFF0000) | (color[2] << 8) | (u8) (255.0f * ownerState->animSpeed);
     SetDrawItemList(NULL);
     SetDrawItemList(list);
     return 1;
@@ -493,7 +493,7 @@ BOOL PreDrawExplosion(Actor *node, void *item) {
 
         color->packed = ((u8) color->rgba.r << 24) | ((u8) color->rgba.g << 16) | ((u8) color->rgba.b << 8) | (u8) (s32) (255.0f * extra->alpha);
     }
-    g_scratchDrawItemList.unk18 = *(u32 *) &extra->color;
+    g_scratchDrawItemList.tevColor0.rgba = extra->color;
     SetTexObjByIndex(1, extra->textures[extra->flip]);
     SetDrawItemList(&g_scratchDrawItemList);
     return 1;

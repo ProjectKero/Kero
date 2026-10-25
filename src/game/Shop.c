@@ -265,8 +265,8 @@ void InitShopState(void) {
         *(TextListHeader *) &ctx->textLists[1] = *(TextListHeader *) fontGlobal;
         ctx->textLists[0].items = (DrawItemRecord *) ((TextListHeader *) fontGlobal + 1);
         ctx->textLists[1].items = (DrawItemRecord *) ((TextListHeader *) fontGlobal + 1);
-        ctx->textLists[0].unk18 = 0x5DA4FFFF;
-        ctx->textLists[1].unk18 = 0xAFAFFF;
+        ctx->textLists[0].tevColor0.packed = 0x5DA4FFFF;
+        ctx->textLists[1].tevColor0.packed = 0xAFAFFF;
     }
 
     for (i = 0; i != 20; i++) {

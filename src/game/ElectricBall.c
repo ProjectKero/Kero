@@ -301,7 +301,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     TransformPoint(&eye, &eye, worldToLocal.m);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     BindTexture(prim->textureId);
-    tint = g_renderState.drawItemList->unk18;
+    tint = g_renderState.drawItemList->tevColor0.packed;
     SetIndexedPosNrmVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGB, GX_RGBA8, 0);
     vertices = (u8 *) prim->vertices;

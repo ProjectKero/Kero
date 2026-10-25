@@ -107,7 +107,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
         partExtra = (UfoBeamExtraData *) third->extraData;
         partExtra->owner = extra;
         partExtra->colorWords[0] = partExtra->colorWords[1] = partExtra->colorWords[2] =
-            GetTextureCacheSlot(g_renderState.texBindingCache, GetActorShape(third)->firstPrimitive.textureId)->unk18;
+            GetTextureCacheSlot(g_renderState.texBindingCache, GetActorShape(third)->firstPrimitive.textureId)->tevColor0.packed;
         partExtra->state = 3;
     }
     return dome;
@@ -633,11 +633,11 @@ BOOL ApplyUfoBeamColor(Actor *actor, void *item) {
     u8 kind = sub->unk25;
 
     if (kind == 0 || kind == 1) {
-        list->unk18 = *(u32 *) &sub->colorA;
+        list->tevColor0.rgba = sub->colorA;
         SetDrawItemList(NULL);
         SetDrawItemList(list);
     } else {
-        list->unk18 = *(u32 *) &sub->colorB;
+        list->tevColor0.rgba = sub->colorB;
         SetDrawItemList(NULL);
         SetDrawItemList(list);
     }
