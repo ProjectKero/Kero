@@ -1729,8 +1729,7 @@ void CreateResultsWidget(s32 x, s32 y, s32 cols, s32 rows) {
     SetWidgetRecordTick(resultsScreenContext->widget, TickResultsQuadWidget, 0x10, 0);
     resultsScreenContext->widget->color = 0x80FF;
     widget2 = resultsScreenContext->widget;
-    widget2->textOffsetX = 0;
-    widget2->textOffsetY = 0xA;
+    SetWidgetTextOrigin(widget2, 0, 0xA);
     resultsScreenContext->widget->boxWidth = 0xC0;
     resultsScreenContext->widget->boxHeight = 0x50;
 }

@@ -386,12 +386,7 @@ void DrawShopGridBadges(ShopState *ctx) {
     u8 tab;
     s32 i;
 
-    {
-        ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[4]);
-
-        EnableBlendingB();
-        BindTexture(shape->firstPrimitive.textureId);
-    }
+    BindRenderSlotIcon(g_actorTable[4]);
     SetTexturedQuadState(1);
 
     tab = ctx->cursorTab;
