@@ -1163,9 +1163,9 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             f32 fadeFrac;
             s32 i;
             f32 fadeStep;
-            register f32 alphaScale;
-            register f32 tStep;
-            register f32 zero;
+            f32 alphaScale;
+            f32 tStep;
+            f32 zero;
 
             Mtx44Identity(mtx);
             SetChannelMtx(0, mtx);
