@@ -261,7 +261,8 @@ static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
             pt[2] = 3.2f;
             BuildNodeLocalToWorldMtx(mtx, mark->curve);
             TransformPoint(pt, pt, mtx);
-            dx = pt[0] - frog->pos.x;
+            dx = pt[0];
+            dx -= frog->pos.x;
             dz = pt[2] - frog->pos.z;
             if (((dz * dz) + (dx * dx)) < 2.25f) {
                 mark->target = frog;
@@ -300,7 +301,7 @@ static void BuildAimTrails(FrogLauncherExtraData *mark);
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 99.77% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
+ * @note Match: 99.79% (fuzzy) 22 (objcmp) 22 (rawdiff) equivalent
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog
