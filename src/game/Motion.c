@@ -702,14 +702,14 @@ void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degr
 }
 
 /* The node's clock in motion ticks (4800 a second). */
-static inline s32 MotionTick(MotionNodeState *state) {
+static inline u32 MotionTick(MotionNodeState *state) {
     return (s32) (MOTION_TICKS_PER_SECOND * state->time);
 }
 
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
- * @note Match: 99.52% (fuzzy) 23 (objcmp) 23 (rawdiff)
+ * @note Match: 99.91% (fuzzy) 18 (objcmp) 18 (rawdiff)
  *
  * The per-frame callback of scripted-motion nodes (type 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
@@ -728,20 +728,18 @@ static inline s32 MotionTick(MotionNodeState *state) {
  * 1, 15-18, 20, 21, 23, 26, 27 and 29 are stepped by their own updaters,
  * and any other kind does nothing.
  *
- * NonMatching: register numbering in kind 0's rotation clamp, kind 3's
- * tick test and kinds 8 and 30, and the frame matrices of kinds 9 and 11,
- * which share one helper where retail has two copies. Its jump table is
- * this unit's own .data. The oracle's register trace finds every GPR right;
- * the wrong FPRs are in the StepMotionProgress copies of kinds 5 and 6,
- * whose fabsf and duration temporaries retail numbers copy by copy, where
- * this build numbers both duration CSE temporaries first. A duration local
- * in the helper breaks its three matching users.
- * Kind 0's rotation clamp: retail sets up EvaluateQuatTrack's first two
- * arguments, then branches and clamps `tick` in its own register (`mr r30,
- * r0`) before passing it; ours selects into r5. `if (tick > last) tick =
- * last;` gives the conditional move but puts the arguments after the branch
- * (25); the clamp inside the argument, an assignment there, or an inline
- * clamping helper don't change the code.
+ * NonMatching: f2 and f3 swap in the StepMotionProgress copies of kinds 5
+ * and 6 (dt and the reloaded time against fabsf's operand); the oracle's
+ * register trace finds every GPR right. fabsf's operand is an asm inline's
+ * local with no definition the allocator sees, so it is live back to the
+ * case's start, meets dt and the time temporary, and is coloured first.
+ * Its jump table is this unit's own .data.
+ * Kind 0's rotation clamp: MotionTick returns u32, so `tick` is copy
+ * propagated into its return temporary, and MWCC coalesces a copy only
+ * between two temporaries (or into a machine register): the clamp's result
+ * temporary then shares the tick's r30 (retail's `mr r30, r0; mr r5, r30`)
+ * instead of being merged into r5. With an s32 return the cast keeps the
+ * named `tick`, and the result lands in r5.
  */
 s32 UpdateMotionNode(Scene *scene, Actor *node) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
