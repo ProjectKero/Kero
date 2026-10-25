@@ -5365,7 +5365,7 @@ static inline s32 BisectGroundReach(Actor *actor, GroundProbe *probe, OctreeRoot
 /**
  * @note Address: 0x80011DD0
  * @note Size: 0x34C
- * @note Match: 98.08% (fuzzy) 54 (objcmp) 54 (rawdiff) equivalent
+ * @note Match: 98.22% (fuzzy) 53 (objcmp) 53 (rawdiff) equivalent
  *
  * How far along the actor's facing (rot[2]) the ground stays under it, as a
  * fraction of `reach`: the distance runs from its movement kind's distance
@@ -5380,9 +5380,9 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
     f32 nearest;
     f32 fraction;
     s32 found;
-    OctreeRoot *root;
-    f32 span;
     f32 limit;
+    f32 span;
+    OctreeRoot *root;
     GroundProbe probe;
 
     limit = g_frogKindMovementParams[extra->modelKind].unk08;
