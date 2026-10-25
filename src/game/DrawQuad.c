@@ -338,6 +338,16 @@ void SetTexturedBlendState(void) {
     SetTexCoordGenCount(1);
 }
 
+/* Both colour channels take the texture as `mode` says, flushed when
+ * `flush` is set. */
+static inline void SetQuadChannels(s32 mode, s32 flush) {
+    SetChannelParams(0, 8, mode);
+    SetChannelParams(2, 8, mode);
+    if (flush != 0) {
+        FlushChannelState();
+    }
+}
+
 /**
  * @note Address: 0x800A5148
  * @note Size: 0xA8
@@ -349,11 +359,7 @@ void SetTexturedBlendState(void) {
 void SetTexturedQuadState(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetPosS16TexVtxFormat();
-    SetChannelParams(0, 8, 0);
-    SetChannelParams(2, 8, 0);
-    if (flush != 0) {
-        FlushChannelState();
-    }
+    SetQuadChannels(0, flush);
 }
 
 /**
@@ -370,11 +376,7 @@ void SetColoredTexturedQuadState(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetPosS16TexVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-    SetChannelParams(0, 8, 1);
-    SetChannelParams(2, 8, 1);
-    if (flush != 0) {
-        FlushChannelState();
-    }
+    SetQuadChannels(1, flush);
 }
 
 /**
