@@ -51,6 +51,7 @@ import multiprocessing as mp
 import os
 import re
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1091,21 +1092,35 @@ def _emit(lines, code, a, b, ind, h, hname, rtext, ks, order, known, extra, ret,
 
 _engine = None
 _unit = None
+_metric = None
+_weight = 1000
+_scratch = None
 
 
-def _init(unit_name):
-    global _engine, _unit
+def _init(unit_name, metric_spec=None, weight=1000):
+    global _engine, _unit, _metric, _weight, _scratch
     _engine = Engine(project=ROOT).__enter__()
     _unit = Unit(_engine, unit_name)
+    if metric_spec:
+        from metrics import Metric
+        _metric, _weight = Metric(metric_spec), weight
+        fd, _scratch = tempfile.mkstemp(suffix='.c', prefix='metric_')
+        os.close(fd)
 
 
 def _score(job):
+    """The differing count, or with --metric, metric * weight + differing
+    (None when the variant does not compile or loses the metric's anchor)."""
     name, text, src_path, func = job
     try:
         sc = _unit.score({src_path: text}, symbols=[func], rows=True)
         if not sc.get('score'):
             return name, None
-        return name, sc['score']['functions'][0]['stats'].get('differing')
+        differing = sc['score']['functions'][0]['stats'].get('differing')
+        if _metric is None or differing is None:
+            return name, differing
+        m = _metric(_engine, _unit.info, src_path, text, func, _scratch)
+        return name, None if m is None else m * _weight + differing
     except Exception:  # a variant that does not compile, or an engine hiccup
         return name, None
 
@@ -1125,6 +1140,10 @@ def main():
     ap.add_argument('--source', help='start from this copy of the unit source instead of the file in src/')
     ap.add_argument('--block-max', type=int, default=BLOCK_MAX,
                     help='most statements the block lever moves into one helper (0 turns it off)')
+    ap.add_argument('--metric', help='rank by a compiler-internal distance too (tools/oracle/metrics.py), '
+                    "e.g. 'cut:before=TEXT|none=TEXT'")
+    ap.add_argument('--metric-weight', type=int, default=1000,
+                    help='score = metric * weight + differing (default 1000: the metric first, differing breaks ties)')
     args = ap.parse_args()
     globals()['BLOCK_MAX'] = args.block_max
     unit_name = unit_of(args.func)
@@ -1138,7 +1157,7 @@ def main():
     out = args.out or os.path.join(ROOT, 'handoffs', 'sweeps', args.func + '.md')
     os.makedirs(os.path.dirname(out), exist_ok=True)
 
-    pool = mp.Pool(args.workers, initializer=_init, initargs=(unit_name,))
+    pool = mp.Pool(args.workers, initializer=_init, initargs=(unit_name, args.metric, args.metric_weight))
     t0 = time.time()
 
     def score_all(cands):
@@ -1226,16 +1245,20 @@ def main():
                                  if n != args.func and cand.get(n) != base_all.get(n)]
     with open(out, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(f'# lever_sweep: {args.func}\n\n')
-        fh.write(f'Unit {unit_name}, base differing {base}, {len(results) - 1} variants scored, '
+        label = 'score' if args.metric else 'differing'
+        fh.write(f'Unit {unit_name}, base {label} {base}, {len(results) - 1} variants scored, '
                  f'{time.time() - t0:.0f}s. Lower is better; 0 is byte-identical. Every candidate needs a '
                  'semantic check before it lands.\n\n')
+        if args.metric:
+            fh.write(f'Score = metric * {args.metric_weight} + differing, metric `{args.metric}` '
+                     '(tools/oracle/metrics.py).\n\n')
         shown = 0
         for s, p, f in ranked:
             if s >= base or shown >= 8:
                 break
             shown += 1
             diff = ''.join(difflib.unified_diff(base_fn.splitlines(True), f.splitlines(True), n=1))
-            fh.write(f'## differing {s}: {" + ".join(p[1:])}\n\n')
+            fh.write(f'## {label} {s}: {" + ".join(p[1:])}\n\n')
             if collateral.get(p):
                 fh.write('Other functions in the unit change: ' + '; '.join(collateral[p]) + '\n\n')
             fh.write(f'```diff\n{diff}```\n\n')
