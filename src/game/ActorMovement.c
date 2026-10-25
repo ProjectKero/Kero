@@ -1795,10 +1795,35 @@ static inline void MoveAlongFacingInPose(Actor *actor, RenderSlotExtraData *extr
     SetMovementPose(actor, pose);
 }
 
+/* Finds the ground under the actor and, when it is a solid track, turns the actor's basis onto the
+ * ground's normal; otherwise seats it on the ground by height. */
+static inline void AlignActorToGroundNormal(RenderSlotExtraData *extra, Actor *actor, Vec *normal) {
+    void *hitTrack;
+
+    extra->flags &= 0xFFFFBFFF;
+    hitTrack = FindGroundUnderActor((Actor *) actor, extra, &actor->pos, normal);
+
+    if (hitTrack != NULL && (((Actor *) hitTrack)->flags & 8)) {
+        extra->groundNode = (Actor *) hitTrack;
+        NormalizeVec3(normal);
+
+        CrossVec(normal, &actor->rot[2], &actor->rot[0]);
+        if (NormalizeVec3(&actor->rot[0]) < 1e-07f) {
+            CrossVec(normal, &actor->rot[1], &actor->rot[0]);
+            NormalizeVec3(&actor->rot[0]);
+        }
+        actor->rot[1] = *normal;
+        CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
+        NormalizeVec3(&actor->rot[2]);
+    } else {
+        SeatOnGround(actor, extra);
+    }
+}
+
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 99.86% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 99.86% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
@@ -1926,26 +1951,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             }
         }
     } else {
-        void *hitTrack;
-
-        extra->flags &= 0xFFFFBFFF;
-        hitTrack = FindGroundUnderActor((Actor *) actor, extra, &actor->pos, &normal);
-
-        if (hitTrack != NULL && (((Actor *) hitTrack)->flags & 8)) {
-            extra->groundNode = (Actor *) hitTrack;
-            NormalizeVec3(&normal);
-
-            CrossVec(&normal, &actor->rot[2], &actor->rot[0]);
-            if (NormalizeVec3(&actor->rot[0]) < 1e-07f) {
-                CrossVec(&normal, &actor->rot[1], &actor->rot[0]);
-                NormalizeVec3(&actor->rot[0]);
-            }
-            actor->rot[1] = normal;
-            CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
-            NormalizeVec3(&actor->rot[2]);
-        } else {
-            SeatOnGround(actor, extra);
-        }
+        AlignActorToGroundNormal(extra, actor, &normal);
 
         if (extra->lavaBounces > 4U) {
             SetMovementPose(actor, 0x20);
