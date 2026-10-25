@@ -219,6 +219,14 @@ static inline Actor *GetNextTee(TinyTeeBody *body) {
     return body->next;
 }
 
+/* Pulls the player toward `target` on the ground plane and toward 0.4 of
+ * `tee`'s height above it, at six times the distance per second. */
+static inline void PullPlayerOntoTee(Actor *player, f32 dt, Actor *target, Actor *tee) {
+    player->pos.x += dt * (6.0f * (target->pos.x - player->pos.x));
+    player->pos.z += dt * (6.0f * (target->pos.z - player->pos.z));
+    player->pos.y += dt * (6.0f * ((0.4f * tee->scale.y + tee->pos.y) - player->pos.y));
+}
+
 /**
  * @note Address: 0x80037710
  * @note Size: 0x38C
@@ -251,13 +259,9 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
                 g_actorCode07Sfx = SpawnSfxEmitterActor(0x124, player, 20.0f);
             }
         } else if (childExtra[0x24] != 3) {
-            player->pos.x += dt * (6.0f * (actor->pos.x - player->pos.x));
-            player->pos.z += dt * (6.0f * (actor->pos.z - player->pos.z));
-            player->pos.y += dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y));
+            PullPlayerOntoTee(player, dt, actor, actor);
         } else {
-            player->pos.x += dt * (6.0f * (next->pos.x - player->pos.x));
-            player->pos.z += dt * (6.0f * (next->pos.z - player->pos.z));
-            player->pos.y += dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y));
+            PullPlayerOntoTee(player, dt, next, actor);
         }
         AdvanceAnimTimerAndEvaluate(player, scene->frameDt);
     } else {
@@ -265,9 +269,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
         f32 dz = actor->pos.z - player->pos.z;
 
         if (FastSqrt(dx * dx + dz * dz) > 0.1f) {
-            player->pos.x += dt * (6.0f * (actor->pos.x - player->pos.x));
-            player->pos.z += dt * (6.0f * (actor->pos.z - player->pos.z));
-            player->pos.y += dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y));
+            PullPlayerOntoTee(player, dt, actor, actor);
             return;
         }
         body->state = 2;
