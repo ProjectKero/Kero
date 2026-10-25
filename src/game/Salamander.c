@@ -345,6 +345,20 @@ static inline f32 GroundHitHeight(GroundProbe *probe) {
     return 0.0f;
 }
 
+/* Starts the carry (state 3), the body on its animation channel 3. */
+static inline void StartSalamanderCarry(SalamanderExtraData *state) {
+    SwitchAnimChannel(GetSalamanderBody(state), 3);
+    state->timer = 0.0f;
+    state->state = 3;
+}
+
+/* Moves on to `next` with the body's event `event`, the timer restarted. */
+static inline void StartSalamanderStep(SalamanderExtraData *state, s32 event, s32 next) {
+    StartActorEvent(GetSalamanderBody(state), event);
+    state->timer = 0.0f;
+    state->state = next;
+}
+
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
@@ -424,9 +438,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                     state->timer = 0.0f;
                     state->state = 1;
                 } else {
-                    SwitchAnimChannel(GetSalamanderBody(state), 3);
-                    state->timer = 0.0f;
-                    state->state = 3;
+                    StartSalamanderCarry(state);
                 }
                 StartActorEvent(GetSalamanderBody(state), 1);
                 PlaySfxAtPositionB(0x128, &GetSalamanderBody(state)->pos, 40.0f);
@@ -444,9 +456,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
 
         state->timer += scene->frameDt;
         if (state->timer >= 0.4f) {
-            SwitchAnimChannel(GetSalamanderBody(state), 3);
-            state->timer = 0.0f;
-            state->state = 3;
+            StartSalamanderCarry(state);
         } else {
             SubVecXZ(&dir, &target->pos, &body->pos);
             NormalizeVec3(&dir);
@@ -484,9 +494,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                 ReleaseActor(g_scene->actorPool, state->sfxEmitter);
                 state->sfxEmitter = NULL;
             }
-            StartActorEvent(GetSalamanderBody(state), 8);
-            state->timer = 0.0f;
-            state->state = 6;
+            StartSalamanderStep(state, 8, 6);
         }
         break;
     }
@@ -494,9 +502,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         StepSalamanderThrow(scene, actor, state);
         break;
     case 8:
-        StartActorEvent(GetSalamanderBody(state), 10);
-        state->timer = 0.0f;
-        state->state = 9;
+        StartSalamanderStep(state, 10, 9);
         break;
     case 9: {
         RenderSlotExtraData *bodyExtra = GetSalamanderBody(state)->extraData;
