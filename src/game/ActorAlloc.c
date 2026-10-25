@@ -46,6 +46,16 @@ static inline void AllocBlendVertexBuffer(Actor *arg) {
     }
 }
 
+/* Empties a frames motion node: done, no frames or repeats left, at blend
+ * `blend`. */
+static inline void ClearMotionFrames(MotionNodeState *node, f32 blend) {
+    node->flags = MOTION_FLAG_DONE;
+    node->u.frames.repeatsLeft = 0;
+    node->u.frames.count = 0;
+    node->u.frames.index = 0;
+    node->u.frames.blend = blend;
+}
+
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
@@ -104,11 +114,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
             newExtra2->easing = MOTION_EASING_LINEAR;
             newExtra2->time = constA;
             newExtra2->duration = 1.0f;
-            newExtra2->flags = MOTION_FLAG_DONE;
-            newExtra2->u.frames.repeatsLeft = 0;
-            newExtra2->u.frames.count = 0;
-            newExtra2->u.frames.index = 0;
-            newExtra2->u.frames.blend = constA;
+            ClearMotionFrames(newExtra2, constA);
         }
     }
 
@@ -166,11 +172,7 @@ void ResetMotionPlayback(Actor *actor) {
     value2 = 1.0f;
     record->time = value;
     record->duration = value2;
-    record->flags = MOTION_FLAG_DONE;
-    record->u.frames.repeatsLeft = 0;
-    record->u.frames.count = 0;
-    record->u.frames.index = 0;
-    record->u.frames.blend = value;
+    ClearMotionFrames(record, value);
 }
 
 /**
