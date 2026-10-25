@@ -100,6 +100,13 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
     return cursor - width;
 }
 
+/* Scales the popup uniformly by `scale`. */
+static inline void SetPopupScale(Actor *ctx, f32 scale) {
+    ctx->scale.z = scale;
+    ctx->scale.y = scale;
+    ctx->scale.x = scale;
+}
+
 /**
  * @note Address: 0x80052ED0
  * @note Size: 0x44
@@ -120,9 +127,7 @@ void SetNumberPopupMode(Actor *ctx, s32 kind, f32 timer, f32 unused) {
     extraData->state = 0;
 
     if (kind == 1) {
-        ctx->scale.z = 0.0f;
-        ctx->scale.y = 0.0f;
-        ctx->scale.x = 0.0f;
+        SetPopupScale(ctx, 0.0f);
         extraData->phase = 0.0f;
         ctx->flags |= 0x10000000;
     }
@@ -168,9 +173,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     actor->rot[1].z = 0.0f;
     actor->rot[2].y = 0.0f;
     actor->rot[2].x = 0.0f;
-    actor->scale.z = 1.0f;
-    actor->scale.y = 1.0f;
-    actor->scale.x = 1.0f;
+    SetPopupScale(actor, 1.0f);
     actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_DYNAMIC);
 
