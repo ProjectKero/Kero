@@ -109,7 +109,8 @@ static inline s32 FrogInFlyReach(Actor *actor) {
                         radiusSq *= 2.25f;
                     }
                     dx = frog->pos.x - actor->pos.x;
-                    dz = frog->pos.z - actor->pos.z;
+                    dz = frog->pos.z;
+                    dz -= actor->pos.z;
                     if (dz * dz + dx * dx < radiusSq) {
                         return 1;
                     }
@@ -229,7 +230,7 @@ void EatFly(Actor *fly) {
 /**
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
- * @note Match: 98.05% (fuzzy) 84 (objcmp) 84 (rawdiff) equivalent
+ * @note Match: 98.15% (fuzzy) 83 (objcmp) 83 (rawdiff) equivalent
  *
  * Tick callback of a fly (actor code 3). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
