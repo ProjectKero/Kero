@@ -1092,6 +1092,8 @@ def main():
                     help='run the later rounds even when the first finds nothing below the base')
     ap.add_argument('--keep', type=int, default=8, help='best new candidates carried into each round')
     ap.add_argument('--per-kind', type=int, default=2, help='also carry the best N of each lever kind')
+    ap.add_argument('--per-block', type=int, default=6,
+                    help='also carry the best block helper of up to N statement runs whose helper changed the score')
     ap.add_argument('--workers', type=int, default=max(1, min(16, (os.cpu_count() or 2) - 2)))
     ap.add_argument('--out')
     ap.add_argument('--source', help='start from this copy of the unit source instead of the file in src/')
@@ -1154,6 +1156,19 @@ def main():
             kind = p[-1].split(':')[0]
             if per_kind.get(kind, 0) < args.per_kind and (p, f) not in frontier:
                 per_kind[kind] = per_kind.get(kind, 0) + 1
+                frontier.append((p, f))
+        # ...and the best block helper of each statement run among those that
+        # changed the score: thousands of helpers tie it and would take the
+        # block slots above, while the ones that move the allocator often score
+        # worse alone until another step joins them (DrawResultsScreen's rolling
+        # digit: 61 alone, 30 after unpair, against 28).
+        runs = {}
+        for s_, p, f in newest:
+            step = p[-1]
+            if step.startswith('block:') and s_ != results[p[:-1]][0]:
+                runs.setdefault(step.split(':')[2].split('+')[0], (s_, p, f))
+        for s_, p, f in sorted(runs.values(), key=lambda x: x[0])[:args.per_block]:
+            if (p, f) not in frontier:
                 frontier.append((p, f))
         if best == 0 or not frontier:
             break
