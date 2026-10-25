@@ -155,29 +155,8 @@ void AddSalamanderBonusBubble(Actor *actor, Actor *holder) {
     obj->holders[count] = holder;
 }
 
-/**
- * @note Address: 0x8008D8B4
- * @note Size: 0x48C
- * @note Match: 99.35% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
- *
- * State 3 of ACTOR_CODE_SALAMANDER, the carry: the creature faces the rider until
- * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
- * players are frozen with flag 0x40, the rider's animation reset, events 3 and
- * 0xB run and a sound plays). Once carrying it turns toward `target`, before
- * that toward the rider. Walks on by its root motion and, when its animation
- * has come to 2, ends the carry: state 4 and the sound of its steps. Returns 1
- * when it ended.
- *
- * NonMatching: register numbering and the scheduling of the paired-single
- * loads.
- */
-static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state) {
-    Actor *owner = state->owner;
-    Actor *rider = state->rider;
-    RenderSlotExtraData *ownerExtra = owner->extraData;
-    Vec dir;
-    Vec heading;
-
+/* Ticks the carry: the creature picks the rider up once its animation reaches tick 0x2C0. */
+static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scene, RenderSlotExtraData *ownerExtra, Actor *rider) {
     state->timer += scene->frameDt;
     state->stride = 1.0f;
     if (ownerExtra->animTime >= 0x2C0 && !(state->flags & 2)) {
@@ -202,6 +181,32 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
         StartActorEvent(state->owner, 0xB);
         PlaySfxAtPositionB(0x120, &state->owner->pos, 40.0f);
     }
+}
+
+/**
+ * @note Address: 0x8008D8B4
+ * @note Size: 0x48C
+ * @note Match: 99.35% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
+ *
+ * State 3 of ACTOR_CODE_SALAMANDER, the carry: the creature faces the rider until
+ * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
+ * players are frozen with flag 0x40, the rider's animation reset, events 3 and
+ * 0xB run and a sound plays). Once carrying it turns toward `target`, before
+ * that toward the rider. Walks on by its root motion and, when its animation
+ * has come to 2, ends the carry: state 4 and the sound of its steps. Returns 1
+ * when it ended.
+ *
+ * NonMatching: register numbering and the scheduling of the paired-single
+ * loads.
+ */
+static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state) {
+    Actor *owner = state->owner;
+    Actor *rider = state->rider;
+    RenderSlotExtraData *ownerExtra = owner->extraData;
+    Vec dir;
+    Vec heading;
+
+    PickUpSalamanderRider(state, scene, ownerExtra, rider);
     if (state->flags & 2) {
         SubVecXZ(&dir, &state->target, &owner->pos);
         NormalizeVec3(&dir);
