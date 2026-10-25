@@ -28,6 +28,14 @@ static inline u8 *PrimitiveVertices(ShapePrimitive *prim) {
     return (u8 *) prim->vertices;
 }
 
+/* Points the position, normal and colour arrays at the shape's vertices,
+ * `stride` bytes apart. */
+static inline void SetShapeVertexArrays(u8 *vertices, u8 stride) {
+    GXSetArray(GX_VA_POS, vertices, stride);
+    GXSetArray(GX_VA_NRM, vertices + 0xC, stride);
+    GXSetArray(GX_VA_CLR0, vertices + 0x14, stride);
+}
+
 /**
  * @note Address: 0x80059F58
  * @note Size: 0x3D4
@@ -72,9 +80,7 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
             if (hasColor) {
                 vertices = (u8 *) prim->vertices;
                 stream = (u16 *) (vertices + prim->vertexCount * 0x18);
-                GXSetArray(GX_VA_POS, vertices, 0x18);
-                GXSetArray(GX_VA_NRM, vertices + 0xC, 0x18);
-                GXSetArray(GX_VA_CLR0, vertices + 0x14, 0x18);
+                SetShapeVertexArrays(vertices, 0x18);
             } else {
                 vertices = (u8 *) prim->vertices;
                 stream = (u16 *) (vertices + prim->vertexCount * 0x14);
@@ -105,9 +111,7 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
             vertices = PrimitiveVertices(prim);
             if (hasColor) {
                 stride = uvSetCount * 4 + 0x18;
-                GXSetArray(GX_VA_POS, vertices, stride);
-                GXSetArray(GX_VA_NRM, vertices + 0xC, stride);
-                GXSetArray(GX_VA_CLR0, vertices + 0x14, stride);
+                SetShapeVertexArrays(vertices, stride);
                 SetColoredVertexUvArrays(vertices, uvSetCount, stride);
             } else {
                 stride = uvSetCount * 4 + 0x14;
