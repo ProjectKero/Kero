@@ -26,6 +26,14 @@ void AppendTimedEventToLog(StepTracker *ctx, s32 threshold, s32 id, f32 time) {
     ctx->count += 1;
 }
 
+/* Puts the tracker back to its start: no pad slot, step 0, state 4. */
+static inline void ResetStepTrackerState(StepTracker *tracker) {
+    tracker->wigglePadSlot = -1;
+    tracker->timer = 0.0f;
+    tracker->step = 0;
+    tracker->state = 4;
+}
+
 /**
  * @note Address: 0x8006DD84
  * @note Size: 0x94
@@ -38,10 +46,7 @@ void AppendTimedEventToLog(StepTracker *ctx, s32 threshold, s32 id, f32 time) {
  */
 void StartStepTracker(StepTracker *tracker, s32 unused) {
     if (tracker->step != -1) {
-        tracker->wigglePadSlot = -1;
-        tracker->timer = 0.0f;
-        tracker->step = 0;
-        tracker->state = 4;
+        ResetStepTrackerState(tracker);
     }
     tracker->step = 0;
     tracker->state = 1;
@@ -128,9 +133,6 @@ void StopTrackerStickWiggle(StepTracker *tracker) {
  */
 void ResetStepTracker(StepTracker *tracker) {
     if (tracker->step != -1) {
-        tracker->wigglePadSlot = -1;
-        tracker->timer = 0.0f;
-        tracker->step = 0;
-        tracker->state = 4;
+        ResetStepTrackerState(tracker);
     }
 }
