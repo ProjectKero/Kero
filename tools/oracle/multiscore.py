@@ -19,23 +19,27 @@ from _env import Engine, Unit, apply_edits, load_variants, unit_source, ROOT
 
 def work(args):
     unit_name, funcs, vfile, names, out = args
-    with Engine(project=ROOT) as engine:
-        unit = Unit(engine, unit_name)
-        src, text = unit_source(unit)
-        variants = load_variants(vfile)
-        for name in names:
-            try:
-                t = apply_edits(text, variants[name], name)
-            except Exception as e:  # an edit that does not apply
-                out.put('%s edit failed: %s' % (name, str(e)[:120]))
-                continue
-            sc = unit.score({src: t}, symbols=funcs, rows=True)
-            if not sc.get('score'):
-                out.put('%s compile failed: %s' % (name, str(sc.get('compile', {}).get('console'))[:200]))
-                continue
-            out.put(name + ' ' + ' '.join('%s=%s' % (f['name'], f['stats'].get('differing'))
-                                          for f in sc['score']['functions']))
-    out.put(None)
+    try:
+        with Engine(project=ROOT) as engine:
+            unit = Unit(engine, unit_name)
+            src, text = unit_source(unit)
+            variants = load_variants(vfile)
+            for name in names:
+                try:
+                    t = apply_edits(text, variants[name], name)
+                except Exception as e:  # an edit that does not apply
+                    out.put('%s edit failed: %s' % (name, str(e)[:120]))
+                    continue
+                sc = unit.score({src: t}, symbols=funcs, rows=True)
+                if not sc.get('score'):
+                    out.put('%s compile failed: %s' % (name, str(sc.get('compile', {}).get('console'))[:200]))
+                    continue
+                out.put(name + ' ' + ' '.join('%s=%s' % (f['name'], f['stats'].get('differing'))
+                                              for f in sc['score']['functions']))
+    except Exception as e:  # any other failure: say so, rather than leave main() waiting for ever
+        out.put('worker failed: %s: %s' % (type(e).__name__, str(e)[:200]))
+    finally:
+        out.put(None)
 
 
 def main():

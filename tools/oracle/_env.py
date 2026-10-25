@@ -38,4 +38,4 @@ def apply_edits(text, edits, name=''):
 
 def unit_source(unit):
     src = unit.info['source']
-    return src, open(os.path.join(ROOT, src)).read()
+    return src, open(os.path.join(ROOT, src), encoding='utf-8').read()

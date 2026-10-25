@@ -20,7 +20,7 @@ iterations = int(sys.argv[2]) if len(sys.argv) > 2 else 20000
 out = os.path.join(ROOT, 'build/oracle/batch')
 os.makedirs(out, exist_ok=True)
 
-report = json.load(open(os.path.join(ROOT, 'build/GKREB2/report.json')))
+report = json.load(open(os.path.join(ROOT, 'build/GKREB2/report.json'), encoding='utf-8'))
 todo = defaultdict(list)
 for u in report['units']:
     for f in u.get('functions', []):
@@ -58,5 +58,5 @@ with Engine(project=ROOT) as engine:
             except Exception as e:  # noqa: BLE001
                 lines.append(traceback.format_exc())
                 summary.append(f'error {str(e)[:150]}')
-            open(os.path.join(out, f'{fn}.txt'), 'w').write('\n'.join(lines))
+            open(os.path.join(out, f'{fn}.txt'), 'w', encoding='utf-8').write('\n'.join(lines))
             print(f'{pct:.2f} {unit_name} {fn}: {"; ".join(summary) or "no register difference"}', flush=True)

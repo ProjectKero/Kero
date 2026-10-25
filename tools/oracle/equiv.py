@@ -20,14 +20,14 @@ if os.path.realpath(wt) == os.path.realpath(ROOT):
     sys.exit('use a scratch worktree, not the main checkout')
 unit = os.path.splitext(src[len('src/'):])[0]
 path = os.path.join(wt, src)
-orig = open(path).read()
+orig = open(path, encoding='utf-8').read()
 t = orig
 for old, new in runpy.run_path(vfile)['VARIANTS'][vname]:
     if t.count(old) != 1:
         sys.exit(f'{t.count(old)} matches for {old[:60]!r}')
     t = t.replace(old, new)
 try:
-    open(path, 'w').write(t)
+    open(path, 'w', encoding='utf-8', newline='\n').write(t)
     obj = f'build/GKREB2/src/{unit}.o'
     r = subprocess.run(['ninja', obj], cwd=wt, capture_output=True, text=True)
     if r.returncode:
@@ -41,4 +41,4 @@ try:
                         capture_output=True, text=True).stdout.splitlines()
     print('\n'.join(eq[:6]))
 finally:
-    open(path, 'w').write(orig)
+    open(path, 'w', encoding='utf-8', newline='\n').write(orig)
