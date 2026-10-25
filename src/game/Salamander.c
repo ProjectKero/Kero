@@ -37,7 +37,7 @@
 u16 kRiderAttachPoints[2] = {0, 1};
 f32 kSteerRate = 5.0f;
 
-static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading);
+static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading);
 static BOOL HasRootMotion(RenderSlotExtraData *extra);
 static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state);
 static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state);
@@ -359,10 +359,55 @@ static inline void StartSalamanderStep(SalamanderExtraData *state, s32 event, s3
     state->state = next;
 }
 
+/* State 1: turns the creature toward the rider for 0.4 seconds, then starts
+ * the carry; `dir` and `heading` are the caller's scratch Vecs. */
+static inline void TurnToRider(Scene *scene, SalamanderExtraData *state, Vec *dir, Vec *heading) {
+    Actor *body = state->owner;
+    Actor *target = state->rider;
+
+    state->timer += scene->frameDt;
+    if (state->timer >= 0.4f) {
+        StartSalamanderCarry(state);
+    } else {
+        SubVecXZ(dir, &target->pos, &body->pos);
+        NormalizeVec3(dir);
+        SteerHeadingToward(heading, body, dir, scene->frameDt);
+        FaceBasisAlong(body->rot, heading);
+    }
+}
+
+/* State 4: walks the carried player to `target`; `dir` and `heading` are the
+ * caller's scratch Vecs. */
+static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *dir, Vec *heading) {
+    Actor *body = state->owner;
+    RenderSlotExtraData *bodyExtra;
+    f32 dx;
+    f32 dz;
+
+    dx = state->target.x - body->pos.x;
+    dz = state->target.z - body->pos.z;
+    bodyExtra = body->extraData;
+    dx *= dx;
+    dx += dz * dz;
+    if (dx <= 2.4837759f) {
+        bodyExtra->pendingAnim = 4;
+    }
+    ComputeNormalizedDelta(dir, &body->pos, &state->target);
+    SteerHeadingToward(heading, body, dir, scene->frameDt);
+    FaceBasisAlong(body->rot, heading);
+    if (bodyExtra->animIndex == 4) {
+        if (state->sfxEmitter != NULL) {
+            ReleaseActor(g_scene->actorPool, state->sfxEmitter);
+            state->sfxEmitter = NULL;
+        }
+        StartSalamanderStep(state, 8, 6);
+    }
+}
+
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 98.26% (fuzzy) 696 (objcmp) 696 (rawdiff)
+ * @note Match: 99.17% (fuzzy) 85 (objcmp) 85 (rawdiff) equivalent
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -378,31 +423,31 @@ static inline void StartSalamanderStep(SalamanderExtraData *state, s32 event, s3
  * player is held at the creature's attach point 0 (states 3, 4 and 6) or 1
  * (5 and 7, with the player turning to face where the creature faces).
  *
- * NonMatching: register numbering and the order of the paired-single loads.
- * The ground-hit switch is GroundHitHeight's: a test of 0 first, then the
- * 1..3 tree, both missing it sharing one `return 0.0f`, as in retail. Retail
- * loads the body pointer into r4 and copies it to r29 after two other
- * loads, so the code before the probe call is one instruction longer there;
- * that shift runs to the end of the function, which is why the raw count
- * is high while the fuzzy match is up.
+ * NonMatching: equivalent; retail numbers a dozen FPRs differently
+ * (vtrace: no single renumbering fixes them). The ground-hit switch is
+ * GroundHitHeight's: a test of 0 first, then the 1..3 tree, both missing it
+ * sharing one `return 0.0f`, as in retail.
  *
- * Stack slots: state 0's reach test is an inline helper (IsPlayerAtMouth)
- * and states 1 and 4 declare `heading` before `dir`, as retail's slots
- * show. HoldRider works in two Vecs the caller declares in the block that
- * calls it (`heading` first): its own locals would be created last, when
- * the bottom-up inliner expands it, and land below the other inlined
- * bodies' (MWCC gives slots in reverse order of creation).
+ * Copies retail keeps: `owner` is read once and `ownerExtra` reads
+ * `state->owner` again, and the holder test reads `state->holders[i]` again.
+ * Each repeat becomes a CSE temp that the next uses read, and the local is
+ * its copy (retail's `mr r29, r4` and `mr r23, r3`). HoldRider takes `dt`
+ * and tests the rider itself: the argument is loaded before the test.
+ * TurnToRider and WalkToTarget keep `body` as their own local, so
+ * FaceBasisAlong gets `body->rot` as a value of its own (an inline argument
+ * that is a local of another inline is not substituted).
+ *
+ * Stack slots: state 0's reach test is an inline helper (IsPlayerAtMouth),
+ * and states 1 and 4 and HoldRider work in Vecs the caller declares
+ * (`heading` first), as retail's slots show: an inline's own locals would
+ * be created last, when the bottom-up inliner expands it, and land below the
+ * other inlined bodies' (MWCC gives slots in reverse order of creation).
  */
 void TickSalamander(Scene *scene, Actor *actor) {
     SalamanderExtraData *state = actor->extraData;
-    Actor *owner = GetSalamanderBody(state);
-    /* The body pointer lives in the second word of a stack pair, as in retail. */
-    struct {
-        Actor *unused;
-        Actor *body;
-    } ref;
+    Actor *owner = state->owner;
     Actor *rider = state->rider;
-    RenderSlotExtraData *ownerExtra = owner->extraData;
+    RenderSlotExtraData *ownerExtra = state->owner->extraData;
     int i;
 
     if (state->flags & 1) {
@@ -447,55 +492,20 @@ void TickSalamander(Scene *scene, Actor *actor) {
         break;
     }
     case 1: {
-        Actor *body = GetSalamanderBody(state);
         Vec heading;
         Vec dir;
-        Actor *target = state->rider;
 
-        ref.body = body;
-
-        state->timer += scene->frameDt;
-        if (state->timer >= 0.4f) {
-            StartSalamanderCarry(state);
-        } else {
-            SubVecXZ(&dir, &target->pos, &body->pos);
-            NormalizeVec3(&dir);
-            SteerHeadingToward(&heading, body, &dir, scene->frameDt);
-            FaceBasisAlong(ref.body->rot, &heading);
-        }
+        TurnToRider(scene, state, &dir, &heading);
         break;
     }
     case 3:
         StepSalamanderCarry(scene, actor, state);
         break;
     case 4: {
-        Actor *body = state->owner;
-        RenderSlotExtraData *bodyExtra;
         Vec heading;
         Vec dir;
-        f32 dx;
-        f32 dz;
 
-        dx = state->target.x;
-        dx -= body->pos.x;
-        dz = state->target.z;
-        dz -= body->pos.z;
-        bodyExtra = body->extraData;
-        dz *= dz;
-        dz += dx * dx;
-        if (dz <= 2.4837759f) {
-            bodyExtra->pendingAnim = 4;
-        }
-        ComputeNormalizedDelta(&dir, &body->pos, &state->target);
-        SteerHeadingToward(&heading, body, &dir, scene->frameDt);
-        FaceBasisAlong(body->rot, &heading);
-        if (bodyExtra->animIndex == 4) {
-            if (state->sfxEmitter != NULL) {
-                ReleaseActor(g_scene->actorPool, state->sfxEmitter);
-                state->sfxEmitter = NULL;
-            }
-            StartSalamanderStep(state, 8, 6);
-        }
+        WalkToTarget(scene, state, &dir, &heading);
         break;
     }
     case 6:
@@ -525,7 +535,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
             for (i = 0; i < state->holderCount; i++) {
                 Actor *holder = state->holders[i];
 
-                if (holder != NULL && IsBonusBubbleUnpopped(holder)) {
+                if (state->holders[i] != NULL && IsBonusBubbleUnpopped(holder)) {
                     Vec gap;
 
                     f32 reach = holder->extentMax.z * holder->scale.x;
@@ -548,11 +558,11 @@ void TickSalamander(Scene *scene, Actor *actor) {
             state->eventClock = clock;
         }
     }
-    if (rider != NULL && (state->flags & 2)) {
+    {
         Vec heading;
         Vec attach;
 
-        HoldRider(scene, actor, state, rider, &attach, &heading);
+        HoldRider(scene->frameDt, actor, state, rider, &attach, &heading);
     }
     AdvanceAnimTimerAndEvaluate(owner, scene->frameDt);
     ownerExtra->prevPos = owner->pos;
@@ -567,7 +577,10 @@ static BOOL HasRootMotion(RenderSlotExtraData *extra) {
  * states 3, 4 and 6; point 1, a little higher, in 5 and 7, turning the
  * player toward where the creature faces. `attach` and `heading` are the
  * caller's scratch Vecs. */
-static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading) {
+static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading) {
+    if (rider == NULL || !(state->flags & 2)) {
+        return;
+    }
     switch (state->state) {
     case 3:
     case 4:
@@ -581,7 +594,7 @@ static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Ac
                                 &kRiderAttachPoints[1], attach, FALSE);
         attach->y += 0.1f;
         rider->pos = *attach;
-        SteerHeadingToward(heading, rider, &GetSalamanderBody(state)->rot[2], scene->frameDt);
+        SteerHeadingToward(heading, rider, &GetSalamanderBody(state)->rot[2], dt);
         FaceBasisAlong(rider->rot, heading);
         break;
     }
