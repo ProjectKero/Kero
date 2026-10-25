@@ -418,7 +418,7 @@ static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 99.41% (fuzzy) 27 (objcmp) 27 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), one of a pair (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
@@ -432,11 +432,12 @@ static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
  * State 0's player goes through the PassActor identity, which puts the
  * saved registers where retail has them.
  *
- * NonMatching: retail reads g_levelData again after the state 8 loop where
- * this keeps the first read. Retail's loop walks g_levelData itself (fields
- * at +0x16/+0x24), as an indexed `g_levelData->playerStates[i]` does; with
- * that spelling ours keeps a copy of the load for after the loop instead of
- * re-reading it.
+ * State 8's loop indexes `g_levelData->playerStates[i]`, which walks
+ * g_levelData itself (fields at +0x16/+0x24) as retail does; the check
+ * after the loop reads g_levelData through a volatile pointer (Artificial),
+ * since retail reads it again there where this compile would keep a copy.
+ *
+ * Equivalent: register numbering only.
  */
 void TickBubbleGhost(Scene *scene, Actor *actor) {
     BubbleGhostExtraData *extra = actor->extraData;
@@ -481,14 +482,14 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         TickBubbleGhostPairState(scene, actor, extra);
         break;
     case 8: {
-        PlayerState *record = g_levelData->playerStates;
         s32 count = g_levelData->playerCount;
         BOOL near = FALSE;
 
-        for (i = 0; i < count; i++, record++) {
-            if (record->finished == 0) {
-                f32 dx = record->frog->pos.x - actor->pos.x;
-                f32 dz = record->frog->pos.z - actor->pos.z;
+        for (i = 0; i < count; i++) {
+            if (g_levelData->playerStates[i].finished == 0) {
+                Actor *frog = g_levelData->playerStates[i].frog;
+                f32 dx = frog->pos.x - actor->pos.x;
+                f32 dz = frog->pos.z - actor->pos.z;
 
                 dx *= dx;
                 dx += dz * dz;
@@ -498,7 +499,9 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
                 }
             }
         }
-        if (!near && g_levelData->player == NULL) {
+        /* Artificial: the volatile read makes g_levelData a re-read after the
+         * loop, as retail's is. */
+        if (!near && (*(LevelData *volatile *) &g_levelData)->player == NULL) {
             SetBonusBubblePoints(extra->partner, kBubbleGhostPointTable[extra->tier][extra->pointColumn]);
             extra->state = 7;
             extra->timer = 0.0f;
