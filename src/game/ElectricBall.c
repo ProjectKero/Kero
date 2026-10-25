@@ -83,10 +83,7 @@ static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, Shap
     if (alpha > 1.0f) {
         alpha = 1.0f;
     }
-    GXWGFifo.u8 = tint[0];
-    GXWGFifo.u8 = tint[1];
-    GXWGFifo.u8 = tint[2];
-    GXWGFifo.u8 = (u32) (255.0f * alpha);
+    GXColor4u8(tint[0], tint[1], tint[2], (u32) (255.0f * alpha));
 }
 
 /* SendShimmerCorner as retail has it for the third corner of each quad, with
@@ -101,6 +98,7 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
     Vec normal;
     Vec toward;
     f32 alpha;
+    f32 height;
 
     GXWGFifo.u16 = *entry;
     GXWGFifo.u16 = *entry;
@@ -122,10 +120,8 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
     if (alpha > 1.0f) {
         alpha = 1.0f;
     }
-    GXWGFifo.u8 = tint[0];
-    GXWGFifo.u8 = tint[1];
-    GXWGFifo.u8 = tint[2];
-    GXWGFifo.u8 = (vertices[*entry].pos.y + (u32) (255.0f * alpha));
+    height = vertices[*entry].pos.y;
+    GXColor4u8(tint[0], tint[1], tint[2], height + (u32) (255.0f * alpha));
 }
 
 /* Ends the ball: both of its actors are flagged 0x20000040 and its values
@@ -264,7 +260,7 @@ void TickElectricBall(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800566CC
  * @note Size: 0x8F8
- * @note Match: 98.83% (fuzzy) 30 (objcmp) 30 (rawdiff)
+ * @note Match: 100%
  *
  * Draws a shape primitive that has no vertex colors (kind 6 of the node-item
  * draw table), its triangles and then its quads, with a shimmering alpha: each
@@ -275,10 +271,10 @@ void TickElectricBall(Scene *scene, Actor *actor) {
  *
  * The helpers' `phase` is declared before `clock`, and `quadCount`,
  * `stream`, `state` and `vertices` in that order, for retail's registers.
- *
- * NonMatching: the hoisted tint bytes 0 and 2 swap registers (retail keeps
- * byte 0 in r26 and byte 2 in r24); tint as a GXColor, the bytes read
- * into locals in any order or through `*tint++` are no better.
+ * Each corner's color goes out as one GXColor4u8 call: its arguments are
+ * evaluated last to first, which is why retail loads tint byte 2 before
+ * byte 0. The raised corner reads its height into a local first, which puts
+ * it first in the sum.
  */
 void DrawShimmerShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
