@@ -272,9 +272,7 @@ static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc);
  * that shows it (title prompt, main menu, options, save-slot-select-await), not
  * exclusive to any one of them. */
 static inline void DrawFrontEndBackground(FrontEndState *item) {
-    BindTexture(item->entries[2].boundIndex);
-    SetPosS16TexVtxFormat();
-    FlushChannelState();
+    BeginS16TexQuads(item->entries[2].boundIndex);
     DrawQuad(&g_frontEndBackgroundRect, 0x64);
 
     BindTexture(item->entries[3].boundIndex);

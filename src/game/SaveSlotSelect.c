@@ -1782,9 +1782,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     DrawSaveSlotBox(&kSaveSlotRects.boxes[3][0], &kSaveSlotRects.boxes[3][1], 1.9e+03f, 0, state->cursor == 3,
                     &g_saveDataBuffer.slots[3]);
 
-    BindTexture(state->textures[0].boundIndex);
-    SetPosS16TexVtxFormat();
-    FlushChannelState();
+    BeginS16TexQuads(state->textures[0].boundIndex);
 
     DrawQuad(&kSaveSlotSelectDecor[11], 0x708);
     DrawQuad(&kSaveSlotSelectDecor[10], 0x4B0);
@@ -2107,9 +2105,7 @@ s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 ar
         SetFontAtlas(0);
         for (i = 0; i < record->itemCount; i++) {
             rowY = y + i * 0x28;
-            BindTexture(GetResourceSlotBinding(8));
-            SetPosS16TexVtxFormat();
-            FlushChannelState();
+            BeginS16TexQuads(GetResourceSlotBinding(8));
             if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
                 DrawQuadOffsetXY(&kConfirmPopupRowRects[0], 1, x, rowY);
                 DrawQuadOffsetXY(&kConfirmPopupRowRects[1], 1, x, rowY);

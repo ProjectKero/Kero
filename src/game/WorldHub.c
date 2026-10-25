@@ -624,9 +624,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         switch (state->phase) {
         case 5:
             if (state->phaseStep == 2 && state->field0x224 != 0) {
-                BindTexture(state->texCache[5].boundIndex);
-                SetPosS16TexVtxFormat();
-                FlushChannelState();
+                BeginS16TexQuads(state->texCache[5].boundIndex);
                 DrawTiledScrollBackground(&sScrollTileRect, 1, MTRandomSmall() & 0x7F, 0x80, 0x80);
             }
             break;
@@ -1751,9 +1749,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
     }
 
     if (world->courseCount != 0) {
-        BindTexture(state->texCache[0].boundIndex);
-        SetPosS16TexVtxFormat();
-        FlushChannelState();
+        BeginS16TexQuads(state->texCache[0].boundIndex);
 
         for (i = 0; i < world->courseCount; i++) {
             s32 character = world->courses[i].characterId;
@@ -1782,9 +1778,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
     }
 
     LoadResourceSlot(9);
-    BindTexture(GetResourceSlotBinding(9));
-    SetPosS16TexVtxFormat();
-    FlushChannelState();
+    BeginS16TexQuads(GetResourceSlotBinding(9));
     DrawQuad(&g_worldHubCourseListPromptRect, 100);
 }
 

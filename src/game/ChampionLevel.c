@@ -2584,9 +2584,7 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
         SetFontAtlas(0);
         row.x = 0xFE;
         for (i = 0, row.y = 0; i < record->itemCount; i++) {
-            BindTexture(GetResourceSlotBinding(8));
-            SetPosS16TexVtxFormat();
-            FlushChannelState();
+            BeginS16TexQuads(GetResourceSlotBinding(8));
             if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
                 DrawQuadOffsetY(&g_itemListPopupRects[0], 1, row.y);
                 DrawQuadOffsetY(&g_itemListPopupRects[1], 1, row.y);

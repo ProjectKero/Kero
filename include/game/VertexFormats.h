@@ -30,6 +30,13 @@ static inline void SetPosS16TexVtxFormat(void) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
 }
 
+/* Binds texture `texId` for quads in SetPosS16TexVtxFormat, flushed. */
+static inline void BeginS16TexQuads(s32 texId) {
+    BindTexture(texId);
+    SetPosS16TexVtxFormat();
+    FlushChannelState();
+}
+
 /* Indexed float positions and indexed 16-bit normals. */
 static inline void SetIndexedPosNrmVtxFormat(void) {
     ClearVtxDesc(GX_VTXFMT0);

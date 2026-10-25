@@ -347,9 +347,7 @@ void DrawChampionCourseIntro(LevelData *level) {
         return;
     }
 
-    BindTexture(widget->textures[0].boundIndex);
-    SetPosS16TexVtxFormat();
-    FlushChannelState();
+    BeginS16TexQuads(widget->textures[0].boundIndex);
     DrawQuad(&g_nameBannerBackRect, 1);
 
     BindTexture(widget->textures[1].boundIndex);
@@ -403,9 +401,7 @@ void DrawChampionCourseIntro(LevelData *level) {
 void DrawChampionLoadingScreen(LevelData *level) {
     ChampionIntroBanner *banner = level->introBanner;
 
-    BindTexture(banner->textures[0].boundIndex);
-    SetPosS16TexVtxFormat();
-    FlushChannelState();
+    BeginS16TexQuads(banner->textures[0].boundIndex);
     DrawQuad(&g_loadingScreenRect, 1);
 }
 
