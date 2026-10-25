@@ -685,7 +685,7 @@ config.libs = [
             Object(Matching, "game/CardFileRecordScan.c"),
             Object(Matching, "game/CardWorkerStateGetters.c"),
             Object(NonMatching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
-            Object(NonMatching, "game/ParticlePools.c"),
+            Object(Matching, "game/ParticlePools.c"),
             Object(Matching, "game/TouchMammothEventChild.c"),
             Object(Matching, "game/DispatchActorHit.c"),
             Object(Matching, "game/GetItemPurchaseCount.c"),

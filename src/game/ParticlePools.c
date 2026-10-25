@@ -547,10 +547,35 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
     }
 }
 
+/* UnpackColor4fK with each half of the color addressed through its own
+ * pointer: the red-green pair from `src`, `dst` and the blue-alpha pair from
+ * `src + 2`, `dst + 2`. */
+static inline void UnpackColorHalvesK(f32 *dst, u8 *src, register PsPair k) {
+#ifdef __MWERKS__ // clang-format off
+    register u8 *srcRG = src;
+    register u8 *srcBA = src + 2;
+    register f32 *dstRG = dst;
+    register f32 *dstBA = dst + 2;
+    register f32 rg;
+    register f32 ba;
+
+    asm {
+        psq_l    rg, 0(srcRG), 0, 2
+        psq_l    ba, 0(srcBA), 0, 2
+        ps_mul   rg, rg, k
+        ps_mul   ba, ba, k
+        psq_st   rg, 0(dstRG), 0, 0
+        psq_st   ba, 0(dstBA), 0, 0
+    }
+#else // clang-format on
+    UnpackColor4fK(dst, src, k);
+#endif
+}
+
 /**
  * @note Address: 0x8003CC90
  * @note Size: 0x214
- * @note Match: 93.98% (fuzzy) 19 (objcmp) 19 (rawdiff)
+ * @note Match: 100%
  *
  * Builds the ribbon pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (UpdateRibbonPool is the callback), links it to
@@ -558,28 +583,11 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
  * the ranges at +0x48/+0x50 and +0x54/+0x5C), unpacks the six colors to
  * floats, clears two of the color slots and marks every particle unused.
  *
- * NonMatching: scheduling at the end: retail sets up `state` (li r0,5)
- * and the particle loop's pointer and counter before the zero stores, this
- * build after them. The cause is where code generation cuts the basic
- * block: this source reaches 100 raw instructions during the zero stores, so
- * the tail starts a new block. The mwcc-tools oracle compiled with other
- * cut limits matches retail byte for byte when the last UnpackColor4fK
- * starts the new block (limits 36-40, 60, 87-90) or when nothing is cut
- * (none, 120). So retail's source has 11 or 12 more raw instructions before
- * `packed5` (which starts at raw 88, the last call at 90), or about 13 fewer
- * through `state`, in code that optimizes to
- * the same output. Measured with the oracle: cut limits 84-90 are
- * identical to retail (a cut before `packed5`'s copy or before the last
- * call), 91-97 leave 43 differences, 98-105 this build's 19. Of block 4's
- * 106 raw instructions, 13 fold away (each unpack's two address `addi`s
- * and one repeated constant), so those are where retail's extra or missing
- * raw count can hide. Inline wrappers do not change the count (inlining
- * comes first; passing each GXColor by value to a helper gives the same
- * 106), a pointer local (`colors = params->colors`) adds one, and moving
- * the vertexArray/state stores earlier or reading the spreads from
- * `params` make it worse. The destinations show the layout: colors[k] goes
- * to color[(k % 3) * 2 + k / 3], three start/end pairs, of which the zero
- * stores clear pair 1.
+ * The colors are unpacked with UnpackColorHalvesK: its two extra address
+ * computations per color fold away, but code generation counts them, and
+ * that is what puts the block cut before the last color as retail has it,
+ * so `state` and the particle loop's pointer and counter are scheduled into
+ * the last unpack.
  */
 void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
     RibbonPool *pool;
@@ -612,15 +620,15 @@ void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
         packed0 = params->colors[0];
         scale = UnpackColor4f(pool->color[0], (u8 *) &packed0, g_colorByteScale);
         packed1 = params->colors[1];
-        UnpackColor4fK(pool->color[2], (u8 *) &packed1, scale);
+        UnpackColorHalvesK(pool->color[2], (u8 *) &packed1, scale);
         packed2 = params->colors[2];
-        UnpackColor4fK(pool->color[4], (u8 *) &packed2, scale);
+        UnpackColorHalvesK(pool->color[4], (u8 *) &packed2, scale);
         packed3 = params->colors[3];
-        UnpackColor4fK(pool->color[1], (u8 *) &packed3, scale);
+        UnpackColorHalvesK(pool->color[1], (u8 *) &packed3, scale);
         packed4 = params->colors[4];
-        UnpackColor4fK(pool->color[3], (u8 *) &packed4, scale);
+        UnpackColorHalvesK(pool->color[3], (u8 *) &packed4, scale);
         packed5 = params->colors[5];
-        UnpackColor4fK(pool->color[5], (u8 *) &packed5, scale);
+        UnpackColorHalvesK(pool->color[5], (u8 *) &packed5, scale);
         pool->color[3][2] = (pool->color[3][1] = (pool->color[3][0] = (pool->color[2][3] = (pool->color[2][2] = (pool->color[2][1] = (pool->color[2][0] = 0.0f))))));
         pool->color[3][3] = 0.0f;
         pool->vertexArray = params->unk40;
@@ -1201,9 +1209,9 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
             packedA = p->colorA;
             scale = UnpackColor4f(pool->colorStart, (u8 *) &packedA, g_colorByteScale);
             packedB = p->colorB;
-            UnpackColor4fK(pool->colorEnd, (u8 *) &packedB, scale);
+            UnpackColorHalvesK(pool->colorEnd, (u8 *) &packedB, scale);
             packedC = p->colorC;
-            UnpackColor4fK(pool->colorSpread, (u8 *) &packedC, scale);
+            UnpackColorHalvesK(pool->colorSpread, (u8 *) &packedC, scale);
             pool->vertexArray = p->unk38;
             pool->state = 6;
             particle = pool->particles;
