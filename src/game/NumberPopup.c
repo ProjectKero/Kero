@@ -265,9 +265,7 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *pop
         current = actor->scale.x;
         step = 5.0f * (1.2f - current);
         scale = step * dt + current;
-        actor->scale.z = scale;
-        actor->scale.y = scale;
-        actor->scale.x = scale;
+        SetPopupScale(actor, scale);
         popup->phase += dt;
         if (popup->phase >= 0.3f) {
             popup->state = 1;
@@ -284,9 +282,7 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *pop
         current = actor->scale.x;
         step = 5.0f * (0.8f - current);
         scale = step * dt + current;
-        actor->scale.z = scale;
-        actor->scale.y = scale;
-        actor->scale.x = scale;
+        SetPopupScale(actor, scale);
         popup->phase += dt;
         if (popup->phase >= 0.3f) {
             popup->state = 0;
