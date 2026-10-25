@@ -1312,6 +1312,23 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     }
 }
 
+/* The sudden-death layout: the result pairs and slot 8 as
+ * LayOutThrowResultPairs, slot 8 further down for field00B, pair `pair` coming
+ * in from `-x`, and pair 6 at the right edge. */
+static inline void LayOutSuddenDeathPairs(ThrowResultScreen *board, s32 pair, f32 x) {
+    LayOutThrowResultPairs(board);
+    board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
+    board->slots[8][4].target = 255.0f;
+    board->pairs[pair][0].target = -x;
+    board->pairs[pair][1].target = 207.0f;
+    board->pairs[pair][1].rate = 0.3f;
+    board->pairs[pair][0].rate = 0.3f;
+    board->pairs[6][0].target = 650.0f;
+    board->pairs[6][1].target = 298.0f;
+    board->pairs[6][1].rate = 0.2f;
+    board->pairs[6][0].rate = 0.2f;
+}
+
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
@@ -1543,17 +1560,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 PlayUISound(0x17B);
                 board->phase = i = 0;
                 e = board->slots[0];
-                LayOutThrowResultPairs(board);
-                board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
-                board->slots[8][4].target = 255.0f;
-                board->pairs[3][0].target = -400.0f;
-                board->pairs[3][1].target = 207.0f;
-                board->pairs[3][1].rate = 0.3f;
-                board->pairs[3][0].rate = 0.3f;
-                board->pairs[6][0].target = 650.0f;
-                board->pairs[6][1].target = 298.0f;
-                board->pairs[6][1].rate = 0.2f;
-                board->pairs[6][0].rate = 0.2f;
+                LayOutSuddenDeathPairs(board, 3, 400.0f);
                 for (; i < 5; i++) {
                     e[1].target = 460.0f;
                     e[2].target = 0.0f;
@@ -1713,17 +1720,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         if (mask & PAD_BUTTON_B) {
             PlayUISound(0x17B);
             board->phase = 0;
-            LayOutThrowResultPairs(board);
-            board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
-            board->slots[8][4].target = 255.0f;
-            board->pairs[4][0].target = -300.0f;
-            board->pairs[4][1].target = 207.0f;
-            board->pairs[4][1].rate = 0.3f;
-            board->pairs[4][0].rate = 0.3f;
-            board->pairs[6][0].target = 650.0f;
-            board->pairs[6][1].target = 298.0f;
-            board->pairs[6][1].rate = 0.2f;
-            board->pairs[6][0].rate = 0.2f;
+            LayOutSuddenDeathPairs(board, 4, 300.0f);
             board->slots[5][1].target = 400.0f;
             board->slots[5][2].target = 0.0f;
 
