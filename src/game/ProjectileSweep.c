@@ -1117,10 +1117,24 @@ s32 CollectSweepHits(MotionSweep *sweep) {
  * a gradient/HSV-style color sampler (params4 = {t, 1.0f, 1.0f, 0.0f} at
  * every call site here, only the first slot varies per vertex). */
 
+/* Sets the ribbon's alpha for this step and puts `pos` on the near edge, one eighth either side of
+ * the path point; the side direction follows the segment from the previous point. */
+static inline void StepAimRibbonEdge(u8 *finalColor, f32 alphaScale, f32 fadeFrac, s32 i, Vec *pos, Vec *cur, Vec *perp) {
+    finalColor[3] = (u8) (s32) (alphaScale * fadeFrac);
+
+    if (i > 1) {
+        SubVec(pos, cur - 1, cur);
+        CrossVec(&g_unitAxes[1], pos, perp);
+        NormalizeVec3(perp);
+    }
+
+    ScaleAddVec(pos, perp, -0.125f, cur);
+}
+
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 99.66% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * @note Match: 99.66% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * Draws the rainbow shot-aiming preview ribbon through the points of
  * `sweep->path`, called each frame by the three level-state updates while
@@ -1232,15 +1246,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
 #endif // clang-format on
                 }
                 *(u32 *) finalColor = *(u32 *) rgba;
-                finalColor[3] = (u8) (s32) (alphaScale * fadeFrac);
-
-                if (i > 1) {
-                    SubVec(&pos, cur - 1, cur);
-                    CrossVec(&g_unitAxes[1], &pos, &perp);
-                    NormalizeVec3(&perp);
-                }
-
-                ScaleAddVec(&pos, &perp, -0.125f, cur);
+                StepAimRibbonEdge(finalColor, alphaScale, fadeFrac, i, &pos, cur, &perp);
                 GXPosition3f32(pos.x, pos.y, pos.z);
                 GXColor4u8(finalColor[0], finalColor[1], finalColor[2], finalColor[3]);
                 ScaleAddVec(&pos, &perp, 0.125f, cur);
