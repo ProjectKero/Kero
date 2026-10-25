@@ -25,15 +25,26 @@ s32 GetCardWorkerResult(void) {
     return g_cardWorkerState.result;
 }
 
-/* Hands the worker its next job, `opcode` on `channel` with no first
- * argument and `arg2`: no result yet, and the card's transfer count so far. */
-static inline void SubmitCardWorkerJob(s32 channel, s32 opcode, s32 arg2) {
-    g_cardWorkerState.channel = channel;
-    g_cardWorkerState.opcode = opcode;
-    g_cardWorkerState.arg1 = 0;
-    g_cardWorkerState.arg2 = arg2;
-    g_cardWorkerState.result = -1;
-    g_cardWorkerState.xferred = GetCardXferred(channel);
+/* Queues the job unless the worker is busy: 0 when queued, else the
+ * busy worker's last result. */
+static inline s32 QueueCardWorkerJob(s32 channel, s32 opcode, s32 arg1, s32 arg2) {
+    s32 result;
+
+    OSLockMutex(&g_cardWorkerState.mutex);
+    if (g_cardWorkerState.channel != -1) {
+        result = g_cardWorkerState.result;
+    } else {
+        g_cardWorkerState.channel = channel;
+        g_cardWorkerState.opcode = opcode;
+        g_cardWorkerState.arg1 = arg1;
+        g_cardWorkerState.arg2 = arg2;
+        g_cardWorkerState.result = -1;
+        g_cardWorkerState.xferred = GetCardXferred(channel);
+        result = 0;
+        OSSignalCond(&g_cardWorkerState.cond);
+    }
+    OSUnlockMutex(&g_cardWorkerState.mutex);
+    return result;
 }
 
 /**
@@ -49,18 +60,7 @@ static inline void SubmitCardWorkerJob(s32 channel, s32 opcode, s32 arg2) {
  * CARD_WORKAREA_SIZE-class buffer embedded in the save-screen state.
  */
 s32 SubmitCardMountJob(s32 channel, void *workArea) {
-    s32 result;
-
-    OSLockMutex(&g_cardWorkerState.mutex);
-    if (g_cardWorkerState.channel != -1) {
-        result = g_cardWorkerState.result;
-    } else {
-        SubmitCardWorkerJob(channel, 1, (s32) workArea);
-        result = 0;
-        OSSignalCond(&g_cardWorkerState.cond);
-    }
-    OSUnlockMutex(&g_cardWorkerState.mutex);
-    return result;
+    return QueueCardWorkerJob(channel, 1, 0, (s32) workArea);
 }
 
 /**
@@ -72,16 +72,7 @@ s32 SubmitCardMountJob(s32 channel, void *workArea) {
  * game/CardWorkerThread.c's own opcode-2 case).
  */
 s32 SubmitCardUnmountJob(s32 channel) {
-    OSLockMutex(&g_cardWorkerState.mutex);
-    if (g_cardWorkerState.channel != -1) {
-        channel = g_cardWorkerState.result;
-    } else {
-        SubmitCardWorkerJob(channel, 2, 0);
-        channel = 0;
-        OSSignalCond(&g_cardWorkerState.cond);
-    }
-    OSUnlockMutex(&g_cardWorkerState.mutex);
-    return channel;
+    return QueueCardWorkerJob(channel, 2, 0, 0);
 }
 
 /**
@@ -125,16 +116,7 @@ s32 SubmitCardScanRecordsJob(s32 channel, void *data) {
  * (see game/CardWorkerThread.c's own opcode-3 case).
  */
 s32 SubmitCardFormatJob(s32 channel) {
-    OSLockMutex(&g_cardWorkerState.mutex);
-    if (g_cardWorkerState.channel != -1) {
-        channel = g_cardWorkerState.result;
-    } else {
-        SubmitCardWorkerJob(channel, 3, 0);
-        channel = 0;
-        OSSignalCond(&g_cardWorkerState.cond);
-    }
-    OSUnlockMutex(&g_cardWorkerState.mutex);
-    return channel;
+    return QueueCardWorkerJob(channel, 3, 0, 0);
 }
 
 /**
@@ -149,23 +131,7 @@ s32 SubmitCardFormatJob(s32 channel) {
  * own opcode-5 case).
  */
 s32 SubmitCardDeleteJob(s32 channel, s32 fileNo) {
-    s32 result;
-
-    OSLockMutex(&g_cardWorkerState.mutex);
-    if (g_cardWorkerState.channel != -1) {
-        result = g_cardWorkerState.result;
-    } else {
-        g_cardWorkerState.channel = channel;
-        g_cardWorkerState.opcode = 5;
-        g_cardWorkerState.arg1 = fileNo;
-        g_cardWorkerState.arg2 = 0;
-        g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = GetCardXferred(channel);
-        result = 0;
-        OSSignalCond(&g_cardWorkerState.cond);
-    }
-    OSUnlockMutex(&g_cardWorkerState.mutex);
-    return result;
+    return QueueCardWorkerJob(channel, 5, fileNo, 0);
 }
 
 /**
@@ -179,23 +145,7 @@ s32 SubmitCardDeleteJob(s32 channel, s32 fileNo) {
  * counterpart of SubmitCardReadByNameJob above.
  */
 s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
-    s32 result;
-
-    OSLockMutex(&g_cardWorkerState.mutex);
-    if (g_cardWorkerState.channel != -1) {
-        result = g_cardWorkerState.result;
-    } else {
-        g_cardWorkerState.channel = channel;
-        g_cardWorkerState.opcode = 6;
-        g_cardWorkerState.arg1 = fileNo;
-        g_cardWorkerState.arg2 = (s32) buffer;
-        g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = GetCardXferred(channel);
-        result = 0;
-        OSSignalCond(&g_cardWorkerState.cond);
-    }
-    OSUnlockMutex(&g_cardWorkerState.mutex);
-    return result;
+    return QueueCardWorkerJob(channel, 6, fileNo, (s32) buffer);
 }
 
 /**
@@ -208,23 +158,7 @@ s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
  * (see game/CardWorkerThread.c's own opcode-7 case).
  */
 s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, void *buffer) {
-    s32 result;
-
-    OSLockMutex(&g_cardWorkerState.mutex);
-    if (g_cardWorkerState.channel != -1) {
-        result = g_cardWorkerState.result;
-    } else {
-        g_cardWorkerState.channel = channel;
-        g_cardWorkerState.opcode = 7;
-        g_cardWorkerState.arg1 = (s32) fileStat;
-        g_cardWorkerState.arg2 = (s32) buffer;
-        g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = GetCardXferred(channel);
-        result = 0;
-        OSSignalCond(&g_cardWorkerState.cond);
-    }
-    OSUnlockMutex(&g_cardWorkerState.mutex);
-    return result;
+    return QueueCardWorkerJob(channel, 7, (s32) fileStat, (s32) buffer);
 }
 
 /* Real callees (game/CardFileRecordScan.c) that the worker thread's own
@@ -247,23 +181,7 @@ s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, void *buffer) {
  * write-by-name counterpart of that read.
  */
 s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, void *data) {
-    s32 result;
-
-    OSLockMutex(&g_cardWorkerState.mutex);
-    if (g_cardWorkerState.channel != -1) {
-        result = g_cardWorkerState.result;
-    } else {
-        g_cardWorkerState.channel = channel;
-        g_cardWorkerState.opcode = 8;
-        g_cardWorkerState.arg1 = (s32) fileStat;
-        g_cardWorkerState.arg2 = (s32) data;
-        g_cardWorkerState.result = -1;
-        g_cardWorkerState.xferred = GetCardXferred(channel);
-        result = 0;
-        OSSignalCond(&g_cardWorkerState.cond);
-    }
-    OSUnlockMutex(&g_cardWorkerState.mutex);
-    return result;
+    return QueueCardWorkerJob(channel, 8, (s32) fileStat, (s32) data);
 }
 
 OSThread g_cardWorkerThread;
@@ -496,16 +414,7 @@ s32 StartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority) {
  * 0.
  */
 s32 StopCardWorkerThread(s32 channel) {
-    OSLockMutex(&g_cardWorkerState.mutex);
-    if (g_cardWorkerState.channel != -1) {
-        channel = g_cardWorkerState.result;
-    } else {
-        SubmitCardWorkerJob(channel, 9, 0);
-        channel = 0;
-        OSSignalCond(&g_cardWorkerState.cond);
-    }
-    OSUnlockMutex(&g_cardWorkerState.mutex);
-    return channel;
+    return QueueCardWorkerJob(channel, 9, 0, 0);
 }
 
 /**
