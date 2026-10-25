@@ -371,7 +371,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
 /**
  * @note Address: 0x80040FEC
  * @note Size: 0x624
- * @note Match: 99.33% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Launches the arc as FindProjectileGroundHits does (heading tipped up by
  * `angle`, `speed`, gravity and the sideways acceleration), plus the extra
@@ -385,20 +385,15 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
  * between the step's ends that is level with the ground under its start
  * (LerpVec3 by the two heights above and below it).
  *
- * NonMatching: one copy. Retail copies `plane` into a register of its own
- * (`mr r25, r28`) before it tests sweep->path, passes that copy to
- * SegmentHitsPlane, and reads sweep->path afresh for each GetIndexedElement.
- * This keeps a copy of the path instead. With `d` and `path` declared at the
- * top between `plane` and `leaf`, every register matches retail's
- * (block-scoped, the leaf and the delta pointer swapped r24/r26). What is
- * known about retail's copy: a same-typed copy of `plane`, whatever its
- * position or qualifiers, is removed by the optimizer's first copy
- * propagation, which runs before loop depths are known; so is an inline
- * helper's parameter. Only a copy whose right side is not a bare variable
- * survives, e.g. a round trip through `u32`, and that one needs its
- * conversion temporary numbered before `world`, which no declaration gives.
- * `&world->cachedPlane` in the loop is not a common subexpression
- * (a register local plus a constant never is), so it is recomputed.
+ * Artificial: `planeBits` and `ground`. Retail copies `plane` into a
+ * register of its own (`mr r25, r28`) before it tests sweep->path and passes
+ * that copy to SegmentHitsPlane. A plain pointer copy cannot survive: the
+ * optimizer forwards any same-typed copy (pointer types all count as one),
+ * and a copy straight from `plane` is coloured into `plane`'s own register.
+ * An integer conversion is not forwarded, a conversion to a pointer is never
+ * hoisted, and copying through `planeBits` (coloured with `plane`) makes
+ * `ground` interfere with `plane`, which gives it r25. The round trip does
+ * nothing; no retail basis for it is known.
  */
 s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAccel) {
     Vec vel;
@@ -415,8 +410,9 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     AlignedMtx44 mtx;
     OctreeRoot *world;
     Plane *plane;
+    u32 planeBits;
     Vec *d;
-    IndexedElementArray *path;
+    Plane *ground;
     OctreeNode *leaf;
     s32 step;
     f32 zero;
@@ -462,6 +458,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 
     sweep->apexStep = -1;
     plane = &world->cachedPlane;
+    planeBits = (u32) plane; /* Artificial: see the doc comment */
     minFall = -40.0f;
     step = 0;
     sweep->touchedNodes = NULL;
@@ -488,21 +485,21 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
             if (!(FindClosestGroundPlane(world, leaf, &next, &floorHeight) && next.y <= floorHeight)) {
                 goto faces;
             }
+            ground = (Plane *) planeBits; /* Artificial: see the doc comment */
             if (sweep->path != NULL) {
                 s32 j;
                 s8 crossed = 0;
 
-                path = sweep->path;
                 d = &delta;
 
                 for (j = 0; j < step && j < 4; j++) {
-                    Vec *point = GetIndexedElement(path, step - j);
+                    Vec *point = GetIndexedElement(sweep->path, step - j);
 
                     if (point == NULL) {
                         break;
                     }
                     SubVec(d, &next, point);
-                    if (SegmentHitsPlane(plane, point, d, NULL)) {
+                    if (SegmentHitsPlane(ground, point, d, NULL)) {
                         crossed = 1;
                         break;
                     }
