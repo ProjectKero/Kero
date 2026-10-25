@@ -329,6 +329,14 @@ void ReleaseFly(Actor *fly) {
     sub->state = 0;
 }
 
+/* Sends corner `corner` of the face with texture coordinates (`u`, `v`). */
+static inline void SendFlyCorner(u16 *face, s32 corner, s16 u, s32 v) {
+    GXPosition1x16(face[corner]);
+    GXNormal1x16(face[corner]);
+    GXTexCoord1x16(u);
+    GXTexCoord1x16(v);
+}
+
 /**
  * @note Address: 0x8004D2A0
  * @note Size: 0x218
@@ -383,21 +391,9 @@ void DrawFlySprite(Actor *node, void *item) {
     GXSetArray(GX_VA_POS, vertices, sizeof(ShapeVertex));
     GXSetArray(GX_VA_NRM, &vertices->normal, sizeof(ShapeVertex));
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition1x16(face[2]);
-    GXNormal1x16(face[2]);
-    GXTexCoord1x16(left);
-    GXTexCoord1x16(top);
-    GXPosition1x16(face[3]);
-    GXNormal1x16(face[3]);
-    GXTexCoord1x16(right);
-    GXTexCoord1x16(top);
-    GXPosition1x16(face[4]);
-    GXNormal1x16(face[4]);
-    GXTexCoord1x16(right);
-    GXTexCoord1x16(bottom);
-    GXPosition1x16(face[5]);
-    GXNormal1x16(face[5]);
-    GXTexCoord1x16(left);
-    GXTexCoord1x16(bottom);
+    SendFlyCorner(face, 2, left, top);
+    SendFlyCorner(face, 3, right, top);
+    SendFlyCorner(face, 4, right, bottom);
+    SendFlyCorner(face, 5, left, bottom);
     GXEnd();
 }
