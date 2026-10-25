@@ -1186,7 +1186,8 @@ static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiu
     if (lenSq < kSegmentIntersectEpsilon) {
         distSq = LengthSqXZ(a->x, a->z);
     } else {
-        t = delta.x * a->x;
+        /* Artificial: the volatile read makes delta.x a reload, as retail's is. */
+        t = *(volatile f32 *) &delta.x * a->x;
         t = delta.z * a->z + t;
         t = -t;
         if (t <= kSegmentIntersectZero) {
@@ -1216,7 +1217,7 @@ static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 98.48% (fuzzy) 161 (objcmp) 161 (rawdiff)
+ * @note Match: 98.86% (fuzzy) 25 (objcmp) 25 (rawdiff) equivalent
  *
  * Whether the capsule node `node` touches the box with the eight world-space
  * corners `corners`. The corners are moved into the node's frame; the box
@@ -1225,9 +1226,11 @@ static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
  * the axis passes through one of its 6 faces (g_boxFaceTriangles) between
  * the bottom and top.
  *
- * NonMatching: the edge projection keeps delta.x in a register where retail
- * reloads it (one instruction), and the floating-point registers are
- * numbered differently. delta lives on the stack (SubVecXZ's asm stores it,
+ * The edge projection reads delta.x through a volatile pointer (Artificial):
+ * retail reloads it there, and nothing else found does that alone.
+ *
+ * Equivalent: the floating-point registers are numbered differently.
+ * delta lives on the stack (SubVecXZ's asm stores it,
  * ComputeXZInverseDistance takes its address). delta.x, at offset 0, is read
  * as the variable itself: MWCC substitutes that read for LengthSqXZ's x and
  * CSE reuses it in `t`. delta.z is a load through an address held in
