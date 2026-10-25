@@ -739,7 +739,7 @@ static inline u8 GetOrderedPad(VsSetupWizard *wizard, int index) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 99.87% (fuzzy) 45 (objcmp) 45 (rawdiff) equivalent
+ * @note Match: 99.90% (fuzzy) 35 (objcmp) 35 (rawdiff) equivalent
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `catchUpFrames` catch-up ticks of the phase machine (`phase`: the
@@ -794,9 +794,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     u8 exitReasonValue;
     VsWizardIcon *pickIcon;
     VsWizardIcon *gridIcon;
-    VsWizardIcon *lastPickIcon;
-    int nextActive;
     int foundPlayer;
+    int nextActive;
+    VsWizardIcon *lastPickIcon;
 
     for (rowIndex = 0; rowIndex < catchUpFrames; rowIndex++) {
         PollPads(wizard->pads, rowIndex);
