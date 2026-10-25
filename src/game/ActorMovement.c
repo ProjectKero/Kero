@@ -2917,7 +2917,7 @@ static inline s32 LaunchSwingSweep(Actor *actor, RenderSlotExtraData *obj, f32 r
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.77% (fuzzy) 49 (objcmp) 49 (rawdiff)
+ * @note Match: 100%
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -2937,14 +2937,16 @@ static inline s32 LaunchSwingSweep(Actor *actor, RenderSlotExtraData *obj, f32 r
  * node that is neither stepped onto nor a wall still lets the actor follow
  * the ground, as when nothing is hit; only a stopped pose skips that.
  *
- * NonMatching: the stack frame matches retail (the spark comes from
- * SparkUnderShapeMidpoint, as in the two swing siblings) and every GPR
- * matches (the launch's sweep pointer is LaunchSwingSweep's local, numbered
- * after the temporaries as retail colours it); the saved floating-point
- * registers are numbered differently: dt and the three ground heights.
+ * The three ground checks share one `candidate` height and the half
+ * component goes through `along`, declared before it: that is how retail
+ * numbers dt, the ground height and the saved floating-point registers.
+ * The spark comes from SparkUnderShapeMidpoint, as in the two swing
+ * siblings, and the launch's sweep pointer is LaunchSwingSweep's local.
  */
 void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Vec pos;
+    f32 along;
+    f32 candidate;
 
     if (obj->flags & 0x800) {
         obj->flags &= ~0x828;
@@ -3014,8 +3016,6 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
         }
 
         if (!(obj->flags & 8)) {
-            f32 candidate;
-
             if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y > candidate) {
                 obj->flags |= 8;
             }
@@ -3035,14 +3035,10 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
         actor->pos = pos;
 
         if (!(obj->flags & 8)) {
-            f32 candidate;
-
             if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y > candidate) {
                 obj->flags |= 8;
             }
         } else {
-            f32 candidate;
-
             if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y < candidate) {
                 CommitSwingHitReaction(actor, obj, dt);
                 return;
@@ -3066,7 +3062,8 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
                     return;
                 } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) obj->markerSfx < 0) {
                     /* keep half the stored velocity's component along the facing */
-                    ScaleVec(&obj->moveVelocity, &actor->rot[2], DotVec(&actor->rot[2], &obj->velocity) / 2.0f);
+                    along = DotVec(&actor->rot[2], &obj->velocity) / 2.0f;
+                    ScaleVec(&obj->moveVelocity, &actor->rot[2], along);
                     ClearMoveInput(obj);
                     SetMovementPose(actor, hi == 0x300 ? 0x1A : hi == 0x700 ? 0x1D : hi == 0x400 ? 0x1C : 0x19);
                     return;
