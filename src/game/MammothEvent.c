@@ -101,10 +101,39 @@ static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target)
     return FALSE;
 }
 
+/* Puts the mammoth in its state 9 and points the player's launch direction along the ground
+ * from the owner to the player (unchanged when they coincide). */
+static inline void AimMammothLaunch(MammothEventExtraData *sub, Actor *target, Actor *owner, MotionSweep *ctx) {
+    f32 dz;
+    f32 dx;
+    f32 distSq;
+
+    sub->state = 9;
+    dx = target->pos.x - owner->pos.x;
+    dz = target->pos.z - owner->pos.z;
+    distSq = dx * dx + dz * dz;
+    if (distSq != 0.0f) {
+        f32 inv = FastInvSqrt(distSq);
+
+        ctx->anchor.x = dx * inv;
+        ctx->anchor.y = 0.0f;
+        ctx->anchor.z = dz * inv;
+    }
+}
+
+/* Aims the player away from the owner and launches it. */
+static inline void LaunchPlayerFromMammoth(Actor *target, MammothEventExtraData *sub, Actor *owner) {
+    RenderSlotExtraData *targetExtra = target->extraData;
+    MotionSweep *ctx = targetExtra->sweep;
+
+    AimMammothLaunch(sub, target, owner, ctx);
+    ResetWalkerForLaunch(target, 0, 4.5f, -1.3f);
+}
+
 /**
  * @note Address: 0x8004DB6C
  * @note Size: 0x5F0
- * @note Match: 99.43% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * A real 2-argument `(a, self)` state machine, dispatched on `actor`'s
  * own `extraData->0x1c` state byte (0-9). No-ops entirely if `extraData->0x1d`
@@ -261,24 +290,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
         case 8: {
             Actor *owner = sub->source;
             Actor *target = g_levelData->player;
-            RenderSlotExtraData *targetExtra = target->extraData;
-            MotionSweep *ctx = targetExtra->sweep;
-            f32 distSq;
-            f32 dz;
-            f32 dx;
-
-            sub->state = 9;
-            dx = target->pos.x - owner->pos.x;
-            dz = target->pos.z - owner->pos.z;
-            distSq = dx * dx + dz * dz;
-            if (distSq != 0.0f) {
-                f32 inv = FastInvSqrt(distSq);
-
-                ctx->anchor.x = dx * inv;
-                ctx->anchor.y = 0.0f;
-                ctx->anchor.z = dz * inv;
-            }
-            ResetWalkerForLaunch(target, 0, 4.5f, -1.3f);
+            LaunchPlayerFromMammoth(target, sub, owner);
             sub->recoverTime = 0.0f;
             owner->flags &= ~ACTOR_FLAG_SOLID;
             sub->holdPlayer = 0;
