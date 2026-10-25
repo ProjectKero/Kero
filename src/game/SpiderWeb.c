@@ -235,6 +235,13 @@ void TickSpiderWeb(void *scene, Actor *actor) {
     }
 }
 
+/* Marks side `side` hit, with its event and sound `sfx`. */
+static inline void HitSpiderWebSide(SpiderwebExtraData *targetExtra, s32 side, Actor *target, s32 sfx) {
+    targetExtra->sides |= side;
+    StartActorEvent(target, side);
+    PlaySfxAtPositionB(sfx, &target->pos, 20.0f);
+}
+
 /**
  * @note Address: 0x80052F14
  * @note Size: 0x1C4
@@ -284,13 +291,9 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
             dx += dz * dz;
 
             if (dx < half * half) {
-                targetExtra->sides |= 1;
-                StartActorEvent(target, 1);
-                PlaySfxAtPositionB(0x105, &target->pos, 20.0f);
+                HitSpiderWebSide(targetExtra, 1, target, 0x105);
             } else {
-                targetExtra->sides |= 2;
-                StartActorEvent(target, 2);
-                PlaySfxAtPositionB(0x106, &target->pos, 20.0f);
+                HitSpiderWebSide(targetExtra, 2, target, 0x106);
             }
 
             target->shapeIndex = g_ringTargetShapeIndex;
