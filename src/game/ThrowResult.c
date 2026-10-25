@@ -1099,10 +1099,22 @@ static inline void BeginMarkerBoardQuads(void) {
     FlushChannelState();
 }
 
+/* Binds the frog's marker texture and returns the board's y. */
+static inline s32 BindFrogMarkerTexture(ThrowResultScreen *screen, s32 frogKind) {
+    s32 y;
+    TextureCacheEntry *texSlot;
+
+    y = screen->pairs[4][1].current;
+    texSlot = &g_levelData->textures[frogKind + 0xC];
+    EnableBlendingA();
+    BindTexture(texSlot->boundIndex);
+    return y;
+}
+
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 99.64% (fuzzy) 44 (objcmp) 44 (rawdiff) equivalent
+ * @note Match: 99.64% (fuzzy) 41 (objcmp) 41 (rawdiff) equivalent
  *
  * The throw-result board, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateSuddenDeathThrowResult takes
@@ -1233,15 +1245,11 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
                 if (frogKind != 0) {
                     s32 x;
                     s32 y;
-                    TextureCacheEntry *texSlot;
 
                     EnableBlendingA();
                     BindTexture(level->textures[2].boundIndex);
                     x = (s32) screen->pairs[4][0].current + (i - 4) * 0x43;
-                    y = screen->pairs[4][1].current;
-                    texSlot = &g_levelData->textures[frogKind + 0xC];
-                    EnableBlendingA();
-                    BindTexture(texSlot->boundIndex);
+                    y = BindFrogMarkerTexture(screen, frogKind);
                     SetTexturedQuadState(1);
                     DrawQuadAtCorners(&g_throwResultCornerRectA, 1, x - 0x31, y + 9, x + 7, y + 0x41);
                 }
