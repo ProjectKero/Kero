@@ -637,6 +637,23 @@ void OpenThrowResultFrogList(ThrowResultScreen *screen) {
     }
 }
 
+/* Sends the three result pairs and slot 8 to their places on the screen. */
+static inline void LayOutThrowResultPairs(ThrowResultScreen *screen) {
+    screen->pairs[0][0].target = 206.0f;
+    screen->pairs[0][1].target = 125.0f;
+    screen->pairs[0][1].rate = 0.1f;
+    screen->pairs[0][0].rate = 0.1f;
+    screen->pairs[1][0].target = 244.0f;
+    screen->pairs[1][1].target = 223.0f;
+    screen->pairs[1][1].rate = 0.3f;
+    screen->pairs[1][0].rate = 0.3f;
+    screen->pairs[2][0].target = 244.0f;
+    screen->pairs[2][1].target = 276.0f;
+    screen->pairs[2][1].rate = 0.2f;
+    screen->pairs[2][0].rate = 0.2f;
+    screen->slots[8][0].target = 371.0f;
+}
+
 /**
  * @note Address: 0x8006CCF0
  * @note Size: 0x144
@@ -667,19 +684,7 @@ void StartThrowResultScreen(ThrowResultScreen *screen) {
         OpenThrowResultItemList(screen);
     } else {
         screen->phase = 0;
-        screen->pairs[0][0].target = 206.0f;
-        screen->pairs[0][1].target = 125.0f;
-        screen->pairs[0][1].rate = 0.1f;
-        screen->pairs[0][0].rate = 0.1f;
-        screen->pairs[1][0].target = 244.0f;
-        screen->pairs[1][1].target = 223.0f;
-        screen->pairs[1][1].rate = 0.3f;
-        screen->pairs[1][0].rate = 0.3f;
-        screen->pairs[2][0].target = 244.0f;
-        screen->pairs[2][1].target = 276.0f;
-        screen->pairs[2][1].rate = 0.2f;
-        screen->pairs[2][0].rate = 0.2f;
-        screen->slots[8][0].target = 371.0f;
+        LayOutThrowResultPairs(screen);
         screen->slots[8][1].target = 271.0f + screen->field00B * 0x35;
         screen->slots[8][4].target = 255.0f;
     }
@@ -1119,6 +1124,22 @@ void DrawAlphaBlendedOffsetQuad(void *screen, f32 *board, f32 boardW, f32 boardH
     }
 }
 
+/* The marker board's draw state: colour from the vertices on both channels,
+ * one texture coordinate set, source-alpha blending. */
+static inline void BeginMarkerBoardQuads(void) {
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetTevOrder(0, 0xFF, 0xFF, 4);
+    SetTexCoordGenCount(0);
+    DisableTexCoordGen(0, 1, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    FlushChannelState();
+}
+
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
@@ -1162,17 +1183,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
-    SetTexCoordGenCount(0);
-    DisableTexCoordGen(0, 1, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
-    SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    FlushChannelState();
+    BeginMarkerBoardQuads();
     SetTexturedBlendState();
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
@@ -1198,17 +1209,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
         EnableBlendingA();
         BindTexture(slot4->boundIndex);
     }
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
-    SetTexCoordGenCount(0);
-    DisableTexCoordGen(0, 1, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
-    SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    FlushChannelState();
+    BeginMarkerBoardQuads();
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
@@ -1229,17 +1230,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
         EnableBlendingA();
         BindTexture(slot3->boundIndex);
     }
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
-    SetTexCoordGenCount(0);
-    DisableTexCoordGen(0, 1, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
-    SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    FlushChannelState();
+    BeginMarkerBoardQuads();
 
     for (i = 0; i < 8; i++) {
         ThrowMarkerDrawFn f = g_throwMarkerDraws[i].drawForeground;
@@ -1275,17 +1266,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     {
         LevelData *level = g_levelData;
 
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
-        SetTevOrder(0, 0xFF, 0xFF, 4);
-        SetTexCoordGenCount(0);
-        DisableTexCoordGen(0, 1, 4, 0x3C);
-        SetTevOrder(0, 0, 0, 4);
-        SetTexCoordGenCount(1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        FlushChannelState();
+        BeginMarkerBoardQuads();
 
         /* The active player's frogs, each over a frame. */
         {
@@ -1358,17 +1339,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     entry = GetResourceSlot(3);
     EnableBlendingA();
     BindTexture(entry->boundIndex);
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
-    SetTexCoordGenCount(0);
-    DisableTexCoordGen(0, 1, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
-    SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    FlushChannelState();
+    BeginMarkerBoardQuads();
     SetTexturedQuadState(1);
 
     {
@@ -1615,19 +1586,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 PlayUISound(0x17B);
                 board->phase = i = 0;
                 e = board->slots[0];
-                board->pairs[0][0].target = 206.0f;
-                board->pairs[0][1].target = 125.0f;
-                board->pairs[0][1].rate = 0.1f;
-                board->pairs[0][0].rate = 0.1f;
-                board->pairs[1][0].target = 244.0f;
-                board->pairs[1][1].target = 223.0f;
-                board->pairs[1][1].rate = 0.3f;
-                board->pairs[1][0].rate = 0.3f;
-                board->pairs[2][0].target = 244.0f;
-                board->pairs[2][1].target = 276.0f;
-                board->pairs[2][1].rate = 0.2f;
-                board->pairs[2][0].rate = 0.2f;
-                board->slots[8][0].target = 371.0f;
+                LayOutThrowResultPairs(board);
                 board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
                 board->slots[8][4].target = 255.0f;
                 board->pairs[3][0].target = -400.0f;
@@ -1797,19 +1756,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         if (mask & PAD_BUTTON_B) {
             PlayUISound(0x17B);
             board->phase = 0;
-            board->pairs[0][0].target = 206.0f;
-            board->pairs[0][1].target = 125.0f;
-            board->pairs[0][1].rate = 0.1f;
-            board->pairs[0][0].rate = 0.1f;
-            board->pairs[1][0].target = 244.0f;
-            board->pairs[1][1].target = 223.0f;
-            board->pairs[1][1].rate = 0.3f;
-            board->pairs[1][0].rate = 0.3f;
-            board->pairs[2][0].target = 244.0f;
-            board->pairs[2][1].target = 276.0f;
-            board->pairs[2][1].rate = 0.2f;
-            board->pairs[2][0].rate = 0.2f;
-            board->slots[8][0].target = 371.0f;
+            LayOutThrowResultPairs(board);
             board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
             board->slots[8][4].target = 255.0f;
             board->pairs[4][0].target = -300.0f;
