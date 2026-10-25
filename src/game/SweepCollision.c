@@ -1195,10 +1195,8 @@ static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiu
             distSq = LengthSqXZ(b->x, b->z);
         } else {
             f32 inverseLength = ComputeXZInverseDistance(&delta.x);
-            f32 cross;
+            f32 cross = -delta.z * a->x + delta.x * a->z;
 
-            cross = delta.x * a->z;
-            cross = -delta.z * a->x + cross;
             distSq = cross * inverseLength;
             distSq = distSq * distSq;
         }
@@ -1211,15 +1209,14 @@ static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiu
 static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
     f32 dx = b->x - a->x;
     f32 dz = b->z - a->z;
-    f32 side = -a->z * dx;
 
-    return a->x * dz + side;
+    return a->x * dz + -a->z * dx;
 }
 
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 97.47% (fuzzy) 161 (objcmp) 161 (rawdiff)
+ * @note Match: 98.48% (fuzzy) 161 (objcmp) 161 (rawdiff)
  *
  * Whether the capsule node `node` touches the box with the eight world-space
  * corners `corners`. The corners are moved into the node's frame; the box
@@ -1238,7 +1235,8 @@ static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
  * before `t` reloads both; `delta.x = delta.x;` reloads only x but leaves a
  * store. Tried without effect: LengthSqXZ bodies (in place, `return` forms,
  * swapped or extra parameters), the length written out or through pointer
- * helpers (loses the fmadds), projection operand/term orders and helpers
+ * helpers (loses the fmadds; a `Vec *` LengthSqXZ for the a/b distances
+ * renumbers better but loses it too), projection operand/term orders and helpers
  * taking &delta, every order of the four locals, the assignment inside the
  * condition, and restructured branches.
  */
