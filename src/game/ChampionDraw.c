@@ -1335,6 +1335,24 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
 
 static void DrawChampionBlink(LevelData *level);
 
+/* Turns on blending by source alpha (source alpha, one minus source alpha). */
+static inline void EnableAlphaBlend(void) {
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+}
+
+/* Binds HUD texture `texture` for alpha-tested quads of positions and
+ * texture coordinates. */
+static inline void BeginHudQuads(LevelData *level, s32 texture) {
+    BindLevelTexture(level, texture);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+    ClearVtxDesc(GX_VTXFMT0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    FlushChannelState();
+}
+
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
@@ -1394,12 +1412,7 @@ void DrawChampionOverlay(LevelData *level) {
         }
 
         if ((level->flags & 0x80000000) && slide > 0.0f) {
-            BindLevelTexture(level, 0);
-            SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-            ClearVtxDesc(GX_VTXFMT0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-            FlushChannelState();
+            BeginHudQuads(level, 0);
             DrawSlidingRect(g_shotMeterRects, 0, slide);
             if (level->shot.power > 0.0f) {
                 rect = g_shotMeterRects[1];
@@ -1442,12 +1455,7 @@ void DrawChampionOverlay(LevelData *level) {
                 DrawSlidingRect(g_hudRects, 18, slide);
             }
         } else {
-            BindLevelTexture(level, 1);
-            SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-            ClearVtxDesc(GX_VTXFMT0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-            FlushChannelState();
+            BeginHudQuads(level, 1);
         }
 
         /* The target distance: its label, unit and point, then the digits,
@@ -1516,9 +1524,7 @@ void DrawChampionOverlay(LevelData *level) {
         }
 
         SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+        EnableAlphaBlend();
         FlushChannelState();
         if (g_gameStateIndex != GAME_STATE_STROKE_PLAY) {
             DrawFloatUvRectQuad(&g_hudRects[13], 1.0f);
@@ -1540,9 +1546,7 @@ void DrawChampionOverlay(LevelData *level) {
         }
 
         BindLevelTexture(level, 2);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+        EnableAlphaBlend();
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         FlushChannelState();
         if (level->playerCount == 2) {
@@ -1579,9 +1583,7 @@ void DrawChampionOverlay(LevelData *level) {
             u8 cell;
 
             BindLevelTexture(level, GetModelKind(level->playerStates[level->activePlayer].frog) + 13);
-            SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-            SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-            SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+            EnableAlphaBlend();
             ClearVtxDesc(GX_VTXFMT0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -1739,9 +1741,7 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     color = (u8) (s32) (255.0f * fade) | 0xFFFFFF00;
 
     BindTexture(ctx->textures[2].boundIndex);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    EnableAlphaBlend();
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
@@ -1896,9 +1896,7 @@ static void DrawChampionBlink(LevelData *level) {
     s32 blink = (2.0f * g_scene->elapsedTime);
 
     BindLevelTexture(level, 11);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    EnableAlphaBlend();
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
     ClearVtxDesc(GX_VTXFMT0);
