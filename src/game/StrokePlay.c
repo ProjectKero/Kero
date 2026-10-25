@@ -651,6 +651,14 @@ void ExitLevelStateStrokePlay(void) {
     g_levelData = NULL;
 }
 
+/* Sets the level's fade colour to (`r`, `g`, 0), opaque. */
+static inline void SetLevelFadeColor(LevelData *level, f32 r, f32 g) {
+    level->fadeColor[0] = r;
+    level->fadeColor[1] = g;
+    level->fadeColor[2] = 0.0f;
+    level->fadeColor[3] = 1.0f;
+}
+
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
@@ -876,15 +884,9 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             }
 
             if (level->flags & 2) {
-                level->fadeColor[0] = 1.0f;
-                level->fadeColor[1] = 0.0f;
-                level->fadeColor[2] = 0.0f;
-                level->fadeColor[3] = 1.0f;
+                SetLevelFadeColor(level, 1.0f, 0.0f);
             } else {
-                level->fadeColor[0] = 0.0f;
-                level->fadeColor[1] = 1.0f;
-                level->fadeColor[2] = 0.0f;
-                level->fadeColor[3] = 1.0f;
+                SetLevelFadeColor(level, 0.0f, 1.0f);
             }
         } else {
             if (level->fadeTime > 0.0f) {
