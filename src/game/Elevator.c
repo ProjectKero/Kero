@@ -104,6 +104,13 @@ void AppendElevatorWaypoint(Actor *actor, Vec *pos) {
     extra->waypoints[index] = *pos;
 }
 
+/* Moves on to state `next` with event `event`, the timer restarted. */
+static inline void StartElevatorStep(Actor *actor, s32 event, ElevatorExtraData *extra, s32 next) {
+    StartActorEvent(actor, event);
+    extra->timer = 0.0f;
+    extra->state = next;
+}
+
 /**
  * @note Address: 0x8008EEF4
  * @note Size: 0x444
@@ -187,15 +194,11 @@ void TickElevator(Scene *scene, Actor *actor) {
             RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
             ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
             extra->held = NULL;
-            StartActorEvent(actor, 2);
-            extra->timer = 0.0f;
-            extra->state = 5;
+            StartElevatorStep(actor, 2, extra, 5);
         }
         break;
     case 5:
-        StartActorEvent(actor, 3);
-        extra->timer = 0.0f;
-        extra->state = 6;
+        StartElevatorStep(actor, 3, extra, 6);
         break;
     case 6:
         if (g_levelData->player == NULL) {
