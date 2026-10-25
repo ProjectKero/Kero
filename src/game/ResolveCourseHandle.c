@@ -28,7 +28,7 @@ static inline u8 *BlobOffset(u8 *base, u32 offset) {
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 98.24% (fuzzy) 65 (objcmp) 65 (rawdiff) equivalent
+ * @note Match: 98.40% (fuzzy) 63 (objcmp) 63 (rawdiff) equivalent
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
@@ -58,6 +58,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     void *raw;
     u32 bindingIndexBias;
     u32 indexBias;
+    ShapeRecord *shape;
     /* Kept live in a register across the whole function (same as retail's
      * own r31) - referencing the global directly at every use site instead
      * would make MWCC recompute the `lis/addi g_resolvedCourseHandle@ha/@l`
@@ -109,7 +110,6 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u8 *shapeBlob = (u8 *) Z_Malloc(size);
         s32 j;
         u32 *offsetTable = (u32 *) shapeBlob;
-        ShapeRecord *shape;
 
         memcpy(shapeBlob, shapeBlobRaw, size);
 
