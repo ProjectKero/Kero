@@ -1582,10 +1582,16 @@ finish_hit_reaction:
         ReleaseFly(cachedHit);
     }
 }
+/* Puts the actor on the trajectory's point and stands it upright. */
+static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
+    actor->pos = *trajectoryPos;
+    StandUpright(actor);
+}
+
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 99.49% (fuzzy) 61 (objcmp) 61 (rawdiff) equivalent
+ * @note Match: 99.49% (fuzzy) 53 (objcmp) 53 (rawdiff) equivalent
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1621,8 +1627,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
     trajectoryPos = *node;
 
     if (atEnd) {
-        actor->pos = trajectoryPos;
-        StandUpright(actor);
+        SnapActorToTrajectory(actor, &trajectoryPos);
         SetMovementPose(actor, 0xF);
         return;
     }
