@@ -9,6 +9,20 @@
 #include "game/SongBank.h"
 #include "game/LoadDvdAssetEntry.h"
 
+/* Makes the requested channel the active one and takes it, phase 1. */
+static inline void StartRequestedAmbientChannel(AmbientSoundChannelState *state) {
+    state->activeChannelPlus1 = state->requestedChannelPlus1;
+    AcquireSoundChannel(state->requestedChannelPlus1 - 1);
+    state->phase = 1;
+}
+
+/* Fades the active channel out over a second, phase 2. */
+static inline void FadeOutAmbientChannel(AmbientSoundChannelState *state) {
+    SetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 1000);
+    g_ambientSoundFadeTimer = 0x1E;
+    state->phase = 2;
+}
+
 /**
  * @note Address: 0x800CBC44
  * @note Size: 0xF4
@@ -34,16 +48,12 @@ void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
     switch (state->phase) {
     case 0:
         if (state->requestedChannelPlus1 != 0) {
-            state->activeChannelPlus1 = state->requestedChannelPlus1;
-            AcquireSoundChannel(state->requestedChannelPlus1 - 1);
-            state->phase = 1;
+            StartRequestedAmbientChannel(state);
         }
         break;
     case 1:
         if (state->activeChannelPlus1 != state->requestedChannelPlus1) {
-            SetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 1000);
-            g_ambientSoundFadeTimer = 0x1E;
-            state->phase = 2;
+            FadeOutAmbientChannel(state);
         }
         break;
     case 2:
@@ -169,16 +179,12 @@ void UpdateAmbientSoundChannel(void) {
     switch (state->phase) {
     case 0:
         if (state->requestedChannelPlus1 != 0) {
-            state->activeChannelPlus1 = state->requestedChannelPlus1;
-            AcquireSoundChannel(state->requestedChannelPlus1 - 1);
-            state->phase = 1;
+            StartRequestedAmbientChannel(state);
         }
         break;
     case 1:
         if (state->activeChannelPlus1 != state->requestedChannelPlus1) {
-            SetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 1000);
-            g_ambientSoundFadeTimer = 0x1E;
-            state->phase = 2;
+            FadeOutAmbientChannel(state);
         }
         break;
     case 2:
