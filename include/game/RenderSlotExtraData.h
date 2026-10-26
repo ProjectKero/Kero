@@ -56,7 +56,7 @@ typedef struct RenderSlotExtraData {
     };
     u8 pad7F[1];
     f32 modelScale;  /* 0x80: the spawning model table row's scale */
-    f32 verticalOffset; /* 0x84: a scripted sway (UpdateMotionNode kind 4) sets it */
+    f32 verticalOffset; /* 0x84: a scripted sway (UpdateAnimationNode kind 4) sets it */
     Vec prevRootPos; /* 0x88: rootPos when the animation last changed */
     Vec rootPos;     /* 0x94: the skeleton root's translation when last sampled */
     Vec rootDelta;   /* 0xA0: how far the root moved this frame (scaled by the node) */

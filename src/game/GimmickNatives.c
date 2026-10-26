@@ -4,7 +4,7 @@
 #include <string.h>
 
 #include "game/KeroVM.h"
-#include "game/MotionNodeOps.h"
+#include "game/AnimationNodeOps.h"
 #include "game/Fly.h"
 #include "game/PickedActors.h"
 #include "game/GimmickNatives.h"
@@ -104,7 +104,7 @@
 #include "game/ReleasePoolNodeTree.h"
 #include "game/ShapeEffect.h"
 #include "game/NumberPopup.h"
-#include "game/SpinMotion.h"
+#include "game/SpinAnimation.h"
 #include "game/PicwickScreen.h"
 #include "game/StickWiggle.h"
 #include "game/SetTimingCountdownStep.h"
@@ -2850,10 +2850,10 @@ void OpReleaseActorPoolNode(KeroFiber *unused, void *ctx) {
  * Not byte-identical: retail loads the float argument before the others
  * (scheduling).
  */
-void OpAppendMotionFrame(KeroFiber *record, void *stack) {
+void OpAppendAnimationFrame(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    AppendMotionFrame((void *) argStack[-4], ((Actor *) argStack[-3])->shapeIndex, *(f32 *) &argStack[-2], argStack[-1]);
+    AppendAnimationFrame((void *) argStack[-4], ((Actor *) argStack[-3])->shapeIndex, *(f32 *) &argStack[-2], argStack[-1]);
 }
 
 /**
@@ -2861,12 +2861,12 @@ void OpAppendMotionFrame(KeroFiber *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Calls SetMotionFramesRepeats with the stack[-2] actor and
+ * Calls SetAnimationFramesRepeats with the stack[-2] actor and
  * stack[-1].
  */
-void OpSetMotionFramesRepeats(KeroFiber *dest, void *stackRaw) {
+void OpSetAnimationFramesRepeats(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetMotionFramesRepeats((Actor *) stack[-2], stack[-1]);
+    SetAnimationFramesRepeats((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -2874,11 +2874,11 @@ void OpSetMotionFramesRepeats(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Returns AllocMotionFrames(stack[-1]).
+ * Returns AllocAnimationFrames(stack[-1]).
  */
-void OpAllocMotionFrames(KeroFiber *dest, void *stackRaw) {
+void OpAllocAnimationFrames(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) AllocMotionFrames((Actor *) stack[-1]);
+    dest->result = (s32) AllocAnimationFrames((Actor *) stack[-1]);
 }
 
 /**
@@ -3653,11 +3653,11 @@ void OpHitSnake(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Attaches a kind stack[-1] spinner controller actor to actor stack[-2]
- * (AttachMatrixSpinMotion); the result is the controller.
+ * (AttachMatrixSpinAnimation); the result is the controller.
  */
-void OpAttachMatrixSpinMotion(KeroFiber *dest, void *stackRaw) {
+void OpAttachMatrixSpinAnimation(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) AttachMatrixSpinMotion((Actor *) stack[-2], stack[-1]);
+    dest->result = (s32) AttachMatrixSpinAnimation((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -4602,7 +4602,7 @@ void RequestVsSetupTransition(KeroFiber *record, void *stack) {
  * @note Size: 0x40
  * @note Match: 100%
  *
- * Spawns a motion node kind-0x1D actor under stack[-4] at (stack[-3],
+ * Spawns an animation node kind-0x1D actor under stack[-4] at (stack[-3],
  * stack[-2], stack[-1]) (SpawnPositionedEmitter); the result is the new
  * actor.
  */
@@ -4618,10 +4618,10 @@ void OpSpawnPositionedEmitter(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Sets actor stack[-1]'s motion state status to 1
- * (SetFollowMotionWaiting).
+ * (SetFollowAnimationWaiting).
  */
-void OpSetFollowMotionWaiting(KeroFiber *unused, void *ctx) {
-    SetFollowMotionWaiting((void *) *(s32 *) ((u8 *) ctx - 4));
+void OpSetFollowAnimationWaiting(KeroFiber *unused, void *ctx) {
+    SetFollowAnimationWaiting((void *) *(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

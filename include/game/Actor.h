@@ -83,7 +83,7 @@ enum ActorType {
                                      * DrawCourseMesh, collision via the Octree find/push probes; the
                                      * other merged statics keep type 3 and are freed, their geometry
                                      * living on in the mesh. Released via FreeOctreeRoot */
-    ACTOR_TYPE_MOTION = 8,          /* a motion node (MotionNodeState) */
+    ACTOR_TYPE_ANIMATION = 8,          /* an animation node (AnimationNodeState) */
     ACTOR_TYPE_COLLISION_STOP = 9,  /* tree traversal does not descend below it */
     ACTOR_TYPE_CALLBACK_DRAW = 10,  /* drawn through a callback (DrawNumberPopup) */
     ACTOR_TYPE_BAKED = 11,          /* a coded node converted by RecomputePoolBounds (TABLE_ENTRY flag + box/quad shape): no longer drawn, event/steppable flags cleared */
@@ -99,7 +99,7 @@ typedef struct Actor {
     u32 flags;                /* 0x10 - flag bits, see ACTOR_FLAG_*; low 2 bits identify shape-kind (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) */
     u16 shapeIndex;           /* 0x14 - the actor's scene shape-table index (g_scene->shapeTable,
                                * 8-byte entries): its model for render-slot actors, and the id
-                               * GetSceneTextureId, AppendTextureKeyframe and AppendMotionFrame
+                               * GetSceneTextureId, AppendTextureKeyframe and AppendAnimationFrame
                                * take. Marker actors keep a marker kind here instead (InitSpinSwitch,
                                * g_motionTrailBuffer). -1 from AllocActor callers */
     u8 type;                /* 0x16 - actor node kind, see ActorType (0 = freed slot) */

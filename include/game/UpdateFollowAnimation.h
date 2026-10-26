@@ -1,5 +1,5 @@
-#ifndef GAME_INVOKEOPTIONALFIELDCALLBACK_H
-#define GAME_INVOKEOPTIONALFIELDCALLBACK_H
+#ifndef GAME_UPDATEFOLLOWANIMATION_H
+#define GAME_UPDATEFOLLOWANIMATION_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
@@ -15,10 +15,9 @@
 #include "game/RenderPipeline.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "game/ShapeRecord.h"
-#include "game/MotionNodeState.h"
-#include "game/Motion.h"
-#include "game/UpdateFollowMotion.h"
+#include "game/AnimationNodeState.h"
+#include "game/Animation.h"
 
-void UpdateCallbackMotion(Actor *actor, MotionNodeState *motion, f32 dt);
+void UpdateFollowAnimation(Actor *node, AnimationNodeState *state, f32 dt);
 
 #endif

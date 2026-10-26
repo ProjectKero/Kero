@@ -52,7 +52,7 @@ L008DF:
   008F4  0x0032  OpPushLocal 3
   008F6  0x0032  OpPushLocal 2
   008F8  0x0019  OpPushImmediate16 2
-  008FA  0x011f  native OpSetMotionTarget
+  008FA  0x011f  native OpSetAnimationTarget
   008FB  0x001d  OpDrop 2
   008FD  0x001c  OpPop
   008FE  0x0032  OpPushLocal 3
@@ -60,7 +60,7 @@ L008DF:
   00902  0x001a  OpPushImmediateWord -26214 16281
   00905  0x0019  OpPushImmediate16 0
   00907  0x0019  OpPushImmediate16 4
-  00909  0x0127  native OpSetMotionPlacePoint
+  00909  0x0127  native OpSetAnimationPlacePoint
   0090A  0x001d  OpDrop 4
   0090C  0x001c  OpPop
   0090D  0x0032  OpPushLocal 2
@@ -227,7 +227,7 @@ L009F7:
   00A0C  0x0032  OpPushLocal 4
   00A0E  0x0032  OpPushLocal 3
   00A10  0x0019  OpPushImmediate16 2
-  00A12  0x011f  native OpSetMotionTarget
+  00A12  0x011f  native OpSetAnimationTarget
   00A13  0x001d  OpDrop 2
   00A15  0x001c  OpPop
   00A16  0x0032  OpPushLocal 4
@@ -235,7 +235,7 @@ L009F7:
   00A1A  0x0019  OpPushImmediate16 0
   00A1C  0x0019  OpPushImmediate16 0
   00A1E  0x0019  OpPushImmediate16 4
-  00A20  0x0127  native OpSetMotionPlacePoint
+  00A20  0x0127  native OpSetAnimationPlacePoint
   00A21  0x001d  OpDrop 4
   00A23  0x001c  OpPop
   00A24  0x0032  OpPushLocal 3
@@ -349,7 +349,7 @@ L00ABF:
   00AD4  0x0032  OpPushLocal 4
   00AD6  0x0032  OpPushLocal 3
   00AD8  0x0019  OpPushImmediate16 2
-  00ADA  0x011f  native OpSetMotionTarget
+  00ADA  0x011f  native OpSetAnimationTarget
   00ADB  0x001d  OpDrop 2
   00ADD  0x001c  OpPop
   00ADE  0x0032  OpPushLocal 4
@@ -357,7 +357,7 @@ L00ABF:
   00AE2  0x0019  OpPushImmediate16 0
   00AE4  0x0019  OpPushImmediate16 0
   00AE6  0x0019  OpPushImmediate16 4
-  00AE8  0x0127  native OpSetMotionPlacePoint
+  00AE8  0x0127  native OpSetAnimationPlacePoint
   00AE9  0x001d  OpDrop 4
   00AEB  0x001c  OpPop
   00AEC  0x0032  OpPushLocal 3
@@ -697,7 +697,7 @@ L0184C:
   01904  0x0032  OpPushLocal 6
   01906  0x0032  OpPushLocal 5
   01908  0x0019  OpPushImmediate16 2
-  0190A  0x011f  native OpSetMotionTarget
+  0190A  0x011f  native OpSetAnimationTarget
   0190B  0x001d  OpDrop 2
   0190D  0x001c  OpPop
   0190E  0x0032  OpPushLocal 6
@@ -705,14 +705,14 @@ L0184C:
   01912  0x001a  OpPushImmediateWord 0 16256
   01915  0x0019  OpPushImmediate16 0
   01917  0x0019  OpPushImmediate16 4
-  01919  0x0127  native OpSetMotionPlacePoint
+  01919  0x0127  native OpSetAnimationPlacePoint
   0191A  0x001d  OpDrop 4
   0191C  0x001c  OpPop
   0191D  0x0032  OpPushLocal 6
   0191F  0x0019  OpPushImmediate16 1
   01921  0x0019  OpPushImmediate16 0
   01923  0x0019  OpPushImmediate16 3
-  01925  0x0131  native OpSetMotionPlaceRotation
+  01925  0x0131  native OpSetAnimationPlaceRotation
   01926  0x001d  OpDrop 3
   01928  0x001c  OpPop
   01929  0x0032  OpPushLocal 5
@@ -764,7 +764,7 @@ L0184C:
   01974  0x0032  OpPushLocal 8
   01976  0x0032  OpPushLocal 7
   01978  0x0019  OpPushImmediate16 2
-  0197A  0x011f  native OpSetMotionTarget
+  0197A  0x011f  native OpSetAnimationTarget
   0197B  0x001d  OpDrop 2
   0197D  0x001c  OpPop
   0197E  0x0032  OpPushLocal 8
@@ -773,14 +773,14 @@ L0184C:
   01985  0x0009  OpSetSignBit
   01986  0x0019  OpPushImmediate16 0
   01988  0x0019  OpPushImmediate16 4
-  0198A  0x0127  native OpSetMotionPlacePoint
+  0198A  0x0127  native OpSetAnimationPlacePoint
   0198B  0x001d  OpDrop 4
   0198D  0x001c  OpPop
   0198E  0x0032  OpPushLocal 8
   01990  0x0019  OpPushImmediate16 1
   01992  0x0019  OpPushImmediate16 0
   01994  0x0019  OpPushImmediate16 3
-  01996  0x0131  native OpSetMotionPlaceRotation
+  01996  0x0131  native OpSetAnimationPlaceRotation
   01997  0x001d  OpDrop 3
   01999  0x001c  OpPop
   0199A  0x0032  OpPushLocal 7
@@ -881,7 +881,7 @@ L019EB:
   01A2F  0x0032  OpPushLocal 10
   01A31  0x0032  OpPushLocal 9
   01A33  0x0019  OpPushImmediate16 2
-  01A35  0x011f  native OpSetMotionTarget
+  01A35  0x011f  native OpSetAnimationTarget
   01A36  0x001d  OpDrop 2
   01A38  0x001c  OpPop
   01A39  0x0032  OpPushLocal 10
@@ -889,14 +889,14 @@ L019EB:
   01A3D  0x001a  OpPushImmediateWord 0 16256
   01A40  0x0019  OpPushImmediate16 0
   01A42  0x0019  OpPushImmediate16 4
-  01A44  0x0127  native OpSetMotionPlacePoint
+  01A44  0x0127  native OpSetAnimationPlacePoint
   01A45  0x001d  OpDrop 4
   01A47  0x001c  OpPop
   01A48  0x0032  OpPushLocal 10
   01A4A  0x0019  OpPushImmediate16 1
   01A4C  0x0019  OpPushImmediate16 0
   01A4E  0x0019  OpPushImmediate16 3
-  01A50  0x0131  native OpSetMotionPlaceRotation
+  01A50  0x0131  native OpSetAnimationPlaceRotation
   01A51  0x001d  OpDrop 3
   01A53  0x001c  OpPop
   01A54  0x0032  OpPushLocal 9
@@ -1208,7 +1208,7 @@ L01BA9:
   01C43  0x0032  OpPushLocal 6
   01C45  0x0032  OpPushLocal 5
   01C47  0x0019  OpPushImmediate16 2
-  01C49  0x011f  native OpSetMotionTarget
+  01C49  0x011f  native OpSetAnimationTarget
   01C4A  0x001d  OpDrop 2
   01C4C  0x001c  OpPop
   01C4D  0x0032  OpPushLocal 6
@@ -1216,14 +1216,14 @@ L01BA9:
   01C51  0x001a  OpPushImmediateWord 0 16256
   01C54  0x0019  OpPushImmediate16 0
   01C56  0x0019  OpPushImmediate16 4
-  01C58  0x0127  native OpSetMotionPlacePoint
+  01C58  0x0127  native OpSetAnimationPlacePoint
   01C59  0x001d  OpDrop 4
   01C5B  0x001c  OpPop
   01C5C  0x0032  OpPushLocal 6
   01C5E  0x0019  OpPushImmediate16 1
   01C60  0x0019  OpPushImmediate16 0
   01C62  0x0019  OpPushImmediate16 3
-  01C64  0x0131  native OpSetMotionPlaceRotation
+  01C64  0x0131  native OpSetAnimationPlaceRotation
   01C65  0x001d  OpDrop 3
   01C67  0x001c  OpPop
 L01C68:

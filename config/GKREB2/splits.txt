@@ -99,12 +99,12 @@ game/ActorAlloc.c:
 	.text       start:0x8002F2F0 end:0x8002F8D8
 	.sdata2     start:0x8029D010 end:0x8029D018
 
-game/Motion.c:
+game/Animation.c:
 	.text       start:0x8002F8D8 end:0x8003268C
 	.data       start:0x80167D48 end:0x80167DC8
 	.sdata2     start:0x8029D018 end:0x8029D060
 
-game/MotionNodeOps.c:
+game/AnimationNodeOps.c:
 	.text       start:0x8003268C end:0x80032EF8
 	.bss        start:0x802634D8 end:0x802634FC
 	.sdata2     start:0x8029D060 end:0x8029D088
@@ -167,7 +167,7 @@ game/ResetLevelExitGlobals.c:
 	.text       start:0x80042700 end:0x80042A88
 	.sdata2     start:0x8029D320 end:0x8029D338
 
-game/AllocMotionActor.c:
+game/AllocAnimationNode.c:
 	.text       start:0x80042A88 end:0x80042B18
 
 game/Cloud.c:
@@ -271,7 +271,7 @@ game/LilyPad.c:
 game/DrawWeightBlendedActor.c:
 	.text       start:0x8005435C end:0x80055010
 
-game/SpinMotion.c:
+game/SpinAnimation.c:
 	.text       start:0x80055010 end:0x80055290
 	.sdata2     start:0x8029DA08 end:0x8029DA20
 
@@ -303,7 +303,7 @@ game/DrawShapePrimitiveListedFlagged.c:
 game/DrawShapePrimitiveListed.c:
 	.text       start:0x80059F58 end:0x8005A32C
 
-game/UpdateCallbackMotion.c:
+game/UpdateCallbackAnimation.c:
 	.text       start:0x8005A32C end:0x8005A364
 
 game/CopyTexBindingCacheEntry.c:
@@ -606,7 +606,7 @@ game/Tube.c:
 	.text       start:0x80086A24 end:0x800876C4
 	.sdata2     start:0x8029E5E8 end:0x8029E608
 
-game/UpdateFollowMotion.c:
+game/UpdateFollowAnimation.c:
 	.text       start:0x800876C4 end:0x80087844
 
 game/StartFollowLimitTimer.c:

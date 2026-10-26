@@ -15,7 +15,7 @@
  * Replaces the rotation track of `tracks` with `src` converted by
  * BuildTrackKeys, freeing the old keys; a NULL `src` leaves the track empty.
  */
-void SetMotionRotTrack(MotionTracks *tracks, TrackFile *src) {
+void SetAnimationRotTrack(AnimationTracks *tracks, TrackFile *src) {
     if (tracks->rot.keys != NULL) {
         Z_Free(tracks->rot.keys);
     }
@@ -39,7 +39,7 @@ void SetMotionRotTrack(MotionTracks *tracks, TrackFile *src) {
  * Replaces the position track of `tracks` with `src` converted by
  * BuildTrackKeys, freeing the old keys; a NULL `src` leaves the track empty.
  */
-void SetMotionPosTrack(MotionTracks *tracks, TrackFile *src) {
+void SetAnimationPosTrack(AnimationTracks *tracks, TrackFile *src) {
     if (tracks->pos.keys != NULL) {
         Z_Free(tracks->pos.keys);
     }
@@ -64,7 +64,7 @@ void SetMotionPosTrack(MotionTracks *tracks, TrackFile *src) {
  * empty or unrecognized one. Types 4 and 5 have the same key layout, and retail
  * compiled them as two separate cases.
  */
-u32 GetQuatTrackLastFrame(MotionTracks *tracks) {
+u32 GetQuatTrackLastFrame(AnimationTracks *tracks) {
     QuatTrack *track = &tracks->rot;
     if (track->keyCount != 0) {
         switch (track->type) {

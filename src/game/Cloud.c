@@ -17,8 +17,8 @@
 #include "game/ShapeEffect.h"
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"
-#include "game/FlickerTextureMotion.h"
-#include "game/MotionNodeState.h"
+#include "game/FlickerTextureAnimation.h"
+#include "game/AnimationNodeState.h"
 #include "game/AttachActorEffect.h"
 #include "game/CopyTexBindingCacheEntry.h"
 #include "game/CloudExtraData.h"
@@ -71,25 +71,25 @@ Actor *InitCloud(Actor *actor, s32 eventCode, s32 order, u16 first, u16 second, 
     extra->order = order;
     switch (order) {
     case 0:
-        ResetMotionPlayback(child);
-        AppendMotionFrame(child, first, 0.5f, 3);
-        AppendMotionFrame(child, second, 0.5f, 3);
-        AppendMotionFrame(child, third, 0.5f, 3);
-        SetMotionFramesRepeats(child, -1);
+        ResetAnimationPlayback(child);
+        AppendAnimationFrame(child, first, 0.5f, 3);
+        AppendAnimationFrame(child, second, 0.5f, 3);
+        AppendAnimationFrame(child, third, 0.5f, 3);
+        SetAnimationFramesRepeats(child, -1);
         break;
     case 1:
-        ResetMotionPlayback(child);
-        AppendMotionFrame(child, first, 0.5f, 3);
-        AppendMotionFrame(child, third, 0.5f, 3);
-        AppendMotionFrame(child, second, 0.5f, 3);
-        SetMotionFramesRepeats(child, -1);
+        ResetAnimationPlayback(child);
+        AppendAnimationFrame(child, first, 0.5f, 3);
+        AppendAnimationFrame(child, third, 0.5f, 3);
+        AppendAnimationFrame(child, second, 0.5f, 3);
+        SetAnimationFramesRepeats(child, -1);
         break;
     case 2:
-        ResetMotionPlayback(child);
-        AppendMotionFrame(child, first, 0.5f, 3);
-        AppendMotionFrame(child, second, 0.23333333f, 3);
-        AppendMotionFrame(child, third, 0.43333334f, 3);
-        SetMotionFramesRepeats(child, -1);
+        ResetAnimationPlayback(child);
+        AppendAnimationFrame(child, first, 0.5f, 3);
+        AppendAnimationFrame(child, second, 0.23333333f, 3);
+        AppendAnimationFrame(child, third, 0.43333334f, 3);
+        SetAnimationFramesRepeats(child, -1);
         break;
     }
     return actor;
@@ -290,7 +290,7 @@ s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
  * one in 32 chance per step once it is 0; it scaled to 255 becomes the
  * record's alpha (+0x18). `owner` is not read.
  */
-void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
+void StepFlickerTexture(void *owner, FlickerTextureAnimation *rec, f32 dt) {
     FlickerAnim *anim = &rec->anim;
     f32 duration = anim->countdown;
     u8 next;
@@ -349,7 +349,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
     copy->flags |= (model->flags & ACTOR_FLAG_ROTATED) | 0x10100000;
     copy->shapeIndex = model->shapeIndex;
     effect = AttachActorEffect(copy, StepFlickerTexture);
-    ids = (s16 *) ((FlickerTextureMotion *) &((MotionNodeState *) effect->extraData)->u)->anim.textureIds;
+    ids = (s16 *) ((FlickerTextureAnimation *) &((AnimationNodeState *) effect->extraData)->u)->anim.textureIds;
     ((FlickerAnim *) ids)->brightness = 0.0f;
     for (i = 0; i < 8; i++) {
         ids[i] = GetSceneTextureId((g_actorTable[slotIds[i] - 1])->shapeIndex);

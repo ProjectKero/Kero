@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/ActorAlloc.h"
 #include "game/ShapeRecord.h"
 #include "game/MathConstants.h"
@@ -39,17 +39,17 @@ static inline void AllocBlendVertexBuffer(Actor *arg) {
     if (sum > 0) {
         s32 elemSize = (colorFlags & SHAPE_PRIMITIVE_HAS_COLOR) ? 0x18 : 0x14;
         void *buf = Z_Malloc(sum * elemSize);
-        ((MotionFrames *) arg->extraData)->vertexBuffer = buf;
+        ((AnimationFrames *) arg->extraData)->vertexBuffer = buf;
         if (buf != NULL) {
-            ((MotionFrames *) arg->extraData)->vertexStride = elemSize;
+            ((AnimationFrames *) arg->extraData)->vertexStride = elemSize;
         }
     }
 }
 
-/* Empties a frames motion node: done, no frames or repeats left, at blend
+/* Empties a frames animation node: done, no frames or repeats left, at blend
  * `blend`. */
-static inline void ClearMotionFrames(MotionNodeState *node, f32 blend) {
-    node->flags = MOTION_FLAG_DONE;
+static inline void ClearAnimationFrames(AnimationNodeState *node, f32 blend) {
+    node->flags = ANIMATION_FLAG_DONE;
     node->u.frames.repeatsLeft = 0;
     node->u.frames.count = 0;
     node->u.frames.index = 0;
@@ -61,7 +61,7 @@ static inline void ClearMotionFrames(MotionNodeState *node, f32 blend) {
  * @note Size: 0x2B0
  * @note Match: 100%
  *
- * Allocates a motion node under `ctx` (a frame-sequence node, MOTION_KIND_FRAMES) that
+ * Allocates an animation node under `ctx` (a frame-sequence node, ANIMATION_KIND_FRAMES) that
  * animates `ctx`'s shape. For a type 0xC (ACTOR_TYPE_ANIM_BLEND) actor, `ctx`'s extra data starts with an
  * AnimBlendState, which this fills in and points at the new shape child; otherwise `ctx`
  * borrows the new node's frame block (extraData + 0x10) as its own extra data. The new node
@@ -70,9 +70,9 @@ static inline void ClearMotionFrames(MotionNodeState *node, f32 blend) {
  * vertex) is allocated and stored in whichever frame block `ctx` now points at.
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
-    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, parent, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_ANIMATION, parent, -1);
     s32 kind = parent->type;
-    MotionNodeState *newExtra = (MotionNodeState *) actor->extraData;
+    AnimationNodeState *newExtra = (AnimationNodeState *) actor->extraData;
 
     if (kind == 0xC) {
         u16 idx;
@@ -91,7 +91,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
         parent->flags |= 0x84000000;
     }
 
-    newExtra->kind = MOTION_KIND_FRAMES;
+    newExtra->kind = ANIMATION_KIND_FRAMES;
     newExtra->u.frames.onFrame = NULL;
     newExtra->u.frames.onFrameArg = NULL;
     {
@@ -110,11 +110,11 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
         newExtra->u.frames.vertexStride = 0;
 
         {
-            MotionNodeState *newExtra2 = (MotionNodeState *) actor->extraData;
-            newExtra2->easing = MOTION_EASING_LINEAR;
+            AnimationNodeState *newExtra2 = (AnimationNodeState *) actor->extraData;
+            newExtra2->easing = ANIMATION_EASING_LINEAR;
             newExtra2->time = constA;
             newExtra2->duration = 1.0f;
-            ClearMotionFrames(newExtra2, constA);
+            ClearAnimationFrames(newExtra2, constA);
         }
     }
 
@@ -163,16 +163,16 @@ void ReleaseActorPoolNode(Actor *node) {
  * load itself positioned right after the +5 byte clear, to match
  * retail's real instruction order.
  */
-void ResetMotionPlayback(Actor *actor) {
+void ResetAnimationPlayback(Actor *actor) {
     f32 value2;
-    MotionNodeState *record = actor->extraData;
+    AnimationNodeState *record = actor->extraData;
     f32 value = 0.0f;
 
     record->easing = 0;
     value2 = 1.0f;
     record->time = value;
     record->duration = value2;
-    ClearMotionFrames(record, value);
+    ClearAnimationFrames(record, value);
 }
 
 /**
@@ -181,12 +181,12 @@ void ResetMotionPlayback(Actor *actor) {
  * @note Match: 100%
  *
  * Appends `frame`, held for `duration` seconds, with `mode` to the frame
- * sequence of `actor`'s motion node. Retail reads the first index through
- * the node state and the rest through the MotionFrames pointer.
+ * sequence of `actor`'s animation node. Retail reads the first index through
+ * the node state and the rest through the AnimationFrames pointer.
  */
-void AppendMotionFrame(Actor *actor, u16 frame, f32 duration, s32 mode) {
-    MotionNodeState *state = (MotionNodeState *) actor->extraData;
-    MotionFrames *frames = &state->u.frames;
+void AppendAnimationFrame(Actor *actor, u16 frame, f32 duration, s32 mode) {
+    AnimationNodeState *state = (AnimationNodeState *) actor->extraData;
+    AnimationFrames *frames = &state->u.frames;
 
     frames->frames[state->u.frames.count] = frame;
     frames->durations[frames->count] = duration;
@@ -203,8 +203,8 @@ void AppendMotionFrame(Actor *actor, u16 frame, f32 duration, s32 mode) {
  * only through g_keroNatives via ForwardTwoValues2,
  * which forwards 2 raw stack values as (actor, value).
  */
-void *SetMotionFramesRepeats(Actor *actor, s32 value) {
-    MotionNodeState *extraData = actor->extraData;
+void *SetAnimationFramesRepeats(Actor *actor, s32 value) {
+    AnimationNodeState *extraData = actor->extraData;
     extraData->u.frames.repeatsLeft = value;
     return extraData;
 }
@@ -214,23 +214,23 @@ void *SetMotionFramesRepeats(Actor *actor, s32 value) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Allocates a motion node owned by `owner` and fills its extra data as
+ * Allocates an animation node owned by `owner` and fills its extra data as
  * kind 0x12; returns the actor (its script op stores it as the result).
  */
-Actor *AllocMotionFrames(Actor *owner) {
-    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, owner, -1);
-    MotionNodeState *extra;
+Actor *AllocAnimationFrames(Actor *owner) {
+    Actor *actor = AllocActor(ACTOR_TYPE_ANIMATION, owner, -1);
+    AnimationNodeState *extra;
     f32 a, b;
 
-    extra = (MotionNodeState *) actor->extraData;
-    extra->kind = MOTION_KIND_FRAMES;
+    extra = (AnimationNodeState *) actor->extraData;
+    extra->kind = ANIMATION_KIND_FRAMES;
     a = 0.0f;
     b = 1.0f;
-    extra = (MotionNodeState *) actor->extraData;
-    extra->easing = MOTION_EASING_LINEAR;
+    extra = (AnimationNodeState *) actor->extraData;
+    extra->easing = ANIMATION_EASING_LINEAR;
     extra->time = a;
     extra->duration = b;
-    extra->flags = MOTION_FLAG_DONE;
+    extra->flags = ANIMATION_FLAG_DONE;
     extra->u.sequence.repeatsLeft = 0;
     extra->u.sequence.index = extra->u.sequence.count = 0;
     return actor;

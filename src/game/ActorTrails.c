@@ -11,7 +11,7 @@
 #include "game/GameState.h"
 #include "game/SweepCollision.h"
 #include "game/KeroVM.h"
-#include "game/Motion.h"
+#include "game/Animation.h"
 #include "game/DispatchActorHit.h"
 #include "game/NumberPopup.h"
 #include "game/SfxEmitters.h"
@@ -44,7 +44,7 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
     TickActorTrailPools,
     StepActorTrailTasks,
     NULL,
-    UpdateMotionNode,
+    UpdateAnimationNode,
     NULL,
     TickNumberPopup,
     CheckObjectTrigger,

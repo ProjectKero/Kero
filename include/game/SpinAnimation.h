@@ -1,5 +1,5 @@
-#ifndef GAME_SPINMOTION_H
-#define GAME_SPINMOTION_H
+#ifndef GAME_SPINANIMATION_H
+#define GAME_SPINANIMATION_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
@@ -15,13 +15,13 @@
 #include "game/RenderPipeline.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "game/ShapeRecord.h"
-#include "game/MotionNodeState.h"
-#include "game/UpdateCallbackMotion.h"
-#include "game/Motion.h"
-#include "game/MotionNodeOps.h"
-#include "game/UpdateFollowMotion.h"
+#include "game/AnimationNodeState.h"
+#include "game/UpdateCallbackAnimation.h"
+#include "game/Animation.h"
+#include "game/AnimationNodeOps.h"
+#include "game/UpdateFollowAnimation.h"
 
-void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt);
-Actor *AttachMatrixSpinMotion(Actor *owner, s32 kind);
+void UpdateMatrixSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt);
+Actor *AttachMatrixSpinAnimation(Actor *owner, s32 kind);
 
 #endif

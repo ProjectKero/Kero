@@ -3,7 +3,7 @@
 #include <stddef.h>
 
 #include "game/Actor.h"
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"
@@ -250,7 +250,7 @@ void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
  * released actor owns, by type. Anim-blend actors free their motion vertex
  * buffer, render slots their model's second skeleton and the vertex buffer,
  * the course mesh its octree, sound emitters their emitter, particles their
- * four tasks, and motion nodes of the frames or sequence kind their vertex
+ * four tasks, and animation nodes of the frames or sequence kind their vertex
  * buffer (left dangling, as retail does).
  *
  * The particle loop walks its own pointer `cur`, declared at function
@@ -266,9 +266,9 @@ void PoolNodeReleaseHook(Actor *actor) {
     case ACTOR_TYPE_SHAPE:
     case ACTOR_TYPE_ANIM_BLEND:
         if (actor->flags & ACTOR_FLAG_ANIM_BLEND) {
-            if (((MotionFrames *) actor->extraData)->vertexBuffer != NULL) {
-                Z_Free(((MotionFrames *) actor->extraData)->vertexBuffer);
-                ((MotionFrames *) actor->extraData)->vertexBuffer = NULL;
+            if (((AnimationFrames *) actor->extraData)->vertexBuffer != NULL) {
+                Z_Free(((AnimationFrames *) actor->extraData)->vertexBuffer);
+                ((AnimationFrames *) actor->extraData)->vertexBuffer = NULL;
             }
         }
         break;
@@ -299,11 +299,11 @@ void PoolNodeReleaseHook(Actor *actor) {
             }
         }
         break;
-    case ACTOR_TYPE_MOTION: {
-        MotionNodeState *sub = (MotionNodeState *) actor->extraData;
+    case ACTOR_TYPE_ANIMATION: {
+        AnimationNodeState *sub = (AnimationNodeState *) actor->extraData;
         u32 kind = sub->kind;
 
-        if (kind == MOTION_KIND_FRAMES || kind == MOTION_KIND_SEQUENCE) {
+        if (kind == ANIMATION_KIND_FRAMES || kind == ANIMATION_KIND_SEQUENCE) {
             if (sub->u.frames.vertexBuffer != NULL) {
                 Z_Free(sub->u.frames.vertexBuffer);
             }
@@ -444,7 +444,7 @@ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
     case ACTOR_TYPE_PARTICLE_POOL:
     case ACTOR_TYPE_CALLBACK_DRAW:
         break;
-    case ACTOR_TYPE_MOTION:
+    case ACTOR_TYPE_ANIMATION:
         extraSize = 0x120;
         break;
     case ACTOR_TYPE_SOUND_EMITTER:

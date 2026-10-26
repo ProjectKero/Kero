@@ -2,7 +2,7 @@
 #include <stddef.h>
 
 #include "game/FindChildActorByType.h"
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/Actor.h"
 
 /**
@@ -21,8 +21,8 @@ void *FindChildActorByType(void *owner, s32 kind) {
     Actor *node = ((Actor *) owner)->child;
 
     while (node != NULL) {
-        if (node->type == ACTOR_TYPE_MOTION) {
-            MotionNodeState *sub = node->extraData;
+        if (node->type == ACTOR_TYPE_ANIMATION) {
+            AnimationNodeState *sub = node->extraData;
             if (sub->kind == kind) {
                 return node;
             }

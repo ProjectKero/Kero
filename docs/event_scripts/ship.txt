@@ -62,13 +62,13 @@ L005DD:
   00637  0x0032  OpPushLocal 2
   00639  0x0032  OpPushLocal 4
   0063B  0x0019  OpPushImmediate16 2
-  0063D  0x011f  native OpSetMotionTarget
+  0063D  0x011f  native OpSetAnimationTarget
   0063E  0x001d  OpDrop 2
   00640  0x001c  OpPop
   00641  0x0032  OpPushLocal 3
   00643  0x0032  OpPushLocal 5
   00645  0x0019  OpPushImmediate16 2
-  00647  0x011f  native OpSetMotionTarget
+  00647  0x011f  native OpSetAnimationTarget
   00648  0x001d  OpDrop 2
   0064A  0x001c  OpPop
   0064B  0x0032  OpPushLocal 2
@@ -76,7 +76,7 @@ L005DD:
   0064F  0x0019  OpPushImmediate16 3
   00651  0x0019  OpPushImmediate16 2
   00653  0x0019  OpPushImmediate16 4
-  00655  0x0125  native OpSetSnapMotionVertices
+  00655  0x0125  native OpSetSnapAnimationVertices
   00656  0x001d  OpDrop 4
   00658  0x001c  OpPop
   00659  0x0032  OpPushLocal 3
@@ -84,7 +84,7 @@ L005DD:
   0065D  0x0019  OpPushImmediate16 1
   0065F  0x0019  OpPushImmediate16 2
   00661  0x0019  OpPushImmediate16 4
-  00663  0x0125  native OpSetSnapMotionVertices
+  00663  0x0125  native OpSetSnapAnimationVertices
   00664  0x001d  OpDrop 4
   00666  0x001c  OpPop
   00667  0x0020  OpRestoreFrame
@@ -140,13 +140,13 @@ L00669:
   006AD  0x0032  OpPushLocal 2
   006AF  0x0032  OpPushLocal 4
   006B1  0x0019  OpPushImmediate16 2
-  006B3  0x011f  native OpSetMotionTarget
+  006B3  0x011f  native OpSetAnimationTarget
   006B4  0x001d  OpDrop 2
   006B6  0x001c  OpPop
   006B7  0x0032  OpPushLocal 3
   006B9  0x0032  OpPushLocal 5
   006BB  0x0019  OpPushImmediate16 2
-  006BD  0x011f  native OpSetMotionTarget
+  006BD  0x011f  native OpSetAnimationTarget
   006BE  0x001d  OpDrop 2
   006C0  0x001c  OpPop
   006C1  0x0032  OpPushLocal 2
@@ -154,7 +154,7 @@ L00669:
   006C5  0x0019  OpPushImmediate16 3
   006C7  0x0019  OpPushImmediate16 2
   006C9  0x0019  OpPushImmediate16 4
-  006CB  0x0125  native OpSetSnapMotionVertices
+  006CB  0x0125  native OpSetSnapAnimationVertices
   006CC  0x001d  OpDrop 4
   006CE  0x001c  OpPop
   006CF  0x0032  OpPushLocal 3
@@ -162,7 +162,7 @@ L00669:
   006D3  0x0019  OpPushImmediate16 1
   006D5  0x0019  OpPushImmediate16 2
   006D7  0x0019  OpPushImmediate16 4
-  006D9  0x0125  native OpSetSnapMotionVertices
+  006D9  0x0125  native OpSetSnapAnimationVertices
   006DA  0x001d  OpDrop 4
   006DC  0x001c  OpPop
   006DD  0x0020  OpRestoreFrame
@@ -195,7 +195,7 @@ L006DF:
   00702  0x0032  OpPushLocal 2
   00704  0x0032  OpPushLocal 3
   00706  0x0019  OpPushImmediate16 2
-  00708  0x011f  native OpSetMotionTarget
+  00708  0x011f  native OpSetAnimationTarget
   00709  0x001d  OpDrop 2
   0070B  0x001c  OpPop
   0070C  0x0032  OpPushLocal 2
@@ -203,7 +203,7 @@ L006DF:
   00710  0x0019  OpPushImmediate16 1
   00712  0x0019  OpPushImmediate16 2
   00714  0x0019  OpPushImmediate16 4
-  00716  0x0125  native OpSetSnapMotionVertices
+  00716  0x0125  native OpSetSnapAnimationVertices
   00717  0x001d  OpDrop 4
   00719  0x001c  OpPop
   0071A  0x0020  OpRestoreFrame
@@ -282,19 +282,19 @@ L0071C:
   00781  0x0032  OpPushLocal 2
   00783  0x0032  OpPushLocal 5
   00785  0x0019  OpPushImmediate16 2
-  00787  0x011f  native OpSetMotionTarget
+  00787  0x011f  native OpSetAnimationTarget
   00788  0x001d  OpDrop 2
   0078A  0x001c  OpPop
   0078B  0x0032  OpPushLocal 3
   0078D  0x0032  OpPushLocal 6
   0078F  0x0019  OpPushImmediate16 2
-  00791  0x011f  native OpSetMotionTarget
+  00791  0x011f  native OpSetAnimationTarget
   00792  0x001d  OpDrop 2
   00794  0x001c  OpPop
   00795  0x0032  OpPushLocal 4
   00797  0x0032  OpPushLocal 7
   00799  0x0019  OpPushImmediate16 2
-  0079B  0x011f  native OpSetMotionTarget
+  0079B  0x011f  native OpSetAnimationTarget
   0079C  0x001d  OpDrop 2
   0079E  0x001c  OpPop
   0079F  0x0032  OpPushLocal 2
@@ -302,7 +302,7 @@ L0071C:
   007A3  0x0019  OpPushImmediate16 1
   007A5  0x0019  OpPushImmediate16 2
   007A7  0x0019  OpPushImmediate16 4
-  007A9  0x0125  native OpSetSnapMotionVertices
+  007A9  0x0125  native OpSetSnapAnimationVertices
   007AA  0x001d  OpDrop 4
   007AC  0x001c  OpPop
   007AD  0x0032  OpPushLocal 3
@@ -310,7 +310,7 @@ L0071C:
   007B1  0x0019  OpPushImmediate16 1
   007B3  0x0019  OpPushImmediate16 2
   007B5  0x0019  OpPushImmediate16 4
-  007B7  0x0125  native OpSetSnapMotionVertices
+  007B7  0x0125  native OpSetSnapAnimationVertices
   007B8  0x001d  OpDrop 4
   007BA  0x001c  OpPop
   007BB  0x0032  OpPushLocal 4
@@ -318,7 +318,7 @@ L0071C:
   007BF  0x0019  OpPushImmediate16 4
   007C1  0x0019  OpPushImmediate16 5
   007C3  0x0019  OpPushImmediate16 4
-  007C5  0x0125  native OpSetSnapMotionVertices
+  007C5  0x0125  native OpSetSnapAnimationVertices
   007C6  0x001d  OpDrop 4
   007C8  0x001c  OpPop
   007C9  0x0020  OpRestoreFrame

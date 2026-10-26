@@ -335,17 +335,17 @@ event_0(arg0, arg1) {
         local_3 &= 65535;
         PlayUISoundAndShowLocalizedMessage(27, 90, 91, 92, 93, 94);
         CreateResultsWidget(224, 80, 30, 2);
-        StartTurnMotionByAxisAngle(local_2, 0.5f, 1, -45.0f);
+        StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
         SwitchAnimAndLoop(local_4, 6);
         SetRenderSlotPendingAnim(local_4, 7);
         SetResultsWidgetText(1, 0, GetResolvedOffsetArrayElementPlusOne(1, local_3 + SetResultToCurrentLanguage() * 5));
         Wait(60);
-        StartTurnMotionByAxisAngle(local_2, 0.5f, 1, 45.0f);
+        StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         sub_027BC(local_4, 8);
         PlayUISoundAndShowLocalizedMessage(28, 95, 96, 97, 98, 99);
         Wait(60);
         PlayUISoundAndShowLocalizedMessage(29, 100, 101, 102, 103, 104);
-        StartTurnMotionByAxisAngle(local_2, 0.5f, 1, 45.0f);
+        StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         SwitchAnimAndLoop(local_4, 9);
         SetRenderSlotPendingAnim(local_4, 10);
         local_16 = SetResultToCurrentLanguage();
@@ -367,7 +367,7 @@ event_0(arg0, arg1) {
             break;
         }
         Wait(60);
-        StartTurnMotionByAxisAngle(local_2, 0.5f, 1, -45.0f);
+        StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
         sub_027BC(local_4, 11);
         PlayUISoundAndShowLocalizedMessage(30, 105, 106, 107, 108, 109);
         Wait(60);

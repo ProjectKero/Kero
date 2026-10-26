@@ -1,5 +1,5 @@
-#ifndef GAME_MOTIONNODESTATE_H
-#define GAME_MOTIONNODESTATE_H
+#ifndef GAME_ANIMATIONNODESTATE_H
+#define GAME_ANIMATIONNODESTATE_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
@@ -16,89 +16,89 @@
 #include "game/TexBindingCacheAlloc.h"
 #include "game/ShapeRecord.h"
 
-/* MotionNodeState::kind: what a motion node does each frame (UpdateMotionNode switches on it).
+/* AnimationNodeState::kind: what an animation node does each frame (UpdateAnimationNode switches on it).
  * Kinds 2, 7, 10, 12, 13, 25 and 28 are not used by any script or allocator found so far. */
-enum MotionKind {
-    MOTION_KIND_TRACKS = 0,            /* position and rotation keyframe tracks of a target */
-    MOTION_KIND_TRANSITION = 1,        /* the camera transition: slide, turn and field of view together */
-    MOTION_KIND_FOV = 3,               /* field of view */
-    MOTION_KIND_SWAY = 4,
-    MOTION_KIND_SLIDE = 5,
-    MOTION_KIND_TURN = 6,
-    MOTION_KIND_SNAP_TO_TRIANGLE = 8,  /* the parent's basis onto a triangle of its own vertices */
-    MOTION_KIND_PLACE = 9,             /* a point in the parent's frame */
-    MOTION_KIND_PLACE_ROTATED = 11,    /* the same, and the target's basis rotated from three rows */
-    MOTION_KIND_CURVE = 14,            /* a curve of position and angles */
-    MOTION_KIND_SCROLL = 15,           /* a shape's texture coordinates scroll */
-    MOTION_KIND_KEYFRAME_TIMER = 16,
-    MOTION_KIND_TEXTURE_KEYFRAMES = 17,
-    MOTION_KIND_FRAMES = 18,           /* a frame sequence (MotionFrames) */
-    MOTION_KIND_SEQUENCE = 19,         /* the next entry of a sequence of timer runs */
-    MOTION_KIND_YAW_SPIN = 20,
-    MOTION_KIND_MATRIX_SPIN = 21,      /* a texture-matrix spinner */
-    MOTION_KIND_SPIN = 22,             /* a spin about an axis */
-    MOTION_KIND_TREE_SCROLL = 23,
-    MOTION_KIND_CONVEYOR_BELT = 24,   /* a conveyor belt (OpInitConveyorBeltMotion) */
-    MOTION_KIND_CALLBACK = 26,         /* calls a function each frame */
-    MOTION_KIND_FADE = 27,
-    MOTION_KIND_FOLLOW = 29,           /* the parent's position plus an offset */
-    MOTION_KIND_UV_ROTATE = 30         /* turns a texture matrix */
+enum AnimationKind {
+    ANIMATION_KIND_TRACKS = 0,            /* position and rotation keyframe tracks of a target */
+    ANIMATION_KIND_TRANSITION = 1,        /* the camera transition: slide, turn and field of view together */
+    ANIMATION_KIND_FOV = 3,               /* field of view */
+    ANIMATION_KIND_SWAY = 4,
+    ANIMATION_KIND_SLIDE = 5,
+    ANIMATION_KIND_TURN = 6,
+    ANIMATION_KIND_SNAP_TO_TRIANGLE = 8,  /* the parent's basis onto a triangle of its own vertices */
+    ANIMATION_KIND_PLACE = 9,             /* a point in the parent's frame */
+    ANIMATION_KIND_PLACE_ROTATED = 11,    /* the same, and the target's basis rotated from three rows */
+    ANIMATION_KIND_CURVE = 14,            /* a curve of position and angles */
+    ANIMATION_KIND_SCROLL = 15,           /* a shape's texture coordinates scroll */
+    ANIMATION_KIND_KEYFRAME_TIMER = 16,
+    ANIMATION_KIND_TEXTURE_KEYFRAMES = 17,
+    ANIMATION_KIND_FRAMES = 18,           /* a frame sequence (AnimationFrames) */
+    ANIMATION_KIND_SEQUENCE = 19,         /* the next entry of a sequence of timer runs */
+    ANIMATION_KIND_YAW_SPIN = 20,
+    ANIMATION_KIND_MATRIX_SPIN = 21,      /* a texture-matrix spinner */
+    ANIMATION_KIND_SPIN = 22,             /* a spin about an axis */
+    ANIMATION_KIND_TREE_SCROLL = 23,
+    ANIMATION_KIND_CONVEYOR_BELT = 24,   /* a conveyor belt (OpInitConveyorBeltAnimation) */
+    ANIMATION_KIND_CALLBACK = 26,         /* calls a function each frame */
+    ANIMATION_KIND_FADE = 27,
+    ANIMATION_KIND_FOLLOW = 29,           /* the parent's position plus an offset */
+    ANIMATION_KIND_UV_ROTATE = 30         /* turns a texture matrix */
 };
 
-/* MotionNodeState::easing: the curve that turns timer progress into eased progress
- * (MotionProgress.h). Linear and smoothstep ping-pong past 1. */
-enum MotionEasing {
-    MOTION_EASING_LINEAR = 0,
-    MOTION_EASING_SMOOTHSTEP = 1,
-    MOTION_EASING_EASE_OUT = 2,
-    MOTION_EASING_EASE_IN = 3
+/* AnimationNodeState::easing: the curve that turns timer progress into eased progress
+ * (AnimationProgress.h). Linear and smoothstep ping-pong past 1. */
+enum AnimationEasing {
+    ANIMATION_EASING_LINEAR = 0,
+    ANIMATION_EASING_SMOOTHSTEP = 1,
+    ANIMATION_EASING_EASE_OUT = 2,
+    ANIMATION_EASING_EASE_IN = 3
 };
 
-/* MotionNodeState::target of a node that moves the scene's active camera
+/* AnimationNodeState::target of a node that moves the scene's active camera
  * instead of a node. */
-#define MOTION_TARGET_VIEW ((void *) -1)
+#define ANIMATION_TARGET_VIEW ((void *) -1)
 
-/* MotionNodeState::flags */
+/* AnimationNodeState::flags */
 /* Which of kind 1's motions run together. */
-#define MOTION_FLAG_SLIDE 0x1
+#define ANIMATION_FLAG_SLIDE 0x1
 
-#define MOTION_FLAG_TURN 0x2
+#define ANIMATION_FLAG_TURN 0x2
 
-#define MOTION_FLAG_FOV 0x4
+#define ANIMATION_FLAG_FOV 0x4
 
-#define MOTION_FLAG_DONE 0x2000  /* the timer ran out (a looping motion never sets it) */
+#define ANIMATION_FLAG_DONE 0x2000  /* the timer ran out (a looping motion never sets it) */
 
-#define MOTION_FLAG_LOCAL 0x4000 /* target is a LocalMotionTarget, not a node */
+#define ANIMATION_FLAG_LOCAL 0x4000 /* target is a LocalAnimationTarget, not a node */
 
-#define MOTION_FLAG_LOOP 0x8000  /* the timer runs on and ping-pongs, up to twice the duration */
+#define ANIMATION_FLAG_LOOP 0x8000  /* the timer runs on and ping-pongs, up to twice the duration */
 
-/* What a MOTION_FLAG_LOCAL motion drives, in place of a node. */
-typedef struct LocalMotionTarget {
+/* What a ANIMATION_FLAG_LOCAL motion drives, in place of a node. */
+typedef struct LocalAnimationTarget {
     s32 kind;        /* 0x00: 1 has a position, 3 a direction, 2 neither */
     u8 pad04[0xC];
     Vec position;    /* 0x10 */
     Vec direction;   /* 0x1C */
     f32 scalar;      /* 0x28: kind 1's field of view */
-} LocalMotionTarget;
+} LocalAnimationTarget;
 
-struct MotionCallback;
+struct AnimationCallback;
 
 /* Called by a kind 26 motion each frame with the target's first word and the block. */
-typedef void (*MotionCallbackFn)(void *arg, struct MotionCallback *block);
+typedef void (*AnimationCallbackFn)(void *arg, struct AnimationCallback *block);
 
-/* The block of a callback (kind 26) motion at MotionNodeState + 0x10. */
-typedef struct MotionCallback {
+/* The block of a callback (kind 26) motion at AnimationNodeState + 0x10. */
+typedef struct AnimationCallback {
     u8 pad00[0x24];
-    MotionCallbackFn callback; /* 0x24: called with the target's parent and this block */
-} MotionCallback;
+    AnimationCallbackFn callback; /* 0x24: called with the target's parent and this block */
+} AnimationCallback;
 
-/* The block of a fade (kind 27) motion at MotionNodeState + 0x10. */
-struct MotionFade;
+/* The block of a fade (kind 27) motion at AnimationNodeState + 0x10. */
+struct AnimationFade;
 
 /* Called with the fade block when a fade finishes. */
-typedef s32 (*FadeDoneFn)(struct MotionFade *fade);
+typedef s32 (*FadeDoneFn)(struct AnimationFade *fade);
 
-typedef struct MotionFade {
+typedef struct AnimationFade {
     u8 pad10[2];
     u8 mode;         /* 0x12: 1 fades out, 2 fades in and shows its target on finishing */
     u8 pad13[1];
@@ -107,17 +107,17 @@ typedef struct MotionFade {
     f32 remaining;   /* 0x1C: amount, or 1 - amount for mode 2 */
     Actor *target; /* 0x20 */
     FadeDoneFn onDone; /* 0x24 */
-} MotionFade;
+} AnimationFade;
 
-/* The block of a frame sequence (kind 18) at MotionNodeState + 0x10: a
+/* The block of a frame sequence (kind 18) at AnimationNodeState + 0x10: a
  * sequence of frames, each held for its own time. */
-struct MotionFrames;
+struct AnimationFrames;
 
-/* MotionFrames.onFrame: called with the block and its onFrameArg each time
+/* AnimationFrames.onFrame: called with the block and its onFrameArg each time
  * an entry starts. */
-typedef void (*MotionFrameFn)(struct MotionFrames *seq, void *arg);
+typedef void (*AnimationFrameFn)(struct AnimationFrames *seq, void *arg);
 
-typedef struct MotionFrames {
+typedef struct AnimationFrames {
     u16 frame;       /* 0x00: the frame being shown */
     u16 nextFrame;   /* 0x02: the one after it */
     f32 blend;       /* 0x04: how far it is from frame to nextFrame */
@@ -129,22 +129,22 @@ typedef struct MotionFrames {
     u8 armed;        /* 0x16: set when an entry starts, cleared once onFrame has been called */
     u8 pad17;
     s16 repeatsLeft; /* 0x18: runs of the sequence left after entry 0 comes round again */
-    s8 modes[22];    /* 0x1A: each entry's mode, set by AppendMotionFrame (0 or 3) */
+    s8 modes[22];    /* 0x1A: each entry's mode, set by AppendAnimationFrame (0 or 3) */
     u16 frames[22];  /* 0x30 */
     f32 durations[22]; /* 0x5C: seconds each entry is held */
     f32 pause;       /* 0xB4: seconds to wait before the next entry starts */
-    MotionFrameFn onFrame; /* 0xB8 */
+    AnimationFrameFn onFrame; /* 0xB8 */
     void *onFrameArg; /* 0xBC */
     union {
         Actor *decal;    /* 0xC0: the decal actor InitFrogLauncher hangs on the marker's carrier */
         void *backLink;  /* 0xC0: InitBlackHolePair and InitBubbleGhost point their shape child
                           * back at themselves here (the actor, the extra data) */
     };
-} MotionFrames;
+} AnimationFrames;
 
-/* The block of the texture keyframes (kind 17) at MotionNodeState + 0x10: the
+/* The block of the texture keyframes (kind 17) at AnimationNodeState + 0x10: the
  * timer walks through the keys, each held until its threshold. */
-typedef struct MotionKeyframes {
+typedef struct AnimationKeyframes {
     f32 timer;           /* 0x00 */
     f32 thresholds[6];   /* 0x04: when each key ends, seconds */
     u8 keyCount;         /* 0x1C */
@@ -157,11 +157,11 @@ typedef struct MotionKeyframes {
     u16 changed;         /* 0x28 */
     s16 table0[6];       /* 0x2A: the keys' item textures */
     s16 table1[6];       /* 0x36: the keys' texture ids */
-} MotionKeyframes;
+} AnimationKeyframes;
 
-/* The block of a follow motion (kind 29) at MotionNodeState + 0x10: places
+/* The block of a follow motion (kind 29) at AnimationNodeState + 0x10: places
  * the node at its parent plus an offset, and ends it by callback or timer. */
-typedef struct MotionFollow {
+typedef struct AnimationFollow {
     u8 status;       /* 0x00: 0 idle, 1 waits for canFinish, 2 and 3 count up to limit */
     u8 pad01[3];
     f32 elapsed;     /* 0x04 */
@@ -170,44 +170,44 @@ typedef struct MotionFollow {
     s32 (*canFinish)(Actor *, void *); /* 0x10: status 1 releases the node when this returns nonzero */
     u8 pad14[4];
     Vec offset;      /* 0x18: from the parent's position */
-} MotionFollow;
+} AnimationFollow;
 
-/* The block of a sequence of timer runs (kind 19) at MotionNodeState + 0x10:
+/* The block of a sequence of timer runs (kind 19) at AnimationNodeState + 0x10:
  * each time the timer finishes, the next entry's duration starts it again. */
-typedef struct MotionSequence {
+typedef struct AnimationSequence {
     u8 pad00[0x18];
     u8 index;        /* 0x18: the entry that runs next */
     u8 count;        /* 0x19 */
     s16 repeatsLeft; /* 0x1A */
     u8 pad1C[0x44];
     f32 durations[1]; /* 0x60, indexed */
-} MotionSequence;
+} AnimationSequence;
 
 /* The data of a decal motion (kinds 16 and 17), as InitFrogLauncher fills it,
  * seen from the start of the node's extraData. */
-typedef struct MotionDecalData {
+typedef struct AnimationDecalData {
     u8 pad00[0x52];
     u16 textureId;       /* 0x52: the texture a kind 16 decal binds */
     u8 pad54[2];
     u16 flags;           /* 0x56 */
     Actor *next;         /* 0x58: the decal it hands over to */
-} MotionDecalData;
+} AnimationDecalData;
 
-/* A motion node: the extraData of an ACTOR_TYPE_MOTION actor, an invisible helper that
+/* An animation node: the extraData of an ACTOR_TYPE_ANIMATION actor, an invisible helper that
  * moves or animates something else over time. Scripts create one with an allocator op and
- * fill in its target, kind (enum MotionKind), easing and timing; UpdateMotionNode (Motion.c)
- * then steps it every frame by its kind and the node ends itself (MOTION_FLAG_DONE) or loops.
+ * fill in its target, kind (enum AnimationKind), easing and timing; UpdateAnimationNode (Animation.c)
+ * then steps it every frame by its kind and the node ends itself (ANIMATION_FLAG_DONE) or loops.
  * `u` holds the kind's own data, overlaid on the same bytes for every kind. Every kind but
  * the first few runs on the shared timer (time/duration). */
-typedef struct MotionNodeState {
-    void *target;    /* 0x00: the Actor it moves, MOTION_TARGET_VIEW, or a LocalMotionTarget */
-    u8 kind;         /* 0x04: enum MotionKind */
-    u8 easing;       /* 0x05: enum MotionEasing */
-    u16 flags;       /* 0x06: MOTION_FLAG_* */
+typedef struct AnimationNodeState {
+    void *target;    /* 0x00: the Actor it moves, ANIMATION_TARGET_VIEW, or a LocalAnimationTarget */
+    u8 kind;         /* 0x04: enum AnimationKind */
+    u8 easing;       /* 0x05: enum AnimationEasing */
+    u16 flags;       /* 0x06: ANIMATION_FLAG_* */
     f32 time;        /* 0x08: seconds */
     f32 duration;    /* 0x0C: seconds */
-    union MotionNodeData {
-        MotionTracks tracks; /* 0x10: kind 0 */
+    union AnimationNodeData {
+        AnimationTracks tracks; /* 0x10: kind 0 */
         struct {             /* kind 3 */
             u32 startTick;   /* 0x10: 4800 ticks a second */
             f32 from;        /* 0x14 */
@@ -259,16 +259,16 @@ typedef struct MotionNodeState {
                     Vec localDirection; /* 0x3C */
                 };
                 Vec basis[3];        /* 0x24: kind 11 rotates the target's basis rows from these three
-                                      * (OpSetMotionPlaceRotation fills them) */
+                                      * (OpSetAnimationPlaceRotation fills them) */
             };
         } place;
         CurveChannel curve;  /* 0x10: kind 14 */
-        MotionSequence sequence; /* kind 19 */
-        MotionCallback call; /* kind 26 */
-        MotionFade fade;     /* kind 27 */
-        MotionFrames frames; /* kind 18 */
-        MotionKeyframes keys; /* kind 17 */
-        MotionFollow follow;  /* kind 29 */
+        AnimationSequence sequence; /* kind 19 */
+        AnimationCallback call; /* kind 26 */
+        AnimationFade fade;     /* kind 27 */
+        AnimationFrames frames; /* kind 18 */
+        AnimationKeyframes keys; /* kind 17 */
+        AnimationFollow follow;  /* kind 29 */
         struct {             /* kind 21 */
             s16 *frames;     /* 0x10: four frame numbers, or NULL */
             u8 running;      /* 0x14: 1 while the matrices are updated */
@@ -277,7 +277,7 @@ typedef struct MotionNodeState {
             s16 frame;       /* 0x18 */
             u8 pad1A[2];
             f32 timer;       /* 0x1C: seconds since the last frame change */
-            Mtx44 unk20;     /* 0x20: AttachMatrixSpinMotion fills it with a mapping that
+            Mtx44 unk20;     /* 0x20: AttachMatrixSpinAnimation fills it with a mapping that
                               * halves x and y (y flipped) and moves them by 0.5 */
             Mtx44 shown;     /* 0x60: the spin re-centered, for drawing */
             Mtx44 spin;      /* 0xA0: the spin so far */
@@ -285,9 +285,9 @@ typedef struct MotionNodeState {
         struct {             /* kinds 15 and 23 */
             f32 speedU;      /* 0x10: texture units per second, times 1024 */
             f32 speedV;      /* 0x14 */
-            s16 unk18;       /* 0x18: cleared by InitScrollMotion */
+            s16 unk18;       /* 0x18: cleared by InitScrollAnimation */
             s16 minU;        /* 0x1A: the smallest u after the last step */
-            s16 unk1C;       /* 0x1C: cleared by InitScrollMotion */
+            s16 unk1C;       /* 0x1C: cleared by InitScrollAnimation */
             s16 minV;        /* 0x1E */
             ShapeRecord *target; /* 0x20 */
         } scroll;
@@ -295,11 +295,11 @@ typedef struct MotionNodeState {
             f32 first[4];    /* 0x10 */
             f32 second[4];   /* 0x20 */
         } colors;
-        struct {             /* set by OpSetMotionShapes from two nodes' shapes */
+        struct {             /* set by OpSetAnimationShapes from two nodes' shapes */
             ShapeRecord *first;  /* 0x10 */
             ShapeRecord *second; /* 0x14 */
         } shapes;
-        struct {             /* kind 24, a conveyor belt (OpInitConveyorBeltMotion) */
+        struct {             /* kind 24, a conveyor belt (OpInitConveyorBeltAnimation) */
             f32 scrollU;     /* 0x10: how fast its texture coordinate u runs, per second */
             f32 scrollV;     /* 0x14: and v */
             s32 slotOffset;  /* 0x18: the render slot of the surface's model relative to the node's own */
@@ -312,6 +312,6 @@ typedef struct MotionNodeState {
             f32 rate;        /* 0x2C */
         } uv;
     } u;
-} MotionNodeState;
+} AnimationNodeState;
 
 #endif

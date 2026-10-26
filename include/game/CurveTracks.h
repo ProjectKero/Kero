@@ -14,7 +14,7 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src);
 /* Fills in the key's tangents from its neighbours on the spline (either may be NULL). */
 void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, const QuatSplineKey *next);
 
-void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame);
+void EvaluateQuatTrack(Quaternion *out, AnimationTracks *tracks, s32 frame);
 Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame);
 
 #endif

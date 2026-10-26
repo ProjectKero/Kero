@@ -6,8 +6,8 @@
 #include "game/Actor.h"
 #include "game/BubbleTowerExtraData.h"
 #include "game/BombExtraData.h"
-#include "game/MotionNodeState.h"
-#include "game/MotionNodeOps.h"
+#include "game/AnimationNodeState.h"
+#include "game/AnimationNodeOps.h"
 #include "game/GameState.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
@@ -29,7 +29,7 @@
 #include "game/BillboardNumberActor.h"
 #include "game/SfxEmitters.h"
 #include "game/BonusBubbleExtraData.h"
-#include "game/AllocMotionActor.h"
+#include "game/AllocAnimationNode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/ActorEvent.h"
@@ -144,11 +144,11 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
     }
     extra->unkDA = 1;
     if (shapeSource != NULL) {
-        extra->shadow = AllocMotionActor(actor, MOTION_KIND_TEXTURE_KEYFRAMES, MOTION_EASING_EASE_OUT);
+        extra->shadow = AllocAnimationNode(actor, ANIMATION_KIND_TEXTURE_KEYFRAMES, ANIMATION_EASING_EASE_OUT);
         AddTextureKeyframe(extra->shadow);
         AppendTextureKeyframe(extra->shadow, actor->shapeIndex, 3.0f, 1);
         AppendTextureKeyframe(extra->shadow, shapeSource->shapeIndex, 6.0f, 0);
-        ((MotionNodeState *) extra->shadow->extraData)->u.keys.flags = 1;
+        ((AnimationNodeState *) extra->shadow->extraData)->u.keys.flags = 1;
     }
     extra->emitter = SpawnSfxEmitterActor(0x112, extra->center, 20.0f);
     TurnBubbleTower(extra, 0.03f);
@@ -281,7 +281,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
             } else {
                 StartActorEvent(extra->center, 2);
                 extra->unkDA = 3;
-                ((MotionNodeState *) extra->shadow->extraData)->u.keys.index = 0;
+                ((AnimationNodeState *) extra->shadow->extraData)->u.keys.index = 0;
                 PlaySfxAtPositionB(0x113, &extra->hub->pos, 20.0f);
             }
             SubVecXZ(&dir, &player->pos, &extra->center->pos);
@@ -628,7 +628,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         extra->unkDA = 0;
         extra->unk30 = 0.0f;
         extra->flags = 0;
-        ((MotionNodeState *) extra->shadow->extraData)->u.keys.index = 0;
+        ((AnimationNodeState *) extra->shadow->extraData)->u.keys.index = 0;
         extra->top->flags |= 4;
         break;
     }

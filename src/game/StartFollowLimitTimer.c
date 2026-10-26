@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 
 #include "game/StartFollowLimitTimer.h"
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/Actor.h"
 
 /**
@@ -12,12 +12,12 @@
  * Sets a byte at the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with
  * ApplyActorInitValue35 above but otherwise unrelated to it. Confirmed sole
- * caller is OpSetFollowMotionWaiting
+ * caller is OpSetFollowAnimationWaiting
  * (KeroNatives_8002A730), one of the
  * per-actor-type dispatch table's forwarding wrappers.
  */
-void SetFollowMotionWaiting(void *actor) {
-    MotionNodeState *extraData = ((Actor *) actor)->extraData;
+void SetFollowAnimationWaiting(void *actor) {
+    AnimationNodeState *extraData = ((Actor *) actor)->extraData;
     extraData->u.follow.status = 1;
 }
 
@@ -59,7 +59,7 @@ void ApplyActorInitValue35(s32 arg) {
  * the two hardcoded zeros to r4/r5).
  */
 void StartFollowLimitTimer(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear) {
-    MotionNodeState *sub = ctx->extraData;
+    AnimationNodeState *sub = ctx->extraData;
 
     sub->u.follow.status = 3;
     sub->u.follow.elapsed = 0.0f;

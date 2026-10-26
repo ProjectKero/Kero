@@ -3,20 +3,20 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/MotionNodeState.h"
-#include "game/UpdateCallbackMotion.h"
-#include "game/Motion.h"
-#include "game/MotionNodeOps.h"
-#include "game/SpinMotion.h"
-#include "game/UpdateFollowMotion.h"
+#include "game/AnimationNodeState.h"
+#include "game/UpdateCallbackAnimation.h"
+#include "game/Animation.h"
+#include "game/AnimationNodeOps.h"
+#include "game/SpinAnimation.h"
+#include "game/UpdateFollowAnimation.h"
 #include "game/Scene.h"
 #include "game/BubbleGhostExtraData.h"
 
 void TickBubbleGhost(Scene *scene, Actor *actor);
 
-s32 OnBubbleGhostBubbleEffectFaded(MotionFade *fade);
+s32 OnBubbleGhostBubbleEffectFaded(AnimationFade *fade);
 
-s32 OnBubbleGhostEffectFaded(MotionFade *fade);
+s32 OnBubbleGhostEffectFaded(AnimationFade *fade);
 
 void TriggerBubbleGhostEffect(struct Actor *actor);
 

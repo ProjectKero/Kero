@@ -22,7 +22,7 @@ void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
 
     do {
         switch (node->type) {
-        case ACTOR_TYPE_MOTION:
+        case ACTOR_TYPE_ANIMATION:
             break;
         case ACTOR_TYPE_BRANCH:
             if (node->child != NULL) {

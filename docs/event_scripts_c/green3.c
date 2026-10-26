@@ -10,7 +10,7 @@ sub_00292(arg0) {
             ReleaseActor(local_3);
             local_3 = 0;
         } else {
-            SetMotionTarget(local_4, local_3);
+            SetAnimationTarget(local_4, local_3);
             AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 256, 5);
             SetTaskSpeedSpread(local_3, 0, 0.05f);
             SetTaskSizeSpread(local_3, 0, 0.05f);
@@ -71,8 +71,8 @@ sub_009BD(arg0) {
         } else {
             SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
             ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
-            SetMotionTarget(local_4, local_3);
-            SetMotionPlacePoint(local_4, 0, 0, 0);
+            SetAnimationTarget(local_4, local_3);
+            SetAnimationPlacePoint(local_4, 0, 0, 0);
             SpawnQuadParticleTask(local_3, 0, 3, 26, GetActor(24));
             SetTaskDrawFlags(local_3, 0, 2);
             AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 15, 27);
@@ -95,8 +95,8 @@ sub_00A85(arg0) {
         } else {
             SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
             ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
-            SetMotionTarget(local_4, local_3);
-            SetMotionPlacePoint(local_4, 0, 0, 0);
+            SetAnimationTarget(local_4, local_3);
+            SetAnimationPlacePoint(local_4, 0, 0, 0);
             AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 4, 29);
             SpawnQuadParticleTask(local_3, 1, 4, 30, GetActor(639));
             SetTaskDrawFlags(local_3, 1, 2);
@@ -115,8 +115,8 @@ sub_01009(arg0, arg1) {
             ReleaseActor(local_2);
             local_2 = 0;
         } else {
-            SetMotionTarget(local_3, local_2);
-            SetMotionPlacePoint(local_3, 0, 0, 0.4f);
+            SetAnimationTarget(local_3, local_2);
+            SetAnimationPlacePoint(local_3, 0, 0, 0.4f);
             SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
             AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 512, 45);
@@ -282,18 +282,18 @@ sub_02B90(arg0) {
             local_5 = AllocActor(5, local_4, -1);
             local_6 = AllocRenderSlotEntry(local_4, 11, 0);
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
-            SetMotionTarget(local_6, local_5);
-            SetMotionPlacePoint(local_6, 0, 1.0f, 0);
-            SetMotionPlaceRotation(local_6, 1, 0);
+            SetAnimationTarget(local_6, local_5);
+            SetAnimationPlacePoint(local_6, 0, 1.0f, 0);
+            SetAnimationPlaceRotation(local_6, 1, 0);
             StepTrailPool(local_5, 1, 3, 49);
             SetTaskFlags(local_5, 1, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
             local_7 = AllocActor(5, local_4, -1);
             local_8 = AllocRenderSlotEntry(local_4, 11, 0);
             ClearActorFlags(local_7, ACTOR_FLAG_HIDDEN);
-            SetMotionTarget(local_8, local_7);
-            SetMotionPlacePoint(local_8, 0, -1.3f, 0);
-            SetMotionPlaceRotation(local_8, 1, 0);
+            SetAnimationTarget(local_8, local_7);
+            SetAnimationPlacePoint(local_8, 0, -1.3f, 0);
+            SetAnimationPlaceRotation(local_8, 1, 0);
             StepTrailPool(local_7, 0, 4, 51);
             StepTrailPool(local_7, 1, 4, 52);
             StepTrailPool(local_7, 2, 4, 53);
@@ -309,9 +309,9 @@ sub_02B90(arg0) {
             local_9 = AllocActor(5, local_4, -1);
             local_10 = AllocRenderSlotEntry(local_4, 11, 0);
             ClearActorFlags(local_9, ACTOR_FLAG_HIDDEN);
-            SetMotionTarget(local_10, local_9);
-            SetMotionPlacePoint(local_10, 0, 1.0f, 0);
-            SetMotionPlaceRotation(local_10, 1, 0);
+            SetAnimationTarget(local_10, local_9);
+            SetAnimationPlacePoint(local_10, 0, 1.0f, 0);
+            SetAnimationPlaceRotation(local_10, 1, 0);
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_9, 1, 150, 56, 19);
             Wait(5);
             StepTrailPool(local_9, 0, 2, 54);
@@ -370,9 +370,9 @@ sub_02F47() {
             FillBurstPoolFromShape(local_5, 0, GetActor(9));
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
             local_6 = AllocRenderSlotEntry(local_4, 11, 0);
-            SetMotionTarget(local_6, local_5);
-            SetMotionPlacePoint(local_6, 0, 1.0f, 0);
-            SetMotionPlaceRotation(local_6, 1, 0);
+            SetAnimationTarget(local_6, local_5);
+            SetAnimationPlacePoint(local_6, 0, 1.0f, 0);
+            SetAnimationPlaceRotation(local_6, 1, 0);
         }
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         local_5 = AllocRenderSlotEntry(local_4, 20, 0);
@@ -1551,8 +1551,8 @@ event_24(arg0, arg1) {
     sub_0167D(GetActor(345));
     InitFrogTeleporter(GetActor(182), GetActor(185), 28016, 31.0f, 64.0f);
     InitFrogTeleporter(GetActor(185), GetActor(182), 28348, 4.0f, 47.0f);
-    AttachMatrixSpinMotion(GetActor(183), 1);
-    AttachMatrixSpinMotion(GetActor(186), 1);
+    AttachMatrixSpinAnimation(GetActor(183), 1);
+    AttachMatrixSpinAnimation(GetActor(186), 1);
     SetFrogTeleporterOrbitRadius(GetActor(182), 0.7f);
     SetFrogTeleporterOrbitRadius(GetActor(185), 0.7f);
     SetFrogTeleporterTextures(GetActor(182), GetActor(183), 197, 199, 199, 200);
@@ -1561,20 +1561,20 @@ event_24(arg0, arg1) {
     SetFrogTeleporterOrbitRadius(GetActor(188), 0.7f);
     SetFrogTeleporterLaunch(GetActor(188), 2.7f, 73.0f);
     SetFrogTeleporterLaunchSpread(GetActor(188), 10.0f, 0.5f, 3.0f);
-    AttachMatrixSpinMotion(GetActor(189), 1);
+    AttachMatrixSpinAnimation(GetActor(189), 1);
     SetFrogTeleporterTextures(GetActor(188), GetActor(189), 197, 199, 199, 200);
     InitFrogTeleporter(GetActor(191), GetActor(188), 29013, 41.0f, 33.0f);
-    AttachMatrixSpinMotion(GetActor(192), 1);
+    AttachMatrixSpinAnimation(GetActor(192), 1);
     SetFrogTeleporterOrbitRadius(GetActor(191), 0.7f);
     SetFrogTeleporterTextures(GetActor(191), GetActor(192), 197, 199, 199, 200);
     InitFrogTeleporter(GetActor(194), GetActor(191), 29347, 57.8f, 20.1f);
     SetFrogTeleporterOrbitRadius(GetActor(194), 0.7f);
     SetFrogTeleporterLaunch(GetActor(194), 2.7f, 73.0f);
     SetFrogTeleporterLaunchSpread(GetActor(194), 10.0f, 0.5f, 3.0f);
-    AttachMatrixSpinMotion(GetActor(195), 1);
+    AttachMatrixSpinAnimation(GetActor(195), 1);
     SetFrogTeleporterTextures(GetActor(194), GetActor(195), 197, 199, 199, 200);
     InitFrogTeleporter(GetActor(205), GetActor(188), 29679, 16.0f, 13.0f);
-    AttachMatrixSpinMotion(GetActor(206), 1);
+    AttachMatrixSpinAnimation(GetActor(206), 1);
     SetFrogTeleporterOrbitRadius(GetActor(205), 0.7f);
     SetFrogTeleporterTextures(GetActor(205), GetActor(206), 197, 199, 199, 200);
     InitDirtClod(GetActor(269), GetActor(271));

@@ -122,9 +122,9 @@ typedef struct TrackFile {
 } TrackFile;
 
 /* A node's scripted motion: a position track and a rotation track. */
-typedef struct MotionTracks {
+typedef struct AnimationTracks {
     VecTrack pos;  /* 0x0 */
     QuatTrack rot; /* 0x8 */
-} MotionTracks;
+} AnimationTracks;
 
 #endif

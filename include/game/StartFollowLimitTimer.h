@@ -21,6 +21,6 @@ void StartFollowLimitTimer(Actor *ctx, f32 value, SubStateHook onStart, SubState
  * ReleaseActor/ProjectActorDecal elsewhere. */
 void ApplyActorInitValue35(s32 arg);
 
-void SetFollowMotionWaiting(void *actor);
+void SetFollowAnimationWaiting(void *actor);
 
 #endif

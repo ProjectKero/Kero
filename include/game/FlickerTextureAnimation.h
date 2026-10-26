@@ -1,5 +1,5 @@
-#ifndef GAME_FLICKERTEXTUREMOTION_H
-#define GAME_FLICKERTEXTUREMOTION_H
+#ifndef GAME_FLICKERTEXTUREANIMATION_H
+#define GAME_FLICKERTEXTUREANIMATION_H
 
 #include <dolphin/types.h>
 #include "game/DrawItemList.h"
@@ -8,7 +8,7 @@
 #include "game/RenderPipeline.h"
 #include "game/TexBindingCacheAlloc.h"
 
-/* The callback motion block (kind 26, MotionCallback) AttachActorEffect sets
+/* The callback motion block (kind 26, AnimationCallback) AttachActorEffect sets
  * up for SpawnScaledActorCopy, stepped by StepFlickerTexture: the copy is
  * drawn with `texture`, which cycles through eight texture bindings while
  * its alpha flickers. */
@@ -21,12 +21,12 @@ typedef struct FlickerAnim {
     f32 brightness;        /* 0x18: 0-1, drains and restarts at random */
 } FlickerAnim;
 
-typedef struct FlickerTextureMotion {
+typedef struct FlickerTextureAnimation {
     DrawItemList texture;  /* 0x00: CopyTexBindingCacheEntry fills it; unk18 takes the alpha */
-    void *callback;        /* 0x24: MotionCallback.callback, StepFlickerTexture */
+    void *callback;        /* 0x24: AnimationCallback.callback, StepFlickerTexture */
     u8 changed;            /* 0x28: set when the texture changes */
     u8 pad29[3];
     FlickerAnim anim;      /* 0x2C */
-} FlickerTextureMotion; /* size 0x48 */
+} FlickerTextureAnimation; /* size 0x48 */
 
 #endif

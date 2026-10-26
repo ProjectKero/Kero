@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 
-#include "game/MotionNodeState.h"
-#include "game/UpdateCallbackMotion.h"
+#include "game/AnimationNodeState.h"
+#include "game/UpdateCallbackAnimation.h"
 #include "game/Actor.h"
 
 /**
@@ -10,14 +10,14 @@
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Kind 26 of UpdateMotionNode: calls the motion's callback, if it has one,
+ * Kind 26 of UpdateAnimationNode: calls the motion's callback, if it has one,
  * with `node`'s first word and the motion's own block. It takes the frame
  * time like the other motion updaters but does not use it. Its only caller
- * is UpdateMotionNode.
+ * is UpdateAnimationNode.
  */
-void UpdateCallbackMotion(Actor *actor, MotionNodeState *motion, f32 dt) {
-    MotionCallback *call = &motion->u.call;
-    MotionCallbackFn func = call->callback;
+void UpdateCallbackAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
+    AnimationCallback *call = &motion->u.call;
+    AnimationCallbackFn func = call->callback;
 
     if (func != NULL) {
         func(actor->parent, call);

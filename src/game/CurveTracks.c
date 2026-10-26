@@ -343,7 +343,7 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
  * The key search is an inline helper per key type: retail's zero copies
  * and register use come from inlining it.
  */
-void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
+void EvaluateQuatTrack(Quaternion *out, AnimationTracks *tracks, s32 frame) {
     AlignedQuaternion from;
     AlignedQuaternion to;
 

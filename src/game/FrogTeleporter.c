@@ -19,7 +19,7 @@
 #include "game/GetSceneTextureId.h"
 #include "game/GameState.h"
 #include "game/FrogTeleporterState.h"
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorCode.h"
 #include "game/ActorTreeOps.h"
@@ -179,7 +179,7 @@ void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *
         player->rot[i].z = z * cosine + x * sine;
     }
     if (state->follower != NULL) {
-        MotionNodeState *followerData = state->follower->extraData;
+        AnimationNodeState *followerData = state->follower->extraData;
 
         followerData->u.follow.offset.x = player->pos.x - anchor->pos.x;
         followerData->u.follow.offset.z = player->pos.z - anchor->pos.z;
@@ -532,7 +532,7 @@ void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
     state->owner = owner;
     found = FindChildActorByType(owner, 0x15);
     if (found != NULL) {
-        ((MotionNodeState *) found->extraData)->u.spinner.frames = state->textures;
+        ((AnimationNodeState *) found->extraData)->u.spinner.frames = state->textures;
     }
 }
 

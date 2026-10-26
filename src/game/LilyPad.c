@@ -12,7 +12,7 @@
 #include "game/UnitAxes.h"
 #include "game/Vec3Math.h"
 #include "game/ActorMovement.h"
-#include "game/AllocMotionActor.h"
+#include "game/AllocAnimationNode.h"
 #include "game/KeroVM.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/SfxEmitters.h"

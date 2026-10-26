@@ -17,7 +17,7 @@
 #include "game/SfxEmitters.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/ActorTreeOps.h"
 #include "game/ActorAlloc.h"
 #include "game/DolphinRuntimeState.h"
@@ -31,9 +31,9 @@
 /* Gives `part` a copy of `owner` and a child to show `shape` with, driven
  * by `tick`. */
 static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *body, BlizzardMonsterPart *part, u16 shape,
-                                            MotionFrameFn tick) {
+                                            AnimationFrameFn tick) {
     Actor *copy = AllocActor(ACTOR_TYPE_SHAPE, owner, -1);
-    MotionNodeState *childExtra;
+    AnimationNodeState *childExtra;
 
     copy->shapeIndex = owner->shapeIndex;
     copy->extentMin = owner->extentMin;
@@ -49,7 +49,7 @@ static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *b
     part->copy->flags |= 0x18100000;
     part->child = AllocChildActorWithShapeRecordBuffer(part->copy);
     part->child->flags |= 0x100000;
-    childExtra = (MotionNodeState *) part->child->extraData;
+    childExtra = (AnimationNodeState *) part->child->extraData;
     part->copy->shapeIndex = shape;
     part->body = body;
     part->shape = shape;
@@ -65,10 +65,10 @@ static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *b
 static inline void ShowBlizzardMonsterShape(BlizzardMonsterPart *part, u16 oldShape, u16 shape, f32 hold) {
     Actor *child = part->child;
 
-    ResetMotionPlayback(child);
-    AppendMotionFrame(child, oldShape, hold, 0);
-    AppendMotionFrame(child, shape, 0.0f, 0);
-    SetMotionFramesRepeats(child, 1);
+    ResetAnimationPlayback(child);
+    AppendAnimationFrame(child, oldShape, hold, 0);
+    AppendAnimationFrame(child, shape, 0.0f, 0);
+    SetAnimationFramesRepeats(child, 1);
     part->shape = shape;
 }
 
@@ -87,7 +87,7 @@ static inline void CycleBlizzardMonsterStep(BlizzardMonsterPart *part, u16 count
  * The tick of the face: steps through its ten poses (shapes[0..9]) for the
  * body's current mode.
  */
-void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
+void TickBlizzardMonsterFace(AnimationFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;
     f32 hold = SECONDS_PER_FRAME;
     BlizzardMonsterBody *body = part->body;
@@ -235,7 +235,7 @@ void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
  * The tick of the second funnel layer: the first one's sizes and timing,
  * without the size bookkeeping.
  */
-void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
+void TickBlizzardMonsterFunnelB(AnimationFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;
     f32 hold = SECONDS_PER_FRAME;
     BlizzardMonsterBody *body = part->body;
@@ -344,7 +344,7 @@ void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
  * step it has reached, and it records which size that is (body->pose, with
  * the one before in body->prevPose).
  */
-void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
+void TickBlizzardMonsterFunnelA(AnimationFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;
     f32 hold = SECONDS_PER_FRAME;
     BlizzardMonsterBody *body = part->body;

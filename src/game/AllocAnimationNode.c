@@ -3,8 +3,8 @@
 
 #include "game/ActorTreeOps.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/AllocMotionActor.h"
-#include "game/MotionNodeState.h"
+#include "game/AllocAnimationNode.h"
+#include "game/AnimationNodeState.h"
 #include "game/Actor.h"
 
 /**
@@ -26,12 +26,12 @@ s32 RandomSign(void) {
  * Allocates a motion actor (shape -1) under `parent` and, on success, sets
  * its motion `kind` and `easing`.
  */
-Actor *AllocMotionActor(Actor *parent, s8 kind, s8 easing) {
-    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, parent, -1);
+Actor *AllocAnimationNode(Actor *parent, s8 kind, s8 easing) {
+    Actor *actor = AllocActor(ACTOR_TYPE_ANIMATION, parent, -1);
 
     if (actor != NULL) {
-        ((MotionNodeState *) actor->extraData)->kind = kind;
-        ((MotionNodeState *) actor->extraData)->easing = easing;
+        ((AnimationNodeState *) actor->extraData)->kind = kind;
+        ((AnimationNodeState *) actor->extraData)->easing = easing;
     }
 
     return actor;

@@ -237,7 +237,7 @@ void RotateVectors(register void *mtx, register void *dst, register void *src, r
  * nonvolatile f31 (hence the real stack frame/stfd-f31 save here, absent from
  * TransformPoints.c). Gekko paired-single SIMD, hand-transcribed from disasm.
  *
- * Real caller confirmed: UpdateYawSpinMotion calls this with `count`=3
+ * Real caller confirmed: UpdateYawSpinAnimation calls this with `count`=3
  * to re-normalize 3 in-place vectors after building a rotation matrix.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no

@@ -63,11 +63,11 @@ Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 eventCode) {
     extra->state.spreadDir = 0.0f;
     extra->state.spreadSpeed = 0.0f;
     extra->state.spreadAngle = 0.0f;
-    ResetMotionPlayback(child);
-    AppendMotionFrame(child, extra->state.ids[0], 0.5f, 0);
-    AppendMotionFrame(child, extra->state.ids[4], 0.8333333f, 0);
-    AppendMotionFrame(child, extra->state.ids[5], 0.6666667f, 0);
-    SetMotionFramesRepeats(child, -1);
+    ResetAnimationPlayback(child);
+    AppendAnimationFrame(child, extra->state.ids[0], 0.5f, 0);
+    AppendAnimationFrame(child, extra->state.ids[4], 0.8333333f, 0);
+    AppendAnimationFrame(child, extra->state.ids[5], 0.6666667f, 0);
+    SetAnimationFramesRepeats(child, -1);
     return actor;
 }
 
@@ -124,13 +124,13 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
 
     sub->phase = 6;
     sub->timer = 0.46666667f;
-    ResetMotionPlayback(log);
-    AppendMotionFrame(log, sub->ids[1], 0.06666667f, 0);
-    AppendMotionFrame(log, sub->ids[0], 0.06666667f, 0);
-    AppendMotionFrame(log, sub->ids[3], 0.13333334f, 0);
-    AppendMotionFrame(log, sub->ids[1], 0.2f, 0);
-    AppendMotionFrame(log, sub->ids[0], 0.0f, 0);
-    SetMotionFramesRepeats(log, 1);
+    ResetAnimationPlayback(log);
+    AppendAnimationFrame(log, sub->ids[1], 0.06666667f, 0);
+    AppendAnimationFrame(log, sub->ids[0], 0.06666667f, 0);
+    AppendAnimationFrame(log, sub->ids[3], 0.13333334f, 0);
+    AppendAnimationFrame(log, sub->ids[1], 0.2f, 0);
+    AppendAnimationFrame(log, sub->ids[0], 0.0f, 0);
+    SetAnimationFramesRepeats(log, 1);
     PlaySfxAtPositionB(0xF9, &actor->pos, 20.0f);
     dx = player->pos.x - actor->pos.x;
     part = ((RenderSlotExtraData *) player->extraData)->sweep;
@@ -201,15 +201,15 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
         case 1: {
             Actor *log = sub->log;
 
-            ResetMotionPlayback(log);
-            AppendMotionFrame(log, sub->ids[0], 2.0f, 0);
-            AppendMotionFrame(log, sub->ids[1], 0.46666667f, 0);
-            AppendMotionFrame(log, sub->ids[1], 0.06666667f, 0);
-            AppendMotionFrame(log, sub->ids[3], 0.06666667f, 0);
-            AppendMotionFrame(log, sub->ids[2], 0.26666668f, 0);
-            AppendMotionFrame(log, sub->ids[2], 0.13333334f, 0);
-            AppendMotionFrame(log, sub->ids[1], 0.0f, 0);
-            SetMotionFramesRepeats(log, 1);
+            ResetAnimationPlayback(log);
+            AppendAnimationFrame(log, sub->ids[0], 2.0f, 0);
+            AppendAnimationFrame(log, sub->ids[1], 0.46666667f, 0);
+            AppendAnimationFrame(log, sub->ids[1], 0.06666667f, 0);
+            AppendAnimationFrame(log, sub->ids[3], 0.06666667f, 0);
+            AppendAnimationFrame(log, sub->ids[2], 0.26666668f, 0);
+            AppendAnimationFrame(log, sub->ids[2], 0.13333334f, 0);
+            AppendAnimationFrame(log, sub->ids[1], 0.0f, 0);
+            SetAnimationFramesRepeats(log, 1);
             sub->timer = 3.0f;
             sub->phase = 2;
             PlaySfxAtPositionB(0xF8, &actor->pos, 20.0f);
@@ -245,11 +245,11 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
 
             sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 0.0f)) {
-                ResetMotionPlayback(log);
-                AppendMotionFrame(log, sub->ids[0], 0.5f, 0);
-                AppendMotionFrame(log, sub->ids[4], 0.8333333f, 0);
-                AppendMotionFrame(log, sub->ids[5], 0.6666667f, 0);
-                SetMotionFramesRepeats(log, -1);
+                ResetAnimationPlayback(log);
+                AppendAnimationFrame(log, sub->ids[0], 0.5f, 0);
+                AppendAnimationFrame(log, sub->ids[4], 0.8333333f, 0);
+                AppendAnimationFrame(log, sub->ids[5], 0.6666667f, 0);
+                SetAnimationFramesRepeats(log, -1);
                 sub->phase = 7;
             }
             break;

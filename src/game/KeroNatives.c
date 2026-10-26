@@ -9,8 +9,8 @@
 #include "game/StrokePlay.h"
 #include "game/KeroNatives.h"
 #include "game/BitArray.h"
-#include "game/MotionNodeState.h"
-#include "game/Motion.h"
+#include "game/AnimationNodeState.h"
+#include "game/Animation.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ParticleTask.h"
 #include "game/ParticleTasks.h"
@@ -1104,16 +1104,16 @@ void OpGetActorSubtype(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Allocates a motion node (actor type 8) from stack[-3], sets its kind to
+ * Allocates an animation node (actor type 8) from stack[-3], sets its kind to
  * stack[-2] and easing to stack[-1], and returns it (NULL on failure). Retail
  * re-reads extraData for each store.
  */
 void OpAllocRenderSlotEntry(KeroFiber *ctx, void *src) {
-    Actor *slot = AllocActor(ACTOR_TYPE_MOTION, *(Actor **) ((u8 *) src - 0xC), -1);
+    Actor *slot = AllocActor(ACTOR_TYPE_ANIMATION, *(Actor **) ((u8 *) src - 0xC), -1);
 
     if (slot != NULL) {
-        ((MotionNodeState *) slot->extraData)->kind = *(s32 *) ((u8 *) src - 8);
-        ((MotionNodeState *) slot->extraData)->easing = *(s32 *) ((u8 *) src - 4);
+        ((AnimationNodeState *) slot->extraData)->kind = *(s32 *) ((u8 *) src - 8);
+        ((AnimationNodeState *) slot->extraData)->easing = *(s32 *) ((u8 *) src - 4);
     }
     ctx->result = (s32) slot;
 }
@@ -1123,13 +1123,13 @@ void OpAllocRenderSlotEntry(KeroFiber *ctx, void *src) {
  * @note Size: 0x9C
  * @note Match: 100%
  *
- * Gives motion node stack[-3] the position track at script entry stack[-2] and
+ * Gives animation node stack[-3] the position track at script entry stack[-2] and
  * the rotation track at entry stack[-1] (an entry of 0 or less clears the
  * track) and restarts its timer.
  */
-void OpSetMotionTracks(KeroFiber *record, void *stack) {
+void OpSetAnimationTracks(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    MotionNodeState *state = ((Actor *) argStack[-3])->extraData;
+    AnimationNodeState *state = ((Actor *) argStack[-3])->extraData;
     TrackFile *src;
 
     if (argStack[-2] > 0) {
@@ -1138,7 +1138,7 @@ void OpSetMotionTracks(KeroFiber *record, void *stack) {
     } else {
         src = NULL;
     }
-    SetMotionPosTrack(&state->u.tracks, src);
+    SetAnimationPosTrack(&state->u.tracks, src);
 
     if (argStack[-1] > 0) {
         u8 *resolved = GetKeroResource(record->vm, argStack[-1]);
@@ -1146,7 +1146,7 @@ void OpSetMotionTracks(KeroFiber *record, void *stack) {
     } else {
         src = NULL;
     }
-    SetMotionRotTrack(&state->u.tracks, src);
+    SetAnimationRotTrack(&state->u.tracks, src);
 
     state->time = 0.0f;
 }
@@ -1156,9 +1156,9 @@ void OpSetMotionTracks(KeroFiber *record, void *stack) {
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Sets motion node stack[-2]'s target to stack[-1].
+ * Sets animation node stack[-2]'s target to stack[-1].
  */
-void OpSetMotionTarget(KeroFiber *unused, void *endRaw) {
+void OpSetAnimationTarget(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(s32 *) (*(u8 **) (*(u8 **) (end - 8) + 0x74)) = *(s32 *) (end - 4);
 }
@@ -1168,14 +1168,14 @@ void OpSetMotionTarget(KeroFiber *unused, void *endRaw) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Sets field-of-view motion node stack[-5] to go from stack[-3] at tick
+ * Sets field-of-view animation node stack[-5] to go from stack[-3] at tick
  * stack[-4] to stack[-1] at tick stack[-2], both scaled by the active view's
  * aspect, and restarts its timer.
  */
-void OpSetFovMotion(KeroFiber *record, void *stack) {
+void OpSetFovAnimation(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     SceneView *renderState = g_scene->activeView;
-    MotionNodeState *inner = ((Actor *) argStack[-5])->extraData;
+    AnimationNodeState *inner = ((Actor *) argStack[-5])->extraData;
 
     inner->u.fov.startTick = argStack[-4];
     inner->u.fov.from = renderState->aspect * *(f32 *) &argStack[-3];
@@ -1205,15 +1205,15 @@ void OpRelinkActorPoolNode(KeroFiber *owner, void *stack) {
  * @note Size: 0x70
  * @note Match: 100%
  *
- * Starts a slide on motion node stack[-5] from its parent's position (also
+ * Starts a slide on animation node stack[-5] from its parent's position (also
  * stored as `current`) to stack[-3..-1] over stack[-4] seconds. Does nothing
  * without a parent.
  */
-void OpStartSlideMotionFromParent(KeroFiber *dest, void *stackRaw) {
+void OpStartSlideAnimationFromParent(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-5];
     Actor *parent = actor->parent;
-    MotionNodeState *extraData = actor->extraData;
+    AnimationNodeState *extraData = actor->extraData;
 
     if (parent == NULL) {
         return;
@@ -1235,15 +1235,15 @@ void OpStartSlideMotionFromParent(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0xE8
  * @note Match: 100%
  *
- * Starts a turn on motion node stack[-4], from its parent's current rotation to
+ * Starts a turn on animation node stack[-4], from its parent's current rotation to
  * that rotation turned stack[-1] degrees about unit axis stack[-2], over
  * stack[-3] seconds. Does nothing without a parent.
  */
-void OpStartTurnMotionByAxisAngle(KeroFiber *record, void *stack) {
+void OpStartTurnAnimationByAxisAngle(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *base = (Actor *) argStack[-4];
     Actor *hdr = base->parent;
-    MotionNodeState *inner = base->extraData;
+    AnimationNodeState *inner = base->extraData;
 
     if (hdr != NULL) {
         Vec buf2[3] __attribute__((aligned(16)));
@@ -1274,15 +1274,15 @@ void OpStartTurnMotionByAxisAngle(KeroFiber *record, void *stack) {
  * @note Size: 0xB4
  * @note Match: 100%
  *
- * Starts a turn on motion node stack[-6], from its parent's current rotation
+ * Starts a turn on animation node stack[-6], from its parent's current rotation
  * (also stored as `last`) to the rotation about the axis stack[-4..-2], over
  * stack[-5] seconds. Does nothing without a parent.
  */
-void OpStartTurnMotionToAxis(KeroFiber *record, void *stack) {
+void OpStartTurnAnimationToAxis(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *base = (Actor *) argStack[-6];
     Actor *hdr = base->parent;
-    MotionNodeState *inner = base->extraData;
+    AnimationNodeState *inner = base->extraData;
 
     if (hdr != NULL) {
         /* Only the axis is set: the angle AxisAngleToQuat reads is whatever
@@ -1312,12 +1312,12 @@ void OpStartTurnMotionToAxis(KeroFiber *record, void *stack) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Sets snap motion node stack[-4]'s vertices (the parent's attach points it sits
+ * Sets snap animation node stack[-4]'s vertices (the parent's attach points it sits
  * between) to stack[-3..-1].
  */
-void OpSetSnapMotionVertices(KeroFiber *dest, void *stackRaw) {
+void OpSetSnapAnimationVertices(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MotionNodeState *extraData = ((Actor *) stack[-4])->extraData;
+    AnimationNodeState *extraData = ((Actor *) stack[-4])->extraData;
 
     extraData->u.snap.vertices[0] = stack[-3];
     extraData->u.snap.vertices[1] = stack[-2];
@@ -1331,7 +1331,7 @@ void OpSetSnapMotionVertices(KeroFiber *dest, void *stackRaw) {
  *
  * Returns the first word of actor stack[-1]'s extraData (no NULL check).
  */
-void OpGetMotionTarget(KeroFiber *dest, void *stackRaw) {
+void OpGetAnimationTarget(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     void *extraData = actor->extraData;
@@ -1343,11 +1343,11 @@ void OpGetMotionTarget(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Sets place motion node stack[-4]'s point to stack[-3..-1].
+ * Sets place animation node stack[-4]'s point to stack[-3..-1].
  */
-void OpSetMotionPlacePoint(KeroFiber *dest, void *stackRaw) {
+void OpSetAnimationPlacePoint(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MotionNodeState *extraData = ((Actor *) stack[-4])->extraData;
+    AnimationNodeState *extraData = ((Actor *) stack[-4])->extraData;
 
     extraData->u.place.point.x = *(f32 *) &stack[-3];
     extraData->u.place.point.y = *(f32 *) &stack[-2];
@@ -1359,12 +1359,12 @@ void OpSetMotionPlacePoint(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Sets motion node stack[-2]'s kind to stack[-1].
+ * Sets animation node stack[-2]'s kind to stack[-1].
  */
-void OpSetMotionKind(KeroFiber *unused, void *endRaw) {
+void OpSetAnimationKind(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     Actor *actor = *(Actor **) (end - 8);
-    ((MotionNodeState *) actor->extraData)->kind = *(s32 *) (end - 4);
+    ((AnimationNodeState *) actor->extraData)->kind = *(s32 *) (end - 4);
 }
 
 /**
@@ -1372,12 +1372,12 @@ void OpSetMotionKind(KeroFiber *unused, void *endRaw) {
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Sets motion node stack[-2]'s easing to stack[-1].
+ * Sets animation node stack[-2]'s easing to stack[-1].
  */
-void OpSetMotionEasing(KeroFiber *unused, void *endRaw) {
+void OpSetAnimationEasing(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     Actor *actor = *(Actor **) (end - 8);
-    ((MotionNodeState *) actor->extraData)->easing = *(s32 *) (end - 4);
+    ((AnimationNodeState *) actor->extraData)->easing = *(s32 *) (end - 4);
 }
 
 /**
@@ -1385,12 +1385,12 @@ void OpSetMotionEasing(KeroFiber *unused, void *endRaw) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Sets flags stack[-1] on motion node stack[-2].
+ * Sets flags stack[-1] on animation node stack[-2].
  */
-void OpSetMotionFlags(KeroFiber *owner, void *stack) {
+void OpSetAnimationFlags(KeroFiber *owner, void *stack) {
     Actor *actor = *(Actor **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
-    MotionNodeState *extraData = actor->extraData;
+    AnimationNodeState *extraData = actor->extraData;
 
     extraData->flags |= mask;
 }
@@ -1400,12 +1400,12 @@ void OpSetMotionFlags(KeroFiber *owner, void *stack) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Clears flags stack[-1] on motion node stack[-2].
+ * Clears flags stack[-1] on animation node stack[-2].
  */
-void OpClearMotionFlags(KeroFiber *owner, void *stack) {
+void OpClearAnimationFlags(KeroFiber *owner, void *stack) {
     Actor *actor = *(Actor **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
-    MotionNodeState *extraData = actor->extraData;
+    AnimationNodeState *extraData = actor->extraData;
 
     extraData->flags &= ~mask;
 }
@@ -1415,12 +1415,12 @@ void OpClearMotionFlags(KeroFiber *owner, void *stack) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Sets slide motion node stack[-5]'s start point to stack[-4..-2] and its start
+ * Sets slide animation node stack[-5]'s start point to stack[-4..-2] and its start
  * field of view to stack[-1].
  */
-void OpSetSlideMotionStart(KeroFiber *dest, void *stackRaw) {
+void OpSetSlideAnimationStart(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MotionNodeState *extraData = ((Actor *) stack[-5])->extraData;
+    AnimationNodeState *extraData = ((Actor *) stack[-5])->extraData;
 
     extraData->u.slide.from.x = *(f32 *) &stack[-4];
     extraData->u.slide.from.y = *(f32 *) &stack[-3];
@@ -1433,12 +1433,12 @@ void OpSetSlideMotionStart(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Sets slide motion node stack[-5]'s end point to stack[-4..-2] and its end
+ * Sets slide animation node stack[-5]'s end point to stack[-4..-2] and its end
  * field of view to stack[-1].
  */
-void OpSetSlideMotionEnd(KeroFiber *dest, void *stackRaw) {
+void OpSetSlideAnimationEnd(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MotionNodeState *extraData = ((Actor *) stack[-5])->extraData;
+    AnimationNodeState *extraData = ((Actor *) stack[-5])->extraData;
 
     extraData->u.slide.to.x = *(f32 *) &stack[-4];
     extraData->u.slide.to.y = *(f32 *) &stack[-3];
@@ -1451,12 +1451,12 @@ void OpSetSlideMotionEnd(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x84
  * @note Match: 100%
  *
- * Converts the two RGBA colors of motion node stack[-1] to HSV in place,
+ * Converts the two RGBA colors of animation node stack[-1] to HSV in place,
  * keeping their alpha.
  */
 void OpConvertActorColorPairToHsv(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    MotionNodeState *inner = ((Actor *) argStack[-1])->extraData;
+    AnimationNodeState *inner = ((Actor *) argStack[-1])->extraData;
     f32 hsva[4] __attribute__((aligned(16)));
 
     RgbToHsv(hsva, inner->u.colors.first);
@@ -1475,13 +1475,13 @@ void OpConvertActorColorPairToHsv(KeroFiber *record, void *stack) {
  * @note Size: 0x50
  * @note Match: 100%
  *
- * Makes motion node stack[-2] drive texture cache slot stack[-1]
+ * Makes animation node stack[-2] drive texture cache slot stack[-1]
  * (GetTextureCacheSlot): sets it as the target and sets flag 0x200.
  */
-void OpSetMotionNodeTextureSlot(KeroFiber *owner, void *stack) {
+void OpSetAnimationNodeTextureSlot(KeroFiber *owner, void *stack) {
     Actor *actor = ((Actor **) stack)[-2];
     s32 index = ((s32 *) stack)[-1];
-    MotionNodeState *extraData = actor->extraData;
+    AnimationNodeState *extraData = actor->extraData;
 
     extraData->target = GetTextureCacheSlot(g_renderState.texBindingCache, index);
     extraData->flags |= 0x200;
@@ -1492,16 +1492,16 @@ void OpSetMotionNodeTextureSlot(KeroFiber *owner, void *stack) {
  * @note Size: 0x50
  * @note Match: 100%
  *
- * Makes motion node stack[-2] drive scene light stack[-1] (NULL if none): sets
- * it as the target, sets MOTION_FLAG_LOCAL and clears flag 0x200.
+ * Makes animation node stack[-2] drive scene light stack[-1] (NULL if none): sets
+ * it as the target, sets ANIMATION_FLAG_LOCAL and clears flag 0x200.
  */
 void OpSetNodeSceneLight(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *node = (Actor *) stack[-2];
-    MotionNodeState *slot = node->extraData;
+    AnimationNodeState *slot = node->extraData;
 
     slot->target = GetSceneLight(g_scene->lights, stack[-1]);
-    slot->flags = (slot->flags & ~0x0200) | MOTION_FLAG_LOCAL;
+    slot->flags = (slot->flags & ~0x0200) | ANIMATION_FLAG_LOCAL;
 }
 
 /**
@@ -1509,17 +1509,17 @@ void OpSetNodeSceneLight(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Sets motion node stack[-2]'s duration to stack[-1], restarts its timer and
- * clears MOTION_FLAG_DONE.
+ * Sets animation node stack[-2]'s duration to stack[-1], restarts its timer and
+ * clears ANIMATION_FLAG_DONE.
  */
-void OpSetMotionDuration(KeroFiber *dest, void *stackRaw) {
+void OpSetAnimationDuration(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     f32 value = *(f32 *) &stack[-1];
-    MotionNodeState *extraData = ((Actor *) stack[-2])->extraData;
+    AnimationNodeState *extraData = ((Actor *) stack[-2])->extraData;
 
     extraData->duration = value;
     extraData->time = 0.0f;
-    extraData->flags &= ~MOTION_FLAG_DONE;
+    extraData->flags &= ~ANIMATION_FLAG_DONE;
 }
 
 /**
@@ -1527,14 +1527,14 @@ void OpSetMotionDuration(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0xB4
  * @note Match: 100%
  *
- * Fills place motion node stack[-3]'s basis with a rotation of stack[-1]
+ * Fills place animation node stack[-3]'s basis with a rotation of stack[-1]
  * degrees about unit axis stack[-2] (transposed).
  */
-void OpSetMotionPlaceRotation(KeroFiber *record, void *stack) {
+void OpSetAnimationPlaceRotation(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec *axis = &g_unitAxes[argStack[-2]];
     f32 angle = (PI_F * *(f32 *) &argStack[-1]) / 180.0f;
-    MotionNodeState *inner = ((Actor *) argStack[-3])->extraData;
+    AnimationNodeState *inner = ((Actor *) argStack[-3])->extraData;
     AlignedMtx44 mtx;
 
     AxisAngleToMtx44(mtx.m, axis, angle);
@@ -1555,14 +1555,14 @@ void OpSetMotionPlaceRotation(KeroFiber *record, void *stack) {
  * @note Size: 0x44
  * @note Match: 100%
  *
- * Sets motion node stack[-3]'s shapes.first and shapes.second to the shapes of
+ * Sets animation node stack[-3]'s shapes.first and shapes.second to the shapes of
  * nodes stack[-2] and stack[-1].
  */
-void OpSetMotionShapes(KeroFiber *record, void *stack) {
+void OpSetAnimationShapes(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     ShapeTable *table = g_scene->shapeTable;
     u16 idx1 = ((Actor *) argStack[-2])->shapeIndex;
-    MotionNodeState *inner = ((Actor *) argStack[-3])->extraData;
+    AnimationNodeState *inner = ((Actor *) argStack[-3])->extraData;
 
     inner->u.shapes.first = table->entries[idx1].shape;
 
@@ -1578,12 +1578,12 @@ void OpSetMotionShapes(KeroFiber *record, void *stack) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Returns whether motion node stack[-1]'s timer has run out (MOTION_FLAG_DONE).
+ * Returns whether animation node stack[-1]'s timer has run out (ANIMATION_FLAG_DONE).
  */
-void OpIsMotionDone(KeroFiber *dest, void *stackRaw) {
+void OpIsAnimationDone(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
-    MotionNodeState *extraData = actor->extraData;
+    AnimationNodeState *extraData = actor->extraData;
     dest->result = (extraData->flags >> 0xD) & 1;
 }
 
@@ -1592,13 +1592,13 @@ void OpIsMotionDone(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x60
  * @note Match: 100%
  *
- * Loads curve motion node stack[-2]'s channel from the script resource
+ * Loads curve animation node stack[-2]'s channel from the script resource
  * stack[-1], past its first word (none for an entry of 0 or less), and restarts
  * its timer.
  */
 void OpLoadCurveChannel(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    MotionNodeState *inner = ((Actor *) argStack[-2])->extraData;
+    AnimationNodeState *inner = ((Actor *) argStack[-2])->extraData;
     void *arg2;
 
     if (argStack[-1] > 0) {
@@ -1617,13 +1617,13 @@ void OpLoadCurveChannel(KeroFiber *record, void *stack) {
  * @note Size: 0x74
  * @note Match: 100%
  *
- * Sets spin motion node stack[-5]'s axis to the normalized stack[-4..-2] and its
+ * Sets spin animation node stack[-5]'s axis to the normalized stack[-4..-2] and its
  * full turn to stack[-1] degrees.
  */
-void OpSetSpinMotionAxisAndTurn(KeroFiber *record, void *stack) {
+void OpSetSpinAnimationAxisAndTurn(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *outer = (Actor *) argStack[-5];
-    MotionNodeState *inner = outer->extraData;
+    AnimationNodeState *inner = outer->extraData;
     Vec vec3;
 
     vec3.x = *(f32 *) &argStack[-4];
@@ -1640,11 +1640,11 @@ void OpSetSpinMotionAxisAndTurn(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Starts a texture scroll on node stack[-3] at speeds stack[-2] (u) and
- * stack[-1] (v) (InitScrollMotion).
+ * stack[-1] (v) (InitScrollAnimation).
  */
-void OpInitScrollMotion(KeroFiber *dest, void *stackRaw) {
+void OpInitScrollAnimation(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    InitScrollMotion((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    InitScrollAnimation((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1652,12 +1652,12 @@ void OpInitScrollMotion(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Sets scroll motion node stack[-3]'s speeds to stack[-2] (u) and stack[-1] (v)
+ * Sets scroll animation node stack[-3]'s speeds to stack[-2] (u) and stack[-1] (v)
  * and zeroes unk18, unk1C, minU and minV (stored in retail's order).
  */
 void OpSetTextureScroll(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MotionNodeState *sub = ((Actor *) stack[-3])->extraData;
+    AnimationNodeState *sub = ((Actor *) stack[-3])->extraData;
 
     sub->u.scroll.speedU = *(f32 *) &stack[-2];
     sub->u.scroll.speedV = *(f32 *) &stack[-1];
@@ -1672,7 +1672,7 @@ void OpSetTextureScroll(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Shifts the texture coordinates under scroll motion node stack[-3] by random
+ * Shifts the texture coordinates under scroll animation node stack[-3] by random
  * amounts up to stack[-2] (u) and stack[-1] (v) (ScatterTreeTextureOffsets).
  */
 void OpScatterTreeTextureOffsets(KeroFiber *dest, void *stackRaw) {
@@ -1685,12 +1685,12 @@ void OpScatterTreeTextureOffsets(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Sets motion node stack[-4]'s words: field10 and field14 to the negated
+ * Sets animation node stack[-4]'s words: field10 and field14 to the negated
  * stack[-3] and stack[-2], field18 to stack[-1].
  */
-void OpInitConveyorBeltMotion(KeroFiber *dest, void *stackRaw) {
+void OpInitConveyorBeltAnimation(KeroFiber *dest, void *stackRaw) {
     u8 *raw = (u8 *) stackRaw;
-    MotionNodeState *extraData = (*(Actor **) (raw - 0x10))->extraData;
+    AnimationNodeState *extraData = (*(Actor **) (raw - 0x10))->extraData;
 
     extraData->u.conveyorBelt.scrollU = -*(f32 *) (raw - 0xc);
     extraData->u.conveyorBelt.scrollV = -*(f32 *) (raw - 0x8);
@@ -1823,15 +1823,15 @@ void OpConfigureActorFromCtx(KeroFiber *unused, void *ctx) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Sets up a texture rotation on motion node stack[-4] (InitUvRotateMotion): the
+ * Sets up a texture rotation on animation node stack[-4] (InitUvRotateAnimation): the
  * texture of node stack[-3]'s shape, its item stack[-2], turning at stack[-1]
  * degrees per second.
  */
-void OpInitUvRotateMotion(KeroFiber *record, void *stack) {
+void OpInitUvRotateAnimation(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     void *base = (void *) argStack[-4];
 
-    InitUvRotateMotion((MotionNodeState *) ((Actor *) base)->extraData, (Actor *) argStack[-3], argStack[-2], *(f32 *) &argStack[-1]);
+    InitUvRotateAnimation((AnimationNodeState *) ((Actor *) base)->extraData, (Actor *) argStack[-3], argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**

@@ -4,12 +4,12 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/SlimyExtraData.h"
-#include "game/MotionNodeState.h"
-#include "game/UpdateCallbackMotion.h"
-#include "game/Motion.h"
-#include "game/MotionNodeOps.h"
-#include "game/SpinMotion.h"
-#include "game/UpdateFollowMotion.h"
+#include "game/AnimationNodeState.h"
+#include "game/UpdateCallbackAnimation.h"
+#include "game/Animation.h"
+#include "game/AnimationNodeOps.h"
+#include "game/SpinAnimation.h"
+#include "game/UpdateFollowAnimation.h"
 #include "game/Scene.h"
 
 void DrawParticleTexturedQuads(struct SceneView *view, Actor *node, void *item);
@@ -34,9 +34,9 @@ s32 TickSlimy(Scene *scene, Actor *actor);
 void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body);
 void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body);
 void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body);
-void LiftFrogOntoSlimy(MotionFrames *seq, void *arg);
-void OnSlimyFirstPoseReached(struct MotionFrames *seq, void *data);
-void OnSlimySecondPoseReached(struct MotionFrames *seq, void *data);
+void LiftFrogOntoSlimy(AnimationFrames *seq, void *arg);
+void OnSlimyFirstPoseReached(struct AnimationFrames *seq, void *data);
+void OnSlimySecondPoseReached(struct AnimationFrames *seq, void *data);
 void ResumeSlimy(Actor *actor);
 void PauseSlimy(Actor *actor);
 Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 eventIndex);

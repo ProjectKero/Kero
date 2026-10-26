@@ -11,8 +11,8 @@ sub_008A5(arg0, arg1) {
         } else {
             SetActorFlags(local_2, ACTOR_FLAG_DYNAMIC);
             ClearActorFlags(local_2, ACTOR_FLAG_HIDDEN);
-            SetMotionTarget(local_3, local_2);
-            SetMotionPlacePoint(local_3, 0, 1.2f, 0);
+            SetAnimationTarget(local_3, local_2);
+            SetAnimationPlacePoint(local_3, 0, 1.2f, 0);
             AllocTaskAndApplySpawnTemplateInline1(local_2, 0, 1, 25);
             SetTaskFlags(local_2, 0, PARTICLE_TASK_LOCAL_SPACE);
             SpawnQuadParticleTask(local_2, 1, 64, 23, GetActor(632));
@@ -43,8 +43,8 @@ sub_009BD(arg0) {
         } else {
             SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
             ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
-            SetMotionTarget(local_4, local_3);
-            SetMotionPlacePoint(local_4, 0, 0, 0);
+            SetAnimationTarget(local_4, local_3);
+            SetAnimationPlacePoint(local_4, 0, 0, 0);
             SpawnQuadParticleTask(local_3, 0, 3, 26, GetActor(24));
             SetTaskDrawFlags(local_3, 0, 2);
             AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 15, 27);
@@ -67,8 +67,8 @@ sub_00A85(arg0) {
         } else {
             SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
             ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
-            SetMotionTarget(local_4, local_3);
-            SetMotionPlacePoint(local_4, 0, 0, 0);
+            SetAnimationTarget(local_4, local_3);
+            SetAnimationPlacePoint(local_4, 0, 0, 0);
             AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 4, 29);
             SpawnQuadParticleTask(local_3, 1, 4, 30, GetActor(639));
             SetTaskDrawFlags(local_3, 1, 2);
@@ -256,18 +256,18 @@ sub_02C8F(arg0) {
             local_5 = AllocActor(5, local_4, -1);
             local_6 = AllocRenderSlotEntry(local_4, 11, 0);
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
-            SetMotionTarget(local_6, local_5);
-            SetMotionPlacePoint(local_6, 0, 1.0f, 0);
-            SetMotionPlaceRotation(local_6, 1, 0);
+            SetAnimationTarget(local_6, local_5);
+            SetAnimationPlacePoint(local_6, 0, 1.0f, 0);
+            SetAnimationPlaceRotation(local_6, 1, 0);
             StepTrailPool(local_5, 1, 3, 49);
             SetTaskFlags(local_5, 1, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
             local_7 = AllocActor(5, local_4, -1);
             local_8 = AllocRenderSlotEntry(local_4, 11, 0);
             ClearActorFlags(local_7, ACTOR_FLAG_HIDDEN);
-            SetMotionTarget(local_8, local_7);
-            SetMotionPlacePoint(local_8, 0, -1.3f, 0);
-            SetMotionPlaceRotation(local_8, 1, 0);
+            SetAnimationTarget(local_8, local_7);
+            SetAnimationPlacePoint(local_8, 0, -1.3f, 0);
+            SetAnimationPlaceRotation(local_8, 1, 0);
             StepTrailPool(local_7, 0, 4, 51);
             StepTrailPool(local_7, 1, 4, 52);
             StepTrailPool(local_7, 2, 4, 53);
@@ -283,9 +283,9 @@ sub_02C8F(arg0) {
             local_9 = AllocActor(5, local_4, -1);
             local_10 = AllocRenderSlotEntry(local_4, 11, 0);
             ClearActorFlags(local_9, ACTOR_FLAG_HIDDEN);
-            SetMotionTarget(local_10, local_9);
-            SetMotionPlacePoint(local_10, 0, 1.0f, 0);
-            SetMotionPlaceRotation(local_10, 1, 0);
+            SetAnimationTarget(local_10, local_9);
+            SetAnimationPlacePoint(local_10, 0, 1.0f, 0);
+            SetAnimationPlaceRotation(local_10, 1, 0);
             AllocTaskAndApplySpawnTemplateInlineQuantized1(local_9, 1, 150, 56, 19);
             Wait(5);
             StepTrailPool(local_9, 0, 2, 54);
@@ -344,9 +344,9 @@ sub_03046() {
             FillBurstPoolFromShape(local_5, 0, GetActor(9));
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
             local_6 = AllocRenderSlotEntry(local_4, 11, 0);
-            SetMotionTarget(local_6, local_5);
-            SetMotionPlacePoint(local_6, 0, 1.0f, 0);
-            SetMotionPlaceRotation(local_6, 1, 0);
+            SetAnimationTarget(local_6, local_5);
+            SetAnimationPlacePoint(local_6, 0, 1.0f, 0);
+            SetAnimationPlaceRotation(local_6, 1, 0);
         }
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
         local_5 = AllocRenderSlotEntry(local_4, 20, 0);
@@ -1555,13 +1555,13 @@ sub_07E24() {
     if (local_3) {
         local_4 = AllocRenderSlotEntry(0, 23, -1);
         if (local_4) {
-            SetMotionTarget(local_4, local_3);
+            SetAnimationTarget(local_4, local_3);
             SetTextureScroll(local_4, 0, -1.0f);
         }
     }
     local_4 = AllocRenderSlotEntry(0, 24, -1);
     if (local_4) {
-        InitConveyorBeltMotion(local_4, 0, -1.0f, 1);
+        InitConveyorBeltAnimation(local_4, 0, -1.0f, 1);
         local_2 = 0;
         while (local_2 < 173) {
             SetActorBorrowedExtraData(local_4, GetActor(local_2 + 67));

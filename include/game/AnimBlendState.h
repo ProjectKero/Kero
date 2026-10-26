@@ -7,8 +7,8 @@ struct Actor;
 
 /* The start of a vertex-animated actor's extraData. The actor is drawn as
  * a blend between two keyframes of its shape (DrawAnimBlendShapeNode), and
- * a frame-sequence motion node advances the keyframes and the weight
- * (UpdateFrameSequenceMotion). */
+ * a frame-sequence animation node advances the keyframes and the weight
+ * (UpdateFrameSequenceAnimation). */
 typedef struct AnimBlendState {
     u16 fromShape;            /* 0x00: the keyframe it is leaving, a shape table index */
     u16 toShape;              /* 0x02: the keyframe it is heading to */

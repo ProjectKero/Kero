@@ -2,7 +2,7 @@
 #define GAME_BLIZZARDMONSTER_H
 
 #include <dolphin/types.h>
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/Actor.h"
 #include <dolphin/mtx.h>
 #include "game/BlizzardMonsterExtraData.h"
@@ -35,10 +35,10 @@ void PauseBlizzardMonster(Actor *actor);
 
 Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 eventIndex);
 
-void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg);
+void TickBlizzardMonsterFunnelA(AnimationFrames *seq, void *arg);
 
-void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg);
+void TickBlizzardMonsterFunnelB(AnimationFrames *seq, void *arg);
 
-void TickBlizzardMonsterFace(MotionFrames *seq, void *arg);
+void TickBlizzardMonsterFace(AnimationFrames *seq, void *arg);
 
 #endif

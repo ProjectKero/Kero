@@ -4,18 +4,18 @@
  * - found via a whole-.text `lis`/`addi` pair scan for each function's
  * own address (see tools/elfutil.py's find_address_taken_refs). Each
  * has TWO real reference sites, always the same shape: the callback's
- * address is loaded into r5 immediately before `bl StartFadeMotion`
+ * address is loaded into r5 immediately before `bl StartFadeAnimation`
  * (.text:0x80032930, size 0x130, still undecompiled) alongside an
  * object pointer (r3) and a small integer (r4, seen as 1 and 2 across
- * the 4 sites) - i.e. `StartFadeMotion(obj, eventOrSlotId, callback)`, a
+ * the 4 sites) - i.e. `StartFadeAnimation(obj, eventOrSlotId, callback)`, a
  * generic event-handler/callback REGISTRATION function. OnBubbleGhostBubbleEffectFaded
  * sites: 0x800609CC/0x800609D0 and 0x80060B18/0x80060B20. OnBubbleGhostEffectFaded
  * sites: 0x8005FF78/0x8005FF88 and 0x80060324/0x8006032C. Both
  * callbacks clear/set flag bits on a shared nested struct chain
  * (arg0+0x10, then +0x74, then +0x40) - consistent with a matched
  * enter/exit or show/hide pair of hooks on the same object, but not
- * confirmed. Not graduated: StartFadeMotion and every one of its 4 real
- * call sites are still undecompiled - decompiling StartFadeMotion would
+ * confirmed. Not graduated: StartFadeAnimation and every one of its 4 real
+ * call sites are still undecompiled - decompiling StartFadeAnimation would
  * likely settle the exact registration convention (and the `r4`
  * 1-vs-2 meaning) for this whole cluster. */
 #include <dolphin/mtx.h>
@@ -23,12 +23,12 @@
 
 #include "game/Actor.h"
 #include "game/BubbleGhostExtraData.h"
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/KeroVM.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/ActorAlloc.h"
 #include "game/BillboardNumberActor.h"
-#include "game/MotionNodeOps.h"
+#include "game/AnimationNodeOps.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/ActorMovement.h"
 #include "game/GadgetPlayerRange.h"
@@ -52,7 +52,7 @@
 #include "game/RotatePoint.h"
 #include "game/TransformPoints.h"
 #include "game/ActorCode.h"
-#include "game/AllocMotionActor.h"
+#include "game/AllocAnimationNode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/TimedEventLog.h"
 #include "game/MotionSweep.h"
@@ -82,7 +82,7 @@ s16 kBubbleGhostPointTable[2][4] = {
  */
 Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     BubbleGhostExtraData *extra;
-    MotionNodeState *linkedExtra;
+    AnimationNodeState *linkedExtra;
     BubbleGhostBubbleExtraData *bubbleExtra;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_GHOST);
@@ -104,15 +104,15 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     extra->yawSpread = 0x168;
     extra->minSpeed = 3.0f;
     extra->maxSpeed = 3.5f;
-    extra->effectA = AllocMotionActor(actor, MOTION_KIND_FADE, MOTION_EASING_EASE_OUT);
+    extra->effectA = AllocAnimationNode(actor, ANIMATION_KIND_FADE, ANIMATION_EASING_EASE_OUT);
     StopFadeAndDisable(extra->effectA);
-    extra->effectB = AllocMotionActor(extra->bubble, MOTION_KIND_FADE, MOTION_EASING_EASE_OUT);
+    extra->effectB = AllocAnimationNode(extra->bubble, ANIMATION_KIND_FADE, ANIMATION_EASING_EASE_OUT);
     StopFadeAndDisable(extra->effectB);
     ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
     ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
     bubbleExtra = (BubbleGhostBubbleExtraData *) bubble->extraData;
     bubbleExtra->mode = 2;
-    bubbleExtra->effectData = &((MotionNodeState *) extra->effectB->extraData)->u.fade.remaining;
+    bubbleExtra->effectData = &((AnimationNodeState *) extra->effectB->extraData)->u.fade.remaining;
     bubbleExtra->owner = actor;
     extra->cooldown = (MTRandomSmall() % 5);
     extra->bubble->flags |= 0x40;
@@ -206,9 +206,9 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
         if (extra->timer >= g_timedEventLogSet.vec.x) {
             extra->timer = 0.0f;
             extra->state = 3;
-            StartFadeMotion((Actor *) extra->effectA, 1, NULL);
+            StartFadeAnimation((Actor *) extra->effectA, 1, NULL);
             actor->flags &= ~ACTOR_FLAG_HIDDEN;
-            StartFadeMotion((Actor *) extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
+            StartFadeAnimation((Actor *) extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
             extra->flags &= ~4;
             extra->bubble->flags |= 0x40;
             extra->state = 3;
@@ -227,9 +227,9 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
     near = IsPlayerInGadgetRange(player, actor);
     if (near) {
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, 0.5f);
-        StartFadeMotion((Actor *) extra->effectA, 2, NULL);
+        StartFadeAnimation((Actor *) extra->effectA, 2, NULL);
         ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, 0.5f);
-        StartFadeMotion((Actor *) extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
+        StartFadeAnimation((Actor *) extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
         extra->flags &= ~4;
         extra->state = 8;
         return 1;
@@ -267,7 +267,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
         if (extra->flags & 2) {
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[1].ids, g_timedEventLogSet.logs[1].values,
                                 &g_timedEventLogSet.counts[2]);
-            SetMotionFramesRepeats(extra->child, 1);
+            SetAnimationFramesRepeats(extra->child, 1);
             extra->timer = 0.0f;
         } else {
             MotionSweep *part = ((RenderSlotExtraData *) extra->carried->extraData)->sweep;
@@ -311,7 +311,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
             extra->timer = 0.0f;
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[2].ids, g_timedEventLogSet.logs[2].values,
                                 &g_timedEventLogSet.counts[3]);
-            SetMotionFramesRepeats(extra->child, 1);
+            SetAnimationFramesRepeats(extra->child, 1);
             extra->state = 6;
             if (extra->sfx != NULL) {
                 ReleaseActor(g_scene->actorPool, extra->sfx);
@@ -354,7 +354,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
  *
  * Given `actor`'s own +0x74 substruct (`tr`): calls
  * ConfigureActorSubStateEffect(tr->0x44, a, 2, 1.0f), then
- * StartFadeMotion(tr->0x44, 2, NULL), then plays sound 0xFF at `actor`. Increments `tr`'s own +0x27 counter byte; sets
+ * StartFadeAnimation(tr->0x44, 2, NULL), then plays sound 0xFF at `actor`. Increments `tr`'s own +0x27 counter byte; sets
  * `tr`'s own +0x26 byte to 8 if the counter is still < 4, else 9. Real
  * caller confirmed (KeroNatives_8002DC24).
  */
@@ -362,7 +362,7 @@ void TriggerBubbleGhostEffect(Actor *actor) {
     BubbleGhostExtraData *tr = actor->extraData;
 
     ConfigureActorSubStateEffect(tr->effectA, actor, 2, 1.0f);
-    StartFadeMotion(tr->effectA, 2, NULL);
+    StartFadeAnimation(tr->effectA, 2, NULL);
     PlaySfxAtPositionB(0xff, &actor->pos, 15.0f);
 
     tr->pointColumn += 1;
@@ -377,7 +377,7 @@ void TriggerBubbleGhostEffect(Actor *actor) {
 /**
  * @note Match: 100%
  */
-s32 OnBubbleGhostEffectFaded(MotionFade *fade) {
+s32 OnBubbleGhostEffectFaded(AnimationFade *fade) {
     Actor *other = ((BubbleGhostExtraData *) fade->target->extraData)->bubble;
 
     other->flags &= ~ACTOR_FLAG_HIDDEN;
@@ -387,7 +387,7 @@ s32 OnBubbleGhostEffectFaded(MotionFade *fade) {
 /**
  * @note Match: 100%
  */
-s32 OnBubbleGhostBubbleEffectFaded(MotionFade *fade) {
+s32 OnBubbleGhostBubbleEffectFaded(AnimationFade *fade) {
     Actor *other;
 
     fade->target->flags &= ~4;
@@ -409,8 +409,8 @@ static inline Actor *PassActor(Actor *a) {
 static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
     extra->state = 2;
     extra->bubble->flags |= 4;
-    StartFadeMotion((Actor *) extra->effectA, 2, OnBubbleGhostEffectFaded);
-    StartFadeMotion((Actor *) extra->effectB, 1, NULL);
+    StartFadeAnimation((Actor *) extra->effectA, 2, OnBubbleGhostEffectFaded);
+    StartFadeAnimation((Actor *) extra->effectB, 1, NULL);
     extra->flags &= ~4;
     extra->bubble->flags |= 0x40;
 }
@@ -461,7 +461,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             extra->carried = player;
             extra->timer = 0.0f;
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[0].ids, g_timedEventLogSet.logs[0].values, &g_timedEventLogSet.counts[1]);
-            SetMotionFramesRepeats(extra->child, 1);
+            SetAnimationFramesRepeats(extra->child, 1);
             extra->state = 4;
             StartActorEvent(actor, 1);
             SwitchAnimChannel(player, 0x10);
@@ -514,7 +514,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         if (extra->timer >= g_timedEventLogSet.sums[1]) {
             extra->timer = 0.0f;
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[1].ids, g_timedEventLogSet.logs[1].values, &g_timedEventLogSet.counts[2]);
-            SetMotionFramesRepeats(extra->child, 1);
+            SetAnimationFramesRepeats(extra->child, 1);
             extra->state = 5;
             extra->spinAxis = g_unitAxes[0];
             StartStepTracker(&g_timedEventLog, 0);
@@ -548,7 +548,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             return;
         }
         ReplayTimedEventLog(extra, g_timedEventLogSet.ids0, g_timedEventLogSet.values0, &g_timedEventLogSet.counts[0]);
-        SetMotionFramesRepeats(extra->child, -1);
+        SetAnimationFramesRepeats(extra->child, -1);
         extra->timer = 0.0f;
         extra->state = 0;
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);

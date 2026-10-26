@@ -679,13 +679,13 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
         actor->rot[1] = ((Actor *) extra->parent)->rot[1];
         actor->rot[2] = ((Actor *) extra->parent)->rot[2];
     }
-    ResetMotionPlayback(extra->sequence);
+    ResetAnimationPlayback(extra->sequence);
     scale = 0.033333335f;
     for (i = 0; i < extra->count; i++) {
-        AppendMotionFrame(extra->sequence, extra->frames[i]->shapeIndex, scale * extra->times[i + 1] - scale * extra->times[i],
+        AppendAnimationFrame(extra->sequence, extra->frames[i]->shapeIndex, scale * extra->times[i + 1] - scale * extra->times[i],
                                 0);
     }
-    SetMotionFramesRepeats(extra->sequence, 1);
+    SetAnimationFramesRepeats(extra->sequence, 1);
 }
 
 /**

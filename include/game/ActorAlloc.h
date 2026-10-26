@@ -7,24 +7,24 @@
 
 void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitive *to, f32 t);
 void ReleaseActorFromScene(Actor *actor);
-Actor *AllocMotionFrames(Actor *owner);
+Actor *AllocAnimationFrames(Actor *owner);
 
 /* value is s32-wide here, not s16: the real body (game/
- * SetMotionFramesRepeats) only ever STORES this into a
+ * SetAnimationFramesRepeats) only ever STORES this into a
  * 16-bit field (`*(s16 *)(extraData+0x28) = value`), which truncates
  * identically via `sth` no matter how wide the incoming parameter is
  * declared - so widening it lets the sole real caller (game/
- * KeroNatives_8002C040.c's OpSetMotionFramesRepeats, which
+ * KeroNatives_8002C040.c's OpSetAnimationFramesRepeats, which
  * forwards a raw un-narrowed argSlot word) use this header directly.
  * Verified 100% fuzzy-matched on both this function and its caller
  * after this change. */
-void *SetMotionFramesRepeats(Actor *actor, s32 value);
+void *SetAnimationFramesRepeats(Actor *actor, s32 value);
 
 /* Appends `frame`, held for `duration` seconds, with `mode` to the motion
- * frame sequence of `actor` (its MotionNodeState's MotionFrames). */
-void AppendMotionFrame(Actor *actor, u16 frame, f32 duration, s32 mode);
+ * frame sequence of `actor` (its AnimationNodeState's AnimationFrames). */
+void AppendAnimationFrame(Actor *actor, u16 frame, f32 duration, s32 mode);
 
-void ResetMotionPlayback(Actor *actor);
+void ResetAnimationPlayback(Actor *actor);
 void ReleaseActorPoolNode(Actor *node);
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent);
 

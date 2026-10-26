@@ -752,7 +752,7 @@ config.libs = [
             Object(NonMatching, "game/NumberPopup.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
             Object(NonMatching, "game/LilyPad.c"),
-            Object(Matching, "game/SpinMotion.c"),
+            Object(Matching, "game/SpinAnimation.c"),
             Object(Matching, "game/ParticleQuads.c"),
             Object(NonMatching, "game/DrawWeightBlendedActor.c"),  # fn_8005435C: real address 0x8005435C, size 0xCB4. Same ctx+0x74 render-slot pattern as game/RenderSlotMotion.c. Binds a texture (via slot->4/slot->8 or widget->0xE), then - if an optional ctx+0x78 callback allows it - draws a weight-blended vertex batch (triangles then quads) straight to the WGPIPE, using either a fixed 0x14-byte vertex stride (when widget->0xC bit 0x80 is set) or a computed `weightCount*4+0x14` stride otherwise; each vertex writes `weightCount` (widget->0x2D) extra matrix-index attributes via GXSetArray-registered arrays. NonMatching, first cut - every field offset/call argument confirmed against disasm (including 2 corrected m2c dead-register artifacts: SetChannelMtx's real signature is 2-arg, and the mid-branch BindTexture call forwards the just-compared `slot->8` value, not a literal no-arg call); the many spill/reload round-trips through the many inlined vertex-attribute writes are not expected to land register-exact on a first pass.
             Object(Matching, "game/ElectricBall.c"),
@@ -899,14 +899,14 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/ActorAlloc.c"),
-            Object(NonMatching, "game/Motion.c"),
-            Object(Matching, "game/MotionNodeOps.c"),
+            Object(NonMatching, "game/Animation.c"),
+            Object(Matching, "game/AnimationNodeOps.c"),
             Object(Matching, "game/CountActorChainLength.c"),
             Object(NonMatching, "game/MeshParticleBurst.c"),
             Object(Matching, "game/MeshBurstGroupsSize.c"),
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
-            Object(Matching, "game/AllocMotionActor.c"),
+            Object(Matching, "game/AllocAnimationNode.c"),
             Object(Matching, "game/RenderSlotPose.c"),
         ],
     },
@@ -924,7 +924,7 @@ config.libs = [
             Object(Matching, "game/SpiderWeb.c"),
             Object(Matching, "game/DrawShapePrimitiveListedFlagged.c"),
             Object(Matching, "game/DrawShapePrimitiveListed.c"),
-            Object(Matching, "game/UpdateCallbackMotion.c"),  # fn_8005A32C: kind 26 of UpdateMotionNode, calls the motion's optional callback.
+            Object(Matching, "game/UpdateCallbackAnimation.c"),  # fn_8005A32C: kind 26 of UpdateMotionNode, calls the motion's optional callback.
             Object(Matching, "game/CopyTexBindingCacheEntry.c"),
             Object(Matching, "game/GetSceneTextureId.c"),
             Object(NonMatching, "game/Chomp.c"),
@@ -965,7 +965,7 @@ config.libs = [
             Object(Matching, "game/SortLevelTransitionPlayers.c"),
             Object(Matching, "game/CompareLevelTransitionParamRecords.c"),
             Object(NonMatching, "game/Tube.c"),
-            Object(Matching, "game/UpdateFollowMotion.c"),
+            Object(Matching, "game/UpdateFollowAnimation.c"),
             Object(Matching, "game/StartFollowLimitTimer.c"),
             Object(Matching, "game/SpawnPositionedEmitter.c"),
             Object(Matching, "game/Switch.c"),

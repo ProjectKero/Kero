@@ -3,8 +3,8 @@
 #include <stddef.h>
 
 #include "game/CameraMatrices.h"
-#include "game/MotionNodeState.h"
-#include "game/SpinMotion.h"
+#include "game/AnimationNodeState.h"
+#include "game/SpinAnimation.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
 #include "game/Actor.h"
@@ -19,20 +19,20 @@ typedef struct Mtx44Block {
  * @note Size: 0x110
  * @note Match: 100%
  *
- * Allocates a motion node for `owner` and gives it the state 0x15 and
+ * Allocates an animation node for `owner` and gives it the state 0x15 and
  * `kind` (bytes +4 and +0x14 of its extra data) with a block of fixed
  * floats (+0x1C to +0x5C). `owner` becomes draw kind 4 with flag
  * 0x80000000 and its extraData is pointed into the new actor's (at +0x10).
  * For kind 1 (a switch case) that part starts cleared (+0x00, +0x05, +0x08 = -1) with two
  * identity matrices at +0x50 and +0x90. Returns the new actor. The block is
- * MotionNodeState's kind 21 spinner.
+ * AnimationNodeState's kind 21 spinner.
  */
-Actor *AttachMatrixSpinMotion(Actor *owner, s32 kind) {
-    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, owner, -1);
-    MotionNodeState *extra = actor->extraData;
-    union MotionNodeData *owned;
+Actor *AttachMatrixSpinAnimation(Actor *owner, s32 kind) {
+    Actor *actor = AllocActor(ACTOR_TYPE_ANIMATION, owner, -1);
+    AnimationNodeState *extra = actor->extraData;
+    union AnimationNodeData *owned;
 
-    extra->kind = MOTION_KIND_MATRIX_SPIN;
+    extra->kind = ANIMATION_KIND_MATRIX_SPIN;
     owned = &extra->u;
     extra->u.spinner.running = kind;
     extra->u.spinner.timer = 0.0f;
@@ -72,7 +72,7 @@ Actor *AttachMatrixSpinMotion(Actor *owner, s32 kind) {
  * @note Size: 0x16C
  * @note Match: 100%
  *
- * Kind 21 of UpdateMotionNode: while `running` is 1, turns a matrix a
+ * Kind 21 of UpdateAnimationNode: while `running` is 1, turns a matrix a
  * little about Z each step (0.2 radians the other way), builds from it a
  * copy moved back to the center of the texture (-0.5 in x and y, then +0.5
  * in the copy's translation) for drawing, and every 1/15 of a second steps
@@ -80,7 +80,7 @@ Actor *AttachMatrixSpinMotion(Actor *owner, s32 kind) {
 
  * index; this loads it once for the null test and the read.
  */
-void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
+void UpdateMatrixSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     s16 *frames;
     Mtx44 combined;
     Mtx44 turn;

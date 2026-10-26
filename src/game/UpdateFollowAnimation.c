@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 
-#include "game/MotionNodeState.h"
-#include "game/UpdateFollowMotion.h"
+#include "game/AnimationNodeState.h"
+#include "game/UpdateFollowAnimation.h"
 #include "game/PsVec.h"
 #include "game/ReleasePoolNodeTree.h"
 #include "game/Scene.h"
@@ -13,14 +13,14 @@
  * @note Size: 0x180
  * @note Match: 100%
  *
- * Kind 29 of UpdateMotionNode: puts the node at its parent's position plus
+ * Kind 29 of UpdateAnimationNode: puts the node at its parent's position plus
  * the state's offset (or at the offset alone with no parent), then acts on
  * the status: status 1 asks `canFinish` (finishing at once with none) and
  * releases the node's tree when it agrees; statuses 2 and 3 count `elapsed`
  * up to `limit`, then call `onLimit` and go idle (2), or go to status 1 (3).
  */
-void UpdateFollowMotion(Actor *node, MotionNodeState *state, f32 dt) {
-    MotionFollow *follow = &state->u.follow;
+void UpdateFollowAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
+    AnimationFollow *follow = &state->u.follow;
 
     if (node->parent != NULL) {
         AddVec(&node->pos, &node->parent->pos, &follow->offset);
@@ -64,7 +64,7 @@ void UpdateFollowMotion(Actor *node, MotionNodeState *state, f32 dt) {
             if (follow->onLimit != NULL) {
                 follow->onLimit(node, follow);
             }
-            ((MotionNodeState *) node->extraData)->u.follow.status = 1;
+            ((AnimationNodeState *) node->extraData)->u.follow.status = 1;
         }
         break;
     }

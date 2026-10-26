@@ -11,9 +11,9 @@
 static inline void ReplayTimedEventLog(BubbleGhostExtraData *extra, Actor **ids, f32 *values, u8 *count) {
     s32 i;
 
-    ResetMotionPlayback(extra->child);
+    ResetAnimationPlayback(extra->child);
     for (i = 0; i < *count; i++) {
-        AppendMotionFrame(extra->child, ids[i]->shapeIndex, values[i], 0);
+        AppendAnimationFrame(extra->child, ids[i]->shapeIndex, values[i], 0);
     }
 }
 

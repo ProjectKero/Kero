@@ -40,7 +40,7 @@ void UpdateSceneSoundListener(Scene *scene) {
  * necessarily direct table entries themselves:
  *  - RemoveSceneSoundListener is called by ForwardVoidCallToThunk800CBD38's
  *    OpRemoveSoundListener, itself "sandwiched between OpKeyOffSfxVoice
- *    and OpAttachMatrixSpinMotion in retail's own layout" (that file's
+ *    and OpAttachMatrixSpinAnimation in retail's own layout" (that file's
  *    own comment).
  *  - KeyOffSfxVoice is called by OpKeyOffSfxVoice's
  *    OpKeyOffSfxVoice, explicitly documented there as

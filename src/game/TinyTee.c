@@ -6,7 +6,7 @@
 /*
  * UNDEFINED BEHAVIOUR, MWCC ONLY - read before touching.
  *
- * Retail's InitTinyTee passes its s32 shape indices to AppendMotionFrame
+ * Retail's InitTinyTee passes its s32 shape indices to AppendAnimationFrame
  * unchanged (`mr r4, rN`), where every other caller zero-extends a u16
  * (`clrlwi r4, rN, 16`). The original TinyTee unit must have called it
  * through a prototype taking an int frame, or with no prototype at all,
@@ -21,10 +21,10 @@
  * half). Other compilers see the real u16 prototype.
  */
 #ifdef __MWERKS__
-#define AppendMotionFrame AppendMotionFrame_u16Prototype
+#define AppendAnimationFrame AppendAnimationFrame_u16Prototype
 #include "game/ActorAlloc.h"
-#undef AppendMotionFrame
-void AppendMotionFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
+#undef AppendAnimationFrame
+void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #endif
 
 #include "dolphin/mtx.h"
@@ -51,7 +51,7 @@ void AppendMotionFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "game/TrigPoly.h"
 #include "game/KeroVM.h"
 #include "game/ActorCode.h"
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/ActorAlloc.h"
 #include "game/ActorTreeOps.h"
 #include "game/OctreeCollision.h"
@@ -116,13 +116,13 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
  * The direction is normalized in place (`dx *= inv`) for retail's float
  * registers.
  *
- * The seven AppendMotionFrame calls pass the shapes unextended through this
+ * The seven AppendAnimationFrame calls pass the shapes unextended through this
  * file's s32 prototype (see the UNDEFINED BEHAVIOUR note at the top).
  */
 Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shapeA, s32 shapeB, s32 shapeC,
                        s32 shapeD, s32 shapeE, s32 shapeF, s32 shapeG) {
     Actor *child;
-    MotionNodeState *childExtra;
+    AnimationNodeState *childExtra;
     TinyTeeBody *body;
     f32 groundY;
 
@@ -136,7 +136,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_TINY_TEE);
     child = AllocChildActorWithShapeRecordBuffer(actor);
     body = &((TinyTeeExtraData *) actor->extraData)->body;
-    childExtra = (MotionNodeState *) child->extraData;
+    childExtra = (AnimationNodeState *) child->extraData;
     body->unk24 = 0.0f;
     FlagAncestorGroups(actor, 4);
     body->child = child;
@@ -173,15 +173,15 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
     body->used = 0;
     body->event = event;
     body->unk28 = 120.0f * MTRandomFloat();
-    ResetMotionPlayback(child);
-    AppendMotionFrame(child, shapeA, 0.23333333f, 3);
-    AppendMotionFrame(child, shapeB, 0.3f, 3);
-    AppendMotionFrame(child, shapeC, 0.2f, 3);
-    AppendMotionFrame(child, shapeD, 0.2f, 3);
-    AppendMotionFrame(child, shapeE, 0.23333333f, 3);
-    AppendMotionFrame(child, shapeF, 0.36666667f, 3);
-    AppendMotionFrame(child, shapeG, 0.23333333f, 3);
-    SetMotionFramesRepeats(child, -1);
+    ResetAnimationPlayback(child);
+    AppendAnimationFrame(child, shapeA, 0.23333333f, 3);
+    AppendAnimationFrame(child, shapeB, 0.3f, 3);
+    AppendAnimationFrame(child, shapeC, 0.2f, 3);
+    AppendAnimationFrame(child, shapeD, 0.2f, 3);
+    AppendAnimationFrame(child, shapeE, 0.23333333f, 3);
+    AppendAnimationFrame(child, shapeF, 0.36666667f, 3);
+    AppendAnimationFrame(child, shapeG, 0.23333333f, 3);
+    SetAnimationFramesRepeats(child, -1);
     childExtra->u.frames.onFrameArg = actor;
     childExtra->u.frames.pause = 0.0f;
     childExtra->u.frames.index = childKind;

@@ -40,29 +40,29 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpReleaseActor, /* 0x11A */
     OpSetActorRenderSlot, /* 0x11B */
     OpGetActorRenderSlot, /* 0x11C */
-    OpSetMotionKind, /* 0x11D */
-    OpSetMotionTracks, /* 0x11E */
-    OpSetMotionTarget, /* 0x11F */
-    OpSetFovMotion, /* 0x120 */
+    OpSetAnimationKind, /* 0x11D */
+    OpSetAnimationTracks, /* 0x11E */
+    OpSetAnimationTarget, /* 0x11F */
+    OpSetFovAnimation, /* 0x120 */
     OpRelinkActorPoolNode, /* 0x121 */
-    OpStartSlideMotionFromParent, /* 0x122 */
-    OpStartTurnMotionByAxisAngle, /* 0x123 */
-    OpStartTurnMotionToAxis, /* 0x124 */
-    OpSetSnapMotionVertices, /* 0x125 */
-    OpGetMotionTarget, /* 0x126 */
-    OpSetMotionPlacePoint, /* 0x127 */
-    OpSetMotionEasing, /* 0x128 */
-    OpSetMotionFlags, /* 0x129 */
-    OpClearMotionFlags, /* 0x12A */
-    OpSetSlideMotionStart, /* 0x12B */
-    OpSetSlideMotionEnd, /* 0x12C */
+    OpStartSlideAnimationFromParent, /* 0x122 */
+    OpStartTurnAnimationByAxisAngle, /* 0x123 */
+    OpStartTurnAnimationToAxis, /* 0x124 */
+    OpSetSnapAnimationVertices, /* 0x125 */
+    OpGetAnimationTarget, /* 0x126 */
+    OpSetAnimationPlacePoint, /* 0x127 */
+    OpSetAnimationEasing, /* 0x128 */
+    OpSetAnimationFlags, /* 0x129 */
+    OpClearAnimationFlags, /* 0x12A */
+    OpSetSlideAnimationStart, /* 0x12B */
+    OpSetSlideAnimationEnd, /* 0x12C */
     OpConvertActorColorPairToHsv, /* 0x12D */
-    OpSetMotionNodeTextureSlot, /* 0x12E */
+    OpSetAnimationNodeTextureSlot, /* 0x12E */
     OpSetNodeSceneLight, /* 0x12F */
-    OpSetMotionDuration, /* 0x130 */
-    OpSetMotionPlaceRotation, /* 0x131 */
-    OpSetMotionShapes, /* 0x132 */
-    OpIsMotionDone, /* 0x133 */
+    OpSetAnimationDuration, /* 0x130 */
+    OpSetAnimationPlaceRotation, /* 0x131 */
+    OpSetAnimationShapes, /* 0x132 */
+    OpIsAnimationDone, /* 0x133 */
     OpLoadCurveChannel, /* 0x134 */
     OpSetSceneLightEnabled, /* 0x135 */
     OpAddSceneLight, /* 0x136 */
@@ -111,9 +111,9 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpRefitParentBounds, /* 0x161 */
     OpAllocChildActorWithShapeRecordBuffer, /* 0x162 */
     OpReleaseActorPoolNode, /* 0x163 */
-    OpAppendMotionFrame, /* 0x164 */
-    OpSetMotionFramesRepeats, /* 0x165 */
-    OpAllocMotionFrames, /* 0x166 */
+    OpAppendAnimationFrame, /* 0x164 */
+    OpSetAnimationFramesRepeats, /* 0x165 */
+    OpAllocAnimationFrames, /* 0x166 */
     OpReleasePoolNodeFromScene, /* 0x167 */
     OpSetTaskKind, /* 0x168 */
     OpInitTinyTee, /* 0x169 */
@@ -212,12 +212,12 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpFindNthChildOfType, /* 0x1C6 */
     OpHitFrogTeleporter, /* 0x1C7 */
     OpHitSnake, /* 0x1C8 */
-    OpAttachMatrixSpinMotion, /* 0x1C9 */
+    OpAttachMatrixSpinAnimation, /* 0x1C9 */
     OpAllocTaskAndApplySpawnTemplateInlineQuantized1, /* 0x1CA */
     OpSpawnTaskWithResolvedOffset, /* 0x1CB */
     OpFillBurstPoolFromShape, /* 0x1CC */
     OpSetIndexedTaskRadius, /* 0x1CD */
-    OpSetSpinMotionAxisAndTurn, /* 0x1CE */
+    OpSetSpinAnimationAxisAndTurn, /* 0x1CE */
     OpSetCollisionTreeFlags, /* 0x1CF */
     OpClearCollisionTreeFlags, /* 0x1D0 */
     OpSetLevelSubState6, /* 0x1D1 */
@@ -231,10 +231,10 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpPlaySfxAtActorA, /* 0x1D9 */
     OpSpawnSfxEmitterActor, /* 0x1DA */
     OpSpawnSfxActor, /* 0x1DB */
-    OpInitScrollMotion, /* 0x1DC */
+    OpInitScrollAnimation, /* 0x1DC */
     OpSetTextureScroll, /* 0x1DD */
     OpScatterTreeTextureOffsets, /* 0x1DE */
-    OpInitConveyorBeltMotion, /* 0x1DF */
+    OpInitConveyorBeltAnimation, /* 0x1DF */
     OpSetActorBorrowedExtraData, /* 0x1E0 */
     OpInitSpinSwitch, /* 0x1E1 */
     OpClassifySlotHeight, /* 0x1E2 */
@@ -403,14 +403,14 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpConfigureActorFromCtx, /* 0x285 */
     OpSetSlimyBounceSpeed, /* 0x286 */
     OpSpawnPositionedEmitter, /* 0x287 */
-    OpSetFollowMotionWaiting, /* 0x288 */
+    OpSetFollowAnimationWaiting, /* 0x288 */
     OpApplyActorInitValue35, /* 0x289 */
     OpStartFollowLimitTimer, /* 0x28A */
     OpSpawnSmushyEmitter, /* 0x28B */
     OpSetBonusBubblePoints, /* 0x28C */
     OpResetSwitchList, /* 0x28D */
     OpInitSwitch, /* 0x28E */
-    OpInitUvRotateMotion, /* 0x28F */
+    OpInitUvRotateAnimation, /* 0x28F */
     OpSetTaskParticleSpin, /* 0x290 */
     OpApplyAxisAngleRotationToTaskSlots, /* 0x291 */
     OpSetBlackHoleLaunchSpeed, /* 0x292 */

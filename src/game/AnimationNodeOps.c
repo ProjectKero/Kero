@@ -4,12 +4,12 @@
 
 #include "game/Actor.h"
 #include "game/GimmickNatives.h"
-#include "game/MotionNodeOps.h"
+#include "game/AnimationNodeOps.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/MotionNodeState.h"
-#include "game/Motion.h"
+#include "game/AnimationNodeState.h"
+#include "game/Animation.h"
 #include "game/RenderPipelineState.h"
 #include "game/CameraMatrices.h"
 #include "game/TransformPoints.h"
@@ -48,11 +48,11 @@ DrawItemList g_drawItemListCopy;
  * Finishes by storing the 0-1 progress through the current entry in
  * `thresholds[0]` and clearing `entryChanged`.
  *
- * One of the case bodies UpdateMotionNode dispatches to (see
- * UpdateYawSpinMotion); `actor` is only used to re-read the extra data on the
+ * One of the case bodies UpdateAnimationNode dispatches to (see
+ * UpdateYawSpinAnimation); `actor` is only used to re-read the extra data on the
  * pause path, as retail does.
  */
-void StepKeyframeTimerMotion(Actor *actor, MotionNodeState *motion, f32 dt) {
+void StepKeyframeTimerAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
     EntryWalkTimer *ctx = (EntryWalkTimer *) &motion->u;
     u8 index;
 
@@ -64,7 +64,7 @@ void StepKeyframeTimerMotion(Actor *actor, MotionNodeState *motion, f32 dt) {
                     ctx->entryIndex = 0;
                     ctx->timer = 0.0f;
                 } else {
-                    EntryWalkTimer *freshCtx = (EntryWalkTimer *) &((MotionNodeState *) actor->extraData)->u;
+                    EntryWalkTimer *freshCtx = (EntryWalkTimer *) &((AnimationNodeState *) actor->extraData)->u;
                     freshCtx->flags2 |= 1;
                     freshCtx->timer = 0.0f;
                     freshCtx->entryIndex = 0;
@@ -101,7 +101,7 @@ void StepKeyframeTimerMotion(Actor *actor, MotionNodeState *motion, f32 dt) {
  * clears a byte at +0x50.
  */
 void SetActorModelFlags(Actor *ctx, s32 flags) {
-    EntryWalkTimer *slot = (EntryWalkTimer *) &((MotionNodeState *) ctx->extraData)->u;
+    EntryWalkTimer *slot = (EntryWalkTimer *) &((AnimationNodeState *) ctx->extraData)->u;
 
     slot->flags2 |= flags;
     if (flags & 1) {
@@ -122,7 +122,7 @@ void SetActorModelFlags(Actor *ctx, s32 flags) {
  * genuine retail redundancy, not an artifact), and +0x54 s16.
  */
 void ResetColorKeyframes(Actor *ctx) {
-    EntryWalkTimer *sub = (EntryWalkTimer *) &((MotionNodeState *) ctx->extraData)->u;
+    EntryWalkTimer *sub = (EntryWalkTimer *) &((AnimationNodeState *) ctx->extraData)->u;
 
     sub->entryCount = 0;
     sub->timer = 0.0f;
@@ -130,7 +130,7 @@ void ResetColorKeyframes(Actor *ctx) {
     sub->timer = 0.0f;
 }
 
-/* A motion node's extra data seen from its start, as AppendColorKeyframe
+/* An animation node's extra data seen from its start, as AppendColorKeyframe
  * writes the color keyframe table that EntryWalkTimer (the same data from
  * +0x10) reads back. */
 typedef struct ColorKeyframeNode {
@@ -179,11 +179,11 @@ void AppendColorKeyframe(Actor *actor, u32 color, f32 duration) {
  * forward while the timer is past the current key's threshold, wrapping to
  * key 0 with the timer reset once the last key is passed. Either way the
  * current key's item texture and texture id are copied out and the changed
- * flag cleared. One of the case bodies UpdateMotionNode dispatches to (see
- * UpdateYawSpinMotion); `actor` is unused.
+ * flag cleared. One of the case bodies UpdateAnimationNode dispatches to (see
+ * UpdateYawSpinAnimation); `actor` is unused.
  */
-void StepTextureKeyframeMotion(Actor *actor, MotionNodeState *motion, f32 dt) {
-    MotionKeyframes *keys = &motion->u.keys;
+void StepTextureKeyframeAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
+    AnimationKeyframes *keys = &motion->u.keys;
 
     if (!(keys->flags & 1)) {
         keys->timer += dt;
@@ -211,7 +211,7 @@ void StepTextureKeyframeMotion(Actor *actor, MotionNodeState *motion, f32 dt) {
  * (pause) also rewinds them to their first key.
  */
 void SetTextureKeyframeFlags(Actor *actor, s32 flags) {
-    MotionKeyframes *keys = &((MotionNodeState *) actor->extraData)->u.keys;
+    AnimationKeyframes *keys = &((AnimationNodeState *) actor->extraData)->u.keys;
 
     keys->flags |= flags;
     if (flags & 1) {
@@ -226,7 +226,7 @@ void SetTextureKeyframeFlags(Actor *actor, s32 flags) {
  * @note Match: 100%
  */
 void AddTextureKeyframe(Actor *actor) {
-    MotionKeyframes *keys = &((MotionNodeState *) actor->extraData)->u.keys;
+    AnimationKeyframes *keys = &((AnimationNodeState *) actor->extraData)->u.keys;
 
     keys->timer = 0.0f;
     keys->keyCount = 0;
@@ -240,7 +240,7 @@ void AddTextureKeyframe(Actor *actor) {
  * @note Size: 0xE4
  * @note Match: 100%
  *
- * Adds a key to the texture keyframes (kind 17) of the motion node `node`:
+ * Adds a key to the texture keyframes (kind 17) of the animation node `node`:
  * the texture id of primitive `primitiveIndex` of shape `shapeIndex`, and
  * its first draw item's texture, held for `duration` seconds. If the shape
  * has no such primitive only the duration is added and the returned id is
@@ -248,7 +248,7 @@ void AddTextureKeyframe(Actor *actor) {
  */
 u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primitiveIndex) {
     s32 i = 0;
-    MotionKeyframes *keys = &((MotionNodeState *) node->extraData)->u.keys;
+    AnimationKeyframes *keys = &((AnimationNodeState *) node->extraData)->u.keys;
     u16 textureId;
     ShapeRecord *shape = g_scene->shapeTable->entries[shapeIndex].shape;
     ShapePrimitive *primitive = &shape->firstPrimitive;
@@ -283,7 +283,7 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
  */
 void SetYawSpinRate(Actor *actor, f32 degrees) {
     f32 radians = 3.1415927f * degrees / 180.0f;
-    MotionNodeState *extraData = actor->extraData;
+    AnimationNodeState *extraData = actor->extraData;
 
     extraData->u.yawSpin.unk10 = 0;
     extraData = actor->extraData;
@@ -297,10 +297,10 @@ void SetYawSpinRate(Actor *actor, f32 degrees) {
  * @note Size: 0x60
  * @note Match: 100%
  *
- * Motion kind 20: turns the node's parent about Y by its rate for this
+ * Animation kind 20: turns the node's parent about Y by its rate for this
  * frame's `dt`, re-normalizing the parent's basis rows.
  */
-void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
+void UpdateYawSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     AlignedMtx44 mtx;
     Vec *rows;
 
@@ -318,7 +318,7 @@ void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * (ACTOR_FLAG_DISABLED).
  */
 void StopFadeAndDisable(Actor *actor) {
-    MotionNodeState *extraData = actor->extraData;
+    AnimationNodeState *extraData = actor->extraData;
     extraData->u.fade.mode = 0;
     actor->flags |= ACTOR_FLAG_DISABLED;
 }
@@ -338,7 +338,7 @@ void StopFadeAndDisable(Actor *actor) {
  */
 s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) {
     ActorDrawHook callback = ((Actor *) ctx)->callback;
-    MotionNodeState *sub = ((Actor *) actor)->extraData;
+    AnimationNodeState *sub = ((Actor *) actor)->extraData;
 
     if (callback != FadeTargetDrawCallback) {
         sub->u.fade.prevDraw = callback;
@@ -362,16 +362,16 @@ s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) 
  * of the fade with a zero frame time (finishing it at once if the timer is
  * already up). Always returns 1.
  */
-s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
-    MotionNodeState *state = (MotionNodeState *) node->extraData;
-    MotionFade *fade = &state->u.fade;
+s32 StartFadeAnimation(Actor *node, u8 mode, FadeDoneFn onDone) {
+    AnimationNodeState *state = (AnimationNodeState *) node->extraData;
+    AnimationFade *fade = &state->u.fade;
 
     node->flags &= ~ACTOR_FLAG_DISABLED;
-    state->flags &= ~MOTION_FLAG_DONE;
+    state->flags &= ~ANIMATION_FLAG_DONE;
     fade->mode = mode;
     ((Actor *) fade->target)->callback = FadeTargetDrawCallback;
     fade->onDone = onDone;
-    UpdateFadeMotion(node, state, 0.03f);
+    UpdateFadeAnimation(node, state, 0.03f);
     return 1;
 }
 
@@ -380,7 +380,7 @@ s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
  * @note Size: 0xF0
  * @note Match: 100%
  *
- * Kind 27 of UpdateMotionNode: a timed fade of the node. Mode 1 ends up at
+ * Kind 27 of UpdateAnimationNode: a timed fade of the node. Mode 1 ends up at
  * the eased progress, mode 2 at one minus it (both also kept in `amount`).
  * When the timer finishes it is cleared, the node is disabled, a mode 2
  * fade shows its target, the mode is cleared and the completion callback,
@@ -388,25 +388,25 @@ s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
  *
  * The empty `case 0` is what gives retail's dispatch tree.
  */
-void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt) {
-    MotionFade *fade = &state->u.fade;
+void UpdateFadeAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
+    AnimationFade *fade = &state->u.fade;
 
     switch (fade->mode) {
     case 0:
         break;
     case 1:
-        fade->amount = AdvanceMotionProgress(state, dt);
+        fade->amount = AdvanceAnimationProgress(state, dt);
         fade->remaining = fade->amount;
         break;
     case 2:
-        fade->amount = AdvanceMotionProgress(state, dt);
+        fade->amount = AdvanceAnimationProgress(state, dt);
         fade->remaining = 1.0f - fade->amount;
         break;
     default:
         break;
     }
 
-    if (state->flags & MOTION_FLAG_DONE) {
+    if (state->flags & ANIMATION_FLAG_DONE) {
         state->time = 0.0f;
         node->flags |= ACTOR_FLAG_DISABLED;
         if (fade->mode == 2) {
@@ -433,7 +433,7 @@ void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * TEV color alpha (0 to 255) set. Always returns 1.
  */
 BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
-    MotionNodeState *state;
+    AnimationNodeState *state;
     DrawItemList *list;
     DrawItemList *copy;
     s32 i = 0;
@@ -443,8 +443,8 @@ BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
         Actor *node = FindNthChildOfType(root, 8, i);
 
         if (node != NULL) {
-            state = (MotionNodeState *) node->extraData;
-            if (state->kind == MOTION_KIND_FADE) {
+            state = (AnimationNodeState *) node->extraData;
+            if (state->kind == ANIMATION_KIND_FADE) {
                 break;
             }
         } else {

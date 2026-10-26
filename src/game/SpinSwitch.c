@@ -10,8 +10,8 @@
 #include "game/SpinSwitch.h"
 #include "game/Actor.h"
 #include "game/SpinSwitchExtraData.h"
-#include "game/MotionNodeState.h"
-#include "game/MotionNodeOps.h"
+#include "game/AnimationNodeState.h"
+#include "game/AnimationNodeOps.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
 #include "game/SfxEmitters.h"
@@ -27,7 +27,7 @@
 #include "game/TransformPoints.h"
 #include "game/Vec3Math.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/AllocMotionActor.h"
+#include "game/AllocAnimationNode.h"
 #include "game/ActorEvent.h"
 
 SpinSwitchConfig g_spinSwitchConfig;
@@ -78,14 +78,14 @@ Actor *InitSpinSwitch(Actor *unused, Actor *spinSwitch, Actor *base, f32 launchS
     spinSwitch->flags |= 0x20;
     base->flags |= 0x20;
 
-    newActor1 = AllocMotionActor(spinSwitch, MOTION_KIND_TEXTURE_KEYFRAMES, MOTION_EASING_LINEAR);
+    newActor1 = AllocAnimationNode(spinSwitch, ANIMATION_KIND_TEXTURE_KEYFRAMES, ANIMATION_EASING_LINEAR);
     AddTextureKeyframe(newActor1);
     AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[0]->shapeIndex, g_spinSwitchConfig.scale, 0);
     AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[1]->shapeIndex,
                 2.0f * g_spinSwitchConfig.scale, 0);
     extraData->markerB = newActor1;
 
-    base = AllocMotionActor(base, MOTION_KIND_TEXTURE_KEYFRAMES, MOTION_EASING_LINEAR);
+    base = AllocAnimationNode(base, ANIMATION_KIND_TEXTURE_KEYFRAMES, ANIMATION_EASING_LINEAR);
     AddTextureKeyframe(base);
     AppendTextureKeyframe(base, g_spinSwitchConfig.actors[2]->shapeIndex, g_spinSwitchConfig.scale, 0);
     AppendTextureKeyframe(base, g_spinSwitchConfig.actors[3]->shapeIndex,
@@ -119,7 +119,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
     Mtx44 turnHome;
     Vec point;
     SpinSwitchExtraData *extra = (SpinSwitchExtraData *) actor->extraData;
-    MotionNodeState *markerExtra = extra->partner->child->extraData;
+    AnimationNodeState *markerExtra = extra->partner->child->extraData;
 
     if (markerExtra->u.keys.index == 0) {
         markerExtra->u.keys.timer = markerExtra->u.keys.thresholds[0];
@@ -230,7 +230,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
 BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *actor, void *item) {
     SpinSwitchExtraData *extraData = actor->extraData;
     Actor *sub = extraData->markerB;
-    MotionNodeState *subExtraData = sub->extraData;
+    AnimationNodeState *subExtraData = sub->extraData;
     SetTexObjByIndex(0, subExtraData->u.keys.out0);
     return 1;
 }
@@ -242,12 +242,12 @@ BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *actor, void *item) {
  *
  * The draw hook InitSpinSwitch gives the Spin Switch base (code 0x16): binds texture
  * slot 0 to the current item texture (u.keys.out0) of the texture keyframe
- * child InitSpinSwitch hung on it (Actor.child, the AllocMotionActor
+ * child InitSpinSwitch hung on it (Actor.child, the AllocAnimationNode
  * kind 0x11 actor). Always returns 1.
  */
 BOOL BindSpinSwitchKeyframeTexture(Actor *actor, void *item) {
     Actor *sub = actor->child;
-    MotionNodeState *extraData = sub->extraData;
+    AnimationNodeState *extraData = sub->extraData;
     SetTexObjByIndex(0, extraData->u.keys.out0);
     return 1;
 }
@@ -294,8 +294,8 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
             }
             StartActorEvent(target, 1);
             extra->state = 1;
-            ((MotionNodeState *) extra->markerB->extraData)->u.keys.flags &= ~1;
-            ((MotionNodeState *) extra->markerC->extraData)->u.keys.flags &= ~1;
+            ((AnimationNodeState *) extra->markerB->extraData)->u.keys.flags &= ~1;
+            ((AnimationNodeState *) extra->markerC->extraData)->u.keys.flags &= ~1;
             extra->hitPos.x = mover->pos.x;
             extra->hitPos.y = mover->pos.y;
             extra->hitPos.z = mover->pos.z;
@@ -357,8 +357,8 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
                 }
                 StartActorEvent(owner, 1);
                 extra->state = 1;
-                ((MotionNodeState *) extra->markerB->extraData)->u.keys.flags &= 0xFFFE;
-                ((MotionNodeState *) extra->markerC->extraData)->u.keys.flags &= 0xFFFE;
+                ((AnimationNodeState *) extra->markerB->extraData)->u.keys.flags &= 0xFFFE;
+                ((AnimationNodeState *) extra->markerC->extraData)->u.keys.flags &= 0xFFFE;
                 extra->hitPos.x = mover->pos.x;
                 extra->hitPos.y = mover->pos.y;
                 extra->hitPos.z = mover->pos.z;

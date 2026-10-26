@@ -12,8 +12,8 @@
 #include "game/KeroVM.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/Vec3Math.h"
-#include "game/MotionNodeOps.h"
-#include "game/AllocMotionActor.h"
+#include "game/AnimationNodeOps.h"
+#include "game/AllocAnimationNode.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/Scene.h"
 #include "game/ActorAlloc.h"
@@ -28,7 +28,7 @@
 #include "game/ShapeRecord.h"
 #include "game/TrailDecalFade.h"
 #include "game/ActorCode.h"
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/AlignedMtx44.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/PsVec.h"
@@ -50,8 +50,8 @@ static inline Actor *AllocCarrier(Actor *parent) {
     return AllocChildActorWithShapeRecordBuffer(parent);
 }
 
-static inline Actor *AllocTextureMotion(Actor *parent) {
-    return AllocMotionActor(parent, MOTION_KIND_TEXTURE_KEYFRAMES, MOTION_EASING_LINEAR);
+static inline Actor *AllocTextureAnimation(Actor *parent) {
+    return AllocAnimationNode(parent, ANIMATION_KIND_TEXTURE_KEYFRAMES, ANIMATION_EASING_LINEAR);
 }
 
 /* Binds the textures of `shape`'s primitives in turn, up to the fifth, and
@@ -75,8 +75,8 @@ static inline u16 BindShapeTexturesUpTo(ShapeRecord *shape) {
 
 /* Puts the landing marker 0.47 ahead of the curve's start, in its pose, and returns the trail
  * node's extra data. */
-static inline MotionNodeState *PlaceLandingAtCurve(Vec *offset, AlignedMtx44 *basis, Actor *curve, Actor *landing, FrogLauncherExtraData *aim) {
-    MotionNodeState *trailExtra;
+static inline AnimationNodeState *PlaceLandingAtCurve(Vec *offset, AlignedMtx44 *basis, Actor *curve, Actor *landing, FrogLauncherExtraData *aim) {
+    AnimationNodeState *trailExtra;
 
     offset->z = 0.47f;
     Mtx33ToMtx44(basis->m, curve->rot);
@@ -122,7 +122,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     ShapeRecord *shape;
     s32 j;
     ShapePrimitive *prim;
-    MotionNodeState *trailExtra;
+    AnimationNodeState *trailExtra;
     Vec offset;
     AlignedMtx44 basis;
     s32 i;
@@ -146,7 +146,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     offset.x = 0.0f;
     offset.y = 0.4575f;
     trailExtra = PlaceLandingAtCurve(&offset, &basis, curve, landing, aim);
-    rainbow = AllocMotionActor(curve, MOTION_KIND_KEYFRAME_TIMER, MOTION_EASING_LINEAR);
+    rainbow = AllocAnimationNode(curve, ANIMATION_KIND_KEYFRAME_TIMER, ANIMATION_EASING_LINEAR);
     trailExtra->u.frames.decal = rainbow;
     aim->rainbow = rainbow;
     ResetColorKeyframes(rainbow);
@@ -160,14 +160,14 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     for (i = 0; i < shape->primitiveCount; i++) {
         GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
         if (i == 1) {
-            ((MotionDecalData *) rainbow->extraData)->textureId = prim->textureId;
+            ((AnimationDecalData *) rainbow->extraData)->textureId = prim->textureId;
             break;
         }
         prim = NextShapePrimitive(prim);
     }
 
-    targetDecal = AllocTextureMotion(curve);
-    ((MotionDecalData *) rainbow->extraData)->next = targetDecal;
+    targetDecal = AllocTextureAnimation(curve);
+    ((AnimationDecalData *) rainbow->extraData)->next = targetDecal;
     aim->targetDecal = targetDecal;
     AddTextureKeyframe(targetDecal);
     for (j = 0; j < g_motionTrailBuffer.entryCount2; j++) {
@@ -313,7 +313,7 @@ static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
 
     for (i = 0; i < g_motionTrailBuffer.ptrCount; i++) {
         Actor *entry = g_motionTrailBuffer.actorEntries[i];
-        AppendMotionFrame(mark->trailA, entry->shapeIndex, g_motionTrailBuffer.floatEntries[i], 0);
+        AppendAnimationFrame(mark->trailA, entry->shapeIndex, g_motionTrailBuffer.floatEntries[i], 0);
     }
 }
 
@@ -366,9 +366,9 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     switch (mark->phase) {
     case 7: {
         if (g_motionTrailBuffer.ptrCount != 0) {
-            ResetMotionPlayback(mark->trailA);
+            ResetAnimationPlayback(mark->trailA);
             AppendLaunchTrailFrames(mark);
-            SetMotionFramesRepeats(mark->trailA, -1);
+            SetAnimationFramesRepeats(mark->trailA, -1);
             mark->phase = 8U;
             actor->flags |= ACTOR_FLAG_SOLID;
         } else {
@@ -378,7 +378,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     }
     case 8:
         if (g_levelData->player != NULL) {
-            ResetMotionPlayback(mark->trailA);
+            ResetAnimationPlayback(mark->trailA);
             mark->flags &= ~0x1FE;
             mark->phase = 0U;
         }
@@ -395,8 +395,8 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         }
 
         if (TryLauncherGrab(actor, player)) {
-            MotionDecalData *actorLink;
-            MotionNodeState *actorLink2;
+            AnimationDecalData *actorLink;
+            AnimationNodeState *actorLink2;
 
             mark->phase = 1U;
             BuildAimTrails(mark);
@@ -413,7 +413,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         break;
     }
     case 1: {
-        MotionNodeState *anim = mark->trailB->extraData;
+        AnimationNodeState *anim = mark->trailB->extraData;
 
         anim->u.frames.hold = 1e-05f;
         if (mark->timer > g_aimCurveTimings[1]) {
@@ -423,7 +423,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     }
     case 2: {
         f32 t = mark->timer;
-        MotionNodeState *anim = mark->trailB->extraData;
+        AnimationNodeState *anim = mark->trailB->extraData;
         f32 result;
 
         if (t > g_aimCurveTimings[2]) {
@@ -438,11 +438,11 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     }
     case 3: {
         f32 t = mark->timer;
-        MotionNodeState *anim = mark->trailB->extraData;
+        AnimationNodeState *anim = mark->trailB->extraData;
 
         if (t > g_aimCurveTimings[3]) {
             anim->u.frames.hold = 0.0f;
-            ResetMotionPlayback(mark->trailB);
+            ResetAnimationPlayback(mark->trailB);
             StartActorEvent(mark->curve, 3);
             mark->phase = 4U;
         } else {
@@ -528,14 +528,14 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
 static void BuildAimTrails(FrogLauncherExtraData *mark) {
     s32 i;
 
-    ResetMotionPlayback(mark->trailA);
-    ResetMotionPlayback(mark->trailB);
+    ResetAnimationPlayback(mark->trailA);
+    ResetAnimationPlayback(mark->trailB);
     for (i = 0; i < g_motionTrailBuffer.entryCount; i++) {
-        AppendMotionFrame(mark->trailA, g_motionTrailBuffer.entryKinds[i], g_motionTrailBuffer.entryTimes[i], 0);
+        AppendAnimationFrame(mark->trailA, g_motionTrailBuffer.entryKinds[i], g_motionTrailBuffer.entryTimes[i], 0);
     }
-    AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindA, 0.5f, 0);
-    AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindB, 0.5f, 0);
-    AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindADup, 0.0f, 0);
-    SetMotionFramesRepeats(mark->trailA, 1);
-    SetMotionFramesRepeats(mark->trailB, 1);
+    AppendAnimationFrame(mark->trailB, g_motionTrailBuffer.pairKindA, 0.5f, 0);
+    AppendAnimationFrame(mark->trailB, g_motionTrailBuffer.pairKindB, 0.5f, 0);
+    AppendAnimationFrame(mark->trailB, g_motionTrailBuffer.pairKindADup, 0.0f, 0);
+    SetAnimationFramesRepeats(mark->trailA, 1);
+    SetAnimationFramesRepeats(mark->trailB, 1);
 }

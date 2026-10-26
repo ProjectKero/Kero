@@ -674,7 +674,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
         if (!(node->flags & ACTOR_FLAG_HIDDEN_TREE)) {
             switch (type = node->type) {
             case 1:
-            case ACTOR_TYPE_MOTION:
+            case ACTOR_TYPE_ANIMATION:
                 if (node->child != NULL) {
                     DrawRenderTree(mgr, node->child);
                 }

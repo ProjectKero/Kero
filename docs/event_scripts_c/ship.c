@@ -8,10 +8,10 @@ sub_005DD() {
     local_5 = GetActor(76);
     SetActorFlags(local_4, ACTOR_FLAG_DYNAMIC);
     SetActorFlags(local_5, ACTOR_FLAG_DYNAMIC);
-    SetMotionTarget(local_2, local_4);
-    SetMotionTarget(local_3, local_5);
-    SetSnapMotionVertices(local_2, 4, 3, 2);
-    SetSnapMotionVertices(local_3, 0, 1, 2);
+    SetAnimationTarget(local_2, local_4);
+    SetAnimationTarget(local_3, local_5);
+    SetSnapAnimationVertices(local_2, 4, 3, 2);
+    SetSnapAnimationVertices(local_3, 0, 1, 2);
     return;
 }
 
@@ -21,10 +21,10 @@ sub_00669() {
     local_3 = AllocRenderSlotEntry(GetActor(501), 8, 0);
     local_4 = GetActor(73);
     local_5 = GetActor(76);
-    SetMotionTarget(local_2, local_4);
-    SetMotionTarget(local_3, local_5);
-    SetSnapMotionVertices(local_2, 4, 3, 2);
-    SetSnapMotionVertices(local_3, 0, 1, 2);
+    SetAnimationTarget(local_2, local_4);
+    SetAnimationTarget(local_3, local_5);
+    SetSnapAnimationVertices(local_2, 4, 3, 2);
+    SetSnapAnimationVertices(local_3, 0, 1, 2);
     return;
 }
 
@@ -32,8 +32,8 @@ sub_006DF() {
     var local_2, local_3;
     local_2 = AllocRenderSlotEntry(GetActor(502), 8, 0);
     local_3 = GetActor(74);
-    SetMotionTarget(local_2, local_3);
-    SetSnapMotionVertices(local_2, 0, 1, 2);
+    SetAnimationTarget(local_2, local_3);
+    SetSnapAnimationVertices(local_2, 0, 1, 2);
     return;
 }
 
@@ -45,12 +45,12 @@ sub_0071C() {
     local_5 = GetActor(72);
     local_6 = GetActor(71);
     local_7 = GetActor(75);
-    SetMotionTarget(local_2, local_5);
-    SetMotionTarget(local_3, local_6);
-    SetMotionTarget(local_4, local_7);
-    SetSnapMotionVertices(local_2, 0, 1, 2);
-    SetSnapMotionVertices(local_3, 0, 1, 2);
-    SetSnapMotionVertices(local_4, 3, 4, 5);
+    SetAnimationTarget(local_2, local_5);
+    SetAnimationTarget(local_3, local_6);
+    SetAnimationTarget(local_4, local_7);
+    SetSnapAnimationVertices(local_2, 0, 1, 2);
+    SetSnapAnimationVertices(local_3, 0, 1, 2);
+    SetSnapAnimationVertices(local_4, 3, 4, 5);
     return;
 }
 

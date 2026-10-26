@@ -11,7 +11,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/BlackHole.h"
 #include "game/BlackHoleExtraData.h"
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/PairedTimedEventLogs.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
@@ -51,8 +51,8 @@ PairedTimedEventLogs g_pairedTimedEventLogs;
 void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *second, Actor *secondAux, Actor *secondTag) {
     BlackHoleExtraData *firstExtra;
     BlackHoleExtraData *secondExtra;
-    MotionNodeState *firstLinked;
-    MotionNodeState *secondLinked;
+    AnimationNodeState *firstLinked;
+    AnimationNodeState *secondLinked;
     BlackHoleTagExtraData *firstTagExtra;
     BlackHoleTagExtraData *secondTagExtra;
 
@@ -392,17 +392,17 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         PairedTimedEventLogs *logs;
         PairedTimedEventLog *log;
 
-        ResetMotionPlayback(ctx->logA);
-        ResetMotionPlayback(ctx->logB);
+        ResetAnimationPlayback(ctx->logA);
+        ResetAnimationPlayback(ctx->logB);
         logs = &g_pairedTimedEventLogs;
         log = &logs->log0;
         for (i = 0; i < logs->counts[0]; i++) {
-            AppendMotionFrame(ctx->logA, log->idsA[0]->shapeIndex, log->times[0], 0);
-            AppendMotionFrame(ctx->logB, log->idsB[0]->shapeIndex, log->times[0], 0);
+            AppendAnimationFrame(ctx->logA, log->idsA[0]->shapeIndex, log->times[0], 0);
+            AppendAnimationFrame(ctx->logB, log->idsB[0]->shapeIndex, log->times[0], 0);
             log = (PairedTimedEventLog *) ((u8 *) log + 4);
         }
-        SetMotionFramesRepeats(ctx->logA, -1);
-        SetMotionFramesRepeats(ctx->logB, -1);
+        SetAnimationFramesRepeats(ctx->logA, -1);
+        SetAnimationFramesRepeats(ctx->logB, -1);
         HideBlackHoleParts(ctx);
         next = ctx->next->extraData;
         HideBlackHoleParts(next);

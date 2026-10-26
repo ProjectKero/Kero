@@ -19,7 +19,7 @@
 #include "game/InvokeMarkerCallbackE.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/AllocMotionActor.h"
+#include "game/AllocAnimationNode.h"
 #include "game/RotatePoint.h"
 #include "game/DinoBirdExtraData.h"
 #include "game/KeroVM.h"

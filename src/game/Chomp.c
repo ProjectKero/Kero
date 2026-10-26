@@ -2,7 +2,7 @@
 #include <string.h>
 #include <dolphin/mtx.h>
 
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/AttachActorEffect.h"
 #include "game/ActorTreeOps.h"
 #include "game/Actor.h"
@@ -48,20 +48,20 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
     if (extra->timer >= g_timedEventPhaseLogs.durations[1]) {
         if (extra->flags & 2) {
             extra->timer = 0.0f;
-            ResetMotionPlayback(extra->child);
+            ResetAnimationPlayback(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
-                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->shapeIndex, g_timedEventPhaseLogs.times1[i],
+                AppendAnimationFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->shapeIndex, g_timedEventPhaseLogs.times1[i],
                                         0);
             }
-            SetMotionFramesRepeats(extra->child, 1);
+            SetAnimationFramesRepeats(extra->child, 1);
         } else {
 
-            ResetMotionPlayback(extra->child);
+            ResetAnimationPlayback(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.counts[2]; i++) {
                 id = g_timedEventPhaseLogs.ids2[i]->shapeIndex;
-                AppendMotionFrame(extra->child, id, g_timedEventPhaseLogs.times2[i], 0);
+                AppendAnimationFrame(extra->child, id, g_timedEventPhaseLogs.times2[i], 0);
             }
-            SetMotionFramesRepeats(extra->child, 1);
+            SetAnimationFramesRepeats(extra->child, 1);
             id = GetTimedEventLogId(&g_timedEventPhaseLog, GetTrackerStep(&g_timedEventPhaseLog));
             if (id != 0) {
                 KeroVM *records = g_scene->vm;
@@ -196,12 +196,12 @@ void TickChomp(Scene *scene, Actor *actor) {
                     extra->flags |= 1;
                     extra->timer = 0.0f;
                     StartActorEvent(actor, 1);
-                    ResetMotionPlayback(extra->child);
+                    ResetAnimationPlayback(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[0]; i++) {
-                        AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->shapeIndex, g_timedEventPhaseLogs.times0[i],
+                        AppendAnimationFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->shapeIndex, g_timedEventPhaseLogs.times0[i],
                                                 0);
                     }
-                    SetMotionFramesRepeats(extra->child, 1);
+                    SetAnimationFramesRepeats(extra->child, 1);
                     PlaySfxAtPositionB(0xF5, &actor->pos, 100.0f);
                     extra->timer = 0.0f;
                     extra->state = 1;
@@ -217,12 +217,12 @@ void TickChomp(Scene *scene, Actor *actor) {
             if (extra->timer >= g_timedEventPhaseLogs.durations[0]) {
                 extra->timer = 0.0f;
                 extra->state = 2;
-                ResetMotionPlayback(extra->child);
+                ResetAnimationPlayback(extra->child);
                 for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
-                    AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->shapeIndex, g_timedEventPhaseLogs.times1[i],
+                    AppendAnimationFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->shapeIndex, g_timedEventPhaseLogs.times1[i],
                                             0);
                 }
-                SetMotionFramesRepeats(extra->child, 1);
+                SetAnimationFramesRepeats(extra->child, 1);
                 StartStepTracker(&g_timedEventPhaseLog, 0);
                 extra->flags |= 2;
                 extra->sfx = SpawnSfxEmitterActor(0xF6, actor, 20.0f);
@@ -244,12 +244,12 @@ void TickChomp(Scene *scene, Actor *actor) {
                 ResetStepTracker(&g_timedEventPhaseLog);
                 extra->timer = 0.0f;
                 extra->startY = actor->pos.y;
-                ResetMotionPlayback(extra->child);
+                ResetAnimationPlayback(extra->child);
                 for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
-                    AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i],
+                    AppendAnimationFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i],
                                             0);
                 }
-                SetMotionFramesRepeats(extra->child, -1);
+                SetAnimationFramesRepeats(extra->child, -1);
                 extra->state = 4;
                 return;
             }
@@ -301,12 +301,12 @@ void TickChomp(Scene *scene, Actor *actor) {
         case 5: {
             s32 i;
 
-            ResetMotionPlayback(extra->child);
+            ResetAnimationPlayback(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
-                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i],
+                AppendAnimationFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i],
                                         0);
             }
-            SetMotionFramesRepeats(extra->child, -1);
+            SetAnimationFramesRepeats(extra->child, -1);
             extra->timer = 0.0f;
             extra->flags = 0;
             actor->pos = extra->home;
@@ -323,22 +323,22 @@ void TickChomp(Scene *scene, Actor *actor) {
  * @note Size: 0xA0
  * @note Match: 100%
  *
- * Allocates a motion node (`AllocActor(ACTOR_TYPE_MOTION, a, -1)`), sets its
+ * Allocates an animation node (`AllocActor(ACTOR_TYPE_ANIMATION, a, -1)`), sets its
  * extraData's own `kind` field to 0x1A, zeroes its own kind-0x1A data
  * (embedded at extraData+0x10, 0x48 bytes), then stores `callback` into that
  * data's own +0x24 field. Also mutates `actor` itself: replaces the low 6
  * bits of `actor`'s own +0x1B byte with 7, sets bit 0x80000000 of `actor`'s own
  * +0x10 flags word, and stores extraData+0x10 (the callback block of the new
- * motion node) into `actor`'s own +0x74 field. Returns the new actor.
+ * animation node) into `actor`'s own +0x74 field. Returns the new actor.
  */
 Actor *AttachActorEffect(Actor *actor, void *callback) {
-    Actor *obj = AllocActor(ACTOR_TYPE_MOTION, actor, -1);
-    MotionNodeState *sub = (MotionNodeState *) obj->extraData;
-    MotionCallback *extra = &sub->u.call;
+    Actor *obj = AllocActor(ACTOR_TYPE_ANIMATION, actor, -1);
+    AnimationNodeState *sub = (AnimationNodeState *) obj->extraData;
+    AnimationCallback *extra = &sub->u.call;
 
-    sub->kind = MOTION_KIND_CALLBACK;
+    sub->kind = ANIMATION_KIND_CALLBACK;
     memset(extra, 0, 0x48);
-    extra->callback = (MotionCallbackFn) callback;
+    extra->callback = (AnimationCallbackFn) callback;
 
     actor->unk1B_lo = 7;
     actor->flags |= 0x80000000;

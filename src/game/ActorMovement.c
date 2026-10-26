@@ -50,7 +50,7 @@
 #include "game/GetActorWorldBounds.h"
 #include "game/GroundPlane.h"
 #include "game/LaunchLedgeMarker.h"
-#include "game/Motion.h"
+#include "game/Animation.h"
 #include "game/MotionSweep.h"
 #include "game/AlignToTrackSegment.h"
 #include "game/ActorGroundFrame.h"
@@ -66,7 +66,7 @@
 #include "game/FastSqrt.h"
 #include "game/DrawItemList.h"
 #include "game/MathConstants.h"
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/OctreeNode.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/PlaneOutcode.h"
@@ -131,14 +131,14 @@ static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
 static inline BOOL SampleConveyorBelt(Actor *actor, RenderSlotExtraData *obj, f32 reach, Vec *velocity, Vec *pos) {
     Actor *hit;
     Actor *holder;
-    MotionNodeState *link;
+    AnimationNodeState *link;
     GroundProbe probe;
     AlignedMtx44 mtx;
     Vec local;
 
     ScaleAddVec(pos, &obj->unkF8, reach, &actor->pos);
-    if (FindGroundHeightForActor(actor, obj, pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == ACTOR_TYPE_MOTION
-        && (link = holder->extraData)->kind == MOTION_KIND_CONVEYOR_BELT) {
+    if (FindGroundHeightForActor(actor, obj, pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == ACTOR_TYPE_ANIMATION
+        && (link = holder->extraData)->kind == ANIMATION_KIND_CONVEYOR_BELT) {
         probe.node = hit;
         probe.pos = *pos;
         if (ProbeNodeGroundHeight(&probe) != 0 && GetConveyorBeltVelocity(hit, link, &probe.local, probe.faceIndex, &local) != 0) {
@@ -3838,10 +3838,10 @@ void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32
     total.y = 0.0f;
     total.z = 0.0f;
     if (ground != NULL) {
-        MotionNodeState *link;
+        AnimationNodeState *link;
 
         holder = ground->extraData;
-        if (holder != NULL && holder->type == ACTOR_TYPE_MOTION && (link = holder->extraData)->kind == MOTION_KIND_CONVEYOR_BELT) {
+        if (holder != NULL && holder->type == ACTOR_TYPE_ANIMATION && (link = holder->extraData)->kind == ANIMATION_KIND_CONVEYOR_BELT) {
             GroundProbe probe;
             s32 retried = 0;
 
@@ -3871,7 +3871,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32
                 }
                 retried = 1;
                 if (FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == 1 && (holder = GetExtraData(ground)) != NULL
-                    && holder->type == ACTOR_TYPE_MOTION && ground != obj->groundNode && (link = holder->extraData)->kind == MOTION_KIND_CONVEYOR_BELT) {
+                    && holder->type == ACTOR_TYPE_ANIMATION && ground != obj->groundNode && (link = holder->extraData)->kind == ANIMATION_KIND_CONVEYOR_BELT) {
                     obj->groundNode = ground;
                     continue;
                 }
@@ -4963,7 +4963,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
  * 0x20 already set it just fires event 6.
  *
  * Standing on a ground node whose owner (groundNode->extraData) is a
- * motion node, it fires event 0x18 when that owner's kind byte is 0x18.
+ * animation node, it fires event 0x18 when that owner's kind byte is 0x18.
  * With no ground node it fires event 6 when there is a contact, else
  * dispatches on the high byte of the probe result (unk114):
  *  - 0x700/0x400/0x300 pick events 0x1D/0x1C/0x1A (event 6 when the actor
@@ -4996,7 +4996,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
         if (ground != NULL) {
             Actor *owner = ground->extraData;
 
-            if (owner != NULL && owner->type == ACTOR_TYPE_MOTION) {
+            if (owner != NULL && owner->type == ACTOR_TYPE_ANIMATION) {
                 u8 *ownerExtra = owner->extraData;
 
                 if (ownerExtra[4] == 0x18) {

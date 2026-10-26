@@ -8,8 +8,8 @@
 #include "game/QuatSplineKey.h"
 
 u32 GetVecTrackLastFrame(VecTrack *track);
-u32 GetQuatTrackLastFrame(MotionTracks *tracks);
-void SetMotionPosTrack(MotionTracks *tracks, TrackFile *src);
-void SetMotionRotTrack(MotionTracks *tracks, TrackFile *src);
+u32 GetQuatTrackLastFrame(AnimationTracks *tracks);
+void SetAnimationPosTrack(AnimationTracks *tracks, TrackFile *src);
+void SetAnimationRotTrack(AnimationTracks *tracks, TrackFile *src);
 
 #endif

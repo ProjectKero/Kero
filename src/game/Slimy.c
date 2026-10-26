@@ -39,7 +39,7 @@
 #include "game/MTRandom.h"
 #include "game/SlimyExtraData.h"
 #include "game/ShapeSkinning.h"
-#include "game/MotionNodeState.h"
+#include "game/AnimationNodeState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/FastSqrt.h"
@@ -117,7 +117,7 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
 /* Shows `actor` in place of its copy and drops the callbacks of its child. */
 static inline void ShowSlimyBody(Actor *actor, SlimyBody *body) {
     Actor *copy = body->copy;
-    MotionNodeState *childExtra = (MotionNodeState *) body->child->extraData;
+    AnimationNodeState *childExtra = (AnimationNodeState *) body->child->extraData;
 
     childExtra->u.frames.onFrame = NULL;
     childExtra->u.frames.onFrameArg = NULL;
@@ -303,18 +303,18 @@ void ResumeSlimy(Actor *actor) {
  * @note Size: 0x48
  * @note Match: 100%
  *
- * The MotionFrames callback AnimateSlimyToSecondPose installs on the child
+ * The AnimationFrames callback AnimateSlimyToSecondPose installs on the child
  * (onFrameArg is the Slimy actor): clears the child's callback, clears
  * flag 0x40 on the actor and sets it on the copy, sets body.state to 7 and the
  * actor's shape to frames[0][2]. The leading parameter is unused (only r4
  * is read).
  */
-void OnSlimySecondPoseReached(MotionFrames *seq, void *data) {
+void OnSlimySecondPoseReached(AnimationFrames *seq, void *data) {
     Actor *actor = data;
     SlimyExtraData *sub = actor->extraData;
     Actor *child = sub->body.child;
     Actor *other = sub->body.copy;
-    MotionNodeState *inner;
+    AnimationNodeState *inner;
 
     inner = child->extraData;
     inner->u.frames.onFrame = NULL;
@@ -332,16 +332,16 @@ void OnSlimySecondPoseReached(MotionFrames *seq, void *data) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * The MotionFrames callback AnimateSlimyToFirstPose installs on the child
+ * The AnimationFrames callback AnimateSlimyToFirstPose installs on the child
  * (onFrameArg is the Slimy actor): clears the child's callback, clears flag
  * 0x40 on the actor and sets it on the copy, resets body.state to 0, sets the actor's
  * low 0x1B bits to 2 and its shape to the first pose's first frame. The
  * leading parameter is unused (only r4 is read).
  */
-void OnSlimyFirstPoseReached(MotionFrames *seq, void *data) {
+void OnSlimyFirstPoseReached(AnimationFrames *seq, void *data) {
     Actor *actor = (Actor *) data;
     SlimyBody *body = &((SlimyExtraData *) actor->extraData)->body;
-    MotionNodeState *childExtra = (MotionNodeState *) body->child->extraData;
+    AnimationNodeState *childExtra = (AnimationNodeState *) body->child->extraData;
     Actor *copy = body->copy;
 
     childExtra->u.frames.onFrame = NULL;
@@ -360,18 +360,18 @@ void OnSlimyFirstPoseReached(MotionFrames *seq, void *data) {
  * @note Size: 0x164
  * @note Match: 100%
  *
- * A MotionFrames callback (onFrameArg is the Slimy actor): raises the
+ * A AnimationFrames callback (onFrameArg is the Slimy actor): raises the
  * level's player by a fixed amount above `actor`, starts the actor's event
  * 0xD from body.eventIndex, shows the copy and hides `actor` (ACTOR_FLAG_HIDDEN), restarts the
  * child's frame sequence with eight entries from the pose shapes, clears
  * the child's callback and sets its short field 0x28 to 1. The leading
  * parameter is unused (as in OnSlimySecondPoseReached).
  */
-void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
+void LiftFrogOntoSlimy(AnimationFrames *seq, void *arg) {
     SlimyExtraData *extra;
     Actor *player;
     Actor *first;
-    MotionNodeState *secondExtra;
+    AnimationNodeState *secondExtra;
     Actor *second;
     Actor *actor = arg;
 
@@ -387,17 +387,17 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
     secondExtra = second->extraData;
     first->flags &= ~ACTOR_FLAG_HIDDEN;
     actor->flags |= ACTOR_FLAG_HIDDEN;
-    ResetMotionPlayback(second);
-    AppendMotionFrame(second, extra->body.frames[0][2], 2.8333333f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][4], 0.16666667f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][4], 0.06666667f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][5], 0.16666667f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][6], 0.13333334f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][5], 0.23333333f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][5], 0.4f, 3);
-    AppendMotionFrame(second, extra->body.frames[0][2], 0.0f, 3);
+    ResetAnimationPlayback(second);
+    AppendAnimationFrame(second, extra->body.frames[0][2], 2.8333333f, 3);
+    AppendAnimationFrame(second, extra->body.frames[1][4], 0.16666667f, 3);
+    AppendAnimationFrame(second, extra->body.frames[1][4], 0.06666667f, 3);
+    AppendAnimationFrame(second, extra->body.frames[1][5], 0.16666667f, 3);
+    AppendAnimationFrame(second, extra->body.frames[1][6], 0.13333334f, 3);
+    AppendAnimationFrame(second, extra->body.frames[1][5], 0.23333333f, 3);
+    AppendAnimationFrame(second, extra->body.frames[1][5], 0.4f, 3);
+    AppendAnimationFrame(second, extra->body.frames[0][2], 0.0f, 3);
     secondExtra->u.frames.onFrame = NULL;
-    SetMotionFramesRepeats(second, 1);
+    SetAnimationFramesRepeats(second, 1);
 }
 
 /**
@@ -648,7 +648,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     MotionSweep *sweep2;
     SlimyBody *body;
     Actor *child3;
-    MotionNodeState *extraData2;
+    AnimationNodeState *extraData2;
     Actor *child2;
     RenderSlotExtraData *extraData7;
     Actor *copy2;
@@ -675,12 +675,12 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->state = 0x15U;
                 copy2->flags = (copy2->flags & ~ACTOR_FLAG_HIDDEN);
                 actor->flags = (actor->flags | ACTOR_FLAG_HIDDEN);
-                ResetMotionPlayback(child3);
-                AppendMotionFrame(child3, body->frames[0][0], 0.2f, 3);
-                AppendMotionFrame(child3, body->frames[0][4], 0.1f, 3);
-                AppendMotionFrame(child3, body->frames[0][3], 0.2f, 3);
-                AppendMotionFrame(child3, body->frames[0][0], 0.0f, 3);
-                SetMotionFramesRepeats(child3, 1);
+                ResetAnimationPlayback(child3);
+                AppendAnimationFrame(child3, body->frames[0][0], 0.2f, 3);
+                AppendAnimationFrame(child3, body->frames[0][4], 0.1f, 3);
+                AppendAnimationFrame(child3, body->frames[0][3], 0.2f, 3);
+                AppendAnimationFrame(child3, body->frames[0][0], 0.0f, 3);
+                SetAnimationFramesRepeats(child3, 1);
                 body->state = 2U;
                 body->unk02 = 0U;
                 StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 2);
@@ -767,12 +767,12 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             extraData2 = child2->extraData;
             copy6->flags = (copy6->flags & ~ACTOR_FLAG_HIDDEN);
             actor->flags = (actor->flags | ACTOR_FLAG_HIDDEN);
-            ResetMotionPlayback(child2);
-            AppendMotionFrame(child2, body->frames[0][2], (1.0f / 30.0f), 3);
-            AppendMotionFrame(child2, body->frames[0][2], 0.0f, 3);
+            ResetAnimationPlayback(child2);
+            AppendAnimationFrame(child2, body->frames[0][2], (1.0f / 30.0f), 3);
+            AppendAnimationFrame(child2, body->frames[0][2], 0.0f, 3);
             extraData2->u.frames.onFrame = LiftFrogOntoSlimy;
             extraData2->u.frames.onFrameArg = actor;
-            SetMotionFramesRepeats(child2, 1);
+            SetAnimationFramesRepeats(child2, 1);
             break;
         case 13: {
             f32 dt = scene->frameDt;
@@ -899,7 +899,7 @@ void AnimateSlimyToSecondPose(Actor *actor) {
     SlimyExtraData *extra = actor->extraData;
 
     if (extra->body.state != 7) {
-        MotionNodeState *otherExtra;
+        AnimationNodeState *otherExtra;
         Actor *other = extra->body.child;
         Actor *first = extra->body.copy;
 
@@ -908,13 +908,13 @@ void AnimateSlimyToSecondPose(Actor *actor) {
         extra->body.state = 0x15;
         first->flags &= ~ACTOR_FLAG_HIDDEN;
         actor->flags |= ACTOR_FLAG_HIDDEN;
-        ResetMotionPlayback(other);
-        AppendMotionFrame(other, extra->body.frames[0][0], 0.33333334f, 3);
-        AppendMotionFrame(other, extra->body.frames[0][1], 0.16666667f, 3);
-        AppendMotionFrame(other, extra->body.frames[0][2], 0.0f, 3);
+        ResetAnimationPlayback(other);
+        AppendAnimationFrame(other, extra->body.frames[0][0], 0.33333334f, 3);
+        AppendAnimationFrame(other, extra->body.frames[0][1], 0.16666667f, 3);
+        AppendAnimationFrame(other, extra->body.frames[0][2], 0.0f, 3);
         otherExtra->u.frames.onFrame = OnSlimySecondPoseReached;
         otherExtra->u.frames.onFrameArg = actor;
-        SetMotionFramesRepeats(other, 1);
+        SetAnimationFramesRepeats(other, 1);
     }
 }
 
@@ -934,7 +934,7 @@ void AnimateSlimyToFirstPose(Actor *actor) {
     SlimyExtraData *extra = actor->extraData;
 
     if (extra->body.state != 0) {
-        MotionNodeState *otherExtra;
+        AnimationNodeState *otherExtra;
         Actor *other = extra->body.child;
         Actor *first = extra->body.copy;
 
@@ -943,13 +943,13 @@ void AnimateSlimyToFirstPose(Actor *actor) {
         extra->body.state = 0x15;
         first->flags &= ~ACTOR_FLAG_HIDDEN;
         actor->flags |= ACTOR_FLAG_HIDDEN;
-        ResetMotionPlayback(other);
-        AppendMotionFrame(other, extra->body.frames[0][2], 0.16666667f, 3);
-        AppendMotionFrame(other, extra->body.frames[0][1], 0.33333334f, 3);
-        AppendMotionFrame(other, extra->body.frames[0][0], 0.0f, 3);
+        ResetAnimationPlayback(other);
+        AppendAnimationFrame(other, extra->body.frames[0][2], 0.16666667f, 3);
+        AppendAnimationFrame(other, extra->body.frames[0][1], 0.33333334f, 3);
+        AppendAnimationFrame(other, extra->body.frames[0][0], 0.0f, 3);
         otherExtra->u.frames.onFrame = OnSlimyFirstPoseReached;
         otherExtra->u.frames.onFrameArg = actor;
-        SetMotionFramesRepeats(other, 1);
+        SetAnimationFramesRepeats(other, 1);
     }
 }
 
