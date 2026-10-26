@@ -19,7 +19,6 @@
 #include "game/Scene.h"
 #include "game/ParticleBlades.h"
 #include "game/TrigPoly.h"
-#include "game/GlintTask.h"
 #include "game/SparkPool.h"
 #include "game/Vec3Math.h"
 #include "game/ActorTreeOps.h"
@@ -124,7 +123,7 @@ s32 StepSparkPoolParticles(SparkPool *pool, f32 dt) {
             continue;
         }
         p->size = p->growth * dt + p->size;
-        AddScaledVec4(p->start.v, p->velocity.v, dt);
+        AddScaledVec4(p->color.v, p->colorStep.v, dt);
         if (bounds != NULL) {
             if (bounds->extentMin.x > p->pos.x - p->size) {
                 bounds->extentMin.x = p->pos.x - p->size;
@@ -187,8 +186,9 @@ static void InitSparkleLightPool(SparkPool *light, Actor *node) {
  * Spawns a spark at the position `v` points to: finds the first free slot of
  * the level's particle pool (age below the starting age), starts it there,
  * gives it a random value, two values integrated from the pool's ranges and
- * a velocity that carries its start values to the pool's end values, and two
- * random small fields (+0x40, +0x42). Returns whether a slot was free.
+ * a color step that carries its color to the pool's end color, and two
+ * random texture rows (`rowA` 13 or 14, `rowB` 1 or 5). Returns whether a
+ * slot was free.
  */
 BOOL SpawnSpark(f32 *v) {
     Actor *node = g_levelData->sparkNode;
@@ -211,8 +211,8 @@ BOOL SpawnSpark(f32 *v) {
             rate = 1.0f / p->lifetime;
             p->size = RandomSpreadClamped(pool->size, pool->sizeSpread, 0.001f, 10.0f);
             p->growth = rate * (pool->sizeEnd - p->size);
-            p->start = pool->start;
-            SubScaleFloat4(p->velocity.v, pool->end.v, p->start.v, rate);
+            p->color = pool->start;
+            SubScaleFloat4(p->colorStep.v, pool->end.v, p->color.v, rate);
             p->rowB = (MTRandomSmall() & 1) ? 1 : 5;
             p->rowA = -(MTRandomSmall() & 1) + 0xE;
             return TRUE;
@@ -226,7 +226,7 @@ BOOL SpawnSpark(f32 *v) {
  * @note Size: 0x5B8
  * @note Match: 100%
  *
- * Draw callback of a GlintTask: each live particle is a quad in its own color,
+ * Draw callback of a SparkPool: each live particle is a quad in its own color,
  * `size` either side of its position, lying flat in the world (turned by
  * `angle` about the vertical), drawn with two textures at once (rows `rowA` and
  * `rowB` of the texture-coordinate table) and the task's texture, found first
@@ -241,9 +241,9 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
     f32 cosA;
     GXColor *c;
     s32 i;
-    GlintParticle *p;
+    SparkParticle *p;
 
-    if (((GlintTask *) item)->liveCount > 0) {
+    if (((SparkPool *) item)->liveCount > 0) {
         Mtx44Identity(channelMtx.m);
         SetChannelMtx(0, channelMtx.m);
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
@@ -252,8 +252,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         }
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
         BindTexture(NO_TEXTURE);
-        if (((GlintTask *) item)->texture == -1U) {
-            ResolveTaskManagerTexture(item, ((GlintTask *) item)->textureName);
+        if (((SparkPool *) item)->texture == -1U) {
+            ResolveTaskManagerTexture(item, ((SparkPool *) item)->textureName);
         }
         SetSlotOption(0, 1, 2);
         SetSlotOption(0, 2, 2);
@@ -273,8 +273,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         SetSlotOption(2, 6, 0);
         SetSlotOption(3, 1, 1);
         SetSlotOption(3, 4, 1);
-        SetTexObjByIndex(0, ((GlintTask *) item)->texture);
-        SetTexObjByIndex(1, ((GlintTask *) item)->texture);
+        SetTexObjByIndex(0, ((SparkPool *) item)->texture);
+        SetTexObjByIndex(1, ((SparkPool *) item)->texture);
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -296,8 +296,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX1, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        p = ((GlintTask *) item)->particles;
-        for (i = 0; i < ((GlintTask *) item)->count; i++, p++) {
+        p = ((SparkPool *) item)->particles;
+        for (i = 0; i < ((SparkPool *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
                 f32 b;
                 f32 a;
@@ -305,7 +305,7 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
                 SinCosPoly(&sinA, &cosA, p->angle);
                 b = p->size * (sinA - cosA);
                 a = p->size * (sinA + cosA);
-                packed = QuantizedColor(p->color);
+                packed = QuantizedColor(p->color.v);
                 c = &packed;
                 GXSetArray(GX_VA_TEX0, g_ringUvRows[p->rowA], 4);
                 GXSetArray(GX_VA_TEX1, g_ringUvRows[p->rowB], 4);

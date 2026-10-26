@@ -64,11 +64,12 @@ typedef struct DrawItemList {
  * inline instead of behind the `items` pointer. */
 typedef struct DrawItemListDesc {
     PackedColor defaultChanColor;  /* 0x00 */
-    u8 pad04[8];
+    s32 unused04;                  /* 0x04 */
+    u8 pad08[4];
     PackedColor color0C;           /* 0x0C */
     u8 pad10[4];
     f32 transparency;              /* 0x14 */
-    u32 tevColor0;                 /* 0x18 */
+    PackedColor tevColor0;         /* 0x18 */
     u16 flags;                     /* 0x1C */
     u8 itemCount;                  /* 0x1E */
     u8 blendFactors;               /* 0x1F */
