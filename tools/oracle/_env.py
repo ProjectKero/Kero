@@ -69,5 +69,16 @@ def differing(fn):
     stats = fn['stats']
     if 'rows' not in fn:
         return stats.get('differing')
-    t, o = _positional_seq(fn['rows'], 'target'), _positional_seq(fn['rows'], 'ours')
-    return sum(1 for a, b in zip(t, o) if a != b) + abs(len(t) - len(o))
+    rows = fn['rows']
+    t, o = _positional_seq(rows, 'target'), _positional_seq(rows, 'ours')
+    # Text pairs objdiff itself matched (diff_kind none): the same instruction
+    # with a relocation it resolved to one target under two symbol names
+    # (`g_rect@ha` against `...data.0@ha`), which rawdiff also counts equal.
+    same = set()
+    for r in rows:
+        a, b = r.get('target') or {}, r.get('ours') or {}
+        if a.get('diff_kind') == 'none' and b.get('diff_kind') == 'none':
+            pa, pb = _positional_seq([r], 'target'), _positional_seq([r], 'ours')
+            if pa and pb:
+                same.add((pa[0], pb[0]))
+    return sum(1 for a, b in zip(t, o) if a != b and (a, b) not in same) + abs(len(t) - len(o))
