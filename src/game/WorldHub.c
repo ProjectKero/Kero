@@ -186,8 +186,7 @@ u32 g_worldHubUnusedRects[21] = {
     0x00000000,
 };
 
-/* Scales carousel planet `world` (its actor passed in: a caller local gives
- * it retail's register) up by its selection highlight. */
+/* Scales carousel planet `world` (its actor `planet`) up by its selection highlight. */
 static inline void GrowPlanet(WorldHubState *state, Actor *planet, s32 world) {
     f32 scale;
 
