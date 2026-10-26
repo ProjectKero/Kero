@@ -258,21 +258,21 @@ static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
             return 0;
         }
         if (anim->pose == 6) {
-            f32 pt[3];
+            Vec pt;
             Mtx44 mtx;
             f32 dx, dz;
 
             if (anim->unk10 < 0.03f) {
                 return 0;
             }
-            pt[0] = 0.0f;
-            pt[1] = 0.0f;
-            pt[2] = 3.2f;
+            pt.x = 0.0f;
+            pt.y = 0.0f;
+            pt.z = 3.2f;
             BuildNodeLocalToWorldMtx(mtx, mark->curve);
-            TransformPoint(pt, pt, mtx);
-            dx = pt[0];
+            TransformPoint(&pt, &pt, mtx);
+            dx = pt.x;
             dx -= frog->pos.x;
-            dz = pt[2];
+            dz = pt.z;
             dz -= frog->pos.z;
             dx *= dx;
             dx += dz * dz;
