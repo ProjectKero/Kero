@@ -12,12 +12,6 @@ struct ParticleTask;
 
 struct SparkPool;
 
-/* Real canonical signature is 0-arg - confirmed via its own ground-
- * truth disasm (StartSparkleBurst's own doc comment): the very first
- * instruction unconditionally overwrites r3 with its own sda21 global
- * load before ever reading it, so any incoming argument register is
- * discarded. 3 of its 6 real callers already agreed; the other 3
- * passed g_levelData as a genuinely dead extra argument. */
 void StopSparkleBurst(void);
 
 s32 StartSparkleBurst(void *pos, s32 follow, f32 duration);

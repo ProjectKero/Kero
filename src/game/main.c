@@ -39,8 +39,6 @@ s32 StartDvdDriveStatusThread(void) {
 
 DvdDriveStatusThreadState g_dvdDriveStatusThreadState;
 
-/* Defined in reverse address order: MWCC lays out .sbss backwards. */
-
 /* Draws the disc-error screen for DVD state `code` (the driver's own when
  * -1): cover open, no disc, wrong disc or retry. Other states draw nothing. */
 static inline void DrawDiscErrorScreen(s32 code) {
@@ -86,11 +84,6 @@ static inline void DrawDiscErrorScreen(s32 code) {
     SwapFrameBuffer();
 }
 
-/* actual object is a 0x4328-byte DVD driver state block; only index[1] is
- * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a
- * confirmed SDK global, so left local rather than moved to dvd.h. */
-
-
 /**
  * @note Address: 0x800AE5B4
  * @note Size: 0x12C
@@ -99,8 +92,7 @@ static inline void DrawDiscErrorScreen(s32 code) {
  * Draws the disc-error screen for DVD state `code` (the driver's own when
  * -1), for MainLoop and the boot sequence while the drive needs attention.
  * The same logic as DrawDiscErrorScreen, which PollForResetOrDiscError
- * inlines; retail has the two as separate copies (routing this through the
- * helper changes its branch layout).
+ * inlines.
  */
 void ShowDiscErrorMessage(s32 code) {
     int i;
@@ -147,8 +139,7 @@ void ShowDiscErrorMessage(s32 code) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Sibling of OnMovieDestroyed above (retail-contiguous, immediately
- * following it): another real no-op stub.
+ * Does nothing.
  */
 void OnMoviePrepared(void) {
 }
@@ -158,7 +149,7 @@ void OnMoviePrepared(void) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Real no-op stub, not an unclaimed function.
+ * Does nothing.
  */
 void OnMovieDestroyed(void) {
 }
@@ -169,11 +160,10 @@ void OnMovieDestroyed(void) {
  * @note Match: 100%
  *
  * Background thread entry point started by StartDvdDriveStatusThread. Loops forever
- * on its own `command` field: 0 suspends itself (via OSSuspendThread -
- * resumed again by whatever sets `command`, not found in decompiled
- * code yet) and clears `busy`; 1 or 2 polls DVDGetDriveStatus() and
+ * on its own `command` field: 0 suspends itself (via OSSuspendThread,
+ * until resumed by whoever sets `command`) and clears `busy`; 1 or 2 polls DVDGetDriveStatus() and
  * reacts to the result; any other value is ignored except 0x63, which
- * returns (thread exit). This is the real setter for
+ * returns (thread exit). This is the setter for
  * `g_frameUpdateSuspended` (MainLoop): DVD_STATE_NO_DISK/
  * COVER_OPEN/WRONG_DISK/RETRY/FATAL_ERROR (a real drive-attention
  * condition) sets it to 1 the first time the status changes to one of

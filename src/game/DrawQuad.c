@@ -15,7 +15,10 @@
  * @note Match: 100%
  *
  * Same as DrawColoredQuad but with no color output; relies on the
- * caller's channel/material color.
+ * caller's channel/material color. Draws `rect` as a textured,
+ * screen-space quad in TL/TR/BR/BL order with POS3s16(x, y, depth) +
+ * TEXCOORD2s16(u, v) per vertex. DrawQuad and DrawColoredQuad are the
+ * game's basic 2D UI primitives (buttons, backgrounds, highlight boxes).
  */
 void DrawQuad(TexturedRect *rect, s32 depth) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -33,13 +36,6 @@ void DrawQuad(TexturedRect *rect, s32 depth) {
     GXEnd();
 }
 
-/* Real vertex layout: a textured, screen-space quad, drawn in the
- * standard TL/TR/BR/BL vertex order with POS3s16(x,y,depth) +
- * TEXCOORD2s16(u,v) per vertex (DrawColoredQuad additionally emits
- * COLOR4u8 between them). Extremely widely reused: DrawQuad has ~119
- * call sites project-wide, DrawColoredQuad ~34 - these are the game's
- * fundamental 2D UI-rendering primitives (buttons, backgrounds,
- * highlight boxes, etc). */
 /**
  * @note Address: 0x800A5924
  * @note Size: 0x124
@@ -47,7 +43,7 @@ void DrawQuad(TexturedRect *rect, s32 depth) {
  *
  * Draws `rect` as one textured, colored quad (TL/TR/BR/BL, POS3s16 +
  * COLOR4u8 + TEXCOORD2s16 per vertex) at `depth`. `color` is a packed
- * 0xRRGGBBAA word, read back byte by byte from its stack slot.
+ * 0xRRGGBBAA word, read byte by byte.
  */
 void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color) {
     u8 *c = (u8 *) &color;
@@ -237,9 +233,7 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s16 du) {
  *
  * DrawColoredQuad with the rect's position shifted by (dx, dy); u/v are
  * untouched. Works on a stack copy of the rect.
- * `color` is a packed 0xRRGGBBAA word, read back byte by byte from its
- * stack slot. The color locals are declared alpha-first: declared red-first,
- * MWCC hands out the saved registers in the opposite order from retail.
+ * `color` is a packed 0xRRGGBBAA word, read byte by byte.
  */
 void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32 dy) {
     TexturedRect r = *rect;
@@ -280,9 +274,7 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Identical body to `EnableBlendingA` - a real duplicate (2 distinct
- * call sites presumably wanted their own separate symbol), not a
- * mistake.
+ * Same as `EnableBlendingA`.
  */
 void EnableBlendingB(void) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
@@ -293,7 +285,7 @@ void EnableBlendingB(void) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * A real, tiny wrapper - just enables blending
+ * Just enables blending
  * (`SetRenderOption(0x1B, 1)`) without any of
  * `SetTexturedBlendState`'s other slot/TEV setup.
  */
@@ -306,11 +298,10 @@ void EnableBlendingA(void) {
  * @note Size: 0xC0
  * @note Match: 100%
  *
- * Called from 12 real, still-unclaimed sites project-wide - a shared
- * render-state setup helper. Turns on blending (`SetRenderOption(0x1B, 1)`,
- * RenderOptionCode 0x1B = `blendEnable`), then installs TEV stage presets on
- * 2 stages via `SetSlotOption` (now independently landed, see
- * SetSlotOption) - stage 0: color preset 2
+ * A shared render-state setup helper with 12 callers. Turns on blending
+ * (`SetRenderOption(0x1B, 1)`, RenderOptionCode 0x1B = `blendEnable`),
+ * then installs TEV stage presets on 2 stages via `SetSlotOption` -
+ * stage 0: color preset 2
  * (`ApplyTevColorPreset` presetId 2, code 1) then a colorIn
  * correction-table remap (code 2, table index 0), same pair for alpha (codes
  * 4/5, presetId 2/table index 0); stage 1: color preset 1 then its own
@@ -319,8 +310,8 @@ void EnableBlendingA(void) {
  * `0xFF`=`GX_TEXMAP_NULL`-style sentinel + `SetTexCoordGenCount(0)`) to
  * enabled-texturing (`SetTevOrder(0, 0, 0, 4)` + `SetTexCoordGenCount(1)`),
  * channel 4 throughout. Reads as "set up alpha-blended textured drawing"
- * given the call pattern; the exact END USE (which real drawing path wants
- * this specific preset combination) stays a `Maybe`.
+ * given the call pattern; which drawing path wants this specific preset
+ * combination is unknown.
  */
 void SetTexturedBlendState(void) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);

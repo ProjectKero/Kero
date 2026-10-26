@@ -309,8 +309,6 @@ static inline Actor *SettleFrogOntoTeleporter(Actor *player, Actor *actor, FrogT
  * (LaunchFromFrogTeleporter); and a short cooldown that ends with its last
  * event. The arming flag is cleared every frame, and the frog is kept held
  * while the teleporter has it. Returns 0.
- *
- * The landing sound is a one-case switch, as retail's cmpwi/beq/b is.
  */
 s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
     FrogTeleporterExtraData *extra = actor->extraData;
@@ -459,12 +457,10 @@ void SetFrogTeleporterLaunch(Actor *actor, f32 speed, f32 angle) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Named the pooled float constant (0.017453292f, pi/180) instead of a bare
- * 0.017453292f literal, closing the old anonymous-vs-named relocation gap.
  * Writes ctx's own extra-data buffer at +0x6C/+0x70/+0x74: pitch
  * (degrees->radians), a value stored verbatim, and yaw (degrees->radians).
  * Called from ForwardIntThreeFloats1's OpSetFrogTeleporterLaunchSpread, one
- * of 4 byte-identical-shape target functions (see SetTinyTeeLaunchSpread,
+ * of 4 setters of the same form (see SetTinyTeeLaunchSpread,
  * SetSmushySpread, SetBlizzardMonsterLaunchSpread for the others).
  */
 void SetFrogTeleporterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
@@ -476,11 +472,8 @@ void SetFrogTeleporterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawD
 }
 
 /* Spawns a marker emitter at the player's x/z, five units up, relative to
- * `actor`, with a particle actor carrying task `kind`. A plain static
- * here, as retail's pool shows: compiled just before
- * SetFrogTeleporterLaunchSpread (deferred functions go in reverse), then
- * inlined into LaunchFromFrogTeleporter; the linker strips the unused
- * copy. */
+ * `actor`, with a particle actor carrying task `kind`. Used by
+ * LaunchFromFrogTeleporter. */
 static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind) {
     Actor *marker = SpawnPositionedEmitter(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
     Actor *carrier;
@@ -499,9 +492,7 @@ static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Stores a f32 into the actor's own extra-data buffer at +0x68. Same
- * single-field-setter shape as the many confirmed
- * game/SetActorExtraData*Field*.c siblings.
+ * Stores a f32 into the actor's own extra-data buffer at +0x68.
  */
 void SetFrogTeleporterOrbitRadius(Actor *actor, f32 value) {
     FrogTeleporterExtraData *extraData = actor->extraData;
@@ -726,8 +717,7 @@ void SetSplashParticleFade(Actor *actor, TaskParticle *particle, f32 rate) {
  * Accumulates a 2D delta from `origin`'s own +0x38/+0x40 (an x/z-style
  * position pair) against `point`'s own +0x0/+0x8 fields into `out`'s own
  * +0x0/+0x8 fields: `out->0 += b->8 - a->0x40`, `out->8 -= b->0 -
- * a->0x38`. Was previously unclaimed; 6 real call sites confirmed
- * (0x80089300 and 5 siblings), all themselves still fully unclaimed.
+ * a->0x38`.
  */
 void AddPerpendicularXZ(Actor *origin, Vec *point, Vec *out) {
     f32 dz = point->x - origin->pos.x;
@@ -780,9 +770,6 @@ static inline s32 SetColorQuadBlendState(ParticleTask *task) {
  * written when the task's flag 0x2000 is set; the alpha test keeps what is not
  * fully clear. The camera matrix is moved to each particle, in the node's
  * space when `flags` has bit 0x20.
- *
- * The colour is quantized in its own inline helper: its array then gets the
- * stack slot below SetColorQuadBlendState's fog flag, as in retail.
  */
 void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;

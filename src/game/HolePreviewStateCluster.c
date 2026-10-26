@@ -41,14 +41,6 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 
-/* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
-
-/* The 32 movie file names ("movie/01_en.thp", ...), defined in
- * game/sweep_data/sweep_data_80167448.c. GetWorldHubPlayer's
- * PlayWorldHubMovie indexes it by a caller-supplied movie number; here the
- * index comes from state->pendingAction (0 for "no course cleared yet",
- * 0x12 for "tutorial not yet done"). The same index picks the subtitles. */
-
 #include "game/SoundMode.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ActorShape.h"
@@ -180,10 +172,9 @@ void ExitHolePreviewState(void) {
  * @note Size: 0x214
  * @note Match: 100%
  *
- * GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw - was
- * fn_800C64B8. Called every normal-path frame by
- * UpdateHolePreviewState (UpdateHolePreviewState) once
- * frame updates aren't suspended.
+ * GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw. Called every
+ * normal-path frame by UpdateHolePreviewState once frame updates aren't
+ * suspended.
  *
  * Draws (in order): the active player's own render-slot portrait texture
  * (same g_actorTable render-slot-handle array UpdateHolePreviewState's
@@ -206,10 +197,6 @@ void ExitHolePreviewState(void) {
  * `g_activeVsSetupStringTable->modeDescription[state->mode]` - mode 0/1
  * give the real "Try to become the Frolf Champion!"/"Select a character
  * and compete." blurbs, see include/game/LanguageStringTables.h).
- *
- * `g_activeVsSetupStringTable` is a real `VsSetupStringTable *`, indexed as
- * `->modeDescription[state->mode]` - this is why that site matches; an
- * untyped hand-rolled offset there used to produce a real byte diff.
  */
 void DrawHolePreviewModeSelector(HolePreviewState *state) {
     ShapeRecord *shape;
@@ -347,7 +334,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
                         g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     }
                     break;
-                case 1: /* VS Arena choice - the confirmed 19->20 edge */
+                case 1: /* VS Arena choice - the 19->20 edge */
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_VS_ARENA;
                     break;
@@ -404,8 +391,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  * @note Match: 100%
  *
  * AdvanceHolePreviewPendingAction - the "not ready yet" one-shot deferred-action
- * state machine UpdateHolePreviewState (UpdateHolePreviewState)
- * runs once per catch-up tick while state->pendingAction is nonzero,
+ * state machine UpdateHolePreviewState runs once per catch-up tick while state->pendingAction is nonzero,
  * instead of the normal per-frame draw path.
  *
  * A 4-phase sub-state machine keyed on state->promptPhase:
@@ -424,7 +410,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  *     MOVIE_PLAYING before tearing everything down: closes and
  *     destroys the movie, frees the text window if one was created, clears both
  *     tracking fields, clears g_currentSaveSlot's own +0x41 byte, and
- *     dispatches the real followup per state->pendingAction -
+ *     dispatches the followup per state->pendingAction -
  *     pendingAction==1 auto-starts a default Stroke Play preset via
  *     OpStartChampionOrStrokePlayPreset (nothing else world-mapped to
  *     try yet); any other value (==2, "tutorial not yet done") instead
@@ -438,8 +424,8 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  *     machine has finished and UpdateHolePreviewLogic is expected
  *     to clear pendingAction once it detects this).
  *
- * `pad`/`dt` are read by neither confirmed call site (always
- * `g_padStatus`/the fixed 1/30s tick constant).
+ * The caller always passes `g_padStatus` and the fixed 1/30s tick as
+ * `pad`/`dt`.
  */
 s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt) {
     int msgSet;
@@ -511,25 +497,25 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
  * @note Address: 0x800C5ABC
  * @note Size: 0x3A0
  * @note Match: 100%
- * GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
+ * GAME_STATE_HOLE_PREVIEW (19)'s per-frame update - see
  * include/game/GameState.h's own enum comment and
- * include/game/HolePreviewState.h for the full evidence trail.
+ * include/game/HolePreviewState.h.
  * `elapsedFrames` is the standard `GameStateUpdateFunc` slot
  * shape's only argument (`&g_gameStates[19]` itself, the 2nd MainLoop
  * argument, is never read here).
  *
  * Gated on `g_holePreviewState->pendingAction` (see HolePreviewState.h): while
  * clear, this runs the NORMAL per-frame path - ticks
- * UpdateHolePreviewLogic (the real pad/mode-dispatch driver, formerly
- * fn_800C6080) once per catch-up frame, then, when frame updates aren't
+ * UpdateHolePreviewLogic (the pad/mode-dispatch driver) once per
+ * catch-up frame, then, when frame updates aren't
  * suspended, draws a fullscreen gradient backdrop, the "Hole N" banner
  * content (DrawHolePreviewModeSelector), and - ONLY while X is held on pad 0
  * (state->xHeld) - the full 15-quad aerial course-layout map atlas
  * (g_holePreviewMapRects) plus the active player's own render-slot portrait
  * texture and a "Hole N" text label. Once `pendingAction` becomes nonzero
  * (UpdateHolePreviewLogic's own mode-0-confirm special cases), this
- * instead runs the alternate per-catch-up-frame branch (AdvanceHolePreviewPendingAction, a
- * still-unclaimed neighbor) with a much simpler draw/text-window
+ * instead runs the alternate per-catch-up-frame branch
+ * (AdvanceHolePreviewPendingAction) with a much simpler draw/text-window
  * teardown tail - presumably a one-shot "not ready yet" bounce/fade
  * before falling back to Course Select. */
 void UpdateHolePreviewState(s32 elapsedFrames) {

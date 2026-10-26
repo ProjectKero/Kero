@@ -15,10 +15,8 @@
 #include "dolphin/mtx.h"
 #include "game/AlignedQuaternion.h"
 
-/* GetAnimKeyPos and GetAnimKeyRot written out as statements for
- * SampleAnimBoneTree. As inline calls they are still calls at the second
- * level MWCC inlines SampleAnimBoneTree into itself; retail has the loads
- * inline there. */
+/* GetAnimKeyPos and GetAnimKeyRot written out as statements, for
+ * SampleAnimBoneTree. */
 #ifdef __MWERKS__ // clang-format off
 #define LOAD_ANIM_KEY_POS(dst, key)                                     \
     do {                                                                \
@@ -84,10 +82,7 @@ static inline AnimBoneTrack *AllocAnimBoneTracks(s32 count) {
 }
 
 /* Interpolates between keyframes `a` and `b`: `pos` gets the position
- * lerped by `t`, `from` and `to` the two rotations (for QuatSlerp). One
- * helper with one set of registers and one destination pointer,
- * reassigned per store: that is how retail stores `from` straight through
- * r1 and keeps the rotations in the lerp's registers. */
+ * lerped by `t`, `from` and `to` the two rotations (for QuatSlerp). */
 static inline void LerpAnimKeyframes(Vec *pos, Quaternion *from, Quaternion *to, register AnimKeyframe *a, register AnimKeyframe *b, register f32 t) {
 #ifdef __MWERKS__ // clang-format off
     register f32 axy;
@@ -130,8 +125,6 @@ static inline void LerpAnimKeyframes(Vec *pos, Quaternion *from, Quaternion *to,
 #endif
 }
 
-/* Indexing the bones through an inline call (not `&bones[i]` in place) is
- * what reproduces retail's register assignment. */
 static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
     return bones + index;
 }
@@ -145,13 +138,7 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
  * `time`: from `time` = `duration` on, each bone holds its last keyframe
  * at or before `time`; before that, its track is sampled between
  * keyframes (SampleAnimBoneTrack). The rotation fills the bone's matrix
- * and the position its translation row. MWCC inlines this function into
- * itself two levels deep.
- *
- * With SampleAnimBoneTrack inline (and its lerp written out), every level
- * has retail's calls and inline loads.
- *
- * NonMatching: register numbering only.
+ * and the position its translation row.
  */
 void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration) {
     Vec pos;
@@ -185,9 +172,7 @@ void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration) {
  * `adjustMtx` (conjugated into its parent's space when there is a parent)
  * and concatenates each bone's matrix with its parent's, so the bones end
  * up in model space. `parentMtx` is NULL for the root. The sampling is
- * written out as in EvaluateAnimChannel; calling SampleAnimBoneTrack makes
- * the function small enough for MWCC to inline it into itself, which
- * retail doesn't.
+ * written out as in EvaluateAnimChannel.
  */
 void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr parentMtx) {
     Vec pos;
@@ -243,9 +228,7 @@ void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr
     }
 }
 
-/* LerpAnimKeyframes written out as statements, for SampleAnimBoneTrack: as
- * the inline call its registers come out in another order, and at the
- * second level SampleAnimBoneTree inlines it at, it is still a call. */
+/* LerpAnimKeyframes written out as statements, for SampleAnimBoneTrack. */
 #ifdef __MWERKS__ // clang-format off
 #define LERP_ANIM_KEYFRAMES(pos, from, to, keyA, keyB, tv)               \
     do {                                                                \
@@ -292,10 +275,6 @@ void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr
  * position lerped and the rotation slerped between the keyframe at or
  * before `time` and the next one, or both zero when the track has no
  * keyframes.
- *
- * The lerp is written out (LERP_ANIM_KEYFRAMES), which gives retail's
- * registers; that makes the function too big for -inline auto, and the
- * explicit `inline` keeps it inlined into SampleAnimBoneTree, as retail is.
  */
 inline void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternion *rot) {
     AnimKeyframe *key = FindAnimKeyframe(&bone->tracks[anim], time);
@@ -341,8 +320,7 @@ s32 GetAnimChannelDuration(AnimSkeleton *skeleton, s32 anim) {
  *
  * Tears down a skeleton BuildAnimSkeleton built: clears every bone and
  * frees the heap-owned bone and track arrays, then zeroes the counts and
- * the pointers into the skeleton data. `tracks` is cleared twice per bone
- * in retail.
+ * the pointers into the skeleton data. `tracks` is cleared twice per bone.
  */
 void FreeAnimSkeleton(AnimSkeleton *skeleton) {
     AnimBone *bone;
@@ -505,8 +483,6 @@ static inline void FindAnimSkeletonRoot(AnimSkeleton *skeleton) {
  * into bone pointers in place), gives each track its keyframes and its base
  * matrix with the Y and Z axes swapped, and counts the root bones, keeping
  * the last one as `root`. Returns `data`, which the skeleton points into.
- *
- * NonMatching: register numbering only.
  */
 void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
     AlignedMtx44 axisSwap;

@@ -83,21 +83,7 @@ static inline void BuildResultsPartSecondSkeleton(Actor **actor, ResultsScreenCo
  * loaded (`unk13B8` = 2).
  *
  * The first character's skeleton is built from the chosen extra data
- * (BuildExtraSecondSkeleton): retail loads the extra data of
- * characterParts[1][0] once, for the test and for the build.
- *
- * The two prop models are loaded by the same code written out twice: retail
- * keeps each insert's result in a scratch register apart from `link`, which
- * it only does when `link` is the function's own local (as an inline
- * helper's local, the allocator merges the two).
- *
- * Section 2's character extra data is read into `partExtra` and copied to
- * `extra`: retail keeps the two in separate registers across
- * BuildAnimSkeleton and reads the first model-part test through the copy's
- * source.
- *
- * Equivalent: register numbering only (and the "rb"/"item"/"box" literals
- * until a unit owns that .sdata2 range).
+ * (BuildExtraSecondSkeleton).
  */
 s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
     StreamBuffer *slot = OpenDvdAudioStream(&g_demoCatPaths[ctx->unk03], "rb");

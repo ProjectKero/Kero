@@ -13,13 +13,7 @@
  * many {u16 boneIndex; s16 weight} pairs, the weight fixed point with 14
  * fraction bits (read through GQR6). Each point is the weighted sum of
  * `g_boneMatrices[boneIndex]` applied to its local position. Hand-written
- * paired-single code (the influence loop unrolled by two), which MWCC for
- * GameCube has no C spelling for.
- *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
- * stores convert through GQR 6, which only psq_l/psq_st can do; it also
- * writes a GQR (GQR6), which C cannot reach.
+ * paired-single code (the influence loop unrolled by two).
  */
 /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off

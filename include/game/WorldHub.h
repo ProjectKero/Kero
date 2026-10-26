@@ -29,12 +29,10 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt);
 
 void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt);
 
-/* GAME_STATE_WORLD_HUB (3)'s real init/update/exit - see this header's
- * own struct writeup and include/game/GameState.h's enum entry. The slot
- * signatures are the uniform per-slot convention resolved in
- * game/GameStates.c (init: void, update: (s32), exit: void); MainLoop's
- * boot/transition dispatch leaves the table base in r3 as an indirect-call
- * pointer-load artifact that no init function reads. */
+/* GAME_STATE_WORLD_HUB (3)'s init/update/exit - see game/WorldHubState.h
+ * and include/game/GameState.h's enum entry. The
+ * signatures are the per-slot convention of game/GameStates.c's table
+ * (init: void, update: (s32), exit: void). */
 void InitWorldHubState(void);
 
 void ExitWorldHubState(void);
@@ -44,23 +42,17 @@ void UpdateWorldHubState(s32 elapsedFrames);
 void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *player, struct SceneView *view, PadSlot *pad,
                                        f32 dt);
 
-/* Real substep-0 handler (phase 0) - the
- * confirmed "idle/browse" phase (see UpdateCourseSelectHintMenu's
- * own extern comment, which already names substep 0 this way from the
- * hint-menu family's own return-to-idle dispatch). See this function's own
- * file for the full writeup, including the "which model is the player
+/* Substep-0 handler (phase 0) - the idle/browse phase the hint-menu
+ * family returns to. See its definition for the "which model is the player
  * pointing at" test and the idle timers it runs. Shares
- * UpdateCourseSelectSelection's own real 3-arg substep signature. */
+ * UpdateCourseSelectSelection's 3-arg substep signature. */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt);
 
-/* Real substep 1/2/3 handlers (phases 1-3) - a 3-tier hint/
- * tutorial menu tree reachable from this screen (exact real trigger/on-
- * screen text not identified - only the widget plumbing, dispatch values, and
- * shared state fields are confirmed via retail disasm). See each function's
- * own file for the full writeup. All 3 share UpdateCourseSelectSelection's
- * own real 3-arg substep signature, even though `pad` goes unused by all 3
- * (same "real shared function- pointer-table signature" convention as that
- * sibling). */
+/* Substep 1/2/3 handlers (phases 1-3) - a 3-tier hint/tutorial menu tree
+ * reachable from this screen (the trigger and on-screen text are not yet
+ * identified). See each function's definition. All 3
+ * share UpdateCourseSelectSelection's 3-arg substep signature, though none
+ * of them uses `pad`. */
 s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt);
 
 s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt);
@@ -69,28 +61,25 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
 
 void ToggleFuvObject(WorldHubState *state, s32 id);
 
-/* Real substep-4 handler (phase 4) - the transition-out step
- * this hint-menu family funnels into: fades the shared g_fadeState
- * widget, then jumps to a real GAME_STATE based on
- * state->pendingTransitionKind. See this function's own file for the full
- * writeup. */
+/* Substep-4 handler (phase 4) - the transition-out step
+ * the hint-menu family funnels into: fades the shared g_fadeState
+ * widget, then jumps to a GAME_STATE based on
+ * state->pendingTransitionKind. */
 s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt);
 
 void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId);
 
-/* Real substep 5 AND 6 handler (phases 5 and 6 both point here) - the
- * confirm ("5") / cancel ("6") planet-tilt animation. See this function's
- * own file for the full writeup, including the real
- * `orientationBlend` field (+0x5C) and quaternion scratch buffers
- * (+0x60/+0x70/+0x80/+0x90) it introduces. */
+/* Substep 5 and 6 handler (phases 5 and 6 both point here) - the
+ * confirm (5) / cancel (6) planet-tilt animation, driven by
+ * `orientationBlend` (+0x5C) and the quaternion scratch buffers
+ * (+0x60/+0x70/+0x80/+0x90). */
 s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt);
 
 void RotateWorldCarousel(s32 from, s32 to, f32 blend);
 
-/* Real substep-7 handler - the confirmed "look up this
- * world's localized name" AND "pad-driven world/course cursor + smoothed
- * carousel rotation" step. See this file's own struct-level comment and
- * this function's own file for the full writeup. Like every substep it is
+/* Substep-7 handler - looks up the world's localized name and runs the
+ * pad-driven world/course cursor and the smoothed carousel rotation. See
+ * WorldHubState.h for the state struct. Like every substep it is
  * called with state->pads[0] and one fixed 1/30 s tick (kWorldHubTickSeconds),
  * once per elapsed frame. */
 s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt);

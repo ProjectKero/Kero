@@ -12,7 +12,7 @@
 /* The movement states keep the actor's orientation basis in actor->rot:
  * rot[1] is the ground normal (up), rot[2] the facing direction, and
  * rot[0] = rot[1] x rot[2] the side axis. These two helpers re-seat that
- * basis on a new ground normal; each is retail's shared inlined sequence. */
+ * basis on a new ground normal. */
 
 /* The normal comes from a ground node's plane: the side axis is node x
  * facing (falling back to node x old normal when that degenerates), and

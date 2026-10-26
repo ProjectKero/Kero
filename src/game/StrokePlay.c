@@ -97,7 +97,6 @@
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 u8 g_strokePlaySelected;
 u8 g_strokePlayAngleVariant;
 u8 g_strokePlayCameraStarted;
@@ -109,22 +108,12 @@ u8 g_strokePlayThrowKind;
 u8 g_scriptCounter;
 u8 g_useEventTick;
 
-/* stroke play's own copies of the aim constants */
-
-/* Not yet decompiled sibling function living in this same auto blob
- * (0x800907C0, between SkipStrokePlayCourseIntro and this file's own
- * address range) - real 4-arg (ctx, actor, buf, dt) call shape confirmed
- * via both of this function's own call sites. */
-
-/* Shared per-throw aim/resolve micro-state byte, see
- * StateByte8029C142Cluster - independent of `ctx[0]`, the outer
- * per-frame `g_strokePlayPhaseHandlers`-table dispatch selector read by
- * UpdateLevelStateStrokePlay. */
-
 extern u8 g_strokePlayAngleVariant;  /* rotating sub-index (0-3) selecting the case 4/10/11/12/13/18 angle/kind variant */
 
 extern u8 g_strokePlayRampUp; /* a 2nd, unrelated gate byte selecting the g_strokePlayRamp ramp direction below */
 
+/* Per-player character/costume selection lookup, see
+ * InitLevelStateAttractMode's own comment. */
 u8 g_strokePlayCharacterPicks[20] = {
     0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E,
     0x0E, 0x0C, 0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F,
@@ -146,19 +135,10 @@ LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
     UpdateStrokePlayTransitionPhase,
 };
 
-/* u8[4][3]: row/column shape RECOVERED via a fresh full-.text accessor
- * search on top of the existing GetKeroResource finding below -
- * UpdateStrokePlayTransitionPhase materializes this object's address into r4
- * (0x8008ffd8-0x8008ffe0), computes `mulli r5,r0,3` (a real 3-byte ROW
- * stride, from a "row" byte field at struct offset 0x2ce) to get
- * `r4 = base + row*3`, then `lbzx r0,r4,r0` reads the byte at
- * `row_base + col` (col from a second byte field at offset 0x2cf) - 0xC/3
- * = 4 rows exactly. That looked-up byte is then shifted left 2 and used to
- * index yet another table before being forwarded into
- * game/KeroVM.c's `GetKeroResource(s32 a, s32 b)` -
- * the confirmed relative-offset-table resolver, consistent with the pre-existing
- * finding here. g_attractZoneEntries later in this file is the SAME code shape
- * (shared cluster, different kind's own row contents). */
+/* Indexed [startZone][aimZone] by UpdateStrokePlayTransitionPhase: the
+ * byte picks an entry of the level's intro curve table, which is resolved
+ * with GetKeroResource (game/KeroVM.c). g_attractZoneEntries in
+ * game/AttractMode.c is attract mode's copy. */
 u8 g_strokePlayZoneEntries[4][3] = {
     { 0x00, 0x00, 0x01 },
     { 0x02, 0x00, 0x03 },
@@ -297,8 +277,6 @@ s32 GetStrokePlayGrade(s32 kind) {
     }
 }
 
- /* per-player character/costume selection lookup, see LevelStateAttractMode's own comment */
-
 /* Spawns each player of the level transition, counting them in. */
 static inline void SpawnLevelPlayers(LevelData *level) {
     s32 i;
@@ -326,44 +304,30 @@ static inline void SpawnLevelPlayers(LevelData *level) {
  * same per-player registration / zone-descriptor copy / entity-template
  * spawn / per-player costume-claim sequence.
  *
- * This state is reached as a genuine, DELIBERATE alternative to Champion
+ * This state is reached as a DELIBERATE alternative to Champion
  * mode - NOT an accident of course-index arithmetic the way Attract Mode is.
- * `game/NowLoadingState.c`'s own real `UpdateNowLoadingState` switches on
+ * `game/NowLoadingState.c`'s `UpdateNowLoadingState` switches on
  * `g_pendingPlayMode` (0 = Champion, 1 = Attract Mode, 2 = Stroke Play) to pick
- * `g_nextGameStateIndex`, and `KeroNatives_8002A358`'s
- * own `fn_8002A3EC` (a real, already-decompiled entry of the
- * `g_keroNatives` 508-entry table) explicitly sets
- * `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0` - i.e. some real, scripted
- * in-game trigger (an actor-event record, not yet traced to a specific
- * NPC/menu) deliberately chooses between starting a Champion run or a
- * Stroke Play run via a single parameter. This is the strongest evidence in
- * the project that GAME_STATE_STROKE_PLAY is a real, intentionally
- * implemented alternate ruleset, not leftover/misassigned content.
+ * `g_nextGameStateIndex`, and one of the `g_keroNatives` script natives
+ * sets `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0` - i.e. a
+ * scripted in-game trigger (an actor-event record) chooses between starting a Champion run or a
+ * Stroke Play run via a single parameter. GAME_STATE_STROKE_PLAY is an
+ * intentionally implemented alternate ruleset.
  *
- * 5 confirmed structural differences from Attract Mode's own init
- * (itself already a documented sibling of Champion's, see that file's own
- * top comment for the shared baseline):
+ * 5 structural differences from Attract Mode's own init
+ * (itself a sibling of Champion's, see that function's own top comment for
+ * the shared baseline):
  *
- * 1) A UI-rect setup call with NO parallel anywhere else in the project:
- *    `SetEventWidgetRect(g_scene->0x44, 0, 0xDD, 0x2B, 0x13, 4)` - this is
- *    `SetEventWidgetRect`'s ONLY call site in the entire retail binary (confirmed
- *    via a whole-.text `bl SetEventWidgetRect` search). `SetEventWidgetRect` itself
- *    (0x80134AC8, size 0x20) writes 4 s16 values into a stride-8 record at
- *    `base + index*8 + 0x4EC` - `g_scene->0x44` is the SAME
- *    per-scene sub-struct `StartKeroEvent`/`StartKeroFiberAt`'s own dispatch
- *    shape already reads elsewhere (see EatFly/
- *    UpdateWobbleSpring), allocated via
- *    game/KeroVM.c's own 0x530-byte header + N*0x42C
- *    per-actor records - so this writes into a small fixed slot table
- *    inside that sub-struct's OWN header (index 0 of a `+0x4EC` array,
- *    well before the per-actor records start at `+0x530`). Real semantic
- *    meaning of the 4 values (0xDD, 0x2B, 0x13, 4) is unconfirmed (a
- *    plausible small UI rect/threshold), but the STRUCTURAL fact - a
- *    dedicated one-shot setup call unique to this state - is real.
+ * 1) A UI-rect setup call with no parallel anywhere else:
+ *    `SetEventWidgetRect(g_scene->vm, 0, 0xDD, 0x2B, 0x13, 4)` - the only
+ *    call to `SetEventWidgetRect`, which sets widget rect 0 of the scene's
+ *    KeroVM (a small fixed table in the VM's own header, before the
+ *    per-fiber records). The meaning of the 4 values (0xDD, 0x2B, 0x13, 4)
+ *    is unknown (a plausible small UI rect/threshold).
  *
  * 2) Resets ambient sound channels 7 down to 4 (inclusive) at INIT time
- *    (`do { StopAmbientTrack(i); } while (i-- >= 4)`, i starting at 7) -
- *    confirmed via disasm. Attract Mode (and Champion) only run this exact
+ *    (`do { StopAmbientTrack(i); } while (i-- >= 4)`, i starting at 7).
+ *    Attract Mode (and Champion) only run this exact
  *    sweep at EXIT time (see LevelStateExitAttractMode's own top
  *    comment) - StrokePlay's init runs it a SECOND time, immediately after
  *    copying the course/mode byte pair, before touching DVD state at all.
@@ -384,42 +348,25 @@ static inline void SpawnLevelPlayers(LevelData *level) {
  *    `playerStates[0].score` (+0x7C) clear at the very end - Attract Mode's
  *    own init has no equivalent `playerStates[1].score` store.
  *
- * Also confirmed IDENTICAL to Attract Mode's init: the `StartKeroEvent`
- * dispatch call shape (`StartKeroEvent(g_scene->0x44,
- * g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken)`, gated on that same u16 being
- * non-zero; 4 arguments at 0x80094A0C-0x80094A1C), the `ResetScene`/`AllocActor(ACTOR_TYPE_SHAPE,0,-1)`/
+ * The same as Attract Mode's init: the `StartKeroEvent` call
+ * (`StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0,
+ * level->turnsTaken)`, gated on that same u16 being non-zero), the
+ * `ResetScene`/`AllocActor(ACTOR_TYPE_SHAPE,0,-1)`/
  * `RandomizeWind`/`InitThrowResultScreen`/`SetSceneViewFollowTarget`/`AllocTextBanner`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
- * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
+ * (`g_screenFadeOverlay`) setup. One ORDERING difference from Attract Mode:
  * `ResetScene(g_scene)` runs AFTER the heap alloc/memset/
  * `level->subState = 0` here, whereas Attract Mode's own init
  * runs it BEFORE the alloc.
  *
  * Unlike Attract Mode's init, this function never calls `GetCoursePlanetIndex` or
  * touches `g_textClearColor` at all - no course-based background-color
- * palette switch anywhere in this function (confirmed: no such call
- * anywhere in the disassembly).
+ * palette switch anywhere in this function.
  *
  * Spawn loop notes: `LoadStateScene`'s 4th argument is `PickStrokePlayKinds`.
- * `SetEventWidgetRect` takes 7 arguments (`li r9,0` precedes the call even
- * though the 0x20-byte callee never reads r9). The rotation matrix is a local
- * Mtx44 built by `RotYToMtx44(Mtx44 dst, f32 farg0)` from the per-course
- * carousel angle at `tmpl+0x14`; its 3x3 upper-left submatrix is copied into
- * the object's `+0x44` field, as in WorldHubStateInit's spawn loop. `sub`
- * (obj->0x74) is not one of RotYToMtx44's arguments; the 2 `sub->` stores
- * right before the call are separate field writes.
- *
- * LevelStateAttractMode.c's own entity-spawn loop has the textually
- * IDENTICAL memcpy-based bug (same wrong RotYToMtx44 signature/call shape)
- * - fix there too, not just here.
- *
- * The player spawn loop is an inline (SpawnLevelPlayers): its counter is a
- * temporary, so the backend's value numbering gives it the zero just stored
- * to playerCount, as retail does. Each model's extra data is written through
- * `model->extraData` both times (retail reloads it).
- *
- * NonMatching: register numbering only (the spawn counter and its player
- * pointer trade r30/r31).
+ * The rotation matrix is a local Mtx44 built by `RotYToMtx44` from the
+ * per-course carousel angle at `tmpl+0x14`; its 3x3 upper-left submatrix is
+ * copied into the object's rotation, as in WorldHubStateInit's spawn loop.
  */
 void InitLevelStateStrokePlay(void) {
     Scene *scene;
@@ -594,8 +541,8 @@ void ExitLevelStateStrokePlay(void) {
     }
 
     for (count = 0; count < level->playerCount; count++) {
-        /* Retail checks player 0 on every pass instead of advancing
-         * through the players. */
+        /* Checks player 0 on every pass instead of advancing through the
+         * players. */
         PlayerState *player0 = &level->playerStates[0];
         s32 k;
 
@@ -665,32 +612,29 @@ static inline void SetLevelFadeColor(LevelData *level, f32 r, f32 g) {
  * @note Match: 100%
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
- * CLOSEST match anywhere in the project to Champion mode's own real
- * `UpdateLevelState` (LevelStateUpdate), not a simplified
+ * closest sibling of Champion mode's `UpdateLevelState`, not a simplified
  * "bumper screen" clone like Attract Mode's own update:
  *
  * 1) Has the SAME "message pending" branch Champion's own update has
- *    (`ctx[0x8618] == 0` gates the full per-frame dispatch/gameplay tick,
+ *    (`ctx->messageShown == 0` gates the full per-frame dispatch/gameplay tick,
  *    else a lighter `DismissLevelMessageOnStart` tail runs instead) - Attract Mode's own
- *    update has NO such branch at all (see that file's own top comment).
+ *    update has NO such branch at all (see UpdateLevelStateAttractMode).
  *
  * 2) The "should dispatch run this frame" decision (Champion's own
- *    inlined reset-combo/terminal-state check) is factored out into a real
- *    shared helper, `IsLevelMessageHoldingDispatch` (DismissLevelMessageOnStart) -
+ *    reset-combo/terminal-state check) is factored out into a
+ *    shared helper, `IsLevelMessageHoldingDispatch` -
  *    same reset-combo mask (0x1600), same 5 terminal states (5/7/8/9/0xA).
  *
  * 3) Dispatches through `g_strokePlayPhaseHandlers`, the SAME generic per-"kind"
  *    claim/aim/resolve table Attract Mode's own separate table is a sibling
- *    of (see the typedef comment above) - ALWAYS the same 3-arg
- *    `(ctx, activePad, dt)` `bctrl` shape in all 3
+ *    of - ALWAYS the same 3-arg `(ctx, activePad, dt)` call in all 3
  *    branches. `activeSlot==-1` passes `NULL` for `activePad`.
  *    `GetActiveWidgetRecordMask()!=0` temporarily zeroes the active pad's own
  *    `held`/`trg` fields for the DURATION of the call only (saved before,
  *    restored immediately after), suppressing
  *    that one substate handler's view of newly-pressed buttons for this
- *    frame. No universal "any button exits" mechanic anywhere (no
- *    `g_nextGameStateIndex`/`g_gameStateFlags` write in this function) - unlike Attract Mode, this state does NOT auto-bail to the
- *    loading screen on input.
+ *    frame. No universal "any button exits" mechanic - unlike Attract
+ *    Mode, this state does NOT auto-bail to the front end on input.
  *
  * 4) `g_useEventTick`/`g_strokePlayRampUp`/`g_strokePlayRamp` are 3 more of this
  *    state's own byte/float globals (parallel to Attract Mode's own
@@ -700,13 +644,13 @@ static inline void SetLevelFadeColor(LevelData *level, f32 r, f32 g) {
  *    `RunKeroVM(g_scene->vm)` (gated on
  *    `g_scene->vm != NULL`, the SAME per-scene
  *    sub-struct `StartKeroEvent`/`SetEventWidgetRect` reference elsewhere in this
- *    mode) - a real, confirmed alternate actor-tick path not present in
+ *    mode) - an alternate actor-tick path not present in
  *    Attract Mode's or Champion's own update at all. `g_strokePlayRampUp` gates
  *    which direction `g_strokePlayRamp` ramps (toward `1.0f`=1.0 via
  *    `0.1f`, or toward 0 via `0.05f`).
  *
- * The live-gameplay tick (per-level timer at `ctx+0x384`, "state 6"
- * countdown at `ctx+0x778`/`ctx+0x8604`, `TickThrowResultApproachValues`,
+ * The live-gameplay tick (per-level timer, "state 6" countdown,
+ * `TickThrowResultApproachValues`,
  * `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` fed pad slot 0's own `trg` directly - NOT an
  * OR across every active player like Champion's own equivalent block -,
  * and the shadow-quantization `SplitFloatToInt` call) is otherwise
@@ -717,11 +661,11 @@ static inline void SetLevelFadeColor(LevelData *level, f32 r, f32 g) {
  * quantization block, `SetRenderOption`
  * (`Z_COMPARE_ENABLE`/`Z_UPDATE_ENABLE` toggled off then back on around the
  * draw, exactly bracketing `DrawActiveWidgetRecords`/the `g_strokePlayRamp`-gated
- * `DrawStrokePlayOverlayPanel` call - NOT present in Champion's own update at this exact
- * position, a real StrokePlay-specific bracket), `DrawCameraTargetBillboard`,
+ * `DrawStrokePlayOverlayPanel` call - a StrokePlay-specific bracket not
+ * present in Champion's own update), `DrawCameraTargetBillboard`,
  * `DrawChampionOverlay`, `DrawStickWigglePrompt`, `DrawTimingCountdown`, and the same
  * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
- * `ctx[0x8618]`.
+ * `ctx->messageShown`.
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     s32 i;
@@ -748,8 +692,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
 
         if (level->messageShown == 0) {
-            /* As in retail, this reads pads[activeSlot] even when no pad is
-             * active (slot -1); the handlers below get NULL then. */
+            /* This reads pads[activeSlot] even when no pad is active
+             * (slot -1); the handlers below get NULL then. */
             if (IsLevelMessageHoldingDispatch(ctx, level->pads[activeSlot], 0.033333335f) == 0) {
                 s32 newState;
 
@@ -758,9 +702,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 } else if (GetActiveWidgetRecordMask() != 0) {
                     /* Temporarily zero the active pad's own held/trg fields
                      * for the duration of this ONE call only (saved before,
-                     * restored immediately after);
-                     * still the SAME 3-arg (ctx, activePad, dt) call shape
-                     * as the other 2 branches, not a different signature. */
+                     * restored immediately after). */
                     u32 savedHeld = level->pads[activeSlot]->held;
                     u32 savedTrg = level->pads[activeSlot]->trg;
 
@@ -768,9 +710,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                     level->pads[activeSlot]->held = 0;
                     newState = g_strokePlayPhaseHandlers[level->subState](ctx, level->pads[activeSlot], 0.033333335f);
 
-                    /* The changes no value (the slot comes from an s8
-                     * field); it stops MWCC reusing the pads[activeSlot] offset
-                     * from before the call, which retail recomputes. */
+                    /* Artificial: no-op cast, kept for register allocation. */
                     level->pads[(s8) activeSlot]->held = savedHeld;
                     level->pads[(s8) activeSlot]->trg = savedTrg;
                 } else {
@@ -1014,11 +954,6 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
  * lowered until the throw reaches the target without hitting the ground.
  * Afterwards, while the active player's pad is live, the pad stick steers
  * the frog.
- *
- * The steering call re-reads g_scene for its view, and the player-flag
- * loop steps `cur` in the loop header after `i`, both as retail does.
- *
- * NonMatching: register numbering only.
  */
 s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     ShapeRecord *shape;
@@ -1290,7 +1225,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     LevelData *lv = (LevelData *) level;
     Scene *scene = g_scene;
-    PlayerState *rec = &level->playerStates[level->activePlayer]; /* live for the whole function (kept in r30 by retail) */
+    PlayerState *rec = &level->playerStates[level->activePlayer];
     SceneView *view;
     u8 resolve = 0;
 
@@ -1999,14 +1934,6 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * player to the finished list at `g_levelData+0x10`. It then turns the
  * player's frog and its attached parts toward the target (the same turn
  * AimPlayerAtTarget makes), resets the throw kind and returns 0.
- *
- * Only registers differ from retail. In the inlined TurnPlayerTowardTarget's
- * parts loop retail steps the parts pointer before the counter: the
- * peephole pass sinks an increment with nothing after it to the end of its
- * block unless a store's register number equals its own (whatever the
- * class), and the inlined SetActorRotFromMtxColumns stores f68-f76. With
- * `i` declared first and the distance through a named local, `i` is
- * numbered outside those and sinks after the pointer step.
  */
 s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
     PlayerState *rec = &levelData->playerStates[levelData->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
@@ -2069,10 +1996,6 @@ s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
  *
  * The same code as Champion mode's ApplyChampionAimInput with stroke play's own
  * constants.
- *
- * The camera distance is one function-scope `dist` declared first and the
- * deltas are declared power, turn, pitch: that numbering gives retail's
- * float registers. The pitch and curve checks work on `delta` in place.
  */
 void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f32 dt) {
     f32 dist;
@@ -2476,9 +2399,6 @@ void PickStrokePlayKinds(void) {
  * rather than the front end. On the first call opens the prompt widget
  * and the two-item popup; then, once the popup is answered, tears both
  * down and returns 0 (done), or -1 while it is still open.
- *
- * Retail re-reads `ctx->704`/`ctx->708` at every use; caching them in
- * locals costs an extra callee-saved register.
  */
 s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
     s32 language = GetLanguage();
@@ -2720,10 +2640,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 /* Puts the camera at frame 30 * phaseTime of the level's intro curve
- * (field85FC); nonzero once that frame is past the curve's last key.
- * A plain static after its caller, as retail's pool shows: compiled
- * first (deferred functions go in reverse), then inlined; the linker
- * strips the unused copy. */
+ * (field85FC); nonzero once that frame is past the curve's last key. */
 static s32 FlyStrokePlayIntroCurve(LevelData *level, SceneView *view) {
     s32 *table;
     CurveChannel channel;

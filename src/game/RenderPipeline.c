@@ -115,8 +115,6 @@ u8 g_tevColorInputRemap[8] = {0x0A, 0x00, 0x08, 0x02, 0x0A, 0x04, 0x00, 0x00};
 u8 g_tevAlphaInputRemap[8] = {0x05, 0x00, 0x04, 0x01, 0x05, 0x02, 0x00, 0x00};
 
 
-/* MWCC lays .sbss out in reverse definition order: these sit at
- * g_videoInitialized, g_skipFrameCopy, g_pendingUnblack. */
 u8 g_pendingUnblack;
 u8 g_skipFrameCopy;
 s8 g_videoInitialized;
@@ -338,10 +336,8 @@ static inline void AllocFrameBuffers(RenderState *rs, u32 size) {
     rs->curXfb = rs->xfbList[1];
 }
 
-/* RenderEngine_init reads xfbHeight uninitialised. With deferred codegen
- * MWCC checks every function at the end of the file, so this pragma covers
- * the whole file and is never reset; RenderEngine_init is the only
- * function in it with an uninitialised read. */
+/* RenderEngine_init reads xfbHeight uninitialised; the warning stays off for
+ * the rest of the file. */
 #pragma warn_uninitializedvar off
 
 static inline GXRenderModeObj *RenderModeOf(RenderState *rs) {
@@ -364,9 +360,6 @@ static inline GXRenderModeObj *RenderModeOf(RenderState *rs) {
  * local. `rm` and `mode` both point at g_renderState.renderMode: one is
  * formed from the global (overscan adjust, the final viTVmode test) and
  * one from `rs` (the XFB size, as the SDK computes it, and VIConfigure).
- *
- * The XFB allocation is an inline helper (AllocFrameBuffers), which gives
- * the loop counter retail's register.
  */
 void RenderEngine_init(void) {
     RenderState *rs;
@@ -1380,18 +1373,7 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  * to remap already-installed colorIn/alphaIn fields of one category
  * (colorIn: masked-to-8/0/2 i.e. TEXC-TEXA/CPREV-APREV/C0-A0; alphaIn:
  * exactly 4/0/1) through `g_tevColorInputRemap`/`g_tevAlphaInputRemap`.
- * The remap loop is written out once per category.
- *
- * Case bodies are in jump-table order (1,2,3,4,5,6,0x1A,0x1B,0x1C,0xB,
- * 0x1D,0x1E). `param` is u32; case 0xB compares it as a u16. The alpha
- * cases compare `entry[k]`. The remap loops start with
- * `for (i = rascMask = 0; ...)`, which gives a counted ctr loop.
- *
- * The alpha cases get their remap value from the RemapAlphaSel inline.
- *
- * NonMatching: register allocation only. In the color loop cases
- * `param & 0xF` and `i` have swapped registers, and so do `rascMask` and
- * the index temp.
+ * Case 0xB compares `param` as a u16.
  */
 s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     RenderState *rs = &g_renderState;
@@ -2295,15 +2277,6 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
  * texture a texture slot via BindDrawItemTexture. An item of type 0x16 is an
  * indirect-texture item: it sets up an indirect stage for the TEV stage the
  * next item uses. Texture maps past the last used slot are unbound.
- *
- * The cached setters above (SetTevOrder, UpdateTevIndirect, ...)
- * are inlined here; their int params give the signed compares.
- * The chained zero assignments (`indStage = maxTexSlot = regMatChans = 0`,
- * `rs->indStageMask = texSlot = itemIndex = 0`, `stage = texSlot`) hide the
- * loop's start values: each pointer induction starts from the innermost
- * variable of its counter's chain (indStage's from regMatChans, stage's
- * from itemIndex), the store takes itemIndex's zero, and the order of the
- * chains is the order of the zeros' `li`s.
  */
 void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     s32 bit;
@@ -2738,13 +2711,6 @@ void ClearVtxDesc(s32 fmt) {
  *    KColorSel/KAlphaSel/SwapMode plus up to 4 GXSetTevIndirect calls;
  *    GXSetNumTevStages only when numTevStages changes.
  *  - vtxDescDirtyMask -> the vtxDescs[] table.
- *
- * Most loops keep their own block-scoped counter; `i` (texture matrices,
- * texture objects, vertex formats), `bits` (the texture-matrix bit, then
- * pendingRenderFlags) and texObjMask are function-scope.
- *
- * NonMatching: register allocation only (chanFlags swaps registers with
- * stageCount and the swap-table bit).
  */
 void FlushChannelState(void) {
     u32 chanFlags;

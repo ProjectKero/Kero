@@ -7,22 +7,14 @@
 #include "game/SetLanguageStringTables.h"
 #include "game/CardFileRecordScan.h"
 
-/* RunBootSequence's own ~0x2E39A0-byte card-init scratch allocation. The
- * `records` array (game/CardFileRecordScan.c's own CardFileRecord type,
- * confirmed stride 0x5B40) is a real field here, not a separately-managed
- * raw offset - game/UpdateCardBootLoad.c's own case-4 record search uses
- * `cardState->records[i].fileNo`/`.stat` directly. `workArea` is the
- * CARD work area SubmitCardMountJob hands to CARDMount. The tail past that is a
- * genuine TEMPORAL reuse, not 2 independently-sized regions: the same
- * bytes are StartCardWorkerThread's own stack early on (phase 0),
- * then get overwritten as the RibbitKing-save read destination once the
- * thread is idle (phase 4+, "the thread is parked on its own condvar with
- * shallow stack usage by the time this read runs" - see
- * game/UpdateCardBootLoad.c's own top comment) - modeled as a union of
- * the 2 real uses rather than one arbitrary/misleading `pad[]`. The read
- * destination's own real size is runtime-determined by the actual save
- * file's length (unconfirmed byte-for-byte); `data`'s declared size is
- * just the max this allocation can hold without overflowing. */
+/* RunBootSequence's ~0x2E39A0-byte card-init scratch allocation.
+ * `records` holds one CardFileRecord (0x5B40 bytes) per card file, searched
+ * by UpdateCardBootLoad's case 4. `workArea` is the CARD work area
+ * SubmitCardMountJob hands to CARDMount. The tail past that is reused over
+ * time: it is StartCardWorkerThread's stack early on (phase 0), then becomes
+ * the RibbitKing save's read destination once the thread is idle (phase 4+,
+ * parked on its condvar with shallow stack usage). The save's actual length
+ * comes from the file; `data` is the most this allocation can hold. */
 typedef struct BootCardState {
     u8 started;
     u8 phase;
@@ -42,7 +34,7 @@ typedef struct BootCardState {
         } worker;
         struct {
             u8 pad[0x1420]; /* covers `worker.pad` + the first 0x420 bytes of `worker.stack`, no longer live by read time */
-            u8 data[0x4000]; /* found RibbitKing save file's read destination - max size, real length unconfirmed */
+            u8 data[0x4000]; /* found RibbitKing save file's read destination - max size; the file's length decides how much is used */
         } save;
     };
 } BootCardState;
@@ -55,7 +47,7 @@ typedef enum BootStage {
     BOOT_STAGE_SPLASH = 0,           /* boot splash screen, held for 1.5 seconds */
     BOOT_STAGE_SPLASH_EXIT = 1,      /* single-frame transition out of the splash (calls StartBootSplashExitFade once) */
     BOOT_STAGE_CARD_LOAD = 2,        /* memory-card bring-up (UpdateCardBootLoad): mounts the card, scans for a "RibbitKing" save, reads it if found - see game/UpdateCardBootLoad.c. Gated on the SAME fade-in timer StartBootSplashExitFade started in stage 1 (revealing the language-select background as it completes), not an independent progress bar. Switches DVD to async read mode on completion */
-    BOOT_STAGE_LANGUAGE_SELECT = 3,  /* CONFIRMED: the real interactive language-select menu, first-boot only - see UpdateLanguageSelectMenu */
+    BOOT_STAGE_LANGUAGE_SELECT = 3,  /* the interactive language-select menu, first boot only - see UpdateLanguageSelectMenu */
     BOOT_STAGE_AMBIENT_TRACK_A = 4,  /* PlayAmbientTrack(0, 0x14) */
     BOOT_STAGE_AMBIENT_TRACK_B = 5,  /* PlayAmbientTrack(1, 0) */
     BOOT_STAGE_SONG_BANK_LOAD = 6,   /* LoadSongBank() */

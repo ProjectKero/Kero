@@ -21,9 +21,7 @@
 
 /* Mersenne Twister MT19937 in Shawn Cokus's version: `left` counts the
  * words still unused in `mt`, and the state reloads (seeding itself with
- * 4357 if it never was) when they run out. Unlike the game's other
- * library code it stays in this file: retail compiled it into this
- * translation unit, sharing one .sdata2 pool with the float helpers. */
+ * 4357 if it never was) when they run out. */
 typedef struct MTState {
     u32 *next;
     s32 left;
@@ -80,41 +78,12 @@ static inline u32 ReloadMT(void) {
  * @note Match: 100%
  *
  * This is fmodf: `q - trunc(q)` is frac(x/y), so `y * (q - trunc(q))` is
- * exactly `x - y*trunc(x/y)`, the standard fmod identity - not a guess, the
- * algebra pins the behavior down exactly regardless of retail's own symbol
- * name for it. Same shared pooled-constant residual as SplitFloatToInt
- * above - see that function's own comment.
+ * exactly `x - y*trunc(x/y)`, the standard fmod identity.
  */
 f32 Fmodf(f32 x, f32 y) {
     f32 q = x / y;
     return y * (q - (s32) q);
 }
-
-/* 99.67% - the only diff is the `4330...` int-to-float conversion-helper
- * magic constant MWCC auto-generates for `x` resolving to this
- * TU's own pooled label (@7) instead of retail's real global
- * (@170, .sdata2:0x802A0068). All 3 functions in this file share
- * the identical diff since they all do the same conversion.
- *
- * NOT a partial-TU-reconstruction artifact (an earlier version of this
- * comment wrongly assumed that) - @170's address comes directly
- * from dtk parsing retail's own orig_main.dol bytes (confirmed: read the
- * real 8 bytes there, they're the exact 0x4330000080000000 bias pattern),
- * so it's independent of how complete our own reconstruction is. Tried
- * explicitly referencing it via retail's own manual bit-trick (a
- * union-based `hi=0x43300000; lo=whole^0x80000000; result=u.d-bias`,
- * which DOES match retail's high-level approach - confirmed retail uses
- * the identical manual construction, not a plain cast, visible in its own
- * disasm) instead of relying on the plain `whole` cast's own
- * implicit conversion. This got the STRUCTURE right (same instructions,
- * same operands) but regressed the match to 71-76% because MWCC's
- * fp_contract fusion of the double-subtract-then-narrow into a single
- * `fsubs` (retail has ONE `fsubs f0,f0,f2`; every hand-written variant
- * tried here produced a separate `fsub`+`frsp` pair instead) is sensitive
- * to source shape in a way not reverse-engineered here. Reverted to the
- * simple cast (99.67%, clean) rather than keep a worse "structurally
- * correct" version - a real, closer-but-still-open lead for later, not a
- * dead end. */
 
 /**
  * @note Address: 0x801416B4
@@ -122,8 +91,7 @@ f32 Fmodf(f32 x, f32 y) {
  * @note Match: 100%
  *
  * Same as SplitFloatToInt but stores the truncated integer part back as
- * a float (through `intPart`) rather than an int. Same shared pooled-constant
- * residual as SplitFloatToInt above - see that function's own comment.
+ * a float (through `intPart`) rather than an int.
  */
 f32 SplitFloatToFloat(f32 *intPart, f32 x) {
     s32 whole = x;
@@ -154,8 +122,7 @@ f32 SplitFloatToInt(s32 *intPart, f32 x) {
  * @note Match: 100%
  *
  * Cokus's MTSeed: seeds the generator from `seed` (MainLoop passes
- * 0x12B9B0A1 at boot). Retail compiles it as its own copy rather than a
- * call to SeedMT, which reload inlines.
+ * 0x12B9B0A1 at boot).
  */
 void MTSeed(u32 seed) {
     u32 value = seed | 1;
@@ -240,15 +207,8 @@ f32 MTRandomFloat(void) {
  * @note Match: 100%
  *
  * Scales a 4-float vector `src` by scalar `scale`, storing the result
- * into `dest` (`dest[i] = src[i] * scale` for i in 0..3) - a real
- * Gekko paired-single `ps_muls0` scale, hand-transcribed as an asm
- * island to guarantee exact codegen. Was previously unclaimed, address-
- * contiguous right before this file's own MTRandomFloat; sole real
- * caller (fn_80052168, itself still fully unclaimed) not yet
- * independently landed.
- *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * into `dest` (`dest[i] = src[i] * scale` for i in 0..3) with paired-single
+ * `ps_muls0`.
  */
 void ScaleVec4(register f32 *dest, register f32 *src, register f32 scale) {
     /* FIXME: asm with no C equivalent for non-MWCC builds. */

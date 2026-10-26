@@ -7,12 +7,8 @@
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Real no-op stub - immediately follows the 7 ignore-args-tail-call
- * thunks above (retail-contiguous), no independent callers found here.
- * A DIFFERENT confirmed caller cluster exists too: game/
- * ForwardSoundParams3.c, ForwardSoundParams4, and game/
- * SpawnActorWithColor.c all call this exact symbol as their own
- * intentional no-op tail (see those files' own doc comments).
+ * Does nothing. ForwardSoundParams3, ForwardSoundParams4 and
+ * SpawnActorWithColor call it as their tail.
  */
 void ConfigureSpawnedSfxActor(void *unused1, f32 unused2) {
 }
@@ -22,8 +18,7 @@ void ConfigureSpawnedSfxActor(void *unused1, f32 unused2) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Target of ForwardTwoValues7's OpSetSfxVolume: same
- * shape, target SetSfxVoiceVolume.
+ * Called by OpSetSfxVolume; forwards both arguments to SetSfxVoiceVolume.
  */
 void SetSfxVolume(SND_VOICEID vid, s32 value) {
     SetSfxVoiceVolume(vid, value);
@@ -34,8 +29,7 @@ void SetSfxVolume(SND_VOICEID vid, s32 value) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Target of ForwardTwoValues8's OpSetSfxPanning: same
- * shape, target SetSfxVoicePanning.
+ * Called by OpSetSfxPanning; forwards both arguments to SetSfxVoicePanning.
  */
 void SetSfxPanning(SND_VOICEID vid, s32 value) {
     SetSfxVoicePanning(vid, value);
@@ -46,8 +40,8 @@ void SetSfxPanning(SND_VOICEID vid, s32 value) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Target of ForwardTwoValues9's OpSetSfxSurroundPanning: same
- * shape, target SetSfxVoiceSurroundPanning.
+ * Called by OpSetSfxSurroundPanning; forwards both arguments to
+ * SetSfxVoiceSurroundPanning.
  */
 void SetSfxSurroundPanning(SND_VOICEID vid, s32 value) {
     SetSfxVoiceSurroundPanning(vid, value);
@@ -58,8 +52,8 @@ void SetSfxSurroundPanning(SND_VOICEID vid, s32 value) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Target of ForwardTwoValues10's OpSetSfxPitchBend: same
- * shape, target SetSfxVoicePitchBend.
+ * Called by OpSetSfxPitchBend; forwards both arguments to
+ * SetSfxVoicePitchBend.
  */
 void SetSfxPitchBend(SND_VOICEID vid, s32 value) {
     SetSfxVoicePitchBend(vid, value);
@@ -70,8 +64,8 @@ void SetSfxPitchBend(SND_VOICEID vid, s32 value) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Target of ForwardTwoValues11's OpSetSfxModulation: same
- * shape, target SetSfxVoiceModulation.
+ * Called by OpSetSfxModulation; forwards both arguments to
+ * SetSfxVoiceModulation.
  */
 void SetSfxModulation(SND_VOICEID vid, s32 value) {
     SetSfxVoiceModulation(vid, value);
@@ -82,27 +76,18 @@ void SetSfxModulation(SND_VOICEID vid, s32 value) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Target of ForwardTwoValues12's OpSetSfxReverb: same
- * forward-both-args shape as SetSfxChorus above, target
- * SetSfxVoiceReverb.
+ * Called by OpSetSfxReverb; forwards both arguments to SetSfxVoiceReverb.
  */
 void SetSfxReverb(SND_VOICEID vid, s32 value) {
     SetSfxVoiceReverb(vid, value);
 }
-
-/* Each thunk below genuinely forwards its own 2 real arguments straight
- * through to its own real target (see include/game/
- * LevelExitSoundCategoryThunks.h) - real caller confirmed in
- * KeroNatives_8002AE94. */
 
 /**
  * @note Address: 0x800CB970
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Target of ForwardTwoValues13's OpSetSfxChorus: forwards
- * both incoming argSlot values straight through to
- * SetSfxVoiceChorus's own real 2-arg signature.
+ * Called by OpSetSfxChorus; forwards both arguments to SetSfxVoiceChorus.
  */
 void SetSfxChorus(SND_VOICEID vid, s32 value) {
     SetSfxVoiceChorus(vid, value);

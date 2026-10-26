@@ -99,8 +99,6 @@ s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
  * above, else nearest below), flag-0x400 nodes and plain nodes feed the
  * floor and ceiling trackers. Returns bit 0 for a floor, bit 1 for a
  * ceiling and bit 2 for a platform, writing each height into `probe`.
- *
- * NonMatching: register numbering only (inside ProjectOntoFace).
  */
 s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
     f32 hitY;
@@ -248,11 +246,6 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
  * the first face hit under or over `pos` ends the search. Its height goes
  * to the probe's floor (bit 0 of the result) when at or below `pos`, else
  * to its ceiling (bit 1), and the node to `platformNode`.
- *
- * `out` is a GroundProbe. `unused` and `x` are never read (r4 is
- * overwritten before any use); some callers still load both registers.
- *
- * NonMatching: register numbering only (inside ProjectOntoFace).
  */
 s32 FindFirstGroundHit(GroundProbe *probe) {
     f32 hitY;
@@ -347,8 +340,6 @@ found:
  * and index; its height, back in world space, goes to `probe->floorY` and
  * returns 1 when at or below the point, else to `probe->ceilY` and
  * returns 2. Returns 0 when nothing is hit.
- *
- * NonMatching: register numbering only (inside ProjectOntoFace).
  */
 s32 ProbeNodeGroundHeight(GroundProbe *probe) {
     Actor *node = probe->node;

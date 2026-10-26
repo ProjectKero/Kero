@@ -108,8 +108,7 @@ void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration);
 
 #define ANIM_GQR_ROT 6
 
-/* MWCC's plain `inline` emits a global out-of-line copy where one is
- * needed; other compilers need `static inline` to link. */
+/* Other compilers need `static inline` to link. */
 #ifdef __MWERKS__
 
 #define ANIM_INLINE inline
@@ -149,9 +148,7 @@ ANIM_INLINE AnimKeyframe *FindAnimKeyframe(AnimBoneTrack *track, u32 time) {
 }
 
 /* dst = a.pos + (b.pos - a.pos) * t
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
- * stores convert through GQR ANIM_GQR_POS, which only psq_l/psq_st can do. */
+ * Asm: paired-single code. Its loads and stores convert through GQR ANIM_GQR_POS, which only psq_l/psq_st can do. */
 PSVEC_INLINE void LerpAnimKeyPos(register Vec *dst, register AnimKeyframe *a, register AnimKeyframe *b,
                                  register f32 t) {
 #ifdef __MWERKS__ // clang-format off
@@ -180,9 +177,7 @@ PSVEC_INLINE void LerpAnimKeyPos(register Vec *dst, register AnimKeyframe *a, re
 }
 
 /* dst = key.pos
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
- * stores convert through GQR ANIM_GQR_POS, which only psq_l/psq_st can do. */
+ * Asm: paired-single code. Its loads and stores convert through GQR ANIM_GQR_POS, which only psq_l/psq_st can do. */
 PSVEC_INLINE void GetAnimKeyPos(register Vec *dst, register AnimKeyframe *key) {
 #ifdef __MWERKS__ // clang-format off
     register f32 z;
@@ -202,9 +197,7 @@ PSVEC_INLINE void GetAnimKeyPos(register Vec *dst, register AnimKeyframe *key) {
 }
 
 /* dst = key.rot
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
- * stores convert through GQR ANIM_GQR_ROT, which only psq_l/psq_st can do. */
+ * Asm: paired-single code. Its loads and stores convert through GQR ANIM_GQR_ROT, which only psq_l/psq_st can do. */
 PSVEC_INLINE void GetAnimKeyRot(register Quaternion *dst, register AnimKeyframe *key) {
 #ifdef __MWERKS__ // clang-format off
     register f32 zw;

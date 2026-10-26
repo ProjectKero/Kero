@@ -18,11 +18,6 @@
  * `node` and made relative to `center`, lies in the box minX <= x < maxX and
  * minZ <= z < maxZ (y is ignored). 0 while the level's flags word has bit
  * 0x20 or 0x800 set.
- *
- * The extra `localXCopy` temp (the chained assignment into `x`) and the
- * `local.z` read in the box test have no confirmed basis in retail source. They
- * only shift register allocation, and both are needed for the retail object's
- * bytes.
  */
 BOOL IsInLocalBox(Actor *node, Vec *center, f32 minX, f32 maxX, f32 minZ, f32 maxZ, Actor *target) {
     AlignedMtx44 toLocal;
@@ -38,7 +33,7 @@ BOOL IsInLocalBox(Actor *node, Vec *center, f32 minX, f32 maxX, f32 minZ, f32 ma
     BuildNodeWorldToLocalMtx(toLocal.m, node);
     TransformPoint(&local, &target->pos, toLocal.m);
     SubVec(&local, &local, center);
-    x = (localXCopy = local.x);
+    x = (localXCopy = local.x); /* Artificial: dead copy, kept for register allocation. */
     z = local.z;
     if (minX <= x && x < maxX && minZ <= z && local.z < maxZ) {
         inside = TRUE;

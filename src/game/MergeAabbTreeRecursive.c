@@ -14,8 +14,7 @@
  * into `parent`'s extents and propagating flag bits 0x800100 up to it.
  * Nodes in tree state 8 are skipped; branches (state 2) are visited both
  * before and after the merge. `node` is never NULL: every caller checks the
- * child pointer first. MWCC inlines the recursion two levels deep, so
- * retail's body holds seven copies of the loop and eight real calls.
+ * child pointer first.
  */
 void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
     u32 flags;

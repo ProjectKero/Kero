@@ -117,10 +117,7 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
 
 static s32 TryFrozoGrab(Actor *frozo, Actor *target);
 
-/* Artificial: an identity. Retail numbers the player after the extra data
- * TryFrozoGrab (inlined) reloads from `frozo`, as an inline parameter's
- * value; a plain local, a getter, or the player read at each use do not
- * (the 1.3.2 oracle's search: the player's value just after that reload). */
+/* Artificial: identity, kept for register allocation. */
 static inline Actor *PassActor(Actor *a) {
     return a;
 }
@@ -146,7 +143,7 @@ static inline void SetFrozoAnim(RenderSlotExtraData *ownerExtra, s32 anim, Frozo
  * only used to fetch `extra` at the very top, never read again directly.
  *
  * State 0 (idle/wait): accumulates `extra->0x20` by delta time; once it
- * passes `1.0f` (1.0f), sets bit `0x4` on the owner's (`extra->0x50`) own
+ * passes `1.0f`, sets bit `0x4` on the owner's (`extra->0x50`) own
  * flags if not already set, then - if a global "current target"
  * (`g_levelData->0x294`) exists and is in state 6 (`extraData->0x7a`) and its
  * own `extraData->0x0` bit `0x80000000` is clear and `g_levelData->0x4`
@@ -159,12 +156,9 @@ static inline void SetFrozoAnim(RenderSlotExtraData *ownerExtra, s32 anim, Frozo
  * and resets `extra->0x20` to 0.
  *
  * State 1 (windup): zeroes `extra->0x1c`'s own target extraData `+0xc0`
- * field and clears its own bit-field-shaped `+0x0` word's low 2 bits
- * (`rlwinm ...,2,0`, a "clear a 2-bit sub-field" idiom), sets bit `0x4`
+ * field and clears its own `+0x0` word's low 2 bits, sets bit `0x4`
  * on the owner's flags, resets `extra->0x26` (a small flags byte) and
- * `extra->0x20` to 0, and advances to state 0 - effectively a
- * self-cancelling "did nothing new" no-op reset seen from this
- * project's own established idle-reset pattern.
+ * `extra->0x20` to 0, and advances to state 0 - an idle reset.
  *
  * State 2 (aim-hold): reads `extra->0x1c`'s own target-extraData `+0xbc`
  * field; if it equals 4, sets bit `0x40000000` unconditionally
@@ -196,9 +190,6 @@ static inline void SetFrozoAnim(RenderSlotExtraData *ownerExtra, s32 anim, Frozo
  *
  * Every path ends with the shared tail:
  * `AdvanceAnimTimerAndEvaluate(extra->0x50, a->0x4)`.
- *
- * Declaring `target` before `ownerExtra` puts `scene` in retail's r30, and
- * the player goes through PassActor (artificial) for retail's r28.
  */
 void TickFrozo(void *scene, Actor *actor) {
     FrozoExtraData *extra = actor->extraData;
@@ -225,7 +216,7 @@ void TickFrozo(void *scene, Actor *actor) {
                 extra->timer = 0.0f;
             }
         } else if (extra->timer > 8.0f) {
-            /* Retail stores the masked flags back, clearing every bit but
+            /* Stores the masked flags back, clearing every bit but
              * 0x80000000. */
             if (ownerExtra->flags &= RENDER_SLOT_ANIM_DONE) {
                 u32 r = MTRandomSmall() % 3;
@@ -277,8 +268,7 @@ void TickFrozo(void *scene, Actor *actor) {
         RenderSlotExtraData *ownerExtra = owner->extraData;
         u32 msb = ownerExtra->flags & RENDER_SLOT_ANIM_DONE;
 
-        /* Retail destructively clobbers ownerExtra->0x0 down to just
-         * the tested MSB (or 0) - reproduced literally, not a mistake. */
+        /* Clobbers the owner's flags down to just the tested MSB (or 0). */
         ownerExtra->flags = msb;
 
         if (msb != 0) {
@@ -301,12 +291,7 @@ void TickFrozo(void *scene, Actor *actor) {
     AdvanceAnimTimerAndEvaluate(extra->model, ((Scene *) scene)->frameDt);
 }
 
-/* Grabs the frog if it is standing still within reach of the gadget.
- * A plain static defined after TickFrozo, as retail's pool shows: MWCC
- * compiles it before TickFrozo (deferred functions go in reverse), so
- * 56.25f is pooled ahead of TickFrozo's 1.0f, then inlines it into
- * TickFrozo; the linker strips the unused out-of-line copy. The distance
- * test is computed in place in dx, as retail's register reuse shows. */
+/* Grabs the frog if it is standing still within reach of the gadget. */
 static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
     FrozoExtraData *extra = frozo->extraData;
     RenderSlotExtraData *targetExtra = target->extraData;

@@ -16,7 +16,7 @@ void StopTrackerStickWiggle(StepTracker *tracker);
 /* The actor id of entry `index` of a timed event log. */
 s32 GetTimedEventLogId(StepTracker *log, s32 index);
 
-/* The tracker's current step (an s8, but callers take it in a full register). */
+/* The tracker's current step. */
 s32 GetTrackerStep(StepTracker *tracker);
 
 s32 StepTimedTracker(StepTracker *tracker, f32 dt);

@@ -32,8 +32,7 @@ void FlushTextRingSegment1(void *entry) {
  * A near-identical pair: each flushes one half of the text ring buffer
  * (g_textStringData) - FlushTextRingSegment2 the [unk8,unkC) range,
  * FlushTextRingSegment1 the [unk4,unk8) range - via
- * FlushTextureCacheEntry, forwarding their own `entry`
- * parameter through unmodified as its real 1st argument.
+ * FlushTextureCacheEntry, passing `entry` through.
  */
 void FlushTextRingSegment2(void *entry) {
     RingBuffer* buf = g_textStringData;

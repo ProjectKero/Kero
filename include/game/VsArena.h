@@ -10,15 +10,13 @@
 #include "game/DrawQuad.h"
 #include "game/VsArenaSlotGrid.h"
 
-/* Real 1-arg signature - forwards unchanged as UpdateVsArenaSetupState's
- * own `catchUpFrames` (see that function's own header), confirmed via
- * direct disasm: this function reads r3 at entry and forwards it
- * unchanged as that call's 2nd argument, same as the other
- * Update*State siblings (see UpdateGashaponState's own
- * comment for the shared `GameStateUpdateFunc` per-slot convention). */
+/* Forwards `catchUpFrames` unchanged as UpdateVsArenaSetupState's 2nd
+ * argument, same as the other Update*State siblings (see
+ * UpdateGashaponState's own comment for the shared `GameStateUpdateFunc`
+ * per-slot convention). */
 void UpdateVsArenaState(s32 catchUpFrames);
 
-/* Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
+/* The body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
  * GameStates.c) - runs `catchUpFrames` fixed (1/60s) timesteps of VS Mode's
  * player-setup wizard: reads up to 4 PadSlots plus accumulates per-player
  * stick tilt into synthesized cursor-repeat pulses, dispatches a state

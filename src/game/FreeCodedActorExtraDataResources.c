@@ -15,8 +15,7 @@ typedef struct MinMaxPair {
     f32 max;
 } MinMaxPair;
 
-/* Real 0x38-byte layout of the buffer AllocExtraBuffer(node, 0x38, 0)
- * returns (exact size match, not a guess). */
+/* The 0x38-byte buffer AllocExtraBuffer(node, 0x38, 0) returns. */
 typedef struct SpawnRanges {
     MinMaxPair ranges[6];
     s32 templateId; /* = template->0x0 */

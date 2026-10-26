@@ -38,40 +38,16 @@ s32 *AllocRenderSlotKeyTable(s32 count) {
  * @note Size: 0xDC
  * @note Match: 100%
  *
- * Teardown/reset counterpart of game/AllocRenderSlotKeyTable.c's own
- * `AllocRenderSlotKeyTable(count)` - that allocator builds a single
- * `count*0x30+0x88`-byte buffer: an 0x88-byte header (`count` at +0,
- * one other field at +4, two 16-entry bucket-head arrays at +8..+0x47
- * and +0x48..+0x87) followed by `count` 0x30-byte records at +0x88.
- * Sole confirmed caller: ResetScene, on
- * `g_scene->renderSlotLookupTable` (allocated via
- * `AllocRenderSlotKeyTable(0x80)` in InitScene) -
- * the same 16-bucket hash tables game/LookupRenderSlotKeyRecordFast.c/
- * game/LookupRenderSlotKeyRecordSlow.c/game/InsertRenderSlotKeyRecordFast.c/
- * game/InsertRenderSlotKeyRecordSlow.c walk (+8 array = the "fast" table,
- * +0x48 array = the "slow" table, matching those files' own documented
- * offsets).
+ * Teardown/reset counterpart of AllocRenderSlotKeyTable. Sole caller:
+ * ResetScene, on `g_scene->renderSlotLookupTable` (allocated via
+ * `AllocRenderSlotKeyTable(0x80)` in InitScene).
  *
- * Clears `table`'s own +4 field, then for each of the 16 bucket indices:
- * walks the +8 (fast) bucket's singly-linked node chain (next pointer at
- * node+0), freeing each node's own +8 sub-object via Z_Free if
- * non-NULL, then nulls that bucket head; then walks the +0x48 (slow)
- * bucket's chain the same way, but ALSO calls
- * `FreeAnimSkeleton(&node->body.skeleton)` on every node
- * before freeing its own +8 sub-object, then nulls that bucket head too.
- * Note neither loop unlinks/frees the node structs themselves - only
- * their owned +8 sub-object and (slow-list only) the node's skeleton;
- * the nodes are presumably part
- * of the fixed `records[count]` array reclaimed below, not individually
- * heap-allocated.
- *
- * After all 16 buckets are processed, memsets the whole `records[count]`
- * area (`table+0x88`, `count*0x30` bytes, `count` read fresh from
- * `table+0`) back to 0, then redundantly clears `table`'s own +4 field a
- * second time (same address as the very first store - literal retail
- * shape, not a copy/paste mistake on this side).
- *
- * Raw offset casts throughout.
+ * Clears `count`, then for each of the 16 buckets: frees the data of every
+ * node on the link ("fast") chain and clears the bucket head, then frees
+ * the skeleton (FreeAnimSkeleton) and data of every node on the record
+ * ("slow") chain and clears that bucket head too. The nodes themselves are
+ * not freed: they live in the table's `nodes` array, which is then zeroed
+ * (all `capacity` of them). `count` is cleared a second time at the end.
  */
 void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
     s32 i;
@@ -111,8 +87,6 @@ void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
  * its bounds bucket under `key` (the string must outlive the table) and
  * copies the two bounds vectors out. Returns the parsed data, or NULL (the
  * node is then left allocated but unlinked).
- *
- * NonMatching: register numbering only (r0/r3 in the key hash sum).
  */
 ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB) {
     RenderSlotKeyNode *node;
@@ -127,8 +101,6 @@ ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
     result = ParseResourceBlobAndComputeBounds(data, dataSize, &node->body.bounds.vecA, &node->body.bounds.vecB);
     node->data = result;
     if (node->data != NULL) {
-        // The bucket is computed before the type store; the later lookups
-        // re-read node->bucketIndex, as retail does.
         bucket = (RENDER_SLOT_KEY_HASH(key) >> 3) & 0xF;
         node->type = 1;
         node->bucketIndex = bucket;
@@ -159,9 +131,6 @@ static inline void *AllocRenderSlotCopy(s32 size) {
  * into its record bucket under `key` (the string must outlive the table),
  * writes the skeleton data to `outData` and returns the node's skeleton,
  * like LookupRenderSlotKeyRecordSlow. Returns NULL if either step fails.
- *
- * NonMatching: register numbering only (`copy` and `dataSize` swap
- * r27/r31; r0/r4 in the key hash sum).
  */
 AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void **outData) {
     void *copy = AllocRenderSlotCopy(dataSize);
@@ -182,8 +151,6 @@ AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const cha
         node->data = result;
         if (result != NULL) {
             hash = RENDER_SLOT_KEY_HASH(key);
-            // As in InsertRenderSlotKeyRecordFast: the bucket is computed
-            // before the type store.
             bucket = (hash >> 3) & 0xF;
             node->type = 2;
             node->bucketIndex = bucket;

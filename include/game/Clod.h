@@ -11,21 +11,11 @@ void TickClod(Scene *scene, Actor *actor);
 s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra);
 s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra);
 
-/* value is s32-wide here, not s8: the real body (game/
- * SetClodField25) only ever STORES this into an
- * 8-bit field (`*(s8 *)(extraData+0x25) = value`), which truncates
- * identically via `stb` no matter how wide the incoming parameter is
- * declared - so widening it lets the sole real caller (game/
- * KeroNatives_8002E2AC.c's OpSetClodField25, which
- * forwards a raw un-narrowed argSlot word) use this header directly.
- * Verified 100% fuzzy-matched on both this function and its caller
- * after this change. */
+/* Stores `value` into the extra data's 8-bit field at +0x25. Called by
+ * OpSetClodField25 with a full script argument word. */
 void SetClodField25(Actor *actor, s32 value);
 
-/* 3rd param confirmed genuinely dead - the function's sole real caller
- * (KeroNatives_8002E2AC's OpSetClodLinkedActor) sets
- * it up as a real (if unread) float argument, the widest available
- * evidence for this function's true historical signature. */
+/* `unused` is never read; OpSetClodLinkedActor passes a float there. */
 void SetClodLinkedActor(Actor *actor, s32 value, f32 unused);
 
 Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd);

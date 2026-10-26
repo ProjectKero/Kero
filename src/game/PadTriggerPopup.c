@@ -128,8 +128,7 @@ static inline void FreePopupManager(PadTriggerPopupManager *mgr) {
  * @note Match: 100%
  *
  * Releases every popup and the old manager, then allocates a zeroed
- * manager for `count` records. Retail tests the old manager three times,
- * once per nesting level of the two inlined helpers.
+ * manager for `count` records.
  */
 PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count) {
     PadTriggerPopupManager *mgr = g_padTriggerPopupManager;
@@ -157,9 +156,6 @@ PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count) {
  *
  * Runs one frame of every active popup and retires each one that has
  * finished closing (flags bit 0x10).
- *
- * `dt` comes first: retail's callers evaluate it before the buttons (the
- * registers are the same in either order).
  */
 void UpdateActivePadTriggerPopupRecords(f32 dt, s32 buttons) {
     PadTriggerPopupManager *mgr;
@@ -189,11 +185,8 @@ void UpdateActivePadTriggerPopupRecords(f32 dt, s32 buttons) {
  *
  * Draws every active popup, first loading its resource slot's texture if
  * that hasn't been done yet, with the kind's draw function unless flags2
- * 0x10 hands the draw to the callback and it reports it drew. Retail
- * reads the slot's texture even when the slot is NULL.
- *
- * The texture read goes through GetTextureCacheBoundIndex; retail's
- * register use shows the accessor (the texture shares the bit's register).
+ * 0x10 hands the draw to the callback and it reports it drew. It reads
+ * the slot's texture even when the slot is NULL.
  */
 void DrawActivePadTriggerPopupRecords(void) {
     PadTriggerPopupManager *mgr;
@@ -432,8 +425,7 @@ BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 f
  * is fully open and unanswered, moves the highlight to the next or
  * previous enabled item and handles cancel (0x200, if cancellable) and
  * confirm (0x100), playing the matching UI sound. Input is only taken
- * while neither flags bit 0x8000 (answered) nor 0x1000 is set; retail's
- * `beq; b` there is a switch on those bits.
+ * while neither flags bit 0x8000 (answered) nor 0x1000 is set.
  */
 void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32 dt) {
     s32 sound;
@@ -599,7 +591,7 @@ BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result) {
  * same per-glyph POS3f32 + COLOR4u8 + TEXCOORD2s16 quad loop, advancing
  * `x` by each glyph's `advance`, but it binds `atlas`'s texture and sets up
  * its own slot/channel/TEV state first instead of relying on the caller.
- * The four color bytes are read straight out of `colorInt`'s stack slot.
+ * The four color bytes are read straight out of `colorInt`.
  */
 void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s32 colorInt, GlyphMetric *glyphs, s32 count, f32 x, f32 y, f32 depth) {
     u8 *colorBytes = (u8 *) &colorInt;
@@ -650,9 +642,6 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
  * out `text` via LayoutText, then delegates the actual glyph emission
  * to DrawGlyphQuadsForAtlas below. `styleId` is unused; every caller
  * passes 0x12.
- *
- * The floats come first, as for DrawText: retail's callers evaluate them
- * before the other arguments (the registers are the same in either order).
  */
 void DrawTextGlyphs(f32 x, f32 y, f32 scale, u32 colorInt, char *text, s32 styleId) {
     GlyphMetric glyphs[256];
@@ -672,7 +661,7 @@ void DrawTextGlyphs(f32 x, f32 y, f32 scale, u32 colorInt, char *text, s32 style
  *
  * Draws `text` as one line centred in a `boxWidth` x `boxHeight` box whose
  * top-left corner is (`x`, `y`): lays it out with LayoutTextLine, then
- * emits it with DrawGlyphQuadsForAtlas. The horizontal offset is the
+ * draws it with DrawGlyphQuadsForAtlas. The horizontal offset is the
  * integer half of the spare width. `unused` is never read; the only caller
  * passes -1.
  */

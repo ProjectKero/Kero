@@ -145,14 +145,6 @@ static inline f32 SumOfSquares(f32 a, f32 b, f32 c) {
  * to 4; 4 puts the player back in pose 6 and lets go (phase 5); 5 waits for
  * the player to be gone. While `held` is set the player is kept in pose 7.
  * Returns 0.
- *
- * NonMatching: float register numbering inside the inlined proximity tests.
- *
- * Tried without gain: `dy` (retail f6) against the FastSqrt coefficient
- * pair (f7) and the squared sum (f8). All six declaration orders of
- * dx/dy/dz, `length` first, computing dx first, the sum's association, no
- * `length` local: all 12 or worse; initialized declarations 190. The
- * squared sum through SumOfSquares brought it from 12 to 8.
  */
 s32 TickCloud(Scene *scene, Actor *actor) {
     CloudExtraData *extra = actor->extraData;

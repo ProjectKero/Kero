@@ -66,7 +66,6 @@ typedef struct BottleCapGallery {
 
 #define BOTTLE_CAP_GALLERY_LEAVE 3   /* fading out to the hub */
 
-/* The gallery screen's pooled constants (0x8029E700..). */
 /* Steps the gallery `frames` times: reads the pads, runs the input state
  * machine, eases the panels and the caps toward where they belong and
  * advances the scene and the fades. */

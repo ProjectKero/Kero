@@ -1,8 +1,7 @@
 /* g_keroNatives: the native calls. RunKeroVM runs a script code at or above
  * KERO_NATIVE_BASE as g_keroNatives[code - KERO_NATIVE_BASE](fiber, args),
  * where args points just past the native's arguments. Each entry is labelled
- * with the code that selects it (KERO_NATIVE_BASE + index); the entries
- * follow the retail table's relocations (.data:0x80166C58). */
+ * with the code that selects it (KERO_NATIVE_BASE + index). */
 
 #include "game/KeroVM.h"
 #include "game/KeroNatives.h"

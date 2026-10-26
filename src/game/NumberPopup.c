@@ -33,29 +33,8 @@
 f32 g_numberPopupGlyphWidth[2] = {0.44f, 0.5f};
 f32 g_numberPopupGlyphHalfHeight[2] = {0.25f, 0.25f};
 
-
-/* The glyph atlas the popup's digits, plus and minus come from. */
-
-/* Places glyph `glyph` in `column` of the popup at `cursor` (the left edge
- * of its quad), colours it opaque white and grows the popup's bounds to
- * take it in. */
-/* TexturedRect[0xC]: RE-DERIVED after a fresh accessor search (the original
- * "no accessor found" verdict above this comment was wrong - a narrower
- * tools/elfutil.py find_address_taken_refs window missed it; a full-window
- * re-run finds a real hit at fn_80052168, disasm 0x80052408-0x80052428).
- * Two independent pieces of evidence:
- *   1. Byte pattern: every one of the 12 records reads as s16 octets
- *      {x0=0,y0=0,x1=64,y1=72, u0,v0,u1,v1} - x0/y0/x1/y1 are IDENTICAL
- *      across all 12 records (a fixed 64x72 cell) while u/v step through
- *      {0,4096,8192,12288,16384} x {0,5266,10532,15798} - textbook 4-column
- *      sprite-atlas UV grid, exactly the shape already established for
- *      every other TexturedRect table in this file.
- *   2. Disasm confirms it: fn_80052168 materializes this object's address
- *      into r29 (`lis r3,.. / addi r29,r3,..` at 0x800523EC/0x80052400),
- *      then indexes it with `r22 = r29 + (byte<<4)` (0x10-byte stride) at
- *      0x80052428, and reads `lha r0,8(r22)` / `lha r3,0xa(r22)` at
- *      0x8005259c - s16 loads at offsets 8/0xa, exactly TexturedRect's own
- *      u0/v0 field offsets. */
+/* The glyph atlas the popup's digits, plus and minus come from: twelve
+ * 64x72 cells of a 4-column texture. */
 TexturedRect g_numberPopupGlyphs[0xC] = {
     { 0, 0, 64, 72, 4096, 10532, 8192, 15798 },
     { 0, 0, 64, 72, 0, 0, 4096, 5266 },
@@ -71,6 +50,9 @@ TexturedRect g_numberPopupGlyphs[0xC] = {
     { 0, 0, 64, 72, 8192, 10532, 12288, 15798 },
 };
 
+/* Places glyph `glyph` in `column` of the popup at `cursor` (the left edge
+ * of its quad), colours it opaque white and grows the popup's bounds to
+ * take it in. */
 static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *popup, FadeSequenceEntry *entry, s32 sizeKind, s32 column, s32 glyph, f32 cursor) {
     f32 width;
     f32 halfHeight;
@@ -115,8 +97,7 @@ static inline void SetPopupScale(Actor *ctx, f32 scale) {
  * Writes the actor's FadeSequenceExtraData kind (`kind`), state (0), timer
  * (`timer`) and the never-read `unused`. When kind == 1, additionally zeroes the actor's
  * scale and the extra data's phase and sets bit 0x10000000 in its flags. Part of the SpawnParamsN family (see
- * game/ForwardSpawnParams1-6.c) - sole caller:
- * KeroNatives_8002B608's OpSetNumberPopupMode.
+ * game/ForwardSpawnParams1-6.c) - sole caller: OpSetNumberPopupMode.
  */
 void SetNumberPopupMode(Actor *ctx, s32 kind, f32 timer, f32 unused) {
     FadeSequenceExtraData *extraData = ctx->extraData;
@@ -208,7 +189,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     }
     cursor = 0.5f * (total - 2) * glyphWidth;
     /* Negative and other numbers pick their digit glyphs separately; both
-     * start at glyph 0 in this build, but retail still selects. */
+     * start at glyph 0. */
     glyphBase = (signFlags & 1) ? 0 : 0;
     {
         rest = value;
@@ -309,16 +290,9 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *pop
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * The one-case switch on the kind byte (a signed char) is what makes retail
- * branch to the call and then jump over it.
- *
- * If `actor`'s own +0x74 substruct's own +0 byte equals 1, forwards to
- * TickNumberPopupPulse with `scene`, `actor`, that same
- * substruct, and `scene`'s own +4 float field. Always returns 0. Not directly called anywhere - only stored as
- * a function-pointer table entry (GameStates_2's own
- * g_actorTypeCallbacks), so its real 2-arg signature (widest evidence: the
- * body itself, since no direct caller exists to disagree) is safe to
- * declare even though the table casts it to `void*`.
+ * The number popup's per-frame tick: when the popup's kind is 1, steps its
+ * pulse (TickNumberPopupPulse) by the frame time. Always returns 0. Called
+ * only through g_actorTypeCallbacks.
  */
 s32 TickNumberPopup(Scene *scene, Actor *actor) {
     FadeSequenceExtraData *sub = actor->extraData;
@@ -344,8 +318,6 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
  * each glyph's colour and fade scaled to bytes and its texture coordinates
  * from the glyph atlas. The texture is one of the level data's text
  * textures, the plus/minus one's when `signFlags` has bit 0.
- *
- * NonMatching: saved-register numbering.
  */
 void DrawNumberPopup(SceneView *view, Actor *node) {
     Actor *parent = *(Actor **) node;

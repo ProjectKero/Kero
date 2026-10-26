@@ -29,18 +29,16 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * @note Match: 100%
  *
  * Subtype-0x1D init. Allocates the extra-data substruct also used by
- * this file's own siblings (DisableBombHold's
- * DisableBombHold/RestoreActorScaleAndFlags - same +0x20/+0x22/
- * +0x24/+0x28/+0x30-0x38 fields, confirmed by that file's own reset
- * logic being this function's exact inverse): sets +0x40 to `launchSpeed`, clears
+ * DisableBombHold/RestoreActorScaleAndFlags (whose reset undoes this
+ * init): sets +0x40 to `launchSpeed`, clears
  * the +0x28 linked-actor pointer, clears +0x20, resets the +0x24 timer
  * to 0.0f, ORs bit 0x2 into the +0x22 flags halfword,
  * caches ctx's own current scale into +0x30/+0x34/+0x38, clears +0x3E,
  * installs ApplyBombGlowColor as ctx's own callback
  * (+0x78), and ORs flag bit 0x20 into ctx's own flags word.
  *
- * Only confirmed caller: KeroNatives_8002C040 (forwards
- * an actor-event's stack[-2]/stack[-1]-as-float pair).
+ * Called by OpInitBomb (forwards an actor-event's
+ * stack[-2]/stack[-1]-as-float pair).
  */
 void InitBomb(Actor *ctx, f32 launchSpeed) {
     BombExtraData *extra;
@@ -73,10 +71,7 @@ void InitBomb(Actor *ctx, f32 launchSpeed) {
  * Clears bits 0x20000000|0x40 on `actor`'s own flags, and if the
  * substruct's own +0x28 pointer (another Actor-like object) is
  * non-NULL, clears the same 2 bits on ITS flags too. Finally clears
- * the substruct's own +0x21 byte. Was previously unclaimed, address-
- * contiguous right after this file's own
- * DisableBombHold; sole real caller at
- * 0x80067d24, itself still fully unclaimed.
+ * the substruct's own +0x21 byte. Called by TickBubbleTower.
  */
 void RestoreActorScaleAndFlags(Actor *actor) {
     BombExtraData *extra = actor->extraData;
@@ -234,14 +229,9 @@ void TickBomb(Scene *scene, Actor *actor) {
  * @note Size: 0x8C
  * @note Match: 100%
  *
- * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to EatFly
- * (EatFly): same extra-data sub-struct, same g_scene->{0x44,0x48} access
- * shape, and the same StartKeroEvent(g_scene->0x44, ctx->eventIndex, (s32) ctx, N)
- * dispatch (N=1 here vs Finish's N=2), suggesting a Start/Finish event pair.
- * Field offsets touched here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with
- * the ones Finish touches (0x26/0x28/0x40), consistent with a constructor
- * initializing state a destructor doesn't need to clear - but this pairing is
- * a plausible hypothesis, not confirmed.
+ * Probably the start half of a Start/Finish event pair with EatFly: same
+ * extra-data sub-struct and the same StartKeroEvent(g_scene->0x44,
+ * ctx->eventIndex, (s32) ctx, N) dispatch (N=1 here vs EatFly's N=2).
  *
  * Sets sub->0x20 = 1, sub->0x24 = 0.0f. If `ctx->flags` bit 0x800000 is set,
  * dispatches via StartKeroEvent and stores its result into sub->0x2C. Always

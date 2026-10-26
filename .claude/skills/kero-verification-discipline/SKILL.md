@@ -103,8 +103,7 @@ comment for any one reason is the cue to check it against every item.
   && python tools/update_match_note.py <Name>...`, which rewrites the line
   or, if the doc comment has none yet, inserts it after `@note Size:`.
   Don't delete or hand-edit the line either - a function that reaches
-  100% keeps `@note Match: 100.00% (fuzzy)`; only the residual prose
-  around it goes. If the tool mishandles a note, fix the tool and rerun
+  100% keeps `@note Match: 100.00% (fuzzy)`. If the tool mishandles a note, fix the tool and rerun
   it; hand-edit only when the tool can't be fixed on the spot.
 - [ ] `ninja build/GKREB2/report.json && python tools/sync_match_percentages.py`
   (dry run), then `--apply`, then read the `git diff` - required at the
@@ -112,15 +111,25 @@ comment for any one reason is the cue to check it against every item.
   in the project, including ones your change moved indirectly. Spot-check
   any big jump with `rawdiff` (the tool trusts `report.json`, which is
   stale if you forgot to rebuild).
-- [ ] Function just reached 100%? Collapse its comment to
-  Address/Size/Match plus a plain factual description (see below). This
-  is separate from adding the Match line.
-- [ ] Any comment you read while in a function: cut sentences that restate
-  the code in English, and cut process narration. A comment earns its
-  place only by stating what neither the C nor the disasm shows: purpose,
-  cross-file facts, names for offsets/magic constants. A NonMatching
-  function's residual note describes the current gap, not the history of
-  fixes.
+- [ ] Comments in game code (`src/game`, `include/game`) read as the
+  original engineers' documentation. Besides the `@note Address/Size/Match`
+  lines, a comment says what the code is for, what values mean, and
+  cross-file facts (who calls it, where a table lives). It never mentions
+  the decompilation: retail or "the original", the compiler and what it
+  emits, registers, instructions, pools and sections, match status or
+  residuals ("equivalent", "register numbering only"), what was tried,
+  the permuter, shape search or the oracle. Cut sentences
+  that restate the code in English. The doc comment of a function at any
+  percentage is Address/Size/Match plus a plain factual description (see
+  below). (MusyX and the SDK keep their upstream comments.)
+- [ ] Notes about a function's gap go in `handoffs/` (its handoff note),
+  never in the source. The one exception: code no original engineer would
+  have written (a dead `if`, an identity inline, a volatile re-read, a
+  self-assignment, a comma no-op) carries a one-line
+  `/* Artificial: <what it is>, kept for register allocation. */` so a
+  later pass can find and remove it. Ordinary code kept for the match
+  (a named temp, a single-use alias, a declaration order, a split
+  statement) gets no comment at all.
 - [ ] Still named `fn_XXXXXXXX` but described confidently? Rename it now
   (`tools/elfutil.py rename`). `Maybe` prefix only at genuine ~50%
   confidence about what the function is for; at ~85%+ use a plain name.
@@ -260,6 +269,5 @@ something is used.
  */
 ```
 
-A NonMatching function keeps its residual explanation - that's live
-information. When unsure whether a caveat is still live, leave it: leftover
-cruft is cheap, a deleted live caveat is not.
+A NonMatching function's gap is live information, but it lives in
+`handoffs/`, not in the doc comment: move it there rather than deleting it.

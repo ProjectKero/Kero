@@ -28,13 +28,11 @@ typedef struct GameSettings {
 
 extern GameSettings g_gameSettings;
 
-/* Real active values of GameSettings.language, confirmed via every real
- * setter's own validate-or-fallback-to-1 check (SetGameLanguage,
- * OptionsLanguageSetting). g_languagePreviewStrings also defines
- * French/German/Italian string data (values 3-5), but the shipped
- * selector hardcodes a 2-way English/Spanish toggle - no confirmed real
- * code path ever sets/compares against 3-5, so no named constants for
- * them here. */
+/* Values of GameSettings.language. Every setter (SetGameLanguage,
+ * OptionsLanguageSetting) falls back to 1 for anything else.
+ * g_languagePreviewStrings also has French/German/Italian string data
+ * (values 3-5), but the selector is a 2-way English/Spanish toggle and no
+ * code sets or compares against 3-5. */
 typedef enum GameLanguage {
     GAME_LANGUAGE_ENGLISH = 1,
     GAME_LANGUAGE_SPANISH = 2

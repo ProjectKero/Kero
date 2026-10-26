@@ -36,6 +36,11 @@ void AppendTimedEventLogEntry(f32 time, s32 threshold, s32 id) {
     AppendTimedEventToLog(&g_timedEventLog, threshold, id, time);
 }
 
+/* Four separate functions, one per log of g_timedEventLogSet: each appends
+ * (id, value) at its log's counter, adds value to the log's running sum and
+ * bumps the counter. Each is called only by its OpAppendTimedEventLogN
+ * script native. */
+
 /**
  * @note Address: 0x80060E90
  * @note Size: 0x38
@@ -78,10 +83,6 @@ void AppendTimedEventLog1(Actor *actor, f32 time) {
 void AppendTimedEventLog2(Actor *actor, f32 time) {
     LogTimedEvent(2, 1, actor, time);
 }
-
-/* Four separate functions, one per log of g_timedEventLogSet: each appends
- * (id, value) at its log's counter, adds value to the log's running sum and
- * bumps the counter. Sole caller KeroNatives_8002DC24. */
 
 /**
  * @note Address: 0x80060DE8

@@ -116,11 +116,10 @@ void CloseEventMessageWidget(KeroVM *owner, s32 slot);
 WidgetRecord *OpenEventMessageWidget(KeroVM *owner, s32 slot);
 void LoadKeroScripts(KeroVM *manager, u32 *scripts);
 
-/* Real canonical signature - see game/KeroVM.c's own doc comment.
- * `pc` indexes a shared type table (base+4), so it's a small int, not a
- * pointer. `fiberArg0`/`fiberArg1` are pushed onto the fiber's s32 stack
- * as they are: script values, so callers pass an actor as `(s32) actor`
- * (TickChomp's codegen keeps that conversion in its own register). */
+/* See game/KeroVM.c. `pc` indexes a shared type table (base+4), so it's a
+ * small int, not a pointer. `fiberArg0`/`fiberArg1` are pushed onto the
+ * fiber's s32 stack as they are: script values, so callers pass an actor as
+ * `(s32) actor`. */
 s32 StartKeroFiberAt(void *owner, s32 pc, s32 fiberArg0, s32 fiberArg1);
 
 /* Starts the script of event `eventIndex` on a free record of `owner`, with

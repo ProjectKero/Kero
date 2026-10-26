@@ -306,8 +306,7 @@ void ResumeSlimy(Actor *actor) {
  * The AnimationFrames callback AnimateSlimyToSecondPose installs on the child
  * (onFrameArg is the Slimy actor): clears the child's callback, clears
  * flag 0x40 on the actor and sets it on the copy, sets body.state to 7 and the
- * actor's shape to frames[0][2]. The leading parameter is unused (only r4
- * is read).
+ * actor's shape to frames[0][2]. The leading parameter is unused.
  */
 void OnSlimySecondPoseReached(AnimationFrames *seq, void *data) {
     Actor *actor = data;
@@ -336,7 +335,7 @@ void OnSlimySecondPoseReached(AnimationFrames *seq, void *data) {
  * (onFrameArg is the Slimy actor): clears the child's callback, clears flag
  * 0x40 on the actor and sets it on the copy, resets body.state to 0, sets the actor's
  * low 0x1B bits to 2 and its shape to the first pose's first frame. The
- * leading parameter is unused (only r4 is read).
+ * leading parameter is unused.
  */
 void OnSlimyFirstPoseReached(AnimationFrames *seq, void *data) {
     Actor *actor = (Actor *) data;
@@ -626,8 +625,6 @@ static inline void LaunchPlayerFromSlimy(Actor **player, SlimyBody *body, Actor 
  * entry with StartKeroFiberAt. States 0, 3 and 14 run TickSlimyTryGrab,
  * TickSlimyTryGrabInPose6 and TickSlimyTryPull. States 11, 15 and 21 have
  * no body of their own.
- *
- * NonMatching: register numbering in several states.
  */
 s32 TickSlimy(Scene *scene, Actor *actor) {
     Actor *player;
@@ -1003,9 +1000,7 @@ static f32 DecayRelease(f32 t, f32 dt) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Stores a f32 into the actor's own extra-data buffer at +0x78. Same
- * single-field-setter shape as the many confirmed
- * game/SetActorExtraData*Field*.c siblings.
+ * Sets the Slimy's bounce speed (body.unk5C, extra data +0x78).
  */
 void SetSlimyBounceSpeed(Actor *actor, f32 value) {
     SlimyExtraData *extraData = actor->extraData;
@@ -1129,7 +1124,7 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
             }
         }
     } else {
-        /* Texture coordinates in the vertices. Retail sets these arrays
+        /* Texture coordinates in the vertices, set
          * with a 0x14 stride although the vertices are 0x18 bytes. */
         ShapeVertex *verts = prim->vertices;
         u16 *idx = (u16 *) (verts + prim->vertexCount);
@@ -1306,7 +1301,7 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
             }
         }
     } else {
-        /* Texture coordinates in the vertices. Retail sets these arrays
+        /* Texture coordinates in the vertices, set
          * with a 0x14 stride although the vertices are 0x18 bytes. */
         ShapeVertex *verts = prim->vertices;
         u16 *idx = (u16 *) (verts + prim->vertexCount);

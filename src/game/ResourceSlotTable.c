@@ -11,7 +11,6 @@
 #include "game/TextureCacheEntry.h"
 #include "musyx/musyx.h"
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 s32 g_resourceSlotCount;
 TextureCacheEntry *g_resourceSlotTable;
 void *g_resourceSlotBlob;

@@ -52,36 +52,15 @@
 #include "musyx/musyx.h"
 #include "game/VertexFormats.h"
 
-/* Shared sda2 float-constant-pool entries (confirmed via direct DOL byte read: 1.0f/564.0f/349.0f/1.5f/
- * 384.0f respectively) - WaitAndFadeSaveScreenTransition's own extern comment already references 2 nearby siblings
- * (1.0f/0.1f) for an unrelated purpose there; these are generic reused pool constants, not
- * given use-specific names. */
+extern void *g_saveFileComments[6]; /* a per-language table indexed by GetLanguage()'s return value, like
+                                * g_saveMessageTexts[6] */
 
-extern void *g_saveFileComments[6]; /* real .data object, size 0x18 = 6 pointers - a per-language table indexed by
-                                * GetLanguage()'s return value, same convention as the already-confirmed
-                                * g_saveMessageTexts[6] (UpdateSaveScreenState's own extern comment). */
-
-/* 15-entry function-pointer dispatch table indexed by `state->phase`
- * (14 DISTINCT entries - slots 3/4 both point at WaitAndFadeSaveScreenTransition, a real
- * shared-handler duplication, not a mistake), shared by
- * WaitAndFadeSaveScreenTransition/UpdateSaveScreenActorState.c. All 14 distinct entries are now landed:
- * UpdateSaveScreenActorState (slot 0), InitConfigDependentState (slot 1), PollCardStatusOrCancel
- * (slot 2), WaitAndFadeSaveScreenTransition (slots 3/4), UpdateSaveCardMountPhase (slot 5), UpdateSaveCardWritePhase
- * (slot 6), ValidateSaveRecordMagicChecksum (slot 7), SaveScreenPhase8 (slot 8), SaveScreenPhase9
- * (slot 9), RunSaveConfirmPopup (slot 10), BuildOrRepairSaveRecord (slot 11), PollCardStatusChange
- * (slot 12), ReprobeCardAfterUnmount (slot 13), SaveScreenPhase14 (slot 14) - see
- * src/game/sweep_data/sweep_data_8016F3C0.c for the raw table
- * definition. */
-
+/* A save screen phase (g_saveScreenStateHandlers, indexed by `state->phase`;
+ * slots 3 and 4 share WaitAndFadeSaveScreenTransition). Returns the phase to
+ * run next, or a negative value to stay. */
 typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 
-/* The signature is the 4-register shape (entry/srcPtr/size/flags) - see
- * FlushTextureCacheEntry's own comment and
- * FrontEndEntry's identical local shadow. */
-
-/* The save screen's fades: in from black on entry and out to black on exit.
- * File-scope constants: retail pools them ahead of the unit's strings, in
- * this order. */
+/* The save screen's fades: in from black on entry and out to black on exit. */
 const Color4f kSaveScreenFadeInColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
 
 const Color4f kSaveScreenFadeInColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -1052,23 +1031,20 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
  * @note Size: 0x2E8
  * @note Match: 100%
  *
- * GAME_STATE_SAVE_SCREEN (10)'s real `init` handler - see
+ * GAME_STATE_SAVE_SCREEN (10)'s `init` handler - see
  * game/GameStates.c's own dispatch table. Allocates the state's own
  * 0x2E39E0-byte blob via `Z_Malloc`, zeroes its first 0x2DF9E0
  * bytes via `memset` (leaving the trailing ~0x4A00 bytes, including the
- * save-record scratch area `BuildOrRepairSaveRecord`/`ValidateSaveRecordMagicChecksum` already
- * established, uninitialized on purpose), and stores it into the
- * shared `g_saveSlotSelectState` pointer. Runs the cluster's shared per-screen
- * setup (`ResetScene`/`ResetFontAtlases`/2 confirmed-0-arg
- * calls `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`, also seen in
+ * save-record scratch area used by `BuildOrRepairSaveRecord`/
+ * `ValidateSaveRecordMagicChecksum`, uninitialized on purpose), and stores
+ * it into the shared `g_saveSlotSelectState` pointer. Runs the cluster's
+ * shared per-screen setup (`ResetScene`/`ResetFontAtlases`/
+ * `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`, also seen in
  * ExitSaveScreenState), creates a typewriter message box into
- * `state->typewriter` via `CreateTypewriterText(0x100)` (same allocator
- * WaitAndFadeSaveScreenTransition's cluster siblings use elsewhere), then
+ * `state->typewriter` via `CreateTypewriterText(0x100)`, then
  * synchronously streams `savetex.cat` via `LoadDvdAssetEntry`, binding each of the
  * loaded sub-asset's own `[start,end)` byte ranges into a
- * `state->textures[i]` via
- * `FlushTextureCacheEntry` (4-arg local shape, same
- * convention as FrontEndEntry, ResultsState) and
+ * `state->textures[i]` via `FlushTextureCacheEntry` and
  * stashing the raw loaded buffer into `state->dvdAssetList`.
  *
  * Allocates the shared hint/message widget via `AllocWidgetRecord(0x20, 0xE0,
@@ -1083,8 +1059,8 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
  * allocates the save screen's movie (`state->movie`) via `CreateMovie`. If that
  * succeeds, sizes it full screen, then opens movie 22 from g_moviePaths
  * (from memory, looping) and plays it. Finally clears `scene->unk44->unk14` (the
- * actor's own internal 21-way sub-phase index `UpdateSaveScreenActorState` already
- * established) back to 0.
+ * actor's own internal 21-way sub-phase index, see
+ * `UpdateSaveScreenActorState`) back to 0.
  *
  * Starts the fade-IN (opposite direction of `WaitAndFadeSaveScreenTransition`'s own
  * fade-OUT): `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1,
@@ -1193,31 +1169,19 @@ void ExitSaveScreenState(void) {
     FREE(g_saveSlotSelectState);
 }
 
-/* Real .data object, size 0x80 (32 pointers) - see GetWorldHubPlayer's
- * own extern comment for the real definition (game/sweep_data/sweep_data_80167448.c's
- * `void *g_moviePaths[32] = {...}`), the movie file names. Index 22 is
- * the save screen's movie. */
-
 /**
  * @note Address: 0x8009F32C
  * @note Size: 0x2A0
  * @note Match: 100%
  *
- * GAME_STATE_SAVE_SCREEN (10)'s real per-frame update handler - see
- * game/GameStates.c's own dispatch table. The signature is
- * `(s32 elapsedFrames)` (NOT the stale 0-arg prototype
- * UpdateSaveScreenState previously had - fixed alongside
- * this file), same "elapsed-frame catch-up loop" convention already
- * confirmed for SaveSlotSelectState's own
- * UpdateSaveSlotSelectState - this function is in fact
- * near-byte-identical in shape to that one (same field offsets for
- * `widget`/+0x10, `movie`/+0x54, `prevMessageKind`/+0x6D,
- * `messageKind`/+0x72, same shared g_screenFadeOverlay/g_fadeState/
- * g_saveMessageTexts globals, same tail housekeeping sequence), strongly
- * suggesting this is a shared "hub state" update idiom reused across
- * several game states (also seen in PlanetSelectState,
- * WorldHubStateUpdate, game/FrontEnd.c,
- * LevelStateUpdate).
+ * GAME_STATE_SAVE_SCREEN (10)'s per-frame update (see game/GameStates.c's
+ * dispatch table). It runs the same elapsed-frame catch-up loop as
+ * SaveSlotSelectState's UpdateSaveSlotSelectState (the same fields
+ * `widget`/+0x10, `movie`/+0x54, `prevMessageKind`/+0x6D and
+ * `messageKind`/+0x72, the same shared g_screenFadeOverlay/g_fadeState/
+ * g_saveMessageTexts globals and the same tail), an update shape several
+ * game states share (also PlanetSelectState, WorldHubStateUpdate,
+ * game/FrontEnd.c, LevelStateUpdate).
  *
  * First advances `state->pulsePhase` (a continuously-running phase
  * accumulator, same role/wrap-at-`12*pi` idiom as
@@ -1227,7 +1191,8 @@ void ExitSaveScreenState(void) {
  * SaveSlotSelectState.bgScrollPhase), refreshes `g_padStatus` via
  * GetPadState(0) on every iteration after the first, dispatches
  * through `g_saveScreenStateHandlers[state->phase](state, g_padStatus, 1/30)`
- * and applies any non-`-1`/non-same-index result as a phase transition
+ * and applies any non-negative result other than the current phase as a
+ * phase transition
  * (saving the old index to `state->prevPhase`, resetting `state->subStep`'s
  * own first-tick flag - see WaitAndFadeSaveScreenTransition/UpdateSaveScreenActorState.c's own use of
  * both), updates the shared hint/message widget at `state->widget`
@@ -1267,12 +1232,6 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         state->pulsePhase -= (12.0f * PI_F);
     }
 
-    /* Retail computes handlers', g_screenFadeOverlay's and
-     * g_fadeState's own base addresses together right here
-     * (immediately before the loop), not at function entry - same
-     * placement SaveSlotSelectState's own UpdateSaveSlotSelectState
-     * documents for its identical g_saveSlotSelectPhaseHandlers/g_screenFadeOverlay/
-     * g_fadeState triple. */
     handlers = g_saveScreenStateHandlers;
 
     for (i = 0; i < elapsedFrames; i++) {
@@ -1351,21 +1310,6 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         }
     }
 }
-
-/* Real 2-arg signature confirmed via this call site (called with (0,
- * 0)); not yet independently landed. */
-/* Real 1-arg signature confirmed via this call site (called with the
- * state's widget); real name via symbols.txt, not yet
- * independently landed. */
-/* Real call-site argument NOT confirmed - no explicit register load
- * precedes either of these 2 calls in retail's own disasm (see this
- * file's own top comment), so whatever value r3 happens to hold at each
- * site (DestroyTypewriterText's own return, unconfirmed) may just be
- * leftover, not a deliberate argument. Declared 0-arg here rather than
- * guessing a signature from a coincidental register value - same
- * functions ExitJpTitleState calls, whose own comment
- * previously (wrongly) asserted a confirmed 1-arg `state` signature for
- * the identical reason; that file needs the same correction. */
 
 /**
  * @note Address: 0x8009F0EC
@@ -1481,11 +1425,6 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
     return -1;
 }
 
-/* Real 1-arg signature confirmed via this call site (called once per
- * elapsed-frame loop iteration with just `state`, return value unused) -
- * not yet independently landed; size 0x2C4 suggests real per-frame movie
- * UI/text-crawl work, not confirmed further. */
-
 /**
  * @note Address: 0x8009EF48
  * @note Size: 0x1A4
@@ -1594,16 +1533,6 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     return nextState;
 }
 
-/* SubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was
- * fn_800AF078/fn_800AE764 - see include/game/CardWorkerState.h for the
- * full card-worker-thread cluster): unmount channel 0's memory card and
- * tell the background card-job worker thread to exit. Reused verbatim
- * at every other g_screenFadeOverlay-completion site in the project
- * (GameBoot, InitConfigDependentState,
- * SaveSlotPhaseInit, ReprobeCardAfterUnmount) - a generic shared "leaving
- * a card-using screen" cleanup pair, not something specific to Movie
- * state. */
-
 /**
  * @note Address: 0x8009ED88
  * @note Size: 0xE4
@@ -1615,8 +1544,7 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * returns 0 early. Otherwise calls ProbeCardStatus(state, 0); if the result
  * differs from the cached `cardStatus`, updates it and (for result
  * 1/2/3 only) sets `messageKind` to 0/5/1 respectively, returning
- * 5 only for the result==1 case (else -1). `result` must stay
- * declared/initialized before `b` to match retail's register assignment.
+ * 5 only for the result==1 case (else -1).
  */
 s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result = -1;
@@ -1658,7 +1586,7 @@ s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * real caller: UpdateSaveScreenState (UpdateSaveScreenState),
+ * run by UpdateSaveScreenState,
  * entry 5 of its own 15-entry `g_saveScreenStateHandlers`
  * function-pointer dispatch table (indexed by `state->phase`, called
  * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
@@ -1713,7 +1641,7 @@ s32 UpdateSaveCardMountPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * real caller: UpdateSaveScreenState (UpdateSaveScreenState),
+ * run by UpdateSaveScreenState,
  * entry 6 of its own 15-entry `g_saveScreenStateHandlers`
  * function-pointer dispatch table (indexed by `state->phase`, called
  * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
@@ -1764,11 +1692,8 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x248
  * @note Match: 100%
  *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
- * UpdateSaveScreenState (UpdateSaveScreenState), entry 7 of its own
- * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
- * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
- * signature consistency with sibling entries).
+ * Save screen phase 7 (entry 7 of g_saveScreenStateHandlers, run by
+ * UpdateSaveScreenState). `pad` and `dt` are unused.
  *
  * One-time init (guarded by the byte flag at `state->subStep`): scans up to
  * `state->recordCount` entries of `state->records` looking for one whose
@@ -1791,12 +1716,9 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * threshold checks, then cross-checks the read save data's +4 word and +8
  * u64 against `g_saveDataBuffer`'s same header fields (return 0xE on
  * mismatch, 8 on match). If `state->fileLength` does NOT match
- * `GetCardJobSize()`, returns `isNewFile != 0 ? 8 : 9` (MWCC compiles the
- * ternary branch-free, as neg/or/srawi plus 9).
+ * `GetCardJobSize()`, returns `isNewFile != 0 ? 8 : 9`.
  *
- * The buffer's +8..+0xF header is one u64, compared whole. The save data
- * is raw bytes (g_saveDataBuffer's image), so its header words are read
- * through casts, as g_saveDataBuffer's are.
+ * The buffer's +8..+0xF header is one u64, compared whole.
  */
 s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -1894,7 +1816,7 @@ static inline void CloseSaveConfirm(SaveSlotSelectState *state) {
  * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * real caller: UpdateSaveScreenState (UpdateSaveScreenState),
+ * run by UpdateSaveScreenState,
  * entry 8 of its own 15-entry `g_saveScreenStateHandlers`
  * function-pointer dispatch table (indexed by `state->phase`, called
  * `(state, pad, dt)` - `pad`/`dt` unused here).
@@ -1997,14 +1919,14 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
  * @note Size: 0x25C
  * @note Match: 100%
  *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
- * UpdateSaveScreenState (UpdateSaveScreenState), entry 11 of its own
+ * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - run by
+ * UpdateSaveScreenState, entry 11 of its own
  * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
  * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
  * signature consistency with sibling entries).
  *
  * One-time init (guarded by `subStep`): clears `prevMessageKind`, sets
- * `messageKind` to 0x10, builds the save file with PrepareSaveCardFile (inlined here; the
+ * `messageKind` to 0x10, builds the save file with PrepareSaveCardFile (the
  * checksummed g_saveDataBuffer snapshot it writes into the file is what
  * ValidateSaveRecordMagicChecksum later verifies), sets
  * `g_resetHandled` and starts the card write with SubmitCardWriteByNameJob.
@@ -2062,8 +1984,8 @@ s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * per tick:
  *  - state 0: calls ShowSaveScreenMessage(state, 2), opens the confirmation
  *    popup via OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1) into `popup`, advances to state 1.
- *  - state 1: polls ProbeCardStatus(state, 0) (same family as the already-
- *    landed PollCardStatusOrCancel, PollCardStatusChange) - a result outside
+ *  - state 1: polls ProbeCardStatus(state, 0) (as PollCardStatusOrCancel and
+ *    PollCardStatusChange do) - a result outside
  *    [0,2) requests an early return of 1. Also polls GetPadTriggerPopupResult(handle,
  *    &result): a 0 result advances the state byte, a nonzero result sets
  *    the return value to 0 and clears `saveResult`. Once either
@@ -2137,8 +2059,8 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x224
  * @note Match: 100%
  *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
- * UpdateSaveScreenState (UpdateSaveScreenState), entry 9 of its own
+ * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - run by
+ * UpdateSaveScreenState, entry 9 of its own
  * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
  * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
  * signature consistency with sibling entries). Unlike its siblings,
@@ -2272,10 +2194,7 @@ s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * returns 0 early. Otherwise calls ProbeCardStatus(state, 0); if the result
  * differs from the cached `cardStatus` and is one of 1/2/3, sets
  * `messageKind` to 1 and returns 1 (does NOT update `cardStatus`). Returns
- * -1 otherwise. The 1/2/3 range check needs to be written as a `switch`
- * (matching retail's real 3-compare-then-explicit-branch shape) rather
- * than a logically equivalent if-chain, which MWCC instead collapses
- * into a shorter 2-compare form.
+ * -1 otherwise.
  */
 s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 newState;
@@ -2307,9 +2226,7 @@ s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * SubmitCardUnmountJob(0) if `cardMounted` is set), then a `cardMounted` flag
  * clear/re-arm gated by GetCardWorkerResult, then polls ProbeCardStatus(state,
  * 0) and updates the cached `cardStatus` byte, returning 1 only when the new
- * status is 1 or 2. The 1/2 range check needs the explicit `case 3: default:`
- * switch arm (not just `case 1: case 2: return 1;` alone) to reproduce
- * retail's real 2-instruction upper-bound check.
+ * status is 1 or 2.
  */
 s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 newState;
@@ -2348,7 +2265,7 @@ s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * real caller: UpdateSaveScreenState (UpdateSaveScreenState),
+ * run by UpdateSaveScreenState,
  * entry 14 of its own 15-entry `g_saveScreenStateHandlers`
  * function-pointer dispatch table (indexed by `state->phase`, called
  * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init calling
@@ -2404,18 +2321,15 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own per-frame UI/text-crawl draw helper -
  * called directly (NOT through the `g_saveScreenStateHandlers` dispatch table)
- * from UpdateSaveScreenState (UpdateSaveScreenState) once per elapsed
- * tick as `DrawSaveScreenTextCrawl(state)` - see that file's own extern comment.
+ * from UpdateSaveScreenState once per elapsed tick.
  *
  * Sets up the text render state (SetFontAtlas/BindTexture/
- * SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0,1)/ClearVtxDesc/
- * 2x SetVtxAttr/FlushChannelState - the same Tev-stage prep
- * shape BindTextRenderState's own BindTextRenderState uses, just
- * different literal Tev values), then draws a fixed sequence of quads from
+ * SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0,1)/vertex format/
+ * FlushChannelState - like BindTextRenderState, with different Tev
+ * values), then draws a fixed sequence of quads from
  * the `g_saveCrawlRects` rect table. `BindTexture` here is bound from
- * `g_saveSlotSelectState->textures[0].boundIndex` (re-fetched directly from
- * the global rather than through this function's own `state` argument -
- * confirmed via disasm, not a mistake).
+ * `g_saveSlotSelectState->textures[0].boundIndex` (read from the global,
+ * not through `state`).
  *
  * `state->phase == 0` gates 6 extra quads, 2 of which are built from a local
  * copy of a `g_saveCrawlRects` record with its own `x1` field shifted by
@@ -2426,7 +2340,7 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * `BindTextRenderState()` (0-arg), then draws 2 lines of
  * text from `g_saveCrawlLines[g_gameSettings.language]`'s own 2-pointer record,
  * with the draw scale (1.0f vs 1.5f) for each line SWAPPED depending on
- * `state->cursor` - a real "the currently-selected line draws larger" effect
+ * `state->cursor` - a "the currently-selected line draws larger" effect
  * for what is very likely a 2-option confirm/cancel prompt.
  */
 void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
@@ -2510,9 +2424,7 @@ void SetSaveScreenMessageText(const char *text) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Confirmed caller is OpIsScreenMessageFinished
- * (SetActorResultFromGameStateThunk), invoked for
- * GAME_STATE_SAVE_SCREEN. Returns whether the Save screen's typewriter
+ * Called by OpIsScreenMessageFinished for GAME_STATE_SAVE_SCREEN. Returns whether the Save screen's typewriter
  * box (`g_saveSlotSelectState->typewriter`) has finished its text.
  */
 s32 IsSaveScreenMessageFinished(void) {

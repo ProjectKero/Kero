@@ -3,16 +3,9 @@
 
 #include <musyx/musyx.h>
 
-/* The signature is 2-arg, not 0 ("ZeroArg" in the name is a stale
- * misnomer from before a real caller was found) - confirmed via
- * KeroNatives_8002AE94, which already calls these with 2 real argSlot values
- * (stack[-2]/stack[-1]). Each one silently forwards both straight through to
- * its own real 2-arg LevelExitSoundCategoryThunks.h target via register
- * residency - receiving them as real named parameters and passing them
- * through compiles identically (a value already in the right register costs
- * nothing to "forward"), so this is the honest canonical shape, not just the
- * 0-arg tail-call shape retail disasm ALSO shows for these specific
- * functions' own bodies in isolation. */
+/* Each sets one control of a playing sound-effect voice, forwarding both
+ * arguments to its LevelExitSoundCategoryThunks.h target. The script
+ * natives call them with stack[-2]/stack[-1]. */
 void SetSfxChorus(SND_VOICEID vid, s32 value);
 void SetSfxReverb(SND_VOICEID vid, s32 value);
 void SetSfxModulation(SND_VOICEID vid, s32 value);
@@ -21,10 +14,8 @@ void SetSfxSurroundPanning(SND_VOICEID vid, s32 value);
 void SetSfxPanning(SND_VOICEID vid, s32 value);
 void SetSfxVolume(SND_VOICEID vid, s32 value);
 
-/* ConfigureSpawnedSfxActor: real canonical signature is 2-arg (void*, f32) - the
- * function is a total no-op regardless, but its widest real caller
- * (KeroNatives_8002AE94) sets up both args as
- * real, deliberately-loaded values. */
+/* ConfigureSpawnedSfxActor does nothing; the script natives pass it an
+ * actor and a float. */
 void ConfigureSpawnedSfxActor(void *unused1, f32 unused2);
 
 #endif

@@ -5,8 +5,8 @@
 #include <dolphin/mtx.h>
 #include "game/ShapeRecord.h"
 
-/* A corner of a MeshBurstParticle, copied from a ShapeVertex. Retail
- * reads the normal back unsigned when it launches the particle. */
+/* A corner of a MeshBurstParticle, copied from a ShapeVertex. The
+ * normal is read back unsigned when the particle is launched. */
 typedef struct MeshBurstCorner {
     Vec pos;       /* 0x00 */
     u16 normal[3]; /* 0x0C */

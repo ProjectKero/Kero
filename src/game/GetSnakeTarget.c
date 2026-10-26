@@ -8,8 +8,8 @@
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Returns the snake's target actor, as a script value. Reached only
- * through g_keroNatives via KeroNatives_8002C040.
+ * Returns the snake's target actor, as a script value. Called only from
+ * the script native OpGetSnakeTarget.
  */
 s32 GetSnakeTarget(Actor *actor) {
     return (s32) ((SnakeExtraData *) actor->extraData)->state.target;

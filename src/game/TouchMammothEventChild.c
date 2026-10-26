@@ -13,11 +13,8 @@
  * Called like DispatchActorHit, with the node a mover hit, the mover and the
  * mover's position; only the node is read. Finds the node's first child of
  * type ACTOR_TYPE_ANIM_BLEND and, when that child is a Mammoth event (subtype
- * 0xA), marks it touched and returns 1. Otherwise returns 0.
- *
- * Retail reads the child list without a null check on `target`. A plain
- * `while (node)` loop that breaks on a type match gives retail's branch
- * layout; a compound `&&` condition does not.
+ * 0xA), marks it touched and returns 1. Otherwise returns 0. `target` is
+ * not null-checked.
  */
 s32 TouchMammothEventChild(Actor *target, Actor *mover, Vec *moverPos) {
     Actor *node = target->child;

@@ -18,7 +18,7 @@
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Empties g_bubblePosts and clears its toggle, in retail's store order.
+ * Empties g_bubblePosts and clears its toggle.
  */
 void ClearBubblePosts(void) {
     g_bubblePosts.count = 0;
@@ -57,9 +57,6 @@ BubblePostList g_bubblePosts;
  * or event 2 when it is clear (hides them all). State 2 keeps the post
  * non-solid for 1.5 seconds, then runs event 3 (camera back) and makes it
  * solid again; state 3 re-arms it.
- *
- * The `case 0:` falling into `default` keeps retail's compare order, and
- * the state 2 stores are in retail's order.
  */
 void TickBubblePost(void *scene, Actor *actor) {
     BubblePostExtraData *extra = actor->extraData;

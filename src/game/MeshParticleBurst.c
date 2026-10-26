@@ -39,9 +39,7 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
     return result;
 }
 
-/* A separate symbol for two of the three drag calls in TickMeshParticleBurst:
- * retail routes the x and y results through a different register than the z
- * result, which a single ApproachZero spelling cannot reproduce. */
+/* Artificial: identity, kept for register allocation. */
 static inline f32 DragStep(f32 speed, f32 amount) {
     return ApproachZero(speed, amount);
 }
@@ -127,8 +125,6 @@ static inline u16 MeshBurstIndex(u16 *idx, int i) {
  * counter starts as a copy of its 0. Skin vertices
  * keep one `idx` pointer: past the vertices, then past the texture
  * coordinates when there are any.
- *
- * Equivalent: register numbering only.
  */
 Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 drag, f32 gravity) {
     int primitiveCount;
@@ -304,9 +300,6 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
  * once it reaches the duration. Otherwise, for every particle of every group,
  * slows its velocity by the drag (and Y by gravity as well), and moves the
  * particle's three points by the new velocity times the frame time. Returns 0.
- *
- * NonMatching: retail copies the Y and Z velocities into a scratch register
- * before slowing them, and gives the three results different registers.
  */
 s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
     MeshBurstExtraData *extra = (MeshBurstExtraData *) actor->extraData;

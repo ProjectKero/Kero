@@ -116,9 +116,6 @@ s32 StepNoisePool(NoisePool *pool, f32 dt) {
  * not written and the culled face flipped every draw (flag 0x200); the first
  * pair is repeated at the end to close the loop. DrawWavePool is the same draw
  * for the other pool.
- *
- * Each branch has its own `corner`, set in the loop header; with one
- * shared `corner` the second loop's counter and corner swap registers.
  */
 void DrawNoisePool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 worldMtx;
@@ -340,10 +337,6 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
  * colors, width and length to their end values over the lifetime, the
  * emitter's position as its origin and a direction in the xy plane. Always
  * returns 0.
- *
- * The spawn loop walks its own pointer, declared just before `p`, and `live`
- * is cleared in the first loop's header; with `p` reused, retail's copy of
- * the particle base is lost and both loops' registers move.
  */
 s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
     Actor *bounds = pool->bounds;
@@ -582,12 +575,6 @@ static inline void UnpackColorHalvesK(f32 *dst, u8 *src, register PsPair k) {
  * `owner`, copies the values in (with two per-step values worked out from
  * the ranges at +0x48/+0x50 and +0x54/+0x5C), unpacks the six colors to
  * floats, clears two of the color slots and marks every particle unused.
- *
- * The colors are unpacked with UnpackColorHalvesK: its two extra address
- * computations per color fold away, but code generation counts them, and
- * that is what puts the block cut before the last color as retail has it,
- * so `state` and the particle loop's pointer and counter are scheduled into
- * the last unpack.
  */
 void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
     RibbonPool *pool;
@@ -867,8 +854,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
  * base that eases from `base` to `peak` over `duration` seconds, growing the
  * owner's extents to hold the particle. Then advances the spin, wrapping it
  * between two limits, and in mode 4 cycles the hue and stores the color
- * packed into the pool. Returns 0. Written like StepNoisePool; the sine is
- * its own statement so that `base` is read after the call, as in retail.
+ * packed into the pool. Returns 0. Written like StepNoisePool.
  */
 s32 StepWavePool(WavePool *pool, f32 dt) {
     NoiseParticle *particle;
@@ -1225,9 +1211,5 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
 
 /**
  * @note Match: not in retail (the linker strips it)
- *
- * Never called. The file compiles bottom-up, so this compiles first and
- * creates the 0.0f pool entry ahead of StepTrailPool's constants, the slot
- * order retail's .sdata2 shows.
  */
 static f32 PoolZeroFirst(void) { return 0.0f; }

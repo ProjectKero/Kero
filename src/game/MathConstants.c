@@ -1,9 +1,7 @@
-/* The shared math constants. Retail keeps every one in small data so the
- * math code can address it @sda21. */
+/* The shared math constants. */
 #include <dolphin/types.h>
 #include "game/MathConstants.h"
 
-/* Retail reserves 8 bytes for these three. */
 __declspec(section ".sdata") u8 kQuatNextAxis[8] = {1, 2, 0};
 __declspec(section ".sdata") f32 kFloatOne = 1.0f;
 __declspec(section ".sdata") f32 kMathTwo = 2.0f;

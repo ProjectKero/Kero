@@ -8,11 +8,6 @@
  * @note Address: 0x800767B8
  * @note Size: 0x1DC
  * @note Match: 100%
- * own `bge`-range compare tree) plus courseIndex-computation placement
- * closed the dispatch-shape and most scheduling gaps found on first
- * landing (was 80.12%). 15/121 insns remain: a register-role swap
- * (r0 vs r4) inside the mode-5/6 block's own mod-21 computation,
- * confirmed a pure tiebreak after 3 statement-order permutations.
  *
  * Randomly seeds g_levelTransitionParams for a preview/practice roll,
  * shaped by `mode`:
@@ -22,13 +17,11 @@
  *    id (0-10), a random unk1 (0-3), and a random score (0-99999).
  *  - mode 5/6: exitReason=4/5 (a fixed 2-player variant), playerCount=2,
  *    a hard-coded mirrored holeResults pattern for players 0/1
- *    ([1,0,-1,1] / [-1,0,1,-1] - the exact Match Play "ahead/tied/
- *    behind" mirroring LevelTransitionParams.h's own holeResults comment
- *    describes), a fresh random courseIndex, and a random id for both
- *    players.
+ *    ([1,0,-1,1] / [-1,0,1,-1] - the Match Play "ahead/tied/behind"
+ *    values described in LevelTransitionParams.h), a fresh random
+ *    courseIndex, and a random id for both players.
  *
- * Only confirmed caller: OpRequestScorecardTransition.
- *
+ * Called by OpRequestScorecardTransition.
  */
 void SeedPreviewTransitionParams(s32 mode) {
     switch (mode) {

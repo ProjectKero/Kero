@@ -16,40 +16,25 @@
 #include "game/ShotMeter.h"
 #include "game/ChampionDraw.h"
 
-/* Per-slot function-pointer types for g_gameStates' entries - one per
- * dispatch slot, each matching the real per-slot calling convention
- * (resolved from MainLoop's dispatch disasm cross-checked against every
- * entry function's decompiled body): init = void, update = (s32
- * elapsedTicks), exit = void. MainLoop's apparent 2/4-argument dispatch
- * shapes are register artifacts of the indirect-call pointer loads and the
- * 30Hz (elapsed+1)/2 division, not real arguments (no entry function reads
- * them) - so MainLoop still casts each pointer to the exact dispatch shape
- * it issues at each call site (see MainLoop). The one table
- * entry whose stored function doesn't fit its slot's type is the sentinel:
- * all 3 of its slots alias the same `void(void)` no-op stub, so its own
- * update slot keeps a single cast (see src/game/GameStates.c's table). */
+/* Per-slot function-pointer types for g_gameStates' entries, one per
+ * dispatch slot: init = void, update = (s32 elapsedTicks), exit = void.
+ * The one table entry whose stored function doesn't fit its slot's type is
+ * the sentinel: all 3 of its slots alias the same `void(void)` no-op stub,
+ * so its own update slot keeps a single cast (see src/game/GameStates.c's
+ * table). */
 typedef void (*GameStateInitFunc)(void);
 
 typedef void (*GameStateUpdateFunc)(s32 elapsedTicks);
 
 typedef void (*GameStateExitFunc)(void);
 
-/* Real Dolphin/Kero game-state dispatch table (0x80164600, size 0x114 = 23
- * entries * 0xC bytes), confirmed via disasm of MainLoop/RunBootSequence
- * (the two adjacent functions this table
- * was originally identified from): each entry is 3 function pointers
+/* The top-level game-state dispatch table (23 entries of 0xC bytes),
+ * driven by MainLoop and RunBootSequence: each entry is 3 function pointers
  * (init/update/exit) for one top-level game state (title, menus, gameplay,
  * etc). Entry 22 (the last) is a sentinel whose init/update/exit all point
- * at the same address (0x80006238, NoStateHandler - a real no-op stub, not
- * an unclaimed function) - not a real state. The per-slot calling
- * convention is uniform (init: void, update: (s32 elapsedTicks), exit:
- * void) - see the three slot typedefs above and src/game/GameStates.c's
- * resolved note; MainLoop's 2/4-argument dispatch shapes are register
- * artifacts of the pointer loads / 30Hz division, not real arguments. These
- * are typed per-slot function pointers (not void*, since object pointer <->
- * function pointer conversion isn't guaranteed by the language even on this
- * ABI), cast to the exact dispatch shape at each call site - same
- * convention as GXInit's other dispatch tables. */
+ * at the same no-op stub, NoStateHandler - not a real state. The per-slot
+ * calling convention is uniform (init: void, update: (s32 elapsedTicks),
+ * exit: void) - see the three slot typedefs above. */
 typedef struct GameStateEntry {
     GameStateInitFunc init;
     GameStateUpdateFunc update;
@@ -221,20 +206,8 @@ typedef enum GameStateIndex {
  * function); MainLoop then calls the old state's
  * `exit`, advances g_gameStateIndex to g_nextGameStateIndex (saving the old
  * value into g_prevGameStateIndex first), and calls the new state's
- * `init`. Stay declared `s16` (NOT `GameStateIndex`) despite holding these
- * enum values: the build uses `-enum int` project-wide
- * (configure.py's cflags_base), so any enum-TYPED object is 4 bytes
- * regardless of value range - but symbols.txt has these 3 globals packed at
- * real 2-byte width with zero padding (g_gameStateIndex @ 0x8029C020 size 2,
- * g_nextGameStateIndex @ 0x8029C028 size 2, g_prevGameStateIndex @
- * 0x8029C02A size 2, immediately followed by the next real symbol) -
- * widening them to 4 bytes would shift every symbol after them and break
- * the link entirely. Same convention as MetroTRK's TRKStepStatus.type
- * (real storage a u8, not the 4-byte DSMessageStepOptions enum). GameStateIndex exists purely to name the integer
- * constants read/written/compared at every real call site - enumerator
- * constants are always plain `int` in C regardless of `-enum int` (that flag
- * only affects enum-typed variables/objects), so using them here changes no
- * codegen versus the raw integer literals they replace. */
+ * `init`. The three indices are 2-byte `s16`s holding GameStateIndex
+ * values. */
 extern s16 g_gameStateIndex;
 
 extern s32 g_gameStateFlags;
@@ -303,9 +276,7 @@ typedef struct PlayerState {
 
 /* The level session (state 2, 0x86B0 bytes, Z_Malloc'd by InitLevelState):
  * the per-player records at the start (whose first bytes also hold the
- * session header) followed by the camera, aim and scoring scratch. Only the
- * fields shared by several files are named; the rest are still read through
- * raw offsets. */
+ * session header) followed by the camera, aim and scoring scratch. */
 typedef struct LevelData {
     union {
         struct {
@@ -347,7 +318,7 @@ typedef struct LevelData {
     f32 windSpeed;              /* 0x2F4: 0 to 2.5, none in Champion mode; pushes the shot (sweep.extraAccel) and shows on the HUD */
     u8 pad2F8[0x300 - 0x2F8];
     union {
-        MotionSweep sweep;      /* 0x300: the throw's arc (retail copies all 0x160 bytes) */
+        MotionSweep sweep;      /* 0x300: the throw's arc */
         struct {
             u8 pad300[0x318 - 0x300];
             Vec aimFrom;        /* 0x318: sweep.origin, the point the aim line starts from */
@@ -459,12 +430,5 @@ struct PadSlot;
 typedef s32 (*LevelPhaseHandler)(LevelData *level, struct PadSlot *pad, f32 dt);
 
 extern LevelData *g_levelData;
-
-/* Small persistent struct carrying stage-select input into
- * InitLevelState (bytes 0/1) and receiving each player's final
- * position/rotation/customization + placement once ExitLevelState
- * tears the level down - a level-transition parameter/results block shared
- * across state transitions, not itself part of g_levelData's blob. Real
- * struct definition: include/game/LevelTransitionParams.h. */
 
 #endif

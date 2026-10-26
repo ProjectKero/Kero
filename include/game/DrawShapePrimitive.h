@@ -6,10 +6,8 @@
 
 struct ShapePrimitive;
 
-/* Real canonical signature is 3-arg - the function is a total no-op
- * regardless, but its sole real caller (game/RenderSlotItems.c)
- * genuinely sets up 3 real (non-garbage) arguments before calling it,
- * the widest available evidence for its true historical signature. */
+/* Does nothing. Its sole caller (game/RenderSlotItems.c) passes the actor,
+ * the item and a vertex buffer. */
 void SkipAltShapePrimitive(Actor *node, void *item, void *vertices);
 
 void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices);

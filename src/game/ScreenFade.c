@@ -13,22 +13,6 @@
 #include "dolphin/gx/GXStruct.h"
 #include "dolphin/gx/GXVert.h"
 
-/* Real pooled easing-curve constants for the switch below - confirmed via
- * direct DOL float read at their real _SDA2_BASE_-relative addresses
- * (0x802A48A0 confirmed elsewhere, e.g. GameBoot's own
- * kVsyncTicksPerSecond cross-check). Named for their real role in this
- * easing switch, not their bare value, since plain names like "kTwo"/
- * "kPi" are already claimed by other, differently-addressed .sdata2
- * constants elsewhere.
- * 3.0f/Two feed the real
- * `t*t*(3.0f - 2.0f*t)` = `3t^2 - 2t^3` smoothstep curve
- * (case 1); 3.1415927f / 2.0f = PI/2 feeds the case-2/case-3
- * helpers' shared phase scale; 1.0f (1.0f) is case 3's own
- * `1.0 - helper(...)` complement. */
-
-/* Still-unclaimed sibling helpers, real f32trig-shaped easing curves
- * living directly after SinCosPoly (0x801409B0/0x80140A30) - not
- * independently decompiled, out of scope for this landing. */
 #include "game/TrigPoly.h"
 #include "game/PsVec.h"
 #include "game/MathConstants.h"
@@ -42,11 +26,6 @@
  * Arms the screen-fade overlay: stores `kind`, the start/end RGBA colors,
  * the fade `duration`, and the quad depth `z` (clamped up to a small
  * epsilon when <= 0), and resets elapsed/easingType/flags.
- *
- * Remaining 2-word gap: `lfs f0,minVal` and `li r0,0` (the easingType
- * store's value) are scheduled in the opposite order from retail - an
- * independent-instruction scheduling tie; every store-order variant tried
- * kept or worsened it.
  */
 void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 kind, Color4f *colorStart, Color4f *colorEnd, f32 duration, f32 z) {
     overlay->kind = kind;
@@ -86,14 +65,11 @@ void SetScreenFadeOverlayEasingType(ScreenFadeOverlay *overlay, s32 easingType) 
  * Grows `overlay->elapsed` toward `overlay->duration` by `delta` while
  * `overlay->kind` is 1 or 2, clamping at the target; once it reaches the
  * target, if `overlay->flags` bit 0 is set, resets `kind` back to 0.
- * Every real call site project-wide (18 of them) passes
- * `&g_screenFadeOverlay` - see include/game/ScreenFadeOverlay.h for the
- * full struct.
+ * Every caller passes `&g_screenFadeOverlay` (see
+ * include/game/ScreenFadeOverlay.h).
  */
 void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta) {
-    /* < 3 && >= 1 is retail's own real shape for "kind is SCREEN_FADE_OVERLAY_KIND_VISUAL
-     * or _TIMER" - kept as a literal range check, not `== VISUAL || == TIMER`,
-     * since the range-check C shape is what reproduces retail's compare tree. */
+    /* kind is SCREEN_FADE_OVERLAY_KIND_VISUAL or _TIMER */
     if ((s32) overlay->kind < 3 && (s32) overlay->kind >= 1) {
         if (overlay->elapsed < overlay->duration) {
             overlay->elapsed += delta;

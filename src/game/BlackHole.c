@@ -119,6 +119,9 @@ void ResetTimedEventLog(void) {
  * @note Address: 0x8007767C
  * @note Size: 0x30
  * @note Match: 100%
+ *
+ * Appends (idA, idB, time) to log 0 of g_pairedTimedEventLogs. Called by
+ * OpAddBlackHoleIdleFramePair.
  */
 void AddBlackHoleIdleFramePair(Actor *idA, Actor *idB, f32 time) {
     int n = g_pairedTimedEventLogs.counts[0];
@@ -129,14 +132,13 @@ void AddBlackHoleIdleFramePair(Actor *idA, Actor *idB, f32 time) {
     g_pairedTimedEventLogs.counts[0]++;
 }
 
-/* One function per log of g_pairedTimedEventLogs: each appends
- * (idA, idB, time) at the log's counter. Sole caller
- * KeroNatives_8002D488. */
-
 /**
  * @note Address: 0x8007764C
  * @note Size: 0x30
  * @note Match: 100%
+ *
+ * Appends (idA, idB, time) to log 1 of g_pairedTimedEventLogs. Called by
+ * OpAppendPairedTimedEvent1.
  */
 void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
     int n = g_pairedTimedEventLogs.counts[1];
@@ -191,8 +193,6 @@ static inline Vec *StepBlackHoleTransferPose(BlackHoleExtraData *ctx, Vec *dir, 
  * turns about its own facing and its basis is re-orthogonalised; once the
  * object is within 2.25f (squared) of `actor` the arrival event 5
  * runs, once. Returns 0 until the handoff.
- *
- * NonMatching: retail keeps six callee-saved registers here (the tick and the actor in r26/r27, the basis pointers in r28/r29, the context in r30 and the object in r31) and ours five, so the saved-register numbering and the frame size differ.
  */
 s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
     AlignedMtx44 settle;
@@ -244,8 +244,6 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
  * effect actor is released, a sound plays and the gadget goes to state 6.
  * Otherwise the dest actor turns about its own facing and its basis is
  * re-orthogonalised. Returns 0 until then.
- *
- * Byte-identical to retail; the unit stays NonMatching with UpdateBlackHoleTransfer.
  */
 s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
     AlignedMtx44 turn;
@@ -450,8 +448,7 @@ s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
  * marks the linked node's own extraData as "done" (+0x24 bit 1,
  * +0x25 = 1) and returns 1.
  *
- * Only confirmed caller: game/DispatchActorHit.c (subtype 0x2F dispatch).
- *
+ * Called by game/DispatchActorHit.c (subtype 0x2F dispatch).
  */
 s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
     BlackHoleTagExtraData *targetExtra = target->extraData;

@@ -62,13 +62,6 @@ PackedCurveKey g_glowRing3Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 
  * with the same arguments as DrawFadingTube: the outer edge sits at the top
  * height and the inner edge at the bottom, and the texture coordinates
  * alternate between the row and the next row's.
- *
- * `segment` is declared before `col` (the other way round they trade
- * r23/r25). Initializing col in the loop header after segment puts their
- * zeros in retail's order; a separate `col = 0;` before the loop rotates
- * them (4 words, not equivalent). The bottom-color mask `& 0xFFFFFFFFFFFFFFFFu` on the first GXColor4u8
- * is an artificial register-allocator perturbation with no confirmed
- * basis in retail source; it does not change the value.
  */
 void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
     u8 *top = (u8 *) &colorA;
@@ -111,7 +104,7 @@ void DrawFadingRing(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
             GXColor4u8(top[0], top[1], top[2], top[3]);
             GXTexCoord2s16(uv[0], uv[1]);
             GXPosition3f32(inner * sine, bottomY, inner * cosine);
-            /* Artificial: the mask changes nothing but the register allocation. */
+            /* Artificial: identity mask, kept for register allocation. */
             GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3] & 0xFFFFFFFFFFFFFFFFu);
             GXTexCoord2s16(uv[2], uv[3]);
             angle += 0.5235988f;
@@ -206,8 +199,7 @@ void DrawFadingTube(s32 rowIndex, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
  * zero: the timer sets how far each ring's animation has run, and each ring
  * is drawn only while its fade curve is still below 1. The rings sit at the
  * item's position (+0x88), three of them flat (DrawFadingRing) and the last
- * a four-sided tube (DrawFadingTube). It reads ten separate .data arrays,
- * so MWCC reaches them all through one section base register.
+ * a four-sided tube (DrawFadingTube).
  */
 void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
     AlignedMtx44 mtx;
@@ -261,9 +253,7 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
  * Task tick callback for the fade-out countdown task
  * (game/SpawnGlowRingNode.c's SpawnGlowRingNode). While `base`'s timer is above the floor value 0.0f,
  * subtracts `delta` from it, clamping back up to the floor if it
- * undershoots. Always returns 0. The trailing `current++; current--;`
- * is a semantically-empty perturbation needed to reproduce retail's
- * load scheduling - do not remove it.
+ * undershoots. Always returns 0.
  */
 s32 TickFadeOutCountdown(ParticleTask *base, f32 delta) {
     f32 current = base->timer;
@@ -275,6 +265,7 @@ s32 TickFadeOutCountdown(ParticleTask *base, f32 delta) {
             base->timer = floor;
         }
     }
+    /* Artificial: no-op pair, kept for instruction scheduling. */
     current++;
     current--;
     return 0;

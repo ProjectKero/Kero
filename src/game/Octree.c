@@ -106,9 +106,6 @@ static inline void FreeOctreeDecals(OctreeRoot *root) {
  * Frees a mesh octree root (a type 7 scene node's extra data) with every
  * pool it owns, including the decals' vertex arrays. The root is cleared
  * back to AllocOctreeRoot's empty state before it is freed.
- *
- * The decals' loop is the FreeOctreeDecals helper, which gives retail's
- * registers.
  */
 void FreeOctreeRoot(OctreeRoot *root) {
 
@@ -351,10 +348,8 @@ void *DecodeOctreeVertexColorUv2(void *dest, void *src) {
  * @note Size: 0x50
  * @note Match: 100%
  *
- * One of 8 real per-record-shape deserializer handlers reachable only
- * through game/sweep_data/sweep_data_8024B138.c's own `g_octreeVertexDecoders`
- * function-pointer table (see that file's own comment for the confirmed
- * indirect-call dispatch site). Copies 9 leading words (0x24 bytes) from
+ * One of the 8 per-record-shape vertex decoders in the
+ * `g_octreeVertexDecoders` table. Copies 9 leading words (0x24 bytes) from
  * `src` into `dest`, then returns `src` advanced past them.
  */
 void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
@@ -382,8 +377,6 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
  * vertices are decoded into buildVertices (growing the root's box), and
  * its triangles and quads are appended with their slot, kind and center.
  * Returns TRUE.
- *
- * NonMatching: register numbering only.
  */
 BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
     s32 j;
@@ -749,8 +742,6 @@ static inline s32 OctantOf(Vec *p, Vec *center) {
  * non-empty octant gets a child node from the root's nodePool built
  * recursively, and the node's box shrinks to its children's. Returns FALSE
  * when the pool runs out.
- *
- * NonMatching: register numbering only.
  */
 BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                               OctreeBuildQuad *quads, OctreeVertex *vertices) {
@@ -959,19 +950,7 @@ static inline void BuildSlotFaceLists(OctreeNode *node, OctreeRoot *root, s32 *f
  * for its caller to split, when more than 255 vertices are used.
  *
  * Every face index is zero-extended before the 1 is subtracted
- * (`(u8) vertexRemap[...] - 1`), as retail does.
- *
- * The use count is CountFaceVertexUses, an inline: its zeros are
- * temporaries, which the backend's value numbering merges into one `li` and
- * two copies as in retail, and its memset comes after the parameter copies.
- *
- * The memset clears through the helper's remap parameter, which loads
- * vertexRemapCount first and vertexRemap straight into remap's saved
- * register, as retail does. In each face loop the face count is the inner
- * variable of a chained zero (`faceCount = i = 0`), which leaves the loop
- * counter sharing the slot test's zero and the count with its own `li`.
- *
- * NonMatching: registers are numbered differently.
+ * (`(u8) vertexRemap[...] - 1`).
  */
 BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                                 OctreeBuildQuad *quads) {
@@ -1005,12 +984,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     node->max.z = -FLT_MAX;
     node->vertices = (OctreeVertex *) root->vertexPool->count;
     vertices = GetIndexedElementData(root->buildVertices);
-    /* Artificial: faceCount also counts the pushed vertices here, which
-     * nothing reads before the face loops reset it. Retail starts this
-     * loop's pointers from a register holding 0 (an unfolded mulli/slwi,
-     * with the counter in its own register), which is what a chained zero
-     * through a variable the loop modifies gives (as in InitScorecardState's
-     * `p = bestVal = bestIdx = 0`). */
+    /* Artificial: dead count, kept for register allocation. */
     for (i = faceCount = 0; i < root->vertexRemapCount; i++) {
         if (root->vertexRemap[i] != 0) {
             OctreeVertex *dst = PushIndexedElement(root->vertexPool);
@@ -1041,8 +1015,6 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
  * center falls in, each non-empty octant gets a child node from the root's
  * nodePool built recursively, and the node's box shrinks to its children's
  * and its slotMask gathers theirs. Returns FALSE when the pool runs out.
- *
- * NonMatching: register numbering only.
  */
 BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                      OctreeBuildQuad *quads) {

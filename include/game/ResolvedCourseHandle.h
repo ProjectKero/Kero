@@ -23,15 +23,13 @@
  *  - actorFlags: OR'd into the spawned actor's own +0x10 flags word.
  *  - actorField0x18: copied into the spawned node's own s16 eventIndex
  *    (+0x18); ACTOR_FLAG_HAS_EVENT gets set when that is >= 0.
- *    Stored unsigned here (WorldHubStateInit loads it with lhz).
  *  - x/y/z: the actor's fixed carousel/scene position, copied into the
  *    actor's own +0x38/+0x3c/+0x40 fields.
  *  - yRotation: this entry's fixed Y-axis carousel rotation angle, fed to
  *    BuildRotationMatrices's own `RotYToMtx44` (Mtx44Identity +
  *    SinCosPoly) to build the actor's own render-transform submatrix.
  *
- * 0x18 (24) bytes/entry - confirmed via every consumer's own `i * 0x18`
- * stride and via `(0x3C0 - 0x180) / 0x18 == 24` dividing evenly. */
+ * 0x18 (24) bytes/entry. */
 typedef struct CourseTemplateEntry {
     u8 kind;             /* +0x00 */
     u8 actorField0x17;   /* +0x01 */
@@ -51,87 +49,63 @@ typedef struct CourseTemplateEntry {
 typedef Vec CourseZoneRecord;
 
 /**
- * Shared "resolved course handle" blob (real backing storage:
- * game/DolphinRuntimeState.c, .bss, 0x3C0 = 960 bytes; was an opaque
- * `u8 g_resolvedCourseHandle[0x3C0]` byte array). Holds the CURRENTLY SELECTED
- * course's resolved gameplay/scenery/fog parameters - populated by
- * GAME_STATE_WORLD_HUB's own init (WorldHubStateInit) and
- * consumed throughout actual gameplay by every level-state family (Champion
- * Mode's DrawChampionSceneFrame/LoadStateScene.c, Attract Mode, Stroke Play, the
- * Results screen, and a wide swath of the aim/turn dispatch-table
- * cluster (UpdateChampionSwingPhase and 10 siblings) that all forward its own
- * `courseEventId` field straight through), not just the course-select
- * carousel screen itself. 18 consuming files in total.
+ * The resolved course handle (stored in game/DolphinRuntimeState.c, 0x3C0
+ * bytes). Holds the currently selected course's resolved gameplay, scenery
+ * and fog parameters - filled by GAME_STATE_WORLD_HUB's init
+ * (WorldHubStateInit) and read throughout gameplay by every level-state
+ * family (Champion Mode's DrawChampionSceneFrame/LoadStateScene, Attract
+ * Mode, Stroke Play, the Results screen, and the aim/turn dispatch-table
+ * handlers (UpdateChampionSwingPhase and 10 siblings), which forward its
+ * `courseEventId` field), not just the course-select carousel.
  *
  * Field-by-field:
- *  - field50: an `s16` gated `>= 0` and, if so, forwarded verbatim as the
- *    `StartKeroEvent` (StartKeroEvent)'s own `b` (event/
- *    hit-reaction id) argument - see LoadStateScene. Real deeper
- *    identity beyond "an event id, sometimes -1 meaning none" unconfirmed.
- *  - courseCount: per-currently-selected-world course count - the loop
- *    bound EVERY `templates` consumer uses (richly confirmed, the
- *    project's original documented field for this blob).
+ *  - field50: an `s16` gated `>= 0` and, if so, passed as StartKeroEvent's
+ *    `b` (event/hit-reaction id) argument - see LoadStateScene. Beyond "an
+ *    event id, -1 meaning none" its meaning is unknown.
+ *  - courseCount: the selected world's course count - the loop bound every
+ *    `templates` consumer uses.
  *  - slotCount: how many sky dome textures `slotIds` holds (<=5); the sky
  *    dome is shown only if it's nonzero (LoadStateScene, game/Scene.c).
  *  - slotIds: the sky dome's texture ids, one per SetSkyDomeTexture slot
  *    (four quarters, then the top cap).
- *  - hazardSoundSlot: an `s16` id, gated `!= 0`, forwarded verbatim as
- *    `StartKeroEvent`'s own `b` argument at 12 confirmed call sites across
- *    11 files (the aim/turn dispatch cluster, Attract Mode, Stroke Play,
- *    and both course-select hint-menu substeps) - the SAME "event/hit-
- *    reaction id" shape `StartKeroEvent` already documents for
- *    EatFly, ObjectTriggerCheck's own `trigger`-id
- *    argument. Named from DispatchActorMovementState's own doc
- *    comment, which explicitly calls this "the level's hazard sound slot"
- *    (`g_resolvedCourseHandle.0x6A`) and gates a hazard-collision accumulator on it
- *    being set; ANOTHER consumer's own file-local comment independently
- *    guesses "hint seen flag" for the same field, but the shared shape
- *    reused verbatim by 10 gameplay-unrelated call sites (attract mode,
- *    stroke play, the aim/turn cluster) makes the richer, more specific
- *    "hazard sound slot" name from DispatchActorMovementState's own analysis the better
- *    fit project-wide (per the "use the richest confirmed
- *    usage" naming convention).
- *  - field6C: an `s32`, copied verbatim into `scene->0x8` by
- *    LoadStateScene only - pointer/handle-shaped, real identity
- *    unconfirmed.
+ *  - hazardSoundSlot: an `s16` id, gated `!= 0`, passed as StartKeroEvent's
+ *    `b` argument by the aim/turn dispatch handlers, Attract Mode, Stroke
+ *    Play and both course-select hint-menu substeps - the same event/
+ *    hit-reaction id EatFly and ObjectTriggerCheck pass.
+ *    DispatchActorMovementState gates a hazard-collision accumulator on it
+ *    being set.
+ *  - field6C: an `s32`, copied into `scene->0x8` by LoadStateScene only -
+ *    pointer/handle-shaped, meaning unknown.
  *  - lights: the course's lights (a zero type marks an unused slot),
  *    added to the scene enabled by LoadStateScene.
  *  - field148/field14C: 2 raw `f32`s, forwarded as the last 2 arguments to
  *    the `SetSceneViewDepthRange` (game/SceneCamera.c) by
- *    LoadStateScene only - real meaning unconfirmed.
+ *    LoadStateScene only - meaning unknown.
  *  - fogStartZ/fogEndZ/fogColor: a global fog-zone descriptor applied once
  *    per Champion-mode draw frame (DrawChampionSceneFrame) via
  *    SetRenderOption(RENDER_OPTION_FOG_START_Z/FOG_END_Z/FOG_COLOR) -
  *    fogEndZ doubles as the enable gate (fog is only turned on when
  *    `fogEndZ > 0.0f`).
  *  - zones: see CourseZoneRecord above.
- *  - templates: see CourseTemplateEntry above - the project's original
- *    richly-documented per-course spawn-template array, bounded by
- *    `courseCount` (though the storage itself holds up to 24 entries).
+ *  - templates: see CourseTemplateEntry above - the per-course spawn
+ *    templates, bounded by `courseCount` (the storage holds up to 24).
  *
- * pad20/pad38/pad52/pad56/pad64 are genuinely unconfirmed byte ranges - no
- * consuming file anywhere in the project accesses any offset inside them -
- * kept as plain byte padding rather than invented fields/names, per this
- * project's own standing rule: don't
- * guess a name/type for bytes with no confirmed access site.
+ * pad20/pad38/pad52/pad56/pad64 are never read or written.
  *
- * +0x00-0x34 (formerly all of unconfirmed `pad0`): 5 confirmed
- * count/offset/size triples, found via game/ResolveCourseHandle.c (the real
- * per-course/state "resolve the raw DVD blob into this struct, then build
- * derived scene-side tables from it" step, invoked by the already-
- * landed LoadStateScene). Each triple describes one variable-length
- * trailing section of the SAME raw blob this struct's own first 0x3C0
- * bytes are bulk-copied from (self-describing container format, same
- * general idea as game/ParseResourceBlobAndComputeBounds.c's `blob`
- * parameter, which shares several of the exact same helper calls -
- * AppendTextureCacheEntry/AddTexObjCacheEntry - and per-record stride idioms):
+ * +0x00-0x34: five count/offset/size triples, read by
+ * game/ResolveCourseHandle.c (which LoadStateScene calls to resolve the raw
+ * DVD blob into this struct and build the scene's tables from it). Each
+ * triple describes one variable-length trailing section of the same raw
+ * blob this struct's first 0x3C0 bytes are copied from (a self-describing
+ * container, like game/ParseResourceBlobAndComputeBounds.c's `blob`, which
+ * uses the same AppendTextureCacheEntry/AddTexObjCacheEntry helpers):
  *  - poolNodeInitRecord{Count,Offset,Size}: `count` 0x44-byte
  *    PoolNodeInitRecords (game/LoadPoolNodeTree.h), fed to
  *    LoadPoolNodeTree with scene->shapeTable's count as the shape-index
  *    bias to build scene->poolNodeListHead.
  *  - shapeRecord{Count,Offset,Size}: a `u32 offsetTable[count+1]` (16-
  *    byte aligned) followed immediately by `count` variable-length shape
- *    records (per-record real size = offsetTable[i+1]-offsetTable[i]);
+ *    records (per-record size =offsetTable[i+1]-offsetTable[i]);
  *    each record is appended into scene->shapeTable via the
  *    AppendShapeTableEntry, then either zeroed at its own
  *    +0x2A/+0x2C or (if a texBindingCache-derived bias is positive) has that
@@ -142,25 +116,20 @@ typedef Vec CourseZoneRecord;
  *    record) into a result whose own +0x1E count gates adding a
  *    generation-like bias (scene->texObjCache->count) into
  *    every one of that many non-negative signed 16-bit slots in the
- *    result's own +0x20 sub-array (0x28-byte stride, +8 sub-offset) -
- *    the EXACT same idiom game/ParseResourceBlobAndComputeBounds.c's own
- *    pass 2 already documents for an near-identical record shape.
+ *    result's own +0x20 sub-array (0x28-byte stride, +8 sub-offset), as
+ *    game/ParseResourceBlobAndComputeBounds.c's pass 2 does.
  *  - texCacheRecord{Count,Offset,Size}: `count` variable-size records
- *    (each one's own +8 field is its real byte size, +0x20-byte header),
+ *    (each one's own +8 field is its byte size, +0x20-byte header),
  *    each registered via
- *    AddTexObjCacheEntry(scene->texObjCache, record+0x20, record) - the
- *    SAME call shape game/ParseResourceBlobAndComputeBounds.c's own pass
- *    1 uses - result cached at scene->field0x6C.
- *  - eventScriptBlob{Offset,Size}: passed whole (no per-record loop here)
- *    to the still-undecompiled LoadKeroScripts(scene->vm,
- *    blob) - per include/game/KeroVM.h's own doc comment, THIS
- *    is the real actor-event bytecode container format
- *    (`u32 entryCount; u32 offsetTable[entryCount]; u32 codeWordCount;
- *    s16 codes[codeWordCount]; ...`).
- * ambientTrackSlot2/3 (within the old `pad64` range) are 2 more newly-
- * confirmed u16 fields, each gated `!= 0xFFFF` and, if so, ALSO forwarded
- * as `LoadAndPlayAmbientTrackFromDvd`'s own 2nd argument (the same
- * "value reused as both the gate and the argument" idiom used elsewhere).
+ *    AddTexObjCacheEntry(scene->texObjCache, record+0x20, record), as
+ *    game/ParseResourceBlobAndComputeBounds.c's pass 1 does - result
+ *    cached at scene->field0x6C.
+ *  - eventScriptBlob{Offset,Size}: passed whole to
+ *    LoadKeroScripts(scene->vm, blob) - the script container described in
+ *    include/game/KeroVM.h (`u32 entryCount; u32 offsetTable[entryCount];
+ *    u32 codeWordCount; s16 codes[codeWordCount]; ...`).
+ * ambientTrackSlot2/3 are u16 fields, each gated `!= 0xFFFF` and, if so,
+ * passed as LoadAndPlayAmbientTrackFromDvd's 2nd argument.
  */
 typedef struct ResolvedCourseHandle {
     u32 poolNodeInitRecordCount;       /* +0x00 */

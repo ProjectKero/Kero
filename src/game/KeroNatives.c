@@ -122,17 +122,15 @@ extern u8 g_scriptCounter;
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Real first arg (r3) is dead - stores the s32 at `end`-4 (a stack- relative
- * request block field like OpAddBlizzardMonsterLaunch' own trailing-field
- * pattern) into g_useEventTick, truncated to a byte.
+ * Stores stack[-1] into g_useEventTick, truncated to a byte. The fiber is
+ * unused.
  */
 void OpSetUseEventTick(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     g_useEventTick = *(s32 *) (end - 4);
 }
 
-/* The script reads a float result as its bits; retail moves them through
- * memory. */
+/* The script reads a float result as its bits. */
 static inline void SetResultF32(KeroFiber *record, f32 value) {
     record->result = *(s32 *) &value;
 }
@@ -225,8 +223,7 @@ void OpSetAmbientSoundChannelVolume(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Returns 3 if frog stack[-1] (a roster index) is in the save slot's party
- * (partyFrogs holds index + 1), else its frogGrowth stage. Declaring `key`
- * before `raw` gives retail's register assignment.
+ * (partyFrogs holds index + 1), else its frogGrowth stage.
  */
 void OpCheckSoundEngineKeyCache(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -485,8 +482,7 @@ void OpStartScript(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Returns 1 if fiber stack[-1] of this fiber's VM is free (its code is NULL),
- * else 0. The fibers are reached as 0x42C-byte elements counted from one before
- * vm->fibers, so the load folds to retail's offset.
+ * else 0.
  */
 void OpIsScriptDone(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -678,7 +674,7 @@ void OpClearActorFlags(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Moves actor stack[-4] to stack[-3..-1]. Retail re-reads stack[-4] for each store.
+ * Moves actor stack[-4] to stack[-3..-1].
  */
 void OpSetActorPos(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1105,8 +1101,7 @@ void OpGetActorSubtype(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Allocates an animation node (actor type 8) from stack[-3], sets its kind to
- * stack[-2] and easing to stack[-1], and returns it (NULL on failure). Retail
- * re-reads extraData for each store.
+ * stack[-2] and easing to stack[-1], and returns it (NULL on failure).
  */
 void OpAllocAnimationNode(KeroFiber *ctx, void *src) {
     Actor *slot = AllocActor(ACTOR_TYPE_ANIMATION, *(Actor **) ((u8 *) src - 0xC), -1);
@@ -1653,7 +1648,7 @@ void OpInitScrollAnimation(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Sets scroll animation node stack[-3]'s speeds to stack[-2] (u) and stack[-1] (v)
- * and zeroes unk18, unk1C, minU and minV (stored in retail's order).
+ * and zeroes unk18, unk1C, minU and minV.
  */
 void OpSetTextureScroll(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1790,7 +1785,7 @@ void OpInitBonusBubble(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Stores actor stack[-1] in g_scene->field0x2C[stack[-2]] and masks its flags
- * down to 0x20000040. Retail re-reads stack[-1] for the second use.
+ * down to 0x20000040.
  */
 void OpSetSceneCollisionActor(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -1941,8 +1936,7 @@ void OpAddSceneLight(KeroFiber *record, void *stack) {
  * Quantizes the RGB color stack[-3..-1] (alpha 0) and stores it in light
  * description stack[-5]'s unk0C, color and unk08 for bits 1, 2 and 4 of
  * stack[-4]; each store sets the matching bit of flags if the color is nonzero
- * and clears it otherwise. The 16-byte-aligned AlignedVec4 locals reproduce
- * retail's stack-realigning prologue.
+ * and clears it otherwise.
  */
 void OpStoreQuantizedColorByFlag(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -2388,8 +2382,7 @@ void OpFloatDiv(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Returns stack[-1] converted to a float, as its bits. The remaining difference
- * is where the int-to-float bias constant is pooled.
+ * Returns stack[-1] converted to a float, as its bits.
  */
 void OpIntToFloat(KeroFiber *ctx, void *stack) {
     *(f32 *) &ctx->result = *(s32 *) ((u8 *) stack - 4);
@@ -2443,7 +2436,7 @@ void ApplySpawnTemplateToTask(ParticleTask *task, ParticleTemplate *tmpl) {
  *
  * Allocates task stack[-2] of owner stack[-4] into its tasks[stack[-3]]
  * (AllocTask, stride 0x70) and fills it from the ParticleTemplate script
- * resource stack[-1] with ApplySpawnTemplateToTask (inlined in retail), then
+ * resource stack[-1] as ApplySpawnTemplateToTask does, then
  * sets the owner as its bounds.
  */
 void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, void *stack) {
@@ -2890,8 +2883,7 @@ void OpRecordPlayerTurn(KeroFiber *record, void *stack) {
  *
  * Adds `stack[-1]` to the active player's score, clamped to [0, 999999], and
  * returns the new score. A negative amount is dropped while the active item is
- * 0xF (Power-Star). Retail keeps g_levelData + activePlayer * 0xA0 across the
- * clamp, hence the score is reached as playerStates[0] of LevelDataPlus.
+ * 0xF (Power-Star).
  */
 void OpAddToScore(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -3749,11 +3741,6 @@ void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
  * g_levelTransitionParams (exit reason, course, player count and each player's
  * record), sorts the four players by score, highest first, and fills rank with
  * their ids and time with their scores.
- *
- * The two floats are read as words of the resource, at an unsigned word
- * index (7 per player, from word 7): retail gives each its own offset
- * register and an `lfsx` off `src`, where the player fields walk a copy of
- * `src`. Read through `src->players[i]`, they would share the fields' walk.
  */
 void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
@@ -3897,8 +3884,7 @@ void OpFlagsToChain(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Returns the save slot's rivalWins[stack[-1]] (Champion wins against that
- * rival), or 0 without a save slot. Read as halfword stack[-1] + 35 of the slot,
- * which gives retail's addressing.
+ * rival), or 0 without a save slot.
  */
 void OpGetRivalWins(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -4174,8 +4160,6 @@ void OpQueryShot(KeroFiber *record, void *stack) {
         player->cpuAimPoint = ((s32 *) stack)[-1];
         return;
     case 25:
-        /* Retail adds the field's offset into the index register, so the load is
-         * indexed rather than displaced. */
         record->result = *(s32 *) ((u8 *) level + ((s32 *) stack)[-1] * sizeof(PlayerState) +
                                    offsetof(LevelData, playerStates) + offsetof(PlayerState, cpuAimPoint));
         return;
@@ -4282,7 +4266,7 @@ void OpSetSkyDomePosition(KeroFiber *record, void *stack) {
  *
  * ORs stack[-1] into the save slot's unlockMask and returns the new mask,
  * calling SetUnlockFlag(8) for bit 0x10 and SetUnlockFlag(7) for bit 0x20.
- * Returns 0 without a save slot. Retail re-reads stack[-1] for each use.
+ * Returns 0 without a save slot.
  */
 void OpApplyUnlockMask(KeroFiber *ctx, void *endRaw) {
     u8 *end = (u8 *) endRaw;
@@ -4427,13 +4411,7 @@ void OpSpawnActorFromDirectionVector(KeroFiber *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Part of a large cluster (37 instances)
- * sharing an identical shape: forwards 2 stack values to a 2-arg
- * target. Reached only through g_keroNatives (the 508-entry
- * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
- * own disasm, see game/KeroVM.h) to be a pointer into the
- * dispatching KeroFiber's own stack[] array, not an
- * independent pointer.
+ * Calls SetMovementPose(stack[-2], stack[-1]).
  */
 void OpFireActorMovementEvent(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

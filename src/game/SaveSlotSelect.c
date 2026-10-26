@@ -1,7 +1,5 @@
-/* The save slot select screen and its memory card UI: one translation unit
- * from 0x80099F2C to 0x8009DB04 (the confirm popup, the text drawers, the
- * slot picker's phase handlers and its init/update/exit) with its own .data
- * and .sdata2. Unlike the world hub it is generated in source order. */
+/* The save slot select screen and its memory card UI: the confirm popup, the
+ * text drawers, the slot picker's phase handlers and its init/update/exit. */
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <string.h>
@@ -78,8 +76,7 @@ SaveDataBuffer g_saveDataBuffer;
 SaveSlotSelectState *g_saveSlotSelectState;
 
 /* The save picker's fades: in from black (InitSaveSlotSelectState) and out
- * to black (WaitAndFadeSaveSlotSelectTransition). File-scope constants:
- * retail pools them ahead of the unit's strings, in this order. */
+ * to black (WaitAndFadeSaveSlotSelectTransition). */
 const Color4f kSaveSlotSelectFadeInColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
 const Color4f kSaveSlotSelectFadeInColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 const Color4f kSaveSlotSelectFadeOutColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -175,10 +172,7 @@ static TexturedRect kRivalBadgeIcons[18] = {
 /* The scrolling background tile. */
 static TexturedRect kSaveSlotSelectBgTile = {0, 0, 128, 64, 11776, 5376, 15872, 7424};
 
-/* TexturedRect[6]: disasm at 0x8009A08C-0x8009A1D0 loads this table with a
- * clean 0x10-byte stride (0,0x10,0x20,0x30,0x40,0x50) and passes each entry
- * to DrawQuadOffsetXY.
- */
+/* The confirm popup's six row pieces, each drawn with DrawQuadOffsetXY. */
 static TexturedRect kConfirmPopupRowRects[6] = {
     { 0, 0, 64, 48, 0, 0, 4096, 6144 },
     { 64, 0, 136, 48, 4096, 0, 4608, 6144 },
@@ -188,7 +182,6 @@ static TexturedRect kConfirmPopupRowRects[6] = {
     { 136, 0, 160, 48, 10752, 0, 12288, 6144 },
 };
 
-/* DrawSaveSlotBox follows DrawSaveSlotSelectScreen in the binary. */
 static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s32 unused0, BOOL isSelected,
                             SaveSlotData *slot);
 
@@ -214,24 +207,17 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
  * Loads the save-slot-select screen's own small DVD sub-asset group via
  * LoadDvdAssetEntry(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own
  * header word is a sub-asset count, followed by a cumulative byte-offset
- * table (confirmed via disasm: each loop iteration reads TWO consecutive
- * table words as [start,end), 4 bytes apart - not a stride-0xC struct
- * array). For each of the `count` sub-assets, evicts/(re)binds one
+ * table (each sub-asset spans [offsets[i], offsets[i + 1])). For each of the `count` sub-assets, evicts/(re)binds one
  * `ctx->textures[i]` via
  * FlushTextureCacheEntry, pointing it at that sub-asset's own
  * byte range inside the loaded blob. Finally stores the raw loaded-blob
  * pointer into `ctx->dvdAssetList` (+0x50) so ExitSaveSlotSelectState
- * can free it later. Sole caller: InitSaveSlotSelectState below,
- * passed `&g_loadTexCatPath` (a 4-byte .sdata symbol -
- * likely a DVD asset-table id/format-string slot, same role
- * LoadDvdAssetEntry's header documents for its `tableEntry` argument).
+ * can free it later. Sole caller: InitSaveSlotSelectState below, with
+ * `&g_loadTexCatPath`. Same body as SaveScreen.c's
+ * LoadSaveScreenTextureAssets.
  */
-/* Retail calls this out of line. */
 #pragma dont_inline on
 void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
-    /* Same body as SaveScreen.c's LoadSaveScreenTextureAssets. A shared
-     * header helper changes this function's code (the dont_inline pragma
-     * keeps it from inlining), so both copies stay. */
     TextureCatalog *list;
     s32 i;
     s32 size;
@@ -258,20 +244,14 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].init`
  * (include/game/GameState.h) - the real "PLAY WHICH GAME?"/"Delete a saved
- * game" 4-save-slot picker screen's init entry point. Takes NO real
- * arguments, same convention as InitShopState/InitLevelState.
+ * game" 4-save-slot picker screen's init entry point.
  *
- * Allocates+zeroes a CONFIRMED 0x2E39E0-byte block (`g_saveSlotSelectState`, the
- * real symbol this whole file's own SaveSlotSelectState struct describes -
- * this is far larger than the currently-modeled struct fields, most of it
- * almost certainly the trailing per-sub-asset TextureCacheEntry[]
- * run LoadSaveSlotSelectTextureAssets populates plus further decoded-texture scratch space not
- * not named), resets the scene and font atlases, opens a
- * AllocWidgetRecord-allocated UI widget/"record" (real 4-arg `(6, 0xE0, 0x14, 8)`
- * shape, same allocator PlanetSelectState.widget uses) and configures it
- * via SetWidgetRecordCellSize (3-arg `(widget, 0xA, 0x16)`), switches to async DVD-read mode for its
- * own asset load (`SetDvdReadMode(1)`/`SetSyncDvdRead` - see game/
- * DvdReadMode.c's own extern comment for the confirmed polarity), loads the
+ * Allocates the 0x2E39E0-byte SaveSlotSelectState (`g_saveSlotSelectState`)
+ * and zeroes everything before its card file, resets the scene and font
+ * atlases, opens a UI widget (AllocWidgetRecord(6, 0xE0, 0x14, 8), the same
+ * allocator PlanetSelectState.widget uses) and configures it
+ * via SetWidgetRecordCellSize(widget, 0xA, 0x16), switches to async DVD-read
+ * mode for its own asset load (`SetDvdReadMode(1)`/`SetSyncDvdRead`), loads the
  * screen's own small DVD sub-asset group via LoadSaveSlotSelectTextureAssets above, and
  * finally starts a fade from opaque to transparent black on
  * g_screenFadeOverlay before enabling ambient sound channel 3 and
@@ -303,11 +283,6 @@ void InitSaveSlotSelectState(void) {
 
         ctx->widget = (void *) AllocWidgetRecord(6, 0xE0, 0x14, 8);
         if (ctx->widget != NULL) {
-            /* Retail re-reads `ctx->widget` (+0x10) fresh from memory
-             * before EACH of these field writes/the SetWidgetRecordCellSize call,
-             * rather than caching it in one register across the whole
-             * block - kept as repeated `ctx->widget` dereferences (not a
-             * local) to match. */
             ctx->widget->flags &= ~0x2000;
             ctx->widget->flags |= 0x8400;
             {
@@ -542,8 +517,6 @@ s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel) {
         return 0;
     }
 }
-
- /* 0.1f */
 
 /**
  * @note Address: 0x8009D238
@@ -1095,11 +1068,6 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * SaveScreenPhase9) with codes 2/0x11/0xF/3. It is the same lookup
  * UpdateSaveScreenState makes when `messageKind` changes, done directly:
  * it clears `messageKind`/`prevMessageKind` so nothing stays pending.
- * Retail re-reads `state->widget` at each use.
- *
- * The `GetLanguage` call goes straight into the table subscript; storing it
- * in a local first gives an `add+lwz -4` shape instead of retail's
- * `subi+lwzx`.
  */
 void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
     char **messages;
@@ -1735,8 +1703,6 @@ static inline s32 DrawScrollingBackdrop(SaveSlotSelectState *state, s32 x) {
  * with either the play or the delete prompt set, and, when the cursor's
  * slot is in use, a badge for each rival it has beaten (nonzero rivalWins)
  * from the fourth on, eight to a row.
- *
- * NonMatching: register numbering only.
  */
 void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     GXColor gradTop;
@@ -1907,26 +1873,9 @@ void BindTextRenderState(void) {
  * glyph quad about `pivot` rather than the line's own centre (callers
  * pass the text's centre). `unused` is passed by every caller but never
  * read.
- *
- * Retail's frame is DrawText's without its 8-byte `pivot`: `color` at 0x8,
- * a 4-byte slot at 0xc that no instruction touches (DrawText's `width`), the
- * quad at 0x10, the glyph params at 0x20 and the glyphs at 0x2c. MWCC lays
- * locals out in power-of-two size classes, each in reverse declaration
- * order, so `width` is declared before `color` and the params before the
- * quad. It fixes the frame from the code as it stands after register
- * allocation, and only the peephole pass after that deletes dead code: a
- * load of `width` stored straight back keeps its slot until then, and the
- * peephole removes the store (L_S) and then the dead load. That statement
- * is artificial; whatever retail did with `width` is gone. A conversion
- * temporary is freed only at a branch or label, so `x` advances at the end
- * of the loop, past the `scale` test, and both conversions of `advance`
- * share retail's one temporary.
- *
- * The floats come first, as for DrawText: retail's callers evaluate them
- * before the other arguments (the registers are the same in either order).
  */
 void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *text, s32 colorArg) {
-    s32 width; /* DrawText's slot: see the note */
+    s32 width;
     union {
         s32 i;
         u8 b[4];
@@ -1943,7 +1892,7 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
     color.i = colorArg;
 
     count = LayoutText(text, glyphs, &params);
-    /* Artificial: keeps `width`'s slot, as retail's frame has it; no code. */
+    /* Artificial: self-assignment, kept for the stack frame layout. */
     width = *(s32 *) &width;
     if (count <= 0) {
         return;
@@ -2002,14 +1951,6 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
  * used). When `scale` isn't 1.0f, each quad's corners are scaled about the
  * line's center point {centerX, y + measureCellHeight / 2}, so the whole
  * line grows or shrinks in place; the glyphs' UVs are unaffected.
- *
- * Retail has one glyph loop with the `scale` test inside it, which MWCC
- * unswitches into the two loops seen in the disassembly. The color bytes
- * live in s32 locals: as u8 locals MWCC reloads red from the stack after
- * the GX calls instead of keeping all three in saved registers.
- *
- * The floats come first: retail's callers evaluate them before the text
- * and colour (the registers are the same in either order).
  */
 void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
     s32 width;

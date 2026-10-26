@@ -38,49 +38,6 @@ typedef struct WorldHubWorld {
     WorldHubCourseSlot courses[7]; /* 0x12 */
 } WorldHubWorld; /* 0x20 bytes */
 
-/* Real per-frame state for GAME_STATE_WORLD_HUB (3) - the "pick a
- * planet" world-select screen, confirmed via a real screenshot (a rotating
- * 3D "Ribbetopia" planet model with its name/description). Allocated
- * (Z_Malloc(0x230), zeroed) by InitWorldHubState and pointed
- * to by the real global `g_selectScreenState` - the SAME global
- * GAME_STATE_PLANET_SELECT's own PlanetSelectState uses (the 2
- * states are never live at once, so they share one allocation slot).
- *
- * WorldHubState is 0x230 bytes, the EXACT same size as
- * PlanetSelectState, and shares that struct's 0x14 (helpOverlayHandle)
- * and 0x154 (helpOverlayWanted) fields byte-for-byte (confirmed via 3
- * independent call sites each: SetupHelpPopupWidget/ReleasePadTriggerPopupRecord alloc/free gated on
- * these same offsets) - strong evidence both "carousel" menu screens were
- * built from one shared template. Only fields touched by
- * Init/Update/Exit/UpdateCourseSelectSelection are named here; most of
- * the 0x230 bytes remain unconfirmed padding.
- *
- * THE REAL 3D ROTATION MECHANISM (see InitWorldHubState and
- * UpdateCourseSelectSelection for the full writeup): unlike
- * PlanetSelectState's own "carousel" field (highlightPulsePhase, later
- * found to only feed a 2D color-tint blend), this screen's rotation is a
- * REAL Mtx44-based transform - InitWorldHubState calls
- * BuildRotationMatrices's own `RotYToMtx44` (a real Y-axis
- * rotation-matrix builder: Mtx44Identity + SinCosPoly) once per spawned
- * planet actor and copies the resulting 3x3 rotation submatrix into that
- * actor's own render-slot transform fields (+0x44..+0x64 on the shared
- * `g_actorTable[2]` record - the SAME field range PlanetSelectState's
- * own render-slot write touches, confirming this is a real GX/actor
- * transform slot, not 2D UI state). UpdateCourseSelectSelection then
- * RE-BUILDS that same 3x3 submatrix every frame during a world-switch
- * transition by hand (inlined SinCosPoly + paired-single ps_merge/ps_neg,
- * matching RotYToMtx44's exact cos/0/-sin / 0/1/0 / sin/0/cos cell layout),
- * blending the Y-axis angle between 2 entries of `g_worldHubCarouselAngles` via
- * GetHermiteWeight01 - and those angle entries are REAL evenly-spaced
- * carousel positions: `g_worldHubCarouselAngles[0..5]` = {pi, 1.885, 0.6283, -0.6283,
- * -1.885, -pi} radians, i.e. {180, 108, 36, -36, -108, -180} degrees - 5
- * positions exactly 72 degrees apart around a full circle (the +-180
- * degree entries are the same physical spot mod 2*pi). This IS the real
- * rotating carousel: each of up to 5 visible planets sits at its own
- * 72-degree Y-axis rotation slot, and confirming a new world smoothly
- * rotates the shared render slot's transform from its old slot angle to
- * its new one via a real Hermite-eased Mtx44 rotation, not a 2D sprite
- * swap. */
 /* An idle timer for one hub character: after a random wait the character
  * plays an idle animation (UpdateCourseSelectIdle). */
 typedef struct WorldHubIdleTimer {
@@ -90,13 +47,45 @@ typedef struct WorldHubIdleTimer {
     Actor *actor;    /* 0xC */
 } WorldHubIdleTimer;
 
+/* Per-frame state for GAME_STATE_WORLD_HUB (3) - the "pick a planet"
+ * world-select screen (a rotating 3D "Ribbetopia" planet model with its
+ * name/description). Allocated (Z_Malloc(0x230), zeroed) by
+ * InitWorldHubState and pointed to by `g_selectScreenState`, the same
+ * global GAME_STATE_PLANET_SELECT's PlanetSelectState uses (the two
+ * states are never live at once, so they share one allocation).
+ *
+ * WorldHubState is 0x230 bytes, the same size as PlanetSelectState, and
+ * shares that struct's 0x14 (helpOverlayHandle) and 0x154
+ * (helpOverlayWanted) fields: both "carousel" menu screens appear to be
+ * built from one shared template. Only fields touched by
+ * Init/Update/Exit/UpdateCourseSelectSelection are named here.
+ *
+ * The 3D rotation (see InitWorldHubState and UpdateCourseSelectSelection):
+ * unlike PlanetSelectState's highlightPulsePhase, which only feeds a 2D
+ * color-tint blend, this screen rotates with an Mtx44 transform.
+ * InitWorldHubState calls `RotYToMtx44` (a Y-axis rotation-matrix
+ * builder: Mtx44Identity + SinCosPoly) once per spawned planet actor and
+ * copies the resulting 3x3 rotation into that actor's render-slot
+ * transform fields (+0x44..+0x64 of the shared `g_actorTable[2]` record,
+ * the same range PlanetSelectState's render-slot write touches).
+ * UpdateCourseSelectSelection rebuilds that 3x3 every frame during a
+ * world-switch transition (the same cos/0/-sin / 0/1/0 / sin/0/cos layout
+ * as RotYToMtx44), blending the Y-axis angle between two entries of
+ * `g_worldHubCarouselAngles` via GetHermiteWeight01. Those entries are
+ * evenly spaced carousel positions: {pi, 1.885, 0.6283, -0.6283, -1.885,
+ * -pi} radians, i.e. {180, 108, 36, -36, -108, -180} degrees - 5
+ * positions 72 degrees apart around a full circle (the +-180 degree
+ * entries are the same spot). Each of up to 5 visible planets sits at its
+ * own 72-degree slot, and choosing a new world smoothly rotates the shared
+ * render slot's transform from its old slot angle to its new one with a
+ * Hermite-eased rotation, not a 2D sprite swap. */
 typedef struct WorldHubState {
     u8 phase;         /* 0x00: index into UpdateWorldHubState's substep table (0-11); substep 0 can return 11 */
     u8 prevPhase;     /* 0x01: previous phase, latched whenever phase changes */
     u8 phaseStep;     /* 0x02: the step within the phase, reset to 0 on every phase change; UpdateCourseSelectSelection (substep 7) checks this ==0 to run its own one-time phase-entry setup (allocate the cursor widget, look up + store this world's localized name) */
-    u8 pendingTransitionKind; /* 0x03: read by UpdateCourseSelectTransitionOut (substep 4) to pick which real GAME_STATE g_nextGameStateIndex becomes once the shared fade-state struct (g_fadeState) finishes fading out: 0->GAME_STATE_NOW_LOADING, 1->GAME_STATE_SAVE_SLOT_SELECT, 2->GAME_STATE_SAVE_SCREEN, 4->GAME_STATE_FRONT_END, 5->GAME_STATE_BOTTLE_CAP (value 3 is a real no-op: skips the whole dispatch that call). Value 4 is its own explicit `case 4:`, not a generic `default:` catch-all - any value >5 falls out of the switch doing nothing (retail's real compiled binary comparison tree has an explicit `bge <exit>` after the `case 5` test that a true `default:` label could never produce). Only value set within substeps 0-6 is 4, by UpdateCourseSelectHintSubmenu (substep 2)'s own "line 1" choice. External trigger: RequestCourseSelectTransitionOut (address 0x80045D9C) - sets pendingTransitionKind to its own `kind` parameter (0-5, whichever the caller passes) and forces phase to 4/phaseStep to 0, genuinely entering this flow from outside substeps 0-7. Its caller is OpRequestCourseSelectTransitionOut (KeroNatives_80027300, 0x80027378), a g_keroNatives 2-value forwarder, so the real values 0/1/2/5 actually get passed in practice remain unconfirmed (depends on that opcode's own stack at runtime). */
+    u8 pendingTransitionKind; /* 0x03: read by UpdateCourseSelectTransitionOut (substep 4) to pick the GAME_STATE g_nextGameStateIndex becomes once the shared fade-state struct (g_fadeState) finishes fading out: 0->GAME_STATE_NOW_LOADING, 1->GAME_STATE_SAVE_SLOT_SELECT, 2->GAME_STATE_SAVE_SCREEN, 4->GAME_STATE_FRONT_END, 5->GAME_STATE_BOTTLE_CAP; 3 and any value above 5 do nothing. Within substeps 0-6 the only value set is 4, by UpdateCourseSelectHintSubmenu (substep 2)'s "line 1" choice. RequestCourseSelectTransitionOut sets it to its `kind` parameter (0-5) and forces phase to 4/phaseStep to 0, entering this flow from outside substeps 0-7; it is called by the script native OpRequestCourseSelectTransitionOut with a value from the script stack. */
     u8 pad04[8 - 4];  /* 0x04: unconfirmed */
-    f32 pulsePhase;   /* 0x08: advances by elapsedFrames*kWorldHubTickSeconds each Update call and wraps at kWorldHubPulsePeriod - same accumulator shape as PlanetSelectState's own (ruled-out) highlightPulsePhase. ALSO independently written/read by UpdateCourseSelectPlanetTilt (substep 5/6) as a local 0..0.5f flash/glow timer while state->phase==5 - real intentional dual-purpose field reuse or a coincidental offset collision, not chased further. */
+    f32 pulsePhase;   /* 0x08: advances by elapsedFrames*kWorldHubTickSeconds each Update call and wraps at kWorldHubPulsePeriod - same accumulator shape as PlanetSelectState's highlightPulsePhase. UpdateCourseSelectPlanetTilt (substep 5/6) also uses it as a 0..0.5f flash/glow timer while state->phase==5. */
     WidgetRecord *cursorWidget; /* 0x0C: an AllocWidgetRecord-allocated list/cursor widget handle, opened by UpdateCourseSelectSelection's phase-entry setup, closed via SetWidgetRecordCellSize/CloseWidgetRecord/ClearWidgetRecordText */
     PadTriggerPopupRecord *activePopupWidget; /* 0x10: the popup the current phase is polling (GetPadTriggerPopupResult), then releases: the hint menus' SetupHelpPopupWidget boxes and the pause menu's CONTINUE/QUIT and Yes/No popups. Distinct from cursorWidget and helpOverlayHandle. */
     u32 helpOverlayHandle; /* 0x14: SAME offset/role as PlanetSelectState's own field - an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when helpOverlayWanted becomes 0 */
@@ -108,7 +97,7 @@ typedef struct WorldHubState {
     s32 overrideTextureId; /* 0x48: when not -1, the texture binding render slot 3's first primitive draws with (SetupWorldHubScene); starts at -1 */
     s32 field0x4C; /* 0x4C: render slot 4's first-primitive texture binding (SetupWorldHubScene); substep 5/6 (UpdateCourseSelectPlanetTilt) fades it in, and a negative value skips that. */
     Vec spinRate; /* 0x50: per-axis spin of render slot 2's model, radians per second, randomized by SetupWorldHubScene and applied by DrawWorldHubScene while phase < 5 */
-    f32 orientationBlend; /* 0x5C: substep 5/6's own (UpdateCourseSelectPlanetTilt) 0..1.0f progress accumulator driving a Hermite-eased QuatSlerp planet-tilt animation - see that file's own writeup. Distinct field from worldTransitionBlend (+0xA0) despite the similar role/shape. */
+    f32 orientationBlend; /* 0x5C: substep 5/6's own (UpdateCourseSelectPlanetTilt) 0..1.0f progress accumulator driving a Hermite-eased QuatSlerp planet-tilt animation. Distinct field from worldTransitionBlend (+0xA0) despite the similar role/shape. */
     Quaternion cameraFrom; /* 0x60: the camera basis when the planet tilt starts (UpdateCourseSelectPlanetTilt) */
     Quaternion cameraTo;   /* 0x70: the camera basis the tilt turns to */
     Quaternion planetFrom; /* 0x80: render slot 2's planet basis when the tilt starts */
@@ -140,11 +129,11 @@ typedef struct WorldHubState {
     WorldHubIdleTimer posed;  /* 0x1E0: models[2], varied with random idle poses
                                * (SetActorPose 6-9); the planet tilt poses it 10/11
                                * and toggles its flag 0x40 */
-    u8 digitGlyphIndices[8]; /* 0x1F0: per-slot glyph/sub-rect selector (0 = no glyph drawn) consumed by Update's own phase-8 draw loop - draws up to 8 glyphs from a shared texture, each a 16-byte-stride DrawQuadOffsetX variant of the same base rect, 42px apart; real semantic meaning (a digit string? a hole-count readout?) unconfirmed */
+    u8 digitGlyphIndices[8]; /* 0x1F0: per-slot glyph/sub-rect selector (0 = no glyph drawn) consumed by Update's own phase-8 draw loop - draws up to 8 glyphs from a shared texture, each a 16-byte-stride DrawQuadOffsetX variant of the same base rect, 42px apart; meaning (a digit string? a hole-count readout?) unknown */
     u8 pad1F8[0x1FC - 0x1F8]; /* 0x1F8: unconfirmed */
     struct {
         void *handle; /* freed via Z_Free if non-NULL, then cleared - Exit's own per-slot teardown loop */
-        u32 unk4;     /* companion word, real meaning unconfirmed - never independently read in Init/Update/Exit */
+        u32 unk4;     /* companion word, meaning unknown; not read by Init/Update/Exit */
     } iconSlots[5];   /* 0x1FC: 5 heap-allocated per-planet-icon handles (stride 8), all freed by Exit's own loop */
     s32 field0x224;   /* 0x224: nonzero gates one of Update's draw-phase branches (BindTexture/MTRandomSmall/DrawTiledScrollBackground block) */
     u8 paused;        /* 0x228: the pause menu is up; UpdateWorldHubPauseMenu runs instead of the phase handlers */

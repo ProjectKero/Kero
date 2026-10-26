@@ -6,7 +6,7 @@
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Real no-op stub, not an unclaimed function.
+ * No-op stub.
  */
 void DrawShapePrimitiveListedFlagged(Actor *node, void *item) {
 }

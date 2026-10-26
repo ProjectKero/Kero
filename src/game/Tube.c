@@ -1,4 +1,4 @@
-/* ACTOR_CODE_TUBE, the Tube (Hypnotron): a frog that lands on or in it travels its length and is dropped off at the end; its tick and ride step, the extra data setter and the builder of its stretches; one retail unit (they share the constants at 0x8029E5E8). */
+/* ACTOR_CODE_TUBE, the Tube (Hypnotron): a frog that lands on or in it travels its length and is dropped off at the end; its tick and ride step, the extra data setter and the builder of its stretches. */
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
@@ -105,11 +105,8 @@ void BuildShapePathExtraData(Actor *actor) {
  * @note Match: 100%
  *
  * Stores the path's radius, speed and pull (PathExtraData, built just before
- * by BuildShapePathExtraData). Confirmed caller is
- * OpConfigureActorFromCtx (ConfigureRenderSlotFromCtx),
- * forwarding 3 floats read from immediately before its own `ctx`
- * argument. `extraData` is re-read fresh for each store (not cached into a local)
- * - matches retail's own re-fetch shape, load-bearing for the match.
+ * by BuildShapePathExtraData). Called from OpConfigureActorFromCtx
+ * (ConfigureRenderSlotFromCtx) with three script floats.
  */
 void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
     ((PathExtraData *) actor->extraData)->radius = x;
@@ -133,11 +130,6 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
  * stretches, each axis moving a quarter of the way to its new direction per
  * step) when that is more than a few degrees off. The velocity is kept in the
  * player's extra data, and the sliding sound stops with the ride.
- *
- * The gather loop steps `k` in the loop header after `i`, which gives
- * retail's increment order.
- *
- * NonMatching: register numbering only.
  */
 void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     s32 index = path->index;

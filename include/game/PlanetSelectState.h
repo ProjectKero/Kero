@@ -10,14 +10,9 @@
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
 
-/* Real per-index highlight-crossfade record for
- * PlanetSelectPickPhase's own selection list - CONFIRMED size 0x20
- * bytes/entry (retail indexes `(u8 *) state + index*0x20`, then reads
- * the SAME +0xB0 field every time (now slots[i].highlight, the slot record starting at 0xA8) - i.e. this is really `&state->slots[0] +
- * index*sizeof(PlanetSelectSlot)`, not raw pointer arithmetic on state
- * itself) and CONFIRMED leading f32 field (the only field either of this
- * pass's 2 landed functions touch); the remaining 0x1C bytes of each entry
- * are unconfirmed and not read or written. */
+/* One entry (0x20 bytes) of PlanetSelectPickPhase's selection list: the
+ * slot's planet spin and its highlight crossfade. The rest of each entry is
+ * unconfirmed. */
 typedef struct PlanetSelectSlot {
     f32 spinAngle; /* 0x00: Y rotation of the slot's planet model, radians */
     f32 spinSpeed; /* 0x04: radians per second */
@@ -28,20 +23,20 @@ typedef struct PlanetSelectSlot {
     u8 pad0C[0x20 - 0xC]; /* 0x0C: unconfirmed */
 } PlanetSelectSlot;
 
-/* Real per-frame state for GAME_STATE_PLANET_SELECT (14) - see
- * include/game/GameState.h's own enum comment for the full 13->14->19->20
- * VS-mode chain evidence. Allocated (Z_Malloc(0x230), zeroed) by
+/* Per-frame state for GAME_STATE_PLANET_SELECT (14) - see the
+ * GameStateIndex enum in include/game/GameState.h for the 13->14->19->20
+ * VS-mode chain. Allocated (Z_Malloc(0x230), zeroed) by
  * InitPlanetSelectState and pointed to by `g_selectScreenState`
  * (include/game/SelectScreenState.h).
- * Only fields touched by Init/Update/Exit are named here; most of the
- * 0x230 bytes remain unconfirmed padding. */
+ * Only fields touched by Init/Update/Exit are named here; the rest of the
+ * 0x230 bytes are unknown. */
 typedef struct PlanetSelectState {
-    u8 phase;      /* 0x00: dispatch index into the real 2-entry phase-handler table g_planetSelectPhaseHandlers (PlanetSelectPickPhase = phase 0, the main selection screen; PlanetSelectConfirmPhase = phase 1, the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_NOW_LOADING" completion gate - see their own comments) */
+    u8 phase;      /* 0x00: dispatch index into the 2-entry phase-handler table g_planetSelectPhaseHandlers (PlanetSelectPickPhase = phase 0, the main selection screen; PlanetSelectConfirmPhase = phase 1, the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_NOW_LOADING" completion gate - see their own comments) */
     u8 prevPhase;  /* 0x01: previous phase, latched whenever phase changes */
     u8 unk2;       /* 0x02: "first tick since a phase change" flag, cleared alongside phase/prevPhase on a phase change - each phase handler uses it to gate its own once-per-phase-entry setup (PlanetSelectPickPhase: allocate+configure the name/portrait widget; PlanetSelectConfirmPhase: kick off the shared ScreenFadeOverlay non-visual completion timer) */
     u8 pad3[8 - 3]; /* 0x03: unconfirmed */
     f32 highlightPulsePhase; /* 0x08: advances by elapsedFrames/30 each Update call (real elapsed seconds, NOT a per-catch-up-tick value), wraps at 12*pi (~37.699, 37.69911f), and feeds a periodic blend (via SinPoly) into a pulsing red-tinted TEV color applied to a single BindTexture'd 2D quad - a highlight-glow pulse on the 2D tab quads. The planet carousel itself is turned by RotateWorldCarousel, not by this field. */
-    WidgetRecord *widget; /* 0x0C: an AllocWidgetRecord-allocated UI widget/panel (same generic "panel" object DrawableQuadSetters.c/game/CreateResultsWidget.c configure via the same +0x1C/+0x1D/+0x20/+0x38 fields), used by PlanetSelectPickPhase to show the selected planet's name and description (via SetWidgetRecordText). Allocated on phase 0's own first tick (state->unk2==0), freed (CloseWidgetRecord) and NULLed the moment a pick is confirmed. */
+    WidgetRecord *widget; /* 0x0C: an AllocWidgetRecord-allocated UI widget/panel, used by PlanetSelectPickPhase to show the selected planet's name and description (via SetWidgetRecordText). Allocated on phase 0's own first tick (state->unk2==0), freed (CloseWidgetRecord) and NULLed the moment a pick is confirmed. */
     u8 pad10[0x14 - 0x10]; /* 0x10: unconfirmed */
     u32 helpOverlayHandle; /* 0x14: an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when state->unk154 becomes 0 */
     u8 pad18[0x38 - 0x18]; /* 0x18: unconfirmed */
@@ -49,9 +44,9 @@ typedef struct PlanetSelectState {
     u8 pad48[0xA0 - 0x48]; /* 0x48: unconfirmed */
     f32 transitionBlend; /* 0xA0: PlanetSelectPickPhase's own cursor-move easing scalar - 0.0 when idle (selectedIndex == targetIndex), eases by +=/-= dt toward +-1.0 while a move is in progress, snaps back to 0.0 and commits the move (selectedIndex = targetIndex) the tick it reaches/passes +-1.0. */
     s8 targetIndex; /* 0xA4: the index the cursor is easing toward via transitionBlend; equals selectedIndex whenever idle. */
-    s8 selectedIndex; /* 0xA5: the committed selection index, 0-4 (wraps both directions over exactly 5 entries - see PlanetSelectPickPhase's own comment). Also reused directly as this pick's "course group" (group*4+8..+11) once confirmed - the SAME 5-group course layout ResultsStateExit's own comment already documents from the opposite (reward-time) side. */
+    s8 selectedIndex; /* 0xA5: the committed selection index, 0-4 (wraps both directions over exactly 5 entries - see PlanetSelectPickPhase's own comment). Also used directly as this pick's "course group" (group*4+8..+11) once a pick is made - the same 5-group course layout ResultsStateExit uses when handing out rewards. */
     u8 pad_A6[0xA8 - 0xA6]; /* 0xA6: unconfirmed */
-    PlanetSelectSlot slots[5]; /* 0xA8..0x148: per-index highlight-crossfade records, see PlanetSelectSlot's own comment. Ends at 0x148 - does NOT reach/overlap unk154 below (a separate, independently-confirmed field at 0x154). */
+    PlanetSelectSlot slots[5]; /* 0xA8..0x148: per-index highlight-crossfade records, see PlanetSelectSlot. */
     u8 pad148[0x154 - 0x148]; /* 0x148: unconfirmed gap before unk154 */
     s32 unk154;   /* 0x154: nonzero -> ensure helpOverlayHandle is allocated; zero -> ensure it's freed. Reset to 0 on a phase change */
     u8 pad158[0x16C - 0x158]; /* 0x158: unconfirmed */
@@ -59,7 +54,7 @@ typedef struct PlanetSelectState {
     TextureCacheEntry texCacheEntry178; /* 0x178: the confirm-panel texture, also the help popup's resourceSlot */
     u8 pad184[0x1A8 - 0x184]; /* 0x184: unconfirmed */
     void *dvdAssetEntry; /* 0x1A8: LoadDvdAssetEntry's own returned decompressed-asset pointer, cached for later use/teardown */
-    u8 pad1AC[0x230 - 0x1AC]; /* 0x1AC: unconfirmed - real struct is confirmed 0x230 bytes total via InitPlanetSelectState's own Z_Malloc(0x230) call */
+    u8 pad1AC[0x230 - 0x1AC]; /* 0x1AC: unconfirmed */
 } PlanetSelectState;
 
 #endif

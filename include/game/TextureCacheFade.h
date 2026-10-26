@@ -5,13 +5,9 @@
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 
-/* Real 4-arg ABI signature, confirmed via ground-truth disasm at 11
- * independent real call sites (game/Font.c's FlushTextRingSegment1/2
- * plus 9 more in PlanetSelectState and siblings) - every one
- * sets up r3(entry)/r4(srcPtr)/r5(size)/r6(flags). `size` (r5) is a
- * real, always-passed value that this function's OWN body
- * (FlushTextureCacheEntry) never reads - a genuine
- * wider-caller/narrower-callee dead argument, not a nonexistent one. */
+/* Called from game/Font.c's FlushTextRingSegment1/2 and from
+ * PlanetSelectState and its siblings. Every caller passes `size`, but it is
+ * never read. */
 void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
 
 /* Points `entry` at the image data `image`, loads and binds it (`bind`,

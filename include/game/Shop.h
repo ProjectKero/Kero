@@ -6,33 +6,21 @@
 
 void UpdateShopState(s32 elapsedFrames);
 
-/* The signature confirmed from its own body (ShopMenuGrid) AND
- * independently from its one real caller, UpdateShopState
- * (ShopStateUpdate): `UpdateShopMenuGrid(g_shopState, arg)`,
- * where `arg` is UpdateShopState's own incoming parameter forwarded
- * unchanged (per-active-controller count). */
+/* Called only by UpdateShopState as `UpdateShopMenuGrid(g_shopState, arg)`,
+ * where `arg` is UpdateShopState's own parameter forwarded unchanged. */
 void UpdateShopMenuGrid(struct ShopState *state, s32 catchUpFrames);
 
 /*
  * The Shop screen's (game state 5) second per-frame draw helper, called
- * from UpdateShopState (ShopStateUpdate) as `DrawShopGlowPanelsAndReadouts(ctx)`
- * where `ctx` is the SAME shop state block (g_shopState) that function
- * and ShopMenuGrid's UpdateShopMenuGrid both already use - see
- * DrawShopGlowPanelsAndReadouts's own top comment for the full structural writeup
- * (background pattern + 2 highlight-glow panels + 2 numeric HUD
- * readouts). Left as `DrawShopGlowPanelsAndReadouts` rather than a real name: the function
- * bundles several distinct-looking UI pieces and no single confident name
- * covers all of them - see that file's own comment for what IS confirmed
- * of each piece.
+ * from UpdateShopState with the shop state block (g_shopState): draws the
+ * background pattern, 2 highlight-glow panels and 2 numeric HUD readouts
+ * (see the function's own comment).
  */
 void DrawShopGlowPanelsAndReadouts(struct ShopState *ctx);
 
 /* The Shop screen's (game state 5) third per-frame draw helper - called
- * from UpdateShopState (ShopStateUpdate) as
- * `DrawShopGridBadges(ctx)` right after DrawShopGlowPanelsAndReadouts (game/
- * DrawShopGlowPanelsAndReadouts), `ctx` being the same shop state block (g_shopState)
- * used throughout this subsystem. See ShopGridBadgeDraw's own top
- * comment for the full writeup. */
+ * from UpdateShopState right after DrawShopGlowPanelsAndReadouts, with the
+ * same shop state block (g_shopState). See the function's own comment. */
 void DrawShopGridBadges(struct ShopState *ctx);
 
 void ExitShopState(void);

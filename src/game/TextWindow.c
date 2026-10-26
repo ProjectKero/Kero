@@ -47,14 +47,8 @@ TextWindowState *CreateTextWindow(s32 msgSet, s32 language, s32 line1Y, s32 line
  * @note Size: 0x20
  * @note Match: 100%
  *
- * The body has exactly one bl to Z_Free. It passes its own
- * incoming argument straight through with no r3 setup at all (unlike
- * Z_Free's other 8 real call sites, all "Z_Free(ptr); ptr=0;") -
- * genuinely takes a dead pass-through parameter, same class as
- * game/AmbientSoundChannel.c's SetAmbientSoundChannelVolume and
- * GameBoot's FlushTextRingSegment1/2 elsewhere. Real
- * caller not yet found (likely referenced by address via a function-pointer
- * table, no direct `bl` site in the whole DOL).
+ * Frees the text window `ptr` with Z_Free. It has no direct caller; it is
+ * probably reached through a function-pointer table.
  */
 void DestroyTextWindow(void *ptr) {
     Z_Free(ptr);
@@ -71,16 +65,14 @@ void SetTextWindowBuffer(TextWindowState *window, s32 fontId) {
     window->atlas = SetFontAtlas(fontId);
 }
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 RingBuffer *g_textStringData;
 RingBuffer *g_fontAtlasData;
 
-/* Real DVD-asset handles: real address+size confirmed via disasm (see this
- * file's own top comment below). */
+/* A compressed text asset embedded in the DOL (see InitTextStringData
+ * below). */
 extern u8 g_textStringBlob[];
 
-/* Real storage: game/DolphinRuntimeState.c (not exposed via a header - same
- * local-extern convention game/Font.c itself already uses for these). */
+/* Defined in game/DolphinRuntimeState.c. */
 extern FontAtlasContext g_fontAtlas1;
 extern FontAtlasContext g_fontAtlas0;
 
@@ -188,8 +180,7 @@ GlyphTableEntry g_fontGlyphTable1[0xC0] = {
 
 /* The subtitle scripts (see g_subtitleScripts in game/TextWindow.h). Each
  * script is a run of entries: a start and end frame (two u16s), the
- * subtitle's lines, and a NULL. Short lines (up to seven characters) are
- * pooled in .sdata2, the rest in .rodata. */
+ * subtitle's lines, and a NULL. */
 struct {
     u8 b1[4];
     void* p2;
@@ -7768,22 +7759,21 @@ void DrawTextWindow(TextWindowState *window) {
  * @note Size: 0xF8
  * @note Match: 100%
  *
- * The real boot-time initializer for 2 compressed font/text-atlas
- * assets embedded directly in the DOL's .data/.rodata:
+ * The boot-time initializer for 2 compressed font/text-atlas assets
+ * embedded directly in the DOL:
  *
  *   - g_textStringBlob, size 34988 (g_textStringBlobSize) - decompresses into
- *     g_fontAtlas0's and g_fontAtlas1's real glyph pixel data.
+ *     g_fontAtlas0's and g_fontAtlas1's glyph pixel data.
  *   - g_textStringIndexBlob, size 9656 (g_textStringIndexBlobSize) - decompresses into
  *     whatever game/Font.c's FlushTextRingSegment1/2 stream out via
  *     g_textStringData (a separate RingBuffer* consumer this function
  *     fills in).
  *
  * Both blobs start with the same "LZ" + little-endian decompressed
- * size + zlib stream header as other embedded DVD assets in this
- * project (see game/LoadDvdAssetEntry.c / game/InflateBuffer.c) -
- * DecompressLzBuffer is the real decompressor: it takes a handle+size,
- * decompresses into a freshly-allocated buffer, and writes the real
- * decompressed size to *out (the "old handle" here is static DOL
+ * size + zlib stream header as the DVD assets (see
+ * game/LoadDvdAssetEntry.c / game/InflateBuffer.c) -
+ * DecompressLzBuffer takes a handle+size, decompresses into a
+ * freshly-allocated buffer, and writes the decompressed size to *out (the "old handle" here is static DOL
  * storage, never freed).
  *
  * The decompressed buffer itself starts with a small RingBuffer-shaped

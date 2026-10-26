@@ -28,19 +28,11 @@ static inline void FadeOutAmbientChannel(AmbientSoundChannelState *state) {
  * @note Size: 0xF4
  * @note Match: 100%
  *
- * Called once per frame from MainLoop. Drives the SAME single persistent
- * ambient-channel crossfade state machine as the standalone
- * game/AmbientSoundChannel.c:UpdateAmbientSoundChannel (identical acquire ->
- * fade-out -> release -> re-acquire logic against the same
- * g_ambientSoundChannelState[0] state) - retail keeps this as a separate,
- * textually-duplicated copy rather than sharing one function, and
- * additionally kicks off UpdateMusicStreamState every frame right after. This
- * resolves UpdateAmbientSoundChannel's own open question ("likely also driven
- * per-frame through a callback table elsewhere, not yet found") - this
- * function is that per-frame driver, just a separate compiled copy, not a
- * call to it. `elapsed` (the frame's VI-retrace tick count) is a genuine dead
- * argument: MainLoop's call site passes it, but this function's body never
- * reads it.
+ * Called once per frame from MainLoop. Runs the same ambient-channel
+ * crossfade state machine as UpdateAmbientSoundChannel (acquire -> fade-out
+ * -> release -> re-acquire on g_ambientSoundChannelState[0]) as its own
+ * copy, then updates the music stream (UpdateMusicStreamState). `elapsed`
+ * (the frame's VI-retrace tick count) is unused.
  */
 void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
     AmbientSoundChannelState *state = &g_ambientSoundChannelState[0];
@@ -75,24 +67,23 @@ void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Target of ForwardTwoValues35's OpSetMusicStreamVolumeRamp -
- * forwards both incoming argSlot values unchanged into
- * SetMusicStreamVolumeRamp (targetVolume, durationMs).
+ * Called by the script native OpSetMusicStreamVolumeRamp; forwards both
+ * values unchanged to SetMusicStreamVolumeRamp.
  */
 void FadeMusicStreamVolume(s32 targetVolume, s32 durationMs) {
     SetMusicStreamVolumeRamp(targetVolume, durationMs);
 }
 
+/* An 8-entry array (see include/game/AmbientSoundChannelState.h). This
+ * file only uses slot [0]'s `phase`/`activeChannelPlus1`/
+ * `requestedChannelPlus1`: which physical channel the ambient bus is
+ * driving. Slot [0]'s `loadedTrackId` belongs to the array-indexed
+ * functions in game/AmbientSoundChannel_2.c. */
 AmbientSoundChannelState g_ambientSoundChannelState[8];
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in
- * reverse order. */
 void *g_songBankBuffer;
+/* Countdown (ticks) of the fade-out before ReleaseSoundChannel runs. */
 u8 g_ambientSoundFadeTimer;
-
-/* 16 consecutive 8-byte metadata records read alongside songs.pack's own
- * offset table (1 per song) - real per-field meaning not confirmed, see
- * game/SongBank.h's own top comment. */
 
 /**
  * @note Address: 0x800CBB88
@@ -129,9 +120,7 @@ void LoadSongBank(void) {
  * @note Match: 100%
  *
  * Setter: called with 0 by nearly every game state's exit handler to stop
- * this state's ambient channel request; the first parameter is dead in the
- * real function (loaded into r3 but never read) - kept only so callers
- * built against the old placeholder signature still link.
+ * this state's ambient channel request. The first parameter is unused.
  */
 void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
     g_ambientSoundChannelState[0].requestedChannelPlus1 = channelPlusOne;
@@ -149,26 +138,13 @@ void SetAmbientSoundChannelVolume(s32 unused, s32 volume, s32 fadeMs) {
     SetSoundChannelVolume(g_ambientSoundChannelState[0].activeChannelPlus1 - 1, volume, fadeMs);
 }
 
-/* g_ambientSoundChannelState is an 8-entry array (see
- * include/game/AmbientSoundChannelState.h). Every function in this file only
- * touches fixed offsets 0/1/2 of slot [0]: its `phase`/`activeChannelPlus1`/
- * `requestedChannelPlus1` fields are the "which physical channel is the
- * ambient bus currently driving" bookkeeping, independent of (but
- * co-resident with) slot [0]'s `loadedTrackId`, which the array-indexed
- * functions in game/AmbientSoundChannel_2.c use. */
-
-/* Real global (.sbss, 1 byte) - countdown timer (ticks) for the fade-out
- * before ReleaseSoundChannel actually runs. */
-
 /**
  * @note Address: 0x800CBA54
  * @note Size: 0xF0
  * @note Match: 100%
  *
- * One confirmed caller (InitVsSetupState) calls this directly.
- * game/UpdateAmbientSoundChannelAndMusicStream.c (MainLoop's own per-frame
- * driver) is a separate, textually-duplicated copy of this exact same
- * logic - not a caller of this function. Drives a single
+ * Called by InitVsSetupState. UpdateAmbientSoundChannelAndMusicStream
+ * (MainLoop's per-frame driver) has its own copy of this logic. Drives a single
  * persistent "ambient" sound channel through acquire -> (on a channel
  * change) fade-out -> release -> re-acquire, so switching requested
  * channels crossfades instead of cutting off abruptly.

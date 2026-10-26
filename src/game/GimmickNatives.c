@@ -339,8 +339,6 @@ void OpSetTrailBufferPairKindsAndMode(KeroFiber *record, void *stack) {
  *
  * Calls AppendMotionTrailActor with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
- *
- * Not byte-identical: same residual as OpAppendTimedEventLog3.
  */
 void OpAppendMotionTrailActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -624,9 +622,6 @@ void OpInitSpinSwitch(KeroFiber *record, void *stack) {
  * Calls InitSpinSwitchConfig with the actors in slots stack[-7],
  * stack[-6], stack[-4], stack[-3] and stack[-2] and the floats stack[-5]
  * and stack[-1], in stack order.
- *
- * Not byte-identical: retail loads the stack[-5] float between the slot
- * lookups (scheduling).
  */
 void OpInitSpinSwitchConfig(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -754,7 +749,6 @@ void InitTaskFromSpawnTemplate(void *task, EmitterTemplate *tmpl) {
     t->colorBEnd[2] = tmpl->colorBEnd[2];
     t->colorBEnd[3] = tmpl->colorBEnd[3];
 
-    /* through `task`, not `t`: retail keeps a second copy of the pointer */
     for (i = 0; i < t->count; i++) {
         ((ParticleEmitter *) task)->particles[i].age = -1.0f;
     }
@@ -770,9 +764,6 @@ void InitTaskFromSpawnTemplate(void *task, EmitterTemplate *tmpl) {
  * stores it in that actor's particleTasks[stack[-3]], and on success fills
  * it from spawn template resource stack[-1] (InitTaskFromSpawnTemplate) and
  * binds it to the actor.
- *
- * GetKeroResource is called in the argument list; a named local adds a
- * move.
  */
 void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -854,8 +845,6 @@ void OpResetTimedEventPhaseLogs(KeroFiber *record, void *stack) {
  *
  * Calls AppendTimedEventPhase3 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
- *
- * Not byte-identical: same residual as OpAppendTimedEventLog3.
  */
 void OpAppendTimedEventPhase3(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -869,8 +858,6 @@ void OpAppendTimedEventPhase3(KeroFiber *dest, void *stackRaw) {
  *
  * Calls AppendTimedEventPhase0 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
- *
- * Not byte-identical: same residual as OpAppendTimedEventLog3.
  */
 void OpAppendTimedEventPhase0(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -884,8 +871,6 @@ void OpAppendTimedEventPhase0(KeroFiber *dest, void *stackRaw) {
  *
  * Calls AppendTimedEventPhase1 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
- *
- * Not byte-identical: same residual as OpAppendTimedEventLog3.
  */
 void OpAppendTimedEventPhase1(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -899,8 +884,6 @@ void OpAppendTimedEventPhase1(KeroFiber *dest, void *stackRaw) {
  *
  * Calls AppendTimedEventPhase2 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
- *
- * Not byte-identical: same residual as OpAppendTimedEventLog3.
  */
 void OpAppendTimedEventPhase2(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -953,9 +936,6 @@ void OpAppendTimedEventPhaseLogEntry(KeroFiber *dest, void *stackRaw) {
  *
  * Returns InitClod for the actor in slot stack[-10] with the points
  * (stack[-9..-7]), (stack[-6..-4]) and (stack[-3..-1]).
- *
- * The Vec locals are declared v1, v3, v2 and filled v3 first to match
- * retail's frame layout.
  */
 void OpInitClod(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1020,8 +1000,6 @@ void OpResetTimedEventLogSet(KeroFiber *record, void *stack) {
  *
  * Calls AppendTimedEventLog0 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
- *
- * Not byte-identical: same residual as OpAppendTimedEventLog3.
  */
 void OpAppendTimedEventLog0(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1035,8 +1013,6 @@ void OpAppendTimedEventLog0(KeroFiber *dest, void *stackRaw) {
  *
  * Calls AppendTimedEventLog1 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
- *
- * Not byte-identical: same residual as OpAppendTimedEventLog3.
  */
 void OpAppendTimedEventLog1(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1050,8 +1026,6 @@ void OpAppendTimedEventLog1(KeroFiber *dest, void *stackRaw) {
  *
  * Calls AppendTimedEventLog2 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
- *
- * Not byte-identical: same residual as OpAppendTimedEventLog3.
  */
 void OpAppendTimedEventLog2(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1065,9 +1039,6 @@ void OpAppendTimedEventLog2(KeroFiber *dest, void *stackRaw) {
  *
  * Calls AppendTimedEventLog3 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
- *
- * Not byte-identical: the int-to-float constant is this file's own pooled
- * double rather than retail's, and two loads are scheduled later.
  */
 void OpAppendTimedEventLog3(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1156,9 +1127,7 @@ void OpAppendTimedEventLogEntry(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Sets up the bubble tower (InitBubbleTower) from the actors in slots
- * stack[-17..-1], passing slot stack[-15] before slot stack[-16]. Only the
- * first slot goes through ActorInSlot; with the helper on every slot the
- * loads schedule differently from retail.
+ * stack[-17..-1], passing slot stack[-15] before slot stack[-16].
  */
 void OpInitBubbleTower(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -1178,8 +1147,6 @@ void OpInitBubbleTower(KeroFiber *record, void *stack) {
  *
  * Calls SetBubbleTowerParams with the floats stack[-5..-1], converting
  * stack[-5] and stack[-3] from degrees to radians.
- *
- * Not byte-identical: retail loads both constants up front (scheduling).
  */
 void OpSetBubbleTowerParams(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -1394,8 +1361,6 @@ void OpSetCurrentBonusBubble(KeroFiber *record, void *stack) {
  * stack[0] is the argument count. With 1, sets the current bonus bubble's
  * points to stack[-1]; with 2, arms the current bonus bubble with the
  * stack[-2] actor and stack[-1] (ArmCurrentBonusBubble).
- *
- * Written as if/else-if, not switch, to keep retail's compare order.
  */
 void OpSetCurrentBonusBubblePoints(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -1516,8 +1481,6 @@ void OpResetTimedEventLog(KeroFiber *record, void *stack) {
  *
  * Calls AddBlackHoleIdleFramePair with the actors in slots stack[-3] and
  * stack[-2] and stack[-1] frames in seconds (1/30 s).
- *
- * Not byte-identical: same residual as OpAppendPairedTimedEvent1.
  */
 void OpAddBlackHoleIdleFramePair(KeroFiber *record, void *stack) {
 
@@ -1533,9 +1496,6 @@ void OpAddBlackHoleIdleFramePair(KeroFiber *record, void *stack) {
  *
  * Calls AppendPairedTimedEvent1 with the actors in slots stack[-3] and
  * stack[-2] and stack[-1] frames in seconds (1/30 s).
- *
- * Not byte-identical: retail loads the 1/30 constant before the slot
- * lookups (scheduling).
  */
 void OpAppendPairedTimedEvent1(KeroFiber *record, void *stack) {
 
@@ -1695,9 +1655,6 @@ void OpSpawnGimmickModels(KeroFiber *record, void *stack) {
  * stack[-2] as a mystery space without a decal (InitMysterySpaceNoDecal);
  * with 3, sets up the actor in slot stack[-3] linked to the one in slot
  * stack[-2] (InitMysterySpace). Both get the float stack[-1].
- *
- * stack[0] is read at each compare rather than cached, to match retail's
- * register allocation.
  */
 void OpInitMysterySpace(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1963,10 +1920,6 @@ void OpInstallParticleSizeEase(KeroFiber *dest, void *stackRaw) {
  * stack[-5] actor's rot axes (AxisAngleToMtx44), read even when that actor
  * is NULL; for one task, it uses RotXToMtx44/RotYToMtx44/RotZToMtx44. Does
  * nothing for a NULL stack[-6].
- *
- * Each path is duplicated on stack[-5] as in retail; `mtx` is an
- * AlignedMtx44 to reproduce retail's realigned stack frame. `task` is one
- * function-scope local shared by every path, which gives retail's registers.
  */
 void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -2342,10 +2295,6 @@ void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, void *stack) {
  * particleTasks[stack[-4]], and fills it from QuadParticleTemplate resource
  * stack[-2] (rolls in radians): table 2, textured from the stack[-1]
  * actor's shape, kind 0x10.
- *
- * Not byte-identical: retail hoists the `li r0,0x10` for `kind` between the
- * PI_F/180 loads. `k2` is declared in the outer block to match retail's
- * float registers.
  */
 void OpSpawnQuadParticleTask(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -2446,10 +2395,6 @@ void OpSetTaskDrawFlags(KeroFiber *dest, void *stackRaw) {
  * particleTasks[stack[-4]], and fills it from QuadParticleTemplate resource
  * stack[-2] (rolls in radians): animated (table 3, 6 frame rows, delay 2),
  * textured from the stack[-1] actor's shape, kind 0x10.
- *
- * Not byte-identical: retail hoists the `li r0,0x10` for `kind` between the
- * PI_F/180 loads. `k2` is declared in the outer block to match retail's
- * float registers.
  */
 void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -2684,9 +2629,6 @@ void OpInitSquareTarget(KeroFiber *dest, void *stackRaw) {
  *
  * Returns whether the stack[-1] actor is within radius stack[-2] of
  * (stack[-4], 0, stack[-3]) in the stack[-5] node's local space.
- *
- * Not byte-identical: retail loads the 0.0f constant one instruction
- * earlier (scheduling).
  */
 void OpIsInLocalRadius(KeroFiber *record, void *stack) {
     f32 y = 0.0f;
@@ -2708,9 +2650,6 @@ void OpIsInLocalRadius(KeroFiber *record, void *stack) {
  * Returns whether the stack[-1] actor is in the XZ box (min/max X, min/max
  * Z: stack[-5..-2]) around (stack[-7], 0, stack[-6]) in the stack[-8]
  * node's local space.
- *
- * Not byte-identical: retail loads the 0.0f constant before the four floats
- * (scheduling).
  */
 void OpIsInLocalBox(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -2846,9 +2785,6 @@ void OpReleaseActorPoolNode(KeroFiber *unused, void *ctx) {
  *
  * Appends a motion frame to the stack[-4] actor: the stack[-3] actor's
  * shapeIndex as the frame, held stack[-2] seconds, with mode stack[-1].
- *
- * Not byte-identical: retail loads the float argument before the others
- * (scheduling).
  */
 void OpAppendAnimationFrame(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -2966,11 +2902,9 @@ void OpResumeTinyTee(KeroFiber *unused, void *ctx) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Byte-identical shape to OpAddBlizzardMonsterLaunch
- * (OpAddBlizzardMonsterLaunch) at a different target function,
- * including the dead first arg (r3 unused, real data is in r4).
- * Reached only through g_keroNatives, entry 264 (no direct
- * `bl` callers found anywhere else in the project).
+ * Calls AimTinyTeeLaunch with the tiny tee stack[-5] and the floats
+ * stack[-4..-1], like OpAddBlizzardMonsterLaunch. Reached only through
+ * g_keroNatives, entry 264.
  */
 void OpAimTinyTeeLaunch(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
@@ -3081,11 +3015,8 @@ void OpIsSlimyInSecondPose(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x40
  * @note Match: 100%
  *
- * Forwards 8 fields located immediately BEFORE `ctx` (an s32 at -0x20
- * followed by 7 floats spanning -0x1C..-4, i.e. the 0x20 bytes right before
- * this pointer) to SetSlimyLaunchParams (still auto-blob passthrough, not
- * independently landed) - same pattern as OpActivateView. The shape
- * (id + 7 floats) suggests a spawn/transform parameter block.
+ * Calls SetSlimyLaunchParams with stack[-8] and the floats
+ * stack[-7..-1], like OpActivateView.
  */
 void OpSetSlimyLaunchParams(KeroFiber *unused, void *ctx) {
     SetSlimyLaunchParams(*(s32 *) ((u8 *) ctx - 0x20),
@@ -3153,11 +3084,8 @@ void OpResumeBlizzardMonster(KeroFiber *unused, void *ctx) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Real first arg (r3) is dead - unpacks 5 trailing fields from a
- * stack-relative request block ending at `end` (r4; an s32 at -0x14, then 4
- * f32s at -0x10/-0xC/-8/-4) and forwards them to AddBlizzardMonsterLaunch - same shape as
- * OpSetSlimyLaunchParams (OpSetSlimyLaunchParams) and
- * OpAssignResultsPlaceBanners's cluster. AddBlizzardMonsterLaunch not yet identified.
+ * Calls AddBlizzardMonsterLaunch with the actor stack[-5] and the floats
+ * stack[-4..-1].
  */
 void OpAddBlizzardMonsterLaunch(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
@@ -3209,9 +3137,7 @@ void OpSpawnMeshParticleBurstActor(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Real first arg (r3) is dead. Copies `end`-4's own +0x14 u16 field into
- * `end`-8's own +0x14 u16 field (both `end`-4/-8 are direct pointers here,
- * not a further +0x74 chase).
+ * Copies actor stack[-1]'s shapeIndex (+0x14) into actor stack[-2]'s.
  */
 void OpCopyActorShapeIndex(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
@@ -3400,8 +3326,7 @@ void OpResumeMammothEvent(KeroFiber *unused, void *ctx) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Sibling of OpEmpty373 above (retail-contiguous, immediately
- * following it): another real no-op stub.
+ * Does nothing.
  */
 void OpEmpty368(KeroFiber *record, void *stack) {
 }
@@ -3411,8 +3336,7 @@ void OpEmpty368(KeroFiber *record, void *stack) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Sibling of OpEmpty374 above (retail-contiguous, immediately
- * following it): another real no-op stub.
+ * Does nothing.
  */
 void OpEmpty373(KeroFiber *record, void *stack) {
 }
@@ -3422,7 +3346,7 @@ void OpEmpty373(KeroFiber *record, void *stack) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Real no-op stub, not an unclaimed function.
+ * Does nothing.
  */
 void OpEmpty374(KeroFiber *record, void *stack) {
 }
@@ -3469,9 +3393,6 @@ void OpResumeSnake(KeroFiber *unused, void *ctx) {
  *
  * Sets snake stack[-3]'s launchSpeed to stack[-2] and its launchLift to
  * stack[-1] degrees, in radians (SetSnakeLaunch).
- *
- * `0.01745323f * x` gives retail's fmuls operand order; the LR save and
- * the constant load are still scheduled the other way round from retail.
  */
 void OpSetSnakeLaunch(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -4055,10 +3976,6 @@ void OpSpawnActorExtended1(KeroFiber *record, void *stack) {
  * Sets g_scene->activeView to actor stack[-4]'s position plus its
  * horizontal vector (rot[2].z, rot[2].x) rotated by stack[-3] degrees and
  * scaled by stack[-2], raised by stack[-1].
- *
- * rotZ is reused as scratch for the sine term, and the rotated offsets
- * accumulate the position in place (`rotX += pos.x`), which gives
- * retail's register order.
  */
 void OpSetScenePositionFromRotatedOffset(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -4095,16 +4012,6 @@ void OpSetScenePositionFromRotatedOffset(KeroFiber *record, void *stack) {
  * management screen shown by the hub-world companion character
  * "Basket-kun" (English localization: Picwick): sets the 0x1000
  * "transition pending" bit and the next-state index MainLoop reads.
- *
- * This function has ZERO callers anywhere in the retail .text section
- * (confirmed via find_bl_callers/find_address_taken_refs over the whole
- * ~1.3MB .text range) - the real entry point into state 4 is a direct
- * inline store of GAME_STATE_PICWICK into g_nextGameStateIndex inside a
- * large, still-undecompiled function at 0x80063F84 (contains real 2D
- * cursor-grid navigation logic, consistent with browsing the inventory
- * grid), not through this wrapper. This sibling-style
- * "RequestXxxTransition" wrapper may simply be an alternate/unused entry
- * point (its Shop sibling shows the same zero-caller pattern).
  */
 void RequestPicwickTransition(KeroFiber *record, void *stack) {
 
@@ -4118,8 +4025,8 @@ void RequestPicwickTransition(KeroFiber *record, void *stack) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Requests a transition to game state 5. Byte-identical shape to
- * RequestBottleCapTransition (RequestBottleCapTransition).
+ * Requests a transition to game state 5. Like
+ * RequestBottleCapTransition.
  */
 void RequestShopTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -4208,8 +4115,8 @@ void OpCompleteStickWiggle(KeroFiber *unused, void *ctx) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Requests a transition to game state 6. Byte-identical shape to
- * RequestBottleCapTransition (RequestBottleCapTransition).
+ * Requests a transition to game state 6. Like
+ * RequestBottleCapTransition.
  */
 void RequestSoundTestTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -4286,9 +4193,8 @@ void OpGetTimingPressError(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Requests a transition to game state 8. Byte-identical
- * shape to RequestBottleCapTransition
- * (RequestBottleCapTransition).
+ * Requests a transition to game state 8. Like
+ * RequestBottleCapTransition.
  */
 void RequestGashaponTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -4301,7 +4207,7 @@ void RequestGashaponTransition(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Entry 329 of the 508-entry g_keroNatives dispatch table
- * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
+ * (see game/KeroVM.h). `record` unused.
  * If stack[-1] is nonzero, calls PlayStreamTrackAsBgm(stack[-2]); otherwise
  * calls PlayStreamTrackAsSe(stack[-2]).
  */
@@ -4320,25 +4226,9 @@ void OpPlayStreamTrack(KeroFiber *record, void *stack) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Transparent void(void) forwarder to the StopMusicStream
- * (game/LevelExitDebugFlagAndSoundThunks.c), which itself forwards to
- * CancelMusicStream - same "ForwardVoidCallTo<Target>" convention
- * used throughout the code for this shape (see e.g.
- * StopSfxVoice). No direct `bl` caller exists
- * anywhere in .text; confirmed reached only through a data-held function
- * pointer at .data:0x80167180 (part of a large run of void(void)-shaped
- * .text addresses spanning roughly 0x80166C58-0x80167448, itself
- * immediately followed by the confirmed g_stateAssetTable at
- * .data:0x80167448 - see LevelState). That run is NOT one single
- * uniform table: it contains multiple internally-NULL-terminated
- * sub-runs (e.g. a 7-entry group at 0x80166C58-0x80166C74 matching the
- * OpRandom/OpSetEventFlag/
- * OpClearEventFlag (formerly ClearBitFlagInRecordArray1)
- * cluster's own addresses, followed
- * immediately by an unrelated descending 0x8002Axxx/0x8002 9xxx run) -
- * so the real underlying dispatch mechanism for THIS
- * particular table has not been reverse engineered, only the fact that
- * it lives in this data region.
+ * Stops the music stream (StopMusicStream, in
+ * game/LevelExitDebugFlagAndSoundThunks.c, which forwards to
+ * CancelMusicStream). Reached only through g_keroNatives.
  */
 void OpStopMusicStream(KeroFiber *record, void *stack) {
     StopMusicStream();
@@ -4373,11 +4263,8 @@ void OpPreloadMusicTrack(KeroFiber *unused, void *ctx) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Sibling of OpSetCpuAiScript - same (owner, list)
- * event-forwarder shape and g_levelData per-player records, but sets
- * that player record's own +0x94 byte field instead. Reached only
- * through g_keroNatives, entry 333 (no direct `bl` callers
- * found anywhere else in the project).
+ * Sets player stack[-2]'s pendingItem to stack[-1], like
+ * OpSetCpuAiScript. Reached only through g_keroNatives, entry 333.
  */
 void OpSetPlayerPendingItem(KeroFiber *owner, void *stack) {
     s32 index = *(s32 *) ((u8 *) stack - 8);
@@ -4438,10 +4325,6 @@ void OpAddItemToInventory(KeroFiber *record, void *stack) {
  * slot's count of it at 99 minus the matches among itemCounts[0..4]. With
  * no level loaded, or with all five slots full and the player's character
  * 0, adds one to the save slot's count instead (up to 99).
- *
- * The two loops have their own counters, and `state` is declared at the top
- * though only the level branch uses it; otherwise the save slot and the
- * stocked-item index swap registers.
  */
 void OpGivePlayerItem(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -4461,7 +4344,7 @@ void OpGivePlayerItem(KeroFiber *record, void *stack) {
         PlayerState *player = &g_levelData->playerStates[argStack[-2]];
 
         state = g_currentSaveSlot;
-        /* Retail counts matches in itemCounts[0..4], not in stockedItems. */
+        /* Counts matches in itemCounts[0..4], not in stockedItems. */
         for (i = count = 0; i < 5; i++) {
             if (state->itemCounts[i] == itemId) {
                 count++;
@@ -4511,12 +4394,10 @@ void OpSetFrogGrowth3(KeroFiber *record, void *stack) {
  * @note Size: 0x134
  * @note Match: 100%
  *
- * Entry 457 of the 508-entry g_keroNatives dispatch table (.data:0x80166C58,
- * see game/KeroVM.h) - confirmed via retail disasm. `record`/`stack` are
- * dead. Counts the save slot's party frogs, then grows each of its 15 frogs a
- * stage (1 becomes 2, 2 becomes 3) and counts the fully grown ones. Twelve or
- * more unlocks bottle cap 0x2D. The 15-frog loop is unrolled by three by
- * MWCC.
+ * Entry 457 of the 508-entry g_keroNatives dispatch table (see
+ * game/KeroVM.h). `record`/`stack` are unused. Counts the save slot's party
+ * frogs, then grows each of its 15 frogs a stage (1 becomes 2, 2 becomes 3)
+ * and counts the fully grown ones. Twelve or more unlocks bottle cap 0x2D.
  */
 void OpGrowFrogs(KeroFiber *record, void *stack) {
     s32 i;
@@ -4557,8 +4438,8 @@ void OpGrowFrogs(KeroFiber *record, void *stack) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Requests a transition to game state 9. Byte-identical shape to
- * RequestBottleCapTransition (RequestBottleCapTransition).
+ * Requests a transition to game state 9. Like
+ * RequestBottleCapTransition.
  */
 void RequestScorecardTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -4571,7 +4452,7 @@ void RequestScorecardTransition(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Entry 345 of the 508-entry g_keroNatives dispatch table
- * (.data:0x80166C58, see game/KeroVM.h). `record` is dead.
+ * (see game/KeroVM.h). `record` is unused.
  * Calls `SeedPreviewTransitionParams(stack[-1])` then requests a transition to
  * `GAME_STATE_SCORECARD` (9), same idiom as
  * OpRequestEndingTransition.
@@ -4589,8 +4470,8 @@ void OpRequestScorecardTransition(KeroFiber *record, void *stack) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Requests a transition to game state 13. Byte-identical shape to
- * RequestBottleCapTransition (RequestBottleCapTransition).
+ * Requests a transition to game state 13. Like
+ * RequestBottleCapTransition.
  */
 void RequestVsSetupTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -4655,10 +4536,7 @@ void OpStartFollowLimitTimer(KeroFiber *dest, void *stackRaw) {
  *
  * Requests a transition to game state 15 ("bocap" feature) by setting
  * g_nextGameStateIndex and MainLoop's own pending-transition bit
- * (g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING). The flags-OR must be written before
- * the index store (not the "natural" order) to match retail's real
- * register roles - a recurring tie-break across all 6
- * RequestXxxTransition siblings.
+ * (g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING).
  */
 void RequestBottleCapTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -4729,9 +4607,7 @@ void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
  * 0. Copies the save slot's controller layout to both players, clears its
  * courseHole and requests GAME_STATE_NOW_LOADING.
  *
- * For a preset above 10 `flag` is left uninitialized, as in retail.
- * g_pendingStageIndex is stored after both players' ids and pad slots, which
- * is what gives retail's registers through the shared tail.
+ * For a preset above 10 `flag` is left uninitialized.
  */
 void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
     extern u8 g_strokePlaySelected;

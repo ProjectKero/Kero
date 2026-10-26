@@ -34,17 +34,9 @@ typedef struct DrawGlyphParams {
     s16 unkA;
 } DrawGlyphParams;
 
-/* Real font-atlas/text-context descriptor - the real type behind
- * g_activeFontAtlas/g_fontAtlas0/g_fontAtlas1 (game/Font.c). Confirmed
- * size 0x30 (matches both real g_fontAtlas0/g_fontAtlas1 storage globals
- * exactly). Fields confirmed via game/TextLayout.c's own disasm
- * (measureCellWidth/measureCellHeight/glyphTable/atlasCellWidth/unk2A/
- * atlasCellHeight) and game/Font.c's, BindTextRenderState's
- * (textureId, read by both as `(s32)atlas->textureId` for BindTexture).
- * Previously modeled as 3 separate things: a colliding same-named but
- * unrelated `MessageBuffer` struct local to Font.c (only knew
- * textureId), and 2 files' worth of raw offset casts into the same global
- * under 2 different pointer types (`u8*`/`void*`) - consolidated here. */
+/* A font atlas and its text context (0x30 bytes): the type of
+ * g_activeFontAtlas/g_fontAtlas0/g_fontAtlas1 (game/Font.c). Read by
+ * game/TextLayout.c's layout code and by BindTextRenderState. */
 typedef struct FontAtlasContext {
     u16 measureCellWidth;   /* +0x0: copied into DrawGlyphParams.cellWidth as a float, LayoutTextLine's per-string measurement pass; also ResetFontAtlas's own atlasCellWidth-fixed-point-ratio numerator */
     u16 measureCellHeight;  /* +0x2: copied into DrawGlyphParams.cellHeight as a float; also ResetFontAtlas's own atlasCellHeight numerator */
@@ -71,17 +63,12 @@ extern GlyphTableEntry g_fontGlyphTable0[0xC0];
 
 extern GlyphTableEntry g_fontGlyphTable1[0xC0];
 
-/* Real shared "decompressed asset directory" header: word0 unread by every
- * confirmed reader so far, unk4/unk8/unkC are byte offsets (from the start
- * of this same struct) that carve the rest of the decompressed buffer into
- * sub-ranges - confirmed by 2 independent real readers of 2 different
- * decompressed buffers: game/Font.c's FlushTextRingSegment1/2 (which
- * read unk4/unk8 and unk8/unkC as a 2-slot ring) and game/
- * game/TextWindow.c's real initializer (which reads unk4/unk8 and
- * unk8/unkC to carve the g_fontAtlas0/g_fontAtlas1 glyph pixel data out of
- * the same kind of buffer). Named RingBuffer for the first confirmed use;
- * the underlying format is really just this directory-of-offsets shape,
- * not a true circular ring on its own. */
+/* The header of a decompressed asset buffer: unk0 is not read; unk4, unk8
+ * and unkC are byte offsets from the start of this struct that divide the
+ * rest of the buffer into sections. game/Font.c's FlushTextRingSegment1/2
+ * read unk4/unk8 and unk8/unkC as a two-slot ring, and game/TextWindow.c's
+ * initializer uses the same two ranges to find the g_fontAtlas0/
+ * g_fontAtlas1 glyph pixels. Not itself a circular buffer. */
 typedef struct RingBuffer {
     u32 unk0;
     u32 unk4;
@@ -97,15 +84,10 @@ extern RingBuffer *g_textStringData;
 
 /* Localized disc-error message strings: [language][msgType][line], null =
  * no line at that slot. msgType has a 5th slot (a generic fatal-error
- * message) that PollForResetOrDiscError's switch never reaches. Confirmed
- * via real string contents (Japanese/English/Spanish/French/German/
- * Italian) extracted directly from the retail DOL - see MessageStrings.c.
- * Wrapped in a struct with a trailing pad word: retail's own object is
- * 0x25C bytes (confirmed via symbols.txt and the immediately-following
- * g_fadingRing0Height symbol), 4 bytes more than the bare [6][5][5] pointer array
- * (0x258) - the extra word is genuinely part of THIS symbol's own span, not
- * a neighboring object, so it must be represented inside the same C object
- * rather than left as an unexplained gap. */
+ * message) that PollForResetOrDiscError's switch never reaches. Languages
+ * are Japanese, English, Spanish, French, German, Italian (see
+ * MessageStrings.c). The table is 0x25C bytes: the [6][5][5] pointer array
+ * plus a trailing pad word. */
 typedef struct MessageStringTable {
     char* rows[6][5][5];
     u32 pad;
@@ -125,22 +107,18 @@ void FlushTextRingSegment2(void *entry);
 
 /* Draws one line of localized text: measures the string against a global
  * font resource (glyph widths/kerning), sets up GX render state, then
- * converts x/y/c to floats and passes them (plus the string, its measured
- * width data, and the trailing -1) to a final render call. x=176 and c=18
- * are constant across all 5 calls per message; y steps by 0x18 (24px) per
- * line - consistent with y being a per-line vertical position, but the
- * exact meaning of c (size? depth? scale?) and the trailing -1 (flags?
- * color? "use default") are unconfirmed guesses, not verified. */
+ * converts x/y/size to floats and passes them (plus the string, its
+ * measured width data, and `colorInt`) to a final render call. y is the
+ * line's vertical position; message boxes step it by 24px per line. The
+ * exact meaning of `size` (size? depth? scale?) and of a `colorInt` of -1
+ * (flags? "use default"?) is unknown. */
 void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt);
 
 /* Draws the message text `textId` selects at (x, y). */
 void DrawTextLineById(s32 x, s32 y, void *textId, s32 colorInt);
 
-/* Real per-glyph-quad GX emission shared by DrawTextLine/DrawTextLineById
- * AND game/TextWindow.c's own DrawTextWindow -
- * CONFIRMED cross-TU (not just an internal Font.c helper) via that
- * file's own retail code, a genuine `static`-should-have-been-global bug
- * fixed alongside it. */
+/* Sends one quad per laid-out glyph to GX. Shared by DrawTextLine/
+ * DrawTextLineById and game/TextWindow.c's DrawTextWindow. */
 void DrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc);
 
 #endif

@@ -48,7 +48,8 @@ void ClearDepthSortedDrawList(DepthSortedDrawList *list) {
  * @note Size: 0x3E4
  * @note Match: 100%
  *
- * MWCC inlines the recursion three levels deep.
+ * Inserts `draw` into the binary tree under `root`: at or below a node's
+ * depth it goes on the nearer side, otherwise on the farther side.
  */
 void InsertDepthSortedDraw(DepthSortedDraw *root, DepthSortedDraw *draw) {
     if (draw->depth <= root->depth) {

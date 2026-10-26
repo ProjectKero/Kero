@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-/* A 4x4 matrix the game keeps 16-byte aligned (on the stack this gives the
- * clrlwi/subfic/stwux frame realignment prologue). */
+/* A 4x4 matrix the game keeps 16-byte aligned, on the stack too. */
 typedef struct AlignedMtx44 {
     Mtx44 m;
 } AlignedMtx44 __attribute__((aligned(16)));

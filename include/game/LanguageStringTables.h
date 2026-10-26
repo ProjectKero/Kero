@@ -3,57 +3,44 @@
 
 #include <dolphin/types.h>
 
-/* The 3 real per-language string-table families SetLanguageStringTables
- * (0x800CE0F0) selects, each declared as a real array of a shared entry
- * struct - confirmed via every real consumer's own fixed-stride indexed
- * access (see each typedef's own comment for the evidence), not assumed. */
-/* Stride 8 bytes (2 pointers) - confirmed via ShopStateUpdate's own
- * `g_activeStockedItemTable + itemTabByte*8` and DrawVsArenaItemShop's, DrawAttractModeThrowMarkerBoard's
- * own `+ itemId*8` accesses. 20 real entries: the 18 real STOCKED items
+/* The 3 per-language string-table families SetLanguageStringTables
+ * selects, each an array of a shared entry struct. */
+/* Indexed by item id (ShopStateUpdate, DrawVsArenaItemShop,
+ * DrawAttractModeThrowMarkerBoard). 20 entries: the 18 stocked items
  * (#1 Frog-Fuel .. #18 Big 10 Bang) followed by 2 frog-character bios
- * (Sebastian/Slugger) - see game/sweep_data/sweep_data_8024B138.c's own
- * top comment for the full identity list. */
+ * (Sebastian/Slugger). */
 typedef struct {
     char *name;
     char *desc;
 } StockedItemEntry;
 
-/* Stride 8 bytes (2 pointers) - confirmed via DrawAttractModeThrowMarkerBoard's own
- * `g_activeFrogRosterTable + frogId*8` access, frogId bounds-checked 0-14. 15 real
- * entries: the "select a frog" roster; see
- * game/sweep_data/sweep_data_8024B138.c's own top comment for the full
- * name+bio list. */
+/* Indexed by frog id 0-14 (DrawAttractModeThrowMarkerBoard). 15 entries:
+ * the "select a frog" roster, each a name and a bio. */
 typedef struct {
     char *name;
     char *bio;
 } FrogRosterEntry;
 
-/* Stride 0xC bytes (3 pointers) - confirmed via the real Bottle Cap
- * gallery draw code (UpdateBottleCapGallery/DrawBottleCapGalleryPanel)
- * indexing this table with a 0xC-byte stride and a 50-iteration loop. 50
- * real entries: name, locked-state tagline, unlocked description - see
- * game/sweep_data/sweep_data_8024B138.c's own top comment for the full
- * #1-50 identity list. */
+/* The Bottle Cap gallery's 50 entries (UpdateBottleCapGallery,
+ * DrawBottleCapGalleryPanel): name, locked-state tagline, unlocked
+ * description. */
 typedef struct {
     char *name;
     char *tagline;
     char *desc;
 } BottleCapEntry;
 
-/* The 4th family SetLanguageStringTables selects, 24 pointers/96
- * bytes per language - UNLIKE the 3 families above, this is NOT a
- * repeating per-entry record: every real consumer's own fixed byte
- * offset (confirmed via DrawHolePreviewModeSelector,
- * DrawBottleCapGalleryPanel, UpdateHolePreviewState,
- * ScorecardStateUpdate, DrawAttractModeThrowMarkerBoard) and each slot's own
- * real string content (read directly from the retail DOL - every one
- * of the 24 is a string) show 24 mostly-unrelated UI strings sharing one
- * language-selected table for compactness - Options-menu descriptions,
- * VS-mode ruleset blurbs, inventory messages - alongside 2 small real
- * runs (a 5-entry item action-kind prompt selected by `kind` 0-4, and a
- * 2-entry frog action prompt selected by a direction/equality test) and
- * a 3-entry game-mode description block selected by `state->mode`.
- * Field names below are drawn directly from each slot's own real text. */
+/* The 4th family SetLanguageStringTables selects, 24 strings per
+ * language. Unlike the 3 families above it is not a repeating record but
+ * 24 mostly unrelated UI strings (Options-menu descriptions, VS-mode
+ * ruleset blurbs, inventory messages), read at fixed slots by
+ * DrawHolePreviewModeSelector, DrawBottleCapGalleryPanel,
+ * UpdateHolePreviewState, ScorecardStateUpdate and
+ * DrawAttractModeThrowMarkerBoard. It also holds 2 small runs (a 5-entry
+ * item action-kind prompt selected by `kind` 0-4, and a 2-entry frog
+ * action prompt selected by a direction/equality test) and a 3-entry
+ * game-mode description block selected by `state->mode`. Field names
+ * follow each slot's text. */
 typedef struct {
     const char *shopPrompt;                /* [0] "Select/Add-Remove/Return" */
     const char *optionsStereoMonoDesc;     /* [1] "Switch between Stereo and Mono" */
@@ -67,12 +54,12 @@ typedef struct {
     const char *selectAddRemoveDonePrompt; /* [9] "Select/Add-Remove/Done!" */
     const char *needMoreCoinsMsg;          /* [10] "Need more C's" */
     const char *inventoryFullMsg;          /* [11] "You have 99 of these items and can't hold anymore." */
-    const char *itemGalleryHeaderPrompt;   /* [12] "Select/OK/Return" - own real slot, same text as [8], confirmed via DrawBottleCapGalleryPanel's own +0x30 access */
+    const char *itemGalleryHeaderPrompt;   /* [12] "Select/OK/Return" - its own slot, same text as [8] (DrawBottleCapGalleryPanel) */
     const char *actionPrompt[7];           /* [13-19] the throw-result board's prompts: item kinds 0-4
                                             * ("Feed frogs"/"Use items"/"Remove from list"/"Swap items"/
                                             * "No item"), then the frog prompts "In use"/"Swap frogs" */
     const char *modeDescription[3];        /* [20-22] Champion/VS-Arena/Sudden-Death blurbs, indexed by `state->mode` - see DrawHolePreviewModeSelector */
-    const char *holePreviewPrompt;         /* [23] "Select/OK/Return" - own real slot, same text as [8]/[12] */
+    const char *holePreviewPrompt;         /* [23] "Select/OK/Return" - its own slot, same text as [8]/[12] */
 } VsSetupStringTable;
 
 /* The currently selected language's table of each family, set by

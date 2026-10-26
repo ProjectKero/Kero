@@ -109,11 +109,7 @@ ActorMarkerQueue *ClearActorMarkerQueue(ActorMarkerQueue *queue) {
  * Bounded array-append: pushes `node` onto `queue`'s own +0x58
  * pointer array at index +0x50 (current count) if it's still below
  * the fixed capacity at +0x54, then increments +0x50. A no-op once
- * the queue is full. `queue` is g_scene->0x64. The append
- * indexes the original `void **` view of `queue` at `count + 0x16`
- * (0x16*4 == 0x58) rather than pointer-arithmetic-and-cast, since the
- * latter folds into an indexed `stwx` retail doesn't use - keep the
- * index form.
+ * the queue is full. `queue` is g_scene->0x64.
  */
 void QueueActorMarkerNode(ActorMarkerQueue *queue, void *node) {
     s32 count = queue->count;
@@ -130,8 +126,7 @@ void QueueActorMarkerNode(ActorMarkerQueue *queue, void *node) {
  * @note Match: 100%
  *
  * Takes `queue` = g_scene->0x64 (the AllocActorMarkerQueue-allocated
- * descriptor block). Both `bl` callers load `r3 = *(mgr + 0x64)` right
- * before the call, and `record.unk8`'s -1 sentinel and `count` are the
+ * descriptor block). `record.unk8`'s -1 sentinel and `count` are the
  * fields ResetActorMarkerQueue resets.
  *
  * If the queue holds nodes:
@@ -151,8 +146,8 @@ void QueueActorMarkerNode(ActorMarkerQueue *queue, void *node) {
  *    - kind 3 or 12 otherwise: the largest component of the node's
  *      +0x2C minus +0x20 extent, times 0.5f.
  *    - kind 4: `node->unk74->unk80`.
- *    - any other kind: `scale` keeps its previous value (retail reads it
- *      uninitialized for a leading entry of that kind too).
+ *    - any other kind: `scale` keeps its previous value (uninitialized
+ *      for a leading entry of that kind).
  *    then draws the node via DrawActorMarkerGeometry(vertexArray, node,
  *    scale).
  */
@@ -243,15 +238,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
  * (f32 position, s16 normal, f32 texture coordinates) under an identity
  * channel matrix.
  *
- * `planes` has room for six: retail's frame is 0x10 bytes larger than five
- * planes need, and the sixth slot is never written. NonMatching: `node`
- * and the face index `i` swap callee-saved registers (r30/r31); everything
- * else matches.
- *
- * Tried without gain: retail colors the face index `i` before the `node`
- * parameter. `i` first in the declarations keeps 21; every other position
- * is worse (44-47); the face loop as an inline helper (with the aligned
- * matrix moved into it) is 136.
+ * `planes` has room for six; the sixth slot is never written.
  */
 void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale) {
     Vec side;

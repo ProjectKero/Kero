@@ -5,20 +5,13 @@
 
 struct Actor;
 
-/* Nested sub-struct reachable via a generic actor's `ctx+0x74` extraData
- * pointer (that field is a game-wide void* extension point whose real
- * type varies by actor kind - this is only the "render slot" shape used
- * by LinkRenderSlot/InitLilyPad and their siblings
- * (ResetColorKeyframes, etc.), not a
- * universal actor-extraData type). Field layout only confirmed for the
- * offsets these two functions touch; everything else is an unconfirmed
- * gap. `motionSync` is genuinely ONE real f32[9] array used two ways at
- * different call sites: InitLilyPad syncs the whole 9-float
- * run from ctx's own +0x44..0x64 in one shot, while LinkRenderSlot
- * only ever touches element 0 (as a scale) and elements 1-3 (as a
- * position copied from the level's target object) - same memory, same
- * type (f32), just accessed at different granularity, not two competing
- * interpretations needing separate storage. */
+/* The "render slot" extra data (Actor's `+0x74` extraData) used by
+ * LinkRenderSlot/InitLilyPad and their siblings (ResetColorKeyframes, etc.);
+ * other actor kinds give that pointer other types. Only the offsets these
+ * functions touch are named. `motionSync` is one f32[9] array used two ways:
+ * InitLilyPad copies all 9 floats from the actor's +0x44..0x64, while
+ * LinkRenderSlot only touches element 0 (a scale) and elements 1-3 (a
+ * position copied from the level's target object). */
 typedef struct RenderSlot {
     u8 pad00[0x1C];    /* 0x00: unconfirmed */
     struct Actor *link; /* 0x1C: LinkRenderSlot's own `link` arg (may be NULL) */
@@ -32,7 +25,7 @@ typedef struct RenderSlot {
     f32 motionA;       /* 0x38 */
     f32 motionC;       /* 0x3C */
     f32 motionD;       /* 0x40 */
-    f32 motionB;       /* 0x44: real arg order is a/c/d/b, not a/b/c/d - confirmed via disasm */
+    f32 motionB;       /* 0x44: InitLilyPad takes it second, but it lies after motionC/motionD */
     f32 motionSync[9]; /* 0x48-0x68: see top-of-file comment */
 } RenderSlot;
 

@@ -5,33 +5,28 @@
 #include <dolphin/dvd.h>
 
 /**
- * Real per-frame music-stream (background audio) state machine's
- * persistent state blob (real backing storage: game/DolphinRuntimeState.c,
- * .bss, 0x70 bytes; was an opaque `u8 g_musicStreamState[0x70]` byte
- * array). Driven every frame by UpdateMusicStreamState's own
- * jump table over `phase`.
+ * Persistent state of the per-frame music-stream (background audio) state
+ * machine (g_musicStreamState, defined in game/DolphinRuntimeState.c).
+ * Driven every frame by UpdateMusicStreamState's jump table over `phase`.
  *
- * Every field below is confirmed via a project-wide audit of every file
- * that reads/writes a `g_musicStreamState` byte offset directly:
  *  - phase: dispatch-case byte (0-6, see UpdateMusicStreamState's
  *    own top comment for the full state machine). Reset to 0 by
- *    InitMusicStreamState (TRUE 100%), then immediately kicked to 1.
+ *    InitMusicStreamState, then immediately kicked to 1.
  *  - rateFlagLow: bit 0 of the `flags` argument to
- *    RequestMusicStreamStart (TRUE 100%); read back by OnMusicStreamPrepared
- *    (the DVDPrepareStreamAsync callback, TRUE 100%) to decide whether to
+ *    RequestMusicStreamStart; read back by OnMusicStreamPrepared
+ *    (the DVDPrepareStreamAsync callback) to decide whether to
  *    request an automatic end-of-stream stop.
  *  - rateSelect: bit 1 of that same `flags` argument, stored UNSHIFTED
  *    (0 or 2, not normalized to 0/1) - every consumer only ever tests
- *    `!= 0`, so the unshifted value never mattered. Selects between
+ *    `!= 0`. Selects between
  *    `g_songBankState[8]`/`[9]` (2 alternate per-rate-mode volume-scale
  *    constants) in UpdateMusicStreamState's cases 3/4.
  *  - requestFlag: set to 1 by RequestMusicStreamStart; cleared once
  *    the state machine's case 1 successfully calls DVDOpen. Also gates
  *    case 2/3's own "abort" branch (`requestFlag != 0` there means a NEW
  *    request has arrived mid-stream).
- *  - cancelFlag: set to 1 by CancelMusicStream (`SetDebug
- *    FlagByte0x4`, name unconfirmed - only ever writes this one field);
- *    cleared and consumed by cases 2/3's own abort branch, same as
+ *  - cancelFlag: set to 1 by CancelMusicStream (which writes only this
+ *    field); cleared and consumed by cases 2/3's own abort branch, same as
  *    `requestFlag`.
  *  - filename: raw pointer, set by RequestMusicStreamStart; passed
  *    to DVDOpen by case 1.
@@ -43,20 +38,16 @@
  *  - current/target/step: a u16 "ramp toward target" triplet (same idiom
  *    as UpdateVsArenaState's own tab-highlight fields),
  *    ticked unconditionally once per UpdateMusicStreamState call
- *    before the dispatch switch. Q8 fixed-point (0-0x7F00 range seen at
- *    every confirmed writer). `current` also feeds cases 3/4's own
+ *    before the dispatch switch. Q8 fixed-point (0-0x7F00 range).
+ *    `current` also feeds cases 3/4's own
  *    per-frame volume computation directly. Set by
  *    RequestMusicStreamStart (current=target=0x7F00, full volume,
  *    no ramp-in) and SetMusicStreamVolumeRamp (an actor-event-opcode-
- *    driven volume fade, see that file's own doc comment).
- *  - fileInfo: a real `DVDFileInfo` (cBlock/startAddr/length/callback,
+ *    driven volume fade, see its doc comment).
+ *  - fileInfo: a `DVDFileInfo` (cBlock/startAddr/length/callback,
  *    0x3C bytes), addressed directly by every DVDOpen/DVDPrepareStreamAsync/
  *    DVDCancelStreamAsync/DVDClose call in UpdateMusicStreamState.
- *  - pad50: genuinely unconfirmed trailing byte range (+0x50-+0x6F) - no
- *    consuming file anywhere in the project accesses any offset inside
- *    it - kept as plain byte padding per the standing
- *    rule: don't guess a name/type
- *    for bytes with no confirmed access site.
+ *  - pad50: trailing bytes (+0x50-+0x6F) that nothing reads or writes.
  */
 typedef struct MusicStreamState {
     u8 phase;           /* +0x00 */
@@ -64,14 +55,14 @@ typedef struct MusicStreamState {
     u8 rateSelect;       /* +0x02 - unshifted bit 1, only ever tested != 0 */
     u8 requestFlag;      /* +0x03 */
     u8 cancelFlag;       /* +0x04 */
-    u8 pad5[3];          /* +0x05 - unconfirmed */
+    u8 pad5[3];          /* +0x05 */
     void *filename;      /* +0x08 */
     u16 pendingRetry;    /* +0x0C */
     u16 current;         /* +0x0E - Q8 volume ramp */
     u16 target;          /* +0x10 */
     u16 step;            /* +0x12 */
     DVDFileInfo fileInfo; /* +0x14..+0x50 */
-    u8 pad50[0x20];      /* +0x50 - unconfirmed */
+    u8 pad50[0x20];      /* +0x50 - unused */
 } MusicStreamState; /* 0x70 bytes */
 
 

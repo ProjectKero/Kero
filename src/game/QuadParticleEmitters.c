@@ -99,14 +99,6 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
  * lifetime and the values of its channels and two colors drawn from the
  * emitter's ranges and the rates that carry them to their end values over the
  * lifetime. Returns 0.
- *
- * The particle step is written as a call to UpdateEmitterParticles, which
- * MWCC inlines; only that gives retail's copied zero for the loop counter.
- *
- * Artificial: the self-assignment of `delay` after the countdown does
- * nothing, but without it the float registers rotate (dt, the 0.0f, 1/dt and
- * invLife take f29/f28/f31/f30 where retail has f28/f31/f30/f29; rawdiff 28).
- * Found by the permuter; no natural form of the countdown matches.
  */
 s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
     s32 i;
@@ -121,7 +113,7 @@ s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
     if (remaining > 0.0f) {
         return 0;
     }
-    emitter->delay = emitter->delay; /* Artificial: see the doc comment */
+    emitter->delay = emitter->delay; /* Artificial: self-assignment, kept for register allocation. */
     emitter->liveCount = UpdateEmitterParticles(emitter, dt);
 
     spawn = emitter->count;
@@ -337,9 +329,6 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
  * direction, alpha, size, gravity pull and angle advance by their rates and,
  * for table 3, the animation frame moves on. The task's bounds are grown to
  * hold each particle. Returns how many were stepped.
- *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
  */
 s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
     f32 age;
@@ -605,9 +594,6 @@ s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
  * each particle (to the task's own position when `drawFlags` has bit 2), in
  * the node's space when `flags` has bit 0x20. Fog is put back afterwards
  * if SetParticleQuadBlendState had switched it off.
- *
- * `item` is typed (retail's prologue saves one register fewer than with a
- * `void *` cast at each use), so the draw-function table casts it.
  */
 void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
     AlignedMtx44 cameraMtx;

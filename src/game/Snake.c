@@ -224,9 +224,6 @@ static inline void FaceAwayFromCamera(Scene *scene, Actor *turned) {
  * direction drawn until it is long enough) and goes to sub-state 14 with a
  * sound. Either way the target starts its animation and a burst of pieces
  * (SpawnGrassBurst) is made over it.
- *
- * The random draw subtracts targetX in its own statement, which gives
- * retail's schedule.
  */
 void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     f32 targetX;
@@ -394,10 +391,6 @@ static inline void LaunchSnakeCaptive(Actor **rec, SnakeState *st, u16 *idx, Vec
  * Always finishes by advancing the target's animation by the frame's
  * `frameDt` and clearing `st->field03`; while `st->field05` is set the
  * player is held in pose 8.
- *
- * The attach-point states read the target before clearing `idx`, and
- * state 15 reads the frame's dt after the target's flags, as retail does;
- * with those only register numbering differs.
  */
 s32 TickSnake(Scene *scene, Actor *actor) {
     SnakeExtraData *sub = actor->extraData;
@@ -684,13 +677,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
 
 /* Makes a grass burst (ACTOR_CODE_GRASS_BURST) on the Snake `target`'s
  * extents, position and scale, carrying `value`, its 64 blades started in
- * random directions.
- * Retail has this body in both branches of TickPieceBurstWait. A plain
- * static defined here, as retail's pool shows: MWCC compiles it between
- * HitSnake and TickSnake (deferred functions go in reverse), pooling its
- * constants there, and inlines it; the linker strips the unused copy.
- * The fields are written through a GrassBurst pointer, which gives the piece
- * cursor its own register as in retail. */
+ * random directions. Used by both branches of TickPieceBurstWait. */
 static void SpawnGrassBurst(Actor *target, s32 value) {
     Actor *burst = AllocActor(ACTOR_TYPE_SHAPE, target, -1);
     GrassBurst *grass;
@@ -763,14 +750,6 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
  * off toward a floor and its tumble turns on. Its shape (five points) is
  * rebuilt from the three turning angles and the piece's position. The burst
  * is released once its timer has run out. Returns 0.
- *
- * NonMatching: float register numbering of the pitch and heading
- * temporaries (retail f23, ours f27) and of dt (f22 against f23).
- *
- * Tried without gain: `bend` and the pitch-branch `c` swap f23/f26. `c`/`s`
- * hoisted to the function top (12), swapped (12), `bend` computed last
- * (14), `bend` declared first (16), `dt` first (19), reversed declarations
- * (41): nothing lands.
  */
 s32 TickGrassBurst(Scene *scene, Actor *actor) {
     GrassBurst *burst = &((GrassBurstExtraData *) actor->extraData)->burst;

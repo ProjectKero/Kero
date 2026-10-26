@@ -43,10 +43,6 @@
 
 ScorecardContext *g_scorecardContext;
 
-/* SetColoredTexturedQuadState, no header export yet */
-/* one of this state's own not-yet-decompiled per-tab draw helpers */
-/* one of this state's own not-yet-decompiled per-tab draw helpers */
-
 /* The ranking card's scrolling backdrop tile. */
 TexturedRect g_scorecardRankingBackdropRect = { 0, 0, 128, 64, 8192, 11776, 12288, 15872 };
 
@@ -130,13 +126,11 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * context blob (`g_scorecardContext`, the same global `ScorecardState`'s
  * own `ExitScorecardState` frees) and sets its own
  * view-mode byte (`ctx+0x18`: exit reason 4 -> 1, reason 5 -> 2, anything
- * else -> 0 - the SAME reason values `ResultsState`'s own
- * `InitResultsState` and `ResultsStateExit`'s own
+ * else -> 0 - the same reason values `InitResultsState` and
  * `ExitResultsState` treat as "2-player head-to-head" cases).
  *
- * ============================================================
- * REAL WIN-CONDITION LOGIC FOUND (both remaining string-table rulesets):
- * ============================================================
+ * This is where both the Match Play and the Stroke Play win conditions
+ * are decided.
  *
  * If `ctx+0x18 != 0` (the 2-player head-to-head/"Match Play" scorecard):
  * on the FIRST hole (`g_currentSaveSlot+0x41 == 0` - this byte reads
@@ -176,23 +170,17 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * own `+4` field (a per-player id) is copied
  * to `ctx+0x1FC`, and their `+0x10` score/time value is clamped to 99999
  * and split into a per-digit array (`ctx+0x1E0..`) plus a digit count
- * (`ctx+0x1F4`) for the scorecard's own numeric display. THIS is the real
+ * (`ctx+0x1F4`) for the scorecard's own numeric display. This is the
  * "highest total after 4 holes wins" Stroke Play ranking (`kVsRuleTotalScoreDescEn`)
- * - a genuine descending sort by score/time, computed once per scorecard
+ * - a descending sort by score/time, computed once per scorecard
  * showing, not incrementally during gameplay.
  *
- * Neither ranking is a NEW gameplay computation from raw per-hole
- * throws - both consume the SAME already-populated `field0x7C`/rank
- * values `LevelStateExit`'s own per-player copy-out produces every
- * time a level exits - but this function is where those values are
- * actually turned into a WIN DETERMINATION (a sorted placement, or a
- * head-to-head ahead/behind/tied comparison), which is exactly the piece
- * `ResultsState`'s own `InitResultsState` was confirmed to be
- * missing (it only ever READS an already-known `field0x17` rank byte,
- * never a raw score). The real hole-by-hole win-condition
- * logic for BOTH remaining rulesets lives here, in
- * `GAME_STATE_SCORECARD`'s own `init`, not in `GAME_STATE_RESULTS`.
- * ============================================================
+ * Neither ranking is computed from raw per-hole throws - both consume the
+ * `field0x7C`/rank values `LevelStateExit`'s per-player copy-out produces
+ * every time a level exits - but this function is where those values are
+ * turned into a win determination (a sorted placement, or a head-to-head
+ * ahead/behind/tied comparison). `InitResultsState` only reads an
+ * already-known `field0x17` rank byte, never a raw score.
  *
  * The rest of the function is course/UI setup, not gameplay logic:
  * resets the scene/font atlases, loads the planet's scorecard scene
@@ -206,13 +194,6 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * shared screen-fade overlay (`g_screenFadeOverlay`, via `SetScreenFadeOverlayThresholds`/
  * `SetScreenFadeOverlayEasingType`) plus an ambient sound channel (`SetAmbientSoundChannel`)
  * for the scorecard's own fade-in.
- *
- * NonMatching: volatile register numbering only in the ranking loop
- * (rank and prevBest swap r7/r9). `rank` declared before `prevBest`, both
- * zeroed after the count stores, gives pos and bestVal retail's registers;
- * the remaining swap survives every other order of the declarations. The
- * scan's chained reset zeroes bestIdx before bestVal, and the sprite rest
- * positions store `current` before `target`, as retail.
  */
 void InitScorecardState(void) {
     ScorecardSprite *s;
@@ -232,15 +213,6 @@ void InitScorecardState(void) {
     default: ctx->viewMode = 0; break;
     }
 
-    /* Fully unrolled straight-line code with `slot->courseHole` (the current
-     * hole index) re-read before every store, never cached into a local. The
-     * 3-way compare below is a direct if/else-if/else chain (not a ternary
-     * collapsed into a signed result) so MWCC reuses one `cmplw` for both the
-     * `==` and the following `<=` test. Retail never materializes
-     * p0Hist/p1Hist as separate base pointers: every access is a fresh
-     * `g_levelTransitionParams[fixed offset]` (reset block) or
-     * `g_levelTransitionParams[slot->courseHole + fixed offset]`
-     * (comparison-result block) directly off the one shared array. */
     if (ctx->viewMode != 0) {
         SaveSlotData *slot = g_currentSaveSlot;
 
@@ -373,9 +345,7 @@ void InitScorecardState(void) {
     }
 
     /* Every sprite's x, y and size start at rest: zero now, as target and
-     * rate, with a threshold of 1 (0.001 for the size). MWCC unrolls the
-     * loop by three. The zero is read once into `zeroFloat` and shared with
-     * the view setup below. */
+     * rate, with a threshold of 1 (0.001 for the size). */
     zeroFloat = 0.0f;
     s = ctx->sprites;
     for (i = 0; i < 9; i++, s++) {
@@ -417,13 +387,6 @@ void InitScorecardState(void) {
     }
 
     {
-        /* Real 16-byte-aligned stack locals, same established convention
-         * as LevelState's own colorStart/colorEnd (see that file's own
-         * top comment for the full evidence trail) - declaring them
-         * this way forces MWCC to emit retail's real dynamic-stack-
-         * realignment prologue (`clrlwi`/`subfic`/`stwux`) instead of a
-         * plain `stwu` frame. Filled B before A, matching that same
-         * precedent's confirmed load/store interleaving order. */
         AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
         AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
 
@@ -725,9 +688,6 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
  * panel, the pointer for the card being shown (a different one in mode 2),
  * the two player markers, the row of per-hole results for each player
  * and the two portraits.
- *
- * NonMatching: register numbering only (the first shape lookup's two
- * addresses).
  */
 void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     ShapeRecord *shape;
@@ -808,19 +768,6 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
  * Draws the ranking scorecard (view mode 0): a row for each player with the
  * place, the score's digits and the portrait, and the pointer and markers
  * the head to head card also has.
- *
- * NonMatching: 2 words. The portrait (3rd) shape pointer is r26 in retail,
- * r24 here. Simulating 1.3.2's coloring over tools/coloring_trace.py's graph
- * shows the only single changes that give retail's registers: the pointer
- * numbered above the hoisted 0x4330 int-to-float constant (which claims r24
- * first), or the pointer overlapping that constant or the first two blocks'
- * shape pointers. Numbers above the constant belong to values created during
- * code generation, so retail did not hold the pointer in a variable or an
- * inline temporary. Not found by: the explicit chain in any subset of the
- * blocks, a block-scoped local, inline helpers taking the actor or the shape,
- * every spelling of the digit offset (`j * 0x26`), inline_depth 1-5,
- * defer_codegen, auto_inline, top-declaration orders, and a 20k+ iteration
- * permuter run.
  */
 void DrawScorecardRanking(ScorecardContext *ctx) {
     ShapeRecord *shape;

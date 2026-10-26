@@ -7,12 +7,10 @@
 /* A stick past this many units either way counts as pressed (menus step the cursor, UpdatePadSlot synthesizes the direction bits). */
 #define PAD_STICK_THRESHOLD 0x1E
 
-/* Real Kero-specific combined pad state (raw PADStatus + synthesized D-pad-
- * from-stick bits + button-repeat tracking), size 0x34 confirmed via
- * PadSlotTable's real 0xD0-byte total (0xD0 / 4 = 0x34) and this struct's
- * own field-write pattern in UpdatePadSlot. Field 0 is never written by
- * UpdatePadSlot itself (set once by InitPadSystem/GetPadState) and its
- * exact meaning is unconfirmed. */
+/* Combined pad state for one port (raw PADStatus + synthesized D-pad-
+ * from-stick bits + button-repeat tracking), 0x34 bytes; PadSlotTable holds
+ * one per port. Field 0 is never written by UpdatePadSlot itself (set once
+ * by InitPadSystem/GetPadState) and its exact meaning is unknown. */
 typedef struct PadSlot {
     u32 unk_00;         /* 0x00 - unconfirmed, not touched by UpdatePadSlot */
     u32 held;           /* 0x04 - this frame's combined button state (raw 16 real PAD_BUTTON_* bits OR'd with 8 synthesized "stick tilted past threshold" bits) */
@@ -46,10 +44,8 @@ typedef struct PadSlot {
 } PadSlot;
 
 /* Synthesized "stick/substick tilted past threshold" bits UpdatePadSlot
- * OR's into PadSlot's `held`/`trg` alongside the real 16 hardware
- * PAD_BUTTON_x/PAD_TRIGGER_x bits - confirmed via UpdatePadSlot's own
- * `status->stickX < -0x20` etc checks (GameSystem_2). Not real SDK
- * constants - Kero-specific. */
+ * ORs into PadSlot's `held`/`trg` alongside the 16 hardware
+ * PAD_BUTTON_x/PAD_TRIGGER_x bits. Kero-specific, not SDK constants. */
 typedef enum PadSynthDirBits {
     PAD_SYNTH_SUBSTICK_UP = 0x10000,
     PAD_SYNTH_SUBSTICK_DOWN = 0x20000,
@@ -71,15 +67,12 @@ void ClearPadSlotFlags(u32 mask);
 
 int ClearStartupFlag(int);
 
-/* This callback is invoked from INSIDE the DVD async-read wait loop, called
- * with the current DVDCommandBlock status - a real DVD_STATE_* value
- * (dolphin/dvd.h; a plain #define'd s32, no named enum type exists to use instead) - as its
- * argument whenever that status is in the real "still in progress" range
+/* Called from inside the DVD async-read wait loop with the current
+ * DVDCommandBlock status (a DVD_STATE_* value from dolphin/dvd.h, a plain
+ * #define'd s32) whenever that status is in the "still in progress" range
  * (not on the DVD_STATE_END success exit). The default installed
  * callback (main.c's PollForResetOrDiscError) draws disc-error UI for
- * exactly the DVD_STATE_* codes that mean "waiting on the user" -
- * confirmed via DiscErrorMessage's own comment, which
- * independently corroborates this call path. */
+ * the DVD_STATE_* codes that mean "waiting on the user". */
 typedef void (*DvdStreamStatusCallback)(s32 dvdState);
 
 DvdStreamStatusCallback SetDvdStreamStatusCallback(DvdStreamStatusCallback newCallback);

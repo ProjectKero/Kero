@@ -49,8 +49,7 @@ static inline void SetGlowAlpha(GXColor *color, s32 alpha) {
     *(u32 *) color = (color->r << 24) | ((u8) color->g << 16) | (color->b << 8) | (u8) alpha;
 }
 
-/* Sets the alpha of a colour to `fraction` of `maxAlpha`. The packed rgb is
- * built into its own local before the alpha is or'ed in, as in retail. */
+/* Sets the alpha of a colour to `fraction` of `maxAlpha`. */
 static inline void FadeGlowAlpha(GXColor *color, u8 maxAlpha, f32 fraction) {
     s32 alpha = maxAlpha * fraction;
     u32 rgb = (color->r << 24) | ((u8) color->g << 16) | (color->b << 8);
@@ -118,11 +117,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Sibling of ReleaseUfoPlayer above
- * (retail-contiguous, immediately following it): stores 2 values into
- * the actor's own extra-data buffer at once - a s16 at +0x22 and a
- * f32 at +0x60. Confirmed caller is OpSetUfoLaunch
- * (KeroNatives_8002D9D4).
+ * Sets the UFO's launch yaw and speed. Called from OpSetUfoLaunch.
  */
 void SetUfoLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
     UfoExtraData *extraData = actor->extraData;
@@ -135,9 +130,7 @@ void SetUfoLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer +0x21.
- * Confirmed caller is OpReleaseUfoPlayer
- * (KeroNatives_8002D9D4).
+ * Sets bit 0x2 of the UFO's flags. Called from OpReleaseUfoPlayer.
  */
 void ReleaseUfoPlayer(Actor *actor) {
     UfoExtraData *extraData = actor->extraData;
@@ -155,7 +148,7 @@ void ReleaseUfoPlayer(Actor *actor) {
  * `tiltZ`; states 3, 4, 6 and 10 reuse that tilt. The second node follows
  * the first, with the tilt turned about the vertical by `spin`, which
  * advances 1.05 radians a second and wraps at a full turn. `actor` is not
- * read; the caller passes it so `extra` lands in r4.
+ * read.
  */
 void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
     AlignedMtx44 turn;
@@ -463,8 +456,7 @@ void TickUfo(Scene *scene, Actor *actor) {
  * the UFO is idle, blows it up: the UFO's model plays anim 4, both parts are
  * hidden, the frog takes pose 8, the UFO's event 6 runs, its sound emitter
  * and front effect are released and a sound plays. Returns whether it blew
- * up. For any other subtype the UFO is read from an unset local, as in
- * retail.
+ * up. For any other subtype the UFO is read from an unset local.
  */
 BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
     Actor *owner;

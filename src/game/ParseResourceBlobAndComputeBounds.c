@@ -46,8 +46,6 @@ static inline void AppendBlobTextureBindings(s32 *count, ResourceBlob *blob, Par
  * primitives' binding ids. A disabled shape gets flags 6 and sets bit 0 of
  * the header's flags instead. Returns the header, or NULL when the
  * allocation fails.
- *
- * NonMatching: register numbering only.
  */
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB) {
     TexObjCache *texObjCache;

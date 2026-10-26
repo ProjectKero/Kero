@@ -69,7 +69,7 @@ void FreeIndexedElementArray(IndexedElementArray *array) {
  * @note Match: 100%
  *
  * Returns element `index`, or NULL past the end. The bound check is
- * `count >= index`, so `index == count` is accepted, as in retail.
+ * `count >= index`, so `index == count` is accepted.
  */
 void *GetIndexedElement(IndexedElementArray *array, u32 index) {
     if (array->count >= index) {

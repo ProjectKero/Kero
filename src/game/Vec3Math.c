@@ -18,16 +18,11 @@
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real paired-single 4-float multiply-accumulate: `dest4 += src4 *
- * scale` (each paired-single op covers 2 floats, 4 floats total), via
- * `ps_muls0`/`ps_add`. Was previously unclaimed, address-contiguous
- * right before this file's own LerpScreenFadeOverlay and
- * game/RandomAndFloatSplitUtils.c's own ScaleVec4 (a sibling scale-
- * only variant landed earlier this session). No real caller
- * independently confirmed.
+ * 4-float multiply-accumulate: `dest4 += src4 * scale`, two lanes at a
+ * time. ScaleVec4 (RandomAndFloatSplitUtils.c) is the scale-only sibling.
+ * No caller is known.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * Asm: paired-single instructions have no C form.
  */
 void AddScaledVec4(register f32 *dest4, register f32 *src4, register f32 scale) {
 #ifdef __MWERKS__ // clang-format off
@@ -59,12 +54,9 @@ void AddScaledVec4(register f32 *dest4, register f32 *src4, register f32 scale) 
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Real paired-single RGBA lerp: `out4 = in4 + (end4 - in4) * t`, computed
- * as 2 lots of `ps_sub`/`ps_madds0` (each paired-single op covers 2
- * floats, 4 floats total). `t` is a genuine 4th argument passed in `f1`.
+ * RGBA lerp: `out4 = in4 + (end4 - in4) * t`, two lanes at a time.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * Asm: paired-single instructions have no C form.
  */
 void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *end4, register f32 t) {
 #ifdef __MWERKS__ // clang-format off
@@ -97,11 +89,9 @@ void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *
  * @note Match: 100%
  *
  * Component-wise multiplies a 4-float vector (2 paired-single pairs)
- * into `dst` in place: `dst[0..3] *= other[0..3]`. Real Gekko
- * paired-single SIMD, hand-transcribed directly from disasm.
+ * into `dst` in place: `dst[0..3] *= other[0..3]`.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * Asm: paired-single instructions have no C form.
  */
 void MulVec4InPlace(register f32 *dst, register const f32 *other) {
 #ifdef __MWERKS__ // clang-format off
@@ -130,20 +120,12 @@ void MulVec4InPlace(register f32 *dst, register const f32 *other) {
  * @note Size: 0x44
  * @note Match: 100%
  *
- * Sibling of ComputeXZDistance above: `sqrt(delta[0]^2 + delta[1]^2 +
- * delta[2]^2)`, a real full 3D Euclidean distance (all 3 components
- * read, via one paired-single load + one W=1 single load). Same
- * unbiased rsqrt-refine idiom, same correction to OpQueryShot's
- * stale "+1 bias" doc-comment claim - see ComputeXZDistance's own
- * comment above for the ps_sum0 semantics that debunk it.
+ * `sqrt(delta[0]^2 + delta[1]^2 + delta[2]^2)`, the 3D length, by the same
+ * refined reciprocal square root as ComputeXZDistance below (the w = 1
+ * lane of the z load is left out of the sum by ps_sum0). Used by four of
+ * OpQueryShot's cases (10, 13, 16 and 28).
  *
- * 4 of 8 real call sites in OpQueryShot's own
- * "delta + distance helper" cluster (cases 10/13/16/28) - previously
- * misattributed there to `fn_801410a0` (no other real caller
- * project-wide).
- *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). It takes the
+ * Asm: paired-single instructions have no C form. It takes the
  * ps_rsqrte estimate.
  */
 f32 ComputeDistance3D(register f32 *delta) {
@@ -191,19 +173,10 @@ f32 ComputeDistance3D(register f32 *delta) {
  * rsqrte(x)`-refined-by-one-Newton-Raphson-step idiom as Vec3NormalizeH (same
  * `kRsqrtNRCoeffs` coefficients, same `kZeroFloat` skip-if-already-zero gate
  * returning the exact input unchanged), just returning the length itself
- * rather than normalizing a vector in place. Gekko paired-single SIMD,
- * hand-transcribed from disasm.
+ * rather than normalizing a vector in place. Used by four of OpQueryShot's
+ * cases (9, 12, 15 and 27).
  *
- * Retail does not add a "+1" bias to the sum-of-squares: the `ps_sum0.`
- * instruction's semantics (`frD.ps0 = frA.ps0 + frB.ps1`) discard the leftover
- * `1.0*1.0` filler term from the W=1 single-element `psq_l` load. Plain
- * unbiased XZ-plane Euclidean distance.
- *
- * 4 of 8 real call sites in OpQueryShot's own
- * "delta + distance helper" cluster (cases 9/12/15/27).
- *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). It takes the
+ * Asm: paired-single instructions have no C form. It takes the
  * ps_rsqrte estimate.
  */
 f32 ComputeXZDistance(register f32 *delta) {
@@ -246,11 +219,9 @@ f32 ComputeXZDistance(register f32 *delta) {
  * @note Match: 100%
  *
  * `1 / sqrt(delta[0]^2 + delta[2]^2)` - the reciprocal of the
- * horizontal/XZ-plane distance (`delta[1]`/y is never read). Real
- * Gekko paired-single SIMD, hand-transcribed directly from disasm.
+ * horizontal/XZ-plane distance (`delta[1]`/y is never read).
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). It takes the
+ * Asm: paired-single instructions have no C form. It takes the
  * ps_rsqrte estimate.
  */
 f32 ComputeXZInverseDistance(register f32 *delta) {

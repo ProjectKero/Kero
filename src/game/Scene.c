@@ -102,36 +102,17 @@ static inline void DrawShapeTreeNode(Scene *mgr, Actor *node, s32 state) {
     }
 }
 
-/* A reset view looks at the origin with +Y up. */
-
 static void InitSceneView(SceneView *view);
-
-/* This function's own struct/field names are unconfirmed throughout, same
- * convention as ResetScene (the g_scene teardown
- * counterpart this function's own alloc/setup pairs with 1:1 - see the
- * field-by-field cross-reference in this function's own comment below). */
-
-
-/* The signature confirmed via this function's own call site: `*poolPtr =
- * wordArrayPtr` - links the 0x400-slot/0x80-byte-stride actor pool
- * (allocated as AllocActorPool(0x400) a few lines below,
- * the same object ActorTree pulls slots from and
- * game/ReleaseAllPoolNodesInArray.c bulk-releases) to a companion 0x200-
- * entry word array by storing the word array's own pointer into the
- * pool's own +0 field - previously undocumented (that field's role was
- * unconfirmed in game/AllocActorPool.c's own comment). Already
- * independently landed byte-exact, see SetActorPoolShapeTable (game/SetActorPoolShapeTable.c). */
 
 /* Allocates a `count*0xC4+0x14`-byte object: a 0x14-byte header (count at
  * +0, `count*4` at +8, a pointer to a 2nd sub-array at +0x10 computed as
  * `this+count*0x24+0x14`) followed by 2 back-to-back sub-arrays sharing
  * one allocation - a `count`-element, 0x24-byte-stride array right after
  * the header, then a `count`-element, 0xA0-byte-stride array at the
- * pointer stored in +0x10 (0xC4 == 0x24+0xA0, confirmed by the total-size
- * formula). Stored at g_scene+0x50 below; its release counterpart
- * (already independently landed, see game/TexBindingCacheAlloc.c) only
- * clears its own +4/+0xC fields back to 0, never frees the backing
- * buffer itself - a reset-in-place, not a teardown. */
+ * pointer stored in +0x10 (0xC4 == 0x24+0xA0). Stored at g_scene+0x50
+ * below; its release counterpart (game/TexBindingCacheAlloc.c) only
+ * clears its +4/+0xC fields back to 0, never frees the backing buffer
+ * itself - a reset-in-place, not a teardown. */
 
 /* Allocates a `count*4+0x58`-byte object and stamps it with a fixed set
  * of small constant fields (+0/+1/+2 = 2/2/1, +4/+5/+6 = 4/2/3, +8 (s16)
@@ -147,17 +128,6 @@ static void InitSceneView(SceneView *view);
  * ResetActorMarkerQueue's job of being able to reset an
  * already-in-use slot back to this same freshly-allocated baseline.
  * Stored at g_scene+0x64 below. */
-
-
-/* Real, confirmed shared (0,0,0)/(0,1,0) constants - see
- * ResetScene's own comment for the ground-truth-disasm
- * confirmation (this function's own SetSceneCameraLookAt call site is
- * byte-identical to that one, just operating on a freshly allocated
- * `sub` instead of a reset one). */
-
-/* signature/purpose unconfirmed - only ever referenced here by its
- * address (never called), to register as a callback via
- * SetPoolNodeReleaseHook below. */
 
 /**
  * @note Address: 0x800AD8F8
@@ -220,13 +190,6 @@ Scene *InitScene(void) {
 
     return am;
 }
-
-/* The signatures unconfirmed for most of these - each one's arg count/types
- * are derived directly from this function's own call sites (freshly-loaded
- * registers right before each `bl`, not leftover values from a prior call's
- * return), same convention as every other first-time-decompile file in this
- * project. */
-
 
 /**
  * @note Address: 0x800AD6DC
@@ -388,10 +351,8 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
     GXInvalidateTexAll();
 }
 
-/* Resets `view` to the default full-screen camera. Defined here, after
- * LoadStateScene, though InitScene and ResetScene above inline it: the
- * definition's position sets where its constants land in this TU's .sdata2
- * pool, and retail's pool has them here. */
+/* Resets `view` to the default full-screen camera, looking at the origin
+ * with +Y up. */
 static void InitSceneView(SceneView *view) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec target = {0.0f, 0.0f, 0.0f};
@@ -418,8 +379,7 @@ static void InitSceneView(SceneView *view) {
  *
  * Walks the sibling chain `node` and the enabled branches below it, moving
  * each type-3 node flagged 0x800 onto the scene's field0x14 list and each
- * flagged 0x8 onto its field0x18 list. MWCC inlines the recursion three
- * levels deep.
+ * flagged 0x8 onto its field0x18 list.
  */
 void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
     do {
@@ -755,8 +715,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
  * @note Match: 100%
  *
  * Draws `parent`'s child chain with `parentMtx`, descending into visible
- * branch nodes with their matrices concatenated onto it. MWCC inlines the
- * recursion three levels deep.
+ * branch nodes with their matrices concatenated onto it.
  */
 void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) {
     AlignedMtx44 mtx = *parentMtx;
@@ -978,7 +937,7 @@ f32 FindLowestNodeBottom(void) {
  *
  * Copies the sky dome's position into `out` and returns TRUE, or returns
  * FALSE and leaves `out` alone when the scene has no sky dome. Getter
- * counterpart to OpSetSkyDomePosition (KeroNatives_80025B9C).
+ * counterpart to OpSetSkyDomePosition.
  */
 BOOL GetSkyDomePosition(Vec *out) {
     SkyDome *dome = g_scene->skyDome;

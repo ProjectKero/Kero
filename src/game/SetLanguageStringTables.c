@@ -12,19 +12,14 @@ VsSetupStringTable *g_activeVsSetupStringTable = &g_vsSetupStringTableJapanese;
  *
  * Points all 4 per-language table-family selector globals
  * (g_activeBottleCapTable/g_activeStockedItemTable/g_activeFrogRosterTable/g_activeVsSetupStringTable)
- * at the `language`-th real instance of each family. `language` values:
- * 0=Japanese, 1=English, 2=Spanish, 3=French, 4=German, 5=Italian (confirmed
- * via direct string-content reads at each target address); any other value is
- * a no-op (leaves all 4 selectors unchanged). Leaf function, no callees.
+ * at the `language`-th instance of each family. `language` values:
+ * 0=Japanese, 1=English, 2=Spanish, 3=French, 4=German, 5=Italian; any
+ * other value is a no-op (leaves all 4 selectors unchanged).
  *
- * Real callers pass either `g_gameSettings.language` (SetGameLanguage,
+ * Callers pass either `g_gameSettings.language` (SetGameLanguage,
  * OptionsLanguageSetting) or the literal `1` (English) as a hard
  * fallback (GetLanguage, FrontEndPhases) - see those files' own
  * comments.
- *
- * A plain `switch` reproduces retail's real compare-cascade dispatch,
- * including its case-block layout order (0, 1, 2, 3, 4, 5) and the specific
- * forward/fallthrough branch shape for cases 3 and 5 vs the rest.
  */
 void SetLanguageStringTables(s32 language) {
     switch (language) {

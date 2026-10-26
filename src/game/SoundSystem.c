@@ -18,8 +18,6 @@
 SoundBankState g_songBankState;
 MusicStreamState g_musicStreamState;
 
-/* An all-zero direction: the emitter faces nowhere. */
-
 /* The header of an ambient track's sound data: the byte offsets of the
  * four parts sndPushGroup takes. The samples come last. */
 typedef struct SoundGroupData {
@@ -61,11 +59,7 @@ static inline void FadeMasterVolumes(s32 volume, s32 time) {
  * Starts the sound system, called once at boot with (Z_Malloc,
  * Z_Free): initializes AR/ARQ/AI and MusyX, applies the console's
  * sound mode, silences then fades up both master volumes, and installs
- * the standard reverb and chorus as studio 0's aux effects. The sound
- * mode and volume setters above are inlined here, each rematerializing
- * g_songBankState's address. The clear and the effect setup go through a
- * `const` pointer to the bank, which MWCC keeps in a saved register instead
- * of folding it back into the global's address.
+ * the standard reverb and chorus as studio 0's aux effects.
  */
 void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     SoundBankState *const bank = &g_songBankState;
@@ -368,9 +362,7 @@ void RequestMusicStreamStart(void *filename, s32 flags) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Real no-op stub. Real canonical signature is 1-arg - the function is
- * a total no-op regardless, but its sole real caller (PreloadMusicTrack)
- * genuinely sets up 1 real argument before calling it.
+ * Does nothing. Its caller (PreloadMusicTrack) passes one argument.
  */
 void PreloadMusicFile(s32 value) {
 }
@@ -380,7 +372,7 @@ void PreloadMusicFile(s32 value) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Address-contiguous with RequestMusicStreamStart (0x800CDA2C) - sets a new music-stream volume-ramp target. Converts
+ * Sets a new music-stream volume-ramp target. Converts
  * `durationMs` to a frame count at 30 fps (`durationMs * 30 / 1000`);
  * if that's 0, jumps the ramp's own +0xE "current" field straight to
  * `targetVolume` (scaled to the same Q8 0-0x7F00 fixed-point range
@@ -388,10 +380,8 @@ void PreloadMusicFile(s32 value) {
  * leaves +0xE alone and instead computes +0x12 as the per-frame step
  * magnitude needed to reach the target over that many frames
  * (`ceil(abs(targetVolume - current) / frames)`). Either way, +0x10
- * "target" is set to `targetVolume` unconditionally. Real caller
- * confirmed: game/FadeMusicStreamVolume.c's FadeMusicStreamVolume (the
- * target of OpSetMusicStreamVolumeRamp, an actor-event opcode) forwards its
- * own 2 argSlot values here unchanged; both are read.
+ * "target" is set to `targetVolume` unconditionally. Called by
+ * FadeMusicStreamVolume (behind the script native OpSetMusicStreamVolumeRamp).
  *
  * The step's delta uses `targetVolume << 8` unmasked, unlike the two stores
  * of the Q8 value.
@@ -418,8 +408,7 @@ void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
  * @note Match: 100%
  *
  * Allocates the song table with room for `count` entries, once, and marks
- * every entry as having no sequence (SND_SEQ_ERROR_ID). The size is
- * computed before the check, as in retail.
+ * every entry as having no sequence (SND_SEQ_ERROR_ID).
  */
 void InitSongBankTable(s32 count) {
     s32 size = count * sizeof(SongBankEntry);
@@ -519,9 +508,6 @@ s32 AcquireSoundChannel(s32 channel) {
  * Pushes ambient track `trackId`'s sound data as a MusyX sound group,
  * then shrinks `data` to end where the samples begin (MusyX has copied
  * them out). Returns the new record's stack index.
- *
- * `groupId` is a signed short: retail converts trackId into r0 before the
- * register saves, and the short local is what keeps that order.
  */
 s32 PushSoundGroup(s32 trackId, void *data) {
     SoundGroupData *header = data;
@@ -590,9 +576,8 @@ void RemoveSfxEmitter(SND_EMITTER *emitter) {
  * @note Match: 100%
  *
  * Copies 2 Vec3s into local stack buffers with their own Y component negated,
- * then forwards `emitter` unchanged (never touched anywhere in this function's
- * own body - a live-through passthrough) plus those 2 locals, `maxVolume` masked
- * to a byte, and a literal 0 into the still-unclaimed sndUpdateEmitter.
+ * then passes `emitter`, those 2 locals, `maxVolume` masked to a byte, and
+ * NULL to sndUpdateEmitter.
  */
 void UpdateSoundEmitter(SND_EMITTER *emitter, f32 *pos, f32 *velocity, u32 maxVolume) {
     f32 localA[3];
@@ -615,9 +600,7 @@ void UpdateSoundEmitter(SND_EMITTER *emitter, f32 *pos, f32 *velocity, u32 maxVo
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Transparent forwarder to the real musyx sndCheckEmitter(SND_EMITTER*)
- * (src/musyx/runtime/snd3d.c) at 0x801196F8. r3 is simply forwarded through
- * untouched from this function's own entry. */
+ * Forwards to MusyX sndCheckEmitter (src/musyx/runtime/snd3d.c). */
 BOOL IsSfxEmitterActive(SND_EMITTER *em) {
     return sndCheckEmitter(em);
 }
@@ -714,20 +697,8 @@ bool SetSfxVoiceChorus(SND_VOICEID vid, s32 chorus) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Retail-contiguous with StopSfxVoice's
- * StopSfxVoice (ends exactly where this starts) -
- * same level-exit sound-cleanup thunk cluster. Masks its args and
- * forwards to `sndFXStartEx`
- * (sndFXStartEx, now landed) with a
- * hardcoded 4th argument of 0. Kept on a local narrower (u16, u8, u8,
- * s32) extern rather than the real header's plain s32 signature -
- * switching to the shared header regresses this call site to 7 real
- * diffs (a real `clrlwi`-style narrowing this call site's own register
- * widths don't need), same convention as
- * game/PlaySfxAtVolume.c's own
- * documented reasoning for the sibling
- * StartSfxVoice call there. Sole confirmed
- * caller: PlaySfxPannedAtVolume below.
+ * Starts sound effect `sfxId` with `volume` and `pan` (sndFXStartEx, with
+ * 0 as its 4th argument). Sole caller: PlaySfxPannedAtVolume.
  */
 s32 StartSfxVoice(s32 sfxId, s32 volume, s32 pan) {
     return sndFXStartEx(sfxId, volume, pan, 0);

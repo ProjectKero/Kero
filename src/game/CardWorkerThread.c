@@ -92,8 +92,6 @@ s32 SubmitCardScanRecordsJob(s32 channel, void *data) {
     if (g_cardWorkerState.channel != -1) {
         result = g_cardWorkerState.result;
     } else {
-        /* The separate `zero` reproduces retail's instruction schedule; likely
-         * a remnant of a compiled-out debug construct. */
         zero = result = 0;
         g_cardWorkerState.channel = channel;
         g_cardWorkerState.opcode = 4;
@@ -160,12 +158,6 @@ s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
 s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, void *buffer) {
     return QueueCardWorkerJob(channel, 7, (s32) fileStat, (s32) buffer);
 }
-
-/* Real callees (game/CardFileRecordScan.c) that the worker thread's own
- * opcode 4/8 cases (game/CardWorkerThread.c's CardWorkerThreadMain)
- * delegate to entirely - outside this cluster's own former
- * 0x800AE764-0x800AF1C4 gap, but part of the same card-worker-thread
- * cluster (see include/game/CardWorkerState.h). */
 
 /**
  * @note Address: 0x800AEC74
@@ -312,10 +304,6 @@ static inline s32 ReadCardFileByName(s32 channel, CARDStat *fileStat, void *buff
  * the queue idle again. Job 0 does nothing and reports the previous job's
  * result again; job 9 (StopCardWorkerThread) ends the thread. Jobs 1-3 also
  * clear the directory cache.
- *
- * DeleteCardFile reads the record list into `records` and tests that before
- * walking it with `record`; walking the list pointer itself numbers this
- * function's registers differently.
  */
 void *CardWorkerThreadMain(void *arg) {
     s32 arg1;

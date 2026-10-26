@@ -35,6 +35,10 @@ void ResetTimedEventPhaseLogs(void) {
     ClearStepTracker(&g_timedEventPhaseLog);
 }
 
+/* One function per log of g_timedEventPhaseLogs: each appends (id, time) at
+ * the log's counter and, for logs 0-2, adds time to the log's duration.
+ * Each is called only by its OpAppendTimedEventPhaseN script native. */
+
 /**
  * @note Address: 0x8005AD8C
  * @note Size: 0x2C
@@ -75,10 +79,6 @@ void AppendTimedEventPhase1(Actor *actor, f32 time) {
     g_timedEventPhaseLogs.durations[1] += time;
     g_timedEventPhaseLogs.counts[1]++;
 }
-
-/* One function per log of g_timedEventPhaseLogs: each appends (id, time) at
- * the log's counter and, for logs 0-2, adds time to the log's duration. Sole
- * caller KeroNatives_8002E2AC. */
 
 /**
  * @note Address: 0x8005ACE4

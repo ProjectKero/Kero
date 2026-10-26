@@ -28,7 +28,7 @@
 
 /* Texture coordinates of the digit atlas cell that starts `x` along (64 per
  * cell), in the fixed-point units of FloatUvUvCorners (the cell is 4096
- * wide), written the long way round as retail does. */
+ * wide). */
 #define DIGIT_CELL_U0(x) (((x) << 0xE) / 256)
 #define DIGIT_CELL_U1(x) ((((x) + 0x40) << 0xE) / 256)
 #include <string.h>
@@ -56,12 +56,7 @@
 
 extern u32 g_playerRingColors[8];
 
-/* A small per-`b` (0/1) sprintf argument table (.sdata). Declared without
- * a size: retail forms its address with lis/addi, as MWCC does only when it
- * can't assume the object is small data. */
-
-/* The Champion HUD's layout, all reached from one pooled base in
- * DrawChampionOverlay: the shot meter (frame, power fill and cursor; the
+/* The Champion HUD's layout, drawn by DrawChampionOverlay: the shot meter (frame, power fill and cursor; the
  * fourth is not drawn there), the HUD readouts, the character icons (by
  * model kind) and the frog portraits (by PlayerState.preset.color). */
 FloatUvRect g_shotMeterRects[4] = {
@@ -1023,8 +1018,7 @@ static inline void BindBlendedUiTexture(s32 texture) {
 }
 
 /* Sets the corners of the atlas cell for digit `digit`: the digits 1-4 and 5-8
- * are two rows of four cells, 9 and 0 start a third. Each branch sets the
- * corners in order, u0 v0 then u1 v1, which gives retail's store schedule. */
+ * are two rows of four cells, 9 and 0 start a third. */
 static inline void SetDigitUv(FloatUvUvCorners *uv, s32 digit) {
     if (digit > 0 && digit < 5) {
         s32 x = (digit - 1) << 6;
@@ -1041,9 +1035,6 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 digit) {
         uv->u1 = DIGIT_CELL_U1(x);
         uv->v1 = 0x2924;
     } else {
-        /* Retail materializes the 0x40 and ANDs it (`li 0x40; and`); this
-         * form gives that and the function's size. Fuzzy scores it lower than
-         * the folded mask, but it is fewer real differences. */
         s32 column = (digit == 0) ? 0x40 : 0;
 
         uv->u0 = DIGIT_CELL_U0(column);
@@ -1060,8 +1051,7 @@ static inline u16 GetModelKind(Actor *actor) {
 }
 
 /* Draws rects[index], or while the shot HUD slides in or out (`slide` below
- * 1) a copy of it dropped by up to 100 pixels. Retail indexes the rect in
- * each branch, so the index is passed in rather than a pointer. */
+ * 1) a copy of it dropped by up to 100 pixels. */
 static inline void DrawSlidingRect(FloatUvRect *rects, s32 index, f32 slide) {
     if (slide == 1.0f) {
         DrawFloatUvRectQuad(&rects[index], 1.0f);
@@ -1125,9 +1115,9 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
     DrawColoredFloatUvRectQuad(&rect, (grey << 24) | (grey << 16) | (grey << 8) | 0xFF, 1.0f);
 }
 
-/* DrawScaledColoredQuad with the half extents scaled in place. Retail draws
- * the 2-player loop's growing icon with this copy; the other five icon
- * quads use DrawScaledColoredQuad. */
+/* DrawScaledColoredQuad with the half extents scaled in place. The 2-player
+ * loop's growing icon is drawn with this copy; the other five icon quads use
+ * DrawScaledColoredQuad. */
 static inline void DrawScaledColoredQuadInPlace(FloatUvRect *icon, f32 yShift, f32 scale) {
     FloatUvRect rect;
     f32 cx, cy, hy, hx;
@@ -1406,9 +1396,6 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
  *
  * Every slid draw and score digit is at depth 1, and the power fill widens
  * only its u1 texture coordinate.
- *
- * Equivalent: register numbering only, in the score loops, the banner
- * cases and the icon quads.
  */
 void DrawChampionOverlay(LevelData *level) {
     PlayerState *player = &level->playerStates[level->activePlayer];
@@ -1477,8 +1464,7 @@ void DrawChampionOverlay(LevelData *level) {
         }
 
         /* The target distance: its label, unit and point, then the digits,
-         * the tens shown whenever the hundreds are (retail has the one tens
-         * block, jumped into after the hundreds). */
+         * the tens shown whenever the hundreds are. */
         DrawFloatUvRectQuad(&g_hudRects[6], 1.0f);
         DrawFloatUvRectQuad(&g_hudRects[12], 1.0f);
         DrawFloatUvRectQuad(&g_hudRects[11], 1.0f);
@@ -1731,8 +1717,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
  * turn), least significant first, right to left.
  *
  * Every digit cell, the turn's included, takes its u corners from `x`, the
- * cell's start in 64ths, as SetDigitUv's third row does: retail shifts the
- * column by 6 once and derives both corners from it.
+ * cell's start in 64ths, as SetDigitUv's third row does.
  */
 void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     f32 fade = 1.0f;
@@ -1823,13 +1808,8 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
  * Lazily kicks a resource load (`GetResourceSlot(8)` -> `LoadTextureCacheEntry`) the
  * first time `IsResourceSlotLoaded(8)` reports not-yet-loaded, then always sets
  * up a fixed TEV/texture render state and draws the `index`'th
- * `g_levelBoxUvRects` rect via `DrawFloatUvRectQuad`.
- *
- * `BindTexture`'s argument is `GetResourceSlotBinding(8)`'s
- * OWN return value (real retail never sets up a fresh `r3` between the
- * 2 calls, letting the first call's return value fall straight through
- * as the second's argument) - not 2 independent calls, confirmed via
- * disasm.
+ * `g_levelBoxUvRects` rect via `DrawFloatUvRectQuad`, bound through
+ * `GetResourceSlotBinding(8)`.
  */
 void DrawIndexedLevelBox(u32 index, s32 unused) {
     if (IsResourceSlotLoaded(8) == 0) {
@@ -1848,24 +1828,15 @@ void DrawIndexedLevelBox(u32 index, s32 unused) {
  * @note Size: 0xE4
  * @note Match: 100%
  *
- * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `player < 0`
- * check reads the raw incoming register with no `extsb`, and its
- * `GetLanguage()` call has no `clrlwi` before it - both narrower types
- * inserted spurious truncations. Called once per frame from
+ * Called once per frame from
  * `UpdateLevelState` as `DrawFormattedLevelMessage(ctx[
  * 0x861B], ctx[0x861A])`. A no-op unless `player >= 0`. Formats a
  * message string via `sprintf` using the current language's format
- * string (`g_levelMessageFormats[lang][0]`) and `g_playerNumberStrings[b]`, draws it,
+ * string (`g_levelMessageFormats[lang][0]`) and `g_playerNumberStrings[player]`, draws it,
  * then draws the current language's fixed line-1/line-2 text
  * (`g_levelMessageFormats[lang][1]`/`[2]`) - the line-2 draw is skipped
  * when that language's own line-2 string is empty (first byte 0). The
- * colour argument (`0xF2F264FF`, an integer packed-color value, same
- * at all 3 call sites) is loaded into a GPR, not an FPU register -
- * `DrawText`'s `colorArg` is a plain `s32`, not a float.
- *
- * NonMatching: the second DrawText call. Retail computes the line pointer
- * before the last float argument; with DrawText's floats-first prototype
- * (which its other callers need) ours loads the float first.
+ * colour (`0xF2F264FF`, a packed RGBA value) is the same for all 3 lines.
  */
 void DrawFormattedLevelMessage(s32 unused, s32 player) {
     char buf[0x100];
@@ -1890,10 +1861,7 @@ void DrawFormattedLevelMessage(s32 unused, s32 player) {
 }
 
 /* The blinking cursor of the champion HUD: five rects always, four more on
- * odd half-seconds. A plain static defined here, as retail's pool shows:
- * deferred codegen compiles it between DrawPlayerColorRings and
- * DrawFormattedLevelMessage, which pools its constants there, and inlines
- * it into DrawChampionOverlay; the linker strips the unused copy. */
+ * odd half-seconds. */
 static void DrawChampionBlink(LevelData *level) {
     s32 blink = (2.0f * g_scene->elapsedTime);
 
@@ -1926,11 +1894,8 @@ static void DrawChampionBlink(LevelData *level) {
  * a height that rises with `fade` below 1. The ring colour is entry `slot`
  * of the player colour table; slot 0 is the rainbow instead, blending
  * between the table's entries 1-7 as `time` runs through them (seven in
- * seven seconds).
- *
- * The blend is written `frac * b + (1 - frac) * a`: that operand order
- * gives retail's multiply-add. The three rings share one rect whose
- * texture coordinates are set once, as in retail.
+ * seven seconds). The three rings share one rect whose texture coordinates
+ * are set once.
  */
 void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     u32 packed = g_playerRingColors[slot];

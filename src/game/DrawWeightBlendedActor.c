@@ -66,12 +66,6 @@ static inline void SetInterleavedWeightArrays(u8 *arrays, int stride, int weight
  * position, normal and coordinates, followed by the same counts; each
  * vertex is then a single u16 index used for every attribute (triangles
  * 3 u16s, quads 4).
- *
- * Equivalent: the callee-saved registers are assigned in a different
- * order (`w`, `slot` and the coordinate count trade r27-r31). The
- * interleaved coordinate loop is an inline helper: its `i` and `off` are
- * inline locals, so their two zeros share one `li` (the second a copy), as
- * in retail; as locals of this function each gets its own `li`.
  */
 void DrawWeightBlendedActor(Actor *node, void *item) {
     WeightBlendedDrawData *slot = node->extraData;

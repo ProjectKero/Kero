@@ -46,7 +46,6 @@ s32 g_ringTargetShapeIndex = -1;
 
 Actor *g_candidateActors[30];
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 s32 g_pickedLoadCount[2];
 s32 g_pickedCount;
 Actor *g_pickedActors[2];
@@ -56,34 +55,21 @@ Actor *g_currentSpiderweb;
 s32 g_pickedActorsSettled;
 
 
-/* Real names/values confirmed via direct retail .sdata2 byte reads (same
- * method as InitTrampoline's own
- * pooled-constant block). Referencing these instead of bare literals
- * closes the relocation-name gap against retail's own real symbols with
- * no byte/instruction change - see kero-register-tiebreak's
- * anonymous-vs-named pooled constant note. */
-
-
-/* A per-point "fan" index triple - unconfirmed purpose beyond the
- * write pattern itself (see this file's own top comment). */
+/* A per-point "fan" index triple (6 bytes); its purpose is unknown. */
 typedef struct {
     u16 unk0;
     u16 unk2;
     u16 unk4;
 } FanIndexEntry;
 
- /* 6 bytes */
-
-/* A 4-short "quad" index group of the trailing ring-to-ring connectivity
- * table below - unconfirmed purpose. */
+/* A 4-short "quad" index group (8 bytes) of the trailing ring-to-ring
+ * connectivity table below; its purpose is unknown. */
 typedef struct {
     u16 unk0;
     u16 unk2;
     u16 unk4;
     u16 unk6;
 } QuadIndexEntry;
-
- /* 8 bytes */
 
 static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData *web);
 
@@ -100,11 +86,6 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
  * become a fixed flat box, a radius other than 1 scales the actor uniformly,
  * and the parent group is flagged. Called by OpInitTrampoline and by
  * InitSpiderweb.
- *
- * A `cached` local reloads g_ringShapeIndex only on the recompute path
- * (retail's skip-branch reuses the pre-comparison register). The last store
- * re-reads `extra->radius` rather than reusing `radius`, as retail does after
- * the call.
  */
 void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
     ShapeTable *table = g_scene->shapeTable;
@@ -162,8 +143,8 @@ void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Retail-contiguous sibling of ResetPickedActorGlobals above: resets just
- * g_pickedActorsSettled (one of the 6 globals above) to 0 and returns 1.
+ * Resets g_pickedActorsSettled to 0 and returns 1. InitTrampoline installs
+ * it as the spiderweb's callback.
  */
 s32 ResetPickedActorsSettled(void) {
     g_pickedActorsSettled = 0;
@@ -176,8 +157,8 @@ s32 ResetPickedActorsSettled(void) {
  * @note Match: 100%
  *
  * Resets 6 s32 globals: g_ringShapeIndex/g_ringTargetShapeIndex to -1,
- * g_pickedActorsSettled/g_currentSpiderweb/g_pickedCount/g_pickedLoadCount to 0. Confirmed
- * caller is ResetLevelExitState (game/ResetLevelExitGlobals.c), called
+ * g_pickedActorsSettled/g_currentSpiderweb/g_pickedCount/g_pickedLoadCount to 0. Called
+ * by ResetLevelExitState (game/ResetLevelExitGlobals.c), called
  * unconditionally as the first step of ExitLevelState
  * (LevelStateExit).
  */
@@ -217,13 +198,9 @@ void LoadPickedActors(s32 firstSlot, s32 count) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Pushes arg0 onto the end of g_candidateActors's pool and bumps its count
- * (g_candidateCount). Retail-contiguous with PlaceActorsAtRandomCandidates above and
- * LoadPickedActors below (both still unclaimed) - all 3 clearly share this
- * same pool (LoadPickedActors resets it to empty, PlaceActorsAtRandomCandidates randomly draws
- * from it, reading each entry's own extra-data +0x2E field the same way
- * IsSpiderwebPicked does). No confirmed caller found
- * yet.
+ * Pushes `actor` onto the end of the g_candidateActors pool and bumps its
+ * count (g_candidateCount). LoadPickedActors empties the pool, and
+ * PlaceActorsAtRandomCandidates draws from it at random.
  */
 void PushCandidateActor(Actor *actor) {
     g_candidateActors[g_candidateCount++] = actor;
@@ -273,10 +250,8 @@ void PlaceActorsAtRandomCandidates(s32 count) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Reads a u16 from the actor's own extra-data buffer at +0x2E. Confirmed
- * caller is OpIsSpiderwebPicked
- * (KeroNatives_8002E934), reached only through
- * g_keroNatives.
+ * Returns the actor's `picked` flag (a u16 in its extra data at +0x2E).
+ * Called by the script native OpIsSpiderwebPicked.
  */
 s32 IsSpiderwebPicked(Actor *actor) {
     TrampolineExtraData *extraData = actor->extraData;
@@ -464,12 +439,6 @@ static inline f32 DistanceBetween(Vec *a, Vec *b) {
  * becomes the one the frog is on (a previous web is put to rest) and is
  * drawn with the ring shape. Returns 0 for a frog that can't be caught, 2
  * for a miss or when input is locked.
- *
- * The holder distance goes through an inline helper, which puts its delta
- * at retail's stack slot. NonMatching: the inlined
- * FindNearestShapePoint's shape, cursor and extraData pointers take r25,
- * r26, r29 where retail has r29, r25, r26; declaration orders and
- * assignment positions of the caller's locals did not change that.
  */
 s32 HitTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
     RenderSlotExtraData *moverExtra = mover->extraData;
@@ -562,15 +531,10 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
     return best;
 }
 
- /* 0x10 bytes */
-
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
  * @note Match: 99.32% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
- *
- * `texId` is a u16: retail stores it to the 16-bit textureId field without
- * truncating it, and InitTrampoline passes a u16 textureId.
  *
  * Allocates a fresh 0x45C-byte "shape" record (Z_Malloc, memset to
  * 0xFF first), then:
@@ -594,10 +558,8 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *    i.e. a radial gradient UV, consistent with a bullseye/target-ring
  *    texture,
  *  - builds 2 small trailing index-ish tables at +0x36c (8 "fan" triples,
- *    6 bytes each) and +0x39c (24 "quad" groups, 8 bytes each) - both
- *    write real confirmed VALUES (see
- *    the FanIndexEntry/QuadIndexEntry writers below) but their role
- *    is almost certainly display-list connectivity for the ring fan,
+ *    6 bytes each) and +0x39c (24 "quad" groups, 8 bytes each), probably
+ *    display-list connectivity for the ring fan,
  *  - flushes the whole record from cache (DCFlushRange) and appends it
  *    to `g_scene->shapeTable` via game/AppendShapeTableEntry.c,
  *    returning ITS return value (the new shape's own index)
@@ -606,15 +568,6 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *    g_ringShapeIndex/g_ringTargetShapeIndex and writes back into `actor->shapeIndex`.
  *
  * The box half-extent is 4.0f / FastSqrt(2.0f).
- *
- * The quad rows reuse `ring` as their counter. MWCC gives that second,
- * independent use of the variable a compiler temporary of its own, and
- * value numbering then seeds the strength-reduced `lo` with a copy of the
- * counter (`mr r8, r10`), as retail does. `first` before `lo` gives
- * retail's order for their two steps. `ring, i` declared ahead of `vtx`
- * and `fan` gives retail's numbering for raw, quad, fan, vtx and ring.
- *
- * Equivalent: register numbering only, in the quad rows.
  */
 s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     s32 next;
@@ -757,9 +710,6 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
  * it is farther out on, scaled by the web's radius). Then it rebuilds the
  * stored normals of the points from the heights it left, and flushes the
  * points to memory.
- *
- * The ring indices are declared ahead of `vertices` and the ring counters
- * start in the for initializer: that order gives retail's registers.
  */
 void SetSpiderwebSpokeDepth(TrampolineExtraData *web, ShapeRecord *shape, s32 spoke, f32 depth) {
     ShapeVertex *pressed;
@@ -851,13 +801,6 @@ void SetSpiderwebSpokeDepth(TrampolineExtraData *web, ShapeRecord *shape, s32 sp
     }
     DCFlushRange(vertices, shape->firstPrimitive.vertexCount * sizeof(ShapeVertex));
 }
-
-/* Real named pooled-constant globals (not bare literals) - see
- * kero-register-tiebreak skill's "anonymous-vs-named pooled constant"
- * note: referencing these instead of literal 1.0f/0.0f/etc. closes the
- * relocation-name gap against retail's own real .sdata2 symbols with no
- * byte/instruction change. */
-
 
 /**
  * @note Address: 0x800851B8

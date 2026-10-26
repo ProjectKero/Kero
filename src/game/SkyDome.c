@@ -22,10 +22,7 @@
 #include "game/Scene.h"
 
 /* Stores `value` into `*out` as an s16 with 10 fraction bits, through the
- * GQR6 format GenerateDomeConeMesh programs (OSFastCast.h's technique).
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
- * stores convert through GQR 6, which only psq_l/psq_st can do. */
+ * GQR6 format GenerateDomeConeMesh programs (OSFastCast.h's technique). */
 static inline void StoreTexCoord(register f32 value, register s16 *out) {
     /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
@@ -60,8 +57,8 @@ static inline void ReleaseSkyDomeTexSlots(SkyDome *dome) {
  * @note Match: 100%
  *
  * Allocates and initializes a dome; InitScene stores it into
- * Scene.skyDome. The buffer frees and the slot scan are dead on a zeroed
- * object, but retail has them. Returns NULL if the allocation fails.
+ * Scene.skyDome. The buffer frees and the slot scan do nothing on a zeroed
+ * object. Returns NULL if the allocation fails.
  */
 SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unused, f32 centerY, f32 skirtY, f32 topAngle) {
     SkyDome *dome = Z_Malloc(sizeof(SkyDome));
@@ -126,7 +123,7 @@ void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unused
  *
  * Frees the mesh and empties every texture slot. The slot scan that
  * would release each slot's binding runs after the slots were already
- * reset to -1, so it never does anything; retail keeps it
+ * reset to -1, so it never does anything
  * (ReleaseSkyDomeTexSlots, shared with CreateSkyDome and ResetSkyDome).
  */
 void ReleaseSkyDome(SkyDome *dome) {
@@ -158,8 +155,8 @@ void SetSkyDomeVisible(SkyDome *dome, BOOL visible) {
     dome->visible = visible;
 }
 
-/* Writes the quads of every ring; the loop counters and the running index stay
- * the caller's, which is how the retail registers are laid out. */
+/* Writes the quads of every ring into the caller's loop counters and
+ * running index. */
 static inline void WriteDomeRingQuads(s32 *ring, SkyDome *dome, s32 ringVertexCount, u16 **idx, s32 *seg) {
     for (*ring = 0; *ring < dome->rings + 1; (*ring)++) {
         s32 base = *ring * ringVertexCount;
@@ -195,14 +192,10 @@ static inline void WriteDomeRingQuads(s32 *ring, SkyDome *dome, s32 ringVertexCo
  * Returns FALSE if either allocation fails.
  *
  * Texture coordinates go out through GQR6, which this function sets to
- * s16 with 10 fraction bits; `mtspr` and the quantized `psq_st` are the
- * two instructions with no C spelling.
+ * s16 with 10 fraction bits.
  *
  * Each ring's quads are written through `quad`, a copy of the running
  * `idx` taken at the start of the ring; both advance together.
- *
- * Asm: it writes a GQR (GQR6), a special-purpose register that C cannot
- * reach.
  */
 BOOL GenerateDomeConeMesh(SkyDome *dome) {
     u16 *idx;

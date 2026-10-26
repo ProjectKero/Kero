@@ -36,7 +36,7 @@ s32 GetSoundMode(void) {
  *
  * Called once from MainLoop, at boot. Registers Z_Malloc/
  * Z_Free as the heap-allocator callbacks for InitSoundBankState
- * (InitSoundBankState, the real sound-engine init), then zeroes
+ * (the sound-engine init), then zeroes
  * the whole 8-slot g_ambientSoundChannelState array and resets every
  * slot's own `loadedTrackId` field to -1 (no track loaded).
  */

@@ -399,13 +399,9 @@ void SetTargetIdAndFlag(void *ctx, s8 id) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * `extra->pose` selects the state. The case-1 path calls
- * AdvanceAnimTimerAndEvaluate's own real 2-arg canonical signature (f32(void
- * *ctx, f32 delta)) - retail disasm confirms no f1 setup happens anywhere in
- * THIS function before that call, meaning `delta` is whatever
- * UpdateWalkerPose's caller (UpdateModelActor) left in f1 at entry, so its
- * 3rd (float) parameter makes that forwarding explicit. `extra` is unread in the
- * case-1 path.
+ * `extra->pose` selects the state: 0 resets the anim time and refines the
+ * ground height, 1 advances the animation by `delta`, the frame time passed
+ * on from UpdateModelActor.
  */
 void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
     switch (extra->pose) {

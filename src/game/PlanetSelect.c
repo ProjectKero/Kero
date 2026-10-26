@@ -61,6 +61,8 @@
 
 static const Color4f kGroupBColor = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kGroupAColor = {0.0f, 0.0f, 0.0f, 0.0f};
+/* The colors of PlanetSelectConfirmPhase's timer-only (kind 2) screen fade,
+ * the same pair as game/FrontEnd.c's StartBootFinalLoadFade. */
 static const Color4f kFadeOutStart = {0.0f, 0.0f, 0.0f, 0.0f};
 static const Color4f kFadeOutEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
@@ -70,14 +72,11 @@ extern f32 g_worldHubPlanetTilts[5];
 
 typedef s32 (*PlanetSelectPhaseFn)(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
-/* Defined after its user, which loads it as retail does. */
 PlanetSelectPhaseFn g_planetSelectPhaseHandlers[2] = {
     PlanetSelectPickPhase,
     PlanetSelectConfirmPhase,
 };
 
-/* Scales planet `index` (its actor passed in: a caller local gives it
- * retail's register) up by its selection highlight. */
 TexturedRect g_planetSelectRects[4] = {
     { 424, 43, 624, 107, 0, 0, 12800, 8192 },
     { 424, 43, 624, 107, 0, 8192, 12800, 16384 },
@@ -87,6 +86,7 @@ TexturedRect g_planetSelectRects[4] = {
 
 TexturedRect g_planetSelectBackRect = { 81, 59, 177, 91, 0, 12288, 12288, 16384 };
 
+/* Scales planet `index` (its actor `planet`) up by its selection highlight. */
 static inline void GrowPlanet(PlanetSelectState *state, Actor *planet, s32 index) {
     f32 scale;
 
@@ -102,8 +102,8 @@ static inline void GrowPlanet(PlanetSelectState *state, Actor *planet, s32 index
  * @note Size: 0x224
  * @note Match: 100%
  *
- * See game/PlanetSelectState.h for the real Init/Update/Exit writeup
- * and the PlanetSelectState struct's own field-by-field evidence.
+ * GAME_STATE_PLANET_SELECT (14)'s init. See game/PlanetSelectState.h for
+ * the PlanetSelectState struct.
  */
 void InitPlanetSelectState(void) {
     Scene *scene = g_scene;
@@ -174,20 +174,7 @@ void InitPlanetSelectState(void) {
  * @note Size: 0x7C
  * @note Match: 100%
  *
- * See game/PlanetSelectState.h for the full writeup. Retail re-reads
- * `g_selectScreenState` fresh at each field access rather than caching it in a
- * local - reproducing that (no `state` local at all) closed most of the
- * residual (86.39% -> 99.94%). The final 2-word gap turned out to be a
- * REAL struct bug, not a compiler quirk: `texId174`/`texId180` were
- * declared as separate scalar fields, but they're really the `boundIndex`
- * member (+0x8) of the already-declared `texCacheEntry16C`/
- * `texCacheEntry178` TextureCacheEntry structs (0x16C+8=0x174,
- * 0x178+8=0x180, confirmed against retail's own `lwz r3, 0x174(r28)`/
- * `0x180(r28)` in UpdatePlanetSelectState). Declaring both offsets
- * a 2nd time out of true memory order corrupted every subsequent field's
- * computed offset, including dvdAssetEntry (+8 too high). Retyping those
- * 2 fields as TextureCacheEntry and reading `.boundIndex` fixed the real
- * layout everywhere at once.
+ * See game/PlanetSelectState.h for the full writeup.
  */
 void ExitPlanetSelectState(void) {
     SetAmbientSoundChannel(0, 0);
@@ -302,10 +289,6 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
     FinishFrameCopy();
 }
 
-/* see DrawableQuadSetters's own real definition */
-/* Return type unconfirmed; used here as void. */
-/* real 3-arg signature confirmed via this call site only - no other known caller yet */
-
 /* Clears player `player`'s score and round fields. */
 static inline void ClearPlayerRound(s32 player) {
     g_levelTransitionParams.players[player].score = 0;
@@ -337,74 +320,36 @@ static inline void SelectTargetPlanet(PlanetSelectState *state) {
  * planets, which RotateWorldCarousel turns around their orbit as the
  * cursor moves.
  *
- * On phase 0's own first tick (state->unk2==0, reset by any phase change
- * into here) it one-time-allocates a UI widget (state->widget,
- * AllocWidgetRecord), configures it via the same +0x1C/+0x1D/+0x20/+0x38 fields
- * DrawableQuadSetters/game/CreateResultsWidget.c's own identical widgets use,
- * fetches the current language via GetLanguage and shows planet 0's
- * name and description (g_selectionDescriptions[lang][0]) in it via
- * SetWidgetRecordText, resets selectedIndex/targetIndex to 0, and seeds
- * slots[0].highlight to 1.0 (the other 4 slots stay 0.0 from the state's own
- * Init-time zero-fill).
+ * On its first tick in this phase (state->unk2 == 0) it opens the text
+ * widget (state->widget) showing the current planet's name and
+ * description (g_selectionDescriptions), resets selectedIndex/targetIndex
+ * to 0 and lights slot 0's highlight.
  *
- * Every tick: `heldOr & PAD_BUTTON_X` requests the help overlay
- * (state->unk154 = 1, early return -1) - otherwise state->unk154 is cleared.
- * If selectedIndex != targetIndex, a move is already in progress: eases
- * transitionBlend by +=/-= dt away from 0.0 toward whichever of +-1.0
- * matches the move's own direction, calls RotateWorldCarousel(selectedIndex,
- * targetIndex, transitionBlend) every tick (real purpose unconfirmed - no
- * other caller yet), and crossfades slots[selectedIndex].highlight down /
- * slots[targetIndex].highlight up by dt each tick. Once transitionBlend
- * reaches/passes +-1.0 the move COMMITS: both slots snap to their final
- * 0.0/1.0 values, selectedIndex := targetIndex, transitionBlend resets to
- * 0.0, and (unless the newly-committed index is a locked one - index 4
- * gated on `g_currentSaveSlot+0x4E`, index 2 gated on `g_currentSaveSlot+0x5C`
- * (both real u16 fields, not-yet-named save-slot unlock flags - see
- * include/game/SaveSlotState.h's own updated comment) the widget's
- * planet text is refreshed the same way as the initial setup.
+ * Every tick: holding X requests the help overlay (state->unk154 = 1)
+ * and returns; otherwise state->unk154 is cleared.
  *
- * If idle (selectedIndex == targetIndex) instead: `trgOr & PAD_BUTTON_A`
- * attempts to CONFIRM the current pick. If the pick is locked (same +0x4E/
- * +0x5C gate as above), plays an error sound (0x17C) and returns -1
- * (stays). Otherwise: frees state->widget, then builds a real "pending
- * round setup" descriptor at the shared `g_generatedCourse` blob (the exact same
- * one ResultsStateExit's own g_activeCourse alias reads back after the
- * round to grant rewards) - byte 3's top 3 bits latch selectedIndex itself
- * (the "unlock group" ResultsStateExit.c's comment already documents from
- * the read side), then 4 loop iterations assign each of up to 4
- * opponents/holes a DISTINCT randomly-shuffled course index in the range
- * `selectedIndex*4+8 .. +11` (bytes 4/6/8/0xA) plus an independent
- * MTRandomSmall()%6 byte (bytes 5/7/9/0xB) each - the SAME
- * `(courseIndex-8)/4` course-group-of-4 layout ResultsStateExit's own
- * comment already documents from the opposite (reward-time) side. This
- * CONFIRMS selectedIndex doubles as a course-group selector (0-4, one of
- * the 5 groups ResultsStateExit.c already names): it is the planet whose
- * name and description g_selectionDescriptions holds.
- * g_activeCourse is then pointed at this freshly-filled descriptor,
- * several `g_levelTransitionParams` byte/word fields are zeroed, `[1]` and
- * `g_pendingStageIndex` both get the first opponent's own assigned course index,
- * `[0x94]/[0x95]` get a RANDOM (not selection-derived) pair from
- * `g_holeModePairs` (meaning beyond "a distinct byte pair" unconfirmed), a
- * save-slot byte (`+0x41`) is cleared, a confirm sound (0x179) plays, and
- * the function returns 1 - advancing g_planetSelectPhaseHandlers's own phase index to
+ * While a move is in progress (selectedIndex != targetIndex),
+ * transitionBlend runs from 0 toward +1 or -1 by dt, turning the carousel
+ * (RotateWorldCarousel) and crossfading the two planets' highlights; at
+ * +-1 the move ends on the target planet (SelectTargetPlanet), which also
+ * refreshes the widget text.
+ *
+ * Otherwise, A picks the planet. Planets 2 and 4 are locked until
+ * rivalWins[11] / rivalWins[4] are set; a locked pick plays sound 0x17C.
+ * A valid pick closes the widget and fills g_generatedCourse for that
+ * planet: the player's character, no intro movie, the planet as `world`,
+ * and four holes on the planet's four stages (8 + planet * 4 .. +3) in a
+ * random order, each with a random mode (0-5). g_activeCourse is pointed
+ * at it, every player's round is cleared, the first hole's stage and
+ * g_holeModePairs entry are loaded into g_levelTransitionParams,
+ * courseHole is reset, sound 0x179 plays and it returns 1 to advance to
  * PlanetSelectConfirmPhase.
  *
- * If NOT confirming: `heldOr & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)`
- * starts a move to selectedIndex+1 (wrapping 5->0); `heldOr &
- * (PAD_SYNTH_STICK_RIGHT | PAD_BUTTON_RIGHT)` starts a move to
- * selectedIndex-1 (wrapping -1->4) - NOTE these 2 checks use `heldOr`
- * (held, not just-pressed), unlike every other bit test in this function -
- * either way only `targetIndex` changes this tick, so the "in progress"
- * branch above picks it up next tick. Then,
- * independently of any move: `trgOr & (PAD_SYNTH_STICK_UP|PAD_BUTTON_UP)`
- * clears bit 0 of `g_levelTransitionParams[0x96]`, `trgOr &
- * (PAD_SYNTH_STICK_DOWN|PAD_BUTTON_DOWN)` sets it - this is the SAME flag
- * bit PlanetSelectState's own UpdatePlanetSelectState
- * already reads to pick which of the 2 highlight-pulse quad pairs
- * (g_planetSelectRects[0]/[3] vs [1]/[2]) to draw, i.e. an UP/DOWN tab toggle for
- * a second on-screen panel. Either the tab toggle OR a just-started move
- * plays UI sound 0x177 (ClearWidgetRecordText(state->widget) also runs on a
- * just-started move, real purpose unconfirmed).
+ * Holding left/right starts a move to the next/previous planet (wrapping
+ * over 0-4); pressing up/down clears/sets g_levelTransitionParams.flags
+ * bit 0, which picks the tab UpdatePlanetSelectState highlights. A tab
+ * change or a new move plays sound 0x177; a new move also clears the
+ * widget text.
  */
 s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
@@ -477,11 +422,8 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
                 course->requiredProgress = 0;
                 course->world = state->targetIndex;
 
-                /* CONFIRMED against retail: `draw` is reused BOTH as the
-                 * bit-exclusion test AND as the assigned course offset -
-                 * a single-random-source reject-and-retry technique that
-                 * collectively assigns a random PERMUTATION of {0,1,2,3}
-                 * across the 4 iterations, not 2 independent draws. */
+                /* Each draw is retried until it picks an unused offset, so
+                 * the four holes get a random permutation of {0,1,2,3}. */
                 for (i = usedMask = 0; i < 4; i++) {
                     s32 bit;
                     s32 draw;
@@ -547,47 +489,20 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
     return -1;
 }
 
-/* Real per-call-site 4-arg shape of FlushTextureCacheEntry, as
- * used by InitPlanetSelectState below - differs from
- * include/game/TextureCacheFade.h's own established 3-arg
- * (entry, value, flags) signature used by every OTHER known caller; ground-
- * truth disasm here confirms a real 4th argument (a byte COUNT computed as
- * `nextOffset - offset`, inserted between `value` and `flags`) that the
- * existing header's other call sites don't pass. Declared locally rather
- * than changing the shared header (which would need re-verifying every
- * other caller). */
-
-/* Real per-call-site 4-word rodata source pair for
- * PlanetSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED
- * via direct DOL byte read: kPlanetSelectFadeColorStart = {0,0,0,0}, kPlanetSelectFadeColorEnd =
- * {0,0,0,0x3F800000(1.0f)} - the exact same shape as
- * game/FrontEnd.c's StartBootFinalLoadFade colors
- * for the SAME SetScreenFadeOverlayThresholds(overlay, 2, ...) "kind 2 = non-visual completion
- * gate" call. */
-
 /**
  * @note Address: 0x80084260
  * @note Size: 0x110
  * @note Match: 100%
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 1 - runs once
- * PlanetSelectPickPhase (entry 0, below) confirms a pick and returns
- * 1. Real behavior: the exact same SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType
- * ScreenFadeOverlay non-visual completion gate (SCREEN_FADE_OVERLAY_KIND_TIMER)
- * idiom as FrontEndAwaitSaveSlotSelectLoad's own
- * FrontEndAwaitSaveSlotSelectLoad (identical g_screenFadeOverlay,
- * identical kind=2 call shape, identical `>=` elapsed/duration completion
- * test). On its own first tick (state->unk2==0, reset by the phase change
- * into here) it sets up the shared overlay once; every tick after that it
- * checks whether the elapsed/duration timer has completed, and once it has, queues the actual
- * game-state transition (`g_nextGameStateIndex = GAME_STATE_NOW_LOADING`,
- * `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`) and leaves this whole state entirely via
- * MainLoop's own pending-transition mechanism - NOT via this handler's own
- * return value, which always stays -1 (this phase never advances
- * g_planetSelectPhaseHandlers's own index again). This is the exact GAME_STATE_NOW_LOADING
- * transition site UpdateVsSetupWizard's own top comment
- * already found via an exhaustive scan and flagged as consistent-with but
- * not-yet-traced-to the 14->19 chain - CONFIRMED now to be this function.
+ * PlanetSelectPickPhase (entry 0) confirms a pick and returns 1. On its
+ * first tick (state->unk2 == 0) it starts a one-second timer on
+ * g_screenFadeOverlay (SCREEN_FADE_OVERLAY_KIND_TIMER, as
+ * FrontEndAwaitSaveSlotSelectLoad does); once the timer completes it
+ * queues the move to GAME_STATE_NOW_LOADING through MainLoop's pending
+ * transition. It always returns -1, so the phase never changes again. This
+ * is the GAME_STATE_NOW_LOADING step of the 14->19 chain UpdateVsSetupWizard
+ * describes.
  */
 s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
@@ -624,9 +539,6 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
  * in fog, then each planet's spin advances and its rotation is rebuilt,
  * tilted by g_worldHubPlanetTilts about the axis perpendicular to its
  * position. Unlike the world hub's, the centre model does not spin here.
- *
- * The two grown planets are the caller's locals (`planet`, then `target`
- * in its own block): GrowPlanet's own local put them in other registers.
  */
 void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
     SceneView *view;
@@ -710,10 +622,7 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
 
 /* The prompt over the planets: one pair of its quads (which pair depends
  * on bit 0 of the transition flags), the second pulsing in alpha with
- * highlightPulsePhase. A plain static after DrawPlanetSelectScene, as
- * retail's pool shows: compiled first (deferred functions go in reverse),
- * then inlined into UpdatePlanetSelectState; the linker strips the unused
- * copy. */
+ * highlightPulsePhase. Called by UpdatePlanetSelectState. */
 static void DrawPlanetSelectPrompt(PlanetSelectState *state) {
     f32 blend = (0.5f * SinPoly(8.0f * state->highlightPulsePhase)) + 0.5f;
     u32 tint;

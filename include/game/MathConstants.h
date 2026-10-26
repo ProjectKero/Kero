@@ -7,8 +7,7 @@
 
 #include <dolphin/types.h>
 
-/* The shared constants (game/MathConstants.c), all in small data. The
- * section on the larger ones lets MWCC address them @sda21. */
+/* The shared constants (game/MathConstants.c). */
 extern u8 kQuatNextAxis[8]; /* {1, 2, 0}: the axis after each, for matrix-to-quaternion */
 extern f32 kFloatOne;
 extern f32 kMathTwo;

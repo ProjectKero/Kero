@@ -51,10 +51,7 @@ static inline void GetBarycentric(Vec *p, Vec *e1, Vec *e2, f32 *u, f32 *v) {
  * testing its 8 corners: 1 if every corner is inside every plane, -1 if
  * all corners are outside a common plane, 0 if the box straddles. The
  * "outside" fold is seeded with 0xF, so only planes 0-3 can produce -1.
- * Inline: CullOctreeMeshFaces inlines it at its top level and calls this
- * out-of-line copy from its inlined recursion, but MWCC emits the copy
- * right after CullOctreeMeshFaces, not after ClipPolygonAgainstPlane as
- * in retail.
+ * Used by CullOctreeMeshFaces.
  */
 inline s32 ClassifyBoxVsPlanes(OctreeNode *node, s32 planeCount, Plane *planes) {
     f32 corners[8][3];
@@ -112,8 +109,7 @@ static inline void SetClipVertex(ClipVertex *dst, OctreeVertex *src) {
 /* Whether `p` lies inside the convex polygon `verts` (`count` vertices),
  * both projected onto the two axes along which the polygon's `normal` is
  * smallest (the 2D cross product of every edge with `p` must not exceed
- * 1e-7). MWCC fully unrolls the edge loop for a triangle and unrolls it
- * twice for a quad. */
+ * 1e-7). */
 static inline BOOL IsInsidePolygon(Vec *normal, Vec *p, Vec **verts, s32 count) {
     f32 ax = fabsf(normal->x);
     f32 ay = fabsf(normal->y);
@@ -158,9 +154,8 @@ static inline BOOL IsInsidePolygon(Vec *normal, Vec *p, Vec **verts, s32 count) 
  * @note Size: 0x70
  * @note Match: 100%
  *
- * AABB overlap test: `box` is a {min, max} pair. Inline, so
- * CollectGroundProbeLeavesInBox inlines it and MWCC emits the out-of-line
- * copy, which the walker's deepest inlined level calls, right after it.
+ * AABB overlap test: `box` is a {min, max} pair. Used by
+ * CollectGroundProbeLeavesInBox.
  */
 inline BOOL CheckAabbOverlap(Vec *box, Vec *otherMin, Vec *otherMax) {
     if (box[0].x > otherMax->x || box[0].y > otherMax->y || box[0].z > otherMax->z || box[1].x < otherMin->x ||
@@ -373,8 +368,7 @@ s32 FindLeafGroundHeight(OctreeNode *leaf, Vec *point, FoundNodeResult *out) {
  *
  * Finds the leaf node below `node` (via FindLeafGroundHeight) whose result is
  * closest in height to `point`, testing only children whose XZ extent
- * contains `point`. Returns whether one was found; `out` holds it. MWCC
- * inlines the recursion three levels deep.
+ * contains `point`. Returns whether one was found; `out` holds it.
  */
 s32 FindNearestOctreeNode(OctreeNode *node, Vec *point, FoundNodeResult *out) {
     FoundNodeResult tmp;
@@ -452,9 +446,6 @@ static inline void GetFaceVertexPositions(Vec * *verts, OctreeVertex *vertices, 
  * 1e-7 slack) are skipped. A quad with `quadFallbackFlags` bit 0 that
  * fails the quad test retries as its sub-triangles (v1,v2,v3) and
  * (v3,v0,v1), each against its own ComputeTriangleNormal plane.
- *
- * The hit point is computed before the vertices are gathered, which is
- * where retail schedules its store.
  */
 OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
     OctreeFace *face;
@@ -591,7 +582,7 @@ OctreeNode *CollectLeavesInBox(OctreeRoot *root, Vec *ptA, Vec *ptB) {
  * @note Match: 100%
  *
  * Pushes every leaf below `node` whose box overlaps `box` onto `*listHead`
- * (linked through `next`). MWCC inlines the recursion three levels deep.
+ * (linked through `next`).
  */
 void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **listHead) {
     OctreeNode *child;
@@ -710,8 +701,7 @@ Plane *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Sets GQR6, then culls the octree. The asm block names r7 for the scratch
- * value, as retail does.
+ * Sets GQR6, then culls the octree.
  *
  * Asm: it writes a GQR (GQR6), a special-purpose register that C cannot
  * reach.
@@ -729,8 +719,7 @@ void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, Index
 }
 
 /* out = a + (b - a) * t with t = num / den, for both the position and the
- * GQR6-quantized s16 normal. One asm block for both halves gives retail's
- * shared register colouring; the declaration order gives retail's numbering. */
+ * GQR6-quantized s16 normal. */
 static inline void LerpClipVertex(register ClipVertex *dst, register ClipVertex *a, register ClipVertex *b, f32 num, f32 den) {
 #ifdef __MWERKS__ // clang-format off
     register f32 bz;
@@ -769,25 +758,17 @@ static inline void LerpClipVertex(register ClipVertex *dst, register ClipVertex 
 #endif
 }
 
+#pragma dont_inline on
 /**
  * @note Address: 0x800C9674
  * @note Size: 0x154
+ * @note Match: 100%
  *
  * Sutherland-Hodgman clip of the `count`-vertex polygon `in` against one
  * plane, keeping the side where dot(pos, normal) + d >= 0. Crossing edges
  * emit a vertex lerped in position and in its s16 normal (quantized
  * through GQR6, which SetGqr6AndCullOctree sets up). Returns the vertex count
  * written to `out`.
- *
- * NonMatching: at entry retail schedules the 0.0f load before plane->d
- * (and so colours normal.xy f0, 0.0f f2); everything else matches. Tried
- * without effect: comparison spellings, initial-dist forms, declaration
- * orders, loop shapes, local types.
- */
-/* Retail calls this out of line. */
-#pragma dont_inline on
-/**
- * @note Match: 100%
  */
 s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
     s32 outCount;
@@ -800,8 +781,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
     s32 i;
 
     cur = &in[count - 1];
-    // Artificial register-allocator perturbation: a self-assignment with no
-    // effect. It has no basis in retail source.
+    /* Artificial: self-assignment, kept for register allocation. */
     plane->d = plane->d;
     dist = DotVec(&cur->pos, &plane->normal);
     distPrev = dist;
@@ -840,15 +820,8 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
  * original (unclipped) vertices; stops if `out` is full. The
  * Sutherland-Hodgman clip only decides visibility. With 6 planes, a face
  * whose normal is less than 0.5 along `planes[5]`'s normal is culled
- * first; otherwise a face must face up.
- *
- * A face clipped below 3 vertices goes straight to the next face (the
- * `goto`s), as retail's branches do. `backBuffer` is set up per face list
- * because that gives retail's choice of which buffer address stays in a
- * saved register; it is not otherwise needed. The buffer swap goes through
- * `next` first, which is the order retail's three moves run in.
- *
- * NonMatching: register numbering only.
+ * first; otherwise a face must face up. A face clipped below 3 vertices
+ * goes straight to the next face.
  */
 void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     ClipVertex bufB[16];
@@ -970,7 +943,7 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
  * @note Match: 100%
  *
  * Appends the visible faces of every leaf below `node` whose box is not
- * fully outside the planes. MWCC inlines the recursion one level deep.
+ * fully outside the planes.
  */
 void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     OctreeNode *child;
@@ -1039,8 +1012,6 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
  * projecting inside the face), adds the push back out along the face
  * normal to `query->push`. A quad is tested as triangles (v0,v1,v3) and
  * (v2,v1,v3). Returns the number of faces hit.
- *
- * NonMatching: float and integer register numbering in the dot products.
  */
 s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
     OctreeFace *face;
@@ -1146,8 +1117,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
  * @note Match: 100%
  *
  * Returns the OR of PushSphereOutOfLeafFaces over every leaf below `node`
- * whose box overlaps the sphere at the query's end point. MWCC inlines the
- * recursion three levels deep.
+ * whose box overlaps the sphere at the query's end point.
  */
 s32 PushSphereOutOfOctreeNode(OctreeNode *node, SphereSweep *query) {
     s32 result;

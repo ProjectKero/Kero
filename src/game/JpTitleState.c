@@ -206,24 +206,16 @@ void InitJpTitleState(void) {
     g_frameTimeNeedsReset = 1;
 }
 
-/* Real 1-arg signature confirmed via this call site (called with the
- * state's own +0x10 field); not yet independently landed. */
-/* 0-arg: the branch target for the guarding `if` lands directly on
- * `bl FreeAllWidgetRecords` with no register load before either this call
- * or the following `bl ReleaseAllPadTriggerPopupRecords`. Matches
- * ExitSaveScreenState's declaration for the same 2 functions. */
-
 /**
  * @note Address: 0x80082CAC
  * @note Size: 0x84
  * @note Match: 100%
  *
- * GAME_STATE_JP_TITLE (12)'s real exit handler: if the state's own
- * +0x10 field is non-NULL, releases it via CloseWidgetRecord and clears it;
- * unconditionally calls FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg);
- * resets the scene; frees the state's own +0x34 field via
- * Z_Free if non-NULL (clearing it); frees the whole state blob
- * via Z_Free if non-NULL; clears the state pointer.
+ * GAME_STATE_JP_TITLE (12)'s exit handler: if the state's `widget` is
+ * set, closes it via CloseWidgetRecord and clears it; calls
+ * FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords(); resets the
+ * scene; frees `asset` if set (clearing it); frees the whole state if set;
+ * clears the state pointer.
  */
 void ExitJpTitleState(void) {
     if (g_jpTitleState->widget != NULL) {
@@ -245,34 +237,27 @@ void ExitJpTitleState(void) {
  * @note Size: 0x1F8
  * @note Match: 100%
  *
- * Update handler for game state 12 (the JP title screen) - real 1-arg
- * signature (s32 elapsedFrames), also used directly as this loop's own trip
- * count (once per elapsed frame): advances the state blob's own +0xc timer by
- * a fixed per-frame rate, wrapping it past a threshold; then, once per loop
- * iteration, advances a wraparound counter (+8, wraps at 0x780), refreshes
- * the pad status (GetPadState/g_padStatus) on every iteration after the
- * first, and dispatches through a real 6-entry function-pointer table
- * (g_jpTitlePhaseHandlers, indexed by the blob's own +0 sub-state byte) - on
- * a real state change, updates +0/+1/+2 (new/old state + a reset byte) and
- * calls UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords with
- * `(g_padStatus->trg, 0.033333335f)` - the same real named 1/30 pooled
- * constant and fixed-dt convention every other real caller of these 2
- * functions uses. Advances the shared g_screenFadeOverlay/g_fadeState fade
- * timers (AdvanceScreenFadeOverlay/UpdateFadeState) once
- * per iteration - same 0.033333335f constant.
+ * Update handler for game state 12 (the JP title screen), run once per
+ * elapsed frame: advances the state's timer by a fixed per-frame rate,
+ * wrapping it past a threshold; then, each iteration, advances a wraparound
+ * counter (+8, wraps at 0x780), refreshes the pad status
+ * (GetPadState/g_padStatus) on every iteration after the first, and
+ * dispatches through the 6-entry g_jpTitlePhaseHandlers (indexed by the
+ * phase byte) - on a phase change, updates +0/+1/+2 (new/old phase + a reset
+ * byte) - and calls UpdateActiveWidgetRecords/
+ * UpdateActivePadTriggerPopupRecords with `(g_padStatus->trg, 1/30)`, the
+ * fixed step every other caller of these 2 functions uses. Advances the
+ * g_screenFadeOverlay/g_fadeState fade timers
+ * (AdvanceScreenFadeOverlay/UpdateFadeState) once per iteration by the same
+ * step.
  *
- * After the loop, unless frame updates are globally suspended
+ * After the loop, unless frame updates are suspended
  * (g_frameUpdateSuspended): resets text windows/render state, dispatches on
- * the blob's own current state byte (2 or 3: draw the movie at +0x18, if any,
- * with DrawMovieFrame; default: DrawJpTitleState), unconditionally calls
- * DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords, draws the shared
- * g_screenFadeOverlay/g_fadeState overlays (same dirty-byte-gated
- * DrawScreenFadeOverlay pattern the functions
- * establish), restores render state/finishes the frame copy, and, gated by
- * that same +0x18 field, calls the now-landed MovieDrawDone passing that
- * field's own pointer value as its real arg0 (confirmed via retail disasm -
- * retail leaves r3 resident from the preceding `lwz`/`cmplwi` gate rather
- * than reloading it).
+ * the current phase byte (2 or 3: draw the movie, if any, with
+ * DrawMovieFrame; default: DrawJpTitleState), calls
+ * DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords, draws the
+ * g_screenFadeOverlay/g_fadeState overlays, restores render state/finishes
+ * the frame copy, and, if there is a movie, calls MovieDrawDone on it.
  */
 void UpdateJpTitleState(s32 elapsedFrames) {
     s32 i;
@@ -499,8 +484,6 @@ s32 UpdateJpTitleMoviePhase(void *arg, PadSlot *pad, f32 dt) {
         break;
     case 2:
         UpdateMovieState(ctx->movie, dt);
-        /* Retail compares the movie state as a signed int here (cmpwi), while Movie.c
-         * itself compares it unsigned, so the cast is real, not a match trick. */
         if ((s32) ctx->movie->state != MOVIE_PLAYING) {
             CloseMovie(ctx->movie);
             DestroyMovie(ctx->movie);
@@ -664,12 +647,6 @@ static inline void BindLoadedTexture(TextureCacheEntry *entry) {
  * the footer strip. Phase 5 shows the options menu: for each of the three
  * options the label and the on/off pair (the lit one chosen by the toggle),
  * the cursor bar at the highlighted option, and the three toggle markers.
- *
- * Retail indexes g_jpTitleMenuRects for the pulsed row (the compiler makes
- * the row pointer) and for each plain row, rather than walking one pointer.
- *
- * The pulsed corners convert to s32 before the s16 store; converting
- * straight to s16 schedules the row's loads differently (rawdiff 62).
  */
 void DrawJpTitleState(JpTitleState *ctx) {
     s32 i;
@@ -679,8 +656,6 @@ void DrawJpTitleState(JpTitleState *ctx) {
     SetPosS16TexVtxFormat();
     FlushChannelState();
 
-    /* Retail compares the phase byte as a signed int here (cmpwi); the phase
-     * handlers compare it unsigned (cmplwi). */
     if ((s32) ctx->phase != 5) {
         TexturedRect banner;
 

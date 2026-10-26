@@ -8,7 +8,7 @@
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Real no-op stub, not an unclaimed function.
+ * Draws nothing.
  */
 void DrawPadTriggerPopupNone(PadTriggerPopupRecord *record, s32 texture, f32 openness) {
 }

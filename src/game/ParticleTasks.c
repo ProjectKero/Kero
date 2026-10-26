@@ -211,16 +211,14 @@ void ResolveTaskManagerTexture(void *ctx, s32 slot) {
  * pushes it away from the task position on x and z by how far inside radius it
  * is. The task's own hook may then retire it (by returning 0); a survivor
  * advances its color, size, gravityScale and roll, is counted, and
- * grows the task's bounds by its size on every axis. The bounds are held in
- * registers across the loop and written back at the end when the task has
+ * grows the task's bounds by its size on every axis. The bounds are kept
+ * in locals across the loop and written back at the end when the task has
  * any (an empty box seeds them otherwise). Returns how many were stepped.
  *
- * The bounds fold is paired-single min/max (ps_sel), which has no C
- * spelling; it is one asm block on the loop's register variables, as in
+ * The bounds fold is paired-single min/max (ps_sel), as in
  * SkinShapePrimitive.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * Asm: paired-single instructions have no C form.
  */
 s32 StepParticleTask(ParticleTask *task, f32 dt) {
     register Actor *bounds;
@@ -439,9 +437,6 @@ static inline void MarkParticlesUnborn(s32 count, ParticleTask *task) {
  * `initVec`, if given, is copied to both +0x88 and +0x7C. `count` and
  * `stride` are stored at +0xE/+0x1A, 0x70-byte elements have their first
  * float set to -1.0f, and +0xA0 is set to the identity matrix.
- *
- * NonMatching: count, the allocation size and the task pointer get a
- * rotation of r27-r29.
  */
 void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, u32 stride) {
     TaskManager *manager = g_taskManager;

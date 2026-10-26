@@ -205,9 +205,9 @@ is a different register pattern.
 4. If a reseed chain propagated a bad candidate, discard the scaffold and
    reseed from the current committed source.
 5. If the fix is a semantically empty perturbation (inert `if (x) {}`,
-   `do {} while (0)`, purposeless alias copies), land it but say in the
-   doc comment that it's an artificial register-allocator perturbation
-   with no confirmed basis in retail source.
+   `do {} while (0)`, a self-assignment), land it with a one-line
+   `/* Artificial: <shape>, kept for register allocation. */` and nothing
+   more. A purposeless-looking alias or temp is ordinary code: no comment.
 
 `python tools/elfutil.py permcheck` lists score-0 results not yet landed.
 Run it before tearing down any worktree that ran a permuter job.

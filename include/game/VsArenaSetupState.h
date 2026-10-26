@@ -6,30 +6,19 @@
 #include "game/GameSystem.h"
 #include "game/OverlayFade.h"
 
-/* One entry of the ~197-slot generic animated-value array that starts at
- * VsArenaSetupState+0x11C. This is the SAME struct TickApproachIntegratorWidget already has
- * a confirmed signature for (see TickThrowResultApproachValues:
- * `s32 TickApproachIntegratorWidget(f32 *approach)`, a 4-float current/target/rate/threshold
- * approach-integrator) - independently re-confirmed here via 2 more pieces
- * of evidence: (1) the function's own per-frame "tick everything" loop
- * calls TickApproachIntegratorWidget(&widgets[i]) for i in [0,0xC5) with a flat 0x10 stride;
- * (2) every other widget access in the function (indices state->unk66,
- * state->unk66+4, 13+playerIndex, 17+playerIndex, and the picked-item-icon
- * grid indices 89+playerIndex*5+slot / 177+playerIndex*5+slot, used by the
- * GET READY screen's 5-slot loadout row) lands exactly on this same
- * 0x10-aligned grid when solved algebraically from the real disassembly's
- * immediate displacements (0x120/0x124/0x160/0x164/0x1F0/0x1F4/0x230/0x234/
- * 0x6AC/0x6B0/0x6B4 etc), all of which resolve to `current@base+0` /
- * `target@base+4` / `rate@base+8` for a consistent integer widget index.
- * `threshold` (base+0xC) is never touched by this function. */
+/* One entry of the 197-slot animated-value array that starts at
+ * VsArenaSetupState+0x11C: a 4-float current/target/rate/threshold
+ * approach integrator, ticked by TickApproachIntegratorWidget (see
+ * TickThrowResultApproachValues). UpdateVsArenaSetupState ticks all of
+ * them every frame and addresses single widgets by index (state->unk66,
+ * state->unk66+4, 13+playerIndex, 17+playerIndex, and the GET READY
+ * screen's 5-slot loadout icons at 89+playerIndex*5+slot /
+ * 177+playerIndex*5+slot). It never touches `threshold`. */
 typedef ApproachValue VsArenaWidget;
 
-/* Real persistent state for VS Mode's player-setup wizard (GAME_STATE_
- * VS_ARENA's UpdateVsArenaState, game/GameStates.c - that wrapper
- * itself is still undecompiled and presumably just forwards here with a
- * computed catch-up frame count). Confirmed via the user's own real
- * gameplay screenshots to
- * be the real screen sequence: `ENTRY` (assign each of up to 4 player
+/* Persistent state for VS Mode's player-setup wizard (GAME_STATE_
+ * VS_ARENA's UpdateVsArenaState, game/GameStates.c). The screen sequence
+ * is `ENTRY` (assign each of up to 4 player
  * slots to a controller or COM) -> `ASSIGN PLAYERS` (map which physical
  * controller port drives which player number) -> `SELECT A CHARACTER AND
  * FROG` (per player, pick 1 of 20 characters then 1 of 15 "frogs" - the
@@ -37,16 +26,10 @@ typedef ApproachValue VsArenaWidget;
  * players can share a character or a frog) -> `GET READY` (per player, one
  * after another: pick up to 5 items from a shared "STOCKED" pool into a
  * 5-slot loadout, then confirm with "START...Done!") -> transition to
- * gameplay. It is not a "champion/move select screen"
- * or a "2-stage category/move picker". Landed against exactly
- * ONE function (UpdateVsArenaSetupState, UpdateVsArenaSetupState)
- * so far - most of the tail is still raw padding. Field names are generic
- * unkXX offsets where semantics aren't confirmed, following the
- * established convention for partially-understood state blobs (see game/
- * Font.h's FontAtlasContext). */
+ * gameplay. Fields whose meaning is unknown are named unkXX. */
 typedef struct VsArenaSetupState {
     PadSlot *pads[4];     /* 0x00: this frame's 4 cached local PadSlot pointers, refreshed every call */
-    s32 unk10;            /* 0x10: cleared once per catch-up-frame iteration, real purpose unconfirmed */
+    s32 unk10;            /* 0x10: cleared once per catch-up-frame iteration; purpose unknown */
     s32 stickXAccum[5];   /* 0x14: per-player accumulated horizontal stick tilt (deadzone-integrated, wraps at +-500 by +-200) */
     s32 stickYAccum[5];   /* 0x28: per-player accumulated vertical stick tilt */
     u8 pad3C[0x40 - 0x3C];
@@ -63,7 +46,7 @@ typedef struct VsArenaSetupState {
                                   * state 0), incremented back if they un-pick it (sub-state 1). */
     u8 bgScrollCounter;   /* 0x54: incremented once per catch-up-frame iteration; drives the
                             * scrolling-tile background offset in UpdateVsArenaState's
-                            * own draw pass (confirmed there via disasm) */
+                            * own draw pass */
     u8 unk55;             /* 0x55: main screen state - see UpdateVsArenaSetupState's switch:
                             * 0/1 = ENTRY (controller-vs-COM assignment), 2 = ASSIGN PLAYERS
                             * (controller-port cycling), 3 = SELECT A CHARACTER AND FROG's
@@ -71,18 +54,13 @@ typedef struct VsArenaSetupState {
                             * GET READY for players 0-3 respectively (one player's turn per
                             * state value), 10 = all done.
                             *
-                            * case 10's body (UpdateVsArenaSetupState) stores
-                            * `g_nextGameStateIndex = GAME_STATE_PLANET_SELECT` (14), not a
-                            * direct-to-gameplay transition and not GAME_STATE_HOLE_PREVIEW (19,
-                            * this state's "cancel" target from case 0). GameState.h describes
-                            * GAME_STATE_PLANET_SELECT (14) as Champion mode's single-player
-                            * character picker, and PlanetSelectState reads no VS/mode flag
-                            * that skips its pick UI, yet this call site stores literal 14 from
-                            * state 20 (VS_ARENA)'s "GET READY all done" case, alongside
-                            * UpdateVsSetupWizard's 2 stores of the same literal (its state 5's
-                            * "someone still unassigned" bail). Whether the player sees the
-                            * character-select screen again after a VS Mode per-hole re-setup
-                            * is unresolved. */
+                            * Case 10 sets `g_nextGameStateIndex = GAME_STATE_PLANET_SELECT`
+                            * (14), not a direct-to-gameplay transition and not
+                            * GAME_STATE_HOLE_PREVIEW (19, case 0's "cancel" target).
+                            * UpdateVsSetupWizard also goes to state 14. PlanetSelectState has
+                            * no VS/mode flag that skips its pick UI; whether the player sees
+                            * the planet picker again after a VS Mode per-hole re-setup is
+                            * not known. */
     u8 menuInputLocked;   /* 0x56: "menu input locked" flag, recomputed from the held-bits each state */
     s8 charPickTurn;      /* 0x57: which joined-player slot (index into playerPadSlot[]) is
                             * currently picking a character (states 3/4) */
@@ -92,8 +70,7 @@ typedef struct VsArenaSetupState {
                             * item grid, 1 = reviewing an already-picked item in the 5-slot
                             * loadout row, 2 = focused on the "START...Done!" prompt, 3 = a
                             * further 3-option sub-menu reachable from the Done prompt
-                            * (exact on-screen meaning of this last one not confirmed from
-                            * screenshots, only from control flow) */
+                            * (on-screen meaning unknown) */
     s8 stockedCursor[4];  /* 0x5D: per-player cursor position in the STOCKED item grid
                             * during GET READY */
     s8 pickedCursor[4];   /* 0x61: per-player cursor position within their own 5-slot
@@ -117,16 +94,11 @@ typedef struct VsArenaSetupState {
                              * availableFrogMask */
     u8 doneMenuCursor[4]; /* 0x74: per-player cursor (0-2) within the GET READY "Done" prompt's
                             * own 3-option sub-menu (readySubState == 3, reached from
-                            * readySubState 2's "Done" prompt via curInput 0x100) - confirmed via
-                            * its own 3-way modulo tab-glow cycling at the case-3 tail */
+                            * readySubState 2's "Done" prompt via curInput 0x100) */
     u8 pickedCount[4];    /* 0x78: per-player count of items picked so far during GET
                             * READY (0-5) */
     u8 pickedItems[4][5]; /* 0x7C: per-player picked-item-id list, i.e. the GET READY
                             * loadout (row = player, col = slot) */
-    /* 0x90-0x95: unk90/unk91 below, then unk92[4] - see field. Note 0x19C-
-     * 0x1D0 (used elsewhere to reset 4 "ready" widgets) are NOT separate
-     * fields - they algebraically resolve to widgets[8..11].current/target,
-     * so are addressed as such (not modeled here) rather than duplicated. */
     u8 unk90;             /* 0x90 */
     u8 unk91;             /* 0x91 */
     u8 unk92[4];          /* 0x92: per-player ENTRY-row animation-phase byte, paired with
@@ -143,10 +115,9 @@ typedef struct VsArenaSetupState {
     f32 unkA0[4];         /* 0xA0: per-slot idle-animation timer */
     f32 unkB0;            /* 0xB0: state-5 transition idle timer */
     s32 availableCharacterMask; /* 0xB4: bitmask over characterCursor-space (bit N set = character
-                                  * N is still selectable). Note the polarity: SET means available,
-                                  * not taken - confirmed by the cursor-cycling do/while loops, which
-                                  * skip forward until they land on a set bit, and by the "confirm"
-                                  * path, which CLEARS a character's bit when it's chosen. */
+                                  * N is still selectable). SET means available, not taken: the
+                                  * cursor skips forward to the next set bit, and choosing a
+                                  * character CLEARS its bit. */
     s32 availableFrogMask;      /* 0xB8: bitmask over frogCursor-space, same set-means-available
                                   * polarity as availableCharacterMask */
     union {

@@ -29,8 +29,7 @@ typedef struct JpTitleState {
     void *asset;            /* 0x34 - the DVD asset blob */
 } JpTitleState;
 
-/* The JP title screen's rectangle tables (game/sweep_data/sweep_data_8016C628.c): the main menu's,
- * the options menu's, and the options menu's two text pointers per row. */
+/* The JP title screen's rectangle tables: the main menu's, the options menu's, and the options menu's two text pointers per row. */
 extern TexturedRect g_jpTitleMenuRects[0xB];
 
 extern TexturedRect g_jpTitleOptionsRects[0x17];
@@ -52,8 +51,6 @@ s32 UpdateJpTitleFadeToHubPhase(void *arg, PadSlot *pad, f32 dt);
 
 s32 UpdateJpTitleMenuPhase(void *arg, PadSlot *pad, f32 dt);
 
-/* Real 1-arg signature (s32 elapsedFrames) - was void(void), a stale
- * placeholder (dropped a real argument). */
 void UpdateJpTitleState(s32 elapsedFrames);
 
 void ExitJpTitleState(void);

@@ -384,16 +384,6 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
  * exact point. A step below the world's floor lands too, at the point
  * between the step's ends that is level with the ground under its start
  * (LerpVec3 by the two heights above and below it).
- *
- * Artificial: `planeBits` and `ground`. Retail copies `plane` into a
- * register of its own (`mr r25, r28`) before it tests sweep->path and passes
- * that copy to SegmentHitsPlane. A plain pointer copy cannot survive: the
- * optimizer forwards any same-typed copy (pointer types all count as one),
- * and a copy straight from `plane` is coloured into `plane`'s own register.
- * An integer conversion is not forwarded, a conversion to a pointer is never
- * hoisted, and copying through `planeBits` (coloured with `plane`) makes
- * `ground` interfere with `plane`, which gives it r25. The round trip does
- * nothing; no retail basis for it is known.
  */
 s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAccel) {
     Vec vel;
@@ -458,7 +448,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 
     sweep->apexStep = -1;
     plane = &world->cachedPlane;
-    planeBits = (u32) plane; /* Artificial: see the doc comment */
+    planeBits = (u32) plane; /* Artificial: integer round trip, kept for register allocation. */
     minFall = -40.0f;
     step = 0;
     sweep->touchedNodes = NULL;
@@ -485,7 +475,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
             if (!(FindClosestGroundPlane(world, leaf, &next, &floorHeight) && next.y <= floorHeight)) {
                 goto faces;
             }
-            ground = (Plane *) planeBits; /* Artificial: see the doc comment */
+            ground = (Plane *) planeBits; /* Artificial: see planeBits. */
             if (sweep->path != NULL) {
                 s32 j;
                 s8 crossed = 0;
@@ -665,9 +655,6 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
  * length is left alone. CollectSweepQueryNodes then finds the nodes in the box; each one
  * that NodeTouchesSweepPath says the path touches is moved onto `sweep->touchedNodes`
  * and marked.
- *
- * Passing `count - first` straight to NodeTouchesSweepPath (not updating
- * `count`) gives retail's registers for the node walk.
  */
 s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
     Vec *dir = (Vec *) g_sweepQuery.axes[2];
@@ -939,22 +926,12 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
  * most two); returns how many. Only the part of the path beside the node is
  * looked at: its box corners in the query's frame give the first and last
  * points along the path, and the corners' heights narrow that further
- * (NarrowSortedRange; the first corner's height is left out of that, as it is
- * in retail). With the whole stretch before the arc's apex it
+ * (NarrowSortedRange; the first corner's height is left out of that). With
+ * the whole stretch before the arc's apex it
  * tests the chord from the first point to the apex and then the one from the
  * apex to the last; otherwise the chord from the first to the last, and when
  * that misses each leg in turn until one crosses. A contact records the
  * leg's first point index, the node and the point on the node, in the world.
- *
- * `count` and `apexStep` are s32 like the path indices: with an int
- * apexStep, the apex test's load of `first` is not shared with the
- * chord's `&path[first]`, which reloads it.
- *
- * The apex pair's second leg reaches the face mesh through `mesh`: retail
- * recomputes the mesh's vertex pointer for it, where passing
- * `&shape->faceMesh` again reuses the first leg's.
- *
- * Equivalent: register numbering only.
  */
 s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 count, s32 apexStep, SweepContact *out) {
     Vec corners[8];
@@ -1103,24 +1080,6 @@ s32 CollectSweepHits(MotionSweep *sweep) {
     return 0;
 }
 
-/* This TU's own literal-pool copies of shared constant VALUES (each already
- * has an identically-VALUED sibling declared elsewhere under a different
- * name/address - e.g. kFloatOne in game/Mtx44Identity.c - but retail keeps a
- * SEPARATE per-translation-unit .sdata2 slot per real MWCC literal-pooling
- * behavior, confirmed by reading the raw bytes at each of these addresses
- * directly out of the retail DOL). */
-
-/* Real 3x3 identity matrix (confirmed via raw retail .data bytes: rows
- * (1,0,0)/(0,1,0)/(0,0,1), 1 trailing 0.0f pad float to round out the real
- * 0x28-byte object) - this function only ever reads row[1] (the Y axis) out
- * of it, for the cross(YAxis, delta) perpendicular calc below. */
-
-/* Not yet decompiled elsewhere (real address 0x80141740, size 0x150) - real
- * 2-pointer-argument shape confirmed via direct disasm at its own entry
- * (dereferences params4[0]/[1]/[2]/[3], all 4 slots, not just 1): looks like
- * a gradient/HSV-style color sampler (params4 = {t, 1.0f, 1.0f, 0.0f} at
- * every call site here, only the first slot varies per vertex). */
-
 /* Sets the ribbon's alpha for this step and puts `pos` on the near edge, one eighth either side of
  * the path point; the side direction follows the segment from the previous point. */
 static inline void StepAimRibbonEdge(u8 *finalColor, f32 alphaScale, f32 fadeFrac, s32 i, Vec *pos, Vec *cur, Vec *perp) {
@@ -1152,14 +1111,11 @@ static inline void StepAimRibbonEdge(u8 *finalColor, f32 alphaScale, f32 fadeFra
  * point (wrapping below 0), and the fade climbs from 0.25 by 0.25 / count.
  * The ribbon's sideways direction is the normalized cross product of the Y
  * axis with the step back to the older point; point 0, drawn last, reuses
- * point 1's direction (and with a single point it is never set, as in
- * retail). The two vertices sit 0.125 to either side.
+ * point 1's direction (and with a single point it is never set). The two
+ * vertices sit 0.125 to either side.
  *
- * NonMatching: float register numbering.
- *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
- * stores convert through GQR 2, which only psq_l/psq_st can do.
+ * Asm: paired-single code has no C form. Its loads and stores convert
+ * through GQR 2, which only psq_l/psq_st can do.
  */
 void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
     IndexedElementArray *rec = sweep->path;

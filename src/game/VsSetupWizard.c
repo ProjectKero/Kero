@@ -42,19 +42,6 @@
 #include "game/VsSetupState.h"
 #include "game/PollPads.h"
 
-/* Real 640-entry render-slot-handle array, see LevelStateUpdateAttractMode's
- * own comment ("the SAME 640-entry render-slot-handle array Champion's own
- * code and ShopMenuGrid already use"). Each element is itself a
- * pointer to some actor/slot record, cast to s32 like every other user of
- * this array in the project. */
-
-
-/* Shared screen-fade overlay/fade-state pair drawn at the tail of many state
- * draw functions (ResultsStateUpdate/game/ScorecardStateUpdate.c/
- * LevelStateUpdate all share this exact idiom - see those files'
- * own comments). */
-
-
 VsSetupWizard *g_vsSetupState;
 
 
@@ -202,8 +189,7 @@ static void BindSlotShapeTexture(s32 slotIndex);
  * @note Match: 100%
  *
  * Snaps the scale of each of the player's 17 item icons to 1 if the item
- * is enabled, else 0. The row index is unsigned, which keeps retail's
- * per-entry multiply instead of a strength-reduced pointer.
+ * is enabled, else 0.
  */
 void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
     int i;
@@ -216,13 +202,6 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
         wizard->icons[row + i].scale.current = value;
     }
 }
-
-/* Still-unclaimed sibling function living in the same auto blob as this
- * one - real confirmed 5-arg signature and 3 real call sites (each
- * copying one of kVsSetupStateRodata's 3 sub-tables into one of this wizard's
- * own 0x300-byte text-panel buffers) only, out of this function's own
- * scope. Return value is a single confirmed byte (stored to the
- * wizard's own +0x81/+0x82/+0x83), real meaning not determined. */
 
 /**
  * @note Address: 0x800815F4
@@ -237,13 +216,9 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
  * camera, sets every panel and icon tween to its start value (each icon
  * starts on its g_vsWizardIconPos slot), and starts the fade in from black.
  * The rotation matrix built early is never read.
- *
- * The panel slides set current and target in one chained assignment: the
- * shorter code moves where the long run of stores is cut into blocks, which
- * places the icon loop's setup among the stores where retail has it.
  */
 void InitVsSetupState(void) {
-    Vec zero = {0.0f, 0.0f, 0.0f}; /* unused; its constant still leads this file's .rodata */
+    Vec zero = {0.0f, 0.0f, 0.0f}; /* unused */
     SaveSlotData *saveSlot = g_currentSaveSlot;
     Scene *scene = g_scene;
     VsSetupWizard *w;
@@ -551,8 +526,6 @@ static inline u8 *GetStockedItems(LevelTransitionPlayerRecord *players, int i) {
  * items and frog into g_currentSaveSlot (stockedItems, partyFrogs); every
  * player writes the same slot, so the last player's values remain. Then
  * releases the wizard's catalog, resets the scene and frees the wizard.
- *
- * Residual: the save slot and player pointers trade registers (r5/r6).
  */
 void ExitVsSetupState(void) {
     LevelTransitionPlayerRecord *players = g_levelTransitionParams.players;
@@ -583,15 +556,10 @@ void ExitVsSetupState(void) {
  * @note Size: 0xF8
  * @note Match: 100%
  *
- * Refreshes the GET READY screen's current cursor-highlight widget
- * position within a VS setup wizard record (see
- * UpdateVsSetupWizard's own struct-layout notes - `wizard`
- * is the same shared per-wizard record, field +0x38 the sub-state byte).
- * Only sub-states 1 and 2 (the 2 GET READY list layouts) compute a new
- * highlight rect at +0x1BA8/+0x1BAC/+0x1BB8/+0x1BBC (x/w/y/h); any other
- * state value is a no-op. State 2's row/column split (`% 5`, `/ 5`) is a
- * real compiler-generated signed-divide-by-5 idiom, not hand-written
- * shift/mask.
+ * Retargets the GET READY screen's cursor icon at the highlighted entry.
+ * Only sub-states 1 and 2 (the two GET READY layouts) move it: sub-state 1
+ * targets `listCursor`'s column of a single row, sub-state 2 the column and
+ * row of `gridCursor` in a 5-wide grid. Any other sub-state does nothing.
  */
 void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
     int state = wizard->subState;
@@ -754,9 +722,6 @@ static inline u8 GetOrderedPad(VsSetupWizard *wizard, int index) {
  * (pickIcons); picking an item flies its icon into the next pick slot,
  * and removing a pick shifts the later ones down. When every player is
  * done their picks go to g_levelTransitionParams.players[].stockedItems.
- *
- * Residual: saved-register numbering (the pad trigger bits and the phase 5
- * player loop).
  */
 void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     VsWizardIcon *pickedGridIcon;
@@ -817,10 +782,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
         wizard->frameCount = (wizard->frameCount + 1);
         wizard->fieldB1A = (wizard->fieldB1A + 1);
         phase = wizard->phase;
-        switch (phase) {                        /* switch 1 - 7-way (states 0-6); state 0 is a no-op fallthrough to the tail, matching retail's own entry 0 target */
-        case 0:                                     /* switch 1 */
+        switch (phase) {
+        case 0:
             break;
-        case 1:                                     /* switch 1 */
+        case 1:
             BuildVsPlayerOrder(wizard);
             if (padTrig & 0x200) {
                 PlayUISound(0x17B);
@@ -891,7 +856,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
             }
             break;
-        case 2:                                     /* switch 1 */
+        case 2:
             BuildVsPlayerOrder(wizard);
             if (padTrig & 0x200) {
                 wizard->phase = 1U;
@@ -974,7 +939,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
             }
             break;
-        case 3:                                     /* switch 1 */
+        case 3:
             for (orderIdx = 0; orderIdx < 4; orderIdx++) {
                 u8 order = GetOrderedPad(wizard, orderIdx);
 
@@ -1079,7 +1044,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
             }
             break;
-        case 4:                                     /* switch 1 */
+        case 4:
             if (padTrig & 0x200) {
                 if (wizard->field31 != 0) {
                     wizard->unlockedItems = (wizard->unlockedItems | (1 << wizard->field40[wizard->setupPlayer]));
@@ -1172,7 +1137,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
             }
             break;
-        case 5:                                     /* switch 1 */
+        case 5:
             wizard->startDelay = (wizard->startDelay - (1.0f / 30.0f));
             if (wizard->startDelay < 0.0f) {
                 foundPlayer = 0;
@@ -1226,7 +1191,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
             }
             break;
-        case 6:                                     /* switch 1 */
+        case 6:
             activePlayer = wizard->activePlayer;
             pickRowBase = activePlayer * 5;
             gridIcons = wizard->itemIcons[activePlayer];
@@ -1274,8 +1239,8 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 PlayUISound(0x179);
             } else {
                 subState = wizard->subState;
-                switch (subState) {         /* switch 2; irregular */
-                case 1:                             /* switch 2 */
+                switch (subState) {
+                case 1:
                     if (padTrig & 0x100) {
                         int slot;
 
@@ -1372,7 +1337,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         }
                     }
                     break;
-                case 2:                             /* switch 2 */
+                case 2:
                     if (padTrig & 0x100) {
                         pickCount = wizard->pickCount;
                         if (pickCount < 5U) {
@@ -1521,19 +1486,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     }
 }
 
-/* Real opaque wizard record shared with DrawVsSetupWizard/
- * UpdateVsSetupWizard - see that file's own comment ("defers
- * entirely to the sibling DrawVsSetupWizardItemTrackPanel") and extern declaration. */
-
-
-
 /**
  * @note Match: not in retail (the linker strips it)
  *
- * Never called. The file compiles bottom-up, so this compiles between
- * DrawVsSetupWizardItemTrackPanel and UpdateVsSetupWizard and creates the
- * 170.0f pool entry (UpdateVsWizardCursorWidgetPos's cursor row) where
- * retail's .sdata2 has it.
+ * Artificial: never called, kept for the constant layout.
  */
 static f32 PoolCursorY(void) { return 170.0f; }
 
@@ -1554,9 +1510,6 @@ static inline f32 VsTrackCenter(f32 offset) {
  * slotScale[]. The selected player's frame and icon are drawn last, with
  * the two cursor arrows. The three cases (two, three, four players) differ
  * only in where the row starts.
- *
- * Each selected-slot block computes `dy`, the centre, then `dx`, in the
- * loop's order; that gives retail's float registers.
  */
 void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
     f32 progress = wizard->panelX[2].current;
@@ -1782,9 +1735,7 @@ static inline void DrawVsSetupWizardItemIcons(VsSetupWizard *wizard, f32 base) {
     }
 }
 
-/* The ruleset page's four option toggles, each scaled by its ApproachValue.
- * The row y comes first: that orders the loop's strength-reduced pointers as
- * retail does. */
+/* The ruleset page's four option toggles, each scaled by its ApproachValue. */
 static inline void DrawVsSetupWizardOptionToggles(VsSetupWizard *wizard, f32 base) {
     s32 i;
 
@@ -1809,7 +1760,7 @@ static inline void DrawVsSetupWizardOptionToggles(VsSetupWizard *wizard, f32 bas
  * [-640, 640]: the scrolling 9x6 tiled background, the scoring-rule page,
  * the hole-count page, the item track page (DrawVsSetupWizardItemTrackPanel),
  * the player-order page, and one item-pick panel per player (written out
- * four times; retail does not loop over them). Ends with the screen fade
+ * four times, not looped over). Ends with the screen fade
  * overlays.
  */
 void DrawVsSetupWizard(VsSetupWizard *wizard) {
@@ -1972,7 +1923,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
     BindSlotShapeTexture(6);
 
-    /* Another loop retail keeps although its count is never used. */
+    /* Another loop whose count is never used. */
     if (wizard->panelX[3].current < 640.0f && wizard->panelX[3].current > -640.0f) {
         int i;
         int limit = wizard->setupPlayer;
@@ -1997,8 +1948,8 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
 /* Binds the texture of render slot `slotIndex`'s shape (its first
  * primitive's) - `slotIndex` here is always a literal small constant (4 or
- * 6) into g_actorTable's 640-entry array, real per-index meaning
- * not confirmed. */
+ * 6) into g_actorTable's 640-entry array; what those slots hold is
+ * unknown. */
 static void BindSlotShapeTexture(s32 slotIndex) {
     Actor *slot = g_actorTable[slotIndex];
     u16 idx = slot->shapeIndex;
@@ -2012,31 +1963,15 @@ static void BindSlotShapeTexture(s32 slotIndex) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Per-frame update for GAME_STATE_VS_SETUP (state 13, loads vsset.db) - real
- * state index CONFIRMED (see GameState.h's own comment for the full trace:
- * RequestVsSetupTransition, the ActorEvent-op-369 handler fired when "VS
- * Mode" is confirmed on the SELECT MODE screen, sets g_nextGameStateIndex to
- * this same state). Same shape as UpdatePicwickState/UpdateBottleCapState -
- * see PicwickState_2's own comment. The matching exit handler for this
- * state hasn't been found/landed yet, so unlike its 2 siblings this file has
- * no existing counterpart (though a InitVsSetupState is referenced by
- * game/AmbientSoundChannel.c's own comment - not yet cross-checked against
- * this file).
- *
- * UpdateVsSetupWizard (see its own header for the real per-frame state
- * machine this drives) is the real "VS SETTINGS" ruleset-picker screen's
- * update code, plus everything after it in the same VS setup flow (Assign
- * Players / Character+Frog select / Get Ready item shop) - all one continuous
- * wizard keyed off a single state byte at +0x30.
- *
- * DrawVsSetupWizard (was fn_8007D718, size 0x1234, see its own file
- * DrawVsSetupWizard) is called right after with the same wizard
- * record - CONFIRMED to be this wizard's drawing half (same "per-mode
- * function called only while frame update isn't suspended" shape as
- * UpdatePicwickState's own 2nd call). Every one of its ~8 screen panels is
- * independently gated by its own fade-in/transition timer float read off the
- * SAME wizard record, so multiple panels can be mid-crossfade at once during
- * a state transition.
+ * Per-frame update for GAME_STATE_VS_SETUP (state 13, loads vsset.db),
+ * entered through RequestVsSetupTransition (script op 369) when "VS Mode"
+ * is confirmed on the SELECT MODE screen. Like UpdatePicwickState and
+ * UpdateBottleCapState: steps the wizard (UpdateVsSetupWizard: the "VS
+ * SETTINGS" ruleset picker, Assign Players, Character+Frog select and the
+ * Get Ready item shop, one continuous wizard), then draws it
+ * (DrawVsSetupWizard) unless frame updates are suspended. Each of the
+ * wizard's screen panels is gated by its own slide-in position, so several
+ * panels can be moving at once during a transition.
  */
 void UpdateVsSetupState(s32 elapsedFrames) {
     VsSetupWizard *w = g_vsSetupState;

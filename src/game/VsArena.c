@@ -596,10 +596,7 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
     DrawMultilineText(0xF7, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->selectOkReturnPrompt, textAlpha | 0x1E610000 | 0x7300);
 }
 
-/* Artificial: retail computes the Done button's first corner product ahead
- * of the call, so its widget load follows the -100.0f. An inline's return is
- * the only form found that keeps that product out of the argument list (a
- * local is propagated back into it); see DrawVsArenaItemShop. */
+/* Artificial: a multiply as an inline, kept for instruction scheduling. */
 static inline f32 Scale(f32 value, f32 scale) {
     return value * scale;
 }
@@ -624,15 +621,6 @@ static inline f32 Scale(f32 value, f32 scale) {
  * prompt has fully faded in, the description of the item under the cursor
  * (a stocked item while browsing, a picked one while reviewing); and while
  * the menu is locked, DrawVsArenaPromptBar over it all.
- *
- * The Done button's first corner goes through Scale (artificial): retail
- * loads the -100.0f before widgets[12].current, so its common subexpression
- * was assigned in that corner's own statement; written plainly, the global
- * optimizer hoists the load ahead of the whole call instead, because its
- * uses are spread across the arguments. The second quad keeps the hoist, as
- * retail. The stocked icons and the Done-row icons are indexed directly
- * (g_vsItemIconRects[i], g_vsDoneMenuIcons[i]), not walked with cursors, and
- * y steps in the Done-row for header.
  */
 void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     OverlayFade *glow = &state->tabGlow[4 + playerIndex];
@@ -810,8 +798,6 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
  * now picking a frog, the frog; the arrows beside the slot being picked in the
  * character (3) and frog (4) states; and the footer. While the menu is locked
  * DrawVsArenaPromptBar draws over it.
- *
- * NonMatching: register allocation.
  */
 void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
@@ -1014,6 +1000,7 @@ static inline void DrawVsPlayerRowCells(VsArenaSetupState *state, s32 row, s32 y
     }
 }
 
+#pragma auto_inline off
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
@@ -1025,14 +1012,7 @@ static inline void DrawVsPlayerRowCells(VsArenaSetupState *state, s32 row, s32 y
  * cells of the players up to it (a rect picked by the controller port the
  * player was given, the highlighted one while port 1 is taken in the
  * alternate state). While the menu is locked DrawVsArenaPromptBar draws over it.
- *
- * The cells come from an inline helper: its locals are numbered after
- * this function's, which gives retail's colouring of the cell loop. Only
- * registers differ from retail. With the helper this function is under the
- * 30 statements `-inline auto` takes, so the pragma keeps
- * UpdateVsArenaState from inlining it, as retail does not.
  */
-#pragma auto_inline off
 void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     s32 half;
     s32 color = (u8) (s32) (255.0f * state->tabGlow[1].level) | 0xFFFF0000 | 0xFF00;
@@ -1158,11 +1138,6 @@ PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex) {
  * cycler - the decrement counterpart of GetNextPadSlot above. Cycles
  * 0<-1<-2<-3<-5<-0<-... (same skipped index 4), with the same
  * connectivity-retry logic.
- *
- * The one raw difference left is the retry branch back to the entry:
- * retail's split object records it as a relocation against this
- * function's own symbol, which a branch inside one compiled function
- * never carries. The code is the same.
  */
 s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
     s32 candidate = padSlot;
@@ -1177,7 +1152,7 @@ s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
             } else {
                 slot = state->pads[candidate];
                 if (slot == NULL) {
-                    slot = NULL;
+                    slot = NULL; /* Artificial: self-assignment, kept for the branch layout. */
                 } else if (slot->err == PAD_ERR_NO_CONTROLLER) {
                     slot = NULL;
                 }
@@ -1197,16 +1172,11 @@ s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
  *
  * VS Arena ENTRY screen's "next controller/COM assignment" cursor
  * cycler. Advances `padSlot` through 0->1->2->3->5->0->... (skipping the
- * unused index 4 - only 4 real physical ports exist), then rejects any
+ * unused index 4 - there are only 4 physical ports), then rejects any
  * candidate physical port (0-3) that isn't actually connected this frame
  * (NULL `state->pads[]` entry, or a disconnected PADStatus.err) by
  * retrying with the next candidate in the same cycle. Candidate 5
  * ("COM") is always accepted without a `state->pads[]` lookup.
- *
- * The one raw difference left is the retry branch back to the entry:
- * retail's split object records it as a relocation against this
- * function's own symbol, which a branch inside one compiled function
- * never carries. The code is the same.
  */
 s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
     s32 candidate = padSlot;
@@ -1219,16 +1189,9 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
             if ((u32) candidate > 3) {
                 slot = NULL;
             } else {
-                /* The `slot == NULL` arm below is a no-op re-assignment -
-                 * kept because retail's own real object code has a
-                 * genuine standalone "slot = NULL" + branch for this
-                 * exact case (not simply falling through), confirmed via
-                 * disasm; writing this as a plain `if (slot != NULL)`
-                 * wrapper instead compiles to fewer real instructions
-                 * than retail. */
                 slot = state->pads[candidate];
                 if (slot == NULL) {
-                    slot = NULL;
+                    slot = NULL; /* Artificial: self-assignment, kept for the branch layout. */
                 } else if (slot->err == PAD_ERR_NO_CONTROLLER) {
                     slot = NULL;
                 }
@@ -1245,7 +1208,6 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
  * @note Match: 99.97% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
- * Residual: volatile-register choices in the item pick and remove paths.
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview
@@ -2123,42 +2085,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
  * @note Size: 0x1D0
  * @note Match: 100%
  *
- * GAME_STATE_VS_ARENA (20)'s real `update` handler - see game/
- * GameStates.c's own dispatch-table entry. Forwards (state,
- * catchUpFrames) unchanged to UpdateVsArenaSetupState (the player-setup
- * wizard's own state-machine tick, see that function's own doc comment)
- * every call, unconditionally.
- *
- * The remaining per-frame DRAW only runs when g_frameUpdateSuspended is
- * zero - same "hide/suppress this frame's own draw" gate every other
- * GAME_STATE_*'s own `update` checks (see ShopStateUpdate's own
- * comment). Draws a solid fullscreen gradient overlay quad, rebinds the
- * active player's own render-slot portrait texture (g_actorTable[5], the
- * same table[idx+1].a addressing idiom as DrawVsArenaItemShop's own
- * GetRenderSlotIcon, UpdateGashaponState - here using slot
- * index 5, not Gashapon's 4), then a 9-row x 6-column scrolling tiled
- * background (54 quads from a single source tile, g_vsArenaRects[VS_RECT_BACKGROUND],
- * offset by a running per-tile position derived from `state`'s own
- * bgScrollCounter byte - real semantics confirmed via include/game/
- * UpdateVsArenaSetupState: "incremented once per catch-up-frame
- * iteration").
- *
- * Then, per the real per-tab `active` gate byte UpdateVsArenaSetupState's
- * own tabGlow[8] field documents (see that field's own comment - found
- * and named via THIS function's own disasm), conditionally calls each of
- * the 8 tabs' own per-frame update: tabs 0-3 forward to 4 still-unclaimed
- * 1-arg siblings (fn_800C2FC0/fn_800C3314/fn_800C3668/fn_800C3A08), tabs
- * 4-7 forward to DrawVsArenaItemShop(state, 0..3) - the real per-player GET READY
- * tab updater (DrawVsArenaItemShop's own signature already confirmed via game/
- * DrawVsArenaItemShop).
- *
- * Finishes with the same shared "flush the screen-fade overlay/fade-state
- * struct" tail UpdateGashaponState's own tail uses (g_screenFadeOverlay/
- * g_fadeState's own dirty-byte-gated DrawScreenFadeOverlay/DrawFadeState calls),
- * though notably WITHOUT that function's own leading SetRenderOption(
- * Z_COMPARE_ENABLE)/SetScreenRenderState() pair first - confirmed via
- * disasm, not an oversight (this function's own tab-update calls above
- * end directly into the fade checks with no such calls between them).
+ * GAME_STATE_VS_ARENA (20)'s update handler (see GameStates.c). Runs
+ * UpdateVsArenaSetupState for the catch-up frames, then, unless
+ * g_frameUpdateSuspended is set, draws the frame: a fullscreen gradient,
+ * the scrolling tiled background (render slot 5's sheet, offset by
+ * bgScrollCounter), each tab whose glow is visible (the ruleset select,
+ * the player rows, the player slots, the character and frog select, and
+ * the four players' item shops), and the screen fade overlay and fade
+ * state when active.
  */
 void UpdateVsArenaState(s32 catchUpFrames) {
     VsArenaSetupState *state = g_vsArenaSetupState;

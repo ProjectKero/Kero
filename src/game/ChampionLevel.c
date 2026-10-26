@@ -94,16 +94,6 @@
 #include "game/IndexedElementArray.h"
 #include "game/GetSkyDomePosition.h"
 
-/* StartSceneViewOverhead's real 4-arg (marker, refPos, dirVec, height) shape was
- * first independently re-derived at THIS call site (retail disasm showed a
- * live r3 - the marker actor just returned by `ActivateSceneView(scene, 1)`
- * immediately above - as a genuine leading argument), later fully confirmed
- * once StartSceneViewOverhead itself was decompiled (StartSceneViewOverhead)
- * - that file's own top comment has the complete register-role writeup.
- * SetupAimTurnState's own sibling call site was missing this same leading
- * argument (an uncorrected first-pass transcription, not a genuine shape
- * difference) and has since been fixed to match. */
-
 #include "game/PickNextUnfinishedPlayer.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/ChampionDraw.h"
@@ -137,28 +127,11 @@
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
-/* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/WorkerThread.c:
- * CreateWorkerThread/ResumeWorkerThread) - signatures are
- * `void *CreateWorkerThread(s32 arg)` and
- * `s32 ResumeWorkerThread(void *ctx)`, declared via the real shared
- * game/WorkerThread.h header (included above) rather than a local extern.
- * SetDvdReadMode/SetSyncDvdRead are likewise declared via game/game.h
- * (also included above) rather than local externs. */
-
-/* Register-tiebreak struct-copy helpers -
- * not a claim about the real field semantics of the ranges they cover. */
+/* Two and three words copied as one block. */
 typedef struct { u32 a, b; } WordPair;
 
 
 typedef struct { u32 a, b, c; } WordTriple;
-
-/* writes a camera Mtx44 */
-/* Mtx44 affine-invert, AxisAngleToMtx44 */
-
-/* EvaluateCurveChannel's real 4-arg call shape confirmed via this function's own
- * single call site below (kind literal 6 matches DrawChampionCourseIntro's
- * own established 4-arg EvaluateCurveChannel(table, kind, out2, param) call, same
- * literal `6` "kind"). */
 
 u8 g_characterVoiceBanks[20] = {
     0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E, 0x0E, 0x0C,
@@ -238,24 +211,6 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
     }
 }
 
-/* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
- * big-endian u32 words): {0x8014395c, 0x8014396c, 0x8014397c, 0x8014398c,
- * 0x8014399c, 0x0, 0x801439ac} - 6 real pointers into the same
- * 0x80143xxx code/data region as its fade colors, plus
- * one NULL slot (index 5). g_stateAssetTable (g_stateAssetTable, read the same
- * way) is ALSO an array of pointers into that same address range - so
- * this is structurally the SAME kind of pointer table as its immediate
- * predecessor, just a smaller 7-entry extension covering the special-case
- * courses (0x1C/0x1D) plus one fallback slot (index 6), not a plain s32
- * value table. Real per-entry MEANING (what each pointer's target struct
- * represents) still isn't independently confirmed - LoadDvdAssetEntry
- * itself never dereferences the pointer it's given
- * directly; it just forwards it unread to OpenAndReadDvdAudioStream as that function's
- * own `desc` argument (which DOES dereference it, one level down, to
- * build a filename - see game/LoadDvdAssetEntry.c and game/OpenAndReadDvdAudioStream.c),
- * so this table's own per-entry layout still isn't pinned down by this
- * call alone. */
-
 /**
  * @note Address: 0x8000D284
  * @note Size: 0x240
@@ -309,9 +264,6 @@ void InitLevelState(void) {
 
     switch (level->subState) {
     case 8:
-        /* Retail re-reads g_levelData fresh here rather than reusing
-         * the local `level` - the "don't cache a nested pointer field" tell
-         * recurring elsewhere. */
         courseIndex = g_levelData->courseIndex;
         switch (courseIndex) {
         case 0x1C:
@@ -486,7 +438,7 @@ void ExitLevelState(void) {
         }
 
         for (; count < level->playerCount; count++) {
-            /* Retail checks player 0 on every pass instead of advancing
+            /* This checks player 0 on every pass instead of advancing
              * through the players. */
             PlayerState *player0 = &level->playerStates[0];
             s32 k;
@@ -601,16 +553,6 @@ static inline void DrawPlayerMarkers(LevelData *level) {
  * players' markers, the aim trail and its landing decal (fading in red or
  * green by flags bits 0-1), the camera target billboard and the HUD; then
  * the fade overlay and any level message.
- *
- * NonMatching: the active player's pad slot loads into r0 before its
- * sign extension; retail loads it into the slot's register (2 words).
- *
- * Tried without gain: the player- marker loop as an inline helper
- * (`DrawPlayerMarkers`) gives its walked pointer and counter retail's
- * registers. Left: the active pad slot's byte loads into r0 before `extsb`
- * into r29; retail loads straight into r29. An `s8` local for the byte (top
- * or block), a cast, a `u8` load and an index local change nothing or
- * regress (17-504).
  */
 void UpdateLevelState(s32 elapsedFrames) {
     s32 activeSlot;
@@ -891,11 +833,6 @@ static inline Actor *GetCatapult(PlayerState *rec) {
  * while that overshoots the target, the speed that lands on it, capped at
  * the maximum unless the aim is locked (flags bit 0), lowering the angle
  * by 10 degrees while the arc is blocked. Always returns 1 afterwards.
- *
- * The camera and throw setup reads the player through `rec` (the record
- * fetched for the turn reset), not `rec2`, as retail does.
- *
- * NonMatching: register numbering only.
  */
 s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1150,47 +1087,20 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Size: 0x47C
  * @note Match: 100%
  *
- * Champion aim/turn-state child-actor placement helper - ~29 real call
- * sites project-wide, always as `PlaceAimTurnChildActors(rec, childA, childB)` where
- * `rec` is a small per-turn record whose own +0x4/+0x8/+0xC hold up to 3
- * `Actor*` slots (all already confirmed elsewhere in this cluster via
- * `SetActorReactionKindAndSwitchAnim(rec[N], 1)` calls) and +3 a real
- * "kind" byte; `child` and
- * `childB` (sometimes NULL) come from `rec`'s own +0x10/+0x14.
+ * Places the player's frog parts (parts[0..2]) at the launcher `child`.
+ * The frog takes `child`'s basis, and so does `childB` if given, which is
+ * put 0.334 along `child`'s row 2 while the frog's candidate spot is 0.636
+ * along it (with no `childB`, `child`'s own position). The frog first tries
+ * a near spot 0.6 back along `child`'s row 0 from the candidate (characters
+ * 7 and 8 also 0.2 further along row 2), settled on the ground
+ * (SettleYOnGround). If that lands within 0.25 of `child`'s height it is
+ * used; otherwise a far spot 0.6 forward is tried too and whichever lands
+ * closer in height wins, the far one drawing the frog mirrored. The frog is
+ * then settled on the ground once more, and parts[1] and parts[2] take its
+ * position and basis. Called from about 29 places.
  *
- * Mirrors `child`'s own 3x3 rotation matrix into `rec[4]` (the "primary"
- * actor) and, if `childB` is non-NULL, into `childB` too. If `childB` is
- * given, computes 2 candidate world points by offsetting `child`'s own
- * position along `child`'s own rotation row 2 (its local "up"/"forward"
- * axis) by 2 fixed distances (0.334/0.636): the nearer one is written
- * directly into `childB`'s own position, the farther becomes the
- * function's own working "candidate" point. If `childB` is NULL, the
- * candidate is simply `child`'s own position unchanged.
- *
- * From that candidate, offsets AGAIN along `child`'s rotation ROW 0 by
- * -0.6 to get a "near" point (and, only for character 7/8, nudges it
- * further along row 2 by +0.2), then calls
- * `SettleYOnGround(primary, &near)` (a ground-height/steppable-node snap
- * utility - see FindNearestSteppableNodeY's own top comment,
- * which documents that function's real internal helper) to snap `near`
- * in place. If the snapped `near.y` ends up within 0.25 of `child`'s own
- * Y, `near` is used as `primary`'s final position outright. Otherwise, a
- * SECOND candidate ("far") is built the same way using +0.6 instead of
- * -0.6, also snapped via `SettleYOnGround`; whichever of `near`/`far` ends up
- * with a Y closer to `child`'s own Y wins. All three parts' RENDER_SLOT_MIRRORED
- * flags are cleared first and set again only if `far` wins, so the frog is
- * drawn mirrored on that side.
- *
- * Finally, re-fetches `parts[0]` and snaps its own (now-final) position
- * in place via one more `SettleYOnGround(primary, &primary->pos)` call
- * (the same generic "snap my own position" idiom used standalone
- * elsewhere, e.g. SetupAimTurnState's own
- * `SettleYOnGround(slotBuf, (u8*)slotBuf + 0x38)`), then propagates
- * `primary`'s complete position+rotation (12 words, +0x38..+0x68) to
- * `parts[1]` and `parts[2]` if they're set.
- *
- * Retail quirk: in the far candidate's kind 7/8 adjustment, the +0.2 nudge
- * along row 2 is applied to the near position, not the far one.
+ * In the far spot's character 7/8 adjustment, the 0.2 nudge is applied to
+ * the near spot instead.
  */
 void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
     Actor *primary = player->parts[0];
@@ -1238,8 +1148,8 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
     if (fabsf(nearPos.y - child->pos.y) > 0.25) {
         ScaleAddVec(&farPos, &child->rot[0], 0.6f, &cand);
         if (player->character == 7 || player->character == 8) {
-            /* Retail applies this offset to the near position, not the far
-             * one (a copy-paste slip in the original). */
+            /* Applied to the near position, not the far one: a copy-paste
+             * slip. */
             ScaleAddVec(&nearPos, &child->rot[2], 0.2f, &nearPos);
         }
         SettleYOnGround(primary, &farPos);
@@ -1324,78 +1234,34 @@ static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
  * @note Size: 0xA34
  * @note Match: 100%
  *
- * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
- * the state that resets the throw-power meter and lets the active
- * player steer the aim reticle before arming the meter (state 2,
- * `UpdateChampionPowerPhase`, UpdateChampionPowerPhase) and finally freezing it (state 3,
- * `UpdateChampionSwingPhase`) - see include/game/GameState.h's own
- * `GAME_STATE_ATTRACT_MODE` enum comment for the full cross-state
- * writeup.
+ * Champion state 1, aiming: the active player steers the shot before
+ * arming the throw-power meter (state 2, UpdateChampionPowerPhase) and
+ * stopping it (state 3, UpdateChampionSwingPhase).
  *
- * On the first call for this state (`ctx->2 == 0`): same first-frame
- * targeting-reticle/aim-trail setup this whole aim/turn subsystem
- * shares (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`SetMovementPose`/
- * `SetAnimChannelNodeFlag` - matching SetupLevelStateTurn's own identical claim/
- * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
- * toggle - and `ActivateSceneView`/`SetSceneViewFollowTarget`/`OrbitSceneViewCamera` for the aim
- * trail, matching SetupAimTurnState's own shape), THE REAL "RESET THE
- * METER" WRITE - `ctx->468 = 0.0f` (the same live 0.0-1.0 power-bar
- * position `UpdateShotMeter`'s own `case 3` oscillates every frame,
- * independent of this state's own logic) - and fades the meter widget
- * IN via `SlideShotHud(&level->shot, 1)` (the same already-landed
- * helper `UpdateChampionPowerPhase`'s own first-frame block also calls, with the
- * same `1` "show" argument).
+ * On its first frame it sets the character's reaction, refreshes the aim
+ * reticle, zeroes the meter and slides the shot HUD in, points the aim
+ * view (view 0) at the frog along the aim and simulates the shot's
+ * landing. Without a pad (a CPU player) it only waits: a CPU that is not
+ * aiming confirms after 3 seconds, one that is re-simulates the landing
+ * when asked to.
  *
- * Every frame: a "pause requested" early-out (any pad's `trg` bit
- * 0x1000 while `g_levelTransitionParams[0] != 7` immediately plays UI
- * sound 0x180 and advances to state 5 - not present in any of this
- * cluster's other sibling states, genuinely new to this one), then
- * dispatches on the pad's remapped confirm/cancel/aim-shift mask
- * (0x100/0x200/0x800, with the same control-scheme-2 raw-trigger-bit
- * remap this subsystem's siblings share): 0x200 either releases the
- * reticle back to the "hover" marker (the shot HUD sliding out) and returns
- * to state 0, or (if already hovering) falls into the same "release"
- * block 0x100 uses; 0x800 shifts the aim marker forward one waypoint
- * (`StartSceneViewOverhead`, UI sound 0x185); 0x100 either releases the reticle
- * back to hover (same block as above) or, if already hovering, THE
- * REAL "CONFIRM AIM" PRESS - advances to state 2; 0x400 is the
- * "message pending" check this cluster's siblings all share
- * (`PlayUISound(0x17C)` vs `StartThrowResultScreen`, returning 7).
+ * With a pad, START (outside exit reason 7) plays sound 0x180 and opens
+ * the pause dialog (state 5). Otherwise, with control scheme 2 remapping
+ * the triggers: B slides the HUD out and returns to state 0 from the aim
+ * view, or goes back to the aim view from the others; Y switches to the
+ * overhead view of the landing (view 1, sound 0x185), or from it back to
+ * the aim view; A confirms the aim (state 2) from the aim view, or goes
+ * back to it; X opens the throw result screen (returning 7), or plays
+ * sound 0x17C once the player has thrown more than five times.
  *
- * After the mask dispatch: reads the active player's own raw D-pad
- * tilt bytes (control-scheme 1 uses `pad->prevStickX/Y`, else
- * `pad->prevSubstickX/Y` - same convention as SetupStrokePlayAimTurnState's own
- * `dx`/`dy` selection), releases the reticle back to the "drag" marker
- * if the hover marker was tilted, then either updates a rotation angle
- * (`marker->2F0 == 3`, same `marker->374` clamp idiom as every sibling
- * in this cluster) or blends a candidate aim-position (real Gekko
- * paired-single `ps_madds0` tilt-blend, hand-transcribed from disasm)
- * toward the marker's
- * own 0x18/0x20 and 0xC/0x14 waypoint fields, then adds the marker's
- * CURRENT position and - if a real hole/target reference point exists
- * (`GetSkyDomePosition`) - only commits the new position when its distance
- * from that reference point stays under a threshold (`100.0f`);
- * with no reference point, the new position always commits. This
- * distance gate (clamping the steered position against the real
- * target) is genuinely different from SetupStrokePlayAimTurnState's own
- * analogous tail block (which adds the reference point INTO the
- * accumulator rather than gating a separately-computed current-
- * position candidate against it) - not reconciled with that file,
- * kept as this function's own real confirmed shape.
- *
- * Finishes by delegating to `ApplyChampionAimInput` (this cluster's own "hold to
- * steer" resolve-tail delegate, structural sibling of the already-
- * landed `ApplyAttractAimInput`/`ApplyStrokePlayAimInput`), recomputing the marker's own
- * distance from its resolved-course target (`ComputeDistance3D`,
- * stored to `ctx->484`), and the same claim/dismiss target-lock toggle
- * block (with the `rec->3 == 0xA` extra reticle-kind step) run once
- * more whenever that distance crosses `4.0f`/`2.0f`.
- *
- * The four paired-single blocks (2 `ps_madds0` tilt-blend islands, a `ps_add`
- * position-accumulate, a `ps_sub` distance-delta) are `register f32` locals
- * plus an `asm{}` island each, with each constant's pointer scoped tightly
- * around its own island. The marker actor's struct shape is kept as raw
- * offset casts, like every other sibling in this cluster.
+ * Tilting the stick (the main stick for control scheme 1, the C-stick
+ * otherwise) in the aim view switches to the arc-chase view (view 2): there
+ * the tilt moves the camera along the arc; in the other views it pans the
+ * eye, kept only within 100.0f of the sky dome when there is one.
+ * ApplyChampionAimInput takes the rest of the input. Then the distance from
+ * the frog to the landing is recomputed, flags bit 1 marks a shot faster
+ * than the maximum, and the target lock (flags bit 0) is dropped past 4.0f
+ * and taken again under 2.0f.
  */
 s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1601,42 +1467,19 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Size: 0x138
  * @note Match: 100%
  *
- * `g_championStateHandlers`'s own state 2 - Champion mode's real "POWER" phase:
- * this is the state that arms the throw-power meter the user described
- * (a bar that auto-moves and is stopped by a button press). Called as
- * `(ctx, pad)` - no `dt` arg, unlike the Attract Mode `g_attractModePhaseHandlers`
- * table's own 3-arg `(ctx, pad, dt)` shape.
+ * Champion state 2, the power meter: a bar that moves by itself until a
+ * button stops it.
  *
- * On the first call for this state (`ctx->2 == 0`): same first-frame
- * aim-preview render-state setup this whole aim/turn subsystem shares
- * (`ActivateSceneView`/`OrbitSceneViewCamera`, matching UpdateAttractModePowerPhase's own
- * identical call shape - `ActivateSceneView`'s own return value is passed
- * straight through as `OrbitSceneViewCamera`'s 1st arg, never stored), sets a flag
- * bit on `ctx->4`, frees/clears `ctx->378` if allocated, copies the
- * active player's own `+0x58` field into `ctx->470`, and - the real "arm
- * the meter" call - `StartShotMeterCharge(ctx->460, ctx->300)` (the same already-
- * landed helper UpdateAttractModePowerPhase's own first-frame block also calls;
- * see include/game/GameState.h's own `GAME_STATE_ATTRACT_MODE` enum
- * comment for the full writeup on how this arms the real oscillating
- * meter (LevelData.shot), driven every frame by the already-landed
- * `UpdateShotMeter`'s own `case 3`, independent of this state's own logic).
+ * On its first frame it points the aim view along the aim, frees the
+ * shot's path, takes the active player's preset power parameter and starts
+ * the meter charging (StartShotMeterCharge; UpdateShotMeter moves it every
+ * frame).
  *
- * With no active pad (`pad == NULL` - the AI/no-controller auto-stop
- * path): once the live meter value (`ctx->468`) reaches a per-round
- * threshold (`ctx->710`), stops it via `LockShotMeterPower` and advances to
- * state 3. Otherwise stays (-1).
- *
- * With a real pad: remaps 2 raw trigger bits into the same synthesized
- * 0x100/0x200 "confirm"/"cancel" bits this aim/turn subsystem's sibling
- * states already use (only when the active player's own `+0x98` control-
- * scheme byte is 2), then: cancel bit -> back to state 1 (aim); confirm
- * bit -> THE REAL STOP-BUTTON PRESS - freezes the meter via
- * `LockShotMeterPower` (whatever `ctx->468` currently holds becomes the final
- * captured power) and advances to state 3. Otherwise stays (-1).
- *
- * `cror eq,gt,eq` synthesizes a `>=` float comparison. An early `return -1`
- * inside the `pad == NULL` branch costs 2 extra instructions versus falling
- * through to the function's single trailing `return -1`.
+ * Without a pad (a CPU player) the meter is stopped (LockShotMeterPower)
+ * once its power reaches cpuPowerTarget, going to state 3. With a pad, and
+ * control scheme 2 remapping the triggers, B goes back to aiming (state 1)
+ * and A stops the meter, its current power becoming the shot's, and goes
+ * to state 3. Otherwise it stays (-1).
  */
 s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
@@ -1970,10 +1813,9 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     if (!(flags6 & 8)) {
                         level->flags = ((flags6 & 0xFFFFFFFB) | 8);
                         StartSceneViewRebound(view, frog);
-                        /* NOT present in DispatchAttractModeAimReaction's own
-                         * analogous case - a real, confirmed extra flag
-                         * pair set on up to 4 related record pointers'
-                         * own `+0x10` field. */
+                        /* Unlike DispatchAttractModeAimReaction, this also
+                         * disables and hides the player's parts and
+                         * catapult. */
                         child1->flags |= ACTOR_FLAG_DISABLED | 0x40;
                         childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
                         if (rec->parts[1] != NULL) {
@@ -2018,39 +1860,14 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Size: 0x1E8
  * @note Match: 100%
  *
- * `g_championStateHandlers`'s own state 4 - Champion mode's per-turn "advance
- * to next turn" gate (called `(ctx, pad)`, no `dt`).
- *
- * Computes a combined pad-event mask: with a real active pad, just its
- * own `trg` field; with no active pad (`pad == NULL`), OR's together the
- * `trg` of EVERY connected player's own assigned pad slot (`player->0x91`
- * as a signed index into `ctx+0x2BC..0x2C8`, skipped when negative/
- * unassigned) - the SAME "OR across all active players' pads" pattern
- * already documented for Champion mode's own main update loop (see
- * LevelStateUpdate's own top comment).
- *
- * Advances only when that mask is non-zero, OR a flag bit is set on
- * `ctx->4` (`0x800`), OR a per-turn idle counter (`rec->2`) exceeds 0x5A
- * (90) - i.e. real input, a forced-advance flag, or a real timeout, any
- * of which end the current player's own "waiting" period. If none of
- * those hold, stays (-1).
- *
- * On advance: resolves the active player's own throw-outcome "kind" byte
- * (`rec->77`) - kind 6 just clears `rec->76`; any other non-zero kind
- * shift-compacts `rec`'s own `+0x71` byte array by copying `+0x72`'s
- * value down into `+0x71` for every slot from `kind-1` through 3 (retail
- * compiles this small loop as an 8-way-unrolled Duff's device - not hand-
- * reproduced here, kept as a plain loop; real byte-exact match not
- * expected because of this), then clears `rec->75`; either way clears
- * `rec->77`. Always re-flags the active player's own actor
- * (`ctx->298->0x10 |= 0x20000000|0x40`), clears the active item
- * (`ctx->29C = -1`), and bumps a per-round turn counter (`rec->1`) -
- * once that counter reaches 8 with `rec->2 == 0` (idle), returns 0xB
- * (round complete); otherwise sets a flag bit on `ctx->4` (`0x10000000`)
- * and returns 0 (advance to the next state).
- *
- * `rec`'s sub-struct shape is kept as raw offset casts, like the rest of
- * this cluster.
+ * Champion state 4, the wait after a throw. Without a pad (a CPU player)
+ * a press on any player's pad counts. A press, level flag 0x800, or more
+ * than 90 frames (counted in phaseStep) ends the wait. A nonzero
+ * thrownCount is then consumed: 6 clears field76, any other removes
+ * stocked item thrownCount - 1, moving the later ones down. The item icon
+ * is hidden and the active item cleared. After the player's eighth stroke,
+ * if not finished, it returns 0xB; otherwise it sets flag 0x10000000 and
+ * returns 0 (the next turn). Until then it stays (-1).
  */
 s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
     s32 mask = 0;
@@ -2119,12 +1936,8 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * shot setup and kept only if the trace succeeds; a turn also re-aims the
  * player's actor, its aim markers and the camera.
  *
- * The same code as Champion mode's ApplyChampionAimInput with stroke play's own
- * constants.
- *
- * The camera distance is one function-scope `dist` declared first and the
- * deltas are declared power, turn, pitch: that numbering gives retail's
- * float registers. The pitch and curve checks work on `delta` in place.
+ * The same code as stroke play's ApplyStrokePlayAimInput, with Champion
+ * mode's own constants.
  */
 void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f32 dt) {
     f32 dist;
@@ -2437,10 +2250,6 @@ static inline void FollowAimWithView(SceneView *view, Actor *actor) {
  * eye goal on the aim line as far back from the actor as the eye is now, and
  * marks the view (+0x2F1 bit 2); 2 and 3 do the same to the view's second
  * goal, restoring its Y.
- *
- * NonMatching: register numbering only. The first cross product's two
- * volatile loads of the second basis row swap f2 and f3; the oracle's graph
- * search wants the `lfs` numbered after the `psq_l`.
  */
 void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
     SceneView *view = g_scene->activeView;
@@ -2557,15 +2366,8 @@ void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
  * 40 units apart, and the item's text in a different color for the
  * highlighted one. Returns 1 for any op but 2.
  *
- * The text Y is derived from the index (`0xD0 + i * 0x28`), which retail
- * strength-reduces after the item pointer; `dy` is its own counter.
- *
- * The row's position lives in a `row` struct: x is where its text starts and
- * y is how far the backdrop is moved down (the text's own y comes from the
- * index). That grouping is what matches: as plain locals the popup and y
- * take each other's registers (retail: popup r30, y r29; 11 differences).
- * Found from a permuter output that made y a one-element array; volatile
- * does not work.
+ * `row.x` is where the text starts and `row.y` how far the backdrop is
+ * moved down.
  */
 s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     s32 i;
@@ -2606,39 +2408,15 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
  * @note Size: 0x1AC
  * @note Match: 100%
  *
- * `g_championStateHandlers`'s own state 5 - Champion mode's per-turn UI-dialog
- * setup/poll/teardown state (called `(ctx)`, no `pad`/`dt`). Same overall
- * shape as UpdateAttractModeDialogPhase's own Attract Mode sibling (`g_attractModePhaseHandlers[
- * 5]`), reusing several of the same callees.
- *
- * On the first call for this state (`ctx->2 == 0`): allocates a widget
- * (`AllocPadTriggerPopupRecord`, stored at `ctx->708`) and, if it succeeded, feeds it 2
- * fields from a per-language table (`g_pauseMenuPrompts`, indexed by
- * `GetLanguage() * 8`) via 2 `AddPadTriggerPopupItem` calls (flags `0`/`8` -
- * NOTE the opposite flags order from UpdateAttractModeDialogPhase's own identical-
- * looking pair, confirmed via disasm, not a transcription slip).
- * Positions it via `SetPadTriggerPopupPos`/`SetPadTriggerPopupSlidePos`, clears 3 bits of its
- * flags (`~0x4005`), registers a callback
- * (`InitPadTriggerPopupRecord(widget, PopupItemListCallback, 0x10, 0)`), configures pad-repeat
- * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), then sets bits 0x5 of
- * its flags (`|= 5`) and advances to state 1.
- *
- * Every call thereafter: polls `GetPadTriggerPopupResult(ctx->708, &result)`. While
- * pending, stays (-1). Once resolved, tears the widget down
- * (`ReleasePadTriggerPopupRecord`, clears `ctx->708`), clears pad-repeat state
- * (`ClearPadSlotFlags(1)`), and - only if the result was exactly 0 -
- * routes the transition based on `ctx->85F1` (the same "mode" byte
- * `InitLevelStateAttractMode`'s own init copies from
- * `g_levelTransitionParams[0]`): modes 0/1/3 go to
- * `GAME_STATE_WORLD_HUB`, any other mode bails to
- * `GAME_STATE_FRONT_END`. Either way returns 0 (done).
- *
- * `InitPadTriggerPopupRecord` takes four arguments.
- *
- * The flags-clear stays a wide `s32` computation truncated back to
- * `u16` (a plain `&=` on the `u16` lvalue emits a 16-bit `andi.` where
- * retail has `li`+`and`), and each `mode` branch requests its own
- * transition rather than sharing it after the `if`/`else`, as retail does.
+ * Champion state 5, the pause dialog. On its first frame it opens a pad
+ * trigger popup with the two lines of g_pauseMenuPrompts for the language
+ * (the second flagged 8, the reverse of UpdateAttractModeDialogPhase's
+ * pair), placed and sliding in and drawn by PopupItemListCallback, and
+ * turns pad repeat on. Then it waits (-1) for the popup's result,
+ * closes it and turns pad repeat off. A result of 0 leaves the course:
+ * modes 0, 1 and 3 (playMode, from g_levelTransitionParams) go to
+ * GAME_STATE_WORLD_HUB, any other to GAME_STATE_FRONT_END. Either way it
+ * returns 0.
  */
 s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
@@ -2703,12 +2481,10 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * reach a specific value; states 2/3 accumulate elapsed time; state 4+
  * no-op). Called `(ctx, dt)` - no `pad`.
  *
- * The real Champion-mode-only addition: when the hole-count comparison picks
- * the "not yet at the last hole" path (`ctx->778 = 2`) AND the current save
- * slot's own mode byte (`g_levelTransitionParams[0] == 1`) matches, bumps a
- * per-save-slot counter (SaveSlotData.unlock3Progress, capped at 10) and, once
- * it reaches 10, fires a real unlock (`SetUnlockFlag(3)`) - a genuine
- * "do this N times" achievement gate.
+ * Only in Champion mode: when the hole-count comparison picks the "not yet
+ * at the last hole" path (`ctx->778 = 2`) and the transition mode is 1, it
+ * bumps a per-save-slot counter (SaveSlotData.unlock3Progress, capped at 10)
+ * and, once that reaches 10, sets unlock flag 3 (SetUnlockFlag(3)).
  */
 s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *scene = g_scene;
@@ -2781,10 +2557,8 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
 /* Lowers the shot until its arc reaches `dist`: the speed that lands it
  * there, capped at the maximum; a steep shot that would hit the ground
- * before its apex is flattened by ten degrees and solved again. A plain
- * static here, as retail's pool shows: compiled right after
- * UpdateChampionResultsTransitionPhase, then inlined into
- * SetupLevelStateTurn; the linker strips the unused copy. */
+ * before its apex is flattened by ten degrees and solved again. Used by
+ * SetupLevelStateTurn. */
 static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
     for (;;) {
         s32 done = 1;
@@ -2857,13 +2631,8 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
     for (i = 0; i < count; i++) {
         s8 slot = level->playerStates[i].padSlotIndex;
         if (slot != -1) {
-            /* BUG FIX: unlike the structurally-identical loop in
-             * AdvanceChampionTurn (which ORs `->trg`, confirmed via that
-             * file's own disasm at offset 0x8), retail's disasm HERE reads
-             * offset 0x4 (`held`), not 0x8 (`trg`) - confirmed via
-             * tools/elfutil.py diff (`lwz r0, 0x4(r3)` vs the sibling's
-             * `lwz r0, 0x8(r3)`). A real, function-specific field choice,
-             * not a transcription slip. */
+            /* Held buttons here, where AdvanceChampionTurn's loop takes
+             * the triggered ones. */
             mask |= level->pads[slot]->held;
         }
     }
@@ -2963,10 +2732,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
 }
 
 /* Puts the camera at frame 30 * phaseTime of the level's intro curve
- * (field85FC); nonzero once that frame is past the curve's last key.
- * A plain static after its caller, as retail's pool shows: compiled
- * first (deferred functions go in reverse), then inlined; the linker
- * strips the unused copy. */
+ * (field85FC); nonzero once that frame is past the curve's last key. */
 static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
     s32 *table;
     CurveChannel channel;
@@ -3062,7 +2828,7 @@ s32 UpdateChampionCompletionPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
  *
  * Transitions g_levelData's own leading state byte (+0x0) to `newState`:
  * no-op if `newState` is negative, and no-op if it already equals the
- * current value. On a real change, saves the old value to +0x1 (a
+ * current value. On a change, saves the old value to +0x1 (a
  * "previous sub-state" byte), zeroes +0x2, and resets a per-sub-state
  * float timer at +0x70C to 0.0f, before storing `newState` itself at
  * +0x0. This is a DIFFERENT field than the main game state machine's own
@@ -3207,7 +2973,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
  * Spawns the gimmick model attached to an owner of `kind` (10: g_tanb,
  * 13/14: g_poch, 20: g_tanr in the second slot) at the owner actor's
  * position, then spawns whatever attaches to that one in turn. Returns the
- * first model spawned, or NULL. MWCC inlines the recursion two levels deep.
+ * first model spawned, or NULL.
  */
 Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
     s32 part;
@@ -3329,8 +3095,7 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
  * Called from `UpdateLevelState`'s draw path as part of the camera-
  * relative UI billboard rect group (`GetViewportRect`/
  * `GetChannelMtx`/`InverseAffineMtx44`/`TransformPoint`/`DrawDebugHighlightRect`/
- * `DrawShapeNodeUnculled`/`SetViewportRect`). `actorObj` is
- * dead - never read in real retail.
+ * `DrawShapeNodeUnculled`/`SetViewportRect`). `actorObj` is unused.
  *
  * Builds a camera-relative transform: `GetChannelMtx(2, camMtx)` /
  * `GetChannelMtx(1, viewMtx)` write 2 camera matrices, a fresh identity
@@ -3340,7 +3105,7 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
  * +0x18/+0x28/+0x38) is negated first (a Z-axis flip). `ConcatMtx44`
  * concatenates `invCam`/`invView` into the channel matrix.
  *
- * Computes a scale from `rect` (a real `{x, y, w, h}` rect, `scale` scaled
+ * Computes a scale from `rect` (an `{x, y, w, h}` rect, `scale` scaled
  * by `2.0f`) and the rounded texture-space center pixel
  * (`(w|h)*0.5f + x|y`), converts the 4 screen-space rect corners
  * (`x0`=left, `y0`=top, `x1`=right, `y1`=bottom) into 4 3D points (constant
@@ -3472,7 +3237,7 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
  * corner of the screen once `ctx->0x2F4` has reached 0.1. It places the actor
  * in camera space, highlights its rect in the full viewport, then draws the
  * actor through a 96x96 corner viewport and restores the full one. The
- * champion mode's level draw (UpdateLevelState) calls it, inlined.
+ * champion mode's level draw (UpdateLevelState) calls it.
  */
 void DrawCameraTargetBillboard(LevelData *level, Scene *scene) {
     Actor *target = g_actorTable[7];
@@ -3791,7 +3556,6 @@ s32 GetStickWorldDirection(Vec *out) {
  * and stays in effect as level->activeItem = kind, which the gameplay code
  * tests (e.g. FrogInFlyReach in Fly.c: FlyDar widens a fly's reach, Fly-Bye
  * turns it off). 4/12 (Jump-Pump, Frocket) also speed the sweep up 1.3 times.
- *
  */
 s32 UseStockedItem(s32 kind) {
     LevelData *level = g_levelData;
@@ -3808,12 +3572,6 @@ s32 UseStockedItem(s32 kind) {
             case 4:
                 level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
                 level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
-                /* Re-read `level->activeItem` fresh here rather than reusing
-                 * `pending` - r0 (which holds `pending` across the switch
-                 * dispatch above) is caller-saved and doesn't survive the
-                 * `CalcProjectileSpeed` call, so keeping this as the SAME
-                 * named local forces the compiler to spill it into an extra
-                 * callee-saved register. */
                 if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                     level->sweep.speed *= 1.3f;
                 }
@@ -3821,13 +3579,6 @@ s32 UseStockedItem(s32 kind) {
                 break;
             }
             level->activeItem = -1;
-            /* Retail re-reads `level->itemIcon` fresh at every single use
-             * below (confirmed via ground-truth disasm: 3 separate lwz
-             * of the same address, not one cached register) rather than
-             * caching it in a local - this holds throughout the WHOLE
-             * function, which is what lets `kind` stay resident in one
-             * register (r29 in retail) the entire time instead of
-             * needing a second callee-saved register. */
             *(u32 *) ((u8 *) (level->itemIcon) + 0x10) |= 0x20000040;
             UnpoolActor(level->itemIcon);
             PoolActor(NULL, level->itemIcon);
@@ -3842,18 +3593,8 @@ s32 UseStockedItem(s32 kind) {
         }
     }
 
-    /* No separate range pre-check here - retail's switch generates its
-     * own bounds test for the jumptable, and adding a redundant outer
-     * `if (kind <= 17)` guard compiles to a genuine DUPLICATE `bgt`
-     * that retail doesn't have. */
     switch (kind) {
     case 1:
-        /* Retail re-reads `rec->preset.color` fresh via `lbz` before every
-         * check/decrement instead of caching it in a local (same
-         * "don't cache a scalar field" pattern as the `node` fix
-         * above) - a cached local here computes the 2nd decrement as
-         * `c-2` directly from the pre-decrement value instead of
-         * re-reading the just-stored result. */
         if (rec->preset.color != 0) {
             rec->preset.color -= 1;
             if (rec->preset.color != 0) {
@@ -3914,20 +3655,7 @@ s32 UseStockedItem(s32 kind) {
         }
         break;
     case 5:
-        /* Retail physically places this store OUT OF LINE (right after
-         * case 3's own body) and jumps into the shared dispatch body
-         * below with an explicit branch, while the case 4/12 scaling
-         * code (below) sits immediately adjacent to that shared body
-         * and falls into it with no branch at all - so the two must
-         * swap physical/source position from a naive top-to-bottom
-         * case-value order to reproduce that layout (confirmed via
-         * ground-truth disasm: case 5's store is placed after case 3,
-         * ending in an unconditional `b`, and case 4/12's scale code
-         * falls straight through with no branch). Also a raw `u32`
-         * word copy here (not `f32`) - retail compiles this specific
-         * direction as `lwz`/`stw`, not `lfs`/`stfs` (the OTHER
-         * direction, in the pending-restore switch above, IS a real
-         * float load/store as-is). */
+        /* Saved for restoring when the item is finished. */
         *(u32 *) &level->savedSideAccel = *(u32 *) &level->sweep.sideAccel;
         goto case4_12;
     case 4:
@@ -3948,13 +3676,6 @@ s32 UseStockedItem(s32 kind) {
     case 17:
     case4_12:
         if (SnapActorToAttachPoints(rec->frog, level->itemIcon) != 0) {
-            /* Same "always re-read fresh" pattern as above - retail
-             * reloads `level->itemIcon` independently for each of these
-             * uses (confirmed: separate `lwz` at every site, even
-             * across statements with no intervening call), except the
-             * final block below where one load feeds several
-             * immediately-following field stores with nothing else in
-             * between. */
             UnpoolActor(level->itemIcon);
             PoolActor(rec->frog, level->itemIcon);
             level->activeItem = kind;
@@ -4154,7 +3875,7 @@ void IncrementStickyErrorCounter(void) {
 }
 
 /* PointAimAt's turn of the active player toward `dir`: the same steps as
- * AimLevelPlayerAlongDirection, kept inline as retail's register order shows. */
+ * AimLevelPlayerAlongDirection. */
 static inline void AimActivePlayerAlong(LevelData *level, Vec *dir) {
     SceneView *view = g_scene->activeView;
     PlayerState *player = &level->playerStates[level->activePlayer];
@@ -4187,14 +3908,6 @@ static inline void AimActivePlayerAlong(LevelData *level, Vec *dir) {
  * line behind the frog at the eye's current distance and the view is flagged
  * 2; in status 3 the arc-chase eye point is kept on that line likewise, with
  * its height left alone. Other statuses are left as they are.
- *
- * The turn is an inline helper: written in place, every saved register came
- * out in the reverse of retail's order. The view's follow is a second inline
- * shared with AimLevelPlayerAlongDirection; inlined one level deeper, it
- * gives the distance retail's f27.
- * NonMatching: register numbering only. `savedY` takes f28 where retail has
- * f31; the oracle's graph search wants it numbered above the cross products'
- * temporaries, i.e. created before them.
  */
 void PointAimAt(Vec *target) {
     LevelData *lv = g_levelData;
@@ -4218,10 +3931,6 @@ void PointAimAt(Vec *target) {
  * animation.
  */
 Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
-    /* Retail evaluates this comparison FIRST, before `kind` gets
-     * multiplied into a table offset below - the condition-code result
-     * stays live in cr0 across the whole function body, letting the
-     * register holding `kind` be freed for reuse by the multiply. */
     s32 isKindB = (kind == 0xB);
     LevelData *level = g_levelData;
     PlayerKindPreset *preset = &g_playerKindPresets[kind];
@@ -4236,10 +3945,6 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
     rec->frog = newFrog;
     rec->preset = *preset;
 
-    /* Retail physically duplicates the store to +0x67 in both arms
-     * instead of sharing one store after a ternary/merge point - retail shows lbz+stb in
-     * one arm and li+stb in the other, not lbz/li converging on one
-     * shared stb. */
     if (isKindB) {
         rec->preset.color = rec->strokeIndex;
     } else {
@@ -4307,10 +4012,8 @@ s32 GetCoursePlanetIndex(void) {
  *
  * Fades `g_screenFadeOverlay` from `g_messageDimColor` to `g_messageDimClearColor`
  * (Champion mode's fade colors, same pair StrokePlayLevelState's
- * own DismissLevelMessageOnStart uses), kind 2, over a duration/
- * depth pair of pooled constants, then sets its easing type to 2. Was
- * previously unclaimed, address-contiguous right before this file's
- * own GetCoursePlanetIndex; no real caller found via static analysis.
+ * own DismissLevelMessageOnStart uses), kind 2, over 0.2/0.1, then sets
+ * its easing type to 2. No caller is known.
  */
 void StartChampionFade(void) {
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor, 0.2f, 0.1f);
@@ -4354,7 +4057,7 @@ s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
  * START was just pressed, clears the message-pending flag `ctx[0x8618]` and
  * fades g_screenFadeOverlay out from the message dim (30% black)
  * to clear (g_messageDimColor -> g_messageDimClearColor, kind 2, easing type 2).
- * `dt` is unused; the caller passes the frame time in f1, as retail's does.
+ * `dt` is unused.
  */
 void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad, f32 dt) {
     GetLanguage();

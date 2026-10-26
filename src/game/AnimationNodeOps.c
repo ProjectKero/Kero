@@ -50,7 +50,7 @@ DrawItemList g_drawItemListCopy;
  *
  * One of the case bodies UpdateAnimationNode dispatches to (see
  * UpdateYawSpinAnimation); `actor` is only used to re-read the extra data on the
- * pause path, as retail does.
+ * pause path.
  */
 void StepKeyframeTimerAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
     EntryWalkTimer *ctx = (EntryWalkTimer *) &motion->u;
@@ -118,8 +118,8 @@ void SetActorModelFlags(Actor *ctx, s32 flags) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Clears ctx->0x74's own +0x51 byte, +0x10 float (stored twice - a
- * genuine retail redundancy, not an artifact), and +0x54 s16.
+ * Clears ctx->0x74's own +0x51 byte, +0x10 float (stored twice), and
+ * +0x54 s16.
  */
 void ResetColorKeyframes(Actor *ctx) {
     EntryWalkTimer *sub = (EntryWalkTimer *) &((AnimationNodeState *) ctx->extraData)->u;
@@ -244,7 +244,7 @@ void AddTextureKeyframe(Actor *actor) {
  * the texture id of primitive `primitiveIndex` of shape `shapeIndex`, and
  * its first draw item's texture, held for `duration` seconds. If the shape
  * has no such primitive only the duration is added and the returned id is
- * whatever the register held.
+ * uninitialized.
  */
 u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primitiveIndex) {
     s32 i = 0;
@@ -275,11 +275,9 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Converts `degrees` to radians (`degrees * pi / 180`, using the two separate
- * pooled float constants rather than a pre-multiplied `0.017453292f` - same
- * raw computation shape as the many SetActorSubStateAnglesAt0xNN.c siblings,
- * just without a pre-folded constant), clears the actor's own extra-data
- * +0x10 and +0x12 fields, and stores the radians result at +0x14.
+ * Converts `degrees` to radians (`degrees * pi / 180`), clears the actor's
+ * own extra-data +0x10 and +0x12 fields, and stores the radians result at
+ * +0x14.
  */
 void SetYawSpinRate(Actor *actor, f32 degrees) {
     f32 radians = 3.1415927f * degrees / 180.0f;
@@ -329,7 +327,7 @@ void StopFadeAndDisable(Actor *actor) {
  * @note Match: 100%
  *
  * Reaches into `actor`'s own +0x74 substruct and writes: `kind` to
- * +0x5, the shared 0.0f pooled constant to +0x8, `duration` to +0xC,
+ * +0x5, 0.0f to +0x8, `duration` to +0xC,
  * and `ctx` to +0x20 - unless `ctx`'s own +0x78 field equals the
  * address of FadeTargetDrawCallback (it is already fading), in which
  * case +0x14 is left untouched instead of being overwritten with that
@@ -385,8 +383,6 @@ s32 StartFadeAnimation(Actor *node, u8 mode, FadeDoneFn onDone) {
  * When the timer finishes it is cleared, the node is disabled, a mode 2
  * fade shows its target, the mode is cleared and the completion callback,
  * if any, is called with the fade block.
- *
- * The empty `case 0` is what gives retail's dispatch tree.
  */
 void UpdateFadeAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     AnimationFade *fade = &state->u.fade;

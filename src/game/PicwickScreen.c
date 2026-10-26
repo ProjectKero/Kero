@@ -44,7 +44,6 @@
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 /* Set by ShopMenuGrid when leaving the Shop into Picwick via PAD_BUTTON_X;
  * gates whether PAD_BUTTON_B returns to the Shop or to the course/hub screen. */
 u8 g_picwickFromShop;
@@ -393,7 +392,7 @@ void InitPicwickState(void) {
  * Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun"
  * (English localization: Picwick, whose avatar appears in the screen's
- * own corner), confirmed via a real screenshot of the menu.
+ * own corner).
  */
 void ExitPicwickState(void) {
     g_currentSaveSlot->leadFrog = g_currentSaveSlot->partyFrogs[0] - 1;
@@ -544,16 +543,6 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
     }
 }
 
-/* Ground-truth-disasm-confirmed (0x801378AC) to walk a null-terminated
- * string byte by byte, accumulating each glyph's own advance width from
- * the current font's glyph-width table (a small per-glyph-range lookup
- * gated on a font-state global at -0x7370(r13), returning 0 if that
- * global is NULL) - i.e. "this string's own total on-screen pixel
- * width". Its own return value here feeds the bio text draw's own first
- * argument (`+0x55`), i.e. the bio is positioned relative to how wide the
- * name string rendered. Not itself decompiled here (out of this
- * function's own scope, a separate text/font-metrics subsystem). */
-
 /**
  * @note Address: 0x8005E73C
  * @note Size: 0x2E8
@@ -563,7 +552,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
  * two header quads, one icon per grown frog (its growth picks the icon row),
  * scaled about its animated centre, and, in mode 4, the name and bio of the
  * party frog under the cursor, or in mode 5 those of the grid frog under the
- * cursor.
+ * cursor; the bio is indented past the name's width (ComputeTextLineWidth).
  */
 void DrawPicwickFrogsTab(PicwickScreen *state) {
     SaveSlotData *saveSlot = g_currentSaveSlot;
@@ -707,6 +696,8 @@ void DrawPicwickItemsTab(PicwickScreen *screen) {
     }
 }
 
+#pragma dont_inline on
+
 /**
  * @note Address: 0x8005E0DC
  * @note Size: 0x164
@@ -718,9 +709,6 @@ void DrawPicwickItemsTab(PicwickScreen *screen) {
  * tab-strip quads; the third (slot 6) one badge placed at (270, 426). `state`
  * is not read.
  */
-/* Retail calls this out of line. */
-#pragma dont_inline on
-
 void DrawPicwickScreenBackdrop(PicwickScreen *state) {
     s32 i;
 
@@ -743,9 +731,6 @@ void DrawPicwickScreenBackdrop(PicwickScreen *state) {
 }
 
 #pragma dont_inline reset
-
-/* Each texture sheet is found by resolving a render slot to its shape's texture id (the same inline
- * lookup DrawPicwickFrogsTab uses); retail inlines it at all four sites here, no shared callee. */
 
 /* The stocked item badges at the stock icons. */
 static inline void DrawPicwickStockBadges(PicwickScreen *state, SaveSlotData *saveSlot) {
@@ -784,13 +769,6 @@ static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *sa
  * three tab highlights, the cursor while it is faded in, the selection
  * window while X is held, the options cursor while the cursor is faded
  * out, and the screen fades.
- *
- * The badge loops are inline helpers (that gives their cursors retail's
- * registers) and the tab highlights step their x in the loop header, which
- * gives retail's increment order.
- *
- * NonMatching: saved-register numbering only (the sheet shapes take r27
- * where retail has r28/r30).
  */
 void DrawPicwickScreenFrame(PicwickScreen *state) {
     SaveSlotData *saveSlot;
@@ -1887,16 +1865,12 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  *
  * Per-frame update for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun" (English
- * localization: Picwick, whose avatar appears in the screen's own corner),
- * confirmed via a real screenshot of the menu. Sibling of ExitPicwickState
- * (PicwickState), split into this file since the 2 real addresses
- * aren't contiguous. Same shape as UpdateVsSetupState/UpdateBottleCapState:
- * forwards to a real update function with the mode's own state-ID global
- * (g_picwickState) plus the caller's arg, then - only while
- * g_frameUpdateSuspended (the project-wide frame-update-suspend flag, see
- * MainLoop's own comment for the cross-file confirmation of its
- * effect) is 0 - calls a 2nd per-mode function with the (pre-update) state-ID
- * value.
+ * localization: Picwick, whose avatar appears in the screen's own corner).
+ * Same shape as UpdateVsSetupState/UpdateBottleCapState: forwards to the
+ * screen's update function with the mode's state global (g_picwickState)
+ * plus the caller's arg, then - only while g_frameUpdateSuspended (the
+ * global frame-update-suspend flag, see MainLoop) is 0 - draws with the
+ * (pre-update) state pointer.
  */
 void UpdatePicwickState(s32 elapsedFrames) {
     PicwickScreen *state = g_picwickState;

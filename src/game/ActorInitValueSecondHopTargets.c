@@ -32,28 +32,10 @@ void UpdateSceneSoundListener(Scene *scene) {
  * @note Size: 0xA0 (4 functions)
  * @note Match: 100%
  *
- * 2 of these 4 functions have
- * confirmed callers, already landed elsewhere in the project, that
- * place this whole cluster inside the g_keroNatives dispatch
- * mechanism (see include/game/KeroVM.h) as second-hop targets -
- * i.e. these are what a first-hop table-entry forwarder calls, not
- * necessarily direct table entries themselves:
- *  - RemoveSceneSoundListener is called by ForwardVoidCallToThunk800CBD38's
- *    OpRemoveSoundListener, itself "sandwiched between OpKeyOffSfxVoice
- *    and OpAttachMatrixSpinAnimation in retail's own layout" (that file's
- *    own comment).
- *  - KeyOffSfxVoice is called by OpKeyOffSfxVoice's
- *    OpKeyOffSfxVoice, explicitly documented there as
- *    "byte-for-byte identical shape to OpAssignResultsPlaceBanners... [the]
- *    same per-actor-type dispatch table".
- *  - RemoveActorSoundEmitter is called by PoolNodeReleaseHook's own type-0xD case
- *    (the shared pool-node release hook's per-actor-type dispatch).
- * UpdateSceneSoundListener has no independently-landed caller yet, but sits
- * contiguously between the confirmed ones in retail's own address layout
- * with no gap, so is kept together in this file rather than split
- * further. All 4 forward onward to still-undecompiled functions
- * (RemoveSoundListener, UpdateSoundListener, RemoveSfxEmitter, StopSfxVoice) - none of
- * those give back any additional field/name context yet.
+ * Sound wrappers called from script natives and the pool-node release hook:
+ *  - RemoveSceneSoundListener from OpRemoveSoundListener;
+ *  - KeyOffSfxVoice from OpKeyOffSfxVoice;
+ *  - RemoveActorSoundEmitter from PoolNodeReleaseHook's type-0xD case.
  */
 void RemoveSceneSoundListener(void) {
     RemoveSoundListener();

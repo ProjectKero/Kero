@@ -29,15 +29,9 @@ void TickMeteorCrater(Scene *scene, Actor *actor);
 s32 ClassifySlotHeight(Actor *ctx);
 s32 GetMeteorCraterMeteor(Actor *actor);
 
-/* shortValue is s32-wide here, not s16: the real body (game/
- * ClassifySlotHeight) only ever STORES this into a 16-bit field
- * (`*(s16 *)(extraData+0x34) = shortValue`), which truncates
- * identically via `sth` no matter how wide the incoming parameter is
- * declared - so widening it lets the sole real caller (game/
- * KeroNatives_8002D488.c's OpSetMeteorCraterLaunch, which
- * forwards a raw un-narrowed argSlot word) use this header directly.
- * Verified 100% fuzzy-matched on both this function and its caller
- * after this change. */
+/* `shortValue` is stored into a 16-bit field of the extra data (+0x34). The
+ * only caller, OpSetMeteorCraterLaunch, passes a script argument word
+ * straight through. */
 void SetMeteorCraterLaunch(Actor *actor, s32 shortValue, f32 floatValue);
 
 Actor *InitMeteorCrater(Actor *actor, Actor *target, f32 value);

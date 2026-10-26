@@ -10,11 +10,10 @@
 #include "game/AmbientSoundChannel.h"
 #include "musyx/musyx.h"
 
-/* g_ambientSoundChannelState is a real 8-entry array (see
- * include/game/AmbientSoundChannelState.h) - game/AmbientSoundChannel.c's
- * own functions only ever touch slot [0]'s fixed bytes 0-2, consistent
- * with (not conflicting with) this file's per-channel `loadedTrackId`
- * at slot [N]'s offset 4. */
+/* g_ambientSoundChannelState is an 8-entry array (see
+ * include/game/AmbientSoundChannelState.h): game/AmbientSoundChannel.c's
+ * functions only touch slot [0]'s bytes 0-2, while this file uses each
+ * channel's `loadedTrackId`. */
 
 /**
  * @note Address: 0x800CC690

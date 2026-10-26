@@ -6,10 +6,9 @@
 #include "game/SkinnedMeshEntry.h"
 
 /* outBounds = 6-float AABB (min xyz, max xyz) of the computed points.
- * positions = output array of `self->vertexCount` skinned Vec positions
- * (TestSweepVsSkinnedMeshEntry, TestSweepVsStaticMeshEntry's
- * own `g_skinnedVertices` at every real call site - confirmed element
- * type, not the opaque scratch blob it used to be treated as). */
+ * positions = output array of `entry->vertexCount` skinned Vec positions
+ * (g_skinnedVertices in TestSweepVsSkinnedMeshEntry and
+ * TestSweepVsStaticMeshEntry). */
 void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *positions);
 
 #endif

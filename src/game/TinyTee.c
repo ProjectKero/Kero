@@ -4,21 +4,16 @@
 #include "game/Actor.h"
 
 /*
- * UNDEFINED BEHAVIOUR, MWCC ONLY - read before touching.
+ * UNDEFINED BEHAVIOUR - read before touching.
  *
- * Retail's InitTinyTee passes its s32 shape indices to AppendAnimationFrame
- * unchanged (`mr r4, rN`), where every other caller zero-extends a u16
- * (`clrlwi r4, rN, 16`). The original TinyTee unit must have called it
- * through a prototype taking an int frame, or with no prototype at all,
- * while ActorAlloc (and Cloud, BlizzardMonster, Chomp, ...) used u16. The
- * shapes really are words here: E-G are read off the stack with lwz, so
- * u16 parameters are wrong too.
- *
- * To reproduce that, MWCC builds hide ActorAlloc.h's u16 prototype behind a
- * macro and declare an s32 one for this file only. Calling a function
- * through a prototype that does not match its definition is undefined
- * behaviour in C; on PowerPC it is harmless (the callee stores the low
- * half). Other compilers see the real u16 prototype.
+ * InitTinyTee passes its s32 shape indices to AppendAnimationFrame
+ * unextended, through a prototype taking an s32 frame, where ActorAlloc.h
+ * (and Cloud, BlizzardMonster, Chomp, ...) use u16. On __MWERKS__ builds
+ * ActorAlloc.h's u16 prototype is hidden behind a macro and an s32 one is
+ * declared for this file only. Calling a function through a prototype that
+ * does not match its definition is undefined behaviour in C; on PowerPC it
+ * is harmless (the callee stores the low half). Other compilers see the
+ * u16 prototype.
  */
 #ifdef __MWERKS__
 #define AppendAnimationFrame AppendAnimationFrame_u16Prototype
@@ -57,7 +52,6 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "game/OctreeCollision.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 Actor *g_actorCode07Sfx;
 TinyTeeBody *g_actorCode07ActiveBody;
 
@@ -111,10 +105,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
  * facing when it is first) and its child is given seven history entries
  * with the shape indices `shapeA` to `shapeG`. `event` is the event index it
  * starts at each phase and `childKind` a byte of the child's extra data.
- * The shape indices are full words: retail loads the stacked ones with lwz.
- *
- * The direction is normalized in place (`dx *= inv`) for retail's float
- * registers.
+ * The shape indices are full words.
  *
  * The seven AppendAnimationFrame calls pass the shapes unextended through this
  * file's s32 prototype (see the UNDEFINED BEHAVIOUR note at the top).
@@ -330,9 +321,7 @@ static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *b
  * the player to leave before it can take it again. While it is the
  * current one of the list its own clock starts the next event every second.
  *
- * The throw (state 2) is its own inline, ThrowTinyTeePlayer: its locals are
- * numbered after `body`, which gives retail's r30/r31. Its declaration order
- * and the sweep read after the pose store give retail's schedule.
+ * The throw (state 2) is ThrowTinyTeePlayer.
  */
 s32 TickTinyTee(Scene *scene, Actor *actor) {
     TinyTeeBody *body = &((TinyTeeExtraData *) actor->extraData)->body;
@@ -427,29 +416,19 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x80
  * @note Match: 100%
  *
- * Address-contiguous with SetTinyTeeLaunchSpread (same degrees to radians
- * constant, same +0x74 "sub" sub-object pattern). Called by
- * OpAimTinyTeeLaunch's own `OpAimTinyTeeLaunch` (actor-event opcode 264),
- * which unpacks `ctx`/`targetX`/`targetZ`/`value`/`angleDeg` from its own
- * bytecode request block. Computes a 2D delta `(dx,dz) = (targetX-ctx->0x38,
- * targetZ-ctx->0x40)`, normalizes it via `kRsqrtNRCoeffs`'s standard
- * Newton-Raphson rsqrt refinement formula applied 3 TIMES in a row (unlike
- * every other rsqrt use, which only refines once - a genuine,
- * confirmed-via-disasm higher-precision variant, not a mistake), and stores
- * the normalized `(dx,dz)` into the sub- object's own +0x48/+0x4C fields,
- * `value` unchanged into +0x50, and `angleDeg` turned to radians and negated
- * into +0x54. Gekko paired-single SIMD, hand-transcribed from disasm. `ctx`'s
- * real type is a pointer despite the `s32`-typed bytecode word it's unpacked
- * from at the call site (same "raw-offset-cast" convention as this cluster's
- * other `SetActorSubState*` siblings).
+ * Uses the same degrees to radians constant and +0x74 "sub" sub-object as
+ * SetTinyTeeLaunchSpread. Called by `OpAimTinyTeeLaunch` (actor-event
+ * opcode 264), which unpacks `ctx`/`targetX`/`targetZ`/`value`/`angleDeg`
+ * from its own bytecode request block. Computes a 2D delta
+ * `(dx,dz) = (targetX-ctx->0x38, targetZ-ctx->0x40)`, normalizes it with
+ * `kRsqrtNRCoeffs`'s Newton-Raphson rsqrt refinement applied 3 times in a
+ * row (every other rsqrt use refines once), and stores the normalized
+ * `(dx,dz)` into the sub-object's own +0x48/+0x4C fields, `value`
+ * unchanged into +0x50, and `angleDeg` turned to radians and negated into
+ * +0x54. `ctx` is a pointer, unpacked from an `s32` bytecode word at the
+ * call site.
  *
- * The degrees-to-radians factor is a C register variable holding the
- * literal, so it shares SetTinyTeeLaunchSpread's pool slot and the
- * compiler schedules its load (and the coefficient address) as retail did.
- *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). It takes the
- * ps_rsqrte estimate.
+ * Asm: paired-single code has no C form. It takes the ps_rsqrte estimate.
  */
 void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 targetZ, register f32 value, register f32 angleDeg) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
@@ -498,9 +477,8 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Byte-identical shape to SetFrogTeleporterLaunchSpread,
- * offset group +0x58/+0x5C/+0x60 instead. Called from
- * KeroNatives_8002BE8C's OpSetTinyTeeLaunchSpread.
+ * Same as SetFrogTeleporterLaunchSpread, on fields
+ * +0x58/+0x5C/+0x60 instead. Called from OpSetTinyTeeLaunchSpread.
  */
 void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     TinyTeeExtraData *sub = ctx->extraData;

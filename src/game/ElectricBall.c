@@ -34,9 +34,7 @@
 f32 g_uvJitterScratch[2];
 
 /* Sends the texture coordinate pair at `uvTable + index * 4`, each half moved
- * by a square wave of its own value and `time`, quantized through `pair`.
- * The first store goes through a pointer local, which makes MWCC load the
- * scratch address early, as in retail. */
+ * by a square wave of its own value and `time`, quantized through `pair`. */
 static inline void SendJitteredUv(u8 *uvTable, s32 index, f32 time, s16 *pair) {
     f32 *scratch = g_uvJitterScratch;
 
@@ -86,8 +84,8 @@ static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, Shap
     GXColor4u8(tint[0], tint[1], tint[2], (u32) (255.0f * alpha));
 }
 
-/* SendShimmerCorner as retail has it for the third corner of each quad, with
- * two quirks of the original: the wave's phase is the corner's x alone (not
+/* SendShimmerCorner for the third corner of each quad, with two quirks: the
+ * wave's phase is the corner's x alone (not
  * x + y), and the alpha byte is the corner's height plus the shimmer alpha
  * (the other six corners send the alpha alone). */
 static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *entry, ShapeShimmerState *state, Vec *eye,
@@ -181,9 +179,6 @@ void InitElectricBall(Actor *owner, Actor *other) {
  * into BOTH of 2 sibling sub-objects (+0x20 and +0x24). Separately, if the
  * current level has a target object (g_levelData+0x294), copies that object's
  * own +0x38/+0x3C/+0x40 into the slot's motionSync[1..3] (+0x4C/+0x50/+0x54).
- * Every pointer field here is re-read fresh before each individual use rather
- * than cached in a local - retail really does reload
- * +0x20/+0x24/g_levelData/+0x294 before every single store.
  */
 void LinkRenderSlot(void *ctx, void *link, f32 scale) {
     RenderSlot *slot = ((Actor *) ctx)->extraData;
@@ -268,13 +263,6 @@ void TickElectricBall(Scene *scene, Actor *actor) {
  * colour with an alpha made from how squarely it faces the camera and a
  * jittered wave over time (SendShimmerCorner). The camera is found as the
  * channel 1 matrix's translation taken into the node's space.
- *
- * The helpers' `phase` is declared before `clock`, and `quadCount`,
- * `stream`, `state` and `vertices` in that order, for retail's registers.
- * Each corner's color goes out as one GXColor4u8 call: its arguments are
- * evaluated last to first, which is why retail loads tint byte 2 before
- * byte 0. The raised corner reads its height into a local first, which puts
- * it first in the sum.
  */
 void DrawShimmerShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
@@ -346,8 +334,6 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
  * with every texture coordinate wobbling: each corner's pair is moved by a
  * jittered square wave of its own value and the node's wave clock, so the
  * texture shimmers.
- *
- * The two counts are read with `*stream++`, which gives retail's registers.
  */
 void DrawJitteredShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;

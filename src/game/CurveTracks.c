@@ -339,9 +339,6 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
  * of the frame are turned into quaternions (from an axis and angle for
  * types 4 and 5, as they are for type 6) and slerped, holding the first and
  * last keys outside their range, or the identity for an empty track.
- *
- * The key search is an inline helper per key type: retail's zero copies
- * and register use come from inlining it.
  */
 void EvaluateQuatTrack(Quaternion *out, AnimationTracks *tracks, s32 frame) {
     AlignedQuaternion from;
@@ -408,10 +405,6 @@ void EvaluateQuatTrack(Quaternion *out, AnimationTracks *tracks, s32 frame) {
  * from how far apart in time they are (less so the more continuity there is).
  * Each mix goes through QuatExp and is multiplied onto the key's rotation to
  * make `tangentOut` and `tangentIn`.
- *
- * `next` points to const: its memory gets an alias of its own, so the
- * scheduler loads all four words of `next->rotation` before storing any of
- * them into `to` (`prev`'s copy into `from` stays in pairs).
  */
 void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, const QuatSplineKey *next) {
     AlignedQuaternion prevLog;
@@ -522,12 +515,6 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, const Qu
  * straight positional copies (case 1: identical 0x10-byte layout), other
  * times real field permutations (cases 2/3/5/6 reorder several fields
  * relative to the source).
- * The main copy loops are genuinely unrolled by 8 (cases 1/4/5/6) or 2
- * (cases 2/3) in retail's own disasm - matches the known
- * MWCC small-fixed-count auto-unroll transform, reproduced here as real
- * `for`/`do-while` loops of that trip count rather than manually
- * unrolled statements, trusting the compiler to reproduce the same
- * unroll.
  *
  * Case 6 (stride 0x60 dest / 0x50 stride source, only case with any
  * post-processing) additionally, once the array is filled: for each
@@ -540,16 +527,8 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, const Qu
  * accumulation, consistent with a terrain/track spline being converted
  * into per-segment collision or rendering data). Finally links every
  * element into a doubly-adjacent triple via 3 different ComputeQuatSplineTangents
- * call shapes (first, middle run, last) - a real "each node knows its
- * prev/self/next" list-building step, still-undecompiled callee so its
- * own real field writes aren't confirmed past argument order.
- *
- * The cases are in retail's order (1, 4, 2, 5, 3, 6: position and
- * rotation layouts alternating); MWCC lays the switch out in source order.
- *
- * Cases 1, 2, 4, 5 and 6 index the destination and advance `src` itself,
- * as retail does (it keeps the source in its argument register and
- * recomputes the destination from the index after the unrolled part).
+ * call shapes (first, middle run, last), giving each key the tangents
+ * from its previous and next keys.
  */
 void *BuildTrackKeys(s32 count, s32 kind, void *src) {
     switch (kind) {

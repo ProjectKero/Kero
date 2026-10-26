@@ -40,7 +40,6 @@ void ResetSwitchList(Actor *firstA, Actor *secondA, Actor *firstB, Actor *second
 
     g_switchList.count = 0;
     g_switchList.mode = 0;
-    /* Retail clears the 32 slots with straight-line stores (a loop compiles to a guarded, unrolled one). */
     g_switchList.actors[0] = NULL;
     g_switchList.actors[1] = NULL;
     g_switchList.actors[2] = NULL;

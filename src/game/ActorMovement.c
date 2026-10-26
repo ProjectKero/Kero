@@ -101,9 +101,7 @@ static void StartHoleCompletionCamera(Actor *actor, RenderSlotExtraData *obj);
 static void TiltTowardUpright(Actor *actor);
 static void StandUpright(Actor *actor);
 
-/* Moves the path cursor forward while the next node is closer to `pos`.
- * The four trajectory states that use it are marked dont_inline so
- * DispatchActorMovementState keeps calling them, as retail's does. */
+/* Moves the path cursor forward while the next node is closer to `pos`. */
 static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
     u16 cursor = track->pathCursor;
     u16 count = track->pathCount;
@@ -1098,7 +1096,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
  * the actor's own cached position with 2 weighted vectors
  * (`self->0x50.../0x5c...` scaled by `obj->rootDelta.y`/`obj->rootDelta.z`) via
  * RefineActorGroundY, then re-scans forward from the trajectory cursor for the
- * closest node (bounded by a `bdnz` bounded search) and advances the
+ * closest node (a bounded search) and advances the
  * cursor if it improved. At/above 0x50c: if flag bit 0x800 is set,
  * scans forward from the cursor for the last node whose Y is still
  * within `0.0f` of self's own Y (tracking the closest
@@ -1106,13 +1104,12 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
  * new cursor; then does the SAME "advance to the next trajectory node,
  * normalize the remaining delta, scale by `1.0f/dt`" step as
  * UpdateBounceTrajectoryMovementState's own trajectory-advance block. Also computes (via
- * GetAttachPointPositions/ComputeNormalizedDelta, both not modelled here) a
+ * GetAttachPointPositions/ComputeNormalizedDelta) a
  * rotation axis as the cross product of 2 opaque outputs, and if
  * its dot with the trajectory delta clears `1e-07f`, builds a
  * rotation matrix from that axis (AxisAngleToMtx44) and applies it to
  * `actor->rot` (TransformAndNormalizeVectors) - the purpose of this
  * cross-product/rotation step is unknown.
- *
  *
  * Once `obj->animTime >= 0x50c` (the track-following branch) it also calls
  * `SetMovementPose(self, 0xc)` past 0x580, then always
@@ -1120,14 +1117,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
  * `obj->unk60`, clears `obj->supportNode` and switches to pose 0x17; >= 0 sets
  * `actor->pos.y = localVec[0] + obj->rootPos.z`. Only below 0x50c does it blend
  * the root motion, RefineActorGroundY and search the trajectory array;
- * both then reach the shared sweep tail. (An earlier version gated the
- * ground check on 0x580 and ran the blend for 0x50c-0x580 too, so a frog
- * launched by ResetWalkerForLaunch - pose 10, starting at 0x50c, e.g.
- * off a spiderweb - skipped the landing check and had its ground node
- * and surface kind refreshed mid-flight, landing it out of bounds.)
- *
- * NonMatching: register numbering only (saved-register rotation); the
- * free-register set matches retail (pure allocator preference).
+ * both then reach the shared sweep tail.
  */
 void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     /* RefineActorGroundY takes four arguments. */
@@ -1199,7 +1189,7 @@ static inline void LoseShot(Actor *actor, s32 pose) {
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
- * previously-unclaimed 0x800114F4-0x80021000 span (siblings include
+ * 0x800114F4-0x80021000 span (siblings include
  * UpdateYBlendMovementState, UpdateYWindowMovementState, UpdateSwingRotationMovementState, UpdateLaunchTrajectoryMovementState, etc - all share
  * the same FindFirstGroundHit "classify against a movement band" call, the
  * same `obj->probeOffset` BuildNodeLocalToWorldMtx+RotatePoint dance, and the
@@ -1224,22 +1214,6 @@ static inline void LoseShot(Actor *actor, s32 pose) {
  * `obj->0xac/0xb0/0xb4`, then dispatches the corresponding collision
  * probe (FindNodeHitBySweep, with a second PushSweepEndOutOfNode refinement against any
  * hit node) that rotates `obj->probeOffset` into world space first.
- *
- * `FindFirstGroundHit`'s own `out` argument is a pointer into the MIDDLE of a
- * caller-owned record - confirmed because the SAME physical stack words
- * are read at both a NEGATIVE offset (relative to the first call's own
- * `out`) and a POSITIVE offset (relative to the second call's `out`) a
- * few instructions later. Modeled here as one flat `st` scratch buffer
- * addressed by literal stack offset (matching retail's own layout
- * exactly) rather than inventing separate named locals, since the real
- * struct shape isn't independently confirmed and a named split would
- * either lose or fabricate that aliasing.
- *
- *
- * Tried without gain: the inlined ProbeForWall's `hitNode` takes r29 where
- * retail reuses r28. Declaring `node`/`atEnd` in the other order, at
- * function top, or initializing `atEnd` in its declaration changes nothing;
- * `if (!atEnd) ProbeForWall else` is far worse.
  */
 void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Vec delta;
@@ -1390,8 +1364,7 @@ static inline Vec *NextTrackNode(Actor *actor, RenderSlotExtraData *obj, f32 dt)
     return AdvanceTrackCursor(actor, obj, dt, &atEnd);
 }
 
-/* NextTrackNode with the caller's scratch vector for the heading, which puts
- * it in the caller's stack frame as retail's is. */
+/* NextTrackNode with the caller's scratch vector for the heading. */
 static inline Vec *NextTrackNodeVia(Actor *actor, RenderSlotExtraData *obj, f32 dt, Vec *delta) {
     Vec *node;
 
@@ -1452,12 +1425,6 @@ static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Act
  *   8 path points a frame along the sweep, turning it to face its motion.
  *
  * Leaving pose 0x1F without having eaten the fly releases it (ReleaseFly).
- *
- * NonMatching, equivalent to retail: register numbering only. Case 5/23
- * falls through to default before 0xE9 as in retail (the frog freezes as
- * the jump anim starts if it does not). The heading scratch vector of the
- * first track step belongs to this function (NextTrackNodeVia), which
- * places it next to nodePos as retail's is.
  */
 void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *cachedHit = obj->supportNode;
@@ -1604,16 +1571,10 @@ static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
  * marker exceeds a threshold, dispatches on FindGroundHeight's own result,
  * then runs the same BuildNodeLocalToWorldMtx/RotatePoint +
  * FindNodeHitBySweep/PushSweepEndOutOfNode collision-probe dance as this cluster's other
- * members (independent copy, per the established branch-duplication
- * pattern) before falling back to a `GetIndexedElement` search
+ * members before falling back to a `GetIndexedElement` search
  * over nearby track nodes (via TestPointVsActor then
  * TestVerticalProbeVsActor) and finally the ground/ledge search
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
- *
- * Equivalent: register numbering only. The cursor step is
- * AdvanceTrackCursorAt, as in this cluster's other updaters; with the
- * at-end flag one of its locals rather than this function's, the zero it
- * starts from and its register follow retail.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 atEnd;
@@ -1671,8 +1632,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     return;
                 }
                 if (ACTOR_IS_WALL(hitNode->flags)) {
-                    /* StopAgainstWall, with trajectoryPos (dead from here on)
-                     * as the sweep end, as retail's stack slots show. */
+                    /* StopAgainstWall, with trajectoryPos as the sweep end. */
                     obj->supportNode = hitNode;
                     EnsureProbeOffset(actor, obj);
                     AddVec(&trajectoryPos, &obj->probeOffset, &actor->pos);
@@ -1742,9 +1702,6 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                 OctreeRoot *actorNode;
                 f32 best;
 
-                /* Artificial: a single-use alias. Passing &trajectoryPos directly
-                 * lets the inline re-derive the address at each use; retail holds
-                 * it in a register (237 -> 33 differing bytes). */
                 Vec *probe = &trajectoryPos;
 
                 if (GroundHeightAbove(probe, &best) && best < actor->pos.y) {
@@ -1848,24 +1805,9 @@ static inline void AlignActorToGroundNormal(RenderSlotExtraData *extra, Actor *a
  * At `+0xB8` >= 0x443 it also
  * clamps `+0x3c` to the trajectory node's own Y and runs the same
  * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep collision-probe
- * dance as UpdateGroundLedgeProbeMovementState's own tail (kept as an independent copy,
- * per this cluster's established branch-duplication pattern) before
+ * dance as UpdateGroundLedgeProbeMovementState's own tail before
  * finally dispatching a `+0x114`-state-keyed marker/sound event and a
  * second state-transition event switch.
- *
- * The three Vec locals are declared in retail's slot order (probePos highest,
- * normal lowest).
- *
- * The half-velocity landing branch picks its pose inside SetMovementPose's
- * argument list, which loads the actor argument before the velocity math as
- * retail does.
- *
- * Both half-velocity branches halve the facing dot product with `/ 2.0f`
- * (as UpdateSwingTrajectoryMovementState does), which MWCC turns into a
- * multiply with the dot product first, as retail has it; `* 0.5f` puts the
- * constant first.
- *
- * NonMatching: floating-point register numbering only.
  */
 void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec probePos;
@@ -1906,11 +1848,9 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 
                         EnsureProbeOffset(actor, extra);
 
-                        /* Y-band check: (obj->0x108 + node.y) must land
-                         * within 0.25f of `combinedH` - real
-                         * disasm confirms the pair-add's SECOND lane
-                         * (the Y component) is what's compared, not
-                         * the pair as a whole. */
+                        /* Y-band check: the probe point's Y (probe offset
+                         * plus node Y) must land within 0.25f of
+                         * `combinedH`. */
                         AddVec(&probePos, &extra->probeOffset, &spos);
                         if (probePos.y >= (combinedH - 0.25f) && probePos.y < (combinedH + 0.25f)) {
                             extra->contact = hitNode;
@@ -2053,7 +1993,7 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, RenderSlotExtraData *obj, v
     if (boxList != NULL) {
         f32 ledgeDist;
         Plane *ledge = FindNearestFaceInLeaves(actorNode, boxList, &actor->pos, &ledgeDist);
-        /* Retail tests ledge against NULL twice: two beq on one compare. */
+        /* Artificial: repeated NULL test, kept for the branch layout. */
         if (ledge != NULL)
         if (ledge != NULL
             && ledge->normal.y <= 0.70710677f
@@ -2096,8 +2036,7 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, RenderSlotExtraData *obj, v
  * FindNearestFaceInLeaves/CollectLeavesInBox/FindNearestNodeAndCacheResult/SpawnSfxEmitterActor ground/ledge search
  * helpers and drives its own state entirely through a 2-byte `+0x114`
  * field (high byte a state code compared against 0x200/0x300/0x400/
- * 0x700/0x800/0xA00/0xB00/0x8000, low byte a signed blend selector fed
- * through the retail int-to-float magic-constant conversion below) plus
+ * 0x700/0x800/0xA00/0xB00/0x8000, low byte a signed blend selector) plus
  * a `+0x120` "already spawned a marker" cache.
  *
  * `actor` is the actor, `extra` the movement record, `dt` the frame
@@ -2107,7 +2046,7 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, RenderSlotExtraData *obj, v
  * of the actor along the record's own direction vector, blends the
  * record's own direction with its accumulated "accel" field, re-scales
  * the direction by a state-dependent factor (byte-encoded in `+0x114`'s
- * low byte via the retail magic-constant int-to-float conversion), then
+ * low byte), then
  * asks FindNearestNodeAndCacheResult to find the nearest ground/ledge node to the probe
  * point. If nothing is found, forces state 0x8000 ("no ground"). If the
  * found node is a legitimate candidate (either an "in-air" state or a
@@ -2128,10 +2067,9 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, RenderSlotExtraData *obj, v
  * spawns a "type 0x14F" companion actor via SpawnSfxEmitterActor the first time
  * `+0x120` is still zero.
  *
- * The control flow follows retail's block order: the ledge search sits right
- * after the drop test and is also entered directly when the found node is too
- * steep; the "no ground found" 0x8000 assignment is the else of the found
- * test. The retail int-to-float magic-constant conversions are plain C casts.
+ * The ledge search sits right after the drop test and is also entered
+ * directly when the found node is too steep; the "no ground found" 0x8000
+ * assignment is the else of the found test.
  */
 void UpdateGroundLedgeProbeMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     f32 scale;
@@ -2245,8 +2183,7 @@ ledge_search:
                 spProbe.y = scale;
                 spProbe.x = 0.0f;
                 spProbe.z = 0.0f;
-                /* Dead scratch - retail stores the projection but this
-                 * function never reads it back. */
+                /* `proj` is never read back. */
                 RejectVecScaleNz(&extra->moveAccel, &proj, &spProbe, &actor->rot[1]);
             }
 
@@ -2300,7 +2237,7 @@ ledge_search:
     }
 
 collision_tail:
-    /* Shared collision-dispatch tail, byte-identical in shape to
+    /* Shared collision-dispatch tail, the same as
      * UpdateBounceTrajectoryMovementState's own copy. */
     {
         {
@@ -2461,7 +2398,7 @@ static inline void SparkUnderShapeMidpoint(Actor *actor, RenderSlotExtraData *ob
  * UpdateSwingRotationMovementState/UpdateYWindowMovementState). Shares UpdateSwingRotationMovementState's own entry dispatch
  * shape (bit 0x80000000 forwards to UpdateSwingTrajectoryMovementState or UpdateSwingRotationMovementState; bit
  * 0x800 clears and re-derives a fixed local frame from `actor->rot[2]` via
- * a Gekko cross-product against `g_unitAxes`'s row, then tries
+ * a cross-product against `g_unitAxes`'s row, then tries
  * FindGroundReachFraction/FindSteppableNodeAhead against the shared `g_frogKindMovementParams` per-segment
  * table) and its own tail (fixed-axis cross-product/rotation, then the
  * standard collision-dispatch block).
@@ -2469,31 +2406,16 @@ static inline void SparkUnderShapeMidpoint(Actor *actor, RenderSlotExtraData *ob
  * The middle section blends `self`'s cached Y toward `extra->rootPos.z` (a
  * target), scaled by `extra->rootDelta.y*extra->unk10` when clamped by
  * `1e-07f`, classifies the blended position against the movement
- * band (FindFirstGroundHit, out of scope) twice (once to decide whether to
+ * band (FindFirstGroundHit) twice (once to decide whether to
  * spawn a trail-marker record when the actor is moving the "wrong way"
- * relative to `extra->rootDelta.z`'s sign, matching UpdateBounceTrajectoryMovementState's own
+ * relative to `extra->rootDelta.z`'s sign, like UpdateBounceTrajectoryMovementState's own
  * spawn block; once more - only when NOT spawning - to nudge the
  * blended Y toward one of 3 band-boundary candidates before committing
  * it and calling StepRootMotionOnGround), then runs the same normalized-delta /
  * negate-if-wrong-way mirroring and swing-counter position-nudge blocks
  * as UpdateSwingRotationMovementState.
- *
- *
- * Match improved 70.05% -> 71.76% (byte length 3028 -> 3000, closer to
- * retail's real 3232) purely from being fused into the same TU as its 3
- * real MovementState siblings above - no source line changed here, only
- * the file's own register-pressure/scheduling context, the same class of
- * effect the file-fusion backlog exists to recover (see
- * kero-file-fusion skill's own "Why bother" section).
  */
 void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-    /* FindFirstGroundHit's own `out` argument is a pointer into the MIDDLE of a
-     * caller-owned scratch record (see UpdateBounceTrajectoryMovementState's
-     * own doc comment for the full writeup of this cluster-wide idiom).
-     * Real canonical signature is 3-arg (FindFirstGroundHit) - the 2nd
-     * param is genuinely unread by the callee, filled with 0 here since
-     * no real 3rd register was confirmed live at these specific call
-     * sites. */
     GroundProbe hitProbe;
     GroundProbe probe;
     GroundProbe bandProbe;
@@ -2720,7 +2642,7 @@ steered:
  * 0x48` and `self->0x50/0x54/0x58`. Ticks the anim clock, integrates
  * `self`'s own position by its cached velocity (`self->0xac...`
  * scaled by `dt`), then classifies the new Y against the movement band
- * (FindFirstGroundHit, out of scope) to pick a boundary. If that boundary
+ * (FindFirstGroundHit) to pick a boundary. If that boundary
  * exceeds `actor->pos.y+actor->extentMin.y`, spawns a fade-out trail-marker
  * record (same shape as UpdateBounceTrajectoryMovementState's own); otherwise
  * normalizes the self-to-obj delta, mirrors it (negated if pointing
@@ -2842,7 +2764,6 @@ steered:
  * (`g_unitAxes` row) cross-product/rotation step identical in shape
  * to UpdateLaunchTrajectoryMovementState's own GetAttachPointPositions-derived one, applied to `actor->rot`
  * when the dot product clears `0.9961947f`.
- *
  */
 void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 stepped;
@@ -2958,21 +2879,15 @@ static inline s32 LaunchSwingSweep(Actor *actor, RenderSlotExtraData *obj, f32 r
  * follows the track cursor and, at the track's end, seats the walker on
  * the cached or nearest ground node and fires the event picked by the
  * marker's sound group. Both fall into the shared sweep-collision tail,
- * which probes the track position (`pos`, kept as a local so the tail and
- * the final RefineActorGroundY use the same point) against the node hit.
+ * which probes the track position (`pos`, the same point the final
+ * RefineActorGroundY uses) against the node hit.
  * The swing launches at -60 degrees on the courses from 0x18 on and on
  * course 0x12, at -45 degrees elsewhere.
  *
- * The half-velocity branch picks its pose inside SetMovementPose's argument
- * list (retail loads the actor argument before the velocity math). A swept
- * node that is neither stepped onto nor a wall still lets the actor follow
- * the ground, as when nothing is hit; only a stopped pose skips that.
- *
- * The three ground checks share one `candidate` height and the half
- * component goes through `along`, declared before it: that is how retail
- * numbers dt, the ground height and the saved floating-point registers.
+ * A swept node that is neither stepped onto nor a wall still lets the actor
+ * follow the ground, as when nothing is hit; only a stopped pose skips that.
  * The spark comes from SparkUnderShapeMidpoint, as in the two swing
- * siblings, and the launch's sweep pointer is LaunchSwingSweep's local.
+ * siblings.
  */
 void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Vec pos;
@@ -3233,9 +3148,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
 
 /* Lands the actor on `found` when the vertical probe from path point `pathPoint`
  * (plus the probe offset) hits it: `found` becomes the support node, the
- * contact is cleared, the actor stands upright and takes pose 0xE. Retail's
- * stack layout puts these locals after FindSolidNodeAlongPathAhead's, which
- * an inlined body gives and a nested block does not. */
+ * contact is cleared, the actor stands upright and takes pose 0xE. */
 static inline void LandIfProbeHits(Actor *actor, RenderSlotExtraData *obj, Actor *found, Vec *pathPoint) {
     Vec out;
     Vec point;
@@ -3329,14 +3242,6 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
         AbandonGroundMovement(actor, obj);
     }
 }
-/* FindFirstGroundHit's own real body (0x800AFFB4-0x800B0380, still
- * undecompiled) immediately overwrites its incoming
- * r4 with g_scene without ever reading it - confirmed via the
- * retail disasm of FindFirstGroundHit itself, not just inferred from a call
- * site. Real canonical signature is 3-arg (FindFirstGroundHit); this file's 2
- * call sites are 2-arg-only (no 3rd register confirmed live), so the middle
- * unused param is filled with 0. */
-
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
@@ -3346,8 +3251,8 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
  * helper (UpdateGroundLedgeProbeMovementState/
  * UpdateHoleCompletionMovementState/
- * UpdateSwingTrajectoryMovementState's own real caller). Runs
- * FindFirstGroundHit (out of scope, still undecompiled) against `self`'s own
+ * UpdateSwingTrajectoryMovementState's caller). Runs
+ * FindFirstGroundHit against `self`'s own
  * position to classify it against the level's lean-node graph; if bit
  * 0x2 isn't set in the result, does nothing further and returns 0.
  *
@@ -3374,10 +3279,6 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
  *
  * If that whole condition is false, instead fires event 0x13 and hands
  * off entirely to UpdateSwingRotationMovementState, returning 1.
- *
- * NonMatching: FPR numbering only (dt and the cross-product
- * temporaries). Reading rot[2].x before the pose test instead hoists the
- * load above the branch.
  */
 s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 flags;
@@ -3500,11 +3401,6 @@ steered:
  * follows that path with the same sweep and push-out, and at the end of the
  * path settles on the ground. Finally, until it has landed, FindGroundHeight
  * decides whether it rests on the ground (flag 2).
- *
- * NonMatching: register numbering only. A 0/1 flag and the path-point pointer
- * (base + idx*0xc, feeding the paired-single loads) rotate across r28/r29;
- * the free-register set matches retail, so it is a pure allocator preference.
- * The many SDA2 pool-label diffs are naming aliases (identical values).
  */
 void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     if (obj->flags & 0x800) {
@@ -3812,13 +3708,6 @@ static inline void CarryAndTurnAlongScroll(Actor *actor, Vec *total, f32 dt, s32
  * With no such ground it is launched along its aim like a walker leaving the
  * ground (a random speed, its arc simulated and event 10 fired) and, if that
  * fails, put to the state that comes next with the sound released.
- *
- * Retail's stack layout follows its locals and inline helpers: the two
- * lookahead samples share the caller's `pos`, `velocity` doubles as the turn
- * axis, the first turn reuses the probe's `mtx`, `turn` lives in the
- * count > 0 block, and the heading update is an inline helper
- * (AimAlongMotion) with its own `dir`; the final turn is an inline helper
- * (CarryAndTurnAlongScroll) that takes the caller's locals.
  */
 void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *ground = obj->groundNode;
@@ -3994,7 +3883,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
         NormalizeVec3(&actor->rot[2]);
 
         if (DotVec(&actor->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
-            /* Dead scratch - retail stores the projection but never reads it back. */
+            /* The projection is never read back. */
             step = -9.81f * extra->scale;
             pos.z = 0.0f;
             pos.x = 0.0f;
@@ -4117,7 +4006,7 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
         pos.z = 0.0f;
         pos.x = 0.0f;
         pos.y = -9.81f;
-        /* Dead scratch - retail stores the projection but never reads it back. */
+        /* The projection is never read back. */
         RejectVecScaleNz(&extra->moveAccel, &proj, &pos, &actor->rot[1]);
 
         AimAlongMotion(actor, extra);
@@ -4246,8 +4135,8 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
                 Vec box[2];
 
                 GetActorWorldBounds(actor, box, 1.0f);
-                /* Retail copies the position into velAccum here; nothing reads the copy
-                 * before velAccum is next written (the face loop below uses it as scratch). */
+                /* Nothing reads this copy before the face loop below reuses
+                 * velAccum as scratch. */
                 velAccum = posAccum;
 
                 face = QueryCollisionTreeRange(pool->child, &box[0].x, &box[1].x, 0);
@@ -4402,28 +4291,23 @@ static inline void ProbeAheadOfTrackStep(Actor *actor, RenderSlotExtraData *extr
  * @note Size: 0xE20
  * @note Match: 98.58% (fuzzy) 237 (objcmp) 237 (rawdiff) equivalent
  *
- * Top-level per-state dispatcher for the actor movement/collision
- * cluster filling this whole 0x800114F4-0x80021000 span: switches on
+ * Top-level per-state dispatcher for actor movement: switches on
  * `extra->pose` to one of ~30 movement-state
  * handlers, including the siblings UpdateBounceTrajectoryMovementState/
  * UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingTrajectoryMovementState/
  * UpdateGroundProbeMovementState/UpdateHoleCompletionMovementState.
  *
- * On entry, if `extra->flags` bit 0x80 is set, forwards to RestoreActorSnapshot
- * (either with `AllocSnapshotRingSlot()`'s own non-null return as the first arg,
- * or `g_levelData+0x7C0` as a fallback) and, if the level's own course-
- * state (`g_levelData->0x298`) isn't flagged done (bit 0x20000000),
- * derives a local reference/out pair via GetAttachPointPositions(count=3)/
- * ComputeNormalizedDelta and writes 2 chained cross-product axes into that
- * course-state's own 0x50/0x54/0x58 and 0x44/0x48 fields, then returns
+ * On entry, if the actor is being rewound (RENDER_SLOT_REWOUND), restores it
+ * with RestoreActorSnapshot (from `AllocSnapshotRingSlot()`'s slot, or
+ * `g_levelData->fallbackSnapshot` when there is none), snaps it to the item
+ * icon's attach points unless the icon is disabled, then returns
  * immediately (never reaching the switch below).
  *
  * Otherwise, dispatches on `extra->pose`. Cases 0/4 tick the anim clock
  * and reset a pending "reduce accuracy" flag. Cases 16 and 5 each
  * independently re-derive the same "advance to next trajectory node,
  * cross-product-rotate `actor->rot` if the delta clears a threshold,
- * then dispatch on ProbePathGroundAhead's own classification" shape (real
- * retail duplication, not shared here either). Case 33 blends `self`'s
+ * then dispatch on ProbePathGroundAhead's own classification" shape. Case 33 blends `self`'s
  * position toward a fixed target using `self->0x50/0x58`/`self->0x5C/
  * 0x64` weights, then runs the exact same collision-dispatch tail as
  * UpdateSwingRotationMovementState's own ending. After the switch, if the level has a
@@ -4436,17 +4320,6 @@ static inline void ProbeAheadOfTrackStep(Actor *actor, RenderSlotExtraData *extr
  * `g_levelData->0x85F0` against several difficulty-scaled Y thresholds
  * to flag a sticky-error counter; finally releases `extra->sfxEmitter`'s pool
  * node once the state leaves 0x18/0x19.
- *
- * Case 16's ground check and case 33's wall push-out are inline helpers
- * (ProbeAheadOfTrackStep, PushOutOfWallAhead): written in place, their
- * locals took the caller's stack slots ahead of the other inlined bodies'
- * instead of after them, as retail has.
- *
- * NonMatching: register numbering only; the stack layout and instruction
- * stream match retail. Retail keeps a case 16 pointer in r31 and actor/extra
- * in r29/r30; ours has them one register higher. The course switch reads
- * the u8 courseIndex as is: an earlier `s8 diff` scored lower but added an
- * extsb retail does not have.
  */
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     int rewound;
@@ -4787,9 +4660,8 @@ static void TiltTowardUpright(Actor *actor) {
  * same flag word as a 2-bit "which refinement rule" code. Codes 0/1/2
  * each independently nudge the search distance (weighted toward either
  * a fixed constant, the probe's floor height, or a
- * per-actor `+0x24`/`+0x30`-derived threshold vs the probe's ceiling
- * height), caching an intermediate word into `obj->groundNode` (the same
- * "hitTrack" slot AbandonGroundMovement's own doc comment also reads) on 2
+ * threshold derived from the actor's extents vs the probe's ceiling
+ * height), caching the surface node in `obj->groundNode` on 2
  * of those 3 paths; code 3 is not a 4th independent rule - it branches
  * into code 2's or code 1's own shared code, picked by which of the 2
  * output fields is closer to `pos->y`. A final bias check (identical
@@ -4892,9 +4764,6 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
  * within the state's reach (obj+0xF0) or closer too. The winner's normal goes
  * to `outNormal`. Stores the octree's mark in obj+0x114 (0 when a node won),
  * moves pos->y to the best height plus obj+0x9C and returns the winning node.
- *
- * The probe's "no surface" result (0) is its own empty case, which gives
- * retail's compare tree.
  */
 void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
     GroundProbe probe;
@@ -5094,8 +4963,7 @@ sel2_unrecognized: {
  * @note Size: 0x27C
  * @note Match: 100%
  *
- * Ground/ledge-probe search helper - see ProbePathGroundAhead's own
- * comment for the signature derivation. `obj->sweep` owns the same
+ * Ground/ledge-probe search helper. `obj->sweep` owns the same
  * `track` descriptor documented across this cluster's siblings (`track->
  * 0x78` an indexed Vec3 array context passed to `GetIndexedElement`,
  * `track->0x7e` the current cursor, `track->0x80` its count, `track->0x94`
@@ -5109,8 +4977,7 @@ sel2_unrecognized: {
  * builds a per-node local-to-world transform the first time this object is
  * touched (`obj->0 & 0x2000` guard, same `average 4 corners via kHalf then
  * BuildNodeLocalToWorldMtx/RotatePoint` idiom as DispatchActorMovementState's
- * own case 33/UpdateTrajectoryFallbackSearchMovementState.c's sibling copies - independent
- * duplicate per the established branch-duplication pattern, reading the
+ * own case 33/UpdateTrajectoryFallbackSearchMovementState's sibling copies, reading the
  * model's first shape record, `link->recordTable[0]`), combines `obj->probeOffset` (the just-built
  * transformed Vec3) with `*pos` into a local Vec3, then probes each
  * of the sweep's contacts' nodes at that point
@@ -5118,9 +4985,6 @@ sel2_unrecognized: {
  * hit height less `obj->modelScale` and returns a classification from the hit
  * node's flags; anything else continues the loop; falling off the end
  * returns 0.
- *
- * The switch lists case 0 (no surface) beside default: MWCC splits its
- * compare tree on the middle case value, and that gives retail's split at 1.
  */
 s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
     MotionSweep *track = obj->sweep;
@@ -5213,11 +5077,6 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
  * distance to the box). The last steppable (flag 0x100) one is kept as the
  * extra data's supportNode, which starts out cleared. Returns whether there
  * is one.
- *
- * The matrix is built through `(f32 *) query.toLocal`: each element's
- * address stays &query.toLocal plus an offset, so the loop's copy of that
- * address (shared by the first element and the call) starts from one taken
- * after TransformPoints, as retail's r29 does.
  */
 s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     RenderSlotExtraData *extra = actor->extraData;
@@ -5306,9 +5165,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 
 /* The bisection behind FindGroundReachFraction, from the probe at the far
  * end on: leaves the fraction in `fraction` and returns whether a bisection
- * ran. Its locals being an inline's is what lets the walk-back loop's counter
- * share the found flag's zero (`li` then `mr`), as retail does; the chained
- * `*fraction = step = 0.5f` keeps it under the inline threshold. */
+ * ran. */
 static inline s32 BisectGroundReach(Actor *actor, GroundProbe *probe, OctreeRoot *root, f32 *nearest, f32 reach,
                                     f32 span, f32 limit, f32 *fraction) {
     s32 found;
@@ -5414,7 +5271,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
 
     limit = g_frogKindMovementParams[extra->modelKind].unk08;
     span = reach + limit;
-    /* The cast is a no-op on the f32 span; it keeps retail's register allocation. */
+    /* Artificial: no-op cast, kept for register allocation. */
     ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], (f32) span, &actor->pos);
     root = g_scene->octree;
     if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0) {
@@ -5430,11 +5287,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
  * @note Size: 0x228
  * @note Match: 100%
  *
- * The signature derived from its own richest caller
- * (UpdateHoleCompletionMovementState) - see FindGroundHeight's own comment.
- *
- * A ground/ledge-probe classifier: tries a handful of already-existing
- * (still-unclaimed) search helpers against `g_scene->octree`'s
+ * A ground/ledge-probe classifier: tries a handful of search helpers against `g_scene->octree`'s
  * collision context, then walks the `Actor` result list returned
  * by `CollectActorsAlongSweep` looking for the highest-Y steppable node
  * (`TestVerticalProbeVsActor`'s own `out.y`), then runs one more
@@ -5446,10 +5299,6 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
  * half-open `[best, best + 0.25f)` band - i.e. `code` is only
  * actually returned when `best` is a close, slightly-above match for the
  * actor's current Y; otherwise the whole search reports "no match" (-1).
- *
- * `node` is a one-element array, as in FindGroundHeightWithOctree: MWCC
- * promotes the element to a register after coloring the other locals,
- * which puts it (and the octree context) in retail's r29.
  */
 s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
     Actor *self = actor;
@@ -5471,12 +5320,8 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
         if (hit != NULL && hit->normal.y < 0.0f) {
             code = 5;
         } else {
-            /* Real 3-float buffer, not a single f32 - confirmed via this
-             * file's own disasm (0x80011C50/0x80011C60: `addi r7,r1,0x18`
-             * passes a 0xc-byte stack slot, and only `lfs f0,0x1c(r1)`
-             * (offset+4, the Y component) is read back afterward):
-             * FindSegmentFaceHitInLeaf (game/OctreeCollision.c) writes a segment hit
-             * point (a Vec), not a distance, into this pointer. */
+            /* FindSegmentFaceHitInLeaf (game/OctreeCollision.c) writes the
+             * segment hit point here; only its Y is used. */
             Vec tmp;
             if (SegmentHitsLeafFaces(ctx, candidate, &obj->prevPos, &self->pos, &tmp) != 0) {
                 best = tmp.y;
@@ -5552,14 +5397,6 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
  * the best height is at or above `actor`'s own and within 0.25f of it;
  * otherwise stores the height in `heightOut`, the node it came from in
  * `hitOut` (if not NULL) and returns the code.
- *
- * `node` is a one-element array: that is what gives it the register `root`
- * had (r25), as retail does - MWCC promotes the element to a register after
- * coloring the other locals. A plain `Actor *node` takes `leaves`' (r23)
- * instead, and no other form found (probe.node, block scope, an inline
- * helper, one variable for root and node, any declaration order) does the
- * same, so the original may well have had the array. `hit` is cleared before
- * `code` for the same reason (instruction order).
  */
 s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
     s32 code;
@@ -5784,8 +5621,7 @@ s32 GetSweepPathApexPoint(Actor *actor, Vec *dest) {
  * Puts `anim` back `rank` snapshots (at most one per eight sweep path
  * points it has covered): saves its current pose as the level's
  * fallbackSnapshot, rewinds the snapshot ring, and restores the pose it
- * gives back, marking the extra data with flag 0x80. The path cursor is
- * read into a u32 so the shift stays unsigned (srwi, as retail).
+ * gives back, marking the extra data with flag 0x80.
  */
 void RewindActorSnapshot(Actor *anim, s32 rank) {
     RenderSlotExtraData *extraData = anim->extraData;
@@ -5881,13 +5717,6 @@ static void StartHoleCompletionCamera(Actor *actor, RenderSlotExtraData *obj) {
 
     CopySceneSlotView(scene, 2, 0);
     fx = ActivateSceneView(scene, 2);
-    /* Real bug fixed via ground-truth disasm at 0x80016c50: retail
-     * passes (fx, actor, ...) - r3 is ActivateSceneView's just-returned
-     * value (fx), NOT the original actor, and r4 (actor, still live
-     * in the callee-saved r30 from this function's own prologue)
-     * is a real 2nd `srcVec` pointer argument that was missing
-     * entirely - matches SetSceneViewFollowTarget's real 5-arg header, used
-     * identically at every OTHER call site in the project. */
     SetSceneViewFollowTarget(fx, actor, 0.0f, 0.4f, 0.0f);
     SetVec3(&fx->camera.eye, delta.x, 0.8f + delta.y, delta.z);
     SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, &actor->pos, &g_unitAxes[1]);

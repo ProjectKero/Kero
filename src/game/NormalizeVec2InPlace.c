@@ -16,8 +16,7 @@ const f32 kNormalizeVec2Epsilon = 1e-7f;
  * quantized-load "single" mode, loading/storing only one real float each
  * with a hardware-supplied dummy `1.0` in the unused paired lane).
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * Asm: paired-single instructions have no C form.
  */
 void LerpVec3(void *dest, void *a, void *b, f32 t) {
     register void *d = dest;
@@ -53,14 +52,10 @@ void LerpVec3(void *dest, void *a, void *b, f32 t) {
  * ComputeNormalizedDelta/game/Vec3NormalizeH.c (`kRsqrtNRCoeffs`), but for
  * only 2 components (both packed in one `psq_l`/`psq_st` pair) and a distinct
  * "too small" threshold (`kNormalizeVec2Epsilon`, not `kNormalizeEpsilon`).
- * Does nothing if the computed length is below that threshold. Was previously
- * unclaimed, address-contiguous right before this file's own LerpVec3; sole
- * real caller at 0x80137648, itself still fully unclaimed. Gekko
- * paired-single SIMD, hand-transcribed from disasm.
+ * Does nothing if the computed length is below that threshold. Gekko
+ * paired-single SIMD, starting from the ps_rsqrte estimate.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). It takes the
- * ps_rsqrte estimate.
+ * Asm: paired-single instructions have no C form.
  */
 void NormalizeVec2InPlace(register f32 *v) {
     register f32 ps0, ps1, ps2, ps3, ps4, ps5;

@@ -122,8 +122,8 @@ void UpdateFadeState(FadeState *fadeState, f32 dt) {
  * Draws g_fadeState's textured wipe: a full-screen quad whose texture
  * coordinates are scaled, rotated by posAccum and offset along a circle,
  * so the texture zooms/spins in or out as the fade progresses. Both
- * coordinates take the matrix's x translation (m[3][0]); retail never
- * reads m[3][1].
+ * coordinates take the matrix's x translation (m[3][0]); m[3][1] is
+ * never read.
  */
 void DrawFadeState(FadeState *fadeState) {
     f32 t = fadeState->elapsed / fadeState->duration;

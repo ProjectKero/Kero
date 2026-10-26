@@ -183,11 +183,6 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
     NodeMirroredLocalToWorldMtx(outMtx, node);
 }
 
-/* still-undecompiled orientation helper - ground-truth disasm confirms a
- * real 2-arg call (r3=outMtx untouched throughout this function, r4=&invScale).
- * Sibling of ScaleMtx44Rows3 (BuildNodeLocalToWorldMtx), which applies
- * `scale` directly instead of its reciprocal. */
-
 /**
  * @note Address: 0x8012A03C
  * @note Size: 0x154
@@ -213,12 +208,9 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
  * with this being the INVERSE-transform direction (the forward transform,
  * BuildNodeLocalToWorldMtx, applies `scale` directly instead).
  *
- * 8 real callers project-wide (ResolveActorSweepCollision,
- * TestPointVsActor, TestSphereVsOrientedBoxNode,
- * TestPointInsideConvexFaceRegion, TestSegmentVsCapsuleNode,
- * TestSegmentVsFaceNode, and 2 more), each of which previously
- * carried its own separate untyped `extern void BuildNodeWorldToLocalMtx(void*, void*);`
- * - now consolidated onto this one real header.
+ * Callers include ResolveActorSweepCollision, TestPointVsActor,
+ * TestSphereVsOrientedBoxNode, TestPointInsideConvexFaceRegion,
+ * TestSegmentVsCapsuleNode and TestSegmentVsFaceNode.
  */
 void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *node) {
 
@@ -639,8 +631,6 @@ s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, 
     return drawn;
 }
 
-/* Retail inlines BuildNodeViewCorners into both particle draws, past the
- * default inline size limit. */
 #pragma inline_max_size(1000)
 /**
  * @note Address: 0x801282E4

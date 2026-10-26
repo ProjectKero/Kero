@@ -660,9 +660,6 @@ static inline void ResetBlizzardSteps(BlizzardMonsterBody *body) {
  * @note Size: 0x194
  * @note Match: 100%
  *
- * `angleScale = 14.0f * body->0xB0` is its own local computed before the
- * final multiply, which fixes the fmuls operand order.
- *
  * Advances a decaying spring/wobble oscillator: body->0xBC/0xC0 are a pair of
  * linearly-growing phase accumulators (+11*speed and +15.5*speed per call,
  * where speed = scene->4), body->0xAC is a countdown that's decremented by
@@ -676,8 +673,7 @@ static inline void ResetBlizzardSteps(BlizzardMonsterBody *body) {
  * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
  * StartKeroFiberAt(g_scene->0x44, body->0xF8, (s32) self, 2) - the same
  * g_scene->0x44 first-argument shape as StartKeroEvent's dispatch calls
- * (see StartHitReaction), and exactly adjacent to it in.text
- * (0x80134C74..0x80134D70). The single caller is at 0x800584DC.
+ * (see StartHitReaction). The single caller is TickBlizzardMonster.
  */
 void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     f32 cosAngle;
@@ -865,11 +861,6 @@ static inline f32 SpinBasisAxisX(Actor *layer, f32 cosA, f32 z, f32 sinA) {
  * below), 3 keeps the sound going and blows until the player leaves its
  * range and 4 rests. Every frame the funnel layers then spin by turning
  * their basis, and the monster is turned to face the camera.
- *
- * NonMatching: register numbering, and the unit's float pool order: retail
- * creates the reach test's 1.0f / 14.0f ahead of its 4.5f and 4.0f (the
- * code is the same; MWCC canonicalises every spelling of the expression
- * tried, and `/ 14.0f` gives an fdivs retail doesn't have).
  */
 s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
     f32 sinA;
@@ -1020,18 +1011,8 @@ s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 d
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Looks up an
- * entry in a table of pointers at `node + 0x68` (real table/field shape
- * unconfirmed) and stores `&RotateParticleAboutEmitter`'s own
- * address into that entry's own +0x14 field - a callback-pointer
- * initializer. `RotateParticleAboutEmitter` itself returns s32,
- * hence the explicit function-pointer cast below - the slot's own
- * declared type is still unconfirmed.
- *
- * The table is written as `((u8 **) (a + 0x68))[b]`: indexing from a base
- * that already has the constant added is what gives retail's `add` then
- * immediate-offset `lwz`; `((u8 **) a)[b + 0x1A]` folds the constant into
- * the index instead.
+ * Points the hook of `node`'s particle task `index` at
+ * RotateParticleAboutEmitter.
  */
 void SetParticleRotateHook(Actor *node, s32 index) {
     ParticleTask *task = node->particleTasks[index];
@@ -1071,9 +1052,9 @@ void AddBlizzardMonsterLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angle
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Byte-identical shape to SetFrogTeleporterLaunchSpread,
- * offset group +0x80/+0x84/+0x88 instead. Called from
- * KeroNatives_8002BCB4's OpSetBlizzardMonsterLaunchSpread.
+ * The Blizzard Monster's version of SetFrogTeleporterLaunchSpread: stores
+ * the aim and angle spreads (given in degrees) and the speed spread.
+ * Called from OpSetBlizzardMonsterLaunchSpread.
  */
 void SetBlizzardMonsterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     BlizzardMonsterExtraData *sub = ctx->extraData;

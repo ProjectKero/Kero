@@ -27,15 +27,11 @@
 
 typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
 
-/* Indexed by Actor::type (0-12; retail's own table is
- * only sized for that range - type==13 falls into this same
- * dispatch path in TickCollisionTreeSiblings' switch but would read 1 past the
- * table's own end, an existing retail quirk transcribed as-is, not
- * fixed here). NULL slots mean "no callback for this type".
- * TickPositionedSoundEmitter is cast: retail compiled it as void (it
- * falls off the end without setting r3), while the others return 0 and the
- * dispatcher ignores the result. */
-
+/* Indexed by Actor::type (0-12; the table is only sized for that range -
+ * type 13 reaches the same dispatch path in TickCollisionTreeSiblings'
+ * switch and reads 1 past the table's end). NULL slots mean "no callback
+ * for this type". TickPositionedSoundEmitter returns nothing, hence its
+ * cast; the others return 0 and the dispatcher ignores the result. */
 ActorTypeCallback g_actorTypeCallbacks[13] = {
     NULL,
     TreeStateCallbackNoop1,
@@ -63,26 +59,14 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
  * share updaters (UpdateActorWalker, UpdateFollowerActor), 2 is the movement state
  * machine, 3/5 switch to animation 0 if one is set, 6/7 only advance the
  * animation timer, and 8-12 are the posed slot's own steps. Poses 0 and 4
- * and any outside 0-15 do nothing. Returns 0 (retail's li r3, 0 before the
- * epilogue), like the other type callbacks.
- *
- * Its jump table is this unit's own .data.
- *
- * Retail saves f31 and never uses it. MWCC does that when a float defined
- * before a call has only a dead assignment after it: the tree optimizer
- * would remove the assignment, but with dead-store elimination off the
- * pcode pass removes it instead, late enough that the value has already
- * been given a callee-saved register. So this function is compiled with
- * `#pragma opt_dead_assignments off` and carries one dead float,
- * `stateTime`. It has no runtime effect, every spelling gives the same
- * bytes, and the switch is not retail's global setting (it breaks 462
- * other functions).
+ * and any outside 0-15 do nothing. Returns 0, like the other type
+ * callbacks.
  */
-#pragma opt_dead_assignments off /* see the comment above */
+#pragma opt_dead_assignments off
 s32 UpdateModelActor(Scene *scene, Actor *actor) {
     RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
     BOOL advanceTimer = FALSE;
-    f32 stateTime; /* dead on purpose: makes MWCC save f31 */
+    f32 stateTime; /* Artificial: dead, kept for register allocation. */
 
     switch (actor->subtype) {
     case 1:
@@ -125,7 +109,7 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
     }
     if (advanceTimer) {
         AdvanceAnimTimerAndEvaluate(actor, scene->frameDt);
-        stateTime = extra->stateTime - stateTime; /* dead on purpose, emits nothing */
+        stateTime = extra->stateTime - stateTime; /* Artificial: dead store, kept for register allocation. */
     }
     return 0;
 }
@@ -295,30 +279,16 @@ s32 UpdateBranchActor(Scene *scene, Actor *actor) {
  *
  * Walks a collision-tree sibling chain (`node`, then `node->next`),
  * dispatching each node's own callback (`g_actorTypeCallbacks[type - 1]`;
- * type 0 has no entry, gated on `unk17 != 0xff` and the
+ * type 0 has no entry, gated on `subtype != 0xff` and the
  * `ACTOR_FLAG_DISABLED` bit), then recurses into `node->child`
  * (skipped for a disabled `type == 2` node), then - for a
- * `type == 2` node with an unconfirmed flag bit 0x01000000 set -
- * resets the node's own AABB to empty (`+FLT_MAX`/`-FLT_MAX`,
- * FLT_MAX and -FLT_MAX) and re-derives it via
- * `MergeAabbTreeRecursive(node, node->child)`, clearing that bit
- * afterward.
+ * `type == 2` node with ACTOR_FLAG_BOUNDS_DIRTY set -
+ * resets the node's own AABB to empty (`+FLT_MAX`/`-FLT_MAX`) and
+ * re-derives it via `MergeAabbTreeRecursive(node, node->child)`, clearing
+ * that bit afterward.
  *
- * A `type <= 0xD` node's callback/AABB-reset path is chosen by a
- * SELF-REFERENTIAL jump table (.data at 0x801665DC): each entry is one of 4 addresses INSIDE this same
- * function's own body (the GameStates_2 also takes 4
- * of these exact byte offsets - +0x44/+0x50/+0x5c/+0x94 - as a reusable
- * function-pointer table elsewhere, already landed). Reproduced here
- * as a `switch` with `goto`s into the corresponding basic blocks rather
- * than guessed structured control flow, since the retail binary's own
- * shape (a real self-jump table into mid-function labels) all but
- * requires the source to have used `goto` here too. An unconfirmed
- * `type > 0xD` node skips the jump table and enters directly at
- * the "check unk17" block.
- *
- * The switch has to be a plain `switch` with `default: goto
- * dispatchCallback;` inside a `do {} while` loop, with `type` an `s32`
- * (the `type == 2` re-checks are signed compares).
+ * The switch on `type` picks where each node enters that sequence; a
+ * `type > 0xD` node enters at the subtype check.
  *
  * Flag 0x200 has no name yet: a node with it skips its update callback.
  */

@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* Set up by InitSpinSwitchConfig; read by InitSpinSwitch and the unclaimed code at
- * 0x8004EAE8-0x8004F478. */
+/* Set up by InitSpinSwitchConfig; read by InitSpinSwitch. */
 typedef struct SpinSwitchConfig {
     f32 unk00[4];     /* 0x00: indexed by (i & 3); [0..2] start at pi/2 */
     f32 unk10;        /* 0x10 */

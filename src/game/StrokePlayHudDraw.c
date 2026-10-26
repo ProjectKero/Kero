@@ -137,11 +137,6 @@ static inline void DrawStrokePlayPopupItems(s32 *i, f32 openness, f32 *slide, f3
  * (g_strokePlayHudRects[6]-[8]) or the plain set ([9]-[11]), and its text in a
  * blue-grey, or a pale one for the highlighted item. The popup's viewport size
  * arguments are not read.
- *
- * The float locals are declared at function scope in this order and both
- * branches convert `top` the same way; that gives retail's float registers.
- * Register-equivalent to retail: only the int scratch for `i`'s conversion
- * (r3 vs r0) and the second branch's topInt register differ.
  */
 void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openness, f32 viewportWidth,
                          f32 viewportHeight) {

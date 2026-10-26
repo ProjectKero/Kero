@@ -95,11 +95,6 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
     newExtra->u.frames.onFrame = NULL;
     newExtra->u.frames.onFrameArg = NULL;
     {
-        /* Loaded once here and reused for every later same-value store in
-         * this straight-line common section (matches retail's own f1
-         * register reuse across all 3 of these writes) - distinct from
-         * the SEPARATE 0.0f load inside the `kind == 0xC` branch
-         * above, which only executes conditionally. */
         f32 constA = 0.0f;
         u16 idx2;
 
@@ -158,10 +153,7 @@ void ReleaseActorPoolNode(Actor *node) {
  * Initializes a record pointed to by actor's own +0x74 field: clears
  * its +5 byte, sets +8/+0xC f32 fields to 0.0f/1.0f (and
  * +0x14 to the same value as +8), sets +6 s16 to 0x2000, and clears
- * +0x28 s16/+0x25/+0x24 bytes. The 1.0f load needs its own
- * named local (`value2`) declared before `record`/`value`, with the
- * load itself positioned right after the +5 byte clear, to match
- * retail's real instruction order.
+ * +0x28 s16/+0x25/+0x24 bytes.
  */
 void ResetAnimationPlayback(Actor *actor) {
     f32 value2;
@@ -181,8 +173,7 @@ void ResetAnimationPlayback(Actor *actor) {
  * @note Match: 100%
  *
  * Appends `frame`, held for `duration` seconds, with `mode` to the frame
- * sequence of `actor`'s animation node. Retail reads the first index through
- * the node state and the rest through the AnimationFrames pointer.
+ * sequence of `actor`'s animation node.
  */
 void AppendAnimationFrame(Actor *actor, u16 frame, f32 duration, s32 mode) {
     AnimationNodeState *state = (AnimationNodeState *) actor->extraData;
@@ -259,15 +250,11 @@ void ReleaseActorFromScene(Actor *actor) {
  * which case `from`'s bounds are refitted to the blended positions.
  *
  * The bounds stay in paired-single registers for the whole loop and are
- * widened with ps_sub/ps_sel, so each vertex is one asm block on register
- * variables: a PsPair passed through C assignments is copied with fmr,
- * which moves only ps0 and would drop the y lanes. The loop is written out
- * once per vertex layout, as in retail. Other compilers take the scalar
- * version below.
+ * widened with ps_sub/ps_sel, one asm block per vertex. The loop is written
+ * out once per vertex layout. Other compilers take the scalar version below.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
- * stores convert through GQR 6, which only psq_l/psq_st can do.
+ * Asm: paired-single code. Its loads and stores convert through GQR 6,
+ * which only psq_l/psq_st can do.
  */
 #ifdef __MWERKS__ // clang-format off
 void *BlendShapePrimitiveVertices(void *dst, register ShapePrimitive *from, ShapePrimitive *to,

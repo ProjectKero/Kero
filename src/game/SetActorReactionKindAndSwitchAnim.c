@@ -9,21 +9,12 @@
  * @note Size: 0xD8
  * @note Match: 100%
  *
- * Dispatches on `kind` (0-6, anything else no-ops) in a switch. Always caches `kind` into
- * `actor->extraData`'s own +0x7A "state byte" (see
- * OpGetActorPose) and sets bit 0x800 on its own +0
- * flags word first. Cases 0/1 clear bit 0x40000000 of that same +0
- * flags word; cases 2-5 instead set the +0x114 halfword to -1 (NOT via
- * the combined SetRenderSlotMarker setter - that
- * one also touches the neighboring +0x7E byte, which this function
- * never does). Case 6 is a deliberate no-op. Every case with a real body
- * other than 6 ends by calling `SwitchAnimChannel(actor, channelIndex)`
- * with a fixed per-case channel index (0/2/3/4/5/6); case 6 and any
- * out-of-range `kind` skip that call entirely. Real struct/field names
- * beyond `extraData` itself unconfirmed - `kind`'s own semantic meaning
- * (looks like a per-reaction animation-state selector, given the paired
- * extraData+0x7A "state byte" cache) is a plausible reading, not
- * independently confirmed.
+ * Sets the actor's pose to `kind` (read back by OpGetActorPose), sets
+ * flags bit 0x800, and switches to that pose's animation channel. Poses
+ * 0/1 clear flags bit 0x40000000 and use channels 0/2; poses 2-5 clear
+ * markerSfx to -1 (without touching the neighbouring byte, unlike
+ * SetRenderSlotMarker) and use channels 3-6. Pose 6 and any other value
+ * switch no channel.
  */
 void SetActorReactionKindAndSwitchAnim(Actor *actor, u32 kind) {
     s32 channelIndex = -1;

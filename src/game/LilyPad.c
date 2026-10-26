@@ -137,44 +137,19 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * @note Size: 0x268
  * @note Match: 100%
  *
- * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
- * state delegates - only caller is this cluster's own state machine
- * (TickLilyPad, not yet landed), tail-called as
- * `TickLilyPadWobble(a, self, extra)` (same `(a, self, extra)` shape as game/
- * TickFrozoSwing's own sibling). `scene`'s own `+0x4` is the per-frame delta
- * time.
+ * State 4 of TickLilyPad: the wobble after the swing. Returns 1 once
+ * `timer` exceeds seven settle durations, after resetting it and moving to
+ * state 5; otherwise returns 0.
  *
- * Returns 1 ("finished") once `extra->0x20` (a timer) exceeds
- * `7.0f * extra->0x40` (a duration field), after resetting it to 0 and
- * advancing state to 5; returns 0 ("still running") on every other
- * path, after the rest of this function's own work below. Otherwise
- * computes a progress ratio and an oscillating angle; once that angle
- * exceeds pi and `extra->0x36` bit 0 is still set, forwards event 3 (if
- * `actor`'s own flags bit `0x800000` is set) and, on `extra->0x1c`'s own
- * cached actor: writes a derived offset into its own `extraData->0x110`
- * sub-object's `+0x24/+0x28/+0x2c`, calls `ResetWalkerForLaunch(linked, 0,
- * extra->0x38, -pi/4)`, clears `extra->0x36` bit 0, and clears
- * `extra->0x1c`.
+ * Once the wave's angle passes pi while the rider is still held (`flags`
+ * bit 0), fires event 3, sets the rider's sweep anchor to its facing on the
+ * ground plane, launches it (ResetWalkerForLaunch, at -pi/4) and lets it go.
  *
- * Always (whether or not the above hit-apply ran): computes a
- * shrinking-oscillation rotation angle from 2 nested `SinPoly` calls and
- * builds a rotation matrix (`AxisAngleToMtx44`) around the axis cached
- * at `extra->0x28`, applying it to `actor->rot` (a basis) into
- * `extra->0x6c`, then marks `actor` ACTOR_FLAG_ROTATED. If
- * `extra->0x36` bit 0 is (still) set, additionally builds a
- * rotate-about-`actor`'s-own-position matrix (translate by `-self->pos`,
- * apply the axis-angle matrix, translate back by `+self->pos`) and
- * applies it to the linked actor's own position (`TransformPoint`) and
- * basis (`RotateVectors` into its own `+0x90`), setting its own flags
- * ACTOR_FLAG_ROTATED too.
- *
- * Finishes by advancing `extra->0x20` by `scene->0x4` (delta time) unless
- * the early-exit (timer threshold) path already returned.
- *
- * Written as plain scalar C (retail's own real body here is ordinary scalar
- * float math, no paired-single SIMD). The wave is decayed and then
- * multiplied by the swing angle, each in a statement of its own (decayed in
- * its initializer, the wave takes f1 where retail has f2).
+ * Every frame it rocks the actor about `axis` by a fading oscillation
+ * (two nested SinPoly calls) scaled by `swingAngle`, turning the basis it
+ * started with; while the rider is held, the rider's position and basis
+ * turn with it about the actor's position. Then `timer` advances by the
+ * frame time.
  */
 s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
     Actor *linked;
@@ -248,6 +223,11 @@ s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
     return 0;
 }
 
+/* Seconds left before the lily pad's timer reaches its 3-second limit. */
+inline float LilyPadRemainingTime(LilyPadExtraData *extra) {
+    return 3.0f - extra->timer;
+}
+
 /**
  * @note Address: 0x80053970
  * @note Size: 0x408
@@ -261,17 +241,6 @@ s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
  * actor with a fading oscillation until its time is up and goes to state 5.
  * State 5 turns the actor back to the basis it started with, fires event 4
  * and goes to state 0.
- *
- * NonMatching: in state 3 retail keeps only the fade across the SinPoly call
- * and this compile also holds the remaining time and its constant.
- */
-/* Seconds left before the lily pad's timer reaches its 3-second limit. */
-inline float LilyPadRemainingTime(LilyPadExtraData *extra) {
-    return 3.0f - extra->timer;
-}
-
-/**
- * @note Match: 100%
  */
 void TickLilyPad(Scene *scene, Actor *actor) {
     LilyPadExtraData *extra = actor->extraData;

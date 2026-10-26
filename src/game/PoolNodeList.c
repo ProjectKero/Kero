@@ -8,9 +8,8 @@
  * @note Size: 0x8
  * @note Match: 100%
  *
- * Sets the global g_actorPool to `pool` (see game/PoolNodeList.h
- * for its real type/address/confirmed identity - the root-Actor list
- * head). Sole caller is InitScene, passing
+ * Sets the global g_actorPool (the root actor list head, see
+ * game/PoolNodeList.h) to `pool`. Sole caller is InitScene, passing
  * `g_scene+0x10`.
  */
 void SetActorPool(Actor **pool) {

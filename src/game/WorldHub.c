@@ -1,6 +1,4 @@
-/* The world hub (GAME_STATE_WORLD_HUB, state 3): one translation unit from
- * 0x80043D4C to 0x8004769C with its own .data and .sdata2. Retail generates
- * it deferred, so the functions below run from the highest address down. */
+/* The world hub (GAME_STATE_WORLD_HUB, state 3). */
 #include <dolphin/types.h>
 #include <string.h>
 #include <dolphin/pad.h>
@@ -276,8 +274,6 @@ static inline void ApplyPendingUnlocks(WorldHubState *state) {
  */
 void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 }
-
- /* -4.5 */
 
 /* Shows the FUV objects the save slot has unlocked. Objects 0x1A-0x1C are
  * textures copied onto the state's message texture slot. */
@@ -953,18 +949,10 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * On completion: line 0 -> substep 0 (idle/browse), first notifying
  * `StartKeroEvent(g_scene->0x44, hazardSoundSlot, 0, 3)` IF
  * `g_resolvedCourseHandle`'s own `hazardSoundSlot` field
- * (include/game/ResolvedCourseHandle.h) is nonzero (here `d`=3 is a REAL
- * confirmed literal argument, unlike the sibling substep's own
- * coincidentally-live case - see that file's comment); line 1 -> sets
+ * (include/game/ResolvedCourseHandle.h) is nonzero; line 1 -> sets
  * `state->pendingTransitionKind = 4` and advances to substep 4
  * (UpdateCourseSelectTransitionOut); any other line -> stays in
  * this same hint-menu family at substep 1.
- *
- * `g_resolvedCourseHandle` is declared here as its real `u8[0x3C0]` array type (see
- * WorldHubStateInit's own extern comment), not a bare `void
- * *g_resolvedCourseHandle;` scalar - a scalar declaration is SDA-eligible and makes
- * MWCC address `&g_resolvedCourseHandle` via `li r3, g_resolvedCourseHandle@sda21` instead of
- * retail's real `lis`/`addi` full-address pair.
  */
 s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -1002,8 +990,8 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x170
  * @note Match: 100%
  *
- * GAME_STATE_WORLD_HUB (3)'s substep-3 handler (phase 3) -
- * was fn_80046140. Reached from UpdateCourseSelectHintMenu's
+ * GAME_STATE_WORLD_HUB (3)'s substep-3 handler (phase 3).
+ * Reached from UpdateCourseSelectHintMenu's
  * (substep 1) own "line 2" choice; the 3rd and deepest tier of this
  * hint-menu family. Has its OWN internal `phaseStep` sub-state machine
  * (0/1/2, distinct from the substep-index itself):
@@ -1017,7 +1005,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  *   is negative, closes the widget and returns to substep 1 (back up a
  *   level in the hint menu). Otherwise opens a SECOND, detail-list widget
  *   via `SetupHelpPopupWidget(10 + category, 0, GetResourceSlot(9))` - kinds 10-13 are
- *   game/SetupHelpPopupWidget.c's own confirmed per-bit-range savedata "hints
+ *   game/SetupHelpPopupWidget.c's own per-bit-range savedata "hints
  *   seen" scan/list displays, one per category - clears bit 0x4000 of
  *   that new widget's own +0x28 flags halfword (real per-bit meaning
  *   unconfirmed), and advances its own sub-state to 2.
@@ -1125,55 +1113,33 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
     }
 }
 
- /* fade target constant, real value TBD - passed to InitFadeState */
-
 /**
  * @note Address: 0x80045E18
  * @note Size: 0x138
  * @note Match: 100%
  *
- * GAME_STATE_WORLD_HUB (3)'s substep-4 handler (phase 4) -
- * was fn_80045E18. THE REAL TRANSITION-OUT STEP for this screen's own
- * hint-menu family (UpdateCourseSelectHintMenu and its 2
- * siblings): one-time phase-entry setup starts the shared fade-state struct
- * (`g_fadeState`, same global PlanetSelectState/UpdateFrontEndState/etc
- * all share) via `InitFadeState(g_fadeState, 2, ...)` then
- * `SetFadeStateEasing(g_fadeState, 1)`.
+ * GAME_STATE_WORLD_HUB (3)'s substep-4 handler (phase 4): the
+ * transition-out step for this screen's hint-menu family
+ * (UpdateCourseSelectHintMenu and its 2 siblings). One-time phase-entry
+ * setup starts the shared fade-state struct (`g_fadeState`, which
+ * PlanetSelectState/UpdateFrontEndState/etc also use) via
+ * `InitFadeState(g_fadeState, 2, ...)` then `SetFadeStateEasing(g_fadeState, 1)`.
  *
- * Every frame, polls the fade-state struct's own progress (`+4 >= +8`, the same
- * "fade reached its target" test the other fade-consumers use)
- * and, once true, reads `state->pendingTransitionKind` to pick the real
- * destination game state (value 3 is a genuine no-op here: the entire
- * dispatch below is skipped that frame, real retail dead-looking but
- * reproduced as-is): 0 -> GAME_STATE_NOW_LOADING, 1 -> GAME_STATE_SAVE_SLOT_SELECT,
- * 2 -> GAME_STATE_SAVE_SCREEN, 5 -> GAME_STATE_BOTTLE_CAP, any other value
- * (including the one CONFIRMED caller, 4) -> GAME_STATE_FRONT_END -
- * each sets `g_nextGameStateIndex` and ORs `g_gameStateFlags`'s real 0x1000
- * "transition pending" bit (see include/game/GameState.h's own writeup).
- * `state->pendingTransitionKind` is only ever confirmed SET to 4 within
- * this hint-menu cluster (by UpdateCourseSelectHintSubmenu's
- * own "line 1" choice, which not coincidentally also picks substep 4 as
- * the next phase) - the other real values (0/1/2/5) must come from
- * whichever caller/trigger enters this flow in the first place, not found
- * in substeps 0-6 (unconfirmed).
+ * Every frame, polls the fade's progress (elapsed >= duration) and, once
+ * done, reads `state->pendingTransitionKind` to pick the destination game
+ * state: 0 -> GAME_STATE_NOW_LOADING, 1 -> GAME_STATE_SAVE_SLOT_SELECT,
+ * 2 -> GAME_STATE_SAVE_SCREEN, 4 -> GAME_STATE_FRONT_END,
+ * 5 -> GAME_STATE_BOTTLE_CAP; 3 and any other value do nothing. Each sets
+ * `g_nextGameStateIndex` and the GAME_STATE_FLAG_TRANSITION_PENDING bit of
+ * `g_gameStateFlags` (see include/game/GameState.h). Within this hint-menu
+ * family `state->pendingTransitionKind` is only set to 4 (by
+ * UpdateCourseSelectHintSubmenu's "line 1" choice);
+ * RequestCourseSelectTransitionOut sets the others.
  *
  * This substep never returns a new phase index (always -1) - the actual
  * screen change happens through the g_nextGameStateIndex/g_gameStateFlags
  * mechanism MainLoop itself consumes, same as every other GAME_STATE_*'s
  * own exit path.
- *
- * `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`
- * is read/written BEFORE `g_nextGameStateIndex = X;` in every case -
- * retail's real source order is flags-then-index, not index-then-flags.
- * `state->pendingTransitionKind` value 4 is its own explicit `case 4:`,
- * not a `default:` catch-all (values >5 fall out of the switch doing
- * nothing, matching retail's real `bge <exit>` after the `case 5` test,
- * which a true `default:` label could never produce); the outer `!= 3`
- * guard is folded into the switch itself as an empty `case 3: break;`
- * to reproduce retail's exact balanced binary comparison-tree shape.
- * The twice-used `0.0f` argument is hoisted into an explicit
- * `f32 zero` local declared BEFORE `state->phaseStep = 1` to
- * reproduce retail's real early `lfs` scheduling for it.
  */
 s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->phaseStep == 0) {
@@ -1189,7 +1155,7 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
             break;
         case 0:
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-            g_nextGameStateIndex = GAME_STATE_NOW_LOADING; /* real literal 1 */
+            g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
             break;
         case 1:
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -1217,27 +1183,21 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
  * @note Size: 0x7C
  * @note Match: 100%
  *
- * The real external trigger for WorldHubState entering its own
- * onboarding/hint flow - WorldHubState's own `pendingTransitionKind`
- * (+0x3) is read by `UpdateCourseSelectTransitionOut` (substep 4) to
- * pick which real GAME_STATE to transition to once fading out finishes.
+ * Starts the world hub's transition out (substep 4,
+ * `UpdateCourseSelectTransitionOut`), which picks the next GAME_STATE
+ * from `pendingTransitionKind` once fading out finishes.
  * Sets `g_levelTransitionParams[1] = 0xFF` unconditionally; if `kind` is
  * 0, stores `ctxOrId + 8` into `g_pendingStageIndex` and clears
- * `g_currentSaveSlot`'s own +0x41 byte; if `kind` is 3, forces a
- * transition to GAME_STATE index 10 via `g_nextGameStateIndex`/
- * `g_gameStateFlags`'s own GAME_STATE_FLAG_TRANSITION_PENDING bit (the
- * same "RequestXxxTransition" mechanism documented at
- * `g_gameStateFlags`'s own declaration). Either way, latches
- * WorldHubState's own `pendingTransitionKind` to `kind`, `prevPhase`
- * to the current `phase`, `phase` to 4, and resets `phaseStep` to 0 -
- * genuinely entering the hint flow. Real struct/field names for
- * `g_pendingStageIndex`, `g_currentSaveSlot`'s own +0x41 byte, and this
- * function's own 2nd parameter meaning are unconfirmed. Called from
- * `OpRequestCourseSelectTransitionOut` (KeroNatives_80027300,
- * 0x80027378) as a 2-value forwarder reached through
- * `g_keroNatives`'s own actor-init dispatch - `kind`/`ctxOrId`
- * come straight from that dispatcher's own stack, so which real
- * `kind` values (0-5) get passed in practice is still unconfirmed.
+ * `g_currentSaveSlot`'s own +0x41 byte; if `kind` is 3, requests
+ * GAME_STATE_SAVE_SCREEN directly via `g_nextGameStateIndex`/
+ * `g_gameStateFlags`'s GAME_STATE_FLAG_TRANSITION_PENDING bit. Either way,
+ * latches WorldHubState's own `pendingTransitionKind` to `kind`,
+ * `prevPhase` to the current `phase`, `phase` to 4, and resets `phaseStep`
+ * to 0. The meaning of `g_currentSaveSlot`'s +0x41 byte and of `ctxOrId`
+ * is unknown. Called from `OpRequestCourseSelectTransitionOut`
+ * through `g_keroNatives`, with `kind`/`ctxOrId`
+ * taken from the script arguments, so which `kind` values (0-5) are
+ * passed in practice is unknown.
  */
 void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
     g_levelTransitionParams.courseIndex = 0xFF;
@@ -1253,10 +1213,6 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
     g_selectScreenState.courseSelect->phase = 4;
     g_selectScreenState.courseSelect->phaseStep = 0;
 }
-
-/* Still-unclaimed neighbors - real arities confirmed via this file's own
- * call sites only; none independently decompiled yet. */
-/* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range BuildRotationMatrices's RotYToMtx44 and UpdateCourseSelectSelection's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
 
 /**
  * @note Address: 0x800459BC
@@ -1575,8 +1531,6 @@ s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
  * rival intro cutscene it plays that first (phase 9 comes back here with
  * field0x14F set); otherwise, or once it is over, it sets up the course's
  * first hole and leaves for the level.
- *
- * NonMatching: register numbering only.
  */
 s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->field0x14F == 0) {
@@ -1794,9 +1748,6 @@ void DrawWorldHubCourseList(WorldHubState *state) {
  * slot 2) in fog. Afterwards advances each planet's spin and rebuilds its
  * rotation, tilted by g_worldHubPlanetTilts about the axis perpendicular
  * to its position.
- *
- * The two grown planets are the caller's locals (`planet`, then `target`
- * in its own block): GrowPlanet's own local put them in other registers.
  */
 void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     SceneView *view;
@@ -1903,10 +1854,6 @@ static inline SceneView *ActivateSceneViewSlot1(Scene *scene) {
  * model (render slot 2) and each planet, and each world's course list:
  * every course the save slot's progress has reached, plus two fixed rows
  * for every world that has one (or is in the save slot's own world mask).
- *
- * NonMatching: register numbering only (the scene view and the planet
- * loop's counters), plus the cast's int-to-float bias constant,
- * which retail takes from the TU's pool (@912).
  */
 void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     SceneView *view;
@@ -2180,10 +2127,8 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
 }
 
 /* The model (other than the player) the player is pointing at: within
- * 1.5 on the ground and within 30 degrees of the player's facing. A plain
- * static at the end of the file, as retail's pool shows (its 1.5f is the
- * unit's first constant): compiled first, then inlined into
- * UpdateCourseSelectIdle; the linker strips the unused copy. */
+ * 1.5 on the ground and within 30 degrees of the player's facing. Called by
+ * UpdateCourseSelectIdle. */
 static Actor *FindPointedModel(Actor *player) {
     s32 i;
     Actor *model;
@@ -2206,9 +2151,7 @@ static Actor *FindPointedModel(Actor *player) {
 /**
  * @note Match: not in retail (the linker strips it)
  *
- * Never called. Compiled second (the file compiles bottom-up), after
- * PoolHubFirst: creates the 0.0f and -1.0f pool entries next, ahead of
- * FindPointedModel's 0.8660254f, the order retail's .sdata2 shows.
+ * Artificial: never called, kept for the constant layout.
  */
 static f32 PoolHubSigns(s32 n) {
     if (n == 0) {
@@ -2220,11 +2163,7 @@ static f32 PoolHubSigns(s32 n) {
 /**
  * @note Match: not in retail (the linker strips it)
  *
- * Never called. The last function in the file, so compiled first: creates
- * the unit's first pool entries in retail's .sdata2 order: FindPointedModel's
- * 1.5f, then 1.0f and the int-to-float conversion constant. The
- * conversion constant comes after a function's float literals, so 0.0f and
- * -1.0f go in PoolHubSigns.
+ * Artificial: never called, kept for the constant layout.
  */
 static f32 PoolHubFirst(s32 n) {
     if (n == 0) {

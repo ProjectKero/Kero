@@ -5,11 +5,7 @@
  * for tan) is rounded by a paired-single store and reload through GQR 3,
  * which quantizes to an integer; the rounded count gives the quadrant and
  * the remainder is reduced into [-pi/4, pi/4]. The sign of the input is
- * read back from its float bits.
- *
- * The functions are C with asm bodies, so they are deferred and emitted in
- * reverse definition order; the tables, defined first, sit in .sdata2 in
- * definition order. */
+ * read back from its float bits. */
 #include <dolphin/types.h>
 #include "game/TrigPoly.h"
 #include "game/MathConstants.h"
@@ -57,8 +53,7 @@ __declspec(section ".sdata2") const f32 kArcSinZero = 0.0f;
  *
  * sin(a); the result takes a's sign.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
+ * Asm: paired-single instructions have no C form. Its loads and
  * stores convert through GQR 3, which only psq_l/psq_st can do.
  */
 f32 SinPoly(register f32 angle) {
@@ -130,8 +125,7 @@ f32 SinPoly(register f32 angle) {
  *
  * cos(a).
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
+ * Asm: paired-single instructions have no C form. Its loads and
  * stores convert through GQR 3, which only psq_l/psq_st can do.
  */
 f32 CosPoly(register f32 angle) {
@@ -194,8 +188,7 @@ f32 CosPoly(register f32 angle) {
  * evaluation of both polynomials. The quadrant (the rounded count, XORed
  * with the sign of `angle`) picks the sign pair from g_sinCosPolyTable.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
+ * Asm: paired-single instructions have no C form. Its loads and
  * stores convert through GQR 3, which only psq_l/psq_st can do.
  */
 void SinCosPoly(register f32 *outSin, register f32 *outCos, register f32 angle) {
@@ -270,8 +263,7 @@ void SinCosPoly(register f32 *outSin, register f32 *outCos, register f32 angle) 
  * slices it returns -1 / that (tan(x + pi/2) = -1 / tan(x)), and it takes
  * the sign of a.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
+ * Asm: paired-single instructions have no C form. Its loads and
  * stores convert through GQR 3, which only psq_l/psq_st can do.
  */
 f32 TanPoly(register f32 angle) {
@@ -354,8 +346,7 @@ f32 TanPoly(register f32 angle) {
  * atan(x) = r + r^3 * Q(r^2) with r = |x|, or pi/2 minus that on 1/|x|
  * when |x| > 1; the result takes x's sign.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * Asm: paired-single instructions have no C form.
  */
 f32 ArcTanPoly(register f32 x) {
     register f32 ps0, ps2, ps3, ps4, ps5, ps6, ps7;
@@ -420,7 +411,6 @@ f32 ArcTanPoly(register f32 x) {
     return x;
 }
 
-/* The octant switch table goes to .sdata. */
 #pragma section data_type ".sdata" ".sbss"
 
 /**
@@ -431,8 +421,7 @@ f32 ArcTanPoly(register f32 x) {
  * atan2(y, x): ArcTanPoly of the smaller of |y| and |x| over the larger,
  * then the fixup for the octant given by the two signs and the swap.
  *
- * The octant is always 0-7, so every path returns from inside the switch;
- * retail has no return after it.
+ * The octant is always 0-7, so every path returns from inside the switch.
  */
 f32 Atan2Poly(f32 y, f32 x) {
     f32 absY = fabsf(y);
@@ -479,8 +468,7 @@ f32 Atan2Poly(f32 y, f32 x) {
  * step. coeffs3 is the fourth coefficient pair, kept apart from the
  * constants reusing its register.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). It takes the
+ * Asm: paired-single instructions have no C form. It takes the
  * ps_rsqrte estimate.
  */
 f32 ArcSinPoly(register f32 x) {

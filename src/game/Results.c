@@ -199,28 +199,19 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
  * @note Size: 0x418
  * @note Match: 100%
  *
- * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
- * 0x14D8-byte context blob (`g_resultsScreenContext`, see `ResultsStateUpdate`/
- * `ResultsStateExit` for this same global's other confirmed
- * fields), resets the scene/font atlases/UI machinery, and opens
- * this state's typewriter message box (`ctx+0x13CC`, via `CreateTypewriterText`)
- * before synchronously streaming the current course's own asset table
- * (`g_stateAssetTable[g_pendingStageIndex]`, the SAME per-course asset table Champion/
- * Attract Mode/Stroke Play's own `init` functions stream from) via
- * `LoadStateScene`.
+ * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes the
+ * results context (`g_resultsScreenContext`), resets the scene, font
+ * atlases and UI, opens the typewriter message box (`messageText`), and
+ * loads the course's scene (`g_stateAssetTable[g_pendingStageIndex]`, the
+ * same per-course entry Champion, Attract Mode and Stroke Play load).
  *
- * Then, for each of the course's own scenery/entity templates at
- * `g_resolvedCourseHandle.templates` (bounded by its own `courseCount` field - the SAME
- * template array Attract Mode's/Stroke Play's own `init` spawn entities
- * from), spawns that template's character model actors via
- * `SpawnCharacterActor` and, if the primary part was created, copies that
- * template's own position (`+0x8/+0xC/+0x10`) and a kind byte
- * (`+0x14`, fed through `RotYToMtx44`) into the record's own transform
- * fields - i.e. this builds the results screen's 3D character scene from
- * the course's own scenery data, not a gameplay computation.
+ * Then spawns each of the course's templates
+ * (`g_resolvedCourseHandle.templates`, `courseCount` of them) with
+ * `SpawnCharacterActor` and places it at the template's position and Y
+ * rotation - the results screen's 3D scenery.
  *
  * Picks a slot-layout base index from the player count
- * (`g_levelTransitionParams[2]`: 1 player -> 9, 2 -> 0, 3 -> 2, 4 -> 5)
+ * (1 player -> 9, 2 -> 0, 3 -> 2, 4 -> 5)
  * into the 10-entry `g_resultsLayoutPoints` position table, then walks the
  * players in place order (`g_levelTransitionParams.rank`, a character id per
  * place, stopping at the first negative one): spawns that character's actors
@@ -228,24 +219,16 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
  * exit reasons 4 and 5 it also copies the score of the player with that
  * character id into the place's `time`.
  *
- * Loads this state's own message/UI texture entry (`g_awardTexCatPath`) via
- * `LoadDvdAssetEntry`, splits it into 2 texture-cache slots
- * (`ctx+0x80`/`ctx+0x8C`) via `FlushTextureCacheEntry`
- * (called here with the confirmed real 4-register shape - see that
- * function's own header comment), then for every player, remaps their
- * character through `g_resultsCostumes` to a voice bank in `g_sfxBanks` and
- * loads it via `LoadAndPlayAmbientTrackFromDvd` unless `FindAmbientTrackChannel` finds
- * it already loaded.
+ * Loads the award texture catalog (`g_awardTexCatPath`) and splits it into
+ * the 2 texture-cache slots (`texCache`), then for every player, remaps
+ * their character through `g_resultsCostumes` to a voice bank in
+ * `g_sfxBanks` and loads it via `LoadAndPlayAmbientTrackFromDvd` unless
+ * `FindAmbientTrackChannel` finds it already loaded.
  *
- * Finally allocates the 4 per-player `TextBanner*` widgets
- * (`ctx+0x13BC..0x13C8`, see `FreeTextBanner`'s own
- * `AllocTextBanner`) and configures the shared fade-state struct
- * (`g_fadeState`) for the results screen's own fade-in.
+ * Finally allocates the 4 per-player `TextBanner` widgets (`banners`) and
+ * sets up `g_fadeState` for the results screen's fade-in.
  *
- * No per-hole score accumulation, no "N holes played" check, and no
- * player-vs-player comparison anywhere in this function - every rank/
- * score value it touches (`g_levelTransitionParams[0xA8+i]`,
- * `+4+i*0x24`) is read-only here, already computed by whatever wrote
+ * Ranks and scores are only read here; they were computed into
  * `g_levelTransitionParams` before this state was entered.
  */
 void InitResultsState(void) {
@@ -370,83 +353,35 @@ void InitResultsState(void) {
  * @note Size: 0x48C
  * @note Match: 100%
  *
- * Game state 7 (GAME_STATE_RESULTS)'s `exit` - real post-round REWARD/
- * UNLOCK bookkeeping (course-completion counters, sound-test/gallery
- * unlock flags, a persistent points/money total), NOT a per-hole score
- * comparison or win-condition check.
+ * Game state 7 (GAME_STATE_RESULTS)'s `exit`: turns the round's outcome,
+ * already decided before this state was entered, into save-file rewards
+ * (money, progress counters, Bottle Caps and unlock flags).
  *
- * First, if `g_currentSaveSlot+0xC9` is set, latches `+0x6F`. Then
- * switches on the exit-reason byte `g_levelTransitionParams[0]`:
- *  - reason 0: bumps a "rounds played" counter at `g_currentSaveSlot+0x43`
- *    (capped at 10, firing achievement 0x28 the round it reaches the cap),
- *    then sets one bit of a 5-bit "course group cleared" field at
- *    `g_currentSaveSlot+0x74` (bit index derived from the course index at
- *    `g_levelTransitionParams[1]` via the SAME "0x1D/0x1C special-case,
- *    else (courseIndex-8)/4" mapping Champion/Attract Mode's own init use
- *    for course-group lookups) - firing achievement 0x2E once all 5 bits
- *    are set.
- *  - reasons 1 and 7 (share one body): if the locally-active player (index
- *    from `FindBestTimePlayer()`) has a stored rank of 0 (i.e. they placed 1st -
- *    `g_levelTransitionParams[0xA8+playerIdx]`), adds this round's earned-
- *    points delta (`g_resultsScreenContext+0x13E0` - see
- *    `KeroNatives_80026A30`'s own comment for how that
- *    delta itself is computed) into the persistent points/money total at
- *    `g_currentSaveSlot+0x70`, clamped to 999999. If `g_activeCourse` is
- *    non-NULL and the exit reason is exactly 1, ORs a per-group unlock bit
- *    into `+0x40`/`+0x44`, bumps a per-item-kind "seen" counter at
- *    `g_currentSaveSlot + ((g_activeCourse[3]>>3)&3)` (+0x3B bitfield,
- *    +0x3A running count) and a per-kind play counter at
- *    `+0x46 + g_activeCourse[0]*2`, firing `SetUnlockFlag(0)` once
- *    `+0x40` reaches 0x1F. Also, ONLY when reason is 1: walks the finisher
- *    list in `g_levelTransitionParams` looking for the FIRST one whose own
- *    `+4` byte reads 1, and for that finisher only, sets a bit of a
- *    SEPARATE 5-bit field at `g_currentSaveSlot+0x42` the same course-group
- *    way as the reason-0 branch above (firing achievement 1 once all 5
- *    bits are set) - CONFIRMED retail control flow via direct disasm
- *    (`b`/`bdnz` targets): the moment a match is found it jumps straight
- *    past the loop's own increment/counted-branch to the code after the
- *    loop, i.e. it's a real `break` after the first hit, NOT "for every
- *    finisher whose +4 reads 1" - only ever the first one gets recorded
- *    per call, even though multiple finishers could in principle satisfy
- *    it. Then bumps 2 more capped counters (`+0x88` up to 0x28, firing
- *    achievements 0x2B/0x2C at 0x28/0x14; `+0xF4` up to 10, firing
- *    `SetUnlockFlag(2)`/`SetUnlockFlag(5)` at 5/10). If the
- *    active player did NOT place 1st, instead just bumps `+0x86` (capped
- *    at 10, firing achievement 0x2A at the cap) and resets `+0xF4` to 0.
- *  - reason 7 additionally always ORs bit 0x80 into `+0x42`.
+ * First raises unlocksNotice if the save slot has pending unlocks. Then, by
+ * exit reason:
+ *  - 0: bumps soloClears (up to 10; the 10th unlocks Bottle Cap 0x28) and
+ *    sets the course's world in soloWorldMask; all 5 worlds unlock Bottle
+ *    Cap 0x2E. Course 28 counts as world 4 and course 29 (the tutorial) as
+ *    world 0; any other course is world (courseIndex - 8) / 4.
+ *  - 1 and 7: if the best-time player (FindBestTimePlayer) placed 1st, adds
+ *    the round's moneyClamped into money (kept within 0..999999). For
+ *    reason 1 with an active course, also sets the course's world in
+ *    worldMask and its rival in rivalsBeatenMask, marks the course cleared
+ *    (counting progress) unless the rival is character 1, counts
+ *    rivalWins, and calls SetUnlockFlag(0) once all 5 worlds are set.
+ *    Reason 1 then sets the course's world in championFlags for the first
+ *    finisher whose +4 byte is 1 (all 5 worlds unlock Bottle Cap 1), and
+ *    bumps championWins (up to 40; 20 and 40 unlock Bottle Caps 0x2C and
+ *    0x2B) and winStreak (up to 10; 5 and 10 call SetUnlockFlag(2)/(5)).
+ *    A reason-1 loss instead bumps championLosses (up to 10; the 10th
+ *    unlocks Bottle Cap 0x2A) and resets winStreak.
+ *  - 7 also sets championFlags bit 0x80. Reason 7 is the tutorial exit
+ *    (OpStartChampionOrStrokePlayPreset plays course 29, "tutorial%s.db"),
+ *    so this bit records the tutorial as completed; nothing reads it back.
  *
- * Reason 7 is the "tutorial preset" exit reason set by game/
- * KeroNatives_8002A358.c's own `OpStartChampionOrStrokePlayPreset`
- * (which always drives Champion/Stroke-Play with course index 29 =
- * `g_stateAssetTable`'s "tutorial%s.db" entry - see that function's own
- * updated comment). `+0x42` bit 0x80 (separate from that same byte's 5
- * "world cleared" bits, set only in the reason-1 branch below) is
- * therefore the real persistent "tutorial completed" save flag; no code
- * found reads it back. `case 29: group = 0` immediately below
- * (and its reason-1-branch twin) is the SAME course-index special case
- * as LevelState's own `courseIndex == 0x1D` background-asset
- * branch - tutorial rounds are folded into course-group 0 (the "green
- * world" slot) for achievement/unlock bookkeeping purposes, reusing that
- * slot rather than getting a dedicated 6th group bit.
- *
- * Then, unconditionally: ticks 4 ambient sound channels down
- * (`StopAmbientTrack(7)`..`StopAmbientTrack(4)`), frees the results screen's own 4
- * per-player `TextBanner*` widgets (`g_resultsScreenContext+0x13BC..0x13C8`) and its
- * typewriter message box (`+0x13CC`), tears down the focus-overlay widget if
- * still active (`+0x14`), resets the shared UI/text machinery
- * (`FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`), resets the scene, frees the DVD
- * asset descriptor at `+0x98` if present, then frees the whole context
- * blob and clears `g_resultsScreenContext`.
- *
- * No per-hole running score field, no "have we played N holes" check, and
- * no comparison of one player's total against another's anywhere in this
- * function - every rank/placement byte it reads (`g_levelTransitionParams`'s
- * own `[0xA8+i]`/`[4+i*0x24]` fields) was already computed before the
- * Results state was ever entered (see `LevelStateExit`'s own
- * per-player copy-out, which likewise only COPIES a `field0x17` value it
- * never computes itself). This function's own real job is converting an
- * already-known outcome into persistent save-file rewards (currency,
- * achievement/unlock flags) - not determining that outcome.
+ * Then stops ambient tracks 7..4, frees the 4 banners, the message box and
+ * the popup widget, releases all widgets and popups, resets the scene,
+ * frees awardTexBuffer and the context, and clears g_resultsScreenContext.
  */
 void ExitResultsState(void) {
     s32 j;
@@ -484,13 +419,6 @@ void ExitResultsState(void) {
     } else if (g_levelTransitionParams.exitReason == 1 || g_levelTransitionParams.exitReason == 7) {
         s32 playerIdx = FindBestTimePlayer();
 
-        /* Retail reads this rank byte as SIGNED (`extsb.`, not an
-         * unsigned `cmplwi`) - written here as `(s8) ... == 0` to match,
-         * while keeping the SAME if/else-if placement as the original
-         * (first-place body first, not-first as a later `else if`) -
-         * swapping which branch is the fall-through vs. the away-jump
-         * target (tried and reverted) changes which body compiles as the
-         * near/far branch and regresses this part of the match. */
         if (playerIdx >= 0 && g_levelTransitionParams.rank[playerIdx] == 0) {
             s32 total = g_currentSaveSlot->money + g_resultsScreenContext->moneyClamped;
 
@@ -521,14 +449,8 @@ void ExitResultsState(void) {
             }
 
             if (g_levelTransitionParams.exitReason == 1) {
-                /* Retail loads the finisher count straight into `ctr`
-                 * and walks a raw incrementing pointer with `bdnz`, and -
-                 * confirmed bug/quirk, not a naming gap - jumps
-                 * straight past the rest of the finishers (and the
-                 * loop's own increment) the moment ONE finisher's own `+4`
-                 * byte reads 1, rather than continuing to check the rest:
-                 * only the FIRST such finisher's course group is ever
-                 * recorded per call. */
+                /* Stops at the first finisher whose +4 byte is 1: only
+                 * that finisher's course group is recorded. */
                 {
                     u8 *rec = (u8 *) &g_levelTransitionParams;
                     s32 n = g_levelTransitionParams.playerCount;
@@ -552,10 +474,6 @@ void ExitResultsState(void) {
                     }
                 }
 
-                /* Retail re-reads this field FRESH from memory for
-                 * EACH comparison (never keeps the just-incremented value
-                 * in a register across the 2 threshold checks) - written
-                 * here with no local, matching that. */
                 if (g_currentSaveSlot->championWins < 0x28) {
                     g_currentSaveSlot->championWins += 1;
                     if (g_currentSaveSlot->championWins >= 0x28) {
@@ -577,9 +495,6 @@ void ExitResultsState(void) {
                 }
             }
         } else if (g_levelTransitionParams.exitReason == 1) {
-            /* Same "always re-read fresh, never cache a u16 field in a
-             * local" pattern confirmed above - retail reloads this
-             * field from memory again for the post-increment check too. */
             if (g_currentSaveSlot->championLosses < 0xA) {
                 g_currentSaveSlot->championLosses += 1;
                 if (g_currentSaveSlot->championLosses >= 0xA) {
@@ -622,54 +537,20 @@ void ExitResultsState(void) {
  * @note Size: 0x24C
  * @note Match: 100%
  *
- * Game state 7 (GAME_STATE_RESULTS)'s `update`. `ctx` is the results
- * screen's own Z_Malloc'd 0x14D8-byte context blob (see
- * ResultsState's own `InitResultsState` for the allocation and
- * most of this struct's other confirmed fields) - held in the file-scope
- * global `g_resultsScreenContext` (already referenced by name, as a raw `void*`, by
- * 10+ other files; e.g.
- * ForwardActorResultFromGameStateResults reads its own `+0x13CC`
- * typewriter message box field).
+ * Game state 7 (GAME_STATE_RESULTS)'s `update`, on the context
+ * InitResultsState allocated (`g_resultsScreenContext`).
  *
- * For each of `elapsedFrames` ticks: refreshes this frame's 4 `PadSlot*`
- * pointers at `ctx+0x70..0x7C` (port 0 reuses the already-current-frame
- * `g_padStatus` on the FIRST tick only, exactly the same idiom
- * `UpdateLevelState` uses for `g_levelData+0x2BC`), dispatches to
- * this screen's own current substate handler via `g_resultsPhaseHandlers[ctx[0]]`
- * (passing `ctx`, the port-0 pad, and this state's own delta-time) and, if
- * that handler returns a new state index different from `ctx[0]`, latches
- * `ctx[1]=oldState`/`ctx[0]=newState` and clears `ctx[2]`/`ctx+0x13E4`
- * (an "just changed substate" reset, same shape as every other per-mode
- * dispatch table). Ticks a "focus overlay" widget in/out
- * via `SetupHelpPopupWidget`/`ReleasePadTriggerPopupRecord` gated on `ctx+0x13E4`'s own flag byte,
- * accumulates elapsed time into each of the (up to 4) per-player
- * `TextBanner*` widgets at `ctx+0x13BC..0x13C8` (see
- * `FreeTextBanner`'s own `AllocTextBanner`) while
- * `IsTextBannerActive`/`IsTextBannerFinished` say that widget is both active and not yet
- * finished, then ticks the results screen's typewriter message box
- * (`ctx+0x13CC`) and its port-0 "newly pressed" input handlers
- * (`UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords`, passed 0 instead of the real `trg` bits
- * while `ctx+0x13E4` is set - i.e. input is swallowed while the substate
- * transition/overlay flag is active) plus the 2 shared fade structs
- * (`g_screenFadeOverlay`/`g_fadeState`).
+ * For each of `elapsedFrames` ticks: polls the 4 pads, runs the current
+ * phase handler (`g_resultsPhaseHandlers[ctx->phase]`) with the port-0 pad
+ * and a 1/30 s tick and, if it returns a different phase, switches to it
+ * (remembering prevPhase, resetting phaseStep and closing the help popup).
+ * Opens or releases the help popup to follow popupActive, advances each
+ * active, unfinished banner, ticks the scene, the widgets and the popups
+ * (the popups get no input while the help popup is up), the two fades and
+ * the message box.
  *
- * After the tick loop: resets/re-applies the shared text-window and
- * render-state machinery (`ResetRenderState`/`DrawChampionSceneFrame`/
- * `SetScreenRenderState`), a further pair of per-context/per-sound-
- * source ticks (`DrawResultsScreen`/`DrawTypewriterText`), 2 more generic UI ticks
- * (`DrawActiveWidgetRecords`/`DrawActivePadTriggerPopupRecords`), and one-shot "finished" callbacks for the
- * 2 shared fade structs (`DrawScreenFadeOverlay`/`DrawFadeState`) before restoring render
- * state and finishing the frame copy - the SAME closing sequence shape
- * every other top-level state's own `update` uses.
- *
- * No per-player score/hole-count field, no cross-player comparison, and no
- * win-condition check anywhere in this function - it is a pure results-
- * screen UI tick (pad input routed to a substate dispatch table, widget
- * animation, message box housekeeping). Whatever computed each player's
- * displayed rank/score already happened before this state was ever
- * entered (see `ResultsState`'s own `InitResultsState`, which
- * only ever READS the already-populated `g_levelTransitionParams` rank/
- * score fields, never computes them).
+ * Then draws the frame: the scene, the results screen, the message box,
+ * the widgets and popups, and the active fades.
  */
 void UpdateResultsState(s32 elapsedFrames) {
     s32 i;
@@ -788,7 +669,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * Model actor `j` goes to `characterParts[characterCount][j]`; the first
  * also registers into `g_actorTable[characterCount]`.
  *
- * Every spawned part gets the same field setup already confirmed by
+ * Every spawned part gets the same field setup as
  * `WorldHubStateInit`'s own sibling spawn call (flags/eventIndex
  * reset, render-slot scale/modelKind/modelScale/height init, position
  * zeroed, rotation basis set to a Y-axis half turn,
@@ -820,8 +701,6 @@ void *SpawnCharacterActor(Character character) {
             ModelAsset *part = &g_characterModels[partId];
             rec = SpawnSceneModel(scene, &part->msfPath, part->name);
 
-            /* Retail reloads the context pointer and characterCount at each
-             * use below, so neither is cached in a local. */
             if (rec != NULL) {
                 Actor *a = (Actor *) rec;
                 u8 animByte;
@@ -846,8 +725,6 @@ void *SpawnCharacterActor(Character character) {
                 a->flags = 0;
                 a->eventIndex = 0;
 
-                /* `a->extraData` is re-read before EACH of these 4 writes
-                 * (retail: 4 separate `lwz r4, 0x74(r27)`), not cached. */
                 ((RenderSlotExtraData *) a->extraData)->scale = 1.0f;
                 ((RenderSlotExtraData *) a->extraData)->modelKind = character;
                 ((RenderSlotExtraData *) a->extraData)->modelScale = 0.5f;
@@ -942,9 +819,6 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * starts the tally sound and leaves the screen flagged as busy (flags bit 2,
  * not bit 1); bit 1 is set again once the last column is shown, when the
  * sound stops.
- *
- * NonMatching: step 0's digit-writing loop gives its pointers and scratch
- * values different volatile registers than retail's.
  */
 s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     s32 p;
@@ -1345,9 +1219,8 @@ s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Shifts g_resultsScreenContext's own +0x0 byte into +0x1 (a 1-deep "previous
- * value" history slot), stores the new value's low byte into +0x0, and
- * resets +0x2 to 0 (a counter/timer, real purpose unconfirmed).
+ * Switches the results screen to phase `value`, remembering the old one
+ * in prevPhase and resetting phaseStep.
  */
 void SetResultsPhase(s32 value) {
     ResultsScreenContext *ctx = g_resultsScreenContext;
@@ -1573,12 +1446,6 @@ s32 FindBestTimePlayer(void) {
  * score and time, capped at 999999. The leader's new time is written as
  * reversed decimal digits into the results screen's bonusDigits. Returns
  * (leader << 16) + category, or 0 when no category has a leader.
- *
- * The first two short stats' running bests are a two-field struct and
- * each short is read into its own local first: as a struct, the second best
- * starts as a copy of the first's zero (retail's `mr`), and the named
- * shorts, declared last, are coloured after `bestShortC`, which leaves it
- * r0 and the loaded shorts r3.
  */
 s32 AwardRandomBonus(void) {
     s32 leader[5];
@@ -1675,15 +1542,9 @@ s32 AwardRandomBonus(void) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Confirmed caller is OpIsScreenMessageFinished
- * (SetActorResultFromGameStateThunk), invoked for
- * GAME_STATE_RESULTS. Tail-forwards IsTypewriterTextFinished's return value,
- * passing the field at `g_resultsScreenContext+0x13CC` - genuinely a pointer
- * (IsTypewriterTextFinished dereferences it once more), cast at this one use
- * site rather than given a real struct field, since `g_resultsScreenContext`
- * itself is still an opaque untyped blob accessed via raw offset casts
- * project-wide (10+ files) - a real struct for it is a separate,
- * larger undertaking out of scope here.
+ * Whether the results screen's typewriter message (`messageText`) has
+ * finished. Called by OpIsScreenMessageFinished
+ * (SetActorResultFromGameStateThunk) for GAME_STATE_RESULTS.
  */
 s32 IsResultsMessageFinished(void) {
     return IsTypewriterTextFinished(g_resultsScreenContext->messageText);
@@ -1694,24 +1555,10 @@ s32 IsResultsMessageFinished(void) {
  * @note Size: 0xDC
  * @note Match: 100%
  *
- * Fix 1: `&TickResultsQuadWidget` (a function's address, passed as a callback
- * to SetWidgetRecordTick) must be declared with its real function type; as
- * data MWCC chooses sda21 addressing, but function addresses are always
- * far-addressed (lis/addi).
- * Fix 2: `SetWidgetRecordPivot(ptr, 0.5f, 0.5f)` passes the same global float
- * twice; MWCC loads it once (f1) and copies it to the 2nd arg register (f2)
- * via `fmr`. Materializing 2 locals (f1 = the load, f2 = f1) reproduces it.
- * Fix 3: the cleanup call is `FreeRecordHeapBuffers(void *x)`, which takes
- * the pointer being freed; retail keeps the loaded pointer in r3 (shared
- * between the null-check and the call argument), so passing the pointer
- * through keeps the null-check in r3.
- *
- * Residual: retail interleaves the ptr-reload for the `|= 0x400` flags
- * update AROUND the float-constant load/copy in a specific order
- * (reload, lfs, reload again, fmr, THEN the flags read/modify/write)
- * that no source statement ordering reproduces exactly.
+ * Replaces the results screen's widget with a new `cols` x `rows` one at
+ * (`x`, `y`): flag 0x400, a centred pivot, TickResultsQuadWidget as its
+ * tick, color 0x80FF, text origin (0, 10) and a 192x80 box.
  */
-
 void CreateResultsWidget(s32 x, s32 y, s32 cols, s32 rows) {
     ResultsScreenContext *resultsScreenContext;
     WidgetRecord *widget2;
@@ -1740,7 +1587,6 @@ void CreateResultsWidget(s32 x, s32 y, s32 cols, s32 rows) {
  * @note Size: 0x40
  * @note Match: 100%
  */
-
 void FreeResultsWidget(void) {
     ResultsScreenContext *resultsScreenContext;
 
@@ -1759,10 +1605,6 @@ void FreeResultsWidget(void) {
  * A results screen widget's tick (WidgetRecord::tickFn): in mode 3 (draw)
  * sets the record's 0x800 flag and draws the results screen's quad 5 with
  * the first cached texture.
- *
- * Phase 2 has an explicit empty case: retail's compare tree
- * (`beq case; bge end; b end`) has the leftover `bge` of a lower case
- * label whose body was empty. Which phase it was is inferred, not seen.
  */
 s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
     WidgetRecord *record = self;
@@ -1789,9 +1631,7 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
  *
  * If the results screen has a widget, moves its typewriter cursor to
  * (`col`, `row`), clears flags bit 0x200 and gives it `text`. Called from
- * OpSetResultsWidgetText
- * (KeroNatives_80025B9C). Retail re-reads `context->widget`
- * for every access.
+ * OpSetResultsWidgetText.
  */
 void SetResultsWidgetText(s32 col, s32 row, char *text) {
     ResultsScreenContext *context = g_resultsScreenContext;
@@ -1862,12 +1702,6 @@ static inline void DrawRollingDigit(ScoreDigit *digit, TexturedRect *rect, s32 c
  *    next one coming in, each cut by the roll and slid vertically;
  *  - the award icons of the players' scale records, then (phase 6, flag 8)
  *    the award picture from the second texture.
- *
- * The rolling digit is its own inline: its `slide` and `half` are numbered
- * as the inline's temporaries after the tally's player, column and row
- * base, which is retail's colouring order. The money counter's value and x
- * share one struct of ints (as separate locals, or as s32 fields, its
- * rectangle and divide-by-ten constant swap registers).
  */
 void DrawResultsScreen(ResultsScreenContext *ctx) {
     s32 player;

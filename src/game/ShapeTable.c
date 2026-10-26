@@ -37,7 +37,7 @@ s32 *AllocShapeTable(s32 count) {
  * @note Size: 0x88
  * @note Match: 100%
  *
- * Empties the scene's shape table (the sole confirmed caller,
+ * Empties the scene's shape table (the sole caller,
  * ResetScene, passes `base->shapeTable`): frees every
  * SHAPE_RECORD_HEAP_OWNED shape, clears every entry, and resets the count.
  */

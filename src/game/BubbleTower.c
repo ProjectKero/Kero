@@ -636,9 +636,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
 }
 
 /* Whether `mover`, above `point` (the ring's centre, raised), is within the
- * ring's reach of it and touches the hub or one of the six ring actors. The
- * ring loop reads the mover's position through `pos`, which keeps the two
- * loads in the loop: retail's counted loop is then unrolled by three, not six. */
+ * ring's reach of it and touches the hub or one of the six ring actors. */
 static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *point) {
     s32 i;
     Vec *pos = &mover->pos;
@@ -678,17 +676,6 @@ static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *poi
  * handed to GrabFrog, and the centre's event 7 runs (and
  * flag 4 is set) unless it is already close to a ring member, when event 6
  * runs instead. Returns 1.
- *
- * The pose test uses an IsInAirbornePose helper (as in Elevator.c), which
- * gives retail's branch shape.
- *
- * The touch test is the TouchesRing helper: its plain six-pass ring loop is
- * what retail unrolls into two counted passes of three tests (with the
- * dead counter stepping by 2), and its shared `return 0` gives retail's
- * single `hit = 0` block.
- *
- * NonMatching: every integer register matches; eight floating-point
- * registers in the touch test are numbered differently.
  */
 s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     BubbleTowerExtraData *ring = ((BubbleTowerPartExtraData *) target->extraData)->ring;
@@ -696,7 +683,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     s32 hit;
     RenderSlotExtraData *moverExtra = mover->extraData;
     Actor *center;
-    f32 point[3]; /* an array, not a Vec: retail keeps it in its stack slot */
+    f32 point[3];
     s32 i;
 
     if (moverExtra->flags & 0x80) {
@@ -749,9 +736,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     return 0;
 }
 
-/* Whether `player` is above the ring's top actor at `topPos` (with a little margin).
- * A plain static: retail pools its 0.24f here, ahead of HitBubbleTowerPart's
- * constants, although its only user is TickBubbleTower. */
+/* Whether `player` is above the ring's top actor at `topPos` (with a little margin). */
 static BOOL IsAboveRingTop(Vec *topPos, Actor *player) {
     return 0.24f + topPos->y < player->pos.y;
 }

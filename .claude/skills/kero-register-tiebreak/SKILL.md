@@ -154,8 +154,8 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   diagnostic, this is the case.
 - **Never land `#pragma opt_common_subs off`.** No developer toggled CSE
   around single functions. (When some artificial lever is unavoidable,
-  the user slightly prefers a false barrier such as `x = x;`, labelled
-  Artificial, to any pragma.) Where retail recomputes a value that ours
+  the user slightly prefers a false barrier such as `x = x;`, with a one-line
+  `Artificial:` comment, to any pragma.) Where retail recomputes a value that ours
   shares, its two expressions were different IR: find what differs.
   Confirmed causes: a parameter type (SetVtxAttr's `attr` is `s32`, i.e.
   `long`, so `GX_VA_TEX0 + i` converted for it is not the `GXAttr` one
@@ -301,8 +301,8 @@ value-numbering and stage views need gc2 probes, so they don't work on
   against `live = 0;` before the loop decides which zero comes first.
   `*stream++` for two counts can replace a cast a bot added. Try these
   before accepting a do-nothing perturbation.
-- **Any brute-forced pragma or "Artificial" helper:** remove it under the
-  oracle, then diff. The difference it covered is usually one value with
+- **Any brute-forced pragma or `Artificial:` shape** (grep the comment):
+  remove it under the oracle, then diff. The difference it covered is usually one value with
   a natural respelling.
 
 ## Diagnose before tuning
@@ -455,7 +455,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   peephole pass after it deletes dead code. A load stored straight back
   (`width = *(s32 *) &width;`, placed outside the prologue block) keeps the
   slot; the peephole then deletes the store (L_S) and the dead load,
-  leaving no code. Label it artificial. Find the slot's owner by comparing
+  leaving no code. Give it a one-line `Artificial:` comment. Find the slot's owner by comparing
   with a sibling function's frame (DrawTextScaledAbout's 0xc is DrawText's
   `width`: 41 -> 0). Read the frame with the oracle's raw trace
   (`fr.local name= offset= size= used=`).
@@ -485,7 +485,8 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   that local numbered after the compiler's temporaries: make the loop
   that sets it an inline helper returning it (InitFrogLauncher's fifth
   texture, equivalent). An identity inline on a value (`PassActor`)
-  numbers it the same way; label that one Artificial (TickFrozo,
+  numbers it the same way; give that one a one-line `Artificial:`
+  comment (TickFrozo,
   TickBubbleGhost 85 -> 29).
 - **Output-pointer pairs.** `SinCosPoly(&s, &c, a)` callers: retail puts
   cos at the lower stack address, so declare `f32 c, s;` (cos first) and
@@ -541,7 +542,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   use) where ours holds it in a register, group those locals in one
   struct: `struct { s32 player; s32 rowBase; } row;` and use
   `row.player`. It compiles like the permuter's `s32 slot[2]` array but
-  keeps real names, so it needs no "artificial" label. Confirmed:
+  keeps real names, so it is not an artificial shape. Confirmed:
   game/Results.c DrawResultsScreen (85 to 65, identical to the slot[2]
   form). If the permuter lands an `x[2]` array of unrelated scalars,
   rewrite it this way.

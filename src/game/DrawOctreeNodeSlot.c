@@ -5,8 +5,6 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "game/OctreeNode.h"
 
-/* Retail recomputes each unrolled index loop's trip count inside the
- * face loop instead of hoisting it. */
 #pragma opt_loop_invariants off
 
 /* Sends vertex index `val` once for each of the `fixed` indexed attributes

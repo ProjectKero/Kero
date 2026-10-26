@@ -57,11 +57,8 @@
  *
  * Makes `ctx` an actor of the given code (type 12, subtype `code`) and
  * allocates its extra data; a new bonus bubble is also filled in. Each
- * case's size is its extra data struct.
- *
- * The cases are in retail's order (that of their bodies), not by value. An
- * unlisted code leaves `size` unset, and in retail as here the register
- * then still holds `code`, so that many bytes are allocated.
+ * case's size is its extra data struct. An unlisted code leaves `size`
+ * unset; the game then allocates `code` bytes.
  */
 void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     u32 size;

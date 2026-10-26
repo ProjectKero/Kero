@@ -232,8 +232,7 @@ BOOL SpawnSpark(f32 *v) {
  * `angle` about the vertical), drawn with two textures at once (rows `rowA` and
  * `rowB` of the texture-coordinate table) and the task's texture, found first
  * if it has not been. Fog and lighting are off, Z is not written and the blend
- * adds to what is there while it draws. The four color bytes are read into
- * registers in the opposite order to retail.
+ * adds to what is there while it draws.
  */
 void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 channelMtx;
@@ -372,13 +371,9 @@ static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node) {
  * @note Size: 0x40
  * @note Match: 100%
  *
- * If `task`'s own +0x44 float field is `> 0.0f` (the same pooled
- * constant StartSparkleFlash's own sub-object family uses), subtracts
- * `dt` from it; if the result is then `<= 0.0f`, sets bit 0x4
- * of `task`'s own +0x18 flags word and clamps +0x44 back to
- * `0.0f`. Always returns 1. Was previously unclaimed; no real
- * caller (direct `bl` or function-pointer table) found via static
- * analysis - may be reached via a still-unidentified indirect call.
+ * Tick of the sparkle node's flash task: while its `timer` is positive,
+ * counts it down by `dt`; once it runs out, flags the task (bit 0x4) and
+ * clamps the timer at 0. Always returns 1.
  */
 s32 TickSparkleFlash(ParticleTask *task, f32 dt) {
     f32 current = task->timer;
@@ -461,13 +456,6 @@ void DrawRingStrip(s32 rowIndex, s32 color, f32 outer, f32 inner, f32 height, f3
  * Items with a count in +0x38 go on to DrawParticleChannelQuads. When it
  * changed the render state it puts fog, depth writes, blending and lighting
  * back.
- *
- * The five curves are separate .data arrays: retail reaches them all through
- * one section base register, the first at offset 0 (`addi rX, base, 0`).
- * Declaring the locals bare and assigning them in order gives retail's
- * fade/widthLo registers. Retail also reads 0.2f and 0.8f from the named
- * .sdata2 floats kPointTwo and kPointEight; written as literals here they
- * are the same bytes in an anonymous pool slot.
  */
 void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
     ParticleTask *itemBytes;
@@ -525,10 +513,9 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
  * @note Size: 0x58
  * @note Match: 100%
  *
- * If the level's sparkNode (the "maybe absent" pointer StopSparkleBurst
- * documents) is set, copies `actor`'s position to +0x88 of its +0x6C
- * sub-object, sets that object's +0x44 to 0.75f and +0x48 to 0.0f, clears
- * bit 0x4 of its +0x18 flags and returns 1; otherwise returns 0. Called by
+ * If the level's sparkNode exists, starts its flash task (particleTasks[1])
+ * at `actor`'s position: timer 0.75f, emitAccum 0, bit 0x4 of its flags
+ * cleared; returns 1. Otherwise returns 0. Called by
  * SwingAndYAxisMovementStates.
  */
 s32 StartSparkleFlash(Actor *actor) {
@@ -585,9 +572,8 @@ static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node) {
  * +0x18) once it runs out, keeps the emitter on the followed actor at +0xA0
  * when there is one, and flips the spin sign at +0x78. Returns 1.
  *
- * The whole body is inside the countdown test: idle tasks hold
- * AllocTask's identity matrix at +0xA0, so reading it as an actor outside
- * the test (as an earlier version here did) read through 1.0f.
+ * Idle tasks hold AllocTask's identity matrix at +0xA0, so the followed
+ * actor is only read while the countdown runs.
  */
 s32 TickSparkleGlow(ParticleTask *task, f32 dt) {
     f32 current = task->timer;
@@ -617,13 +603,8 @@ s32 TickSparkleGlow(ParticleTask *task, f32 dt) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Scales `particle`'s own +0x28 Vec3 by the pooled constant 0.25f into
- * a local buffer, then calls LerpVec3 to lerp `particle`'s own +0x28 Vec3
- * TOWARD that scaled buffer by `t`, in place. Always returns 1.
- * `unused` (the real first param) is dead - retail's own body
- * overwrites r3 before ever reading it. Was previously unclaimed; no
- * real caller (direct `bl` or function-pointer table) found via static
- * analysis - may be reached via a still-unidentified indirect call.
+ * Lerps `particle`'s velocity toward a quarter of itself by `t`, in place
+ * (LerpVec3). `unused` is unused. Always returns 1.
  */
 s32 PullSparkleGlowParticles(void *unused, void *particle, f32 t) {
     Vec *pos = &((TaskParticle *) particle)->velocity;
@@ -640,18 +621,12 @@ s32 PullSparkleGlowParticles(void *unused, void *particle, f32 t) {
  * @note Size: 0x9C
  * @note Match: 100%
  *
- * Same the level's sparkNode "maybe absent" pointer idiom and same +0x70
- * sub-object as StartSparkleGlow. If present, copies `pos`'s own 3 leading
- * words into the sub-object's +0x88/+0x8C/+0x90 fields, stores `duration` and 2
- * pooled float constants into its own +0x44/+0x48/+0x4C/+0x68/+0x70 fields,
- * and clears bit 0x4 of its own +0x18 flags field - same as StartSparkleGlow
- * so far. Then branches on `actor`: if non-NULL, stores a 3rd pooled float
- * constant into +0x50 and `actor` itself into +0xA0 (same tail as
- * StartSparkleGlow, but `actor` is optional here); if NULL, instead stores a
- * different pooled float constant into +0x50, stores a 4th pooled float
- * constant (as a raw float, not a pointer) into +0xA0, and subtracts a 5th
- * pooled float constant from the sub-object's own +0x8C field in place.
- * Always returns 1 once the sub-object is found, 0 otherwise.
+ * Like StartSparkleGlow, but at `pos` with an optional `actor`: if the
+ * level's sparkNode exists, starts its glow task (particleTasks[2]) at
+ * `pos` for `duration` seconds (emitAccum 0, radius and size 0.5f, sizeEnd
+ * 2.0f, bit 0x4 of its flags cleared). With an `actor` the cone is 180 and
+ * the glow follows it; without one the cone is 90, nothing is followed and
+ * the glow starts 0.25f lower. Returns 1, or 0 with no sparkNode.
  */
 s32 StartSparkleGlowAt(void *pos, void *actor, f32 duration) {
     Actor *outer = g_levelData->sparkNode;
@@ -738,16 +713,10 @@ void StopSparkleGlow(void) {
  * @note Size: 0x74
  * @note Match: 100%
  *
- * Same the level's sparkNode "maybe absent" pointer idiom as the
- * StopSparkleBurst/StartSparkleBurst/StopSparkleGlow/IsSparkleGlowActive
- * cluster (StartSparkleBurst, StopSparkleGlow), reading its sub-object from
- * +0x70 (same sub-object StopSparkleGlow operates on). If present, copies
- * `actor`'s own 3 leading words (its own +0x38/+0x3C/+0x40 fields) into the
- * sub-object's +0x88/+0x8C/+0x90 fields, stores `duration` and 3 pooled float
- * constants into its own +0x44/+0x48/+0x4C/+0x50/+0x68/+0x70 fields, clears
- * bit 0x4 of its own +0x18 flags field, stores `actor` itself into its own
- * +0xA0 field, and returns 1; returns 0 if the sub-object is absent. The
- * position copy is a Vec struct copy (retail's two-loads-two-stores shape).
+ * If the level's sparkNode exists, starts its glow task (particleTasks[2])
+ * at `actor`'s position for `duration` seconds, following `actor`:
+ * emitAccum and radius 0, size 0.25f, sizeEnd 1.0f, cone 180, bit 0x4 of
+ * its flags cleared; returns 1. Otherwise returns 0.
  */
 s32 StartSparkleGlow(void *actor, f32 duration) {
     Actor *outer = g_levelData->sparkNode;
@@ -818,10 +787,9 @@ s32 TickSparkleBurst(ParticleTask *task, f32 dt) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * If `field0 >= 0.8f * field4`, recomputes `field_0x4c` as `(field4 - field0)
- * / (0.2f * field4)`. Always returns 1.
+ * Over the last fifth of a particle's life, fades its alpha (color[3])
+ * from 1 to 0. Always returns 1.
  */
-
 s32 FadeSparkleBurstTail(void *self, TaskParticle *f) {
 
     if (f->age >= 0.8f * f->lifetime) {
@@ -863,16 +831,10 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
  * @note Size: 0x60
  * @note Match: 100%
  *
- * Address-contiguous with the StopSparkleBurst/
- * StopSparkleGlow/IsSparkleGlowActive.c cluster (same the level's sparkNode
- * "maybe absent" pointer, same +0x74 sub-object StopSparkleBurst already
- * operates on). If that sub-object exists, copies `pos`'s own 3 leading
- * words into its own +0x88/+0x8C/+0x90 fields, stores `duration`/0.0f/180.0f
- * into its own +0x44/+0x48/+0x50 float fields, clears bit 0x4 of its own
- * +0x18 flags field, stores `follow` into its own +0xA0 field, and returns 1;
- * returns 0 if the sub-object is absent.
+ * If the level's sparkNode exists, starts its burst task (particleTasks[3])
+ * at `pos` for `duration` seconds: emitAccum 0, cone 180, bit 0x4 of its
+ * flags cleared, following `follow`; returns 1. Otherwise returns 0.
  */
-
 s32 StartSparkleBurst(void *pos, s32 follow, f32 duration) {
     Actor *outer;
     ParticleTask *inner;
@@ -905,10 +867,8 @@ s32 StartSparkleBurst(void *pos, s32 follow, f32 duration) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * If the level's sparkNode (a "maybe absent" pointer, same idiom as
- * IsSparkleGlowActive) is non-NULL, sets bit 0x4 of that pointer's own
- * +0x74's +0x18 field, unless it is already set. Address-contiguous with
- * StartSparkleBurst below, fused into this file.
+ * If the level's sparkNode exists, stops its burst task (particleTasks[3])
+ * by setting bit 0x4 of its flags, unless it is already set.
  */
 void StopSparkleBurst(void) {
     Actor *temp = g_levelData->sparkNode;

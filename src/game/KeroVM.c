@@ -88,8 +88,7 @@ void OpNop(KeroFiber *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Pops the top and adds it to the new top. Same operation as OpAdd, written
- * as a pop so it compiles like retail.
+ * Pops the top and adds it to the new top. Same operation as OpAdd.
  */
 void OpAddAlt(KeroFiber *dest) {
     s32 rhs = dest->stack[dest->sp--];
@@ -786,8 +785,7 @@ void OpAdd(KeroFiber *dest) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Sets result to the top of the stack, without popping. Indexed off the fiber
- * base so MWCC uses retail's immediate-offset addressing.
+ * Sets result to the top of the stack, without popping.
  */
 void OpSetResult(KeroFiber *fiber) {
     s32 idx = fiber->sp;
@@ -813,7 +811,7 @@ void OpPushResult(KeroFiber *dest) {
  * @note Match: 100%
  *
  * Pops two resource indices and pushes 1 if the resource strings are equal,
- * else 0. The push is an explicit if/else so MWCC does not emit cntlzw.
+ * else 0.
  */
 void OpStringEquals(KeroFiber *dest) {
     KeroVM *owner = dest->vm;
@@ -1417,7 +1415,7 @@ void CloseEventMessageWidget(KeroVM *owner, s32 slot) {
  * @note Match: 100%
  *
  * Sets widget rect `index` of the KeroVM at `base` to {a, b, c, d}.
- * `unused7` is unread but kept: retail's caller passes it explicitly.
+ * `unused7` is passed by the caller but never read.
  */
 void SetEventWidgetRect(void *base, s32 index, s16 x, s16 y, s16 cols, s16 rows, s32 unused7) {
     EventWidgetRect *record = &((KeroVM *) base)->widgetRects[index];

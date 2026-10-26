@@ -45,33 +45,16 @@ void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
  * throughout the top-level game-state `init` routines, e.g. LevelState,
  * FrontEndEntry, AllocActorFromKey.
  *
- * Loads the raw file via `OpenAndReadDvdAudioStream(tableEntry, sizeOut)` (the shared
- * "open a DVD stream into one of 4 fixed slots and read it entirely into
- * a fresh heap buffer" helper - `tableEntry` is forwarded straight
- * through as its `desc` argument and never itself dereferenced here, a
- * genuine dead-as-far-as-THIS-function's-own-body first argument).
- * If that load
- * succeeds, checks the raw buffer's own first 2 bytes for the "LZ" magic
- * (0x4C 0x5A) - if present, decodes a little-endian u32 decompressed size
- * from bytes 2-5 (NOT big-endian, unlike virtually everything else -
- * confirmed via the raw per-byte shift-and-add sequence in
- * the disasm: byte[2] | byte[3]<<8 | byte[4]<<16 | byte[5]<<24), allocates
- * a buffer of that size via Z_Malloc, and decompresses the payload
- * (everything past the 6-byte header) into it via `InflateBuffer` - a
- * single-shot zlib 1.1.3 `inflate` wrapper (see game/InflateBuffer.c/
- * game/zlib.h for the confirmed evidence this is real zlib, not a bespoke
- * LZ codec: the compressed payload right after this function's own 6-byte
- * "LZ"+size header is a real raw zlib/deflate stream). The raw compressed
- * buffer is freed either way (whether
- * or not the "LZ" magic matched, whether or not decompression succeeded);
- * if the magic DIDN'T match, the function returns NULL outright - it does
- * not pass through non-LZ-tagged assets uncompressed, so every asset
- * loaded through this path is assumed to always be LZ-compressed on disc.
- * `*sizeOut` is unconditionally overwritten with the final decompressed
- * size whenever the allocation succeeded (even if the decompress call
- * itself then failed) - matches retail's own real, slightly redundant
- * `sizeOut != NULL` guard on that final write, kept faithfully rather than
- * simplified away.
+ * Reads the whole file at `path` into a fresh heap buffer
+ * (OpenAndReadDvdAudioStream, which reads through one of 4 fixed DVD
+ * stream slots), then inflates it with DecompressLzBuffer: the file is an
+ * "LZ" tag, a little-endian u32 decompressed size (unlike nearly
+ * everything else, which is big-endian) and a raw zlib 1.1.3 stream (see
+ * game/InflateBuffer.c and game/zlib.h). The raw buffer is freed either
+ * way. A file without the "LZ" tag is not passed through: the result is
+ * NULL, so every asset loaded this way is compressed on disc. `*sizeOut`
+ * gets the decompressed size whenever the output buffer was allocated,
+ * even if the inflate then failed.
  */
 void *LoadDvdAssetEntry(char **path, s32 *sizeOut) {
     u8 *raw = (u8 *) OpenAndReadDvdAudioStream(path, sizeOut);

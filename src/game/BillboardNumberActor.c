@@ -248,8 +248,6 @@ BOOL IsBonusBubbleUnpopped(Actor *actor) {
  * within its radius, but only if the player is hurt (bit 1 of its record) or
  * the level asks for sub-state 0xD. State 1 counts `timer` to 1 and then
  * hides it (state 2): the pop takes a second.
- *
- * NonMatching: float register numbering in the radius test.
  */
 void TickBonusBubble(Scene *scene, Actor *actor) {
     Actor *player;
@@ -409,13 +407,9 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * Calls SetChannelMtx(6, g_rotatingTexMtx) (whatever that shared matrix
  * currently holds), marks bit 0 of the shared render-state global's
- * own `unk6EB` per-slot pending-copy bitmask (include/game/
- * RenderPipelineState.h's own documented field), and calls
- * SetTexCoordGenMtx(0, 0x1e). Always returns 1. Was previously
- * unclaimed; no real caller found via static analysis. New dedicated
- * file - NOT address-contiguous with UpdateRotatingTexMatrix despite being
- * nearby: a real, still-unclaimed function (HitBonusBubble, size 0x110)
- * occupies the gap between them.
+ * `unk6EB` per-slot pending-copy bitmask (see RenderPipelineState), and
+ * calls SetTexCoordGenMtx(0, 0x1e). Always returns 1. No direct caller is
+ * known.
  */
 BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
     SetChannelMtx(6, g_rotatingTexMtx);
@@ -532,8 +526,6 @@ void DrawBonusBubble(Actor *node, void *item) {
  * texture matrix (channel 6). When the camera is within 100.0f of the
  * node, first draws the back faces (front-face culling), then draws the
  * front faces.
- *
- * NonMatching: register numbering only.
  */
 void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
     ShapePrimitive *prim;
@@ -763,7 +755,7 @@ void DrawBillboardNumber(BillboardNumber *number) {
  * glyph quads from the level's positive number texture, faded by `alpha`
  * (clamped to 0 to 1 and fed to the texture stage's constant colour). With
  * `small` it uses the rows at 0.7 scale. A negative value under 100 takes its
- * sign from glyph 21, which is past the 12 glyphs of the table (retail reads
+ * sign from glyph 21, which is past the 12 glyphs of the table (it reads
  * the small position rows there), so only non-negative values are ever drawn
  * that way.
  */

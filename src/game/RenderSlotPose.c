@@ -37,8 +37,8 @@ static inline BOOL AnimEndsThisFrame(RenderSlotExtraData *extra, f32 dt) {
 /* Moves a walking hub character along its facing direction by this
  * frame's root motion, pushed out of the other hub models and the
  * collision, then settles it on the ground. The ground height picked
- * here is then overwritten by the probe position, as in retail, so only
- * the collision-resolved height sticks. */
+ * here is then overwritten by the probe position, so only the
+ * collision-resolved height sticks. */
 static inline void WalkAlongFacing(Actor *actor, RenderSlotExtraData *extra) {
     if (fabsf(extra->rootDelta.y) > 1e-7f) {
         GroundProbe probe;
@@ -46,7 +46,7 @@ static inline void WalkAlongFacing(Actor *actor, RenderSlotExtraData *extra) {
 
         ScaleAddVec(&probe.pos, &actor->rot[2], extra->rootDelta.y, &actor->pos);
         hub = g_selectScreenState.courseSelect;
-        /* Retail stores the actor here; FindSurfacesAboveAndBelow never reads `node`. */
+        /* FindSurfacesAboveAndBelow never reads `node`. */
         probe.node = (Actor *) actor;
         ResolveCircleOverlapXZ(hub->modelCount, hub->models, extra->modelScale, extra->height, actor,
                                &probe.pos);

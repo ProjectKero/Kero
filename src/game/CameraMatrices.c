@@ -69,10 +69,6 @@ void InverseAffineMtx44(Mtx44 dst, Mtx44 src) {
  *
  * Builds the rotation of `angle` radians about the unit `axis` (the
  * standard axis-angle matrix) into `dst` and returns `dst`.
- *
- * `xs` is `axis->x * s`, the operand order retail's fmuls shows.
- *
- * NonMatching: axis->x and s trade f5/f8.
  */
 Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
     f32 c, s, t;
@@ -153,7 +149,7 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 
 /**
  * A plain product of two floats, used for the three coefficient products of
- * RotZXYToMtx44. As a helper, MWCC schedules them in a different order.
+ * RotZXYToMtx44.
  */
 inline f32 MulRotProduct(f32 a, f32 b) {
     return a * b;
@@ -218,10 +214,9 @@ void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
  * @note Size: 0x78
  * @note Match: 100%
  *
- * Sibling of RotYToMtx44 above (retail-contiguous, immediately
- * following it): single-axis rotation matrix builder for the standard
- * X-axis (YZ-plane) rotation submatrix (`dst[1][1]=cos,
- * dst[1][2]=sin, dst[2][1]=-sin, dst[2][2]=cos`).
+ * Single-axis rotation matrix builder: fills the standard X-axis
+ * (YZ-plane) rotation submatrix (`dst[1][1]=cos, dst[1][2]=sin,
+ * dst[2][1]=-sin, dst[2][2]=cos`) on top of an identity matrix.
  */
 void *RotXToMtx44(Mtx44 dst, f32 angle) {
     f32 s;
@@ -243,10 +238,9 @@ void *RotXToMtx44(Mtx44 dst, f32 angle) {
  * @note Size: 0x78
  * @note Match: 100%
  *
- * Sibling of RotZToMtx44 above (retail-contiguous, immediately
- * following it): single-axis rotation matrix builder for the standard
- * Y-axis (XZ-plane) rotation submatrix (`dst[0][0]=cos,
- * dst[0][2]=-sin, dst[2][0]=sin, dst[2][2]=cos`).
+ * Single-axis rotation matrix builder: fills the standard Y-axis
+ * (XZ-plane) rotation submatrix (`dst[0][0]=cos, dst[0][2]=-sin,
+ * dst[2][0]=sin, dst[2][2]=cos`) on top of an identity matrix.
  */
 void *RotYToMtx44(Mtx44 dst, f32 angle) {
     f32 s;
@@ -286,10 +280,6 @@ void *RotZToMtx44(Mtx44 dst, f32 angle) {
 
     return dst;
 }
-
-/* AxisAngleToMtx44 and InverseAffineMtx44 below are address-contiguous
- * (0x80141FA0-0x80142474-0x80142768) with this file, so they were one retail
- * translation unit. */
 
 /**
  * @note Address: 0x80141FA0

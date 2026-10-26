@@ -25,7 +25,6 @@
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 u8 g_endingVariant;
 void *g_endingState;
 
@@ -143,12 +142,10 @@ u16 g_endingSizes1[18][2] = {
  * offsets 8/0xc = 0.0f) and a variant-selector byte (from g_endingVariant)
  * at offset 0, resets scene/font atlases, forces synchronous DVD
  * reads while loading a per-variant g_stateAssetTable entry (index
- * `(blob[0]+0x26)*4`), sets up a g_scene+0xc substructure (same
- * hand-inlined SetVec3 (now a real, landed Vec3 setter - see
- * SetVec3) call and hand-inlined 3x3-identity-matrix
- * float fill the InitSoundTestState/
- * InitHolePreviewState already establish, plus one extra field at
- * +0x164 and a call to still-undecompiled UpdateSceneViewProjection), sets up the
+ * `(blob[0]+0x26)*4`), sets up the scene's active view (the same SetVec3
+ * camera eye and identity camera basis as InitSoundTestState/
+ * InitHolePreviewState, plus the field of view and a call to
+ * UpdateSceneViewProjection), sets up the
  * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern, e=1.0/f=0.5), and resets the
  * ambient sound channel (channel 2 if the blob's own variant byte is
@@ -367,10 +364,6 @@ static inline void DrawEndingBanners(EndingState *blob, TexturedRect *rect, u16 
  * overlays whose alpha comes from the state (a centred strip and a full
  * screen quad), then the shared screen fade overlay and fade state, and
  * restores the render state.
- *
- * The banner loop and the texture binds are inline helpers: as temporaries
- * their values take retail's saved registers. Register-equivalent to retail;
- * only the overlay shapes' saved register differs (r26 vs r29).
  */
 void UpdateEndingState(s32 elapsedFrames) {
     EndingState *blob = (EndingState *) g_endingState;

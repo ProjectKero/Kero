@@ -39,11 +39,7 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 
-   /* still undecompiled; real 2-arg signature confirmed in LevelState/FrontEndEntry.c */
-  
-/* raw bulk-copy chunks - see AccumulateRecordOutput/`b`'s own copy
- * in AccumulateSweepAgainstFaceRecordList for the same "struct assignment produces
- * retail's real load/store pairing" idiom used here. */
+/* Eight words copied as one block. */
 typedef struct {
     u32 w[8];
 } RawWords8;
@@ -136,27 +132,17 @@ static inline void AttachShapeLink(RenderSlotExtraData *extraData, ParsedBlobHea
  * @note Size: 0x218
  * @note Match: 100%
  *
- * Allocates a render-slot actor identified by `key`. Fast path:
- * LookupRenderSlotKeyRecordFast(mgr->0x60, key, &vecA, &vecB) looks up a live entry; if
- * found, a second lookup LookupRenderSlotKeyRecordSlow(mgr->0x60, key, link+0x50)
- * overwrites `link`'s own +0x10..+0x2c (8 words) from its returned
- * record. Slow path (fast path returned NULL): loads a resource blob
- * via LoadDvdAssetEntry(a, &size), treats it as an offset table
- * (blob+0/+4/+8/+0xc) to carve out 2 sub-ranges, feeding the first to
- * InsertRenderSlotKeyRecordFast(mgr->0x60, key, blob+blob[1], blob[2]-blob[1], &vecA,
- * &vecB) for `link` itself and the second to InsertRenderSlotKeyRecordSlow(mgr->0x60,
- * key, blob+blob[2], blob[3]-blob[2], link+0x50) for the same
- * +0x10..+0x2c overwrite, freeing the blob afterward either way.
- * Allocates the actor via AllocActorSlot(mgr->0x48), fills its own
- * vecAX/Y/Z/vecBX/Y/Z from vecA/vecB, sets shapeIndex=0/type=4, and links
- * it into the manager's pool via PoolActor(mgr->0x10, actor).
- * Finally sets up its extra-data buffer (AllocExtraBuffer(actor,
- * 0x180, 0) - the real RenderSlotExtraData struct, game/
- * RenderSlotExtraData.h): scale from 1.0f
- * (mirrored into both its own fields), sentinel -1, `link` stored
- * directly, `link`'s own +0x58/+0x5a copied into 2 fields (read
- * unconditionally, even when `link` is NULL), AllocShapeVertexBuffer(link) if
- * `link` is non-NULL, finishing with SwitchAnimChannel(actor, 0).
+ * Allocates a render-slot actor for the model `key`, loading the model on
+ * first use. If the scene's render-slot lookup table already holds it, its
+ * skeleton record is looked up and copied into the model's first skeleton.
+ * Otherwise the .msf file at `msfPath` is loaded, its model and skeleton
+ * parts are inserted into the table (the skeleton copied the same way) and
+ * the file is freed. The actor takes the model's bounds, becomes a render
+ * slot (shape index 0) in the scene's pool node list, and gets a
+ * RenderSlotExtraData: scale and animation speed 1.0f, no pending
+ * animation (-1), the model as its link with its first texture and binding
+ * (read even when there is no model), a vertex buffer when there is one,
+ * and animation channel 0.
  */
 Actor *AllocActorFromKey(char **msfPath, char *key) {
     Scene *mgr = g_scene;
@@ -215,15 +201,11 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
  * @note Size: 0xB8
  * @note Match: 100%
  *
- * Initializes `actor`'s own +0x14/+0x16 fields, registers it via
- * PoolActor(g_scene->poolNodeListHead, ctx), then allocates a
- * RenderSlotExtraData (game/RenderSlotExtraData.h) via AllocExtraBuffer(ctx,
- * 0x180, 0) and fills in its 5 confirmed fields: a default scale
- * (1.0f, cached in a local so retail's single load is
- * reused for both scale/scaleMirror), a sentinel (-1), the `link` argument, 2
- * fields copied from `link`'s own +0x58/+0x5A, and (only if `link` is
- * non-NULL) the vertex buffer from AllocShapeVertexBuffer(link). Finishes with
- * SwitchAnimChannel(ctx, 0).
+ * Makes `actor` a render slot (shape index 0) of the model `link`, adds it
+ * to the scene's pool node list and gives it a RenderSlotExtraData: scale
+ * and animation speed 1.0f, no pending animation (-1), `link` with its
+ * first texture and binding, a vertex buffer when `link` is not NULL, and
+ * animation channel 0.
  */
 void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
     RenderSlotExtraData *extraData;
@@ -251,12 +233,7 @@ void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
  * buffer, render slots their model's second skeleton and the vertex buffer,
  * the course mesh its octree, sound emitters their emitter, particles their
  * four tasks, and animation nodes of the frames or sequence kind their vertex
- * buffer (left dangling, as retail does).
- *
- * The particle loop walks its own pointer `cur`, declared at function
- * scope before `i`: with `actor` itself walked (or `cur` declared in the
- * case block) the allocator swaps `actor` and the loop counter between r29
- * and r30.
+ * buffer (the pointer is left dangling).
  */
 void PoolNodeReleaseHook(Actor *actor) {
     Actor *cur;
@@ -410,28 +387,17 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
  * @note Size: 0x13C
  * @note Match: 100%
  *
- * The actor system's generic allocator (see ActorSpawnQueue for
- * the same g_scene "scene" global - this pulls from its
- * +0x48 pool via AllocActorSlot). A switch on `type`
- * (3-13; anything else returns NULL immediately) decides a per-type "extra data" size to attach
- * via AllocExtraBuffer: 0 for most types, a fixed 0x120 for type 8, a
- * dynamic value from GetSfxEmitterExtraDataSize() (always 0x84 in this build) for type
- * 13, or an outright NULL return for types 7/9/11/12 (valid range, but
- * explicitly rejected). After allocating the base actor and setting its
- * type (+0x16) and `shapeIndex` (+0x14 - the generic per-type index; most callers
- * pass -1, SpawnGimmickModels passes the template's own value, OpAllocActor a
- * VM word), always ORs flag bit 0x40 into
- * +0x10 and calls PoolActor(owner, actor) - this is the same
- * intrusive-pool-list link primitive used by game/PoolNodeList.c/
- * InitActorFromTemplate, here treating `owner` as an optional
- * "owner" node - passed through unless it's the sentinel -1 or a plain
- * NULL, in which case NULL is passed instead. Types 5/6 additionally
- * default 3 floats (+0x68/+0x6C/+0x70) to 0.0f and OR in flag
- * bit 0x80000000; type 8 just clears a byte at +0x17; every other
- * reachable type leaves the pool allocation's own zeroed/prior contents
- * untouched past that point. Called from game/SpawnGlowRingNode.c
- * (type 5), OpAllocAnimationNode (type 8), and
- * game/KeroNatives.c (type from caller).
+ * The actor system's generic allocator: takes an actor of `type` from the
+ * scene's actor pool. Shapes, render slots, particles, particle pools and
+ * callback draws get no extra data; animation nodes get 0x120 bytes and
+ * sound emitters GetSfxEmitterExtraDataSize() (0x84), with the first word
+ * cleared. Any other type is refused (NULL). The actor takes `type` and
+ * `shapeIndex` (most callers pass -1; SpawnGimmickModels passes the
+ * template's, OpAllocActor a script word), starts hidden and is pooled
+ * under `owner` (with no owner for NULL or -1). Animation nodes clear
+ * their subtype; types 5 and 6 also zero their scale and set flag
+ * 0x80000000. Called from SpawnGlowRingNode (type 5), OpAllocAnimationNode
+ * (type 8) and the script natives (any type).
  */
 Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
     Actor *actor;
@@ -493,6 +459,9 @@ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
     return actor;
 }
 
+/* The collision tree walks below each visit a node, its descendants
+ * (child/next links) and, if withSiblings, its following siblings. */
+
 /**
  * @note Address: 0x800B1588
  * @note Size: 0x450
@@ -544,10 +513,6 @@ void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
         SetCollisionTreeFlags(node->next, flags, TRUE);
     }
 }
-
-/* Walks over a collision node, its descendants (child/next links) and, if
- * withSiblings, its following siblings. MWCC inlines each walk into itself
- * three levels deep. */
 
 /**
  * @note Address: 0x800B0A70

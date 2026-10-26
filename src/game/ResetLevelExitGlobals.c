@@ -65,18 +65,7 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
  * Builds an orthonormal basis looking along `dir` into the 4x4 matrix
  * `out`: row 2 is the normalized direction, row 0 is the up axis crossed
  * with it, row 1 is the direction crossed with row 0, each row's w is 0
- * and m[3][3] is 1 (row 3's xyz are left alone). Returns `out`. Real
- * signature confirmed via tools/audit_call_signatures.py: a would-be
- * 3rd argument is never live-in at any of the 5 real call sites nor
- * read by the body - fixed to the real 2-argument signature.
- *
- * NonMatching: 9/92 insns, a pure f1/f2 register-rotation tiebreak
- * confined to the SECOND CrossVec(&forward, &side, &up) inline-asm
- * call site (the first CrossVec call matches exactly). Tried swapping
- * the NormalizeVec3(&side)/NormalizeVec3(&up) call order (9->14), swapping
- * `up`/`side` declaration order (9->19), and reordering the m[0..3]/
- * m[4..7] store groups (9->23) - all regressed. Confirmed permuter
- * territory.
+ * and m[3][3] is 1 (row 3's xyz are left alone). Returns `out`.
  */
 MtxPtr BuildBasisFromDirection(Vec *dir, Mtx44 out) {
     f32 *m = &out[0][0];
@@ -118,17 +107,9 @@ MtxPtr BuildBasisFromDirection(Vec *dir, Mtx44 out) {
  * @note Size: 0x88
  * @note Match: 100%
  *
- * Copies the 3 rows of a 3x4 matrix `src` into the 3 packed Vecs at
- * `dst` (Vec struct copies): `dst[0..8]=src[0..8]`,
- * `dst[0xc..0x14]=src[0x10..0x18]`, `dst[0x18..0x20]=src[0x20..0x28]`
- * (each dest Vec3 packed with no padding at +0xc stride, but each
- * source Vec3 has a 4-byte pad after it at +0x10 stride), then
- * normalizes each of the 3 copied Vec3s in place via NormalizeVec3
- * (Vec3MathUtils), discarding its own real magnitude return
- * value each time. Returns `dst` - retail's own body always sets it
- * (leftover r3), even though both real callers discard it. Was
- * previously unclaimed; 2 real call sites confirmed (game/
- * TickFrogLauncher).
+ * Copies the xyz of the first three rows of the 4x4 matrix `src` into the
+ * three Vecs at `dst` and normalizes each. Returns `dst`, which both
+ * callers (in TickFrogLauncher) ignore.
  */
 Vec *CopyMtx34ToVecRows(Vec *dst, Mtx44 src) {
     dst[0] = *(Vec *) src[0];
@@ -169,10 +150,6 @@ void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
     dst[3][0] = 0.0f;
     dst[3][3] = 1.0f;
 }
-
-/* NormalizeVec3's signature confirmed in
-                                     * Vec3MathUtils's own
-                                     * definition. */
 
 /**
  * @note Address: 0x80042700

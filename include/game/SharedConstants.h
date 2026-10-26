@@ -4,14 +4,6 @@
 #include <dolphin/types.h>
 #include "game/MathConstants.h"
 
-/* stroke play's copies of attract mode's 0.5f and 0.1f (StrokePlayLevelState,
- * UpdateStrokePlayDialogPhase) */
-/* stroke play's own 0.0f and 1.0f (StrokePlayLevelState, ApplyStrokePlayAimInput) */
-/* stroke play power meter: the random target scale 0.05f * rand + 0.93f, the 0.02f stop margin and the
- * per-throw-kind level the meter auto-stops at when no pad is steering (UpdateStrokePlayPowerPhase) */
-/* Champion mode's own constants (ChampionLevelState and its phases, ApplyChampionAimInput) */
-/* Pool constants (.sdata2) declared by two or more files, hoisted from their local externs. */
-
 extern f32 g_chompGrabRadius; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
 
 #endif

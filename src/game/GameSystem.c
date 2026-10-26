@@ -12,8 +12,7 @@ typedef struct { u32 a, b; } RawButtonPair;
 u32 g_padResetMasks[6] = {PAD_CHAN0_BIT, PAD_CHAN1_BIT, PAD_CHAN2_BIT, PAD_CHAN3_BIT, 0, 0};
 
 /* The controllers connected this frame (PADStatus.err is PAD_ERR_NONE or
- * PAD_ERR_TRANSFER), as a bitmask and a count. Defined last-first: MWCC
- * emits small data in reverse order. */
+ * PAD_ERR_TRANSFER), as a bitmask and a count. */
 u32 g_connectedPadCount;
 u32 g_connectedPadMask;
 
@@ -29,15 +28,7 @@ u32 g_connectedPadMask;
  * stick deltas, and runs a button-repeat state machine gated by
  * `repeatEnabled`/`repeatMask`/`repeatDelay`/`repeatInterval`.
  * `PAD_SYNTH_SUBSTICK_LEFT`/`RIGHT` (game/GameSystem.h) follow the same
- * UP/DOWN/LEFT/RIGHT bit ordering as the sibling STICK_* constants. Retail
- * computes `held` as an in-place update of the register `dirBits` already
- * accumulated the synth bits into (`or r6,r6,r5` reusing r6), so
- * `dirBits |= status->button; held = dirBits;` reproduces it. The remaining
- * 3 diffs are a load/store-scheduling difference on the trailing
- * rawButton/rawSubstickX raw-word copies (retail groups both loads before
- * both stores); reordering the 2 source statements and grouping them into
- * explicit temps made it worse (4-6 diffs), and a ~24000-iteration permuter
- * run never improved on the base score.
+ * UP/DOWN/LEFT/RIGHT bit ordering as the sibling STICK_* constants.
  */
 void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
     u32 held;
@@ -180,7 +171,7 @@ void InitPadSystem(int unused) {
  * PadSlotTable's 4 slots selected by bitmask `slotMask` (bit N ->
  * PadSlotTable[N]), all with the same repeatMask/repeatDelay/
  * repeatInterval, and resets that slot's own repeatFlags/repeatActive
- * countdown state to 0. Every confirmed call site passes slotMask=1
+ * countdown state to 0. Every caller passes slotMask=1
  * (slot 0 only) with a variety of repeatMask/delay/interval values.
  */
 void ConfigurePadRepeatState(s32 slotMask, s32 repeatMask, s32 repeatDelay, s32 repeatInterval) {

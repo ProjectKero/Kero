@@ -5,8 +5,6 @@
 #include "game/DrawQuad.h"
 #include "game/EndingState.h"
 
-/* Real 1-arg signature (s32 elapsedFrames) - was void(void), a stale
- * placeholder (dropped a real argument). */
 void UpdateEndingState(s32 elapsedFrames);
 
 /* Steps the sequence `frames` frames of 1/30 s each. */

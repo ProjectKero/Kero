@@ -7,10 +7,9 @@
 
 s32 ProbeNodeGroundHeight(GroundProbe *probe);
 
-/* Probes the surfaces above and below `probe->pos`; returns a bit mask of
- * which were found (1 = floor, 2 = ceiling) and fills the matching fields.
- * (Retail's call sites also load a couple of leftover registers before the
- * call - they are copies of `pos` into the probe, not arguments.) */
+/* Probes for the first surface under or over `probe->pos`; returns a bit
+ * mask of what was found (1 = floor, 2 = ceiling) and fills the matching
+ * field. */
 s32 FindFirstGroundHit(GroundProbe *probe);
 
 s32 FindSurfacesAboveAndBelow(GroundProbe *probe);

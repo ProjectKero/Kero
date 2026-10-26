@@ -272,10 +272,7 @@ void InitScrollAnimation(Actor *node, f32 speedU, f32 speedV) {
  * already at the smallest u and v of the last step, keeps those new
  * smallest values in the state and flushes the pairs from the data cache.
  * It repeats that once per primitive the shape has, always on the first
- * one (retail never steps on to the next).
- *
- * NonMatching: register numbering of the primitive count, the primitive
- * and the two shifts.
+ * one (it never steps on to the next).
  */
 void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     s16 baseVHalf;
@@ -415,8 +412,7 @@ void UpdateTreeScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
         state->u.scroll.minU = 0x7FFF;
         shiftU = ((s32) stepU - baseU);
         shiftV = ((s32) stepV - baseV);
-        /* Not computation: this empty test of dt is the statement shape that gives
-         * MWCC retail's register allocation for this function. */
+        /* Artificial: dead test, kept for register allocation. */
         if (dt && dt) {
         }
 
@@ -530,17 +526,6 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
  * `link->u.conveyorBelt.scrollU` plus the v one times `link->u.conveyorBelt.scrollV`. In the first
  * triangle, when corners 1 and 2 share a texture coordinate, corner 1 takes
  * the edge from 2 to 3 in place of its edge to 2.
- *
- * Corner 0's x and z are read once into x0/z0, the second triangle's
- * weights are worked out w1 first, the uv indices are read in field order and
- * the scalar declarations follow the order the oracle's register search
- * gives: each brings the registers closer to retail's.
- *
- * Vertex 2's pointer is formed between the uv1 and uv2 lookups and z0 is
- * declared above det: with those the first triangle spills pos->z and pos->x
- * (all 32 FPRs are live there) to retail's stack slots.
- *
- * NonMatching: register numbering only.
  */
 s32 GetConveyorBeltVelocity(Actor *node, AnimationNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
     Actor *model = g_actorTable[node->renderSlot - 1 + link->u.conveyorBelt.slotOffset];
@@ -706,10 +691,7 @@ static inline u32 AnimationTick(AnimationNodeState *state) {
     return (s32) (ANIMATION_TICKS_PER_SECOND * state->time);
 }
 
-/* Artificial: an identity. Kinds 5 and 6 read the frame time through it, so
- * their `dt` is an inline's value rather than a named local: numbered after
- * fabsf's operand, it is coloured before it and takes f2 as in retail
- * (otherwise fabsf's operand, live back to the case's start, takes f2). */
+/* Artificial: identity, kept for register allocation. */
 static inline f32 PassF32(f32 x) {
     return x;
 }
@@ -735,15 +717,6 @@ static inline f32 PassF32(f32 x) {
  * starts the next entry of a sequence; 30 turns a texture matrix. Kinds
  * 1, 15-18, 20, 21, 23, 26, 27 and 29 are stepped by their own updaters,
  * and any other kind does nothing.
- *
- * Kinds 5 and 6 read the frame time through PassF32 (see there). The jump
- * table is this unit's own .data.
- * Kind 0's rotation clamp: AnimationTick returns u32, so `tick` is copy
- * propagated into its return temporary, and MWCC coalesces a copy only
- * between two temporaries (or into a machine register): the clamp's result
- * temporary then shares the tick's r30 (retail's `mr r30, r0; mr r5, r30`)
- * instead of being merged into r5. With an s32 return the cast keeps the
- * named `tick`, and the result lands in r5.
  */
 s32 UpdateAnimationNode(Scene *scene, Actor *node) {
     AnimationNodeState *state = (AnimationNodeState *) node->extraData;

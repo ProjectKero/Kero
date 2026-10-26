@@ -5,10 +5,8 @@
 #include "game/DrawQuad.h"
 #include "game/VsArenaSlotGrid.h"
 
-/* g_vsArenaRects is one flat table that retail indexes with offsets
- * (g_vsArenaRects[cursor + 8], [id + 0x1B]: the offset is added to the index
- * before scaling, so these are not separate arrays or struct members).
- * The regions: */
+/* g_vsArenaRects is one flat table, indexed with offsets
+ * (g_vsArenaRects[cursor + 8], [id + 0x1B]). The regions: */
 enum VsArenaRect {
     VS_RECT_BACKGROUND = 0,      /* the screens' background tile */
     VS_RECT_BADGE = 1,           /* drawn on every VS screen */

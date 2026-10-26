@@ -41,8 +41,7 @@ BOOL FreeTaskFromPool(void *task) {
  *
  * Returns the texture-cache handle of the task manager's texture slot
  * `slot`, loading the texture (unbound) first if needed. Returns -1 if the
- * manager isn't allocated yet or the slot is empty. Retail re-reads the
- * slot after the load instead of reusing `texture`.
+ * manager isn't allocated yet or the slot is empty.
  */
 s32 GetTaskManagerSlotId(s32 slot) {
     TaskManager *manager = g_taskManager;

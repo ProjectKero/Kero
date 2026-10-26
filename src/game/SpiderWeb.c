@@ -69,14 +69,11 @@ void InitSpiderweb(Actor *actor, f32 radius, f32 launchPower) {
  * clamped to a -1.309 floor), computes a projectile speed
  * (`CalcProjectileSpeed`) from the angle and a second,
  * always-computed shot.power-scaled variant, takes the
- * larger of the two (retail computes the angle-based one twice, reproduced
- * literally), forwards it and the angle to `ResetWalkerForLaunch`, clears the
+ * larger of the two (the angle-based one is computed twice), forwards it
+ * and the angle to `ResetWalkerForLaunch`, clears the
  * attached-actor field, plays SFX 0x107, and dispatches event 4 or 5
  * depending on `sub->0x2c`'s own near/far flags (gated on `actor->flags` bit
  * 0x800000) before clearing those flags.
- *
- * `scaled` is built in place (`*=`) and `angle` is declared before the
- * speeds: both pick retail's float registers.
  */
 s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
     f32 remaining;

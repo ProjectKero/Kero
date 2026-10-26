@@ -11,13 +11,11 @@
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 
 /* The pieces of the aim phase that stroke play's SetupStrokePlayAimTurnState
- * and attract mode's SetupAimTurnState both repeat. Retail inlines each of
- * them at several sites, re-reading the active player's record every time. */
+ * and attract mode's SetupAimTurnState both repeat. */
 
 /* Shows or hides the active player's aim reticle (its marker part) and
  * restarts the aim animation, by whether the throw target is locked
- * (`flags` bit 0). Retail inlines this at four sites, each re-reading the
- * active player's record. */
+ * (`flags` bit 0). */
 static inline void RefreshAimReticle(LevelData *level) {
     PlayerState *rec = &level->playerStates[level->activePlayer];
     Actor *frog = rec->frog;

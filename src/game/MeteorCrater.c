@@ -73,10 +73,8 @@ Actor *InitMeteorCrater(Actor *actor, Actor *target, f32 value) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Sibling of GetMeteorCraterMeteor above
- * (retail-contiguous, immediately following it): stores 2 values into
- * the actor's own extra-data buffer at once - a s16 at +0x34 and a f32
- * at +0x38.
+ * Stores 2 values into the actor's own extra-data buffer at once - a s16
+ * at +0x34 and a f32 at +0x38.
  */
 void SetMeteorCraterLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
     MeteorCraterExtraData *extraData = actor->extraData;
@@ -90,8 +88,7 @@ void SetMeteorCraterLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
  * @note Match: 100%
  *
  * Reads a s32 from the actor's own extra-data buffer at +0x28.
- * Confirmed caller is OpGetMeteorCraterMeteor
- * (KeroNatives_8002D488), reached only through
+ * Called by OpGetMeteorCraterMeteor, reached only through
  * g_keroNatives.
  */
 s32 GetMeteorCraterMeteor(Actor *actor) {
@@ -99,21 +96,13 @@ s32 GetMeteorCraterMeteor(Actor *actor) {
     return (s32) extraData->meteor;
 }
 
-/* .sdata2 float constant, value 9.0f. */
-
 /**
  * @note Address: 0x800785E4
  * @note Size: 0x28
  * @note Match: 100%
  *
- * `ctx` is a real `Actor *`: its sole caller (game/
- * KeroNatives_8002D488.c's `OpClassifySlotHeight`,
- * 0x8002D7E8) passes the exact same VM-stack `stack[-1]` value its
- * immediately-adjacent sibling `OpGetMeteorCraterMeteor` (identical
- * shape) passes to `GetMeteorCraterMeteor` below - an
- * independently-confirmed `Actor *` consumer. Reaches into the actor's own
- * extra-data buffer and returns 1 if its float field at +0x2C is <= 9.0f,
- * else 2.
+ * Returns 1 if the Meteor Crater `ctx`'s `radius` is at most 1.5f, else 2.
+ * Called by OpClassifySlotHeight.
  */
 s32 ClassifySlotHeight(Actor *ctx) {
     MeteorCraterExtraData *extraData = ctx->extraData;
@@ -146,12 +135,6 @@ static inline void StartMeteorCraterStep(Actor *actor, s32 event, MeteorCraterEx
  * State 2 shows the marker again with event 5 and then, once that event is
  * over, launches the held player (at `launchAngle` degrees when that is not
  * -1) by ResetWalkerForLaunch and goes to 3; 3 runs event 6 and 4 resets.
- *
- * State 2's sweep pointer is declared first in its case, ahead of `held`;
- * declared in the angled-launch block, it numbers below `held` and takes
- * `actor`'s r30, so the prologue lacks retail's r28 store and every later
- * branch moves by 4. State 0's range test is DistSqXZ, whose in-place
- * steps give retail's registers.
  */
 void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;
@@ -350,10 +333,6 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
  * linked node's scale (unkC8); the texture scroll matrix is reset and its scroll
  * advanced, the bound texture flips every fourth tick, and the actor is
  * shaken about its home by a random amount of its scale on each axis.
- *
- * The flip counter is held in a local so the &1 mask reuses the live
- * register, and the pulse ratio gets its own statement, as retail's
- * register order requires.
  */
 void TickExplosion(Scene *scene, Actor *actor) {
     ExplosionExtraData *extra = actor->extraData;

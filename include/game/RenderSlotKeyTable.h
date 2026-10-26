@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 #include "game/AnimSkeleton.h"
 
-/* Three raw words copied as one unit (retail loads and stores them in
- * pairs, which per-field copies don't reproduce). */
+/* Three raw words copied as one unit. */
 typedef struct RawWords3 {
     u32 w[3];
 } RawWords3;

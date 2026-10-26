@@ -28,12 +28,10 @@
  * @note Size: 0x58
  * @note Match: 100%
  *
- * Calls InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_TARGET), sets 2
- * fields on ctx's own extra-data buffer (`+0x24` = 4, `+0x27` = 0),
- * then calls ProjectActorDecal with the global actor pool's own
- * `+0x1C` context, `ctx`, the extra-data pointer, and `ctx`'s own scale
- * X field. Sole caller (fn_8002DCD0, itself unnamed) not investigated -
- * real purpose/event meaning not confirmed, hence the Maybe prefix.
+ * Makes `ctx` an ACTOR_CODE_TARGET actor (InitCtxSubtypeAndAllocExtraData),
+ * sets its extra data's `state` to 4 and `table` to 0, then projects its
+ * decal onto the scene's octree at `ctx`'s X scale (ProjectActorDecal).
+ * Sole caller: the script native OpInitTarget.
  */
 void InitTarget(Actor *ctx) {
         TargetExtraData *extraData;
@@ -49,9 +47,8 @@ void InitTarget(Actor *ctx) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Stores a byte into the actor's own extra-data buffer at +0x27.
- * Confirmed caller is OpSetTargetTable (ForwardTwoValues33),
- * reached only through g_keroNatives.
+ * Sets the target's `table` byte. Called by the script native
+ * OpSetTargetTable.
  */
 void SetTargetTable(Actor *actor, s32 value) {
         TargetExtraData *extraData = actor->extraData;
@@ -117,7 +114,6 @@ void ResetTargetZoneSets(void) {
     memset(g_targetBoxes, 0, 0x28);
 }
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 Actor *g_currentActor;
 void *g_currentActorExtra;
 
@@ -167,7 +163,7 @@ TargetRingSets g_targetRings;
 TargetBoxes g_targetBoxes[1];
 
 /* Whether `player` is inside the `sizeX` by `sizeZ` box centred on `actor`
- * (retail takes the box's near z edge from the x position). */
+ * (the box's near z edge is taken from the x position). */
 static inline s32 IsInTargetBox(Actor *actor, Actor *player, f32 sizeX, f32 sizeZ) {
     f32 hx = sizeX / 2.0f;
     f32 hz = sizeZ / 2.0f;

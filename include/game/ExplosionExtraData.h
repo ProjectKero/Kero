@@ -28,7 +28,7 @@ typedef struct ExplosionExtraData {
     u8 pad25;
     u8 scrollTicks;        /* 0x26 */
     u8 unused27;           /* 0x27: write-only: TickExplosion clears it every frame and nothing
-                            * in retail sets or reads it */
+                            * else sets or reads it */
     f32 alpha;             /* 0x28: 0 to 1, read by PreDrawExplosion */
     struct Actor *owner;   /* 0x2C */
     u8 pad30[4];

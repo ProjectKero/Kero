@@ -235,7 +235,7 @@ void DrawShapePrimitive(Actor *node, void *item) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Real no-op stub, not an unclaimed function.
+ * No-op stub.
  */
 void DrawShapePrimitiveFlagged(Actor *node, void *item) {
 }
@@ -251,10 +251,6 @@ void DrawShapePrimitiveFlagged(Actor *node, void *item) {
  * vertices) rather than from the primitive; the texture coordinates and
  * index streams are still read from the primitive. Texture coordinates are
  * always drawn from separate arrays here, since `vertices` holds none.
- *
- * NonMatching: register numbering only (the texture-coordinate loop's
- * uv registers). Keeping the stride and the uv loop counter in the `vtx`
- * struct brings the residual from 13 to 11 raw diffs.
  */
 void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;
@@ -268,7 +264,7 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
     s32 quadCount;
 
     BindTexture(prim->textureId);
-    /* Retail passes the vertices as a third argument, which no hook reads. */
+    /* The vertices go to the hook as a third argument, which no hook reads. */
     hook = (ShapePrimitiveVerticesDrawHook) node->callback;
     if (hook == NULL || hook(node, item, vertices)) {
         vtx.stride = 0x14;
@@ -344,8 +340,7 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Real no-op stub. Confirmed caller is game/RenderSlotItems.c, which
- * calls this (with 3 arguments, all discarded) when a record's flags
+ * No-op stub. game/RenderSlotItems.c calls this (with 3 arguments, all discarded) when a record's flags
  * bit 3 is set, instead of the sibling DrawShapePrimitiveWithVertices handler used
  * otherwise.
  */

@@ -17,10 +17,6 @@
 #include "dolphin/gx/GXEnum.h"
 #include "game/VertexFormats.h"
 
-/* Same 0x18 record shape as FloatUvRect: 4 f32 screen-space corners +
- * 8 trailing bytes that DrawFloatUvRectQuad reads as s16 UV halfwords
- * (as f32s their initializer values would be implausible). */
-
 /* One particle effect preset: its tick, the configure hook run on the new
  * task, and the task's userData. */
 typedef struct ParticleTaskKind {
@@ -29,17 +25,10 @@ typedef struct ParticleTaskKind {
     s32 userData;
 } ParticleTaskKind;
 
-/* FloatUvRect[5]: real ARRAY SHAPE recovered via
- * a fresh full-.text accessor search at the CALLER, DrawPlayerMarkerBillboard (two sites,
- * 0x80088198+0x11C and +0x134): `mulli r4,r0,0x18` (24-byte stride,
- * confirmed - not guessed) computes `base + index*0x18` before calling the
- * landed DrawFloatUvRectQuad(record, depth); 0x78/0x18 = 5 records
- * exactly. The first 16 bytes of each record read as 4 consistent f32
- * screen-space corners (records 1-4 share IDENTICAL values, only record 0
- * differs); the trailing 8 bytes are the 4 s16 texture-UV corners
- * DrawFloatUvRectQuad feeds GXTexCoord2s16 (they read as implausible
- * denormal floats as f32 - consistent with s16 halfwords, values 0x1800-0x4000.
- * Same 0x18 shape as the caller's own extern (game/DrawPlayerMarkerBillboard.c). */
+/* The quads DrawPlayerMarkerBillboard draws through DrawFloatUvRectQuad:
+ * record 0 always, then record `playerIndex + 1`. Each is four f32
+ * screen-space corners (records 1-4 share theirs) and four s16 texture-UV
+ * corners. */
 FloatUvRect g_playerMarkerUvRects[5] = {
     { -0.5f, 1.0f, 0.5f, 0.0f, { 0x2200, 0x0000, 0x3200, 0x4000 } },
     { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3200, 0x0000, 0x3800, 0x1800 } },
@@ -88,26 +77,19 @@ ParticleTask *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos
  * @note Size: 0x168
  * @note Match: 100%
  *
- * Called from LevelStateUpdate.c's own per-other-player visibility loop
- * as `DrawPlayerMarkerBillboard(ctx, player->field0x24, j)` - once per OTHER
- * active/visible player whose actor object has its own +0x10 bit 0x40
- * set.
+ * Called from LevelStateUpdate's per-other-player visibility loop once
+ * per other active/visible player whose actor has +0x10 bit 0x40 set.
  *
  * Builds a channel matrix (`GetChannelMtx(1, mtx)`/`TransposeMtx44InPlace(mtx)`):
  * row 3 (mtx[3][0..2]) is set to `0.0f` before `TransposeMtx44InPlace`,
- * then OVERWRITTEN with `actorObj`'s own +0x38/+0x3C/+0x40 float triple
- * (a Vec3, almost certainly that player's position) afterward - i.e.
- * the matrix's translation row ends up holding the target player's
- * real position. Binds a text-cache texture from `ctx+0x4CC`, sets up
- * a fixed additive-blend 1-stage TEV state, then calls the landed
- * `DrawFloatUvRectQuad` twice against `g_playerMarkerUvRects`'s own
- * 5-entry, 0x18-stride record array - once at index 0 unconditionally,
- * once at index `playerIndex+1` (this function's own 3rd arg) - both
- * times passing the same `0.0f` value as the 2nd (f32)
- * argument. Reading this as "draw an other-player indicator/marker
- * quad positioned at that player, using a per-player-slot styling
- * record" is the leading guess, not confirmed, so the fn_ name is
- * kept.
+ * then overwritten with the actor's +0x38/+0x3C/+0x40 float triple
+ * (almost certainly that player's position), so the matrix's translation
+ * row holds the target player's position. Binds a text-cache texture
+ * from `ctx+0x4CC`, sets up a fixed additive-blend 1-stage TEV state,
+ * then draws two quads (`DrawFloatUvRectQuad`) from the 5-entry
+ * `g_playerMarkerUvRects` - index 0, then index `playerIndex+1` - both at
+ * depth `0.0f`. Probably an other-player marker positioned at that
+ * player, styled per player slot.
  */
 void DrawPlayerMarkerBillboard(LevelData *level, Actor *actor, s32 playerIndex) {
     AlignedMtx44 mtx;

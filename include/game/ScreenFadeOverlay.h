@@ -26,35 +26,28 @@ typedef enum ScreenFadeOverlayEasing {
 } ScreenFadeOverlayEasing;
 
 /**
- * Shared full-viewport screen-fade overlay (real backing storage:
- * game/DolphinRuntimeState.c, .bss, 0xA0 = 160 bytes; was an opaque
- * `u8 g_screenFadeOverlay[0xA0]` byte array, and briefly `g_colorFadeWidget`
- * before that). Used both for its visual role (a fullscreen fade-to/from-
- * color quad, see DrawScreenFadeOverlay) and, project-wide, as a
+ * Shared full-viewport screen-fade overlay (g_screenFadeOverlay, defined in
+ * game/DolphinRuntimeState.c, 0xA0 bytes). Used both for its visual role (a
+ * fullscreen fade-to/from-color quad, see DrawScreenFadeOverlay) and as a
  * generic non-visual elapsed/duration completion timer ("GrowState" - see
- * AdvanceGrowState) for unrelated progress gates (e.g. a load-bar
- * fill in GameBoot). The mechanism is SetScreenFadeOverlayThresholds ->
+ * AdvanceGrowState) for unrelated progress gates (e.g. in GameBoot). The mechanism is SetScreenFadeOverlayThresholds ->
  * DrawScreenFadeOverlay -> LerpScreenFadeOverlay.
  *
- * Fields, from every file that reads/writes a `g_screenFadeOverlay` byte
- * offset (no other offset is accessed anywhere in the project):
+ * Fields:
  *  - kind: mode/active-kind byte, real values in ScreenFadeOverlayKind above.
  *    Set by SetScreenFadeOverlayThresholds's own `kind` parameter (stored as
  *    `(s8) kind`); checked via `!= 0` (active) / `== 1` (specific mode) by
  *    nearly every consumer; cleared to 0 by several *StateInit-style reset
- *    functions and by 2 dispatch-table opcode handlers
- *    (KeroNatives_80029FFC).
+ *    functions and by 2 script natives.
  *  - easingType: a ScreenFadeOverlayEasing curve applied to elapsed/duration
- *    in DrawScreenFadeOverlay; set by SetScreenFadeOverlayEasingType
- *    (SetScreenFadeOverlayEasingType), reset to 0 by
+ *    in DrawScreenFadeOverlay; set by SetScreenFadeOverlayEasingType, reset to 0 by
  *    SetScreenFadeOverlayThresholds.
  *  - unk2: always written as the literal 2 by SetScreenFadeOverlayThresholds;
- *    no confirmed read site found anywhere in the project - real purpose
- *    unconfirmed, kept as a plain byte rather than a guessed name/role.
+ *    never read.
  *  - flags: bit 0 is a "started"/"in-use" flag, OR'd in by nearly every
  *    caller right after setup; reset to 0 by SetScreenFadeOverlayThresholds.
  *  - elapsed/duration: feed `t = elapsed/duration` in DrawScreenFadeOverlay.
- *    elapsed always starts at the confirmed-0.0 global kScreenFadeOverlayZero
+ *    elapsed always starts at kScreenFadeOverlayZero (0.0)
  *    (SetScreenFadeOverlayThresholds's own store); duration is the caller-
  *    supplied fade length. These are also the exact fields AdvanceScreenFadeOverlay
  *    (AdvanceGrowState) grows/clamps every frame while kind is 1 or 2.
@@ -64,21 +57,12 @@ typedef enum ScreenFadeOverlayEasing {
  *    full-viewport quad; computed/clamped by SetScreenFadeOverlayThresholds
  *    from its own `f` parameter (clamped up to a small epsilon if <= 0).
  *
- * pad0C/pad30/pad94 are genuinely unconfirmed byte ranges - no consuming
- * file anywhere in the project accesses any offset inside them - kept as
- * plain byte padding rather than invented fields/names, per the
- * standing rule: don't guess a
- * name/type for bytes with no confirmed access site.
+ * Nothing reads or writes pad0C/pad30/pad94.
  */
 typedef struct ScreenFadeOverlay {
-    u8 kind;                            /* +0x00 - stored as `(s8) kind` by SetScreenFadeOverlayThresholds
-                                          * (a raw single-byte store, sign-irrelevant), but every READ site
-                                          * project-wide compares it as UNSIGNED (`cmplwi`, confirmed via
-                                          * objdiff-cli - an `s8` field here made MWCC emit a signed `cmpwi`
-                                          * instead, a real regression caught during this struct conversion) -
-                                          * kept `u8` to match every real comparison site. */
+    u8 kind;                            /* +0x00 - a ScreenFadeOverlayKind */
     u8 easingType;                      /* +0x01 */
-    u8 unk2;                            /* +0x02 - always written as 2; no confirmed read site */
+    u8 unk2;                            /* +0x02 - always written as 2; never read */
     u8 flags;                           /* +0x03 - bit 0 = started/in-use */
     f32 elapsed;                        /* +0x04 */
     f32 duration;                       /* +0x08 */

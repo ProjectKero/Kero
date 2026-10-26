@@ -17,10 +17,8 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale);
 
 s32 FindNearestShapePoint(Actor *actor, Vec *pos);
 
-/* Not yet landed - still a fully unclaimed asm blob. Subtype hit
- * handler, real call shape confirmed at game/DispatchActorHit.c's own
- * dispatch: `HitTrampoline(target, mover, moverPos)`, same triple every
- * other subtype handler in that dispatcher takes. */
+/* The trampoline's hit handler, called from DispatchActorHit like every
+ * other subtype handler. */
 s32 HitTrampoline(Actor *target, Actor *mover, Vec *moverPos);
 
 void TickTrampoline(Scene *scene, Actor *actor);

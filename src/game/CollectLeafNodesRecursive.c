@@ -11,8 +11,7 @@
  *
  * Links every leaf at or below `node` onto `*listHead` and returns the OR of
  * their masks. A leaf `node` returns its full mask; below that only the low
- * word is accumulated. MWCC inlines the recursion one level, so retail's body
- * checks all 64 grandchildren directly.
+ * word is accumulated.
  */
 u64 CollectLeafNodesRecursive(OctreeNode *node, OctreeNode **listHead) {
     u32 mask;

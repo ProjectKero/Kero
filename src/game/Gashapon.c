@@ -47,16 +47,7 @@
 #include "game/MTRandom.h"
 #include "game/ActorShape.h"
 
-/* Real 2-arg still-unclaimed sibling, address-contiguous right after this
- * function (0x80071E98, size 0x7F8) - forwards `state`/this function's own
- * `arg` unchanged. Very likely the Gashapon screen's own substate machine
- * (drives the +0x10 result-code field this function's own 2 switches
- * dispatch on below). */
-
 GashaponState *g_gashaponState;
-
-/* Both still-unclaimed 1-arg siblings, called only with `state` from the
- * 2 switches below. */
 
 TexturedRect g_gashaponPanelRects[6] = {
     { 0, 0, 248, 184, 8192, 0, 16128, 5888 },
@@ -234,37 +225,25 @@ u8 PickGashaponPrize(SaveSlotData *save) {
     return PickPlainGashaponPrize();
 }
 
-/* Real 2-arg signature confirmed via ExitGashaponState's own
- * call site (called with (0, 0)); not yet independently landed. */
-
 /**
  * @note Address: 0x80072D7C
  * @note Size: 0x2F4
  * @note Match: 100%
  *
- * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
- * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte
- * heap blob (`Z_Malloc`, zeroed via `memset`, stored to `g_gashaponState`
- * - see ExitGashaponState's own extern comment for the shared
- * global), then runs the SAME generic per-level-entry setup sequence every
- * other Init*State function in this cluster uses (`ResetScene`,
+ * GAME_STATE_GASHAPON (8)'s `init` handler - see game/GameStates.c's
+ * dispatch table. Allocates the Gashapon state's 0x788C-byte heap block
+ * (`Z_Malloc`, zeroed, stored to `g_gashaponState`), then runs the same
+ * per-level-entry setup as the other Init*State functions (`ResetScene`,
  * `ResetFontAtlases`, `SetDvdReadMode(1)` - see InitVsArenaState/
- * InitVsSetupState's own top comments for the establishe
- * pattern), then `LoadStateScene(g_scene, &g_stateAssetTable[3], 0, 0)` -
- * the SAME shared "populate scene from template list" helper game/
- * PicwickState.c ([2]) and ShopState ([2]) call with their own
- * index into `g_stateAssetTable` (real name `g_stateAssetTable`) - Gashapon's
- * own real index here is 3 (`+0xC` == `[3]`).
+ * InitVsSetupState), then `LoadStateScene(g_scene, &g_stateAssetTable[3],
+ * 0, 0)` - the same "populate scene from template list" helper
+ * game/PicwickState.c and ShopState call with their own index.
  *
- * `state->0x14` ("child", same field/name ExitGashaponState's own
- * top comment already documents) is set from `SpawnSceneModel(g_scene,
- * &g_gashpongMsfPath, &kGashaponStateRodata[0x2C])`'s return; when non-NULL, a real
- * child-init block runs: clears bits 0x68000040 of `child->0x10`, writes
- * 6 real float fields (+0x38/+0x40/+0x44/+0x4C/+0x5C/+0x64 - from a fixed
- * set of .sdata2 constants, `-0.25f` reused for both +0x44 and
- * +0x64), and ORs 0xC0000000 into `*(s32*)(child->0x74)` (a further
- * nested pointer reached only through `child`). Field names beyond this usage
- * are unknown; kept as raw offset casts.
+ * `state->0x14` ("child", see ExitGashaponState) is set from
+ * `SpawnSceneModel(g_scene, &g_gashpongMsfPath, &kGashaponStateRodata[0x2C])`;
+ * when non-NULL, clears bits 0x68000040 of its flags, places it at
+ * x -0.25, z 0.31 turned 10 degrees about Y, and ORs 0xC0000000 into
+ * the flags its extra data starts with.
  *
  * Lays out the state's catalog display in mode 3; ExitGashaponState
  * releases it.
@@ -278,46 +257,26 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * computed fade-progress byte (`(255.0f * (1.0f -
  * cacheSlot->0x14))`, stored to both +3 and +0xF) plus an OR-mask on the
  * slot's own +0x1C halfword and a byte write through its own +0x20
- * pointer field - all raw offsets.
+ * pointer field.
  *
- * Sets `state->0x10 = 1` (the Gashapon "purchase result" code this
- * cluster's own UpdateGashaponState later switches on - starts at
- * 1, i.e. no result yet) and `state->0x38` (the scrolling-background
- * pitch/offset accumulator UpdateGashaponState's own tiled-
- * background loop reads). ORs 0x18000040 into
- * `((s32*)g_actorTable[0x13])->0x10` - a 2nd, DIFFERENT render slot
- * (index 0x13/19) than the one just bound above.
+ * Sets `state->0x10 = 1` (the "purchase result" code UpdateGashaponState
+ * switches on - 1, no result yet) and `state->0x38` (the scrolling
+ * background's pitch accumulator). ORs 0x18000040 into the flags of
+ * g_actorTable[0x13], a different render slot from the one bound above.
  *
- * The remainder initializes the real "game context" pointer
- * (`*(void**)(g_scene + 0xC)`, the SAME base game/
- * SetGameContextByte0x2F0.c's own `OpSetCameraMode` writes
- * through - confirmed via that file's own extern comment): clears its
- * own +0x2F0 byte, calls the established 4-arg `SetVec3(dst, x, y,
- * z)` (SetVec3, TRUE 4-arg confirmed via 5+ other real
- * callers project-wide) with `x` reusing the SAME `0.0f` value
- * just stored to `state->0x38` (a genuine single-value C-level reuse,
- * not a register-allocation artifact - confirmed via disasm: the value
- * is never reloaded from `0.0f` between the 2 uses), then writes
- * 9 more float fields (+0xC/+0x10/+0x14/+0x18/+0x1C/+0x20/+0x24/+0x28/
- * +0x2C, alternating between 2 fixed constants) plus a 10th at +0x164
- * and a final `UpdateSceneViewProjection(gameContext)` call.
+ * The remainder initializes the scene's active view (the one
+ * `OpSetCameraMode` writes): clears its status byte, sets the camera eye
+ * with SetVec3 (x is the same 0.0f stored to `state->0x38`) and the field
+ * of view, calls UpdateSceneViewProjection, then resets the camera basis
+ * to identity.
  *
  * Finishes with `SetSyncDvdRead()`, a fade from opaque to transparent
  * black on g_screenFadeOverlay (colors from `kGashaponStateRodata`, see
- * GashaponStateRodata),
- * clears `g_fadeState[0]`, and finally
- * `SetAmbientSoundChannel(0, 5)` (ExitGashaponState's
- * own already-confirmed 2-arg signature).
- *
- * Remaining gap: MWCC re-materializes `&kGashaponStateRodata` with a fresh
- * lis/addi at the first SpawnSceneModel call instead of keeping `tbl` live in
- * one saved register for the whole body as retail does, and the
- * message-tex-cache lookup uses indexed instead of immediate-offset
- * addressing (the same open gap as DrawHolePreviewModeSelector's
- * "entry+8").
+ * GashaponStateRodata), clears `g_fadeState[0]`, and finally
+ * `SetAmbientSoundChannel(0, 5)`.
  */
 void InitGashaponState(void) {
-    Vec zero = {0.0f, 0.0f, 0.0f}; /* unused; its constant still leads this file's .rodata */
+    Vec zero = {0.0f, 0.0f, 0.0f}; /* unused */
     Scene *scene = g_scene;
     GashaponState *state;
     Actor *child;
@@ -389,9 +348,6 @@ void InitGashaponState(void) {
     view->fovY = 0.9599311f;
     UpdateSceneViewProjection(view);
     {
-        /* Retail caches BOTH of these constants in 1 register each,
-         * reused 3x (v088) / 6x (v034) - confirmed via disasm (only 2
-         * real lfs instructions cover all 9 stores below). */
         f32 v088 = 1.0f;
         f32 v034 = 0.0f;
 
@@ -463,12 +419,6 @@ static inline void BindBlendedShapeQuads(ShapeRecord *shape) {
  * picture (g_gashaponPrizeRects entry for the prize in byte +0x12), then, through a
  * channel matrix carrying the same scale and position, the prize name and
  * its description. The channel matrix goes back to a unit scale at the end.
- *
- * Its three rect arrays are separate globals: a function that addresses
- * three or more .data objects makes MWCC reach them all through one base
- * register (the section start), which is retail's +0x0 then +0x50 form.
- *
- * NonMatching: the first block's g_actorTable and g_scene loads swap r4/r5.
  */
 void DrawGashaponPrizePopup(GashaponState *state) {
     AlignedMtx44 mtx;
@@ -597,12 +547,6 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
  * bounce it out and up to the prize popup, which then eases to its corner
  * until A is pressed. Every step also scrolls the background and advances the
  * machine animation, the scene and the screen fade by 1/30 s.
- *
- * NonMatching: only register numbers differ (retail swaps r30/r31
- * between the actor table base and capsuleShape, r28/r30 for `step`, and the
- * volatile registers of the prize pick). capsuleShape is declared at function
- * scope, which put `capsule` in r27 as retail. Tried without gain: every order of
- * the top declarations, other spellings of the pick and its table index.
  */
 void RunGashaponFrames(GashaponState *state, s32 frames) {
     f32 one = 1.0f;
@@ -829,48 +773,27 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * @note Size: 0x304
  * @note Match: 100%
  *
- * GAME_STATE_GASHAPON (8)'s real `update` handler - see game/GameStates.c's
- * own dispatch-table entry. First forwards (state, arg) to the still-
- * unclaimed RunGashaponFrames (very likely the screen's own substate machine,
- * see that extern's own comment), unconditionally. The remaining per-
- * frame DRAW only runs when g_frameUpdateSuspended is zero - same "hide/
- * suppress this frame's own draw" gate every other GAME_STATE_*'s own
- * `update` checks (see ShopStateUpdate's own comment).
+ * GAME_STATE_GASHAPON (8)'s `update` handler - see game/GameStates.c's
+ * dispatch table. First runs RunGashaponFrames, the screen's phase machine,
+ * unconditionally. The per-frame draw only runs when g_frameUpdateSuspended
+ * is zero - the same gate every other GAME_STATE_*'s `update` checks (see
+ * ShopStateUpdate).
  *
- * The draw itself: resets/binds text render state, paints a solid
- * fullscreen overlay quad, rebinds the active player's own render-slot
- * portrait texture (g_actorTable[4], the SAME slot/idiom game/
- * DrawHolePreviewModeSelector's own `EnableBlendingB`/`BindTexture`
- * pair uses) and a 10-row x 6-column scrolling tiled background (60
- * quads from a single source tile, g_gashaponRects[0x12], offset by a
- * running per-tile position derived from `state`'s own +0x38 float
- * field - the same field InitGashaponState's own conditional block
- * initializes, see that file's own comment).
+ * The draw itself: resets the render state, paints a gradient fullscreen
+ * quad, binds the texture of the render slot in g_actorTable[4] and draws a
+ * 10-row x 6-column scrolling tiled background (60 quads of
+ * g_gashaponRects[0x12], offset by `state->scroll`).
  *
- * Then 2 switches on `state`'s own +0x10 byte (a real, but still
- * unconfirmed beyond this usage, "purchase result" code - starts at 1
- * per InitGashaponState, later driven to other values by the still-
- * unclaimed RunGashaponFrames substate machine): the first (cases 3/5, empty
- * case 4) only forwards to DrawGashaponPanelAndCoins; the second draws a real "Need
- * more C's"/"inventory full" message box (`g_activeVsSetupStringTable`'s
- * own `needMoreCoinsMsg`/`inventoryFullMsg` fields - real per-field
- * names/content confirmed via include/game/LanguageStringTables.h,
- * strongly suggesting +0x10 == 3 is an insufficient-funds result and
- * ==4 is an inventory-full result) for case 3, and both that box AND a
- * DrawGashaponPrizePopup(state) call for case 4 (case 11 only calls DrawGashaponPrizePopup).
- * Finishes with the same shared "flush the screen-fade overlay/fade-state
- * struct, then finish the frame" tail every other GAME_STATE_*'s own `update` uses
- * verbatim (see ShopStateUpdate's own comment for the identical
- * sequence).
- *
- * `EnableBlendingB` takes no arguments and `DrawQuadOffsetXY` is the 4-arg
- * (rect, depth, dx, dy) shape. Retail issues
- * ResetRenderState/SetScreenRenderState/DrawFullscreenGradientQuad/
- * SetRenderOption before computing the texture handle, and duplicates the
- * `DrawGashaponPanelAndCoins(state)` call into case 5 and case 3 separately
- * rather than sharing a `case 5: case 3:` fallthrough. The render-slot lookup
- * uses `table[idx+1].a` array-indexed addressing so the constant folds into
- * the load's displacement.
+ * Then 2 switches on the phase byte (+0x10; 1 after InitGashaponState,
+ * advanced by RunGashaponFrames): the first draws DrawGashaponPanelAndCoins
+ * in every phase but 4; the second draws the "Need more C's"/"inventory
+ * full" message box (`g_activeVsSetupStringTable`'s
+ * `needMoreCoinsMsg`/`inventoryFullMsg`, suggesting 3 is an
+ * insufficient-funds result and 4 an inventory-full one) for case 3, both
+ * that box and DrawGashaponPrizePopup(state) for case 4, and only
+ * DrawGashaponPrizePopup for case 11. Finishes with the same "flush the
+ * screen-fade overlay/fade state, then finish the frame" tail as every
+ * other GAME_STATE_*'s `update` (see ShopStateUpdate).
  */
 void UpdateGashaponState(s32 elapsedFrames) {
     GashaponState *state = g_gashaponState;
@@ -917,8 +840,7 @@ void UpdateGashaponState(s32 elapsedFrames) {
             } while (row < 0xA);
         }
 
-        /* The panel is drawn in every phase but 4; phase 3 has its own copy of the
-         * call, which keeps the dispatch chain the shape retail has. */
+        /* The panel is drawn in every phase but 4. */
         resultCode = state->phase;
         switch (resultCode) {
         case 4:

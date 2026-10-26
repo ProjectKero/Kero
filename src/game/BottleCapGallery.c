@@ -46,15 +46,6 @@
 #include "game/DvdReadMode.h"
 #include "game/SceneCamera.h"
 
-/* The Bottle Cap gallery screen's own private 0x7C0-byte TexturedRect
- * layout table - see DrawBottleCapGalleryPanel's own comment (confirmed size,
- * confirmed private to these 2 files). */
-
-/* Pointer to the currently-selected-language Bottle Cap gallery table -
- * see DrawBottleCapGalleryPanel's own comment for the full identification. */
-
-/* DrawBottleCapGalleryPanel, the gallery's background/chrome draw pass */
-
 #include "game/ScaleMtx44Rows3.h"
 #include "game/ClearDepthSortedDrawList.h"
 #include "game/DrawDepthSortedDrawList.h"
@@ -63,28 +54,6 @@
 
 
 BottleCapGallery *g_bottleCapState;
-
-/* Values confirmed via direct retail .sdata2 byte reads; left as anonymous
- * pooled constants like every other undedicated float literal. */
-
-/* The Bottle Cap gallery screen's own private 0x7C0-byte (0x7C-entry)
- * TexturedRect layout table - confirmed size via symbols.txt, confirmed
- * private to this screen (no reference anywhere outside UpdateBottleCapGallery/
- * DrawBottleCapGalleryPanel). Indices used here are exact byte-offset/0x10 (all real
- * byte immediates in the disasm are multiples of sizeof(TexturedRect)). */
-
-/* Pointer to the currently-selected-language Bottle Cap gallery table
- * (one of g_bottleCapTableEnglish/Spanish/French/German/Italian, picked by
- * SetLanguageStringTables) - see game/sweep_data/sweep_data_8024B138.c's
- * own top comment for the full 50-entry identification writeup. Only
- * the first 2 fields (name/tagline) are read here. */
-
-/* See include/game/LanguageStringTables.h: `itemGalleryHeaderPrompt` ([12],
- * "Select/OK/Return") is read here. Same table ScorecardStateUpdate reads its
- * `modeDescription[2]` field from. */
-
-
-/* -5.0f threshold shared with UpdateBottleCapGallery */
 
 /* The gallery background and the unlock flash overlay. */
 TexturedRect g_bottleCapGalleryBackdropRects[2] = {
@@ -236,8 +205,6 @@ static f32 RsqrtNewtonRaphson3(register f32 x);
 
 
 
-/* Pooled .sdata2 float constants. */
-
 /* Puts the slot at (`x`, `y`) at its full 1.8 scale. */
 static inline void PlaceBottleCapSlot(BottleCapSlot *slot, f32 x, f32 y) {
     slot->x = x;
@@ -250,39 +217,22 @@ static inline void PlaceBottleCapSlot(BottleCapSlot *slot, f32 x, f32 y) {
  * @note Size: 0x294
  * @note Match: 100%
  *
- * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
- * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
- * g_bottleCapState, resets the scene/font atlases, and runs the
- * same SetDvdReadMode(1)/LoadStateScene/SetSyncDvdRead sequence game/
- * InitVsArenaState's own comment already documents (here with
- * `g_stateAssetTable+0x18`, a different sub-field of that shared config
- * table than VS Arena's own `+0xCC`).
+ * GAME_STATE_BOCAP (15)'s init handler - see game/GameStates.c's
+ * dispatch table. Allocates and zeroes the gallery state into
+ * g_bottleCapState, resets the scene and font atlases, and loads the
+ * gallery's scene (g_stateAssetTable[6]) synchronously, as InitVsArenaState
+ * does for its own entry.
  *
- * Builds the state's own 50-entry, 0xA0-byte-stride gallery slot array
- * (state+0x50 - the SAME real "0xA0-byte grid slot record" game/
- * DrawBottleCapGalleryPanel/game/UpdateBottleCapGallery.c's
- * own comments already document reading via `ctx+0x50+i*0xA0`, not yet
- * given real per-field names in either file - kept as raw offset casts
- * here too for consistency): for each of the 50 real Bottle Cap ids,
- * tests bit `id&7` of `g_currentSaveSlot`'s own `+(id>>3)+0x32` byte
- * (the CONFIRMED 50-bit unlock bitmask, see include/game/
- * SaveSlotState.h's own extensive writeup) and marks the slot's own
- * +5 byte + counts it in a running "how many unlocked" total (stored
- * to the state's own +0x1B byte after the loop) if set. Unconditionally
- * (whether unlocked or not) for every slot: copies a per-cap render-
- * model handle from `g_actorTable[199+i]` into the slot's own +0, sets
- * 3 fixed per-slot floats (+8/+0xC/+0x10), expands that render model's
- * own +0x44 Mtx33 into the slot's own +0x60 Mtx44 (Mtx33ToMtx44Alt),
- * and (if the render model handle is non-NULL) ORs 2 fixed bits into
- * its own +0x10 field.
+ * Builds the 50 gallery slots DrawBottleCapGalleryPanel and
+ * UpdateBottleCapGallery read: each slot whose cap is set in the save
+ * slot's bottleCaps bitmask is marked unlocked and counted into
+ * unlockedCount. Every slot, unlocked or not, gets its cap's model
+ * (`g_actorTable[199+i]`), a starting position and scale, and a copy of
+ * the model's rotation matrix; the model itself is hidden and disabled.
  *
- * Tail: ConfigurePadRepeatState(1, 0xF, 8, 4) (same shared sound-channel-setup
- * call other Init*State siblings use, different literal args),
- * ActivateSceneView(g_scene, 0) to get a real actor pointer, several
- * fixed-constant field writes on it (+0x2F0 clear, SetVec3 3-float
- * setup, +0x164, UpdateSceneViewProjection, then a literal 3x4 identity-ish matrix
- * written to +0xC..+0x2C), a fade from opaque to transparent black on
- * g_screenFadeOverlay (kBottleCapFadeInStart -> kBottleCapFadeInEnd), and
+ * Then sets up pad repeat (ConfigurePadRepeatState(1, 0xF, 8, 4)), places
+ * the gallery camera (view 0) looking straight down +Z, starts a one-second
+ * fade from opaque to transparent black on g_screenFadeOverlay, and
  * SetAmbientSoundChannel(0, 7).
  */
 void InitBottleCapState(void) {
@@ -361,8 +311,8 @@ void InitBottleCapState(void) {
  * @note Size: 0x48
  * @note Match: 100%
  *
- * GAME_STATE_BOCAP (15)'s real exit handler - see game/GameStates.c's
- * own dispatch table. Mutes the ambient sound channel, clears pad
+ * GAME_STATE_BOCAP (15)'s exit handler - see game/GameStates.c's
+ * dispatch table. Mutes the ambient sound channel, clears pad
  * slot 1's flags, resets the scene, then unconditionally frees
  * the state blob and clears the pointer.
  */
@@ -399,9 +349,6 @@ static inline void DrawUnlockedBottleCapIcons(BottleCapGallery *ctx) {
  *  4. the selected cap's name if the save slot has it, else its tagline;
  *  5. with `ctx->hideUi` set, the detail panel's nine-slice frame, its
  *     decorations and the header prompt.
- *
- * NonMatching: the texture lookups load the actor table and the scene in the
- * other order and give the shape pointer a different saved register.
  */
 void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     f32 easedAngle;
@@ -489,11 +436,10 @@ static inline void DrawBottleCapTexts(BottleCapGallery *ctx) {
  *
  * The Bottle Cap gallery screen's (game state 15, see BottleCapState)
  * top-level per-frame update+draw routine - called from UpdateBottleCapState
- * (BottleCapState_2) whenever frame updates aren't suspended. retail disasm
- * confirmed (build/GKREB2/asm/auto_01_8008AF9C_text.s):
+ * whenever frame updates aren't suspended:
  *
- *  1. Resets text-window/render state, then calls DrawBottleCapGalleryPanel (game/
- *     DrawBottleCapGalleryPanel) to draw the screen's background/chrome (backdrop,
+ *  1. Resets text-window/render state, then calls DrawBottleCapGalleryPanel
+ *     to draw the screen's background/chrome (backdrop,
  *     selection highlight, name/tagline label, optional detail panel).
  *  2. If `ctx->0x1E` (a byte-range value) is nonzero, flashes the whole
  *     screen with a translucent olive tint (`0x28780A00 | ctx->0x1E`)
@@ -508,9 +454,7 @@ static inline void DrawBottleCapTexts(BottleCapGallery *ctx) {
  *     and applies it to both the slot's own actor (if spawned, `slot->0`)
  *     and a fixed "spotlight" actor (`g_actorTable[0x13]`) via
  *     DrawShapeNode - reads as "tilt the hovered/nearby icons and a
- *     spotlight to face the camera". Real semantic meaning of
- *     ConcatMtx44/ScaleMtx44ByAxisVec/DrawShapeNode themselves is NOT independently
- *     confirmed; only their call shape here is.
+ *     spotlight to face the camera".
  *  4. Restores render state, then if `ctx->0x20` (a byte-range value) is
  *     nonzero, draws a cursor/selection-pulse highlight (3 quads tinted
  *     `0xFFFFFF | ctx->0x20` as alpha) around the message-channel-
@@ -524,11 +468,6 @@ static inline void DrawBottleCapTexts(BottleCapGallery *ctx) {
  *  6. Runs 2 independent one-shot widget-flush hooks
  *     (`DrawScreenFadeOverlay`/`DrawFadeState`) gated by their own flag bytes
  *     (`g_screenFadeOverlay`/`g_fadeState`), then finishes the frame.
- *
- * NonMatching: register numbering only. The 1.3.2 oracle's graph search
- * wants the text loop's table cursor (the compiler's copy of the helper's
- * `i`) numbered after `i` itself; the slot loops' scene pointer and the
- * actor table's address are numbered around it.
  */
 void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     ShapeRecord *shape;
@@ -665,11 +604,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
  * 3-iteration Newton-Raphson refined reciprocal square root - the same
  * classic Gekko paired-single idiom as Vec3NormalizeH's
  * NormalizeVec3 (y1 = y0 * 0.5*(3 - x*y0^2)), but chained 3 times instead
- * of once for extra precision. `register f32` locals let MWCC's own allocator
- * pick the physical f-regs, matching the asm-block idiom.
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). It takes the
- * ps_rsqrte estimate. */
+ * of once for extra precision, starting from the ps_rsqrte estimate. */
 static f32 RsqrtNewtonRaphson3(register f32 x) {
     register f32 y1, y0, coef;
     register const f32 *pNRCoef = kRsqrtNRCoeffs;

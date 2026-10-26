@@ -51,9 +51,8 @@
  *
  * The per-frame counterpart of DispatchActorHit: runs the tick handler of `actor`
  * by its subtype through a 67-slot jump table (most slots do nothing), passing
- * `tick` and `actor` on to it. Always returns 0. Case bodies are declared in
- * the order of their code addresses in retail; subtypes 0x1F, 0x25 and 0x42
- * share TickBonusBubble.
+ * `tick` and `actor` on to it. Always returns 0. Subtypes 0x1F, 0x25 and
+ * 0x42 share TickBonusBubble.
  */
 s32 DispatchActorTick(Scene *scene, Actor *actor) {
     switch (actor->subtype) {
@@ -207,16 +206,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
  *
  * Dispatches on `target->subtype` through a 67-slot jump table (most
  * slots return 0) and tail-calls the mapped handler with the same three
- * arguments, which pass through in r3-r5 without being touched. Two case
- * groups share a handler: 0x1F/0x42 call HitBonusBubble and 0x28/0x2C call
- * HitUfo.
- *
- * Case bodies are declared in the order of their code addresses in
- * retail, not in case-value order, to reproduce retail's layout.
- *
- * This file claims the .data range of its own jump table (0x80167EC0) and
- * DispatchActorTick's (0x80167FCC-0x801680D8), kept here to avoid a dtk link-order
- * cycle with game/sweep_data/sweep_data_80167448_2.c.
+ * arguments. Two case groups share a handler: 0x1F/0x42 call HitBonusBubble
+ * and 0x28/0x2C call HitUfo.
  */
 s32 DispatchActorHit(Actor *target, Actor *mover, Vec *moverPos) {
     switch (target->subtype) {

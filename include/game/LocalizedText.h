@@ -14,8 +14,7 @@
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 
-/* Two-string tables in .sdata (game/LocalizedText.c). Declared without a
- * size: retail code addresses them with lis/addi, not as small data. */
+/* Two-string tables (game/LocalizedText.c). */
 extern char *g_windPromptJp[];
 
 extern char *g_windPromptEn[];
@@ -50,7 +49,7 @@ extern char *g_wantChoiceJp[];
 extern s16 g_characterAimReactions[20][8];
 
 /* The characters' names, per language: each entry is that language's
- * 20-entry `char *` table (game/sweep_data/sweep_data_80167448_3.c). */
+ * 20-entry `char *` table. */
 extern void *g_characterNameTable[6];
 
 /* The three lines of the controller-removed message, per language. */
@@ -74,6 +73,8 @@ extern char *g_optionsHelpTextDe[4][2];
 
 extern char *g_optionsHelpTextIt[4][2];
 
+/* The language selector's preview sentence in each of the five EFIGS
+ * languages; the selector only reaches slots 0 and 1. */
 extern char *g_languagePreviewStrings[5];
 
 /* Per-language TextLinePair pointers (index = GetLanguage()) for the results screen prompt popup; the second table

@@ -11,13 +11,8 @@
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Writes 3 consecutive f32 fields (+0x54/+0x58/+0x5C, likely a Vec3)
- * into the actor's own extra-data buffer from a caller-supplied 3-float
- * array - same "Vec3 into extraData" shape as
- * SetActorExtraDataVec3Field0x18, but taking a pointer argument
- * instead of 3 separate stack values. Confirmed caller is
- * KeroNatives_8002E934's
- * OpInitFrogLauncher.
+ * Copies the 3 floats at `vec` into the frog launcher's aim point
+ * (extra data +0x54). Called by OpInitFrogLauncher.
  */
 void SetFrogLauncherAimPoint(Actor *actor, f32 *vec) {
     FrogLauncherExtraData *extraData = actor->extraData;
@@ -34,12 +29,7 @@ void SetFrogLauncherAimPoint(Actor *actor, f32 *vec) {
  * Appends to g_motionTrailBuffer (see include/game/MotionTrailBuffer.h):
  * writes `actor` into `actorEntries` and `time` into the parallel
  * `floatEntries`, both indexed by the `ptrCount` counter, then
- * increments that counter. Needed both a struct-array-subscript access
- * to fix a register tie-break AND
- * widening the loop-local `count` to `s32` (despite the field itself
- * being u16) to avoid MWCC re-masking the shift-by-2 as an explicit
- * 16-bit-source rlwinm. Address-contiguous with
- * SetFrogLauncherAimPoint below, fused into this file.
+ * increments that counter.
  */
 void AppendMotionTrailActor(Actor *actor, f32 time) {
     s32 count = g_motionTrailBuffer.ptrCount;

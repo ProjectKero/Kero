@@ -21,21 +21,14 @@ static inline void SetSlotAlpha(DrawItemList *slot, s8 alpha) {
  * @note Match: 100%
  *
  * Stores `image` into `entry`'s own +0 field, then calls
- * LoadTextureCacheEntry(entry, a, b) (r3/`entry` is never re-set
- * between function entry and the `bl`). Looks up the
+ * LoadTextureCacheEntry(entry, bind, bindFlags). Looks up the
  * shared texture-cache slot for `entry->boundIndex` (same
  * g_renderState.texBindingCache as WorldHubStateInit) and, if the slot exists
  * and has items, stores `alpha` into its `transparency`, writes `wrapS`/`wrapT` into
  * the first item's wrapS/wrapT bytes, converts `alpha` to a byte via the same
  * `(255.0f*(1.0f-alpha))` shape as FlushTextureCacheEntry, and
  * stores that byte as the alpha of defaultChanColor and color0C plus sets
- * unk04 to -1. Always returns 1.
- *
- * `unused` (r5) is a genuine dead 3rd parameter - never referenced in the
- * body, but its register slot must still exist in the signature or every
- * downstream parameter shifts down one register and stops matching;
- * confirmed by the disasm's own r8/r9 source registers for `wrapS`/`wrapT`
- * (which only line up if r5 is consumed by something, here nothing).
+ * unk04 to -1. Always returns 1. `unused` is not read.
  */
 s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused, s32 bind, s32 bindFlags, s8 wrapS, s8 wrapT, f32 alpha) {
     DrawItemList *slot;
@@ -56,10 +49,6 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
     }
     return 1;
 }
-
-/* real 4-arg signature confirmed via disasm - r3 (this function's own
- * `entry` param) is never overwritten before this call, so it is the 1st
- * argument. */
 
 /**
  * @note Address: 0x800B98D8
@@ -83,16 +72,9 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * first lookup's outcome, re-looks-up the SAME slot again and (if
  * found) sets the first item's type/unk1/unk4/unk5 bytes to the
  * constant 2 (a state enum value, exact meaning unconfirmed).
- * `slot->items` is deliberately re-read fresh via a real pointer
- * dereference each time it's used as a pointer (never cached in a
- * local).
  *
- * Four-argument signature, per all 11 real callers. `size` (r5) is computed
- * and passed by every one of them but this function's body never reads it - a
- * wider-caller/narrower-callee dead argument. `entry` (r3) is forwarded
- * unmodified by FlushTextRingSegment1/2 (see their comments). The final
- * 4-store block re-fetches `entry->0x20` before each store instead of
- * caching it in a local, as the file's first usage block does.
+ * All 11 callers pass `size`, which is not read. FlushTextRingSegment1/2
+ * forward their own `entry` unmodified (see their comments).
  */
 void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
     RenderState *rs;
@@ -101,11 +83,6 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
     ((TextureCacheEntry *) entry)->image = srcPtr;
     LoadTextureCacheEntry(entry, 1, flags | 0x100);
 
-    /* rs is materialized here, AFTER the LoadTextureCacheEntry call above - matching
-     * retail's own real instruction order. Declaring it up front at function
-     * scope instead made MWCC hoist the address materialization ahead of the
-     * LoadTextureCacheEntry call, a real regression caught via
-     * raw_bytes_match. */
     rs = &g_renderState;
     slot = GetTextureCacheSlot(rs->texBindingCache, ((TextureCacheEntry *) entry)->boundIndex);
     if (slot != NULL && slot->items != NULL) {

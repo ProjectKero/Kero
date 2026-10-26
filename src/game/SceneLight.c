@@ -61,9 +61,7 @@ SceneLight *AddSceneLight(SceneLightTable *table) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Light `index`, or NULL if there's no such light. (A third argument the
- * decompilation passed was a leftover register: without it both callers
- * compile identically.)
+ * Light `index`, or NULL if there's no such light.
  */
 SceneLight *GetSceneLight(SceneLightTable *table, s32 index) {
     if (index < 0 || index >= table->count) {
@@ -177,9 +175,7 @@ void StartSceneLightFade(SceneLightTable *table, s32 index, f32 from, f32 to, f3
 }
 
 /* Ends `light`'s fade once it has run its course (`t` is its progress,
- * 0 to 1) to full intensity. UpdateSceneLightFades inlines it; it is a
- * plain static defined here because retail pools its 1.0f ahead of
- * StartSceneLightFade's 0.0f. */
+ * 0 to 1) to full intensity. Called by UpdateSceneLightFades. */
 static void EndFinishedFade(SceneLight *light, f32 t) {
     if (t == 1.0f && light->intensity == 1.0f) {
         light->desc.flags &= ~SCENE_LIGHT_FADING;

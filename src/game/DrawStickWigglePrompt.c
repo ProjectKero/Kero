@@ -27,8 +27,7 @@ TexturedRect g_stickWigglePromptRects[3] = {
  *
  * Draws the C-stick wiggle prompt while the meter is active: the level's
  * texture 10, loaded on first use, as one of three frames picked by bits 3-4
- * of the meter's tick count (frames 1, 0, 1, 2). `entry` is computed before
- * the g_levelData NULL check, as retail does.
+ * of the meter's tick count (frames 1, 0, 1, 2).
  */
 void DrawStickWigglePrompt(void) {
     TextureCacheEntry *entry;

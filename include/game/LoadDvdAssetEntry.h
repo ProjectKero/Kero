@@ -3,10 +3,9 @@
 
 #include <dolphin/types.h>
 
-/* Real generic "load one DVD asset-table entry, LZ-decompress it if
- * compressed, return the decompressed buffer" loader.
- * See game/LoadDvdAssetEntry.c for the full disasm-confirmed writeup.
- * `tableEntry` is the ADDRESS of a `char*` format-string slot inside one
+/* Loads one DVD asset-table entry, LZ-decompresses it if compressed, and
+ * returns the decompressed buffer. See game/LoadDvdAssetEntry.c.
+ * `path` is the ADDRESS of a `char*` format-string slot inside one
  * of the game's DVD asset-descriptor tables (e.g. g_stateAssetTable /
  * g_titleCatPath) - forwarded verbatim to OpenAndReadDvdAudioStream, never dereferenced
  * by this function itself. `sizeOut` is both an input (OpenAndReadDvdAudioStream writes

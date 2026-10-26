@@ -69,11 +69,9 @@ void StepPadRumbleChannels(PadRumbleTable *table) {
  * @note Size: 0x8
  * @note Match: 100%
  *
- * Stores `enabled` into `*dest`. Confirmed caller is
- * PicwickState's ExitPicwickState, which passes
- * g_padRumbleChannels's own value as `enabledFlag` (that global is declared `s32`
- * elsewhere in the project but is evidently used as a pointer-valued
- * handle here) and a 1-bit sound-mode flag as `enabled`.
+ * Stores `enabled` into `*enabledFlag`. Callers (ExitPicwickState, the
+ * Champion level and the title screen) pass &g_padRumbleChannels->enabled
+ * and the save slot's rumble setting (flags bit 2).
  */
 void SetRumbleEnabled(s32 *enabledFlag, s32 enabled) {
     *enabledFlag = enabled;
@@ -116,8 +114,6 @@ void RumbleWaveformRamp(VibrationWaveformChannel *channel, f32 dt) {
     channel->output = channel->value;
 }
 
- /* 0.0f */
-
 /**
  * @note Address: 0x8013FAC8
  * @note Size: 0xAC
@@ -131,11 +127,6 @@ void RumbleWaveformRamp(VibrationWaveformChannel *channel, f32 dt) {
  * one of 2 fixed alternate sub-records at `channel + toggle*4` (+0x8/
  * +0x1C respectively). Quantizes the final +0x14 value to the output
  * byte (+0x3).
- *
- * Residual: a register-preference tie on which register holds
- * `0.0f`, plus an indexed-`lwzx`-vs-immediate-offset-`lfs`
- * addressing-mode difference on the toggle-indexed re-seed reads (a
- * struct-subscript rewrite of that access regressed further, reverted).
  */
 void RumbleWaveformPulse(VibrationWaveformChannel *channel, f32 dt) {
     f32 newValue;
@@ -160,8 +151,6 @@ void RumbleWaveformPulse(VibrationWaveformChannel *channel, f32 dt) {
     }
     channel->output = channel->rateUp;
 }
-
- /* 0.0f */
 
 /**
  * @note Address: 0x8013F9E8
@@ -208,8 +197,6 @@ void RumbleWaveformDecay(VibrationWaveformChannel *channel, f32 dt) {
     channel->output = value2;
 }
 
- /* 0.0f */
-
 /**
  * @note Address: 0x8013F924
  * @note Size: 0xC4
@@ -249,15 +236,9 @@ void RumbleWaveformSine(VibrationWaveformChannel *channel, f32 dt) {
  * @note Match: 100%
  *
  * Per-frame "advance the vibration waveform" driver: for each of the 4
- * channels in `table` (game/InitRumbleChannelPattern.c's own array), if a
- * waveform is selected (+0x4 bits 1-7 non-zero), calls the matching table
- * entry with `(channel+4, dt)` - the channel struct's OWN +0x4 origin, one
- * word past the "flags" byte the index itself came from (`addi r3, r30, 0x4`
- * is computed unconditionally before the `beq` test).
- * `idx` is declared `u8`, not `u32` - even though it's already masked to
- * 0-127 via `& 0x7F` so the VALUE is identical either way, MWCC only emits
- * retail's real `clrlslwi` (clear-then-shift) instead of a plain `slwi` when
- * the local is declared byte-width.
+ * channels in `table` (game/InitRumbleChannelPattern.c's own array) with a
+ * waveform selected (`flags.kind` non-zero), calls that waveform's
+ * g_rumbleWaveformSteps entry with `(channel, dt)`.
  */
 void AdvanceRumbleWaveforms(PadRumbleTable *table, f32 dt) {
     s32 i;

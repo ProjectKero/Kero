@@ -407,12 +407,11 @@ void FreeAllWidgetRecords(void) {
  * @note Match: 100%
  *
  * Allocates and initializes one "widget"/"record" from the shared
- * widget record manager `g_widgetRecordManager` - the real callee behind every
- * "AllocWidgetRecord-allocated UI widget" reference already documented
- * project-wide (PlanetSelectState, SaveSlotSelectState,
- * InitSaveScreenState, UpdateCourseSelectSelection,
- * UpdateAttractModeDialogPhase, CreateResultsWidget, and the 2
- * table-driven actor-event callers in game/KeroVM.c).
+ * widget record manager `g_widgetRecordManager`. Callers include
+ * PlanetSelectState, SaveSlotSelectState, InitSaveScreenState,
+ * UpdateCourseSelectSelection, UpdateAttractModeDialogPhase,
+ * CreateResultsWidget, and the 2 table-driven actor-event callers in
+ * game/KeroVM.c.
  *
  * Claims the first free record in the manager (NULL if all `count` are
  * in use), zeroes it and sets it up as a `cols` x `rows` glyph grid at
@@ -421,10 +420,6 @@ void FreeAllWidgetRecords(void) {
  * (`glyphs`, filled by AdvanceMessageTypewriter), draw depth 1.0, reveal
  * rate 2.0 and default flags 0x2000. Callers overwrite several defaults
  * (e.g. PlanetSelectState sets textOffsetX/textOffsetY/flags/color).
- *
- * The `if (!maskedCols && !maskedCols) {}` below is a confirmed-necessary but
- * semantically-empty register-allocation perturbation - removing it regresses
- * the match; no real basis for it in retail's own source is claimed.
  */
 WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
     WidgetRecordManager *mgr = g_widgetRecordManager;
@@ -450,8 +445,8 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
             record->y = y;
             record->cols = maskedCols;
             record->rows = rows;
+            /* Artificial: dead test, kept for register allocation. */
             if (!maskedCols && !maskedCols) {
-                /* empty - see file's own top comment */
             }
             record->fontId = 0;
 
@@ -570,60 +565,10 @@ void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
  * @note Address: 0x800BAF1C (4 functions, through 0x800BAFC4)
  * @note Match: 100%
  *
- * These 4 setters build up a small callback-driven
- * drawable object ("newObj" below - real struct/type name unconfirmed).
- * Confirmed via full disasm of this cluster's sole traced caller,
- * still-undecompiled CreateResultsWidget (0x8006F690, size 0xDC):
- *
- *   CreateResultsWidget(a,b,c,d):
- *     conditionally releases (fn_800bb074), then always reallocates
- *     (fn_800bb0f4(a,b,c,d)) a "newObj" pointer cached at a persistent
- *     manager singleton's own +0xC field (the manager itself lives at
- *     -0x7b68(r13), a fixed global slot);
- *     newObj->flags(+0x20) |= 0x400;
- *     SetWidgetRecordPivot(newObj, K, K)     // K = one shared f32 sdata2 constant
- *                                   // for BOTH farg0/farg1 - looks like a
- *                                   // default uniform scale of 1.0
- *     SetWidgetRecordTick(newObj, TickResultsQuadWidget, 0x10, 0)
- *     newObj->0x38 = 0x80FF; newObj->4/6 = 192/80 (both literal, already
- *     16-aligned pixel dimensions); newObj->0x1C/0x1D = 0/0xA (literal,
- *     matches SetWidgetRecordPosition's own [0]/[1] shape but inlined here instead of
- *     called through it).
- *
- * SetWidgetRecordTick's arg1 here is TickResultsQuadWidget itself - a REAL, still-
- * undecompiled function (0x8006F5A4/0xAC bytes) - stored verbatim into
- * newObj+0x74 and later invoked as a draw callback. Disasm of TickResultsQuadWidget
- * traces a complete, real draw sequence that pins down what this object
- * actually is: it loads the persistent manager's own +0x88 field as a
- * texture id and calls `BindTexture(texId)` (game/
- * MessageTextureCache.c - the project's own real message/
- * glyph-texture binder), sets `SetRenderOption(RENDER_OPTION_..=0x18,
- * 1)`, resets tev stage 0 (`ClearVtxDesc(0)`), configures 2 tev
- * stages (`SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0)` /
- * `SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14)`), calls
- * `FlushChannelState()`, then `DrawQuad(&literalTexturedRect, 1)`
- * (game/DrawQuad.h's real 2-arg (TexturedRect*, s16 depth) signature,
- * matched exactly by the call's own register setup) against a hardcoded
- * literal rect at 0x8017C4D8. In short: this specific caller configures
- * newObj as a small on-screen textured quad that draws whatever texture
- * id the manager singleton currently has cached - i.e. a generic
- * "drawable panel/quad with a callback" object being set up here to draw
- * a message/text-cache texture (192x80 px), not a render-target/pixel-
- * buffer allocator.
- *
- * newObj+0x74 is confirmed to be a CALLBACK function pointer here (a real
- * function's address stored and later called through), not a sub-object
- * pointer - a genuine case of the generic "+0x74" offset
- * meaning something different on this struct than the task/channel
- * pointer role it plays on many other structs in this codebase.
- *
- * SetWidgetRecordCellSize's own +0x10/+0x11 ("cell width/height" multiplier bytes)
- * and the aligned stride it computes into +4/+6 are shared with
- * ClearWidgetRecordText (same 2 offsets, same roles) -
- * see that file's own comment; ClearWidgetRecordText's callers are a disjoint set
- * from CreateResultsWidget's, so it's not confirmed to be literally the same
- * struct, just very likely a sibling/cousin type using the same layout
- * convention.
+ * These 4 setters configure a widget record. CreateResultsWidget, for
+ * example, sets a centred pivot and installs TickResultsQuadWidget as the
+ * record's tick (a function pointer at +0x74, later called to draw the
+ * record: here a 192x80 textured quad).
  */
 void SetWidgetRecordPivot(WidgetRecord *record, f32 pivotX, f32 pivotY) {
     record->pivotX = pivotX;
@@ -838,10 +783,7 @@ void ClearWidgetRecordText(WidgetRecord *record) {
     record->textPos = 0;
 }
 
-/* Ticks one widget record (see UpdateActiveWidgetRecords). A plain static
- * here, as retail's pool shows: compiled between
- * DrawWidgetBoxMesh and AdvanceMessageTypewriter (deferred functions go in
- * reverse), then inlined; the linker strips the unused copy. */
+/* Ticks one widget record (see UpdateActiveWidgetRecords). */
 static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 revealAll) {
     u16 recordFlags;
 
@@ -895,9 +837,6 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
  * row band, middle bands, an optional half-height middle band and a
  * bottom band. Called by DrawActiveWidgetRecords with the box texture
  * bound.
- *
- * NonMatching: float register assignment differs (retail keeps y in f0,
- * x in f5 and z in f6).
  */
 void DrawWidgetBoxMesh(WidgetRecord *record) {
     s32 cols = (record->boxWidth + 15) / 16;
@@ -941,7 +880,7 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
  * @note Size: 0x1BC
  * @note Match: 100%
  *
- * Emits one glyph quad of DrawWidgetGlyphGrid's grid (twice per cell
+ * Draws one glyph quad of DrawWidgetGlyphGrid's grid (twice per cell
  * with the shadow). `duU`, the glyph's texture-space
  * width, is `(cursor->advance * atlasCellWidth)`; one GX_QUADS quad
  * is then streamed TL/TR/BR/BL with POS3f32 + COLOR4u8 + TEXCOORD2s16 per
@@ -991,12 +930,8 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
  * measureCellHeight per row. With flags bit 0x1 each glyph first gets a
  * `shadowColor` copy one pixel down and right.
  *
- * NonMatching: the scratch registers of the glyph's advance/u/v
- * computation differ (r0/r3/r4 assignment).
- *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
- * stores convert through GQR 2, which only psq_l/psq_st can do.
+ * Asm: paired-single code has no C form. Its loads and stores convert
+ * through GQR 2, which only psq_l/psq_st can do.
  */
 void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
     GlyphQuadCursor cursor;

@@ -172,8 +172,6 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
  * 0.0f and logs the end of the sequence (phase 7); 7 and 8 and 9 wait
  * for the player to be gone or away again (phases 9 and 0), 7 with event 7. Whenever
  * `grabbed` is set the player is kept in pose 8. Returns 0.
- *
- * NonMatching: register numbering only.
  */
 s32 TickSmushy(Scene *scene, Actor *actor) {
     SmushyExtraData *extra = actor->extraData;

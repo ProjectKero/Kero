@@ -113,8 +113,6 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 radius) {
     ProjectActorDecal(g_scene->octree, link, 1.05f * radius);
 }
 
-/* Scale applied to every gimmick-model actor spawned by SpawnGimmickModels below. */
-
 /**
  * @note Address: 0x8007D358
  * @note Size: 0xB4
@@ -149,8 +147,7 @@ void SpawnGimmickModels(void) {
  *
  * Gives the Mystery Space actor `actor` gimmick model `kind - 1` of the shared
  * g_gimmickModelActors table (MysterySpaceExtraData.model) and stores `kind` as
- * its kind. Sole real caller: an opcode forwarder in
- * KeroNatives_8002D488.
+ * its kind. Sole caller: the script native OpSetMysterySpacePrize.
  */
 void SetMysterySpacePrize(Actor *actor, s32 kind) {
     MysterySpaceExtraData *obj = actor->extraData;
@@ -286,8 +283,6 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
     MysterySpaceExtraData *extra = actor->extraData;
     Actor *player;
     Actor *burst;
-    /* Artificial: a register-allocator perturbation with no retail basis;
-     * the landing radius is read once through it. */
     f32 *radiusRef = &extra->radius;
 
     switch (extra->state) {
@@ -529,8 +524,8 @@ void TickCraneArm(Scene *scene, Actor *node) {
  * position is the channel 1 matrix's translation taken back through its
  * rotation. Nothing more is drawn when the camera is farther than 400.0f
  * (squared) from the balloon; the ribbon is drawn at 80% alpha out to
- * 150.0f and 50% beyond it, and with whatever alpha the last draw left
- * in a register when the camera is closer than 100.0f. The node's draw item list is copied, given that alpha and set
+ * 150.0f and 50% beyond it, and with an unset alpha when the camera is
+ * closer than 100.0f. The node's draw item list is copied, given that alpha and set
  * before the ribbon, which is sent as four corners of a position, normal
  * and texture coordinate each.
  */

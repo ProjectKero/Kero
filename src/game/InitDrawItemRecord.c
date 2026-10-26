@@ -10,12 +10,10 @@
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Tiny slot-pointer helper: returns `base + index*0x24 + 0x14` - same shape
- * as GetTexCacheEntryPtr's own 0x40-byte-stride/+8-offset helper, but a
- * different array (0x24-byte stride, +0x14 field offset) - the message
- * texture cache indexed via `&g_renderState+0x1168` (see MessageTextureCache/
- * BindTextRenderState/TextureCacheFade.c, all of which
- * previously called this as an opaque extern).
+ * Returns entry `index` of a message texture cache (the array
+ * g_renderState.texBindingCache points at). The counterpart of
+ * GetTexCacheEntryPtr for this cache; used by BindTexture,
+ * BindTextRenderState and FlushTextureCacheEntry.
  */
 DrawItemList *GetTextureCacheSlot(TexBindingCache *cache, s32 index) {
     return &cache->entries[index];

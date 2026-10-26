@@ -57,13 +57,9 @@ void TickPositionedSoundEmitter(Scene *scene, Actor *actor) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Byte-for-byte identical to PlaySfxAtPositionA - a real
- * duplicate, not a mistake. Extremely widely used (130+ direct `bl`
- * callers scattered across nearly the entire binary). Forwards to
- * PlaySfxAtPosition, a debug/marker-visualization call gated behind a
- * runtime flag, disabled by default in this shipped build. See
- * PlaySfxAtPositionA's own doc comment (this file) for why
- * `extraFloat` is a real, threaded argument rather than dead code.
+ * A duplicate of PlaySfxAtPositionA, used throughout the game (130+
+ * callers): forwards to PlaySfxAtPosition with a fixed 0x7F as its 3rd
+ * argument.
  */
 void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
     PlaySfxAtPosition(fxId, pos, 0x7F, maxDistance);
@@ -74,25 +70,11 @@ void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * A transparent forwarding wrapper: `flags16`/`pos` pass straight
- * through untouched, with a fixed flags8 value of 0x7F added as the
- * 3rd argument to PlaySfxAtPosition (InvokeMarker) - a
- * debug/marker-visualization call gated behind a runtime flag,
- * disabled by default in this shipped build. `flags16` is a plain s32
- * parameter here (not u16) - retail never re-masks it before
- * forwarding to PlaySfxAtPosition's own s32 parameter.
- *
- * `maxDistance` comes before `unused` because retail's callers load the
- * float before the int argument; the registers are the same either way.
- *
- * `extraFloat` is a real, deliberately-loaded argument at every real `bl`
- * call site to this function (retail disasm: `lfs f1, <sda2-offset>(r2)`
- * immediately before the `bl`, never garbage) - this function's own compiled
- * body has zero floating-point instructions because f1 simply survives
- * untouched across the tail call, not because the value is discarded. It
- * threads unchanged through PlaySfxAtPosition/sndAddEmitter down to
- * AddEmitter's own first float parameter (confirmed via that function's own
- * prologue: `fmr f30,f1`, stored to +0x2C of the record it builds).
+ * A forwarding wrapper: `fxId`, `pos` and `maxDistance` pass straight
+ * through to PlaySfxAtPosition, with a fixed 0x7F as its 3rd argument.
+ * `unused` is not read. `maxDistance` passes on through
+ * PlaySfxAtPosition/sndAddEmitter to AddEmitter's first float parameter,
+ * stored at +0x2C of the record it builds.
  */
 void PlaySfxAtPositionA(s32 fxId, Vec *pos, f32 maxDistance, s32 unused) {
     PlaySfxAtPosition(fxId, pos, 0x7F, maxDistance);

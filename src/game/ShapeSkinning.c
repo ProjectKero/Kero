@@ -175,14 +175,8 @@ void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
  * stream after the vertices (and after `uvCount` more words when flag 0x1
  * is set) as a count and then (bone, weight) pairs. `bounds` gets the
  * skinned positions' min and max. Returns where the vertices went.
- * `model` is not read (DrawActorModel passes the slot's model).
- *
- * The paired-single arithmetic has no C spelling; each loop body is one
- * asm block on the loop's register variables.
- *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). Its loads and
- * stores convert through GQR 6, which only psq_l/psq_st can do.
+ * `model` is not read (DrawActorModel passes the slot's model). The
+ * vertex loads and stores convert through GQR 6.
  */
 ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData *slot, ShapePrimitive *prim, Vec *bounds) {
     register u16 *stream;
@@ -385,16 +379,6 @@ static inline ParsedBlobHeader *GetSlotModel(RenderSlotExtraData *slot) {
  * through that bone's posed matrix and the world matrix, times the bone's
  * weight. An index past the model's last point writes (0, 0, 0). Returns 0
  * when the model has no attach points.
- *
- * NonMatching: saved-register numbering only (retail swaps r28/r29
- * between `i` and `point`). `cur` is recomputed as &out[i] each pass, which
- * gave `count`, `indices` and `cur` retail's registers. Tried without gain:
- * hoisting `point`, moving `i`, other spellings of the point walk.
- *
- * Asm (AddWeightedBonePoint): MWCC has no C form for paired-single
- * instructions (it has no paired-single intrinsics and never emits them from
- * C). Its loads and stores convert through GQR 6, which only psq_l/psq_st
- * can do.
  */
 s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOOL skipRootAdjust) {
     Vec *cur;

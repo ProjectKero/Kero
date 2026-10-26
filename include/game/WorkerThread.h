@@ -4,17 +4,13 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 
-/* Real combined block CreateWorkerThread allocates: a 0x4000-byte
- * stack followed by an inline OSThread (sizeof(OSThread) == 0x318,
- * per OSThread.h's own field layout), which the thread's own
+/* The combined block CreateWorkerThread allocates: a 0x4000-byte
+ * stack followed by an inline OSThread (0x318 bytes). The thread's
  * stackBase/stackSize
  * (`OSCreateThread(&block->thread, ..., &block->thread, 0x4000, ...)`)
- * confirms: the stack occupies exactly `block->stack`, growing down
- * from `&block->thread`. Retail's real Z_Malloc/memset size is
- * 0x4340, 0x28 bytes past stack+thread (0x4318) - confirmed via disasm
- * to be real trailing margin, not padding the compiler would insert on
- * its own, so it's declared explicitly as `pad` below (sizeof(this
- * struct) == 0x4340 exactly). */
+ * make the stack exactly `block->stack`, growing down from
+ * `&block->thread`. The block is 0x4340 bytes: 0x28 bytes of trailing
+ * margin follow the thread. */
 typedef struct WorkerThreadBlock {
     u8 stack[0x4000];
     OSThread thread;

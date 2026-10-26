@@ -55,7 +55,7 @@ static inline Actor *AllocTextureAnimation(Actor *parent) {
 
 /* Binds the textures of `shape`'s primitives in turn, up to the fifth, and
  * returns the fifth one's texture id. A shape with fewer primitives leaves
- * `texture` unset, as retail does. */
+ * `texture` unset. */
 static inline u16 BindShapeTexturesUpTo(ShapeRecord *shape) {
     u16 texture;
     s32 j;
@@ -102,16 +102,8 @@ static inline AnimationNodeState *PlaceLandingAtCurve(Vec *offset, AlignedMtx44 
  * second list (the texture ids it will bind are noted in trackedKinds). Both
  * decals are started and the curve is returned.
  *
- * The fifth primitive's texture comes from the BindShapeTexturesUpTo
- * helper. Its `texture` is read unset when the shape has fewer than five
- * primitives; as the helper's local it is numbered after the compiler's
- * temporaries, which puts that read in retail's register (a
- * function-scope `texture` cannot get there).
- *
- * NonMatching: saved-register numbering only: `i`, trailExtra and the
- * first loop's cursor and counter sit in other registers than retail's
- * (an inline getter for trailExtra and `i` declared before `j` fix two of
- * them and move others).
+ * The fifth primitive's texture comes from BindShapeTexturesUpTo; it is
+ * read unset when the shape has fewer than five primitives.
  */
 Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     Actor *carrierA;
@@ -192,9 +184,6 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
  * and is set as channel 0's. A primitive whose texture id is one of the
  * tracked kinds gets the texture of the fade's target bound to slot 0.
  * Counts the draw and always returns TRUE.
- *
- * The packed color is read through its address, which keeps the draw list's
- * copy of the blend from reusing the first one's conversions, as in retail.
  */
 BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
     ShapePrimitive *prim = item;
@@ -216,8 +205,7 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
         to = fade->keys[i + 1];
         mixed.rgba.a = from.a + (u8) (s32) (fade->blend * (to.a - from.a));
         mixed.rgba.r = from.r + (u8) (s32) (fade->blend * (to.r - from.r));
-        /* Reading the end key's green channel through a pointer gives the
-         * conversion order that matches retail; no confirmed retail-source basis. */
+        /* Artificial: read through a pointer, kept for instruction order. */
         toG = &to.g;
         mixed.rgba.g = from.g + (u8) (s32) (fade->blend * (*toG - from.g));
         mixed.rgba.b = from.b + (u8) (s32) (fade->blend * (to.b - from.b));
@@ -316,9 +304,7 @@ static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
     }
 }
 
-/* The frog's render slot state and its motion sweep. Getters rather than
- * field reads in TickFrogLauncher: the launch sequence's `sweep` takes
- * retail's register only as a getter's local. */
+/* The frog's render slot state and its motion sweep. */
 static inline RenderSlotExtraData *FrogState(Actor *frog) {
     RenderSlotExtraData *anim = frog->extraData;
 
@@ -347,14 +333,6 @@ static inline MotionSweep *FrogSweep(RenderSlotExtraData *anim) {
  * throws it (LaunchFrogAtAim). Phases 7 and 8 rebuild the idle trail from
  * the motion trail buffer and wait for the player to leave. Phase changes
  * run the curve actor's event script, if it has one (RunCurveEvent).
- *
- * NonMatching: saved-register numbering only: the trail carrier's motion
- * state in phases 2 and 3 (r25 for retail's r29) and the frog's render slot
- * state in phase 6 (r27 for r31). The allocator's replay wants those
- * pointers numbered above BuildAimTrails' loop temporaries, which no named
- * local, helper local or parameter gets. The distance test spells `dz` like `dx`
- * and squares `dx` in place, which gives those three instructions retail's
- * registers; `ease` in phase 3 is assigned in two steps for the same reason.
  */
 void TickFrogLauncher(Scene *scene, Actor *actor) {
     Actor *player;
@@ -521,9 +499,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
 
 /* Refills both trail carriers from the motion trail buffer for one pass:
  * trailA with the buffer's entries, trailB with the half-second pair the
- * curve eases along. A plain static after TickFrogLauncher, as retail's
- * pool shows: compiled first (deferred functions go in reverse), then
- * inlined; the linker strips the unused copy. */
+ * curve eases along. */
 static void BuildAimTrails(FrogLauncherExtraData *mark) {
     s32 i;
 

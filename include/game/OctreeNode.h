@@ -161,8 +161,7 @@ typedef struct OctreeRoot {
     /* +0x3A0 */ OctreeDecal decals[64];
 } OctreeRoot;
 
-/* Leaf tests used by the octree walks. Retail materializes the flag as 0/1
- * and tests that value > 0, which is the shape of a macro like these. */
+/* Leaf tests used by the octree walks. */
 #define OCTREE_IS_LEAF(node) (((node)->isLeaf != 0) > 0)
 #define OCTREE_IS_RENDER_LEAF(node) (((node)->isRenderLeaf != 0) > 0)
 

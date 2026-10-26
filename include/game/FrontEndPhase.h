@@ -6,11 +6,7 @@
 /* The front end's (GAME_STATE_FRONT_END's) phase: an index into
  * g_frontEndPhaseHandlers. Each tick UpdateFrontEndState calls the
  * current phase's handler and moves to the phase it returns (-1 stays).
- * Stored as a u8 (FrontEndState.phase/.prevPhase).
- *
- * MWCC types `cond ? PHASE_A : PHASE_B` as this enum rather than int, which
- * loses the adjacent-values `base + cond` form; cast each arm to (s32)
- * where retail used it. */
+ * Stored as a u8 (FrontEndState.phase/.prevPhase). */
 typedef enum FrontEndPhase {
     FRONT_END_PHASE_LOAD_SEQUENCE = 0,           /* RunFrontEndLoadSequence: the asset-streaming load into the title screen */
     FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN = 1, /* FrontEndForwardToTitleScreen; no handler returns 1 */

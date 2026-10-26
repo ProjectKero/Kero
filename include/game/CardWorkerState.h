@@ -5,9 +5,8 @@
 #include <dolphin/os.h>
 #include "game/CardFileRecordScan.h"
 
-/* Real struct backing the whole previously-unclaimed 0x800AE764-0x800AF1C4
- * .text gap - see game/StopCardWorkerThread.c, game/CardWorkerThread.c
- * and game/CardWorkerJobs.c. This is a tiny mutex/cond-guarded async job
+/* State of the memory-card worker - see game/StopCardWorkerThread.c,
+ * game/CardWorkerThread.c and game/CardWorkerJobs.c. This is a tiny mutex/cond-guarded async job
  * queue: a bunch of small "submit a card job, or if one's already
  * outstanding just return the last cached result" wrapper functions
  * (game/CardWorkerJobs.c, game/StopCardWorkerThread.c) hand a
@@ -40,9 +39,9 @@ typedef struct CardWorkerState {
     u32 xferred;                   /* +0x40: cached CARDControl.xferred byte-transfer counter (see
                                      * game/GetCardXferred.c's GetCardXferred) for progress UI */
     s32 jobSize;                    /* +0x44: written before dispatch - CARD_WORKAREA_SIZE for MOUNT/FORMAT,
-                                      * a fixed 0x4000 for DELETE, or the real CARDStat.length/file length for
-                                      * a READ job. Exact unifying meaning (a scratch-buffer-size hint vs. a
-                                      * progress-bar denominator) not confirmed. */
+                                      * a fixed 0x4000 for DELETE, or the CARDStat.length/file length for
+                                      * a READ job. Unifying meaning (a scratch-buffer-size hint vs. a
+                                      * progress-bar denominator) unknown. */
     OSMutex recordMutex;             /* +0x48: guards `records`/`recordCount` below (separate from `mutex`) */
     CardFileRecord *records;          /* +0x60: scanned directory cache (see ScanCardFileRecords) */
     s32 recordCount;                  /* +0x64: number of valid entries in `records` */

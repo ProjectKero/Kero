@@ -71,8 +71,7 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node);
 s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shape);
 
 /* Tests the point `pos` against `node` for the
- * actor `self`, within `threshold`; returns non-zero on a hit. Not yet
- * decompiled (0x800B6D94). */
+ * actor `self`, within `threshold`; returns non-zero on a hit. */
 s32 TestPointVsActor(struct Actor *actor, struct Actor *node, Vec *pos, f32 threshold);
 
 /* Collects every actor within `threshold` of the segment from `actor`'s

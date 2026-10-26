@@ -63,13 +63,7 @@ Vec g_shopTabCameraTargets[3] = {
     { 0.613439918f, 0.710000038f, -0.150000006f },
 };
 
-/* TexturedRect[0x35]: REAL, independently confirmed via already-decompiled
- * project source - DrawShopGlowPanelsAndReadouts, ShopGridBadgeDraw and
- * ShopStateUpdate all declare
- * `extern TexturedRect g_shopRects[0x35];` and index it directly
- * (`&g_shopRects[i]`) as a shop-screen icon/digit atlas table. Not a
- * disasm re-derivation - this is the real type.
- */
+/* The shop screen's background, badge and digit rects. */
 TexturedRect g_shopRects[0x35] = {
     { 0, 0, 128, 64, 4352, 9472, 8448, 11520 },
     { 0, 0, 216, 48, 0, 0, 6912, 1536 },
@@ -126,11 +120,7 @@ TexturedRect g_shopRects[0x35] = {
     { 0, 0, 48, 48, 12288, 14592, 13824, 16128 },
 };
 
-/* TexturedRect[0x12]: REAL, independently confirmed via already-decompiled
- * project source - DrawShopGlowPanelsAndReadouts declares
- * `extern TexturedRect g_shopGlowPanelRects[0x12];` and indexes it directly
- * (`&g_shopGlowPanelRects[i]`) for the shop screen's panel/border quads.
- */
+/* The shop screen's panel and border rects. */
 TexturedRect g_shopGlowPanelRects[0x12] = {
     { 0, 0, 32, 56, 0, 5120, 1024, 8704 },
     { 0, 0, 8, 56, 1024, 5120, 1280, 8704 },
@@ -152,12 +142,8 @@ TexturedRect g_shopGlowPanelRects[0x12] = {
     { 0, 0, 80, 40, 2304, 6144, 4864, 8704 },
 };
 
-/* Opaque-white overlay color whose alpha is a slot's cursor-highlight
- * easing byte (ctx+0xE4..; see UpdateShopMenuGrid). Retail repeats
- * this at every call site; as a macro its constants are pooled where it's
- * used, matching retail's pool order (a helper function pools them where
- * it is defined). */
-/* A highlight glow's colour: white with the glow's alpha byte. */
+/* A highlight glow's colour: white with the glow's alpha byte (a slot's
+ * cursor-highlight easing, see UpdateShopMenuGrid). */
 static inline u32 ShopGlowColor(u8 raw) {
     return ((u32) (u8) (s32) (255.0f * ((1.0f / 255.0f) * (f32) raw))) | 0xFFFFFF00;
 }
@@ -368,6 +354,7 @@ void ExitShopState(void) {
     FREE(g_shopState);
 }
 
+#pragma dont_inline on
 /**
  * @note Address: 0x8006631C
  * @note Size: 0x1CC
@@ -378,8 +365,6 @@ void ExitShopState(void) {
  * save slot holds, at its counter offset, and the badge of each stocked item,
  * at its stock offset.
  */
-/* Retail calls this out of line. */
-#pragma dont_inline on
 void DrawShopGridBadges(ShopState *ctx) {
 
     SaveSlotData *save = g_currentSaveSlot;
@@ -447,8 +432,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   s32 rectIndex;
   s32 zero;
   Actor *iconActor;
-  /* Artificial register-allocator perturbation with no retail source basis: the table read is
-   * also stored in iconActor, which nothing else uses. */
+  /* Artificial: unused store, kept for register allocation. */
   BindRenderSlotIcon(iconActor = g_actorTable[4]);
   rectIndex = 0;
   SetTexturedQuadState(1);

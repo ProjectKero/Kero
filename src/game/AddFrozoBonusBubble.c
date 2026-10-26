@@ -43,18 +43,9 @@ Actor *SpawnFrozo(Actor *model) {
  * @note Size: 0xB8
  * @note Match: 100%
  *
- * Only caller (KeroNatives_8002C040) passes `actor`, the owner,
- * and `bubble`, the bonus bubble to register.
- *
- * Finds the first empty (zero) slot among `actor`'s own `extraData->0x28`
- * through `+0x4c` (11 consecutive `s32` slots), defaulting to the LAST
- * slot (`+0x4c`) if all 10 earlier ones are already occupied, and
- * stores `bubble` into it. Same "append to a fixed-size slot array,
- * clobbering the last slot once full" idiom the other
- * sibling functions use for small per-owner registries.
- *
- * The slot table is indexed from a base with its offset added,
- * `((u32 *) (extra + 0x28))[index]`, with `index` declared first.
+ * Registers `bubble` as one of the Frozo `actor`'s bonus bubbles, in the
+ * first empty slot of bonusBubbles. With all ten taken it is written one
+ * past the end. Sole caller: OpAddFrozoBonusBubble.
  */
 void AddFrozoBonusBubble(Actor *actor, Actor *bubble) {
     s32 index = 0;

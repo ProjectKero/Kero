@@ -34,7 +34,7 @@ Movie *CreateMovie(void) {
  * @note Size: 0xD0
  * @note Match: 100%
  *
- * Retail really closes the movie twice before quitting the player.
+ * Closes the movie (twice) and quits the player, then frees it.
  */
 void DestroyMovie(Movie *movie) {
     if (movie != NULL) {

@@ -13,10 +13,9 @@
  * The widget/UI system's core screen-space quad primitive (~44 call
  * sites): draws `rect` as one GX_QUADS quad, TL/TR/BR/BL, with
  * POS3f32(x, y, depth) + TEXCOORD2s16(u, v) per vertex. The caller sets up
- * the GX_VTXFMT0 vertex descriptor. Call sites whose trailing 8 bytes have
- * a different producer shape (HubRect's 2 f32s, the widget u32[6] copies,
- * byte-indexed table bases) cast explicitly; the union in the header is
- * what makes those shapes legal.
+ * the GX_VTXFMT0 vertex descriptor. Some callers hold their rects in other
+ * forms (HubRect's two f32s, the widgets' u32[6] copies, byte-indexed
+ * tables) and cast them; the union in the header covers those.
  */
 void DrawFloatUvRectQuad(FloatUvRect *rect, f32 depth) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);

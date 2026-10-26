@@ -97,7 +97,6 @@
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 u16 g_attractCourseOrder[6];
 f32 g_attractModeTime;
 
@@ -134,7 +133,6 @@ LevelPhaseHandler g_attractModePhaseHandlers[10] = {
     UpdateAttractModeTransitionPhase,
 };
 
-/* 12 bytes, but retail keeps it in .data despite this unit's -sdata 12. */
 __declspec(section ".data") u8 g_attractZoneEntries[4][3] = {
     { 0x00, 0x00, 0x01 },
     { 0x02, 0x00, 0x03 },
@@ -160,12 +158,11 @@ f32 g_attractShakeX = 1.0f;
 
 
 /* Attract Mode's own 10-entry per-state substate dispatch table
- * (.data:0x8016E77C, size 0x28 = 10 * 4), keyed by g_levelData[0] exactly
+ * (g_attractModePhaseHandlers), keyed by g_levelData[0] exactly
  * like Champion mode's own `g_championStateHandlers` table - but a SEPARATE,
- * smaller table, and a SIMPLER call shape: confirmed via retail disasm that
- * every entry is called with just `(ctx, activePad, dt)` (2 GPRs + 1 float
- * register, activePad NULL when no pad slot is assigned) - NOT champion's
- * 4-arg `(ctx, activePad, table, dt)` shape.
+ * smaller table, and a SIMPLER call shape: every entry is called with just
+ * `(ctx, activePad, dt)` (activePad NULL when no pad slot is assigned) -
+ * NOT champion's 4-arg `(ctx, activePad, table, dt)` shape.
  *
  * This is the generic per-"kind" claim/aim/resolve mini state machine shared
  * with the `g_strokePlayPhaseHandlers`/`g_resultsCostumes` table family and
@@ -176,42 +173,31 @@ f32 g_attractShakeX = 1.0f;
  * player's throw-record array) and picks one of 4 shared SFX ids via 2
  * identical jump tables; its `UseStockedItem` callee re-points the live
  * caption Actor at one of 14 pre-composed per-outcome caption Actors
- * (`g_actorTable[code+0x12A]`). Slot 9 (0x80094BFC) waits for the throw to
- * land, then picks the next per-kind table via the shared
- * `g_attractZoneEntries` row/col remap. Slot 4 (0x80095B94) re-invokes
+ * (`g_actorTable[code+0x12A]`). Slot 9 (UpdateAttractModeTransitionPhase)
+ * waits for the throw to land, then picks the next per-kind table via the
+ * shared `g_attractZoneEntries` row/col remap. Slot 4
+ * (UpdateAttractModeRetryPhase) re-invokes
  * `StartNewGameSetup` and on failure sets the global transition bits
  * (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`,
  * `g_nextGameStateIndex = GAME_STATE_FRONT_END`), which is how the scene
  * auto-cycles to another random course with no player input. None of the 10
  * entries keeps a per-player win counter or calls into the results/scorecard
- * states. Slots 0-6 (SetupBallisticPowerTurnState, SetupAimTurnState,
- * UpdateAttractModePowerPhase, DispatchAttractModeAimReaction,
- * UpdateAttractModeRetryPhase, UpdateAttractModeDialogPhase,
- * UpdateAttractModeCameraPhase) have their own files; slot 9 is still
- * `fn_`-addressed.
+ * states.
  *
- * `AttractSubstate` below names `g_levelData[0]`'s own 0-9 slot index per
- * the BootStage precedent (include/game/GameBoot.h): the 4 slots
- * with an independently confirmed role (a real function name, or prose
- * behavior confirmed via retail disasm per this comment above) are named; the
- * other 6 (all real, distinct, decompiled-or-not slots) are UNKNOWN_N rather
- * than guessed, per the standing rule against inventing
- * plausible-sounding but unverified names. Storage stays plain `u8`
- * (`g_levelData[0]`'s real memory layout, shared with many other unrelated
- * byte fields in the same huge blob) - this enum is for naming the literal
- * slot values compared, not for retyping the storage itself (see
- * include/game/FrontEndPhase.h's own FrontEndPhase precedent for the same
- * convention). */
+ * `AttractSubstate` below names `g_levelData[0]`'s 0-9 slot index: the 4
+ * slots with a known role are named, the other 6 are UNKNOWN_N. Storage
+ * stays a plain `u8` in `g_levelData`; the enum names the slot values
+ * compared. */
 typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_UNKNOWN_0 = 0,      /* SetupBallisticPowerTurnState - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own g_strokePlayPhaseHandlers[1] (SetupStrokePlayAimTurnState) */
     ATTRACT_SUBSTATE_UNKNOWN_1 = 1,      /* SetupAimTurnState - per-turn aim/throw setup, delegates power-charge logic to ApplyAttractAimInput */
-    ATTRACT_SUBSTATE_UNKNOWN_2 = 2,      /* UpdateAttractModePowerPhase - real purpose not confirmed beyond its own file's writeup */
-    ATTRACT_SUBSTATE_UNKNOWN_3 = 3,      /* DispatchAttractModeAimReaction - real purpose not confirmed beyond its own file's writeup */
-    ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - CONFIRMED: re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_FRONT_END to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
-    ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table; real role not confirmed */
-    ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* UpdateAttractModeCameraPhase - a render-slot/child-actor sub-state machine; real role not confirmed */
-    ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* UpdateSuddenDeathThrowResult - CONFIRMED: computes a per-throw outcome/proximity code and picks a caption/SFX, per this comment above */
-    ATTRACT_SUBSTATE_CLAIM = 8,          /* SkipAttractModeCourseIntro - CONFIRMED: the generic "claim this target" step shared with the g_strokePlayPhaseHandlers/g_resultsCostumes table family */
+    ATTRACT_SUBSTATE_UNKNOWN_2 = 2,      /* UpdateAttractModePowerPhase - the power phase */
+    ATTRACT_SUBSTATE_UNKNOWN_3 = 3,      /* DispatchAttractModeAimReaction */
+    ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_FRONT_END to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
+    ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table */
+    ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* UpdateAttractModeCameraPhase - a render-slot/child-actor sub-state machine */
+    ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* UpdateSuddenDeathThrowResult - computes a per-throw outcome/proximity code and picks a caption/SFX */
+    ATTRACT_SUBSTATE_CLAIM = 8,          /* SkipAttractModeCourseIntro - the generic "claim this target" step shared with the g_strokePlayPhaseHandlers/g_resultsCostumes table family */
     ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* UpdateAttractModeTransitionPhase: waits for the throw to land, then picks the next per-"kind" table via the shared g_attractZoneEntries row/col remap */
 } AttractSubstate;
 
@@ -361,11 +347,10 @@ s32 StartNewGameSetup(void) {
  * @note Size: 0x5B4
  * @note Match: 99.74% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
  *
- * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
+ * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a sibling of
  * LevelState's InitLevelState: allocates and zeroes the SAME
- * 0x86B0-byte `g_levelData` blob, copies the same course/mode byte pair
- * out of `g_levelTransitionParams` (`+0x85F0`=course index, `+0x85F1`=
- * mode byte), and sets up the same shared screen-fade overlay
+ * 0x86B0-byte `g_levelData` blob, copies the same course index and mode
+ * byte out of `g_levelTransitionParams`, and sets up the same shared screen-fade overlay
  * (`g_screenFadeOverlay`) via `SetScreenFadeOverlayThresholds`.
  *
  * 3 structural differences from Champion's own init:
@@ -375,8 +360,8 @@ s32 StartNewGameSetup(void) {
  *    `SetAsyncDvdRead` to stream a new course archive off the disc), this
  *    function leaves `level->subState` at its zeroed value (state 0) and instead
  *    calls the SAME shared "populate the 3D scene from a template list"
- *    helper (`LoadStateScene`) that PicwickState/game/ShopState.c's
- *    own UI-screen inits already use - passed the SAME per-course
+ *    helper (`LoadStateScene`) that the Picwick and Shop screens' inits
+ *    also use - passed the SAME per-course
  *    `g_stateAssetTable` entry (`g_stateAssetTable[courseIndex]`) Champion
  *    mode's own DVD-loading table references, but used directly and
  *    synchronously rather than through an async DVD stream + worker
@@ -384,8 +369,8 @@ s32 StartNewGameSetup(void) {
  *    creation call anywhere in this function.
  *
  * 2) The selected course's index feeds a small fixed background-color
- *    palette instead of an asset-table lookup: `GetCoursePlanetIndex` (real
- *    confirmed 0-arg signature - reads `g_levelData+0x85F0` itself, the
+ *    palette instead of an asset-table lookup: `GetCoursePlanetIndex` (which
+ *    reads `g_levelData->courseIndex` itself, the
  *    SAME "0x1D->0, 0x1C->4, else (courseIndex-8)/4" special-case mapping
  *    Champion's own init already uses for `g_courseIntroCatPaths` indexing) picks
  *    a `g_textClearColor` value from 4 fixed RGBA constants (0x1D8832FF/
@@ -400,12 +385,12 @@ s32 StartNewGameSetup(void) {
  *    `g_attractCharacterPicks[g_levelTransitionParams[finisherIndex+4]]` to a
  *    `g_sfxBanks` entry and loads it via `LoadAndPlayAmbientTrackFromDvd`
  *    unless `FindAmbientTrackChannel` finds it loaded - not present in Champion's own
- *    init at all. In this state's only real caller chain
- *    (`StartNewGameSetup`, see NewGameSetup's own top comment),
- *    `g_levelTransitionParams[4]` is never set by a real
+ *    init at all. In this state's only caller chain
+ *    (`StartNewGameSetup`, see its comment),
+ *    `g_levelTransitionParams[4]` is never set by a
  *    character-select screen - it holds a randomly-seeded "starting hole"
- *    value reused as a character index instead, explaining the "random-
- *    looking" attract-mode character the user remembers.
+ *    value reused as a character index instead, which is why the
+ *    attract-mode character looks random.
  *
  * Also allocates a "main actor" via `AllocActor(ACTOR_TYPE_SHAPE, 0, -1)` and a handful
  * of Attract-Mode-only per-level fields (the finish bonus
@@ -415,19 +400,7 @@ s32 StartNewGameSetup(void) {
  * `g_resolvedCourseHandle`'s own `templates` array (bounded by its own
  * `courseCount` field)
  * via the shared `SpawnSceneModel`/`AllocActorFromKey` render-slot
- * allocator. The entity-template record and per-entity spawn-parameter
- * block are accessed through raw offsets.
- *
- * Remaining gap: this compile keeps one more callee-saved register than
- * retail (r23-r31 vs r24-r31) and a 0x10-larger stack frame, shifting
- * register choices throughout; moving the `scene` local to the top
- * of the declarations had no effect.
- *
- * Tried without gain: retail colors the first player loop's counter first
- * (r31), the inlined-body signature, but a `SpawnAttractPlayers` helper
- * makes value numbering reuse the counter's zero for `playerCount = 0`
- * (retail loads it separately) and swaps scene/level: 307-316 with `level`
- * passed, 79-82 reading g_levelData.
+ * allocator.
  */
 void InitLevelStateAttractMode(void) {
     AttractCourse *entry;
@@ -436,14 +409,6 @@ void InitLevelStateAttractMode(void) {
     CourseTemplateEntry *tmpl;
     s32 i;
 
-    /* Cache g_scene into a local, matching retail's own register
-     * allocation: retail disasm shows it read ONCE (into r28) right at
-     * function entry and reused across ResetScene/LoadStateScene/
-     * InitCatalogDisplay/SpawnSceneModel/the 2 ->0xC field reads below, while
-     * the 2 ->0x44 field reads (StartKeroEvent's arg) and the
-     * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global
-     * fresh - kept as literal g_scene reads at those 3 sites, same shape as
-     * the confirmed sibling fix in LevelStateStrokePlay. */
     scene = g_scene;
 
     ResetScene(scene);
@@ -643,8 +608,8 @@ void ExitLevelStateAttractMode(void) {
     }
 
     for (; count < level->playerCount; count++) {
-        /* Retail checks player 0 on every pass instead of advancing
-         * through the players. */
+        /* Checks player 0 on every pass instead of advancing through the
+         * players. */
         PlayerState *firstPlayer = &level->playerStates[0];
         s32 k;
 
@@ -693,14 +658,13 @@ void ExitLevelStateAttractMode(void) {
  * @note Size: 0x664
  * @note Match: 100%
  *
- * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
- * LevelStateUpdate's UpdateLevelState (same `g_levelData`
+ * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - sibling of
+ * UpdateLevelState (same `g_levelData`
  * blob, same per-elapsed-frame pad-polling/scene-tick/draw
  * structure), but substantially SIMPLER and structurally different in 3
- * confirmed ways:
+ * ways:
  *
- * 1) No "message pending" branch at all (no `g_levelData+0x8618` check
- *    anywhere in this function) - `AccumulateStickWiggle`/`LatchTimingPress` run
+ * 1) No "message pending" branch at all - `AccumulateStickWiggle`/`LatchTimingPress` run
  *    unconditionally every elapsed frame, and the per-state dispatch
  *    always uses the "full" path Champion mode only takes when no
  *    message is pending.
@@ -713,27 +677,23 @@ void ExitLevelStateAttractMode(void) {
  * 3) A universal "any button exits" check, run for ALL 4 pad slots (not
  *    just the active player) every single elapsed frame, independent of
  *    the per-state dispatch's own return value: if a pad slot is
- *    assigned (`g_levelData+0x2BC/0x2C0/0x2C4/0x2C8` non-NULL) and that
+ *    assigned and that
  *    pad's `trg` (newly-pressed-this-frame buttons) has ANY of bits
  *    0x1F70 set (A|B|X|Y|START|Z|R|L - every real button except the
  *    D-pad and C-stick), this IMMEDIATELY sets
  *    `g_nextGameStateIndex = GAME_STATE_FRONT_END` (0) and
  *    `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`, queuing an unconditional transition
- *    back to the loading/hub screen - confirmed via ground-truth disasm
- *    (4 copies of the identical `lwz`/`cmplwi`/`beq`/`lwz`/`andi. ,0x1f70`
- *    sequence, one per pad slot). Champion mode has nothing resembling
+ *    back to the loading/hub screen. Champion mode has nothing resembling
  *    this: its own "reset" check requires the SPECIFIC combo
  *    START+B+X (mask 0x1600) held by the ACTIVE player only, and even
  *    then just sets a flag (`g_resetButtonPressed`) rather than forcing
- *    an immediate state transition. This is the single strongest piece
- *    of evidence that this state is a skippable Attract Mode demo loop,
- *    not real competitive gameplay - see include/game/GameState.h's own
- *    enum comment and FrontEndPhases's own top comment for the full
- *    writeup this finding feeds into.
+ *    an immediate state transition. This is what makes this state a
+ *    skippable Attract Mode demo loop rather than competitive gameplay -
+ *    see include/game/GameState.h's enum comment.
  *
  * The live-gameplay tick (scene ticks, per-level timer, "state 6" countdown,
  * shadow-quantization) is otherwise structurally identical to Champion's own
- * (see LevelStateUpdate's own top comment for the shared mechanics) -
+ * (see UpdateLevelState's comment for the shared mechanics) -
  * `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` are called
  * with pad slot 0's own `trg` directly.
  *
@@ -743,11 +703,11 @@ void ExitLevelStateAttractMode(void) {
  * `DrawChampionAimRibbon` calls, but Champion's entire "draw other players"
  * visibility loop and billboard-camera-invert-matrix block are both
  * ABSENT here - replaced by 2 different, Attract-Mode-only calls
- * (`DrawCameraTargetBillboard`/`DrawLevelSlotHighlights`, both real confirmed `(ctx, scene)`
- * shape) and a conditional quad draw (binds a texture via
+ * (`DrawCameraTargetBillboard`/`DrawLevelSlotHighlights`, both taking
+ * `(ctx, scene)`) and a conditional quad draw (binds a texture via
  * `EnableBlendingB`/`BindTexture` off a render-slot handle read from
  * `g_actorTable[0x256]` - the SAME 640-entry render-slot-handle array
- * Champion's own code and ShopMenuGrid already use, just a
+ * Champion mode and the shop grid also use, just a
  * different fixed index than Champion's own `[7]` "camera target" slot -
  * then draws a screen-space quad at corners derived from
  * its 32/128/150/370 constants and the "shake"-style `g_attractShakeY`/
@@ -758,10 +718,9 @@ void ExitLevelStateAttractMode(void) {
  * equivalent, its pulsing half-size (`shake`) is
  * `1.0f - shakeScale * fabsf(oscillator)` every frame (a
  * `base + constant*abs(sin(timer))` pulse), and its fixed screen position,
- * from the retail float constants (150/370 center, 32/128 max pulse
+ * from its float constants (150/370 center, 32/128 max pulse
  * half-extents), works out to screen X~22-278 and Y~338-402 at 640x480 -
- * the left side of the screen near the bottom. The bound texture's own
- * pixel content is DVD asset data and has not been read.
+ * the left side of the screen near the bottom.
  */
 void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     s32 i;
@@ -825,7 +784,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         TickThrowResultApproachValues(&level->throwResult, (1.0f / 30.0f));
 
         {
-            /* Retail: BOTH calls read pad slot 0's own `trg` field
+            /* BOTH calls read pad slot 0's own `trg` field
              * directly - NOT an OR across every active player's pad like
              * LevelStateUpdate's own equivalent block. */
             UpdateActiveWidgetRecords((level->pads[0])->trg, (1.0f / 30.0f));
@@ -839,17 +798,14 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         g_attractModeTime += accumStep;
 
-        /* The SinPoly result feeds a real
-         * scalar "shake" computation (`kOne - shakeScale *
-         * fabsf(result)`) stored into both `g_attractShakeX`/`g_attractShakeY`
-         * (`ps_abs`/`fnmsubs` on the scalar return; plain C reproduces it).
-         * This SAME pair directly drives the pulsing quad drawn near the
-         * end of this function (the "DEMO" watermark - see this
-         * file's own top comment) via
+        /* The SinPoly result feeds a scalar "shake" computation
+         * (`kOne - shakeScale * fabsf(result)`) stored into both
+         * `g_attractShakeX`/`g_attractShakeY`. This SAME pair directly
+         * drives the pulsing quad drawn near the end of this function (the
+         * "DEMO" watermark - see this function's own top comment) via
          * `dx = 32.0f * g_attractShakeX;
          * dy = 128.0f * g_attractShakeY;` - i.e. `shake` here is the
-         * literal per-frame pulse scale, `base - constant*abs(sin(timer))`
-         * shaped. The name "shake" matches the disasm idiom. */
+         * per-frame pulse scale, `base - constant*abs(sin(timer))`. */
         {
             f32 result = fabsf(SinPoly(g_attractModeTime));
             f32 shake = kOne - shakeScale * result;
@@ -972,9 +928,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     }
 
     {
-        /* The pulsing "DEMO" watermark - see this function's own top
-         * comment for the position/pulse-formula match. `slotRec` is
-         * accessed through raw offset casts. */
+        /* The pulsing "DEMO" watermark - see this function's top
+         * comment for its position and pulse formula. */
         Actor *slotRec = g_actorTable[0x958 / 4];
 
         if (slotRec != NULL) {
@@ -1050,11 +1005,6 @@ static inline void SetUpBallisticShot(LevelData *level, Actor *anim, PlayerState
  * can override the tee spot, facing, launch angle and speed. It also ends by
  * seeding the camera dispatch loop (StepSceneViewFrames) and has no
  * game-state change when everyone has finished.
- *
- * The player-flag loop steps `cur` in the loop header after `i`, as retail
- * does.
- *
- * NonMatching: register numbering only.
  */
 s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1408,11 +1358,11 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[2]`, attract mode's power phase and the twin of stroke
- * play's UpdateStrokePlayPowerPhase (UpdateStrokePlayPowerPhase): the
+ * play's UpdateStrokePlayPowerPhase: the
  * first call arms the oscillating power meter (LevelData.shot). With no pad
  * the meter stops by itself once it passes the selected course's target
  * (`g_levelTable[g_attractCourseOrder[g_attractCourseStep]].power`, read through a NULL
- * record when the new-game step is outside 0 to 3, as retail does) minus
+ * record when the new-game step is outside 0 to 3) minus
  * 0.02, and the phase ends with 3. With a pad it ends with 1 on the cancel
  * bit and with 3 on the confirm bit, snapping the meter to 1.0 first when
  * the 0x40 button is held.
@@ -1733,27 +1683,23 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * `g_attractModePhaseHandlers[4]` - Attract Mode's own dispatch-table slot 4, called as
- * `(ctx, pad, dt)` like every sibling entry (see LevelStateUpdateAttractMode's
- * own typedef comment) though only `ctx` is actually read here.
+ * `g_attractModePhaseHandlers[4]` - Attract Mode's dispatch-table slot 4, called as
+ * `(ctx, pad, dt)` like every sibling entry (see the AttractSubstate
+ * comment above) though only `ctx` is read here.
  *
- * Real behavior: re-invokes `StartNewGameSetup` (the SAME "auto-start a
- * random attract-mode session" entry point `TitleScreenState`'s own
- * 30-second idle timeout and `NewGameSetup`'s own top comment
- * document) from INSIDE this already-running state. If it fails (returns
- * 0 - all 4 of its own per-tick stages already ran, nothing left to do),
+ * Re-invokes `StartNewGameSetup` (the same "auto-start a random
+ * attract-mode session" entry point the title screen's 30-second idle
+ * timeout uses) from inside this already-running state. If it fails (returns
+ * 0 - all 4 of its per-tick stages already ran, nothing left to do),
  * bails all the way back to `GAME_STATE_FRONT_END` by directly setting the
- * real global transition bits (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`,
+ * global transition bits (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`,
  * `g_nextGameStateIndex = GAME_STATE_FRONT_END`, `g_pendingStageIndex = 0`) - this
- * is the mechanism that lets the attract-mode demo auto-cycle to another
- * random course preview (or give up and return to the loading/hub screen)
- * entirely on its own, with no player input, confirmed in
- * include/game/GameState.h's own `GAME_STATE_ATTRACT_MODE` enum comment.
- * On success, just sets a flag bit (`ctx->4 |= 0x10000000`); the meaning of
- * that bit is unknown.
+ * is how the attract-mode demo auto-cycles to another random course
+ * preview (or gives up and returns to the front end) on its own, with no
+ * player input. On success, just sets a flag bit (`level->flags |= 0x10000000`);
+ * the meaning of that bit is unknown.
  *
- * Always returns 0; the success path returns from inside its else branch,
- * the bail-out path falls through to the final return.
+ * Always returns 0.
  */
 s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
@@ -1788,10 +1734,6 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * Not the shot-power meter: real power comes from a bar that moves on its
  * own and is stopped with a button (see GAME_STATE_ATTRACT_MODE in
  * GameState.h).
- *
- * The deltas are declared and zeroed in the order that gives retail's
- * float registers, the pitch test adds the angle onto `delta` in place, and
- * the camera distances are passed straight to ScaleAddVec.
  */
 void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f32 dt) {
     s32 padBits;
@@ -2079,13 +2021,6 @@ void PickAttractModeKinds(void) {
     }
 }
 
-/* signature confirmed via DrawableQuadSetters's own definition */
-/* signature confirmed via DrawableQuadSetters's own definition */
-/* Real ground-truth disasm at this file's own call site shows NO explicit
- * argument setup at all (r3/r4/r5 all untouched before the `bl`) - a
- * genuine 0-arg call here, confirmed matching AllocPadTriggerPopupRecord's
- * own canonical header. */
-
 /**
  * @note Address: 0x80095194
  * @note Size: 0x1A0
@@ -2093,7 +2028,7 @@ void PickAttractModeKinds(void) {
  *
  * `g_attractModePhaseHandlers[5]` - Attract Mode's own dispatch-table slot 5, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx` actually read,
- * matching UpdateAttractModeRetryPhase's own dead-2nd/3rd-arg shape).
+ * like UpdateAttractModeRetryPhase).
  *
  * On the first call for this sub-state (`ctx->2 == 0`): allocates a UI
  * widget via `AllocWidgetRecord(0, 0, 0x1E, 4)` (stored at `ctx->704`),
@@ -2108,18 +2043,14 @@ void PickAttractModeKinds(void) {
  * sliding open (flags |= 5).
  *
  * Every call thereafter: polls `GetPadTriggerPopupResult(ctx->708, &result)` (the same
- * "has this UI widget been dismissed, and how" pattern the
- * already-confirmed header documents). While still pending, returns -1
+ * "has this UI widget been dismissed, and how" pattern its header
+ * documents). While still pending, returns -1
  * (stay). Once it resolves, tears down both widgets
  * (`CloseWidgetRecord`/`ReleasePadTriggerPopupRecord`, clearing `ctx->704`/`ctx->708`), clears
  * pad-slot repeat state (`ClearPadSlotFlags(1)`), and - only if the
  * dismiss result was exactly 1 - bails straight to `GAME_STATE_FRONT_END`
- * by setting the real global transition bits directly (matching
- * UpdateAttractModeRetryPhase's own identical bail-out shape); either way returns
- * 0 (done).
- *
- * Retail re-reads `ctx->704`/`ctx->708` at every use; caching them in
- * locals costs an extra callee-saved register.
+ * by setting the global transition bits directly (the same bail-out as
+ * UpdateAttractModeRetryPhase); either way returns 0 (done).
  */
 s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
     s32 language = GetLanguage();
@@ -2257,10 +2188,9 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Byte-for-byte identical shape (and struct-field offsets) to
- * SkipStrokePlayCourseIntro (0x800901D0, see SkipStrokePlayCourseIntro), just
- * at a different address, so likely the same source pattern instantiated for
- * a different struct/table rather than a true "sibling" function.
+ * The same code as stroke play's SkipStrokePlayCourseIntro: on its first
+ * call makes player 0 active and moves on to phase 0xA; otherwise stays
+ * (-1).
  */
 s32 SkipAttractModeCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
 
@@ -2359,10 +2289,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 /* Puts the camera at frame 30 * phaseTime of the level's intro curve
- * (field85FC); nonzero once that frame is past the curve's last key.
- * A plain static after its caller, as retail's pool shows: compiled
- * first (deferred functions go in reverse), then inlined; the linker
- * strips the unused copy. */
+ * (field85FC); nonzero once that frame is past the curve's last key. */
 static s32 FlyAttractIntroCurve(LevelData *level, SceneView *view) {
     s32 *table;
     CurveChannel channel;

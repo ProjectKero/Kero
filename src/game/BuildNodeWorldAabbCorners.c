@@ -21,23 +21,18 @@
  * vec3), always building the node's local-to-world matrix first via
  * BuildNodeLocalToWorldMtx (`scratch`).
  *
- * - If `ACTOR_FLAG_ROTATED` is set: generates the 8 corners as
- *   plain scalar assignments (the same min/max permutation pattern as
- *   the BuildAabbCorners, but NOT a call to it -
- *   retail inlines this copy directly, no `bl`), then transforms all 8 through `scratch` via TransformPoints.
- * - Otherwise (axis-aligned node): takes a faster real Gekko paired-
- *   single path that scales+translates each extent directly (no matrix
- *   multiply needed since the basis is identity) - hand-transcribed
- *   directly from disasm.
- *   Produces the IDENTICAL 8 corners as the rotated path would if the
- *   node's basis were the identity matrix.
+ * - If `ACTOR_FLAG_ROTATED` is set: writes the 8 corners out directly (the
+ *   same min/max pattern as BuildAabbCorners), then transforms all 8
+ *   through `scratch` via TransformPoints.
+ * - Otherwise (axis-aligned node): a faster paired-single path that scales
+ *   and translates each extent directly (no matrix multiply, since the
+ *   basis is identity), giving the same 8 corners the rotated path would.
  *
  * Sole caller: ResolveActorSweepCollision's face branch
  * (`BuildNodeWorldAabbCorners(initOut, self, initScratch)`). `scratch` (the
  * matrix) is otherwise unused by that caller once this returns.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * Asm: paired-single code.
  */
 void BuildNodeWorldAabbCorners(register void *out, register void *node, void *scratch) {
     Actor *n = (Actor *) node;

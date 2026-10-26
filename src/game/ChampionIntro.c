@@ -125,8 +125,7 @@ static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progres
  * State 8 of g_championStateHandlers, the course intro, entered when a
  * course starts on its first hole (InitLevelState): plays while the
  * level's loader thread runs, then finishes the level load. Dispatched on
- * phaseStep; `level->introBanner` is read once at entry, as retail does.
- * DrawChampionCourseIntro draws it.
+ * phaseStep. DrawChampionCourseIntro draws it.
  *
  * - Phase 0: resets activePlayer, allocates and zeroes the banner
  *   (freeing introCatalog and bailing with 0xA on OOM), then loads images
@@ -236,12 +235,6 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
 
     return -1;
 }
-
-/* Real 4-arg call shape confirmed via this call site's own disasm - same
- * shadowed-header situation FrontEndEntry's own top comment
- * already documents for this exact function (the canonical 3-arg header
- * only reflects the callee's own body, which never reads r5; every real
- * caller still passes it). */
 
 /**
  * @note Address: 0x800A075C

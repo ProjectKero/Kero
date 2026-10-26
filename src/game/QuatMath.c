@@ -36,8 +36,7 @@ void QuatToMtx33(Mtx33 dst, Quaternion *q) {
     dst[1][1] = one - two * (xx + zz);
     dst[1][2] = two * (yz + wx);
 
-    // Artificial register-allocator perturbation: `(0, two)` evaluates to two
-    // and has no basis in retail source.
+    /* Artificial: comma no-op, kept for register allocation. */
     dst[2][0] = ((0, two)) * (zx + wy);
     dst[2][1] = two * (yz - wx);
     dst[2][2] = one - two * (xx + yy);
@@ -50,8 +49,7 @@ void QuatToMtx33(Mtx33 dst, Quaternion *q) {
  *
  * The quaternion of the rotation in `m` (row-vector convention, as
  * QuatToMtx44 builds), after Shoemake: from the trace when it is
- * positive, otherwise from the largest diagonal element. Retail indexes
- * the second case through the flat element array.
+ * positive, otherwise from the largest diagonal element.
  */
 void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
     f32 s, q[4];
@@ -103,22 +101,8 @@ static inline s32 NextQuatAxis(s32 axis) {
  * @note Match: 98.49% (fuzzy) 28 (objcmp) 28 (rawdiff) equivalent
  *
  * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows),
- * padded to a 4x4 matrix and converted as Mtx44ToQuat does. Retail fills
- * the padded matrix through an `f32 *` (so kFloatOne, a writable global,
- * is reloaded in the pivot branch), picks the pivot from the source
- * diagonal and indexes the padded matrix as 16 floats, recomputing its
- * stack address at each access.
- *
- * j and k come through the NextQuatAxis accessor: that call boundary puts
- * the pivot branch's index arithmetic in retail's order (40 raw diffs
- * reading the table directly, 28 through it).
- *
- * NonMatching, equivalent to retail: register numbering only. Tried
- * without gain before the accessor: declaration orders and block scopes,
- * int, u8 and u32 indices, other index spellings, two-dimensional or `d[]`
- * pivot reads, the ternary for `kHalf / s`, sharing Mtx44ToQuat's body as
- * an inline, and calling Mtx44ToQuat (MWCC inlines it but keeps the matrix
- * base in a register).
+ * padded to a 4x4 matrix and converted as Mtx44ToQuat does, with the pivot
+ * picked from the source diagonal.
  */
 void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     AlignedMtx44 full;

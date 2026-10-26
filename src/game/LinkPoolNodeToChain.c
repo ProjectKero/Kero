@@ -9,20 +9,11 @@
  * @note Size: 0x44
  * @note Match: 100%
  *
- * Real
- * signature `(void *base, s32 idx1, s32 idx2)` returning `void *` -
- * The sole caller, KeroNatives_80026630's OpFlagsToChain, dereferences the
- * returned pointer's +0xC byte.
- *
  * `base` is a ShapeTable: appends shape `idx2` (entries[idx2].shape) to
  * the end of shape `idx1`'s face mesh chain (entries[idx1].faceMeshes,
  * linked through faceMesh.next), or makes it the chain if that is empty.
- * Returns the appended shape either way.
- *
- * The table is indexed from a base with its offset added,
- * `((u8 **) (base + 8))[idx2 * 2]` and `base + idx1 * 8` (+0xC), which gives
- * retail's add then displacement loads (typed ShapeTable indexing does not);
- * the shape is read before `dest` is formed.
+ * Returns the appended shape either way. The sole caller, OpFlagsToChain,
+ * reads the returned shape's +0xC byte.
  */
 void *LinkPoolNodeToChain(void *base, s32 idx1, s32 idx2) {
     u8 *node = ((u8 **) ((u8 *) base + 8))[idx2 * 2];

@@ -93,7 +93,7 @@ s16 g_ringUvRows[38][4] = {
     {0x0800, 0x3000, 0x0800, 0x4000},
 };
 
-/* The Slimy pulled and dented draws return 0 in retail, unlike the void slot type, hence their casts. */
+/* The Slimy pulled and dented draws return 0, unlike the void slot type, hence their casts. */
 NodeItemDrawFn g_nodeItemDrawFns[32] = {
     DrawShapePrimitive, DrawShapePrimitiveFlagged,
     (NodeItemDrawFn) DrawPulledShapePrimitive, (NodeItemDrawFn) DrawPulledShapePrimitiveFlagged,
@@ -147,13 +147,10 @@ NodeHandleDrawFn g_nodeHandleDrawFns[6] = {
  * @note Size: 0x60
  * @note Match: 100%
  *
- * Resets a channel matrix (arg2) to identity, clears channel slot 0 via
- * SetChannelMtx, calls GetChannelMtx(1, arg2), then sets 3 consecutive f32
- * fields (+0x30/+0x34/+0x38) to the same constant (0.0f, real
- * value 0.0f) before calling TransposeMtx44InPlace(arg2). A single local `val`,
- * assigned once right after the 3 calls and reused for all 3 stores, matches
- * retail's real codegen - 3 separate per-field reloads would not. item/node
- * are unused; only arg2 is read (in r5).
+ * Resets `mtx` to identity, clears channel slot 0 via SetChannelMtx, reads
+ * channel 1 (the camera) into `mtx` with GetChannelMtx, clears its
+ * translation (m[3][0..2]) and transposes it, leaving the inverse of the
+ * view rotation. item/node are unused.
  */
 void GetInverseViewRotation(void *item, void *node, Mtx44 mtx) {
     f32 val;
@@ -174,20 +171,18 @@ void GetInverseViewRotation(void *item, void *node, Mtx44 mtx) {
  * @note Match: 100%
  *
  * A per-object "set up textured/blended drawing" helper, called from 7
- * real, still-unclaimed sites project-wide - the object-rendering sibling
- * of SetTexturedBlendState's own shared UI-drawing helper (same
- * render-option/TEV-preset shape, different call sites and an extra
- * per-object texture-id fixup this one doesn't have). `ctx+4` is a
- * texture-id-like field: if it's exactly -1 (unbound), calls
- * ResolveTaskManagerTexture(ctx, ctx's own +8 field) first, presumably to resolve/assign
- * a real texture ID before binding. Always then calls BindTexture(NO_TEXTURE)
- * (unbinds any previously-bound message texture), SetTexObjByIndex(0, ctx+4)
- * (purpose not confirmed - takes the same texture-id field), 2
- * channel-param calls, a TEV/texcoordgen setup identical in shape to
- * SetTexturedBlendState's own tail, then 3 SetRenderOption/
- * SetSlotOption preset installs and a run of further SetRenderOption
- * calls (codes 0x1B/0x13/0x14/0xE/0xF/0x19/0x18 - the 0xE case reads a bit
- * out of ctx's own +0x18 field). `GetRenderOption(0x1C, &tmp)` at the top
+ * sites - the object-rendering sibling of SetTexturedBlendState's shared
+ * UI-drawing helper (same render-option/TEV-preset shape, plus a
+ * per-object texture-id fixup). `ctx+4` is a texture-id-like field: if
+ * it's exactly -1 (unbound), calls ResolveTaskManagerTexture(ctx, ctx's
+ * +8 field) first, presumably to assign a texture ID before binding.
+ * Always then calls BindTexture(NO_TEXTURE) (unbinds any previously-bound
+ * message texture), SetTexObjByIndex(0, ctx+4) (purpose unknown - takes
+ * the same texture-id field), 2 channel-param calls, a TEV/texcoordgen
+ * setup identical in shape to SetTexturedBlendState's tail, then 3
+ * SetRenderOption/SetSlotOption preset installs and a run of further
+ * SetRenderOption calls (codes 0x1B/0x13/0x14/0xE/0xF/0x19/0x18 - the 0xE
+ * case reads a bit out of ctx's +0x18 field). `GetRenderOption(0x1C, &tmp)` at the top
  * looks like a "read the current value of RenderOptionCode 0x1C" query
  * (conditionally resets it to 0 if nonzero).
  */
@@ -363,7 +358,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
  * and the `vertexArray` row. Culling is off while it draws, fog and lighting
  * are off, the blend adds to what is there and Z is written when the task is
  * PARTICLE_TASK_Z_WRITE. The loop test's count is the one the next blade's
- * angle uses, as in retail.
+ * angle uses.
  */
 void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
     s32 fogWasOn;

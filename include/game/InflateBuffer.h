@@ -3,15 +3,11 @@
 
 #include <dolphin/types.h>
 
-/* Real address 0x8013EF9C, size 0xD0. A single-shot zlib 1.1.3 `inflate`
- * wrapper - decompresses one whole buffer via inflateInit_/inflate(Z_FINISH)
- * /inflateEnd in one call each. See game/InflateBuffer.c's own doc comment
- * and zlib/zlib.h for the full evidence this is real, confirmed zlib usage
- * (not a bespoke LZ variant). Called by game/LoadDvdAssetEntry.c (the
- * generic "load a DVD asset-table entry, decompress if LZ-tagged" step) and,
- * per an 8x-in-a-row call shape, by game/LoadResultsDemoArchive.c, the multi-
- * section archive loader as well - a real, reusable primitive shared by
- * both pipelines.
+/* A single-shot zlib 1.1.3 `inflate` wrapper - decompresses one whole
+ * buffer via inflateInit_/inflate(Z_FINISH)/inflateEnd in one call each.
+ * Called by game/LoadDvdAssetEntry.c (the generic "load a DVD asset-table
+ * entry, decompress if LZ-tagged" step) and by
+ * game/LoadResultsDemoArchive.c, the multi-section archive loader.
  *
  * `dst` is the pre-allocated destination buffer (must already be sized to
  * fit the whole decompressed payload), `sizeInOut` is that buffer's size in

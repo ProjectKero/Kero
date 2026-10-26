@@ -195,7 +195,7 @@ BOOL IsTypewriterTextFinished(TypewriterText *tw) {
  * raises every glyph's alpha by `fadeSpeed * dt`, capped at full.
  *
  * If a batch adds no glyph (every character missing from the atlas),
- * retail still writes the pending glyph through the uninitialized
+ * it still writes the pending glyph through the uninitialized
  * `glyph` pointer.
  */
 void UpdateTypewriterText(TypewriterText *tw, f32 dt) {
@@ -296,9 +296,8 @@ s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt) {
  * @note Match: 100%
  *
  * A ParticleTask hook (installed by OpInstallParticleSizeEase):
- * t = SinPoly(pi/2 * particle lifetime / age) - retail divides in that
- * order - then sets the particle's size to the task's size + (sizeEnd -
- * size) * t. Always returns 1.
+ * t = SinPoly(pi/2 * particle lifetime / age), then sets the particle's
+ * size to the task's size + (sizeEnd - size) * t. Always returns 1.
  */
 s32 EaseParticleSize(void *ctx, f32 *out) {
     f32 start = ((ParticleTask *) ctx)->size;

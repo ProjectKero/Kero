@@ -17,7 +17,7 @@
  * out how many start this frame from emitRate and the unspent fraction in
  * emitAccum and, for each free slot it starts, places the particle at a
  * random point of the way the emitter moved since the last tick and lets
- * `preset` fill in the rest. Each tick below inlines it with its own preset. */
+ * `preset` fill in the rest. Each tick below runs it with its own preset. */
 static inline s32 TickPresetEmitter(ParticleTask *task, f32 dt, void (*preset)(void **, TaskParticle *)) {
     s32 spawn;
     s32 i;
@@ -235,8 +235,8 @@ void InitInwardHalfScatterPreset(void **owner, TaskParticle *record) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Byte-identical duplicate of ConfigureOutwardScatterEffect - see
- * its own comment for the full field-shape writeup.
+ * Sets up an effect task like ConfigureOutwardScatterEffect: kind 0xD, no
+ * vertex array, emitRate 0, emitAccum 512.0f, speed 1.0f, no speed spread.
  */
 void ConfigureInwardHalfScatterEffect(void *task) {
     ParticleTask *base = task;
@@ -311,10 +311,8 @@ void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Preset-init, same shape as ConfigureUnusedTexturedDirtClodDustEffect: id=0xd (+0xc),
- * +0x48=512.0f. The 3 float temps `t2, t1, t0` must
- * stay declared in that reverse order to reproduce retail's real
- * register assignment - do not reorder them.
+ * Sets up an effect task: kind 0xD, no vertex array, emitRate 0, emitAccum
+ * 512.0f, speed 1.0f, no speed spread.
  */
 void ConfigureOutwardScatterEffect(void *task) {
     ParticleTask *base = task;
@@ -390,11 +388,8 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Preset-init, same shape as ConfigureUnusedTexturedDirtClodDustEffect: id=0xd (+0xc),
- * +0x34=0x12c, +0x48=0.0f (reusing the same shared zero
- * constant as +0x40). The 3 float temps `t2, t1, t0` must stay
- * declared in that reverse order to reproduce retail's real register
- * assignment - do not reorder them.
+ * Sets up an effect task: kind 0xD, no vertex array, emitRate 0x12C,
+ * emitAccum 0.0f, speed 1.0f, no speed spread.
  */
 void ConfigureInwardScatterEffect(void *task) {
     ParticleTask *base = task;
@@ -461,8 +456,7 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
     record->colorStep[3] = 0.0f;
     levelPlayer = g_levelData->player;
     effect = (void **) *owner;
-    /* An artificial register-allocator perturbation (found with the permuter): it
-     * has no meaning, but retail's register assignment for the loads below needs it. */
+    /* Artificial: dead test, kept for register allocation. */
     if (effect && effect && effect) {
     }
     target = (Actor *) *effect;
@@ -490,11 +484,8 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Preset-init, same shape as ConfigureUnusedTexturedDirtClodDustEffect: id=0xe (+0xc),
- * +0x34=0x82, +0x48=0.0f (reusing the same shared zero
- * constant as +0x40). The 3 float temps `t2, t1, t0` must stay
- * declared in that reverse order to reproduce retail's real register
- * assignment - do not reorder them.
+ * Sets up an effect task: kind 0xE, no vertex array, emitRate 0x82,
+ * emitAccum 0.0f, speed 1.0f, no speed spread.
  */
 void ConfigurePlayerChaseEffect(void *task) {
     ParticleTask *base = task;
@@ -534,8 +525,8 @@ s32 TickPlayerChasePreset(void *task, f32 dt) {
  * and distance moves the position fields +0x1C and +0x24, and the same
  * direction scaled by 0.8 becomes the velocity +0x28, +0x30. The owner's
  * effect then adds the record (AddPerpendicularXZ3C with the position and velocity,
- * SetDirtClodDustColor with scale 1). A second copy of InitUnusedDirtClodDustPreset, which retail
- * has for another effect's preset table.
+ * SetDirtClodDustColor with scale 1). A second copy of InitUnusedDirtClodDustPreset,
+ * for another effect's preset table.
  */
 void InitDirtClodDustPreset(void **owner, TaskParticle *record) {
     f32 cosine;
@@ -570,8 +561,8 @@ void InitDirtClodDustPreset(void **owner, TaskParticle *record) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Byte-identical duplicate of ConfigureUnusedDirtClodDustEffect - see
- * its own comment for the full field-shape writeup.
+ * Sets up an effect task like ConfigureUnusedDirtClodDustEffect: kind 0xD,
+ * no vertex array, emitRate 0, emitAccum 128.0f, speed 1.0f, no speed spread.
  */
 void ConfigureDirtClodDustEffect(void *task) {
     ParticleTask *base = task;
@@ -593,8 +584,9 @@ void ConfigureDirtClodDustEffect(void *task) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Byte-identical duplicate of ConfigureUnusedTexturedDirtClodDustEffect - see
- * its own comment for the full field-shape writeup.
+ * Sets up an effect task like ConfigureUnusedTexturedDirtClodDustEffect:
+ * kind 0x11, no vertex array, emitRate 0, emitAccum 32.0f, speed 1.0f, no
+ * speed spread.
  */
 void ConfigureTexturedDirtClodDustEffect(void *task) {
     ParticleTask *base = task;
@@ -667,8 +659,8 @@ void InitUnusedDirtClodDustPreset(void **owner, TaskParticle *record) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Preset-init, same shape as ConfigureUnusedTexturedDirtClodDustEffect above: id=0xd (+0xc),
- * +0x48=128.0f.
+ * Sets up an effect task: kind 0xD, no vertex array, emitRate 0, emitAccum
+ * 128.0f, speed 1.0f, no speed spread.
  */
 void ConfigureUnusedDirtClodDustEffect(void *task) {
     ParticleTask *base = task;
@@ -690,11 +682,8 @@ void ConfigureUnusedDirtClodDustEffect(void *task) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Preset-init: sets +0xa=0, +0xc=0x11 (both u16), +0x34=0 (s32), +0x3c/+0x40
- * to shared constants 1.0f/0.0f, and +0x48 to
- * 32.0f. Real struct/field names unconfirmed. The 3 float
- * temps `t2, t1, t0` must stay declared in that reverse order to reproduce
- * retail's real f2/f1/f0 register assignment - do not reorder them.
+ * Sets up an effect task: kind 0x11, no vertex array, emitRate 0, emitAccum
+ * 32.0f, speed 1.0f, no speed spread.
  */
 void ConfigureUnusedTexturedDirtClodDustEffect(void *task) {
     ParticleTask *base = task;

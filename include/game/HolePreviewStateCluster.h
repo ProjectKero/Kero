@@ -8,35 +8,28 @@
 #include "game/OverlayFade.h"
 #include "game/HolePreviewState.h"
 
-/* GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
- * include/game/GameState.h's own enum comment for the full evidence this
- * pass confirmed (real address 0x800C5ABC, size 0x3A0). Called by MainLoop
- * as `update(elapsedFrames, &g_gameStates[19])` per the project's standard
- * `void(s32, void*)` MainLoop update-dispatch shape (the 2nd argument is
- * dead here - never read). */
+/* GAME_STATE_HOLE_PREVIEW (19)'s per-frame update (see
+ * include/game/GameState.h's enum comment). Called by MainLoop as
+ * `update(elapsedFrames, &g_gameStates[19])`; the second argument is not
+ * read. */
 void UpdateHolePreviewState(s32 elapsedFrames);
 
-/* Real address 0x800C5E5C, size 0x224 - the "not ready yet" one-shot
- * deferred-action state machine UpdateHolePreviewState runs once
- * per catch-up tick while state->pendingAction is nonzero, instead of
- * the normal per-frame draw path. See AdvanceHolePreviewPendingAction's
- * own header comment for the full phase-by-phase writeup. `pad`/`dt` are
- * read by neither of the confirmed call sites (always
- * `g_padStatus`/the fixed 1/30s tick constant) - real per-tick purpose
- * unconfirmed, flagged honestly rather than dropped from the signature. */
+/* The "not ready yet" one-shot deferred-action state machine
+ * UpdateHolePreviewState runs once per catch-up tick while
+ * state->pendingAction is nonzero, instead of the normal per-frame draw
+ * path. See AdvanceHolePreviewPendingAction's own header comment for the
+ * phase-by-phase writeup. Both call sites pass `g_padStatus` and the fixed
+ * 1/30s tick for `pad`/`dt`; their per-tick purpose is unknown. */
 s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt);
 
-/* The real per-catch-up-tick pad/state-machine driver behind
- * UpdateHolePreviewState (size 0x438) - see that function's own header comment and
- * include/game/GameState.h's enum entry for the full evidence trail. This
- * is the ONLY place in the whole retail binary that stores literal 20
- * (GAME_STATE_VS_ARENA) into g_nextGameStateIndex (mode 1's confirm
- * branch below), confirming GAME_STATE_HOLE_PREVIEW as the real forward
+/* The per-catch-up-tick pad/state-machine driver behind
+ * UpdateHolePreviewState (see that function's header comment and
+ * include/game/GameState.h's enum entry). This is the only place in the
+ * game that sets g_nextGameStateIndex to 20 (GAME_STATE_VS_ARENA) (mode
+ * 1's confirm branch below), making GAME_STATE_HOLE_PREVIEW the forward
  * trigger into VS Mode's per-hole re-setup. Runs `catchUpFrames` times
- * (the standard 30Hz-vs-60Hz catch-up idiom the other per-
- * frame update loops already use - see VsArenaSetupState/
- * PlanetSelectState's own identical `for (i=0;i<elapsedFrames;i++)`
- * pad-poll shape): each tick re-reads all 4 controllers, synthesizes
+ * (the 30Hz-vs-60Hz catch-up loop VsArenaSetupState/PlanetSelectState
+ * also use): each tick re-reads all 4 controllers, synthesizes
  * stick-tilt "phantom d-pad" trg bits into the SAME accumulator idiom as
  * VsArenaSetupState.stickXAccum/stickYAccum, and on a fresh A-button press
  * dispatches state->mode:
@@ -48,7 +41,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
  *     is still clear, sets state->pendingAction = 2 (nudge the tutorial);
  *     otherwise requests GAME_STATE_WORLD_HUB (3).
  *   mode 1 (VS Arena) - confirm unconditionally requests GAME_STATE_VS_ARENA
- *     (20) - THE confirmed 19->20 edge.
+ *     (20) - the 19->20 edge.
  *   A fresh B press unconditionally requests nextState 11
  *     (GAME_STATE_SAVE_SLOT_SELECT) regardless of mode - this is the
  *     save-slot-select screen (see that enum value's comment in
@@ -66,11 +59,10 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
  * ticks the scene via TickChampionSceneFrame. */
 void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames);
 
-/* Real address 0x800C64B8, size 0x214 - GAME_STATE_HOLE_PREVIEW (19)'s
- * "mode panel" content draw, called every normal-path frame by
- * UpdateHolePreviewState once frame updates aren't suspended. See
- * DrawHolePreviewModeSelector's own header comment for the full
- * draw-order writeup. */
+/* GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw, called every
+ * normal-path frame by UpdateHolePreviewState once frame updates aren't
+ * suspended. See DrawHolePreviewModeSelector's own header comment for the
+ * draw order. */
 void DrawHolePreviewModeSelector(HolePreviewState *state);
 
 void ExitHolePreviewState(void);

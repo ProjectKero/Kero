@@ -90,8 +90,6 @@ static inline void LoadNoiseFrequency(PsPair *freq, ShapeTexAnim *anim) {
  * noise the primitive's texture coordinates are replaced by a copy jittered
  * by 2D noise of the coordinates over time. The primitive is then drawn
  * like one with separate texture coordinates.
- *
- * NonMatching: register numbering only.
  */
 void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     s16 *uvs;

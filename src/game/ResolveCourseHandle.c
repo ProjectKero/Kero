@@ -18,8 +18,6 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/ShapeRecord.h"
 
-/* the shared 640-entry render-slot-handle array, see LevelStateUpdate's own extern comment */
-
 /* `offset` bytes past `base` in a loaded blob. */
 static inline u8 *BlobOffset(u8 *base, u32 offset) {
     return base + offset;
@@ -48,10 +46,6 @@ static inline u8 *BlobOffset(u8 *base, u32 offset) {
  * Then frees the blob, rebases the handle's slot ids, stops ambient
  * channels 7 down to 2 and starts the course's ambient tracks on channels
  * 2 and 3 (when set). Always returns 1.
- *
- * NonMatching: saved-register numbering only (retail keeps `raw`
- * in r21 and the index biases in r22/r25). Tried without gain: declaration
- * orders.
  */
 s32 ResolveCourseHandle(Scene *scene, char **path) {
     s32 rawSize;
@@ -59,10 +53,6 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     u32 bindingIndexBias;
     u32 indexBias;
     ShapeRecord *shape;
-    /* Kept live in a register across the whole function (same as retail's
-     * own r31) - referencing the global directly at every use site instead
-     * would make MWCC recompute the `lis/addi g_resolvedCourseHandle@ha/@l`
-     * address pair fresh each time instead of caching it once. */
     ResolvedCourseHandle *ch = &g_resolvedCourseHandle;
     u32 shapeTableGeneration;
     s32 i;

@@ -1,23 +1,4 @@
 #include <dolphin/types.h>
-/* INVESTIGATED, not graduated (2026-09 address-taken-scan pass): both
- * functions here are event/state CALLBACKS, never `bl`-called directly
- * - found via a whole-.text `lis`/`addi` pair scan for each function's
- * own address (see tools/elfutil.py's find_address_taken_refs). Each
- * has TWO real reference sites, always the same shape: the callback's
- * address is loaded into r5 immediately before `bl StartFadeAnimation`
- * (.text:0x80032930, size 0x130, still undecompiled) alongside an
- * object pointer (r3) and a small integer (r4, seen as 1 and 2 across
- * the 4 sites) - i.e. `StartFadeAnimation(obj, eventOrSlotId, callback)`, a
- * generic event-handler/callback REGISTRATION function. OnBubbleGhostBubbleEffectFaded
- * sites: 0x800609CC/0x800609D0 and 0x80060B18/0x80060B20. OnBubbleGhostEffectFaded
- * sites: 0x8005FF78/0x8005FF88 and 0x80060324/0x8006032C. Both
- * callbacks clear/set flag bits on a shared nested struct chain
- * (arg0+0x10, then +0x74, then +0x40) - consistent with a matched
- * enter/exit or show/hide pair of hooks on the same object, but not
- * confirmed. Not graduated: StartFadeAnimation and every one of its 4 real
- * call sites are still undecompiled - decompiling StartFadeAnimation would
- * likely settle the exact registration convention (and the `r4`
- * 1-vs-2 meaning) for this whole cluster. */
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
@@ -75,7 +56,7 @@ s16 kBubbleGhostPointTable[2][4] = {
  * point tier (row 0 of kBubbleGhostPointTable, given to the bubble), two effect
  * actors (one for the ghost, one for the bubble, configured with the timed log's
  * vec.z) and a random 0-4. Both actors get flag 0x40; the bubble's extra
- * data is pointed at the second effect's data and back at `actor`. Retail
+ * data is pointed at the second effect's data and back at `actor`. It
  * reads the extra data's +0x18 pointer (`anim.shapeChild`) before anything here sets
  * it, and stores the extra data pointer into that actor's data at +0xD0.
  * Returns `actor`.
@@ -159,8 +140,7 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
  *
  * Sets the bubble ghost's launch yaw and spread and its speed range
  * [`x`, `y`]; when `y` is not above `x` (within 1e-07f), the maximum
- * becomes `x + 0.5f` instead. Sole caller:
- * OpSetBubbleGhostLaunch (KeroNatives_8002DC24).
+ * becomes `x + 0.5f` instead. Sole caller: OpSetBubbleGhostLaunch.
  */
 void SetBubbleGhostLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 x, f32 y) {
     BubbleGhostExtraData *sub = ((Actor *) actor)->extraData;
@@ -352,11 +332,11 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
  * @note Size: 0x94
  * @note Match: 100%
  *
- * Given `actor`'s own +0x74 substruct (`tr`): calls
- * ConfigureActorSubStateEffect(tr->0x44, a, 2, 1.0f), then
- * StartFadeAnimation(tr->0x44, 2, NULL), then plays sound 0xFF at `actor`. Increments `tr`'s own +0x27 counter byte; sets
- * `tr`'s own +0x26 byte to 8 if the counter is still < 4, else 9. Real
- * caller confirmed (KeroNatives_8002DC24).
+ * Given `actor`'s extra data (`tr`): calls
+ * ConfigureActorSubStateEffect(tr->effectA, actor, 2, 1.0f), then
+ * StartFadeAnimation on the same effect, then plays sound 0xFF at `actor`.
+ * Increments `pointColumn` and sets `state` to 8 while it is still < 4,
+ * else 9. Called by OpTriggerBubbleGhostEffect.
  */
 void TriggerBubbleGhostEffect(Actor *actor) {
     BubbleGhostExtraData *tr = actor->extraData;
@@ -396,10 +376,7 @@ s32 OnBubbleGhostBubbleEffectFaded(AnimationFade *fade) {
     return 0;
 }
 
-/* Artificial: an identity. Retail numbers state 0's player as an inline's
- * return value, after the compiler's temporaries; a plain read of
- * g_levelData->player into the local puts it, and with it every saved
- * register, elsewhere (73 -> 15 differences). */
+/* Artificial: identity, kept for register allocation. */
 static inline Actor *PassActor(Actor *a) {
     return a;
 }
@@ -429,15 +406,8 @@ static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
  * bubble. 6 waits one of the logs' times, 7 waits out the cooldown and
  * puts the gadgets back to rest, and 8 waits for the player to leave.
  *
- * State 0's player goes through the PassActor identity, which puts the
- * saved registers where retail has them.
- *
  * State 8's loop indexes `g_levelData->playerStates[i]`, which walks
- * g_levelData itself (fields at +0x16/+0x24) as retail does; the check
- * after the loop reads g_levelData through a volatile pointer (Artificial),
- * since retail reads it again there where this compile would keep a copy.
- *
- * Equivalent: register numbering only.
+ * g_levelData itself (fields at +0x16/+0x24).
  */
 void TickBubbleGhost(Scene *scene, Actor *actor) {
     BubbleGhostExtraData *extra = actor->extraData;
@@ -499,8 +469,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
                 }
             }
         }
-        /* Artificial: the volatile read makes g_levelData a re-read after the
-         * loop, as retail's is. */
+        /* Artificial: volatile re-read of g_levelData, kept for register allocation. */
         if (!near && (*(LevelData *volatile *) &g_levelData)->player == NULL) {
             SetBonusBubblePoints(extra->bubble, kBubbleGhostPointTable[extra->tier][extra->pointColumn]);
             extra->state = 7;

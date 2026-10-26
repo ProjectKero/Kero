@@ -6,9 +6,7 @@
 
 /* sqrt(x) as x * rsqrt(x), with three Newton-Raphson refinements of the
  * paired-single estimate.
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). It takes the
- * ps_rsqrte estimate. */
+ * Asm: paired-single code; it takes the ps_rsqrte estimate. */
 static inline f32 FastSqrt(register f32 x) {
     register f32 sq, est, coeffs;
     register const f32 *pCoeffs = kRsqrtNRCoeffs;
@@ -37,9 +35,7 @@ static inline f32 FastSqrt(register f32 x) {
 }
 
 /* 1 / sqrt(x): FastSqrt's refinement without the final multiply by x.
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C). It takes the
- * ps_rsqrte estimate. */
+ * Asm: paired-single code; it takes the ps_rsqrte estimate. */
 static inline f32 FastInvSqrt(register f32 x) {
     register f32 sq, est, coeffs;
     register const f32 *pCoeffs = kRsqrtNRCoeffs;

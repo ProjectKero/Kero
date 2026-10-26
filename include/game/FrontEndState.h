@@ -10,79 +10,39 @@
 #include "game/FrontEndPhase.h"
 
 /*
- * The REAL, complete type of the single shared front-end state block every
- * g_frontEndPhaseHandlers phase (FrontEndPhases) reinterprets - what
- * every phase's own code just calls `item`. This is the type of the value
- * held in `g_frontEndState`.
+ * The front-end state block shared by every g_frontEndPhaseHandlers phase
+ * (FrontEndPhases), which each phase calls `item`; held in
+ * `g_frontEndState`.
  *
- * REAL ALLOCATION (ground truth, not inferred): FrontEndPhases's
- * `InitFrontEndState` (.text:0x80025A30, not yet ported to C)
- * calls `Z_Malloc(0x500)` (`li r3,0x500` / `bl Z_Malloc` at
- * 0x80025A70/0x80025A74), stores the result into r31, sets `phase = 7`
- * (`li r0,7` / `stb r0,0(r31)`), then stores the pointer itself into
- * `g_frontEndState` (`stw r31,-0x7ba8(r13)`, i.e. r13-relative SDA addressing
- * for exactly that symbol's address 0x8029C098). So THE REAL TOTAL SIZE OF
- * THIS BLOCK IS 0x500 (1280) BYTES - not a guess, a direct disasm read of
- * the actual allocation call. The matching exit function
- * (.text:0x8002599C, not yet ported) frees it in reverse: if `helpOverlayHandle`
- * (+0xA4) is non-NULL, calls `ReleasePadTriggerPopupRecord` on it (the SAME free function
- * game/FrontEnd.c's own dispatcher uses for the identical field);
- * if `titleCatBuffer` (+0x9C) or `unkA0Buffer` (+0xA0) are non-NULL, each is
- * passed to `Z_Free` and cleared to NULL; finally the whole block
- * itself is `Z_Free`'d and `g_frontEndState` is reset to NULL.
+ * InitFrontEndState allocates it (0x500 bytes, zeroed) and sets `phase` to
+ * FRONT_END_PHASE_ENTRY. ExitFrontEndState releases `helpOverlayHandle`
+ * through ReleasePadTriggerPopupRecord, frees `titleCatBuffer` and
+ * `unkA0Buffer` if set, then frees the block and clears `g_frontEndState`.
  *
- * REAL SHAPE - one linear struct, NOT a tagged union: every offset checked
- * below was cross-referenced against every file that touches the shared
- * `item` pointer (game/FrontEnd.c, FrontEndEntry,
- * OptionsLanguageSetting, plus game/FrontEndState.h/game/OptionsMenu.h's
- * own already-confirmed per-phase private fields) and NO byte range was
- * found where two different phases assign genuinely INCOMPATIBLE meanings
- * to the same offset. What looked like "reinterpreted 20 different ways"
- * from the outside resolves to:
- *   (1) a small shared HEADER (0x00-0x0F, plus xHeld at 0x24 and
- *       scrollPhase at 0x2A) that the outer dispatcher itself
- *       (UpdateFrontEndState) reads/writes on behalf of EVERY
- *       phase, with genuinely consistent meaning everywhere it's touched -
- *       this is exactly what game/FrontEndState.h already modeled as
- *       phase/prevPhase/initialized/cursor/promptScale/xHeld, just
- *       incomplete (it stopped at 0x24 and never named the dispatcher-only
- *       fields at 0x08/0x0C/0x2A/0xA4 because nothing in UpdateMainMenuState
- *       ITSELF touches them - they're real, just not phase-3-owned);
- *   (2) a ONE-TIME-loaded shared resource pool (0x54-0x9C, the 6
- *       TextureCacheEntry title%s.cat sub-images, populated once by
- *       phase 7/FrontEndEntry and consumed generically by
- *       whichever phase's own draw routine wants a particular slot -
- *       genuinely shared DATA, not a phase-private interpretation of
- *       shared bytes);
- *   (3) a per-item highlight-scale scratch array (0x10-0x23) reused with
- *       CONSISTENT meaning ("this row/item's highlight scale") but
- *       different live counts per phase (3 in the main menu, 5 in the
- *       options menu): FrontEndState.itemScale;
- *   (4) genuinely phase-PRIVATE regions (the options menu's 0x25-0x53
- *       fields, LanguageMenuState's own state at 0x4D8) that simply don't
- *       overlap any other phase's own claimed fields.
- * Every phase handler takes this one type (FrontEndPhaseHandler); the main
- * and options menus' own fields are named here rather than in per-phase
- * views of the block.
+ * One linear struct, with the same meaning for every phase at each offset:
+ *   (1) a header (0x00-0x0F, plus xHeld at 0x24 and scrollPhase at 0x2A)
+ *       that the dispatcher (UpdateFrontEndState) reads and writes whatever
+ *       the phase;
+ *   (2) the title%s.cat sub-images (0x54-0x9C), loaded once by phase 7
+ *       (FrontEndEntry) and drawn by whichever phase wants them;
+ *   (3) the per-item highlight scales (0x10-0x23): three in the main menu,
+ *       five in the options menu;
+ *   (4) phase-private fields: the options menu's at 0x25-0x53 and the
+ *       language menu's at 0x4D8.
+ * Every phase handler takes this one type (FrontEndPhaseHandler).
  *
- * prevPhase==0xa MYSTERY, resolved in light of this shape: CONFIRMED dead
- * code (see game/FrontEnd.c's own DrawMovieWaitBackground
- * comment for the full write-site enumeration), NOT a byte-fragment from
- * some other phase's incompatible reinterpretation - there IS no
- * incompatible reinterpretation anywhere in this block for that theory to
- * apply to. The dead branch is simply retail's own defensive code checking
- * for a phase value that provably never occurs, not evidence of a tagged
- * union.
+ * No phase ever sets prevPhase to 0xA, so the draw code's check for it never
+ * fires (see DrawAwaitSaveSlotSelectLoadBackground in game/FrontEnd.c).
  */
 typedef struct FrontEndState {
-    u8 phase;             /* 0x00 - a FrontEndPhase value (game/FrontEndPhase.h); see game/FrontEndState.h */
-    u8 prevPhase;         /* 0x01 - a FrontEndPhase value (game/FrontEndPhase.h); see game/FrontEndState.h */
-    u8 initialized;       /* 0x02 - see game/FrontEndState.h; also reused by
+    u8 phase;             /* 0x00 - a FrontEndPhase value (game/FrontEndPhase.h) */
+    u8 prevPhase;         /* 0x01 - a FrontEndPhase value (game/FrontEndPhase.h) */
+    u8 initialized;       /* 0x02 - also used by
                             * OptionsLanguageSetting's own phase 8 as
                             * a 0/1/2 sub-step counter, same "own byte 2"
                             * convention every phase reuses. */
-    u8 cursor;            /* 0x03 - see game/FrontEndState.h */
-    f32 promptScale;      /* 0x04 - see game/FrontEndState.h; ALSO written
+    u8 cursor;            /* 0x03 */
+    f32 promptScale;      /* 0x04 - ALSO written
                             * (to g_menuCursorScaleMin, never read back) by
                             * OptionsLanguageSetting's own phase 8 on
                             * entry - i.e. this is really a generic
@@ -95,34 +55,22 @@ typedef struct FrontEndState {
     TextWindowState *textWindow; /* 0x0C - the movie's subtitles, drawn while it plays */
     f32 itemScale[5];     /* 0x10 - each item's highlight scale (the main menu
                             * uses three, the options menu five) */
-    u8 xHeld;             /* 0x24 - see game/FrontEndState.h/game/OptionsMenu.h;
-                            * ALSO read/reset generically by the dispatcher
-                            * itself (UpdateFrontEndState) to gate
-                            * the helpOverlayHandle grow-widget below, and
+    u8 xHeld;             /* 0x24 - X is held; read and reset by the
+                            * dispatcher (UpdateFrontEndState) to gate
+                            * the helpOverlayHandle widget below, and
                             * reset to 0 by OptionsLanguageSetting's
-                            * own phase 8 on entry - genuinely one shared
-                            * "X held" byte with the same meaning everywhere,
-                            * not a conflict. */
+                            * own phase 8 on entry */
     /* 0x25-0x29: the options menu's copies of the GameSettings it edits */
     u8 stereoMono;        /* 0x25 - GameSettings.optionFlags bit 0: 0/1 */
     u8 bgmVolume;         /* 0x26 - 0-3 */
     u8 seVolume;          /* 0x27 - 0-3 */
     u8 rumble;            /* 0x28 - the Vibration row: OPTION_FLAG_RUMBLE of GameSettings.optionFlags */
     u8 controllerLayout;    /* 0x29 - 0-2 */
-    u16 scrollPhase;      /* 0x2A - dispatcher-advanced generic scroll/animation
-                            * counter: UpdateFrontEndState increments
-                            * this every real tick UNCONDITIONALLY (regardless
-                            * of which phase is active) and wraps it to 0 at
-                            * 0x780 - the EXACT SAME offset and wrap-at-0x780
-                            * shape as FrontEndState.scrollPhase, which
-                            * feeds it into DrawTiledScrollBackground's
-                            * `span` parameter. Confirms these are the SAME
-                            * field: a shared, dispatcher-driven scroll-phase
-                            * counter that any phase's own draw routine may
-                            * consume (only Options' draw routine is
-                            * confirmed to actually use it, but the counter
-                            * itself is advanced for every phase, not just
-                            * when phase 4 is active). */
+    u16 scrollPhase;      /* 0x2A - background scroll counter:
+                            * UpdateFrontEndState advances it every tick
+                            * whatever the phase and wraps it to 0 at
+                            * 0x780. The options menu's draw feeds it to
+                            * DrawTiledScrollBackground's `span`. */
     /* 0x2C-0x53: the options menu's animation state */
     u8 blinkPhase;        /* 0x2C - 0-2, advances every time blinkTimer wraps */
     u8 blinkTimer;        /* 0x2D - countdown: 20 when first armed, 15 after every wrap */
@@ -132,67 +80,33 @@ typedef struct FrontEndState {
     f32 rumbleScale[2]; /* 0x3C - highlight scale of row 3's two buttons */
     u8 pad44[4];
     f32 controllerLayoutScale[3]; /* 0x48 - highlight scale of each Controller Type button */
-    TextureCacheEntry languageBgEntry; /* 0x54-0x5F - a 6th
-                            * TextureCacheEntry-shaped slot, passed as
-                            * `renderCtx` to DrawLanguageSelectMenu by
-                            * game/FrontEnd.c's own
+    TextureCacheEntry languageBgEntry; /* 0x54-0x5F - the language menu's
+                            * background, passed as `renderCtx` to
+                            * DrawLanguageSelectMenu by
                             * DrawLanguageSelectBackground (phase 8's draw
-                            * case) - confirmed same shape (that function
-                            * reads its own +8 as a BindTexture index,
-                            * matching TextureCacheEntry.boundIndex
-                            * exactly), but NOT populated by
-                            * FrontEndEntry's own 5-entry loop below
-                            * (that loop only ever touches 0x60-0x9C) - real
-                            * populator not found in currently-decompiled
-                            * code, left unconfirmed rather than guessed. */
-    TextureCacheEntry entries[5]; /* 0x60-0x9B - the 5 real title%s.cat
-                            * sub-image cache entries, populated once by
-                            * phase 7 (FrontEndEntry) from a single
-                            * shared LZ-decompressed archive: entries[0]=item+0x60,
-                            * [1]=+0x6C, [2]=+0x78, [3]=+0x84, [4]=+0x90 (each
-                            * entry exactly 0xC apart, confirmed by that
-                            * function's own 5 call sites). Consumers:
-                            * DrawLoadingScreenBackground (phase 0) reads
-                            * entries[0]/[1].boundIndex, DrawFrontEndBackground
-                            * (phases 2/3/4/5's shared background) reads
-                            * entries[2]/[3].boundIndex, and
-                            * entries[4].boundIndex (0x98) IS
-                            * entries[4].boundIndex - the exact same field,
-                            * named twice from 2 different phases' own
-                            * vantage points, with fully consistent meaning
-                            * both times. */
-    void *titleCatBuffer; /* 0x9C - the raw decompressed title%s.cat buffer
-                            * pointer, stashed by FrontEndEntry
-                            * (NULL on a failed load) - freed via Z_Free
-                            * and cleared to NULL by the front end's own exit
-                            * function (.text:0x8002599C) if non-NULL. Not
-                            * read back anywhere in currently-decompiled
-                            * code. */
-    void *unkA0Buffer;     /* 0xA0 - CONFIRMED (via the exit function's own
-                            * disasm) to be a second independently
-                            * Z_Malloc'd/Z_Free'd buffer pointer,
-                            * freed identically to titleCatBuffer - but no
-                            * currently-decompiled code writes it, so its
-                            * real purpose/populator is still unconfirmed. */
+                            * case). FrontEndEntry's loop does not fill it;
+                            * what does is unknown. */
+    TextureCacheEntry entries[5]; /* 0x60-0x9B - the five title%s.cat
+                            * sub-images, loaded once by phase 7
+                            * (FrontEndEntry) from one LZ-compressed
+                            * archive. DrawLoadingScreenBackground (phase 0)
+                            * draws entries[0]/[1], DrawFrontEndBackground
+                            * (the background of phases 2-5) entries[2]/[3]. */
+    void *titleCatBuffer; /* 0x9C - the decompressed title%s.cat buffer,
+                            * set by FrontEndEntry (NULL on a failed load)
+                            * and freed by ExitFrontEndState */
+    void *unkA0Buffer;     /* 0xA0 - another heap buffer, freed like
+                            * titleCatBuffer by ExitFrontEndState; nothing
+                            * known sets it */
     void *helpOverlayHandle; /* 0xA4 - the Help message overlay shown while
-                            * holding X (CONFIRMED by the user directly from
-                            * in-game screenshots - not a guess): allocated
-                            * via the shared hint/message-box widget factory
-                            * `SetupHelpPopupWidget(mask, -1, resourceSlot)` (see that
-                            * file's own comment - it's a generic 17-"kind"
-                            * message-box allocator used for many different
-                            * UI messages project-wide, of which this Help
-                            * overlay is just one caller/kind) while xHeld is
-                            * held and this is still NULL, released via
-                            * `ReleasePadTriggerPopupRecord` (and reset to NULL) once xHeld
-                            * releases - CONFIRMED to be the exact same field
-                            * the front end's own exit function (.text:0x8002599C)
-                            * also frees via ReleasePadTriggerPopupRecord on teardown
-                            * mid-hold. */
-    u8 pad_a8[0x430];     /* 0xA8-0x4D7 - unclaimed/unconfirmed; large enough
-                            * to hold phase 0's own internal load-sequence
-                            * scratch and anything else not yet independently
-                            * traced. */
+                            * X is held: created through
+                            * `SetupHelpPopupWidget(mask, -1, resourceSlot)`
+                            * (the generic message-box allocator) once xHeld
+                            * is set while this is NULL, released through
+                            * `ReleasePadTriggerPopupRecord` (and reset to
+                            * NULL) when X is let go, and released by
+                            * ExitFrontEndState if still up. */
+    u8 pad_a8[0x430];     /* 0xA8-0x4D7 - unknown */
     LanguageMenuState languageMenu; /* 0x4D8-0x4F3 - phase 8's own private
                             * UpdateLanguageSelectMenu/DrawLanguageSelectMenu
                             * widget instance (OptionsLanguageSetting),
@@ -200,10 +114,9 @@ typedef struct FrontEndState {
                             * separate boot-time scratch buffer also embeds
                             * (a DIFFERENT allocation, not this one - see
                             * that file's own `scratch` local). */
-    u8 padEnd[0xC];       /* 0x4F4-0x4FF - trailing unclaimed bytes rounding
-                            * this struct out to the CONFIRMED real
-                            * 0x500-byte Z_Malloc size above. */
-} FrontEndState; /* 0x500 bytes total - confirmed via the real Z_Malloc(0x500) call site, not inferred from field layout alone. */
+    u8 padEnd[0xC];       /* 0x4F4-0x4FF - trailing bytes up to the
+                            * 0x500-byte allocation */
+} FrontEndState; /* 0x500 bytes total */
 
 /* The front-end state, allocated by InitFrontEndState and freed by ExitFrontEndState; NULL otherwise. */
 extern FrontEndState *g_frontEndState;

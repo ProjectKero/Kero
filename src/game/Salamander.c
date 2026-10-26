@@ -47,29 +47,15 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
  * @note Size: 0xC8
  * @note Match: 100%
  *
- * `parent` is a real `Actor *` (game/Actor.h) - confirmed by this
- * function's own field reads, which land exactly on Actor's already-
- * independently-confirmed fields: `+0x38/0x3C/0x40` (posX/Y/Z),
- * `+0x5C/0x60/0x64` (the rotation matrix's own 3rd row), `+0x74`
- * (extraData), `+0x10` (flags). Declared directly as the PARAMETER's own
- * type (not an internal `Actor *parent = (Actor *) parentArg;` local) -
- * that distinction matters: introducing an extra local regressed this
- * previously-TRUE-100%-confirmed function to 47 real diffs by forcing
- * an extra register shuffle (retail keeps `parent` in r30/`child` in
- * r31; the extra-local version swapped them). Retyping the parameter
- * itself instead reproduces retail's exact r30/r31 assignment - TRUE
- * 100% confirmed. Sets bits
- * 0x08000000/0x104 in parent's own flags, allocates a coded actor,
- * dispatches InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER), then copies parent's position and
- * rotation 3rd row into the child's own extra-data sub-struct at
- * {0x5C,0x60,0x64} and {0x68,0x6C,0x70} respectively, along with a
- * back-pointer to parent at +0x58. Links the child into
- * parent->extraData->0x4, ORs bit 0x04000000 into parent->extraData->0,
- * clears bit 4 from parent's own flags, and initializes the child
- * sub-struct's +0x4C timer to 0.0f and +0x20 state byte to 9. Called from game/
- * KeroNatives_8002E934.c (0x8002EB40, part of the
- * g_keroNatives dispatch table) as a 1-arg getter whose return
- * value becomes dest->result.
+ * Gives `parent` (the creature) a Salamander controller: sets
+ * ACTOR_FLAG_ROTATED and 0x104 in parent's flags, allocates a coded child
+ * actor (InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER)),
+ * and records parent as its owner, parent's position as its home and
+ * parent's rotation 3rd row as its home facing. Makes the child parent's
+ * support node, ORs 0x04000000 into parent's extra-data flags, clears
+ * ACTOR_FLAG_SOLID from parent, and starts the child in state 9 with its
+ * timer at 0.0f. Called from a g_keroNatives entry as a 1-arg getter
+ * whose return value becomes dest->result.
  */
 Actor *SpawnSalamanderController(Actor *parent) {
     Actor *child;
@@ -101,17 +87,10 @@ Actor *SpawnSalamanderController(Actor *parent) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * `ctx` is a real `Actor *` (game/ Actor.h) - reaches into its own extra-data
- * buffer and copies 3 floats (a Vec3) from `values` into one of 2 possible
- * field slots depending on `mode`: mode==2 writes +0x74/+0x78/+0x7C, mode==1
- * writes +0x80/+0x84/+0x88, any other mode is a no-op. A plain `switch` here
- * (case 2 before case 1) reproduces retail's exact
- * branch chain and case-body layout order - an if/else chain compiles to a
- * different (non-matching) layout for this one, unlike some other 2-way
- * dispatchers. Only one direct `bl` caller found:
- * `OpSlotGroundPosition` (KeroNatives_8002E934,
- * 0x8002EAF8), which calls this at 0x8002EB2C. Which slot means
- * "position" vs "scale"/"rotation" is unconfirmed.
+ * Copies 3 floats (a Vec3) from `values` into one of 2 points of `ctx`'s
+ * controller depending on `mode`: mode==2 writes unk74, mode==1 writes
+ * `target`, any other mode is a no-op. The only caller is
+ * `OpSlotGroundPosition`.
  */
 void SetSalamanderPoint(Actor *ctx, void *values, s32 mode) {
     SalamanderExtraData *dst = ctx->extraData;
@@ -136,14 +115,8 @@ void SetSalamanderPoint(Actor *ctx, void *values, s32 mode) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Appends `holder`
- * to a small array hanging off `actor`: reads `actorWord->0x74`'s own object, uses
- * its +0x21 byte as a running count/cursor (post-incrementing it in
- * place), and stores `holder` into that object's own `+0x24 + count*4` slot.
- * Part of a large "forward 2 values to a 2-arg target" opcode
- * cluster (see this file's sole caller, KeroNatives_8002E934).
- *
- * The table is indexed from a base with its offset added, `((s32 *) (obj + 0x24))[count]`.
+ * Appends `holder` to `actor`'s controller's `holders` list (counted by
+ * holderCount). Called from the script natives.
  */
 void AddSalamanderBonusBubble(Actor *actor, Actor *holder) {
     u8 count;
@@ -195,9 +168,6 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
  * that toward the rider. Walks on by its root motion and, when its animation
  * has come to 2, ends the carry: state 4 and the sound of its steps. Returns 1
  * when it ended.
- *
- * NonMatching: register numbering and the scheduling of the paired-single
- * loads.
  */
 static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state) {
     Actor *owner = state->owner;
@@ -249,9 +219,6 @@ inline struct Actor *LevelItemIcon(LevelData *level)
  * actor the creature's basis, keeps the creature's drop point, hands the
  * level's two actors their flag (0x40 cleared), lets go of it, runs the
  * creature's event 9 and plays another sound. Returns 0.
- *
- * The `pair` struct (item icon and player) and the LevelItemIcon call (the
- * level's item icon actor) reproduce the retail object byte for byte.
  */
 static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state)
 {
@@ -427,26 +394,6 @@ static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *d
  * any actor in `holders` the player is near gets HitBonusBubble. The
  * player is held at the creature's attach point 0 (states 3, 4 and 6) or 1
  * (5 and 7, with the player turning to face where the creature faces).
- *
- * NonMatching: equivalent; retail numbers a dozen FPRs differently
- * (vtrace: no single renumbering fixes them). The ground-hit switch is
- * GroundHitHeight's: a test of 0 first, then the 1..3 tree, both missing it
- * sharing one `return 0.0f`, as in retail.
- *
- * Copies retail keeps: `owner` is read once and `ownerExtra` reads
- * `state->owner` again, and the holder test reads `state->holders[i]` again.
- * Each repeat becomes a CSE temp that the next uses read, and the local is
- * its copy (retail's `mr r29, r4` and `mr r23, r3`). HoldRider takes `dt`
- * and tests the rider itself: the argument is loaded before the test.
- * TurnToRider and WalkToTarget keep `body` as their own local, so
- * FaceBasisAlong gets `body->rot` as a value of its own (an inline argument
- * that is a local of another inline is not substituted).
- *
- * Stack slots: state 0's reach test is an inline helper (IsPlayerAtMouth),
- * and states 1 and 4 and HoldRider work in Vecs the caller declares
- * (`heading` first), as retail's slots show: an inline's own locals would
- * be created last, when the bottom-up inliner expands it, and land below the
- * other inlined bodies' (MWCC gives slots in reverse order of creation).
  */
 void TickSalamander(Scene *scene, Actor *actor) {
     SalamanderExtraData *state = actor->extraData;
@@ -612,9 +559,6 @@ static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *r
  *
  * Makes `node` a water splash (code 0x40), hidden until StartWaterSplash,
  * drawn as kind 2, with a child actor to play its frames. Returns `node`.
- *
- * Retail's call to AllocChildActorWithShapeRecordBuffer leaves r4 = 2 from
- * the draw kind store; the callee takes one argument and never reads it.
  */
 Actor *InitWaterSplash(Actor *node) {
     WaterSplashExtraData *sub;

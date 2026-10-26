@@ -95,16 +95,10 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Blends `actor`'s own extraData substruct's own +0x70/+0x78 paired-float fields
- * with `actor`'s own +0x38/+0x40 fields, scaled by `offset` and added (`entry->0x70 *
- * c + a->0x38`, `entry->0x78 * c + a->0x40`, paired- single throughout),
- * storing the results into `part`'s own extraData substruct's own +0x20/+0x28
- * fields. Also stores `part` at `actor`'s own extraData `+ idx*4
- * + 0x20`, and copies a halfword from `part`'s own extraData+0x1c into `actor`'s own
- * extraData `+ idx*2 + 0x4c` (idx is a running signed-byte counter at `actor`'s
- * own extraData+0x64, incremented at the end). Was previously unclaimed,
- * address-contiguous right after this file's own function; confirmed 1 real
- * caller (game/ KeroNatives_8002C040.c's OpAddLaunchPadPart).
+ * Appends `part` to the launch pad's `parts` list: places the part's base
+ * at the pad's position plus `offset` along the pad's aim, and records the
+ * part's point value in `partValues`. Called by the script native
+ * OpAddLaunchPadPart.
  */
 void AddLaunchPadPart(Actor *actor, Actor *part, f32 offset) {
     LaunchPadExtraData *extraData = actor->extraData;
@@ -238,8 +232,6 @@ static inline void StartLaunchPadStep(Actor *actor, s32 event, LaunchPadExtraDat
  * pitch, event 7 runs and the launch pad goes to state 5. Each part that is level
  * with the held actor and has a zero counter byte hits it (HitBonusBubble).
  * Returns 0.
- *
- * NonMatching: register numbering only (the parts cursor of the pop loop).
  */
 static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     PlainMtx44 yaw;

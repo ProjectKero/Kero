@@ -125,11 +125,9 @@ Actor *InitChomp(Actor *ctx) {
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Writes 2 s16 fields (+0x38/+0x3A) and 1 f32 field (+0x50) into the
- * actor's own extra-data buffer. Reached only through
- * g_keroNatives via KeroNatives_8002E2AC's
- * merged OpSetChompLaunch half, which forwards 3 raw
- * stack values plus a trailing float.
+ * Sets the Chomp's launch yaw, yaw spread and maximum launch speed.
+ * Reached only through the script native OpSetChompLaunch, which forwards
+ * three stack values.
  */
 void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
     ChompExtraData *extraData = ((Actor *) actor)->extraData;
@@ -156,15 +154,6 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  * player is shot out at a random speed and yaw (its launch direction is set,
  * ResetWalkerForLaunch) and event 2 runs. 4: rests 1.0f seconds. 5:
  * plays the fourth log, puts the actor back at its home and goes to 0.
- *
- * State 0's ground-plane delta to the player is a Vec (two scalars number
- * its floating-point registers differently).
- *
- * The `(s32) actor` handed to the script calls is one conversion, which
- * the optimizer keeps in its own register for the whole function (retail's
- * `mr r28, r30`).
- *
- * Equivalent: register numbering only.
  */
 void TickChomp(Scene *scene, Actor *actor) {
     ChompExtraData *extra = actor->extraData;

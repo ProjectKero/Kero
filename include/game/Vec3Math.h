@@ -26,11 +26,7 @@ f32 NormalizeVec3(Vec *v);
 f32 ComputeXZInverseDistance(f32 *delta);
 
 /* sqrt(delta[0]^2 + delta[2]^2) - horizontal/XZ-plane distance, y ignored.
- * See ComputeDistanceHelpers's own doc comment. Real 1-arg signature
- * confirmed via retail disasm (r4 is never read) - 2 separate earlier-pass
- * callers (ResolveSweepVsCapsuleNode, OpQueryShot) had each
- * guessed a different, wrong extra-arg shape for this same address before
- * this file's own body was independently landed. */
+ * See ComputeDistanceHelpers's own doc comment. */
 f32 ComputeXZDistance(f32 *delta);
 
 /* sqrt(delta[0]^2 + delta[1]^2 + delta[2]^2) - full 3D Euclidean
@@ -39,11 +35,8 @@ f32 ComputeDistance3D(f32 *delta);
 
 void MulVec4InPlace(register f32 *dst, register const f32 *other);
 
-/* Real paired-single RGBA lerp: out4 = in4 + (end4 - in4) * t. `t` is a
- * genuine 4th argument passed in f1 - every existing call site in this
- * project was dropping it entirely (a real bug, found and fixed
- * alongside this function's own landing; see DrawScreenFadeOverlay
- * and the 3 game/LevelStateUpdate*.c call sites for the fix). */
+/* Paired-single RGBA lerp: out4 = in4 + (end4 - in4) * t. Used by
+ * DrawScreenFadeOverlay and the game/LevelStateUpdate*.c updates. */
 void LerpScreenFadeOverlay(f32 *out4, f32 *in4, f32 *end4, f32 t);
 
 void AddScaledVec4(f32 *dest4, f32 *src4, f32 scale);

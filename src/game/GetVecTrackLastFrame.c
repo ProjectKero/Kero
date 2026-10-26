@@ -61,8 +61,7 @@ void SetAnimationPosTrack(AnimationTracks *tracks, TrackFile *src) {
  * @note Match: 100%
  *
  * The frame of the last key of the rotation track of `tracks`, or 0 for an
- * empty or unrecognized one. Types 4 and 5 have the same key layout, and retail
- * compiled them as two separate cases.
+ * empty or unrecognized one. Types 4 and 5 have the same key layout.
  */
 u32 GetQuatTrackLastFrame(AnimationTracks *tracks) {
     QuatTrack *track = &tracks->rot;

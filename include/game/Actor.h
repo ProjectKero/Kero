@@ -5,59 +5,28 @@
 #include <dolphin/mtx.h>
 
 /**
- * Real fixed-size actor slot (0x80 bytes, confirmed ground truth via
- * game/AllocActorSlot.c's own `memset(s, 0, 0x80)` and its `<<7`
- * pool-stride bump-allocation math). Every actor comes from one shared
- * fixed-size pool (`g_scene->actorPool`) - this struct is the
- * common part every actor type shares; per-type polymorphic data lives
- * behind the `extraData` pointer instead (see ActorTree's own
- * per-type `extraSize` dispatch - 0 for most types, a fixed 0x120 for
- * type 8, a dynamic 0x84 for type 13 via GetSfxEmitterExtraDataSize.c -
- * confirming extraData is a genuinely per-type-sized, not fixed-layout,
- * allocation, not a struct field this header can enumerate).
- * `poolBackLink`
- * (+0x0C) and `listNext` (+0x1C) are two DIFFERENT fields, not one
- * dual-purpose one - AllocActorSlot.c reads/writes them at disjoint
- * offsets, so a freed slot's list linkage never overlaps the allocated
- * back-link. IMPORTANT: converting a raw offset-cast call site to real
- * struct-field access is not always codegen-neutral even when the
- * field identity is 100% correct - always verify each conversion with
- * a fresh rawdiff. If it regresses, don't just give up and revert to
- * raw casts - dig into the actual instruction diff first
- * (`elfutil.py diff ... --full`) to find the real cause; it is
- * sometimes fixable. Confirmed real case: SetSalamanderPoint's
- * SpawnSalamanderController regressed from TRUE 100% to 47 real diffs
- * when first converted via an added `Actor *parent = (Actor *) arg;`
- * local - the instruction diff showed retail keeping `parent` in r30/
- * `child` in r31 while the extra-local version swapped them. Declaring
- * the PARAMETER ITSELF as `Actor *` (not an internal cast-local)
- * reproduced retail's exact register assignment - TRUE 100%, no revert
- * needed. When a struct-typed local vs. a struct-typed PARAMETER
- * produces different codegen, prefer retyping the parameter directly.
- * When retyping a function to take `Actor *` directly, update every
- * call site to cast its argument to `(Actor *)` explicitly - never rely
- * on an implicit `void *` -> `Actor *` conversion (whether via a bare
- * `(void *)` cast or no cast at all).
+ * A fixed-size actor slot (0x80 bytes; AllocActorSlot clears each one with
+ * `memset(s, 0, 0x80)`). Every actor comes from one shared fixed-size pool
+ * (`g_scene->actorPool`): this struct is the part every actor type shares,
+ * and per-type data lives behind the `extraData` pointer instead (ActorTree
+ * sizes it per type: 0 for most types, 0x120 for type 8, 0x84 for type 13
+ * via GetSfxEmitterExtraDataSize). `poolBackLink` (+0x0C) and `listNext`
+ * (+0x1C) are two different fields, so a freed slot's list linkage never
+ * overlaps the allocated back-link.
  */
 /*
  * Collision-tree view of the same record:
  *
  * Seen as a node in the level's spatial collision tree (BSP/octree-style),
- * shared by every point-vs-node / sweep-vs-node collision test in the
- * cluster around 0x800B2000-0x800B7900 - the terrain/landing collision
- * system for the game's core bottle-cap-throw mechanic. One struct
- * services two roles this cluster's own functions exercise:
+ * shared by every point-vs-node / sweep-vs-node collision test of the
+ * terrain/landing collision system. One struct serves two roles:
  *
  *  (a) tree-traversal node - walked by the octree range query
- *      (QueryCollisionTreeRange) and the AABB-merge walk (MergeAabbTreeRecursive, just outside
- *      this cluster's own scope) via `next`/`child`/`type`.
+ *      (QueryCollisionTreeRange) and the AABB-merge walk
+ *      (MergeAabbTreeRecursive) via `next`/`child`/`type`.
  *  (b) leaf "shape" descriptor - tested by every point/sweep-vs-node
- *      function in this cluster via `flags`/`shapeIndex`/the AABB
- *      extents/`pos`/the orientation basis/`scale`.
- *
- * Field offsets are confirmed via full instruction cross-check against retail
- * disasm across many call sites (see each field's own comment for the
- * confirming function(s)).
+ *      function via `flags`/`shapeIndex`/the AABB extents/`pos`/the
+ *      orientation basis/`scale`.
  */
 struct Actor;
 

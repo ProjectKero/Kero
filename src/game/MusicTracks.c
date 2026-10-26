@@ -49,10 +49,7 @@ void PlayStreamTrackAsSe(s32 track) {
  *
  * Looks up `g_musicTracks[value]`'s own `filename` field (the 76-track
  * music table, see game/AssetTables.c) and forwards it to
- * the real no-op PreloadMusicFile. Was previously unclaimed, address-
- * contiguous right before this file's own function below; confirmed 1
- * real caller (KeroNatives_8002ABA8), passing a
- * dead load from `ctx-4`.
+ * the no-op PreloadMusicFile. Called by OpPreloadMusicTrack.
  */
 void PreloadMusicTrack(s32 value) {
     PreloadMusicFile((s32) g_musicTracks[value].filename);

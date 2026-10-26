@@ -38,15 +38,12 @@ void SetSoundChannelVolume(s32 channel, s32 volume, s32 fadeMs);
  * The ids are s32: LoadSongBank passes the source words untruncated. */
 void SetSongBankEntry(s32 index, s32 groupId, s32 songId, void *arrangement);
 
-/* Lazily allocates (via the function pointer at g_songBankState+0x0, called
- * with `count * sizeof(SongBankEntry)` as its own single argument -
- * presumably Z_Malloc or an equivalent wrapper, real target not
- * independently confirmed) and zero-initializes a `count`-entry
- * SongBankEntry table if g_songBankState+0x464 (the cached table pointer)
- * isn't already set, then sets every entry's own `handle` field to -1.
- * No-op if the table already exists (a real once-only guard, not a fresh
- * decompile guess - retail never re-allocates or re-zeroes on a 2nd
- * call). Sole known caller: LoadSongBank(16).
+/* Lazily allocates (via the allocator function pointer at
+ * g_songBankState+0x0, probably Z_Malloc or a wrapper of it) and
+ * zero-initializes a `count`-entry SongBankEntry table if
+ * g_songBankState+0x464 (the cached table pointer) isn't already set, then
+ * sets every entry's `handle` field to -1. Does nothing if the table
+ * already exists. Sole caller: LoadSongBank(16).
  */
 void InitSongBankTable(s32 count);
 

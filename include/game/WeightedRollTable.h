@@ -10,7 +10,7 @@ typedef struct WeightedRollRange {
 } WeightedRollRange;
 
 /* Holds 17 outcomes, but 17 ranges from +0x17 do not fit in 0x38 bytes:
- * retail indexes ranges[16], whose `start` is the next table's unk00[0].
+ * ranges[16] is indexed anyway, and its `start` is the next table's unk00[0].
  * ClearWeightedRollTables's memset clears 2 bytes past the last table for
  * the same reason. */
 typedef struct WeightedRollTable {

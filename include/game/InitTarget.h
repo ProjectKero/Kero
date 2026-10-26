@@ -6,16 +6,8 @@
 
 void InitTarget(Actor *ctx);
 
-/* value is s32-wide here, not s8: the real body (game/
- * SetTargetTable) only ever STORES this into an
- * 8-bit field (`*(s8 *)(extraData+0x27) = value`), which truncates
- * identically via `stb` no matter how wide the incoming parameter is
- * declared - so widening it to the sole real caller's own actual s32
- * (KeroNatives_8002D9D4's OpSetTargetTable,
- * which forwards a raw un-narrowed argSlot word) costs the callee
- * nothing while letting that caller use this header directly instead
- * of a local s32-typed override. Verified both ends stay 100%/100%
- * fuzzy-matched after this change. */
+/* Stores `value` into the target's 8-bit field at extraData+0x27. Its
+ * caller (OpSetTargetTable) passes a raw argSlot word. */
 void SetTargetTable(Actor *actor, s32 value);
 
 #endif

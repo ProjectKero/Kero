@@ -69,10 +69,6 @@ static inline s32 *SendMarkerFace(s32 *cursor, GXPrimitive prim, s32 count, Vec 
  * ClipVertex records, sent with SendMarkerVertex centred on `landing` with
  * `right`/`up` as the texture axes. Finishes with
  * SetRenderOption(RENDER_OPTION_DEPTH_BIAS, 0).
- *
- * NonMatching: retail keeps each face's vertex pointer in its own saved
- * register (copied from the cursor and back) where ours shares one, and
- * the projection's two scaled pairs take f0/f1 the other way round.
  */
 void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *landing, Vec *normal, s32 packed, f32 scale) {
     Plane planes[6];

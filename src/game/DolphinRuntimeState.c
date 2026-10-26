@@ -11,8 +11,7 @@
 #include "musyx/musyx.h"
 
 /* The game's first block of uninitialized globals. Each later file's
- * globals are defined in that file. MWCC emits .bss in reverse declaration
- * order, so g_fadeState (declared last) comes first. */
+ * globals are defined in that file. */
 
 /* The actor of each render slot, indexed by slot - 1. */
 Actor *g_actorTable[640];

@@ -1,10 +1,8 @@
 /* The game's localized menu and system text: the per-language string
  * tables (character names, VS setup, options help, bottle caps), the
- * two-string prompt pairs in .sdata, the language preview lines and the
- * disc/system messages. Every string is a literal: the unit's .rodata and
- * .sdata2 pools are those strings, in the order the tables use them.
- * Japanese text is Shift-JIS, written as \x escapes with the text in a
- * comment. */
+ * two-string prompt pairs, the language preview lines and the disc/system
+ * messages. Japanese text is Shift-JIS, written as \x escapes with the
+ * text in a comment. */
 
 #include <stddef.h>
 
@@ -950,9 +948,7 @@ char **g_helpPopupTexts6[6] = {
     (void*)g_helpPopupTexts6It,
 };
 
-/* The Japanese options help. Nothing references it, so the compiler drops the
- * array, but its two lines are already pooled here, ahead of the other
- * languages' help text, as in retail. */
+/* The Japanese options help. Nothing references it. */
 static char *sOptionsHelpTextJp[2] = { "\x83\x54\x83\x45\x83\x93\x83\x68\x82\xCC\x83\x58\x83\x65\x83\x8C\x83\x49\x81\x5E\x83\x82\x83\x6D\x83\x89\x83\x8B\x82\xF0\x81\x40\x82\xAB\x82\xE8\x82\xA9\x82\xA6\x82\xDC\x82\xB7\x81\x42" /* サウンドのステレオ／モノラルを　きりかえます。 */, "\x82\xB5\x82\xF1\x82\xC7\x82\xA4\x82\xAB\x82\xCC\x82\xA4\x82\xCC\x82\x6E\x82\x6D\x81\x5E\x82\x6E\x82\x65\x82\x65\x82\xF0\x81\x40\x82\xB9\x82\xC1\x82\xC4\x82\xA2\x82\xB5\x82\xDC\x82\xB7\x81\x42" /* しんどうきのうのＯＮ／ＯＦＦを　せっていします。 */ };
 
 char *g_optionsHelpTextEn[4][2] = {
@@ -1248,18 +1244,8 @@ char *g_helpPopupTitleTexts[6] = {
     "Menu",
 };
 
-/* Real definition of g_languagePreviewStrings - the language-select
- * screen's per-language preview-sentence pointer table (see
- * LanguageSelectMenuDraw's own writeup: `extern u8
- * *g_languagePreviewStrings[5]`, read as `g_languagePreviewStrings[cursor]`
- * and passed to DrawText). Confirmed address .data:0x8016A340. Every
- * entry is an R_PPC_ADDR32 relocation (extracted via
- * tools/elfutil.py's read_relocations() against the auto-generated
- * reference object for this span, not guessed) pointing at one of the 5
- * real EFIGS preview-sentence strings already landed as `char[]` globals
- * in game/sweep_data/sweep_data_80143640.c (see that file's own header
- * comment: "real EFIGS localized strings extracted from build/orig_main.dol"). */
-
+/* The language-select screen's preview sentence for each language, indexed
+ * by the cursor and passed to DrawText (LanguageSelectMenuDraw). */
 char *g_languagePreviewStrings[5] = {
     "Text Displayed in English.",
     "Texto mostrado en espa\361ol.",
@@ -1267,33 +1253,6 @@ char *g_languagePreviewStrings[5] = {
     "Text wird in Deutsch angezeigt",
     "Testo visualizzato in italiano.",
 };
-
-/* ---- formerly game/sweep_data/sweep_data_8016A354.c (same retail translation unit) ---- */
-
-/* Real relocation-resolved claim of a sub-range of the former
- * auto_05_80164714_data unclaimed .data span (see
- * src/game/KeroNativeTable.c / FrontEnd.c /
- * BannerLocalizedText.c / LanguagePreviewStrings.c for the real
- * structures independently identified elsewhere in this same
- * original span - this file covers what's left AROUND those).
- * Every relocation entry here (`void*` array elements pointing at a
- * real named function or data symbol, with a real byte addend where
- * the target is a switch-statement jump table landing mid-function)
- * is an R_PPC_ADDR32 relocation extracted directly
- * from decomp-toolkit's own auto-generated reference object for this
- * span (tools/elfutil.py's read_relocations()) - not guessed. Words with
- * NO relocation are plain data (verified: not a pointer at that
- * word) - represented as `u32` (portable 32-bit words, correct for
- * any target endianness) since individual field-level semantics for
- * this non-pointer data were not recoverable in the time available
- * (checked for a consistent record stride and for embedded text;
- * found one real string table - see g_langFileSuffixes below - but
- * nothing else - see the per-symbol names/sizes below, which ARE
- * decomp-toolkit's own real confirmed symbol boundaries, not
- * arbitrary chunking). Also cross-referenced every symbol name
- * against the whole existing codebase for an already-known real
- * type/accessor before finalizing - see individual symbol comments
- * below where one was found and retyped accordingly. */
 
 void *g_resultsPopupLinesA[6] = {
     (void*)g_buyChoiceJp,

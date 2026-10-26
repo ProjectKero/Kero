@@ -28,11 +28,6 @@ static inline s32 ReadCardBlock(CARDFileInfo *fileInfo, void *buf, s32 length, s
  * renamed into place and its slot rescanned, or deleted if the rename
  * fails. Unlike WriteCardFileByName, a frame whose icon format is NONE
  * shows the image of the next frame that has one (image 0 if none does).
- *
- * Both card reads go through ReadCardBlock, a plain CARDRead forwarder; with
- * it, and fileNo declared before diskId, the saved registers match retail
- * (rawdiff 85 calling CARDRead directly). The forwarder was found from a
- * permuter output that wrapped the comment read in an inline helper.
  */
 s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
     CARDFileInfo fileInfo;

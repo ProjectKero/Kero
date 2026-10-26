@@ -171,13 +171,9 @@ void SetDirtClodDustColor(void *owner, TaskParticle *particle, f32 scale) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Byte-identical twin of AddPerpendicularXZ's own function (same
- * instruction sequence) - accumulates a 2D delta
- * from `origin`'s own +0x38/+0x40 (an x/z-style position pair) against `point`'s
- * own +0x0/+0x8 fields into `out`'s own +0x0/+0x8 fields: `out->0 +=
- * b->8 - a->0x40`, `out->8 -= b->0 - a->0x38`. Was previously
- * unclaimed; 4 real call sites confirmed (0x800885f0 and 3 siblings),
- * all themselves still fully unclaimed.
+ * A second copy of AddPerpendicularXZ: adds the ground-plane perpendicular
+ * of `point` minus `origin`'s position to `out`
+ * (`out->x += point->z - origin->pos.z`, `out->z -= point->x - origin->pos.x`).
  */
 void AddPerpendicularXZ3C(Actor *origin, Vec *point, Vec *out) {
     f32 dz = point->x - origin->pos.x;
@@ -188,10 +184,7 @@ void AddPerpendicularXZ3C(Actor *origin, Vec *point, Vec *out) {
 
 /* Spawns a dust emitter at `actor`'s space origin (half a unit up) with
  * a particle actor carrying its task, stopped by StopDirtClodDust and
- * IsDirtClodDustDone. A plain static here, as retail's pool shows: compiled
- * between DrawParticleBillboards and SetDirtClodDustColor (deferred
- * functions go in reverse), then inlined into TickDirtClod; the linker
- * strips the unused copy. */
+ * IsDirtClodDustDone. */
 static void PuffDirtClodDust(Actor *actor) {
     DirtClodExtraData *self = actor->extraData;
     Actor *emitter;

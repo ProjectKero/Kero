@@ -11,10 +11,7 @@
  * @note Match: 100%
  *
  * Counts the tiny tees chained after `actor` through their extra data's
- * body.next (TinyTeeExtraData, which sits just after this in retail). The
- * loop keeps a pointer to the current link (`ptr`) rather than reloading
- * `cur->body.next`, so the "+0x1C then dereference" stays two instructions
- * per site as in retail instead of folding into one indexed load.
+ * body.next (TinyTeeExtraData).
  */
 s32 CountActorChainLength(void *actor) {
     TinyTeeExtraData *cur = ((Actor *) actor)->extraData;

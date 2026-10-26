@@ -31,7 +31,8 @@
 #include "game/ActorEvent.h"
 #include "game/VertexFormats.h"
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+/* Per-level counts of randomly picked kind 1 and kind 2 flies (InitFly);
+ * the kind 2 count is never incremented. */
 s32 g_flyKind1Count;
 s32 g_flyKind2Count;
 
@@ -245,8 +246,6 @@ void EatFly(Actor *fly) {
  * to the fly with StartJumpToFly (state 4, settled); the frog eats it on
  * arrival (EatFly). State 2, set by EatFly, fades: after 0.5f seconds event 3
  * runs, the fly is flagged 0x20000000 and the state is 4.
- *
- * NonMatching: register numbering only (retail keeps the tick in r29 and the actor in r30, and reuses r29 for the frog in state 0).
  */
 void TickFly(Scene *scene, Actor *actor) {
     FlyExtraData *extra = actor->extraData;

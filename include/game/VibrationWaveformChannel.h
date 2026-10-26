@@ -7,8 +7,7 @@
 /* One vibration-waveform channel record - the object the g_rumbleWaveformSteps callback
  * table entries are invoked with as `channel + 4` (see AdvanceRumbleWaveforms.c). Shared by
  * the four table callbacks: RumbleWaveformPulse, RumbleWaveformDecay,
- * RumbleWaveformSine, RumbleWaveformRamp. Offsets/types from each callback's
- * retail disasm. */
+ * RumbleWaveformSine, RumbleWaveformRamp. */
 typedef struct VibrationWaveformChannel {
     VibrationWaveformFlags flags; /* +0x00 - active bit + reserved */
     u8 padIndex;                  /* +0x01 - the pad this channel drives (InitPadRumbleChannelTable) */

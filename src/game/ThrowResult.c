@@ -30,12 +30,6 @@
 #include "game/AlphaBlend.h"
 
 
-/* The signature confirmed via disasm: a 4-float "approach" integrator
- * (current@0, target@4, rate@8, threshold@0xC) - if |target-current| is
- * still past the threshold, nudges current toward target by rate and
- * returns TRUE; otherwise snaps current to target and returns FALSE. */
-
-
 TexturedRect g_throwMarkerBoardRect = { 0, 0, 640, 480, 0, 0, 16384, -4096 };
 
 TexturedRect g_stackedPanelRects[2] = {
@@ -268,11 +262,7 @@ static inline void PlaceThrowResultPair(ThrowResultScreen *screen, s32 i, f32 x,
  * 0x118 apart from x = 40). Board layout kind (+0xA) is 1 when the active
  * player's record is in use or the level was left for reason 2, 4 or 5, and
  * 0 otherwise; the two kinds differ in the position and size of the top
- * widgets.
- *
- * The slots are laid out by an inline (LayOutThrowResultSlots): its counter
- * is a temporary, so the backend's value numbering gives it the zero just
- * stored to the fade alphas, as retail does.
+ * widgets. The slots are laid out by LayOutThrowResultSlots.
  */
 void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
     f32 x;
@@ -627,12 +617,6 @@ static inline void LayOutThrowResultPairs(ThrowResultScreen *screen) {
  * +0x14 set, or the level was left for reason 2, 4 or 5) or lays out the
  * caption board at its resting positions. Finally sets up the pad's repeat
  * state, marks the screen started and plays UI sound 0x187.
- *
- * The active player's sub-record (the 0xA0-byte records start at
- * g_levelData+0x14 in this view) is indexed as an array of 0xA0-byte rows:
- * that spelling keeps the +0x14 as a displacement like retail. NonMatching
- * only for the int-to-float bias double, which lives in the pool shared
- * with the neighbouring throw-result functions.
  */
 void StartThrowResultScreen(ThrowResultScreen *screen) {
 
@@ -675,12 +659,6 @@ void StartThrowResultScreen(ThrowResultScreen *screen) {
  *    stores the truncated result as a byte into `screen[0x928 + i]` -
  *    3 quantized RGB color-channel bytes derived from 3 smoothly-
  *    animated float channels.
- *
- * The outer `threshold`/`step`/`acc` locals must stay declared in
- * that order, and the 3rd block needs its own separate
- * `blockStep`/`blockThreshold` locals rather than reusing the outer
- * pair - both are load-bearing register-allocation constraints, not
- * style choices.
  */
 void TickThrowResultApproachValues(ThrowResultScreen *screen, f32 dt) {
     f32 threshold;
@@ -743,8 +721,7 @@ void TickThrowResultApproachValues(ThrowResultScreen *screen, f32 dt) {
  * @note Size: 0x88
  * @note Match: 100%
  *
- * `screen` is dead (retail's own body overwrites r3 before ever reading it).
- * Calls SetTexturedQuadState(1), then draws both rects of
+ * `screen` is unused. Calls SetTexturedQuadState(1), then draws both rects of
  * `g_stackedPanelRects` (a 2-element array) via DrawQuadOffsetXY, each with
  * the same truncated (round-toward-zero) offsets read from `board[0]`/
  * `board[4]` (except the 2nd call's dy offset has 0x30 added). One of g_throwMarkerDraws' entries.
@@ -763,8 +740,8 @@ void DrawStackedPanel(void *screen, f32 *board, f32 boardW, f32 boardH, f32 dept
  * @note Size: 0x6C
  * @note Match: 100%
  *
- * `screen` is dead (retail's own body overwrites r3 before ever reading it).
- * Calls SetTexturedQuadState(1), then draws `g_stackedPanelForegroundRect` via
+ * `screen` is unused. Calls SetTexturedQuadState(1), then draws
+ * `g_stackedPanelForegroundRect` via
  * DrawQuadOffsetXY(&g_stackedPanelForegroundRect, 1, b[0], b[4]) - the 2
  * float-to-int truncated (round-toward-zero) offsets read from `board`.
  * One of g_throwMarkerDraws' entries.
@@ -907,8 +884,6 @@ void DrawSplitFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth)
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_splitFrameRects[0], 1, x, y);
     shelf = y + 0x20;
-    /* mid and bottom are first assigned inside the call, which is where retail
-     * computes them (after the next quad address is formed). */
     DrawQuadAtCorners(&g_splitFrameRects[1], 1, x, shelf, mid = x + 0xC8, bottom = y + 0x38);
     DrawQuadOffsetXY(&g_splitFrameRects[2], 1, x, bottom);
     DrawQuadOffsetXY(&g_splitFrameRects[3], 1, mid, y);
@@ -921,8 +896,8 @@ void DrawSplitFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth)
  * @note Size: 0x90
  * @note Match: 100%
  *
- * `screen` is dead (retail's own body overwrites r3 before ever reading
- * it). Calls SetTexturedQuadState(1), then draws `g_splitFrameForegroundRects[0]` via
+ * `screen` is unused. Calls SetTexturedQuadState(1), then draws
+ * `g_splitFrameForegroundRects[0]` via
  * DrawQuadAtCorners with corners offset from the truncated
  * (round-toward-zero) x/y read from `board[0]`/`board[4]` (x+0x12,y+0xc,
  * x+0xd0,y+0x44), then draws `g_splitFrameForegroundRects[1]` via DrawQuadOffsetXY
@@ -942,7 +917,7 @@ void DrawSplitFrameForeground(void *screen, f32 *board, f32 boardW, f32 boardH, 
  * @note Size: 0x3AC
  * @note Match: 100%
  *
- * A byte-identical copy of DrawWindowFrame; the other table entry.
+ * An exact copy of DrawWindowFrame; the other table entry.
  */
 void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
@@ -995,11 +970,6 @@ void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
  * fade value (+0x94C, 0 to 1) is not zero, the tinted overlay on top of them.
  * A table entry; the window object's other fields are not known yet.
- *
- * The frame size is in float locals: written as literals, MWCC puts the
- * constant first in each `x + width` and the float registers come out
- * swapped. `y2` and `lower` are assigned inside the call arguments, which
- * is what places their adds where retail has them.
  */
 void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
@@ -1133,8 +1103,6 @@ static inline s32 BindFrogMarkerTexture(ThrowResultScreen *screen, s32 frogKind)
  *     stacked captions via DrawMultilineText.
  *  6. A final shaking quad with the same corner offsets as
  *     UpdateLevelStateAttractMode's caption quad.
- *
- * Residual: saved-register numbering around the two marker loops.
  */
 void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     SceneView *actor = g_scene->activeView;

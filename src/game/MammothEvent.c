@@ -81,8 +81,7 @@ void ResumeMammothEvent(Actor *actor) {
 }
 
 /* True when the compare-actor at `sub+0x2c` exists and `target` is within
- * 6.0 units of it on the ground plane. Retail inlines this into states 0
- * and 1 separately. */
+ * 6.0 units of it on the ground plane. Used by states 0 and 1. */
 static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target) {
     Actor *cmp = sub->nearActor;
     f32 dx, dz;

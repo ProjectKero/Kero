@@ -27,8 +27,7 @@
  *
  * The 2 early `avail_in`/`avail_out` narrowing-truncation checks can
  * never actually fail on this 32-bit target (`uInt`/`s32` are the same
- * width), but retail keeps them rather than optimizing them away, and
- * this compiles the same way for the same reason.
+ * width).
  */
 s32 InflateBuffer(void *dst, s32 *sizeInOut, const void *src, s32 srcLen) {
     z_stream strm;

@@ -46,8 +46,7 @@ typedef struct {
 static s32 CatchLevelPlayer(DinoBirdExtraData *self);
 
 /* Adds a point to the polyline of `actor`, and the length up to it. The
- * point's coordinates are never set: retail stores whatever its float
- * register held. */
+ * point's coordinates are never set, so it gets whatever was left over. */
 static inline void AppendPoint(Actor *actor) {
     DinoBirdExtraData *extra = (DinoBirdExtraData *) actor->extraData;
     f32 unset;
@@ -135,16 +134,9 @@ Actor *InitDinoBird(Actor *source, Actor *target) {
  * @note Size: 0x88
  * @note Match: 100%
  *
- * Byte-shape-related twin of this file's own AppendDinoBirdSecondPathPoint, but uses a
- * single shared counter at +0x22 for both arrays: appends `point` (a Vec3)
- * into a 0xc-byte-stride array at `actor`'s own extra-data buffer +0x2C,
- * indexed by that counter. Then, into a 4-byte-stride array at +0xB4
- * (same index): if the counter is 0, does nothing to this 2nd array;
- * if the counter is 1, stores `knot` directly; otherwise (>=2) adds `knot`
- * to the value at the previous slot (+0xB4 relative to the current
- * entry). Finally increments the +0x22 counter. Was previously
- * unclaimed; sole real caller (KeroNatives_8002E934)
- * already used the pre-existing header's signature.
+ * Appends `point` to splineA and gives it the knot `knot` past the
+ * previous one (the first point's knot is left alone, the second's is
+ * `knot` itself). Sole caller: OpAppendDinoBirdPathPoint.
  */
 void AppendDinoBirdPathPoint(Actor *actor, Vec *point, f32 knot) {
     DinoBirdExtraData *extraData = actor->extraData;
@@ -171,15 +163,9 @@ void AppendDinoBirdPathPoint(Actor *actor, Vec *point, f32 knot) {
  * @note Size: 0x88
  * @note Match: 100%
  *
- * Appends `point` (a Vec3) into a 0xc-byte-stride array at `actor`'s own
- * extra-data buffer +0xEC, indexed by the byte counter at +0x21. Then,
- * into a 4-byte-stride array at +0x17C (same index): if the extra-
- * data's own +0x22 byte is set, adds `knot` to the value at +0x178
- * relative to the current entry (i.e. the same index's own "previous"
- * slot); otherwise stores `knot` directly. Finally increments the +0x21
- * counter. Was previously
- * unclaimed; sole real caller (KeroNatives_8002E934)
- * already used the pre-existing header's signature.
+ * Appends `point` to splineB and stores the knot after it: `knot` past the
+ * previous knot, or `knot` itself while splineA is empty. Sole caller:
+ * OpAppendDinoBirdSecondPathPoint.
  */
 void AppendDinoBirdSecondPathPoint(Actor *actor, Vec *point, f32 knot) {
     DinoBirdExtraData *extraData = actor->extraData;
@@ -237,9 +223,7 @@ void AddDinoBirdBonusBubble(Actor *actor, s32 value) {
 /* The spline parameter for `time` along a carrier spline of `count` segments:
  * whole segments passed plus the fraction through the current one. The
  * segment index counts up past each knot and wraps to 0 at the loop length,
- * taking that length off the time. A negative segment returns t unset.
- * An inline in retail: the early return leaves the loop entered only from
- * a branch, so the loop's setup is placed after the function's last block. */
+ * taking that length off the time. A negative segment returns t unset. */
 static inline f32 GetCarrierSplineParam(DinoBirdExtraData *ctx, CarrierSpline *spline, s32 count, f32 time) {
     f32 t;
 
@@ -416,8 +400,6 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
  * is held at the home position plus the owner's offset turned by `pointMtx`;
  * a carried rider is put on the carrier's attach points as in the other
  * handlers. Returns 0.
- *
- * Byte-identical to retail; the unit stays NonMatching with its two siblings.
  */
 s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     Actor *carrier;
@@ -492,9 +474,6 @@ static inline f32 GetCarrierSplineAParam(DinoBirdExtraData *ctx) {
  * turned into a position as in UpdateDinoBirdState, the carrier is moved
  * there and turned along the move, and the rider (flag 2) is put on the
  * carrier's attach points. Returns 0.
- *
- * The facing pointer is formed inside the turn block, after the distance
- * test, as retail does.
  */
 s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     Actor *rider = ctx->rider;
@@ -746,9 +725,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
 /* Takes the level player as the rider if it is standing (pose 6), not in state 0x80 and
  * rising enough, and close enough to the anchor: its position becomes the home position.
  * A player that is not there at all clears the rider; one that is there but not catchable
- * leaves it. A plain static here, as retail's pool shows: compiled between
- * UpdateSceneViewPathFollow and TickDinoBird (deferred functions go in
- * reverse), then inlined; the linker strips the unused copy. */
+ * leaves it. */
 static s32 CatchLevelPlayer(DinoBirdExtraData *self) {
     Actor *player = g_levelData->player;
 
@@ -815,8 +792,8 @@ static inline f32 GetPathParam(CameraPathExtra *path, f32 t) {
  * UpdateSceneViewSpringFollow), put on eyeGoal plus the target offset, and
  * the look target eases toward the path actor's look-at actor's position plus
  * the offset. A segment below zero skips the wrap and leaves the position
- * unset, so retail evaluates the spline at whatever the float register
- * held, the frame time.
+ * unset, so the spline is evaluated at a leftover value (in practice the
+ * frame time).
  */
 void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
     Vec dir;

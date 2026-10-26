@@ -6,14 +6,6 @@
 #include "game/AnimSkeleton.h"
 #include "game/ShapeRecord.h"
 
-/* This function's own 0x60-byte header, built fresh in ParseResourceBlobAndComputeBounds
- * and returned directly as the whole handle (unlike game/InsertRenderSlotKeyRecordSlow.c's/
- * game/InsertRenderSlotKeyRecordFast.c's separate bump-pool-node + heap-copy split): the
- * caller's raw `data` blob is copied in immediately after this header, in
- * the SAME Z_Malloc allocation - the returned pointer IS both the
- * header and (at +0x60) the copied blob. Field names beyond the confirmed
- * offsets/roles below are unconfirmed; no real struct name found anywhere
- * else. */
 /* A model resource as loaded; ParseResourceBlobAndComputeBounds copies it
  * right after its ParsedBlobHeader. The offsets are from the resource's
  * start. */
@@ -30,6 +22,12 @@ typedef struct ResourceBlob {
     u32 attachPointCount; /* 0x28: AttachPoints, packed after the shape table */
 } ResourceBlob;
 
+/* The 0x60-byte header ParseResourceBlobAndComputeBounds builds and returns
+ * as the whole handle (unlike game/InsertRenderSlotKeyRecordSlow.c's/
+ * game/InsertRenderSlotKeyRecordFast.c's separate bump-pool-node + heap-copy
+ * split): the caller's raw `data` blob is copied in immediately after this
+ * header, in the SAME Z_Malloc allocation - the returned pointer IS both the
+ * header and (at +0x60) the copied blob. */
 typedef struct ParsedBlobHeader {
     u8 flags;             /* 0x00 - bit 0 set if any record below (pass 3) was flagged 1 */
     u8 type;                /* 0x01 - always 3 */

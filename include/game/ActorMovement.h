@@ -34,14 +34,10 @@ s32 FindGroundHeightFromActorPos(struct Actor *actor, struct RenderSlotExtraData
 
 s32 FindGroundHeightWithOctree(struct Actor *actor, struct RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut);
 
-/* The signature derived from the richest of its 3 real callers
- * (UpdateHoleCompletionMovementState, which genuinely reads back a written `void *`
- * through this 3rd out-param - case 3 of its own switch on the return
- * value stores it to `obj+8`). UpdateTrajectoryGroundNormalMovementState, UpdateTrajectoryFallbackSearchMovementState
- * both always pass literal 0 for this argument (their own local externs
- * previously typed it `s32 zero`) - compiles identically to a NULL
- * void**, not a real disagreement, just a less precise type at those 2
- * call sites. */
+/* Writes a pointer through `hitOut`: UpdateHoleCompletionMovementState
+ * reads it back (when the result is 3, into obj+8);
+ * UpdateTrajectoryGroundNormalMovementState and
+ * UpdateTrajectoryFallbackSearchMovementState pass NULL. */
 s32 FindGroundHeight(struct Actor *actor, struct RenderSlotExtraData *obj, void **hitOut);
 
 s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, f32 reach);
@@ -51,20 +47,12 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
  * whether there is one. */
 s32 FindSteppableNodeAhead(Actor *actor, f32 reach);
 
-/* The signature derived from the richer of its 2 real callers
- * (DispatchActorMovementState, which genuinely reads back a written `void *`
- * through this 5th out-param - `hitOut != NULL` / `hitOut->0x10` are both
- * read after the call). UpdateTrajectoryFallbackSearchMovementState always passes literal 0 for
- * this argument (its own local extern previously typed it `s32 zero`) -
- * compiles identically to a NULL void**, not a real disagreement. */
+/* Writes a pointer through `hitOut`: DispatchActorMovementState reads it
+ * back (and its +0x10) after the call;
+ * UpdateTrajectoryFallbackSearchMovementState passes NULL. */
 s32 ProbePathGroundAhead(struct Actor *actor, struct RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut);
 
-/* Confirmed via ground-truth disasm: 2 args (actor,obj), no meaningful
- * return - every real call site (5 across this ground/ledge-probe
- * cluster) discards the result and the body never sets r3/f1 for a
- * return before any of its `blr` paths. `actor`'s own field reads
- * (+0x38/+0x50/+0x5C/+0x64) confirm it's a real `Actor*` - matches
- * `Actor.posX`/`Actor.rot[1]`/`Actor.rot[2]`. */
+/* Called from 5 sites across the ground/ledge-probe movement states. */
 void AbandonGroundMovement(Actor *actor, struct RenderSlotExtraData *obj);
 
 /* Finds the surface under `pos` for `actor` (whose ground movement state is
@@ -134,9 +122,9 @@ void UpdateLockedLaunchTrajectoryMovementState(struct Actor *actor, struct Rende
 s32 TryLandingBounce(struct Actor *actor, struct RenderSlotExtraData *obj, u16 state114);
 
 /* Starts a sweep for `actor` heading along `dir`: ResetWalkerForLaunch's sibling that
- * takes a direction instead of two floats. Returns 1 when the sweep set up. */
-/* `angle` is never read by the body, but the one caller (the Blizzard
- * Monster's swirl state) computes it into f2 before the call. */
+ * takes a direction instead of two floats. Returns 1 when the sweep set up.
+ * `angle` is unused, though the one caller (the Blizzard Monster's swirl
+ * state) computes and passes it. */
 s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle);
 
 void StartJumpToFly(Actor *actor, Actor *target);
@@ -153,9 +141,6 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
 
 void GrabFrog(Actor *actor, s32 animChannel, s32 loop);
 
-/* Real 1st param is Actor* - confirmed via AbandonGroundMovement's own
- * actor->rot[1]/rot[2]/posX field reads feeding this exact argument,
- * and this function's own actor->extraData/posX field accesses. */
 void SetMovementPose(Actor *actor, s32 pose);
 
 /* The hit position FindGroundHeightWithOctree found when it returns 5. */

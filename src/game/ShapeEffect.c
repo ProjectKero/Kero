@@ -14,8 +14,7 @@
 #include "game/MTRandom.h"
 #include "game/AlignedMtx44.h"
 
-/* The turn the shape effect's basis takes each frame. Its alignment pads
- * DinoBird's data up to it, as in retail. */
+/* The turn the shape effect's basis takes each frame. */
 AlignedMtx44 g_shapeEffectSpinMtx = {{
     {0.956305f, -0.292372f, 0.0f, 0.0f},
     {0.28793f, 0.941776f, -0.173648f, 0.0f},

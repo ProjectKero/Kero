@@ -38,9 +38,6 @@ void AccumulateStickWiggle(s32 unused, s32 ticks, LevelData *level) {
         return;
     }
 
-    /* Real retail re-reads the global here rather than reusing `level`
-     * (both hold the same value at every real call site, but this is
-     * confirmed via disasm, not a guess). */
     pad = g_levelData->pads[activeSlot];
     if (pad == NULL) {
         return;

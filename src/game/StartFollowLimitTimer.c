@@ -9,12 +9,8 @@
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Sets a byte at the actor's own extra-data buffer
- * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with
- * ApplyActorInitValue35 above but otherwise unrelated to it. Confirmed sole
- * caller is OpSetFollowAnimationWaiting
- * (KeroNatives_8002A730), one of the
- * per-actor-type dispatch table's forwarding wrappers.
+ * Sets the follow animation's status (extra data +0x10) to 1, waiting.
+ * Called by the script native OpSetFollowAnimationWaiting.
  */
 void SetFollowAnimationWaiting(void *actor) {
     AnimationNodeState *extraData = ((Actor *) actor)->extraData;
@@ -26,18 +22,7 @@ void SetFollowAnimationWaiting(void *actor) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Real no-op stub - but NOT confirmed void(void). An empty function body
- * compiles to identical bytes regardless of declared parameter count (nothing
- * ever reads a parameter register), so the callee's own disassembly gives
- * ZERO evidence either way - a prior pass wrongly treated "empty body" as
- * proof of "no parameters." The only real evidence is the sole caller,
- * OpApplyActorInitValue35 (KeroNatives_8002A730), whose
- * OWN disasm genuinely sets up an argument in r3 before this call - real,
- * confirmed retail behavior. That's evidence FOR a real 1-arg signature, not
- * against one: same "dead-but-real parameter" pattern already established
- * elsewhere (ReleaseActor, ProjectActorDecal)
- * where a real function genuinely takes an argument it never reads. Modeled
- * as such here - no more caller-side signature override needed.
+ * Does nothing; `arg` is unused. Called by OpApplyActorInitValue35.
  */
 void ApplyActorInitValue35(s32 arg) {
 }
@@ -47,16 +32,10 @@ void ApplyActorInitValue35(s32 arg) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Named the pooled float constant (0.0f) instead of a bare 0.0f
- * literal, closing the old anonymous-vs-named relocation gap. Writes into
- * ctx->0x74 (the established actor sub-state sub-struct, see e.g.
- * SetActorSubStateWord0x0): +0x10 = 3 (a type/state marker byte),
- * +0x14 = 0.0f, +0x18 = value, +0x1C = arg1, +0x20 = arg2. Called from
+ * Starts the follow animation's limit timer: status 3, elapsed 0.0f, limit
+ * `value`, and the `onStart`/`isClear` hooks. Called from
  * ForwardIntFloatWithZeros1's OpStartFollowLimitTimer (part of
- * g_keroNatives) as fn_80087844(list[-2], *(f32*)&list[-1], 0, 0) -
- * confirms the (ctx, value, arg1, arg2) parameter order via the EABI's
- * separate GPR/FPR argument counting (list[-2] to ctx/r3, the float to f1,
- * the two hardcoded zeros to r4/r5).
+ * g_keroNatives) as StartFollowLimitTimer(list[-2], *(f32*)&list[-1], 0, 0).
  */
 void StartFollowLimitTimer(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear) {
     AnimationNodeState *sub = ctx->extraData;

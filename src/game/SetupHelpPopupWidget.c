@@ -45,12 +45,10 @@ static inline void AddHintListItems(PadTriggerPopupRecord *node, char **table, s
  * Every kind then installs HelpPopupCallback as the draw callback, places the
  * popup at (boxX, boxY) without sliding, sets its colors, and stores
  * `resourceSlot` when given. A kind above 16 skips the switch and uses
- * whatever the locals hold; retail has no default case.
+ * whatever the locals hold (there is no default case).
  *
  * Kinds 10-13 list the seen hints of one range each through
  * AddHintListItems.
- *
- * NonMatching: register numbering only.
  */
 PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCacheEntry *resourceSlot) {
     PadTriggerPopupRecord *node = AllocPadTriggerPopupRecord();

@@ -219,13 +219,9 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Sibling of BindSpinSwitchKeyframeTexture above
- * (retail-contiguous, immediately following it): same
- * bind-slot-0-from-a-nested-extraData-+0x32-field shape, but reaching
- * the nested sub-object through one extra level of indirection -
- * `actor`'s own extra-data, then that buffer's own +0x90 pointer, then
- * that object's own extra-data supplies the +0x32 texture cache index.
- * Always returns 1. No decompiled `bl` caller found yet.
+ * Sibling of BindSpinSwitchKeyframeTexture: binds texture slot 0 the same
+ * way, but through one extra level of indirection - the texture cache
+ * index comes from the extra data of `actor`'s markerB. Always returns 1.
  */
 BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *actor, void *item) {
     SpinSwitchExtraData *extraData = actor->extraData;

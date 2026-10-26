@@ -5,8 +5,7 @@
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Sibling of DrawWidgetGlyphsMode2 above (retail-contiguous, immediately
- * following it): another real no-op stub.
+ * Widget glyph draw mode 1: does nothing.
  */
 void DrawWidgetGlyphsMode1(WidgetRecord *record, FontAtlasContext *atlas) {
 }
@@ -16,8 +15,7 @@ void DrawWidgetGlyphsMode1(WidgetRecord *record, FontAtlasContext *atlas) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Sibling of DrawWidgetGlyphsMode3 above (retail-contiguous, immediately
- * following it): another real no-op stub.
+ * Widget glyph draw mode 2: does nothing.
  */
 void DrawWidgetGlyphsMode2(WidgetRecord *record, FontAtlasContext *atlas) {
 }
@@ -27,7 +25,7 @@ void DrawWidgetGlyphsMode2(WidgetRecord *record, FontAtlasContext *atlas) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Real no-op stub, not an unclaimed function.
+ * Widget glyph draw mode 3: does nothing.
  */
 void DrawWidgetGlyphsMode3(WidgetRecord *record, FontAtlasContext *atlas) {
 }

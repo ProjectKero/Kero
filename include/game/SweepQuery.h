@@ -60,7 +60,7 @@ static inline void BuildSweepQueryCorners(SweepQuery *query) {
 
 /* Builds the query's world-to-frame matrix into `m` (its `toLocal`, as 16
  * floats) on first use: the transpose of its axes, moved by -origin. `zero`
- * and `one` are the calling file's own pool constants for 0.0 and 1.0. */
+ * and `one` are the calling file's constants for 0.0 and 1.0. */
 static inline void BuildSweepQueryToLocal(SweepQuery *query, f32 *m, const f32 zero, const f32 one) {
     if (query->hasToLocal == 0) {
         m[0] = query->axes[0][0];

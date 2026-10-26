@@ -12,11 +12,9 @@ s8 g_volumeLevels[4] = {0, 60, 100, 127};
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Always returns the constant 0x84. Confirmed sole caller is
- * ActorTree, which uses this as actor type 13's extra-data
- * buffer size (a per-type dispatch that's 0 for most types, a fixed
- * 0x120 for type 8, this dynamic-looking-but-constant value for type
- * 13).
+ * Always returns 0x84, actor type 13's extra-data buffer size. Its sole
+ * caller is ActorTree's per-type size lookup (0 for most types, 0x120 for
+ * type 8, this for type 13).
  */
 s32 GetSfxEmitterExtraDataSize(void) {
     return 0x84;
@@ -49,14 +47,9 @@ void SetSeVolume(s32 level) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * 1-arg thunk, not 0-arg - confirmed via retail disasm
- * (0x800CC608-0x800CC627): a plain stwu/mflr/stw 0x10-frame around a single
- * `bl 0x800CDE34` (ApplySoundMode), with r3 never touched in between, so
- * this function's own argument passes straight through to the callee (the
- * classic hidden-register-forward idiom, same class as ArcSinPoly's float
- * case). Every real caller already passes a value - OptionsMenu's Stereo/Mono
- * options row, PicwickMenuGrid, SaveSlotSelectState,
- * game/HolePreviewStateCluster.c - each via its own local 1-arg extern.
+ * Applies sound mode `mode` (ApplySoundMode). Callers: OptionsMenu's
+ * Stereo/Mono options row, PicwickMenuGrid, SaveSlotSelectState and
+ * game/HolePreviewStateCluster.c.
  */
 void SetSoundMode(s32 mode) {
     ApplySoundMode(mode);

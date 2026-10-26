@@ -22,12 +22,8 @@
 TimingCountdown g_timingCountdown;
 
 
-/* TexturedRect[3]: disasm at 0x8006E070-0x8006E188 loads this table with a
- * clean 0x10-byte stride (0,0x10,0x20) and passes each entry to
- * DrawQuadAtPoints, an undecompiled sibling of DrawQuadAtCorners/
- * DrawColoredQuadAtCorners (0x800A4CAC/0x800A4FA8, same TexturedRect*
- * first-arg convention).
- */
+/* The countdown's quads, drawn by DrawTimingCountdown through
+ * DrawQuadAtPoints. */
 TexturedRect g_timingCountdownRects[0x3] = {
     { 0, 0, 136, 64, 0, 0, 8704, 16384 },
     { 0, 0, 40, 40, 8704, 6144, 11264, 16384 },
@@ -203,18 +199,9 @@ void LatchTimingPress(s32 unused, s32 ticks, LevelData *level) {
  * quads from the 3-entry `g_timingCountdownRects` TexturedRect table (index 0 always,
  * index 2 repeated up to 3 more times, then index 1 once more) via
  * `DrawQuadAtPoints` - the quad count is
- * `5 - g_timingCountdown.remaining`, i.e. more of `g_timingCountdown`'s own state means
- * FEWER quads drawn. Real semantic of `g_timingCountdown`/what this HUD element
- * represents (a streak/combo meter is the leading guess, given the sibling
- * `GetTimingPressError`'s own "clamped distance between 2 s32 fields" reading of
- * the same struct) is NOT confirmed, so the `fn_` name is kept rather than
- * guessing - see game/GetTimingPressError.c's own top comment for what else is
- * known about this struct.
- *
- * `g_timingCountdown`'s base address is cached once into `state` and used
- * for both the [0] and [1] reads, matching retail's own register
- * allocation across the many `bl`s between them - do not re-derive it
- * separately at each site.
+ * `5 - g_timingCountdown.remaining`, i.e. the more remain, the fewer quads
+ * are drawn. See game/GetTimingPressError.c's own top comment for what else
+ * is known about g_timingCountdown.
  */
 void DrawTimingCountdown(void) {
     TextureCacheEntry *tex = &g_levelData->textures[9];

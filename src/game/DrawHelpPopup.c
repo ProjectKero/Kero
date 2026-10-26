@@ -85,19 +85,6 @@ static inline s32 FindNextSelectableItem(PadTriggerPopupRecord *record, s32 inde
  * when the highlight moved. B cancels a cancellable popup; A answers with
  * the highlighted item's id, playing sound 0x178 if the popup closes once
  * answered and 0x179 otherwise. Always returns 1, so the default handling never runs.
- *
- * `next` keeps `index + 1` in its own register through the scroll step, as
- * retail does.
- *
- * NonMatching: equivalent; volatile register numbering only. The
- * FindNextSelectableItem boundary and the `int` counter put the item count in
- * r5 as retail does; retail also holds the index in r7 and `next` in r4, where
- * ours has them in r6 and r7 (and the item pointer in r4 for retail's r6).
- * The oracle's colouring model says numbering `next` right after the
- * `&record->items[index + 1]` common subexpression would give retail's
- * registers; no source spelling that does that has been found. Tried without
- * gain: declaration and initializer orders, `next` spelled out as
- * `index + 1`, a helper for the upward search too.
  */
 s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     PadTriggerPopupItem *entry;

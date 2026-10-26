@@ -38,13 +38,10 @@ f32 g_markerDecalCorners[20] = {
  * same allocator/args as FlushActorMarkerQueue's own
  * `trail` local - into the decal's `vertices`.
  *
- * If that allocation succeeds, computes 5 "corner delta" values into
- * the shared `g_markerDecalCorners` scratch buffer: for each of 5 fixed
- * template corners (real content not confirmed - likely a symmetric
- * footprint/basis, same role as DrawActorMarkerGeometry's own
- * local `corners[10]`), dots the template's xyz against
- * the actor's `pos` and stores `radius - dot` back into each group's 4th
- * float. Hands that buffer to SetGqr6AndCullOctree (4 arguments) along
+ * If that allocation succeeds, fills in the decal's 5 clip planes in
+ * the shared `g_markerDecalCorners` buffer: for each fixed plane normal
+ * (four sides and the floor), dots the normal against the actor's `pos`
+ * and stores `radius - dot` as the plane's distance. Hands that buffer to SetGqr6AndCullOctree (4 arguments) along
  * with the slot's own vertex-record list
  * (`vertices`, freshly allocated above).
  *
@@ -56,22 +53,8 @@ f32 g_markerDecalCorners[20] = {
  * and returns 0 (also the return value whenever the slot array is
  * already full).
  *
- * Sits right before game/OctreeCollision.c (the mesh octree's clip,
- * sphere-push and ground-probe queries) - unlike that unit, this one is
- * its own thing, sharing only
- * SetGqr6AndCullOctree/the "kind + 0x14-byte vertex records" convention with the
- * project's separate Champion-mode actor-marker-decal cluster
- * (DrawActorMarkerGeometry and neighbors) - reinforcing
- * that this whole gap is NOT related to the neighboring sound-test menu
- * cluster it happens to sit next to in address space.
- *
  * The paired-single dot-product math (ps_mul/ps_madd/ps_sum0) is a
- * straight-line, branch-free asm island. Matches once the vertex list is
- * re-read through `ctx->vertices` and the count bumped in place, as retail
- * does.
- *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * straight-line, branch-free asm block.
  */
 s32 ProjectActorDecal(OctreeRoot *octree, Actor *actor, f32 radius) {
     s32 count = octree->decalCount;

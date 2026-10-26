@@ -66,10 +66,9 @@ s32 LayoutText(const char *text, GlyphMetric *glyphs, DrawGlyphParams *outParams
  * summing each printable character's own glyph-table advance byte (same
  * printable-ASCII/extended-Latin-1 range check and glyphTable/base/stride
  * shape as LayoutTextLine, but skips glyphs whose advance byte is exactly 0).
- * Returns 0 immediately if there is no active font atlas.
- * signature/return-as-pixel-width usage already confirmed via
- * DrawPicwickFrogsTab's own real caller (`ComputeTextLineWidth(namePtr) +
- * 0x55`, positioning a bio string after a name's own measured width).
+ * Returns the width in pixels, or 0 if there is no active font atlas.
+ * DrawPicwickFrogsTab, for one, uses it to place a bio string after a
+ * name.
  */
 s32 ComputeTextLineWidth(const char *str) {
     FontAtlasContext *atlas = g_activeFontAtlas;
@@ -150,26 +149,26 @@ s32 LayoutTextLine(char *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32
     return count;
 }
 
-/**
- * @note Address: 0x80137734
- * @note Size: 0x54
- * @note Match: 100%
- *
- * Returns `charCode`'s entry in `atlas`'s glyph table, or NULL if the
- * character is outside the printable-ASCII (0x20-0x7E) and extended
- * Latin-1 (0xA0-0xFE) ranges or no glyph table is loaded. Callers:
- * game/TypewriterText.c's UpdateTypewriterText and game/WidgetRecords.c's
- * AdvanceMessageTypewriter. LayoutText, LayoutTextLine and
- * ComputeTextLineWidth repeat the same lookup inline rather than calling
- * this.
- */
-GlyphTableEntry *GetGlyphTableEntry(FontAtlasContext *atlas, s32 charCode) {
-    s32 base;
-    if ((charCode >= 0x20 && charCode < 0x7F) || (charCode >= 0xA0 && charCode < 0xFF)) {
-        if (atlas->glyphTable != NULL) {
-            base = (charCode < 0x80) ? 0x20 : 0x40;
-            return atlas->glyphTable + (charCode - base);
-        }
-    }
-    return NULL;
+/**
+ * @note Address: 0x80137734
+ * @note Size: 0x54
+ * @note Match: 100%
+ *
+ * Returns `charCode`'s entry in `atlas`'s glyph table, or NULL if the
+ * character is outside the printable-ASCII (0x20-0x7E) and extended
+ * Latin-1 (0xA0-0xFE) ranges or no glyph table is loaded. Callers:
+ * game/TypewriterText.c's UpdateTypewriterText and game/WidgetRecords.c's
+ * AdvanceMessageTypewriter. LayoutText, LayoutTextLine and
+ * ComputeTextLineWidth repeat the same lookup inline rather than calling
+ * this.
+ */
+GlyphTableEntry *GetGlyphTableEntry(FontAtlasContext *atlas, s32 charCode) {
+    s32 base;
+    if ((charCode >= 0x20 && charCode < 0x7F) || (charCode >= 0xA0 && charCode < 0xFF)) {
+        if (atlas->glyphTable != NULL) {
+            base = (charCode < 0x80) ? 0x20 : 0x40;
+            return atlas->glyphTable + (charCode - base);
+        }
+    }
+    return NULL;
 }

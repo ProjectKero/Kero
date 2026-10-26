@@ -9,25 +9,23 @@
 #include "game/SharedConstants.h"
 #include "game/Mtx44Identity.h"
 
-/* MWCC's plain `inline` emits an out-of-line copy where one is needed (see
- * ScaleVec); other compilers need `static inline` to link. */
+/* Plain `inline` under CodeWarrior; other compilers need `static inline` to
+ * link. */
 #ifdef __MWERKS__
 #define PSVEC_INLINE inline
 #else
 #define PSVEC_INLINE static inline
 #endif
 
-/* Paired-single Vec helpers. Under MWCC they are `inline` with asm bodies
- * on register variables, so MWCC allocates their registers freely and
- * schedules them together with the surrounding code, as retail's inlined
- * math is. Elsewhere they call the SDK's portable C_VEC* functions (e.g.
- * libPorpoise's), or plain C where the SDK has no equivalent.
+/* Paired-single Vec helpers. Under CodeWarrior they are `inline` with asm
+ * bodies on register variables. Elsewhere they call the SDK's portable
+ * C_VEC* functions (e.g. libPorpoise's), or plain C where the SDK has no
+ * equivalent.
  *
- * Asm is the only form that matches: MWCC has no C form for paired-single
- * instructions (it has no paired-single intrinsics and never emits them
- * from C), the quantized loads and stores through non-default GQRs exist
- * only as psq_l/psq_st, and the GQRs themselves (SetGQR6, SetGQR7) are
- * special-purpose registers that only mtspr can write. */
+ * Paired-single instructions have no C form, the quantized loads and stores
+ * through non-default GQRs exist only as psq_l/psq_st, and the GQRs
+ * themselves (SetGQR6, SetGQR7) are special-purpose registers that only
+ * mtspr can write. */
 
 /* A pair of floats in one paired-single register (ps0, ps1). */
 #ifdef __MWERKS__
@@ -41,8 +39,8 @@ typedef struct PsPair {
 #define PS_PAIR_FIRST(v) ((v).ps0)
 #endif
 
-/* 0x800B19D8: TranslateCollisionTree (ActorTree) needs the out-of-line
- * copy, which MWCC emits right after it.
+/* a += b. TranslateCollisionTree (ActorTree) calls an out-of-line copy at
+ * 0x800B19D8.
  * @note Match: 100% */
 PSVEC_INLINE void AddVecInPlace(register Vec *a, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off
@@ -261,9 +259,8 @@ PSVEC_INLINE void SubFloat2(register f32 *dst, register f32 *a, register f32 *b)
 #endif
 }
 
-/* a[0] * b[1] - a[1] * b[0]: the 2D cross product of two pairs. The
- * product goes to its own register and the swapped copy back into `bp`, as
- * in TopFaceContains (SweepCollision.c), its only caller. */
+/* a[0] * b[1] - a[1] * b[0]: the 2D cross product of two pairs. Its only
+ * caller is TopFaceContains (SweepCollision.c). */
 PSVEC_INLINE f32 CrossFloat2(register f32 *a, register f32 *b) {
 #ifdef __MWERKS__ // clang-format off
     register f32 ap;
@@ -336,10 +333,7 @@ PSVEC_INLINE void SubVecSingleXZ(register Vec *dst, register Vec *a, register Ve
 #endif
 }
 
-/* dst = (a + b) * 0.5; `bxy` is reused for the 0.5, as retail's register is.
- * The 0.5 is loaded by name: a pointer to it leaves an `li` that the backend
- * folds into the load after allocation, which reschedules the block
- * (TestVerticalProbeVsActor). */
+/* dst = (a + b) * 0.5 */
 PSVEC_INLINE void MidpointVec(register Vec *dst, register Vec *a, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off
     register f32 axy;
@@ -585,7 +579,7 @@ PSVEC_INLINE void RejectVec(register Vec *dst, register Vec *proj, register Vec 
 }
 
 /* RejectVec, scaling the normal's z in its own register for the projection's
- * z (retail's other spelling of the same asm). */
+ * z. */
 PSVEC_INLINE void RejectVecScaleNz(register Vec *dst, register Vec *proj, register Vec *v, register Vec *n) {
 #ifdef __MWERKS__ // clang-format off
     register f32 vxy;
@@ -941,7 +935,7 @@ PSVEC_INLINE void QuantizeColor4fK(register u8 *dst, register f32 *color, regist
 
 /* |v|: rsqrte plus one Newton-Raphson step, times the squared length
  * (a zero vector gives 0). `w` holds z, then the zero gate, then the
- * reciprocal root, as retail's register does. */
+ * reciprocal root. */
 PSVEC_INLINE f32 MagVec(register Vec *v) {
 #ifdef __MWERKS__ // clang-format off
     register f32 xy;

@@ -6,8 +6,8 @@
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Transparent void(void) forwarder to InitMusicStreamState. Confirmed
- * caller is GameBoot's boot-sequence dispatch table (case 7).
+ * Forwards to InitMusicStreamState. Called from GameBoot's boot-sequence
+ * dispatch table (case 7).
  */
 void InitMusicStream(void) {
     InitMusicStreamState();

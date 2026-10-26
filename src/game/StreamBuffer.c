@@ -15,7 +15,6 @@
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/GetStreamBufferLimit.h"
 
-/* Small data, defined last-first: MWCC emits it in reverse order. */
 DvdStreamStatusCallback g_dvdStreamStatusCallback;
 u8 g_streamBufferMask;
 
@@ -168,36 +167,21 @@ u32 GetStreamBufferLimit(StreamBuffer *slot) {
  * @note Size: 0x24C
  * @note Match: 100%
  *
- * A bigger-transfer sibling of game/StreamBuffer.c's own ServiceStreamBuffer,
- * over the same kind of stream-buffer struct (extended here with its own real
- * +0x60 backing data buffer - see this file's own struct comment). Serves
+ * A bigger-transfer sibling of ServiceStreamBuffer, over the same
+ * stream-buffer struct (with its +0x60 backing data buffer). Serves
  * `count*elemSize` bytes into `dst`: first from whatever's already cached
- * (`stream->cachedReadPtr`/`cachedAvail`, identical shape to
- * ServiceStreamBuffer), then - if that wasn't enough - reads any whole
+ * (`stream->cachedReadPtr`/`cachedAvail`, as in ServiceStreamBuffer), then - if that wasn't enough - reads any whole
  * 0x800-byte blocks needed DIRECTLY into `dst` (skipping the cache buffer
  * entirely, since a whole aligned block doesn't need to be staged), then
  * finally, for the sub-block remainder, does one more DVD read into the
  * stream's own internal buffer and memcpy's the needed tail out of it
  * (exactly ServiceStreamBuffer's own single-block behavior) so the leftover
  * stays cached for the next call. On a negative DVD status, returns the raw
- * status code directly rather than `total` (same real bug/behavior as
- * ServiceStreamBuffer).
+ * status code directly rather than `total` (as ServiceStreamBuffer does).
  *
- * `numBlocks` is `(transferSize - total) / 0x800` (real division, not `>>
- * 11`) - retail's `srawi`+`addze.` is the signed-division-by-power-of-2
- * rounding correction a plain shift never emits. The resulting `numBlocks <<
- * 11` byte count is passed inline as the sync call's length argument (no
- * named local), while the async branch uses a named `chunkSize` local, since
- * the polling loop's DVD_STATE_END case reuses it (`status = chunkSize`)
- * after the value must survive past the call. The tail block's
- * finalChunk/cachedAvail computation round-trips the DVD status through
- * `stream->flag` (retail stores `status` there via `sth`, then re-loads it 3
- * separate times via `lhz`) rather than through a local variable.
- * `stream->flag`'s real purpose here is evidently a transient last-read-size
- * scratch field, distinct from the boolean-looking `self->flag = 0` role it
- * plays in ServiceStreamBuffer; not renamed here since StreamBuffer.h's
- * `flag` name is otherwise 5-copy-consistent across every StreamBuffer-shaped
- * file and a rename would need cross-checking all of them first.
+ * The tail block's finalChunk/cachedAvail computation goes through
+ * `stream->flag`, used here as a last-read-size field, unlike the
+ * boolean-looking `self->flag = 0` in ServiceStreamBuffer.
  */
 s32 ServiceLargeStreamBuffer(void *dst, u32 elemSize, u32 count, StreamBuffer *stream) {
     s32 transferSize = elemSize * count;
@@ -357,17 +341,6 @@ void *OpenAndReadDvdAudioStream(char **path, s32 *out) {
  * otherwise the total number of bytes copied into dst. The async polling
  * loop invokes g_dvdStreamStatusCallback once per poll, so a lengthy
  * loading-screen read can detect a mid-load disc error while it waits.
- *
- * Every non-error exit funnels through one shared tail (`mr r3, r30` +
- * epilogue) rather than a `return total;` at each early-out, so the
- * early-outs are nested `if (total < size) { ... if (remaining > 0) { ... } }`
- * guards. On a negative DVD status the raw status code is returned directly
- * (`if (status < 0) return status;`); the update-and-fold-into-total step only
- * runs for status >= 0. The sync/async branch selects on
- * `!g_useAsyncDvdRead`. The async status-polling loop checks
- * `status != DVD_STATE_END` as an if/else (`{ ...range-check... } else {
- * status = remaining; break; }`), and `status < 0 || status >= 0xC` is split
- * into 2 separate `if`s.
  */
 int ServiceStreamBuffer(StreamBuffer* stream, void* dst, u32 size)
 {

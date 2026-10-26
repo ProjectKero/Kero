@@ -9,15 +9,8 @@ void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitiv
 void ReleaseActorFromScene(Actor *actor);
 Actor *AllocAnimationFrames(Actor *owner);
 
-/* value is s32-wide here, not s16: the real body (game/
- * SetAnimationFramesRepeats) only ever STORES this into a
- * 16-bit field (`*(s16 *)(extraData+0x28) = value`), which truncates
- * identically via `sth` no matter how wide the incoming parameter is
- * declared - so widening it lets the sole real caller (game/
- * KeroNatives_8002C040.c's OpSetAnimationFramesRepeats, which
- * forwards a raw un-narrowed argSlot word) use this header directly.
- * Verified 100% fuzzy-matched on both this function and its caller
- * after this change. */
+/* Stores `value` into the extra data's 16-bit field at +0x28. Called by
+ * OpSetAnimationFramesRepeats with a full script argument word. */
 void *SetAnimationFramesRepeats(Actor *actor, s32 value);
 
 /* Appends `frame`, held for `duration` seconds, with `mode` to the motion

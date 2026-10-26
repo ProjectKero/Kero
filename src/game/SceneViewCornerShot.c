@@ -38,7 +38,7 @@ void SetSceneViewLookAt(SceneView *view, s32 unused1, s32 unused2, Vec *v1, Vec 
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Real no-op stub, not an unclaimed function.
+ * Does nothing.
  */
 void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
 }
@@ -48,8 +48,7 @@ void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Byte-identical shape to SetCornerShotSpread above, offset +4
- * instead.
+ * Setter for g_cornerShot.field4.
  */
 void SetCornerShotField4(f32 value) {
     g_cornerShot.field4 = value;
@@ -60,8 +59,7 @@ void SetCornerShotField4(f32 value) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Setter for g_cornerShot.spread. Sole bl caller at 0x8002DD3C,
- * not yet identified.
+ * Setter for g_cornerShot.spread.
  */
 void SetCornerShotSpread(f32 value) {
     g_cornerShot.spread = value;

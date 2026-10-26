@@ -19,14 +19,12 @@
  * surviving sibling, or NULL once every child has been released -
  * only then is `node` itself released via ReleaseActor. A
  * leaf node (no children to begin with) is released immediately.
- * The `n = (node = node);` self-assignment is a semantically inert
- * register-allocator perturbation; `node` or a plain `void *n = node;`
- * does not match.
  */
 void ReleasePoolNodeTree(void *pool, void *node) {
     void *child;
     void *n;
 
+    /* Artificial: self-assignment, kept for register allocation. */
     n = (node = node);
     while ((child = ((Actor *) n)->child) != NULL) {
         ReleasePoolNodeTree(pool, child);

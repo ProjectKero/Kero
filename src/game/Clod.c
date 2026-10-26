@@ -74,9 +74,7 @@ Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Sibling of SetClodField25 above
- * (retail-contiguous, immediately following it): same
- * actor-extra-data-setter shape, storing a s32 at +0xA4 instead.
+ * Stores `value` into the actor's own extra-data buffer at +0xA4.
  */
 void SetClodLinkedActor(Actor *actor, s32 value, f32 unused) {
     ClodExtraData *extra = actor->extraData;
@@ -89,8 +87,7 @@ void SetClodLinkedActor(Actor *actor, s32 value, f32 unused) {
  * @note Match: 100%
  *
  * Stores a byte into the actor's own extra-data buffer at +0x25.
- * Confirmed caller is OpSetClodField25 (ForwardTwoValues25),
- * reached only through g_keroNatives.
+ * Called by OpSetClodField25, reached only through g_keroNatives.
  */
 void SetClodField25(Actor *actor, s32 value) {
     ClodExtraData *extra = actor->extraData;
@@ -108,13 +105,6 @@ void SetClodField25(Actor *actor, s32 value) {
  * without its translation and applied to the trigger children, the player is
  * made the carried actor and the state moves to 1. Returns after placing the
  * first child (type 5) over the end that was taken.
- *
- * NonMatching: float register numbering in the two distance tests. The no-op
- * self-assignment of `endA.z` in the first test is an artificial perturbation:
- * as a float store it makes the second test reload the player's x and z, as
- * retail does; without it they stay in registers (rawdiff 16 -> 140). A
- * shared helper for the two tests, `dx` first, other sum orders, and a
- * separate `if (!taken)` for the second test all keep them cached.
  */
 s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
     Actor *player = g_levelData->player;
@@ -130,8 +120,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
 
             dz = player->pos.z - extra->endB.z;
             dx = player->pos.x - extra->endB.x;
-            /* Artificial register-allocator perturbation: a no-op self-assignment with no
-             * confirmed basis in retail source. */
+            /* Artificial: self-assignment, kept for register allocation. */
             extra->endA.z = extra->endA.z;
             if (dz * dz + dx * dx < 1.0f) {
                 taken = 1;

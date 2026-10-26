@@ -25,17 +25,6 @@
 #include "musyx/musyx.h"
 
 
-/* real SFX name-table entry array, 8-byte stride {u16 field0, u16 field1,
- * char *name} - real field0/field1 roles unconfirmed beyond their use here
- * as LoadAndPlayAmbientTrackFromDvd/PlaySfx arguments. */
-
-/* real VOX name table, 4-byte-stride array of string pointers,
- * runtime-indexed by soundTestState->0x1c */
-
-/* per-tick delta fed to AdvanceScreenFadeOverlay, same role as every other
- * landed *State's own copy of this constant (GameBoot etc) - real
- * value unconfirmed. */
-
 #include "game/InvokeMarkerCallbackE.h"
 
 
@@ -131,7 +120,7 @@ typedef struct SoundTestSfx {
     char *name;
 } SoundTestSfx;
 
-/* The Sound Test's effects (retail ships an empty list). */
+/* The Sound Test's effects (the game ships an empty list). */
 SoundTestSfx g_soundTestSfx[1] = {
     { 0, 0, "" },
 };
@@ -143,18 +132,12 @@ SoundTestSfx g_soundTestSfx[1] = {
  *
  * Init handler for game state 6 (sound test debug menu) - allocates and
  * zeroes this state's own 0x24-byte context (Z_Malloc, stored to
- * g_soundTestState, freed by ExitSoundTestState above), resets the actor
- * manager/font atlases (same shared per-state-entry cleanup every other
- * landed Init*State function does), then sets up a
- * substructure fetched from `g_scene+0xc` (real 0xC-0x2C field
- * layout confirmed via disasm as a hand-inlined 3x3 identity-matrix-shaped
- * float fill, real struct/field names unconfirmed) via SetVec3 (now a
- * real, landed Vec3 setter - see SetVec3) and
- * still-undecompiled ConfigurePadRepeatState, and finally sets up the shared
- * g_screenFadeOverlay fade-in via the newly-landed
- * SetScreenFadeOverlayThresholds (kind=1, thresholds {0,0,0,1}->
- * {0,0,0,0} - opaque-black-to-transparent, same real pooled constants
- * confirmed via direct DOL float read) and
+ * g_soundTestState, freed by ExitSoundTestState above), resets the scene
+ * and font atlases (the same per-state-entry cleanup as the other
+ * Init*State functions), then sets up the scene's active view (camera eye
+ * via SetVec3, identity camera basis), configures pad repeat, and finally
+ * starts a g_screenFadeOverlay fade-in via SetScreenFadeOverlayThresholds
+ * (kind=1, {0,0,0,1} -> {0,0,0,0}, opaque black to transparent) and
  * SetScreenFadeOverlayEasingType(overlay, 1).
  */
 void InitSoundTestState(void) {
@@ -199,10 +182,9 @@ void InitSoundTestState(void) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Exit handler for game state 6 (sound test debug menu, confirmed via
- * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings): silences ambient
- * sound channel 0, calls StopMusicStream (already landed, game/
- * LevelExitDebugFlagAndSoundThunks.c), clears pad-slot 1's flags, resets
+ * Exit handler for game state 6 (the sound test debug menu, with its
+ * "SFX %3d:%s"/"VOX %3d:%s" rows): silences ambient sound channel 0,
+ * stops the music stream, clears pad-slot 1's flags, resets
  * the scene, then frees and clears this state's own context
  * (g_soundTestState, allocated by InitSoundTestState below).
  */
@@ -260,8 +242,7 @@ void ExitSoundTestState(void) {
  *    combined flag word).
  *
  * Every iteration ends with the same `AdvanceScreenFadeOverlay(&g_screenFadeOverlay,
- * 0.03333334f)` tick every other landed *State function
- * performs.
+ * 0.03333334f)` tick every other *State function performs.
  */
 void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
     s32 flags;
@@ -418,9 +399,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
  * @note Size: 0x14C
  * @note Match: 100%
  *
- * Update handler for game state 6 (sound test debug menu). Real 1-arg
- * signature (s32 elapsedFrames) - was void(void), a stale placeholder
- * (dropped a real argument, see this function's own header comment).
+ * Update handler for game state 6 (sound test debug menu).
  *
  * Forwards straight into UpdateSoundTestSelection(soundTestState,
  * elapsedFrames) (the menu's own input/selection-scrolling logic, see
@@ -430,12 +409,9 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
  * (ResetRenderState/SetScreenRenderState/
  * DrawFullscreenGradientQuad with 2 packed ARGB constants) and, based
  * on soundTestState's own category byte (+0x18: 0=SFX tab, 1=VOX tab),
- * looks up a name string from one of 2 parallel tables (real
- * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings, confirmed via direct
- * DOL string reads) and draws it via DrawMultilineText. Finally
- * draws the shared g_screenFadeOverlay/g_fadeState fade overlays
- * (same dirty-byte-gated pattern the already-landed
- * DrawScreenFadeOverlay establishes) and calls
+ * looks up a name string from one of 2 parallel tables (formatted with
+ * "SFX %3d:%s"/"VOX %3d:%s") and draws it via DrawMultilineText. Finally
+ * draws the shared g_screenFadeOverlay/g_fadeState fade overlays and calls
  * RestoreRenderState/FinishFrameCopy.
  */
 void UpdateSoundTestState(s32 elapsedFrames) {

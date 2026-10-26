@@ -56,8 +56,7 @@ static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f3
 
 /* AdvanceTrackCursor with the roles of its results swapped: returns whether
  * the cursor was already past the last point and stores the point in
- * `*nodeOut`. Retail inlines both forms; the register each result gets
- * follows which one is returned. */
+ * `*nodeOut`. */
 static inline s32 AdvanceTrackCursorAtVia(Actor *actor, RenderSlotExtraData *obj, f32 dt, Vec **nodeOut, Vec *delta) {
     u16 cursor;
     s32 count;
@@ -94,8 +93,7 @@ static inline s32 AdvanceTrackCursorAtVia(Actor *actor, RenderSlotExtraData *obj
     return atEnd;
 }
 
-/* AdvanceTrackCursorAtVia with its own scratch vector. Callers that pass
- * their own get retail's stack layout. */
+/* AdvanceTrackCursorAtVia with its own scratch vector. */
 static inline s32 AdvanceTrackCursorAt(Actor *actor, RenderSlotExtraData *obj, f32 dt, Vec **nodeOut) {
     Vec delta;
 

@@ -82,7 +82,7 @@ void UpdateSceneViewShake(SceneView *view, f32 dt) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Real no-op stub, not an unclaimed function.
+ * Does nothing.
  */
 void UpdateSceneViewIdle13(SceneView *view, f32 dt) {
 }

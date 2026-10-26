@@ -1,31 +1,3 @@
-/* Real definition of g_gameStates[23] (see include/game/GameState.h for the
-   full identification writeup and the GameStateIndex enum this table is
-   indexed by). This is the top-level MainLoop game-state dispatch table -
-   every entry below is a CONFIRMED relocation, extracted directly from
-   decomp-toolkit's own relocation-table analysis of the retail DOL (the
-   auto-generated reference object for this span carries a full symbol
-   table + relocation entries for every word here - see tools/elfutil.py's
-   read_relocations()); nothing here is guessed. Entry order/count (23,
-   0-21 real states + one sentinel) and every one of these 64 distinct
-   function names were already established by the
-   GameState.h/MainLoop.c investigation - this file just supplies the
-   actual byte-exact table storage that was still living in the unclaimed
-   auto_05_80164600_data blob.
-
-   Most of the 64 distinct init/update/exit targets referenced here are NOT
-   yet independently ported to C (still full auto-.text-blob addresses,
-   confirmed names via config/GKREB2/symbols.txt manual renames) - each
-   gets its own local `extern void Name(void);` forward declaration in this
-   file only (never included elsewhere), since only its ADDRESS is used
-   here, matching the established convention for this exact
-   situation. Where a
-   target already has a real, independently-decompiled signature elsewhere
-   in the project (e.g. UpdateFrontEndStatein
-   game/FrontEnd.c), this file's own local placeholder
-   declaration doesn't conflict with it - each .c file's declarations are
-   scoped to itself, and only the address is taken here (stored through its
-   own typed slot pointer), never called. */
-
 #include <dolphin/types.h>
 
 #include "game/GameState.h"
@@ -62,29 +34,8 @@
 
 #pragma force_active on
 
-/* Real calling convention for g_gameStates' slots - resolved from MainLoop's
- * dispatch disasm cross-checked against every entry function's own
- * decompiled body (see the resolved note below the table). The convention is
- * uniform PER SLOT (not per function):
- *   init:   void       r3 holds the table base only as an indirect-call
- *                      pointer-load artifact; the boot path's extra r4/r5/r6
- *                      (-1/1/index) are never read by any init function.
- *   update: (s32)      r3 = the elapsed/frame tick count (the one real
- *                      argument); r4/r5/r6 in both the 60Hz and 30Hz paths
- *                      are pointer-load / (elapsed+1)/2-division artifacts,
- *                      never read by any update function.
- *   exit:   void       r3/r4 hold &entry/index only as pointer-load
- *                      artifacts, never read by any exit function.
- * These local externs are address-taking only (the table below stores each
- * through its own typed slot pointer - see game/GameState.h's
- * GameStateInitFunc/GameStateUpdateFunc/GameStateExitFunc - and MainLoop
- * casts to the exact dispatch shape it issues at each call site), so they
- * document the real slot signature rather than being called through
- * directly. */
 /* Every state uses the same slot signatures: init void(void), update
- * void(s32 elapsedFrames), exit void(void). The extra values MainLoop
- * appears to pass are leftovers of its own indirect-call setup; no state
- * function reads them. */
+ * void(s32 elapsedFrames), exit void(void). */
 GameStateEntry g_gameStates[23] = {
     {InitFrontEndState, UpdateFrontEndState, ExitFrontEndState}, /* 0 GAME_STATE_FRONT_END */
     {InitNowLoadingState, UpdateNowLoadingState, ExitNowLoadingState}, /* 1 GAME_STATE_NOW_LOADING */
@@ -108,47 +59,10 @@ GameStateEntry g_gameStates[23] = {
     {InitHolePreviewState, UpdateHolePreviewState, ExitHolePreviewState}, /* 19 GAME_STATE_HOLE_PREVIEW */
     {InitVsArenaState, UpdateVsArenaState, ExitVsArenaState}, /* 20 GAME_STATE_VS_ARENA */
     {InitSaveSlotSelectState, UpdateSaveSlotSelectState, ExitSaveSlotSelectState}, /* 21 GAME_STATE_SAVE_SLOT_DELETE */
-    /* The sentinel row is one no-op at one retail address in all three
-     * slots; update's slot takes the frame count, hence its cast. */
+    /* The sentinel row is one no-op in all three slots; update's slot takes
+     * the frame count, hence its cast. */
     {NoStateHandler, (GameStateUpdateFunc) NoStateHandler, NoStateHandler}, /* 22 GAME_STATE_COUNT (sentinel) */
 };
-
-/* ---- formerly game/sweep_data/sweep_data_80164714.c (same retail translation unit) ---- */
-
-/* Real relocation-resolved claim of a sub-range of the former
- * auto_05_80164714_data unclaimed .data span (see
- * src/game/KeroNativeTable.c / FrontEnd.c /
- * BannerLocalizedText.c / LanguagePreviewStrings.c for the real
- * structures independently identified elsewhere in this same
- * original span - this file covers what's left AROUND those).
- * Every relocation entry here (`void*` array elements pointing at a
- * real named function or data symbol, with a real byte addend where
- * the target is a switch-statement jump table landing mid-function)
- * is an R_PPC_ADDR32 relocation extracted directly
- * from decomp-toolkit's own auto-generated reference object for this
- * span (tools/elfutil.py's read_relocations()) - not guessed. Words with
- * NO relocation are plain data (verified: not a pointer at that
- * word) - represented as `u32` (portable 32-bit words, correct for
- * any target endianness) since individual field-level semantics for
- * this non-pointer data were not recoverable in the time available
- * (checked for a consistent record stride and for embedded text;
- * found one real string table - see g_langFileSuffixes below - but
- * nothing else - see the per-symbol names/sizes below, which ARE
- * decomp-toolkit's own real confirmed symbol boundaries, not
- * arbitrary chunking). Also cross-referenced every symbol name
- * against the whole existing codebase for an already-known real
- * type/accessor before finalizing - see individual symbol comments
- * below where one was found and retyped accordingly.
- *
- * Every local `extern void Name(void);` below is a pure address-taking
- * placeholder for a `(void*)Name` (or `(void*)((u8*)Name + offset)`)
- * relocation-table entry, never actually called through this
- * declaration - so it doesn't matter that several of these targets'
- * real, independently-decompiled signatures elsewhere take real
- * arguments; only the address is ever used here. Same convention as
- * game/KeroNativeTable.c's own top comment for the same
- * pattern. */
-
 
 #include <dolphin/os.h>
 #include <string.h>
@@ -185,19 +99,15 @@ GameStateEntry g_gameStates[23] = {
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/RandomAndFloatSplitUtils.h"
 
-/* Real localized-asset-filename language-suffix table (found via this
- * file's own string scan - each entry is a real 4-byte, NUL-padded ASCII
- * suffix): "_en"/"_sp"/"_fr"/"_ge"/"_it", almost certainly appended to a
- * base filename to pick a per-language DVD asset (matches the
- * other confirmed EN/ES/FR/DE/IT localization tables, e.g.
- * g_sysMessageStringTable in MessageStrings). Entry 0 is a real
- * 4-byte NUL run, not a language code - likely a "no suffix"/default slot.
- * Read by index in game/FormatLangSuffixedFilename.c. */
+/* The language suffixes of localized asset file names, "_en"/"_sp"/"_fr"/
+ * "_ge"/"_it": appended to a base file name to pick a per-language DVD asset
+ * (the same EN/ES/FR/DE/IT order as the other localization tables, e.g.
+ * g_sysMessageStringTable in MessageStrings). Entry 0 is empty, likely a
+ * "no suffix" default. Read by index in game/FormatLangSuffixedFilename.c. */
 char g_langFileSuffixes[6][4] = {
     "", "_en", "_sp", "_fr", "_ge", "_it",
 };
 
-/* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 u32 g_frameStartRetraceCount;
 u32 g_retraceCount;
 s8 g_frameTimeNeedsReset;
@@ -221,8 +131,7 @@ SaveSlotData *g_playTimeSaveSlot;
 SaveSlotData *g_currentSaveSlot;
 
 /* The language each boot language-select choice sets (cursor 0 -> 1,
- * cursor 1 -> 2). Wrapped in a struct so the local copy is one
- * assignment, as in retail. */
+ * cursor 1 -> 2). */
 typedef struct { u8 codes[2]; } LanguageCodePair;
 static const LanguageCodePair sLanguageCodes = {{1, 2}};
 
@@ -239,58 +148,22 @@ static inline void ResetToBoot(void) {
  * @note Size: 0x43C
  * @note Match: 100%
  *
- * Real per-frame game loop, called once from main() after GameInit(). Drives
+ * The per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
- * state's `update` slot is called once per real frame through its own typed
- * `GameStateUpdateFunc` pointer (see game/GameState.h) with its one real s32
- * argument - raw `elapsed` on the g_use60HzUpdate != 0 branch, the
- * (elapsed+1)/2 average on the 0 branch. The non-zero branch is the engine's
- * progressive-scan (60 frames/sec) path and the 0 branch its interlaced
- * (30 frames/sec, 2 fields per frame - hence the average) path, but
- * g_use60HzUpdate is always 0 in this game (see its own comment above), so
- * only the interlaced branch ever executes; the init and exit slots are
- * called with no arguments at all. Retail's extra r4-r6 values at the
- * dispatch call sites (self pointer / byte offset / sign bit / elapsed+1)
- * are pointer-load and division artifacts never read by any entry function,
- * and this file's 4 in-loop dispatch call sites (update x2, exit, transition
- * init) reproduce retail instruction-for-instruction, subscript loads and
- * all. Retail
- * also computes a `g_gameStateIndex * sizeof(GameStateEntry)` `mulli` in the
- * interlaced branch (one of those artifact args) and recomputes
- * `&g_gameStates[g_gameStateIndex]` independently in each branch/call site
- * (own `lis`/`addi` pair each time, confirmed via separate relocation
- * entries at each site), so there is no real cached `stateEntry` variable
- * in the source at all; each call site writes out its own array subscript
- * inline. A state requests a transition by setting
- * GAME_STATE_FLAG_TRANSITION_PENDING (0x1000) in g_gameStateFlags; MainLoop
- * then calls the old state's `exit`, advances g_gameStateIndex to
+ * state's `update` slot is called once per frame with the elapsed ticks -
+ * raw `elapsed` when g_use60HzUpdate is set, the (elapsed+1)/2 average
+ * otherwise. The first is the engine's progressive-scan (60 frames/sec)
+ * path and the second its interlaced (30 frames/sec, 2 fields per frame -
+ * hence the average) path, but g_use60HzUpdate is always 0 in this game, so
+ * only the interlaced path ever runs. A state requests a transition by
+ * setting GAME_STATE_FLAG_TRANSITION_PENDING (0x1000) in g_gameStateFlags;
+ * MainLoop then calls the old state's `exit`, advances g_gameStateIndex to
  * g_nextGameStateIndex, and calls the new state's `init`.
  *
- * OPEN QUESTION: the real transition-dispatch guard is `(g_gameStateFlags &
- * 0xF000) && (g_gameStateFlags & 0x1000)` - the outer 0xF000 mask covers bits
- * 0x1000/0x2000/0x4000/0x8000, but nothing anywhere in the project's
- * decompiled source ever sets 0x2000/0x4000/0x8000 (grepped project-wide,
- * zero hits). Either those 3 bits are set by a still-undecompiled function,
- * or the 0xF000 check reflects some other real higher-level condition this
- * project hasn't identified yet. Don't assume they're dead/meaningless - this
- * is a real, confirmed-present check in retail's own compiled code, just not
- * yet explained. Revisit if a future decompile turns up a write to any of
- * those 3 bits.
+ * The transition guard also tests `g_gameStateFlags & 0xF000`; nothing is
+ * known to set 0x2000, 0x4000 or 0x8000.
  *
- * Play time: the save slot's playSeconds advances once per 60 retraces
- * through a subtract loop, which MWCC compiles to a divwu trip count and an
- * 8x unrolled increment; there is no division in the source.
- *
- * The settings block is sensitive to how optionFlags is built. Retail's
- * store order (bgm, optionFlags, se, controllerLayout, with `li r0, 0`
- * scheduled into the `srwi` cycle) needs a compound assignment on the
- * flags local, and retail's registers need that local to survive the
- * optimizer, which a compound assignment on a single-definition local
- * does not: `optionFlags = 4; optionFlags += stereo;` with the sound-mode
- * bool in its own u16 local gives both. `(x != 0) + 4`, `x = x + 4`, a
- * chained volume store, s16/s32/u8 locals, a BOOL stereo local, and
- * routing the block through a static helper all reorder the stores or
- * rotate r3/r4/r5.
+ * Play time: the save slot's playSeconds advances once per 60 retraces.
  */
 void MainLoop(void) {
     u16 optionFlags;
@@ -349,7 +222,7 @@ void MainLoop(void) {
             SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, g_textClearColor, 1.0f);
         }
 
-        MTRandomSmall(); /* confirmed via ground-truth disasm: retail's real main loop unconditionally calls bl 0x8014126C at 0x80005F6C, right after the frameUpdateSuspended block, and never reads r3 afterward - the result really is discarded */
+        MTRandomSmall(); /* the result is unused */
 
         elapsed = g_retraceCount - g_frameStartRetraceCount;
 
@@ -427,26 +300,19 @@ void MainLoop(void) {
  * @note Size: 0x43C
  * @note Match: 100%
  *
- * Real game boot/loading state machine, called once from MainLoop before its
- * own real per-frame loop starts. Allocates the game heap (8MB) and a second
- * ~3MB cardState blob, then runs an 11-stage switch (0-10) once per real
- * frame, advancing to the next stage only when each stage's own real
- * completion condition is met (a timer for stage 0, an elapsed-vs-target
- * progress compare via AdvanceScreenFadeOverlay/g_screenFadeOverlay for stages 2 and 10, the
- * real interactive language-select menu - see UpdateLanguageSelectMenu's
- * own comment - for stage 3, which only runs on the very first boot: this
- * is the ONE-TIME, non-state-machine "language menu right after the boot
- * splash" the user remembers; it is NOT anywhere in
- * the reusable g_gameStates machine, which is why earlier searches through
- * that table (see game/NowLoadingState.c / FrontEndPhases's own comments)
- * never found it). All 11 stages now have real names and confirmed
- * behavior - see include/game/GameBoot.h's own BootStage enum.
+ * The boot sequence, called once from MainLoop before its per-frame loop
+ * starts. Allocates the game heap (8MB) and a second ~3MB cardState block,
+ * then runs an 11-stage switch (0-10) once per frame, advancing to the next
+ * stage when each stage's completion condition is met: a timer for stage 0,
+ * the screen fade (AdvanceScreenFadeOverlay/g_screenFadeOverlay) for stages
+ * 2 and 10, the language-select menu (UpdateLanguageSelectMenu) for stage
+ * 3. Stage 3 only runs on the very first boot: it is the one-time language
+ * menu right after the boot splash, outside the g_gameStates machine. The
+ * stages are named by include/game/GameBoot.h's BootStage enum.
  *
- * `cardState`'s own confirmed layout is now a real `BootCardState` (game/
- * GameBoot.h) all the way through its full sizeof (== 0x2E39A0, confirmed
- * via a real compile-time check):
- *   +0x00 u8  started      - set by game/UpdateCardBootLoad.c's own phase 0
- *   +0x01 u8  phase        - UpdateCardBootLoad's own sub-state cursor, 0-5
+ * `cardState` is a BootCardState (game/GameBoot.h, 0x2E39A0 bytes):
+ *   +0x00 u8  started      - set by UpdateCardBootLoad's phase 0
+ *   +0x01 u8  phase        - UpdateCardBootLoad's sub-state, 0-5
  *   +0x02 u8  cardMounted
  *   +0x03 u8  saveLoaded   - gates the language-byte read below
  *   +0x04 u8  done
@@ -454,43 +320,17 @@ void MainLoop(void) {
  *   +0x0C      LanguageMenuState languageMenu (0x1C bytes, see
  *              game/LanguageMenu.h)
  *   +0xC0      `records`: CardFileRecord[127] - the scanned card directory
- *              (game/CardFileRecordScan.c), immediately followed by:
- *   +0x2D4580  `workArea`: opaque CARD work area (CARD_WORKAREA_SIZE
- *              = 0xA000, no defined fields in dolphin/card.h)
- *   +0x2DF580  `worker.stack`: the card worker thread's own
- *              stack (u8[0x1000])
- *   +0x2DF9A0  `save.data`: a found RibbitKing save file's own
- *              read destination - modeled as a union with the stack above
- *              since it's a genuine TEMPORAL reuse of the same bytes (see
- *              game/UpdateCardBootLoad.c's own top comment), not a
- *              transcription error
- *   +0x2E31F0  that same loaded save file's own persisted
- *              language-preference byte (0x3850 bytes into the read
- *              data) - read here and applied via SetGameLanguage once
- *              `cardSaveLoaded` confirms a save was actually found. NOT
- *              an arbitrary offset into an unstructured blob: fully
- *              reconciled against a real, named save-file format (see
- *              include/game/SaveSlotState.h) via 2 independent reference
- *              points: BuildOrRepairSaveRecord/game/SaveSlotSelect.c both
- *              confirm their own analogous ~3MB card-scan buffers hold a
- *              verbatim copy of the real `g_saveDataBuffer` global (0x4-byte
- *              CRC32 checksum, then a 0x414-byte payload whose own +0x10 is
- *              confirmed - BuildOrRepairSaveRecord - to be this exact active-language
- *              byte) at a shared absolute `+0x2E3220` (checksum) /
- *              `+0x2E3224` (payload) offset. THIS file's own buffer uses the
- *              identical template, just shifted by a confirmed flat -0x40:
- *              game/SaveSlotSelect.c's own analogous RibbitKing-file read
- *              destination is `arg0+0x2DF9E0`, exactly 0x40 bytes LATER
- *              than this file's own `+0x2DF9A0` (both land inside the same
- *              worker-thread stack region, just at different sub-offsets) -
- *              every downstream offset shifts by that same 0x40, so
- *              `+0x2E3230` (the other files' own language-byte position,
- *              0x2E3220 + 0x10) - 0x40 = `+0x2E31F0`, an EXACT match to
- *              this file's own confirmed read site. Gap fully closed, not
- *              just plausible.
- * All bytes not listed above (including most of the space between
- * +0x28 and +0xC0, and after +0x2E31F1) are never read or written by
- * this file and remain unconfirmed.
+ *              (game/CardFileRecordScan.c)
+ *   +0x2D4580  `workArea`: the CARD work area (CARD_WORKAREA_SIZE = 0xA000)
+ *   +0x2DF580  `worker.stack`: the card worker thread's stack (u8[0x1000])
+ *   +0x2DF9A0  `save.data`: where a found RibbitKing save file is read; it
+ *              reuses the bytes of the stack above (see
+ *              game/UpdateCardBootLoad.c's own top comment)
+ *   +0x2E31F0  that save file's language byte (0x3850 bytes into it; see
+ *              include/game/SaveSlotState.h for the save format), applied
+ *              with SetGameLanguage once `saveLoaded` shows a save was
+ *              found
+ * The bytes not listed above are unknown.
  */
 void RunBootSequence(void) {
     BootStage tableOffset;
@@ -580,8 +420,7 @@ void RunBootSequence(void) {
                         SetGameLanguage(saveFile[0x3850]);
                     }
                     /* switches to the async DVD-read+disc-error-polling
-                     * mode (see game/DvdReadMode.c's own extern comment)
-                     * for the rest of the boot sequence's own loading work
+                     * mode (see g_useAsyncDvdRead) for the rest of the boot sequence's own loading work
                      * below (stages 3-9, including LoadSongBank());
                      * restored to the plain-sync default once stage 10's
                      * own fade-out timer (see StartBootFinalLoadFade)
@@ -591,8 +430,8 @@ void RunBootSequence(void) {
                 }
                 break;
             case BOOT_STAGE_LANGUAGE_SELECT:
-                /* real language-select menu (see this file's own extern
-                 * comment) - runs until the player confirms a choice */
+                /* the language-select menu: runs until the player confirms
+                 * a choice */
                 if (UpdateLanguageSelectMenu(pad, &cardState->languageMenu, elapsedSeconds) != 0) {
                     SetGameLanguage(languageCode.codes[cardState->languageMenu.cursor]);
                     InitResourceSlotTable();

@@ -51,6 +51,8 @@ void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 
     view->zMax = zMax;
 }
 
+#pragma opt_dead_assignments off
+
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
@@ -60,13 +62,7 @@ void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 
  * top/bottom pair from half of fovY, the left/right pair from the matching
  * horizontal half-angle, then near and far), the perspective matrix, and
  * the fog range, which is the view's near/far distances.
- *
- * Retail saves f31 and never uses it: BuildPerspectiveMtx44 (inlined here)
- * computes a sine whose only use is a dead assignment, which survives the
- * tree optimizer only with dead-store elimination off. See UpdateModelActor
- * in ActorTrails.c for the mechanism.
  */
-#pragma opt_dead_assignments off /* see the comment above */
 void UpdateSceneViewProjection(SceneView *view) {
     f32 s;
     f32 c;
@@ -113,14 +109,8 @@ void UpdateSceneViewProjection(SceneView *view) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Resets a 3x3 float block at +0xC..+0x2C to identity (1.0 on the diagonal at
- * +0xC/+0x1C/+0x2C, 0.0 elsewhere) - likely an orientation or basis-matrix
- * reset. 1.0f/0.0f are this file's own separately-pooled 1.0f/0.0f
- * constants (the particle effect presets in game/ParticleEffectPresets.c pool
- * their own copies at another .sdata2 address).
- *
- * Uses the named float constants; bare 1.0f/0.0f literals compile to
- * anonymous pool constants that mismatch the relocation target.
+ * Resets `view`'s camera axes (a 3x3 float block at +0xC..+0x2C) to
+ * identity.
  */
 void ResetSceneViewCameraAxes(SceneView *view) {
     view->camera.right.x = 1.0f;
@@ -140,10 +130,8 @@ void ResetSceneViewCameraAxes(SceneView *view) {
  * @note Match: 100%
  *
  * Stores 3 floats into `out[0]`/`out[1]`/`out[2]` - a plain Vec3
- * write. Confirmed caller is OpSetVecXYZ
- * (ForwardPtrThreeFloats1), which forwards g_scene's
- * own +0xC field as the destination pointer, reached only through
- * g_keroNatives.
+ * write. Called by the script native OpSetVecXYZ, which passes a vector
+ * in g_scene as the destination.
  */
 void SetVecXYZ(f32 *out, f32 x, f32 y, f32 z) {
     out[0] = x;
@@ -215,7 +203,7 @@ void UpdateSceneViewPlanes(SceneView *view) {
  * them, up is `up` with its forward component removed, and right is
  * up x forward. If `up` is (nearly) parallel to forward, the world Y axis
  * and then the Z axis stand in for it (both projected with forward's Y
- * component, as retail does). Returns FALSE without touching the camera if
+ * component). Returns FALSE without touching the camera if
  * `eye` and `target` coincide or no usable up vector is found. The eye
  * position itself is left for the caller.
  */
@@ -262,14 +250,11 @@ BOOL SetSceneCameraLookAt(SceneCamera *camera, Vec *eye, Vec *target, Vec *up) {
  * Computes a point-vs-N-planes "outcode" bitmask: bit `i` (1<<i) is
  * set when `point` is on the reject side (`dot < 0.0f`) of `planes[i]`
  * (`nx*x + ny*y + nz*z + d`, the plane's own `d` folded in via
- * `point`'s implicit homogeneous w=1.0). Real Gekko paired-single dot
- * product, hand-transcribed as an asm island: `point` is loaded as one
- * {x,y} pair plus a single-element {z,1.0} pair, and `planes[i]` as
- * {nx,ny} + {nz,d} pairs, with the implicit 1.0 multiplying against
- * `d` to fold the plane's constant term into the dot product.
- *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * `point`'s implicit homogeneous w=1.0). A Gekko paired-single dot
+ * product: `point` is loaded as one {x,y} pair plus a single-element
+ * {z,1.0} pair, and `planes[i]` as {nx,ny} + {nz,d} pairs, with the
+ * implicit 1.0 multiplying against `d` to fold the plane's constant term
+ * into the dot product.
  */
 s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
     s32 bit;
@@ -319,7 +304,7 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
     sinHalfFov = SinPoly(fovY / 2.0f);
     memset(m, 0, sizeof(Mtx44));
     cot = 1.0f / TanPoly(fovY / 2.0f);
-    sinHalfFov = sinHalfFov * cot; /* dead on purpose, see UpdateSceneViewProjection */
+    sinHalfFov = sinHalfFov * cot; /* unused */
     depthScale = n / (n - f);
     m[0][0] = aspect * cot;
     m[1][1] = cot;
@@ -328,25 +313,17 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
     m[3][2] = -1.0f;
 }
 
+#pragma opt_dead_assignments off
+
 /**
  * @note Address: 0x8012CD60
  * @note Size: 0x10C
  * @note Match: 100%
  *
- * The game's own orthographic projection builder (not SDK code: it
- * shares a constant pool with its neighbours, and it clears the matrix
- * with memset first). The z row uses 1 / (n - f) where the SDK negates
- * 1 / (f - n).
- *
- * `depth` is dead. With dead-store elimination off (the pragma) its
- * fsubs reaches the backend, where it depends on n's and f's parameter
- * copies, so the first scheduling pass issues those two ahead of t, b, l
- * and r; the register allocator then deletes the unused fsubs. That is
- * retail's prologue order (n and f copied first). Without the pragma the
- * tree optimizer drops it in every form tried: chained, inside an empty
- * `if`, a ternary, a comma, a `(void)` cast, times zero.
+ * The game's own orthographic projection builder (not SDK code: it clears
+ * the matrix with memset first). The z row uses 1 / (n - f) where the SDK
+ * negates 1 / (f - n). `depth` is unused.
  */
-#pragma opt_dead_assignments off /* see the comment above */
 void BuildOrthoMtx44(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     f32 invDepth;
     f32 invWidth;

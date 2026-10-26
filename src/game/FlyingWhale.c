@@ -45,9 +45,6 @@
  * draws and moves, which is flagged 0x8000000), sets it at `pos` and at its
  * first state (6, TickFlyingWhale puts it at rest), 2 points of pathB and no
  * colliders. Returns the new actor.
- *
- * The `home` copy is an 8-byte block move of the first two words and then the
- * third: retail loads both source words before storing either.
  */
 Actor *InitFlyingWhale(Actor *owner, const Vec *pos) {
     Actor *newActor = AllocActor(ACTOR_TYPE_SHAPE, owner, -1);
@@ -96,8 +93,7 @@ void AppendTimedPoint(Actor *actor, Vec *point, f32 time) {
  * @note Match: 100%
  *
  * Appends point `point` to the gadget's pathB, and `time` as the time of the
- * segment that ends at it (retail stores it one slot before the point's
- * index).
+ * segment that ends at it (one slot before the point's index).
  */
 void AppendSecondTimedPoint(Actor *actor, Vec *point, f32 time) {
     FlyingWhaleExtraData *sub = actor->extraData;
@@ -105,7 +101,7 @@ void AppendSecondTimedPoint(Actor *actor, Vec *point, f32 time) {
     sub->pathB[sub->countB].x = point->x;
     sub->pathB[sub->countB].y = point->y;
     sub->pathB[sub->countB].z = point->z;
-    sub->timesB[sub->countB - 1] = time; /* retail: 0x1D4 + countB * 4, the time of the segment ending at this point */
+    sub->timesB[sub->countB - 1] = time; /* the time of the segment ending at this point */
 
     sub->countB += 1;
 }
@@ -115,12 +111,9 @@ void AppendSecondTimedPoint(Actor *actor, Vec *point, f32 time) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Stores `radius`
- * into the shared g_flyingWhaleRingRadii float table at index `ring`, and stores
- * `value + 1` (truncated to a byte) into the extra data's ringValues[ring]. Part of a large "forward 4 values to a 4-arg target"
- * opcode cluster (see this file's sole real caller, game/
- * KeroNatives_8002E934.c) whose targets are mostly not
- * independently landed/verified.
+ * Stores `radius` into the shared g_flyingWhaleRingRadii table at index
+ * `ring`, and `value + 1` (truncated to a byte) into the extra data's
+ * ringValues[ring]. Sole caller: OpSetFlyingWhaleRing.
  *
  * The extra data is the code 0x29 gadget's (FlyingWhaleExtraData).
  */
@@ -345,15 +338,6 @@ static inline void StartFlyingWhaleIndex(FlyingWhaleExtraData *extra, s32 index)
  * player's bumps into the colliders are tested, the owner is moved along its
  * path (MoveFlyingWhaleOwner, which ends at state 6) and, holding the player, the
  * player is carried between the owner's attach points.
- *
- * State 6's collider reset is an inline helper, which is why retail reads
- * the extra data pointer again there, and the throw distance goes through
- * DistanceBetween for retail's stack layout; the helper declares its counter
- * first. NonMatching: register numbering only. The owner's extra data in
- * state 1 takes r30 for retail's r31: the 1.3.2 oracle's graph search wants
- * it numbered with the inline temporaries (as the later states' reloads
- * are). Case 1 as an inline helper, or the extra data re-read each time,
- * change the code; declaration orders and per-case locals did not fix it.
  */
 void TickFlyingWhale(Scene *scene, Actor *actor) {
     FlyingWhaleExtraData *extra = actor->extraData;

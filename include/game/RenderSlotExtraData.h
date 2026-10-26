@@ -6,13 +6,10 @@
 #include "game/AnimSkeleton.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 
-/* Actor.extraData's real shape for Actor.type == ACTOR_TYPE_RENDER_SLOT,
- * allocated via AllocExtraBuffer(actor, 0x180, 0) in
- * AllocActorFromKey, InitActorFromTemplate (a
- * separate init path from ActorTree.c's own per-type dispatch). Only
- * the fields below are independently confirmed (both source files
- * agree exactly); the rest of the 0x180 bytes are unconfirmed and kept
- * as explicit pad ranges rather than guessed at. */
+/* Actor.extraData for Actor.type == ACTOR_TYPE_RENDER_SLOT, allocated via
+ * AllocExtraBuffer(actor, 0x180, 0) in AllocActorFromKey and
+ * InitActorFromTemplate (a separate init path from ActorTree.c's own
+ * per-type dispatch). The pad ranges are bytes whose use is unknown. */
 struct Actor;
 struct MotionSweep;
 

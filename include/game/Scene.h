@@ -25,35 +25,6 @@
 #include "game/ShapeRecord.h"
 #include "game/SceneLight.h"
 
-/* The global scene singleton (`g_scene`, allocated once by
- * InitScene and torn down/reset by
- * ResetScene - both files' own ground-truth-disasm
- * comments are this struct's primary evidence source, cross-checked
- * against every one of the 160+ other src/game/ files that touch this
- * global via a raw offset cast). Total size 0xEF0 bytes, confirmed
- * exactly by InitScene's own `Z_Malloc(0xEF0)` call AND by
- * the header (0x70 bytes) + 4*sizeof(SceneView) (4*0x3A0 =
- * 0xE80) arithmetic both landing on the same total.
- *
- * Field-by-field evidence (see each field's own comment for the specific
- * confirming file(s)); genuinely unconfirmed gaps are named `padN`.
- *
- * NOTE: +0x10 is NOT a "collision tree root" pointer, although it is passed to
- * QueryCollisionTreeRange by a handful of collision-adjacent files
- * (AllocActorFromKey/FindNearestSteppableNodeY.c/
- * InitActorFromTemplate/ResolveActorSweepCollision.c):
- * include/game/PoolNodeList.h's disasm-confirmed comment
- * (double-indirection via the separate g_actorPool global) proves
- * +0x10 is really the intrusive owner/next-sibling/child-head Actor list
- * root (the same list ActorTree links new actors onto and
- * ReleaseActorPoolNode unlinks them from) - PoolNodeList.h's
- * comment is the most disasm-grounded source and wins. Kept as
- * `poolNodeListHead` below; every call site that merely PASSES this
- * pointer onward to a collision-tree-shaped API is doing so because the
- * root Actor list and the collision query happen to share a compatible
- * node shape at this offset, not because +0x10 is itself a distinct
- * collision-tree structure.
- */
 /* A view's camera parameters; DrawReflectedSceneFrame saves and restores
  * them around its draw. */
 typedef struct SceneCamera {
@@ -80,8 +51,7 @@ typedef struct SceneViewFocus {
 
 typedef struct SceneView {
     /* 0x3A0-byte render/UI viewport widget, set up by the shared sequence
-     * in game/SceneCamera.h; only the fields below
-     * are individually confirmed. */
+     * in game/SceneCamera.h; only the fields below are known. */
     SceneCamera camera;      /* +0x000 */
     Plane planes[6];         /* +0x030: view clip planes */
     Mtx44 viewMtx;           /* +0x090: built from `camera` (BuildCameraViewMtx) */
@@ -212,43 +182,45 @@ typedef struct ShapeTable {
     ShapeTableEntry entries[];
 } ShapeTable;
 
+/* The global scene singleton (`g_scene`), allocated once by InitScene
+ * (Z_Malloc(0xEF0)) and torn down/reset by ResetScene: a 0x70-byte header
+ * followed by 4 SceneViews of 0x3A0 bytes. Gaps whose use is unknown are
+ * named `padN`.
+ *
+ * +0x10 is the root of the intrusive owner/next-sibling/child-head Actor
+ * list (the list ActorTree links new actors onto and ReleaseActorPoolNode
+ * unlinks them from), not a collision tree root, although a few collision
+ * routines (AllocActorFromKey, FindNearestSteppableNodeY,
+ * InitActorFromTemplate, ResolveActorSweepCollision) pass it to
+ * QueryCollisionTreeRange: the root Actor list and the collision query
+ * share a compatible node shape.
+ */
 typedef struct Scene {
     f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickChampionSceneFrame */
     f32 frameDt;      /* +0x04: this frame's delta, set by TickChampionSceneFrame */
-    /* +0x08: confirmed scalar (u32-width) - LoadStateScene (the
-     * per-course/state actor-data loader) sets it from
-     * g_resolvedCourseHandle's own field6C; UpdateBottleCapGallery
-     * reads it back, passing it straight through as
-     * SetRenderOption(RENDER_OPTION_0x8B, ...)'s value; zeroed by
-     * ResetScene's own teardown. Real purpose beyond
-     * that unconfirmed. */
+    /* +0x08: LoadStateScene (the per-course/state actor-data loader) sets
+     * it from g_resolvedCourseHandle's field6C; UpdateBottleCapGallery
+     * passes it straight through as SetRenderOption(RENDER_OPTION_0x8B,
+     * ...)'s value; zeroed by ResetScene. Purpose otherwise unknown. */
     u32 field0x08;
     /* +0x0C: pointer to the "currently active" render/UI widget - both
      * InitScene and ResetScene point this at
      * `&views[0]` (self-referential, `am+0x70`) as part of setup/reset;
      * UpdateBottleCapGallery reads it back as its own
-     * "focusActor" for camera-relative math. Same pointer, two different
-     * callers' own naming - kept neutral here. */
+     * "focusActor" for camera-relative math. */
     SceneView *activeView;
     /* +0x10: root of the intrusive owner/next-sibling/child-head Actor
-     * list (fields +0/+4/+8 on each linked Actor) - see this header's own
-     * top comment for the resolved +0x10 naming conflict. Confirmed via
-     * include/game/PoolNodeList.h (the authoritative source, double
-     * indirection via g_actorPool), InitScene
-     * (registers this field's ADDRESS as the pool-node list head via
-     * SetActorPool), and every PoolActor(g_scene->
-     * poolNodeListHead, actor) call site (e.g.
-     * AllocActorFromKey). */
+     * list (fields +0/+4/+8 on each linked Actor) - see the struct comment.
+     * InitScene registers this field's address as the pool-node list head
+     * via SetActorPool, and PoolActor(g_scene->poolNodeListHead, actor)
+     * links actors onto it (e.g. AllocActorFromKey). */
     struct Actor *poolNodeListHead;
-    /* +0x14: head of a THIRD, DISTINCT `Actor *` linked list (own
-     * `next`/`flags`/`shapeIndex`/`extentMin`/`extentMax`/`pos` fields all
-     * confirmed via full instruction cross-check), separate from field0x18
-     * below - walked by both FindSurfacesAboveAndBelow (once field0x18's own
-     * list is exhausted) and FindFirstGroundHit (a point-vs-footprint/
-     * height-band classifier). LoadStateScene's per-course/state loader
-     * zeroes it alongside field0x18/spawnQueueBHead/spawnQueueAHead at load
-     * time. Who links onto the list is unconfirmed - only the shape of its
-     * nodes is. */
+    /* +0x14: head of a third `Actor *` linked list, separate from
+     * field0x18 below - walked by both FindSurfacesAboveAndBelow (once
+     * field0x18's list is exhausted) and FindFirstGroundHit (a
+     * point-vs-footprint/height-band classifier). LoadStateScene's
+     * per-course/state loader zeroes it alongside
+     * field0x18/spawnQueueBHead/spawnQueueAHead at load time. */
     Actor *field0x14;
     /* +0x18: head of a second `Actor *` list: DetachFlaggedSceneNodes
      * (game/Scene.c) moves flag-0x8 nodes here and flag-0x800 nodes onto
@@ -262,34 +234,24 @@ typedef struct Scene {
     struct OctreeRoot *octree;
     /* +0x20: singly-linked spawn-queue list head ("B") - nodes pushed via
      * `node->4 = head; head = node` after UnpoolActor (see
-     * KeroNatives_80028B24's OpQueueLateTimedShapeNode).
-     * DISTINCT from spawnQueueAHead below (same push shape, different
-     * offset/queue). Released (FreeCodedActorExtraDataResources) and zeroed by
+     * OpQueueLateTimedShapeNode). Distinct from spawnQueueAHead below
+     * (same push shape, different queue). Released (FreeCodedActorExtraDataResources) and zeroed by
      * ResetScene. */
     void *spawnQueueBHead;
     /* +0x24: singly-linked spawn-queue list head ("A") - see
-     * OpQueueEarlyTimedShapeNode in the same file as spawnQueueBHead above.
+     * OpQueueEarlyTimedShapeNode.
      * Released (FreeCodedActorExtraDataResources) and zeroed by ResetScene. */
     void *spawnQueueAHead;
     /* +0x28: the current player's actor while the player-state update runs
      * (LevelStateUpdate and siblings set and clear it). DrawChampionSceneFrame
      * aims the active view's focus data at its bounds. */
     Actor *focusNode;
-    /* +0x2C: base of an inline pointer array (NOT a separate allocation -
-     * KeroNatives_80028B24's
-     * OpSetSceneCollisionActor indexes this FIELD LOCATION
-     * itself as `((void**)(g_scene+0x2c))[slot] = actor`, storing
-     * directly into the struct rather than through a pointed-to array).
-     * Only index [0] is independently confirmed read back (as "pool" in
-     * UpdateGroundProbeMovementState, whose own +0x8 field is a real float constant
-     * per GetActorWorldBounds's "g_scene->+0x2C->+0x8"
-     * comment - i.e. 2 pointer-hops: this field's slot [0], then that
-     * pointee's own +0x8). Real element count N unconfirmed - modeled
-     * here as a single confirmed slot plus an explicit unconfirmed-length
-     * pad rather than guessing N. */
+    /* +0x2C: an inline pointer array stored in the struct itself, not a
+     * separate allocation: OpSetSceneCollisionActor stores an actor into slot `slot`. Slot [0] is read back by
+     * UpdateGroundProbeMovementState, which reads a float at +0x8 of the
+     * pointee. The element count is unknown. */
     void *field0x2C[1];
-    u8 pad30[0xC]; /* unconfirmed - covers the rest of field0x2C's real
-                     * (unknown) length up to the next confirmed field */
+    u8 pad30[0xC]; /* unknown; possibly the rest of field0x2C */
     Actor *deferredNodes; /* +0x3C: type-5 nodes DrawRenderTree defers, linked through listNext */
     SkyDome *skyDome; /* +0x40: game/SkyDome.c; created by InitScene */
     KeroVM *vm;                  /* +0x44: the scene's script machine, with 4 fibers (InitScene) */
@@ -344,7 +306,7 @@ void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot);
 SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCamera);
 SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera);
 
-/* `pool` is the Scene; returns &pool->widgets[index]. */
+/* Returns &scene->views[index]. */
 SceneView *ActivateSceneView(Scene *scene, s32 index);
 
 void *SpawnSceneModel(void *unused, char **msfPath, char *name);
@@ -357,9 +319,6 @@ void TickChampionSceneFrame(Scene *scene, f32 dt);
 void DetachFlaggedSceneNodes(Scene *scene, Actor *node);
 void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void));
 
-/* The signature confirmed by its own definition (src/game/
- * ResetScene): void*, not s32 - this declaration was simply
- * stale. */
 void ResetScene(void *scene);
 
 Scene *InitScene(void);

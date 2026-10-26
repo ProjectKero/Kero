@@ -19,11 +19,8 @@
  *
  * dst = the rotation `axisAngle` describes: {axis * sin(angle / 2),
  * cos(angle / 2)}. Returns dst.
- * The paired-single tail is hand-written: as a PsVec inline, MWCC keeps
- * the sine and cosine in saved registers.
  *
- * Asm: MWCC has no C form for paired-single instructions (it has no
- * paired-single intrinsics and never emits them from C).
+ * Asm: paired-single code has no C form.
  */
 Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAngle) {
     f32 sinHalf;
@@ -64,13 +61,7 @@ Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAn
  *   dst[2] = { 2(zx+wy),      2(yz-wx),     1-2(x^2+y^2), 0 }
  *   dst[3] = { 0,             0,            0,            1 }
  *
- * 1, 2 and 0 come from the shared .sdata math constants.
- *
- * Reading `two` through `twoPtr` for dst[0][2] is an artificial
- * register-allocator perturbation with no confirmed basis in retail source;
- * it is value-identical. Without it two and one trade registers (rawdiff
- * 12), and no declaration or assignment order of the constants fixes that.
- * QuatToMtx33 has the same residual.
+ * 1, 2 and 0 come from the shared math constants.
  */
 void QuatToMtx44(Mtx44 dst, Quaternion *quat) {
     f32 x = quat->x;
@@ -88,6 +79,7 @@ void QuatToMtx44(Mtx44 dst, Quaternion *quat) {
     one = kFloatOne;
     dst[0][0] = one - two * (yy + zz);
     dst[0][1] = two * (xy + wz);
+    /* Artificial: reads `two` through a pointer, kept for register allocation. */
     twoPtr = &two;
     dst[0][2] = *twoPtr * (zx - wy);
     dst[1][0] = two * (xy - wz);

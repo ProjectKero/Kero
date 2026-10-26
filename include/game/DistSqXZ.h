@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-/* The squared ground-plane (XZ) distance between `a` and `b`, computed in
- * place in `dx` (retail keeps every value in its load register). */
+/* The squared ground-plane (XZ) distance between `a` and `b`. */
 static inline f32 DistSqXZ(Vec *a, Vec *b) {
     f32 dx = a->x;
     f32 dz = a->z;
