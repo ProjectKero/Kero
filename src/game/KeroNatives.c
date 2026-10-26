@@ -110,12 +110,6 @@ typedef struct {
     u16 low6 : 6;
 } PackedField1A;
 
-typedef struct {
-    u8 pad0[0x104];
-    s32 field0x104;
-    u8 pad1[0x42C - 0x104 - 4];
-} OwnerArrayElement;
-
 extern u8 g_scriptCounter;
 
 /**
@@ -487,8 +481,7 @@ void OpStartScript(KeroFiber *dest, void *stackRaw) {
  */
 void OpIsScriptDone(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    OwnerArrayElement *elements = (OwnerArrayElement *) dest->vm;
-    dest->result = (elements[stack[-1] + 1].field0x104 == 0) ? 1 : 0;
+    dest->result = (dest->vm->fibers[stack[-1]].code == NULL) ? 1 : 0;
 }
 
 /**
