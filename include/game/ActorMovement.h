@@ -9,6 +9,7 @@
 #include "game/MotionSweep.h"
 #include "game/ShotMeter.h"
 #include "game/ChampionDraw.h"
+#include "game/PlaneOutcode.h"
 
 s32 SnapActorToAttachPoints(struct Actor *host, struct Actor *actor);
 
@@ -144,6 +145,6 @@ void GrabFrog(Actor *actor, s32 animChannel, s32 loop);
 void SetMovementPose(Actor *actor, s32 pose);
 
 /* The hit position FindGroundHeightWithOctree found when it returns 5. */
-extern Vec *g_groundHitPosition;
+extern Plane *g_groundHitPlane;
 
 #endif

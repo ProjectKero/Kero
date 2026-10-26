@@ -93,7 +93,7 @@ static inline void AimAlongMotion(Actor *actor, RenderSlotExtraData *obj) {
     }
 }
 
-Vec *g_groundHitPosition;
+Plane *g_groundHitPlane;
 
 f32 g_groundMoveDamping = 0.975f;
 u16 g_trackSegmentPoints[2] = {3, 4};
@@ -1069,7 +1069,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
             s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
 
             if (result == 5) {
-                extra->wallNormal = *g_groundHitPosition;
+                extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
                 SetMovementPose(actor, 0x17);
             } else if (result >= 0) {
@@ -1114,7 +1114,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
  *
  * Once `obj->animTime >= 0x50c` (the track-following branch) it also calls
  * `SetMovementPose(self, 0xc)` past 0x580, then always
- * `FindGroundHeightWithOctree`: 5 copies `*g_groundHitPosition` into
+ * `FindGroundHeightWithOctree`: 5 copies `g_groundHitPlane->normal` into
  * `obj->wallNormal`, clears `obj->supportNode` and switches to pose 0x17; >= 0 sets
  * `actor->pos.y = localVec[0] + obj->rootPos.z`. Only below 0x50c does it blend
  * the root motion, RefineActorGroundY and search the trajectory array;
@@ -1150,7 +1150,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
             result = FindGroundHeightWithOctree(actor, obj, &height, NULL);
 
             if (result == 5) {
-                obj->wallNormal = *g_groundHitPosition;
+                obj->wallNormal = g_groundHitPlane->normal;
                 obj->supportNode = 0;
                 SetMovementPose(actor, 0x17);
             } else if (result >= 0) {
@@ -1343,7 +1343,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
             s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
 
             if (result == 5) {
-                extra->wallNormal = *g_groundHitPosition;
+                extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
                 SetMovementPose(actor, 0x17);
             } else if (result >= 0) {
@@ -5388,8 +5388,8 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
  * Ground lookup for `actor` that also reports a hit on the octree's own
  * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
  * the starting height (or -1 when it holds nothing there), and the surface
- * hit under `actor` is recorded in g_groundHitPosition when it is within obj+0x80
- * and below 0.087155744f. Steppable nodes near `actor` (code 3), then the
+ * face under `actor` is recorded in g_groundHitPlane when it is within
+ * obj->modelScale and its normal's y is below 0.087155744f. Steppable nodes near `actor` (code 3), then the
  * ground probe's floor and ceiling (code 1) and platform (code 2) surfaces
  * replace it when higher and below the reach in obj+0xF0. Fails (-1) unless
  * the best height is at or above `actor`'s own and within 0.25f of it;
@@ -5402,7 +5402,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
     OctreeNode *leaves;
     Actor *node[1];
     Actor *hit;
-    Vec *surface;
+    Plane *surface;
     GroundProbe probe;
     Vec hitPos;
     f32 best;
@@ -5416,9 +5416,9 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
     root = g_scene->octree;
     leaves = CollectLeavesInBox(root, &obj->prevPos, &probe.pos);
     if (leaves != NULL) {
-        surface = (void *) FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
-        if (surface != NULL && fabsf(dist) < obj->modelScale && surface->y < 0.087155744f) {
-            g_groundHitPosition = surface;
+        surface = FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
+        if (surface != NULL && fabsf(dist) < obj->modelScale && surface->normal.y < 0.087155744f) {
+            g_groundHitPlane = surface;
             code = 5;
         }
         if (SegmentHitsLeafFaces(root, leaves, &obj->prevPos, &probe.pos, &hitPos) != 0) {
