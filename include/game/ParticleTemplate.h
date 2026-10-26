@@ -2,6 +2,7 @@
 #define GAME_PARTICLETEMPLATE_H
 
 #include <dolphin/types.h>
+#include <dolphin/gx/GXStruct.h>
 #include "game/ParticleTask.h"
 
 /* The spawn template ApplySpawnTemplateToTask copies into a ParticleTask
