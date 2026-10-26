@@ -83,7 +83,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpFloatDiv, /* 0x145 */
     OpIntToFloat, /* 0x146 */
     OpFloatToIntCast, /* 0x147 */
-    OpAllocRenderSlotEntry, /* 0x148 */
+    OpAllocAnimationNode, /* 0x148 */
     OpInitFly, /* 0x149 */
     OpAddSalamanderBonusBubble, /* 0x14A */
     OpInitTrampoline, /* 0x14B */

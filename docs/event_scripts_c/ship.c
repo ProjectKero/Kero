@@ -2,8 +2,8 @@
 
 sub_005DD() {
     var local_2, local_3, local_4, local_5;
-    local_2 = AllocRenderSlotEntry(GetActor(500), 8, 0);
-    local_3 = AllocRenderSlotEntry(GetActor(500), 8, 0);
+    local_2 = AllocAnimationNode(GetActor(500), 8, 0);
+    local_3 = AllocAnimationNode(GetActor(500), 8, 0);
     local_4 = GetActor(73);
     local_5 = GetActor(76);
     SetActorFlags(local_4, ACTOR_FLAG_DYNAMIC);
@@ -17,8 +17,8 @@ sub_005DD() {
 
 sub_00669() {
     var local_2, local_3, local_4, local_5;
-    local_2 = AllocRenderSlotEntry(GetActor(501), 8, 0);
-    local_3 = AllocRenderSlotEntry(GetActor(501), 8, 0);
+    local_2 = AllocAnimationNode(GetActor(501), 8, 0);
+    local_3 = AllocAnimationNode(GetActor(501), 8, 0);
     local_4 = GetActor(73);
     local_5 = GetActor(76);
     SetAnimationTarget(local_2, local_4);
@@ -30,7 +30,7 @@ sub_00669() {
 
 sub_006DF() {
     var local_2, local_3;
-    local_2 = AllocRenderSlotEntry(GetActor(502), 8, 0);
+    local_2 = AllocAnimationNode(GetActor(502), 8, 0);
     local_3 = GetActor(74);
     SetAnimationTarget(local_2, local_3);
     SetSnapAnimationVertices(local_2, 0, 1, 2);
@@ -39,9 +39,9 @@ sub_006DF() {
 
 sub_0071C() {
     var local_2, local_3, local_4, local_5, local_6, local_7;
-    local_2 = AllocRenderSlotEntry(GetActor(400), 8, 0);
-    local_3 = AllocRenderSlotEntry(GetActor(400), 8, 0);
-    local_4 = AllocRenderSlotEntry(GetActor(400), 8, 0);
+    local_2 = AllocAnimationNode(GetActor(400), 8, 0);
+    local_3 = AllocAnimationNode(GetActor(400), 8, 0);
+    local_4 = AllocAnimationNode(GetActor(400), 8, 0);
     local_5 = GetActor(72);
     local_6 = GetActor(71);
     local_7 = GetActor(75);

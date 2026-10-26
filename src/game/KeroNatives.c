@@ -1108,7 +1108,7 @@ void OpGetActorSubtype(KeroFiber *dest, void *stackRaw) {
  * stack[-2] and easing to stack[-1], and returns it (NULL on failure). Retail
  * re-reads extraData for each store.
  */
-void OpAllocRenderSlotEntry(KeroFiber *ctx, void *src) {
+void OpAllocAnimationNode(KeroFiber *ctx, void *src) {
     Actor *slot = AllocActor(ACTOR_TYPE_ANIMATION, *(Actor **) ((u8 *) src - 0xC), -1);
 
     if (slot != NULL) {

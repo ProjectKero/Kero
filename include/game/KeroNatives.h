@@ -160,7 +160,7 @@ void OpRelinkActorPoolNode(KeroFiber *owner, void *stack);
 void OpSetFovAnimation(KeroFiber *record, void *stack);
 void OpSetAnimationTarget(KeroFiber *unused, void *endRaw);
 void OpSetAnimationTracks(KeroFiber *record, void *stack);
-void OpAllocRenderSlotEntry(KeroFiber *ctx, void *src);
+void OpAllocAnimationNode(KeroFiber *ctx, void *src);
 void OpGetActorSubtype(KeroFiber *dest, void *stackRaw);
 void OpGetActorType(KeroFiber *dest, void *stackRaw);
 void RotateAndNormalizeBaseVectorsAndSetFlag1(KeroFiber *record, void *stack);

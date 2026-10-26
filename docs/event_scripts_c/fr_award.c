@@ -48,7 +48,7 @@ event_0(arg0, arg1) {
         Wait(1);
     }
     if (GetResultsValue(0) == 1) {
-        local_2 = AllocRenderSlotEntry(local_4, 6, 0);
+        local_2 = AllocAnimationNode(local_4, 6, 0);
         PlayUISoundAndShowLocalizedMessage(23, 45, 46, 47, 48, 49);
         Wait(90);
         SetResultsPhase(3);
@@ -69,7 +69,7 @@ event_0(arg0, arg1) {
             Wait(1);
         }
     } else if (GetResultsValue(6) == 4 || GetResultsValue(6) == 5) {
-        local_2 = AllocRenderSlotEntry(local_4, 6, 0);
+        local_2 = AllocAnimationNode(local_4, 6, 0);
         PlayUISoundAndShowLocalizedMessage(23, 65, 46, 47, 48, 49);
         Wait(90);
         local_3 = GetResultsValue(3);
@@ -307,7 +307,7 @@ event_0(arg0, arg1) {
             Wait(1);
         }
     } else if (GetResultsValue(0) > 1) {
-        local_2 = AllocRenderSlotEntry(local_4, 6, 0);
+        local_2 = AllocAnimationNode(local_4, 6, 0);
         PlayUISoundAndShowLocalizedMessage(23, 81, 46, 47, 48, 49);
         Wait(90);
         SetResultsPhase(3);

@@ -84,7 +84,7 @@
 69 OpFloatDiv
 70 OpIntToFloat
 71 OpFloatToIntCast
-72 OpAllocRenderSlotEntry
+72 OpAllocAnimationNode
 73 OpInitFly
 74 OpAddSalamanderBonusBubble
 75 OpInitTrampoline

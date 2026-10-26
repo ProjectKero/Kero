@@ -430,7 +430,7 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
  * bit 0x80000000; type 8 just clears a byte at +0x17; every other
  * reachable type leaves the pool allocation's own zeroed/prior contents
  * untouched past that point. Called from game/SpawnGlowRingNode.c
- * (type 5), AllocRenderSlotEntry (type 8), and
+ * (type 5), OpAllocAnimationNode (type 8), and
  * game/KeroNatives.c (type from caller).
  */
 Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {

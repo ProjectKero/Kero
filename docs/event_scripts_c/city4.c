@@ -4,7 +4,7 @@ sub_008A5(arg0, arg1) {
     var local_2, local_3;
     local_2 = AllocActor(5, arg0, 1 | HI);
     if (local_2) {
-        local_3 = AllocRenderSlotEntry(arg0, 9, 0);
+        local_3 = AllocAnimationNode(arg0, 9, 0);
         if (!local_3) {
             ReleaseActor(local_2);
             local_2 = 0;
@@ -36,7 +36,7 @@ sub_009BD(arg0) {
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
-        local_4 = AllocRenderSlotEntry(arg0, 9, 0);
+        local_4 = AllocAnimationNode(arg0, 9, 0);
         if (!local_4) {
             ReleaseActor(local_3);
             local_3 = 0;
@@ -60,7 +60,7 @@ sub_00A85(arg0) {
     var local_2, local_3, local_4;
     local_3 = AllocActor(5, arg0, 1 | HI);
     if (local_3) {
-        local_4 = AllocRenderSlotEntry(arg0, 9, 0);
+        local_4 = AllocAnimationNode(arg0, 9, 0);
         if (!local_4) {
             ReleaseActor(local_3);
             local_3 = 0;
@@ -254,7 +254,7 @@ sub_02C8F(arg0) {
             StartSceneLightFade(1, 1.0f, 0.2f, 0.01f);
             StartSceneLightFade(2, 1.0f, 0.2f, 0.01f);
             local_5 = AllocActor(5, local_4, -1);
-            local_6 = AllocRenderSlotEntry(local_4, 11, 0);
+            local_6 = AllocAnimationNode(local_4, 11, 0);
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
             SetAnimationTarget(local_6, local_5);
             SetAnimationPlacePoint(local_6, 0, 1.0f, 0);
@@ -263,7 +263,7 @@ sub_02C8F(arg0) {
             SetTaskFlags(local_5, 1, PARTICLE_TASK_LOCAL_SPACE);
             Wait(5);
             local_7 = AllocActor(5, local_4, -1);
-            local_8 = AllocRenderSlotEntry(local_4, 11, 0);
+            local_8 = AllocAnimationNode(local_4, 11, 0);
             ClearActorFlags(local_7, ACTOR_FLAG_HIDDEN);
             SetAnimationTarget(local_8, local_7);
             SetAnimationPlacePoint(local_8, 0, -1.3f, 0);
@@ -281,7 +281,7 @@ sub_02C8F(arg0) {
             SetTaskFlags(local_5, 1, PARTICLE_TASK_PAUSED);
             Wait(40);
             local_9 = AllocActor(5, local_4, -1);
-            local_10 = AllocRenderSlotEntry(local_4, 11, 0);
+            local_10 = AllocAnimationNode(local_4, 11, 0);
             ClearActorFlags(local_9, ACTOR_FLAG_HIDDEN);
             SetAnimationTarget(local_10, local_9);
             SetAnimationPlacePoint(local_10, 0, 1.0f, 0);
@@ -343,13 +343,13 @@ sub_03046() {
             SetTaskFlags(local_5, 0, PARTICLE_TASK_LOCAL_SPACE | PARTICLE_TASK_CONE_EDGE);
             FillBurstPoolFromShape(local_5, 0, GetActor(9));
             ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN);
-            local_6 = AllocRenderSlotEntry(local_4, 11, 0);
+            local_6 = AllocAnimationNode(local_4, 11, 0);
             SetAnimationTarget(local_6, local_5);
             SetAnimationPlacePoint(local_6, 0, 1.0f, 0);
             SetAnimationPlaceRotation(local_6, 1, 0);
         }
         ClearActorFlags(local_4, ACTOR_FLAG_HIDDEN);
-        local_5 = AllocRenderSlotEntry(local_4, 20, 0);
+        local_5 = AllocAnimationNode(local_4, 20, 0);
         SetYawSpinRate(local_5, 30.0f);
         local_4 = AllocActor(5, 0, -1);
         AddStatePositionOffsetToTarget(local_4, 0, -0.1f, 0);
@@ -1553,13 +1553,13 @@ sub_07E24() {
     var local_2, local_3, local_4;
     local_3 = GetActor(66);
     if (local_3) {
-        local_4 = AllocRenderSlotEntry(0, 23, -1);
+        local_4 = AllocAnimationNode(0, 23, -1);
         if (local_4) {
             SetAnimationTarget(local_4, local_3);
             SetTextureScroll(local_4, 0, -1.0f);
         }
     }
-    local_4 = AllocRenderSlotEntry(0, 24, -1);
+    local_4 = AllocAnimationNode(0, 24, -1);
     if (local_4) {
         InitConveyorBeltAnimation(local_4, 0, -1.0f, 1);
         local_2 = 0;

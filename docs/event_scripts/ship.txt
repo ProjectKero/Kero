@@ -11,7 +11,7 @@ L005DD:
   005E9  0x0019  OpPushImmediate16 8
   005EB  0x0019  OpPushImmediate16 0
   005ED  0x0019  OpPushImmediate16 3
-  005EF  0x0148  native OpAllocRenderSlotEntry
+  005EF  0x0148  native OpAllocAnimationNode
   005F0  0x001d  OpDrop 3
   005F2  0x001c  OpPop
   005F3  0x002c  OpPushResult
@@ -26,7 +26,7 @@ L005DD:
   005FF  0x0019  OpPushImmediate16 8
   00601  0x0019  OpPushImmediate16 0
   00603  0x0019  OpPushImmediate16 3
-  00605  0x0148  native OpAllocRenderSlotEntry
+  00605  0x0148  native OpAllocAnimationNode
   00606  0x001d  OpDrop 3
   00608  0x001c  OpPop
   00609  0x002c  OpPushResult
@@ -101,7 +101,7 @@ L00669:
   00675  0x0019  OpPushImmediate16 8
   00677  0x0019  OpPushImmediate16 0
   00679  0x0019  OpPushImmediate16 3
-  0067B  0x0148  native OpAllocRenderSlotEntry
+  0067B  0x0148  native OpAllocAnimationNode
   0067C  0x001d  OpDrop 3
   0067E  0x001c  OpPop
   0067F  0x002c  OpPushResult
@@ -116,7 +116,7 @@ L00669:
   0068B  0x0019  OpPushImmediate16 8
   0068D  0x0019  OpPushImmediate16 0
   0068F  0x0019  OpPushImmediate16 3
-  00691  0x0148  native OpAllocRenderSlotEntry
+  00691  0x0148  native OpAllocAnimationNode
   00692  0x001d  OpDrop 3
   00694  0x001c  OpPop
   00695  0x002c  OpPushResult
@@ -179,7 +179,7 @@ L006DF:
   006EB  0x0019  OpPushImmediate16 8
   006ED  0x0019  OpPushImmediate16 0
   006EF  0x0019  OpPushImmediate16 3
-  006F1  0x0148  native OpAllocRenderSlotEntry
+  006F1  0x0148  native OpAllocAnimationNode
   006F2  0x001d  OpDrop 3
   006F4  0x001c  OpPop
   006F5  0x002c  OpPushResult
@@ -220,7 +220,7 @@ L0071C:
   00728  0x0019  OpPushImmediate16 8
   0072A  0x0019  OpPushImmediate16 0
   0072C  0x0019  OpPushImmediate16 3
-  0072E  0x0148  native OpAllocRenderSlotEntry
+  0072E  0x0148  native OpAllocAnimationNode
   0072F  0x001d  OpDrop 3
   00731  0x001c  OpPop
   00732  0x002c  OpPushResult
@@ -235,7 +235,7 @@ L0071C:
   0073E  0x0019  OpPushImmediate16 8
   00740  0x0019  OpPushImmediate16 0
   00742  0x0019  OpPushImmediate16 3
-  00744  0x0148  native OpAllocRenderSlotEntry
+  00744  0x0148  native OpAllocAnimationNode
   00745  0x001d  OpDrop 3
   00747  0x001c  OpPop
   00748  0x002c  OpPushResult
@@ -250,7 +250,7 @@ L0071C:
   00754  0x0019  OpPushImmediate16 8
   00756  0x0019  OpPushImmediate16 0
   00758  0x0019  OpPushImmediate16 3
-  0075A  0x0148  native OpAllocRenderSlotEntry
+  0075A  0x0148  native OpAllocAnimationNode
   0075B  0x001d  OpDrop 3
   0075D  0x001c  OpPop
   0075E  0x002c  OpPushResult
