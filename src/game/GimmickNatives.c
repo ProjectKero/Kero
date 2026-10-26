@@ -520,12 +520,12 @@ void OpAppendSecondTimedPoint(KeroFiber *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Calls SetFlyingWhaleTier with stack[-4], stack[-3], the float stack[-2]
+ * Calls SetFlyingWhaleRing with stack[-4], stack[-3], the float stack[-2]
  * and stack[-1].
  */
-void OpSetFlyingWhaleTier(KeroFiber *dest, void *stackRaw) {
+void OpSetFlyingWhaleRing(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetFlyingWhaleTier((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
+    SetFlyingWhaleRing((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
 }
 
 /**

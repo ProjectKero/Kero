@@ -1382,9 +1382,9 @@ event_28(arg0, arg1) {
     sub_0167D(GetActor(257));
     local_4 = InitFlyingWhale(105, 87);
     ProjectActorDecal(GetActor(87), 1.5f);
-    SetFlyingWhaleTier(local_4, 0, 1.5f, 5);
-    SetFlyingWhaleTier(local_4, 1, 1.0f, 5);
-    SetFlyingWhaleTier(local_4, 2, 0.5f, 5);
+    SetFlyingWhaleRing(local_4, 0, 1.5f, 5);
+    SetFlyingWhaleRing(local_4, 1, 1.0f, 5);
+    SetFlyingWhaleRing(local_4, 2, 0.5f, 5);
     AppendSecondTimedPoint(local_4, 57.0f, 12.0f, 61.0f, 3.0f);
     AppendSecondTimedPoint(local_4, 34.0f, 14.0f, 73.0f, 3.0f);
     AppendSecondTimedPoint(local_4, 12.0f, 17.0f, 69.0f, 3.0f);
@@ -1400,9 +1400,9 @@ event_28(arg0, arg1) {
     AppendTimedPoint(local_4, 58.25f, 15.0f, 14.95f, 2.0f);
     local_5 = InitFlyingWhale(118, 119);
     ProjectActorDecal(GetActor(119), 1.5f);
-    SetFlyingWhaleTier(local_5, 0, 1.5f, 6);
-    SetFlyingWhaleTier(local_5, 1, 1.0f, 6);
-    SetFlyingWhaleTier(local_5, 2, 0.5f, 6);
+    SetFlyingWhaleRing(local_5, 0, 1.5f, 6);
+    SetFlyingWhaleRing(local_5, 1, 1.0f, 6);
+    SetFlyingWhaleRing(local_5, 2, 0.5f, 6);
     AppendSecondTimedPoint(local_5, 53.0f, 12.0f, 14.0f, 3.2f);
     AppendSecondTimedPoint(local_5, 33.0f, 14.0f, 21.0f, 3.2f);
     AppendSecondTimedPoint(local_5, 8.0f, 16.0f, 34.0f, 2.5f);

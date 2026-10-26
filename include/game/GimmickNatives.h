@@ -307,7 +307,7 @@ void OpAddSalamanderBonusBubble(KeroFiber *dest, void *stackRaw);
 void OpSlotGroundPosition(KeroFiber *dest, void *stackRaw);
 void OpSpawnSalamanderController(KeroFiber *dest, void *stackRaw);
 void OpAddFlyingWhaleCollider(KeroFiber *dest, void *stackRaw);
-void OpSetFlyingWhaleTier(KeroFiber *dest, void *stackRaw);
+void OpSetFlyingWhaleRing(KeroFiber *dest, void *stackRaw);
 void OpAppendSecondTimedPoint(KeroFiber *record, void *stack);
 void OpAppendTimedPoint(KeroFiber *record, void *stack);
 void OpInitFlyingWhale(KeroFiber *record, void *stack);

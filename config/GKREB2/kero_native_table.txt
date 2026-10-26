@@ -332,7 +332,7 @@
 317 OpSpawnActorExtended1
 318 RotateAndNormalizeBaseVectorsAndSetFlag1
 319 OpNop
-320 OpSetFlyingWhaleTier
+320 OpSetFlyingWhaleRing
 321 RequestGashaponTransition
 322 OpInitTarget
 323 OpAddTargetRingRadius

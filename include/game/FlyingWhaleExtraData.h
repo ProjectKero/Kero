@@ -23,10 +23,10 @@ typedef struct FlyingWhaleExtraData {
     u8 countA;              /* 0x38: points of pathA */
     u8 countB;              /* 0x39: points of pathB */
     union {
-        u8 tierValue;       /* 0x3A: the value of the tier the player is in */
+        u8 ringValue;       /* 0x3A: the value of the ring the player is in */
         u8 countBSegments;  /* pathB segments beyond the first two */
     };
-    u8 tier;                /* 0x3B: how close the player is, 0 outermost to 2 innermost */
+    u8 ring;                /* 0x3B: how close the player is, 0 outermost to 2 innermost */
     union {
         Vec caughtPos;      /* 0x3C: where the player was caught */
         Vec origin;         /* where the owner sits while it just drifts */
@@ -46,7 +46,7 @@ typedef struct FlyingWhaleExtraData {
     u8 colliderCount;       /* 0x22C */
     u8 pad22D[3];
     struct Actor *colliders[6]; /* 0x230: what the caught player can bump into */
-    u8 tierValues[3];       /* 0x248: set per tier by SetFlyingWhaleTier */
+    u8 ringValues[3];       /* 0x248: set per ring by SetFlyingWhaleRing */
     u8 pad24B;
     f32 soundTimer;         /* 0x24C */
     u8 pad250[4];

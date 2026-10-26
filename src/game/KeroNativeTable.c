@@ -331,7 +331,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnActorExtended1, /* 0x23D */
     RotateAndNormalizeBaseVectorsAndSetFlag1, /* 0x23E */
     OpNop, /* 0x23F */
-    OpSetFlyingWhaleTier, /* 0x240 */
+    OpSetFlyingWhaleRing, /* 0x240 */
     RequestGashaponTransition, /* 0x241 */
     OpInitTarget, /* 0x242 */
     OpAddTargetRingRadius, /* 0x243 */

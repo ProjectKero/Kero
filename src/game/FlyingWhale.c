@@ -116,18 +116,18 @@ void AppendSecondTimedPoint(Actor *actor, Vec *point, f32 time) {
  * @note Match: 100%
  *
  * Stores `radius`
- * into the shared g_flyingWhaleTierRadii float table at index `tier`, and stores
- * `value + 1` (truncated to a byte) into the extra data's tierValues[tier]. Part of a large "forward 4 values to a 4-arg target"
+ * into the shared g_flyingWhaleRingRadii float table at index `ring`, and stores
+ * `value + 1` (truncated to a byte) into the extra data's ringValues[ring]. Part of a large "forward 4 values to a 4-arg target"
  * opcode cluster (see this file's sole real caller, game/
  * KeroNatives_8002E934.c) whose targets are mostly not
  * independently landed/verified.
  *
  * The extra data is the code 0x29 gadget's (FlyingWhaleExtraData).
  */
-void SetFlyingWhaleTier(Actor *actor, s32 tier, f32 radius, s32 value) {
+void SetFlyingWhaleRing(Actor *actor, s32 ring, f32 radius, s32 value) {
     FlyingWhaleExtraData *obj = actor->extraData;
-    g_flyingWhaleTierRadii[tier] = radius;
-    obj->tierValues[tier] = (value + 1);
+    g_flyingWhaleRingRadii[ring] = radius;
+    obj->ringValues[ring] = (value + 1);
 }
 
 /**
@@ -153,7 +153,7 @@ void AddFlyingWhaleCollider(Actor *actor, Actor *collider) {
 
 // FIXME: I think we have misidentified this actor. The behaviors seem off. We need to re-investigate this. 
 
-f32 g_flyingWhaleTierRadii[4];
+f32 g_flyingWhaleRingRadii[4];
 
 /* The gadget's three attach points {0, 1, 2}: where the carried player is
  * held, the up reference and the far end. */
@@ -167,11 +167,11 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
  * A state handler (returns 1 when the state is over) of a gadget that waits
  * for the level player. When the player is standing (pose 6), not in state
  * 0x80, no round is ending (level flags 0x820) and within
- * g_flyingWhaleTierRadii[0] of the gadget on the ground, it is caught: held by
+ * g_flyingWhaleRingRadii[0] of the gadget on the ground, it is caught: held by
  * GrabFrog, its position noted, the owner actor turned to face
  * `lookAt` and put just past the player (by -6.927f along the way it faces,
- * raised by 7.327f), the tier worked out (the last of the three radii the player is
- * still inside, 0 if it is only inside the first) and its value taken from `tierValues`, the
+ * raised by 7.327f), the ring worked out (the last of the three radii the player is
+ * still inside, 0 if it is only inside the first) and its value taken from `ringValues`, the
  * visual's animation 1 and flag 0x40000000, event 1 and a sound. Otherwise a
  * sound timer counts to 10.0f seconds and plays a sound on a coin
  * flip. Returns 0 until a catch.
@@ -185,7 +185,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, void *unused, FlyingWhaleExtraData *c
         RenderSlotExtraData *playerExtra = player->extraData;
 
         if (!(playerExtra->flags & 0x80) && playerExtra->pose == 6) {
-            if (DistSqXZ(&ctx->home, &player->pos) <= g_flyingWhaleTierRadii[0] * g_flyingWhaleTierRadii[0]) {
+            if (DistSqXZ(&ctx->home, &player->pos) <= g_flyingWhaleRingRadii[0] * g_flyingWhaleRingRadii[0]) {
                 Actor *visual;
                 s32 i;
 
@@ -204,14 +204,14 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, void *unused, FlyingWhaleExtraData *c
                 dir.z = -dir.z;
                 ScaleAddVec(&ctx->owner->pos, &dir, -6.927f, &player->pos);
                 ctx->owner->pos.y += 7.327f;
-                ctx->tier = 0;
+                ctx->ring = 0;
                 for (i = 0; i < 3; i++) {
-                    if (!(DistSqXZ(&ctx->home, &player->pos) < g_flyingWhaleTierRadii[i] * g_flyingWhaleTierRadii[i])) {
+                    if (!(DistSqXZ(&ctx->home, &player->pos) < g_flyingWhaleRingRadii[i] * g_flyingWhaleRingRadii[i])) {
                         break;
                     }
-                    ctx->tier = i;
+                    ctx->ring = i;
                 }
-                ctx->tierValue = ctx->tierValues[ctx->tier];
+                ctx->ringValue = ctx->ringValues[ctx->ring];
                 SwitchAnimChannel(ctx->owner, 1);
                 ((RenderSlotExtraData *) ctx->owner->extraData)->flags |= 0x40000000;
                 ctx->flags &= ~2;
@@ -336,7 +336,7 @@ static inline void StartFlyingWhaleIndex(FlyingWhaleExtraData *extra, s32 index)
  * (UpdateFlyingWhaleWaiting). 1: the creature's animation reaches a point
  * (animTime 0xA64) where a sound starts, and when it has finished its event 2
  * runs, the player's position is noted and state 2 begins. 2: counts the
- * rounds; with one left for `tierValue` rounds the creature goes to state 3,
+ * rounds; with one left for `ringValue` rounds the creature goes to state 3,
  * otherwise a timer of whole seconds runs the hazard event. 3: holds the
  * player and, once the creature's animation has reached its throwing frame,
  * flings it (the walker launched along the owner's forward at a random speed
@@ -383,7 +383,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         break;
     case 2:
         player = GetCarriedPlayer(extra);
-        if (extra->index >= extra->tierValue) {
+        if (extra->index >= extra->ringValue) {
             ((RenderSlotExtraData *) extra->owner->extraData)->pendingAnim = 3;
             extra->state = 3;
         } else if (player != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
