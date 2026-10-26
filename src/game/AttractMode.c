@@ -1006,10 +1006,41 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     FinishFrameCopy();
 }
 
+/* Sets up the shot: the wind's extra acceleration, the animation's gravity scale, the speed (the
+ * preset's, or the course's) and the fit of the shot to the target. */
+static inline void SetUpBallisticShot(LevelData *level, Actor *anim, PlayerState *rec, AttractCourse *cfg, LevelData *lv) {
+    ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
+
+    level->sweep.gravityScale = ((RenderSlotExtraData *) anim->extraData)->scale;
+    level->sweep.speed = BaseShotSpeed(level, rec);
+    level->sweep.maxSpeed = level->sweep.speed;
+    if (cfg != NULL) {
+        level->sweep.speed = cfg->speed;
+    }
+    level->aimCharge = 0.0f;
+    level->sweep.unk14 = rec->preset.params[3];
+    {
+        f32 dist;
+        Vec delta;
+        u8 *teePos;
+
+        SubVecXZ(&delta, &level->aimFrom, &level->aimTarget);
+        dist = ComputeXZDistance(&delta.x);
+        if (dist < 2.0f) {
+            lv->flags |= 1;
+        } else {
+            lv->flags &= ~1;
+        }
+
+        teePos = (u8 *) &level->sweep.landing;
+        FitShotToTarget(level, dist, teePos);
+    }
+}
+
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.36% (fuzzy) 62 (objcmp) 62 (rawdiff) equivalent
+ * @note Match: 99.36% (fuzzy) 58 (objcmp) 58 (rawdiff) equivalent
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
@@ -1029,6 +1060,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
     LevelData *lv = (LevelData *) level;
     AttractCourse *cfg;
+    s32 j;
 
     if (lv->phaseStep == 0) {
         if (g_attractCourseStep < 0) {
@@ -1132,7 +1164,6 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 /* Inline copy of GetActorShape: calling it changes this function's code. */
                 ShapeRecord *shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
                 ShapePrimitive *prim = &shape->firstPrimitive;
-                s32 j;
 
                 if (slot > 7) {
                     slot = 7;
@@ -1181,32 +1212,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             NormalizeVec3(&level->aimDir);
-            ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
-
-            level->sweep.gravityScale = ((RenderSlotExtraData *) anim->extraData)->scale;
-            level->sweep.speed = BaseShotSpeed(level, rec);
-            level->sweep.maxSpeed = level->sweep.speed;
-            if (cfg != NULL) {
-                level->sweep.speed = cfg->speed;
-            }
-            level->aimCharge = 0.0f;
-            level->sweep.unk14 = rec->preset.params[3];
-            {
-                f32 dist;
-                Vec delta;
-                u8 *teePos;
-
-                SubVecXZ(&delta, &level->aimFrom, &level->aimTarget);
-                dist = ComputeXZDistance(&delta.x);
-                if (dist < 2.0f) {
-                    lv->flags |= 1;
-                } else {
-                    lv->flags &= ~1;
-                }
-
-                teePos = (u8 *) &level->sweep.landing;
-                FitShotToTarget(level, dist, teePos);
-            }
+            SetUpBallisticShot(level, anim, rec, cfg, lv);
 
             if (level->sweep.path != NULL) {
                 FreeIndexedElementArray(level->sweep.path);
