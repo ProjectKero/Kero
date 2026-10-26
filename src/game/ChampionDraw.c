@@ -1125,6 +1125,31 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
     DrawColoredFloatUvRectQuad(&rect, (grey << 24) | (grey << 16) | (grey << 8) | 0xFF, 1.0f);
 }
 
+/* DrawScaledColoredQuad with the half extents scaled in place. Retail draws
+ * the 2-player loop's growing icon with this copy; the other five icon
+ * quads use DrawScaledColoredQuad. */
+static inline void DrawScaledColoredQuadInPlace(FloatUvRect *icon, f32 yShift, f32 scale) {
+    FloatUvRect rect;
+    f32 cx, cy, hy, hx;
+    u8 grey;
+
+    rect = *icon;
+    rect.y0 += yShift;
+    rect.y1 += yShift;
+    hx = 0.5f * (rect.x1 - rect.x0);
+    hy = (rect.y1 - rect.y0) * 0.5f;
+    cx = 0.5f * (rect.x0 + rect.x1);
+    cy = (rect.y0 + rect.y1) * 0.5f;
+    grey = (255.0f * scale);
+    hx *= scale;
+    hy *= scale;
+    rect.x0 = cx - hx;
+    rect.x1 = cx + hx;
+    rect.y0 = cy - hy;
+    rect.y1 = cy + hy;
+    DrawColoredFloatUvRectQuad(&rect, (grey << 24) | (grey << 16) | (grey << 8) | 0xFF, 1.0f);
+}
+
 /**
  * @note Address: 0x80010238
  * @note Size: 0x2B0
@@ -1353,7 +1378,7 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 98.80% (fuzzy) 145 (objcmp) 145 (rawdiff)
+ * @note Match: 99.56% (fuzzy) 122 (objcmp) 122 (rawdiff) equivalent
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
@@ -1382,12 +1407,8 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
  * Every slid draw and score digit is at depth 1, and the power fill widens
  * only its u1 texture coordinate.
  *
- * NonMatching: register numbering in the score loops and the banner cases,
- * and scheduling in the 2-player loop's growing icon quad.
- *
- * Not equivalent: besides register numbering, retail keeps the
- * int-to-float bias word in one register (r27) for every conversion through
- * the 0x258 slot, and one block near the end is scheduled differently.
+ * Equivalent: register numbering only, in the score loops, the banner
+ * cases and the icon quads.
  */
 void DrawChampionOverlay(LevelData *level) {
     PlayerState *player = &level->playerStates[level->activePlayer];
@@ -1554,7 +1575,7 @@ void DrawChampionOverlay(LevelData *level) {
                 icon.x0 += 12.0f;
                 icon.x1 += 12.0f;
                 if (i == level->shot.player) {
-                    DrawScaledColoredQuad(&icon, yShift, 0.2f * level->shot.swapTime + 0.8f);
+                    DrawScaledColoredQuadInPlace(&icon, yShift, 0.2f * level->shot.swapTime + 0.8f);
                 } else if (i == level->shot.previousPlayer) {
                     DrawScaledColoredQuad(&icon, yShift, 1.0f - 0.2f * level->shot.swapTime);
                 } else {
