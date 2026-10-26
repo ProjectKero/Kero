@@ -19,20 +19,6 @@
 #include "game/AlphaBlend.h"
 
 
-typedef struct EntryWalkTimer {
-    f32 timer;           /* +0x00 */
-    f32 thresholds[1];   /* +0x04, indexed: cumulative end time of each entry */
-    f32 thresholds1[1];  /* +0x08, the same table seen from entry 1 (thresholds1[i] == thresholds[i + 1]) */
-    u8 pad0c[0x18];
-    u32 entries[1];      /* +0x24, indexed: the packed colors */
-    u8 pad28[0x18];
-    u8 entryIndex;       /* +0x40 */
-    u8 entryCount;       /* +0x41 */
-    u8 pad42[2];
-    u16 entryChanged;    /* +0x44 */
-    u16 flags2;          /* +0x46, bit 0: paused, bit 1: loop */
-} EntryWalkTimer;
-
 /* The header copy FadeTargetDrawCallback edits before installing it. */
 DrawItemList g_drawItemListCopy;
 
@@ -42,52 +28,52 @@ DrawItemList g_drawItemListCopy;
  * @note Match: 100%
  *
  * Steps the color keyframe motion built by AppendColorKeyframe: unless
- * paused (flags2 bit 0), adds `dt` seconds to the timer and advances
- * `entryIndex` while the timer is past that entry's end time. Past the last
- * entry it either loops back to entry 0 (flags2 bit 1) or pauses and rewinds.
+ * paused (flags bit 0), adds `dt` seconds to the timer and advances
+ * `index` while the timer is past that color's end time. Past the last
+ * color it either loops back to color 0 (flags bit 1) or pauses and rewinds.
  * Finishes by storing the 0-1 progress through the current entry in
- * `thresholds[0]` and clearing `entryChanged`.
+ * `blend` and clearing `drawCount`.
  *
  * One of the case bodies UpdateAnimationNode dispatches to (see
  * UpdateYawSpinAnimation); `actor` is only used to re-read the extra data on the
  * pause path.
  */
 void StepKeyframeTimerAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
-    EntryWalkTimer *ctx = (EntryWalkTimer *) &motion->u;
+    AnimationColorKeys *keys = &motion->u.colorKeys;
     u8 index;
 
-    if (!(((EntryWalkTimer *) &motion->u)->flags2 & 1)) {
-        ctx->timer += dt;
-        while (ctx->thresholds1[ctx->entryIndex] < ctx->timer) {
-            if (!(ctx->entryIndex + 1 < ctx->entryCount)) {
-                if (ctx->flags2 & 2) {
-                    ctx->entryIndex = 0;
-                    ctx->timer = 0.0f;
+    if (!(motion->u.colorKeys.flags & 1)) {
+        keys->timer += dt;
+        while (keys->keyEnd[keys->index] < keys->timer) {
+            if (!(keys->index + 1 < keys->count)) {
+                if (keys->flags & 2) {
+                    keys->index = 0;
+                    keys->timer = 0.0f;
                 } else {
-                    EntryWalkTimer *freshCtx = (EntryWalkTimer *) &((AnimationNodeState *) actor->extraData)->u;
-                    freshCtx->flags2 |= 1;
-                    freshCtx->timer = 0.0f;
-                    freshCtx->entryIndex = 0;
-                    freshCtx->thresholds[0] = 0.0f;
+                    AnimationColorKeys *fresh = &((AnimationNodeState *) actor->extraData)->u.colorKeys;
+                    fresh->flags |= 1;
+                    fresh->timer = 0.0f;
+                    fresh->index = 0;
+                    fresh->blend = 0.0f;
                 }
                 break;
             }
-            ctx->entryIndex++;
+            keys->index++;
         }
-        if (ctx->thresholds[ctx->entryIndex] > ctx->timer) {
-            ctx->entryIndex = 0;
+        if (keys->keyStart[keys->index] > keys->timer) {
+            keys->index = 0;
         }
     }
 
-    index = ctx->entryIndex;
+    index = keys->index;
     if (index == 0) {
-        ctx->thresholds[0] = ctx->timer / ctx->thresholds[1];
+        keys->blend = keys->timer / keys->keyStart[1];
     } else {
-        f32 segStart = ctx->thresholds[index];
-        f32 segEnd = ctx->thresholds[index + 1];
-        ctx->thresholds[0] = (ctx->timer - segStart) / (segEnd - segStart);
+        f32 segStart = keys->keyStart[index];
+        f32 segEnd = keys->keyStart[index + 1];
+        keys->blend = (keys->timer - segStart) / (segEnd - segStart);
     }
-    ctx->entryChanged = 0;
+    keys->drawCount = 0;
 }
 
 /**
@@ -95,20 +81,20 @@ void StepKeyframeTimerAnimation(Actor *actor, AnimationNodeState *motion, f32 dt
  * @note Size: 0x30
  * @note Match: 100%
  *
- * ORs `flags` into the actor's entry-walk timer's flags2; if bit 0 of
- * `flags` is set, also zeroes its timer and first threshold and
- * restarts it at entry 0.
+ * ORs `flags` into animation node `ctx`'s color keyframe flags; if bit 0 of
+ * `flags` is set, also zeroes its timer and blend and restarts it at
+ * color 0.
  */
 void SetActorModelFlags(Actor *ctx, s32 flags) {
-    EntryWalkTimer *slot = (EntryWalkTimer *) &((AnimationNodeState *) ctx->extraData)->u;
+    AnimationColorKeys *keys = &((AnimationNodeState *) ctx->extraData)->u.colorKeys;
 
-    slot->flags2 |= flags;
+    keys->flags |= flags;
     if (flags & 1) {
         f32 val = 0.0f;
 
-        slot->timer = val;
-        slot->entryIndex = 0;
-        slot->thresholds[0] = val;
+        keys->timer = val;
+        keys->index = 0;
+        keys->blend = val;
     }
 }
 
@@ -117,30 +103,17 @@ void SetActorModelFlags(Actor *ctx, s32 flags) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Clears ctx->0x74's own +0x51 byte, +0x10 float (stored twice), and
- * +0x54 s16.
+ * Empties the color keyframes of animation node `ctx` (kind 16): no colors,
+ * the timer at 0 and the draw count cleared.
  */
 void ResetColorKeyframes(Actor *ctx) {
-    EntryWalkTimer *sub = (EntryWalkTimer *) &((AnimationNodeState *) ctx->extraData)->u;
+    AnimationColorKeys *keys = &((AnimationNodeState *) ctx->extraData)->u.colorKeys;
 
-    sub->entryCount = 0;
-    sub->timer = 0.0f;
-    sub->entryChanged = 0;
-    sub->timer = 0.0f;
+    keys->count = 0;
+    keys->timer = 0.0f;
+    keys->drawCount = 0;
+    keys->timer = 0.0f;
 }
-
-/* An animation node's extra data seen from its start, as AppendColorKeyframe
- * writes the color keyframe table that EntryWalkTimer (the same data from
- * +0x10) reads back. */
-typedef struct ColorKeyframeNode {
-    u8 pad00[0x14];
-    f32 thresholds[1];   /* +0x14, indexed: cumulative end time of each entry */
-    f32 thresholds1[1];  /* +0x18, the same table from entry 1 */
-    u8 pad1c[0x18];
-    u32 entries[1];      /* +0x34, indexed: the packed colors */
-    u8 pad38[0x19];
-    u8 entryCount;       /* +0x51 */
-} ColorKeyframeNode;
 
 /**
  * @note Address: 0x80032D40
@@ -153,19 +126,19 @@ typedef struct ColorKeyframeNode {
  * InitFrogLauncher once per motion-trail entry.
  */
 void AppendColorKeyframe(Actor *actor, u32 color, f32 duration) {
-    ColorKeyframeNode *node = actor->extraData;
+    AnimationNodeState *node = actor->extraData;
     u8 count;
 
-    node->entries[node->entryCount] = color;
+    node->u.colorKeys.colors[node->u.colorKeys.count].packed = color;
 
-    count = node->entryCount;
+    count = node->u.colorKeys.count;
     if (count == 0) {
-        node->thresholds1[count] = duration;
+        node->u.colorKeys.keyEnd[count] = duration;
     } else {
-        node->thresholds1[count] = node->thresholds[count] + duration;
+        node->u.colorKeys.keyEnd[count] = node->u.colorKeys.keyStart[count] + duration;
     }
 
-    node->entryCount += 1;
+    node->u.colorKeys.count += 1;
 }
 
 /**

@@ -179,15 +179,29 @@ typedef struct AnimationSequence {
     f32 durations[1]; /* 0x60, indexed */
 } AnimationSequence;
 
-/* The data of a decal motion (kinds 16 and 17), as InitFrogLauncher fills it,
- * seen from the start of the node's extraData. */
-typedef struct AnimationDecalData {
-    u8 pad00[0x52];
-    u16 textureId;       /* 0x52: the texture a kind 16 decal binds */
-    u8 pad54[2];
-    u16 flags;           /* 0x56 */
-    Actor *next;         /* 0x58: the decal it hands over to */
-} AnimationDecalData;
+/* The block of the color keyframes (kind 16) at AnimationNodeState + 0x10:
+ * the timer walks through up to 7 colors, each held for its own time
+ * (AppendColorKeyframe). The Frog Launcher's rainbow is one: its curve's draw
+ * hook (TrailDecalPrimitiveHook) colors the primitive with `textureId` by the
+ * blend of the current color and the next. */
+typedef struct AnimationColorKeys {
+    f32 timer;           /* 0x00: seconds */
+    union {
+        struct {
+            f32 blend;     /* 0x04: how far the timer is through the current color, 0 to 1 */
+            f32 keyEnd[7]; /* 0x08: when each color ends, seconds */
+        };
+        f32 keyStart[8];   /* 0x04: the same table as when each color starts; color 0 starts
+                            * at 0, so its slot holds `blend` */
+    };
+    PackedColor colors[7]; /* 0x24 */
+    u8 index;            /* 0x40: the current color */
+    u8 count;            /* 0x41 */
+    u16 textureId;       /* 0x42: the primitive the hook colors */
+    u16 drawCount;       /* 0x44: draws by the hook since the last step */
+    u16 flags;           /* 0x46: bit 0 pauses, bit 1 loops */
+    Actor *target;       /* 0x48: the texture keyframes (kind 17) whose texture the hook binds */
+} AnimationColorKeys;
 
 /* An animation node: the extraData of an ACTOR_TYPE_ANIMATION actor, an invisible helper that
  * moves or animates something else over time. Scripts create one with an allocator op and
@@ -263,6 +277,7 @@ typedef struct AnimationNodeState {
         AnimationCallback call; /* kind 26 */
         AnimationFade fade;     /* kind 27 */
         AnimationFrames frames; /* kind 18 */
+        AnimationColorKeys colorKeys; /* kind 16 */
         AnimationKeyframes keys; /* kind 17 */
         AnimationFollow follow;  /* kind 29 */
         struct {             /* kind 21 */

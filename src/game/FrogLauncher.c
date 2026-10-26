@@ -26,7 +26,6 @@
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
-#include "game/TrailDecalFade.h"
 #include "game/ActorCode.h"
 #include "game/AnimationNodeState.h"
 #include "game/AlignedMtx44.h"
@@ -152,14 +151,14 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     for (i = 0; i < shape->primitiveCount; i++) {
         GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
         if (i == 1) {
-            ((AnimationDecalData *) rainbow->extraData)->textureId = prim->textureId;
+            ((AnimationNodeState *) rainbow->extraData)->u.colorKeys.textureId = prim->textureId;
             break;
         }
         prim = NextShapePrimitive(prim);
     }
 
     targetDecal = AllocTextureAnimation(curve);
-    ((AnimationDecalData *) rainbow->extraData)->next = targetDecal;
+    ((AnimationNodeState *) rainbow->extraData)->u.colorKeys.target = targetDecal;
     aim->targetDecal = targetDecal;
     AddTextureKeyframe(targetDecal);
     for (j = 0; j < g_motionTrailBuffer.entryCount2; j++) {
@@ -178,32 +177,33 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
  * @note Size: 0x2DC
  * @note Match: 100%
  *
- * A pre-draw hook of a trail decal node's primitives. The decal's fade state
- * is reached through three links of extra data. For the primitive whose
- * texture id is the fade's `kind`, the material color becomes the blend of
- * the two keyframe colors at `keyIndex` and the next, `blend` of the way,
- * and is set as channel 0's. A primitive whose texture id is one of the
- * tracked kinds gets the texture of the fade's target bound to slot 0.
+ * A pre-draw hook of the launcher curve's primitives. The rainbow's color
+ * keyframes are reached through the curve's shape child's frame sequence
+ * (`decal`). For the primitive whose texture id is the keyframes'
+ * `textureId`, the material color becomes the blend of the colors at
+ * `index` and the next, `blend` of the way, and is set as channel 0's. A
+ * primitive whose texture id is one of the tracked kinds gets the current
+ * texture of the keyframes' target (the target decal) bound to slot 0.
  * Counts the draw and always returns TRUE.
  */
 BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
     ShapePrimitive *prim = item;
-    TrailDecalFade *fade = &((TrailDecalExtraData *) ((TrailDecalOwnerExtraData *) ((TrailDecalHolderExtraData *) node->extraData)->holder->extraData)->decal->extraData)->fade;
+    AnimationColorKeys *fade = &((AnimationNodeState *) ((AnimationNodeState *) ((FrogLauncherExtraData *) node->extraData)->anim.shapeChild->extraData)->u.frames.decal->extraData)->u.colorKeys;
     u8 *toG;
     s32 i;
 
-    if (prim->textureId == fade->kind) {
+    if (prim->textureId == fade->textureId) {
         DrawItemList list;
         PackedColor mixed;
         GXColor to;
         GXColor from;
-        DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, fade->kind);
+        DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, fade->textureId);
 
         memcpy(&list, slot, DRAW_ITEM_LIST_HEADER_SIZE);
         list.items = slot->items;
-        i = fade->keyIndex;
-        from = fade->keys[i];
-        to = fade->keys[i + 1];
+        i = fade->index;
+        from = fade->colors[i].rgba;
+        to = fade->colors[i + 1].rgba;
         mixed.rgba.a = from.a + (u8) (s32) (fade->blend * (to.a - from.a));
         mixed.rgba.r = from.r + (u8) (s32) (fade->blend * (to.r - from.r));
         /* Artificial: read through a pointer, kept for instruction order. */
@@ -220,11 +220,11 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
     }
     for (i = 0; i < 5; i++) {
         if (prim->textureId == g_motionTrailBuffer.trackedKinds[i]) {
-            SetTexObjByIndex(0, ((TrailDecalTargetExtraData *) fade->target->extraData)->texture);
+            SetTexObjByIndex(0, ((AnimationNodeState *) fade->target->extraData)->u.keys.out0);
             break;
         }
     }
-    fade->frames++;
+    fade->drawCount++;
     return TRUE;
 }
 
@@ -373,7 +373,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         }
 
         if (TryLauncherGrab(actor, player)) {
-            AnimationDecalData *actorLink;
+            AnimationNodeState *actorLink;
             AnimationNodeState *actorLink2;
 
             mark->phase = 1U;
@@ -382,7 +382,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             AimLandingAtFrog(mark, player);
             SetMovementPose(player, 8);
             actorLink = mark->rainbow->extraData;
-            actorLink->flags &= ~1;
+            actorLink->u.colorKeys.flags &= ~1;
             actorLink2 = mark->targetDecal->extraData;
             actorLink2->u.keys.flags &= ~1;
             StartActorEvent(mark->curve, 1);
