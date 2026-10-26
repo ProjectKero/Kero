@@ -49,8 +49,8 @@ Vec g_polygonScratch[64];
 /* Appends the contacts of the sweep with the nodes of `list` that its path
  * passes to the sweep's contact list. */
 static inline void CollectSweepContacts(MotionSweep *sweep, Actor *list, Vec *points) {
-    int apexStep = sweep->apexStep;
-    int count = sweep->pathCount;
+    s32 apexStep = sweep->apexStep;
+    s32 count = sweep->pathCount;
     Actor *node;
 
     if (CollectAabbNodesAlongClippedSegment(&g_sweepQuery, list, &points[0].x, &(points + count)[-1].x)) {
@@ -932,7 +932,7 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 99.01% (fuzzy) 249 (objcmp) 249 (rawdiff)
+ * @note Match: 99.21% (fuzzy) 143 (objcmp) 143 (rawdiff) equivalent
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at
@@ -946,16 +946,17 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
  * that misses each leg in turn until one crosses. A contact records the
  * leg's first point index, the node and the point on the node, in the world.
  *
- * NonMatching: register allocation differs (the path, output and shape
- * pointers sit one register lower than in retail).
+ * `count` and `apexStep` are s32 like the path indices: with an int
+ * apexStep, the apex test's load of `first` is not shared with the
+ * chord's `&path[first]`, which reloads it.
  *
- * Not equivalent: retail recomputes &shape->faceMesh (addi rN, shape, 0x30)
- * for the second LegHitsFaceMesh of the apex pair, where ours reuses the
- * first call's, so ours is one instruction short there. Giving the pair
- * (or the loop) its own faceMesh local, or dropping the loop's, does not
- * reproduce it.
+ * The apex pair's second leg reaches the face mesh through `mesh`: retail
+ * recomputes the mesh's vertex pointer for it, where passing
+ * `&shape->faceMesh` again reuses the first leg's.
+ *
+ * Equivalent: register numbering only.
  */
-s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int count, int apexStep, SweepContact *out) {
+s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 count, s32 apexStep, SweepContact *out) {
     Vec corners[8];
     AlignedMtx44 mtx;
     AlignedMtx44 nodeToWorld;
@@ -1008,6 +1009,8 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
     shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
     BuildNodeWorldToLocalMtx(mtx.m, node);
     if (first < apexStep && apexStep > last) {
+        ShapeFaceMesh *mesh;
+
         found = 0;
         if (LegHitsFaceMesh(&path[first], &path[apexStep], mtx.m, &shape->faceMesh, &hit)) {
             TransformPoint(&out->position, &hit, nodeToWorld.m);
@@ -1016,7 +1019,8 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
             out->node = node;
             out++;
         }
-        if (LegHitsFaceMesh(&path[apexStep], &path[last], mtx.m, &shape->faceMesh, &hit)) {
+        mesh = &shape->faceMesh;
+        if (LegHitsFaceMesh(&path[apexStep], &path[last], mtx.m, mesh, &hit)) {
             TransformPoint(&out->position, &hit, nodeToWorld.m);
             found++;
             out->key = first;

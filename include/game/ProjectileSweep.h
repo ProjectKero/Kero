@@ -20,7 +20,7 @@ int CompareSweepContacts(const void *a, const void *b);
 
 /* Tests the sweep along the `count` points at `path` against `node` in the
  * query's frame and writes the contacts to `out`; returns how many. */
-s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int count, int apexStep, SweepContact *out);
+s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 count, s32 apexStep, SweepContact *out);
 
 /* Narrows the index range [*lo, *hi] of `elements` (sorted by key) to the
  * elements whose keys lie between `a` and `b`, given that the range may start
