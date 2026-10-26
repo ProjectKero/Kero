@@ -728,7 +728,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(NonMatching, "game/ChampionLevel.c"),
-            Object(NonMatching, "game/DrawShapePrimitive.c"),
+            Object(Matching, "game/DrawShapePrimitive.c"),
             Object(NonMatching, "game/SceneViewCameras.c"),
             Object(NonMatching, "game/SaveSlotSelect.c"),
             Object(Matching, "game/NowLoadingState.c"),

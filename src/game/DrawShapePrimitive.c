@@ -244,7 +244,7 @@ void DrawShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x800AA834
  * @note Size: 0x2E4
- * @note Match: 99.73% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws a shape primitive whose positions, normals and colors come from
  * `vertices` (a blended or skinned copy laid out like the primitive's own
@@ -256,10 +256,7 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;
     ShapePrimitiveVerticesDrawHook hook;
     s32 hasColor;
-    struct {
-        s32 uvSet;
-        s32 stride;
-    } vtx;
+    s32 stride;
     s32 uvSetCount;
     s32 quadCount;
 
@@ -267,12 +264,9 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
     /* The vertices go to the hook as a third argument, which no hook reads. */
     hook = (ShapePrimitiveVerticesDrawHook) node->callback;
     if (hook == NULL || hook(node, item, vertices)) {
-        vtx.stride = 0x14;
         hasColor = (prim->flags >> 1) & 1;
-        if (hasColor) {
-            vtx.stride = 0x18;
-        }
-        DCFlushRange(vertices, prim->vertexCount * vtx.stride);
+        stride = hasColor ? 0x18 : 0x14;
+        DCFlushRange(vertices, prim->vertexCount * stride);
         SetIndexedPosNrmVtxFormat();
         if (hasColor) {
             SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_INDEX16, GX_CLR_RGBA, GX_RGBA8, 0);
@@ -282,24 +276,22 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
         if (uvSetCount > 0) {
             u16 *stream;
             u8 *uvs;
-            u8 *uv;
+            s32 i;
             s32 triangleCount;
             s32 quadCount;
 
-            GXSetArray(GX_VA_POS, vertices, vtx.stride);
-            GXSetArray(GX_VA_NRM, &((ShapeColorVertex *) vertices)->normal, vtx.stride);
+            GXSetArray(GX_VA_POS, vertices, stride);
+            GXSetArray(GX_VA_NRM, &((ShapeColorVertex *) vertices)->normal, stride);
             if (hasColor) {
-                GXSetArray(GX_VA_CLR0, &((ShapeColorVertex *) vertices)->color, vtx.stride);
+                GXSetArray(GX_VA_CLR0, &((ShapeColorVertex *) vertices)->color, stride);
                 uvs = (u8 *) prim->vertices + prim->vertexCount * 0x18;
             } else {
                 uvs = (u8 *) prim->vertices + prim->vertexCount * 0x14;
             }
-            uv = uvs;
             stream = (u16 *) (uvs + prim->uvCount * uvSetCount * 4);
-            for (vtx.uvSet = 0; vtx.uvSet < uvSetCount; vtx.uvSet++) {
-                SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + vtx.uvSet, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                GXSetArray(vtx.uvSet + GX_VA_TEX0, uv, uvSetCount * 4);
-                uv += 4;
+            for (i = 0; i < uvSetCount; i++) {
+                SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
+                GXSetArray(i + GX_VA_TEX0, uvs + i * 4, uvSetCount * 4);
             }
             FlushChannelState();
             triangleCount = stream[0];
@@ -315,13 +307,13 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
             u16 *stream;
             s32 triangleCount;
 
-            GXSetArray(GX_VA_POS, vertices, vtx.stride);
-            GXSetArray(GX_VA_NRM, &((ShapeColorVertex *) vertices)->normal, vtx.stride);
+            GXSetArray(GX_VA_POS, vertices, stride);
+            GXSetArray(GX_VA_NRM, &((ShapeColorVertex *) vertices)->normal, stride);
             if (hasColor) {
-                GXSetArray(GX_VA_CLR0, &((ShapeColorVertex *) vertices)->color, vtx.stride);
+                GXSetArray(GX_VA_CLR0, &((ShapeColorVertex *) vertices)->color, stride);
             }
             FlushChannelState();
-            stream = (u16 *) ((u8 *) prim->vertices + vtx.stride * prim->vertexCount);
+            stream = (u16 *) ((u8 *) prim->vertices + stride * prim->vertexCount);
             triangleCount = stream[0];
             quadCount = stream[1];
             stream += 2;
