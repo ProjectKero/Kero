@@ -451,7 +451,7 @@ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
             actor->scale.x = scale;
             actor->scale.y = scale;
             actor->scale.z = scale;
-            actor->flags |= 0x80000000;
+            actor->flags |= ACTOR_FLAG_EXTRA_BORROWED;
             actor->subtype = 0;
         }
     }

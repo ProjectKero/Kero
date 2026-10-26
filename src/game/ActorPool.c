@@ -73,7 +73,7 @@ void ReleaseAllPoolNodesInArray(void *ctx) {
                 g_poolNodeReleaseHook(node);
             }
             if (node->extraData != NULL) {
-                if ((node->flags & 0x80000000) == 0) {
+                if ((node->flags & ACTOR_FLAG_EXTRA_BORROWED) == 0) {
                     FREE(node->extraData);
                 }
             }
@@ -188,7 +188,7 @@ void ReleaseActor(ActorPool *actorPool, Actor *node) {
             g_poolNodeReleaseHook(node);
         }
         if (node->extraData != NULL) {
-            if ((node->flags & 0x80000000) == 0) {
+            if ((node->flags & ACTOR_FLAG_EXTRA_BORROWED) == 0) {
                 FREE(node->extraData);
             }
         }

@@ -9,25 +9,22 @@
  * @note Size: 0x8C
  * @note Match: 100%
  *
- * Generic "(re)allocate ctx's extra data buffer" helper: frees any
- * existing buffer at ctx+0x74 first (unless ctx+0x10's top bit
- * 0x80000000 is set, a "borrowed, don't free" flag), then allocates a
- * fresh `size`-byte buffer via Z_Malloc, zeroes it, stores it
- * back at ctx+0x74, and updates ctx+0x10's low 31 bits to `flags`
- * (clearing the borrowed-flag bit in the process). Returns the new
- * buffer.
+ * (Re)allocates the actor's extra data: frees the old buffer unless it is
+ * borrowed (ACTOR_FLAG_EXTRA_BORROWED), allocates and zeroes `size`
+ * bytes, and ORs `flags` into the actor's flags with the borrowed flag
+ * cleared. Returns the new buffer.
  */
 void *AllocExtraBuffer(void *ctx, s32 size, s32 flags) {
     void *old = ((Actor *) ctx)->extraData;
 
-    if (old != NULL && (((Actor *) ctx)->flags & 0x80000000) == 0) {
+    if (old != NULL && (((Actor *) ctx)->flags & ACTOR_FLAG_EXTRA_BORROWED) == 0) {
         Z_Free(old);
     }
 
     ((Actor *) ctx)->extraData = Z_Malloc(size);
     memset(((Actor *) ctx)->extraData, 0, size);
 
-    ((Actor *) ctx)->flags = (((Actor *) ctx)->flags & 0x7FFFFFFF) | flags;
+    ((Actor *) ctx)->flags = (((Actor *) ctx)->flags & ~ACTOR_FLAG_EXTRA_BORROWED) | flags;
 
     return ((Actor *) ctx)->extraData;
 }

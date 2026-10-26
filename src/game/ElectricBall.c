@@ -159,9 +159,9 @@ void InitElectricBall(Actor *owner, Actor *other) {
     extra->timer = 0.0f;
     extra->state = 0;
     extra->unk2C = 0;
-    (extra->second)->flags |= 0x10000000;
+    (extra->second)->flags |= ACTOR_FLAG_SCALED;
     extra->direction = (extra->second)->scale;
-    (extra->second)->flags |= 0x80000000;
+    (extra->second)->flags |= ACTOR_FLAG_EXTRA_BORROWED;
     (extra->second)->extraData = extra;
     StopElectricBall(extra);
 }

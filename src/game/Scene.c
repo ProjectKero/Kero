@@ -322,7 +322,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
                     owner = AllocOctreeRoot();
                     node->extraData = owner;
                     owner->shapeTable = scene->shapeTable;
-                    node->flags |= 0x80000000;
+                    node->flags |= ACTOR_FLAG_EXTRA_BORROWED;
                     node->type = ACTOR_TYPE_COURSE_MESH;
                     AddShapeToOctreeMesh(owner, node);
                 } else {

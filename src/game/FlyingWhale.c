@@ -144,7 +144,6 @@ void AddFlyingWhaleCollider(Actor *actor, Actor *collider) {
     sub->colliders[(u8) index] = collider;
 }
 
-// FIXME: I think we have misidentified this actor. The behaviors seem off. We need to re-investigate this. 
 
 f32 g_flyingWhaleRingRadii[4];
 

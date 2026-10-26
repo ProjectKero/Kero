@@ -37,7 +37,7 @@ Actor *AttachMatrixSpinAnimation(Actor *owner, s32 kind) {
     extra->u.spinner.running = kind;
     extra->u.spinner.timer = 0.0f;
     ((Actor *) owner)->drawKind = 4;
-    owner->flags |= 0x80000000;
+    owner->flags |= ACTOR_FLAG_EXTRA_BORROWED;
     owner->extraData = owned;
     extra->u.spinner.unk20[0][0] = 0.5f;
     extra->u.spinner.unk20[0][1] = 0.0f;

@@ -123,14 +123,10 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Per-actor pool-node teardown: `*nodeRef` is the actor object itself
- * (`+0x74` is the extra-data buffer pointer, `+0x10`'s bit
- * 0x80000000 is the "borrowed, don't free" flag). If the actor's own
- * type byte (`+0x16`, real `s8`) is exactly 0xC, only clears flag bit
- * 0x04000000; otherwise also clears `+0x74` to 0 (without freeing
- * whatever it pointed to) and clears both 0x04000000 and 0x80000000.
- * Always finishes by calling ReleaseActor via g_scene's
- * own pool, passing its `+0x48` allocator context.
+ * Releases `node` back to the scene's actor pool. When its parent is an
+ * anim-blend actor, only that actor's ACTOR_FLAG_ANIM_BLEND is cleared;
+ * otherwise the parent's extraData is dropped (not freed) and both
+ * ACTOR_FLAG_ANIM_BLEND and ACTOR_FLAG_EXTRA_BORROWED are cleared.
  */
 void ReleaseActorPoolNode(Actor *node) {
     Actor *actor = node->parent;
@@ -139,7 +135,7 @@ void ReleaseActorPoolNode(Actor *node) {
         actor->flags &= ~ACTOR_FLAG_ANIM_BLEND;
     } else {
         actor->extraData = NULL;
-        actor->flags &= 0x7BFFFFFF; // FIXME: ~(named flag)?
+        actor->flags &= ~(ACTOR_FLAG_EXTRA_BORROWED | ACTOR_FLAG_ANIM_BLEND);
     }
 
     ReleaseActor(g_scene->actorPool, node);

@@ -1697,14 +1697,14 @@ void OpInitConveyorBeltAnimation(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Sets actor stack[-1]'s extraData to stack[-2] and sets its flag 0x80000000.
+ * Sets actor stack[-1]'s extraData to stack[-2], marked ACTOR_FLAG_EXTRA_BORROWED.
  */
 void OpSetActorBorrowedExtraData(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
 
     actor->extraData = (void *) stack[-2];
-    actor->flags |= 0x80000000;
+    actor->flags |= ACTOR_FLAG_EXTRA_BORROWED;
 }
 
 /**

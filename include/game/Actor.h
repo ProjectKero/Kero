@@ -142,6 +142,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - BuildNodeWorldToLocalMtx (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
 #define ACTOR_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */
 #define ACTOR_FLAG_HIDDEN_TREE 0x40000000 /* DrawRenderTree skips the node and everything under it */
+#define ACTOR_FLAG_EXTRA_BORROWED 0x80000000 /* extraData points into memory the node doesn't own: releasing the node or reallocating its extra data doesn't free it */
 
 /* A solid node the walker treats as a wall: not steppable, not flagged NOT_WALL. */
 #define ACTOR_IS_WALL(flags)     (((flags) & (ACTOR_FLAG_SOLID | ACTOR_FLAG_STEPPABLE | ACTOR_FLAG_NOT_WALL)) == ACTOR_FLAG_SOLID)
