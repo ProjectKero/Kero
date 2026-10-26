@@ -238,7 +238,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitSpinSwitch, /* 0x1E1 */
     OpClassifySlotHeight, /* 0x1E2 */
     OpInitElectricBall, /* 0x1E3 */
-    OpLinkRenderSlot, /* 0x1E4 */
+    OpStartElectricBall, /* 0x1E4 */
     OpPauseSlimy, /* 0x1E5 */
     OpResumeSlimy, /* 0x1E6 */
     OpPauseSmushy, /* 0x1E7 */

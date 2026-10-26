@@ -22,7 +22,6 @@
 #include "game/TrigPoly.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
-#include "game/RenderSlot.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "dolphin/gx/GXEnum.h"
@@ -125,8 +124,8 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
 /* Ends the ball: both of its actors are flagged 0x20000040 and its values
  * cleared, state 0. */
 static inline void StopElectricBall(ElectricBallExtraData *extra) {
-    extra->first->flags |= 0x20000000 | 0x40;
-    extra->second->flags |= 0x20000000 | 0x40;
+    extra->first->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+    extra->second->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
     extra->pulse = 0.0f;
     extra->shimmerClock = 0.0f;
     extra->wobble = 0.0f;
@@ -171,39 +170,34 @@ void InitElectricBall(Actor *owner, Actor *other) {
  * @note Size: 0xC0
  * @note Match: 100%
  *
- * Same ctx+0x74 render-slot pattern as InitFrogTeleporter (see
- * include/game/RenderSlot.h). Links the slot to `link` (arg1, may be NULL):
- * stores it at +0x1C, clears 2 flag bits (0x20000040) on a sub-object at
- * +0x20, sets the slot's own scale (motionSync[0], +0x48) and a "linked" byte
- * (+0x2E). If `link` is non-NULL, copies 3 floats (its own +0x38/+0x3C/+0x40)
- * into BOTH of 2 sibling sub-objects (+0x20 and +0x24). Separately, if the
- * current level has a target object (g_levelData+0x294), copies that object's
- * own +0x38/+0x3C/+0x40 into the slot's motionSync[1..3] (+0x4C/+0x50/+0x54).
+ * Starts the electric ball `ctx` (see InitElectricBall) for `duration`
+ * seconds: shows its first actor, keeps `link` (may be NULL) and moves both
+ * actors to it, and records the player's position if there is a player.
  */
-void LinkRenderSlot(void *ctx, void *link, f32 scale) {
-    RenderSlot *slot = ((Actor *) ctx)->extraData;
-    Actor *sub;
+void StartElectricBall(Actor *ctx, Actor *link, f32 duration) {
+    ElectricBallExtraData *extra = ctx->extraData;
+    Actor *first;
 
-    slot->link = link;
-    sub = slot->sub1;
-    sub->flags &= 0xDFFFFFBF;
-    slot->motionSync[0] = scale;
-    slot->linked = 1;
+    extra->link = link;
+    first = extra->first;
+    first->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    extra->duration = duration;
+    extra->state = 1;
 
     if (link != NULL) {
-        slot->sub1->pos.x = ((Actor *) link)->pos.x;
-        slot->sub1->pos.y = ((Actor *) link)->pos.y;
-        slot->sub1->pos.z = ((Actor *) link)->pos.z;
-        slot->sub2->pos.x = ((Actor *) link)->pos.x;
-        slot->sub2->pos.y = ((Actor *) link)->pos.y;
-        slot->sub2->pos.z = ((Actor *) link)->pos.z;
+        extra->first->pos.x = link->pos.x;
+        extra->first->pos.y = link->pos.y;
+        extra->first->pos.z = link->pos.z;
+        extra->second->pos.x = link->pos.x;
+        extra->second->pos.y = link->pos.y;
+        extra->second->pos.z = link->pos.z;
     }
 
     if (g_levelData != NULL) {
         if (g_levelData->player != NULL) {
-            slot->motionSync[1] = g_levelData->player->pos.x;
-            slot->motionSync[2] = g_levelData->player->pos.y;
-            slot->motionSync[3] = g_levelData->player->pos.z;
+            extra->startPlayerPos.x = g_levelData->player->pos.x;
+            extra->startPlayerPos.y = g_levelData->player->pos.y;
+            extra->startPlayerPos.z = g_levelData->player->pos.z;
         }
     }
 }
@@ -232,7 +226,7 @@ void TickElectricBall(Scene *scene, Actor *actor) {
     case 1:
         extra->timer += scene->frameDt;
         if (extra->timer >= extra->duration) {
-            extra->unused1C = 0;
+            extra->link = NULL;
             StopElectricBall(extra);
             break;
         }

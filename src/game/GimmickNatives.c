@@ -807,11 +807,11 @@ void OpInitElectricBall(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Calls LinkRenderSlot with stack[-3], link stack[-2] and scale stack[-1].
+ * Calls StartElectricBall with stack[-3], link stack[-2] and duration stack[-1].
  */
-void OpLinkRenderSlot(KeroFiber *dest, void *stackRaw) {
+void OpStartElectricBall(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    LinkRenderSlot((void *) stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
+    StartElectricBall((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

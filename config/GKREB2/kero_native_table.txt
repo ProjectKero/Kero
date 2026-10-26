@@ -240,7 +240,7 @@
 225 OpInitSpinSwitch
 226 OpClassifySlotHeight
 227 OpInitElectricBall
-228 OpLinkRenderSlot
+228 OpStartElectricBall
 229 OpPauseSlimy
 230 OpResumeSlimy
 231 OpPauseSmushy

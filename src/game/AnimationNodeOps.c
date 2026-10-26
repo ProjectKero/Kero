@@ -95,10 +95,9 @@ void StepKeyframeTimerAnimation(Actor *actor, AnimationNodeState *motion, f32 dt
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Through the actor's extra data (include/game/RenderSlot.h): ORs
- * `flags` into a u16 at slot+0x56; if bit 0 of `flags` is set, also
- * resets the slot's own +0x10/+0x14 floats to 0.0f and
- * clears a byte at +0x50.
+ * ORs `flags` into the actor's entry-walk timer's flags2; if bit 0 of
+ * `flags` is set, also zeroes its timer and first threshold and
+ * restarts it at entry 0.
  */
 void SetActorModelFlags(Actor *ctx, s32 flags) {
     EntryWalkTimer *slot = (EntryWalkTimer *) &((AnimationNodeState *) ctx->extraData)->u;

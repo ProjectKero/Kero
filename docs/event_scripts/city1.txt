@@ -4905,7 +4905,7 @@ L06624:
   0663D  0x002c  OpPushResult
   0663E  0x001a  OpPushImmediateWord 0 16256
   06641  0x0019  OpPushImmediate16 3
-  06643  0x01e4  native OpLinkRenderSlot
+  06643  0x01e4  native OpStartElectricBall
   06644  0x001d  OpDrop 3
   06646  0x001c  OpPop
   06647  0x001b  OpPushLocalRef 4

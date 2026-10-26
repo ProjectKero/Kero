@@ -2,7 +2,6 @@
 #include "game/Actor.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/RenderSlot.h"
 #include "game/InitLilyPad.h"
 #include <dolphin/mtx.h>
 #include <stddef.h>
@@ -37,32 +36,32 @@
  * @note Size: 0xF0
  * @note Match: 100%
  *
- * Makes `ctx` a Lily Pad (ACTOR_CODE_LILY_PAD): its motionA/motionC/motionD/
- * motionB take a/c/d/b (in that order), the state is cleared, the actor is
- * flagged 0x20, and the 9 floats at its +0x44 are copied into motionSync.
+ * Makes `actor` a Lily Pad (ACTOR_CODE_LILY_PAD) with the given fling speed,
+ * swing angle and the durations of the swing and the swing back; the state is
+ * cleared, the actor is flagged 0x20, and its basis rows are saved in baseRot.
  */
-void InitLilyPad(void *ctx, f32 motionA, f32 motionB, f32 motionC, f32 motionD) {
-    RenderSlot *slot;
+void InitLilyPad(Actor *actor, f32 launchSpeed, f32 swingAngle, f32 duration, f32 settleDuration) {
+    LilyPadExtraData *extra;
 
-    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_LILY_PAD);
-    slot = ((Actor *) ctx)->extraData;
-    slot->state = 0;
-    slot->motionA = motionA;
-    slot->motionC = motionC;
-    slot->motionD = motionD;
-    slot->motionB = motionB;
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_LILY_PAD);
+    extra = actor->extraData;
+    extra->state = 0;
+    extra->launchSpeed = launchSpeed;
+    extra->duration = duration;
+    extra->settleDuration = settleDuration;
+    extra->swingAngle = swingAngle;
 
-    ((Actor *) ctx)->flags |= 0x20;
+    actor->flags |= 0x20;
 
-    slot->motionSync[0] = ((Actor *) ctx)->rot[0].x;
-    slot->motionSync[1] = ((Actor *) ctx)->rot[0].y;
-    slot->motionSync[2] = ((Actor *) ctx)->rot[0].z;
-    slot->motionSync[3] = ((Actor *) ctx)->rot[1].x;
-    slot->motionSync[4] = ((Actor *) ctx)->rot[1].y;
-    slot->motionSync[5] = ((Actor *) ctx)->rot[1].z;
-    slot->motionSync[6] = ((Actor *) ctx)->rot[2].x;
-    slot->motionSync[7] = ((Actor *) ctx)->rot[2].y;
-    slot->motionSync[8] = ((Actor *) ctx)->rot[2].z;
+    extra->baseRot[0].x = actor->rot[0].x;
+    extra->baseRot[0].y = actor->rot[0].y;
+    extra->baseRot[0].z = actor->rot[0].z;
+    extra->baseRot[1].x = actor->rot[1].x;
+    extra->baseRot[1].y = actor->rot[1].y;
+    extra->baseRot[1].z = actor->rot[1].z;
+    extra->baseRot[2].x = actor->rot[2].x;
+    extra->baseRot[2].y = actor->rot[2].y;
+    extra->baseRot[2].z = actor->rot[2].z;
 }
 
 /**

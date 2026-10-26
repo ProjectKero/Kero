@@ -1111,7 +1111,7 @@ event_4(arg0, arg1) {
     case 1:
         break;
     case 2:
-        LinkRenderSlot(GetActor(98), ActiveFrog(), 1.0f);
+        StartElectricBall(GetActor(98), ActiveFrog(), 1.0f);
         local_4 = ActiveFrogKind();
         if (local_4 == 7) {
             SetFrogColor(0);

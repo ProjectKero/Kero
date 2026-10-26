@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void InitLilyPad(void *ctx, f32 motionA, f32 motionB, f32 motionC, f32 motionD);
+struct Actor;
+
+void InitLilyPad(struct Actor *actor, f32 launchSpeed, f32 swingAngle, f32 duration, f32 settleDuration);
 
 #endif

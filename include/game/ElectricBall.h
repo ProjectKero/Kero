@@ -11,7 +11,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item);
 
 void TickElectricBall(Scene *scene, Actor *actor);
 
-void LinkRenderSlot(void *ctx, void *link, f32 scale);
+void StartElectricBall(Actor *ctx, Actor *link, f32 duration);
 
 void InitElectricBall(Actor *owner, Actor *other);
 

@@ -289,7 +289,7 @@ void OpAppendTimedEventPhase0(KeroFiber *dest, void *stackRaw);
 void OpAppendTimedEventPhase3(KeroFiber *dest, void *stackRaw);
 void OpResetTimedEventPhaseLogs(KeroFiber *record, void *stack);
 void OpInitBomb(KeroFiber *record, void *stack);
-void OpLinkRenderSlot(KeroFiber *dest, void *stackRaw);
+void OpStartElectricBall(KeroFiber *dest, void *stackRaw);
 void OpInitElectricBall(KeroFiber *dest, void *stackRaw);
 void OpEmpty471(KeroFiber *record, void *stack);
 void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, void *stackRaw);

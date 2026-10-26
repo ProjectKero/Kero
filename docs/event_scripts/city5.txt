@@ -3894,7 +3894,7 @@ L05FD2:
   05FEB  0x002c  OpPushResult
   05FEC  0x001a  OpPushImmediateWord 0 16256
   05FEF  0x0019  OpPushImmediate16 3
-  05FF1  0x01e4  native OpLinkRenderSlot
+  05FF1  0x01e4  native OpStartElectricBall
   05FF2  0x001d  OpDrop 3
   05FF4  0x001c  OpPop
   05FF5  0x001b  OpPushLocalRef 4
