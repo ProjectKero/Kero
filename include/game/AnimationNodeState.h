@@ -37,7 +37,7 @@ enum AnimationKind {
     ANIMATION_KIND_YAW_SPIN = 20,
     ANIMATION_KIND_MATRIX_SPIN = 21,      /* a texture-matrix spinner */
     ANIMATION_KIND_SPIN = 22,             /* a spin about an axis */
-    ANIMATION_KIND_TREE_SCROLL = 23,
+    ANIMATION_KIND_GROUP_SCROLL = 23,     /* scrolls the texture coordinates of every shape under its target (SCROLL does one shape) */
     ANIMATION_KIND_CONVEYOR_BELT = 24,   /* a conveyor belt (OpInitConveyorBeltAnimation) */
     ANIMATION_KIND_CALLBACK = 26,         /* calls a function each frame */
     ANIMATION_KIND_FADE = 27,

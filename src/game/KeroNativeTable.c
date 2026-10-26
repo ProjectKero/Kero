@@ -232,7 +232,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnSfxActor, /* 0x1DB */
     OpInitScrollAnimation, /* 0x1DC */
     OpSetTextureScroll, /* 0x1DD */
-    OpScatterTreeTextureOffsets, /* 0x1DE */
+    OpScatterGroupTextureOffsets, /* 0x1DE */
     OpInitConveyorBeltAnimation, /* 0x1DF */
     OpSetActorBorrowedExtraData, /* 0x1E0 */
     OpInitSpinSwitch, /* 0x1E1 */

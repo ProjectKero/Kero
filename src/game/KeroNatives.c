@@ -1668,11 +1668,11 @@ void OpSetTextureScroll(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Shifts the texture coordinates under scroll animation node stack[-3] by random
- * amounts up to stack[-2] (u) and stack[-1] (v) (ScatterTreeTextureOffsets).
+ * amounts up to stack[-2] (u) and stack[-1] (v) (ScatterGroupTextureOffsets).
  */
-void OpScatterTreeTextureOffsets(KeroFiber *dest, void *stackRaw) {
+void OpScatterGroupTextureOffsets(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ScatterTreeTextureOffsets((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    ScatterGroupTextureOffsets((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

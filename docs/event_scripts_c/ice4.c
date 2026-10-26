@@ -1844,7 +1844,7 @@ sub_08DCF() {
         local_2 = AllocAnimationNode(0, 23, -1);
         SetAnimationTarget(local_2, local_3);
         SetTextureScroll(local_2, 0, -0.2f);
-        ScatterTreeTextureOffsets(local_2, 0, 0.5f);
+        ScatterGroupTextureOffsets(local_2, 0, 0.5f);
     }
     return;
 }

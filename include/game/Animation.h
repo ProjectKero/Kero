@@ -31,11 +31,11 @@ void InitUvRotateAnimation(AnimationNodeState *state, Actor *node, s32 entry, f3
 s32 GetConveyorBeltVelocity(Actor *node, AnimationNodeState *link, Vec *pos, s32 quadIndex, Vec *out);
 
 /* Shifts the texture coordinates of every shape under the target of the
- * scroll motion `motionNode` by a random amount up to `rangeU` and
+ * scroll animation `animationNode` by a random amount up to `rangeU` and
  * `rangeV` of the texture, the same amount for each primitive. */
-void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV);
+void ScatterGroupTextureOffsets(Actor *animationNode, f32 rangeU, f32 rangeV);
 
-void UpdateTreeScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt);
+void UpdateGroupScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt);
 void UpdateFrameSequenceAnimation(Actor *node, AnimationNodeState *state, f32 dt);
 void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt);
 void InitScrollAnimation(Actor *node, f32 speedU, f32 speedV);

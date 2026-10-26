@@ -234,7 +234,7 @@
 219 OpSpawnSfxActor
 220 OpInitScrollAnimation
 221 OpSetTextureScroll
-222 OpScatterTreeTextureOffsets
+222 OpScatterGroupTextureOffsets
 223 OpInitConveyorBeltAnimation
 224 OpSetActorBorrowedExtraData
 225 OpInitSpinSwitch

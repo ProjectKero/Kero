@@ -394,7 +394,7 @@ void UpdateFrameSequenceAnimation(Actor *node, AnimationNodeState *state, f32 dt
  * child that is enabled, is not a face mesh and has type 3 has every
  * primitive of its shape shifted and flushed from the data cache.
  */
-void UpdateTreeScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
+void UpdateGroupScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     Actor *target = (Actor *) state->target;
 
     if (target != NULL) {
@@ -455,14 +455,14 @@ void UpdateTreeScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
  * @note Match: 100%
  *
  * Shifts the texture coordinates of every shape under the target of the
- * scroll motion held by `motionNode` (the same children UpdateTreeScrollAnimation
+ * scroll animation held by `animationNode` (the same children UpdateGroupScrollAnimation
  * scrolls) by a random amount: up to `rangeU` of a texture along u and up to
  * `rangeV` along v, drawn afresh for each primitive. The smallest new
  * coordinates are kept in the state, and the changed pairs flushed.
  */
-void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
+void ScatterGroupTextureOffsets(Actor *animationNode, f32 rangeU, f32 rangeV) {
     ShapeTable *shapes;
-    AnimationNodeState *state = (AnimationNodeState *) motionNode->extraData;
+    AnimationNodeState *state = (AnimationNodeState *) animationNode->extraData;
     Actor *target = (Actor *) state->target;
 
     if (target != NULL) {
@@ -1060,8 +1060,8 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
     case ANIMATION_KIND_MATRIX_SPIN:
         UpdateMatrixSpinAnimation(node, state, scene->frameDt);
         break;
-    case ANIMATION_KIND_TREE_SCROLL:
-        UpdateTreeScrollAnimation(node, state, scene->frameDt);
+    case ANIMATION_KIND_GROUP_SCROLL:
+        UpdateGroupScrollAnimation(node, state, scene->frameDt);
         break;
     case ANIMATION_KIND_CALLBACK:
         UpdateCallbackAnimation(node, state, scene->frameDt);

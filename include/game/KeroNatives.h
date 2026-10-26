@@ -132,7 +132,7 @@ void OpQueueEarlyTimedShapeNode(KeroFiber *dest, void *stackRaw);
 void OpQueueLateTimedShapeNode(KeroFiber *dest, void *stackRaw);
 void OpSetActorBorrowedExtraData(KeroFiber *dest, void *stackRaw);
 void OpInitConveyorBeltAnimation(KeroFiber *dest, void *stackRaw);
-void OpScatterTreeTextureOffsets(KeroFiber *dest, void *stackRaw);
+void OpScatterGroupTextureOffsets(KeroFiber *dest, void *stackRaw);
 void OpSetTextureScroll(KeroFiber *dest, void *stackRaw);
 void OpInitScrollAnimation(KeroFiber *dest, void *stackRaw);
 void OpSetSpinAnimationAxisAndTurn(KeroFiber *record, void *stack);
