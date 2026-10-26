@@ -14,7 +14,6 @@
 #include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"
 #include "game/PadTriggerPopup.h"
-#include "game/GimmickPartOwner.h"
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
 #include "game/Color4f.h"
@@ -82,7 +81,7 @@ void DrawLevelSlotHighlights(struct LevelData *level, struct Scene *scene);
 
 void RandomizeWind(struct LevelData *level);
 
-Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind);
+Actor *SpawnAttachedGimmickModels(struct PlayerState *player, s32 kind);
 
 void SpawnLevelPlayer(struct LevelData *level, s32 playerIndex, LevelTransitionPlayerRecord *entry);
 

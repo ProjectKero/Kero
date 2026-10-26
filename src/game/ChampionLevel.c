@@ -49,7 +49,6 @@
 #include "game/LevelTransitionParams.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AssetTables.h"
-#include "game/GimmickPartOwner.h"
 #include "game/SaveSlotState.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "dolphin/gx/GXEnum.h"
@@ -2928,7 +2927,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         SnapActorToGroundHeight(actor);
         rec->parts[2] = NULL;
         rec->parts[1] = NULL;
-        SpawnAttachedGimmickModels((GimmickPartOwner *) rec, entry->id);
+        SpawnAttachedGimmickModels(rec, entry->id);
         switch (entry->id) {
         case 9:
             SetAnimChannelNodeFlag(rec->parts[0], 6, FALSE);
@@ -2985,12 +2984,12 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
  * @note Size: 0x308
  * @note Match: 100%
  *
- * Spawns the gimmick model attached to an owner of `kind` (10: g_tanb,
- * 13/14: g_poch, 20: g_tanr in the second slot) at the owner actor's
- * position, then spawns whatever attaches to that one in turn. Returns the
- * first model spawned, or NULL.
+ * Spawns the gimmick model attached to `player`'s model of `kind` (10: g_tanb,
+ * 13/14: g_poch, both into parts[1]; 20: g_tanr into parts[2]) at the
+ * character model's position, then spawns whatever attaches to that one in
+ * turn. Returns the first model spawned, or NULL.
  */
-Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
+Actor *SpawnAttachedGimmickModels(PlayerState *player, s32 kind) {
     s32 part;
     s32 slot;
     Actor *actor;
@@ -3013,17 +3012,17 @@ Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
     default:
         return NULL;
     }
-    actor = owner->parts[slot] = (Actor *) SpawnSceneModel(g_scene, &g_gimmickModels[part].msfPath, g_gimmickModels[part].name);
+    actor = player->parts[slot + 1] = (Actor *) SpawnSceneModel(g_scene, &g_gimmickModels[part].msfPath, g_gimmickModels[part].name);
     if (actor != NULL) {
-        actor->pos = owner->actor->pos;
-        actor->flags |= owner->actor->flags;
+        actor->pos = player->parts[0]->pos;
+        actor->flags |= player->parts[0]->flags;
         actor->flags &= ~ACTOR_FLAG_MARKER;
         actor->subtype = 0xE;
         extra = actor->extraData;
-        ((RenderSlotExtraData *) extra)->scale = ((RenderSlotExtraData *) owner->actor->extraData)->scale;
+        ((RenderSlotExtraData *) extra)->scale = ((RenderSlotExtraData *) player->parts[0]->extraData)->scale;
         ((RenderSlotExtraData *) extra)->modelKind = part;
-        ((RenderSlotExtraData *) extra)->modelScale = ((RenderSlotExtraData *) owner->actor->extraData)->modelScale;
-        SpawnAttachedGimmickModels(owner, part);
+        ((RenderSlotExtraData *) extra)->modelScale = ((RenderSlotExtraData *) player->parts[0]->extraData)->modelScale;
+        SpawnAttachedGimmickModels(player, part);
         return actor;
     }
     return NULL;
