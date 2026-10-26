@@ -70,7 +70,7 @@ SpriteFrameOffset g_flyKindUvOffsets[4] = {
 
 typedef struct { u32 a; u32 b; } U32Pair;
 
-/* Whether the level's frog comes within the fly's reach: in pose 6, without
+/* Whether `frog`, the level's frog, comes within the fly's reach: in pose 6, without
  * flag 0x80, no round ending (level flags 0x820), less than 5.0f below the
  * fly, and within 3.0f of it on the ground. The active item (activeItem, see
  * UseStockedItem) changes the reach: FlyDar (6) widens it 1.5 times, Fly-Bye
@@ -244,6 +244,12 @@ void EatFly(Actor *fly) {
  * to the fly with StartJumpToFly (state 4, settled); the frog eats it on
  * arrival (EatFly). State 2, set by EatFly, fades: after 0.5f seconds event 3
  * runs, the fly is flagged 0x20000000 and the state is 4.
+ *
+ * NonMatching: register numbering only: the scene and actor copies swap
+ * r29/r30 and the frog takes r30 for retail's r29; the model wants the frog
+ * numbered below the actor's copy, which no local gets. The frog is read
+ * once and passed to FrogInFlyReach: the helper's own load merged with the
+ * caller's and took a temporary's slot.
  */
 void TickFly(Scene *scene, Actor *actor) {
     FlyExtraData *extra = actor->extraData;
