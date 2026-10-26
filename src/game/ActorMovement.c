@@ -4290,7 +4290,7 @@ static inline void ProbeAheadOfTrackStep(Actor *actor, RenderSlotExtraData *extr
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 98.58% (fuzzy) 237 (objcmp) 237 (rawdiff) equivalent
+ * @note Match: 99.70% (fuzzy) 39 (objcmp) 39 (rawdiff) equivalent
  *
  * Top-level per-state dispatcher for actor movement: switches on
  * `extra->pose` to one of ~30 movement-state
@@ -4543,8 +4543,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
             switch (g_levelData->courseIndex) {
             case 0x14: {
-                u8 state = extra->pose;
-                if (state != 8 && state != 7 && actor->pos.y < 0.05f) {
+                if (extra->pose != 8 && extra->pose != 7 && actor->pos.y < 0.05f) {
                     IncrementStickyErrorCounter();
                 }
                 break;
@@ -4552,8 +4551,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
             case 0x15:
             case 0x16:
             case 0x17: {
-                u8 state = extra->pose;
-                if (state != 8 && state != 7 && actor->pos.y < -0.95f) {
+                if (extra->pose != 8 && extra->pose != 7 && actor->pos.y < -0.95f) {
                     IncrementStickyErrorCounter();
                 }
                 break;
@@ -4588,8 +4586,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
     }
 
     if (extra->sfxEmitter != NULL) {
-        u8 state = extra->pose;
-        if (state != 0x19 && state != 0x18) {
+        if (extra->pose != 0x19 && extra->pose != 0x18) {
             ReleaseActor(actor->poolBackLink, extra->sfxEmitter);
             extra->sfxEmitter = NULL;
         }
