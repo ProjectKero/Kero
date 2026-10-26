@@ -972,12 +972,12 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
  * @note Match: 100%
  *
  * Touch handler of the Blizzard Monster (DispatchActorHit, code 0x1C): marks
- * it touched (extra data +0x1E = 1) and returns 1.
+ * it hit (body.hit = 1) and returns 1.
  */
 s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *extraData = target->extraData;
-    extraData[0x1E] = 1;
-    return extraData[0x1E];
+    BlizzardMonsterExtraData *extra = target->extraData;
+    extra->body.hit = 1;
+    return extra->body.hit;
 }
 
 /**
