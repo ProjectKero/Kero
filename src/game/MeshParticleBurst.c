@@ -105,7 +105,7 @@ static inline u16 MeshBurstIndex(u16 *idx, int i) {
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 99.22% (fuzzy) 213 (objcmp) 213 (rawdiff) equivalent
+ * @note Match: 99.53% (fuzzy) 129 (objcmp) 129 (rawdiff) equivalent
  *
  * Shatters `source`'s shape: allocates a coded actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -127,8 +127,8 @@ static inline u16 MeshBurstIndex(u16 *idx, int i) {
  * coordinates when there are any.
  */
 Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 drag, f32 gravity) {
-    int primitiveCount;
     ShapeRecord *shape;
+    int primitiveCount;
     MeshBurstExtraData *extra;
     Actor *burst;
     MeshBurstGroup *group;
@@ -165,6 +165,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     while (groupsLeft != 0) {
         MeshBurstParticle *p;
         u16 flags;
+        u16 *idx;
         int i;
 
         group->primitive = prim;
@@ -177,7 +178,8 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
         primitiveCount = 0;
         if (!(flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
             ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
-            u16 *idx = (u16 *) (verts + prim->vertexCount);
+
+            idx = (u16 *) (verts + prim->vertexCount);
 
             if (flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
                 /* Each corner is a vertex index and a texture coordinate index. */
