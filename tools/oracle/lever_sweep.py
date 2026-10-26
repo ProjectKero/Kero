@@ -38,6 +38,18 @@ change inside the function:
              in; also with a following `if (F(local))` as its return value, and a
              repeated indexed global (`g_rects[i].`) as a pointer parameter
 
+  macro      a void static inline helper the function calls becomes a block macro
+             (and a do-while macro) of the same name: the helper's locals become
+             the caller's own, numbered with its locals instead of after the
+             expansion's temporaries (DrawWeightBlendedActor: 261 -> 191)
+  inline-assign  `T x;` assigned once by `x = e;` and read only after it in that
+             block: e at each use
+  body       the simple levers above (declorder, split, join, type, inline, load,
+             reuse, chain, forincr, swap) inside the body of a helper the function
+             calls (StepSalamanderCarry: SteerHeadingToward's `step` inlined -> 0)
+Both also reach helpers in the game headers the unit includes: the edited
+header is pasted ahead of the unit's first #include (its guard then skips
+the real one), as the oracle cannot overlay headers for every compiler.
 Some levers can change what the code computes (u32index for a negative
 index, swap when an identifier hides an alias): every candidate needs a
 person's semantic check before it lands, and asm_equiv/rawdiff after.
@@ -186,16 +198,8 @@ def levers(fn):
             new[i:i + 1] = [f'{ind}{b2} = {v};', f'{ind}{a} = {v};']
             yield f'chain-split:{i}', '\n'.join(new)
     yield from value_levers(fn, lines)
-    yield from vec_levers(fn, lines)
-    yield from unpair_levers(fn, lines)
-    yield from hoist_levers(fn, lines)
-    yield from helper_levers(fn, lines)
-    yield from find_helper_levers(fn, lines)
-    yield from block_helper_levers(fn, lines)
-    counters = set(re.findall(r'for \(([A-Za-z_]\w*) = ', fn))
-    for c in sorted(counters):
-        if re.search(r'\[' + c + r'\]', fn):
-            yield f'u32index:{c}', re.sub(r'\[' + c + r'\]', f'[(u32) {c}]', fn)
+    if not SIMPLE_ONLY:
+        yield from structural_levers(fn, lines)
     for i in range(len(lines) - 1):
         a, b2 = lines[i], lines[i + 1]
         calls = re.compile(r'(?<![\w.>])(?!sizeof\b)[A-Za-z_]\w*\s*\(')
@@ -206,6 +210,19 @@ def levers(fn):
                 new = list(lines)
                 new[i], new[i + 1] = b2, a
                 yield f'swap:{i}', '\n'.join(new)
+
+
+def structural_levers(fn, lines):
+    yield from vec_levers(fn, lines)
+    yield from unpair_levers(fn, lines)
+    yield from hoist_levers(fn, lines)
+    yield from helper_levers(fn, lines)
+    yield from find_helper_levers(fn, lines)
+    yield from block_helper_levers(fn, lines)
+    counters = set(re.findall(r'for \(([A-Za-z_]\w*) = ', fn))
+    for c in sorted(counters):
+        if re.search(r'\[' + c + r'\]', fn):
+            yield f'u32index:{c}', re.sub(r'\[' + c + r'\]', f'[(u32) {c}]', fn)
 
 
 def loop_spans(lines):
@@ -261,6 +278,36 @@ def value_levers(fn, lines):
         text = re.sub(r'(?<![\w.>])' + re.escape(x) + r'\b', '(' + init + ')' if re.search(r'[-+*/|&<>?]', init) else init, text)
         text = text.replace('(' + init + ') + ', init + ' + ')
         yield f'inline:{x}', text
+    # inline-assign: `T x;` assigned once by `x = e;`, read only after that inside
+    # the assignment's block, e's names not written in between -> e at each use.
+    for i, ind, t, x, init in decls:
+        if init:
+            continue
+        assigns = [j for j, l in enumerate(lines) if re.match(r'^\s+' + re.escape(x) + r' = [^=].*;$', l)]
+        if len(assigns) != 1:
+            continue
+        j = assigns[0]
+        e = re.match(r'^\s+' + re.escape(x) + r' = (.+);$', lines[j]).group(1)
+        if '(' in e and not re.fullmatch(r'[\w\s.\->\[\]*+/-]+', e.replace('(', '').replace(')', '')):
+            continue
+        depth, end = 0, len(lines)
+        for k in range(j + 1, len(lines)):
+            depth += lines[k].count('{') - lines[k].count('}')
+            if depth < 0:
+                end = k
+                break
+        occ = [k for k, l in enumerate(lines) if k not in (i, j) and re.search(r'(?<![\w.>])' + re.escape(x) + r'\b', l)]
+        if not occ or any(k < j or k >= end for k in occ):
+            continue
+        between = '\n'.join(lines[j + 1:max(occ) + 1])
+        if re.search(r'(?<![\w.>])' + re.escape(x) + r'\s*(=[^=]|\+\+|--|[-+*/|&]=)', between):
+            continue
+        if any(re.search(r'(?<![\w.>])' + re.escape(v) + r'\s*(=[^=]|\+\+|--|[-+*/|&]=)', between) for v in idents(e)):
+            continue
+        rep = '(' + e + ')' if re.search(r'[-+*/|&<>?]', e) else e
+        new = [re.sub(r'(?<![\w.>])' + re.escape(x) + r'\b', rep, l) if k in occ else l
+               for k, l in enumerate(lines) if k not in (i, j)]
+        yield f'inline-assign:{x}', '\n'.join(new)
     # load: `if (x < e) { ... x = e; }` -> `t = e; if (x < t) { ... x = t; }`, with t
     # declared after the function's other locals (so it is numbered first).
     top = decl_blocks(lines)
@@ -1099,6 +1146,149 @@ _weight = 1000
 _scratch = None
 
 
+SIMPLE_ONLY = False
+PREFIX_SEP = '\x00'
+INLINE_DEF = re.compile(r'^static inline ([^;{()]+?)\b([A-Za-z_]\w*)\(([^;{]*?)\)\s*\{\n', re.M | re.S)
+
+
+def split_state(f):
+    """A candidate is the function's text, or prefix + PREFIX_SEP + function when a
+    lever also changed the unit text above the function (or pasted a header)."""
+    return f.split(PREFIX_SEP, 1) if PREFIX_SEP in f else (None, f)
+
+
+def inline_helpers(text):
+    """(name, start, end, return type, params) of each static inline helper defined in text."""
+    for m in INLINE_DEF.finditer(text):
+        end = text.find('\n}\n', m.end())
+        if end >= 0:
+            yield m.group(2), m.start(), end + 3, m.group(1).strip(), m.group(3)
+
+
+def call_args(text, name):
+    """The argument text of every call of `name` in text."""
+    for m in re.finditer(r'(?<![\w.>])' + name + r'\(', text):
+        depth, i = 1, m.end()
+        while depth and i < len(text):
+            depth += {'(': 1, ')': -1}.get(text[i], 0)
+            i += 1
+        yield text[m.end():i - 1]
+
+
+def as_macro(defn, name, params, unit_text, form):
+    """The helper definition rewritten as a macro, or None when that could change
+    what the code does (a return, a written parameter, an argument with side
+    effects read twice) or the body cannot sit in a macro."""
+    body = defn[defn.index('{\n') + 2:defn.rindex('\n}')]
+    if re.search(r'\breturn\b|//|^\s*#', body, re.M):
+        return None
+    names = []
+    for prm in params.split(','):
+        prm = prm.strip()
+        if not prm or prm == 'void':
+            continue
+        mm = re.search(r'([A-Za-z_]\w*)\s*(?:\[[^\]]*\])*$', prm)
+        if not mm:
+            return None
+        names.append(mm.group(1))
+    for n in names:
+        if re.search(r'(?<![\w.>])' + n + r'\s*(?:[-+*/%|&^]|<<|>>)?=(?!=)|(?:\+\+|--)\s*' + n + r'\b|\b' + n + r'\s*(?:\+\+|--)', body):
+            return None
+    reads = {n: len(re.findall(r'(?<![\w.>])' + n + r'\b', body)) for n in names}
+    for args in call_args(unit_text, name):
+        parts, depth, cur = [], 0, ''
+        for ch in args:
+            depth += {'(': 1, ')': -1}.get(ch, 0)
+            if ch == ',' and depth == 0:
+                parts.append(cur); cur = ''
+            else:
+                cur += ch
+        parts.append(cur)
+        for n, arg in zip(names, parts):
+            if reads.get(n, 0) > 1 and re.search(r'\+\+|--|[^=!<>]=[^=]|\w\s*\(', arg):
+                return None
+    for n in names:
+        body = re.sub(r'(?<![\w.>])' + n + r'\b', '(' + n + ')', body)
+    opener, closer = ('{', '}') if form == 'block' else ('do {', '} while (0)')
+    lines = ['#define %s(%s) %s' % (name, ', '.join(names), opener)] + ['    ' + l.rstrip() for l in body.split('\n')] + [closer]
+    width = max(len(l) for l in lines) + 1
+    return ' \\\n'.join(l.ljust(width) for l in lines[:-1]) + ' \\\n' + lines[-1] + '\n'
+
+
+def body_levers(defn):
+    """The simple levers inside one helper definition."""
+    global SIMPLE_ONLY
+    SIMPLE_ONLY = True
+    try:
+        for name, nd in levers(defn):
+            yield name, nd
+    finally:
+        SIMPLE_ONLY = False
+
+
+def game_headers(text):
+    """The game headers the unit includes, directly or through other game headers."""
+    seen, todo = [], re.findall(r'^#include "(game/\w+\.h)"', text, re.M)
+    while todo:
+        inc = todo.pop(0)
+        if inc in seen:
+            continue
+        seen.append(inc)
+        path = os.path.join(ROOT, 'include', inc)
+        if os.path.exists(path):
+            todo += re.findall(r'^#include "(game/\w+\.h)"', open(path, encoding='utf-8').read(), re.M)
+    return seen
+
+
+def unit_levers(prefix, fn, unit_text):
+    """Levers on the helpers `fn` calls: as macros, and inside their bodies, in
+    the unit text above the function and in the game headers it includes."""
+    called = set(re.findall(r'(?<![\w.>])([A-Za-z_]\w*)\(', fn))
+    for name, s0, e0, ret, params in inline_helpers(prefix):
+        if name not in called:
+            continue
+        defn = prefix[s0:e0]
+        if ret == 'void':
+            for form in ('block', 'do'):
+                mac = as_macro(defn, name, params, unit_text, form)
+                if mac:
+                    yield f'macro{"-do" if form == "do" else ""}:{name}', prefix[:s0] + mac + prefix[e0:] + PREFIX_SEP + fn
+        for lname, nd in body_levers(defn):
+            yield f'body:{name}:{lname}', prefix[:s0] + nd + prefix[e0:] + PREFIX_SEP + fn
+    first = re.search(r'^#include ', prefix, re.M)
+    if not first:
+        return
+    for inc in game_headers(prefix):
+        path = os.path.join(ROOT, 'include', inc)
+        if not os.path.exists(path):
+            continue
+        htext = open(path, encoding='utf-8').read()
+        for name, s0, e0, ret, params in inline_helpers(htext):
+            if name not in called or re.search(r'\basm\b', htext[s0:e0]):
+                continue
+            defn = htext[s0:e0]
+            edits = []
+            if ret == 'void':
+                for form in ('block', 'do'):
+                    mac = as_macro(defn, name, params, unit_text, form)
+                    if mac:
+                        edits.append((f'macro{"-do" if form == "do" else ""}:{inc}:{name}', mac))
+            edits += [(f'body:{inc}:{name}:{ln}', nd) for ln, nd in body_levers(defn)]
+            for lname, nd in edits:
+                pasted = ('/* lever_sweep: edited copy of %s */\n' % inc + htext[:s0] + nd + htext[e0:]
+                          + '/* lever_sweep: end of copy */\n')
+                yield lname, prefix[:first.start()] + pasted + prefix[first.start():] + PREFIX_SEP + fn
+
+
+def all_levers(state):
+    """Every lever on a candidate: the function's own, then the unit-level ones."""
+    prefix, fn = split_state(state)
+    for name, nf in levers(fn):
+        yield name, nf if prefix is None else prefix + PREFIX_SEP + nf
+    base_prefix = prefix if prefix is not None else UNIT_TEXT[:FUNC_SPAN[0]]
+    yield from unit_levers(base_prefix, fn, base_prefix + fn + UNIT_TEXT[FUNC_SPAN[1]:])
+
+
 def _init(unit_name, metric_spec=None, weight=1000):
     global _engine, _unit, _metric, _weight, _scratch
     _engine = Engine(project=ROOT).__enter__()
@@ -1155,7 +1345,12 @@ def main():
     text = open(args.source or os.path.join(ROOT, src_path), encoding='utf-8').read()
     globals()['UNIT_TEXT'] = text
     a, b = function_span(text, args.func)
+    globals()['FUNC_SPAN'] = (a, b)
     base_fn = text[a:b]
+
+    def assemble(f):
+        prefix, fn_ = split_state(f)
+        return (text[:a] if prefix is None else prefix) + fn_ + text[b:]
     out = args.out or os.path.join(ROOT, 'handoffs', 'sweeps', args.func + '.md')
     os.makedirs(os.path.dirname(out), exist_ok=True)
 
@@ -1163,7 +1358,7 @@ def main():
     t0 = time.time()
 
     def score_all(cands):
-        jobs = [(n, text[:a] + f + text[b:], src_path, args.func) for n, f in cands]
+        jobs = [(n, assemble(f), src_path, args.func) for n, f in cands]
         return dict(pool.map(_score, jobs, chunksize=1))
 
     base = score_all([('base', base_fn)])['base']
@@ -1175,7 +1370,7 @@ def main():
         globals()['ROUND'] = rnd
         cands = []
         for path, fn in frontier:
-            for lname, nf in levers(fn):
+            for lname, nf in all_levers(fn):
                 if nf not in seen:
                     seen.add(nf)
                     cands.append((path + (lname,), nf))
@@ -1242,7 +1437,7 @@ def main():
                 return {x['name']: fn_differing(x) for x in (sc.get('score') or {}).get('functions', [])}
             base_all = unit_scores(text)
             for s, p, f in shown_c:
-                cand = unit_scores(text[:a] + f + text[b:])
+                cand = unit_scores(assemble(f))
                 collateral[p] = [f'{n} {base_all.get(n)} -> {cand.get(n)}' for n in names
                                  if n != args.func and cand.get(n) != base_all.get(n)]
     with open(out, 'w', encoding='utf-8', newline='\n') as fh:
@@ -1259,7 +1454,20 @@ def main():
             if s >= base or shown >= 8:
                 break
             shown += 1
-            diff = ''.join(difflib.unified_diff(base_fn.splitlines(True), f.splitlines(True), n=1))
+            prefix, fn_ = split_state(f)
+            if prefix is None:
+                diff = ''.join(difflib.unified_diff(base_fn.splitlines(True), fn_.splitlines(True), n=1))
+            else:
+                diff = ''
+                m = re.search(r'/\* lever_sweep: edited copy of (\S+) \*/\n(.*?)/\* lever_sweep: end of copy \*/\n',
+                              prefix, re.S)
+                if m:  # a pasted header: diff it against the header file, then drop it
+                    hdr_old = open(os.path.join(ROOT, 'include', m.group(1)), encoding='utf-8').read()
+                    diff += ''.join(difflib.unified_diff(hdr_old.splitlines(True), m.group(2).splitlines(True),
+                                                         'include/' + m.group(1), 'include/' + m.group(1), n=1))
+                    prefix = prefix[:m.start()] + prefix[m.end():]
+                diff += ''.join(difflib.unified_diff((text[:a] + base_fn).splitlines(True),
+                                                     (prefix + fn_).splitlines(True), n=1))
             fh.write(f'## {label} {s}: {" + ".join(p[1:])}\n\n')
             if collateral.get(p):
                 fh.write('Other functions in the unit change: ' + '; '.join(collateral[p]) + '\n\n')
