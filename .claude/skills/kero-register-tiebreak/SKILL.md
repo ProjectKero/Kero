@@ -1182,7 +1182,7 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   permutation is placement: MWCC lays locals out roughly in reverse source
   order, with an inline helper's locals placed by the helper's nesting, so a
   caller-level local that sits out of order usually belonged to an inline
-  helper in retail (UpdateScrollSurfaceMovementState: AimAlongMotion's `dir`;
+  helper in retail (UpdateConveyorBeltMovementState: AimAlongMotion's `dir`;
   UpdateJumpToFlyMovementState: the downward probe as ProbeDownOnto), and a
   block-level matrix vs a function-level one flips with the declaring
   scope. Declaration order alone rarely fixes it; nesting does.
@@ -1191,7 +1191,7 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   value read by an asm block's `register` parameter (or any asm-read
   object) is kept apart from every other such value: with N inlined
   instances the inputs take N distinct registers, spill, and nothing can
-  share them (GetScrollSurfaceVelocity: 28 `fabsf` instances went to
+  share them (GetConveyorBeltVelocity: 28 `fabsf` instances went to
   79%). A single function-scope variable written by every instance is one
   web instead, reserved for the whole function (one register lost, an
   extra spill). Retail's reuse of one register across instances means the

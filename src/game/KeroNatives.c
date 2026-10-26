@@ -1688,13 +1688,13 @@ void OpScatterTreeTextureOffsets(KeroFiber *dest, void *stackRaw) {
  * Sets motion node stack[-4]'s words: field10 and field14 to the negated
  * stack[-3] and stack[-2], field18 to stack[-1].
  */
-void OpInitScrollSurfaceMotion(KeroFiber *dest, void *stackRaw) {
+void OpInitConveyorBeltMotion(KeroFiber *dest, void *stackRaw) {
     u8 *raw = (u8 *) stackRaw;
     MotionNodeState *extraData = (*(Actor **) (raw - 0x10))->extraData;
 
-    extraData->u.scrollSurface.scrollU = -*(f32 *) (raw - 0xc);
-    extraData->u.scrollSurface.scrollV = -*(f32 *) (raw - 0x8);
-    extraData->u.scrollSurface.slotOffset = *(s32 *) (raw - 0x4);
+    extraData->u.conveyorBelt.scrollU = -*(f32 *) (raw - 0xc);
+    extraData->u.conveyorBelt.scrollV = -*(f32 *) (raw - 0x8);
+    extraData->u.conveyorBelt.slotOffset = *(s32 *) (raw - 0x4);
 }
 
 /**

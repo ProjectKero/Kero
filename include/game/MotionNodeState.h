@@ -38,7 +38,7 @@ enum MotionKind {
     MOTION_KIND_MATRIX_SPIN = 21,      /* a texture-matrix spinner */
     MOTION_KIND_SPIN = 22,             /* a spin about an axis */
     MOTION_KIND_TREE_SCROLL = 23,
-    MOTION_KIND_SCROLL_SURFACE = 24,   /* a scrolling surface (OpInitScrollSurfaceMotion) */
+    MOTION_KIND_CONVEYOR_BELT = 24,   /* a conveyor belt (OpInitConveyorBeltMotion) */
     MOTION_KIND_CALLBACK = 26,         /* calls a function each frame */
     MOTION_KIND_FADE = 27,
     MOTION_KIND_FOLLOW = 29,           /* the parent's position plus an offset */
@@ -299,11 +299,11 @@ typedef struct MotionNodeState {
             ShapeRecord *first;  /* 0x10 */
             ShapeRecord *second; /* 0x14 */
         } shapes;
-        struct {             /* kind 24, a scrolling surface (OpInitScrollSurfaceMotion) */
+        struct {             /* kind 24, a conveyor belt (OpInitConveyorBeltMotion) */
             f32 scrollU;     /* 0x10: how fast its texture coordinate u runs, per second */
             f32 scrollV;     /* 0x14: and v */
             s32 slotOffset;  /* 0x18: the render slot of the surface's model relative to the node's own */
-        } scrollSurface;
+        } conveyorBelt;
         struct {             /* kind 30 */
             DrawItemList *texture; /* 0x10: whose item `entry` has its texture matrix turned */
             s32 entry;       /* 0x14 */

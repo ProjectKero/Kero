@@ -235,7 +235,7 @@
 220 OpInitScrollMotion
 221 OpSetTextureScroll
 222 OpScatterTreeTextureOffsets
-223 OpInitScrollSurfaceMotion
+223 OpInitConveyorBeltMotion
 224 OpSetActorBorrowedExtraData
 225 OpInitSpinSwitch
 226 OpClassifySlotHeight

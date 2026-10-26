@@ -234,7 +234,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitScrollMotion, /* 0x1DC */
     OpSetTextureScroll, /* 0x1DD */
     OpScatterTreeTextureOffsets, /* 0x1DE */
-    OpInitScrollSurfaceMotion, /* 0x1DF */
+    OpInitConveyorBeltMotion, /* 0x1DF */
     OpSetActorBorrowedExtraData, /* 0x1E0 */
     OpInitSpinSwitch, /* 0x1E1 */
     OpClassifySlotHeight, /* 0x1E2 */

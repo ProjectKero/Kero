@@ -24,7 +24,7 @@ typedef struct RenderSlotExtraData {
     f32 unk10;       /* 0x10 */
     f32 unk14;       /* 0x14 */
     f32 scale;       /* 0x18: default kRenderSlotDefaultScale, mirrored at 0xC4 */
-    struct Actor *groundNode; /* 0x1C: the node the actor was last found standing on (a scrolling surface's, for the scroll-surface movement state) */
+    struct Actor *groundNode; /* 0x1C: the node the actor was last found standing on (a conveyor belt's, for the conveyor-belt movement state) */
     Vec unk20;       /* 0x20: movement state 5 puts the actor here once its replay reaches replayPathEnd */
     union {
         Vec moveVelocity; /* 0x2C: the walker's integrated velocity; copied to `velocity` after each step */
@@ -85,7 +85,7 @@ typedef struct RenderSlotExtraData {
     u8 pad116[0x118 - 0x116];
     struct PlayerKindPreset *preset; /* 0x118: the player's kind preset, set when its turn starts */
     f32 stateTime;   /* 0x11C: seconds in the current movement state (cleared on a rail grab) */
-    struct Actor *sfxEmitter; /* 0x120: the looping sound a scroll-surface ride plays, or NULL */
+    struct Actor *sfxEmitter; /* 0x120: the looping sound a conveyor-belt ride plays, or NULL */
     u8 pad124[0x128 - 0x124];
     f32 height;      /* 0x128: the node's extentMax.y - extentMin.y (ResolveCircleOverlapXZ's vertical band) */
     u8 pad12C[0x180 - 0x12C];

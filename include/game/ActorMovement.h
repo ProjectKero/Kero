@@ -91,7 +91,7 @@ void UpdateGroundSlideMovementState(struct Actor *actor, struct RenderSlotExtraD
 
 void UpdateSurfaceSlideMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
 
-void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt);
+void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt);
 
 void UpdateThrowTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 

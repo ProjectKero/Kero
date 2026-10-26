@@ -125,10 +125,10 @@ static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
     }
 }
 
-/* Looks `reach` ahead of `actor` along its aim for a scrolling surface and, if
+/* Looks `reach` ahead of `actor` along its aim for a conveyor belt and, if
  * the ground there is one, puts in `velocity` how fast it carries that
  * point, in the world. */
-static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f32 reach, Vec *velocity, Vec *pos) {
+static inline BOOL SampleConveyorBelt(Actor *actor, RenderSlotExtraData *obj, f32 reach, Vec *velocity, Vec *pos) {
     Actor *hit;
     Actor *holder;
     MotionNodeState *link;
@@ -138,10 +138,10 @@ static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f
 
     ScaleAddVec(pos, &obj->unkF8, reach, &actor->pos);
     if (FindGroundHeightForActor(actor, obj, pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == ACTOR_TYPE_MOTION
-        && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
+        && (link = holder->extraData)->kind == MOTION_KIND_CONVEYOR_BELT) {
         probe.node = hit;
         probe.pos = *pos;
-        if (ProbeNodeGroundHeight(&probe) != 0 && GetScrollSurfaceVelocity(hit, link, &probe.local, probe.faceIndex, &local) != 0) {
+        if (ProbeNodeGroundHeight(&probe) != 0 && GetConveyorBeltVelocity(hit, link, &probe.local, probe.faceIndex, &local) != 0) {
             BuildNodeLocalToWorldMtx(mtx.m, hit);
             RotatePoint(velocity, &local, mtx.m);
             return TRUE;
@@ -3800,13 +3800,13 @@ static inline void CarryAndTurnAlongScroll(Actor *actor, Vec *total, f32 dt, s32
  * @note Size: 0x7F8
  * @note Match: 100%
  *
- * A movement state for an actor standing on a texture-scrolling surface (a
- * conveyor): the surface carries it. The node it stands on (`groundNode`, found
+ * A movement state for an actor standing on a conveyor belt (a texture-scrolling
+ * surface): the belt carries it. The node it stands on (`groundNode`, found
  * again from its position when the probe misses it) is asked how fast its
- * surface moves under the actor (GetScrollSurfaceVelocity), the actor's basis
+ * surface moves under the actor (GetConveyorBeltVelocity), the actor's basis
  * turns onto the surface's normal and the same is done for the ground a tenth
  * ahead of the actor and a tenth behind it, along its aim. When any of them
- * is a scrolling surface the actor is moved by the mean of their velocities
+ * is a conveyor belt the actor is moved by the mean of their velocities
  * and turned toward it, the aim follows how it has moved and, if it has no
  * sound yet, a looping one starts on the course's two scrolling planets.
  * With no such ground it is launched along its aim like a walker leaving the
@@ -3820,7 +3820,7 @@ static inline void CarryAndTurnAlongScroll(Actor *actor, Vec *total, f32 dt, s32
  * (AimAlongMotion) with its own `dir`; the final turn is an inline helper
  * (CarryAndTurnAlongScroll) that takes the caller's locals.
  */
-void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *ground = obj->groundNode;
     s32 count = 0;
     f32 cosine;
@@ -3841,7 +3841,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         MotionNodeState *link;
 
         holder = ground->extraData;
-        if (holder != NULL && holder->type == ACTOR_TYPE_MOTION && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
+        if (holder != NULL && holder->type == ACTOR_TYPE_MOTION && (link = holder->extraData)->kind == MOTION_KIND_CONVEYOR_BELT) {
             GroundProbe probe;
             s32 retried = 0;
 
@@ -3849,7 +3849,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
             probe.pos = actor->pos;
             while (TRUE) {
                 if (ProbeNodeGroundHeight(&probe) != 0) {
-                    if (GetScrollSurfaceVelocity(ground, link, &probe.local, probe.faceIndex, &velocity) != 0) {
+                    if (GetConveyorBeltVelocity(ground, link, &probe.local, probe.faceIndex, &velocity) != 0) {
                         AlignedMtx44 mtx;
 
                         BuildNodeLocalToWorldMtx(mtx.m, ground);
@@ -3871,7 +3871,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                 }
                 retried = 1;
                 if (FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == 1 && (holder = GetExtraData(ground)) != NULL
-                    && holder->type == ACTOR_TYPE_MOTION && ground != obj->groundNode && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
+                    && holder->type == ACTOR_TYPE_MOTION && ground != obj->groundNode && (link = holder->extraData)->kind == MOTION_KIND_CONVEYOR_BELT) {
                     obj->groundNode = ground;
                     continue;
                 }
@@ -3879,11 +3879,11 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                 break;
             }
         }
-        if (SampleScrollSurface(actor, obj, 0.1f, &velocity, &pos)) {
+        if (SampleConveyorBelt(actor, obj, 0.1f, &velocity, &pos)) {
             count++;
             AddVecInPlace(&total, &velocity);
         }
-        if (SampleScrollSurface(actor, obj, -0.1f, &velocity, &pos)) {
+        if (SampleConveyorBelt(actor, obj, -0.1f, &velocity, &pos)) {
             count++;
             AddVecInPlace(&total, &velocity);
         }
@@ -4580,7 +4580,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
     }
 
     case 24:
-        UpdateScrollSurfaceMovementState(actor, extra, dt);
+        UpdateConveyorBeltMovementState(actor, extra, dt);
         break;
     case 26:
     case 29:

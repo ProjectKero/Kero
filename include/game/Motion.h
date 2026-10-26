@@ -24,11 +24,11 @@ s32 UpdateMotionNode(Scene *scene, Actor *node);
  * uses, its item `entry`, turning at `degreesPerSecond`. */
 void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degreesPerSecond);
 
-/* How fast the scrolling surface (the model quad `quadIndex` of the render slot
+/* How fast the conveyor belt (the model quad `quadIndex` of the render slot
  * `link->slotOffset` past `node`'s) carries a point at `pos` (only its x and
  * z count): the way the surface's world-space tangents run along the texture
  * scroll. Returns 0 when there is no such quad or `pos` is over none of it. */
-s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out);
+s32 GetConveyorBeltVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out);
 
 /* Shifts the texture coordinates of every shape under the target of the
  * scroll motion `motionNode` by a random amount up to `rangeU` and

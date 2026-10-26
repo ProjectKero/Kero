@@ -1623,7 +1623,7 @@ sub_08620() {
     }
     local_4 = AllocRenderSlotEntry(0, 24, -1);
     if (local_4) {
-        InitScrollSurfaceMotion(local_4, 0, 1.0f, 2);
+        InitConveyorBeltMotion(local_4, 0, 1.0f, 2);
         SetActorBorrowedExtraData(local_4, GetActor(54));
         SetActorBorrowedExtraData(local_4, GetActor(55));
     }

@@ -517,17 +517,17 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
  * @note Size: 0xF40
  * @note Match: 98.92% (fuzzy) 149 (objcmp) 149 (rawdiff) equivalent
  *
- * How fast a texture-scrolling surface carries a point: `link` is the scroll
+ * How fast a conveyor belt carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
  * the quad of the model's face stream under the point. The model is the
- * render slot `node`'s own plus `link->u.scrollSurface.slotOffset`; its first quad is
+ * render slot `node`'s own plus `link->u.conveyorBelt.slotOffset`; its first quad is
  * split into the triangles (0, 1, 3) and (2, 3, 1) and the one `pos` is over
  * (its x and z) picked. At each of that triangle's corners the way position
  * changes with the texture coordinate u and with v is worked out from the
  * corner's edges to its two neighbors on the quad (not the triangle's other
  * corners), and weighted by the barycentric coordinates of `pos` these give
  * the surface's tangent for u and for v at `pos`; `out` is the u one times
- * `link->u.scrollSurface.scrollU` plus the v one times `link->u.scrollSurface.scrollV`. In the first
+ * `link->u.conveyorBelt.scrollU` plus the v one times `link->u.conveyorBelt.scrollV`. In the first
  * triangle, when corners 1 and 2 share a texture coordinate, corner 1 takes
  * the edge from 2 to 3 in place of its edge to 2.
  *
@@ -542,8 +542,8 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
  *
  * NonMatching: register numbering only.
  */
-s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
-    Actor *model = g_actorTable[node->renderSlot - 1 + link->u.scrollSurface.slotOffset];
+s32 GetConveyorBeltVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
+    Actor *model = g_actorTable[node->renderSlot - 1 + link->u.conveyorBelt.slotOffset];
     ShapeRecord *shape;
     ShapePrimitive *prim;
     u8 *vertices;
@@ -668,9 +668,9 @@ combine:
             ScaleAddVec(out, &uTan1, w1, out);
             ScaleAddVec(out, &uTan2, w2, out);
             ScaleAddVec(&tmp, &vTan2, w2, &tmp);
-            scrollU = link->u.scrollSurface.scrollU;
+            scrollU = link->u.conveyorBelt.scrollU;
             ScaleVec(out, out, scrollU);
-            scrollV = link->u.scrollSurface.scrollV;
+            scrollV = link->u.conveyorBelt.scrollV;
             ScaleAddVec(out, &tmp, scrollV, out);
             return 1;
         }
