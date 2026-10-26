@@ -244,12 +244,6 @@ void EatFly(Actor *fly) {
  * to the fly with StartJumpToFly (state 4, settled); the frog eats it on
  * arrival (EatFly). State 2, set by EatFly, fades: after 0.5f seconds event 3
  * runs, the fly is flagged 0x20000000 and the state is 4.
- *
- * NonMatching: register numbering only: the scene and actor copies swap
- * r29/r30 and the frog takes r30 for retail's r29; the model wants the frog
- * numbered below the actor's copy, which no local gets. The frog is read
- * once and passed to FrogInFlyReach: the helper's own load merged with the
- * caller's and took a temporary's slot.
  */
 void TickFly(Scene *scene, Actor *actor) {
     FlyExtraData *extra = actor->extraData;
