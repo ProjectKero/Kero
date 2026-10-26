@@ -81,7 +81,7 @@ NOTES = {
     0x1C: 'the ice stage tornado: holds the frog much like the snake, its script callback counts toward Bottle Cap #25 (ice2)',
     0x1E: 'Chomp: grabs a frog at its lips, holds it, then spits it out (Bottle Cap #27; fire1 awards it)',
     0x20: 'Bubble Ghost: one of a pair; takes the frog, spins it round and throws it out of its partner (Bottle Cap #32; fire1)',
-    0x22: 'Bubble Tower: the spinning bubble carousel; its hub, ring and top parts are code 0x24 (Bottle Cap #35; city5)',
+    0x22: 'Bubble Tower: the spinning bubble carousel; its hub, ring and top parts are code 0x24 (Bottle Cap #35; city5). The 0x22 actor itself is the tower\'s lower post (city5 shape 7, 3 of them)',
     0x24: 'a part (hub, ring car, top) of a Bubble Tower (0x22)',
     0x2E: 'Black Hole: one of a linked pair (InitBlackHolePair); each has a code 0x2F tag (Bottle Cap #28; space2/space3)',
     0x2F: 'the tag actor of a Black Hole (0x2E)',
