@@ -16,10 +16,9 @@
  * @note Size: 0x1BC
  * @note Match: 100%
  *
- * Produces the 8 world-space corners of a `Actor`'s own local
- * AABB (`extentMin`/`extentMax`) into a 0x60-byte output buffer (8 *
- * vec3), always building the node's local-to-world matrix first via
- * BuildNodeLocalToWorldMtx (`scratch`).
+ * Produces the 8 world-space corners of `node`'s own local AABB
+ * (`extentMin`/`extentMax`) into `out[8]`, always building the node's
+ * local-to-world matrix first via BuildNodeLocalToWorldMtx (`scratch`).
  *
  * - If `ACTOR_FLAG_ROTATED` is set: writes the 8 corners out directly (the
  *   same min/max pattern as BuildAabbCorners), then transforms all 8
@@ -34,38 +33,34 @@
  *
  * Asm: paired-single code.
  */
-void BuildNodeWorldAabbCorners(register void *out, register void *node, void *scratch) {
-    Actor *n = (Actor *) node;
-
+void BuildNodeWorldAabbCorners(register Vec *out, register Actor *node, void *scratch) {
     BuildNodeLocalToWorldMtx(scratch, node);
 
-    if (n->flags & ACTOR_FLAG_ROTATED) {
-        f32 *dst = (f32 *) out;
-
-        dst[0] = n->extentMin.x;
-        dst[1] = n->extentMax.y;
-        dst[2] = n->extentMax.z;
-        dst[3] = n->extentMax.x;
-        dst[4] = n->extentMax.y;
-        dst[5] = n->extentMax.z;
-        dst[6] = n->extentMax.x;
-        dst[7] = n->extentMax.y;
-        dst[8] = n->extentMin.z;
-        dst[9] = n->extentMin.x;
-        dst[10] = n->extentMax.y;
-        dst[11] = n->extentMin.z;
-        dst[12] = n->extentMin.x;
-        dst[13] = n->extentMin.y;
-        dst[14] = n->extentMax.z;
-        dst[15] = n->extentMax.x;
-        dst[16] = n->extentMin.y;
-        dst[17] = n->extentMax.z;
-        dst[18] = n->extentMax.x;
-        dst[19] = n->extentMin.y;
-        dst[20] = n->extentMin.z;
-        dst[21] = n->extentMin.x;
-        dst[22] = n->extentMin.y;
-        dst[23] = n->extentMin.z;
+    if (node->flags & ACTOR_FLAG_ROTATED) {
+        out[0].x = node->extentMin.x;
+        out[0].y = node->extentMax.y;
+        out[0].z = node->extentMax.z;
+        out[1].x = node->extentMax.x;
+        out[1].y = node->extentMax.y;
+        out[1].z = node->extentMax.z;
+        out[2].x = node->extentMax.x;
+        out[2].y = node->extentMax.y;
+        out[2].z = node->extentMin.z;
+        out[3].x = node->extentMin.x;
+        out[3].y = node->extentMax.y;
+        out[3].z = node->extentMin.z;
+        out[4].x = node->extentMin.x;
+        out[4].y = node->extentMin.y;
+        out[4].z = node->extentMax.z;
+        out[5].x = node->extentMax.x;
+        out[5].y = node->extentMin.y;
+        out[5].z = node->extentMax.z;
+        out[6].x = node->extentMax.x;
+        out[6].y = node->extentMin.y;
+        out[6].z = node->extentMin.z;
+        out[7].x = node->extentMin.x;
+        out[7].y = node->extentMin.y;
+        out[7].z = node->extentMin.z;
 
         TransformPoints(scratch, out, out, 8);
         return;
@@ -86,11 +81,11 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, void *sc
             psq_l    ps_5, 0x34(node), 1, 0
         }
 #else // clang-format on
-        lo = n->extentMin;
-        hi = n->extentMax;
+        lo = node->extentMin;
+        hi = node->extentMax;
 #endif
 
-        if (n->flags & ACTOR_FLAG_SCALED) {
+        if (node->flags & ACTOR_FLAG_SCALED) {
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 psq_l    ps_0, 0x68(node), 0, 0
@@ -101,12 +96,12 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, void *sc
                 ps_mul   ps_5, ps_5, ps_1
             }
 #else // clang-format on
-            lo.x *= n->scale.x;
-            lo.y *= n->scale.y;
-            lo.z *= n->scale.z;
-            hi.x *= n->scale.x;
-            hi.y *= n->scale.y;
-            hi.z *= n->scale.z;
+            lo.x *= node->scale.x;
+            lo.y *= node->scale.y;
+            lo.z *= node->scale.z;
+            hi.x *= node->scale.x;
+            hi.y *= node->scale.y;
+            hi.z *= node->scale.z;
 #endif
         }
 
@@ -139,39 +134,37 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, void *sc
         }
 #else // clang-format on
         {
-            f32 *dst = (f32 *) out;
+                lo.x += node->pos.x;
+            lo.y += node->pos.y;
+            lo.z += node->pos.z;
+            hi.x += node->pos.x;
+            hi.y += node->pos.y;
+            hi.z += node->pos.z;
 
-            lo.x += n->pos.x;
-            lo.y += n->pos.y;
-            lo.z += n->pos.z;
-            hi.x += n->pos.x;
-            hi.y += n->pos.y;
-            hi.z += n->pos.z;
-
-            dst[0] = lo.x;
-            dst[1] = hi.y;
-            dst[2] = hi.z;
-            dst[3] = hi.x;
-            dst[4] = hi.y;
-            dst[5] = hi.z;
-            dst[6] = hi.x;
-            dst[7] = hi.y;
-            dst[8] = lo.z;
-            dst[9] = lo.x;
-            dst[10] = hi.y;
-            dst[11] = lo.z;
-            dst[12] = lo.x;
-            dst[13] = lo.y;
-            dst[14] = hi.z;
-            dst[15] = hi.x;
-            dst[16] = lo.y;
-            dst[17] = hi.z;
-            dst[18] = hi.x;
-            dst[19] = lo.y;
-            dst[20] = lo.z;
-            dst[21] = lo.x;
-            dst[22] = lo.y;
-            dst[23] = lo.z;
+            out[0].x = lo.x;
+            out[0].y = hi.y;
+            out[0].z = hi.z;
+            out[1].x = hi.x;
+            out[1].y = hi.y;
+            out[1].z = hi.z;
+            out[2].x = hi.x;
+            out[2].y = hi.y;
+            out[2].z = lo.z;
+            out[3].x = lo.x;
+            out[3].y = hi.y;
+            out[3].z = lo.z;
+            out[4].x = lo.x;
+            out[4].y = lo.y;
+            out[4].z = hi.z;
+            out[5].x = hi.x;
+            out[5].y = lo.y;
+            out[5].z = hi.z;
+            out[6].x = hi.x;
+            out[6].y = lo.y;
+            out[6].z = lo.z;
+            out[7].x = lo.x;
+            out[7].y = lo.y;
+            out[7].z = lo.z;
         }
 #endif
     }

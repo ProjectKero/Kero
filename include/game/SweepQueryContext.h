@@ -19,7 +19,7 @@ typedef struct SweepQueryContext {
     Vec delta0;                             /* 0x10 - cached raw world-space "other - self" delta, re-derived from other's current position every retry pass */
     u8 pad1C[0x28 - 0x1c];
     Vec srcPoints[2];                          /* 0x28 - self's cached position (set once) @0x28, other's cached position (RE-READ every retry pass) @0x34; also the 2 local-space input points TransformPoints(mtx, &transformedPoints, &srcPoints, 2) transforms */
-    u8 boxCorners[0xa0 - 0x40];                /* 0x40 - 8 world-space box corners of the querying actor (ResolveActorSweepCollision); nothing reads them back */
+    Vec boxCorners[8];                         /* 0x40 - 8 world-space box corners of the querying actor (ResolveActorSweepCollision); nothing reads them back */
     Vec delta;                                     /* 0xA0 - "remaining sweep" vector, transformedPoints[1] - transformedPoints[0] (a DIFFERENT, later-stage delta than delta0 above) */
     u8 padAC[0xb8 - 0xac];
     Vec transformedPoints[2];                         /* 0xB8 - posA/posB, world-space transformed point pair */
