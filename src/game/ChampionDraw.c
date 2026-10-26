@@ -1109,7 +1109,7 @@ static inline void DrawScoreDigit(FloatUvRect *src, s32 digit, f32 rowY, f32 dx)
 static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scale) {
     FloatUvRect rect;
     f32 cx, cy, hx, hy;
-    s32 grey;
+    u8 grey;
 
     rect = *icon;
     hx = 0.5f * (rect.x1 - rect.x0);
@@ -1125,7 +1125,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
     rect.x1 = cx + hx;
     rect.y0 = cy - hy;
     rect.y1 = cy + hy;
-    DrawColoredFloatUvRectQuad(&rect, (grey << 24) | ((grey & 0xFF) << 16) | ((grey & 0xFF) << 8) | 0xFF, 1.0f);
+    DrawColoredFloatUvRectQuad(&rect, (grey << 24) | (grey << 16) | (grey << 8) | 0xFF, 1.0f);
 }
 
 /* Artificial: DrawScaledColoredQuad with the half width computed after the
@@ -1134,7 +1134,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
 static inline void DrawShrinkingColoredQuad(FloatUvRect *icon, f32 yShift, f32 scale) {
     FloatUvRect rect;
     f32 cx, cy, hx, hy;
-    s32 grey;
+    u8 grey;
 
     rect = *icon;
     rect.y0 += yShift;
@@ -1150,7 +1150,7 @@ static inline void DrawShrinkingColoredQuad(FloatUvRect *icon, f32 yShift, f32 s
     rect.x1 = cx + hx;
     rect.y0 = cy - hy;
     rect.y1 = cy + hy;
-    DrawColoredFloatUvRectQuad(&rect, (grey << 24) | ((grey & 0xFF) << 16) | ((grey & 0xFF) << 8) | 0xFF, 1.0f);
+    DrawColoredFloatUvRectQuad(&rect, (grey << 24) | (grey << 16) | (grey << 8) | 0xFF, 1.0f);
 }
 
 /**
@@ -1381,7 +1381,7 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 97.52% (fuzzy) 267 (objcmp) 267 (rawdiff)
+ * @note Match: 97.69% (fuzzy) 252 (objcmp) 252 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
