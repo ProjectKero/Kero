@@ -394,10 +394,33 @@ static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
     extra->bubble->flags |= 0x40;
 }
 
+/* Whether any unfinished player's frog is within 2 of the ghost on the ground plane. */
+static inline BOOL IsAnyFrogNearGhost(Actor *actor, BOOL near) {
+    s32 count = g_levelData->playerCount;
+    s32 i;
+
+
+    for (i = 0; i < count; i++) {
+        if (g_levelData->playerStates[i].finished == 0) {
+            Actor *frog = g_levelData->playerStates[i].frog;
+            f32 dx = frog->pos.x - actor->pos.x;
+            f32 dz = frog->pos.z - actor->pos.z;
+
+            dx *= dx;
+            dx += dz * dz;
+            if (dx < 4.0f) {
+                near = TRUE;
+                break;
+            }
+        }
+    }
+    return near;
+}
+
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 99.86% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
+ * @note Match: 99.86% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), with its bonus bubble (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
@@ -415,7 +438,6 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
     BubbleGhostExtraData *extra = actor->extraData;
     Vec delta;
     Actor *player;
-    s32 i;
 
     extra->flags &= ~1;
     SubVecXZ(&delta, &actor->pos, &g_scene->activeView->camera.eye);
@@ -454,23 +476,8 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         TickBubbleGhostPairState(scene, actor, extra);
         break;
     case 8: {
-        s32 count = g_levelData->playerCount;
         BOOL near = FALSE;
-
-        for (i = 0; i < count; i++) {
-            if (g_levelData->playerStates[i].finished == 0) {
-                Actor *frog = g_levelData->playerStates[i].frog;
-                f32 dx = frog->pos.x - actor->pos.x;
-                f32 dz = frog->pos.z - actor->pos.z;
-
-                dx *= dx;
-                dx += dz * dz;
-                if (dx < 4.0f) {
-                    near = TRUE;
-                    break;
-                }
-            }
-        }
+        near = IsAnyFrogNearGhost(actor, near);
         /* Artificial: volatile re-read of g_levelData, kept for register allocation. */
         if (!near && (*(LevelData *volatile *) &g_levelData)->player == NULL) {
             SetBonusBubblePoints(extra->bubble, kBubbleGhostPointTable[extra->tier][extra->pointColumn]);
