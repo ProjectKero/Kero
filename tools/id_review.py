@@ -194,15 +194,7 @@ def main():
             if rec is None or score > rec['score']:
                 best[key] = dict(score=score, frame=n, partner=partner[0], slot=slot, count=count,
                                  box=(int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())),
-                                 attrs=attrs, n_slots=0)
-    # How many slots of each kind the course has (from the snapshots).
-    for key, rec in best.items():
-        course, typ, sub, shape = key
-        latest = snaps[max(t for t in snap_times if course_at(t) == course and t <= max(snap_times))] \
-            if any(course_at(t) == course for t in snap_times) else {}
-        rec['n_slots'] = sum(1 for at in latest.values()
-                             if (at['type'], at['sub'], at['shape']) == (typ, sub, shape))
-
+                                 attrs=attrs, n_slots=sum(1 for at in snap.values() if (at['type'], at['sub'], at['shape']) == (attrs['type'], attrs['sub'], attrs['shape'])))
     os.makedirs(a.out, exist_ok=True)
     rows = []
     for key in sorted(best, key=lambda k: (k[0], k[1], k[2], k[3])):
@@ -257,9 +249,9 @@ def main():
             elif r['type'] in (3, 12) and not r['code']:
                 who = 'code <code>0x%02X</code> (no name yet)' % r['sub']
             fh.write('<tr><td><img src="%s_ref.png"><img src="%s_mask.png"></td><td>'
-                     '<b>%s</b>, shape %d, type %s<br>%s<br><span class="n">slot %d, %d px, event %d, '
+                     '<b>%s</b>, shape %d<br>%s<br><span class="n">slot %d, %d px, event %d, '
                      '%d slot(s) of this kind; frame %d</span></td></tr>' % (
-                         r['stem'], r['stem'], who, r['shape'], html.escape(tname), html.escape(r['note']),
+                         r['stem'], r['stem'], who, r['shape'], html.escape(r['note']),
                          r['rec']['slot'], r['rec']['count'], r['rec']['attrs']['event'],
                          r['rec']['n_slots'], r['rec']['frame']))
         fh.write('</table>')
