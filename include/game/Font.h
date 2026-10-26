@@ -55,7 +55,6 @@ typedef struct FontAtlasContext {
     s16 atlasCellWidth;      /* +0x28: also copied into DrawGlyphParams.atlasCellWidth; used directly to scale each glyph's UV in LayoutTextLine. Computed by ResetFontAtlas (see textureWidth's own comment). */
     s16 atlasRowHeight;      /* +0x2A: the texture-space height of one glyph cell row, (measureCellHeight << 14) / textureHeight; the step between atlas rows (LookupGlyphCell) and the v span of a glyph quad. Copied into DrawGlyphParams. */
     s16 atlasCellHeight;     /* +0x2C: also used to scale each glyph's UV, NOT copied into DrawGlyphParams (unlike atlasCellWidth). Computed by ResetFontAtlas (see textureHeight's own comment). */
-    u8 pad2E[0x30 - 0x2E];   /* +0x2E: unconfirmed, fills out the real 0x30-byte size */
 } FontAtlasContext;
 
 /* The two fonts' glyph tables, indexed from the first printable code. */

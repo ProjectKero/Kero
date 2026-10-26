@@ -14,7 +14,6 @@ typedef struct BottleCapSlot {
     struct Actor *model; /* 0x00: the cap's render model */
     u8 mode;           /* 0x04: BOTTLE_CAP_SLOT_* */
     u8 unlocked;       /* 0x05 */
-    u8 pad06[2];
     f32 x;             /* 0x08: where it sits, in the gallery's own units */
     f32 y;             /* 0x0C */
     f32 scale;         /* 0x10 */
@@ -43,7 +42,6 @@ typedef struct BottleCapGallery {
     u8 hideUi;             /* 0x1A: X is held */
     u8 unlockedCount;      /* 0x1B */
     u8 infoShown;          /* 0x1C: the info text is shown (START toggles it) */
-    u8 pad1D;
     s16 flashAlpha;        /* 0x1E: strength of the screen flash while inspecting */
     s16 infoAlpha;         /* 0x20 */
     u8 pad22[0x2C - 0x22];

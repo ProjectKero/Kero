@@ -12,7 +12,6 @@ typedef struct SpinSwitchExtraData {
     AnimBlendState anim;
     Actor *hitter;     /* 0x1C: the level's player, set when the partner is hit */
     u8 state;          /* 0x20: what TickSpinSwitch is doing, 0 idle to 4 swinging home */
-    u8 pad21;
     u16 flags;         /* 0x22: bit 0 or bit 1 set by HitSpinSwitchBase for the side it was hit from */
     f32 timer;         /* 0x24: seconds in the current state */
     f32 swing;         /* 0x28: one of the four swing amounts, negated for the positive side */

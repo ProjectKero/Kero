@@ -12,7 +12,6 @@ typedef struct CarrierExtraData {
     struct Actor *carried;   /* 0x1C: the actor it holds */
     u8 pad20[8];
     u8 holding;              /* 0x28: set once it has picked something up */
-    u8 pad29[3];
     struct Actor *target;    /* 0x2C: the actor whose position the pickup range is measured from */
 } CarrierExtraData;
 

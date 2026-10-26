@@ -83,7 +83,6 @@ typedef struct TexCoordGenRecord {
 typedef struct IndTexMtxRecord {
     f32 mtx[2][3];
     s8 scaleExp;
-    u8 pad19[3];
 } IndTexMtxRecord;
 
 /* GXSetIndTexOrder/GXSetIndTexCoordScale parameters for one indirect stage. */
@@ -329,7 +328,6 @@ typedef struct RenderState {
     u8 unused6EC;          /* +0x6EC: write-only: ResetRenderState clears it, nothing reads it */
     u8 zTexFmt;            /* +0x6ED: GXSetZTexture params */
     u8 zTexOp;             /* +0x6EE */
-    u8 pad6EF;
     u32 zTexBias;          /* +0x6F0 */
     TevStageRecord tevStages[16]; /* +0x6F4 */
     /* RenderOptionCode range [0x104,0x108) indexes this by (arg0-0x104);
@@ -360,7 +358,6 @@ typedef struct RenderState {
     /* Cull winding-flip flag: when set, RenderOptionCode 0x16 swaps
      * GX_CULL_FRONT/BACK before storing cullModeValue. */
     u8 windingFlipped;
-    u8 pad1165[3];
     /* Message-texture-cache array base (0x24-byte entries, indexed with
      * GetTextureCacheSlot). Set by SetTexBindingCacheBase; read by
      * BindTexture, BindTextRenderState and FlushTextureCacheEntry. A

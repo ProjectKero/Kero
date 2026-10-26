@@ -14,10 +14,8 @@ typedef struct TrailDecalFade {
     u8 pad08[0x1C];
     GXColor keys[7];        /* 0x24: the keyframe colors */
     u8 keyIndex;            /* 0x40 */
-    u8 pad41;
     u16 kind;               /* 0x42: the texture id of the primitive that gets the blend */
     u16 frames;             /* 0x44: draws so far */
-    u8 pad46[2];
     Actor *target;          /* 0x48: its extra data names the texture to bind */
 } TrailDecalFade;
 

@@ -21,7 +21,6 @@ typedef struct BootCardState {
     u8 cardMounted;
     u8 saveLoaded;
     u8 done;
-    u8 pad5[3];
     s32 recordCount;
     LanguageMenuState languageMenu;
     u8 pad28[0xC0 - 0x28]; /* unconfirmed - never read/written anywhere */

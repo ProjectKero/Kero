@@ -37,7 +37,6 @@ typedef struct NoisePool {
     f32 scale;             /* 0x4C */
     GXColor color;         /* 0x50 */
     GXColor colorB;        /* 0x54 */
-    u8 pad58[0x60 - 0x58];
     AlignedVec4 hsv;            /* 0x60 */
     u8 pad70[0x110 - 0x70];
     NoiseParticle particles[1]; /* 0x110 */

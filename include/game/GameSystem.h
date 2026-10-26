@@ -34,7 +34,6 @@ typedef struct PadSlot {
         };
     };
     u8 repeatEnabled;   /* 0x24 - non-zero enables the button-repeat state machine below; cleared by ClearPadSlotFlags */
-    u8 pad25[1];
     s16 repeatDelay;    /* 0x26 - frames before the first repeat fires */
     s16 repeatInterval; /* 0x28 - frames between subsequent repeats */
     s16 repeatFlags;    /* 0x2A - repeat countdown timer while repeatMask is held; cleared by ClearPadSlotFlags */

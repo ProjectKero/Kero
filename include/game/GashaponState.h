@@ -15,7 +15,6 @@ typedef struct GashaponState {
     u8 phase;           /* 0x10: GASHAPON_PHASE_* */
     u8 capsuleShown;    /* 0x11: the prize capsule is out and drawn */
     u8 prize;           /* 0x12: the prize index the machine picked, 0-19 */
-    u8 pad13;
     Actor *machine;     /* 0x14: the gashapon machine; its extra data counts the animation */
     f32 popupX;         /* 0x18: where the prize popup is drawn */
     f32 popupY;         /* 0x1C */

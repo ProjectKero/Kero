@@ -113,7 +113,6 @@ typedef struct SaveSlotData {
                                    * 30; crossing 10/20/30 fires
                                    * SetUnlockFlag(1)/(4)/(6). See
                                    * UnlockBottleCap. */
-    u8 padFA[0x100 - 0xFA];
 } SaveSlotData;
 
 /* The whole save file (0x418 bytes, copied to and from the memory card):
@@ -126,7 +125,6 @@ typedef struct SaveDataBuffer {
     u8 usedSlotMask;  /* +0x11 - bit n: slot n holds a save */
     u8 selectedSlot;  /* +0x12 */
     u8 isNewFile;     /* +0x13 */
-    u8 pad14[4];
     SaveSlotData slots[4]; /* +0x18 */
 } SaveDataBuffer;
 

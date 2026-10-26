@@ -9,7 +9,6 @@
 typedef struct OverlayFade {
     f32 level;    /* 0x00 */
     u8 alpha;     /* 0x04: 255 * level */
-    u8 pad05[3];
 } OverlayFade;
 
 void FadeDownOverlay(OverlayFade *fade, f32 step);

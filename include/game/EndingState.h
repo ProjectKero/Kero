@@ -9,7 +9,6 @@
 typedef struct EndingState {
     u8 variant;        /* 0x00: which of the two banner sets is on show (0: 14 banners, else 17) */
     u8 finished;       /* 0x01: set once the last banner has gone by */
-    u8 pad02[2];
     f32 time;          /* 0x04: seconds into the sequence */
     f32 bannerAlpha;   /* 0x08 */
     f32 overlayAlpha;  /* 0x0C */

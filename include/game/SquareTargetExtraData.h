@@ -14,7 +14,6 @@ typedef struct SquareTargetExtraData {
     Actor *held;             /* 0x1C: the player it has taken hold of */
     u8 state;                /* 0x20: 0 waiting, 1 waiting for the event, 2 raising the bubble, 3 waiting for the player to go, 4 reset */
     u8 param;                /* 0x21: InitSquareTarget's `param`; the tick doesn't read it */
-    u8 pad22[2];
     KeroFiber *event; /* 0x24: the record StartKeroEvent bound */
     Actor *bubble;          /* 0x28: the actor the player is handed to, or NULL */
     f32 timer;               /* 0x2C: seconds in state 2 */

@@ -44,7 +44,6 @@ typedef struct ResultsScreenContext {
     void *awardTexBuffer;            /* 0x98: the loaded award texture archive */
     u8 pad9C[0x13B8 - 0x9C];         /* 0x9C */
     u8 demoLoadState;                /* 0x13B8: set to 2 once LoadResultsDemoArchive has run; nothing reads it */
-    u8 pad13B9[3];                   /* 0x13B9 */
     TextBanner *banners[4];    /* 0x13BC */
     TypewriterText *messageText;     /* 0x13CC */
     Actor *sfxEmitter;               /* 0x13D0: the looping tally sound */
@@ -57,7 +56,6 @@ typedef struct ResultsScreenContext {
     u8 rollColumn;                   /* 0x13E5: how many digit columns have settled */
     u8 bonusDigits[4][6];            /* 0x13E6: each player's score-bonus total as reversed decimal digits, 0xFF-terminated */
     u8 prevBonusDigits[4][6];        /* 0x13FE: the digits the roll starts from */
-    u8 pad1416[2];                   /* 0x1416 */
     ScoreDigit tally[4][6];          /* 0x1418: each player's six rolling digits */
 } ResultsScreenContext;
 

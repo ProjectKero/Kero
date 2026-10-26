@@ -101,7 +101,6 @@ typedef s32 (*FadeDoneFn)(struct AnimationFade *fade);
 typedef struct AnimationFade {
     u8 pad10[2];
     u8 mode;         /* 0x12: 1 fades out, 2 fades in and shows its target on finishing */
-    u8 pad13[1];
     ActorDrawHook prevDraw; /* 0x14: the target's own draw callback before the fade replaced it */
     f32 amount;      /* 0x18: the eased progress */
     f32 remaining;   /* 0x1C: amount, or 1 - amount for mode 2 */
@@ -127,7 +126,6 @@ typedef struct AnimationFrames {
     u8 index;        /* 0x14: the entry that plays next */
     u8 count;        /* 0x15: entries in the sequence, 0 for none */
     u8 armed;        /* 0x16: set when an entry starts, cleared once onFrame has been called */
-    u8 pad17;
     s16 repeatsLeft; /* 0x18: runs of the sequence left after entry 0 comes round again */
     s8 modes[22];    /* 0x1A: each entry's mode, set by AppendAnimationFrame (0 or 3) */
     u16 frames[22];  /* 0x30 */
@@ -148,7 +146,6 @@ typedef struct AnimationKeyframes {
     f32 timer;           /* 0x00 */
     f32 thresholds[6];   /* 0x04: when each key ends, seconds */
     u8 keyCount;         /* 0x1C */
-    u8 pad1D;
     u16 flags;           /* 0x1E: bit 0 pauses, bit 1 loops */
     u8 pad20[2];
     s16 out0;            /* 0x22: the current key's item texture */
@@ -163,7 +160,6 @@ typedef struct AnimationKeyframes {
  * the node at its parent plus an offset, and ends it by callback or timer. */
 typedef struct AnimationFollow {
     u8 status;       /* 0x00: 0 idle, 1 waits for canFinish, 2 and 3 count up to limit */
-    u8 pad01[3];
     f32 elapsed;     /* 0x04 */
     f32 limit;       /* 0x08 */
     void (*onLimit)(Actor *, void *); /* 0x0C: called when the limit is reached */

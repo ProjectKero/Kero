@@ -19,7 +19,6 @@ typedef struct MeshBurstCorner {
  * (0x58 bytes). */
 typedef struct MeshBurstParticle {
     u8 visible;                /* 0x00: set for all 64 when the burst spawns */
-    u8 pad01[3];
     Vec velocity;              /* 0x04 */
     MeshBurstCorner corners[3]; /* 0x10 */
 } MeshBurstParticle;

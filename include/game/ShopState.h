@@ -44,7 +44,6 @@ typedef struct ShopState {
     f32 cursorY;             /* 0x0A0 */
     u8 cursorTab;            /* 0x0A4 */
     u8 shownKind;            /* 0x0A5: the kind of the item being handed over */
-    u8 pad0A6[2];
     f32 spin;                /* 0x0A8: radians, wraps at 2 pi */
     f32 dropY;               /* 0x0AC */
     f32 dropSpeed;           /* 0x0B0 */
@@ -53,7 +52,6 @@ typedef struct ShopState {
     f32 field0BC[10];        /* 0x0BC */
     u8 glowAlpha[4];         /* 0x0E4 */
     u8 fadeAlpha[7];         /* 0x0E8: 255 * fadeLevel */
-    u8 pad0EF;
     f32 glowLevel[4];        /* 0x0F0: 255 * glowLevel is glowAlpha */
     f32 fadeLevel[7];        /* 0x100 */
     u8 pad11C[0x2A8 - 0x11C];
@@ -71,7 +69,6 @@ typedef struct ShopState {
     u8 stock[5];             /* 0x318: the stocked items, 0xFF for an empty slot */
     u8 stockCount;           /* 0x31D */
     u8 itemCounts[20];       /* 0x31E: copied from the save slot */
-    u8 pad332[2];
     CatalogDisplay catalog;  /* 0x334 */
 } ShopState;
 

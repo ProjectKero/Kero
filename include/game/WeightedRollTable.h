@@ -19,7 +19,6 @@ typedef struct WeightedRollTable {
     u16 total;                    /* 0x04: sum of the weights added so far */
     u8 weights[17];               /* 0x06 */
     WeightedRollRange ranges[16]; /* 0x17 */
-    u8 pad37;                     /* 0x37: ranges[16].end */
 } WeightedRollTable;
 
 typedef struct WeightedRollTables {

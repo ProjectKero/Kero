@@ -17,7 +17,6 @@ typedef struct CatalogEntry {
     struct Actor *model;     /* 0x000: the render slot's actor (items only) */
     u8 nameCellCount;        /* 0x004 */
     u8 textCellCount;        /* 0x005 */
-    u8 pad006[2];
     GlyphCell nameCells[32]; /* 0x008 */
     GlyphCell textCells[32]; /* 0x188: the frog's bio or the item's description */
     f32 rotation[3][3];      /* 0x308 */
@@ -39,7 +38,6 @@ typedef struct CatalogDisplay {
     f32 field3D8;            /* 0x3D8 */
     f32 field3DC;            /* 0x3DC */
     u16 fontTexSlot;         /* 0x3E0: the font's texture cache slot */
-    u8 pad3E2[2];
     CatalogEntry frogs[15];  /* 0x3E4 */
     CatalogEntry items[20];  /* 0x342C */
 } CatalogDisplay; /* 0x748C */

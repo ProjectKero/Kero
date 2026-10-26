@@ -44,10 +44,8 @@ typedef struct FlyingWhaleExtraData {
     f32 timesB[20];         /* 0x1D8 */
     f32 time;               /* 0x228: seconds into the current segment */
     u8 colliderCount;       /* 0x22C */
-    u8 pad22D[3];
     struct Actor *colliders[6]; /* 0x230: what the caught player can bump into */
     u8 ringValues[3];       /* 0x248: set per ring by SetFlyingWhaleRing */
-    u8 pad24B;
     f32 soundTimer;         /* 0x24C */
     u8 pad250[4];
     u32 sfx;                /* 0x254: the looping sound while it holds the player */

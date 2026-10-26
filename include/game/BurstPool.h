@@ -17,7 +17,6 @@ typedef struct BurstParticle {
     u8 pad50[0x68 - 0x50];
     f32 random;      /* 0x68 */
     u8 rollRateHi;   /* 0x6C: cleared when filled; the high byte of a ParticleTask particle's rollRate, so probably stops the spin */
-    u8 pad6D[3];
 } BurstParticle;
 
 /* A particle pool an actor's shape can fill with one particle per point
@@ -30,7 +29,6 @@ typedef struct BurstPool {
     s32 (*callback)(struct BurstPool *pool); /* 0x10 */
     u8 pad14[4];
     u16 flags;           /* 0x18: bit 0x20 set once filled */
-    u8 pad1A[2];
     Vec boundsMin;       /* 0x1C: copied from the shape's first vector */
     Vec boundsMax;       /* 0x28: and its second (shape +0x10) */
     s32 emitRate;        /* 0x34: particles per second; cleared once filled */

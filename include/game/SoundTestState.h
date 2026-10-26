@@ -12,10 +12,8 @@ typedef struct SoundTestState {
     s32 horizAccel;    /* 0x10: stick-X accelerating scroll counter (+-0x1F4 threshold) */
     s32 vertAccel;     /* 0x14: stick-Y accelerating scroll counter (+-0x1F4 threshold) */
     u8 tab;            /* 0x18: 0=SFX, 1=VOX, 0xFF=exit requested */
-    u8 pad19;          /* 0x19 */
     u16 sfxIndex;      /* 0x1A: index into the 8-byte-stride SFX name table */
     u16 voxIndex;      /* 0x1C: index into the 77-entry VOX name table, wraps mod 77 */
-    u8 pad1E[2];       /* 0x1E */
     u32 sfxHandle;     /* 0x20: PlaySfx return, closed via StopSfx */
 } SoundTestState;      /* 0x24 */
 

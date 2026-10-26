@@ -17,7 +17,6 @@ typedef struct ChompExtraData {
     u8 state;               /* 0x24: see TickChomp */
     u8 pad25[7];
     u16 flags;              /* 0x2C: bit 1 holding the player, bit 2 the tracker is running */
-    u8 pad2E[2];
     struct Actor *owner;    /* 0x30: the actor itself */
     struct Actor *child;    /* 0x34: the actor that records the phase logs */
     s16 launchYaw;          /* 0x38: degrees the launch direction is turned about the vertical */

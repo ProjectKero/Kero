@@ -12,7 +12,6 @@
 typedef struct BubblePostList {
     u8 toggle;        /* 0x00 */
     u8 count;         /* 0x01 */
-    u8 pad02[2];
     Actor *actors[5]; /* 0x04 */
 } BubblePostList;
 

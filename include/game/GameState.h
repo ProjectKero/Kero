@@ -265,7 +265,6 @@ typedef struct PlayerState {
     s8 pendingItem;          /* 0x80: an item a script grants (> 0); used at the start of the next turn */
     u8 pad81[3];
     u8 controlScheme;        /* 0x84: 0 default (sub stick tilts); 1 the main stick tilts; 2 the triggers confirm/cancel */
-    u8 pad85[3];
     s32 cpuAiScript;         /* 0x88: a CPU player's AI script entry, started each turn; -1 for none */
     s32 cpuAimPoint;         /* 0x8C: the course aim point (StartTableSearch entry) a CPU player's
                               * script picked, -1 for the aim target; -1 at spawn */
@@ -273,7 +272,6 @@ typedef struct PlayerState {
                               * ground, [1] the part of that in pose 0x13 */
     s16 counts[3];           /* 0x98: AddPlayerSlotCounterDelta: [1] one per aim reaction (and Champion
                               * swing hit), [2] one per fall off the course (the hazard sound) */
-    u8 pad9E[2];
 } PlayerState; /* 0xA0 */
 
 /* The level session (state 2, 0x86B0 bytes, Z_Malloc'd by InitLevelState):
@@ -371,7 +369,6 @@ typedef struct LevelData {
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */
     u8 playMode;                /* 0x85F1: g_levelTransitionParams.exitReason when the level starts; 1 = Champion */
     u8 field85F2;               /* 0x85F2: IncrementStickyErrorCounter counts to 3 here, then sets flag 0x20 */
-    u8 pad85F3;
     struct TextBanner *banner; /* 0x85F4 */
     void **introCurveTable;     /* 0x85F8: the course intro fly-over curves, by start and aim zone */
     s32 *field85FC;             /* 0x85FC: a curve key table: a word count, then 11 words per key */

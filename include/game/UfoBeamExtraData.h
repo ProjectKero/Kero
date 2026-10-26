@@ -14,7 +14,6 @@ typedef struct UfoBeamExtraData {
     f32 spinB;      /* 0x20: radians, turns at 45 degrees a second */
     u8 state;       /* 0x24: 0 fades in, 1 holds, 2 fades out, 3 is over */
     u8 drawCount;   /* 0x25: draws so far this tick (DrawDoubleSpinShape); ApplyUfoBeamColor uses colorA for the first two */
-    u8 pad26[2];
     struct UfoExtraData *owner; /* 0x28: the UFO; the beam sits on its dome */
     union {
         s32 colorWords[3]; /* 0x2C: InitUfo seeds all three from the cone's texture slot */

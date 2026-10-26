@@ -27,7 +27,6 @@ typedef struct SoundBankState {
     u8 bgmVolume;              /* +0x008 - see FadeBgmMasterVolume's own comment */
     u8 seVolume;               /* +0x009 - see FadeSeMasterVolume's own comment */
     u8 flagA;                  /* +0x00A */
-    u8 pad00B[1];
     SND_HOOKS hooks;           /* +0x00C - MusyX's allocator */
     SND_LISTENER listener;     /* +0x014 */
     void *listenerOwner;       /* +0x0A4 - whose view `listener` follows; NULL while not added to MusyX */

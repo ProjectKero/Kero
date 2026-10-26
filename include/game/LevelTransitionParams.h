@@ -40,7 +40,6 @@ typedef struct {
                       * same resets. */
     u8 fieldA; /* +0xA - written by ExitVsArenaState (from
                 * `holeInfo[0x74]`); no known reader. */
-    u8 pad0B;  /* +0xB - unused. */
     u32 score; /* +0xC - the multi-purpose score/time field: ExitLevelState
                * copies PlayerState.score here when the level ends;
                * ScorecardStateInit both reads it (Stroke Play: ranks the
@@ -75,7 +74,6 @@ typedef struct {
     u16 shortC; /* +0x20 - copied from PlayerState counts[2] when the level
                * ends; also written (truncated from an s32) by
                * OpSelectLevelTransitionCandidates. No known reader. */
-    u8 pad22[2]; /* +0x22..+0x23 - unused. */
 } LevelTransitionPlayerRecord; /* 0x24 bytes */
 
 /**

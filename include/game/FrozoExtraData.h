@@ -13,7 +13,6 @@ typedef struct FrozoExtraData {
     struct Actor *target;   /* 0x1C: the frog it has grabbed, NULL once it is thrown */
     f32 timer;              /* 0x20: seconds in the current state */
     u8 state;               /* 0x24: TickFrozo's state, 0-5 */
-    u8 pad25;
     u16 swingEvents;        /* 0x26: bits 1/2/4 set once the swing's events at animTime
                              * 1000/2000/3000 have fired */
     struct Actor *bonusBubbles[10]; /* 0x28: hit when the swing lands (AddFrozoBonusBubble) */

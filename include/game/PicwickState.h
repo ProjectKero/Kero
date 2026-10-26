@@ -83,7 +83,6 @@ typedef struct PicwickScreen {
     u8 stockCount;                 /* 0x7E6: stocked items in use */
     u8 partyCount;                 /* 0x7E7 */
     s8 stockMarkers[5];            /* 0x7E8 */
-    u8 pad7ED[3];
     f32 flashTime;                 /* 0x7F0 */
 } PicwickScreen;
 

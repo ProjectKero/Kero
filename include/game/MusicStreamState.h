@@ -55,7 +55,6 @@ typedef struct MusicStreamState {
     u8 rateSelect;       /* +0x02 - unshifted bit 1, only ever tested != 0 */
     u8 requestFlag;      /* +0x03 */
     u8 cancelFlag;       /* +0x04 */
-    u8 pad5[3];          /* +0x05 */
     void *filename;      /* +0x08 */
     u16 pendingRetry;    /* +0x0C */
     u16 current;         /* +0x0E - Q8 volume ramp */

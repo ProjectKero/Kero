@@ -34,7 +34,6 @@ typedef struct ExplosionExtraData {
     u8 pad30[4];
     f32 v[6];              /* 0x34: [0] and [1] the scale before and after the first state, [2] to [4] the three states' lengths */
     s16 unused4C;          /* 0x4C: copied from the template once; never read */
-    u8 pad4E[2];
     s32 words[4];          /* 0x50: packed colours; [1] to [3] are faded between by the states */
     Mtx44 mtx;             /* 0x60: the texture scroll matrix (channel 6), identity but for the scroll in m[2][1] */
     s32 texture;           /* 0xA0: texture id of the actor's shape */

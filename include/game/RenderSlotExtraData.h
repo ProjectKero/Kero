@@ -54,7 +54,6 @@ typedef struct RenderSlotExtraData {
                          * in; past 4 the shot is lost (LEVEL_FLAG_SHOT_LOST). Cleared at rest
                          * (pose 1) and when a spiderweb catches the frog. */
     };
-    u8 pad7F[1];
     f32 modelScale;  /* 0x80: the spawning model table row's scale */
     f32 verticalOffset; /* 0x84: a scripted sway (UpdateAnimationNode kind 4) sets it */
     Vec prevRootPos; /* 0x88: rootPos when the animation last changed */
@@ -82,7 +81,6 @@ typedef struct RenderSlotExtraData {
     Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
     struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartWalkerSweep, StartJumpToFly) */
     u16 markerSfx;   /* 0x114: the sound played when the animation reaches markerTime, 0xFFFF once it has */
-    u8 pad116[0x118 - 0x116];
     struct PlayerKindPreset *preset; /* 0x118: the player's kind preset, set when its turn starts */
     f32 stateTime;   /* 0x11C: seconds in the current movement state (cleared on a rail grab) */
     struct Actor *sfxEmitter; /* 0x120: the looping sound a conveyor-belt ride plays, or NULL */

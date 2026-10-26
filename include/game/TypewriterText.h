@@ -35,7 +35,6 @@ typedef struct TypewriterText {
     u8 cellWidth;              /* 0x24 - the font's measureCellWidth */
     u8 cellHeight;             /* 0x25 - the font's measureCellHeight; quad height */
     u8 charSpacing;            /* 0x26 - probably the spacing between characters: defaults to cellWidth, callers set 0x12 or 0xA; nothing reads it */
-    u8 pad27;                  /* 0x27 */
     f32 timer;                 /* 0x28 */
     u16 textIndex;             /* 0x2C */
     u16 glyphCount;            /* 0x2E */

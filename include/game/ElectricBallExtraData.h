@@ -19,7 +19,6 @@ typedef struct ElectricBallExtraData {
     f32 timer;             /* 0x28 */
     u16 unused2C;          /* 0x2C: write-only: cleared by InitElectricBall, nothing reads it */
     u8 state;              /* 0x2E: 1 while running */
-    u8 pad2F;
     Vec direction;         /* 0x30: what the scale is applied along */
     f32 wobble;            /* 0x3C: the running time wrapped to 4 seconds, times 32; nothing
                             * here reads it */

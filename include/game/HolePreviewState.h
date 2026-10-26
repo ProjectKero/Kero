@@ -24,7 +24,6 @@ typedef struct HolePreviewState {
     u8 xHeld;            /* 0x23: 1 while PAD_BUTTON_X is held on pad 0 this tick - gates whether UpdateHolePreviewState draws the aerial map overlay at all */
     u8 pendingAction;    /* 0x24: 0 = normal per-frame draw; nonzero = a one-shot deferred action UpdateHolePreviewLogic queued (world-not-yet-cleared/tutorial-gate cases) - makes UpdateHolePreviewState take its alternate (AdvanceHolePreviewPendingAction per-catch-up-tick) branch next call instead of the normal map draw */
     u8 promptPhase;      /* 0x25: AdvanceHolePreviewPendingAction's own 4-phase sub-state counter (0=arm, 1=alloc+create message text window, 2=wait for close then dispatch the followup, 3+=done) - see that function's own header comment */
-    u8 pad26[0x28 - 0x26]; /* 0x26-0x27: unknown */
     Movie *movie;        /* 0x28: the prompt video, if any; drawn by UpdateHolePreviewState */
     TextWindowState *textWindow; /* 0x2C: the prompt video's subtitles, drawn by UpdateHolePreviewState */
     OverlayFade fadeA;   /* 0x30: mode 0's panel */

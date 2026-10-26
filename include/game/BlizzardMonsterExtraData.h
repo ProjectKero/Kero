@@ -39,7 +39,6 @@ typedef struct BlizzardMonsterBody {
     u8 prevPose;            /* 0x06: the one before */
     u8 launchCount;         /* 0x07: rows of `launch` in use */
     u8 holdingPlayer;       /* 0x08: set at the grab, cleared at the fling; while set the player's pose is held at 8 */
-    u8 pad09[3];
     BlizzardMonsterLaunch launch[4]; /* 0x0C */
     u8 pad4C[8];
     f32 launchDirX;         /* 0x54: the direction the swirl starts from (x); it ends a whole number of turns later, so the fling leaves along its tangent */
@@ -65,7 +64,6 @@ typedef struct BlizzardMonsterBody {
     f32 wigglePhase;        /* 0xC8: swirl turns fed to the stick-wiggle stage; once the player escapes, the fling waits for a whole turn */
     f32 restTimer;          /* 0xCC: seconds state 4 rests */
     u16 shapes[19];         /* 0xD0: shape index of each of the 19 poses the script names */
-    u8 padF6[2];
     s32 eventIndex;         /* 0xF8: the script event its states start */
 } BlizzardMonsterBody;
 

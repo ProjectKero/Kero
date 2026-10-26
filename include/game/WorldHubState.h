@@ -105,7 +105,6 @@ typedef struct WorldHubState {
     f32 worldTransitionBlend; /* 0xA0: 0..1-ish progress accumulator (advances by elapsed deltaTime while targetWorldIndex != currentWorldIndex) driving the Hermite-eased Y-axis rotation blend between the old and new world's carousel angle */
     s8 targetWorldIndex;  /* 0xA4: world slot the pad is currently steering toward (wraps 0..4 - 5 visible carousel slots) */
     s8 currentWorldIndex; /* 0xA5: world slot actually displayed/committed; snapped to targetWorldIndex once worldTransitionBlend crosses its threshold */
-    u8 pad_a6[0xA8 - 0xA6]; /* 0xA6: unconfirmed */
     WorldHubWorld worldSlots[5]; /* 0xA8: one per carousel planet, render slots 5-9 */
     u8 pad148[0x14C - 0x148]; /* 0x148: unconfirmed */
     s8 cursorCourseIndex; /* 0x14C: which course within worldSlots[currentWorldIndex] the pad cursor currently highlights */

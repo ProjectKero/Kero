@@ -18,7 +18,6 @@ typedef struct LaunchPadExtraData {
     u16 flags;              /* 0x62: bits 0-2 the events already run in state 2, bit 3 the aim is done */
     s8 partCount;           /* 0x64 */
     u8 state;               /* 0x65: 0 waiting, 1 closing, 2 firing sequence, 3 fire, 4 aim and launch, 5 let go, 6 wait, 7 reset */
-    u8 pad66[2];
     f32 timer;              /* 0x68: seconds in the current state */
     f32 radius;             /* 0x6C: how close the player must be to be taken */
     Vec aim;                /* 0x70: the direction it fires along */
@@ -27,7 +26,6 @@ typedef struct LaunchPadExtraData {
     s16 yaw;                /* 0x84: degrees */
     s16 pitch;              /* 0x86: degrees */
     u8 partIndex;           /* 0x88: the part the closing sequence has reached */
-    u8 pad89[3];
     KeroFiber *event; /* 0x8C: the event started on taking hold */
 } LaunchPadExtraData;
 

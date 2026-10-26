@@ -20,12 +20,10 @@ typedef struct ThrowResultScreen {
     u8 field00C;               /* 0x00C */
     u8 field00D;               /* 0x00D */
     u8 promptCellCounts[7];    /* 0x00E */
-    u8 pad015[3];
     GlyphCell prompts[7][16];  /* 0x018: the five item and two frog action prompts */
     ApproachValue slots[9][5]; /* 0x558 */
     ApproachValue pairs[8][2]; /* 0x828 */
     u8 fadeAlpha[3];           /* 0x928: 255 * fades[i].current */
-    u8 pad92B;
     ApproachValue fades[3];    /* 0x92C */
 } ThrowResultScreen; /* 0x95C */
 

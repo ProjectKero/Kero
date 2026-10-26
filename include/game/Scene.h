@@ -45,7 +45,6 @@ typedef struct SceneViewFocus {
     Vec dir;     /* +0x00: eye -> focus node's box centre */
     u8 pad0C[4];
     Vec eye;     /* +0x10: the eye position `dir` was taken from */
-    u8 pad1C[4];
     Plane plane; /* +0x20: faces the eye just past the box centre */
 } SceneViewFocus;
 
@@ -69,13 +68,11 @@ typedef struct SceneView {
     f32 farZ;                /* +0x16C */
     u32 zMin;                /* +0x170: depth range, 0 to 0xFFFFFF */
     u32 zMax;                /* +0x174 */
-    u8 pad178[0x180 - 0x178];
     Plane cameraPlanes[6];   /* +0x180: the view frustum in camera space
                               * (left, top, right, bottom, near, far) */
     s32 focusActive;         /* +0x1E0: set once `focus` is filled */
     u32 drawFlags;              /* +0x1E4: bit 0 set: translucent primitives of
                               * render slots draw straight away, unsorted */
-    u8 pad1E8[0x1F0 - 0x1E8];
     SceneViewFocus focus;    /* +0x1F0 */
     u8 pad220[0x270 - 0x220];
     Mtx44 projMtx;           /* +0x270 */
@@ -162,7 +159,6 @@ typedef struct SceneView {
         };
     };
     };
-    u8 pad398[0x3A0 - 0x398];
 } SceneView;
 
 /* A camera mode's per-frame update (by SceneView::status). */

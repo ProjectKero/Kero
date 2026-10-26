@@ -74,7 +74,6 @@ typedef struct FrontEndState {
     /* 0x2C-0x53: the options menu's animation state */
     u8 blinkPhase;        /* 0x2C - 0-2, advances every time blinkTimer wraps */
     u8 blinkTimer;        /* 0x2D - countdown: 20 when first armed, 15 after every wrap */
-    u8 pad2E[2];
     f32 stereoMonoScale[2]; /* 0x30 - highlight scale of each Stereo/Mono button */
     u8 pad38[4];
     f32 rumbleScale[2]; /* 0x3C - highlight scale of row 3's two buttons */

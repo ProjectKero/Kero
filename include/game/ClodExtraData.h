@@ -24,7 +24,6 @@ typedef struct ClodExtraData {
     Vec home;               /* 0x40: where the trigger rests: row 3 of basis */
     struct Actor *trigger;  /* 0x4C: its event runs at the state changes */
     KeroFiber *event; /* 0x50: the last event it started */
-    u8 pad54[0x60 - 0x54];
     AlignedMtx44 basis;     /* 0x60: the trigger orientation, across the line from endB to endA */
     s32 unusedA0;           /* 0xA0: zeroed when built, never read */
     s32 linkedActor;        /* 0xA4: SetClodLinkedActor; never read, probably an actor handle */

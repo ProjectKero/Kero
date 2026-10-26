@@ -17,7 +17,6 @@ typedef struct RenderSlotKeyNode {
     struct RenderSlotKeyNode *next; /* 0x00 */
     u8 type;                        /* 0x04 */
     u8 bucketIndex;                 /* 0x05 */
-    u16 pad06;
     void *data;                     /* 0x08 - heap-owned */
     const char *key;                /* 0x0C */
     union {

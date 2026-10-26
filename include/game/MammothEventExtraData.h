@@ -15,7 +15,6 @@ typedef struct MammothEventExtraData {
     u8 touched;            /* 0x1E: set by MarkMammothEventTouched, cleared every tick */
     u8 sfxPlayed;          /* 0x1F: set once state 4's sound has played */
     u8 holdPlayer;         /* 0x20: while set, the player's pose is held at 8 */
-    u8 pad21[3];
     f32 countdown;         /* 0x24: state 7's countdown, seconds */
     struct Actor *source;  /* 0x28: the actor it copies */
     struct Actor *nearActor; /* 0x2C: SpawnMammothEvent's `b`; the player must come within 6 units of it */

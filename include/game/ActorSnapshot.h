@@ -11,7 +11,6 @@
 typedef struct ActorSnapshot {
     u8 pose;         /* +0x00: RenderSlotExtraData::pose */
     u8 animIndex;    /* +0x01 */
-    u8 pad02[2];
     Vec pos;         /* +0x04 */
     Quaternion rot;  /* +0x10: the actor's basis */
     Vec rootPos;     /* +0x20 */

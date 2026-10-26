@@ -31,7 +31,6 @@ typedef struct TextBanner {
     u16 capacity;     /* 0x18: always 25 */
     u16 count;        /* 0x1A */
     u16 anim;         /* 0x1C: TextBannerAnim */
-    u8 pad1E[2];
     CurveChannel *glyphs[25]; /* 0x20 */
     u8 pad84[4];
 } TextBanner; /* size 0x88 */

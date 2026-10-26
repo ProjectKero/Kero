@@ -8,7 +8,6 @@ typedef struct DvdDriveStatusThreadState {
     s32 command;
     u32 lastStatus;
     s32 busy;
-    u8 pad0xC[4];
     OSThread osThread;
     u8 stack[0x4000];
 } DvdDriveStatusThreadState;

@@ -8,7 +8,6 @@
 typedef struct FadeSequenceEntry {
     s8 column;       /* 0x00: its place in the row, counted from the left */
     u8 glyph;        /* 0x01: the digit, or 10 for a plus and 11 for a minus */
-    u8 pad02[2];
     f32 x0;          /* 0x04 */
     f32 y0;          /* 0x08 */
     f32 x1;          /* 0x0C */

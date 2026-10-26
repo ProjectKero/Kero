@@ -13,7 +13,6 @@ typedef struct SmushyState {
     u8 phase;               /* 0x00: 0 waiting, 1 to 4 the grab sequence, 5 the throw, 6 the release, 7 and 9 waiting, 8 away */
     u8 busy;                /* 0x01: nonzero freezes the machine */
     u8 grabbed;             /* 0x02: nonzero holds the player in pose 8 */
-    u8 pad03;
     f32 timer;              /* 0x04: seconds left in the phase */
     u8 pad08[4];
     Actor *log;             /* 0x0C: the actor the sequence is logged on */

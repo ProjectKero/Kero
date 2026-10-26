@@ -75,7 +75,6 @@ static inline void SetWidgetTextOrigin(WidgetRecord *widget, s32 x, s32 y) {
 typedef struct WidgetRecordManager {
     u8 count;                /* 0x00 */
     u8 activeMask;           /* 0x01 - bit i set while records[i] is in use */
-    u8 pad02[2];             /* 0x02 */
     TextureCacheEntry *resourceSlot; /* 0x04 - resource slot 0, the widget box texture */
     u8 pad08[8];             /* 0x08 */
     WidgetRecord records[1]; /* 0x10 - really `count` records */

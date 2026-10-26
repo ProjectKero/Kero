@@ -33,7 +33,6 @@ typedef struct WavePool {
     u8 pad58[0xA4 - 0x58];
     GXColor color;         /* 0xA4 */
     GXColor colorB;        /* 0xA8 */
-    u8 padAC[4];
     AlignedVec4 hsv;            /* 0xB0 */
     u8 padC0[0x110 - 0xC0];
     NoiseParticle particles[1]; /* 0x110 */

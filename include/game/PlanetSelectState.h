@@ -45,7 +45,6 @@ typedef struct PlanetSelectState {
     f32 transitionBlend; /* 0xA0: PlanetSelectPickPhase's own cursor-move easing scalar - 0.0 when idle (selectedIndex == targetIndex), eases by +=/-= dt toward +-1.0 while a move is in progress, snaps back to 0.0 and commits the move (selectedIndex = targetIndex) the tick it reaches/passes +-1.0. */
     s8 targetIndex; /* 0xA4: the index the cursor is easing toward via transitionBlend; equals selectedIndex whenever idle. */
     s8 selectedIndex; /* 0xA5: the committed selection index, 0-4 (wraps both directions over exactly 5 entries - see PlanetSelectPickPhase's own comment). Also used directly as this pick's "course group" (group*4+8..+11) once a pick is made - the same 5-group course layout ResultsStateExit uses when handing out rewards. */
-    u8 pad_A6[0xA8 - 0xA6]; /* 0xA6: unconfirmed */
     PlanetSelectSlot slots[5]; /* 0xA8..0x148: per-index highlight-crossfade records, see PlanetSelectSlot. */
     u8 pad148[0x154 - 0x148]; /* 0x148: unconfirmed gap before helpRequested */
     s32 helpRequested; /* 0x154: set while X is held in the pick phase; nonzero -> ensure helpOverlayHandle is allocated; zero -> ensure it's freed. Reset to 0 on a phase change */

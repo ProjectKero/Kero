@@ -51,7 +51,6 @@ typedef struct MotionTrailBufferEntry {
     u32 color;         /* +0x00 rel - packed RGBA, alpha forced 0xFF */
     f32 time;          /* +0x04 rel */
     u16 prevCounter;   /* +0x08 rel - the OTHER slot's raw pre-increment ringCounter */
-    u8 pad2[2];        /* +0x0A rel - unconfirmed */
 } MotionTrailBufferEntry; /* 0xC bytes */
 
 typedef struct MotionTrailBuffer {

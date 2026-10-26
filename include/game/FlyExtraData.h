@@ -17,7 +17,6 @@ typedef struct FlyExtraData {
     u8 settled;       /* 0x23: set once the frog jumps for it; stops the hovering */
     u16 frame;        /* 0x24: the wing-beat frame from g_flyFrameCycle */
     u8 state;         /* 0x26: 0 hovering, 1 holding the frog, 2 eaten (fading), 4 done */
-    u8 pad27;
     f32 clock;        /* 0x28: seconds, starts at a random 0-3; drives the hover and wing beat */
     f32 holdTimer;    /* 0x2C: seconds the frog has been held */
     Vec home;         /* 0x30: where it hovers */

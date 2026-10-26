@@ -14,7 +14,6 @@ typedef struct SnakeState {
     u8 field03;       /* 0x03: set by the player's approach, cleared every tick */
     u8 counter;       /* 0x04 */
     u8 field05;       /* 0x05: the player is held, to be launched */
-    u8 pad06[2];
     Actor *target;    /* 0x08: the actor the sub-states act on */
     Actor *sfxEmitter; /* 0x0C */
     s32 eventIndex;   /* 0x10: the event the sub-states start */

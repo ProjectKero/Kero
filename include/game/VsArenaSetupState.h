@@ -111,7 +111,6 @@ typedef struct VsArenaSetupState {
                             * `!= 3` decay guard), 4 (just cycled this slot's controller/COM
                             * assignment - a brief flash that decays back to 3). A small
                             * per-slot animation state machine, not a boolean. */
-    u8 pad96[0x98 - 0x96];
     f32 rulesetIdleTimer; /* 0x98: seconds until rulesetIdleAnim changes */
     f32 playerCountIdleTimer; /* 0x9C: seconds until playerCountIdleAnim changes */
     f32 slotAnimTimer[4]; /* 0xA0: per-slot seconds until slotAnim changes */

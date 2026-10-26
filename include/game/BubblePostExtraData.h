@@ -13,7 +13,6 @@ typedef struct BubblePostExtraData {
     AnimBlendState anim;
     struct Actor *mover;   /* 0x1C: the mover that hit it, until state 2 ends */
     u8 state;              /* 0x20: 0 idle, 1 hit, 2 counting, 3 reset */
-    u8 pad21[3];
     f32 timer;             /* 0x24: seconds in state 2 */
 } BubblePostExtraData;
 

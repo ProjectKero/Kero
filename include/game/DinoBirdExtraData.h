@@ -30,7 +30,6 @@ typedef struct DinoBirdExtraData {
     u8 partCount;           /* 0x26: how many of `parts` there are */
     u8 pad27;
     u8 lastSegmentChoices[3]; /* 0x28: one of them becomes lastSegment */
-    u8 pad2B;
     CarrierSpline splineA;  /* 0x2C */
     CarrierSpline splineB;  /* 0xEC */
     f32 time;               /* 0x1AC: seconds along the spline */

@@ -11,11 +11,11 @@ typedef struct DrawItemRecord {
     u8 type;   /* +0x0 - the stage's color preset (0 = the default texture-times-color stage); 0x16 instead makes it an indirect-texture item, see indMtx00 */
     u8 colorRemapTex;   /* +0x1 - SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, when type != 0 */
     u8 colorRemapPrev;  /* +0x2 - SLOT_OPTION_REMAP_COLOR_CPREV_APREV, when type != 0 */
-    u8 pad03;
+    u8 unused03;        /* +0x3 - 1 in g_fontBindingDesc; never read */
     u8 alphaPreset;     /* +0x4 - the stage's alpha preset, 0 for the default */
     u8 alphaRemapTex;   /* +0x5 - SLOT_OPTION_REMAP_ALPHA_TEXA, when alphaPreset != 0 */
     u8 alphaRemapPrev;  /* +0x6 - SLOT_OPTION_REMAP_ALPHA_APREV, when alphaPreset != 0 */
-    u8 pad07;
+    u8 unused07;        /* +0x7 - 1 in g_fontBindingDesc; never read */
     s16 texIndex;  /* +0x8 - the texture's g_renderState.texObjCache index; negative for an untextured stage */
     u8 padA;
     u8 texGenMode; /* +0xB - hi-nibble dispatch (0x20 no-op / 0 static / 0x10,0x30 reflection), see BindDrawItemTexture */
@@ -26,7 +26,6 @@ typedef struct DrawItemRecord {
     u8 minFilt;    /* +0x10 */
     u8 unused11;   /* +0x11 - 1 by default, 0 for the sky dome; never read (probably the LOD bias clamp) */
     u8 maxAniso;   /* +0x12 - GXInitTexObjLOD's maxAniso */
-    u8 pad13;
     f32 lodBias;   /* +0x14 - GXInitTexObjLOD's lodBias */
     f32 indMtx00;  /* +0x18 - an indirect-texture item's 2x2 offset matrix (type 0x16): [0][0] */
     f32 indMtx10;  /* +0x1C - [1][0] */

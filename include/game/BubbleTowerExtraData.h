@@ -30,7 +30,6 @@ typedef struct BubbleTowerExtraData {
     Vec heldPos;        /* 0xCC: the held actor's position, which the spinning states turn into the actor */
     u16 flags;          /* 0xD8: bit 2 skips the catch event and sound */
     u8 state;           /* 0xDA: TickBubbleTower's state, 0-8 */
-    u8 padDB;
     Actor *emitter;     /* 0xDC: the sound emitter that follows the centre */
 } BubbleTowerExtraData;
 
@@ -39,7 +38,6 @@ typedef struct BubbleTowerExtraData {
 typedef struct BubbleTowerPartExtraData {
     AnimBlendState anim;
     s16 part;                   /* 0x1C: ring index 0-5, -1 for the hub, -2 for the top */
-    u8 pad1E[2];
     BubbleTowerExtraData *ring; /* 0x20 */
     Actor *center;              /* 0x24 */
 } BubbleTowerPartExtraData;
