@@ -86,6 +86,21 @@ def animation_kinds():
     return {int(v): n[len('ANIMATION_KIND_'):] for n, v in re.findall(r'(ANIMATION_KIND_\w+)\s*=\s*(\d+)', body)}
 
 
+def describe(typ, sub, shape, types, codes):
+    """What an actor is, by type or actor code and shape (never by slot number)."""
+    if typ in (3, 12) and sub != 0xFF and codes.get(sub):
+        return '%s (shape %d)' % (codes[sub], shape)
+    return '%s (shape %d)' % (types.get(typ, str(typ)), shape)
+
+
+def driven_by(attrs, types, codes):
+    """The 'driven by' line of a row: the kinds on the shape itself and the kinds on what it sits under."""
+    parts = list(attrs.get('drivers', []))
+    for kind, typ, sub, shape in attrs.get('inherited', []):
+        parts.append('%s of its parent %s' % (kind, describe(typ, sub, shape, types, codes)))
+    return '<br>driven by animation nodes: ' + ', '.join(sorted(set(parts))) if parts else ''
+
+
 def parse_log(path):
     snaps = {}  # retrace -> {slot: attrs}
     courses = []  # (retrace, course index)
@@ -125,7 +140,7 @@ def parse_log(path):
             up, hops = attrs.get('parent', 0), 0
             while up and up in snap and hops < 8:
                 for d in snap[up].get('drivers', []):
-                    attrs.setdefault('inherited', []).append('%s via slot %d' % (d, up))
+                    attrs.setdefault('inherited', []).append((d, snap[up]['type'], snap[up]['sub'], snap[up]['shape']))
                 up, hops = snap[up].get('parent', 0), hops + 1
     return snaps, courses
 
@@ -314,7 +329,7 @@ def main():
                      '<b>%s</b>, shape %d<br>%s<br><span class="n">slot %d, %d px, event %d, '
                      '%d slot(s) of this kind; frame %d</span></td></tr>' % (
                          r['stem'], r['stem'], who, r['shape'],
-                         html.escape(r['note']) + ('<br>driven by animation nodes: ' + ', '.join(sorted(set(r['rec']['attrs'].get('drivers', []) + r['rec']['attrs'].get('inherited', [])))) if r['rec']['attrs'].get('drivers') or r['rec']['attrs'].get('inherited') else ''),
+                         html.escape(r['note']) + driven_by(r['rec']['attrs'], types, codes),
                          r['rec']['slot'], r['rec']['count'], r['rec']['attrs']['event'],
                          r['rec']['n_slots'], r['rec']['frame']))
         fh.write('</table>')
