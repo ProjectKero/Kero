@@ -247,7 +247,7 @@ static inline void AimLaunchPadHeld(LaunchPadExtraData *ctx, f32 *scale, PlainMt
 /**
  * @note Address: 0x8008E380
  * @note Size: 0x388
- * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The launch pad firing step (state 4). The time counts on. Once the aim is
  * done (flag 8) it waits 0.3f seconds and runs event 6. Until then
