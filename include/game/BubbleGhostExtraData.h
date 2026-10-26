@@ -37,15 +37,4 @@ typedef struct BubbleGhostExtraData {
     struct Actor *sfx;      /* 0x78: the looping sound emitter while it spins, or NULL */
 } BubbleGhostExtraData;
 
-/* The extra data of the bonus bubble InitBubbleGhost gives a ghost. Only the fields it
- * sets are named. */
-typedef struct BubbleGhostBubbleExtraData {
-    u8 pad00[0x1F];
-    u8 mode : 7;          /* 0x1F, upper seven bits */
-    u8 multiplier : 1;    /* 0x1F bit 0: BonusBubbleExtraData.multiplier */
-    u8 pad20[0x3C - 0x20];
-    void *effectData;     /* 0x3C: the second effect's data (+0x1C) */
-    struct Actor *owner;  /* 0x40 */
-} BubbleGhostBubbleExtraData;
-
 #endif

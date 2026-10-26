@@ -4,6 +4,8 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
+struct Actor;
+
 /* Actor.extraData of a bonus bubble (codes 0x1F, 0x25 and 0x42; InitBonusBubble):
  * a soap bubble worth points that wobbles round the position and scale it
  * started with and pops when the frog hits it. Only the fields the code
@@ -21,7 +23,8 @@ typedef struct BonusBubbleExtraData {
     Vec base;             /* 0x20: the position it started at */
     f32 timer;            /* 0x2C */
     Vec scaleBase;        /* 0x30: the scale it started with */
-    u8 pad3C[8];
+    f32 *ghostFade;       /* 0x3C: a bubble ghost's bubble (InitBubbleGhost): the remaining amount of its fade */
+    struct Actor *ghost;  /* 0x40: and the ghost it belongs to */
     f32 flickerTime;      /* 0x44: seconds the flicker has run */
     f32 flickerAngle;     /* 0x48: a random angle picked in each even half */
 } BonusBubbleExtraData;

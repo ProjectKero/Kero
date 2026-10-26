@@ -4,6 +4,7 @@
 
 #include "game/Actor.h"
 #include "game/BubbleGhostExtraData.h"
+#include "game/BonusBubbleExtraData.h"
 #include "game/AnimationNodeState.h"
 #include "game/KeroVM.h"
 #include "game/ActorExtraDataGroup.h"
@@ -65,7 +66,7 @@ s16 kBubbleGhostPointTable[2][4] = {
 Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     BubbleGhostExtraData *extra;
     AnimationNodeState *linkedExtra;
-    BubbleGhostBubbleExtraData *bubbleExtra;
+    BonusBubbleExtraData *bubbleExtra;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_GHOST);
     extra = (BubbleGhostExtraData *) actor->extraData;
@@ -92,10 +93,10 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     StopFadeAndDisable(extra->effectB);
     ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
     ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
-    bubbleExtra = (BubbleGhostBubbleExtraData *) bubble->extraData;
+    bubbleExtra = (BonusBubbleExtraData *) bubble->extraData;
     bubbleExtra->mode = 2;
-    bubbleExtra->effectData = &((AnimationNodeState *) extra->effectB->extraData)->u.fade.remaining;
-    bubbleExtra->owner = actor;
+    bubbleExtra->ghostFade = &((AnimationNodeState *) extra->effectB->extraData)->u.fade.remaining;
+    bubbleExtra->ghost = actor;
     extra->cooldown = (MTRandomSmall() % 5);
     extra->bubble->flags |= 0x40;
     actor->flags |= ACTOR_FLAG_HIDDEN;
@@ -372,7 +373,7 @@ s32 OnBubbleGhostBubbleEffectFaded(AnimationFade *fade) {
     Actor *other;
 
     fade->target->flags &= ~4;
-    other = ((BubbleGhostBubbleExtraData *) fade->target->extraData)->owner;
+    other = ((BonusBubbleExtraData *) fade->target->extraData)->ghost;
     ((BubbleGhostExtraData *) other->extraData)->flags |= 4;
     return 0;
 }
