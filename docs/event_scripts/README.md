@@ -9,7 +9,7 @@ jump and call targets, and opcodes of 0x100 and up are named from `include/game/
 before it; the handler reads them as `stack[-N]` (see `include/game/KeroVM.h`).
 
 Actors are named in scripts by their pool-node render slot (`OpPushImmediate16 60`, then
-`KERO_NATIVE_INIT_ACTOR_COLLISION_SHAPE_AND_LEVEL_EXIT_CALLBACK` makes slot 60 a code 0x02 teleporter).
+`KERO_NATIVE_INIT_SPIDERWEB_TRAMPOLINE` makes slot 60 a code 0x02 teleporter).
 `tools/actor_shapes.py` pairs pool nodes with their shapes.
 
 `docs/event_scripts_c/` has the same scripts decompiled to C-like code

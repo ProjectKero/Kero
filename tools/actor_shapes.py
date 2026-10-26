@@ -20,7 +20,7 @@ import kerovm_sim as vm  # noqa: E402
 
 # Opcodes that are not named INIT_ACTOR_CODE<hex> but still set an actor's code.
 EXTRA_OPS = {
-    'KERO_NATIVE_INIT_ACTOR_COLLISION_SHAPE_AND_LEVEL_EXIT_CALLBACK': 0x02,
+    'KERO_NATIVE_INIT_SPIDERWEB_TRAMPOLINE': 0x02,
 }
 
 

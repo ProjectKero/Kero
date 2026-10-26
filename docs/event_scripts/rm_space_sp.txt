@@ -4,4 +4,4 @@ entry_0:
   00001  0x002a  OpNop
   00002  0x001f  OpEnterFrame 1
   00004  0x0020  OpRestoreFrame
-  00005  0x0018  OpJumpOrTerminate
+  00005  0x0018  OpReturn
