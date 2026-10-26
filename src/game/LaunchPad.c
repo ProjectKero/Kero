@@ -217,6 +217,33 @@ static inline void StartLaunchPadStep(Actor *actor, s32 event, LaunchPadExtraDat
     ctx->state = next;
 }
 
+/* Eases the aim in over the last stretch of the range: scales the pitch by how far along it is and
+ * builds the pitch and yaw matrices. */
+static inline void EaseLaunchPadAim(f32 left, f32 *scale, LaunchPadExtraData *ctx, PlainMtx44 *pitch, PlainMtx44 *yaw) {
+    f32 frac = left / g_launchPadAimEaseRange;
+    s32 yawDeg;
+
+    if (frac < 0.0f) {
+        frac = 0.0f;
+    }
+    (*scale) = (*scale) * (frac / 2.0f) + 0.5f * (*scale);
+    yawDeg = ctx->yaw;
+    RotXToMtx44(pitch->m, 3.1415927f * (s32) (-ctx->pitch * frac) / 180.0f);
+    RotYToMtx44(yaw->m, 3.1415927f * yawDeg / 180.0f);
+}
+
+/* Inside the ease range, turns the held actor's basis onto the eased aim direction. */
+static inline void AimLaunchPadHeld(LaunchPadExtraData *ctx, f32 *scale, PlainMtx44 *pitch, PlainMtx44 *yaw, PlainMtx44 *turn, Actor *held) {
+    f32 left = ctx->range - ctx->dist;
+
+    if (left <= g_launchPadAimEaseRange) {
+        EaseLaunchPadAim(left, scale, ctx, pitch, yaw);
+        ConcatMtx44(turn->m, pitch->m, yaw->m);
+        RotatePoint(&ctx->aim, &g_unitAxes[2], turn->m);
+        BuildSideBasisFromDirection((DirectionBasis *) &held->rot[0], &ctx->aim);
+    }
+}
+
 /**
  * @note Address: 0x8008E380
  * @note Size: 0x388
@@ -250,23 +277,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
         }
     } else {
-        f32 left = ctx->range - ctx->dist;
-
-        if (left <= g_launchPadAimEaseRange) {
-            f32 frac = left / g_launchPadAimEaseRange;
-            s32 yawDeg;
-
-            if (frac < 0.0f) {
-                frac = 0.0f;
-            }
-            scale = scale * (frac / 2.0f) + 0.5f * scale;
-            yawDeg = ctx->yaw;
-            RotXToMtx44(pitch.m, 3.1415927f * (s32) (-ctx->pitch * frac) / 180.0f);
-            RotYToMtx44(yaw.m, 3.1415927f * yawDeg / 180.0f);
-            ConcatMtx44(turn.m, pitch.m, yaw.m);
-            RotatePoint(&ctx->aim, &g_unitAxes[2], turn.m);
-            BuildSideBasisFromDirection((DirectionBasis *) &held->rot[0], &ctx->aim);
-        }
+        AimLaunchPadHeld(ctx, &scale, &pitch, &yaw, &turn, held);
         if (ctx->dist >= ctx->range) {
             f32 factor = scale / 2.0f;
             f32 dot = DotVec(&ctx->aim, &g_unitAxes[1]);
