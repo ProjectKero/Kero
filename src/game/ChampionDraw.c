@@ -1720,7 +1720,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
- * @note Match: 99.65% (fuzzy) 23 (objcmp) 23 (rawdiff)
+ * @note Match: 100%
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
@@ -1733,10 +1733,6 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
  * Every digit cell, the turn's included, takes its u corners from `x`, the
  * cell's start in 64ths, as SetDigitUv's third row does: retail shifts the
  * column by 6 once and derives both corners from it.
- *
- * NonMatching: register numbering in the digit cells and in the copy of each
- * digit rect (retail turns the layout base register itself into the
- * digit-rect cursor).
  */
 void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     f32 fade = 1.0f;
@@ -1807,9 +1803,11 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     bonus = ctx->finishBonus;
     digitRect = &g_bonusCounterRects[6];
     do {
+        s32 digit = bonus % 10;
+
         digitRect--;
         rect = *digitRect;
-        SetDigitUv(&rect.uv, bonus % 10);
+        SetDigitUv(&rect.uv, digit);
         DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
         bonus /= 10;
     } while (bonus > 0);
