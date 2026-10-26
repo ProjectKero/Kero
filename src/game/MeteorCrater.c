@@ -429,18 +429,19 @@ void TickExplosion(Scene *scene, Actor *actor) {
  * @note Size: 0x94
  * @note Match: 100%
  *
- * A draw callback for a primitive: finds the owner node kept at +0x1C of
- * `node`'s extra data, takes the primitive's draw list, replaces the alpha
- * of its color `tevColor0` with the owner's +0xC4 float times 255, and draws
+ * A draw callback for a primitive: finds the explosion that owns `node` (a
+ * Meteor Smoke, see LinkAlphaFollower), takes the primitive's draw list,
+ * replaces the alpha of its color `tevColor0` with the explosion's
+ * linkedAlpha times 255, and draws
  * with it (after resetting the list). Always returns 1.
  */
 BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
     Actor *owner = ((MeteorSmokeExtraData *) node->extraData)->owner;
-    RenderSlotExtraData *ownerState = (RenderSlotExtraData *) owner->extraData;
+    ExplosionExtraData *ownerState = owner->extraData;
     DrawItemList *list = GetTextureCacheSlot(g_renderState.texBindingCache, ((ShapePrimitive *) item)->textureId);
     u8 *color = &list->tevColor0.rgba.r;
 
-    list->tevColor0.packed = (color[0] << 24) | ((color[1] << 16) & 0xFF0000) | (color[2] << 8) | (u8) (255.0f * ownerState->animSpeed);
+    list->tevColor0.packed = (color[0] << 24) | ((color[1] << 16) & 0xFF0000) | (color[2] << 8) | (u8) (255.0f * ownerState->linkedAlpha);
     SetDrawItemList(NULL);
     SetDrawItemList(list);
     return 1;
