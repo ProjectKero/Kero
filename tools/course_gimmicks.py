@@ -5,9 +5,9 @@ A course .db holds a placed-node table (PoolNodeInitRecord, see
 include/game/LoadPoolNodeTree.h: each node's event-script entry and
 1-based g_actorTable slot) and an actor-event script container (see
 tools/kerovm_sim.py). The scripts set actors up by calling
-init opcodes on slots (`push slot, args..., push argc; KERO_NATIVE_INIT_*`,
+init opcodes on slots (`push slot, args..., push argc; OpInit*`,
 or through a small helper subroutine that takes the slot), and award caps
-with KERO_NATIVE_UNLOCK_BOTTLE_CAP_AND_ADVANCE_MILESTONE(cap).
+with OpUnlockBottleCap(cap).
 
 This script sweeps the code words linearly (the setup code is not reached
 by kerovm_sim's walk from the entry table), then reports:

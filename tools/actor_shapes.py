@@ -2,7 +2,7 @@
 gets from its event script.
 
 A pool node record names a shape and an event index; the event index's script
-starts with the ops that turn the node into a coded actor (the INIT_ACTOR_CODE*
+starts with the ops that turn the node into a coded actor (the InitActorCode*
 opcodes). Reading those off the script pairs every code with the shape it
 wears, so shape_sheet.py can be pointed at the right shapes.
 
@@ -18,19 +18,19 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kerovm_sim as vm  # noqa: E402
 
-# Opcodes that are not named INIT_ACTOR_CODE<hex> but still set an actor's code.
+# Opcodes that are not named OpInitActorCode<hex> but still set an actor's code.
 EXTRA_OPS = {
-    'KERO_NATIVE_INIT_SPIDERWEB_TRAMPOLINE': 0x02,
+    'OpInitSpiderwebTrampoline': 0x02,
 }
 
 
 def op_codes():
-    """Opcode value -> actor code, from the generated enum's names."""
+    """Opcode value -> actor code, from the handler names."""
     out = dict(handler_codes())
     for value, name in vm.load_high_op_names().items():
-        m = re.fullmatch(r'KERO_NATIVE_INIT_ACTOR_CODE([0-9A-F]+(?:_[0-9A-F]+)?)', name)
+        m = re.fullmatch(r'OpInitActorCode([0-9A-F]+)', name)
         if m:
-            out[value] = int(m.group(1).replace('_', ''), 16)
+            out[value] = int(m.group(1), 16)
         elif name in EXTRA_OPS:
             out[value] = EXTRA_OPS[name]
     return out

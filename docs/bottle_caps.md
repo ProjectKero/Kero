@@ -1,7 +1,7 @@
 # Bottle Caps and what awards them
 
 Cap indices are 0-based (`UnlockBottleCap(n)` / script
-`KERO_NATIVE_UNLOCK_BOTTLE_CAP_AND_ADVANCE_MILESTONE(n)`); the in-game number is
+`OpUnlockBottleCap(n)`); the in-game number is
 n + 1. Names are from `g_bottleCapTableEnglish`. Course-script findings come
 from `tools/course_gimmicks.py` over the retail `.db` files (green, ice,
 space, city and fire courses; city2 not yet checked).

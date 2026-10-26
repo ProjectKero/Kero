@@ -3,14 +3,14 @@ L00001:
   00001  0x001f  OpEnterFrame 2
 L00003:
   00003  0x0019  OpPushImmediate16 0
-  00005  0x02a2  KERO_NATIVE_IS_SCREEN_MESSAGE_FINISHED
+  00005  0x02a2  OpIsScreenMessageFinished
   00006  0x001c  OpPop
   00007  0x002c  OpPushResult
   00008  0x0008  OpLogicalNot
   00009  0x0014  OpJumpRelativeIfZero -> L00014
   0000B  0x0019  OpPushImmediate16 1
   0000D  0x0019  OpPushImmediate16 1
-  0000F  0x0107  KERO_NATIVE_WAIT
+  0000F  0x0107  OpWait
   00010  0x001c  OpPop
   00011  0x001c  OpPop
   00012  0x0016  OpJumpRelative -> L00003
@@ -21,7 +21,7 @@ L00014:
   00019  0x0014  OpJumpRelativeIfZero -> L0004E
 L0001B:
   0001B  0x0019  OpPushImmediate16 0
-  0001D  0x010d  KERO_NATIVE_GET_MAPPED_PRESSED_BUTTON_VALUE
+  0001D  0x010d  OpGetMappedPressedButtonValue
   0001E  0x001c  OpPop
   0001F  0x002c  OpPushResult
   00020  0x0019  OpPushImmediate16 32
@@ -32,7 +32,7 @@ L0001B:
   00027  0x0014  OpJumpRelativeIfZero -> L00045
   00029  0x0019  OpPushImmediate16 1
   0002B  0x0019  OpPushImmediate16 1
-  0002D  0x0107  KERO_NATIVE_WAIT
+  0002D  0x0107  OpWait
   0002E  0x001c  OpPop
   0002F  0x001c  OpPop
   00030  0x001b  OpPushLocalRef -2
@@ -55,7 +55,7 @@ L00045:
   0004A  0x0013  OpJumpRelative2 -> L0006C
 L0004E:
   0004E  0x0019  OpPushImmediate16 0
-  00050  0x010d  KERO_NATIVE_GET_MAPPED_PRESSED_BUTTON_VALUE
+  00050  0x010d  OpGetMappedPressedButtonValue
   00051  0x001c  OpPop
   00052  0x002c  OpPushResult
   00053  0x0019  OpPushImmediate16 32
@@ -66,7 +66,7 @@ L0004E:
   0005A  0x0014  OpJumpRelativeIfZero -> L00065
   0005C  0x0019  OpPushImmediate16 1
   0005E  0x0019  OpPushImmediate16 1
-  00060  0x0107  KERO_NATIVE_WAIT
+  00060  0x0107  OpWait
   00061  0x001c  OpPop
   00062  0x001c  OpPop
   00063  0x0016  OpJumpRelative -> L0004E
@@ -90,24 +90,24 @@ entry_0:
   00079  0x0023  OpStoreTopToIndirect
   0007A  0x0019  OpPushImmediate16 23
   0007C  0x0019  OpPushImmediate16 1
-  0007E  0x02eb  KERO_NATIVE_PRELOAD_MUSIC_TRACK
+  0007E  0x02eb  OpPreloadMusicTrack
   0007F  0x001c  OpPop
   00080  0x001c  OpPop
   00081  0x0019  OpPushImmediate16 60
   00083  0x0019  OpPushImmediate16 1
-  00085  0x0107  KERO_NATIVE_WAIT
+  00085  0x0107  OpWait
   00086  0x001c  OpPop
   00087  0x001c  OpPop
   00088  0x0019  OpPushImmediate16 20
   0008A  0x0019  OpPushImmediate16 1
-  0008C  0x0102  KERO_NATIVE_TEST_EVENT_FLAG
+  0008C  0x0102  OpTestEventFlag
   0008D  0x001c  OpPop
   0008E  0x001c  OpPop
   0008F  0x002c  OpPushResult
   00090  0x0014  OpJumpRelativeIfZero -> L000CB
   00092  0x0019  OpPushImmediate16 20
   00094  0x0019  OpPushImmediate16 1
-  00096  0x0106  KERO_NATIVE_CLEAR_EVENT_FLAG
+  00096  0x0106  OpClearEventFlag
   00097  0x001c  OpPop
   00098  0x001c  OpPop
   00099  0x0019  OpPushImmediate16 23
@@ -117,7 +117,7 @@ entry_0:
   000A1  0x0019  OpPushImmediate16 4
   000A3  0x0019  OpPushImmediate16 3
   000A5  0x0019  OpPushImmediate16 6
-  000A7  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  000A7  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   000A8  0x001d  OpDrop 6
   000AA  0x001c  OpPop
   000AB  0x0019  OpPushImmediate16 90
@@ -130,7 +130,7 @@ entry_0:
   000B9  0x0019  OpPushImmediate16 8
   000BB  0x0019  OpPushImmediate16 9
   000BD  0x0019  OpPushImmediate16 6
-  000BF  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  000BF  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   000C0  0x001d  OpDrop 6
   000C2  0x001c  OpPop
   000C3  0x0019  OpPushImmediate16 90
@@ -138,7 +138,7 @@ entry_0:
 L000CB:
   000CB  0x0019  OpPushImmediate16 21
   000CD  0x0019  OpPushImmediate16 1
-  000CF  0x0102  KERO_NATIVE_TEST_EVENT_FLAG
+  000CF  0x0102  OpTestEventFlag
   000D0  0x001c  OpPop
   000D1  0x001c  OpPop
   000D2  0x002c  OpPushResult
@@ -147,7 +147,7 @@ L000CB:
 L000DB:
   000DB  0x0019  OpPushImmediate16 22
   000DD  0x0019  OpPushImmediate16 1
-  000DF  0x0102  KERO_NATIVE_TEST_EVENT_FLAG
+  000DF  0x0102  OpTestEventFlag
   000E0  0x001c  OpPop
   000E1  0x001c  OpPop
   000E2  0x002c  OpPushResult
@@ -156,7 +156,7 @@ L000DB:
 L000EB:
   000EB  0x0019  OpPushImmediate16 23
   000ED  0x0019  OpPushImmediate16 1
-  000EF  0x0102  KERO_NATIVE_TEST_EVENT_FLAG
+  000EF  0x0102  OpTestEventFlag
   000F0  0x001c  OpPop
   000F1  0x001c  OpPop
   000F2  0x002c  OpPushResult
@@ -165,7 +165,7 @@ L000EB:
 L000FB:
   000FB  0x001b  OpPushLocalRef 2
   000FD  0x0019  OpPushImmediate16 0
-  000FF  0x0101  KERO_NATIVE_RANDOM
+  000FF  0x0101  OpRandom
   00100  0x001c  OpPop
   00101  0x002c  OpPushResult
   00102  0x0019  OpPushImmediate16 3
@@ -185,7 +185,7 @@ L000FB:
   0011A  0x0019  OpPushImmediate16 13
   0011C  0x0019  OpPushImmediate16 14
   0011E  0x0019  OpPushImmediate16 6
-  00120  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  00120  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   00121  0x001d  OpDrop 6
   00123  0x001c  OpPop
   00124  0x0013  OpJumpRelative2 -> L0015C
@@ -201,7 +201,7 @@ L00126:
   00135  0x0019  OpPushImmediate16 18
   00137  0x0019  OpPushImmediate16 17
   00139  0x0019  OpPushImmediate16 6
-  0013B  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  0013B  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   0013C  0x001d  OpDrop 6
   0013E  0x001c  OpPop
   0013F  0x0013  OpJumpRelative2 -> L0015C
@@ -217,7 +217,7 @@ L00141:
   00150  0x0019  OpPushImmediate16 22
   00152  0x0019  OpPushImmediate16 23
   00154  0x0019  OpPushImmediate16 6
-  00156  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  00156  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   00157  0x001d  OpDrop 6
   00159  0x001c  OpPop
   0015A  0x0013  OpJumpRelative2 -> L0015C
@@ -233,7 +233,7 @@ entry_1:
   002D6  0x0023  OpStoreTopToIndirect
   002D7  0x0019  OpPushImmediate16 21
   002D9  0x0019  OpPushImmediate16 1
-  002DB  0x0106  KERO_NATIVE_CLEAR_EVENT_FLAG
+  002DB  0x0106  OpClearEventFlag
   002DC  0x001c  OpPop
   002DD  0x001c  OpPop
   002DE  0x0019  OpPushImmediate16 66
@@ -243,7 +243,7 @@ entry_1:
   002E6  0x0019  OpPushImmediate16 74
   002E8  0x0019  OpPushImmediate16 75
   002EA  0x0019  OpPushImmediate16 6
-  002EC  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  002EC  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   002ED  0x001d  OpDrop 6
   002EF  0x001c  OpPop
   002F0  0x0019  OpPushImmediate16 90
@@ -256,7 +256,7 @@ entry_1:
   002FE  0x0019  OpPushImmediate16 79
   00300  0x0019  OpPushImmediate16 80
   00302  0x0019  OpPushImmediate16 6
-  00304  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  00304  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   00305  0x001d  OpDrop 6
   00307  0x001c  OpPop
   00308  0x0019  OpPushImmediate16 90
@@ -270,7 +270,7 @@ entry_2:
   0039A  0x0023  OpStoreTopToIndirect
   0039B  0x0019  OpPushImmediate16 22
   0039D  0x0019  OpPushImmediate16 1
-  0039F  0x0106  KERO_NATIVE_CLEAR_EVENT_FLAG
+  0039F  0x0106  OpClearEventFlag
   003A0  0x001c  OpPop
   003A1  0x001c  OpPop
   003A2  0x0019  OpPushImmediate16 70
@@ -280,7 +280,7 @@ entry_2:
   003AA  0x0019  OpPushImmediate16 94
   003AC  0x0019  OpPushImmediate16 95
   003AE  0x0019  OpPushImmediate16 6
-  003B0  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  003B0  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   003B1  0x001d  OpDrop 6
   003B3  0x001c  OpPop
   003B4  0x0019  OpPushImmediate16 120
@@ -293,7 +293,7 @@ entry_2:
   003C2  0x0019  OpPushImmediate16 99
   003C4  0x0019  OpPushImmediate16 100
   003C6  0x0019  OpPushImmediate16 6
-  003C8  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  003C8  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   003C9  0x001d  OpDrop 6
   003CB  0x001c  OpPop
   003CC  0x0019  OpPushImmediate16 90
@@ -307,12 +307,12 @@ entry_3:
   0045E  0x0023  OpStoreTopToIndirect
   0045F  0x0019  OpPushImmediate16 23
   00461  0x0019  OpPushImmediate16 1
-  00463  0x0106  KERO_NATIVE_CLEAR_EVENT_FLAG
+  00463  0x0106  OpClearEventFlag
   00464  0x001c  OpPop
   00465  0x001c  OpPop
   00466  0x001b  OpPushLocalRef 2
   00468  0x0019  OpPushImmediate16 0
-  0046A  0x0101  KERO_NATIVE_RANDOM
+  0046A  0x0101  OpRandom
   0046B  0x001c  OpPop
   0046C  0x002c  OpPushResult
   0046D  0x0019  OpPushImmediate16 3
@@ -332,7 +332,7 @@ entry_3:
   00485  0x0019  OpPushImmediate16 13
   00487  0x0019  OpPushImmediate16 14
   00489  0x0019  OpPushImmediate16 6
-  0048B  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  0048B  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   0048C  0x001d  OpDrop 6
   0048E  0x001c  OpPop
   0048F  0x0013  OpJumpRelative2 -> L004C7
@@ -348,7 +348,7 @@ L00491:
   004A0  0x0019  OpPushImmediate16 17
   004A2  0x0019  OpPushImmediate16 17
   004A4  0x0019  OpPushImmediate16 6
-  004A6  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  004A6  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   004A7  0x001d  OpDrop 6
   004A9  0x001c  OpPop
   004AA  0x0013  OpJumpRelative2 -> L004C7
@@ -364,7 +364,7 @@ L004AC:
   004BB  0x0019  OpPushImmediate16 22
   004BD  0x0019  OpPushImmediate16 23
   004BF  0x0019  OpPushImmediate16 6
-  004C1  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  004C1  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   004C2  0x001d  OpDrop 6
   004C4  0x001c  OpPop
   004C5  0x0013  OpJumpRelative2 -> L004C7
@@ -373,7 +373,7 @@ L004C7:
   004C9  0x0017  OpCall -> L00001
   004CC  0x001c  OpPop
   004CD  0x0019  OpPushImmediate16 0
-  004CF  0x0101  KERO_NATIVE_RANDOM
+  004CF  0x0101  OpRandom
   004D0  0x001c  OpPop
   004D1  0x002c  OpPushResult
   004D2  0x0019  OpPushImmediate16 1
@@ -386,7 +386,7 @@ L004C7:
   004DF  0x0019  OpPushImmediate16 27
   004E1  0x0019  OpPushImmediate16 28
   004E3  0x0019  OpPushImmediate16 6
-  004E5  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  004E5  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   004E6  0x001d  OpDrop 6
   004E8  0x001c  OpPop
   004E9  0x0016  OpJumpRelative -> L004FD
@@ -398,7 +398,7 @@ L004EB:
   004F3  0x0019  OpPushImmediate16 8
   004F5  0x0019  OpPushImmediate16 9
   004F7  0x0019  OpPushImmediate16 6
-  004F9  0x02f9  KERO_NATIVE_PLAY_STREAM_TRACK_AND_SHOW_LOCALIZED_MESSAGE
+  004F9  0x02f9  OpPlayStreamTrackAndShowLocalizedMessage
   004FA  0x001d  OpDrop 6
   004FC  0x001c  OpPop
 L004FD:

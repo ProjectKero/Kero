@@ -4,13 +4,13 @@ L027BC:
   027BE  0x0032  OpPushLocal -3
   027C0  0x0032  OpPushLocal -2
   027C2  0x0019  OpPushImmediate16 2
-  027C4  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  027C4  0x01bd  OpSetRenderSlotPendingAnim
   027C5  0x001d  OpDrop 2
   027C7  0x001c  OpPop
 L027C8:
   027C8  0x0032  OpPushLocal -3
   027CA  0x0019  OpPushImmediate16 1
-  027CC  0x01be  KERO_NATIVE_GET_ACTOR_ANIM_INDEX
+  027CC  0x01be  OpGetActorAnimIndex
   027CD  0x001c  OpPop
   027CE  0x001c  OpPop
   027CF  0x002c  OpPushResult
@@ -19,7 +19,7 @@ L027C8:
   027D3  0x0014  OpJumpRelativeIfZero -> L027DE
   027D5  0x0019  OpPushImmediate16 1
   027D7  0x0019  OpPushImmediate16 1
-  027D9  0x0107  KERO_NATIVE_WAIT
+  027D9  0x0107  OpWait
   027DA  0x001c  OpPop
   027DB  0x001c  OpPop
   027DC  0x0016  OpJumpRelative -> L027C8
@@ -27,13 +27,13 @@ L027DE:
   027DE  0x0032  OpPushLocal -3
   027E0  0x0019  OpPushImmediate16 5
   027E2  0x0019  OpPushImmediate16 2
-  027E4  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  027E4  0x01bd  OpSetRenderSlotPendingAnim
   027E5  0x001d  OpDrop 2
   027E7  0x001c  OpPop
 L027E8:
   027E8  0x0032  OpPushLocal -3
   027EA  0x0019  OpPushImmediate16 1
-  027EC  0x01be  KERO_NATIVE_GET_ACTOR_ANIM_INDEX
+  027EC  0x01be  OpGetActorAnimIndex
   027ED  0x001c  OpPop
   027EE  0x001c  OpPop
   027EF  0x002c  OpPushResult
@@ -42,7 +42,7 @@ L027E8:
   027F3  0x0014  OpJumpRelativeIfZero -> L027FE
   027F5  0x0019  OpPushImmediate16 1
   027F7  0x0019  OpPushImmediate16 1
-  027F9  0x0107  KERO_NATIVE_WAIT
+  027F9  0x0107  OpWait
   027FA  0x001c  OpPop
   027FB  0x001c  OpPop
   027FC  0x0016  OpJumpRelative -> L027E8
@@ -54,22 +54,22 @@ entry_0:
   02800  0x002a  OpNop
   02801  0x001f  OpEnterFrame 25
   02803  0x0019  OpPushImmediate16 0
-  02805  0x010b  KERO_NATIVE_BEGIN_BLOCKING_EVENT
+  02805  0x010b  OpBeginBlockingEvent
   02806  0x001c  OpPop
   02807  0x0019  OpPushImmediate16 0
-  02809  0x02c5  KERO_NATIVE_CHECK_MUSIC_ENABLED
+  02809  0x02c5  OpCheckMusicEnabled
   0280A  0x001c  OpPop
   0280B  0x002c  OpPushResult
   0280C  0x0014  OpJumpRelativeIfZero -> L02815
   0280E  0x0019  OpPushImmediate16 9
   02810  0x0019  OpPushImmediate16 1
-  02812  0x02e1  KERO_NATIVE_AMBIENT_SOUND_CHANNEL_IF_ENABLED
+  02812  0x02e1  OpAmbientSoundChannelIfEnabled
   02813  0x001c  OpPop
   02814  0x001c  OpPop
 L02815:
   02815  0x001a  OpPushImmediateWord 0 16908
   02818  0x0019  OpPushImmediate16 1
-  0281A  0x01b8  KERO_NATIVE_SET_CAMERA_FOV
+  0281A  0x01b8  OpSetCameraFov
   0281B  0x001c  OpPop
   0281C  0x001c  OpPop
   0281D  0x0019  OpPushImmediate16 0
@@ -77,14 +77,14 @@ L02815:
   02822  0x001a  OpPushImmediateWord 0 16772
   02825  0x0009  OpSetSignBit
   02826  0x0019  OpPushImmediate16 3
-  02828  0x01b3  KERO_NATIVE_SET_VEC_X_Y_Z
+  02828  0x01b3  OpSetVecXYZ
   02829  0x001d  OpDrop 3
   0282B  0x001c  OpPop
   0282C  0x001b  OpPushLocalRef 4
   0282E  0x0019  OpPushImmediate16 0
   02830  0x0019  OpPushImmediate16 0
   02832  0x0019  OpPushImmediate16 2
-  02834  0x02a5  KERO_NATIVE_GET_RESULTS_CHARACTER_PART
+  02834  0x02a5  OpGetResultsCharacterPart
   02835  0x001d  OpDrop 2
   02837  0x001c  OpPop
   02838  0x002c  OpPushResult
@@ -92,7 +92,7 @@ L02815:
   0283A  0x0032  OpPushLocal 4
   0283C  0x0019  OpPushImmediate16 5
   0283E  0x0019  OpPushImmediate16 2
-  02840  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02840  0x01bc  OpSwitchAnimAndLoop
   02841  0x001d  OpDrop 2
   02843  0x001c  OpPop
   02844  0x001b  OpPushLocalRef 3
@@ -108,7 +108,7 @@ L0284E:
   02854  0x0001  OpAddAlt
   02855  0x0019  OpPushImmediate16 0
   02857  0x0019  OpPushImmediate16 2
-  02859  0x02a5  KERO_NATIVE_GET_RESULTS_CHARACTER_PART
+  02859  0x02a5  OpGetResultsCharacterPart
   0285A  0x001d  OpDrop 2
   0285C  0x001c  OpPop
   0285D  0x002c  OpPushResult
@@ -120,7 +120,7 @@ L0284E:
   02866  0x001b  OpPushLocalRef 14
   02868  0x0032  OpPushLocal 17
   0286A  0x0019  OpPushImmediate16 1
-  0286C  0x02a6  KERO_NATIVE_GET_RENDER_SLOT_MODEL_KIND
+  0286C  0x02a6  OpGetRenderSlotModelKind
   0286D  0x001c  OpPop
   0286E  0x001c  OpPop
   0286F  0x002c  OpPushResult
@@ -137,7 +137,7 @@ L0284E:
   02880  0x0019  OpPushImmediate16 6
   02882  0x0019  OpPushImmediate16 0
   02884  0x0019  OpPushImmediate16 3
-  02886  0x02f4  KERO_NATIVE_SET_ACTOR_ANIM_CHANNEL_NODE_FLAG
+  02886  0x02f4  OpSetActorAnimChannelNodeFlag
   02887  0x001d  OpDrop 3
   02889  0x001c  OpPop
 L0288A:
@@ -146,7 +146,7 @@ L0288A:
   0288E  0x0011  OpEqual
   0288F  0x0019  OpPushImmediate16 0
   02891  0x0019  OpPushImmediate16 1
-  02893  0x029f  KERO_NATIVE_GET_RESULTS_VALUE
+  02893  0x029f  OpGetResultsValue
   02894  0x001c  OpPop
   02895  0x001c  OpPop
   02896  0x002c  OpPushResult
@@ -158,7 +158,7 @@ L0288A:
   0289F  0x0019  OpPushImmediate16 6
   028A1  0x0019  OpPushImmediate16 1
   028A3  0x0019  OpPushImmediate16 3
-  028A5  0x02f4  KERO_NATIVE_SET_ACTOR_ANIM_CHANNEL_NODE_FLAG
+  028A5  0x02f4  OpSetActorAnimChannelNodeFlag
   028A6  0x001d  OpDrop 3
   028A8  0x001c  OpPop
 L028A9:
@@ -171,7 +171,7 @@ L028A9:
   028B4  0x0019  OpPushImmediate16 0
   028B6  0x0019  OpPushImmediate16 2
   028B8  0x0019  OpPushImmediate16 4
-  028BA  0x02b0  KERO_NATIVE_SET_SHAPE_PRIMITIVE_TEXTURE
+  028BA  0x02b0  OpSetShapePrimitiveTexture
   028BB  0x001d  OpDrop 4
   028BD  0x001c  OpPop
 L028BE:
@@ -187,7 +187,7 @@ L028BE:
   028CE  0x0023  OpStoreTopToIndirect
   028CF  0x0019  OpPushImmediate16 0
   028D1  0x0019  OpPushImmediate16 1
-  028D3  0x029f  KERO_NATIVE_GET_RESULTS_VALUE
+  028D3  0x029f  OpGetResultsValue
   028D4  0x001c  OpPop
   028D5  0x001c  OpPop
   028D6  0x002c  OpPushResult
@@ -197,26 +197,26 @@ L028BE:
   028DC  0x0032  OpPushLocal 4
   028DE  0x0019  OpPushImmediate16 64
   028E0  0x0019  OpPushImmediate16 2
-  028E2  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  028E2  0x0113  OpSetActorFlags
   028E3  0x001d  OpDrop 2
   028E5  0x001c  OpPop
 L028E6:
   028E6  0x0019  OpPushImmediate16 0
-  028E8  0x01d6  KERO_NATIVE_GET_GROW_STATE_PROGRESS_COMPLETE
+  028E8  0x01d6  OpGetGrowStateProgressComplete
   028E9  0x001c  OpPop
   028EA  0x002c  OpPushResult
   028EB  0x0008  OpLogicalNot
   028EC  0x0014  OpJumpRelativeIfZero -> L028F7
   028EE  0x0019  OpPushImmediate16 1
   028F0  0x0019  OpPushImmediate16 1
-  028F2  0x0107  KERO_NATIVE_WAIT
+  028F2  0x0107  OpWait
   028F3  0x001c  OpPop
   028F4  0x001c  OpPop
   028F5  0x0016  OpJumpRelative -> L028E6
 L028F7:
   028F7  0x0019  OpPushImmediate16 0
   028F9  0x0019  OpPushImmediate16 1
-  028FB  0x029f  KERO_NATIVE_GET_RESULTS_VALUE
+  028FB  0x029f  OpGetResultsValue
   028FC  0x001c  OpPop
   028FD  0x001c  OpPop
   028FE  0x002c  OpPushResult
@@ -228,7 +228,7 @@ L028F7:
   02908  0x0019  OpPushImmediate16 6
   0290A  0x0019  OpPushImmediate16 0
   0290C  0x0019  OpPushImmediate16 3
-  0290E  0x0148  KERO_NATIVE_ALLOC_RENDER_SLOT_ENTRY
+  0290E  0x0148  OpAllocRenderSlotEntry
   0290F  0x001d  OpDrop 3
   02911  0x001c  OpPop
   02912  0x002c  OpPushResult
@@ -240,17 +240,17 @@ L028F7:
   0291C  0x0019  OpPushImmediate16 48
   0291E  0x0019  OpPushImmediate16 49
   02920  0x0019  OpPushImmediate16 6
-  02922  0x02fa  KERO_NATIVE_PLAY_U_I_SOUND_AND_SHOW_LOCALIZED_MESSAGE
+  02922  0x02fa  OpPlayUISoundAndShowLocalizedMessage
   02923  0x001d  OpDrop 6
   02925  0x001c  OpPop
   02926  0x0019  OpPushImmediate16 90
   02928  0x0019  OpPushImmediate16 1
-  0292A  0x0107  KERO_NATIVE_WAIT
+  0292A  0x0107  OpWait
   0292B  0x001c  OpPop
   0292C  0x001c  OpPop
   0292D  0x0019  OpPushImmediate16 3
   0292F  0x0019  OpPushImmediate16 1
-  02931  0x02a0  KERO_NATIVE_SET_RESULTS_PHASE
+  02931  0x02a0  OpSetResultsPhase
   02932  0x001c  OpPop
   02933  0x001c  OpPop
   02934  0x0019  OpPushImmediate16 24
@@ -260,13 +260,13 @@ L028F7:
   0293C  0x0019  OpPushImmediate16 53
   0293E  0x0019  OpPushImmediate16 54
   02940  0x0019  OpPushImmediate16 6
-  02942  0x02fa  KERO_NATIVE_PLAY_U_I_SOUND_AND_SHOW_LOCALIZED_MESSAGE
+  02942  0x02fa  OpPlayUISoundAndShowLocalizedMessage
   02943  0x001d  OpDrop 6
   02945  0x001c  OpPop
 L02946:
   02946  0x0019  OpPushImmediate16 1
   02948  0x0019  OpPushImmediate16 1
-  0294A  0x029f  KERO_NATIVE_GET_RESULTS_VALUE
+  0294A  0x029f  OpGetResultsValue
   0294B  0x001c  OpPop
   0294C  0x001c  OpPop
   0294D  0x002c  OpPushResult
@@ -274,7 +274,7 @@ L02946:
   0294F  0x0014  OpJumpRelativeIfZero -> L0295A
   02951  0x0019  OpPushImmediate16 1
   02953  0x0019  OpPushImmediate16 1
-  02955  0x0107  KERO_NATIVE_WAIT
+  02955  0x0107  OpWait
   02956  0x001c  OpPop
   02957  0x001c  OpPop
   02958  0x0016  OpJumpRelative -> L02946
@@ -282,13 +282,13 @@ L0295A:
   0295A  0x0032  OpPushLocal 4
   0295C  0x0019  OpPushImmediate16 6
   0295E  0x0019  OpPushImmediate16 2
-  02960  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02960  0x01bc  OpSwitchAnimAndLoop
   02961  0x001d  OpDrop 2
   02963  0x001c  OpPop
   02964  0x0032  OpPushLocal 4
   02966  0x0019  OpPushImmediate16 7
   02968  0x0019  OpPushImmediate16 2
-  0296A  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  0296A  0x01bd  OpSetRenderSlotPendingAnim
   0296B  0x001d  OpDrop 2
   0296D  0x001c  OpPop
   0296E  0x0019  OpPushImmediate16 25
@@ -298,12 +298,12 @@ L0295A:
   02976  0x0019  OpPushImmediate16 58
   02978  0x0019  OpPushImmediate16 59
   0297A  0x0019  OpPushImmediate16 6
-  0297C  0x02fa  KERO_NATIVE_PLAY_U_I_SOUND_AND_SHOW_LOCALIZED_MESSAGE
+  0297C  0x02fa  OpPlayUISoundAndShowLocalizedMessage
   0297D  0x001d  OpDrop 6
   0297F  0x001c  OpPop
   02980  0x0019  OpPushImmediate16 30
   02982  0x0019  OpPushImmediate16 1
-  02984  0x0107  KERO_NATIVE_WAIT
+  02984  0x0107  OpWait
   02985  0x001c  OpPop
   02986  0x001c  OpPop
   02987  0x0032  OpPushLocal 4
@@ -312,7 +312,7 @@ L0295A:
   0298E  0x001d  OpDrop 2
   02990  0x0019  OpPushImmediate16 30
   02992  0x0019  OpPushImmediate16 1
-  02994  0x0107  KERO_NATIVE_WAIT
+  02994  0x0107  OpWait
   02995  0x001c  OpPop
   02996  0x001c  OpPop
   02997  0x0019  OpPushImmediate16 39
@@ -322,12 +322,12 @@ L0295A:
   0299F  0x0019  OpPushImmediate16 63
   029A1  0x0019  OpPushImmediate16 64
   029A3  0x0019  OpPushImmediate16 6
-  029A5  0x02fa  KERO_NATIVE_PLAY_U_I_SOUND_AND_SHOW_LOCALIZED_MESSAGE
+  029A5  0x02fa  OpPlayUISoundAndShowLocalizedMessage
   029A6  0x001d  OpDrop 6
   029A8  0x001c  OpPop
   029A9  0x0019  OpPushImmediate16 60
   029AB  0x0019  OpPushImmediate16 1
-  029AD  0x0107  KERO_NATIVE_WAIT
+  029AD  0x0107  OpWait
   029AE  0x001c  OpPop
   029AF  0x001c  OpPop
   029B0  0x0019  OpPushImmediate16 2
@@ -335,19 +335,19 @@ L0295A:
   029B4  0x0019  OpPushImmediate16 255
   029B6  0x001a  OpPushImmediateWord 0 16256
   029B9  0x0019  OpPushImmediate16 4
-  029BB  0x0108  KERO_NATIVE_SET_SCREEN_FADE_OVERLAY_COLORS
+  029BB  0x0108  OpSetScreenFadeOverlayColors
   029BC  0x001d  OpDrop 4
   029BE  0x001c  OpPop
 L029BF:
   029BF  0x0019  OpPushImmediate16 0
-  029C1  0x01d6  KERO_NATIVE_GET_GROW_STATE_PROGRESS_COMPLETE
+  029C1  0x01d6  OpGetGrowStateProgressComplete
   029C2  0x001c  OpPop
   029C3  0x002c  OpPushResult
   029C4  0x0008  OpLogicalNot
   029C5  0x0014  OpJumpRelativeIfZero -> L029D0
   029C7  0x0019  OpPushImmediate16 1
   029C9  0x0019  OpPushImmediate16 1
-  029CB  0x0107  KERO_NATIVE_WAIT
+  029CB  0x0107  OpWait
   029CC  0x001c  OpPop
   029CD  0x001c  OpPop
   029CE  0x0016  OpJumpRelative -> L029BF
@@ -356,7 +356,7 @@ L029D0:
 L029D2:
   029D2  0x0019  OpPushImmediate16 6
   029D4  0x0019  OpPushImmediate16 1
-  029D6  0x029f  KERO_NATIVE_GET_RESULTS_VALUE
+  029D6  0x029f  OpGetResultsValue
   029D7  0x001c  OpPop
   029D8  0x001c  OpPop
   029D9  0x002c  OpPushResult
@@ -364,7 +364,7 @@ L029D2:
   029DC  0x0011  OpEqual
   029DD  0x0019  OpPushImmediate16 6
   029DF  0x0019  OpPushImmediate16 1
-  029E1  0x029f  KERO_NATIVE_GET_RESULTS_VALUE
+  029E1  0x029f  OpGetResultsValue
   029E2  0x001c  OpPop
   029E3  0x001c  OpPop
   029E4  0x002c  OpPushResult
@@ -377,7 +377,7 @@ L029D2:
   029EF  0x0019  OpPushImmediate16 6
   029F1  0x0019  OpPushImmediate16 0
   029F3  0x0019  OpPushImmediate16 3
-  029F5  0x0148  KERO_NATIVE_ALLOC_RENDER_SLOT_ENTRY
+  029F5  0x0148  OpAllocRenderSlotEntry
   029F6  0x001d  OpDrop 3
   029F8  0x001c  OpPop
   029F9  0x002c  OpPushResult
@@ -389,18 +389,18 @@ L029D2:
   02A03  0x0019  OpPushImmediate16 48
   02A05  0x0019  OpPushImmediate16 49
   02A07  0x0019  OpPushImmediate16 6
-  02A09  0x02fa  KERO_NATIVE_PLAY_U_I_SOUND_AND_SHOW_LOCALIZED_MESSAGE
+  02A09  0x02fa  OpPlayUISoundAndShowLocalizedMessage
   02A0A  0x001d  OpDrop 6
   02A0C  0x001c  OpPop
   02A0D  0x0019  OpPushImmediate16 90
   02A0F  0x0019  OpPushImmediate16 1
-  02A11  0x0107  KERO_NATIVE_WAIT
+  02A11  0x0107  OpWait
   02A12  0x001c  OpPop
   02A13  0x001c  OpPop
   02A14  0x001b  OpPushLocalRef 3
   02A16  0x0019  OpPushImmediate16 3
   02A18  0x0019  OpPushImmediate16 1
-  02A1A  0x029f  KERO_NATIVE_GET_RESULTS_VALUE
+  02A1A  0x029f  OpGetResultsValue
   02A1B  0x001c  OpPop
   02A1C  0x001c  OpPop
   02A1D  0x002c  OpPushResult
@@ -412,13 +412,13 @@ L029D2:
   02A26  0x0032  OpPushLocal 4
   02A28  0x0019  OpPushImmediate16 12
   02A2A  0x0019  OpPushImmediate16 2
-  02A2C  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02A2C  0x01bc  OpSwitchAnimAndLoop
   02A2D  0x001d  OpDrop 2
   02A2F  0x001c  OpPop
   02A30  0x0032  OpPushLocal 4
   02A32  0x0019  OpPushImmediate16 13
   02A34  0x0019  OpPushImmediate16 2
-  02A36  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02A36  0x01bd  OpSetRenderSlotPendingAnim
   02A37  0x001d  OpDrop 2
   02A39  0x001c  OpPop
   02A3A  0x0019  OpPushImmediate16 32
@@ -428,12 +428,12 @@ L029D2:
   02A42  0x0019  OpPushImmediate16 69
   02A44  0x0019  OpPushImmediate16 70
   02A46  0x0019  OpPushImmediate16 6
-  02A48  0x02fa  KERO_NATIVE_PLAY_U_I_SOUND_AND_SHOW_LOCALIZED_MESSAGE
+  02A48  0x02fa  OpPlayUISoundAndShowLocalizedMessage
   02A49  0x001d  OpDrop 6
   02A4B  0x001c  OpPop
   02A4C  0x0019  OpPushImmediate16 120
   02A4E  0x0019  OpPushImmediate16 1
-  02A50  0x0107  KERO_NATIVE_WAIT
+  02A50  0x0107  OpWait
   02A51  0x001c  OpPop
   02A52  0x001c  OpPop
   02A53  0x0032  OpPushLocal 4
@@ -447,12 +447,12 @@ L02A5E:
   02A66  0x0019  OpPushImmediate16 74
   02A68  0x0019  OpPushImmediate16 75
   02A6A  0x0019  OpPushImmediate16 6
-  02A6C  0x02fa  KERO_NATIVE_PLAY_U_I_SOUND_AND_SHOW_LOCALIZED_MESSAGE
+  02A6C  0x02fa  OpPlayUISoundAndShowLocalizedMessage
   02A6D  0x001d  OpDrop 6
   02A6F  0x001c  OpPop
   02A70  0x0019  OpPushImmediate16 90
   02A72  0x0019  OpPushImmediate16 1
-  02A74  0x0107  KERO_NATIVE_WAIT
+  02A74  0x0107  OpWait
   02A75  0x001c  OpPop
   02A76  0x001c  OpPop
   02A77  0x0019  OpPushImmediate16 34
@@ -462,33 +462,33 @@ L02A5E:
   02A7F  0x0019  OpPushImmediate16 79
   02A81  0x0019  OpPushImmediate16 80
   02A83  0x0019  OpPushImmediate16 6
-  02A85  0x02fa  KERO_NATIVE_PLAY_U_I_SOUND_AND_SHOW_LOCALIZED_MESSAGE
+  02A85  0x02fa  OpPlayUISoundAndShowLocalizedMessage
   02A86  0x001d  OpDrop 6
   02A88  0x001c  OpPop
   02A89  0x0019  OpPushImmediate16 10
   02A8B  0x0019  OpPushImmediate16 1
-  02A8D  0x0107  KERO_NATIVE_WAIT
+  02A8D  0x0107  OpWait
   02A8E  0x001c  OpPop
   02A8F  0x001c  OpPop
   02A90  0x0019  OpPushImmediate16 1
   02A92  0x0019  OpPushImmediate16 0
   02A94  0x0019  OpPushImmediate16 2
-  02A96  0x02e7  KERO_NATIVE_SET_AMBIENT_SOUND_CHANNEL_VOLUME
+  02A96  0x02e7  OpSetAmbientSoundChannelVolume
   02A97  0x001d  OpDrop 2
   02A99  0x001c  OpPop
   02A9A  0x0019  OpPushImmediate16 22
   02A9C  0x0019  OpPushImmediate16 1
-  02A9E  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  02A9E  0x019e  OpPlayUISound
   02A9F  0x001c  OpPop
   02AA0  0x001c  OpPop
   02AA1  0x0019  OpPushImmediate16 1
   02AA3  0x0019  OpPushImmediate16 1
-  02AA5  0x0107  KERO_NATIVE_WAIT
+  02AA5  0x0107  OpWait
   02AA6  0x001c  OpPop
   02AA7  0x001c  OpPop
   02AA8  0x0019  OpPushImmediate16 1
   02AAA  0x0019  OpPushImmediate16 1
-  02AAC  0x02bf  KERO_NATIVE_ASSIGN_RESULTS_PLACE_BANNERS
+  02AAC  0x02bf  OpAssignResultsPlaceBanners
   02AAD  0x001c  OpPop
   02AAE  0x001c  OpPop
   02AAF  0x0032  OpPushLocal 3
@@ -498,13 +498,13 @@ L02A5E:
   02AB6  0x0032  OpPushLocal 4
   02AB8  0x0019  OpPushImmediate16 6
   02ABA  0x0019  OpPushImmediate16 2
-  02ABC  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02ABC  0x01bc  OpSwitchAnimAndLoop
   02ABD  0x001d  OpDrop 2
   02ABF  0x001c  OpPop
   02AC0  0x0032  OpPushLocal 4
   02AC2  0x0019  OpPushImmediate16 7
   02AC4  0x0019  OpPushImmediate16 2
-  02AC6  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02AC6  0x01bd  OpSetRenderSlotPendingAnim
   02AC7  0x001d  OpDrop 2
   02AC9  0x001c  OpPop
   02ACA  0x0016  OpJumpRelative -> L02AE0
@@ -512,13 +512,13 @@ L02ACC:
   02ACC  0x0032  OpPushLocal 4
   02ACE  0x0019  OpPushImmediate16 9
   02AD0  0x0019  OpPushImmediate16 2
-  02AD2  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02AD2  0x01bc  OpSwitchAnimAndLoop
   02AD3  0x001d  OpDrop 2
   02AD5  0x001c  OpPop
   02AD6  0x0032  OpPushLocal 4
   02AD8  0x0019  OpPushImmediate16 10
   02ADA  0x0019  OpPushImmediate16 2
-  02ADC  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02ADC  0x01bd  OpSetRenderSlotPendingAnim
   02ADD  0x001d  OpDrop 2
   02ADF  0x001c  OpPop
 L02AE0:
@@ -528,7 +528,7 @@ L02AE0:
   02AE6  0x0001  OpAddAlt
   02AE7  0x0019  OpPushImmediate16 0
   02AE9  0x0019  OpPushImmediate16 2
-  02AEB  0x02a5  KERO_NATIVE_GET_RESULTS_CHARACTER_PART
+  02AEB  0x02a5  OpGetResultsCharacterPart
   02AEC  0x001d  OpDrop 2
   02AEE  0x001c  OpPop
   02AEF  0x002c  OpPushResult
@@ -539,7 +539,7 @@ L02AE0:
   02AF6  0x001b  OpPushLocalRef 14
   02AF8  0x0032  OpPushLocal 7
   02AFA  0x0019  OpPushImmediate16 1
-  02AFC  0x02a6  KERO_NATIVE_GET_RENDER_SLOT_MODEL_KIND
+  02AFC  0x02a6  OpGetRenderSlotModelKind
   02AFD  0x001c  OpPop
   02AFE  0x001c  OpPop
   02AFF  0x002c  OpPushResult
@@ -554,14 +554,14 @@ L02AE0:
   02B0D  0x0032  OpPushLocal 7
   02B0F  0x0019  OpPushImmediate16 1
   02B11  0x0019  OpPushImmediate16 2
-  02B13  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02B13  0x01bc  OpSwitchAnimAndLoop
   02B14  0x001d  OpDrop 2
   02B16  0x001c  OpPop
   02B17  0x0030  OpPushImmediate32 5587 0
   02B1A  0x0032  OpPushLocal 7
   02B1C  0x0032  OpPushLocal 10
   02B1E  0x0019  OpPushImmediate16 3
-  02B20  0x010f  KERO_NATIVE_START_SCRIPT
+  02B20  0x010f  OpStartScript
   02B21  0x001d  OpDrop 3
   02B23  0x001c  OpPop
   02B24  0x0013  OpJumpRelative2 -> L02D7D
@@ -573,14 +573,14 @@ L02B26:
   02B2D  0x0032  OpPushLocal 7
   02B2F  0x0019  OpPushImmediate16 1
   02B31  0x0019  OpPushImmediate16 2
-  02B33  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02B33  0x01bc  OpSwitchAnimAndLoop
   02B34  0x001d  OpDrop 2
   02B36  0x001c  OpPop
   02B37  0x0030  OpPushImmediate32 6727 0
   02B3A  0x0032  OpPushLocal 7
   02B3C  0x0032  OpPushLocal 10
   02B3E  0x0019  OpPushImmediate16 3
-  02B40  0x010f  KERO_NATIVE_START_SCRIPT
+  02B40  0x010f  OpStartScript
   02B41  0x001d  OpDrop 3
   02B43  0x001c  OpPop
   02B44  0x0013  OpJumpRelative2 -> L02D7D
@@ -592,14 +592,14 @@ L02B46:
   02B4D  0x0032  OpPushLocal 7
   02B4F  0x0019  OpPushImmediate16 2
   02B51  0x0019  OpPushImmediate16 2
-  02B53  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02B53  0x01bc  OpSwitchAnimAndLoop
   02B54  0x001d  OpDrop 2
   02B56  0x001c  OpPop
   02B57  0x0030  OpPushImmediate32 8267 0
   02B5A  0x0032  OpPushLocal 7
   02B5C  0x0032  OpPushLocal 10
   02B5E  0x0019  OpPushImmediate16 3
-  02B60  0x010f  KERO_NATIVE_START_SCRIPT
+  02B60  0x010f  OpStartScript
   02B61  0x001d  OpDrop 3
   02B63  0x001c  OpPop
   02B64  0x0013  OpJumpRelative2 -> L02D7D
@@ -611,14 +611,14 @@ L02B66:
   02B6D  0x0032  OpPushLocal 7
   02B6F  0x0019  OpPushImmediate16 1
   02B71  0x0019  OpPushImmediate16 2
-  02B73  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02B73  0x01bc  OpSwitchAnimAndLoop
   02B74  0x001d  OpDrop 2
   02B76  0x001c  OpPop
   02B77  0x0030  OpPushImmediate32 5893 0
   02B7A  0x0032  OpPushLocal 7
   02B7C  0x0032  OpPushLocal 10
   02B7E  0x0019  OpPushImmediate16 3
-  02B80  0x010f  KERO_NATIVE_START_SCRIPT
+  02B80  0x010f  OpStartScript
   02B81  0x001d  OpDrop 3
   02B83  0x001c  OpPop
   02B84  0x0013  OpJumpRelative2 -> L02D7D
@@ -630,14 +630,14 @@ L02B86:
   02B8D  0x0032  OpPushLocal 7
   02B8F  0x0019  OpPushImmediate16 1
   02B91  0x0019  OpPushImmediate16 2
-  02B93  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02B93  0x01bc  OpSwitchAnimAndLoop
   02B94  0x001d  OpDrop 2
   02B96  0x001c  OpPop
   02B97  0x0030  OpPushImmediate32 6310 0
   02B9A  0x0032  OpPushLocal 7
   02B9C  0x0032  OpPushLocal 10
   02B9E  0x0019  OpPushImmediate16 3
-  02BA0  0x010f  KERO_NATIVE_START_SCRIPT
+  02BA0  0x010f  OpStartScript
   02BA1  0x001d  OpDrop 3
   02BA3  0x001c  OpPop
   02BA4  0x0013  OpJumpRelative2 -> L02D7D
@@ -649,14 +649,14 @@ L02BA6:
   02BAD  0x0032  OpPushLocal 7
   02BAF  0x0019  OpPushImmediate16 1
   02BB1  0x0019  OpPushImmediate16 2
-  02BB3  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02BB3  0x01bc  OpSwitchAnimAndLoop
   02BB4  0x001d  OpDrop 2
   02BB6  0x001c  OpPop
   02BB7  0x0030  OpPushImmediate32 7060 0
   02BBA  0x0032  OpPushLocal 7
   02BBC  0x0032  OpPushLocal 10
   02BBE  0x0019  OpPushImmediate16 3
-  02BC0  0x010f  KERO_NATIVE_START_SCRIPT
+  02BC0  0x010f  OpStartScript
   02BC1  0x001d  OpDrop 3
   02BC3  0x001c  OpPop
   02BC4  0x0013  OpJumpRelative2 -> L02D7D
@@ -668,14 +668,14 @@ L02BC6:
   02BCD  0x0032  OpPushLocal 7
   02BCF  0x0019  OpPushImmediate16 1
   02BD1  0x0019  OpPushImmediate16 2
-  02BD3  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02BD3  0x01bc  OpSwitchAnimAndLoop
   02BD4  0x001d  OpDrop 2
   02BD6  0x001c  OpPop
   02BD7  0x0030  OpPushImmediate32 7288 0
   02BDA  0x0032  OpPushLocal 7
   02BDC  0x0032  OpPushLocal 10
   02BDE  0x0019  OpPushImmediate16 3
-  02BE0  0x010f  KERO_NATIVE_START_SCRIPT
+  02BE0  0x010f  OpStartScript
   02BE1  0x001d  OpDrop 3
   02BE3  0x001c  OpPop
   02BE4  0x0013  OpJumpRelative2 -> L02D7D
@@ -687,14 +687,14 @@ L02BE6:
   02BED  0x0032  OpPushLocal 7
   02BEF  0x0019  OpPushImmediate16 1
   02BF1  0x0019  OpPushImmediate16 2
-  02BF3  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02BF3  0x01bc  OpSwitchAnimAndLoop
   02BF4  0x001d  OpDrop 2
   02BF6  0x001c  OpPop
   02BF7  0x0030  OpPushImmediate32 7516 0
   02BFA  0x0032  OpPushLocal 7
   02BFC  0x0032  OpPushLocal 10
   02BFE  0x0019  OpPushImmediate16 3
-  02C00  0x010f  KERO_NATIVE_START_SCRIPT
+  02C00  0x010f  OpStartScript
   02C01  0x001d  OpDrop 3
   02C03  0x001c  OpPop
   02C04  0x0013  OpJumpRelative2 -> L02D7D
@@ -706,14 +706,14 @@ L02C06:
   02C0D  0x0032  OpPushLocal 7
   02C0F  0x0019  OpPushImmediate16 1
   02C11  0x0019  OpPushImmediate16 2
-  02C13  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02C13  0x01bc  OpSwitchAnimAndLoop
   02C14  0x001d  OpDrop 2
   02C16  0x001c  OpPop
   02C17  0x0030  OpPushImmediate32 7842 0
   02C1A  0x0032  OpPushLocal 7
   02C1C  0x0032  OpPushLocal 10
   02C1E  0x0019  OpPushImmediate16 3
-  02C20  0x010f  KERO_NATIVE_START_SCRIPT
+  02C20  0x010f  OpStartScript
   02C21  0x001d  OpDrop 3
   02C23  0x001c  OpPop
   02C24  0x0013  OpJumpRelative2 -> L02D7D
@@ -725,14 +725,14 @@ L02C26:
   02C2D  0x0032  OpPushLocal 7
   02C2F  0x0019  OpPushImmediate16 1
   02C31  0x0019  OpPushImmediate16 2
-  02C33  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02C33  0x01bc  OpSwitchAnimAndLoop
   02C34  0x001d  OpDrop 2
   02C36  0x001c  OpPop
   02C37  0x0030  OpPushImmediate32 8396 0
   02C3A  0x0032  OpPushLocal 7
   02C3C  0x0032  OpPushLocal 10
   02C3E  0x0019  OpPushImmediate16 3
-  02C40  0x010f  KERO_NATIVE_START_SCRIPT
+  02C40  0x010f  OpStartScript
   02C41  0x001d  OpDrop 3
   02C43  0x001c  OpPop
   02C44  0x0013  OpJumpRelative2 -> L02D7D
@@ -744,7 +744,7 @@ L02C46:
   02C4D  0x0032  OpPushLocal 7
   02C4F  0x0019  OpPushImmediate16 1
   02C51  0x0019  OpPushImmediate16 2
-  02C53  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02C53  0x01bc  OpSwitchAnimAndLoop
   02C54  0x001d  OpDrop 2
   02C56  0x001c  OpPop
   02C57  0x0030  OpPushImmediate32 8620 0
@@ -753,7 +753,7 @@ L02C46:
   02C5E  0x0001  OpAddAlt
   02C5F  0x0032  OpPushLocal 10
   02C61  0x0019  OpPushImmediate16 3
-  02C63  0x010f  KERO_NATIVE_START_SCRIPT
+  02C63  0x010f  OpStartScript
   02C64  0x001d  OpDrop 3
   02C66  0x001c  OpPop
   02C67  0x0013  OpJumpRelative2 -> L02D7D
@@ -765,7 +765,7 @@ L02C69:
   02C70  0x0032  OpPushLocal 7
   02C72  0x0019  OpPushImmediate16 1
   02C74  0x0019  OpPushImmediate16 2
-  02C76  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02C76  0x01bc  OpSwitchAnimAndLoop
   02C77  0x001d  OpDrop 2
   02C79  0x001c  OpPop
   02C7A  0x0032  OpPushLocal 10
@@ -773,7 +773,7 @@ L02C69:
   02C7E  0x0001  OpAddAlt
   02C7F  0x0019  OpPushImmediate16 100
   02C81  0x0019  OpPushImmediate16 2
-  02C83  0x019f  KERO_NATIVE_START_SFX
+  02C83  0x019f  OpStartSfx
   02C84  0x001d  OpDrop 2
   02C86  0x001c  OpPop
   02C87  0x0013  OpJumpRelative2 -> L02D7D
@@ -785,7 +785,7 @@ L02C89:
   02C90  0x0032  OpPushLocal 7
   02C92  0x0019  OpPushImmediate16 1
   02C94  0x0019  OpPushImmediate16 2
-  02C96  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02C96  0x01bc  OpSwitchAnimAndLoop
   02C97  0x001d  OpDrop 2
   02C99  0x001c  OpPop
   02C9A  0x0032  OpPushLocal 10
@@ -793,7 +793,7 @@ L02C89:
   02C9E  0x0001  OpAddAlt
   02C9F  0x0019  OpPushImmediate16 100
   02CA1  0x0019  OpPushImmediate16 2
-  02CA3  0x019f  KERO_NATIVE_START_SFX
+  02CA3  0x019f  OpStartSfx
   02CA4  0x001d  OpDrop 2
   02CA6  0x001c  OpPop
   02CA7  0x0013  OpJumpRelative2 -> L02D7D
@@ -806,13 +806,13 @@ L02CA9:
   02CB2  0x0019  OpPushImmediate16 104
   02CB4  0x0001  OpAddAlt
   02CB5  0x0019  OpPushImmediate16 1
-  02CB7  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  02CB7  0x019e  OpPlayUISound
   02CB8  0x001c  OpPop
   02CB9  0x001c  OpPop
   02CBA  0x0032  OpPushLocal 7
   02CBC  0x0019  OpPushImmediate16 1
   02CBE  0x0019  OpPushImmediate16 2
-  02CC0  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02CC0  0x01bc  OpSwitchAnimAndLoop
   02CC1  0x001d  OpDrop 2
   02CC3  0x001c  OpPop
   02CC4  0x0013  OpJumpRelative2 -> L02D7D
@@ -825,13 +825,13 @@ L02CC6:
   02CCF  0x0019  OpPushImmediate16 104
   02CD1  0x0001  OpAddAlt
   02CD2  0x0019  OpPushImmediate16 1
-  02CD4  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  02CD4  0x019e  OpPlayUISound
   02CD5  0x001c  OpPop
   02CD6  0x001c  OpPop
   02CD7  0x0032  OpPushLocal 7
   02CD9  0x0019  OpPushImmediate16 1
   02CDB  0x0019  OpPushImmediate16 2
-  02CDD  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02CDD  0x01bc  OpSwitchAnimAndLoop
   02CDE  0x001d  OpDrop 2
   02CE0  0x001c  OpPop
   02CE1  0x0013  OpJumpRelative2 -> L02D7D
@@ -844,13 +844,13 @@ L02CE3:
   02CEC  0x0019  OpPushImmediate16 116
   02CEE  0x0001  OpAddAlt
   02CEF  0x0019  OpPushImmediate16 1
-  02CF1  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  02CF1  0x019e  OpPlayUISound
   02CF2  0x001c  OpPop
   02CF3  0x001c  OpPop
   02CF4  0x0032  OpPushLocal 7
   02CF6  0x0019  OpPushImmediate16 2
   02CF8  0x0019  OpPushImmediate16 2
-  02CFA  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02CFA  0x01bc  OpSwitchAnimAndLoop
   02CFB  0x001d  OpDrop 2
   02CFD  0x001c  OpPop
   02CFE  0x0013  OpJumpRelative2 -> L02D7D
@@ -863,13 +863,13 @@ L02D00:
   02D09  0x0019  OpPushImmediate16 116
   02D0B  0x0001  OpAddAlt
   02D0C  0x0019  OpPushImmediate16 1
-  02D0E  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  02D0E  0x019e  OpPlayUISound
   02D0F  0x001c  OpPop
   02D10  0x001c  OpPop
   02D11  0x0032  OpPushLocal 7
   02D13  0x0019  OpPushImmediate16 2
   02D15  0x0019  OpPushImmediate16 2
-  02D17  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02D17  0x01bc  OpSwitchAnimAndLoop
   02D18  0x001d  OpDrop 2
   02D1A  0x001c  OpPop
   02D1B  0x0013  OpJumpRelative2 -> L02D7D
@@ -881,14 +881,14 @@ L02D1D:
   02D24  0x0032  OpPushLocal 7
   02D26  0x0019  OpPushImmediate16 2
   02D28  0x0019  OpPushImmediate16 2
-  02D2A  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02D2A  0x01bc  OpSwitchAnimAndLoop
   02D2B  0x001d  OpDrop 2
   02D2D  0x001c  OpPop
   02D2E  0x0030  OpPushImmediate32 9348 0
   02D31  0x0032  OpPushLocal 7
   02D33  0x0032  OpPushLocal 10
   02D35  0x0019  OpPushImmediate16 3
-  02D37  0x010f  KERO_NATIVE_START_SCRIPT
+  02D37  0x010f  OpStartScript
   02D38  0x001d  OpDrop 3
   02D3A  0x001c  OpPop
   02D3B  0x0013  OpJumpRelative2 -> L02D7D
@@ -900,14 +900,14 @@ L02D3D:
   02D44  0x0032  OpPushLocal 7
   02D46  0x0019  OpPushImmediate16 2
   02D48  0x0019  OpPushImmediate16 2
-  02D4A  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02D4A  0x01bc  OpSwitchAnimAndLoop
   02D4B  0x001d  OpDrop 2
   02D4D  0x001c  OpPop
   02D4E  0x0030  OpPushImmediate32 9618 0
   02D51  0x0032  OpPushLocal 7
   02D53  0x0032  OpPushLocal 10
   02D55  0x0019  OpPushImmediate16 3
-  02D57  0x010f  KERO_NATIVE_START_SCRIPT
+  02D57  0x010f  OpStartScript
   02D58  0x001d  OpDrop 3
   02D5A  0x001c  OpPop
   02D5B  0x0013  OpJumpRelative2 -> L02D7D
@@ -919,14 +919,14 @@ L02D5D:
   02D64  0x0032  OpPushLocal 7
   02D66  0x0019  OpPushImmediate16 2
   02D68  0x0019  OpPushImmediate16 2
-  02D6A  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02D6A  0x01bc  OpSwitchAnimAndLoop
   02D6B  0x001d  OpDrop 2
   02D6D  0x001c  OpPop
   02D6E  0x0030  OpPushImmediate32 9867 0
   02D71  0x0032  OpPushLocal 7
   02D73  0x0032  OpPushLocal 10
   02D75  0x0019  OpPushImmediate16 3
-  02D77  0x010f  KERO_NATIVE_START_SCRIPT
+  02D77  0x010f  OpStartScript
   02D78  0x001d  OpDrop 3
   02D7A  0x001c  OpPop
   02D7B  0x0013  OpJumpRelative2 -> L02D7D
@@ -934,12 +934,12 @@ L02D7D:
   02D7D  0x0032  OpPushLocal 7
   02D7F  0x0019  OpPushImmediate16 0
   02D81  0x0019  OpPushImmediate16 2
-  02D83  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02D83  0x01bd  OpSetRenderSlotPendingAnim
   02D84  0x001d  OpDrop 2
   02D86  0x001c  OpPop
   02D87  0x0019  OpPushImmediate16 30
   02D89  0x0019  OpPushImmediate16 1
-  02D8B  0x0107  KERO_NATIVE_WAIT
+  02D8B  0x0107  OpWait
   02D8C  0x001c  OpPop
   02D8D  0x001c  OpPop
   02D8E  0x001b  OpPushLocalRef 12
@@ -950,7 +950,7 @@ L02D7D:
   02D97  0x0001  OpAddAlt
   02D98  0x0019  OpPushImmediate16 0
   02D9A  0x0019  OpPushImmediate16 2
-  02D9C  0x02a5  KERO_NATIVE_GET_RESULTS_CHARACTER_PART
+  02D9C  0x02a5  OpGetResultsCharacterPart
   02D9D  0x001d  OpDrop 2
   02D9F  0x001c  OpPop
   02DA0  0x002c  OpPushResult
@@ -974,7 +974,7 @@ L02DB5:
   02DBA  0x001b  OpPushLocalRef 16
   02DBC  0x0032  OpPushLocal 12
   02DBE  0x0019  OpPushImmediate16 1
-  02DC0  0x02a6  KERO_NATIVE_GET_RENDER_SLOT_MODEL_KIND
+  02DC0  0x02a6  OpGetRenderSlotModelKind
   02DC1  0x001c  OpPop
   02DC2  0x001c  OpPop
   02DC3  0x002c  OpPushResult
@@ -989,20 +989,20 @@ L02DB5:
   02DD1  0x0032  OpPushLocal 12
   02DD3  0x0019  OpPushImmediate16 3
   02DD5  0x0019  OpPushImmediate16 2
-  02DD7  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02DD7  0x01bc  OpSwitchAnimAndLoop
   02DD8  0x001d  OpDrop 2
   02DDA  0x001c  OpPop
   02DDB  0x0030  OpPushImmediate32 5779 0
   02DDE  0x0032  OpPushLocal 12
   02DE0  0x0032  OpPushLocal 10
   02DE2  0x0019  OpPushImmediate16 3
-  02DE4  0x010f  KERO_NATIVE_START_SCRIPT
+  02DE4  0x010f  OpStartScript
   02DE5  0x001d  OpDrop 3
   02DE7  0x001c  OpPop
   02DE8  0x0032  OpPushLocal 12
   02DEA  0x0019  OpPushImmediate16 0
   02DEC  0x0019  OpPushImmediate16 2
-  02DEE  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02DEE  0x01bd  OpSetRenderSlotPendingAnim
   02DEF  0x001d  OpDrop 2
   02DF1  0x001c  OpPop
   02DF2  0x0013  OpJumpRelative2 -> L0310C
@@ -1014,20 +1014,20 @@ L02DF4:
   02DFB  0x0032  OpPushLocal 12
   02DFD  0x0019  OpPushImmediate16 3
   02DFF  0x0019  OpPushImmediate16 2
-  02E01  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02E01  0x01bc  OpSwitchAnimAndLoop
   02E02  0x001d  OpDrop 2
   02E04  0x001c  OpPop
   02E05  0x0030  OpPushImmediate32 6982 0
   02E08  0x0032  OpPushLocal 12
   02E0A  0x0032  OpPushLocal 10
   02E0C  0x0019  OpPushImmediate16 3
-  02E0E  0x010f  KERO_NATIVE_START_SCRIPT
+  02E0E  0x010f  OpStartScript
   02E0F  0x001d  OpDrop 3
   02E11  0x001c  OpPop
   02E12  0x0032  OpPushLocal 12
   02E14  0x0019  OpPushImmediate16 0
   02E16  0x0019  OpPushImmediate16 2
-  02E18  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02E18  0x01bd  OpSetRenderSlotPendingAnim
   02E19  0x001d  OpDrop 2
   02E1B  0x001c  OpPop
   02E1C  0x0013  OpJumpRelative2 -> L0310C
@@ -1039,20 +1039,20 @@ L02E1E:
   02E25  0x0032  OpPushLocal 12
   02E27  0x0019  OpPushImmediate16 3
   02E29  0x0019  OpPushImmediate16 2
-  02E2B  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02E2B  0x01bc  OpSwitchAnimAndLoop
   02E2C  0x001d  OpDrop 2
   02E2E  0x001c  OpPop
   02E2F  0x0030  OpPushImmediate32 8339 0
   02E32  0x0032  OpPushLocal 12
   02E34  0x0032  OpPushLocal 10
   02E36  0x0019  OpPushImmediate16 3
-  02E38  0x010f  KERO_NATIVE_START_SCRIPT
+  02E38  0x010f  OpStartScript
   02E39  0x001d  OpDrop 3
   02E3B  0x001c  OpPop
   02E3C  0x0032  OpPushLocal 12
   02E3E  0x0019  OpPushImmediate16 0
   02E40  0x0019  OpPushImmediate16 2
-  02E42  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02E42  0x01bd  OpSetRenderSlotPendingAnim
   02E43  0x001d  OpDrop 2
   02E45  0x001c  OpPop
   02E46  0x0013  OpJumpRelative2 -> L0310C
@@ -1064,20 +1064,20 @@ L02E48:
   02E4F  0x0032  OpPushLocal 12
   02E51  0x0019  OpPushImmediate16 3
   02E53  0x0019  OpPushImmediate16 2
-  02E55  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02E55  0x01bc  OpSwitchAnimAndLoop
   02E56  0x001d  OpDrop 2
   02E58  0x001c  OpPop
   02E59  0x0030  OpPushImmediate32 6232 0
   02E5C  0x0032  OpPushLocal 12
   02E5E  0x0032  OpPushLocal 10
   02E60  0x0019  OpPushImmediate16 3
-  02E62  0x010f  KERO_NATIVE_START_SCRIPT
+  02E62  0x010f  OpStartScript
   02E63  0x001d  OpDrop 3
   02E65  0x001c  OpPop
   02E66  0x0032  OpPushLocal 12
   02E68  0x0019  OpPushImmediate16 5
   02E6A  0x0019  OpPushImmediate16 2
-  02E6C  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02E6C  0x01bd  OpSetRenderSlotPendingAnim
   02E6D  0x001d  OpDrop 2
   02E6F  0x001c  OpPop
   02E70  0x0013  OpJumpRelative2 -> L0310C
@@ -1089,20 +1089,20 @@ L02E72:
   02E79  0x0032  OpPushLocal 12
   02E7B  0x0019  OpPushImmediate16 3
   02E7D  0x0019  OpPushImmediate16 2
-  02E7F  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02E7F  0x01bc  OpSwitchAnimAndLoop
   02E80  0x001d  OpDrop 2
   02E82  0x001c  OpPop
   02E83  0x0030  OpPushImmediate32 6649 0
   02E86  0x0032  OpPushLocal 12
   02E88  0x0032  OpPushLocal 10
   02E8A  0x0019  OpPushImmediate16 3
-  02E8C  0x010f  KERO_NATIVE_START_SCRIPT
+  02E8C  0x010f  OpStartScript
   02E8D  0x001d  OpDrop 3
   02E8F  0x001c  OpPop
   02E90  0x0032  OpPushLocal 12
   02E92  0x0019  OpPushImmediate16 5
   02E94  0x0019  OpPushImmediate16 2
-  02E96  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02E96  0x01bd  OpSetRenderSlotPendingAnim
   02E97  0x001d  OpDrop 2
   02E99  0x001c  OpPop
   02E9A  0x0013  OpJumpRelative2 -> L0310C
@@ -1114,20 +1114,20 @@ L02E9C:
   02EA3  0x0032  OpPushLocal 12
   02EA5  0x0019  OpPushImmediate16 3
   02EA7  0x0019  OpPushImmediate16 2
-  02EA9  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02EA9  0x01bc  OpSwitchAnimAndLoop
   02EAA  0x001d  OpDrop 2
   02EAC  0x001c  OpPop
   02EAD  0x0030  OpPushImmediate32 7231 0
   02EB0  0x0032  OpPushLocal 12
   02EB2  0x0032  OpPushLocal 10
   02EB4  0x0019  OpPushImmediate16 3
-  02EB6  0x010f  KERO_NATIVE_START_SCRIPT
+  02EB6  0x010f  OpStartScript
   02EB7  0x001d  OpDrop 3
   02EB9  0x001c  OpPop
   02EBA  0x0032  OpPushLocal 12
   02EBC  0x0019  OpPushImmediate16 0
   02EBE  0x0019  OpPushImmediate16 2
-  02EC0  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02EC0  0x01bd  OpSetRenderSlotPendingAnim
   02EC1  0x001d  OpDrop 2
   02EC3  0x001c  OpPop
   02EC4  0x0013  OpJumpRelative2 -> L0310C
@@ -1139,20 +1139,20 @@ L02EC6:
   02ECD  0x0032  OpPushLocal 12
   02ECF  0x0019  OpPushImmediate16 3
   02ED1  0x0019  OpPushImmediate16 2
-  02ED3  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02ED3  0x01bc  OpSwitchAnimAndLoop
   02ED4  0x001d  OpDrop 2
   02ED6  0x001c  OpPop
   02ED7  0x0030  OpPushImmediate32 7459 0
   02EDA  0x0032  OpPushLocal 12
   02EDC  0x0032  OpPushLocal 10
   02EDE  0x0019  OpPushImmediate16 3
-  02EE0  0x010f  KERO_NATIVE_START_SCRIPT
+  02EE0  0x010f  OpStartScript
   02EE1  0x001d  OpDrop 3
   02EE3  0x001c  OpPop
   02EE4  0x0032  OpPushLocal 12
   02EE6  0x0019  OpPushImmediate16 0
   02EE8  0x0019  OpPushImmediate16 2
-  02EEA  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02EEA  0x01bd  OpSetRenderSlotPendingAnim
   02EEB  0x001d  OpDrop 2
   02EED  0x001c  OpPop
   02EEE  0x0013  OpJumpRelative2 -> L0310C
@@ -1164,20 +1164,20 @@ L02EF0:
   02EF7  0x0032  OpPushLocal 12
   02EF9  0x0019  OpPushImmediate16 3
   02EFB  0x0019  OpPushImmediate16 2
-  02EFD  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02EFD  0x01bc  OpSwitchAnimAndLoop
   02EFE  0x001d  OpDrop 2
   02F00  0x001c  OpPop
   02F01  0x0030  OpPushImmediate32 7764 0
   02F04  0x0032  OpPushLocal 12
   02F06  0x0032  OpPushLocal 10
   02F08  0x0019  OpPushImmediate16 3
-  02F0A  0x010f  KERO_NATIVE_START_SCRIPT
+  02F0A  0x010f  OpStartScript
   02F0B  0x001d  OpDrop 3
   02F0D  0x001c  OpPop
   02F0E  0x0032  OpPushLocal 12
   02F10  0x0019  OpPushImmediate16 5
   02F12  0x0019  OpPushImmediate16 2
-  02F14  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02F14  0x01bd  OpSetRenderSlotPendingAnim
   02F15  0x001d  OpDrop 2
   02F17  0x001c  OpPop
   02F18  0x0013  OpJumpRelative2 -> L0310C
@@ -1189,20 +1189,20 @@ L02F1A:
   02F21  0x0032  OpPushLocal 12
   02F23  0x0019  OpPushImmediate16 3
   02F25  0x0019  OpPushImmediate16 2
-  02F27  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02F27  0x01bc  OpSwitchAnimAndLoop
   02F28  0x001d  OpDrop 2
   02F2A  0x001c  OpPop
   02F2B  0x0030  OpPushImmediate32 8090 0
   02F2E  0x0032  OpPushLocal 12
   02F30  0x0032  OpPushLocal 10
   02F32  0x0019  OpPushImmediate16 3
-  02F34  0x010f  KERO_NATIVE_START_SCRIPT
+  02F34  0x010f  OpStartScript
   02F35  0x001d  OpDrop 3
   02F37  0x001c  OpPop
   02F38  0x0032  OpPushLocal 12
   02F3A  0x0019  OpPushImmediate16 5
   02F3C  0x0019  OpPushImmediate16 2
-  02F3E  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02F3E  0x01bd  OpSetRenderSlotPendingAnim
   02F3F  0x001d  OpDrop 2
   02F41  0x001c  OpPop
   02F42  0x0013  OpJumpRelative2 -> L0310C
@@ -1214,20 +1214,20 @@ L02F44:
   02F4B  0x0032  OpPushLocal 12
   02F4D  0x0019  OpPushImmediate16 3
   02F4F  0x0019  OpPushImmediate16 2
-  02F51  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02F51  0x01bc  OpSwitchAnimAndLoop
   02F52  0x001d  OpDrop 2
   02F54  0x001c  OpPop
   02F55  0x0030  OpPushImmediate32 8567 0
   02F58  0x0032  OpPushLocal 12
   02F5A  0x0032  OpPushLocal 10
   02F5C  0x0019  OpPushImmediate16 3
-  02F5E  0x010f  KERO_NATIVE_START_SCRIPT
+  02F5E  0x010f  OpStartScript
   02F5F  0x001d  OpDrop 3
   02F61  0x001c  OpPop
   02F62  0x0032  OpPushLocal 12
   02F64  0x0019  OpPushImmediate16 0
   02F66  0x0019  OpPushImmediate16 2
-  02F68  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02F68  0x01bd  OpSetRenderSlotPendingAnim
   02F69  0x001d  OpDrop 2
   02F6B  0x001c  OpPop
   02F6C  0x0013  OpJumpRelative2 -> L0310C
@@ -1239,7 +1239,7 @@ L02F6E:
   02F75  0x0032  OpPushLocal 12
   02F77  0x0019  OpPushImmediate16 3
   02F79  0x0019  OpPushImmediate16 2
-  02F7B  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02F7B  0x01bc  OpSwitchAnimAndLoop
   02F7C  0x001d  OpDrop 2
   02F7E  0x001c  OpPop
   02F7F  0x0030  OpPushImmediate32 9085 0
@@ -1250,13 +1250,13 @@ L02F6E:
   02F89  0x0001  OpAddAlt
   02F8A  0x0032  OpPushLocal 10
   02F8C  0x0019  OpPushImmediate16 3
-  02F8E  0x010f  KERO_NATIVE_START_SCRIPT
+  02F8E  0x010f  OpStartScript
   02F8F  0x001d  OpDrop 3
   02F91  0x001c  OpPop
   02F92  0x0032  OpPushLocal 12
   02F94  0x0019  OpPushImmediate16 0
   02F96  0x0019  OpPushImmediate16 2
-  02F98  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02F98  0x01bd  OpSetRenderSlotPendingAnim
   02F99  0x001d  OpDrop 2
   02F9B  0x001c  OpPop
   02F9C  0x0013  OpJumpRelative2 -> L0310C
@@ -1268,7 +1268,7 @@ L02F9E:
   02FA5  0x0032  OpPushLocal 12
   02FA7  0x0019  OpPushImmediate16 3
   02FA9  0x0019  OpPushImmediate16 2
-  02FAB  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02FAB  0x01bc  OpSwitchAnimAndLoop
   02FAC  0x001d  OpDrop 2
   02FAE  0x001c  OpPop
   02FAF  0x0032  OpPushLocal 10
@@ -1276,13 +1276,13 @@ L02F9E:
   02FB3  0x0001  OpAddAlt
   02FB4  0x0019  OpPushImmediate16 100
   02FB6  0x0019  OpPushImmediate16 2
-  02FB8  0x019f  KERO_NATIVE_START_SFX
+  02FB8  0x019f  OpStartSfx
   02FB9  0x001d  OpDrop 2
   02FBB  0x001c  OpPop
   02FBC  0x0032  OpPushLocal 12
   02FBE  0x0019  OpPushImmediate16 5
   02FC0  0x0019  OpPushImmediate16 2
-  02FC2  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02FC2  0x01bd  OpSetRenderSlotPendingAnim
   02FC3  0x001d  OpDrop 2
   02FC5  0x001c  OpPop
   02FC6  0x0013  OpJumpRelative2 -> L0310C
@@ -1294,7 +1294,7 @@ L02FC8:
   02FCF  0x0032  OpPushLocal 12
   02FD1  0x0019  OpPushImmediate16 3
   02FD3  0x0019  OpPushImmediate16 2
-  02FD5  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  02FD5  0x01bc  OpSwitchAnimAndLoop
   02FD6  0x001d  OpDrop 2
   02FD8  0x001c  OpPop
   02FD9  0x0032  OpPushLocal 10
@@ -1302,13 +1302,13 @@ L02FC8:
   02FDD  0x0001  OpAddAlt
   02FDE  0x0019  OpPushImmediate16 100
   02FE0  0x0019  OpPushImmediate16 2
-  02FE2  0x019f  KERO_NATIVE_START_SFX
+  02FE2  0x019f  OpStartSfx
   02FE3  0x001d  OpDrop 2
   02FE5  0x001c  OpPop
   02FE6  0x0032  OpPushLocal 12
   02FE8  0x0019  OpPushImmediate16 5
   02FEA  0x0019  OpPushImmediate16 2
-  02FEC  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  02FEC  0x01bd  OpSetRenderSlotPendingAnim
   02FED  0x001d  OpDrop 2
   02FEF  0x001c  OpPop
   02FF0  0x0013  OpJumpRelative2 -> L0310C
@@ -1321,19 +1321,19 @@ L02FF2:
   02FFB  0x0019  OpPushImmediate16 107
   02FFD  0x0001  OpAddAlt
   02FFE  0x0019  OpPushImmediate16 1
-  03000  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  03000  0x019e  OpPlayUISound
   03001  0x001c  OpPop
   03002  0x001c  OpPop
   03003  0x0032  OpPushLocal 12
   03005  0x0019  OpPushImmediate16 3
   03007  0x0019  OpPushImmediate16 2
-  03009  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  03009  0x01bc  OpSwitchAnimAndLoop
   0300A  0x001d  OpDrop 2
   0300C  0x001c  OpPop
   0300D  0x0032  OpPushLocal 12
   0300F  0x0019  OpPushImmediate16 5
   03011  0x0019  OpPushImmediate16 2
-  03013  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  03013  0x01bd  OpSetRenderSlotPendingAnim
   03014  0x001d  OpDrop 2
   03016  0x001c  OpPop
   03017  0x0013  OpJumpRelative2 -> L0310C
@@ -1346,19 +1346,19 @@ L03019:
   03022  0x0019  OpPushImmediate16 107
   03024  0x0001  OpAddAlt
   03025  0x0019  OpPushImmediate16 1
-  03027  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  03027  0x019e  OpPlayUISound
   03028  0x001c  OpPop
   03029  0x001c  OpPop
   0302A  0x0032  OpPushLocal 12
   0302C  0x0019  OpPushImmediate16 3
   0302E  0x0019  OpPushImmediate16 2
-  03030  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  03030  0x01bc  OpSwitchAnimAndLoop
   03031  0x001d  OpDrop 2
   03033  0x001c  OpPop
   03034  0x0032  OpPushLocal 12
   03036  0x0019  OpPushImmediate16 5
   03038  0x0019  OpPushImmediate16 2
-  0303A  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  0303A  0x01bd  OpSetRenderSlotPendingAnim
   0303B  0x001d  OpDrop 2
   0303D  0x001c  OpPop
   0303E  0x0013  OpJumpRelative2 -> L0310C
@@ -1371,19 +1371,19 @@ L03040:
   03049  0x0019  OpPushImmediate16 117
   0304B  0x0001  OpAddAlt
   0304C  0x0019  OpPushImmediate16 1
-  0304E  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  0304E  0x019e  OpPlayUISound
   0304F  0x001c  OpPop
   03050  0x001c  OpPop
   03051  0x0032  OpPushLocal 12
   03053  0x0019  OpPushImmediate16 3
   03055  0x0019  OpPushImmediate16 2
-  03057  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  03057  0x01bc  OpSwitchAnimAndLoop
   03058  0x001d  OpDrop 2
   0305A  0x001c  OpPop
   0305B  0x0032  OpPushLocal 12
   0305D  0x0019  OpPushImmediate16 5
   0305F  0x0019  OpPushImmediate16 2
-  03061  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  03061  0x01bd  OpSetRenderSlotPendingAnim
   03062  0x001d  OpDrop 2
   03064  0x001c  OpPop
   03065  0x0013  OpJumpRelative2 -> L0310C
@@ -1396,19 +1396,19 @@ L03067:
   03070  0x0019  OpPushImmediate16 117
   03072  0x0001  OpAddAlt
   03073  0x0019  OpPushImmediate16 1
-  03075  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  03075  0x019e  OpPlayUISound
   03076  0x001c  OpPop
   03077  0x001c  OpPop
   03078  0x0032  OpPushLocal 12
   0307A  0x0019  OpPushImmediate16 3
   0307C  0x0019  OpPushImmediate16 2
-  0307E  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  0307E  0x01bc  OpSwitchAnimAndLoop
   0307F  0x001d  OpDrop 2
   03081  0x001c  OpPop
   03082  0x0032  OpPushLocal 12
   03084  0x0019  OpPushImmediate16 5
   03086  0x0019  OpPushImmediate16 2
-  03088  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  03088  0x01bd  OpSetRenderSlotPendingAnim
   03089  0x001d  OpDrop 2
   0308B  0x001c  OpPop
   0308C  0x0013  OpJumpRelative2 -> L0310C
@@ -1420,20 +1420,20 @@ L0308E:
   03095  0x0032  OpPushLocal 12
   03097  0x0019  OpPushImmediate16 3
   03099  0x0019  OpPushImmediate16 2
-  0309B  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  0309B  0x01bc  OpSwitchAnimAndLoop
   0309C  0x001d  OpDrop 2
   0309E  0x001c  OpPop
   0309F  0x0030  OpPushImmediate32 9483 0
   030A2  0x0032  OpPushLocal 12
   030A4  0x0032  OpPushLocal 10
   030A6  0x0019  OpPushImmediate16 3
-  030A8  0x010f  KERO_NATIVE_START_SCRIPT
+  030A8  0x010f  OpStartScript
   030A9  0x001d  OpDrop 3
   030AB  0x001c  OpPop
   030AC  0x0032  OpPushLocal 12
   030AE  0x0019  OpPushImmediate16 0
   030B0  0x0019  OpPushImmediate16 2
-  030B2  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  030B2  0x01bd  OpSetRenderSlotPendingAnim
   030B3  0x001d  OpDrop 2
   030B5  0x001c  OpPop
   030B6  0x0013  OpJumpRelative2 -> L0310C
@@ -1445,20 +1445,20 @@ L030B8:
   030BF  0x0032  OpPushLocal 12
   030C1  0x0019  OpPushImmediate16 3
   030C3  0x0019  OpPushImmediate16 2
-  030C5  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  030C5  0x01bc  OpSwitchAnimAndLoop
   030C6  0x001d  OpDrop 2
   030C8  0x001c  OpPop
   030C9  0x0030  OpPushImmediate32 9732 0
   030CC  0x0032  OpPushLocal 12
   030CE  0x0032  OpPushLocal 10
   030D0  0x0019  OpPushImmediate16 3
-  030D2  0x010f  KERO_NATIVE_START_SCRIPT
+  030D2  0x010f  OpStartScript
   030D3  0x001d  OpDrop 3
   030D5  0x001c  OpPop
   030D6  0x0032  OpPushLocal 12
   030D8  0x0019  OpPushImmediate16 5
   030DA  0x0019  OpPushImmediate16 2
-  030DC  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  030DC  0x01bd  OpSetRenderSlotPendingAnim
   030DD  0x001d  OpDrop 2
   030DF  0x001c  OpPop
   030E0  0x0013  OpJumpRelative2 -> L0310C
@@ -1470,27 +1470,27 @@ L030E2:
   030E9  0x0032  OpPushLocal 12
   030EB  0x0019  OpPushImmediate16 3
   030ED  0x0019  OpPushImmediate16 2
-  030EF  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  030EF  0x01bc  OpSwitchAnimAndLoop
   030F0  0x001d  OpDrop 2
   030F2  0x001c  OpPop
   030F3  0x0030  OpPushImmediate32 9981 0
   030F6  0x0032  OpPushLocal 12
   030F8  0x0032  OpPushLocal 10
   030FA  0x0019  OpPushImmediate16 3
-  030FC  0x010f  KERO_NATIVE_START_SCRIPT
+  030FC  0x010f  OpStartScript
   030FD  0x001d  OpDrop 3
   030FF  0x001c  OpPop
   03100  0x0032  OpPushLocal 12
   03102  0x0019  OpPushImmediate16 0
   03104  0x0019  OpPushImmediate16 2
-  03106  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  03106  0x01bd  OpSetRenderSlotPendingAnim
   03107  0x001d  OpDrop 2
   03109  0x001c  OpPop
   0310A  0x0013  OpJumpRelative2 -> L0310C
 L0310C:
   0310C  0x0019  OpPushImmediate16 120
   0310E  0x0019  OpPushImmediate16 1
-  03110  0x0107  KERO_NATIVE_WAIT
+  03110  0x0107  OpWait
   03111  0x001c  OpPop
   03112  0x001c  OpPop
   03113  0x0032  OpPushLocal 3
@@ -1507,7 +1507,7 @@ L03125:
 L03168:
   03168  0x0019  OpPushImmediate16 0
   0316A  0x0019  OpPushImmediate16 1
-  0316C  0x029f  KERO_NATIVE_GET_RESULTS_VALUE
+  0316C  0x029f  OpGetResultsValue
   0316D  0x001c  OpPop
   0316E  0x001c  OpPop
   0316F  0x002c  OpPushResult
@@ -1519,7 +1519,7 @@ L03168:
   03179  0x0019  OpPushImmediate16 6
   0317B  0x0019  OpPushImmediate16 0
   0317D  0x0019  OpPushImmediate16 3
-  0317F  0x0148  KERO_NATIVE_ALLOC_RENDER_SLOT_ENTRY
+  0317F  0x0148  OpAllocRenderSlotEntry
   03180  0x001d  OpDrop 3
   03182  0x001c  OpPop
   03183  0x002c  OpPushResult
@@ -1531,17 +1531,17 @@ L03168:
   0318D  0x0019  OpPushImmediate16 48
   0318F  0x0019  OpPushImmediate16 49
   03191  0x0019  OpPushImmediate16 6
-  03193  0x02fa  KERO_NATIVE_PLAY_U_I_SOUND_AND_SHOW_LOCALIZED_MESSAGE
+  03193  0x02fa  OpPlayUISoundAndShowLocalizedMessage
   03194  0x001d  OpDrop 6
   03196  0x001c  OpPop
   03197  0x0019  OpPushImmediate16 90
   03199  0x0019  OpPushImmediate16 1
-  0319B  0x0107  KERO_NATIVE_WAIT
+  0319B  0x0107  OpWait
   0319C  0x001c  OpPop
   0319D  0x001c  OpPop
   0319E  0x0019  OpPushImmediate16 3
   031A0  0x0019  OpPushImmediate16 1
-  031A2  0x02a0  KERO_NATIVE_SET_RESULTS_PHASE
+  031A2  0x02a0  OpSetResultsPhase
   031A3  0x001c  OpPop
   031A4  0x001c  OpPop
   031A5  0x0019  OpPushImmediate16 24
@@ -1551,13 +1551,13 @@ L03168:
   031AD  0x0019  OpPushImmediate16 83
   031AF  0x0019  OpPushImmediate16 54
   031B1  0x0019  OpPushImmediate16 6
-  031B3  0x02fa  KERO_NATIVE_PLAY_U_I_SOUND_AND_SHOW_LOCALIZED_MESSAGE
+  031B3  0x02fa  OpPlayUISoundAndShowLocalizedMessage
   031B4  0x001d  OpDrop 6
   031B6  0x001c  OpPop
 L031B7:
   031B7  0x0019  OpPushImmediate16 1
   031B9  0x0019  OpPushImmediate16 1
-  031BB  0x029f  KERO_NATIVE_GET_RESULTS_VALUE
+  031BB  0x029f  OpGetResultsValue
   031BC  0x001c  OpPop
   031BD  0x001c  OpPop
   031BE  0x002c  OpPushResult
@@ -1565,7 +1565,7 @@ L031B7:
   031C0  0x0014  OpJumpRelativeIfZero -> L031CB
   031C2  0x0019  OpPushImmediate16 1
   031C4  0x0019  OpPushImmediate16 1
-  031C6  0x0107  KERO_NATIVE_WAIT
+  031C6  0x0107  OpWait
   031C7  0x001c  OpPop
   031C8  0x001c  OpPop
   031C9  0x0016  OpJumpRelative -> L031B7
@@ -1573,13 +1573,13 @@ L031CB:
   031CB  0x0032  OpPushLocal 4
   031CD  0x0019  OpPushImmediate16 6
   031CF  0x0019  OpPushImmediate16 2
-  031D1  0x01bc  KERO_NATIVE_SWITCH_ANIM_AND_LOOP
+  031D1  0x01bc  OpSwitchAnimAndLoop
   031D2  0x001d  OpDrop 2
   031D4  0x001c  OpPop
   031D5  0x0032  OpPushLocal 4
   031D7  0x0019  OpPushImmediate16 7
   031D9  0x0019  OpPushImmediate16 2
-  031DB  0x01bd  KERO_NATIVE_SET_RENDER_SLOT_PENDING_ANIM
+  031DB  0x01bd  OpSetRenderSlotPendingAnim
   031DC  0x001d  OpDrop 2
   031DE  0x001c  OpPop
   031DF  0x0019  OpPushImmediate16 25
@@ -1589,12 +1589,12 @@ L031CB:
   031E7  0x0019  OpPushImmediate16 58
   031E9  0x0019  OpPushImmediate16 59
   031EB  0x0019  OpPushImmediate16 6
-  031ED  0x02fa  KERO_NATIVE_PLAY_U_I_SOUND_AND_SHOW_LOCALIZED_MESSAGE
+  031ED  0x02fa  OpPlayUISoundAndShowLocalizedMessage
   031EE  0x001d  OpDrop 6
   031F0  0x001c  OpPop
   031F1  0x0019  OpPushImmediate16 30
   031F3  0x0019  OpPushImmediate16 1
-  031F5  0x0107  KERO_NATIVE_WAIT
+  031F5  0x0107  OpWait
   031F6  0x001c  OpPop
   031F7  0x001c  OpPop
   031F8  0x0032  OpPushLocal 4
@@ -1603,13 +1603,13 @@ L031CB:
 L03F8B:
   03F8B  0x0019  OpPushImmediate16 30
   03F8D  0x0019  OpPushImmediate16 1
-  03F8F  0x0107  KERO_NATIVE_WAIT
+  03F8F  0x0107  OpWait
   03F90  0x001c  OpPop
   03F91  0x001c  OpPop
 L03F92:
   03F92  0x0019  OpPushImmediate16 2
   03F94  0x0019  OpPushImmediate16 1
-  03F96  0x02a0  KERO_NATIVE_SET_RESULTS_PHASE
+  03F96  0x02a0  OpSetResultsPhase
   03F97  0x001c  OpPop
   03F98  0x001c  OpPop
   03F99  0x0020  OpRestoreFrame

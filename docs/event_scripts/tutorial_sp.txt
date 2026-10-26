@@ -4,7 +4,7 @@ L0073E:
   00740  0x001b  OpPushLocalRef 3
   00742  0x0019  OpPushImmediate16 0
   00744  0x0019  OpPushImmediate16 1
-  00746  0x02b4  KERO_NATIVE_GET_LEVEL_EFFECT_ACTOR
+  00746  0x02b4  OpGetLevelEffectActor
   00747  0x001c  OpPop
   00748  0x001c  OpPop
   00749  0x002c  OpPushResult
@@ -14,7 +14,7 @@ L0073E:
   0074F  0x0032  OpPushLocal 3
   00751  0x001a  OpPushImmediateWord 0 16
   00754  0x0019  OpPushImmediate16 2
-  00756  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  00756  0x0113  OpSetActorFlags
   00757  0x001d  OpDrop 2
   00759  0x001c  OpPop
   0075A  0x0032  OpPushLocal 3
@@ -22,7 +22,7 @@ L0073E:
   0075E  0x0019  OpPushImmediate16 2
   00760  0x0019  OpPushImmediate16 17
   00762  0x0019  OpPushImmediate16 4
-  00764  0x0157  KERO_NATIVE_ALLOC_TASK_AND_APPLY_SPAWN_TEMPLATE_INLINE1
+  00764  0x0157  OpAllocTaskAndApplySpawnTemplateInline1
   00765  0x001d  OpDrop 4
   00767  0x001c  OpPop
   00768  0x0032  OpPushLocal 3
@@ -30,7 +30,7 @@ L0073E:
   0076C  0x0019  OpPushImmediate16 2
   0076E  0x0019  OpPushImmediate16 19
   00770  0x0019  OpPushImmediate16 4
-  00772  0x0156  KERO_NATIVE_STEP_TRAIL_POOL
+  00772  0x0156  OpStepTrailPool
   00773  0x001d  OpDrop 4
   00775  0x001c  OpPop
   00776  0x0032  OpPushLocal 3
@@ -38,7 +38,7 @@ L0073E:
   0077A  0x0019  OpPushImmediate16 2
   0077C  0x0019  OpPushImmediate16 18
   0077E  0x0019  OpPushImmediate16 4
-  00780  0x0157  KERO_NATIVE_ALLOC_TASK_AND_APPLY_SPAWN_TEMPLATE_INLINE1
+  00780  0x0157  OpAllocTaskAndApplySpawnTemplateInline1
   00781  0x001d  OpDrop 4
   00783  0x001c  OpPop
   00784  0x0032  OpPushLocal 3
@@ -47,33 +47,33 @@ L0073E:
   0078A  0x0019  OpPushImmediate16 20
   0078C  0x0019  OpPushImmediate16 27
   0078E  0x0019  OpPushImmediate16 1
-  00790  0x0111  KERO_NATIVE_GET_ACTOR
+  00790  0x0111  OpGetActor
   00791  0x001c  OpPop
   00792  0x001c  OpPop
   00793  0x002c  OpPushResult
   00794  0x0019  OpPushImmediate16 5
-  00796  0x018c  KERO_NATIVE_ALLOC_TASK_AND_APPLY_SPAWN_TEMPLATE
+  00796  0x018c  OpAllocTaskAndApplySpawnTemplate
   00797  0x001d  OpDrop 5
   00799  0x001c  OpPop
   0079A  0x0032  OpPushLocal 3
   0079C  0x0019  OpPushImmediate16 3
   0079E  0x001a  OpPushImmediateWord 0 17008
   007A1  0x0019  OpPushImmediate16 3
-  007A3  0x0290  KERO_NATIVE_SET_TASK_PARTICLE_SPIN
+  007A3  0x0290  OpSetTaskParticleSpin
   007A4  0x001d  OpDrop 3
   007A6  0x001c  OpPop
   007A7  0x0032  OpPushLocal 3
   007A9  0x0019  OpPushImmediate16 3
   007AB  0x0019  OpPushImmediate16 2048
   007AD  0x0019  OpPushImmediate16 3
-  007AF  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  007AF  0x0158  OpSetTaskFlags
   007B0  0x001d  OpDrop 3
   007B2  0x001c  OpPop
   007B3  0x0032  OpPushLocal 3
   007B5  0x0019  OpPushImmediate16 -1
   007B7  0x0019  OpPushImmediate16 4
   007B9  0x0019  OpPushImmediate16 3
-  007BB  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  007BB  0x0158  OpSetTaskFlags
   007BC  0x001d  OpDrop 3
   007BE  0x001c  OpPop
 L007BF:
@@ -94,7 +94,7 @@ L007CE:
   007D2  0x0032  OpPushLocal -4
   007D4  0x0019  OpPushImmediate16 -1
   007D6  0x0019  OpPushImmediate16 3
-  007D8  0x0119  KERO_NATIVE_ALLOC_ACTOR
+  007D8  0x0119  OpAllocActor
   007D9  0x001d  OpDrop 3
   007DB  0x001c  OpPop
   007DC  0x002c  OpPushResult
@@ -106,14 +106,14 @@ L007CE:
   007E6  0x001a  OpPushImmediateWord 0 8192
   007E9  0x0006  OpBitwiseOr
   007EA  0x0019  OpPushImmediate16 2
-  007EC  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  007EC  0x0114  OpClearActorFlags
   007ED  0x001d  OpDrop 2
   007EF  0x001c  OpPop
   007F0  0x0032  OpPushLocal -4
   007F2  0x0032  OpPushLocal 2
   007F4  0x0019  OpPushImmediate16 0
   007F6  0x0019  OpPushImmediate16 3
-  007F8  0x0264  KERO_NATIVE_SET_ACTOR_POS_FROM_EXTRA_DATA
+  007F8  0x0264  OpSetActorPosFromExtraData
   007F9  0x001d  OpDrop 3
   007FB  0x001c  OpPop
   007FC  0x0032  OpPushLocal -3
@@ -125,7 +125,7 @@ L007CE:
   00807  0x0019  OpPushImmediate16 4
   00809  0x0019  OpPushImmediate16 21
   0080B  0x0019  OpPushImmediate16 4
-  0080D  0x0156  KERO_NATIVE_STEP_TRAIL_POOL
+  0080D  0x0156  OpStepTrailPool
   0080E  0x001d  OpDrop 4
   00810  0x001c  OpPop
   00811  0x0016  OpJumpRelative -> L00821
@@ -135,35 +135,35 @@ L00813:
   00817  0x0019  OpPushImmediate16 4
   00819  0x0019  OpPushImmediate16 22
   0081B  0x0019  OpPushImmediate16 4
-  0081D  0x0156  KERO_NATIVE_STEP_TRAIL_POOL
+  0081D  0x0156  OpStepTrailPool
   0081E  0x001d  OpDrop 4
   00820  0x001c  OpPop
 L00821:
   00821  0x0019  OpPushImmediate16 60
   00823  0x0019  OpPushImmediate16 1
-  00825  0x0107  KERO_NATIVE_WAIT
+  00825  0x0107  OpWait
   00826  0x001c  OpPop
   00827  0x001c  OpPop
   00828  0x0019  OpPushImmediate16 1
   0082A  0x0019  OpPushImmediate16 1
-  0082C  0x0107  KERO_NATIVE_WAIT
+  0082C  0x0107  OpWait
   0082D  0x001c  OpPop
   0082E  0x001c  OpPop
   0082F  0x0019  OpPushImmediate16 45
   00831  0x0019  OpPushImmediate16 1
-  00833  0x0107  KERO_NATIVE_WAIT
+  00833  0x0107  OpWait
   00834  0x001c  OpPop
   00835  0x001c  OpPop
   00836  0x0032  OpPushLocal 2
   00838  0x0019  OpPushImmediate16 1
-  0083A  0x011a  KERO_NATIVE_RELEASE_ACTOR
+  0083A  0x011a  OpReleaseActor
   0083B  0x001c  OpPop
   0083C  0x001c  OpPop
   0083D  0x0016  OpJumpRelative -> L00846
 L0083F:
   0083F  0x0019  OpPushImmediate16 45
   00841  0x0019  OpPushImmediate16 1
-  00843  0x0107  KERO_NATIVE_WAIT
+  00843  0x0107  OpWait
   00844  0x001c  OpPop
   00845  0x001c  OpPop
 L00846:
@@ -174,7 +174,7 @@ L00848:
   0084A  0x001b  OpPushLocalRef 2
   0084C  0x0019  OpPushImmediate16 0
   0084E  0x0019  OpPushImmediate16 1
-  00850  0x02b4  KERO_NATIVE_GET_LEVEL_EFFECT_ACTOR
+  00850  0x02b4  OpGetLevelEffectActor
   00851  0x001c  OpPop
   00852  0x001c  OpPop
   00853  0x002c  OpPushResult
@@ -185,45 +185,45 @@ L00848:
   0085B  0x0019  OpPushImmediate16 -1
   0085D  0x0019  OpPushImmediate16 4
   0085F  0x0019  OpPushImmediate16 3
-  00861  0x0159  KERO_NATIVE_CLEAR_TASK_FLAGS
+  00861  0x0159  OpClearTaskFlags
   00862  0x001d  OpDrop 3
   00864  0x001c  OpPop
   00865  0x0019  OpPushImmediate16 1
   00867  0x0019  OpPushImmediate16 1
-  00869  0x0107  KERO_NATIVE_WAIT
+  00869  0x0107  OpWait
   0086A  0x001c  OpPop
   0086B  0x001c  OpPop
   0086C  0x0032  OpPushLocal 2
   0086E  0x0019  OpPushImmediate16 0
   00870  0x0019  OpPushImmediate16 4
   00872  0x0019  OpPushImmediate16 3
-  00874  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  00874  0x0158  OpSetTaskFlags
   00875  0x001d  OpDrop 3
   00877  0x001c  OpPop
   00878  0x0032  OpPushLocal 2
   0087A  0x0019  OpPushImmediate16 2
   0087C  0x0019  OpPushImmediate16 4
   0087E  0x0019  OpPushImmediate16 3
-  00880  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  00880  0x0158  OpSetTaskFlags
   00881  0x001d  OpDrop 3
   00883  0x001c  OpPop
   00884  0x0032  OpPushLocal 2
   00886  0x0019  OpPushImmediate16 3
   00888  0x0019  OpPushImmediate16 4
   0088A  0x0019  OpPushImmediate16 3
-  0088C  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  0088C  0x0158  OpSetTaskFlags
   0088D  0x001d  OpDrop 3
   0088F  0x001c  OpPop
   00890  0x0019  OpPushImmediate16 90
   00892  0x0019  OpPushImmediate16 1
-  00894  0x0107  KERO_NATIVE_WAIT
+  00894  0x0107  OpWait
   00895  0x001c  OpPop
   00896  0x001c  OpPop
   00897  0x0032  OpPushLocal 2
   00899  0x0019  OpPushImmediate16 -1
   0089B  0x0019  OpPushImmediate16 4
   0089D  0x0019  OpPushImmediate16 3
-  0089F  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  0089F  0x0158  OpSetTaskFlags
   008A0  0x001d  OpDrop 3
   008A2  0x001c  OpPop
 L008A3:
@@ -239,7 +239,7 @@ L0121C:
   01227  0x0019  OpPushImmediate16 5
   01229  0x0032  OpPushLocal 2
   0122B  0x0019  OpPushImmediate16 3
-  0122D  0x01c6  KERO_NATIVE_FIND_NTH_CHILD_OF_TYPE
+  0122D  0x01c6  OpFindNthChildOfType
   0122E  0x001d  OpDrop 3
   01230  0x001c  OpPop
   01231  0x002c  OpPushResult
@@ -252,7 +252,7 @@ L01233:
   0123B  0x001a  OpPushImmediateWord 0 8192
   0123E  0x0006  OpBitwiseOr
   0123F  0x0019  OpPushImmediate16 2
-  01241  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  01241  0x0113  OpSetActorFlags
   01242  0x001d  OpDrop 2
   01244  0x001c  OpPop
   01245  0x001b  OpPushLocalRef 2
@@ -265,7 +265,7 @@ L01233:
   01251  0x0019  OpPushImmediate16 5
   01253  0x0032  OpPushLocal 2
   01255  0x0019  OpPushImmediate16 3
-  01257  0x01c6  KERO_NATIVE_FIND_NTH_CHILD_OF_TYPE
+  01257  0x01c6  OpFindNthChildOfType
   01258  0x001d  OpDrop 3
   0125A  0x001c  OpPop
   0125B  0x002c  OpPushResult
@@ -279,7 +279,7 @@ L0167D:
   0167F  0x0032  OpPushLocal -2
   01681  0x0019  OpPushImmediate16 1
   01683  0x0019  OpPushImmediate16 2
-  01685  0x0283  KERO_NATIVE_SET_MYSTERY_SPACE_BOB_MODE
+  01685  0x0283  OpSetMysterySpaceBobMode
   01686  0x001d  OpDrop 2
   01688  0x001c  OpPop
   01689  0x0020  OpRestoreFrame
@@ -295,7 +295,7 @@ L016E0:
   016EE  0x0032  OpPushLocal -2
   016F0  0x0019  OpPushImmediate16 1
   016F2  0x0019  OpPushImmediate16 8
-  016F4  0x029a  KERO_NATIVE_START_SCENE_VIEW_DUEL
+  016F4  0x029a  OpStartSceneViewDuel
   016F5  0x001d  OpDrop 8
   016F7  0x001c  OpPop
   016F8  0x0020  OpRestoreFrame
@@ -305,13 +305,13 @@ L01DCE:
   01DD0  0x0032  OpPushLocal -2
   01DD2  0x001a  OpPushImmediateWord 0 8192
   01DD5  0x0019  OpPushImmediate16 2
-  01DD7  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  01DD7  0x0113  OpSetActorFlags
   01DD8  0x001d  OpDrop 2
   01DDA  0x001c  OpPop
   01DDB  0x001b  OpPushLocalRef 4
   01DDD  0x0019  OpPushImmediate16 7
   01DDF  0x0019  OpPushImmediate16 1
-  01DE1  0x0111  KERO_NATIVE_GET_ACTOR
+  01DE1  0x0111  OpGetActor
   01DE2  0x001c  OpPop
   01DE3  0x001c  OpPop
   01DE4  0x002c  OpPushResult
@@ -321,7 +321,7 @@ L01DCE:
   01DEA  0x0019  OpPushImmediate16 5
   01DEC  0x0019  OpPushImmediate16 1
   01DEE  0x0019  OpPushImmediate16 3
-  01DF0  0x01c6  KERO_NATIVE_FIND_NTH_CHILD_OF_TYPE
+  01DF0  0x01c6  OpFindNthChildOfType
   01DF1  0x001d  OpDrop 3
   01DF3  0x001c  OpPop
   01DF4  0x002c  OpPushResult
@@ -331,32 +331,32 @@ L01DCE:
   01DFA  0x0032  OpPushLocal 11
   01DFC  0x0019  OpPushImmediate16 64
   01DFE  0x0019  OpPushImmediate16 2
-  01E00  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  01E00  0x0113  OpSetActorFlags
   01E01  0x001d  OpDrop 2
   01E03  0x001c  OpPop
 L01E04:
   01E04  0x0019  OpPushImmediate16 0
-  01E06  0x01d1  KERO_NATIVE_SET_LEVEL_SUB_STATE6
+  01E06  0x01d1  OpSetLevelSubState6
   01E07  0x001c  OpPop
   01E08  0x0019  OpPushImmediate16 62
   01E0A  0x0019  OpPushImmediate16 500
   01E0C  0x0019  OpPushImmediate16 2
-  01E0E  0x02ee  KERO_NATIVE_SET_MUSIC_STREAM_VOLUME_RAMP
+  01E0E  0x02ee  OpSetMusicStreamVolumeRamp
   01E0F  0x001d  OpDrop 2
   01E11  0x001c  OpPop
   01E12  0x0019  OpPushImmediate16 336
   01E14  0x0019  OpPushImmediate16 1
-  01E16  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  01E16  0x019e  OpPlayUISound
   01E17  0x001c  OpPop
   01E18  0x001c  OpPop
   01E19  0x0019  OpPushImmediate16 10
   01E1B  0x0019  OpPushImmediate16 1
-  01E1D  0x0107  KERO_NATIVE_WAIT
+  01E1D  0x0107  OpWait
   01E1E  0x001c  OpPop
   01E1F  0x001c  OpPop
   01E20  0x001b  OpPushLocalRef 12
   01E22  0x0019  OpPushImmediate16 0
-  01E24  0x0272  KERO_NATIVE_GET_ACTIVE_PLAYER
+  01E24  0x0272  OpGetActivePlayer
   01E25  0x001c  OpPop
   01E26  0x002c  OpPushResult
   01E27  0x0023  OpStoreTopToIndirect
@@ -364,7 +364,7 @@ L01E28:
   01E28  0x0019  OpPushImmediate16 1
   01E2A  0x0019  OpPushImmediate16 0
   01E2C  0x0019  OpPushImmediate16 2
-  01E2E  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  01E2E  0x0154  OpGetLevelDataValue
   01E2F  0x001d  OpDrop 2
   01E31  0x001c  OpPop
   01E32  0x002c  OpPushResult
@@ -373,14 +373,14 @@ L01E28:
   01E36  0x0014  OpJumpRelativeIfZero -> L02144
   01E38  0x0019  OpPushImmediate16 1
   01E3A  0x0019  OpPushImmediate16 1
-  01E3C  0x0107  KERO_NATIVE_WAIT
+  01E3C  0x0107  OpWait
   01E3D  0x001c  OpPop
   01E3E  0x001c  OpPop
   01E3F  0x001b  OpPushLocalRef 3
   01E41  0x0019  OpPushImmediate16 2
   01E43  0x0019  OpPushImmediate16 0
   01E45  0x0019  OpPushImmediate16 2
-  01E47  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  01E47  0x0154  OpGetLevelDataValue
   01E48  0x001d  OpDrop 2
   01E4A  0x001c  OpPop
   01E4B  0x002c  OpPushResult
@@ -394,36 +394,36 @@ L01E28:
   01E57  0x0014  OpJumpRelativeIfZero -> L02113
   01E59  0x0019  OpPushImmediate16 1
   01E5B  0x0019  OpPushImmediate16 1
-  01E5D  0x01b9  KERO_NATIVE_ACTIVATE_VIEW
+  01E5D  0x01b9  OpActivateView
   01E5E  0x001c  OpPop
   01E5F  0x001c  OpPop
   01E60  0x0019  OpPushImmediate16 0
   01E62  0x0019  OpPushImmediate16 1
-  01E64  0x01b1  KERO_NATIVE_SET_CAMERA_MODE
+  01E64  0x01b1  OpSetCameraMode
   01E65  0x001c  OpPop
   01E66  0x001c  OpPop
   01E67  0x0032  OpPushLocal 4
   01E69  0x0019  OpPushImmediate16 0
   01E6B  0x0019  OpPushImmediate16 2
-  01E6D  0x01b6  KERO_NATIVE_SET_CAMERA_FOLLOW_TARGET
+  01E6D  0x01b6  OpSetCameraFollowTarget
   01E6E  0x001d  OpDrop 2
   01E70  0x001c  OpPop
   01E71  0x0019  OpPushImmediate16 0
   01E73  0x001a  OpPushImmediateWord 0 16544
   01E76  0x001a  OpPushImmediateWord 0 16512
   01E79  0x0019  OpPushImmediate16 3
-  01E7B  0x01bb  KERO_NATIVE_PLACE_FOLLOW_VIEW_EYE
+  01E7B  0x01bb  OpPlaceFollowViewEye
   01E7C  0x001d  OpDrop 3
   01E7E  0x001c  OpPop
   01E7F  0x0019  OpPushImmediate16 0
-  01E81  0x01b5  KERO_NATIVE_REFRESH_CAMERA_LOOK_AT
+  01E81  0x01b5  OpRefreshCameraLookAt
   01E82  0x001c  OpPop
   01E83  0x0019  OpPushImmediate16 0
   01E85  0x001a  OpPushImmediateWord 0 16256
   01E88  0x001a  OpPushImmediateWord -13107 15948
   01E8B  0x001a  OpPushImmediateWord -10486 15395
   01E8E  0x0019  OpPushImmediate16 4
-  01E90  0x0195  KERO_NATIVE_START_SCENE_LIGHT_FADE
+  01E90  0x0195  OpStartSceneLightFade
   01E91  0x001d  OpDrop 4
   01E93  0x001c  OpPop
   01E94  0x0019  OpPushImmediate16 1
@@ -431,7 +431,7 @@ L01E28:
   01E99  0x001a  OpPushImmediateWord -13107 15948
   01E9C  0x001a  OpPushImmediateWord -10486 15395
   01E9F  0x0019  OpPushImmediate16 4
-  01EA1  0x0195  KERO_NATIVE_START_SCENE_LIGHT_FADE
+  01EA1  0x0195  OpStartSceneLightFade
   01EA2  0x001d  OpDrop 4
   01EA4  0x001c  OpPop
   01EA5  0x0019  OpPushImmediate16 2
@@ -439,7 +439,7 @@ L01E28:
   01EAA  0x001a  OpPushImmediateWord -13107 15948
   01EAD  0x001a  OpPushImmediateWord -10486 15395
   01EB0  0x0019  OpPushImmediate16 4
-  01EB2  0x0195  KERO_NATIVE_START_SCENE_LIGHT_FADE
+  01EB2  0x0195  OpStartSceneLightFade
   01EB3  0x001d  OpDrop 4
   01EB5  0x001c  OpPop
   01EB6  0x001b  OpPushLocalRef 5
@@ -447,7 +447,7 @@ L01E28:
   01EBA  0x0032  OpPushLocal 4
   01EBC  0x0019  OpPushImmediate16 -1
   01EBE  0x0019  OpPushImmediate16 3
-  01EC0  0x0119  KERO_NATIVE_ALLOC_ACTOR
+  01EC0  0x0119  OpAllocActor
   01EC1  0x001d  OpDrop 3
   01EC3  0x001c  OpPop
   01EC4  0x002c  OpPushResult
@@ -457,7 +457,7 @@ L01E28:
   01ECA  0x0019  OpPushImmediate16 11
   01ECC  0x0019  OpPushImmediate16 0
   01ECE  0x0019  OpPushImmediate16 3
-  01ED0  0x0148  KERO_NATIVE_ALLOC_RENDER_SLOT_ENTRY
+  01ED0  0x0148  OpAllocRenderSlotEntry
   01ED1  0x001d  OpDrop 3
   01ED3  0x001c  OpPop
   01ED4  0x002c  OpPushResult
@@ -465,13 +465,13 @@ L01E28:
   01ED6  0x0032  OpPushLocal 5
   01ED8  0x0019  OpPushImmediate16 64
   01EDA  0x0019  OpPushImmediate16 2
-  01EDC  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  01EDC  0x0114  OpClearActorFlags
   01EDD  0x001d  OpDrop 2
   01EDF  0x001c  OpPop
   01EE0  0x0032  OpPushLocal 6
   01EE2  0x0032  OpPushLocal 5
   01EE4  0x0019  OpPushImmediate16 2
-  01EE6  0x011f  KERO_NATIVE_SET_MOTION_TARGET
+  01EE6  0x011f  OpSetMotionTarget
   01EE7  0x001d  OpDrop 2
   01EE9  0x001c  OpPop
   01EEA  0x0032  OpPushLocal 6
@@ -479,14 +479,14 @@ L01E28:
   01EEE  0x001a  OpPushImmediateWord 0 16256
   01EF1  0x0019  OpPushImmediate16 0
   01EF3  0x0019  OpPushImmediate16 4
-  01EF5  0x0127  KERO_NATIVE_SET_MOTION_PLACE_POINT
+  01EF5  0x0127  OpSetMotionPlacePoint
   01EF6  0x001d  OpDrop 4
   01EF8  0x001c  OpPop
   01EF9  0x0032  OpPushLocal 6
   01EFB  0x0019  OpPushImmediate16 1
   01EFD  0x0019  OpPushImmediate16 0
   01EFF  0x0019  OpPushImmediate16 3
-  01F01  0x0131  KERO_NATIVE_SET_MOTION_PLACE_ROTATION
+  01F01  0x0131  OpSetMotionPlaceRotation
   01F02  0x001d  OpDrop 3
   01F04  0x001c  OpPop
   01F05  0x0032  OpPushLocal 5
@@ -494,19 +494,19 @@ L01E28:
   01F09  0x0019  OpPushImmediate16 3
   01F0B  0x0019  OpPushImmediate16 49
   01F0D  0x0019  OpPushImmediate16 4
-  01F0F  0x0156  KERO_NATIVE_STEP_TRAIL_POOL
+  01F0F  0x0156  OpStepTrailPool
   01F10  0x001d  OpDrop 4
   01F12  0x001c  OpPop
   01F13  0x0032  OpPushLocal 5
   01F15  0x0019  OpPushImmediate16 1
   01F17  0x0019  OpPushImmediate16 32
   01F19  0x0019  OpPushImmediate16 3
-  01F1B  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  01F1B  0x0158  OpSetTaskFlags
   01F1C  0x001d  OpDrop 3
   01F1E  0x001c  OpPop
   01F1F  0x0019  OpPushImmediate16 5
   01F21  0x0019  OpPushImmediate16 1
-  01F23  0x0107  KERO_NATIVE_WAIT
+  01F23  0x0107  OpWait
   01F24  0x001c  OpPop
   01F25  0x001c  OpPop
   01F26  0x001b  OpPushLocalRef 7
@@ -514,7 +514,7 @@ L01E28:
   01F2A  0x0032  OpPushLocal 4
   01F2C  0x0019  OpPushImmediate16 -1
   01F2E  0x0019  OpPushImmediate16 3
-  01F30  0x0119  KERO_NATIVE_ALLOC_ACTOR
+  01F30  0x0119  OpAllocActor
   01F31  0x001d  OpDrop 3
   01F33  0x001c  OpPop
   01F34  0x002c  OpPushResult
@@ -524,7 +524,7 @@ L01E28:
   01F3A  0x0019  OpPushImmediate16 11
   01F3C  0x0019  OpPushImmediate16 0
   01F3E  0x0019  OpPushImmediate16 3
-  01F40  0x0148  KERO_NATIVE_ALLOC_RENDER_SLOT_ENTRY
+  01F40  0x0148  OpAllocRenderSlotEntry
   01F41  0x001d  OpDrop 3
   01F43  0x001c  OpPop
   01F44  0x002c  OpPushResult
@@ -532,13 +532,13 @@ L01E28:
   01F46  0x0032  OpPushLocal 7
   01F48  0x0019  OpPushImmediate16 64
   01F4A  0x0019  OpPushImmediate16 2
-  01F4C  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  01F4C  0x0114  OpClearActorFlags
   01F4D  0x001d  OpDrop 2
   01F4F  0x001c  OpPop
   01F50  0x0032  OpPushLocal 8
   01F52  0x0032  OpPushLocal 7
   01F54  0x0019  OpPushImmediate16 2
-  01F56  0x011f  KERO_NATIVE_SET_MOTION_TARGET
+  01F56  0x011f  OpSetMotionTarget
   01F57  0x001d  OpDrop 2
   01F59  0x001c  OpPop
   01F5A  0x0032  OpPushLocal 8
@@ -547,14 +547,14 @@ L01E28:
   01F61  0x0009  OpSetSignBit
   01F62  0x0019  OpPushImmediate16 0
   01F64  0x0019  OpPushImmediate16 4
-  01F66  0x0127  KERO_NATIVE_SET_MOTION_PLACE_POINT
+  01F66  0x0127  OpSetMotionPlacePoint
   01F67  0x001d  OpDrop 4
   01F69  0x001c  OpPop
   01F6A  0x0032  OpPushLocal 8
   01F6C  0x0019  OpPushImmediate16 1
   01F6E  0x0019  OpPushImmediate16 0
   01F70  0x0019  OpPushImmediate16 3
-  01F72  0x0131  KERO_NATIVE_SET_MOTION_PLACE_ROTATION
+  01F72  0x0131  OpSetMotionPlaceRotation
   01F73  0x001d  OpDrop 3
   01F75  0x001c  OpPop
   01F76  0x0032  OpPushLocal 7
@@ -562,7 +562,7 @@ L01E28:
   01F7A  0x0019  OpPushImmediate16 4
   01F7C  0x0019  OpPushImmediate16 51
   01F7E  0x0019  OpPushImmediate16 4
-  01F80  0x0156  KERO_NATIVE_STEP_TRAIL_POOL
+  01F80  0x0156  OpStepTrailPool
   01F81  0x001d  OpDrop 4
   01F83  0x001c  OpPop
   01F84  0x0032  OpPushLocal 7
@@ -570,7 +570,7 @@ L01E28:
   01F88  0x0019  OpPushImmediate16 4
   01F8A  0x0019  OpPushImmediate16 52
   01F8C  0x0019  OpPushImmediate16 4
-  01F8E  0x0156  KERO_NATIVE_STEP_TRAIL_POOL
+  01F8E  0x0156  OpStepTrailPool
   01F8F  0x001d  OpDrop 4
   01F91  0x001c  OpPop
   01F92  0x0032  OpPushLocal 7
@@ -578,18 +578,18 @@ L01E28:
   01F96  0x0019  OpPushImmediate16 4
   01F98  0x0019  OpPushImmediate16 53
   01F9A  0x0019  OpPushImmediate16 4
-  01F9C  0x0156  KERO_NATIVE_STEP_TRAIL_POOL
+  01F9C  0x0156  OpStepTrailPool
   01F9D  0x001d  OpDrop 4
   01F9F  0x001c  OpPop
   01FA0  0x0019  OpPushImmediate16 5
   01FA2  0x0019  OpPushImmediate16 1
-  01FA4  0x0107  KERO_NATIVE_WAIT
+  01FA4  0x0107  OpWait
   01FA5  0x001c  OpPop
   01FA6  0x001c  OpPop
   01FA7  0x0019  OpPushImmediate16 11
   01FA9  0x0032  OpPushLocal 12
   01FAB  0x0019  OpPushImmediate16 2
-  01FAD  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  01FAD  0x0154  OpGetLevelDataValue
   01FAE  0x001d  OpDrop 2
   01FB0  0x001c  OpPop
   01FB1  0x002c  OpPushResult
@@ -598,32 +598,32 @@ L01E28:
   01FB5  0x0014  OpJumpRelativeIfZero -> L01FC0
   01FB7  0x0019  OpPushImmediate16 371
   01FB9  0x0019  OpPushImmediate16 1
-  01FBB  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  01FBB  0x019e  OpPlayUISound
   01FBC  0x001c  OpPop
   01FBD  0x001c  OpPop
   01FBE  0x0016  OpJumpRelative -> L01FC7
 L01FC0:
   01FC0  0x0019  OpPushImmediate16 370
   01FC2  0x0019  OpPushImmediate16 1
-  01FC4  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  01FC4  0x019e  OpPlayUISound
   01FC5  0x001c  OpPop
   01FC6  0x001c  OpPop
 L01FC7:
   01FC7  0x0019  OpPushImmediate16 15
   01FC9  0x0019  OpPushImmediate16 1
-  01FCB  0x0107  KERO_NATIVE_WAIT
+  01FCB  0x0107  OpWait
   01FCC  0x001c  OpPop
   01FCD  0x001c  OpPop
   01FCE  0x0032  OpPushLocal 5
   01FD0  0x0019  OpPushImmediate16 1
   01FD2  0x0019  OpPushImmediate16 4
   01FD4  0x0019  OpPushImmediate16 3
-  01FD6  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  01FD6  0x0158  OpSetTaskFlags
   01FD7  0x001d  OpDrop 3
   01FD9  0x001c  OpPop
   01FDA  0x0019  OpPushImmediate16 40
   01FDC  0x0019  OpPushImmediate16 1
-  01FDE  0x0107  KERO_NATIVE_WAIT
+  01FDE  0x0107  OpWait
   01FDF  0x001c  OpPop
   01FE0  0x001c  OpPop
   01FE1  0x001b  OpPushLocalRef 9
@@ -631,7 +631,7 @@ L01FC7:
   01FE5  0x0032  OpPushLocal 4
   01FE7  0x0019  OpPushImmediate16 -1
   01FE9  0x0019  OpPushImmediate16 3
-  01FEB  0x0119  KERO_NATIVE_ALLOC_ACTOR
+  01FEB  0x0119  OpAllocActor
   01FEC  0x001d  OpDrop 3
   01FEE  0x001c  OpPop
   01FEF  0x002c  OpPushResult
@@ -641,7 +641,7 @@ L01FC7:
   01FF5  0x0019  OpPushImmediate16 11
   01FF7  0x0019  OpPushImmediate16 0
   01FF9  0x0019  OpPushImmediate16 3
-  01FFB  0x0148  KERO_NATIVE_ALLOC_RENDER_SLOT_ENTRY
+  01FFB  0x0148  OpAllocRenderSlotEntry
   01FFC  0x001d  OpDrop 3
   01FFE  0x001c  OpPop
   01FFF  0x002c  OpPushResult
@@ -649,13 +649,13 @@ L01FC7:
   02001  0x0032  OpPushLocal 9
   02003  0x0019  OpPushImmediate16 64
   02005  0x0019  OpPushImmediate16 2
-  02007  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  02007  0x0114  OpClearActorFlags
   02008  0x001d  OpDrop 2
   0200A  0x001c  OpPop
   0200B  0x0032  OpPushLocal 10
   0200D  0x0032  OpPushLocal 9
   0200F  0x0019  OpPushImmediate16 2
-  02011  0x011f  KERO_NATIVE_SET_MOTION_TARGET
+  02011  0x011f  OpSetMotionTarget
   02012  0x001d  OpDrop 2
   02014  0x001c  OpPop
   02015  0x0032  OpPushLocal 10
@@ -663,14 +663,14 @@ L01FC7:
   02019  0x001a  OpPushImmediateWord 0 16256
   0201C  0x0019  OpPushImmediate16 0
   0201E  0x0019  OpPushImmediate16 4
-  02020  0x0127  KERO_NATIVE_SET_MOTION_PLACE_POINT
+  02020  0x0127  OpSetMotionPlacePoint
   02021  0x001d  OpDrop 4
   02023  0x001c  OpPop
   02024  0x0032  OpPushLocal 10
   02026  0x0019  OpPushImmediate16 1
   02028  0x0019  OpPushImmediate16 0
   0202A  0x0019  OpPushImmediate16 3
-  0202C  0x0131  KERO_NATIVE_SET_MOTION_PLACE_ROTATION
+  0202C  0x0131  OpSetMotionPlaceRotation
   0202D  0x001d  OpDrop 3
   0202F  0x001c  OpPop
   02030  0x0032  OpPushLocal 9
@@ -679,12 +679,12 @@ L01FC7:
   02036  0x0019  OpPushImmediate16 56
   02038  0x0019  OpPushImmediate16 19
   0203A  0x0019  OpPushImmediate16 5
-  0203C  0x01ca  KERO_NATIVE_ALLOC_TASK_AND_APPLY_SPAWN_TEMPLATE_INLINE_QUANTIZED1
+  0203C  0x01ca  OpAllocTaskAndApplySpawnTemplateInlineQuantized1
   0203D  0x001d  OpDrop 5
   0203F  0x001c  OpPop
   02040  0x0019  OpPushImmediate16 5
   02042  0x0019  OpPushImmediate16 1
-  02044  0x0107  KERO_NATIVE_WAIT
+  02044  0x0107  OpWait
   02045  0x001c  OpPop
   02046  0x001c  OpPop
   02047  0x0032  OpPushLocal 9
@@ -692,7 +692,7 @@ L01FC7:
   0204B  0x0019  OpPushImmediate16 2
   0204D  0x0019  OpPushImmediate16 54
   0204F  0x0019  OpPushImmediate16 4
-  02051  0x0156  KERO_NATIVE_STEP_TRAIL_POOL
+  02051  0x0156  OpStepTrailPool
   02052  0x001d  OpDrop 4
   02054  0x001c  OpPop
   02055  0x0032  OpPushLocal 5
@@ -700,19 +700,19 @@ L01FC7:
   02059  0x0019  OpPushImmediate16 2
   0205B  0x0019  OpPushImmediate16 50
   0205D  0x0019  OpPushImmediate16 4
-  0205F  0x0156  KERO_NATIVE_STEP_TRAIL_POOL
+  0205F  0x0156  OpStepTrailPool
   02060  0x001d  OpDrop 4
   02062  0x001c  OpPop
   02063  0x0032  OpPushLocal 5
   02065  0x0019  OpPushImmediate16 2
   02067  0x0019  OpPushImmediate16 32
   02069  0x0019  OpPushImmediate16 3
-  0206B  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  0206B  0x0158  OpSetTaskFlags
   0206C  0x001d  OpDrop 3
   0206E  0x001c  OpPop
   0206F  0x0019  OpPushImmediate16 5
   02071  0x0019  OpPushImmediate16 1
-  02073  0x0107  KERO_NATIVE_WAIT
+  02073  0x0107  OpWait
   02074  0x001c  OpPop
   02075  0x001c  OpPop
   02076  0x0032  OpPushLocal 5
@@ -720,58 +720,58 @@ L01FC7:
   0207A  0x0019  OpPushImmediate16 2
   0207C  0x0019  OpPushImmediate16 55
   0207E  0x0019  OpPushImmediate16 4
-  02080  0x0157  KERO_NATIVE_ALLOC_TASK_AND_APPLY_SPAWN_TEMPLATE_INLINE1
+  02080  0x0157  OpAllocTaskAndApplySpawnTemplateInline1
   02081  0x001d  OpDrop 4
   02083  0x001c  OpPop
   02084  0x0019  OpPushImmediate16 5
   02086  0x0019  OpPushImmediate16 1
-  02088  0x0107  KERO_NATIVE_WAIT
+  02088  0x0107  OpWait
   02089  0x001c  OpPop
   0208A  0x001c  OpPop
   0208B  0x0032  OpPushLocal 5
   0208D  0x0019  OpPushImmediate16 3
   0208F  0x0019  OpPushImmediate16 4
   02091  0x0019  OpPushImmediate16 3
-  02093  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  02093  0x0158  OpSetTaskFlags
   02094  0x001d  OpDrop 3
   02096  0x001c  OpPop
   02097  0x0019  OpPushImmediate16 15
   02099  0x0019  OpPushImmediate16 1
-  0209B  0x0107  KERO_NATIVE_WAIT
+  0209B  0x0107  OpWait
   0209C  0x001c  OpPop
   0209D  0x001c  OpPop
   0209E  0x0032  OpPushLocal 9
   020A0  0x0019  OpPushImmediate16 1
   020A2  0x0019  OpPushImmediate16 4
   020A4  0x0019  OpPushImmediate16 3
-  020A6  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  020A6  0x0158  OpSetTaskFlags
   020A7  0x001d  OpDrop 3
   020A9  0x001c  OpPop
   020AA  0x0019  OpPushImmediate16 10
   020AC  0x0019  OpPushImmediate16 1
-  020AE  0x0107  KERO_NATIVE_WAIT
+  020AE  0x0107  OpWait
   020AF  0x001c  OpPop
   020B0  0x001c  OpPop
   020B1  0x0032  OpPushLocal 9
   020B3  0x0019  OpPushImmediate16 -1
   020B5  0x0019  OpPushImmediate16 4
   020B7  0x0019  OpPushImmediate16 3
-  020B9  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  020B9  0x0158  OpSetTaskFlags
   020BA  0x001d  OpDrop 3
   020BC  0x001c  OpPop
   020BD  0x0019  OpPushImmediate16 0
   020BF  0x0019  OpPushImmediate16 1
-  020C1  0x0196  KERO_NATIVE_RESTORE_SCENE_LIGHT_COLOR
+  020C1  0x0196  OpRestoreSceneLightColor
   020C2  0x001c  OpPop
   020C3  0x001c  OpPop
   020C4  0x0019  OpPushImmediate16 1
   020C6  0x0019  OpPushImmediate16 1
-  020C8  0x0196  KERO_NATIVE_RESTORE_SCENE_LIGHT_COLOR
+  020C8  0x0196  OpRestoreSceneLightColor
   020C9  0x001c  OpPop
   020CA  0x001c  OpPop
   020CB  0x0019  OpPushImmediate16 2
   020CD  0x0019  OpPushImmediate16 1
-  020CF  0x0196  KERO_NATIVE_RESTORE_SCENE_LIGHT_COLOR
+  020CF  0x0196  OpRestoreSceneLightColor
   020D0  0x001c  OpPop
   020D1  0x001c  OpPop
   020D2  0x0019  OpPushImmediate16 0
@@ -779,7 +779,7 @@ L01FC7:
   020D7  0x001a  OpPushImmediateWord 0 16256
   020DA  0x001a  OpPushImmediateWord -10486 15395
   020DD  0x0019  OpPushImmediate16 4
-  020DF  0x0195  KERO_NATIVE_START_SCENE_LIGHT_FADE
+  020DF  0x0195  OpStartSceneLightFade
   020E0  0x001d  OpDrop 4
   020E2  0x001c  OpPop
   020E3  0x0019  OpPushImmediate16 1
@@ -787,7 +787,7 @@ L01FC7:
   020E8  0x001a  OpPushImmediateWord 0 16256
   020EB  0x001a  OpPushImmediateWord -10486 15395
   020EE  0x0019  OpPushImmediate16 4
-  020F0  0x0195  KERO_NATIVE_START_SCENE_LIGHT_FADE
+  020F0  0x0195  OpStartSceneLightFade
   020F1  0x001d  OpDrop 4
   020F3  0x001c  OpPop
   020F4  0x0019  OpPushImmediate16 2
@@ -795,12 +795,12 @@ L01FC7:
   020F9  0x001a  OpPushImmediateWord 0 16256
   020FC  0x001a  OpPushImmediateWord -10486 15395
   020FF  0x0019  OpPushImmediate16 4
-  02101  0x0195  KERO_NATIVE_START_SCENE_LIGHT_FADE
+  02101  0x0195  OpStartSceneLightFade
   02102  0x001d  OpDrop 4
   02104  0x001c  OpPop
   02105  0x0019  OpPushImmediate16 3
   02107  0x0019  OpPushImmediate16 1
-  02109  0x01d5  KERO_NATIVE_SET_PHASE_STEP
+  02109  0x01d5  OpSetPhaseStep
   0210A  0x001c  OpPop
   0210B  0x001c  OpPop
   0210C  0x001b  OpPushLocalRef 2
@@ -817,7 +817,7 @@ L02113:
   0211E  0x0024  OpAddAssignIndirect
   0211F  0x0019  OpPushImmediate16 4
   02121  0x0019  OpPushImmediate16 1
-  02123  0x01d5  KERO_NATIVE_SET_PHASE_STEP
+  02123  0x01d5  OpSetPhaseStep
   02124  0x001c  OpPop
   02125  0x001c  OpPop
   02126  0x0013  OpJumpRelative2 -> L02142
@@ -830,11 +830,11 @@ L02128:
   02132  0x0019  OpPushImmediate16 127
   02134  0x0019  OpPushImmediate16 500
   02136  0x0019  OpPushImmediate16 2
-  02138  0x02ee  KERO_NATIVE_SET_MUSIC_STREAM_VOLUME_RAMP
+  02138  0x02ee  OpSetMusicStreamVolumeRamp
   02139  0x001d  OpDrop 2
   0213B  0x001c  OpPop
   0213C  0x0019  OpPushImmediate16 0
-  0213E  0x01d2  KERO_NATIVE_SET_LEVEL_SUB_STATE4
+  0213E  0x01d2  OpSetLevelSubState4
   0213F  0x001c  OpPop
   02140  0x0013  OpJumpRelative2 -> L02142
 L02142:
@@ -842,44 +842,44 @@ L02142:
 L02144:
   02144  0x0032  OpPushLocal 5
   02146  0x0019  OpPushImmediate16 1
-  02148  0x011a  KERO_NATIVE_RELEASE_ACTOR
+  02148  0x011a  OpReleaseActor
   02149  0x001c  OpPop
   0214A  0x001c  OpPop
   0214B  0x0032  OpPushLocal 6
   0214D  0x0019  OpPushImmediate16 1
-  0214F  0x011a  KERO_NATIVE_RELEASE_ACTOR
+  0214F  0x011a  OpReleaseActor
   02150  0x001c  OpPop
   02151  0x001c  OpPop
   02152  0x0032  OpPushLocal 7
   02154  0x0019  OpPushImmediate16 1
-  02156  0x011a  KERO_NATIVE_RELEASE_ACTOR
+  02156  0x011a  OpReleaseActor
   02157  0x001c  OpPop
   02158  0x001c  OpPop
   02159  0x0032  OpPushLocal 8
   0215B  0x0019  OpPushImmediate16 1
-  0215D  0x011a  KERO_NATIVE_RELEASE_ACTOR
+  0215D  0x011a  OpReleaseActor
   0215E  0x001c  OpPop
   0215F  0x001c  OpPop
   02160  0x0032  OpPushLocal 9
   02162  0x0019  OpPushImmediate16 1
-  02164  0x011a  KERO_NATIVE_RELEASE_ACTOR
+  02164  0x011a  OpReleaseActor
   02165  0x001c  OpPop
   02166  0x001c  OpPop
   02167  0x0032  OpPushLocal 10
   02169  0x0019  OpPushImmediate16 1
-  0216B  0x011a  KERO_NATIVE_RELEASE_ACTOR
+  0216B  0x011a  OpReleaseActor
   0216C  0x001c  OpPop
   0216D  0x001c  OpPop
   0216E  0x0032  OpPushLocal 11
   02170  0x0019  OpPushImmediate16 64
   02172  0x0019  OpPushImmediate16 2
-  02174  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  02174  0x0114  OpClearActorFlags
   02175  0x001d  OpDrop 2
   02177  0x001c  OpPop
   02178  0x0032  OpPushLocal -2
   0217A  0x001a  OpPushImmediateWord 0 8192
   0217D  0x0019  OpPushImmediate16 2
-  0217F  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  0217F  0x0114  OpClearActorFlags
   02180  0x001d  OpDrop 2
   02182  0x001c  OpPop
   02183  0x0020  OpRestoreFrame
@@ -890,7 +890,7 @@ L02185:
   02189  0x0019  OpPushImmediate16 10
   0218B  0x0019  OpPushImmediate16 0
   0218D  0x0019  OpPushImmediate16 2
-  0218F  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  0218F  0x0154  OpGetLevelDataValue
   02190  0x001d  OpDrop 2
   02192  0x001c  OpPop
   02193  0x002c  OpPushResult
@@ -902,7 +902,7 @@ L02185:
   0219C  0x001b  OpPushLocalRef 4
   0219E  0x0019  OpPushImmediate16 7
   021A0  0x0019  OpPushImmediate16 1
-  021A2  0x0111  KERO_NATIVE_GET_ACTOR
+  021A2  0x0111  OpGetActor
   021A3  0x001c  OpPop
   021A4  0x001c  OpPop
   021A5  0x002c  OpPushResult
@@ -910,7 +910,7 @@ L02185:
   021A7  0x0032  OpPushLocal 4
   021A9  0x0019  OpPushImmediate16 0
   021AB  0x0019  OpPushImmediate16 2
-  021AD  0x0121  KERO_NATIVE_RELINK_ACTOR_POOL_NODE
+  021AD  0x0121  OpRelinkActorPoolNode
   021AE  0x001d  OpDrop 2
   021B0  0x001c  OpPop
   021B1  0x0032  OpPushLocal 4
@@ -918,7 +918,7 @@ L02185:
   021B5  0x001a  OpPushImmediateWord 0 16256
   021B8  0x0019  OpPushImmediate16 0
   021BA  0x0019  OpPushImmediate16 4
-  021BC  0x0153  KERO_NATIVE_ADD_STATE_POSITION_OFFSET_TO_TARGET
+  021BC  0x0153  OpAddStatePositionOffsetToTarget
   021BD  0x001d  OpDrop 4
   021BF  0x001c  OpPop
   021C0  0x001b  OpPushLocalRef 5
@@ -926,7 +926,7 @@ L02185:
   021C4  0x0032  OpPushLocal 4
   021C6  0x0019  OpPushImmediate16 -1
   021C8  0x0019  OpPushImmediate16 3
-  021CA  0x0119  KERO_NATIVE_ALLOC_ACTOR
+  021CA  0x0119  OpAllocActor
   021CB  0x001d  OpDrop 3
   021CD  0x001c  OpPop
   021CE  0x002c  OpPushResult
@@ -939,7 +939,7 @@ L02185:
   021DA  0x0019  OpPushImmediate16 59
   021DC  0x0019  OpPushImmediate16 9
   021DE  0x0019  OpPushImmediate16 5
-  021E0  0x01ca  KERO_NATIVE_ALLOC_TASK_AND_APPLY_SPAWN_TEMPLATE_INLINE_QUANTIZED1
+  021E0  0x01ca  OpAllocTaskAndApplySpawnTemplateInlineQuantized1
   021E1  0x001d  OpDrop 5
   021E3  0x001c  OpPop
   021E4  0x0032  OpPushLocal 5
@@ -948,25 +948,25 @@ L02185:
   021EA  0x0019  OpPushImmediate16 1024
   021EC  0x0006  OpBitwiseOr
   021ED  0x0019  OpPushImmediate16 3
-  021EF  0x0158  KERO_NATIVE_SET_TASK_FLAGS
+  021EF  0x0158  OpSetTaskFlags
   021F0  0x001d  OpDrop 3
   021F2  0x001c  OpPop
   021F3  0x0032  OpPushLocal 5
   021F5  0x0019  OpPushImmediate16 0
   021F7  0x0019  OpPushImmediate16 9
   021F9  0x0019  OpPushImmediate16 1
-  021FB  0x0111  KERO_NATIVE_GET_ACTOR
+  021FB  0x0111  OpGetActor
   021FC  0x001c  OpPop
   021FD  0x001c  OpPop
   021FE  0x002c  OpPushResult
   021FF  0x0019  OpPushImmediate16 3
-  02201  0x01cc  KERO_NATIVE_FILL_BURST_POOL_FROM_SHAPE
+  02201  0x01cc  OpFillBurstPoolFromShape
   02202  0x001d  OpDrop 3
   02204  0x001c  OpPop
   02205  0x0032  OpPushLocal 5
   02207  0x0019  OpPushImmediate16 64
   02209  0x0019  OpPushImmediate16 2
-  0220B  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  0220B  0x0114  OpClearActorFlags
   0220C  0x001d  OpDrop 2
   0220E  0x001c  OpPop
   0220F  0x001b  OpPushLocalRef 6
@@ -974,7 +974,7 @@ L02185:
   02213  0x0019  OpPushImmediate16 11
   02215  0x0019  OpPushImmediate16 0
   02217  0x0019  OpPushImmediate16 3
-  02219  0x0148  KERO_NATIVE_ALLOC_RENDER_SLOT_ENTRY
+  02219  0x0148  OpAllocRenderSlotEntry
   0221A  0x001d  OpDrop 3
   0221C  0x001c  OpPop
   0221D  0x002c  OpPushResult
@@ -982,7 +982,7 @@ L02185:
   0221F  0x0032  OpPushLocal 6
   02221  0x0032  OpPushLocal 5
   02223  0x0019  OpPushImmediate16 2
-  02225  0x011f  KERO_NATIVE_SET_MOTION_TARGET
+  02225  0x011f  OpSetMotionTarget
   02226  0x001d  OpDrop 2
   02228  0x001c  OpPop
   02229  0x0032  OpPushLocal 6
@@ -990,21 +990,21 @@ L02185:
   0222D  0x001a  OpPushImmediateWord 0 16256
   02230  0x0019  OpPushImmediate16 0
   02232  0x0019  OpPushImmediate16 4
-  02234  0x0127  KERO_NATIVE_SET_MOTION_PLACE_POINT
+  02234  0x0127  OpSetMotionPlacePoint
   02235  0x001d  OpDrop 4
   02237  0x001c  OpPop
   02238  0x0032  OpPushLocal 6
   0223A  0x0019  OpPushImmediate16 1
   0223C  0x0019  OpPushImmediate16 0
   0223E  0x0019  OpPushImmediate16 3
-  02240  0x0131  KERO_NATIVE_SET_MOTION_PLACE_ROTATION
+  02240  0x0131  OpSetMotionPlaceRotation
   02241  0x001d  OpDrop 3
   02243  0x001c  OpPop
 L02244:
   02244  0x0032  OpPushLocal 4
   02246  0x0019  OpPushImmediate16 64
   02248  0x0019  OpPushImmediate16 2
-  0224A  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  0224A  0x0114  OpClearActorFlags
   0224B  0x001d  OpDrop 2
   0224D  0x001c  OpPop
   0224E  0x001b  OpPushLocalRef 5
@@ -1012,7 +1012,7 @@ L02244:
   02252  0x0019  OpPushImmediate16 20
   02254  0x0019  OpPushImmediate16 0
   02256  0x0019  OpPushImmediate16 3
-  02258  0x0148  KERO_NATIVE_ALLOC_RENDER_SLOT_ENTRY
+  02258  0x0148  OpAllocRenderSlotEntry
   02259  0x001d  OpDrop 3
   0225B  0x001c  OpPop
   0225C  0x002c  OpPushResult
@@ -1020,7 +1020,7 @@ L02244:
   0225E  0x0032  OpPushLocal 5
   02260  0x001a  OpPushImmediateWord 0 16880
   02263  0x0019  OpPushImmediate16 2
-  02265  0x017b  KERO_NATIVE_SET_YAW_SPIN_RATE
+  02265  0x017b  OpSetYawSpinRate
   02266  0x001d  OpDrop 2
   02268  0x001c  OpPop
   02269  0x001b  OpPushLocalRef 4
@@ -1028,7 +1028,7 @@ L02244:
   0226D  0x0019  OpPushImmediate16 0
   0226F  0x0019  OpPushImmediate16 -1
   02271  0x0019  OpPushImmediate16 3
-  02273  0x0119  KERO_NATIVE_ALLOC_ACTOR
+  02273  0x0119  OpAllocActor
   02274  0x001d  OpDrop 3
   02276  0x001c  OpPop
   02277  0x002c  OpPushResult
@@ -1039,19 +1039,19 @@ L02244:
   02280  0x0009  OpSetSignBit
   02281  0x0019  OpPushImmediate16 0
   02283  0x0019  OpPushImmediate16 4
-  02285  0x0153  KERO_NATIVE_ADD_STATE_POSITION_OFFSET_TO_TARGET
+  02285  0x0153  OpAddStatePositionOffsetToTarget
   02286  0x001d  OpDrop 4
   02288  0x001c  OpPop
   02289  0x0032  OpPushLocal 4
   0228B  0x0019  OpPushImmediate16 64
   0228D  0x0019  OpPushImmediate16 2
-  0228F  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  0228F  0x0114  OpClearActorFlags
   02290  0x001d  OpDrop 2
   02292  0x001c  OpPop
   02293  0x0032  OpPushLocal 4
   02295  0x001a  OpPushImmediateWord 0 4
   02298  0x0019  OpPushImmediate16 2
-  0229A  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  0229A  0x0113  OpSetActorFlags
   0229B  0x001d  OpDrop 2
   0229D  0x001c  OpPop
   0229E  0x0032  OpPushLocal 4
@@ -1059,7 +1059,7 @@ L02244:
   022A2  0x0019  OpPushImmediate16 0
   022A4  0x0019  OpPushImmediate16 57
   022A6  0x0019  OpPushImmediate16 4
-  022A8  0x0156  KERO_NATIVE_STEP_TRAIL_POOL
+  022A8  0x0156  OpStepTrailPool
   022A9  0x001d  OpDrop 4
   022AB  0x001c  OpPop
   022AC  0x0032  OpPushLocal 4
@@ -1067,13 +1067,13 @@ L02244:
   022B0  0x0019  OpPushImmediate16 0
   022B2  0x0019  OpPushImmediate16 58
   022B4  0x0019  OpPushImmediate16 4
-  022B6  0x0156  KERO_NATIVE_STEP_TRAIL_POOL
+  022B6  0x0156  OpStepTrailPool
   022B7  0x001d  OpDrop 4
   022B9  0x001c  OpPop
   022BA  0x001b  OpPushLocalRef 4
   022BC  0x0019  OpPushImmediate16 29
   022BE  0x0019  OpPushImmediate16 1
-  022C0  0x0111  KERO_NATIVE_GET_ACTOR
+  022C0  0x0111  OpGetActor
   022C1  0x001c  OpPop
   022C2  0x001c  OpPop
   022C3  0x002c  OpPushResult
@@ -1084,13 +1084,13 @@ L02244:
   022CC  0x0009  OpSetSignBit
   022CD  0x0019  OpPushImmediate16 0
   022CF  0x0019  OpPushImmediate16 4
-  022D1  0x0153  KERO_NATIVE_ADD_STATE_POSITION_OFFSET_TO_TARGET
+  022D1  0x0153  OpAddStatePositionOffsetToTarget
   022D2  0x001d  OpDrop 4
   022D4  0x001c  OpPop
   022D5  0x0032  OpPushLocal 4
   022D7  0x0019  OpPushImmediate16 60
   022D9  0x0019  OpPushImmediate16 2
-  022DB  0x01ff  KERO_NATIVE_QUEUE_LATE_TIMED_SHAPE_NODE
+  022DB  0x01ff  OpQueueLateTimedShapeNode
   022DC  0x001d  OpDrop 2
   022DE  0x001c  OpPop
 L022DF:
@@ -1102,7 +1102,7 @@ L022E1:
   022E5  0x0019  OpPushImmediate16 1
   022E7  0x0032  OpPushLocal -2
   022E9  0x0019  OpPushImmediate16 2
-  022EB  0x020e  KERO_NATIVE_SCORE_COMBO_EVENT
+  022EB  0x020e  OpScoreComboEvent
   022EC  0x001d  OpDrop 2
   022EE  0x001c  OpPop
   022EF  0x002c  OpPushResult
@@ -1114,7 +1114,7 @@ L022E1:
   022F9  0x0032  OpPushLocal 2
   022FB  0x0032  OpPushLocal -3
   022FD  0x0019  OpPushImmediate16 5
-  022FF  0x0177  KERO_NATIVE_SPAWN_NUMBER_POPUP
+  022FF  0x0177  OpSpawnNumberPopup
   02300  0x001d  OpDrop 5
   02302  0x001c  OpPop
   02303  0x002c  OpPushResult
@@ -1124,12 +1124,12 @@ L022E1:
   02309  0x001a  OpPushImmediateWord 0 16448
   0230C  0x0019  OpPushImmediate16 0
   0230E  0x0019  OpPushImmediate16 4
-  02310  0x01c2  KERO_NATIVE_SET_NUMBER_POPUP_MODE
+  02310  0x01c2  OpSetNumberPopupMode
   02311  0x001d  OpDrop 4
   02313  0x001c  OpPop
   02314  0x0032  OpPushLocal 2
   02316  0x0019  OpPushImmediate16 1
-  02318  0x01ae  KERO_NATIVE_ADD_TO_SCORE
+  02318  0x01ae  OpAddToScore
   02319  0x001c  OpPop
   0231A  0x001c  OpPop
   0231B  0x0020  OpRestoreFrame
@@ -1140,7 +1140,7 @@ L0231D:
   02321  0x0019  OpPushImmediate16 5
   02323  0x0019  OpPushImmediate16 0
   02325  0x0019  OpPushImmediate16 2
-  02327  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  02327  0x0154  OpGetLevelDataValue
   02328  0x001d  OpDrop 2
   0232A  0x001c  OpPop
   0232B  0x002c  OpPushResult
@@ -1149,7 +1149,7 @@ L0231D:
   0232F  0x0019  OpPushImmediate16 3
   02331  0x0032  OpPushLocal -2
   02333  0x0019  OpPushImmediate16 2
-  02335  0x020e  KERO_NATIVE_SCORE_COMBO_EVENT
+  02335  0x020e  OpScoreComboEvent
   02336  0x001d  OpDrop 2
   02338  0x001c  OpPop
   02339  0x002c  OpPushResult
@@ -1161,7 +1161,7 @@ L0231D:
   02343  0x0032  OpPushLocal 2
   02345  0x0032  OpPushLocal 4
   02347  0x0019  OpPushImmediate16 5
-  02349  0x0177  KERO_NATIVE_SPAWN_NUMBER_POPUP
+  02349  0x0177  OpSpawnNumberPopup
   0234A  0x001d  OpDrop 5
   0234C  0x001c  OpPop
   0234D  0x002c  OpPushResult
@@ -1171,7 +1171,7 @@ L0231D:
   02353  0x001a  OpPushImmediateWord 0 16448
   02356  0x0019  OpPushImmediate16 0
   02358  0x0019  OpPushImmediate16 4
-  0235A  0x01c2  KERO_NATIVE_SET_NUMBER_POPUP_MODE
+  0235A  0x01c2  OpSetNumberPopupMode
   0235B  0x001d  OpDrop 4
   0235D  0x001c  OpPop
   0235E  0x0032  OpPushLocal 3
@@ -1179,12 +1179,12 @@ L0231D:
   02362  0x001a  OpPushImmediateWord 0 16128
   02365  0x0019  OpPushImmediate16 0
   02367  0x0019  OpPushImmediate16 4
-  02369  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  02369  0x0115  OpSetActorPos
   0236A  0x001d  OpDrop 4
   0236C  0x001c  OpPop
   0236D  0x0032  OpPushLocal 2
   0236F  0x0019  OpPushImmediate16 1
-  02371  0x01ae  KERO_NATIVE_ADD_TO_SCORE
+  02371  0x01ae  OpAddToScore
   02372  0x001c  OpPop
   02373  0x001c  OpPop
   02374  0x0020  OpRestoreFrame
@@ -1195,7 +1195,7 @@ L023CF:
   023D3  0x0019  OpPushImmediate16 21
   023D5  0x0032  OpPushLocal -2
   023D7  0x0019  OpPushImmediate16 2
-  023D9  0x020e  KERO_NATIVE_SCORE_COMBO_EVENT
+  023D9  0x020e  OpScoreComboEvent
   023DA  0x001d  OpDrop 2
   023DC  0x001c  OpPop
   023DD  0x002c  OpPushResult
@@ -1207,7 +1207,7 @@ L023CF:
   023E7  0x0032  OpPushLocal 2
   023E9  0x0032  OpPushLocal -3
   023EB  0x0019  OpPushImmediate16 5
-  023ED  0x0177  KERO_NATIVE_SPAWN_NUMBER_POPUP
+  023ED  0x0177  OpSpawnNumberPopup
   023EE  0x001d  OpDrop 5
   023F0  0x001c  OpPop
   023F1  0x002c  OpPushResult
@@ -1217,7 +1217,7 @@ L023CF:
   023F7  0x001a  OpPushImmediateWord 0 16448
   023FA  0x0019  OpPushImmediate16 0
   023FC  0x0019  OpPushImmediate16 4
-  023FE  0x01c2  KERO_NATIVE_SET_NUMBER_POPUP_MODE
+  023FE  0x01c2  OpSetNumberPopupMode
   023FF  0x001d  OpDrop 4
   02401  0x001c  OpPop
   02402  0x0032  OpPushLocal 3
@@ -1225,12 +1225,12 @@ L023CF:
   02406  0x001a  OpPushImmediateWord 0 16320
   02409  0x0019  OpPushImmediate16 0
   0240B  0x0019  OpPushImmediate16 4
-  0240D  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  0240D  0x0115  OpSetActorPos
   0240E  0x001d  OpDrop 4
   02410  0x001c  OpPop
   02411  0x0032  OpPushLocal 2
   02413  0x0019  OpPushImmediate16 1
-  02415  0x01ae  KERO_NATIVE_ADD_TO_SCORE
+  02415  0x01ae  OpAddToScore
   02416  0x001c  OpPop
   02417  0x001c  OpPop
   02418  0x0020  OpRestoreFrame
@@ -1241,7 +1241,7 @@ L0282A:
   0282E  0x0019  OpPushImmediate16 5
   02830  0x0019  OpPushImmediate16 0
   02832  0x0019  OpPushImmediate16 2
-  02834  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  02834  0x0154  OpGetLevelDataValue
   02835  0x001d  OpDrop 2
   02837  0x001c  OpPop
   02838  0x002c  OpPushResult
@@ -1250,7 +1250,7 @@ L0282A:
   0283C  0x0019  OpPushImmediate16 43
   0283E  0x0032  OpPushLocal -2
   02840  0x0019  OpPushImmediate16 2
-  02842  0x020e  KERO_NATIVE_SCORE_COMBO_EVENT
+  02842  0x020e  OpScoreComboEvent
   02843  0x001d  OpDrop 2
   02845  0x001c  OpPop
   02846  0x002c  OpPushResult
@@ -1262,7 +1262,7 @@ L0282A:
   02850  0x0032  OpPushLocal 3
   02852  0x0032  OpPushLocal 2
   02854  0x0019  OpPushImmediate16 5
-  02856  0x0177  KERO_NATIVE_SPAWN_NUMBER_POPUP
+  02856  0x0177  OpSpawnNumberPopup
   02857  0x001d  OpDrop 5
   02859  0x001c  OpPop
   0285A  0x002c  OpPushResult
@@ -1272,7 +1272,7 @@ L0282A:
   02860  0x001a  OpPushImmediateWord 0 16448
   02863  0x0019  OpPushImmediate16 0
   02865  0x0019  OpPushImmediate16 4
-  02867  0x01c2  KERO_NATIVE_SET_NUMBER_POPUP_MODE
+  02867  0x01c2  OpSetNumberPopupMode
   02868  0x001d  OpDrop 4
   0286A  0x001c  OpPop
   0286B  0x0032  OpPushLocal 4
@@ -1280,12 +1280,12 @@ L0282A:
   0286F  0x001a  OpPushImmediateWord 0 16256
   02872  0x0019  OpPushImmediate16 0
   02874  0x0019  OpPushImmediate16 4
-  02876  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  02876  0x0115  OpSetActorPos
   02877  0x001d  OpDrop 4
   02879  0x001c  OpPop
   0287A  0x0032  OpPushLocal 3
   0287C  0x0019  OpPushImmediate16 1
-  0287E  0x01ae  KERO_NATIVE_ADD_TO_SCORE
+  0287E  0x01ae  OpAddToScore
   0287F  0x001c  OpPop
   02880  0x001c  OpPop
   02881  0x0020  OpRestoreFrame
@@ -1296,7 +1296,7 @@ L028DC:
   028E0  0x0019  OpPushImmediate16 5
   028E2  0x0019  OpPushImmediate16 0
   028E4  0x0019  OpPushImmediate16 2
-  028E6  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  028E6  0x0154  OpGetLevelDataValue
   028E7  0x001d  OpDrop 2
   028E9  0x001c  OpPop
   028EA  0x002c  OpPushResult
@@ -1305,7 +1305,7 @@ L028DC:
   028EE  0x0019  OpPushImmediate16 41
   028F0  0x0032  OpPushLocal -2
   028F2  0x0019  OpPushImmediate16 2
-  028F4  0x020e  KERO_NATIVE_SCORE_COMBO_EVENT
+  028F4  0x020e  OpScoreComboEvent
   028F5  0x001d  OpDrop 2
   028F7  0x001c  OpPop
   028F8  0x002c  OpPushResult
@@ -1317,7 +1317,7 @@ L028DC:
   02902  0x0032  OpPushLocal 3
   02904  0x0032  OpPushLocal 2
   02906  0x0019  OpPushImmediate16 5
-  02908  0x0177  KERO_NATIVE_SPAWN_NUMBER_POPUP
+  02908  0x0177  OpSpawnNumberPopup
   02909  0x001d  OpDrop 5
   0290B  0x001c  OpPop
   0290C  0x002c  OpPushResult
@@ -1327,7 +1327,7 @@ L028DC:
   02912  0x001a  OpPushImmediateWord 0 16384
   02915  0x0019  OpPushImmediate16 0
   02917  0x0019  OpPushImmediate16 4
-  02919  0x01c2  KERO_NATIVE_SET_NUMBER_POPUP_MODE
+  02919  0x01c2  OpSetNumberPopupMode
   0291A  0x001d  OpDrop 4
   0291C  0x001c  OpPop
   0291D  0x0032  OpPushLocal 4
@@ -1335,12 +1335,12 @@ L028DC:
   02921  0x001a  OpPushImmediateWord 0 16128
   02924  0x0019  OpPushImmediate16 0
   02926  0x0019  OpPushImmediate16 4
-  02928  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  02928  0x0115  OpSetActorPos
   02929  0x001d  OpDrop 4
   0292B  0x001c  OpPop
   0292C  0x0032  OpPushLocal 3
   0292E  0x0019  OpPushImmediate16 1
-  02930  0x01ae  KERO_NATIVE_ADD_TO_SCORE
+  02930  0x01ae  OpAddToScore
   02931  0x001c  OpPop
   02932  0x001c  OpPop
   02933  0x0020  OpRestoreFrame
@@ -1351,7 +1351,7 @@ L02ECB:
   02ECF  0x0019  OpPushImmediate16 5
   02ED1  0x0019  OpPushImmediate16 0
   02ED3  0x0019  OpPushImmediate16 2
-  02ED5  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  02ED5  0x0154  OpGetLevelDataValue
   02ED6  0x001d  OpDrop 2
   02ED8  0x001c  OpPop
   02ED9  0x002c  OpPushResult
@@ -1360,7 +1360,7 @@ L02ECB:
   02EDD  0x0019  OpPushImmediate16 46
   02EDF  0x0032  OpPushLocal -2
   02EE1  0x0019  OpPushImmediate16 2
-  02EE3  0x020e  KERO_NATIVE_SCORE_COMBO_EVENT
+  02EE3  0x020e  OpScoreComboEvent
   02EE4  0x001d  OpDrop 2
   02EE6  0x001c  OpPop
   02EE7  0x002c  OpPushResult
@@ -1372,7 +1372,7 @@ L02ECB:
   02EF1  0x0032  OpPushLocal 3
   02EF3  0x0032  OpPushLocal -3
   02EF5  0x0019  OpPushImmediate16 5
-  02EF7  0x0177  KERO_NATIVE_SPAWN_NUMBER_POPUP
+  02EF7  0x0177  OpSpawnNumberPopup
   02EF8  0x001d  OpDrop 5
   02EFA  0x001c  OpPop
   02EFB  0x002c  OpPushResult
@@ -1382,7 +1382,7 @@ L02ECB:
   02F01  0x001a  OpPushImmediateWord 0 16448
   02F04  0x0019  OpPushImmediate16 0
   02F06  0x0019  OpPushImmediate16 4
-  02F08  0x01c2  KERO_NATIVE_SET_NUMBER_POPUP_MODE
+  02F08  0x01c2  OpSetNumberPopupMode
   02F09  0x001d  OpDrop 4
   02F0B  0x001c  OpPop
   02F0C  0x0032  OpPushLocal 4
@@ -1391,12 +1391,12 @@ L02ECB:
   02F13  0x001a  OpPushImmediateWord 0 16128
   02F16  0x0009  OpSetSignBit
   02F17  0x0019  OpPushImmediate16 4
-  02F19  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  02F19  0x0115  OpSetActorPos
   02F1A  0x001d  OpDrop 4
   02F1C  0x001c  OpPop
   02F1D  0x0032  OpPushLocal 3
   02F1F  0x0019  OpPushImmediate16 1
-  02F21  0x01ae  KERO_NATIVE_ADD_TO_SCORE
+  02F21  0x01ae  OpAddToScore
   02F22  0x001c  OpPop
   02F23  0x001c  OpPop
   02F24  0x0020  OpRestoreFrame
@@ -1407,7 +1407,7 @@ L02F26:
   02F2A  0x0019  OpPushImmediate16 5
   02F2C  0x0019  OpPushImmediate16 0
   02F2E  0x0019  OpPushImmediate16 2
-  02F30  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  02F30  0x0154  OpGetLevelDataValue
   02F31  0x001d  OpDrop 2
   02F33  0x001c  OpPop
   02F34  0x002c  OpPushResult
@@ -1416,7 +1416,7 @@ L02F26:
   02F38  0x0019  OpPushImmediate16 47
   02F3A  0x0032  OpPushLocal -2
   02F3C  0x0019  OpPushImmediate16 2
-  02F3E  0x020e  KERO_NATIVE_SCORE_COMBO_EVENT
+  02F3E  0x020e  OpScoreComboEvent
   02F3F  0x001d  OpDrop 2
   02F41  0x001c  OpPop
   02F42  0x002c  OpPushResult
@@ -1428,7 +1428,7 @@ L02F26:
   02F4C  0x0032  OpPushLocal 3
   02F4E  0x0032  OpPushLocal 2
   02F50  0x0019  OpPushImmediate16 5
-  02F52  0x0177  KERO_NATIVE_SPAWN_NUMBER_POPUP
+  02F52  0x0177  OpSpawnNumberPopup
   02F53  0x001d  OpDrop 5
   02F55  0x001c  OpPop
   02F56  0x002c  OpPushResult
@@ -1438,7 +1438,7 @@ L02F26:
   02F5C  0x001a  OpPushImmediateWord 0 16256
   02F5F  0x0019  OpPushImmediate16 0
   02F61  0x0019  OpPushImmediate16 4
-  02F63  0x01c2  KERO_NATIVE_SET_NUMBER_POPUP_MODE
+  02F63  0x01c2  OpSetNumberPopupMode
   02F64  0x001d  OpDrop 4
   02F66  0x001c  OpPop
   02F67  0x0032  OpPushLocal 4
@@ -1446,12 +1446,12 @@ L02F26:
   02F6B  0x001a  OpPushImmediateWord 0 16128
   02F6E  0x0019  OpPushImmediate16 0
   02F70  0x0019  OpPushImmediate16 4
-  02F72  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  02F72  0x0115  OpSetActorPos
   02F73  0x001d  OpDrop 4
   02F75  0x001c  OpPop
   02F76  0x0032  OpPushLocal 3
   02F78  0x0019  OpPushImmediate16 1
-  02F7A  0x01ae  KERO_NATIVE_ADD_TO_SCORE
+  02F7A  0x01ae  OpAddToScore
   02F7B  0x001c  OpPop
   02F7C  0x001c  OpPop
   02F7D  0x0020  OpRestoreFrame
@@ -1459,122 +1459,122 @@ L02F26:
 L030A3:
   030A3  0x001f  OpEnterFrame 1
   030A5  0x0019  OpPushImmediate16 0
-  030A7  0x025a  KERO_NATIVE_CLEAR_WEIGHTED_ROLL_TABLES
+  030A7  0x025a  OpClearWeightedRollTables
   030A8  0x001c  OpPop
   030A9  0x0019  OpPushImmediate16 0
   030AB  0x0019  OpPushImmediate16 1
   030AD  0x0019  OpPushImmediate16 34
   030AF  0x0019  OpPushImmediate16 3
-  030B1  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  030B1  0x025b  OpAddWeightedRollOutcome
   030B2  0x001d  OpDrop 3
   030B4  0x001c  OpPop
   030B5  0x0019  OpPushImmediate16 0
   030B7  0x0019  OpPushImmediate16 2
   030B9  0x0019  OpPushImmediate16 33
   030BB  0x0019  OpPushImmediate16 3
-  030BD  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  030BD  0x025b  OpAddWeightedRollOutcome
   030BE  0x001d  OpDrop 3
   030C0  0x001c  OpPop
   030C1  0x0019  OpPushImmediate16 0
   030C3  0x0019  OpPushImmediate16 3
   030C5  0x0019  OpPushImmediate16 33
   030C7  0x0019  OpPushImmediate16 3
-  030C9  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  030C9  0x025b  OpAddWeightedRollOutcome
   030CA  0x001d  OpDrop 3
   030CC  0x001c  OpPop
   030CD  0x0019  OpPushImmediate16 1
   030CF  0x0019  OpPushImmediate16 5
   030D1  0x0019  OpPushImmediate16 10
   030D3  0x0019  OpPushImmediate16 3
-  030D5  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  030D5  0x025b  OpAddWeightedRollOutcome
   030D6  0x001d  OpDrop 3
   030D8  0x001c  OpPop
   030D9  0x0019  OpPushImmediate16 1
   030DB  0x0019  OpPushImmediate16 7
   030DD  0x0019  OpPushImmediate16 10
   030DF  0x0019  OpPushImmediate16 3
-  030E1  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  030E1  0x025b  OpAddWeightedRollOutcome
   030E2  0x001d  OpDrop 3
   030E4  0x001c  OpPop
   030E5  0x0019  OpPushImmediate16 1
   030E7  0x0019  OpPushImmediate16 8
   030E9  0x0019  OpPushImmediate16 10
   030EB  0x0019  OpPushImmediate16 3
-  030ED  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  030ED  0x025b  OpAddWeightedRollOutcome
   030EE  0x001d  OpDrop 3
   030F0  0x001c  OpPop
   030F1  0x0019  OpPushImmediate16 1
   030F3  0x0019  OpPushImmediate16 9
   030F5  0x0019  OpPushImmediate16 10
   030F7  0x0019  OpPushImmediate16 3
-  030F9  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  030F9  0x025b  OpAddWeightedRollOutcome
   030FA  0x001d  OpDrop 3
   030FC  0x001c  OpPop
   030FD  0x0019  OpPushImmediate16 1
   030FF  0x0019  OpPushImmediate16 10
   03101  0x0019  OpPushImmediate16 10
   03103  0x0019  OpPushImmediate16 3
-  03105  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  03105  0x025b  OpAddWeightedRollOutcome
   03106  0x001d  OpDrop 3
   03108  0x001c  OpPop
   03109  0x0019  OpPushImmediate16 1
   0310B  0x0019  OpPushImmediate16 11
   0310D  0x0019  OpPushImmediate16 10
   0310F  0x0019  OpPushImmediate16 3
-  03111  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  03111  0x025b  OpAddWeightedRollOutcome
   03112  0x001d  OpDrop 3
   03114  0x001c  OpPop
   03115  0x0019  OpPushImmediate16 1
   03117  0x0019  OpPushImmediate16 12
   03119  0x0019  OpPushImmediate16 10
   0311B  0x0019  OpPushImmediate16 3
-  0311D  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  0311D  0x025b  OpAddWeightedRollOutcome
   0311E  0x001d  OpDrop 3
   03120  0x001c  OpPop
   03121  0x0019  OpPushImmediate16 1
   03123  0x0019  OpPushImmediate16 13
   03125  0x0019  OpPushImmediate16 10
   03127  0x0019  OpPushImmediate16 3
-  03129  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  03129  0x025b  OpAddWeightedRollOutcome
   0312A  0x001d  OpDrop 3
   0312C  0x001c  OpPop
   0312D  0x0019  OpPushImmediate16 1
   0312F  0x0019  OpPushImmediate16 14
   03131  0x0019  OpPushImmediate16 10
   03133  0x0019  OpPushImmediate16 3
-  03135  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  03135  0x025b  OpAddWeightedRollOutcome
   03136  0x001d  OpDrop 3
   03138  0x001c  OpPop
   03139  0x0019  OpPushImmediate16 1
   0313B  0x0019  OpPushImmediate16 16
   0313D  0x0019  OpPushImmediate16 10
   0313F  0x0019  OpPushImmediate16 3
-  03141  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  03141  0x025b  OpAddWeightedRollOutcome
   03142  0x001d  OpDrop 3
   03144  0x001c  OpPop
   03145  0x0019  OpPushImmediate16 2
   03147  0x0019  OpPushImmediate16 4
   03149  0x0019  OpPushImmediate16 33
   0314B  0x0019  OpPushImmediate16 3
-  0314D  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  0314D  0x025b  OpAddWeightedRollOutcome
   0314E  0x001d  OpDrop 3
   03150  0x001c  OpPop
   03151  0x0019  OpPushImmediate16 2
   03153  0x0019  OpPushImmediate16 6
   03155  0x0019  OpPushImmediate16 33
   03157  0x0019  OpPushImmediate16 3
-  03159  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  03159  0x025b  OpAddWeightedRollOutcome
   0315A  0x001d  OpDrop 3
   0315C  0x001c  OpPop
   0315D  0x0019  OpPushImmediate16 2
   0315F  0x0019  OpPushImmediate16 15
   03161  0x0019  OpPushImmediate16 34
   03163  0x0019  OpPushImmediate16 3
-  03165  0x025b  KERO_NATIVE_ADD_WEIGHTED_ROLL_OUTCOME
+  03165  0x025b  OpAddWeightedRollOutcome
   03166  0x001d  OpDrop 3
   03168  0x001c  OpPop
   03169  0x0019  OpPushImmediate16 0
-  0316B  0x025c  KERO_NATIVE_EMPTY348
+  0316B  0x025c  OpEmpty348
   0316C  0x001c  OpPop
   0316D  0x0020  OpRestoreFrame
   0316E  0x0018  OpReturn
@@ -1582,7 +1582,7 @@ L0316F:
   0316F  0x001f  OpEnterFrame 2
   03171  0x0032  OpPushLocal -2
   03173  0x0019  OpPushImmediate16 1
-  03175  0x025d  KERO_NATIVE_ROLL_WEIGHTED_TABLE
+  03175  0x025d  OpRollWeightedTable
   03176  0x001c  OpPop
   03177  0x001c  OpPop
   03178  0x002c  OpPushResult
@@ -1601,7 +1601,7 @@ L052F2:
   052F6  0x0019  OpPushImmediate16 10
   052F8  0x0019  OpPushImmediate16 0
   052FA  0x0019  OpPushImmediate16 2
-  052FC  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  052FC  0x0154  OpGetLevelDataValue
   052FD  0x001d  OpDrop 2
   052FF  0x001c  OpPop
   05300  0x002c  OpPushResult
@@ -1610,7 +1610,7 @@ L052F2:
   05304  0x0019  OpPushImmediate16 4
   05306  0x0019  OpPushImmediate16 0
   05308  0x0019  OpPushImmediate16 2
-  0530A  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  0530A  0x0154  OpGetLevelDataValue
   0530B  0x001d  OpDrop 2
   0530D  0x001c  OpPop
   0530E  0x002c  OpPushResult
@@ -1619,7 +1619,7 @@ L052F2:
   05312  0x0019  OpPushImmediate16 17
   05314  0x0019  OpPushImmediate16 0
   05316  0x0019  OpPushImmediate16 2
-  05318  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  05318  0x0154  OpGetLevelDataValue
   05319  0x001d  OpDrop 2
   0531B  0x001c  OpPop
   0531C  0x002c  OpPushResult
@@ -1628,7 +1628,7 @@ L052F2:
   05320  0x0019  OpPushImmediate16 18
   05322  0x0019  OpPushImmediate16 0
   05324  0x0019  OpPushImmediate16 2
-  05326  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  05326  0x0154  OpGetLevelDataValue
   05327  0x001d  OpDrop 2
   05329  0x001c  OpPop
   0532A  0x002c  OpPushResult
@@ -1645,7 +1645,7 @@ L052F2:
   0533D  0x0019  OpPushImmediate16 0
   0533F  0x001a  OpPushImmediateWord -26214 16601
   05342  0x0019  OpPushImmediate16 4
-  05344  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  05344  0x0115  OpSetActorPos
   05345  0x001d  OpDrop 4
   05347  0x001c  OpPop
   05348  0x0032  OpPushLocal 4
@@ -1655,7 +1655,7 @@ L052F2:
   05351  0x0019  OpPushImmediate16 0
   05353  0x001a  OpPushImmediateWord -26214 16601
   05356  0x0019  OpPushImmediate16 4
-  05358  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  05358  0x0115  OpSetActorPos
   05359  0x001d  OpDrop 4
   0535B  0x001c  OpPop
 L0535C:
@@ -1666,20 +1666,20 @@ L0535C:
   05365  0x0019  OpPushImmediate16 0
   05367  0x001a  OpPushImmediateWord -26214 16601
   0536A  0x0019  OpPushImmediate16 4
-  0536C  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  0536C  0x0115  OpSetActorPos
   0536D  0x001d  OpDrop 4
   0536F  0x001c  OpPop
 L05370:
   05370  0x0032  OpPushLocal 3
   05372  0x0019  OpPushImmediate16 1
-  05374  0x019b  KERO_NATIVE_SETTLE_Y_ON_GROUND
+  05374  0x019b  OpSettleYOnGround
   05375  0x001c  OpPop
   05376  0x001c  OpPop
   05377  0x0032  OpPushLocal 4
   05379  0x0014  OpJumpRelativeIfZero -> L05382
   0537B  0x0032  OpPushLocal 4
   0537D  0x0019  OpPushImmediate16 1
-  0537F  0x019b  KERO_NATIVE_SETTLE_Y_ON_GROUND
+  0537F  0x019b  OpSettleYOnGround
   05380  0x001c  OpPop
   05381  0x001c  OpPop
 L05382:
@@ -1687,7 +1687,7 @@ L05382:
   05384  0x0014  OpJumpRelativeIfZero -> L0538D
   05386  0x0032  OpPushLocal 5
   05388  0x0019  OpPushImmediate16 1
-  0538A  0x019b  KERO_NATIVE_SETTLE_Y_ON_GROUND
+  0538A  0x019b  OpSettleYOnGround
   0538B  0x001c  OpPop
   0538C  0x001c  OpPop
 L0538D:
@@ -1702,7 +1702,7 @@ L0538F:
   0539B  0x0019  OpPushImmediate16 0
   0539D  0x001a  OpPushImmediateWord 0 16844
   053A0  0x0019  OpPushImmediate16 4
-  053A2  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  053A2  0x0115  OpSetActorPos
   053A3  0x001d  OpDrop 4
   053A5  0x001c  OpPop
   053A6  0x0032  OpPushLocal 4
@@ -1712,7 +1712,7 @@ L0538F:
   053AF  0x0019  OpPushImmediate16 0
   053B1  0x001a  OpPushImmediateWord 0 16844
   053B4  0x0019  OpPushImmediate16 4
-  053B6  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  053B6  0x0115  OpSetActorPos
   053B7  0x001d  OpDrop 4
   053B9  0x001c  OpPop
 L053BA:
@@ -1723,20 +1723,20 @@ L053BA:
   053C3  0x0019  OpPushImmediate16 0
   053C5  0x001a  OpPushImmediateWord 0 16844
   053C8  0x0019  OpPushImmediate16 4
-  053CA  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  053CA  0x0115  OpSetActorPos
   053CB  0x001d  OpDrop 4
   053CD  0x001c  OpPop
 L053CE:
   053CE  0x0032  OpPushLocal 3
   053D0  0x0019  OpPushImmediate16 1
-  053D2  0x019b  KERO_NATIVE_SETTLE_Y_ON_GROUND
+  053D2  0x019b  OpSettleYOnGround
   053D3  0x001c  OpPop
   053D4  0x001c  OpPop
   053D5  0x0032  OpPushLocal 4
   053D7  0x0014  OpJumpRelativeIfZero -> L053E0
   053D9  0x0032  OpPushLocal 4
   053DB  0x0019  OpPushImmediate16 1
-  053DD  0x019b  KERO_NATIVE_SETTLE_Y_ON_GROUND
+  053DD  0x019b  OpSettleYOnGround
   053DE  0x001c  OpPop
   053DF  0x001c  OpPop
 L053E0:
@@ -1744,7 +1744,7 @@ L053E0:
   053E2  0x0014  OpJumpRelativeIfZero -> L053EB
   053E4  0x0032  OpPushLocal 5
   053E6  0x0019  OpPushImmediate16 1
-  053E8  0x019b  KERO_NATIVE_SETTLE_Y_ON_GROUND
+  053E8  0x019b  OpSettleYOnGround
   053E9  0x001c  OpPop
   053EA  0x001c  OpPop
 L053EB:
@@ -1759,7 +1759,7 @@ L053ED:
   053F9  0x0019  OpPushImmediate16 0
   053FB  0x001a  OpPushImmediateWord 0 16912
   053FE  0x0019  OpPushImmediate16 4
-  05400  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  05400  0x0115  OpSetActorPos
   05401  0x001d  OpDrop 4
   05403  0x001c  OpPop
   05404  0x0032  OpPushLocal 4
@@ -1769,7 +1769,7 @@ L053ED:
   0540D  0x0019  OpPushImmediate16 0
   0540F  0x001a  OpPushImmediateWord 0 16912
   05412  0x0019  OpPushImmediate16 4
-  05414  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  05414  0x0115  OpSetActorPos
   05415  0x001d  OpDrop 4
   05417  0x001c  OpPop
 L05418:
@@ -1780,20 +1780,20 @@ L05418:
   05421  0x0019  OpPushImmediate16 0
   05423  0x001a  OpPushImmediateWord 0 16912
   05426  0x0019  OpPushImmediate16 4
-  05428  0x0115  KERO_NATIVE_SET_ACTOR_POS
+  05428  0x0115  OpSetActorPos
   05429  0x001d  OpDrop 4
   0542B  0x001c  OpPop
 L0542C:
   0542C  0x0032  OpPushLocal 3
   0542E  0x0019  OpPushImmediate16 1
-  05430  0x019b  KERO_NATIVE_SETTLE_Y_ON_GROUND
+  05430  0x019b  OpSettleYOnGround
   05431  0x001c  OpPop
   05432  0x001c  OpPop
   05433  0x0032  OpPushLocal 4
   05435  0x0014  OpJumpRelativeIfZero -> L0543E
   05437  0x0032  OpPushLocal 4
   05439  0x0019  OpPushImmediate16 1
-  0543B  0x019b  KERO_NATIVE_SETTLE_Y_ON_GROUND
+  0543B  0x019b  OpSettleYOnGround
   0543C  0x001c  OpPop
   0543D  0x001c  OpPop
 L0543E:
@@ -1801,7 +1801,7 @@ L0543E:
   05440  0x0014  OpJumpRelativeIfZero -> L05449
   05442  0x0032  OpPushLocal 5
   05444  0x0019  OpPushImmediate16 1
-  05446  0x019b  KERO_NATIVE_SETTLE_Y_ON_GROUND
+  05446  0x019b  OpSettleYOnGround
   05447  0x001c  OpPop
   05448  0x001c  OpPop
 L05449:
@@ -1818,7 +1818,7 @@ L0544F:
   05456  0x0019  OpPushImmediate16 10
   05458  0x0019  OpPushImmediate16 0
   0545A  0x0019  OpPushImmediate16 2
-  0545C  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  0545C  0x0154  OpGetLevelDataValue
   0545D  0x001d  OpDrop 2
   0545F  0x001c  OpPop
   05460  0x002c  OpPushResult
@@ -1834,7 +1834,7 @@ L0544F:
   05470  0x0023  OpStoreTopToIndirect
   05471  0x001b  OpPushLocalRef 9
   05473  0x0019  OpPushImmediate16 0
-  05475  0x0272  KERO_NATIVE_GET_ACTIVE_PLAYER
+  05475  0x0272  OpGetActivePlayer
   05476  0x001c  OpPop
   05477  0x002c  OpPushResult
   05478  0x0023  OpStoreTopToIndirect
@@ -1842,7 +1842,7 @@ L0544F:
   0547B  0x0019  OpPushImmediate16 4
   0547D  0x0019  OpPushImmediate16 0
   0547F  0x0019  OpPushImmediate16 2
-  05481  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  05481  0x0154  OpGetLevelDataValue
   05482  0x001d  OpDrop 2
   05484  0x001c  OpPop
   05485  0x002c  OpPushResult
@@ -1851,7 +1851,7 @@ L0544F:
   05489  0x0019  OpPushImmediate16 17
   0548B  0x0019  OpPushImmediate16 0
   0548D  0x0019  OpPushImmediate16 2
-  0548F  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  0548F  0x0154  OpGetLevelDataValue
   05490  0x001d  OpDrop 2
   05492  0x001c  OpPop
   05493  0x002c  OpPushResult
@@ -1860,7 +1860,7 @@ L0544F:
   05497  0x0019  OpPushImmediate16 18
   05499  0x0019  OpPushImmediate16 0
   0549B  0x0019  OpPushImmediate16 2
-  0549D  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  0549D  0x0154  OpGetLevelDataValue
   0549E  0x001d  OpDrop 2
   054A0  0x001c  OpPop
   054A1  0x002c  OpPushResult
@@ -1869,7 +1869,7 @@ L0544F:
   054A5  0x0019  OpPushImmediate16 6
   054A7  0x0032  OpPushLocal 9
   054A9  0x0019  OpPushImmediate16 2
-  054AB  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  054AB  0x0154  OpGetLevelDataValue
   054AC  0x001d  OpDrop 2
   054AE  0x001c  OpPop
   054AF  0x002c  OpPushResult
@@ -1878,7 +1878,7 @@ L0544F:
   054B3  0x0019  OpPushImmediate16 13
   054B5  0x0032  OpPushLocal 9
   054B7  0x0019  OpPushImmediate16 2
-  054B9  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  054B9  0x0154  OpGetLevelDataValue
   054BA  0x001d  OpDrop 2
   054BC  0x001c  OpPop
   054BD  0x002c  OpPushResult
@@ -1887,7 +1887,7 @@ L0544F:
   054C1  0x0019  OpPushImmediate16 11
   054C3  0x0032  OpPushLocal 9
   054C5  0x0019  OpPushImmediate16 2
-  054C7  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  054C7  0x0154  OpGetLevelDataValue
   054C8  0x001d  OpDrop 2
   054CA  0x001c  OpPop
   054CB  0x002c  OpPushResult
@@ -1905,7 +1905,7 @@ L054DB:
   054DD  0x0019  OpPushImmediate16 14
   054DF  0x0019  OpPushImmediate16 0
   054E1  0x0019  OpPushImmediate16 2
-  054E3  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  054E3  0x0154  OpGetLevelDataValue
   054E4  0x001d  OpDrop 2
   054E6  0x001c  OpPop
   054E7  0x002c  OpPushResult
@@ -1922,7 +1922,7 @@ L054E9:
   054F7  0x0019  OpPushImmediate16 12
   054F9  0x0032  OpPushLocal 2
   054FB  0x0019  OpPushImmediate16 2
-  054FD  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  054FD  0x0154  OpGetLevelDataValue
   054FE  0x001d  OpDrop 2
   05500  0x001c  OpPop
   05501  0x002c  OpPushResult
@@ -1931,7 +1931,7 @@ L054E9:
   05506  0x0019  OpPushImmediate16 13
   05508  0x0032  OpPushLocal 2
   0550A  0x0019  OpPushImmediate16 2
-  0550C  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  0550C  0x0154  OpGetLevelDataValue
   0550D  0x001d  OpDrop 2
   0550F  0x001c  OpPop
   05510  0x002c  OpPushResult
@@ -2028,7 +2028,7 @@ L05593:
   05597  0x001a  OpPushImmediateWord 0 8192
   0559A  0x0006  OpBitwiseOr
   0559B  0x0019  OpPushImmediate16 2
-  0559D  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  0559D  0x0114  OpClearActorFlags
   0559E  0x001d  OpDrop 2
   055A0  0x001c  OpPop
   055A1  0x0032  OpPushLocal 11
@@ -2038,7 +2038,7 @@ L05593:
   055A9  0x001a  OpPushImmediateWord 0 8192
   055AC  0x0006  OpBitwiseOr
   055AD  0x0019  OpPushImmediate16 2
-  055AF  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  055AF  0x0114  OpClearActorFlags
   055B0  0x001d  OpDrop 2
   055B2  0x001c  OpPop
 L055B3:
@@ -2049,18 +2049,18 @@ L055B3:
   055BB  0x001a  OpPushImmediateWord 0 8192
   055BE  0x0006  OpBitwiseOr
   055BF  0x0019  OpPushImmediate16 2
-  055C1  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  055C1  0x0114  OpClearActorFlags
   055C2  0x001d  OpDrop 2
   055C4  0x001c  OpPop
 L055C5:
   055C5  0x0019  OpPushImmediate16 1
   055C7  0x0019  OpPushImmediate16 1
-  055C9  0x01b9  KERO_NATIVE_ACTIVATE_VIEW
+  055C9  0x01b9  OpActivateView
   055CA  0x001c  OpPop
   055CB  0x001c  OpPop
   055CC  0x0019  OpPushImmediate16 4
   055CE  0x0019  OpPushImmediate16 1
-  055D0  0x01b1  KERO_NATIVE_SET_CAMERA_MODE
+  055D0  0x01b1  OpSetCameraMode
   055D1  0x001c  OpPop
   055D2  0x001c  OpPop
   055D3  0x0032  OpPushLocal 15
@@ -2077,14 +2077,14 @@ L055C5:
   055E7  0x001a  OpPushImmediateWord -25166 15855
   055EA  0x001a  OpPushImmediateWord 3146 16226
   055ED  0x0019  OpPushImmediate16 4
-  055EF  0x01b2  KERO_NATIVE_AXIS_ANGLE_TO_SCENE_ROTATION
+  055EF  0x01b2  OpAxisAngleToSceneRotation
   055F0  0x001d  OpDrop 4
   055F2  0x001c  OpPop
   055F3  0x001a  OpPushImmediateWord -18350 16518
   055F6  0x001a  OpPushImmediateWord 23593 16207
   055F9  0x001a  OpPushImmediateWord -15729 16533
   055FC  0x0019  OpPushImmediate16 3
-  055FE  0x01b3  KERO_NATIVE_SET_VEC_X_Y_Z
+  055FE  0x01b3  OpSetVecXYZ
   055FF  0x001d  OpDrop 3
   05601  0x001c  OpPop
   05602  0x0032  OpPushLocal 7
@@ -2092,7 +2092,7 @@ L055C5:
   05607  0x001a  OpPushImmediateWord 23593 16207
   0560A  0x001a  OpPushImmediateWord -15729 16533
   0560D  0x0019  OpPushImmediate16 4
-  0560F  0x01c0  KERO_NATIVE_FACE_TOWARD
+  0560F  0x01c0  OpFaceToward
   05610  0x001d  OpDrop 4
   05612  0x001c  OpPop
   05613  0x0032  OpPushLocal 11
@@ -2102,7 +2102,7 @@ L055C5:
   0561C  0x001a  OpPushImmediateWord 23593 16207
   0561F  0x001a  OpPushImmediateWord -15729 16533
   05622  0x0019  OpPushImmediate16 4
-  05624  0x01c0  KERO_NATIVE_FACE_TOWARD
+  05624  0x01c0  OpFaceToward
   05625  0x001d  OpDrop 4
   05627  0x001c  OpPop
 L05628:
@@ -2113,7 +2113,7 @@ L05628:
   05631  0x001a  OpPushImmediateWord 23593 16207
   05634  0x001a  OpPushImmediateWord -15729 16533
   05637  0x0019  OpPushImmediate16 4
-  05639  0x01c0  KERO_NATIVE_FACE_TOWARD
+  05639  0x01c0  OpFaceToward
   0563A  0x001d  OpDrop 4
   0563C  0x001c  OpPop
 L0563D:
@@ -2129,14 +2129,14 @@ L0563F:
   0564F  0x0009  OpSetSignBit
   05650  0x001a  OpPushImmediateWord 18874 16484
   05653  0x0019  OpPushImmediate16 4
-  05655  0x01b2  KERO_NATIVE_AXIS_ANGLE_TO_SCENE_ROTATION
+  05655  0x01b2  OpAxisAngleToSceneRotation
   05656  0x001d  OpDrop 4
   05658  0x001c  OpPop
   05659  0x001a  OpPushImmediateWord 10486 16800
   0565C  0x001a  OpPushImmediateWord -31457 16171
   0565F  0x001a  OpPushImmediateWord 23593 16867
   05662  0x0019  OpPushImmediate16 3
-  05664  0x01b3  KERO_NATIVE_SET_VEC_X_Y_Z
+  05664  0x01b3  OpSetVecXYZ
   05665  0x001d  OpDrop 3
   05667  0x001c  OpPop
   05668  0x0032  OpPushLocal 7
@@ -2144,7 +2144,7 @@ L0563F:
   0566D  0x001a  OpPushImmediateWord -31457 16171
   05670  0x001a  OpPushImmediateWord 23593 16867
   05673  0x0019  OpPushImmediate16 4
-  05675  0x01c0  KERO_NATIVE_FACE_TOWARD
+  05675  0x01c0  OpFaceToward
   05676  0x001d  OpDrop 4
   05678  0x001c  OpPop
   05679  0x0032  OpPushLocal 11
@@ -2154,7 +2154,7 @@ L0563F:
   05682  0x001a  OpPushImmediateWord -31457 16171
   05685  0x001a  OpPushImmediateWord 23593 16867
   05688  0x0019  OpPushImmediate16 4
-  0568A  0x01c0  KERO_NATIVE_FACE_TOWARD
+  0568A  0x01c0  OpFaceToward
   0568B  0x001d  OpDrop 4
   0568D  0x001c  OpPop
 L0568E:
@@ -2165,7 +2165,7 @@ L0568E:
   05697  0x001a  OpPushImmediateWord -31457 16171
   0569A  0x001a  OpPushImmediateWord 23593 16867
   0569D  0x0019  OpPushImmediate16 4
-  0569F  0x01c0  KERO_NATIVE_FACE_TOWARD
+  0569F  0x01c0  OpFaceToward
   056A0  0x001d  OpDrop 4
   056A2  0x001c  OpPop
 L056A3:
@@ -2182,14 +2182,14 @@ L056A5:
   056B6  0x0009  OpSetSignBit
   056B7  0x001a  OpPushImmediateWord -27263 16323
   056BA  0x0019  OpPushImmediate16 4
-  056BC  0x01b2  KERO_NATIVE_AXIS_ANGLE_TO_SCENE_ROTATION
+  056BC  0x01b2  OpAxisAngleToSceneRotation
   056BD  0x001d  OpDrop 4
   056BF  0x001c  OpPop
   056C0  0x001a  OpPushImmediateWord -13107 16922
   056C3  0x001a  OpPushImmediateWord 28836 16189
   056C6  0x001a  OpPushImmediateWord 7864 16911
   056C9  0x0019  OpPushImmediate16 3
-  056CB  0x01b3  KERO_NATIVE_SET_VEC_X_Y_Z
+  056CB  0x01b3  OpSetVecXYZ
   056CC  0x001d  OpDrop 3
   056CE  0x001c  OpPop
   056CF  0x0032  OpPushLocal 7
@@ -2197,7 +2197,7 @@ L056A5:
   056D4  0x001a  OpPushImmediateWord 28836 16189
   056D7  0x001a  OpPushImmediateWord 7864 16911
   056DA  0x0019  OpPushImmediate16 4
-  056DC  0x01c0  KERO_NATIVE_FACE_TOWARD
+  056DC  0x01c0  OpFaceToward
   056DD  0x001d  OpDrop 4
   056DF  0x001c  OpPop
   056E0  0x0032  OpPushLocal 11
@@ -2207,7 +2207,7 @@ L056A5:
   056E9  0x001a  OpPushImmediateWord 28836 16189
   056EC  0x001a  OpPushImmediateWord 7864 16911
   056EF  0x0019  OpPushImmediate16 4
-  056F1  0x01c0  KERO_NATIVE_FACE_TOWARD
+  056F1  0x01c0  OpFaceToward
   056F2  0x001d  OpDrop 4
   056F4  0x001c  OpPop
 L056F5:
@@ -2218,7 +2218,7 @@ L056F5:
   056FE  0x001a  OpPushImmediateWord 28836 16189
   05701  0x001a  OpPushImmediateWord 7864 16911
   05704  0x0019  OpPushImmediate16 4
-  05706  0x01c0  KERO_NATIVE_FACE_TOWARD
+  05706  0x01c0  OpFaceToward
   05707  0x001d  OpDrop 4
   05709  0x001c  OpPop
 L0570A:
@@ -2227,13 +2227,13 @@ L0570C:
   0570C  0x0032  OpPushLocal 7
   0570E  0x0019  OpPushImmediate16 7
   05710  0x0019  OpPushImmediate16 2
-  05712  0x01c1  KERO_NATIVE_SET_ACTOR_SUBTYPE
+  05712  0x01c1  OpSetActorSubtype
   05713  0x001d  OpDrop 2
   05715  0x001c  OpPop
   05716  0x0032  OpPushLocal 7
   05718  0x0032  OpPushLocal 14
   0571A  0x0019  OpPushImmediate16 2
-  0571C  0x02a7  KERO_NATIVE_SWITCH_ANIM_AND_HOLD
+  0571C  0x02a7  OpSwitchAnimAndHold
   0571D  0x001d  OpDrop 2
   0571F  0x001c  OpPop
   05720  0x0032  OpPushLocal 11
@@ -2241,13 +2241,13 @@ L0570C:
   05724  0x0032  OpPushLocal 11
   05726  0x0019  OpPushImmediate16 7
   05728  0x0019  OpPushImmediate16 2
-  0572A  0x01c1  KERO_NATIVE_SET_ACTOR_SUBTYPE
+  0572A  0x01c1  OpSetActorSubtype
   0572B  0x001d  OpDrop 2
   0572D  0x001c  OpPop
   0572E  0x0032  OpPushLocal 11
   05730  0x0032  OpPushLocal 14
   05732  0x0019  OpPushImmediate16 2
-  05734  0x02a7  KERO_NATIVE_SWITCH_ANIM_AND_HOLD
+  05734  0x02a7  OpSwitchAnimAndHold
   05735  0x001d  OpDrop 2
   05737  0x001c  OpPop
 L05738:
@@ -2256,13 +2256,13 @@ L05738:
   0573C  0x0032  OpPushLocal 12
   0573E  0x0019  OpPushImmediate16 7
   05740  0x0019  OpPushImmediate16 2
-  05742  0x01c1  KERO_NATIVE_SET_ACTOR_SUBTYPE
+  05742  0x01c1  OpSetActorSubtype
   05743  0x001d  OpDrop 2
   05745  0x001c  OpPop
   05746  0x0032  OpPushLocal 12
   05748  0x0032  OpPushLocal 14
   0574A  0x0019  OpPushImmediate16 2
-  0574C  0x02a7  KERO_NATIVE_SWITCH_ANIM_AND_HOLD
+  0574C  0x02a7  OpSwitchAnimAndHold
   0574D  0x001d  OpDrop 2
   0574F  0x001c  OpPop
 L05750:
@@ -2274,7 +2274,7 @@ L05750:
   05759  0x0019  OpPushImmediate16 5
   0575B  0x0019  OpPushImmediate16 0
   0575D  0x0019  OpPushImmediate16 3
-  0575F  0x02f4  KERO_NATIVE_SET_ACTOR_ANIM_CHANNEL_NODE_FLAG
+  0575F  0x02f4  OpSetActorAnimChannelNodeFlag
   05760  0x001d  OpDrop 3
   05762  0x001c  OpPop
   05763  0x0016  OpJumpRelative -> L05778
@@ -2287,7 +2287,7 @@ L05765:
   0576E  0x0019  OpPushImmediate16 6
   05770  0x0019  OpPushImmediate16 0
   05772  0x0019  OpPushImmediate16 3
-  05774  0x02f4  KERO_NATIVE_SET_ACTOR_ANIM_CHANNEL_NODE_FLAG
+  05774  0x02f4  OpSetActorAnimChannelNodeFlag
   05775  0x001d  OpDrop 3
   05777  0x001c  OpPop
 L05778:
@@ -2309,7 +2309,7 @@ L05778:
   05793  0x0032  OpPushLocal 7
   05795  0x0032  OpPushLocal 6
   05797  0x0019  OpPushImmediate16 3
-  05799  0x010f  KERO_NATIVE_START_SCRIPT
+  05799  0x010f  OpStartScript
   0579A  0x001d  OpDrop 3
   0579C  0x001c  OpPop
   0579D  0x0013  OpJumpRelative2 -> L0592B
@@ -2322,7 +2322,7 @@ L0579F:
   057A9  0x0032  OpPushLocal 7
   057AB  0x0032  OpPushLocal 6
   057AD  0x0019  OpPushImmediate16 3
-  057AF  0x010f  KERO_NATIVE_START_SCRIPT
+  057AF  0x010f  OpStartScript
   057B0  0x001d  OpDrop 3
   057B2  0x001c  OpPop
   057B3  0x0013  OpJumpRelative2 -> L0592B
@@ -2335,7 +2335,7 @@ L057B5:
   057BF  0x0032  OpPushLocal 7
   057C1  0x0032  OpPushLocal 6
   057C3  0x0019  OpPushImmediate16 3
-  057C5  0x010f  KERO_NATIVE_START_SCRIPT
+  057C5  0x010f  OpStartScript
   057C6  0x001d  OpDrop 3
   057C8  0x001c  OpPop
   057C9  0x0013  OpJumpRelative2 -> L0592B
@@ -2348,7 +2348,7 @@ L057CB:
   057D5  0x0032  OpPushLocal 7
   057D7  0x0032  OpPushLocal 6
   057D9  0x0019  OpPushImmediate16 3
-  057DB  0x010f  KERO_NATIVE_START_SCRIPT
+  057DB  0x010f  OpStartScript
   057DC  0x001d  OpDrop 3
   057DE  0x001c  OpPop
   057DF  0x0013  OpJumpRelative2 -> L0592B
@@ -2361,7 +2361,7 @@ L057E1:
   057EB  0x0032  OpPushLocal 7
   057ED  0x0032  OpPushLocal 6
   057EF  0x0019  OpPushImmediate16 3
-  057F1  0x010f  KERO_NATIVE_START_SCRIPT
+  057F1  0x010f  OpStartScript
   057F2  0x001d  OpDrop 3
   057F4  0x001c  OpPop
   057F5  0x0013  OpJumpRelative2 -> L0592B
@@ -2374,7 +2374,7 @@ L057F7:
   05801  0x0032  OpPushLocal 7
   05803  0x0032  OpPushLocal 6
   05805  0x0019  OpPushImmediate16 3
-  05807  0x010f  KERO_NATIVE_START_SCRIPT
+  05807  0x010f  OpStartScript
   05808  0x001d  OpDrop 3
   0580A  0x001c  OpPop
   0580B  0x0013  OpJumpRelative2 -> L0592B
@@ -2387,7 +2387,7 @@ L0580D:
   05817  0x0032  OpPushLocal 7
   05819  0x0032  OpPushLocal 6
   0581B  0x0019  OpPushImmediate16 3
-  0581D  0x010f  KERO_NATIVE_START_SCRIPT
+  0581D  0x010f  OpStartScript
   0581E  0x001d  OpDrop 3
   05820  0x001c  OpPop
   05821  0x0013  OpJumpRelative2 -> L0592B
@@ -2400,7 +2400,7 @@ L05823:
   0582D  0x0032  OpPushLocal 7
   0582F  0x0032  OpPushLocal 6
   05831  0x0019  OpPushImmediate16 3
-  05833  0x010f  KERO_NATIVE_START_SCRIPT
+  05833  0x010f  OpStartScript
   05834  0x001d  OpDrop 3
   05836  0x001c  OpPop
   05837  0x0013  OpJumpRelative2 -> L0592B
@@ -2413,7 +2413,7 @@ L05839:
   05843  0x0032  OpPushLocal 7
   05845  0x0032  OpPushLocal 6
   05847  0x0019  OpPushImmediate16 3
-  05849  0x010f  KERO_NATIVE_START_SCRIPT
+  05849  0x010f  OpStartScript
   0584A  0x001d  OpDrop 3
   0584C  0x001c  OpPop
   0584D  0x0013  OpJumpRelative2 -> L0592B
@@ -2426,7 +2426,7 @@ L0584F:
   05859  0x0032  OpPushLocal 7
   0585B  0x0032  OpPushLocal 6
   0585D  0x0019  OpPushImmediate16 3
-  0585F  0x010f  KERO_NATIVE_START_SCRIPT
+  0585F  0x010f  OpStartScript
   05860  0x001d  OpDrop 3
   05862  0x001c  OpPop
   05863  0x0013  OpJumpRelative2 -> L0592B
@@ -2439,7 +2439,7 @@ L05865:
   0586F  0x0032  OpPushLocal 7
   05871  0x0032  OpPushLocal 6
   05873  0x0019  OpPushImmediate16 3
-  05875  0x010f  KERO_NATIVE_START_SCRIPT
+  05875  0x010f  OpStartScript
   05876  0x001d  OpDrop 3
   05878  0x001c  OpPop
   05879  0x0032  OpPushLocal 11
@@ -2448,7 +2448,7 @@ L05865:
   05880  0x0032  OpPushLocal 11
   05882  0x0019  OpPushImmediate16 0
   05884  0x0019  OpPushImmediate16 3
-  05886  0x010f  KERO_NATIVE_START_SCRIPT
+  05886  0x010f  OpStartScript
   05887  0x001d  OpDrop 3
   05889  0x001c  OpPop
 L0588A:
@@ -2458,7 +2458,7 @@ L0588A:
   05891  0x0032  OpPushLocal 12
   05893  0x0019  OpPushImmediate16 0
   05895  0x0019  OpPushImmediate16 3
-  05897  0x010f  KERO_NATIVE_START_SCRIPT
+  05897  0x010f  OpStartScript
   05898  0x001d  OpDrop 3
   0589A  0x001c  OpPop
 L0589B:
@@ -2473,7 +2473,7 @@ L0589D:
   058A8  0x0001  OpAddAlt
   058A9  0x0019  OpPushImmediate16 100
   058AB  0x0019  OpPushImmediate16 2
-  058AD  0x019f  KERO_NATIVE_START_SFX
+  058AD  0x019f  OpStartSfx
   058AE  0x001d  OpDrop 2
   058B0  0x001c  OpPop
   058B1  0x0013  OpJumpRelative2 -> L0592B
@@ -2487,7 +2487,7 @@ L058B3:
   058BE  0x0001  OpAddAlt
   058BF  0x0019  OpPushImmediate16 100
   058C1  0x0019  OpPushImmediate16 2
-  058C3  0x019f  KERO_NATIVE_START_SFX
+  058C3  0x019f  OpStartSfx
   058C4  0x001d  OpDrop 2
   058C6  0x001c  OpPop
   058C7  0x0013  OpJumpRelative2 -> L0592B
@@ -2500,7 +2500,7 @@ L058C9:
   058D2  0x0019  OpPushImmediate16 115
   058D4  0x0001  OpAddAlt
   058D5  0x0019  OpPushImmediate16 1
-  058D7  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  058D7  0x019e  OpPlayUISound
   058D8  0x001c  OpPop
   058D9  0x001c  OpPop
   058DA  0x0013  OpJumpRelative2 -> L0592B
@@ -2513,7 +2513,7 @@ L058DC:
   058E5  0x0019  OpPushImmediate16 115
   058E7  0x0001  OpAddAlt
   058E8  0x0019  OpPushImmediate16 1
-  058EA  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  058EA  0x019e  OpPlayUISound
   058EB  0x001c  OpPop
   058EC  0x001c  OpPop
   058ED  0x0013  OpJumpRelative2 -> L0592B
@@ -2526,7 +2526,7 @@ L058EF:
   058F8  0x0019  OpPushImmediate16 104
   058FA  0x0001  OpAddAlt
   058FB  0x0019  OpPushImmediate16 1
-  058FD  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  058FD  0x019e  OpPlayUISound
   058FE  0x001c  OpPop
   058FF  0x001c  OpPop
   05900  0x0013  OpJumpRelative2 -> L0592B
@@ -2539,7 +2539,7 @@ L05902:
   0590B  0x0019  OpPushImmediate16 104
   0590D  0x0001  OpAddAlt
   0590E  0x0019  OpPushImmediate16 1
-  05910  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05910  0x019e  OpPlayUISound
   05911  0x001c  OpPop
   05912  0x001c  OpPop
   05913  0x0013  OpJumpRelative2 -> L0592B
@@ -2552,7 +2552,7 @@ L05915:
   0591F  0x0032  OpPushLocal 7
   05921  0x0032  OpPushLocal 6
   05923  0x0019  OpPushImmediate16 3
-  05925  0x010f  KERO_NATIVE_START_SCRIPT
+  05925  0x010f  OpStartScript
   05926  0x001d  OpDrop 3
   05928  0x001c  OpPop
   05929  0x0013  OpJumpRelative2 -> L0592B
@@ -2574,7 +2574,7 @@ L0592D:
   05943  0x0032  OpPushLocal 7
   05945  0x0032  OpPushLocal 6
   05947  0x0019  OpPushImmediate16 3
-  05949  0x010f  KERO_NATIVE_START_SCRIPT
+  05949  0x010f  OpStartScript
   0594A  0x001d  OpDrop 3
   0594C  0x001c  OpPop
   0594D  0x0013  OpJumpRelative2 -> L05ADB
@@ -2587,7 +2587,7 @@ L0594F:
   05959  0x0032  OpPushLocal 7
   0595B  0x0032  OpPushLocal 6
   0595D  0x0019  OpPushImmediate16 3
-  0595F  0x010f  KERO_NATIVE_START_SCRIPT
+  0595F  0x010f  OpStartScript
   05960  0x001d  OpDrop 3
   05962  0x001c  OpPop
   05963  0x0013  OpJumpRelative2 -> L05ADB
@@ -2600,7 +2600,7 @@ L05965:
   0596F  0x0032  OpPushLocal 7
   05971  0x0032  OpPushLocal 6
   05973  0x0019  OpPushImmediate16 3
-  05975  0x010f  KERO_NATIVE_START_SCRIPT
+  05975  0x010f  OpStartScript
   05976  0x001d  OpDrop 3
   05978  0x001c  OpPop
   05979  0x0013  OpJumpRelative2 -> L05ADB
@@ -2613,7 +2613,7 @@ L0597B:
   05985  0x0032  OpPushLocal 7
   05987  0x0032  OpPushLocal 6
   05989  0x0019  OpPushImmediate16 3
-  0598B  0x010f  KERO_NATIVE_START_SCRIPT
+  0598B  0x010f  OpStartScript
   0598C  0x001d  OpDrop 3
   0598E  0x001c  OpPop
   0598F  0x0013  OpJumpRelative2 -> L05ADB
@@ -2626,7 +2626,7 @@ L05991:
   0599B  0x0032  OpPushLocal 7
   0599D  0x0032  OpPushLocal 6
   0599F  0x0019  OpPushImmediate16 3
-  059A1  0x010f  KERO_NATIVE_START_SCRIPT
+  059A1  0x010f  OpStartScript
   059A2  0x001d  OpDrop 3
   059A4  0x001c  OpPop
   059A5  0x0013  OpJumpRelative2 -> L05ADB
@@ -2639,7 +2639,7 @@ L059A7:
   059B1  0x0032  OpPushLocal 7
   059B3  0x0032  OpPushLocal 6
   059B5  0x0019  OpPushImmediate16 3
-  059B7  0x010f  KERO_NATIVE_START_SCRIPT
+  059B7  0x010f  OpStartScript
   059B8  0x001d  OpDrop 3
   059BA  0x001c  OpPop
   059BB  0x0013  OpJumpRelative2 -> L05ADB
@@ -2652,7 +2652,7 @@ L059BD:
   059C7  0x0032  OpPushLocal 7
   059C9  0x0032  OpPushLocal 6
   059CB  0x0019  OpPushImmediate16 3
-  059CD  0x010f  KERO_NATIVE_START_SCRIPT
+  059CD  0x010f  OpStartScript
   059CE  0x001d  OpDrop 3
   059D0  0x001c  OpPop
   059D1  0x0013  OpJumpRelative2 -> L05ADB
@@ -2665,7 +2665,7 @@ L059D3:
   059DD  0x0032  OpPushLocal 7
   059DF  0x0032  OpPushLocal 6
   059E1  0x0019  OpPushImmediate16 3
-  059E3  0x010f  KERO_NATIVE_START_SCRIPT
+  059E3  0x010f  OpStartScript
   059E4  0x001d  OpDrop 3
   059E6  0x001c  OpPop
   059E7  0x0013  OpJumpRelative2 -> L05ADB
@@ -2678,7 +2678,7 @@ L059E9:
   059F3  0x0032  OpPushLocal 7
   059F5  0x0032  OpPushLocal 6
   059F7  0x0019  OpPushImmediate16 3
-  059F9  0x010f  KERO_NATIVE_START_SCRIPT
+  059F9  0x010f  OpStartScript
   059FA  0x001d  OpDrop 3
   059FC  0x001c  OpPop
   059FD  0x0013  OpJumpRelative2 -> L05ADB
@@ -2691,7 +2691,7 @@ L059FF:
   05A09  0x0032  OpPushLocal 7
   05A0B  0x0032  OpPushLocal 6
   05A0D  0x0019  OpPushImmediate16 3
-  05A0F  0x010f  KERO_NATIVE_START_SCRIPT
+  05A0F  0x010f  OpStartScript
   05A10  0x001d  OpDrop 3
   05A12  0x001c  OpPop
   05A13  0x0013  OpJumpRelative2 -> L05ADB
@@ -2704,7 +2704,7 @@ L05A15:
   05A1F  0x0032  OpPushLocal 7
   05A21  0x0032  OpPushLocal 6
   05A23  0x0019  OpPushImmediate16 3
-  05A25  0x010f  KERO_NATIVE_START_SCRIPT
+  05A25  0x010f  OpStartScript
   05A26  0x001d  OpDrop 3
   05A28  0x001c  OpPop
   05A29  0x0032  OpPushLocal 11
@@ -2713,7 +2713,7 @@ L05A15:
   05A30  0x0032  OpPushLocal 11
   05A32  0x0019  OpPushImmediate16 0
   05A34  0x0019  OpPushImmediate16 3
-  05A36  0x010f  KERO_NATIVE_START_SCRIPT
+  05A36  0x010f  OpStartScript
   05A37  0x001d  OpDrop 3
   05A39  0x001c  OpPop
 L05A3A:
@@ -2723,7 +2723,7 @@ L05A3A:
   05A41  0x0032  OpPushLocal 12
   05A43  0x0019  OpPushImmediate16 0
   05A45  0x0019  OpPushImmediate16 3
-  05A47  0x010f  KERO_NATIVE_START_SCRIPT
+  05A47  0x010f  OpStartScript
   05A48  0x001d  OpDrop 3
   05A4A  0x001c  OpPop
 L05A4B:
@@ -2738,7 +2738,7 @@ L05A4D:
   05A58  0x0001  OpAddAlt
   05A59  0x0019  OpPushImmediate16 100
   05A5B  0x0019  OpPushImmediate16 2
-  05A5D  0x019f  KERO_NATIVE_START_SFX
+  05A5D  0x019f  OpStartSfx
   05A5E  0x001d  OpDrop 2
   05A60  0x001c  OpPop
   05A61  0x0013  OpJumpRelative2 -> L05ADB
@@ -2752,7 +2752,7 @@ L05A63:
   05A6E  0x0001  OpAddAlt
   05A6F  0x0019  OpPushImmediate16 100
   05A71  0x0019  OpPushImmediate16 2
-  05A73  0x019f  KERO_NATIVE_START_SFX
+  05A73  0x019f  OpStartSfx
   05A74  0x001d  OpDrop 2
   05A76  0x001c  OpPop
   05A77  0x0013  OpJumpRelative2 -> L05ADB
@@ -2765,7 +2765,7 @@ L05A79:
   05A82  0x0019  OpPushImmediate16 116
   05A84  0x0001  OpAddAlt
   05A85  0x0019  OpPushImmediate16 1
-  05A87  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05A87  0x019e  OpPlayUISound
   05A88  0x001c  OpPop
   05A89  0x001c  OpPop
   05A8A  0x0013  OpJumpRelative2 -> L05ADB
@@ -2778,7 +2778,7 @@ L05A8C:
   05A95  0x0019  OpPushImmediate16 116
   05A97  0x0001  OpAddAlt
   05A98  0x0019  OpPushImmediate16 1
-  05A9A  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05A9A  0x019e  OpPlayUISound
   05A9B  0x001c  OpPop
   05A9C  0x001c  OpPop
   05A9D  0x0013  OpJumpRelative2 -> L05ADB
@@ -2791,7 +2791,7 @@ L05A9F:
   05AA8  0x0019  OpPushImmediate16 105
   05AAA  0x0001  OpAddAlt
   05AAB  0x0019  OpPushImmediate16 1
-  05AAD  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05AAD  0x019e  OpPlayUISound
   05AAE  0x001c  OpPop
   05AAF  0x001c  OpPop
   05AB0  0x0013  OpJumpRelative2 -> L05ADB
@@ -2804,7 +2804,7 @@ L05AB2:
   05ABB  0x0019  OpPushImmediate16 105
   05ABD  0x0001  OpAddAlt
   05ABE  0x0019  OpPushImmediate16 1
-  05AC0  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05AC0  0x019e  OpPlayUISound
   05AC1  0x001c  OpPop
   05AC2  0x001c  OpPop
   05AC3  0x0013  OpJumpRelative2 -> L05ADB
@@ -2817,7 +2817,7 @@ L05AC5:
   05ACF  0x0032  OpPushLocal 7
   05AD1  0x0032  OpPushLocal 6
   05AD3  0x0019  OpPushImmediate16 3
-  05AD5  0x010f  KERO_NATIVE_START_SCRIPT
+  05AD5  0x010f  OpStartScript
   05AD6  0x001d  OpDrop 3
   05AD8  0x001c  OpPop
   05AD9  0x0013  OpJumpRelative2 -> L05ADB
@@ -2839,7 +2839,7 @@ L05ADD:
   05AF3  0x0032  OpPushLocal 7
   05AF5  0x0032  OpPushLocal 6
   05AF7  0x0019  OpPushImmediate16 3
-  05AF9  0x010f  KERO_NATIVE_START_SCRIPT
+  05AF9  0x010f  OpStartScript
   05AFA  0x001d  OpDrop 3
   05AFC  0x001c  OpPop
   05AFD  0x0013  OpJumpRelative2 -> L05C8B
@@ -2852,7 +2852,7 @@ L05AFF:
   05B09  0x0032  OpPushLocal 7
   05B0B  0x0032  OpPushLocal 6
   05B0D  0x0019  OpPushImmediate16 3
-  05B0F  0x010f  KERO_NATIVE_START_SCRIPT
+  05B0F  0x010f  OpStartScript
   05B10  0x001d  OpDrop 3
   05B12  0x001c  OpPop
   05B13  0x0013  OpJumpRelative2 -> L05C8B
@@ -2865,7 +2865,7 @@ L05B15:
   05B1F  0x0032  OpPushLocal 7
   05B21  0x0032  OpPushLocal 6
   05B23  0x0019  OpPushImmediate16 3
-  05B25  0x010f  KERO_NATIVE_START_SCRIPT
+  05B25  0x010f  OpStartScript
   05B26  0x001d  OpDrop 3
   05B28  0x001c  OpPop
   05B29  0x0013  OpJumpRelative2 -> L05C8B
@@ -2878,7 +2878,7 @@ L05B2B:
   05B35  0x0032  OpPushLocal 7
   05B37  0x0032  OpPushLocal 6
   05B39  0x0019  OpPushImmediate16 3
-  05B3B  0x010f  KERO_NATIVE_START_SCRIPT
+  05B3B  0x010f  OpStartScript
   05B3C  0x001d  OpDrop 3
   05B3E  0x001c  OpPop
   05B3F  0x0013  OpJumpRelative2 -> L05C8B
@@ -2891,7 +2891,7 @@ L05B41:
   05B4B  0x0032  OpPushLocal 7
   05B4D  0x0032  OpPushLocal 6
   05B4F  0x0019  OpPushImmediate16 3
-  05B51  0x010f  KERO_NATIVE_START_SCRIPT
+  05B51  0x010f  OpStartScript
   05B52  0x001d  OpDrop 3
   05B54  0x001c  OpPop
   05B55  0x0013  OpJumpRelative2 -> L05C8B
@@ -2904,7 +2904,7 @@ L05B57:
   05B61  0x0032  OpPushLocal 7
   05B63  0x0032  OpPushLocal 6
   05B65  0x0019  OpPushImmediate16 3
-  05B67  0x010f  KERO_NATIVE_START_SCRIPT
+  05B67  0x010f  OpStartScript
   05B68  0x001d  OpDrop 3
   05B6A  0x001c  OpPop
   05B6B  0x0013  OpJumpRelative2 -> L05C8B
@@ -2917,7 +2917,7 @@ L05B6D:
   05B77  0x0032  OpPushLocal 7
   05B79  0x0032  OpPushLocal 6
   05B7B  0x0019  OpPushImmediate16 3
-  05B7D  0x010f  KERO_NATIVE_START_SCRIPT
+  05B7D  0x010f  OpStartScript
   05B7E  0x001d  OpDrop 3
   05B80  0x001c  OpPop
   05B81  0x0013  OpJumpRelative2 -> L05C8B
@@ -2930,7 +2930,7 @@ L05B83:
   05B8D  0x0032  OpPushLocal 7
   05B8F  0x0032  OpPushLocal 6
   05B91  0x0019  OpPushImmediate16 3
-  05B93  0x010f  KERO_NATIVE_START_SCRIPT
+  05B93  0x010f  OpStartScript
   05B94  0x001d  OpDrop 3
   05B96  0x001c  OpPop
   05B97  0x0013  OpJumpRelative2 -> L05C8B
@@ -2943,7 +2943,7 @@ L05B99:
   05BA3  0x0032  OpPushLocal 7
   05BA5  0x0032  OpPushLocal 6
   05BA7  0x0019  OpPushImmediate16 3
-  05BA9  0x010f  KERO_NATIVE_START_SCRIPT
+  05BA9  0x010f  OpStartScript
   05BAA  0x001d  OpDrop 3
   05BAC  0x001c  OpPop
   05BAD  0x0013  OpJumpRelative2 -> L05C8B
@@ -2956,7 +2956,7 @@ L05BAF:
   05BB9  0x0032  OpPushLocal 7
   05BBB  0x0032  OpPushLocal 6
   05BBD  0x0019  OpPushImmediate16 3
-  05BBF  0x010f  KERO_NATIVE_START_SCRIPT
+  05BBF  0x010f  OpStartScript
   05BC0  0x001d  OpDrop 3
   05BC2  0x001c  OpPop
   05BC3  0x0013  OpJumpRelative2 -> L05C8B
@@ -2969,7 +2969,7 @@ L05BC5:
   05BCF  0x0032  OpPushLocal 7
   05BD1  0x0032  OpPushLocal 6
   05BD3  0x0019  OpPushImmediate16 3
-  05BD5  0x010f  KERO_NATIVE_START_SCRIPT
+  05BD5  0x010f  OpStartScript
   05BD6  0x001d  OpDrop 3
   05BD8  0x001c  OpPop
   05BD9  0x0032  OpPushLocal 11
@@ -2978,7 +2978,7 @@ L05BC5:
   05BE0  0x0032  OpPushLocal 11
   05BE2  0x0019  OpPushImmediate16 0
   05BE4  0x0019  OpPushImmediate16 3
-  05BE6  0x010f  KERO_NATIVE_START_SCRIPT
+  05BE6  0x010f  OpStartScript
   05BE7  0x001d  OpDrop 3
   05BE9  0x001c  OpPop
 L05BEA:
@@ -2988,7 +2988,7 @@ L05BEA:
   05BF1  0x0032  OpPushLocal 12
   05BF3  0x0019  OpPushImmediate16 0
   05BF5  0x0019  OpPushImmediate16 3
-  05BF7  0x010f  KERO_NATIVE_START_SCRIPT
+  05BF7  0x010f  OpStartScript
   05BF8  0x001d  OpDrop 3
   05BFA  0x001c  OpPop
 L05BFB:
@@ -3003,7 +3003,7 @@ L05BFD:
   05C08  0x0001  OpAddAlt
   05C09  0x0019  OpPushImmediate16 100
   05C0B  0x0019  OpPushImmediate16 2
-  05C0D  0x019f  KERO_NATIVE_START_SFX
+  05C0D  0x019f  OpStartSfx
   05C0E  0x001d  OpDrop 2
   05C10  0x001c  OpPop
   05C11  0x0013  OpJumpRelative2 -> L05C8B
@@ -3017,7 +3017,7 @@ L05C13:
   05C1E  0x0001  OpAddAlt
   05C1F  0x0019  OpPushImmediate16 100
   05C21  0x0019  OpPushImmediate16 2
-  05C23  0x019f  KERO_NATIVE_START_SFX
+  05C23  0x019f  OpStartSfx
   05C24  0x001d  OpDrop 2
   05C26  0x001c  OpPop
   05C27  0x0013  OpJumpRelative2 -> L05C8B
@@ -3030,7 +3030,7 @@ L05C29:
   05C32  0x0019  OpPushImmediate16 120
   05C34  0x0001  OpAddAlt
   05C35  0x0019  OpPushImmediate16 1
-  05C37  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05C37  0x019e  OpPlayUISound
   05C38  0x001c  OpPop
   05C39  0x001c  OpPop
   05C3A  0x0013  OpJumpRelative2 -> L05C8B
@@ -3043,7 +3043,7 @@ L05C3C:
   05C45  0x0019  OpPushImmediate16 120
   05C47  0x0001  OpAddAlt
   05C48  0x0019  OpPushImmediate16 1
-  05C4A  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05C4A  0x019e  OpPlayUISound
   05C4B  0x001c  OpPop
   05C4C  0x001c  OpPop
   05C4D  0x0013  OpJumpRelative2 -> L05C8B
@@ -3056,7 +3056,7 @@ L05C4F:
   05C58  0x0019  OpPushImmediate16 106
   05C5A  0x0001  OpAddAlt
   05C5B  0x0019  OpPushImmediate16 1
-  05C5D  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05C5D  0x019e  OpPlayUISound
   05C5E  0x001c  OpPop
   05C5F  0x001c  OpPop
   05C60  0x0013  OpJumpRelative2 -> L05C8B
@@ -3069,7 +3069,7 @@ L05C62:
   05C6B  0x0019  OpPushImmediate16 106
   05C6D  0x0001  OpAddAlt
   05C6E  0x0019  OpPushImmediate16 1
-  05C70  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05C70  0x019e  OpPlayUISound
   05C71  0x001c  OpPop
   05C72  0x001c  OpPop
   05C73  0x0013  OpJumpRelative2 -> L05C8B
@@ -3082,7 +3082,7 @@ L05C75:
   05C7F  0x0032  OpPushLocal 7
   05C81  0x0032  OpPushLocal 6
   05C83  0x0019  OpPushImmediate16 3
-  05C85  0x010f  KERO_NATIVE_START_SCRIPT
+  05C85  0x010f  OpStartScript
   05C86  0x001d  OpDrop 3
   05C88  0x001c  OpPop
   05C89  0x0013  OpJumpRelative2 -> L05C8B
@@ -3104,7 +3104,7 @@ L05C8D:
   05CA3  0x0032  OpPushLocal 7
   05CA5  0x0032  OpPushLocal 6
   05CA7  0x0019  OpPushImmediate16 3
-  05CA9  0x010f  KERO_NATIVE_START_SCRIPT
+  05CA9  0x010f  OpStartScript
   05CAA  0x001d  OpDrop 3
   05CAC  0x001c  OpPop
   05CAD  0x0013  OpJumpRelative2 -> L05E3B
@@ -3117,7 +3117,7 @@ L05CAF:
   05CB9  0x0032  OpPushLocal 7
   05CBB  0x0032  OpPushLocal 6
   05CBD  0x0019  OpPushImmediate16 3
-  05CBF  0x010f  KERO_NATIVE_START_SCRIPT
+  05CBF  0x010f  OpStartScript
   05CC0  0x001d  OpDrop 3
   05CC2  0x001c  OpPop
   05CC3  0x0013  OpJumpRelative2 -> L05E3B
@@ -3130,7 +3130,7 @@ L05CC5:
   05CCF  0x0032  OpPushLocal 7
   05CD1  0x0032  OpPushLocal 6
   05CD3  0x0019  OpPushImmediate16 3
-  05CD5  0x010f  KERO_NATIVE_START_SCRIPT
+  05CD5  0x010f  OpStartScript
   05CD6  0x001d  OpDrop 3
   05CD8  0x001c  OpPop
   05CD9  0x0013  OpJumpRelative2 -> L05E3B
@@ -3143,7 +3143,7 @@ L05CDB:
   05CE5  0x0032  OpPushLocal 7
   05CE7  0x0032  OpPushLocal 6
   05CE9  0x0019  OpPushImmediate16 3
-  05CEB  0x010f  KERO_NATIVE_START_SCRIPT
+  05CEB  0x010f  OpStartScript
   05CEC  0x001d  OpDrop 3
   05CEE  0x001c  OpPop
   05CEF  0x0013  OpJumpRelative2 -> L05E3B
@@ -3156,7 +3156,7 @@ L05CF1:
   05CFB  0x0032  OpPushLocal 7
   05CFD  0x0032  OpPushLocal 6
   05CFF  0x0019  OpPushImmediate16 3
-  05D01  0x010f  KERO_NATIVE_START_SCRIPT
+  05D01  0x010f  OpStartScript
   05D02  0x001d  OpDrop 3
   05D04  0x001c  OpPop
   05D05  0x0013  OpJumpRelative2 -> L05E3B
@@ -3169,7 +3169,7 @@ L05D07:
   05D11  0x0032  OpPushLocal 7
   05D13  0x0032  OpPushLocal 6
   05D15  0x0019  OpPushImmediate16 3
-  05D17  0x010f  KERO_NATIVE_START_SCRIPT
+  05D17  0x010f  OpStartScript
   05D18  0x001d  OpDrop 3
   05D1A  0x001c  OpPop
   05D1B  0x0013  OpJumpRelative2 -> L05E3B
@@ -3182,7 +3182,7 @@ L05D1D:
   05D27  0x0032  OpPushLocal 7
   05D29  0x0032  OpPushLocal 6
   05D2B  0x0019  OpPushImmediate16 3
-  05D2D  0x010f  KERO_NATIVE_START_SCRIPT
+  05D2D  0x010f  OpStartScript
   05D2E  0x001d  OpDrop 3
   05D30  0x001c  OpPop
   05D31  0x0013  OpJumpRelative2 -> L05E3B
@@ -3195,7 +3195,7 @@ L05D33:
   05D3D  0x0032  OpPushLocal 7
   05D3F  0x0032  OpPushLocal 6
   05D41  0x0019  OpPushImmediate16 3
-  05D43  0x010f  KERO_NATIVE_START_SCRIPT
+  05D43  0x010f  OpStartScript
   05D44  0x001d  OpDrop 3
   05D46  0x001c  OpPop
   05D47  0x0013  OpJumpRelative2 -> L05E3B
@@ -3208,7 +3208,7 @@ L05D49:
   05D53  0x0032  OpPushLocal 7
   05D55  0x0032  OpPushLocal 6
   05D57  0x0019  OpPushImmediate16 3
-  05D59  0x010f  KERO_NATIVE_START_SCRIPT
+  05D59  0x010f  OpStartScript
   05D5A  0x001d  OpDrop 3
   05D5C  0x001c  OpPop
   05D5D  0x0013  OpJumpRelative2 -> L05E3B
@@ -3221,7 +3221,7 @@ L05D5F:
   05D69  0x0032  OpPushLocal 7
   05D6B  0x0032  OpPushLocal 6
   05D6D  0x0019  OpPushImmediate16 3
-  05D6F  0x010f  KERO_NATIVE_START_SCRIPT
+  05D6F  0x010f  OpStartScript
   05D70  0x001d  OpDrop 3
   05D72  0x001c  OpPop
   05D73  0x0013  OpJumpRelative2 -> L05E3B
@@ -3234,7 +3234,7 @@ L05D75:
   05D7F  0x0032  OpPushLocal 7
   05D81  0x0032  OpPushLocal 6
   05D83  0x0019  OpPushImmediate16 3
-  05D85  0x010f  KERO_NATIVE_START_SCRIPT
+  05D85  0x010f  OpStartScript
   05D86  0x001d  OpDrop 3
   05D88  0x001c  OpPop
   05D89  0x0032  OpPushLocal 11
@@ -3243,7 +3243,7 @@ L05D75:
   05D90  0x0032  OpPushLocal 11
   05D92  0x0019  OpPushImmediate16 0
   05D94  0x0019  OpPushImmediate16 3
-  05D96  0x010f  KERO_NATIVE_START_SCRIPT
+  05D96  0x010f  OpStartScript
   05D97  0x001d  OpDrop 3
   05D99  0x001c  OpPop
 L05D9A:
@@ -3253,7 +3253,7 @@ L05D9A:
   05DA1  0x0032  OpPushLocal 12
   05DA3  0x0019  OpPushImmediate16 0
   05DA5  0x0019  OpPushImmediate16 3
-  05DA7  0x010f  KERO_NATIVE_START_SCRIPT
+  05DA7  0x010f  OpStartScript
   05DA8  0x001d  OpDrop 3
   05DAA  0x001c  OpPop
 L05DAB:
@@ -3268,7 +3268,7 @@ L05DAD:
   05DB8  0x0001  OpAddAlt
   05DB9  0x0019  OpPushImmediate16 100
   05DBB  0x0019  OpPushImmediate16 2
-  05DBD  0x019f  KERO_NATIVE_START_SFX
+  05DBD  0x019f  OpStartSfx
   05DBE  0x001d  OpDrop 2
   05DC0  0x001c  OpPop
   05DC1  0x0013  OpJumpRelative2 -> L05E3B
@@ -3282,7 +3282,7 @@ L05DC3:
   05DCE  0x0001  OpAddAlt
   05DCF  0x0019  OpPushImmediate16 100
   05DD1  0x0019  OpPushImmediate16 2
-  05DD3  0x019f  KERO_NATIVE_START_SFX
+  05DD3  0x019f  OpStartSfx
   05DD4  0x001d  OpDrop 2
   05DD6  0x001c  OpPop
   05DD7  0x0013  OpJumpRelative2 -> L05E3B
@@ -3295,7 +3295,7 @@ L05DD9:
   05DE2  0x0019  OpPushImmediate16 117
   05DE4  0x0001  OpAddAlt
   05DE5  0x0019  OpPushImmediate16 1
-  05DE7  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05DE7  0x019e  OpPlayUISound
   05DE8  0x001c  OpPop
   05DE9  0x001c  OpPop
   05DEA  0x0013  OpJumpRelative2 -> L05E3B
@@ -3308,7 +3308,7 @@ L05DEC:
   05DF5  0x0019  OpPushImmediate16 117
   05DF7  0x0001  OpAddAlt
   05DF8  0x0019  OpPushImmediate16 1
-  05DFA  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05DFA  0x019e  OpPlayUISound
   05DFB  0x001c  OpPop
   05DFC  0x001c  OpPop
   05DFD  0x0013  OpJumpRelative2 -> L05E3B
@@ -3321,7 +3321,7 @@ L05DFF:
   05E08  0x0019  OpPushImmediate16 107
   05E0A  0x0001  OpAddAlt
   05E0B  0x0019  OpPushImmediate16 1
-  05E0D  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05E0D  0x019e  OpPlayUISound
   05E0E  0x001c  OpPop
   05E0F  0x001c  OpPop
   05E10  0x0013  OpJumpRelative2 -> L05E3B
@@ -3334,7 +3334,7 @@ L05E12:
   05E1B  0x0019  OpPushImmediate16 107
   05E1D  0x0001  OpAddAlt
   05E1E  0x0019  OpPushImmediate16 1
-  05E20  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05E20  0x019e  OpPlayUISound
   05E21  0x001c  OpPop
   05E22  0x001c  OpPop
   05E23  0x0013  OpJumpRelative2 -> L05E3B
@@ -3347,7 +3347,7 @@ L05E25:
   05E2F  0x0032  OpPushLocal 7
   05E31  0x0032  OpPushLocal 6
   05E33  0x0019  OpPushImmediate16 3
-  05E35  0x010f  KERO_NATIVE_START_SCRIPT
+  05E35  0x010f  OpStartScript
   05E36  0x001d  OpDrop 3
   05E38  0x001c  OpPop
   05E39  0x0013  OpJumpRelative2 -> L05E3B
@@ -3365,7 +3365,7 @@ L05E3D:
   05E4C  0x0032  OpPushLocal 7
   05E4E  0x0032  OpPushLocal 6
   05E50  0x0019  OpPushImmediate16 3
-  05E52  0x010f  KERO_NATIVE_START_SCRIPT
+  05E52  0x010f  OpStartScript
   05E53  0x001d  OpDrop 3
   05E55  0x001c  OpPop
   05E56  0x0013  OpJumpRelative2 -> L05E7E
@@ -3378,7 +3378,7 @@ L05E58:
   05E61  0x0019  OpPushImmediate16 108
   05E63  0x0001  OpAddAlt
   05E64  0x0019  OpPushImmediate16 1
-  05E66  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05E66  0x019e  OpPlayUISound
   05E67  0x001c  OpPop
   05E68  0x001c  OpPop
   05E69  0x0013  OpJumpRelative2 -> L05E7E
@@ -3391,14 +3391,14 @@ L05E6B:
   05E74  0x0019  OpPushImmediate16 108
   05E76  0x0001  OpAddAlt
   05E77  0x0019  OpPushImmediate16 1
-  05E79  0x019e  KERO_NATIVE_PLAY_U_I_SOUND
+  05E79  0x019e  OpPlayUISound
   05E7A  0x001c  OpPop
   05E7B  0x001c  OpPop
   05E7C  0x0013  OpJumpRelative2 -> L05E7E
 L05E7E:
   05E7E  0x0032  OpPushLocal 7
   05E80  0x0019  OpPushImmediate16 1
-  05E82  0x01bf  KERO_NATIVE_GET_RENDER_SLOT_FLAGS
+  05E82  0x01bf  OpGetRenderSlotFlags
   05E83  0x001c  OpPop
   05E84  0x001c  OpPop
   05E85  0x002c  OpPushResult
@@ -3408,28 +3408,28 @@ L05E7E:
   05E8B  0x0014  OpJumpRelativeIfZero -> L05E96
   05E8D  0x0019  OpPushImmediate16 1
   05E8F  0x0019  OpPushImmediate16 1
-  05E91  0x0107  KERO_NATIVE_WAIT
+  05E91  0x0107  OpWait
   05E92  0x001c  OpPop
   05E93  0x001c  OpPop
   05E94  0x0016  OpJumpRelative -> L05E7E
 L05E96:
   05E96  0x0019  OpPushImmediate16 20
   05E98  0x0019  OpPushImmediate16 1
-  05E9A  0x0107  KERO_NATIVE_WAIT
+  05E9A  0x0107  OpWait
   05E9B  0x001c  OpPop
   05E9C  0x001c  OpPop
   05E9D  0x0019  OpPushImmediate16 0
-  05E9F  0x018b  KERO_NATIVE_RECORD_PLAYER_TURN
+  05E9F  0x018b  OpRecordPlayerTurn
   05EA0  0x001c  OpPop
   05EA1  0x0019  OpPushImmediate16 2
   05EA3  0x0019  OpPushImmediate16 1
-  05EA5  0x0107  KERO_NATIVE_WAIT
+  05EA5  0x0107  OpWait
   05EA6  0x001c  OpPop
   05EA7  0x001c  OpPop
   05EA8  0x0032  OpPushLocal 7
   05EAA  0x0019  OpPushImmediate16 1
   05EAC  0x0019  OpPushImmediate16 2
-  05EAE  0x01c1  KERO_NATIVE_SET_ACTOR_SUBTYPE
+  05EAE  0x01c1  OpSetActorSubtype
   05EAF  0x001d  OpDrop 2
   05EB1  0x001c  OpPop
   05EB2  0x0032  OpPushLocal 11
@@ -3437,7 +3437,7 @@ L05E96:
   05EB6  0x0032  OpPushLocal 11
   05EB8  0x0019  OpPushImmediate16 1
   05EBA  0x0019  OpPushImmediate16 2
-  05EBC  0x01c1  KERO_NATIVE_SET_ACTOR_SUBTYPE
+  05EBC  0x01c1  OpSetActorSubtype
   05EBD  0x001d  OpDrop 2
   05EBF  0x001c  OpPop
 L05EC0:
@@ -3446,7 +3446,7 @@ L05EC0:
   05EC4  0x0032  OpPushLocal 12
   05EC6  0x0019  OpPushImmediate16 1
   05EC8  0x0019  OpPushImmediate16 2
-  05ECA  0x01c1  KERO_NATIVE_SET_ACTOR_SUBTYPE
+  05ECA  0x01c1  OpSetActorSubtype
   05ECB  0x001d  OpDrop 2
   05ECD  0x001c  OpPop
 L05ECE:
@@ -3460,7 +3460,7 @@ entry_0:
   05ED5  0x0019  OpPushImmediate16 11
   05ED7  0x0019  OpPushImmediate16 0
   05ED9  0x0019  OpPushImmediate16 2
-  05EDB  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  05EDB  0x0154  OpGetLevelDataValue
   05EDC  0x001d  OpDrop 2
   05EDE  0x001c  OpPop
   05EDF  0x002c  OpPushResult
@@ -3473,14 +3473,14 @@ entry_0:
   05EEA  0x0019  OpPushImmediate16 0
   05EEC  0x0019  OpPushImmediate16 0
   05EEE  0x0019  OpPushImmediate16 2
-  05EF0  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  05EF0  0x0154  OpGetLevelDataValue
   05EF1  0x001d  OpDrop 2
   05EF3  0x001c  OpPop
   05EF4  0x002c  OpPushResult
   05EF5  0x0023  OpStoreTopToIndirect
   05EF6  0x0032  OpPushLocal 3
   05EF8  0x0019  OpPushImmediate16 1
-  05EFA  0x01ae  KERO_NATIVE_ADD_TO_SCORE
+  05EFA  0x01ae  OpAddToScore
   05EFB  0x001c  OpPop
   05EFC  0x001c  OpPop
   05EFD  0x0016  OpJumpRelative -> L05F04
@@ -3490,7 +3490,7 @@ L05EFF:
   05F03  0x0023  OpStoreTopToIndirect
 L05F04:
   05F04  0x0019  OpPushImmediate16 0
-  05F06  0x010b  KERO_NATIVE_BEGIN_BLOCKING_EVENT
+  05F06  0x010b  OpBeginBlockingEvent
   05F07  0x001c  OpPop
   05F08  0x0032  OpPushLocal -3
   05F0A  0x0017  OpCall -> L01DCE
@@ -3503,7 +3503,7 @@ entry_1:
   05F11  0x001f  OpEnterFrame 3
   05F13  0x001b  OpPushLocalRef 2
   05F15  0x0019  OpPushImmediate16 0
-  05F17  0x0272  KERO_NATIVE_GET_ACTIVE_PLAYER
+  05F17  0x0272  OpGetActivePlayer
   05F18  0x001c  OpPop
   05F19  0x002c  OpPushResult
   05F1A  0x0023  OpStoreTopToIndirect
@@ -3526,7 +3526,7 @@ L05F29:
   05F37  0x001d  OpDrop 2
   05F39  0x0019  OpPushImmediate16 2
   05F3B  0x0019  OpPushImmediate16 1
-  05F3D  0x020c  KERO_NATIVE_SET_FROG_COLOR
+  05F3D  0x020c  OpSetFrogColor
   05F3E  0x001c  OpPop
   05F3F  0x001c  OpPop
   05F40  0x0013  OpJumpRelative2 -> L05F7A
@@ -3541,7 +3541,7 @@ L05F42:
   05F50  0x001d  OpDrop 2
   05F52  0x0032  OpPushLocal 2
   05F54  0x0019  OpPushImmediate16 1
-  05F56  0x0282  KERO_NATIVE_GET_LAST_THROWN_ITEM
+  05F56  0x0282  OpGetLastThrownItem
   05F57  0x001c  OpPop
   05F58  0x001c  OpPop
   05F59  0x002c  OpPushResult
@@ -3550,7 +3550,7 @@ L05F42:
   05F5D  0x0014  OpJumpRelativeIfZero -> L05F66
   05F5F  0x0019  OpPushImmediate16 4
   05F61  0x0019  OpPushImmediate16 1
-  05F63  0x020c  KERO_NATIVE_SET_FROG_COLOR
+  05F63  0x020c  OpSetFrogColor
   05F64  0x001c  OpPop
   05F65  0x001c  OpPop
 L05F66:
@@ -3598,12 +3598,12 @@ L05F9F:
   05FA3  0x0011  OpEqual
   05FA4  0x0014  OpJumpRelativeIfZero -> L05FD9
   05FA6  0x0019  OpPushImmediate16 0
-  05FA8  0x02d4  KERO_NATIVE_INCREMENT_SCRIPT_COUNTER
+  05FA8  0x02d4  OpIncrementScriptCounter
   05FA9  0x001c  OpPop
   05FAA  0x001b  OpPushLocalRef 2
   05FAC  0x0032  OpPushLocal -3
   05FAE  0x0019  OpPushImmediate16 1
-  05FB0  0x0281  KERO_NATIVE_IS_SPIDERWEB_PICKED
+  05FB0  0x0281  OpIsSpiderwebPicked
   05FB1  0x001c  OpPop
   05FB2  0x001c  OpPop
   05FB3  0x002c  OpPushResult
@@ -3679,12 +3679,12 @@ entry_4:
   0601C  0x001f  OpEnterFrame 1
   0601E  0x0019  OpPushImmediate16 58
   06020  0x0019  OpPushImmediate16 1
-  06022  0x0111  KERO_NATIVE_GET_ACTOR
+  06022  0x0111  OpGetActor
   06023  0x001c  OpPop
   06024  0x001c  OpPop
   06025  0x002c  OpPushResult
   06026  0x0019  OpPushImmediate16 1
-  06028  0x01c8  KERO_NATIVE_HIT_SNAKE
+  06028  0x01c8  OpHitSnake
   06029  0x001c  OpPop
   0602A  0x001c  OpPop
   0602B  0x0020  OpRestoreFrame
@@ -3695,12 +3695,12 @@ entry_5:
   0602E  0x001f  OpEnterFrame 1
   06030  0x0019  OpPushImmediate16 59
   06032  0x0019  OpPushImmediate16 1
-  06034  0x0111  KERO_NATIVE_GET_ACTOR
+  06034  0x0111  OpGetActor
   06035  0x001c  OpPop
   06036  0x001c  OpPop
   06037  0x002c  OpPushResult
   06038  0x0019  OpPushImmediate16 1
-  0603A  0x01c8  KERO_NATIVE_HIT_SNAKE
+  0603A  0x01c8  OpHitSnake
   0603B  0x001c  OpPop
   0603C  0x001c  OpPop
   0603D  0x0020  OpRestoreFrame
@@ -3711,12 +3711,12 @@ entry_6:
   06040  0x001f  OpEnterFrame 1
   06042  0x0019  OpPushImmediate16 60
   06044  0x0019  OpPushImmediate16 1
-  06046  0x0111  KERO_NATIVE_GET_ACTOR
+  06046  0x0111  OpGetActor
   06047  0x001c  OpPop
   06048  0x001c  OpPop
   06049  0x002c  OpPushResult
   0604A  0x0019  OpPushImmediate16 1
-  0604C  0x01c8  KERO_NATIVE_HIT_SNAKE
+  0604C  0x01c8  OpHitSnake
   0604D  0x001c  OpPop
   0604E  0x001c  OpPop
   0604F  0x0020  OpRestoreFrame
@@ -3727,12 +3727,12 @@ entry_7:
   06052  0x001f  OpEnterFrame 1
   06054  0x0019  OpPushImmediate16 61
   06056  0x0019  OpPushImmediate16 1
-  06058  0x0111  KERO_NATIVE_GET_ACTOR
+  06058  0x0111  OpGetActor
   06059  0x001c  OpPop
   0605A  0x001c  OpPop
   0605B  0x002c  OpPushResult
   0605C  0x0019  OpPushImmediate16 1
-  0605E  0x01c8  KERO_NATIVE_HIT_SNAKE
+  0605E  0x01c8  OpHitSnake
   0605F  0x001c  OpPop
   06060  0x001c  OpPop
   06061  0x0020  OpRestoreFrame
@@ -3743,7 +3743,7 @@ entry_8:
   0621E  0x001f  OpEnterFrame 1
   06220  0x0032  OpPushLocal -2
   06222  0x0019  OpPushImmediate16 1
-  06224  0x01ae  KERO_NATIVE_ADD_TO_SCORE
+  06224  0x01ae  OpAddToScore
   06225  0x001c  OpPop
   06226  0x001c  OpPop
   06227  0x0020  OpRestoreFrame
@@ -3762,52 +3762,52 @@ entry_9:
   06238  0x0019  OpPushImmediate16 1
   0623A  0x0019  OpPushImmediate16 0
   0623C  0x0019  OpPushImmediate16 2
-  0623E  0x01ba  KERO_NATIVE_COPY_SCENE_SLOT_VIEW
+  0623E  0x01ba  OpCopySceneSlotView
   0623F  0x001d  OpDrop 2
   06241  0x001c  OpPop
   06242  0x0019  OpPushImmediate16 1
   06244  0x0019  OpPushImmediate16 1
-  06246  0x01b9  KERO_NATIVE_ACTIVATE_VIEW
+  06246  0x01b9  OpActivateView
   06247  0x001c  OpPop
   06248  0x001c  OpPop
   06249  0x0019  OpPushImmediate16 0
   0624B  0x0019  OpPushImmediate16 1
-  0624D  0x01b1  KERO_NATIVE_SET_CAMERA_MODE
+  0624D  0x01b1  OpSetCameraMode
   0624E  0x001c  OpPop
   0624F  0x001c  OpPop
   06250  0x0032  OpPushLocal -3
   06252  0x001a  OpPushImmediateWord 0 16256
   06255  0x0009  OpSetSignBit
   06256  0x0019  OpPushImmediate16 2
-  06258  0x01b6  KERO_NATIVE_SET_CAMERA_FOLLOW_TARGET
+  06258  0x01b6  OpSetCameraFollowTarget
   06259  0x001d  OpDrop 2
   0625B  0x001c  OpPop
   0625C  0x0019  OpPushImmediate16 0
   0625E  0x0019  OpPushImmediate16 0
   06260  0x001a  OpPushImmediateWord 0 16512
   06263  0x0019  OpPushImmediate16 3
-  06265  0x01bb  KERO_NATIVE_PLACE_FOLLOW_VIEW_EYE
+  06265  0x01bb  OpPlaceFollowViewEye
   06266  0x001d  OpDrop 3
   06268  0x001c  OpPop
   06269  0x0019  OpPushImmediate16 5
   0626B  0x0019  OpPushImmediate16 0
   0626D  0x0019  OpPushImmediate16 2
-  0626F  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  0626F  0x0154  OpGetLevelDataValue
   06270  0x001d  OpDrop 2
   06272  0x001c  OpPop
   06273  0x002c  OpPushResult
   06274  0x0019  OpPushImmediate16 0
   06276  0x0019  OpPushImmediate16 2
-  06278  0x01b6  KERO_NATIVE_SET_CAMERA_FOLLOW_TARGET
+  06278  0x01b6  OpSetCameraFollowTarget
   06279  0x001d  OpDrop 2
   0627B  0x001c  OpPop
   0627C  0x0019  OpPushImmediate16 0
-  0627E  0x01b5  KERO_NATIVE_REFRESH_CAMERA_LOOK_AT
+  0627E  0x01b5  OpRefreshCameraLookAt
   0627F  0x001c  OpPop
   06280  0x0032  OpPushLocal -3
   06282  0x0032  OpPushLocal -3
   06284  0x0019  OpPushImmediate16 1
-  06286  0x0273  KERO_NATIVE_GET_MYSTERY_SPACE_RADIUS
+  06286  0x0273  OpGetMysterySpaceRadius
   06287  0x001c  OpPop
   06288  0x001c  OpPop
   06289  0x002c  OpPushResult
@@ -3817,23 +3817,23 @@ entry_9:
   06291  0x0019  OpPushImmediate16 2
   06293  0x0019  OpPushImmediate16 1
   06295  0x0019  OpPushImmediate16 2
-  06297  0x01ba  KERO_NATIVE_COPY_SCENE_SLOT_VIEW
+  06297  0x01ba  OpCopySceneSlotView
   06298  0x001d  OpDrop 2
   0629A  0x001c  OpPop
   0629B  0x0019  OpPushImmediate16 2
   0629D  0x0019  OpPushImmediate16 1
-  0629F  0x01b9  KERO_NATIVE_ACTIVATE_VIEW
+  0629F  0x01b9  OpActivateView
   062A0  0x001c  OpPop
   062A1  0x001c  OpPop
   062A2  0x0019  OpPushImmediate16 4
   062A4  0x0019  OpPushImmediate16 1
-  062A6  0x01b1  KERO_NATIVE_SET_CAMERA_MODE
+  062A6  0x01b1  OpSetCameraMode
   062A7  0x001c  OpPop
   062A8  0x001c  OpPop
   062A9  0x0032  OpPushLocal -3
   062AB  0x001a  OpPushImmediateWord 0 16128
   062AE  0x0019  OpPushImmediate16 2
-  062B0  0x01b6  KERO_NATIVE_SET_CAMERA_FOLLOW_TARGET
+  062B0  0x01b6  OpSetCameraFollowTarget
   062B1  0x001d  OpDrop 2
   062B3  0x001c  OpPop
   062B4  0x0019  OpPushImmediate16 0
@@ -3841,11 +3841,11 @@ entry_9:
   062B9  0x0009  OpSetSignBit
   062BA  0x001a  OpPushImmediateWord 0 16448
   062BD  0x0019  OpPushImmediate16 3
-  062BF  0x01bb  KERO_NATIVE_PLACE_FOLLOW_VIEW_EYE
+  062BF  0x01bb  OpPlaceFollowViewEye
   062C0  0x001d  OpDrop 3
   062C2  0x001c  OpPop
   062C3  0x0019  OpPushImmediate16 0
-  062C5  0x01b5  KERO_NATIVE_REFRESH_CAMERA_LOOK_AT
+  062C5  0x01b5  OpRefreshCameraLookAt
   062C6  0x001c  OpPop
   062C7  0x0013  OpJumpRelative2 -> L06390
 L062C9:
@@ -3855,13 +3855,13 @@ L062C9:
   062CE  0x0014  OpJumpRelativeIfZero -> L06307
   062D0  0x001b  OpPushLocalRef 4
   062D2  0x0019  OpPushImmediate16 0
-  062D4  0x0272  KERO_NATIVE_GET_ACTIVE_PLAYER
+  062D4  0x0272  OpGetActivePlayer
   062D5  0x001c  OpPop
   062D6  0x002c  OpPushResult
   062D7  0x0023  OpStoreTopToIndirect
   062D8  0x0032  OpPushLocal 4
   062DA  0x0019  OpPushImmediate16 1
-  062DC  0x0282  KERO_NATIVE_GET_LAST_THROWN_ITEM
+  062DC  0x0282  OpGetLastThrownItem
   062DD  0x001c  OpPop
   062DE  0x001c  OpPop
   062DF  0x002c  OpPushResult
@@ -3883,7 +3883,7 @@ L062FB:
   062FB  0x0032  OpPushLocal -3
   062FD  0x0032  OpPushLocal 2
   062FF  0x0019  OpPushImmediate16 2
-  06301  0x0262  KERO_NATIVE_SET_MYSTERY_SPACE_PRIZE
+  06301  0x0262  OpSetMysterySpacePrize
   06302  0x001d  OpDrop 2
   06304  0x001c  OpPop
   06305  0x0013  OpJumpRelative2 -> L06390
@@ -3899,7 +3899,7 @@ L06307:
   06317  0x001b  OpPushLocalRef 2
   06319  0x0032  OpPushLocal -3
   0631B  0x0019  OpPushImmediate16 1
-  0631D  0x0268  KERO_NATIVE_GET_MYSTERY_SPACE_KIND
+  0631D  0x0268  OpGetMysterySpaceKind
   0631E  0x001c  OpPop
   0631F  0x001c  OpPop
   06320  0x002c  OpPushResult
@@ -3949,26 +3949,26 @@ L06360:
   06364  0x0011  OpEqual
   06365  0x0014  OpJumpRelativeIfZero -> L06387
   06367  0x0019  OpPushImmediate16 0
-  06369  0x0272  KERO_NATIVE_GET_ACTIVE_PLAYER
+  06369  0x0272  OpGetActivePlayer
   0636A  0x001c  OpPop
   0636B  0x002c  OpPushResult
   0636C  0x0032  OpPushLocal -3
   0636E  0x0019  OpPushImmediate16 1
-  06370  0x0268  KERO_NATIVE_GET_MYSTERY_SPACE_KIND
+  06370  0x0268  OpGetMysterySpaceKind
   06371  0x001c  OpPop
   06372  0x001c  OpPop
   06373  0x002c  OpPushResult
   06374  0x0019  OpPushImmediate16 2
-  06376  0x025f  KERO_NATIVE_GIVE_PLAYER_ITEM
+  06376  0x025f  OpGivePlayerItem
   06377  0x001d  OpDrop 2
   06379  0x001c  OpPop
   0637A  0x0019  OpPushImmediate16 0
   0637C  0x0019  OpPushImmediate16 1
-  0637E  0x01b9  KERO_NATIVE_ACTIVATE_VIEW
+  0637E  0x01b9  OpActivateView
   0637F  0x001c  OpPop
   06380  0x001c  OpPop
   06381  0x0019  OpPushImmediate16 0
-  06383  0x01b5  KERO_NATIVE_REFRESH_CAMERA_LOOK_AT
+  06383  0x01b5  OpRefreshCameraLookAt
   06384  0x001c  OpPop
   06385  0x0013  OpJumpRelative2 -> L06390
 L06387:
@@ -3987,20 +3987,20 @@ entry_10:
   06395  0x001b  OpPushLocalRef 2
   06397  0x0032  OpPushLocal -3
   06399  0x0019  OpPushImmediate16 1
-  0639B  0x0219  KERO_NATIVE_GET_FLY_KIND
+  0639B  0x0219  OpGetFlyKind
   0639C  0x001c  OpPop
   0639D  0x001c  OpPop
   0639E  0x002c  OpPushResult
   0639F  0x0023  OpStoreTopToIndirect
   063A0  0x001a  OpPushImmediateWord 0 16384
   063A3  0x0019  OpPushImmediate16 1
-  063A5  0x0228  KERO_NATIVE_SET_CORNER_SHOT_SPREAD
+  063A5  0x0228  OpSetCornerShotSpread
   063A6  0x001c  OpPop
   063A7  0x001c  OpPop
   063A8  0x001a  OpPushImmediateWord 0 16256
   063AB  0x0009  OpSetSignBit
   063AC  0x0019  OpPushImmediate16 1
-  063AE  0x0227  KERO_NATIVE_SET_CORNER_SHOT_FIELD4
+  063AE  0x0227  OpSetCornerShotField4
   063AF  0x001c  OpPop
   063B0  0x001c  OpPop
   063B1  0x0032  OpPushLocal -2
@@ -4014,13 +4014,13 @@ entry_10:
   063BF  0x0019  OpPushImmediate16 1
   063C1  0x0019  OpPushImmediate16 1
   063C3  0x0019  OpPushImmediate16 3
-  063C5  0x02a8  KERO_NATIVE_START_SCENE_VIEW
+  063C5  0x02a8  OpStartSceneView
   063C6  0x001d  OpDrop 3
   063C8  0x001c  OpPop
   063C9  0x0019  OpPushImmediate16 5
   063CB  0x0019  OpPushImmediate16 0
   063CD  0x0019  OpPushImmediate16 2
-  063CF  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  063CF  0x0154  OpGetLevelDataValue
   063D0  0x001d  OpDrop 2
   063D2  0x001c  OpPop
   063D3  0x002c  OpPushResult
@@ -4033,11 +4033,11 @@ entry_10:
   063E5  0x001d  OpDrop 6
   063E7  0x0019  OpPushImmediate16 18
   063E9  0x0019  OpPushImmediate16 1
-  063EB  0x01b1  KERO_NATIVE_SET_CAMERA_MODE
+  063EB  0x01b1  OpSetCameraMode
   063EC  0x001c  OpPop
   063ED  0x001c  OpPop
   063EE  0x0019  OpPushImmediate16 0
-  063F0  0x02cd  KERO_NATIVE_GET_STROKE_PLAY_SELECTED
+  063F0  0x02cd  OpGetStrokePlaySelected
   063F1  0x001c  OpPop
   063F2  0x002c  OpPushResult
   063F3  0x0019  OpPushImmediate16 6
@@ -4045,22 +4045,22 @@ entry_10:
   063F6  0x0014  OpJumpRelativeIfZero -> L06414
   063F8  0x0019  OpPushImmediate16 50
   063FA  0x0019  OpPushImmediate16 1
-  063FC  0x0107  KERO_NATIVE_WAIT
+  063FC  0x0107  OpWait
   063FD  0x001c  OpPop
   063FE  0x001c  OpPop
   063FF  0x0019  OpPushImmediate16 1
   06401  0x0019  OpPushImmediate16 1
-  06403  0x02d1  KERO_NATIVE_SET_USE_EVENT_TICK
+  06403  0x02d1  OpSetUseEventTick
   06404  0x001c  OpPop
   06405  0x001c  OpPop
   06406  0x0019  OpPushImmediate16 80
   06408  0x002f  OpShowMessage
   06409  0x0019  OpPushImmediate16 0
-  0640B  0x0109  KERO_NATIVE_CLOSE_EVENT_MESSAGE_WIDGET
+  0640B  0x0109  OpCloseEventMessageWidget
   0640C  0x001c  OpPop
   0640D  0x0019  OpPushImmediate16 0
   0640F  0x0019  OpPushImmediate16 1
-  06411  0x02d1  KERO_NATIVE_SET_USE_EVENT_TICK
+  06411  0x02d1  OpSetUseEventTick
   06412  0x001c  OpPop
   06413  0x001c  OpPop
 L06414:
@@ -4071,7 +4071,7 @@ L06416:
   0641A  0x0011  OpEqual
   0641B  0x0014  OpJumpRelativeIfZero -> L0648F
   0641D  0x0019  OpPushImmediate16 0
-  0641F  0x02d4  KERO_NATIVE_INCREMENT_SCRIPT_COUNTER
+  0641F  0x02d4  OpIncrementScriptCounter
   06420  0x001c  OpPop
   06421  0x0032  OpPushLocal 2
   06423  0x0019  OpPushImmediate16 0
@@ -4079,7 +4079,7 @@ L06416:
   06426  0x0014  OpJumpRelativeIfZero -> L0643A
   06428  0x0019  OpPushImmediate16 2
   0642A  0x0019  OpPushImmediate16 1
-  0642C  0x020c  KERO_NATIVE_SET_FROG_COLOR
+  0642C  0x020c  OpSetFrogColor
   0642D  0x001c  OpPop
   0642E  0x001c  OpPop
   0642F  0x0032  OpPushLocal -3
@@ -4094,7 +4094,7 @@ L0643A:
   0643F  0x0014  OpJumpRelativeIfZero -> L06459
   06441  0x0019  OpPushImmediate16 1
   06443  0x0019  OpPushImmediate16 1
-  06445  0x020c  KERO_NATIVE_SET_FROG_COLOR
+  06445  0x020c  OpSetFrogColor
   06446  0x001c  OpPop
   06447  0x001c  OpPop
   06448  0x0032  OpPushLocal -3
@@ -4107,7 +4107,7 @@ L06459:
   0645E  0x0014  OpJumpRelativeIfZero -> L06476
   06460  0x0019  OpPushImmediate16 7
   06462  0x0019  OpPushImmediate16 1
-  06464  0x020c  KERO_NATIVE_SET_FROG_COLOR
+  06464  0x020c  OpSetFrogColor
   06465  0x001c  OpPop
   06466  0x001c  OpPop
   06467  0x0032  OpPushLocal -3
@@ -4119,18 +4119,18 @@ L06459:
 L06476:
   06476  0x0019  OpPushImmediate16 10
   06478  0x0019  OpPushImmediate16 1
-  0647A  0x0107  KERO_NATIVE_WAIT
+  0647A  0x0107  OpWait
   0647B  0x001c  OpPop
   0647C  0x001c  OpPop
   0647D  0x0032  OpPushLocal -3
   0647F  0x0019  OpPushImmediate16 0
   06481  0x0019  OpPushImmediate16 1
   06483  0x0019  OpPushImmediate16 3
-  06485  0x02a9  KERO_NATIVE_HAND_OVER_SCENE_VIEW
+  06485  0x02a9  OpHandOverSceneView
   06486  0x001d  OpDrop 3
   06488  0x001c  OpPop
   06489  0x0019  OpPushImmediate16 0
-  0648B  0x01b5  KERO_NATIVE_REFRESH_CAMERA_LOOK_AT
+  0648B  0x01b5  OpRefreshCameraLookAt
   0648C  0x001c  OpPop
   0648D  0x0013  OpJumpRelative2 -> L0648F
 L0648F:
@@ -4141,20 +4141,20 @@ entry_11:
   0649D  0x002a  OpNop
   0649E  0x001f  OpEnterFrame 5
   064A0  0x0019  OpPushImmediate16 0
-  064A2  0x02c5  KERO_NATIVE_CHECK_MUSIC_ENABLED
+  064A2  0x02c5  OpCheckMusicEnabled
   064A3  0x001c  OpPop
   064A4  0x002c  OpPushResult
   064A5  0x0014  OpJumpRelativeIfZero -> L064B1
   064A7  0x0019  OpPushImmediate16 0
   064A9  0x0019  OpPushImmediate16 1
   064AB  0x0019  OpPushImmediate16 2
-  064AD  0x0249  KERO_NATIVE_PLAY_STREAM_TRACK
+  064AD  0x0249  OpPlayStreamTrack
   064AE  0x001d  OpDrop 2
   064B0  0x001c  OpPop
 L064B1:
   064B1  0x0019  OpPushImmediate16 87
   064B3  0x0019  OpPushImmediate16 1
-  064B5  0x027c  KERO_NATIVE_SET_INTRO_CURVE_TABLE
+  064B5  0x027c  OpSetIntroCurveTable
   064B6  0x001c  OpPop
   064B7  0x001c  OpPop
   064B8  0x0017  OpCall -> L02185
@@ -4162,125 +4162,125 @@ L064B1:
   064BE  0x0019  OpPushImmediate16 0
   064C0  0x001a  OpPushImmediateWord 0 16840
   064C3  0x0019  OpPushImmediate16 3
-  064C5  0x02e5  KERO_NATIVE_SET_SKY_DOME_POSITION
+  064C5  0x02e5  OpSetSkyDomePosition
   064C6  0x001d  OpDrop 3
   064C8  0x001c  OpPop
   064C9  0x0019  OpPushImmediate16 10
   064CB  0x0019  OpPushImmediate16 1
-  064CD  0x0111  KERO_NATIVE_GET_ACTOR
+  064CD  0x0111  OpGetActor
   064CE  0x001c  OpPop
   064CF  0x001c  OpPop
   064D0  0x002c  OpPushResult
   064D1  0x0019  OpPushImmediate16 88
   064D3  0x0019  OpPushImmediate16 2
-  064D5  0x01ff  KERO_NATIVE_QUEUE_LATE_TIMED_SHAPE_NODE
+  064D5  0x01ff  OpQueueLateTimedShapeNode
   064D6  0x001d  OpDrop 2
   064D8  0x001c  OpPop
   064D9  0x0019  OpPushImmediate16 11
   064DB  0x0019  OpPushImmediate16 1
-  064DD  0x0111  KERO_NATIVE_GET_ACTOR
+  064DD  0x0111  OpGetActor
   064DE  0x001c  OpPop
   064DF  0x001c  OpPop
   064E0  0x002c  OpPushResult
   064E1  0x0019  OpPushImmediate16 88
   064E3  0x0019  OpPushImmediate16 2
-  064E5  0x01ff  KERO_NATIVE_QUEUE_LATE_TIMED_SHAPE_NODE
+  064E5  0x01ff  OpQueueLateTimedShapeNode
   064E6  0x001d  OpDrop 2
   064E8  0x001c  OpPop
   064E9  0x0019  OpPushImmediate16 12
   064EB  0x0019  OpPushImmediate16 1
-  064ED  0x0111  KERO_NATIVE_GET_ACTOR
+  064ED  0x0111  OpGetActor
   064EE  0x001c  OpPop
   064EF  0x001c  OpPop
   064F0  0x002c  OpPushResult
   064F1  0x0019  OpPushImmediate16 88
   064F3  0x0019  OpPushImmediate16 2
-  064F5  0x01ff  KERO_NATIVE_QUEUE_LATE_TIMED_SHAPE_NODE
+  064F5  0x01ff  OpQueueLateTimedShapeNode
   064F6  0x001d  OpDrop 2
   064F8  0x001c  OpPop
   064F9  0x0019  OpPushImmediate16 13
   064FB  0x0019  OpPushImmediate16 1
-  064FD  0x0111  KERO_NATIVE_GET_ACTOR
+  064FD  0x0111  OpGetActor
   064FE  0x001c  OpPop
   064FF  0x001c  OpPop
   06500  0x002c  OpPushResult
   06501  0x0019  OpPushImmediate16 88
   06503  0x0019  OpPushImmediate16 2
-  06505  0x01ff  KERO_NATIVE_QUEUE_LATE_TIMED_SHAPE_NODE
+  06505  0x01ff  OpQueueLateTimedShapeNode
   06506  0x001d  OpDrop 2
   06508  0x001c  OpPop
   06509  0x0019  OpPushImmediate16 600
   0650B  0x0019  OpPushImmediate16 1
-  0650D  0x0111  KERO_NATIVE_GET_ACTOR
+  0650D  0x0111  OpGetActor
   0650E  0x001c  OpPop
   0650F  0x001c  OpPop
   06510  0x002c  OpPushResult
   06511  0x0019  OpPushImmediate16 601
   06513  0x0019  OpPushImmediate16 1
-  06515  0x0111  KERO_NATIVE_GET_ACTOR
+  06515  0x0111  OpGetActor
   06516  0x001c  OpPop
   06517  0x001c  OpPop
   06518  0x002c  OpPushResult
   06519  0x0019  OpPushImmediate16 2
-  0651B  0x02c3  KERO_NATIVE_FLAGS_TO_CHAIN
+  0651B  0x02c3  OpFlagsToChain
   0651C  0x001d  OpDrop 2
   0651E  0x001c  OpPop
   0651F  0x0019  OpPushImmediate16 602
   06521  0x0019  OpPushImmediate16 1
-  06523  0x0111  KERO_NATIVE_GET_ACTOR
+  06523  0x0111  OpGetActor
   06524  0x001c  OpPop
   06525  0x001c  OpPop
   06526  0x002c  OpPushResult
   06527  0x0019  OpPushImmediate16 603
   06529  0x0019  OpPushImmediate16 1
-  0652B  0x0111  KERO_NATIVE_GET_ACTOR
+  0652B  0x0111  OpGetActor
   0652C  0x001c  OpPop
   0652D  0x001c  OpPop
   0652E  0x002c  OpPushResult
   0652F  0x0019  OpPushImmediate16 2
-  06531  0x02c3  KERO_NATIVE_FLAGS_TO_CHAIN
+  06531  0x02c3  OpFlagsToChain
   06532  0x001d  OpDrop 2
   06534  0x001c  OpPop
   06535  0x0019  OpPushImmediate16 604
   06537  0x0019  OpPushImmediate16 1
-  06539  0x0111  KERO_NATIVE_GET_ACTOR
+  06539  0x0111  OpGetActor
   0653A  0x001c  OpPop
   0653B  0x001c  OpPop
   0653C  0x002c  OpPushResult
   0653D  0x0019  OpPushImmediate16 605
   0653F  0x0019  OpPushImmediate16 1
-  06541  0x0111  KERO_NATIVE_GET_ACTOR
+  06541  0x0111  OpGetActor
   06542  0x001c  OpPop
   06543  0x001c  OpPop
   06544  0x002c  OpPushResult
   06545  0x0019  OpPushImmediate16 2
-  06547  0x02c3  KERO_NATIVE_FLAGS_TO_CHAIN
+  06547  0x02c3  OpFlagsToChain
   06548  0x001d  OpDrop 2
   0654A  0x001c  OpPop
   0654B  0x0019  OpPushImmediate16 51
   0654D  0x001a  OpPushImmediateWord 0 16384
   06550  0x001a  OpPushImmediateWord -13107 15692
   06553  0x0019  OpPushImmediate16 2
-  06555  0x0140  KERO_NATIVE_FLOAT_ADD
+  06555  0x0140  OpFloatAdd
   06556  0x001d  OpDrop 2
   06558  0x001c  OpPop
   06559  0x002c  OpPushResult
   0655A  0x001a  OpPushImmediateWord 13107 16435
   0655D  0x0019  OpPushImmediate16 3
-  0655F  0x014b  KERO_NATIVE_INIT_SPIDERWEB_TRAMPOLINE
+  0655F  0x014b  OpInitSpiderwebTrampoline
   06560  0x001d  OpDrop 3
   06562  0x001c  OpPop
   06563  0x0019  OpPushImmediate16 52
   06565  0x001a  OpPushImmediateWord 0 16384
   06568  0x001a  OpPushImmediateWord -13107 15692
   0656B  0x0019  OpPushImmediate16 2
-  0656D  0x0140  KERO_NATIVE_FLOAT_ADD
+  0656D  0x0140  OpFloatAdd
   0656E  0x001d  OpDrop 2
   06570  0x001c  OpPop
   06571  0x002c  OpPushResult
   06572  0x001a  OpPushImmediateWord 0 16544
   06575  0x0019  OpPushImmediate16 3
-  06577  0x014b  KERO_NATIVE_INIT_SPIDERWEB_TRAMPOLINE
+  06577  0x014b  OpInitSpiderwebTrampoline
   06578  0x001d  OpDrop 3
   0657A  0x001c  OpPop
   0657B  0x0019  OpPushImmediate16 53
@@ -4289,62 +4289,62 @@ L064B1:
   06583  0x001a  OpPushImmediateWord -13107 16076
   06586  0x001a  OpPushImmediateWord -13107 15820
   06589  0x0019  OpPushImmediate16 5
-  0658B  0x014c  KERO_NATIVE_INIT_LILY_PAD
+  0658B  0x014c  OpInitLilyPad
   0658C  0x001d  OpDrop 5
   0658E  0x001c  OpPop
   0658F  0x0019  OpPushImmediate16 54
   06591  0x0019  OpPushImmediate16 1
-  06593  0x0111  KERO_NATIVE_GET_ACTOR
+  06593  0x0111  OpGetActor
   06594  0x001c  OpPop
   06595  0x001c  OpPop
   06596  0x002c  OpPushResult
   06597  0x0019  OpPushImmediate16 8192
   06599  0x0019  OpPushImmediate16 2
-  0659B  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  0659B  0x0113  OpSetActorFlags
   0659C  0x001d  OpDrop 2
   0659E  0x001c  OpPop
   0659F  0x0019  OpPushImmediate16 55
   065A1  0x0019  OpPushImmediate16 1
-  065A3  0x0111  KERO_NATIVE_GET_ACTOR
+  065A3  0x0111  OpGetActor
   065A4  0x001c  OpPop
   065A5  0x001c  OpPop
   065A6  0x002c  OpPushResult
   065A7  0x0019  OpPushImmediate16 8192
   065A9  0x0019  OpPushImmediate16 2
-  065AB  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  065AB  0x0113  OpSetActorFlags
   065AC  0x001d  OpDrop 2
   065AE  0x001c  OpPop
   065AF  0x0019  OpPushImmediate16 56
   065B1  0x0019  OpPushImmediate16 1
-  065B3  0x0111  KERO_NATIVE_GET_ACTOR
+  065B3  0x0111  OpGetActor
   065B4  0x001c  OpPop
   065B5  0x001c  OpPop
   065B6  0x002c  OpPushResult
   065B7  0x0019  OpPushImmediate16 8192
   065B9  0x0019  OpPushImmediate16 2
-  065BB  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  065BB  0x0113  OpSetActorFlags
   065BC  0x001d  OpDrop 2
   065BE  0x001c  OpPop
   065BF  0x0019  OpPushImmediate16 57
   065C1  0x0019  OpPushImmediate16 1
-  065C3  0x0111  KERO_NATIVE_GET_ACTOR
+  065C3  0x0111  OpGetActor
   065C4  0x001c  OpPop
   065C5  0x001c  OpPop
   065C6  0x002c  OpPushResult
   065C7  0x0019  OpPushImmediate16 8192
   065C9  0x0019  OpPushImmediate16 2
-  065CB  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  065CB  0x0113  OpSetActorFlags
   065CC  0x001d  OpDrop 2
   065CE  0x001c  OpPop
   065CF  0x0019  OpPushImmediate16 62
   065D1  0x0019  OpPushImmediate16 1
-  065D3  0x0111  KERO_NATIVE_GET_ACTOR
+  065D3  0x0111  OpGetActor
   065D4  0x001c  OpPop
   065D5  0x001c  OpPop
   065D6  0x002c  OpPushResult
   065D7  0x0019  OpPushImmediate16 58
   065D9  0x0019  OpPushImmediate16 1
-  065DB  0x0111  KERO_NATIVE_GET_ACTOR
+  065DB  0x0111  OpGetActor
   065DC  0x001c  OpPop
   065DD  0x001c  OpPop
   065DE  0x002c  OpPushResult
@@ -4352,18 +4352,18 @@ L064B1:
   065E2  0x001a  OpPushImmediateWord 0 16848
   065E5  0x001a  OpPushImmediateWord 0 16728
   065E8  0x0019  OpPushImmediate16 5
-  065EA  0x0171  KERO_NATIVE_INIT_SNAKE
+  065EA  0x0171  OpInitSnake
   065EB  0x001d  OpDrop 5
   065ED  0x001c  OpPop
   065EE  0x0019  OpPushImmediate16 63
   065F0  0x0019  OpPushImmediate16 1
-  065F2  0x0111  KERO_NATIVE_GET_ACTOR
+  065F2  0x0111  OpGetActor
   065F3  0x001c  OpPop
   065F4  0x001c  OpPop
   065F5  0x002c  OpPushResult
   065F6  0x0019  OpPushImmediate16 59
   065F8  0x0019  OpPushImmediate16 1
-  065FA  0x0111  KERO_NATIVE_GET_ACTOR
+  065FA  0x0111  OpGetActor
   065FB  0x001c  OpPop
   065FC  0x001c  OpPop
   065FD  0x002c  OpPushResult
@@ -4371,18 +4371,18 @@ L064B1:
   06601  0x001a  OpPushImmediateWord 0 16768
   06604  0x001a  OpPushImmediateWord 0 16688
   06607  0x0019  OpPushImmediate16 5
-  06609  0x0171  KERO_NATIVE_INIT_SNAKE
+  06609  0x0171  OpInitSnake
   0660A  0x001d  OpDrop 5
   0660C  0x001c  OpPop
   0660D  0x0019  OpPushImmediate16 64
   0660F  0x0019  OpPushImmediate16 1
-  06611  0x0111  KERO_NATIVE_GET_ACTOR
+  06611  0x0111  OpGetActor
   06612  0x001c  OpPop
   06613  0x001c  OpPop
   06614  0x002c  OpPushResult
   06615  0x0019  OpPushImmediate16 60
   06617  0x0019  OpPushImmediate16 1
-  06619  0x0111  KERO_NATIVE_GET_ACTOR
+  06619  0x0111  OpGetActor
   0661A  0x001c  OpPop
   0661B  0x001c  OpPop
   0661C  0x002c  OpPushResult
@@ -4390,18 +4390,18 @@ L064B1:
   06620  0x001a  OpPushImmediateWord 0 16808
   06623  0x001a  OpPushImmediateWord 0 16576
   06626  0x0019  OpPushImmediate16 5
-  06628  0x0171  KERO_NATIVE_INIT_SNAKE
+  06628  0x0171  OpInitSnake
   06629  0x001d  OpDrop 5
   0662B  0x001c  OpPop
   0662C  0x0019  OpPushImmediate16 65
   0662E  0x0019  OpPushImmediate16 1
-  06630  0x0111  KERO_NATIVE_GET_ACTOR
+  06630  0x0111  OpGetActor
   06631  0x001c  OpPop
   06632  0x001c  OpPop
   06633  0x002c  OpPushResult
   06634  0x0019  OpPushImmediate16 61
   06636  0x0019  OpPushImmediate16 1
-  06638  0x0111  KERO_NATIVE_GET_ACTOR
+  06638  0x0111  OpGetActor
   06639  0x001c  OpPop
   0663A  0x001c  OpPop
   0663B  0x002c  OpPushResult
@@ -4409,265 +4409,265 @@ L064B1:
   0663F  0x001a  OpPushImmediateWord 0 16856
   06642  0x001a  OpPushImmediateWord 0 16672
   06645  0x0019  OpPushImmediate16 5
-  06647  0x0171  KERO_NATIVE_INIT_SNAKE
+  06647  0x0171  OpInitSnake
   06648  0x001d  OpDrop 5
   0664A  0x001c  OpPop
   0664B  0x0019  OpPushImmediate16 66
   0664D  0x0019  OpPushImmediate16 1
-  0664F  0x0111  KERO_NATIVE_GET_ACTOR
+  0664F  0x0111  OpGetActor
   06650  0x001c  OpPop
   06651  0x001c  OpPop
   06652  0x002c  OpPushResult
   06653  0x0019  OpPushImmediate16 50
   06655  0x0019  OpPushImmediate16 2
-  06657  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06657  0x0200  OpInitBonusBubble
   06658  0x001d  OpDrop 2
   0665A  0x001c  OpPop
   0665B  0x0019  OpPushImmediate16 67
   0665D  0x0019  OpPushImmediate16 1
-  0665F  0x0111  KERO_NATIVE_GET_ACTOR
+  0665F  0x0111  OpGetActor
   06660  0x001c  OpPop
   06661  0x001c  OpPop
   06662  0x002c  OpPushResult
   06663  0x0019  OpPushImmediate16 50
   06665  0x0019  OpPushImmediate16 2
-  06667  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06667  0x0200  OpInitBonusBubble
   06668  0x001d  OpDrop 2
   0666A  0x001c  OpPop
   0666B  0x0019  OpPushImmediate16 68
   0666D  0x0019  OpPushImmediate16 1
-  0666F  0x0111  KERO_NATIVE_GET_ACTOR
+  0666F  0x0111  OpGetActor
   06670  0x001c  OpPop
   06671  0x001c  OpPop
   06672  0x002c  OpPushResult
   06673  0x0019  OpPushImmediate16 50
   06675  0x0019  OpPushImmediate16 2
-  06677  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06677  0x0200  OpInitBonusBubble
   06678  0x001d  OpDrop 2
   0667A  0x001c  OpPop
   0667B  0x0019  OpPushImmediate16 69
   0667D  0x0019  OpPushImmediate16 1
-  0667F  0x0111  KERO_NATIVE_GET_ACTOR
+  0667F  0x0111  OpGetActor
   06680  0x001c  OpPop
   06681  0x001c  OpPop
   06682  0x002c  OpPushResult
   06683  0x0019  OpPushImmediate16 50
   06685  0x0019  OpPushImmediate16 2
-  06687  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06687  0x0200  OpInitBonusBubble
   06688  0x001d  OpDrop 2
   0668A  0x001c  OpPop
   0668B  0x0019  OpPushImmediate16 70
   0668D  0x0019  OpPushImmediate16 1
-  0668F  0x0111  KERO_NATIVE_GET_ACTOR
+  0668F  0x0111  OpGetActor
   06690  0x001c  OpPop
   06691  0x001c  OpPop
   06692  0x002c  OpPushResult
   06693  0x0019  OpPushImmediate16 50
   06695  0x0019  OpPushImmediate16 2
-  06697  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06697  0x0200  OpInitBonusBubble
   06698  0x001d  OpDrop 2
   0669A  0x001c  OpPop
   0669B  0x0019  OpPushImmediate16 71
   0669D  0x0019  OpPushImmediate16 1
-  0669F  0x0111  KERO_NATIVE_GET_ACTOR
+  0669F  0x0111  OpGetActor
   066A0  0x001c  OpPop
   066A1  0x001c  OpPop
   066A2  0x002c  OpPushResult
   066A3  0x0019  OpPushImmediate16 100
   066A5  0x0019  OpPushImmediate16 2
-  066A7  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  066A7  0x0200  OpInitBonusBubble
   066A8  0x001d  OpDrop 2
   066AA  0x001c  OpPop
   066AB  0x0019  OpPushImmediate16 72
   066AD  0x0019  OpPushImmediate16 1
-  066AF  0x0111  KERO_NATIVE_GET_ACTOR
+  066AF  0x0111  OpGetActor
   066B0  0x001c  OpPop
   066B1  0x001c  OpPop
   066B2  0x002c  OpPushResult
   066B3  0x0019  OpPushImmediate16 100
   066B5  0x0019  OpPushImmediate16 2
-  066B7  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  066B7  0x0200  OpInitBonusBubble
   066B8  0x001d  OpDrop 2
   066BA  0x001c  OpPop
   066BB  0x0019  OpPushImmediate16 73
   066BD  0x0019  OpPushImmediate16 1
-  066BF  0x0111  KERO_NATIVE_GET_ACTOR
+  066BF  0x0111  OpGetActor
   066C0  0x001c  OpPop
   066C1  0x001c  OpPop
   066C2  0x002c  OpPushResult
   066C3  0x0019  OpPushImmediate16 100
   066C5  0x0019  OpPushImmediate16 2
-  066C7  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  066C7  0x0200  OpInitBonusBubble
   066C8  0x001d  OpDrop 2
   066CA  0x001c  OpPop
   066CB  0x0019  OpPushImmediate16 74
   066CD  0x0019  OpPushImmediate16 1
-  066CF  0x0111  KERO_NATIVE_GET_ACTOR
+  066CF  0x0111  OpGetActor
   066D0  0x001c  OpPop
   066D1  0x001c  OpPop
   066D2  0x002c  OpPushResult
   066D3  0x0019  OpPushImmediate16 50
   066D5  0x0019  OpPushImmediate16 2
-  066D7  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  066D7  0x0200  OpInitBonusBubble
   066D8  0x001d  OpDrop 2
   066DA  0x001c  OpPop
   066DB  0x0019  OpPushImmediate16 75
   066DD  0x0019  OpPushImmediate16 1
-  066DF  0x0111  KERO_NATIVE_GET_ACTOR
+  066DF  0x0111  OpGetActor
   066E0  0x001c  OpPop
   066E1  0x001c  OpPop
   066E2  0x002c  OpPushResult
   066E3  0x0019  OpPushImmediate16 50
   066E5  0x0019  OpPushImmediate16 2
-  066E7  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  066E7  0x0200  OpInitBonusBubble
   066E8  0x001d  OpDrop 2
   066EA  0x001c  OpPop
   066EB  0x0019  OpPushImmediate16 76
   066ED  0x0019  OpPushImmediate16 1
-  066EF  0x0111  KERO_NATIVE_GET_ACTOR
+  066EF  0x0111  OpGetActor
   066F0  0x001c  OpPop
   066F1  0x001c  OpPop
   066F2  0x002c  OpPushResult
   066F3  0x0019  OpPushImmediate16 50
   066F5  0x0019  OpPushImmediate16 2
-  066F7  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  066F7  0x0200  OpInitBonusBubble
   066F8  0x001d  OpDrop 2
   066FA  0x001c  OpPop
   066FB  0x0019  OpPushImmediate16 77
   066FD  0x0019  OpPushImmediate16 1
-  066FF  0x0111  KERO_NATIVE_GET_ACTOR
+  066FF  0x0111  OpGetActor
   06700  0x001c  OpPop
   06701  0x001c  OpPop
   06702  0x002c  OpPushResult
   06703  0x0019  OpPushImmediate16 50
   06705  0x0019  OpPushImmediate16 2
-  06707  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06707  0x0200  OpInitBonusBubble
   06708  0x001d  OpDrop 2
   0670A  0x001c  OpPop
   0670B  0x0019  OpPushImmediate16 78
   0670D  0x0019  OpPushImmediate16 1
-  0670F  0x0111  KERO_NATIVE_GET_ACTOR
+  0670F  0x0111  OpGetActor
   06710  0x001c  OpPop
   06711  0x001c  OpPop
   06712  0x002c  OpPushResult
   06713  0x0019  OpPushImmediate16 50
   06715  0x0019  OpPushImmediate16 2
-  06717  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06717  0x0200  OpInitBonusBubble
   06718  0x001d  OpDrop 2
   0671A  0x001c  OpPop
   0671B  0x0019  OpPushImmediate16 79
   0671D  0x0019  OpPushImmediate16 1
-  0671F  0x0111  KERO_NATIVE_GET_ACTOR
+  0671F  0x0111  OpGetActor
   06720  0x001c  OpPop
   06721  0x001c  OpPop
   06722  0x002c  OpPushResult
   06723  0x0019  OpPushImmediate16 50
   06725  0x0019  OpPushImmediate16 2
-  06727  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06727  0x0200  OpInitBonusBubble
   06728  0x001d  OpDrop 2
   0672A  0x001c  OpPop
   0672B  0x0019  OpPushImmediate16 80
   0672D  0x0019  OpPushImmediate16 1
-  0672F  0x0111  KERO_NATIVE_GET_ACTOR
+  0672F  0x0111  OpGetActor
   06730  0x001c  OpPop
   06731  0x001c  OpPop
   06732  0x002c  OpPushResult
   06733  0x0019  OpPushImmediate16 50
   06735  0x0019  OpPushImmediate16 2
-  06737  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06737  0x0200  OpInitBonusBubble
   06738  0x001d  OpDrop 2
   0673A  0x001c  OpPop
   0673B  0x0019  OpPushImmediate16 81
   0673D  0x0019  OpPushImmediate16 1
-  0673F  0x0111  KERO_NATIVE_GET_ACTOR
+  0673F  0x0111  OpGetActor
   06740  0x001c  OpPop
   06741  0x001c  OpPop
   06742  0x002c  OpPushResult
   06743  0x0019  OpPushImmediate16 50
   06745  0x0019  OpPushImmediate16 2
-  06747  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06747  0x0200  OpInitBonusBubble
   06748  0x001d  OpDrop 2
   0674A  0x001c  OpPop
   0674B  0x0019  OpPushImmediate16 82
   0674D  0x0019  OpPushImmediate16 1
-  0674F  0x0111  KERO_NATIVE_GET_ACTOR
+  0674F  0x0111  OpGetActor
   06750  0x001c  OpPop
   06751  0x001c  OpPop
   06752  0x002c  OpPushResult
   06753  0x0019  OpPushImmediate16 50
   06755  0x0019  OpPushImmediate16 2
-  06757  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06757  0x0200  OpInitBonusBubble
   06758  0x001d  OpDrop 2
   0675A  0x001c  OpPop
   0675B  0x0019  OpPushImmediate16 83
   0675D  0x0019  OpPushImmediate16 1
-  0675F  0x0111  KERO_NATIVE_GET_ACTOR
+  0675F  0x0111  OpGetActor
   06760  0x001c  OpPop
   06761  0x001c  OpPop
   06762  0x002c  OpPushResult
   06763  0x0019  OpPushImmediate16 50
   06765  0x0019  OpPushImmediate16 2
-  06767  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06767  0x0200  OpInitBonusBubble
   06768  0x001d  OpDrop 2
   0676A  0x001c  OpPop
   0676B  0x0019  OpPushImmediate16 96
   0676D  0x0019  OpPushImmediate16 1
-  0676F  0x0111  KERO_NATIVE_GET_ACTOR
+  0676F  0x0111  OpGetActor
   06770  0x001c  OpPop
   06771  0x001c  OpPop
   06772  0x002c  OpPushResult
   06773  0x0019  OpPushImmediate16 50
   06775  0x0019  OpPushImmediate16 2
-  06777  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06777  0x0200  OpInitBonusBubble
   06778  0x001d  OpDrop 2
   0677A  0x001c  OpPop
   0677B  0x0019  OpPushImmediate16 97
   0677D  0x0019  OpPushImmediate16 1
-  0677F  0x0111  KERO_NATIVE_GET_ACTOR
+  0677F  0x0111  OpGetActor
   06780  0x001c  OpPop
   06781  0x001c  OpPop
   06782  0x002c  OpPushResult
   06783  0x0019  OpPushImmediate16 50
   06785  0x0019  OpPushImmediate16 2
-  06787  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06787  0x0200  OpInitBonusBubble
   06788  0x001d  OpDrop 2
   0678A  0x001c  OpPop
   0678B  0x0019  OpPushImmediate16 98
   0678D  0x0019  OpPushImmediate16 1
-  0678F  0x0111  KERO_NATIVE_GET_ACTOR
+  0678F  0x0111  OpGetActor
   06790  0x001c  OpPop
   06791  0x001c  OpPop
   06792  0x002c  OpPushResult
   06793  0x0019  OpPushImmediate16 100
   06795  0x0019  OpPushImmediate16 2
-  06797  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  06797  0x0200  OpInitBonusBubble
   06798  0x001d  OpDrop 2
   0679A  0x001c  OpPop
   0679B  0x0019  OpPushImmediate16 99
   0679D  0x0019  OpPushImmediate16 1
-  0679F  0x0111  KERO_NATIVE_GET_ACTOR
+  0679F  0x0111  OpGetActor
   067A0  0x001c  OpPop
   067A1  0x001c  OpPop
   067A2  0x002c  OpPushResult
   067A3  0x0019  OpPushImmediate16 100
   067A5  0x0019  OpPushImmediate16 2
-  067A7  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  067A7  0x0200  OpInitBonusBubble
   067A8  0x001d  OpDrop 2
   067AA  0x001c  OpPop
   067AB  0x0019  OpPushImmediate16 100
   067AD  0x0019  OpPushImmediate16 1
-  067AF  0x0111  KERO_NATIVE_GET_ACTOR
+  067AF  0x0111  OpGetActor
   067B0  0x001c  OpPop
   067B1  0x001c  OpPop
   067B2  0x002c  OpPushResult
   067B3  0x0019  OpPushImmediate16 100
   067B5  0x0019  OpPushImmediate16 2
-  067B7  0x0200  KERO_NATIVE_INIT_BONUS_BUBBLE
+  067B7  0x0200  OpInitBonusBubble
   067B8  0x001d  OpDrop 2
   067BA  0x001c  OpPop
   067BB  0x0019  OpPushImmediate16 98
   067BD  0x0019  OpPushImmediate16 1
-  067BF  0x0111  KERO_NATIVE_GET_ACTOR
+  067BF  0x0111  OpGetActor
   067C0  0x001c  OpPop
   067C1  0x001c  OpPop
   067C2  0x002c  OpPushResult
@@ -4675,12 +4675,12 @@ L064B1:
   067C5  0x001a  OpPushImmediateWord 0 8192
   067C8  0x0006  OpBitwiseOr
   067C9  0x0019  OpPushImmediate16 2
-  067CB  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  067CB  0x0113  OpSetActorFlags
   067CC  0x001d  OpDrop 2
   067CE  0x001c  OpPop
   067CF  0x0019  OpPushImmediate16 99
   067D1  0x0019  OpPushImmediate16 1
-  067D3  0x0111  KERO_NATIVE_GET_ACTOR
+  067D3  0x0111  OpGetActor
   067D4  0x001c  OpPop
   067D5  0x001c  OpPop
   067D6  0x002c  OpPushResult
@@ -4688,12 +4688,12 @@ L064B1:
   067D9  0x001a  OpPushImmediateWord 0 8192
   067DC  0x0006  OpBitwiseOr
   067DD  0x0019  OpPushImmediate16 2
-  067DF  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  067DF  0x0113  OpSetActorFlags
   067E0  0x001d  OpDrop 2
   067E2  0x001c  OpPop
   067E3  0x0019  OpPushImmediate16 100
   067E5  0x0019  OpPushImmediate16 1
-  067E7  0x0111  KERO_NATIVE_GET_ACTOR
+  067E7  0x0111  OpGetActor
   067E8  0x001c  OpPop
   067E9  0x001c  OpPop
   067EA  0x002c  OpPushResult
@@ -4701,14 +4701,14 @@ L064B1:
   067ED  0x001a  OpPushImmediateWord 0 8192
   067F0  0x0006  OpBitwiseOr
   067F1  0x0019  OpPushImmediate16 2
-  067F3  0x0113  KERO_NATIVE_SET_ACTOR_FLAGS
+  067F3  0x0113  OpSetActorFlags
   067F4  0x001d  OpDrop 2
   067F6  0x001c  OpPop
   067F7  0x001b  OpPushLocalRef 2
   067F9  0x0019  OpPushImmediate16 10
   067FB  0x0019  OpPushImmediate16 0
   067FD  0x0019  OpPushImmediate16 2
-  067FF  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  067FF  0x0154  OpGetLevelDataValue
   06800  0x001d  OpDrop 2
   06802  0x001c  OpPop
   06803  0x002c  OpPushResult
@@ -4717,7 +4717,7 @@ L064B1:
   06807  0x0019  OpPushImmediate16 9
   06809  0x0019  OpPushImmediate16 0
   0680B  0x0019  OpPushImmediate16 2
-  0680D  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  0680D  0x0154  OpGetLevelDataValue
   0680E  0x001d  OpDrop 2
   06810  0x001c  OpPop
   06811  0x002c  OpPushResult
@@ -4740,7 +4740,7 @@ L064B1:
   0682A  0x0014  OpJumpRelativeIfZero -> L06842
   0682C  0x0019  OpPushImmediate16 100
   0682E  0x0019  OpPushImmediate16 1
-  06830  0x0111  KERO_NATIVE_GET_ACTOR
+  06830  0x0111  OpGetActor
   06831  0x001c  OpPop
   06832  0x001c  OpPop
   06833  0x002c  OpPushResult
@@ -4748,7 +4748,7 @@ L064B1:
   06836  0x001a  OpPushImmediateWord 0 8192
   06839  0x0006  OpBitwiseOr
   0683A  0x0019  OpPushImmediate16 2
-  0683C  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  0683C  0x0114  OpClearActorFlags
   0683D  0x001d  OpDrop 2
   0683F  0x001c  OpPop
   06840  0x0016  OpJumpRelative -> L0689E
@@ -4771,7 +4771,7 @@ L06842:
   06859  0x0014  OpJumpRelativeIfZero -> L06871
   0685B  0x0019  OpPushImmediate16 99
   0685D  0x0019  OpPushImmediate16 1
-  0685F  0x0111  KERO_NATIVE_GET_ACTOR
+  0685F  0x0111  OpGetActor
   06860  0x001c  OpPop
   06861  0x001c  OpPop
   06862  0x002c  OpPushResult
@@ -4779,7 +4779,7 @@ L06842:
   06865  0x001a  OpPushImmediateWord 0 8192
   06868  0x0006  OpBitwiseOr
   06869  0x0019  OpPushImmediate16 2
-  0686B  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  0686B  0x0114  OpClearActorFlags
   0686C  0x001d  OpDrop 2
   0686E  0x001c  OpPop
   0686F  0x0016  OpJumpRelative -> L0689E
@@ -4802,7 +4802,7 @@ L06871:
   06888  0x0014  OpJumpRelativeIfZero -> L0689E
   0688A  0x0019  OpPushImmediate16 98
   0688C  0x0019  OpPushImmediate16 1
-  0688E  0x0111  KERO_NATIVE_GET_ACTOR
+  0688E  0x0111  OpGetActor
   0688F  0x001c  OpPop
   06890  0x001c  OpPop
   06891  0x002c  OpPushResult
@@ -4810,32 +4810,32 @@ L06871:
   06894  0x001a  OpPushImmediateWord 0 8192
   06897  0x0006  OpBitwiseOr
   06898  0x0019  OpPushImmediate16 2
-  0689A  0x0114  KERO_NATIVE_CLEAR_ACTOR_FLAGS
+  0689A  0x0114  OpClearActorFlags
   0689B  0x001d  OpDrop 2
   0689D  0x001c  OpPop
 L0689E:
   0689E  0x0017  OpCall -> L030A3
   068A1  0x0019  OpPushImmediate16 0
-  068A3  0x0260  KERO_NATIVE_SPAWN_GIMMICK_MODELS
+  068A3  0x0260  OpSpawnGimmickModels
   068A4  0x001c  OpPop
   068A5  0x0019  OpPushImmediate16 84
   068A7  0x0019  OpPushImmediate16 102
   068A9  0x001a  OpPushImmediateWord 0 16384
   068AC  0x0019  OpPushImmediate16 3
-  068AE  0x0261  KERO_NATIVE_INIT_MYSTERY_SPACE
+  068AE  0x0261  OpInitMysterySpace
   068AF  0x001d  OpDrop 3
   068B1  0x001c  OpPop
   068B2  0x0019  OpPushImmediate16 85
   068B4  0x0019  OpPushImmediate16 101
   068B6  0x001a  OpPushImmediateWord 0 16384
   068B9  0x0019  OpPushImmediate16 3
-  068BB  0x0261  KERO_NATIVE_INIT_MYSTERY_SPACE
+  068BB  0x0261  OpInitMysterySpace
   068BC  0x001d  OpDrop 3
   068BE  0x001c  OpPop
   068BF  0x0017  OpCall -> L0073E
   068C2  0x0019  OpPushImmediate16 84
   068C4  0x0019  OpPushImmediate16 1
-  068C6  0x0111  KERO_NATIVE_GET_ACTOR
+  068C6  0x0111  OpGetActor
   068C7  0x001c  OpPop
   068C8  0x001c  OpPop
   068C9  0x002c  OpPushResult
@@ -4843,7 +4843,7 @@ L0689E:
   068CD  0x001c  OpPop
   068CE  0x0019  OpPushImmediate16 85
   068D0  0x0019  OpPushImmediate16 1
-  068D2  0x0111  KERO_NATIVE_GET_ACTOR
+  068D2  0x0111  OpGetActor
   068D3  0x001c  OpPop
   068D4  0x001c  OpPop
   068D5  0x002c  OpPushResult
@@ -4854,7 +4854,7 @@ L07638:
   0763C  0x0019  OpPushImmediate16 14
   0763E  0x0019  OpPushImmediate16 0
   07640  0x0019  OpPushImmediate16 2
-  07642  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  07642  0x0154  OpGetLevelDataValue
   07643  0x001d  OpDrop 2
   07645  0x001c  OpPop
   07646  0x002c  OpPushResult
@@ -4877,7 +4877,7 @@ L07658:
   0765F  0x0019  OpPushImmediate16 16
   07661  0x0032  OpPushLocal 2
   07663  0x0019  OpPushImmediate16 2
-  07665  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  07665  0x0154  OpGetLevelDataValue
   07666  0x001d  OpDrop 2
   07668  0x001c  OpPop
   07669  0x002c  OpPushResult
@@ -4888,12 +4888,12 @@ L07658:
   07671  0x0019  OpPushImmediate16 6
   07673  0x0032  OpPushLocal 2
   07675  0x0019  OpPushImmediate16 2
-  07677  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  07677  0x0154  OpGetLevelDataValue
   07678  0x001d  OpDrop 2
   0767A  0x001c  OpPop
   0767B  0x002c  OpPushResult
   0767C  0x0019  OpPushImmediate16 2
-  0767E  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  0767E  0x0154  OpGetLevelDataValue
   0767F  0x001d  OpDrop 2
   07681  0x001c  OpPop
   07682  0x002c  OpPushResult
@@ -4925,14 +4925,14 @@ L0769E:
   076A7  0x0019  OpPushImmediate16 24
   076A9  0x0032  OpPushLocal -2
   076AB  0x0019  OpPushImmediate16 2
-  076AD  0x02d8  KERO_NATIVE_QUERY_SHOT
+  076AD  0x02d8  OpQueryShot
   076AE  0x001d  OpDrop 2
   076B0  0x001c  OpPop
   076B1  0x001b  OpPushLocalRef 2
   076B3  0x0032  OpPushLocal -2
   076B5  0x0019  OpPushImmediate16 0
   076B7  0x0019  OpPushImmediate16 2
-  076B9  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  076B9  0x02db  OpReadSearchTableWord
   076BA  0x001d  OpDrop 2
   076BC  0x001c  OpPop
   076BD  0x002c  OpPushResult
@@ -4941,7 +4941,7 @@ L0769E:
   076C1  0x0032  OpPushLocal -2
   076C3  0x0019  OpPushImmediate16 1
   076C5  0x0019  OpPushImmediate16 2
-  076C7  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  076C7  0x02db  OpReadSearchTableWord
   076C8  0x001d  OpDrop 2
   076CA  0x001c  OpPop
   076CB  0x002c  OpPushResult
@@ -4950,7 +4950,7 @@ L0769E:
   076CF  0x0032  OpPushLocal -2
   076D1  0x0019  OpPushImmediate16 2
   076D3  0x0019  OpPushImmediate16 2
-  076D5  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  076D5  0x02db  OpReadSearchTableWord
   076D6  0x001d  OpDrop 2
   076D8  0x001c  OpPop
   076D9  0x002c  OpPushResult
@@ -4959,25 +4959,25 @@ L0769E:
   076DD  0x0032  OpPushLocal 3
   076DF  0x0032  OpPushLocal 4
   076E1  0x0019  OpPushImmediate16 3
-  076E3  0x02d7  KERO_NATIVE_AIM_AT
+  076E3  0x02d7  OpAimAt
   076E4  0x001d  OpDrop 3
   076E6  0x001c  OpPop
   076E7  0x0017  OpCall -> L07D09
 L076EC:
   076EC  0x0019  OpPushImmediate16 0
-  076EE  0x02dc  KERO_NATIVE_AIM_AT_AIM_TARGET
+  076EE  0x02dc  OpAimAtAimTarget
   076EF  0x001c  OpPop
   076F0  0x0019  OpPushImmediate16 24
   076F2  0x0019  OpPushImmediate16 -1
   076F4  0x0019  OpPushImmediate16 2
-  076F6  0x02d8  KERO_NATIVE_QUERY_SHOT
+  076F6  0x02d8  OpQueryShot
   076F7  0x001d  OpDrop 2
   076F9  0x001c  OpPop
   076FA  0x0017  OpCall -> L08241
   076FD  0x0019  OpPushImmediate16 20
   076FF  0x0019  OpPushImmediate16 0
   07701  0x0019  OpPushImmediate16 2
-  07703  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07703  0x02d8  OpQueryShot
   07704  0x001d  OpDrop 2
   07706  0x001c  OpPop
   07707  0x0020  OpRestoreFrame
@@ -4995,14 +4995,14 @@ L07709:
   07718  0x001b  OpPushLocalRef 3
   0771A  0x0032  OpPushLocal -2
   0771C  0x0019  OpPushImmediate16 1
-  0771E  0x0111  KERO_NATIVE_GET_ACTOR
+  0771E  0x0111  OpGetActor
   0771F  0x001c  OpPop
   07720  0x001c  OpPop
   07721  0x002c  OpPushResult
   07722  0x0023  OpStoreTopToIndirect
   07723  0x0032  OpPushLocal 3
   07725  0x0019  OpPushImmediate16 1
-  07727  0x0112  KERO_NATIVE_GET_ACTOR_FLAGS
+  07727  0x0112  OpGetActorFlags
   07728  0x001c  OpPop
   07729  0x001c  OpPop
   0772A  0x002c  OpPushResult
@@ -5018,7 +5018,7 @@ L07709:
 L0773B:
   0773B  0x0032  OpPushLocal 3
   0773D  0x0019  OpPushImmediate16 1
-  0773F  0x02de  KERO_NATIVE_GET_ACTOR_TYPE
+  0773F  0x02de  OpGetActorType
   07740  0x001c  OpPop
   07741  0x001c  OpPop
   07742  0x002c  OpPushResult
@@ -5061,14 +5061,14 @@ L07771:
   07778  0x001b  OpPushLocalRef 3
   0777A  0x0032  OpPushLocal -2
   0777C  0x0019  OpPushImmediate16 1
-  0777E  0x0111  KERO_NATIVE_GET_ACTOR
+  0777E  0x0111  OpGetActor
   0777F  0x001c  OpPop
   07780  0x001c  OpPop
   07781  0x002c  OpPushResult
   07782  0x0023  OpStoreTopToIndirect
   07783  0x0032  OpPushLocal 3
   07785  0x0019  OpPushImmediate16 1
-  07787  0x0112  KERO_NATIVE_GET_ACTOR_FLAGS
+  07787  0x0112  OpGetActorFlags
   07788  0x001c  OpPop
   07789  0x001c  OpPop
   0778A  0x002c  OpPushResult
@@ -5084,7 +5084,7 @@ L07771:
 L0779B:
   0779B  0x0032  OpPushLocal 3
   0779D  0x0019  OpPushImmediate16 1
-  0779F  0x02de  KERO_NATIVE_GET_ACTOR_TYPE
+  0779F  0x02de  OpGetActorType
   077A0  0x001c  OpPop
   077A1  0x001c  OpPop
   077A2  0x002c  OpPushResult
@@ -5099,7 +5099,7 @@ L077AF:
   077AF  0x001b  OpPushLocalRef -2
   077B1  0x0032  OpPushLocal 3
   077B3  0x0019  OpPushImmediate16 1
-  077B5  0x02df  KERO_NATIVE_GET_ACTOR_SUBTYPE
+  077B5  0x02df  OpGetActorSubtype
   077B6  0x001c  OpPop
   077B7  0x001c  OpPop
   077B8  0x002c  OpPushResult
@@ -5191,7 +5191,7 @@ L07836:
   07838  0x0031  OpPushGlobal 4108
   0783A  0x0032  OpPushLocal -2
   0783C  0x0019  OpPushImmediate16 2
-  0783E  0x0141  KERO_NATIVE_FLOAT_SUB
+  0783E  0x0141  OpFloatSub
   0783F  0x001d  OpDrop 2
   07841  0x001c  OpPop
   07842  0x002c  OpPushResult
@@ -5210,7 +5210,7 @@ L07857:
   07857  0x0019  OpPushImmediate16 40
   07859  0x0032  OpPushLocal 3
   0785B  0x0019  OpPushImmediate16 1
-  0785D  0x0147  KERO_NATIVE_FLOAT_TO_INT_CAST
+  0785D  0x0147  OpFloatToIntCast
   0785E  0x001c  OpPop
   0785F  0x001c  OpPop
   07860  0x002c  OpPushResult
@@ -5239,7 +5239,7 @@ L07870:
   0787F  0x0019  OpPushImmediate16 18
   07881  0x0019  OpPushImmediate16 0
   07883  0x0019  OpPushImmediate16 2
-  07885  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07885  0x02d8  OpQueryShot
   07886  0x001d  OpDrop 2
   07888  0x001c  OpPop
   07889  0x002c  OpPushResult
@@ -5250,7 +5250,7 @@ L07870:
   07891  0x0032  OpPushLocal -2
   07893  0x0032  OpPushLocal 5
   07895  0x0019  OpPushImmediate16 4
-  07897  0x02d9  KERO_NATIVE_START_TABLE_SEARCH
+  07897  0x02d9  OpStartTableSearch
   07898  0x001d  OpDrop 4
   0789A  0x001c  OpPop
   0789B  0x002c  OpPushResult
@@ -5265,7 +5265,7 @@ L078A1:
   078A8  0x0019  OpPushImmediate16 26
   078AA  0x0019  OpPushImmediate16 0
   078AC  0x0019  OpPushImmediate16 2
-  078AE  0x02d8  KERO_NATIVE_QUERY_SHOT
+  078AE  0x02d8  OpQueryShot
   078AF  0x001d  OpDrop 2
   078B1  0x001c  OpPop
   078B2  0x002c  OpPushResult
@@ -5277,7 +5277,7 @@ L078B8:
   078BA  0x0032  OpPushLocal 3
   078BC  0x0019  OpPushImmediate16 0
   078BE  0x0019  OpPushImmediate16 2
-  078C0  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  078C0  0x02db  OpReadSearchTableWord
   078C1  0x001d  OpDrop 2
   078C3  0x001c  OpPop
   078C4  0x002c  OpPushResult
@@ -5286,7 +5286,7 @@ L078B8:
   078C8  0x0032  OpPushLocal 3
   078CA  0x0019  OpPushImmediate16 1
   078CC  0x0019  OpPushImmediate16 2
-  078CE  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  078CE  0x02db  OpReadSearchTableWord
   078CF  0x001d  OpDrop 2
   078D1  0x001c  OpPop
   078D2  0x002c  OpPushResult
@@ -5295,7 +5295,7 @@ L078B8:
   078D6  0x0032  OpPushLocal 3
   078D8  0x0019  OpPushImmediate16 2
   078DA  0x0019  OpPushImmediate16 2
-  078DC  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  078DC  0x02db  OpReadSearchTableWord
   078DD  0x001d  OpDrop 2
   078DF  0x001c  OpPop
   078E0  0x002c  OpPushResult
@@ -5304,14 +5304,14 @@ L078B8:
   078E4  0x0032  OpPushLocal 9
   078E6  0x0032  OpPushLocal 10
   078E8  0x0019  OpPushImmediate16 3
-  078EA  0x02d7  KERO_NATIVE_AIM_AT
+  078EA  0x02d7  OpAimAt
   078EB  0x001d  OpDrop 3
   078ED  0x001c  OpPop
   078EE  0x001b  OpPushLocalRef 7
   078F0  0x0032  OpPushLocal 3
   078F2  0x0019  OpPushImmediate16 3
   078F4  0x0019  OpPushImmediate16 2
-  078F6  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  078F6  0x02db  OpReadSearchTableWord
   078F7  0x001d  OpDrop 2
   078F9  0x001c  OpPop
   078FA  0x002c  OpPushResult
@@ -5328,7 +5328,7 @@ L07908:
   0790A  0x0019  OpPushImmediate16 9
   0790C  0x0019  OpPushImmediate16 0
   0790E  0x0019  OpPushImmediate16 2
-  07910  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07910  0x02d8  OpQueryShot
   07911  0x001d  OpDrop 2
   07913  0x001c  OpPop
   07914  0x002c  OpPushResult
@@ -5367,7 +5367,7 @@ L07908:
 L0794A:
   0794A  0x001b  OpPushLocalRef 3
   0794C  0x0019  OpPushImmediate16 0
-  0794E  0x02da  KERO_NATIVE_NEXT_TABLE_SEARCH_HIT
+  0794E  0x02da  OpNextTableSearchHit
   0794F  0x001c  OpPop
   07950  0x002c  OpPushResult
   07951  0x0023  OpStoreTopToIndirect
@@ -5400,7 +5400,7 @@ L07968:
   07977  0x0019  OpPushImmediate16 18
   07979  0x0019  OpPushImmediate16 0
   0797B  0x0019  OpPushImmediate16 2
-  0797D  0x02d8  KERO_NATIVE_QUERY_SHOT
+  0797D  0x02d8  OpQueryShot
   0797E  0x001d  OpDrop 2
   07980  0x001c  OpPop
   07981  0x002c  OpPushResult
@@ -5411,7 +5411,7 @@ L07968:
   07989  0x0032  OpPushLocal -2
   0798B  0x0032  OpPushLocal 6
   0798D  0x0019  OpPushImmediate16 4
-  0798F  0x02d9  KERO_NATIVE_START_TABLE_SEARCH
+  0798F  0x02d9  OpStartTableSearch
   07990  0x001d  OpDrop 4
   07992  0x001c  OpPop
   07993  0x002c  OpPushResult
@@ -5426,7 +5426,7 @@ L07999:
   079A0  0x0019  OpPushImmediate16 26
   079A2  0x0019  OpPushImmediate16 0
   079A4  0x0019  OpPushImmediate16 2
-  079A6  0x02d8  KERO_NATIVE_QUERY_SHOT
+  079A6  0x02d8  OpQueryShot
   079A7  0x001d  OpDrop 2
   079A9  0x001c  OpPop
   079AA  0x002c  OpPushResult
@@ -5438,7 +5438,7 @@ L079B0:
   079B2  0x0032  OpPushLocal 3
   079B4  0x0019  OpPushImmediate16 0
   079B6  0x0019  OpPushImmediate16 2
-  079B8  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  079B8  0x02db  OpReadSearchTableWord
   079B9  0x001d  OpDrop 2
   079BB  0x001c  OpPop
   079BC  0x002c  OpPushResult
@@ -5447,7 +5447,7 @@ L079B0:
   079C0  0x0032  OpPushLocal 3
   079C2  0x0019  OpPushImmediate16 1
   079C4  0x0019  OpPushImmediate16 2
-  079C6  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  079C6  0x02db  OpReadSearchTableWord
   079C7  0x001d  OpDrop 2
   079C9  0x001c  OpPop
   079CA  0x002c  OpPushResult
@@ -5456,7 +5456,7 @@ L079B0:
   079CE  0x0032  OpPushLocal 3
   079D0  0x0019  OpPushImmediate16 2
   079D2  0x0019  OpPushImmediate16 2
-  079D4  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  079D4  0x02db  OpReadSearchTableWord
   079D5  0x001d  OpDrop 2
   079D7  0x001c  OpPop
   079D8  0x002c  OpPushResult
@@ -5465,14 +5465,14 @@ L079B0:
   079DC  0x0032  OpPushLocal 9
   079DE  0x0032  OpPushLocal 10
   079E0  0x0019  OpPushImmediate16 3
-  079E2  0x02d7  KERO_NATIVE_AIM_AT
+  079E2  0x02d7  OpAimAt
   079E3  0x001d  OpDrop 3
   079E5  0x001c  OpPop
   079E6  0x001b  OpPushLocalRef 7
   079E8  0x0019  OpPushImmediate16 9
   079EA  0x0019  OpPushImmediate16 0
   079EC  0x0019  OpPushImmediate16 2
-  079EE  0x02d8  KERO_NATIVE_QUERY_SHOT
+  079EE  0x02d8  OpQueryShot
   079EF  0x001d  OpDrop 2
   079F1  0x001c  OpPop
   079F2  0x002c  OpPushResult
@@ -5497,7 +5497,7 @@ L079B0:
 L07A11:
   07A11  0x001b  OpPushLocalRef 3
   07A13  0x0019  OpPushImmediate16 0
-  07A15  0x02da  KERO_NATIVE_NEXT_TABLE_SEARCH_HIT
+  07A15  0x02da  OpNextTableSearchHit
   07A16  0x001c  OpPop
   07A17  0x002c  OpPushResult
   07A18  0x0023  OpStoreTopToIndirect
@@ -5524,7 +5524,7 @@ L07AE7:
   07AF1  0x0019  OpPushImmediate16 18
   07AF3  0x0019  OpPushImmediate16 0
   07AF5  0x0019  OpPushImmediate16 2
-  07AF7  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07AF7  0x02d8  OpQueryShot
   07AF8  0x001d  OpDrop 2
   07AFA  0x001c  OpPop
   07AFB  0x002c  OpPushResult
@@ -5538,7 +5538,7 @@ L07AE7:
   07B09  0x0032  OpPushLocal -2
   07B0B  0x0032  OpPushLocal 6
   07B0D  0x0019  OpPushImmediate16 4
-  07B0F  0x02d9  KERO_NATIVE_START_TABLE_SEARCH
+  07B0F  0x02d9  OpStartTableSearch
   07B10  0x001d  OpDrop 4
   07B12  0x001c  OpPop
   07B13  0x002c  OpPushResult
@@ -5553,7 +5553,7 @@ L07B19:
   07B20  0x0019  OpPushImmediate16 26
   07B22  0x0019  OpPushImmediate16 0
   07B24  0x0019  OpPushImmediate16 2
-  07B26  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07B26  0x02d8  OpQueryShot
   07B27  0x001d  OpDrop 2
   07B29  0x001c  OpPop
   07B2A  0x002c  OpPushResult
@@ -5565,7 +5565,7 @@ L07B30:
   07B32  0x0032  OpPushLocal 3
   07B34  0x0019  OpPushImmediate16 0
   07B36  0x0019  OpPushImmediate16 2
-  07B38  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  07B38  0x02db  OpReadSearchTableWord
   07B39  0x001d  OpDrop 2
   07B3B  0x001c  OpPop
   07B3C  0x002c  OpPushResult
@@ -5574,7 +5574,7 @@ L07B30:
   07B40  0x0032  OpPushLocal 3
   07B42  0x0019  OpPushImmediate16 1
   07B44  0x0019  OpPushImmediate16 2
-  07B46  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  07B46  0x02db  OpReadSearchTableWord
   07B47  0x001d  OpDrop 2
   07B49  0x001c  OpPop
   07B4A  0x002c  OpPushResult
@@ -5583,7 +5583,7 @@ L07B30:
   07B4E  0x0032  OpPushLocal 3
   07B50  0x0019  OpPushImmediate16 2
   07B52  0x0019  OpPushImmediate16 2
-  07B54  0x02db  KERO_NATIVE_READ_SEARCH_TABLE_WORD
+  07B54  0x02db  OpReadSearchTableWord
   07B55  0x001d  OpDrop 2
   07B57  0x001c  OpPop
   07B58  0x002c  OpPushResult
@@ -5592,14 +5592,14 @@ L07B30:
   07B5C  0x0032  OpPushLocal 9
   07B5E  0x0032  OpPushLocal 10
   07B60  0x0019  OpPushImmediate16 3
-  07B62  0x02d7  KERO_NATIVE_AIM_AT
+  07B62  0x02d7  OpAimAt
   07B63  0x001d  OpDrop 3
   07B65  0x001c  OpPop
   07B66  0x001b  OpPushLocalRef 7
   07B68  0x0019  OpPushImmediate16 9
   07B6A  0x0019  OpPushImmediate16 0
   07B6C  0x0019  OpPushImmediate16 2
-  07B6E  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07B6E  0x02d8  OpQueryShot
   07B6F  0x001d  OpDrop 2
   07B71  0x001c  OpPop
   07B72  0x002c  OpPushResult
@@ -5612,7 +5612,7 @@ L07B30:
   07B7D  0x0019  OpPushImmediate16 27
   07B7F  0x0019  OpPushImmediate16 0
   07B81  0x0019  OpPushImmediate16 2
-  07B83  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07B83  0x02d8  OpQueryShot
   07B84  0x001d  OpDrop 2
   07B86  0x001c  OpPop
   07B87  0x002c  OpPushResult
@@ -5630,7 +5630,7 @@ L07B30:
 L07B9A:
   07B9A  0x001b  OpPushLocalRef 3
   07B9C  0x0019  OpPushImmediate16 0
-  07B9E  0x02da  KERO_NATIVE_NEXT_TABLE_SEARCH_HIT
+  07B9E  0x02da  OpNextTableSearchHit
   07B9F  0x001c  OpPop
   07BA0  0x002c  OpPushResult
   07BA1  0x0023  OpStoreTopToIndirect
@@ -5653,7 +5653,7 @@ L07BB3:
   07BB7  0x0019  OpPushImmediate16 18
   07BB9  0x0019  OpPushImmediate16 0
   07BBB  0x0019  OpPushImmediate16 2
-  07BBD  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07BBD  0x02d8  OpQueryShot
   07BBE  0x001d  OpDrop 2
   07BC0  0x001c  OpPop
   07BC1  0x002c  OpPushResult
@@ -5662,7 +5662,7 @@ L07BB3:
   07BC5  0x0019  OpPushImmediate16 15
   07BC7  0x0019  OpPushImmediate16 0
   07BC9  0x0019  OpPushImmediate16 2
-  07BCB  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07BCB  0x02d8  OpQueryShot
   07BCC  0x001d  OpDrop 2
   07BCE  0x001c  OpPop
   07BCF  0x002c  OpPushResult
@@ -5674,14 +5674,14 @@ L07BB3:
   07BD8  0x0032  OpPushLocal 4
   07BDA  0x001a  OpPushImmediateWord 0 16128
   07BDD  0x0019  OpPushImmediate16 2
-  07BDF  0x0144  KERO_NATIVE_FLOAT_MUL
+  07BDF  0x0144  OpFloatMul
   07BE0  0x001d  OpDrop 2
   07BE2  0x001c  OpPop
   07BE3  0x002c  OpPushResult
   07BE4  0x0019  OpPushImmediate16 12
   07BE6  0x0019  OpPushImmediate16 0
   07BE8  0x0019  OpPushImmediate16 2
-  07BEA  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07BEA  0x02d8  OpQueryShot
   07BEB  0x001d  OpDrop 2
   07BED  0x001c  OpPop
   07BEE  0x002c  OpPushResult
@@ -5692,7 +5692,7 @@ L07BB3:
   07BF7  0x0019  OpPushImmediate16 12
   07BF9  0x0019  OpPushImmediate16 0
   07BFB  0x0019  OpPushImmediate16 2
-  07BFD  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07BFD  0x02d8  OpQueryShot
   07BFE  0x001d  OpDrop 2
   07C00  0x001c  OpPop
   07C01  0x002c  OpPushResult
@@ -5700,7 +5700,7 @@ L07BB3:
   07C03  0x0032  OpPushLocal 4
   07C05  0x001a  OpPushImmediateWord 0 16128
   07C08  0x0019  OpPushImmediate16 2
-  07C0A  0x0144  KERO_NATIVE_FLOAT_MUL
+  07C0A  0x0144  OpFloatMul
   07C0B  0x001d  OpDrop 2
   07C0D  0x001c  OpPop
   07C0E  0x002c  OpPushResult
@@ -5733,7 +5733,7 @@ L07C39:
   07C3D  0x0019  OpPushImmediate16 1
   07C3F  0x0019  OpPushImmediate16 0
   07C41  0x0019  OpPushImmediate16 2
-  07C43  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07C43  0x02d8  OpQueryShot
   07C44  0x001d  OpDrop 2
   07C46  0x001c  OpPop
   07C47  0x002c  OpPushResult
@@ -5742,7 +5742,7 @@ L07C39:
   07C4B  0x0019  OpPushImmediate16 2
   07C4D  0x0019  OpPushImmediate16 0
   07C4F  0x0019  OpPushImmediate16 2
-  07C51  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07C51  0x02d8  OpQueryShot
   07C52  0x001d  OpDrop 2
   07C54  0x001c  OpPop
   07C55  0x002c  OpPushResult
@@ -5751,7 +5751,7 @@ L07C39:
   07C59  0x0019  OpPushImmediate16 9
   07C5B  0x0019  OpPushImmediate16 0
   07C5D  0x0019  OpPushImmediate16 2
-  07C5F  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07C5F  0x02d8  OpQueryShot
   07C60  0x001d  OpDrop 2
   07C62  0x001c  OpPop
   07C63  0x002c  OpPushResult
@@ -5760,7 +5760,7 @@ L07C39:
   07C67  0x0019  OpPushImmediate16 10
   07C69  0x0019  OpPushImmediate16 0
   07C6B  0x0019  OpPushImmediate16 2
-  07C6D  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07C6D  0x02d8  OpQueryShot
   07C6E  0x001d  OpDrop 2
   07C70  0x001c  OpPop
   07C71  0x002c  OpPushResult
@@ -5769,7 +5769,7 @@ L07C39:
   07C75  0x0019  OpPushImmediate16 11
   07C77  0x0019  OpPushImmediate16 0
   07C79  0x0019  OpPushImmediate16 2
-  07C7B  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07C7B  0x02d8  OpQueryShot
   07C7C  0x001d  OpDrop 2
   07C7E  0x001c  OpPop
   07C7F  0x002c  OpPushResult
@@ -5778,7 +5778,7 @@ L07C39:
   07C83  0x0019  OpPushImmediate16 9
   07C85  0x0019  OpPushImmediate16 0
   07C87  0x0019  OpPushImmediate16 2
-  07C89  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07C89  0x02d8  OpQueryShot
   07C8A  0x001d  OpDrop 2
   07C8C  0x001c  OpPop
   07C8D  0x002c  OpPushResult
@@ -5786,20 +5786,20 @@ L07C39:
   07C8F  0x0019  OpPushImmediate16 22
   07C91  0x0032  OpPushLocal 4
   07C93  0x0019  OpPushImmediate16 2
-  07C95  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07C95  0x02d8  OpQueryShot
   07C96  0x001d  OpDrop 2
   07C98  0x001c  OpPop
   07C99  0x0019  OpPushImmediate16 21
   07C9B  0x0019  OpPushImmediate16 0
   07C9D  0x0019  OpPushImmediate16 2
-  07C9F  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07C9F  0x02d8  OpQueryShot
   07CA0  0x001d  OpDrop 2
   07CA2  0x001c  OpPop
   07CA3  0x0019  OpPushImmediate16 4097
   07CA5  0x0019  OpPushImmediate16 9
   07CA7  0x0019  OpPushImmediate16 0
   07CA9  0x0019  OpPushImmediate16 2
-  07CAB  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07CAB  0x02d8  OpQueryShot
   07CAC  0x001d  OpDrop 2
   07CAE  0x001c  OpPop
   07CAF  0x002c  OpPushResult
@@ -5808,7 +5808,7 @@ L07C39:
   07CB3  0x0019  OpPushImmediate16 12
   07CB5  0x0019  OpPushImmediate16 0
   07CB7  0x0019  OpPushImmediate16 2
-  07CB9  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07CB9  0x02d8  OpQueryShot
   07CBA  0x001d  OpDrop 2
   07CBC  0x001c  OpPop
   07CBD  0x002c  OpPushResult
@@ -5817,7 +5817,7 @@ L07C39:
   07CC1  0x0031  OpPushGlobal 4101
   07CC3  0x0031  OpPushGlobal 4097
   07CC5  0x0019  OpPushImmediate16 2
-  07CC7  0x0141  KERO_NATIVE_FLOAT_SUB
+  07CC7  0x0141  OpFloatSub
   07CC8  0x001d  OpDrop 2
   07CCA  0x001c  OpPop
   07CCB  0x002c  OpPushResult
@@ -5836,13 +5836,13 @@ L07CE8:
   07CE8  0x0019  OpPushImmediate16 4
   07CEA  0x0032  OpPushLocal 5
   07CEC  0x0019  OpPushImmediate16 2
-  07CEE  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07CEE  0x02d8  OpQueryShot
   07CEF  0x001d  OpDrop 2
   07CF1  0x001c  OpPop
   07CF2  0x0019  OpPushImmediate16 5
   07CF4  0x0032  OpPushLocal 6
   07CF6  0x0019  OpPushImmediate16 2
-  07CF8  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07CF8  0x02d8  OpQueryShot
   07CF9  0x001d  OpDrop 2
   07CFB  0x001c  OpPop
   07CFC  0x0032  OpPushLocal 3
@@ -5861,7 +5861,7 @@ L07D09:
   07D0D  0x0019  OpPushImmediate16 9
   07D0F  0x0019  OpPushImmediate16 0
   07D11  0x0019  OpPushImmediate16 2
-  07D13  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07D13  0x02d8  OpQueryShot
   07D14  0x001d  OpDrop 2
   07D16  0x001c  OpPop
   07D17  0x002c  OpPushResult
@@ -5870,7 +5870,7 @@ L07D09:
   07D1B  0x0019  OpPushImmediate16 10
   07D1D  0x0019  OpPushImmediate16 0
   07D1F  0x0019  OpPushImmediate16 2
-  07D21  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07D21  0x02d8  OpQueryShot
   07D22  0x001d  OpDrop 2
   07D24  0x001c  OpPop
   07D25  0x002c  OpPushResult
@@ -5879,7 +5879,7 @@ L07D09:
   07D29  0x0019  OpPushImmediate16 11
   07D2B  0x0019  OpPushImmediate16 0
   07D2D  0x0019  OpPushImmediate16 2
-  07D2F  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07D2F  0x02d8  OpQueryShot
   07D30  0x001d  OpDrop 2
   07D32  0x001c  OpPop
   07D33  0x002c  OpPushResult
@@ -5888,7 +5888,7 @@ L07D09:
   07D37  0x0019  OpPushImmediate16 9
   07D39  0x0019  OpPushImmediate16 0
   07D3B  0x0019  OpPushImmediate16 2
-  07D3D  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07D3D  0x02d8  OpQueryShot
   07D3E  0x001d  OpDrop 2
   07D40  0x001c  OpPop
   07D41  0x002c  OpPushResult
@@ -5896,20 +5896,20 @@ L07D09:
   07D43  0x0019  OpPushImmediate16 22
   07D45  0x0032  OpPushLocal 2
   07D47  0x0019  OpPushImmediate16 2
-  07D49  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07D49  0x02d8  OpQueryShot
   07D4A  0x001d  OpDrop 2
   07D4C  0x001c  OpPop
   07D4D  0x0019  OpPushImmediate16 21
   07D4F  0x0019  OpPushImmediate16 0
   07D51  0x0019  OpPushImmediate16 2
-  07D53  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07D53  0x02d8  OpQueryShot
   07D54  0x001d  OpDrop 2
   07D56  0x001c  OpPop
   07D57  0x0019  OpPushImmediate16 4097
   07D59  0x0019  OpPushImmediate16 9
   07D5B  0x0019  OpPushImmediate16 0
   07D5D  0x0019  OpPushImmediate16 2
-  07D5F  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07D5F  0x02d8  OpQueryShot
   07D60  0x001d  OpDrop 2
   07D62  0x001c  OpPop
   07D63  0x002c  OpPushResult
@@ -5918,7 +5918,7 @@ L07D09:
   07D67  0x0019  OpPushImmediate16 12
   07D69  0x0019  OpPushImmediate16 0
   07D6B  0x0019  OpPushImmediate16 2
-  07D6D  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07D6D  0x02d8  OpQueryShot
   07D6E  0x001d  OpDrop 2
   07D70  0x001c  OpPop
   07D71  0x002c  OpPushResult
@@ -5927,7 +5927,7 @@ L07D09:
   07D75  0x0031  OpPushGlobal 4101
   07D77  0x0031  OpPushGlobal 4097
   07D79  0x0019  OpPushImmediate16 2
-  07D7B  0x0141  KERO_NATIVE_FLOAT_SUB
+  07D7B  0x0141  OpFloatSub
   07D7C  0x001d  OpDrop 2
   07D7E  0x001c  OpPop
   07D7F  0x002c  OpPushResult
@@ -5942,11 +5942,11 @@ L07D09:
   07D90  0x0017  OpCall -> L07DA0
   07D93  0x0017  OpCall -> L0813B
   07D96  0x0019  OpPushImmediate16 0
-  07D98  0x0109  KERO_NATIVE_CLOSE_EVENT_MESSAGE_WIDGET
+  07D98  0x0109  OpCloseEventMessageWidget
   07D99  0x001c  OpPop
 L07D9A:
   07D9A  0x0019  OpPushImmediate16 0
-  07D9C  0x0109  KERO_NATIVE_CLOSE_EVENT_MESSAGE_WIDGET
+  07D9C  0x0109  OpCloseEventMessageWidget
   07D9D  0x001c  OpPop
   07D9E  0x0020  OpRestoreFrame
   07D9F  0x0018  OpReturn
@@ -5959,7 +5959,7 @@ L07DA0:
   07DA9  0x0019  OpPushImmediate16 2
   07DAB  0x0019  OpPushImmediate16 0
   07DAD  0x0019  OpPushImmediate16 2
-  07DAF  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07DAF  0x02d8  OpQueryShot
   07DB0  0x001d  OpDrop 2
   07DB2  0x001c  OpPop
   07DB3  0x002c  OpPushResult
@@ -5977,7 +5977,7 @@ L07DA0:
   07DC7  0x0031  OpPushGlobal 4101
   07DC9  0x0031  OpPushGlobal 4097
   07DCB  0x0019  OpPushImmediate16 2
-  07DCD  0x0141  KERO_NATIVE_FLOAT_SUB
+  07DCD  0x0141  OpFloatSub
   07DCE  0x001d  OpDrop 2
   07DD0  0x001c  OpPop
   07DD1  0x002c  OpPushResult
@@ -6001,7 +6001,7 @@ L07DE4:
   07DED  0x0019  OpPushImmediate16 8
   07DEF  0x0032  OpPushLocal 7
   07DF1  0x0019  OpPushImmediate16 2
-  07DF3  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07DF3  0x02d8  OpQueryShot
   07DF4  0x001d  OpDrop 2
   07DF6  0x001c  OpPop
   07DF7  0x002c  OpPushResult
@@ -6011,7 +6011,7 @@ L07DE4:
   07DFD  0x0032  OpPushLocal 7
   07DFF  0x001a  OpPushImmediateWord 0 16128
   07E02  0x0019  OpPushImmediate16 2
-  07E04  0x0144  KERO_NATIVE_FLOAT_MUL
+  07E04  0x0144  OpFloatMul
   07E05  0x001d  OpDrop 2
   07E07  0x001c  OpPop
   07E08  0x002c  OpPushResult
@@ -6026,7 +6026,7 @@ L07DE4:
   07E16  0x0019  OpPushImmediate16 21
   07E18  0x0019  OpPushImmediate16 0
   07E1A  0x0019  OpPushImmediate16 2
-  07E1C  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07E1C  0x02d8  OpQueryShot
   07E1D  0x001d  OpDrop 2
   07E1F  0x001c  OpPop
   07E20  0x0019  OpPushImmediate16 0
@@ -6046,7 +6046,7 @@ L07E30:
   07E32  0x0032  OpPushLocal 7
   07E34  0x0009  OpSetSignBit
   07E35  0x0019  OpPushImmediate16 2
-  07E37  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07E37  0x02d8  OpQueryShot
   07E38  0x001d  OpDrop 2
   07E3A  0x001c  OpPop
   07E3B  0x001b  OpPushLocalRef 11
@@ -6059,14 +6059,14 @@ L07E40:
   07E46  0x0019  OpPushImmediate16 21
   07E48  0x0019  OpPushImmediate16 0
   07E4A  0x0019  OpPushImmediate16 2
-  07E4C  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07E4C  0x02d8  OpQueryShot
   07E4D  0x001d  OpDrop 2
   07E4F  0x001c  OpPop
   07E50  0x0019  OpPushImmediate16 4101
   07E52  0x0019  OpPushImmediate16 12
   07E54  0x0019  OpPushImmediate16 0
   07E56  0x0019  OpPushImmediate16 2
-  07E58  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07E58  0x02d8  OpQueryShot
   07E59  0x001d  OpDrop 2
   07E5B  0x001c  OpPop
   07E5C  0x002c  OpPushResult
@@ -6075,7 +6075,7 @@ L07E40:
   07E60  0x0031  OpPushGlobal 4101
   07E62  0x0031  OpPushGlobal 4097
   07E64  0x0019  OpPushImmediate16 2
-  07E66  0x0141  KERO_NATIVE_FLOAT_SUB
+  07E66  0x0141  OpFloatSub
   07E67  0x001d  OpDrop 2
   07E69  0x001c  OpPop
   07E6A  0x002c  OpPushResult
@@ -6094,7 +6094,7 @@ L07E7F:
   07E7F  0x0032  OpPushLocal 5
   07E81  0x0031  OpPushGlobal 4100
   07E83  0x0019  OpPushImmediate16 2
-  07E85  0x0141  KERO_NATIVE_FLOAT_SUB
+  07E85  0x0141  OpFloatSub
   07E86  0x001d  OpDrop 2
   07E88  0x001c  OpPop
   07E89  0x002c  OpPushResult
@@ -6115,7 +6115,7 @@ L07EA2:
   07EA2  0x0019  OpPushImmediate16 5
   07EA4  0x0032  OpPushLocal 4
   07EA6  0x0019  OpPushImmediate16 2
-  07EA8  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07EA8  0x02d8  OpQueryShot
   07EA9  0x001d  OpDrop 2
   07EAB  0x001c  OpPop
   07EAC  0x0019  OpPushImmediate16 4101
@@ -6142,7 +6142,7 @@ L07EB8:
   07ECE  0x0032  OpPushLocal 7
   07ED0  0x001a  OpPushImmediateWord 0 16128
   07ED3  0x0019  OpPushImmediate16 2
-  07ED5  0x0144  KERO_NATIVE_FLOAT_MUL
+  07ED5  0x0144  OpFloatMul
   07ED6  0x001d  OpDrop 2
   07ED8  0x001c  OpPop
   07ED9  0x002c  OpPushResult
@@ -6160,7 +6160,7 @@ L07EE8:
   07EEA  0x0019  OpPushImmediate16 12
   07EEC  0x0019  OpPushImmediate16 0
   07EEE  0x0019  OpPushImmediate16 2
-  07EF0  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07EF0  0x02d8  OpQueryShot
   07EF1  0x001d  OpDrop 2
   07EF3  0x001c  OpPop
   07EF4  0x002c  OpPushResult
@@ -6179,7 +6179,7 @@ L07EE8:
   07F09  0x0019  OpPushImmediate16 5
   07F0B  0x0032  OpPushLocal 4
   07F0D  0x0019  OpPushImmediate16 2
-  07F0F  0x02d8  KERO_NATIVE_QUERY_SHOT
+  07F0F  0x02d8  OpQueryShot
   07F10  0x001d  OpDrop 2
   07F12  0x001c  OpPop
   07F13  0x0019  OpPushImmediate16 4101
@@ -6202,7 +6202,7 @@ L08052:
   08056  0x0019  OpPushImmediate16 0
   08058  0x0019  OpPushImmediate16 0
   0805A  0x0019  OpPushImmediate16 2
-  0805C  0x02d8  KERO_NATIVE_QUERY_SHOT
+  0805C  0x02d8  OpQueryShot
   0805D  0x001d  OpDrop 2
   0805F  0x001c  OpPop
   08060  0x002c  OpPushResult
@@ -6216,7 +6216,7 @@ L08052:
   0806E  0x0019  OpPushImmediate16 6
   08070  0x0032  OpPushLocal 2
   08072  0x0019  OpPushImmediate16 2
-  08074  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08074  0x02d8  OpQueryShot
   08075  0x001d  OpDrop 2
   08077  0x001c  OpPop
 L08078:
@@ -6228,7 +6228,7 @@ L0807A:
   0807E  0x0019  OpPushImmediate16 18
   08080  0x0019  OpPushImmediate16 0
   08082  0x0019  OpPushImmediate16 2
-  08084  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08084  0x02d8  OpQueryShot
   08085  0x001d  OpDrop 2
   08087  0x001c  OpPop
   08088  0x002c  OpPushResult
@@ -6240,7 +6240,7 @@ L0807A:
   08091  0x0032  OpPushLocal 3
   08093  0x001a  OpPushImmediateWord 0 16128
   08096  0x0019  OpPushImmediate16 2
-  08098  0x0144  KERO_NATIVE_FLOAT_MUL
+  08098  0x0144  OpFloatMul
   08099  0x001d  OpDrop 2
   0809B  0x001c  OpPop
   0809C  0x002c  OpPushResult
@@ -6257,7 +6257,7 @@ L0807A:
   080AE  0x0019  OpPushImmediate16 1
   080B0  0x0019  OpPushImmediate16 0
   080B2  0x0019  OpPushImmediate16 2
-  080B4  0x02d8  KERO_NATIVE_QUERY_SHOT
+  080B4  0x02d8  OpQueryShot
   080B5  0x001d  OpDrop 2
   080B7  0x001c  OpPop
   080B8  0x002c  OpPushResult
@@ -6279,7 +6279,7 @@ L080CB:
   080CF  0x001a  OpPushImmediateWord 0 16384
   080D2  0x0009  OpSetSignBit
   080D3  0x0019  OpPushImmediate16 2
-  080D5  0x02d8  KERO_NATIVE_QUERY_SHOT
+  080D5  0x02d8  OpQueryShot
   080D6  0x001d  OpDrop 2
   080D8  0x001c  OpPop
   080D9  0x002c  OpPushResult
@@ -6287,14 +6287,14 @@ L080CB:
   080DB  0x0019  OpPushImmediate16 21
   080DD  0x0019  OpPushImmediate16 0
   080DF  0x0019  OpPushImmediate16 2
-  080E1  0x02d8  KERO_NATIVE_QUERY_SHOT
+  080E1  0x02d8  OpQueryShot
   080E2  0x001d  OpDrop 2
   080E4  0x001c  OpPop
   080E5  0x001b  OpPushLocalRef 3
   080E7  0x0019  OpPushImmediate16 12
   080E9  0x0019  OpPushImmediate16 0
   080EB  0x0019  OpPushImmediate16 2
-  080ED  0x02d8  KERO_NATIVE_QUERY_SHOT
+  080ED  0x02d8  OpQueryShot
   080EE  0x001d  OpDrop 2
   080F0  0x001c  OpPop
   080F1  0x002c  OpPushResult
@@ -6323,20 +6323,20 @@ L08106:
   08113  0x0019  OpPushImmediate16 4
   08115  0x0032  OpPushLocal 6
   08117  0x0019  OpPushImmediate16 2
-  08119  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08119  0x02d8  OpQueryShot
   0811A  0x001d  OpDrop 2
   0811C  0x001c  OpPop
   0811D  0x0019  OpPushImmediate16 21
   0811F  0x0019  OpPushImmediate16 0
   08121  0x0019  OpPushImmediate16 2
-  08123  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08123  0x02d8  OpQueryShot
   08124  0x001d  OpDrop 2
   08126  0x001c  OpPop
   08127  0x0019  OpPushImmediate16 4101
   08129  0x0019  OpPushImmediate16 12
   0812B  0x0019  OpPushImmediate16 0
   0812D  0x0019  OpPushImmediate16 2
-  0812F  0x02d8  KERO_NATIVE_QUERY_SHOT
+  0812F  0x02d8  OpQueryShot
   08130  0x001d  OpDrop 2
   08132  0x001c  OpPop
   08133  0x002c  OpPushResult
@@ -6353,7 +6353,7 @@ L0813B:
   0813F  0x0019  OpPushImmediate16 9
   08141  0x0019  OpPushImmediate16 0
   08143  0x0019  OpPushImmediate16 2
-  08145  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08145  0x02d8  OpQueryShot
   08146  0x001d  OpDrop 2
   08148  0x001c  OpPop
   08149  0x002c  OpPushResult
@@ -6362,7 +6362,7 @@ L0813B:
   0814D  0x0019  OpPushImmediate16 12
   0814F  0x0019  OpPushImmediate16 0
   08151  0x0019  OpPushImmediate16 2
-  08153  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08153  0x02d8  OpQueryShot
   08154  0x001d  OpDrop 2
   08156  0x001c  OpPop
   08157  0x002c  OpPushResult
@@ -6371,7 +6371,7 @@ L0813B:
   0815B  0x0019  OpPushImmediate16 1
   0815D  0x0019  OpPushImmediate16 0
   0815F  0x0019  OpPushImmediate16 2
-  08161  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08161  0x02d8  OpQueryShot
   08162  0x001d  OpDrop 2
   08164  0x001c  OpPop
   08165  0x002c  OpPushResult
@@ -6380,7 +6380,7 @@ L0813B:
   08169  0x0031  OpPushGlobal 4101
   0816B  0x0031  OpPushGlobal 4097
   0816D  0x0019  OpPushImmediate16 2
-  0816F  0x0141  KERO_NATIVE_FLOAT_SUB
+  0816F  0x0141  OpFloatSub
   08170  0x001d  OpDrop 2
   08172  0x001c  OpPop
   08173  0x002c  OpPushResult
@@ -6396,7 +6396,7 @@ L08179:
   08182  0x001a  OpPushImmediateWord 0 16256
   08185  0x0009  OpSetSignBit
   08186  0x0019  OpPushImmediate16 2
-  08188  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08188  0x02d8  OpQueryShot
   08189  0x001d  OpDrop 2
   0818B  0x001c  OpPop
   0818C  0x002c  OpPushResult
@@ -6404,14 +6404,14 @@ L08179:
   0818E  0x0019  OpPushImmediate16 21
   08190  0x0019  OpPushImmediate16 0
   08192  0x0019  OpPushImmediate16 2
-  08194  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08194  0x02d8  OpQueryShot
   08195  0x001d  OpDrop 2
   08197  0x001c  OpPop
   08198  0x0019  OpPushImmediate16 4101
   0819A  0x0019  OpPushImmediate16 12
   0819C  0x0019  OpPushImmediate16 0
   0819E  0x0019  OpPushImmediate16 2
-  081A0  0x02d8  KERO_NATIVE_QUERY_SHOT
+  081A0  0x02d8  OpQueryShot
   081A1  0x001d  OpDrop 2
   081A3  0x001c  OpPop
   081A4  0x002c  OpPushResult
@@ -6420,7 +6420,7 @@ L08179:
   081A8  0x0031  OpPushGlobal 4101
   081AA  0x0031  OpPushGlobal 4097
   081AC  0x0019  OpPushImmediate16 2
-  081AE  0x0141  KERO_NATIVE_FLOAT_SUB
+  081AE  0x0141  OpFloatSub
   081AF  0x001d  OpDrop 2
   081B1  0x001c  OpPop
   081B2  0x002c  OpPushResult
@@ -6434,7 +6434,7 @@ L08179:
   081BF  0x0019  OpPushImmediate16 4
   081C1  0x0032  OpPushLocal 5
   081C3  0x0019  OpPushImmediate16 2
-  081C5  0x02d8  KERO_NATIVE_QUERY_SHOT
+  081C5  0x02d8  OpQueryShot
   081C6  0x001d  OpDrop 2
   081C8  0x001c  OpPop
   081C9  0x0020  OpRestoreFrame
@@ -6445,7 +6445,7 @@ L081CB:
   081CF  0x0019  OpPushImmediate16 1
   081D1  0x0019  OpPushImmediate16 0
   081D3  0x0019  OpPushImmediate16 2
-  081D5  0x02d8  KERO_NATIVE_QUERY_SHOT
+  081D5  0x02d8  OpQueryShot
   081D6  0x001d  OpDrop 2
   081D8  0x001c  OpPop
   081D9  0x002c  OpPushResult
@@ -6465,7 +6465,7 @@ L081E5:
   081EE  0x001a  OpPushImmediateWord 0 16256
   081F1  0x0009  OpSetSignBit
   081F2  0x0019  OpPushImmediate16 2
-  081F4  0x02d8  KERO_NATIVE_QUERY_SHOT
+  081F4  0x02d8  OpQueryShot
   081F5  0x001d  OpDrop 2
   081F7  0x001c  OpPop
   081F8  0x002c  OpPushResult
@@ -6473,14 +6473,14 @@ L081E5:
   081FA  0x0019  OpPushImmediate16 21
   081FC  0x0019  OpPushImmediate16 0
   081FE  0x0019  OpPushImmediate16 2
-  08200  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08200  0x02d8  OpQueryShot
   08201  0x001d  OpDrop 2
   08203  0x001c  OpPop
   08204  0x001b  OpPushLocalRef 2
   08206  0x0019  OpPushImmediate16 12
   08208  0x0019  OpPushImmediate16 0
   0820A  0x0019  OpPushImmediate16 2
-  0820C  0x02d8  KERO_NATIVE_QUERY_SHOT
+  0820C  0x02d8  OpQueryShot
   0820D  0x001d  OpDrop 2
   0820F  0x001c  OpPop
   08210  0x002c  OpPushResult
@@ -6511,7 +6511,7 @@ L08235:
   08235  0x0019  OpPushImmediate16 4
   08237  0x0032  OpPushLocal 5
   08239  0x0019  OpPushImmediate16 2
-  0823B  0x02d8  KERO_NATIVE_QUERY_SHOT
+  0823B  0x02d8  OpQueryShot
   0823C  0x001d  OpDrop 2
   0823E  0x001c  OpPop
   0823F  0x0020  OpRestoreFrame
@@ -6522,7 +6522,7 @@ L08241:
   08245  0x0019  OpPushImmediate16 9
   08247  0x0019  OpPushImmediate16 0
   08249  0x0019  OpPushImmediate16 2
-  0824B  0x02d8  KERO_NATIVE_QUERY_SHOT
+  0824B  0x02d8  OpQueryShot
   0824C  0x001d  OpDrop 2
   0824E  0x001c  OpPop
   0824F  0x002c  OpPushResult
@@ -6531,7 +6531,7 @@ L08241:
   08253  0x0019  OpPushImmediate16 12
   08255  0x0019  OpPushImmediate16 0
   08257  0x0019  OpPushImmediate16 2
-  08259  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08259  0x02d8  OpQueryShot
   0825A  0x001d  OpDrop 2
   0825C  0x001c  OpPop
   0825D  0x002c  OpPushResult
@@ -6543,7 +6543,7 @@ L08241:
   08266  0x0019  OpPushImmediate16 1
   08268  0x0019  OpPushImmediate16 0
   0826A  0x0019  OpPushImmediate16 2
-  0826C  0x02d8  KERO_NATIVE_QUERY_SHOT
+  0826C  0x02d8  OpQueryShot
   0826D  0x001d  OpDrop 2
   0826F  0x001c  OpPop
   08270  0x002c  OpPushResult
@@ -6560,7 +6560,7 @@ L08272:
   08280  0x001a  OpPushImmediateWord 0 16256
   08283  0x0009  OpSetSignBit
   08284  0x0019  OpPushImmediate16 2
-  08286  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08286  0x02d8  OpQueryShot
   08287  0x001d  OpDrop 2
   08289  0x001c  OpPop
   0828A  0x002c  OpPushResult
@@ -6571,14 +6571,14 @@ L08272:
   08292  0x0019  OpPushImmediate16 21
   08294  0x0019  OpPushImmediate16 0
   08296  0x0019  OpPushImmediate16 2
-  08298  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08298  0x02d8  OpQueryShot
   08299  0x001d  OpDrop 2
   0829B  0x001c  OpPop
   0829C  0x001b  OpPushLocalRef 2
   0829E  0x0019  OpPushImmediate16 12
   082A0  0x0019  OpPushImmediate16 0
   082A2  0x0019  OpPushImmediate16 2
-  082A4  0x02d8  KERO_NATIVE_QUERY_SHOT
+  082A4  0x02d8  OpQueryShot
   082A5  0x001d  OpDrop 2
   082A7  0x001c  OpPop
   082A8  0x002c  OpPushResult
@@ -6594,7 +6594,7 @@ L08272:
   082B7  0x0019  OpPushImmediate16 4
   082B9  0x0032  OpPushLocal 5
   082BB  0x0019  OpPushImmediate16 2
-  082BD  0x02d8  KERO_NATIVE_QUERY_SHOT
+  082BD  0x02d8  OpQueryShot
   082BE  0x001d  OpDrop 2
   082C0  0x001c  OpPop
   082C1  0x0020  OpRestoreFrame
@@ -6608,34 +6608,34 @@ entry_12:
   082CB  0x0019  OpPushImmediate16 31
   082CD  0x0019  OpPushImmediate16 0
   082CF  0x0019  OpPushImmediate16 2
-  082D1  0x02d8  KERO_NATIVE_QUERY_SHOT
+  082D1  0x02d8  OpQueryShot
   082D2  0x001d  OpDrop 2
   082D4  0x001c  OpPop
   082D5  0x002c  OpPushResult
   082D6  0x001a  OpPushImmediateWord -10486 15395
   082D9  0x0019  OpPushImmediate16 2
-  082DB  0x0144  KERO_NATIVE_FLOAT_MUL
+  082DB  0x0144  OpFloatMul
   082DC  0x001d  OpDrop 2
   082DE  0x001c  OpPop
   082DF  0x002c  OpPushResult
   082E0  0x0019  OpPushImmediate16 2
-  082E2  0x0140  KERO_NATIVE_FLOAT_ADD
+  082E2  0x0140  OpFloatAdd
   082E3  0x001d  OpDrop 2
   082E5  0x001c  OpPop
   082E6  0x002c  OpPushResult
   082E7  0x0019  OpPushImmediate16 2
-  082E9  0x02d8  KERO_NATIVE_QUERY_SHOT
+  082E9  0x02d8  OpQueryShot
   082EA  0x001d  OpDrop 2
   082EC  0x001c  OpPop
   082ED  0x0019  OpPushImmediate16 19
   082EF  0x0019  OpPushImmediate16 0
   082F1  0x0019  OpPushImmediate16 2
-  082F3  0x02d8  KERO_NATIVE_QUERY_SHOT
+  082F3  0x02d8  OpQueryShot
   082F4  0x001d  OpDrop 2
   082F6  0x001c  OpPop
   082F7  0x0019  OpPushImmediate16 3
   082F9  0x0019  OpPushImmediate16 1
-  082FB  0x0107  KERO_NATIVE_WAIT
+  082FB  0x0107  OpWait
   082FC  0x001c  OpPop
   082FD  0x001c  OpPop
   082FE  0x0019  OpPushImmediate16 4102
@@ -6663,7 +6663,7 @@ entry_12:
   08324  0x0019  OpPushImmediate16 11
   08326  0x0019  OpPushImmediate16 0
   08328  0x0019  OpPushImmediate16 2
-  0832A  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  0832A  0x0154  OpGetLevelDataValue
   0832B  0x001d  OpDrop 2
   0832D  0x001c  OpPop
   0832E  0x002c  OpPushResult
@@ -6746,34 +6746,34 @@ entry_13:
   08424  0x0019  OpPushImmediate16 31
   08426  0x0019  OpPushImmediate16 0
   08428  0x0019  OpPushImmediate16 2
-  0842A  0x02d8  KERO_NATIVE_QUERY_SHOT
+  0842A  0x02d8  OpQueryShot
   0842B  0x001d  OpDrop 2
   0842D  0x001c  OpPop
   0842E  0x002c  OpPushResult
   0842F  0x001a  OpPushImmediateWord -10486 15395
   08432  0x0019  OpPushImmediate16 2
-  08434  0x0144  KERO_NATIVE_FLOAT_MUL
+  08434  0x0144  OpFloatMul
   08435  0x001d  OpDrop 2
   08437  0x001c  OpPop
   08438  0x002c  OpPushResult
   08439  0x0019  OpPushImmediate16 2
-  0843B  0x0140  KERO_NATIVE_FLOAT_ADD
+  0843B  0x0140  OpFloatAdd
   0843C  0x001d  OpDrop 2
   0843E  0x001c  OpPop
   0843F  0x002c  OpPushResult
   08440  0x0019  OpPushImmediate16 2
-  08442  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08442  0x02d8  OpQueryShot
   08443  0x001d  OpDrop 2
   08445  0x001c  OpPop
   08446  0x0019  OpPushImmediate16 19
   08448  0x0019  OpPushImmediate16 0
   0844A  0x0019  OpPushImmediate16 2
-  0844C  0x02d8  KERO_NATIVE_QUERY_SHOT
+  0844C  0x02d8  OpQueryShot
   0844D  0x001d  OpDrop 2
   0844F  0x001c  OpPop
   08450  0x0019  OpPushImmediate16 3
   08452  0x0019  OpPushImmediate16 1
-  08454  0x0107  KERO_NATIVE_WAIT
+  08454  0x0107  OpWait
   08455  0x001c  OpPop
   08456  0x001c  OpPop
   08457  0x0019  OpPushImmediate16 4102
@@ -6801,7 +6801,7 @@ entry_13:
   0847D  0x0019  OpPushImmediate16 11
   0847F  0x0019  OpPushImmediate16 0
   08481  0x0019  OpPushImmediate16 2
-  08483  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  08483  0x0154  OpGetLevelDataValue
   08484  0x001d  OpDrop 2
   08486  0x001c  OpPop
   08487  0x002c  OpPushResult
@@ -6884,34 +6884,34 @@ entry_14:
   0857D  0x0019  OpPushImmediate16 31
   0857F  0x0019  OpPushImmediate16 0
   08581  0x0019  OpPushImmediate16 2
-  08583  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08583  0x02d8  OpQueryShot
   08584  0x001d  OpDrop 2
   08586  0x001c  OpPop
   08587  0x002c  OpPushResult
   08588  0x001a  OpPushImmediateWord -10486 15523
   0858B  0x0019  OpPushImmediate16 2
-  0858D  0x0144  KERO_NATIVE_FLOAT_MUL
+  0858D  0x0144  OpFloatMul
   0858E  0x001d  OpDrop 2
   08590  0x001c  OpPop
   08591  0x002c  OpPushResult
   08592  0x0019  OpPushImmediate16 2
-  08594  0x0140  KERO_NATIVE_FLOAT_ADD
+  08594  0x0140  OpFloatAdd
   08595  0x001d  OpDrop 2
   08597  0x001c  OpPop
   08598  0x002c  OpPushResult
   08599  0x0019  OpPushImmediate16 2
-  0859B  0x02d8  KERO_NATIVE_QUERY_SHOT
+  0859B  0x02d8  OpQueryShot
   0859C  0x001d  OpDrop 2
   0859E  0x001c  OpPop
   0859F  0x0019  OpPushImmediate16 19
   085A1  0x0019  OpPushImmediate16 0
   085A3  0x0019  OpPushImmediate16 2
-  085A5  0x02d8  KERO_NATIVE_QUERY_SHOT
+  085A5  0x02d8  OpQueryShot
   085A6  0x001d  OpDrop 2
   085A8  0x001c  OpPop
   085A9  0x0019  OpPushImmediate16 3
   085AB  0x0019  OpPushImmediate16 1
-  085AD  0x0107  KERO_NATIVE_WAIT
+  085AD  0x0107  OpWait
   085AE  0x001c  OpPop
   085AF  0x001c  OpPop
   085B0  0x0019  OpPushImmediate16 4102
@@ -6939,7 +6939,7 @@ entry_14:
   085D5  0x0019  OpPushImmediate16 11
   085D7  0x0019  OpPushImmediate16 0
   085D9  0x0019  OpPushImmediate16 2
-  085DB  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  085DB  0x0154  OpGetLevelDataValue
   085DC  0x001d  OpDrop 2
   085DE  0x001c  OpPop
   085DF  0x002c  OpPushResult
@@ -6957,7 +6957,7 @@ entry_14:
   085F1  0x0014  OpJumpRelativeIfZero -> L08614
   085F3  0x0019  OpPushImmediate16 4108
   085F5  0x0019  OpPushImmediate16 0
-  085F7  0x0101  KERO_NATIVE_RANDOM
+  085F7  0x0101  OpRandom
   085F8  0x001c  OpPop
   085F9  0x002c  OpPushResult
   085FA  0x0019  OpPushImmediate16 16
@@ -6965,7 +6965,7 @@ entry_14:
   085FD  0x0019  OpPushImmediate16 5
   085FF  0x0001  OpAddAlt
   08600  0x0019  OpPushImmediate16 1
-  08602  0x0146  KERO_NATIVE_INT_TO_FLOAT
+  08602  0x0146  OpIntToFloat
   08603  0x001c  OpPop
   08604  0x001c  OpPop
   08605  0x002c  OpPushResult
@@ -7049,34 +7049,34 @@ entry_15:
   086D3  0x0019  OpPushImmediate16 31
   086D5  0x0019  OpPushImmediate16 0
   086D7  0x0019  OpPushImmediate16 2
-  086D9  0x02d8  KERO_NATIVE_QUERY_SHOT
+  086D9  0x02d8  OpQueryShot
   086DA  0x001d  OpDrop 2
   086DC  0x001c  OpPop
   086DD  0x002c  OpPushResult
   086DE  0x001a  OpPushImmediateWord -10486 15651
   086E1  0x0019  OpPushImmediate16 2
-  086E3  0x0144  KERO_NATIVE_FLOAT_MUL
+  086E3  0x0144  OpFloatMul
   086E4  0x001d  OpDrop 2
   086E6  0x001c  OpPop
   086E7  0x002c  OpPushResult
   086E8  0x0019  OpPushImmediate16 2
-  086EA  0x0140  KERO_NATIVE_FLOAT_ADD
+  086EA  0x0140  OpFloatAdd
   086EB  0x001d  OpDrop 2
   086ED  0x001c  OpPop
   086EE  0x002c  OpPushResult
   086EF  0x0019  OpPushImmediate16 2
-  086F1  0x02d8  KERO_NATIVE_QUERY_SHOT
+  086F1  0x02d8  OpQueryShot
   086F2  0x001d  OpDrop 2
   086F4  0x001c  OpPop
   086F5  0x0019  OpPushImmediate16 19
   086F7  0x0019  OpPushImmediate16 0
   086F9  0x0019  OpPushImmediate16 2
-  086FB  0x02d8  KERO_NATIVE_QUERY_SHOT
+  086FB  0x02d8  OpQueryShot
   086FC  0x001d  OpDrop 2
   086FE  0x001c  OpPop
   086FF  0x0019  OpPushImmediate16 3
   08701  0x0019  OpPushImmediate16 1
-  08703  0x0107  KERO_NATIVE_WAIT
+  08703  0x0107  OpWait
   08704  0x001c  OpPop
   08705  0x001c  OpPop
   08706  0x0019  OpPushImmediate16 4102
@@ -7104,7 +7104,7 @@ entry_15:
   0872C  0x0019  OpPushImmediate16 11
   0872E  0x0019  OpPushImmediate16 0
   08730  0x0019  OpPushImmediate16 2
-  08732  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  08732  0x0154  OpGetLevelDataValue
   08733  0x001d  OpDrop 2
   08735  0x001c  OpPop
   08736  0x002c  OpPushResult
@@ -7186,34 +7186,34 @@ entry_16:
   0882B  0x0019  OpPushImmediate16 31
   0882D  0x0019  OpPushImmediate16 0
   0882F  0x0019  OpPushImmediate16 2
-  08831  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08831  0x02d8  OpQueryShot
   08832  0x001d  OpDrop 2
   08834  0x001c  OpPop
   08835  0x002c  OpPushResult
   08836  0x001a  OpPushImmediateWord -15729 15989
   08839  0x0019  OpPushImmediate16 2
-  0883B  0x0144  KERO_NATIVE_FLOAT_MUL
+  0883B  0x0144  OpFloatMul
   0883C  0x001d  OpDrop 2
   0883E  0x001c  OpPop
   0883F  0x002c  OpPushResult
   08840  0x0019  OpPushImmediate16 2
-  08842  0x0140  KERO_NATIVE_FLOAT_ADD
+  08842  0x0140  OpFloatAdd
   08843  0x001d  OpDrop 2
   08845  0x001c  OpPop
   08846  0x002c  OpPushResult
   08847  0x0019  OpPushImmediate16 2
-  08849  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08849  0x02d8  OpQueryShot
   0884A  0x001d  OpDrop 2
   0884C  0x001c  OpPop
   0884D  0x0019  OpPushImmediate16 19
   0884F  0x0019  OpPushImmediate16 0
   08851  0x0019  OpPushImmediate16 2
-  08853  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08853  0x02d8  OpQueryShot
   08854  0x001d  OpDrop 2
   08856  0x001c  OpPop
   08857  0x0019  OpPushImmediate16 3
   08859  0x0019  OpPushImmediate16 1
-  0885B  0x0107  KERO_NATIVE_WAIT
+  0885B  0x0107  OpWait
   0885C  0x001c  OpPop
   0885D  0x001c  OpPop
   0885E  0x0019  OpPushImmediate16 4102
@@ -7242,7 +7242,7 @@ entry_16:
   08887  0x0019  OpPushImmediate16 11
   08889  0x0019  OpPushImmediate16 0
   0888B  0x0019  OpPushImmediate16 2
-  0888D  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  0888D  0x0154  OpGetLevelDataValue
   0888E  0x001d  OpDrop 2
   08890  0x001c  OpPop
   08891  0x002c  OpPushResult
@@ -7254,7 +7254,7 @@ entry_16:
   0889A  0x0019  OpPushImmediate16 13
   0889C  0x0032  OpPushLocal -3
   0889E  0x0019  OpPushImmediate16 2
-  088A0  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  088A0  0x0154  OpGetLevelDataValue
   088A1  0x001d  OpDrop 2
   088A3  0x001c  OpPop
   088A4  0x002c  OpPushResult
@@ -7266,7 +7266,7 @@ entry_16:
   088AD  0x0032  OpPushLocal -3
   088AF  0x0030  OpPushImmediate32 -32061 0
   088B2  0x0019  OpPushImmediate16 2
-  088B4  0x02d6  KERO_NATIVE_SET_CPU_AI_SCRIPT
+  088B4  0x02d6  OpSetCpuAiScript
   088B5  0x001d  OpDrop 2
   088B7  0x001c  OpPop
   088B8  0x0032  OpPushLocal -3
@@ -7286,7 +7286,7 @@ L088C2:
   088D2  0x0014  OpJumpRelativeIfZero -> L088F5
   088D4  0x0019  OpPushImmediate16 4108
   088D6  0x0019  OpPushImmediate16 0
-  088D8  0x0101  KERO_NATIVE_RANDOM
+  088D8  0x0101  OpRandom
   088D9  0x001c  OpPop
   088DA  0x002c  OpPushResult
   088DB  0x0019  OpPushImmediate16 10
@@ -7294,7 +7294,7 @@ L088C2:
   088DE  0x0019  OpPushImmediate16 4
   088E0  0x0001  OpAddAlt
   088E1  0x0019  OpPushImmediate16 1
-  088E3  0x0146  KERO_NATIVE_INT_TO_FLOAT
+  088E3  0x0146  OpIntToFloat
   088E4  0x001c  OpPop
   088E5  0x001c  OpPop
   088E6  0x002c  OpPushResult
@@ -7380,34 +7380,34 @@ entry_17:
   089AD  0x0019  OpPushImmediate16 31
   089AF  0x0019  OpPushImmediate16 0
   089B1  0x0019  OpPushImmediate16 2
-  089B3  0x02d8  KERO_NATIVE_QUERY_SHOT
+  089B3  0x02d8  OpQueryShot
   089B4  0x001d  OpDrop 2
   089B6  0x001c  OpPop
   089B7  0x002c  OpPushResult
   089B8  0x001a  OpPushImmediateWord -15728 15733
   089BB  0x0019  OpPushImmediate16 2
-  089BD  0x0144  KERO_NATIVE_FLOAT_MUL
+  089BD  0x0144  OpFloatMul
   089BE  0x001d  OpDrop 2
   089C0  0x001c  OpPop
   089C1  0x002c  OpPushResult
   089C2  0x0019  OpPushImmediate16 2
-  089C4  0x0140  KERO_NATIVE_FLOAT_ADD
+  089C4  0x0140  OpFloatAdd
   089C5  0x001d  OpDrop 2
   089C7  0x001c  OpPop
   089C8  0x002c  OpPushResult
   089C9  0x0019  OpPushImmediate16 2
-  089CB  0x02d8  KERO_NATIVE_QUERY_SHOT
+  089CB  0x02d8  OpQueryShot
   089CC  0x001d  OpDrop 2
   089CE  0x001c  OpPop
   089CF  0x0019  OpPushImmediate16 19
   089D1  0x0019  OpPushImmediate16 0
   089D3  0x0019  OpPushImmediate16 2
-  089D5  0x02d8  KERO_NATIVE_QUERY_SHOT
+  089D5  0x02d8  OpQueryShot
   089D6  0x001d  OpDrop 2
   089D8  0x001c  OpPop
   089D9  0x0019  OpPushImmediate16 3
   089DB  0x0019  OpPushImmediate16 1
-  089DD  0x0107  KERO_NATIVE_WAIT
+  089DD  0x0107  OpWait
   089DE  0x001c  OpPop
   089DF  0x001c  OpPop
   089E0  0x0019  OpPushImmediate16 4102
@@ -7439,7 +7439,7 @@ entry_17:
   08A0D  0x0019  OpPushImmediate16 11
   08A0F  0x0019  OpPushImmediate16 0
   08A11  0x0019  OpPushImmediate16 2
-  08A13  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  08A13  0x0154  OpGetLevelDataValue
   08A14  0x001d  OpDrop 2
   08A16  0x001c  OpPop
   08A17  0x002c  OpPushResult
@@ -7538,7 +7538,7 @@ L08AF5:
   08AFC  0x0019  OpPushImmediate16 30
   08AFE  0x001a  OpPushImmediateWord 26214 16230
   08B01  0x0019  OpPushImmediate16 2
-  08B03  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08B03  0x02d8  OpQueryShot
   08B04  0x001d  OpDrop 2
   08B06  0x001c  OpPop
 L08B07:
@@ -7556,34 +7556,34 @@ entry_18:
   08B17  0x0019  OpPushImmediate16 31
   08B19  0x0019  OpPushImmediate16 0
   08B1B  0x0019  OpPushImmediate16 2
-  08B1D  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08B1D  0x02d8  OpQueryShot
   08B1E  0x001d  OpDrop 2
   08B20  0x001c  OpPop
   08B21  0x002c  OpPushResult
   08B22  0x001a  OpPushImmediateWord -10486 15395
   08B25  0x0019  OpPushImmediate16 2
-  08B27  0x0144  KERO_NATIVE_FLOAT_MUL
+  08B27  0x0144  OpFloatMul
   08B28  0x001d  OpDrop 2
   08B2A  0x001c  OpPop
   08B2B  0x002c  OpPushResult
   08B2C  0x0019  OpPushImmediate16 2
-  08B2E  0x0140  KERO_NATIVE_FLOAT_ADD
+  08B2E  0x0140  OpFloatAdd
   08B2F  0x001d  OpDrop 2
   08B31  0x001c  OpPop
   08B32  0x002c  OpPushResult
   08B33  0x0019  OpPushImmediate16 2
-  08B35  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08B35  0x02d8  OpQueryShot
   08B36  0x001d  OpDrop 2
   08B38  0x001c  OpPop
   08B39  0x0019  OpPushImmediate16 19
   08B3B  0x0019  OpPushImmediate16 0
   08B3D  0x0019  OpPushImmediate16 2
-  08B3F  0x02d8  KERO_NATIVE_QUERY_SHOT
+  08B3F  0x02d8  OpQueryShot
   08B40  0x001d  OpDrop 2
   08B42  0x001c  OpPop
   08B43  0x0019  OpPushImmediate16 3
   08B45  0x0019  OpPushImmediate16 1
-  08B47  0x0107  KERO_NATIVE_WAIT
+  08B47  0x0107  OpWait
   08B48  0x001c  OpPop
   08B49  0x001c  OpPop
   08B4A  0x0019  OpPushImmediate16 4102
@@ -7611,7 +7611,7 @@ entry_18:
   08B6F  0x0019  OpPushImmediate16 11
   08B71  0x0019  OpPushImmediate16 0
   08B73  0x0019  OpPushImmediate16 2
-  08B75  0x0154  KERO_NATIVE_GET_LEVEL_DATA_VALUE
+  08B75  0x0154  OpGetLevelDataValue
   08B76  0x001d  OpDrop 2
   08B78  0x001c  OpPop
   08B79  0x002c  OpPushResult

@@ -23,7 +23,7 @@ Usage as a library:
 Usage from the command line:
     python tools/kerovm_sim.py <path.db> <off30> <off34> [target_opcode_hex]
     python tools/kerovm_sim.py --disasm <path.db> [off30 off34]
-        (disassembles every reachable instruction with KERO_NATIVE_* names;
+        (disassembles every reachable instruction with native handler names;
         the container offsets default to the u32s at +0x30/+0x34)
 
 `off30`/`off34` are the decompressed blob's own byte offset/length for
@@ -218,17 +218,18 @@ def load_container(path, off30=None, off34=None):
     return table, codes
 
 
-def load_high_op_names(header='include/game/KeroCodes.h'):
-    """Map opcode value -> enum name from the generated KeroCode.h."""
-    names = {}
-    for m in re.finditer(r'(KERO_NATIVE_\w+) = 0x100 \+ (\d+)', open(header, encoding='utf-8').read()):
-        names[0x100 + int(m.group(2))] = m.group(1)
-    return names
+def load_high_op_names(table_src='src/game/KeroNativeTable.c'):
+    """Map opcode value -> native handler name from the g_keroNatives table."""
+    src = open(table_src, encoding='latin-1').read()
+    body = src[src.index('g_keroNatives[KERO_NATIVE_COUNT] = {'):]
+    body = body[:body.index('};')]
+    return {int(m.group(2), 16): m.group(1)
+            for m in re.finditer(r'(\w+),\s*/\*\s*0x([0-9A-Fa-f]+)\s*\*/', body)}
 
 
 def disassemble(path, off30=None, off34=None, out=sys.stdout):
     """Print every instruction reachable from the file's entry points, in
-    address order, with low ops and KERO_NATIVE_* names, operands, jump and
+    address order, with low ops and native handler names, operands, jump and
     call targets."""
     table, codes = load_container(path, off30, off34)
     high = load_high_op_names()
