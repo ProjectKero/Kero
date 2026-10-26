@@ -515,7 +515,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 98.92% (fuzzy) 149 (objcmp) 149 (rawdiff) equivalent
+ * @note Match: 98.92% (fuzzy) 91 (objcmp) 91 (rawdiff) equivalent
  *
  * How fast a conveyor belt carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -555,10 +555,8 @@ s32 GetConveyorBeltVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 qu
     Vec *p0;
     Vec *p1;
     Vec *p2;
-    Vec *p3;
     s16 *uv3;
     s16 *uv2;
-    s16 *uv1;
     Vec tmp;
     Vec uTan0;
     Vec vTan0;
@@ -578,6 +576,8 @@ s32 GetConveyorBeltVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 qu
     f32 z0;
     f32 det;
     s16 *uv0;
+    s16 *uv1;
+    Vec *p3;
     f32 inv;
     f32 w0;
     f32 w1;
