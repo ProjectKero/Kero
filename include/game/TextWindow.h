@@ -37,23 +37,12 @@ typedef struct TextWindowState {
     DrawGlyphParams line2Params;   /* 0x328 */
 } TextWindowState; /* size 0x334 */
 
-/* The subtitle scripts CreateTextWindow plays: per script set, one script
- * per subtitled language (Spanish, French, German, Italian: language ids
- * 2-5), plus a default set. The scripts themselves are in
- * game/TextWindow.c. */
-typedef struct SubtitleScriptSet {
-    void *langScripts[4];
-    u8 pad10[4];
-} SubtitleScriptSet;
-
-typedef struct SubtitleScriptTable {
-    u8 pad00[4];
-    SubtitleScriptSet sets[21];
-    void *defaultLangScripts[4];
-    u8 pad11C[200];
-} SubtitleScriptTable;
-
-extern SubtitleScriptTable g_subtitleScripts;
+/* The subtitle scripts CreateTextWindow plays, by script set and language:
+ * g_subtitleScripts[set][language - 1] for languages 1-5 (English, Spanish,
+ * French, German, Italian). English is not subtitled, so its slot is NULL.
+ * The set is the movie's index in g_moviePaths; movies 0-21 have scripts,
+ * 22-31 none. The scripts themselves are in game/TextWindow.c. */
+extern void *g_subtitleScripts[32][5];
 void InitTextStringData(void);
 void DrawTextWindow(TextWindowState *window);
 void UpdateTextWindowScript(TextWindowState *window, Movie *movie);

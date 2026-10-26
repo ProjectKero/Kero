@@ -25,7 +25,7 @@
  * @note Match: 100%
  *
  * Allocates a zeroed subtitle window with the given line positions and
- * widths, playing subtitle script `msgSet` in `language` (NULL if the
+ * widths, playing the subtitles of movie `msgSet` in `language` (NULL if the
  * allocation fails).
  */
 TextWindowState *CreateTextWindow(s32 msgSet, s32 language, s32 line1Y, s32 line1Width, s32 line2Y, s32 line2Width) {
@@ -37,7 +37,7 @@ TextWindowState *CreateTextWindow(s32 msgSet, s32 language, s32 line1Y, s32 line
         window->line1Width = line1Width;
         window->line2Y = line2Y;
         window->line2Width = line2Width;
-        window->script = g_subtitleScripts.sets[msgSet].langScripts[language - 2];
+        window->script = g_subtitleScripts[msgSet][language - 1];
     }
     return window;
 }
@@ -2097,7 +2097,7 @@ struct {
     u8 b18[8];
     char* text19;
     char* text20;
-} g_subtitleScriptDefaultEs = {
+} g_subtitleScript21Es = {
     {0x00,0x46,0x00,0x86},
     "Jo, t\355o. \241Soy un PERDEDOR!",
     {0x00,0x00,0x00,0x00,0x00,0x99,0x00,0xBA},
@@ -3859,7 +3859,7 @@ struct {
     u8 b17[8];
     char* text18;
     char* text19;
-} g_subtitleScriptDefaultFr = {
+} g_subtitleScript21Fr = {
     {0x00,0x46,0x00,0x86},
     {
         { "Qu'est-ce que je suis nul !", {0x00,0x00,0x00,0x00,0x00,0x99,0x00,0xBA} },
@@ -5681,7 +5681,7 @@ struct {
     u8 b18[8];
     char* text19;
     char* text20;
-} g_subtitleScriptDefaultDe = {
+} g_subtitleScript21De = {
     {0x00,0x46,0x00,0x86},
     "Oh Mann, ich bin ein Looser!",
     {0x00,0x00,0x00,0x00,0x00,0x99,0x00,0xBA},
@@ -7611,7 +7611,7 @@ struct {
     u8 b17[8];
     char* text18;
     char* text19;
-} g_subtitleScriptDefaultIt = {
+} g_subtitleScript21It = {
     {0x00,0x46,0x00,0x86},
     "Oh, sono un vero disastro!",
     {0x00,0x00,0x00,0x00,0x00,0x99,0x00,0xBA},
@@ -7633,33 +7633,29 @@ struct {
     ""
 };
 
-SubtitleScriptTable g_subtitleScripts = {
-    {0x00,0x00,0x00,0x00},
-    {
-        { { &g_subtitleScript00Es, &g_subtitleScript00Fr, &g_subtitleScript00De, &g_subtitleScript00It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript01Es, &g_subtitleScript01Fr, &g_subtitleScript01De, &g_subtitleScript01It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript02Es, &g_subtitleScript02Fr, &g_subtitleScript02De, &g_subtitleScript02It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript03Es, &g_subtitleScript03Fr, &g_subtitleScript03De, &g_subtitleScript03It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript04Es, &g_subtitleScript04Fr, &g_subtitleScript04De, &g_subtitleScript04It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript05Es, &g_subtitleScript05Fr, &g_subtitleScript05De, &g_subtitleScript05It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript06Es, &g_subtitleScript06Fr, &g_subtitleScript06De, &g_subtitleScript06It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript07Es, &g_subtitleScript07Fr, &g_subtitleScript07De, &g_subtitleScript07It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript08Es, &g_subtitleScript08Fr, &g_subtitleScript08De, &g_subtitleScript08It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript09Es, &g_subtitleScript09Fr, &g_subtitleScript09De, &g_subtitleScript09It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript10Es, &g_subtitleScript10Fr, &g_subtitleScript10De, &g_subtitleScript10It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript11Es, &g_subtitleScript11Fr, &g_subtitleScript11De, &g_subtitleScript11It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript12Es, &g_subtitleScript12Fr, &g_subtitleScript12De, &g_subtitleScript12It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript13Es, &g_subtitleScript13Fr, &g_subtitleScript13De, &g_subtitleScript13It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript14Es, &g_subtitleScript14Fr, &g_subtitleScript14De, &g_subtitleScript14It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript15Es, &g_subtitleScript15Fr, &g_subtitleScript15De, &g_subtitleScript15It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript16Es, &g_subtitleScript16Fr, &g_subtitleScript16De, &g_subtitleScript16It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript17Es, &g_subtitleScript17Fr, &g_subtitleScript17De, &g_subtitleScript17It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript18Es, &g_subtitleScript18Fr, &g_subtitleScript18De, &g_subtitleScript18It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript19Es, &g_subtitleScript19Fr, &g_subtitleScript19De, &g_subtitleScript19It }, {0x00,0x00,0x00,0x00} },
-        { { &g_subtitleScript20Es, &g_subtitleScript20Fr, &g_subtitleScript20De, &g_subtitleScript20It }, {0x00,0x00,0x00,0x00} },
-    },
-    { &g_subtitleScriptDefaultEs, &g_subtitleScriptDefaultFr, &g_subtitleScriptDefaultDe, &g_subtitleScriptDefaultIt },
-    {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00},
+void *g_subtitleScripts[32][5] = {
+    { NULL, &g_subtitleScript00Es, &g_subtitleScript00Fr, &g_subtitleScript00De, &g_subtitleScript00It },
+    { NULL, &g_subtitleScript01Es, &g_subtitleScript01Fr, &g_subtitleScript01De, &g_subtitleScript01It },
+    { NULL, &g_subtitleScript02Es, &g_subtitleScript02Fr, &g_subtitleScript02De, &g_subtitleScript02It },
+    { NULL, &g_subtitleScript03Es, &g_subtitleScript03Fr, &g_subtitleScript03De, &g_subtitleScript03It },
+    { NULL, &g_subtitleScript04Es, &g_subtitleScript04Fr, &g_subtitleScript04De, &g_subtitleScript04It },
+    { NULL, &g_subtitleScript05Es, &g_subtitleScript05Fr, &g_subtitleScript05De, &g_subtitleScript05It },
+    { NULL, &g_subtitleScript06Es, &g_subtitleScript06Fr, &g_subtitleScript06De, &g_subtitleScript06It },
+    { NULL, &g_subtitleScript07Es, &g_subtitleScript07Fr, &g_subtitleScript07De, &g_subtitleScript07It },
+    { NULL, &g_subtitleScript08Es, &g_subtitleScript08Fr, &g_subtitleScript08De, &g_subtitleScript08It },
+    { NULL, &g_subtitleScript09Es, &g_subtitleScript09Fr, &g_subtitleScript09De, &g_subtitleScript09It },
+    { NULL, &g_subtitleScript10Es, &g_subtitleScript10Fr, &g_subtitleScript10De, &g_subtitleScript10It },
+    { NULL, &g_subtitleScript11Es, &g_subtitleScript11Fr, &g_subtitleScript11De, &g_subtitleScript11It },
+    { NULL, &g_subtitleScript12Es, &g_subtitleScript12Fr, &g_subtitleScript12De, &g_subtitleScript12It },
+    { NULL, &g_subtitleScript13Es, &g_subtitleScript13Fr, &g_subtitleScript13De, &g_subtitleScript13It },
+    { NULL, &g_subtitleScript14Es, &g_subtitleScript14Fr, &g_subtitleScript14De, &g_subtitleScript14It },
+    { NULL, &g_subtitleScript15Es, &g_subtitleScript15Fr, &g_subtitleScript15De, &g_subtitleScript15It },
+    { NULL, &g_subtitleScript16Es, &g_subtitleScript16Fr, &g_subtitleScript16De, &g_subtitleScript16It },
+    { NULL, &g_subtitleScript17Es, &g_subtitleScript17Fr, &g_subtitleScript17De, &g_subtitleScript17It },
+    { NULL, &g_subtitleScript18Es, &g_subtitleScript18Fr, &g_subtitleScript18De, &g_subtitleScript18It },
+    { NULL, &g_subtitleScript19Es, &g_subtitleScript19Fr, &g_subtitleScript19De, &g_subtitleScript19It },
+    { NULL, &g_subtitleScript20Es, &g_subtitleScript20Fr, &g_subtitleScript20De, &g_subtitleScript20It },
+    { NULL, &g_subtitleScript21Es, &g_subtitleScript21Fr, &g_subtitleScript21De, &g_subtitleScript21It },
 };
 
 
