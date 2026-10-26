@@ -51,6 +51,7 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "game/ActorTreeOps.h"
 #include "game/OctreeCollision.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/SfxIds.h"
 
 Actor *g_actorCode07Sfx;
 TinyTeeBody *g_actorCode07ActiveBody;
@@ -247,7 +248,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
             nextBody->armed = 1;
             StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 2);
             if (g_actorCode07Sfx == NULL) {
-                g_actorCode07Sfx = SpawnSfxEmitterActor(0x124, player, 20.0f);
+                g_actorCode07Sfx = SpawnSfxEmitterActor(SFX_UNK_124, player, 20.0f);
             }
         } else if (childExtra[0x24] != 3) {
             PullPlayerOntoTee(player, dt, actor, actor);
@@ -340,7 +341,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
                         body->state = 1;
                         playerExtra->pose = 7;
                         body->used = 1;
-                        PlaySfxAtPositionB(0x123, &actor->pos, 20.0f);
+                        PlaySfxAtPositionB(SFX_UNK_123, &actor->pos, 20.0f);
                         g_actorCode07ActiveBody = body;
                         body->unk1C = 0.0f;
                         StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 1);
@@ -436,7 +437,6 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
     register f32 degToRad = 0.017453292f;
     register void *sub;
 
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         lfs        ps_5, 0x40(ctx)
@@ -469,7 +469,18 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
         stfs       value, 0x50(sub)
         stfs       ps_0, 0x54(sub)
     }
-#endif // clang-format on
+#else // clang-format on
+    Actor *actor = ctx;
+    TinyTeeExtraData *tee = actor->extraData;
+    f32 dz = targetZ - actor->pos.z;
+    f32 dx = targetX - actor->pos.x;
+    f32 invLength = 1.0f / __builtin_sqrtf(dx * dx + dz * dz);
+
+    tee->body.dirX = dx * invLength;
+    tee->body.dirZ = dz * invLength;
+    tee->body.launchSpeed = value;
+    tee->body.launchAngle = degToRad * -angleDeg;
+#endif
 }
 
 /**

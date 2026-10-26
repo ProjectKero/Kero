@@ -29,6 +29,7 @@
 #include "game/MotionSweep.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 /* The launcher gadget's grab radius, scaled by its actor at init. */
 f32 g_chompGrabRadius = 2.0f;
@@ -191,7 +192,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                                                 0);
                     }
                     SetAnimationFramesRepeats(extra->child, 1);
-                    PlaySfxAtPositionB(0xF5, &actor->pos, 100.0f);
+                    PlaySfxAtPositionB(SFX_UNK_F5, &actor->pos, 100.0f);
                     extra->timer = 0.0f;
                     extra->state = 1;
                     return;
@@ -214,7 +215,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 SetAnimationFramesRepeats(extra->child, 1);
                 StartStepTracker(&g_timedEventPhaseLog, 0);
                 extra->flags |= 2;
-                extra->sfx = SpawnSfxEmitterActor(0xF6, actor, 20.0f);
+                extra->sfx = SpawnSfxEmitterActor(SFX_UNK_F6, actor, 20.0f);
                 return;
             }
             break;
@@ -271,7 +272,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 ResetWalkerForLaunch(extra->carried, 0, speed, -0.7853982f);
                 extra->carried = NULL;
                 extra->flags &= ~1;
-                PlaySfxAtPositionB(0xF7, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_CHOMP_THROW, &actor->pos, 100.0f);
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 2);
                     return;

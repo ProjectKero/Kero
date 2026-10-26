@@ -55,6 +55,7 @@
 #include "game/ScaleFloatUvRect.h"
 #include "game/VertexFormats.h"
 #include "game/AlphaBlend.h"
+#include "game/SfxIds.h"
 
 
 FrontEndState *g_frontEndState;
@@ -805,7 +806,7 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
  * keeping the sine's argument bounded on a long idle title screen without
  * a visible jump (24*pi is 24 whole periods of `sin(2x)`).
  *
- * START (pressed this frame) plays the "confirm" sound (0x179), clears
+ * START (pressed this frame) plays SFX_MENU_DECIDE, clears
  * `initialized` (so the pulse restarts from its dimmest point the next time
  * this phase is entered) and returns phase 3 (UpdateMainMenuState).
  * `promptScale` is left as it is, so the main menu's first frame freezes
@@ -828,7 +829,7 @@ s32 UpdateTitleScreenState(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds
     }
 
     if (pad->trg & PAD_BUTTON_START) {
-        PlayUISound(0x179);
+        PlayUISound(SFX_MENU_DECIDE);
         item->initialized = 0;
         return FRONT_END_PHASE_MAIN_MENU;
     }
@@ -897,13 +898,13 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
     if (pad->trg & PAD_BUTTON_B) {
         /* back to the title screen, whatever the cursor (see
          * UpdateTitleScreenState). */
-        PlayUISound(0x17B);
+        PlayUISound(SFX_MENU_CANCEL);
         return FRONT_END_PHASE_TITLE_SCREEN;
     }
 
     if (pad->trg & PAD_BUTTON_A) {
         /* confirm the highlighted item. */
-        PlayUISound(0x179);
+        PlayUISound(SFX_MENU_DECIDE);
         return (menuState->cursor < 2) ? FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD : (s32) FRONT_END_PHASE_OPTIONS_MENU;
     }
 
@@ -918,7 +919,7 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
         cursorDelta += menuState->cursor;
         if (cursorDelta >= 0 && cursorDelta < 3) {
             menuState->cursor = cursorDelta;
-            PlayUISound(0x177);
+            PlayUISound(SFX_MENU_CURSOR);
         }
     }
 
@@ -1108,7 +1109,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
         SetSoundMode((g_gameSettings.optionFlags & 1) ^ 1);
         SetBgmVolume(g_gameSettings.bgmVolume);
         SetSeVolume(g_gameSettings.seVolume);
-        PlayUISound(0x17B);
+        PlayUISound(SFX_MENU_CANCEL);
         if (g_prevGameStateIndex == GAME_STATE_HOLE_PREVIEW) {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
@@ -1132,7 +1133,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
         g_gameSettings.bgmVolume = menuState->bgmVolume;
         g_gameSettings.seVolume = menuState->seVolume;
         g_gameSettings.controllerLayout = menuState->controllerLayout;
-        PlayUISound(0x179);
+        PlayUISound(SFX_MENU_DECIDE);
         return FRONT_END_PHASE_MAIN_MENU;
     }
 
@@ -1149,7 +1150,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
             menuState->blinkPhase = 1;
             menuState->blinkTimer = 0x14;
             menuState->cursor = rowDelta;
-            PlayUISound(0x177);
+            PlayUISound(SFX_MENU_CURSOR);
         }
     } else {
         if (pad->trg & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)) {
@@ -1167,12 +1168,12 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
                     if (menuState->stereoMono == 0) {
                         menuState->stereoMono = 1;
                         SetSoundMode(0);
-                        playSound = 0x184;
+                        playSound = SFX_UNK_184;
                     }
                 } else if (menuState->stereoMono == 1) {
                     menuState->stereoMono = 0;
                     SetSoundMode(1);
-                    playSound = 0x184;
+                    playSound = SFX_UNK_184;
                 }
                 break;
             case 1:
@@ -1180,12 +1181,12 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
                     if (menuState->bgmVolume != 0) {
                         menuState->bgmVolume -= 1;
                         SetBgmVolume(menuState->bgmVolume);
-                        playSound = 0x184;
+                        playSound = SFX_UNK_184;
                     }
                 } else if (menuState->bgmVolume < 3) {
                     menuState->bgmVolume += 1;
                     SetBgmVolume(menuState->bgmVolume);
-                    playSound = 0x184;
+                    playSound = SFX_UNK_184;
                 }
                 break;
             case 2:
@@ -1193,33 +1194,33 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
                     if (menuState->seVolume != 0) {
                         menuState->seVolume -= 1;
                         SetSeVolume(menuState->seVolume);
-                        playSound = 0x184;
+                        playSound = SFX_UNK_184;
                     }
                 } else if (menuState->seVolume < 3) {
                     menuState->seVolume += 1;
                     SetSeVolume(menuState->seVolume);
-                    playSound = 0x184;
+                    playSound = SFX_UNK_184;
                 }
                 break;
             case 3:
                 if (rowDelta < 0) {
                     if (menuState->rumble != 1) {
-                        playSound = 0x184;
+                        playSound = SFX_UNK_184;
                         menuState->rumble = 1;
                     }
                 } else if (menuState->rumble == 1) {
-                    playSound = 0x184;
+                    playSound = SFX_UNK_184;
                     menuState->rumble = 0;
                 }
                 break;
             case 4:
                 if (rowDelta < 0) {
                     if (menuState->controllerLayout != 0) {
-                        playSound = 0x184;
+                        playSound = SFX_UNK_184;
                         menuState->controllerLayout -= 1;
                     }
                 } else if (menuState->controllerLayout < 2) {
-                    playSound = 0x184;
+                    playSound = SFX_UNK_184;
                     menuState->controllerLayout += 1;
                 }
                 break;

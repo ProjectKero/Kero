@@ -49,6 +49,7 @@
 #include "game/BindLevelTexture.h"
 #include "game/VertexFormats.h"
 #include "game/AlphaBlend.h"
+#include "game/SfxIds.h"
 
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
 #define LEVEL_TEX(k) (&level->textures[k])
@@ -1234,7 +1235,7 @@ void FreeLevelTextureSets(LevelData *level) {
  *
  * Starts charging: the power bounces up from 0 at a fill rate that falls as
  * the sweep's speed passes its maxSpeed (the ratio is kept), with the HUD
- * fully in. Plays UI sound 0x178.
+ * fully in. Plays SFX_MENU_SELECT.
  */
 void StartShotMeterCharge(ShotMeter *meter, MotionSweep *sweep) {
     meter->maxSpeed = sweep->maxSpeed;
@@ -1248,7 +1249,7 @@ void StartShotMeterCharge(ShotMeter *meter, MotionSweep *sweep) {
     meter->rising = 1;
     meter->hudSlide = 1.0f;
     meter->mode = SHOT_METER_CHARGING;
-    PlayUISound(0x178);
+    PlayUISound(SFX_MENU_SELECT);
 }
 
 /**

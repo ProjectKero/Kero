@@ -123,6 +123,7 @@
 #include "game/SetTaskManagerSlot.h"
 #include "game/ActorEvent.h"
 #include "game/VertexFormats.h"
+#include "game/SfxIds.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -154,8 +155,22 @@ LevelPhaseHandler g_championStateHandlers[12] = {
 };
 
 u16 g_frogKindSfxIds[16] = {
-    0x0140, 0x0140, 0x0140, 0x0141, 0x0140, 0x0142, 0x0140, 0x0143,
-    0x0140, 0x0140, 0x0141, 0x0140, 0x0140, 0x0140, 0x0140, 0x0000,
+    SFX_FROG_RELEASE,           /* Skitter */
+    SFX_FROG_RELEASE,           /* Sebastian */
+    SFX_FROG_RELEASE,           /* Slugger */
+    SFX_UNK_141,                /* Pouncer */
+    SFX_FROG_RELEASE,           /* Dipsy */
+    SFX_FROG_RELEASE_LIL_LUNK,  /* Li'l Lunk */
+    SFX_FROG_RELEASE,           /* Binky */
+    SFX_FROG_RELEASE_WADSWORTH, /* Wadsworth */
+    SFX_FROG_RELEASE,           /* Shakey */
+    SFX_FROG_RELEASE,           /* Atom */
+    SFX_UNK_141,                /* Flippy */
+    SFX_FROG_RELEASE,           /* Fly Guy */
+    SFX_FROG_RELEASE,           /* Scrappy */
+    SFX_FROG_RELEASE,           /* King Croaky */
+    SFX_FROG_RELEASE,           /* Pig Sty */
+    0,
 };
 
 TexturedRect g_itemListPopupRects[6] = {
@@ -1245,14 +1260,14 @@ static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
  * aiming confirms after 3 seconds, one that is re-simulates the landing
  * when asked to.
  *
- * With a pad, START (outside exit reason 7) plays sound 0x180 and opens
+ * With a pad, START (outside exit reason 7) plays SFX_PAUSE and opens
  * the pause dialog (state 5). Otherwise, with control scheme 2 remapping
  * the triggers: B slides the HUD out and returns to state 0 from the aim
  * view, or goes back to the aim view from the others; Y switches to the
- * overhead view of the landing (view 1, sound 0x185), or from it back to
+ * overhead view of the landing (view 1, SFX_OVERHEAD_VIEW), or from it back to
  * the aim view; A confirms the aim (state 2) from the aim view, or goes
  * back to it; X opens the throw result screen (returning 7), or plays
- * sound 0x17C once the player has thrown more than five times.
+ * SFX_UNK_17C once the player has thrown more than five times.
  *
  * Tilting the stick (the main stick for control scheme 1, the C-stick
  * otherwise) in the aim view switches to the arc-chase view (view 2): there
@@ -1319,7 +1334,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     marker = scene->activeView;
 
     if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & 0x1000)) {
-        PlayUISound(0x180);
+        PlayUISound(SFX_PAUSE);
         return 5;
     }
 
@@ -1340,7 +1355,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 }
                 marker = ActivateSceneView(scene, 1);
                 StartSceneViewOverhead(marker, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
-                PlayUISound(0x185);
+                PlayUISound(SFX_OVERHEAD_VIEW);
                 level->flags &= 0x7FFFFFFF;
             } else {
                 goto reset_marker;
@@ -1359,7 +1374,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             }
         } else if (mask & 0x400) {
             if (level->playerStates[level->activePlayer].thrownCount > 5) {
-                PlayUISound(0x17C);
+                PlayUISound(SFX_UNK_17C);
             } else {
                 StartThrowResultScreen(&level->throwResult);
                 return 7;
@@ -1575,14 +1590,14 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             SetCharacterReaction(rec, 5);
             kind = 6;
             StartWalkerSweep(frog, &level->sweep, &level->shot);
-            soundEvent = 0x12E;
+            soundEvent = SFX_THROW;
         } else if (level->shot.power < 0.25f) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
             level->flags |= 0x80;
             SetCharacterReaction(rec, 4);
             kind = 4;
             StartRandomLob(frog, &level->sweep);
-            soundEvent = 0x12F;
+            soundEvent = SFX_THROW_WEAK;
         } else {
             f32 threshold = 0.98f;
             if (level->activeItem == 8) {
@@ -1599,11 +1614,11 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 level->flags |= 0x100;
                 SetCharacterReaction(rec, 3);
                 kind = 0;
-                soundEvent = 0x130;
+                soundEvent = SFX_THROW_PERFECT;
             } else {
                 SetCharacterReaction(rec, 2);
                 kind = 2;
-                soundEvent = 0x12E;
+                soundEvent = SFX_THROW;
             }
             StartWalkerSweepUnscaled(frog, &level->sweep, &level->shot);
         }
@@ -1624,7 +1639,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if (level->field778 != 3) {
             level->field778 = 3U;
             level->field8608 = 0.0f;
-            PlayUISound(0x13C);
+            PlayUISound(SFX_UNK_13C);
             StartCourseEvent(9, 0);
         }
         if ((((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
@@ -1678,7 +1693,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         SetTargetIdAndFlag(childB, 1);
                         if (level->flags & 1) {
                             SetMovementPose(frog, 3);
-                            PlaySfxAtPositionB(0x144U, &childB->pos, 100.0f);
+                            PlaySfxAtPositionB(SFX_UNK_144, &childB->pos, 100.0f);
                             if (rec->padSlotIndex >= 0) {
                                 InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                             }
@@ -1709,7 +1724,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             if (level->field778 != 3) {
                                 level->field778 = 3U;
                                 AddPlayerSlotCounterDelta(1, 1);
-                                PlayUISound(0x13C);
+                                PlayUISound(SFX_UNK_13C);
                             }
                         } else {
                             if (!(flags3 & 0x200)) {
@@ -2071,7 +2086,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         if (buttons & 8) {
             if (!(levelData->aimKeysHeld & 1)) {
                 levelData->aimKeysHeld |= 1;
-                PlayUISound(0x12B);
+                PlayUISound(SFX_UNK_12B);
             }
         } else {
             levelData->aimKeysHeld &= ~1;
@@ -2079,7 +2094,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         if (buttons & 4) {
             if (!(levelData->aimKeysHeld & 2)) {
                 levelData->aimKeysHeld |= 2;
-                PlayUISound(0x12B);
+                PlayUISound(SFX_UNK_12B);
             }
         } else {
             levelData->aimKeysHeld &= ~2;
@@ -2125,7 +2140,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         if (buttons & 1) {
             if (!(levelData->aimKeysHeld & 4)) {
                 levelData->aimKeysHeld |= 4;
-                PlayUISound(0x12C);
+                PlayUISound(SFX_UNK_12C);
             }
         } else {
             levelData->aimKeysHeld &= ~4;
@@ -2133,7 +2148,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         if (buttons & 2) {
             if (!(levelData->aimKeysHeld & 8)) {
                 levelData->aimKeysHeld |= 8;
-                PlayUISound(0x12C);
+                PlayUISound(SFX_UNK_12C);
             }
         } else {
             levelData->aimKeysHeld &= ~8;
@@ -2809,7 +2824,7 @@ s32 UpdateChampionCompletionPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
     } else if (levelData->phaseStep == 1) {
         levelData->phaseTime += dt;
         if (levelData->phaseTime >= 0.5f) {
-            PlayUISound(0x174);
+            PlayUISound(SFX_UNK_174);
             levelData->phaseStep += 1;
         }
     }

@@ -22,6 +22,7 @@
 #include "game/KeroVM.h"
 #include "dolphin/mtx.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 /**
  * @note Address: 0x80074958
@@ -251,7 +252,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                 extra->zoneIndex = found;
                 extra->timer = 0.0f;
                 extra->state = 1;
-                PlaySfxAtPositionB(0xEF, &actor->pos, 50.0f);
+                PlaySfxAtPositionB(SFX_TARGET_CATCH, &actor->pos, 50.0f);
                 return 1;
             }
         }

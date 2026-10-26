@@ -35,6 +35,7 @@
 #include "game/ActorEvent.h"
 #include "game/DistSqXZ.h"
 #include "game/macros.h"
+#include "game/SfxIds.h"
 
 u16 g_actorCode0DAttachPoints[3] = {0, 1, 2};
 
@@ -345,7 +346,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
         AddVec(&ctx->splineA.points[1], &ctx->splineA.points[1], &ctx->home);
         carrier = ctx->carrier;
         StartActorEvent(carrier, 1);
-        PlaySfxAtPositionB(0x11E, &ctx->carrier->pos, 50.0f);
+        PlaySfxAtPositionB(SFX_DINO_BIRD_CATCH, &ctx->carrier->pos, 50.0f);
         pick = MTRandomSmall() % 5;
         pick = ABS(pick);
         if (pick < 2) {
@@ -361,7 +362,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
     ctx->soundTimer = soundTimer;
     if (soundTimer) {
         if (ctx->soundTimer >= 10.0f) {
-            PlaySfxAtPositionB(0x11F, &ctx->carrier->pos, 40.0f);
+            PlaySfxAtPositionB(SFX_DINO_BIRD_CALL, &ctx->carrier->pos, 40.0f);
             ctx->soundTimer = 0.0f;
         }
     }
@@ -410,7 +411,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     if (!(ctx->flags & 2) && owner->timer > 0x834) {
         ctx->flags |= 2;
         SwitchAnimChannel(ctx->rider, 0x10);
-        ctx->voice = PlaySfx(0x11D);
+        ctx->voice = PlaySfx(SFX_UNK_11D);
         carrier = ctx->carrier;
         StartActorEvent(carrier, 2);
     }
@@ -575,7 +576,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
         if (ctx->voice != SND_ID_ERROR) {
             KeyOffSfxVoice(ctx->voice);
         }
-        PlaySfxAtPositionB(0x154, &ctx->rider->pos, 50.0f);
+        PlaySfxAtPositionB(SFX_UNK_154, &ctx->rider->pos, 50.0f);
         StartActorEvent(ctx->carrier, 9);
     }
     if (ctx->flags & 2) {

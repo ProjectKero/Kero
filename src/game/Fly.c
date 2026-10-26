@@ -30,6 +30,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "game/ActorEvent.h"
 #include "game/VertexFormats.h"
+#include "game/SfxIds.h"
 
 /* Per-level counts of randomly picked kind 1 and kind 2 flies (InitFly);
  * the kind 2 count is never incremented. */
@@ -211,7 +212,7 @@ s32 GetFlyKind(Actor *actor) {
  * @note Match: 100%
  *
  * The frog has reached the fly and eats it (UpdateJumpToFlyMovementState,
- * after sound 0x159; that caller also counts flies eaten toward Bottle Cap
+ * after SFX_EAT_FLY; that caller also counts flies eaten toward Bottle Cap
  * #19, "Fly"): stops the fly's buzz, hides it, runs its event 2, and restarts
  * its clock in state 2 so TickFly fades it out.
  */
@@ -265,11 +266,11 @@ void TickFly(Scene *scene, Actor *actor) {
             Vec dir;
 
             if (extra->kind == 0) {
-                extra->emitter = SpawnSfxEmitterActor(0x165, actor, 20.0f);
+                extra->emitter = SpawnSfxEmitterActor(SFX_FLY_0, actor, 20.0f);
             } else if (extra->kind == 1) {
-                extra->emitter = SpawnSfxEmitterActor(0x166, actor, 20.0f);
+                extra->emitter = SpawnSfxEmitterActor(SFX_FLY_1, actor, 20.0f);
             } else if (extra->kind == 2) {
-                extra->emitter = SpawnSfxEmitterActor(0x167, actor, 20.0f);
+                extra->emitter = SpawnSfxEmitterActor(SFX_FLY_2, actor, 20.0f);
             }
             SubVecXZ(&dir, &actor->pos, &frog->pos);
             NormalizeVec3(&dir);

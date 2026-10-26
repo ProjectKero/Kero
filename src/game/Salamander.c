@@ -32,6 +32,7 @@
 #include "game/MotionSweep.h"
 #include "game/fabsf.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 /* The attach points a held rider is carried between. */
 u16 kRiderAttachPoints[2] = {0, 1};
@@ -152,7 +153,7 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
         }
         StartActorEvent(state->owner, 3);
         StartActorEvent(state->owner, 0xB);
-        PlaySfxAtPositionB(0x120, &state->owner->pos, 40.0f);
+        PlaySfxAtPositionB(SFX_SALAMANDER_PICK_UP, &state->owner->pos, 40.0f);
     }
 }
 
@@ -195,7 +196,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
         ownerExtra->flags &= 0xBFFFFFFF;
         state->timer = 0.0f;
         state->state = 4;
-        state->sfxEmitter = SpawnSfxEmitterActor(0x121, state->owner, 20.0f);
+        state->sfxEmitter = SpawnSfxEmitterActor(SFX_SALAMANDER_CARRY, state->owner, 20.0f);
         return 1;
     }
     return 0;
@@ -243,7 +244,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     owner = state->owner;
     StartActorEvent(owner, 0xB);
     state->flags |= 4;
-    PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
+    PlaySfxAtPositionB(SFX_UNK_128, &state->owner->pos, 40.0f);
   }
   if ((ownerExtra->animTime >= 0x2FC) && (state->flags & 2))
   {
@@ -271,7 +272,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     ownerExtra->flags |= 0x40000000;
     owner = state->owner;
     StartActorEvent(owner, 9);
-    PlaySfxAtPositionB(0x122, &state->owner->pos, 30.0f);
+    PlaySfxAtPositionB(SFX_SALAMANDER_THROW, &state->owner->pos, 30.0f);
   }
   return 0;
 }
@@ -438,7 +439,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                     StartSalamanderCarry(state);
                 }
                 StartActorEvent(GetSalamanderBody(state), 1);
-                PlaySfxAtPositionB(0x128, &GetSalamanderBody(state)->pos, 40.0f);
+                PlaySfxAtPositionB(SFX_UNK_128, &GetSalamanderBody(state)->pos, 40.0f);
             }
         }
         break;

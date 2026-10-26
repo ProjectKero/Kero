@@ -17,6 +17,7 @@
 #include "game/TextLinePair.h"
 #include "game/Font.h"
 #include "musyx/musyx.h"
+#include "game/SfxIds.h"
 
 PlayerKindPreset g_playerKindPresets[15] = {
     {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 3, 0, 0},
@@ -210,13 +211,13 @@ s16 g_characterAimReactions[20][8] = {
 };
 
 s16 g_landingSurfaceSfxIds[3][5] = {
-    {0x0116, 0x00F2, 0x0101, 0x00E1, 0x00CA},
-    {0x0117, 0x00F2, 0x0101, 0x00E1, 0x00CA},
-    {0x0118, 0x00F3, 0x0103, 0x017C, 0x017C},
+    {SFX_RIBBETOPIA_LAND, SFX_LAVATRON_LAND, SFX_TECHTRON_LAND, SFX_FROSTICLE_LAND, SFX_HYPNOTRON_LAND},
+    {SFX_UNK_117, SFX_LAVATRON_LAND, SFX_TECHTRON_LAND, SFX_FROSTICLE_LAND, SFX_HYPNOTRON_LAND},
+    {SFX_SHOT_LOST, SFX_UNK_F3, SFX_UNK_103, SFX_UNK_17C, SFX_UNK_17C},
 };
 
 s16 g_frogInSfxIds[5] = {
-    0x0119, 0x0100, 0x0108, 0x00E3, 0x00DB,
+    SFX_RIBBETOPIA_FROG_IN, SFX_LAVATRON_FROG_IN, SFX_TECHTRON_FROG_IN, SFX_FROSTICLE_FROG_IN, SFX_HYPNOTRON_FROG_IN,
 };
 
 u8 g_holeModePairs[6][2] = {

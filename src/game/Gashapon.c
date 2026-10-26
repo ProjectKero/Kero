@@ -46,6 +46,7 @@
 #include "musyx/musyx.h"
 #include "game/MTRandom.h"
 #include "game/ActorShape.h"
+#include "game/SfxIds.h"
 
 GashaponState *g_gashaponState;
 
@@ -563,14 +564,14 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             PadSlot *pad = state->pads[0];
 
             if (pad->trg & 0x200) {
-                PlayUISound(0x17B);
+                PlayUISound(SFX_MENU_CANCEL);
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 g_gameStateFlags |= 0x1000;
                 state->phase = GASHAPON_PHASE_LEAVE;
             } else if (g_currentSaveSlot->money < 0x7D0U) {
                 state->phase = GASHAPON_PHASE_NO_MONEY;
             } else if (pad->trg & 0x100) {
-                PlayUISound(0x42);
+                PlayUISound(SFX_COIN);
                 state->phase = GASHAPON_PHASE_PAY;
             } else if (pad->prevSubstickX < -PAD_STICK_THRESHOLD || pad->prevSubstickX > PAD_STICK_THRESHOLD || pad->prevSubstickY < -PAD_STICK_THRESHOLD || pad->prevSubstickY > PAD_STICK_THRESHOLD) {
                 state->phase = GASHAPON_PHASE_TILT;
@@ -586,13 +587,13 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 }
             } else if (GASHAPON_ANIM_DONE(state)) {
                 SwitchAnimChannel(state->machine, 1);
-                PlayUISound(0x44);
+                PlayUISound(SFX_GASHAPON_TILT);
             }
             break;
         }
         case GASHAPON_PHASE_NO_MONEY:
             if (state->pads[0]->trg & 0x300) {
-                PlayUISound(0x17B);
+                PlayUISound(SFX_MENU_CANCEL);
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 g_gameStateFlags |= 0x1000;
                 state->phase = GASHAPON_PHASE_LEAVE;
@@ -603,7 +604,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 g_currentSaveSlot->money -= 0x7D0;
                 state->timer = 0.16666667f;
                 state->phase = GASHAPON_PHASE_TURN;
-                PlayUISound(0x43);
+                PlayUISound(SFX_GASHAPON_CRANK);
             }
             break;
         case GASHAPON_PHASE_TURN:
@@ -702,7 +703,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 state->popupGoalY = 236.0f;
                 state->popupScale = 0.3f;
                 state->phase = GASHAPON_PHASE_PRIZE;
-                PlayUISound(0x45);
+                PlayUISound(SFX_GASHAPON_PRIZE);
                 {
                     SaveSlotData *slot = g_currentSaveSlot;
 
@@ -717,10 +718,10 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
         }
         case GASHAPON_PHASE_PRIZE:
             if (state->prize < 0x11U && GetItemPurchaseCount(save, state->prize) >= 0x63) {
-                PlayUISound(0x17C);
+                PlayUISound(SFX_UNK_17C);
                 state->phase = GASHAPON_PHASE_FULL;
             } else if (state->pads[0]->trg & 0x300) {
-                PlayUISound(0x179);
+                PlayUISound(SFX_MENU_DECIDE);
                 switch (state->prize) {
                 case 18:
                     save->frogGrowth[1] = 1;
@@ -741,7 +742,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             break;
         case GASHAPON_PHASE_FULL:
             if (state->pads[0]->trg & 0x300) {
-                PlayUISound(0x181);
+                PlayUISound(SFX_MESSAGE_CLOSE);
                 state->phase = GASHAPON_PHASE_IDLE;
             } else {
                 state->popupX += 0.3f * (state->popupGoalX - state->popupX);

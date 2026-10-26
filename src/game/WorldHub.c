@@ -100,6 +100,7 @@
 #include "game/GetSoundMode.h"
 #include "game/ActorShape.h"
 #include "game/VertexFormats.h"
+#include "game/SfxIds.h"
 
 SelectScreenState g_selectScreenState;
 
@@ -1225,13 +1226,13 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
  *
  * Phase 5, first frame: captures the camera and planet (render slot 2)
  * bases, builds their target rotations (50 degrees and pi about Y),
- * resets the world and course cursors, plays sound 0x4D and poses the
+ * resets the world and course cursors, plays SFX_COURSE_SELECT_OPEN and poses the
  * hub characters. Then it raises the blend, the planet slerping along
  * with the camera and the world's highlight fading in; once done it
- * plays 0x4F and waits half a second before flagging the posed character (0x40)
+ * plays SFX_UNK_4F and waits half a second before flagging the posed character (0x40)
  * and returning phase 7 (8 with field0x150 set).
  *
- * Phase 6 clears that flag, plays 0x4E, poses that character 11 and lowers
+ * Phase 6 clears that flag, plays SFX_COURSE_SELECT_CLOSE, poses that character 11 and lowers
  * the blend back to 0, then returns phase 0.
  *
  * Past half-way, the texture binding field0x4C fades in.
@@ -1263,7 +1264,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->currentWorldIndex = 0;
             state->targetWorldIndex = 0;
             state->cursorCourseIndex = 0;
-            PlayUISound(0x4D);
+            PlayUISound(SFX_COURSE_SELECT_OPEN);
             SetActorPose(state->posed.actor, 0xA);
             SetHubCharacterPose(state->player.actor, 0);
             state->phaseStep += 1;
@@ -1276,7 +1277,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->worldSlots[state->currentWorldIndex].highlight = 1.0f;
                 state->pulsePhase = 0.0f;
                 state->field0x224 = (MTRandomSmall() & 7) + 2;
-                PlaySfxAtVolume(0x4F, 0x32);
+                PlaySfxAtVolume(SFX_UNK_4F, 0x32);
                 state->phaseStep += 1;
             } else {
                 state->worldSlots[state->currentWorldIndex].highlight += dt;
@@ -1303,7 +1304,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     } else {
         if (state->phaseStep == 0) {
             state->posed.actor->flags &= ~0x40;
-            PlayUISound(0x4E);
+            PlayUISound(SFX_COURSE_SELECT_CLOSE);
             SetActorPose(state->posed.actor, 0xB);
             state->phaseStep = 1;
         }
@@ -1390,8 +1391,8 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
  * becomes current and its name is shown, otherwise the two worlds'
  * highlights cross-fade.
  *
- * Otherwise: B returns to phase 6 (sound 0x17B); on a world with
- * courses, A picks the cursor's course (sound 0x179, phase 10) and
+ * Otherwise: B returns to phase 6 (SFX_MENU_CANCEL); on a world with
+ * courses, A picks the cursor's course (SFX_MENU_DECIDE, phase 10) and
  * up/down move the cursor, wrapping; left/right start turning to the
  * next/previous world (wrapping over five), which also refreshes the
  * widget. Moves play 0x177.
@@ -1451,7 +1452,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     world = &state->worldSlots[state->targetWorldIndex];
     sound = -1;
     if (pad->trg & PAD_BUTTON_B) {
-        PlayUISound(0x17B);
+        PlayUISound(SFX_MENU_CANCEL);
         if (state->cursorWidget != NULL) {
             CloseWidgetRecord(state->cursorWidget);
             state->cursorWidget = NULL;
@@ -1464,7 +1465,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
                 CloseWidgetRecord(state->cursorWidget);
                 state->cursorWidget = NULL;
             }
-            PlayUISound(0x179);
+            PlayUISound(SFX_MENU_DECIDE);
             state->field0x14D = world->courses[state->cursorCourseIndex].characterId;
             state->field0x14E = world->courses[state->cursorCourseIndex].courseIndex;
             state->field0x14F = 0;
@@ -1474,13 +1475,13 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
             if (--state->cursorCourseIndex < 0) {
                 state->cursorCourseIndex = world->courseCount - 1;
             }
-            sound = 0x177;
+            sound = SFX_MENU_CURSOR;
         }
         if (pad->trg & (PAD_SYNTH_STICK_DOWN | PAD_BUTTON_DOWN)) {
             if (++state->cursorCourseIndex >= world->courseCount) {
                 state->cursorCourseIndex = 0;
             }
-            sound = 0x177;
+            sound = SFX_MENU_CURSOR;
         }
     }
     if (pad->held & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)) {
@@ -1498,7 +1499,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     if (state->currentWorldIndex != state->targetWorldIndex) {
         ClearWidgetRecordText(state->cursorWidget);
-        sound = 0x177;
+        sound = SFX_MENU_CURSOR;
     }
     if (sound >= 0) {
         PlayUISound(sound);
@@ -1578,10 +1579,10 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
 }
 
 /* Opens unlock notice `topic` (a help popup that stays open when
- * answered) with the select sound. */
+ * answered) with SFX_UNLOCK_NOTICE_OPEN. */
 static inline void OpenUnlockNotice(WorldHubState *state, s32 topic) {
     state->activePopupWidget = SetupHelpPopupWidget(topic, 0, GetResourceSlot(9));
-    PlayUISound(0x182);
+    PlayUISound(SFX_UNLOCK_NOTICE_OPEN);
     state->activePopupWidget->flags &= ~PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED;
 }
 
@@ -1618,7 +1619,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
         } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
             if (result == 0) {
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
-                PlayUISound(0x181);
+                PlayUISound(SFX_MESSAGE_CLOSE);
                 state->activePopupWidget = NULL;
                 g_currentSaveSlot->bottleCapNotice = 0;
                 if (g_currentSaveSlot->unlocksNotice != 0) {
@@ -1637,7 +1638,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
         } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
             if (result == 0) {
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
-                PlayUISound(0x181);
+                PlayUISound(SFX_MESSAGE_CLOSE);
                 state->activePopupWidget = NULL;
                 g_currentSaveSlot->unlocksNotice = 0;
                 ApplyPendingUnlocks(state);
@@ -1658,7 +1659,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
         } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
             if (result == 0) {
                 ReleasePadTriggerPopupRecord(state->activePopupWidget);
-                PlayUISound(0x181);
+                PlayUISound(SFX_MESSAGE_CLOSE);
                 state->activePopupWidget = NULL;
                 g_currentSaveSlot->clipNotice = 0;
                 return 0;

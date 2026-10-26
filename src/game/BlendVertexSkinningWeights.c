@@ -15,7 +15,6 @@
  * `g_boneMatrices[boneIndex]` applied to its local position. Hand-written
  * paired-single code (the influence loop unrolled by two).
  */
-/* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
 asm void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *positions) {
     // clang-format off
@@ -148,4 +147,46 @@ L_8012B7C4:
     blr
     // clang-format on
 }
-#endif // clang-format on
+#else // clang-format on
+void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *positions) {
+    u16 *stream = (u16 *) &entry->positions[entry->vertexCount];
+    Vec boundsMin;
+    Vec boundsMax;
+    s32 i;
+
+    boundsMax.x = boundsMax.z = g_emptyBoundsSeed[0];
+    boundsMax.y = g_emptyBoundsSeed[1];
+    boundsMin.x = boundsMin.z = g_emptyBoundsSeed[2];
+    boundsMin.y = g_emptyBoundsSeed[3];
+    for (i = 0; i < entry->vertexCount; i++) {
+        Vec *local = &entry->positions[i];
+        s32 count = *stream++;
+        Vec pos;
+        s32 j;
+
+        pos.x = pos.y = pos.z = 0.0f;
+        for (j = 0; j < count; j++) {
+            f32 (*m)[4] = g_boneMatrices[stream[0]];
+            f32 w = (s16) stream[1] / 16384.0f;
+
+            pos.x += (m[3][0] + m[0][0] * local->x + m[1][0] * local->y + m[2][0] * local->z) * w;
+            pos.y += (m[3][1] + m[0][1] * local->x + m[1][1] * local->y + m[2][1] * local->z) * w;
+            pos.z += (m[3][2] + m[0][2] * local->x + m[1][2] * local->y + m[2][2] * local->z) * w;
+            stream += 2;
+        }
+        positions[i] = pos;
+        if (boundsMin.x - pos.x >= 0.0f) boundsMin.x = pos.x;
+        if (boundsMin.y - pos.y >= 0.0f) boundsMin.y = pos.y;
+        if (boundsMin.z - pos.z >= 0.0f) boundsMin.z = pos.z;
+        if (!(boundsMax.x - pos.x >= 0.0f)) boundsMax.x = pos.x;
+        if (!(boundsMax.y - pos.y >= 0.0f)) boundsMax.y = pos.y;
+        if (!(boundsMax.z - pos.z >= 0.0f)) boundsMax.z = pos.z;
+    }
+    outBounds[0] = boundsMin.x;
+    outBounds[1] = boundsMin.y;
+    outBounds[2] = boundsMin.z;
+    outBounds[3] = boundsMax.x;
+    outBounds[4] = boundsMax.y;
+    outBounds[5] = boundsMax.z;
+}
+#endif

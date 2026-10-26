@@ -40,6 +40,7 @@
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SplatVec.h"
+#include "game/SfxIds.h"
 
 s32 g_ringShapeIndex = -1;
 s32 g_ringTargetShapeIndex = -1;
@@ -335,9 +336,9 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
         }
         course = g_levelData->courseIndex;
         if (course == 0x14 || (u32) (course - 0x15) <= 1 || course == 0x17) {
-            PlaySfxAtPositionB(0xE5, &actor->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_FROSTICLE_TRAMPOLINE_LAUNCH, &actor->pos, 20.0f);
         } else {
-            PlaySfxAtPositionB(0x16E, &actor->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_TRAMPOLINE_LAUNCH, &actor->pos, 20.0f);
         }
         ResetWalkerForLaunch(holder, 0, speed, angle);
         web->holder = NULL;
@@ -468,9 +469,9 @@ s32 HitTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         StartActorEvent(target, 1);
         course = g_levelData->courseIndex;
         if (course == 0x14 || (u32) (course - 0x15) <= 1 || course == 0x17) {
-            PlaySfxAtPositionB(0xE4, &mover->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_FROSTICLE_TRAMPOLINE_PRESS, &mover->pos, 20.0f);
         } else {
-            PlaySfxAtPositionB(0x16D, &mover->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_TRAMPOLINE_PRESS, &mover->pos, 20.0f);
         }
         if (g_currentSpiderweb != NULL) {
             TrampolineExtraData *previous = g_currentSpiderweb->extraData;

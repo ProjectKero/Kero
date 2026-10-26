@@ -31,6 +31,7 @@
 #include "game/MotionSweep.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 PairedTimedEventLogs g_pairedTimedEventLogs;
 
@@ -278,7 +279,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
             ReleaseActor(g_scene->actorPool, ctx->effect);
             ctx->effect = NULL;
         }
-        PlaySfxAtPositionB(0xD5, &actor->pos, 50.0f);
+        PlaySfxAtPositionB(SFX_BLACK_HOLE_EXIT, &actor->pos, 50.0f);
         ctx->timer = 0.0f;
         ctx->state = 6;
         return 1;
@@ -351,7 +352,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         ShowBlackHoleParts(ctx);
         next = ctx->next->extraData;
         ShowBlackHoleParts(next);
-        ctx->effect = SpawnSfxEmitterActor(0xD3, actor, 20.0f);
+        ctx->effect = SpawnSfxEmitterActor(SFX_BLACK_HOLE_ACTIVE, actor, 20.0f);
         break;
     }
     case 5:
@@ -442,7 +443,7 @@ s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
  * (each normalized in place), stores their cross product at
  * linkedExtra+0x28, then normalizes that too.
  *
- * Plays a fixed sound effect (id 0xD4, volume 50.0f) at
+ * Plays SFX_BLACK_HOLE_ENTER (range 50.0f) at
  * `target`'s own position, and if the "other" actor's own flags word
  * has bit 0x800000 set, dispatches an event via StartKeroEvent. Finally
  * marks the linked node's own extraData as "done" (+0x24 bit 1,
@@ -484,7 +485,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
 
             NormalizeVec3(&linkedExtra->axis);
 
-            PlaySfxAtPositionB(0xD4, &target->pos, 50.0f);
+            PlaySfxAtPositionB(SFX_BLACK_HOLE_ENTER, &target->pos, 50.0f);
 
             {
                 Actor *other2 = linkedExtra->dest;

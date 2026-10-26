@@ -12,6 +12,7 @@
 #include "game/SfxEmitters.h"
 #include "dolphin/mtx.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 /**
  * @note Address: 0x800869F8
@@ -115,7 +116,7 @@ void TickBubblePost(void *scene, Actor *actor) {
  * @note Match: 100%
  *
  * Hit handler of a Bubble Post: unless a round is ending (level flags 0x820)
- * or the post is busy, notes the mover, plays sound 0xD8 at it and starts
+ * or the post is busy, notes the mover, plays SFX_BUBBLE_POST_HIT at it and starts
  * the post's sequence (state 1). Returns whether it was triggered.
  */
 s32 HitBubblePost(Actor *target, Actor *mover, Vec *moverPos) {
@@ -127,7 +128,7 @@ s32 HitBubblePost(Actor *target, Actor *mover, Vec *moverPos) {
     if (extra->state == 0) {
         extra->mover = mover;
         extra->state = 1;
-        PlaySfxAtPositionB(0xd8, &mover->pos, 40.0f);
+        PlaySfxAtPositionB(SFX_BUBBLE_POST_HIT, &mover->pos, 40.0f);
         return 1;
     }
     return 0;

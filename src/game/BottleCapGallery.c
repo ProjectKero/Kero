@@ -51,6 +51,7 @@
 #include "game/DrawDepthSortedDrawList.h"
 #include "game/main.h"
 #include "game/VsArenaIcon.h"
+#include "game/SfxIds.h"
 
 
 BottleCapGallery *g_bottleCapState;
@@ -609,7 +610,6 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
     register f32 y1, y0, coef;
     register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         ps_rsqrte y0, x
@@ -627,7 +627,9 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
         fnmsubs   y1, y1, x, coef
         fmuls     y1, y1, y0
     }
-#endif // clang-format on
+#else // clang-format on
+    y1 = 1.0f / __builtin_sqrtf(x);
+#endif
     return y1;
 }
 
@@ -728,7 +730,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &from.c, &to.c, 1.0f, 0.5f);
                     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
                     gallery->mode = BOTTLE_CAP_GALLERY_LEAVE;
-                    PlayUISound(0x17B);
+                    PlayUISound(SFX_MENU_CANCEL);
                     return;
                 }
             } else {
@@ -751,43 +753,43 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                                 PlaceBottleCapSlot(slot, 3.6f, 640.1f);
                             }
                         }
-                        PlayUISound(0x178);
+                        PlayUISound(SFX_MENU_SELECT);
                         return;
                     }
-                    PlayUISound(0x17C);
+                    PlayUISound(SFX_UNK_17C);
                     return;
                 }
                 if (buttons & PAD_BUTTON_DOWN) {
                     if (gallery->selected < 0x28) {
                         gallery->selected += 10;
-                        PlayUISound(0x177);
+                        PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
                 if (buttons & PAD_BUTTON_UP) {
                     if (gallery->selected > 9) {
                         gallery->selected -= 10;
-                        PlayUISound(0x177);
+                        PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
                 if (buttons & PAD_BUTTON_LEFT) {
                     if (gallery->selected != 0) {
                         gallery->selected -= 1;
-                        PlayUISound(0x177);
+                        PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
                 if (buttons & PAD_BUTTON_RIGHT) {
                     if (gallery->selected < 0x31) {
                         gallery->selected += 1;
-                        PlayUISound(0x177);
+                        PlayUISound(SFX_MENU_CURSOR);
                         return;
                     }
-                    PlayUISound(0x17C);
+                    PlayUISound(SFX_UNK_17C);
                     return;
                 }
             }
@@ -802,7 +804,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             gallery->inspecting = 0;
             gallery->infoShown = 0;
             gallery->age = 0.0f;
-            PlayUISound(0x17B);
+            PlayUISound(SFX_MENU_CANCEL);
         } else if (buttons & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
             next = gallery->selected;
 
@@ -830,7 +832,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                 gallery->slots[next].scale = 1.8f;
                 Mtx44Identity(gallery->slots[next].spin);
                 gallery->selected = next;
-                PlayUISound(0x184);
+                PlayUISound(SFX_UNK_184);
             }
         }
         if (pad->prevSubstickX != 0) {

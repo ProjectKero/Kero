@@ -93,6 +93,7 @@
 #include "musyx/musyx.h"
 #include "game/MTRandom.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -1299,7 +1300,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
         } else if (mask & 0x400) {
             if (level->playerStates[level->activePlayer].thrownCount > 5) {
-                PlayUISound(0x17C);
+                PlayUISound(SFX_UNK_17C);
             } else {
                 StartThrowResultScreen(&level->throwResult);
             }
@@ -1452,13 +1453,13 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             SetCharacterReaction(rec, 5);
             kind = 6;
             StartWalkerSweep(anim, &level->sweep, &level->shot);
-            soundEvent = 0x12E;
+            soundEvent = SFX_THROW;
         } else if (level->shot.power < 0.25f) {
             lv->flags |= 0x80;
             SetCharacterReaction(rec, 4);
             kind = 4;
             StartRandomLob(anim, &level->sweep);
-            soundEvent = 0x12F;
+            soundEvent = SFX_THROW_WEAK;
         } else {
             f32 threshold = 0.98f;
 
@@ -1470,11 +1471,11 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 lv->flags |= 0x100;
                 SetCharacterReaction(rec, 3);
                 kind = 0;
-                soundEvent = 0x130;
+                soundEvent = SFX_THROW_PERFECT;
             } else {
                 SetCharacterReaction(rec, 2);
                 kind = 2;
-                soundEvent = 0x12E;
+                soundEvent = SFX_THROW;
             }
             StartWalkerSweepUnscaled(anim, &level->sweep, &level->shot);
         }
@@ -1497,7 +1498,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         if (level->field778 != 3) {
             level->field778 = 3;
             level->field8608 = 0.0f;
-            PlayUISound(0x13C);
+            PlayUISound(SFX_UNK_13C);
             StartCourseEvent(9, 0);
         }
         if (((RenderSlotExtraData *) anim->extraData)->pose != 6) {
@@ -1546,7 +1547,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & 1) {
                     SetMovementPose(anim, 3);
-                    PlaySfxAtPositionB(0x144, &childB->pos, 20.0f);
+                    PlaySfxAtPositionB(SFX_UNK_144, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
@@ -1574,7 +1575,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 if (level->field778 != 3) {
                     level->field778 = 3;
                     AddPlayerSlotCounterDelta(1, 1);
-                    PlayUISound(0x13C);
+                    PlayUISound(SFX_UNK_13C);
                 }
             } else {
                 if (!(lv->flags & 0x200)) {

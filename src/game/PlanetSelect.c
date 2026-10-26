@@ -58,6 +58,7 @@
 #include "game/FrontEnd.h"
 #include "game/SaveSlotState.h"
 #include "game/TextureCacheFade.h"
+#include "game/SfxIds.h"
 
 static const Color4f kGroupBColor = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kGroupAColor = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -335,20 +336,20 @@ static inline void SelectTargetPlanet(PlanetSelectState *state) {
  * refreshes the widget text.
  *
  * Otherwise, A picks the planet. Planets 2 and 4 are locked until
- * rivalWins[11] / rivalWins[4] are set; a locked pick plays sound 0x17C.
+ * rivalWins[11] / rivalWins[4] are set; a locked pick plays SFX_UNK_17C.
  * A valid pick closes the widget and fills g_generatedCourse for that
  * planet: the player's character, no intro movie, the planet as `world`,
  * and four holes on the planet's four stages (8 + planet * 4 .. +3) in a
  * random order, each with a random mode (0-5). g_activeCourse is pointed
  * at it, every player's round is cleared, the first hole's stage and
  * g_holeModePairs entry are loaded into g_levelTransitionParams,
- * courseHole is reset, sound 0x179 plays and it returns 1 to advance to
+ * courseHole is reset, SFX_MENU_DECIDE plays and it returns 1 to advance to
  * PlanetSelectConfirmPhase.
  *
  * Holding left/right starts a move to the next/previous planet (wrapping
  * over 0-4); pressing up/down clears/sets g_levelTransitionParams.flags
  * bit 0, which picks the tab UpdatePlanetSelectState highlights. A tab
- * change or a new move plays sound 0x177; a new move also clears the
+ * change or a new move plays SFX_MENU_CURSOR; a new move also clears the
  * widget text.
  */
 s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
@@ -404,7 +405,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 
             if ((g_currentSaveSlot->rivalWins[11] == 0 && oldTarget == 2) ||
                 (g_currentSaveSlot->rivalWins[4] == 0 && oldTarget == 4)) {
-                PlayUISound(0x17C);
+                PlayUISound(SFX_UNK_17C);
                 return -1;
             }
 
@@ -448,7 +449,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
                 g_currentSaveSlot->courseHole = 0;
             }
 
-            PlayUISound(0x179);
+            PlayUISound(SFX_MENU_DECIDE);
             return 1;
         }
 
@@ -468,16 +469,16 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 
         if (g_levelTransitionParams.flags & 1) {
             if (trgOr & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
-                soundId = 0x177;
+                soundId = SFX_MENU_CURSOR;
                 g_levelTransitionParams.flags &= ~1;
             }
         } else if (trgOr & (PAD_SYNTH_STICK_DOWN | PAD_BUTTON_DOWN)) {
-            soundId = 0x177;
+            soundId = SFX_MENU_CURSOR;
             g_levelTransitionParams.flags |= 1;
         }
 
         if (state->selectedIndex != state->targetIndex) {
-            soundId = 0x177;
+            soundId = SFX_MENU_CURSOR;
             ClearWidgetRecordText(state->widget);
         }
 

@@ -27,6 +27,7 @@
 #include "game/MotionSweep.h"
 #include "game/ActorEvent.h"
 #include "game/DistSqXZ.h"
+#include "game/SfxIds.h"
 
 f32 g_launchPadPitchScale = 15.0f;
 f32 g_launchPadAimEaseRange = 2.5f;
@@ -123,7 +124,7 @@ void AddLaunchPadPart(Actor *actor, Actor *part, f32 offset) {
  * @note Match: 100%
  *
  * Gives the launch pad a new aim turn distance (`range`) and clears its
- * aim-done flag, with a sound (0x160).
+ * aim-done flag, with SFX_UNK_160.
  */
 void SetLaunchPadRange(Actor *pad, f32 range) {
     LaunchPadExtraData *ctx = pad->extraData;
@@ -131,7 +132,7 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
     ctx->flags &= ~0x8;
     ctx->range = range;
 
-    PlaySfxAtPositionB(0x160, &pad->pos, 40.0f);
+    PlaySfxAtPositionB(SFX_UNK_160, &pad->pos, 40.0f);
 }
 
 /**
@@ -328,7 +329,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
             ctx->timer += scene->frameDt;
             if (ctx->timer >= 0.1f * ctx->partIndex && ctx->partIndex < ctx->timer / 0.1f) {
                 if (ctx->partIndex == 0) {
-                    PlaySfxAtPositionB(0x115, &ctx->parts[ctx->partIndex]->pos, 30.0f);
+                    PlaySfxAtPositionB(SFX_UNK_115, &ctx->parts[ctx->partIndex]->pos, 30.0f);
                 }
                 ResetBonusBubble(ctx->parts[ctx->partIndex]);
                 ctx->partIndex += 1;
@@ -352,7 +353,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
             ctx->flags |= 4;
         } else if (4.0f < ctx->timer) {
             StartActorEvent(actor, 4);
-            PlaySfxAtPositionB(0x114, &actor->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_UNK_114, &actor->pos, 20.0f);
             ctx->timer = 0.0f;
             ctx->state = 3;
         }
@@ -362,7 +363,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
 
         StartActorEvent(actor, 5);
         ctx->dist = 0.0f;
-        PlaySfxAtPositionB(0x15E, &actor->pos, 40.0f);
+        PlaySfxAtPositionB(SFX_UNK_15E, &actor->pos, 40.0f);
         held->pos = actor->pos;
         ctx->timer = 0.0f;
         ctx->state = 4;

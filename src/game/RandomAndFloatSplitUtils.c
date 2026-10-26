@@ -211,7 +211,6 @@ f32 MTRandomFloat(void) {
  * `ps_muls0`.
  */
 void ScaleVec4(register f32 *dest, register f32 *src, register f32 scale) {
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l  f0, 0(src), 0, 0
@@ -221,5 +220,10 @@ void ScaleVec4(register f32 *dest, register f32 *src, register f32 scale) {
         psq_st f0, 0(dest), 0, 0
         psq_st f1, 8(dest), 0, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    dest[0] = src[0] * scale;
+    dest[1] = src[1] * scale;
+    dest[2] = src[2] * scale;
+    dest[3] = src[3] * scale;
+#endif
 }

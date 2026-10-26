@@ -44,6 +44,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "dolphin/os/OSCache.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 Actor *g_gimmickModelActors[18];
 
@@ -309,7 +310,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
                     dx += dz * dz;
                     if (dx <= radiusSq) {
                         StartActorEventFiber(actor, 0, &extra->event);
-                        PlaySfxAtPositionB(0x176, &actor->pos, 40.0f);
+                        PlaySfxAtPositionB(SFX_MYSTERY_SPACE_GRAB, &actor->pos, 40.0f);
                         GrabFrog(player, -1, 1);
                         extra->target = player;
                         extra->state = 1;
@@ -337,7 +338,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         break;
     case 3:
         StartActorEvent(actor, 2);
-        PlaySfxAtPositionB(0x15D, &actor->pos, 20.0f);
+        PlaySfxAtPositionB(SFX_UNK_15D, &actor->pos, 20.0f);
         actor->flags |= ACTOR_FLAG_HIDDEN;
         extra->model->flags &= ~0x40;
         AddVec(&extra->model->pos, &actor->pos, &kGimmickModelOffsets[extra->kind - 1]);
@@ -366,7 +367,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
             PlainMtx44 turn;
 
             if (extra->timer >= 1.3333334f && !(extra->flags & 2)) {
-                PlaySfxAtPositionB(0x18C, &actor->pos, 20.0f);
+                PlaySfxAtPositionB(SFX_UNK_18C, &actor->pos, 20.0f);
                 extra->flags |= 2;
             }
             RotYToMtx44(turn.m, 1.0471976f * scene->frameDt);
@@ -472,7 +473,7 @@ void StartCraneArm(Actor *node) {
 
         ResetCraneArm(node);
         state->mode = 1;
-        PlaySfxAtPositionB(0x10E, &node->pos, 20.0f);
+        PlaySfxAtPositionB(SFX_CRANE_ARM_START, &node->pos, 20.0f);
     }
 }
 
@@ -498,7 +499,7 @@ void TickCraneArm(Scene *scene, Actor *node) {
         state->elapsed += scene->frameDt;
         if (state->elapsed >= 2.0f) {
             state->mode = 2;
-            PlaySfxAtPositionB(0x10F, &node->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_UNK_10F, &node->pos, 20.0f);
             return;
         }
         {

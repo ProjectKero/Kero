@@ -707,14 +707,16 @@ Plane *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point
  * reach.
  */
 void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElementArray *out) {
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         lis r7, 0x0e07
         addi r0, r7, 0x0e07
         mtspr GQR6, r0
     }
-#endif // clang-format on
+#else // clang-format on
+    /* No quantization registers here: the C versions of the GQR6 loads and
+     * stores (s16, scale 2^14) apply the scale themselves. */
+#endif
     CullOctreeMeshFaces(&root->node, planeCount, planes, out);
 }
 

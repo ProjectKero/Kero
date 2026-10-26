@@ -30,6 +30,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/FastSqrt.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/SfxIds.h"
 
 static void SpawnGrassBurst(Actor *target, s32 value);
 
@@ -162,7 +163,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     SwitchAnimChannel(target, 2);
     targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
     target->flags &= ~ACTOR_FLAG_HIDDEN;
-    PlaySfxAtPositionB(0x16F, &target->pos, 20.0f);
+    PlaySfxAtPositionB(SFX_PIECE_BURST, &target->pos, 20.0f);
     state->state = 2;
     SpawnGrassBurst(target, state->burstValue);
     dx = player->pos.x - target->pos.x;
@@ -279,7 +280,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     FindNearestNodeAndStoreResult(g_scene->octree, &target->pos, &target->pos.y);
     state->state = 14;
     SpawnGrassBurst(target, state->burstValue);
-    PlaySfxAtPositionB(0x16F, &target->pos, 20.0f);
+    PlaySfxAtPositionB(SFX_PIECE_BURST, &target->pos, 20.0f);
 }
 
 /* Puts the snake's target back on the ground at its home, hidden, and
@@ -320,7 +321,7 @@ static inline void ReleaseSnakeCaptive(Actor **rec, SnakeState *st, Actor *playe
         player->rot[2].y = 0.0f;
         player->rot[2].z = dx;
         SwitchAnimChannel(player, 0x10);
-        PlaySfxAtPositionB(0x170, &(*rec)->pos, 20.0f);
+        PlaySfxAtPositionB(SFX_SNAKE_BITE, &(*rec)->pos, 20.0f);
         st->sfxEmitter = NULL;
         st->escaped = 0U;
         st->state = 5U;
@@ -373,7 +374,7 @@ static inline void LaunchSnakeCaptive(Actor **rec, SnakeState *st, u16 *idx, Vec
  * @note Match: 99.29% (fuzzy) 86 (objcmp) 86 (rawdiff) equivalent
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
- * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
+ * near (SFX_SNAKE_BITE, then SFX_SNAKE_HOLD), holds it at its mouth while the player shakes the
  * C stick (state 6: up to 5 rounds of the input check), then lets it go with
  * a launch toward (launchAimX, launchAimZ) (state 9), counting one more
  * escape toward Bottle Cap #21 "Snake".
@@ -507,7 +508,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             player->pos = pos;
             if (*(s32 *) rec->extraData & 0x80000000) {
-                st->sfxEmitter = SpawnSfxEmitterActor(0x171, rec, 20.0f);
+                st->sfxEmitter = SpawnSfxEmitterActor(SFX_SNAKE_HOLD, rec, 20.0f);
                 st->counter = 0U;
                 SwitchAnimChannel(rec, 4);
                 st->state = 6U;

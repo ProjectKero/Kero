@@ -1301,13 +1301,12 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *actor, Vec *aabb, Mtx44 mtx) {
  * Asm: paired-single instructions have no C form.
  */
 s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *delta, register Vec *hit) {
+#ifdef __MWERKS__ // clang-format off
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
     register s32 result;
 
     {
         ps_0 = kSegmentIntersectEpsilon;
-        /* FIXME: asm with no C equivalent for non-MWCC builds. */
-#ifdef __MWERKS__ // clang-format off
         ASM {
             psq_l    ps_4, 0(delta), 0, 0
             psq_l    ps_3, 0(plane), 0, 0
@@ -1323,13 +1322,10 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
             b        done
         pass_lower_bound:
         }
-#endif // clang-format on
     }
 
     {
         ps_1 = kSegmentIntersectZero;
-        /* FIXME: asm with no C equivalent for non-MWCC builds. */
-#ifdef __MWERKS__ // clang-format off
         ASM {
             fcmpo    cr0, ps_4, ps_1
             ble      pass_upper_bound
@@ -1349,13 +1345,10 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
             cror     2, 0, 2
             beq      no_intersection
         }
-#endif // clang-format on
     }
 
     {
         ps_0 = kSegmentIntersectOne;
-        /* FIXME: asm with no C equivalent for non-MWCC builds. */
-#ifdef __MWERKS__ // clang-format off
         ASM {
             fcmpo    cr0, ps_7, ps_0
             cror     2, 1, 2
@@ -1379,11 +1372,32 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
             li       r3, 1
             mr       result, r3
         }
-#endif // clang-format on
     }
 
 done:
     return result;
+#else // clang-format on
+    f32 denom;
+    f32 t;
+
+    denom = (delta->z * plane->normal.z + delta->x * plane->normal.x) + delta->y * plane->normal.y;
+    if (!(fabsf(denom) >= kSegmentIntersectEpsilon)) {
+        return 0;
+    }
+    if (!(denom <= kSegmentIntersectZero)) {
+        return 0;
+    }
+    t = -(plane->d + ((start->z * plane->normal.z + start->x * plane->normal.x) + start->y * plane->normal.y)) / denom;
+    if (t <= kSegmentIntersectZero || t >= kSegmentIntersectOne) {
+        return 0;
+    }
+    if (hit != NULL) {
+        hit->x = delta->x * t + start->x;
+        hit->y = delta->y * t + start->y;
+        hit->z = delta->z * t + start->z;
+    }
+    return 1;
+#endif
 }
 
 /**

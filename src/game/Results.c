@@ -65,6 +65,7 @@
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/TextureCacheFade.h"
 #include "game/VertexFormats.h"
+#include "game/SfxIds.h"
 
 ResultsScreenContext *g_resultsScreenContext;
 
@@ -844,7 +845,7 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
                 ctx->tally[p][d].to = digits[d];
             }
         }
-        ctx->sfxEmitter = SpawnSfxEmitterActor(0x18F, ctx->characterParts[0][0], 100.0f);
+        ctx->sfxEmitter = SpawnSfxEmitterActor(SFX_TALLY_ROLL, ctx->characterParts[0][0], 100.0f);
         ctx->phaseStep += 1;
     }
 
@@ -925,7 +926,7 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt)
                 ctx->tally[p][d].to = ctx->bonusDigits[p][d];
             }
         }
-        ctx->sfxEmitter = SpawnSfxEmitterActor(0x18F, ctx->characterParts[0][0], 100.0f);
+        ctx->sfxEmitter = SpawnSfxEmitterActor(SFX_TALLY_ROLL, ctx->characterParts[0][0], 100.0f);
         ctx->timer = 0.0f;
         ctx->phaseStep += 1;
     }
@@ -1027,8 +1028,8 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
                 ctx->tally[p][d].from = ctx->prevBonusDigits[p][d];
             }
         }
-        PlayUISound(0x189);
-        ctx->sfxEmitter = SpawnSfxEmitterActor(0x18F, ctx->characterParts[0][0], 100.0f);
+        PlayUISound(SFX_TALLY_START);
+        ctx->sfxEmitter = SpawnSfxEmitterActor(SFX_TALLY_ROLL, ctx->characterParts[0][0], 100.0f);
         ctx->phaseStep += 1;
     }
 
@@ -1087,7 +1088,7 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
         }
     }
     if (ctx->sfxEmitter != NULL && ctx->timer >= 1.5f) {
-        PlayUISound(0x18B);
+        PlayUISound(SFX_TALLY_END);
         StopResultsSfxEmitter(ctx);
     }
     return -1;

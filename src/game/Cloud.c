@@ -39,6 +39,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "game/MotionSweep.h"
 #include "game/MTRandom.h"
+#include "game/SfxIds.h"
 
 /**
  * @note Address: 0x800438AC
@@ -176,9 +177,9 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                     SwitchAnimChannel(player, 0x10);
                     extra->held = 1;
                     if (extra->order == 2) {
-                        PlaySfxAtPositionB(0x162, &actor->pos, 20.0f);
+                        PlaySfxAtPositionB(SFX_UNK_162, &actor->pos, 20.0f);
                     } else {
-                        PlaySfxAtPositionB(0x161, &actor->pos, 20.0f);
+                        PlaySfxAtPositionB(SFX_CLOUD_CATCH, &actor->pos, 20.0f);
                     }
                     StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 3);
                 }
@@ -358,7 +359,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
  * render-slot handles from `handles` (their shape indices, +0x14) into its
  * extra data as texture ids (+0x30, +0x32, +0x34), plus a random 0 to 2 at
  * +0x38; the actor takes the first handle's shape index as its own +0x14.
- * Plays sound 0x163 at the owner's position and returns the actor.
+ * Plays SFX_CLOUD_LIGHTNING at the owner's position and returns the actor.
  */
 Actor *SpawnCloudLightning(Actor *owner, s32 *handles) {
     Actor **table;
@@ -372,7 +373,7 @@ Actor *SpawnCloudLightning(Actor *owner, s32 *handles) {
     extra->body.texture[2] = GetSceneTextureId(table[handles[2]]->shapeIndex);
     extra->body.pick = (MTRandom() % 3);
     actor->shapeIndex = table[handles[0]]->shapeIndex;
-    PlaySfxAtPositionB(0x163, &owner->pos, 70.0f);
+    PlaySfxAtPositionB(SFX_CLOUD_LIGHTNING, &owner->pos, 70.0f);
     return actor;
 }
 

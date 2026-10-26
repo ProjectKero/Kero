@@ -26,6 +26,7 @@
 #include "game/MathConstants.h"
 #include "game/RotatePoint.h"
 #include "game/TransformPoints.h"
+#include "game/SfxIds.h"
 
 /**
  * @note Address: 0x80010F90
@@ -331,7 +332,7 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         if (!(extra->flags & 0x20) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[4]) {
             if (actor->subtype != 14) {
                 ShowGlowRingsAt(&actor->pos, 1.5f);
-                PlaySfxAtPositionB(0x16A, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_UNK_16A, &actor->pos, 100.0f);
             }
             extra->flags |= 0x20;
         }

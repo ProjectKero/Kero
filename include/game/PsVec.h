@@ -37,6 +37,19 @@ typedef struct PsPair {
     f32 ps1;
 } PsPair;
 #define PS_PAIR_FIRST(v) ((v).ps0)
+
+/* v as s16 with `fracBits` fraction bits, as a quantized paired-single
+ * store does it: truncated toward zero and saturated. */
+static inline s16 PsQuantizeS16(f32 v, s32 fracBits) {
+    v *= (f32) (1 << fracBits);
+    if (v >= 32767.0f) {
+        return 32767;
+    }
+    if (v <= -32768.0f) {
+        return -32768;
+    }
+    return (s16) v;
+}
 #endif
 
 /* a += b. TranslateCollisionTree (ActorTree) calls an out-of-line copy at
@@ -1131,9 +1144,9 @@ PSVEC_INLINE void VecToS16VecGQR6(register S16Vec *dst, register Vec *src) {
 #else // clang-format on
     s16 *out = (s16 *) dst;
 
-    out[0] = (s16) (src->x * 16384.0f);
-    out[1] = (s16) (src->y * 16384.0f);
-    out[2] = (s16) (src->z * 16384.0f);
+    out[0] = PsQuantizeS16(src->x, 14);
+    out[1] = PsQuantizeS16(src->y, 14);
+    out[2] = PsQuantizeS16(src->z, 14);
     out[3] = 0x4000;
 #endif
 }
@@ -1148,21 +1161,27 @@ PSVEC_INLINE void VecToS16VecGQR6(register S16Vec *dst, register Vec *src) {
 #define PSVEC_GQR7_FIXED10 PSVEC_GQR_S16(10)
 
 PSVEC_INLINE void SetGQR6(register u32 value) {
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         mtspr GQR6, value
     }
-#endif // clang-format on
+#else // clang-format on
+    /* No quantization registers here: the C versions of the GQR6 loads and
+     * stores apply the scale themselves. */
+    (void) value;
+#endif
 }
 
 PSVEC_INLINE void SetGQR7(register u32 value) {
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         mtspr GQR7, value
     }
-#endif // clang-format on
+#else // clang-format on
+    /* No quantization registers here: the C versions of the GQR7 loads and
+     * stores apply the scale themselves. */
+    (void) value;
+#endif
 }
 
 /* {src[0], src[1]} */
@@ -1217,8 +1236,8 @@ PSVEC_INLINE void PsStoreS16PairGQR6(register s16 *dst, register PsPair v, s32 f
 #ifdef __MWERKS__ // clang-format off
     asm { psq_st v, 0(dst), 0, 6 }
 #else // clang-format on
-    dst[0] = (s16) (v.ps0 * (1 << fracBits));
-    dst[1] = (s16) (v.ps1 * (1 << fracBits));
+    dst[0] = PsQuantizeS16(v.ps0, fracBits);
+    dst[1] = PsQuantizeS16(v.ps1, fracBits);
 #endif
 }
 

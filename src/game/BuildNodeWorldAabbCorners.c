@@ -73,8 +73,11 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, void *sc
 
     {
         register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
+#ifndef __MWERKS__
+        Vec lo;
+        Vec hi;
+#endif
 
-        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         ASM {
             psq_l    ps_2, 0x20(node), 0, 0
@@ -82,10 +85,12 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, void *sc
             psq_l    ps_4, 0x2c(node), 0, 0
             psq_l    ps_5, 0x34(node), 1, 0
         }
-#endif // clang-format on
+#else // clang-format on
+        lo = n->extentMin;
+        hi = n->extentMax;
+#endif
 
         if (n->flags & ACTOR_FLAG_SCALED) {
-            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 psq_l    ps_0, 0x68(node), 0, 0
@@ -95,10 +100,16 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, void *sc
                 ps_mul   ps_4, ps_4, ps_0
                 ps_mul   ps_5, ps_5, ps_1
             }
-#endif // clang-format on
+#else // clang-format on
+            lo.x *= n->scale.x;
+            lo.y *= n->scale.y;
+            lo.z *= n->scale.z;
+            hi.x *= n->scale.x;
+            hi.y *= n->scale.y;
+            hi.z *= n->scale.z;
+#endif
         }
 
-        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         ASM {
             psq_l      ps_0, 0x38(node), 0, 0
@@ -126,6 +137,42 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, void *sc
             psq_st     ps_2, 0x48(out), 0, 0
             psq_st     ps_3, 0x50(out), 1, 0
         }
-#endif // clang-format on
+#else // clang-format on
+        {
+            f32 *dst = (f32 *) out;
+
+            lo.x += n->pos.x;
+            lo.y += n->pos.y;
+            lo.z += n->pos.z;
+            hi.x += n->pos.x;
+            hi.y += n->pos.y;
+            hi.z += n->pos.z;
+
+            dst[0] = lo.x;
+            dst[1] = hi.y;
+            dst[2] = hi.z;
+            dst[3] = hi.x;
+            dst[4] = hi.y;
+            dst[5] = hi.z;
+            dst[6] = hi.x;
+            dst[7] = hi.y;
+            dst[8] = lo.z;
+            dst[9] = lo.x;
+            dst[10] = hi.y;
+            dst[11] = lo.z;
+            dst[12] = lo.x;
+            dst[13] = lo.y;
+            dst[14] = hi.z;
+            dst[15] = hi.x;
+            dst[16] = lo.y;
+            dst[17] = hi.z;
+            dst[18] = hi.x;
+            dst[19] = lo.y;
+            dst[20] = lo.z;
+            dst[21] = lo.x;
+            dst[22] = lo.y;
+            dst[23] = lo.z;
+        }
+#endif
     }
 }

@@ -55,6 +55,7 @@
 #include "game/macros.h"
 #include "game/SpunQuadCorners.h"
 #include "game/AlphaBlend.h"
+#include "game/SfxIds.h"
 
 static f32 DecayRelease(f32 t, f32 dt);
 
@@ -436,7 +437,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
                 playerExtra->pose = 8;
                 body->state = 4;
                 body->unk02 = 1;
-                PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
+                PlaySfxAtPositionB(SFX_SLIMY_GRAB, &actor->pos, 20.0f);
                 StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 4);
                 return;
             }
@@ -544,7 +545,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             body->state = 8;
             body->unk20 = 0.5f;
             body->unk02 = 1;
-            PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_SLIMY_GRAB, &actor->pos, 20.0f);
             StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xA);
             return;
         }
@@ -578,7 +579,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             }
             body->pullHeight = player->pos.y - actor->pos.y;
             ShowSlimyBody(actor, body);
-            PlaySfxAtPositionB(0xDA, &actor->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_UNK_DA, &actor->pos, 20.0f);
             StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 7);
         }
     }
@@ -701,7 +702,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                     body->pull = 0.0f;
                     body->state = 3U;
                     ShowSlimyBody(actor, body);
-                    PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
+                    PlaySfxAtPositionB(SFX_UNK_CF, &actor->pos, 20.0f);
                     StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 3);
                 } else {
                     body->pull -= 0.2f * body->pull;
@@ -734,7 +735,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->unk02 = 0U;
                 body->unk20 = 1.0f;
                 body->state = 5U;
-                PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
+                PlaySfxAtPositionB(SFX_UNK_CF, &actor->pos, 20.0f);
                 StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 5);
             }
             break;
@@ -811,7 +812,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 ResetWalkerForLaunch(player, 0, 2.0f, -0.7f);
                 body->state = 9U;
                 body->unk02 = 0U;
-                PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
+                PlaySfxAtPositionB(SFX_UNK_CF, &actor->pos, 20.0f);
                 StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xB);
             }
             pull6 = body->pull;

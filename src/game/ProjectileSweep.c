@@ -1177,12 +1177,14 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             {
                 register const f32 *scalep = g_colorQuantizeScale255;
 
-                /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
                 asm {
                     psq_l quantScale, 0(scalep), 0, 0
                 }
-#endif // clang-format on
+#else // clang-format on
+                /* Both halves of the pair are 255. */
+                quantScale = scalep[0];
+#endif
             }
 
             for (i = count; i > 0; i--, cur--) {
@@ -1193,7 +1195,6 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                     register f32 rg;
                     register u8 *dst = rgba;
 
-                    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
                     asm {
                         psq_l rg, 0(src), 0, 0
@@ -1203,7 +1204,18 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                         psq_st rg, 0(dst), 0, 2
                         psq_st ba, 2(dst), 0, 2
                     }
-#endif // clang-format on
+#else // clang-format on
+                    {
+                        /* Byte stores saturate. */
+                        s32 c;
+
+                        for (c = 0; c < 4; c++) {
+                            f32 v = src[c] * quantScale;
+
+                            dst[c] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
+                        }
+                    }
+#endif
                 }
                 *(u32 *) finalColor = *(u32 *) rgba;
                 StepAimRibbonEdge(finalColor, alphaScale, fadeFrac, i, &pos, cur, &perp);

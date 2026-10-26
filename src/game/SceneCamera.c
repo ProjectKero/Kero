@@ -263,20 +263,20 @@ s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
     Plane *pl = planes;
     register f32 ps_1, ps_2;
     register f32 *pp = point;
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l    ps_1, 0(pp), 0, 0
         psq_l    ps_2, 8(pp), 1, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    f32 x = pp[0], y = pp[1], z = pp[2];
+#endif
 
     for (bit = 1; bit < mask; bit <<= 1, pl++) {
         f32 dot;
         {
             register f32 ps_0, ps_3, ps_4;
             register Plane *ppl = pl;
-            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 psq_l    ps_3, 0(ppl), 0, 0
@@ -284,7 +284,9 @@ s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
                 ps_mul   ps_3, ps_3, ps_1
                 PS_DOT_MADD_SUM0(ps_3, ps_3, ps_3, ps_4, ps_2)
             }
-#endif // clang-format on
+#else // clang-format on
+            ps_3 = (ppl->normal.z * z + ppl->normal.x * x) + (ppl->d + ppl->normal.y * y);
+#endif
             dot = ps_3;
         }
         if (dot < 0.0f) {

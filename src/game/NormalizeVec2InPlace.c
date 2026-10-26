@@ -25,7 +25,6 @@ void LerpVec3(void *dest, void *a, void *b, f32 t) {
     register f32 rt = t;
     register f32 p0, p1, pa, pb;
 
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         psq_l p0, 0(ra), 0, 0
@@ -39,7 +38,15 @@ void LerpVec3(void *dest, void *a, void *b, f32 t) {
         psq_st pa, 0(d), 0, 0
         psq_st pb, 8(d), 1, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    f32 *out = (f32 *) d;
+    f32 *from = (f32 *) ra;
+    f32 *to = (f32 *) rb;
+
+    out[0] = (to[0] - from[0]) * rt + from[0];
+    out[1] = (to[1] - from[1]) * rt + from[1];
+    out[2] = (to[2] - from[2]) * rt + from[2];
+#endif
 }
 
 /**
@@ -63,7 +70,6 @@ void NormalizeVec2InPlace(register f32 *v) {
     register const f32 *pThresh = &kNormalizeVec2Epsilon;
     register const f32 *pOne = &kFloatOne;
 
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         psq_l     ps1, 0(v), 0, 0
@@ -86,5 +92,15 @@ void NormalizeVec2InPlace(register f32 *v) {
         ps_muls0  ps0, ps0, ps5
         psq_st    ps0, 0(v), 0, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    f32 length = __builtin_sqrtf(v[0] * v[0] + v[1] * v[1]);
+    f32 scale;
+
+    if (!(length >= *pThresh)) {
+        return;
+    }
+    scale = *pOne / length;
+    v[0] *= scale;
+    v[1] *= scale;
+#endif
 }

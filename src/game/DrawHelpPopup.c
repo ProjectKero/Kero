@@ -18,6 +18,7 @@
 #include "game/MathConstants.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/VertexFormats.h"
+#include "game/SfxIds.h"
 
 
 /* The scoreboard message frame per style (DrawNineSliceFrame). */
@@ -83,7 +84,7 @@ static inline s32 FindNextSelectableItem(PadTriggerPopupRecord *record, s32 inde
  * onto a hidden neighbour scrolls the list: the neighbour is shown and
  * the row HELP_POPUP_VISIBLE_ROWS away is hidden. Plays the cursor sound
  * when the highlight moved. B cancels a cancellable popup; A answers with
- * the highlighted item's id, playing sound 0x178 if the popup closes once
+ * the highlighted item's id, playing SFX_MENU_SELECT if the popup closes once
  * answered and 0x179 otherwise. Always returns 1, so the default handling never runs.
  */
 s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
@@ -147,14 +148,14 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     }
 
     if (!(entry->flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED)) {
-        PlayUISound(0x177);
+        PlayUISound(SFX_MENU_CURSOR);
     }
 
     if (buttons & 0x200) {
         if (record->flags & PAD_TRIGGER_POPUP_CANCELLABLE) {
             record->result = -1;
             record->flags |= PAD_TRIGGER_POPUP_ANSWERED;
-            PlayUISound(0x17B);
+            PlayUISound(SFX_MENU_CANCEL);
         }
     } else if (buttons & 0x100) {
         u8 c2 = record->itemCount;
@@ -169,9 +170,9 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
         record->result = e2->id;
         record->flags |= PAD_TRIGGER_POPUP_ANSWERED;
         if (record->flags & PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED) {
-            PlayUISound(0x178);
+            PlayUISound(SFX_MENU_SELECT);
         } else {
-            PlayUISound(0x179);
+            PlayUISound(SFX_MENU_DECIDE);
         }
     }
 

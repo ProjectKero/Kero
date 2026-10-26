@@ -93,6 +93,7 @@
 #include "game/Font.h"
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -1464,7 +1465,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     }
                     view = ActivateSceneView(scene, 1);
                     StartSceneViewOverhead(view, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
-                    PlayUISound(0x185);
+                    PlayUISound(SFX_OVERHEAD_VIEW);
                     lv->flags &= 0x7FFFFFFF;
                 } else {
                     goto backToAim;
@@ -1481,7 +1482,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     return 2;
                 }
             } else if (mask & 0x400) {
-                PlayUISound(0x17C);
+                PlayUISound(SFX_UNK_17C);
             }
 
             if (view == &scene->views[0] && (dx != 0 || dy != 0)) {
@@ -1682,13 +1683,13 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             SetCharacterReaction(rec, 5);
             kind = 6;
             StartWalkerSweep(anim, &level->sweep, &level->shot);
-            soundEvent = 0x12E;
+            soundEvent = SFX_THROW;
         } else if (level->shot.power < 0.25f) {
             lv->flags |= 0x80;
             SetCharacterReaction(rec, 4);
             kind = 4;
             StartRandomLob(anim, &level->sweep);
-            soundEvent = 0x12F;
+            soundEvent = SFX_THROW_WEAK;
         } else {
             f32 threshold = 0.98f;
 
@@ -1700,11 +1701,11 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 lv->flags |= 0x100;
                 SetCharacterReaction(rec, 3);
                 kind = 0;
-                soundEvent = 0x130;
+                soundEvent = SFX_THROW_PERFECT;
             } else {
                 SetCharacterReaction(rec, 2);
                 kind = 2;
-                soundEvent = 0x12E;
+                soundEvent = SFX_THROW;
             }
             StartWalkerSweepUnscaled(anim, &level->sweep, &level->shot);
         }
@@ -1727,7 +1728,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         if (level->field778 != 3) {
             level->field778 = 3;
             level->field8608 = 0.0f;
-            PlayUISound(0x13C);
+            PlayUISound(SFX_UNK_13C);
             StartCourseEvent(9, 0);
         }
         if (((RenderSlotExtraData *) anim->extraData)->pose != 6) {
@@ -1776,7 +1777,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & 1) {
                     SetMovementPose(anim, 3);
-                    PlaySfxAtPositionB(0x144, &childB->pos, 20.0f);
+                    PlaySfxAtPositionB(SFX_UNK_144, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
@@ -1804,7 +1805,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 if (level->field778 != 3) {
                     level->field778 = 3;
                     AddPlayerSlotCounterDelta(1, 1);
-                    PlayUISound(0x13C);
+                    PlayUISound(SFX_UNK_13C);
                 }
             } else {
                 if (!(lv->flags & 0x200)) {
@@ -2129,7 +2130,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
         if (buttons & 8) {
             if (!(levelData->aimKeysHeld & 1)) {
                 levelData->aimKeysHeld |= 1;
-                PlayUISound(0x12B);
+                PlayUISound(SFX_UNK_12B);
             }
         } else {
             levelData->aimKeysHeld &= ~1;
@@ -2137,7 +2138,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
         if (buttons & 4) {
             if (!(levelData->aimKeysHeld & 2)) {
                 levelData->aimKeysHeld |= 2;
-                PlayUISound(0x12B);
+                PlayUISound(SFX_UNK_12B);
             }
         } else {
             levelData->aimKeysHeld &= ~2;
@@ -2183,7 +2184,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
         if (buttons & 1) {
             if (!(levelData->aimKeysHeld & 4)) {
                 levelData->aimKeysHeld |= 4;
-                PlayUISound(0x12C);
+                PlayUISound(SFX_UNK_12C);
             }
         } else {
             levelData->aimKeysHeld &= ~4;
@@ -2191,7 +2192,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
         if (buttons & 2) {
             if (!(levelData->aimKeysHeld & 8)) {
                 levelData->aimKeysHeld |= 8;
-                PlayUISound(0x12C);
+                PlayUISound(SFX_UNK_12C);
             }
         } else {
             levelData->aimKeysHeld &= ~8;

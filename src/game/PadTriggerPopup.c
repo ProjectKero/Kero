@@ -20,6 +20,7 @@
 #include "dolphin/mtx.h"
 #include "game/RenderPipelineState.h"
 #include "game/VertexFormats.h"
+#include "game/SfxIds.h"
 
 PadTriggerPopupManager *g_padTriggerPopupManager;
 
@@ -483,7 +484,7 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
                         next++;
                     }
                     if (next < record->itemCount) {
-                        sound = 0x177;
+                        sound = SFX_MENU_CURSOR;
                         entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
                         record->items[next].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
                     }
@@ -495,7 +496,7 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
                         prev--;
                     }
                     if (prev >= 0) {
-                        sound = 0x177;
+                        sound = SFX_MENU_CURSOR;
                         entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
                         record->items[prev].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
                     }
@@ -503,7 +504,7 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
 
                 if (buttons & 0x200) {
                     if (record->flags & PAD_TRIGGER_POPUP_CANCELLABLE) {
-                        sound = 0x17B;  // FIXME: we know the sound names from the string data, we need to put them in an enum; I can help identify them as well
+                        sound = SFX_MENU_CANCEL;
                         record->result = -1;
                         record->flags |= PAD_TRIGGER_POPUP_ANSWERED;
                     }
@@ -517,7 +518,7 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
                         }
                         e2++;
                     }
-                    sound = 0x178; // FIXME: we know the sound names from the string data, we need to put them in an enum; I can help identify them as well
+                    sound = SFX_MENU_SELECT;
                     record->result = e2->id;
                     record->flags |= PAD_TRIGGER_POPUP_ANSWERED;
                 }

@@ -74,6 +74,7 @@
 #include "game/ShotMeter.h"
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 /* Aims unkF8 along the actor's flat motion since the last frame, reversed
  * when it moves against its facing while sinking. */
@@ -447,7 +448,7 @@ static inline void SeekTrackCursorToActorHeight(Actor *actor, RenderSlotExtraDat
  * Two cases forward to sibling helpers: case 8/30 re-reads
  * `extraData->0x4` (a secondary node pointer) and forwards it to
  * `ReleaseFly` when it's a live "kind 0xC, sub 3" node; cases 9/10
- * call `PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f)`.
+ * call `PlaySfxAtPositionB(SFX_UNK_14A, &actor->pos, 100.0f)`.
  */
 void SetMovementPose(Actor *actor, s32 pose) {
     RenderSlotExtraData *sub = actor->extraData;
@@ -472,7 +473,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
         newPhase = 0;
         break;
     case 9:
-        PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f);
+        PlaySfxAtPositionB(SFX_UNK_14A, &actor->pos, 100.0f);
         newPhase = 4;
         flags |= 0x40000004;
         break;
@@ -508,7 +509,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
     case 0xA:
         SeekAnimChannel(actor, 4, 0x50C);
         flags |= 0x40000004;
-        PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f);
+        PlaySfxAtPositionB(SFX_UNK_14A, &actor->pos, 100.0f);
         break;
     case 0x19:
         sub->stateTime = 0.0f;
@@ -884,7 +885,7 @@ static inline s32 GetActiveItem(u32 levelFlags) {
  * landing. When the arc lands, the bounce is rejected unless the path's
  * end and every contact with a node lacking flag 0x800 lie further away
  * in XZ than the frog kind's minimum bounce distance. An accepted bounce
- * plays sound 0x14A (0x14B for frog kind 7).
+ * plays SFX_UNK_14A (SFX_UNK_14B for frog kind 7).
  */
 s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     MotionSweep *track;
@@ -1009,7 +1010,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         }
 
         {
-            s32 code = (obj->modelKind == 7) ? 0x14b : 0x14a;
+            s32 code = (obj->modelKind == 7) ? (s32) SFX_UNK_14B : (s32) SFX_UNK_14A;
             PlaySfxAtPositionB(code, &actor->pos, 100.0f);
         }
 
@@ -1178,7 +1179,7 @@ static inline void AimLobMarker(MotionSweep *marker, f32 angle, RenderSlotExtraD
 static inline void LoseShot(Actor *actor, s32 pose) {
     g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
     g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
-    PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
+    PlaySfxAtPositionB(SFX_SHOT_LOST, &actor->pos, 100.0f);
     SetMovementPose(actor, pose);
 }
 
@@ -1239,7 +1240,7 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
             actor->pos = *node;
 
             if (atEnd) {
-                /* A lava bounce. The fifth one ends the run (sound 0x118, pose 0xE);
+                /* A lava bounce. The fifth one ends the run (SFX_SHOT_LOST, pose 0xE);
                  * earlier ones play the bounce sounds, start the sparkle trail and
                  * steer along the stick. Without a stick direction (and always after
                  * the fifth) the bounce turns a random amount, then the trail marker
@@ -1254,8 +1255,8 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
                 } else {
                     Vec stickDir;
 
-                    PlaySfxAtPositionB(0x14D, &actor->pos, 100.0f);
-                    PlaySfxAtPositionB(0xF4, &actor->pos, 100.0f);
+                    PlaySfxAtPositionB(SFX_UNK_14D, &actor->pos, 100.0f);
+                    PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                     g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                     StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
@@ -1303,7 +1304,7 @@ steered:
  * @note Match: 100%
  *
  * The trajectory-follow movement state used past frame 0xD8 (extra->animTime), the
- * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
+ * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (SFX_UNK_14A/SFX_UNK_14B,
  * by the movement kind in extra->modelKind). Past the threshold it re-seeks the
  * track cursor on the first frame, walks the track one step, turns the
  * heading onto the motion, hands off to event 0xC from 0xE9 on,
@@ -1322,7 +1323,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
             extra->flags &= ~0x800;
             SeekTrackCursorToActorHeight(actor, extra);
 
-            PlaySfxAtPositionB((extra->modelKind == 7) + 0x14A, &actor->pos, 100.0f);
+            PlaySfxAtPositionB((extra->modelKind == 7) + SFX_UNK_14A, &actor->pos, 100.0f);
         }
 
         {
@@ -1417,7 +1418,7 @@ static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Act
  *   as in default below. After that the frog follows its sweep path,
  *   testing what it passes (FindNodeHitBySweep/DispatchActorHit); reaching
  *   the fly, or dropping below where it started with a fly still targeted,
- *   eats it: sound 0x159, EatFly, one more fly in the save slot's +0x8E count
+ *   eats it: SFX_EAT_FLY, EatFly, one more fly in the save slot's +0x8E count
  *   (Bottle Cap #19, "Fly", at 50), and the frog falls on (pose 0xC rising,
  *   0xD falling). Missing it, it searches the path ahead for something to
  *   land on (TestPointVsActor/TestVerticalProbeVsActor) and re-levels.
@@ -1480,7 +1481,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
                     && hitNode->type == ACTOR_TYPE_ANIM_BLEND
                     && hitNode->subtype == 3) {
 finish_hit_reaction:
-                    PlaySfxAtPositionB(0x159, &hitNode->pos, 100.0f);
+                    PlaySfxAtPositionB(SFX_EAT_FLY, &hitNode->pos, 100.0f);
                     EatFly(hitNode);
                     {
                         u16 flies = g_currentSaveSlot->fliesEaten;
@@ -1897,7 +1898,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                 s32 flags = extra->flags;
                 if (!(flags & 0x10)) {
                     extra->flags = flags | 0x10;
-                    PlaySfxAtPositionB((extra->modelKind == 7) ? 0x149 : 0x148, &actor->pos, 100.0f);
+                    PlaySfxAtPositionB((extra->modelKind == 7) ? (s32) SFX_UNK_149 : (s32) SFX_UNK_148, &actor->pos, 100.0f);
                 }
             }
         }
@@ -1930,7 +1931,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             case 0xA00:
             case 0x800:
             case 0x200:
-                PlaySfxAtPositionB(0x14E, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_UNK_14E, &actor->pos, 100.0f);
                 /* fallthrough */
             case 0x700:
             case 0x900:
@@ -1942,7 +1943,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             }
 
             if (code == 0 && (s32) g_levelData->courseIndex == 0x11) {
-                PlaySfxAtPositionB(0x102, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_UNK_102, &actor->pos, 100.0f);
             } else {
                 hasCode = code >= 0;
                 if (hasCode) {
@@ -2265,7 +2266,7 @@ collision_tail:
         }
 
         if (extra->sfxEmitter == NULL) {
-            extra->sfxEmitter = SpawnSfxEmitterActor(0x14F, actor, 100.0f);
+            extra->sfxEmitter = SpawnSfxEmitterActor(SFX_UNK_14F, actor, 100.0f);
         }
     }
 
@@ -2451,7 +2452,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
         if (!(extra->flags & 0x10)) {
             extra->flags |= 0x10;
             StartSparkleFlash(actor);
-            PlaySfxAtPositionB(0x150, &actor->pos, 100.0f);
+            PlaySfxAtPositionB(SFX_UNK_150, &actor->pos, 100.0f);
         }
     }
 
@@ -2488,7 +2489,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
                         band2 = FindFirstGroundHit(&hitProbe);
 
                         if (band2 != 0 && (hitProbe.platformNode->flags & 0x1000)) {
-                            /* A lava bounce. The fifth one ends the run (sound 0x118, pose 0xE);
+                            /* A lava bounce. The fifth one ends the run (SFX_SHOT_LOST, pose 0xE);
                              * earlier ones play the bounce sounds, start the sparkle trail and
                              * steer along the stick. Without a stick direction (and always after
                              * the fifth) the bounce turns a random amount, then the trail marker
@@ -2506,8 +2507,8 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
                             } else {
                                 Vec stickDir;
 
-                                PlaySfxAtPositionB(0x14D, &actor->pos, 100.0f);
-                                PlaySfxAtPositionB(0xF4, &actor->pos, 100.0f);
+                                PlaySfxAtPositionB(SFX_UNK_14D, &actor->pos, 100.0f);
+                                PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                                 g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                                 StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
@@ -2671,7 +2672,7 @@ void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) 
         bound = FloorBoundAt(&probe, &actor->pos);
 
         if (bound > actor->pos.y + actor->extentMin.y) {
-            /* A lava bounce. The fifth one ends the run (sound 0x118, pose 0xE);
+            /* A lava bounce. The fifth one ends the run (SFX_SHOT_LOST, pose 0xE);
              * earlier ones play the bounce sounds, start the sparkle trail and
              * steer along the stick. Without a stick direction (and always after
              * the fifth) the bounce turns a random amount, then the trail marker
@@ -2687,8 +2688,8 @@ void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) 
             } else {
                 Vec stickDir;
 
-                PlaySfxAtPositionB(0x14D, &actor->pos, 100.0f);
-                PlaySfxAtPositionB(0xF4, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_UNK_14D, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                 g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                 StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
@@ -2745,7 +2746,7 @@ steered:
  * Unlike the trajectory-follower siblings, this variant doesn't walk a
  * waypoint array: on entry, if `obj->flags` bit 0x80000000 is set,
  * forwards to UpdateSwingTrajectoryMovementState (bit 0x1000 also set) or fires a
- * PlaySfxAtPositionB event (index 0x152/0x153 based on
+ * PlaySfxAtPositionB event (SFX_UNK_152/SFX_UNK_153 based on
  * `obj->modelKind==4`) and falls through. If bit 0x800 is set, clears it and
  * tries FindGroundReachFraction then FindSteppableNodeAhead (both passed a per-segment
  * threshold from the shared `g_frogKindMovementParams` table, indexed by
@@ -2775,7 +2776,7 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
             return;
         }
         SetMovementPose(actor, 0x13);
-        PlaySfxAtPositionB((obj->modelKind == 4) + 0x152, &actor->pos, 100.0f);
+        PlaySfxAtPositionB((obj->modelKind == 4) + SFX_UNK_152, &actor->pos, 100.0f);
     }
 
     if (obj->flags & 0x800) {
@@ -2949,7 +2950,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 
                         AlignActorToTrackSegment(actor, obj);
 
-                        PlaySfxAtPositionB(0x14C, &actor->pos, 100.0f);
+                        PlaySfxAtPositionB(SFX_UNK_14C, &actor->pos, 100.0f);
                     }
                 }
             }
@@ -3112,7 +3113,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
             PlayerKindPreset *owner;
 
             slot->preset.color = slot->nextColor;
-            PlaySfxAtPositionB((slot->nextColor <= 3U ? 0x131 : 0x132), &actor->pos, 100.0f);
+            PlaySfxAtPositionB((slot->nextColor <= 3U ? (s32) SFX_UNK_131 : (s32) SFX_UNK_132), &actor->pos, 100.0f);
             owner = extra->preset;
             if (owner != NULL) {
                 ApplyMovementTextureFrame(extra, owner);
@@ -3314,7 +3315,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 
         if ((probe.platformNode->flags & 0x1000) && !(obj->preset->unk26 & 2)) {
             if (GetActiveItem(g_levelData->flags) != 0xa) {
-                /* A lava bounce. The fifth one ends the run (sound 0x118, pose 0xE);
+                /* A lava bounce. The fifth one ends the run (SFX_SHOT_LOST, pose 0xE);
                  * earlier ones play the bounce sounds, start the sparkle trail and
                  * steer along the stick. Without a stick direction (and always after
                  * the fifth) the bounce turns a random amount, then the trail marker
@@ -3330,8 +3331,8 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
                 } else {
                     Vec aim;
 
-                    PlaySfxAtPositionB(0x14d, &actor->pos, 100.0f);
-                    PlaySfxAtPositionB(0xf4, &actor->pos, 100.0f);
+                    PlaySfxAtPositionB(SFX_UNK_14D, &actor->pos, 100.0f);
+                    PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                     g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                     StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
@@ -3385,7 +3386,7 @@ steered:
  * course mode 3 starts the frog-in camera. Once the animation has ended
  * (0x80000000) it copies the active view's camera into view 0 (mode 3),
  * seats the actor on the ground and ends: with no ground, or ground marked
- * 0x8000, it plays sound 0x118 once and takes pose 6, otherwise it abandons
+ * 0x8000, it plays SFX_SHOT_LOST once and takes pose 6, otherwise it abandons
  * ground movement.
  *
  * While none of flags 0x1A are set it follows the sweep path: the next path
@@ -3436,7 +3437,7 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
             /* fallthrough */
         case 0:
             if (!(g_levelData->flags & LEVEL_FLAG_SHOT_LOST)) {
-                PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_SHOT_LOST, &actor->pos, 100.0f);
                 g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             }
             SetMovementPose(actor, 6);
@@ -3646,11 +3647,11 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 
             modeFlags = g_levelData->flags;
             if (modeFlags & 0x80) {
-                sfx = 0x146;
+                sfx = SFX_UNK_146;
             } else {
-                sfx = 0x145;
+                sfx = SFX_UNK_145;
                 if (modeFlags & 0x100) {
-                    sfx = 0x147;
+                    sfx = SFX_UNK_147;
                 }
             }
             PlaySfxAtPositionB(sfx, &actor->pos, 100.0f);
@@ -3785,10 +3786,10 @@ void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32
             if (obj->sfxEmitter == NULL) {
                 switch (GetCoursePlanetIndex()) {
                 case 2:
-                    obj->sfxEmitter = SpawnSfxEmitterActor(0x10A, actor, 120.0f);
+                    obj->sfxEmitter = SpawnSfxEmitterActor(SFX_TECHTRON_CONVEYOR, actor, 120.0f);
                     break;
                 case 3:
-                    obj->sfxEmitter = SpawnSfxEmitterActor(0xEE, actor, 120.0f);
+                    obj->sfxEmitter = SpawnSfxEmitterActor(SFX_FROSTICLE_CONVEYOR, actor, 120.0f);
                     break;
                 }
             }
@@ -4921,7 +4922,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
 
 sel2_no_ground:
             if (!(g_levelData->flags & LEVEL_FLAG_SHOT_LOST)) {
-                PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_SHOT_LOST, &actor->pos, 100.0f);
                 g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             }
             SetMovementPose(actor, 6);

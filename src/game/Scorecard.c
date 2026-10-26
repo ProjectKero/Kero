@@ -39,6 +39,7 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
+#include "game/SfxIds.h"
 
 
 ScorecardContext *g_scorecardContext;
@@ -559,7 +560,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                     row->y.current = row->y.target = (ctx->rowsShown * 0x58 + 0xD4);
                     break;
                 }
-                PlayUISound(0x183);
+                PlayUISound(SFX_UNK_183);
                 ctx->rowsShown++;
                 if (ctx->rowsShown >= ctx->playerCount) {
                     ctx->state = 6;

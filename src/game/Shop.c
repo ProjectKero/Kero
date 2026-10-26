@@ -53,6 +53,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
+#include "game/SfxIds.h"
 
 ShopState *g_shopState;
 
@@ -707,11 +708,11 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
         switch (mode) {
         case SHOP_GRID_MODE_IDLE: /* idle - awaiting input */
             if (inputBits & PAD_BUTTON_B) {
-                PlayUISound(0x17B);
+                PlayUISound(SFX_MENU_CANCEL);
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
             } else if (inputBits & PAD_BUTTON_X) {
-                PlayUISound(0x187);
+                PlayUISound(SFX_PANEL_OPEN);
                 g_picwickFromShop = 1;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_PICWICK;
@@ -723,39 +724,39 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                     state->field310 = 0.0f;
                     SwitchAnimChannel(state->catalog.hand, 3);
                 } else {
-                    PlayUISound(0x17C);
+                    PlayUISound(SFX_UNK_17C);
                 }
             } else {
                 if (inputBits & PAD_BUTTON_UP) {
                     if (state->field002 != 0 && state->field003 == 0) {
                         state->field002 = 0;
-                        PlayUISound(0x184);
+                        PlayUISound(SFX_UNK_184);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
                 if (inputBits & PAD_BUTTON_DOWN) {
                     if (state->field002 == 0 && state->field003 == 0) {
                         state->field002 = 1;
-                        PlayUISound(0x184);
+                        PlayUISound(SFX_UNK_184);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
                 if (inputBits & PAD_BUTTON_LEFT) {
                     if (state->tab != 0) {
                         state->tab -= 1;
-                        PlayUISound(0x184);
+                        PlayUISound(SFX_UNK_184);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
                 if (inputBits & PAD_BUTTON_RIGHT) {
                     if (state->tab < 2) {
                         state->tab += 1;
-                        PlayUISound(0x184);
+                        PlayUISound(SFX_UNK_184);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
             }
@@ -766,7 +767,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
             } else {
                 u32 price = g_currentSaveSlot->money;
                 if (state->money > price) {
-                    PlayUISound(0x42);
+                    PlayUISound(SFX_COIN);
                     state->money -= 100;
                     state->field30C = (1.0f / 15.0f);
                 } else {
@@ -783,7 +784,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
             if (state->field30C > 0.0f) {
                 state->field30C -= (1.0f / 30.0f);
                 if (state->field30C <= 0.0f) {
-                    PlayUISound(0x3F);
+                    PlayUISound(SFX_UNK_3F);
                 }
             } else {
                 if (state->field310 < 0.03f) {
@@ -830,7 +831,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                 anchor->pos.y -= state->field310;
                 state->mode = SHOP_GRID_MODE_UNKNOWN_4;
                 state->field310 = 0.0f;
-                PlayUISound(0x46);
+                PlayUISound(SFX_UNK_46);
             }
             state->fallSpeed += 1.2f;
             state->popupY += state->fallSpeed;

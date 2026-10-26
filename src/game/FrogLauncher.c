@@ -39,6 +39,7 @@
 #include "game/MotionSweep.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 MotionTrailBuffer g_motionTrailBuffer;
 
@@ -385,7 +386,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             actorLink2 = mark->targetDecal->extraData;
             actorLink2->u.keys.flags &= ~1;
             StartActorEvent(mark->curve, 1);
-            PlaySfxAtPositionB(0x10B, &actor->pos, 100.0f);
+            PlaySfxAtPositionB(SFX_UNK_10B, &actor->pos, 100.0f);
         }
         break;
     }
@@ -442,7 +443,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             mark->target->pos.y = mark->landing->pos.y;
             mark->target->pos.z = mark->landing->pos.z;
             mark->phase = 5U;
-            PlaySfxAtPositionB(0x10D, &mark->curve->pos, 100.0f);
+            PlaySfxAtPositionB(SFX_UNK_10D, &mark->curve->pos, 100.0f);
             StartActorEvent(mark->curve, 9);
         } else if (!(mark->flags & 0x100) && t >= 1.0f) {
             mark->flags |= 0x100;
@@ -458,7 +459,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     }
     case 5: {
         if (mark->timer > g_aimCurveTimings[5]) {
-            PlaySfxAtPositionB(0x10D, &mark->curve->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_UNK_10D, &mark->curve->pos, 20.0f);
             mark->phase = 6U;
         }
         break;

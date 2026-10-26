@@ -20,6 +20,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *extra);
 
@@ -172,7 +173,7 @@ void TickBomb(Scene *scene, Actor *actor) {
                 extra->state = 3;
                 extra->timer = 0.0f;
                 StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
-                PlaySfxAtPositionB(0x15E, &actor->pos, 50.0f);
+                PlaySfxAtPositionB(SFX_UNK_15E, &actor->pos, 50.0f);
             } else {
                 f32 swell = EvaluateEasingCurve(0, extra->timer, 4.0f);
                 f32 grow;

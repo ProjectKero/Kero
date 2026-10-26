@@ -30,6 +30,7 @@
 #include "game/DrawItemList.h"
 #include "game/SpunQuadCorners.h"
 #include "game/AlphaBlend.h"
+#include "game/SfxIds.h"
 
 /**
  * @note Address: 0x8008FDF4
@@ -68,7 +69,7 @@ static void PuffDirtClodDust(Actor *actor);
  * comes near the clod puffs dust: it spawns a sound-emitter actor at the origin of its
  * space (SpawnPositionedEmitter) with a particle actor carrying a task (AllocParticleTask, table
  * entry 6, or 8 when the clod has a dust texture) whose callbacks StopDirtClodDust and
- * IsDirtClodDustDone are registered by StartFollowLimitTimer, plays sound 0x129 and
+ * IsDirtClodDustDone are registered by StartFollowLimitTimer, plays SFX_DIRT_CLOD_PUFF and
  * goes to 2. State 2 returns to 0 when the player is gone and to 1 when it
  * moves away. Returns 0.
  */
@@ -89,7 +90,7 @@ s32 TickDirtClod(Scene *scene, Actor *actor) {
         } else if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
             ((DirtClodExtraData *) actor->extraData)->state = 2;
             PuffDirtClodDust(actor);
-            PlaySfxAtPositionB(0x129, &actor->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_DIRT_CLOD_PUFF, &actor->pos, 20.0f);
         }
         break;
     case 2:

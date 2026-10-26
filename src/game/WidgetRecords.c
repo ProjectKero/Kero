@@ -31,6 +31,7 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/VertexFormats.h"
+#include "game/SfxIds.h"
 
 WidgetRecordManager *g_widgetRecordManager;
 
@@ -514,7 +515,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
  * With flags bit 0x20 set, releases the record like
  * FreeRecordHeapBuffers. Otherwise starts its closing animation: sets
  * flags bit 0x1000, resets `phase` to 0 and `rate` to 2.0, and plays UI
- * sound 0x183.
+ * SFX_UNK_183.
  */
 void CloseWidgetRecord(WidgetRecord *record) {
     u16 flags = record->flags;
@@ -525,7 +526,7 @@ void CloseWidgetRecord(WidgetRecord *record) {
         record->flags = flags | 0x1000;
         record->phase = 0.0f;
         record->rate = 2.0f;
-        PlayUISound(0x183);
+        PlayUISound(SFX_UNK_183);
     }
 }
 
@@ -657,7 +658,7 @@ void AdvanceMessageTypewriter(WidgetRecord *record, s32 flags, f32 dt) {
                 if (record->col > record->indentCol) {
                     record->flags |= 0x200;
                 }
-                PlayUISound(0x181);
+                PlayUISound(SFX_MESSAGE_CLOSE);
             }
             record->flags &= ~0x2;
             record->text = NULL;
@@ -950,7 +951,6 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
             register void *pIn = &packedColor;
             register f32 *pOut = rgba;
             register f32 *pConst;
-            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 psq_l  rg, 0(pIn), 0, 2
@@ -962,7 +962,16 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
                 psq_st rg, 0(pOut), 0, 0
                 psq_st ba, 8(pOut), 0, 0
             }
-#endif // clang-format on
+#else // clang-format on
+            {
+                u8 *bytes = (u8 *) pIn;
+
+                pOut[0] = bytes[0] * g_colorByteScale[0];
+                pOut[1] = bytes[1] * g_colorByteScale[1];
+                pOut[2] = bytes[2] * g_colorByteScale[0];
+                pOut[3] = bytes[3] * g_colorByteScale[1];
+            }
+#endif
         }
 
         MulVec4InPlace(rgba, record->tint);

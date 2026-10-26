@@ -35,6 +35,7 @@
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
 #include "game/DistSqXZ.h"
+#include "game/SfxIds.h"
 
 /**
  * @note Address: 0x80074248
@@ -210,7 +211,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, void *unused, FlyingWhaleExtraData *c
                 ctx->state = 1;
                 visual = ctx->owner;
                 StartActorEvent(visual, 1);
-                PlaySfxAtPositionB(0xEC, &ctx->owner->pos, 50.0f);
+                PlaySfxAtPositionB(SFX_UNK_EC, &ctx->owner->pos, 50.0f);
                 return 1;
             }
         }
@@ -220,7 +221,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, void *unused, FlyingWhaleExtraData *c
     if (timer) {
         if (ctx->soundTimer >= 10.0f) {
             if (MTRandomSmall() & 1) {
-                PlaySfxAtPositionB(0xED, &ctx->owner->pos, 40.0f);
+                PlaySfxAtPositionB(SFX_FLYING_WHALE_CALL, &ctx->owner->pos, 40.0f);
             }
             ctx->soundTimer = 0.0f;
         }
@@ -352,7 +353,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         ownerExtra = extra->owner->extraData;
         if (!(extra->flags & 1) && ownerExtra->animTime >= 0xA64) {
             extra->flags |= 1;
-            extra->sfx = PlaySfx(0xF0);
+            extra->sfx = PlaySfx(SFX_FLYING_WHALE_HOLD);
         }
         if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
             StartActorEvent(extra->owner, 2);
@@ -406,7 +407,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
             if (extra->sfx != -1U) {
                 KeyOffSfxVoice(extra->sfx);
             }
-            PlaySfxAtPositionB(0x154, &player->pos, 50.0f);
+            PlaySfxAtPositionB(SFX_UNK_154, &player->pos, 50.0f);
             extra->player = NULL;
             extra->state = 4;
             extra->flags &= ~1;

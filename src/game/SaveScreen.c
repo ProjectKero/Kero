@@ -51,6 +51,7 @@
 #include "game/KeroVM.h"
 #include "musyx/musyx.h"
 #include "game/VertexFormats.h"
+#include "game/SfxIds.h"
 
 extern void *g_saveFileComments[6]; /* a per-language table indexed by GetLanguage()'s return value, like
                                 * g_saveMessageTexts[6] */
@@ -1380,17 +1381,17 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         if ((pad->trg & (PAD_BUTTON_DOWN | PAD_BUTTON_UP | PAD_SYNTH_SUBSTICK_UP |
                 PAD_SYNTH_SUBSTICK_DOWN | PAD_SYNTH_STICK_UP | PAD_SYNTH_STICK_DOWN)) != 0) {
             state->cursor ^= 1;
-            PlayUISound(0x177);
+            PlayUISound(SFX_MENU_CURSOR);
         }
 
         bits = pad->trg;
         if (bits & (PAD_BUTTON_B | PAD_BUTTON_A)) {
             if (bits & PAD_BUTTON_B) {
-                PlayUISound(0x17B);
+                PlayUISound(SFX_MENU_CANCEL);
                 events->globals[SCRIPT_GLOBAL_DIALOG_CHOICE] = -1;
             } else if (bits & PAD_BUTTON_A) {
                 events->globals[SCRIPT_GLOBAL_DIALOG_CHOICE] = (state->cursor == 0);
-                PlayUISound(0x178);
+                PlayUISound(SFX_MENU_SELECT);
             }
             events->globals[SCRIPT_GLOBAL_DIALOG_STEP] += 1;
             state->flags &= ~1;
@@ -1540,7 +1541,7 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *
  * One-time-init clears `recordCount`, `unk69` and `cardStatus` (guarded
  * by `subStep`). If `pad->trg` has
- * bit 0x200 set, plays UI sound 0x17B, clears `saveResult`, and
+ * bit 0x200 set, plays SFX_MENU_CANCEL, clears `saveResult`, and
  * returns 0 early. Otherwise calls ProbeCardStatus(state, 0); if the result
  * differs from the cached `cardStatus`, updates it and (for result
  * 1/2/3 only) sets `messageKind` to 0/5/1 respectively, returning
@@ -1557,7 +1558,7 @@ s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         state->subStep = 1;
     }
     if (pad->trg & PAD_BUTTON_B) {
-        PlayUISound(0x17b);
+        PlayUISound(SFX_MENU_CANCEL);
         state->saveResult = 0;
         return 0;
     }

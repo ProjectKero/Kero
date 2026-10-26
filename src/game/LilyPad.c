@@ -30,6 +30,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/RotatePoint.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 /**
  * @note Address: 0x8005426C
@@ -451,7 +452,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
         targetExtra->flags |= 1;
         targetExtra->rider = mover;
         targetExtra->state = 1;
-        PlaySfxAtPositionB(0x11c, &target->pos, 20.0f);
+        PlaySfxAtPositionB(SFX_LILY_PAD_LAND, &target->pos, 20.0f);
         return 1;
     }
     return 0;

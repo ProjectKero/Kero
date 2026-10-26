@@ -99,6 +99,7 @@
 #include "game/SkyDome.h"
 #include "game/WorldHubState.h"
 #include "musyx/musyx.h"
+#include "game/SfxIds.h"
 
 /* Per language, the results script's argument holding that language's
  * message, counted back from the end of its arguments. */
@@ -2997,7 +2998,7 @@ void OpSetFrogColor(KeroFiber *dest, void *stackRaw) {
  *
  * Scores event `stack[-2]`, variant `stack[-1]` (see ComboScoreEntry): for
  * non-negative points, plays the sound for the level's combo
- * (0x133-0x136); a penalty plays 0x169 instead, unless the active item
+ * (SFX_COMBO_1-SFX_COMBO_4); a penalty plays SFX_COMBO_PENALTY instead, unless the active item
  * (-1 while flag 0x08000000 is set) is 0xF, where it scores 0 silently. Returns
  * (combo + 1) * points, then resets or raises the combo per the entry's masks.
  */
@@ -3010,16 +3011,16 @@ void OpScoreComboEvent(KeroFiber *record, void *stack) {
     if (level >= 0) {
         switch (g_levelData->combo) {
         case 0:
-            soundId = 0x133;
+            soundId = SFX_COMBO_1;
             break;
         case 1:
-            soundId = 0x134;
+            soundId = SFX_COMBO_2;
             break;
         case 2:
-            soundId = 0x135;
+            soundId = SFX_COMBO_3;
             break;
         default:
-            soundId = 0x136;
+            soundId = SFX_COMBO_4;
             break;
         }
     } else {
@@ -3028,7 +3029,7 @@ void OpScoreComboEvent(KeroFiber *record, void *stack) {
         if (pendingId == 0xF) {
             level = 0;
         } else {
-            soundId = 0x169;
+            soundId = SFX_COMBO_PENALTY;
         }
     }
 

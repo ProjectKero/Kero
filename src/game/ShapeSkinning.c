@@ -188,6 +188,10 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
     register f32 minZ;
     register f32 maxXY;
     register f32 maxZ;
+#ifndef __MWERKS__
+    Vec boundsMin;
+    Vec boundsMax;
+#endif
 
     src = (ShapeSkinVertex *) prim->vertices;
     start = slot->vertexCursor;
@@ -201,7 +205,6 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
     {
         register f32 *seed = g_emptyBoundsSeed;
 
-        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         asm {
             psq_l maxXY, 0(seed), 0, 0
@@ -209,7 +212,12 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
             ps_mr maxZ, maxXY
             ps_mr minZ, minXY
         }
-#endif // clang-format on
+#else // clang-format on
+        boundsMax.x = boundsMax.z = seed[0];
+        boundsMax.y = seed[1];
+        boundsMin.x = boundsMin.z = seed[2];
+        boundsMin.y = seed[3];
+#endif
     }
     dst = start;
     for (i = 0; i < prim->vertexCount; dst++, src++, i++) {
@@ -220,7 +228,6 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
         register f32 nrmXY;
         register f32 nrmZ;
 
-        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         asm {
             ps_sub posXY, posXY, posXY
@@ -228,7 +235,13 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
             ps_sub nrmXY, nrmXY, nrmXY
             ps_sub nrmZ, nrmZ, nrmZ
         }
-#endif // clang-format on
+#else // clang-format on
+        Vec pos;
+        Vec nrm;
+
+        pos.x = pos.y = pos.z = 0.0f;
+        nrm.x = nrm.y = nrm.z = 0.0f;
+#endif
         for (j = 0; j < count; j++) {
             register f32 *m = g_boneMatrices[stream[0]][0];
             register f32 v;
@@ -242,7 +255,6 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
             register f32 m20;
             register f32 m22;
 
-            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             asm {
                 psq_l     nXY, 0(m), 0, 0
@@ -275,14 +287,27 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
                 ps_madds0 nrmXY, nXY, v, nrmXY
                 ps_madds0 nrmZ, nZ, v, nrmZ
             }
-#endif // clang-format on
+#else // clang-format on
+            f32 x = src->pos.x, y = src->pos.y, z = src->pos.z;
+            f32 nx = src->normal.x / 16384.0f;
+            f32 ny = src->normal.y / 16384.0f;
+            f32 nz = src->normal.z / 16384.0f;
+            f32 w = (s16) stream[1] / 16384.0f;
+            f32 (*bm)[4] = (f32 (*)[4]) m;
+
+            pos.x += (bm[3][0] + bm[0][0] * x + bm[1][0] * y + bm[2][0] * z) * w;
+            pos.y += (bm[3][1] + bm[0][1] * x + bm[1][1] * y + bm[2][1] * z) * w;
+            pos.z += (bm[3][2] + bm[0][2] * x + bm[1][2] * y + bm[2][2] * z) * w;
+            nrm.x += (bm[0][0] * nx + bm[1][0] * ny + bm[2][0] * nz) * w;
+            nrm.y += (bm[0][1] * nx + bm[1][1] * ny + bm[2][1] * nz) * w;
+            nrm.z += (bm[0][2] * nx + bm[1][2] * ny + bm[2][2] * nz) * w;
+#endif
             stream += 2;
         }
         {
             register f32 t0;
             register f32 t1;
 
-            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             asm {
                 psq_st posXY, 0(dst), 0, 0
@@ -298,13 +323,23 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
                 ps_sel maxXY, t0, maxXY, posXY
                 ps_sel maxZ, t1, maxZ, posZ
             }
-#endif // clang-format on
+#else // clang-format on
+            dst->pos = pos;
+            dst->normal.x = PsQuantizeS16(nrm.x, 14);
+            dst->normal.y = PsQuantizeS16(nrm.y, 14);
+            dst->normal.z = PsQuantizeS16(nrm.z, 14);
+            if (boundsMin.x - pos.x >= 0.0f) boundsMin.x = pos.x;
+            if (boundsMin.y - pos.y >= 0.0f) boundsMin.y = pos.y;
+            if (boundsMin.z - pos.z >= 0.0f) boundsMin.z = pos.z;
+            if (!(boundsMax.x - pos.x >= 0.0f)) boundsMax.x = pos.x;
+            if (!(boundsMax.y - pos.y >= 0.0f)) boundsMax.y = pos.y;
+            if (!(boundsMax.z - pos.z >= 0.0f)) boundsMax.z = pos.z;
+#endif
         }
     }
     {
         register Vec *out = bounds;
 
-        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         asm {
             psq_st minXY, 0(out), 0, 0
@@ -312,7 +347,10 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
             psq_st maxXY, 0xc(out), 0, 0
             psq_st maxZ, 0x14(out), 1, 0
         }
-#endif // clang-format on
+#else // clang-format on
+        out[0] = boundsMin;
+        out[1] = boundsMax;
+#endif
     }
     return start;
 }
@@ -329,7 +367,6 @@ static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, Vec
     register f32 oXY;
     register f32 pZ;
 
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         psq_l     v, 0(src), 0, 0
@@ -356,7 +393,14 @@ static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, Vec
         psq_st    oXY, 0(dst), 0, 0
         psq_st    oZ, 8(dst), 1, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    f32 x = src[0], y = src[1], z = src[2];
+    f32 weight = w->weight / 16384.0f;
+
+    dst->x += (m[3][0] + m[0][0] * x + m[1][0] * y + m[2][0] * z) * weight;
+    dst->y += (m[3][1] + m[0][1] * x + m[1][1] * y + m[2][1] * z) * weight;
+    dst->z += (m[3][2] + m[0][2] * x + m[1][2] * y + m[2][2] * z) * weight;
+#endif
 }
 
 /* The model a render slot draws. */

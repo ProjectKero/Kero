@@ -42,6 +42,7 @@
 #include "game/MotionSweep.h"
 #include "game/SpunQuadCorners.h"
 #include "game/AlphaBlend.h"
+#include "game/SfxIds.h"
 
 /**
  * @note Address: 0x80051DF4
@@ -230,16 +231,16 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     state->launched = 0;
     switch (state->courseGroup) {
     case 1:
-        PlaySfxAtPositionB(0xFB, &launchPad->pos, 20.0f);
+        PlaySfxAtPositionB(SFX_UNK_FB, &launchPad->pos, 20.0f);
         break;
     case 2:
-        PlaySfxAtPositionB(0xE9, &launchPad->pos, 20.0f);
+        PlaySfxAtPositionB(SFX_FROSTICLE_TELEPORT_LAUNCH, &launchPad->pos, 20.0f);
         break;
     case 3:
-        PlaySfxAtPositionB(0xDD, &launchPad->pos, 20.0f);
+        PlaySfxAtPositionB(SFX_HYPNOTRON_TELEPORT_LAUNCH, &launchPad->pos, 20.0f);
         break;
     default:
-        PlaySfxAtPositionB(0x11B, &launchPad->pos, 20.0f);
+        PlaySfxAtPositionB(SFX_RIBBETOPIA_TELEPORT_LAUNCH, &launchPad->pos, 20.0f);
         break;
     }
     marker = SpawnTeleportMarker(launchPad, player, 3);
@@ -338,7 +339,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                     StartFollowLimitTimer(marker, 1.0f, StopTeleportEntryParticles, AreTeleportEntryParticlesDone);
                     switch (state->courseGroup) {
                     case 1:
-                        PlaySfxAtPositionB(0x14E, &actor->pos, 20.0f);
+                        PlaySfxAtPositionB(SFX_UNK_14E, &actor->pos, 20.0f);
                         break;
                     }
                     playerExtra->pose = 8;
@@ -368,16 +369,16 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                 SwitchAnimChannel(player, 0x10);
                 switch (state->courseGroup) {
                 case 1:
-                    PlaySfxAtPositionB(0xFA, &actor->pos, 20.0f);
+                    PlaySfxAtPositionB(SFX_LAVATRON_TELEPORT, &actor->pos, 20.0f);
                     break;
                 case 2:
-                    PlaySfxAtPositionB(0xE8, &actor->pos, 20.0f);
+                    PlaySfxAtPositionB(SFX_FROSTICLE_TELEPORT, &actor->pos, 20.0f);
                     break;
                 case 3:
-                    PlaySfxAtPositionB(0xDC, &actor->pos, 20.0f);
+                    PlaySfxAtPositionB(SFX_HYPNOTRON_TELEPORT, &actor->pos, 20.0f);
                     break;
                 default:
-                    PlaySfxAtPositionB(0x11A, &actor->pos, 20.0f);
+                    PlaySfxAtPositionB(SFX_RIBBETOPIA_TELEPORT, &actor->pos, 20.0f);
                     break;
                 }
                 StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) actor, 1);

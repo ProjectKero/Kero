@@ -31,6 +31,7 @@
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
+#include "game/SfxIds.h"
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 static inline s32 IsInAirbornePose(Actor *actor) {
@@ -119,7 +120,7 @@ static inline void StartElevatorStep(Actor *actor, s32 event, ElevatorExtraData 
  * Tick of an Elevator, which carries the frog HitElevator took hold of
  * between its waypoints. Once
  * `age` passes 3.0f seconds it raises flag 0x100 on itself. State 1
- * waits 3.0f seconds, starts its motor sound (0xD9) and goes to 2.
+ * waits 3.0f seconds, starts its motor sound (SFX_ELEVATOR_RUN) and goes to 2.
  * State 2 carries: the elevator moves from waypoint `cur` to `next` over
  * `segmentTime` seconds while it turns about the up axis by 0.5235988f (30 degrees) per
  * second and the held actor keeps its offset, turned the same way; at the end
@@ -151,7 +152,7 @@ void TickElevator(Scene *scene, Actor *actor) {
     case 1:
         extra->timer += scene->frameDt;
         if (extra->timer >= 3.0f) {
-            extra->voice = PlaySfx(0xD9);
+            extra->voice = PlaySfx(SFX_ELEVATOR_RUN);
             extra->timer = 0.0f;
             extra->state = 2;
         }
@@ -178,7 +179,7 @@ void TickElevator(Scene *scene, Actor *actor) {
         if (extra->voice != SND_ID_ERROR) {
             KeyOffSfxVoice(extra->voice);
         }
-        PlaySfxAtPositionB(0xDE, &actor->pos, 40.0f);
+        PlaySfxAtPositionB(SFX_ELEVATOR_STOP, &actor->pos, 40.0f);
         extra->timer = 0.0f;
         extra->state = 4;
         break;

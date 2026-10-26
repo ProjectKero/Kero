@@ -24,10 +24,19 @@
 /* Stores `value` into `*out` as an s16 with 10 fraction bits, through the
  * GQR6 format GenerateDomeConeMesh programs (OSFastCast.h's technique). */
 static inline void StoreTexCoord(register f32 value, register s16 *out) {
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm { psq_st value, 0(out), 1, 6 }
-#endif // clang-format on
+#else // clang-format on
+    /* Quantized stores truncate toward zero and saturate. */
+    value *= 1024.0f;
+    if (value >= 32767.0f) {
+        *out = 32767;
+    } else if (value <= -32768.0f) {
+        *out = -32768;
+    } else {
+        *out = (s16) value;
+    }
+#endif
 }
 
 static inline void SetSkyDomeVertex(SkyDomeVertex *vtx, Vec *pos, f32 s, f32 t) {
@@ -241,10 +250,12 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
     {
         register u32 gqr = 0x0A070A07;
 
-        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         asm { mtspr GQR6, gqr }
-#endif // clang-format on
+#else // clang-format on
+        /* No GQRs here: StoreTexCoord applies the 10 fraction bits itself. */
+        (void) gqr;
+#endif
     }
 
     segStep = (PI_F / 2.0f) / dome->segments;

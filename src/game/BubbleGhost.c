@@ -39,6 +39,7 @@
 #include "game/MotionSweep.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 
 s16 kBubbleGhostPointTable[2][4] = {
@@ -192,7 +193,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
             extra->flags &= ~4;
             extra->bubble->flags |= 0x40;
             extra->state = 3;
-            PlaySfxAtPositionB(0xFD, &actor->pos, 15.0f);
+            PlaySfxAtPositionB(SFX_UNK_FD, &actor->pos, 15.0f);
         }
         break;
     case 3:
@@ -297,7 +298,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
                 ReleaseActor(g_scene->actorPool, extra->sfx);
                 extra->sfx = NULL;
             }
-            PlaySfxAtPositionB(0xFF, &actor->pos, 15.0f);
+            PlaySfxAtPositionB(SFX_UNK_FF, &actor->pos, 15.0f);
             return 1;
         }
     }
@@ -334,7 +335,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
  *
  * Given `actor`'s extra data (`tr`): calls
  * ConfigureActorSubStateEffect(tr->effectA, actor, 2, 1.0f), then
- * StartFadeAnimation on the same effect, then plays sound 0xFF at `actor`.
+ * StartFadeAnimation on the same effect, then plays SFX_UNK_FF at `actor`.
  * Increments `pointColumn` and sets `state` to 8 while it is still < 4,
  * else 9. Called by OpTriggerBubbleGhostEffect.
  */
@@ -343,7 +344,7 @@ void TriggerBubbleGhostEffect(Actor *actor) {
 
     ConfigureActorSubStateEffect(tr->effectA, actor, 2, 1.0f);
     StartFadeAnimation(tr->effectA, 2, NULL);
-    PlaySfxAtPositionB(0xff, &actor->pos, 15.0f);
+    PlaySfxAtPositionB(SFX_UNK_FF, &actor->pos, 15.0f);
 
     tr->pointColumn += 1;
 
@@ -488,7 +489,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             extra->spinAxis = g_unitAxes[0];
             StartStepTracker(&g_timedEventLog, 0);
             extra->flags |= 2;
-            extra->sfx = SpawnSfxEmitterActor(0xFE, actor, 40.0f);
+            extra->sfx = SpawnSfxEmitterActor(SFX_BUBBLE_GHOST_SPIN, actor, 40.0f);
         } else {
             Vec target;
             f32 t;

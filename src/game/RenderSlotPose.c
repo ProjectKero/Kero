@@ -21,6 +21,7 @@
 #include "game/ShapeRecord.h"
 #include "game/WorldHubState.h"
 #include "game/DistSqXZ.h"
+#include "game/SfxIds.h"
 
 /*
  * Posed render slots: a hub character's current pose picks its animation.
@@ -135,7 +136,7 @@ static inline void StartWalkPose(Actor *actor, RenderSlotExtraData *extra) {
  * Pose 0 of UpdateHubPosedCharacter's character: idle (animation 0) until
  * `walkRequest` turns positive, then walks (1, then the loop 2) until it
  * returns to zero, ending the walk with 3 or 4. The walk plays footstep
- * sounds 0x18D and 0x18E, flags 0x1000 and 0x2000 marking which step was
+ * sounds SFX_HUB_STEP_1 and SFX_HUB_STEP_2, flags 0x1000 and 0x2000 marking which step was
  * played.
  */
 void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
@@ -156,11 +157,11 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
         }
         if (!(extra->flags & 0x1000)) {
             if (extra->animTime >= 0x74 && extra->animTime < 0x17F) {
-                sfx = 0x18D;
+                sfx = SFX_HUB_STEP_1;
                 extra->flags = (extra->flags & ~0x2000) | 0x1000;
             }
         } else if (!(extra->flags & 0x2000) && extra->animTime >= 0x17F) {
-            sfx = 0x18E;
+            sfx = SFX_HUB_STEP_2;
             extra->flags = (extra->flags & ~0x1000) | 0x2000;
         }
         break;
@@ -171,11 +172,11 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
             extra->flags &= 0x3000;
         }
         if (!(extra->flags & 0x1000) && extra->animTime >= 0x42) {
-            sfx = 0x18D;
+            sfx = SFX_HUB_STEP_1;
             extra->flags |= 0x1000;
         }
         if (!(extra->flags & 0x2000) && extra->animTime >= 0xFA) {
-            sfx = 0x18E;
+            sfx = SFX_HUB_STEP_2;
             extra->flags |= 0x2000;
         }
         break;
@@ -195,7 +196,7 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
  *
  * Update for the hub character posed by SetHubCharacterPose. Pose 0 walks
  * (UpdateHubCharacterWalkPose). Pose 1 plays animation 5, then loops 7, now and then
- * breaking into 6 (with sound 0x49), until SetHubCharacterPose queues 8 to end
+ * breaking into 6 (with SFX_HUB_IDLE), until SetHubCharacterPose queues 8 to end
  * it; animation 0 then returns it to pose 0. Each animation shows its
  * own face texture, and the root motion moves the character along its
  * facing direction.
@@ -214,7 +215,7 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
                 extra->pendingAnim = 7;
                 break;
             case 6:
-                PlaySfxAtPositionB(0x49, &actor->pos, 20.0f);
+                PlaySfxAtPositionB(SFX_HUB_IDLE, &actor->pos, 20.0f);
                 extra->pendingAnim = 7;
                 break;
             case 7:
@@ -269,8 +270,8 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * Walks after the course select's first model (WorldHubState.models[0]):
  * idle (animation 0) until it is 1.5 away, then starts walking
  * (animation 1, then the walk loop 2 at speed 1.25), and ends the walk
- * (animation 3) once within 1.0. The walk plays footstep sounds 0x4A and
- * 0x4B, flags 0x1000 and 0x2000 marking which step was played. The
+ * (animation 3) once within 1.0. The walk plays footstep sounds SFX_FOLLOWER_STEP_1 and
+ * SFX_FOLLOWER_STEP_2, flags 0x1000 and 0x2000 marking which step was played. The
  * character always turns to face the model.
  */
 void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
@@ -295,11 +296,11 @@ void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         }
         if (!(extra->flags & 0x1000)) {
             if (extra->animTime >= 0x74) {
-                sfx = 0x4A;
+                sfx = SFX_FOLLOWER_STEP_1;
                 extra->flags = (extra->flags & ~0x2000) | 0x1000;
             }
         } else if (!(extra->flags & 0x2000) && extra->animTime >= 0x13C) {
-            sfx = 0x4B;
+            sfx = SFX_FOLLOWER_STEP_2;
             extra->flags = (extra->flags & ~0x1000) | 0x2000;
         }
         break;
@@ -307,9 +308,9 @@ void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         extra->animSpeed = 1.0f;
         extra->pendingAnim = 0;
         if (extra->animTime == 0x84) {
-            sfx = 0x4A;
+            sfx = SFX_FOLLOWER_STEP_1;
         } else if (extra->animTime == 0xA5) {
-            sfx = 0x4B;
+            sfx = SFX_FOLLOWER_STEP_2;
         }
         break;
     }

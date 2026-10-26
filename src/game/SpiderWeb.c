@@ -20,6 +20,7 @@
 #include "dolphin/mtx.h"
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
+#include "game/SfxIds.h"
 
 /**
  * @note Address: 0x80053624
@@ -145,7 +146,7 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
 
             ResetWalkerForLaunch((Actor *) attached, 0, speed2, angle);
             sub->holder = NULL;
-            PlaySfxAtPositionB(0x107, &actor->pos, 60.0f);
+            PlaySfxAtPositionB(SFX_SPIDER_WEB_LAUNCH, &actor->pos, 60.0f);
 
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (sub->sides & 1) {
@@ -247,7 +248,7 @@ static inline void HitSpiderWebSide(TrampolineExtraData *targetExtra, s32 side, 
  * A frog lands on a scripted web (code 0x13): unless the level is locked or
  * the frog is flagged 0x80, it is held on the web's nearest spoke (pose 8),
  * and the web starts its press (state 1). Landing in the inner two thirds of
- * the web runs event 1 and sound 0x105, further out event 2 and sound 0x106.
+ * the web runs event 1 and SFX_SPIDER_WEB_CATCH_INNER, further out event 2 and SFX_SPIDER_WEB_CATCH_OUTER.
  * Returns 1 when caught, 2 when not, 0 to ignore.
  */
 s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
@@ -288,9 +289,9 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
             dx += dz * dz;
 
             if (dx < half * half) {
-                HitSpiderWebSide(targetExtra, 1, target, 0x105);
+                HitSpiderWebSide(targetExtra, 1, target, SFX_SPIDER_WEB_CATCH_INNER);
             } else {
-                HitSpiderWebSide(targetExtra, 2, target, 0x106);
+                HitSpiderWebSide(targetExtra, 2, target, SFX_SPIDER_WEB_CATCH_OUTER);
             }
 
             target->shapeIndex = g_ringTargetShapeIndex;

@@ -41,6 +41,7 @@
 #include "game/main.h"
 #include "game/VsSetupState.h"
 #include "game/PollPads.h"
+#include "game/SfxIds.h"
 
 VsSetupWizard *g_vsSetupState;
 
@@ -788,7 +789,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
         case 1:
             BuildVsPlayerOrder(wizard);
             if (padTrig & 0x200) {
-                PlayUISound(0x17B);
+                PlayUISound(SFX_MENU_CANCEL);
             } else if (padTrig & 0x100) {
                 if (wizard->scoringMode != 0) {
                     wizard->optionScale[wizard->optionCursor].target = 1.0f;
@@ -820,7 +821,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->panelX[1].target = 0.0f;
                     wizard->panelX[1].rate = 0.2f;
                 }
-                PlayUISound(0x178);
+                PlayUISound(SFX_MENU_SELECT);
             } else {
                 if (padTrig & 8) {
                     if (wizard->scoringMode != 0) {
@@ -833,9 +834,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->scoringChoices[1].scale.rate = 0.3f;
                         wizard->scoringChoices[1].alpha.target = 0.0f;
                         wizard->scoringChoices[1].alpha.rate = 0.3f;
-                        PlayUISound(0x177);
+                        PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
                 if (padTrig & 4) {
@@ -849,9 +850,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->scoringChoices[0].scale.rate = 0.3f;
                         wizard->scoringChoices[0].alpha.target = 0.0f;
                         wizard->scoringChoices[0].alpha.rate = 0.3f;
-                        PlayUISound(0x177);
+                        PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
             }
@@ -864,7 +865,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 wizard->panelX[1].rate = 0.3f;
                 wizard->panelX[0].target = 0.0f;
                 wizard->panelX[0].rate = 0.2f;
-                PlayUISound(0x17B);
+                PlayUISound(SFX_MENU_CANCEL);
             } else if (padTrig & 0x100) {
                 optionCursor = wizard->optionCursor;
                 if (optionCursor == 0) {
@@ -893,7 +894,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->panelX[2].target = 0.0f;
                     wizard->panelX[2].rate = 0.2f;
                 }
-                PlayUISound(0x178);
+                PlayUISound(SFX_MENU_SELECT);
             } else {
                 if (padTrig & 8) {
                     optionCursor = wizard->optionCursor;
@@ -915,9 +916,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                             wizard->slotScale[wizard->slotCursor].target = 1.25f;
                             wizard->slotScale[wizard->slotCursor].rate = 0.4f;
                         }
-                        PlayUISound(0x177);
+                        PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
                 if (padTrig & 4) {
@@ -932,9 +933,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->optionScale[wizard->optionCursor].rate = 0.4f;
                         wizard->optionAlpha[wizard->optionCursor].target = 255.0f;
                         wizard->optionAlpha[wizard->optionCursor].rate = 0.2f;
-                        PlayUISound(0x177);
+                        PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
             }
@@ -970,10 +971,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->panelX[1].rate = 0.2f;
                 }
                 wizard->fieldB1B = 0U;
-                PlayUISound(0x17B);
+                PlayUISound(SFX_MENU_CANCEL);
             } else if (padTrig & 0x100) {
                 if (wizard->fieldB1B != 0) {
-                    PlayUISound(0x17C);
+                    PlayUISound(SFX_UNK_17C);
                 } else {
                     wizard->phase = 4U;
                     wizard->field31 = 0U;
@@ -983,7 +984,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->panelX[2].rate = 0.2f;
                     wizard->panelX[3].target = 0.0f;
                     wizard->panelX[3].rate = 0.2f;
-                    PlayUISound(0x178);
+                    PlayUISound(SFX_MENU_SELECT);
                 }
             } else {
                 if (padTrig & 8) {
@@ -991,7 +992,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->playerOrder[wizard->slotCursor] = (GetOrderedPad(wizard, wizard->slotCursor) + 4) % 5;
                         playerOrder = GetOrderedPad(wizard, wizard->slotCursor);
                     } while (playerOrder != 4 && wizard->pads[playerOrder]->err == PAD_ERR_NO_CONTROLLER);
-                    PlayUISound(0x177);
+                    PlayUISound(SFX_MENU_CURSOR);
                     wizard->fieldB1B = 1U;
                     optionCursor = wizard->optionCursor;
                     for (orderIdx = 0; orderIdx <= optionCursor; orderIdx++) {
@@ -1006,7 +1007,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->playerOrder[wizard->slotCursor] = (GetOrderedPad(wizard, wizard->slotCursor) + 1) % 5;
                         playerOrder = GetOrderedPad(wizard, wizard->slotCursor);
                     } while (playerOrder != 4 && wizard->pads[playerOrder]->err == PAD_ERR_NO_CONTROLLER);
-                    PlayUISound(0x177);
+                    PlayUISound(SFX_MENU_CURSOR);
                     wizard->fieldB1B = 1U;
                     optionCursor = wizard->optionCursor;
                     for (orderIdx = 0; orderIdx <= optionCursor; orderIdx++) {
@@ -1024,9 +1025,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->slotCursor = (wizard->slotCursor - 1);
                         wizard->slotScale[wizard->slotCursor].target = 1.25f;
                         wizard->slotScale[wizard->slotCursor].rate = 0.4f;
-                        PlayUISound(0x177);
+                        PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
                 if (padTrig & 2) {
@@ -1037,9 +1038,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->slotCursor = (wizard->slotCursor + 1);
                         wizard->slotScale[wizard->slotCursor].target = 1.25f;
                         wizard->slotScale[wizard->slotCursor].rate = 0.4f;
-                        PlayUISound(0x177);
+                        PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     }
                 }
             }
@@ -1071,9 +1072,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->panelX[2].rate = 0.2f;
                     }
                 }
-                PlayUISound(0x17B);
+                PlayUISound(SFX_MENU_CANCEL);
             } else if (padTrig & 0x100) {
-                PlayUISound(0x179);
+                PlayUISound(SFX_MENU_DECIDE);
                 if (wizard->field31 != 0) {
                     wizard->unlockedGroups = (wizard->unlockedGroups & ~(1 << wizard->field44[wizard->setupPlayer]));
                     wizard->setupPlayer = (wizard->setupPlayer + 1);
@@ -1108,7 +1109,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
             } else {
                 if (padTrig & 1) {
-                    PlayUISound(0x177);
+                    PlayUISound(SFX_MENU_CURSOR);
                     if (wizard->field31 != 0) {
                         do {
                             wizard->field36 = (wizard->field36 + 0xA) % 11;
@@ -1122,7 +1123,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     }
                 }
                 if (padTrig & 2) {
-                    PlayUISound(0x177);
+                    PlayUISound(SFX_MENU_CURSOR);
                     if (wizard->field31 != 0) {
                         do {
                             wizard->field36 = (wizard->field36 + 1) % 11;
@@ -1236,7 +1237,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
                 }
                 wizard->field32 = 1;
-                PlayUISound(0x179);
+                PlayUISound(SFX_MENU_DECIDE);
             } else {
                 subState = wizard->subState;
                 switch (subState) {
@@ -1302,37 +1303,37 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             }
                         }
-                        PlayUISound(0x178);
+                        PlayUISound(SFX_MENU_SELECT);
                         wizard->field32 = 1;
                     } else if (padTrig & 8) {
-                        PlayUISound(0x17C);
+                        PlayUISound(SFX_UNK_17C);
                     } else if (padTrig & 4) {
                         wizard->subState = 2U;
                         if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
                             gridIcons[wizard->gridCursor].scale.target = 1.5f;
                             gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                         }
-                        PlayUISound(0x184);
+                        PlayUISound(SFX_UNK_184);
                         UpdateVsWizardCursorWidgetPos(wizard);
                     } else {
                         if (padTrig & 1) {
                             listCursor = wizard->listCursor;
                             if (listCursor != 0) {
                                 wizard->listCursor = (listCursor - 1);
-                                PlayUISound(0x184);
+                                PlayUISound(SFX_UNK_184);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
-                                PlayUISound(0x17C);
+                                PlayUISound(SFX_UNK_17C);
                             }
                         }
                         if (padTrig & 2) {
                             listCursor = wizard->listCursor;
                             if ((s32) listCursor < (s32) (wizard->pickCount - 1)) {
                                 wizard->listCursor = (listCursor + 1);
-                                PlayUISound(0x184);
+                                PlayUISound(SFX_UNK_184);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
-                                PlayUISound(0x17C);
+                                PlayUISound(SFX_UNK_17C);
                             }
                         }
                     }
@@ -1368,7 +1369,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                 wizard->pickMarkers[wizard->activePlayer][wizard->pickCount] = wizard->gridCursor + 1;
                                 wizard->pickCount = (wizard->pickCount + 1);
                                 wizard->field32 = 1;
-                                PlayUISound(0x178);
+                                PlayUISound(SFX_MENU_SELECT);
                             }
                         }
                     } else {
@@ -1384,10 +1385,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                     gridIcons[wizard->gridCursor].scale.target = 1.5f;
                                     gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
-                                PlayUISound(0x184);
+                                PlayUISound(SFX_UNK_184);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
-                                PlayUISound(0x17C);
+                                PlayUISound(SFX_UNK_17C);
                             }
                         }
                         if (padTrig & 2) {
@@ -1402,10 +1403,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                     gridIcons[wizard->gridCursor].scale.target = 1.5f;
                                     gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
-                                PlayUISound(0x184);
+                                PlayUISound(SFX_UNK_184);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
-                                PlayUISound(0x17C);
+                                PlayUISound(SFX_UNK_17C);
                             }
                         }
                         if (padTrig & 4) {
@@ -1420,10 +1421,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                     gridIcons[wizard->gridCursor].scale.target = 1.5f;
                                     gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
-                                PlayUISound(0x184);
+                                PlayUISound(SFX_UNK_184);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
-                                PlayUISound(0x17C);
+                                PlayUISound(SFX_UNK_17C);
                             }
                         }
                         if (padTrig & 8) {
@@ -1436,10 +1437,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                     }
                                     wizard->subState = 1U;
                                     wizard->listCursor = (wizard->pickCount - 1);
-                                    PlayUISound(0x184);
+                                    PlayUISound(SFX_UNK_184);
                                     UpdateVsWizardCursorWidgetPos(wizard);
                                 } else {
-                                    PlayUISound(0x17C);
+                                    PlayUISound(SFX_UNK_17C);
                                 }
                             } else {
                                 if (0.0f != gridIcons[gridCursor].scale.target) {
@@ -1451,7 +1452,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                     gridIcons[wizard->gridCursor].scale.target = 1.5f;
                                     gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
-                                PlayUISound(0x184);
+                                PlayUISound(SFX_UNK_184);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             }
                         }

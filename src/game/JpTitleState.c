@@ -36,6 +36,7 @@
 #include "game/TextureCacheEntry.h"
 #include "musyx/musyx.h"
 #include "game/VertexFormats.h"
+#include "game/SfxIds.h"
 
 JpTitleState *g_jpTitleState;
 
@@ -377,7 +378,7 @@ s32 UpdateJpTitleMenuPhase(void *arg, PadSlot *pad, f32 dt) {
             ctx->menuIndex = index;
             ClearWidgetRecordText(ctx->widget);
             SetWidgetRecordText(ctx->widget, g_jpTitleMenuTexts[index]);
-            sound = 0x177;
+            sound = SFX_MENU_CURSOR;
         }
     }
 
@@ -413,7 +414,7 @@ s32 UpdateJpTitleMenuPhase(void *arg, PadSlot *pad, f32 dt) {
             ctx->widget = NULL;
         }
         ClearPadSlotFlags(1);
-        sound = 0x179;
+        sound = SFX_MENU_DECIDE;
     }
 
     if (sound >= 0) {
@@ -583,12 +584,12 @@ s32 UpdateJpTitleOptionsPhase(void *arg, PadSlot *pad, f32 dt) {
         }
         if (index != old) {
             ctx->optionIndex = index;
-            sound = 0x177;
+            sound = SFX_MENU_CURSOR;
         }
     }
 
     if (pad->trg & 0xC00003) {
-        sound = 0x178;
+        sound = SFX_MENU_SELECT;
         ctx->option[ctx->optionIndex] = ctx->option[ctx->optionIndex] == 0;
     }
 
@@ -620,7 +621,7 @@ s32 UpdateJpTitleOptionsPhase(void *arg, PadSlot *pad, f32 dt) {
             }
             SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
         }
-        sound = 0x179;
+        sound = SFX_MENU_DECIDE;
         next = 0;
     }
 

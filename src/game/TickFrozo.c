@@ -19,6 +19,7 @@
 #include "game/MathConstants.h"
 #include "game/PsVec.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 /* The candidate states, picked by MTRandomSmall() % 3. */
 u8 g_actorCode26Picks[8] = {1, 2, 3};
@@ -98,9 +99,9 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
         }
 
         StartActorEvent(rec->model, 5);
-        PlayUISound(0x160);
+        PlayUISound(SFX_UNK_160);
         rec->swingEvents |= 0x4;
-        PlayUISound(0xeb);
+        PlayUISound(SFX_FROZO_SWING);
     }
 
     if (ownerExtra->animTime >= 1000 && !(rec->swingEvents & 0x1)) {
@@ -312,7 +313,7 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
         dx *= dx;
         dx += dz * dz;
         if (dx <= 56.25f) {
-            PlayUISound(0xea);
+            PlayUISound(SFX_FROZO_GRAB);
             SwitchAnimChannel(extra->model, 4);
             extra->target = target;
             extra->state = 2;

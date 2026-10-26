@@ -33,6 +33,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 /* The orbit ring's tuning: [0] the angle it turns at, per second, [1] the
  * spin angle StepBubbleTowerSpin reaches, [4] how long StepBubbleTowerTurn
@@ -150,7 +151,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
         AppendTextureKeyframe(extra->shadow, shapeSource->shapeIndex, 6.0f, 0);
         ((AnimationNodeState *) extra->shadow->extraData)->u.keys.flags = 1;
     }
-    extra->emitter = SpawnSfxEmitterActor(0x112, extra->center, 20.0f);
+    extra->emitter = SpawnSfxEmitterActor(SFX_BUBBLE_TOWER_LOOP, extra->center, 20.0f);
     TurnBubbleTower(extra, 0.03f);
 }
 
@@ -282,7 +283,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
                 StartActorEvent(extra->center, 2);
                 extra->unkDA = 3;
                 ((AnimationNodeState *) extra->shadow->extraData)->u.keys.index = 0;
-                PlaySfxAtPositionB(0x113, &extra->hub->pos, 20.0f);
+                PlaySfxAtPositionB(SFX_UNK_113, &extra->hub->pos, 20.0f);
             }
             SubVecXZ(&dir, &player->pos, &extra->center->pos);
             NormalizeVec3(&dir);

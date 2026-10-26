@@ -18,6 +18,7 @@
 #include "game/StartTimingCountdown.h"
 #include "game/ClearTimingCountdown.h"
 #include "game/macros.h"
+#include "game/SfxIds.h"
 
 TimingCountdown g_timingCountdown;
 
@@ -75,16 +76,16 @@ void SetTimingCountdownStep(s32 unused, s32 remaining) {
 
     switch (remaining) {
     case 3:
-        PlayUISound(0x138);
+        PlayUISound(SFX_COUNTDOWN_3);
         break;
     case 2:
-        PlayUISound(0x139);
+        PlayUISound(SFX_COUNTDOWN_2);
         break;
     case 1:
-        PlayUISound(0x13A);
+        PlayUISound(SFX_COUNTDOWN_1);
         break;
     case 0:
-        PlayUISound(0x13B);
+        PlayUISound(SFX_COUNTDOWN_0);
         break;
     }
 }

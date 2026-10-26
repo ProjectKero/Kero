@@ -24,6 +24,7 @@
 #include "game/BindSwitchFirstTexture.h"
 #include "game/RenderPipeline.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 /**
  * @note Address: 0x80088098
@@ -151,9 +152,9 @@ void TickSwitch(Scene *scene, Actor *actor) {
             }
             course = g_levelData->courseIndex;
             if (course == 0x18 || (u32) (course - 0x19) <= 1 || course == 0x1B) {
-                PlaySfxAtPositionB(0xE0, &actor->pos, 30.0f);
+                PlaySfxAtPositionB(SFX_HYPNOTRON_SWITCH_FLIP, &actor->pos, 30.0f);
             } else {
-                PlaySfxAtPositionB(0x111, &actor->pos, 30.0f);
+                PlaySfxAtPositionB(SFX_TECHTRON_SWITCH_FLIP, &actor->pos, 30.0f);
             }
             extra->timer = 0.0f;
             extra->state = 2;
@@ -246,9 +247,9 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
                 carrierExtra->holding = 1;
                 course = g_levelData->courseIndex;
                 if (course == 0x18 || (u32) (course - 0x19) <= 1 || course == 0x1B) {
-                    PlaySfxAtPositionB(0xDF, &target->pos, 30.0f);
+                    PlaySfxAtPositionB(SFX_HYPNOTRON_SWITCH_CATCH, &target->pos, 30.0f);
                 } else {
-                    PlaySfxAtPositionB(0x110, &target->pos, 30.0f);
+                    PlaySfxAtPositionB(SFX_TECHTRON_SWITCH_CATCH, &target->pos, 30.0f);
                 }
                 return TRUE;
             }
@@ -295,9 +296,9 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
             carrierExtra->holding = 1;
             course = g_levelData->courseIndex;
             if (course == 0x18 || (u32) (course - 0x19) <= 1 || course == 0x1B) {
-                PlaySfxAtPositionB(0xDF, &carrier->pos, 30.0f);
+                PlaySfxAtPositionB(SFX_HYPNOTRON_SWITCH_CATCH, &carrier->pos, 30.0f);
             } else {
-                PlaySfxAtPositionB(0x110, &carrier->pos, 30.0f);
+                PlaySfxAtPositionB(SFX_TECHTRON_SWITCH_CATCH, &carrier->pos, 30.0f);
             }
             return TRUE;
         }

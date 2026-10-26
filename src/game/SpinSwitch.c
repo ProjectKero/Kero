@@ -29,6 +29,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocAnimationNode.h"
 #include "game/ActorEvent.h"
+#include "game/SfxIds.h"
 
 SpinSwitchConfig g_spinSwitchConfig;
 
@@ -296,7 +297,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
             extra->hitPos.y = mover->pos.y;
             extra->hitPos.z = mover->pos.z;
             StartActorEvent(target, 1);
-            PlaySfxAtPositionB(0x109, &target->pos, 40.0f);
+            PlaySfxAtPositionB(SFX_SPIN_SWITCH_HIT, &target->pos, 40.0f);
             extra->hitBasis[0] = mover->rot[0];
             extra->hitBasis[1] = mover->rot[1];
             extra->hitBasis[2] = mover->rot[2];
@@ -359,7 +360,7 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
                 extra->hitPos.y = mover->pos.y;
                 extra->hitPos.z = mover->pos.z;
                 StartActorEvent(owner, 1);
-                PlaySfxAtPositionB(0x109, &owner->pos, 40.0f);
+                PlaySfxAtPositionB(SFX_SPIN_SWITCH_HIT, &owner->pos, 40.0f);
                 extra->hitBasis[0] = mover->rot[0];
                 extra->hitBasis[1] = mover->rot[1];
                 extra->hitBasis[2] = mover->rot[2];

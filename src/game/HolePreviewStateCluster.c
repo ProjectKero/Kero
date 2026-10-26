@@ -44,6 +44,7 @@
 #include "game/SoundMode.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ActorShape.h"
+#include "game/SfxIds.h"
 
 HolePreviewState *g_holePreviewState;
 
@@ -320,7 +321,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
             } else if (input & PAD_BUTTON_A) {
-                PlayUISound(0x178);
+                PlayUISound(SFX_MENU_SELECT);
                 switch (state->mode) {
                 case 0: /* Course Select choice */
                     flags = g_currentSaveSlot->championFlags;
@@ -346,16 +347,16 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
             } else if (input & 8) { /* down: move cursor toward mode 0 */
                 if (state->mode != 0) {
                     state->mode -= 1;
-                    PlayUISound(0x177);
+                    PlayUISound(SFX_MENU_CURSOR);
                 } else {
-                    PlayUISound(0x17C);
+                    PlayUISound(SFX_UNK_17C);
                 }
             } else if (input & 4) { /* up: move cursor toward mode 1 */
                 if (state->mode < 1) {
                     state->mode += 1;
-                    PlayUISound(0x177);
+                    PlayUISound(SFX_MENU_CURSOR);
                 } else {
-                    PlayUISound(0x17C);
+                    PlayUISound(SFX_UNK_17C);
                 }
             }
         }

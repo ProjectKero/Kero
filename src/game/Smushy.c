@@ -25,6 +25,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/MotionSweep.h"
+#include "game/SfxIds.h"
 
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 
@@ -131,7 +132,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     AppendAnimationFrame(log, sub->ids[1], 0.2f, 0);
     AppendAnimationFrame(log, sub->ids[0], 0.0f, 0);
     SetAnimationFramesRepeats(log, 1);
-    PlaySfxAtPositionB(0xF9, &actor->pos, 20.0f);
+    PlaySfxAtPositionB(SFX_SMUSHY_THROW, &actor->pos, 20.0f);
     dx = player->pos.x - actor->pos.x;
     part = ((RenderSlotExtraData *) player->extraData)->sweep;
     dz = player->pos.z - actor->pos.z;
@@ -210,7 +211,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
             SetAnimationFramesRepeats(log, 1);
             sub->timer = 3.0f;
             sub->phase = 2;
-            PlaySfxAtPositionB(0xF8, &actor->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_UNK_F8, &actor->pos, 20.0f);
             StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 2);
             break;
         }

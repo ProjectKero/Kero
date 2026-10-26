@@ -80,7 +80,6 @@ void Mtx44Identity(register Mtx44 dst) {
 void RotatePoint(register void *dst, register void *src, register void *mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
 
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l     ps_0, 0(src), 0, 0
@@ -100,7 +99,17 @@ void RotatePoint(register void *dst, register void *src, register void *mtx) {
         psq_st    ps_4, 0(dst), 0, 0
         psq_st    ps_5, 8(dst), 1, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    const f32 (*m)[4] = mtx;
+    const f32 *in = src;
+    f32 *out = dst;
+    f32 x = in[0], y = in[1], z = in[2];
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        out[i] = m[0][i] * x + m[1][i] * y + m[2][i] * z;
+    }
+#endif
 }
 
 #if defined(__MWERKS__)
@@ -125,7 +134,6 @@ void RotatePoint(register void *dst, register void *src, register void *mtx) {
 void TransformPoint(register void *dst, register void *pt, register void *mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
 
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l     ps_0, 0(pt), 0, 0
@@ -147,7 +155,17 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
         psq_st    ps_4, 0(dst), 0, 0
         psq_st    ps_5, 8(dst), 1, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    const f32 (*m)[4] = mtx;
+    const f32 *in = pt;
+    f32 *out = dst;
+    f32 x = in[0], y = in[1], z = in[2];
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        out[i] = m[3][i] + m[0][i] * x + m[1][i] * y + m[2][i] * z;
+    }
+#endif
 }
 
 /**
@@ -168,7 +186,6 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
 void RotateVectors(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
 
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l     ps_0, 0(mtx), 0, 0
@@ -193,7 +210,22 @@ void RotateVectors(register void *mtx, register void *dst, register void *src, r
         addi      dst, dst, 0xc
         bdnz      loop
     }
-#endif // clang-format on
+#else // clang-format on
+    const f32 (*m)[4] = mtx;
+    const f32 *in = src;
+    f32 *out = dst;
+    s32 i;
+
+    for (; count > 0; count--) {
+        f32 x = in[0], y = in[1], z = in[2];
+
+        for (i = 0; i < 3; i++) {
+            out[i] = m[0][i] * x + m[1][i] * y + m[2][i] * z;
+        }
+        in += 3;
+        out += 3;
+    }
+#endif
 }
 
 /**
@@ -215,7 +247,6 @@ void RotateVectors(register void *mtx, register void *dst, register void *src, r
 void TransformAndNormalizeVectors(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11, ps_12, ps_13, ps_c;
 
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         mtctr     count
@@ -254,7 +285,28 @@ void TransformAndNormalizeVectors(register void *mtx, register void *dst, regist
         addi      dst, dst, 0xc
         bdnz      loop
     }
-#endif // clang-format on
+#else // clang-format on
+    const f32 (*m)[4] = mtx;
+    const f32 *in = src;
+    f32 *out = dst;
+    s32 i;
+
+    for (; count > 0; count--) {
+        f32 x = in[0], y = in[1], z = in[2];
+        f32 v[3];
+        f32 invLen;
+
+        for (i = 0; i < 3; i++) {
+            v[i] = m[3][i] + m[0][i] * x + m[1][i] * y + m[2][i] * z;
+        }
+        invLen = 1.0f / __builtin_sqrtf(v[2] * v[2] + v[0] * v[0] + v[1] * v[1]);
+        for (i = 0; i < 3; i++) {
+            out[i] = v[i] * invLen;
+        }
+        in += 3;
+        out += 3;
+    }
+#endif
 }
 
 /**
@@ -279,7 +331,6 @@ void TransformAndNormalizeVectors(register void *mtx, register void *dst, regist
 void TransformPoints(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
 
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l     ps_0, 0(mtx), 0, 0
@@ -306,7 +357,22 @@ void TransformPoints(register void *mtx, register void *dst, register void *src,
         addi      dst, dst, 0xc
         bdnz      loop
     }
-#endif // clang-format on
+#else // clang-format on
+    const f32 (*m)[4] = mtx;
+    const f32 *in = src;
+    f32 *out = dst;
+    s32 i;
+
+    for (; count > 0; count--) {
+        f32 x = in[0], y = in[1], z = in[2];
+
+        for (i = 0; i < 3; i++) {
+            out[i] = m[3][i] + m[0][i] * x + m[1][i] * y + m[2][i] * z;
+        }
+        in += 3;
+        out += 3;
+    }
+#endif
 }
 
 #if defined(__MWERKS__)
@@ -432,7 +498,6 @@ void ConcatMtx44(register void *dst, register void *rowSrc, register void *heldM
 void TransposeMtx44InPlace(register Mtx44 mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
 
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l      ps_0, 0(mtx), 0, 0
@@ -460,7 +525,18 @@ void TransposeMtx44InPlace(register Mtx44 mtx) {
         psq_st     ps_8, 0x30(mtx), 0, 0
         psq_st     ps_9, 0x38(mtx), 0, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    s32 row, col;
+
+    for (row = 0; row < 4; row++) {
+        for (col = row + 1; col < 4; col++) {
+            f32 t = mtx[row][col];
+
+            mtx[row][col] = mtx[col][row];
+            mtx[col][row] = t;
+        }
+    }
+#endif
 }
 
 #if defined(__MWERKS__)
@@ -543,13 +619,12 @@ void TransposeMtx44(register Mtx44 dst, register void *src) {
  * @note Match: 100%
  *
  * Scales all 4 rows of a Mtx44 element-wise by a per-axis vector (col0 *=
- * v.x, col1 *= v.y, col2 *= v.z, col3 *= v[3]). Called by
+ * v.x, col1 *= v.y, col2 *= v.z, col3 untouched). Called by
  * BuildNodeWorldToLocalMtx (with an inverse-scale vector, to undo an actor's
  * per-axis scale when building its world-to-local transform) and
  * UpdateBottleCapGallery. Gekko paired-single asm.
  */
 void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l   f0, 0(scale), 0, 0
@@ -579,7 +654,17 @@ void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
         psq_st  f2, 0x30(outMtx), 0, 0
         psq_st  f3, 0x38(outMtx), 0, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    f32 (*m)[4] = outMtx;
+    const f32 *s = scale;
+    s32 row;
+
+    for (row = 0; row < 4; row++) {
+        m[row][0] *= s[0];
+        m[row][1] *= s[1];
+        m[row][2] *= s[2];
+    }
+#endif
 }
 
 /**
@@ -593,7 +678,6 @@ void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
  * ACTOR_FLAG_SCALED bit is set. Gekko paired-single asm.
  */
 void ScaleMtx44Rows3(register void *outMtx, register void *scale) {
-    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l   f0, 0(scale), 0, 0
@@ -617,5 +701,15 @@ void ScaleMtx44Rows3(register void *outMtx, register void *scale) {
         psq_st  f2, 0x20(outMtx), 0, 0
         psq_st  f3, 0x28(outMtx), 0, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    f32 (*m)[4] = outMtx;
+    const f32 *s = scale;
+    s32 row, col;
+
+    for (row = 0; row < 3; row++) {
+        for (col = 0; col < 4; col++) {
+            m[row][col] *= s[row];
+        }
+    }
+#endif
 }

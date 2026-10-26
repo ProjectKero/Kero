@@ -75,7 +75,6 @@ s32 ProjectActorDecal(OctreeRoot *octree, Actor *actor, f32 radius) {
                 register f32 *corners = g_markerDecalCorners;
                 register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
                 register f32 *pQuery = (f32 *) actor;
-                /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
                 ASM {
                     psq_l   ps_1, 0x38(pQuery), 0, 0
@@ -106,7 +105,13 @@ s32 ProjectActorDecal(OctreeRoot *octree, Actor *actor, f32 radius) {
                     ps_sum0 ps_5, ps_4, ps_5, ps_5
                     ps_sum0 ps_11, ps_10, ps_11, ps_11
                 }
-#endif // clang-format on
+#else // clang-format on
+                ps_3 = (corners[2] * actor->pos.z + corners[0] * actor->pos.x) + corners[1] * actor->pos.y;
+                ps_5 = (corners[6] * actor->pos.z + corners[4] * actor->pos.x) + corners[5] * actor->pos.y;
+                ps_7 = (corners[10] * actor->pos.z + corners[8] * actor->pos.x) + corners[9] * actor->pos.y;
+                ps_9 = (corners[14] * actor->pos.z + corners[12] * actor->pos.x) + corners[13] * actor->pos.y;
+                ps_11 = (corners[18] * actor->pos.z + corners[16] * actor->pos.x) + corners[17] * actor->pos.y;
+#endif
                 dot0 = ps_3;
                 dot1 = ps_5;
                 dot2 = ps_7;

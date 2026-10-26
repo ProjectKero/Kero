@@ -70,6 +70,7 @@
 #include "game/MTRandom.h"
 #include "game/ScaleFloatUvRect.h"
 #include "game/VertexFormats.h"
+#include "game/SfxIds.h"
 
 SaveDataBuffer g_saveDataBuffer;
 
@@ -624,11 +625,11 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
             step = 0;
         }
         state->cursor = step;
-        PlayUISound(0x177);
+        PlayUISound(SFX_MENU_CURSOR);
     }
 
     if (pad->trg & PAD_BUTTON_B) {
-        PlayUISound(0x17B);
+        PlayUISound(SFX_MENU_CANCEL);
         return 3;
     }
 
@@ -959,7 +960,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             result = 0;
         }
         state->cursor = result;
-        PlayUISound(0x177);
+        PlayUISound(SFX_MENU_CURSOR);
     }
     probeResult = CARDProbeEx(0, &memSize, &sectorSize);
     switch (probeResult) {
@@ -1004,10 +1005,10 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         }
         if (state->deleteMode != 0) {
             if ((state->newSaveFile == 0) && (g_saveDataBuffer.usedSlotMask & (1 << state->cursor))) {
-                PlayUISound(0x179);
+                PlayUISound(SFX_MENU_DECIDE);
                 return 0xC;
             }
-            PlayUISound(0x17C);
+            PlayUISound(SFX_UNK_17C);
             return -1;
         }
         if (state->newSaveFile != 0) {
@@ -1033,7 +1034,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         } else {
             state->newSaveFile = 0U;
         }
-        PlayUISound(0x179);
+        PlayUISound(SFX_MENU_DECIDE);
         if (OSGetSoundMode() != 0U) {
             g_currentSaveSlot->flags |= 1;
         } else {

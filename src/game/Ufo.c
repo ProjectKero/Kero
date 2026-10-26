@@ -43,6 +43,7 @@
 #include "dolphin/gx/GXStruct.h"
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
+#include "game/SfxIds.h"
 
 /* Sets the alpha of a colour, writing the whole packed colour back. */
 static inline void SetGlowAlpha(GXColor *color, s32 alpha) {
@@ -90,7 +91,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
     extra->pos.y = extra->dome->pos.y;
     extra->pos.z = extra->home.z;
     extra->state = 0xB;
-    extra->idleSfx = SpawnSfxEmitterActor(0xD6, saucer, 13.0f);
+    extra->idleSfx = SpawnSfxEmitterActor(SFX_UFO_HUM, saucer, 13.0f);
     extra->launchYaw = -1;
     extra->launchSpeed = 2.5f;
     third = extra->beam;
@@ -316,7 +317,7 @@ void TickUfo(Scene *scene, Actor *actor) {
 
             extra->timer = 0.0f;
             extra->state = 4;
-            extra->holdSfx = SpawnSfxEmitterActor(0xCC, extra->dome, 30.0f);
+            extra->holdSfx = SpawnSfxEmitterActor(SFX_UFO_HOLD, extra->dome, 30.0f);
             SwitchAnimChannel(held, 0x10);
             AxisAngleToMtx44(mtx, &held->rot[0], 0.69813174f);
             RotateVectors(mtx, &held->rot[0], &held->rot[0], 3);
@@ -334,7 +335,7 @@ void TickUfo(Scene *scene, Actor *actor) {
             }
             extra->timer = 0.0f;
             extra->state = 5;
-            PlaySfxAtPositionB(0xCD, &extra->dome->pos, 50.0f);
+            PlaySfxAtPositionB(SFX_UNK_CD, &extra->dome->pos, 50.0f);
             markerActor = extra->beam;
             if (markerActor != NULL) {
                 UfoBeamExtraData *marker = markerActor->extraData;
@@ -500,7 +501,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
             ReleaseActor(g_scene->actorPool, extra->idleSfx);
             extra->idleSfx = NULL;
         }
-        PlayUISound(0x15E);
+        PlayUISound(SFX_UNK_15E);
         if (extra->frontEffect != NULL) {
             ReleaseActor(g_scene->actorPool, extra->frontEffect);
             extra->frontEffect = NULL;

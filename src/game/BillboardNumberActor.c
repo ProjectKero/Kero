@@ -39,6 +39,7 @@
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/VertexFormats.h"
+#include "game/SfxIds.h"
 
 Mtx44 g_rotatingTexMtx;
 
@@ -354,7 +355,7 @@ void UpdateRotatingTexMatrix(void) {
  * level's combo to (combo + 1) * points - 1 (at most 3) and scores nothing;
  * any other bubble scores points * (combo + 1). The score goes to the
  * bubble's event, then the bubble stops being solid, is marked hit (mode
- * 0x20), plays pop sound 0x168 and starts popping (state 1).
+ * 0x20), plays SFX_BONUS_BUBBLE_HIT and starts popping (state 1).
  */
 s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
     BonusBubbleExtraData *sub = (BonusBubbleExtraData *) target->extraData;
@@ -391,7 +392,7 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
 
         sub->mode |= 0x20;
 
-        PlaySfxAtPositionB(0x168, &target->pos, 50.0f);
+        PlaySfxAtPositionB(SFX_BONUS_BUBBLE_HIT, &target->pos, 50.0f);
 
         sub->state = 1;
         sub->timer = 0.0f;

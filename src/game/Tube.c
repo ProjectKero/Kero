@@ -26,6 +26,7 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
+#include "game/SfxIds.h"
 
 /* Whether the player is in one of the walking poses (9 to 0x1D) a path can be grabbed from. */
 static inline BOOL IsPlayerInGrabPose(Actor *player) {
@@ -166,7 +167,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
                 KeyOffSfxVoice(path->sfx);
                 path->sfx = 0;
             }
-            PlaySfxAtPositionB(0xD2, &player->pos, 30.0f);
+            PlaySfxAtPositionB(SFX_TUBE_LEAVE, &player->pos, 30.0f);
             return;
         }
         path->index = index;
@@ -260,8 +261,8 @@ static inline void TryGrabPath(PathExtraData *path, Actor *player, f32 radiusSq)
             path->position = player->pos;
             path->current = player->pos;
             path->previous = path->current;
-            PlaySfxAtPositionB(0xD0, &player->pos, 30.0f);
-            path->sfx = PlaySfx(0xD1);
+            PlaySfxAtPositionB(SFX_TUBE_GRAB, &player->pos, 30.0f);
+            path->sfx = PlaySfx(SFX_TUBE_SLIDE);
             return;
         }
     }

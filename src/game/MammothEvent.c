@@ -18,6 +18,7 @@
 #include "game/SfxEmitters.h"
 #include "game/ActorMovement.h"
 #include "game/FastSqrt.h"
+#include "game/SfxIds.h"
 
 /**
  * @note Address: 0x8004E184
@@ -226,7 +227,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
         }
         case 2:
             sub->state = 3;
-            PlaySfxAtPositionB(0x126, &actor->pos, 50.0f);
+            PlaySfxAtPositionB(SFX_UNK_126, &actor->pos, 50.0f);
             StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 2);
             break;
         case 3: {
@@ -246,7 +247,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
 
             if (sub->sfxPlayed == 0 && ownerExtra->animTime > 0x14a) {
                 sub->sfxPlayed = 1;
-                PlaySfxAtPositionB(0x127, &actor->pos, 50.0f);
+                PlaySfxAtPositionB(SFX_UNK_127, &actor->pos, 50.0f);
             }
             if (ownerExtra->animTime >= 0x3e8) {
                 sub->state = 5;
@@ -269,7 +270,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             RenderSlotExtraData *ownerExtra = owner->extraData;
 
             if (ownerExtra->animTime >= 0xbb8) {
-                PlaySfxAtPositionB(0x160, &actor->pos, 50.0f);
+                PlaySfxAtPositionB(SFX_UNK_160, &actor->pos, 50.0f);
                 sub->countdown = 0.5f;
                 sub->state = 7;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 6);
