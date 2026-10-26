@@ -30,6 +30,8 @@ def load_variants(path):
 
 
 def apply_edits(text, edits, name=''):
+    if callable(edits):
+        return edits(text)
     for old, new in edits:
         if text.count(old) != 1:
             sys.exit(f'{name}: {text.count(old)} matches for {old[:60]!r}')
