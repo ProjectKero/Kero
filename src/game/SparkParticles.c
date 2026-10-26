@@ -23,7 +23,6 @@
 #include "game/SparkPool.h"
 #include "game/Vec3Math.h"
 #include "game/ActorTreeOps.h"
-#include "game/SparkleNodePools.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXStruct.h"
@@ -38,9 +37,9 @@ PackedCurveKey g_fadingRing1Swell[4] = { { 0.0f, 0, 3, 0.0f, 0.0f, 0.0f }, { 0.0
 PackedCurveKey g_fadingRing1Fade[2] = { { 0.0f, 50, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 60, 0, 0.0f, 0.0f, 0.0f } };
 
 static void InitSparkleLightPool(SparkPool *light, Actor *node);
-static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node);
-static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node);
-static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node);
+static void InitSparkleFlashPool(ParticleTask *glow, Actor *node);
+static void InitSparkleGlowPool(ParticleTask *glow, Actor *node);
+static void InitSparkleBurstPool(ParticleTask *glow, Actor *node);
 
 /**
  * @note Address: 0x80050788
@@ -59,7 +58,7 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node);
 Actor *SpawnSparkleNode(void) {
     Actor *node = (Actor *) AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
     SparkPool *light;
-    SparkleGlowPool *glow;
+    ParticleTask *glow;
 
     if (node != NULL) {
         light = AllocTask(0x20, NULL, (TaskTickFn) StepSparkPoolParticles, 0, 0x50);
@@ -72,19 +71,19 @@ Actor *SpawnSparkleNode(void) {
         if (glow != NULL) {
             InitSparkleFlashPool(glow, node);
         }
-        node->particleTasks[1] = (ParticleTask *) glow;
+        node->particleTasks[1] = glow;
 
         glow = AllocTask(0x80, NULL, (TaskTickFn) TickSparkleGlow, (s32) PullSparkleGlowParticles, 0x70);
         if (glow != NULL) {
             InitSparkleGlowPool(glow, node);
         }
-        node->particleTasks[2] = (ParticleTask *) glow;
+        node->particleTasks[2] = glow;
 
         glow = AllocTask(0x40, NULL, (TaskTickFn) TickSparkleBurst, (s32) (TaskTickFn) FadeSparkleBurstTail, 0x70);
         if (glow != NULL) {
             InitSparkleBurstPool(glow, node);
         }
-        node->particleTasks[3] = (ParticleTask *) glow;
+        node->particleTasks[3] = glow;
 
         node->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         node->flags |= ACTOR_FLAG_DEFER_DRAW;
@@ -339,8 +338,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
 }
 
 /* Sets up the sparkle node's flash pool (TickSparkleFlash). */
-static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node) {
-    glow->owner = node;
+static void InitSparkleFlashPool(ParticleTask *glow, Actor *node) {
+    glow->bounds = node;
     glow->emitRate = 0x20;
     glow->life = 0.25f;
     glow->lifeSpread = 0.1f;
@@ -352,14 +351,14 @@ static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node) {
     glow->gravity = 0.0f;
     glow->size = 0.01f;
     glow->sizeEnd = 0.025f;
-    glow->colorStartR = 0.06666667f;
-    glow->colorStartG = 0.21960784f;
-    glow->colorStartB = 1.0f;
-    glow->colorStartA = 1.0f;
-    glow->colorEndR = 1.0f;
-    glow->colorEndG = 1.0f;
-    glow->colorEndB = 1.0f;
-    glow->colorEndA = 0.5f;
+    glow->colorStart[0] = 0.06666667f;
+    glow->colorStart[1] = 0.21960784f;
+    glow->colorStart[2] = 1.0f;
+    glow->colorStart[3] = 1.0f;
+    glow->colorEnd[0] = 1.0f;
+    glow->colorEnd[1] = 1.0f;
+    glow->colorEnd[2] = 1.0f;
+    glow->colorEnd[3] = 0.5f;
     glow->rollSpread = 0.7853982f;
     glow->vertexArray = 0x1E;
     glow->flags |= 0x44;
@@ -535,8 +534,8 @@ s32 StartSparkleFlash(Actor *actor) {
 }
 
 /* Sets up the sparkle node's glow pool (TickSparkleGlow). */
-static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node) {
-    glow->owner = node;
+static void InitSparkleGlowPool(ParticleTask *glow, Actor *node) {
+    glow->bounds = node;
     glow->emitRate = 0x20;
     glow->life = 0.5f;
     glow->lifeSpread = 0.25f;
@@ -548,14 +547,14 @@ static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node) {
     glow->gravityEnd = 0.0f;
     glow->size = 0.5f;
     glow->sizeEnd = 2.0f;
-    glow->colorStartR = 0.7137255f;
-    glow->colorStartG = 0.5764706f;
-    glow->colorStartB = 0.3882353f;
-    glow->colorStartA = 0.1f;
-    glow->colorEndR = 0.90588236f;
-    glow->colorEndG = 0.827451f;
-    glow->colorEndB = 0.627451f;
-    glow->colorEndA = 0.0f;
+    glow->colorStart[0] = 0.7137255f;
+    glow->colorStart[1] = 0.5764706f;
+    glow->colorStart[2] = 0.3882353f;
+    glow->colorStart[3] = 0.1f;
+    glow->colorEnd[0] = 0.90588236f;
+    glow->colorEnd[1] = 0.827451f;
+    glow->colorEnd[2] = 0.627451f;
+    glow->colorEnd[3] = 0.0f;
     glow->rollSpread = 0.7853982f;
     glow->vertexArray = 0xD;
     glow->flags |= 0x44;
@@ -799,8 +798,8 @@ s32 FadeSparkleBurstTail(void *self, TaskParticle *f) {
 }
 
 /* Sets up the sparkle node's burst pool (TickSparkleBurst). */
-static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
-    glow->owner = node;
+static void InitSparkleBurstPool(ParticleTask *glow, Actor *node) {
+    glow->bounds = node;
     glow->emitRate = 8;
     glow->life = 0.5f;
     glow->lifeSpread = 0.25f;
@@ -813,14 +812,14 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
     glow->size = 0.05f;
     glow->sizeSpread = 0.1f;
     glow->sizeEnd = 0.5f;
-    glow->colorStartR = 0.78431374f;
-    glow->colorStartG = 0.3372549f;
-    glow->colorStartB = 0.0f;
-    glow->colorStartA = 1.0f;
-    glow->colorEndR = 0.78431374f;
-    glow->colorEndG = 0.78431374f;
-    glow->colorEndB = 0.78431374f;
-    glow->colorEndA = 1.0f;
+    glow->colorStart[0] = 0.78431374f;
+    glow->colorStart[1] = 0.3372549f;
+    glow->colorStart[2] = 0.0f;
+    glow->colorStart[3] = 1.0f;
+    glow->colorEnd[0] = 0.78431374f;
+    glow->colorEnd[1] = 0.78431374f;
+    glow->colorEnd[2] = 0.78431374f;
+    glow->colorEnd[3] = 1.0f;
     glow->rollSpread = 0.5235988f;
     glow->vertexArray = 0x1F;
     glow->flags |= 0x44;
