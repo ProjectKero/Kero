@@ -75,9 +75,7 @@ typedef struct { u32 a; u32 b; } U32Pair;
  * fly, and within 3.0f of it on the ground. The active item (activeItem, see
  * UseStockedItem) changes the reach: FlyDar (6) widens it 1.5 times, Fly-Bye
  * (0xB) turns it off. */
-static inline s32 FrogInFlyReach(Actor *actor) {
-    Actor *frog = g_levelData->player;
-
+static inline s32 FrogInFlyReach(Actor *actor, Actor *frog) {
     if (frog == NULL) {
         return 0;
     }
@@ -234,7 +232,7 @@ void EatFly(Actor *fly) {
 /**
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
- * @note Match: 98.15% (fuzzy) 83 (objcmp) 83 (rawdiff) equivalent
+ * @note Match: 98.78% (fuzzy) 53 (objcmp) 53 (rawdiff) equivalent
  *
  * Tick callback of a fly (actor code 3). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
@@ -260,9 +258,10 @@ void TickFly(Scene *scene, Actor *actor) {
         actor->pos.y = 0.2f * ease + extra->home.y;
     }
     switch (extra->state) {
-    case 0:
-        if (FrogInFlyReach(actor)) {
-            Actor *frog = g_levelData->player;
+    case 0: {
+        Actor *frog = g_levelData->player;
+
+        if (FrogInFlyReach(actor, frog)) {
             Vec dir;
 
             if (extra->kind == 0) {
@@ -286,6 +285,7 @@ void TickFly(Scene *scene, Actor *actor) {
             extra->state = 1;
         }
         break;
+    }
     case 1:
         extra->holdTimer += scene->frameDt;
         if (extra->holdTimer >= 1.0f) {
