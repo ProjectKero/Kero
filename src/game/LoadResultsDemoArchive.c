@@ -60,7 +60,7 @@ static inline void BuildExtraSecondSkeleton(RenderSlotExtraData *extra, void *da
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
- * @note Match: 99.80% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 99.80% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the
@@ -81,10 +81,13 @@ static inline void BuildExtraSecondSkeleton(RenderSlotExtraData *extra, void *da
  * it only does when `link` is the function's own local (as an inline
  * helper's local, the allocator merges the two).
  *
- * NonMatching: register numbering, and in the exit reason 1 block retail
- * keeps actor->extraData in its own register across BuildAnimSkeleton
- * besides `extra`. Also the "rb"/"item"/"box" literals until a unit owns
- * that .sdata2 range.
+ * Section 2's character extra data is read into `partExtra` and copied to
+ * `extra`: retail keeps the two in separate registers across
+ * BuildAnimSkeleton and reads the first model-part test through the copy's
+ * source.
+ *
+ * Equivalent: register numbering only (and the "rb"/"item"/"box" literals
+ * until a unit owns that .sdata2 range).
  */
 s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
     StreamBuffer *slot = OpenDvdAudioStream(&g_demoCatPaths[ctx->unk03], "rb");
@@ -101,6 +104,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
             if (g_levelTransitionParams.exitReason == 1) {
                 Actor *actor;
                 RenderSlotExtraData *extra;
+                RenderSlotExtraData *partExtra;
                 void *data = InflateArchiveSection(archive, 1, NULL);
 
                 if (data != NULL) {
@@ -110,8 +114,9 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                 data = InflateArchiveSection(archive, 2, NULL);
                 if (data != NULL) {
                     actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][0] : ctx->characterParts[2][0];
-                    extra = actor->extraData;
-                    BuildExtraSecondSkeleton(actor->extraData, data);
+                    partExtra = actor->extraData;
+                    extra = partExtra;
+                    BuildExtraSecondSkeleton(partExtra, data);
                     if (g_characterModelParts[extra->modelKind][1] >= 0) {
                         data = InflateArchiveSection(archive, 7, NULL);
                         if (data != NULL) {
