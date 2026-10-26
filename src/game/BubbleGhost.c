@@ -420,7 +420,7 @@ static inline BOOL IsAnyFrogNearGhost(Actor *actor, BOOL near) {
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 99.86% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
+ * @note Match: 99.97% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), with its bonus bubble (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
