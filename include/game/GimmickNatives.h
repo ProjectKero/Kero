@@ -329,7 +329,7 @@ void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, void *stack);
 void OpPushCandidateActor(KeroFiber *owner, void *stack);
 
 void OpLoadPickedActors(KeroFiber *dest, void *stackRaw);
-void OpInitSpiderwebTrampoline(KeroFiber *record, void *stack);
+void OpInitTrampoline(KeroFiber *record, void *stack);
 void OpGetFlyKind(KeroFiber *dest, void *stackRaw);
 void OpInitFly(KeroFiber *record, void *stack);
 void OpSetYawSpinRate(KeroFiber *record, void *stack);

@@ -60,8 +60,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_UNUSED_01:
         TickMeshParticleBurst(scene, actor);
         break;
-    case ACTOR_CODE_SPIDERWEB_TRAMPOLINE:
-        TickSpiderwebTrampoline(scene, actor);
+    case ACTOR_CODE_TRAMPOLINE:
+        TickTrampoline(scene, actor);
         break;
     case ACTOR_CODE_SPIDER_WEB:
         TickSpiderWeb(scene, actor);
@@ -221,7 +221,7 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
 s32 DispatchActorHit(Actor *target, Actor *mover, Vec *moverPos) {
     switch (target->subtype) {
     case 2:
-        return HitSpiderwebTrampoline(target, mover, moverPos);
+        return HitTrampoline(target, mover, moverPos);
     case 4:
         return HitLilyPad(target, mover, moverPos);
     case ACTOR_CODE_SPIN_SWITCH:

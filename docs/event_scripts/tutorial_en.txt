@@ -4267,7 +4267,7 @@ L064B1:
   06559  0x002c  OpPushResult
   0655A  0x001a  OpPushImmediateWord 13107 16435
   0655D  0x0019  OpPushImmediate16 3
-  0655F  0x014b  native OpInitSpiderwebTrampoline
+  0655F  0x014b  native OpInitTrampoline
   06560  0x001d  OpDrop 3
   06562  0x001c  OpPop
   06563  0x0019  OpPushImmediate16 52
@@ -4280,7 +4280,7 @@ L064B1:
   06571  0x002c  OpPushResult
   06572  0x001a  OpPushImmediateWord 0 16544
   06575  0x0019  OpPushImmediate16 3
-  06577  0x014b  native OpInitSpiderwebTrampoline
+  06577  0x014b  native OpInitTrampoline
   06578  0x001d  OpDrop 3
   0657A  0x001c  OpPop
   0657B  0x0019  OpPushImmediate16 53

@@ -969,8 +969,8 @@ event_11(arg0, arg1) {
     FlagsToChain(GetActor(600), GetActor(601));
     FlagsToChain(GetActor(602), GetActor(603));
     FlagsToChain(GetActor(604), GetActor(605));
-    InitSpiderwebTrampoline(51, 2.0f + 0.05f, 2.8f);
-    InitSpiderwebTrampoline(52, 2.0f + 0.05f, 5.0f);
+    InitTrampoline(51, 2.0f + 0.05f, 2.8f);
+    InitTrampoline(52, 2.0f + 0.05f, 5.0f);
     InitLilyPad(53, 4.0f, 15.0f, 0.4f, 0.1f);
     SetActorFlags(GetActor(54), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(55), ACTOR_FLAG_TRIGGER_STANDING);

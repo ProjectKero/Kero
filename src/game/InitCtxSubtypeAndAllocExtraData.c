@@ -41,7 +41,7 @@
 #include "game/SlimyExtraData.h"
 #include "game/SmushyExtraData.h"
 #include "game/SnakeState.h"
-#include "game/SpiderwebExtraData.h"
+#include "game/TrampolineExtraData.h"
 #include "game/SwitchExtraData.h"
 #include "game/TargetExtraData.h"
 #include "game/TinyTeeExtraData.h"
@@ -76,8 +76,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_UNUSED_01:
         size = MeshBurstGroupsSize(ctx) + 0x34;
         break;
-    case ACTOR_CODE_SPIDERWEB_TRAMPOLINE:
-        size = sizeof(SpiderwebExtraData);
+    case ACTOR_CODE_TRAMPOLINE:
+        size = sizeof(TrampolineExtraData);
         break;
     case ACTOR_CODE_FLY:
         size = sizeof(FlyExtraData);
@@ -122,7 +122,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
         size = 0x0;
         break;
     case ACTOR_CODE_SPIDER_WEB:
-        size = sizeof(SpiderwebExtraData);
+        size = sizeof(TrampolineExtraData);
         break;
     case ACTOR_CODE_UNUSED_17:
         size = 0x0;

@@ -86,7 +86,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpAllocRenderSlotEntry, /* 0x148 */
     OpInitFly, /* 0x149 */
     OpAddSalamanderBonusBubble, /* 0x14A */
-    OpInitSpiderwebTrampoline, /* 0x14B */
+    OpInitTrampoline, /* 0x14B */
     OpInitLilyPad, /* 0x14C */
     OpInitFrogLauncher, /* 0x14D */
     OpInitExplosion, /* 0x14E */

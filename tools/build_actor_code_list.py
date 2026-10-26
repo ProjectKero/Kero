@@ -63,7 +63,7 @@ for p in glob.glob('src/game/**/*.c', recursive=True):
 # unidentified), plus what the user has seen of it where that adds something.
 NAMES = {int(m.group(2), 16): m.group(1) for m in re.finditer(r'ACTOR_CODE_(\w+) = 0x([0-9A-F]{2})', read('include/game/ActorCode.h'))}
 NOTES = {
-    0x02: 'the spiderweb trampoline; the turf patch under it (shape 116) is its base, the web itself is shape 111',
+    0x02: 'a trampoline, dressed per world: a spiderweb in green1 (the turf patch under it, shape 116, is its base, the web itself shape 111), a stretched mastodon skin in ice',
     0x03: 'a fly: hovers in place; a frog falling past within reach is held 1 s, then jumps to it and eats it (EatFly). Kinds 0-2 are its three variants (normal/Gold/Poison)',
     0x06: 'a Slimy: chewing gum the frog can stand on (it dents) or pull (it bends) (Bottle Cap #30; space3)',
     0x08: 'a Smushy: grabs a standing frog, plays a timed particle sequence and throws it (Bottle Cap #33; fire4, 16 of them)',

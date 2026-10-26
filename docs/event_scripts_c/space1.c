@@ -1058,11 +1058,11 @@ event_12(arg0, arg1) {
     QueueLateTimedShapeNode(GetActor(16), 70);
     QueueLateTimedShapeNode(GetActor(17), 70);
     QueueLateTimedShapeNode(GetActor(18), 70);
-    InitSpiderwebTrampoline(50, 2.0f + 0.05f, 3.9f);
-    InitSpiderwebTrampoline(51, 2.0f + 0.05f, 3.9f);
-    InitSpiderwebTrampoline(52, 2.0f + 0.05f, 3.9f);
-    InitSpiderwebTrampoline(53, 2.0f + 0.05f, 3.9f);
-    InitSpiderwebTrampoline(54, 2.0f + 0.05f, 3.9f);
+    InitTrampoline(50, 2.0f + 0.05f, 3.9f);
+    InitTrampoline(51, 2.0f + 0.05f, 3.9f);
+    InitTrampoline(52, 2.0f + 0.05f, 3.9f);
+    InitTrampoline(53, 2.0f + 0.05f, 3.9f);
+    InitTrampoline(54, 2.0f + 0.05f, 3.9f);
     local_4 = Random() % 2 + 1;
     LoadPickedActors(211, local_4);
     if (local_4 == 1) {

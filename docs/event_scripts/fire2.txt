@@ -4465,7 +4465,7 @@ L06935:
   06984  0x002c  OpPushResult
   06985  0x001a  OpPushImmediateWord 0 16544
   06988  0x0019  OpPushImmediate16 3
-  0698A  0x014b  native OpInitSpiderwebTrampoline
+  0698A  0x014b  native OpInitTrampoline
   0698B  0x001d  OpDrop 3
   0698D  0x001c  OpPop
   0698E  0x0019  OpPushImmediate16 51
@@ -4478,7 +4478,7 @@ L06935:
   0699C  0x002c  OpPushResult
   0699D  0x001a  OpPushImmediateWord -26214 16601
   069A0  0x0019  OpPushImmediate16 3
-  069A2  0x014b  native OpInitSpiderwebTrampoline
+  069A2  0x014b  native OpInitTrampoline
   069A3  0x001d  OpDrop 3
   069A5  0x001c  OpPop
   069A6  0x0019  OpPushImmediate16 52
@@ -4491,7 +4491,7 @@ L06935:
   069B4  0x002c  OpPushResult
   069B5  0x001a  OpPushImmediateWord 0 16544
   069B8  0x0019  OpPushImmediate16 3
-  069BA  0x014b  native OpInitSpiderwebTrampoline
+  069BA  0x014b  native OpInitTrampoline
   069BB  0x001d  OpDrop 3
   069BD  0x001c  OpPop
   069BE  0x0019  OpPushImmediate16 53
@@ -4504,7 +4504,7 @@ L06935:
   069CC  0x002c  OpPushResult
   069CD  0x001a  OpPushImmediateWord 0 16560
   069D0  0x0019  OpPushImmediate16 3
-  069D2  0x014b  native OpInitSpiderwebTrampoline
+  069D2  0x014b  native OpInitTrampoline
   069D3  0x001d  OpDrop 3
   069D5  0x001c  OpPop
   069D6  0x0019  OpPushImmediate16 54
@@ -4517,7 +4517,7 @@ L06935:
   069E4  0x002c  OpPushResult
   069E5  0x001a  OpPushImmediateWord 0 16544
   069E8  0x0019  OpPushImmediate16 3
-  069EA  0x014b  native OpInitSpiderwebTrampoline
+  069EA  0x014b  native OpInitTrampoline
   069EB  0x001d  OpDrop 3
   069ED  0x001c  OpPop
   069EE  0x0019  OpPushImmediate16 89
@@ -4530,7 +4530,7 @@ L06935:
   069FC  0x002c  OpPushResult
   069FD  0x001a  OpPushImmediateWord 0 16544
   06A00  0x0019  OpPushImmediate16 3
-  06A02  0x014b  native OpInitSpiderwebTrampoline
+  06A02  0x014b  native OpInitTrampoline
   06A03  0x001d  OpDrop 3
   06A05  0x001c  OpPop
   06A06  0x0019  OpPushImmediate16 90
@@ -4543,7 +4543,7 @@ L06935:
   06A14  0x002c  OpPushResult
   06A15  0x001a  OpPushImmediateWord 0 16544
   06A18  0x0019  OpPushImmediate16 3
-  06A1A  0x014b  native OpInitSpiderwebTrampoline
+  06A1A  0x014b  native OpInitTrampoline
   06A1B  0x001d  OpDrop 3
   06A1D  0x001c  OpPop
   06A1E  0x0019  OpPushImmediate16 118
@@ -4556,7 +4556,7 @@ L06935:
   06A2C  0x002c  OpPushResult
   06A2D  0x001a  OpPushImmediateWord 0 16544
   06A30  0x0019  OpPushImmediate16 3
-  06A32  0x014b  native OpInitSpiderwebTrampoline
+  06A32  0x014b  native OpInitTrampoline
   06A33  0x001d  OpDrop 3
   06A35  0x001c  OpPop
   06A36  0x0019  OpPushImmediate16 119
@@ -4569,7 +4569,7 @@ L06935:
   06A44  0x002c  OpPushResult
   06A45  0x001a  OpPushImmediateWord 0 16544
   06A48  0x0019  OpPushImmediate16 3
-  06A4A  0x014b  native OpInitSpiderwebTrampoline
+  06A4A  0x014b  native OpInitTrampoline
   06A4B  0x001d  OpDrop 3
   06A4D  0x001c  OpPop
   06A4E  0x0019  OpPushImmediate16 120
@@ -4582,7 +4582,7 @@ L06935:
   06A5C  0x002c  OpPushResult
   06A5D  0x001a  OpPushImmediateWord 0 16544
   06A60  0x0019  OpPushImmediate16 3
-  06A62  0x014b  native OpInitSpiderwebTrampoline
+  06A62  0x014b  native OpInitTrampoline
   06A63  0x001d  OpDrop 3
   06A65  0x001c  OpPop
   06A66  0x001b  OpPushLocalRef 4

@@ -1602,21 +1602,21 @@ event_36(arg0, arg1) {
     }
     ConfigureActorFromCtx(GetActor(68), 1.7f, 5.0f, 0.25f);
     ConfigureActorFromCtx(GetActor(69), 1.7f, 5.0f, 0.25f);
-    InitSpiderwebTrampoline(137, 2.0f + 0.05f, 4.2f);
-    InitSpiderwebTrampoline(138, 2.0f + 0.05f, 3.7f);
-    InitSpiderwebTrampoline(139, 2.0f + 0.05f, 3.9f);
-    InitSpiderwebTrampoline(140, 2.0f + 0.05f, 4.0f);
-    InitSpiderwebTrampoline(141, 2.0f + 0.05f, 4.0f);
-    InitSpiderwebTrampoline(142, 2.0f + 0.05f, 3.9f);
-    InitSpiderwebTrampoline(143, 1.5f + 0.05f, 3.2f);
-    InitSpiderwebTrampoline(144, 2.0f + 0.05f, 3.5f);
-    InitSpiderwebTrampoline(145, 2.0f + 0.05f, 4.1f);
-    InitSpiderwebTrampoline(154, 1.5f + 0.05f, 3.2f);
-    InitSpiderwebTrampoline(157, 2.0f + 0.05f, 4.1f);
-    InitSpiderwebTrampoline(158, 1.5f + 0.05f, 4.0f);
-    InitSpiderwebTrampoline(191, 1.5f + 0.05f, 4.0f);
-    InitSpiderwebTrampoline(192, 2.0f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(193, 1.5f + 0.05f, 4.2f);
+    InitTrampoline(137, 2.0f + 0.05f, 4.2f);
+    InitTrampoline(138, 2.0f + 0.05f, 3.7f);
+    InitTrampoline(139, 2.0f + 0.05f, 3.9f);
+    InitTrampoline(140, 2.0f + 0.05f, 4.0f);
+    InitTrampoline(141, 2.0f + 0.05f, 4.0f);
+    InitTrampoline(142, 2.0f + 0.05f, 3.9f);
+    InitTrampoline(143, 1.5f + 0.05f, 3.2f);
+    InitTrampoline(144, 2.0f + 0.05f, 3.5f);
+    InitTrampoline(145, 2.0f + 0.05f, 4.1f);
+    InitTrampoline(154, 1.5f + 0.05f, 3.2f);
+    InitTrampoline(157, 2.0f + 0.05f, 4.1f);
+    InitTrampoline(158, 1.5f + 0.05f, 4.0f);
+    InitTrampoline(191, 1.5f + 0.05f, 4.0f);
+    InitTrampoline(192, 2.0f + 0.05f, 5.0f);
+    InitTrampoline(193, 1.5f + 0.05f, 4.2f);
     local_4 = Random() % 2 + 1;
     LoadPickedActors(64, local_4);
     if (local_4 == 1) {

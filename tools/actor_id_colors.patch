@@ -48,12 +48,12 @@ index 38e60f464..5b445fa98 100644
 +extern u32 VIGetRetraceCount(void);
 +
 +/* The ID pass changes GX state behind FlushChannelState's caches; going back to the
-+ * normal picture, make it send everything again or some draws keep the ID state. */
++ * normal picture, re-send what the override changed (not the swap tables, which the engine only sets when it needs them) or some draws keep the ID state. */
 +static void ForceStateResend(void) {
 +    RenderState *rs = &g_renderState;
 +    s32 i;
 +
-+    rs->pendingRenderFlags = -1;
++    rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE | RENDER_DIRTY_BLEND_MODE | RENDER_DIRTY_FOG | RENDER_DIRTY_TEV_KCOLOR0 | RENDER_DIRTY_TEX_COORD_GEN;
 +    rs->tevStageDirtyMask = 0xFFFF;
 +    for (i = 0; i < 0x10; i++) {
 +        rs->tevStages[i].dirty = 0xFF;

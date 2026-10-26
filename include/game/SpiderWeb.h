@@ -4,10 +4,10 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/SpiderwebExtraData.h"
+#include "game/TrampolineExtraData.h"
 
 s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos);
 void TickSpiderWeb(void *scene, Actor *actor);
-s32 TickSpiderWebLaunch(void *scene, Actor *actor, SpiderwebExtraData *sub);
+s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub);
 
 #endif

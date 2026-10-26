@@ -1242,12 +1242,12 @@ event_21(arg0, arg1) {
     FlagsToChain(GetActor(602), GetActor(603));
     FlagsToChain(GetActor(604), GetActor(605));
     ClearEventFlag(0);
-    InitSpiderwebTrampoline(60, 2.0f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(61, 2.0f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(62, 2.0f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(63, 2.0f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(64, 2.0f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(59, 2.0f + 0.05f, 5.0f);
+    InitTrampoline(60, 2.0f + 0.05f, 5.0f);
+    InitTrampoline(61, 2.0f + 0.05f, 5.0f);
+    InitTrampoline(62, 2.0f + 0.05f, 5.0f);
+    InitTrampoline(63, 2.0f + 0.05f, 5.0f);
+    InitTrampoline(64, 2.0f + 0.05f, 5.0f);
+    InitTrampoline(59, 2.0f + 0.05f, 5.0f);
     local_7 = Random() % 2 + 1;
     LoadPickedActors(57, local_7);
     if (local_7 == 1) {

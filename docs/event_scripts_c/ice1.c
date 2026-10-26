@@ -1086,10 +1086,10 @@ event_12(arg0, arg1) {
     InitTarget(93);
     InitTarget(94);
     InitTarget(100);
-    InitSpiderwebTrampoline(51, 1.5f + 0.05f, 3.8f);
-    InitSpiderwebTrampoline(52, 1.5f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(53, 1.5f + 0.05f, 6.3f);
-    InitSpiderwebTrampoline(55, 1.5f + 0.05f, 4.5f);
+    InitTrampoline(51, 1.5f + 0.05f, 3.8f);
+    InitTrampoline(52, 1.5f + 0.05f, 5.0f);
+    InitTrampoline(53, 1.5f + 0.05f, 6.3f);
+    InitTrampoline(55, 1.5f + 0.05f, 4.5f);
     InitBonusBubble(GetActor(56), 50);
     InitBonusBubble(GetActor(57), 50);
     InitBonusBubble(GetActor(58), 50);

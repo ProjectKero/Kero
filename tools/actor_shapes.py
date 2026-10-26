@@ -20,7 +20,7 @@ import kerovm_sim as vm  # noqa: E402
 
 # Opcodes that are not named OpInitActorCode<hex> but still set an actor's code.
 EXTRA_OPS = {
-    'OpInitSpiderwebTrampoline': 0x02,
+    'OpInitTrampoline': 0x02,
 }
 
 

@@ -1319,12 +1319,12 @@ event_28(arg0, arg1) {
     SetTargetTable(GetActor(227), 1);
     SetTargetTable(GetActor(228), 1);
     SetTargetTable(GetActor(229), 1);
-    InitSpiderwebTrampoline(50, 3.01f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(51, 3.01f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(52, 3.01f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(88, 3.01f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(130, 2.01f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(131, 2.01f + 0.05f, 5.0f);
+    InitTrampoline(50, 3.01f + 0.05f, 5.0f);
+    InitTrampoline(51, 3.01f + 0.05f, 5.0f);
+    InitTrampoline(52, 3.01f + 0.05f, 5.0f);
+    InitTrampoline(88, 3.01f + 0.05f, 5.0f);
+    InitTrampoline(130, 2.01f + 0.05f, 5.0f);
+    InitTrampoline(131, 2.01f + 0.05f, 5.0f);
     InitFrogTeleporter(GetActor(89), GetActor(95), 25520, 52.0f, 7.0f);
     AttachMatrixSpinMotion(GetActor(90), 1);
     SetFrogTeleporterTextures(GetActor(89), GetActor(90), 101, 102, 103, 104);

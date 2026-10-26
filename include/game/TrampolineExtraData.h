@@ -1,5 +1,5 @@
-#ifndef GAME_SPIDERWEBEXTRADATA_H
-#define GAME_SPIDERWEBEXTRADATA_H
+#ifndef GAME_TRAMPOLINEEXTRADATA_H
+#define GAME_TRAMPOLINEEXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
@@ -7,7 +7,7 @@
 
 struct Actor;
 
-/* SpiderwebExtraData.state */
+/* TrampolineExtraData.state */
 #define SPIDERWEB_IDLE 0
 #define SPIDERWEB_PRESSING 1 /* the holder is sinking into the web */
 #define SPIDERWEB_REBOUND 2  /* the web springs back, launching the holder */
@@ -16,7 +16,7 @@ struct Actor;
 /* Actor.extraData of a spiderweb trampoline: a flat ring of 25 points (a
  * centre and three rings of eight spokes, as CreateActorRingShapeRecord
  * builds them) that sinks under the frog and springs it back out. */
-typedef struct SpiderwebExtraData {
+typedef struct TrampolineExtraData {
     AnimBlendState anim;
     struct Actor *holder; /* 0x1C: the actor sunk into the web, or NULL */
     f32 timer;            /* 0x20: seconds into the current state */
@@ -33,6 +33,6 @@ typedef struct SpiderwebExtraData {
     Vec holderPos;        /* 0x48: where the holder was when it landed */
     u16 spoke;            /* 0x54: the ring point the holder sank into */
     u16 state;            /* 0x56: SPIDERWEB_* */
-} SpiderwebExtraData;
+} TrampolineExtraData;
 
 #endif

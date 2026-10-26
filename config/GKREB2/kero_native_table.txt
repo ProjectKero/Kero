@@ -87,7 +87,7 @@
 72 OpAllocRenderSlotEntry
 73 OpInitFly
 74 OpAddSalamanderBonusBubble
-75 OpInitSpiderwebTrampoline
+75 OpInitTrampoline
 76 OpInitLilyPad
 77 OpInitFrogLauncher
 78 OpInitExplosion

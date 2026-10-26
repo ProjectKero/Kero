@@ -20,7 +20,7 @@
 #include "game/SaveSlotState.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
-#include "game/SpiderwebExtraData.h"
+#include "game/TrampolineExtraData.h"
 #include "game/KeroVM.h"
 #include "game/KeroNatives.h"
 #include "game/fabsf.h"
@@ -57,7 +57,7 @@ s32 g_pickedActorsSettled;
 
 
 /* Real names/values confirmed via direct retail .sdata2 byte reads (same
- * method as InitSpiderwebTrampoline's own
+ * method as InitTrampoline's own
  * pooled-constant block). Referencing these instead of bare literals
  * closes the relocation-name gap against retail's own real symbols with
  * no byte/instruction change - see kero-register-tiebreak's
@@ -85,7 +85,7 @@ typedef struct {
 
  /* 8 bytes */
 
-static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *web);
+static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData *web);
 
 /**
  * @note Address: 0x80086658
@@ -93,12 +93,12 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * @note Match: 100%
  *
  * Sets `actor` up as a spiderweb trampoline: installs ResetPickedActorsSettled
- * as its callback, allocates its SpiderwebExtraData and stores `radius` and
+ * as its callback, allocates its TrampolineExtraData and stores `radius` and
  * `launchPower` there. The first trampoline builds the two shared ring shapes
  * (g_ringShapeIndex and g_ringTargetShapeIndex, from the actor's original
  * shape's texture); every trampoline then draws with the first. The extents
  * become a fixed flat box, a radius other than 1 scales the actor uniformly,
- * and the parent group is flagged. Called by OpInitSpiderwebTrampoline and by
+ * and the parent group is flagged. Called by OpInitTrampoline and by
  * InitSpiderweb.
  *
  * A `cached` local reloads g_ringShapeIndex only on the recompute path
@@ -106,14 +106,14 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * re-reads `extra->radius` rather than reusing `radius`, as retail does after
  * the call.
  */
-void InitSpiderwebTrampoline(Actor *actor, f32 radius, f32 launchPower) {
+void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
     ShapeTable *table = g_scene->shapeTable;
     u16 shapeIdx = actor->shapeIndex;
-    SpiderwebExtraData *extra;
+    TrampolineExtraData *extra;
     ShapeRecord *shape = table->entries[shapeIdx].shape;
 
     actor->callback = (ActorDrawHook) ResetPickedActorsSettled;
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_TRAMPOLINE);
 
     extra = actor->extraData;
     extra->radius = radius;
@@ -247,7 +247,7 @@ void PlaceActorsAtRandomCandidates(s32 count) {
     for (i = 0; i < count; i++) {
         Actor *candidate;
         s32 pick;
-        SpiderwebExtraData *candidateExtra;
+        TrampolineExtraData *candidateExtra;
         Actor *placed;
         s32 n;
 
@@ -279,7 +279,7 @@ void PlaceActorsAtRandomCandidates(s32 count) {
  * g_keroNatives.
  */
 s32 IsSpiderwebPicked(Actor *actor) {
-    SpiderwebExtraData *extraData = actor->extraData;
+    TrampolineExtraData *extraData = actor->extraData;
     return extraData->picked;
 }
 
@@ -296,7 +296,7 @@ s32 IsSpiderwebPicked(Actor *actor) {
  * done and the launch counts toward the 50-launch Bottle Cap. Returns 1
  * when the web is done.
  */
-static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *web) {
+static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData *web) {
     f32 remaining;
     f32 amplitude;
     Actor *holder;
@@ -382,9 +382,9 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * it also lets the picked actors play their first animation through, and
  * moves them onto their candidate positions when it ends.
  */
-void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
+void TickTrampoline(Scene *scene, Actor *actor) {
     Actor *holder;
-    SpiderwebExtraData *web = actor->extraData;
+    TrampolineExtraData *web = actor->extraData;
     s32 i;
 
     switch (web->state) {
@@ -471,11 +471,11 @@ static inline f32 DistanceBetween(Vec *a, Vec *b) {
  * r26, r29 where retail has r29, r25, r26; declaration orders and
  * assignment positions of the caller's locals did not change that.
  */
-s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
+s32 HitTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
     RenderSlotExtraData *moverExtra = mover->extraData;
     s32 spoke;
     s32 course;
-    SpiderwebExtraData *web;
+    TrampolineExtraData *web;
 
     if (moverExtra->flags & RENDER_SLOT_REWOUND) {
         return 0;
@@ -504,7 +504,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
             PlaySfxAtPositionB(0x16D, &mover->pos, 20.0f);
         }
         if (g_currentSpiderweb != NULL) {
-            SpiderwebExtraData *previous = g_currentSpiderweb->extraData;
+            TrampolineExtraData *previous = g_currentSpiderweb->extraData;
 
             if (previous != web) {
                 previous->state = SPIDERWEB_DONE;
@@ -535,7 +535,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
     s32 best = -1;
     ShapeVertex *points = shape->firstPrimitive.vertices;
     ShapeVertex *vertex;
-    SpiderwebExtraData *extra = actor->extraData;
+    TrampolineExtraData *extra = actor->extraData;
     f32 bestDist = 3.4028235e+38f;
     Vec delta;
     Vec point;
@@ -572,7 +572,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  * Real
  * signature confirmed via both real argument registers (r3=texId, f1=
  * scale) and result register (r3) - matches
- * InitSpiderwebTrampoline's own
+ * InitTrampoline's own
  * placeholder `extern s32 CreateActorRingShapeRecord(s32 texId, f32 scale);`, now
  * backed by this real definition.
  *
@@ -606,7 +606,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *    to `g_scene->shapeTable` via game/AppendShapeTableEntry.c,
  *    returning ITS return value (the new shape's own index)
  *    as this function's own result - this is the value
- *    InitSpiderwebTrampoline caches into
+ *    InitTrampoline caches into
  *    g_ringShapeIndex/g_ringTargetShapeIndex and writes back into `actor->shapeIndex`.
  *
  * The box half-extent is 4.0f / FastSqrt(2.0f).
@@ -771,7 +771,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
  * The ring indices are declared ahead of `vertices` and the ring counters
  * start in the for initializer: that order gives retail's registers.
  */
-void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spoke, f32 depth) {
+void SetSpiderwebSpokeDepth(TrampolineExtraData *web, ShapeRecord *shape, s32 spoke, f32 depth) {
     ShapeVertex *pressed;
     ShapeVertex *vertex;
     Vec normal;

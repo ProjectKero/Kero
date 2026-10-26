@@ -184,12 +184,12 @@ void OpGetFlyKind(KeroFiber *dest, void *stackRaw) {
  *
  * Makes the actor in 1-based render slot stack[-3] a spiderweb trampoline
  * with radius stack[-2] and launch power stack[-1]
- * (InitSpiderwebTrampoline).
+ * (InitTrampoline).
  */
-void OpInitSpiderwebTrampoline(KeroFiber *record, void *stack) {
+void OpInitTrampoline(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    InitSpiderwebTrampoline(g_actorTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
+    InitTrampoline(g_actorTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**

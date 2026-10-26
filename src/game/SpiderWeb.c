@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/InitSpiderweb.h"
 #include "game/Actor.h"
-#include "game/SpiderwebExtraData.h"
+#include "game/TrampolineExtraData.h"
 #include "game/PickedActors.h"
 #include <stddef.h>
 #include "game/RenderSlotExtraData.h"
@@ -26,16 +26,16 @@
  * @note Size: 0x40
  * @note Match: 100%
  *
- * `radius`/`launchPower` feed InitSpiderwebTrampoline's real
+ * `radius`/`launchPower` feed InitTrampoline's real
  * collision-scale/polynomial logic there, not dead. `actor->subtype` is
  * the same byte ActorTree zero-initializes and
  * ForwardActorFields0x16And0x17/ForwardSwapActorField0x17.c
  * read/write; `extraData` is the actor's extra-data record.
  */
 void InitSpiderweb(Actor *actor, f32 radius, f32 launchPower) {
-    InitSpiderwebTrampoline(actor, radius, launchPower);
+    InitTrampoline(actor, radius, launchPower);
     actor->subtype = 0x13;
-    ((SpiderwebExtraData *) actor->extraData)->state = 4;
+    ((TrampolineExtraData *) actor->extraData)->state = 4;
 }
 
 /**
@@ -78,7 +78,7 @@ void InitSpiderweb(Actor *actor, f32 radius, f32 launchPower) {
  * `scaled` is built in place (`*=`) and `angle` is declared before the
  * speeds: both pick retail's float registers.
  */
-s32 TickSpiderWebLaunch(void *scene, Actor *actor, SpiderwebExtraData *sub) {
+s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
     f32 remaining;
 
     sub->timer += ((Scene *) scene)->frameDt;
@@ -176,7 +176,7 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, SpiderwebExtraData *sub) {
  */
 void TickSpiderWeb(void *scene, Actor *actor) {
     Actor *attached;
-    SpiderwebExtraData *sub = actor->extraData;
+    TrampolineExtraData *sub = actor->extraData;
     u16 phase = sub->state;
 
     attached = sub->holder;
@@ -236,7 +236,7 @@ void TickSpiderWeb(void *scene, Actor *actor) {
 }
 
 /* Marks side `side` hit, with its event and sound `sfx`. */
-static inline void HitSpiderWebSide(SpiderwebExtraData *targetExtra, s32 side, Actor *target, s32 sfx) {
+static inline void HitSpiderWebSide(TrampolineExtraData *targetExtra, s32 side, Actor *target, s32 sfx) {
     targetExtra->sides |= side;
     StartActorEvent(target, side);
     PlaySfxAtPositionB(sfx, &target->pos, 20.0f);
@@ -255,7 +255,7 @@ static inline void HitSpiderWebSide(SpiderwebExtraData *targetExtra, s32 side, A
  */
 s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *extra;
-    SpiderwebExtraData *targetExtra;
+    TrampolineExtraData *targetExtra;
     s32 result;
     f32 half, dz, dx;
 

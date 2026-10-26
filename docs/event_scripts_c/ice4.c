@@ -1522,12 +1522,12 @@ event_25(arg0, arg1) {
     InitTarget(207);
     InitTarget(208);
     InitTarget(227);
-    InitSpiderwebTrampoline(50, 3.01f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(51, 3.01f + 0.05f, 6.5f);
-    InitSpiderwebTrampoline(52, 3.01f + 0.05f, 5.5f);
-    InitSpiderwebTrampoline(53, 3.01f + 0.05f, 5.0f);
-    InitSpiderwebTrampoline(171, 2.01f + 0.05f, 6.5f);
-    InitSpiderwebTrampoline(218, 2.01f + 0.05f, 7.0f);
+    InitTrampoline(50, 3.01f + 0.05f, 5.0f);
+    InitTrampoline(51, 3.01f + 0.05f, 6.5f);
+    InitTrampoline(52, 3.01f + 0.05f, 5.5f);
+    InitTrampoline(53, 3.01f + 0.05f, 5.0f);
+    InitTrampoline(171, 2.01f + 0.05f, 6.5f);
+    InitTrampoline(218, 2.01f + 0.05f, 7.0f);
     InitFrogTeleporter(GetActor(54), GetActor(57), 26144, 48.0f, 31.0f);
     AttachMatrixSpinMotion(GetActor(55), 1);
     InitFrogTeleporter(GetActor(57), GetActor(60), 26474, 36.0f, 54.5f);
