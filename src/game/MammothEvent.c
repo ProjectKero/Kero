@@ -195,7 +195,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
                 ((RenderSlotExtraData *) target->extraData)->pose = 8;
                 sub->state = 2;
                 sub->holdPlayer = 1;
-                StartKeroFiberAt(g_scene->vm, sub->eventIndex, actor, (void *) 1);
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 1);
             }
             break;
         }
@@ -219,7 +219,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
                 ((RenderSlotExtraData *) target->extraData)->pose = 8;
                 sub->state = 2;
                 sub->holdPlayer = 1;
-                StartKeroFiberAt(g_scene->vm, sub->eventIndex, actor, (void *) 1);
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 1);
             } else {
                 sub->state = 0;
             }
@@ -228,7 +228,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
         case 2:
             sub->state = 3;
             PlaySfxAtPositionB(0x126, &actor->pos, 50.0f);
-            StartKeroFiberAt(g_scene->vm, sub->eventIndex, actor, (void *) 2);
+            StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 2);
             break;
         case 3: {
             Actor *owner = sub->source;
@@ -238,7 +238,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             SwitchAnimChannel(owner, 1);
             sub->sfxPlayed = 0;
             sub->state = 4;
-            StartKeroFiberAt(g_scene->vm, sub->eventIndex, actor, (void *) 3);
+            StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 3);
             break;
         }
         case 4: {
@@ -251,7 +251,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             }
             if (ownerExtra->animTime >= 0x3e8) {
                 sub->state = 5;
-                StartKeroFiberAt(g_scene->vm, sub->eventIndex, actor, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 4);
             }
             break;
         }
@@ -261,7 +261,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
 
             if (ownerExtra->animTime >= 0x7d0) {
                 sub->state = 6;
-                StartKeroFiberAt(g_scene->vm, sub->eventIndex, actor, (void *) 5);
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 5);
             }
             break;
         }
@@ -273,7 +273,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
                 PlaySfxAtPositionB(0x160, &actor->pos, 50.0f);
                 sub->countdown = 0.5f;
                 sub->state = 7;
-                StartKeroFiberAt(g_scene->vm, sub->eventIndex, actor, (void *) 6);
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 6);
             }
             break;
         }
@@ -281,7 +281,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             sub->countdown = sub->countdown - scene->frameDt;
             if (!(sub->countdown > 0.0f)) {
                 sub->state = 8;
-                StartKeroFiberAt(g_scene->vm, sub->eventIndex, actor, (void *) 8);
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 8);
             }
             break;
         }
@@ -311,7 +311,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             if (ownerExtra->pose == 0 && sub->recoverTime > 2.0f) {
                 owner->flags |= ACTOR_FLAG_SOLID;
                 sub->state = 0;
-                StartKeroFiberAt(g_scene->vm, sub->eventIndex, actor, (void *) 7);
+                StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 7);
             }
             break;
         }

@@ -381,7 +381,7 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
     player->pos.y = 4.0f + actor->pos.y;
     extra->body.state = 0x10;
     extra->body.unk20 = 3.0f;
-    StartKeroFiberAt(g_scene->vm, extra->body.eventIndex, actor, (void *) 0xD);
+    StartKeroFiberAt(g_scene->vm, extra->body.eventIndex, (s32) actor, 0xD);
     first = extra->body.copy;
     second = extra->body.child;
     secondExtra = second->extraData;
@@ -438,7 +438,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
                 body->state = 4;
                 body->unk02 = 1;
                 PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 4);
                 return;
             }
             if (body->pull < 0.0f) {
@@ -453,7 +453,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
             body->unk4C = 1.5f;
             body->state = 1;
             body->unk20 = 0.5f;
-            StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 1);
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 1);
         }
     }
 }
@@ -463,7 +463,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
 static inline void EnterSlimyState(SlimyBody *body, s32 next, Actor *actor, s32 step) {
     body->state = next;
     ShowSlimyBody(actor, body);
-    StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) step);
+    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, step);
 }
 
 /**
@@ -516,7 +516,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
             body->unk4C = 1.5f;
             body->state = 1;
             body->unk20 = 0.5f;
-            StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 1);
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 1);
         }
     }
 }
@@ -546,7 +546,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             body->unk20 = 0.5f;
             body->unk02 = 1;
             PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
-            StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0xA);
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xA);
             return;
         }
         near = IsPlayerInHoldReach(player, actor);
@@ -580,7 +580,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             body->pullHeight = player->pos.y - actor->pos.y;
             ShowSlimyBody(actor, body);
             PlaySfxAtPositionB(0xDA, &actor->pos, 20.0f);
-            StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 7);
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 7);
         }
     }
 }
@@ -683,7 +683,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 SetMotionFramesRepeats(child3, 1);
                 body->state = 2U;
                 body->unk02 = 0U;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 2);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 2);
             } else {
                 height = body->pull;
                 body->pull = 2.0f * (body->unk60 * body->unk20);
@@ -705,7 +705,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                     body->state = 3U;
                     ShowSlimyBody(actor, body);
                     PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
-                    StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 3);
+                    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 3);
                 } else {
                     body->pull -= 0.2f * body->pull;
                 }
@@ -738,7 +738,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->unk20 = 1.0f;
                 body->state = 5U;
                 PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 5);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 5);
             }
             break;
         case 5:
@@ -780,7 +780,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             player = g_levelData->player;
             if (player == NULL) {
                 body->state = 7U;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0x14);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x14);
             } else {
                 body->unk40 = DecayRelease(body->unk40, dt);
                 body->pull = ((player->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->unk40 * CosPoly(PI_F * (10.0f * (1.0f - body->unk40)))))));
@@ -789,7 +789,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                     inRange3 = IsPlayerInHoldReach(player, actor);
                     if (inRange3 == 0) {
                         body->state = 0xEU;
-                        StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 9);
+                        StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 9);
                     }
                 }
             }
@@ -798,7 +798,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
         case 14:
             if ((void *) g_levelData->player == NULL) {
                 body->state = 7U;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0x14);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x14);
             } else {
                 TickSlimyTryPull(scene, actor, body);
             }
@@ -815,7 +815,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->state = 9U;
                 body->unk02 = 0U;
                 PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0xB);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xB);
             }
             pull6 = body->pull;
             body->pull = (2.0f * (body->unk60 * body->unk20));
@@ -825,19 +825,19 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             player = g_levelData->player;
             if (player == NULL) {
                 body->state = 7U;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0x15);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x15);
             } else {
                 inRange4 = IsPlayerInPullReach(player, actor);
                 if (inRange4 == 0) {
                     body->state = 0xAU;
-                    StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0xC);
+                    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xC);
                 }
             }
             break;
         case 10:
             if ((void *) g_levelData->player == NULL) {
                 body->state = 7U;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0x15);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x15);
             } else {
                 TickSlimyTryPull(scene, actor, body);
             }
@@ -846,21 +846,21 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             body->unk20 = (body->unk20 - scene->frameDt);
             if (body->unk20 <= 2.0f) {
                 body->state = 0x11U;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0xE);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xE);
             }
             break;
         case 17:
             body->unk20 = (body->unk20 - scene->frameDt);
             if (body->unk20 <= 1.0f) {
                 body->state = 0x12U;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0xF);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xF);
             }
             break;
         case 18:
             body->unk20 = (body->unk20 - scene->frameDt);
             if (body->unk20 <= 0.0f) {
                 body->state = 0x13U;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0x10);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x10);
             }
             break;
         case 19:
@@ -870,7 +870,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
         case 20:
             if ((void *) g_levelData->player == NULL) {
                 body->state = 7U;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 0x11);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x11);
             }
             break;
         case 11:

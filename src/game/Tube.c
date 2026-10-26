@@ -234,7 +234,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         SplitFloatToFloat(&whole, playerExtra->stateTime + scene->frameDt);
         if (whole > playerExtra->stateTime) {
-            StartKeroEvent(scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 7, 0);
+            StartKeroEvent(scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 7, 0);
         }
     }
 }

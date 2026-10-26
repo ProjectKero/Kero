@@ -413,7 +413,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->landingViewHeight = 25.0f;
     /* Inline copy of StartCourseEvent: calling it changes this function's code. */
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
+        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
     }
     if (level->playMode == 4 || level->playMode == 5) {
         level->playerStates[1].score = 0;
@@ -969,10 +969,10 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             }
             /* Inline copy of StartCourseEvent: calling it changes this function's code. */
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
             }
             if (((s8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
-                StartKeroFiberAt(g_scene->vm, slotRec->cpuAiScript, (void *) level->activePlayer, (void *) slotRec->character);
+                StartKeroFiberAt(g_scene->vm, slotRec->cpuAiScript, level->activePlayer, slotRec->character);
             }
             if (((RenderSlotExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
                 slotRec->preset.color = 3;
@@ -1782,7 +1782,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->field778 = 3U;
             level->field8608 = 0.0f;
             PlayUISound(0x13C);
-            StartCourseEvent((void *) 9, 0);
+            StartCourseEvent(9, 0);
         }
         if ((((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
             (((level->field8608 = (level->field8608 + dt)), (level->field8608 > 3.0f)) ||

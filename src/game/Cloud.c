@@ -176,7 +176,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                             SwitchAnimChannel(player, 0x16);
                             grabbed->flags |= 0x40000000;
                         }
-                        StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 1);
+                        StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 1);
                     }
                 } else if (IsLevelPlayerWithin(actor, 0.8f)) {
                     extra->phase = 1;
@@ -188,7 +188,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                     } else {
                         PlaySfxAtPositionB(0x161, &actor->pos, 20.0f);
                     }
-                    StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 3);
+                    StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 3);
                 }
             }
             break;
@@ -234,15 +234,15 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                         SwitchAnimChannel(player, 0x16);
                         grabbed->flags |= 0x40000000;
                     }
-                    StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 1);
+                    StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 1);
                 }
             }
             break;
         }
         case 3:
             extra->phase = 4;
-            StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 2);
-            StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 4);
+            StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 2);
+            StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 4);
             break;
         case 4:
             ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 6;

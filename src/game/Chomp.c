@@ -66,7 +66,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
             if (id != 0) {
                 KeroVM *records = g_scene->vm;
 
-                StartKeroFiberAt(records, id, actor, (void *) GetTrackerStep(&g_timedEventPhaseLog));
+                StartKeroFiberAt(records, id, (s32) actor, GetTrackerStep(&g_timedEventPhaseLog));
             }
             if (extra->sfx != NULL) {
                 ReleaseActor(g_scene->actorPool, extra->sfx);
@@ -141,7 +141,7 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 98.87% (fuzzy) 72 (objcmp) 72 (rawdiff)
+ * @note Match: 99.68% (fuzzy) 29 (objcmp) 29 (rawdiff) equivalent
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
@@ -160,16 +160,14 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  * State 0's ground-plane delta to the player is a Vec (two scalars number
  * its floating-point registers differently).
  *
- * NonMatching: retail keeps a second copy of the actor pointer (r28),
- * hoisted out of the loop, and branches straight out of state 0 where this
- * build adds a dead branch. The rest differs only in register numbering.
- * Reading `owner` (the actor itself) once at the top stands in for that
- * copy (248 -> 169); retail reads extra->owner where it is used, and a
- * plain `Actor *self = actor;` is folded away.
+ * The `(s32) actor` handed to the script calls is one conversion, which
+ * the optimizer keeps in its own register for the whole function (retail's
+ * `mr r28, r30`).
+ *
+ * Equivalent: register numbering only.
  */
 void TickChomp(Scene *scene, Actor *actor) {
     ChompExtraData *extra = actor->extraData;
-    Actor *owner = extra->owner;
 
     for (;;) {
         switch (extra->state) {
@@ -194,7 +192,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     extra->carried = player;
                     SetMovementPose(player, 8);
                     extra->playerY = player->pos.y;
-                    player->pos = owner->pos;
+                    player->pos = extra->owner->pos;
                     extra->flags |= 1;
                     extra->timer = 0.0f;
                     StartActorEvent(actor, 1);
@@ -210,7 +208,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     return;
                 }
             }
-            return;
+            break;
         }
         case 1: {
             s32 i;
@@ -286,7 +284,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 extra->flags &= ~1;
                 PlaySfxAtPositionB(0xF7, &actor->pos, 100.0f);
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 2);
                     return;
                 }
             }

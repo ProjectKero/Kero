@@ -864,7 +864,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
         Actor *pointed = FindPointedModel((Actor *) state->player.actor);
 
         if (pointed != NULL && (pointed->flags & ACTOR_FLAG_HAS_EVENT)) {
-            StartKeroEvent(g_scene->vm, pointed->eventIndex, NULL, 0);
+            StartKeroEvent(g_scene->vm, pointed->eventIndex, 0, 0);
         }
         if (state->player.phase != 0) {
             SetHubCharacterPose(state->player.actor, 0);
@@ -923,7 +923,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         default: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                StartKeroEvent(g_scene->vm, hazardSoundSlot, NULL, result);
+                StartKeroEvent(g_scene->vm, hazardSoundSlot, 0, result);
             }
             return 0;
         }
@@ -951,7 +951,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * hint table).
  *
  * On completion: line 0 -> substep 0 (idle/browse), first notifying
- * `StartKeroEvent(g_scene->0x44, hazardSoundSlot, NULL, 3)` IF
+ * `StartKeroEvent(g_scene->0x44, hazardSoundSlot, 0, 3)` IF
  * `g_resolvedCourseHandle`'s own `hazardSoundSlot` field
  * (include/game/ResolvedCourseHandle.h) is nonzero (here `d`=3 is a REAL
  * confirmed literal argument, unlike the sibling substep's own
@@ -983,7 +983,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         case 0: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                StartKeroEvent(g_scene->vm, hazardSoundSlot, NULL, 3);
+                StartKeroEvent(g_scene->vm, hazardSoundSlot, 0, 3);
             }
             return 0;
         }

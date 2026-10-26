@@ -558,7 +558,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
 
             SplitFloatToFloat(&whole, clock);
             if (whole > state->eventClock) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 6, whole);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 6, whole);
             }
             state->eventClock = clock;
         }

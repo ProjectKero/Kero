@@ -1272,7 +1272,7 @@ static inline void ResetKeroFiberState(KeroFiber *record) {
  * KERO_SCRIPT_MAGIC (0x1F is not accepted). Pushes `eventArg0`, `eventArg1` and the
  * count 2. Returns the fiber, or NULL if the code is wrong or none is free.
  */
-KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *eventArg0, s32 eventArg1) {
+KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, s32 eventArg0, s32 eventArg1) {
     KeroFiber *record = owner->fibers;
     s32 i;
 
@@ -1291,7 +1291,7 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *eventArg0, s32 ev
             record->eventFlags = owner->eventFlags;
             record->vm = owner;
             record->sp++;
-            record->stack[record->sp] = (s32) eventArg0;
+            record->stack[record->sp] = eventArg0;
             record->sp++;
             record->stack[record->sp] = eventArg1;
             record->sp++;
@@ -1312,7 +1312,7 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *eventArg0, s32 ev
  * KERO_SCRIPT_MAGIC (or 0x1F). Pushes `fiberArg0`, `fiberArg1` and the count 2.
  * Returns the fiber's index, or -1 if the code is wrong or no slot is free.
  */
-s32 StartKeroFiberAt(void *owner, s32 pc, void *fiberArg0, void *fiberArg1) {
+s32 StartKeroFiberAt(void *owner, s32 pc, s32 fiberArg0, s32 fiberArg1) {
     KeroVM *mgr = (KeroVM *) owner;
     KeroFiber *record = mgr->fibers;
     s32 i;
@@ -1332,9 +1332,9 @@ s32 StartKeroFiberAt(void *owner, s32 pc, void *fiberArg0, void *fiberArg1) {
             record->eventFlags = mgr->eventFlags;
             record->vm = owner;
             record->sp++;
-            record->stack[record->sp] = (s32) fiberArg0;
+            record->stack[record->sp] = fiberArg0;
             record->sp++;
-            record->stack[record->sp] = (s32) fiberArg1;
+            record->stack[record->sp] = fiberArg1;
             record->sp++;
             record->stack[record->sp] = 2;
             return i;

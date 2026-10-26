@@ -340,7 +340,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
     }
 
     if (g_resolvedCourseHandle.field50 >= 0) {
-        StartKeroEvent(scene->vm, g_resolvedCourseHandle.field50, NULL, 0);
+        StartKeroEvent(scene->vm, g_resolvedCourseHandle.field50, 0, 0);
     }
 
     if (onLoaded != NULL) {

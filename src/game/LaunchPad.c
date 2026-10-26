@@ -254,7 +254,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
     held = ctx->held;
     if (ctx->flags & 8) {
         if (ctx->timer >= 0.3f && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
-            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 6);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
         }
     } else {
         f32 left = ctx->range - ctx->dist;

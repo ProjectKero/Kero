@@ -218,10 +218,10 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
             if (!(extra->flags & 0x100)) {
                 switch (extra->flags & 1) {
                 case 1:
-                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 7);
+                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, (s32) extra->trigger, 7);
                     break;
                 case 0:
-                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 8);
+                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, (s32) extra->trigger, 8);
                     break;
                 }
                 extra->flags |= 0x100;

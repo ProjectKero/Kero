@@ -255,7 +255,7 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
                 ((((flags = trigger->flags) & ACTOR_FLAG_TRIGGER_STANDING) == 0) ||
                  (((RenderSlotExtraData *) ((Actor *) target)->extraData)->pose == 6))) {
                 if (!(flags & ACTOR_FLAG_TRIGGER_FIRED)) {
-                    StartKeroEvent(scene->vm, trigger->eventIndex, trigger, 0);
+                    StartKeroEvent(scene->vm, trigger->eventIndex, (s32) trigger, 0);
                     trigger->flags |= ACTOR_FLAG_TRIGGER_FIRED;
                 }
             } else {

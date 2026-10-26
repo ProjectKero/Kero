@@ -476,7 +476,7 @@ void OpGetMappedHeldButtonValue(KeroFiber *record, void *stack) {
  */
 void OpStartScript(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = StartKeroFiberAt(dest->vm, stack[-3], (void *) stack[-2], (void *) stack[-1]);
+    dest->result = StartKeroFiberAt(dest->vm, stack[-3], stack[-2], stack[-1]);
 }
 
 /**

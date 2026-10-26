@@ -293,7 +293,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
                 jitter *= -1;
             }
             if (actor->eventIndex != 0) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 2);
             }
             RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
             RotatePoint(&launchDir, &launchDir, yawMtx.m);
@@ -305,7 +305,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
             if (id != 0) {
                 KeroVM *records = g_scene->vm;
 
-                StartKeroFiberAt(records, id, actor, (void *) GetTrackerStep(&g_timedEventLog));
+                StartKeroFiberAt(records, id, (s32) actor, GetTrackerStep(&g_timedEventLog));
             }
             ResetStepTracker(&g_timedEventLog);
             extra->timer = 0.0f;

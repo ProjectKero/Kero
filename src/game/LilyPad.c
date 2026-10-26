@@ -373,7 +373,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
             extra->timer = 0.0f;
             extra->state = 0;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
                 return;
             }
         } else {

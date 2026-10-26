@@ -311,7 +311,7 @@ static inline void AnnounceFrogIn(Actor *actor) {
     int markerIdx;
 
     if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-        StartCourseEvent((void *) 2, 0);
+        StartCourseEvent(2, 0);
         AddPlayerSlotCounterDelta(2, 1);
     }
 
@@ -1306,7 +1306,7 @@ steered:
 
                 if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(actor, 0xB);
-                    StartCourseEvent((void *) 8, 0);
+                    StartCourseEvent(8, 0);
                     {
                         int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
@@ -2611,7 +2611,7 @@ steered:
                             {
                                 if (TryCollectMotionSweep(marker)) {
                                     SetMovementPose(actor, 0xB);
-                                    StartCourseEvent((void *) 8, 0);
+                                    StartCourseEvent(8, 0);
                                     {
                                         int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                                         if (idx >= 0) {
@@ -2792,7 +2792,7 @@ steered:
             {
                 if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(actor, 0xB);
-                    StartCourseEvent((void *) 8, 0);
+                    StartCourseEvent(8, 0);
                     {
                         int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
@@ -3455,7 +3455,7 @@ steered:
 
                 if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(actor, 0xb);
-                    StartCourseEvent((void *) 8, 0);
+                    StartCourseEvent(8, 0);
                     {
                         int rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (rumbleIdx >= 0) {
@@ -4637,7 +4637,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
                         idx = 0xA;
                     }
                 }
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, whole);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, idx, whole);
             }
             extra->stateTime = accum;
         }

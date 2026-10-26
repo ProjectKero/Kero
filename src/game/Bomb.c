@@ -160,7 +160,7 @@ void TickBomb(Scene *scene, Actor *actor) {
                 extra->event = NULL;
             }
         } else {
-            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
+            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 2);
             extra->flags &= ~4;
             extra->state = 2;
             extra->timer = 0.0f;
@@ -176,7 +176,7 @@ void TickBomb(Scene *scene, Actor *actor) {
             if (extra->timer >= 3.0f) {
                 extra->state = 3;
                 extra->timer = 0.0f;
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 6);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
                 PlaySfxAtPositionB(0x15E, &actor->pos, 50.0f);
             } else {
                 f32 swell = EvaluateEasingCurve(0, extra->timer, 4.0f);
@@ -189,15 +189,15 @@ void TickBomb(Scene *scene, Actor *actor) {
                 actor->scale.z = extra->baseScale.z + grow;
                 actor->flags |= ACTOR_FLAG_SCALED;
                 if (!(extra->flags & 8)) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 3);
                     extra->flags |= 8;
                 }
                 if (extra->timer >= 1.0f && !(extra->flags & 0x10)) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
                     extra->flags |= 0x10;
                 }
                 if (extra->timer >= 2.0f && !(extra->flags & 0x20)) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 5);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 5);
                     extra->flags |= 0x20;
                 }
             }
@@ -236,7 +236,7 @@ void TickBomb(Scene *scene, Actor *actor) {
  *
  * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to EatFly
  * (EatFly): same extra-data sub-struct, same g_scene->{0x44,0x48} access
- * shape, and the same StartKeroEvent(g_scene->0x44, ctx->eventIndex, ctx, N)
+ * shape, and the same StartKeroEvent(g_scene->0x44, ctx->eventIndex, (s32) ctx, N)
  * dispatch (N=1 here vs Finish's N=2), suggesting a Start/Finish event pair.
  * Field offsets touched here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with
  * the ones Finish touches (0x26/0x28/0x40), consistent with a constructor

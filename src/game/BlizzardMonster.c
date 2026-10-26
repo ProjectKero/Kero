@@ -642,7 +642,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                     body->unk5C = 5.0f;
                     body->unk60 = -1.3f;
                 }
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 1);
+                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 1);
             }
         }
     }
@@ -674,7 +674,7 @@ static inline void ResetBlizzardSteps(BlizzardMonsterBody *body) {
  * involves an body->0xB0/0xB4 coefficient pair. Once the countdown expires,
  * resets the wobble state (0xB8/0xAC/0xC8 to 0, mode bytes 0/3 to 2, 3 u16
  * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
- * StartKeroFiberAt(g_scene->0x44, body->0xF8, self, 2) - the same
+ * StartKeroFiberAt(g_scene->0x44, body->0xF8, (s32) self, 2) - the same
  * g_scene->0x44 first-argument shape as StartKeroEvent's dispatch calls
  * (see StartHitReaction), and exactly adjacent to it in.text
  * (0x80134C74..0x80134D70). The single caller is at 0x800584DC.
@@ -724,7 +724,7 @@ void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     ResetBlizzardSteps(body);
     body->dirX = body->unk54;
     body->dirZ = body->unk58;
-    StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 2);
+    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 2);
 }
 
 /**
@@ -803,7 +803,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
         spreadA = RANDOM_SPREAD(body->speedSpread);
         spreadB = RANDOM_SPREAD(body->angleSpread);
         StartWalkerLaunch(player, &launchDir, body->unk5C + spreadA, body->unk60 + spreadB);
-        StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 3);
+        StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 3);
         body->unk08 = 0;
     }
 }
@@ -842,7 +842,7 @@ static inline void StartBlizzardState4(BlizzardMonsterBody *body, Actor *actor) 
     body->state = 4;
     ResetBlizzardSteps(body);
     body->unkCC = 5.0f;
-    StartKeroFiberAt(g_scene->vm, body->eventIndex, actor, (void *) 4);
+    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 4);
 }
 
 /* Turns the basis row's x toward its z by the (cos, sin) pair and returns the x it had. */

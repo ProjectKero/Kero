@@ -153,7 +153,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     GrantActivePlayerThrowBoost();
     ResetWalkerForLaunch(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
     sub->grabbed = 0;
-    StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 6);
+    StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 6);
 }
 
 /**
@@ -192,7 +192,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
                         playerExtra->pose = 8;
                         sub->phase = 1;
                         sub->grabbed = 1;
-                        StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 1);
+                        StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 1);
                     }
                 }
             }
@@ -213,28 +213,28 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
             sub->timer = 3.0f;
             sub->phase = 2;
             PlaySfxAtPositionB(0xF8, &actor->pos, 20.0f);
-            StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 2);
+            StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 2);
             break;
         }
         case 2:
             sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 2.0f)) {
                 sub->phase = 3;
-                StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 3);
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 3);
             }
             break;
         case 3:
             sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 1.0f)) {
                 sub->phase = 4;
-                StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 4);
             }
             break;
         case 4:
             sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 0.0f)) {
                 sub->phase = 5;
-                StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 5);
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 5);
             }
             break;
         case 5:
@@ -257,10 +257,10 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
         case 7:
             if (g_levelData->player == NULL) {
                 sub->phase = 9;
-                StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 7);
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 7);
             } else if (!IsLevelPlayerFlatNear(actor, 3.0f)) {
                 sub->phase = 9;
-                StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 7);
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 7);
             }
             break;
         case 8:

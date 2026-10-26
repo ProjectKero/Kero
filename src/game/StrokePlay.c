@@ -386,7 +386,7 @@ static inline void SpawnLevelPlayers(LevelData *level) {
  *
  * Also confirmed IDENTICAL to Attract Mode's init: the `StartKeroEvent`
  * dispatch call shape (`StartKeroEvent(g_scene->0x44,
- * g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken)`, gated on that same u16 being
+ * g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken)`, gated on that same u16 being
  * non-zero; 4 arguments at 0x80094A0C-0x80094A1C), the `ResetScene`/`AllocActor(ACTOR_TYPE_SHAPE,0,-1)`/
  * `RandomizeWind`/`InitThrowResultScreen`/`SetSceneViewFollowTarget`/`AllocTextBanner`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
@@ -541,7 +541,7 @@ void InitLevelStateStrokePlay(void) {
 
     /* Inline copy of StartCourseEvent: calling it changes this function's code. */
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
+        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
     }
 
     {
@@ -1089,7 +1089,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
             /* Inline copy of StartCourseEvent: calling it changes this function's code. */
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
             }
         }
 
@@ -1793,7 +1793,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             level->field778 = 3;
             level->field8608 = 0.0f;
             PlayUISound(0x13C);
-            StartCourseEvent((void *) 9, 0);
+            StartCourseEvent(9, 0);
         }
         if (((RenderSlotExtraData *) anim->extraData)->pose != 6) {
             level->field8608 += dt;

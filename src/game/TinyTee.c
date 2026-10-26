@@ -254,7 +254,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
             body->state = 4;
             nextBody->state = 1;
             nextBody->armed = 1;
-            StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 2);
+            StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 2);
             if (g_actorCode07Sfx == NULL) {
                 g_actorCode07Sfx = SpawnSfxEmitterActor(0x124, player, 20.0f);
             }
@@ -314,7 +314,7 @@ static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *b
         g_actorCode07Sfx = NULL;
     }
     g_actorCode07ActiveBody = NULL;
-    StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 3);
+    StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 3);
 }
 
 /**
@@ -354,7 +354,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
                         PlaySfxAtPositionB(0x123, &actor->pos, 20.0f);
                         g_actorCode07ActiveBody = body;
                         body->unk1C = 0.0f;
-                        StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 1);
+                        StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 1);
                     }
                 }
             }
@@ -370,7 +370,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
             body->unk20 = body->unk20 - scene->frameDt;
             if (!(body->unk20 > 0.0f)) {
                 body->state = 4;
-                StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 4);
+                StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 4);
             }
             break;
         case 4: {
@@ -394,7 +394,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
         body->unk1C += scene->frameDt;
         if (body->unk1C >= 1.0f) {
             body->unk1C -= 1.0f;
-            StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 5);
+            StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 5);
         }
     }
     return 0;

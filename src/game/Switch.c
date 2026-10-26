@@ -145,9 +145,9 @@ void TickSwitch(Scene *scene, Actor *actor) {
             g_switchList.mode &= 1;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (g_switchList.mode != 0) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 5);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 5);
                 } else {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 6);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
                 }
             }
             course = g_levelData->courseIndex;

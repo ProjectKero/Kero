@@ -184,7 +184,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     target->rot[2].x = dx;
     target->rot[2].y = 0.0f;
     target->rot[2].z = dz;
-    StartKeroFiberAt(g_scene->vm, state->eventIndex, actor, (void *) 1);
+    StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) actor, 1);
 }
 
 /* Turns `turned` flat to face away from the camera of `scene`'s view. */
@@ -327,7 +327,7 @@ static inline void ReleaseSnakeCaptive(Actor **rec, SnakeState *st, Actor *playe
         st->sfxEmitter = NULL;
         st->escaped = 0U;
         st->state = 5U;
-        StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 4);
+        StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 4);
     }
 }
 
@@ -439,7 +439,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                     rec->pos.y = st->home.y;
                     rec->pos.z = st->home.z;
                     FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                    StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 1);
+                    StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 1);
                 }
             }
             break;
@@ -457,7 +457,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                 SwitchAnimChannel(rec, 0);
                 obj->flags &= ~RENDER_SLOT_ANIM_HOLD;
                 st->state = 3U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 2);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 2);
             }
             break;
         }
@@ -493,7 +493,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                 flags = (s32 *) rec->extraData;
                 *flags |= 0x40000000;
                 st->state = 4U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 3);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 3);
             }
             break;
         }
@@ -518,7 +518,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                 st->counter = 0U;
                 SwitchAnimChannel(rec, 4);
                 st->state = 6U;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 5);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 5);
             }
             break;
         }
@@ -552,7 +552,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                     }
                     SwitchAnimChannel(rec, 5);
                     st->state = 9U;
-                    StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 8);
+                    StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 8);
                 } else {
                     SwitchAnimChannel(rec, 4);
                 }
@@ -580,7 +580,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             if (*(s32 *) rec->extraData & 0x80000000) {
                 SwitchAnimChannel(rec, 6);
                 st->state = 0xBU;
-                StartKeroFiberAt(g_scene->vm, st->eventIndex, actor, (void *) 9);
+                StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 9);
             }
             break;
         }

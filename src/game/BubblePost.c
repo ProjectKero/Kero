@@ -77,9 +77,9 @@ void TickBubblePost(void *scene, Actor *actor) {
 
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             if (toggle != 0) {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 1);
             } else {
-                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 2);
             }
         }
 

@@ -157,7 +157,7 @@ void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *
     state->progress += step;
     if (state->progress >= 12.56637f) {
         state->mode = 4;
-        StartKeroFiberAt(g_scene->vm, state->eventIndex, anchor, (void *) 2);
+        StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) anchor, 2);
         return;
     }
 
@@ -382,7 +382,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                     PlaySfxAtPositionB(0x11A, &actor->pos, 20.0f);
                     break;
                 }
-                StartKeroFiberAt(g_scene->vm, state->eventIndex, actor, (void *) 1);
+                StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) actor, 1);
             } else {
                 f32 z;
                 f32 x = state->dirX;
@@ -407,7 +407,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
             state->timer = state->timer - scene->frameDt;
             if (player == NULL || state->timer < 0.0f) {
                 state->mode = FROG_TELEPORTER_WAIT;
-                StartKeroFiberAt(g_scene->vm, state->eventIndex, actor, (void *) 3);
+                StartKeroFiberAt(g_scene->vm, state->eventIndex, (s32) actor, 3);
             }
             break;
         }

@@ -117,17 +117,18 @@ WidgetRecord *OpenEventMessageWidget(KeroVM *owner, s32 slot);
 void LoadKeroScripts(KeroVM *manager, u32 *scripts);
 
 /* Real canonical signature - see game/KeroVM.c's own doc comment.
- * `b` indexes a shared type table (base+4), so it's a small int, not a
- * pointer; `c`/`d` are stored verbatim into the claimed slot and are
- * genuinely pointers at some real call sites, small int codes at
- * others - kept void* (cast at call sites that pass an int). */
-s32 StartKeroFiberAt(void *owner, s32 pc, void *fiberArg0, void *fiberArg1);
+ * `pc` indexes a shared type table (base+4), so it's a small int, not a
+ * pointer. `fiberArg0`/`fiberArg1` are pushed onto the fiber's s32 stack
+ * as they are: script values, so callers pass an actor as `(s32) actor`
+ * (TickChomp's codegen keeps that conversion in its own register). */
+s32 StartKeroFiberAt(void *owner, s32 pc, s32 fiberArg0, s32 fiberArg1);
 
 /* Starts the script of event `eventIndex` on a free record of `owner`, with
- * `arg0` and `arg1` as its arguments, and returns the record (NULL if the
+ * `eventArg0` and `eventArg1` (s32 script values, like StartKeroFiberAt's) as
+ * its arguments, and returns the record (NULL if the
  * index is not a script or no record is free). The record's waitFlags bit 0x80
  * is set once the script has ended. */
-KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *eventArg0, s32 eventArg1);
+KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, s32 eventArg0, s32 eventArg1);
 
 s32 RunKeroVM(void *owner);
 void *GetKeroResource(void *owner, s32 index);

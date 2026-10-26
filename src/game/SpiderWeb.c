@@ -152,9 +152,9 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
 
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (sub->sides & 1) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
                 } else if (sub->sides & 2) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 5);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 5);
                 }
             }
             sub->sides &= ~3;
