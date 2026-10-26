@@ -374,7 +374,7 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 97.52% (fuzzy) 176 (objcmp) 176 (rawdiff) equivalent
+ * @note Match: 97.52% (fuzzy) 172 (objcmp) 172 (rawdiff) equivalent
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -506,11 +506,12 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
                 ScaleVec(&tri->center, &tri->center, 0.33333334f);
             }
             for (k = 0; k < quadCount; faces += 4, k++) {
+                u16 i0;
                 u16 i3 = faces[3];
                 u16 i2 = faces[2];
                 u16 i1 = faces[1];
-                u16 i0 = faces[0];
 
+                i0 = faces[0];
                 quad = PushIndexedElement(root->buildQuads);
                 quad->slot = slot;
                 quad->vtxIndex[0] = i0 + firstVertex;
