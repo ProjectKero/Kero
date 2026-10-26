@@ -14,3 +14,5 @@ Actors are named in scripts by their pool-node render slot (`OpPushImmediate16 6
 
 `docs/event_scripts_c/` has the same scripts decompiled to C-like code
 (`tools/kerovm_decompile.py`).
+
+`python tools/regen_event_scripts.py` rewrites both sets; `--check` lists the stale ones (run it after renaming a native or opcode).
