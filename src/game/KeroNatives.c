@@ -3726,6 +3726,11 @@ void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
     AssignResultsPlaceBanners(*(s32 *) ((u8 *) ctx - 4));
 }
 
+/* Word `word` of a script resource, read as a float. */
+static inline f32 GetKeroResourceFloat(void *res, u32 word) {
+    return ((f32 *) res)[word];
+}
+
 /**
  * @note Address: 0x80026864
  * @note Size: 0x1A8
@@ -3750,8 +3755,9 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
     for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
         g_levelTransitionParams.players[i].id = src->players[i].id;
         g_levelTransitionParams.players[i].score = src->players[i].score;
-        g_levelTransitionParams.players[i].floatB = ((f32 *) src)[(u32) (i * 7 + 7)];
-        g_levelTransitionParams.players[i].floatA = ((f32 *) src)[(u32) (i * 7 + 8)];
+        /* each player is 7 words after the 5-word header; floatB and floatA are its words 2 and 3 */
+        g_levelTransitionParams.players[i].floatB = GetKeroResourceFloat(src, i * 7 + 7);
+        g_levelTransitionParams.players[i].floatA = GetKeroResourceFloat(src, i * 7 + 8);
         g_levelTransitionParams.players[i].shortA = src->players[i].shortA;
         g_levelTransitionParams.players[i].shortB = src->players[i].shortB;
         g_levelTransitionParams.players[i].shortC = src->players[i].shortC;
