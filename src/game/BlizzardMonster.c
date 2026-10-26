@@ -32,7 +32,7 @@
  * by `tick`. */
 static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *body, BlizzardMonsterPart *part, u16 shape,
                                             MotionFrameFn tick) {
-    Actor *copy = AllocActor(ACTOR_TYPE_CODED, owner, -1);
+    Actor *copy = AllocActor(ACTOR_TYPE_SHAPE, owner, -1);
     MotionNodeState *childExtra;
 
     copy->shapeIndex = owner->shapeIndex;

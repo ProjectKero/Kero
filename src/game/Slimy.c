@@ -228,7 +228,7 @@ static inline s32 IsPlayerInHoldReach(Actor *player, Actor *actor) {
  * shape indices and texture id the actor cycles through. `eventIndex` is kept.
  */
 Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 eventIndex) {
-    Actor *copy = AllocActor(ACTOR_TYPE_CODED, owner, -1);
+    Actor *copy = AllocActor(ACTOR_TYPE_SHAPE, owner, -1);
     Actor *child;
     SlimyExtraData *extra;
     SlimyBody *body;

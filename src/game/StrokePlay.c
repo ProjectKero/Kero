@@ -387,7 +387,7 @@ static inline void SpawnLevelPlayers(LevelData *level) {
  * Also confirmed IDENTICAL to Attract Mode's init: the `StartKeroEvent`
  * dispatch call shape (`StartKeroEvent(g_scene->0x44,
  * g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken)`, gated on that same u16 being
- * non-zero; 4 arguments at 0x80094A0C-0x80094A1C), the `ResetScene`/`AllocActor(ACTOR_TYPE_CODED,0,-1)`/
+ * non-zero; 4 arguments at 0x80094A0C-0x80094A1C), the `ResetScene`/`AllocActor(ACTOR_TYPE_SHAPE,0,-1)`/
  * `RandomizeWind`/`InitThrowResultScreen`/`SetSceneViewFollowTarget`/`AllocTextBanner`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
@@ -522,7 +522,7 @@ void InitLevelStateStrokePlay(void) {
     level->sparkNode = SpawnSparkleNode();
     level->glowRingNode = SpawnGlowRingNode();
 
-    level->itemIcon = AllocActor(ACTOR_TYPE_CODED, 0, -1);
+    level->itemIcon = AllocActor(ACTOR_TYPE_SHAPE, 0, -1);
     level->itemIcon->flags |= 0x20000000 | 0x40;
     level->activeItem = -1;
     level->finishedCount = 0;

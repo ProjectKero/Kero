@@ -36,7 +36,7 @@ AlignedMtx44 g_shapeEffectSpinMtx = {{
  * stood above that and fills `curve` with a random walk.
  */
 Actor *SpawnShapeEffect(s32 kind, Actor *pos, Actor *source, f32 scale) {
-    Actor *actor = AllocActor(ACTOR_TYPE_CODED, pos, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_SHAPE, pos, -1);
     ShapeEffectExtraData *extra;
     ShapeEffectBody *body;
 

@@ -407,7 +407,7 @@ s32 StartNewGameSetup(void) {
  *    value reused as a character index instead, explaining the "random-
  *    looking" attract-mode character the user remembers.
  *
- * Also allocates a "main actor" via `AllocActor(ACTOR_TYPE_CODED, 0, -1)` and a handful
+ * Also allocates a "main actor" via `AllocActor(ACTOR_TYPE_SHAPE, 0, -1)` and a handful
  * of Attract-Mode-only per-level fields (the finish bonus
  * `level->finishBonus` of 1500, the overhead landing view height `level->landingViewHeight` of `25.0f`,
  * 2 environment "zone" descriptor copies from `g_resolvedCourseHandle.zones`
@@ -549,7 +549,7 @@ void InitLevelStateAttractMode(void) {
     level->sparkNode = SpawnSparkleNode();
     level->glowRingNode = SpawnGlowRingNode();
 
-    level->itemIcon = AllocActor(ACTOR_TYPE_CODED, 0, -1);
+    level->itemIcon = AllocActor(ACTOR_TYPE_SHAPE, 0, -1);
     level->itemIcon->flags |= 0x20000000 | 0x40;
     level->activeItem = -1;
     level->finishedCount = 0;

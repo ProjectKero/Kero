@@ -38,7 +38,7 @@
  * product. Returns the new actor.
  */
 Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
-    Actor *actor = AllocActor(ACTOR_TYPE_CODED, source, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_SHAPE, source, -1);
     ClodExtraData *extra;
     Vec dir;
     Vec delta;

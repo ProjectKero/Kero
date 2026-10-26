@@ -50,7 +50,7 @@
  * third: retail loads both source words before storing either.
  */
 Actor *InitMountaintop(Actor *owner, const Vec *pos) {
-    Actor *newActor = AllocActor(ACTOR_TYPE_CODED, owner, -1);
+    Actor *newActor = AllocActor(ACTOR_TYPE_SHAPE, owner, -1);
     MountaintopExtraData *extra;
 
     owner->flags |= ACTOR_FLAG_ROTATED;

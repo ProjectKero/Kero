@@ -331,7 +331,7 @@ void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
  * `slotIds` lists. Returns the actor.
  */
 Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
-    Actor *copy = AllocActor(ACTOR_TYPE_CODED, source, -1);
+    Actor *copy = AllocActor(ACTOR_TYPE_SHAPE, source, -1);
     Actor *effect;
     s16 *ids;
     s32 i;

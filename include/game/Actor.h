@@ -72,7 +72,7 @@ typedef BOOL (*ActorDrawHook)(struct Actor *node, void *item);
 enum ActorType {
     ACTOR_TYPE_NONE = 0,            /* freed / unallocated: AllocActorSlot zero-clears the slot, ReleaseActor sets this */
     ACTOR_TYPE_BRANCH = 2,          /* a collision-tree branch: its child list is valid */
-    ACTOR_TYPE_CODED = 3,           /* a gameplay object driven by an actor code (subtype) */
+    ACTOR_TYPE_SHAPE = 3,           /* a node drawn from a shape-table model (DrawShapeNode), with no actor code yet: giving it one (InitCtxSubtypeAndAllocExtraData) makes it ANIM_BLEND */
     ACTOR_TYPE_RENDER_SLOT = 4,     /* a model drawn from a render slot (RenderSlotExtraData) */
     ACTOR_TYPE_PARTICLE = 5,        /* a particle node carrying up to four particle tasks */
     ACTOR_TYPE_PARTICLE_POOL = 6,   /* allocated like type 5 (position floats zeroed) */

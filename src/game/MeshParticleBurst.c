@@ -137,7 +137,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     if (primitiveCount == 0) {
         return 0;
     }
-    burst = AllocActor(ACTOR_TYPE_CODED, source, -1);
+    burst = AllocActor(ACTOR_TYPE_SHAPE, source, -1);
     burst->shapeIndex = source->shapeIndex;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_UNUSED_01);
     extra = burst->extraData;

@@ -132,7 +132,7 @@ void SpawnGimmickModels(void) {
 
     for (i = 0; i < 17; i++) {
         Actor *model = g_actorTable[0x12B + i];
-        Actor *actor = AllocActor(ACTOR_TYPE_CODED, 0, model->shapeIndex);
+        Actor *actor = AllocActor(ACTOR_TYPE_SHAPE, 0, model->shapeIndex);
 
         g_gimmickModelActors[i] = actor;
         g_gimmickModelActors[i]->scale.x = 9.0f;

@@ -76,7 +76,7 @@ void RecomputePoolBounds(ActorPool *base) {
     node = base->slots;
     for (i = 0; i < base->highWater; i++, node++) {
         switch (node->type) {
-        case ACTOR_TYPE_CODED: {
+        case ACTOR_TYPE_SHAPE: {
             u32 flags = node->flags;
             ShapeRecord *shape = base->shapeTable->entries[node->shapeIndex].shape;
 
@@ -263,7 +263,7 @@ void PoolNodeReleaseHook(Actor *actor) {
     s32 i;
 
     switch (actor->type) {
-    case ACTOR_TYPE_CODED:
+    case ACTOR_TYPE_SHAPE:
     case ACTOR_TYPE_ANIM_BLEND:
         if (actor->flags & ACTOR_FLAG_ANIM_BLEND) {
             if (((MotionFrames *) actor->extraData)->vertexBuffer != NULL) {
@@ -438,7 +438,7 @@ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
     u32 extraSize = 0;
 
     switch (type) {
-    case ACTOR_TYPE_CODED:
+    case ACTOR_TYPE_SHAPE:
     case ACTOR_TYPE_RENDER_SLOT:
     case ACTOR_TYPE_PARTICLE:
     case ACTOR_TYPE_PARTICLE_POOL:

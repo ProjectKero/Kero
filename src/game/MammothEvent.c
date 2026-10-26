@@ -31,7 +31,7 @@
  * and the two values `nearActor` and `eventIndex`. Returns the copy.
  */
 Actor *SpawnMammothEvent(Actor *source, s32 nearActor, s32 eventIndex) {
-    Actor *copy = AllocActor(ACTOR_TYPE_CODED, source, -1);
+    Actor *copy = AllocActor(ACTOR_TYPE_SHAPE, source, -1);
     MammothEventExtraData *extra;
 
     copy->extentMin = source->extentMin;

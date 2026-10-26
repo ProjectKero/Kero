@@ -28,7 +28,7 @@ void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
             if (node->child != NULL) {
                 MergeAabbTreeRecursive(node, node->child);
             }
-        case ACTOR_TYPE_CODED:
+        case ACTOR_TYPE_SHAPE:
         default:
             if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_DYNAMIC | ACTOR_FLAG_HIDDEN)) && parent->extentMin.x <= parent->extentMax.x &&
                 parent->extentMin.y <= parent->extentMax.y && parent->extentMin.z <= parent->extentMax.z) {

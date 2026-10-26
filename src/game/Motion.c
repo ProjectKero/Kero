@@ -421,7 +421,7 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
         }
 
         for (child = target->child; child != NULL; child = child->next) {
-            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->type == ACTOR_TYPE_CODED) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->type == ACTOR_TYPE_SHAPE) {
                 ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
                 ShapePrimitive *primitive = &shape->firstPrimitive;
                 s32 i;
@@ -475,7 +475,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
         shapes = g_scene->shapeTable;
 
         for (; child != NULL; child = child->next) {
-            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->type == ACTOR_TYPE_CODED) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->type == ACTOR_TYPE_SHAPE) {
                 ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
                 ShapePrimitive *primitive = &shape->firstPrimitive;
                 f32 scale = 1024.0f;

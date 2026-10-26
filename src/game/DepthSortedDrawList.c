@@ -197,7 +197,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         }
         break;
     }
-    case ACTOR_TYPE_CODED:
+    case ACTOR_TYPE_SHAPE:
     default:
         if (view->lastDrawnNode != node) {
             view->lastDrawnNode = node;

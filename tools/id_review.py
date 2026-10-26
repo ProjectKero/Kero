@@ -253,7 +253,7 @@ def main():
             who = ('code <code>0x%02X %s</code>' % (r['sub'], r['code'])) if r['code'] else \
                   ('type <code>%s</code>' % html.escape(tname))
             if r['type'] in (3, 12) and r['sub'] == 0xFF:
-                who = 'type <code>%s</code>, no actor code (plain scenery node)' % html.escape(tname)
+                who = 'type <code>%s</code>, no actor code (an ordinary model node)' % html.escape(tname)
             elif r['type'] in (3, 12) and not r['code']:
                 who = 'code <code>0x%02X</code> (no name yet)' % r['sub']
             fh.write('<tr><td><img src="%s_ref.png"><img src="%s_mask.png"></td><td>'

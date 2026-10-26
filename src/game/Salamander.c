@@ -77,7 +77,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
     RenderSlotExtraData *parentSub;
 
     parent->flags |= ACTOR_FLAG_ROTATED | 0x104;
-    child = AllocActor(ACTOR_TYPE_CODED, parent, -1);
+    child = AllocActor(ACTOR_TYPE_SHAPE, parent, -1);
     InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER);
     sub = child->extraData;
     sub->owner = parent;

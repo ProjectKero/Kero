@@ -111,7 +111,7 @@ DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b
  * which leaves their coordinates unset.
  */
 Actor *InitDinoBird(Actor *source, Actor *target) {
-    Actor *actor = AllocActor(ACTOR_TYPE_CODED, source, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_SHAPE, source, -1);
     DinoBirdExtraData *extra;
 
     source->flags |= ACTOR_FLAG_ROTATED;
