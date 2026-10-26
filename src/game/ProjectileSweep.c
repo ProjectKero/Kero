@@ -20,7 +20,6 @@
 #include "game/ClassifyAabbCorners.h"
 #include "game/ModelNodeDraw.h"
 #include "game/MtxRowConcat.h"
-#include "game/NarrowSortedRange.h"
 #include "game/SegmentHitsPolygon.h"
 #include "game/ShapeRecord.h"
 #include "game/TransformPoints.h"
@@ -846,31 +845,31 @@ s32 SegmentHitsPolygon(Segment *segment, s32 count, Vec *vertices, Vec *normal) 
  * @note Size: 0x1C8
  * @note Match: 100%
  *
- * Narrows the range [*lo, *hi] of `elements` (sorted by key) to the part
- * whose keys reach between `a` and `b` (a <= b). When the first key is below
- * `a`, the range is cut down to start at the last element not above `a`
+ * Narrows the range [*lo, *hi] of the points of `path` to the part whose
+ * heights (y) reach between `a` and `b` (a <= b). When the first is below
+ * `a`, the range is cut down to start at the last point not above `a`
  * and end at the first one above `b`; when it is entirely below `a` it is
- * cut from the far end instead. When the first key is above `b` the same is
+ * cut from the far end instead. When the first is above `b` the same is
  * done downwards. Returns whether the range is still non-empty; with the
- * first key between `a` and `b` nothing changes and it returns 1.
+ * first height between `a` and `b` nothing changes and it returns 1.
  */
-BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
+BOOL NarrowSortedRange(Vec *path, s32 *lo, s32 *hi, f32 a, f32 b) {
     s32 first = *lo;
     s32 last = *hi;
-    f32 key = elements[first].key;
+    f32 y = path[first].y;
     s32 i;
     s32 j;
 
-    if (key < a) {
-        if (elements[last].key > a) {
+    if (y < a) {
+        if (path[last].y > a) {
             for (i = first + 1; i < last; i++) {
-                if (elements[i].key > a) {
+                if (path[i].y > a) {
                     break;
                 }
             }
             first = i - 1;
             for (j = i; j < last; j++) {
-                if (elements[j].key > b) {
+                if (path[j].y > b) {
                     break;
                 }
             }
@@ -879,13 +878,13 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
             }
         } else {
             for (i = last - 1; i > first; i--) {
-                if (elements[i].key > a) {
+                if (path[i].y > a) {
                     break;
                 }
             }
             last = i + 1;
             for (j = i; j > first; j--) {
-                if (elements[j].key > b) {
+                if (path[j].y > b) {
                     break;
                 }
             }
@@ -893,15 +892,15 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
                 first = j;
             }
         }
-    } else if (key > b) {
+    } else if (y > b) {
         for (i = first + 1; i < last; i++) {
-            if (elements[i].key < b) {
+            if (path[i].y < b) {
                 break;
             }
         }
         first = i - 1;
         for (j = i; j < last; j++) {
-            if (elements[j].key < a) {
+            if (path[j].y < a) {
                 break;
             }
         }
@@ -979,7 +978,7 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 coun
             highest = corners[i].y;
         }
     }
-    if (NarrowSortedRange((KeyedElement *) path, &first, &last, lowest, highest) == 0) {
+    if (NarrowSortedRange(path, &first, &last, lowest, highest) == 0) {
         return 0;
     }
     /* Inline copy of GetActorShape: calling it changes this function's code. */

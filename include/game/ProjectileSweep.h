@@ -7,7 +7,6 @@
 #include "game/SweepContact.h"
 #include "game/SweepQuery.h"
 #include "game/MotionSweep.h"
-#include "game/NarrowSortedRange.h"
 #include "game/SegmentHitsPolygon.h"
 
 void DrawChampionAimRibbon(struct MotionSweep *sweep, s32 flag);
@@ -22,10 +21,10 @@ int CompareSweepContacts(const void *a, const void *b);
  * query's frame and writes the contacts to `out`; returns how many. */
 s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 count, s32 apexStep, SweepContact *out);
 
-/* Narrows the index range [*lo, *hi] of `elements` (sorted by key) to the
- * elements whose keys lie between `a` and `b`, given that the range may start
- * or end outside them. Returns whether any range is left. */
-BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b);
+/* Narrows the index range [*lo, *hi] of `path` to the points whose heights
+ * (y) lie between `a` and `b`, given that the range may start or end outside
+ * them. Returns whether any range is left. */
+BOOL NarrowSortedRange(Vec *path, s32 *lo, s32 *hi, f32 a, f32 b);
 
 /* Whether `segment` crosses the front of the convex planar polygon of `count`
  * `vertices` (facing along `normal`) within its length; fills in
