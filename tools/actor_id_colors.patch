@@ -24,8 +24,32 @@ index eda451922..087b5e50d 100644
      m[0][0] = -node->rot[0].x;
      m[0][1] = -node->rot[0].y;
      m[0][2] = -node->rot[0].z;
+diff --git a/src/game/ActorTreeOps.c b/src/game/ActorTreeOps.c
+index 2d277dc73..f430ea63c 100644
+--- a/src/game/ActorTreeOps.c
++++ b/src/game/ActorTreeOps.c
+@@ -433,6 +433,9 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
+  * (type 5), OpAllocAnimationNode (type 8), and
+  * game/KeroNatives.c (type from caller).
+  */
++Actor *g_probeAnimNodes[1024];
++s32 g_probeAnimNodeCount;
++
+ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
+     Actor *actor;
+     u32 extraSize = 0;
+@@ -462,6 +465,9 @@ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
+     if (actor != NULL) {
+         actor->type = type;
+         actor->shapeIndex = shapeIndex;
++        if (type == ACTOR_TYPE_ANIMATION) {
++            g_probeAnimNodes[g_probeAnimNodeCount++ & 1023] = actor;
++        }
+ 
+         if (extraSize != 0) {
+             void *extra = AllocExtraBuffer(actor, extraSize, 0);
 diff --git a/src/game/RenderPipeline.c b/src/game/RenderPipeline.c
-index 38e60f464..65de5b94e 100644
+index 38e60f464..53188c350 100644
 --- a/src/game/RenderPipeline.c
 +++ b/src/game/RenderPipeline.c
 @@ -5,7 +5,67 @@
@@ -96,7 +120,17 @@ index 38e60f464..65de5b94e 100644
  #include "game/RenderPipeline.h"
  #include "game/TexObjCache.h"
  #include "game/RenderPipelineState.h"
-@@ -546,6 +606,7 @@ s32 ResetRenderState(void) {
+@@ -39,6 +99,9 @@
+ #include "dolphin/gx/GXTransform.h"
+ #include "dolphin/vi/vifuncs.h"
+ #include "dolphin/vi/vitypes.h"
++#include "game/AnimationNodeState.h"
++extern Actor *g_probeAnimNodes[1024];
++extern s32 g_probeAnimNodeCount;
+ 
+ Mtx44 g_texIdentityMtx = {
+     {1.0f, 0.0f, 0.0f, 0.0f},
+@@ -546,6 +609,7 @@ s32 ResetRenderState(void) {
          GXSetDrawSync(0xFEEB);
          GXClearGPMetric();
      }
@@ -104,7 +138,7 @@ index 38e60f464..65de5b94e 100644
      rs->dirtyChannelMask |= 0x20;
      rs->lightMaskDirty = 0;
      rs->appliedLightMask = 0xFF;
-@@ -674,6 +735,8 @@ void FinishFrameCopy(void) {
+@@ -674,6 +738,8 @@ void FinishFrameCopy(void) {
  void SetScreenRenderState(void) {
      AlignedMtx44 box;
  
@@ -113,7 +147,7 @@ index 38e60f464..65de5b94e 100644
      SetChannelMtx(0, g_texIdentityMtx);
      SetChannelMtx(1, g_texIdentityMtx);
      SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-@@ -725,6 +788,24 @@ void SwapFrameBuffer(void) {
+@@ -725,6 +791,46 @@ void SwapFrameBuffer(void) {
          g_renderState.curXfb = xfbList[next];
          g_renderState.xfbIndex = next;
      }
@@ -134,11 +168,33 @@ index 38e60f464..65de5b94e 100644
 +                         a->pos.z, VIGetRetraceCount());
 +            }
 +        }
++        for (slot = 0; slot < (g_probeAnimNodeCount < 1024 ? g_probeAnimNodeCount : 1024); slot++) {
++            Actor *a = g_probeAnimNodes[slot];
++
++            if (a->type == ACTOR_TYPE_ANIMATION && a->extraData != NULL) {
++                AnimationNodeState *m = a->extraData;
++                s32 t;
++                s32 target = 0;
++                s32 parent = 0;
++
++                for (t = 0; t < 640; t++) {
++                    if ((void *) g_actorTable[t] == m->target) {
++                        target = t + 1;
++                    }
++                    if (g_actorTable[t] == a->parent) {
++                        parent = t + 1;
++                    }
++                }
++                OSReport("ANIMATION %d kind=%d flags=%04x target=%d parent=%d offset=%d frame=%d\n", slot, m->kind,
++                         m->flags, target, parent, m->kind == ANIMATION_KIND_CONVEYOR_BELT ? m->u.conveyorBelt.slotOffset : 0,
++                         VIGetRetraceCount());
++            }
++        }
 +    }
  }
  
  /**
-@@ -1883,6 +1964,11 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
+@@ -1883,6 +1989,11 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
      f32 *dst = NULL;
      s32 i;
  
@@ -150,7 +206,7 @@ index 38e60f464..65de5b94e 100644
      switch (chan) {
      case 0:
          dst = &g_renderState.chanMtx[0][0][0];
-@@ -1936,6 +2022,11 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
+@@ -1936,6 +2047,11 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
      f32 *dst = NULL;
      s32 i;
  
@@ -162,7 +218,7 @@ index 38e60f464..65de5b94e 100644
      g_renderState.mirrorReflection = 0;
  
      switch (chan) {
-@@ -3225,6 +3316,7 @@ void FlushChannelState(void) {
+@@ -3225,6 +3341,7 @@ void FlushChannelState(void) {
          }
          rs->vtxDescDirtyMask = 0;
      }

@@ -36,6 +36,7 @@ import id_frame_report as idr  # noqa: E402
 
 SLOT_RE = re.compile(r'SLOT (\d+) type=(\d+) sub=(\d+) shape=(\d+) event=(-?\d+) draw=(\d+) '
                      r'flags=([0-9a-f]+) pos=(\S+) (\S+) (\S+) frame=(\d+)')
+ANIM_RE = re.compile(r'ANIMATION (\d+) kind=(\d+) flags=(\w+) target=(\d+) parent=(\d+) offset=(-?\d+) frame=(\d+)')
 COURSE_RE = re.compile(r'ATTRACTCOURSE step=(\d+) table=(\d+) course=(\d+) frame=(\d+)')
 FRAME_RE = re.compile(r'framedump_(\d+)\.png')
 
@@ -77,10 +78,24 @@ def code_notes():
     return notes
 
 
+def animation_kinds():
+    """AnimationKind value -> name (SCROLL, SPIN, ...)."""
+    text = read(os.path.join(ROOT, 'include/game/AnimationNodeState.h'))
+    body = text[text.index('enum AnimationKind {'):]
+    body = body[:body.index('};')]
+    return {int(v): n[len('ANIMATION_KIND_'):] for n, v in re.findall(r'(ANIMATION_KIND_\w+)\s*=\s*(\d+)', body)}
+
+
 def parse_log(path):
     snaps = {}  # retrace -> {slot: attrs}
     courses = []  # (retrace, course index)
+    anims = {}  # retrace -> [(node slot, kind, target slot)]
     for line in read(path).splitlines():
+        m = ANIM_RE.search(line)
+        if m:
+            node, kind, _, target, parent, _, frame = m.groups()
+            anims.setdefault(int(frame), []).append((int(node), int(kind), int(target)))
+            continue
         m = SLOT_RE.search(line)
         if m:
             slot, typ, sub, shape, event, draw, flags, x, y, z, frame = m.groups()
@@ -91,6 +106,12 @@ def parse_log(path):
         m = COURSE_RE.search(line)
         if m:
             courses.append((int(m.group(4)), int(m.group(3))))
+    kinds = animation_kinds()
+    for frame, nodes in anims.items():
+        for node, kind, target in nodes:
+            attrs = snaps.get(frame, {}).get(target)
+            if attrs is not None:
+                attrs.setdefault('drivers', []).append(kinds.get(kind, str(kind)))
     return snaps, courses
 
 
@@ -277,7 +298,8 @@ def main():
             fh.write('<tr><td><img src="%s_ref.png"><img src="%s_mask.png"></td><td>'
                      '<b>%s</b>, shape %d<br>%s<br><span class="n">slot %d, %d px, event %d, '
                      '%d slot(s) of this kind; frame %d</span></td></tr>' % (
-                         r['stem'], r['stem'], who, r['shape'], html.escape(r['note']),
+                         r['stem'], r['stem'], who, r['shape'],
+                         html.escape(r['note']) + ('<br>driven by animation nodes: ' + ', '.join(sorted(set(r['rec']['attrs']['drivers']))) if r['rec']['attrs'].get('drivers') else ''),
                          r['rec']['slot'], r['rec']['count'], r['rec']['attrs']['event'],
                          r['rec']['n_slots'], r['rec']['frame']))
         fh.write('</table>')

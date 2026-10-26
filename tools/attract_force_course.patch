@@ -1,46 +1,63 @@
 diff --git a/src/game/AttractMode.c b/src/game/AttractMode.c
-index 595084a35..fbc911ae0 100644
+index fdbaa33e3..cbb0760dd 100644
 --- a/src/game/AttractMode.c
 +++ b/src/game/AttractMode.c
-@@ -97,6 +97,19 @@
+@@ -97,6 +97,24 @@
  static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
  static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
  
-+/* Probe build (tools/attract_force_course.patch): demo loop n plays course sForcedCourses[n % 9].course with
-+ * the frog started at (x, z) (g_stateAssetTable indices: 18 city3, 22 ice3, 19 city4, the three courses with
-+ * conveyor belts; the positions are belt pieces, from the SLOT log). The table's own tee positions
-+ * belong to the world's original course. */
-+static const struct { u8 course; f32 x; f32 z; } sForcedCourses[9] = {
++/* Probe build (tools/attract_force_course.patch): demo loop n plays course sForcedCourses[n % 29].course
++ * (g_stateAssetTable indices 8 to 27 are the 20 courses; 18 city3, 22 ice3 and 19 city4 have conveyor
++ * belts). A nonzero (x, z) starts the frog there (the belt pieces' positions, from the SLOT log); (0, 0)
++ * leaves it where the level put it, since the table's own tee positions belong to the world's original
++ * course. */
++static const struct { u8 course; f32 x; f32 z; } sForcedCourses[29] = {
++    { 8, 0, 0 }, { 9, 0, 0 }, { 10, 0, 0 }, { 11, 0, 0 }, { 12, 0, 0 }, { 13, 0, 0 }, { 14, 0, 0 },
++    { 15, 0, 0 }, { 16, 0, 0 }, { 17, 0, 0 }, { 18, 0, 0 }, { 19, 0, 0 }, { 20, 0, 0 }, { 21, 0, 0 },
++    { 22, 0, 0 }, { 23, 0, 0 }, { 24, 0, 0 }, { 25, 0, 0 }, { 26, 0, 0 }, { 27, 0, 0 },
 +    { 18, 17.5f, 24.5f }, { 22, 25.3f, 38.8f }, { 19, 75.1f, 69.0f },
 +    { 18, 51.0f, 24.1f }, { 22, 42.1f, 56.1f }, { 19, 36.0f, 75.9f },
 +    { 18, 56.9f, 66.1f }, { 19, 85.0f, 52.4f }, { 19, 27.6f, 73.0f },
 +};
 +static u8 sProbeCourse = 8;
++static u8 sProbeTee;
 +extern void OSReport(const char *msg, ...);
 +extern u32 VIGetRetraceCount(void);
 +
  /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
  u16 g_attractCourseOrder[6];
  f32 g_attractModeTime;
-@@ -271,6 +284,17 @@ void SeedNewGameRandomOrder(void) {
+@@ -271,6 +289,20 @@ void SeedNewGameRandomOrder(void) {
              g_attractCourseOrder[i] = (worldOffset + slot);
          }
      }
 +    {
 +        static u32 loops;
 +
-+        sProbeCourse = sForcedCourses[loops % 9].course;
++        sProbeCourse = sForcedCourses[loops % 29].course;
++        sProbeTee = sForcedCourses[loops % 29].x != 0;
 +        for (i = 0; i < 4; i++) {
 +            g_attractCourseOrder[i] = ((sProbeCourse - 8) / 4) * 8 + i;
-+            g_levelTable[g_attractCourseOrder[i]].teeX = sForcedCourses[loops % 9].x;
-+            g_levelTable[g_attractCourseOrder[i]].teeZ = sForcedCourses[loops % 9].z;
++            if (sProbeTee) {
++                g_levelTable[g_attractCourseOrder[i]].teeX = sForcedCourses[loops % 29].x;
++                g_levelTable[g_attractCourseOrder[i]].teeZ = sForcedCourses[loops % 29].z;
++            }
 +        }
 +        loops++;
 +    }
  }
  
  /* No player has a rank yet. */
-@@ -329,6 +353,8 @@ s32 StartNewGameSetup(void) {
+@@ -310,7 +342,7 @@ s32 StartNewGameSetup(void) {
+         entry = GetAttractCourseEntry(step);
+         if (entry != NULL) {
+             frog = levelData->playerStates[0].frog;
+-            if (frog != NULL) {
++            if (frog != NULL && (sProbeTee || sProbeCourse == entry->courseIndex)) {
+                 f32 teeZ;
+ 
+                 frog->pos.x = entry->teeX;
+@@ -329,6 +361,8 @@ s32 StartNewGameSetup(void) {
          u32 randomValue;
  
          entry = &g_levelTable[g_attractCourseOrder[step]];
@@ -49,7 +66,7 @@ index 595084a35..fbc911ae0 100644
  
          g_levelTransitionParams.flags = 1;
          g_levelTransitionParams.mode1 = entry->mode1;
-@@ -347,8 +373,8 @@ s32 StartNewGameSetup(void) {
+@@ -347,8 +381,8 @@ s32 StartNewGameSetup(void) {
          g_levelTransitionParams.players[0].score = 0;
          ClearRanks();
          g_levelTransitionParams.exitReason = 6;
@@ -60,3 +77,12 @@ index 595084a35..fbc911ae0 100644
          g_pendingPlayMode = 1;
          g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
          g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
+@@ -481,7 +515,7 @@ void InitLevelStateAttractMode(void) {
+     if (entry != NULL) {
+         Actor *frog = level->playerStates[0].frog;
+ 
+-        if (frog != NULL) {
++        if (frog != NULL && (sProbeTee || sProbeCourse == entry->courseIndex)) {
+             f32 adjusted;
+ 
+             frog->pos.x = entry->teeX;
