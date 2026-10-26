@@ -30,8 +30,7 @@ macOS
   ```
 
   (`~/.local/bin` is on `PATH` by default. A symlink to the real interpreter is
-  required — a shell alias won't expand inside the `$( )` / heredoc calls in
-  `check.sh`.)
+  required — a shell alias won't expand inside scripts.)
 
 [wibo](https://github.com/decompals/wibo), a minimal 32-bit Windows binary wrapper, will be automatically downloaded and used.
 
