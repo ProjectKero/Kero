@@ -1442,7 +1442,7 @@ done:
 s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f32 *segA, f32 *segB) {
     SweepQuery *out = outList;
     Actor *node;
-    f32 corners[8][3];
+    Vec corners[8];
     AlignedMtx44 mtx;
     Vec boxMin;
     Vec boxMax;
@@ -1458,19 +1458,19 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
             AddVec(&boxMin, &node->extentMin, &node->pos);
             AddVec(&boxMax, &node->extentMax, &node->pos);
 
-            corners[0][0] = boxMin.x; corners[0][1] = boxMax.y; corners[0][2] = boxMax.z;
-            corners[1][0] = boxMax.x; corners[1][1] = boxMax.y; corners[1][2] = boxMax.z;
-            corners[2][0] = boxMax.x; corners[2][1] = boxMax.y; corners[2][2] = boxMin.z;
-            corners[3][0] = boxMin.x; corners[3][1] = boxMax.y; corners[3][2] = boxMin.z;
-            corners[4][0] = boxMin.x; corners[4][1] = boxMin.y; corners[4][2] = boxMax.z;
-            corners[5][0] = boxMax.x; corners[5][1] = boxMin.y; corners[5][2] = boxMax.z;
-            corners[6][0] = boxMax.x; corners[6][1] = boxMin.y; corners[6][2] = boxMin.z;
-            corners[7][0] = boxMin.x; corners[7][1] = boxMin.y; corners[7][2] = boxMin.z;
+            corners[0].x = boxMin.x; corners[0].y = boxMax.y; corners[0].z = boxMax.z;
+            corners[1].x = boxMax.x; corners[1].y = boxMax.y; corners[1].z = boxMax.z;
+            corners[2].x = boxMax.x; corners[2].y = boxMax.y; corners[2].z = boxMin.z;
+            corners[3].x = boxMin.x; corners[3].y = boxMax.y; corners[3].z = boxMin.z;
+            corners[4].x = boxMin.x; corners[4].y = boxMin.y; corners[4].z = boxMax.z;
+            corners[5].x = boxMax.x; corners[5].y = boxMin.y; corners[5].z = boxMax.z;
+            corners[6].x = boxMax.x; corners[6].y = boxMin.y; corners[6].z = boxMin.z;
+            corners[7].x = boxMin.x; corners[7].y = boxMin.y; corners[7].z = boxMin.z;
         }
 
         boxMin.y = boxMin.x = boxMin.z = kCollisionFltMax;
         boxMax.y = boxMax.x = boxMax.z = kCollisionNegFltMax;
-        AccumulateCornerExtents(&corners[0][0], &boxMin.x, &boxMax.x);
+        AccumulateCornerExtents(corners, &boxMin, &boxMax);
 
         if (!(out->boxMax.x < boxMin.x) && !(out->boxMin.x > boxMax.x) &&
             !(out->boxMax.y < boxMin.y) && !(out->boxMin.y > boxMax.y) &&

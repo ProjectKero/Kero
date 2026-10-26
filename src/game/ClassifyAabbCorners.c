@@ -104,38 +104,38 @@ void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
 void ResolveNodeAabb(Actor *node, Vec *outMin, Vec *outMax) {
 
     AlignedMtx44 mtx;
-    f32 corners[24];
+    Vec corners[8];
 
     BuildNodeLocalToWorldMtx(mtx.m, node);
 
-    corners[0] = node->extentMin.x;
-    corners[1] = node->extentMax.y;
-    corners[2] = node->extentMax.z;
-    corners[3] = node->extentMax.x;
-    corners[4] = node->extentMax.y;
-    corners[5] = node->extentMax.z;
-    corners[6] = node->extentMax.x;
-    corners[7] = node->extentMax.y;
-    corners[8] = node->extentMin.z;
-    corners[9] = node->extentMin.x;
-    corners[10] = node->extentMax.y;
-    corners[11] = node->extentMin.z;
-    corners[12] = node->extentMin.x;
-    corners[13] = node->extentMin.y;
-    corners[14] = node->extentMax.z;
-    corners[15] = node->extentMax.x;
-    corners[16] = node->extentMin.y;
-    corners[17] = node->extentMax.z;
-    corners[18] = node->extentMax.x;
-    corners[19] = node->extentMin.y;
-    corners[20] = node->extentMin.z;
-    corners[21] = node->extentMin.x;
-    corners[22] = node->extentMin.y;
-    corners[23] = node->extentMin.z;
+    corners[0].x = node->extentMin.x;
+    corners[0].y = node->extentMax.y;
+    corners[0].z = node->extentMax.z;
+    corners[1].x = node->extentMax.x;
+    corners[1].y = node->extentMax.y;
+    corners[1].z = node->extentMax.z;
+    corners[2].x = node->extentMax.x;
+    corners[2].y = node->extentMax.y;
+    corners[2].z = node->extentMin.z;
+    corners[3].x = node->extentMin.x;
+    corners[3].y = node->extentMax.y;
+    corners[3].z = node->extentMin.z;
+    corners[4].x = node->extentMin.x;
+    corners[4].y = node->extentMin.y;
+    corners[4].z = node->extentMax.z;
+    corners[5].x = node->extentMax.x;
+    corners[5].y = node->extentMin.y;
+    corners[5].z = node->extentMax.z;
+    corners[6].x = node->extentMax.x;
+    corners[6].y = node->extentMin.y;
+    corners[6].z = node->extentMin.z;
+    corners[7].x = node->extentMin.x;
+    corners[7].y = node->extentMin.y;
+    corners[7].z = node->extentMin.z;
 
     TransformPoints(mtx.m, corners, corners, 8);
 
-    AccumulateCornerExtents(corners, (f32 *) outMin, (f32 *) outMax);
+    AccumulateCornerExtents(corners, outMin, outMax);
 }
 
 /**

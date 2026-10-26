@@ -10,12 +10,12 @@
 #define ASM
 #endif
 
-/* Folds 8 corners (24 floats, 3 per corner) into the running per-axis
- * minimum `pMin` and maximum `pMax` (each a Vec the caller seeds), a pair
+/* Folds 8 corners into the running per-axis minimum `pMin` and maximum
+ * `pMax` (the caller seeds both), a pair
  * with the ps_sub / ps_sel idiom: each corner is an {x, y} pair load plus a
  * single z load, four corners per pass of the loop.
  * Asm: paired-single instructions have no C form. */
-PSVEC_INLINE void AccumulateCornerExtents(register f32 *pCorners, register f32 *pMin, register f32 *pMax) {
+PSVEC_INLINE void AccumulateCornerExtents(register Vec *pCorners, register Vec *pMin, register Vec *pMax) {
     register s32 loopCount = 2;
     register f32 ps_7, ps_6, ps_5, ps_4, ps_3, ps_2, ps_1, ps_0;
 
@@ -80,15 +80,15 @@ PSVEC_INLINE void AccumulateCornerExtents(register f32 *pCorners, register f32 *
 
     /* As with ps_sel, a NaN difference keeps the old minimum but takes the
      * corner as the maximum. */
-    for (i = 0; i < 8; i++, pCorners += 3) {
+    for (i = 0; i < 8; i++, pCorners++) {
         for (axis = 0; axis < 3; axis++) {
-            f32 c = pCorners[axis];
+            f32 c = (&pCorners->x)[axis];
 
-            if (pMin[axis] - c >= 0.0f) {
-                pMin[axis] = c;
+            if ((&pMin->x)[axis] - c >= 0.0f) {
+                (&pMin->x)[axis] = c;
             }
-            if (!(pMax[axis] - c >= 0.0f)) {
-                pMax[axis] = c;
+            if (!((&pMax->x)[axis] - c >= 0.0f)) {
+                (&pMax->x)[axis] = c;
             }
         }
     }
