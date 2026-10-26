@@ -706,10 +706,18 @@ static inline u32 MotionTick(MotionNodeState *state) {
     return (s32) (MOTION_TICKS_PER_SECOND * state->time);
 }
 
+/* Artificial: an identity. Kinds 5 and 6 read the frame time through it, so
+ * their `dt` is an inline's value rather than a named local: numbered after
+ * fabsf's operand, it is coloured before it and takes f2 as in retail
+ * (otherwise fabsf's operand, live back to the case's start, takes f2). */
+static inline f32 PassF32(f32 x) {
+    return x;
+}
+
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
- * @note Match: 99.91% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The per-frame callback of scripted-motion nodes (type 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
@@ -728,12 +736,8 @@ static inline u32 MotionTick(MotionNodeState *state) {
  * 1, 15-18, 20, 21, 23, 26, 27 and 29 are stepped by their own updaters,
  * and any other kind does nothing.
  *
- * Equivalent: float register numbering only. f2 and f3 swap in the
- * StepMotionProgress copies of kinds 5 and 6 (dt and the reloaded time
- * against fabsf's operand); every GPR matches. fabsf's operand is an asm
- * inline's local with no definition the allocator sees, so it is live
- * back to the case's start, meets dt and the time temporary, and is
- * coloured first. Its jump table is this unit's own .data.
+ * Kinds 5 and 6 read the frame time through PassF32 (see there). The jump
+ * table is this unit's own .data.
  * Kind 0's rotation clamp: MotionTick returns u32, so `tick` is copy
  * propagated into its return temporary, and MWCC coalesces a copy only
  * between two temporaries (or into a machine register): the clamp's result
@@ -868,7 +872,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         break;
     }
     case MOTION_KIND_SLIDE: {
-        f32 dt = scene->frameDt;
+        f32 dt = PassF32(scene->frameDt);
 
         if (node->parent != NULL && MOTION_IS_RUNNING(state)) {
             f32 progress = StepMotionProgress(state, dt);
@@ -887,7 +891,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         break;
     }
     case MOTION_KIND_TURN: {
-        f32 dt = scene->frameDt;
+        f32 dt = PassF32(scene->frameDt);
 
         if (node->parent != NULL && MOTION_IS_RUNNING(state)) {
             f32 progress = StepMotionProgress(state, dt);
