@@ -44,7 +44,6 @@ MotionTrailBuffer g_motionTrailBuffer;
 
 static f32 g_aimCurveTimings[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066667f, 4.8f };
 
-
 /* The launcher's carrier actors and its motion decal. */
 static inline Actor *AllocCarrier(Actor *parent) {
     return AllocChildActorWithShapeRecordBuffer(parent);
