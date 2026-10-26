@@ -403,11 +403,11 @@ void DrawChampionLoadingScreen(LevelData *level) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Returns g_endingState's own +1 byte field if non-NULL, else 0.
+ * Returns whether the ending has finished (0 when no ending is running).
  */
 s32 IsEndingFinished(void) {
     if (g_endingState != NULL) {
-        return *((u8 *) g_endingState + 1);
+        return g_endingState->finished;
     }
     return 0;
 }

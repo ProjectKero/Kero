@@ -18,8 +18,8 @@ void InitEndingState(void);
  * InitEndingState copies it into EndingState.variant). */
 extern u8 g_endingVariant;
 
-/* The ending-state blob pointer: a 0x70-byte Z_Malloc'd blob zeroed
- * by InitEndingState, freed and NULLed by ExitEndingState. */
-extern void *g_endingState;
+/* The ending's state: Z_Malloc'd and zeroed by InitEndingState, freed and
+ * NULLed by ExitEndingState. */
+extern EndingState *g_endingState;
 
 #endif

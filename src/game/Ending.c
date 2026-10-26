@@ -26,7 +26,7 @@
 #include "game/ActorShape.h"
 
 u8 g_endingVariant;
-void *g_endingState;
+EndingState *g_endingState;
 
 /* When each banner of the first variant starts to scroll (seconds). */
 f32 g_endingStartTimes0[14] = {
@@ -153,11 +153,11 @@ u16 g_endingSizes1[18][2] = {
  */
 void InitEndingState(void) {
     Scene *scene = g_scene;
-    EndingState *blob = Z_Malloc(0x70);
+    EndingState *blob = Z_Malloc(sizeof(EndingState));
     SceneView *view;
 
     g_endingState = blob;
-    memset(blob, 0, 0x70);
+    memset(blob, 0, sizeof(EndingState));
 
     blob->time = -2.0f;
     blob->variant = g_endingVariant;
@@ -181,13 +181,13 @@ void InitEndingState(void) {
     blob->itemY[14] = 480.0f;
     blob->itemY[15] = 480.0f;
     blob->itemY[16] = 480.0f;
-    blob->spareItemY[0] = 480.0f;
-    blob->spareItemY[1] = 480.0f;
-    blob->spareItemY[2] = 480.0f;
-    blob->spareItemY[3] = 480.0f;
-    blob->spareItemY[4] = 480.0f;
-    blob->spareItemY[5] = 480.0f;
-    blob->spareItemY[6] = 480.0f;
+    blob->itemY[17] = 480.0f;
+    blob->itemY[18] = 480.0f;
+    blob->itemY[19] = 480.0f;
+    blob->itemY[20] = 480.0f;
+    blob->itemY[21] = 480.0f;
+    blob->itemY[22] = 480.0f;
+    blob->itemY[23] = 480.0f;
 
     ResetScene(scene);
     ResetFontAtlases();
@@ -242,7 +242,7 @@ void ExitEndingState(void) {
 
     Z_Free(g_endingState);
 
-    g_endingState = 0;
+    g_endingState = NULL;
 
 }
 
@@ -366,7 +366,7 @@ static inline void DrawEndingBanners(EndingState *blob, TexturedRect *rect, u16 
  * restores the render state.
  */
 void UpdateEndingState(s32 elapsedFrames) {
-    EndingState *blob = (EndingState *) g_endingState;
+    EndingState *blob = g_endingState;
 
     AdvanceEnding(g_endingState, elapsedFrames);
 

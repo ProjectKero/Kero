@@ -270,7 +270,7 @@ void OpRequestEndingTransition(KeroFiber *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Returns IsEndingFinished() (g_endingState's second byte, 0 without one).
+ * Returns IsEndingFinished() (EndingState.finished, 0 when no ending is running).
  */
 void OpIsEndingFinished(KeroFiber *dest, void *stack) {
     dest->result = IsEndingFinished();

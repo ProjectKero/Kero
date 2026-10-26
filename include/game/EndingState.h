@@ -12,9 +12,7 @@ typedef struct EndingState {
     f32 time;          /* 0x04: seconds into the sequence */
     f32 bannerAlpha;   /* 0x08 */
     f32 overlayAlpha;  /* 0x0C */
-    f32 itemY[17];     /* 0x10: the current screen Y of each banner */
-    f32 spareItemY[7]; /* 0x54: set to 480.0f with itemY at init, never read; probably
-                        * itemY is really 24 long */
+    f32 itemY[24];     /* 0x10: the current screen Y of each banner; the banner sets use 14 or 17 */
 } EndingState; /* 0x70 */
 
 #endif
