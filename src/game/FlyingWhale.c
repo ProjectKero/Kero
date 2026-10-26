@@ -319,10 +319,23 @@ static inline void StartFlyingWhaleIndex(FlyingWhaleExtraData *extra, s32 index)
     extra->time = 0.0f;
 }
 
+/* Once the owner's animation reaches tick 0xA64, starts the hold sound. Returns the owner's extra
+ * data. */
+static inline RenderSlotExtraData *PlayFlyingWhaleHoldSound(FlyingWhaleExtraData *extra) {
+    RenderSlotExtraData *ownerExtra;
+
+    ownerExtra = extra->owner->extraData;
+    if (!(extra->flags & 1) && ownerExtra->animTime >= 0xA64) {
+        extra->flags |= 1;
+        extra->sfx = PlaySfx(SFX_FLYING_WHALE_HOLD);
+    }
+    return ownerExtra;
+}
+
 /**
  * @note Address: 0x80073530
  * @note Size: 0x5CC
- * @note Match: 99.92% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Per-frame update of the Flying Whale (code 0x29, InitFlyingWhale), which waits for the
  * level's player, catches it and flings it out. 0: waiting for the player
@@ -340,8 +353,8 @@ static inline void StartFlyingWhaleIndex(FlyingWhaleExtraData *extra, s32 index)
  * player is carried between the owner's attach points.
  */
 void TickFlyingWhale(Scene *scene, Actor *actor) {
-    FlyingWhaleExtraData *extra = actor->extraData;
     RenderSlotExtraData *ownerExtra;
+    FlyingWhaleExtraData *extra = actor->extraData;
     Actor *player;
     s32 i;
 
@@ -350,11 +363,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         UpdateFlyingWhaleWaiting(scene, actor, extra);
         break;
     case 1:
-        ownerExtra = extra->owner->extraData;
-        if (!(extra->flags & 1) && ownerExtra->animTime >= 0xA64) {
-            extra->flags |= 1;
-            extra->sfx = PlaySfx(SFX_FLYING_WHALE_HOLD);
-        }
+        ownerExtra = PlayFlyingWhaleHoldSound(extra);
         if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
             StartActorEvent(extra->owner, 2);
             extra->pathB[1] = extra->owner->pos;
