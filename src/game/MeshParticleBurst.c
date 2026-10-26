@@ -107,7 +107,7 @@ static inline u16 MeshBurstIndex(u16 *idx, int i) {
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 98.08% (fuzzy) 505 (objcmp) 505 (rawdiff) equivalent
+ * @note Match: 98.08% (fuzzy) 213 (objcmp) 213 (rawdiff) equivalent
  *
  * Shatters `source`'s shape: allocates a coded actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -122,9 +122,9 @@ static inline u16 MeshBurstIndex(u16 *idx, int i) {
  * them down by `gravity`. Returns NULL for a shape with no primitives.
  * Spawned by the event script (OpSpawnMeshParticleBurstActor).
  *
- * `count` doubles as the counter of the loop that shows the 64 particles;
- * as its second use, the particle count is a compiler temporary, and the
- * vertex-UV branch's loop counter starts as a copy of its 0. Skin vertices
+ * `primitiveCount` is reused, once the groups are built, as the particle counter (the loop that
+ * shows the 64 particles, then the count of particles launched); the vertex-UV branch's loop
+ * counter starts as a copy of its 0. Skin vertices
  * keep one `idx` pointer: past the vertices, then past the texture
  * coordinates when there are any.
  *
@@ -134,10 +134,10 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     int primitiveCount;
     ShapeRecord *shape;
     MeshBurstExtraData *extra;
-    int groupsLeft;
     Actor *burst;
     MeshBurstGroup *group;
     ShapePrimitive *prim;
+    int groupsLeft;
 
     /* Inline copy of GetActorShape: calling it changes this function's code. */
     shape = g_scene->shapeTable->entries[source->shapeIndex].shape;
@@ -168,18 +168,17 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     extra->groupCount = primitiveCount;
     while (groupsLeft != 0) {
         MeshBurstParticle *p;
-        int count;
         u16 flags;
         int i;
 
         group->primitive = prim;
         p = group->particles;
-        for (count = 0; count < 64; count++, p++) {
+        for (primitiveCount = 0; primitiveCount < 64; primitiveCount++, p++) {
             p->visible = 1;
         }
         flags = prim->flags;
         p = group->particles;
-        count = 0;
+        primitiveCount = 0;
         if (!(flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
             ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
             u16 *idx = (u16 *) (verts + prim->vertexCount);
@@ -203,7 +202,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
                     CopyMeshBurstSkinCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 4)]);
                     CopyMeshBurstUV(&p->corners[2], uvs[MeshBurstIndex(idx, 5)]);
                     LaunchMeshBurstParticle(p, speed);
-                    p = NextMeshBurstParticle(group, p, ++count);
+                    p = NextMeshBurstParticle(group, p, ++primitiveCount);
                     idx += 6;
                 }
                 for (i = 0; i < quadCount; i++) {
@@ -214,7 +213,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
                     CopyMeshBurstSkinCorner(&p->corners[2], &verts[idx[6]]);
                     CopyMeshBurstUV(&p->corners[2], uvs[idx[7]]);
                     LaunchMeshBurstParticle(p, speed);
-                    p = NextMeshBurstParticle(group, p, ++count);
+                    p = NextMeshBurstParticle(group, p, ++primitiveCount);
                     CopyMeshBurstSkinCorner(&p->corners[0], &verts[idx[2]]);
                     CopyMeshBurstUV(&p->corners[0], uvs[MeshBurstIndex(idx, 3)]);
                     CopyMeshBurstSkinCorner(&p->corners[1], &verts[MeshBurstIndex(idx, 4)]);
@@ -222,7 +221,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
                     CopyMeshBurstSkinCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 6)]);
                     CopyMeshBurstUV(&p->corners[2], uvs[MeshBurstIndex(idx, 7)]);
                     LaunchMeshBurstParticle(p, speed);
-                    p = NextMeshBurstParticle(group, p, ++count);
+                    p = NextMeshBurstParticle(group, p, ++primitiveCount);
                     idx += 8;
                 }
             } else {
@@ -238,7 +237,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
                     CopyMeshBurstSkinCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 2)]);
                     ClearMeshBurstUVs(p);
                     LaunchMeshBurstParticle(p, speed);
-                    p = NextMeshBurstParticle(group, p, ++count);
+                    p = NextMeshBurstParticle(group, p, ++primitiveCount);
                     idx += 3;
                 }
                 for (i = 0; i < quadCount; i++) {
@@ -247,13 +246,13 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
                     CopyMeshBurstSkinCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 3)]);
                     ClearMeshBurstUVs(p);
                     LaunchMeshBurstParticle(p, speed);
-                    p = NextMeshBurstParticle(group, p, ++count);
+                    p = NextMeshBurstParticle(group, p, ++primitiveCount);
                     CopyMeshBurstSkinCorner(&p->corners[0], &verts[MeshBurstIndex(idx, 1)]);
                     CopyMeshBurstSkinCorner(&p->corners[1], &verts[MeshBurstIndex(idx, 2)]);
                     CopyMeshBurstSkinCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 3)]);
                     ClearMeshBurstUVs(p);
                     LaunchMeshBurstParticle(p, speed);
-                    p = NextMeshBurstParticle(group, p, ++count);
+                    p = NextMeshBurstParticle(group, p, ++primitiveCount);
                     idx += 4;
                 }
             }
@@ -271,7 +270,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
                 CopyMeshBurstCorner(&p->corners[1], &verts[MeshBurstIndex(idx, 1)]);
                 CopyMeshBurstCorner(&p->corners[2], &verts[idx[2]]);
                 LaunchMeshBurstParticle(p, speed);
-                p = NextMeshBurstParticle(group, p, ++count);
+                p = NextMeshBurstParticle(group, p, ++primitiveCount);
                 idx += 3;
             }
             for (i = 0; i < quadCount; i++) {
@@ -279,16 +278,16 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
                 CopyMeshBurstCorner(&p->corners[1], &verts[MeshBurstIndex(idx, 1)]);
                 CopyMeshBurstCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 3)]);
                 LaunchMeshBurstParticle(p, speed);
-                p = NextMeshBurstParticle(group, p, ++count);
+                p = NextMeshBurstParticle(group, p, ++primitiveCount);
                 CopyMeshBurstCorner(&p->corners[0], &verts[idx[1]]);
                 CopyMeshBurstCorner(&p->corners[1], &verts[MeshBurstIndex(idx, 2)]);
                 CopyMeshBurstCorner(&p->corners[2], &verts[idx[3]]);
                 LaunchMeshBurstParticle(p, speed);
-                p = NextMeshBurstParticle(group, p, ++count);
+                p = NextMeshBurstParticle(group, p, ++primitiveCount);
                 idx += 4;
             }
         }
-        group->count = count > 64 ? 64 : count;
+        group->count = primitiveCount > 64 ? 64 : primitiveCount;
         groupsLeft--;
         group++;
         prim = NextShapePrimitive(prim);
