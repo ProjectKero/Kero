@@ -15,10 +15,27 @@
 #include "game/ShapeRecord.h"
 
 
+/* Appends the blob's draw-item lists to the texture binding cache, rebasing each list's texture
+ * indexes onto the node's first texture. The counters stay the caller's. */
+static inline void AppendBlobTextureBindings(s32 *count, ResourceBlob *blob, ParsedBlobHeader *node, s32 *i, TexBindingCache *texBindingCache) {
+    (*count) = blob->bindingCount;
+    if (blob->bindingCount != 0) {
+        DrawItemListDesc *desc = (DrawItemListDesc *) ((u8 *) blob + blob->bindingOffset);
+        u16 firstTexIndex = node->firstTexIndex;
+
+        for ((*i) = 0; (*i) < (*count); (*i)++) {
+            DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
+
+            RebaseDrawItemTextures(list, firstTexIndex);
+            desc = (DrawItemListDesc *) ((u8 *) desc + (list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE));
+        }
+    }
+}
+
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 97.37% (fuzzy) 75 (objcmp) 75 (rawdiff) equivalent
+ * @note Match: 97.37% (fuzzy) 70 (objcmp) 70 (rawdiff) equivalent
  *
  * Loads a model resource: allocates a ParsedBlobHeader with a copy of
  * `data` (a ResourceBlob) right after it, registers the resource's
@@ -61,18 +78,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         }
     }
 
-    count = blob->bindingCount;
-    if (blob->bindingCount != 0) {
-        DrawItemListDesc *desc = (DrawItemListDesc *) ((u8 *) blob + blob->bindingOffset);
-        u16 firstTexIndex = node->firstTexIndex;
-
-        for (i = 0; i < count; i++) {
-            DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
-
-            RebaseDrawItemTextures(list, firstTexIndex);
-            desc = (DrawItemListDesc *) ((u8 *) desc + (list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE));
-        }
-    }
+    AppendBlobTextureBindings(&count, blob, node, &i, texBindingCache);
 
     {
         Vec *min = (Vec *) outVecA;
