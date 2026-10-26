@@ -109,7 +109,8 @@ def parse_log(path):
     kinds = animation_kinds()
     for frame, nodes in anims.items():
         for node, kind, target in nodes:
-            attrs = snaps.get(frame, {}).get(target)
+            near = min(snaps, key=lambda t: abs(t - frame)) if snaps else None  # the node lines print just after the slot lines
+            attrs = snaps[near].get(target) if near is not None and abs(near - frame) <= 3 else None
             if attrs is not None:
                 attrs.setdefault('drivers', []).append(kinds.get(kind, str(kind)))
     return snaps, courses
