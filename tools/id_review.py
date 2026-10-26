@@ -210,7 +210,8 @@ def main():
             ys, xs = np.nonzero(mask)
             h, w = ids.shape
             clipped = xs.min() == 0 or ys.min() == 0 or xs.max() == w - 1 or ys.max() == h - 1
-            key = (course, attrs['type'], attrs['sub'], attrs['shape'])
+            # render slots (type 4) are one model each, all shape 0: one row per slot
+            key = (course, attrs['type'], attrs['sub'], attrs['shape'], slot if attrs['type'] == 4 else 0)
             score = count * (0.5 if clipped else 1.0)
             rec = best.get(key)
             if rec is None or score > rec['score']:
@@ -219,8 +220,8 @@ def main():
                                  attrs=attrs, n_slots=sum(1 for at in snap.values() if (at['type'], at['sub'], at['shape']) == (attrs['type'], attrs['sub'], attrs['shape'])))
     os.makedirs(a.out, exist_ok=True)
     rows = []
-    for key in sorted(best, key=lambda k: (k[0], k[1], k[2], k[3])):
-        course, typ, sub, shape = key
+    for key in sorted(best, key=lambda k: k):
+        course, typ, sub, shape, _ = key
         rec = best[key]
         normal = Image.open(os.path.join(frames_dir, 'framedump_%d.png' % rec['partner'])).convert('RGB')
         ids = decoded[rec['frame']]
@@ -241,6 +242,8 @@ def main():
         masked = Image.fromarray(shown[cy0:cy1, cx0:cx1])
         scale = max(1, min(3, 320 // max(1, plain.width)))
         stem = '%s_t%d_c%d_s%d' % (names[course].replace('.db', ''), typ, sub, shape)
+        if typ == 4:
+            stem += '_slot%d' % rec['slot']
         for suffix, img in (('ref', plain), ('mask', masked)):
             img.resize((img.width * scale, img.height * scale), Image.NEAREST).save(
                 os.path.join(a.out, '%s_%s.png' % (stem, suffix)))

@@ -1,41 +1,62 @@
 diff --git a/src/game/AttractMode.c b/src/game/AttractMode.c
-index 595084a35..c30a7959b 100644
+index 595084a35..fbc911ae0 100644
 --- a/src/game/AttractMode.c
 +++ b/src/game/AttractMode.c
-@@ -97,6 +97,10 @@
+@@ -97,6 +97,19 @@
  static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
  static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
  
-+#define ATTRACT_FORCE_FIRST 0 /* first of the world's 8 courses; four run */
++/* Probe build (tools/attract_force_course.patch): demo loop n plays course sForcedCourses[n % 9].course with
++ * the frog started at (x, z) (g_stateAssetTable indices: 18 city3, 22 ice3, 19 city4, the three courses with
++ * conveyor belts; the positions are belt pieces, from the SLOT log). The table's own tee positions
++ * belong to the world's original course. */
++static const struct { u8 course; f32 x; f32 z; } sForcedCourses[9] = {
++    { 18, 17.5f, 24.5f }, { 22, 25.3f, 38.8f }, { 19, 75.1f, 69.0f },
++    { 18, 51.0f, 24.1f }, { 22, 42.1f, 56.1f }, { 19, 36.0f, 75.9f },
++    { 18, 56.9f, 66.1f }, { 19, 85.0f, 52.4f }, { 19, 27.6f, 73.0f },
++};
++static u8 sProbeCourse = 8;
 +extern void OSReport(const char *msg, ...);
 +extern u32 VIGetRetraceCount(void);
 +
  /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
  u16 g_attractCourseOrder[6];
  f32 g_attractModeTime;
-@@ -271,6 +275,16 @@ void SeedNewGameRandomOrder(void) {
+@@ -271,6 +284,17 @@ void SeedNewGameRandomOrder(void) {
              g_attractCourseOrder[i] = (worldOffset + slot);
          }
      }
-+    /* Probe build (tools/attract_force_course.patch): each demo loop plays the next world
-+     * (green, fire, city, ice, space). */
 +    {
 +        static u32 loops;
 +
++        sProbeCourse = sForcedCourses[loops % 9].course;
 +        for (i = 0; i < 4; i++) {
-+            g_attractCourseOrder[i] = (loops % 5) * 8 + ATTRACT_FORCE_FIRST + i;
++            g_attractCourseOrder[i] = ((sProbeCourse - 8) / 4) * 8 + i;
++            g_levelTable[g_attractCourseOrder[i]].teeX = sForcedCourses[loops % 9].x;
++            g_levelTable[g_attractCourseOrder[i]].teeZ = sForcedCourses[loops % 9].z;
 +        }
 +        loops++;
 +    }
  }
  
  /* No player has a rank yet. */
-@@ -329,6 +343,8 @@ s32 StartNewGameSetup(void) {
+@@ -329,6 +353,8 @@ s32 StartNewGameSetup(void) {
          u32 randomValue;
  
          entry = &g_levelTable[g_attractCourseOrder[step]];
 +        OSReport("ATTRACTCOURSE step=%d table=%d course=%d frame=%d\n", step, g_attractCourseOrder[step],
-+                 entry->courseIndex, VIGetRetraceCount());
++                 sProbeCourse, VIGetRetraceCount());
  
          g_levelTransitionParams.flags = 1;
          g_levelTransitionParams.mode1 = entry->mode1;
+@@ -347,8 +373,8 @@ s32 StartNewGameSetup(void) {
+         g_levelTransitionParams.players[0].score = 0;
+         ClearRanks();
+         g_levelTransitionParams.exitReason = 6;
+-        g_pendingStageIndex = entry->courseIndex;
+-        g_levelTransitionParams.courseIndex = entry->courseIndex;
++        g_pendingStageIndex = sProbeCourse;
++        g_levelTransitionParams.courseIndex = sProbeCourse;
+         g_pendingPlayMode = 1;
+         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+         g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
