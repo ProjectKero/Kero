@@ -148,6 +148,9 @@ L_8012B7C4:
     // clang-format on
 }
 #else // clang-format on
+/**
+ * @note Match: 100%
+ */
 void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *positions) {
     u16 *stream = (u16 *) &entry->positions[entry->vertexCount];
     Vec boundsMin;
