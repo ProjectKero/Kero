@@ -107,6 +107,8 @@ def solid(mask):
 
 def frame_kind(ids):
     """'id' for a frame in ID colours, 'blank' for black/unusable, else 'normal'."""
+    if float((ids == np.bincount(ids[ids >= 0].ravel()).argmax()).mean()) > 0.97 if (ids >= 0).any() else True:
+        return 'blank'  # one colour all over: black, or a white screen that decodes as slot 999
     valid = float((ids >= 0).mean())
     lit = float((ids > 0).mean())
     if valid > 0.97 and lit > 0.15:
@@ -137,8 +139,10 @@ def main():
         kinds[n] = frame_kind(ids)
         if kinds[n] == 'id':
             decoded[n] = ids
-        elif kinds[n] == 'normal' and float(np.asarray(img.convert('L')).mean()) < 15:
-            kinds[n] = 'dark'  # a fade: no use as a reference picture
+        elif kinds[n] == 'normal':
+            lum = np.asarray(img.convert('L'))
+            if lum.mean() < 15 or lum.std() < 8:
+                kinds[n] = 'dark'  # a fade or a solid-colour loading screen: no use as a reference picture
     print('%d frames: %d ID, %d normal, %d blank' % (
         len(nums), len(decoded), sum(k == 'normal' for k in kinds.values()),
         sum(k == 'blank' for k in kinds.values())))
@@ -147,9 +151,12 @@ def main():
     # frames), so fit n = slope * retrace + base through the start of each demo:
     # a demo is a run of non-black windows between long black gaps, and the
     # ATTRACTCOURSE line says when its course loaded.
+    # A gap between demos is a window whose ID frames are all black (the normal frames of a
+    # loading screen are real pictures, so they say nothing).
     window_blank = {}
     for n in nums:
-        window_blank.setdefault(n // 50, []).append(kinds[n] == 'blank')
+        window_blank.setdefault(n // 50, []).append(kinds[n])
+    window_blank = {w: [('id' not in ks and 'blank' in ks)] for w, ks in window_blank.items()}
     segments, cur = [], None
     for w in sorted(window_blank):
         if not all(window_blank[w]):
