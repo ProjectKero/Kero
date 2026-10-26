@@ -1417,7 +1417,7 @@ done:
  *
  * 1. Per node: re-derives its transform (`BuildNodeLocalToWorldMtx`). If flag bit
  *    `0x08000000` is set, builds its 8 world-space AABB corners via
- *    `BuildAabbCorners(node->0x20, node->0x2c, mtx)` (rotation-aware).
+ *    `BuildAabbCorners(corners, &node->extentMin, &node->extentMax, mtx)` (rotation-aware).
  *    Otherwise builds the same 8 corners directly from
  *    `node->0x20.../0x2c...` (min/max) offset by `node->0x38/0x3c/0x40`
  *    (position) with no rotation - the same corner order as
@@ -1453,7 +1453,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
         BuildNodeLocalToWorldMtx(mtx.m, node);
 
         if (node->flags & ACTOR_FLAG_ROTATED) {
-            BuildAabbCorners(corners, (f32 *) &node->extentMin, (f32 *) &node->extentMax, mtx.m);
+            BuildAabbCorners(corners, &node->extentMin, &node->extentMax, mtx.m);
         } else {
             AddVec(&boxMin, &node->extentMin, &node->pos);
             AddVec(&boxMax, &node->extentMax, &node->pos);

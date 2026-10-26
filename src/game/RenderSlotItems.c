@@ -101,7 +101,7 @@ void FlushActorItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *fr
         if (from->primitiveCount == 1) {
             handle = 0;
         } else {
-            BuildAabbCorners(corners, &prim->min.x, &prim->max.x, view->modelMtx.m);
+            BuildAabbCorners(corners, &prim->min, &prim->max, view->modelMtx.m);
             handle = ClassifyAabbCorners(corners, 6, view->planes);
         }
 

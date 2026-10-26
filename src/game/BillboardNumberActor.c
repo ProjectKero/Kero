@@ -444,7 +444,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
     }
     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
     ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
-    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
+    BuildAabbCorners(corners, &node->extentMin, &node->extentMax, view->modelMtx.m);
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 0:
     case 1:

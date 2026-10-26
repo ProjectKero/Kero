@@ -63,7 +63,7 @@ static inline void BuildNodeViewCorners(SceneView *view, Actor *node, Vec *corne
         corners[7].z = node->extentMin.z;
     } else {
         NodeLocalToWorldMtx(view->modelMtx.m, node);
-        BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
+        BuildAabbCorners(corners, &node->extentMin, &node->extentMax, view->modelMtx.m);
     }
 }
 
@@ -95,7 +95,7 @@ static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleTask 
 /* Whether the box `min`/`max`, through the view's modelMtx, is not wholly
  * outside the view; `corners` is scratch. */
 static inline BOOL BoxInView(SceneView *view, Vec *min, Vec *max, Vec *corners) {
-    BuildAabbCorners(corners, &min->x, &max->x, view->modelMtx.m);
+    BuildAabbCorners(corners, min, max, view->modelMtx.m);
     return ClassifyAabbCorners(corners, 6, view->planes) != -1;
 }
 
@@ -132,7 +132,7 @@ static inline BOOL FaceMeshHidesFocus(Actor *node, ShapeRecord *mesh, s32 focusA
     Vec corners[8];
 
     NodeLocalToWorldMtx(mtx, node);
-    BuildAabbCorners(corners, &mesh->min.x, &mesh->max.x, mtx);
+    BuildAabbCorners(corners, &mesh->min, &mesh->max, mtx);
     return ClipFocusSegmentToBox(corners, focusActive, focus) != -1 ? TRUE : FALSE;
 }
 
@@ -278,7 +278,7 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
         ConcatMtx44(view->modelMtx.m, view->modelMtx.m, parentMtx);
     }
     ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
-    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
+    BuildAabbCorners(corners, &node->extentMin, &node->extentMax, view->modelMtx.m);
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
         if (!(node->flags & 0x20) && view->focusActive > 0) {
@@ -381,7 +381,7 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
         slot->flags &= ~RENDER_SLOT_SKIP_CULL;
         visibility = 0;
     } else {
-        BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
+        BuildAabbCorners(corners, &node->extentMin, &node->extentMax, view->modelMtx.m);
         visibility = ClassifyAabbCorners(corners, 6, view->planes);
     }
     drawn = 0;
@@ -492,7 +492,7 @@ s32 DrawAnimBlendShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable,
         ConcatMtx44(view->modelMtx.m, view->modelMtx.m, parentMtx);
     }
     ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
-    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
+    BuildAabbCorners(corners, &node->extentMin, &node->extentMax, view->modelMtx.m);
     SetShapeNormalGQR();
     drawn = 0;
     boundsMin.z = boundsMin.y = boundsMin.x = 3.4028235e+38f;

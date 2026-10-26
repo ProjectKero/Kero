@@ -93,7 +93,7 @@ s32 BuildAndFlushActorChildren(SceneView *view, Actor *node, ShapeTable *shapeTa
     ConcatMtx44(modelView2.m, world2.m, view->viewMtx);
     ConcatMtx44(modelView3.m, world3.m, view->viewMtx);
 
-    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, world1.m);
+    BuildAabbCorners(corners, &node->extentMin, &node->extentMax, world1.m);
     SetViewNodeMtx(view, &world1, &modelView1);
     SetGQR6(PSVEC_GQR6_FIXED14);
     SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);

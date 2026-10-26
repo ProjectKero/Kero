@@ -555,7 +555,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
 
     BuildNodeLocalToWorldMtx(mtx.m, node);
     ConcatMtx44(mtx.m, mtx.m, query->toLocal);
-    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, mtx.m);
+    BuildAabbCorners(corners, &node->extentMin, &node->extentMax, mtx.m);
     box[0].y = box[0].x = 3.4028235e+38f;
     box[0].z = corners[0].z;
     box[1].y = box[1].x = -3.4028235e+38f;
@@ -951,7 +951,7 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 coun
 
     BuildNodeLocalToWorldMtx(nodeToWorld.m, node);
     ConcatMtx44(mtx.m, nodeToWorld.m, query->toLocal);
-    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, mtx.m);
+    BuildAabbCorners(corners, &node->extentMin, &node->extentMax, mtx.m);
     zRange.low = corners[0].z;
     zRange.high = zRange.low;
     lowest = 3.4028235e+38f;
@@ -969,7 +969,7 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 coun
     if (first == last) {
         return 0;
     }
-    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, nodeToWorld.m);
+    BuildAabbCorners(corners, &node->extentMin, &node->extentMax, nodeToWorld.m);
     for (i = 1; i < 8; i++) {
         if (lowest > corners[i].y) {
             lowest = corners[i].y;

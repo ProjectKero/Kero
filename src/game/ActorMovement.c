@@ -5103,7 +5103,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     ScaleVec(&scaledMin, &actor->extentMin, 4.0f);
     ScaleVec(&scaledMax, &actor->extentMax, 4.0f);
     scaledMax.z = actor->extentMax.z + grow;
-    BuildAabbCorners(corners, &scaledMin.x, &scaledMax.x, mtx.m);
+    BuildAabbCorners(corners, &scaledMin, &scaledMax, mtx.m);
     query.boxMin.x = 3.4028235e+38f;
     query.boxMin.y = 3.4028235e+38f;
     query.boxMin.z = 3.4028235e+38f;

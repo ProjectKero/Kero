@@ -44,46 +44,45 @@ s32 ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes) {
  * @note Size: 0xF4
  * @note Match: 100%
  *
- * Writes the 8 corners of the axis-aligned box spanned by minVec/maxVec
- * into dest (24 floats, 0x60 bytes = 8 * vec3), picking minVec or maxVec
- * per axis for each of the 8 combinations:
- *   dest[0] = (minVec.x, maxVec.y, maxVec.z)
- *   dest[1] = (maxVec.x, maxVec.y, maxVec.z)
- *   dest[2] = (maxVec.x, maxVec.y, minVec.z)
- *   dest[3] = (minVec.x, maxVec.y, minVec.z)
- *   dest[4] = (minVec.x, minVec.y, maxVec.z)
- *   dest[5] = (maxVec.x, minVec.y, maxVec.z)
- *   dest[6] = (maxVec.x, minVec.y, minVec.z)
- *   dest[7] = (minVec.x, minVec.y, minVec.z)
+ * Writes the 8 corners of the axis-aligned box spanned by `min`/`max` into
+ * `dest`, picking min or max per axis for each of the 8 combinations:
+ *   dest[0] = (min.x, max.y, max.z)
+ *   dest[1] = (max.x, max.y, max.z)
+ *   dest[2] = (max.x, max.y, min.z)
+ *   dest[3] = (min.x, max.y, min.z)
+ *   dest[4] = (min.x, min.y, max.z)
+ *   dest[5] = (max.x, min.y, max.z)
+ *   dest[6] = (max.x, min.y, min.z)
+ *   dest[7] = (min.x, min.y, min.z)
  * then tail-calls TransformPoints(mtx, dest, dest, 8), transforming the
  * corners in place by `mtx`.
  */
-void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
+void BuildAabbCorners(Vec *dest, Vec *min, Vec *max, void *mtx) {
 
-    ((f32 *) dest)[0] = minVec[0];
-    ((f32 *) dest)[1] = maxVec[1];
-    ((f32 *) dest)[2] = maxVec[2];
-    ((f32 *) dest)[3] = maxVec[0];
-    ((f32 *) dest)[4] = maxVec[1];
-    ((f32 *) dest)[5] = maxVec[2];
-    ((f32 *) dest)[6] = maxVec[0];
-    ((f32 *) dest)[7] = maxVec[1];
-    ((f32 *) dest)[8] = minVec[2];
-    ((f32 *) dest)[9] = minVec[0];
-    ((f32 *) dest)[10] = maxVec[1];
-    ((f32 *) dest)[11] = minVec[2];
-    ((f32 *) dest)[12] = minVec[0];
-    ((f32 *) dest)[13] = minVec[1];
-    ((f32 *) dest)[14] = maxVec[2];
-    ((f32 *) dest)[15] = maxVec[0];
-    ((f32 *) dest)[16] = minVec[1];
-    ((f32 *) dest)[17] = maxVec[2];
-    ((f32 *) dest)[18] = maxVec[0];
-    ((f32 *) dest)[19] = minVec[1];
-    ((f32 *) dest)[20] = minVec[2];
-    ((f32 *) dest)[21] = minVec[0];
-    ((f32 *) dest)[22] = minVec[1];
-    ((f32 *) dest)[23] = minVec[2];
+    dest[0].x = min->x;
+    dest[0].y = max->y;
+    dest[0].z = max->z;
+    dest[1].x = max->x;
+    dest[1].y = max->y;
+    dest[1].z = max->z;
+    dest[2].x = max->x;
+    dest[2].y = max->y;
+    dest[2].z = min->z;
+    dest[3].x = min->x;
+    dest[3].y = max->y;
+    dest[3].z = min->z;
+    dest[4].x = min->x;
+    dest[4].y = min->y;
+    dest[4].z = max->z;
+    dest[5].x = max->x;
+    dest[5].y = min->y;
+    dest[5].z = max->z;
+    dest[6].x = max->x;
+    dest[6].y = min->y;
+    dest[6].z = min->z;
+    dest[7].x = min->x;
+    dest[7].y = min->y;
+    dest[7].z = min->z;
 
     TransformPoints(mtx, dest, dest, 8);
 }
