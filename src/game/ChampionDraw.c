@@ -1154,6 +1154,31 @@ static inline void DrawShrinkingColoredQuad(FloatUvRect *icon, f32 yShift, f32 s
     DrawColoredFloatUvRectQuad(&rect, (grey << 24) | (grey << 16) | (grey << 8) | 0xFF, 1.0f);
 }
 
+/* Artificial: DrawScaledColoredQuad with the half width computed after the
+ * grey level and the centre's y before its x. The N-player loop's growing
+ * icon quad schedules closer to retail with this order. */
+static inline void DrawGrowingColoredQuad(FloatUvRect *icon, f32 yShift, f32 scale) {
+    FloatUvRect rect;
+    f32 cx, cy, hx, hy;
+    u8 grey;
+
+    rect = *icon;
+    rect.y0 += yShift;
+    rect.y1 += yShift;
+    hy = (rect.y1 - rect.y0) * 0.5f;
+    grey = (255.0f * scale);
+    hx = 0.5f * (rect.x1 - rect.x0);
+    cy = (rect.y0 + rect.y1) * 0.5f;
+    cx = 0.5f * (rect.x0 + rect.x1);
+    hy *= scale;
+    hx *= scale;
+    rect.x0 = cx - hx;
+    rect.x1 = cx + hx;
+    rect.y0 = cy - hy;
+    rect.y1 = cy + hy;
+    DrawColoredFloatUvRectQuad(&rect, (grey << 24) | (grey << 16) | (grey << 8) | 0xFF, 1.0f);
+}
+
 /**
  * @note Address: 0x80010238
  * @note Size: 0x2B0
@@ -1382,7 +1407,7 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 97.75% (fuzzy) 244 (objcmp) 244 (rawdiff)
+ * @note Match: 97.93% (fuzzy) 233 (objcmp) 233 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
@@ -1598,7 +1623,7 @@ void DrawChampionOverlay(LevelData *level) {
                 f32 yShift = 48.0f * i;
 
                 if (i == level->shot.player) {
-                    DrawScaledColoredQuad(icon, yShift, 0.2f * level->shot.swapTime + 0.8f);
+                    DrawGrowingColoredQuad(icon, yShift, 0.2f * level->shot.swapTime + 0.8f);
                 } else if (i == level->shot.previousPlayer) {
                     DrawShrinkingColoredQuad(icon, yShift, 1.0f - 0.2f * level->shot.swapTime);
                 } else {
