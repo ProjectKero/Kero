@@ -1,0 +1,33 @@
+# Names the user has given actors by looking at them (tools/id_review.py shows these on a row and in "driven by").
+#   course type shape [slot=N] = name [?]
+# `?` marks a tentative name (the user gave it with a question mark, or it is my reading). A line without slot= matches every slot of that course, type and
+# shape; slot= narrows it (render slots all share shape 0). Types are ACTOR_TYPE_* names without the prefix.
+# Source: memory kero_shape_sheet_tool.md; keep both in step.
+
+green1 SHAPE 8 = Water
+green1 SHAPE 9 = Water
+green1 SHAPE 74 = Water
+green1 SHAPE 75 = Water
+green1 SHAPE 121 = Frog Teleporter
+ice4 SHAPE 111 = Frog Teleporter
+green1 RENDER_SLOT 0 slot=336 = Snake
+ice4 RENDER_SLOT 0 slot=101 = Frozo
+ice4 RENDER_SLOT 0 slot=102 = Flying Whale
+ice3 RENDER_SLOT 0 slot=105 = Flying Whale
+ice3 RENDER_SLOT 0 slot=118 = Flying Whale
+fire3 SHAPE 90 = Lava
+fire3 SHAPE 91 = Lava
+fire3 RENDER_SLOT 0 slot=100 = Clod ?
+green1 SHAPE 0 slot=7 = Shadow decal ?
+city5 SHAPE 10 slot=7 = Shadow decal ?
+ice4 SHAPE 0 slot=7 = Shadow decal ?
+
+# the three belt pieces the user confirmed ("100% ConveyorBelt"); the other pieces under the same branch are not named
+city3 SHAPE 11 = Conveyor Belt
+city4 SHAPE 54 = Conveyor Belt
+ice3 SHAPE 49 = Conveyor Belt
+
+# the invisible branches whose GROUP_SCROLL scrolls the belt pieces (the pieces' parent; my reading of the log, not the user's)
+city3 BRANCH 179 = Conveyor Belt group ?
+city4 BRANCH 397 = Conveyor Belt group ?
+ice3 BRANCH 210 = Conveyor Belt group ?

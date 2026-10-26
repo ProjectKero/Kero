@@ -86,6 +86,30 @@ def animation_kinds():
     return {int(v): n[len('ANIMATION_KIND_'):] for n, v in re.findall(r'(ANIMATION_KIND_\w+)\s*=\s*(\d+)', body)}
 
 
+def load_names():
+    """tools/id_names.txt: [(course, type name, shape, slot or None, name)]."""
+    out = []
+    path = os.path.join(ROOT, 'tools/id_names.txt')
+    if not os.path.exists(path):
+        return out
+    for line in read(path, 'utf-8').splitlines():
+        m = re.match(r'(\w+)\s+(\w+)\s+(\d+)(?:\s+slot=(\d+))?\s*=\s*(.+?)\s*$', line)
+        if m and not line.lstrip().startswith('#'):
+            out.append((m.group(1), m.group(2), int(m.group(3)), int(m.group(4)) if m.group(4) else None, m.group(5)))
+    return out
+
+
+def lookup_name(entries, course, type_name, shape, slot):
+    """The name the user gave this (course, type, shape), a slot-specific line first."""
+    best = None
+    for c, t, sh, sl, name in entries:
+        if (c, t, sh) == (course, type_name, shape) and sl in (None, slot):
+            if sl is not None:
+                return name
+            best = best or name
+    return best
+
+
 def describe(typ, sub, shape, types, codes):
     """What an actor is, by type or actor code and shape (never by slot number)."""
     if typ in (3, 12) and sub != 0xFF and codes.get(sub):
@@ -93,11 +117,11 @@ def describe(typ, sub, shape, types, codes):
     return '%s (shape %d)' % (types.get(typ, str(typ)), shape)
 
 
-def driven_by(attrs, types, codes):
+def driven_by(attrs, types, codes, name_of):
     """The 'driven by' line of a row: the kinds on the shape itself and the kinds on what it sits under."""
     parts = list(attrs.get('drivers', []))
-    for kind, typ, sub, shape in attrs.get('inherited', []):
-        parts.append('%s of its parent %s' % (kind, describe(typ, sub, shape, types, codes)))
+    for kind, typ, sub, shape, slot in attrs.get('inherited', []):
+        parts.append('%s of its parent %s' % (kind, name_of(typ, sub, shape, slot) or describe(typ, sub, shape, types, codes)))
     return '<br>driven by animation nodes: ' + ', '.join(sorted(set(parts))) if parts else ''
 
 
@@ -140,7 +164,7 @@ def parse_log(path):
             up, hops = attrs.get('parent', 0), 0
             while up and up in snap and hops < 8:
                 for d in snap[up].get('drivers', []):
-                    attrs.setdefault('inherited', []).append((d, snap[up]['type'], snap[up]['sub'], snap[up]['shape']))
+                    attrs.setdefault('inherited', []).append((d, snap[up]['type'], snap[up]['sub'], snap[up]['shape'], up))
                 up, hops = snap[up].get('parent', 0), hops + 1
     return snaps, courses
 
@@ -180,6 +204,7 @@ def main():
     if not snaps:
         sys.exit('no SLOT lines in the log: was this the ID-colour build?')
     names, types, codes, notes = course_names(), type_names(), code_names(), code_notes()
+    known = load_names()
     snap_times = sorted(snaps)
 
     nums = sorted(int(FRAME_RE.match(f).group(1)) for f in os.listdir(frames_dir) if FRAME_RE.match(f))
@@ -325,11 +350,14 @@ def main():
                 who = 'type <code>%s</code>, no actor code (an ordinary model node)' % html.escape(tname)
             elif r['type'] in (3, 12) and not r['code']:
                 who = 'code <code>0x%02X</code> (no name yet)' % r['sub']
+            given = lookup_name(known, r['course'].replace('.db', ''), tname, r['shape'], r['rec']['slot'])
+            if given:
+                who = '<span style="color:#8f8">%s</span> &mdash; %s' % (html.escape(given), who)
             fh.write('<tr><td><img src="%s_ref.png"><img src="%s_mask.png"></td><td>'
                      '<b>%s</b>, shape %d<br>%s<br><span class="n">slot %d, %d px, event %d, '
                      '%d slot(s) of this kind; frame %d</span></td></tr>' % (
                          r['stem'], r['stem'], who, r['shape'],
-                         html.escape(r['note']) + driven_by(r['rec']['attrs'], types, codes),
+                         html.escape(r['note']) + driven_by(r['rec']['attrs'], types, codes, lambda t, sb, sh, sl, c=r['course']: lookup_name(known, c.replace('.db', ''), types.get(t, str(t)), sh, sl)),
                          r['rec']['slot'], r['rec']['count'], r['rec']['attrs']['event'],
                          r['rec']['n_slots'], r['rec']['frame']))
         fh.write('</table>')
