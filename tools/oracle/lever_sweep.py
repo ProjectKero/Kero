@@ -44,6 +44,15 @@ change inside the function:
              expansion's temporaries (DrawWeightBlendedActor: 261 -> 191)
   inline-assign  `T x;` assigned once by `x = e;` and read only after it in that
              block: e at each use
+  ternary    `x = a;` ... `if (c) { x = b; }` -> `x = c ? b : a;`, and the reverse
+             (DrawShapePrimitiveWithVertices' stride, with indexwalk: 8 -> 0)
+  indexwalk  a pointer stepped by `p += k` at the end of a counted loop becomes
+             `base + i * k` at each use
+  sink       a top-block declaration used only inside one inner block moves into
+             that block's declarations (the reverse of hoist)
+  selects    every ternary and indexwalk at once, alone and after each unpair, and
+             then every sink as well (each lever alone ties;
+             DrawShapePrimitiveWithVertices needed unpair+sinks+selects)
   body       the simple levers above (declorder, split, join, type, inline, load,
              reuse, chain, forincr, swap) inside the body of a helper the function
              calls (StepSalamanderCarry: SteerHeadingToward's `step` inlined -> 0)
@@ -197,6 +206,7 @@ def levers(fn):
             new = list(lines)
             new[i:i + 1] = [f'{ind}{b2} = {v};', f'{ind}{a} = {v};']
             yield f'chain-split:{i}', '\n'.join(new)
+    yield from select_levers(fn, lines)
     yield from value_levers(fn, lines)
     if not SIMPLE_ONLY:
         yield from structural_levers(fn, lines)
@@ -212,10 +222,132 @@ def levers(fn):
                 yield f'swap:{i}', '\n'.join(new)
 
 
+def written(name, text):
+    return re.search(r'(?<![\w.>])' + re.escape(name) + r'\s*(=[^=]|\+\+|--|[-+*/|&]=)', text)
+
+
+def select_levers(fn, lines):
+    """ternary: `x = a;` then, a few statements later, `if (c) { x = b; }` becomes
+    `x = c ? b : a;` at the if (DrawShapePrimitiveWithVertices' stride: the
+    conditional expression's result is numbered with the temporaries, not
+    with the named locals), and the reverse. indexwalk: a pointer `p = base;`
+    stepped by `p += k;` at the end of a counted loop's body and not read
+    after it becomes `base + i * k` at each use."""
+    for i, l in enumerate(lines):
+        m = re.match(r'^(\s+)([A-Za-z_][\w.]*) = ([^=;?]+);$', l)
+        if not m:
+            continue
+        ind, x, a = m.groups()
+        for j in range(i + 1, min(i + 6, len(lines) - 2)):
+            mm = re.match(r'^' + ind + r'if \((.+)\) \{$', lines[j])
+            if mm and lines[j + 2] == ind + '}':
+                mb = re.match(r'^\s+' + re.escape(x) + r' = ([^=;?]+);$', lines[j + 1])
+                between = '\n'.join(lines[i + 1:j])
+                if mb and not written(x, between) and not re.search(r'(?<![\w.>])' + re.escape(x) + r'\b', between) \
+                        and not any(written(v, between) for v in idents(a)):
+                    new = lines[:i] + lines[i + 1:j] + [f'{ind}{x} = {mm.group(1)} ? {mb.group(1)} : {a};'] + lines[j + 3:]
+                    yield f'ternary:{x}', '\n'.join(new)
+                break
+            if re.match(r'^\s*(if|for|while|do|switch|\}|return)\b', lines[j]):
+                break
+    for i, l in enumerate(lines):
+        m = re.match(r'^(\s+)([A-Za-z_][\w.]*) = ([^=;]+?) \? ([^=;:]+?) : ([^=;:]+);$', l)
+        if m:
+            ind, x, c, b, a = m.groups()
+            new = lines[:i] + [f'{ind}{x} = {a};', f'{ind}if ({c}) {{', f'{ind}    {x} = {b};', f'{ind}}}'] + lines[i + 1:]
+            yield f'unternary:{x}', '\n'.join(new)
+    for i, l in enumerate(lines):
+        m = re.match(r'^(\s+)([A-Za-z_]\w*) = ([A-Za-z_]\w*);$', l)
+        if not m:
+            continue
+        ind, ptr, base = m.groups()
+        f = next((j for j in range(i + 1, min(i + 4, len(lines))) if lines[j].startswith(ind + 'for (')), None)
+        if f is None:
+            continue
+        mf = re.match(r'^\s+for \(([A-Za-z_][\w.]*) = 0; [^;]+; \1\+\+\) \{$', lines[f])
+        end = next((j for j in range(f + 1, len(lines)) if lines[j] == ind + '}'), None)
+        if not mf or end is None:
+            continue
+        step = re.match(r'^\s+' + re.escape(ptr) + r' \+= (\w+);$', lines[end - 1])
+        rest = '\n'.join(lines[end:])
+        body = lines[f + 1:end - 1]
+        if not step or re.search(r'(?<![\w.>])' + re.escape(ptr) + r'\b', rest) or written(ptr, '\n'.join(body)) \
+                or written(base, '\n'.join(lines[i + 1:end])) or re.search(r'(?<![\w.>])' + re.escape(ptr) + r'\b', '\n'.join(lines[i + 1:f])):
+            continue
+        expr = f'{base} + {mf.group(1)} * {step.group(1)}'
+        nb = [re.sub(r'(?<=[(,] )' + re.escape(ptr) + r'\b(?=[,)])|(?<=\()' + re.escape(ptr) + r'\b(?=[,)])', expr, x) for x in body]
+        nb = [re.sub(r'(?<![\w.>])' + re.escape(ptr) + r'\b', '(' + expr + ')', x) for x in nb]
+        new = lines[:i] + lines[i + 1:f + 1] + nb + lines[end:]
+        decl = next((k for k, x in enumerate(new) if (d := is_decl(x)) and d.group(3) == ptr and not d.group(6)), None)
+        if decl is not None and not re.search(r'(?<![\w.>])' + re.escape(ptr) + r'\b', '\n'.join(new[:decl] + new[decl + 1:])):
+            del new[decl]
+        yield f'indexwalk:{ptr}', '\n'.join(new)
+
+
+def sink_levers(fn, lines):
+    """sink: a top-block declaration (no initializer) whose every use sits in one
+    inner block moves to the end of that block's declarations (the reverse of
+    hoist)."""
+    blocks = decl_blocks(lines)
+    if len(blocks) < 2:
+        return
+    tind = DECL_RE.match(lines[blocks[0][0]]).group(1)
+    for i in blocks[0]:
+        m = DECL_RE.match(lines[i])
+        if m.group(6):
+            continue
+        name = m.group(3)
+        occ = [k for k, l in enumerate(lines) if k != i and re.search(r'(?<![\w.>])' + re.escape(name) + r'\b', l)]
+        if not occ:
+            continue
+        for b in blocks[1:]:
+            ind = DECL_RE.match(lines[b[0]]).group(1)
+            if ind == tind or any(DECL_RE.match(lines[k]).group(3) == name for k in b):
+                continue
+            end = next((k for k in range(b[-1] + 1, len(lines)) if lines[k].startswith(ind[:-4] + '}')), None)
+            if end is None or not all(b[-1] < k < end for k in occ):
+                continue
+            new = list(lines)
+            new.insert(b[-1] + 1, ind + lines[i].strip())
+            del new[i]
+            yield f'sink:{name}', '\n'.join(new)
+            break
+
+
+def apply_all_sinks(fn):
+    for _ in range(8):
+        step = next((t for _, t in sink_levers(fn, fn.split('\n'))), None)
+        if step is None:
+            return fn
+        fn = step
+    return fn
+
+
+def apply_all_selects(fn):
+    """Every ternary and indexwalk lever applied in turn, or None if none applies."""
+    done, cur = False, fn
+    for _ in range(8):
+        step = next((t for n, t in select_levers(cur, cur.split('\n'))
+                     if n.split(':')[0] in ('ternary', 'indexwalk')), None)
+        if step is None:
+            break
+        cur, done = step, True
+    return cur if done else None
+
+
 def structural_levers(fn, lines):
     yield from vec_levers(fn, lines)
-    yield from unpair_levers(fn, lines)
+    for name, text in unpair_levers(fn, lines):
+        yield name, text
+        both = apply_all_selects(text)
+        if both is not None:
+            yield name + '+selects', both
+            yield name + '+sinks+selects', apply_all_sinks(both)
+    both = apply_all_selects(fn)
+    if both is not None:
+        yield 'selects', both
     yield from hoist_levers(fn, lines)
+    yield from sink_levers(fn, lines)
     yield from helper_levers(fn, lines)
     yield from find_helper_levers(fn, lines)
     yield from block_helper_levers(fn, lines)
