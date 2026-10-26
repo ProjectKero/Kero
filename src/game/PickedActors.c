@@ -567,7 +567,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 98.42% (fuzzy) 21 (objcmp) 21 (rawdiff)
+ * @note Match: 99.32% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
  *
  * `texId` is a u16: retail stores it to the 16-bit textureId field without
  * truncating it, and InitTrampoline passes a u16 textureId.
@@ -607,10 +607,14 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *
  * The box half-extent is 4.0f / FastSqrt(2.0f).
  *
- * NonMatching: retail seeds the gap loop's strength-reduced `lo` with a copy
- * of the counter (`mr r8, r10`) where ours loads 0; the rest is register
- * numbering. `ring, i` declared ahead of `vtx` and `fan` gives retail's
- * numbering for raw, quad, fan, vtx and ring.
+ * The quad rows reuse `ring` as their counter. MWCC gives that second,
+ * independent use of the variable a compiler temporary of its own, and
+ * value numbering then seeds the strength-reduced `lo` with a copy of the
+ * counter (`mr r8, r10`), as retail does. `first` before `lo` gives
+ * retail's order for their two steps. `ring, i` declared ahead of `vtx`
+ * and `fan` gives retail's numbering for raw, quad, fan, vtx and ring.
+ *
+ * Equivalent: register numbering only, in the quad rows.
  */
 s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     s32 next;
@@ -714,29 +718,27 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
         fan++;
     }
 
-    {
-        s32 gap;
+    for (ring = 0; ring < 3; ring++) {
+        s32 first, lo, hi;
 
-        for (gap = 0; gap < 3; gap++) {
-            s32 lo = gap * 8;
-            s32 hi = (gap + 1) * 8;
-            s32 first = gap * 8 + 1;
-            next = hi + 1;
+        first = ring * 8 + 1;
+        lo = ring * 8;
+        hi = (ring + 1) * 8;
+        next = hi + 1;
 
-            for (i = 0; i < 8; i++) {
-                if (i == 7) {
-                    quad->unk0 = first;
-                    quad->unk2 = next;
-                    quad->unk4 = (i + 1 + hi);
-                    quad->unk6 = (i + 1 + lo);
-                } else {
-                    quad->unk0 = (i + 2 + lo);
-                    quad->unk2 = (i + 2 + hi);
-                    quad->unk4 = (i + 1 + hi);
-                    quad->unk6 = (i + 1 + lo);
-                }
-                quad++;
+        for (i = 0; i < 8; i++) {
+            if (i == 7) {
+                quad->unk0 = first;
+                quad->unk2 = next;
+                quad->unk4 = (i + 1 + hi);
+                quad->unk6 = (i + 1 + lo);
+            } else {
+                quad->unk0 = (i + 2 + lo);
+                quad->unk2 = (i + 2 + hi);
+                quad->unk4 = (i + 1 + hi);
+                quad->unk6 = (i + 1 + lo);
             }
+            quad++;
         }
     }
 
