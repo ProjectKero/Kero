@@ -56,10 +56,78 @@ static inline s32 GetStrokePlayHudTextureId(void) {
     return shape->firstPrimitive.textureId;
 }
 
+/* Draws the popup's rows from the last up to the first: each row's frame (a highlighted or plain
+ * one), then its text. The counters and scratch values stay the caller's. */
+static inline void DrawStrokePlayPopupItems(s32 *i, f32 openness, f32 *slide, f32 step, PadTriggerPopupRecord *record, f32 *y, Vec *pos, s32 textureId, f32 *left, f32 *top) {
+    for (; (*i) >= 0; (*i)--) {
+        s32 highlighted;
+
+        if (openness >= 1.0f) {
+            (*slide) = 0.0f;
+        } else {
+            (*slide) = openness - (*i) * step;
+            if ((*slide) >= step) {
+                (*slide) = 0.0f;
+            }
+        }
+        highlighted = (record->items[(*i)].flags >> 3) & 1;
+        (*y) = record->lineHeight * ((*i) + (*slide)) + pos->y;
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+        SetSlotOption(0, 1, 2);
+        SetSlotOption(0, 2, 0);
+        SetSlotOption(0, 4, 2);
+        SetSlotOption(0, 5, 0);
+        SetSlotOption(1, 1, 1);
+        SetSlotOption(1, 4, 1);
+        SetChannelParams(0, 0xF, 0, 0, 0, 1);
+        SetChannelParams(2, 0xF, 0, 0, 0, 1);
+        SetTevOrder(0, 0xFF, 0xFF, 4);
+        SetTexCoordGenCount(0);
+        DisableTexCoordGen(0, 1, 4, 0x3C);
+        SetTevOrder(0, 0, 0, 4);
+        SetTexCoordGenCount(1);
+        EnableAlphaBlend();
+        SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+        EnableBlendingB();
+        BindTexture(textureId);
+        (*left) = pos->x;
+        (*left) -= 55.0f;
+        (*top) = (*y) - 6.5f;
+        SetTexturedQuadState(1);
+        if (highlighted) {
+            u32 topInt = (s32) (*top);
+            int capX;
+
+            DrawQuadOffsetXY(&g_strokePlayHudRects[6], 1, (*left), topInt);
+            capX = (376.0f + (*left));
+            DrawQuadOffsetXY(&g_strokePlayHudRects[7], 1, capX, topInt);
+            DrawQuadAtCorners(&g_strokePlayHudRects[8], 1, (64.0f + (*left)), topInt, capX,
+                              (48.0f + (*top)));
+        } else {
+            u32 topInt = (s32) (*top);
+            s32 capX;
+
+            DrawQuadOffsetXY(&g_strokePlayHudRects[9], 1, (*left), topInt);
+            capX = (376.0f + (*left));
+            DrawQuadOffsetXY(&g_strokePlayHudRects[10], 1, capX, topInt);
+            DrawQuadAtCorners(&g_strokePlayHudRects[11], 1, (64.0f + (*left)), topInt, capX,
+                              (48.0f + (*top)));
+        }
+        SetPosTexVtxFormat();
+        SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+        SetFontAtlas(0);
+        DrawMultilineText(pos->x, (s32) (*y) + 6, 0x12, 0x18, 1, record->items[(*i)].text,
+                          (record->items[(*i)].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
+    }
+}
+
 /**
  * @note Address: 0x80099170
  * @note Size: 0x5D4
- * @note Match: 99.95% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
+ * @note Match: 99.95% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * The draw function of Stroke Play popup kind 0 (g_strokePlayPopupDrawFns):
  * like DrawPadTriggerPopup it lays the visible items out as rows `lineHeight`
@@ -103,69 +171,7 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
             }
         }
     }
-    for (; i >= 0; i--) {
-        s32 highlighted;
-
-        if (openness >= 1.0f) {
-            slide = 0.0f;
-        } else {
-            slide = openness - i * step;
-            if (slide >= step) {
-                slide = 0.0f;
-            }
-        }
-        highlighted = (record->items[i].flags >> 3) & 1;
-        y = record->lineHeight * (i + slide) + pos.y;
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        SetSlotOption(0, 1, 2);
-        SetSlotOption(0, 2, 0);
-        SetSlotOption(0, 4, 2);
-        SetSlotOption(0, 5, 0);
-        SetSlotOption(1, 1, 1);
-        SetSlotOption(1, 4, 1);
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
-        SetTevOrder(0, 0xFF, 0xFF, 4);
-        SetTexCoordGenCount(0);
-        DisableTexCoordGen(0, 1, 4, 0x3C);
-        SetTevOrder(0, 0, 0, 4);
-        SetTexCoordGenCount(1);
-        EnableAlphaBlend();
-        SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-        EnableBlendingB();
-        BindTexture(textureId);
-        left = pos.x;
-        left -= 55.0f;
-        top = y - 6.5f;
-        SetTexturedQuadState(1);
-        if (highlighted) {
-            u32 topInt = (s32) top;
-            int capX;
-
-            DrawQuadOffsetXY(&g_strokePlayHudRects[6], 1, left, topInt);
-            capX = (376.0f + left);
-            DrawQuadOffsetXY(&g_strokePlayHudRects[7], 1, capX, topInt);
-            DrawQuadAtCorners(&g_strokePlayHudRects[8], 1, (64.0f + left), topInt, capX,
-                              (48.0f + top));
-        } else {
-            u32 topInt = (s32) top;
-            s32 capX;
-
-            DrawQuadOffsetXY(&g_strokePlayHudRects[9], 1, left, topInt);
-            capX = (376.0f + left);
-            DrawQuadOffsetXY(&g_strokePlayHudRects[10], 1, capX, topInt);
-            DrawQuadAtCorners(&g_strokePlayHudRects[11], 1, (64.0f + left), topInt, capX,
-                              (48.0f + top));
-        }
-        SetPosTexVtxFormat();
-        SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        SetFontAtlas(0);
-        DrawMultilineText(pos.x, (s32) y + 6, 0x12, 0x18, 1, record->items[i].text,
-                          (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
-    }
+    DrawStrokePlayPopupItems(&i, openness, &slide, step, record, &y, &pos, textureId, &left, &top);
 }
 
 /**
