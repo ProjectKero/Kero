@@ -80,7 +80,7 @@ NOTES = {
     0x0C: 'the snake: bites a frog that comes near and holds it until the player shakes the C stick (Bottle Cap #21)',
     0x1C: 'the ice stage tornado: holds the frog much like the snake, its script callback counts toward Bottle Cap #25 (ice2)',
     0x1E: 'Chomp: grabs a frog at its lips, holds it, then spits it out (Bottle Cap #27; fire1 awards it)',
-    0x20: 'Bubble Ghost: one of a pair; takes the frog, spins it round and throws it out of its partner (Bottle Cap #32; fire1)',
+    0x20: 'Bubble Ghost (Lavatron, fire1 only): every few seconds the ghost is replaced by its partner, a bonus bubble worth 150, then 100, 70 and 50 as it is popped (kBubbleGhostPointTable; one ghost starts at 200); a frog that lands on the ghost is held for a stick-shaking quick time event (-10 to -30 points), spun round and launched (Bottle Cap #32; wiki)',
     0x22: 'Bubble Tower: the spinning bubble carousel; its hub, ring and top parts are code 0x24 (Bottle Cap #35; city5). The 0x22 actor itself is the tower\'s lower post (city5 shape 7, 3 of them)',
     0x24: 'a part (hub, ring car, top) of a Bubble Tower (0x22); city5 shapes 0 to 5 are the tower\'s six upper landing pads, one shape each, with 3 slots of each shape for the 3 towers (the review shows no hub or ring car under this code yet)',
     0x2E: 'Black Hole: one of a linked pair (InitBlackHolePair); each has a code 0x2F tag (Bottle Cap #28; space2/space3)',
