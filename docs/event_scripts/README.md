@@ -4,7 +4,7 @@ One file per stage/menu `.db`, produced by
 `python tools/kerovm_sim.py --disasm orig/GKREB2/files/<name>.db`.
 Each lists every instruction reachable from the file's event entry points, in address order:
 `entry_N:` labels are event indexes (`Actor::eventIndex`, `StartKeroEvent`), `Lxxxxx:` labels are
-jump and call targets, and opcodes of 0x100 and up are named from `include/game/KeroCodes.h`
+jump and call targets, and opcodes of 0x100 and up are named from the g_keroNatives table in `src/game/KeroNativeTable.c` and prefixed `native`
 (`op_0x...` where the table entry has no name yet). Operands of a native call are the pushes just
 before it; the handler reads them as `stack[-N]` (see `include/game/KeroVM.h`).
 

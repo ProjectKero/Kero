@@ -259,7 +259,7 @@ def disassemble(path, off30=None, off34=None, out=sys.stdout):
             continue
         kind, extra = cls
         if op >= 0x100:
-            name = high.get(op, f"op_{op:#x}")
+            name = "native " + high.get(op, f"op_{op:#x}")
             operands = ''
         else:
             name = LOW_OPS.get(op, UNKNOWN_LOW_DEFAULT)[2] or f"low_{op}"
