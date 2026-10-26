@@ -107,7 +107,7 @@ static inline u16 MeshBurstIndex(u16 *idx, int i) {
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 98.92% (fuzzy) 244 (objcmp) 244 (rawdiff)
+ * @note Match: 98.08% (fuzzy) 505 (objcmp) 505 (rawdiff) equivalent
  *
  * Shatters `source`'s shape: allocates a coded actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -121,6 +121,14 @@ static inline u16 MeshBurstIndex(u16 *idx, int i) {
  * particles for `duration` seconds, slowing them by `drag` and pulling
  * them down by `gravity`. Returns NULL for a shape with no primitives.
  * Spawned by the event script (OpSpawnMeshParticleBurstActor).
+ *
+ * `count` doubles as the counter of the loop that shows the 64 particles;
+ * as its second use, the particle count is a compiler temporary, and the
+ * vertex-UV branch's loop counter starts as a copy of its 0. Skin vertices
+ * keep one `idx` pointer: past the vertices, then past the texture
+ * coordinates when there are any.
+ *
+ * Equivalent: register numbering only.
  */
 Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 drag, f32 gravity) {
     int primitiveCount;
@@ -166,7 +174,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
 
         group->primitive = prim;
         p = group->particles;
-        for (i = 0; i < 64; i++, p++) {
+        for (count = 0; count < 64; count++, p++) {
             p->visible = 1;
         }
         flags = prim->flags;
@@ -174,14 +182,13 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
         count = 0;
         if (!(flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
             ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
-            u8 *afterVerts = (u8 *) (verts + prim->vertexCount);
+            u16 *idx = (u16 *) (verts + prim->vertexCount);
 
             if (flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
                 /* Each corner is a vertex index and a texture coordinate index. */
-                s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
+                s16 (*uvs)[2] = (s16 (*)[2]) idx;
                 u16 triangleCount;
                 u16 quadCount;
-                u16 *idx;
 
                 idx = (u16 *) (uvs + prim->uvCount);
                 triangleCount = MeshBurstIndex(idx, 0);
@@ -220,7 +227,6 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
                 }
             } else {
                 /* No texture coordinates. */
-                u16 *idx = (u16 *) (verts + prim->vertexCount);
                 u16 triangleCount = MeshBurstIndex(idx, 0);
                 u16 quadCount = MeshBurstIndex(idx, 1);
 
