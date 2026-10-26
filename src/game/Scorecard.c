@@ -645,9 +645,9 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                 case 1:
                     g_pendingStageIndex = g_activeCourse->world + 0x20;
                     if (g_levelTransitionParams.exitReason == 1) {
-                        g_levelTransitionParams.field3 = g_activeCourse->number;
+                        g_levelTransitionParams.demoIndex = g_activeCourse->number;
                     } else {
-                        g_levelTransitionParams.field3 = 0;
+                        g_levelTransitionParams.demoIndex = 0;
                     }
                     break;
                 case 2:
@@ -655,7 +655,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                     break;
                 case 3:
                     g_pendingStageIndex = 0x20;
-                    g_levelTransitionParams.field3 = 0;
+                    g_levelTransitionParams.demoIndex = 0;
                     break;
                 default:
                     g_pendingStageIndex = 0;

@@ -3753,7 +3753,7 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
     g_levelTransitionParams.exitReason = src->exitReason;
     g_levelTransitionParams.courseIndex = src->courseIndex;
     g_levelTransitionParams.playerCount = src->playerCount;
-    g_levelTransitionParams.field3 = src->field3;
+    g_levelTransitionParams.demoIndex = src->demoIndex;
     for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
         g_levelTransitionParams.players[i].id = src->players[i].id;
         g_levelTransitionParams.players[i].score = src->players[i].score;

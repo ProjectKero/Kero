@@ -638,7 +638,7 @@ static inline void SimulateSweepPath(MotionSweep *sweep, s32 useExtraAccel) {
 void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     RenderSlotExtraData *extra = actor->extraData;
 
-    extra->poseRepeats = 0;
+    extra->bounceCount = 0;
     extra->bounceLimit = extra->preset->bounces + (MTRandomSmall() & 1);
     extra->sweep = sweep;
     extra->prevPos = actor->pos;
@@ -661,7 +661,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
 void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     RenderSlotExtraData *extra = actor->extraData;
 
-    extra->poseRepeats = 0;
+    extra->bounceCount = 0;
     extra->bounceLimit = MTRandomSmall() & 1;
     extra->sweep = sweep;
     extra->prevPos = actor->pos;
@@ -690,7 +690,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 speed, f32 angle) {
     RenderSlotExtraData *extra = actor->extraData;
     MotionSweep *sweep = extra->sweep;
 
-    extra->poseRepeats = 0;
+    extra->bounceCount = 0;
     extra->bounceLimit = extra->preset->bounces + (MTRandomSmall() & 1);
     extra->prevPos = actor->pos;
     extra->moveDir = sweep->anchor;
@@ -722,7 +722,7 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     RenderSlotExtraData *extra = actor->extraData;
     AlignedMtx44 rot;
 
-    extra->poseRepeats = 0;
+    extra->bounceCount = 0;
     extra->bounceLimit = 0;
     extra->sweep = sweep;
     extra->prevPos = actor->pos;
@@ -820,7 +820,7 @@ void StartJumpToFly(Actor *actor, Actor *target) {
     part->sideAccel = 0.0f;
     extra->poseParam = 0.0f;
     extra->crouchDuration = 0.7f;
-    extra->poseRepeats = 0;
+    extra->bounceCount = 0;
     extra->bounceLimit = 0;
     SetMovementPose(actor, 0x1F);
 }
@@ -832,7 +832,7 @@ void StartJumpToFly(Actor *actor, Actor *target) {
  * Sets up the walker sweep record at extraData+0x110 for a launch along
  * `dir`: clears its angle and +0x8C, stores the normalised direction in
  * `anchor` (and moveDir), the actor's position in `origin` (and prevPos) and
- * `speed`, clears poseRepeats and sets bounceLimit to the preset's bounces plus a
+ * `speed`, clears bounceCount and sets bounceLimit to the preset's bounces plus a
  * random bit less one. When SimulateProjectileLanding accepts the sweep it
  * collects the contacts, rewinds pathCursor, fires event 13 on the actor
  * and returns 1; otherwise returns 0.
@@ -844,7 +844,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     AimSweepFromActor(sweep, dir, actor);
     sweep->speed = speed;
     extra->moveDir = sweep->anchor;
-    extra->poseRepeats = 0;
+    extra->bounceCount = 0;
     extra->bounceLimit = extra->preset->bounces + (MTRandomSmall() & 1) - 1;
     extra->prevPos = actor->pos;
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
@@ -875,7 +875,7 @@ static inline s32 GetActiveItem(u32 levelFlags) {
  * First resets the active player's colour to 3 (refreshing the texture
  * cache entry of the kind preset's colour). No bounce while level flag
  * 0x800 is set, while item 0xE is active, or once the bounce counter
- * (`poseRepeats`) reaches `bounceLimit`. Surface states 0x200, 0x400, 0x500 and
+ * (`bounceCount`) reaches `bounceLimit`. Surface states 0x200, 0x400, 0x500 and
  * 0x900 never bounce; 0x8000 sets level flag 0x20 instead; 0x800/0xA00
  * bounce only the first time, 0x300/0x700 only while item 0x10 is active,
  * and 0x100 counts two bounces.
@@ -926,11 +926,11 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         }
     }
 
-    if (++obj->poseRepeats < obj->bounceLimit) {
+    if (++obj->bounceCount < obj->bounceLimit) {
         track = obj->sweep;
         switch (state114 & 0xff00) {
         case 0x100:
-            if (++obj->poseRepeats >= obj->bounceLimit) {
+            if (++obj->bounceCount >= obj->bounceLimit) {
                 return 0;
             }
             break;
@@ -939,7 +939,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
             return 0;
         case 0xa00:
         case 0x800:
-            if (obj->poseRepeats == 1) {
+            if (obj->bounceCount == 1) {
                 break;
             }
             /* fallthrough */
@@ -1956,7 +1956,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 
             if (hitEvent != 0) {
                 SetMovementPose(actor, 0xA);
-                if (extra->poseRepeats == 1) {
+                if (extra->bounceCount == 1) {
                     StartSparkleGlow(actor, 0.2f);
                 }
             } else {
@@ -3130,7 +3130,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
         AimSweepFromActor(marker, &actor->rot[2], actor);
         marker->speed = 0.0f;
         record->moveDir = marker->anchor;
-        record->poseRepeats = 0;
+        record->bounceCount = 0;
         record->bounceLimit = record->preset->bounces + (MTRandomSmall() & 1) - 1;
         record->prevPos = actor->pos;
 

@@ -30,9 +30,11 @@ typedef struct RenderSlotExtraData {
         u32 replayPathEnd; /* 0x2C: movement state 5 walks the sweep path up to this point index */
     };
     u8 pad38[0x44 - 0x38];
-    u8 poseRepeats;  /* 0x44: idle poses: loops left of the current idle animation */
-    u8 bounceLimit;  /* 0x45: landing bounces the shot gets (the preset's bounces plus a random bit);
-                      * poseRepeats counts them (TryLandingBounce) */
+    union {
+        u8 poseRepeats; /* 0x44: idle poses: loops left of the current idle animation, counted down */
+        u8 bounceCount; /* 0x44: a shot: landing bounces so far, counted up to bounceLimit (TryLandingBounce) */
+    };
+    u8 bounceLimit;  /* 0x45: landing bounces the shot gets (the preset's bounces plus a random bit) */
     u8 swingStage;   /* 0x46: the swing poses' sub-stage, advanced at fixed animation times */
     u8 sparkFrames;  /* 0x47: frames left of sparks under the actor (SparkUnderShapeMidpoint) */
     u8 pad48[0x60 - 0x48];

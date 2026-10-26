@@ -113,9 +113,11 @@ typedef struct {
  *    a small ring-buffer cursor (0-4) for
  *    OpAppendLevelTransitionRank/OpSelectLevelTransitionCandidates during
  *    pre-level candidate selection - same byte, disjoint lifecycle phases.
- *  - field3: written from a candidate source's +0x10 field by
- *    OpSelectLevelTransitionCandidates; read back into a results-context
- *    byte by ResultsState. Meaning unknown.
+ *  - demoIndex: the demo the results screen picks its g_demoCatPaths
+ *    archive by (ResultsScreenContext.demoIndex copies it). The scorecard
+ *    sets it to the course number when it moves to the results with
+ *    exitReason 1, else 0; event scripts set it through
+ *    OpSelectLevelTransitionCandidates.
  *  - players: the 4-entry per-player candidate/result record array - see
  *    LevelTransitionPlayerRecord above.
  *  - mode0/mode1: a small {icon?,name?} or similar pair, written directly
@@ -156,7 +158,7 @@ typedef struct LevelTransitionParams {
     u8 exitReason;                        /* +0x00 */
     u8 courseIndex;                       /* +0x01 */
     u8 playerCount;                       /* +0x02 */
-    u8 field3;                            /* +0x03 */
+    u8 demoIndex;                         /* +0x03 */
     LevelTransitionPlayerRecord players[4]; /* +0x04 */
     s8 mode0;                             /* +0x94 */
     s8 mode1;                             /* +0x95 */
@@ -184,7 +186,7 @@ typedef struct LevelTransitionScript {
     s32 exitReason;  /* 0x04 */
     s32 courseIndex; /* 0x08 */
     s32 playerCount; /* 0x0C */
-    s32 field3;      /* 0x10 */
+    s32 demoIndex;   /* 0x10 */
     LevelTransitionScriptPlayer players[4]; /* 0x14: really `playerCount` */
 } LevelTransitionScript;
 
