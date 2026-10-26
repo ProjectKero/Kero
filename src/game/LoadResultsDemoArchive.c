@@ -57,10 +57,20 @@ static inline void BuildExtraSecondSkeleton(RenderSlotExtraData *extra, void *da
     link->skeletonData[1] = BuildAnimSkeleton(&extra->link->skeletons[1], data);
 }
 
+/* Builds the second skeleton for the first part's model when it has one, else the second's. */
+static inline void BuildResultsPartSecondSkeleton(Actor **actor, ResultsScreenContext *ctx, RenderSlotExtraData **extra, void *data) {
+    RenderSlotExtraData *partExtra;
+
+    (*actor) = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][0] : ctx->characterParts[2][0];
+    partExtra = (*actor)->extraData;
+    (*extra) = partExtra;
+    BuildExtraSecondSkeleton(partExtra, data);
+}
+
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
- * @note Match: 99.80% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * @note Match: 99.80% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the
@@ -104,7 +114,6 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
             if (g_levelTransitionParams.exitReason == 1) {
                 Actor *actor;
                 RenderSlotExtraData *extra;
-                RenderSlotExtraData *partExtra;
                 void *data = InflateArchiveSection(archive, 1, NULL);
 
                 if (data != NULL) {
@@ -113,10 +122,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                 }
                 data = InflateArchiveSection(archive, 2, NULL);
                 if (data != NULL) {
-                    actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][0] : ctx->characterParts[2][0];
-                    partExtra = actor->extraData;
-                    extra = partExtra;
-                    BuildExtraSecondSkeleton(partExtra, data);
+                    BuildResultsPartSecondSkeleton(&actor, ctx, &extra, data);
                     if (g_characterModelParts[extra->modelKind][1] >= 0) {
                         data = InflateArchiveSection(archive, 7, NULL);
                         if (data != NULL) {
