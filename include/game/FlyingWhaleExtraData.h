@@ -1,17 +1,17 @@
-#ifndef GAME_MOUNTAINTOPEXTRADATA_H
-#define GAME_MOUNTAINTOPEXTRADATA_H
+#ifndef GAME_FLYINGWHALEEXTRADATA_H
+#define GAME_FLYINGWHALEEXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
-/* Actor.extraData of the Mountaintop (code 0x29, ice; InitMountaintop): it
- * waits at `home`, catches the level's player when it comes close, carries
+/* Actor.extraData of the Flying Whale (code 0x29, ice; InitFlyingWhale): it
+ * waits at `home`, picks up a frog that lands on its tour button, carries
  * it round and flings it out. `owner` is the actor that is drawn and moved
  * along the paths. The block is shared by the states, so several fields are
  * read two ways. Only the fields the handlers touch are named. */
-typedef struct MountaintopExtraData {
+typedef struct FlyingWhaleExtraData {
     AnimBlendState anim;
     struct Actor *player;   /* 0x1C: the player it has caught, or NULL */
     f32 timer;              /* 0x20 */
@@ -46,11 +46,11 @@ typedef struct MountaintopExtraData {
     u8 colliderCount;       /* 0x22C */
     u8 pad22D[3];
     struct Actor *colliders[6]; /* 0x230: what the caught player can bump into */
-    u8 tierValues[3];       /* 0x248: set per tier by SetMountaintopTier */
+    u8 tierValues[3];       /* 0x248: set per tier by SetFlyingWhaleTier */
     u8 pad24B;
     f32 soundTimer;         /* 0x24C */
     u8 pad250[4];
     u32 sfx;                /* 0x254: the looping sound while it holds the player */
-} MountaintopExtraData;
+} FlyingWhaleExtraData;
 
 #endif

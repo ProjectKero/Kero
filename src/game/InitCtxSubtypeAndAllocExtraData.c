@@ -35,7 +35,7 @@
 #include "game/LaunchPadExtraData.h"
 #include "game/LilyPadExtraData.h"
 #include "game/MeteorCraterExtraData.h"
-#include "game/MountaintopExtraData.h"
+#include "game/FlyingWhaleExtraData.h"
 #include "game/MysterySpaceExtraData.h"
 #include "game/SalamanderExtraData.h"
 #include "game/SlimyExtraData.h"
@@ -164,8 +164,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_FROZO:
         size = sizeof(FrozoExtraData);
         break;
-    case ACTOR_CODE_MOUNTAINTOP:
-        size = sizeof(MountaintopExtraData);
+    case ACTOR_CODE_FLYING_WHALE:
+        size = sizeof(FlyingWhaleExtraData);
         break;
     case ACTOR_CODE_TARGET:
         size = sizeof(TargetExtraData);

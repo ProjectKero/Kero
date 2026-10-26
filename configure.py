@@ -780,7 +780,7 @@ config.libs = [
             Object(NonMatching, "game/GlowRings.c"),
             Object(Matching, "game/Target.c"),
             Object(NonMatching, "game/Gashapon.c"),
-            Object(NonMatching, "game/Mountaintop.c"),
+            Object(NonMatching, "game/FlyingWhale.c"),
             Object(NonMatching, "game/Scorecard.c"),
             Object(Matching, "game/Ufo.c"),
             Object(NonMatching, "game/PickedActors.c"),

@@ -62,7 +62,7 @@ FloatUvRect's unused word/float views, and PlayerState's
 
 - `Actor.rotMtx` beside `rot[3]` stays: Mtx33 APIs take the matrix view,
   and the alternative is a cast at every call.
-- MountaintopExtraData's `tierValue`/`countBSegments` and
+- FlyingWhaleExtraData's `tierValue`/`countBSegments` and
   `caughtPos`/`origin`: check whether the two names belong to different
   actors (the owner and its path) before collapsing.
 - Casts back to a variable's own type, e.g. `((Actor *) hitNode)` in

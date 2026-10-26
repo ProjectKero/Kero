@@ -1,14 +1,14 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
-#include "game/InitMountaintop.h"
+#include "game/InitFlyingWhale.h"
 #include "game/Actor.h"
-#include "game/MountaintopExtraData.h"
+#include "game/FlyingWhaleExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "dolphin/mtx.h"
 #include <dolphin/mtx.h>
 #include "game/RingBufferEntryHelpers.h"
-#include "game/Mountaintop.h"
+#include "game/FlyingWhale.h"
 #include <stddef.h>
 #include "game/KeroVM.h"
 #include "game/ActorInitValueSecondHopTargets.h"
@@ -41,20 +41,20 @@
  * @note Size: 0xA4
  * @note Match: 100%
  *
- * Allocates a Mountaintop's extra data (code 0x29) for `owner` (the actor it
+ * Allocates a Flying Whale's extra data (code 0x29) for `owner` (the actor it
  * draws and moves, which is flagged 0x8000000), sets it at `pos` and at its
- * first state (6, TickMountaintop puts it at rest), 2 points of pathB and no
+ * first state (6, TickFlyingWhale puts it at rest), 2 points of pathB and no
  * colliders. Returns the new actor.
  *
  * The `home` copy is an 8-byte block move of the first two words and then the
  * third: retail loads both source words before storing either.
  */
-Actor *InitMountaintop(Actor *owner, const Vec *pos) {
+Actor *InitFlyingWhale(Actor *owner, const Vec *pos) {
     Actor *newActor = AllocActor(ACTOR_TYPE_SHAPE, owner, -1);
-    MountaintopExtraData *extra;
+    FlyingWhaleExtraData *extra;
 
     owner->flags |= ACTOR_FLAG_ROTATED;
-    InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_MOUNTAINTOP);
+    InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_FLYING_WHALE);
 
     extra = newActor->extraData;
     {
@@ -80,7 +80,7 @@ Actor *InitMountaintop(Actor *owner, const Vec *pos) {
  * Appends point `point` to the gadget's pathA, with time `time`.
  */
 void AppendTimedPoint(Actor *actor, Vec *point, f32 time) {
-    MountaintopExtraData *sub = actor->extraData;
+    FlyingWhaleExtraData *sub = actor->extraData;
 
     sub->pathA[sub->countA].x = point->x;
     sub->pathA[sub->countA].y = point->y;
@@ -100,7 +100,7 @@ void AppendTimedPoint(Actor *actor, Vec *point, f32 time) {
  * index).
  */
 void AppendSecondTimedPoint(Actor *actor, Vec *point, f32 time) {
-    MountaintopExtraData *sub = actor->extraData;
+    FlyingWhaleExtraData *sub = actor->extraData;
 
     sub->pathB[sub->countB].x = point->x;
     sub->pathB[sub->countB].y = point->y;
@@ -116,17 +116,17 @@ void AppendSecondTimedPoint(Actor *actor, Vec *point, f32 time) {
  * @note Match: 100%
  *
  * Stores `radius`
- * into the shared g_mountaintopTierRadii float table at index `tier`, and stores
+ * into the shared g_flyingWhaleTierRadii float table at index `tier`, and stores
  * `value + 1` (truncated to a byte) into the extra data's tierValues[tier]. Part of a large "forward 4 values to a 4-arg target"
  * opcode cluster (see this file's sole real caller, game/
  * KeroNatives_8002E934.c) whose targets are mostly not
  * independently landed/verified.
  *
- * The extra data is the code 0x29 gadget's (MountaintopExtraData).
+ * The extra data is the code 0x29 gadget's (FlyingWhaleExtraData).
  */
-void SetMountaintopTier(Actor *actor, s32 tier, f32 radius, s32 value) {
-    MountaintopExtraData *obj = actor->extraData;
-    g_mountaintopTierRadii[tier] = radius;
+void SetFlyingWhaleTier(Actor *actor, s32 tier, f32 radius, s32 value) {
+    FlyingWhaleExtraData *obj = actor->extraData;
+    g_flyingWhaleTierRadii[tier] = radius;
     obj->tierValues[tier] = (value + 1);
 }
 
@@ -138,13 +138,13 @@ void SetMountaintopTier(Actor *actor, s32 tier, f32 radius, s32 value) {
  * Appends `collider` to the actor's `colliders` (indexed by the byte counter
  * `colliderCount`), then advances the counter.
  *
- * The extra data is the code 0x29 gadget's (MountaintopExtraData); its
+ * The extra data is the code 0x29 gadget's (FlyingWhaleExtraData); its
  * counter is only a byte, so the index wraps at 256 although `colliders`
  * holds 6.
  */
-void AddMountaintopCollider(Actor *actor, Actor *collider) {
+void AddFlyingWhaleCollider(Actor *actor, Actor *collider) {
     s32 index;
-    MountaintopExtraData *sub = actor->extraData;
+    FlyingWhaleExtraData *sub = actor->extraData;
 
     index = sub->colliderCount;
     sub->colliderCount = index + 1;
@@ -153,7 +153,7 @@ void AddMountaintopCollider(Actor *actor, Actor *collider) {
 
 // FIXME: I think we have misidentified this actor. The behaviors seem off. We need to re-investigate this. 
 
-f32 g_mountaintopTierRadii[4];
+f32 g_flyingWhaleTierRadii[4];
 
 /* The gadget's three attach points {0, 1, 2}: where the carried player is
  * held, the up reference and the far end. */
@@ -167,7 +167,7 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
  * A state handler (returns 1 when the state is over) of a gadget that waits
  * for the level player. When the player is standing (pose 6), not in state
  * 0x80, no round is ending (level flags 0x820) and within
- * g_mountaintopTierRadii[0] of the gadget on the ground, it is caught: held by
+ * g_flyingWhaleTierRadii[0] of the gadget on the ground, it is caught: held by
  * GrabFrog, its position noted, the owner actor turned to face
  * `lookAt` and put just past the player (by -6.927f along the way it faces,
  * raised by 7.327f), the tier worked out (the last of the three radii the player is
@@ -176,7 +176,7 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
  * sound timer counts to 10.0f seconds and plays a sound on a coin
  * flip. Returns 0 until a catch.
  */
-s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *ctx) {
+s32 UpdateFlyingWhaleWaiting(Scene *scene, void *unused, FlyingWhaleExtraData *ctx) {
     Actor *player = g_levelData->player;
     Vec dir;
     f32 timer;
@@ -185,7 +185,7 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
         RenderSlotExtraData *playerExtra = player->extraData;
 
         if (!(playerExtra->flags & 0x80) && playerExtra->pose == 6) {
-            if (DistSqXZ(&ctx->home, &player->pos) <= g_mountaintopTierRadii[0] * g_mountaintopTierRadii[0]) {
+            if (DistSqXZ(&ctx->home, &player->pos) <= g_flyingWhaleTierRadii[0] * g_flyingWhaleTierRadii[0]) {
                 Actor *visual;
                 s32 i;
 
@@ -206,7 +206,7 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
                 ctx->owner->pos.y += 7.327f;
                 ctx->tier = 0;
                 for (i = 0; i < 3; i++) {
-                    if (!(DistSqXZ(&ctx->home, &player->pos) < g_mountaintopTierRadii[i] * g_mountaintopTierRadii[i])) {
+                    if (!(DistSqXZ(&ctx->home, &player->pos) < g_flyingWhaleTierRadii[i] * g_flyingWhaleTierRadii[i])) {
                         break;
                     }
                     ctx->tier = i;
@@ -250,7 +250,7 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
  * along its velocity (+0x94/+0x98/+0x9C, turned to its direction) while
  * the speed (+0xA4) is above 1e-07f. Returns 1 while still going.
  */
-s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra, f32 dt) {
+s32 MoveFlyingWhaleOwner(Scene *scene, Actor *actor, FlyingWhaleExtraData *extra, f32 dt) {
     s32 segment;
     RenderSlotExtraData *ownerData = extra->owner->extraData;
     AlignedMtx44 basis;
@@ -296,10 +296,10 @@ s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra
     return 1;
 }
 
-/* Puts every collider of the Mountaintop back to rest. */
-static inline void ResetMountaintopColliders(Actor *actor) {
+/* Puts every collider of the Flying Whale back to rest. */
+static inline void ResetFlyingWhaleColliders(Actor *actor) {
     s32 i;
-    MountaintopExtraData *self = actor->extraData;
+    FlyingWhaleExtraData *self = actor->extraData;
 
     for (i = 0; i < self->colliderCount; i++) {
         ResetBonusBubble(self->colliders[i]);
@@ -314,13 +314,13 @@ static inline f32 DistanceBetween(Vec *a, Vec *b) {
     return ComputeDistance3D(&delta.x);
 }
 
-/* The player the mountaintop is carrying. */
-static inline Actor *GetCarriedPlayer(MountaintopExtraData *extra) {
+/* The player the whale is carrying. */
+static inline Actor *GetCarriedPlayer(FlyingWhaleExtraData *extra) {
     return extra->player;
 }
 
 /* Starts on entry `index` with both clocks at zero. */
-static inline void StartMountaintopIndex(MountaintopExtraData *extra, s32 index) {
+static inline void StartFlyingWhaleIndex(FlyingWhaleExtraData *extra, s32 index) {
     extra->index = index;
     extra->timer = 0.0f;
     extra->time = 0.0f;
@@ -331,9 +331,9 @@ static inline void StartMountaintopIndex(MountaintopExtraData *extra, s32 index)
  * @note Size: 0x5CC
  * @note Match: 99.92% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
- * Per-frame update of the Mountaintop (code 0x29, InitMountaintop), which waits for the
+ * Per-frame update of the Flying Whale (code 0x29, InitFlyingWhale), which waits for the
  * level's player, catches it and flings it out. 0: waiting for the player
- * (UpdateMountaintopWaiting). 1: the creature's animation reaches a point
+ * (UpdateFlyingWhaleWaiting). 1: the creature's animation reaches a point
  * (animTime 0xA64) where a sound starts, and when it has finished its event 2
  * runs, the player's position is noted and state 2 begins. 2: counts the
  * rounds; with one left for `tierValue` rounds the creature goes to state 3,
@@ -343,7 +343,7 @@ static inline void StartMountaintopIndex(MountaintopExtraData *extra, s32 index)
  * plus the distance carried), ending the sound; state 4. 6: puts the creature
  * back at rest (state 0) and un-holds its colliders. Every state, the
  * player's bumps into the colliders are tested, the owner is moved along its
- * path (MoveMountaintopOwner, which ends at state 6) and, holding the player, the
+ * path (MoveFlyingWhaleOwner, which ends at state 6) and, holding the player, the
  * player is carried between the owner's attach points.
  *
  * State 6's collider reset is an inline helper, which is why retail reads
@@ -355,15 +355,15 @@ static inline void StartMountaintopIndex(MountaintopExtraData *extra, s32 index)
  * are). Case 1 as an inline helper, or the extra data re-read each time,
  * change the code; declaration orders and per-case locals did not fix it.
  */
-void TickMountaintop(Scene *scene, Actor *actor) {
-    MountaintopExtraData *extra = actor->extraData;
+void TickFlyingWhale(Scene *scene, Actor *actor) {
+    FlyingWhaleExtraData *extra = actor->extraData;
     RenderSlotExtraData *ownerExtra;
     Actor *player;
     s32 i;
 
     switch (extra->state) {
     case 0:
-        UpdateMountaintopWaiting(scene, actor, extra);
+        UpdateFlyingWhaleWaiting(scene, actor, extra);
         break;
     case 1:
         ownerExtra = extra->owner->extraData;
@@ -374,7 +374,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
             StartActorEvent(extra->owner, 2);
             extra->pathB[1] = extra->owner->pos;
-            StartMountaintopIndex(extra, 1);
+            StartFlyingWhaleIndex(extra, 1);
             extra->flags |= 4;
             ownerExtra->pendingAnim = 2;
             ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
@@ -432,10 +432,10 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         }
         break;
     case 6: {
-        StartMountaintopIndex(extra, 0);
+        StartFlyingWhaleIndex(extra, 0);
         extra->state = 0;
         extra->flags = 2;
-        ResetMountaintopColliders(actor);
+        ResetFlyingWhaleColliders(actor);
         SwitchAnimChannel(extra->owner, 0);
         ((RenderSlotExtraData *) extra->owner->extraData)->flags &= ~RENDER_SLOT_ANIM_HOLD;
         break;
@@ -454,7 +454,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         }
     }
     AdvanceAnimTimerAndEvaluate(extra->owner, scene->frameDt);
-    if (MoveMountaintopOwner(scene, actor, extra, scene->frameDt) == 0) {
+    if (MoveFlyingWhaleOwner(scene, actor, extra, scene->frameDt) == 0) {
         StartActorEvent(extra->owner, 4);
         extra->state &= ~4;
         extra->state = 6;

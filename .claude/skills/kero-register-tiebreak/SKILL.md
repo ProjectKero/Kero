@@ -121,7 +121,7 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
 - **Look for the same code elsewhere before inventing a spelling.** An odd
   hand-written idiom that several files share is usually one retail
   inline: `dx -= b->x; ... dx *= dx; dx += dz * dz;` is DistSqXZ
-  (`include/game/DistSqXZ.h`; UpdateMountaintopWaiting 20 -> 0), and the
+  (`include/game/DistSqXZ.h`; UpdateFlyingWhaleWaiting 20 -> 0), and the
   separate-UV loops' `uvSetCount * 4` is a named `stride` local
   (DrawShapePrimitive 17 -> 3, DrawShapePrimitiveListed 13 -> 3).
 - **A block that re-reads a pointer into its own local is often an
@@ -707,7 +707,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   CullOctreeMeshFaces), and UpdateDelayedEmitter's copy appears as soon as
   its loop becomes a call to UpdateEmitterParticles. Look for an existing
   function with the same loop and call it. Open cases: UpdateVsArenaState,
-  DrawResultsPromptPopup, TickDinoBird, AwardRandomBonus, TickMountaintop.
+  DrawResultsPromptPopup, TickDinoBird, AwardRandomBonus, TickFlyingWhale.
 - **Statement-pair order** (e.g. flag OR vs index store): swapping two
   independent adjacent statements flips which value gets r0 vs r3.
 - **Compound assignment is two levers at once.** `x += k` on a local
@@ -751,7 +751,7 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   `static inline Actor *GetCatapult(PlayerState *rec) { return rec->catapult; }`
   instead of `x = rec->catapult;`: the call boundary colors registers
   differently even fully inlined. Retail clearly had such accessors - the
-  permuter keeps finding them (TickMountaintop 47 -> 14, HandleBottleCapGalleryInput
+  permuter keeps finding them (TickFlyingWhale 47 -> 14, HandleBottleCapGalleryInput
   58 -> 30, TickTinyTeeHolding 27 -> 17, ...). `python tools/accessor_search.py`
   tries one at every `x = p->field;`. Give a hit a real name, then try it at the
   file's other reads of that field and keep the sites that compile the same.

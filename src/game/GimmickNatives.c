@@ -81,7 +81,7 @@
 #include "game/SpinSwitch.h"
 #include "game/InitSpiderweb.h"
 #include "game/RingBufferEntryHelpers.h"
-#include "game/InitMountaintop.h"
+#include "game/InitFlyingWhale.h"
 #include "game/TrigPoly.h"
 #include "game/MathConstants.h"
 #include "game/Slimy.h"
@@ -465,14 +465,14 @@ void OpAddDinoBirdBonusBubble(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x5C
  * @note Match: 100%
  *
- * Returns InitMountaintop for the actor in slot stack[-2] with the position
+ * Returns InitFlyingWhale for the actor in slot stack[-2] with the position
  * of the actor in slot stack[-1].
  */
-void OpInitMountaintop(KeroFiber *record, void *stack) {
+void OpInitFlyingWhale(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *source = ActorInSlot(argStack[-2]);
 
-    record->result = (s32) InitMountaintop(source, &ActorInSlot(argStack[-1])->pos);
+    record->result = (s32) InitFlyingWhale(source, &ActorInSlot(argStack[-1])->pos);
 }
 
 /**
@@ -520,12 +520,12 @@ void OpAppendSecondTimedPoint(KeroFiber *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Calls SetMountaintopTier with stack[-4], stack[-3], the float stack[-2]
+ * Calls SetFlyingWhaleTier with stack[-4], stack[-3], the float stack[-2]
  * and stack[-1].
  */
-void OpSetMountaintopTier(KeroFiber *dest, void *stackRaw) {
+void OpSetFlyingWhaleTier(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetMountaintopTier((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
+    SetFlyingWhaleTier((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], stack[-1]);
 }
 
 /**
@@ -533,11 +533,11 @@ void OpSetMountaintopTier(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Calls AddMountaintopCollider(stack[-2], stack[-1]).
+ * Calls AddFlyingWhaleCollider(stack[-2], stack[-1]).
  */
-void OpAddMountaintopCollider(KeroFiber *dest, void *stackRaw) {
+void OpAddFlyingWhaleCollider(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AddMountaintopCollider((Actor *) stack[-2], (Actor *) stack[-1]);
+    AddFlyingWhaleCollider((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**

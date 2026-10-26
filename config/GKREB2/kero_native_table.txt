@@ -318,7 +318,7 @@
 303 OpSpawnCharacterActor
 304 OpAppendLevelTransitionRank
 305 OpInitWaterSplash
-306 OpInitMountaintop
+306 OpInitFlyingWhale
 307 OpAppendTimedPoint
 308 OpAppendSecondTimedPoint
 309 OpSetFrogTeleporterOrbitRadius
@@ -332,7 +332,7 @@
 317 OpSpawnActorExtended1
 318 RotateAndNormalizeBaseVectorsAndSetFlag1
 319 OpNop
-320 OpSetMountaintopTier
+320 OpSetFlyingWhaleTier
 321 RequestGashaponTransition
 322 OpInitTarget
 323 OpAddTargetRingRadius

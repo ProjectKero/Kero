@@ -139,7 +139,7 @@ static inline void SetFrozoAnim(RenderSlotExtraData *ownerExtra, s32 anim, Frozo
  *
  * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs
- * the 1-2-3 timing countdown around it. Per-frame state machine for the actor kind game/InitMountaintop.c's own
+ * the 1-2-3 timing countdown around it. Per-frame state machine for the actor kind game/InitFlyingWhale.c's own
  * sibling family spawns into (same `extra->0x74`/state-at-`+0x24`/
  * "owner at +0x50" shape). `scene`'s own `+0x4` is the per-frame delta time
  * (same `scene` idiom as game/TickMammothEvent.c's own doc comment); `actor` is

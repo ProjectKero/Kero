@@ -317,7 +317,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnCharacterActor, /* 0x22F */
     OpAppendLevelTransitionRank, /* 0x230 */
     OpInitWaterSplash, /* 0x231 */
-    OpInitMountaintop, /* 0x232 */
+    OpInitFlyingWhale, /* 0x232 */
     OpAppendTimedPoint, /* 0x233 */
     OpAppendSecondTimedPoint, /* 0x234 */
     OpSetFrogTeleporterOrbitRadius, /* 0x235 */
@@ -331,7 +331,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnActorExtended1, /* 0x23D */
     RotateAndNormalizeBaseVectorsAndSetFlag1, /* 0x23E */
     OpNop, /* 0x23F */
-    OpSetMountaintopTier, /* 0x240 */
+    OpSetFlyingWhaleTier, /* 0x240 */
     RequestGashaponTransition, /* 0x241 */
     OpInitTarget, /* 0x242 */
     OpAddTargetRingRadius, /* 0x243 */
@@ -387,7 +387,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpIsInLocalRadius, /* 0x275 */
     OpIsInLocalBox, /* 0x276 */
     OpSetSquareTargetBubble, /* 0x277 */
-    OpAddMountaintopCollider, /* 0x278 */
+    OpAddFlyingWhaleCollider, /* 0x278 */
     OpAddDinoBirdBonusBubble, /* 0x279 */
     OpSetSlimyLaunchParams, /* 0x27A */
     OpStartCameraTransition, /* 0x27B */

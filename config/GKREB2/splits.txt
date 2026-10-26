@@ -479,7 +479,7 @@ game/Gashapon.c:
 	.sbss       start:0x8029C0E0 end:0x8029C0E8
 	.sdata2     start:0x8029E020 end:0x8029E0E0
 
-game/Mountaintop.c:
+game/FlyingWhale.c:
 	.text       start:0x80073530 end:0x800742EC
 	.bss        start:0x80263DB8 end:0x80263DC8
 	.sdata      start:0x8029BD48 end:0x8029BD50

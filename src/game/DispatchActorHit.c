@@ -27,7 +27,7 @@
 #include "game/Clod.h"
 #include "game/BubbleTower.h"
 #include "game/TickFrozo.h"
-#include "game/Mountaintop.h"
+#include "game/FlyingWhale.h"
 #include "game/Target.h"
 #include "game/Ufo.h"
 #include "game/BlackHole.h"
@@ -134,8 +134,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_FROZO:
         TickFrozo(scene, actor);
         break;
-    case ACTOR_CODE_MOUNTAINTOP:
-        TickMountaintop(scene, actor);
+    case ACTOR_CODE_FLYING_WHALE:
+        TickFlyingWhale(scene, actor);
         break;
     case ACTOR_CODE_TARGET:
         TickTarget(scene, actor);

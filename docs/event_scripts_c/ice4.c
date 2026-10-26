@@ -1734,11 +1734,11 @@ event_25(arg0, arg1) {
     } else {
         RotateAndNormalizeBaseVectorsAndSetFlag1(GetActor(101), 1, 180.0f);
     }
-    local_4 = InitMountaintop(102, 103);
+    local_4 = InitFlyingWhale(102, 103);
     ProjectActorDecal(GetActor(103), 1.5f);
-    SetMountaintopTier(local_4, 0, 1.5f, 1);
-    SetMountaintopTier(local_4, 1, 1.0f, 4);
-    SetMountaintopTier(local_4, 2, 0.5f, 7);
+    SetFlyingWhaleTier(local_4, 0, 1.5f, 1);
+    SetFlyingWhaleTier(local_4, 1, 1.0f, 4);
+    SetFlyingWhaleTier(local_4, 2, 0.5f, 7);
     AppendSecondTimedPoint(local_4, 11.0f, 10.0f, 60.0f, 1.5f);
     AppendSecondTimedPoint(local_4, 20.0f, 11.0f, 58.0f, 2.26f);
     AppendSecondTimedPoint(local_4, 40.0f, 13.0f, 65.0f, 2.0f);
@@ -1754,11 +1754,11 @@ event_25(arg0, arg1) {
     AppendTimedPoint(local_4, 13.0f, 15.3f, 43.0f, 2.0f);
     AppendTimedPoint(local_4, 11.5f, 14.4f, 40.0f, 2.0f);
     AppendTimedPoint(local_4, 7.5f, 15.0f, 40.0f, 2.0f);
-    local_5 = InitMountaintop(173, 172);
+    local_5 = InitFlyingWhale(173, 172);
     ProjectActorDecal(GetActor(172), 1.5f);
-    SetMountaintopTier(local_5, 0, 1.5f, 1);
-    SetMountaintopTier(local_5, 1, 1.0f, 3);
-    SetMountaintopTier(local_5, 2, 0.5f, 5);
+    SetFlyingWhaleTier(local_5, 0, 1.5f, 1);
+    SetFlyingWhaleTier(local_5, 1, 1.0f, 3);
+    SetFlyingWhaleTier(local_5, 2, 0.5f, 5);
     AppendSecondTimedPoint(local_5, 56.0f, 10.0f, 47.0f, 2.0f);
     AppendSecondTimedPoint(local_5, 35.8f, 12.0f, 50.5f, 2.5f);
     AppendSecondTimedPoint(local_5, 16.0f, 14.0f, 55.0f, 2.0f);

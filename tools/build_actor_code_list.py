@@ -92,7 +92,7 @@ NOTES = {
     0x1F: 'a bonus bubble: a soap bubble worth points (or a combo multiplier) that pops when the frog hits it; 100-200 per course',
     0x25: 'a Bubble Tower\'s bonus bubble (InitBubbleTower): pops only when the frog hits it from above',
     0x28: 'the hanging UFO (つりさげUFO): grabs, swings and launches the frog; blows up when a frog lands on it (space3)',
-    0x29: 'Mountaintop (ice): catches the frog, carries it round by tier and flings it',
+    0x29: 'a Flying Whale (Planet Frosticle; ice3 two, ice4 one): a frog that lands on its tour button is picked up and flown to a drop-off (the wiki: the mountain course carries it to the peak, the Frozo course to a higher level); +5 points per second of flight. The actor is a blue flying whale high above the course',
     0x2A: 'the bullseye Target (Hypnotron, Planet Frosticle; 30/50/70/100)',
     0x2C: 'the UFO\'s saucer; hits go to the dome',
     0x2D: 'Meteor Crater (Hypnotron): the eye pad under a meteor, holds the frog for the Super-Whack',
