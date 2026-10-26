@@ -185,7 +185,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnQuadParticleTask, /* 0x1AB */
     OpSpawnAnimatedQuadParticleTask, /* 0x1AC */
     OpSetTaskDrawFlags, /* 0x1AD */
-    OpAddToLevelTally, /* 0x1AE */
+    OpAddToScore, /* 0x1AE */
     OpSetTaskCone, /* 0x1AF */
     OpSetUfoFrontEffect, /* 0x1B0 */
     OpSetCameraMode, /* 0x1B1 */

@@ -135,7 +135,7 @@ sub_01ECD(arg0, arg1) {
     local_2 = UpdateLevelTallySoundAndCounter(1, arg1);
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, arg0);
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
-    AddToLevelTally(local_2);
+    AddToScore(local_2);
     return;
 }
 
@@ -146,7 +146,7 @@ sub_01F62(arg0, arg1) {
     local_3 = SpawnNumberPopup(0, 2, 0, local_2, local_4);
     SetNumberPopupMode(local_3, 1, 3.0f, 0);
     SetActorPos(local_3, 0, 0.5f, 0);
-    AddToLevelTally(local_2);
+    AddToScore(local_2);
     return;
 }
 
@@ -157,7 +157,7 @@ sub_02416(arg0, arg1) {
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
-    AddToLevelTally(local_3);
+    AddToScore(local_3);
     return;
 }
 
@@ -168,7 +168,7 @@ sub_024C8(arg0, arg1) {
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 2.0f, 0);
     SetActorPos(local_4, 0, 0.5f, 0);
-    AddToLevelTally(local_3);
+    AddToScore(local_3);
     return;
 }
 
@@ -179,7 +179,7 @@ sub_0262C(arg0, arg1) {
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
-    AddToLevelTally(local_3);
+    AddToScore(local_3);
     return;
 }
 
@@ -190,7 +190,7 @@ sub_02737(arg0, arg1) {
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
-    AddToLevelTally(local_3);
+    AddToScore(local_3);
     return;
 }
 
@@ -201,7 +201,7 @@ sub_02790(arg0, arg1) {
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
-    AddToLevelTally(local_3);
+    AddToScore(local_3);
     return;
 }
 
@@ -212,7 +212,7 @@ sub_02B12(arg0, arg1) {
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 0.5f, 0);
-    AddToLevelTally(local_3);
+    AddToScore(local_3);
     return;
 }
 
@@ -223,7 +223,7 @@ sub_02BDD(arg0, arg1) {
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
-    AddToLevelTally(local_3);
+    AddToScore(local_3);
     return;
 }
 
@@ -840,7 +840,7 @@ event_0(arg0, arg1) {
     local_4 = ActivePlayerStrokeIndex();
     if (local_4 < 9) {
         local_3 = FinishBonus();
-        AddToLevelTally(local_3);
+        AddToScore(local_3);
     } else {
         local_3 = 0;
     }
@@ -941,7 +941,7 @@ event_3(arg0, arg1) {
 }
 
 event_4(arg0, arg1) {
-    AddToLevelTally(arg1);
+    AddToScore(arg1);
     end;
 }
 

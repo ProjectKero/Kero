@@ -186,7 +186,7 @@
 171 OpSpawnQuadParticleTask
 172 OpSpawnAnimatedQuadParticleTask
 173 OpSetTaskDrawFlags
-174 OpAddToLevelTally
+174 OpAddToScore
 175 OpSetTaskCone
 176 OpSetUfoFrontEffect
 177 OpSetCameraMode

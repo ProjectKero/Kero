@@ -2893,7 +2893,7 @@ void OpRecordPlayerTurn(KeroFiber *record, void *stack) {
  * 0xF (Power-Star). Retail keeps g_levelData + activePlayer * 0xA0 across the
  * clamp, hence the score is reached as playerStates[0] of LevelDataPlus.
  */
-void OpAddToLevelTally(KeroFiber *dest, void *stackRaw) {
+void OpAddToScore(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     s32 val = stack[-1];
 
