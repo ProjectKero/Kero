@@ -57,46 +57,10 @@ static inline void BuildExtraSecondSkeleton(RenderSlotExtraData *extra, void *da
     link->skeletonData[1] = BuildAnimSkeleton(&extra->link->skeletons[1], data);
 }
 
-/* Artificial: an identity; retail treats the insert's result as an inline's
- * return value. */
-static inline ParsedBlobHeader *PassHeader(ParsedBlobHeader *header) {
-    return header;
-}
-
-/* Spawns a render slot of the model in sections `index` (its bounds) and
- * `index + 1` (its skeleton record), keyed `key`, stored at `*out`. */
-static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor **out, s32 *sizePtr) {
-    void *data = InflateArchiveSection(archive, index, sizePtr);
-
-    if (data != NULL) {
-        Actor *actor = AllocActorSlot(g_scene->actorPool);
-
-        if (actor != NULL) {
-            ParsedBlobHeader *link = PassHeader(InsertRenderSlotKeyRecordFast(g_scene->renderSlotLookupTable, key, data, *sizePtr, &actor->extentMin, &actor->extentMax));
-            Scene *scene = g_scene;
-
-            Z_Free(data);
-            data = InflateArchiveSection(archive, index + 1, sizePtr);
-            if (data != NULL) {
-                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(scene->renderSlotLookupTable, key, data, *sizePtr, link->skeletonData);
-
-                *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
-                Z_Free(data);
-            }
-            InitActorFromTemplate(actor, link);
-            actor->flags |= 0x20000000 | 0x40;
-            actor->subtype = 6;
-        } else {
-            Z_Free(data);
-        }
-        *out = actor;
-    }
-}
-
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
- * @note Match: 98.68% (fuzzy) 78 (objcmp) 78 (rawdiff)
+ * @note Match: 99.80% (fuzzy) 15 (objcmp) 15 (rawdiff)
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the
@@ -112,11 +76,15 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
  * (BuildExtraSecondSkeleton): retail loads the extra data of
  * characterParts[1][0] once, for the test and for the build.
  *
- * NonMatching: register numbering, and in LoadPropModel retail fetches the
- * scene before the first insert yet still copies the insert's result
- * through r0. Fetching it before (the natural form) loses that copy (217);
- * fetching it after keeps the copy (103). Also the "rb"/"item"/"box"
- * literals until a unit owns that .sdata2 range.
+ * The two prop models are loaded by the same code written out twice: retail
+ * keeps each insert's result in a scratch register apart from `link`, which
+ * it only does when `link` is the function's own local (as an inline
+ * helper's local, the allocator merges the two).
+ *
+ * NonMatching: register numbering, and in the exit reason 1 block retail
+ * keeps actor->extraData in its own register across BuildAnimSkeleton
+ * besides `extra`. Also the "rb"/"item"/"box" literals until a unit owns
+ * that .sdata2 range.
  */
 s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
     StreamBuffer *slot = OpenDvdAudioStream(&g_demoCatPaths[ctx->unk03], "rb");
@@ -160,9 +128,61 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                         }
                     }
                 }
-                LoadPropModel(archive, 3, "item", &ctx->characterParts[5][0], &size);
+                {
+                    void *data = InflateArchiveSection(archive, 3, &size);
+
+                    if (data != NULL) {
+                        Actor *actor = AllocActorSlot(g_scene->actorPool);
+
+                        if (actor != NULL) {
+                            Scene *scene = g_scene;
+                            ParsedBlobHeader *link = InsertRenderSlotKeyRecordFast(scene->renderSlotLookupTable, "item", data, size, &actor->extentMin, &actor->extentMax);
+
+                            Z_Free(data);
+                            data = InflateArchiveSection(archive, 4, &size);
+                            if (data != NULL) {
+                                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(scene->renderSlotLookupTable, "item", data, size, link->skeletonData);
+
+                                *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
+                                Z_Free(data);
+                            }
+                            InitActorFromTemplate(actor, link);
+                            actor->flags |= 0x20000000 | 0x40;
+                            actor->subtype = 6;
+                        } else {
+                            Z_Free(data);
+                        }
+                        ctx->characterParts[5][0] = actor;
+                    }
+                }
             }
-            LoadPropModel(archive, 5, "box", &ctx->characterParts[6][0], &size);
+            {
+                void *data = InflateArchiveSection(archive, 5, &size);
+
+                if (data != NULL) {
+                    Actor *actor = AllocActorSlot(g_scene->actorPool);
+
+                    if (actor != NULL) {
+                        Scene *scene = g_scene;
+                        ParsedBlobHeader *link = InsertRenderSlotKeyRecordFast(scene->renderSlotLookupTable, "box", data, size, &actor->extentMin, &actor->extentMax);
+
+                        Z_Free(data);
+                        data = InflateArchiveSection(archive, 6, &size);
+                        if (data != NULL) {
+                            AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(scene->renderSlotLookupTable, "box", data, size, link->skeletonData);
+
+                            *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
+                            Z_Free(data);
+                        }
+                        InitActorFromTemplate(actor, link);
+                        actor->flags |= 0x20000000 | 0x40;
+                        actor->subtype = 6;
+                    } else {
+                        Z_Free(data);
+                    }
+                    ctx->characterParts[6][0] = actor;
+                }
+            }
             Z_Free(archive);
         }
     }
