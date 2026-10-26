@@ -9,6 +9,13 @@ green1 SHAPE 9 = Water
 green1 SHAPE 74 = Water
 green1 SHAPE 75 = Water
 green1 SHAPE 121 = Frog Teleporter
+green1 SHAPE 77 = Palm tree
+green1 SHAPE 79 = Plant or bush ?
+green1 RENDER_SLOT 0 slot=100 = Mammoth
+green2 SHAPE 37 = Water
+green2 SHAPE 80 = Plant or bush ?
+green3 SHAPE 108 = Waterfall
+green3 RENDER_SLOT 0 slot=101 = Snake
 ice4 SHAPE 111 = Frog Teleporter
 green1 RENDER_SLOT 0 slot=336 = Snake
 ice4 RENDER_SLOT 0 slot=101 = Frozo
