@@ -35,7 +35,7 @@ static inline void AppendBlobTextureBindings(s32 *count, ResourceBlob *blob, Par
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 97.37% (fuzzy) 70 (objcmp) 70 (rawdiff) equivalent
+ * @note Match: 97.54% (fuzzy) 70 (objcmp) 70 (rawdiff) equivalent
  *
  * Loads a model resource: allocates a ParsedBlobHeader with a copy of
  * `data` (a ResourceBlob) right after it, registers the resource's
