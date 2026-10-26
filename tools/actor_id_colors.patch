@@ -25,7 +25,7 @@ index eda451922..087b5e50d 100644
      m[0][1] = -node->rot[0].y;
      m[0][2] = -node->rot[0].z;
 diff --git a/src/game/RenderPipeline.c b/src/game/RenderPipeline.c
-index 38e60f464..6c48d505d 100644
+index 38e60f464..65de5b94e 100644
 --- a/src/game/RenderPipeline.c
 +++ b/src/game/RenderPipeline.c
 @@ -5,7 +5,67 @@
@@ -52,9 +52,9 @@ index 38e60f464..6c48d505d 100644
 +static void ForceStateResend(void) {
 +    RenderState *rs = &g_renderState;
 +
-+    rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE | RENDER_DIRTY_BLEND_MODE | RENDER_DIRTY_FOG;
++    rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE | RENDER_DIRTY_BLEND_MODE | RENDER_DIRTY_FOG | RENDER_DIRTY_TEV_KCOLOR0 | RENDER_DIRTY_TEX_COORD_GEN;
 +    rs->tevStageDirtyMask |= 1;
-+    rs->tevStages[0].dirty |= 0x1F; /* colour/alpha op and input, order: not the K selects or swap mode, whose records are not always what GX holds */
++    rs->tevStages[0].dirty |= 0x7F; /* op, input, order and the K selects; not the swap mode (0x80), whose record is not what GX holds */
 +    rs->tevStages[0].indMaskA = 0xF;
 +    rs->numTevStages = 0xFF;
 +}

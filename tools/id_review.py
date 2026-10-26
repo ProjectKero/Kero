@@ -137,6 +137,8 @@ def main():
         kinds[n] = frame_kind(ids)
         if kinds[n] == 'id':
             decoded[n] = ids
+        elif kinds[n] == 'normal' and float(np.asarray(img.convert('L')).mean()) < 15:
+            kinds[n] = 'dark'  # a fade: no use as a reference picture
     print('%d frames: %d ID, %d normal, %d blank' % (
         len(nums), len(decoded), sum(k == 'normal' for k in kinds.values()),
         sum(k == 'blank' for k in kinds.values())))
