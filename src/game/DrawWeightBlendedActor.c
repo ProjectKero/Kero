@@ -8,18 +8,10 @@
 #include "game/WeightBlendedDrawData.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
 #include "game/Actor.h"
 #include "game/VertexFormats.h"
 
-
-/* Writes one u16 vertex attribute index to the GX FIFO twice, then a
- * second one `count` more times. */
-#define WRITE_VTX_ATTR_PAIR(first, rep, count)        \
-    *(u16 *) 0xCC008000 = *(first);                    \
-    *(u16 *) 0xCC008000 = *(first);                    \
-    for (k = 0; k < (count); k++) {                    \
-        *(u16 *) 0xCC008000 = *(rep);                  \
-    }
 
 /* Registers interleaved array 0xD + i for each of `weightCount` coordinates,
  * each `i * 4` into the 0x14-byte header of a `stride`-byte record. */
@@ -54,9 +46,10 @@ static inline void SetInterleavedWeightArrays(u8 *arrays, int stride, int weight
  * `count * 4` bytes (one GX array per coordinate, 0xD + i, each `i * 4`
  * into the record, with a vertex format entry per coordinate via
  * SetVtxAttr), then a `{u16 triCount; u16 quadCount;}` record and the
- * index lists. It walks `triCount` six-u16 vertex records (3 attribute
- * pairs, each written with WriteVtxAttrPair) inside a GX_TRIANGLES batch,
- * then `quadCount` eight-u16 records (4 pairs) inside a GX_QUADS batch.
+ * index lists. It walks `triCount` six-u16 vertex records inside a
+ * GX_TRIANGLES batch, then `quadCount` eight-u16 records inside a GX_QUADS
+ * batch; each pair of u16s is one vertex: its position and normal index,
+ * then its texture coordinate index once per coordinate.
  *
  * Otherwise the records are interleaved: `w->vertexCount` records of
  * `count*4+0x14` bytes (truncated to a u8 for GXSetArray) hold the
@@ -122,9 +115,21 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             if ((s32) triCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
                 for (i = 0; i < triCount; i++) {
-                    WRITE_VTX_ATTR_PAIR(&vtx[0], &vtx[1], weightCount)
-                    WRITE_VTX_ATTR_PAIR(&vtx[2], &vtx[3], weightCount)
-                    WRITE_VTX_ATTR_PAIR(&vtx[4], &vtx[5], weightCount)
+                    GXPosition1x16(vtx[0]);
+                    GXNormal1x16(vtx[0]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[1]);
+                    }
+                    GXPosition1x16(vtx[2]);
+                    GXNormal1x16(vtx[2]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[3]);
+                    }
+                    GXPosition1x16(vtx[4]);
+                    GXNormal1x16(vtx[4]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[5]);
+                    }
                     vtx += 6;
                 }
                 GXEnd();
@@ -133,10 +138,26 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 for (i = 0; i < quadCount; i++) {
-                    WRITE_VTX_ATTR_PAIR(&vtx[0], &vtx[1], weightCount)
-                    WRITE_VTX_ATTR_PAIR(&vtx[2], &vtx[3], weightCount)
-                    WRITE_VTX_ATTR_PAIR(&vtx[4], &vtx[5], weightCount)
-                    WRITE_VTX_ATTR_PAIR(&vtx[6], &vtx[7], weightCount)
+                    GXPosition1x16(vtx[0]);
+                    GXNormal1x16(vtx[0]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[1]);
+                    }
+                    GXPosition1x16(vtx[2]);
+                    GXNormal1x16(vtx[2]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[3]);
+                    }
+                    GXPosition1x16(vtx[4]);
+                    GXNormal1x16(vtx[4]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[5]);
+                    }
+                    GXPosition1x16(vtx[6]);
+                    GXNormal1x16(vtx[6]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[7]);
+                    }
                     vtx += 8;
                 }
                 GXEnd();
@@ -162,9 +183,21 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             if ((s32) triCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
                 for (i = 0; i < triCount; i++) {
-                    WRITE_VTX_ATTR_PAIR(&vtx[0], &vtx[0], weightCount)
-                    WRITE_VTX_ATTR_PAIR(&vtx[1], &vtx[1], weightCount)
-                    WRITE_VTX_ATTR_PAIR(&vtx[2], &vtx[2], weightCount)
+                    GXPosition1x16(vtx[0]);
+                    GXNormal1x16(vtx[0]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[0]);
+                    }
+                    GXPosition1x16(vtx[1]);
+                    GXNormal1x16(vtx[1]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[1]);
+                    }
+                    GXPosition1x16(vtx[2]);
+                    GXNormal1x16(vtx[2]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[2]);
+                    }
                     vtx += 3;
                 }
                 GXEnd();
@@ -173,10 +206,26 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 for (i = 0; i < quadCount; i++) {
-                    WRITE_VTX_ATTR_PAIR(&vtx[0], &vtx[0], weightCount)
-                    WRITE_VTX_ATTR_PAIR(&vtx[1], &vtx[1], weightCount)
-                    WRITE_VTX_ATTR_PAIR(&vtx[2], &vtx[2], weightCount)
-                    WRITE_VTX_ATTR_PAIR(&vtx[3], &vtx[3], weightCount)
+                    GXPosition1x16(vtx[0]);
+                    GXNormal1x16(vtx[0]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[0]);
+                    }
+                    GXPosition1x16(vtx[1]);
+                    GXNormal1x16(vtx[1]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[1]);
+                    }
+                    GXPosition1x16(vtx[2]);
+                    GXNormal1x16(vtx[2]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[2]);
+                    }
+                    GXPosition1x16(vtx[3]);
+                    GXNormal1x16(vtx[3]);
+                    for (k = 0; k < weightCount; k++) {
+                        GXTexCoord1x16(vtx[3]);
+                    }
                     vtx += 4;
                 }
                 GXEnd();
