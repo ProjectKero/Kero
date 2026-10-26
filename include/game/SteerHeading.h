@@ -16,7 +16,6 @@
 static inline void SteerHeadingToward(Vec *heading, Actor *actor, Vec *want, f32 dt) {
     Vec delta;
     f32 turn;
-    f32 step;
 
     SubVec(&delta, want, &actor->rot[2]);
     turn = kSteerRate * NormalizeVec3(&delta);
@@ -26,8 +25,7 @@ static inline void SteerHeadingToward(Vec *heading, Actor *actor, Vec *want, f32
         heading->z = actor->rot[2].z;
         NormalizeVec3(heading);
     } else {
-        step = turn * dt;
-        ScaleAddVec(heading, &delta, step, &actor->rot[2]);
+        ScaleAddVec(heading, &delta, turn * dt, &actor->rot[2]);
         NormalizeVec3(heading);
     }
 }
