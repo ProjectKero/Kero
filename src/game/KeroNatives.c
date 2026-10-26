@@ -3009,7 +3009,7 @@ void OpSetFrogColor(KeroFiber *dest, void *stackRaw) {
  * (-1 while flag 0x08000000 is set) is 0xF, where it scores 0 silently. Returns
  * (combo + 1) * points, then resets or raises the combo per the entry's masks.
  */
-void OpUpdateLevelTallySoundAndCounter(KeroFiber *record, void *stack) {
+void OpScoreComboEvent(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
     ComboScoreEntry *entry = &g_comboScoreTable[listI[-2]];
     s32 level = entry->points[listI[-1]];

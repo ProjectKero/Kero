@@ -281,7 +281,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpLinkAlphaFollower, /* 0x20B */
     OpSetFrogColor, /* 0x20C */
     OpSetUfoLaunch, /* 0x20D */
-    OpUpdateLevelTallySoundAndCounter, /* 0x20E */
+    OpScoreComboEvent, /* 0x20E */
     OpSetBubbleGhostTimes, /* 0x20F */
     OpSetBubbleGhostLaunch, /* 0x210 */
     OpTriggerBubbleGhostEffect, /* 0x211 */

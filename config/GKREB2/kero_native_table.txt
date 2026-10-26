@@ -282,7 +282,7 @@
 267 OpLinkAlphaFollower
 268 OpSetFrogColor
 269 OpSetUfoLaunch
-270 OpUpdateLevelTallySoundAndCounter
+270 OpScoreComboEvent
 271 OpSetBubbleGhostTimes
 272 OpSetBubbleGhostLaunch
 273 OpTriggerBubbleGhostEffect

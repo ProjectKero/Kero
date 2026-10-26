@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* One scoring event. OpUpdateLevelTallySoundAndCounter awards
+/* One scoring event. OpScoreComboEvent awards
  * points[variant] times (combo + 1); bit `variant` of breakMask resets the
  * combo, otherwise bit `variant` of comboMask raises it (up to 3). A
  * negative points value marks a penalty. */

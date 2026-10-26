@@ -66,7 +66,7 @@ void OpRequestCourseSelectTransitionOut(KeroFiber *dest, void *stackRaw);
 void OpAdvanceCourseSelectPhase(KeroFiber *record, void *stack);
 void OpSetAnimChannelNodeFlag(KeroFiber *record, void *stack);
 void OpSetIntroCurveTable(KeroFiber *dest, void *stackRaw);
-void OpUpdateLevelTallySoundAndCounter(KeroFiber *record, void *stack);
+void OpScoreComboEvent(KeroFiber *record, void *stack);
 void OpSetFrogColor(KeroFiber *dest, void *stackRaw);
 void OpSetLevelTransitionModes(KeroFiber *owner, void *stack);
 void OpSetPhaseStep(KeroFiber *unused, void *endRaw);

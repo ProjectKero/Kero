@@ -145,7 +145,7 @@ sub_02185() {
 sub_0282A(arg0, arg1) {
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = UpdateLevelTallySoundAndCounter(43, arg1);
+    local_3 = ScoreComboEvent(43, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -156,7 +156,7 @@ sub_0282A(arg0, arg1) {
 sub_028DC(arg0, arg1) {
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = UpdateLevelTallySoundAndCounter(41, arg1);
+    local_3 = ScoreComboEvent(41, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 2.0f, 0);
     SetActorPos(local_4, 0, 0.5f, 0);
@@ -167,7 +167,7 @@ sub_028DC(arg0, arg1) {
 sub_02A99(arg0, arg1) {
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = UpdateLevelTallySoundAndCounter(10, arg1);
+    local_3 = ScoreComboEvent(10, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 2.0f, 0);
@@ -178,7 +178,7 @@ sub_02A99(arg0, arg1) {
 sub_02F26(arg0, arg1) {
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = UpdateLevelTallySoundAndCounter(47, arg1);
+    local_3 = ScoreComboEvent(47, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 1.0f, 0);
     SetActorPos(local_4, 0, 0.5f, 0);
@@ -189,7 +189,7 @@ sub_02F26(arg0, arg1) {
 sub_02F98(arg0, arg1) {
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = UpdateLevelTallySoundAndCounter(23, arg1);
+    local_3 = ScoreComboEvent(23, arg1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
@@ -200,7 +200,7 @@ sub_02F98(arg0, arg1) {
 sub_0304A(arg0, arg1) {
     var local_2, local_3, local_4;
     local_2 = ActiveFrog();
-    local_3 = UpdateLevelTallySoundAndCounter(24, 1);
+    local_3 = ScoreComboEvent(24, 1);
     local_4 = SpawnNumberPopup(0, 2, 0, local_3, local_2);
     SetNumberPopupMode(local_4, 1, 3.0f, 0);
     SetActorPos(local_4, 0, 1.0f, 0);
