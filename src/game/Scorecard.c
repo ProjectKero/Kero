@@ -124,7 +124,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 99.72% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
+ * @note Match: 99.79% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `ScorecardState`'s
@@ -207,11 +207,12 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * `SetScreenFadeOverlayEasingType`) plus an ambient sound channel (`SetAmbientSoundChannel`)
  * for the scorecard's own fade-in.
  *
- * NonMatching: volatile register numbering only in the ranking
- * loop (retail has pos/bestVal/prevBest/rank in r6/r7/r8/r9, ours
- * r8/r9/r6/r7). The scan's chained reset zeroes bestIdx before bestVal, and the
- * sprite rest positions store `current` before `target`, as retail. Tried
- * without gain: every order of the ranking's declarations.
+ * NonMatching: volatile register numbering only in the ranking loop
+ * (rank and prevBest swap r7/r9). `rank` declared before `prevBest`, both
+ * zeroed after the count stores, gives pos and bestVal retail's registers;
+ * the remaining swap survives every other order of the declarations. The
+ * scan's chained reset zeroes bestIdx before bestVal, and the sprite rest
+ * positions store `current` before `target`, as retail.
  */
 void InitScorecardState(void) {
     ScorecardSprite *s;
@@ -320,9 +321,11 @@ void InitScorecardState(void) {
         u8 used[4] = {0};
         s32 pos;
         s32 playerCount = g_levelTransitionParams.playerCount;
-        u32 prevBest = 0;
-        s32 rank = 0;
+        s32 rank;
+        u32 prevBest;
 
+        prevBest = 0;
+        rank = 0;
         ctx->playerCount = playerCount;
         ctx->digitTotal = 0;
 
