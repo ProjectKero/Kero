@@ -25,10 +25,10 @@ index eda451922..087b5e50d 100644
      m[0][1] = -node->rot[0].y;
      m[0][2] = -node->rot[0].z;
 diff --git a/src/game/RenderPipeline.c b/src/game/RenderPipeline.c
-index 38e60f464..16d49b914 100644
+index 38e60f464..5b445fa98 100644
 --- a/src/game/RenderPipeline.c
 +++ b/src/game/RenderPipeline.c
-@@ -5,7 +5,55 @@
+@@ -5,7 +5,76 @@
  #include <stdarg.h>
  #include <dolphin/os.h>
  
@@ -46,6 +46,27 @@ index 38e60f464..16d49b914 100644
 +
 +extern void OSReport(const char *msg, ...);
 +extern u32 VIGetRetraceCount(void);
++
++/* The ID pass changes GX state behind FlushChannelState's caches; going back to the
++ * normal picture, make it send everything again or some draws keep the ID state. */
++static void ForceStateResend(void) {
++    RenderState *rs = &g_renderState;
++    s32 i;
++
++    rs->pendingRenderFlags = -1;
++    rs->tevStageDirtyMask = 0xFFFF;
++    for (i = 0; i < 0x10; i++) {
++        rs->tevStages[i].dirty = 0xFF;
++        rs->tevStages[i].indMaskA = 0xF;
++    }
++    rs->texGenDirtyMask = 0xFF;
++    rs->texObjDirtyMask = 0xFF;
++    rs->numTevStages = 0xFF;
++    rs->numIndStages = 0xFF;
++    rs->appliedIndStageMask = 0xFF;
++    rs->lightMaskDirty = 1;
++    rs->appliedLightMask = 0xFF;
++}
 +
 +static void ApplyIdColorOverride(void) {
 +    u32 id = g_idDrawCurrent;
@@ -84,7 +105,7 @@ index 38e60f464..16d49b914 100644
  #include "game/RenderPipeline.h"
  #include "game/TexObjCache.h"
  #include "game/RenderPipelineState.h"
-@@ -546,6 +594,7 @@ s32 ResetRenderState(void) {
+@@ -546,6 +615,7 @@ s32 ResetRenderState(void) {
          GXSetDrawSync(0xFEEB);
          GXClearGPMetric();
      }
@@ -92,7 +113,7 @@ index 38e60f464..16d49b914 100644
      rs->dirtyChannelMask |= 0x20;
      rs->lightMaskDirty = 0;
      rs->appliedLightMask = 0xFF;
-@@ -674,6 +723,8 @@ void FinishFrameCopy(void) {
+@@ -674,6 +744,8 @@ void FinishFrameCopy(void) {
  void SetScreenRenderState(void) {
      AlignedMtx44 box;
  
@@ -101,12 +122,15 @@ index 38e60f464..16d49b914 100644
      SetChannelMtx(0, g_texIdentityMtx);
      SetChannelMtx(1, g_texIdentityMtx);
      SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-@@ -725,6 +776,21 @@ void SwapFrameBuffer(void) {
+@@ -725,6 +797,24 @@ void SwapFrameBuffer(void) {
          g_renderState.curXfb = xfbList[next];
          g_renderState.xfbIndex = next;
      }
 +    sIdSwapCount++;
 +    g_idDrawEnabled = sIdSwapCount & 1;
++    if (!g_idDrawEnabled) {
++        ForceStateResend();
++    }
 +    if (sIdSwapCount % 240 == 0) {
 +        s32 slot;
 +
@@ -123,7 +147,7 @@ index 38e60f464..16d49b914 100644
  }
  
  /**
-@@ -1883,6 +1949,11 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
+@@ -1883,6 +1973,11 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
      f32 *dst = NULL;
      s32 i;
  
@@ -135,7 +159,7 @@ index 38e60f464..16d49b914 100644
      switch (chan) {
      case 0:
          dst = &g_renderState.chanMtx[0][0][0];
-@@ -1936,6 +2007,11 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
+@@ -1936,6 +2031,11 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
      f32 *dst = NULL;
      s32 i;
  
@@ -147,7 +171,7 @@ index 38e60f464..16d49b914 100644
      g_renderState.mirrorReflection = 0;
  
      switch (chan) {
-@@ -3225,6 +3301,7 @@ void FlushChannelState(void) {
+@@ -3225,6 +3325,7 @@ void FlushChannelState(void) {
          }
          rs->vtxDescDirtyMask = 0;
      }

@@ -1,5 +1,5 @@
 diff --git a/src/game/AttractMode.c b/src/game/AttractMode.c
-index 87e11c381..991e792b7 100644
+index 595084a35..c30a7959b 100644
 --- a/src/game/AttractMode.c
 +++ b/src/game/AttractMode.c
 @@ -97,6 +97,10 @@
@@ -13,11 +13,12 @@ index 87e11c381..991e792b7 100644
  /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
  u16 g_attractCourseOrder[6];
  f32 g_attractModeTime;
-@@ -271,6 +275,15 @@ void SeedNewGameRandomOrder(void) {
+@@ -271,6 +275,16 @@ void SeedNewGameRandomOrder(void) {
              g_attractCourseOrder[i] = (worldOffset + slot);
          }
      }
-+    /* Probe build (tools/attract_force_course.patch): each demo loop plays the next world (green, fire, city, ice, space). */
++    /* Probe build (tools/attract_force_course.patch): each demo loop plays the next world
++     * (green, fire, city, ice, space). */
 +    {
 +        static u32 loops;
 +
@@ -29,7 +30,7 @@ index 87e11c381..991e792b7 100644
  }
  
  /* No player has a rank yet. */
-@@ -329,6 +342,8 @@ s32 StartNewGameSetup(void) {
+@@ -329,6 +343,8 @@ s32 StartNewGameSetup(void) {
          u32 randomValue;
  
          entry = &g_levelTable[g_attractCourseOrder[step]];
