@@ -188,9 +188,9 @@ u32 g_worldHubUnusedRects[21] = {
     0x00000000,
 };
 
-/* Scales carousel planet `world` up by its selection highlight. */
-static inline void GrowPlanet(WorldHubState *state, s32 world) {
-    Actor *planet = g_actorTable[WORLD_HUB_PLANET_SLOT + world];
+/* Scales carousel planet `world` (its actor passed in: a caller local gives
+ * it retail's register) up by its selection highlight. */
+static inline void GrowPlanet(WorldHubState *state, Actor *planet, s32 world) {
     f32 scale;
 
     planet->flags |= ACTOR_FLAG_SCALED;
@@ -1785,7 +1785,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 /**
  * @note Address: 0x8004443C
  * @note Size: 0x410
- * @note Match: 99.60% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the world hub's 3D scene through scene view 1, lit by scene light
  * 3 instead of light 0: the displayed planet (and the one the carousel is
@@ -1795,22 +1795,12 @@ void DrawWorldHubCourseList(WorldHubState *state) {
  * rotation, tilted by g_worldHubPlanetTilts about the axis perpendicular
  * to its position.
  *
- * NonMatching: register numbering only (the centre model and loop
- * counter swap r25/r26, the planet-table bases r27/r31).
- *
- * Tried without gain: the same tie in both units' inlined `GrowPlanet`:
- * retail colors the hoisted `&g_actorTable[5]` base first (r28), the
- * caller's index next (r27) and the planet pointer last (r26); ours planet,
- * base, index. In PlanetSelect nothing moves it: `scale` declared first, a
- * named `planets` base in either order, `planet` assigned after its
- * declaration, the index as `s8`, a caller local for the target index (all
- * 18); the planet through a pointer-returning inline helper, with or
- * without the named base (18); passing the planet in, dropping the local,
- * or a named slot index (209-220). Fixing one unit's GrowPlanet should
- * carry to the other.
+ * The two grown planets are the caller's locals (`planet`, then `target`
+ * in its own block): GrowPlanet's own local put them in other registers.
  */
 void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     SceneView *view;
+    Actor *planet;
     s32 current;
     s32 i;
     Actor *slot;
@@ -1823,11 +1813,14 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     view = ActivateSceneView(scene, 1);
 
     current = state->currentWorldIndex;
-    GrowPlanet(state, current);
+    planet = g_actorTable[WORLD_HUB_PLANET_SLOT + current];
+    GrowPlanet(state, planet, current);
     /* i holds the target world until the loop below reuses it. */
     i = state->targetWorldIndex;
     if (current != i) {
-        GrowPlanet(state, i);
+        Actor *target = g_actorTable[WORLD_HUB_PLANET_SLOT + i];
+
+        GrowPlanet(state, target, i);
     }
 
     SetChannelMtx(2, view->projMtx);

@@ -961,7 +961,7 @@ config.libs = [
             Object(Matching, "game/JpTitleState.c"),
             Object(Matching, "game/SceneViewCornerShot.c"),
             Object(Matching, "game/SceneViewModes.c"),
-            Object(NonMatching, "game/PlanetSelect.c"),
+            Object(Matching, "game/PlanetSelect.c"),
             Object(Matching, "game/SortLevelTransitionPlayers.c"),
             Object(Matching, "game/CompareLevelTransitionParamRecords.c"),
             Object(NonMatching, "game/Tube.c"),

@@ -76,7 +76,8 @@ PlanetSelectPhaseFn g_planetSelectPhaseHandlers[2] = {
     PlanetSelectConfirmPhase,
 };
 
-/* Scales planet `index` up by its selection highlight. */
+/* Scales planet `index` (its actor passed in: a caller local gives it
+ * retail's register) up by its selection highlight. */
 TexturedRect g_planetSelectRects[4] = {
     { 424, 43, 624, 107, 0, 0, 12800, 8192 },
     { 424, 43, 624, 107, 0, 8192, 12800, 16384 },
@@ -86,8 +87,7 @@ TexturedRect g_planetSelectRects[4] = {
 
 TexturedRect g_planetSelectBackRect = { 81, 59, 177, 91, 0, 12288, 12288, 16384 };
 
-static inline void GrowPlanet(PlanetSelectState *state, s32 index) {
-    Actor *planet = g_actorTable[PLANET_SELECT_FIRST_ACTOR + index];
+static inline void GrowPlanet(PlanetSelectState *state, Actor *planet, s32 index) {
     f32 scale;
 
     planet->flags |= ACTOR_FLAG_SCALED;
@@ -615,7 +615,7 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
 /**
  * @note Address: 0x80083E94
  * @note Size: 0x3CC
- * @note Match: 99.57% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws this screen's 3D scene through scene view 1, DrawWorldHubScene's
  * twin (the two screens share their planet carousel): the selected planet
@@ -625,21 +625,12 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
  * tilted by g_worldHubPlanetTilts about the axis perpendicular to its
  * position. Unlike the world hub's, the centre model does not spin here.
  *
- * NonMatching.
- *
- * Tried without gain: the same tie in both units' inlined `GrowPlanet`:
- * retail colors the hoisted `&g_actorTable[5]` base first (r28), the
- * caller's index next (r27) and the planet pointer last (r26); ours planet,
- * base, index. In PlanetSelect nothing moves it: `scale` declared first, a
- * named `planets` base in either order, `planet` assigned after its
- * declaration, the index as `s8`, a caller local for the target index (all
- * 18); the planet through a pointer-returning inline helper, with or
- * without the named base (18); passing the planet in, dropping the local,
- * or a named slot index (209-220). Fixing one unit's GrowPlanet should
- * carry to the other.
+ * The two grown planets are the caller's locals (`planet`, then `target`
+ * in its own block): GrowPlanet's own local put them in other registers.
  */
 void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
     SceneView *view;
+    Actor *planet;
     s32 i;
     Actor *slot;
     Vec axis;
@@ -649,9 +640,14 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
     view = ActivateSceneView(scene, 1);
 
     i = state->selectedIndex;
-    GrowPlanet(state, i);
+    planet = g_actorTable[PLANET_SELECT_FIRST_ACTOR + i];
+    GrowPlanet(state, planet, i);
     if (i != state->targetIndex) {
-        GrowPlanet(state, state->targetIndex);
+        Actor *target;
+
+        i = state->targetIndex;
+        target = g_actorTable[PLANET_SELECT_FIRST_ACTOR + i];
+        GrowPlanet(state, target, i);
     }
 
     SetChannelMtx(2, view->projMtx);
