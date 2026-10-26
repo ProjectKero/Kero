@@ -13,7 +13,7 @@ f32 GetShapeVertexHeight(Actor *actor, s32 index);
 
 void SetSpiderwebSpokeDepth(TrampolineExtraData *web, ShapeRecord *shape, s32 spoke, f32 depth);
 
-s32 CreateActorRingShapeRecord(s32 texId, f32 scale);
+s32 CreateActorRingShapeRecord(u16 texId, f32 scale);
 
 s32 FindNearestShapePoint(Actor *actor, Vec *pos);
 

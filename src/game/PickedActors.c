@@ -567,14 +567,10 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 97.84% (fuzzy) 24 (objcmp) 24 (rawdiff)
+ * @note Match: 98.42% (fuzzy) 21 (objcmp) 21 (rawdiff)
  *
- * Real
- * signature confirmed via both real argument registers (r3=texId, f1=
- * scale) and result register (r3) - matches
- * InitTrampoline's own
- * placeholder `extern s32 CreateActorRingShapeRecord(s32 texId, f32 scale);`, now
- * backed by this real definition.
+ * `texId` is a u16: retail stores it to the 16-bit textureId field without
+ * truncating it, and InitTrampoline passes a u16 textureId.
  *
  * Allocates a fresh 0x45C-byte "shape" record (Z_Malloc, memset to
  * 0xFF first), then:
@@ -611,20 +607,12 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *
  * The box half-extent is 4.0f / FastSqrt(2.0f).
  *
- * NonMatching: register numbering. The per-vertex angle step is computed
- * once, in `angleStep`. `ring, i` declared ahead of `vtx` and `fan` (locals
- * are numbered in reverse declaration order) gives retail's order for
- * raw, quad, fan, vtx and ring (44 -> 24); what is left is numbering `next`
- * after the int-to-float constant and the gap loop's counters.
- *
- * Tried without gain: three coupled issues (quad/ring saved registers, the
- * gap loop's `lo` seeded by `mr` from the counter, the f28/f29 pool order).
- * The gap loop as a helper gives the `mr` but copies the quad pointer;
- * zeroing `gap` before the fan loop (89) and all 24 declaration orders of
- * quad/vtx/fan/ring at the list's end (81-120) are worse than the current
- * shape.
+ * NonMatching: retail seeds the gap loop's strength-reduced `lo` with a copy
+ * of the counter (`mr r8, r10`) where ours loads 0; the rest is register
+ * numbering. `ring, i` declared ahead of `vtx` and `fan` gives retail's
+ * numbering for raw, quad, fan, vtx and ring.
  */
-s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
+s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     s32 next;
     s32 ring, i;
     ShapeVertex *vtx;
