@@ -1079,7 +1079,7 @@ void OpAppendTimedEventLog3(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Returns InitBubbleGhost for the ghost in slot stack[-2] and the partner
+ * Returns InitBubbleGhost for the ghost in slot stack[-2] and the bonus bubble
  * in slot stack[-1].
  */
 void OpInitBubbleGhost(KeroFiber *record, void *stack) {

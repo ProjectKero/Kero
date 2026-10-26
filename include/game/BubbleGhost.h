@@ -14,7 +14,7 @@
 
 void TickBubbleGhost(Scene *scene, Actor *actor);
 
-s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade);
+s32 OnBubbleGhostBubbleEffectFaded(MotionFade *fade);
 
 s32 OnBubbleGhostEffectFaded(MotionFade *fade);
 
@@ -32,7 +32,7 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z);
  * the caller forwards a raw argSlot word. */
 void SetBubbleGhostPointTier(void *actor, s32 index);
 
-Actor *InitBubbleGhost(Actor *actor, Actor *partner);
+Actor *InitBubbleGhost(Actor *actor, Actor *bubble);
 
 /* Two rows of 4 s16 values: {150, 100, 70, 50}, {200, 150, 100, 70}
  * (game/BubbleGhost.c). */
