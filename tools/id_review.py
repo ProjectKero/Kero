@@ -106,6 +106,12 @@ def parse_log(path):
         m = COURSE_RE.search(line)
         if m:
             courses.append((int(m.group(4)), int(m.group(3))))
+    # the retrace counter can tick in the middle of a dump: fold such a snapshot back into one
+    merged = {}
+    for t in sorted(snaps):
+        key = max((k for k in merged if 0 <= t - k <= 3), default=None)
+        merged.setdefault(t if key is None else key, {}).update(snaps[t])
+    snaps = merged
     kinds = animation_kinds()
     for frame, nodes in anims.items():
         for node, kind, target in nodes:
