@@ -70,7 +70,7 @@ static inline void BuildResultsPartSecondSkeleton(Actor **actor, ResultsScreenCo
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
- * @note Match: 99.80% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
+ * @note Match: 99.85% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the
