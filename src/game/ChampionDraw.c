@@ -1129,8 +1129,9 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
 }
 
 /* Artificial: DrawScaledColoredQuad with the half width computed after the
- * centre's x. The shrinking icon's quad schedules like retail only with this
- * order; no single body yet gives every call site retail's order. */
+ * y shifts and scaled before the half height. The shrinking icon's quad
+ * schedules closer to retail with this order; no single body yet gives every
+ * call site retail's order. */
 static inline void DrawShrinkingColoredQuad(FloatUvRect *icon, f32 yShift, f32 scale) {
     FloatUvRect rect;
     f32 cx, cy, hx, hy;
@@ -1140,12 +1141,12 @@ static inline void DrawShrinkingColoredQuad(FloatUvRect *icon, f32 yShift, f32 s
     rect.y0 += yShift;
     rect.y1 += yShift;
     hy = (rect.y1 - rect.y0) * 0.5f;
-    cx = 0.5f * (rect.x0 + rect.x1);
     hx = 0.5f * (rect.x1 - rect.x0);
+    cx = 0.5f * (rect.x0 + rect.x1);
     cy = (rect.y0 + rect.y1) * 0.5f;
     grey = (255.0f * scale);
-    hy *= scale;
     hx *= scale;
+    hy *= scale;
     rect.x0 = cx - hx;
     rect.x1 = cx + hx;
     rect.y0 = cy - hy;
@@ -1381,7 +1382,7 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 97.69% (fuzzy) 252 (objcmp) 252 (rawdiff)
+ * @note Match: 97.75% (fuzzy) 244 (objcmp) 244 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
