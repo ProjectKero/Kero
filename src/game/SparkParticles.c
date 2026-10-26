@@ -37,7 +37,7 @@ PackedCurveKey g_fadingRing1Height[2] = { { 0.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 1.
 PackedCurveKey g_fadingRing1Swell[4] = { { 0.0f, 0, 3, 0.0f, 0.0f, 0.0f }, { 0.0f, 15, 0, 1.0f, 0.0f, 0.0f }, { 0.94f, 40, 0, 0.39f, 0.0f, 0.0f }, { 1.0f, 60, 0, 0.0f, 0.0f, 0.0f } };
 PackedCurveKey g_fadingRing1Fade[2] = { { 0.0f, 50, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 60, 0, 0.0f, 0.0f, 0.0f } };
 
-static void InitSparkleLightPool(SparkleLightPool *light, Actor *node);
+static void InitSparkleLightPool(SparkPool *light, Actor *node);
 static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node);
 static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node);
 static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node);
@@ -58,7 +58,7 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node);
  */
 Actor *SpawnSparkleNode(void) {
     Actor *node = (Actor *) AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
-    SparkleLightPool *light;
+    SparkPool *light;
     SparkleGlowPool *glow;
 
     if (node != NULL) {
@@ -152,11 +152,11 @@ s32 StepSparkPoolParticles(SparkPool *pool, f32 dt) {
 }
 
 /* Sets up the sparkle node's light pool: its start values and every particle unused. */
-static void InitSparkleLightPool(SparkleLightPool *light, Actor *node) {
-    f32 (*particle)[0x50 / 4];
+static void InitSparkleLightPool(SparkPool *light, Actor *node) {
+    SparkParticle *p;
     s32 i;
 
-    light->owner = node;
+    light->bounds = node;
     light->flags = 0;
     light->vertexArray = 1;
     light->kind = 7;
@@ -166,17 +166,17 @@ static void InitSparkleLightPool(SparkleLightPool *light, Actor *node) {
     light->size = 0.2f;
     light->sizeSpread = 0.1f;
     light->sizeEnd = 1.0f;
-    light->colorStartR = 0.4f;
-    light->colorStartG = 0.4f;
-    light->colorStartB = 0.8f;
-    light->colorStartA = 0.6f;
-    light->colorEndR = 0.8f;
-    light->colorEndG = 0.8f;
-    light->colorEndB = 0.8f;
-    light->colorEndA = 0.1f;
-    particle = light->particleAge;
-    for (i = 0; i < light->count; i++, particle++) {
-        (*particle)[0] = -1.0f;
+    light->start.v[0] = 0.4f;
+    light->start.v[1] = 0.4f;
+    light->start.v[2] = 0.8f;
+    light->start.v[3] = 0.6f;
+    light->end.v[0] = 0.8f;
+    light->end.v[1] = 0.8f;
+    light->end.v[2] = 0.8f;
+    light->end.v[3] = 0.1f;
+    p = light->particles;
+    for (i = 0; i < light->count; i++, p++) {
+        p->age = -1.0f;
     }
 }
 
@@ -208,9 +208,9 @@ BOOL SpawnSpark(f32 *v) {
             p->age = 0.0f;
             p->pos = *(Vec *) v;
             p->angle = 2.0f * (3.1415927f * MTRandomFloat());
-            p->lifetime = RandomSpreadClamped(pool->range0Start, pool->range0End, 0.01f, 30.0f);
+            p->lifetime = RandomSpreadClamped(pool->life, pool->lifeSpread, 0.01f, 30.0f);
             rate = 1.0f / p->lifetime;
-            p->size = RandomSpreadClamped(pool->range1Start, pool->range1End, 0.001f, 10.0f);
+            p->size = RandomSpreadClamped(pool->size, pool->sizeSpread, 0.001f, 10.0f);
             p->growth = rate * (pool->sizeEnd - p->size);
             p->start = pool->start;
             SubScaleFloat4(p->velocity.v, pool->end.v, p->start.v, rate);

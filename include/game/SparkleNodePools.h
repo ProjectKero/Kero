@@ -9,36 +9,6 @@
  * All are tasks that begin with the node that owns them, then the fields
  * below; only what that builder writes is named. */
 
-/* Pool 0: 0x20 particles of 0x50 bytes from +0x110 (ticked by StepSparkPoolParticles);
- * the layout of a SparkPool. */
-typedef struct SparkleLightPool {
-    Actor *owner;    /* 0x00 */
-    u8 pad04[6];
-    s16 vertexArray; /* 0x0A: as ParticleTask.vertexArray */
-    s16 kind;        /* 0x0C: index in the particle-item draw table */
-    s16 count;       /* 0x0E */
-    u8 pad10[8];
-    u16 flags;       /* 0x18 */
-    u8 pad1A[0x34 - 0x1A];
-    s32 liveCount;   /* 0x34: how many particles the last step kept alive */
-    f32 life;        /* 0x38: a particle's lifetime in seconds */
-    f32 lifeSpread;  /* 0x3C: how far a random draw may move it */
-    f32 size;        /* 0x40 */
-    f32 sizeSpread;  /* 0x44 */
-    f32 sizeEnd;     /* 0x48: size at the end of the lifetime */
-    u8 pad4C[4];
-    f32 colorStartR; /* 0x50: the particle's starting color */
-    f32 colorStartG; /* 0x54 */
-    f32 colorStartB; /* 0x58 */
-    f32 colorStartA; /* 0x5C */
-    f32 colorEndR;   /* 0x60: its color at the end of the lifetime */
-    f32 colorEndG;   /* 0x64 */
-    f32 colorEndB;   /* 0x68 */
-    f32 colorEndA;   /* 0x6C */
-    u8 pad70[0x110 - 0x70];
-    f32 particleAge[1][0x50 / 4]; /* 0x110: really `count` particles, the first word of each is its age */
-} SparkleLightPool;
-
 /* Pools 1-3: 0x80, 0x80 and 0x40 slots of 0x70 bytes; the layout of a
  * ParticleTask. */
 typedef struct SparkleGlowPool {

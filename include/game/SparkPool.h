@@ -26,22 +26,27 @@ typedef struct SparkParticle {
     u8 pad44[0x50 - 0x44];
 } SparkParticle;
 
-/* The particle pool that is LevelData.sparkNode's first item: spawn ranges and the slots.
- * Only the fields SpawnSpark reads are named. */
+/* The particle pool that is LevelData.sparkNode's first item (SpawnSparkleNode's
+ * light pool): spawn ranges and the slots. Each "x / xSpread" pair is a value and
+ * how far a random draw may move it. Only the fields its users touch are named. */
 typedef struct SparkPool {
-    Actor *bounds; /* 0x00: its extents grow to hold every live particle */
-    u8 pad04[0x0E - 0x04];
+    Actor *bounds;       /* 0x00: its extents grow to hold every live particle */
+    u8 pad04[0x0A - 0x04];
+    u16 vertexArray;     /* 0x0A: as ParticleTask.vertexArray */
+    u16 kind;            /* 0x0C: index in the particle-item draw table */
     s16 count;           /* 0x0E: slots in `particles` */
-    u8 pad10[0x34 - 0x10];
+    u8 pad10[0x18 - 0x10];
+    u16 flags;           /* 0x18 */
+    u8 pad1A[0x34 - 0x1A];
     s32 liveCount;       /* 0x34: how many particles the last step kept alive */
-    f32 range0Start;     /* 0x38 */
-    f32 range0End;       /* 0x3C */
-    f32 range1Start;     /* 0x40 */
-    f32 range1End;       /* 0x44 */
+    f32 life;            /* 0x38: a particle's lifetime in seconds */
+    f32 lifeSpread;      /* 0x3C */
+    f32 size;            /* 0x40 */
+    f32 sizeSpread;      /* 0x44 */
     f32 sizeEnd;         /* 0x48: the size a particle grows to by the end of its life */
     u8 pad4C[4];
-    Float4 start;        /* 0x50 */
-    Float4 end;          /* 0x60 */
+    Float4 start;        /* 0x50: a particle's starting color */
+    Float4 end;          /* 0x60: its color at the end of the lifetime */
     u8 pad70[0x110 - 0x70];
     SparkParticle particles[1]; /* 0x110: really `count` */
 } SparkPool;
