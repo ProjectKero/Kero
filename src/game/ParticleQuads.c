@@ -36,7 +36,7 @@ u8 g_flipbookTexCoordIndex[8] = {12, 22, 23, 23};
 static inline void SendParticleCorner(f32 (*quad)[3], s32 corner, u8 *color, s32 uv) {
     GXPosition3f32(quad[corner][0], quad[corner][1], quad[corner][2]);
     GXColor4u8(color[0], color[1], color[2], color[3]);
-    GXWGFifo.u8 = uv;
+    GXTexCoord1x8(uv);
 }
 
 /* Draws the quad in the particle's colour, its texture corners turned to

@@ -43,8 +43,7 @@ static inline void SendJitteredUv(u8 *uvTable, s32 index, f32 time, s16 *pair) {
     g_uvJitterScratch[1] = g_uvJitterScratch[1]
         + SampleJitteredSquareWave(time + g_uvJitterScratch[1], 0.0f, 0.0f, 1.0f);
     PsStoreS16PairGQR6(pair, PsLoadPair(g_uvJitterScratch), 14);
-    GXWGFifo.u16 = pair[0];
-    GXWGFifo.u16 = pair[1];
+    GXTexCoord2s16(pair[0], pair[1]);
 }
 
 /* Sends the corner whose vertex index is `*entry`: its position and normal indices, then
@@ -60,8 +59,8 @@ static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, Shap
     Vec toward;
     f32 alpha;
 
-    GXWGFifo.u16 = *entry;
-    GXWGFifo.u16 = *entry;
+    GXPosition1x16(*entry);
+    GXNormal1x16(*entry);
     clock = state->clock;
     vertex = &vertices[*entry];
     phase = vertex->pos.x + vertex->pos.y;
@@ -97,8 +96,8 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
     f32 alpha;
     f32 height;
 
-    GXWGFifo.u16 = *entry;
-    GXWGFifo.u16 = *entry;
+    GXPosition1x16(*entry);
+    GXNormal1x16(*entry);
     clock = state->clock;
     vertex = &vertices[*entry];
     phase = vertex->pos.x;
@@ -358,14 +357,14 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
     if (triangleCount > 0) {
         GXBegin(GX_TRIANGLES, GX_VTXFMT0, (triangleCount * 3));
         for (i = 0; i < triangleCount; i++) {
-            GXWGFifo.u16 = stream[0];
-            GXWGFifo.u16 = stream[0];
+            GXPosition1x16(stream[0]);
+            GXNormal1x16(stream[0]);
             SendJitteredUv(uvTable, stream[1], time, pair);
-            GXWGFifo.u16 = stream[2];
-            GXWGFifo.u16 = stream[2];
+            GXPosition1x16(stream[2]);
+            GXNormal1x16(stream[2]);
             SendJitteredUv(uvTable, stream[3], time, pair);
-            GXWGFifo.u16 = stream[4];
-            GXWGFifo.u16 = stream[4];
+            GXPosition1x16(stream[4]);
+            GXNormal1x16(stream[4]);
             SendJitteredUv(uvTable, stream[5], time, pair);
             stream += 6;
         }
@@ -373,17 +372,17 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
     if (quadCount > 0) {
         GXBegin(GX_QUADS, GX_VTXFMT0, (quadCount * 4) & 0xFFFC);
         for (i = 0; i < quadCount; i++) {
-            GXWGFifo.u16 = stream[0];
-            GXWGFifo.u16 = stream[0];
+            GXPosition1x16(stream[0]);
+            GXNormal1x16(stream[0]);
             SendJitteredUv(uvTable, stream[1], time, pair);
-            GXWGFifo.u16 = stream[2];
-            GXWGFifo.u16 = stream[2];
+            GXPosition1x16(stream[2]);
+            GXNormal1x16(stream[2]);
             SendJitteredUv(uvTable, stream[3], time, pair);
-            GXWGFifo.u16 = stream[4];
-            GXWGFifo.u16 = stream[4];
+            GXPosition1x16(stream[4]);
+            GXNormal1x16(stream[4]);
             SendJitteredUv(uvTable, stream[5], time, pair);
-            GXWGFifo.u16 = stream[6];
-            GXWGFifo.u16 = stream[6];
+            GXPosition1x16(stream[6]);
+            GXNormal1x16(stream[6]);
             SendJitteredUv(uvTable, stream[7], time, pair);
             stream += 8;
         }

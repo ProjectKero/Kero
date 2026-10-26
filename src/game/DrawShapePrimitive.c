@@ -60,15 +60,15 @@ void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertexBuffer)
         GXSetArray(GX_VA_TEX0, uvs, 4);
         GXBegin(GX_TRIANGLES, GX_VTXFMT0, (prim->triangleCount * 3));
         for (i = 0; i < prim->triangleCount; i++) {
-            GXWGFifo.u16 = indices[0];
-            GXWGFifo.u16 = indices[0];
-            GXWGFifo.u16 = indices[1];
-            GXWGFifo.u16 = indices[2];
-            GXWGFifo.u16 = indices[2];
-            GXWGFifo.u16 = indices[3];
-            GXWGFifo.u16 = indices[4];
-            GXWGFifo.u16 = indices[4];
-            GXWGFifo.u16 = indices[5];
+            GXPosition1x16(indices[0]);
+            GXNormal1x16(indices[0]);
+            GXTexCoord1x16(indices[1]);
+            GXPosition1x16(indices[2]);
+            GXNormal1x16(indices[2]);
+            GXTexCoord1x16(indices[3]);
+            GXPosition1x16(indices[4]);
+            GXNormal1x16(indices[4]);
+            GXTexCoord1x16(indices[5]);
             indices += 6;
         }
     } else {
@@ -83,12 +83,12 @@ void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertexBuffer)
         GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
         GXBegin(GX_TRIANGLES, GX_VTXFMT0, (prim->triangleCount * 3));
         for (i = 0; i < prim->triangleCount; i++) {
-            GXWGFifo.u16 = indices[0];
-            GXWGFifo.u16 = indices[0];
-            GXWGFifo.u16 = indices[1];
-            GXWGFifo.u16 = indices[1];
-            GXWGFifo.u16 = indices[2];
-            GXWGFifo.u16 = indices[2];
+            GXPosition1x16(indices[0]);
+            GXNormal1x16(indices[0]);
+            GXPosition1x16(indices[1]);
+            GXNormal1x16(indices[1]);
+            GXPosition1x16(indices[2]);
+            GXNormal1x16(indices[2]);
             indices += 3;
         }
     }

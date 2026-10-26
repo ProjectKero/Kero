@@ -294,16 +294,16 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 0;
+                GXTexCoord1x8(0);
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 2;
+                GXTexCoord1x8(2);
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 3;
+                GXTexCoord1x8(3);
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 1;
+                GXTexCoord1x8(1);
             }
         }
         if (fogWasOn != 0) {
@@ -698,16 +698,16 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
                 GXColor4u8(color.r, color.g, color.b, color.a);
-                GXWGFifo.u8 = (p->frame * 4) & 0xFC;
+                GXTexCoord1x8((p->frame * 4) & 0xFC);
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
                 GXColor4u8(color.r, color.g, color.b, color.a);
-                GXWGFifo.u8 = p->frame * 4 + 2;
+                GXTexCoord1x8(p->frame * 4 + 2);
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
                 GXColor4u8(color.r, color.g, color.b, color.a);
-                GXWGFifo.u8 = p->frame * 4 + 3;
+                GXTexCoord1x8(p->frame * 4 + 3);
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
                 GXColor4u8(color.r, color.g, color.b, color.a);
-                GXWGFifo.u8 = p->frame * 4 + 1;
+                GXTexCoord1x8(p->frame * 4 + 1);
             }
         }
         if (fogWasOn != 0) {

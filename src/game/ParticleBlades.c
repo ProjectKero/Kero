@@ -322,16 +322,16 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 0;
+                GXTexCoord1x8(0);
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 2;
+                GXTexCoord1x8(2);
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 3;
+                GXTexCoord1x8(3);
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 1;
+                GXTexCoord1x8(1);
             }
         }
         if (fogWasOn) {
@@ -421,16 +421,16 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
                 GXColor4u8(packedA.r, packedA.g, packedA.b, packedA.a);
-                GXWGFifo.u8 = 1;
+                GXTexCoord1x8(1);
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
                 GXColor4u8(packedB.r, packedB.g, packedB.b, packedB.a);
-                GXWGFifo.u8 = 0;
+                GXTexCoord1x8(0);
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
                 GXColor4u8(packedB.r, packedB.g, packedB.b, packedB.a);
-                GXWGFifo.u8 = 2;
+                GXTexCoord1x8(2);
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
                 GXColor4u8(packedA.r, packedA.g, packedA.b, packedA.a);
-                GXWGFifo.u8 = 3;
+                GXTexCoord1x8(3);
             }
         }
         if (fogWasOn != 0) {

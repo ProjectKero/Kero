@@ -824,13 +824,13 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
                 TransformPoints(cameraMtx.m, out, in, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
-                GXWGFifo.u32 = *(u32 *) &packed;
+                GXColor1u32(*(u32 *) &packed);
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
-                GXWGFifo.u32 = *(u32 *) &packed;
+                GXColor1u32(*(u32 *) &packed);
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
-                GXWGFifo.u32 = *(u32 *) &packed;
+                GXColor1u32(*(u32 *) &packed);
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
-                GXWGFifo.u32 = *(u32 *) &packed;
+                GXColor1u32(*(u32 *) &packed);
             }
         }
         if (fogWasOn) {

@@ -3,22 +3,24 @@
 #include "game/DrawOctreeNodeSlot.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
 #include "game/OctreeNode.h"
 
 #pragma opt_loop_invariants off
 
-/* Sends vertex index `val` once for each of the `fixed` indexed attributes
- * (position, normal and, with vertex colors, color), then once for each of
- * the `count` texture coordinate sets. */
-#define WRITE_VTX_BYTE(val, fixed, count)                    \
-    do {                                                      \
-        s32 _i;                                               \
-        for (_i = 0; _i < (fixed); _i++) {                      \
-            *(u8 *) 0xCC008000 = (val);                          \
-        }                                                      \
-        for (_i = 0; _i < (count); _i++) {                \
-            *(u8 *) 0xCC008000 = (val);                          \
-        }                                                      \
+/* Sends vertex index `val` for position, normal and, with `color`, vertex
+ * color, then once for each of the `count` texture coordinate sets. */
+#define SEND_VERTEX(val, color, count)              \
+    do {                                            \
+        s32 _i;                                     \
+        GXPosition1x8(val);                         \
+        GXNormal1x8(val);                           \
+        if (color) {                                \
+            GXColor1x8(val);                        \
+        }                                           \
+        for (_i = 0; _i < (count); _i++) {          \
+            GXTexCoord1x8(val);                     \
+        }                                           \
     } while (0)
 
 /**
@@ -52,15 +54,15 @@ void DrawOctreeNodeSlot(OctreeNode *node, s32 slot, s32 texGenCount, BOOL hasCol
         GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
         if (hasColor) {
             for (i = 0; i < triCount; i++, tri += 4) {
-                WRITE_VTX_BYTE(tri[0], 3, texGenCount);
-                WRITE_VTX_BYTE(tri[1], 3, texGenCount);
-                WRITE_VTX_BYTE(tri[2], 3, texGenCount);
+                SEND_VERTEX(tri[0], TRUE, texGenCount);
+                SEND_VERTEX(tri[1], TRUE, texGenCount);
+                SEND_VERTEX(tri[2], TRUE, texGenCount);
             }
         } else {
             for (i = 0; i < triCount; i++, tri += 4) {
-                WRITE_VTX_BYTE(tri[0], 2, texGenCount);
-                WRITE_VTX_BYTE(tri[1], 2, texGenCount);
-                WRITE_VTX_BYTE(tri[2], 2, texGenCount);
+                SEND_VERTEX(tri[0], FALSE, texGenCount);
+                SEND_VERTEX(tri[1], FALSE, texGenCount);
+                SEND_VERTEX(tri[2], FALSE, texGenCount);
             }
         }
         GXEnd();
@@ -72,22 +74,22 @@ void DrawOctreeNodeSlot(OctreeNode *node, s32 slot, s32 texGenCount, BOOL hasCol
         GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
         if (hasColor) {
             for (i = 0; i < quadCount; i++, quad += 4) {
-                WRITE_VTX_BYTE(quad[0], 3, texGenCount);
-                WRITE_VTX_BYTE(quad[1], 3, texGenCount);
-                WRITE_VTX_BYTE(quad[2], 3, texGenCount);
-                WRITE_VTX_BYTE(quad[3], 3, texGenCount);
+                SEND_VERTEX(quad[0], TRUE, texGenCount);
+                SEND_VERTEX(quad[1], TRUE, texGenCount);
+                SEND_VERTEX(quad[2], TRUE, texGenCount);
+                SEND_VERTEX(quad[3], TRUE, texGenCount);
             }
             GXEnd();
         } else {
             for (i = 0; i < quadCount; i++, quad += 4) {
-                WRITE_VTX_BYTE(quad[0], 2, texGenCount);
-                WRITE_VTX_BYTE(quad[1], 2, texGenCount);
-                WRITE_VTX_BYTE(quad[2], 2, texGenCount);
-                WRITE_VTX_BYTE(quad[3], 2, texGenCount);
+                SEND_VERTEX(quad[0], FALSE, texGenCount);
+                SEND_VERTEX(quad[1], FALSE, texGenCount);
+                SEND_VERTEX(quad[2], FALSE, texGenCount);
+                SEND_VERTEX(quad[3], FALSE, texGenCount);
             }
             GXEnd();
         }
     }
 }
 
-#undef WRITE_VTX_BYTE
+#undef SEND_VERTEX

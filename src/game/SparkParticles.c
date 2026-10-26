@@ -312,20 +312,20 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(p->pos.x + b, p->pos.y, p->pos.z + a);
                 GXColor4u8(c->r, c->g, c->b, c->a);
-                GXWGFifo.u8 = 0;
-                GXWGFifo.u8 = 0;
+                GXTexCoord1x8(0);
+                GXTexCoord1x8(0);
                 GXPosition3f32(p->pos.x + a, p->pos.y, p->pos.z - b);
                 GXColor4u8(c->r, c->g, c->b, c->a);
-                GXWGFifo.u8 = 2;
-                GXWGFifo.u8 = 2;
+                GXTexCoord1x8(2);
+                GXTexCoord1x8(2);
                 GXPosition3f32(p->pos.x - b, p->pos.y, p->pos.z - a);
                 GXColor4u8(c->r, c->g, c->b, c->a);
-                GXWGFifo.u8 = 3;
-                GXWGFifo.u8 = 3;
+                GXTexCoord1x8(3);
+                GXTexCoord1x8(3);
                 GXPosition3f32(p->pos.x - a, p->pos.y, p->pos.z + b);
                 GXColor4u8(c->r, c->g, c->b, c->a);
-                GXWGFifo.u8 = 1;
-                GXWGFifo.u8 = 1;
+                GXTexCoord1x8(1);
+                GXTexCoord1x8(1);
             }
         }
         if (fogWasOn != 0) {

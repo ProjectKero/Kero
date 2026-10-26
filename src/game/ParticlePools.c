@@ -524,16 +524,16 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(corners[0][0], corners[0][1], corners[0][2]);
                 GXColor4u8(headPacked.r, headPacked.g, headPacked.b, headPacked.a);
-                GXWGFifo.u8 = 0;
+                GXTexCoord1x8(0);
                 GXPosition3f32(corners[1][0], corners[1][1], corners[1][2]);
                 GXColor4u8(headPacked.r, headPacked.g, headPacked.b, headPacked.a);
-                GXWGFifo.u8 = 2;
+                GXTexCoord1x8(2);
                 GXPosition3f32(corners[2][0], corners[2][1], corners[2][2]);
                 GXColor4u8(tailPacked.r, tailPacked.g, tailPacked.b, tailPacked.a);
-                GXWGFifo.u8 = 3;
+                GXTexCoord1x8(3);
                 GXPosition3f32(corners[3][0], corners[3][1], corners[3][2]);
                 GXColor4u8(tailPacked.r, tailPacked.g, tailPacked.b, tailPacked.a);
-                GXWGFifo.u8 = 1;
+                GXTexCoord1x8(1);
             }
         }
         RestoreAfterPoolDraw(fogWasOn);
@@ -828,16 +828,16 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(in[0][0], in[0][1], in[0][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 0;
+                GXTexCoord1x8(0);
                 GXPosition3f32(in[1][0], in[1][1], in[1][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 2;
+                GXTexCoord1x8(2);
                 GXPosition3f32(in[2][0], in[2][1], in[2][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 3;
+                GXTexCoord1x8(3);
                 GXPosition3f32(in[3][0], in[3][1], in[3][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
-                GXWGFifo.u8 = 1;
+                GXTexCoord1x8(1);
             }
         }
         RestoreAfterPoolDraw(fogWasOn);
