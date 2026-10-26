@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Builds a review sheet from a run of the ID-colour build: for each kind of
+actor on screen, a reference image with its mask, and what the code calls it.
+
+The build (tools/actor_id_colors.patch + tools/attract_force_course.patch, run
+through tools/dolphin_run.py --window 4) alternates normal frames with frames
+where every draw is flat-shaded in its actor's render slot colour, logs a
+`SLOT n type= sub= shape= event= ...` line for every live slot every 240
+frames, and an `ATTRACTCOURSE` line when each demo course loads. This tool
+
+  1. decodes the ID frames (tools/id_frame_report.py) into per-pixel slots,
+  2. pairs each with the nearest normal frame of the same window,
+  3. looks up what each visible slot is from the nearest SLOT snapshot,
+  4. keeps, per (course, type, code, shape), the frame where it is biggest
+     and not cut off by the screen edge, and
+  5. writes OUT/index.html with a normal crop and a masked crop per kind, the
+     actor type, code name (include/game/ActorCode.h, docs/actor_codes.md) and
+     shape index, for someone to say "that is / is not what the code says".
+
+Usage:
+    python tools/id_review.py TAG [--out DIR] [--min-pixels N]
+TAG is the dolphin_run tag (build_nm/dolphin/TAG/{Dump/Frames,Logs}).
+"""
+import argparse
+import html
+import os
+import re
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import id_frame_report as idr  # noqa: E402
+
+SLOT_RE = re.compile(r'SLOT (\d+) type=(\d+) sub=(\d+) shape=(\d+) event=(-?\d+) draw=(\d+) '
+                     r'flags=([0-9a-f]+) pos=(\S+) (\S+) (\S+) frame=(\d+)')
+COURSE_RE = re.compile(r'ATTRACTCOURSE step=(\d+) table=(\d+) course=(\d+) frame=(\d+)')
+FRAME_RE = re.compile(r'framedump_(\d+)\.png')
+
+
+def read(path, enc='latin-1'):
+    with open(path, encoding=enc, errors='replace') as fh:
+        return fh.read()
+
+
+def course_names():
+    """g_stateAssetTable index (= course index) -> db name."""
+    text = read(os.path.join(ROOT, 'src/game/AssetTables.c'))
+    body = text[text.index('g_stateAssetTable[52] = {'):]
+    body = body[:body.index('};')]
+    items = re.findall(r'"([^"]*)"|NULL', body)
+    return {i: name for i, name in enumerate(items) if name}
+
+
+def type_names():
+    text = read(os.path.join(ROOT, 'include/game/Actor.h'))
+    body = text[text.index('enum ActorType {'):]
+    body = body[:body.index('};')]
+    return {int(v, 0): n[len('ACTOR_TYPE_'):] for n, v in re.findall(r'(ACTOR_TYPE_\w+)\s*=\s*(\w+)', body)}
+
+
+def code_names():
+    text = read(os.path.join(ROOT, 'include/game/ActorCode.h'))
+    return {int(v, 0): n[len('ACTOR_CODE_'):] for n, v in re.findall(r'(ACTOR_CODE_\w+)\s*=\s*(0x[0-9A-Fa-f]+)', text)}
+
+
+def code_notes():
+    notes = {}
+    path = os.path.join(ROOT, 'docs/actor_codes.md')
+    if os.path.exists(path):
+        for line in read(path, 'utf-8').splitlines():
+            m = re.match(r'\| (0x[0-9A-Fa-f]+) \| ([^|]*) \|', line)
+            if m:
+                notes[int(m.group(1), 16)] = m.group(2).strip()
+    return notes
+
+
+def parse_log(path):
+    snaps = {}  # retrace -> {slot: attrs}
+    courses = []  # (retrace, course index)
+    for line in read(path).splitlines():
+        m = SLOT_RE.search(line)
+        if m:
+            slot, typ, sub, shape, event, draw, flags, x, y, z, frame = m.groups()
+            snaps.setdefault(int(frame), {})[int(slot)] = dict(
+                type=int(typ), sub=int(sub), shape=int(shape), event=int(event), draw=int(draw),
+                flags=int(flags, 16), pos=(x, y, z))
+            continue
+        m = COURSE_RE.search(line)
+        if m:
+            courses.append((int(m.group(4)), int(m.group(3))))
+    return snaps, courses
+
+
+def frame_kind(ids):
+    """'id' for a frame in ID colours, 'blank' for black/unusable, else 'normal'."""
+    valid = float((ids >= 0).mean())
+    lit = float((ids > 0).mean())
+    if valid > 0.97 and lit > 0.15:
+        return 'id'
+    return 'blank' if float((ids == 0).mean()) > 0.985 else 'normal'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('tag')
+    ap.add_argument('--out', default=os.path.join(ROOT, 'build', 'scratch', 'id_review'))
+    ap.add_argument('--min-pixels', type=int, default=400)
+    a = ap.parse_args()
+
+    base = os.path.join(ROOT, 'build_nm', 'dolphin', a.tag)
+    frames_dir = os.path.join(base, 'Dump', 'Frames')
+    snaps, courses = parse_log(os.path.join(base, 'Logs', 'dolphin.log'))
+    if not snaps:
+        sys.exit('no SLOT lines in the log: was this the ID-colour build?')
+    names, types, codes, notes = course_names(), type_names(), code_names(), code_notes()
+    snap_times = sorted(snaps)
+
+    nums = sorted(int(FRAME_RE.match(f).group(1)) for f in os.listdir(frames_dir) if FRAME_RE.match(f))
+    kinds, decoded = {}, {}
+    for n in nums:
+        img = Image.open(os.path.join(frames_dir, 'framedump_%d.png' % n))
+        ids = idr.decode(img)
+        kinds[n] = frame_kind(ids)
+        if kinds[n] == 'id':
+            decoded[n] = ids
+    print('%d frames: %d ID, %d normal, %d blank' % (
+        len(nums), len(decoded), sum(k == 'normal' for k in kinds.values()),
+        sum(k == 'blank' for k in kinds.values())))
+
+    # Frame number -> retrace count. The two do not tick together (the dump skips
+    # frames), so fit n = slope * retrace + base through the start of each demo:
+    # a demo is a run of non-black windows between long black gaps, and the
+    # ATTRACTCOURSE line says when its course loaded.
+    window_blank = {}
+    for n in nums:
+        window_blank.setdefault(n // 50, []).append(kinds[n] == 'blank')
+    segments, cur = [], None
+    for w in sorted(window_blank):
+        if not all(window_blank[w]):
+            if cur is None:
+                cur = [w, w]
+            else:
+                cur[1] = w
+        elif cur is not None and w - cur[1] >= 6:
+            segments.append(cur)
+            cur = None
+    if cur is not None:
+        segments.append(cur)
+    segments = segments[-len(courses):]
+    if len(segments) != len(courses):
+        sys.exit('found %d demo segments for %d ATTRACTCOURSE lines' % (len(segments), len(courses)))
+    starts = np.array([seg[0] * 50 for seg in segments], dtype=np.float64)
+    loads = np.array([c[0] for c in courses], dtype=np.float64)
+    slope, base = np.polyfit(loads, starts, 1)
+    print('frame = %.3f * retrace + %.0f (fit residual max %.0f frames)' % (
+        slope, base, np.abs(slope * loads + base - starts).max()))
+
+    def retrace_of(n):
+        return (n - base) / slope
+
+    def course_at(retrace):
+        cur = None
+        for r, c in courses:
+            if r <= retrace:
+                cur = c
+        return cur
+
+    best = {}  # (course, type, sub, shape) -> record
+    for n, ids in decoded.items():
+        retrace = retrace_of(n)
+        t = min(snap_times, key=lambda s: abs(s - retrace))
+        snap = snaps[t]
+        course = course_at(retrace)
+        if course is None:
+            continue
+        partner = [m for m in (n - 1, n + 1, n - 2, n + 2, n - 3, n + 3) if kinds.get(m) == 'normal']
+        if not partner:
+            continue
+        for slot in set(np.unique(ids).tolist()) - {-1, 0, 999}:
+            attrs = snap.get(slot)
+            mask = ids == slot
+            count = int(mask.sum())
+            if attrs is None or attrs['type'] == 0 or count < a.min_pixels:
+                continue
+            ys, xs = np.nonzero(mask)
+            h, w = ids.shape
+            clipped = xs.min() == 0 or ys.min() == 0 or xs.max() == w - 1 or ys.max() == h - 1
+            key = (course, attrs['type'], attrs['sub'], attrs['shape'])
+            score = count * (0.5 if clipped else 1.0)
+            rec = best.get(key)
+            if rec is None or score > rec['score']:
+                best[key] = dict(score=score, frame=n, partner=partner[0], slot=slot, count=count,
+                                 box=(int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())),
+                                 attrs=attrs, n_slots=0)
+    # How many slots of each kind the course has (from the snapshots).
+    for key, rec in best.items():
+        course, typ, sub, shape = key
+        latest = snaps[max(t for t in snap_times if course_at(t) == course and t <= max(snap_times))] \
+            if any(course_at(t) == course for t in snap_times) else {}
+        rec['n_slots'] = sum(1 for at in latest.values()
+                             if (at['type'], at['sub'], at['shape']) == (typ, sub, shape))
+
+    os.makedirs(a.out, exist_ok=True)
+    rows = []
+    for key in sorted(best, key=lambda k: (k[0], k[1], k[2], k[3])):
+        course, typ, sub, shape = key
+        rec = best[key]
+        normal = Image.open(os.path.join(frames_dir, 'framedump_%d.png' % rec['partner'])).convert('RGB')
+        ids = decoded[rec['frame']]
+        if normal.size != (ids.shape[1], ids.shape[0]):
+            normal = normal.resize((ids.shape[1], ids.shape[0]))
+        mask = ids == rec['slot']
+        x0, y0, x1, y1 = rec['box']
+        pad = max(40, int(0.35 * max(x1 - x0, y1 - y0)))
+        cx0, cy0 = max(0, x0 - pad), max(0, y0 - pad)
+        cx1, cy1 = min(ids.shape[1], x1 + pad + 1), min(ids.shape[0], y1 + pad + 1)
+        arr = np.asarray(normal).copy()
+        plain = Image.fromarray(arr[cy0:cy1, cx0:cx1])
+        shown = arr.copy()
+        tint = np.array([255, 40, 200], dtype=np.float32)
+        shown[mask] = (shown[mask] * 0.35 + tint * 0.65).astype(np.uint8)
+        edge = mask & ~(np.roll(mask, 1, 0) & np.roll(mask, -1, 0) & np.roll(mask, 1, 1) & np.roll(mask, -1, 1))
+        shown[edge] = (255, 255, 0)
+        masked = Image.fromarray(shown[cy0:cy1, cx0:cx1])
+        scale = max(1, min(3, 320 // max(1, plain.width)))
+        stem = '%s_t%d_c%d_s%d' % (names[course].replace('.db', ''), typ, sub, shape)
+        for suffix, img in (('ref', plain), ('mask', masked)):
+            img.resize((img.width * scale, img.height * scale), Image.NEAREST).save(
+                os.path.join(a.out, '%s_%s.png' % (stem, suffix)))
+        code = codes.get(sub) if typ in (3, 12) and sub != 0xFF else None
+        rows.append(dict(course=names[course], type=typ, sub=sub, shape=shape, stem=stem, rec=rec, code=code,
+                         note=notes.get(sub, '') if code else ''))
+
+    with open(os.path.join(a.out, 'index.html'), 'w', encoding='utf-8') as fh:
+        fh.write('<!doctype html><meta charset="utf-8"><title>Actor identity review</title>'
+                 '<style>body{font:14px system-ui;margin:16px;background:#111;color:#ddd}'
+                 'table{border-collapse:collapse}td{vertical-align:top;padding:8px;border-top:1px solid #333}'
+                 'img{image-rendering:pixelated;margin-right:6px}h2{margin-top:28px}code{color:#fc6}'
+                 '.n{color:#999}</style><h1>Actor identity review</h1>'
+                 '<p>Left: the frame. Right: the same crop with the actor\'s pixels tinted. For each row: is the '
+                 'name the code gives it right?</p>')
+        cur = None
+        for r in rows:
+            if r['course'] != cur:
+                if cur is not None:
+                    fh.write('</table>')
+                cur = r['course']
+                fh.write('<h2>%s</h2><table>' % html.escape(cur))
+            tname = types.get(r['type'], str(r['type']))
+            who = ('code <code>0x%02X %s</code>' % (r['sub'], r['code'])) if r['code'] else \
+                  ('type <code>%s</code>' % html.escape(tname))
+            if r['type'] in (3, 12) and r['sub'] == 0xFF:
+                who = 'type <code>%s</code>, no actor code (plain scenery node)' % html.escape(tname)
+            elif r['type'] in (3, 12) and not r['code']:
+                who = 'code <code>0x%02X</code> (no name yet)' % r['sub']
+            fh.write('<tr><td><img src="%s_ref.png"><img src="%s_mask.png"></td><td>'
+                     '<b>%s</b>, shape %d, type %s<br>%s<br><span class="n">slot %d, %d px, event %d, '
+                     '%d slot(s) of this kind; frame %d</span></td></tr>' % (
+                         r['stem'], r['stem'], who, r['shape'], html.escape(tname), html.escape(r['note']),
+                         r['rec']['slot'], r['rec']['count'], r['rec']['attrs']['event'],
+                         r['rec']['n_slots'], r['rec']['frame']))
+        fh.write('</table>')
+    print('%d kinds -> %s' % (len(rows), os.path.join(a.out, 'index.html')))
+
+
+if __name__ == '__main__':
+    main()

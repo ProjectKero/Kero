@@ -21,6 +21,9 @@ usage: python tools/dolphin_run.py --dol PATH --tag NAME
            every disc). Default 3600.
 --keep     keep one dumped frame in K (the rest are deleted as they appear);
            1 keeps everything. Default 60.
+--window   keep W consecutive frames at each of those points instead of one
+           (the ID-colour build alternates ID and normal frames, so a pair
+           needs at least 2). Default 1.
 --speed    1 = real time, 0 = unlimited (default 0).
 --watch    real time, visible window, no frame dumping (lasts --seconds)
 --no-frames  skip frame dumping and render with the Null backend (log-only runs,
@@ -107,20 +110,20 @@ def frame_numbers(frames):
     return out
 
 
-def prune(frames, keep, newest):
-    """Delete dumped frames that are not every keep-th, except the newest
-    few (still being written)."""
+def prune(frames, keep, newest, window=1):
+    """Delete dumped frames that are not in the first `window` of every
+    keep-th run, except the newest few (still being written)."""
     if keep <= 1:
         return
     for n in frame_numbers(frames):
-        if n % keep and n < newest - 3:
+        if n % keep >= window and n < newest - 3:
             try:
                 os.remove(os.path.join(frames, f'framedump_{n}.png'))
             except OSError:
                 pass
 
 
-def run(dol, tag, movie, frames=3600, seconds=600, keep=60, card=None, speed=0, dump=True, watch=False, pad=False):
+def run(dol, tag, movie, frames=3600, seconds=600, keep=60, card=None, speed=0, dump=True, watch=False, pad=False, window=1):
     profile = write_profile(tag, speed, card, dump, watch, pad)
     frames_dir = os.path.join(profile, 'Dump', 'Frames')
     log = os.path.join(profile, 'Logs', 'dolphin.log')
@@ -139,7 +142,7 @@ def run(dol, tag, movie, frames=3600, seconds=600, keep=60, card=None, speed=0, 
                 break
             nums = frame_numbers(frames_dir)
             newest = max(nums) if nums else newest
-            prune(frames_dir, keep, newest)
+            prune(frames_dir, keep, newest, window)
             if newest >= frames:
                 ended = f'reached frame {newest}'
                 break
@@ -161,7 +164,7 @@ def run(dol, tag, movie, frames=3600, seconds=600, keep=60, card=None, speed=0, 
                 proc.wait()
     nums = frame_numbers(frames_dir)
     newest = max(nums) if nums else newest
-    prune(frames_dir, keep, newest + 10)
+    prune(frames_dir, keep, newest + 10, window)
     text = ''
     if os.path.exists(log):
         with open(log, encoding='utf-8', errors='replace') as f:
@@ -185,6 +188,7 @@ def main():
     ap.add_argument('--frames', type=int, default=3600)
     ap.add_argument('--seconds', type=int, default=600)
     ap.add_argument('--keep', type=int, default=60)
+    ap.add_argument('--window', type=int, default=1)
     ap.add_argument('--card')
     ap.add_argument('--speed', type=int, default=0)
     ap.add_argument('--pad', action='store_true', help='use your own GCPadNew.ini so a person can play (with --watch)')
@@ -198,7 +202,7 @@ def main():
         movie = os.path.join(ROOT, args.tag + '_in', 'movie.dtm')
         polls = make_dtm.write_movie(movie, args.script, args.game_id)
         print(f'{polls} polls -> {movie}')
-    result = run(args.dol, args.tag, movie, args.frames, args.seconds, args.keep, args.card, 1 if args.watch else args.speed, not (args.no_frames or args.watch), args.watch, args.pad)
+    result = run(args.dol, args.tag, movie, args.frames, args.seconds, args.keep, args.card, 1 if args.watch else args.speed, not (args.no_frames or args.watch), args.watch, args.pad, args.window)
     exc = exception_summary(result['log'])
     kept = sorted(frame_numbers(result['frames']))
     print(f"{args.tag}: ended by {result['ended']} after {result['seconds']} s, "

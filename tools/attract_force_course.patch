@@ -1,0 +1,40 @@
+diff --git a/src/game/AttractMode.c b/src/game/AttractMode.c
+index 87e11c381..991e792b7 100644
+--- a/src/game/AttractMode.c
++++ b/src/game/AttractMode.c
+@@ -97,6 +97,10 @@
+ static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
+ static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
+ 
++#define ATTRACT_FORCE_FIRST 0 /* first of the world's 8 courses; four run */
++extern void OSReport(const char *msg, ...);
++extern u32 VIGetRetraceCount(void);
++
+ /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
+ u16 g_attractCourseOrder[6];
+ f32 g_attractModeTime;
+@@ -271,6 +275,15 @@ void SeedNewGameRandomOrder(void) {
+             g_attractCourseOrder[i] = (worldOffset + slot);
+         }
+     }
++    /* Probe build (tools/attract_force_course.patch): each demo loop plays the next world (green, fire, city, ice, space). */
++    {
++        static u32 loops;
++
++        for (i = 0; i < 4; i++) {
++            g_attractCourseOrder[i] = (loops % 5) * 8 + ATTRACT_FORCE_FIRST + i;
++        }
++        loops++;
++    }
+ }
+ 
+ /* No player has a rank yet. */
+@@ -329,6 +342,8 @@ s32 StartNewGameSetup(void) {
+         u32 randomValue;
+ 
+         entry = &g_levelTable[g_attractCourseOrder[step]];
++        OSReport("ATTRACTCOURSE step=%d table=%d course=%d frame=%d\n", step, g_attractCourseOrder[step],
++                 entry->courseIndex, VIGetRetraceCount());
+ 
+         g_levelTransitionParams.flags = 1;
+         g_levelTransitionParams.mode1 = entry->mode1;

@@ -25,21 +25,35 @@ index eda451922..087b5e50d 100644
      m[0][1] = -node->rot[0].y;
      m[0][2] = -node->rot[0].z;
 diff --git a/src/game/RenderPipeline.c b/src/game/RenderPipeline.c
-index 38e60f464..821e472c9 100644
+index 38e60f464..16d49b914 100644
 --- a/src/game/RenderPipeline.c
 +++ b/src/game/RenderPipeline.c
-@@ -6,6 +6,41 @@
+@@ -5,7 +5,55 @@
+ #include <stdarg.h>
  #include <dolphin/os.h>
  
++#include "game/Actor.h"
++#include "game/DolphinRuntimeState.h"
  #include "game/TevSlotOption.h"
 +/* ID-colour build (tools/actor_id_colors.patch): every draw is flat-shaded in a colour that
 + * encodes the render slot of the actor it belongs to (0 = none). */
 +u32 g_idDrawPending;
 +u32 g_idDrawCurrent;
++/* Frames alternate: odd swaps draw the ID colours, even ones the normal picture,
++ * so one run gives adjacent normal/ID frame pairs of the same moment. */
++u32 g_idDrawEnabled;
++static u32 sIdSwapCount;
++
++extern void OSReport(const char *msg, ...);
++extern u32 VIGetRetraceCount(void);
 +
 +static void ApplyIdColorOverride(void) {
 +    u32 id = g_idDrawCurrent;
 +    GXColor c;
++
++    if (!g_idDrawEnabled) {
++        return;
++    }
 +
 +    c.r = (id % 10) * 28;
 +    c.g = ((id / 10) % 10) * 28;
@@ -70,7 +84,7 @@ index 38e60f464..821e472c9 100644
  #include "game/RenderPipeline.h"
  #include "game/TexObjCache.h"
  #include "game/RenderPipelineState.h"
-@@ -546,6 +581,7 @@ s32 ResetRenderState(void) {
+@@ -546,6 +594,7 @@ s32 ResetRenderState(void) {
          GXSetDrawSync(0xFEEB);
          GXClearGPMetric();
      }
@@ -78,7 +92,7 @@ index 38e60f464..821e472c9 100644
      rs->dirtyChannelMask |= 0x20;
      rs->lightMaskDirty = 0;
      rs->appliedLightMask = 0xFF;
-@@ -674,6 +710,8 @@ void FinishFrameCopy(void) {
+@@ -674,6 +723,8 @@ void FinishFrameCopy(void) {
  void SetScreenRenderState(void) {
      AlignedMtx44 box;
  
@@ -87,7 +101,29 @@ index 38e60f464..821e472c9 100644
      SetChannelMtx(0, g_texIdentityMtx);
      SetChannelMtx(1, g_texIdentityMtx);
      SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-@@ -1883,6 +1921,11 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
+@@ -725,6 +776,21 @@ void SwapFrameBuffer(void) {
+         g_renderState.curXfb = xfbList[next];
+         g_renderState.xfbIndex = next;
+     }
++    sIdSwapCount++;
++    g_idDrawEnabled = sIdSwapCount & 1;
++    if (sIdSwapCount % 240 == 0) {
++        s32 slot;
++
++        for (slot = 0; slot < 640; slot++) {
++            Actor *a = g_actorTable[slot];
++
++            if (a != NULL) {
++                OSReport("SLOT %d type=%d sub=%d shape=%d event=%d draw=%d flags=%08x pos=%.1f %.1f %.1f frame=%d\n",
++                         slot + 1, a->type, a->subtype, a->shapeIndex, a->eventIndex, a->drawKind, a->flags, a->pos.x, a->pos.y,
++                         a->pos.z, VIGetRetraceCount());
++            }
++        }
++    }
+ }
+ 
+ /**
+@@ -1883,6 +1949,11 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
      f32 *dst = NULL;
      s32 i;
  
@@ -99,7 +135,7 @@ index 38e60f464..821e472c9 100644
      switch (chan) {
      case 0:
          dst = &g_renderState.chanMtx[0][0][0];
-@@ -1936,6 +1979,11 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
+@@ -1936,6 +2007,11 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
      f32 *dst = NULL;
      s32 i;
  
@@ -111,7 +147,7 @@ index 38e60f464..821e472c9 100644
      g_renderState.mirrorReflection = 0;
  
      switch (chan) {
-@@ -3225,6 +3273,7 @@ void FlushChannelState(void) {
+@@ -3225,6 +3301,7 @@ void FlushChannelState(void) {
          }
          rs->vtxDescDirtyMask = 0;
      }
