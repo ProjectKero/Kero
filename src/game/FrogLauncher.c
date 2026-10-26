@@ -44,9 +44,6 @@ MotionTrailBuffer g_motionTrailBuffer;
 
 static f32 g_aimCurveTimings[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066667f, 4.8f };
 
-/* The fly's wing-beat frame for each sixteenth of its cycle: up 0-7, back down. */
-u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
-
 
 /* The launcher's carrier actors and its motion decal. */
 static inline Actor *AllocCarrier(Actor *parent) {
@@ -338,7 +335,7 @@ static inline MotionSweep *FrogSweep(RenderSlotExtraData *anim) {
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 99.93% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ * @note Match: 99.93% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog
@@ -354,7 +351,9 @@ static inline MotionSweep *FrogSweep(RenderSlotExtraData *anim) {
  *
  * NonMatching: saved-register numbering only: the trail carrier's motion
  * state in phases 2 and 3 (r25 for retail's r29) and the frog's render slot
- * state in phase 6 (r27 for r31). The distance test spells `dz` like `dx`
+ * state in phase 6 (r27 for r31). The allocator's replay wants those
+ * pointers numbered above BuildAimTrails' loop temporaries, which no named
+ * local, helper local or parameter gets. The distance test spells `dz` like `dx`
  * and squares `dx` in place, which gives those three instructions retail's
  * registers; `ease` in phase 3 is assigned in two steps for the same reason.
  */

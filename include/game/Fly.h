@@ -5,6 +5,9 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
+/* The fly's wing-beat frame for each sixteenth of its cycle. */
+extern u8 g_flyFrameCycle[16];
+
 void DrawFlySprite(Actor *node, void *item);
 
 void ReleaseFly(struct Actor *fly);

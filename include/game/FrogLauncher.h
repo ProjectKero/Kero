@@ -14,7 +14,6 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item);
 Actor *InitFrogLauncher(Actor *curve, Actor *landing);
 
 /* The 16 wing-beat frames, indexed by the fly's clock. */
-extern u8 g_flyFrameCycle[16];
 
 extern MotionTrailBuffer g_motionTrailBuffer;
 
