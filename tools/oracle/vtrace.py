@@ -7,7 +7,7 @@ them (trace.search: single changes, and EXACT orders).
 """
 import sys
 
-from _env import Engine, Trace, Unit, apply_edits, load_variants, unit_source, ROOT
+from _env import differing, Engine, Trace, Unit, apply_edits, load_variants, unit_source, ROOT
 
 unit_name, function, vfile = sys.argv[1:4]
 classes = sys.argv[4:] or ['GPR', 'FPR']
@@ -23,7 +23,7 @@ with Engine(project=ROOT) as engine:
             print('   compile:', str(score.get('compile', {}).get('console'))[:1500])
             continue
         f = score['score']['functions'][0]
-        print(f"   score: {f['match_percent']:.2f}% differing {f['stats'].get('differing')}")
+        print(f"   score: {f['match_percent']:.2f}% differing {differing(f)}")
         trace = Trace(engine, unit, files={src: t}, function=function)
         for cls in classes:
             tg = trace.target(function, cls, text=True)

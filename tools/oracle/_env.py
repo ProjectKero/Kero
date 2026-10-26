@@ -58,14 +58,16 @@ def _positional_seq(rows, side):
 def differing(fn):
     """A scored function's differing count, comparable to `elfutil.py rawdiff`.
 
-    The oracle's own stats['differing'] comes from an aligned diff: when a
-    variant emits more or fewer instructions than the target, the alignment
-    hides the shift and the count can be far below rawdiff (HandleHelpPopupInput:
-    one dropped instruction, differing 15, rawdiff 137). For those, count by
-    position instead, the way rawdiff does. Needs the score's rows.
+    The oracle's own stats['differing'] comes from an aligned diff, which
+    undercounts whenever instructions move: with one dropped instruction the
+    alignment hides the shift (HandleHelpPopupInput: differing 15, rawdiff
+    137), and with the same count but a reordered schedule it pairs the moved
+    instructions up (DrawDentedShapePrimitive variant: differing 171, rawdiff
+    245). Count by position, the way rawdiff does, whenever the score has
+    rows; fall back to the stat only without them.
     """
     stats = fn['stats']
-    if stats.get('emitted') == stats.get('original') or 'rows' not in fn:
+    if 'rows' not in fn:
         return stats.get('differing')
     t, o = _positional_seq(fn['rows'], 'target'), _positional_seq(fn['rows'], 'ours')
     return sum(1 for a, b in zip(t, o) if a != b) + abs(len(t) - len(o))

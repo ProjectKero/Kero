@@ -9,7 +9,7 @@ Find the block number with dump.py's schedule view (grep the line).
 """
 import sys
 
-from _env import Engine, Unit, apply_edits, load_variants, unit_source, ROOT
+from _env import differing, Engine, Unit, apply_edits, load_variants, unit_source, ROOT
 
 unit_name, function, vfile = sys.argv[1:4]
 block = sys.argv[4] if len(sys.argv) > 4 else '1'
@@ -25,7 +25,7 @@ with Engine(project=ROOT) as engine:
             print('   compile:', str(sc.get('compile', {}).get('console'))[:600])
             continue
         f = sc['score']['functions'][0]
-        print(f"   score {f['match_percent']:.2f}% differing {f['stats'].get('differing')}")
+        print(f"   score {f['match_percent']:.2f}% differing {differing(f)}")
         r = engine.call_one('oracle.trace', handle=unit.handle, files={src: t}, function=function,
                             views={'schedule': True, 'text': True})
         on = False
