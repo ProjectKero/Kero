@@ -17,8 +17,8 @@ typedef struct QuatSplineKey {
     Quaternion rotation;  /* 0x20 */
     Quaternion tangentOut; /* 0x30 */
     Quaternion tangentIn;  /* 0x40 */
-    f32 unk50;            /* 0x50 */
-    f32 unk54;            /* 0x54 */
+    f32 easeIn;           /* 0x50: copied from the file key, never read; probably the */
+    f32 easeOut;          /* 0x54: key's ease in and out */
     u8 pad58[8];          /* 0x58 */
 } QuatSplineKey; /* size 0x60 */
 

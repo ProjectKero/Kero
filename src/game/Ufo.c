@@ -102,7 +102,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
         third->pos.y = extra->pos.y;
         third->pos.z = extra->pos.z;
         third->callback = ApplyUfoBeamColor;
-        third->unk1B_lo = 0xE;
+        third->drawKindByte = 0xE;
         InitCtxSubtypeAndAllocExtraData(third, ACTOR_CODE_UFO_BEAM);
         partExtra = (UfoBeamExtraData *) third->extraData;
         partExtra->owner = extra;
@@ -547,7 +547,7 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
     actor->scale.x = 1.5f;
     actor->scale.y = 1.0f;
     actor->scale.z = 1.5f;
-    extra->unk25 = 0;
+    extra->drawCount = 0;
     switch (extra->state) {
     case 0:
         extra->timer += scene->frameDt;
@@ -616,14 +616,14 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
  * @note Match: 100%
  *
  * Picks one of `actor`'s own +0x74 sub-object's +0x30/+0x34 fields (+0x30
- * if its own +0x25 byte is 0 or 1, else +0x34) and writes it into the
+ * if its drawCount is 0 or 1, else +0x34) and writes it into the
  * current drawItemList's own +0x18 field, then calls SetDrawItemList(NULL)
  * followed by SetDrawItemList(drawItemList). Always returns 1.
  */
 BOOL ApplyUfoBeamColor(Actor *actor, void *item) {
     UfoBeamExtraData *sub = actor->extraData;
     DrawItemList *list = g_renderState.drawItemList;
-    u8 kind = sub->unk25;
+    u8 kind = sub->drawCount;
 
     if (kind == 0 || kind == 1) {
         list->tevColor0.rgba = sub->colorA;
@@ -643,7 +643,7 @@ BOOL ApplyUfoBeamColor(Actor *actor, void *item) {
  * @note Match: 100%
  *
  * Draw callback of a node whose extra data holds two spin angles (+0x1C,
- * +0x20) and a draw counter (+0x25, cleared here). Sets the node's scale and
+ * +0x20) and a draw counter (drawCount, cleared here). Sets the node's scale and
  * then draws its shape twice per pass, over two passes: first turned by the
  * first angle, then turned by the second and shrunk in X and Y. The first
  * pass culls back faces and writes depth; the second culls the other side and
@@ -656,7 +656,7 @@ void DrawDoubleSpinShape(Actor *node, void *item) {
     f32 shrink;
     u32 cull;
 
-    extra->unk25 = 0;
+    extra->drawCount = 0;
     node->scale.x = 1.5f;
     shrink = 1.05f;
     node->scale.y = 1.0f;
@@ -670,7 +670,7 @@ void DrawDoubleSpinShape(Actor *node, void *item) {
         BuildNodeLocalToWorldMtx(mtx.m, node);
         SetChannelMtx(0, mtx.m);
         DrawShapePrimitive(node, item);
-        extra->unk25++;
+        extra->drawCount++;
         RotYToMtx44(mtx.m, extra->spinB);
         node->scale.x *= shrink;
         node->scale.y *= shrink;
@@ -678,6 +678,6 @@ void DrawDoubleSpinShape(Actor *node, void *item) {
         BuildNodeLocalToWorldMtx(mtx.m, node);
         SetChannelMtx(0, mtx.m);
         DrawShapePrimitive(node, item);
-        extra->unk25++;
+        extra->drawCount++;
     }
 }

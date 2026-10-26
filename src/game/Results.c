@@ -306,7 +306,7 @@ void InitResultsState(void) {
         }
     }
 
-    g_resultsScreenContext->unk03 = g_levelTransitionParams.field3;
+    g_resultsScreenContext->demoIndex = g_levelTransitionParams.field3;
     scene->activeView->status = 0;
     SetVec3(&scene->activeView->camera.eye, 0.0f, 1.2f, -4.5f);
     ResetSceneViewCameraAxes(scene->activeView);
@@ -1246,7 +1246,7 @@ void SetResultsMessageText(const char *text) {
     SetTypewriterTextString(state->messageText, text);
     SetTypewriterTextPosition(state->messageText, 86.0f, 50.0f);
     SetTypewriterTextFont(state->messageText, 0);
-    SetTypewriterTextUnk26(state->messageText, 0x12);
+    SetTypewriterTextCharSpacing(state->messageText, 0x12);
     SetTypewriterTextColor(state->messageText, 0xC800);
     SetTypewriterTextCharInterval(state->messageText, 0.05f);
     SetTypewriterTextFadeSpeed(state->messageText, 4.0f);

@@ -26,7 +26,7 @@ typedef struct Movie {
     THPPlayer *player;  /* +0x0C */
     u8 *buffer;         /* +0x10: the player's work memory, sized by THPPlayerCalcNeedMemory */
     BOOL onMemory;      /* +0x14: OpenMovie's onMemory */
-    s32 unk18;          /* +0x18 */
+    s32 pad18;          /* +0x18 */
     s32 x;              /* +0x1C */
     s32 y;              /* +0x20 */
     s32 width;          /* +0x24 */

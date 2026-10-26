@@ -19,7 +19,7 @@ typedef struct MinMaxPair {
 typedef struct SpawnRanges {
     MinMaxPair ranges[6];
     s32 templateId; /* = template->0x0 */
-    u32 unk34;      /* always zeroed */
+    u32 unused34;   /* zeroed when allocated, never read */
 } SpawnRanges;
 
 /* The script resource AllocSpawnRangesFromTemplate reads. */
@@ -38,7 +38,7 @@ typedef struct SpawnRangeTemplate {
  * and populates it from `tmpl`: builds 6 (min,max) range pairs by
  * zipping 2 separate runs of 6 consecutive floats from `tmpl`
  * (+0x4..+0x18 as every range's min, +0x1C..+0x30 as every range's
- * max), plus `dst->templateId = tmpl->0x0` and `dst->unk34 = 0`.
+ * max), plus `dst->templateId = tmpl->0x0` and `dst->unused34 = 0`.
  * Stores the new buffer at `node->0x74` on success; does nothing if
  * allocation fails.
  */
@@ -59,7 +59,7 @@ void AllocSpawnRangesFromTemplate(void *node, SpawnRangeTemplate *tmpl) {
         dst->ranges[3].max = tmpl->max[3];
         dst->ranges[4].max = tmpl->max[4];
         dst->ranges[5].max = tmpl->max[5];
-        dst->unk34 = 0;
+        dst->unused34 = 0;
         ((Actor *) node)->extraData = dst;
     }
 }

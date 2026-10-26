@@ -42,7 +42,7 @@ typedef struct BubbleGhostExtraData {
 typedef struct BubbleGhostBubbleExtraData {
     u8 pad00[0x1F];
     u8 mode : 7;          /* 0x1F, upper seven bits */
-    u8 unk1F_0 : 1;
+    u8 multiplier : 1;    /* 0x1F bit 0: BonusBubbleExtraData.multiplier */
     u8 pad20[0x3C - 0x20];
     void *effectData;     /* 0x3C: the second effect's data (+0x1C) */
     struct Actor *owner;  /* 0x40 */

@@ -80,13 +80,13 @@ static inline void BuildResultsPartSecondSkeleton(Actor **actor, ResultsScreenCo
  * says it has them) and spawns the "item" prop model from sections 3-4
  * into `characterParts[5]`. Every exit reason then spawns the "box" prop
  * from sections 5-6 into `characterParts[6]`. Marks the screen's assets
- * loaded (`unk13B8` = 2).
+ * loaded (`demoLoadState` = 2).
  *
  * The first character's skeleton is built from the chosen extra data
  * (BuildExtraSecondSkeleton).
  */
 s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
-    StreamBuffer *slot = OpenDvdAudioStream(&g_demoCatPaths[ctx->unk03], "rb");
+    StreamBuffer *slot = OpenDvdAudioStream(&g_demoCatPaths[ctx->demoIndex], "rb");
 
     if (slot != NULL) {
         s32 size = GetStreamBufferLimit(slot);
@@ -183,6 +183,6 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
             Z_Free(archive);
         }
     }
-    ctx->unk13B8 = 2;
+    ctx->demoLoadState = 2;
     return 0;
 }

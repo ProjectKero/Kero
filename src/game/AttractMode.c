@@ -329,8 +329,8 @@ s32 StartNewGameSetup(void) {
         g_levelTransitionParams.players[0].id = startHole;
         g_levelTransitionParams.players[0].field2 = g_attractRivalByHole[startHole];
         g_levelTransitionParams.players[0].padSlot = -1;
-        g_levelTransitionParams.players[0].unk1 = 0;
-        g_levelTransitionParams.players[0].unk9 = 0;
+        g_levelTransitionParams.players[0].unused1 = 0;
+        g_levelTransitionParams.players[0].catapultKind = 0;
         g_levelTransitionParams.players[0].score = 0;
         ClearRanks();
         g_levelTransitionParams.exitReason = 6;
@@ -974,7 +974,7 @@ static inline void SetUpBallisticShot(LevelData *level, Actor *anim, PlayerState
         level->sweep.speed = cfg->speed;
     }
     level->aimCharge = 0.0f;
-    level->sweep.unk14 = rec->preset.params[3];
+    level->sweep.windScale = rec->preset.params[3];
     {
         f32 dist;
         Vec delta;
@@ -1745,7 +1745,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
 
     powerDelta = stickDelta = angleDelta = 0.0f;
 
-    view->unk2F1 &= ~2;
+    view->orbitFlags &= ~2;
 
     padBits = pad->held;
 
@@ -1902,13 +1902,13 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
                 case 2:
                     break;
                 case 3: {
-                    f32 height = view->unk350.y;
+                    f32 height = view->anchorEye.y;
                     Vec away;
 
-                    view->unk350.y = actor->pos.y;
-                    SubVec(&away, &view->unk350, &actor->pos);
-                    ScaleAddVec(&view->unk350, &actor->rot[2], -ComputeDistance3D(&away.x), &actor->pos);
-                    view->unk350.y = height;
+                    view->anchorEye.y = actor->pos.y;
+                    SubVec(&away, &view->anchorEye, &actor->pos);
+                    ScaleAddVec(&view->anchorEye, &actor->rot[2], -ComputeDistance3D(&away.x), &actor->pos);
+                    view->anchorEye.y = height;
                     break;
                 }
                 case 1: {
@@ -1917,7 +1917,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
                     SubVec(&away, &view->camera.eye, &actor->pos);
                     ScaleAddVec(&view->eyeGoal, &actor->rot[2], -ComputeDistance3D(&away.x), &actor->pos);
                     view->eyeGoal.y = view->camera.eye.y;
-                    view->unk2F1 |= 2;
+                    view->orbitFlags |= 2;
                     break;
                 }
                 }

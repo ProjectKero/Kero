@@ -127,7 +127,7 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
             f32 speed1, speed2;
 
             ctx->sideAccel = 0.0f;
-            ctx->anchor = ((RenderSlotExtraData *) attachedExtra)->unkF8;
+            ctx->anchor = ((RenderSlotExtraData *) attachedExtra)->moveDir;
             NormalizeVec3(&ctx->anchor);
 
             angle = ctx->angle;

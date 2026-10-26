@@ -30,8 +30,8 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
         params->players[0].field2 = variant - 1;
     }
     params->players[0].score = score;
-    params->players[0].unk1 = 0;
-    params->players[0].unk9 = 0;
+    params->players[0].unused1 = 0;
+    params->players[0].catapultKind = 0;
     params->players[0].padSlot = 0;
     params->players[0].fieldA = g_currentSaveSlot->controllerLayout;
     rival = course->characterId;
@@ -39,8 +39,8 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
         params->playerCount = 2;
         params->players[1].id = course->characterId;
         params->players[1].field2 = g_rivalPresetIds[course->characterId];
-        params->players[1].unk1 = 0;
-        params->players[1].unk9 = 0;
+        params->players[1].unused1 = 0;
+        params->players[1].catapultKind = 0;
         params->players[1].padSlot = -1;
         params->mode0 = g_holeModePairs[course->holes[hole].mode][0];
         params->mode1 = g_holeModePairs[course->holes[hole].mode][1];

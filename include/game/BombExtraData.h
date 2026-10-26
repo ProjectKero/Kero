@@ -22,7 +22,7 @@ typedef struct BombExtraData {
     KeroFiber *event; /* 0x2C: the event it is waiting for, or NULL */
     Vec baseScale;          /* 0x30: its scale at rest */
     u8 pad3C[2];
-    u8 unk3E;               /* 0x3E: cleared every tick */
+    u8 unused3E;            /* 0x3E: cleared at init and every tick; never read */
     u8 pad3F;
     f32 launchSpeed;        /* 0x40: the speed the player is let go at */
 } BombExtraData;

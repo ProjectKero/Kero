@@ -7,7 +7,7 @@
 #include "game/SpinSwitchConfig.h"
 #include "game/Scene.h"
 
-void InitSpinSwitchConfig(Actor *actor0, Actor *actor1, f32 scale, Actor *actor2, Actor *actor3, Actor *actor4, f32 unk30);
+void InitSpinSwitchConfig(Actor *actor0, Actor *actor1, f32 scale, Actor *actor2, Actor *actor3, Actor *actor4, f32 unused30);
 
 /* The subtype hit handler in game/DispatchActorHit.c's `(target, mover,
  * moverPos)` shape; `moverPos` is never read. */

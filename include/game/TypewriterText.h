@@ -34,7 +34,7 @@ typedef struct TypewriterText {
     const char *text;          /* 0x20 */
     u8 cellWidth;              /* 0x24 - the font's measureCellWidth */
     u8 cellHeight;             /* 0x25 - the font's measureCellHeight; quad height */
-    u8 unk26;                  /* 0x26 - defaults to cellWidth; callers set 0x12 or 0xA */
+    u8 charSpacing;            /* 0x26 - probably the spacing between characters: defaults to cellWidth, callers set 0x12 or 0xA; nothing reads it */
     u8 pad27;                  /* 0x27 */
     f32 timer;                 /* 0x28 */
     u16 textIndex;             /* 0x2C */
@@ -48,7 +48,7 @@ BOOL IsTypewriterTextFinished(TypewriterText *tw);
 void SetTypewriterTextFadeSpeed(TypewriterText *tw, f32 fadeSpeed);
 void SetTypewriterTextCharInterval(TypewriterText *tw, f32 charInterval);
 void SetTypewriterTextColor(TypewriterText *tw, u32 rgba);
-void SetTypewriterTextUnk26(TypewriterText *tw, u8 value);
+void SetTypewriterTextCharSpacing(TypewriterText *tw, u8 value);
 void SetTypewriterTextFont(TypewriterText *tw, s32 fontId);
 void SetTypewriterTextPosition(TypewriterText *tw, f32 x, f32 y);
 void SetTypewriterTextString(TypewriterText *tw, const char *text);

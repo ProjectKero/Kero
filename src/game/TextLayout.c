@@ -32,7 +32,7 @@ s32 LayoutText(const char *text, GlyphMetric *glyphs, DrawGlyphParams *outParams
         outParams->cellWidth = atlas->measureCellWidth;
         outParams->cellHeight = atlas->measureCellHeight;
         outParams->atlasCellWidth = atlas->atlasCellWidth;
-        outParams->unkA = atlas->unk2A;
+        outParams->atlasRowHeight = atlas->atlasRowHeight;
     }
 
     count = 0;
@@ -125,7 +125,7 @@ s32 LayoutTextLine(char *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32
         params->cellWidth = atlas->measureCellWidth;
         params->cellHeight = atlas->measureCellHeight;
         params->atlasCellWidth = atlas->atlasCellWidth;
-        params->unkA = atlas->unk2A;
+        params->atlasRowHeight = atlas->atlasRowHeight;
     }
 
     count = width = 0;

@@ -20,7 +20,7 @@ typedef struct RenderSlot {
     u8 pad28[0x2E - 0x28]; /* 0x28: unconfirmed */
     s8 linked;         /* 0x2E: set to 1 by LinkRenderSlot */
     u8 pad2F[0x34 - 0x2F]; /* 0x2F: unconfirmed */
-    s16 unk34;         /* 0x34: cleared by InitLilyPad */
+    s16 state;         /* 0x34: LilyPadExtraData.state; cleared by InitLilyPad */
     u8 pad36[0x38 - 0x36]; /* 0x36: unconfirmed */
     f32 motionA;       /* 0x38 */
     f32 motionC;       /* 0x3C */

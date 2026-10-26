@@ -17,11 +17,11 @@ typedef struct {
     u8 id;    /* +0x0 - the player/rank identifier: the costume index
                * NewGameSetup writes and PlanetSelectState reads, and the
                * 1st/2nd place player index DrawChampionCourseIntro reads.
-               * ScorecardStateInit reads it together with `unk1` as one
-               * s16. */
-    u8 unk1;  /* +0x1 - zeroed alongside `id`/`field2` by every per-player
-               * reset (PlanetSelectState, NewGameSetup,
-               * OpStartChampionOrStrokePlayPreset); no known reader. */
+               */
+    u8 unused1; /* +0x1 - zeroed alongside `id`/`field2` by every per-player
+                 * reset (PlanetSelectState, NewGameSetup,
+                 * OpStartChampionOrStrokePlayPreset) and randomized (0-3) by
+                 * SeedPreviewTransitionParams; never read. */
     u8 field2; /* +0x2 - a looked-up byte, not just a boolean flag:
                 * NewGameSetup writes `g_attractRivalByHole[startHole]` here;
                 * ExitVsSetupState and ExitVsArenaState both read
@@ -35,8 +35,9 @@ typedef struct {
                          * player; copied back from the PlayerState on exit */
     s8 padSlot; /* +0x8 - the pad the player uses, -1 for a computer player;
                  * copied to PlayerState.padSlotIndex when the level starts */
-    u8 unk9;   /* +0x9 - zeroed alongside `padSlot` by the same resets;
-                * no known reader. */
+    u8 catapultKind; /* +0x9 - the model kind SpawnLevelPlayer gives the
+                      * player's catapult; zeroed alongside `padSlot` by the
+                      * same resets. */
     u8 fieldA; /* +0xA - written by ExitVsArenaState (from
                 * `holeInfo[0x74]`); no known reader. */
     u8 pad0B;  /* +0xB - unused. */

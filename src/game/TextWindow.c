@@ -7777,7 +7777,7 @@ void DrawTextWindow(TextWindowState *window) {
  * storage, never freed).
  *
  * The decompressed buffer itself starts with a small RingBuffer-shaped
- * directory header (word0 unread here, unk4/unk8/unkC are byte
+ * directory header (word0 unread here, the three offsets are byte
  * offsets from the header's own start carving out 2 sub-ranges) - the
  * same header shape game/Font.c's FlushTextRingSegment1/2 read out
  * of g_textStringData's buffer.
@@ -7790,8 +7790,8 @@ void InitTextStringData(void) {
         buf = DecompressLzBuffer(g_textStringBlob, g_textStringBlobSize, &size);
         g_fontAtlasData = buf;
 
-        InitFontAtlas(&g_fontAtlas0, (TexImageDesc *) ((u8 *) buf + buf->unk4), buf->unk8 - buf->unk4, 0xa, 0x18, 0x8f);
-        InitFontAtlas(&g_fontAtlas1, (TexImageDesc *) ((u8 *) buf + buf->unk8), buf->unkC - buf->unk8, 0x14, 0x20, 0x9f);
+        InitFontAtlas(&g_fontAtlas0, (TexImageDesc *) ((u8 *) buf + buf->section1Offset), buf->section2Offset - buf->section1Offset, 0xa, 0x18, 0x8f);
+        InitFontAtlas(&g_fontAtlas1, (TexImageDesc *) ((u8 *) buf + buf->section2Offset), buf->endOffset - buf->section2Offset, 0x14, 0x20, 0x9f);
 
         SetFontAtlasGlyphTable(&g_fontAtlas0, g_fontGlyphTable0, NULL, NULL);
         SetFontAtlasGlyphTable(&g_fontAtlas1, g_fontGlyphTable1, NULL, NULL);

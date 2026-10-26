@@ -47,7 +47,7 @@ typedef struct {
 /* The header of an .msf model file: where its model resource and its
  * skeleton data sit in the file. */
 typedef struct MsfFile {
-    u32 unk00;
+    u32 pad00;
     s32 modelOffset;    /* 0x04 */
     s32 skeletonOffset; /* 0x08: also the model's end */
     s32 endOffset;      /* 0x0C: the skeleton's end */
@@ -119,8 +119,8 @@ void RecomputePoolBounds(ActorPool *base) {
  * binding, a vertex buffer for it, animation channel 0. */
 static inline void AttachShapeLink(RenderSlotExtraData *extraData, ParsedBlobHeader *link, Actor *actor) {
     extraData->link = link;
-    extraData->unkE0 = link->firstTexIndex;
-    extraData->unkE2 = link->firstTexBindingIndex;
+    extraData->firstTexIndex = link->firstTexIndex;
+    extraData->firstTexBindingIndex = link->firstTexBindingIndex;
     if (link != NULL) {
         extraData->vertexBuffer = AllocShapeVertexBuffer(link);
     }

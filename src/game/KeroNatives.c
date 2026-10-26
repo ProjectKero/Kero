@@ -1649,7 +1649,7 @@ void OpInitScrollAnimation(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Sets scroll animation node stack[-3]'s speeds to stack[-2] (u) and stack[-1] (v)
- * and zeroes unk18, unk1C, minU and minV.
+ * and zeroes minU, minV and the two unused halves beside them.
  */
 void OpSetTextureScroll(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1657,9 +1657,9 @@ void OpSetTextureScroll(KeroFiber *dest, void *stackRaw) {
 
     sub->u.scroll.speedU = *(f32 *) &stack[-2];
     sub->u.scroll.speedV = *(f32 *) &stack[-1];
-    sub->u.scroll.unk1C = 0;
+    sub->u.scroll.unused1C = 0;
     sub->u.scroll.minV = 0;
-    sub->u.scroll.unk18 = 0;
+    sub->u.scroll.unused18 = 0;
     sub->u.scroll.minU = 0;
 }
 
@@ -1859,8 +1859,8 @@ void OpAddSceneLight(KeroFiber *record, void *stack) {
     if (light != NULL) {
         AlignedVec4 in4;
         GXColor color;
-        GXColor unk08;
-        s32 unk0C;
+        GXColor specular;
+        s32 ambient;
         PsPair scale;
 
         light->desc.type = res->type;
@@ -1873,19 +1873,19 @@ void OpAddSceneLight(KeroFiber *record, void *stack) {
         QuantizeColor4fK((u8 *) &color, in4.v, scale);
         light->desc.color = color;
 
-        in4.v[0] = res->unk08[0];
-        in4.v[1] = res->unk08[1];
-        in4.v[2] = res->unk08[2];
+        in4.v[0] = res->specular[0];
+        in4.v[1] = res->specular[1];
+        in4.v[2] = res->specular[2];
         in4.v[3] = 0.0f;
-        QuantizeColor4fK((u8 *) &unk08, in4.v, scale);
-        light->desc.unk08 = unk08;
+        QuantizeColor4fK((u8 *) &specular, in4.v, scale);
+        light->desc.specular = specular;
 
-        in4.v[0] = res->unk0C[0];
-        in4.v[1] = res->unk0C[1];
-        in4.v[2] = res->unk0C[2];
+        in4.v[0] = res->ambient[0];
+        in4.v[1] = res->ambient[1];
+        in4.v[2] = res->ambient[2];
         in4.v[3] = 0.0f;
-        QuantizeColor4fK((u8 *) &unk0C, in4.v, scale);
-        light->desc.unk0C = unk0C;
+        QuantizeColor4fK((u8 *) &ambient, in4.v, scale);
+        light->desc.ambient = ambient;
 
         switch (res->type) {
         case LIGHT_POINT:
@@ -1893,7 +1893,7 @@ void OpAddSceneLight(KeroFiber *record, void *stack) {
             light->desc.pos.y = res->point.pos.y;
             light->desc.pos.z = res->point.pos.z;
             light->desc.range = res->point.range;
-            light->desc.unk2C = res->point.unk2C;
+            light->desc.brightness = res->point.brightness;
             light->desc.attnK[0] = res->point.attnK[0];
             light->desc.attnK[1] = res->point.attnK[1];
             light->desc.attnK[2] = res->point.attnK[2];
@@ -1907,12 +1907,12 @@ void OpAddSceneLight(KeroFiber *record, void *stack) {
             light->desc.dir.y = res->spot.dir.y;
             light->desc.dir.z = res->spot.dir.z;
             light->desc.range = res->spot.range;
-            light->desc.unk2C = res->spot.unk2C;
+            light->desc.brightness = res->spot.brightness;
             light->desc.attnK[0] = res->spot.attnK[0];
             light->desc.attnK[1] = res->spot.attnK[1];
             light->desc.attnK[2] = res->spot.attnK[2];
             light->desc.spotAngle = res->spot.spotAngle;
-            light->desc.unk40 = res->spot.unk40;
+            light->desc.spotFalloff = res->spot.spotFalloff;
             light->desc.flags = res->spot.flags;
             break;
         case LIGHT_DIRECTIONAL:
@@ -1935,7 +1935,7 @@ void OpAddSceneLight(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Quantizes the RGB color stack[-3..-1] (alpha 0) and stores it in light
- * description stack[-5]'s unk0C, color and unk08 for bits 1, 2 and 4 of
+ * description stack[-5]'s ambient, color and specular for bits 1, 2 and 4 of
  * stack[-4]; each store sets the matching bit of flags if the color is nonzero
  * and clears it otherwise.
  */
@@ -1952,8 +1952,8 @@ void OpStoreQuantizedColorByFlag(KeroFiber *record, void *stack) {
         in4.v[2] = *(f32 *) &argStack[-1];
         in4.v[3] = 0.0f;
         QuantizeColor4f((u8 *) &packed, in4.v);
-        dst->unk0C = packed;
-        if (*(u32 *) &dst->unk0C == 0) {
+        dst->ambient = packed;
+        if (*(u32 *) &dst->ambient == 0) {
             dst->flags &= ~1;
         } else {
             dst->flags |= 1;
@@ -1984,8 +1984,8 @@ void OpStoreQuantizedColorByFlag(KeroFiber *record, void *stack) {
         in4.v[2] = *(f32 *) &argStack[-1];
         in4.v[3] = 0.0f;
         QuantizeColor4f((u8 *) &packed, in4.v);
-        *(s32 *) &dst->unk08 = packed;
-        if (*(u32 *) &dst->unk08 == 0) {
+        *(s32 *) &dst->specular = packed;
+        if (*(u32 *) &dst->specular == 0) {
             dst->flags &= ~4;
         } else {
             dst->flags |= 4;
@@ -2026,11 +2026,11 @@ void SetSceneLightRange(KeroFiber *unused, void *endRaw) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Sets scene light stack[-2]'s desc.unk2C to stack[-1].
+ * Sets scene light stack[-2]'s desc.brightness to stack[-1].
  */
-void SetSceneLightUnk2C(KeroFiber *unused, void *endRaw) {
+void SetSceneLightBrightness(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    (*(SceneLight **) (end - 8))->desc.unk2C = *(f32 *) (end - 4);
+    (*(SceneLight **) (end - 8))->desc.brightness = *(f32 *) (end - 4);
 }
 
 /**
@@ -3688,7 +3688,7 @@ void OpSetShapePrimitiveTexture(KeroFiber *record, void *stack) {
             DrawItemList *slot = GetTextureCacheSlot(base, texId);
             u16 val = (listI[-1] + root->firstTexIndex);
 
-            slot->items->unk8 = val;
+            slot->items->texIndex = val;
             return;
         }
         cur = NextShapePrimitive(cur);

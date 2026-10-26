@@ -59,17 +59,17 @@ typedef struct RibbonPool {
 /* The parameters of BuildRibbonPool (build a ribbon pool). */
 typedef struct RibbonPoolParams {
     s32 taskCount;   /* 0x00: the AllocTask count */
-    s32 unk4;        /* 0x04 */
-    f32 unk8;        /* 0x08 */
-    f32 unkC;        /* 0x0C */
-    f32 unk10;       /* 0x10 */
-    f32 unk14;       /* 0x14 */
-    f32 unk18;       /* 0x18 */
-    f32 unk1C;       /* 0x1C */
-    f32 unk20;       /* 0x20 */
-    f32 unk24;       /* 0x24 */
+    s32 emitRate;    /* 0x04: the pool's fields of the same names */
+    f32 life;        /* 0x08 */
+    f32 lifeSpread;  /* 0x0C */
+    f32 length;      /* 0x10 */
+    f32 lengthEnd;   /* 0x14 */
+    f32 width;       /* 0x18 */
+    f32 widthEnd;    /* 0x1C */
+    f32 t;           /* 0x20 */
+    f32 tSpread;     /* 0x24 */
     GXColor colors[6]; /* 0x28 */
-    s32 unk40;       /* 0x40: narrowed to a s16 */
+    s32 vertexArray; /* 0x40: the pool's vertexArray, narrowed to 16 bits */
 } RibbonPoolParams;
 
 #endif

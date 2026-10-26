@@ -73,7 +73,7 @@ typedef struct SceneView {
     Plane cameraPlanes[6];   /* +0x180: the view frustum in camera space
                               * (left, top, right, bottom, near, far) */
     s32 focusActive;         /* +0x1E0: set once `focus` is filled */
-    u32 unk1E4;              /* +0x1E4: bit 0 set: translucent primitives of
+    u32 drawFlags;              /* +0x1E4: bit 0 set: translucent primitives of
                               * render slots draw straight away, unsorted */
     u8 pad1E8[0x1F0 - 0x1E8];
     SceneViewFocus focus;    /* +0x1F0 */
@@ -81,7 +81,8 @@ typedef struct SceneView {
     Mtx44 projMtx;           /* +0x270 */
     u8 pad2B0[0x2F0 - 0x2B0];
     u8 status;       /* +0x2F0: cleared on every widget by ResetScene */
-    u8 unk2F1;       /* +0x2F1: cleared by OrbitSceneViewCamera */
+    u8 orbitFlags;   /* +0x2F1: 1 the last eye step was pushed out of the level geometry,
+                      * 2 the eye is closing in on eyeGoal; cleared when a mode starts */
     u16 field0x2F2;  /* +0x2F2: set to 0xFFFF by ActivateSceneView when the widget is activated */
     Vec targetOffset;        /* +0x2F4: added to the followed actor's position */
     struct Actor *followTarget; /* +0x300 */
@@ -100,7 +101,9 @@ typedef struct SceneView {
     f32 springDamping;       /* +0x34C */
     union {
     struct {
-        Vec unk350;              /* +0x350: with status 3, kept on the aim line likewise */
+        Vec anchorEye;           /* +0x350: the eye a mode works from: where a transition (14) ends,
+                                  * the centre of a shake (12), the start of an arc chase (3, kept on
+                                  * the aim line likewise) */
         union {
             struct {
                 union {
@@ -133,7 +136,7 @@ typedef struct SceneView {
                 f32 shakeElapsed;    /* +0x370 */
             };
         };
-        Quaternion goalRot;      /* +0x380: to this one, while the eye goes to unk350 */
+        Quaternion goalRot;      /* +0x380: to this one, while the eye goes to anchorEye */
         f32 transitionTime;      /* +0x390: seconds into the transition */
         f32 transitionDuration;  /* +0x394 */
     };

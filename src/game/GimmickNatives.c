@@ -3034,7 +3034,7 @@ void OpSetSlimyLaunchParams(KeroFiber *unused, void *ctx) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Sets the Slimy actor stack[-2]'s body.unk5C to stack[-1]
+ * Sets the Slimy actor stack[-2]'s body.bounceSpeed to stack[-1]
  * (SetSlimyBounceSpeed).
  */
 void OpSetSlimyBounceSpeed(KeroFiber *record, void *stack) {
@@ -3433,7 +3433,7 @@ void OpSpawnNumberPopup(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Sets number popup actor stack[-4]'s kind to stack[-3], its timer to
- * stack[-2] and unk08 to stack[-1], resetting its state
+ * stack[-2] (stack[-1] is unused), resetting its state
  * (SetNumberPopupMode).
  */
 void OpSetNumberPopupMode(KeroFiber *dest, void *stackRaw) {
@@ -4691,10 +4691,10 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
         g_levelTransitionParams.players[flag].padSlot = 0;
         g_pendingStageIndex = 0x1D;
 
-        g_levelTransitionParams.players[1].unk1 = 0;
-        g_levelTransitionParams.players[0].unk1 = 0;
-        g_levelTransitionParams.players[1].unk9 = 0;
-        g_levelTransitionParams.players[0].unk9 = 0;
+        g_levelTransitionParams.players[1].unused1 = 0;
+        g_levelTransitionParams.players[0].unused1 = 0;
+        g_levelTransitionParams.players[1].catapultKind = 0;
+        g_levelTransitionParams.players[0].catapultKind = 0;
         g_levelTransitionParams.players[1].score = 0;
         g_levelTransitionParams.players[0].score = 0;
         g_levelTransitionParams.rank[3] = -1;

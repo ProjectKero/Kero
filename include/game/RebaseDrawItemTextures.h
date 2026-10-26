@@ -16,8 +16,8 @@ static inline void RebaseDrawItemTextures(DrawItemList *list, s32 bias) {
         s32 j;
 
         for (j = 0; j < list->itemCount; j++) {
-            if (list->items[j].unk8 >= 0) {
-                list->items[j].unk8 += bias;
+            if (list->items[j].texIndex >= 0) {
+                list->items[j].texIndex += bias;
             }
         }
     }

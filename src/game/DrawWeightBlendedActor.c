@@ -45,7 +45,7 @@ static inline void SetInterleavedWeightArrays(u8 *arrays, int stride, int weight
  * `item`. Binds a texture: `slot->textureOverride` when `slot->texMode` is
  * 1 and the override is not -1, otherwise `w->textureId`. If
  * `node->callback` is NULL, or it returns nonzero for `(node, item)`: when
- * `slot->texMode == 1`, sets bit 0x1 of `g_renderState.unk6EB` (as
+ * `slot->texMode == 1`, sets bit 0x1 of `g_renderState.texMtxSlotMask` (as
  * InstallChannel6ScrollMtx does), installs `slot->texMtx` as channel 6's
  * matrix, and sets up texcoord gen 0/tev order/tex-order-count for a
  * single texture stage.
@@ -88,7 +88,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
     if (node->callback == NULL || node->callback(node, item)) {
         switch (slot->texMode) {
         case 1:
-            g_renderState.unk6EB |= 1;
+            g_renderState.texMtxSlotMask |= 1;
             SetChannelMtx(6, slot->texMtx);
             DisableTexCoordGen(0, 0, 4, 0x1E);
             SetTevOrder(0, 0, 0, 4);

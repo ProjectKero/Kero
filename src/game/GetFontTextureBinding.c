@@ -13,6 +13,6 @@
 DrawItemListDesc *GetFontTextureBinding(void) {
     FontAtlasContext *atlas = GetFontAtlas(0);
 
-    g_fontBindingDesc.item.unk8 = atlas->fontTexIndex;
+    g_fontBindingDesc.item.texIndex = atlas->fontTexIndex;
     return &g_fontBindingDesc;
 }

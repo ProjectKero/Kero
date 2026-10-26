@@ -234,7 +234,7 @@ void UpdateTransitionAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
  * @note Match: 100%
  *
  * Starts the animation node `node` scrolling its parent's texture coordinates
- * at `speedU`/`speedV`. Only a parent shape whose unkD is 0 or 1 is
+ * at `speedU`/`speedV`. Only a parent shape whose `kind` is 0 or 1 is
  * scrolled; for any other the target is left NULL.
  */
 void InitScrollAnimation(Actor *node, f32 speedU, f32 speedV) {
@@ -246,14 +246,14 @@ void InitScrollAnimation(Actor *node, f32 speedU, f32 speedV) {
 
         state->u.scroll.speedU = speedU;
         state->u.scroll.speedV = speedV;
-        state->u.scroll.unk1C = 0;
+        state->u.scroll.unused1C = 0;
         state->u.scroll.minV = 0;
-        state->u.scroll.unk18 = 0;
+        state->u.scroll.unused18 = 0;
         state->u.scroll.minU = 0;
 
         shape = GetActorShape(parent);
 
-        if (shape->unkD == 0 || shape->unkD == 1) {
+        if (shape->kind == 0 || shape->kind == 1) {
             state->u.scroll.target = shape;
         } else {
             state->u.scroll.target = NULL;
@@ -678,10 +678,10 @@ void InitUvRotateAnimation(AnimationNodeState *state, Actor *node, s32 entry, f3
 
     state->u.uv.texture = texture;
     state->u.uv.entry = entry;
-    state->u.uv.m[0] = texture->items[entry].unk18;
-    state->u.uv.m[1] = texture->items[entry].unk1C;
-    state->u.uv.m[2] = texture->items[entry].unk20;
-    state->u.uv.m[3] = texture->items[entry].unk24;
+    state->u.uv.m[0] = texture->items[entry].indMtx00;
+    state->u.uv.m[1] = texture->items[entry].indMtx10;
+    state->u.uv.m[2] = texture->items[entry].indMtx01;
+    state->u.uv.m[3] = texture->items[entry].indMtx11;
     state->u.uv.angle = 0.0f;
     state->u.uv.rate = PI_F * degreesPerSecond / 180.0f;
 }
@@ -1081,10 +1081,10 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
 
             SinCosPoly(&sinA, &cosA, state->u.uv.angle);
             entry = &state->u.uv.texture->items[state->u.uv.entry];
-            entry->unk18 = state->u.uv.m[0] * cosA + state->u.uv.m[1] * sinA;
-            entry->unk1C = -state->u.uv.m[0] * sinA + state->u.uv.m[1] * cosA;
-            entry->unk20 = state->u.uv.m[2] * cosA + state->u.uv.m[3] * sinA;
-            entry->unk24 = -state->u.uv.m[2] * sinA + state->u.uv.m[3] * cosA;
+            entry->indMtx00 = state->u.uv.m[0] * cosA + state->u.uv.m[1] * sinA;
+            entry->indMtx10 = -state->u.uv.m[0] * sinA + state->u.uv.m[1] * cosA;
+            entry->indMtx01 = state->u.uv.m[2] * cosA + state->u.uv.m[3] * sinA;
+            entry->indMtx11 = -state->u.uv.m[2] * sinA + state->u.uv.m[3] * cosA;
             state->u.uv.angle = state->u.uv.rate * dt + state->u.uv.angle;
             if (state->u.uv.angle > (2.0f * PI_F)) {
                 state->u.uv.angle -= (2.0f * PI_F);

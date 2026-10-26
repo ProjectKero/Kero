@@ -76,7 +76,7 @@
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 
-/* Aims unkF8 along the actor's flat motion since the last frame, reversed
+/* Aims moveDir along the actor's flat motion since the last frame, reversed
  * when it moves against its facing while sinking. */
 static inline void AimAlongMotion(Actor *actor, RenderSlotExtraData *obj) {
     Vec dir;
@@ -84,11 +84,11 @@ static inline void AimAlongMotion(Actor *actor, RenderSlotExtraData *obj) {
     SubVecXZ(&dir, &actor->pos, &obj->prevPos);
     if (NormalizeVec3(&dir) > 1e-07f) {
         if (DotVec(&dir, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
-            obj->unkF8.x = -dir.x;
-            obj->unkF8.y = -dir.y;
-            obj->unkF8.z = -dir.z;
+            obj->moveDir.x = -dir.x;
+            obj->moveDir.y = -dir.y;
+            obj->moveDir.z = -dir.z;
         } else {
-            obj->unkF8 = dir;
+            obj->moveDir = dir;
         }
     }
 }
@@ -135,7 +135,7 @@ static inline BOOL SampleConveyorBelt(Actor *actor, RenderSlotExtraData *obj, f3
     AlignedMtx44 mtx;
     Vec local;
 
-    ScaleAddVec(pos, &obj->unkF8, reach, &actor->pos);
+    ScaleAddVec(pos, &obj->moveDir, reach, &actor->pos);
     if (FindGroundHeightForActor(actor, obj, pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == ACTOR_TYPE_ANIMATION
         && (link = holder->extraData)->kind == ANIMATION_KIND_CONVEYOR_BELT) {
         probe.node = hit;
@@ -183,7 +183,7 @@ static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKin
     DrawItemList *tex = GetTextureCacheSlot(g_renderState.texBindingCache, obj->link->recordTable[2]->firstPrimitive.textureId);
 
     if (tex != NULL && tex->itemCount != 0) {
-        tex->items->unk8 = (owner->color + obj->unkE0);
+        tex->items->texIndex = (owner->color + obj->firstTexIndex);
     }
 }
 
@@ -198,14 +198,14 @@ static inline BOOL IsSteepSwingCourse(void) {
     return steep;
 }
 
-/* Turns the actor's heading (obj->unkF8) about the vertical axis by a random
+/* Turns the actor's heading (obj->moveDir) about the vertical axis by a random
  * angle within +-range/2; a zero range leaves it alone. */
 static inline void JitterHeading(RenderSlotExtraData *obj, f32 range) {
     if (fabsf(range) > 1e-07f) {
         Mtx44 mtx;
 
         RotYToMtx44(mtx, range * (MTRandomFloat() - 0.5f));
-        RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
+        RotatePoint(&obj->moveDir, &obj->moveDir, mtx);
     }
 }
 
@@ -347,7 +347,7 @@ static inline BOOL LaunchSweepFromActor(Actor *actor, RenderSlotExtraData *obj, 
 
     AimSweepFromActor(sweep, dir, actor);
     sweep->speed = 1.0f;
-    obj->unkF8 = sweep->anchor;
+    obj->moveDir = sweep->anchor;
     obj->prevPos = actor->pos;
 
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
@@ -455,7 +455,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
     u32 flags;
     s32 newPhase = -1;
 
-    sub->unk7B = sub->pose;
+    sub->prevPose = sub->pose;
     sub->pose = pose;
     sub->animSpeed = 1.0f;
     flags = sub->flags & 0x9FFFDFF8;
@@ -464,7 +464,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
     switch (pose) {
     case 6:
     case 0x20:
-        sub->unk10 = 0.0f;
+        sub->poseParam = 0.0f;
         /* fallthrough */
     case 0:
     case 4:
@@ -633,16 +633,16 @@ static inline void SimulateSweepPath(MotionSweep *sweep, s32 useExtraAccel) {
  * @note Match: 100%
  *
  * StartWalkerSweep without the final speed scaling, and with +0x45 set to the
- * byte at +0x25 of the record at extraData+0x118 plus a random bit.
+ * preset's bounces plus a random bit.
  */
 void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     RenderSlotExtraData *extra = actor->extraData;
 
     extra->poseRepeats = 0;
-    extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1);
+    extra->bounceLimit = extra->preset->bounces + (MTRandomSmall() & 1);
     extra->sweep = sweep;
     extra->prevPos = actor->pos;
-    extra->unkF8 = sweep->anchor;
+    extra->moveDir = sweep->anchor;
     sweep->speed = sweep->speed * meter->power;
     SimulateSweepPath(sweep, 1);
 }
@@ -662,10 +662,10 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     RenderSlotExtraData *extra = actor->extraData;
 
     extra->poseRepeats = 0;
-    extra->unk45 = MTRandomSmall() & 1;
+    extra->bounceLimit = MTRandomSmall() & 1;
     extra->sweep = sweep;
     extra->prevPos = actor->pos;
-    extra->unkF8 = sweep->anchor;
+    extra->moveDir = sweep->anchor;
     sweep->speed = sweep->speed * meter->power;
     SimulateSweepPath(sweep, 1);
     sweep->speed *= 0.1f;
@@ -676,7 +676,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * @note Match: 100%
  *
  * Resets the walker state at `actor->extraData` for a new launch: clears
- * +0x44, sets +0x45 to the byte at +0x25 of the record at +0x118 plus a
+ * +0x44, sets +0x45 to the preset's bounces plus a
  * random bit, keeps the actor's position at +0xEC and the sub-record's
  * position (+0x24) at +0xF8, then puts the actor's position in the sub-record
  * at +0x110 (+0x18), stores `speed`/`angle` in its +0x0/+0xC, clears +0x8C,
@@ -691,9 +691,9 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 speed, f32 angle) {
     MotionSweep *sweep = extra->sweep;
 
     extra->poseRepeats = 0;
-    extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1);
+    extra->bounceLimit = extra->preset->bounces + (MTRandomSmall() & 1);
     extra->prevPos = actor->pos;
-    extra->unkF8 = sweep->anchor;
+    extra->moveDir = sweep->anchor;
     sweep->origin = actor->pos;
     sweep->speed = speed;
     sweep->angle = angle;
@@ -723,11 +723,11 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     AlignedMtx44 rot;
 
     extra->poseRepeats = 0;
-    extra->unk45 = 0;
+    extra->bounceLimit = 0;
     extra->sweep = sweep;
     extra->prevPos = actor->pos;
     RotYToMtx44(rot.m, 3.1415927f * (45.0f * (MTRandomFloat() - 0.5f)) / 180.0f);
-    RotatePoint(&extra->unkF8, &sweep->anchor, rot.m);
+    RotatePoint(&extra->moveDir, &sweep->anchor, rot.m);
     sweep->angle = -(0.17453294f * MTRandomFloat() + 1.2217306f);
     sweep->speed = CalcProjectileSpeed(1.5f + MTRandomFloat(), sweep->angle, extra->scale);
     SimulateSweepPath(sweep, 0);
@@ -818,10 +818,10 @@ void StartJumpToFly(Actor *actor, Actor *target) {
         }
     }
     part->sideAccel = 0.0f;
-    extra->unk10 = 0.0f;
-    extra->unk14 = 0.7f;
+    extra->poseParam = 0.0f;
+    extra->crouchDuration = 0.7f;
     extra->poseRepeats = 0;
-    extra->unk45 = 0;
+    extra->bounceLimit = 0;
     SetMovementPose(actor, 0x1F);
 }
 /**
@@ -831,8 +831,8 @@ void StartJumpToFly(Actor *actor, Actor *target) {
  *
  * Sets up the walker sweep record at extraData+0x110 for a launch along
  * `dir`: clears its angle and +0x8C, stores the normalised direction in
- * `anchor` (and unkF8), the actor's position in `origin` (and prevPos) and
- * `speed`, clears poseRepeats and sets unk45 to the preset's unk25 plus a
+ * `anchor` (and moveDir), the actor's position in `origin` (and prevPos) and
+ * `speed`, clears poseRepeats and sets bounceLimit to the preset's bounces plus a
  * random bit less one. When SimulateProjectileLanding accepts the sweep it
  * collects the contacts, rewinds pathCursor, fires event 13 on the actor
  * and returns 1; otherwise returns 0.
@@ -843,9 +843,9 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
 
     AimSweepFromActor(sweep, dir, actor);
     sweep->speed = speed;
-    extra->unkF8 = sweep->anchor;
+    extra->moveDir = sweep->anchor;
     extra->poseRepeats = 0;
-    extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1) - 1;
+    extra->bounceLimit = extra->preset->bounces + (MTRandomSmall() & 1) - 1;
     extra->prevPos = actor->pos;
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
         CollectSweepHits(sweep);
@@ -875,7 +875,7 @@ static inline s32 GetActiveItem(u32 levelFlags) {
  * First resets the active player's colour to 3 (refreshing the texture
  * cache entry of the kind preset's colour). No bounce while level flag
  * 0x800 is set, while item 0xE is active, or once the bounce counter
- * (`poseRepeats`) reaches `unk45`. Surface states 0x200, 0x400, 0x500 and
+ * (`poseRepeats`) reaches `bounceLimit`. Surface states 0x200, 0x400, 0x500 and
  * 0x900 never bounce; 0x8000 sets level flag 0x20 instead; 0x800/0xA00
  * bounce only the first time, 0x300/0x700 only while item 0x10 is active,
  * and 0x100 counts two bounces.
@@ -907,9 +907,9 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
                 DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
                 if (slot != NULL && slot->itemCount != 0) {
-                    u16 sum = preset->color + obj->unkE0;
+                    u16 sum = preset->color + obj->firstTexIndex;
                     DrawItemRecord *dst = slot->items;
-                    dst->unk8 = sum;
+                    dst->texIndex = sum;
                 }
             }
         }
@@ -926,11 +926,11 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         }
     }
 
-    if (++obj->poseRepeats < obj->unk45) {
+    if (++obj->poseRepeats < obj->bounceLimit) {
         track = obj->sweep;
         switch (state114 & 0xff00) {
         case 0x100:
-            if (++obj->poseRepeats >= obj->unk45) {
+            if (++obj->poseRepeats >= obj->bounceLimit) {
                 return 0;
             }
             break;
@@ -977,7 +977,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 
         track->pathCursor = 0;
         track->sideAccel = 0.0f;
-        track->anchor = obj->unkF8;
+        track->anchor = obj->moveDir;
 
         if (SimulateProjectileLanding(track, &track->landing, 0) != 0) {
             Vec *path = (Vec *) track->path->data;
@@ -986,7 +986,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 
             SubVecXZ(&delta, path + track->pathCount - 1, path);
             dist = ComputeXZDistance(&delta.x);
-            if (dist <= g_frogKindMovementParams[obj->modelKind].unk08) {
+            if (dist <= g_frogKindMovementParams[obj->modelKind].minBounceDist) {
                 return 0;
             }
 
@@ -1001,7 +1001,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 
                         SubVecXZ(&contactDelta, path + track->contacts[i].key - 1, path);
                         dist = ComputeXZDistance(&contactDelta.x);
-                        if (dist <= g_frogKindMovementParams[obj->modelKind].unk08) {
+                        if (dist <= g_frogKindMovementParams[obj->modelKind].minBounceDist) {
                             return 0;
                         }
                     }
@@ -1069,7 +1069,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
             s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
 
             if (result == 5) {
-                extra->unk60 = *g_groundHitPosition;
+                extra->wallNormal = *g_groundHitPosition;
                 extra->supportNode = NULL;
                 SetMovementPose(actor, 0x17);
             } else if (result >= 0) {
@@ -1115,7 +1115,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
  * Once `obj->animTime >= 0x50c` (the track-following branch) it also calls
  * `SetMovementPose(self, 0xc)` past 0x580, then always
  * `FindGroundHeightWithOctree`: 5 copies `*g_groundHitPosition` into
- * `obj->unk60`, clears `obj->supportNode` and switches to pose 0x17; >= 0 sets
+ * `obj->wallNormal`, clears `obj->supportNode` and switches to pose 0x17; >= 0 sets
  * `actor->pos.y = localVec[0] + obj->rootPos.z`. Only below 0x50c does it blend
  * the root motion, RefineActorGroundY and search the trajectory array;
  * both then reach the shared sweep tail.
@@ -1150,7 +1150,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
             result = FindGroundHeightWithOctree(actor, obj, &height, NULL);
 
             if (result == 5) {
-                obj->unk60 = *g_groundHitPosition;
+                obj->wallNormal = *g_groundHitPosition;
                 obj->supportNode = 0;
                 SetMovementPose(actor, 0x17);
             } else if (result >= 0) {
@@ -1165,11 +1165,11 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
     ProbeForWall(actor, obj);
 }
 
-/* Sets the marker sweep up for a lob from the actor along unkF8 at the
+/* Sets the marker sweep up for a lob from the actor along moveDir at the
  * fixed lob angle (-1.0471976, 60 degrees), `angle` adding to its range. */
 static inline void AimLobMarker(MotionSweep *marker, f32 angle, RenderSlotExtraData *obj, Actor *actor) {
     marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, obj->scale);
-    marker->anchor = obj->unkF8;
+    marker->anchor = obj->moveDir;
     marker->origin = actor->pos;
     marker->sideAccel = 0.0f;
 }
@@ -1261,12 +1261,12 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
                     StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
                     if (GetStickWorldDirection(&stickDir) != 0) {
-                        obj->unkF8 = stickDir;
+                        obj->moveDir = stickDir;
                         goto steered;
                     }
                 }
                 RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                RotatePoint(&obj->unkF8, &obj->unkF8, rotMtx);
+                RotatePoint(&obj->moveDir, &obj->moveDir, rotMtx);
 steered:
 
                 bound = FloorBoundAt(&landingProbe, &actor->pos);
@@ -1343,7 +1343,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
             s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
 
             if (result == 5) {
-                extra->unk60 = *g_groundHitPosition;
+                extra->wallNormal = *g_groundHitPosition;
                 extra->supportNode = NULL;
                 SetMovementPose(actor, 0x17);
             } else if (result >= 0) {
@@ -1411,7 +1411,7 @@ static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Act
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
  * on animIndex (+0xBC):
- * - 0: the crouch. Plays the anim until unk10 reaches unk14 (0.7f), then
+ * - 0: the crouch. Plays the anim until poseParam reaches crouchDuration (0.7f), then
  *   switches to the jump anim (0x17), sets the sweep's landing and the
  *   jump is under way.
  * - 5 or 23 (the jump): until animTime (+0xB8) reaches 0xE9 the jump plays on
@@ -1444,8 +1444,8 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
     switch (obj->animIndex) {
     case 0:
         AdvanceAnimTimerAndEvaluate(actor, dt);
-        obj->unk10 = obj->unk10 + dt;
-        if (obj->unk10 >= obj->unk14) {
+        obj->poseParam = obj->poseParam + dt;
+        if (obj->poseParam >= obj->crouchDuration) {
             MotionSweep *marker;
 
             SwitchAnimChannel(actor, 0x17);
@@ -1453,7 +1453,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
 
             marker = obj->sweep;
             {
-                obj->unkF8 = marker->anchor;
+                obj->moveDir = marker->anchor;
 
                 if (SimulateProjectileLanding(marker, &marker->landing, 0) == 0) {
                     SwitchAnimChannel(actor, 4);
@@ -1721,7 +1721,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                         return;
                     }
                     if (found->normal.y < 0.25881904f) {
-                        obj->unk60 = found->normal;
+                        obj->wallNormal = found->normal;
                         obj->supportNode = NULL;
                         SetMovementPose(actor, 0x17);
                         return;
@@ -2002,16 +2002,16 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, RenderSlotExtraData *obj, v
             MotionSweep *marker;
             f32 speed;
 
-            obj->unkF8.x = ledge->normal.x;
-            obj->unkF8.y = 0.0f;
-            obj->unkF8.z = ledge->normal.z;
-            NormalizeVec3(&obj->unkF8);
+            obj->moveDir.x = ledge->normal.x;
+            obj->moveDir.y = 0.0f;
+            obj->moveDir.z = ledge->normal.z;
+            NormalizeVec3(&obj->moveDir);
 
             speed = 0.5f * MTRandomFloat() + 0.5f;
             marker = obj->sweep;
             marker->angle = 0.0f;
             marker->speed = CalcProjectileSpeed(speed, 0.0f, obj->scale);
-            marker->anchor = obj->unkF8;
+            marker->anchor = obj->moveDir;
             marker->origin = actor->pos;
             marker->sideAccel = 0.0f;
             if (TryCollectMotionSweep(marker)) {
@@ -2194,11 +2194,11 @@ ledge_search:
                 SubVecXZ(&dir, &actor->pos, &extra->prevPos);
                 if (NormalizeVec3(&dir) > 1e-07f) {
                     if (DotVec(&dir, &actor->rot[2]) < 0.0f && extra->rootDelta.y < 0.0f) {
-                        extra->unkF8.x = -dir.x;
-                        extra->unkF8.y = -dir.y;
-                        extra->unkF8.z = -dir.z;
+                        extra->moveDir.x = -dir.x;
+                        extra->moveDir.y = -dir.y;
+                        extra->moveDir.z = -dir.z;
                     } else {
-                        extra->unkF8 = dir;
+                        extra->moveDir = dir;
                     }
                 }
             }
@@ -2278,7 +2278,7 @@ collision_tail:
  * @note Match: 100%
  *
  * Moves an actor along its facing by the forward distance its animation's root
- * bone covered this frame (`rootDelta.y` scaled by `unk10`) and settles it on
+ * bone covered this frame (`rootDelta.y` scaled by `poseParam`) and settles it on
  * the ground: the point is probed (FindFirstGroundHit) and its height eased a
  * quarter of the way onto the floor under it (or the ceiling over it, or the
  * nearer of the two when both are found). On a surface steeper than
@@ -2297,7 +2297,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 hit;
 
     if (fabsf(obj->rootDelta.y) > 1e-07f) {
-        f32 travel = obj->rootDelta.y * obj->unk10;
+        f32 travel = obj->rootDelta.y * obj->poseParam;
 
         ScaleAddVec(&newPos, &actor->rot[2], travel, &actor->pos);
     } else {
@@ -2405,7 +2405,7 @@ static inline void SparkUnderShapeMidpoint(Actor *actor, RenderSlotExtraData *ob
  * standard collision-dispatch block).
  *
  * The middle section blends `self`'s cached Y toward `extra->rootPos.z` (a
- * target), scaled by `extra->rootDelta.y*extra->unk10` when clamped by
+ * target), scaled by `extra->rootDelta.y*extra->poseParam` when clamped by
  * `1e-07f`, classifies the blended position against the movement
  * band (FindFirstGroundHit) twice (once to decide whether to
  * spawn a trail-marker record when the actor is moving the "wrong way"
@@ -2438,17 +2438,17 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
 
     if (extra->flags & 0x800) {
         extra->flags &= ~0x810;
-        NormalizeVec3Into(&actor->rot[2], &extra->unkF8);
+        NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
 
         CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
         actor->rot[1] = g_unitAxes[1];
 
-        if (FindGroundReachFraction(actor, extra, &extra->unk10, g_frogKindMovementParams[extra->modelKind].unk00) != 0 ||
-            FindSteppableNodeAhead(actor, g_frogKindMovementParams[extra->modelKind].unk00) != 0) {
+        if (FindGroundReachFraction(actor, extra, &extra->poseParam, g_frogKindMovementParams[extra->modelKind].pose17Reach) != 0 ||
+            FindSteppableNodeAhead(actor, g_frogKindMovementParams[extra->modelKind].pose17Reach) != 0) {
             extra->flags |= 0x1000;
         }
 
-        extra->unk47 = ((MTRandomSmall() & 3) + 3);
+        extra->sparkFrames = ((MTRandomSmall() & 3) + 3);
         if (!(extra->flags & 0x10)) {
             extra->flags |= 0x10;
             StartSparkleFlash(actor);
@@ -2463,7 +2463,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
 
         pos.y -= extra->rootPos.z;
         if (fabsf(extra->rootDelta.y) > 1e-07f) {
-            ScaleAddVec(&pos, &actor->rot[2], extra->rootDelta.y * extra->unk10, &pos);
+            ScaleAddVec(&pos, &actor->rot[2], extra->rootDelta.y * extra->poseParam, &pos);
         }
 
         {
@@ -2474,7 +2474,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
             stepB = extra->rootDelta.z;
             if ((stepB > 0.0f && bound < pos.y) ||
                 (stepB < 0.0f && bound > pos.y)) {
-                if (!(extra->preset->unk26 & 2)) {
+                if (!(extra->preset->abilityFlags & 2)) {
                     s32 zone;
                     if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
                         zone = -1;
@@ -2513,12 +2513,12 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
                                 StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
                                 if (GetStickWorldDirection(&stickDir) != 0) {
-                                    extra->unkF8 = stickDir;
+                                    extra->moveDir = stickDir;
                                     goto steered;
                                 }
                             }
                             RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                            RotatePoint(&extra->unkF8, &extra->unkF8, rotMtx);
+                            RotatePoint(&extra->moveDir, &extra->moveDir, rotMtx);
 steered:
 
                             bound = FloorBoundAt(&landingProbe, &actor->pos);
@@ -2594,16 +2594,16 @@ steered:
                 if (NormalizeVec3(&delta) > 1e-07f) {
                     f32 dot = DotVec(&delta, &actor->rot[2]);
                     if (dot < 0.0f && extra->rootDelta.y < 0.0f) {
-                        extra->unkF8.x = -delta.x;
-                        extra->unkF8.y = -delta.y;
-                        extra->unkF8.z = -delta.z;
+                        extra->moveDir.x = -delta.x;
+                        extra->moveDir.y = -delta.y;
+                        extra->moveDir.z = -delta.z;
                     } else {
-                        extra->unkF8 = delta;
+                        extra->moveDir = delta;
                     }
                 }
 
-                if (extra->unk47 != 0) {
-                    extra->unk47 -= 1;
+                if (extra->sparkFrames != 0) {
+                    extra->sparkFrames -= 1;
                     SparkUnderShapeMidpoint(actor, extra);
                 }
 
@@ -2655,7 +2655,7 @@ void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) 
 
     if (obj->flags & 0x800) {
         obj->flags &= ~0x800;
-        NormalizeVec3Into(&actor->rot[2], &obj->unkF8);
+        NormalizeVec3Into(&actor->rot[2], &obj->moveDir);
 
         CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
         actor->rot[1] = g_unitAxes[1];
@@ -2694,12 +2694,12 @@ void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) 
                 StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
-                    obj->unkF8 = stickDir;
+                    obj->moveDir = stickDir;
                     goto steered;
                 }
             }
             RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-            RotatePoint(&obj->unkF8, &obj->unkF8, rotMtx);
+            RotatePoint(&obj->moveDir, &obj->moveDir, rotMtx);
 steered:
 
             bound = FloorBoundAt(&landingProbe, &actor->pos);
@@ -2751,14 +2751,14 @@ steered:
  * tries FindGroundReachFraction then FindSteppableNodeAhead (both passed a per-segment
  * threshold from the shared `g_frogKindMovementParams` table, indexed by
  * `obj->modelKind`), forwarding to UpdateSwingTrajectoryMovementState on success; otherwise resets
- * `obj->unk46` (a sub-phase byte) and `obj->animSpeed` (from one of 2 level-
+ * `obj->swingStage` (a sub-phase byte) and `obj->animSpeed` (from one of 2 level-
  * state-gated constants). Then ticks the anim clock and calls
  * StepRootMotionOnGround (its return latched for later), normalizes the
  * self-to-obj delta and mirrors it into `obj->0xf8.../0x100...`
  * (negated if it and `obj->rootDelta.y` both point the "wrong way" against
- * `self->0x5c...`, a fixed heading vector). Runs `obj->unk46`'s own
+ * `self->0x5c...`, a fixed heading vector). Runs `obj->swingStage`'s own
  * 2-stage swing-duration state machine (gated by
- * `g_frogKindMovementParams[obj->modelKind].0xC/0xE`), and while `obj->unk47`'s swing
+ * `g_frogKindMovementParams[obj->modelKind].pose19SparkFrame/pose19SparkFrame2`), and while `obj->sparkFrames`'s swing
  * counter is running, applies a scaled position nudge (segment
  * midpoint blended via FindFirstGroundHit's band classification) then
  * SpawnSpark. If StepRootMotionOnGround returned 0, computes a fixed-axis
@@ -2782,21 +2782,21 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
     if (obj->flags & 0x800) {
         obj->flags &= ~0x800;
 
-        if (FindGroundReachFraction(actor, obj, &obj->unk10, g_frogKindMovementParams[obj->modelKind].unk04) != 0) {
+        if (FindGroundReachFraction(actor, obj, &obj->poseParam, g_frogKindMovementParams[obj->modelKind].pose19Reach) != 0) {
             obj->flags |= 0x1000;
-            if (obj->unk10 < 0.5f) {
+            if (obj->poseParam < 0.5f) {
                 SetMovementPose(actor, 0x14);
                 UpdateSwingTrajectoryMovementState(actor, obj, dt);
                 return;
             }
-        } else if (FindSteppableNodeAhead(actor, g_frogKindMovementParams[obj->modelKind].unk04) != 0) {
+        } else if (FindSteppableNodeAhead(actor, g_frogKindMovementParams[obj->modelKind].pose19Reach) != 0) {
             obj->flags |= 0x1000;
             SetMovementPose(actor, 0x14);
             UpdateSwingTrajectoryMovementState(actor, obj, dt);
             return;
         }
 
-        obj->unk46 = 0;
+        obj->swingStage = 0;
         if (g_levelData->courseIndex == 0x13) {
             obj->animSpeed = 0.8f;
         } else {
@@ -2814,36 +2814,36 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         if (NormalizeVec3(&delta) > 1e-07f) {
             f32 dot = DotVec(&delta, &actor->rot[2]);
             if (dot < 0.0f && obj->rootDelta.y < 0.0f) {
-                obj->unkF8.x = -delta.x;
-                obj->unkF8.y = -delta.y;
-                obj->unkF8.z = -delta.z;
+                obj->moveDir.x = -delta.x;
+                obj->moveDir.y = -delta.y;
+                obj->moveDir.z = -delta.z;
             } else {
-                obj->unkF8 = delta;
+                obj->moveDir = delta;
             }
         }
     }
 
     {
-        u8 stage = obj->unk46;
+        u8 stage = obj->swingStage;
 
         switch (stage) {
         case 0:
-            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].unk0C) {
-                obj->unk46 = stage + 1;
-                obj->unk47 = ((MTRandomSmall() & 7) + 4);
+            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].pose19SparkFrame) {
+                obj->swingStage = stage + 1;
+                obj->sparkFrames = ((MTRandomSmall() & 7) + 4);
             }
             break;
         case 1:
-            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].unk0E) {
-                obj->unk46 = stage + 1;
-                obj->unk47 += (MTRandomSmall() & 7) + 4;
+            if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].pose19SparkFrame2) {
+                obj->swingStage = stage + 1;
+                obj->sparkFrames += (MTRandomSmall() & 7) + 4;
             }
             break;
         }
     }
 
-    if (obj->unk47 != 0) {
-        obj->unk47 -= 1;
+    if (obj->sparkFrames != 0) {
+        obj->sparkFrames -= 1;
         SparkUnderShapeMidpoint(actor, obj);
     }
 
@@ -2861,7 +2861,7 @@ static inline s32 LaunchSwingSweep(Actor *actor, RenderSlotExtraData *obj, f32 r
 
     marker->angle = angle;
     marker->speed = CalcProjectileSpeed(radius, angle, obj->scale);
-    marker->anchor = obj->unkF8;
+    marker->anchor = obj->moveDir;
     marker->origin = actor->pos;
     marker->sideAccel = 0.0f;
     return TryCollectMotionSweep(marker);
@@ -2873,7 +2873,7 @@ static inline s32 LaunchSwingSweep(Actor *actor, RenderSlotExtraData *obj, f32 r
  * @note Match: 100%
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
- * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
+ * swing itself: it runs the swing-duration sub-state machine (swingStage/sparkFrames,
  * as UpdateSwingRotationMovementState does), spawns sparks at the segment
  * midpoint while the counter runs, and at the end either launches the
  * walker along a new motion sweep or steps it by its root motion. Anim 5
@@ -2897,8 +2897,8 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 
     if (obj->flags & 0x800) {
         obj->flags &= ~0x828;
-        obj->unk45 = 0;
-        obj->unk46 = 0;
+        obj->bounceLimit = 0;
+        obj->swingStage = 0;
     }
 
     switch (obj->animIndex) {
@@ -2906,22 +2906,22 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
         AdvanceAnimTimerAndEvaluate(actor, dt);
 
         {
-            u8 stage = obj->unk46;
+            u8 stage = obj->swingStage;
 
             if (stage == 0) {
-                if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].unk10) {
-                    obj->unk46 = stage + 1;
-                    obj->unk47 = 3;
+                if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].pose20SparkFrame) {
+                    obj->swingStage = stage + 1;
+                    obj->sparkFrames = 3;
                 }
             }
         }
 
-        if (obj->unk47 != 0) {
-            obj->unk47 -= 1;
+        if (obj->sparkFrames != 0) {
+            obj->sparkFrames -= 1;
             SparkUnderShapeMidpoint(actor, obj);
         }
 
-        if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].unk12) {
+        if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].pose20LaunchFrame) {
             f32 dur;
 
             if (obj->flags & 0x1000) {
@@ -2932,7 +2932,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
             dur = IsSteepSwingCourse() ? -1.0471976f : -0.7853982f;
 
             {
-                f32 launchRadius = 1.5f * g_frogKindMovementParams[obj->modelKind].unk04;
+                f32 launchRadius = 1.5f * g_frogKindMovementParams[obj->modelKind].pose19Reach;
 
                 if (!LaunchSwingSweep(actor, obj, launchRadius, dur)) {
                     SwitchAnimChannel(actor, 4);
@@ -3069,7 +3069,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
  * (slot + 0x84, mirrored to slot + 0x7B once the sound plays) and points the
  * surface texture at the matching frame. Each frame it follows the ground
  * (RefineActorGroundY); when that finds nothing it launches the trail marker from the
- * actor's own record (event 0xD), and after the state timer (extra->unk10)
+ * actor's own record (event 0xD), and after the state timer (extra->poseParam)
  * passes 1.0f it hands off to event 4.
  */
 void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
@@ -3129,9 +3129,9 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
         marker = record->sweep;
         AimSweepFromActor(marker, &actor->rot[2], actor);
         marker->speed = 0.0f;
-        record->unkF8 = marker->anchor;
+        record->moveDir = marker->anchor;
         record->poseRepeats = 0;
-        record->unk45 = record->preset->unk25 + (MTRandomSmall() & 1) - 1;
+        record->bounceLimit = record->preset->bounces + (MTRandomSmall() & 1) - 1;
         record->prevPos = actor->pos;
 
         if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
@@ -3141,8 +3141,8 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
         }
     }
 
-    extra->unk10 = extra->unk10 + dt;
-    if (extra->unk10 >= 1.0f) {
+    extra->poseParam = extra->poseParam + dt;
+    if (extra->poseParam >= 1.0f) {
         SetMovementPose(actor, 4);
     }
 }
@@ -3313,7 +3313,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
             }
         }
 
-        if ((probe.platformNode->flags & 0x1000) && !(obj->preset->unk26 & 2)) {
+        if ((probe.platformNode->flags & 0x1000) && !(obj->preset->abilityFlags & 2)) {
             if (GetActiveItem(g_levelData->flags) != 0xa) {
                 /* A lava bounce. The fifth one ends the run (SFX_SHOT_LOST, pose 0xE);
                  * earlier ones play the bounce sounds, start the sparkle trail and
@@ -3337,12 +3337,12 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
                     StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
                     if (GetStickWorldDirection(&aim) != 0) {
-                        obj->unkF8 = aim;
+                        obj->moveDir = aim;
                         goto steered;
                     }
                 }
                 RotYToMtx44(mtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
+                RotatePoint(&obj->moveDir, &obj->moveDir, mtx);
 steered:
                 bound = FloorBoundAt(&landingProbe, &actor->pos);
                 if (actor->pos.y < bound) {
@@ -3527,16 +3527,16 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
                     if (fabsf(tangent->y) > 0.9396926f) {
                         tangent = &actor->rot[1];
                     }
-                    dot = DotVec(&obj->unkF8, tangent);
+                    dot = DotVec(&obj->moveDir, tangent);
                 }
                 if (dot < 0.0f) {
-                    nudge.x = obj->unkF8.x;
+                    nudge.x = obj->moveDir.x;
                     nudge.y = 0.0f;
-                    nudge.z = obj->unkF8.z;
+                    nudge.z = obj->moveDir.z;
                 } else {
-                    nudge.x = -obj->unkF8.x;
+                    nudge.x = -obj->moveDir.x;
                     nudge.y = 0.0f;
-                    nudge.z = -obj->unkF8.z;
+                    nudge.z = -obj->moveDir.z;
                 }
 
                 if (!LaunchSweepFromActor(actor, obj, &nudge)) {
@@ -3923,7 +3923,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
         }
     }
 
-    if ((s32) g_levelData->courseIndex != 0x13 || extra->unk7B != 0x17) {
+    if ((s32) g_levelData->courseIndex != 0x13 || extra->prevPose != 0x17) {
         ProbeForWall(actor, extra);
     }
 }
@@ -4272,7 +4272,7 @@ static inline void ProbeAheadOfTrackStep(Actor *actor, RenderSlotExtraData *extr
     kind = ProbePathGroundAhead(actor, extra, 4, pos, &hitOut);
     switch (kind) {
     case 2:
-        if (!(extra->preset->unk26 & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
+        if (!(extra->preset->abilityFlags & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
             SetMovementPose(actor, 0x12);
             goto turn;
         }
@@ -4280,7 +4280,7 @@ static inline void ProbeAheadOfTrackStep(Actor *actor, RenderSlotExtraData *extr
     case 3:
         SetMovementPose(actor, 0x11);
     turn:
-        NormalizeVec3Into(&actor->rot[2], &extra->unkF8);
+        NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
         CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
         actor->rot[1] = g_unitAxes[1];
         break;
@@ -4441,7 +4441,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         Vec *nodes = (Vec *) track->path->data;
 
         if (cursor >= extra->replayPathEnd) {
-            actor->pos = extra->unk20;
+            actor->pos = extra->replayEndPos;
             extra->pose = 8;
             break;
         }
@@ -4484,7 +4484,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         actor->pos = moved;
 
         if (extra->flags & 0x80000000U) {
-            SetMovementPose(actor, extra->unk7B);
+            SetMovementPose(actor, extra->prevPose);
         }
 
         PushOutOfWallAhead(actor, extra);
@@ -4832,7 +4832,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
  * Standing on a ground node whose owner (groundNode->extraData) is a
  * animation node, it fires event 0x18 when that owner's kind byte is 0x18.
  * With no ground node it fires event 6 when there is a contact, else
- * dispatches on the high byte of the probe result (unk114):
+ * dispatches on the high byte of the cached ground kind (`markerSfx`):
  *  - 0x700/0x400/0x300 pick events 0x1D/0x1C/0x1A (event 6 when the actor
  *    is already in that pose). Unless the forward axis is nearly
  *    perpendicular to the velocity, moveVelocity becomes the forward axis
@@ -5267,7 +5267,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
     OctreeRoot *root;
     GroundProbe probe;
 
-    limit = g_frogKindMovementParams[extra->modelKind].unk08;
+    limit = g_frogKindMovementParams[extra->modelKind].minBounceDist;
     span = reach + limit;
     /* Artificial: no-op cast, kept for register allocation. */
     ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], (f32) span, &actor->pos);
@@ -5693,7 +5693,7 @@ void SetThrowKindTexture(Actor *actor, RenderSlotExtraData *obj) {
         DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
         if (slot != NULL && slot->itemCount != 0) {
-            slot->items->unk8 = (preset->color + obj->unkE0);
+            slot->items->texIndex = (preset->color + obj->firstTexIndex);
         }
     }
 }
@@ -5707,7 +5707,7 @@ static void StartHoleCompletionCamera(Actor *actor, RenderSlotExtraData *obj) {
     SceneView *fx;
 
     if (other == NULL) {
-        ScaleAddVec(&delta, &obj->unk60, 2.0f, &actor->pos);
+        ScaleAddVec(&delta, &obj->wallNormal, 2.0f, &actor->pos);
     } else {
         ComputeNormalizedXZDelta(&delta, &other->pos, &actor->pos);
         ScaleAddVec(&delta, &delta, 2.0f, &actor->pos);

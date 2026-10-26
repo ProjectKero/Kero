@@ -158,22 +158,22 @@ static void InitSparkleLightPool(SparkleLightPool *light, Actor *node) {
 
     light->owner = node;
     light->flags = 0;
-    light->unkA = 1;
+    light->vertexArray = 1;
     light->kind = 7;
-    light->unk34 = 0;
-    light->unk38 = 1.0f;
-    light->unk3C = 0.5f;
-    light->unk40 = 0.2f;
-    light->unk44 = 0.1f;
-    light->unk48 = 1.0f;
-    light->unk50 = 0.4f;
-    light->unk54 = 0.4f;
-    light->unk58 = 0.8f;
-    light->unk5C = 0.6f;
-    light->unk60 = 0.8f;
-    light->unk64 = 0.8f;
-    light->unk68 = 0.8f;
-    light->unk6C = 0.1f;
+    light->liveCount = 0;
+    light->life = 1.0f;
+    light->lifeSpread = 0.5f;
+    light->size = 0.2f;
+    light->sizeSpread = 0.1f;
+    light->sizeEnd = 1.0f;
+    light->colorStartR = 0.4f;
+    light->colorStartG = 0.4f;
+    light->colorStartB = 0.8f;
+    light->colorStartA = 0.6f;
+    light->colorEndR = 0.8f;
+    light->colorEndG = 0.8f;
+    light->colorEndB = 0.8f;
+    light->colorEndA = 0.1f;
     particle = light->particleAge;
     for (i = 0; i < light->count; i++, particle++) {
         (*particle)[0] = -1.0f;
@@ -207,15 +207,15 @@ BOOL SpawnSpark(f32 *v) {
             }
             p->age = 0.0f;
             p->pos = *(Vec *) v;
-            p->unk10 = 2.0f * (3.1415927f * MTRandomFloat());
+            p->angle = 2.0f * (3.1415927f * MTRandomFloat());
             p->lifetime = RandomSpreadClamped(pool->range0Start, pool->range0End, 0.01f, 30.0f);
             rate = 1.0f / p->lifetime;
             p->size = RandomSpreadClamped(pool->range1Start, pool->range1End, 0.001f, 10.0f);
-            p->growth = rate * (pool->unk48 - p->size);
+            p->growth = rate * (pool->sizeEnd - p->size);
             p->start = pool->start;
             SubScaleFloat4(p->velocity.v, pool->end.v, p->start.v, rate);
-            p->unk42 = (MTRandomSmall() & 1) ? 1 : 5;
-            p->unk40 = -(MTRandomSmall() & 1) + 0xE;
+            p->rowB = (MTRandomSmall() & 1) ? 1 : 5;
+            p->rowA = -(MTRandomSmall() & 1) + 0xE;
             return TRUE;
         }
     }
@@ -341,27 +341,27 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
 /* Sets up the sparkle node's flash pool (TickSparkleFlash). */
 static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node) {
     glow->owner = node;
-    glow->unk34 = 0x20;
-    glow->unk54 = 0.25f;
-    glow->unk58 = 0.1f;
-    glow->unk4C = 0.25f;
-    glow->unk50 = 25.0f;
-    glow->unk3C = 2.0f;
-    glow->unk40 = 0.1f;
-    glow->unk64 = 0.0f;
-    glow->unk5C = 0.0f;
-    glow->unk68 = 0.01f;
-    glow->unk70 = 0.025f;
-    glow->unkE0 = 0.06666667f;
-    glow->unkE4 = 0.21960784f;
-    glow->unkE8 = 1.0f;
-    glow->unkEC = 1.0f;
-    glow->unk100 = 1.0f;
-    glow->unk104 = 1.0f;
-    glow->unk108 = 1.0f;
-    glow->unk10C = 0.5f;
-    glow->unk78 = 0.7853982f;
-    glow->unkA = 0x1E;
+    glow->emitRate = 0x20;
+    glow->life = 0.25f;
+    glow->lifeSpread = 0.1f;
+    glow->radius = 0.25f;
+    glow->cone = 25.0f;
+    glow->speed = 2.0f;
+    glow->speedSpread = 0.1f;
+    glow->gravityEnd = 0.0f;
+    glow->gravity = 0.0f;
+    glow->size = 0.01f;
+    glow->sizeEnd = 0.025f;
+    glow->colorStartR = 0.06666667f;
+    glow->colorStartG = 0.21960784f;
+    glow->colorStartB = 1.0f;
+    glow->colorStartA = 1.0f;
+    glow->colorEndR = 1.0f;
+    glow->colorEndG = 1.0f;
+    glow->colorEndB = 1.0f;
+    glow->colorEndA = 0.5f;
+    glow->rollSpread = 0.7853982f;
+    glow->vertexArray = 0x1E;
     glow->flags |= 0x44;
     glow->kind = 0xC;
 }
@@ -537,27 +537,27 @@ s32 StartSparkleFlash(Actor *actor) {
 /* Sets up the sparkle node's glow pool (TickSparkleGlow). */
 static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node) {
     glow->owner = node;
-    glow->unk34 = 0x20;
-    glow->unk54 = 0.5f;
-    glow->unk58 = 0.25f;
-    glow->unk4C = 0.5f;
-    glow->unk50 = 90.0f;
-    glow->unk3C = 0.0f;
-    glow->unk40 = 0.0f;
-    glow->unk5C = 0.0f;
-    glow->unk64 = 0.0f;
-    glow->unk68 = 0.5f;
-    glow->unk70 = 2.0f;
-    glow->unkE0 = 0.7137255f;
-    glow->unkE4 = 0.5764706f;
-    glow->unkE8 = 0.3882353f;
-    glow->unkEC = 0.1f;
-    glow->unk100 = 0.90588236f;
-    glow->unk104 = 0.827451f;
-    glow->unk108 = 0.627451f;
-    glow->unk10C = 0.0f;
-    glow->unk78 = 0.7853982f;
-    glow->unkA = 0xD;
+    glow->emitRate = 0x20;
+    glow->life = 0.5f;
+    glow->lifeSpread = 0.25f;
+    glow->radius = 0.5f;
+    glow->cone = 90.0f;
+    glow->speed = 0.0f;
+    glow->speedSpread = 0.0f;
+    glow->gravity = 0.0f;
+    glow->gravityEnd = 0.0f;
+    glow->size = 0.5f;
+    glow->sizeEnd = 2.0f;
+    glow->colorStartR = 0.7137255f;
+    glow->colorStartG = 0.5764706f;
+    glow->colorStartB = 0.3882353f;
+    glow->colorStartA = 0.1f;
+    glow->colorEndR = 0.90588236f;
+    glow->colorEndG = 0.827451f;
+    glow->colorEndB = 0.627451f;
+    glow->colorEndA = 0.0f;
+    glow->rollSpread = 0.7853982f;
+    glow->vertexArray = 0xD;
     glow->flags |= 0x44;
 }
 
@@ -801,28 +801,28 @@ s32 FadeSparkleBurstTail(void *self, TaskParticle *f) {
 /* Sets up the sparkle node's burst pool (TickSparkleBurst). */
 static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
     glow->owner = node;
-    glow->unk34 = 8;
-    glow->unk54 = 0.5f;
-    glow->unk58 = 0.25f;
-    glow->unk4C = 0.5f;
-    glow->unk50 = 0.0f;
-    glow->unk3C = 0.0f;
-    glow->unk40 = 0.0f;
-    glow->unk5C = 0.0f;
-    glow->unk64 = -0.05f;
-    glow->unk68 = 0.05f;
-    glow->unk6C = 0.1f;
-    glow->unk70 = 0.5f;
-    glow->unkE0 = 0.78431374f;
-    glow->unkE4 = 0.3372549f;
-    glow->unkE8 = 0.0f;
-    glow->unkEC = 1.0f;
-    glow->unk100 = 0.78431374f;
-    glow->unk104 = 0.78431374f;
-    glow->unk108 = 0.78431374f;
-    glow->unk10C = 1.0f;
-    glow->unk78 = 0.5235988f;
-    glow->unkA = 0x1F;
+    glow->emitRate = 8;
+    glow->life = 0.5f;
+    glow->lifeSpread = 0.25f;
+    glow->radius = 0.5f;
+    glow->cone = 0.0f;
+    glow->speed = 0.0f;
+    glow->speedSpread = 0.0f;
+    glow->gravity = 0.0f;
+    glow->gravityEnd = -0.05f;
+    glow->size = 0.05f;
+    glow->sizeSpread = 0.1f;
+    glow->sizeEnd = 0.5f;
+    glow->colorStartR = 0.78431374f;
+    glow->colorStartG = 0.3372549f;
+    glow->colorStartB = 0.0f;
+    glow->colorStartA = 1.0f;
+    glow->colorEndR = 0.78431374f;
+    glow->colorEndG = 0.78431374f;
+    glow->colorEndB = 0.78431374f;
+    glow->colorEndA = 1.0f;
+    glow->rollSpread = 0.5235988f;
+    glow->vertexArray = 0x1F;
     glow->flags |= 0x44;
 }
 

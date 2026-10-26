@@ -56,20 +56,21 @@ Actor *g_currentSpiderweb;
 s32 g_pickedActorsSettled;
 
 
-/* A per-point "fan" index triple (6 bytes); its purpose is unknown. */
+/* One triangle of the ring shape's index stream: the vertex indices of its
+ * three corners (the centre fan; vertex 0 is the centre). */
 typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
+    u16 v0;
+    u16 v1;
+    u16 v2;
 } FanIndexEntry;
 
-/* A 4-short "quad" index group (8 bytes) of the trailing ring-to-ring
- * connectivity table below; its purpose is unknown. */
+/* One quad of the ring shape's index stream: the vertex indices of its four
+ * corners, joining a ring to the next one out. */
 typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
+    u16 v0;
+    u16 v1;
+    u16 v2;
+    u16 v3;
 } QuadIndexEntry;
 
 static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData *web);
@@ -316,7 +317,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
         f32 speed;
 
         part->sideAccel = 0.0f;
-        part->anchor = holderExtra->unkF8;
+        part->anchor = holderExtra->moveDir;
         NormalizeVec3(&part->anchor);
         angle = part->angle;
         if (angle >= -1e-07f) {
@@ -558,9 +559,9 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *    being the SAME 0.25/0.5/0.75/1.0 ramp, not multiplied by scale) -
  *    i.e. a radial gradient UV, consistent with a bullseye/target-ring
  *    texture,
- *  - builds 2 small trailing index-ish tables at +0x36c (8 "fan" triples,
- *    6 bytes each) and +0x39c (24 "quad" groups, 8 bytes each), probably
- *    display-list connectivity for the ring fan,
+ *  - writes the index streams after the vertices: 8 triangles of the
+ *    centre fan at +0x36c and 24 quads joining each ring to the next at
+ *    +0x39c,
  *  - flushes the whole record from cache (DCFlushRange) and appends it
  *    to `g_scene->shapeTable` via game/AppendShapeTableEntry.c,
  *    returning ITS return value (the new shape's own index)
@@ -603,7 +604,7 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
 
     entry->primitiveCount = 1;
     entry->flags = SHAPE_RECORD_HEAP_OWNED;
-    entry->unkD = 1;
+    entry->kind = 1;
     entry->radius = scale;
 
     extentMax->x = diag;
@@ -615,20 +616,20 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     extentMin->z = -diag;
 
     entry->firstPrimitive.flags = 5;
-    entry->firstPrimitive.unk2C = 1;
+    entry->firstPrimitive.unused2C = 1;
     entry->firstPrimitive.textureId = texId;
     entry->firstPrimitive.vertexCount = 0x21;
     entry->firstPrimitive.triangleCount = 0x20;
-    entry->firstPrimitive.unk1E = 0x7a;
+    entry->firstPrimitive.unused1E = 0x7a;
     entry->firstPrimitive.size = 0x43c;
 
     *primMax = *extentMax;
     *primMin = *extentMin;
 
-    entry->firstPrimitive.unk24 = 0;
+    entry->firstPrimitive.skinDataSize = 0;
     entry->firstPrimitive.uvCount = 0;
     entry->firstPrimitive.uvSetCount = 1;
-    entry->firstPrimitive.unk2E = 0;
+    entry->firstPrimitive.unused2E = 0;
     ((u16 *) &entry->firstPrimitive.vertices[33])[0] = 8;
     ((u16 *) &entry->firstPrimitive.vertices[33])[1] = 0x18;
 
@@ -666,9 +667,9 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     }
 
     for (i = 0; i < 8; i++) {
-        fan->unk4 = 0;
-        fan->unk2 = (i + 1);
-        fan->unk0 = (i != 7) ? (i + 2) : 1;
+        fan->v2 = 0;
+        fan->v1 = (i + 1);
+        fan->v0 = (i != 7) ? (i + 2) : 1;
         fan++;
     }
 
@@ -682,15 +683,15 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
 
         for (i = 0; i < 8; i++) {
             if (i == 7) {
-                quad->unk0 = first;
-                quad->unk2 = next;
-                quad->unk4 = (i + 1 + hi);
-                quad->unk6 = (i + 1 + lo);
+                quad->v0 = first;
+                quad->v1 = next;
+                quad->v2 = (i + 1 + hi);
+                quad->v3 = (i + 1 + lo);
             } else {
-                quad->unk0 = (i + 2 + lo);
-                quad->unk2 = (i + 2 + hi);
-                quad->unk4 = (i + 1 + hi);
-                quad->unk6 = (i + 1 + lo);
+                quad->v0 = (i + 2 + lo);
+                quad->v1 = (i + 2 + hi);
+                quad->v2 = (i + 1 + hi);
+                quad->v3 = (i + 1 + lo);
             }
             quad++;
         }

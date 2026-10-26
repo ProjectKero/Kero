@@ -130,7 +130,7 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
         SetChannelMtx(i + 6, texMtx.m);
         SetTexCoordGenMtx(i, i + 0x1E);
     }
-    g_renderState.unk6EB |= anim->texGenMask;
+    g_renderState.texMtxSlotMask |= anim->texGenMask;
 
     hasColor = (prim->flags >> 1) & 1;
     uvSetCount = prim->uvSetCount;

@@ -396,11 +396,11 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
  * sound whose voice is kept in `voice`, and event 2. When the owner sets
  * 0x80000000 it hands back the flag and rewinds the spline to its start (the
  * first two control points become the home position and the carrier's own),
- * runs event 0xB and ends in state 3 with 1.1f for the owner. Until
- * then, if the owner's +0xA4 is at least 1e-07f in size, the carrier
- * is held at the home position plus the owner's offset turned by `pointMtx`;
- * a carried rider is put on the carrier's attach points as in the other
- * handlers. Returns 0.
+ * runs event 0xB and ends in state 3 with the owner's animSpeed at 1.1f.
+ * Until then, if the owner's root moved vertically this frame (rootDeltaY at
+ * least 1e-07f in size), the carrier is held at the home position plus the
+ * owner's root position turned by `pointMtx`; a carried rider is put on the
+ * carrier's attach points as in the other handlers. Returns 0.
  */
 s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     Actor *carrier;
@@ -417,7 +417,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     }
     if (owner->flags & 0x80000000) {
         owner->flags &= ~0x40000000;
-        owner->unkC0 = 2;
+        owner->pendingAnim = 2;
         ctx->splineA.points[0].x = ctx->home.x;
         ctx->splineA.points[0].y = ctx->home.y;
         ctx->splineA.points[0].z = ctx->home.z;
@@ -428,14 +428,14 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         ctx->segment = 0;
         carrier = ctx->carrier;
         StartActorEvent(carrier, 0xB);
-        owner->unkC4 = 1.1f;
+        owner->animSpeed = 1.1f;
         ctx->state = 3;
         return 1;
     }
-    if (fabsf(owner->unkA4) >= 1e-07f) {
-        offset.x = owner->unk94;
-        offset.z = owner->unk98;
-        offset.y = owner->unk9C;
+    if (fabsf(owner->rootDeltaY) >= 1e-07f) {
+        offset.x = owner->rootPosX;
+        offset.z = owner->rootPosY;
+        offset.y = owner->rootPosZ;
         RotatePoint(&offset, &offset, ctx->pointMtx);
         AddVec(&ctx->carrier->pos, &offset, &ctx->home);
     }
@@ -470,8 +470,8 @@ static inline f32 GetCarrierSplineAParam(DinoBirdExtraData *ctx) {
  * The other state handler of the Dino-Bird: while it has a rider and
  * the course has a hazard event slot, it counts 2.0f seconds at a time
  * toward that event (run with the value 4). Past the segment after which the
- * ride is over (`lastSegment`) it switches the carrier to animation 3, gives
- * the owner 1.0f and ends in state 5. Otherwise the spline time is
+ * ride is over (`lastSegment`) it switches the carrier to animation 3, sets
+ * the owner's animSpeed to 1.0f and ends in state 5. Otherwise the spline time is
  * turned into a position as in UpdateDinoBirdState, the carrier is moved
  * there and turned along the move, and the rider (flag 2) is put on the
  * carrier's attach points. Returns 0.
@@ -497,7 +497,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     t = GetCarrierSplineAParam(ctx);
     if (ctx->segment > ctx->lastSegment) {
         SwitchAnimChannel(ctx->carrier, 3);
-        owner->unkC4 = 1.0f;
+        owner->animSpeed = 1.0f;
         owner->flags |= 0x40000000;
         ctx->state = 5;
         return 1;
@@ -563,7 +563,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
     ctx->time += scene->frameDt;
     if (owner->flags & 0x80000000) {
         owner->flags &= ~0x40000000;
-        owner->unkC0 = 2;
+        owner->pendingAnim = 2;
         ctx->state = 6;
         return 1;
     }
@@ -737,7 +737,7 @@ static s32 CatchLevelPlayer(DinoBirdExtraData *self) {
             return 0;
         }
         if (playerExtra->pose == 6) {
-            if (playerExtra->unk10 < 0.03f) {
+            if (playerExtra->poseParam < 0.03f) {
                 return 0;
             }
             if (DistSqXZ(&self->anchor->pos, &player->pos) < 4.0f) {

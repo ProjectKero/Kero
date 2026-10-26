@@ -21,7 +21,7 @@ MusicStreamState g_musicStreamState;
 /* The header of an ambient track's sound data: the byte offsets of the
  * four parts sndPushGroup takes. The samples come last. */
 typedef struct SoundGroupData {
-    u32 unk00;
+    u32 pad00;
     u32 projectOffset;
     u32 sampleDirOffset;
     u32 poolOffset;

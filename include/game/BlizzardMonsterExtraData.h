@@ -32,20 +32,20 @@ typedef struct BlizzardMonsterLaunch {
 typedef struct BlizzardMonsterBody {
     u8 state;               /* 0x00: the state TickBlizzardMonster switches on */
     u8 paused;              /* 0x01: nonzero freezes the state machine */
-    u8 unk02;
+    u8 hit;                 /* 0x02: set by HitBlizzardMonster, cleared at the end of every tick; nothing reads it */
     u8 mode;                /* 0x03: which animation the parts play, 0-3; 3 ends by itself and drops back to 0 */
     u8 escaped;             /* 0x04: the player wiggled free of the swirl */
     u8 pose;                /* 0x05: which of its four sizes the first funnel layer last showed (0-3) */
     u8 prevPose;            /* 0x06: the one before */
     u8 launchCount;         /* 0x07: rows of `launch` in use */
-    u8 unk08;
+    u8 holdingPlayer;       /* 0x08: set at the grab, cleared at the fling; while set the player's pose is held at 8 */
     u8 pad09[3];
     BlizzardMonsterLaunch launch[4]; /* 0x0C */
     u8 pad4C[8];
-    f32 unk54;              /* 0x54 */
-    f32 unk58;              /* 0x58 */
-    f32 unk5C;              /* 0x5C */
-    f32 unk60;              /* 0x60 */
+    f32 launchDirX;         /* 0x54: the direction the swirl starts from (x); it ends a whole number of turns later, so the fling leaves along its tangent */
+    f32 launchDirZ;         /* 0x58: (z) */
+    f32 launchSpeed;        /* 0x5C: StartWalkerLaunch speed of the fling */
+    f32 launchAngle;        /* 0x60: StartWalkerLaunch angle of the fling, radians */
     f32 aimSpread;          /* 0x64: random spread of the launch direction, radians */
     f32 speedSpread;        /* 0x68 */
     f32 angleSpread;        /* 0x6C: radians */
@@ -58,12 +58,12 @@ typedef struct BlizzardMonsterBody {
     f32 dist;               /* 0xAC: its distance */
     f32 riseRate;           /* 0xB0 */
     f32 invDist;            /* 0xB4 */
-    f32 unkB8;              /* 0xB8 */
-    f32 unkBC;              /* 0xBC */
-    f32 unkC0;              /* 0xC0 */
-    f32 unkC4;              /* 0xC4 */
-    f32 unkC8;              /* 0xC8 */
-    f32 unkCC;              /* 0xCC */
+    f32 swirlTurns;         /* 0xB8: turns swirled so far; the fling comes after 20 at most */
+    f32 pullSpeed;          /* 0xBC: how fast the wobble pulls the player in, growing every frame */
+    f32 wobbleSpinSpeed;    /* 0xC0: how fast the wobble turns the player round, growing every frame */
+    f32 blowTimer;          /* 0xC4: seconds state 3 blows before checking the player's range */
+    f32 wigglePhase;        /* 0xC8: swirl turns fed to the stick-wiggle stage; once the player escapes, the fling waits for a whole turn */
+    f32 restTimer;          /* 0xCC: seconds state 4 rests */
     u16 shapes[19];         /* 0xD0: shape index of each of the 19 poses the script names */
     u8 padF6[2];
     s32 eventIndex;         /* 0xF8: the script event its states start */

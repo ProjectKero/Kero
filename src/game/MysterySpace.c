@@ -404,7 +404,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
             extra->timer = 0.0f;
             extra->model = NULL;
             extra->kind = -1;
-            extra->unk30 = 0.0f;
+            extra->unused30 = 0.0f;
             extra->state = 0;
         }
         break;

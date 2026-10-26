@@ -239,8 +239,8 @@ void InitShopState(void) {
         alpha = (255.0f * (1.0f - texCacheEntry->transparency));
         texCacheEntry->defaultChanColor.rgba.a = alpha;
         texCacheEntry->color0C.rgba.a = alpha;
-        texCacheEntry->unk1C |= 0x10;
-        texCacheEntry->items->unk4 = 3;
+        texCacheEntry->flags |= 0x10;
+        texCacheEntry->items->alphaPreset = 3;
     }
 
     {

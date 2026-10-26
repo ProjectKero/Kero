@@ -15,7 +15,7 @@ typedef struct BubbleTowerExtraData {
     f32 delay;          /* 0x24: seconds the idle ring has run, until the top actor is let go of */
     f32 angle;          /* 0x28: how far the ring is turned, handed to TurnBubbleTower */
     f32 baseAngle;      /* 0x2C: the ring angle the held actor was taken at */
-    f32 unk30;          /* 0x30: cleared when the ring is reset */
+    f32 unused30;       /* 0x30: cleared when the ring is reset, never read */
 
     Actor *center;      /* 0x34: the actor the extra data belongs to; the ring orbits it */
     Actor *hub;         /* 0x38: sits above the centre */
@@ -29,7 +29,7 @@ typedef struct BubbleTowerExtraData {
     Vec heldBasis[3];   /* 0xA8: the held actor's orientation, which the spinning states turn into the actor */
     Vec heldPos;        /* 0xCC: the held actor's position, which the spinning states turn into the actor */
     u16 flags;          /* 0xD8: bit 2 skips the catch event and sound */
-    u8 unkDA;           /* 0xDA */
+    u8 state;           /* 0xDA: TickBubbleTower's state, 0-8 */
     u8 padDB;
     Actor *emitter;     /* 0xDC: the sound emitter that follows the centre */
 } BubbleTowerExtraData;

@@ -78,12 +78,12 @@ static inline s32 IsNearActorCode7(Actor *player, Actor *actor, f32 radiusSq) {
  * leaves. */
 static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body, s32 near) {
     if (near) {
-        if (body->unk24 < 1.0f) {
-            body->unk24 = 2.0f * scene->frameDt + body->unk24;
-            if (body->unk24 > 1.0f) {
-                body->unk24 = 1.0f;
+        if (body->swell < 1.0f) {
+            body->swell = 2.0f * scene->frameDt + body->swell;
+            if (body->swell > 1.0f) {
+                body->swell = 1.0f;
             }
-            actor->scale.y = 1.0f + body->unk24 * body->unk24;
+            actor->scale.y = 1.0f + body->swell * body->swell;
         }
     } else if (1.0f != actor->scale.y) {
         if (actor->scale.y < 1.0f) {
@@ -91,7 +91,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
         } else {
             actor->scale.y = actor->scale.y - scene->frameDt;
         }
-        body->unk24 = 0.0f;
+        body->swell = 0.0f;
     }
 }
 
@@ -120,7 +120,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
 
     FindNearestNodeAndStoreResult(g_scene->octree, &actor->pos, &groundY);
     actor->pos.y = groundY;
-    actor->unk1B_lo = 0;
+    actor->drawKindByte = 0;
     actor->scale.z = 1.0f;
     actor->scale.y = 1.0f;
     actor->scale.x = 1.0f;
@@ -129,7 +129,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
     child = AllocChildActorWithShapeRecordBuffer(actor);
     body = &((TinyTeeExtraData *) actor->extraData)->body;
     childExtra = (AnimationNodeState *) child->extraData;
-    body->unk24 = 0.0f;
+    body->swell = 0.0f;
     FlagAncestorGroups(actor, 4);
     body->child = child;
     body->prev = link;
@@ -161,10 +161,10 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
     body->speedSpread = 0.0f;
     body->aimSpread = 0.0f;
     body->state = 0;
-    body->unk15 = 0;
+    body->unused15 = 0;
     body->used = 0;
     body->event = event;
-    body->unk28 = 120.0f * MTRandomFloat();
+    body->unused28 = 120.0f * MTRandomFloat();
     ResetAnimationPlayback(child);
     AppendAnimationFrame(child, shapeA, 0.23333333f, 3);
     AppendAnimationFrame(child, shapeB, 0.3f, 3);
@@ -283,8 +283,8 @@ static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *b
     playerExtra = player->extraData;
     playerExtra->pose = 7;
     sweep = playerExtra->sweep;
-    if (0.0f != body->unk24) {
-        body->unk24 = body->unk24 - 2.0f * scene->frameDt;
+    if (0.0f != body->swell) {
+        body->swell = body->swell - 2.0f * scene->frameDt;
     }
     SinCosPoly(&sinV, &cosV, RANDOM_SPREAD(body->aimSpread));
     {
@@ -299,7 +299,7 @@ static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *b
     spreadB = RANDOM_SPREAD(body->angleSpread);
     ResetWalkerForLaunch(player, 0, body->launchSpeed + spreadA, body->launchAngle + spreadB);
     body->state = 3;
-    body->unk20 = 1.0f;
+    body->restTimer = 1.0f;
     actor->flags &= ~ACTOR_FLAG_SOLID;
     if (g_actorCode07Sfx != NULL) {
         ReleaseActor(g_scene->actorPool, g_actorCode07Sfx);
@@ -343,7 +343,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
                         body->used = 1;
                         PlaySfxAtPositionB(SFX_UNK_123, &actor->pos, 20.0f);
                         g_actorCode07ActiveBody = body;
-                        body->unk1C = 0.0f;
+                        body->eventClock = 0.0f;
                         StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 1);
                     }
                 }
@@ -357,8 +357,8 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
             ThrowTinyTeePlayer(scene, actor, body);
             break;
         case 3:
-            body->unk20 = body->unk20 - scene->frameDt;
-            if (!(body->unk20 > 0.0f)) {
+            body->restTimer = body->restTimer - scene->frameDt;
+            if (!(body->restTimer > 0.0f)) {
                 body->state = 4;
                 StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 4);
             }
@@ -381,9 +381,9 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
         }
     }
     if (body == g_actorCode07ActiveBody) {
-        body->unk1C += scene->frameDt;
-        if (body->unk1C >= 1.0f) {
-            body->unk1C -= 1.0f;
+        body->eventClock += scene->frameDt;
+        if (body->eventClock >= 1.0f) {
+            body->eventClock -= 1.0f;
             StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 5);
         }
     }

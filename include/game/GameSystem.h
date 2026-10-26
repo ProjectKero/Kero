@@ -9,10 +9,9 @@
 
 /* Combined pad state for one port (raw PADStatus + synthesized D-pad-
  * from-stick bits + button-repeat tracking), 0x34 bytes; PadSlotTable holds
- * one per port. Field 0 is never written by UpdatePadSlot itself (set once
- * by InitPadSystem/GetPadState) and its exact meaning is unknown. */
+ * one per port. */
 typedef struct PadSlot {
-    u32 unk_00;         /* 0x00 - unconfirmed, not touched by UpdatePadSlot */
+    u32 pad00;
     u32 held;           /* 0x04 - this frame's combined button state (raw 16 real PAD_BUTTON_* bits OR'd with 8 synthesized "stick tilted past threshold" bits) */
     u32 trg;             /* 0x08 - bits newly pressed this frame (held & (prevHeld ^ held)) */
     s8 prevSubstickX;   /* 0x0C */
@@ -35,7 +34,7 @@ typedef struct PadSlot {
         };
     };
     u8 repeatEnabled;   /* 0x24 - non-zero enables the button-repeat state machine below; cleared by ClearPadSlotFlags */
-    u8 unk_25[1];
+    u8 pad25[1];
     s16 repeatDelay;    /* 0x26 - frames before the first repeat fires */
     s16 repeatInterval; /* 0x28 - frames between subsequent repeats */
     s16 repeatFlags;    /* 0x2A - repeat countdown timer while repeatMask is held; cleared by ClearPadSlotFlags */

@@ -58,14 +58,14 @@ typedef struct OctreeFace {
     /* +0x04 */ u16 kind; /* copied to FoundNodeResult.kind by the ground probes */
     /* +0x06 */ u16 quadFallbackFlags; /* bit 0: a quad retries as its two
                                         * sub-triangles when the quad test fails */
-    /* +0x08 */ u8 unk08[8];
+    /* +0x08 */ u8 pad08[8];
     /* +0x10 */ Plane plane;
 } OctreeFace;
 
 /* A triangle of the mesh AddShapeToOctreeMesh gathers for the build. */
 typedef struct OctreeBuildTri {
     /* +0x00 */ u16 vtxIndex[3]; /* into the root's buildVertices */
-    /* +0x06 */ u8 unk06[6];
+    /* +0x06 */ u8 pad06[6];
     /* +0x0C */ u16 slot;        /* draw slot: its texture is slotTextureIds[slot] */
     /* +0x0E */ u16 octant;      /* the child it falls in while a node is split */
     /* +0x10 */ Vec center;
@@ -76,7 +76,7 @@ typedef struct OctreeBuildTri {
 /* A quad of the mesh AddShapeToOctreeMesh gathers for the build. */
 typedef struct OctreeBuildQuad {
     /* +0x00 */ u16 vtxIndex[4]; /* into the root's buildVertices */
-    /* +0x08 */ u8 unk08[8];
+    /* +0x08 */ u8 pad08[8];
     /* +0x10 */ u16 slot;        /* draw slot: its texture is slotTextureIds[slot] */
     /* +0x12 */ u16 octant;      /* the child it falls in while a node is split */
     /* +0x14 */ Vec center;
@@ -145,7 +145,7 @@ typedef struct OctreeRoot {
     /* +0x35C */ s32 slotCount;
     /* +0x360 */ Plane cachedPlane;
     /* +0x370 */ u16 cachedKind;
-    /* +0x372 */ u8 unk372[2];
+    /* +0x372 */ u8 pad372[2];
     /* +0x374 */ struct IndexedElementArray *nodePool; /* OctreeNode */
     /* +0x378 */ u32 vertexRemapCount;
     /* +0x37C */ u32 *vertexRemap; /* scratch while building, vertexRemapCount entries */

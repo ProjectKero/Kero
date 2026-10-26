@@ -11,9 +11,9 @@ typedef struct LanguageMenuState {
     u8 state;              /* 0x00 - 0 = not yet started, 1 = interactive loop, 2 = confirmed */
     s8 cursor;               /* 0x01 - 0 or 1 once the widget owns it; GameBoot
                               * writes a -1 "not yet set" sentinel before the first update */
-    s16 unk_02;              /* 0x02 - written once to 0, never read again by UpdateLanguageSelectMenu itself */
+    s16 resetValue;          /* 0x02 - set to 0 when the menu starts; nothing reads it */
     f32 choiceScales[2];     /* 0x04 - each choice's animated highlight scale */
-    u8 unk_0C[0xC];         /* 0x0C - unknown */
+    u8 pad0C[0xC];           /* 0x0C */
     f32 highlightScale;      /* 0x18 - set once to 1.0f; read by DrawLanguageSelectMenu for the selected choice's alpha animation */
 } LanguageMenuState;
 

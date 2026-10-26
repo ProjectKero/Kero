@@ -1057,7 +1057,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         level->sweep.maxSpeed = level->sweep.speed;
                         level->aimCharge = 0.0f;
                         level->sweep.sideAccel = 0.0f;
-                        level->sweep.unk14 = rec->preset.params[3];
+                        level->sweep.windScale = rec->preset.params[3];
 
                         SubVecXZ(&aimDelta, &level->aimFrom, &level->aimTarget);
                         dist = ComputeXZDistance(&aimDelta.x);
@@ -1969,7 +1969,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
     f32 tilt;
 
     powerDelta = turnDelta = pitchDelta = 0.0f;
-    view->unk2F1 &= ~2;
+    view->orbitFlags &= ~2;
     held = pad->held;
     buttons = held & 0xFF0FFFFF;
 
@@ -2192,14 +2192,14 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
                 case 2:
                     break;
                 case 3: {
-                    f32 height = view->unk350.y;
+                    f32 height = view->anchorEye.y;
                     Vec away;
 
-                    view->unk350.y = actor->pos.y;
-                    SubVec(&away, &view->unk350, &actor->pos);
+                    view->anchorEye.y = actor->pos.y;
+                    SubVec(&away, &view->anchorEye, &actor->pos);
                     dist = -ComputeDistance3D(&away.x);
-                    ScaleAddVec(&view->unk350, &actor->rot[2], dist, &actor->pos);
-                    view->unk350.y = height;
+                    ScaleAddVec(&view->anchorEye, &actor->rot[2], dist, &actor->pos);
+                    view->anchorEye.y = height;
                     break;
                 }
                 case 1: {
@@ -2209,7 +2209,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
                     dist = -ComputeDistance3D(&away.x);
                     ScaleAddVec(&view->eyeGoal, &actor->rot[2], dist, &actor->pos);
                     view->eyeGoal.y = view->camera.eye.y;
-                    view->unk2F1 |= 2;
+                    view->orbitFlags |= 2;
                     break;
                 }
                 }
@@ -2233,12 +2233,12 @@ static inline void FollowAimWithView(SceneView *view, Actor *actor) {
 
     switch (view->status) {
     case 3:
-        savedY = view->unk350.y;
-        view->unk350.y = actor->pos.y;
-        SubVec(&deltaGoal, &view->unk350, &actor->pos);
+        savedY = view->anchorEye.y;
+        view->anchorEye.y = actor->pos.y;
+        SubVec(&deltaGoal, &view->anchorEye, &actor->pos);
         distance = -ComputeDistance3D(&deltaGoal.x);
-        ScaleAddVec(&view->unk350, &actor->rot[2], distance, &actor->pos);
-        view->unk350.y = savedY;
+        ScaleAddVec(&view->anchorEye, &actor->rot[2], distance, &actor->pos);
+        view->anchorEye.y = savedY;
         break;
     case 2:
         break;
@@ -2247,7 +2247,7 @@ static inline void FollowAimWithView(SceneView *view, Actor *actor) {
         distance = -ComputeDistance3D(&deltaEye.x);
         ScaleAddVec(&view->eyeGoal, &actor->rot[2], distance, &actor->pos);
         view->eyeGoal.y = view->camera.eye.y;
-        view->unk2F1 |= 2;
+        view->orbitFlags |= 2;
         break;
     }
 }
@@ -2972,7 +2972,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | 0x40;
         actor->subtype = 0xC;
         ((RenderSlotExtraData *) actor->extraData)->scale = 0.2f;
-        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->unk9;
+        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->catapultKind;
         ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.2f;
         SnapActorToGroundHeight(actor);
     }
@@ -3237,7 +3237,7 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
     mtx.m[2][0] = g_levelData->windPhase;
     SetChannelMtx(6, mtx.m);
 
-    g_renderState.unk6EB |= 1;
+    g_renderState.texMtxSlotMask |= 1;
     SetTexCoordGenMtx(0, 0x1E);
 
     return 1;
@@ -3980,7 +3980,7 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
 
         newExtra->flags = oldExtra->flags;
         newExtra->pose = oldExtra->pose;
-        newExtra->unk7B = oldExtra->unk7B;
+        newExtra->prevPose = oldExtra->prevPose;
         SwitchAnimChannel(newFrog, oldExtra->animIndex);
         newExtra->animSpeed = oldExtra->animSpeed;
     }

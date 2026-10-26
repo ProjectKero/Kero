@@ -21,7 +21,7 @@ typedef struct ElevatorExtraData {
     s8 next;                /* 0x2A: the waypoint it moves to */
     s8 count;               /* 0x2B: how many waypoints (AppendElevatorWaypoint) */
     s16 launchAngle;        /* 0x2C: degrees, turns the launch about the up axis */
-    s16 unk2E;              /* 0x2E */
+    s16 unused2E;           /* 0x2E: zeroed by InitElevator, never read */
     f32 launchSpeed;        /* 0x30 */
     f32 segmentTime;        /* 0x34: seconds the carry between two waypoints takes */
     f32 speed;              /* 0x38: units a second */

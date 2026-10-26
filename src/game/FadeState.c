@@ -73,10 +73,10 @@ void SetFadeWipeTexture(FadeState *fadeState, TextureCacheEntry *entry) {
         }
         rs = &g_renderState;
         slot = GetTextureCacheSlot(rs->texBindingCache, entry->boundIndex);
-        slot->items->unk4 = 2;
+        slot->items->alphaPreset = 2;
         slot->items->type = 2;
-        slot->items->unk5 = 2;
-        slot->items->unk1 = 2;
+        slot->items->alphaRemapTex = 2;
+        slot->items->colorRemapTex = 2;
         slot->blendFactors = 0x84;
     }
 }

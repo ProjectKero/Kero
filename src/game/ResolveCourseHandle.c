@@ -109,7 +109,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
             if (shape->flags & SHAPE_RECORD_DISABLED) {
                 shape->faceMesh.next = NULL;
-                shape->faceMesh.unk2A = 0;
+                shape->faceMesh.unused2A = 0;
             } else if ((s32) bindingIndexBias > 0) {
                 ShapePrimitive *prim = &shape->firstPrimitive;
 

@@ -25,13 +25,13 @@ typedef struct GlyphMetric {
 /* Per-string layout output shared by LayoutText/LayoutTextLine and the
  * glyph-quad emitters: the font's on-screen cell size, the atlas's
  * texture-space width per pixel of advance (`atlasCellWidth`), and the
- * texture-space offset from a glyph's top edge to its bottom edge (`unkA`,
- * copied from FontAtlasContext.unk2A). */
+ * texture-space offset from a glyph's top edge to its bottom edge
+ * (`atlasRowHeight`, copied from FontAtlasContext). */
 typedef struct DrawGlyphParams {
     f32 cellWidth;
     f32 cellHeight;
     s16 atlasCellWidth;
-    s16 unkA;
+    s16 atlasRowHeight;
 } DrawGlyphParams;
 
 /* A font atlas and its text context (0x30 bytes): the type of
@@ -40,9 +40,9 @@ typedef struct DrawGlyphParams {
 typedef struct FontAtlasContext {
     u16 measureCellWidth;   /* +0x0: copied into DrawGlyphParams.cellWidth as a float, LayoutTextLine's per-string measurement pass; also ResetFontAtlas's own atlasCellWidth-fixed-point-ratio numerator */
     u16 measureCellHeight;  /* +0x2: copied into DrawGlyphParams.cellHeight as a float; also ResetFontAtlas's own atlasCellHeight numerator */
-    u8 unk4;                /* +0x4 */
+    u8 pad04;                /* +0x4 */
     u8 cellsPerRow;         /* +0x5: textureWidth / measureCellWidth (InitFontAtlas) */
-    u16 sizingMode;         /* +0x6: ResetFontAtlas tests bit 0x80 of this field to pick between measureCellWidth/Height-scaled vs a fixed 1.0-in-2.14-fixed-point default when computing atlasCellWidth/unk2A/atlasCellHeight below - real meaning of the bit beyond that branch unconfirmed */
+    u16 sizingMode;         /* +0x6: ResetFontAtlas tests bit 0x80 of this field to pick between measureCellWidth/Height-scaled vs a fixed 1.0-in-2.14-fixed-point default when computing atlasCellWidth/atlasRowHeight/atlasCellHeight below - real meaning of the bit beyond that branch unconfirmed */
     s32 imageSize;          /* +0x8: bytes of `image`, as InitFontAtlas was given */
     GlyphTableEntry *glyphTable; /* +0xC: indexed by charCode - base, base = 0x20 or 0x40 depending on range */
     u16 *sjisGlyphs;        /* +0x10: glyph numbers (+0x100, 0 = none) for Shift-JIS 0x8140-0x987F; see LookupGlyphCell */
@@ -51,9 +51,9 @@ typedef struct FontAtlasContext {
     s32 textureId;          /* +0x1C: its text-texture binding (AppendTextureCacheEntryIndex); passed to BindTexture */
     TexImageDesc *image;    /* +0x20: the font texture, a TexImageDesc followed by its pixels */
     u16 textureWidth;        /* +0x24: ResetFontAtlas's own atlasCellWidth-ratio denominator (measureCellWidth<<14)/textureWidth, or a fixed 0x4000/textureWidth default */
-    u16 textureHeight;       /* +0x26: same as textureWidth but for atlasCellHeight/unk2A */
+    u16 textureHeight;       /* +0x26: same as textureWidth but for atlasCellHeight/atlasRowHeight */
     s16 atlasCellWidth;      /* +0x28: also copied into DrawGlyphParams.atlasCellWidth; used directly to scale each glyph's UV in LayoutTextLine. Computed by ResetFontAtlas (see textureWidth's own comment). */
-    s16 unk2A;               /* +0x2A: copied into DrawGlyphParams.unkA - real meaning (scale? flip?) unconfirmed. Computed by ResetFontAtlas (see textureHeight's own comment). */
+    s16 atlasRowHeight;      /* +0x2A: the texture-space height of one glyph cell row, (measureCellHeight << 14) / textureHeight; the step between atlas rows (LookupGlyphCell) and the v span of a glyph quad. Copied into DrawGlyphParams. */
     s16 atlasCellHeight;     /* +0x2C: also used to scale each glyph's UV, NOT copied into DrawGlyphParams (unlike atlasCellWidth). Computed by ResetFontAtlas (see textureHeight's own comment). */
     u8 pad2E[0x30 - 0x2E];   /* +0x2E: unconfirmed, fills out the real 0x30-byte size */
 } FontAtlasContext;
@@ -63,17 +63,17 @@ extern GlyphTableEntry g_fontGlyphTable0[0xC0];
 
 extern GlyphTableEntry g_fontGlyphTable1[0xC0];
 
-/* The header of a decompressed asset buffer: unk0 is not read; unk4, unk8
- * and unkC are byte offsets from the start of this struct that divide the
- * rest of the buffer into sections. game/Font.c's FlushTextRingSegment1/2
- * read unk4/unk8 and unk8/unkC as a two-slot ring, and game/TextWindow.c's
- * initializer uses the same two ranges to find the g_fontAtlas0/
+/* The header of a decompressed asset buffer: pad00 is not read; the three
+ * offsets are byte offsets from the start of this struct that divide the
+ * rest of the buffer into two sections. game/Font.c's FlushTextRingSegment1/2
+ * read [section1Offset, section2Offset) and [section2Offset, endOffset) as a
+ * two-slot ring, and game/TextWindow.c's initializer uses the same two ranges to find the g_fontAtlas0/
  * g_fontAtlas1 glyph pixels. Not itself a circular buffer. */
 typedef struct RingBuffer {
-    u32 unk0;
-    u32 unk4;
-    u32 unk8;
-    u32 unkC;
+    u32 pad00;
+    u32 section1Offset;
+    u32 section2Offset;
+    u32 endOffset;
 } RingBuffer;
 
 /* Decompressed buffers cached by InitTextStringData: the font atlas glyph

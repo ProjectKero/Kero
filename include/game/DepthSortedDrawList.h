@@ -30,7 +30,7 @@ void InsertDepthSortedDraw(DepthSortedDraw *root, DepthSortedDraw *draw);
 
 /* The part of a queued draw item this file reads: its kind/flags halfword. */
 typedef struct DrawItemHeader {
-    u8 unk00[0xC];
+    u8 pad00[0xC];
     u16 kind; /* +0x0C */
 } DrawItemHeader;
 

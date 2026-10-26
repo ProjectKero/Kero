@@ -19,7 +19,7 @@ typedef struct GashaponState {
     Actor *machine;     /* 0x14: the gashapon machine; its extra data counts the animation */
     f32 popupX;         /* 0x18: where the prize popup is drawn */
     f32 popupY;         /* 0x1C */
-    f32 unk20;          /* 0x20 */
+    f32 popupZ;         /* 0x20: set with popupX/Y but never read; probably the popup's depth */
     f32 popupScale;     /* 0x24 */
     f32 capsuleSpeed;   /* 0x28: the capsule fall speed, per step */
     f32 popupGoalX;     /* 0x2C: where the popup settles */

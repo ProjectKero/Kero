@@ -113,7 +113,7 @@ typedef struct WorldHubState {
     s8 field0x14E;    /* 0x14E: the chosen course's WorldHubCourseSlot.courseIndex, copied on A-button confirm */
     u8 field0x14F;    /* 0x14F: cleared to 0 on A-button confirm */
     s32 field0x150; /* 0x150: nonzero -> Update's phase-7 draw step (DrawWorldHubCourseList) is SKIPPED */
-    s32 helpOverlayWanted; /* 0x154: SAME offset/role as PlanetSelectState's own unk154 - nonzero while PAD_BUTTON_X is held (gates the help overlay), reset every substep-7 phase entry */
+    s32 helpOverlayWanted; /* 0x154: SAME offset/role as PlanetSelectState's helpRequested - nonzero while PAD_BUTTON_X is held (gates the help overlay), reset every substep-7 phase entry */
     u8 pad158[0x15C - 0x158]; /* 0x158: unconfirmed */
     u32 worldMask; /* 0x15C: bit per world with a course the save slot has unlocked, OR the save slot's own world mask (SetupWorldHubScene) */
     TextureCacheEntry texCache[6]; /* 0x160: filled from the map-select asset by Init, except [1] */
@@ -122,7 +122,7 @@ typedef struct WorldHubState {
     s32 movieIndex; /* 0x1B0: which movie (g_moviePaths index) and subtitle set is playing */
     TextWindowState *textWindow; /* 0x1B4: the video's subtitles, drawn by Update */
     DrawItemList *msgTexCacheSlot; /* 0x1B8: a GetTextureCacheSlot() result cached during Init */
-    s32 field0x1BC;   /* 0x1BC: msgTexCacheSlot->items[0].unk8 (its texture index) as loaded */
+    s32 field0x1BC;   /* 0x1BC: msgTexCacheSlot->items[0].texIndex as loaded */
     WorldHubIdleTimer player; /* 0x1C0: the stick-steered player (models[0]): walks, and idles with
                                * a random pose after a while (UpdateCourseSelectPickerHighlight) */
     WorldHubIdleTimer spare;  /* 0x1D0: models[1]; set up like the others but never read */
@@ -133,7 +133,7 @@ typedef struct WorldHubState {
     u8 pad1F8[0x1FC - 0x1F8]; /* 0x1F8: unconfirmed */
     struct {
         void *handle; /* freed via Z_Free if non-NULL, then cleared - Exit's own per-slot teardown loop */
-        u32 unk4;     /* companion word, meaning unknown; not read by Init/Update/Exit */
+        u32 pad4;
     } iconSlots[5];   /* 0x1FC: 5 heap-allocated per-planet-icon handles (stride 8), all freed by Exit's own loop */
     s32 field0x224;   /* 0x224: nonzero gates one of Update's draw-phase branches (BindTexture/MTRandomSmall/DrawTiledScrollBackground block) */
     u8 paused;        /* 0x228: the pause menu is up; UpdateWorldHubPauseMenu runs instead of the phase handlers */

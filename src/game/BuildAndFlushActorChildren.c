@@ -20,10 +20,10 @@
 /* The extraData of a blended render-slot node: three child nodes, each
  * drawing a blend between two shapes. */
 typedef struct AnimBlendChildSlots {
-    u8 unk00[0x90];
+    u8 pad00[0x90];
     struct {
         Actor *node;
-        u8 unk04[0xC];
+        u8 pad04[0xC];
     } children[3]; /* +0x90 */
 } AnimBlendChildSlots;
 

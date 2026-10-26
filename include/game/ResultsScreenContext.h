@@ -31,7 +31,7 @@ typedef struct ResultsScreenContext {
     u8 phase;                        /* 0x00: index into the results substate table */
     u8 prevPhase;                    /* 0x01 */
     u8 phaseStep;                    /* 0x02: the step within the phase; cleared on every phase change */
-    u8 unk03;                        /* 0x03: g_levelTransitionParams.field3 */
+    u8 demoIndex;                    /* 0x03: g_levelTransitionParams.field3; picks the g_demoCatPaths archive */
     u32 flags;                       /* 0x04: bit 2 set while messageText shows a line */
     f32 timer;                       /* 0x08: seconds in the current phase */
     WidgetRecord *widget;            /* 0x0C: from AllocWidgetRecord */
@@ -43,7 +43,7 @@ typedef struct ResultsScreenContext {
     TextureCacheEntry texCache[2];   /* 0x80 */
     void *awardTexBuffer;            /* 0x98: the loaded award texture archive */
     u8 pad9C[0x13B8 - 0x9C];         /* 0x9C */
-    u8 unk13B8;                      /* 0x13B8: set to 2 once LoadResultsDemoArchive has run */
+    u8 demoLoadState;                /* 0x13B8: set to 2 once LoadResultsDemoArchive has run; nothing reads it */
     u8 pad13B9[3];                   /* 0x13B9 */
     TextBanner *banners[4];    /* 0x13BC */
     TypewriterText *messageText;     /* 0x13CC */

@@ -128,8 +128,8 @@ static inline void StopElectricBall(ElectricBallExtraData *extra) {
     extra->first->flags |= 0x20000000 | 0x40;
     extra->second->flags |= 0x20000000 | 0x40;
     extra->pulse = 0.0f;
-    extra->unk40 = 0.0f;
-    extra->unk3C = 0.0f;
+    extra->shimmerClock = 0.0f;
+    extra->wobble = 0.0f;
     extra->timer = 0.0f;
     extra->state = 0;
 }
@@ -158,7 +158,7 @@ void InitElectricBall(Actor *owner, Actor *other) {
     extra->second = other;
     extra->timer = 0.0f;
     extra->state = 0;
-    extra->unk2C = 0;
+    extra->unused2C = 0;
     (extra->second)->flags |= ACTOR_FLAG_SCALED;
     extra->direction = (extra->second)->scale;
     (extra->second)->flags |= ACTOR_FLAG_EXTRA_BORROWED;
@@ -232,15 +232,15 @@ void TickElectricBall(Scene *scene, Actor *actor) {
     case 1:
         extra->timer += scene->frameDt;
         if (extra->timer >= extra->duration) {
-            extra->unk1C = 0;
+            extra->unused1C = 0;
             StopElectricBall(extra);
             break;
         }
-        extra->unk3C = Fmodf(scene->elapsedTime, 4.0f);
-        extra->unk3C *= 32.0f;
+        extra->wobble = Fmodf(scene->elapsedTime, 4.0f);
+        extra->wobble *= 32.0f;
         extra->pulse = 0.1f * (0.5f * (1.0f + CosPoly(15.0f * extra->timer))) + 1.0f;
         ScaleVec(&extra->second->scale, &extra->direction, extra->pulse);
-        extra->unk40 = extra->timer;
+        extra->shimmerClock = extra->timer;
         FlagParentGroup(actor);
         player = g_levelData->player;
         if (player != NULL) {

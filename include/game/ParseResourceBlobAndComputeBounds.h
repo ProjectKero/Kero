@@ -12,13 +12,13 @@
 typedef struct ResourceBlob {
     u32 texCount;         /* 0x00: textures (TexImageDesc + image, packed) */
     u32 texOffset;        /* 0x04 */
-    u8 unk08[4];
+    u8 pad08[4];
     u32 bindingCount;     /* 0x0C: texture bindings (DrawItemListDesc, packed) */
     u32 bindingOffset;    /* 0x10 */
-    u8 unk14[4];
+    u8 pad14[4];
     s32 shapeCount;       /* 0x18: shape records */
     u32 shapeTableOffset; /* 0x1C: their offsets, fixed up to pointers in place */
-    u8 unk20[8];
+    u8 pad20[8];
     u32 attachPointCount; /* 0x28: AttachPoints, packed after the shape table */
 } ResourceBlob;
 

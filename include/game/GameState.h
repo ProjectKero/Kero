@@ -221,9 +221,11 @@ extern s16 g_prevGameStateIndex;
 /* One of 15 per-kind player presets (g_playerKindPresets). */
 typedef struct PlayerKindPreset {
     f32 params[9]; /* 0x00: params[0] also seeds the actor target's +0x18 */
-    u8 unk24;
-    u8 unk25;
-    u8 unk26;
+    u8 pad24;
+    u8 bounces;      /* 0x25: landing bounces a shot gets (RenderSlotExtraData.bounceLimit is this plus a random bit) */
+    u8 abilityFlags; /* 0x26: 1 does what item 0xD does for the events of subtype-0x42 actors
+                      * touched in pose 0x13; 2 does what item 0xA does on lava (flag 0x1000)
+                      * ground: no lava bounce */
     /* 0x27: the frog's color, 0-7 (3 normal): indexes the 8-entry
      * g_throwSpeedScales table and the color ring. 0 in the table;
      * SwapActivePlayerActor sets the player's copy to 3 (kind 0xB keeps its

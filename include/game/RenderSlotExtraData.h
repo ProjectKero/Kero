@@ -18,22 +18,25 @@ typedef struct RenderSlotExtraData {
     struct Actor *supportNode; /* 0x04: the steppable collision node the actor stands on or faces (FindSteppableNodeAhead; the movement states) */
     struct Actor *contact; /* 0x08: the node the walker stands on or last hit, NULL for none */
     u8 pad0C[4];
-    f32 unk10;       /* 0x10 */
-    f32 unk14;       /* 0x14 */
+    f32 poseParam;   /* 0x10: per pose: seconds in the pose (cleared entering poses 6 and 0x20; the
+                      * fly-jump crouch, the textured-surface roll), or the ground reach fraction
+                      * that scales the root motion's stride (the swing poses) */
+    f32 crouchDuration; /* 0x14: seconds the crouch before a jump to a fly lasts (0.7) */
     f32 scale;       /* 0x18: default kRenderSlotDefaultScale, mirrored at 0xC4 */
     struct Actor *groundNode; /* 0x1C: the node the actor was last found standing on (a conveyor belt's, for the conveyor-belt movement state) */
-    Vec unk20;       /* 0x20: movement state 5 puts the actor here once its replay reaches replayPathEnd */
+    Vec replayEndPos; /* 0x20: movement state 5 puts the actor here once its replay reaches replayPathEnd */
     union {
         Vec moveVelocity; /* 0x2C: the walker's integrated velocity; copied to `velocity` after each step */
         u32 replayPathEnd; /* 0x2C: movement state 5 walks the sweep path up to this point index */
     };
     u8 pad38[0x44 - 0x38];
     u8 poseRepeats;  /* 0x44: idle poses: loops left of the current idle animation */
-    u8 unk45;        /* 0x45 */
-    u8 unk46;        /* 0x46 */
-    u8 unk47;        /* 0x47: a countdown of frames */
+    u8 bounceLimit;  /* 0x45: landing bounces the shot gets (the preset's bounces plus a random bit);
+                      * poseRepeats counts them (TryLandingBounce) */
+    u8 swingStage;   /* 0x46: the swing poses' sub-stage, advanced at fixed animation times */
+    u8 sparkFrames;  /* 0x47: frames left of sparks under the actor (SparkUnderShapeMidpoint) */
     u8 pad48[0x60 - 0x48];
-    Vec unk60;       /* 0x60 */
+    Vec wallNormal;  /* 0x60: the normal of the steep face that stopped the actor (pose 0x17) */
     union {
         Vec moveAccel;   /* 0x6C: a walker's: added into moveVelocity each step, then cleared */
         struct {
@@ -43,7 +46,7 @@ typedef struct RenderSlotExtraData {
     };
     u16 modelKind;   /* 0x78: which g_courseSelectModels row a hub planet was spawned from; a character part's Character (SpawnCharacterActor), indexing g_frogKindSfxIds */
     u8 pose;         /* 0x7A: SetActorPose's pose */
-    u8 unk7B;
+    u8 prevPose;     /* 0x7B: the pose SetMovementPose replaced */
     u8 pad7C[0x7E - 0x7C];
     union {
         u8 markerTime;  /* 0x7E: the animation time at which a walker plays markerSfx (ActorWalker) */
@@ -69,13 +72,13 @@ typedef struct RenderSlotExtraData {
     ShapeSkinVertex *vertexCursor; /* 0xD8: where SkinShapePrimitive writes the
                                     * next primitive's skinned vertices */
     void *vertexBuffer; /* 0xDC: AllocShapeVertexBuffer(link), only set when link != NULL */
-    u16 unkE0;       /* 0xE0: copied from link->firstTexIndex */
-    u16 unkE2;       /* 0xE2: copied from link->firstTexBindingIndex */
-    u16 unkE4;
+    u16 firstTexIndex; /* 0xE0: copied from link->firstTexIndex */
+    u16 firstTexBindingIndex; /* 0xE2: copied from link->firstTexBindingIndex */
+    u16 padE4;
     s16 playerIndex; /* 0xE6: the player a spawned model belongs to (ChampionLevel) */
-    f32 unkE8;       /* 0xE8: while positive, every primitive is drawn depth-sorted */
+    f32 forceDepthSort; /* 0xE8: while positive, every primitive is drawn depth-sorted */
     Vec prevPos;     /* 0xEC: position at the start of this frame's movement step (DispatchActorMovementState) */
-    Vec unkF8;       /* 0xF8: copied (and normalised) into the launch part's aim */
+    Vec moveDir;     /* 0xF8: the direction the actor is moving; launches aim along it */
     Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
     struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartWalkerSweep, StartJumpToFly) */
     u16 markerSfx;   /* 0x114: the sound played when the animation reaches markerTime, 0xFFFF once it has */

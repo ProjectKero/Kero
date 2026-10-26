@@ -72,7 +72,7 @@ Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
     actor->flags |= ACTOR_FLAG_ROTATED;
     actor->callback = BindElevatorFace;
     extra->state = 7;
-    extra->unk2E = 0;
+    extra->unused2E = 0;
     extra->cur = -1;
     extra->segmentTime = 0.0f;
     extra->speed = speed;

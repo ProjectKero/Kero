@@ -14,9 +14,9 @@ typedef struct SkinnedMeshEntry {
     u16 vertexCount;         /* 0x00 */
     u16 normalCount;         /* 0x02: only when not skinned */
     u16 faceCount;           /* 0x04 */
-    u16 unk6;
+    u16 pad06;
     u16 blendStreamByteLen;  /* 0x08: nonzero when skinned (BlendVertexSkinningWeights) */
-    u8 unkA[6];
+    u8 pad0A[6];
     Vec positions[1];        /* 0x10: really `vertexCount` */
 } SkinnedMeshEntry;
 

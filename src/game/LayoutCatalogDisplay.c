@@ -94,7 +94,7 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
         }
     }
 
-    g_fontBindingDesc.item.unk8 = GetFontAtlas(0)->fontTexIndex;
+    g_fontBindingDesc.item.texIndex = GetFontAtlas(0)->fontTexIndex;
     catalog->fontTexSlot = AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &g_fontBindingDesc);
 
     for (i = 0, entry = catalog->items; i < 20; i++, entry++) {
@@ -156,7 +156,7 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
 
         if (light != NULL) {
             light->desc.type = LIGHT_CAMERA;
-            light->desc.unk0C = 0xC0C0C0;
+            light->desc.ambient = 0xC0C0C0;
             *(u32 *) &light->desc.color = 0xFFFFFF00; /* white */
             light->desc.flags &= ~SCENE_LIGHT_ENABLED;
         }

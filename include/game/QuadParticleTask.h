@@ -21,7 +21,7 @@ typedef struct QuadParticle {
     f32 alphaRate;      /* 0x40 */
     s16 tick;           /* 0x44: steps counted toward the next frame */
     s16 frame;          /* 0x46: which cell of the texture-coordinate table the quad shows */
-    s16 unk48;          /* 0x48 */
+    s16 unused48;       /* 0x48: zeroed at spawn; never read */
     u8 pad4A[2];
     f32 gravityScale;   /* 0x4C: how hard gravity pulls the direction */
     f32 gravityRate;    /* 0x50 */

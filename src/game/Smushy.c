@@ -45,7 +45,7 @@ Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 eventCode) {
     Actor *child;
 
     actor->flags = (actor->flags & ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) | ACTOR_FLAG_DYNAMIC;
-    actor->unk1B_lo = 0;
+    actor->drawKindByte = 0;
     FlagAncestorGroups(actor, 4);
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SMUSHY);
     child = AllocChildActorWithShapeRecordBuffer(actor);

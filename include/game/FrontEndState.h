@@ -17,7 +17,7 @@
  * InitFrontEndState allocates it (0x500 bytes, zeroed) and sets `phase` to
  * FRONT_END_PHASE_ENTRY. ExitFrontEndState releases `helpOverlayHandle`
  * through ReleasePadTriggerPopupRecord, frees `titleCatBuffer` and
- * `unkA0Buffer` if set, then frees the block and clears `g_frontEndState`.
+ * `auxBuffer` if set, then frees the block and clears `g_frontEndState`.
  *
  * One linear struct, with the same meaning for every phase at each offset:
  *   (1) a header (0x00-0x0F, plus xHeld at 0x24 and scrollPhase at 0x2A)
@@ -95,7 +95,7 @@ typedef struct FrontEndState {
     void *titleCatBuffer; /* 0x9C - the decompressed title%s.cat buffer,
                             * set by FrontEndEntry (NULL on a failed load)
                             * and freed by ExitFrontEndState */
-    void *unkA0Buffer;     /* 0xA0 - another heap buffer, freed like
+    void *auxBuffer;       /* 0xA0 - another heap buffer, freed like
                             * titleCatBuffer by ExitFrontEndState; nothing
                             * known sets it */
     void *helpOverlayHandle; /* 0xA4 - the Help message overlay shown while

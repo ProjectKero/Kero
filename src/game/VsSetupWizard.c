@@ -253,8 +253,8 @@ void InitVsSetupState(void) {
         alpha = ((1.0f - msgSlot->transparency) * 255.0f);
         msgSlot->defaultChanColor.rgba.a = alpha;
         msgSlot->color0C.rgba.a = alpha;
-        msgSlot->unk1C = (msgSlot->unk1C | 0x10);
-        msgSlot->items->unk4 = 3;
+        msgSlot->flags = (msgSlot->flags | 0x10);
+        msgSlot->items->alphaPreset = 3;
     }
 
     w->phase = 1;

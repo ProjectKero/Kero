@@ -14,7 +14,7 @@ typedef struct LightRecord {
     u16 flags;        /* +0x2 - LightDesc.flags & 7 */
     Vec pos;          /* +0x4 - world space (point/spot) */
     Vec dir;          /* +0x10 - world space, normalized */
-    s32 unk1C;        /* +0x1C - accumulated into the lit-color mask total */
+    s32 ambient;      /* +0x1C - packed GXColor; DrawItemListSetup sums the enabled lights' into the channel ambient color */
     GXLightObj obj;   /* +0x20 */
 } LightRecord;
 
@@ -30,16 +30,18 @@ enum {
 typedef struct LightDesc {
     u32 type;         /* +0x00 - LIGHT_*; 0 in a course's unused light slots */
     GXColor color;    /* +0x04 */
-    GXColor unk08;    /* +0x08 */
-    s32 unk0C;        /* +0x0C - copied to LightRecord.unk1C when flags bit 0 is set */
+    GXColor specular; /* +0x08 - flags bit 2 is set while it is nonzero */
+    s32 ambient;      /* +0x0C - packed GXColor, copied to LightRecord.ambient when flags bit 0 is set */
     Vec pos;          /* +0x10 */
     Vec dir;          /* +0x1C */
     f32 range;        /* +0x28 - point lights: half of it is GX's reference distance */
-    f32 unk2C;        /* +0x2C */
+    f32 brightness;   /* +0x2C - point and spot lights; SetLight never reads it (it passes a
+                       * fixed 0.25 as the brightness at half of `range`), so probably that */
     f32 attnK[3];     /* +0x30 - spot lights' distance attenuation k0/k1/k2 */
     f32 spotAngle;    /* +0x3C - radians */
-    f32 unk40;        /* +0x40 */
-    u32 flags;        /* +0x44 - bit 0: unk0C valid; bit 2: directional light is specular */
+    f32 spotFalloff;  /* +0x40 - spot lights; SetLight never reads it (the cone is always
+                       * cos^2), so probably the cone's edge falloff */
+    u32 flags;        /* +0x44 - bit 0: ambient valid; bit 1: color nonzero; bit 2: specular (a directional light is a specular one) */
 } LightDesc;
 
 /* Per-channel GXSetChanCtrl/AmbColor/MatColor parameters
@@ -170,7 +172,7 @@ enum {
 };
 
 /* Field comments that cite a SetRenderOption code name the RenderOptionCode
- * value that writes that field. Fields with only an `unkXXXX` name are ones
+ * value that writes that field. Fields named `optionXXValue` are ones
  * SetRenderOption also writes but whose GX purpose is unknown (no GX call
  * reads them directly, unlike e.g. cullModeValue/ditherEnable/
  * colorAlphaUpdate below, which feed GXSetCullMode, GXSetDither and
@@ -215,10 +217,11 @@ typedef struct RenderState {
     s16 scissorOffsetX;
     s16 scissorOffsetY;
     /* Base value for RenderOptionCode 0x2F's derived field at +0xE8,
-     * computed as `unk1C4 + (f32) depthBiasRaw` each time code 0x2F fires. */
-    f32 unk1C4;
+     * computed as `projDepthScale + (f32) depthBiasRaw` each time code 0x2F
+     * fires: the projection matrix's [2][2], cached by SetChannelMtx. */
+    f32 projDepthScale;
     s32 dirtyChannelMask;
-    u8 unk1CC;           /* set to 1 when a draw list is bound (ApplyDrawItemList) */
+    u8 drawListApplied;  /* set to 1 by DrawItemListSetup; nothing reads it */
     /* Packed clear-mode byte set by SetCopyClearParams: bit7 = a one-shot
      * "GXSetCopyClear needs reapplying" flag (cleared once consumed by
      * FinishFrameCopy), bit1 = the value RenderOptionCode 0xE
@@ -246,7 +249,7 @@ typedef struct RenderState {
     LightRecord lights[8];           /* +0x1D8 */
     ChannelCtrlRecord channelCtrl[4]; /* +0x4D8 */
     VtxDescRecord vtxDescs[8];       /* +0x50C */
-    u32 unk6AC; /* RenderOptionCode 0x8B - written directly, no dirty-flag bit set (unlike most other codes) */
+    u32 option8BValue; /* RenderOptionCode 0x8B - written directly, no dirty-flag bit set (unlike most other codes) */
     /* dirty-flags word for FinishFrameCopy's pending GX state
      * changes - bit 0 gates the Z-mode fields below (0x6B9/0x6BA/0x6BC), set
      * by SetRenderOption codes 7/14/23. Other bits (0x2/0x4/0x100/
@@ -265,11 +268,11 @@ typedef struct RenderState {
     /* RenderOptionCode 0x89 - gates FlushChannelState's light-mask flush
      * (GXLoadLightObjImm per active light); see lightEnableMask above. */
     u8 lightingEnabled;
-    u8 unk6B7;   /* RenderOptionCode 0x1D - the only code that always writes with no "if changed" dedup check */
+    u8 option1DValue; /* RenderOptionCode 0x1D - the only code that always writes with no "if changed" dedup check */
     u8 pad6B8[0x6B9 - 0x6B8];
     u8 zCompareEnable; /* RenderOptionCode 7 */
     u8 zUpdateEnable;  /* RenderOptionCode 14 (0xE) */
-    u8 depthBiasRaw;   /* RenderOptionCode 0x2F - see unk1C4's own comment. Also sets dirtyChannelMask bit 4, the SAME bit FlushChannelState reads to decide whether GXSetProjection needs reprogramming - depth bias is implemented as part of the projection setup, not a separate GX call. */
+    u8 depthBiasRaw;   /* RenderOptionCode 0x2F - see projDepthScale's own comment. Also sets dirtyChannelMask bit 4, the SAME bit FlushChannelState reads to decide whether GXSetProjection needs reprogramming - depth bias is implemented as part of the projection setup, not a separate GX call. */
     u8 zCompareFunc;   /* GXCompare value, stored as a byte - RenderOptionCode 23 (0x17) */
     /* RenderOptionCode 0x103. In FlushChannelState, pendingRenderFlags
      * bit 8 triggers `GXSetZCompLoc(zCompLoc)`. */
@@ -319,11 +322,11 @@ typedef struct RenderState {
     u8 texObjDirtyMask;    /* +0x6E8: bit n -> texObjs[n] needs GXLoadTexObj */
     u8 texGenDirtyMask;    /* +0x6E9: bit n -> texGens[n] needs GXSetTexCoordGen2 */
     u8 drawListNumTexGens; /* +0x6EA: highest texgen index the bound draw list uses, plus 1 */
-    /* per-slot pending color-copy bitmask, consumed once by
-     * ResetRenderState then cleared - not itself a SetRenderOption
-     * target. */
-    u8 unk6EB;
-    u8 unk6EC;             /* +0x6EC: cleared by ResetRenderState */
+    /* Texture slots whose texture matrix (channel 6+n and 0x10+n) was set;
+     * DrawItemListSetup and ResetRenderState put those back to identity
+     * and clear the bits. Not a SetRenderOption target. */
+    u8 texMtxSlotMask;
+    u8 unused6EC;          /* +0x6EC: write-only: ResetRenderState clears it, nothing reads it */
     u8 zTexFmt;            /* +0x6ED: GXSetZTexture params */
     u8 zTexOp;             /* +0x6EE */
     u8 pad6EF;
@@ -366,7 +369,7 @@ typedef struct RenderState {
     TexObjCache *texObjCache;       /* +0x116C: the loaded textures */
     TexObjCacheEntry *texObjs[8];  /* +0x1170: bound to GX_TEXMAP0-7 by GXLoadTexObj when texObjDirtyMask says so */
     Mtx44 texMtx[10];      /* +0x1190: GX_TEXMTX0-9 (SetChannelMtx chan 6-15) */
-    Vec unk1410;           /* +0x1410: copied in by SetReflectionCenter; transformed by chanMtx[2] in DrawItemListSetup */
+    Vec reflectionCenter;  /* +0x1410: copied in by SetReflectionCenter; transformed by chanMtx[2] in DrawItemListSetup */
     u8 pad141C[4];
 } RenderState;
 
@@ -408,7 +411,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_FOG_TYPE = 0x23,          /* GXSetFog's GXFogType param - shares its target field with RENDER_OPTION_FOG_TYPE_ALIAS */
     RENDER_OPTION_FOG_START_Z = 0x24,       /* GXSetFog's startZ param */
     RENDER_OPTION_FOG_END_Z = 0x25,         /* GXSetFog's endZ param */
-    RENDER_OPTION_DEPTH_BIAS = 0x2F,        /* also recomputes an early-struct derived f32 (base+0xE8) from unk1C4 + this value */
+    RENDER_OPTION_DEPTH_BIAS = 0x2F,        /* also recomputes an early-struct derived f32 (base+0xE8) from projDepthScale + this value */
     RENDER_OPTION_FOG_ENABLE = 0x30,        /* GXSetFog's enable flag - RENDER_OPTION_FOG_ENABLE_ALIAS (0x1C) writes the same field */
     RENDER_OPTION_CLIP_MODE = 0x88,         /* GXSetClipMode's param, applied via FlushChannelState */
     RENDER_OPTION_LIGHTING_ENABLED = 0x89,  /* gates the light-mask flush cluster - see lightEnableMask/lightRequestMask/lightMaskDirty/appliedLightMask */

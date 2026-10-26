@@ -13,16 +13,18 @@ struct Actor;
  * Only the fields TickElectricBall and InitElectricBall touch are named. */
 typedef struct ElectricBallExtraData {
     AnimBlendState anim;
-    s32 unk1C;             /* 0x1C */
+    s32 unused1C;          /* 0x1C: write-only: cleared when the ball ends, nothing reads it */
     struct Actor *first;   /* 0x20 */
     struct Actor *second;  /* 0x24: the one it scales */
     f32 timer;             /* 0x28 */
-    u16 unk2C;             /* 0x2C: cleared by InitElectricBall */
+    u16 unused2C;          /* 0x2C: write-only: cleared by InitElectricBall, nothing reads it */
     u8 state;              /* 0x2E: 1 while running */
     u8 pad2F;
     Vec direction;         /* 0x30: what the scale is applied along */
-    f32 unk3C;             /* 0x3C */
-    f32 unk40;             /* 0x40 */
+    f32 wobble;            /* 0x3C: the running time wrapped to 4 seconds, times 32; nothing
+                            * here reads it */
+    f32 shimmerClock;      /* 0x40: the timer, copied each tick; the shell's shimmer wave
+                            * follows it (ShapeShimmerState.clock) */
     f32 pulse;             /* 0x44 */
     f32 duration;          /* 0x48 */
     u8 pad4C[0xC];

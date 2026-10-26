@@ -45,9 +45,9 @@ typedef struct SkyDome {
     u8 pad28[0x28];
     u32 textureMask;        /* 0x50: bit n set once texture slot n is assigned; nothing is drawn while 0 */
     s32 texCacheSlots[5];   /* 0x54: [0..3] the four quarters, [4] the top cap; -1 = none */
-    s32 unk68;              /* 0x68: a sixth texture slot (SetSkyDomeTexture index 5), not drawn here */
+    s32 extraTexCacheSlot;  /* 0x68: a sixth texture slot (SetSkyDomeTexture index 5), not drawn here */
     u16 capTriangleCount;   /* 0x6C */
-    u16 unk6E;              /* 0x6E: always 0, extra index-buffer entries */
+    u16 extraIndexCount;     /* 0x6E: always 0, extra index-buffer entries */
     u16 capVertexCount;     /* 0x70 */
     u16 quadCount;          /* 0x72: quads in one quarter */
     u16 indexCount;         /* 0x74 */

@@ -13,7 +13,7 @@
 /* Actor markers queued this frame (Scene.markerQueue) and the one-item
  * draw list FlushActorMarkerQueue draws them with. */
 typedef struct ActorMarkerQueue {
-    DrawItemRecord record;  /* 0x00 - record.unk8 caches the marker texture */
+    DrawItemRecord record;  /* 0x00 - record.texIndex caches the marker texture */
     DrawItemList list;      /* 0x28 - list.items = &record */
     void *vertexArray;      /* 0x4C - CreateIndexedElementArray, made on first flush */
     s32 count;              /* 0x50 */

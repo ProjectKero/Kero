@@ -247,7 +247,7 @@ static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
             Mtx44 mtx;
             f32 dx, dz;
 
-            if (anim->unk10 < 0.03f) {
+            if (anim->poseParam < 0.03f) {
                 return 0;
             }
             pt.x = 0.0f;

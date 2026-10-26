@@ -51,7 +51,7 @@ Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
     extra->endB = *from;
     extra->endA = *toEnd;
     extra->flags = 0;
-    extra->unk20 = 0.0f;
+    extra->stateTimer = 0.0f;
     extra->state = 5;
     SubVec(&delta, &extra->endA, &extra->endB);
     CrossVec(&delta, &g_unitAxes[1], &dir);
@@ -64,9 +64,9 @@ Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
     source->rot[1] = g_unitAxes[1];
     CrossVec(&source->rot[1], &source->rot[0], &source->rot[2]);
     NormalizeVec3(&source->rot[2]);
-    extra->unkA0 = 0;
-    extra->unkA4 = 0;
-    extra->unkA8 = 0;
+    extra->unusedA0 = 0;
+    extra->linkedActor = 0;
+    extra->unusedA8 = 0;
     return actor;
 }
 
@@ -75,11 +75,11 @@ Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Stores `value` into the actor's own extra-data buffer at +0xA4.
+ * Stores `value` in the Clod's `linkedActor`, which nothing reads.
  */
 void SetClodLinkedActor(Actor *actor, s32 value, f32 unused) {
     ClodExtraData *extra = actor->extraData;
-    extra->unkA4 = value;
+    extra->linkedActor = value;
 }
 
 /**
@@ -148,7 +148,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
                 extra->trigger->flags |= ACTOR_FLAG_ROTATED;
                 SetMovementPose(player, 8);
                 extra->carried = player;
-                extra->unk20 = 0.0f;
+                extra->stateTimer = 0.0f;
                 extra->state = 1;
                 child = FindNthChildOfType(extra->trigger, 5, 0);
                 if (child != NULL) {
@@ -188,10 +188,10 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
     carried = extra->carried;
     anim = extra->trigger->extraData;
 
-    extra->unk20 += scene->frameDt;
+    extra->stateTimer += scene->frameDt;
     anim->flags |= 0x04000000;
     if (anim->flags & 0x80000000) {
-        extra->unk20 = 0.0f;
+        extra->stateTimer = 0.0f;
         extra->state = 2;
         return 1;
     }
@@ -238,10 +238,10 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
     if (!(extra->flags & 0x20)) {
         StartActorEvent(extra->trigger, 3);
         extra->flags |= 0x20;
-    } else if (extra->unk20 >= 1.057f && !(extra->flags & 0x10)) {
+    } else if (extra->stateTimer >= 1.057f && !(extra->flags & 0x10)) {
         StartActorEvent(extra->trigger, 4);
         extra->flags |= 0x10;
-    } else if (extra->unk20 >= 2.057f && !(extra->flags & 8)) {
+    } else if (extra->stateTimer >= 2.057f && !(extra->flags & 8)) {
         StartActorEvent(extra->trigger, 5);
         extra->flags |= 8;
         SwitchAnimChannel(extra->trigger, extra->flags & 1);
@@ -322,7 +322,7 @@ void TickClod(Scene *scene, Actor *actor) {
         }
         break;
     case 5:
-        extra->unk20 = 0.0f;
+        extra->stateTimer = 0.0f;
         extra->state = 0;
         break;
     case 7:

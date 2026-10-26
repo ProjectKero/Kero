@@ -68,7 +68,7 @@ Actor *InitSpinSwitch(Actor *unused, Actor *spinSwitch, Actor *base, f32 launchS
     extraData->basis[2].x = spinSwitch->rot[2].x;
     extraData->basis[2].y = spinSwitch->rot[2].y;
     extraData->basis[2].z = spinSwitch->rot[2].z;
-    extraData->unk2C = spinSwitch->pos.y;
+    extraData->homeY = spinSwitch->pos.y;
 
     extraData->partner = base;
     extraData->launchSpeed = launchSpeed;
@@ -132,25 +132,25 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         f32 ease;
 
         extra->timer += scene->frameDt;
-        t = extra->timer / g_spinSwitchConfig.unk10;
+        t = extra->timer / g_spinSwitchConfig.turnDuration;
         if (t >= 1.0f) {
             StartActorEvent(actor, 2);
             extra->timer = 0.0f;
             extra->state = 2;
             return;
         }
-        ease = EvaluateEasingCurve(3, extra->timer, g_spinSwitchConfig.unk10);
-        actor->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
-        hitter->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
+        ease = EvaluateEasingCurve(3, extra->timer, g_spinSwitchConfig.turnDuration);
+        actor->pos.y = -(g_spinSwitchConfig.swingAngles[3] * ease - extra->homeY);
+        hitter->pos.y = -(g_spinSwitchConfig.swingAngles[3] * ease - extra->homeY);
         RotYToMtx44(turnOut, extra->swing * ease);
         RotateVectors(turnOut, actor->rot, extra->basis, 3);
-        actor->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
+        actor->pos.y = -(g_spinSwitchConfig.swingAngles[3] * ease - extra->homeY);
         SubVec(&point, &extra->hitPos, &actor->pos);
         RotatePoint(&point, &point, turnOut);
         AddVec(&point, &point, &actor->pos);
         hitter->pos = point;
         RotateVectors(turnOut, hitter->rot, extra->hitBasis, 3);
-        hitter->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
+        hitter->pos.y = -(g_spinSwitchConfig.swingAngles[3] * ease - extra->homeY);
         return;
     }
     case 2:
@@ -168,7 +168,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         f32 ease;
 
         extra->timer += scene->frameDt;
-        t = extra->timer / g_spinSwitchConfig.unk14;
+        t = extra->timer / g_spinSwitchConfig.riseDuration;
         hitter = g_levelData->player;
         if (t > 0.6 && hitter != NULL) {
             MotionSweep *sweep = ((RenderSlotExtraData *) hitter->extraData)->sweep;
@@ -181,21 +181,21 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         }
         if (t >= 1.0f) {
             StartActorEvent(actor, 3);
-            actor->pos.y = extra->unk2C;
+            actor->pos.y = extra->homeY;
             extra->timer = 0.0f;
             extra->state = 4;
             return;
         }
-        ease = 1.0f - EvaluateEasingCurve(2, extra->timer, g_spinSwitchConfig.unk14);
-        actor->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
-        hitter->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
+        ease = 1.0f - EvaluateEasingCurve(2, extra->timer, g_spinSwitchConfig.riseDuration);
+        actor->pos.y = -(g_spinSwitchConfig.swingAngles[3] * ease - extra->homeY);
+        hitter->pos.y = -(g_spinSwitchConfig.swingAngles[3] * ease - extra->homeY);
         return;
     }
     case 4: {
         f32 t;
 
         extra->timer += scene->frameDt;
-        t = extra->timer / g_spinSwitchConfig.unk18;
+        t = extra->timer / g_spinSwitchConfig.turnBackDuration;
         if (t >= 1.0f) {
             StartActorEvent(actor, 4);
             SetTextureKeyframeFlags(extra->markerB, 1);
@@ -207,7 +207,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
             extra->state = 0;
             return;
         }
-        t = EvaluateEasingCurve(1, extra->timer, g_spinSwitchConfig.unk18);
+        t = EvaluateEasingCurve(1, extra->timer, g_spinSwitchConfig.turnBackDuration);
         RotYToMtx44(turnHome, extra->swing * (1.0f - t));
         RotateVectors(turnHome, actor->rot, extra->basis, 3);
         break;
@@ -284,10 +284,10 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
             side = -DotVec(&axis, &target->pos) + DotVec(&axis, &extra->hitter->pos);
             if (side < 0.0f) {
                 extra->flags |= 1;
-                extra->swing = g_spinSwitchConfig.unk00[MTRandomSmall() & 3];
+                extra->swing = g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
             } else {
                 extra->flags |= 2;
-                extra->swing = -g_spinSwitchConfig.unk00[MTRandomSmall() & 3];
+                extra->swing = -g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
             }
             StartActorEvent(target, 1);
             extra->state = 1;
@@ -318,7 +318,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
  * level's player and the mover's position and basis, notes on which side
  * (flag 1 or 2, by the sign of the mover's offset along the pair's own
  * first basis row) it was hit, picks a random swing size from
- * g_spinSwitchConfig.unk00 (negated for the second side), starts the pair's event
+ * g_spinSwitchConfig.swingAngles (negated for the second side), starts the pair's event
  * and switches the two markers' flag 1 off. Returns 1 when it triggered.
  */
 s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
@@ -347,10 +347,10 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
                 heading.z = owner->rot[0].z;
                 if (-DotVec(&heading, &owner->pos) + DotVec(&heading, &extra->hitter->pos) < 0.0f) {
                     extra->flags |= 1;
-                    extra->swing = g_spinSwitchConfig.unk00[MTRandomSmall() & 3];
+                    extra->swing = g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
                 } else {
                     extra->flags |= 2;
-                    extra->swing = -g_spinSwitchConfig.unk00[MTRandomSmall() & 3];
+                    extra->swing = -g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
                 }
                 StartActorEvent(owner, 1);
                 extra->state = 1;
@@ -377,22 +377,22 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x58
  * @note Match: 100%
  *
- * Initializes g_spinSwitchConfig: unk00[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
- * unk00[3]/unk10/unk14/unk18, the five actor handles, and `scale`/`unk30` as
- * scale/unk30. Called by OpInitSpinSwitchConfig with five
+ * Initializes g_spinSwitchConfig: swingAngles[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
+ * swingAngles[3]/turnDuration/riseDuration/turnBackDuration, the five actor
+ * handles, and `scale` and `unused30`. Called by OpInitSpinSwitchConfig with five
  * g_actorTable entries.
  */
-void InitSpinSwitchConfig(Actor *actor0, Actor *actor1, f32 scale, Actor *actor2, Actor *actor3, Actor *actor4, f32 unk30) {
-    g_spinSwitchConfig.unk00[3] = 1.2f;
-    g_spinSwitchConfig.unk10 = 1.0f;
-    g_spinSwitchConfig.unk14 = 0.2f;
-    g_spinSwitchConfig.unk18 = 1.5f;
-    g_spinSwitchConfig.unk00[2] = g_spinSwitchConfig.unk00[1] = g_spinSwitchConfig.unk00[0] = 1.5707964f;
+void InitSpinSwitchConfig(Actor *actor0, Actor *actor1, f32 scale, Actor *actor2, Actor *actor3, Actor *actor4, f32 unused30) {
+    g_spinSwitchConfig.swingAngles[3] = 1.2f;
+    g_spinSwitchConfig.turnDuration = 1.0f;
+    g_spinSwitchConfig.riseDuration = 0.2f;
+    g_spinSwitchConfig.turnBackDuration = 1.5f;
+    g_spinSwitchConfig.swingAngles[2] = g_spinSwitchConfig.swingAngles[1] = g_spinSwitchConfig.swingAngles[0] = 1.5707964f;
     g_spinSwitchConfig.actors[0] = actor0;
     g_spinSwitchConfig.actors[1] = actor1;
     g_spinSwitchConfig.actors[2] = actor2;
     g_spinSwitchConfig.actors[3] = actor3;
     g_spinSwitchConfig.actors[4] = actor4;
     g_spinSwitchConfig.scale = scale;
-    g_spinSwitchConfig.unk30 = unk30;
+    g_spinSwitchConfig.unused30 = unused30;
 }

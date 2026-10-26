@@ -13,14 +13,14 @@ typedef struct PairedTimedEventLog {
 } PairedTimedEventLog;
 
 /* Appended to by AddBlackHoleIdleFramePair/1,
- * cleared (except unk84) by ResetTimedEventLog. */
+ * cleared (except its last word) by ResetTimedEventLog. */
 typedef struct PairedTimedEventLogs {
     PairedTimedEventLog log0;  /* 0x00 */
     s16 counts[2];             /* 0x3C */
     PairedTimedEventLog log1;  /* 0x40 */
-    u32 unk7C;
-    u32 unk80;
-    u32 unk84;                 /* not cleared by ResetTimedEventLog */
+    u32 pad7C;
+    u32 pad80;
+    u32 pad84;                 /* not cleared by ResetTimedEventLog */
 } PairedTimedEventLogs;
 
 

@@ -150,7 +150,7 @@ void ReleaseSkyDome(SkyDome *dome) {
     dome->pos.x = 0.0f;
     dome->pos.y = 0.0f;
     dome->pos.z = 0.0f;
-    dome->unk68 = -1;
+    dome->extraTexCacheSlot = -1;
     dome->textureMask = 0;
     dome->meshBuilt = FALSE;
 }
@@ -219,7 +219,7 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
 
     dome->capVertexCount = dome->segments * 4;
     dome->capTriangleCount = dome->capVertexCount - 2;
-    dome->unk6E = 0;
+    dome->extraIndexCount = 0;
     dome->quarterVertexCount = (dome->rings + 2) * (dome->segments + 1);
     dome->quadCount = (dome->rings + 1) * dome->segments;
     dome->indexCount = dome->quadCount * 4;
@@ -240,7 +240,7 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
     FREE_IF_USED(dome->vertices);
     FREE_IF_USED(dome->indices);
     dome->vertices = Z_Malloc((dome->quarterVertexCount + dome->capVertexCount) * sizeof(SkyDomeVertex));
-    dome->indices = Z_Malloc((dome->indexCount + dome->unk6E) * sizeof(u16));
+    dome->indices = Z_Malloc((dome->indexCount + dome->extraIndexCount) * sizeof(u16));
 
     if (dome->vertices == NULL || (idx = dome->indices) == NULL) {
         return FALSE;
@@ -490,7 +490,7 @@ void DrawSkyDome(struct SceneView *view, SkyDome *dome) {
  * @note Match: 100%
  *
  * Assigns a texture to one of the dome's six texture slots: index 5 is
- * `unk68`, 0-4 are `texCacheSlots`. An assigned slot just has its
+ * `extraTexCacheSlot`, 0-4 are `texCacheSlots`. An assigned slot just has its
  * binding's texture id replaced; an empty one gets a new clamped, linear
  * binding. Marks the slot in `textureMask` and makes the dome visible.
  * Always returns TRUE; no caller reads it.
@@ -500,7 +500,7 @@ BOOL SetSkyDomeTexture(SkyDome *dome, TexBindingCache *cache, s32 slot, u16 texI
     s32 val;
 
     if (slot == 5) {
-        slotEntry = &dome->unk68;
+        slotEntry = &dome->extraTexCacheSlot;
     } else {
         slotEntry = &dome->texCacheSlots[slot];
     }
@@ -513,18 +513,18 @@ BOOL SetSkyDomeTexture(SkyDome *dome, TexBindingCache *cache, s32 slot, u16 texI
         desc.defaultChanColor.packed = 0xFFFFFFFF;
         desc.flags |= 0x14A;
         desc.itemCount = 1;
-        desc.item.unk8 = texId;
+        desc.item.texIndex = texId;
         desc.item.wrapT = GX_CLAMP;
         desc.item.wrapS = GX_CLAMP;
         desc.item.minFilt = GX_LINEAR;
         desc.item.magFilt = GX_LINEAR;
-        desc.item.unk11 = 0;
+        desc.item.unused11 = 0;
 
         *slotEntry = AppendTextureCacheEntryIndex(cache, &desc);
     } else {
         DrawItemList *list = GetTextureCacheSlot(cache, val);
 
-        list->items->unk8 = texId;
+        list->items->texIndex = texId;
     }
     dome->textureMask |= 1 << slot;
     dome->visible = TRUE;

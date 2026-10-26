@@ -43,7 +43,7 @@ Actor *SpawnMammothEvent(Actor *source, s32 nearActor, s32 eventIndex) {
     copy->rot[2] = source->rot[2];
     copy->scale = source->scale;
     copy->flags |= ACTOR_FLAG_HIDDEN;
-    copy->unk1B_lo = 0;
+    copy->drawKindByte = 0;
     copy->shapeIndex = source->shapeIndex;
     source->flags |= ACTOR_FLAG_ROTATED;
     InitCtxSubtypeAndAllocExtraData(copy, ACTOR_CODE_MAMMOTH_EVENT);

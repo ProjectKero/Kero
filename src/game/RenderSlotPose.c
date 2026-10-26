@@ -79,7 +79,7 @@ static inline void SetFaceFrame(RenderSlotExtraData *extra, s32 frame) {
     ParsedBlobHeader *link = extra->link;
     DrawItemList *face = GetTextureCacheSlot(g_renderState.texBindingCache, link->recordTable[5]->firstPrimitive.textureId);
 
-    face->items->unk8 = frame + link->firstTexIndex;
+    face->items->texIndex = frame + link->firstTexIndex;
 }
 
 /**
@@ -254,7 +254,7 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
             ParsedBlobHeader *link = extra->link;
             DrawItemList *face = GetTextureCacheSlot(g_renderState.texBindingCache, link->recordTable[5]->firstPrimitive.textureId);
 
-            face->items->unk8 = frame + link->firstTexIndex;
+            face->items->texIndex = frame + link->firstTexIndex;
         }
         AdvanceAnimTimerAndEvaluate(actor, dt);
         ScaleAddVec(&actor->pos, &actor->rot[2], extra->rootDelta.y, &actor->pos);

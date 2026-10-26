@@ -54,7 +54,7 @@ void InitBomb(Actor *ctx, f32 launchSpeed) {
     extra->flags |= 0x2;
 
     extra->baseScale = ctx->scale;
-    extra->unk3E = 0;
+    extra->unused3E = 0;
 
     ctx->callback = ApplyBombGlowColor;
     ctx->flags |= 0x20;
@@ -222,7 +222,7 @@ void TickBomb(Scene *scene, Actor *actor) {
     case 5:
         return;
     }
-    extra->unk3E = 0;
+    extra->unused3E = 0;
 }
 
 /**

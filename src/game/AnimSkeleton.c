@@ -546,6 +546,6 @@ void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
 
     skeleton->cachedTime = -1;
     skeleton->cachedAnim = -1;
-    skeleton->unk8 = 1;
+    skeleton->built = 1;
     return data;
 }

@@ -1155,7 +1155,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             level->aimCharge = 0.0f;
-            level->sweep.unk14 = rec->preset.params[3];
+            level->sweep.windScale = rec->preset.params[3];
             {
                 f32 dist;
                 u8 *teePos;
@@ -2013,7 +2013,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
     f32 tilt;
 
     powerDelta = turnDelta = pitchDelta = 0.0f;
-    view->unk2F1 &= ~2;
+    view->orbitFlags &= ~2;
     held = pad->held;
     buttons = held & 0xFF0FFFFF;
 
@@ -2236,14 +2236,14 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
                 case 2:
                     break;
                 case 3: {
-                    f32 height = view->unk350.y;
+                    f32 height = view->anchorEye.y;
                     Vec away;
 
-                    view->unk350.y = actor->pos.y;
-                    SubVec(&away, &view->unk350, &actor->pos);
+                    view->anchorEye.y = actor->pos.y;
+                    SubVec(&away, &view->anchorEye, &actor->pos);
                     dist = -ComputeDistance3D(&away.x);
-                    ScaleAddVec(&view->unk350, &actor->rot[2], dist, &actor->pos);
-                    view->unk350.y = height;
+                    ScaleAddVec(&view->anchorEye, &actor->rot[2], dist, &actor->pos);
+                    view->anchorEye.y = height;
                     break;
                 }
                 case 1: {
@@ -2253,7 +2253,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
                     dist = -ComputeDistance3D(&away.x);
                     ScaleAddVec(&view->eyeGoal, &actor->rot[2], dist, &actor->pos);
                     view->eyeGoal.y = view->camera.eye.y;
-                    view->unk2F1 |= 2;
+                    view->orbitFlags |= 2;
                     break;
                 }
                 }

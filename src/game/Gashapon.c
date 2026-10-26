@@ -328,8 +328,8 @@ void InitGashaponState(void) {
         fadeByte = (255.0f * (1.0f - ((DrawItemList *) cacheSlot)->transparency));
         ((DrawItemList *) cacheSlot)->defaultChanColor.rgba.a = fadeByte;
         ((DrawItemList *) cacheSlot)->color0C.rgba.a = fadeByte;
-        ((DrawItemList *) cacheSlot)->unk1C |= 0x10;
-        ((DrawItemList *) cacheSlot)->items->unk4 = 3;
+        ((DrawItemList *) cacheSlot)->flags |= 0x10;
+        ((DrawItemList *) cacheSlot)->items->alphaPreset = 3;
     }
 
     state->phase = 1;
@@ -340,7 +340,7 @@ void InitGashaponState(void) {
 
     state->popupX = 320.0f;
     state->popupY = 160.0f;
-    state->unk20 = 0.2f;
+    state->popupZ = 0.2f;
     state->popupScale = 1.0f;
 
     view = scene->activeView;
@@ -629,7 +629,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 state->capsuleShown = 1;
                 state->popupX = 220.0f;
                 state->popupY = 330.0f;
-                state->unk20 = 0.7f;
+                state->popupZ = 0.7f;
                 state->popupScale = 0.7f;
                 state->capsuleSpeed = 0.0f;
                 Mtx44Identity(identity.m);
@@ -697,7 +697,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 Mtx44ToMtx33(identity.m, capsule->rotMtx);
                 state->popupX = 200.0f;
                 state->popupY = 420.0f;
-                state->unk20 = 0.5f;
+                state->popupZ = 0.5f;
                 state->capsuleShown = 0;
                 state->popupGoalX = 496.0f;
                 state->popupGoalY = 236.0f;

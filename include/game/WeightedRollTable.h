@@ -10,21 +10,21 @@ typedef struct WeightedRollRange {
 } WeightedRollRange;
 
 /* Holds 17 outcomes, but 17 ranges from +0x17 do not fit in 0x38 bytes:
- * ranges[16] is indexed anyway, and its `start` is the next table's unk00[0].
+ * ranges[16] is indexed anyway, and its `start` is the next table's pad00[0].
  * ClearWeightedRollTables's memset clears 2 bytes past the last table for
  * the same reason. */
 typedef struct WeightedRollTable {
-    u8 unk00[2];                  /* 0x00 */
+    u8 pad00[2];                  /* 0x00 */
     u16 flags;                    /* 0x02: bit 0 set once an outcome is added */
     u16 total;                    /* 0x04: sum of the weights added so far */
     u8 weights[17];               /* 0x06 */
     WeightedRollRange ranges[16]; /* 0x17 */
-    u8 unk37;                     /* 0x37: ranges[16].end */
+    u8 pad37;                     /* 0x37: ranges[16].end */
 } WeightedRollTable;
 
 typedef struct WeightedRollTables {
     WeightedRollTable tables[10];
-    u8 unk230[8]; /* 0x230: [0] is tables[9].ranges[16].start */
+    u8 pad230[8]; /* 0x230: [0] is tables[9].ranges[16].start */
 } WeightedRollTables;
 
 s32 RollWeightedTable(s32 table);

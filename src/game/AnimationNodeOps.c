@@ -257,7 +257,7 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
         DrawItemList *list = GetTextureCacheSlot(g_renderState.texBindingCache, primitive->textureId);
 
         if (i == primitiveIndex) {
-            keys->table0[keys->keyCount] = list->items->unk8;
+            keys->table0[keys->keyCount] = list->items->texIndex;
             keys->table1[keys->keyCount] = primitive->textureId;
             textureId = primitive->textureId;
             break;
@@ -283,9 +283,9 @@ void SetYawSpinRate(Actor *actor, f32 degrees) {
     f32 radians = 3.1415927f * degrees / 180.0f;
     AnimationNodeState *extraData = actor->extraData;
 
-    extraData->u.yawSpin.unk10 = 0;
+    extraData->u.yawSpin.unused10 = 0;
     extraData = actor->extraData;
-    extraData->u.yawSpin.unk12 = 0;
+    extraData->u.yawSpin.unused12 = 0;
     extraData = actor->extraData;
     extraData->u.yawSpin.rate = radians;
 }

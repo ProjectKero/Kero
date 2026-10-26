@@ -19,10 +19,10 @@ typedef struct MotionSweep {
     u8 pad08[4];
     f32 angle;                 /* +0x0C: launch elevation, radians */
     f32 gravityScale;          /* +0x10: scales the pull that bends the arc down */
-    f32 unk14;                 /* +0x14 */
+    f32 windScale;             /* +0x14: the player kind's params[3]: how hard the wind pushes the shot */
     Vec origin;                /* +0x18: the actor's position when the sweep began */
     Vec anchor;                /* +0x24: the heading (unit vector) the arc is launched along */
-    Vec extraAccel;            /* +0x30: an acceleration added (scaled by gravityScale * unk14) when SimulateProjectileLanding is asked to */
+    Vec extraAccel;            /* +0x30: the wind, an acceleration added (scaled by gravityScale * windScale) when SimulateProjectileLanding is asked to */
     u8 pad3C[0x54 - 0x3C];
     Vec landing;               /* +0x54: where the arc came down */
     Vec landingNormal;         /* +0x60: the ground's normal there */

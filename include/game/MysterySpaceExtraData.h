@@ -22,7 +22,7 @@ typedef struct MysterySpaceExtraData {
     struct Actor *model;     /* 0x24: the gimmick model actor that bursts */
     f32 timer;               /* 0x28: seconds in the current state */
     f32 radius;              /* 0x2C: how close the player must land */
-    f32 unk30;               /* 0x30 */
+    f32 unused30;            /* 0x30: zeroed when the space rearms (state 10), never read */
     Vec home;                /* 0x34 */
     f32 groundY;             /* 0x40: the height of the nearest ground node below */
     u8 pad44[4];

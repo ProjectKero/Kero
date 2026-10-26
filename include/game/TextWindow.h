@@ -43,14 +43,14 @@ typedef struct TextWindowState {
  * game/TextWindow.c. */
 typedef struct SubtitleScriptSet {
     void *langScripts[4];
-    u8 unk10[4];
+    u8 pad10[4];
 } SubtitleScriptSet;
 
 typedef struct SubtitleScriptTable {
-    u8 unk0[4];
+    u8 pad00[4];
     SubtitleScriptSet sets[21];
     void *defaultLangScripts[4];
-    u8 unk11C[200];
+    u8 pad11C[200];
 } SubtitleScriptTable;
 
 extern SubtitleScriptTable g_subtitleScripts;

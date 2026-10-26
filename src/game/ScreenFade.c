@@ -29,7 +29,7 @@
  */
 void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 kind, Color4f *colorStart, Color4f *colorEnd, f32 duration, f32 z) {
     overlay->kind = kind;
-    overlay->unk2 = 2;
+    overlay->unused2 = 2;
     overlay->easingType = 0;
     overlay->duration = duration;
     overlay->elapsed = 0.0f;

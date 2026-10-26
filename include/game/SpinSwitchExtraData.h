@@ -16,7 +16,7 @@ typedef struct SpinSwitchExtraData {
     u16 flags;         /* 0x22: bit 0 or bit 1 set by HitSpinSwitchBase for the side it was hit from */
     f32 timer;         /* 0x24: seconds in the current state */
     f32 swing;         /* 0x28: one of the four swing amounts, negated for the positive side */
-    f32 unk2C;         /* 0x2C: the actor's y */
+    f32 homeY;         /* 0x2C: the actor's y at link time; it sinks from here and returns to it */
     Vec basis[3];      /* 0x30: its orientation basis at link time */
     Vec hitPos;        /* 0x54: where the hitter was */
     Vec hitBasis[3];   /* 0x60: the hitter's basis */

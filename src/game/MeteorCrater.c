@@ -261,7 +261,7 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
     extra->owner = actor;
     actor->flags |= (ACTOR_FLAG_SCALED | ACTOR_FLAG_DEFER_DRAW);
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    actor->unk1B_lo = 0xF;
+    actor->drawKindByte = 0xF;
     actor->callback = PreDrawExplosion;
     if (parent != NULL) {
         BuildNodeLocalToWorldMtx(mtx.m, parent);
@@ -276,17 +276,17 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
     extra->v[3] = tmpl->v[3];
     extra->v[4] = tmpl->v[4];
     extra->v[5] = tmpl->v[5];
-    extra->unk4C = tmpl->unk1C;
+    extra->unused4C = tmpl->unused1C;
     extra->words[1] = tmpl->words[0];
     extra->words[2] = tmpl->words[1];
     extra->words[3] = tmpl->words[2];
     extra->words[0] = tmpl->words[3];
-    extra->unk1C = 0.0f;
-    extra->unk24 = 0;
+    extra->stateTime = 0.0f;
+    extra->state = 0;
     extra->texture = GetActorShape(actor)->firstPrimitive.textureId;
     GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture);
     extra->linked = NULL;
-    extra->unkCC = 0.0f;
+    extra->linkedTime = 0.0f;
     return actor;
 }
 
@@ -330,8 +330,8 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
  * as the colour (alpha 1). In 2 it counts to v[4] seconds with the alpha
  * falling from 1 and the colour faded from words[2] to words[3]; at the end
  * the owner is flagged 0x20000040. In 3 the alpha is 0. Every tick, while there
- * is a linked node, its own clock drives a sine pulse of unkC4 and of the
- * linked node's scale (unkC8); the texture scroll matrix is reset and its scroll
+ * is a linked node, its own clock drives a sine pulse of linkedAlpha and of
+ * the linked node's scale (linkedScale); the texture scroll matrix is reset and its scroll
  * advanced, the bound texture flips every fourth tick, and the actor is
  * shaken about its home by a random amount of its scale on each axis.
  */
@@ -339,20 +339,20 @@ void TickExplosion(Scene *scene, Actor *actor) {
     ExplosionExtraData *extra = actor->extraData;
     f32 pulseScale;
 
-    switch (extra->unk24) {
+    switch (extra->state) {
     case 0: {
         f32 t;
 
-        extra->unk1C += scene->frameDt;
-        if (extra->unk1C >= extra->v[2]) {
+        extra->stateTime += scene->frameDt;
+        if (extra->stateTime >= extra->v[2]) {
             if (extra->linked != NULL) {
                 extra->linked->flags |= 0x20000040;
             }
-            extra->unk1C = 0.0f;
-            extra->unk24 = 1;
+            extra->stateTime = 0.0f;
+            extra->state = 1;
             break;
         }
-        t = extra->unk1C / extra->v[2];
+        t = extra->stateTime / extra->v[2];
         t = 1.0f - CosPoly(3.1415927f * t / 2.0f);
         extra->alpha = 1.0f;
         LerpColor(&extra->color, (GXColor *) &extra->words[1], (GXColor *) &extra->words[2], t);
@@ -368,13 +368,13 @@ void TickExplosion(Scene *scene, Actor *actor) {
     case 1: {
         f32 angle;
 
-        extra->unk1C += scene->frameDt;
-        if (extra->unk1C >= extra->v[3]) {
-            extra->unk1C = 0.0f;
-            extra->unk24 = 2;
+        extra->stateTime += scene->frameDt;
+        if (extra->stateTime >= extra->v[3]) {
+            extra->stateTime = 0.0f;
+            extra->state = 2;
             break;
         }
-        angle = 3.1415927f * (extra->unk1C / extra->v[3]);
+        angle = 3.1415927f * (extra->stateTime / extra->v[3]);
         extra->color = *(GXColor *) &extra->words[2];
         SinPoly(angle / 2.0f);
         break;
@@ -382,15 +382,15 @@ void TickExplosion(Scene *scene, Actor *actor) {
     case 2: {
         f32 t;
 
-        extra->unk1C += scene->frameDt;
-        if (extra->unk1C >= extra->v[4]) {
-            extra->unk1C = 0.0f;
-            extra->unk24 = 3;
-            extra->unkCC = 0.0f;
+        extra->stateTime += scene->frameDt;
+        if (extra->stateTime >= extra->v[4]) {
+            extra->stateTime = 0.0f;
+            extra->state = 3;
+            extra->linkedTime = 0.0f;
             extra->owner->flags |= 0x20000040;
             break;
         }
-        t = extra->unk1C / extra->v[4];
+        t = extra->stateTime / extra->v[4];
         extra->alpha = 1.0f - t;
         LerpColor(&extra->color, (GXColor *) &extra->words[2], (GXColor *) &extra->words[3], t);
         break;
@@ -403,12 +403,12 @@ void TickExplosion(Scene *scene, Actor *actor) {
     if (extra->linked != NULL) {
         f32 pulse;
 
-        extra->unkCC += scene->frameDt;
-        pulse = extra->unkCC / (extra->v[4] + (extra->v[2] + extra->v[3]));
+        extra->linkedTime += scene->frameDt;
+        pulse = extra->linkedTime / (extra->v[4] + (extra->v[2] + extra->v[3]));
         pulse = SinPoly(3.1415927f * pulse / 2.0f);
         pulseScale = -0.48f;
-        extra->unkC4 = pulse * pulseScale + 0.5f;
-        extra->unkC8 = 1.5f * extra->owner->scale.x * pulse + extra->owner->scale.x;
+        extra->linkedAlpha = pulse * pulseScale + 0.5f;
+        extra->linkedScale = 1.5f * extra->owner->scale.x * pulse + extra->owner->scale.x;
     }
     extra->jitterTime += scene->frameDt;
     Mtx44Identity(extra->mtx);
@@ -464,7 +464,7 @@ BOOL PreDrawExplosion(Actor *node, void *item) {
     DrawItemList *slot;
 
     SetChannelMtx(6, extra->mtx);
-    g_renderState.unk6EB |= 1;
+    g_renderState.texMtxSlotMask |= 1;
     SetTexCoordGenMtx(0, 0x1E);
     slot = GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture);
     memcpy(&g_scratchDrawItemList, slot, sizeof(DrawItemList));
@@ -515,8 +515,8 @@ void DrawExplosion(Actor *node, void *item) {
     DrawShapePrimitive(node, item);
     if (extra->linked != NULL) {
         prim = &GetActorShape(extra->linked)->firstPrimitive;
-        extra->unkD0 = prim->textureId;
-        size = extra->unkC8;
+        extra->linkedTexture = prim->textureId;
+        size = extra->linkedScale;
         extra->linked->scale.z = size;
         extra->linked->scale.y = size;
         extra->linked->scale.x = size;

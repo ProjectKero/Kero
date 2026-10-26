@@ -62,19 +62,19 @@ Actor *SpawnShapeEffect(s32 kind, Actor *pos, Actor *source, f32 scale) {
         actor->scale.z = 0.0f;
         actor->scale.y = 0.0f;
         actor->scale.x = 0.0f;
-        body->unk08 = 1.2f;
+        body->lifeTimer = 1.2f;
         break;
     case 1:
         actor->flags |= ACTOR_FLAG_ROTATED;
-        body->unk08 = 2.5f;
+        body->lifeTimer = 2.5f;
         break;
     case 2: {
         f32 ground;
         f32 walk = 0.0f;
         s32 i;
 
-        body->unk08 = 0.2f;
-        actor->unk1B_lo = 8;
+        body->lifeTimer = 0.2f;
+        actor->drawKindByte = 8;
         FindNearestNodeAndStoreResult(g_scene->octree, &actor->pos, &ground);
         actor->extentMin.y = ground - pos->pos.y - 0.5f;
         FlagParentGroup(actor);
@@ -124,8 +124,8 @@ s32 TickShapeEffect(Scene *scene, Actor *actor) {
     f32 timer;
     Vec turned;
 
-    extra->body.unk08 = extra->body.unk08 - scene->frameDt;
-    timer = extra->body.unk08;
+    extra->body.lifeTimer = extra->body.lifeTimer - scene->frameDt;
+    timer = extra->body.lifeTimer;
     if (timer <= 0.0f) {
         ReleaseActor(g_scene->actorPool, actor);
     } else {

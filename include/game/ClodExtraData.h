@@ -15,7 +15,7 @@ struct Actor;
 typedef struct ClodExtraData {
     AnimBlendState anim;
     struct Actor *carried;  /* 0x1C */
-    f32 unk20;              /* 0x20 */
+    f32 stateTimer;         /* 0x20: seconds in the current state */
     u8 state;               /* 0x24: 0-7; 5 when built */
     u8 field25;             /* 0x25: SetClodField25 */
     u16 flags;              /* 0x26: 1 the second end was taken, 4 set once let go */
@@ -26,9 +26,9 @@ typedef struct ClodExtraData {
     KeroFiber *event; /* 0x50: the last event it started */
     u8 pad54[0x60 - 0x54];
     AlignedMtx44 basis;     /* 0x60: the trigger orientation, across the line from endB to endA */
-    s32 unkA0;              /* 0xA0 */
-    s32 unkA4;              /* 0xA4: SetClodLinkedActor */
-    s32 unkA8;              /* 0xA8 */
+    s32 unusedA0;           /* 0xA0: zeroed when built, never read */
+    s32 linkedActor;        /* 0xA4: SetClodLinkedActor; never read, probably an actor handle */
+    s32 unusedA8;           /* 0xA8: zeroed when built, never read */
     u8 padAC[0x14];
 } ClodExtraData;
 

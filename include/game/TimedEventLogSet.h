@@ -7,7 +7,7 @@
 
 /* Four independent "append (id, value), keep a running sum" logs, each with
  * its own counter. Log 0 holds 5 entries, logs 1-3 hold 6. Appended to by
- * AppendTimedEventLog0-3, cleared (except unkD8) by
+ * AppendTimedEventLog0-3, cleared (except padD8) by
  * ResetTimedEventLogSet. */
 typedef struct TimedEventLog6 {
     Actor *ids[6];
@@ -21,7 +21,7 @@ typedef struct TimedEventLogSet {
     TimedEventLog6 logs[3]; /* 0x2C: logs 1-3 */
     f32 sums[4];           /* 0xBC */
     Vec vec;               /* 0xCC: set by SetBubbleGhostTimes */
-    u32 unkD8;             /* 0xD8: not cleared by ResetTimedEventLogSet */
+    u32 padD8;             /* 0xD8: not cleared by ResetTimedEventLogSet; never read or written */
 } TimedEventLogSet;
 
 

@@ -1628,7 +1628,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
      * `sweep` record (sweep+0x40), but nothing here reads them back. See
      * game/BuildNodeWorldAabbCorners.c's own doc comment for why both
      * outputs are dead at this call site. */
-    BuildNodeWorldAabbCorners(sweep.unk40, actor, initScratch.m);
+    BuildNodeWorldAabbCorners(sweep.boxCorners, actor, initScratch.m);
 
     /* Read once, for both the reseed and the commit test. */
     sentinel = kCollisionFltMax;

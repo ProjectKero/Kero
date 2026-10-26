@@ -8,7 +8,7 @@
 /* Actor.extraData for a sound-emitter actor: a positioned sound effect's MusyX
  * emitter (see SpawnSfxEmitterActor). */
 typedef struct SfxEmitterExtraData {
-    s32 unk0;             /* 0x00 */
+    s32 maxDistance;       /* 0x00 - the maximum distance in hundredths, set at spawn; never read */
     SND_EMITTER emitter;  /* 0x04 */
     u8 params[0xA];       /* 0x54 - the SND_PARAMETER_INFO of SpawnSfxActor's emitter */
     s16 tag;              /* 0x5E - SpawnSfxActor's tag argument */

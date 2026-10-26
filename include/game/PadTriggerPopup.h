@@ -76,7 +76,7 @@ typedef struct PadTriggerPopupRecord {
     u16 lineHeight;     /* 0x34: 0x28 in Stroke Play, else 0x20 */
     u16 font;           /* 0x36: font atlas */
     s16 result;         /* 0x38: the confirmed item's id, -1 if cancelled */
-    u8 unk3A[2];
+    u8 pad3A[2];
     f32 elapsed;        /* 0x3C: seconds since allocation */
     TextureCacheEntry *resourceSlot; /* 0x40: its texture, resource slot 0 by default */
     PadTriggerPopupItem items[16]; /* 0x44: `itemCount` used */

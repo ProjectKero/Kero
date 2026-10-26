@@ -10,8 +10,8 @@
  * VsArenaSetupState+0x11C: a 4-float current/target/rate/threshold
  * approach integrator, ticked by TickApproachIntegratorWidget (see
  * TickThrowResultApproachValues). UpdateVsArenaSetupState ticks all of
- * them every frame and addresses single widgets by index (state->unk66,
- * state->unk66+4, 13+playerIndex, 17+playerIndex, and the GET READY
+ * them every frame and addresses single widgets by index (state->joinedPlayerCount,
+ * state->joinedPlayerCount+4, 13+playerIndex, 17+playerIndex, and the GET READY
  * screen's 5-slot loadout icons at 89+playerIndex*5+slot /
  * 177+playerIndex*5+slot). It never touches `threshold`. */
 typedef ApproachValue VsArenaWidget;
@@ -26,15 +26,17 @@ typedef ApproachValue VsArenaWidget;
  * players can share a character or a frog) -> `GET READY` (per player, one
  * after another: pick up to 5 items from a shared "STOCKED" pool into a
  * 5-slot loadout, then confirm with "START...Done!") -> transition to
- * gameplay. Fields whose meaning is unknown are named unkXX. */
+ * gameplay. */
 typedef struct VsArenaSetupState {
     PadSlot *pads[4];     /* 0x00: this frame's 4 cached local PadSlot pointers, refreshed every call */
-    s32 unk10;            /* 0x10: cleared once per catch-up-frame iteration; purpose unknown */
+    s32 unused10;         /* 0x10: cleared once per catch-up-frame iteration, never read */
     s32 stickXAccum[5];   /* 0x14: per-player accumulated horizontal stick tilt (deadzone-integrated, wraps at +-500 by +-200) */
     s32 stickYAccum[5];   /* 0x28: per-player accumulated vertical stick tilt */
     u8 pad3C[0x40 - 0x3C];
-    u8 unk40;             /* 0x40: cleared once per call, before the catch-up loop */
-    u8 unk41;             /* 0x41 */
+    u8 port1AltIcon;      /* 0x40: nonzero draws port 1 with its alternate controller icon; cleared
+                            * once per call, before the catch-up loop, and never set */
+    u8 allPlayersCom;     /* 0x41: ASSIGN PLAYERS: set while no joined player has a controller;
+                            * confirming is refused then */
     u8 cancelled;         /* 0x42: set when B backs out to the hole preview; ExitVsArenaState then leaves g_levelTransitionParams alone */
     u8 stockedItemCounts[0x11]; /* 0x43: current player's remaining pickable count per STOCKED item
                                   * type during GET READY - memcpy'd fresh FROM g_vsStockedItemCounts at
@@ -47,7 +49,7 @@ typedef struct VsArenaSetupState {
     u8 bgScrollCounter;   /* 0x54: incremented once per catch-up-frame iteration; drives the
                             * scrolling-tile background offset in UpdateVsArenaState's
                             * own draw pass */
-    u8 unk55;             /* 0x55: main screen state - see UpdateVsArenaSetupState's switch:
+    u8 screen;            /* 0x55: main screen state - see UpdateVsArenaSetupState's switch:
                             * 0/1 = ENTRY (controller-vs-COM assignment), 2 = ASSIGN PLAYERS
                             * (controller-port cycling), 3 = SELECT A CHARACTER AND FROG's
                             * character pick, 4 = its frog pick, 5 = brief transition, 6-9 =
@@ -99,10 +101,10 @@ typedef struct VsArenaSetupState {
                             * READY (0-5) */
     u8 pickedItems[4][5]; /* 0x7C: per-player picked-item-id list, i.e. the GET READY
                             * loadout (row = player, col = slot) */
-    u8 unk90;             /* 0x90 */
-    u8 unk91;             /* 0x91 */
-    u8 unk92[4];          /* 0x92: per-player ENTRY-row animation-phase byte, paired with
-                            * unkA0's own per-slot idle timer. Values: 0 (idle default,
+    u8 rulesetIdleAnim;   /* 0x90: ENTRY ruleset screen (0) idle variant: 0 none, 1 or 2, while rulesetIdleTimer runs */
+    u8 playerCountIdleAnim; /* 0x91: ENTRY player count screen (1) idle variant: 0 none or 1, while playerCountIdleTimer runs */
+    u8 slotAnim[4];          /* 0x92: per-player ENTRY-row animation-phase byte, paired with
+                            * slotAnimTimer's per-slot idle timer. Values: 0 (idle default,
                             * randomly rolls to 1 or 2 on timeout), 1/2 (2 idle-blink variants,
                             * decay back to 0 via the switch's `default` case), 3 (cursor is on
                             * this slot - the only value that pauses the idle timer, see the
@@ -110,10 +112,10 @@ typedef struct VsArenaSetupState {
                             * assignment - a brief flash that decays back to 3). A small
                             * per-slot animation state machine, not a boolean. */
     u8 pad96[0x98 - 0x96];
-    f32 unk98;            /* 0x98: idle-animation timer */
-    f32 unk9C;            /* 0x9C: idle-animation timer */
-    f32 unkA0[4];         /* 0xA0: per-slot idle-animation timer */
-    f32 unkB0;            /* 0xB0: state-5 transition idle timer */
+    f32 rulesetIdleTimer; /* 0x98: seconds until rulesetIdleAnim changes */
+    f32 playerCountIdleTimer; /* 0x9C: seconds until playerCountIdleAnim changes */
+    f32 slotAnimTimer[4]; /* 0xA0: per-slot seconds until slotAnim changes */
+    f32 transitionTimer;  /* 0xB0: seconds left of the pause before GET READY (screen 5) */
     s32 availableCharacterMask; /* 0xB4: bitmask over characterCursor-space (bit N set = character
                                   * N is still selectable). SET means available, not taken: the
                                   * cursor skips forward to the next set bit, and choosing a

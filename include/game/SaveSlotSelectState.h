@@ -62,14 +62,14 @@ typedef struct SaveSlotSelectState {
     u16 randTimerB;         /* +0x66 - same, paired with randPhaseB */
     u8 cardStatus;          /* +0x68 - last card probe classification (ProbeCardStatus):
                              * 1 ready, 2 wrong device, 3 no card/error */
-    u8 unk69;               /* +0x69 */
+    u8 unused69;            /* +0x69 - cleared with recordCount and cardStatus; never read */
     u8 newSaveFile;         /* +0x6A - no valid save file was read from the card, so
                              * g_saveDataBuffer is (re)created from scratch */
     u8 recordCount;         /* +0x6B - number of scanned entries in `records` */
     u8 cardMounted;         /* +0x6C */
     u8 prevMessageKind;     /* +0x6D - the messageKind last shown in `widget` */
-    u8 unk6E;               /* +0x6E - set when a slot record is created fresh */
-    u8 unk6F;               /* +0x6F */
+    u8 unused6E;            /* +0x6E - set when a slot record is created fresh; never read */
+    u8 unused6F;            /* +0x6F - set when the memory card confirm popup opens; never read */
     u8 savedSlotCount;      /* +0x70 - save slots in use in the save file read */
     u8 saveResult;          /* +0x71 - card write outcome: 1 done, 2 failed */
     s16 messageKind;        /* +0x72 - 0 hides `widget`; N shows message N-1 of

@@ -27,7 +27,7 @@ ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (Extra
  * corner; with SHAPE_PRIMITIVE_INDEXED_UVS each corner also carries a u16
  * index into the `uvCount` texture-coordinate pairs that follow the
  * vertices. The indices start 4 bytes into the data after the vertices
- * and their texture coordinates, past a further `unk24` bytes when the
+ * and their texture coordinates, past a further `skinDataSize` bytes when the
  * primitive is skinned.
  */
 void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertexBuffer) {
@@ -48,7 +48,7 @@ void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertexBuffer)
         uvs = (u16 *) data;
         afterUvs = data + prim->uvCount * 4;
         if (flags & SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER) {
-            indices = (u16 *) (afterUvs + prim->unk24);
+            indices = (u16 *) (afterUvs + prim->skinDataSize);
         } else {
             indices = (u16 *) afterUvs;
         }
@@ -73,7 +73,7 @@ void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertexBuffer)
         }
     } else {
         if (prim->flags & SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER) {
-            indices = (u16 *) (data + prim->unk24);
+            indices = (u16 *) (data + prim->skinDataSize);
         } else {
             indices = (u16 *) data;
         }

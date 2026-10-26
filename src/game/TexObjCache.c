@@ -152,7 +152,7 @@ void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
         desc.defaultChanColor.packed = 0xFFFFFFFF;
         desc.flags |= bindFlags | 0x142;
         desc.itemCount = 1;
-        desc.item.unk8 = tex->handle;
+        desc.item.texIndex = tex->handle;
 
         tex->boundIndex = AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &desc);
     }

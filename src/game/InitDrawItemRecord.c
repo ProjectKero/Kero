@@ -32,6 +32,6 @@ void InitDrawItemRecord(DrawItemRecord *record) {
     record->wrapS = GX_CLAMP;
     record->magFilt = GX_LINEAR;
     record->minFilt = GX_LINEAR;
-    record->unk11 = 1;
+    record->unused11 = 1;
     record->maxAniso = GX_ANISO_2;
 }

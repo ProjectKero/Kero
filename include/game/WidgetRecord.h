@@ -32,7 +32,7 @@ typedef struct WidgetRecord {
     u8 row;                     /* 0x13 - typewriter cursor row */
     u8 indentCol;               /* 0x14 - column each new line starts at (control code 0x0E sets/clears it) */
     u8 slotIndex;               /* 0x15 - this record's bit in the manager's activeMask */
-    u8 unk16[2];
+    u8 pad16[2];
     s16 measureCellWidth;       /* 0x18 - copied from GetFontAtlas(0) */
     s16 measureCellHeight;      /* 0x1A */
     s8 textOffsetX;             /* 0x1C - glyph grid origin inside the box (0x10 default) */
@@ -48,7 +48,7 @@ typedef struct WidgetRecord {
     char *text;                 /* 0x30 - text being revealed */
     char *savedText;            /* 0x34 - text to resume once `text` ends */
     u32 color;                  /* 0x38 - packed RGBA8 text color (0xFFFFFFFF default) */
-    u8 unk3C[0x50 - 0x3C];
+    u8 pad3C[0x50 - 0x3C];
     f32 tint[4];                /* 0x50 - RGBA multiplier on `color` when flags bit 0x80 is set */
     f32 phase;                  /* 0x60 - 0..1 open/close animation progress */
     f32 rate;                   /* 0x64 - open/close speed (2.0f default) */
@@ -59,7 +59,7 @@ typedef struct WidgetRecord {
     u16 charDelay;              /* 0x78 - typewriterDelay reload value after each step */
     u16 cellCount;              /* 0x7A - cols * rows */
     u32 shadowColor;            /* 0x7C - packed RGBA8 color of the glyph drop shadow (flags bit 0x1) */
-    u8 unk80[2];
+    u8 pad80[2];
     u16 lineWidth;              /* 0x82 - pixel width of the current line so far */
     char formatBuf[0xD0 - 0x84]; /* 0x84 - sprintf output for the numeric/char format codes */
 } WidgetRecord; /* size 0xD0 */

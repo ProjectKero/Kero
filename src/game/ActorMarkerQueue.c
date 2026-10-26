@@ -50,20 +50,20 @@ ActorMarkerQueue *AllocActorMarkerQueue(s32 capacity) {
     if (queue != NULL) {
         memset(queue, 0, size);
         queue->record.type = 2;
-        queue->record.unk1 = 2;
-        queue->record.unk2 = 1;
-        queue->record.unk4 = 4;
-        queue->record.unk5 = 2;
-        queue->record.unk6 = 3;
-        queue->record.unk8 = -1;
+        queue->record.colorRemapTex = 2;
+        queue->record.colorRemapPrev = 1;
+        queue->record.alphaPreset = 4;
+        queue->record.alphaRemapTex = 2;
+        queue->record.alphaRemapPrev = 3;
+        queue->record.texIndex = -1;
         queue->record.wrapS = GX_CLAMP;
         queue->record.wrapT = GX_CLAMP;
         queue->record.magFilt = GX_LINEAR;
         queue->record.minFilt = GX_LINEAR;
-        queue->record.unk11 = 1;
+        queue->record.unused11 = 1;
         queue->record.maxAniso = GX_ANISO_2;
         queue->list.tevColor0.packed = 0xFFFFFFFF;
-        queue->list.unk1C = 0x30;
+        queue->list.flags = 0x30;
         queue->list.itemCount = 1;
         queue->list.blendFactors = 0x85;
         queue->list.items = &queue->record;
@@ -85,7 +85,7 @@ void ResetActorMarkerQueue(ActorMarkerQueue *queue) {
         FreeIndexedElementArray(queue->vertexArray);
         queue->vertexArray = NULL;
     }
-    queue->record.unk8 = -1;
+    queue->record.texIndex = -1;
     queue->count = 0;
 }
 
@@ -126,7 +126,7 @@ void QueueActorMarkerNode(ActorMarkerQueue *queue, void *node) {
  * @note Match: 100%
  *
  * Takes `queue` = g_scene->0x64 (the AllocActorMarkerQueue-allocated
- * descriptor block). `record.unk8`'s -1 sentinel and `count` are the
+ * descriptor block). `record.texIndex`'s -1 sentinel and `count` are the
  * fields ResetActorMarkerQueue resets.
  *
  * If the queue holds nodes:
@@ -135,17 +135,17 @@ void QueueActorMarkerNode(ActorMarkerQueue *queue, void *node) {
  *    ResetActorMarkerQueue).
  * 2. Ensures message-texture resource slot 7 is loaded
  *    (`IsResourceSlotLoaded(7)` / `LoadResourceSlot(7)`).
- * 3. While `record.unk8` still holds the -1 sentinel, caches the
+ * 3. While `record.texIndex` still holds the -1 sentinel, caches the
  *    texture-cache slot's item index into it via
  *    `GetTextureCacheSlot(texBindingCache, GetResourceSlotBinding(7))`.
  * 4. Resets the embedded render list via `SetDrawItemList`.
  * 5. Walks the queued node pointers at +0x58, picking a per-node
  *    `scale`:
- *    - kind 3 or 12 with `node->unk10 & 3` of 2 or 3: the node's
+ *    - kind 3 or 12 with a sphere or capsule shape kind: the node's
  *      sphere or capsule shape's radius.
  *    - kind 3 or 12 otherwise: the largest component of the node's
  *      +0x2C minus +0x20 extent, times 0.5f.
- *    - kind 4: `node->unk74->unk80`.
+ *    - kind 4: the node's `modelScale`.
  *    - any other kind: `scale` keeps its previous value (uninitialized
  *      for a leading entry of that kind).
  *    then draws the node via DrawActorMarkerGeometry(vertexArray, node,
@@ -167,13 +167,13 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
             LoadResourceSlot(7);
         }
 
-        if (queue->record.unk8 < 0) {
+        if (queue->record.texIndex < 0) {
             DrawItemList *list;
 
             base = g_renderState.texBindingCache;
             list = GetTextureCacheSlot(base, GetResourceSlotBinding(7));
 
-            queue->record.unk8 = list->items->unk8;
+            queue->record.texIndex = list->items->texIndex;
         }
 
         SetDrawItemList(&queue->list);

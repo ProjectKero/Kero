@@ -10,14 +10,14 @@
  * cachedReadPtr/cachedAvail serve already-fetched bytes out to callers. */
 typedef struct StreamBuffer {
     DVDCommandBlock block; /* 0x00 */
-    u8 unk_30[4];
+    u8 pad30[4];
     u32 limit;         /* 0x34 */
-    u8 unk_38[8];
+    u8 pad38[8];
     u32 writePos;       /* 0x40 */
     u8 *cachedReadPtr;   /* 0x44 */
     u16 cachedAvail;      /* 0x48 */
     u16 flag;              /* 0x4A */
-    u8 unk_4C[0x14];
+    u8 pad4C[0x14];
     u8 data[0x800];         /* 0x60 */
 } StreamBuffer; /* size 0x860 */
 

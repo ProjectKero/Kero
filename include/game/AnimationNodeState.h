@@ -237,8 +237,8 @@ typedef struct AnimationNodeState {
             Quaternion last; /* 0x60: where the last step left it */
         } turn;
         struct {             /* kind 20 */
-            u16 unk10;       /* 0x10: cleared by SetYawSpinRate */
-            u8 unk12;        /* 0x12: likewise */
+            u16 unused10;    /* 0x10: cleared by SetYawSpinRate, never read */
+            u8 unused12;     /* 0x12: likewise */
             u8 pad13;
             f32 rate;        /* 0x14: radians per second about Y */
         } yawSpin;
@@ -277,7 +277,7 @@ typedef struct AnimationNodeState {
             s16 frame;       /* 0x18 */
             u8 pad1A[2];
             f32 timer;       /* 0x1C: seconds since the last frame change */
-            Mtx44 unk20;     /* 0x20: AttachMatrixSpinAnimation fills it with a mapping that
+            Mtx44 clipToTexture; /* 0x20: AttachMatrixSpinAnimation fills it with a mapping that
                               * halves x and y (y flipped) and moves them by 0.5 */
             Mtx44 shown;     /* 0x60: the spin re-centered, for drawing */
             Mtx44 spin;      /* 0xA0: the spin so far */
@@ -285,9 +285,9 @@ typedef struct AnimationNodeState {
         struct {             /* kinds 15 and 23 */
             f32 speedU;      /* 0x10: texture units per second, times 1024 */
             f32 speedV;      /* 0x14 */
-            s16 unk18;       /* 0x18: cleared by InitScrollAnimation */
+            s16 unused18;    /* 0x18: cleared with minU by InitScrollAnimation, never read */
             s16 minU;        /* 0x1A: the smallest u after the last step */
-            s16 unk1C;       /* 0x1C: cleared by InitScrollAnimation */
+            s16 unused1C;    /* 0x1C: cleared with minV, never read */
             s16 minV;        /* 0x1E */
             ShapeRecord *target; /* 0x20 */
         } scroll;

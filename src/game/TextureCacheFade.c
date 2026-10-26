@@ -12,7 +12,7 @@
 static inline void SetSlotAlpha(DrawItemList *slot, s8 alpha) {
     slot->defaultChanColor.rgba.a = alpha;
     slot->color0C.rgba.a = alpha;
-    slot->unk04 = -1;
+    slot->unused04 = -1;
 }
 
 /**
@@ -28,7 +28,7 @@ static inline void SetSlotAlpha(DrawItemList *slot, s8 alpha) {
  * the first item's wrapS/wrapT bytes, converts `alpha` to a byte via the same
  * `(255.0f*(1.0f-alpha))` shape as FlushTextureCacheEntry, and
  * stores that byte as the alpha of defaultChanColor and color0C plus sets
- * unk04 to -1. Always returns 1. `unused` is not read.
+ * unused04 to -1. Always returns 1. `unused` is not read.
  */
 s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused, s32 bind, s32 bindFlags, s8 wrapS, s8 wrapT, f32 alpha) {
     DrawItemList *slot;
@@ -65,13 +65,10 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * and has items: resets `transparency` to 0.0f, clears the first item's
  * wrapS/wrapT, computes an alpha byte via
  * `(255.0f * (1.0f - transparency))` and stores it as the alpha of
- * both defaultChanColor and color0C, and sets unk04 = -1 (an "active"
- * sentinel, matching the fade-lerp shape seen in
- * game/SpawnGlowRingNode.c's own countdown - looks like this starts a
- * texture fade-out transition for the cache slot). Regardless of the
+ * both defaultChanColor and color0C, and sets unused04 = -1. Regardless of the
  * first lookup's outcome, re-looks-up the SAME slot again and (if
- * found) sets the first item's type/unk1/unk4/unk5 bytes to the
- * constant 2 (a state enum value, exact meaning unconfirmed).
+ * found) sets the first item's color and alpha presets (type, alphaPreset)
+ * and texture remaps (colorRemapTex, alphaRemapTex) to 2.
  *
  * All 11 callers pass `size`, which is not read. FlushTextRingSegment1/2
  * forward their own `entry` unmodified (see their comments).
@@ -97,9 +94,9 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
 
     slot = GetTextureCacheSlot(rs->texBindingCache, ((TextureCacheEntry *) entry)->boundIndex);
     if (slot != NULL) {
-        slot->items->unk4 = 2;
+        slot->items->alphaPreset = 2;
         slot->items->type = 2;
-        slot->items->unk5 = 2;
-        slot->items->unk1 = 2;
+        slot->items->alphaRemapTex = 2;
+        slot->items->colorRemapTex = 2;
     }
 }

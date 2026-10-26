@@ -38,7 +38,7 @@
  * @note Match: 100%
  *
  * Makes `ctx` a Lily Pad (ACTOR_CODE_LILY_PAD): its motionA/motionC/motionD/
- * motionB take a/c/d/b (in that order), unk34 is cleared, the actor is
+ * motionB take a/c/d/b (in that order), the state is cleared, the actor is
  * flagged 0x20, and the 9 floats at its +0x44 are copied into motionSync.
  */
 void InitLilyPad(void *ctx, f32 motionA, f32 motionB, f32 motionC, f32 motionD) {
@@ -46,7 +46,7 @@ void InitLilyPad(void *ctx, f32 motionA, f32 motionB, f32 motionC, f32 motionD) 
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_LILY_PAD);
     slot = ((Actor *) ctx)->extraData;
-    slot->unk34 = 0;
+    slot->state = 0;
     slot->motionA = motionA;
     slot->motionC = motionC;
     slot->motionD = motionD;
@@ -177,7 +177,7 @@ s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
             sub->anchor.x = linked->rot[2].x;
             sub->anchor.y = 0.0f;
             sub->anchor.z = linked->rot[2].z;
-            ResetWalkerForLaunch(linked, 0, rec->unk38, -0.7853982f);
+            ResetWalkerForLaunch(linked, 0, rec->launchSpeed, -0.7853982f);
             rec->flags &= ~1;
             rec->rider = NULL;
         }
@@ -309,7 +309,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
             riderRecord->anchor.x = rider->rot[2].x;
             riderRecord->anchor.y = 0.0f;
             riderRecord->anchor.z = rider->rot[2].z;
-            ResetWalkerForLaunch(rider, 0, extra->unk38, -0.7853982f);
+            ResetWalkerForLaunch(rider, 0, extra->launchSpeed, -0.7853982f);
             extra->flags &= 0xFFFE;
             extra->rider = NULL;
         }

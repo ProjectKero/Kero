@@ -52,7 +52,7 @@ static inline void RevealDueTypewriterGlyphs(TypewriterText *tw, f32 dt) {
                 glyph->u0 = u;
                 glyph->v0 = v;
                 glyph->u1 = u + entry->advance * font->atlasCellWidth;
-                glyph->v1 = v + font->unk2A;
+                glyph->v1 = v + font->atlasRowHeight;
                 glyph->advance = entry->advance;
                 glyph->color = tw->color;
                 glyph->alpha = startAlpha;
@@ -134,7 +134,7 @@ void SetTypewriterTextFont(TypewriterText *tw, s32 fontId) {
     tw->font = GetFontAtlas(fontId);
     tw->cellWidth = tw->font->measureCellWidth;
     tw->cellHeight = tw->font->measureCellHeight;
-    tw->unk26 = tw->cellWidth;
+    tw->charSpacing = tw->cellWidth;
 }
 
 /**
@@ -142,8 +142,8 @@ void SetTypewriterTextFont(TypewriterText *tw, s32 fontId) {
  * @note Size: 0x8
  * @note Match: 100%
  */
-void SetTypewriterTextUnk26(TypewriterText *tw, u8 value) {
-    tw->unk26 = value;
+void SetTypewriterTextCharSpacing(TypewriterText *tw, u8 value) {
+    tw->charSpacing = value;
 }
 
 /**

@@ -10,9 +10,9 @@ struct Actor;
 
 /* The template InitExplosion copies into the actor's extra data (0x30 bytes). */
 typedef struct ExplosionTemplate {
-    s32 unk0;
+    s32 pad00;
     f32 v[6];        /* 0x04: copied to extraData.v */
-    s32 unk1C;       /* 0x1C: narrowed to extraData.unk4C */
+    s32 unused1C;    /* 0x1C: narrowed to extraData.unused4C, which nothing reads */
     s32 words[4];    /* 0x20: copied to extraData.words[1], [2], [3] and [0] */
 } ExplosionTemplate;
 
@@ -22,9 +22,9 @@ typedef struct ExplosionTemplate {
  * Meteor Crater's Super-Whack sets one off at the meteor (space2). */
 typedef struct ExplosionExtraData {
     AnimBlendState anim;
-    f32 unk1C;             /* 0x1C: seconds in the current state */
+    f32 stateTime;         /* 0x1C: seconds in the current state */
     f32 jitterTime;        /* 0x20: seconds, drives the texture scroll */
-    u8 unk24;              /* 0x24: state */
+    u8 state;              /* 0x24: 0 swells, 1 holds, 2 fades, 3 is over */
     u8 pad25;
     u8 scrollTicks;        /* 0x26 */
     u8 unused27;           /* 0x27: write-only: TickExplosion clears it every frame and nothing
@@ -33,7 +33,7 @@ typedef struct ExplosionExtraData {
     struct Actor *owner;   /* 0x2C */
     u8 pad30[4];
     f32 v[6];              /* 0x34: [0] and [1] the scale before and after the first state, [2] to [4] the three states' lengths */
-    s16 unk4C;             /* 0x4C */
+    s16 unused4C;          /* 0x4C: copied from the template once; never read */
     u8 pad4E[2];
     s32 words[4];          /* 0x50: packed colours; [1] to [3] are faded between by the states */
     Mtx44 mtx;             /* 0x60: the texture scroll matrix (channel 6), identity but for the scroll in m[2][1] */
@@ -43,10 +43,10 @@ typedef struct ExplosionExtraData {
     Vec home;              /* 0xB0: where it was placed */
     GXColor color;         /* 0xBC: the faded colour */
     struct Actor *linked;  /* 0xC0: the actor that follows its alpha (LinkAlphaFollower) */
-    f32 unkC4;             /* 0xC4 */
-    f32 unkC8;             /* 0xC8: set on the linked node's scale */
-    f32 unkCC;             /* 0xCC */
-    s32 unkD0;             /* 0xD0: texture id of the linked node's shape */
+    f32 linkedAlpha;       /* 0xC4: the linked node's alpha (ApplyOwnerAlphaToDrawList) */
+    f32 linkedScale;       /* 0xC8: set on the linked node's scale */
+    f32 linkedTime;        /* 0xCC: seconds the linked node has pulsed */
+    s32 linkedTexture;     /* 0xD0: texture id of the linked node's shape */
     u8 padD4[0xC];
 } ExplosionExtraData;
 

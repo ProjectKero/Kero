@@ -541,7 +541,7 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     if (state->subStep == 0) {
         state->flags &= 0xFFF0FFC0;
         state->recordCount = 0;
-        state->unk69 = 0;
+        state->unused69 = 0;
         state->cardStatus = 0;
         g_saveDataBuffer.slots[3].kdMagic = 0;
         g_saveDataBuffer.slots[2].kdMagic = 0;
@@ -549,7 +549,7 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         g_saveDataBuffer.slots[0].kdMagic = 0;
         state->cursor = 0;
         state->newSaveFile = 1;
-        state->unk6E = 1;
+        state->unused6E = 1;
         state->savedSlotCount = 0;
         state->foundFileLength = 0;
         if (state->cardMounted != 0) {
@@ -597,7 +597,7 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
 
     if (state->subStep == 0) {
         state->recordCount = 0;
-        state->unk69 = 0;
+        state->unused69 = 0;
         state->cardStatus = 0;
         g_saveDataBuffer.slots[3].kdMagic = 0;
         g_saveDataBuffer.slots[2].kdMagic = 0;
@@ -1030,7 +1030,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             g_currentSaveSlot->seVolume = g_gameSettings.seVolume;
             g_currentSaveSlot->controllerLayout = g_gameSettings.controllerLayout;
             g_currentSaveSlot->playSeconds = 0;
-            state->unk6E = 1;
+            state->unused6E = 1;
         } else {
             state->newSaveFile = 0U;
         }
@@ -1454,7 +1454,7 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
         state->flags &= ~0xE;
         state->flags |= 0x30;
         state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
-        state->unk6F = 1;
+        state->unused6F = 1;
         state->subStep = 1U;
     }
     result = -1;
@@ -1931,11 +1931,11 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
 
         GXPosition3f32(quad.x1, quad.y1, 1.0f);
         GXColor3u8(r, g, b);
-        GXTexCoord2s16(u + advance * params.atlasCellWidth, v + params.unkA);
+        GXTexCoord2s16(u + advance * params.atlasCellWidth, v + params.atlasRowHeight);
 
         GXPosition3f32(quad.x0, quad.y1, 1.0f);
         GXColor3u8(r, g, b);
-        GXTexCoord2s16(u, v + params.unkA);
+        GXTexCoord2s16(u, v + params.atlasRowHeight);
         x += advance;
     }
     GXEnd();
@@ -2016,11 +2016,11 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
 
         GXPosition3f32(quad.x1, quad.y1, 1.0f);
         GXColor3u8(r, g, b);
-        GXTexCoord2s16(u + advance * params.atlasCellWidth, v + params.unkA);
+        GXTexCoord2s16(u + advance * params.atlasCellWidth, v + params.atlasRowHeight);
 
         GXPosition3f32(quad.x0, quad.y1, 1.0f);
         GXColor3u8(r, g, b);
-        GXTexCoord2s16(u, v + params.unkA);
+        GXTexCoord2s16(u, v + params.atlasRowHeight);
     }
     GXEnd();
 }

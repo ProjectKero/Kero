@@ -181,13 +181,13 @@ void InitEndingState(void) {
     blob->itemY[14] = 480.0f;
     blob->itemY[15] = 480.0f;
     blob->itemY[16] = 480.0f;
-    blob->unk54[0] = 480.0f;
-    blob->unk54[1] = 480.0f;
-    blob->unk54[2] = 480.0f;
-    blob->unk54[3] = 480.0f;
-    blob->unk54[4] = 480.0f;
-    blob->unk54[5] = 480.0f;
-    blob->unk54[6] = 480.0f;
+    blob->spareItemY[0] = 480.0f;
+    blob->spareItemY[1] = 480.0f;
+    blob->spareItemY[2] = 480.0f;
+    blob->spareItemY[3] = 480.0f;
+    blob->spareItemY[4] = 480.0f;
+    blob->spareItemY[5] = 480.0f;
+    blob->spareItemY[6] = 480.0f;
 
     ResetScene(scene);
     ResetFontAtlases();

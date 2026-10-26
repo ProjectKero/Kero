@@ -14,7 +14,7 @@ typedef struct BlackHoleExtraData {
     f32 timer;              /* 0x20: seconds in the current state */
     u8 flags;               /* 0x24: bit 1 the arrival event has run */
     u8 state;               /* 0x25 */
-    u8 unk26;               /* 0x26 */
+    u8 resetValue;          /* 0x26: cleared with `state` when the handoff ends; nothing reads it */
     u8 pad27;
     Vec axis;               /* 0x28: HitBlackHoleTag: normal of the plane through the dest, the object and where it came from */
     Vec from;               /* 0x34: where the object started */

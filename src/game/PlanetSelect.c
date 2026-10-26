@@ -241,11 +241,11 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
         if (newPhase >= 0 && newPhase != state->phase) {
             state->prevPhase = state->phase;
             state->phase = newPhase;
-            state->unk2 = 0;
-            state->unk154 = 0;
+            state->phaseStarted = 0;
+            state->helpRequested = 0;
         }
 
-        if (state->unk154 != 0) {
+        if (state->helpRequested != 0) {
             if (state->helpOverlayHandle == 0) {
                 state->helpOverlayHandle = (u32) SetupHelpPopupWidget(4, -1, &state->texCacheEntry178);
             }
@@ -293,8 +293,8 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 /* Clears player `player`'s score and round fields. */
 static inline void ClearPlayerRound(s32 player) {
     g_levelTransitionParams.players[player].score = 0;
-    g_levelTransitionParams.players[player].unk9 = 0;
-    g_levelTransitionParams.players[player].unk1 = 0;
+    g_levelTransitionParams.players[player].catapultKind = 0;
+    g_levelTransitionParams.players[player].unused1 = 0;
 }
 
 /* Moves the highlight to the target slot and shows its description (but
@@ -321,13 +321,13 @@ static inline void SelectTargetPlanet(PlanetSelectState *state) {
  * planets, which RotateWorldCarousel turns around their orbit as the
  * cursor moves.
  *
- * On its first tick in this phase (state->unk2 == 0) it opens the text
+ * On its first tick in this phase (state->phaseStarted == 0) it opens the text
  * widget (state->widget) showing the current planet's name and
  * description (g_selectionDescriptions), resets selectedIndex/targetIndex
  * to 0 and lights slot 0's highlight.
  *
- * Every tick: holding X requests the help overlay (state->unk154 = 1)
- * and returns; otherwise state->unk154 is cleared.
+ * Every tick: holding X requests the help overlay (state->helpRequested = 1)
+ * and returns; otherwise state->helpRequested is cleared.
  *
  * While a move is in progress (selectedIndex != targetIndex),
  * transitionBlend runs from 0 toward +1 or -1 by dt, turning the carousel
@@ -353,7 +353,7 @@ static inline void SelectTargetPlanet(PlanetSelectState *state) {
  * widget text.
  */
 s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
-    if (state->unk2 == 0) {
+    if (state->phaseStarted == 0) {
         state->widget = AllocWidgetRecord(0x4A, 0x13C, 0xE, 5);
         if (state->widget != NULL) {
             state->widget->flags &= ~0x2000;
@@ -367,14 +367,14 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
         state->selectedIndex = 0;
         state->targetIndex = 0;
         state->slots[state->selectedIndex].highlight = 1.0f;
-        state->unk2 = 1;
+        state->phaseStarted = 1;
     }
 
     if (heldOr & PAD_BUTTON_X) {
-        state->unk154 = 1;
+        state->helpRequested = 1;
         return -1;
     }
-    state->unk154 = 0;
+    state->helpRequested = 0;
 
     if (state->selectedIndex != state->targetIndex) {
         if (state->transitionBlend > 0.0f) {
@@ -497,7 +497,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 1 - runs once
  * PlanetSelectPickPhase (entry 0) confirms a pick and returns 1. On its
- * first tick (state->unk2 == 0) it starts a one-second timer on
+ * first tick (state->phaseStarted == 0) it starts a one-second timer on
  * g_screenFadeOverlay (SCREEN_FADE_OVERLAY_KIND_TIMER, as
  * FrontEndAwaitSaveSlotSelectLoad does); once the timer completes it
  * queues the move to GAME_STATE_NOW_LOADING through MainLoop's pending
@@ -506,7 +506,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
  * describes.
  */
 s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
-    if (state->unk2 == 0) {
+    if (state->phaseStarted == 0) {
 
         {
             AlignedColor4f colorStart;
@@ -517,7 +517,7 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
             SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
         }
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-        state->unk2 = 1;
+        state->phaseStarted = 1;
     }
 
     if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {

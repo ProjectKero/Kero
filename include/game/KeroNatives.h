@@ -118,7 +118,7 @@ void OpSetCameraMode(KeroFiber *unused, void *endRaw);
 void OpGetSceneLight(KeroFiber *dest, void *stackRaw);
 void OpSetSceneLightDirection(KeroFiber *dest, void *stackRaw);
 void OpSetSceneLightPosition(KeroFiber *dest, void *stackRaw);
-void SetSceneLightUnk2C(KeroFiber *unused, void *endRaw);
+void SetSceneLightBrightness(KeroFiber *unused, void *endRaw);
 void SetSceneLightRange(KeroFiber *unused, void *endRaw);
 void OpSetSceneLightAttenuation(KeroFiber *dest, void *stackRaw);
 void OpStoreQuantizedColorByFlag(KeroFiber *record, void *stack);

@@ -499,7 +499,7 @@ Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 eventI
     extra = owner->extraData;
     body = &extra->body;
     body->paused = 0;
-    body->unk02 = 0;
+    body->hit = 0;
     body->mode = 0;
     body->pose = 0;
     body->prevPose = 0;
@@ -614,7 +614,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                 ((RenderSlotExtraData *) player->extraData)->pose = 8;
                 body->state = 1;
                 body->mode = 1;
-                body->unk08 = 1;
+                body->holdingPlayer = 1;
                 if (body->sfx != NULL) {
                     ReleaseActor(g_scene->actorPool, body->sfx);
                 }
@@ -627,21 +627,21 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                 body->invDist = inv;
                 body->dist = 1.0f / inv;
                 body->riseRate = (player->pos.y - actor->pos.y) / 14.0f;
-                body->unkBC = 1.0f;
-                body->unkC0 = 1.0f;
+                body->pullSpeed = 1.0f;
+                body->wobbleSpinSpeed = 1.0f;
                 body->escaped = 0;
                 if (body->launchCount != 0) {
                     s32 row = MTRandom() % body->launchCount;
 
-                    body->unk54 = body->launch[row].a;
-                    body->unk58 = body->launch[row].b;
-                    body->unk5C = body->launch[row].c;
-                    body->unk60 = body->launch[row].d;
+                    body->launchDirX = body->launch[row].a;
+                    body->launchDirZ = body->launch[row].b;
+                    body->launchSpeed = body->launch[row].c;
+                    body->launchAngle = body->launch[row].d;
                 } else {
-                    body->unk54 = -(oz * inv);
-                    body->unk58 = ox * inv;
-                    body->unk5C = 5.0f;
-                    body->unk60 = -1.3f;
+                    body->launchDirX = -(oz * inv);
+                    body->launchDirZ = ox * inv;
+                    body->launchSpeed = 5.0f;
+                    body->launchAngle = -1.3f;
                 }
                 StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 1);
             }
@@ -690,12 +690,12 @@ void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     Actor *player;
 
     speed = scene->frameDt;
-    oldPhase1 = body->unkBC;
+    oldPhase1 = body->pullSpeed;
     decay = speed * oldPhase1;
     player = g_levelData->player;
-    angleMul = speed * body->unkC0;
-    body->unkBC = ((11.0f * speed) + oldPhase1);
-    body->unkC0 = ((15.5f * speed) + body->unkC0);
+    angleMul = speed * body->wobbleSpinSpeed;
+    body->pullSpeed = ((11.0f * speed) + oldPhase1);
+    body->wobbleSpinSpeed = ((15.5f * speed) + body->wobbleSpinSpeed);
     oldPhase2 = body->dist;
     if (oldPhase2 > decay) {
         body->dist = (oldPhase2 - decay);
@@ -713,14 +713,14 @@ void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
         }
         return;
     }
-    body->unkB8 = 0.0f;
+    body->swirlTurns = 0.0f;
     body->dist = 0.0f;
-    body->unkC8 = 0.0f;
+    body->wigglePhase = 0.0f;
     body->state = 2;
     body->mode = 2;
     ResetBlizzardSteps(body);
-    body->dirX = body->unk54;
-    body->dirZ = body->unk58;
+    body->dirX = body->launchDirX;
+    body->dirZ = body->launchDirZ;
     StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 2);
 }
 
@@ -752,18 +752,18 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
 
     if (body->escaped == 0) {
         body->escaped = IsStickWiggleGoalReached(g_stickWigglePadSlot);
-        SetStickWiggleStage(g_stickWigglePadSlot, body->unkC8);
+        SetStickWiggleStage(g_stickWigglePadSlot, body->wigglePhase);
     }
     body->dist += 0.05f * (1.0f - body->dist);
     step = 2.0f * dt;
     ring = body->dist;
-    body->unkC8 += step;
+    body->wigglePhase += step;
     oldDirX = body->dirX;
     oldDirZ = body->dirZ;
     SinCosPoly(&sinV, &cosV, 6.2831855f * step);
     body->dirX = oldDirX * cosV + oldDirZ * sinV;
     body->dirZ = oldDirZ * cosV - oldDirX * sinV;
-    body->unkB8 += step;
+    body->swirlTurns += step;
     player->pos.y = 1.6f * dt + player->pos.y;
     {
         f32 scale = 3.0f * ((player->pos.y - actor->pos.y) / 16.0f);
@@ -774,7 +774,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
         player->pos.z = body->dirZ * scale + actor->pos.z;
     }
     if (body->escaped != 0) {
-        frac = body->unkC8;
+        frac = body->wigglePhase;
         frac -= (s32) frac;
         if (frac < 0.0f) {
             frac = -frac;
@@ -782,7 +782,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
     } else {
         frac = 1.0f;
     }
-    if (body->unkB8 > 20.0f || frac < 0.08f) {
+    if (body->swirlTurns > 20.0f || frac < 0.08f) {
         f32 az;
         f32 nx;
         f32 spreadA;
@@ -792,16 +792,16 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
         az = body->dirZ;
         nx = -body->dirX;
         body->state = 3;
-        body->unkC4 = 3.0f;
+        body->blowTimer = 3.0f;
         launchDir.y = 0.0f;
         launchDir.x = az * cosR - nx * sinR;
         launchDir.z = nx * cosR + az * sinR;
         body->mode = 3;
         spreadA = RANDOM_SPREAD(body->speedSpread);
         spreadB = RANDOM_SPREAD(body->angleSpread);
-        StartWalkerLaunch(player, &launchDir, body->unk5C + spreadA, body->unk60 + spreadB);
+        StartWalkerLaunch(player, &launchDir, body->launchSpeed + spreadA, body->launchAngle + spreadB);
         StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 3);
-        body->unk08 = 0;
+        body->holdingPlayer = 0;
     }
 }
 
@@ -833,12 +833,12 @@ static inline void FaceCamera(Scene *scene, Actor *turned) {
     }
 }
 
-/* Enters state 4: the steps restarted, unkCC at 5 and the event fiber
+/* Enters state 4: the steps restarted, restTimer at 5 and the event fiber
  * at step 4. */
 static inline void StartBlizzardState4(BlizzardMonsterBody *body, Actor *actor) {
     body->state = 4;
     ResetBlizzardSteps(body);
-    body->unkCC = 5.0f;
+    body->restTimer = 5.0f;
     StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 4);
 }
 
@@ -890,8 +890,8 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
                 ReleaseActor(g_scene->actorPool, body->sfx);
             }
             body->sfx = SpawnSfxEmitterActor(SFX_UNK_E6, actor, 20.0f);
-            if (body->unkC4 > 0.0f) {
-                body->unkC4 -= scene->frameDt;
+            if (body->blowTimer > 0.0f) {
+                body->blowTimer -= scene->frameDt;
             } else if (player == NULL) {
                 StartBlizzardState4(body, actor);
             } else {
@@ -922,8 +922,8 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
             break;
         case 4:
             if (g_levelData->player != NULL) {
-                body->unkCC -= scene->frameDt;
-                if (body->unkCC > 0.0f) {
+                body->restTimer -= scene->frameDt;
+                if (body->restTimer > 0.0f) {
                     break;
                 }
             }
@@ -959,8 +959,8 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
         layer->rot[2].x = x * cosA + z * sinA;
         layer->rot[2].z = z * cosA - x * sinA;
     }
-    body->unk02 = 0;
-    if (body->unk08 != 0) {
+    body->hit = 0;
+    if (body->holdingPlayer != 0) {
         ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
     }
     return 0;

@@ -888,8 +888,8 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
  * vertex, re-reading `cursor->color`'s bytes at every GXColor4u8:
  *   - TL: pos=(x,         y,         z), uv=(u,       v)
  *   - TR: pos=(x+advance, y,         z), uv=(u+duU,   v)
- *   - BR: pos=(x+advance, y+rowStep, z), uv=(u+duU,   v+atlas->unk2A)
- *   - BL: pos=(x,         y+rowStep, z), uv=(u,       v+atlas->unk2A)
+ *   - BR: pos=(x+advance, y+rowStep, z), uv=(u+duU,   v+atlas->atlasRowHeight)
+ *   - BL: pos=(x,         y+rowStep, z), uv=(u,       v+atlas->atlasRowHeight)
  * Same shape as game/PadTriggerPopup.c's DrawGlyphQuadsForAtlas, which
  * reads the same atlas values from a precomputed DrawGlyphParams.
  */
@@ -909,11 +909,11 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
 
     GXPosition3f32(cursor->x + cursor->advance, cursor->y + cursor->rowStep, cursor->z);
     GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16((u + duU), (v + atlas->unk2A));
+    GXTexCoord2s16((u + duU), (v + atlas->atlasRowHeight));
 
     GXPosition3f32(cursor->x, cursor->y + cursor->rowStep, cursor->z);
     GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16(u, (v + atlas->unk2A));
+    GXTexCoord2s16(u, (v + atlas->atlasRowHeight));
     GXEnd();
 }
 

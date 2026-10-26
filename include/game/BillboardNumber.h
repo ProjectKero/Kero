@@ -21,11 +21,11 @@ extern GlyphUVRect g_billboardGlyphs[12]; /* the digits 0-9, then BILLBOARD_GLYP
 
 /* The extra data of a billboard number node. */
 typedef struct BillboardNumber {
-    /* +0x00 */ u8 unk00[0x1C];
+    /* +0x00 */ u8 pad00[0x1C];
     /* +0x1C */ s16 value;
     /* +0x1E */ u8 hidden; /* non-zero: the node's own shape primitive is not drawn */
     /* +0x1F */ u8 flags; /* BILLBOARD_NUMBER_* */
-    /* +0x20 */ u8 unk20[0x1C];
+    /* +0x20 */ u8 pad20[0x1C];
     /* +0x3C */ f32 *alpha; /* the fade of a BILLBOARD_NUMBER_FADED number */
 } BillboardNumber;
 

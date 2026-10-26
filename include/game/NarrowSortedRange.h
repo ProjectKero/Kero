@@ -6,9 +6,9 @@
 /* One element of the sorted arrays NarrowSortedRange narrows (0xC bytes); only the
  * key at +4 is read. */
 typedef struct KeyedElement {
-    f32 unk0;
+    f32 pad00; /* the path point's x */
     f32 key;
-    f32 unk8;
+    f32 pad08; /* the path point's z */
 } KeyedElement;
 
 #endif

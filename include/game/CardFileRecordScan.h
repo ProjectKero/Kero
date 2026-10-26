@@ -15,7 +15,7 @@ typedef struct CardFileRecord {
     s32 iconCursor;              /* +0x5AB0: running icon animation tick total */
     s32 iconFrameStartTick[14];  /* +0x5AB4 */
     s32 iconFrameImageIndex[14]; /* +0x5AEC */
-    u8 unk5B24[0x1C];            /* +0x5B24 */
+    u8 pad5B24[0x1C];
 } CardFileRecord;
 
 s32 ScanCardFileRecords(int channel, CardFileRecord *records);

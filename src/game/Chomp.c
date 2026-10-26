@@ -330,7 +330,7 @@ Actor *AttachActorEffect(Actor *actor, void *callback) {
     memset(extra, 0, 0x48);
     extra->callback = (AnimationCallbackFn) callback;
 
-    actor->unk1B_lo = 7;
+    actor->drawKindByte = 7;
     actor->flags |= ACTOR_FLAG_EXTRA_BORROWED;
     actor->extraData = extra;
     return obj;

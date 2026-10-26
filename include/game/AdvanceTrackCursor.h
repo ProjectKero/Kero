@@ -15,7 +15,7 @@
  * path point it lands on; `*atEnd` is set when the cursor is already past
  * the last point (the last point is returned). Stepping also: promotes bit
  * 4 of the flags to bit 1 once the point is at or below the actor's height,
- * points unkF8 at the point when it is far enough away in the XZ plane,
+ * points moveDir at the point when it is far enough away in the XZ plane,
  * and sets the velocity to reach the point from prevPos in `dt` seconds. */
 static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f32 dt, s32 *atEnd) {
     u16 cursor;
@@ -46,7 +46,7 @@ static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f3
             Vec delta;
             SubVecXZ(&delta, node, &obj->prevPos);
             if (NormalizeVec3(&delta) > 1e-07f) {
-                obj->unkF8 = delta;
+                obj->moveDir = delta;
             }
         }
         SubScaleVec(&obj->velocity, node, &obj->prevPos, 1.0f / dt);
@@ -85,7 +85,7 @@ static inline s32 AdvanceTrackCursorAtVia(Actor *actor, RenderSlotExtraData *obj
         }
         SubVecXZ(delta, node, &obj->prevPos);
         if (NormalizeVec3(delta) > 1e-07f) {
-            obj->unkF8 = *delta;
+            obj->moveDir = *delta;
         }
         SubScaleVec(&obj->velocity, node, &obj->prevPos, 1.0f / dt);
     }

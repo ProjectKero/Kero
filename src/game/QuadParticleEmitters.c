@@ -604,7 +604,7 @@ s32 UpdateQuadParticleEmitter(QuadParticleTask *task, f32 dt) {
         p->speedRate = invLife * (task->speedEnd - p->speed);
         p->tick = 0;
         p->frame = 0;
-        p->unk48 = 0;
+        p->unused48 = 0;
         task->liveCount++;
     }
 

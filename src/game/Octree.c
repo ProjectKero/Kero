@@ -1209,7 +1209,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
 
                     BindTexture(root->slotTextureIds[slot]);
                     needFlush = TRUE;
-                    hasColor = (g_renderState.drawItemList->unk1C >> 11) & 1;
+                    hasColor = (g_renderState.drawItemList->flags >> 11) & 1;
                     if (hasColor) {
                         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_INDEX8, GX_CLR_RGBA, GX_RGBA8, 0);
                     } else {

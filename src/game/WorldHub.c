@@ -288,8 +288,8 @@ static inline void ShowUnlockedFuvObjects(WorldHubState *state) {
                 s32 tex = GetNodePrimitiveTextureId(g_actorTable[0x4C], i - 0x1A);
 
                 if (tex >= 0 && state->msgTexCacheSlot != NULL) {
-                    state->msgTexCacheSlot->items->unk8 =
-                        GetTextureCacheSlot(g_renderState.texBindingCache, tex)->items->unk8;
+                    state->msgTexCacheSlot->items->texIndex =
+                        GetTextureCacheSlot(g_renderState.texBindingCache, tex)->items->texIndex;
                 }
             } else if (obj != NULL) {
                 obj->flags &= ~FUV_OBJECT_HIDDEN;
@@ -429,8 +429,8 @@ void InitWorldHubState(void) {
             shade = 255.0f * (1.0f - slot->transparency);
             slot->defaultChanColor.rgba.a = shade;
             slot->color0C.rgba.a = shade;
-            slot->unk1C |= 0x10;
-            slot->items->unk4 = 3;
+            slot->flags |= 0x10;
+            slot->items->alphaPreset = 3;
         }
     }
     if (g_actorTable[0x1D] != NULL) {
@@ -440,7 +440,7 @@ void InitWorldHubState(void) {
             DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, tex);
 
             state->msgTexCacheSlot = slot;
-            state->field0x1BC = slot->items->unk8;
+            state->field0x1BC = slot->items->texIndex;
         }
     }
 
@@ -1083,8 +1083,8 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
             s32 tex = GetNodePrimitiveTextureId(g_actorTable[0x4C], id - 0x1A);
 
             if (tex >= 0 && state->msgTexCacheSlot != NULL) {
-                state->msgTexCacheSlot->items->unk8 =
-                    GetTextureCacheSlot(g_renderState.texBindingCache, tex)->items->unk8;
+                state->msgTexCacheSlot->items->texIndex =
+                    GetTextureCacheSlot(g_renderState.texBindingCache, tex)->items->texIndex;
             }
         } else if (obj != NULL) {
             obj->flags &= ~FUV_OBJECT_HIDDEN;
@@ -1106,7 +1106,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
         }
     } else if (id >= 0x1A && id < 0x1D) {
         if (state->msgTexCacheSlot != NULL) {
-            state->msgTexCacheSlot->items->unk8 = state->field0x1BC;
+            state->msgTexCacheSlot->items->texIndex = state->field0x1BC;
         }
     } else if (obj != NULL) {
         obj->flags |= FUV_OBJECT_HIDDEN;
@@ -1894,12 +1894,12 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
         DrawItemList *binding = GetTextureCacheSlot(
             g_renderState.texBindingCache, GetActorShape(slot)->firstPrimitive.textureId);
 
-        binding->items->unk8 = g_selectScreenState.courseSelect->overrideTextureId;
+        binding->items->texIndex = g_selectScreenState.courseSelect->overrideTextureId;
     }
 
     if ((light = AddSceneLight(scene->lights)) != NULL) {
         light->desc.type = LIGHT_CAMERA;
-        light->desc.unk0C = 0x3F3F47;
+        light->desc.ambient = 0x3F3F47;
         *(u32 *) &light->desc.color = 0xFFFFFF00;
         light->desc.flags &= ~SCENE_LIGHT_ENABLED;
     }

@@ -30,7 +30,7 @@
  */
 void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 duration) {
     view->shakeTag = tag;
-    view->unk350 = g_scene->activeView->camera.eye;
+    view->anchorEye = g_scene->activeView->camera.eye;
     view->shakeRightAmp = rightAmp;
     view->shakeUpAmp = upAmp;
     view->shakeDuration = duration;
@@ -43,7 +43,7 @@ void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 
  * @note Match: 100%
  *
  * Camera mode 12 (entry 12 of the status table): looks at the look target
- * from the fixed eye in unk350, moved along the camera's right and up axes
+ * from the fixed eye in anchorEye, moved along the camera's right and up axes
  * by triangle waves of the scene time (ten cycles per five seconds, phased
  * by the eye's own x and y) scaled by the two amplitudes and a fade. The
  * fade runs over `shakeDuration` seconds (up for a negative one, down for a
@@ -57,7 +57,7 @@ void UpdateSceneViewShake(SceneView *view, f32 dt) {
     f32 shakeUp;
     f32 fade;
 
-    eye = view->unk350;
+    eye = view->anchorEye;
     if (view->shakeElapsed < fabsf(view->shakeDuration)) {
         if (0.0f == view->shakeDuration) {
             fade = 1.0f;
@@ -69,9 +69,9 @@ void UpdateSceneViewShake(SceneView *view, f32 dt) {
                 fade = 1.0f - view->shakeElapsed / fabsf(view->shakeDuration);
             }
         }
-        shakeRight = fade * (view->shakeRightAmp * SampleJitteredTriangleWave(10.0f * scene->elapsedTime + view->unk350.x, 0.0f, 0.0f, 0.0f));
+        shakeRight = fade * (view->shakeRightAmp * SampleJitteredTriangleWave(10.0f * scene->elapsedTime + view->anchorEye.x, 0.0f, 0.0f, 0.0f));
         ScaleAddVec(&eye, &view->camera.right, shakeRight, &eye);
-        shakeUp = fade * (view->shakeUpAmp * SampleJitteredTriangleWave(10.0f * scene->elapsedTime + view->unk350.y, 0.0f, 0.0f, 0.0f));
+        shakeUp = fade * (view->shakeUpAmp * SampleJitteredTriangleWave(10.0f * scene->elapsedTime + view->anchorEye.y, 0.0f, 0.0f, 0.0f));
         ScaleAddVec(&eye, &view->camera.up, shakeUp, &eye);
     }
     SetSceneCameraLookAt(&view->camera, &eye, &view->lookTarget, &g_unitAxes[1]);
@@ -125,7 +125,7 @@ void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f3
  *
  * Camera mode 15 (entry 15 of the status table): for `blendDuration`
  * seconds, an orbit camera like UpdateSceneViewOrbitFollow (with the pitch
- * unk334 used as is, and no octree push) around a point that moves from
+ * goalPitch used as is, and no octree push) around a point that moves from
  * `blendTo` to `blendFrom` along a quarter cosine. The look target eases
  * toward the midpoint of the followed actor and the partner at half the
  * usual catch-up rate.
@@ -241,7 +241,7 @@ void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, f32 radi
  * @note Match: 100%
  *
  * Camera mode 18 (entry 18 of the status table): a camera for two actors
- * facing each other. The follow distance eases toward unk33C, and the eye
+ * facing each other. The follow distance eases toward goalDistance, and the eye
  * is pulled along its line to eyeGoal by the spring on that distance (as
  * in UpdateSceneViewSpringFollow, with no approach speed). When `duelOrbit`
  * is set the eye and eyeGoal are also put at `duelRadius` around the

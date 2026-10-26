@@ -74,13 +74,13 @@ typedef struct Actor {
     u8 type;                /* 0x16 - actor node kind, see ActorType (0 = freed slot) */
     u8 subtype;               /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */
     s16 eventIndex;         /* 0x18 - actor-event script index, negative for none (ACTOR_FLAG_HAS_EVENT) */
-    /* 0x1A: two bit views of the same word - per-byte (unk1B_lo cleared on a copy,
-     * SpawnMammothEvent) or packed render-slot/draw-kind. */
+    /* 0x1A: two bit views of the same word - per-byte, or packed render-slot/draw-kind.
+     * Most actor init code sets the draw kind through the byte view. */
     union {
         struct {
-            u8 unk1A;
-            u8 unk1B_hi : 2;
-            u8 unk1B_lo : 6;    /* 0x1B low six bits - cleared on a copy (SpawnMammothEvent) */
+            u8 pad1A;
+            u8 pad1B : 2;
+            u8 drawKindByte : 6; /* 0x1B low six bits: drawKind, written as a byte (cleared on a copy, SpawnMammothEvent) */
         };
         struct {
             u16 renderSlot : 10; /* 0x1A - 1-based g_actorTable slot (LoadPoolNodeTree) */

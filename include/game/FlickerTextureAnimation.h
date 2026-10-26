@@ -22,7 +22,7 @@ typedef struct FlickerAnim {
 } FlickerAnim;
 
 typedef struct FlickerTextureAnimation {
-    DrawItemList texture;  /* 0x00: CopyTexBindingCacheEntry fills it; unk18 takes the alpha */
+    DrawItemList texture;  /* 0x00: CopyTexBindingCacheEntry fills it; tevColor0 takes the alpha */
     void *callback;        /* 0x24: AnimationCallback.callback, StepFlickerTexture */
     u8 changed;            /* 0x28: set when the texture changes */
     u8 pad29[3];

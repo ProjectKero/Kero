@@ -286,7 +286,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             LevelData *level = g_levelData;
             s32 event;
 
-            if (!(level->playerStates[level->activePlayer].preset.unk26 & 1)) {
+            if (!(level->playerStates[level->activePlayer].preset.abilityFlags & 1)) {
                 if (level->flags & 0x08000000) {
                     event = -1;
                 } else {
@@ -407,15 +407,14 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Match: 100%
  *
  * Calls SetChannelMtx(6, g_rotatingTexMtx) (whatever that shared matrix
- * currently holds), marks bit 0 of the shared render-state global's
- * `unk6EB` per-slot pending-copy bitmask (see RenderPipelineState), and
- * calls SetTexCoordGenMtx(0, 0x1e). Always returns 1. No direct caller is
+ * currently holds), marks texture slot 0 in g_renderState.texMtxSlotMask
+ * (so the matrix is put back to identity later), and calls SetTexCoordGenMtx(0, 0x1e). Always returns 1. No direct caller is
  * known.
  */
 BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
     SetChannelMtx(6, g_rotatingTexMtx);
 
-    g_renderState.unk6EB |= 1;
+    g_renderState.texMtxSlotMask |= 1;
 
     SetTexCoordGenMtx(0, 0x1e);
 
@@ -543,7 +542,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
     prim = item;
     BindTexture(prim->textureId);
     SetChannelMtx(6, g_rotatingTexMtx);
-    g_renderState.unk6EB |= 1;
+    g_renderState.texMtxSlotMask |= 1;
     SetTexCoordGenMtx(0, 0x1E);
     vertices = (u8 *) prim->vertices;
     uvSetCount = prim->uvSetCount;

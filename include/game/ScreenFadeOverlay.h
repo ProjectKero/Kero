@@ -42,7 +42,7 @@ typedef enum ScreenFadeOverlayEasing {
  *  - easingType: a ScreenFadeOverlayEasing curve applied to elapsed/duration
  *    in DrawScreenFadeOverlay; set by SetScreenFadeOverlayEasingType, reset to 0 by
  *    SetScreenFadeOverlayThresholds.
- *  - unk2: always written as the literal 2 by SetScreenFadeOverlayThresholds;
+ *  - unused2: always written as the literal 2 by SetScreenFadeOverlayThresholds;
  *    never read.
  *  - flags: bit 0 is a "started"/"in-use" flag, OR'd in by nearly every
  *    caller right after setup; reset to 0 by SetScreenFadeOverlayThresholds.
@@ -62,7 +62,7 @@ typedef enum ScreenFadeOverlayEasing {
 typedef struct ScreenFadeOverlay {
     u8 kind;                            /* +0x00 - a ScreenFadeOverlayKind */
     u8 easingType;                      /* +0x01 */
-    u8 unk2;                            /* +0x02 - always written as 2; never read */
+    u8 unused2;                         /* +0x02 - always written as 2; never read */
     u8 flags;                           /* +0x03 - bit 0 = started/in-use */
     f32 elapsed;                        /* +0x04 */
     f32 duration;                       /* +0x08 */

@@ -10,7 +10,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/Actor.h"
 
-/* Launches the actor's trail marker along obj's direction (unkF8) from the
+/* Launches the actor's trail marker along obj's direction (moveDir) from the
  * actor's position, its speed from a random factor in [base, base + spread)
  * and its lifetime `range`; returns whether the marker was accepted and the
  * event fired. */
@@ -21,7 +21,7 @@ static inline s32 LaunchLedgeMarker(Actor *actor, RenderSlotExtraData *obj, f32 
     marker = obj->sweep;
     marker->angle = range;
     marker->speed = CalcProjectileSpeed(speed, range, obj->scale);
-    marker->anchor = obj->unkF8;
+    marker->anchor = obj->moveDir;
     marker->origin = actor->pos;
     marker->sideAccel = 0.0f;
 

@@ -95,5 +95,5 @@ void LookupGlyphCell(FontAtlasContext *atlas, s32 code, s16 *cell) {
         code = LookupSingleByteGlyph(atlas, mode, code);
     }
     cell[0] = atlas->atlasCellWidth * (code % atlas->cellsPerRow);
-    cell[1] = atlas->unk2A * (code / atlas->cellsPerRow);
+    cell[1] = atlas->atlasRowHeight * (code / atlas->cellsPerRow);
 }

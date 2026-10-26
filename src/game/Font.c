@@ -20,8 +20,8 @@ extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeStat
  */
 void FlushTextRingSegment1(void *entry) {
     RingBuffer* buf = g_textStringData;
-    s32 start = buf->unk4;
-    FlushTextureCacheEntry(entry, (u8*) buf + start, buf->unk8 - start, 0);
+    s32 start = buf->section1Offset;
+    FlushTextureCacheEntry(entry, (u8*) buf + start, buf->section2Offset - start, 0);
 }
 
 /**
@@ -30,14 +30,14 @@ void FlushTextRingSegment1(void *entry) {
  * @note Match: 100%
  *
  * A near-identical pair: each flushes one half of the text ring buffer
- * (g_textStringData) - FlushTextRingSegment2 the [unk8,unkC) range,
- * FlushTextRingSegment1 the [unk4,unk8) range - via
+ * (g_textStringData) - FlushTextRingSegment2 the [section2Offset,endOffset) range,
+ * FlushTextRingSegment1 the [section1Offset,section2Offset) range - via
  * FlushTextureCacheEntry, passing `entry` through.
  */
 void FlushTextRingSegment2(void *entry) {
     RingBuffer* buf = g_textStringData;
-    s32 start = buf->unk8;
-    FlushTextureCacheEntry(entry, (u8*) buf + start, buf->unkC - start, 0);
+    s32 start = buf->section2Offset;
+    FlushTextureCacheEntry(entry, (u8*) buf + start, buf->endOffset - start, 0);
 }
 
 /**
@@ -181,11 +181,11 @@ void DrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32
 
         GXPosition3f32(fx + advance, fy + params->cellHeight, 1.0f);
         GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-        GXTexCoord2s16(u + advance * params->atlasCellWidth, v + params->unkA);
+        GXTexCoord2s16(u + advance * params->atlasCellWidth, v + params->atlasRowHeight);
 
         GXPosition3f32(fx, fy + params->cellHeight, 1.0f);
         GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-        GXTexCoord2s16(u, v + params->unkA);
+        GXTexCoord2s16(u, v + params->atlasRowHeight);
 
         fx += advance;
     }

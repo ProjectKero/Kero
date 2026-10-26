@@ -14,7 +14,7 @@
  *  - mode 0 or >=7: no-op.
  *  - mode 1-4: exitReason=2, playerCount=mode, a fresh random
  *    courseIndex (0-20), then for each of the `mode` players: a random
- *    id (0-10), a random unk1 (0-3), and a random score (0-99999).
+ *    id (0-10), a random unused1 (0-3), and a random score (0-99999).
  *  - mode 5/6: exitReason=4/5 (a fixed 2-player variant), playerCount=2,
  *    a hard-coded mirrored holeResults pattern for players 0/1
  *    ([1,0,-1,1] / [-1,0,1,-1] - the Match Play "ahead/tied/behind"
@@ -37,7 +37,7 @@ void SeedPreviewTransitionParams(s32 mode) {
 
         for (i = 0; i < mode; i++) {
             g_levelTransitionParams.players[i].id = (MTRandom() % 11);
-            g_levelTransitionParams.players[i].unk1 = (MTRandom() & 3);
+            g_levelTransitionParams.players[i].unused1 = (MTRandom() & 3);
             g_levelTransitionParams.players[i].score = (MTRandom() % 100000);
         }
         break;

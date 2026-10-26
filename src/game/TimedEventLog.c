@@ -17,10 +17,10 @@ StepTracker g_timedEventLog;
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Clears g_timedEventLogSet (all but unkD8), then resets g_timedEventLog.
+ * Clears g_timedEventLogSet (all but padD8), then resets g_timedEventLog.
  */
 void ResetTimedEventLogSet(void) {
-    memset(&g_timedEventLogSet, 0, offsetof(TimedEventLogSet, unkD8));
+    memset(&g_timedEventLogSet, 0, offsetof(TimedEventLogSet, padD8));
     ClearStepTracker(&g_timedEventLog);
 }
 

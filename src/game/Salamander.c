@@ -89,7 +89,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
  * @note Match: 100%
  *
  * Copies 3 floats (a Vec3) from `values` into one of 2 points of `ctx`'s
- * controller depending on `mode`: mode==2 writes unk74, mode==1 writes
+ * controller depending on `mode`: mode==2 writes `secondPoint`, mode==1 writes
  * `target`, any other mode is a no-op. The only caller is
  * `OpSlotGroundPosition`.
  */
@@ -99,9 +99,9 @@ void SetSalamanderPoint(Actor *ctx, void *values, s32 mode) {
 
     switch (mode) {
     case 2:
-        dst->unk74.x = src[0];
-        dst->unk74.y = src[1];
-        dst->unk74.z = src[2];
+        dst->secondPoint.x = src[0];
+        dst->secondPoint.y = src[1];
+        dst->secondPoint.z = src[2];
         break;
     case 1:
         dst->target.x = src[0];

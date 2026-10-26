@@ -623,11 +623,11 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
 
         GXPosition3f32(x + advance, y + params->cellHeight, depth);
         GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-        GXTexCoord2s16(u + uWidth, v + params->unkA);
+        GXTexCoord2s16(u + uWidth, v + params->atlasRowHeight);
 
         GXPosition3f32(x, y + params->cellHeight, depth);
         GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-        GXTexCoord2s16(u, v + params->unkA);
+        GXTexCoord2s16(u, v + params->atlasRowHeight);
 
         x += advance;
     }

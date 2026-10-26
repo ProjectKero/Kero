@@ -9,14 +9,14 @@
 typedef struct BurstParticle {
     f32 age;         /* 0x00 */
     u8 pad04[4];
-    f32 unk8;        /* 0x08 */
+    f32 size;        /* 0x08: starts at the pool's size */
     u8 padC[0x1C - 0xC];
     Vec pos;         /* 0x1C: from the shape's point list */
     u8 pad28[0x40 - 0x28];
     f32 values[4];   /* 0x40: integrated from the pool's ranges */
     u8 pad50[0x68 - 0x50];
     f32 random;      /* 0x68 */
-    u8 unk6C;        /* 0x6C */
+    u8 rollRateHi;   /* 0x6C: cleared when filled; the high byte of a ParticleTask particle's rollRate, so probably stops the spin */
     u8 pad6D[3];
 } BurstParticle;
 
@@ -33,10 +33,10 @@ typedef struct BurstPool {
     u8 pad1A[2];
     Vec boundsMin;       /* 0x1C: copied from the shape's first vector */
     Vec boundsMax;       /* 0x28: and its second (shape +0x10) */
-    s32 unk34;           /* 0x34 */
+    s32 emitRate;        /* 0x34: particles per second; cleared once filled */
     s32 filled;          /* 0x38: how many slots were filled */
     u8 pad3C[0x68 - 0x3C];
-    f32 unk68;           /* 0x68 */
+    f32 size;            /* 0x68: each particle's starting size */
     u8 pad6C[0xE0 - 0x6C];
     f32 rangeStart[4];   /* 0xE0 */
     f32 rangeEnd[4];     /* 0xF0 */

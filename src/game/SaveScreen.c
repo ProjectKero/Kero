@@ -1059,7 +1059,7 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
  * `state->crcTable` with `make_crc_table`, sets `state->newSaveFile`, and
  * allocates the save screen's movie (`state->movie`) via `CreateMovie`. If that
  * succeeds, sizes it full screen, then opens movie 22 from g_moviePaths
- * (from memory, looping) and plays it. Finally clears `scene->unk44->unk14` (the
+ * (from memory, looping) and plays it. Finally clears the VM's SCRIPT_GLOBAL_DIALOG_STEP (the
  * actor's own internal 21-way sub-phase index, see
  * `UpdateSaveScreenActorState`) back to 0.
  *
@@ -1501,11 +1501,11 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     if (state->subStep == 0) {
         state->flags &= 0xFFF0FFFF;
         state->recordCount = 0;
-        state->unk69 = 0;
+        state->unused69 = 0;
         state->cardStatus = 0;
         state->cursor = 0;
         state->newSaveFile = 1;
-        state->unk6E = 1;
+        state->unused6E = 1;
         state->savedSlotCount = 0;
         state->messageKind = 0;
         if (state->cardMounted != 0) {
@@ -1539,7 +1539,7 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0xE4
  * @note Match: 100%
  *
- * One-time-init clears `recordCount`, `unk69` and `cardStatus` (guarded
+ * One-time-init clears `recordCount`, `unused69` and `cardStatus` (guarded
  * by `subStep`). If `pad->trg` has
  * bit 0x200 set, plays SFX_MENU_CANCEL, clears `saveResult`, and
  * returns 0 early. Otherwise calls ProbeCardStatus(state, 0); if the result
@@ -1553,7 +1553,7 @@ s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
     if (state->subStep == 0) {
         state->recordCount = 0;
-        state->unk69 = 0;
+        state->unused69 = 0;
         state->cardStatus = 0;
         state->subStep = 1;
     }
@@ -2414,7 +2414,7 @@ void SetSaveScreenMessageText(const char *text) {
     SetTypewriterTextString(state->typewriter, text);
     SetTypewriterTextPosition(state->typewriter, 73.0f, 410.0f);
     SetTypewriterTextFont(state->typewriter, 0);
-    SetTypewriterTextUnk26(state->typewriter, 0xA);
+    SetTypewriterTextCharSpacing(state->typewriter, 0xA);
     SetTypewriterTextColor(state->typewriter, 0xC800);
     SetTypewriterTextCharInterval(state->typewriter, 0.05f);
     SetTypewriterTextFadeSpeed(state->typewriter, 4.0f);

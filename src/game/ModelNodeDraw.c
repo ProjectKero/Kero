@@ -408,8 +408,8 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
                     GrowBounds(&shape->min, &shape->max, &bounds[0], &bounds[1]);
                     if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN) &&
                         (visibility == 1 || BoxInView(view, &bounds[0], &bounds[1], corners))) {
-                        if ((!(view->unk1E4 & 1) && (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT)) ||
-                            slot->unkE8 > 0.0f) {
+                        if ((!(view->drawFlags & 1) && (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT)) ||
+                            slot->forceDepthSort > 0.0f) {
                             MidpointVec(&centre, &bounds[0], &bounds[1]);
                             if (!mvLoaded) {
                                 ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
@@ -429,8 +429,8 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
                     GrowBounds(&node->extentMin, &node->extentMax, &bounds[0], &bounds[1]);
                 } else if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
                     if (BoxInView(view, &prim->min, &prim->max, corners)) {
-                        if ((!(view->unk1E4 & 1) && (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT)) ||
-                            slot->unkE8 > 0.0f) {
+                        if ((!(view->drawFlags & 1) && (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT)) ||
+                            slot->forceDepthSort > 0.0f) {
                             MidpointVec(&plainCentre, &prim->min, &prim->max);
                             if (!mvLoaded) {
                                 ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);

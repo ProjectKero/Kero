@@ -71,9 +71,9 @@ BOOL ResetFontAtlas(FontAtlasContext *atlas) {
 
     desc.itemCount = 1;
     InitDrawItemRecord(&desc.item);
-    desc.item.unk8 = atlas->fontTexIndex;
+    desc.item.texIndex = atlas->fontTexIndex;
     desc.item.type = 3;
-    desc.item.unk2 = 1;
+    desc.item.colorRemapPrev = 1;
 
     atlas->textureId = AppendTextureCacheEntryIndex(renderState->texBindingCache, &desc);
 
@@ -83,7 +83,7 @@ BOOL ResetFontAtlas(FontAtlasContext *atlas) {
         atlas->atlasCellWidth = (0x4000 / atlas->textureWidth);
     }
 
-    atlas->unk2A = ((atlas->measureCellHeight << 14) / atlas->textureHeight);
+    atlas->atlasRowHeight = ((atlas->measureCellHeight << 14) / atlas->textureHeight);
     atlas->atlasCellHeight = (0x4000 / atlas->textureHeight);
 
     return atlas->fontTexIndex >= 0;

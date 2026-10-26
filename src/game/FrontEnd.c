@@ -434,7 +434,7 @@ void InitFrontEndState(void) {
  * GAME_STATE_FRONT_END (0)'s exit handler: clears pad slot 1's
  * flags, mutes the ambient sound channel, releases helpOverlayHandle via
  * ReleasePadTriggerPopupRecord if set, frees titleCatBuffer and
- * unkA0Buffer if set (clearing each), then frees the whole state via
+ * auxBuffer if set (clearing each), then frees the whole state via
  * Z_Free (no null check on the state itself, unlike sibling exit
  * handlers) and clears the state pointer.
  */
@@ -445,7 +445,7 @@ void ExitFrontEndState(void) {
         ReleasePadTriggerPopupRecord(g_frontEndState->helpOverlayHandle);
     }
     FREE_IF_USED(g_frontEndState->titleCatBuffer);
-    FREE_IF_USED(g_frontEndState->unkA0Buffer);
+    FREE_IF_USED(g_frontEndState->auxBuffer);
     FREE(g_frontEndState);
 }
 
@@ -952,7 +952,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
     if (menuState->state == 0) {
         cursor = menuState->cursor = codes[g_gameSettings.language];
         menuState->highlightScale = 1.0f;
-        menuState->unk_02 = 0;
+        menuState->resetValue = 0;
         menuState->choiceScales[0] = 0.0f;
         menuState->choiceScales[1] = 0.0f;
         menuState->state += 1;
@@ -1409,7 +1409,7 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
 
     blobPtr = (u8 *) g_renderState.drawItemList;
     sub = (u8 *) ((DrawItemList *) blobPtr)->items;
-    ((DrawItemRecord *) sub)->unk5 = 0;
+    ((DrawItemRecord *) sub)->alphaRemapTex = 0;
     SetDrawItemList(NULL);
     SetDrawItemList(blobPtr);
 

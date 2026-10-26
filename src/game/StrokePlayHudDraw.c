@@ -254,11 +254,11 @@ static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cu
 
     GXPosition3f32(cursor->x + cursor->advance, cursor->y + cursor->rowStep, z);
     GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16((u + duU), (v + atlas->unk2A));
+    GXTexCoord2s16((u + duU), (v + atlas->atlasRowHeight));
 
     GXPosition3f32(cursor->x, cursor->y + cursor->rowStep, z);
     GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16(u, (v + atlas->unk2A));
+    GXTexCoord2s16(u, (v + atlas->atlasRowHeight));
     GXEnd();
 }
 

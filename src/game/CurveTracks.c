@@ -648,8 +648,8 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
                 dst[i].tension = ((QuatSplineKeyFile *) src)->tension;
                 dst[i].continuity = ((QuatSplineKeyFile *) src)->continuity;
                 dst[i].bias = ((QuatSplineKeyFile *) src)->bias;
-                dst[i].unk50 = ((QuatSplineKeyFile *) src)->unk50;
-                dst[i].unk54 = ((QuatSplineKeyFile *) src)->unk54;
+                dst[i].easeIn = ((QuatSplineKeyFile *) src)->easeIn;
+                dst[i].easeOut = ((QuatSplineKeyFile *) src)->easeOut;
                 src = (QuatSplineKeyFile *) src + 1;
             }
 

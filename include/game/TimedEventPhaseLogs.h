@@ -16,7 +16,7 @@ typedef struct TimedEventPhaseLogs {
     Actor *ids2[11];        /* 0x48 */
     f32 times2[11];      /* 0x74 */
     f32 durations[3];    /* 0xA0 */
-    u8 unkAC;
+    u8 padAC;
     u8 counts[3];        /* 0xAD */
     u16 count3;          /* 0xB0 */
     Actor *ids3[4];         /* 0xB4 */

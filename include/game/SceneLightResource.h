@@ -11,13 +11,13 @@ typedef struct SceneLightResource {
     u8 pad00[4];
     s32 type;               /* 0x04: LIGHT_* */
     f32 color[3];           /* 0x08: LightDesc.color */
-    f32 unk08[3];           /* 0x14: LightDesc.unk08 */
-    f32 unk0C[3];           /* 0x20: LightDesc.unk0C */
+    f32 specular[3];        /* 0x14: specular color; when nonzero the light is specular */
+    f32 ambient[3];         /* 0x20: RGB added into the lit channels' ambient color (LightDesc flags bit 0) */
     union {
         struct {            /* LIGHT_POINT */
             Vec pos;        /* 0x2C */
             f32 range;      /* 0x38 */
-            f32 unk2C;      /* 0x3C */
+            f32 brightness; /* 0x3C: probably the brightness at `range`; nothing reads it */
             f32 attnK[3];   /* 0x40 */
             u32 flags;      /* 0x4C */
         } point;
@@ -25,10 +25,10 @@ typedef struct SceneLightResource {
             Vec pos;        /* 0x2C */
             Vec dir;        /* 0x38 */
             f32 range;      /* 0x44 */
-            f32 unk2C;      /* 0x48 */
+            f32 brightness; /* 0x48: as point.brightness */
             f32 attnK[3];   /* 0x4C */
             f32 spotAngle;  /* 0x58 */
-            f32 unk40;      /* 0x5C */
+            f32 spotFalloff; /* 0x5C: probably how the cone fades out; nothing reads it */
             u32 flags;      /* 0x60 */
         } spot;
         struct {            /* LIGHT_DIRECTIONAL */

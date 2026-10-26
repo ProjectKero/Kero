@@ -96,8 +96,8 @@ typedef struct QuatSplineKeyFile {
     f32 tension;    /* 0x14 */
     f32 continuity; /* 0x18 */
     f32 bias;       /* 0x1C */
-    f32 unk50;      /* 0x20 */
-    f32 unk54;      /* 0x24 */
+    f32 easeIn;     /* 0x20: probably the key's ease in and out, after */
+    f32 easeOut;    /* 0x24: the TCB shape; copied into the key, never read */
 } QuatSplineKeyFile; /* size 0x28 */
 
 /* A track of rotation keys. `type` selects the key layout (4-6 below); each

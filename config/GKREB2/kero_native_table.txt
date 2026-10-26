@@ -70,7 +70,7 @@
 55 OpStoreQuantizedColorByFlag
 56 OpSetSceneLightAttenuation
 57 SetSceneLightRange
-58 SetSceneLightUnk2C
+58 SetSceneLightBrightness
 59 OpSetSceneLightPosition
 60 OpSetSceneLightDirection
 61 OpGetSceneLight

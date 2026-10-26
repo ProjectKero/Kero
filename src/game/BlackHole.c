@@ -110,10 +110,10 @@ void SetBlackHoleLaunchSpeed(Actor *gadget, f32 speed) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Clears g_pairedTimedEventLogs (all but unk84).
+ * Clears g_pairedTimedEventLogs (all but its last word).
  */
 void ResetTimedEventLog(void) {
-    memset(&g_pairedTimedEventLogs, 0, offsetof(PairedTimedEventLogs, unk84));
+    memset(&g_pairedTimedEventLogs, 0, offsetof(PairedTimedEventLogs, pad84));
 }
 
 /**
@@ -324,7 +324,7 @@ static inline void ShowBlackHoleParts(BlackHoleExtraData *ctx) {
  * (UpdateBlackHoleRelease); 6 counts to 1.0f seconds while the dest
  * actor turns down, then runs event 4 (state 7); 7 waits for the player to be
  * gone (state 8); 8 copies the paired event logs onto the two log actors,
- * raises flag 4 on all six parts again, clears flag 2 and the byte at +0x26
+ * raises flag 4 on all six parts again, clears flag 2 and `resetValue`
  * and goes back to state 0.
  */
 void TickBlackHole(Scene *scene, Actor *actor) {
@@ -406,7 +406,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         next = ctx->next->extraData;
         HideBlackHoleParts(next);
         ctx->flags &= ~2;
-        ctx->unk26 = 0;
+        ctx->resetValue = 0;
         ctx->timer = 0.0f;
         ctx->state = 0;
         break;

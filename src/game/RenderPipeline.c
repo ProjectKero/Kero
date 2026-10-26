@@ -527,9 +527,9 @@ void SetCopyClearParams(u32 clearMode, s32 color, f32 depth) {
  * drawing from: Z compare/update on, back-face culling, blending and alpha
  * compare off, all four channels cleared, all 16 TEV stages back to the
  * pass-through presets, indirect stages and matrices cleared, and any
- * texture matrix marked in unk6EB reset to identity. Clears a winding flip
- * (reapplying the cull mode) and forces the next light and stage-count
- * flushes. Always returns 1.
+ * texture matrix marked in texMtxSlotMask reset to identity. Clears a
+ * winding flip (reapplying the cull mode) and forces the next light and
+ * stage-count flushes. Always returns 1.
  */
 s32 ResetRenderState(void) {
     RenderState *rs = &g_renderState;
@@ -590,16 +590,16 @@ s32 ResetRenderState(void) {
     rs->indMtxDirtyMask = 0;
     memset(rs->indMtx, 0, sizeof(rs->indMtx));
 
-    if (rs->unk6EB != 0) {
+    if (rs->texMtxSlotMask != 0) {
         for (i = 0; i < 0x10; i++) {
-            if (rs->unk6EB & (1 << i)) {
+            if (rs->texMtxSlotMask & (1 << i)) {
                 SetChannelMtx(i + 6, g_texIdentityMtx);
                 SetChannelMtx(i + 0x10, g_texIdentityMtx);
             }
         }
-        rs->unk6EB = 0;
+        rs->texMtxSlotMask = 0;
     }
-    rs->unk6EC = 0;
+    rs->unused6EC = 0;
     GXSetNumChans(0);
     return 1;
 }
@@ -863,7 +863,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
         }
         break;
     case RENDER_OPTION_0x1D:
-        rs->unk6B7 = value;
+        rs->option1DValue = value;
         break;
     case RENDER_OPTION_FOG_ENABLE_ALIAS:
     case RENDER_OPTION_FOG_ENABLE:
@@ -912,13 +912,13 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_DEPTH_BIAS:
         if (rs->depthBiasRaw != value) {
             rs->depthBiasRaw = value;
-            rs->chanMtx[3][2][2] = rs->unk1C4 + (u8) value;
+            rs->chanMtx[3][2][2] = rs->projDepthScale + (u8) value;
             rs->dirtyChannelMask |= 4;
         }
         break;
     case RENDER_OPTION_0x8B:
-        if (rs->unk6AC != value) {
-            rs->unk6AC = value;
+        if (rs->option8BValue != value) {
+            rs->option8BValue = value;
         }
         break;
     case RENDER_OPTION_CLIP_MODE:
@@ -1060,7 +1060,7 @@ BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
         *value = rs->ditherEnable;
         break;
     case RENDER_OPTION_0x1D:
-        *value = rs->unk6B7;
+        *value = rs->option1DValue;
         break;
     case RENDER_OPTION_FOG_ENABLE_ALIAS:
     case RENDER_OPTION_FOG_ENABLE:
@@ -1089,7 +1089,7 @@ BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
         *value = rs->depthBiasRaw;
         break;
     case RENDER_OPTION_0x8B:
-        *value = rs->unk6AC;
+        *value = rs->option8BValue;
         break;
     case RENDER_OPTION_COLOR_ALPHA_UPDATE:
         *value = rs->colorAlphaUpdate;
@@ -1186,7 +1186,7 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
  *
  * A TEV color-stage preset installer, called from SetSlotOption with
  * `stage` already pointing at the stageIndex'th TevStageRecord. Unlike the
- * SetTev* setters, it writes unconditionally and does not touch `unk6E4`
+ * SetTev* setters, it writes unconditionally and does not touch `tevStageDirtyMask`
  * or the record's `dirty` field; SetSlotOption does that after every case.
  *
  * `presetId` indexes a 4-byte `g_tevColorPresets` entry copied into
@@ -1856,9 +1856,9 @@ void SetTexObjCache(TexObjCache *cache) {
  * Stores `mtx` into channel `chan` if it differs from the current matrix,
  * marks the channel in dirtyChannelMask for FlushChannelState, and
  * returns whether it changed. Channels: 0 position (also clears
- * mirrorReflection), 1 normal, 2 projection (caches mtx[2][2] in unk1C4
- * for the depth bias), 3 chanMtx[4], 6-15 texMtx, 0x10-0x23 dttMtx (which
- * also sets its bit in dttMtxDirtyMask and share dirty bit 0x10). Other
+ * mirrorReflection), 1 normal, 2 projection (caches mtx[2][2] in
+ * projDepthScale for the depth bias), 3 chanMtx[4], 6-15 texMtx, 0x10-0x23
+ * dttMtx (which also sets its bit in dttMtxDirtyMask and share dirty bit 0x10). Other
  * channels leave `dst` NULL.
  */
 s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
@@ -1874,7 +1874,7 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
         dst = &g_renderState.chanMtx[1][0][0];
         break;
     case 2:
-        g_renderState.unk1C4 = mtx[2][2];
+        g_renderState.projDepthScale = mtx[2][2];
         dst = &g_renderState.chanMtx[3][0][0];
         break;
     case 3:
@@ -1931,7 +1931,7 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
         dst = &g_renderState.chanMtx[1][0][0];
         break;
     case 2:
-        g_renderState.unk1C4 = mtx[2][2];
+        g_renderState.projDepthScale = mtx[2][2];
         dst = &g_renderState.chanMtx[3][0][0];
         break;
     case 3:
@@ -2014,14 +2014,14 @@ void SetLight(s32 index, LightDesc *desc) {
     DisableLight(index);
     rs->lightEnableMask |= bit;
     rec = &rs->lights[index];
-    rec->unk1C = 0;
+    rec->ambient = 0;
 
     switch (desc->type) {
     case 1:
         rec->flags = desc->flags & 7;
         rec->pos = desc->pos;
         if (desc->flags & 1) {
-            rec->unk1C = desc->unk0C;
+            rec->ambient = desc->ambient;
         }
         NormalizeVec3Into(&rec->dir, &desc->dir);
         GXInitLightAttnA(&rec->obj, 0.0f, 0.0f, 1.0f);
@@ -2032,7 +2032,7 @@ void SetLight(s32 index, LightDesc *desc) {
         rec->pos = desc->pos;
         NormalizeVec3Into(&rec->dir, &desc->dir);
         if (desc->flags & 1) {
-            rec->unk1C = desc->unk0C;
+            rec->ambient = desc->ambient;
         }
         GXInitLightAttnK(&rec->obj, desc->attnK[0], desc->attnK[1], desc->attnK[2]);
         GXInitLightSpot(&rec->obj, 180.0f * desc->spotAngle / PI_F, GX_SP_COS2);
@@ -2042,7 +2042,7 @@ void SetLight(s32 index, LightDesc *desc) {
     case 3:
         NormalizeVec3Into(&rec->dir, &desc->dir);
         if (desc->flags & 1) {
-            rec->unk1C = desc->unk0C;
+            rec->ambient = desc->ambient;
         }
         if (!(desc->flags & 4)) {
             GXInitLightAttnK(&rec->obj, 1.0f, 0.0f, 0.0f);
@@ -2176,7 +2176,7 @@ void SetChannelParams(s32 chan, u32 fieldMask, ...) {
  * `itemIndex` is passed by both callers but unused.
  */
 s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s32 texSlot, DrawItemList *list) {
-    TexObjCacheEntry *tex = GetTexCacheEntryPtr(g_renderState.texObjCache, item->unk8);
+    TexObjCacheEntry *tex = GetTexCacheEntryPtr(g_renderState.texObjCache, item->texIndex);
     s32 changed = 0;
     u8 mode;
     s32 hiNibble, loNibble;
@@ -2209,8 +2209,8 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
     case 0: {
         s32 bit = 1 << texSlot;
 
-        if (rs->unk6EB & bit) {
-            rs->unk6EB &= ~bit;
+        if (rs->texMtxSlotMask & bit) {
+            rs->texMtxSlotMask &= ~bit;
         }
         DisableTexCoordGen(texSlot, GX_TG_MTX3x4, GX_TG_TEX0 + loNibble, GX_IDENTITY);
         break;
@@ -2220,7 +2220,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
         s32 bit = 1 << texSlot;
         AlignedMtx44 texMtx;
 
-        rs->unk6EB |= bit;
+        rs->texMtxSlotMask |= bit;
         if (rs->dirtyChannelMask & 3) {
             ConcatMtx44(rs->chanMtx[2], rs->chanMtx[0], rs->chanMtx[1]);
         }
@@ -2228,12 +2228,12 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
         texMtx.m[3][0] = 0.0f;
         texMtx.m[3][1] = 0.0f;
         texMtx.m[3][2] = 0.0f;
-        if (list->unk1C & 0x2000) {
+        if (list->flags & 0x2000) {
             Vec axis;
             Vec dir;
             f32 gate;
 
-            TransformPoint(&dir, &rs->unk1410, rs->chanMtx[2]);
+            TransformPoint(&dir, &rs->reflectionCenter, rs->chanMtx[2]);
             NormalizeVec3(&dir);
             gate = DotVec(&dir, (Vec *) g_texIdentityMtx[2]);
             if (gate < 1.0f) {
@@ -2273,7 +2273,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
  * for a draw-item list; called from SetDrawItemList and BindTexture when
  * the active list changes (rs is &g_renderState at every call site).
  * Lights pick GX_COLOR0/GX_COLOR1 channel masks; each item gets a TEV stage
- * (color/alpha presets from item->type/unk4 plus remaps), and items with a
+ * (color/alpha presets from item->type/alphaPreset plus remaps), and items with a
  * texture a texture slot via BindDrawItemTexture. An item of type 0x16 is an
  * indirect-texture item: it sets up an indirect stage for the TEV stage the
  * next item uses. Texture maps past the last used slot are unbound.
@@ -2303,8 +2303,8 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     ambient = 0;
     light = rs->lights;
     color1Lights = 0;
-    rs->unk1CC = 1;
-    matSrc = ((list->unk1C & 0x800) | 0x1000) != 0;
+    rs->drawListApplied = 1;
+    matSrc = ((list->flags & 0x800) | 0x1000) != 0;
     if (rs->lightingEnabled != 0) {
         lightMask = rs->lightRequestMask;
     } else {
@@ -2315,7 +2315,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
             u16 flags = light->flags;
 
             if (flags & 1) {
-                ambient += light->unk1C;
+                ambient += light->ambient;
             }
             switch (light->type) {
             case 3:
@@ -2362,7 +2362,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
         SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3);
         SetTevDirect(0);
         SetTevOrder(0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
-        if (!(list->unk1C & 0x1800)) {
+        if (!(list->flags & 0x1800)) {
             regMatChans |= 1;
         }
         stage = 1;
@@ -2378,10 +2378,10 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
                 UpdateTevIndirect(stage, indStage, GX_ITF_8, GX_ITB_STU, GX_ITM_0 + indStage, GX_ITW_OFF, GX_ITW_OFF, FALSE, FALSE,
                                   GX_ITBA_OFF);
                 {
-                    f32 m00 = item->unk18;
-                    f32 m01 = item->unk20;
-                    f32 m10 = item->unk1C;
-                    f32 m11 = -item->unk24;
+                    f32 m00 = item->indMtx00;
+                    f32 m01 = item->indMtx01;
+                    f32 m10 = item->indMtx10;
+                    f32 m11 = -item->indMtx11;
 
                     UpdateIndTexMtx(GX_ITM_0 + indStage, m00, m01, 0.0f, m10, m11, 0.0f, 0);
                 }
@@ -2408,7 +2408,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
                 SetSlotOption(stage, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 1);
                 if (stage == 0) {
                     channel = GX_COLOR0A0;
-                    if (!(list->unk1C & 0x1800)) {
+                    if (!(list->flags & 0x1800)) {
                         regMatChans |= 1;
                     }
                 }
@@ -2416,40 +2416,40 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
                 u8 texcSel;
 
                 SetSlotOption(stage, SLOT_OPTION_COLOR_PRESET, item->type);
-                SetSlotOption(stage, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, item->unk1);
-                SetSlotOption(stage, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, item->unk2);
-                texcSel = item->unk1;
-                if (texcSel == 0 || item->unk2 == 0 || (stage == 0 && (texcSel == 1 || item->unk2 == 1))) {
+                SetSlotOption(stage, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, item->colorRemapTex);
+                SetSlotOption(stage, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, item->colorRemapPrev);
+                texcSel = item->colorRemapTex;
+                if (texcSel == 0 || item->colorRemapPrev == 0 || (stage == 0 && (texcSel == 1 || item->colorRemapPrev == 1))) {
                     channel = GX_COLOR0A0;
-                    if (!(list->unk1C & 0x1800)) {
+                    if (!(list->flags & 0x1800)) {
                         regMatChans |= 1;
                     }
                 }
-                if (texcSel == 3 || item->unk2 == 3) {
+                if (texcSel == 3 || item->colorRemapPrev == 3) {
                     usesTevColor0 = TRUE;
                 }
             }
-            if (item->unk4 == 0) {
+            if (item->alphaPreset == 0) {
                 SetSlotOption(stage, SLOT_OPTION_ALPHA_PRESET, 2);
                 SetSlotOption(stage, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
             } else {
                 u8 texaSel;
 
-                SetSlotOption(stage, SLOT_OPTION_ALPHA_PRESET, item->unk4);
-                SetSlotOption(stage, SLOT_OPTION_REMAP_ALPHA_TEXA, item->unk5);
-                SetSlotOption(stage, SLOT_OPTION_REMAP_ALPHA_APREV, item->unk6);
-                texaSel = item->unk5;
-                if (texaSel == 0 || item->unk6 == 0 || (stage == 0 && (texaSel == 1 || item->unk6 == 1))) {
+                SetSlotOption(stage, SLOT_OPTION_ALPHA_PRESET, item->alphaPreset);
+                SetSlotOption(stage, SLOT_OPTION_REMAP_ALPHA_TEXA, item->alphaRemapTex);
+                SetSlotOption(stage, SLOT_OPTION_REMAP_ALPHA_APREV, item->alphaRemapPrev);
+                texaSel = item->alphaRemapTex;
+                if (texaSel == 0 || item->alphaRemapPrev == 0 || (stage == 0 && (texaSel == 1 || item->alphaRemapPrev == 1))) {
                     channel = GX_COLOR0A0;
-                    if (!(list->unk1C & 0x1800)) {
+                    if (!(list->flags & 0x1800)) {
                         regMatChans |= 2;
                     }
                 }
-                if (texaSel == 3 || item->unk6 == 3) {
+                if (texaSel == 3 || item->alphaRemapPrev == 3) {
                     usesTevColor0 = TRUE;
                 }
             }
-            if (item->unk8 >= 0) {
+            if (item->texIndex >= 0) {
                 s32 usedSlot = BindDrawItemTexture(rs, itemIndex, item, texSlot, list);
 
                 SetTevOrder(stage, texSlot, texSlot, channel);
@@ -2471,7 +2471,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
 
     /* Unbind the texture maps past the last one used, resetting the
      * texture matrix and texgen of each that BindDrawItemTexture gave one. */
-    pendingTexMtx = g_renderState.unk6EB;
+    pendingTexMtx = g_renderState.texMtxSlotMask;
     for (slot = texSlot; slot < 8; slot++) {
         if (g_renderState.texObjs[slot] != NULL) {
             SetTexObj(slot, NULL);
@@ -2484,12 +2484,12 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
             }
         }
     }
-    g_renderState.unk6EB = pendingTexMtx;
+    g_renderState.texMtxSlotMask = pendingTexMtx;
 
     if (usesTevColor0 != FALSE) {
         SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, list->tevColor0.packed);
     }
-    if (list->unk1C & 0x10) {
+    if (list->flags & 0x10) {
         s32 factor;
 
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
@@ -2503,17 +2503,17 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
             factor = GX_BL_INVSRCALPHA;
         }
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, factor);
-        if (!(list->unk1C & 0x400)) {
+        if (!(list->flags & 0x400)) {
             regMatChans |= 2;
         }
     } else {
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     }
-    if (list->unk1C & 0x20) {
+    if (list->flags & 0x20) {
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-        if (!(list->unk1C & 0x400)) {
+        if (!(list->flags & 0x400)) {
             regMatChans |= 2;
         }
         SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 0);
@@ -2586,7 +2586,7 @@ void SetDrawItemList(void *list) {
 
 /* Re-applies the depth bias to the projection matrix's z-scale. */
 static void ApplyDepthBias(void) {
-    g_renderState.chanMtx[3][2][2] = g_renderState.unk1C4 + g_renderState.depthBiasRaw;
+    g_renderState.chanMtx[3][2][2] = g_renderState.projDepthScale + g_renderState.depthBiasRaw;
 }
 
 /**
@@ -3199,9 +3199,9 @@ void FlushChannelState(void) {
  * @note Match: 100%
  *
  * Sets the point DrawItemListSetup's reflection texgen transforms by
- * chanMtx[2] (RenderState.unk1410); DrawShapePrimitive centers it on a
+ * chanMtx[2] (RenderState.reflectionCenter); DrawShapePrimitive centers it on a
  * primitive's bounding box.
  */
 void SetReflectionCenter(Vec *center) {
-    g_renderState.unk1410 = *center;
+    g_renderState.reflectionCenter = *center;
 }

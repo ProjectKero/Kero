@@ -68,7 +68,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpStoreQuantizedColorByFlag, /* 0x137 */
     OpSetSceneLightAttenuation, /* 0x138 */
     SetSceneLightRange, /* 0x139 */
-    SetSceneLightUnk2C, /* 0x13A */
+    SetSceneLightBrightness, /* 0x13A */
     OpSetSceneLightPosition, /* 0x13B */
     OpSetSceneLightDirection, /* 0x13C */
     OpGetSceneLight, /* 0x13D */

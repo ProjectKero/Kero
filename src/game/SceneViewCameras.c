@@ -99,14 +99,14 @@ static inline void FollowActorFromBehind(SceneView *view, f32 x, f32 y, f32 z) {
  *
  * Camera modes 1 and 17 (entries 1 and 17 of the status table): an orbit
  * camera behind the followed actor. Each step it
- *  - eases the pitch in unk338 toward the goal pitch in unk334 (a sixteenth
- *    of the way per step), and the follow distance in unk340 toward unk33C
- *    (or, while bit 0 of unk2F1 says the last step was pushed by geometry,
+ *  - eases the pitch in pitch toward the goal pitch in goalPitch (a sixteenth
+ *    of the way per step), and the follow distance in distance toward goalDistance
+ *    (or, while bit 0 of orbitFlags says the last step was pushed by geometry,
  *    lets it shrink by 0.1 down to 2);
  *  - builds the eye's step from the spring on its distance to the actor
  *    (as in UpdateSceneViewSpringFollow) plus a pull toward the point on the
  *    orbit at the current heading, tilted by the pitch;
- *  - while bit 1 of unk2F1 is set, also closes a quarter of the way to
+ *  - while bit 1 of orbitFlags is set, also closes a quarter of the way to
  *    eyeGoal (clearing the bit once it is within 0.1);
  *  - pushes the step out of the octree, moves the eye, eases the look
  *    target toward the actor and re-aims the camera, Y axis up.
@@ -138,7 +138,7 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
             view->pitch = pitch;
         }
         AddVec(&target, &actor->pos, &view->targetOffset);
-        if (view->unk2F1 & 1) {
+        if (view->orbitFlags & 1) {
             if (view->distance > 2.0f) {
                 view->distance -= kSceneViewPushbackShrink;
             }
@@ -171,20 +171,20 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
             pullScale = pull * dt;
             ScaleAddVec(&step, &flat, pullScale, &step);
         }
-        if (view->unk2F1 & 2) {
+        if (view->orbitFlags & 2) {
             SubVec(&w, &view->eyeGoal, &view->camera.eye);
             if (DotVec(&w, &w) < kSceneViewGoalSnapDistSq) {
-                view->unk2F1 &= ~2;
+                view->orbitFlags &= ~2;
             }
             goalScale = 0.25f;
             ScaleAddVec(&step, &w, goalScale, &step);
         }
         if (g_scene->octree != NULL) {
             if (PushSphereOutOfOctree(g_scene->octree, &view->camera.eye, &step, &w, 0.5f)) {
-                view->unk2F1 |= 1;
+                view->orbitFlags |= 1;
                 AddVecInPlace(&step, &w);
             } else {
-                view->unk2F1 &= ~1;
+                view->orbitFlags &= ~1;
             }
         }
         AddVecInPlace(&view->camera.eye, &step);
@@ -215,11 +215,11 @@ void UpdateSceneViewOverhead(SceneView *view, f32 dt) {
  * Camera mode 3 (entry 3 of the status table): a spring between the eye and
  * eyeGoal. When the eye is farther than a hair from the goal, it moves
  * along the line to the goal by
- * `(unk348 * (unk340 - distance) + unk34C * (approach speed / distance)) * dt`
+ * `(springStiffness * (distance - distance) + springDamping * (approach speed / distance)) * dt`
  * of that line's unit vector, where the approach speed is the goal's own
  * movement since last step (lookTargetStart is the previous goal) projected
  * on the line, times dt. The step is pushed out of the level's octree (a
- * push sets bit 0 of unk2F1, no push clears it) before it is applied.
+ * push sets bit 0 of orbitFlags, no push clears it) before it is applied.
  * lookTargetStart then takes the goal, and the look target eases toward
  * lookGoal like mode 4 and the camera is re-aimed at it, Y axis up.
  */
@@ -245,10 +245,10 @@ void UpdateSceneViewSpringFollow(SceneView *view, f32 dt) {
             ScaleVec(&step, &dir, stepScale);
             if (g_scene->octree != NULL) {
                 if (PushSphereOutOfOctree(g_scene->octree, &view->camera.eye, &step, &dir, 0.5f)) {
-                    view->unk2F1 |= 1;
+                    view->orbitFlags |= 1;
                     AddVecInPlace(&step, &dir);
                 } else {
-                    view->unk2F1 &= ~1;
+                    view->orbitFlags &= ~1;
                 }
             }
             AddVecInPlace(&view->camera.eye, &step);
@@ -452,7 +452,7 @@ void UpdateSceneViewTransition(SceneView *view, f32 dt) {
     } else {
         progress = view->transitionTime / view->transitionDuration;
     }
-    LerpVec3(&view->camera.eye, &view->eyeStart, &view->unk350, progress);
+    LerpVec3(&view->camera.eye, &view->eyeStart, &view->anchorEye, progress);
     QuatSlerp(&rot, &view->startRot, &view->goalRot, progress);
     QuatToMtx44(mtx.m, &rot);
     view->camera.right.x = mtx.m[0][0];
@@ -548,8 +548,8 @@ void SetVec3(Vec *dst, f32 x, f32 y, f32 z) {
  * @note Match: 100%
  *
  * Places the view's camera behind its followed actor, looking along
- * `direction` tilted by the view's pitch (unk334), at the follow distance
- * (unk344, or 0.3 of unk33C when `zoomed`), and resets the look target to
+ * `direction` tilted by the view's pitch (goalPitch), at the follow distance
+ * (savedDistance, or 0.3 of goalDistance when `zoomed`), and resets the look target to
  * the actor.
  */
 void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed) {
@@ -571,7 +571,7 @@ void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed) {
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &g_unitAxes[1]);
     view->lookTargetStart = target;
     view->lookTarget = view->lookTargetStart;
-    view->unk2F1 = 0;
+    view->orbitFlags = 0;
 }
 
 /**
@@ -591,7 +591,7 @@ void ResetSceneViewOrbit(SceneView *view) {
     view->pitch = -0.17453294f;
     view->springStiffness = 2.5f;
     view->springDamping = 0.5f;
-    view->unk2F1 = 0;
+    view->orbitFlags = 0;
 }
 
 /**
@@ -617,7 +617,7 @@ void StartSceneViewOverhead(SceneView *view, Vec *pos, Vec *heading, f32 height)
     view->springStiffness = 2.5f;
     view->springDamping = 0.5f;
     view->status = 2;
-    view->unk2F1 = 0;
+    view->orbitFlags = 0;
 }
 
 /**
@@ -649,7 +649,7 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
         ScaleVec(&v, &sweep->anchor, -view->goalDistance);
         RotatePoint(&v, &v, turn.m);
         AddVecInPlace(&v, &sweep->origin);
-        AddVec(&view->unk350, &view->targetOffset, &v);
+        AddVec(&view->anchorEye, &view->targetOffset, &v);
         view->arcProgress = 0.0f;
         view->springStiffness = 0.625f;
         view->springDamping = 0.5f;
@@ -660,20 +660,20 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
     climb = (9.81f * -kHalf) * sweep->gravityScale;
     climb = apexTime * climb + launchVel;
     rise = apexTime * climb + sweep->origin.y;
-    rise = rise + kFloatOne - view->unk350.y;
+    rise = rise + kFloatOne - view->anchorEye.y;
     halfGravity = 9.81f * kHalf;
     view->arcDir = sweep->anchor;
     view->arcApexTime = apexTime;
     view->arcRise = halfGravity * apexTime + rise / apexTime;
     launchVel = sweep->speed * CosPoly(sweep->angle);
     ScaleAddVec(&v, &sweep->anchor, launchVel, &sweep->origin);
-    SubVec(&toEye, &view->unk350, &v);
+    SubVec(&toEye, &view->anchorEye, &v);
     view->arcDistance = ComputeDistance3D(&toEye.x);
     view->springStiffness = 1.2f;
     view->distance = 0.0f;
     view->goalDistance = 0.0f;
     view->status = 3;
-    view->unk2F1 = 0;
+    view->orbitFlags = 0;
 }
 
 /**
@@ -682,7 +682,7 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
  * @note Match: 100%
  *
  * Moves the arc chase's goals along the arc: `t` = arcApexTime *
- * arcProgress seconds in, the eye goal is unk350 plus arcDir scaled by
+ * arcProgress seconds in, the eye goal is anchorEye plus arcDir scaled by
  * arcDistance * t, with its height following the arc (arcRise per second
  * less half of gravity per second squared); the look goal is where the arc
  * lands.
@@ -694,9 +694,9 @@ void SetArcChaseGoals(SceneView *view, MotionSweep *sweep) {
     f32 height;
 
     t = view->arcApexTime * view->arcProgress;
-    height = t * (9.81f * -kHalf * t + view->arcRise) + view->unk350.y;
+    height = t * (9.81f * -kHalf * t + view->arcRise) + view->anchorEye.y;
     along = view->arcDistance * t;
-    ScaleAddVec(&goal, &view->arcDir, along, &view->unk350);
+    ScaleAddVec(&goal, &view->arcDir, along, &view->anchorEye);
     goal.y = height;
     view->eyeGoal = goal;
     view->lookGoal = sweep->landing;
@@ -892,7 +892,7 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
 
     if (GetSweepPathApexPoint(target, &heading) == 0
         || ComputeNormalizedDelta(&heading, &target->pos, &heading) < 0.5f) {
-        ScaleVec(&away, &((RenderSlotExtraData *) target->extraData)->unkF8, -1.0f);
+        ScaleVec(&away, &((RenderSlotExtraData *) target->extraData)->moveDir, -1.0f);
     } else {
         dist = DotVec(&g_unitAxes[1], &heading);
         ScaleVec(&away, &g_unitAxes[1], 2.0f * dist);
@@ -972,7 +972,7 @@ void StartSceneViewCloseOrbit(SceneView *view, Actor *target) {
 void StartSceneViewTransition(SceneView *view, f32 duration, Vec *eye, Vec *target) {
     DirectionBasis look;
 
-    view->unk350 = *eye;
+    view->anchorEye = *eye;
     view->eyeStart = view->camera.eye;
 
     SetDirectionBasisLookAt(&look, eye, target, &g_unitAxes[1]);
@@ -982,5 +982,5 @@ void StartSceneViewTransition(SceneView *view, f32 duration, Vec *eye, Vec *targ
     view->transitionTime = 0.0f;
     view->transitionDuration = duration;
     view->status = 0xE;
-    view->unk2F1 = 0;
+    view->orbitFlags = 0;
 }

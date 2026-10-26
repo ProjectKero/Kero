@@ -204,15 +204,15 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
             p->age = zero;
             p->pos = *point++;
             p->random = MTRandomFloat();
-            p->unk8 = pool->unk68;
+            p->size = pool->size;
             p->values[0] = RandomSpreadClamped(pool->rangeStart[0], pool->rangeEnd[0], 0.0f, 1.0f);
             p->values[1] = RandomSpreadClamped(pool->rangeStart[1], pool->rangeEnd[1], 0.0f, 1.0f);
             p->values[2] = RandomSpreadClamped(pool->rangeStart[2], pool->rangeEnd[2], 0.0f, 1.0f);
             p->values[3] = RandomSpreadClamped(pool->rangeStart[3], pool->rangeEnd[3], 0.0f, 1.0f);
-            p->unk6C = 0;
+            p->rollRateHi = 0;
             p++;
         }
-        pool->unk34 = 0;
+        pool->emitRate = 0;
         pool->filled = count;
         pool->callback = SetBurstPoolOwnerExtents;
         pool->boundsMin.x = shape->min.x;
