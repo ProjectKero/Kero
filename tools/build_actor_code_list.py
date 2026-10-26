@@ -87,7 +87,7 @@ NOTES = {
     0x2F: 'the tag actor of a Black Hole (0x2E)',
     0x04: 'Lily Pad: dips and swings under the frog and flings it',
     0x12: 'Frog Teleporter: set up in pairs; the frog spirals in and is flung out',
-    0x13: 'Spider & Web: the web the scripts set up (InitSpiderweb); shares SPIDERWEB_TRAMPOLINE\'s extra data',
+    0x13: 'Spider & Web: the web the scripts set up (InitSpiderweb); shares SPIDERWEB_TRAMPOLINE\'s extra data. It plays as a trampoline with a landing pad in the middle (city5, shapes 130 and 131: no spider in the hole, though one can sometimes appear), so the name is open',
     0x18: 'the ball of electricity that crackles around the frog',
     0x1F: 'a bonus bubble: a soap bubble worth points (or a combo multiplier) that pops when the frog hits it; 100-200 per course',
     0x25: 'a Bubble Tower\'s bonus bubble (InitBubbleTower): pops only when the frog hits it from above',

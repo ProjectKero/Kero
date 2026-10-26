@@ -94,6 +94,17 @@ def parse_log(path):
     return snaps, courses
 
 
+def solid(mask):
+    """The pixels whose whole 3x3 neighbourhood is in `mask`. The frame dump is
+    filtered, so where two flat colours meet there is a band of blended pixels,
+    and some of those decode as an unrelated slot; only a real surface survives."""
+    inner = mask.copy()
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            inner &= np.roll(np.roll(mask, dy, 0), dx, 1)
+    return inner
+
+
 def frame_kind(ids):
     """'id' for a frame in ID colours, 'blank' for black/unusable, else 'normal'."""
     valid = float((ids >= 0).mean())
@@ -181,9 +192,11 @@ def main():
             continue
         for slot in set(np.unique(ids).tolist()) - {-1, 0, 999}:
             attrs = snap.get(slot)
-            mask = ids == slot
+            mask = solid(ids == slot)
             count = int(mask.sum())
-            if attrs is None or attrs['type'] == 0 or count < a.min_pixels:
+            # types 0 (freed), 2 (tree branch) and 7 (the whole static course, merged) are not actors
+            # types 0 (freed) and 2 (tree branch) are not drawn actors
+            if attrs is None or attrs['type'] in (0, 2) or count < a.min_pixels:
                 continue
             ys, xs = np.nonzero(mask)
             h, w = ids.shape
@@ -224,7 +237,8 @@ def main():
                 os.path.join(a.out, '%s_%s.png' % (stem, suffix)))
         code = codes.get(sub) if typ in (3, 12) and sub != 0xFF else None
         rows.append(dict(course=names[course], type=typ, sub=sub, shape=shape, stem=stem, rec=rec, code=code,
-                         note=notes.get(sub, '') if code else ''))
+                         note=notes.get(sub, '') if code else
+                         ('the whole static course merged into one mesh' if typ == 7 else '')))
 
     with open(os.path.join(a.out, 'index.html'), 'w', encoding='utf-8') as fh:
         fh.write('<!doctype html><meta charset="utf-8"><title>Actor identity review</title>'
