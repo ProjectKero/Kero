@@ -70,10 +70,7 @@ Assumptions (the proof is relative to these):
 
 An FPR is a pair. A paired-single instruction reads both halves of every
 FPR operand, even one it uses a single half of (ps_muls0, ps_merge01,
-ps_sum0, ps_cmpu0...). The one exception: ps_abs, ps_nabs, ps_neg and
-ps_mr (no Rc) compute each half of D from the same half of B and never
-touch FPSCR, so when nothing reads D's ps1, B's ps1 is not compared.
-Double-precision loads and arithmetic write ps0 only;
+ps_sum0, ps_cmpu0, ps_abs...). Double-precision loads and arithmetic write ps0 only;
 single-precision loads and arithmetic, frsp and paired-single operations
 write both halves, so a callee-saved FPR needs its stfd/lfd and its
 psq_st/psq_l.
@@ -556,9 +553,8 @@ def decode4(i, w, D, A, B, C, rc, fpr, base_a):
         i.op(fpr(D), 21, w=True, r=False).op(fpr(B), 11)
     elif xo in (0, 32, 64, 96):  # ps_cmpu0, ps_cmpo0, ps_cmpu1, ps_cmpo1
         i.op(f"cr{fld(w, 23, 3)}", 23, w=True, r=False, bits=3).op(fpr(A), 16).op(fpr(B), 11)
-    elif xo in (40, 72, 136, 264):  # ps_neg, ps_mr, ps_nabs, ps_abs: each half from its own half
+    elif xo in (40, 72, 136, 264):  # ps_neg, ps_mr, ps_nabs, ps_abs
         i.op(fpr(D), 21, w=True, r=False).op(fpr(B), 11)
-        i.lanewise = not rc
     elif xo in (528, 560, 592, 624):  # ps_merge00/01/10/11
         i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(fpr(B), 11)
     elif xo == 1014:  # dcbz_l
@@ -1306,7 +1302,6 @@ def compare(A, B, in_regs, out_regs, callee_args, verbose):
 
     A.reaching(in_regs, call_args)
     B.reaching(in_regs, call_args)
-    used_a, used_b = used_defs(A, out_regs), used_defs(B, out_regs)
 
     entry_ok = set(in_regs) | FIXED_ENTRY | {"msr", "fpscr", "xer"} | {f"gqr{k}" for k in range(8)}
 
@@ -1351,14 +1346,6 @@ def compare(A, B, in_regs, out_regs, callee_args, verbose):
                     # the operands come in the other order: same result
                     reads_b = (reads_b[:s0] + reads_b[s1:s1 + n1] + reads_b[s0 + n0:s1]
                                + reads_b[s0:s0 + n0] + reads_b[s1 + n1:])
-        if getattr(ia, "lanewise", False) and getattr(ib, "lanewise", False):
-            # B's ps1 feeds only D's ps1: if nothing reads that, B's ps1 is
-            # not used either (these four never touch FPSCR)
-            ka = [k for k, r in enumerate(ia.writes()) if r.endswith(".1")]
-            kb = [k for k, r in enumerate(ib.writes()) if r.endswith(".1")]
-            if ((pos, ka[0]) not in used_a and (pos, kb[0]) not in used_b
-                    and reads_a[1].endswith(".1") and reads_b[1].endswith(".1")):
-                reads_a, reads_b, explicit = reads_a[:1] + reads_a[2:], reads_b[:1] + reads_b[2:], 1
         if len(reads_a) != len(reads_b):
             problem(pos, "operand lists differ")
             continue
@@ -1434,23 +1421,6 @@ def compare(A, B, in_regs, out_regs, callee_args, verbose):
             break
     compare.assumed = assumed
     return problems
-
-
-def used_defs(F, out_regs):
-    """Every definition that some read can see: an instruction's operands,
-    a call's argument registers, the results and callee-saved registers at
-    a return."""
-    used = set()
-    for pos, ins in enumerate(F.insns):
-        if pos not in F.at:
-            continue
-        st = F.at[pos]
-        regs = list(ins.reads())
-        if ins.kind in ("return", "cret"):
-            regs += list(out_regs) + list(PRESERVED)
-        for r in regs:
-            used |= F.get(st, r)
-    return used
 
 
 def preserved_violations(F, st, regs):
