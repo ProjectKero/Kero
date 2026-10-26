@@ -82,7 +82,7 @@ NOTES = {
     0x1E: 'Chomp: grabs a frog at its lips, holds it, then spits it out (Bottle Cap #27; fire1 awards it)',
     0x20: 'Bubble Ghost: one of a pair; takes the frog, spins it round and throws it out of its partner (Bottle Cap #32; fire1)',
     0x22: 'Bubble Tower: the spinning bubble carousel; its hub, ring and top parts are code 0x24 (Bottle Cap #35; city5). The 0x22 actor itself is the tower\'s lower post (city5 shape 7, 3 of them)',
-    0x24: 'a part (hub, ring car, top) of a Bubble Tower (0x22); city5 shapes 0, 1 and 2 (3 slots of each) all look like the tower\'s upper landing pad, and a tower has several',
+    0x24: 'a part (hub, ring car, top) of a Bubble Tower (0x22); city5 shapes 0 to 4 (3 slots of each) all look like the tower\'s upper landing pad (the review shows no hub or ring car under this code yet), and a tower has several',
     0x2E: 'Black Hole: one of a linked pair (InitBlackHolePair); each has a code 0x2F tag (Bottle Cap #28; space2/space3)',
     0x2F: 'the tag actor of a Black Hole (0x2E)',
     0x04: 'Lily Pad: dips and swings under the frog and flings it',
