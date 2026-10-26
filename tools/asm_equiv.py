@@ -68,11 +68,9 @@ Assumptions (the proof is relative to these):
     pool constants by their bytes, jump tables entry by entry, and
     file-local objects by their place in the unit's data.
 
-An FPR is a pair. Paired-single instructions that use one half of an
-operand read only that half: ps_muls0/ps_madds0 C's ps0 and ps_muls1/
-ps_madds1 C's ps1 (C scales both halves of A), ps_mergeXY A's psX and
-B's psY, ps_sum0/1 A's ps0, B's ps1 and C's ps1/ps0, ps_cmpu0/ps_cmpo0
-the ps0s and ps_cmpu1/ps_cmpo1 the ps1s. ps_abs, ps_nabs, ps_neg and
+An FPR is a pair. A paired-single instruction reads both halves of every
+FPR operand, even one it uses a single half of (ps_muls0, ps_merge01,
+ps_sum0, ps_cmpu0...). The one exception: ps_abs, ps_nabs, ps_neg and
 ps_mr (no Rc) compute each half of D from the same half of B and never
 touch FPSCR, so when nothing reads D's ps1, B's ps1 is not compared.
 Double-precision loads and arithmetic write ps0 only;
@@ -183,14 +181,9 @@ class Insn:
 
 
 def expand_ps(names, both):
-    """`fN#0` / `fN#1` name one half of a paired-single register: an
-    operand the instruction reads only that half of, whatever `both` says."""
+    """With `both`, an FPR operand names both of its paired-single halves."""
     out = []
     for n in names:
-        m = re.match(r"^(f\d+)#([01])$", n)
-        if m:
-            out.append(m.group(1) if m.group(2) == "0" else m.group(1) + ".1")
-            continue
         out.append(n)
         if both and re.match(r"^f\d+$", n):
             out.append(n + ".1")
@@ -553,29 +546,21 @@ def decode4(i, w, D, A, B, C, rc, fpr, base_a):
     xo5 = fld(w, 1, 5)
     xo = fld(w, 1, 10)
     xo6 = fld(w, 1, 6)
-    if xo5 in (14, 15):  # ps_madds0/1: C's ps0 (madds0) or ps1 (madds1) scales both halves
-        i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(f"{fpr(C)}#{xo5 - 14}", 6).op(fpr(B), 11)
-    elif xo5 in (12, 13):  # ps_muls0/1: likewise
-        i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(f"{fpr(C)}#{xo5 - 12}", 6)
-    elif xo5 in (10, 11):  # ps_sum0: A.ps0 + B.ps1, C.ps1; ps_sum1: C.ps0, A.ps0 + B.ps1
-        i.op(fpr(D), 21, w=True, r=False).op(f"{fpr(A)}#0", 16).op(f"{fpr(C)}#{11 - xo5}", 6).op(f"{fpr(B)}#1", 11)
-    elif xo5 in (23, 28, 29, 30, 31):
+    if xo5 in (10, 11, 14, 15, 23, 28, 29, 30, 31):  # ps_sum0/1, ps_madds0/1, ps_sel, ps_msub, ps_madd, ps_nmsub, ps_nmadd
         i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(fpr(C), 6).op(fpr(B), 11)
-    elif xo5 == 25:
+    elif xo5 in (12, 13, 25):  # ps_muls0/1, ps_mul
         i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(fpr(C), 6)
     elif xo5 in (18, 20, 21):
         i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(fpr(B), 11)
     elif xo5 in (24, 26):
         i.op(fpr(D), 21, w=True, r=False).op(fpr(B), 11)
-    elif xo in (0, 32, 64, 96):  # ps_cmpu0, ps_cmpo0 compare the ps0s; ps_cmpu1, ps_cmpo1 the ps1s
-        half = 0 if xo in (0, 32) else 1
-        i.op(f"cr{fld(w, 23, 3)}", 23, w=True, r=False, bits=3).op(f"{fpr(A)}#{half}", 16).op(f"{fpr(B)}#{half}", 11)
+    elif xo in (0, 32, 64, 96):  # ps_cmpu0, ps_cmpo0, ps_cmpu1, ps_cmpo1
+        i.op(f"cr{fld(w, 23, 3)}", 23, w=True, r=False, bits=3).op(fpr(A), 16).op(fpr(B), 11)
     elif xo in (40, 72, 136, 264):  # ps_neg, ps_mr, ps_nabs, ps_abs: each half from its own half
         i.op(fpr(D), 21, w=True, r=False).op(fpr(B), 11)
         i.lanewise = not rc
-    elif xo in (528, 560, 592, 624):  # ps_mergeXY: D = (A.psX, B.psY)
-        x, y = {528: (0, 0), 560: (0, 1), 592: (1, 0), 624: (1, 1)}[xo]
-        i.op(fpr(D), 21, w=True, r=False).op(f"{fpr(A)}#{x}", 16).op(f"{fpr(B)}#{y}", 11)
+    elif xo in (528, 560, 592, 624):  # ps_merge00/01/10/11
+        i.op(fpr(D), 21, w=True, r=False).op(fpr(A), 16).op(fpr(B), 11)
     elif xo == 1014:  # dcbz_l
         base_a()
         i.op(f"r{B}", 11)
