@@ -272,8 +272,11 @@ static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
             TransformPoint(pt, pt, mtx);
             dx = pt[0];
             dx -= frog->pos.x;
-            dz = pt[2] - frog->pos.z;
-            if (((dz * dz) + (dx * dx)) < 2.25f) {
+            dz = pt[2];
+            dz -= frog->pos.z;
+            dx *= dx;
+            dx += dz * dz;
+            if (dx < 2.25f) {
                 mark->target = frog;
                 return 1;
             }
@@ -317,10 +320,25 @@ static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
     }
 }
 
+/* The frog's render slot state and its motion sweep. Getters rather than
+ * field reads in TickFrogLauncher: the launch sequence's `sweep` takes
+ * retail's register only as a getter's local. */
+static inline RenderSlotExtraData *FrogState(Actor *frog) {
+    RenderSlotExtraData *anim = frog->extraData;
+
+    return anim;
+}
+
+static inline MotionSweep *FrogSweep(RenderSlotExtraData *anim) {
+    MotionSweep *sweep = anim->sweep;
+
+    return sweep;
+}
+
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 99.83% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
+ * @note Match: 99.93% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog
@@ -334,9 +352,11 @@ static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
  * the motion trail buffer and wait for the player to leave. Phase changes
  * run the curve actor's event script, if it has one (RunCurveEvent).
  *
- * NonMatching: callee-saved register allocation in the trail-rebuild loop
- * and the launch sequence (retail uses r30 for `mark` and r31 for the
- * player, ours swaps them).
+ * NonMatching: saved-register numbering only: the trail carrier's motion
+ * state in phases 2 and 3 (r25 for retail's r29) and the frog's render slot
+ * state in phase 6 (r27 for r31). The distance test spells `dz` like `dx`
+ * and squares `dx` in place, which gives those three instructions retail's
+ * registers; `ease` in phase 3 is assigned in two steps for the same reason.
  */
 void TickFrogLauncher(Scene *scene, Actor *actor) {
     Actor *player;
@@ -427,7 +447,10 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             StartActorEvent(mark->curve, 3);
             mark->phase = 4U;
         } else {
-            f32 ease = 1.0f - (t - g_aimCurveTimings[2]) / (g_aimCurveTimings[3] - g_aimCurveTimings[2]);
+            f32 ease;
+
+            ease = (t - g_aimCurveTimings[2]) / (g_aimCurveTimings[3] - g_aimCurveTimings[2]);
+            ease = 1.0f - ease;
 
             ease = EvaluateEasingCurve(1, ease, 1.0f);
             ScaleAddVec(&mark->target->pos, &mark->toLanding, ease, &mark->landing->pos);
@@ -467,8 +490,8 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     case 6: {
         if ((mark->flags & 1) && (mark->timer > 4.4f)) {
             Actor *frog = mark->target;
-            RenderSlotExtraData *anim = frog->extraData;
-            MotionSweep *sweep = anim->sweep;
+            RenderSlotExtraData *anim = FrogState(frog);
+            MotionSweep *sweep = FrogSweep(anim);
             Vec dir;
             Mtx44 basis;
 
