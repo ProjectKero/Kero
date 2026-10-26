@@ -1,5 +1,5 @@
 diff --git a/src/game/AttractMode.c b/src/game/AttractMode.c
-index fdbaa33e3..cbb0760dd 100644
+index 0313bf4e4..067a8f019 100644
 --- a/src/game/AttractMode.c
 +++ b/src/game/AttractMode.c
 @@ -97,6 +97,24 @@
@@ -24,10 +24,10 @@ index fdbaa33e3..cbb0760dd 100644
 +extern void OSReport(const char *msg, ...);
 +extern u32 VIGetRetraceCount(void);
 +
- /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
  u16 g_attractCourseOrder[6];
  f32 g_attractModeTime;
-@@ -271,6 +289,20 @@ void SeedNewGameRandomOrder(void) {
+ 
+@@ -257,6 +275,20 @@ void SeedNewGameRandomOrder(void) {
              g_attractCourseOrder[i] = (worldOffset + slot);
          }
      }
@@ -48,7 +48,7 @@ index fdbaa33e3..cbb0760dd 100644
  }
  
  /* No player has a rank yet. */
-@@ -310,7 +342,7 @@ s32 StartNewGameSetup(void) {
+@@ -296,7 +328,7 @@ s32 StartNewGameSetup(void) {
          entry = GetAttractCourseEntry(step);
          if (entry != NULL) {
              frog = levelData->playerStates[0].frog;
@@ -57,7 +57,7 @@ index fdbaa33e3..cbb0760dd 100644
                  f32 teeZ;
  
                  frog->pos.x = entry->teeX;
-@@ -329,6 +361,8 @@ s32 StartNewGameSetup(void) {
+@@ -315,6 +347,8 @@ s32 StartNewGameSetup(void) {
          u32 randomValue;
  
          entry = &g_levelTable[g_attractCourseOrder[step]];
@@ -66,7 +66,7 @@ index fdbaa33e3..cbb0760dd 100644
  
          g_levelTransitionParams.flags = 1;
          g_levelTransitionParams.mode1 = entry->mode1;
-@@ -347,8 +381,8 @@ s32 StartNewGameSetup(void) {
+@@ -333,8 +367,8 @@ s32 StartNewGameSetup(void) {
          g_levelTransitionParams.players[0].score = 0;
          ClearRanks();
          g_levelTransitionParams.exitReason = 6;
@@ -77,7 +77,7 @@ index fdbaa33e3..cbb0760dd 100644
          g_pendingPlayMode = 1;
          g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
          g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
-@@ -481,7 +515,7 @@ void InitLevelStateAttractMode(void) {
+@@ -446,7 +480,7 @@ void InitLevelStateAttractMode(void) {
      if (entry != NULL) {
          Actor *frog = level->playerStates[0].frog;
  

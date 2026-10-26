@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import id_frame_report as idr  # noqa: E402
 
 SLOT_RE = re.compile(r'SLOT (\d+) type=(\d+) sub=(\d+) shape=(\d+) event=(-?\d+) draw=(\d+) '
-                     r'flags=([0-9a-f]+) pos=(\S+) (\S+) (\S+) frame=(\d+)')
+                     r'flags=([0-9a-f]+) pos=(\S+) (\S+) (\S+) (?:parent=(\d+) )?frame=(\d+)')
 ANIM_RE = re.compile(r'ANIMATION (\d+) kind=(\d+) flags=(\w+) target=(\d+) parent=(\d+) offset=(-?\d+) frame=(\d+)')
 COURSE_RE = re.compile(r'ATTRACTCOURSE step=(\d+) table=(\d+) course=(\d+) frame=(\d+)')
 FRAME_RE = re.compile(r'framedump_(\d+)\.png')
@@ -98,10 +98,10 @@ def parse_log(path):
             continue
         m = SLOT_RE.search(line)
         if m:
-            slot, typ, sub, shape, event, draw, flags, x, y, z, frame = m.groups()
+            slot, typ, sub, shape, event, draw, flags, x, y, z, parent, frame = m.groups()
             snaps.setdefault(int(frame), {})[int(slot)] = dict(
                 type=int(typ), sub=int(sub), shape=int(shape), event=int(event), draw=int(draw),
-                flags=int(flags, 16), pos=(x, y, z))
+                flags=int(flags, 16), pos=(x, y, z), parent=int(parent or 0))
             continue
         m = COURSE_RE.search(line)
         if m:
@@ -113,6 +113,14 @@ def parse_log(path):
             attrs = snaps[near].get(target) if near is not None and abs(near - frame) <= 3 else None
             if attrs is not None:
                 attrs.setdefault('drivers', []).append(kinds.get(kind, str(kind)))
+    # a node drives everything under its target: pass the drivers down the parent chain
+    for snap in snaps.values():
+        for attrs in snap.values():
+            up, hops = attrs.get('parent', 0), 0
+            while up and up in snap and hops < 8:
+                for d in snap[up].get('drivers', []):
+                    attrs.setdefault('inherited', []).append('%s via slot %d' % (d, up))
+                up, hops = snap[up].get('parent', 0), hops + 1
     return snaps, courses
 
 
@@ -300,7 +308,7 @@ def main():
                      '<b>%s</b>, shape %d<br>%s<br><span class="n">slot %d, %d px, event %d, '
                      '%d slot(s) of this kind; frame %d</span></td></tr>' % (
                          r['stem'], r['stem'], who, r['shape'],
-                         html.escape(r['note']) + ('<br>driven by animation nodes: ' + ', '.join(sorted(set(r['rec']['attrs']['drivers']))) if r['rec']['attrs'].get('drivers') else ''),
+                         html.escape(r['note']) + ('<br>driven by animation nodes: ' + ', '.join(sorted(set(r['rec']['attrs'].get('drivers', []) + r['rec']['attrs'].get('inherited', [])))) if r['rec']['attrs'].get('drivers') or r['rec']['attrs'].get('inherited') else ''),
                          r['rec']['slot'], r['rec']['count'], r['rec']['attrs']['event'],
                          r['rec']['n_slots'], r['rec']['frame']))
         fh.write('</table>')
