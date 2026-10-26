@@ -127,7 +127,7 @@ static inline void DrawStrokePlayPopupItems(s32 *i, f32 openness, f32 *slide, f3
 /**
  * @note Address: 0x80099170
  * @note Size: 0x5D4
- * @note Match: 99.95% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
+ * @note Match: 99.97% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * The draw function of Stroke Play popup kind 0 (g_strokePlayPopupDrawFns):
  * like DrawPadTriggerPopup it lays the visible items out as rows `lineHeight`

@@ -1040,7 +1040,7 @@ static inline void SetUpBallisticShot(LevelData *level, Actor *anim, PlayerState
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.36% (fuzzy) 58 (objcmp) 58 (rawdiff) equivalent
+ * @note Match: 99.39% (fuzzy) 58 (objcmp) 58 (rawdiff) equivalent
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
