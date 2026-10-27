@@ -413,7 +413,7 @@ static inline void BindBlendedShapeQuads(ShapeRecord *shape) {
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
- * @note Match: 99.83% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the Gashapon prize popup scaled by the state float at +0x24 and
  * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
@@ -427,8 +427,10 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     f32 scale;
     f32 posY;
     f32 posX;
+    Actor *renderSlot;
 
-    shape = GetActorShape(g_actorTable[5]);
+    renderSlot = g_actorTable[5];
+    shape = GetActorShape(renderSlot);
     BindBlendedShapeQuads(shape);
     scale = state->popupScale;
     posY = state->popupY;
@@ -436,7 +438,8 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     DrawQuadAtCorners(&g_gashaponPanelRects[5], 1, (-128.0f * scale + posX), (-124.0f * scale + posY),
                       (128.0f * scale + posX), (124.0f * scale + posY));
 
-    shape = GetActorShape(g_actorTable[4]);
+    renderSlot = g_actorTable[4];
+    shape = GetActorShape(renderSlot);
     BindBlendedShapeQuads(shape);
     posY = state->popupY;
     posX = state->popupX;
@@ -444,7 +447,8 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     DrawQuadAtCorners(&g_gashaponRects[0x11], 1, (-124.0f * scale + (s32) posX), (-120.0f * scale + (s32) posY),
                       (124.0f * scale + posX), (120.0f * scale + posY));
 
-    shape = GetActorShape(g_actorTable[7]);
+    renderSlot = g_actorTable[7];
+    shape = GetActorShape(renderSlot);
     BindBlendedShapeQuads(shape);
     posY = state->popupY;
     posX = state->popupX;

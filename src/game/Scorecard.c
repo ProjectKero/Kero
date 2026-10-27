@@ -683,7 +683,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
 /**
  * @note Address: 0x80075208
  * @note Size: 0x630
- * @note Match: 99.90% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the head to head scorecard (the view modes other than 0): the
  * panel, the pointer for the card being shown (a different one in mode 2),
@@ -695,8 +695,10 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     f32 offset;
     s32 i;
     u8 holes;
+    Actor *renderSlot;
 
-    shape = GetActorShape(g_actorTable[5]);
+    renderSlot = g_actorTable[5];
+    shape = GetActorShape(renderSlot);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -705,7 +707,8 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
                       (416.0f + ctx->sprites[7].x.current),
                       ((ctx->sprites[7].y.current + (128.0f * ctx->sprites[7].size.current)) - 16.0f));
 
-    shape = GetActorShape(g_actorTable[6]);
+    renderSlot = g_actorTable[6];
+    shape = GetActorShape(renderSlot);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
@@ -747,7 +750,8 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
         offset += 70.0f;
     }
 
-    shape = GetActorShape(g_actorTable[4]);
+    renderSlot = g_actorTable[4];
+    shape = GetActorShape(renderSlot);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
