@@ -742,7 +742,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 99.81% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each
@@ -762,17 +762,11 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
     Vec point;
     f32 cosine;
     f32 sine;
-    f32 bendSteep;
-    f32 slow;
-    f32 bend;
     f32 dt;
     BurstPiece *piece = burst->pieces;
     s32 i;
 
     dt = scene->frameDt;
-    bend = -5.0f * dt;
-    bendSteep = -1.5f * dt;
-    slow = 0.7f * dt;
     {
         Actor *parent = actor->parent;
 
@@ -789,7 +783,7 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
             f32 c = piece->pitchCos;
             f32 s = piece->pitchSin;
 
-            SinCosPoly(&sine, &cosine, bend);
+            SinCosPoly(&sine, &cosine, -5.0f * dt);
             piece->pitchCos = c * cosine - s * sine;
             piece->pitchSin = s * cosine + c * sine;
         } else {
@@ -803,13 +797,13 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
                 f32 pc = piece->pitchCos;
                 f32 ps = piece->pitchSin;
 
-                SinCosPoly(&sine, &cosine, bendSteep);
+                SinCosPoly(&sine, &cosine, -1.5f * dt);
                 piece->pitchCos = pc * cosine - ps * sine;
                 piece->pitchSin = ps * cosine + pc * sine;
             }
         }
         if (piece->speed > 0.03f) {
-            piece->speed -= slow;
+            piece->speed -= 0.7f * dt;
             if (piece->speed < 0.03f) {
                 piece->speed = 0.03f;
             }
