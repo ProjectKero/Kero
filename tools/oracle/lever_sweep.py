@@ -143,6 +143,26 @@ def simple_stmt(l):
             and '{' not in s and '}' not in s and not is_decl(l) and s.count(';') == 1)
 
 
+UNVOLATILE_RES = (
+    # (*(T *volatile *) &x)  ->  x
+    re.compile(r'\(\*\(\s*[\w\s]+?\s*\*\s*volatile\s*\*\s*\)\s*&\s*([A-Za-z_]\w*)\s*\)'),
+    # *(volatile T *) &x  ->  x
+    re.compile(r'\*\(\s*volatile\s+[\w\s]+?\s*\*\s*\)\s*&\s*([A-Za-z_][\w.]*)'),
+    # volatile T x;  ->  T x;
+    re.compile(r'(?m)^(\s+)volatile\s+(?=[\w])'),
+)
+
+
+def unvolatile_levers(fn):
+    """Drop one `volatile` (a cast that forces a reload, or a local's qualifier): the compiler may reuse the
+    earlier load, so these only pay off together with another lever. Never adds one."""
+    n = 0
+    for rx in UNVOLATILE_RES:
+        for m in rx.finditer(fn):
+            yield f'unvolatile:{n}', fn[:m.start()] + m.group(1) + fn[m.end():]
+            n += 1
+
+
 def levers(fn):
     """Yield (name, new_fn) single-lever variants of the function text."""
     lines = fn.split('\n')
@@ -206,6 +226,7 @@ def levers(fn):
             new = list(lines)
             new[i:i + 1] = [f'{ind}{b2} = {v};', f'{ind}{a} = {v};']
             yield f'chain-split:{i}', '\n'.join(new)
+    yield from unvolatile_levers(fn)
     yield from select_levers(fn, lines)
     yield from value_levers(fn, lines)
     if not SIMPLE_ONLY:
