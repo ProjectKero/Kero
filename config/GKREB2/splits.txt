@@ -337,7 +337,7 @@ game/DrawShapeAfterLinkedBillboard.c:
 
 game/BubbleGhost.c:
 	.text       start:0x8005FCD8 end:0x80060DE8
-	.data       start:0x8016B398 end:0x8016B3E0
+	.data       start:0x8016B398 end:0x8016B3D0
 	.sdata2     start:0x8029DBF0 end:0x8029DC38
 
 game/TimedEventLog.c:
@@ -346,7 +346,7 @@ game/TimedEventLog.c:
 
 game/BillboardNumberActor.c:
 	.text       start:0x80060F38 end:0x800628AC
-	.data       start:0x8016B3E0 end:0x8016B678
+	.data       start:0x8016B3E0 end:0x8016B678 align:32
 	.bss        start:0x80263D50 end:0x80263D90
 	.sbss       start:0x8029C0C8 end:0x8029C0D0
 	.sdata2     start:0x8029DC38 end:0x8029DC68

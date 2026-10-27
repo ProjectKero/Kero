@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "game/Actor.h"
+#include "game/DistSqXZ.h"
 #include "game/BubbleGhostExtraData.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/AnimationNodeState.h"
@@ -403,12 +404,8 @@ static inline BOOL IsAnyFrogNearGhost(Actor *actor, BOOL near) {
     for (i = 0; i < count; i++) {
         if (g_levelData->playerStates[i].finished == 0) {
             Actor *frog = g_levelData->playerStates[i].frog;
-            f32 dx = frog->pos.x - actor->pos.x;
-            f32 dz = frog->pos.z - actor->pos.z;
 
-            dx *= dx;
-            dx += dz * dz;
-            if (dx < 4.0f) {
+            if (DistSqXZ(&frog->pos, &actor->pos) < 4.0f) {
                 near = TRUE;
                 break;
             }
@@ -420,7 +417,7 @@ static inline BOOL IsAnyFrogNearGhost(Actor *actor, BOOL near) {
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 99.97% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), with its bonus bubble (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
