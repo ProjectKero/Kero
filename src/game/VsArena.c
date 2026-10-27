@@ -788,7 +788,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 /**
  * @note Address: 0x800C3A08
  * @note Size: 0x474
- * @note Match: 99.74% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * @note Match: 99.86% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Draws the SELECT A CHARACTER AND FROG tab of the VS arena setup (tab 3),
  * faded by that tab's glow. The x of each slot comes from g_vsPickSlotX's
@@ -806,8 +806,10 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     s32 color = (u8) (s32) (255.0f * state->tabGlow[3].level) | 0xFFFF0000 | 0xFF00;
     s32 i;
     s32 count = joined + 1;
+    Actor *iconActor;
 
-    BindRenderSlotIcon(g_actorTable[4]);
+    iconActor = g_actorTable[4];
+    BindRenderSlotIcon(iconActor);
     SetColoredTexturedQuadState(1);
     DrawColoredQuad(&g_vsEntryRects[0x23], 1, color);
     for (i = 0; i < count; i++) {
@@ -844,7 +846,8 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
         DrawColoredQuadOffset(&g_vsCharacterPortraitRects[state->characterCursor[i]], 1, color, slotX[i] - 0x50, 0xA2);
     }
 
-    BindRenderSlotIcon(g_actorTable[11]);
+    iconActor = g_actorTable[11];
+    BindRenderSlotIcon(iconActor);
     SetColoredTexturedQuadState(1);
     for (i = 0; i <= state->frogPickTurn; i++) {
         DrawColoredQuadOffset(&g_vsFrogPortraitRects[state->frogCursor[i]], 1, color, slotX[i] - 0x20, 0x14A);

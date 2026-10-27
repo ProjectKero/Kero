@@ -339,7 +339,7 @@ static inline void DrawUnlockedBottleCapIcons(BottleCapGallery *ctx) {
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
- * @note Match: 99.65% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ * @note Match: 99.93% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
  *
  * Draws the Bottle Cap gallery's background and chrome, once per frame from
  * UpdateBottleCapGallery:
@@ -352,6 +352,7 @@ static inline void DrawUnlockedBottleCapIcons(BottleCapGallery *ctx) {
  *     decorations and the header prompt.
  */
 void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
+    Actor *iconActor;
     f32 easedAngle;
     u32 highlightColor;
     u8 highlightByte;
@@ -360,15 +361,18 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
 
     easedAngle = 0.35f * SinPoly(ctx->spin) + 0.65f;
 
-    BindRenderSlotIcon(g_actorTable[4]);
+    iconActor = g_actorTable[4];
+    BindRenderSlotIcon(iconActor);
     SetTexturedQuadState(1);
     DrawQuad(&g_bottleCapGalleryBackdropRects[0], 1);
 
-    BindRenderSlotIcon(g_actorTable[5]);
+    iconActor = g_actorTable[5];
+    BindRenderSlotIcon(iconActor);
     SetTexturedQuadState(1);
     DrawQuad(&g_bottleCapGalleryShelfRects[0], 1);
 
-    BindRenderSlotIcon(g_actorTable[7]);
+    iconActor = g_actorTable[7];
+    BindRenderSlotIcon(iconActor);
     SetColoredTexturedQuadState(1);
 
     highlightByte = (u8) (s32) (255.0f * easedAngle);

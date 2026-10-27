@@ -408,7 +408,7 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 99.79% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
+ * @note Match: 99.85% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
  *
  * Draws the shop's panels: a 10 x 6 grid of background tiles scrolled by
  * ctx->scroll (render slot 4's sheet), the first panel's bars and frames
@@ -433,8 +433,8 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   s32 rectIndex;
   s32 zero;
   Actor *iconActor;
-  /* Artificial: unused store, kept for register allocation. */
-  BindRenderSlotIcon(iconActor = g_actorTable[4]);
+  iconActor = g_actorTable[4];
+  BindRenderSlotIcon(iconActor);
   rectIndex = 0;
   SetTexturedQuadState(1);
   for (row = 0; row < 10; row++)
@@ -450,7 +450,8 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
 
   }
 
-  BindRenderSlotIcon(g_actorTable[5]);
+  iconActor = g_actorTable[5];
+  BindRenderSlotIcon(iconActor);
   SetTexturedQuadState(1);
   DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x2B);
   DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x2B, 0xD2, 0x63);
@@ -479,7 +480,8 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   DrawColoredQuadOffset(&g_shopGlowPanelRects[15], one, ShopGlowColor(ctx->glowAlpha[one]), 0x2F, 0x96);
   DrawColoredQuadOffset(&g_shopGlowPanelRects[16], one, ShopGlowColor(ctx->glowAlpha[2]), 0x2F, 0x96);
   DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, ShopGlowColor(ctx->glowAlpha[3]), 0x2F, 0x96);
-  BindRenderSlotIcon(g_actorTable[4]);
+  iconActor = g_actorTable[4];
+  BindRenderSlotIcon(iconActor);
   SetTexturedQuadState(one);
   DrawQuadOffsetXY(&g_shopRects[1], one, 0x14, 0x2D);
   DrawQuadOffsetXY(&g_shopRects[3], one, 0x14, 0x5D);
