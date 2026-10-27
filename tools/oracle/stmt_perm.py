@@ -11,9 +11,11 @@ statements at one indent (single-line, ending in `;`, no braces, no
 control keyword), keeps any two that share a written identifier or both
 call something in their order, and scores N random topological orders of
 one or more runs at a time (a long run often only inside a random window
-of 3-12 statements). Statements with a call never move past each
-other; check every winner's semantics (aliasing stores in particular)
-before landing it. Found AxisAngleToMtx44 8 -> 0 (1500 orders, 27 exact).
+of 3-12 statements). A call never moves past another call, a
+statement sharing an identifier with it, or one using `->` or a `g_`
+global; check every winner's semantics (aliasing stores in particular)
+before landing it. Found AxisAngleToMtx44 8 -> 0 (1500 orders, 27 exact)
+and DrawNumberPopup 27 -> 0.
 """
 import argparse
 import json
@@ -54,6 +56,16 @@ def has_call(line):
     return bool(re.search(r'[A-Za-z_]\w*\s*\(', line.replace('sizeof(', '')))
 
 
+def touches_call(call, other):
+    """A call keeps its place against another call, a statement sharing an
+    identifier with it, and one that reads or writes through `->` or a global
+    (the call may change that memory)."""
+    if not has_call(call):
+        return False
+    return (has_call(other) or bool(set(IDENT.findall(call)) & set(IDENT.findall(other)) - KEYWORDS)
+            or '->' in other or bool(re.search(r'\bg_', other)))
+
+
 def written(line):
     s = line.strip()
     decl = re.match(r'(?:(?:const|volatile|register|unsigned|signed|struct)\s+)*[A-Za-z_]\w*\s+\**\s*([A-Za-z_]\w*)\s*[=;\[]', s)
@@ -85,7 +97,7 @@ def runs_of(lines, start, end):
             for b in range(a + 1, len(run)):
                 la, lb = lines[run[a]], lines[run[b]]
                 ua, ub = set(IDENT.findall(la)), set(IDENT.findall(lb))
-                if (written(la) & ub) or (written(lb) & ua) or (has_call(la) and has_call(lb)):
+                if (written(la) & ub) or (written(lb) & ua) or touches_call(la, lb) or touches_call(lb, la):
                     deps.append((a, b))
         if len(deps) < len(run) * (len(run) - 1) // 2:
             out.append((run, deps))
