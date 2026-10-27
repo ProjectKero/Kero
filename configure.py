@@ -848,7 +848,7 @@ config.libs = [
             Object(Matching, "game/ActorPool.c"),
             Object(Matching, "game/DvdReadMode.c"),
             Object(Matching, "game/Quat.c"),
-            Object(NonMatching, "game/CameraMatrices.c"),
+            Object(Matching, "game/CameraMatrices.c"),
             Object(NonMatching, "game/QuatMath.c"),
             Object(Matching, "game/QuatToMtx44.c"),
             Object(NonMatching, "game/CatmullRomSpline.c"),
