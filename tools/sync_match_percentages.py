@@ -247,10 +247,14 @@ def find_missing_match(path, measured_cache, fuzzy_map):
     text = open(path, encoding='utf-8', errors='replace').read()
     lines = text.split('\n')
     additions = []
+    # A function with a Match note anywhere in the file is already covered:
+    # an `#ifdef __MWERKS__` asm definition's note covers the C fallback in
+    # its `#else` branch (FN_DEF_RE can't see `asm void f(...)` itself).
+    claimed = {m.group(2) for m in CLAIM_RE.finditer(text)}
 
     for m in FN_DEF_RE.finditer(text):
         fn = m.group(1)
-        if fn in NON_FN:
+        if fn in NON_FN or fn in claimed:
             continue
         line_no = text[:m.start()].count('\n')  # 0-based
 
