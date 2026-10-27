@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #include "game/SnapToAttachPoints.h"
+#include "game/ActorCode.h"
 #include "game/ActorMovement.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
@@ -239,7 +240,7 @@ static inline Actor *SweepProbeAt(Actor *actor, RenderSlotExtraData *obj, Vec *p
         case 12: {
             s32 r = DispatchActorHit(hit, actor, pos);
 
-            if ((hit->subtype == 2 || hit->subtype == 0x13) && r == 2) {
+            if ((hit->subtype == ACTOR_CODE_TRAMPOLINE || hit->subtype == ACTOR_CODE_SPIDER_WEB) && r == 2) {
                 return NULL;
             }
             break;
@@ -487,7 +488,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
     case 0x1E: {
         Actor *node = sub->supportNode;
         if (node != NULL && node->type == ACTOR_TYPE_ANIM_BLEND &&
-            node->subtype == 3) {
+            node->subtype == ACTOR_CODE_FLY) {
             ReleaseFly(node);
         }
         break;
@@ -1479,7 +1480,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
             if (hitNode != NULL) {
                 if (!IsStoppedPose(obj) && hitNode == obj->supportNode
                     && hitNode->type == ACTOR_TYPE_ANIM_BLEND
-                    && hitNode->subtype == 3) {
+                    && hitNode->subtype == ACTOR_CODE_FLY) {
 finish_hit_reaction:
                     PlaySfxAtPositionB(SFX_EAT_FLY, &hitNode->pos, 100.0f);
                     EatFly(hitNode);
@@ -1546,7 +1547,7 @@ finish_hit_reaction:
     if (obj->pose != 0x1F && !(obj->flags & 0x10)
         && cachedHit != NULL
         && (s32) cachedHit->type == ACTOR_TYPE_ANIM_BLEND
-        && cachedHit->subtype == 3) {
+        && cachedHit->subtype == ACTOR_CODE_FLY) {
         ReleaseFly(cachedHit);
     }
 }

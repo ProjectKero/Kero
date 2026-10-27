@@ -62,7 +62,7 @@ typedef enum ActorCode {
     ACTOR_CODE_WATER_SPLASH = 0x40,
     ACTOR_CODE_SQUARE_TARGET = 0x41,
     ACTOR_CODE_EVENT_BONUS_BUBBLE = 0x42,
-    ACTOR_CODE_FF = 0xFF,
+    ACTOR_CODE_NONE = 0xFF,
 } ActorCode;
 
 #endif

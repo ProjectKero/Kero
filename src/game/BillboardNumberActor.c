@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "game/BillboardNumber.h"
+#include "game/ActorCode.h"
 #include "game/BillboardNumberActor.h"
 #include "game/RenderPipeline.h"
 #include "game/GameState.h"
@@ -282,7 +283,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             extra->bits &= ~1;
             extra->flickerTime = 0.0f;
         }
-        if (actor->subtype == 0x42 && player != NULL && ((RenderSlotExtraData *) player->extraData)->pose == 0x13) {
+        if (actor->subtype == ACTOR_CODE_EVENT_BONUS_BUBBLE && player != NULL && ((RenderSlotExtraData *) player->extraData)->pose == 0x13) {
             LevelData *level = g_levelData;
             s32 event;
 

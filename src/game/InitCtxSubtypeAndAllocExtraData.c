@@ -67,7 +67,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     ctx->subtype = code;
 
     switch (code) {
-    case ACTOR_CODE_FF:
+    case ACTOR_CODE_NONE:
         size = 0x0;
         break;
     case ACTOR_CODE_UNUSED_01:

@@ -1,4 +1,5 @@
 #include "game/ActorTrails.h"
+#include "game/ActorCode.h"
 
 #include <dolphin/types.h>
 #include <float.h>
@@ -325,7 +326,7 @@ void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
         }
 
     dispatchCallback:
-        if (node->subtype == 0xff) {
+        if (node->subtype == ACTOR_CODE_NONE) {
             goto afterCallback;
         }
 
