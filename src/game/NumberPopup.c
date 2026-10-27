@@ -310,7 +310,7 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80052168
  * @note Size: 0x630
- * @note Match: 99.62% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The depth-sorted draw QueueCallbackNodeDraw queues for a number popup:
  * a quad per glyph, facing the camera at the parent node's position (scaled
@@ -386,6 +386,10 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         TexturedRect *glyph = &g_numberPopupGlyphs[entry->glyph];
 
         ScaleVec4(scaled.v, entry->color, 255.0f);
+        color[0] = scaled.v[0];
+        color[1] = scaled.v[1];
+        color[2] = scaled.v[2];
+        color[3] = scaled.v[3];
         quadIn[0] = entry->x0;
         quadIn[1] = entry->y1;
         quadIn[2] = 0.0f;
@@ -402,10 +406,6 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         AddVec((Vec *) &quadIn[3], (Vec *) &quadIn[3], &node->pos);
         AddVec((Vec *) &quadIn[6], (Vec *) &quadIn[6], &node->pos);
         AddVec((Vec *) &quadIn[9], (Vec *) &quadIn[9], &node->pos);
-        color[0] = scaled.v[0];
-        color[1] = scaled.v[1];
-        color[2] = scaled.v[2];
-        color[3] = scaled.v[3];
         TransformPoints(mtx.m, quadOut, quadIn, 4);
         GXPosition3f32(quadOut[0], quadOut[1], quadOut[2]);
         GXColor4u8(color[0], color[1], color[2], color[3]);

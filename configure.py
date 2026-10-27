@@ -749,7 +749,7 @@ config.libs = [
             Object(Matching, "game/SpinSwitch.c"),
             Object(Matching, "game/SparkParticles.c"),
             Object(Matching, "game/FrogTeleporter.c"),
-            Object(NonMatching, "game/NumberPopup.c"),
+            Object(Matching, "game/NumberPopup.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
             Object(Matching, "game/LilyPad.c"),
             Object(Matching, "game/SpinAnimation.c"),
