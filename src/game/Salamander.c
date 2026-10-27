@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "game/Actor.h"
+#include "game/DistSqXZ.h"
 #include "game/WaterSplashExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/ModelNodeDraw.h"
@@ -353,16 +354,9 @@ static inline void TurnToRider(Scene *scene, SalamanderExtraData *state, Vec *di
  * caller's scratch Vecs. */
 static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *dir, Vec *heading) {
     Actor *body = state->owner;
-    RenderSlotExtraData *bodyExtra;
-    f32 dx;
-    f32 dz;
+    RenderSlotExtraData *bodyExtra = body->extraData;
 
-    dx = state->target.x - body->pos.x;
-    dz = state->target.z - body->pos.z;
-    bodyExtra = body->extraData;
-    dx *= dx;
-    dx += dz * dz;
-    if (dx <= 2.4837759f) {
+    if (DistSqXZ(&state->target, &body->pos) <= 2.4837759f) {
         bodyExtra->pendingAnim = 4;
     }
     ComputeNormalizedDelta(dir, &body->pos, &state->target);
@@ -380,7 +374,7 @@ static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *d
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 99.43% (fuzzy) 62 (objcmp) 62 (rawdiff) equivalent
+ * @note Match: 99.46% (fuzzy) 58 (objcmp) 58 (rawdiff) equivalent
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front

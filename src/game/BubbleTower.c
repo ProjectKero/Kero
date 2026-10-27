@@ -4,6 +4,7 @@
 
 #include "game/ActorCode.h"
 #include "game/Actor.h"
+#include "game/DistSqXZ.h"
 #include "game/BubbleTowerExtraData.h"
 #include "game/BombExtraData.h"
 #include "game/AnimationNodeState.h"
@@ -57,17 +58,6 @@ static inline s32 IsInAirbornePose(Actor *actor) {
         result = 0;
     }
     return result;
-}
-
-/* How far apart a and b are on the ground, squared. */
-static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
-    f32 dx = a->x;
-    f32 dz = a->z - b->z;
-
-    dx -= b->x;
-    dx *= dx;
-    dx += dz * dz;
-    return dx;
 }
 
 /**
@@ -645,12 +635,12 @@ static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *poi
     if (mover->pos.y <= point[1]) {
         return 0;
     }
-    if (GroundDistanceSquared((Vec *) point, &mover->pos) < 14.244585f) {
-        if (GroundDistanceSquared(&ring->hub->pos, &mover->pos) < 3.61f) {
+    if (DistSqXZ((Vec *) point, &mover->pos) < 14.244585f) {
+        if (DistSqXZ(&ring->hub->pos, &mover->pos) < 3.61f) {
             return 1;
         }
         for (i = 0; i < 6; i++) {
-            if (GroundDistanceSquared(&ring->ring[i]->pos, pos) < 1.44f) {
+            if (DistSqXZ(&ring->ring[i]->pos, pos) < 1.44f) {
                 return 1;
             }
         }
@@ -661,7 +651,7 @@ static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *poi
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 99.34% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
+ * @note Match: 99.42% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
@@ -721,7 +711,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             GrabFrog(mover, 0, 1);
             ring->held = mover;
             for (i = 0; i < 6 && closeToRing == 0; i++) {
-                if (GroundDistanceSquared(&ring->ring[i]->pos, &mover->pos) < 1.44f) {
+                if (DistSqXZ(&ring->ring[i]->pos, &mover->pos) < 1.44f) {
                     closeToRing = 1;
                 }
             }
