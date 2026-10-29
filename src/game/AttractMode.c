@@ -346,7 +346,7 @@ s32 StartNewGameSetup(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 99.74% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a sibling of
  * LevelState's InitLevelState: allocates and zeroes the SAME
@@ -405,10 +405,11 @@ s32 StartNewGameSetup(void) {
  */
 void InitLevelStateAttractMode(void) {
     AttractCourse *entry;
-    LevelData *level;
     Scene *scene;
-    CourseTemplateEntry *tmpl;
+    LevelData *level;
     s32 i;
+    s32 j;
+    CourseTemplateEntry *tmpl;
 
     scene = g_scene;
 
@@ -461,7 +462,7 @@ void InitLevelStateAttractMode(void) {
     /* One model per course entity, placed on the ground with its template's
      * rotation, flags, event and render slot, and kept in sceneActors. */
     tmpl = g_resolvedCourseHandle.templates;
-    for (i = 0; i < g_resolvedCourseHandle.courseCount; i++, tmpl++) {
+    for (j = 0; j < g_resolvedCourseHandle.courseCount; j++, tmpl++) {
         Actor *model = SpawnSceneModel(scene, &g_courseEntityModels[tmpl->kind - 1].msfPath, g_courseEntityModels[tmpl->kind - 1].name);
 
         if (model != NULL) {
