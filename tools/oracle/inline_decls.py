@@ -155,5 +155,5 @@ with Engine(project=ROOT) as engine:
     os.makedirs(out, exist_ok=True)
     print(f'base {base}; best:')
     for d, k in results[:8]:
-        open(os.path.join(out, re.sub(r'[^\w.@,<-]', '_', k) + '.c'), 'w').write(variants[k])
+        open(os.path.join(out, re.sub(r'[^\w.@,-]', '_', k) + '.c'), 'w').write(variants[k])
         print(f'   {d:4d} {k}')
