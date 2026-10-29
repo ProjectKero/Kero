@@ -56,6 +56,10 @@ change inside the function:
   selects    every ternary and indexwalk at once, alone and after each unpair, and
              then every sink as well (each lever alone ties;
              DrawShapePrimitiveWithVertices needed unpair+sinks+selects)
+  twostep, inplace, earlyret, expand
+             re-assignment levers (reassign_levers.py): a value built in two
+             steps in one local, normalized in place, returned from each branch,
+             or an expression helper written out (BlizzardMonster, 2026-10-29)
   body       the simple levers above (declorder, split, join, type, inline, load,
              reuse, chain, forincr, swap) inside the body of a helper the function
              calls (StepSalamanderCarry: SteerHeadingToward's `step` inlined -> 0)
@@ -90,6 +94,7 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from reassign_levers import reassign_levers, expand_levers, expr_helpers  # noqa: E402
 from _env import Engine, Unit, ROOT, differing as fn_differing  # noqa: E402
 
 DECL_RE = re.compile(r'^(\s+)((?:const |static |volatile |register |unsigned |signed |struct |union |enum )*'
@@ -239,6 +244,7 @@ def levers(fn):
             new[i:i + 1] = [f'{ind}{b2} = {v};', f'{ind}{a} = {v};']
             yield f'chain-split:{i}', '\n'.join(new)
     yield from unvolatile_levers(fn)
+    yield from reassign_levers(fn, lines)
     yield from select_levers(fn, lines)
     yield from value_levers(fn, lines)
     if not SIMPLE_ONLY:
@@ -1554,6 +1560,10 @@ def all_levers(state):
         yield name, nf if prefix is None else prefix + PREFIX_SEP + nf
     base_prefix = prefix if prefix is not None else UNIT_TEXT[:FUNC_SPAN[0]]
     yield from unit_levers(base_prefix, fn, base_prefix + fn + UNIT_TEXT[FUNC_SPAN[1]:])
+    texts = [base_prefix] + [open(os.path.join(ROOT, 'include', inc), encoding='utf-8').read()
+                             for inc in game_headers(base_prefix) if os.path.exists(os.path.join(ROOT, 'include', inc))]
+    for name, nf in expand_levers(fn, expr_helpers(texts)):
+        yield name, nf if prefix is None else prefix + PREFIX_SEP + nf
 
 
 def _init(unit_name, metric_spec=None, weight=1000):
@@ -1605,10 +1615,13 @@ def main():
                     help='climb inside the equivalence class: keep only variants that pass tools/asm_equiv.py '
                          '(checked best first, at most --equiv-budget new checks a round, about 1 s each)')
     ap.add_argument('--equiv-budget', type=int, default=120)
+    ap.add_argument('--only', help='comma-separated lever kinds to try (e.g. twostep,inplace,earlyret,expand); '
+                    'a lever inside a helper body counts by its own kind')
     ap.add_argument('--metric-weight', type=int, default=1000,
                     help='score = metric * weight + differing (default 1000: the metric first, differing breaks ties)')
     args = ap.parse_args()
     globals()['BLOCK_MAX'] = args.block_max
+    only = set(args.only.split(',')) if args.only else None
     unit_name = unit_of(args.func)
     with Engine(project=ROOT) as engine:
         unit = Unit(engine, unit_name)
@@ -1663,6 +1676,8 @@ def main():
         cands = []
         for path, fn in frontier:
             for lname, nf in all_levers(fn):
+                if only and not any(k.split('-')[0] in only for k in re.split(r'[:|]', lname)):
+                    continue
                 if nf not in seen:
                     seen.add(nf)
                     cands.append((path + (lname,), nf))
