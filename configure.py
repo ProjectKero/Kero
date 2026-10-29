@@ -964,7 +964,7 @@ config.libs = [
             Object(Matching, "game/PlanetSelect.c"),
             Object(Matching, "game/SortLevelTransitionPlayers.c"),
             Object(Matching, "game/CompareLevelTransitionParamRecords.c"),
-            Object(NonMatching, "game/Tube.c"),
+            Object(Matching, "game/Tube.c"),
             Object(Matching, "game/UpdateFollowAnimation.c"),
             Object(Matching, "game/StartFollowLimitTimer.c"),
             Object(Matching, "game/SpawnPositionedEmitter.c"),

@@ -651,7 +651,7 @@ static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *poi
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 99.42% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 99.62% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top

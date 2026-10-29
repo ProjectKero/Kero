@@ -108,10 +108,14 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   `band_search.py FUNC --strict`: it replays only orders this rule allows.
   None exact means no reordering of the caller fixes it. Then try
   `inline_decls.py FUNC`: retail's helper may have declared its locals in
-  another order (BuildBasisFromDirection's second cross product is
-  CrossVecUseOrder, 9 -> 0; RejectVecByNormal's order took
-  DrawChampionTrailMarkerDecal 14 -> 5). Before adding a second copy of a
-  shared header helper, check how many matched callers it would break.
+  another order (RejectVecByNormal's order took
+  DrawChampionTrailMarkerDecal 14 -> 5). When a shared header helper's
+  order looks wrong, change the helper itself and rebuild every caller
+  before reaching for a second copy: CrossVec declared `axy, bxy, az, bz,
+  byx` matched BuildBasisFromDirection, StepRailRide,
+  AimLevelPlayerAlongDirection and CommitSwingHitReaction with no
+  regressions, where a per-call-site copy (CrossVecUseOrder) had fixed
+  only the first.
   Exception: a scalar with a single definition is numbered at that
   definition, so its declaration order does nothing.
 - **A named local wanted above every other named local** cannot get there

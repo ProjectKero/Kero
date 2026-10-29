@@ -623,7 +623,7 @@ void StartSceneViewOverhead(SceneView *view, Vec *pos, Vec *heading, f32 height)
 /**
  * @note Address: 0x800BD73C
  * @note Size: 0x1F4
- * @note Match: 99.36% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
+ * @note Match: 99.93% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
  *
  * Puts `view` on the chase of the arc in `sweep` (the shot record at
  * ctx+0x300): camera status 3. Unless `keepEye` is set it first moves the

@@ -118,7 +118,7 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 99.83% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * One step of the player riding `path` (TickTube): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and

@@ -3247,7 +3247,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 99.67% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"

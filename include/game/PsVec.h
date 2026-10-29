@@ -986,43 +986,10 @@ PSVEC_INLINE f32 MagVec(register Vec *v) {
 PSVEC_INLINE void CrossVec(register Vec *a, register Vec *b, register Vec *dst) {
 #ifdef __MWERKS__ // clang-format off
     register f32 axy;
-    register f32 az;
-    register f32 bxy;
-    register f32 bz;
-    register f32 byx;
-
-    asm {
-        psq_l      bxy, 0(b), 0, 0
-        lfs        az, 8(a)
-        psq_l      axy, 0(a), 0, 0
-        ps_merge10 byx, bxy, bxy
-        lfs        bz, 8(b)
-        ps_mul     az, bxy, az
-        ps_muls0   bxy, bxy, axy
-        ps_msub    az, axy, bz, az
-        ps_msub    axy, axy, byx, bxy
-        ps_merge11 bxy, az, az
-        ps_merge01 axy, az, axy
-        psq_st     bxy, 0(dst), 1, 0
-        ps_neg     axy, axy
-        psq_st     axy, 4(dst), 0, 0
-    }
-#else // clang-format on
-    C_VECCrossProduct(a, b, dst);
-#endif
-}
-
-/* CrossVec with its registers declared in the order the asm first uses
- * them. The declaration order sets the order of their numbers, so the
- * two spellings colour differently (BuildBasisFromDirection's second
- * cross product is this one). */
-PSVEC_INLINE void CrossVecUseOrder(register Vec *a, register Vec *b, register Vec *dst) {
-#ifdef __MWERKS__ // clang-format off
     register f32 bxy;
     register f32 az;
-    register f32 axy;
-    register f32 byx;
     register f32 bz;
+    register f32 byx;
 
     asm {
         psq_l      bxy, 0(b), 0, 0

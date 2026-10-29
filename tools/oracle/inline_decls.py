@@ -16,8 +16,10 @@ or the headers under include/), and for each helper with 2-6 locals, each
 non-identity declaration order and each set of its call sites (one at a
 time, then all), adds a renamed copy before FUNC and calls it there. When a
 call is inside another inline, that one is copied too. Reports the best
-variants and writes them to build/oracle/inline_decls/FUNC/. Found
-BuildBasisFromDirection's second CrossVec (CrossVecUseOrder).
+variants and writes them to build/oracle/inline_decls/FUNC/. A variant
+that wins on one call site of a shared helper may be the helper's real
+order everywhere: try it on the helper itself and rebuild every caller
+(CrossVec's az/bxy swap matched four functions at once).
 """
 import argparse
 import glob

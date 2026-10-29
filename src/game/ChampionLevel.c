@@ -2254,7 +2254,7 @@ static inline void FollowAimWithView(SceneView *view, Actor *actor) {
 /**
  * @note Address: 0x8000942C
  * @note Size: 0x238
- * @note Match: 99.40% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Aims the actor of the level's current player along the sweep's heading: it
  * becomes its third basis row, the first is that crossed with the second and

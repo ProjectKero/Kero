@@ -83,7 +83,7 @@ MtxPtr BuildBasisFromDirection(Vec *dir, Mtx44 out) {
     m[11] = 0.0f;
 
     CrossVec(&g_unitAxes[1], &forward, &side);
-    CrossVecUseOrder(&forward, &side, &up);
+    CrossVec(&forward, &side, &up);
     NormalizeVec3(&side);
     NormalizeVec3(&up);
 
