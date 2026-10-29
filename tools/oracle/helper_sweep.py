@@ -70,6 +70,8 @@ def all_inline_defs():
     defs = {}
     for path in sorted(glob.glob(os.path.join(ROOT, 'include/**/*.h'), recursive=True)
                        + glob.glob(os.path.join(ROOT, 'src/**/*.c'), recursive=True)):
+        if not os.path.isfile(path):  # include/Runtime.PPCEABI.H is a directory that matches *.h on a case-insensitive file system
+            continue
         text = open(path, encoding='utf-8', errors='replace').read()
         for m in DEF.finditer(text):
             e = text.find('\n}\n', m.end())
