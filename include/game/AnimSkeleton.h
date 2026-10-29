@@ -135,10 +135,11 @@ ANIM_INLINE AnimBone *GetAnimBoneChild(AnimBone *bone, s32 index) {
  * Out-of-line copy at 0x8012B5C0.
  * @note Match: 100% */
 ANIM_INLINE AnimKeyframe *FindAnimKeyframe(AnimBoneTrack *track, u32 time) {
+    AnimKeyframe *key;
     s32 i;
 
     for (i = track->keyCount - 1; i >= 0; i--) {
-        AnimKeyframe *key = &track->keys[i];
+        key = &track->keys[i];
 
         if (time >= key->time) {
             return key;

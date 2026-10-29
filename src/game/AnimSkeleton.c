@@ -48,16 +48,14 @@
 /* Allocates `count` zeroed bones with identity matrices (NULL if the heap is
  * full). */
 static inline AnimBone *AllocAnimBones(s32 count) {
-    AnimBone *bone;
     AnimBone *bones = Z_Malloc(count * sizeof(AnimBone));
 
     if (bones != NULL) {
         s32 i;
 
         memset(bones, 0, count * sizeof(AnimBone));
-        for (bone = bones, i = 0; i < count; i++) {
-            Mtx44Identity(bone->mtx);
-            bone++;
+        for (i = 0; i < count; i++) {
+            Mtx44Identity(bones[i].mtx);
         }
     }
     return bones;
@@ -66,16 +64,14 @@ static inline AnimBone *AllocAnimBones(s32 count) {
 /* Allocates `count` zeroed tracks with identity matrices (NULL if the heap
  * is full). */
 static inline AnimBoneTrack *AllocAnimBoneTracks(s32 count) {
-    AnimBoneTrack *track;
     AnimBoneTrack *tracks = Z_Malloc(count * sizeof(AnimBoneTrack));
 
     if (tracks != NULL) {
         s32 i;
 
         memset(tracks, 0, count * sizeof(AnimBoneTrack));
-        for (track = tracks, i = 0; i < count; i++) {
-            Mtx44Identity(track->mtx);
-            track++;
+        for (i = 0; i < count; i++) {
+            Mtx44Identity(tracks[i].mtx);
         }
     }
     return tracks;
@@ -132,7 +128,7 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
 /**
  * @note Address: 0x8012B138
  * @note Size: 0x470
- * @note Match: 99.79% (fuzzy) 11 (objcmp) 11 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Poses `bone` and every bone below it for animation `anim` at frame
  * `time`: from `time` = `duration` on, each bone holds its last keyframe
@@ -461,21 +457,10 @@ void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time) {
     }
 }
 
-/* The root is the last bone with no parent. */
-static inline void FindAnimSkeletonRoot(AnimSkeleton *skeleton) {
-    s32 i;
-
-    for (i = 0; i < skeleton->boneCount; i++) {
-        if (skeleton->bones[i].parent == NULL) {
-            skeleton->root = &skeleton->bones[i];
-        }
-    }
-}
-
 /**
  * @note Address: 0x8012A628
  * @note Size: 0x2C8
- * @note Match: 99.35% (fuzzy) 18 (objcmp) 18 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Builds `skeleton` from the skeleton data `data`: allocates its bones and
  * a track per bone per animation (each matrix starting as identity), links
@@ -491,6 +476,7 @@ void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
     s32 j;
     s32 i;
     u8 *cursor;
+    AnimBone *bone;
 
     Mtx44Identity(axisSwap.m);
     axisSwap.m[1][1] = axisSwap.m[2][2] = 0.0f;
@@ -508,9 +494,9 @@ void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
     skeleton->rootCount = 0;
     cursor = (u8 *) &skeleton->anims[skeleton->animCount];
     for (i = 0; i < skeleton->boneCount; i++) {
-        AnimBone *bone = &skeleton->bones[i];
         AnimBoneDesc *boneDesc = (AnimBoneDesc *) cursor;
 
+        bone = &skeleton->bones[i];
         bone->childCount = boneDesc->childCount;
         if (boneDesc->parentIndex >= 0 && boneDesc->parentIndex < skeleton->boneCount) {
             bone->parent = &skeleton->bones[boneDesc->parentIndex];
@@ -542,7 +528,13 @@ void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
         }
     }
 
-    FindAnimSkeletonRoot(skeleton);
+    /* The root is the last bone with no parent. */
+    for (i = 0; i < skeleton->boneCount; i++) {
+        bone = &skeleton->bones[i];
+        if (bone->parent == NULL) {
+            skeleton->root = bone;
+        }
+    }
 
     skeleton->cachedTime = -1;
     skeleton->cachedAnim = -1;
