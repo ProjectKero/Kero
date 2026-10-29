@@ -55,14 +55,10 @@ f32 GetHermiteWeight01(f32 t) {
     return -((2.0f * t) - 3.0f) * (t * t);
 }
 
-static inline f32 Square(f32 x) {
-    return x * x;
-}
-
 /**
  * @note Address: 0x801433B4
  * @note Size: 0x1A4
- * @note Match: 98.57% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * A looping Catmull-Rom spline sample: splits `t` into a whole segment index and
  * a fractional local parameter via `SplitFloatToInt`, wraps the
@@ -83,16 +79,16 @@ static inline f32 Square(f32 x) {
  * writing `b0*p[i0] + b1*p[i1] + b2*p[i2] + b3*p[i3]` into `out` (one
  * BlendVec4) and returning `out`.
  */
-Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, Vec *out, f32 t) {
+Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, register Vec *out, f32 t) {
     s32 whole;
     f32 local = SplitFloatToInt(&whole, t);
     f32 t2;
     f32 t3;
-    Vec *p0;
+    register Vec *p0;
     s32 i3;
     s32 segment;
-    Vec *p1, *p2, *p3;
-    f32 b0, b1, b2, b3;
+    register Vec *p1, *p2, *p3;
+    register f32 b0, b1, b2, b3;
 
     if (whole > count) {
         whole %= count;
@@ -109,7 +105,7 @@ Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, Vec *out, f32 t) {
     }
     p3 = &points[i3];
 
-    t2 = Square(local);
+    t2 = local * local;
     t3 = t2 * local;
 
     b0 = (-0.5f * local + t2) - (0.5f * t3);
@@ -117,7 +113,7 @@ Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, Vec *out, f32 t) {
     b2 = (0.5f * local + 2.0f * t2) - (1.5f * t3);
     b3 = -0.5f * t2 + 0.5f * t3;
 
-    BlendVec4(out, p0, b0, p1, b1, p2, b2, p3, b3);
+    BLEND_VEC4(out, p0, b0, p1, b1, p2, b2, p3, b3);
 
     return out;
 }

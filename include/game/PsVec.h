@@ -472,6 +472,42 @@ PSVEC_INLINE void BlendVec4(register Vec *dst, register Vec *a, register f32 ka,
 #endif
 }
 
+/* BlendVec4 as a statement macro. Its registers become the caller's own
+ * block locals rather than an inline's temporaries, so they are numbered
+ * among the caller's named locals; the caller's arguments must be `register`
+ * variables. */
+#ifdef __MWERKS__ // clang-format off
+#define BLEND_VEC4(dst, a, ka, b, kb, c, kc, d, kd)                         \
+    {                                                                        \
+        register f32 pxy;                                                    \
+        register f32 pz;                                                     \
+        register f32 accxy;                                                  \
+        register f32 accz;                                                   \
+        asm {                                                                \
+            psq_l     pxy, 0(a), 0, 0;                                       \
+            psq_l     pz, 8(a), 1, 0;                                        \
+            ps_muls0  accxy, pxy, ka;                                        \
+            psq_l     pxy, 0(b), 0, 0;                                       \
+            ps_muls0  accz, pz, ka;                                          \
+            psq_l     pz, 8(b), 1, 0;                                        \
+            ps_madds0 accxy, pxy, kb, accxy;                                 \
+            psq_l     pxy, 0(c), 0, 0;                                       \
+            ps_madds0 accz, pz, kb, accz;                                    \
+            psq_l     pz, 8(c), 1, 0;                                        \
+            ps_madds0 accxy, pxy, kc, accxy;                                 \
+            psq_l     pxy, 0(d), 0, 0;                                       \
+            ps_madds0 accz, pz, kc, accz;                                    \
+            psq_l     pz, 8(d), 1, 0;                                        \
+            ps_madds0 accxy, pxy, kd, accxy;                                 \
+            ps_madds0 accz, pz, kd, accz;                                    \
+            psq_st    accxy, 0(dst), 0, 0;                                   \
+            psq_st    accz, 8(dst), 1, 0                                     \
+        }                                                                    \
+    }
+#else // clang-format on
+#define BLEND_VEC4(dst, a, ka, b, kb, c, kc, d, kd) BlendVec4(dst, a, ka, b, kb, c, kc, d, kd)
+#endif
+
 /* p = (p - pivot) * k + pivot, for one {x, y} pair */
 PSVEC_INLINE void ScalePointAboutPivot(register f32 *p, register f32 *pivot, register f32 k) {
 #ifdef __MWERKS__ // clang-format off

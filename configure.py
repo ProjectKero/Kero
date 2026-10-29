@@ -851,7 +851,7 @@ config.libs = [
             Object(Matching, "game/CameraMatrices.c"),
             Object(NonMatching, "game/QuatMath.c"),
             Object(Matching, "game/QuatToMtx44.c"),
-            Object(NonMatching, "game/CatmullRomSpline.c"),
+            Object(Matching, "game/CatmullRomSpline.c"),
         ],
     },
     {
