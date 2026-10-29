@@ -164,8 +164,9 @@ def main():
     print(f'{len(plan)} helpers, {total} orders; base {len(under)} functions under 100%', flush=True)
     rows, done = {}, done_orders()
     for key, line in done.items():
-        mm = re.search(r'(\d+) raised, (\d+) lowered', line)
-        rows[key] = (int(mm.group(1)) - 100 * int(mm.group(2)), key[0], key[1], line)
+        mm = re.search(r'(\d+) raised, (\d+) lowered(?: \((\d+) were 100%\))?', line)
+        lost = int(mm.group(3)) if mm.group(3) else int(mm.group(2))  # an old line does not say: count them all
+        rows[key] = (int(mm.group(1)) - 100 * lost - 0.01 * int(mm.group(2)), key[0], key[1], line)
     note = (f'Base: {len(under)} functions under 100%. Helpers: '
             + ', '.join(f'{n} ({k} decls, {len(h)} callers under 100%)' for _, n, k, h in plan) + '.')
     originals = {rel: open(os.path.join(ROOT, rel), encoding='utf-8').read() for rel, _, _, _ in plan}
@@ -191,11 +192,12 @@ def main():
                 up = sorted((f, base.get(f, 0), p) for f, p in after.items() if p > base.get(f, 0) + 1e-9)
                 down = sorted((f, base.get(f, 0), p) for f, p in after.items() if p < base.get(f, 0) - 1e-9)
                 decls = ', '.join(lines[run[j]].strip().rstrip(';').split()[-1] for j in perm)
-                line = (f'- `{name}` order `{key[1]}` ({decls}): {len(up)} raised, {len(down)} lowered'
+                lost = sum(1 for _, b, _ in down if b >= 100)  # only a function that stops matching is a real loss: the rest were not matches
+                line = (f'- `{name}` order `{key[1]}` ({decls}): {len(up)} raised, {len(down)} lowered ({lost} were 100%)'
                         + ''.join(f'\n  - + {f} {b:.2f} -> {p:.2f}' for f, b, p in up)
                         + ''.join(f'\n  - - {f} {b:.2f} -> {p:.2f}' for f, b, p in (down if a.order else down[:10]))
                         + (f'\n  - ... {len(down) - 10} more lowered' if len(down) > 10 and not a.order else ''))
-                rows[key] = (len(up) - 100 * len(down), name, key[1], line)
+                rows[key] = (len(up) - 100 * lost - 0.01 * len(down), name, key[1], line)
                 print(line if a.order else line.split('\n')[0], flush=True)
                 write_report(rows, note)
     finally:
