@@ -808,16 +808,11 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
     }
 }
 
-/* x * x + z * z. */
-static inline f32 LengthSqXZ(f32 x, f32 z) {
-    return x * x + z * z;
-}
-
 /* Turns `turned` upright to face along the camera's heading on the ground plane. */
 static inline void FaceCamera(Scene *scene, Actor *turned) {
     f32 fz = scene->activeView->camera.forward.z;
     f32 fx = scene->activeView->camera.forward.x;
-    f32 fLenSq = LengthSqXZ(fz, fx);
+    f32 fLenSq = fz * fz + fx * fx;
 
     if (!(fLenSq < 0.0001f)) {
         f32 inv = FastInvSqrt(fLenSq);
@@ -857,7 +852,7 @@ static inline f32 SpinBasisAxisX(Actor *layer, f32 cosA, f32 z, f32 sinA) {
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 99.28% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
+ * @note Match: 99.50% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),
