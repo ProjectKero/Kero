@@ -102,6 +102,6 @@ def asm_equivalent(unit, src_path, text, func):
             return False
         out = subprocess.run([sys.executable, os.path.join(ROOT, 'tools/asm_equiv.py'), retail, obj, func],
                              capture_output=True, text=True).stdout
-        return out.split('\n', 1)[0].split(': ', 1)[-1].startswith('EQUIVALENT')
+        return out.split('\n', 1)[0].split(': ', 1)[-1].startswith(('EQUIVALENT', 'IDENTICAL'))
     finally:
         os.unlink(obj)
