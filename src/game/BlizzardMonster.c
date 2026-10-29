@@ -550,6 +550,22 @@ void ResumeBlizzardMonster(Actor *actor) {
     extraData[0x1D] -= 1;
 }
 
+/* Whether the player is in one of the walking poses (9 to 0x1D). */
+static inline BOOL IsPlayerInWalkingPose(Actor *player) {
+    s32 pose;
+    BOOL walking;
+
+    if (player != NULL) {
+        pose = ((RenderSlotExtraData *) player->extraData)->pose;
+        walking = FALSE;
+        if (pose >= 9 && pose <= 0x1D) {
+            walking = TRUE;
+        }
+        return walking;
+    }
+    return FALSE;
+}
+
 /* Whether the player is inside the monster's cone: within 0.5 below to 14
  * above its ground and closer than a radius that widens with height. Shared
  * by the idle check and state 3. */
@@ -581,7 +597,7 @@ static inline s32 IsPlayerNearBlizzard(Actor *player, Actor *actor) {
 /**
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
- * @note Match: 98.74% (fuzzy) 46 (objcmp) 46 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * State 0 of the Blizzard Monster: waits for the player (in one of its
  * states 9-29) to come within a cone that widens with the player's height
@@ -591,24 +607,13 @@ static inline s32 IsPlayerNearBlizzard(Actor *player, Actor *actor) {
  * default) picked for later.
  */
 void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
-    Actor *player;
+    Actor *player = g_levelData->player;
 
-    player = g_levelData->player;
     if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         s32 playerReady;
         s32 near;
 
-        if (player != NULL) {
-            s32 playerState;
-
-            playerReady = 0;
-            playerState = ((RenderSlotExtraData *) player->extraData)->pose;
-            if (playerState >= 9 && playerState <= 0x1D) {
-                playerReady = 1;
-            }
-        } else {
-            playerReady = 0;
-        }
+        playerReady = IsPlayerInWalkingPose(player);
         if (playerReady) {
             near = IsPlayerNearBlizzard(player, actor);
             if (near) {

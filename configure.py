@@ -758,7 +758,7 @@ config.libs = [
             Object(Matching, "game/ElectricBall.c"),
             Object(Matching, "game/BuildAndFlushActorChildren.c"),
             Object(Matching, "game/RenderSlotItems.c"),
-            Object(NonMatching, "game/BlizzardMonster.c"),
+            Object(Matching, "game/BlizzardMonster.c"),
             Object(NonMatching, "game/PicwickScreen.c"),
             Object(Matching, "game/DrawShapeAfterLinkedBillboard.c"),
             Object(Matching, "game/BubbleGhost.c"),
