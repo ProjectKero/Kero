@@ -58,8 +58,10 @@ CALL = re.compile(r'(?<![\w.>])(\w+)\(')
 
 
 def build():
-    # ninja exits non-zero whenever main.dol stops matching, which most orders cause: only the report counts
-    r = subprocess.run(['ninja'], cwd=ROOT, capture_output=True, text=True)
+    # ninja exits non-zero whenever main.dol stops matching, which most orders cause: only the report counts.
+    # -k 0: the checksum check fails early and without it ninja stops before it regenerates report.json,
+    # so the base report is read again and every order looks like 0 raised, 0 lowered.
+    r = subprocess.run(['ninja', '-k', '0'], cwd=ROOT, capture_output=True, text=True)
     if not os.path.exists(REPORT):
         sys.exit('ninja produced no report.json:\n' + r.stdout[-2000:] + r.stderr[-2000:])
     rep = json.load(open(REPORT, encoding='utf-8'))
