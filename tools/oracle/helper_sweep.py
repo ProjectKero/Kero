@@ -174,6 +174,10 @@ def main():
     original_bytes = {rel: open(os.path.join(ROOT, rel), 'rb').read() for rel, _, _, _ in plan}  # put back exactly, line endings included
     try:
         for rel, name, n, _ in plan:
+            # every header back to its original first: a helper in another file (FastSqrt.h) would otherwise keep its
+            # last order through the helpers that follow and taint all of their results
+            for other, data in original_bytes.items():
+                open(os.path.join(ROOT, other), 'wb').write(data)
             path = os.path.join(ROOT, rel)
             text = originals[rel]
             m = re.search(lib.DEF(name), text, re.M)
