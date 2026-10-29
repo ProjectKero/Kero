@@ -65,7 +65,7 @@ header is pasted ahead of the unit's first #include (its guard then skips
 the real one), as the oracle cannot overlay headers for every compiler. A
 helper whose body is inline asm gets declorder alone (CrossVec's az/bxy
 swap, 526d37c). A header edit changes every caller: the report says so,
-and helper_sweep.py / helper_global.py score it across the game.
+and helper_sweep.py (helper_global.py for one order) scores it game-wide.
 Some levers can change what the code computes (u32index for a negative
 index, swap when an identifier hides an alias): every candidate needs a
 person's semantic check before it lands, and asm_equiv/rawdiff after.
@@ -1491,7 +1491,7 @@ def called_helpers(fn, defs):
 
 
 SHARED_NOTE = ('Edits a shared header helper: before landing, score the same edit across every caller '
-               '(tools/oracle/helper_global.py, or helper_sweep.py) so no other function regresses.')
+               '(tools/oracle/helper_global.py HELPER PERM) so no other function regresses.')
 
 
 def unit_levers(prefix, fn, unit_text):

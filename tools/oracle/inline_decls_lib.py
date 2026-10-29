@@ -1,4 +1,4 @@
-"""Helpers shared by inline_decls.py and helper_global.py: find an inline
+"""Helpers shared by inline_decls.py and helper_sweep.py: find an inline
 helper's definition and its run of local declarations."""
 import re
 import sys

@@ -3,6 +3,7 @@
 
     python tools/oracle/helper_sweep.py [HELPER ...] [--file include/game/PsVec.h ...] [--max-decls 5]
         [--out handoffs/sweeps/helpers.md]
+    python tools/oracle/helper_sweep.py HELPER --order PERM     (one order; helper_global.py HELPER PERM)
 
 lever_sweep scores one function at a time, so an edit to a helper many
 functions share is only ever judged by the function being swept. The
@@ -15,6 +16,10 @@ for each non-identity order of their declarations it rewrites the header,
 runs `ninja` (which rebuilds every object that includes it and
 regenerates report.json) and records every function whose match changed.
 The header is restored at the end, even after an error or ^C.
+
+PERM names an order by the current declaration indexes (`02134`: the
+1st, 3rd, 2nd, 4th, 5th); with --order only that one is built, every
+change is printed and nothing is written unless --out is given.
 
 Results go to --out as they come (a rerun skips the orders already in
 it), best first: an order that raises some function and lowers none is a
@@ -39,8 +44,13 @@ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDe
 ap.add_argument('helpers', nargs='*')
 ap.add_argument('--file', action='append')
 ap.add_argument('--max-decls', type=int, default=5, help='skip helpers with more declarations (6 is 720 orders)')
-ap.add_argument('--out', default=os.path.join(ROOT, 'handoffs', 'sweeps', 'helpers.md'))
+ap.add_argument('--order', help='score only this order of the one HELPER named')
+ap.add_argument('--out')
 a = ap.parse_args()
+if a.order and len(a.helpers) != 1:
+    sys.exit('--order needs exactly one HELPER')
+if not a.out and not a.order:
+    a.out = os.path.join(ROOT, 'handoffs', 'sweeps', 'helpers.md')
 files = a.file or ['include/game/PsVec.h', 'include/game/FastSqrt.h']
 REPORT = os.path.join(ROOT, 'build/GKREB2/report.json')
 DEF = re.compile(r'^(?:static\s+)?(?:inline|PSVEC_INLINE)\s+[^;{()]*?\b(\w+)\s*\(([^;{]*?)\)\s*\{\n', re.M)
@@ -96,13 +106,15 @@ def callers(defs, bodies):
 
 
 def done_orders():
-    if not os.path.exists(a.out):
+    if not a.out or a.order or not os.path.exists(a.out):
         return {}
     return {(m.group(1), m.group(2)): m.group(0)
             for m in re.finditer(r'^- `(\w+)` order `(\d+)`.*$', open(a.out, encoding='utf-8').read(), re.M)}
 
 
 def write_report(rows, base_note):
+    if not a.out:
+        return
     rows = sorted(rows.values(), key=lambda r: (-r[0], r[1], r[2]))
     with open(a.out, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('# helper_sweep: shared inline helper declaration orders\n\n')
@@ -131,12 +143,18 @@ def main():
             s, e = lib.body_span(text, m.start())
             defn = lib.split_decls(text[s:e])
             lines, run = lib.decl_lines(defn)
-            if not 2 <= len(run) <= a.max_decls:
+            if a.order:
+                if sorted(map(int, a.order)) != list(range(len(run))):
+                    sys.exit(f'{name} has {len(run)} declarations: {[lines[i].strip() for i in run]}')
+            elif not 2 <= len(run) <= a.max_decls:
                 continue
             hit = sorted(reach.get(name, set()) & under)
             if not hit and not a.helpers:
                 continue
             plan.append((rel, name, len(run), hit))
+    missing = set(a.helpers) - {name for _, name, _, _ in plan}
+    if a.order and missing:
+        sys.exit(f'{", ".join(sorted(missing))}: no inline definition in {", ".join(files)} (pass --file)')
     plan.sort(key=lambda x: (-len(x[3]), x[2]))  # the most callers under 100% first
     total = sum(len(list(itertools.permutations(range(n)))) - 1 for _, _, n, _ in plan)
     print(f'{len(plan)} helpers, {total} orders; base {len(under)} functions under 100%', flush=True)
@@ -155,7 +173,8 @@ def main():
             s, e = lib.body_span(text, m.start())
             defn = lib.split_decls(text[s:e])
             lines, run = lib.decl_lines(defn)
-            for perm in itertools.permutations(range(n)):
+            perms = [tuple(map(int, a.order))] if a.order else itertools.permutations(range(n))
+            for perm in perms:
                 key = (name, ''.join(map(str, perm)))
                 if list(perm) == list(range(n)) or key in rows:
                     continue
@@ -169,17 +188,18 @@ def main():
                 decls = ', '.join(lines[run[j]].strip().rstrip(';').split()[-1] for j in perm)
                 line = (f'- `{name}` order `{key[1]}` ({decls}): {len(up)} raised, {len(down)} lowered'
                         + ''.join(f'\n  - + {f} {b:.2f} -> {p:.2f}' for f, b, p in up)
-                        + ''.join(f'\n  - - {f} {b:.2f} -> {p:.2f}' for f, b, p in down[:10])
-                        + (f'\n  - ... {len(down) - 10} more lowered' if len(down) > 10 else ''))
+                        + ''.join(f'\n  - - {f} {b:.2f} -> {p:.2f}' for f, b, p in (down if a.order else down[:10]))
+                        + (f'\n  - ... {len(down) - 10} more lowered' if len(down) > 10 and not a.order else ''))
                 rows[key] = (len(up) - 100 * len(down), name, key[1], line)
-                print(line.split('\n')[0], flush=True)
+                print(line if a.order else line.split('\n')[0], flush=True)
                 write_report(rows, note)
     finally:
         for rel, text in originals.items():
             open(os.path.join(ROOT, rel), 'w', encoding='utf-8', newline='\n').write(text)
         build()
     write_report(rows, note)
-    print(f'wrote {os.path.relpath(a.out, ROOT)}', flush=True)
+    if a.out:
+        print(f'wrote {os.path.relpath(a.out, ROOT)}', flush=True)
 
 
 if __name__ == '__main__':
