@@ -3888,26 +3888,6 @@ void IncrementStickyErrorCounter(void) {
     level->flags = level->flags | 0x20;
 }
 
-/* PointAimAt's turn of the active player toward `dir`: the same steps as
- * AimLevelPlayerAlongDirection. */
-static inline void AimActivePlayerAlong(LevelData *level, Vec *dir) {
-    SceneView *view = g_scene->activeView;
-    PlayerState *player = &level->playerStates[level->activePlayer];
-    Actor *actor = player->frog;
-
-    actor->rot[2] = *dir;
-    CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-    NormalizeVec3(&actor->rot[0]);
-    CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
-    NormalizeVec3(&actor->rot[1]);
-    if (!(level->flags & 1)) {
-        PlaceAimTurnChildActors(player, actor, player->catapult);
-    } else {
-        PlaceAimTurnChildActors(player, actor, NULL);
-    }
-    FollowAimWithView(view, actor);
-}
-
 /**
  * @note Address: 0x800065CC
  * @note Size: 0x284
@@ -3928,7 +3908,7 @@ void PointAimAt(Vec *target) {
 
     lv->aimPoint = *target;
     ComputeNormalizedXZDelta(&lv->aimDir, &lv->aimFrom, &lv->aimPoint);
-    AimActivePlayerAlong(lv, &lv->aimDir);
+    AimLevelPlayerAlongDirection(lv, &lv->sweep);
 }
 
 /**
