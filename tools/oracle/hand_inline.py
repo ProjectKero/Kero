@@ -21,6 +21,11 @@ block, in every order of the helper's locals. Wins are checked with
 tools/asm_equiv.py and only equivalent ones are reported unless --all. To land
 one, keep the call under `#else` for the non-MWCC build, as
 CatmullRomSpline.c does.
+
+--macro instead writes the helper as a block at the call site (a statement
+macro: its registers, and copies of non-variable arguments, are block locals),
+the shape EvaluateLoopingCatmullRomSpline matched with (BLEND_VEC4, ace3bcb).
+Over the other 93 functions under 100% neither mode found a win (2026-10-29).
 """
 import argparse
 import difflib
@@ -114,7 +119,7 @@ def make_register(fn, name):
     return None
 
 
-def candidates(fn, helpers):
+def candidates(fn, helpers, macro=False):
     lines = fn.split('\n')
     blocks = ls.decl_blocks(lines)
     top = blocks[0] if blocks and blocks[0][0] == 1 else [1]
@@ -165,12 +170,34 @@ def candidates(fn, helpers):
                 for old, new in rename.items():
                     e = re.sub(r'(?<![\w.])' + re.escape(old) + r'\b', new, e)
                 inits.append(f'{ind}{nn} = {e};')
+        perms = list(itertools.permutations(lnames)) if len(lnames) <= 4 else [tuple(lnames)]
+        if macro:
+            # The helper as a statement macro: a block at the call site whose
+            # register locals (and copies of non-variable arguments) are block
+            # locals of FUNC.
+            ib = ind + '    '
+            body2 = '\n'.join('    ' + b for b in body.split('\n'))
+            tdecl = [f'{ib}{t[:-1]} = {p.split(" = ", 1)[1]}' for t, p in zip(temps, pre)]
+            for perm in perms:
+                for tfirst in ([True, False] if tdecl else [True]):
+                    ldecl = [f'{ib}register {t}{nn};' if t.endswith('*') else f'{ib}register {t} {nn};'
+                             for t, nn, _ in perm]
+                    decl = tdecl + ldecl if tfirst else ldecl + tdecl
+                    stmt = [ind + '{'] + decl + ['    ' + x for x in inits] + [body2]
+                    if lhs:
+                        stmt.append(f'{ib}{lhs} = {rename.get(ret, ret)};')
+                    stmt.append(ind + '}')
+                    flines = f.split('\n')
+                    flines[i] = '\n'.join(stmt)
+                    n += 1
+                    yield (f'{hname}@{i + 1}:macro:{"t" if tfirst else "l"}:{"".join(x[1][0] for x in perm)}#{n}',
+                           '\n'.join(flines))
+            continue
         stmt = [ind + p for p in pre] + inits + [body]
         if lhs:
             stmt.append(f'{ind}{lhs} = {rename.get(ret, ret)};')
         flines = f.split('\n')
         flines[i] = '\n'.join(stmt)
-        perms = list(itertools.permutations(lnames)) if len(lnames) <= 4 else [tuple(lnames)]
         for pos in top_positions:
             for perm in perms:
                 decl = ['    ' + t for t in temps] + [
@@ -185,6 +212,7 @@ def main():
     ap.add_argument('funcs', nargs='+')
     ap.add_argument('--workers', type=int, default=max(1, os.cpu_count() or 2))
     ap.add_argument('--out')
+    ap.add_argument('--macro', action='store_true', help='write the helper as a block (statement macro) at the call site')
     ap.add_argument('--all', action='store_true', help='report wins that fail asm_equiv too')
     args = ap.parse_args()
     helpers = asm_helpers()
@@ -202,7 +230,7 @@ def main():
         text = open(os.path.join(ROOT, src_path), encoding='utf-8').read()
         a, b = ls.function_span(text, func)
         fn = text[a:b]
-        cands = [('base', fn)] + list(candidates(fn, helpers))
+        cands = [('base', fn)] + list(candidates(fn, helpers, args.macro))
         jobs = [(nm, text[:a] + f + text[b:], src_path, func) for nm, f in cands]
         scores = dict(pool.map(ls._score, jobs, chunksize=4))
         base = scores['base']
