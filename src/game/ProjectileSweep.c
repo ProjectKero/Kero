@@ -162,12 +162,14 @@ static inline s32 PathIndexAfter(SweepQuery *query, Vec *path, s32 count, f32 z)
 /* Whether `segment` (in the mesh's frame) crosses a face of the collision face
  * mesh `mesh`; the first face it crosses leaves the point in `segment->hit`. */
 static inline BOOL SegmentHitsFaceMesh(Segment *segment, ShapeFaceMesh *mesh) {
+    Vec *normal;
     Vec *vertices = mesh->vertices;
-    Vec *normal = vertices + mesh->vertexCount;
-    u16 *face = (u16 *) (normal + mesh->normalCount);
+    u16 *face;
     s32 faceIndex;
     s32 i;
 
+    normal = vertices + mesh->vertexCount;
+    face = (u16 *) (normal + mesh->normalCount);
     for (faceIndex = 0; faceIndex < mesh->faceCount; faceIndex++) {
         s32 count = face[0];
 
@@ -918,7 +920,7 @@ BOOL NarrowSortedRange(Vec *path, s32 *lo, s32 *hi, f32 a, f32 b) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 99.21% (fuzzy) 143 (objcmp) 143 (rawdiff) equivalent
+ * @note Match: 99.42% (fuzzy) 107 (objcmp) 107 (rawdiff) equivalent
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at
