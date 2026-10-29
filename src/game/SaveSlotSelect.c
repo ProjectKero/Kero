@@ -1666,8 +1666,9 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
     }
 }
 
-/* Tiles the scrolling backdrop over the screen. Returns the x the tiling ended on. */
-static inline s32 DrawScrollingBackdrop(SaveSlotSelectState *state, s32 x) {
+/* Tiles the scrolling backdrop over the screen. */
+static inline void DrawScrollingBackdrop(SaveSlotSelectState *state) {
+    s32 x;
     s32 phase;
     TexturedRect tile;
     s32 y;
@@ -1690,7 +1691,6 @@ static inline s32 DrawScrollingBackdrop(SaveSlotSelectState *state, s32 x) {
             DrawQuad(&tile, 0x7D0);
         }
     }
-    return x;
 }
 
 /**
@@ -1708,7 +1708,6 @@ static inline s32 DrawScrollingBackdrop(SaveSlotSelectState *state, s32 x) {
 void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     GXColor gradTop;
     GXColor gradBottom;
-    s32 x;
     s32 i;
 
     SetFontAtlas(0);
@@ -1745,7 +1744,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     BindTexture(state->textures[0].boundIndex);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-    x = DrawScrollingBackdrop(state, x);
+    DrawScrollingBackdrop(state);
 
     DrawSaveSlotBox(&kSaveSlotRects.boxes[0][0], &kSaveSlotRects.boxes[0][1], 1.9e+03f, 0, state->cursor == 0,
                     &g_saveDataBuffer.slots[0]);
