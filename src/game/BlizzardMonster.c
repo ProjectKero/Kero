@@ -581,7 +581,7 @@ static inline s32 IsPlayerNearBlizzard(Actor *player, Actor *actor) {
 /**
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
- * @note Match: 98.65% (fuzzy) 48 (objcmp) 48 (rawdiff) equivalent
+ * @note Match: 98.74% (fuzzy) 46 (objcmp) 46 (rawdiff) equivalent
  *
  * State 0 of the Blizzard Monster: waits for the player (in one of its
  * states 9-29) to come within a cone that widens with the player's height
@@ -627,8 +627,10 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                 ox = player->pos.x - actor->pos.x;
                 oz = player->pos.z - actor->pos.z;
                 inv = FastInvSqrt(ox * ox + oz * oz);
-                body->dirX = ox * inv;
-                body->dirZ = oz * inv;
+                ox *= inv;
+                oz *= inv;
+                body->dirX = ox;
+                body->dirZ = oz;
                 body->invDist = inv;
                 body->dist = 1.0f / inv;
                 body->riseRate = (player->pos.y - actor->pos.y) / 14.0f;
@@ -643,8 +645,8 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                     body->launchSpeed = body->launch[row].c;
                     body->launchAngle = body->launch[row].d;
                 } else {
-                    body->launchDirX = -(oz * inv);
-                    body->launchDirZ = ox * inv;
+                    body->launchDirX = -oz;
+                    body->launchDirZ = ox;
                     body->launchSpeed = 5.0f;
                     body->launchAngle = -1.3f;
                 }
