@@ -167,6 +167,7 @@ def main():
     note = (f'Base: {len(under)} functions under 100%. Helpers: '
             + ', '.join(f'{n} ({k} decls, {len(h)} callers under 100%)' for _, n, k, h in plan) + '.')
     originals = {rel: open(os.path.join(ROOT, rel), encoding='utf-8').read() for rel, _, _, _ in plan}
+    original_bytes = {rel: open(os.path.join(ROOT, rel), 'rb').read() for rel, _, _, _ in plan}  # put back exactly, line endings included
     try:
         for rel, name, n, _ in plan:
             path = os.path.join(ROOT, rel)
@@ -196,8 +197,8 @@ def main():
                 print(line if a.order else line.split('\n')[0], flush=True)
                 write_report(rows, note)
     finally:
-        for rel, text in originals.items():
-            open(os.path.join(ROOT, rel), 'w', encoding='utf-8', newline='\n').write(text)
+        for rel, data in original_bytes.items():
+            open(os.path.join(ROOT, rel), 'wb').write(data)
         build()
     write_report(rows, note)
     if a.out:
