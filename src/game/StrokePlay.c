@@ -278,20 +278,10 @@ s32 GetStrokePlayGrade(s32 kind) {
     }
 }
 
-/* Spawns each player of the level transition, counting them in. */
-static inline void SpawnLevelPlayers(LevelData *level) {
-    s32 i;
-
-    for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
-        SpawnLevelPlayer(level, i, &g_levelTransitionParams.players[i]);
-        level->playerCount++;
-    }
-}
-
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 99.85% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of LevelStateAttractMode's own InitLevelStateAttractMode
@@ -373,8 +363,8 @@ void InitLevelStateStrokePlay(void) {
     Scene *scene;
     LevelData *level;
     s32 i;
+    s32 j;
     CourseTemplateEntry *tmpl;
-    s32 channel;
 
     g_strokePlayThrowKind = 0;
     scene = g_scene;
@@ -395,8 +385,8 @@ void InitLevelStateStrokePlay(void) {
     level->courseIndex = g_levelTransitionParams.courseIndex;
     level->playMode = g_levelTransitionParams.exitReason;
 
-    for (channel = 7; channel >= 4; channel--) {
-        StopAmbientTrack(channel);
+    for (i = 7; i >= 4; i--) {
+        StopAmbientTrack(i);
     }
 
     SetDvdReadMode(1);
@@ -413,12 +403,15 @@ void InitLevelStateStrokePlay(void) {
     }
 
     level->playerCount = 0;
-    SpawnLevelPlayers(level);
+    for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
+        SpawnLevelPlayer(level, i, &g_levelTransitionParams.players[i]);
+        level->playerCount++;
+    }
 
     /* One model per course entity, placed on the ground with its template's
      * rotation, flags, event and render slot, and kept in sceneActors. */
     tmpl = g_resolvedCourseHandle.templates;
-    for (i = 0; i < g_resolvedCourseHandle.courseCount; i++, tmpl++) {
+    for (j = 0; j < g_resolvedCourseHandle.courseCount; j++, tmpl++) {
         Actor *model = SpawnSceneModel(scene, &g_courseEntityModels[tmpl->kind - 1].msfPath, g_courseEntityModels[tmpl->kind - 1].name);
 
         if (model != NULL) {
