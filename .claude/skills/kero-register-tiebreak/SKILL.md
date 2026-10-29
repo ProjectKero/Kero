@@ -115,7 +115,9 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   byx` matched BuildBasisFromDirection, StepRailRide,
   AimLevelPlayerAlongDirection and CommitSwingHitReaction with no
   regressions, where a per-call-site copy (CrossVecUseOrder) had fixed
-  only the first.
+  only the first. `helper_sweep.py` tries every order of every shared
+  PsVec.h/FastSqrt.h helper this way (results in handoffs/sweeps/helpers.md),
+  and lever_sweep now reaches those helpers' declarations per function too.
   Exception: a scalar with a single definition is numbered at that
   definition, so its declaration order does nothing.
 - **A named local wanted above every other named local** cannot get there
@@ -236,6 +238,7 @@ one run scores dozens of spellings.
 | `hoist_local.py FUNC [--expr RE]` | The reused-local lever on every subset of a repeated load (default `g_actorTable[...]`): `slot = g_actorTable[5]; Bind(slot);`. Matched DrawScorecardHeadToHead and DrawGashaponPrizePopup. |
 | `numbering.py FUNC [--class FPR]` | Every register of FUNC in numbering order, named: param copy, local, CSE temp (with its expression), inline local, codegen, with where it is defined. |
 | `label_order.py UNIT...` | Mines matched functions for the `@` numbering rule above; prints any exception. |
+| `helper_sweep.py [HELPER ...]` | Every declaration order of each shared inline helper (default PsVec.h and FastSqrt.h, 2-5 declarations, reached by a function under 100%), written into the header and scored by a full `ninja` across every function; writes `handoffs/sweeps/helpers.md` and resumes from it. An order with raises and no lowers lands as is. Needs no oracle (~75 s per order on 4 cores). `helper_global.py HELPER PERM` checks one order. |
 | `inline_decls.py FUNC` | Each inline helper FUNC reaches (up to three inlines deep) with its locals in every other declaration order, as a renamed copy at each call site. |
 | `equiv.py WORKTREE V.py NAME SRC FUNC` | The real build of one variant in a scratch worktree: rawdiff and asm_equiv against retail. Run it on the winner before landing. |
 

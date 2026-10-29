@@ -48,6 +48,9 @@ change inside the function:
              (DrawShapePrimitiveWithVertices' stride, with indexwalk: 8 -> 0)
   indexwalk  a pointer stepped by `p += k` at the end of a counted loop becomes
              `base + i * k` at each use
+  hoistexpr  `g_actorTable[...]` reads on statement lines hoisted into `slot = ...;`
+             lines, slot a new or existing `Actor *` local: all, each alone, each two
+             in a row (hoist_local.py's lever: DrawScorecardHeadToHead)
   sink       a top-block declaration used only inside one inner block moves into
              that block's declarations (the reverse of hoist)
   selects    every ternary and indexwalk at once, alone and after each unpair, and
@@ -56,9 +59,13 @@ change inside the function:
   body       the simple levers above (declorder, split, join, type, inline, load,
              reuse, chain, forincr, swap) inside the body of a helper the function
              calls (StepSalamanderCarry: SteerHeadingToward's `step` inlined -> 0)
-Both also reach helpers in the game headers the unit includes: the edited
+Both also reach helpers in the game headers the unit includes, called
+directly or through another inline, `PSVEC_INLINE` ones too: the edited
 header is pasted ahead of the unit's first #include (its guard then skips
-the real one), as the oracle cannot overlay headers for every compiler.
+the real one), as the oracle cannot overlay headers for every compiler. A
+helper whose body is inline asm gets declorder alone (CrossVec's az/bxy
+swap, 526d37c). A header edit changes every caller: the report says so,
+and helper_sweep.py / helper_global.py score it across the game.
 Some levers can change what the code computes (u32index for a negative
 index, swap when an identifier hides an alias): every candidate needs a
 person's semantic check before it lands, and asm_equiv/rawdiff after.
@@ -368,6 +375,7 @@ def structural_levers(fn, lines):
     if both is not None:
         yield 'selects', both
     yield from hoist_levers(fn, lines)
+    yield from hoistexpr_levers(fn, lines)
     yield from sink_levers(fn, lines)
     yield from helper_levers(fn, lines)
     yield from find_helper_levers(fn, lines)
@@ -574,6 +582,70 @@ def hoist_levers(fn, lines):
                 del new[i]
                 new.insert(top[0] + pos, tind + lines[i].strip())
                 yield f'hoist:{name}->{pos}', '\n'.join(new)
+
+
+def hoist_exprs(l):
+    """(column, text) of each `g_actorTable[...]` on the line, brackets balanced."""
+    for m in re.finditer(r'(?<![\w.>])g_actorTable\[', l):
+        depth, i = 1, m.end()
+        while depth and i < len(l):
+            depth += {'[': 1, ']': -1}.get(l[i], 0)
+            i += 1
+        if not depth:
+            yield m.start(), l[m.start():i]
+
+
+def hoistexpr_levers(fn, lines):
+    """hoistexpr: occurrences of a repeated `g_actorTable[...]` read on statement
+    lines become `slot = g_actorTable[...];` just before their statements, with
+    slot a new `Actor *` local (declared first or last in the top block) or an
+    existing one: all of them, each alone, and each two in a row (hoist_local.py
+    searches every subset; DrawScorecardHeadToHead, DrawGashaponPrizePopup)."""
+    sites = []
+    for i, l in enumerate(lines[1:-1], 1):
+        s = l.strip()
+        if s.endswith(';') and not s.startswith(('for', 'if', 'while', 'return', '//', '/*')) and '{' not in s \
+                and not is_decl(l):
+            for col, e in hoist_exprs(l):
+                rest = l[col + len(e):]
+                if re.match(r'\s*(=[^=]|\+\+|--|[-+*/|&^]=)', rest):
+                    continue  # a write
+                if rest.strip() == ';' and re.match(r'\s*[A-Za-z_]\w* = $', l[:col]):
+                    continue  # already `x = g_actorTable[...];`
+                sites.append((i, col, e))
+    if len(sites) < 2:
+        return
+    top = decl_blocks(lines)
+    top = top[0] if top and top[0][0] <= 2 else None
+    if top is None:
+        return
+    existing = [m.group(3) for i in top for m in [DECL_RE.match(lines[i])]
+                if re.sub(r'\s+', '', m.group(2)) == 'Actor*' and not m.group(4) and not m.group(6)]
+    name = 'slot'
+    while re.search(r'\b' + name + r'\b', fn):
+        name += '_'
+    subsets = [('all', sites)] + [(f'{k}', [s]) for k, s in enumerate(sites)]
+    subsets += [(f'{k}+{k + 1}', sites[k:k + 2]) for k in range(len(sites) - 1) if len(sites) > 2]
+
+    def variant(sub, local, where):
+        new = list(lines)
+        for i in sorted({s[0] for s in sub}):
+            here = sorted((s for s in sub if s[0] == i), key=lambda s: s[1])
+            l = lines[i]
+            for _, col, e in reversed(here):  # right to left keeps the earlier columns valid
+                l = l[:col] + local + l[col + len(e):]
+            ind = re.match(r'\s*', l).group(0)
+            new[i] = ''.join(f'{ind}{local} = {e};\n' for _, _, e in here) + l
+        if where is not None:
+            d = top[0] if where == 'first' else top[-1]
+            decl = f'{DECL_RE.match(lines[d]).group(1)}Actor *{local};'
+            new[d] = decl + '\n' + new[d] if where == 'first' else new[d] + '\n' + decl
+        return '\n'.join(new)
+    for tag, sub in subsets:
+        for where in ('first', 'last'):
+            yield f'hoistexpr:{tag}:new-{where}', variant(sub, name, where)
+        for local in existing:
+            yield f'hoistexpr:{tag}:{local}', variant(sub, local, None)
 
 
 def vec_levers(fn, lines):
@@ -1302,6 +1374,9 @@ _scratch = None
 SIMPLE_ONLY = False
 PREFIX_SEP = '\x00'
 INLINE_DEF = re.compile(r'^static inline ([^;{()]+?)\b([A-Za-z_]\w*)\(([^;{]*?)\)\s*\{\n', re.M | re.S)
+# Headers also define helpers as PSVEC_INLINE (PsVec.h: `inline` under MWCC).
+HEADER_INLINE_DEF = re.compile(r'^(?:static inline|inline|PSVEC_INLINE) ([^;{()]+?)\b([A-Za-z_]\w*)\(([^;{]*?)\)\s*\{\n',
+                               re.M | re.S)
 
 
 def split_state(f):
@@ -1310,9 +1385,9 @@ def split_state(f):
     return f.split(PREFIX_SEP, 1) if PREFIX_SEP in f else (None, f)
 
 
-def inline_helpers(text):
+def inline_helpers(text, pattern=INLINE_DEF):
     """(name, start, end, return type, params) of each static inline helper defined in text."""
-    for m in INLINE_DEF.finditer(text):
+    for m in pattern.finditer(text):
         end = text.find('\n}\n', m.end())
         if end >= 0:
             yield m.group(2), m.start(), end + 3, m.group(1).strip(), m.group(3)
@@ -1393,10 +1468,48 @@ def game_headers(text):
     return seen
 
 
+def decl_only_levers(defn):
+    """declorder alone, for a helper whose body is inline asm: its `register`
+    locals' declaration order sets their numbers (CrossVec, 526d37c), and no
+    other lever applies to an asm block."""
+    for name, nd in body_levers(defn):
+        if name.startswith('declorder:'):
+            yield name, nd
+
+
+def called_helpers(fn, defs):
+    """Names of the helpers in defs ({name: definition}) that fn calls, directly
+    or through other helpers in defs (an inline inside an inline)."""
+    called = set(re.findall(r'(?<![\w.>])([A-Za-z_]\w*)\(', fn))
+    todo = [n for n in called if n in defs]
+    while todo:
+        for n in re.findall(r'(?<![\w.>])([A-Za-z_]\w*)\(', defs[todo.pop()]):
+            if n in defs and n not in called:
+                called.add(n)
+                todo.append(n)
+    return called
+
+
+SHARED_NOTE = ('Edits a shared header helper: before landing, score the same edit across every caller '
+               '(tools/oracle/helper_global.py, or helper_sweep.py) so no other function regresses.')
+
+
 def unit_levers(prefix, fn, unit_text):
     """Levers on the helpers `fn` calls: as macros, and inside their bodies, in
     the unit text above the function and in the game headers it includes."""
-    called = set(re.findall(r'(?<![\w.>])([A-Za-z_]\w*)\(', fn))
+    headers = []
+    first = re.search(r'^#include ', prefix, re.M)
+    if first:
+        for inc in game_headers(prefix):
+            path = os.path.join(ROOT, 'include', inc)
+            if os.path.exists(path):
+                htext = open(path, encoding='utf-8').read()
+                headers.append((inc, htext, list(inline_helpers(htext, HEADER_INLINE_DEF))))
+    defs = {name: prefix[s0:e0] for name, s0, e0, _, _ in inline_helpers(prefix)}
+    for _, htext, helpers in headers:
+        for name, s0, e0, _, _ in helpers:
+            defs.setdefault(name, htext[s0:e0])
+    called = called_helpers(fn, defs)
     for name, s0, e0, ret, params in inline_helpers(prefix):
         if name not in called:
             continue
@@ -1408,25 +1521,21 @@ def unit_levers(prefix, fn, unit_text):
                     yield f'macro{"-do" if form == "do" else ""}:{name}', prefix[:s0] + mac + prefix[e0:] + PREFIX_SEP + fn
         for lname, nd in body_levers(defn):
             yield f'body:{name}:{lname}', prefix[:s0] + nd + prefix[e0:] + PREFIX_SEP + fn
-    first = re.search(r'^#include ', prefix, re.M)
-    if not first:
-        return
-    for inc in game_headers(prefix):
-        path = os.path.join(ROOT, 'include', inc)
-        if not os.path.exists(path):
-            continue
-        htext = open(path, encoding='utf-8').read()
-        for name, s0, e0, ret, params in inline_helpers(htext):
-            if name not in called or re.search(r'\basm\b', htext[s0:e0]):
+    for inc, htext, helpers in headers:
+        for name, s0, e0, ret, params in helpers:
+            if name not in called:
                 continue
             defn = htext[s0:e0]
             edits = []
-            if ret == 'void':
-                for form in ('block', 'do'):
-                    mac = as_macro(defn, name, params, unit_text, form)
-                    if mac:
-                        edits.append((f'macro{"-do" if form == "do" else ""}:{inc}:{name}', mac))
-            edits += [(f'body:{inc}:{name}:{ln}', nd) for ln, nd in body_levers(defn)]
+            if re.search(r'\basm\b', defn):
+                edits += [(f'body:{inc}:{name}:{ln}', nd) for ln, nd in decl_only_levers(defn)]
+            else:
+                if ret == 'void':
+                    for form in ('block', 'do'):
+                        mac = as_macro(defn, name, params, unit_text, form)
+                        if mac:
+                            edits.append((f'macro{"-do" if form == "do" else ""}:{inc}:{name}', mac))
+                edits += [(f'body:{inc}:{name}:{ln}', nd) for ln, nd in body_levers(defn)]
             for lname, nd in edits:
                 pasted = ('/* lever_sweep: edited copy of %s */\n' % inc + htext[:s0] + nd + htext[e0:]
                           + '/* lever_sweep: end of copy */\n')
@@ -1622,6 +1731,8 @@ def main():
                 diff += ''.join(difflib.unified_diff((text[:a] + base_fn).splitlines(True),
                                                      (prefix + fn_).splitlines(True), n=1))
             fh.write(f'## {label} {s}: {" + ".join(p[1:])}\n\n')
+            if prefix is not None and '/* lever_sweep: edited copy of' in f:
+                fh.write(SHARED_NOTE + '\n\n')
             if collateral.get(p):
                 fh.write('Other functions in the unit change: ' + '; '.join(collateral[p]) + '\n\n')
             fh.write(f'```diff\n{diff}```\n\n')
