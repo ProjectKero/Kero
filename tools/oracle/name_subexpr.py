@@ -22,7 +22,8 @@ For every single-line statement `lhs = e;` and `if (e) {` in the function:
 The new local is declared first or last in the function's top declaration
 block, as the left-hand side's type when it is a local, else f32 and s32.
 It prints every variant that beats the function's base score, best first;
-with --out it also writes them as a report. Check the semantics (no alias
+with --out it also writes them as a report; --equiv keeps only wins that
+still pass tools/asm_equiv.py. Check the semantics (no alias
 between the moved computation and the code it now precedes) before landing.
 """
 import argparse
@@ -225,7 +226,7 @@ def candidates(fn):
                     yield from emit(i, ind_s, pre, new, ty)
 
 
-def run(func, pool, workers):
+def run(func, pool, workers, equiv=False):
     unit_name = ls.unit_of(func)
     with Engine(project=ROOT) as engine:
         src_path = Unit(engine, unit_name).info['source']
@@ -245,6 +246,11 @@ def run(func, pool, workers):
     base = scores['base']
     wins = sorted((s, nm, t) for nm, f, t in cands[1:]
                   if (s := scores.get(nm)) is not None and base is not None and s < base)
+    if equiv and wins:
+        from _env import asm_equivalent
+        with Engine(project=ROOT) as engine:
+            unit = Unit(engine, unit_name)
+            wins = [w for w in wins if asm_equivalent(unit, src_path, w[2], func)]
     return unit_name, base, len(cands) - 1, wins, text
 
 
@@ -253,6 +259,7 @@ def main():
     ap.add_argument('funcs', nargs='+')
     ap.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2)))
     ap.add_argument('--out')
+    ap.add_argument('--equiv', action='store_true', help='report only wins that pass tools/asm_equiv.py')
     args = ap.parse_args()
     import difflib
     report = []
@@ -268,7 +275,7 @@ def main():
             return p
     pools = Pools()
     for func in args.funcs:
-        unit_name, base, count, wins, base_text = run(func, pools, args.workers)
+        unit_name, base, count, wins, base_text = run(func, pools, args.workers, args.equiv)
         best = wins[0][0] if wins else None
         print(f'{func}: base {base}, {count} variants, best {best if wins else "-"}', flush=True)
         if wins:

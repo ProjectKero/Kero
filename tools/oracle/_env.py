@@ -84,3 +84,24 @@ def differing(fn):
             if pa and pb:
                 same.add((pa[0], pb[0]))
     return sum(1 for a, b in zip(t, o) if a != b and (a, b) not in same) + abs(len(t) - len(o))
+
+
+def asm_equivalent(unit, src_path, text, func):
+    """Whether FUNC compiled from TEXT passes tools/asm_equiv.py against retail
+    (same instruction stream except registers, and every read sees the same
+    value). Compiles one object through the oracle; about a second."""
+    import subprocess
+    import sys
+    import tempfile
+    retail = os.path.join(ROOT, 'build/GKREB2/obj', unit.name.split('/', 1)[1] + '.o')
+    fd, obj = tempfile.mkstemp(suffix='.o', prefix='equiv_')
+    os.close(fd)
+    try:
+        r = unit.compile({src_path: text}, object_path=obj)
+        if r.get('status') != 'ok':
+            return False
+        out = subprocess.run([sys.executable, os.path.join(ROOT, 'tools/asm_equiv.py'), retail, obj, func],
+                             capture_output=True, text=True).stdout
+        return out.split('\n', 1)[0].split(': ', 1)[-1].startswith('EQUIVALENT')
+    finally:
+        os.unlink(obj)

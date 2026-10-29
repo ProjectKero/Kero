@@ -70,6 +70,11 @@ Some levers can change what the code computes (u32index for a negative
 index, swap when an identifier hides an alias): every candidate needs a
 person's semantic check before it lands, and asm_equiv/rawdiff after.
 
+With --equiv the climb stays inside the equivalence class: a variant is kept
+only if it passes tools/asm_equiv.py (registers aside, the same instructions
+reading the same values), so a lower count bought by swapping which operand an
+fmadds squares, or by moving the schedule, never enters the beam.
+
 Score is the oracle's differing-instruction count (0 = byte-identical), counted
 by position like rawdiff when a variant emits a different number of
 instructions (_env.differing).
@@ -1596,6 +1601,10 @@ def main():
                     help='most statements the block lever moves into one helper (0 turns it off)')
     ap.add_argument('--metric', help='rank by a compiler-internal distance too (tools/oracle/metrics.py), '
                     "e.g. 'cut:before=TEXT|none=TEXT'")
+    ap.add_argument('--equiv', action='store_true',
+                    help='climb inside the equivalence class: keep only variants that pass tools/asm_equiv.py '
+                         '(checked best first, at most --equiv-budget new checks a round, about 1 s each)')
+    ap.add_argument('--equiv-budget', type=int, default=120)
     ap.add_argument('--metric-weight', type=int, default=1000,
                     help='score = metric * weight + differing (default 1000: the metric first, differing breaks ties)')
     args = ap.parse_args()
@@ -1623,6 +1632,27 @@ def main():
         jobs = [(n, assemble(f), src_path, args.func) for n, f in cands]
         return dict(pool.map(_score, jobs, chunksize=1))
 
+    checked = {}
+    eq_unit = None
+    if args.equiv:
+        from _env import asm_equivalent
+        eq_engine = Engine(project=ROOT).__enter__()
+        eq_unit = Unit(eq_engine, unit_name)
+
+    def equiv_filter(ranked_):
+        """The candidates that pass asm_equiv, best first; at most --equiv-budget new checks."""
+        budget, out_ = args.equiv_budget, []
+        for item in ranked_:
+            f = item[2]
+            if f not in checked:
+                if budget == 0:
+                    continue
+                budget -= 1
+                checked[f] = asm_equivalent(eq_unit, src_path, assemble(f), args.func)
+            if checked[f]:
+                out_.append(item)
+        return out_
+
     base = score_all([('base', base_fn)])['base']
     print(f'{args.func}: base {base}', flush=True)
     seen = {base_fn}
@@ -1644,6 +1674,8 @@ def main():
             if s is not None:
                 results[p] = (s, f)
         ranked = sorted(((s, p, f) for p, (s, f) in results.items() if p != ('base',)), key=lambda x: (x[0], len(x[1])))
+        if args.equiv:
+            ranked = equiv_filter(ranked)
         best = ranked[0][0] if ranked else None
         print(f'round {rnd}: {len(cands)} variants, best {best} ({time.time() - t0:.0f}s)', flush=True)
         # Every gain the bots' sweeps found was one lever; later rounds only paid
@@ -1683,6 +1715,8 @@ def main():
     # struct names the fields and does not invent an indexable array.
     ranked = sorted(((s, p, f) for p, (s, f) in results.items() if p != ('base',)),
                     key=lambda x: (x[0], len(x[1]), any(step.startswith('pair:') for step in x[1])))
+    if args.equiv:
+        ranked = equiv_filter(ranked)
     shown_c = [(s, p, f) for s, p, f in ranked if s < base][:8]
 
     # The whole unit for each reported candidate: a helper or a type change can
@@ -1708,6 +1742,8 @@ def main():
         fh.write(f'Unit {unit_name}, base {label} {base}, {len(results) - 1} variants scored, '
                  f'{time.time() - t0:.0f}s. Lower is better; 0 is byte-identical. Every candidate needs a '
                  'semantic check before it lands.\n\n')
+        if args.equiv:
+            fh.write('Only variants that pass tools/asm_equiv.py are kept (--equiv).\n\n')
         if args.metric:
             fh.write(f'Score = metric * {args.metric_weight} + differing, metric `{args.metric}` '
                      '(tools/oracle/metrics.py).\n\n')
