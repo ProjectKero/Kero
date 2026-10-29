@@ -431,10 +431,45 @@ static inline f32 DistanceBetween(Vec *a, Vec *b) {
     return ComputeDistance3D(&delta.x);
 }
 
+/* HitTrampoline's own copy of FindNearestShapePoint's search. */
+static inline s32 FindNearestRingPoint(Actor *actor, Vec *pos) {
+    s32 best = -1;
+    ShapeVertex *points;
+    ShapeVertex *vertex;
+    TrampolineExtraData *extra = actor->extraData;
+    ShapeRecord *shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
+    f32 bestDist = 3.4028235e+38f;
+    Vec delta;
+    Vec point;
+    f32 dist;
+    s32 i;
+
+    points = shape->firstPrimitive.vertices;
+
+    SubVec(&delta, pos, &actor->pos);
+    delta.y = 0.0f;
+    if (extra->radius < ComputeDistance3D(&delta.x)) {
+        return -1;
+    }
+    vertex = points;
+    for (i = 0; i < shape->firstPrimitive.vertexCount - 8; vertex++, i++) {
+        point.x = vertex->pos.x;
+        point.y = 0.0f;
+        point.z = vertex->pos.z;
+        ScaleVec(&point, &point, extra->radius);
+        dist = SquareDistVec(&point, &delta);
+        if (bestDist > dist) {
+            bestDist = dist;
+            best = i;
+        }
+    }
+    return best;
+}
+
 /**
  * @note Address: 0x80085AD4
  * @note Size: 0x2B0
- * @note Match: 99.68% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The spiderweb's hit handler: a frog that lands within the web's reach
  * sinks into the nearest ring point, which starts the web pressing. The web
@@ -454,7 +489,7 @@ s32 HitTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 2;
     }
-    spoke = FindNearestShapePoint(target, moverPos);
+    spoke = FindNearestRingPoint(target, moverPos);
     if (spoke >= 0) {
         web = target->extraData;
         web->idleTimer = 0.0f;
