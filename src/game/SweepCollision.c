@@ -129,13 +129,14 @@ static void ApplyPushXZ(register void *point, register void *delta, register f32
  * convex face whose vertices are `vertices[idxArr[0..count)]`: it must not
  * be more than kSegmentIntersectEpsilon outside any edge. */
 static inline s32 PointInsideFace(Vec *vertices, u16 *idxArr, s32 count, s32 axisA, s32 axisB, Vec *point) {
+    f32 pointA;
     f32 pointB = (&point->x)[axisB];
-    f32 pointA = (&point->x)[axisA];
     AxisPair prev;
     AxisPair cur;
     f32 *last = &vertices[idxArr[count - 1]].x;
     s32 i;
 
+    pointA = (&point->x)[axisA];
     cur.b = last[axisB];
     cur.a = last[axisA];
     for (i = 0; i < count; i++) {
@@ -862,7 +863,7 @@ s32 TestPointVsActor(Actor *actor, Actor *node, Vec *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
- * @note Match: 99.91% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tests the segment in `rec` (transformedPoints, in `node`'s local space)
  * against a collision face mesh: `node`'s own shape, or `shape` when it is
@@ -2390,7 +2391,7 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *mover, Vec *pos, Vec *out, f32 
 /**
  * @note Address: 0x800B3D4C
  * @note Size: 0x244
- * @note Match: 99.86% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * TestSweepVsFacePlaneAndPolygon for the segment in ctx->transformedPoints
  * (TestSweepVsFaceMesh's local-space sweep): the start is tested first,
@@ -2694,7 +2695,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 ra
 /**
  * @note Address: 0x800B30A0
  * @note Size: 0x230
- * @note Match: 99.86% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tests the sweep from ctx->srcPoints[0] to [1] against one face of a
  * mesh: `face` is its u16 vertex count followed by indices into
@@ -2854,7 +2855,7 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *node, ParsedBlobHe
 /**
  * @note Address: 0x800B2AEC
  * @note Size: 0x2CC
- * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * TestSweepVsFacePlaneAndPolygon for a mesh entry's face (the sweep in
  * ctx->transformedPoints) whose normal is not stored: it is computed from
