@@ -98,7 +98,7 @@ void SetClodField25(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
- * @note Match: 99.14% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
+ * @note Match: 99.20% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * State 0 of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
  * of the trigger while the player stands (state 6, not hurt). Within one unit
@@ -116,6 +116,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
             return 0;
         }
         if (((RenderSlotExtraData *) player->extraData)->pose == 6 && !(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
+            f32 distSq;
             f32 dx;
             f32 dz;
 
@@ -123,13 +124,17 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
             dx = player->pos.x - extra->endB.x;
             /* Artificial: self-assignment, kept for register allocation. */
             extra->endA.z = extra->endA.z;
-            if (dz * dz + dx * dx < 1.0f) {
+            distSq = dx * dx;
+            distSq = dz * dz + distSq;
+            if (distSq < 1.0f) {
                 taken = 1;
                 StartActorEvent(extra->trigger, 2);
             } else {
                 dz = player->pos.z - extra->endA.z;
                 dx = player->pos.x - extra->endA.x;
-                if (dz * dz + dx * dx < 1.0f) {
+                distSq = dx * dx;
+                distSq = dz * dz + distSq;
+                if (distSq < 1.0f) {
                     taken = 1;
                     extra->flags |= 1;
                     StartActorEvent(extra->trigger, 1);
