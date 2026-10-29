@@ -78,7 +78,7 @@ def hold_init_variants(lines, run):
 with Engine(project=ROOT) as engine:
     unit = Unit(engine, unit_name)
     src, text = unit_source(unit)
-    headers = [(p, open(p, encoding='utf-8', errors='replace').read()) for p in glob.glob(os.path.join(ROOT, 'include/**/*.h'), recursive=True)]
+    headers = [(p, open(p, encoding='utf-8', errors='replace').read()) for p in glob.glob(os.path.join(ROOT, 'include/**/*.h'), recursive=True) if os.path.isfile(p)]
     texts = [(src, text)] + headers
     fm = re.search(r'^[A-Za-z].*\b' + a.func + r'\s*\([^;]*\)\s*\{', text, re.M)
     fstart, fend = body_span(text, fm.start())
