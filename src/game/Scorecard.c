@@ -39,6 +39,7 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
+#include "game/VsArenaIcon.h"
 #include "game/SfxIds.h"
 
 
@@ -691,16 +692,13 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
  * and the two portraits.
  */
 void DrawScorecardHeadToHead(ScorecardContext *ctx) {
-    ShapeRecord *shape;
     f32 offset;
     s32 i;
     u8 holes;
     Actor *renderSlot;
 
     renderSlot = g_actorTable[5];
-    shape = GetActorShape(renderSlot);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotPrimitive(renderSlot);
     SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_scorecardHeadToHeadPanelRect, 1, ctx->sprites[7].x.current,
                       ((ctx->sprites[7].y.current + (-120.0f * ctx->sprites[7].size.current)) - 16.0f),
@@ -708,9 +706,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
                       ((ctx->sprites[7].y.current + (128.0f * ctx->sprites[7].size.current)) - 16.0f));
 
     renderSlot = g_actorTable[6];
-    shape = GetActorShape(renderSlot);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotPrimitive(renderSlot);
     SetTexturedQuadState(1);
     holes = ctx->holeCount;
     if (ctx->viewMode == 2) {
@@ -751,9 +747,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     }
 
     renderSlot = g_actorTable[4];
-    shape = GetActorShape(renderSlot);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotPrimitive(renderSlot);
     SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[0]], 1, (19.0f + ctx->sprites[7].x.current),
                       ((ctx->sprites[7].y.current + (-49.0f * ctx->sprites[7].size.current)) - 16.0f),
@@ -768,21 +762,18 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
 /**
  * @note Address: 0x80074C78
  * @note Size: 0x590
- * @note Match: 99.97% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the ranking scorecard (view mode 0): a row for each player with the
  * place, the score's digits and the portrait, and the pointer and markers
  * the head to head card also has.
  */
 void DrawScorecardRanking(ScorecardContext *ctx) {
-    ShapeRecord *shape;
     s32 i;
     ScorecardSprite *sprite;
     s32 j;
 
-    shape = GetActorShape(g_actorTable[5]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotPrimitive(g_actorTable[5]);
     SetTexturedQuadState(1);
     if (ctx->playerCount != 0) {
         for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
@@ -793,9 +784,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
         }
     }
 
-    shape = GetActorShape(g_actorTable[6]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotPrimitive(g_actorTable[6]);
     SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_scorecardRankingRects[1], 1, (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
                       (ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)),
@@ -827,9 +816,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
         }
     }
 
-    shape = GetActorShape(g_actorTable[4]);
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
+    BindRenderSlotPrimitive(g_actorTable[4]);
     if (ctx->playerCount != 0) {
         s32 k;
         ScorecardSprite *row;

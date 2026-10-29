@@ -339,7 +339,7 @@ static inline void DrawUnlockedBottleCapIcons(BottleCapGallery *ctx) {
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
- * @note Match: 99.93% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the Bottle Cap gallery's background and chrome, once per frame from
  * UpdateBottleCapGallery:
@@ -379,7 +379,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     highlightColor = ((u32) highlightByte << 24) | ((u32) highlightByte << 16) | 0xFFU;
     DrawColoredQuad(&g_bottleCapGalleryHighlightRects[ctx->previousSelected], 1, highlightColor);
 
-    BindRenderSlotIcon(g_actorTable[5]);
+    BindRenderSlotPrimitive(g_actorTable[5]);
 
     if (ctx->unlockedCount != 0) {
         SetTexturedQuadState(1);
@@ -395,7 +395,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
                       0x362F2DFFU);
 
     if (ctx->hideUi != 0) {
-        BindRenderSlotIcon(g_actorTable[6]);
+        BindRenderSlotPrimitive(g_actorTable[6]);
         SetTexturedQuadState(1);
         DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[0], 1, 0xC8, 0x96);
         DrawQuadAtCorners(&g_bottleCapGalleryDetailRects[1], 1, 0xC8, 0xCE, 0xE8, 0x106);

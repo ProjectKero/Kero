@@ -762,7 +762,7 @@ static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *sa
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 99.83% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the Picwick screen: a flat background, the backdrop, each tab
  * panel while it is faded in (FROGS, ITEMS, OPTIONS), the stocked item
@@ -796,16 +796,16 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
 
     saveSlot = g_currentSaveSlot;
     slotActor = g_actorTable[5];
-    BindRenderSlotIcon(slotActor);
+    BindRenderSlotPrimitive(slotActor);
     SetTexturedQuadState(1);
     DrawPicwickStockBadges(state, saveSlot);
 
-    BindRenderSlotIcon(g_actorTable[4]);
+    BindRenderSlotPrimitive(g_actorTable[4]);
     SetTexturedQuadState(1);
     DrawPicwickPartyBadges(state, saveSlot);
 
     slotActor = g_actorTable[5];
-    BindRenderSlotIcon(slotActor);
+    BindRenderSlotPrimitive(slotActor);
     SetColoredTexturedQuadState(1);
     tab = &g_picwickTabRects[41];
     for (i = 0, x = 0x17; i < 3; i++, x += 0xC4) {
@@ -826,7 +826,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     }
 
     slotActor = g_actorTable[5];
-    BindRenderSlotIcon(slotActor);
+    BindRenderSlotPrimitive(slotActor);
     SetColoredTexturedQuadState(1);
     if (state->cursorFade.alpha < 0xFF) {
         u32 color = ((u8) (s32) (255.0f * (1.0f - state->cursorFade.level))) | 0xFFFF0000 | 0xFF00;

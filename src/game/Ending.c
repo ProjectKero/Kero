@@ -24,6 +24,7 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
+#include "game/VsArenaIcon.h"
 
 u8 g_endingVariant;
 EndingState *g_endingState;
@@ -354,7 +355,7 @@ static inline void DrawEndingBanners(EndingState *blob, TexturedRect *rect, u16 
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
- * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Update handler for game state 18 (ending). Forwards the elapsed frames to
  * AdvanceEnding, then, unless frame updates are suspended, resets the render
@@ -397,7 +398,7 @@ void UpdateEndingState(s32 elapsedFrames) {
             u16 *size;
             s32 half;
 
-            BindBlendedTexture(GetActorShape(entry));
+            BindRenderSlotPrimitive(entry);
             SetColoredTexturedQuadState(1);
             rect = (blob->variant != 0) ? &g_endingRects1[17] : &g_endingRects0[14];
             size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
@@ -409,7 +410,7 @@ void UpdateEndingState(s32 elapsedFrames) {
         if (!(blob->overlayAlpha < 0.003921569f)) {
             Actor *entry = g_actorTable[5];
 
-            BindBlendedTexture(GetActorShape(entry));
+            BindRenderSlotPrimitive(entry);
             SetColoredTexturedQuadState(1);
             DrawColoredQuadAtCorners(&g_endingOverlayRect, 1,
                                      (u8) (s32) (255.0f * blob->overlayAlpha) | 0xFFFFFF00, 0, 0, 0x280, 0x1e0);

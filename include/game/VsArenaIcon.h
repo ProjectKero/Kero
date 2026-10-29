@@ -23,4 +23,16 @@ static inline void BindRenderSlotIcon(void *renderSlot) {
     BindTexture(icon->firstPrimitive.textureId);
 }
 
+/* BindRenderSlotIcon through the icon's first primitive. The add of
+ * &...->firstPrimitive folds into the textureId load, which leaves the shape
+ * load as an unnamed value held across EnableBlendingB() and changes the
+ * register it gets. Retail used this form at some call sites and the plain
+ * one at others; the oracle picks which per site. */
+static inline void BindRenderSlotPrimitive(void *renderSlot) {
+    ShapePrimitive *prim = &GetRenderSlotIcon(renderSlot)->firstPrimitive;
+
+    EnableBlendingB();
+    BindTexture(prim->textureId);
+}
+
 #endif
