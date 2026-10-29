@@ -613,10 +613,55 @@ static inline void LaunchPlayerFromSlimy(Actor **player, SlimyBody *body, Actor 
     ResetWalkerForLaunch(*player, 0, savedSpeed, savedAngle);
 }
 
+/* State 2: holds the player while it stays on the Slimy; lets go (state 3)
+ * when it leaves, or resets when there is no player. */
+static inline void TickSlimyHeld(Scene *scene, Actor *actor, SlimyBody *body) {
+    f32 dt = scene->frameDt;
+    Actor *player;
+    s32 inRange;
+
+    player = g_levelData->player;
+    if (player == NULL) {
+        EnterSlimyState(body, 0U, actor, 0x12);
+    } else {
+        body->stateTimer -= dt;
+        inRange = IsPlayerOnSlimy(player, actor);
+        if (inRange == 0) {
+            body->stateTimer = 0.0f;
+            body->pull = 0.0f;
+            body->state = 3U;
+            ShowSlimyBody(actor, body);
+            PlaySfxAtPositionB(SFX_UNK_CF, &actor->pos, 20.0f);
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 3);
+        } else {
+            body->pull -= 0.2f * body->pull;
+        }
+    }
+}
+
+/* State 9: waits while the player stays within pull reach; moves on to
+ * state 10 when it leaves, or to state 7 when there is no player. */
+static inline void TickSlimyPulled(Actor *actor, SlimyBody *body) {
+    Actor *player;
+    s32 inRange;
+
+    player = g_levelData->player;
+    if (player == NULL) {
+        body->state = 7U;
+        StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x15);
+    } else {
+        inRange = IsPlayerInPullReach(player, actor);
+        if (inRange == 0) {
+            body->state = 0xAU;
+            StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xC);
+        }
+    }
+}
+
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 99.92% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Per-frame update of a Slimy (code 6) actor while its pause byte
  * (body.field01) is clear: a switch on its state (0-21). Most states count
@@ -639,10 +684,8 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     f32 pull6;
     f32 launchDirZ2;
     f32 launchDirX2;
-    s32 inRange;
     s32 inRange2;
     s32 inRange3;
-    s32 inRange4;
     MotionSweep *sweep2;
     SlimyBody *body;
     Actor *child3;
@@ -688,28 +731,9 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 player->pos.y += (body->pull - height);
             }
             break;
-        case 2: {
-            f32 dt = scene->frameDt;
-
-            player = g_levelData->player;
-            if (player == NULL) {
-                EnterSlimyState(body, 0U, actor, 0x12);
-            } else {
-                body->stateTimer -= dt;
-                inRange = IsPlayerOnSlimy(player, actor);
-                if (inRange == 0) {
-                    body->stateTimer = 0.0f;
-                    body->pull = 0.0f;
-                    body->state = 3U;
-                    ShowSlimyBody(actor, body);
-                    PlaySfxAtPositionB(SFX_UNK_CF, &actor->pos, 20.0f);
-                    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 3);
-                } else {
-                    body->pull -= 0.2f * body->pull;
-                }
-            }
+        case 2:
+            TickSlimyHeld(scene, actor, body);
             break;
-        }
         case 3:
             TickSlimyTryGrabInPose6(scene, actor, body);
             break;
@@ -820,17 +844,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             player->pos.y = (player->pos.y + (body->pull - pull6));
             break;
         case 9:
-            player = g_levelData->player;
-            if (player == NULL) {
-                body->state = 7U;
-                StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x15);
-            } else {
-                inRange4 = IsPlayerInPullReach(player, actor);
-                if (inRange4 == 0) {
-                    body->state = 0xAU;
-                    StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xC);
-                }
-            }
+            TickSlimyPulled(actor, body);
             break;
         case 10:
             if ((void *) g_levelData->player == NULL) {
