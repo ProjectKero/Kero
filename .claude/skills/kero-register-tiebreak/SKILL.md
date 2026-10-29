@@ -99,6 +99,21 @@ the trace is the real compiler's. How to read the answer, from landed fixes:
   first at function scope, 30 -> 0). A local wanted next to another
   local: declare it beside that one, or give a split loop counter its own
   variable (FindGroundReachFraction's second bisection, `k`).
+- **The `@` temporaries number in strict reverse label order** (newest
+  label lowest number). `label_order.py` found no exception in matched
+  code. CSE temps are labelled by the order of each expression's first
+  repeat; an inline expansion labels its helper's locals in reverse
+  declaration order (asm `register` locals too), later expansions higher.
+  So when only `@` temporaries are numbered wrong, run
+  `band_search.py FUNC --strict`: it replays only orders this rule allows.
+  None exact means no reordering of the caller fixes it. Then try
+  `inline_decls.py FUNC`: retail's helper may have declared its locals in
+  another order (BuildBasisFromDirection's second cross product is
+  CrossVecUseOrder, 9 -> 0; RejectVecByNormal's order took
+  DrawChampionTrailMarkerDecal 14 -> 5). Before adding a second copy of a
+  shared header helper, check how many matched callers it would break.
+  Exception: a scalar with a single definition is numbered at that
+  definition, so its declaration order does nothing.
 - **A named local wanted above every other named local** cannot get there
   by declaration order. Locals of an inline helper number after all the
   caller's named locals, so move the code that owns it into a `static
@@ -215,6 +230,9 @@ one run scores dozens of spellings.
 | `band_search.py FUNC` | Whether any source-reachable numbering fixes it: replays only orders that keep named locals, `@` temporaries and code generation temporaries in their bands. None exact means the graph differs (a missing or extra value); then it reports edge sets that would fix it. |
 | `realize.py FUNC` | trace.search -> trace.realize -> score in one command: every suggested rewrite of every exact solution, scored. |
 | `hoist_local.py FUNC [--expr RE]` | The reused-local lever on every subset of a repeated load (default `g_actorTable[...]`): `slot = g_actorTable[5]; Bind(slot);`. Matched DrawScorecardHeadToHead and DrawGashaponPrizePopup. |
+| `numbering.py FUNC [--class FPR]` | Every register of FUNC in numbering order, named: param copy, local, CSE temp (with its expression), inline local, codegen, with where it is defined. |
+| `label_order.py UNIT...` | Mines matched functions for the `@` numbering rule above; prints any exception. |
+| `inline_decls.py FUNC` | Each inline helper FUNC reaches (up to three inlines deep) with its locals in every other declaration order, as a renamed copy at each call site. |
 | `equiv.py WORKTREE V.py NAME SRC FUNC` | The real build of one variant in a scratch worktree: rawdiff and asm_equiv against retail. Run it on the winner before landing. |
 
 `UNIT` is report.json's name (`main/game/Octree`). 1.3.2 runs as a

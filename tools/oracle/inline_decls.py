@@ -65,6 +65,14 @@ def calls_in(code):
     return set(re.findall(r'\b([A-Z][A-Za-z0-9_]*)\s*\(', code))
 
 
+def split_decls(defn):
+    """`register f32 a, b, c;` as one declaration per line (the same order)."""
+    def one(m):
+        ind, ty, names = m.group(1), m.group(2), [n.strip() for n in m.group(3).split(',')]
+        return ''.join(f'{ind}{ty} {n};\n' for n in names)
+    return re.sub(r'^(\s+)((?:register\s+)?(?:const\s+)?[A-Za-z_]\w*)\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)+);\n', one, defn, flags=re.M)
+
+
 def decl_lines(defn):
     """The helper's top-level declarations (inside an `#ifdef __MWERKS__` too), as line indexes."""
     lines = defn.splitlines(True)
@@ -95,23 +103,28 @@ with Engine(project=ROOT) as engine:
     fbody = text[fstart:fend]
     # (helper, path of inlines to it): direct calls, and calls one inline deep.
     chains = []
+
+    def walk(name, defn, path, depth):
+        chains.append((name, path, defn))
+        if depth < 3:
+            for c2 in sorted(calls_in(defn.split('{', 1)[1])):
+                d2 = find_def(c2, texts)
+                if d2 is not None and c2 != name and c2 not in [p[0] for p in path]:
+                    walk(c2, d2, path + [(name, defn)], depth + 1)
+
     for c in sorted(calls_in(fbody)):
         d = find_def(c, texts)
-        if d is None:
-            continue
-        chains.append((c, None, d))
-        for c2 in sorted(calls_in(d.split('{', 1)[1])):
-            d2 = find_def(c2, texts)
-            if d2 is not None and c2 != c:
-                chains.append((c2, (c, d), d2))
+        if d is not None:
+            walk(c, d, [], 1)
     if a.helper:
         chains = [ch for ch in chains if ch[0] in a.helper]
     variants = {}
     for helper, outer, defn in chains:
+        defn = split_decls(defn)
         lines, run = decl_lines(defn)
         if not 2 <= len(run) <= 6:
             continue
-        site_name = outer[0] if outer else helper
+        site_name = outer[0][0] if outer else helper
         sites = [m.start() for m in re.finditer(r'\b' + site_name + r'\s*\(', fbody)]
         site_sets = [[s] for s in sites] + ([sites] if len(sites) > 1 else [])
         for perm in itertools.permutations(range(len(run))):
@@ -125,15 +138,20 @@ with Engine(project=ROOT) as engine:
             copy = re.sub(r'^(?:PSVEC_INLINE|inline)\b', 'static inline', copy)
             add, call = copy, helper + 'Alt'
             if outer:
-                o = re.sub(r'\b' + helper + r'(\s*\()', helper + r'Alt\1', outer[1])
-                o = re.sub(r'\b' + outer[0] + r'(\s*\()', outer[0] + r'Alt\1', o, count=1)
-                o = re.sub(r'^(?:PSVEC_INLINE|inline)\b', 'static inline', o)
-                add, call = copy + '\n' + o, outer[0] + 'Alt'
+                # copy each enclosing inline, each calling the next one's copy
+                inner = helper
+                for oname, odef in reversed(outer):
+                    o = re.sub(r'\b' + inner + r'(\s*\()', inner + r'Alt\1', odef)
+                    o = re.sub(r'\b' + oname + r'(\s*\()', oname + r'Alt\1', o, count=1)
+                    o = re.sub(r'^(?:PSVEC_INLINE|inline)\b', 'static inline', o)
+                    add += '\n' + o
+                    inner = oname
+                call = outer[0][0] + 'Alt'
             for ss in site_sets:
                 nb = fbody
                 for s in sorted(ss, reverse=True):
                     nb = nb[:s] + call + nb[s + len(site_name):]
-                key = f'{helper}{"<" + outer[0] if outer else ""}:{"".join(map(str, perm))}@{",".join(str(sites.index(s)) for s in ss)}'
+                key = f'{helper}{"<" + "<".join(o[0] for o in reversed(outer)) if outer else ""}:{"".join(map(str, perm))}@{",".join(str(sites.index(s)) for s in ss)}'
                 variants[key] = text[:fstart] + add + '\n\n' + nb + text[fend:]
     print(f'{a.func}: {len(variants)} variants over {sorted(set(k.split(":")[0] for k in variants))}', flush=True)
     names = sorted(variants)[:a.max]
