@@ -29,6 +29,9 @@ ap.add_argument('func')
 ap.add_argument('--class', dest='cls', action='append')
 ap.add_argument('--samples', type=int, default=200000)
 ap.add_argument('--seed', type=int, default=1)
+ap.add_argument('--strict', action='store_true',
+                help='only orders the numbering rule allows: `@` temporaries in reverse label order, where only '
+                     'the CSE temporaries can trade labels (by their first repeats), code generation in code order')
 a = ap.parse_args()
 
 report = json.load(open(os.path.join(ROOT, 'build/GKREB2/report.json'), encoding='utf-8'))
@@ -67,6 +70,24 @@ with Engine(project=ROOT) as engine:
         params = [n for n in nodes if kinds[n] == 2 and named and n < min(named)]
         bands = [[n for n in nodes if kinds[n] == b and n not in params] for b in range(3)]
         print(f'== {cls}: wrong {wrong}; bands: params {params}, locals {bands[0]}, @temps {bands[1]}, codegen {bands[2]}', flush=True)
+        if a.strict:
+            info = {v['vreg']: v for v in trace.realize(a.func, [['drop', n] for n in bands[1]], cls, limit=1).get('vregs', [])}
+            temps = sorted(bands[1], key=lambda n: -int(re.sub(r'\D', '', info.get(n, {}).get('name') or '@0') or 0))
+            cse = [n for n in temps if info.get(n, {}).get('kind') == 'cse']
+            print(f'   strict: @ order by label {temps}, CSE {cse}', flush=True)
+            orders = []
+            for x in itertools.permutations(bands[0]):
+                for y in itertools.permutations(cse):
+                    it = iter(y)
+                    orders.append(params + list(x) + [next(it) if n in cse else n for n in temps] + sorted(bands[2]))
+                    if len(orders) >= a.samples:
+                        break
+            scores = replay(trace, cls, [[['order', o]] for o in orders])
+            exact = [o for o, s in zip(orders, scores) if s == 0]
+            print(f'   {len(orders)} rule-respecting orders: best {min(scores)} wrong, {len(exact)} exact', flush=True)
+            for o in exact[:5]:
+                print('      EXACT order', o)
+            continue
         total = 1
         for b in bands:
             for k in range(2, len(b) + 1):

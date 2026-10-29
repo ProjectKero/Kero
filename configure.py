@@ -905,7 +905,7 @@ config.libs = [
             Object(NonMatching, "game/MeshParticleBurst.c"),
             Object(Matching, "game/MeshBurstGroupsSize.c"),
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
-            Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
+            Object(Matching, "game/ResetLevelExitGlobals.c"),
             Object(Matching, "game/AllocAnimationNode.c"),
             Object(Matching, "game/RenderSlotPose.c"),
         ],
