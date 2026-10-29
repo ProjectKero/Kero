@@ -59,6 +59,6 @@ with Engine(project=ROOT) as engine:
                 print(f'   {d if d is not None else "compile error"}  {c["name"]}', flush=True)
     results.sort(key=lambda r: r[0])
     for i, (d, name, body) in enumerate(results[:5]):
-        open(os.path.join(out, f'{i}_{d}.c'), 'w').write(f'/* {name} */\n' + body)
+        open(os.path.join(out, f'{i}_{d}.c'), 'w', encoding='utf-8', errors='replace').write(f'/* {name} */\n' + body)
     if results:
         print(f'best {results[0][0]}: {results[0][1]} (variants in {out})')
