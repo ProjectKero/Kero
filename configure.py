@@ -776,7 +776,7 @@ config.libs = [
             Object(Matching, "game/TickFrozo.c"),
             Object(Matching, "game/AddFrozoBonusBubble.c"),
             Object(Matching, "game/HitTowerBonusBubble.c"),
-            Object(NonMatching, "game/BubbleTower.c"),
+            Object(Matching, "game/BubbleTower.c"),
             Object(Matching, "game/GlowRings.c"),
             Object(Matching, "game/Target.c"),
             Object(NonMatching, "game/Gashapon.c"),

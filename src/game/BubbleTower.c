@@ -626,17 +626,33 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     extra->baseAngle = extra->angle;
 }
 
+/* The squared ground-plane (XZ) distance from `a` to the point (x, z). */
+static inline f32 DistSqXZTo(Vec *a, f32 x, f32 z) {
+    f32 dx = a->x;
+    f32 dz = a->z;
+
+    dx -= x;
+    dz -= z;
+    dx *= dx;
+    dx += dz * dz;
+    return dx;
+}
+
 /* Whether `mover`, above `point` (the ring's centre, raised), is within the
  * ring's reach of it and touches the hub or one of the six ring actors. */
 static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *point) {
     s32 i;
     Vec *pos = &mover->pos;
+    f32 x;
+    f32 z;
 
     if (mover->pos.y <= point[1]) {
         return 0;
     }
-    if (DistSqXZ((Vec *) point, &mover->pos) < 14.244585f) {
-        if (DistSqXZ(&ring->hub->pos, &mover->pos) < 3.61f) {
+    x = mover->pos.x;
+    z = mover->pos.z;
+    if (DistSqXZTo((Vec *) point, x, z) < 14.244585f) {
+        if (DistSqXZTo(&ring->hub->pos, x, z) < 3.61f) {
             return 1;
         }
         for (i = 0; i < 6; i++) {
@@ -651,7 +667,7 @@ static inline s32 TouchesRing(BubbleTowerExtraData *ring, Actor *mover, f32 *poi
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 99.62% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
