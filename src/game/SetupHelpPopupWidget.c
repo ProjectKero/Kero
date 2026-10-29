@@ -13,24 +13,23 @@
  * current save slot has seen, texts from `table`; the first one added is
  * the default selection (flag 8). */
 static inline void AddHintListItems(PadTriggerPopupRecord *node, char **table, s32 first, s32 count) {
-    s32 matched = 0;
     s32 i;
+    s32 matched = 0;
 
     for (i = 0; i < count; i++) {
         s32 bit = i + first;
 
         if (g_currentSaveSlot->hintSeen & ((s64) 1 << bit)) {
-            AddPadTriggerPopupItem(node, bit, *table, matched == 0 ? 8 : 0);
+            AddPadTriggerPopupItem(node, bit, table[i], matched == 0 ? 8 : 0);
             matched += 1;
         }
-        table += 1;
     }
 }
 
 /**
  * @note Address: 0x800BFC14
  * @note Size: 0x680
- * @note Match: 99.48% (fuzzy) 32 (objcmp) 32 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Allocates a help popup (AllocPadTriggerPopupRecord) and fills it for
  * `flags` (0-16): each kind picks a screen position, a style and a
