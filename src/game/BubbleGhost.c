@@ -396,7 +396,8 @@ static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
 }
 
 /* Whether any unfinished player's frog is within 2 of the ghost on the ground plane. */
-static inline BOOL IsAnyFrogNearGhost(Actor *actor, BOOL near) {
+static inline BOOL IsAnyFrogNearGhost(Actor *actor) {
+    BOOL near = FALSE;
     s32 count = g_levelData->playerCount;
     s32 i;
 
@@ -473,8 +474,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         TickBubbleGhostPairState(scene, actor, extra);
         break;
     case 8: {
-        BOOL near = FALSE;
-        near = IsAnyFrogNearGhost(actor, near);
+        BOOL near = IsAnyFrogNearGhost(actor);
         /* Artificial: volatile re-read of g_levelData, kept for register allocation. */
         if (!near && (*(LevelData *volatile *) &g_levelData)->player == NULL) {
             SetBonusBubblePoints(extra->bubble, kBubbleGhostPointTable[extra->tier][extra->pointColumn]);

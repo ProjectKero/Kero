@@ -1,5 +1,6 @@
 """Find locals that may be read uninitialized, using the host gcc's flow
-analysis (MWCC 1.3.2 has no such warning).
+analysis. MWCC's own `-w all` warning is narrower; tools/scan_warnings.py
+runs it and clang's checks.
 
 python tools/scan_uninitialized.py
 
