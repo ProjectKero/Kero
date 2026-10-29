@@ -565,9 +565,11 @@ static inline s32 IsPlayerNearBlizzard(Actor *player, Actor *actor) {
     } else if (playerY > 14.0f + groundY) {
         near = 0;
     } else {
+        f32 radius = (1.0f / 14.0f) * (playerY - groundY);
         f32 dist = FastSqrt(dx * dx + dz * dz);
 
-        if (dist < 4.5f * ((1.0f / 14.0f) * (playerY - groundY)) + 4.0f) {
+        radius = 4.5f * radius + 4.0f;
+        if (dist < radius) {
             near = 1;
         } else {
             near = 0;
@@ -579,7 +581,7 @@ static inline s32 IsPlayerNearBlizzard(Actor *player, Actor *actor) {
 /**
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
- * @note Match: 97.88% (fuzzy) 67 (objcmp) 67 (rawdiff) equivalent
+ * @note Match: 98.65% (fuzzy) 48 (objcmp) 48 (rawdiff) equivalent
  *
  * State 0 of the Blizzard Monster: waits for the player (in one of its
  * states 9-29) to come within a cone that widens with the player's height
@@ -852,7 +854,7 @@ static inline f32 SpinBasisAxisX(Actor *layer, f32 cosA, f32 z, f32 sinA) {
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 99.50% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),
