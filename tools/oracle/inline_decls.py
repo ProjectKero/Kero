@@ -13,7 +13,8 @@ declared in another order: often a second copy of a header helper.
 This finds the inline helpers FUNC calls, directly or through one other
 inline (`static inline` / `PSVEC_INLINE` definitions in the unit's source
 or the headers under include/), and for each helper with 2-6 locals, each
-non-identity declaration order and each set of its call sites (one at a
+non-identity declaration order (and with initializers turned into
+assignments after the declarations: see hold_init_variants) and each set of its call sites (one at a
 time, then all), adds a renamed copy before FUNC and calls it there. When a
 call is inside another inline, that one is copied too. Reports the best
 variants and writes them to build/oracle/inline_decls/FUNC/. A variant
@@ -35,11 +36,43 @@ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDe
 ap.add_argument('func')
 ap.add_argument('--helper', action='append')
 ap.add_argument('--max', type=int, default=3000)
+ap.add_argument('--hold-only', action='store_true', help='only the held-initializer variants (hold_init_variants)')
 a = ap.parse_args()
 
 report = json.load(open(os.path.join(ROOT, 'build/GKREB2/report.json'), encoding='utf-8'))
 unit_name = next(u['name'] for u in report['units'] if any(f['name'] == a.func for f in u.get('functions', [])))
 from inline_decls_lib import DEF, DECL, body_span, find_def, calls_in, split_decls, decl_lines  # noqa: E402,F401
+
+
+INIT = re.compile(r'^(\s+)([^=;]*?)([A-Za-z_]\w*)\s*=\s*([^;]*);\n$')
+
+
+def hold_init_variants(lines, run):
+    """Declaration orders of the initialized locals (each other local keeps its
+    slot) with some of them turned into assignments after the declarations, in
+    their original order: the `@` labels follow declaration order, while a
+    moved initializer runs later (PointInsideFace: `f32 pointA; f32 pointB =
+    ...;` then `pointA = ...;` matched four functions, dbf5b38). Yields
+    (tag, lines)."""
+    inits = [i for i in run if INIT.match(lines[i])]
+    if not 2 <= len(inits) <= 4:
+        return
+    for perm in itertools.permutations(inits):
+        for k in range(1, len(inits) + 1):
+            for moved in itertools.combinations(inits, k):
+                out = lines[:]
+                for slot, i in zip(inits, perm):
+                    m = INIT.match(lines[i])
+                    out[slot] = f'{m.group(1)}{m.group(2)}{m.group(3)};\n' if i in moved else lines[i]
+                assigns = []
+                for i in moved:
+                    m = INIT.match(lines[i])
+                    assigns.append(f'{m.group(1)}{m.group(3)} = {m.group(4)};\n')
+                at = run[-1] + 1
+                if at < len(out) and not out[at].strip():
+                    at += 1
+                tag = ''.join(str(run.index(i)) for i in perm) + 'h' + ''.join(str(run.index(i)) for i in moved)
+                yield tag, out[:at] + assigns + out[at:]
 
 
 with Engine(project=ROOT) as engine:
@@ -76,12 +109,15 @@ with Engine(project=ROOT) as engine:
         site_name = outer[0][0] if outer else helper
         sites = [m.start() for m in re.finditer(r'\b' + site_name + r'\s*\(', fbody)]
         site_sets = [[s] for s in sites] + ([sites] if len(sites) > 1 else [])
+        orders = []
         for perm in itertools.permutations(range(len(run))):
-            if perm == tuple(range(len(run))):
-                continue
-            new_lines = lines[:]
-            for slot, j in zip(run, perm):
-                new_lines[slot] = lines[run[j]]
+            if perm != tuple(range(len(run))) and not a.hold_only:
+                new_lines = lines[:]
+                for slot, j in zip(run, perm):
+                    new_lines[slot] = lines[run[j]]
+                orders.append((''.join(map(str, perm)), new_lines))
+        orders += list(hold_init_variants(lines, run))
+        for tag, new_lines in orders:
             copy = ''.join(new_lines)
             copy = re.sub(r'\b' + helper + r'(\s*\()', helper + r'Alt\1', copy, count=1)
             copy = re.sub(r'^(?:PSVEC_INLINE|inline)\b', 'static inline', copy)
@@ -100,7 +136,7 @@ with Engine(project=ROOT) as engine:
                 nb = fbody
                 for s in sorted(ss, reverse=True):
                     nb = nb[:s] + call + nb[s + len(site_name):]
-                key = f'{helper}{"<" + "<".join(o[0] for o in reversed(outer)) if outer else ""}:{"".join(map(str, perm))}@{",".join(str(sites.index(s)) for s in ss)}'
+                key = f'{helper}{"<" + "<".join(o[0] for o in reversed(outer)) if outer else ""}:{tag}@{",".join(str(sites.index(s)) for s in ss)}'
                 variants[key] = text[:fstart] + add + '\n\n' + nb + text[fend:]
     print(f'{a.func}: {len(variants)} variants over {sorted(set(k.split(":")[0] for k in variants))}', flush=True)
     names = sorted(variants)[:a.max]
