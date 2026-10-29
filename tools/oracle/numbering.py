@@ -50,8 +50,16 @@ with Engine(project=ROOT) as engine:
     trace = Trace(engine, unit, files={src: text}, function=a.func)
     cls_of = {'r': 'GPR', 'f': 'FPR'}
     for cls in a.cls or ['GPR', 'FPR']:
-        rows, section = {}, None
+        rows, section, mine = {}, None, True
         for l in lines:
+            h = re.match(r'^== (\w+) ', l)
+            if h:
+                # the view can hold other functions of the unit (the one asked for is a prefix of their names)
+                mine = h.group(1) == a.func
+                section = None
+                continue
+            if not mine:
+                continue
             m = re.match(r'^-- (GPR|FPR):', l)
             if m:
                 section = m.group(1)
