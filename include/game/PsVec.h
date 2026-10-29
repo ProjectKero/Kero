@@ -634,9 +634,9 @@ PSVEC_INLINE void RejectVecByNormal(register Vec *dst, register Vec *proj, regis
     register f32 t;
     register f32 nz;
     register f32 vxy;
-    register f32 rz;
     register f32 nxy;
     register f32 vz;
+    register f32 rz;
 
     asm {
         psq_l    t, 0(n), 0, 0
