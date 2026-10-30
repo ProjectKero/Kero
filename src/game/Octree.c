@@ -417,10 +417,15 @@ static inline u16 FaceListQuadCount(u16 *faces) {
     return faces[1];
 }
 
+/* The `i`th u16 of the face at `face`. */
+static inline u16 FaceEntry(u16 *face, s32 i) {
+    return face[i];
+}
+
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 99.31% (fuzzy) 50 (objcmp) 50 (rawdiff) equivalent
+ * @note Match: 99.88% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -486,11 +491,13 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
         quadCount = FaceListQuadCount(faces);
         faces += 2;
         if (prim->flags & SHAPE_PRIMITIVE_FACE_KINDS) {
+            /* Artificial: the kinds and the quad's last index read through FaceEntry,
+             * so they are loaded as inlined return values, for register allocation. */
             for (j = 0; j < triCount; faces += 4, j++) {
-                AddBuildTri(root, slot, firstVertex, faces[0], faces[1], faces[2], faces[3]);
+                AddBuildTri(root, slot, firstVertex, faces[0], faces[1], faces[2], FaceEntry(faces, 3));
             }
             for (j = 0; j < quadCount; faces += 5, j++) {
-                AddBuildQuad(root, slot, firstVertex, faces[0], faces[1], faces[2], faces[3], faces[4]);
+                AddBuildQuad(root, slot, firstVertex, faces[0], faces[1], faces[2], FaceEntry(faces, 3), FaceEntry(faces, 4));
             }
         } else {
             for (j = 0; j < triCount; j++, faces += 3) {
