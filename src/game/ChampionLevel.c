@@ -133,7 +133,7 @@ typedef struct { u32 a, b; } WordPair;
 
 typedef struct { u32 a, b, c; } WordTriple;
 
-u8 g_characterVoiceBanks[20] = {
+u8 g_characterVoiceBanks[20] ATTRIBUTE_ALIGN(32) = {
     0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E, 0x0E, 0x0C,
     0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F, 0x0F, 0x12, 0x16, 0x17,
 };
@@ -807,7 +807,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
     }
 }
 
-static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
+static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done);
 
 static inline Actor *GetCatapult(PlayerState *rec) {
     return rec->catapult;
@@ -816,7 +816,12 @@ static inline Actor *GetCatapult(PlayerState *rec) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 98.26% (fuzzy) 212 (objcmp) 212 (rawdiff) equivalent
+ * @note Match: 100%
+ * @note The locals' declaration order sets their virtual register numbers,
+ *       and so which saved register each gets; the slot colour is read
+ *       through three byte pointers set up before the loop, and the retry
+ *       flag of the inlined FitShotToTarget lives here (`done`), so all three
+ *       colour with retail.
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
@@ -833,7 +838,6 @@ static inline Actor *GetCatapult(PlayerState *rec) {
  * by 10 degrees while the arc is blocked. Always returns 1 afterwards.
  */
 s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
-    Scene *scene = g_scene;
     Vec aimDelta;
     int activePlayer;
     s32 slot5;
@@ -841,6 +845,17 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
     s32 playerIndex;
     s32 primitiveIndex;
     ShapePrimitive *prim;
+    ShapeRecord *shape;
+    Actor *anim;
+    Scene *scene = g_scene;
+    PlayerState *rec;
+    PlayerState *slotRec;
+    s32 done;
+    PlayerState *rec2;
+    Actor *childA;
+    u8 *red;
+    u8 *green;
+    u8 *blue;
 
     if (level->phaseStep == 0) {
         void *tmp = level->snapshots;
@@ -855,8 +870,6 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
         }
         level->aimKeysHeld = 0;
         if (level->flags & 0x10400000) {
-            PlayerState *slotRec;
-
             SetTextBannerAnim(level->banner, 0, 0);
             level->field778 = 6;
             level->field8604 = 0.0f;
@@ -943,9 +956,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            PlayerState *rec = &level->playerStates[level->activePlayer];
-            Actor *anim;
-
+            rec = &level->playerStates[level->activePlayer];
             rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
             if (((RenderSlotExtraData *) anim->extraData)->modelKind == 0xB) {
@@ -960,19 +971,22 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             if (g_actorTable[6] != NULL) {
                 Actor *entry = g_actorTable[6];
                 /* Inline copy of GetActorShape: calling it changes this function's code. */
-                ShapeRecord *shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
+                shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
 
                 prim = &shape->firstPrimitive;
                 if (slot5 > 7) {
                     slot5 = 7;
                 }
+                red = &g_championSlotColors[slot5].r;
+                green = &g_championSlotColors[slot5].g;
+                blue = &g_championSlotColors[slot5].b;
                 primitiveIndex = 0;
                 while (primitiveIndex < shape->primitiveCount) {
                     DrawItemList *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
                     primitiveIndex += 1;
-                    slotTex->defaultChanColor.rgba.r = g_championSlotColors[slot5].r;
-                    slotTex->defaultChanColor.rgba.g = g_championSlotColors[slot5].g;
-                    slotTex->defaultChanColor.rgba.b = g_championSlotColors[slot5].b;
+                    slotTex->defaultChanColor.rgba.r = *red;
+                    slotTex->defaultChanColor.rgba.g = *green;
+                    slotTex->defaultChanColor.rgba.b = *blue;
                     prim = NextShapePrimitive(prim);
                 }
             }
@@ -984,9 +998,11 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             {
-                PlayerState *rec2 = &level->playerStates[level->activePlayer];
-                Actor *childA = rec2->frog;
-                Actor *childB = GetCatapult(rec2);
+                Actor *childB;
+
+                rec2 = &level->playerStates[level->activePlayer];
+                childA = rec2->frog;
+                childB = GetCatapult(rec2);
 
                 if (!(level->flags & 1)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
@@ -1054,7 +1070,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         {
                             u8 *teePos = (u8 *) &level->sweep.landing;
 
-                            FitShotToTarget(level, dist, teePos);
+                            FitShotToTarget(level, dist, teePos, &done);
                         }
 
                         if (level->sweep.path != NULL) {
@@ -2545,11 +2561,12 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
 /* Lowers the shot until its arc reaches `dist`: the speed that lands it
  * there, capped at the maximum; a steep shot that would hit the ground
- * before its apex is flattened by ten degrees and solved again. Used by
- * SetupLevelStateTurn. */
-static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
+ * before its apex is flattened by ten degrees and solved again. `*done` is
+ * the retry flag: set at the start of each attempt, cleared when the arc is
+ * blocked. Used by SetupLevelStateTurn. */
+static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done) {
     for (;;) {
-        s32 done = 1;
+        *done = 1;
 
         if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
             f32 sinV;
@@ -2578,13 +2595,13 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
                         level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                     }
                     if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
-                        done = 0;
+                        *done = 0;
                         level->sweep.angle -= 0.17453294f;
                     }
                 }
             }
         }
-        if (done) {
+        if (*done) {
             break;
         }
     }

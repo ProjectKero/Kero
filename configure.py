@@ -727,7 +727,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "game/ChampionLevel.c"),
+            Object(Matching, "game/ChampionLevel.c"),
             Object(Matching, "game/DrawShapePrimitive.c"),
             Object(Matching, "game/SceneViewCameras.c"),
             Object(NonMatching, "game/SaveSlotSelect.c"),
