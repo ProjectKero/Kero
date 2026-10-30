@@ -416,6 +416,37 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   values interleaved (copy 2's pointer above copy 1's loop counter), the
   loops were a nested helper: UpdateScorecardState matched once
   DrawScrollingBackdrop's tile loops became DrawBackdropTiles.
+- **Ask the allocator why.** `tools/oracle/dump.py UNIT FUNC variants.py
+  NAME "{'exchange': 'r34,r37'}"` prints, for two vregs, the
+  simplification pass each was pushed in, its degree then, the neighbour
+  whose removal let it in, and the registers select found free. A value
+  that enters pass 1 one degree under K only because a lower-numbered
+  neighbour was removed just before it swaps with a pass-2 value when
+  that neighbour is renumbered above it (UpdateBlackHoleTransfer:
+  declaring `basis` before `object`).
+- **Forced-load temporaries number below every inline local.** A
+  one-line inline whose return is a load or a call (`GetActorShape`,
+  `AllocTextureAnimation`) leaves an EFORCELOAD temporary that IR
+  lowering creates after all inline locals. Calling the function
+  directly makes the value a named local; reading the value into a local
+  of the consuming inline, declared after its counter, makes it an
+  inline local above that counter (InitFrogLauncher).
+- **An inline getter that keeps the value in its own local** (`SaveSlotData
+  *slot = g_currentSaveSlot; return slot;`, like FrogState) moves a value
+  from the named-local band into the `@` band, above the IR's
+  strength-reduction temporaries (ExitVsSetupState).
+- **Check the bands before spelling.** Replay (`trace.replay_many`) every
+  order that keeps named locals, `@` temporaries and codegen values in
+  their bands; if none is exact, no declaration order can do it and the
+  graph or a value's band has to change.
+- **A function-scope local shared by two blocks is split.** The lifetimes
+  pass gives the second web its own temporary (`@N`), coloured on its
+  own; one local per block keeps each a named local (UpdateVsSetupWizard's
+  `nextActive`).
+- **Keep a plain `static` helper's out-of-line copy if retail compiled
+  it.** When retail's `.sdata2` starts with that helper's constants, the
+  copy existed and was only dead-stripped at link; `static inline`
+  reorders the pool and breaks relocations elsewhere (BuildAimTrails).
 - **Simulate before you edit.** `coloring_trace.py --all` dumps the whole
   graph, and `tools/coloring_sim.py` replays simplify and select on it
   (reproducing 1.3.2 exactly). Import it to renumber nodes or add edges until it
