@@ -1551,6 +1551,12 @@ finish_hit_reaction:
         ReleaseFly(cachedHit);
     }
 }
+/* Stands the actor upright and puts it in movement pose `pose`. */
+static inline void StandUprightInPose(Actor *actor, s32 pose) {
+    StandUpright(actor);
+    SetMovementPose(actor, pose);
+}
+
 /* Puts the actor on the trajectory's point and stands it upright. */
 static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
     actor->pos = *trajectoryPos;
@@ -1560,7 +1566,7 @@ static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 99.59% (fuzzy) 53 (objcmp) 53 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1583,9 +1589,10 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
     Vec *node;
     Vec trajectoryPos;
     Vec start;
+    Vec delta;
 
     obj->supportNode = obj->contact = obj->groundNode = NULL;
-    atEnd = AdvanceTrackCursorAt(actor, obj, dt, &node);
+    atEnd = AdvanceTrackCursorAtVia(actor, obj, dt, &node, &delta);
 
     trajectoryPos = *node;
 
@@ -1667,8 +1674,8 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                         probeResult = ProbeDownOnto(hitNode, actor, obj, candidate);
 
                         if (probeResult != 0) {
-                            StandUpright(actor);
-                            SetMovementPose(actor, 0xE); return;
+                            StandUprightInPose(actor, 0xE);
+                            return;
                         }
 
                         switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
@@ -1731,8 +1738,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             }
             /* fallthrough */
             case 1: {
-                StandUpright(actor);
-                SetMovementPose(actor, 0xE);
+                StandUprightInPose(actor, 0xE);
                 break;
             }
             case 0:
