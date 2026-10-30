@@ -411,7 +411,7 @@ static inline void AddBuildQuad(OctreeRoot *root, s32 slot, u32 firstVertex, u16
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 99.02% (fuzzy) 70 (objcmp) 70 (rawdiff) equivalent
+ * @note Match: 99.20% (fuzzy) 58 (objcmp) 58 (rawdiff) equivalent
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -429,10 +429,10 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
     u16 triCount;
     u16 *faces;
     s32 slot;
-    OctreeVertex *vertex;
-    OctreeVertexDecoder decode;
     s32 j;
     s32 k;
+    OctreeVertexDecoder decode;
+    OctreeVertex *vertex;
 
     if (root->nodePool == NULL) {
         root->nodePool = CreateIndexedElementArray(sizeof(OctreeNode), 0x1000, 0x100);
@@ -467,8 +467,9 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
         decode = g_octreeVertexDecoders[prim->uvSetCount + ((prim->flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 4 : 0)];
         vertex = GetIndexedElement(root->buildVertices, firstVertex);
         for (k = 0; k < prim->vertexCount; k++) {
-            src = decode(&vertex[k], src);
-            GrowBoxToPoint(&root->node.min, &root->node.max, &vertex[k].pos);
+            src = decode(vertex, src);
+            GrowBoxToPoint(&root->node.min, &root->node.max, &vertex->pos);
+            vertex++;
         }
 
         faces = src;
