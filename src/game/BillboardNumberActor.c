@@ -299,18 +299,18 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             }
             {
                 f32 radius = actor->extentMax.z * actor->scale.z;
-                f32 tmp;
+                f32 term;
                 f32 dz = actor->pos.z;
                 f32 dx = actor->pos.x;
 
-                tmp = player->pos.z;
-                dz -= tmp;
+                term = player->pos.z;
+                dz -= term;
                 dx -= player->pos.x;
                 dx *= dx;
                 dx += dz * dz;
-                tmp = radius;
-                tmp *= radius;
-                if (dx < tmp && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
+                term = radius;
+                term *= radius;
+                if (dx < term && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, -1);
                 }
             }
