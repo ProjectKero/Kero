@@ -80,7 +80,7 @@ void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
 /**
  * @note Address: 0x8013B968
  * @note Size: 0x114
- * @note Match: 99.86% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Takes the table's next node, parses `data` into its bounds with
  * ParseResourceBlobAndComputeBounds and, if that succeeds, links it into
@@ -93,6 +93,8 @@ ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
     void *result;
     u8 bucket;
     u32 count;
+    s32 hash;
+    s32 key2, key3;
 
     count = table->count;
     node = &table->nodes[count];
@@ -101,8 +103,14 @@ ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
     result = ParseResourceBlobAndComputeBounds(data, dataSize, &node->body.bounds.vecA, &node->body.bounds.vecB);
     node->data = result;
     if (node->data != NULL) {
-        bucket = (RENDER_SLOT_KEY_HASH(key) >> 3) & 0xF;
+        // RENDER_SLOT_KEY_HASH, spelled out.
+        hash = (key[0] << 1) + (key[1] >> 1);
+        key2 = key[2];
+        key3 = key[3];
         node->type = 1;
+        hash += key2;
+        hash += key3;
+        bucket = ((hash + 0xD) >> 3) & 0xF;
         node->bucketIndex = bucket;
         node->key = key;
 
@@ -124,7 +132,7 @@ static inline void *AllocRenderSlotCopy(s32 size) {
 /**
  * @note Address: 0x8013B860
  * @note Size: 0x108
- * @note Match: 99.85% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Heap-copies `data`, takes the table's next node and builds its skeleton
  * from the copy with BuildAnimSkeleton; if that succeeds, links the node
@@ -139,6 +147,7 @@ AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const cha
     s32 bucket;
     void *result;
     u32 count;
+    s32 key2, key3;
 
     if (copy != NULL) {
         memcpy(copy, data, dataSize);
@@ -150,9 +159,14 @@ AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const cha
         result = BuildAnimSkeleton(&node->body.skeleton, copy);
         node->data = result;
         if (result != NULL) {
-            hash = RENDER_SLOT_KEY_HASH(key);
-            bucket = (hash >> 3) & 0xF;
+            // RENDER_SLOT_KEY_HASH, spelled out.
+            hash = (key[0] << 1) + (key[1] >> 1);
+            key2 = key[2];
+            key3 = key[3];
             node->type = 2;
+            hash += key2;
+            hash += key3;
+            bucket = ((hash + 0xD) >> 3) & 0xF;
             node->bucketIndex = bucket;
             node->key = key;
 
