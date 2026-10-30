@@ -127,10 +127,19 @@ static inline f32 SumOfSquares(f32 a, f32 b, f32 c) {
     return a * a + (b * b + c * c);
 }
 
+/* The squared length of the walker path segment starting at `segment`. */
+static inline f32 SegmentLengthSq(Vec *segment) {
+    f32 dy = segment[1].y - segment[0].y;
+    f32 dx = segment[1].x - segment[0].x;
+    f32 dz = segment[1].z - segment[0].z;
+
+    return SumOfSquares(dz, dx, dy);
+}
+
 /**
  * @note Address: 0x800432E4
  * @note Size: 0x5A0
- * @note Match: 99.88% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tick callback of a Cloud (actor code 9, Bottle Cap #36), which takes the level player and
  * sends it along a track. While `busy` is set nothing runs. Phase 0 waits for
@@ -191,19 +200,13 @@ s32 TickCloud(Scene *scene, Actor *actor) {
             MotionSweep *walker = ((RenderSlotExtraData *) player->extraData)->sweep;
             Vec *segment;
             Vec dir;
-            f32 dy;
-            f32 dx;
-            f32 dz;
             f32 length;
 
             dir.x = -player->rot[2].x;
             dir.y = 0.0f;
             dir.z = -player->rot[2].z;
             segment = &((Vec *) walker->path->data)[walker->pathCursor];
-            dy = segment[1].y - segment[0].y;
-            dx = segment[1].x - segment[0].x;
-            dz = segment[1].z - segment[0].z;
-            length = FastSqrt(SumOfSquares(dz, dx, dy));
+            length = FastSqrt(SegmentLengthSq(segment));
             StartWalkerLaunch(player, &dir, 20.0f * length, -0.1f);
             extra->phase = 2;
             extra->held = 0;
