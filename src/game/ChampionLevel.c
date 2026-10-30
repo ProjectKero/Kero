@@ -906,7 +906,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 s32 item = slotRec->pendingItem;
                 if (item > 0) {
                     slotRec->pendingItem = 0;
-                    slotRec->field76 = item;
+                    slotRec->usedPendingItem = item;
                     slotRec->thrownCount = 6;
                     UseStockedItem(item);
                 }
@@ -1877,7 +1877,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * Champion state 4, the wait after a throw. Without a pad (a CPU player)
  * a press on any player's pad counts. A press, level flag 0x800, or more
  * than 90 frames (counted in phaseStep) ends the wait. A nonzero
- * thrownCount is then consumed: 6 clears field76, any other removes
+ * thrownCount is then consumed: 6 clears usedPendingItem, any other removes
  * stocked item thrownCount - 1, moving the later ones down. The item icon
  * is hidden and the active item cleared. After the player's eighth stroke,
  * if not finished, it returns 0xB; otherwise it sets flag 0x10000000 and
@@ -1905,7 +1905,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (kind != 0) {
             if (kind == 6) {
-                rec->field76 = 0;
+                rec->usedPendingItem = 0;
             } else {
                 s32 i;
                 for (i = kind - 1; i < 4; i++) {
@@ -2895,7 +2895,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->stockedItems[2] = entry->stockedItems[2];
     rec->stockedItems[3] = entry->stockedItems[3];
     rec->stockedItems[4] = entry->stockedItems[4];
-    rec->field76 = 0;
+    rec->usedPendingItem = 0;
     rec->thrownCount = 0;
     rec->distances[1] = 0.0f;
     rec->distances[0] = 0.0f;

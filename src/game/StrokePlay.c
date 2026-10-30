@@ -1047,7 +1047,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
                 if (item > 0) {
                     slotRec->pendingItem = 0;
-                    slotRec->field76 = item;
+                    slotRec->usedPendingItem = item;
                     slotRec->thrownCount = 6;
                     UseStockedItem(item);
                 }
@@ -1954,7 +1954,7 @@ s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
 
         if (count != 0) {
             if (count == 6) {
-                rec->field76 = 0;
+                rec->usedPendingItem = 0;
             } else {
                 s32 i;
                 for (i = count - 1; i < 4; i++) {

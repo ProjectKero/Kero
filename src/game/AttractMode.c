@@ -963,41 +963,56 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     FinishFrameCopy();
 }
 
-/* Sets up the shot: the wind's extra acceleration, the animation's gravity scale, the speed (the
- * preset's, or the course's) and the fit of the shot to the target. */
-static inline void SetUpBallisticShot(LevelData *level, Actor *anim, PlayerState *rec, AttractCourse *cfg, LevelData *lv) {
-    ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
+/* The selected attract course's record: the shuffled course list's entry for
+ * the new-game step, or NULL outside steps 0 to 3. */
+static inline AttractCourse *GetAttractCourse(void) {
+    AttractCourse *course;
 
-    level->sweep.gravityScale = ((RenderSlotExtraData *) anim->extraData)->scale;
-    level->sweep.speed = BaseShotSpeed(level, rec);
-    level->sweep.maxSpeed = level->sweep.speed;
-    if (cfg != NULL) {
-        level->sweep.speed = cfg->speed;
+    if (g_attractCourseStep < 0) {
+        course = NULL;
+    } else if ((s8) g_attractCourseStep >= 4) {
+        course = NULL;
+    } else {
+        course = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];
     }
-    level->aimCharge = 0.0f;
-    level->sweep.windScale = rec->preset.params[3];
-    {
-        f32 dist;
-        Vec delta;
-        u8 *teePos;
+    return course;
+}
 
-        SubVecXZ(&delta, &level->aimFrom, &level->aimTarget);
-        dist = ComputeXZDistance(&delta.x);
-        if (dist < 2.0f) {
-            lv->flags |= 1;
-        } else {
-            lv->flags &= ~1;
+/* Tints the slot marker with slot `slot`'s colour (clamped to the last one). */
+static inline void TintSlotMarker(Actor *marker, s32 slot) {
+    if (marker != NULL) {
+        u8 *blue;
+        u8 *green;
+        /* Inline copy of GetActorShape: calling it changes this function's code. */
+        ShapeRecord *shape = g_scene->shapeTable->entries[marker->shapeIndex].shape;
+        ShapePrimitive *prim = &shape->firstPrimitive;
+        u8 *red;
+        s32 i;
+
+        if (slot > 7) {
+            slot = 7;
         }
+        red = &g_attractSlotColors[slot].r;
+        green = red + 1;
+        blue = red + 2;
+        for (i = 0; i < shape->primitiveCount; i++) {
+            DrawItemList *texSlot = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
 
-        teePos = (u8 *) &level->sweep.landing;
-        FitShotToTarget(level, dist, teePos);
+            texSlot->defaultChanColor.rgba.r = *red;
+            texSlot->defaultChanColor.rgba.g = *green;
+            texSlot->defaultChanColor.rgba.b = *blue;
+            prim = NextShapePrimitive(prim);
+        }
     }
 }
 
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.39% (fuzzy) 58 (objcmp) 58 (rawdiff) equivalent
+ * @note Match: 100%
+ * @note The locals' declaration order, the course and slot-marker inline
+ *       helpers and the shot setup written out here set the virtual register
+ *       numbers, so every value colours as in retail.
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
@@ -1009,19 +1024,21 @@ static inline void SetUpBallisticShot(LevelData *level, Actor *anim, PlayerState
  * game-state change when everyone has finished.
  */
 s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
+    PlayerState *slotRec;
+    s32 item;
+    s32 active;
+    PlayerState *cur;
+    s32 i;
+    PlayerState *rec;
     Scene *scene = g_scene;
+    SceneView *view;
+    Actor *child1;
+    Actor *anim;
     LevelData *lv = (LevelData *) level;
     AttractCourse *cfg;
-    s32 j;
 
     if (lv->phaseStep == 0) {
-        if (g_attractCourseStep < 0) {
-            cfg = NULL;
-        } else if ((s8) g_attractCourseStep >= 4) {
-            cfg = NULL;
-        } else {
-            cfg = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];
-        }
+        cfg = GetAttractCourse();
 
         FREE_IF_USED(level->snapshots);
 
@@ -1050,15 +1067,13 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             {
-                PlayerState *rec = &lv->playerStates[lv->activePlayer];
-                s32 item;
-
+                slotRec = &lv->playerStates[lv->activePlayer];
                 level->combo = 0;
-                item = rec->pendingItem;
+                item = slotRec->pendingItem;
                 if (item > 0) {
-                    rec->pendingItem = 0;
-                    rec->field76 = item;
-                    rec->thrownCount = 6;
+                    slotRec->pendingItem = 0;
+                    slotRec->usedPendingItem = item;
+                    slotRec->thrownCount = 6;
                     UseStockedItem(item);
                 }
             }
@@ -1069,10 +1084,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            s32 active;
-            PlayerState *cur = lv->playerStates;
-            s32 i;
-
+            cur = lv->playerStates;
             lv->playerStates[lv->activePlayer].nextColor = 3;
             active = lv->activePlayer;
             for (i = 0; i < lv->playerCount; i++, cur++) {
@@ -1100,35 +1112,13 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            PlayerState *rec = &lv->playerStates[lv->activePlayer];
-            Actor *anim;
-            Actor *child1;
-            SceneView *view;
-            s32 slot;
-
+            rec = &lv->playerStates[lv->activePlayer];
             rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
             child1 = rec->parts[0];
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
-            slot = level->roundsSinceFinish;
-            if (g_actorTable[6] != NULL) {
-                /* Inline copy of GetActorShape: calling it changes this function's code. */
-                ShapeRecord *shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
-                ShapePrimitive *prim = &shape->firstPrimitive;
-
-                if (slot > 7) {
-                    slot = 7;
-                }
-                for (j = 0; j < shape->primitiveCount; j++) {
-                    DrawItemList *texSlot = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
-
-                    texSlot->defaultChanColor.rgba.r = g_attractSlotColors[slot].r;
-                    texSlot->defaultChanColor.rgba.g = g_attractSlotColors[slot].g;
-                    texSlot->defaultChanColor.rgba.b = g_attractSlotColors[slot].b;
-                    prim = NextShapePrimitive(prim);
-                }
-            }
+            TintSlotMarker(g_actorTable[6], level->roundsSinceFinish);
 
             SetCharacterReaction(rec, 0);
             SetMovementPose(anim, 0);
@@ -1164,7 +1154,32 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             NormalizeVec3(&level->aimDir);
-            SetUpBallisticShot(level, anim, rec, cfg, lv);
+            ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
+
+            level->sweep.gravityScale = ((RenderSlotExtraData *) anim->extraData)->scale;
+            level->sweep.speed = BaseShotSpeed(level, rec);
+            level->sweep.maxSpeed = level->sweep.speed;
+            if (cfg != NULL) {
+                level->sweep.speed = cfg->speed;
+            }
+            level->aimCharge = 0.0f;
+            level->sweep.windScale = rec->preset.params[3];
+            {
+                f32 dist;
+                Vec delta;
+                u8 *teePos;
+
+                SubVecXZ(&delta, &level->aimFrom, &level->aimTarget);
+                dist = ComputeXZDistance(&delta.x);
+                if (dist < 2.0f) {
+                    lv->flags |= 1;
+                } else {
+                    lv->flags &= ~1;
+                }
+
+                teePos = (u8 *) &level->sweep.landing;
+                FitShotToTarget(level, dist, teePos);
+            }
 
             if (level->sweep.path != NULL) {
                 FreeIndexedElementArray(level->sweep.path);

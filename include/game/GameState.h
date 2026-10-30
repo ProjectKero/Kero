@@ -253,7 +253,8 @@ typedef struct PlayerState {
     f32 targetDistance;      /* 0x6C */
     u8 nextColor;            /* 0x70: the color the frog takes on landing (preset.color); set by scripts */
     u8 stockedItems[5];  /* 0x71 */
-    u8 field76;              /* 0x76 */
+    u8 usedPendingItem;      /* 0x76: the pending item in use this turn (thrownCount 6), cleared
+                              * once the throw is over */
     u8 thrownCount;          /* 0x77 */
     u8 frogIds[3];           /* 0x78: each of frogs[]'s roster id + 1 (g_activeFrogRosterTable, its g_playerKindPresets preset), 0 for none */
     u8 pad7B;
