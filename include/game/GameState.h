@@ -351,7 +351,8 @@ typedef struct LevelData {
     struct Actor *sceneActors[24]; /* 0x718: 24 at most, as the phase fields from 0x778 on show */
     u8 field778;                /* 0x778 */
     s8 field779;                /* 0x779 */
-    u8 field77A;                /* 0x77A */
+    u8 newRound;                /* 0x77A: set by PickNextUnfinishedPlayer when the turn order wraps
+                                 * back round to the first player */
     u8 combo;                   /* 0x77B: the combo, 0-3: each scored event and bonus bubble multiplies its points by combo + 1 */
     f32 field77C;               /* 0x77C */
     Vec swingStartPos;          /* 0x780: the thrown frog's position when the swing began */
@@ -362,7 +363,8 @@ typedef struct LevelData {
     u8 snapshotHead;            /* 0x800: where PushActorSnapshot writes next */
     u8 snapshotTail;            /* 0x801: where AllocSnapshotRingSlot takes the next one back */
     u8 snapshotCount;           /* 0x802: how many are held, at most 64 */
-    u8 field803;                /* 0x803 */
+    u8 roundsSinceFinish;       /* 0x803: rounds played since the first player finished; picks the
+                                 * slot marker's colour (at most 7) */
     f32 savedSideAccel;         /* 0x804: sweep.sideAccel saved by UseStockedItem for item 5, restored when it ends */
     ThrowResultScreen throwResult; /* 0x808 */
     CatalogDisplay catalog;     /* 0x1164: frog and item texts for the level's panels */

@@ -1036,7 +1036,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             lv->flags &= 0xED9FC11F;
-            if (level->field77A != 0) {
+            if (level->newRound != 0) {
                 if (lv->finishedCount == 0) {
                     level->finishBonus = 0x3E8;
                 } else {
@@ -1045,7 +1045,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     } else {
                         level->finishBonus -= 0x64;
                     }
-                    level->field803 += 1;
+                    level->roundsSinceFinish += 1;
                 }
             }
 
@@ -1111,7 +1111,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             child1 = rec->parts[0];
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
-            slot = level->field803;
+            slot = level->roundsSinceFinish;
             if (g_actorTable[6] != NULL) {
                 /* Inline copy of GetActorShape: calling it changes this function's code. */
                 ShapeRecord *shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;

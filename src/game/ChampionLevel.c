@@ -830,9 +830,9 @@ static inline Actor *GetCatapult(PlayerState *rec) {
  * to the next unfinished player unless this is the first turn (bit 22),
  * steps the finish bonus down each round and uses the new player's stocked
  * item. It then shows only the active player's models, recolours the slot
- * marker (g_actorTable[6]) by field803, places the aim reticle, starts the
- * aim camera behind the frog, and finds the launch speed: the character's
- * power at 45 degrees, scaled by the frog colour's throw scale, then,
+ * marker (g_actorTable[6]) by roundsSinceFinish, places the aim reticle,
+ * starts the aim camera behind the frog, and finds the launch speed: the
+ * character's power at 45 degrees, scaled by the frog colour's throw scale, then,
  * while that overshoots the target, the speed that lands on it, capped at
  * the maximum unless the aim is locked (flags bit 0), lowering the angle
  * by 10 degrees while the arc is blocked. Always returns 1 afterwards.
@@ -840,7 +840,7 @@ static inline Actor *GetCatapult(PlayerState *rec) {
 s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
     Vec aimDelta;
     int activePlayer;
-    s32 slot5;
+    s32 colorIndex;
     PlayerState *playerCursor;
     s32 playerIndex;
     s32 primitiveIndex;
@@ -887,7 +887,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 level->activePlayer = PickNextUnfinishedPlayer(level);
             }
             level->flags &= 0xED9FC11F;
-            if (level->field77A != 0) {
+            if (level->newRound != 0) {
                 if (level->finishedCount == 0) {
                     level->finishBonus = 0x3E8U;
                 } else {
@@ -897,7 +897,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     } else {
                         level->finishBonus = (t - 0x64);
                     }
-                    level->field803 = (level->field803 + 1);
+                    level->roundsSinceFinish = (level->roundsSinceFinish + 1);
                 }
             }
             slotRec = &level->playerStates[level->activePlayer];
@@ -967,19 +967,19 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             }
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
-            slot5 = level->field803;
+            colorIndex = level->roundsSinceFinish;
             if (g_actorTable[6] != NULL) {
                 Actor *entry = g_actorTable[6];
                 /* Inline copy of GetActorShape: calling it changes this function's code. */
                 shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
 
                 prim = &shape->firstPrimitive;
-                if (slot5 > 7) {
-                    slot5 = 7;
+                if (colorIndex > 7) {
+                    colorIndex = 7;
                 }
-                red = &g_championSlotColors[slot5].r;
-                green = &g_championSlotColors[slot5].g;
-                blue = &g_championSlotColors[slot5].b;
+                red = &g_championSlotColors[colorIndex].r;
+                green = &g_championSlotColors[colorIndex].g;
+                blue = &g_championSlotColors[colorIndex].b;
                 primitiveIndex = 0;
                 while (primitiveIndex < shape->primitiveCount) {
                     DrawItemList *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
