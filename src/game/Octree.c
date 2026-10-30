@@ -730,10 +730,65 @@ static inline s32 OctantOf(Vec *p, Vec *center) {
     return octant;
 }
 
+/* Reorders `tris` so the triangles of each octant are together, in octant
+ * order, given how many fall in each (`triCounts`). */
+static inline void SortTrisByOctant(OctreeBuildTri *tris, s32 triCount, u32 *triCounts) {
+    OctreeBuildTri *tri = tris;
+    OctreeBuildTri *search;
+    u32 *count;
+    s32 octant;
+    u32 j;
+
+    for (octant = 0, count = triCounts; octant < 7; octant++, count++) {
+        search = tri + *count;
+        for (j = 0; j < *count; tri++, j++) {
+            if (tri->octant != octant) {
+                for (; search < tris + triCount; search++) {
+                    if (search->octant == octant) {
+                        OctreeBuildTri swap;
+
+                        swap = *tri;
+                        *tri = *search;
+                        *search = swap;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* SortTrisByOctant for quads. */
+static inline void SortQuadsByOctant(OctreeBuildQuad *quads, s32 quadCount, u32 *quadCounts) {
+    OctreeBuildQuad *quad = quads;
+    OctreeBuildQuad *search;
+    u32 *count;
+    s32 octant;
+    u32 j;
+
+    for (octant = 0, count = quadCounts; octant < 7; octant++, count++) {
+        search = quad + *count;
+        for (j = 0; j < *count; quad++, j++) {
+            if (quad->octant != octant) {
+                for (; search < quads + quadCount; search++) {
+                    if (search->octant == octant) {
+                        OctreeBuildQuad swap;
+
+                        swap = *quad;
+                        *quad = *search;
+                        *search = swap;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 98.84% (fuzzy) 81 (objcmp) 81 (rawdiff) equivalent
+ * @note Match: 99.10% (fuzzy) 65 (objcmp) 65 (rawdiff) equivalent
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
@@ -749,13 +804,9 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     u32 quadCounts[8];
     Vec center;
     Vec min;
-    u32 *quadCountPtr;
     Vec max;
     OctreeBuildTri *tri;
     OctreeBuildQuad *quad;
-    u32 *count;
-    OctreeBuildTri *search;
-    u32 j;
     s32 octant;
     s32 i;
 
@@ -782,41 +833,8 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
         quadCounts[octant]++;
     }
 
-    tri = tris;
-    for (octant = 0, count = triCounts; octant < 7; octant++, count++) {
-        search = tri + *count;
-        for (j = 0; j < *count; tri++, j++) {
-            if (tri->octant != octant) {
-                for (; search < tris + triCount; search++) {
-                    if (search->octant == octant) {
-                        OctreeBuildTri swapTri;
-                        swapTri = *tri;
-                        *tri = *search;
-                        *search = swapTri;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    quad = quads;
-    for (octant = 0, count = quadCounts; octant < 7; octant++, count++) {
-        OctreeBuildQuad *searchQuad;
-        searchQuad = quad + *count;
-        for (j = 0; j < *count; quad++, j++) {
-            if (quad->octant != octant) {
-                for (; searchQuad < quads + quadCount; searchQuad++) {
-                    if (searchQuad->octant == octant) {
-                        OctreeBuildQuad swapQuad;
-                        swapQuad = *quad;
-                        *quad = *searchQuad;
-                        *searchQuad = swapQuad;
-                        break;
-                    }
-                }
-            }
-        }
-    }
+    SortTrisByOctant(tris, triCount, triCounts);
+    SortQuadsByOctant(quads, quadCount, quadCounts);
 
     min.x = FLT_MAX;
     min.y = FLT_MAX;
@@ -827,8 +845,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     tri = tris;
     quad = quads;
     for (i = 0; i < 8; i++) {
-        quadCountPtr = quadCounts;
-        if (triCounts[i] != 0 || quadCountPtr[i] != 0) {
+        if (triCounts[i] != 0 || quadCounts[i] != 0) {
             OctreeNode *child;
             child = PushIndexedElement(root->nodePool);
             if (child == NULL) {
@@ -842,7 +859,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
             child->max.x = LerpF32(node->min.x, node->max.x, g_octantBounds[i].maxX);
             child->max.y = LerpF32(node->min.y, node->max.y, g_octantBounds[i].maxY);
             child->max.z = LerpF32(node->min.z, node->max.z, g_octantBounds[i].maxZ);
-            if (!BuildOctreeCollisionNode(root, child, triCounts[i], tri, quadCountPtr[i], quad, vertices)) {
+            if (!BuildOctreeCollisionNode(root, child, triCounts[i], tri, quadCounts[i], quad, vertices)) {
                 return FALSE;
             }
             if (min.x > child->min.x) {
@@ -864,7 +881,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
                 max.z = child->max.z;
             }
             tri += triCounts[i];
-            quad += quadCountPtr[i];
+            quad += quadCounts[i];
         }
     }
     node->min = min;
@@ -1006,7 +1023,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 98.90% (fuzzy) 84 (objcmp) 84 (rawdiff) equivalent
+ * @note Match: 99.81% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer
@@ -1018,21 +1035,15 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
  */
 BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                      OctreeBuildQuad *quads) {
-    OctreeBuildQuad swapQuad;
     u32 triCounts[8];
     u32 quadCounts[8];
-    OctreeBuildTri swapTri;
     Vec center;
     Vec min;
     Vec max;
     OctreeBuildTri *tri;
     s32 octant;
     OctreeBuildQuad *quad;
-    OctreeBuildQuad *searchQuad;
     OctreeNode *child;
-    OctreeBuildTri *search;
-    u32 j;
-    u32 *count;
     s32 i;
 
     MidpointVec(&center, &node->max, &node->min);
@@ -1063,38 +1074,8 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
         quadCounts[octant]++;
     }
 
-    tri = tris;
-    for (octant = 0, count = triCounts; octant < 7; octant++, count++) {
-        search = tri + *count;
-        for (j = 0; j < *count; tri++, j++) {
-            if (tri->octant != octant) {
-                for (; search < tris + triCount; search++) {
-                    if (search->octant == octant) {
-                        swapTri = *tri;
-                        *tri = *search;
-                        *search = swapTri;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    quad = quads;
-    for (octant = 0, count = quadCounts; octant < 7; octant++, count++) {
-        searchQuad = quad + *count;
-        for (j = 0; j < *count; quad++, j++) {
-            if (quad->octant != octant) {
-                for (; searchQuad < quads + quadCount; searchQuad++) {
-                    if (searchQuad->octant == octant) {
-                        swapQuad = *quad;
-                        *quad = *searchQuad;
-                        *searchQuad = swapQuad;
-                        break;
-                    }
-                }
-            }
-        }
-    }
+    SortTrisByOctant(tris, triCount, triCounts);
+    SortQuadsByOctant(quads, quadCount, quadCounts);
 
     min.x = FLT_MAX;
     min.y = FLT_MAX;
