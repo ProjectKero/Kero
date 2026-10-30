@@ -207,10 +207,10 @@ static inline BOOL PushPointOutOfBox(SweepQueryContext *ctx, Actor *node) {
 }
 
 /* x * x + z * z. */
-static inline f32 LengthSqXZ(f32 x, f32 z) {
-    f32 sum = x * x;
-
-    return z * z + sum;
+static inline f32 LengthSqXZ(f32 z, f32 x) {
+    x *= x;
+    x += z * z;
+    return x;
 }
 
 /* Whether the probe segment (`start` to `start + delta`, in the node's local
@@ -622,8 +622,7 @@ s32 FindNodeHitBySweep(Actor *actor, Actor **hitNode, Vec *from, Vec *to, f32 ra
             }
             break;
         case 2: {
-            /* Inline copy of GetActorShape: calling it changes this function's code. */
-            f32 reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius * node->scale.x + sweep.threshold;
+                    f32 reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius * node->scale.x + sweep.threshold;
 
             if (SquareDistVec(&node->pos, &sweep.srcPoints[1]) < reach * reach) {
                 *hitNode = node;
@@ -911,7 +910,7 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
 /**
  * @note Address: 0x800B66E0
  * @note Size: 0x32C
- * @note Match: 99.51% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tests a segment (`rec->transformedPoints`, see ResolveActorSweepCollision's
  * doc comment for this shared layout) against `node`'s own
@@ -969,7 +968,6 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     }
 
     SubVec(&delta, &rec->transformedPoints[1], &rec->transformedPoints[0]);
-    /* Inline copy of GetActorShape: calling it changes this function's code. */
     radiusPlusThresh = g_scene->shapeTable->entries[n->shapeIndex].shape->radius + threshold;
 
     radiusSq = radiusPlusThresh * radiusPlusThresh;
@@ -979,7 +977,7 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     plane.normal.z = kSegmentIntersectZero;
     plane.d = -n->extentMax.y;
     if (CrossesPlane(&plane, &delta, &rec->transformedPoints[0], &hit) &&
-        LengthSqXZ(hit.x, hit.z) < radiusSq) {
+        LengthSqXZ(hit.z, hit.x) < radiusSq) {
         return 1;
     }
 
@@ -988,7 +986,7 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     plane.normal.z = kSegmentIntersectZero;
     plane.d = n->extentMin.y;
     if (CrossesPlane(&plane, &delta, &rec->transformedPoints[0], &hit) &&
-        LengthSqXZ(hit.x, hit.z) < radiusSq) {
+        LengthSqXZ(hit.z, hit.x) < radiusSq) {
         return 1;
     }
 
@@ -1155,18 +1153,18 @@ static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiu
         return FALSE;
     }
     SubVecXZ(&delta, b, a);
-    lenSq = LengthSqXZ(delta.x, delta.z);
+    lenSq = LengthSqXZ(delta.z, delta.x);
     if (lenSq < kSegmentIntersectEpsilon) {
-        distSq = LengthSqXZ(a->x, a->z);
+        distSq = LengthSqXZ(a->z, a->x);
     } else {
         /* Artificial: volatile re-read, kept for register allocation. */
         t = *(volatile f32 *) &delta.x * a->x;
         t = delta.z * a->z + t;
         t = -t;
         if (t <= kSegmentIntersectZero) {
-            distSq = LengthSqXZ(a->x, a->z);
+            distSq = LengthSqXZ(a->z, a->x);
         } else if (t >= lenSq) {
-            distSq = LengthSqXZ(b->x, b->z);
+            distSq = LengthSqXZ(b->z, b->x);
         } else {
             f32 inverseLength = ComputeXZInverseDistance(&delta.x);
             f32 cross = -delta.z * a->x + delta.x * a->z;
@@ -1190,7 +1188,7 @@ static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 98.86% (fuzzy) 25 (objcmp) 25 (rawdiff) equivalent
+ * @note Match: 99.45% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * Whether the capsule node `node` touches the box with the eight world-space
  * corners `corners`. The corners are moved into the node's frame; the box
@@ -1660,8 +1658,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
 
         if (flags & 0x80) {
             /* face/polygon candidate */
-            /* Inline copy of GetActorShape: calling it changes this function's code. */
-            ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+                    ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
             Vec *vertices;
             Vec *faceNormal;
             u16 *face;
@@ -2516,7 +2513,7 @@ static inline f32 CapPushOut(f32 depth) {
 /**
  * @note Address: 0x800B3768
  * @note Size: 0x4DC
- * @note Match: 99.68% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The capsule kind of PushSweepEndOutOfNode: a vertical cylinder with flat
  * caps at the node's local extentMax.y and extentMin.y, its radius from the
@@ -2555,7 +2552,6 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
             && (ctx->transformedPoints[0].y + threshold) < node->extentMin.y)) {
         return 0;
     }
-    /* Inline copy of GetActorShape: calling it changes this function's code. */
     reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius + threshold;
     SubVec(&delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
     reachSq = reach * reach;
@@ -2564,7 +2560,7 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
         plane.normal.y = kSegmentIntersectOne;
         plane.normal.z = kSegmentIntersectZero;
         plane.d = -node->extentMax.y;
-        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.x, hit.z) < reachSq) {
+        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.z, hit.x) < reachSq) {
             capPush = CapPushOut(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1]));
             ScaleVec(&ctx->delta, &plane.normal, capPush);
             return 1;
@@ -2573,7 +2569,7 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
         plane.normal.y = kBottomCapNormalY;
         plane.normal.z = kSegmentIntersectZero;
         plane.d = node->extentMin.y;
-        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.x, hit.z) < reachSq) {
+        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.z, hit.x) < reachSq) {
             capPush = CapPushOut(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1]));
             ScaleVec(&ctx->delta, &plane.normal, capPush);
             return 1;
