@@ -26,7 +26,6 @@
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
-#include "game/ActorShape.h"
 #include "game/ActorCode.h"
 #include "game/AnimationNodeState.h"
 #include "game/AlignedMtx44.h"
@@ -45,21 +44,18 @@ MotionTrailBuffer g_motionTrailBuffer;
 
 static f32 g_aimCurveTimings[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066667f, 4.8f };
 
-/* The launcher's carrier actors and its motion decal. */
+/* The launcher's carrier actors. */
 static inline Actor *AllocCarrier(Actor *parent) {
     return AllocChildActorWithShapeRecordBuffer(parent);
 }
 
-static inline Actor *AllocTextureAnimation(Actor *parent) {
-    return AllocAnimationNode(parent, ANIMATION_KIND_TEXTURE_KEYFRAMES, ANIMATION_EASING_LINEAR);
-}
-
-/* Binds the textures of `shape`'s primitives in turn, up to the fifth, and
- * returns the fifth one's texture id. A shape with fewer primitives leaves
- * `texture` unset. */
-static inline u16 BindShapeTexturesUpTo(ShapeRecord *shape) {
+/* Binds the textures of `actor`'s shape primitives in turn, up to the fifth,
+ * and returns the fifth one's texture id. A shape with fewer primitives
+ * leaves `texture` unset. */
+static inline u16 BindShapeTexturesUpTo(Actor *actor) {
     u16 texture;
     s32 j;
+    ShapeRecord *shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
     ShapePrimitive *prim = &shape->firstPrimitive;
 
     for (j = 0; j < shape->primitiveCount; j++) {
@@ -93,7 +89,7 @@ static inline AnimationNodeState *PlaceLandingAtCurve(Vec *offset, AlignedMtx44 
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 99.79% (fuzzy) 7 (objcmp) 7 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -146,7 +142,6 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
         j = g_motionTrailBuffer.ring[i].color;
         AppendColorKeyframe(rainbow, j, g_motionTrailBuffer.ring[i].time);
     }
-    /* Inline copy of GetActorShape: calling it changes this function's code. */
     shape = g_scene->shapeTable->entries[curve->shapeIndex].shape;
     prim = &shape->firstPrimitive;
     for (i = 0; i < shape->primitiveCount; i++) {
@@ -158,15 +153,14 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
         prim = NextShapePrimitive(prim);
     }
 
-    targetDecal = AllocTextureAnimation(curve);
+    targetDecal = AllocAnimationNode(curve, ANIMATION_KIND_TEXTURE_KEYFRAMES, ANIMATION_EASING_LINEAR);
     ((AnimationNodeState *) rainbow->extraData)->u.colorKeys.target = targetDecal;
     aim->targetDecal = targetDecal;
     AddTextureKeyframe(targetDecal);
     for (j = 0; j < g_motionTrailBuffer.entryCount2; j++) {
         g_motionTrailBuffer.trackedKinds[j] = AppendTextureKeyframe(targetDecal, g_motionTrailBuffer.entryKinds2[j], g_motionTrailBuffer.entryTimes2[j], 4);
     }
-    shape = GetActorShape(curve);
-    g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = BindShapeTexturesUpTo(shape);
+    g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = BindShapeTexturesUpTo(curve);
     SetActorModelFlags(aim->rainbow, 1);
     SetTextureKeyframeFlags(aim->targetDecal, 1);
     return curve;
