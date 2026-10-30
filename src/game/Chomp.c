@@ -30,9 +30,27 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/DistSqXZ.h"
 
 /* The launcher gadget's grab radius, scaled by its actor at init. */
 f32 g_chompGrabRadius = 2.0f;
+
+/* Starts the event the tracker's log holds for its current step. */
+static inline void StartTrackerStepEvent(Actor *actor, s32 id) {
+    KeroVM *records = g_scene->vm;
+
+    StartKeroFiberAt(records, id, (s32) actor, GetTrackerStep(&g_timedEventPhaseLog));
+}
+
+/* A random yaw offset within the launcher's spread, either way. */
+static inline s32 RollLaunchJitter(ChompExtraData *extra) {
+    s32 jitter = MTRandomSmall() % extra->yawSpread;
+
+    if (MTRandomSmall() & 1) {
+        jitter *= -1;
+    }
+    return jitter;
+}
 
 /**
  * State 2 of TickChomp: waits the second duration, then either replays the
@@ -65,9 +83,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
             SetAnimationFramesRepeats(extra->child, 1);
             id = GetTimedEventLogId(&g_timedEventPhaseLog, GetTrackerStep(&g_timedEventPhaseLog));
             if (id != 0) {
-                KeroVM *records = g_scene->vm;
-
-                StartKeroFiberAt(records, id, (s32) actor, GetTrackerStep(&g_timedEventPhaseLog));
+                StartTrackerStepEvent(actor, id);
             }
             if (extra->sfx != NULL) {
                 ReleaseActor(g_scene->actorPool, extra->sfx);
@@ -140,7 +156,7 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 99.68% (fuzzy) 29 (objcmp) 29 (rawdiff) equivalent
+ * @note Match: 99.83% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
@@ -170,11 +186,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             }
             player = g_levelData->player;
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-                Vec delta;
-
-                delta.x = actor->pos.x - player->pos.x;
-                delta.z = actor->pos.z - player->pos.z;
-                if (delta.z * delta.z + delta.x * delta.x <= g_chompGrabRadius * g_chompGrabRadius
+                if (DistSqXZ(&actor->pos, &player->pos) <= g_chompGrabRadius * g_chompGrabRadius
                     && player->pos.y < 1.4f + (2.0f + extra->home.y)
                     && !(((CarriedExtraData *) player->extraData)->flags & 0x80)) {
                     s32 i;
@@ -262,10 +274,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 random = MTRandomFloat();
                 speed = Fmodf(random, spread);
                 speed = reach + speed;
-                jitter = MTRandomSmall() % extra->yawSpread;
-                if (MTRandomSmall() & 1) {
-                    jitter *= -1;
-                }
+                jitter = RollLaunchJitter(extra);
                 RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
                 RotatePoint(&launchDir, &launchDir, yawMtx.m);
                 part->anchor = launchDir;
