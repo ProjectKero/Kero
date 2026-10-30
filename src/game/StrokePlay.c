@@ -147,18 +147,22 @@ u8 g_strokePlayZoneEntries[4][3] = {
     { 0x00, 0x00, 0x00 },
 };
 
-u8 g_strokePlaySlotColors[32] = {
-    0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0xFF,
-    0xFF, 0x00, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF,
-    0xFA, 0x66, 0x40, 0xFF, 0x80, 0xE6, 0xF5, 0xFF,
-    0xF0, 0xF0, 0x80, 0xFF, 0xE8, 0x80, 0xF0, 0xFF,
+GXColor g_strokePlaySlotColors[8] = {
+    { 0xFF, 0xFF, 0xFF, 0xFF },
+    { 0x00, 0x00, 0xFF, 0xFF },
+    { 0xFF, 0x00, 0x00, 0xFF },
+    { 0x00, 0xFF, 0x00, 0xFF },
+    { 0xFA, 0x66, 0x40, 0xFF },
+    { 0x80, 0xE6, 0xF5, 0xFF },
+    { 0xF0, 0xF0, 0x80, 0xFF },
+    { 0xE8, 0x80, 0xF0, 0xFF },
 };
 
 extern u8 g_scriptCounter;
 
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex);
-static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
+static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done);
 
 /* The distance from `b` to `a` in the XZ plane. */
 static inline f32 DistanceXZBetween(Vec *a, Vec *b) {
@@ -932,10 +936,42 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
     return -1;
 }
 
+/* Tints the slot marker with slot `slot`'s colour (clamped to the last one). */
+static inline void TintSlotMarker(Actor *marker, s32 slot) {
+    if (marker != NULL) {
+        u8 *blue;
+        u8 *green;
+        /* Inline copy of GetActorShape: calling it changes this function's code. */
+        ShapeRecord *shape = g_scene->shapeTable->entries[marker->shapeIndex].shape;
+        ShapePrimitive *prim = &shape->firstPrimitive;
+        u8 *red;
+        s32 i;
+
+        if (slot > 7) {
+            slot = 7;
+        }
+        red = &g_strokePlaySlotColors[slot].r;
+        green = red + 1;
+        blue = red + 2;
+        for (i = 0; i < shape->primitiveCount; i++) {
+            DrawItemList *texSlot = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
+
+            texSlot->defaultChanColor.rgba.r = *red;
+            texSlot->defaultChanColor.rgba.g = *green;
+            texSlot->defaultChanColor.rgba.b = *blue;
+            prim = NextShapePrimitive(prim);
+        }
+    }
+}
+
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 99.73% (fuzzy) 41 (objcmp) 41 (rawdiff) equivalent
+ * @note Match: 100%
+ * @note The locals' declaration order (here and in TintSlotMarker), the
+ *       slot colour read through byte pointers, and FitShotToTarget's
+ *       retry flag living here (`done`) set the virtual register numbers,
+ *       so every value colours as in retail.
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -950,8 +986,8 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
  * the frog.
  */
 s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
-    ShapeRecord *shape;
-    ShapePrimitive *prim;
+    Actor *anim;
+    PlayerState *rec;
     Scene *scene = g_scene;
     LevelData *lv = (LevelData *) level;
 
@@ -1003,16 +1039,16 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             {
-                PlayerState *rec = &lv->playerStates[lv->activePlayer];
+                PlayerState *slotRec = &lv->playerStates[lv->activePlayer];
                 s32 item;
 
                 level->combo = 0;
-                item = rec->pendingItem;
+                item = slotRec->pendingItem;
 
                 if (item > 0) {
-                    rec->pendingItem = 0;
-                    rec->field76 = item;
-                    rec->thrownCount = 6;
+                    slotRec->pendingItem = 0;
+                    slotRec->field76 = item;
+                    slotRec->thrownCount = 6;
                     UseStockedItem(item);
                 }
             }
@@ -1055,36 +1091,16 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
         {
             Actor *child1;
-            Actor *anim;
-            PlayerState *rec = &lv->playerStates[lv->activePlayer];
             SceneView *view;
-            s32 slot;
-            s32 j;
             f32 height;
 
+            rec = &lv->playerStates[lv->activePlayer];
             rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
             child1 = rec->parts[0];
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
-            slot = level->field803;
-            if (g_actorTable[6] != NULL) {
-                /* Inline copy of GetActorShape: calling it changes this function's code. */
-                shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
-                prim = &shape->firstPrimitive;
-
-                if (slot > 7) {
-                    slot = 7;
-                }
-                for (j = 0; j < shape->primitiveCount; j++) {
-                    DrawItemList *texSlot = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
-
-                    texSlot->defaultChanColor.rgba.r = g_strokePlaySlotColors[slot * 4];
-                    texSlot->defaultChanColor.rgba.g = g_strokePlaySlotColors[slot * 4 + 1];
-                    texSlot->defaultChanColor.rgba.b = g_strokePlaySlotColors[slot * 4 + 2];
-                    prim = NextShapePrimitive(prim);
-                }
-            }
+            TintSlotMarker(g_actorTable[6], level->field803);
 
             SetCharacterReaction(rec, 0);
             SetMovementPose(anim, 0);
@@ -1151,6 +1167,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.windScale = rec->preset.params[3];
             {
                 f32 dist;
+                s32 done;
                 u8 *teePos;
 
                 dist = DistanceXZBetween(&level->aimFrom, &level->aimTarget);
@@ -1161,7 +1178,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 }
 
                 teePos = (u8 *) &level->sweep.landing;
-                FitShotToTarget(level, dist, teePos);
+                FitShotToTarget(level, dist, teePos, &done);
             }
 
             if (level->sweep.path != NULL) {
@@ -2261,10 +2278,12 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
 
 /* Lowers the shot until its arc reaches `dist`: the speed that lands it
  * there, capped at the maximum; a steep shot that would hit the ground
- * before its apex is flattened by ten degrees and solved again. */
-static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
+ * before its apex is flattened by ten degrees and solved again. `*done` is
+ * the retry flag: set at the start of each attempt, cleared when the arc is
+ * blocked. */
+static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done) {
     for (;;) {
-        s32 done = 1;
+        *done = 1;
 
         if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
             f32 sinV;
@@ -2276,9 +2295,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
             SinCosPoly(&sinV, &cosV, -level->sweep.angle);
             gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
             if (gate > 0.0f) {
-                f32 quotient = (9.81f * level->sweep.gravityScale) / gate;
-
-                level->sweep.speed = dist * FastSqrt(quotient);
+                level->sweep.speed = dist * FastSqrt((9.81f * level->sweep.gravityScale) / gate);
                 if (level->flags & 1) {
                     break;
                 }
@@ -2293,13 +2310,13 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
                         level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                     }
                     if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
-                        done = 0;
+                        *done = 0;
                         level->sweep.angle -= 0.17453294f;
                     }
                 }
             }
         }
-        if (done) {
+        if (*done) {
             break;
         }
     }

@@ -795,7 +795,7 @@ config.libs = [
             Object(Matching, "game/LaunchPad.c"),
             Object(Matching, "game/Elevator.c"),
             Object(Matching, "game/DirtClod.c"),
-            Object(NonMatching, "game/StrokePlay.c"),
+            Object(Matching, "game/StrokePlay.c"),
             Object(NonMatching, "game/AttractMode.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
             Object(Matching, "game/AttractCourseTable.c"),
             Object(Matching, "game/TableSearch.c"),
