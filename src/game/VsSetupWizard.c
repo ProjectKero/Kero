@@ -708,7 +708,7 @@ static inline u8 GetOrderedPad(VsSetupWizard *wizard, int index) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 99.90% (fuzzy) 35 (objcmp) 35 (rawdiff) equivalent
+ * @note Match: 99.91% (fuzzy) 29 (objcmp) 29 (rawdiff) equivalent
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `catchUpFrames` catch-up ticks of the phase machine (`phase`: the
@@ -761,7 +761,6 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     VsWizardIcon *pickIcon;
     VsWizardIcon *gridIcon;
     int foundPlayer;
-    int nextActive;
     VsWizardIcon *lastPickIcon;
 
     for (rowIndex = 0; rowIndex < catchUpFrames; rowIndex++) {
@@ -1141,6 +1140,8 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
         case 5:
             wizard->startDelay = (wizard->startDelay - (1.0f / 30.0f));
             if (wizard->startDelay < 0.0f) {
+                int nextActive;
+
                 foundPlayer = 0;
                 nextActive = 0;
                 exitReasonValue = 2;
@@ -1198,9 +1199,11 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             gridIcons = wizard->itemIcons[activePlayer];
             pickIcons = &wizard->icons[68 + pickRowBase];
             if (padTrig & 0x1000) {
+                int nextActive;
+
                 wizard->playerPanelX[activePlayer].target = -640.0f;
                 wizard->playerPanelX[activePlayer].rate = 0.3f;
-                                scanIndex = activePlayer + 1;
+                scanIndex = activePlayer + 1;
                 foundNext = 0;
                 nextActive = 0;
                 g_levelTransitionParams.players[activePlayer].stockedItems[0] = wizard->picks[activePlayer][0];
