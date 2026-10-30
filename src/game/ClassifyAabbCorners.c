@@ -138,9 +138,7 @@ void ResolveNodeAabb(Actor *node, register Vec *outMin, register Vec *outMax) {
 
     pCorners = corners;
     loopCount = 2;
-    ASM {
-        ACCUMULATE_CORNER_EXTENTS(pCorners, outMin, outMax, loopCount)
-    }
+    ACCUMULATE_CORNER_EXTENTS(pCorners, outMin, outMax, loopCount);
 }
 
 /**

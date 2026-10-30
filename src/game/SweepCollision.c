@@ -1476,9 +1476,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
             register s32 loopCount = 2;
             register f32 ps_7, ps_6, ps_5, ps_4, ps_3, ps_2, ps_1, ps_0;
 
-            ASM {
-                ACCUMULATE_CORNER_EXTENTS(pCorners, pMin, pMax, loopCount)
-            }
+            ACCUMULATE_CORNER_EXTENTS(pCorners, pMin, pMax, loopCount);
         }
 
         if (!(out->boxMax.x < boxMin.x) && !(out->boxMin.x > boxMax.x) &&
