@@ -1008,7 +1008,7 @@ static inline void DrawVsPlayerRowCells(VsArenaSetupState *state, s32 row, s32 y
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
- * @note Match: 99.51% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
+ * @note Match: 99.77% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Draws the player rows of the VS arena setup (tab 1), faded by that
  * tab's glow: the header, then for each of the four rows its label and a
@@ -1022,7 +1022,9 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     s32 color = (u8) (s32) (255.0f * state->tabGlow[1].level) | 0xFFFF0000 | 0xFF00;
     s32 *rowY;
     s32 row;
+    u32 cellColor;
     s32 y;
+    s32 i;
 
     BindRenderSlotIcon(g_actorTable[4]);
     SetColoredTexturedQuadState(1);
@@ -1039,10 +1041,10 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
         DrawColoredQuadAtCorners(&g_vsEntryRects[row + 0x11], 1, color, 0xB4, rowCenter - half, 0xDC, rowCenter + half);
     }
 
-    for (row = 0, y = 0x93; row < 4; y += 0x50, row++) {
-        u32 cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].level * (2.0f * (state->widgets[row].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
+    for (i = 0, y = 0x93; i < 4; y += 0x50, i++) {
+        cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].level * (2.0f * (state->widgets[i].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
 
-        DrawVsPlayerRowCells(state, row, y, cellColor);
+        DrawVsPlayerRowCells(state, i, y, cellColor);
     }
 
     BindVsArenaBadge();
