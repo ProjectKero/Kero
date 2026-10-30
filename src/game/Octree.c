@@ -874,6 +874,11 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     return TRUE;
 }
 
+/* The root's vertex remap table. */
+static inline u32 *OctreeVertexRemap(OctreeRoot *root) {
+    return root->vertexRemap;
+}
+
 /* Clears `remap` and counts each build vertex's uses by the faces into `remap` and returns
  * the mask of the draw slots the faces use. */
 static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount, OctreeBuildTri *tri,
@@ -881,7 +886,7 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
     u64 slotMask;
     s32 i;
 
-    memset(root->vertexRemap, 0, root->vertexRemapCount * 4);
+    memset(remap, 0, root->vertexRemapCount * 4);
     slotMask = 0;
     for (i = 0; i < triCount; i++) {
         remap[tri->vtxIndex[0]]++;
@@ -904,7 +909,7 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 99.58% (fuzzy) 13 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -920,7 +925,7 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
 BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                                 OctreeBuildQuad *quads) {
     s32 faceCount;
-    u32 *remap = root->vertexRemap;
+    u32 *remap = OctreeVertexRemap(root);
     OctreeVertex *vertices;
     u64 slotMask;
     s32 vertexCount;
@@ -930,9 +935,9 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 
     slotMask = CountFaceVertexUses(root, remap, triCount, tris, quadCount, quads);
 
-    for (i = 0, vertexCount = 0; i < root->vertexRemapCount; remap++, i++) {
-        if (*remap != 0) {
-            *remap = ++vertexCount;
+    for (i = 0, vertexCount = 0; i < root->vertexRemapCount; i++) {
+        if (remap[i] != 0) {
+            remap[i] = ++vertexCount;
         }
     }
     node->slotMask = slotMask;

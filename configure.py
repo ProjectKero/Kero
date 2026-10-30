@@ -979,7 +979,7 @@ config.libs = [
             Object(Matching, "game/SceneLight.c"),
             Object(Matching, "game/DrawOctreeNodeSlot.c"),
             Object(Matching, "game/CollectLeafNodesRecursive.c"),
-            Object(NonMatching, "game/Octree.c"),
+            Object(Matching, "game/Octree.c"),
         ],
     },
     {
