@@ -337,6 +337,15 @@ value-numbering and stage views need gc2 probes, so they don't work on
 
 ## Diagnose before tuning
 
+- **A register retail picks that no neighbour in your graph explains**
+  (it skips r0 with nothing live in r0) can come from a block that was
+  rescheduled after allocation. A block scheduled before allocation is
+  scheduled again only if an instruction in it was removed in between
+  (PCode_UnlinkInstruction clears the "scheduled" flag): a coalesced copy,
+  or a dead instruction the post-allocation peephole drops. Retail then
+  coloured a different pre-allocation order. The oracle's `schedule` view
+  lists the blocks "after the allocation". DrawStrokePlayPopup: `flags & X ?
+  TRUE : FALSE` leaves a dead `& X` that gets the block rescheduled.
 - **A callee-saved register that retail saves but never touches** (a
   `stfd f31`/`stw rN` in the prologue, restored in the epilogue, with no
   use in the body) is not a register-allocation tie-break and no ordering

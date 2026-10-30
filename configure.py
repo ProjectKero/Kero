@@ -800,7 +800,7 @@ config.libs = [
             Object(Matching, "game/AttractCourseTable.c"),
             Object(Matching, "game/TableSearch.c"),
             Object(Matching, "game/GetActiveWidgetRecordMask.c"),
-            Object(NonMatching, "game/StrokePlayHudDraw.c"),
+            Object(Matching, "game/StrokePlayHudDraw.c"),
             Object(Matching, "game/SaveScreen.c"),
             Object(Matching, "game/Ending.c"),
             Object(Matching, "game/ChampionIntro.c"),
