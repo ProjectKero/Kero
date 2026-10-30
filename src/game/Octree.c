@@ -897,47 +897,10 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
     return slotMask;
 }
 
-/* Appends each used slot's triangles and quads to the slot pools and records their counts. The counters
- * and cursors stay the caller's. */
-static inline void BuildSlotFaceLists(OctreeNode *node, OctreeRoot *root, s32 *faceCount, s32 *i, OctreeBuildTri **tri, OctreeBuildTri *tris, s32 triCount, s32 *j, OctreeBuildQuad **quad, OctreeBuildQuad *quads, s32 quadCount) {
-    s32 slot;
-
-    for (slot = 0; slot < 64; slot++) {
-        if (node->slotMask & ((u64) 1 << slot)) {
-            node->slotTris[slot] = (OctreeFace *) root->slotTriPool->count;
-            for (*faceCount = *i = 0, *tri = tris; *i < triCount; (*tri)++, (*i)++) {
-                if (slot == (*tri)->slot) {
-                    u8 *face = PushIndexedElement(root->slotTriPool);
-
-                    (*faceCount)++;
-                    face[0] = (u8) root->vertexRemap[(*tri)->vtxIndex[0]] - 1;
-                    face[1] = (u8) root->vertexRemap[(*tri)->vtxIndex[1]] - 1;
-                    face[2] = (u8) root->vertexRemap[(*tri)->vtxIndex[2]] - 1;
-                }
-            }
-            node->slotTriCount[slot] = *faceCount;
-
-            node->slotQuads[slot] = (OctreeFace *) root->slotQuadPool->count;
-            for (*faceCount = *j = 0, *quad = quads; *j < quadCount; (*quad)++, (*j)++) {
-                if (slot == (*quad)->slot) {
-                    u8 *face = PushIndexedElement(root->slotQuadPool);
-
-                    (*faceCount)++;
-                    face[0] = (u8) root->vertexRemap[(*quad)->vtxIndex[0]] - 1;
-                    face[1] = (u8) root->vertexRemap[(*quad)->vtxIndex[1]] - 1;
-                    face[2] = (u8) root->vertexRemap[(*quad)->vtxIndex[2]] - 1;
-                    face[3] = (u8) root->vertexRemap[(*quad)->vtxIndex[3]] - 1;
-                }
-            }
-            node->slotQuadCount[slot] = *faceCount;
-        }
-    }
-}
-
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 99.31% (fuzzy) 83 (objcmp) 83 (rawdiff) equivalent
+ * @note Match: 99.46% (fuzzy) 67 (objcmp) 67 (rawdiff) equivalent
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -952,15 +915,14 @@ static inline void BuildSlotFaceLists(OctreeNode *node, OctreeRoot *root, s32 *f
  */
 BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                                 OctreeBuildQuad *quads) {
-    s32 j;
-    OctreeBuildQuad *quad;
-    OctreeBuildTri *tri;
+    s32 faceCount;
     u32 *remap = root->vertexRemap;
     OctreeVertex *vertices;
     u64 slotMask;
     s32 vertexCount;
-    s32 faceCount;
+    s32 j;
     s32 i;
+    s32 k;
 
     slotMask = CountFaceVertexUses(root, remap, triCount, tris, quadCount, quads);
 
@@ -983,17 +945,46 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     node->vertices = (OctreeVertex *) root->vertexPool->count;
     vertices = GetIndexedElementData(root->buildVertices);
     /* Artificial: dead count, kept for register allocation. */
-    for (i = faceCount = 0; i < root->vertexRemapCount; i++) {
-        if (root->vertexRemap[i] != 0) {
+    for (k = j = 0; k < root->vertexRemapCount; k++) {
+        if (root->vertexRemap[k] != 0) {
             OctreeVertex *dst = PushIndexedElement(root->vertexPool);
 
-            *dst = vertices[i];
+            *dst = vertices[k];
             GrowBoxToPoint(&node->min, &node->max, &dst->pos);
-            faceCount++;
+            j++;
         }
     }
 
-    BuildSlotFaceLists(node, root, &faceCount, &i, &tri, tris, triCount, &j, &quad, quads, quadCount);
+    for (i = 0; i < 64; i++) {
+        if (node->slotMask & ((u64) 1 << i)) {
+            node->slotTris[i] = (OctreeFace *) root->slotTriPool->count;
+            for (faceCount = j = 0; j < triCount; j++) {
+                if (i == tris[j].slot) {
+                    u8 *face = PushIndexedElement(root->slotTriPool);
+
+                    faceCount++;
+                    face[0] = (u8) root->vertexRemap[tris[j].vtxIndex[0]] - 1;
+                    face[1] = (u8) root->vertexRemap[tris[j].vtxIndex[1]] - 1;
+                    face[2] = (u8) root->vertexRemap[tris[j].vtxIndex[2]] - 1;
+                }
+            }
+            node->slotTriCount[i] = faceCount;
+
+            node->slotQuads[i] = (OctreeFace *) root->slotQuadPool->count;
+            for (faceCount = j = 0; j < quadCount; j++) {
+                if (i == quads[j].slot) {
+                    u8 *face = PushIndexedElement(root->slotQuadPool);
+
+                    faceCount++;
+                    face[0] = (u8) root->vertexRemap[quads[j].vtxIndex[0]] - 1;
+                    face[1] = (u8) root->vertexRemap[quads[j].vtxIndex[1]] - 1;
+                    face[2] = (u8) root->vertexRemap[quads[j].vtxIndex[2]] - 1;
+                    face[3] = (u8) root->vertexRemap[quads[j].vtxIndex[3]] - 1;
+                }
+            }
+            node->slotQuadCount[i] = faceCount;
+        }
+    }
 
     node->isRenderLeaf = vertexCount;
     node->triCount = triCount;
