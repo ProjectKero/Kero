@@ -172,6 +172,11 @@ static inline s32 GetItemActionKind(u8 slot) {
     return kind;
 }
 
+/* The running level's data. */
+static inline LevelData *GetLevelData(void) {
+    return g_levelData;
+}
+
 /* The active player's record. */
 static inline PlayerState *GetActivePlayerState(void) {
     return &g_levelData->playerStates[g_levelData->activePlayer];
@@ -1085,7 +1090,7 @@ static inline s32 BindFrogMarkerTexture(ThrowResultScreen *screen, s32 frogKind)
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 99.66% (fuzzy) 41 (objcmp) 41 (rawdiff) equivalent
+ * @note Match: 99.80% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
  *
  * The throw-result board, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateSuddenDeathThrowResult takes
@@ -1202,7 +1207,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     }
 
     {
-        LevelData *level = g_levelData;
+        LevelData *level = GetLevelData();
 
         BeginMarkerBoardQuads();
 
