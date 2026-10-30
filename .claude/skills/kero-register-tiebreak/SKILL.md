@@ -1253,6 +1253,25 @@ but a load that picks the other slot can be a real bug (Shop's swapped
 - **Factor a repeated `(T *)base + off` cast into a `static inline`
   helper** when 2+ locals swap registers wholesale; a real call boundary
   colors registers differently even when fully inlined.
+- **One inline helper per switch case (state machines).** Tick and
+  update functions were written as one small function per phase: big
+  phases stay out of line (Smushy's ThrowFrogFromSmushy), small ones
+  were `static inline` and fold into the switch. A helper's locals are
+  numbered as inline `@` locals, between the function's named locals
+  and the CSE/codegen temporaries, a slot no in-case spelling reaches.
+  When a case's value (often `g_levelData->player`) sits in a CSE
+  temporary and colours too late, move the case into a helper that
+  reads the value once and passes it on (TickSmushy 16 -> 0: phases 0
+  and 7 as GrabNearbyPlayer/ReleaseLeavingPlayer, with a player-taking
+  IsPlayerFlatNear). Keep them `static inline`: plain `static` also
+  inlines but leaves out-of-line copies retail does not have, which
+  objcmp (functions only) does not catch; check `nm` against retail.
+- **A value in an inline helper's local, not the caller's.** Same idea
+  outside switches: PointAimAt (the caller's local labelled before the
+  inlines in its body), LoadResultsDemoArchive (one named `link` shared
+  by four sites instead of an inline re-reading `extra->link`),
+  LengthSqXZ (`x *= x; x += z * z;` with x the later parameter, since
+  arguments bind last-first).
 - **A loop or small block as an inline helper.** When a loop's counter
   and cursors (or a zero shared between stores and a loop counter) get
   the wrong registers, write the loop as a `static inline` helper with
@@ -1341,6 +1360,19 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   written at that point, not before it.
 
 ## Values, copies and reloads
+
+- **A CSE temporary retail does not have.** If a wrong register is an
+  `@` CSE temporary (`dump.py ... "{'cse': True}"`), look for what made
+  it: a type mismatch (a `u32` local holding an `s32` field becomes
+  `typcon(*var)` placed at first use: DrawChampionTrailMarkerDecal), a
+  compare that repeats only part of an assignment (`slot == -1` on the
+  bare s8 load vs `activeSlot = (s32) load`: UpdateLevelState, fixed by
+  reading into an s32 local first), or an inline re-reading a field the
+  caller already read.
+- **Search with the neighbours too.** When trace.search finds no exact
+  renumbering, rerun it (or `replay_many` over permutations) with
+  `nodes` including correctly-coloured neighbours of the wrong nodes;
+  the fix may need them to move (ProbeNodeGroundHeight's d/dz).
 
 - **Which copies survive (gc2 `IroPropagate.c`).** The first
   copy-propagation pass runs before loop depths exist, so every `x = y`
