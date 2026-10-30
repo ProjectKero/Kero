@@ -366,10 +366,52 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
     return s + 1;
 }
 
+/* Appends the triangle (i0, i1, i2) of the primitive whose vertices start at
+ * `firstVertex` to the root's buildTris, with its slot, kind and center. */
+static inline void AddBuildTri(OctreeRoot *root, s32 slot, u32 firstVertex, u16 i0, u16 i1, u16 i2, u16 kind) {
+    OctreeBuildTri *tri = PushIndexedElement(root->buildTris);
+    OctreeVertex *v0;
+    OctreeVertex *v1;
+    OctreeVertex *v2;
+
+    tri->slot = slot;
+    tri->vtxIndex[0] = i0 + firstVertex;
+    tri->vtxIndex[1] = i1 + firstVertex;
+    tri->vtxIndex[2] = i2 + firstVertex;
+    tri->kind = kind;
+    v0 = GetIndexedElement(root->buildVertices, tri->vtxIndex[0]);
+    v1 = GetIndexedElement(root->buildVertices, tri->vtxIndex[1]);
+    v2 = GetIndexedElement(root->buildVertices, tri->vtxIndex[2]);
+    AddVec(&tri->center, &v0->pos, &v1->pos);
+    AddVecInPlace(&tri->center, &v2->pos);
+    ScaleVec(&tri->center, &tri->center, 0.33333334f);
+}
+
+/* AddBuildTri for the quad (i0, i1, i2, i3), into buildQuads. */
+static inline void AddBuildQuad(OctreeRoot *root, s32 slot, u32 firstVertex, u16 i0, u16 i1, u16 i2, u16 i3, u16 kind) {
+    OctreeBuildQuad *quad = PushIndexedElement(root->buildQuads);
+    OctreeVertex *v0;
+    OctreeVertex *v1;
+    OctreeVertex *v2;
+    OctreeVertex *v3;
+
+    quad->slot = slot;
+    quad->vtxIndex[0] = i0 + firstVertex;
+    quad->vtxIndex[1] = i1 + firstVertex;
+    quad->vtxIndex[2] = i2 + firstVertex;
+    quad->vtxIndex[3] = i3 + firstVertex;
+    quad->kind = kind;
+    v0 = GetIndexedElement(root->buildVertices, quad->vtxIndex[0]);
+    v1 = GetIndexedElement(root->buildVertices, quad->vtxIndex[1]);
+    v2 = GetIndexedElement(root->buildVertices, quad->vtxIndex[2]);
+    v3 = GetIndexedElement(root->buildVertices, quad->vtxIndex[3]);
+    AverageVec4(&quad->center, &v0->pos, &v1->pos, &v2->pos, &v3->pos);
+}
+
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 97.57% (fuzzy) 172 (objcmp) 172 (rawdiff) equivalent
+ * @note Match: 98.23% (fuzzy) 114 (objcmp) 114 (rawdiff)
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -379,24 +421,18 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
  * Returns TRUE.
  */
 BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
-    s32 j;
-    u16 quadCount;
-    u32 firstVertex;
-    OctreeVertexDecoder decode;
-    u16 *faces;
-    s32 slot;
-    OctreeVertex *v2;
-    ShapePrimitive *prim;
-    u16 triCount;
-    OctreeVertex *v3;
-    OctreeVertex *v1;
-    OctreeVertex *vertex;
-    s32 k;
     ShapeRecord *shape = root->shapeTable->entries[node->shapeIndex].shape;
-    OctreeBuildTri *tri;
-    OctreeBuildQuad *quad;
-    OctreeVertex *v0;
+    ShapePrimitive *prim;
+    OctreeVertexDecoder decode;
+    OctreeVertex *vertex;
+    u32 firstVertex;
+    u16 *faces;
+    u16 triCount;
+    u16 quadCount;
+    s32 slot;
     s32 i;
+    s32 j;
+    s32 k;
 
     if (root->nodePool == NULL) {
         root->nodePool = CreateIndexedElementArray(sizeof(OctreeNode), 0x1000, 0x100);
@@ -430,9 +466,9 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
         GrowIndexedElementArray(root->buildVertices, root->buildVertices->count + prim->vertexCount);
         decode = g_octreeVertexDecoders[prim->uvSetCount + ((prim->flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 4 : 0)];
         vertex = GetIndexedElement(root->buildVertices, firstVertex);
-        for (j = 0; j < prim->vertexCount; j++) {
-            src = decode(&vertex[j], src);
-            GrowBoxToPoint(&root->node.min, &root->node.max, &vertex[j].pos);
+        for (k = 0; k < prim->vertexCount; k++) {
+            src = decode(&vertex[k], src);
+            GrowBoxToPoint(&root->node.min, &root->node.max, &vertex[k].pos);
         }
 
         faces = src;
@@ -441,82 +477,17 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
         faces += 2;
         if (prim->flags & SHAPE_PRIMITIVE_FACE_KINDS) {
             for (j = 0; j < triCount; faces += 4, j++) {
-                u16 kind = faces[3];
-                u16 i2 = faces[2];
-                u16 i1 = faces[1];
-                u16 i0 = faces[0];
-
-                tri = PushIndexedElement(root->buildTris);
-                tri->slot = slot;
-                tri->vtxIndex[0] = i0 + firstVertex;
-                tri->vtxIndex[1] = i1 + firstVertex;
-                tri->vtxIndex[2] = i2 + firstVertex;
-                tri->kind = kind;
-                v0 = GetIndexedElement(root->buildVertices, tri->vtxIndex[0]);
-                v1 = GetIndexedElement(root->buildVertices, tri->vtxIndex[1]);
-                v2 = GetIndexedElement(root->buildVertices, tri->vtxIndex[2]);
-                AddVec(&tri->center, &v0->pos, &v1->pos);
-                AddVecInPlace(&tri->center, &v2->pos);
-                ScaleVec(&tri->center, &tri->center, 0.33333334f);
+                AddBuildTri(root, slot, firstVertex, faces[0], faces[1], faces[2], faces[3]);
             }
             for (j = 0; j < quadCount; faces += 5, j++) {
-                u16 kind = faces[4];
-                u16 i3 = faces[3];
-                u16 i2 = faces[2];
-                u16 i1 = faces[1];
-                u16 i0 = faces[0];
-
-                quad = PushIndexedElement(root->buildQuads);
-                quad->slot = slot;
-                quad->vtxIndex[0] = i0 + firstVertex;
-                quad->vtxIndex[1] = i1 + firstVertex;
-                quad->vtxIndex[2] = i2 + firstVertex;
-                quad->vtxIndex[3] = i3 + firstVertex;
-                quad->kind = kind;
-                v0 = GetIndexedElement(root->buildVertices, quad->vtxIndex[0]);
-                v1 = GetIndexedElement(root->buildVertices, quad->vtxIndex[1]);
-                v2 = GetIndexedElement(root->buildVertices, quad->vtxIndex[2]);
-                v3 = GetIndexedElement(root->buildVertices, quad->vtxIndex[3]);
-                AverageVec4(&quad->center, &v0->pos, &v1->pos, &v2->pos, &v3->pos);
+                AddBuildQuad(root, slot, firstVertex, faces[0], faces[1], faces[2], faces[3], faces[4]);
             }
         } else {
-            for (j = 0; j < triCount; j++, faces += 3) {
-                u16 i2 = faces[2];
-                u16 i1 = faces[1];
-                u16 i0 = faces[0];
-
-                tri = PushIndexedElement(root->buildTris);
-                tri->slot = slot;
-                tri->vtxIndex[0] = i0 + firstVertex;
-                tri->vtxIndex[1] = i1 + firstVertex;
-                tri->vtxIndex[2] = i2 + firstVertex;
-                tri->kind = 0;
-                v0 = GetIndexedElement(root->buildVertices, tri->vtxIndex[0]);
-                v1 = GetIndexedElement(root->buildVertices, tri->vtxIndex[1]);
-                v2 = GetIndexedElement(root->buildVertices, tri->vtxIndex[2]);
-                AddVec(&tri->center, &v0->pos, &v1->pos);
-                AddVecInPlace(&tri->center, &v2->pos);
-                ScaleVec(&tri->center, &tri->center, 0.33333334f);
+            for (k = 0; k < triCount; faces += 3, k++) {
+                AddBuildTri(root, slot, firstVertex, faces[0], faces[1], faces[2], 0);
             }
             for (k = 0; k < quadCount; faces += 4, k++) {
-                u16 i0;
-                u16 i3 = faces[3];
-                u16 i2 = faces[2];
-                u16 i1 = faces[1];
-
-                i0 = faces[0];
-                quad = PushIndexedElement(root->buildQuads);
-                quad->slot = slot;
-                quad->vtxIndex[0] = i0 + firstVertex;
-                quad->vtxIndex[1] = i1 + firstVertex;
-                quad->vtxIndex[2] = i2 + firstVertex;
-                quad->vtxIndex[3] = i3 + firstVertex;
-                quad->kind = 0;
-                v0 = GetIndexedElement(root->buildVertices, quad->vtxIndex[0]);
-                v1 = GetIndexedElement(root->buildVertices, quad->vtxIndex[1]);
-                v2 = GetIndexedElement(root->buildVertices, quad->vtxIndex[2]);
-                v3 = GetIndexedElement(root->buildVertices, quad->vtxIndex[3]);
-                AverageVec4(&quad->center, &v0->pos, &v1->pos, &v2->pos, &v3->pos);
+                AddBuildQuad(root, slot, firstVertex, faces[0], faces[1], faces[2], faces[3], 0);
             }
         }
     }
