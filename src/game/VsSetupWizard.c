@@ -513,15 +513,17 @@ void InitVsSetupState(void) {
     g_frameTimeNeedsReset = 1;
 }
 
-/* The items player `i` has stocked. */
-static inline u8 *GetStockedItems(LevelTransitionPlayerRecord *players, int i) {
-    return players[i].stockedItems;
+/* The save slot being played. */
+static inline SaveSlotData *CurrentSaveSlot(void) {
+    SaveSlotData *slot = g_currentSaveSlot;
+
+    return slot;
 }
 
 /**
  * @note Address: 0x8008150C
  * @note Size: 0xE8
- * @note Match: 98.53% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Exit handler of GAME_STATE_VS_SETUP (13). Copies each player's stocked
  * items and frog into g_currentSaveSlot (stockedItems, partyFrogs); every
@@ -530,17 +532,15 @@ static inline u8 *GetStockedItems(LevelTransitionPlayerRecord *players, int i) {
  */
 void ExitVsSetupState(void) {
     LevelTransitionPlayerRecord *players = g_levelTransitionParams.players;
-    SaveSlotData *slot = g_currentSaveSlot;
+    SaveSlotData *slot = CurrentSaveSlot();
     int i;
 
     for (i = 0; i < 4; i++) {
-        u8 *items = GetStockedItems(players, i);
-
-        slot->stockedItems[0] = items[0];
-        slot->stockedItems[1] = items[1];
-        slot->stockedItems[2] = items[2];
-        slot->stockedItems[3] = items[3];
-        slot->stockedItems[4] = items[4];
+        slot->stockedItems[0] = players[i].stockedItems[0];
+        slot->stockedItems[1] = players[i].stockedItems[1];
+        slot->stockedItems[2] = players[i].stockedItems[2];
+        slot->stockedItems[3] = players[i].stockedItems[3];
+        slot->stockedItems[4] = players[i].stockedItems[4];
         slot->partyFrogs[0] = players[i].field2 + 1;
         slot->partyFrogs[1] = 0;
         slot->partyFrogs[2] = 0;
