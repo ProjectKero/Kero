@@ -881,7 +881,7 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
     u64 slotMask;
     s32 i;
 
-    memset(remap, 0, root->vertexRemapCount * 4);
+    memset(root->vertexRemap, 0, root->vertexRemapCount * 4);
     slotMask = 0;
     for (i = 0; i < triCount; i++) {
         remap[tri->vtxIndex[0]]++;
@@ -904,7 +904,7 @@ static inline u64 CountFaceVertexUses(OctreeRoot *root, u32 *remap, s32 triCount
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 99.46% (fuzzy) 67 (objcmp) 67 (rawdiff) equivalent
+ * @note Match: 99.58% (fuzzy) 13 (objcmp) 13 (rawdiff)
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
