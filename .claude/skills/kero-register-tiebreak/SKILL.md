@@ -448,6 +448,12 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   `g_global`, which CSE turns into a temporary; the later reads keep `p`.
   `(T *)g_global` makes the right side a conversion: one value, one
   number, same code (AdvanceStrokePlayTurn).
+- **"Remove any one of these coalesced nodes" means a value retail never
+  had.** When trace.search's only fixes are removals of argument copies
+  in one region, look there for a local that only relays a value into a
+  call (`id = x->shapeIndex; Append(child, id, ...)`): its webs leave
+  coalesced copies that never leave the graph. Pass the expression
+  straight through (TickChomp).
 - **Check the bands before spelling.** Replay (`trace.replay_many`) every
   order that keeps named locals, `@` temporaries and codegen values in
   their bands; if none is exact, no declaration order can do it and the

@@ -927,7 +927,7 @@ config.libs = [
             Object(Matching, "game/UpdateCallbackAnimation.c"),  # fn_8005A32C: kind 26 of UpdateMotionNode, calls the motion's optional callback.
             Object(Matching, "game/CopyTexBindingCacheEntry.c"),
             Object(Matching, "game/GetSceneTextureId.c"),
-            Object(NonMatching, "game/Chomp.c"),
+            Object(Matching, "game/Chomp.c"),
             Object(Matching, "game/TimedEventPhaseLog.c"),
             Object(Matching, "game/Bomb.c"),
             Object(Matching, "game/SpawnGlowRingNode.c"),
