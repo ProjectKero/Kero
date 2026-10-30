@@ -254,11 +254,11 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 }
 
 /* Lowers the frog onto the teleporter; once it is level, puts it on the orbit and turns it
- * tangent to it. Returns the frog. */
-static inline Actor *SettleFrogOntoTeleporter(Actor *player, Actor *actor, FrogTeleporterState *state, Scene *scene) {
+ * tangent to it. */
+static inline void SettleFrogOntoTeleporter(Actor *actor, FrogTeleporterState *state, Scene *scene) {
+    Actor *player = g_levelData->player;
     f32 limit;
 
-    player = g_levelData->player;
     limit = actor->pos.y - 0.5f;
     if (player->pos.y <= limit) {
         f32 dx;
@@ -293,7 +293,6 @@ static inline Actor *SettleFrogOntoTeleporter(Actor *player, Actor *actor, FrogT
     } else {
         player->pos.y = player->pos.y - scene->frameDt;
     }
-    return player;
 }
 
 /**
@@ -349,7 +348,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
             }
             break;
         case FROG_TELEPORTER_SETTLE:
-            player = SettleFrogOntoTeleporter(player, actor, state, scene);
+            SettleFrogOntoTeleporter(actor, state, scene);
             break;
         case FROG_TELEPORTER_TILT:
             player = g_levelData->player;
