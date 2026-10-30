@@ -408,10 +408,19 @@ static inline void AddBuildQuad(OctreeRoot *root, s32 slot, u32 firstVertex, u16
     AverageVec4(&quad->center, &v0->pos, &v1->pos, &v2->pos, &v3->pos);
 }
 
+/* The triangle and quad counts at the head of a primitive's face list. */
+static inline u16 FaceListTriCount(u16 *faces) {
+    return faces[0];
+}
+
+static inline u16 FaceListQuadCount(u16 *faces) {
+    return faces[1];
+}
+
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 99.20% (fuzzy) 58 (objcmp) 58 (rawdiff) equivalent
+ * @note Match: 99.31% (fuzzy) 50 (objcmp) 50 (rawdiff) equivalent
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -473,8 +482,8 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
         }
 
         faces = src;
-        triCount = faces[0];
-        quadCount = faces[1];
+        triCount = FaceListTriCount(faces);
+        quadCount = FaceListQuadCount(faces);
         faces += 2;
         if (prim->flags & SHAPE_PRIMITIVE_FACE_KINDS) {
             for (j = 0; j < triCount; faces += 4, j++) {
@@ -484,10 +493,10 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
                 AddBuildQuad(root, slot, firstVertex, faces[0], faces[1], faces[2], faces[3], faces[4]);
             }
         } else {
-            for (k = 0; k < triCount; k++, faces += 3) {
+            for (j = 0; j < triCount; j++, faces += 3) {
                 AddBuildTri(root, slot, firstVertex, faces[0], faces[1], faces[2], 0);
             }
-            for (k = 0; k < quadCount; faces += 4, k++) {
+            for (j = 0; j < quadCount; faces += 4, j++) {
                 AddBuildQuad(root, slot, firstVertex, faces[0], faces[1], faces[2], faces[3], 0);
             }
         }
