@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
+#include "game/DistSqXZ.h"
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ClodExtraData.h"
@@ -95,10 +96,17 @@ void SetClodField25(Actor *actor, s32 value) {
     extra->field25 = value;
 }
 
+/* Whether `frog` stands within 1 of `end` on the ground. */
+static inline s32 IsFrogAtEnd(Actor *frog, Vec *end) {
+    Vec *pos = &frog->pos;
+
+    return DistSqXZ(pos, end) < 1.0f;
+}
+
 /**
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
- * @note Match: 99.20% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
+ * @note Match: 99.74% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
  *
  * State 0 of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
  * of the trigger while the player stands (state 6, not hurt). Within one unit
@@ -116,29 +124,13 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
             return 0;
         }
         if (((RenderSlotExtraData *) player->extraData)->pose == 6 && !(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
-            f32 distSq;
-            f32 dx;
-            f32 dz;
-
-            dz = player->pos.z - extra->endB.z;
-            dx = player->pos.x - extra->endB.x;
-            /* Artificial: self-assignment, kept for register allocation. */
-            extra->endA.z = extra->endA.z;
-            distSq = dx * dx;
-            distSq = dz * dz + distSq;
-            if (distSq < 1.0f) {
+            if (IsFrogAtEnd(player, &extra->endB)) {
                 taken = 1;
                 StartActorEvent(extra->trigger, 2);
-            } else {
-                dz = player->pos.z - extra->endA.z;
-                dx = player->pos.x - extra->endA.x;
-                distSq = dx * dx;
-                distSq = dz * dz + distSq;
-                if (distSq < 1.0f) {
-                    taken = 1;
-                    extra->flags |= 1;
-                    StartActorEvent(extra->trigger, 1);
-                }
+            } else if (IsFrogAtEnd(player, &extra->endA)) {
+                taken = 1;
+                extra->flags |= 1;
+                StartActorEvent(extra->trigger, 1);
             }
             if (taken != 0) {
                 AlignedMtx44 basis;
