@@ -1213,7 +1213,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 99.97% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview
@@ -1840,12 +1840,10 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 state->widgets[177 + playerIndex * 5 + slotIndex].target = g_vsSlotPos[17 + slotIndex].y;
                                 state->widgets[177 + playerIndex * 5 + slotIndex].rate = 0.4f;
                             }
-                            x0 = g_vsSlotPos[18 + slotIndex].x;
-                            state->widgets[89 + playerIndex * 5 + slotIndex].target = x0;
-                            state->widgets[89 + playerIndex * 5 + slotIndex].current = x0;
-                            y0 = g_vsSlotPos[18 + slotIndex].y;
-                            state->widgets[177 + playerIndex * 5 + slotIndex].target = y0;
-                            state->widgets[177 + playerIndex * 5 + slotIndex].current = y0;
+                            state->widgets[89 + playerIndex * 5 + slotIndex].current =
+                                state->widgets[89 + playerIndex * 5 + slotIndex].target = g_vsSlotPos[18 + slotIndex].x;
+                            state->widgets[177 + playerIndex * 5 + slotIndex].current =
+                                state->widgets[177 + playerIndex * 5 + slotIndex].target = g_vsSlotPos[18 + slotIndex].y;
                             state->pickedItems[playerIndex][state->pickedCount[playerIndex]] = removedItem;
                             if (state->stockedItemCounts[removedItem] == 0) {
                                 /* The item's stock icon reappears, flying from the picked
@@ -1854,12 +1852,10 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 s32 stockX = row + removedItem + 0x15;
                                 s32 stockY = row + removedItem + 0x6D;
 
-                                x0 = g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x;
-                                state->widgets[stockX].target = x0;
-                                state->widgets[stockX].current = x0;
-                                y0 = g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y;
-                                state->widgets[stockY].target = y0;
-                                state->widgets[stockY].current = y0;
+                                state->widgets[stockX].current = state->widgets[stockX].target =
+                                    g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x;
+                                state->widgets[stockY].current = state->widgets[stockY].target =
+                                    g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y;
                                 state->widgets[stockX].target = g_vsSlotPos[removedItem].x;
                                 state->widgets[stockX].rate = 0.4f;
                                 state->widgets[stockY].target = g_vsSlotPos[removedItem].y;
