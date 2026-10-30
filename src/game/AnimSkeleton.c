@@ -224,44 +224,6 @@ void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr
     }
 }
 
-/* LerpAnimKeyframes written out as statements, for SampleAnimBoneTrack. */
-#ifdef __MWERKS__ // clang-format off
-#define LERP_ANIM_KEYFRAMES(pos, from, to, keyA, keyB, tv)               \
-    do {                                                                \
-        register AnimKeyframe *a_ = (keyA);                             \
-        register AnimKeyframe *b_ = (keyB);                             \
-        register f32 t_ = (tv);                                         \
-        register f32 axy;                                               \
-        register f32 az;                                                \
-        register f32 bxy;                                               \
-        register f32 bz;                                                \
-        register f32 *dst_;                                             \
-        dst_ = (f32 *) (pos);                                           \
-        asm { psq_l axy, 0(a_), 0, ANIM_GQR_POS;                        \
-              psq_l az, 4(a_), 1, ANIM_GQR_POS;                         \
-              psq_l bxy, 0(b_), 0, ANIM_GQR_POS;                        \
-              psq_l bz, 4(b_), 1, ANIM_GQR_POS;                         \
-              ps_sub bxy, bxy, axy;                                     \
-              ps_sub bz, bz, az;                                        \
-              ps_madds0 bxy, bxy, t_, axy;                              \
-              ps_madds0 bz, bz, t_, az;                                 \
-              psq_st bxy, 0(dst_), 0, 0;                                \
-              psq_st bz, 8(dst_), 1, 0 }                                \
-        dst_ = (f32 *) (from);                                          \
-        asm { psq_l axy, 8(a_), 0, ANIM_GQR_ROT;                        \
-              psq_l az, 12(a_), 0, ANIM_GQR_ROT;                        \
-              psq_st axy, 0(dst_), 0, 0;                                \
-              psq_st az, 8(dst_), 0, 0 }                                \
-        dst_ = (f32 *) (to);                                            \
-        asm { psq_l axy, 8(b_), 0, ANIM_GQR_ROT;                        \
-              psq_l az, 12(b_), 0, ANIM_GQR_ROT;                        \
-              psq_st axy, 0(dst_), 0, 0;                                \
-              psq_st az, 8(dst_), 0, 0 }                                \
-    } while (0)
-#else // clang-format on
-#define LERP_ANIM_KEYFRAMES(pos, from, to, keyA, keyB, tv) LerpAnimKeyframes(pos, from, to, keyA, keyB, tv)
-#endif
-
 /**
  * @note Address: 0x8012AD58
  * @note Size: 0x13C
@@ -272,25 +234,57 @@ void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr
  * before `time` and the next one, or both zero when the track has no
  * keyframes.
  */
-inline void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternion *rot) {
-    AnimKeyframe *key = FindAnimKeyframe(&bone->tracks[anim], time);
+void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternion *rot) {
+    register AnimKeyframe *key = FindAnimKeyframe(&bone->tracks[anim], time);
 
     if (key != NULL) {
-        f32 t = (time - key->time) / (f32) (key[1].time - key->time);
+        register f32 t = (time - key->time) / (f32) (key[1].time - key->time);
         AlignedQuaternion from;
         AlignedQuaternion to;
+#ifdef __MWERKS__
+        register f32 axy;
+        register f32 az;
+        register f32 bxy;
+        register f32 bz;
+        register f32 *dst;
+#endif
 
-        LERP_ANIM_KEYFRAMES(pos, &from, &to, key, &key[1], t);
+        /* Paired-single code: the keyframes dequantize through GQRs
+         * ANIM_GQR_POS and ANIM_GQR_ROT, which only psq_l/psq_st can do. */
+#ifdef __MWERKS__ // clang-format off
+        dst = (f32 *) pos;
+        asm {
+            psq_l     axy, 0(key), 0, ANIM_GQR_POS
+            psq_l     az, 4(key), 1, ANIM_GQR_POS
+            psq_l     bxy, 16(key), 0, ANIM_GQR_POS
+            psq_l     bz, 20(key), 1, ANIM_GQR_POS
+            ps_sub    bxy, bxy, axy
+            ps_sub    bz, bz, az
+            ps_madds0 bxy, bxy, t, axy
+            ps_madds0 bz, bz, t, az
+            psq_st    bxy, 0(dst), 0, 0
+            psq_st    bz, 8(dst), 1, 0
+        }
+        dst = (f32 *) &from;
+        asm {
+            psq_l  axy, 8(key), 0, ANIM_GQR_ROT
+            psq_l  az, 12(key), 0, ANIM_GQR_ROT
+            psq_st axy, 0(dst), 0, 0
+            psq_st az, 8(dst), 0, 0
+        }
+        dst = (f32 *) &to;
+        asm {
+            psq_l  axy, 24(key), 0, ANIM_GQR_ROT
+            psq_l  az, 28(key), 0, ANIM_GQR_ROT
+            psq_st axy, 0(dst), 0, 0
+            psq_st az, 8(dst), 0, 0
+        }
+#else // clang-format on
+        LerpAnimKeyframes(pos, &from, &to, key, &key[1], t);
+#endif
         QuatSlerp(rot, &from, &to, t);
     } else {
-        /* Inline copy of SplatVec: calling it changes this function's code. */
-        pos->x = 0.0f;
-        pos->y = 0.0f;
-        pos->z = 0.0f;
-        rot->w = 0.0f;
-        rot->z = 0.0f;
-        rot->y = 0.0f;
-        rot->x = 0.0f;
+        rot->x = rot->y = rot->z = rot->w = pos->z = pos->y = pos->x = 0.0f;
     }
 }
 

@@ -1038,7 +1038,7 @@ config.libs = [
             Object(Matching, "game/PoolNodeList.c"),
             Object(Matching, "game/LinkPoolNodeToChain.c"),
             Object(Matching, "game/ShapeTable.c"),
-            Object(NonMatching, "game/AnimSkeleton.c"),  # code identical; SampleAnimBoneTrack is emitted out of definition order (an explicit inline)
+            Object(Matching, "game/AnimSkeleton.c"),
             Object(Matching, "game/BlendVertexSkinningWeights.c"),
             Object(NonMatching, "game/ShapeSkinning.c"),
             Object(Matching, "game/ShapeVertexBuffers.c"),
