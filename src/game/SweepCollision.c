@@ -1946,7 +1946,7 @@ static inline f32 HalfChordSq(f32 radiusSq, f32 dist) {
 /**
  * @note Address: 0x800B4A04
  * @note Size: 0x334
- * @note Match: 99.51% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
  * tests ResolveActorSweepCollision's driver dispatches into (sibling of
@@ -2014,11 +2014,10 @@ s32 ResolveSweepVsCapsuleNode(Actor *node, SweepQueryContext *ctx, s32 canStepUp
         f32 t;
 
         if (canStepUp != 0 && (node->flags & ACTOR_FLAG_STEPPABLE)) {
-            f32 freshOtherY = ctx->srcPoints[1].y;
-            f32 overlap = (node->pos.y + node->extentMax.y) - freshOtherY;
+            f32 overlap = (node->pos.y + node->extentMax.y) - ctx->srcPoints[1].y;
 
             if (overlap < kSweepMaxStepUp) {
-                ctx->srcPoints[1].y = freshOtherY + overlap;
+                ctx->srcPoints[1].y += overlap;
                 SubVec(&ctx->delta0, &ctx->srcPoints[1], &((Actor *) ctx->self)->pos);
                 return 0;
             }
@@ -2031,14 +2030,14 @@ s32 ResolveSweepVsCapsuleNode(Actor *node, SweepQueryContext *ctx, s32 canStepUp
         dir.y = kSegmentIntersectZero;
         mag = NormalizeVec3(&dir);
 
-        RejectVecScaleNz(&perp, &offset, &delta2, &dir);
+        RejectVecScaleNzReuseVz(&perp, &offset, &delta2, &dir);
         perpDist = ComputeDistance3D(&perp.x);
 
         radius = shape->radius + threshold;
-        chordSq = radius * radius;
-        chordSq = HalfChordSq(chordSq, perpDist);
         SubVec(&offset, &node->pos, &ctx->srcPoints[1]);
         offset.y = kSegmentIntersectZero;
+        chordSq = radius * radius;
+        chordSq = HalfChordSq(chordSq, perpDist);
         proj = DotVec(&offset, &dir);
         t = (FastSqrt(chordSq) - proj) / mag;
 

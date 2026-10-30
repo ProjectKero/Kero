@@ -663,6 +663,42 @@ PSVEC_INLINE void RejectVecScaleNz(register Vec *dst, register Vec *proj, regist
 #endif
 }
 
+/* RejectVecScaleNz, building the projection's xy in the register that held
+ * v's z once the dot product is done. */
+PSVEC_INLINE void RejectVecScaleNzReuseVz(register Vec *dst, register Vec *proj, register Vec *v, register Vec *n) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 vxy;
+    register f32 rz;
+    register f32 t;
+    register f32 vz;
+    register f32 nxy;
+    register f32 nz;
+
+    asm {
+        psq_l    t, 0(v), 0, 0
+        psq_l    nxy, 0(n), 0, 0
+        psq_l    vz, 8(v), 1, 0
+        ps_mul   t, t, nxy
+        psq_l    nz, 8(n), 1, 0
+        ps_mr    rz, vz
+        psq_l    vxy, 0(v), 0, 0
+        ps_madd  vz, vz, nz, t
+        ps_sum0  t, vz, t, t
+        ps_muls0 vz, nxy, t
+        ps_muls0 nz, nz, t
+        ps_sub   vxy, vxy, vz
+        psq_st   vz, 0(proj), 0, 0
+        ps_sub   rz, rz, nz
+        psq_st   nz, 8(proj), 1, 0
+        psq_st   vxy, 0(dst), 0, 0
+        psq_st   rz, 8(dst), 1, 0
+    }
+#else // clang-format on
+    C_VECScale(n, proj, C_VECDotProduct(v, n));
+    C_VECSubtract(v, proj, dst);
+#endif
+}
+
 /* proj = n * (n . v); dst = v - proj: RejectVec's result, with `n` loaded
  * twice (once for the dot product, once for the scaling) */
 PSVEC_INLINE void RejectVecByNormal(register Vec *dst, register Vec *proj, register Vec *v, register Vec *n) {
