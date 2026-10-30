@@ -7,6 +7,11 @@ description: Use when a Kero decomp function is "logic correct, only register al
 
 ## Ground rules
 
+- **Know the numbering mechanics first** (`kero-mwcc-register-numbering`):
+  which construct makes a named local, an inline object, an inlined-return
+  temp, a split web or a codegen register, and the oracle tools that say
+  which one retail needs.
+
 - **Priority: Equivalent first.** The goal is every function at least
   `equivalent` (asm_equiv.py: same instructions in the same order, only
   register numbers differ). Close the non-equivalent functions (instruction

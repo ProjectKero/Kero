@@ -1,0 +1,95 @@
+---
+name: kero-mwcc-register-numbering
+description: Use when a Kero function differs from retail only by registers (same instructions) and the oracle says the numbering must change - how MWCC GC/1.3.2 numbers virtual registers and colours them, which source constructs create which kind of object, and the oracle tools (trace.search/replay, webmap.py) to find the source form. Load before guessing declaration orders or helper shapes.
+---
+
+# MWCC register numbering: the mechanics (Kero decomp, GC/1.3.2)
+
+Facts read from the compiler source (`$MWCC_ORACLE_ROOT/src`) and checked
+against the oracle. The oracle compiler IS the decompiled source linked into
+an exe (plus Rust hooks), so the source is authoritative for 1.3.2.
+
+## How colours are chosen (backend/Coloring.c)
+
+- Simplify scans nodes in ascending number; a node whose current degree is
+  < K (29 GPRs) is pushed, others wait for a later pass. Select pops in
+  reverse: later-pushed nodes are coloured first.
+- A node's degree at its scan depends on how many neighbours are numbered
+  below it, so renumbering can move a node between passes. The allocator
+  report (`dump.py ... "{'schedule': True}"`) says, per node, which pass and
+  degree; most nodes go in pass 1, so colouring is descending number.
+- Select takes the lowest free colour of the mask (r0, r3-r12 plus the
+  callee-saved registers claimed so far); a new callee-saved register is
+  claimed (r31 down) only when none is free. So retail's callee-saved
+  registers read as a claim order: the first node coloured in a group claims
+  r29, the next r28, and so on.
+
+## How nodes are numbered (backend/CodeGen.c allocate_object_registers)
+
+Lowest to highest:
+1. named locals, in `locals` list order; every creator prepends
+   (`CParser_NewLocalDataObject`), so the last-declared is lowest and inner
+   scopes are lower;
+2. `@` objects, same rule (later-created lower), in creation phases:
+   CInline objects (inline locals in reverse declaration order, then
+   unsubstituted parameters) > linearization EFORCELOAD temps (inlined
+   returns) > loop temps per loop in flowgraph order (strength reduction
+   before LICM) > CSE temps > IRO_SplitLifetimes split webs (lowest @);
+3. codegen registers, in emission order. A codegen node can only move by
+   changing what is generated first (statement or expression order).
+
+## Constructs and the object they make
+
+- **Codegen vs object.** A local assigned through a fresh register (a call's
+  result, a cast like `(u8)`) is copy-propagated away: its uses become the
+  codegen register. `s32 code = (u8) p->items[i]` -> codegen; without the
+  cast -> named object.
+- **Statement order moves codegen numbers.** `w.current = w.target = pos.x;`
+  generates the widget address before the load; `x0 = pos.x; w.target = x0;`
+  the other way round. That alone matched UpdateVsArenaSetupState.
+- **Inlined return -> EFORCELOAD temp.** CInline wraps every inlined return
+  that loads memory (`InlineWrapResult`: EINDIRECT/EFUNCCALL in the tree) and
+  lowering always makes it a temp. An accessor such as
+  `GetLevelData() { return g_levelData; }` is legitimate original style and
+  gives the value that slot (ThrowResult 41 -> 26).
+- **Inline argument substitution** (`CInline_IsTrivialExpression`): a
+  constant, a non-address-taken local, or a load through such an object is
+  substituted; any other load or a side effect gets a parameter object.
+  An address-taken local (`&x` anywhere -> OBJECT_FLAGS_2) is never
+  substituted. Inline locals carry the flag, so passing one inline's local
+  to a nested inline gives the nested parameter its own object.
+- **Variable reuse -> split webs** (IROUseDef IRO_SplitLifetimes). Every
+  variable has an entry web (no instruction), visited first; then the real
+  webs from the last definition in code order back. The first web visited
+  and the one that ends the walk keep the variable; every web in between
+  becomes a new @ temp. Net effect: a variable reused for k values keeps its
+  earliest-in-code web and the later k-1 become split temps (lowest @). A
+  web whose definition is a copy that propagation removes, or an IV
+  expression that strength reduction replaces, does not exist.
+  DrawVsArenaPlayerRows: giving the second loop its own counter instead of
+  reusing `row` removed a split temp (16 -> 8).
+- **Memory forces aliasing.** Stores through `*(volatile T *)ADDR` define
+  every address-taken local, so expression propagation keeps earlier loads
+  in place; stores to an AT_ADDRESS object do not (DrawSaveSlotSelectScreen:
+  a file-local WriteVertexColor through the FIFO address).
+
+## Tools
+
+- `trace.search` (kinds `[]` = renumbering only; `fixed` = nodes the source
+  cannot move, e.g. codegen) and `trace.replay`/`replay_many` with
+  `['order', [...]]` give the numbering retail needs on the real graph.
+  Only trust orders that respect the phase classes above.
+- `tools/oracle/webmap.py` (oracle built with
+  `tools/oracle/patches/mwcc-webs.patch` in a separate build root): each
+  variable's webs, their def/use lines and which become split temps;
+  `--check` compares with an unpatched oracle. Inside an inline expansion
+  every node has the call's line: read webs by linear index (`at=`).
+- `tools/oracle/colour_replay.py` replays select on an allocator report; it
+  ignores the simplify passes, so use it only when every node is in pass 1.
+- The 1.3.2 oracle has no IroDump or per-pass PCode listing (gc2 only).
+
+## Open cases
+
+`handoffs/numbering-plateau.md` holds the exact numbering still needed for
+DrawVsArenaPlayerRows (col and cellColor as split webs, y early) and
+DrawAttractModeThrowMarkerBoard, with the forms already ruled out.
