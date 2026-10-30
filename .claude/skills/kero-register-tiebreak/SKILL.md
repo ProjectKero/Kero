@@ -21,9 +21,10 @@ description: Use when a Kero decomp function is "logic correct, only register al
   EQUIVALENT function behaves like retail; whether to keep chasing its
   bytes is a separate call.
 - **Never accept a tie-break as permanent** until you've tried the levers
-  below AND run the permuter (`kero-permuter-workflow`). After 1-2 manual
-  source tries fail, dispatch the permuter rather than continuing to guess.
-  Some cases need two independent levers stacked.
+  below. When stuck, read the compiler source for the pass that makes the
+  wrong choice and work out what input would make it choose retail's way.
+  Do not run the permuter: it has been run over the whole game and finds
+  nothing new. Some cases need two independent levers stacked.
 - **Rule out the build config first** (`kero-compiler-config-check`): a
   wrong `mw_version`/cflags looks exactly like an unfixable tie-break.
 - **A codegen-shape fix is evidence of retail's real types.** If stronger
@@ -1100,8 +1101,8 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   read fields it modifies itself (a by-value parameter it changes adds an
   `mr`). Fixed five DinoBird functions (910 raw diffs to 142).
 - **"Hand-unrolled" loops may be MWCC's auto-unroller.** Try a plain
-  single `for` loop first; the unroll factor can be steered by inert
-  perturbations (a permuter job).
+  single `for` loop first; the unroll factor follows the body size (next
+  entry).
 - **The backend's unroll factor follows the body size.** A counted loop
   with branches and no call is unrolled by the largest factor that divides
   the trip count with `(bodySize - 2) * factor <= 70` pcode instructions

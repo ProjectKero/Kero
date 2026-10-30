@@ -1,13 +1,15 @@
 ---
 name: kero-permuter-workflow
-description: Use whenever chasing a NonMatching function's register-allocation/instruction-scheduling residual in the Kero decomp project via decomp-permuter - covers setup, correct run sizing, how to trust and land a result, PERM_ macros, and dispatch/cleanup discipline. Load before launching or reviewing any permuter run.
+description: Do NOT start new permuter runs (the permuter is exhausted; read the compiler source instead). Reference only, for a NonMatching function's register-allocation/instruction-scheduling residual in the Kero decomp project via decomp-permuter results - covers setup, correct run sizing, how to trust and land a result, PERM_ macros, and dispatch/cleanup discipline. Load before launching or reviewing any permuter run.
 ---
 
 # decomp-permuter workflow (Kero decomp)
 
-Reach for the permuter early: after 1-2 manual source tries on a
-register/scheduling residual fail, dispatch a run rather than continuing to
-hand-guess. Runs cost CPU and wall-clock only, no tokens.
+**Do not start permuter runs.** The permuter has been run across the whole
+game and that well has run dry. When a register/scheduling residual will
+not close, read the compiler source for the pass that decides it instead
+(`kero-register-tiebreak`). The rest of this page is kept for reading old
+permuter output and landing results already found.
 
 ## Unattended runs: use permuter_autorun.py
 
