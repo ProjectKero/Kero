@@ -1694,9 +1694,27 @@ static inline void DrawScrollingBackdrop(SaveSlotSelectState *state) {
 }
 
 /**
+ * GXColor4u8, written through the write-gather pipe's address rather than
+ * the GXWGFifo object.
+ *
+ * @note Stores through the address may alias the caller's colour locals, so
+ * the optimizer keeps each argument's load where the argument is bound
+ * (last argument first) instead of moving it down to its store. With
+ * GXColor4u8 the loads follow the stores and take their registers in the
+ * opposite order.
+ */
+static inline void WriteVertexColor(const u8 r, const u8 g, const u8 b, const u8 a) {
+    volatile PPCWGPipe *pipe = (volatile PPCWGPipe *) GXFIFO_ADDR;
+    pipe->u8 = r;
+    pipe->u8 = g;
+    pipe->u8 = b;
+    pipe->u8 = a;
+}
+
+/**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
- * @note Match: 99.67% (fuzzy) 24 (objcmp) 24 (rawdiff) equivalent
+ * @note Match: 100% (fuzzy) 0 (objcmp) 0 (rawdiff)
  *
  * Draws the save slot select screen: a vertical gradient over the whole
  * screen, the scrolling tiled background, the four slots
@@ -1732,13 +1750,13 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s16(0, 0, 1);
-    GXColor4u8(gradTop.r, gradTop.g, gradTop.b, gradTop.a);
+    WriteVertexColor(gradTop.r, gradTop.g, gradTop.b, gradTop.a);
     GXPosition3s16(0x280, 0, 1);
-    GXColor4u8(gradTop.r, gradTop.g, gradTop.b, gradTop.a);
+    WriteVertexColor(gradTop.r, gradTop.g, gradTop.b, gradTop.a);
     GXPosition3s16(0x280, 0x1E0, 1);
-    GXColor4u8(gradBottom.r, gradBottom.g, gradBottom.b, gradBottom.a);
+    WriteVertexColor(gradBottom.r, gradBottom.g, gradBottom.b, gradBottom.a);
     GXPosition3s16(0, 0x1E0, 1);
-    GXColor4u8(gradBottom.r, gradBottom.g, gradBottom.b, gradBottom.a);
+    WriteVertexColor(gradBottom.r, gradBottom.g, gradBottom.b, gradBottom.a);
     GXEnd();
 
     BindTexture(state->textures[0].boundIndex);

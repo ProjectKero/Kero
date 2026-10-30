@@ -730,7 +730,7 @@ config.libs = [
             Object(Matching, "game/ChampionLevel.c"),
             Object(Matching, "game/DrawShapePrimitive.c"),
             Object(Matching, "game/SceneViewCameras.c"),
-            Object(NonMatching, "game/SaveSlotSelect.c"),
+            Object(Matching, "game/SaveSlotSelect.c"),
             Object(Matching, "game/NowLoadingState.c"),
             Object(Matching, "game/FrontEnd.c"),
             Object(NonMatching, "game/Slimy.c"),
