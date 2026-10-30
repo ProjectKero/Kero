@@ -548,7 +548,7 @@ static inline void DrawPlayerMarkers(LevelData *level) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 99.98% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Champion mode's game-state update. For each elapsed frame it refreshes
  * the four pads (pad 0 reuses the frame's g_padStatus on the first
@@ -640,24 +640,8 @@ void UpdateLevelState(s32 elapsedFrames) {
                 }
             }
         } else {
-            PadSlot *activeRecord;
-
             UpdateLevelPadTriggerPopups(level);
-
-            activeRecord = level->pads[activeSlot];
-            GetLanguage();
-
-            switch (level->messageKind) {
-            case 0:
-                if (activeRecord->trg & 0x1000) {
-                    level->messageShown = 0;
-                    OnLevelMessageClosed(0);
-                    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor,
-                        0.2f, 0.1f);
-                    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
-                }
-                break;
-            }
+            DismissLevelMessageOnStart(level, level->pads[activeSlot], (1.0f / 30.0f));
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
@@ -4014,11 +3998,12 @@ void StartChampionFade(void) {
  * has no pad slot, if that pad holds the reset combo START+X+B (which also
  * sets g_resetButtonPressed), or if the substate `ctx[0]` is one of the
  * terminal states 5, 7, 8, 9 or 0xA; otherwise returns the message-pending
- * byte `ctx[0x8618]`. LevelStateUpdate has the same checks inlined
- * rather than calling this.
+ * byte `ctx[0x8618]`.
  */
 s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
-    if (level->playerStates[level->activePlayer].padSlotIndex == -1) {
+    s32 slot = level->playerStates[level->activePlayer].padSlotIndex;
+
+    if (slot == -1) {
         return 0;
     }
     if ((pad->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
