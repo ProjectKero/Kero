@@ -1933,6 +1933,17 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
     return -1;
 }
 
+/* Puts `dst` on the line behind `actor` along its facing, as far back as
+ * `from` is now. */
+static inline void PutOnAimLine(Vec *dst, Vec *from, Actor *actor) {
+    Vec delta;
+    f32 distance;
+
+    SubVec(&delta, from, &actor->pos);
+    distance = -ComputeDistance3D(&delta.x);
+    ScaleAddVec(dst, &actor->rot[2], distance, &actor->pos);
+}
+
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
@@ -1954,7 +1965,6 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * mode's own constants.
  */
 void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f32 dt) {
-    f32 dist;
     f32 powerDelta;
     f32 turnDelta;
     f32 pitchDelta;
@@ -2192,25 +2202,17 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
                     break;
                 case 3: {
                     f32 height = view->anchorEye.y;
-                    Vec away;
 
                     view->anchorEye.y = actor->pos.y;
-                    SubVec(&away, &view->anchorEye, &actor->pos);
-                    dist = -ComputeDistance3D(&away.x);
-                    ScaleAddVec(&view->anchorEye, &actor->rot[2], dist, &actor->pos);
+                    PutOnAimLine(&view->anchorEye, &view->anchorEye, actor);
                     view->anchorEye.y = height;
                     break;
                 }
-                case 1: {
-                    Vec away;
-
-                    SubVec(&away, &view->camera.eye, &actor->pos);
-                    dist = -ComputeDistance3D(&away.x);
-                    ScaleAddVec(&view->eyeGoal, &actor->rot[2], dist, &actor->pos);
+                case 1:
+                    PutOnAimLine(&view->eyeGoal, &view->camera.eye, actor);
                     view->eyeGoal.y = view->camera.eye.y;
                     view->orbitFlags |= 2;
                     break;
-                }
                 }
             }
             if (view->status == 3) {
@@ -2218,36 +2220,6 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
                 SetArcChaseGoals(view, &levelData->sweep);
             }
         }
-    }
-}
-
-/* Puts the view's camera goal on the line behind `actor` along its facing,
- * as far back as it is now: the eye goal in status 1 (flagging the view),
- * the arc-chase point in status 3 (keeping its height). */
-static inline void FollowAimWithView(SceneView *view, Actor *actor) {
-    Vec deltaEye;
-    Vec deltaGoal;
-    f32 savedY;
-    f32 distance;
-
-    switch (view->status) {
-    case 3:
-        savedY = view->anchorEye.y;
-        view->anchorEye.y = actor->pos.y;
-        SubVec(&deltaGoal, &view->anchorEye, &actor->pos);
-        distance = -ComputeDistance3D(&deltaGoal.x);
-        ScaleAddVec(&view->anchorEye, &actor->rot[2], distance, &actor->pos);
-        view->anchorEye.y = savedY;
-        break;
-    case 2:
-        break;
-    case 1:
-        SubVec(&deltaEye, &view->camera.eye, &actor->pos);
-        distance = -ComputeDistance3D(&deltaEye.x);
-        ScaleAddVec(&view->eyeGoal, &actor->rot[2], distance, &actor->pos);
-        view->eyeGoal.y = view->camera.eye.y;
-        view->orbitFlags |= 2;
-        break;
     }
 }
 
@@ -2269,6 +2241,7 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
     SceneView *view = g_scene->activeView;
     PlayerState *player = &level->playerStates[level->activePlayer];
     Actor *actor = player->frog;
+    f32 savedY;
 
     actor->rot[2] = sweep->anchor;
     CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
@@ -2280,7 +2253,24 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
     } else {
         PlaceAimTurnChildActors(player, actor, NULL);
     }
-    FollowAimWithView(view, actor);
+    /* Keep the camera's goal on the aim line: the eye goal in status 1
+     * (flagging the view), the arc-chase point in status 3 (keeping its
+     * height). */
+    switch (view->status) {
+    case 3:
+        savedY = view->anchorEye.y;
+        view->anchorEye.y = actor->pos.y;
+        PutOnAimLine(&view->anchorEye, &view->anchorEye, actor);
+        view->anchorEye.y = savedY;
+        break;
+    case 2:
+        break;
+    case 1:
+        PutOnAimLine(&view->eyeGoal, &view->camera.eye, actor);
+        view->eyeGoal.y = view->camera.eye.y;
+        view->orbitFlags |= 2;
+        break;
+    }
 }
 
 /**
@@ -3891,7 +3881,7 @@ void IncrementStickyErrorCounter(void) {
 /**
  * @note Address: 0x800065CC
  * @note Size: 0x284
- * @note Match: 99.94% (fuzzy) 2 (objcmp) 2 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Points the active player's aim at `target`: the point is kept as
  * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,
