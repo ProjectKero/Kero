@@ -52,6 +52,14 @@ Lowest to highest:
   lowering always makes it a temp. An accessor such as
   `GetLevelData() { return g_levelData; }` is legitimate original style and
   gives the value that slot (ThrowResult 41 -> 26).
+- **Inline expansion is breadth-first** (CInline `inline_statement_list`):
+  each pass expands the calls in the function's statements in order; calls
+  inside an expanded body wait for the next pass. So a wrapper helper puts
+  its callee's objects one pass later, after every other first-level
+  expansion. Choosing which call sites go through a wrapper reorders inline
+  objects between sites (UpdateTrajectoryFallbackSearchMovementState:
+  AdvanceTrackCursorAtVia called directly, StandUpright via a
+  StandUprightInPose helper at two sites, 53 -> 0).
 - **Inline argument substitution** (`CInline_IsTrivialExpression`): a
   constant, a non-address-taken local, or a load through such an object is
   substituted; any other load or a side effect gets a parameter object.
