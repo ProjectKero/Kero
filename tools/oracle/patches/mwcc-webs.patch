@@ -1,0 +1,265 @@
+diff --git a/config/GC_1_3_2/config.json b/config/GC_1_3_2/config.json
+index 273e5c2..ab51fa7 100644
+--- a/config/GC_1_3_2/config.json
++++ b/config/GC_1_3_2/config.json
+@@ -60,6 +60,13 @@
+       "_fn_0050f240",
+       "_fn_00436390",
+       "_COptimizer_Optimize",
++      "_LoopDetection_DetectLoops",
++      "_CodeMotion_VisitLoops",
++      "_StrengthReduction_RunLoopPasses",
++      "_fn_005289b0",
++      "_COpt_ConstantPropagation",
++      "_visit_connected_defs_and_uses",
++      "_fn_0045d500",
+       "_Peephole_MergeAdjacentBlocks",
+       "_IRO_CommonSubs",
+       "_move_common_sub",
+diff --git a/crates/mwcc-oracle-core/src/producer.rs b/crates/mwcc-oracle-core/src/producer.rs
+index 2d4edd0..2b34d37 100644
+--- a/crates/mwcc-oracle-core/src/producer.rs
++++ b/crates/mwcc-oracle-core/src/producer.rs
+@@ -25,7 +25,7 @@ pub const ARENA_HOOKS: [&str; 8] = [
+     "_CompilerTools_InitHeaps",
+ ];
+ pub const SOURCE_HOOKS: [&str; 3] = ["_CFunc_ParseFuncDef", "_fn_00513040", "_fn_00513240"];
+-pub const HOOKS: [&str; 41] = [
++pub const HOOKS: [&str; 48] = [
+     "_CFunc_ParseFuncDef",
+     "_fn_00513040",
+     "_fn_00513240",
+@@ -46,6 +46,13 @@ pub const HOOKS: [&str; 41] = [
+     "_fn_00436390",
+     "_COptimizer_Optimize",
+     "_Peephole_MergeAdjacentBlocks",
++    "_LoopDetection_DetectLoops",
++    "_CodeMotion_VisitLoops",
++    "_StrengthReduction_RunLoopPasses",
++    "_fn_005289b0",
++    "_COpt_ConstantPropagation",
++    "_visit_connected_defs_and_uses",
++    "_fn_0045d500",
+     "_fn_00454030",
+     "_create_temp_object",
+     "_fn_004601f0",
+@@ -191,7 +198,7 @@ pub fn validate_frontend(data: &[u8], version: &str) -> Result<()> {
+         &imports.iter().map(String::as_str).collect::<Vec<_>>(),
+     )
+ }
+-pub const IMPORTS: [&str; 75] = [
++pub const IMPORTS: [&str; 84] = [
+     "_CFunc_ParseFuncDef__retail",
+     "_fn_00513040__retail",
+     "_fn_00513240__retail",
+@@ -233,6 +240,15 @@ pub const IMPORTS: [&str; 75] = [
+     "_fn_00436390__retail",
+     "_COptimizer_Optimize__retail",
+     "_Peephole_MergeAdjacentBlocks__retail",
++    "_LoopDetection_DetectLoops__retail",
++    "_CodeMotion_VisitLoops__retail",
++    "_StrengthReduction_RunLoopPasses__retail",
++    "_fn_005289b0__retail",
++    "_COpt_ConstantPropagation__retail",
++    "_visit_connected_defs_and_uses__retail",
++    "_fn_0045d500__retail",
++    "_data_00587f70",
++    "_connected_defs_and_uses_bits",
+     "_gCurrentStatement",
+     "_gCurrentBlock",
+     "_fn_00454030__retail",
+diff --git a/crates/mwcc-oracle-hooks/src/blocks.rs b/crates/mwcc-oracle-hooks/src/blocks.rs
+index 2639d2a..6b6a961 100644
+--- a/crates/mwcc-oracle-hooks/src/blocks.rs
++++ b/crates/mwcc-oracle-hooks/src/blocks.rs
+@@ -109,7 +109,9 @@ unsafe extern "C" fn optimize(function: *const u8) {
+         if wanted(c"MWCC_ORACLE_STAGES") {
+             pcode::snapshot(c"st".as_ptr(), c"codegen".as_ptr(), function);
+         }
++        PASS_FUNCTION = function;
+         COptimizer_Optimize__retail(function);
++        PASS_FUNCTION = ptr::null();
+         crate::lifecycle::phase(2);
+         if wanted(c"MWCC_ORACLE_STAGES") {
+             pcode::snapshot(c"st".as_ptr(), c"optimized".as_ptr(), function);
+@@ -203,3 +205,36 @@ unsafe extern "C" fn merge(object: *const u8, merge_prologue: u8) {
+         block_list(c"merged", object);
+     }
+ }
++
++static mut PASS_FUNCTION: *const u8 = ptr::null();
++
++unsafe fn pass_snapshot(phase: &CStr) {
++    unsafe {
++        let function = ptr::addr_of!(PASS_FUNCTION).read();
++        if !function.is_null() && wanted(c"MWCC_ORACLE_STAGES") {
++            pcode::snapshot(c"st".as_ptr(), phase.as_ptr(), function);
++        }
++    }
++}
++
++macro_rules! pass_hook {
++    ($name:ident, $retail:ident, $before:literal, $after:literal) => {
++        unsafe extern "C" {
++            fn $retail();
++        }
++        #[unsafe(no_mangle)]
++        unsafe extern "C" fn $name() {
++            unsafe {
++                pass_snapshot($before);
++                $retail();
++                pass_snapshot($after);
++            }
++        }
++    };
++}
++
++pass_hook!(LoopDetection_DetectLoops, LoopDetection_DetectLoops__retail, c"detect.before", c"detect.after");
++pass_hook!(CodeMotion_VisitLoops, CodeMotion_VisitLoops__retail, c"codemotion.before", c"codemotion.after");
++pass_hook!(StrengthReduction_RunLoopPasses, StrengthReduction_RunLoopPasses__retail, c"sr.before", c"sr.after");
++pass_hook!(fn_005289b0, fn_005289b0__retail, c"looptx.before", c"looptx.after");
++pass_hook!(COpt_ConstantPropagation, COpt_ConstantPropagation__retail, c"constprop.before", c"constprop.after");
+diff --git a/crates/mwcc-oracle-hooks/src/lib.rs b/crates/mwcc-oracle-hooks/src/lib.rs
+index 5ba5a40..a6c03c4 100644
+--- a/crates/mwcc-oracle-hooks/src/lib.rs
++++ b/crates/mwcc-oracle-hooks/src/lib.rs
+@@ -96,6 +96,11 @@ mod source_arenas;
+     not(any(feature = "trace-output", feature = "frontend"))
+ ))]
+ mod source_nodes;
++#[cfg(all(
++    target_pointer_width = "32",
++    not(any(feature = "trace-output", feature = "frontend"))
++))]
++mod webs;
+ #[cfg(all(target_pointer_width = "32", feature = "trace-output"))]
+ mod trace_output;
+ 
+diff --git a/crates/mwcc-oracle-hooks/src/webs.rs b/crates/mwcc-oracle-hooks/src/webs.rs
+new file mode 100644
+index 0000000..d100df8
+--- /dev/null
++++ b/crates/mwcc-oracle-hooks/src/webs.rs
+@@ -0,0 +1,122 @@
++//! Lifetime webs: what IRO_SplitLifetimes (fn_00459420) finds for each variable. Each top-level
++//! visit_connected_defs_and_uses call collects one web (its definitions in data_00587f70, its uses in
++//! connected_defs_and_uses_bits); split_variable_range (fn_0045d500) gives the web it is called for a new
++//! temporary. Written with the locals stream (MWCC_ORACLE_LOCALS):
++//!   wb.web n=WEB var=NAME index=VAR link=FUNCTION
++//!   wb.def n=WEB at=LINEAR line=LINE
++//!   wb.use n=WEB at=LINEAR line=LINE
++//!   wb.split n=WEB var=NAME link=FUNCTION
++use crate::{
++    abi::{OracleTrace_Printf, read, wanted},
++    expression::object_name,
++    pcode, scalar,
++};
++use core::ptr;
++
++unsafe extern "C" {
++    fn visit_connected_defs_and_uses__retail(def: *const u8);
++    fn fn_0045d500__retail(var: *const u8);
++    static mut data_00587f70: *const u8;
++    static mut connected_defs_and_uses_bits: *const u8;
++}
++
++static mut DEPTH: u32 = 0;
++static mut WEB: u32 = 0;
++
++unsafe fn bit(vector: *const u8, index: i32) -> bool {
++    unsafe {
++        if vector.is_null() || index < 0 {
++            return false;
++        }
++        let word = (index >> 5) as usize;
++        if word >= read::<u32>(vector, 0) as usize {
++            return false;
++        }
++        (read::<u32>(vector, 4 + word * 4) >> (index & 31)) & 1 != 0
++    }
++}
++
++unsafe fn line(linear: *const u8) -> i32 {
++    unsafe {
++        if linear.is_null() {
++            return -1;
++        }
++        let stmt = read::<*const u8>(linear, 10);
++        if stmt.is_null() { -1 } else { read(stmt, 22) }
++    }
++}
++
++unsafe fn index(linear: *const u8) -> i32 {
++    unsafe {
++        if linear.is_null() { -1 } else { i32::from(read::<u16>(linear, 8)) }
++    }
++}
++
++unsafe fn link() -> *const core::ffi::c_char {
++    unsafe {
++        let function = ptr::addr_of!(scalar::data_005875b8).read_unaligned();
++        if function.is_null() { c"-".as_ptr() } else { pcode::link_name(function) }
++    }
++}
++
++/// VarRecord (mac68k): object at 2, defs at 18, uses at 22. IRODef/IROUse: index at 0, linear at 8, varnext at 20.
++#[unsafe(no_mangle)]
++unsafe extern "C" fn visit_connected_defs_and_uses(def: *const u8) {
++    unsafe {
++        let top = ptr::addr_of!(DEPTH).read() == 0;
++        ptr::addr_of_mut!(DEPTH).write(ptr::addr_of!(DEPTH).read() + 1);
++        visit_connected_defs_and_uses__retail(def);
++        ptr::addr_of_mut!(DEPTH).write(ptr::addr_of!(DEPTH).read() - 1);
++        if !top || def.is_null() || !wanted(c"MWCC_ORACLE_LOCALS") {
++            return;
++        }
++        let web = ptr::addr_of!(WEB).read() + 1;
++        ptr::addr_of_mut!(WEB).write(web);
++        let var = read::<*const u8>(def, 12);
++        if var.is_null() {
++            return;
++        }
++        let object = read::<*const u8>(var, 2);
++        OracleTrace_Printf(
++            c"wb.web n=%lu var=%s index=%d link=%s\n".as_ptr(),
++            web,
++            object_name(object, c"?"),
++            i32::from(read::<u16>(var, 0)),
++            link(),
++        );
++        let defs = ptr::addr_of!(data_00587f70).read_unaligned();
++        let mut d = read::<*const u8>(var, 18);
++        while !d.is_null() {
++            if bit(defs, read::<i32>(d, 0)) {
++                let linear = read::<*const u8>(d, 8);
++                OracleTrace_Printf(c"wb.def n=%lu at=%d line=%d\n".as_ptr(), web, index(linear), line(linear));
++            }
++            d = read::<*const u8>(d, 20);
++        }
++        let uses = ptr::addr_of!(connected_defs_and_uses_bits).read_unaligned();
++        let mut u = read::<*const u8>(var, 22);
++        while !u.is_null() {
++            if bit(uses, read::<i32>(u, 0)) {
++                let linear = read::<*const u8>(u, 8);
++                OracleTrace_Printf(c"wb.use n=%lu at=%d line=%d\n".as_ptr(), web, index(linear), line(linear));
++            }
++            u = read::<*const u8>(u, 20);
++        }
++    }
++}
++
++/// split_variable_range: the web just visited gets a new temporary.
++#[unsafe(no_mangle)]
++unsafe extern "C" fn fn_0045d500(var: *const u8) {
++    unsafe {
++        if wanted(c"MWCC_ORACLE_LOCALS") && !var.is_null() {
++            OracleTrace_Printf(
++                c"wb.split n=%lu var=%s link=%s\n".as_ptr(),
++                ptr::addr_of!(WEB).read(),
++                object_name(read::<*const u8>(var, 2), c"?"),
++                link(),
++            );
++        }
++        fn_0045d500__retail(var);
++    }
++}
