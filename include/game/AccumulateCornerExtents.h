@@ -10,10 +10,15 @@
 #define ASM
 #endif
 
-/* The fold itself, for a caller that writes its own asm block: `ps_0`..`ps_7`
- * are register floats the caller declares (ps_0/ps_1 the running minimum,
- * ps_2/ps_3 the maximum, ps_4/ps_5 the corner, ps_6/ps_7 the differences)
- * and `loopCount` a register holding 2. */
+/* Folds the 8 corners at `pCorners` into the running per-axis minimum
+ * `pMin` and maximum `pMax` (the caller seeds both) with the ps_sub / ps_sel
+ * idiom: each corner is an {x, y} pair load plus a single z load, four
+ * corners per pass of a two-pass loop. Expanded inside an `ASM { }` block;
+ * the caller declares `ps_0`..`ps_7` as register floats (ps_0/ps_1 the running
+ * minimum, ps_2/ps_3 the maximum, ps_4/ps_5 the corner, ps_6/ps_7 the
+ * differences) and passes `loopCount` holding 2. `pCorners` is advanced.
+ * Asm: paired-single instructions have no C form. */
+#ifdef __MWERKS__ // clang-format off
 #define ACCUMULATE_CORNER_EXTENTS(pCorners, pMin, pMax, loopCount) \
     psq_l     ps_0, 0(pMin), 0, 0 ; \
     psq_l     ps_1, 8(pMin), 1, 0 ; \
@@ -66,39 +71,23 @@
     psq_st    ps_1, 8(pMin), 1, 0 ; \
     psq_st    ps_2, 0(pMax), 0, 0 ; \
     psq_st    ps_3, 8(pMax), 1, 0
-
-/* Folds 8 corners into the running per-axis minimum `pMin` and maximum
- * `pMax` (the caller seeds both), a pair
- * with the ps_sub / ps_sel idiom: each corner is an {x, y} pair load plus a
- * single z load, four corners per pass of the loop.
- * Asm: paired-single instructions have no C form. */
-PSVEC_INLINE void AccumulateCornerExtents(register Vec *pCorners, register Vec *pMin, register Vec *pMax) {
-    register s32 loopCount = 2;
-    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
-
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        ACCUMULATE_CORNER_EXTENTS(pCorners, pMin, pMax, loopCount)
-    }
 #else // clang-format on
-    s32 i;
-    s32 axis;
-
-    /* As with ps_sel, a NaN difference keeps the old minimum but takes the
-     * corner as the maximum. */
-    for (i = 0; i < 8; i++, pCorners++) {
-        for (axis = 0; axis < 3; axis++) {
-            f32 c = (&pCorners->x)[axis];
-
-            if ((&pMin->x)[axis] - c >= 0.0f) {
-                (&pMin->x)[axis] = c;
-            }
-            if (!((&pMax->x)[axis] - c >= 0.0f)) {
-                (&pMax->x)[axis] = c;
-            }
-        }
+/* As with ps_sel, a NaN difference keeps the old minimum but takes the
+ * corner as the maximum. */
+#define ACCUMULATE_CORNER_EXTENTS(pCorners, pMin, pMax, loopCount)       \
+    s32 i_, axis_;                                                      \
+    for (i_ = 0; i_ < 8; i_++, pCorners++) {                            \
+        for (axis_ = 0; axis_ < 3; axis_++) {                           \
+            f32 c_ = (&(pCorners)->x)[axis_];                           \
+            if ((&(pMin)->x)[axis_] - c_ >= 0.0f) {                     \
+                (&(pMin)->x)[axis_] = c_;                               \
+            }                                                           \
+            if (!((&(pMax)->x)[axis_] - c_ >= 0.0f)) {                  \
+                (&(pMax)->x)[axis_] = c_;                               \
+            }                                                           \
+        }                                                               \
     }
 #endif
-}
+
 
 #endif

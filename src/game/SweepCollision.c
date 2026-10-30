@@ -1421,7 +1421,7 @@ done:
  *    `node->0x20.../0x2c...` (min/max) offset by `node->0x38/0x3c/0x40`
  *    (position) with no rotation - the same corner order as
  *    BuildAabbCorners, without the matrix.
- * 2. Reduces the 8 corners to a min/max box (AccumulateCornerExtents, the
+ * 2. Reduces the 8 corners to a min/max box (ACCUMULATE_CORNER_EXTENTS, the
  *    paired-single ps_sel running min/max shared with ResolveNodeAabb), seeded
  *    from `kCollisionFltMax`/`kCollisionNegFltMax`. Skips the node outright if this
  *    box doesn't overlap `outList`'s own query box (3-axis AABB overlap).
@@ -1469,7 +1469,17 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 
         boxMin.y = boxMin.x = boxMin.z = kCollisionFltMax;
         boxMax.y = boxMax.x = boxMax.z = kCollisionNegFltMax;
-        AccumulateCornerExtents(corners, &boxMin, &boxMax);
+        {
+            register Vec *pCorners = corners;
+            register Vec *pMin = &boxMin;
+            register Vec *pMax = &boxMax;
+            register s32 loopCount = 2;
+            register f32 ps_7, ps_6, ps_5, ps_4, ps_3, ps_2, ps_1, ps_0;
+
+            ASM {
+                ACCUMULATE_CORNER_EXTENTS(pCorners, pMin, pMax, loopCount)
+            }
+        }
 
         if (!(out->boxMax.x < boxMin.x) && !(out->boxMin.x > boxMax.x) &&
             !(out->boxMax.y < boxMin.y) && !(out->boxMin.y > boxMax.y) &&

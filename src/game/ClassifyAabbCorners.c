@@ -138,13 +138,9 @@ void ResolveNodeAabb(Actor *node, register Vec *outMin, register Vec *outMax) {
 
     pCorners = corners;
     loopCount = 2;
-#ifdef __MWERKS__ // clang-format off
-    asm {
+    ASM {
         ACCUMULATE_CORNER_EXTENTS(pCorners, outMin, outMax, loopCount)
     }
-#else // clang-format on
-    AccumulateCornerExtents(pCorners, outMin, outMax);
-#endif
 }
 
 /**
