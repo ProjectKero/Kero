@@ -411,7 +411,7 @@ static inline void AddBuildQuad(OctreeRoot *root, s32 slot, u32 firstVertex, u16
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 98.49% (fuzzy) 98 (objcmp) 98 (rawdiff)
+ * @note Match: 99.02% (fuzzy) 70 (objcmp) 70 (rawdiff) equivalent
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -425,10 +425,10 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
     ShapePrimitive *prim;
     s32 i;
     u32 firstVertex;
+    u16 quadCount;
+    u16 triCount;
     u16 *faces;
     s32 slot;
-    u16 triCount;
-    u16 quadCount;
     OctreeVertex *vertex;
     OctreeVertexDecoder decode;
     s32 j;
@@ -483,7 +483,7 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
                 AddBuildQuad(root, slot, firstVertex, faces[0], faces[1], faces[2], faces[3], faces[4]);
             }
         } else {
-            for (k = 0; k < triCount; faces += 3, k++) {
+            for (k = 0; k < triCount; k++, faces += 3) {
                 AddBuildTri(root, slot, firstVertex, faces[0], faces[1], faces[2], 0);
             }
             for (k = 0; k < quadCount; faces += 4, k++) {
