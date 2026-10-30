@@ -708,7 +708,10 @@ static inline u8 GetOrderedPad(VsSetupWizard *wizard, int index) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 99.91% (fuzzy) 29 (objcmp) 29 (rawdiff) equivalent
+ * @note Match: 100%
+ * @note The pick-removal loop reuses `i` (its own web, so a temporary the
+ *       compiler can merge with the listCursor read), and pickedGridIcon is
+ *       declared in that block: both set the colouring order retail has.
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `catchUpFrames` catch-up ticks of the phase machine (`phase`: the
@@ -725,7 +728,6 @@ static inline u8 GetOrderedPad(VsSetupWizard *wizard, int index) {
  * done their picks go to g_levelTransitionParams.players[].stockedItems.
  */
 void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
-    VsWizardIcon *pickedGridIcon;
     int padTrig;
     f32 current;
     f32 x;
@@ -740,7 +742,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     ApproachValue *tween;
     int orderIndex;
     int rowIndex;
-    int orderIdx;
+    int i;
     int scanIndex;
     int foundNext;
     u8 phase;
@@ -940,17 +942,17 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             }
             break;
         case 3:
-            for (orderIdx = 0; orderIdx < 4; orderIdx++) {
-                u8 order = GetOrderedPad(wizard, orderIdx);
+            for (i = 0; i < 4; i++) {
+                u8 order = GetOrderedPad(wizard, i);
 
                 if ((order != 4) && (wizard->pads[order]->err == PAD_ERR_NO_CONTROLLER)) {
-                    wizard->playerOrder[orderIdx] = 4U;
+                    wizard->playerOrder[i] = 4U;
                 }
             }
             wizard->fieldB1B = 1U;
             optionCursor = wizard->optionCursor;
-            for (orderIdx = 0; orderIdx <= optionCursor; orderIdx++) {
-                if (GetOrderedPad(wizard, orderIdx) != 4) {
+            for (i = 0; i <= optionCursor; i++) {
+                if (GetOrderedPad(wizard, i) != 4) {
                     wizard->fieldB1B = 0U;
                     break;
                 }
@@ -994,8 +996,8 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     PlayUISound(SFX_MENU_CURSOR);
                     wizard->fieldB1B = 1U;
                     optionCursor = wizard->optionCursor;
-                    for (orderIdx = 0; orderIdx <= optionCursor; orderIdx++) {
-                        if (GetOrderedPad(wizard, orderIdx) != 4) {
+                    for (i = 0; i <= optionCursor; i++) {
+                        if (GetOrderedPad(wizard, i) != 4) {
                             wizard->fieldB1B = 0U;
                             break;
                         }
@@ -1009,8 +1011,8 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     PlayUISound(SFX_MENU_CURSOR);
                     wizard->fieldB1B = 1U;
                     optionCursor = wizard->optionCursor;
-                    for (orderIdx = 0; orderIdx <= optionCursor; orderIdx++) {
-                        if (GetOrderedPad(wizard, orderIdx) != 4) {
+                    for (i = 0; i <= optionCursor; i++) {
+                        if (GetOrderedPad(wizard, i) != 4) {
                             wizard->fieldB1B = 0U;
                             break;
                         }
@@ -1246,21 +1248,21 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 switch (subState) {
                 case 1:
                     if (padTrig & 0x100) {
-                        int slot;
+                        VsWizardIcon *pickedGridIcon;
 
                         pickedItem = wizard->picks[activePlayer][wizard->listCursor] - 1;
                         lastPickIcon = &pickIcons[(wizard->pickCount - 1)];
                         pickedGridIcon = &gridIcons[pickedItem];
-                        for (slot = wizard->listCursor; slot < wizard->pickCount - 1; slot++) {
-                            wizard->picks[wizard->activePlayer][slot] = wizard->picks[wizard->activePlayer][slot + 1];
-                            wizard->pickMarkers[wizard->activePlayer][slot] = wizard->pickMarkers[wizard->activePlayer][slot + 1];
-                            pickIcons[slot].x.current = pickIcons[slot].x.target = g_vsWizardIconPos[68 + slot + 1].x;
-                            pickIcons[slot].y.current = pickIcons[slot].y.target = g_vsWizardIconPos[68 + slot + 1].y;
-                            pickIcons[slot].scale.current = pickIcons[slot].scale.target = 1.0f;
-                            pickIcons[slot].x.target = g_vsWizardIconPos[68 + slot].x;
-                            pickIcons[slot].x.rate = 0.4f;
-                            pickIcons[slot].y.target = g_vsWizardIconPos[68 + slot].y;
-                            pickIcons[slot].y.rate = 0.4f;
+                        for (i = wizard->listCursor; i < wizard->pickCount - 1; i++) {
+                            wizard->picks[wizard->activePlayer][i] = wizard->picks[wizard->activePlayer][i + 1];
+                            wizard->pickMarkers[wizard->activePlayer][i] = wizard->pickMarkers[wizard->activePlayer][i + 1];
+                            pickIcons[i].x.current = pickIcons[i].x.target = g_vsWizardIconPos[68 + i + 1].x;
+                            pickIcons[i].y.current = pickIcons[i].y.target = g_vsWizardIconPos[68 + i + 1].y;
+                            pickIcons[i].scale.current = pickIcons[i].scale.target = 1.0f;
+                            pickIcons[i].x.target = g_vsWizardIconPos[68 + i].x;
+                            pickIcons[i].x.rate = 0.4f;
+                            pickIcons[i].y.target = g_vsWizardIconPos[68 + i].y;
+                            pickIcons[i].y.rate = 0.4f;
                         }
                         wizard->picks[wizard->activePlayer][wizard->pickCount - 1] = 0;
                         if (wizard->itemEnabled[pickedItem] == 0) {
