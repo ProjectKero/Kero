@@ -769,7 +769,7 @@ config.libs = [
             Object(Matching, "game/FreeCodedActorExtraDataResources.c"),
             Object(Matching, "game/LayoutGlyphCells.c"),
             Object(Matching, "game/Mtx44Mtx33Convert.c"),
-            Object(NonMatching, "game/Shop.c"),  # one retail TU: the shop screens share one .sdata2 pool
+            Object(Matching, "game/Shop.c"),  # one retail TU: the shop screens share one .sdata2 pool
             Object(Matching, "game/DrawStickWigglePrompt.c"),
             Object(Matching, "game/AccumulateStickWiggle.c"),
             Object(Matching, "game/StickWiggle.c"),
