@@ -735,15 +735,15 @@ static inline s32 OctantOf(Vec *p, Vec *center) {
 static inline void SortTrisByOctant(OctreeBuildTri *tris, s32 triCount, u32 *triCounts) {
     OctreeBuildTri *tri = tris;
     OctreeBuildTri *search;
-    u32 *count;
+    OctreeBuildTri *end = tris + triCount;
     s32 octant;
     u32 j;
 
-    for (octant = 0, count = triCounts; octant < 7; octant++, count++) {
-        search = tri + *count;
-        for (j = 0; j < *count; tri++, j++) {
+    for (octant = 0; octant < 7; octant++, triCounts++) {
+        search = tri + *triCounts;
+        for (j = 0; j < *triCounts; tri++, j++) {
             if (tri->octant != octant) {
-                for (; search < tris + triCount; search++) {
+                for (; search < end; search++) {
                     if (search->octant == octant) {
                         OctreeBuildTri swap;
 
@@ -762,15 +762,15 @@ static inline void SortTrisByOctant(OctreeBuildTri *tris, s32 triCount, u32 *tri
 static inline void SortQuadsByOctant(OctreeBuildQuad *quads, s32 quadCount, u32 *quadCounts) {
     OctreeBuildQuad *quad = quads;
     OctreeBuildQuad *search;
-    u32 *count;
+    OctreeBuildQuad *end = quads + quadCount;
     s32 octant;
     u32 j;
 
-    for (octant = 0, count = quadCounts; octant < 7; octant++, count++) {
-        search = quad + *count;
-        for (j = 0; j < *count; quad++, j++) {
+    for (octant = 0; octant < 7; octant++, quadCounts++) {
+        search = quad + *quadCounts;
+        for (j = 0; j < *quadCounts; quad++, j++) {
             if (quad->octant != octant) {
-                for (; search < quads + quadCount; search++) {
+                for (; search < end; search++) {
                     if (search->octant == octant) {
                         OctreeBuildQuad swap;
 
@@ -788,7 +788,7 @@ static inline void SortQuadsByOctant(OctreeBuildQuad *quads, s32 quadCount, u32 
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 99.10% (fuzzy) 65 (objcmp) 65 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
@@ -1023,7 +1023,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 99.81% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer
