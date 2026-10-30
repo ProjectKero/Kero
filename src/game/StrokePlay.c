@@ -935,7 +935,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 99.48% (fuzzy) 80 (objcmp) 80 (rawdiff) equivalent
+ * @note Match: 99.73% (fuzzy) 41 (objcmp) 41 (rawdiff) equivalent
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1916,7 +1916,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091080
  * @note Size: 0x3E0
- * @note Match: 99.13% (fuzzy) 39 (objcmp) 39 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[4]`, stroke play's "advance to the next turn" phase: the twin
  * of AdvanceChampionTurn. It advances on any pad press, on the 0x800 flag
@@ -1953,7 +1953,7 @@ s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
 
         {
             if ((rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
-                LevelData *level = g_levelData;
+                LevelData *level = (LevelData *)g_levelData;
 
                 level->finishOrder[level->finishedCount] = level->activePlayer;
                 level->playerStates[level->activePlayer].finished = TRUE;
@@ -2309,19 +2309,18 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
  * target (AimPlayerAtTarget makes the same turn). */
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
     s32 i;
-    Actor *frog = level->playerStates[playerIndex].frog;
-    Actor *model;
+    Actor *model = level->playerStates[playerIndex].frog;
     Mtx44 look;
     Vec toTarget;
     Vec target;
     f32 dist;
 
     target.x = level->aimTarget.x;
-    target.y = frog->pos.y;
+    target.y = model->pos.y;
     target.z = level->aimTarget.z;
-    BuildLookAtMtx44(look, &frog->pos, &target, &g_unitAxes[1]);
-    SetActorRotFromMtxColumns(frog, look);
-    SubVec(&toTarget, &level->aimTarget, &frog->pos);
+    BuildLookAtMtx44(look, &model->pos, &target, &g_unitAxes[1]);
+    SetActorRotFromMtxColumns(model, look);
+    SubVec(&toTarget, &level->aimTarget, &model->pos);
     dist = ComputeDistance3D(&toTarget.x);
     level->playerStates[playerIndex].targetDistance = dist;
 

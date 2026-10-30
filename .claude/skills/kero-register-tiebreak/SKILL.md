@@ -435,6 +435,19 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   *slot = g_currentSaveSlot; return slot;`, like FrogState) moves a value
   from the named-local band into the `@` band, above the IR's
   strength-reduction temporaries (ExitVsSetupState).
+- **A loop's `i++` and pointer step swapped means a number clash.** The
+  first optimizer pass (`optimize_rlwinm_and_addi` in backend/Peephole.c)
+  sinks each `addi rX,rX,imm` to the next use of rX or the block end, but
+  stops at a store whose operand 0 has the same virtual NUMBER in any
+  class: `stfs f69` holds back `i++` when `i` is GPR 69. Find the store
+  numbers in the loop block, then move `i` off them by one value fewer (or
+  more) below it; replay the colouring first to see which numbers keep it
+  (AdvanceStrokePlayTurn).
+- **`T *p = g_global;` can cost two numbers.** Copy propagation treats it
+  as a variable copy and rewrites the reads before the next store to
+  `g_global`, which CSE turns into a temporary; the later reads keep `p`.
+  `(T *)g_global` makes the right side a conversion: one value, one
+  number, same code (AdvanceStrokePlayTurn).
 - **Check the bands before spelling.** Replay (`trace.replay_many`) every
   order that keeps named locals, `@` temporaries and codegen values in
   their bands; if none is exact, no declaration order can do it and the
