@@ -17,7 +17,7 @@
  * Asm: paired-single instructions have no C form. */
 PSVEC_INLINE void AccumulateCornerExtents(register Vec *pCorners, register Vec *pMin, register Vec *pMax) {
     register s32 loopCount = 2;
-    register f32 ps_7, ps_6, ps_5, ps_4, ps_3, ps_2, ps_1, ps_0;
+    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
 
 #ifdef __MWERKS__ // clang-format off
     ASM {

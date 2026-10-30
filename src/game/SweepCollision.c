@@ -1402,7 +1402,7 @@ done:
 /**
  * @note Address: 0x800B5674
  * @note Size: 0x420
- * @note Match: 97.58% (fuzzy) 48 (objcmp) 48 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Walks a singly-linked list
  * of shape nodes (`listHead`, each via its own `+4` "next" field), and for

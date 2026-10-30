@@ -96,14 +96,17 @@ void BuildAabbCorners(Vec *dest, Vec *min, Vec *max, void *mtx) {
  * world space: builds the node's local-to-world matrix
  * (BuildNodeLocalToWorldMtx), lists the box's eight corners from
  * extentMin/extentMax, transforms them (TransformPoints) and folds them in
- * with the paired-single min/max idiom (AccumulateCornerExtents).
+ * with the paired-single min/max idiom, written out here as in
+ * AccumulateCornerExtents.
  * MergeAabbTreeRecursive calls it across a node chain, so the bounds
  * arrive pre-seeded.
  */
-void ResolveNodeAabb(Actor *node, Vec *outMin, Vec *outMax) {
-
+void ResolveNodeAabb(Actor *node, register Vec *outMin, register Vec *outMax) {
     AlignedMtx44 mtx;
     Vec corners[8];
+    register Vec *pCorners;
+    register s32 loopCount;
+    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
 
     BuildNodeLocalToWorldMtx(mtx.m, node);
 
@@ -134,7 +137,66 @@ void ResolveNodeAabb(Actor *node, Vec *outMin, Vec *outMax) {
 
     TransformPoints(mtx.m, corners, corners, 8);
 
-    AccumulateCornerExtents(corners, outMin, outMax);
+    pCorners = corners;
+    loopCount = 2;
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l     ps_0, 0(outMin), 0, 0
+        psq_l     ps_1, 8(outMin), 1, 0
+        psq_l     ps_2, 0(outMax), 0, 0
+        psq_l     ps_3, 8(outMax), 1, 0
+        mtctr     loopCount
+    loop:
+        psq_l     ps_4, 0(pCorners), 0, 0
+        psq_l     ps_5, 8(pCorners), 1, 0
+        ps_sub    ps_6, ps_0, ps_4
+        ps_sub    ps_7, ps_1, ps_5
+        ps_sel    ps_0, ps_6, ps_4, ps_0
+        ps_sel    ps_1, ps_7, ps_5, ps_1
+        ps_sub    ps_6, ps_2, ps_4
+        ps_sub    ps_7, ps_3, ps_5
+        ps_sel    ps_2, ps_6, ps_2, ps_4
+        psq_l     ps_4, 0xc(pCorners), 0, 0
+        ps_sel    ps_3, ps_7, ps_3, ps_5
+        psq_l     ps_5, 0x14(pCorners), 1, 0
+        ps_sub    ps_6, ps_0, ps_4
+        ps_sub    ps_7, ps_1, ps_5
+        ps_sel    ps_0, ps_6, ps_4, ps_0
+        ps_sel    ps_1, ps_7, ps_5, ps_1
+        ps_sub    ps_6, ps_2, ps_4
+        ps_sub    ps_7, ps_3, ps_5
+        ps_sel    ps_2, ps_6, ps_2, ps_4
+        psq_l     ps_4, 0x18(pCorners), 0, 0
+        ps_sel    ps_3, ps_7, ps_3, ps_5
+        psq_l     ps_5, 0x20(pCorners), 1, 0
+        ps_sub    ps_6, ps_0, ps_4
+        ps_sub    ps_7, ps_1, ps_5
+        ps_sel    ps_0, ps_6, ps_4, ps_0
+        ps_sel    ps_1, ps_7, ps_5, ps_1
+        ps_sub    ps_6, ps_2, ps_4
+        ps_sub    ps_7, ps_3, ps_5
+        ps_sel    ps_2, ps_6, ps_2, ps_4
+        psq_l     ps_4, 0x24(pCorners), 0, 0
+        ps_sel    ps_3, ps_7, ps_3, ps_5
+        psq_l     ps_5, 0x2c(pCorners), 1, 0
+        ps_sub    ps_6, ps_0, ps_4
+        addi      pCorners, pCorners, 0x30
+        ps_sub    ps_7, ps_1, ps_5
+        ps_sel    ps_0, ps_6, ps_4, ps_0
+        ps_sub    ps_6, ps_2, ps_4
+        ps_sel    ps_1, ps_7, ps_5, ps_1
+        ps_sub    ps_7, ps_3, ps_5
+        ps_sel    ps_2, ps_6, ps_2, ps_4
+        ps_sel    ps_3, ps_7, ps_3, ps_5
+        bdnz      loop
+        psq_st    ps_0, 0(outMin), 0, 0
+        psq_st    ps_1, 8(outMin), 1, 0
+        psq_st    ps_2, 0(outMax), 0, 0
+        psq_st    ps_3, 8(outMax), 1, 0
+    }
+#else // clang-format on
+    AccumulateCornerExtents(pCorners, outMin, outMax);
+#endif
 }
 
 /**
