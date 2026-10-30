@@ -51,26 +51,21 @@ static inline void *InflateArchiveSection(u8 *archive, s32 index, s32 *sizeOut) 
     return data;
 }
 
-/* Builds the second skeleton of the model whose extra data is `extra` from `data`. */
-static inline void BuildExtraSecondSkeleton(RenderSlotExtraData *extra, void *data) {
-    ParsedBlobHeader *link = extra->link;
-    link->skeletonData[1] = BuildAnimSkeleton(&extra->link->skeletons[1], data);
-}
-
-/* Builds the second skeleton for the first part's model when it has one, else the second's. */
-static inline void BuildResultsPartSecondSkeleton(Actor **actor, ResultsScreenContext *ctx, RenderSlotExtraData **extra, void *data) {
+/* Picks the first part's model when it has one, else the second's, into
+ * `actor` and `extra`, and returns that extra data. */
+static inline RenderSlotExtraData *PickResultsPart(Actor **actor, ResultsScreenContext *ctx, RenderSlotExtraData **extra) {
     RenderSlotExtraData *partExtra;
 
     (*actor) = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][0] : ctx->characterParts[2][0];
     partExtra = (*actor)->extraData;
     (*extra) = partExtra;
-    BuildExtraSecondSkeleton(partExtra, data);
+    return partExtra;
 }
 
 /**
  * @note Address: 0x8006E930
  * @note Size: 0x634
- * @note Match: 99.85% (fuzzy) 12 (objcmp) 12 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Loads the demo archive ("demoN.cat", N the stage) the results screen
  * shows, whole into one heap buffer through a free stream slot. When the
@@ -82,8 +77,8 @@ static inline void BuildResultsPartSecondSkeleton(Actor **actor, ResultsScreenCo
  * from sections 5-6 into `characterParts[6]`. Marks the screen's assets
  * loaded (`demoLoadState` = 2).
  *
- * The first character's skeleton is built from the chosen extra data
- * (BuildExtraSecondSkeleton).
+ * Each model's second skeleton is built from its section into its
+ * link's skeletons[1].
  */
 s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
     StreamBuffer *slot = OpenDvdAudioStream(&g_demoCatPaths[ctx->demoIndex], "rb");
@@ -100,28 +95,33 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
             if (g_levelTransitionParams.exitReason == 1) {
                 Actor *actor;
                 RenderSlotExtraData *extra;
+                ParsedBlobHeader *link;
                 void *data = InflateArchiveSection(archive, 1, NULL);
 
                 if (data != NULL) {
                     extra = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind == 0 ? ctx->characterParts[1][0]->extraData : ctx->characterParts[2][0]->extraData;
-                    BuildExtraSecondSkeleton(extra, data);
+                    link = extra->link;
+                    link->skeletonData[1] = BuildAnimSkeleton(&link->skeletons[1], data);
                 }
                 data = InflateArchiveSection(archive, 2, NULL);
                 if (data != NULL) {
-                    BuildResultsPartSecondSkeleton(&actor, ctx, &extra, data);
+                    link = PickResultsPart(&actor, ctx, &extra)->link;
+                    link->skeletonData[1] = BuildAnimSkeleton(&link->skeletons[1], data);
                     if (g_characterModelParts[extra->modelKind][1] >= 0) {
                         data = InflateArchiveSection(archive, 7, NULL);
                         if (data != NULL) {
                             actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][1] : ctx->characterParts[2][1];
                             extra = actor->extraData;
-                            BuildExtraSecondSkeleton(actor->extraData, data);
+                            link = ((RenderSlotExtraData *) actor->extraData)->link;
+                            link->skeletonData[1] = BuildAnimSkeleton(&link->skeletons[1], data);
                         }
                     }
                     if (g_characterModelParts[extra->modelKind][2] >= 0) {
                         data = InflateArchiveSection(archive, 8, NULL);
                         if (data != NULL) {
                             actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][2] : ctx->characterParts[2][2];
-                            BuildExtraSecondSkeleton(actor->extraData, data);
+                            link = ((RenderSlotExtraData *) actor->extraData)->link;
+                            link->skeletonData[1] = BuildAnimSkeleton(&link->skeletons[1], data);
                         }
                     }
                 }

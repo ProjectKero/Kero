@@ -943,7 +943,7 @@ config.libs = [
             Object(Matching, "game/FrogRosterTableJapanese.c"),
             Object(Matching, "game/CornerShotState.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/BottleCapTableJapanese.c"),
-            Object(NonMatching, "game/LoadResultsDemoArchive.c"),
+            Object(Matching, "game/LoadResultsDemoArchive.c"),
             Object(Matching, "game/SeedPreviewTransitionParams.c"),
             Object(NonMatching, "game/BlackHole.c"),  # black holes: the gadget, its tick/hit handlers and its script hooks
             Object(Matching, "game/MeteorCrater.c"),
