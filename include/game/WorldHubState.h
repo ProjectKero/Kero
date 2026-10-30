@@ -108,9 +108,10 @@ typedef struct WorldHubState {
     WorldHubWorld worldSlots[5]; /* 0xA8: one per carousel planet, render slots 5-9 */
     u8 pad148[0x14C - 0x148]; /* 0x148: unconfirmed */
     s8 cursorCourseIndex; /* 0x14C: which course within worldSlots[currentWorldIndex] the pad cursor currently highlights */
-    u8 field0x14D;    /* 0x14D: the chosen course's WorldHubCourseSlot.characterId, copied on A-button confirm */
-    s8 field0x14E;    /* 0x14E: the chosen course's WorldHubCourseSlot.courseIndex, copied on A-button confirm */
-    u8 field0x14F;    /* 0x14F: cleared to 0 on A-button confirm */
+    u8 chosenCharacterId; /* 0x14D: the chosen course's WorldHubCourseSlot.characterId, copied on A-button confirm */
+    s8 chosenCourseIndex; /* 0x14E: the chosen course's WorldHubCourseSlot.courseIndex, copied on A-button confirm */
+    u8 introPlayed;   /* 0x14F: cleared on A-button confirm, set once the course's rival intro
+                       * movie has played (StartChampionCourse runs twice around it) */
     s32 field0x150; /* 0x150: nonzero -> Update's phase-7 draw step (DrawWorldHubCourseList) is SKIPPED */
     s32 helpOverlayWanted; /* 0x154: SAME offset/role as PlanetSelectState's helpRequested - nonzero while PAD_BUTTON_X is held (gates the help overlay), reset every substep-7 phase entry */
     u8 pad158[0x15C - 0x158]; /* 0x158: unconfirmed */

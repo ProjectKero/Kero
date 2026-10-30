@@ -1466,9 +1466,9 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->cursorWidget = NULL;
             }
             PlayUISound(SFX_MENU_DECIDE);
-            state->field0x14D = world->courses[state->cursorCourseIndex].characterId;
-            state->field0x14E = world->courses[state->cursorCourseIndex].courseIndex;
-            state->field0x14F = 0;
+            state->chosenCharacterId = world->courses[state->cursorCourseIndex].characterId;
+            state->chosenCourseIndex = world->courses[state->cursorCourseIndex].courseIndex;
+            state->introPlayed = 0;
             return 10;
         }
         if (pad->trg & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
@@ -1522,24 +1522,24 @@ s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80044F3C
  * @note Size: 0x290
- * @note Match: 99.76% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * World hub phase 10: starts the Champion mode course picked on the hub.
- * The first time through (field0x14F clear) it makes the course active:
- * g_worldHubCourses[field0x14E], or for -1 a generated course of four
+ * The first time through (introPlayed clear) it makes the course active:
+ * g_worldHubCourses[chosenCourseIndex], or for -1 a generated course of four
  * random holes on the planet the carousel faces. If the course has a
  * rival intro cutscene it plays that first (phase 9 comes back here with
- * field0x14F set); otherwise, or once it is over, it sets up the course's
+ * introPlayed set); otherwise, or once it is over, it sets up the course's
  * first hole and leaves for the level.
  */
 s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
-    if (state->field0x14F == 0) {
-        if (state->field0x14E == -1) {
+    if (state->introPlayed == 0) {
+        if (state->chosenCourseIndex == -1) {
             WorldHubCourse *course = &g_generatedCourse;
             s32 i;
             s32 usedMask;
 
-            course->characterId = state->field0x14D;
+            course->characterId = state->chosenCharacterId;
             course->introMovie = -1;
             course->requiredProgress = 0;
             course->world = state->targetWorldIndex;
@@ -1558,15 +1558,11 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
             }
             g_activeCourse = course;
         } else {
-            g_activeCourse = &g_worldHubCourses[state->field0x14E];
+            g_activeCourse = &g_worldHubCourses[state->chosenCourseIndex];
         }
-        {
-            s8 movie = g_activeCourse->introMovie;
-
-            if (movie != -1) {
-                PlayWorldHubMovie(movie);
-                return -1;
-            }
+        if (g_activeCourse->introMovie != -1) {
+            PlayWorldHubMovie(g_activeCourse->introMovie);
+            return -1;
         }
     }
     memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
@@ -1987,7 +1983,7 @@ s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->textWindow = NULL;
         }
         g_currentSaveSlot->moviesSeen |= 1 << state->movieIndex;
-        state->field0x14F = 1;
+        state->introPlayed = 1;
         state->movie = NULL;
         return state->prevPhase;
     }
@@ -2006,17 +2002,15 @@ s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
  */
 void PlayWorldHubMovie(s32 movieIndex) {
     WorldHubState *state = g_selectScreenState.courseSelect;
-    char **path;
     Movie *movie;
     TextWindowState *textWindow;
 
     state->movie = NULL;
-    path = &g_moviePaths[movieIndex];
     state->textWindow = NULL;
-    if (*path != NULL && (movie = CreateMovie()) != NULL) {
+    if (g_moviePaths[movieIndex] != NULL && (movie = CreateMovie()) != NULL) {
         SetAmbientSoundChannel(0, 0);
         SetMovieDrawRect(movie, 0, 0, 640, 480);
-        if (OpenMovie(movie, path, FALSE, FALSE)) {
+        if (OpenMovie(movie, &g_moviePaths[movieIndex], FALSE, FALSE)) {
             THPPlayerSetVolume(movie->player, 100, 0);
             PlayMovie(movie);
             textWindow = CreateTextWindow(movieIndex, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
