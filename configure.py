@@ -763,7 +763,7 @@ config.libs = [
             Object(Matching, "game/DrawShapeAfterLinkedBillboard.c"),
             Object(Matching, "game/BubbleGhost.c"),
             Object(Matching, "game/TimedEventLog.c"),
-            Object(NonMatching, "game/BillboardNumberActor.c"),  # one retail TU: the billboard number draws and the bonus bubble share one .sdata2 pool (0x8029DC38-0x8029DC68)
+            Object(Matching, "game/BillboardNumberActor.c"),  # one retail TU: the billboard number draws and the bonus bubble share one .sdata2 pool (0x8029DC38-0x8029DC68)
             Object(NonMatching, "game/Clod.c"),
             Object(NonMatching, "game/DrawTimedShapeNode.c"),
             Object(Matching, "game/FreeCodedActorExtraDataResources.c"),

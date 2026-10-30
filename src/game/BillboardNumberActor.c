@@ -239,7 +239,7 @@ BOOL IsBonusBubbleUnpopped(Actor *actor) {
 /**
  * @note Address: 0x800624E0
  * @note Size: 0x2BC
- * @note Match: 99.80% (fuzzy) 5 (objcmp) 5 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The tick of a bonus bubble. While it waits (state 0) it wobbles: unless
  * mode bit 8 is set the position, and always the scale, follow noise2 of the
@@ -298,16 +298,19 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
                 }
             }
             {
-                f32 radius = actor->extentMax.z;
+                f32 radius = actor->extentMax.z * actor->scale.z;
+                f32 tmp;
                 f32 dz = actor->pos.z;
                 f32 dx = actor->pos.x;
 
+                tmp = player->pos.z;
+                dz -= tmp;
                 dx -= player->pos.x;
-                dz -= player->pos.z;
-                radius *= actor->scale.z;
                 dx *= dx;
                 dx += dz * dz;
-                if (dx < radius * radius && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
+                tmp = radius;
+                tmp *= radius;
+                if (dx < tmp && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, -1);
                 }
             }
