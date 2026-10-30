@@ -738,7 +738,7 @@ config.libs = [
             Object(Matching, "game/DrawParticleLines.c"),
             Object(Matching, "game/QuadParticleEmitters.c"),
             Object(NonMatching, "game/ProjectileSweep.c"),
-            Object(NonMatching, "game/Smushy.c"),
+            Object(Matching, "game/Smushy.c"),
             Object(NonMatching, "game/Cloud.c"),
             Object(NonMatching, "game/WorldHub.c"),
             Object(NonMatching, "game/Snake.c"),

@@ -157,10 +157,60 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 6);
 }
 
+/* Whether `player` is there and within `reach` of `actor` on the ground. */
+static inline s32 IsPlayerFlatNear(Actor *player, Actor *actor, f32 reach) {
+    if (player == NULL) {
+        return 0;
+    }
+    if (actor == NULL) {
+        return 0;
+    }
+    {
+        f32 dx = player->pos.x - actor->pos.x;
+        f32 dz = player->pos.z - actor->pos.z;
+
+        if (FastSqrt(dx * dx + dz * dz) < reach) {
+            return 1;
+        }
+        return 0;
+    }
+}
+
+/* Phase 0: grabs a standing level player that comes close. */
+static inline void GrabNearbyPlayer(SmushyState *sub, Actor *actor) {
+    Actor *player = g_levelData->player;
+
+    if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
+        if (((RenderSlotExtraData *) player->extraData)->pose == 6) {
+            if (IsPlayerFlatNear(player, actor, 3.0f)) {
+                RenderSlotExtraData *playerExtra = player->extraData;
+
+                playerExtra->pose = 8;
+                sub->phase = 1;
+                sub->grabbed = 1;
+                StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 1);
+            }
+        }
+    }
+}
+
+/* Phase 7: lets go once the level player is gone or has moved away. */
+static inline void ReleaseLeavingPlayer(SmushyState *sub, Actor *actor) {
+    Actor *player = g_levelData->player;
+
+    if (player == NULL) {
+        sub->phase = 9;
+        StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 7);
+    } else if (!IsPlayerFlatNear(player, actor, 3.0f)) {
+        sub->phase = 9;
+        StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 7);
+    }
+}
+
 /**
  * @note Address: 0x80041CD4
  * @note Size: 0x5BC
- * @note Match: 99.77% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tick callback of a Smushy (actor code 8, Bottle Cap #33), which grabs the level player, plays
  * a scripted sequence and throws it. While `busy` is set nothing runs.
@@ -180,23 +230,9 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
 
     if (sub->busy == 0) {
         switch (sub->phase) {
-        case 0: {
-            Actor *player = g_levelData->player;
-
-            if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-                if (((RenderSlotExtraData *) player->extraData)->pose == 6) {
-                    if (IsLevelPlayerFlatNear(actor, 3.0f)) {
-                        RenderSlotExtraData *playerExtra = player->extraData;
-
-                        playerExtra->pose = 8;
-                        sub->phase = 1;
-                        sub->grabbed = 1;
-                        StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 1);
-                    }
-                }
-            }
+        case 0:
+            GrabNearbyPlayer(sub, actor);
             break;
-        }
         case 1: {
             Actor *log = sub->log;
 
@@ -254,13 +290,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
             break;
         }
         case 7:
-            if (g_levelData->player == NULL) {
-                sub->phase = 9;
-                StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 7);
-            } else if (!IsLevelPlayerFlatNear(actor, 3.0f)) {
-                sub->phase = 9;
-                StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 7);
-            }
+            ReleaseLeavingPlayer(sub, actor);
             break;
         case 8:
             if (g_levelData->player == NULL) {
