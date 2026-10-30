@@ -2057,10 +2057,22 @@ s32 ResolveSweepVsCapsuleNode(Actor *node, SweepQueryContext *ctx, s32 canStepUp
     return 0;
 }
 
+/* Component `axis` (0 x, 1 y, 2 z) of the vector at `v`. */
+static inline f32 AxisValue(f32 *v, s32 axis) {
+    return v[axis];
+}
+
+/* How far `p` lies past `v` along `axis`. */
+static inline f32 AxisOffset(f32 p, f32 *v, s32 axis) {
+    f32 d = p - v[axis];
+
+    return d;
+}
+
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 99.80% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tests the sweep in `rec` (transformedPoints) against one face of a mesh
  * as a circle of radius `threshold`: the sweep's start must be in front of
@@ -2131,19 +2143,18 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
         for (i = 0; i < 2; i++) {
             if (mask & (1 << i)) {
                 f32 *pos = &cand[i].x;
-                f32 posB_ = pos[axisB];
-                f32 posA_ = pos[axisA];
+                f32 posB_ = AxisValue(pos, axisB);
+                f32 posA_ = AxisValue(pos, axisA);
                 f32 *last = &vertices[face[count - 1]].x;
                 s32 j;
 
                 for (j = 0; j < count; j++) {
                     f32 *cur = &vertices[face[j]].x;
-                    f32 dB = posB_ - last[axisB];
-                    f32 dA = posA_ - last[axisA];
-                    f32 edgeB = cur[axisB];
+                    f32 dB = AxisOffset(posB_, last, axisB);
+                    f32 dA = AxisOffset(posA_, last, axisA);
+                    f32 edgeB = cur[axisB] - last[axisB];
                     f32 edgeA = cur[axisA] - last[axisA];
 
-                    edgeB -= last[axisB];
                     last = cur;
                     if (-dB * edgeA + dA * edgeB > kSegmentIntersectZero) {
                         /* Outside this edge: survive only within `threshold` of it,
