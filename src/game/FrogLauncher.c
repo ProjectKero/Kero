@@ -26,6 +26,7 @@
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
+#include "game/ActorShape.h"
 #include "game/ActorCode.h"
 #include "game/AnimationNodeState.h"
 #include "game/AlignedMtx44.h"
@@ -92,7 +93,7 @@ static inline AnimationNodeState *PlaceLandingAtCurve(Vec *offset, AlignedMtx44 
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 99.55% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
+ * @note Match: 99.79% (fuzzy) 7 (objcmp) 7 (rawdiff) equivalent
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -106,6 +107,7 @@ static inline AnimationNodeState *PlaceLandingAtCurve(Vec *offset, AlignedMtx44 
  * read unset when the shape has fewer than five primitives.
  */
 Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
+    s32 i;
     Actor *carrierA;
     Actor *carrierB;
     FrogLauncherExtraData *aim;
@@ -116,7 +118,6 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     AnimationNodeState *trailExtra;
     Vec offset;
     AlignedMtx44 basis;
-    s32 i;
     Actor *rainbow;
 
     InitCtxSubtypeAndAllocExtraData(curve, ACTOR_CODE_FROG_LAUNCHER);
@@ -164,8 +165,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     for (j = 0; j < g_motionTrailBuffer.entryCount2; j++) {
         g_motionTrailBuffer.trackedKinds[j] = AppendTextureKeyframe(targetDecal, g_motionTrailBuffer.entryKinds2[j], g_motionTrailBuffer.entryTimes2[j], 4);
     }
-    /* Inline copy of GetActorShape: calling it changes this function's code. */
-    shape = g_scene->shapeTable->entries[curve->shapeIndex].shape;
+    shape = GetActorShape(curve);
     g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = BindShapeTexturesUpTo(shape);
     SetActorModelFlags(aim->rainbow, 1);
     SetTextureKeyframeFlags(aim->targetDecal, 1);
