@@ -165,6 +165,14 @@ Lowest to highest:
   intersected with the clique, is the exact live set at its program point.
   Fit coalesced phantoms (+1 to a live set, minus the copy's root) over those
   sets instead of guessing regions.
+- Volatile-only cliques (no spill) colour in reverse number order within one
+  upward pass, so "retail gives X the lower register" means X numbers above
+  its neighbours. SetSlotOption: three identical case bodies became one
+  static inline helper (its locals then number above the CSE temps), and
+  the loop's remapped input moved from a CSE temp into a block-scoped local
+  of the helper declared after the rest, so it numbers above them too.
+  Declaration order of the helper's locals is a separate knob from statement
+  order: declare without initialisers to change one without the other.
 - Stack slots once registers match: `dump.py UNIT FUNC v.py base
   "{'locals': True}"` lists our frame and the slot shifts against retail.
   Small locals (scalars, small arrays, Vecs) come first, by size, then
