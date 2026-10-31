@@ -1693,13 +1693,13 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             SetCharacterReaction(rec, 5);
             kind = 6;
             StartWalkerSweep(anim, &level->sweep, &level->shot);
-            soundEvent = SFX_THROW;
+            soundEvent = SFX_LAUNCH;
         } else if (level->shot.power < 0.25f) {
-            lv->flags |= LEVEL_FLAG_WEAK_THROW;
+            lv->flags |= LEVEL_FLAG_WEAK_LAUNCH;
             SetCharacterReaction(rec, 4);
             kind = 4;
             StartRandomLob(anim, &level->sweep);
-            soundEvent = SFX_THROW_WEAK;
+            soundEvent = SFX_LAUNCH_WEAK;
         } else {
             f32 threshold = 0.98f;
 
@@ -1708,14 +1708,14 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
             if (level->sweep.speed >= level->sweep.maxSpeed && level->shot.power >= threshold) {
                 level->shot.power = 1.0f;
-                lv->flags |= LEVEL_FLAG_PERFECT_THROW;
+                lv->flags |= LEVEL_FLAG_PERFECT_LAUNCH;
                 SetCharacterReaction(rec, 3);
                 kind = 0;
-                soundEvent = SFX_THROW_PERFECT;
+                soundEvent = SFX_LAUNCH_PERFECT;
             } else {
                 SetCharacterReaction(rec, 2);
                 kind = 2;
-                soundEvent = SFX_THROW;
+                soundEvent = SFX_LAUNCH;
             }
             StartWalkerSweepUnscaled(anim, &level->sweep, &level->shot);
         }
@@ -1795,9 +1795,9 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     SetMovementPose(anim, 2);
                     PlaySfxAtPositionB(g_frogKindSfxIds[((RenderSlotExtraData *) anim->extraData)->modelKind], &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
-                        if (lv->flags & LEVEL_FLAG_WEAK_THROW) {
+                        if (lv->flags & LEVEL_FLAG_WEAK_LAUNCH) {
                             InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
-                        } else if (lv->flags & LEVEL_FLAG_PERFECT_THROW) {
+                        } else if (lv->flags & LEVEL_FLAG_PERFECT_LAUNCH) {
                             InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 768.0f, 255.0f, 0.0f);
                         } else {
                             InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1108.0f, 255.0f, 0.0f);

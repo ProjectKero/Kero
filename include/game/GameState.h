@@ -260,7 +260,7 @@ typedef struct PlayerState {
     u8 pad7B;
     u8 frogInPlay;           /* 0x7C: which of frogs[] is in play (SwapActivePlayerActor) */
     s8 padSlotIndex;         /* 0x7D: index into LevelData's pad slots, -1 for none */
-    u8 throwBoostPending;    /* 0x7E: set by GrantActivePlayerThrowBoost; the next turn start sets a level flag from it and clears it */
+    u8 launchBoostPending;    /* 0x7E: set by GrantActivePlayerLaunchBoost; the next turn start sets a level flag from it and clears it */
     u8 cpuAccuracy;          /* 0x7F: a CPU player's timing accuracy in percent (StartStickWiggle,
                               * LatchTimingPress); 100 at spawn, set by the AI scripts */
     s8 pendingItem;          /* 0x80: an item a script grants (> 0); used at the start of the next turn */
@@ -416,17 +416,17 @@ typedef struct LevelData {
 #define LEVEL_FLAG_UNUSED_40 0x40
 
 /* LevelData.flags: the shot was weak (power under 0.25) */
-#define LEVEL_FLAG_WEAK_THROW 0x80
+#define LEVEL_FLAG_WEAK_LAUNCH 0x80
 
 /* LevelData.flags: the shot was a perfect one (full power at the top speed) */
-#define LEVEL_FLAG_PERFECT_THROW 0x100
+#define LEVEL_FLAG_PERFECT_LAUNCH 0x100
 
 /* LevelData.flags: the frog is in flight (pose 4 or 6) and the HUD slides in
  * by overlaySlide */
 #define LEVEL_FLAG_FLIGHT_HUD 0x200
 
-/* LevelData.flags: a throw boost item is in effect: the shot is 1.3 times as fast */
-#define LEVEL_FLAG_THROW_BOOST 0x200000
+/* LevelData.flags: a launch boost item is in effect: the shot is 1.3 times as fast */
+#define LEVEL_FLAG_LAUNCH_BOOST 0x200000
 
 /* LevelData.flags: the level has just begun, so the first turn does not
  * advance turnsTaken or the active player */
@@ -469,8 +469,8 @@ typedef struct LevelData {
 
 /* LevelData.flags: everything a new turn clears */
 #define LEVEL_FLAGS_TURN_RESET                                                                                        \
-    (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_UNUSED_40 | LEVEL_FLAG_WEAK_THROW | LEVEL_FLAG_FLIGHT_HUD | LEVEL_FLAG_SCRIPT_CAMERA | \
-     LEVEL_FLAG_FORCE_ADVANCE | LEVEL_FLAG_CPU_AIMING | LEVEL_FLAG_CPU_RESIMULATE | LEVEL_FLAG_THROW_BOOST |       \
+    (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_UNUSED_40 | LEVEL_FLAG_WEAK_LAUNCH | LEVEL_FLAG_FLIGHT_HUD | LEVEL_FLAG_SCRIPT_CAMERA | \
+     LEVEL_FLAG_FORCE_ADVANCE | LEVEL_FLAG_CPU_AIMING | LEVEL_FLAG_CPU_RESIMULATE | LEVEL_FLAG_LAUNCH_BOOST |       \
      LEVEL_FLAG_FIRST_TURN | LEVEL_FLAG_CAMERA_DISTANCE_SAVED | LEVEL_FLAG_TURN_ENDED)
 
 /* LevelData.flags: set while the frog bounces off lava: a trail of smoke puffs

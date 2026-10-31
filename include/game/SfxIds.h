@@ -124,9 +124,9 @@ enum SfxId {
     SFX_DIRT_CLOD_PUFF = 0x129,
     SFX_AIM_UP_DOWN = 0x12B,                 /* aiming: up or down pressed */
     SFX_AIM_LEFT_RIGHT = 0x12C,              /* aiming: left or right pressed */
-    SFX_THROW = 0x12E,
-    SFX_THROW_WEAK = 0x12F,
-    SFX_THROW_PERFECT = 0x130,
+    SFX_LAUNCH = 0x12E,
+    SFX_LAUNCH_WEAK = 0x12F,
+    SFX_LAUNCH_PERFECT = 0x130,
     SFX_FROG_EAT_LOW_COLOR = 0x131,          /* frog color 0-3 taken on landing; an item fed to the frog */
     SFX_FROG_EAT_HIGH_COLOR = 0x132,         /* frog color 4 and up taken on landing */
     SFX_COMBO_1 = 0x133,
@@ -143,9 +143,9 @@ enum SfxId {
     SFX_FROG_RELEASE_LIL_LUNK = 0x142,
     SFX_FROG_RELEASE_WADSWORTH = 0x143,
     SFX_FROG_RELEASE_LOCKED_AIM = 0x144,     /* frog release on a locked aim */
-    SFX_THROWN_FROG_NORMAL = 0x145,          /* thrown frog, normal throw */
-    SFX_THROWN_FROG_WEAK = 0x146,            /* thrown frog, weak throw */
-    SFX_THROWN_FROG_PERFECT = 0x147,         /* thrown frog, perfect throw */
+    SFX_LAUNCHED_FROG_NORMAL = 0x145,          /* launched frog, normal launch */
+    SFX_LAUNCHED_FROG_WEAK = 0x146,            /* launched frog, weak launch */
+    SFX_LAUNCHED_FROG_PERFECT = 0x147,         /* launched frog, perfect launch */
     SFX_GROUND_TOUCH = 0x148,                /* first touch of the ground; Wadsworth's is 0x149 */
     SFX_GROUND_TOUCH_WADSWORTH = 0x149,
     SFX_LANDING_BOUNCE = 0x14A,              /* an accepted landing bounce; poses 9 and 10; Wadsworth's is 0x14B */

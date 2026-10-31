@@ -151,7 +151,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     part->anchor.z = dz * cosTurn + dx * sinTurn;
     speedKick = RANDOM_SPREAD(sub->spreadSpeed);
     angleKick = RANDOM_SPREAD(sub->spreadAngle);
-    GrantActivePlayerThrowBoost();
+    GrantActivePlayerLaunchBoost();
     ResetWalkerForLaunch(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
     sub->grabbed = 0;
     StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 6);

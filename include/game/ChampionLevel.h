@@ -34,7 +34,7 @@ void StartChampionFade(void);
 
 s32 GetCoursePlanetIndex(void);
 
-void GrantActivePlayerThrowBoost(void);
+void GrantActivePlayerLaunchBoost(void);
 
 struct Actor *SwapActivePlayerActor(s32 kind, struct Actor *newFrog);
 

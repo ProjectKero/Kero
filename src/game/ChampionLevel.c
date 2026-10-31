@@ -911,9 +911,9 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     UseStockedItem(item);
                 }
             }
-            if (slotRec->throwBoostPending != 0) {
-                level->flags |= LEVEL_FLAG_THROW_BOOST;
-                slotRec->throwBoostPending = 0U;
+            if (slotRec->launchBoostPending != 0) {
+                level->flags |= LEVEL_FLAG_LAUNCH_BOOST;
+                slotRec->launchBoostPending = 0U;
             }
             /* Inline copy of StartCourseEvent: calling it changes this function's code. */
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
@@ -1049,7 +1049,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         level->sweep.speed = (level->sweep.speed * g_throwSpeedScales[rec->preset.color]);
                         {
                             s32 mode = level->activeItem;
-                            if ((mode == 0xC) || (mode == 4) || (level->flags & LEVEL_FLAG_THROW_BOOST)) {
+                            if ((mode == 0xC) || (mode == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                                 level->sweep.speed *= 1.3f;
                             }
                         }
@@ -1589,14 +1589,14 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             SetCharacterReaction(rec, 5);
             kind = 6;
             StartWalkerSweep(frog, &level->sweep, &level->shot);
-            soundEvent = SFX_THROW;
+            soundEvent = SFX_LAUNCH;
         } else if (level->shot.power < 0.25f) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
-            level->flags |= LEVEL_FLAG_WEAK_THROW;
+            level->flags |= LEVEL_FLAG_WEAK_LAUNCH;
             SetCharacterReaction(rec, 4);
             kind = 4;
             StartRandomLob(frog, &level->sweep);
-            soundEvent = SFX_THROW_WEAK;
+            soundEvent = SFX_LAUNCH_WEAK;
         } else {
             f32 threshold = 0.98f;
             if (level->activeItem == 8) {
@@ -1610,14 +1610,14 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 /* THE REAL "POWERED-UP" POWER THRESHOLD: power >= 0.98
                  * (or >= 0.95 for the ctx->29C == 8 costume variant). */
                 level->shot.power = 1.0f;
-                level->flags |= LEVEL_FLAG_PERFECT_THROW;
+                level->flags |= LEVEL_FLAG_PERFECT_LAUNCH;
                 SetCharacterReaction(rec, 3);
                 kind = 0;
-                soundEvent = SFX_THROW_PERFECT;
+                soundEvent = SFX_LAUNCH_PERFECT;
             } else {
                 SetCharacterReaction(rec, 2);
                 kind = 2;
-                soundEvent = SFX_THROW;
+                soundEvent = SFX_LAUNCH;
             }
             StartWalkerSweepUnscaled(frog, &level->sweep, &level->shot);
         }
@@ -3577,7 +3577,7 @@ s32 UseStockedItem(s32 kind) {
             case 4:
                 level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
                 level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
-                if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_THROW_BOOST)) {
+                if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                     level->sweep.speed *= 1.3f;
                 }
                 level->sweep.maxSpeed = level->sweep.speed;
@@ -3607,7 +3607,7 @@ s32 UseStockedItem(s32 kind) {
             }
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
-            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_THROW_BOOST)) {
+            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;
@@ -3632,7 +3632,7 @@ s32 UseStockedItem(s32 kind) {
             }
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
-            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_THROW_BOOST)) {
+            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;
@@ -3648,7 +3648,7 @@ s32 UseStockedItem(s32 kind) {
             rec->preset.color = 3;
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
-            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_THROW_BOOST)) {
+            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;
@@ -3963,11 +3963,11 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Sets the active player's throwBoostPending (LevelData +0x92) to 1.
+ * Sets the active player's launchBoostPending (LevelData +0x92) to 1.
  */
-void GrantActivePlayerThrowBoost(void) {
+void GrantActivePlayerLaunchBoost(void) {
     PlayerState *rec = &g_levelData->playerStates[g_levelData->activePlayer];
-    rec->throwBoostPending = 1;
+    rec->launchBoostPending = 1;
 }
 
 /**

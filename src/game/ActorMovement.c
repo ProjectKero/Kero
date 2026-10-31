@@ -3674,11 +3674,11 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 
             modeFlags = g_levelData->flags;
             if (modeFlags & 0x80) {
-                sfx = SFX_THROWN_FROG_WEAK;
+                sfx = SFX_LAUNCHED_FROG_WEAK;
             } else {
-                sfx = SFX_THROWN_FROG_NORMAL;
+                sfx = SFX_LAUNCHED_FROG_NORMAL;
                 if (modeFlags & 0x100) {
-                    sfx = SFX_THROWN_FROG_PERFECT;
+                    sfx = SFX_LAUNCHED_FROG_PERFECT;
                 }
             }
             PlaySfxAtPositionB(sfx, &actor->pos, 100.0f);
