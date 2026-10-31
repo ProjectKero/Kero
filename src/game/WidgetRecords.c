@@ -58,12 +58,13 @@ BoxMeshTileUV g_widgetBoxMeshTiles[9] = {
 /* One row band of the box mesh: 32-pixel columns, the last one 16 wide
  * when `cols` is odd, using `tile`'s left cell for the first column, its
  * right cell for the last and its middle cell in between. Leaves `tile`
- * past the cells it used. */
+ * past the cells it used. The column position is the caller's `x`, reset
+ * at the start of each row. */
 #define DRAW_BOX_MESH_ROW(tile, cols, y0, y1, z, dv)                             \
     do {                                                                         \
-        f32 x = 0.0f;                                                            \
         s32 col;                                                                 \
                                                                                  \
+        x = 0.0f;                                                                \
         for (col = 0; col < (cols); col += 2) {                                  \
             if ((cols) - col == 3) {                                             \
                 DrawBoxMeshQuad(x, (y0), (y1), (z), 16.0f, (tile), 0x400, (dv)); \
@@ -830,7 +831,7 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
 /**
  * @note Address: 0x800BA164
  * @note Size: 0x604
- * @note Match: 97.55% (fuzzy) 145 (objcmp) 145 (rawdiff) equivalent
+ * @note Match: 99.08% (fuzzy) 67 (objcmp) 67 (rawdiff) equivalent
  *
  * Draws `record`'s box background as a 9-slice mesh of 32x32 quads
  * covering boxWidth x boxHeight (rounded up to 16-pixel cells, so an odd
@@ -844,6 +845,7 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
     s32 rows = (record->boxHeight + 15) / 16;
     const BoxMeshTileUV *tile;
     const BoxMeshTileUV *rowTile;
+    f32 x;
     f32 z;
     f32 y;
     s32 row;
