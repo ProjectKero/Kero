@@ -140,6 +140,17 @@ Lowest to highest:
   add becomes `typcon(local) + const`) and the optimizer hoists it as an @
   temp instead. Dump `{'ir': 'all'}` first: if the uses read `*@N + const`
   everywhere, this is the case.
+- Named locals versus `@` objects (CodeGen.c allocate_object_registers):
+  arguments and user-named locals are numbered before
+  Registers_BeginCoalesceWindow; `@` objects (inline-expanded locals, even
+  ones in nested blocks, EFORCELOAD/loop/CSE temps) and codegen registers
+  fall inside the window. Two consequences: SpillCode_CoalesceCopies merges
+  two virtual registers only if both are in the window, and value numbering
+  (ValueNumbering.c, `case PC_LI`) turns a repeated `li` of the same constant
+  into `mr` only when the destination is in the window. So
+  `for (i = 0, hit = 0; ...)` gives two `li 0` with named locals but
+  `li` + `mr` once both are an inline helper's locals: retail's separate
+  `li`s prove at least one is declared in the function itself.
 - Stack slots once registers match: `dump.py UNIT FUNC v.py base
   "{'locals': True}"` lists our frame and the slot shifts against retail.
   Small locals (scalars, small arrays, Vecs) come first, by size, then
@@ -166,7 +177,13 @@ without extra code would be a coalesced copy's leftover edges
 (SpillCode_CoalesceCopies keeps the merged register's node, and
 MaterializeGraph counts it), but a phantom touching list/head would also
 touch @2526 and %48/%49/%51, which are live across the whole do-loop, so
-that pattern can't come from stale edges alone. Still open.
+that pattern can't come from stale edges alone. Advancing the loop with
+`list = node->listNext` (list dead inside the body) fixes the params and
+%69 once the face branch is an inline helper (68 -> 49 bytes) but the
+helper's `i`/`anyFaceHit` then share a `li` (see the value-numbering rule
+above), so retail keeps them as the function's own locals. Both graphs have
+identical degrees: what is left is numbering (face locals above the loop
+temps) plus extra degree on @2518/list of unknown origin. Still open.
 ResolveSweepVsQuadFootprint (FPR, 22 wrong, no spill): retail's volatile
 registers form one chain (edgeX f0, dX f1, dZ f2, ... refOffX f11, next->z
 f12, p->z f13), which needs edgeX and the cur/next load temps to stay at
