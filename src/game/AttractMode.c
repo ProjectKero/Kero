@@ -185,18 +185,18 @@ f32 g_attractShakeX = 1.0f;
  * entries keeps a per-player win counter or calls into the results/scorecard
  * states.
  *
- * `AttractSubstate` below names `g_levelData[0]`'s 0-9 slot index: the 4
- * slots with a known role are named, the other 6 are UNKNOWN_N. Storage
+ * `AttractSubstate` below names `g_levelData[0]`'s 0-9 slot index: the
+ * slots are named after the phase handler that runs them. Storage
  * stays a plain `u8` in `g_levelData`; the enum names the slot values
  * compared. */
 typedef enum AttractSubstate {
-    ATTRACT_SUBSTATE_UNKNOWN_0 = 0,      /* SetupBallisticPowerTurnState - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own g_strokePlayPhaseHandlers[1] (SetupStrokePlayAimTurnState) */
-    ATTRACT_SUBSTATE_UNKNOWN_1 = 1,      /* SetupAimTurnState - per-turn aim/throw setup, delegates power-charge logic to ApplyAttractAimInput */
-    ATTRACT_SUBSTATE_UNKNOWN_2 = 2,      /* UpdateAttractModePowerPhase - the power phase */
-    ATTRACT_SUBSTATE_UNKNOWN_3 = 3,      /* DispatchAttractModeAimReaction */
+    ATTRACT_SUBSTATE_SETUP_POWER_TURN = 0,      /* SetupBallisticPowerTurnState - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own g_strokePlayPhaseHandlers[1] (SetupStrokePlayAimTurnState) */
+    ATTRACT_SUBSTATE_SETUP_AIM_TURN = 1,      /* SetupAimTurnState - per-turn aim/throw setup, delegates power-charge logic to ApplyAttractAimInput */
+    ATTRACT_SUBSTATE_POWER = 2,      /* UpdateAttractModePowerPhase - the power phase */
+    ATTRACT_SUBSTATE_AIM_REACTION = 3,      /* DispatchAttractModeAimReaction */
     ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_FRONT_END to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
-    ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table */
-    ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* UpdateAttractModeCameraPhase - a render-slot/child-actor sub-state machine */
+    ATTRACT_SUBSTATE_DIALOG = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table */
+    ATTRACT_SUBSTATE_CAMERA = 6,      /* UpdateAttractModeCameraPhase - a render-slot/child-actor sub-state machine */
     ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* UpdateSuddenDeathThrowResult - computes a per-throw outcome/proximity code and picks a caption/SFX */
     ATTRACT_SUBSTATE_CLAIM = 8,          /* SkipAttractModeCourseIntro - the generic "claim this target" step shared with the g_strokePlayPhaseHandlers/g_resultsCostumes table family */
     ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* UpdateAttractModeTransitionPhase: waits for the throw to land, then picks the next per-"kind" table via the shared g_attractZoneEntries row/col remap */
