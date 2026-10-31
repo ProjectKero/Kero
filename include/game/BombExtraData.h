@@ -9,6 +9,17 @@
 
 struct Actor;
 
+/* BombExtraData.state: the bomb takes hold of a player that comes close, swells and flashes, then
+ * throws the player away from itself. */
+typedef enum BombState {
+    BOMB_STATE_IDLE = 0,      /* waits for the level's player to be ready to be held */
+    BOMB_STATE_GRABBED = 1,   /* holds the player; waits for the first script event to end */
+    BOMB_STATE_SWELL = 2,     /* swells and flashes for three seconds, running events 3 to 6 on the way */
+    BOMB_STATE_WAIT_HOLD = 3, /* waits for the hold flag, then hides itself */
+    BOMB_STATE_LAUNCH = 4,    /* lets the player go, aimed away from the bomb */
+    BOMB_STATE_SPENT = 5      /* nothing more happens */
+} BombState;
+
 /* Actor.extraData of a code 0x1D actor (InitBomb): it takes hold of the
  * level's player when the player is close, swells and flashes, then lets it
  * go launched. */
@@ -29,7 +40,7 @@ typedef struct BombExtraData {
 #define BOMB_FLAG_SWELL_END 0x20 /* its third event has run, two seconds in */
 
     struct Actor *target;   /* 0x1C: the player it has hold of */
-    u8 state;               /* 0x20: see TickBomb */
+    u8 state;               /* 0x20: a BombState */
     u8 tevColor;            /* 0x21: how much the actor's TEV color 0 is lit (ApplyBombGlowColor) */
     u16 flags;              /* 0x22: BOMB_FLAG_* */
     f32 timer;              /* 0x24: seconds in the current state */
