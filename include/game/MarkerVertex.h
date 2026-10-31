@@ -11,7 +11,7 @@
  * position, normal, and as its texture coordinate the offset from `center`
  * along `side` and `across`, mapped from [-scale, scale] to [1, 0] (`step`
  * is 0.5 / scale). Used by DrawActorMarkerGeometry and
- * DrawChampionTrailMarkerDecal. */
+ * DrawChampionTrailMarkerDecal, and per face by SendMarkerFace. */
 static inline void SendMarkerVertex(ClipVertex *v, Vec *center, Vec *side, Vec *across, f32 step) {
     Vec rel;
     f32 s;
@@ -23,6 +23,20 @@ static inline void SendMarkerVertex(ClipVertex *v, Vec *center, Vec *side, Vec *
     t = DotVec(&rel, across);
     s = DotVec(&rel, side);
     GXTexCoord2f32(step * -s + 0.5f, step * -t + 0.5f);
+}
+
+/* Sends one `count`-vertex face of ClipVertex records as a `prim`
+ * primitive with SendMarkerVertex; returns the record after the face. */
+static inline s32 *SendMarkerFace(s32 *cursor, GXPrimitive prim, s32 count, Vec *center, Vec *side, Vec *across, f32 step) {
+    s32 j;
+
+    GXBegin(prim, GX_VTXFMT7, count);
+    for (j = 0; j < count; j++) {
+        SendMarkerVertex((ClipVertex *) cursor, center, side, across, step);
+        cursor += sizeof(ClipVertex) / sizeof(s32);
+    }
+    GXEnd();
+    return cursor;
 }
 
 #endif

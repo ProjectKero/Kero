@@ -223,7 +223,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
 /**
  * @note Address: 0x800ADB64
  * @note Size: 0x460
- * @note Match: 99.59% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
+ * @note Match: 99.76% (fuzzy) 8 (objcmp) 8 (rawdiff)
  *
  * Draws `node`'s ground marker: the octree mesh faces within `scale` of
  * the node, clipped and textured as a decal. Does nothing without a scene
@@ -249,7 +249,6 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
     s32 *cursor;
     s32 count;
     s32 kind;
-    s32 j;
     f32 step;
 
     if (g_scene->octree == NULL) {
@@ -316,24 +315,10 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
         kind = *cursor++;
         switch (kind) {
         case 3:
-            /* Inline copy of DecalDraws.c's SendMarkerFace: calling it (from a
-             * shared header) changes this function's code. */
-            GXBegin(GX_TRIANGLES, GX_VTXFMT7, 3);
-            for (j = 0; j < 3; j++) {
-                SendMarkerVertex((ClipVertex *) cursor, &node->pos, &side, &across, step);
-                cursor += sizeof(ClipVertex) / sizeof(s32);
-            }
-            GXEnd();
+            cursor = SendMarkerFace(cursor, GX_TRIANGLES, 3, &node->pos, &side, &across, step);
             break;
         case 4:
-            /* Inline copy of DecalDraws.c's SendMarkerFace: calling it (from a
-             * shared header) changes this function's code. */
-            GXBegin(GX_QUADS, GX_VTXFMT7, 4);
-            for (j = 0; j < 4; j++) {
-                SendMarkerVertex((ClipVertex *) cursor, &node->pos, &side, &across, step);
-                cursor += sizeof(ClipVertex) / sizeof(s32);
-            }
-            GXEnd();
+            cursor = SendMarkerFace(cursor, GX_QUADS, 4, &node->pos, &side, &across, step);
             break;
         }
     }
