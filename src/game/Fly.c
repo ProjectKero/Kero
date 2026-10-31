@@ -17,6 +17,7 @@
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorMovement.h"
+#include "game/DistSqXZ.h"
 #include "game/ActorTreeOps.h"
 #include "game/SfxEmitters.h"
 #include "game/KeroVM.h"
@@ -105,16 +106,11 @@ static inline s32 FrogInFlyReach(Actor *actor, Actor *frog) {
                 }
                 if (pending != 0xB && frogExtra->pose == 6) {
                     f32 radiusSq = 9.0f;
-                    f32 dx;
-                    f32 dz;
 
                     if (pending == 6) {
                         radiusSq *= 2.25f;
                     }
-                    dx = frog->pos.x - actor->pos.x;
-                    dz = frog->pos.z;
-                    dz -= actor->pos.z;
-                    if (dz * dz + dx * dx < radiusSq) {
+                    if (DistSqXZ(&frog->pos, &actor->pos) < radiusSq) {
                         return 1;
                     }
                 }
@@ -236,7 +232,7 @@ void EatFly(Actor *fly) {
 /**
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
- * @note Match: 99.74% (fuzzy) 7 (objcmp) 7 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Tick callback of a fly (actor code 3). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
