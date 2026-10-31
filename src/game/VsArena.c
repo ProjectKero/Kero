@@ -501,7 +501,7 @@ void ExitVsArenaState(void) {
     if (state->cancelled == 0) {
         LevelTransitionPlayerRecord *dest;
         s32 i;
-        u8 reason = (state->ruleset != 0) ? LEVEL_MODE_VS_HOLE_MATCH : LEVEL_MODE_VS_TOTAL_SCORE;
+        u8 reason = (state->ruleset != 0) ? LEVEL_MODE_VS_MATCH_PLAY : LEVEL_MODE_VS_STROKE_PLAY;
 
         g_levelTransitionParams.exitReason = reason;
         g_levelTransitionParams.playerCount = state->joinedPlayerCount + 1;
@@ -1063,7 +1063,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
  *
  * Draws the ruleset page of the VS arena setup (tab 0), faded by that tab's
  * glow: the frame of the panel from the first icon sheet, then, from the
- * second, the highlight over the ruleset the player has picked (total score
+ * second, the highlight over the ruleset the player has picked (Stroke Play
  * or most holes won) with that ruleset's blurb below it. While the menu is
  * locked, DrawVsArenaPromptBar draws what is over the frame.
  */
@@ -1101,7 +1101,7 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
     }
 
     SetFontAtlas(0);
-    DrawMultilineText(0x6E, 0x131, 0x12, 0x1A, 1, (&g_activeVsSetupStringTable->vsRuleTotalScoreDesc)[state->ruleset], state->tabGlow[0].alpha | 0xFFFF0000 | 0xFF00);
+    DrawMultilineText(0x6E, 0x131, 0x12, 0x1A, 1, (&g_activeVsSetupStringTable->vsRuleStrokePlayDesc)[state->ruleset], state->tabGlow[0].alpha | 0xFFFF0000 | 0xFF00);
     if (state->menuInputLocked != 0) {
         DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[0].alpha);
     }

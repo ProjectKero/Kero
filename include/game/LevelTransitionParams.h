@@ -8,10 +8,10 @@
 typedef enum LevelMode {
     LEVEL_MODE_SOLO = 0,            /* a course played alone (no rival): counted as a solo clear */
     LEVEL_MODE_CHAMPION = 1,        /* a Champion hole against a rival */
-    LEVEL_MODE_VS_TOTAL_SCORE = 2,  /* Vs, 1 to 4 players, by total score */
+    LEVEL_MODE_VS_STROKE_PLAY = 2,  /* Vs Stroke Play, 1 to 4 players, by total score */
     LEVEL_MODE_UNUSED_3 = 3,        /* never written by the code or any event script, but handled like SOLO and CHAMPION for items and exit */
-    LEVEL_MODE_VS_HOLE_MATCH = 4,   /* Vs, two players over four holes, by holes won */
-    LEVEL_MODE_VS_SUDDEN_DEATH = 5, /* a hole match tied after four holes: one hole at a time until the scores differ */
+    LEVEL_MODE_VS_MATCH_PLAY = 4,   /* Vs Match Play, two players over four holes, by holes won */
+    LEVEL_MODE_VS_SUDDEN_DEATH = 5, /* a Match Play game tied after four holes: one hole at a time until the scores differ */
     LEVEL_MODE_ATTRACT = 6,         /* the attract-mode demo */
     LEVEL_MODE_TUTORIAL = 7         /* the tutorial course (the simplified exit path) */
 } LevelMode;

@@ -296,7 +296,7 @@ void InitResultsState(void) {
             rec->pos.z = g_resultsLayoutPoints[layoutBase + i].z;
         }
 
-        if (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_HOLE_MATCH || g_levelTransitionParams.exitReason == LEVEL_MODE_VS_SUDDEN_DEATH) {
+        if (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_MATCH_PLAY || g_levelTransitionParams.exitReason == LEVEL_MODE_VS_SUDDEN_DEATH) {
             s32 j;
 
             for (j = 0; j < g_levelTransitionParams.playerCount; j++) {
@@ -643,7 +643,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     }
 
     if (pad->trg & PAD_BUTTON_A) {
-        if (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE) {
+        if (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_STROKE_PLAY) {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_FRONT_END;
         } else {
@@ -795,8 +795,8 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     }
     if (g_fadeState.elapsed >= g_fadeState.duration) {
         switch (g_levelTransitionParams.exitReason) {
-        case LEVEL_MODE_VS_TOTAL_SCORE:
-        case LEVEL_MODE_VS_HOLE_MATCH:
+        case LEVEL_MODE_VS_STROKE_PLAY:
+        case LEVEL_MODE_VS_MATCH_PLAY:
         case LEVEL_MODE_VS_SUDDEN_DEATH:
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_FRONT_END;

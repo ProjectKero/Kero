@@ -73,11 +73,11 @@ typedef enum GameStateIndex {
     GAME_STATE_SCORECARD = 9,         /* golf scorecard / round summary (9-row x 6-column tile grid). This is where the
                                        * win conditions of both rulesets are computed. `init` branches on the exit
                                        * reason byte (g_levelTransitionParams[0]):
-                                       *  - Stroke Play ("highest total wins", kVsRuleTotalScoreDescEn): a descending
+                                       *  - Stroke Play ("highest total wins", kVsRuleStrokePlayDescEn): a descending
                                        *    selection sort of every player by their +0x10 score field, giving tied
                                        *    scores the same rank (the rank counter only advances when the running best
                                        *    value changes).
-                                       *  - Match Play ("most holes won", 2 players, kVsRuleMostHolesDescEn; reasons 4
+                                       *  - Match Play ("most holes won", 2 players, kVsRuleMatchPlayDescEn; reasons 4
                                        *    and 5): compares the two players' cumulative hole-win counts
                                        *    (g_levelTransitionParams[0x10] vs [0x34]) and stamps the current hole
                                        *    (g_currentSaveSlot+0x41) with a win/lose/tie marker in two 4-byte per-hole

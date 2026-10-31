@@ -1149,9 +1149,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
 
                 foundPlayer = 0;
                 nextActive = 0;
-                exitReasonValue = LEVEL_MODE_VS_TOTAL_SCORE;
+                exitReasonValue = LEVEL_MODE_VS_STROKE_PLAY;
                 if (wizard->scoringMode != 0) {
-                    exitReasonValue = LEVEL_MODE_VS_HOLE_MATCH;
+                    exitReasonValue = LEVEL_MODE_VS_MATCH_PLAY;
                 }
                 orderIndex = 0;
                 g_levelTransitionParams.exitReason = exitReasonValue;

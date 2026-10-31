@@ -273,7 +273,7 @@ static inline void PlaceLevelPicwickPair(LevelPicwickMenuState *screen, s32 i, f
 void ResetLevelPicwickMenuLayout(LevelPicwickMenuState *screen) {
     f32 x;
 
-    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_HOLE_MATCH) <= 1 || g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE) {
+    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_MATCH_PLAY) <= 1 || g_levelTransitionParams.exitReason == LEVEL_MODE_VS_STROKE_PLAY) {
         screen->layoutKind = 1;
         x = 211.0f + screen->itemCursor * 0x43;
         screen->slots[8][0].target = x;
@@ -359,7 +359,7 @@ void InitLevelPicwickMenu(LevelPicwickMenuState *screen) {
         record->frogInPlay = 0;
     }
     switch (g_levelTransitionParams.exitReason) {
-    case LEVEL_MODE_VS_TOTAL_SCORE:
+    case LEVEL_MODE_VS_STROKE_PLAY:
         break;
     case LEVEL_MODE_SOLO:
     case LEVEL_MODE_CHAMPION:
@@ -631,7 +631,7 @@ void StartLevelPicwickMenu(LevelPicwickMenuState *screen) {
     screen->confirmChoice = 0;
     ResetLevelPicwickMenuLayout(screen);
     if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 ||
-        (u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_HOLE_MATCH) <= 1 || g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE) {
+        (u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_MATCH_PLAY) <= 1 || g_levelTransitionParams.exitReason == LEVEL_MODE_VS_STROKE_PLAY) {
         OpenLevelPicwickItemList(screen);
     } else {
         screen->phase = 0;
@@ -1396,7 +1396,7 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
             ApproachValue *e;
             s32 i;
 
-            if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_HOLE_MATCH) <= 1U) || (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE)) {
+            if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_MATCH_PLAY) <= 1U) || (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_STROKE_PLAY)) {
                 e = board->slots[0];
                 board->pairs[0][0].target = -250.0f;
                 board->pairs[0][1].target = 106.0f;
@@ -1479,11 +1479,11 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
 
     case 1:
         if (mask & PAD_BUTTON_B) {
-            if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_HOLE_MATCH) <= 1U) || (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE)) {
+            if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_MATCH_PLAY) <= 1U) || (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_STROKE_PLAY)) {
                 s32 i;
                 ApproachValue *e;
 
-                if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_HOLE_MATCH) <= 1U) || (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE)) {
+                if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_MATCH_PLAY) <= 1U) || (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_STROKE_PLAY)) {
                     e = board->slots[0];
                     board->pairs[0][0].target = -250.0f;
                     board->pairs[0][1].target = 106.0f;

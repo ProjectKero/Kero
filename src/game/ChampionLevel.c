@@ -382,7 +382,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
     }
-    if (level->levelMode == LEVEL_MODE_VS_HOLE_MATCH || level->levelMode == LEVEL_MODE_VS_SUDDEN_DEATH) {
+    if (level->levelMode == LEVEL_MODE_VS_MATCH_PLAY || level->levelMode == LEVEL_MODE_VS_SUDDEN_DEATH) {
         level->playerStates[1].score = 0;
         level->playerStates[0].score = 0;
     }

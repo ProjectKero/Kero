@@ -48,8 +48,8 @@ typedef struct {
     const char *optionsSfxVolumeDesc;      /* [3] "Adjust Sound Effects Volume" */
     const char *optionsRumbleDesc;         /* [4] "Rumble On/Off" */
     const char *changeReturnPrompt;        /* [5] "Change/Return" */
-    const char *vsRuleTotalScoreDesc;      /* [6] 4-hole total-score ruleset blurb */
-    const char *vsRuleMostHolesDesc;       /* [7] most-holes-won ruleset blurb (2 players) */
+    const char *vsRuleStrokePlayDesc;      /* [6] 4-hole total-score ruleset blurb */
+    const char *vsRuleMatchPlayDesc;       /* [7] most-holes-won ruleset blurb (2 players) */
     const char *selectOkReturnPrompt;      /* [8] "Select/OK/Return" */
     const char *selectAddRemoveDonePrompt; /* [9] "Select/Add-Remove/Done!" */
     const char *needMoreCoinsMsg;          /* [10] "Need more C's" */

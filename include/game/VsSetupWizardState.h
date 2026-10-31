@@ -32,7 +32,7 @@ typedef struct VsWizardChoice {
 /* VsSetupWizard.phase: the wizard's pages, in order. */
 typedef enum VsWizardPhase {
     VS_WIZARD_PHASE_IDLE = 0,
-    VS_WIZARD_PHASE_RULESET = 1,          /* the scoring choice: total score or hole match */
+    VS_WIZARD_PHASE_RULESET = 1,          /* the ruleset choice: Stroke Play or Match Play */
     VS_WIZARD_PHASE_OPTIONS = 2,          /* how many players (optionCursor 0-3) */
     VS_WIZARD_PHASE_ASSIGN_PLAYERS = 3,   /* controllers to players; refuses a game with no human player */
     VS_WIZARD_PHASE_SELECT_CHARACTER = 4, /* SELECT A CHARACTER AND FROG, one player at a time */
@@ -71,7 +71,7 @@ typedef struct VsSetupWizard {
     u8 picks[4][5];                /* 0x059: per player, item number + 1, 0 for none */
     u8 pickMarkers[4][5];          /* 0x06D */
     u8 textLineCounts[3];          /* 0x081: lines laid out in each of textCells */
-    GlyphCell textCells[3][64];    /* 0x084: total score, hole match and no human player texts */
+    GlyphCell textCells[3][64];    /* 0x084: Stroke Play, Match Play and no human player texts */
     union {
         ApproachValue tweens[25];  /* 0x984 */
         struct {

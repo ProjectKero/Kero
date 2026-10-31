@@ -95,9 +95,9 @@ typedef struct VsArenaSetupState {
     s8 pickedCursor[4];   /* 0x61: per-player cursor position within their own 5-slot
                             * picked-item list when reviewing (readySubState == 1) */
     u8 ruleset;           /* 0x65: the ruleset picked on the ENTRY screen, up and down choose
-                            * between the two - 0 total score over four holes, 1 most holes won
+                            * between the two - 0 Stroke Play (total score over four holes), 1 Match Play (most holes won)
                             * (needs two players); the text shown under the list is
-                            * vsRuleTotalScoreDesc or vsRuleMostHolesDesc by this value */
+                            * vsRuleStrokePlayDesc or vsRuleMatchPlayDesc by this value */
     u8 joinedPlayerCount; /* 0x66: number of joined players (also a widget index, see VsArenaWidget) */
     u8 playerPadSlot[4];  /* 0x67: real controller/pad-slot index assigned to each player
                             * (0-4 = a real controller port, 5 = none/COM), set during ENTRY/

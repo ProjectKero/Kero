@@ -157,7 +157,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * `ctx+0x24..0x27` bytes equal 2, i.e. "holes actually won so far") -
  * i.e. this function is BOTH the reader AND the writer of the real
  * cumulative "most holes won" tally the Match Play rule text
- * (`kVsRuleMostHolesDescEn`) describes, called once per hole as the scorecard is
+ * (`kVsRuleMatchPlayDescEn`) describes, called once per hole as the scorecard is
  * shown between holes.
  *
  * If `ctx+0x18 == 0` (the normal, non-head-to-head scorecard - Stroke
@@ -173,7 +173,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * to `ctx+0x1FC`, and their `+0x10` score/time value is clamped to 99999
  * and split into a per-digit array (`ctx+0x1E0..`) plus a digit count
  * (`ctx+0x1F4`) for the scorecard's own numeric display. This is the
- * "highest total after 4 holes wins" Stroke Play ranking (`kVsRuleTotalScoreDescEn`)
+ * "highest total after 4 holes wins" Stroke Play ranking (`kVsRuleStrokePlayDescEn`)
  * - a descending sort by score/time, computed once per scorecard
  * showing, not incrementally during gameplay.
  *
@@ -210,7 +210,7 @@ void InitScorecardState(void) {
     ctx->timer = 30.0f;
 
     switch (g_levelTransitionParams.exitReason) {
-    case LEVEL_MODE_VS_HOLE_MATCH: ctx->viewMode = 1; break;
+    case LEVEL_MODE_VS_MATCH_PLAY: ctx->viewMode = 1; break;
     case LEVEL_MODE_VS_SUDDEN_DEATH: ctx->viewMode = 2; break;
     default: ctx->viewMode = 0; break;
     }
@@ -608,7 +608,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
 
                 ctx->state = 0;
                 if (++g_currentSaveSlot->courseHole >= 4) {
-                    if (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_HOLE_MATCH) {
+                    if (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_MATCH_PLAY) {
                         if (g_levelTransitionParams.players[0].score != g_levelTransitionParams.players[1].score) {
                             outcome = 1;
                         } else {
@@ -629,7 +629,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                         if (g_levelTransitionParams.players[0].score != g_levelTransitionParams.players[1].score) {
                             outcome = 1;
                         }
-                    } else if (reason == LEVEL_MODE_VS_HOLE_MATCH) {
+                    } else if (reason == LEVEL_MODE_VS_MATCH_PLAY) {
                         s32 lead = g_levelTransitionParams.players[0].score - g_levelTransitionParams.players[1].score;
 
                         if (abs(lead) > 4 - g_currentSaveSlot->courseHole) {
