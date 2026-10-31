@@ -31,7 +31,7 @@ import lever_sweep as L  # noqa: E402
 from _env import Engine, Unit, ROOT  # noqa: E402
 from collapse_repeats import TOK, _init, _score, function_infos  # noqa: E402
 
-HELPER_RE = re.compile(r'^static inline void\s+(\w+)\(([^)]*)\)\s*\{\n(.*?)^\}', re.M | re.S)
+HELPER_RE = re.compile(r'^(?:static inline|PSVEC_INLINE) void\s+(\w+)\(([^)]*)\)\s*\{\n(.*?)^\}', re.M | re.S)
 EXPR = r'(?:[^;,(){}\[\]]|\((?:[^;(){}]|\([^;(){}]*\))*\)|\[[^;\[\]]*\])+?'
 
 
