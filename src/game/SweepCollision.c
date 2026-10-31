@@ -1171,8 +1171,8 @@ static inline f32 SubVecXZSquareX(register Vec *dst, register Vec *a, register V
 static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiusSq) {
     Vec delta;
     f32 lenSq;
-    f32 t;
     f32 distSq;
+    f32 az;
     f32 dz;
 
     if (a->y < bottom && b->y < bottom) {
@@ -1187,19 +1187,20 @@ static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiu
     if (lenSq < kSegmentIntersectEpsilon) {
         distSq = LengthSqXZ(a->z, a->x);
     } else {
-        t = delta.x;
-        t *= a->x;
-        t = dz * a->z + t;
-        t = -t;
-        if (t <= kSegmentIntersectZero) {
-            distSq = LengthSqXZ(a->z, a->x);
-        } else if (t >= lenSq) {
+        /* `top` (dead after the band test) holds t, the projection of the
+         * origin onto the edge. Artificial: reusing the parameter makes t a
+         * split web, kept for register allocation. */
+        top = delta.x;
+        top *= a->x;
+        az = a->z;
+        top = dz * az + top;
+        top = -top;
+        if (top <= kSegmentIntersectZero) {
+            distSq = LengthSqXZ(az, a->x);
+        } else if (top >= lenSq) {
             distSq = LengthSqXZ(b->z, b->x);
         } else {
-            f32 inverseLength = ComputeXZInverseDistance(&delta.x);
-            f32 cross = -delta.z * a->x + delta.x * a->z;
-
-            distSq = cross * inverseLength;
+            distSq = (-delta.z * a->x + delta.x * a->z) * ComputeXZInverseDistance(&delta.x);
             distSq = distSq * distSq;
         }
     }
@@ -1218,7 +1219,7 @@ static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 99.71% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Whether the capsule node `node` touches the box with the eight world-space
  * corners `corners`. The corners are moved into the node's frame; the box
