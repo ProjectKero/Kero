@@ -48,7 +48,7 @@ Actor *SpawnMammothEvent(Actor *source, s32 nearActor, s32 eventIndex) {
     source->flags |= ACTOR_FLAG_ROTATED;
     InitCtxSubtypeAndAllocExtraData(copy, ACTOR_CODE_MAMMOTH_EVENT);
     extra = (MammothEventExtraData *) copy->extraData;
-    extra->state = 0;
+    extra->state = MAMMOTH_EVENT_STATE_WAITING;
     extra->source = source;
     extra->nearActor = (Actor *) nearActor;
     extra->eventIndex = eventIndex;
@@ -108,7 +108,7 @@ static inline void AimMammothLaunch(MammothEventExtraData *sub, Actor *target, A
     f32 dx;
     f32 distSq;
 
-    sub->state = 9;
+    sub->state = MAMMOTH_EVENT_STATE_RECOVER;
     dx = target->pos.x - owner->pos.x;
     dz = target->pos.z - owner->pos.z;
     distSq = dx * dx + dz * dz;
@@ -176,7 +176,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
 
     if (sub->paused == 0) {
         switch (sub->state) {
-        case 0: {
+        case MAMMOTH_EVENT_STATE_WAITING: {
             Actor *target = g_levelData->player;
 
             if (target == NULL) {
@@ -193,20 +193,20 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
 
                 ((RenderSlotExtraData *) owner->extraData)->flags |= RENDER_SLOT_ANIM_HOLD;
                 ((RenderSlotExtraData *) target->extraData)->pose = MOVEMENT_POSE_CARRIED;
-                sub->state = 2;
+                sub->state = MAMMOTH_EVENT_STATE_GRABBED;
                 sub->holdPlayer = 1;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 1);
             }
             break;
         }
-        case 1: {
+        case MAMMOTH_EVENT_STATE_WAITING_AGAIN: {
             Actor *target = g_levelData->player;
 
             if (target == NULL) {
                 break;
             }
             if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
-                sub->state = 0;
+                sub->state = MAMMOTH_EVENT_STATE_WAITING;
                 break;
             }
             if (((RenderSlotExtraData *) target->extraData)->pose != MOVEMENT_POSE_RESTING) {
@@ -217,31 +217,31 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
 
                 ((RenderSlotExtraData *) owner->extraData)->flags |= RENDER_SLOT_ANIM_HOLD;
                 ((RenderSlotExtraData *) target->extraData)->pose = MOVEMENT_POSE_CARRIED;
-                sub->state = 2;
+                sub->state = MAMMOTH_EVENT_STATE_GRABBED;
                 sub->holdPlayer = 1;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 1);
             } else {
-                sub->state = 0;
+                sub->state = MAMMOTH_EVENT_STATE_WAITING;
             }
             break;
         }
-        case 2:
-            sub->state = 3;
+        case MAMMOTH_EVENT_STATE_GRABBED:
+            sub->state = MAMMOTH_EVENT_STATE_ANIM_START;
             PlaySfxAtPositionB(SFX_MAMMOTH_STATE_2, &actor->pos, 50.0f);
             StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 2);
             break;
-        case 3: {
+        case MAMMOTH_EVENT_STATE_ANIM_START: {
             Actor *owner = sub->source;
             RenderSlotExtraData *ownerExtra = owner->extraData;
 
             ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
             SwitchAnimChannel(owner, 1);
             sub->sfxPlayed = 0;
-            sub->state = 4;
+            sub->state = MAMMOTH_EVENT_STATE_ANIM_1;
             StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 3);
             break;
         }
-        case 4: {
+        case MAMMOTH_EVENT_STATE_ANIM_1: {
             Actor *owner = sub->source;
             RenderSlotExtraData *ownerExtra = owner->extraData;
 
@@ -250,42 +250,42 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
                 PlaySfxAtPositionB(SFX_MAMMOTH_ANIM_MARK, &actor->pos, 50.0f);
             }
             if (ownerExtra->animTime >= 0x3e8) {
-                sub->state = 5;
+                sub->state = MAMMOTH_EVENT_STATE_ANIM_2;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 4);
             }
             break;
         }
-        case 5: {
+        case MAMMOTH_EVENT_STATE_ANIM_2: {
             Actor *owner = sub->source;
             RenderSlotExtraData *ownerExtra = owner->extraData;
 
             if (ownerExtra->animTime >= 0x7d0) {
-                sub->state = 6;
+                sub->state = MAMMOTH_EVENT_STATE_ANIM_3;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 5);
             }
             break;
         }
-        case 6: {
+        case MAMMOTH_EVENT_STATE_ANIM_3: {
             Actor *owner = sub->source;
             RenderSlotExtraData *ownerExtra = owner->extraData;
 
             if (ownerExtra->animTime >= 0xbb8) {
                 PlaySfxAtPositionB(SFX_HOLD_RELEASE, &actor->pos, 50.0f);
                 sub->countdown = 0.5f;
-                sub->state = 7;
+                sub->state = MAMMOTH_EVENT_STATE_RELEASE_WAIT;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 6);
             }
             break;
         }
-        case 7: {
+        case MAMMOTH_EVENT_STATE_RELEASE_WAIT: {
             sub->countdown = sub->countdown - scene->frameDt;
             if (!(sub->countdown > 0.0f)) {
-                sub->state = 8;
+                sub->state = MAMMOTH_EVENT_STATE_LAUNCH;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 8);
             }
             break;
         }
-        case 8: {
+        case MAMMOTH_EVENT_STATE_LAUNCH: {
             Actor *owner = sub->source;
             Actor *target = g_levelData->player;
             LaunchPlayerFromMammoth(target, sub, owner);
@@ -294,7 +294,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             sub->holdPlayer = 0;
             break;
         }
-        case 9: {
+        case MAMMOTH_EVENT_STATE_RECOVER: {
             RenderSlotExtraData *ownerExtra;
             Actor *target = g_levelData->player;
             Actor *owner = sub->source;
@@ -310,7 +310,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             sub->recoverTime += scene->frameDt;
             if (ownerExtra->pose == 0 && sub->recoverTime > 2.0f) {
                 owner->flags |= ACTOR_FLAG_SOLID;
-                sub->state = 0;
+                sub->state = MAMMOTH_EVENT_STATE_WAITING;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 7);
             }
             break;
