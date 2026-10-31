@@ -88,7 +88,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
         parent->flags |= ACTOR_FLAG_ANIM_BLEND;
     } else {
         parent->extraData = &newExtra->u;
-        parent->flags |= 0x84000000;
+        parent->flags |= ACTOR_FLAG_EXTRA_BORROWED | ACTOR_FLAG_ANIM_BLEND;
     }
 
     newExtra->kind = ANIMATION_KIND_FRAMES;

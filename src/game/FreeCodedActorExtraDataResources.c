@@ -78,7 +78,7 @@ void AllocSpawnRangesFromTemplate(void *node, SpawnRangeTemplate *tmpl) {
 void FreeCodedActorExtraDataResources(Actor *node) {
 
     do {
-        if (node->type == ACTOR_TYPE_SHAPE && !(node->flags & 0xC0)) {
+        if (node->type == ACTOR_TYPE_SHAPE && !(node->flags & (ACTOR_FLAG_FACE | ACTOR_FLAG_HIDDEN))) {
             /* the +0x34 heap pointer of whichever extra data the node has */
             void *extraData = node->extraData;
             if (*(u32 *) ((u8 *) extraData + 0x34) != 0) {

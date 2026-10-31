@@ -137,7 +137,7 @@ void SpawnGimmickModels(void) {
         g_gimmickModelActors[i]->scale.x = 9.0f;
         g_gimmickModelActors[i]->scale.y = 9.0f;
         g_gimmickModelActors[i]->scale.z = 9.0f;
-        g_gimmickModelActors[i]->flags |= 0x30000040;
+        g_gimmickModelActors[i]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_SCALED | ACTOR_FLAG_HIDDEN;
     }
 }
 
@@ -340,7 +340,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         StartActorEvent(actor, 2);
         PlaySfxAtPositionB(SFX_UNK_15D, &actor->pos, 20.0f);
         actor->flags |= ACTOR_FLAG_HIDDEN;
-        extra->model->flags &= ~0x40;
+        extra->model->flags &= ~ACTOR_FLAG_HIDDEN;
         AddVec(&extra->model->pos, &actor->pos, &kGimmickModelOffsets[extra->kind - 1]);
         burst = GetLevelEffectActor(0);
         if (burst != NULL) {
@@ -381,7 +381,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
     case 6:
         StartActorEvent(actor, 3);
         extra->timer = 0.0f;
-        extra->model->flags |= 0x40;
+        extra->model->flags |= ACTOR_FLAG_HIDDEN;
         extra->state = 7;
         break;
     case 7:

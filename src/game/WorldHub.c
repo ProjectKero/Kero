@@ -1291,7 +1291,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             if (state->pulsePhase > 0.5f) {
                 s32 next = (state->field0x150 != 0) + 7;
 
-                state->posed.actor->flags |= 0x40;
+                state->posed.actor->flags |= ACTOR_FLAG_HIDDEN;
                 newPhase = next;
             }
             if (state->field0x224 == 0) {
@@ -1303,7 +1303,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         }
     } else {
         if (state->phaseStep == 0) {
-            state->posed.actor->flags &= ~0x40;
+            state->posed.actor->flags &= ~ACTOR_FLAG_HIDDEN;
             PlayUISound(SFX_COURSE_SELECT_CLOSE);
             SetActorPose(state->posed.actor, 0xB);
             state->phaseStep = 1;

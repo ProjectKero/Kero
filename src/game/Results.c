@@ -1118,7 +1118,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 
             switch (i) {
             case 0:
-                part->flags |= 0x20000000 | 0x40;
+                part->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                 break;
             case 1:
             case 2:

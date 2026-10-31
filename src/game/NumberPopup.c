@@ -110,7 +110,7 @@ void SetNumberPopupMode(Actor *ctx, s32 kind, f32 timer, f32 unused) {
     if (kind == 1) {
         SetPopupScale(ctx, 0.0f);
         extraData->phase = 0.0f;
-        ctx->flags |= 0x10000000;
+        ctx->flags |= ACTOR_FLAG_SCALED;
     }
 }
 

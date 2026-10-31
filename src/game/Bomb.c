@@ -57,7 +57,7 @@ void InitBomb(Actor *ctx, f32 launchSpeed) {
     extra->unused3E = 0;
 
     ctx->callback = ApplyBombGlowColor;
-    ctx->flags |= 0x20;
+    ctx->flags |= ACTOR_FLAG_ARRAY_TABLE;
 }
 
 /**
@@ -143,7 +143,7 @@ void TickBomb(Scene *scene, Actor *actor) {
             if (IsPlayerReadyToBeHeld(player, actor, extra)) {
                 GrabBombTarget(actor, extra, player);
                 if (extra->linked != NULL) {
-                    extra->linked->flags |= 0x20000000 | 0x40;
+                    extra->linked->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                 }
                 extra->timer = 0.0f;
                 extra->state = 1;

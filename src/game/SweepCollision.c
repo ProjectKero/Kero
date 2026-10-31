@@ -803,7 +803,7 @@ s32 TestPointVsActor(Actor *actor, Actor *node, Vec *pos, f32 threshold) {
     *(f32 *) (record + 0x14) = kSegmentIntersectZero;
     *(f32 *) (record + 0x18) = kSegmentIntersectZero;
 
-    if (node->flags & 0x80) {
+    if (node->flags & ACTOR_FLAG_FACE) {
         return TestSegmentVsFaceNode((SweepQueryContext *) record, node, NULL);
     }
 
@@ -2247,7 +2247,7 @@ void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, Actor *actor, 
         if (cand == actor) {
             continue;
         }
-        if ((cand->flags & 0x20000000) != 0) {
+        if ((cand->flags & ACTOR_FLAG_DISABLED) != 0) {
             continue;
         }
 

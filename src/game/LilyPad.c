@@ -51,7 +51,7 @@ void InitLilyPad(Actor *actor, f32 launchSpeed, f32 swingAngle, f32 duration, f3
     extra->settleDuration = settleDuration;
     extra->swingAngle = swingAngle;
 
-    actor->flags |= 0x20;
+    actor->flags |= ACTOR_FLAG_ARRAY_TABLE;
 
     extra->baseRot[0].x = actor->rot[0].x;
     extra->baseRot[0].y = actor->rot[0].y;

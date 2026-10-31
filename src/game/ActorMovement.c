@@ -997,7 +997,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
                 s32 i;
 
                 for (i = 0; i < track->contactCount; i++) {
-                    if (!(track->contacts[i].node->flags & 0x800)) {
+                    if (!(track->contacts[i].node->flags & ACTOR_FLAG_PLATFORM)) {
                         Vec contactDelta;
 
                         SubVecXZ(&contactDelta, path + track->contacts[i].key - 1, path);
@@ -1230,7 +1230,7 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
 
     probe.pos = actor->pos;
     band = FindFirstGroundHit(&probe);
-    if (band != 0 && (probe.platformNode->flags & 0x1000)) {
+    if (band != 0 && (probe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
         bound = FloorBoundAt(&floorProbe, &actor->pos);
 
         if (bound >= actor->pos.y) {
@@ -1770,7 +1770,7 @@ static inline void AlignActorToGroundNormal(RenderSlotExtraData *extra, Actor *a
     extra->flags &= 0xFFFFBFFF;
     hitTrack = FindGroundUnderActor((Actor *) actor, extra, &actor->pos, normal);
 
-    if (hitTrack != NULL && (((Actor *) hitTrack)->flags & 8)) {
+    if (hitTrack != NULL && (((Actor *) hitTrack)->flags & ACTOR_FLAG_TABLE_ENTRY)) {
         extra->groundNode = (Actor *) hitTrack;
         NormalizeVec3(normal);
 
@@ -2481,7 +2481,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
                         hitProbe.pos = actor->pos;
                         band2 = FindFirstGroundHit(&hitProbe);
 
-                        if (band2 != 0 && (hitProbe.platformNode->flags & 0x1000)) {
+                        if (band2 != 0 && (hitProbe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
                             /* A lava bounce. The fifth one ends the run (SFX_SHOT_LOST, pose 0xE);
                              * earlier ones play the bounce sounds, start the sparkle trail and
                              * steer along the stick. Without a stick direction (and always after
@@ -5021,7 +5021,7 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
                         continue;
                     }
 
-                    return ((probe.node->flags & 0x800) != 0) + 1;
+                    return ((probe.node->flags & ACTOR_FLAG_PLATFORM) != 0) + 1;
                 }
                 case 2: {
                     if (hitOut != NULL) {
@@ -5032,7 +5032,7 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
                     pos->y = probe.ceilY - obj->modelScale;
                     pos->z = probe.pos.z;
 
-                    if (probe.node->flags & 0x800) {
+                    if (probe.node->flags & ACTOR_FLAG_PLATFORM) {
                         if (probe.ceilY - vec.y <= 0.75f) {
                             return 2;
                         }

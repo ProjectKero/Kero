@@ -141,7 +141,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
                 basis.m[3][1] = 0.0f;
                 basis.m[3][2] = 0.0f;
                 RotateVectors(basis.m, &extra->trigger->rot[0], g_unitAxes, 3);
-                extra->trigger->flags &= ~0x40;
+                extra->trigger->flags &= ~ACTOR_FLAG_HIDDEN;
                 extra->trigger->flags |= ACTOR_FLAG_ROTATED;
                 SetMovementPose(player, 8);
                 extra->carried = player;

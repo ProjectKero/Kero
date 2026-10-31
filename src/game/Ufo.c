@@ -83,8 +83,8 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
     extra->dome = dome;
     extra->saucer = saucer;
     extra->beam = beamActor;
-    extra->dome->flags |= 0x20;
-    extra->saucer->flags |= 0x20;
+    extra->dome->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    extra->saucer->flags |= ACTOR_FLAG_ARRAY_TABLE;
     SnapActorToGroundHeight(extra->model);
     ScaleAddVec(&extra->home, &model->rot[2], 2.0f, &model->pos);
     extra->pos.x = extra->home.x;
@@ -96,7 +96,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
     extra->launchSpeed = 2.5f;
     third = extra->beam;
     if (third != NULL) {
-        third->flags |= ACTOR_FLAG_SCALED | 0x40;
+        third->flags |= ACTOR_FLAG_SCALED | ACTOR_FLAG_HIDDEN;
         third->flags &= ~ACTOR_FLAG_DISABLED;
         third->pos.x = extra->pos.x;
         third->pos.y = extra->pos.y;
@@ -301,7 +301,7 @@ void TickUfo(Scene *scene, Actor *actor) {
             if (markerActor != NULL) {
                 UfoBeamExtraData *marker;
 
-                markerActor->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
+                markerActor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 marker = markerActor->extraData;
                 marker->state = 0;
                 marker->timer = 0.0f;
@@ -369,8 +369,8 @@ void TickUfo(Scene *scene, Actor *actor) {
                 RenderSlotExtraData *walker = held->extraData;
                 MotionSweep *walkerMtx = walker->sweep;
 
-                extra->dome->flags &= ~4;
-                extra->saucer->flags &= ~4;
+                extra->dome->flags &= ~ACTOR_FLAG_SOLID;
+                extra->saucer->flags &= ~ACTOR_FLAG_SOLID;
                 if (extra->launchYaw < 0) {
                     extra->launchYaw = MTRandomSmall() % 360;
                 }
@@ -415,16 +415,16 @@ void TickUfo(Scene *scene, Actor *actor) {
         if (extra->held != NULL && (extra->flags & 2)) {
             f32 speed = extra->launchSpeed;
 
-            extra->dome->flags &= ~4;
-            extra->saucer->flags &= ~4;
+            extra->dome->flags &= ~ACTOR_FLAG_SOLID;
+            extra->saucer->flags &= ~ACTOR_FLAG_SOLID;
             ResetWalkerForLaunch(extra->held, 0, speed, -0.7853982f);
             extra->held = NULL;
         }
         break;
     case 10:
         if (g_levelData->player == NULL) {
-            extra->dome->flags |= 4;
-            extra->saucer->flags |= 4;
+            extra->dome->flags |= ACTOR_FLAG_SOLID;
+            extra->saucer->flags |= ACTOR_FLAG_SOLID;
             extra->state = 11;
         }
         break;
@@ -489,10 +489,10 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
         extra->flags = flags | 1;
         buttonExtra->pendingAnim = 4;
         extra->state = 7;
-        extra->dome->flags &= ~4;
-        extra->saucer->flags &= ~4;
-        extra->dome->flags |= 0x40;
-        extra->saucer->flags |= 0x40;
+        extra->dome->flags &= ~ACTOR_FLAG_SOLID;
+        extra->saucer->flags &= ~ACTOR_FLAG_SOLID;
+        extra->dome->flags |= ACTOR_FLAG_HIDDEN;
+        extra->saucer->flags |= ACTOR_FLAG_HIDDEN;
         SetMovementPose(mover, 8);
         extra->held = mover;
         part = extra->dome;

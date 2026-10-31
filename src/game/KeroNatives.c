@@ -1060,7 +1060,7 @@ void RotateAndNormalizeBaseVectorsAndSetFlag1(KeroFiber *record, void *stack) {
 
     TransformAndNormalizeVectors(mtx.m, base->rot, base->rot, 3);
 
-    base->flags |= 0x08000000;
+    base->flags |= ACTOR_FLAG_ROTATED;
 }
 
 /**
@@ -1785,7 +1785,7 @@ void OpSetSceneCollisionActor(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     g_scene->field0x2C[argStack[-2]] = (void *) argStack[-1];
-    ((Actor *) argStack[-1])->flags &= 0x20000040;
+    ((Actor *) argStack[-1])->flags &= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
 }
 
 /**
@@ -3865,7 +3865,7 @@ void OpFlagsToChain(KeroFiber *record, void *stack) {
                                  arg1->shapeIndex,
                                  node->shapeIndex);
 
-        if (node->flags & 4) {
+        if (node->flags & ACTOR_FLAG_SOLID) {
             ret->flags |= 0x20;
         }
         node = node->next;

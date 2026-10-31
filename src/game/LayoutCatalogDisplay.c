@@ -141,8 +141,8 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     catalog->hand = SpawnSceneModel(g_scene, &g_handMsfPath, "hand");
     {
         Actor *hand = catalog->hand;
-        hand->flags &= ~0x60000000; /* dead: fully overwritten by the next line */
-        hand->flags = 0x18000040;
+        hand->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED); /* dead: fully overwritten by the next line */
+        hand->flags = ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED | ACTOR_FLAG_HIDDEN;
         hand->scale.z = 15.0f;
         hand->scale.y = 15.0f;
         hand->scale.x = 15.0f;

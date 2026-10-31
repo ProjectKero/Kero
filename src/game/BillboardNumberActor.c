@@ -189,7 +189,7 @@ void InitBonusBubble(Actor *node) {
     extra->scaleBase = node->scale;
     extra->state = 0;
     node->drawKind = 9;
-    node->flags |= 0x10200020;
+    node->flags |= ACTOR_FLAG_SCALED | ACTOR_FLAG_NOT_WALL | ACTOR_FLAG_ARRAY_TABLE;
     node->callback = ApplySharedTexMtxTexGen;
 }
 
@@ -266,7 +266,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
         actor->scale.x = 0.1f * noise2(extra->base.x, 2.0f * scene->elapsedTime) + extra->scaleBase.x;
         actor->scale.y = 0.1f * noise2(extra->base.y, 2.0f * scene->elapsedTime) + extra->scaleBase.y;
         actor->scale.z = 0.1f * noise2(extra->base.z, 2.0f * scene->elapsedTime) + extra->scaleBase.z;
-        if (actor->flags & 0x80000) {
+        if (actor->flags & ACTOR_FLAG_FLICKER) {
             s32 half;
 
             extra->flickerTime += scene->frameDt;

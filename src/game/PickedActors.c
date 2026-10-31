@@ -130,7 +130,7 @@ void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
         actor->flags |= ACTOR_FLAG_SCALED;
     }
 
-    actor->flags |= 0x20;
+    actor->flags |= ACTOR_FLAG_ARRAY_TABLE;
     FlagParentGroup(actor);
 
     {

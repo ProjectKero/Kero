@@ -219,7 +219,7 @@ void InitShopState(void) {
         hand->scale.y = 0.7f;
         hand->scale.z = 0.7f;
         hand->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-        hand->flags = 0x18000000;
+        hand->flags = ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED;
         extra->flags |= 0x40000000;
     }
     SwitchAnimChannel(hand, 2);

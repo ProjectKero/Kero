@@ -96,11 +96,11 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
     ((BubbleTowerPartExtraData *) extra->hub->extraData)->part = -1;
     ((BubbleTowerPartExtraData *) extra->hub->extraData)->ring = extra;
     ((BubbleTowerPartExtraData *) extra->hub->extraData)->center = actor;
-    extra->hub->flags &= ~0x100;
+    extra->hub->flags &= ~ACTOR_FLAG_STEPPABLE;
     for (i = 0; i < 6; i++) {
         BubbleTowerPartExtraData *part;
 
-        extra->ring[i]->flags &= ~0x100;
+        extra->ring[i]->flags &= ~ACTOR_FLAG_STEPPABLE;
         InitCtxSubtypeAndAllocExtraData(extra->ring[i], ACTOR_CODE_BUBBLE_TOWER_PART);
         part = (BubbleTowerPartExtraData *) extra->ring[i]->extraData;
         part->part = i;
@@ -114,7 +114,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
     extra->top->pos.x = extra->center->pos.x;
     extra->top->pos.y = 3.8f + extra->center->pos.y;
     extra->top->pos.z = extra->center->pos.z;
-    extra->top->flags |= 0x140;
+    extra->top->flags |= ACTOR_FLAG_STEPPABLE | ACTOR_FLAG_HIDDEN;
     extra->bubble[0] = bubble0;
     extra->bubble[1] = bubble1;
     extra->bubble[2] = bubble2;
@@ -216,7 +216,7 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
         RotYToMtx44(turn.m, angle);
         RotateVectors(turn.m, &extra->ring[i]->rot[0], g_unitAxes, 3);
         extra->ring[i]->flags |= ACTOR_FLAG_ROTATED;
-        if (!(extra->bubble[i]->flags & 0x20000000)) {
+        if (!(extra->bubble[i]->flags & ACTOR_FLAG_DISABLED)) {
             RotYToMtx44(tilt.m, 3.1415927f * (60.0f * i + 180.0f) / 180.0f);
             RotateVectors(tilt.m, basis, g_unitAxes, 3);
             TransformPoint(&extra->bubble[i]->pos, &point, orbit.m);
@@ -362,7 +362,7 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
     for (i = 0; i < 6; i++) {
         TransformPoint(&extra->ring[i]->pos, &extra->ring[i]->pos, orbit.m);
         RotateVectors(turn.m, &extra->ring[i]->rot[0], &extra->ring[i]->rot[0], 3);
-        if (!(extra->bubble[i]->flags & 0x20000000)) {
+        if (!(extra->bubble[i]->flags & ACTOR_FLAG_DISABLED)) {
             TransformPoint(&extra->bubble[i]->pos, &extra->bubble[i]->pos, orbit.m);
         }
     }

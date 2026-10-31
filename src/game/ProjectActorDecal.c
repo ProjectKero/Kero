@@ -134,7 +134,7 @@ s32 ProjectActorDecal(OctreeRoot *octree, Actor *actor, f32 radius) {
                 ctx->pos.z = actor->pos.z;
                 ctx->node = actor;
                 ctx->radius = radius;
-                actor->flags |= 0x40;
+                actor->flags |= ACTOR_FLAG_HIDDEN;
                 octree->decalCount++;
                 return 1;
             }

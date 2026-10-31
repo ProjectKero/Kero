@@ -99,7 +99,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     bubbleExtra->ghostFade = &((AnimationNodeState *) extra->effectB->extraData)->u.fade.remaining;
     bubbleExtra->ghost = actor;
     extra->cooldown = (MTRandomSmall() % 5);
-    extra->bubble->flags |= 0x40;
+    extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
     actor->flags |= ACTOR_FLAG_HIDDEN;
     extra->flags |= 8;
     return actor;
@@ -193,7 +193,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
             actor->flags &= ~ACTOR_FLAG_HIDDEN;
             StartFadeAnimation((Actor *) extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
             extra->flags &= ~4;
-            extra->bubble->flags |= 0x40;
+            extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
             extra->state = 3;
             PlaySfxAtPositionB(SFX_UNK_FD, &actor->pos, 15.0f);
         }
@@ -373,7 +373,7 @@ s32 OnBubbleGhostEffectFaded(AnimationFade *fade) {
 s32 OnBubbleGhostBubbleEffectFaded(AnimationFade *fade) {
     Actor *other;
 
-    fade->target->flags &= ~4;
+    fade->target->flags &= ~ACTOR_FLAG_SOLID;
     other = ((BonusBubbleExtraData *) fade->target->extraData)->ghost;
     ((BubbleGhostExtraData *) other->extraData)->flags |= 4;
     return 0;
@@ -388,11 +388,11 @@ static inline Actor *PassActor(Actor *a) {
  * the ghost's own effect fades out and the bubble's fades in. */
 static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
     extra->state = 2;
-    extra->bubble->flags |= 4;
+    extra->bubble->flags |= ACTOR_FLAG_SOLID;
     StartFadeAnimation((Actor *) extra->effectA, 2, OnBubbleGhostEffectFaded);
     StartFadeAnimation((Actor *) extra->effectB, 1, NULL);
     extra->flags &= ~4;
-    extra->bubble->flags |= 0x40;
+    extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
 }
 
 /* Whether any unfinished player's frog is within 2 of the ghost on the ground plane. */
@@ -528,10 +528,10 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         extra->state = 0;
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
         ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
-        extra->bubble->flags &= ~4;
+        extra->bubble->flags &= ~ACTOR_FLAG_SOLID;
         extra->flags &= ~4;
         actor->flags &= ~ACTOR_FLAG_HIDDEN;
-        extra->bubble->flags |= 0x40;
+        extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
         if ((extra->flags & 8) && (MTRandomSmall() & 2)) {
             StartBubbleGhostHop(extra);
             extra->flags &= ~8;

@@ -336,7 +336,7 @@ void InitGashaponState(void) {
     scrollPitch = 0.0f;
     state->scroll = scrollPitch;
 
-    g_actorTable[0x13]->flags |= 0x18000040;
+    g_actorTable[0x13]->flags |= ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED | ACTOR_FLAG_HIDDEN;
 
     state->popupX = 320.0f;
     state->popupY = 160.0f;
@@ -677,7 +677,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 capsule->pos.y = state->machine->pos.y;
                 state->timer = 0.016666668f;
                 state->phase = GASHAPON_PHASE_OPEN;
-                g_actorTable[19]->flags |= 0x20000040;
+                g_actorTable[19]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             }
             break;
         }

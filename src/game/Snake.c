@@ -72,8 +72,8 @@ void *InitSnake(void *target, void *actor, s32 eventIndex, f32 aimX, f32 aimZ) {
     sub->state.home.y = ((Actor *) target)->pos.y;
     sub->state.home.z = ((Actor *) target)->pos.z;
     sub->state.timer = 10.0f * MTRandomFloat() + 2.0f;
-    ((Actor *) target)->flags |= 0x40;
-    ((Actor *) actor)->flags |= 4;
+    ((Actor *) target)->flags |= ACTOR_FLAG_HIDDEN;
+    ((Actor *) actor)->flags |= ACTOR_FLAG_SOLID;
     kind = outer->modelKind;
     switch (kind) {
     case 11:

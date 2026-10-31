@@ -340,7 +340,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->sparkNode = SpawnSparkleNode();
     level->glowRingNode = SpawnGlowRingNode();
     level->itemIcon = AllocActor(ACTOR_TYPE_SHAPE, 0, -1);
-    (level->itemIcon)->flags |= 0x20000000 | 0x60;
+    (level->itemIcon)->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN | ACTOR_FLAG_ARRAY_TABLE;
     level->activeItem = -1;
     level->finishedCount = 0;
     level->activePlayer = 0;
@@ -356,7 +356,7 @@ void FinishChampionLevelLoad(LevelData *level) {
 
     slot = g_actorTable[7];
     if (slot != NULL) {
-        slot->flags |= ACTOR_FLAG_DISABLED | 0x40;
+        slot->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         slot->rot[0].x = rotation[0][0];
         slot->rot[0].y = rotation[0][1];
         slot->rot[0].z = rotation[0][2];
@@ -539,7 +539,7 @@ static inline void DrawPlayerMarkers(LevelData *level) {
 
     for (j = 0; j < level->playerCount; j++) {
         if (level->activePlayer != j && level->playerStates[j].strokeCount != 0
-                && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & 0x40)) {
+                && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & ACTOR_FLAG_HIDDEN)) {
             DrawPlayerMarkerBillboard(level, level->playerStates[j].frog, j);
         }
     }
@@ -788,7 +788,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
     catapult = rec->catapult;
     if (!(level->flags & LEVEL_FLAG_SHORT_SHOT)) {
         PlaceAimTurnChildActors(rec, frog, catapult);
-        catapult->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
+        catapult->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         SetTargetIdAndFlag(catapult, 0);
         SetMovementPose(frog, 1);
         if (rec->character == 0xA) {
@@ -797,7 +797,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
         }
     } else {
         PlaceAimTurnChildActors(rec, frog, NULL);
-        catapult->flags |= ACTOR_FLAG_DISABLED | 0x40;
+        catapult->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         SetMovementPose(frog, 1);
         SwitchAnimChannel(frog, 0);
         if (rec->character == 0xA) {
@@ -933,26 +933,26 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
         activePlayer = level->activePlayer;
         for (playerIndex = 0, playerCursor = level->playerStates; playerIndex < level->playerCount; playerIndex++, playerCursor++) {
             if (playerIndex == activePlayer) {
-                playerCursor->parts[0]->flags &= ~(0x20000000 | 0x40);
+                playerCursor->parts[0]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 if (playerCursor->parts[1] != NULL) {
-                    playerCursor->parts[1]->flags &= ~(0x20000000 | 0x40);
+                    playerCursor->parts[1]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 }
                 if (playerCursor->parts[2] != NULL) {
-                    playerCursor->parts[2]->flags &= ~(0x20000000 | 0x40);
+                    playerCursor->parts[2]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 }
-                playerCursor->frog->flags &= ~(0x20000000 | 0x40);
+                playerCursor->frog->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
             } else {
-                playerCursor->parts[0]->flags |= 0x20000000 | 0x40;
+                playerCursor->parts[0]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                 if (playerCursor->parts[1] != NULL) {
-                    playerCursor->parts[1]->flags |= 0x20000000 | 0x40;
+                    playerCursor->parts[1]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                 }
                 if (playerCursor->parts[2] != NULL) {
-                    playerCursor->parts[2]->flags |= 0x20000000 | 0x40;
+                    playerCursor->parts[2]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                 }
-                playerCursor->frog->flags |= 0x20000000 | 0x40;
+                playerCursor->frog->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             }
             /* The fifth child is flagged for every slot, the current one too. */
-            GetCatapult(playerCursor)->flags |= 0x20000000 | 0x40;
+            GetCatapult(playerCursor)->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         }
 
         {
@@ -1006,7 +1006,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
 
                 if (!(level->flags & LEVEL_FLAG_SHORT_SHOT)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
-                    childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
+                    childB->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     SetTargetIdAndFlag(childB, 0);
                     SetMovementPose(childA, 1);
                     if (rec2->character == 0xA) {
@@ -1015,7 +1015,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     }
                 } else {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
-                    childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
+                    childB->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                     SetMovementPose(childA, 1);
                     SwitchAnimChannel(childA, 0);
                     if (rec2->character == 0xA) {
@@ -1830,13 +1830,13 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         /* Unlike DispatchAttractModeAimReaction, this also
                          * disables and hides the player's parts and
                          * catapult. */
-                        child1->flags |= ACTOR_FLAG_DISABLED | 0x40;
-                        childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
+                        child1->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+                        childB->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                         if (rec->parts[1] != NULL) {
-                            rec->parts[1]->flags |= ACTOR_FLAG_DISABLED | 0x40;
+                            rec->parts[1]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                         }
                         if (rec->parts[2] != NULL) {
-                            rec->parts[2]->flags |= ACTOR_FLAG_DISABLED | 0x40;
+                            rec->parts[2]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                         }
                     }
                     break;
@@ -1918,7 +1918,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 
         {
             Actor *obj = level->itemIcon;
-            obj->flags |= 0x20000000 | 0x40;
+            obj->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         }
         level->activeItem = -1;
 
@@ -2310,10 +2310,10 @@ void PickCourseKinds(void) {
         } while (level->startZone == level->aimZone);
     }
 
-    (g_actorTable[3 + level->aimZone])->flags |= 0x20000000 | 0x40;
+    (g_actorTable[3 + level->aimZone])->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
     for (i = 0; i < 3; i++) {
         if (level->aimZone != i) {
-            (g_actorTable[i])->flags |= 0x20000000 | 0x40;
+            (g_actorTable[i])->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         }
     }
 }
@@ -2504,13 +2504,13 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             Actor *childA = rec->parts[0];
             Actor *childB = rec->catapult;
 
-            childA->flags |= ACTOR_FLAG_DISABLED | 0x40;
-            childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
+            childA->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+            childB->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             if (rec->parts[1] != NULL) {
-                rec->parts[1]->flags |= 0x20000000 | 0x40;
+                rec->parts[1]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             }
             if (rec->parts[2] != NULL) {
-                rec->parts[2]->flags |= 0x20000000 | 0x40;
+                rec->parts[2]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             }
         }
 
@@ -2959,7 +2959,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, "capapult")) != NULL) {
         actor = GetCatapult(rec);
         actor->pos = level->startPos;
-        actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | 0x40;
+        actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | ACTOR_FLAG_HIDDEN;
         actor->subtype = 0xC;
         ((RenderSlotExtraData *) actor->extraData)->scale = 0.2f;
         ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->catapultKind;
@@ -3046,7 +3046,7 @@ void RandomizeWind(LevelData *level) {
     }
     slot = g_actorTable[7];
     if (slot != NULL) {
-        slot->flags |= ACTOR_FLAG_DISABLED | 0x40;
+        slot->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         slot->rot[0].x = turn.m[0][0];
         slot->rot[0].y = turn.m[0][1];
         slot->rot[0].z = turn.m[0][2];
@@ -3084,7 +3084,7 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
         if (player->finished != 0) {
             continue;
         }
-        if ((player->frog->flags & 0x40) == 0) {
+        if ((player->frog->flags & ACTOR_FLAG_HIDDEN) == 0) {
             continue;
         }
 
@@ -3688,7 +3688,7 @@ s32 UseStockedItem(s32 kind) {
                 Actor *slot = g_actorTable[kind + 0x12A];
                 *(u16 *) ((u8 *) (level->itemIcon) + 0x14) = slot->shapeIndex;
             }
-            level->itemIcon->flags &= 0xDFFFFFBF;
+            level->itemIcon->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
             {
                 Actor *node = level->itemIcon;
                 u16 idx = node->shapeIndex;
@@ -3936,8 +3936,8 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
         rec->preset.color = 3;
     }
 
-    newFrog->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
-    oldFrog->flags |= ACTOR_FLAG_DISABLED | 0x40;
+    newFrog->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    oldFrog->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
 
     {
         RenderSlotExtraData *newExtra = newFrog->extraData;

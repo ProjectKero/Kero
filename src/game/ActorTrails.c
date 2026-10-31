@@ -321,7 +321,7 @@ void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
         }
 
     checkHitMark:
-        if (node->flags & 0x200) {
+        if (node->flags & ACTOR_FLAG_NO_CALLBACK) {
             goto afterMerge;
         }
 

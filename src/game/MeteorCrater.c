@@ -58,7 +58,7 @@ Actor *InitMeteorCrater(Actor *actor, Actor *target, f32 value) {
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_METEOR_CRATER);
     ext = actor->extraData;
-    actor->flags |= 0x20;
+    actor->flags |= ACTOR_FLAG_ARRAY_TABLE;
     ext->marker = actor;
     ext->meteor = target;
     ext->radius = value;
@@ -152,7 +152,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
                 f32 radius = extra->radius;
                 if (DistSqXZ(&player->pos, &center->pos) < radius * radius) {
                     StartActorEventFiber(actor, 0, &extra->event);
-                    extra->marker->flags &= ~0x40;
+                    extra->marker->flags &= ~ACTOR_FLAG_HIDDEN;
                     actor->pos.x = 100.0f;
                     actor->pos.y = 100.0f;
                     actor->pos.z = 100.0f;
@@ -221,7 +221,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
             extra->state = 3;
         } else if (flags & 1) {
             StartActorEventFiber(actor, 5, &extra->event);
-            extra->marker->flags |= 0x40;
+            extra->marker->flags |= ACTOR_FLAG_HIDDEN;
             extra->flags &= ~1;
             extra->flags |= 2;
         }
@@ -346,7 +346,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
         extra->stateTime += scene->frameDt;
         if (extra->stateTime >= extra->v[2]) {
             if (extra->linked != NULL) {
-                extra->linked->flags |= 0x20000040;
+                extra->linked->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             }
             extra->stateTime = 0.0f;
             extra->state = 1;
@@ -387,7 +387,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
             extra->stateTime = 0.0f;
             extra->state = 3;
             extra->linkedTime = 0.0f;
-            extra->owner->flags |= 0x20000040;
+            extra->owner->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             break;
         }
         t = extra->stateTime / extra->v[4];

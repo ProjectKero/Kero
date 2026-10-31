@@ -76,8 +76,8 @@ Actor *InitSpinSwitch(Actor *unused, Actor *spinSwitch, Actor *base, f32 launchS
     spinSwitch->callback = BindSpinSwitchKeyframeTextureViaLink;
     base->callback = BindSpinSwitchKeyframeTexture;
 
-    spinSwitch->flags |= 0x20;
-    base->flags |= 0x20;
+    spinSwitch->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    base->flags |= ACTOR_FLAG_ARRAY_TABLE;
 
     newActor1 = AllocAnimationNode(spinSwitch, ANIMATION_KIND_TEXTURE_KEYFRAMES, ANIMATION_EASING_LINEAR);
     AddTextureKeyframe(newActor1);

@@ -65,10 +65,10 @@ void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *se
     secondExtra->dest = second;
     firstExtra->partB = firstAux;
     secondExtra->partB = secondAux;
-    first->flags |= 0x20;
-    second->flags |= 0x20;
-    firstAux->flags |= 0x20;
-    secondAux->flags |= 0x20;
+    first->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    second->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    firstAux->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    secondAux->flags |= ACTOR_FLAG_ARRAY_TABLE;
     firstExtra->logA = AllocChildActorWithShapeRecordBuffer(first);
     secondExtra->logA = AllocChildActorWithShapeRecordBuffer(second);
     firstExtra->logB = AllocChildActorWithShapeRecordBuffer(firstAux);
@@ -289,16 +289,16 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
 
 /* Hides the destination and both other parts (flag 4). */
 static inline void HideBlackHoleParts(BlackHoleExtraData *ctx) {
-    ctx->dest->flags |= 4;
-    ctx->partB->flags |= 4;
-    ctx->partC->flags |= 4;
+    ctx->dest->flags |= ACTOR_FLAG_SOLID;
+    ctx->partB->flags |= ACTOR_FLAG_SOLID;
+    ctx->partC->flags |= ACTOR_FLAG_SOLID;
 }
 
 /* Shows the destination and both other parts again. */
 static inline void ShowBlackHoleParts(BlackHoleExtraData *ctx) {
-    ctx->dest->flags &= ~4;
-    ctx->partB->flags &= ~4;
-    ctx->partC->flags &= ~4;
+    ctx->dest->flags &= ~ACTOR_FLAG_SOLID;
+    ctx->partB->flags &= ~ACTOR_FLAG_SOLID;
+    ctx->partC->flags &= ~ACTOR_FLAG_SOLID;
 }
 
 /**

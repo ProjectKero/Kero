@@ -123,11 +123,16 @@ typedef struct Actor {
 #define ACTOR_FLAG_HIDDEN 0x00000040 /* not drawn: every draw path of DrawRenderTree/DrawTransformedSubtree skips it */
 #define ACTOR_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsActor) */
 #define ACTOR_FLAG_STEPPABLE 0x00000100 /* "step up onto this instead of colliding" (ResolveSweepVsCapsuleNode/ResolveActorSweepCollision) */
+#define ACTOR_FLAG_NO_CALLBACK 0x00000200 /* a branch or leaf node (types 2 and 4) whose code callback is skipped (TickCollisionTreeSiblings) */
+#define ACTOR_FLAG_CEILING_ONLY 0x00000400 /* a collision node that only counts as a ceiling in FindSurfacesAboveAndBelow */
+#define ACTOR_FLAG_PLATFORM 0x00000800 /* a platform: FindSurfacesAboveAndBelow tracks it apart from the floor and ceiling; the walker treats its contacts as platform hits */
+#define ACTOR_FLAG_PLATFORM_BOUNDED 0x00001000 /* a platform the frog only lands on while above FloorBoundAt */
 #define ACTOR_FLAG_TRIGGER_STANDING 0x00002000 /* an event trigger that fires only while the frog stands in it (pose 6),
                                                 * not as it passes through (CheckObjectTrigger) */
 #define ACTOR_FLAG_TRIGGER_FIRED 0x00004000 /* the trigger fired and waits for the frog to leave (CheckObjectTrigger) */
 #define ACTOR_FLAG_MARKER 0x00020000 /* casts a ground marker: queued for QueueActorMarkerNode once drawn */
 #define ACTOR_FLAG_DEFER_DRAW 0x00040000 /* particle node drawn late (DeferNode) instead of queued at once */
+#define ACTOR_FLAG_FLICKER 0x00080000 /* a billboard number that flickers and draws its sparkle slot (BillboardNumberActor) */
 #define ACTOR_FLAG_DYNAMIC 0x00100000 /* set when an actor is spawned or shown at run time; MergeAabbTreeRecursive
                                        * leaves such nodes out of the static bounds (with DISABLED/HIDDEN) */
 #define ACTOR_FLAG_NOT_WALL 0x00200000 /* only set from level data: a solid node the walker's
@@ -137,6 +142,7 @@ typedef struct Actor {
 #define ACTOR_FLAG_HAS_EVENT 0x00800000 /* eventIndex is valid (LoadPoolNodeTree); gates the event dispatch in EatFly */
 #define ACTOR_FLAG_BOUNDS_DIRTY 0x01000000 /* on a branch: a child moved, so TickCollisionTreeSiblings rebuilds its
                                             * bounds (FlagParentGroup sets it) */
+#define ACTOR_FLAG_MESH_BURST 0x02000000 /* a mesh particle burst node (set by SpawnMeshParticleBurstActor) */
 #define ACTOR_FLAG_ANIM_BLEND 0x04000000 /* drawn with DrawAnimBlendShapeNode instead of DrawShapeNode */
 #define ACTOR_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
 #define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - BuildNodeWorldToLocalMtx (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */

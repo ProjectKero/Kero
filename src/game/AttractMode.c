@@ -517,7 +517,7 @@ void InitLevelStateAttractMode(void) {
     level->glowRingNode = SpawnGlowRingNode();
 
     level->itemIcon = AllocActor(ACTOR_TYPE_SHAPE, 0, -1);
-    level->itemIcon->flags |= 0x20000000 | 0x40;
+    level->itemIcon->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
     level->activeItem = -1;
     level->finishedCount = 0;
     level->activePlayer = 0;
@@ -1089,25 +1089,25 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             active = lv->activePlayer;
             for (i = 0; i < lv->playerCount; i++, cur++) {
                 if (i == active) {
-                    cur->parts[0]->flags &= ~(0x20000000 | 0x40);
+                    cur->parts[0]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     if (cur->parts[1] != NULL) {
-                        cur->parts[1]->flags &= ~(0x20000000 | 0x40);
+                        cur->parts[1]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     }
                     if (cur->parts[2] != NULL) {
-                        cur->parts[2]->flags &= ~(0x20000000 | 0x40);
+                        cur->parts[2]->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     }
-                    cur->frog->flags &= ~(0x20000000 | 0x40);
+                    cur->frog->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 } else {
-                    cur->parts[0]->flags |= 0x20000000 | 0x40;
+                    cur->parts[0]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                     if (cur->parts[1] != NULL) {
-                        cur->parts[1]->flags |= 0x20000000 | 0x40;
+                        cur->parts[1]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                     }
                     if (cur->parts[2] != NULL) {
-                        cur->parts[2]->flags |= 0x20000000 | 0x40;
+                        cur->parts[2]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                     }
-                    cur->frog->flags |= 0x20000000 | 0x40;
+                    cur->frog->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                 }
-                cur->catapult->flags |= 0x20000000 | 0x40;
+                cur->catapult->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             }
         }
 
@@ -2030,10 +2030,10 @@ void PickAttractModeKinds(void) {
         } while (level->startZone == level->aimZone);
     }
 
-    (g_actorTable[3 + level->aimZone])->flags |= 0x20000000 | 0x40;
+    (g_actorTable[3 + level->aimZone])->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
     for (i = 0; i < 3; i++) {
         if (level->aimZone != i) {
-            (g_actorTable[i])->flags |= 0x20000000 | 0x40;
+            (g_actorTable[i])->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         }
     }
 }
@@ -2150,13 +2150,13 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             Actor *partner = rec->catapult;
             Vec delta;
 
-            rec->parts[0]->flags |= 0x20000000 | 0x40;
-            partner->flags |= ACTOR_FLAG_DISABLED | 0x40;
+            rec->parts[0]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+            partner->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             if (rec->parts[1] != NULL) {
-                rec->parts[1]->flags |= 0x20000000 | 0x40;
+                rec->parts[1]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             }
             if (rec->parts[2] != NULL) {
-                rec->parts[2]->flags |= 0x20000000 | 0x40;
+                rec->parts[2]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             }
             SetCharacterReaction(rec, 0);
 

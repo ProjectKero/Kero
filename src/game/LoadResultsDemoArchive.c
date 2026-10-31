@@ -144,7 +144,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                                 Z_Free(data);
                             }
                             InitActorFromTemplate(actor, link);
-                            actor->flags |= 0x20000000 | 0x40;
+                            actor->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                             actor->subtype = 6;
                         } else {
                             Z_Free(data);
@@ -172,7 +172,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                             Z_Free(data);
                         }
                         InitActorFromTemplate(actor, link);
-                        actor->flags |= 0x20000000 | 0x40;
+                        actor->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                         actor->subtype = 6;
                     } else {
                         Z_Free(data);

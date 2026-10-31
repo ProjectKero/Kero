@@ -245,7 +245,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                 point.y -= lift;
                 ResetBonusBubble(g_currentActor);
                 g_currentActor->pos = point;
-                g_currentActor->flags |= 0x40;
+                g_currentActor->flags |= ACTOR_FLAG_HIDDEN;
                 ((BonusBubbleExtraData *) g_currentActorExtra)->base = point;
                 SetMovementPose(player, 8);
                 extra->caught = player;
@@ -293,7 +293,7 @@ void TickTarget(Scene *scene, Actor *actor) {
             extra->state = 2;
             break;
         }
-        g_currentActor->flags &= ~0x40;
+        g_currentActor->flags &= ~ACTOR_FLAG_HIDDEN;
         ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
         height = g_currentActor->extentMax.y;
         lift = height * g_currentActor->scale.y;
@@ -336,7 +336,7 @@ void TickTarget(Scene *scene, Actor *actor) {
     case 4:
         extra->timer = 0.0f;
         ResetBonusBubble(g_currentActor);
-        g_currentActor->flags |= 0x40;
+        g_currentActor->flags |= ACTOR_FLAG_HIDDEN;
         extra->state = 0;
         break;
     }

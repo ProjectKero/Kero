@@ -137,7 +137,7 @@ void InitPlanetSelectState(void) {
     {
         Actor *slot0 = g_actorTable[0];
         Actor *slot2;
-        slot0->flags |= ACTOR_FLAG_DISABLED | 0x40;
+        slot0->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         slot2 = g_actorTable[2];
         slot2->rot[0].x = -1.0f;
         slot2->rot[0].y = 0.0f;

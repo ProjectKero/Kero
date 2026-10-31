@@ -342,7 +342,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *model, s32 *slotIds) {
     ScaleVec(&copy->scale, &copy->scale, 1.9499999f);
     copy->drawKindByte = 7;
     copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    copy->flags |= (model->flags & ACTOR_FLAG_ROTATED) | 0x10100000;
+    copy->flags |= (model->flags & ACTOR_FLAG_ROTATED) | ACTOR_FLAG_SCALED | ACTOR_FLAG_DYNAMIC;
     copy->shapeIndex = model->shapeIndex;
     effect = AttachActorEffect(copy, StepFlickerTexture);
     ids = (s16 *) ((FlickerTextureAnimation *) &((AnimationNodeState *) effect->extraData)->u)->anim.textureIds;

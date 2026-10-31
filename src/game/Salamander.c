@@ -64,7 +64,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
     SalamanderExtraData *sub;
     RenderSlotExtraData *parentSub;
 
-    parent->flags |= ACTOR_FLAG_ROTATED | 0x104;
+    parent->flags |= ACTOR_FLAG_ROTATED | ACTOR_FLAG_STEPPABLE | ACTOR_FLAG_SOLID;
     child = AllocActor(ACTOR_TYPE_SHAPE, parent, -1);
     InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER);
     sub = child->extraData;
@@ -260,11 +260,11 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     pair.itemIcon = LevelItemIcon(level);
     if (pair.player != 0)
     {
-      pair.player->flags &= ~0x00000040;
+      pair.player->flags &= ~ACTOR_FLAG_HIDDEN;
     }
     if (level->activeItem != (-1))
     {
-      pair.itemIcon->flags &= ~0x00000040;
+      pair.itemIcon->flags &= ~ACTOR_FLAG_HIDDEN;
     }
     ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
     state->rider = 0;
@@ -647,7 +647,7 @@ void TickWaterSplash(Scene *scene, Actor *actor) {
     extra->timer += scene->frameDt;
     while (extra->timer >= 0.033333335f * extra->times[extra->index + 1]) {
         if (++extra->index >= extra->count) {
-            actor->flags |= ACTOR_FLAG_DISABLED | 0x40;
+            actor->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             return;
         }
     }

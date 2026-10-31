@@ -320,8 +320,8 @@ void OnSlimySecondPoseReached(AnimationFrames *seq, void *data) {
     inner->u.frames.onFrame = NULL;
     inner->u.frames.onFrameArg = NULL;
 
-    actor->flags &= ~0x40;
-    other->flags |= 0x40;
+    actor->flags &= ~ACTOR_FLAG_HIDDEN;
+    other->flags |= ACTOR_FLAG_HIDDEN;
 
     sub->body.state = 7;
     actor->shapeIndex = sub->body.frames[0][2];
@@ -347,8 +347,8 @@ void OnSlimyFirstPoseReached(AnimationFrames *seq, void *data) {
     childExtra->u.frames.onFrame = NULL;
     childExtra->u.frames.onFrameArg = NULL;
 
-    actor->flags &= ~0x40;
-    copy->flags |= 0x40;
+    actor->flags &= ~ACTOR_FLAG_HIDDEN;
+    copy->flags |= ACTOR_FLAG_HIDDEN;
 
     body->state = 0;
     actor->drawKindByte = 2;

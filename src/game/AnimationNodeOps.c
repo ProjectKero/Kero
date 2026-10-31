@@ -317,7 +317,7 @@ s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) 
     sub->time = 0.0f;
     sub->duration = duration;
     sub->u.fade.target = ctx;
-    ((Actor *) actor)->flags |= 0x20000000;
+    ((Actor *) actor)->flags |= ACTOR_FLAG_DISABLED;
     return 1;
 }
 
@@ -378,7 +378,7 @@ void UpdateFadeAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
         state->time = 0.0f;
         node->flags |= ACTOR_FLAG_DISABLED;
         if (fade->mode == 2) {
-            fade->target->flags |= 0x40;
+            fade->target->flags |= ACTOR_FLAG_HIDDEN;
         }
         fade->mode = 0;
         if (fade->onDone != NULL) {
