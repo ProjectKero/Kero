@@ -174,7 +174,7 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
     extra->clock = (MTRandomSmall() & 3);
     extra->kind = kind;
     extra->mirrored = mirrored;
-    extra->state = 0;
+    extra->state = FLY_STATE_HOVER;
     actor->extentMax.x = 0.125f;
     actor->extentMax.y = 0.125f;
     actor->extentMax.z = 0.125f;
@@ -223,7 +223,7 @@ void EatFly(Actor *fly) {
     fly->flags |= ACTOR_FLAG_HIDDEN;
     StartActorEvent(fly, 2);
     sub->clock = 0.0f;
-    sub->state = 2;
+    sub->state = FLY_STATE_EATEN;
 }
 
 /* The frog TickFly's state 0 keeps in its `scene` parameter. */
@@ -258,7 +258,7 @@ void TickFly(Scene *scene, Actor *actor) {
         actor->pos.y = 0.2f * ease + extra->home.y;
     }
     switch (extra->state) {
-    case 0: {
+    case FLY_STATE_HOVER: {
         /* Artificial: the frog is kept in `scene`, which this state is done
          * with; retail's registers put both in one variable. */
         scene = (Scene *) g_levelData->player;
@@ -284,27 +284,27 @@ void TickFly(Scene *scene, Actor *actor) {
             GrabFrog(FROG, -1, 1);
             extra->frog = FROG;
             extra->holdTimer = 0.0f;
-            extra->state = 1;
+            extra->state = FLY_STATE_HOLD_FROG;
         }
         break;
     }
-    case 1:
+    case FLY_STATE_HOLD_FROG:
         extra->holdTimer += scene->frameDt;
         if (extra->holdTimer >= 1.0f) {
             StartJumpToFly(extra->frog, actor);
             extra->settled = 1;
-            extra->state = 4;
+            extra->state = FLY_STATE_DONE;
         }
         break;
-    case 2:
+    case FLY_STATE_EATEN:
         extra->clock += scene->frameDt;
         if (extra->clock >= 0.5f) {
             StartActorEvent(actor, 3);
             actor->flags |= ACTOR_FLAG_DISABLED;
-            extra->state = 4;
+            extra->state = FLY_STATE_DONE;
         }
         break;
-    case 4:
+    case FLY_STATE_DONE:
         break;
     }
 }
@@ -333,7 +333,7 @@ void ReleaseFly(Actor *fly) {
     *(U32Pair *) &fly->pos.x = *(U32Pair *) &sub->home.x;
     *(u32 *) &fly->pos.z = *(u32 *) &sub->home.z;
     sub->settled = 0;
-    sub->state = 0;
+    sub->state = FLY_STATE_HOVER;
 }
 
 /* Sends corner `corner` of the face with texture coordinates (`u`, `v`). */
