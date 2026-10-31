@@ -185,10 +185,15 @@ def _init(unit_name):
 
 
 def _score(job):
+    """(differing, digest of our instructions) or None."""
     name, text, src_path, func = job
     try:
         sc = _unit.score({src_path: text}, symbols=[func], rows=True)
-        return name, differing(sc['score']['functions'][0]) if sc.get('score') else None
+        if not sc.get('score'):
+            return name, None
+        fn = sc['score']['functions'][0]
+        ours = tuple(((r.get('ours') or {}).get('instruction') or {}).get('formatted', '') for r in fn['rows'])
+        return name, (differing(fn), hash(ours))
     except Exception:
         return name, None
 
@@ -232,11 +237,12 @@ def _safe(job):
 
 def search(func, text, unit_name, src_path, workers, rounds, beam):
     with mp.Pool(workers, initializer=_init, initargs=(unit_name,)) as pool:
-        base = dict(pool.map(_score, [('base', text, src_path, func)]))['base']
-        if base is None:
+        b = dict(pool.map(_score, [('base', text, src_path, func)]))['base']
+        if b is None:
             return None, []
+        base = b[0]
         states = [(base, [], text, None)]
-        seen, found = {text}, []
+        seen, found, codes = {text}, [], {b[1]}
         for r in range(rounds):
             cands = []
             for _, path, t, org in states:
@@ -245,8 +251,14 @@ def search(func, text, unit_name, src_path, workers, rounds, beam):
                         seen.add(v)
                         cands.append((path + [n], v, keep, o))
             scores = dict(pool.map(_score, [(' + '.join(p), v, src_path, func) for p, v, _, _ in cands], chunksize=2))
-            ranked = sorted((s, p, v, k, o) for p, v, k, o in cands
-                            if (s := scores.get(' + '.join(p))) is not None)
+            ranked = []
+            for p, v, k, o in sorted(cands, key=lambda c: (scores.get(' + '.join(c[0])) or (1 << 30, 0))[0]):
+                s = scores.get(' + '.join(p))
+                if s is None or s[1] in codes:
+                    continue  # does not compile, or compiles to code already seen (the base's included)
+                codes.add(s[1])
+                ranked.append((s[0], p, v, k, o))
+            print(f'   round {r + 1}: {len(cands)} merges, {len(ranked)} change the code', flush=True)
             # safety, best first, until the beam is full
             nxt = []
             for i in range(0, len(ranked), workers * 2):
