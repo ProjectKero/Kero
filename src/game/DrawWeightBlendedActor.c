@@ -89,7 +89,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
         SetIndexedPosNrmVtxFormat();
 
         weightCount = w->uvSetCount;
-        if (weightCount > 0 && (w->flags & 0x80)) {
+        if (weightCount > 0 && (w->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
             u8 *arrays = (u8 *) w->vertices;
             u8 *texCoords = arrays + w->vertexCount * 0x14;
             int i;

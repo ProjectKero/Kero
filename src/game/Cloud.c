@@ -176,7 +176,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                         extra->held = 1;
                         if (extra->order == 2) {
                             SwitchAnimChannel(player, 0x16);
-                            grabbed->flags |= 0x40000000;
+                            grabbed->flags |= RENDER_SLOT_ANIM_HOLD;
                         }
                         StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 1);
                     }
@@ -228,7 +228,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                     extra->held = 1;
                     if (extra->order == 2) {
                         SwitchAnimChannel(player, 0x16);
-                        grabbed->flags |= 0x40000000;
+                        grabbed->flags |= RENDER_SLOT_ANIM_HOLD;
                     }
                     StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 1);
                 }

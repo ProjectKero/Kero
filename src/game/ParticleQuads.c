@@ -221,7 +221,7 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
         pool->boundsMax.x = shape->max.x;
         pool->boundsMax.y = shape->max.y;
         pool->boundsMax.z = shape->max.z;
-        pool->flags |= 0x20;
+        pool->flags |= BURST_POOL_FLAG_FILLED;
         pool->state = 9;
     }
 }

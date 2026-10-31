@@ -118,7 +118,7 @@ s32 UpdateDelayedEmitter(ParticleEmitter *emitter, f32 dt) {
 
     spawn = emitter->count;
     owed = emitter->emitRate * dt + emitter->emitAccum;
-    if (!(emitter->flags & 4)) {
+    if (!(emitter->flags & PARTICLE_TASK_PAUSED)) {
         emitter->emitAccum = owed - spawn;
         SubVec(&emitVel, &emitter->pos, &emitter->prevPos);
         ScaleVec(&emitVel, &emitVel, 1.0f / dt);
@@ -253,7 +253,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
     if (((ParticleTask *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetParticleQuadBlendState(item);
-        if (((ParticleTask *) item)->flags & 0x20) {
+        if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -283,7 +283,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(in, s, s);
                 }
-                if (((ParticleTask *) item)->flags & 0x20) {
+                if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;
@@ -638,7 +638,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
     if (item->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetParticleQuadBlendState(item);
-        if (item->flags & 0x20) {
+        if (item->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -679,7 +679,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
                     in[3][1] = -p->size;
                     in[3][2] = 0.0f;
                 }
-                if (item->flags & 0x20) {
+                if (item->flags & PARTICLE_TASK_LOCAL_SPACE) {
                     if (item->drawFlags & 2) {
                         TransformPoint(&cameraMtx.m[3][0], &item->pos, worldMtx.m);
                     } else {

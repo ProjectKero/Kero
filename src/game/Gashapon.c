@@ -328,7 +328,7 @@ void InitGashaponState(void) {
         fadeByte = (255.0f * (1.0f - ((DrawItemList *) cacheSlot)->transparency));
         ((DrawItemList *) cacheSlot)->defaultChanColor.rgba.a = fadeByte;
         ((DrawItemList *) cacheSlot)->color0C.rgba.a = fadeByte;
-        ((DrawItemList *) cacheSlot)->flags |= 0x10;
+        ((DrawItemList *) cacheSlot)->flags |= DRAW_ITEM_LIST_FLAG_BLEND;
         ((DrawItemList *) cacheSlot)->items->alphaPreset = 3;
     }
 
@@ -371,7 +371,7 @@ void InitGashaponState(void) {
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 

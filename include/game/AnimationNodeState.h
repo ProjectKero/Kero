@@ -140,6 +140,9 @@ typedef struct AnimationFrames {
     };
 } AnimationFrames;
 
+/* AnimationNodeState keys.flags */
+#define ANIM_KEYS_FLAG_PAUSED 1  /* the keyframes are paused */
+
 /* The block of the texture keyframes (kind 17) at AnimationNodeState + 0x10: the
  * timer walks through the keys, each held until its threshold. */
 typedef struct AnimationKeyframes {

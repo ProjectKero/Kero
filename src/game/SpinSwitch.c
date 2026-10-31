@@ -283,16 +283,16 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
             axis.z = target->rot[0].z;
             side = -DotVec(&axis, &target->pos) + DotVec(&axis, &extra->hitter->pos);
             if (side < 0.0f) {
-                extra->flags |= 1;
+                extra->flags |= SPIN_SWITCH_FLAG_HIT_FROM_A;
                 extra->swing = g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
             } else {
-                extra->flags |= 2;
+                extra->flags |= SPIN_SWITCH_FLAG_HIT_FROM_B;
                 extra->swing = -g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
             }
             StartActorEvent(target, 1);
             extra->state = 1;
-            ((AnimationNodeState *) extra->markerB->extraData)->u.keys.flags &= ~1;
-            ((AnimationNodeState *) extra->markerC->extraData)->u.keys.flags &= ~1;
+            ((AnimationNodeState *) extra->markerB->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
+            ((AnimationNodeState *) extra->markerC->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
             extra->hitPos.x = mover->pos.x;
             extra->hitPos.y = mover->pos.y;
             extra->hitPos.z = mover->pos.z;
@@ -346,16 +346,16 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
                 heading.y = owner->rot[0].y;
                 heading.z = owner->rot[0].z;
                 if (-DotVec(&heading, &owner->pos) + DotVec(&heading, &extra->hitter->pos) < 0.0f) {
-                    extra->flags |= 1;
+                    extra->flags |= SPIN_SWITCH_FLAG_HIT_FROM_A;
                     extra->swing = g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
                 } else {
-                    extra->flags |= 2;
+                    extra->flags |= SPIN_SWITCH_FLAG_HIT_FROM_B;
                     extra->swing = -g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
                 }
                 StartActorEvent(owner, 1);
                 extra->state = 1;
-                ((AnimationNodeState *) extra->markerB->extraData)->u.keys.flags &= 0xFFFE;
-                ((AnimationNodeState *) extra->markerC->extraData)->u.keys.flags &= 0xFFFE;
+                ((AnimationNodeState *) extra->markerB->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
+                ((AnimationNodeState *) extra->markerC->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
                 extra->hitPos.x = mover->pos.x;
                 extra->hitPos.y = mover->pos.y;
                 extra->hitPos.z = mover->pos.z;

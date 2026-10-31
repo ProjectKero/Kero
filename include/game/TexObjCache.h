@@ -5,6 +5,9 @@
 #include <dolphin/gx.h>
 struct TextureCacheEntry;
 
+/* TexImageDesc.flags */
+#define TEX_IMAGE_FLAG_MIPMAPS 1  /* the image has mipmaps */
+
 /* The 0x20-byte header in front of a texture image's pixel data. */
 typedef struct TexImageDesc {
     u16 width;    /* 0x00 */

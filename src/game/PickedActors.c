@@ -650,7 +650,7 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     extentMin->y = -diag / 2.0f;
     extentMin->z = -diag;
 
-    entry->firstPrimitive.flags = 5;
+    entry->firstPrimitive.flags = SHAPE_PRIMITIVE_TRANSLUCENT | SHAPE_PRIMITIVE_INDEXED_UVS;
     entry->firstPrimitive.unused2C = 1;
     entry->firstPrimitive.textureId = texId;
     entry->firstPrimitive.vertexCount = 0x21;

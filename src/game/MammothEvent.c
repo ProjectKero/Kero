@@ -191,7 +191,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             if (IsNearCompareActor(sub, target)) {
                 Actor *owner = sub->source;
 
-                ((RenderSlotExtraData *) owner->extraData)->flags |= 0x40000000;
+                ((RenderSlotExtraData *) owner->extraData)->flags |= RENDER_SLOT_ANIM_HOLD;
                 ((RenderSlotExtraData *) target->extraData)->pose = 8;
                 sub->state = 2;
                 sub->holdPlayer = 1;
@@ -215,7 +215,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             if (IsNearCompareActor(sub, target)) {
                 Actor *owner = sub->source;
 
-                ((RenderSlotExtraData *) owner->extraData)->flags |= 0x40000000;
+                ((RenderSlotExtraData *) owner->extraData)->flags |= RENDER_SLOT_ANIM_HOLD;
                 ((RenderSlotExtraData *) target->extraData)->pose = 8;
                 sub->state = 2;
                 sub->holdPlayer = 1;
@@ -234,7 +234,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             Actor *owner = sub->source;
             RenderSlotExtraData *ownerExtra = owner->extraData;
 
-            ownerExtra->flags |= 0x40000000;
+            ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
             SwitchAnimChannel(owner, 1);
             sub->sfxPlayed = 0;
             sub->state = 4;
@@ -303,7 +303,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
                 break;
             }
             ownerExtra = owner->extraData;
-            if (ownerExtra->flags & 0x80000000) {
+            if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
                 ownerExtra->flags &= ~0x40000000;
                 SwitchAnimChannel(owner, 0);
             }

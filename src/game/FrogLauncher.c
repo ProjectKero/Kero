@@ -234,7 +234,7 @@ static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
             return 0;
         }
         anim = frog->extraData;
-        if (anim->flags & 0x80) {
+        if (anim->flags & RENDER_SLOT_REWOUND) {
             return 0;
         }
         if (anim->pose == 6) {
@@ -348,7 +348,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     case 8:
         if (g_levelData->player != NULL) {
             ResetAnimationPlayback(mark->trailA);
-            mark->flags &= ~0x1FE;
+            mark->flags &= ~FROG_LAUNCHER_FLAGS_EVENTS;
             mark->phase = 0U;
         }
         break;
@@ -375,7 +375,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             actorLink = mark->rainbow->extraData;
             actorLink->u.colorKeys.flags &= ~1;
             actorLink2 = mark->targetDecal->extraData;
-            actorLink2->u.keys.flags &= ~1;
+            actorLink2->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
             StartActorEvent(mark->curve, 1);
             PlaySfxAtPositionB(SFX_UNK_10B, &actor->pos, 100.0f);
         }
@@ -399,7 +399,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         actor = mark->trailB->extraData;
 
         if (t > g_aimCurveTimings[2]) {
-            mark->flags = (mark->flags | 1);
+            mark->flags = (mark->flags | FROG_LAUNCHER_FLAG_RELEASED);
             mark->phase = 3U;
             StartActorEvent(mark->curve, 2);
         } else {
@@ -439,14 +439,14 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             mark->phase = 5U;
             PlaySfxAtPositionB(SFX_UNK_10D, &mark->curve->pos, 100.0f);
             StartActorEvent(mark->curve, 9);
-        } else if (!(mark->flags & 0x100) && t >= 1.0f) {
-            mark->flags |= 0x100;
+        } else if (!(mark->flags & FROG_LAUNCHER_FLAG_EVENT_6_RAN) && t >= 1.0f) {
+            mark->flags |= FROG_LAUNCHER_FLAG_EVENT_6_RAN;
             StartActorEvent(mark->curve, 6);
         } else if (!(mark->flags & 0x80) && t >= 2.0f) {
-            mark->flags |= 0x80;
+            mark->flags |= FROG_LAUNCHER_FLAG_EVENT_7_RAN;
             StartActorEvent(mark->curve, 7);
         } else if (!(mark->flags & 0x40) && t >= 3.0f) {
-            mark->flags |= 0x40;
+            mark->flags |= FROG_LAUNCHER_FLAG_EVENT_8_RAN;
             StartActorEvent(mark->curve, 8);
         }
         break;

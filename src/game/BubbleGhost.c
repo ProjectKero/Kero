@@ -101,7 +101,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     extra->cooldown = (MTRandomSmall() % 5);
     extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
     actor->flags |= ACTOR_FLAG_HIDDEN;
-    extra->flags |= 8;
+    extra->flags |= BUBBLE_GHOST_FLAG_BUILT;
     return actor;
 }
 
@@ -192,7 +192,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
             StartFadeAnimation((Actor *) extra->effectA, 1, NULL);
             actor->flags &= ~ACTOR_FLAG_HIDDEN;
             StartFadeAnimation((Actor *) extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
-            extra->flags &= ~4;
+            extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
             extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
             extra->state = 3;
             PlaySfxAtPositionB(SFX_UNK_FD, &actor->pos, 15.0f);
@@ -213,7 +213,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
         StartFadeAnimation((Actor *) extra->effectA, 2, NULL);
         ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, 0.5f);
         StartFadeAnimation((Actor *) extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
-        extra->flags &= ~4;
+        extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
         extra->state = 8;
         return 1;
     }
@@ -247,7 +247,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
 
     extra->timer += scene->frameDt;
     if (extra->timer >= g_timedEventLogSet.sums[2]) {
-        if (extra->flags & 2) {
+        if (extra->flags & BUBBLE_GHOST_FLAG_TRACKER_RUNNING) {
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[1].ids, g_timedEventLogSet.logs[1].values,
                                 &g_timedEventLogSet.counts[2]);
             SetAnimationFramesRepeats(extra->child, 1);
@@ -375,7 +375,7 @@ s32 OnBubbleGhostBubbleEffectFaded(AnimationFade *fade) {
 
     fade->target->flags &= ~ACTOR_FLAG_SOLID;
     other = ((BonusBubbleExtraData *) fade->target->extraData)->ghost;
-    ((BubbleGhostExtraData *) other->extraData)->flags |= 4;
+    ((BubbleGhostExtraData *) other->extraData)->flags |= BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
     return 0;
 }
 
@@ -391,7 +391,7 @@ static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
     extra->bubble->flags |= ACTOR_FLAG_SOLID;
     StartFadeAnimation((Actor *) extra->effectA, 2, OnBubbleGhostEffectFaded);
     StartFadeAnimation((Actor *) extra->effectB, 1, NULL);
-    extra->flags &= ~4;
+    extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
     extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
 }
 
@@ -437,7 +437,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
     Vec delta;
     Actor *player;
 
-    extra->flags &= ~1;
+    extra->flags &= ~BUBBLE_GHOST_FLAG_UNUSED_1;
     SubVecXZ(&delta, &actor->pos, &g_scene->activeView->camera.eye);
     if (NormalizeVec3(&delta) > 1e-07f) {
         actor->rot[2] = delta;
@@ -459,7 +459,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             SwitchAnimChannel(player, 0x10);
             SetMovementPose(player, 8);
             extra->grabPos = player->pos;
-            extra->flags |= 4;
+            extra->flags |= BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
             return;
         }
         if (extra->timer >= g_timedEventLogSet.vec.y) {
@@ -493,7 +493,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             extra->state = 5;
             extra->spinAxis = g_unitAxes[0];
             StartStepTracker(&g_timedEventLog, 0);
-            extra->flags |= 2;
+            extra->flags |= BUBBLE_GHOST_FLAG_TRACKER_RUNNING;
             extra->sfx = SpawnSfxEmitterActor(SFX_BUBBLE_GHOST_SPIN, actor, 40.0f);
         } else {
             Vec target;
@@ -529,12 +529,12 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
         ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
         extra->bubble->flags &= ~ACTOR_FLAG_SOLID;
-        extra->flags &= ~4;
+        extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
         actor->flags &= ~ACTOR_FLAG_HIDDEN;
         extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
-        if ((extra->flags & 8) && (MTRandomSmall() & 2)) {
+        if ((extra->flags & BUBBLE_GHOST_FLAG_BUILT) && (MTRandomSmall() & 2)) {
             StartBubbleGhostHop(extra);
-            extra->flags &= ~8;
+            extra->flags &= ~BUBBLE_GHOST_FLAG_BUILT;
         }
         break;
     }

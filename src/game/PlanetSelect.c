@@ -154,7 +154,7 @@ void InitPlanetSelectState(void) {
     SetSyncDvdRead();
     g_levelTransitionParams.mode0 = -1;
     g_levelTransitionParams.mode1 = -1;
-    g_levelTransitionParams.flags = 1; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
+    g_levelTransitionParams.flags = LEVEL_TRANSITION_FLAG_NO_WIND; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
 
     {
         AlignedColor4f groupB;
@@ -165,7 +165,7 @@ void InitPlanetSelectState(void) {
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB.c, &groupA.c, 1.0f, 0.5f);
     }
 
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     g_fadeState.phase = 0;
     g_frameTimeNeedsReset = 1;
 }
@@ -467,10 +467,10 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
             }
         }
 
-        if (g_levelTransitionParams.flags & 1) {
+        if (g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND) {
             if (trgOr & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
                 soundId = SFX_MENU_CURSOR;
-                g_levelTransitionParams.flags &= ~1;
+                g_levelTransitionParams.flags &= ~LEVEL_TRANSITION_FLAG_NO_WIND;
             }
         } else if (trgOr & (PAD_SYNTH_STICK_DOWN | PAD_BUTTON_DOWN)) {
             soundId = SFX_MENU_CURSOR;
@@ -639,7 +639,7 @@ static void DrawPlanetSelectPrompt(PlanetSelectState *state) {
     FlushChannelState();
 
     tint = (u8) (s32) (255.0f * blend) | 0xFFFFFF00;
-    if (!(g_levelTransitionParams.flags & 1)) {
+    if (!(g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND)) {
         DrawColoredQuad(&g_planetSelectRects[0], 1, -1);
         DrawColoredQuad(&g_planetSelectRects[3], 1, tint);
     } else {

@@ -21,15 +21,15 @@ void SetActorReactionKindAndSwitchAnim(Actor *actor, u32 kind) {
     RenderSlotExtraData *extraData = actor->extraData;
 
     extraData->pose = kind;
-    extraData->flags |= 0x800;
+    extraData->flags |= RENDER_SLOT_POSE_SET;
 
     switch (kind) {
     case 0:
-        extraData->flags &= ~0x40000000;
+        extraData->flags &= ~RENDER_SLOT_ANIM_HOLD;
         channelIndex = 0;
         break;
     case 1:
-        extraData->flags &= ~0x40000000;
+        extraData->flags &= ~RENDER_SLOT_ANIM_HOLD;
         channelIndex = 2;
         break;
     case 2:

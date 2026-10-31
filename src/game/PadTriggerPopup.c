@@ -393,13 +393,13 @@ BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 f
             item->flags |= PAD_TRIGGER_POPUP_ITEM_DISABLED;
         }
         if (flagBits & 0x00000002) {
-            item->flags |= 0x02;
+            item->flags |= PAD_TRIGGER_POPUP_ITEM_UNUSED_2;
         }
         if (flagBits & 0x00000004) {
             item->flags |= PAD_TRIGGER_POPUP_ITEM_HIDDEN;
         }
         if (flagBits & 0x80000000) {
-            item->flags &= ~0x02;
+            item->flags &= ~PAD_TRIGGER_POPUP_ITEM_UNUSED_2;
         }
         if (flagBits & 0x00000008) {
             item->flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;

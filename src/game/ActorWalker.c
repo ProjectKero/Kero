@@ -329,12 +329,12 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
                 StartSceneLightFade(lights, 2, 1.0f, 0.0f, 1.0f);
             }
         }
-        if (!(extra->flags & 0x20) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[4]) {
+        if (!(extra->flags & RENDER_SLOT_MARKER4_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[4]) {
             if (actor->subtype != 14) {
                 ShowGlowRingsAt(&actor->pos, 1.5f);
                 PlaySfxAtPositionB(SFX_UNK_16A, &actor->pos, 100.0f);
             }
-            extra->flags |= 0x20;
+            extra->flags |= RENDER_SLOT_MARKER4_DONE;
         }
         if (!(extra->flags & 0x10) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[1]) {
             Vec toward;

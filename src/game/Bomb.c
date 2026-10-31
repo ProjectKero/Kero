@@ -51,7 +51,7 @@ void InitBomb(Actor *ctx, f32 launchSpeed) {
     extra->linked = NULL;
     extra->state = 0;
     extra->timer = 0.0f;
-    extra->flags |= 0x2;
+    extra->flags |= BOMB_FLAG_CAN_GRAB;
 
     extra->baseScale = ctx->scale;
     extra->unused3E = 0;
@@ -106,7 +106,7 @@ void RestoreActorScaleAndFlags(Actor *actor) {
  */
 void DisableBombHold(Actor *actor) {
     BombExtraData *extra = actor->extraData;
-    extra->flags &= 0xFFFFFFFD;
+    extra->flags &= ~BOMB_FLAG_CAN_GRAB;
 }
 
 /* Starts event 1 and takes hold of `player`. */
@@ -114,7 +114,7 @@ static inline void GrabBombTarget(Actor *actor, BombExtraData *extra, Actor *pla
     StartActorEventFiber(actor, 1, &extra->event);
     extra->target = player;
     GrabFrog(player, -1, 1);
-    extra->flags |= 1;
+    extra->flags |= BOMB_FLAG_HOLDING;
 }
 
 /**
@@ -157,7 +157,7 @@ void TickBomb(Scene *scene, Actor *actor) {
             }
         } else {
             extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 2);
-            extra->flags &= ~4;
+            extra->flags &= ~BOMB_FLAG_UNUSED_4;
             extra->state = 2;
             extra->timer = 0.0f;
         }
@@ -184,17 +184,17 @@ void TickBomb(Scene *scene, Actor *actor) {
                 actor->scale.y = 1.5f * swell + extra->baseScale.y;
                 actor->scale.z = extra->baseScale.z + grow;
                 actor->flags |= ACTOR_FLAG_SCALED;
-                if (!(extra->flags & 8)) {
+                if (!(extra->flags & BOMB_FLAG_SWELL_BEGUN)) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 3);
-                    extra->flags |= 8;
+                    extra->flags |= BOMB_FLAG_SWELL_BEGUN;
                 }
-                if (extra->timer >= 1.0f && !(extra->flags & 0x10)) {
+                if (extra->timer >= 1.0f && !(extra->flags & BOMB_FLAG_SWELL_MID)) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
-                    extra->flags |= 0x10;
+                    extra->flags |= BOMB_FLAG_SWELL_MID;
                 }
-                if (extra->timer >= 2.0f && !(extra->flags & 0x20)) {
+                if (extra->timer >= 2.0f && !(extra->flags & BOMB_FLAG_SWELL_END)) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 5);
-                    extra->flags |= 0x20;
+                    extra->flags |= BOMB_FLAG_SWELL_END;
                 }
             }
         }
@@ -258,10 +258,10 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
             return FALSE;
         }
         playerExtra = (CarriedExtraData *) player->extraData;
-        if (playerExtra->flags & 0x80) {
+        if (playerExtra->flags & CARRIED_FLAG_NO_PICKUP) {
             return FALSE;
         }
-        if (playerExtra->kind == 6 && SquareDistVec(&actor->pos, &player->pos) < 9.0f && (extra->flags & 2)) {
+        if (playerExtra->kind == 6 && SquareDistVec(&actor->pos, &player->pos) < 9.0f && (extra->flags & BOMB_FLAG_CAN_GRAB)) {
             return TRUE;
         }
     }

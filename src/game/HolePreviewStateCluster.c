@@ -136,11 +136,11 @@ void InitHolePreviewState(void) {
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 
-    SetSoundMode((g_currentSaveSlot->flags & 1) ^ 1);
+    SetSoundMode((g_currentSaveSlot->flags & OPTION_FLAG_MONO) ^ 1);
     SetBgmVolume(g_currentSaveSlot->bgmVolume);
     SetSeVolume(g_currentSaveSlot->seVolume);
 

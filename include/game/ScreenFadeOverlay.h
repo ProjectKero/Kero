@@ -25,6 +25,9 @@ typedef enum ScreenFadeOverlayEasing {
     SCREEN_FADE_EASE_IN_SINE = 3     /* 1 - cos(t*pi/2) */
 } ScreenFadeOverlayEasing;
 
+/* ScreenFadeOverlay.flags */
+#define SCREEN_FADE_FLAG_STARTED 1  /* the fade has started and is in use */
+
 /**
  * Shared full-viewport screen-fade overlay (g_screenFadeOverlay, defined in
  * game/DolphinRuntimeState.c, 0xA0 bytes). Used both for its visual role (a

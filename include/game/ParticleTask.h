@@ -82,6 +82,7 @@ typedef struct ParticleTask {
 
 #define PARTICLE_TASK_LOCAL_SPACE 0x20         /* particles are in the node's space, drawn through its local-to-world matrix */
 
+#define PARTICLE_TASK_WORLD_FIXED 0x40         /* `pos` is left as it is, in world space (LOCAL_SPACE is the other way to be fixed) */
 #define PARTICLE_TASK_FIXED_POS 0x60            /* either bit: `pos` is left as it is, not copied from `bounds` */
 
 #define PARTICLE_TASK_AT_MIN_Z 0x80             /* a node's task is drawn at the depth of the node's world-bounds min z */

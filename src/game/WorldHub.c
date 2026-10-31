@@ -429,7 +429,7 @@ void InitWorldHubState(void) {
             shade = 255.0f * (1.0f - slot->transparency);
             slot->defaultChanColor.rgba.a = shade;
             slot->color0C.rgba.a = shade;
-            slot->flags |= 0x10;
+            slot->flags |= DRAW_ITEM_LIST_FLAG_BLEND;
             slot->items->alphaPreset = 3;
         }
     }
@@ -480,7 +480,7 @@ void InitWorldHubState(void) {
     SetFadeWipeTexture(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, 1, 1.5f, 0.01f, 0.0f, 2.5f);
     SetFadeStateEasing(&g_fadeState, 1);
-    g_fadeState.flags |= 1;
+    g_fadeState.flags |= FADE_STATE_FLAG_STARTED;
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     g_frameTimeNeedsReset = 1;
 }

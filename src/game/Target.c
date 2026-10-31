@@ -157,7 +157,7 @@ void ArmCurrentBonusBubble(Actor *dest, s32 value) {
     TargetExtraData *extra = dest->extraData;
 
     SetBonusBubblePoints(g_currentActor, value);
-    extra->flags |= 2;
+    extra->flags |= TARGET_FLAG_ARMED;
 }
 
 TargetRingSets g_targetRings;
@@ -205,7 +205,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
-        if (((RenderSlotExtraData *) player->extraData)->flags & 0x80) {
+        if (((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND) {
             return 0;
         }
         if (((RenderSlotExtraData *) player->extraData)->pose == 6) {
@@ -283,7 +283,7 @@ void TickTarget(Scene *scene, Actor *actor) {
         f32 lift;
         Vec point;
 
-        if (!(extra->flags & 2)) {
+        if (!(extra->flags & TARGET_FLAG_ARMED)) {
             extra->state = 2;
             break;
         }
@@ -310,7 +310,7 @@ void TickTarget(Scene *scene, Actor *actor) {
         caughtExtra->velocity.z = 0.0f;
         caughtExtra->velocity.y = 0.0f;
         caughtExtra->velocity.x = 0.0f;
-        if (extra->flags & 2) {
+        if (extra->flags & TARGET_FLAG_ARMED) {
             HitBonusBubble(g_currentActor, extra->caught, &extra->caught->pos);
         }
         AbandonGroundMovement(caught, caughtExtra);

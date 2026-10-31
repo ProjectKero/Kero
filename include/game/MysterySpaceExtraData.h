@@ -14,10 +14,13 @@ struct Actor;
  * g_gimmickModelActors prizes. */
 typedef struct MysterySpaceExtraData {
     AnimBlendState anim;
+/* MysterySpaceExtraData.flags */
+#define MYSTERY_SPACE_FLAG_ARMED 1  /* the balloon is armed */
+
     struct Actor *target;    /* 0x1C: the player that landed */
     u8 state;                /* 0x20: see TickMysterySpace */
     s8 kind;                 /* 0x21: row (plus one) of kGimmickModelOffsets, -1 for none */
-    u8 flags;                /* 0x22: bit 1 the balloon is armed, bit 2 the pop sound has played */
+    u8 flags;                /* 0x22: MYSTERY_SPACE_FLAG_* */
     u8 mode;                 /* 0x23: 1 or 2 makes it bob */
     struct Actor *model;     /* 0x24: the gimmick model actor that bursts */
     f32 timer;               /* 0x28: seconds in the current state */

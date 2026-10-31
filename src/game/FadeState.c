@@ -109,7 +109,7 @@ void UpdateFadeState(FadeState *fadeState, f32 dt) {
         return;
     }
 
-    if (fadeState->flags & 1) {
+    if (fadeState->flags & FADE_STATE_FLAG_STARTED) {
         fadeState->phase = 0;
     }
 }

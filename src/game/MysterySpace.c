@@ -65,7 +65,7 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 radius) {
     extra = ctx->extraData;
 
     extra->radius = radius;
-    extra->flags |= 1;
+    extra->flags |= MYSTERY_SPACE_FLAG_ARMED;
     extra->mode = 0;
     extra->kind = 0;
     extra->model = g_gimmickModelActors[0];
@@ -99,7 +99,7 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 radius) {
     extra = ctx->extraData;
 
     extra->radius = radius;
-    extra->flags |= 1;
+    extra->flags |= MYSTERY_SPACE_FLAG_ARMED;
     extra->mode = 0;
     extra->kind = 0;
     extra->model = g_gimmickModelActors[0];
@@ -289,10 +289,10 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
     switch (extra->state) {
     case 0:
         player = g_levelData->player;
-        if ((extra->flags & 1) && player != NULL) {
+        if ((extra->flags & MYSTERY_SPACE_FLAG_ARMED) && player != NULL) {
             CarriedExtraData *playerExtra = (CarriedExtraData *) player->extraData;
 
-            if (!(((CarriedExtraData *) player->extraData)->flags & 0x80) && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && playerExtra->kind == 6) {
+            if (!(((CarriedExtraData *) player->extraData)->flags & CARRIED_FLAG_NO_PICKUP) && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && playerExtra->kind == 6) {
                 Vec probe;
                 f32 radiusSq;
 

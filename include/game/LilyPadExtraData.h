@@ -13,12 +13,15 @@ struct Actor;
  * named. */
 typedef struct LilyPadExtraData {
     AnimBlendState anim;
+/* LilyPadExtraData.flags */
+#define LILY_PAD_FLAG_RIDER_ATTACHED 1  /* the rider is still attached */
+
     struct Actor *rider;   /* 0x1C: the mover it swings */
     f32 timer;             /* 0x20 */
     f32 turn;              /* 0x24: total turn about Y */
     Vec axis;              /* 0x28: the swing axis */
     u16 state;             /* 0x34: set to 4 once the swing is done */
-    u16 flags;             /* 0x36: bit 0 = the rider is still attached */
+    u16 flags;             /* 0x36: LILY_PAD_FLAG_* */
     f32 launchSpeed;       /* 0x38: the fling's ResetWalkerForLaunch speed when the rider is let go (InitLilyPad's first float) */
     f32 duration;          /* 0x3C: seconds the swing lasts */
     f32 settleDuration;    /* 0x40: seconds the swing back lasts */

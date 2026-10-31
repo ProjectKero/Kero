@@ -242,7 +242,7 @@ void InitResultsState(void) {
     g_resultsScreenContext = Z_Malloc(sizeof(*g_resultsScreenContext));
     memset(g_resultsScreenContext, 0, sizeof(ResultsScreenContext));
     g_resultsScreenContext->phase = 0;
-    g_resultsScreenContext->flags = 0x10;
+    g_resultsScreenContext->flags = RESULTS_FLAG_SKIP_WAIT;
 
     ResetScene(scene);
     ResetFontAtlases();
@@ -341,7 +341,7 @@ void InitResultsState(void) {
     SetFadeWipeTexture(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, 1, 1.5f, 0.01f, 0.0f, 2.5f);
     SetFadeStateEasing(&g_fadeState, 1);
-    g_fadeState.flags |= 1;
+    g_fadeState.flags |= FADE_STATE_FLAG_STARTED;
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     g_resultsScreenContext->bestTimePlayer = -1;
     LoadResultsDemoArchive(g_resultsScreenContext);
@@ -636,7 +636,7 @@ void UpdateResultsState(s32 elapsedFrames) {
  */
 s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     if (g_scene->vm->widgetActive != 0 ||
-        (ctx->flags & 0x10) != 0) {
+        (ctx->flags & RESULTS_FLAG_SKIP_WAIT) != 0) {
         ctx->flags &= ~0x10;
         return -1;
     }
@@ -827,7 +827,7 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
     s32 whole;
 
     if (ctx->phaseStep == 0) {
-        ctx->flags = (ctx->flags & ~1) | 2;
+        ctx->flags = (ctx->flags & ~RESULTS_FLAG_ROLL_DONE) | 2;
         ctx->timer = 0.0f;
         ctx->rollColumn = 0;
         memset(ctx->prevBonusDigits, 0xFF, sizeof(ctx->prevBonusDigits));
@@ -869,10 +869,10 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
                 }
             }
             if (p >= g_levelTransitionParams.playerCount) {
-                ctx->flags |= 1;
+                ctx->flags |= RESULTS_FLAG_ROLL_DONE;
             }
         } else {
-            ctx->flags |= 1;
+            ctx->flags |= RESULTS_FLAG_ROLL_DONE;
         }
     }
     if (ctx->rollColumn < 6) {
@@ -897,7 +897,7 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
             }
         }
     }
-    if (ctx->sfxEmitter != NULL && (ctx->flags & 1)) {
+    if (ctx->sfxEmitter != NULL && (ctx->flags & RESULTS_FLAG_ROLL_DONE)) {
         StopResultsSfxEmitter(ctx);
     }
     return -1;
@@ -1181,7 +1181,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
         break;
     }
     if (ctx->phaseStep > 2 && ctx->bestTimePlayer >= 0) {
-        ctx->flags |= 8;
+        ctx->flags |= RESULTS_FLAG_BEST_TIME;
     }
     return -1;
 }
@@ -1199,7 +1199,7 @@ s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt
     s32 start;
 
     if (ctx->phaseStep == 0) {
-        ctx->flags |= 8;
+        ctx->flags |= RESULTS_FLAG_BEST_TIME;
         ctx->timer = 0.0f;
         ctx->phaseStep++;
     }
@@ -1252,9 +1252,9 @@ void SetResultsMessageText(const char *text) {
     SetTypewriterTextFadeSpeed(state->messageText, 4.0f);
 
     if (text != NULL) {
-        state->flags |= 4;
+        state->flags |= RESULTS_FLAG_MESSAGE_SHOWN;
     } else {
-        state->flags &= ~4;
+        state->flags &= ~RESULTS_FLAG_MESSAGE_SHOWN;
     }
 }
 
@@ -1340,7 +1340,7 @@ s32 GetResultsValue(s32 kind) {
         return ctx->characterCount - 1;
     case 1:
         if (ctx->phase == 3) {
-            return ctx->flags & 1;
+            return ctx->flags & RESULTS_FLAG_ROLL_DONE;
         }
         break;
     case 2:
@@ -1715,7 +1715,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     SetPosS16TexVtxFormat();
     FlushChannelState();
-    if (ctx->flags & 4) {
+    if (ctx->flags & RESULTS_FLAG_MESSAGE_SHOWN) {
         DrawQuad(&g_resultsRects[0], 1);
     }
 

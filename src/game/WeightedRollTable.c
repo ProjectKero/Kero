@@ -29,7 +29,7 @@ void AddWeightedRollOutcome(s32 table, s32 outcome, s32 weight) {
     WeightedRollTable *t = &g_weightedRollTables.tables[table];
     u8 start;
 
-    t->flags |= 1;
+    t->flags |= WEIGHTED_ROLL_FLAG_HAS_OUTCOME;
     outcome--;
     t->weights[outcome] = weight;
     t->ranges[outcome].start = t->total;

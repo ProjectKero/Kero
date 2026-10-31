@@ -171,7 +171,7 @@ void InitSoundTestState(void) {
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
 
     g_fadeState.phase = 0;

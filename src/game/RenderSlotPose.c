@@ -125,7 +125,7 @@ void SetHubCharacterPose(Actor *actor, s32 pose) {
 static inline void StartWalkPose(Actor *actor, RenderSlotExtraData *extra) {
     SwitchAnimChannel(actor, 1);
     extra->pendingAnim = 2;
-    extra->flags &= ~0x3010;
+    extra->flags &= ~(RENDER_SLOT_STEP2_PLAYED | RENDER_SLOT_STEP1_PLAYED | RENDER_SLOT_MARKER1_DONE);
 }
 
 /**
@@ -155,14 +155,14 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
         } else {
             extra->pendingAnim = 2;
         }
-        if (!(extra->flags & 0x1000)) {
+        if (!(extra->flags & RENDER_SLOT_STEP1_PLAYED)) {
             if (extra->animTime >= 0x74 && extra->animTime < 0x17F) {
                 sfx = SFX_HUB_STEP_1;
-                extra->flags = (extra->flags & ~0x2000) | 0x1000;
+                extra->flags = (extra->flags & ~RENDER_SLOT_STEP2_PLAYED) | RENDER_SLOT_STEP1_PLAYED;
             }
         } else if (!(extra->flags & 0x2000) && extra->animTime >= 0x17F) {
             sfx = SFX_HUB_STEP_2;
-            extra->flags = (extra->flags & ~0x1000) | 0x2000;
+            extra->flags = (extra->flags & ~RENDER_SLOT_STEP1_PLAYED) | RENDER_SLOT_STEP2_PLAYED;
         }
         break;
     case 3:

@@ -378,7 +378,7 @@ void InitPicwickState(void) {
         AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
 
     g_fadeState.phase = 0;
@@ -1598,8 +1598,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 case 0: /* Sound (stereo/mono) */
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u16 flags = saveSlot->flags;
-                        if (!(flags & 1)) {
-                            saveSlot->flags = (flags | 1);
+                        if (!(flags & OPTION_FLAG_MONO)) {
+                            saveSlot->flags = (flags | OPTION_FLAG_MONO);
                             SetSoundMode(0);
                             PlayUISound(SFX_UNK_184);
                         } else {
@@ -1608,8 +1608,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
                         u16 flags = saveSlot->flags;
-                        if (flags & 1) {
-                            saveSlot->flags = (flags & ~1);
+                        if (flags & OPTION_FLAG_MONO) {
+                            saveSlot->flags = (flags & ~OPTION_FLAG_MONO);
                             SetSoundMode(1);
                             PlayUISound(SFX_UNK_184);
                             return;
@@ -1625,9 +1625,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                             volume -= 1;
                             saveSlot->bgmVolume = volume;
                             if (saveSlot->bgmVolume != 0) {
-                                saveSlot->flags = (saveSlot->flags | 2);
+                                saveSlot->flags = (saveSlot->flags | OPTION_FLAG_BGM_ON);
                             } else {
-                                saveSlot->flags = (saveSlot->flags & ~2);
+                                saveSlot->flags = (saveSlot->flags & ~OPTION_FLAG_BGM_ON);
                             }
                             SetBgmVolume(saveSlot->bgmVolume);
                             PlayUISound(SFX_UNK_184);
@@ -1641,9 +1641,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                             volume += 1;
                             saveSlot->bgmVolume = volume;
                             if (saveSlot->bgmVolume != 0) {
-                                saveSlot->flags = (saveSlot->flags | 2);
+                                saveSlot->flags = (saveSlot->flags | OPTION_FLAG_BGM_ON);
                             } else {
-                                saveSlot->flags = (saveSlot->flags & ~2);
+                                saveSlot->flags = (saveSlot->flags & ~OPTION_FLAG_BGM_ON);
                             }
                             SetBgmVolume(saveSlot->bgmVolume);
                             PlayUISound(SFX_UNK_184);
@@ -1681,8 +1681,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 case 3: /* 2nd on/off toggle - likely Vibration, see include/game/GameSettings.h */
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u16 flags = saveSlot->flags;
-                        if (!(flags & 4)) {
-                            saveSlot->flags = (flags | 4);
+                        if (!(flags & OPTION_FLAG_RUMBLE)) {
+                            saveSlot->flags = (flags | OPTION_FLAG_RUMBLE);
                             PlayUISound(SFX_UNK_184);
                         } else {
                             PlayUISound(SFX_UNK_17C);
@@ -1690,8 +1690,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
                         u16 flags = saveSlot->flags;
-                        if (flags & 4) {
-                            saveSlot->flags = (flags & ~4);
+                        if (flags & OPTION_FLAG_RUMBLE) {
+                            saveSlot->flags = (flags & ~OPTION_FLAG_RUMBLE);
                             PlayUISound(SFX_UNK_184);
                             return;
                         }
@@ -1799,7 +1799,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
             FadeDownOverlay(&state->tabIcons[2], (2.0f / 15.0f));
         }
 
-        if (saveSlot->flags & 1) {
+        if (saveSlot->flags & OPTION_FLAG_MONO) {
             FadeUpOverlay(&state->soundMode[0], (1.0f / 6.0f));
             FadeDownOverlay(&state->soundMode[1], (2.0f / 15.0f));
         } else {
@@ -1820,7 +1820,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
             }
         }
 
-        if (saveSlot->flags & 4) {
+        if (saveSlot->flags & OPTION_FLAG_RUMBLE) {
             FadeUpOverlay(&state->vibration[0], (1.0f / 6.0f));
             FadeDownOverlay(&state->vibration[1], (2.0f / 15.0f));
         } else {

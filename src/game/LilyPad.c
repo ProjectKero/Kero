@@ -167,7 +167,7 @@ s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
 
         linked = rec->rider;
 
-        if (angle > 3.1415927f && (rec->flags & 1) != 0) {
+        if (angle > 3.1415927f && (rec->flags & LILY_PAD_FLAG_RIDER_ATTACHED) != 0) {
             MotionSweep *sub;
 
             StartActorEvent(actor, 3);
@@ -177,7 +177,7 @@ s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
             sub->anchor.y = 0.0f;
             sub->anchor.z = linked->rot[2].z;
             ResetWalkerForLaunch(linked, 0, rec->launchSpeed, -0.7853982f);
-            rec->flags &= ~1;
+            rec->flags &= ~LILY_PAD_FLAG_RIDER_ATTACHED;
             rec->rider = NULL;
         }
     }
@@ -396,7 +396,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
     LilyPadExtraData *targetExtra;
     f32 zero;
 
-    if (moverExtra->flags & 0x80) {
+    if (moverExtra->flags & RENDER_SLOT_REWOUND) {
         return 0;
     }
     targetExtra = target->extraData;
@@ -448,7 +448,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
         targetExtra->riderRot[2] = mover->rot[2];
 
         targetExtra->timer = zero;
-        targetExtra->flags |= 1;
+        targetExtra->flags |= LILY_PAD_FLAG_RIDER_ATTACHED;
         targetExtra->rider = mover;
         targetExtra->state = 1;
         PlaySfxAtPositionB(SFX_LILY_PAD_LAND, &target->pos, 20.0f);

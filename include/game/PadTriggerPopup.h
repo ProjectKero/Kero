@@ -12,6 +12,8 @@
 /* PadTriggerPopupItem.flags */
 #define PAD_TRIGGER_POPUP_ITEM_DISABLED    0x1 /* drawn in disabledColor, skipped by the cursor */
 
+#define PAD_TRIGGER_POPUP_ITEM_UNUSED_2    0x2 /* set and cleared by the item's flag bits, never read */
+
 #define PAD_TRIGGER_POPUP_ITEM_HIDDEN      0x4 /* not drawn or counted in visibleCount, skipped by the cursor */
 
 #define PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED 0x8 /* the cursor's item */

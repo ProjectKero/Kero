@@ -15,6 +15,7 @@
  *  - language: the active language index (GetLanguage).
  *  - pad6: never read or written. */
 #define OPTION_FLAG_MONO 0x1
+#define OPTION_FLAG_BGM_ON 0x2 /* the background music plays: the BGM volume is nonzero (save slot flags only) */
 #define OPTION_FLAG_RUMBLE 0x4
 
 typedef struct GameSettings {

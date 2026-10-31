@@ -76,7 +76,7 @@ void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta) {
             if (overlay->elapsed > overlay->duration) {
                 overlay->elapsed = overlay->duration;
             }
-        } else if (overlay->flags & 1) {
+        } else if (overlay->flags & SCREEN_FADE_FLAG_STARTED) {
             overlay->kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
         }
     }

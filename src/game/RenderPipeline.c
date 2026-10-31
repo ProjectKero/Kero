@@ -2228,7 +2228,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
         texMtx.m[3][0] = 0.0f;
         texMtx.m[3][1] = 0.0f;
         texMtx.m[3][2] = 0.0f;
-        if (list->flags & 0x2000) {
+        if (list->flags & DRAW_ITEM_LIST_FLAG_REFLECTION_TILT) {
             Vec axis;
             Vec dir;
             f32 gate;
@@ -2304,7 +2304,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     light = rs->lights;
     color1Lights = 0;
     rs->drawListApplied = 1;
-    matSrc = ((list->flags & 0x800) | 0x1000) != 0;
+    matSrc = ((list->flags & DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_A) | 0x1000) != 0;
     if (rs->lightingEnabled != 0) {
         lightMask = rs->lightRequestMask;
     } else {
@@ -2362,7 +2362,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
         SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3);
         SetTevDirect(0);
         SetTevOrder(0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
-        if (!(list->flags & 0x1800)) {
+        if (!(list->flags & (DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_B | DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_A))) {
             regMatChans |= 1;
         }
         stage = 1;

@@ -15,9 +15,12 @@ typedef struct CarrierExtraData {
     struct Actor *target;    /* 0x2C: the actor whose position the pickup range is measured from */
 } CarrierExtraData;
 
+/* CarryExtraData.flags */
+#define CARRIED_FLAG_NO_PICKUP 0x80  /* the player cannot be picked up (the rewound-player bit) */
+
 /* Actor.extraData of an actor that can be picked up. */
 typedef struct CarriedExtraData {
-    u32 flags;               /* 0x00: bit 7 set: cannot be picked up */
+    u32 flags;               /* 0x00: CARRIED_FLAG_* */
     u8 pad04[4];
     struct Actor *carrier;   /* 0x08 */
     u8 pad0C[0x7A - 0xC];

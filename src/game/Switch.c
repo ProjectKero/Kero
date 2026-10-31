@@ -228,7 +228,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     f32 moverY;
     s32 course;
 
-    if (moverExtra->flags & 0x80) {
+    if (moverExtra->flags & CARRIED_FLAG_NO_PICKUP) {
         return FALSE;
     }
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
@@ -282,7 +282,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
         return FALSE;
     }
     itemExtra = (CarriedExtraData *) item->extraData;
-    if (itemExtra->flags & 0x80) {
+    if (itemExtra->flags & CARRIED_FLAG_NO_PICKUP) {
         return FALSE;
     }
     carrierExtra = (CarrierExtraData *) carrier->extraData;

@@ -139,7 +139,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
         AddTextureKeyframe(extra->shadow);
         AppendTextureKeyframe(extra->shadow, actor->shapeIndex, 3.0f, 1);
         AppendTextureKeyframe(extra->shadow, shapeSource->shapeIndex, 6.0f, 0);
-        ((AnimationNodeState *) extra->shadow->extraData)->u.keys.flags = 1;
+        ((AnimationNodeState *) extra->shadow->extraData)->u.keys.flags = ANIM_KEYS_FLAG_PAUSED;
     }
     extra->emitter = SpawnSfxEmitterActor(SFX_BUBBLE_TOWER_LOOP, extra->center, 20.0f);
     TurnBubbleTower(extra, 0.03f);
@@ -266,7 +266,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
             extra->hubBasis[1] = extra->hub->rot[1];
             extra->hubBasis[2] = extra->hub->rot[2];
             extra->timer = 0.0f;
-            if (extra->flags & 4) {
+            if (extra->flags & BUBBLE_TOWER_FLAG_SKIP_CATCH) {
                 extra->timer = 0.0f;
                 extra->state = 6;
             } else {
@@ -510,7 +510,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     reach *= reach;
 
     if (player != NULL && IsAboveRingTop(topPos, player)) {
-        if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
+        if (!(((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND)) {
             playerPos = &player->pos;
             for (i = 0; i < 6; i++) {
                 if (SquareDistVec(&walk->bubble[0]->pos, playerPos) < reach) {

@@ -675,7 +675,7 @@ void StartBootSplashExitFade(void) {
     AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
 
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_VISUAL, &colorStart.c, &colorEnd.c, 0.5f, 0.5f);
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 }
@@ -1078,7 +1078,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
         menuState->xHeld = 0;
         menuState->itemScale[0] = 1.0f;
         menuState->itemScale[1] = menuState->itemScale[2] = menuState->itemScale[3] = menuState->itemScale[4] = 0.0f;
-        menuState->stereoMono = (g_gameSettings.optionFlags & 1);
+        menuState->stereoMono = (g_gameSettings.optionFlags & OPTION_FLAG_MONO);
         menuState->rumble = ((g_gameSettings.optionFlags >> 2) & 1);
         menuState->bgmVolume = g_gameSettings.bgmVolume;
         menuState->seVolume = g_gameSettings.seVolume;
@@ -1106,7 +1106,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
          * (discarding any in-progress row edits, which only ever touched
          * menuState's own copy), then leave - resuming Hole Preview
          * directly if that's genuinely where we came from. */
-        SetSoundMode((g_gameSettings.optionFlags & 1) ^ 1);
+        SetSoundMode((g_gameSettings.optionFlags & OPTION_FLAG_MONO) ^ 1);
         SetBgmVolume(g_gameSettings.bgmVolume);
         SetSeVolume(g_gameSettings.seVolume);
         PlayUISound(SFX_MENU_CANCEL);
@@ -1121,14 +1121,14 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
     if (pad->trg & PAD_BUTTON_A) {
         /* confirm: commit every edited row into the real settings blob. */
         if (menuState->stereoMono != 0) {
-            g_gameSettings.optionFlags |= 1;
+            g_gameSettings.optionFlags |= OPTION_FLAG_MONO;
         } else {
-            g_gameSettings.optionFlags &= ~1;
+            g_gameSettings.optionFlags &= ~OPTION_FLAG_MONO;
         }
         if (menuState->rumble != 0) {
-            g_gameSettings.optionFlags |= 4;
+            g_gameSettings.optionFlags |= OPTION_FLAG_RUMBLE;
         } else {
-            g_gameSettings.optionFlags &= ~4;
+            g_gameSettings.optionFlags &= ~OPTION_FLAG_RUMBLE;
         }
         g_gameSettings.bgmVolume = menuState->bgmVolume;
         g_gameSettings.seVolume = menuState->seVolume;

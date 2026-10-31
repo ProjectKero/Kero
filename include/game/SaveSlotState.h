@@ -2,7 +2,7 @@
 #define GAME_SAVESLOTSTATE_H
 
 #include <dolphin/types.h>
-
+#include "game/GameSettings.h"
 
 /* One 0x100-byte save slot: a player's profile and progress (see
  * g_currentSaveSlot below). */

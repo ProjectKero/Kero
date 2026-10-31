@@ -161,7 +161,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
             NormalizeVec3(&offset);
             StartWalkerLaunch(player, &offset, 0.5f * (path->speed * DotVec(&offset, &direction)),
                               0.5f * (path->speed * DotVec(&g_unitAxes[1], &direction)));
-            path->flags &= ~1;
+            path->flags &= ~PATH_FLAG_RIDER_ON;
             path->cooldown = 1.0f;
             if (path->sfx != 0) {
                 KeyOffSfxVoice(path->sfx);
@@ -255,7 +255,7 @@ static inline void TryGrabPath(PathExtraData *path, Actor *player, f32 radiusSq)
         ScaleVec(&direction, &direction, along);
         if (SquareDistVec(&toStart, &direction) <= radiusSq) {
             path->index = i;
-            path->flags |= 1;
+            path->flags |= PATH_FLAG_RIDER_ON;
             ((RenderSlotExtraData *) player->extraData)->stateTime = 0.0f;
             SetMovementPose(player, 0x1E);
             path->position = player->pos;
@@ -288,10 +288,10 @@ void TickTube(Scene *scene, Actor *actor) {
     Actor *player = g_levelData->player;
     PathExtraData *path = actor->extraData;
 
-    if (path->flags & 1) {
+    if (path->flags & PATH_FLAG_RIDER_ON) {
         if (player == NULL || path->index < 0) {
-            path->flags &= ~1;
-        } else if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
+            path->flags &= ~PATH_FLAG_RIDER_ON;
+        } else if (!(((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND)) {
             StepRailRide(player, path, scene);
         }
         return;

@@ -15,6 +15,10 @@ typedef struct CarrierSpline {
     f32 knots[13];          /* 0x8C */
 } CarrierSpline;            /* size 0xC0 */
 
+/* DinoBirdExtraData.flags */
+#define DINO_BIRD_FLAG_LIFTED 2  /* the lift animation has passed its marker */
+#define DINO_BIRD_FLAG_RIDE_STARTED 4  /* the ride has been set up */
+
 /* The state block of a gadget that carries an actor along a looping spline
  * (UpdateDinoBirdState and its siblings). Only the fields those handlers touch
  * are named. */
@@ -25,7 +29,7 @@ typedef struct DinoBirdExtraData {
     u8 countB;              /* 0x21: control points of splineB */
     u8 countA;              /* 0x22: control points of splineA */
     s8 segment;             /* 0x23: the segment the spline time is in, negative before it starts */
-    u8 flags;               /* 0x24: bit 1 carrying */
+    u8 flags;               /* 0x24: DINO_BIRD_FLAG_* */
     u8 lastSegment;         /* 0x25: the segment after which the ride is over */
     u8 partCount;           /* 0x26: how many of `parts` there are */
     u8 pad27;

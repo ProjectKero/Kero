@@ -63,7 +63,7 @@ ActorMarkerQueue *AllocActorMarkerQueue(s32 capacity) {
         queue->record.unused11 = 1;
         queue->record.maxAniso = GX_ANISO_2;
         queue->list.tevColor0.packed = 0xFFFFFFFF;
-        queue->list.flags = 0x30;
+        queue->list.flags = DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND;
         queue->list.itemCount = 1;
         queue->list.blendFactors = 0x85;
         queue->list.items = &queue->record;

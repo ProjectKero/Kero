@@ -498,7 +498,7 @@ void InitLevelStateStrokePlay(void) {
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     level->playerStates[1].score = 0;
     level->playerStates[0].score = 0;
 

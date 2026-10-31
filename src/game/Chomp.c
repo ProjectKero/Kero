@@ -65,7 +65,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
 
     extra->timer += scene->frameDt;
     if (extra->timer >= g_timedEventPhaseLogs.durations[1]) {
-        if (extra->flags & 2) {
+        if (extra->flags & CHOMP_FLAG_TRACKER_RUNNING) {
             extra->timer = 0.0f;
             ResetAnimationPlayback(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
@@ -187,14 +187,14 @@ void TickChomp(Scene *scene, Actor *actor) {
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 if (DistSqXZ(&actor->pos, &player->pos) <= g_chompGrabRadius * g_chompGrabRadius
                     && player->pos.y < 1.4f + (2.0f + extra->home.y)
-                    && !(((CarriedExtraData *) player->extraData)->flags & 0x80)) {
+                    && !(((CarriedExtraData *) player->extraData)->flags & CARRIED_FLAG_NO_PICKUP)) {
                     s32 i;
 
                     extra->carried = player;
                     SetMovementPose(player, 8);
                     extra->playerY = player->pos.y;
                     player->pos = extra->owner->pos;
-                    extra->flags |= 1;
+                    extra->flags |= CHOMP_FLAG_HOLDING;
                     extra->timer = 0.0f;
                     StartActorEvent(actor, 1);
                     ResetAnimationPlayback(extra->child);
@@ -225,7 +225,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 }
                 SetAnimationFramesRepeats(extra->child, 1);
                 StartStepTracker(&g_timedEventPhaseLog, 0);
-                extra->flags |= 2;
+                extra->flags |= CHOMP_FLAG_TRACKER_RUNNING;
                 extra->sfx = SpawnSfxEmitterActor(SFX_UNK_F6, actor, 20.0f);
                 return;
             }
@@ -254,7 +254,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 extra->state = 4;
                 return;
             }
-            if ((extra->flags & 1) && extra->timer >= 0.73333335f) {
+            if ((extra->flags & CHOMP_FLAG_HOLDING) && extra->timer >= 0.73333335f) {
                 Actor *player = extra->carried;
                 MotionSweep *part = ((RenderSlotExtraData *) player->extraData)->sweep;
                 PlainMtx44 yawMtx;
@@ -279,7 +279,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 part->anchor = launchDir;
                 ResetWalkerForLaunch(extra->carried, 0, speed, -0.7853982f);
                 extra->carried = NULL;
-                extra->flags &= ~1;
+                extra->flags &= ~CHOMP_FLAG_HOLDING;
                 PlaySfxAtPositionB(SFX_CHOMP_THROW, &actor->pos, 100.0f);
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 2);

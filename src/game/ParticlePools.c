@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "game/ParticleTasks.h"
+#include "game/ParticleTask.h"
 #include "game/PsVec.h"
 #include "game/TrailPool.h"
 #include "game/ParticlePools.h"
@@ -144,12 +145,12 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-        if (pool->flags & 0x200) {
+        if (pool->flags & NOISE_POOL_FLAG_FLIP) {
             SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
         } else {
             SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
         }
-        pool->flags ^= 0x200;
+        pool->flags ^= NOISE_POOL_FLAG_FLIP;
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -242,7 +243,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
         ((NoisePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
         pool->vertexArray = params->vertexArray;
-        pool->flags |= 0x180;
+        pool->flags |= NOISE_POOL_FLAG_BUILT;
         pool->active = params->count;
         pool->time = 0.0f;
         pool->spin = 0.0f;
@@ -395,7 +396,7 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
 
     owed = pool->emitRate * dt + pool->emitAccum;
     spawn = owed;
-    if (pool->bounds != NULL && !(pool->flags & 0x60)) {
+    if (pool->bounds != NULL && !(pool->flags & PARTICLE_TASK_FIXED_POS)) {
         pool->pos = pool->bounds->pos;
     }
     if (!(pool->flags & 4)) {
@@ -718,7 +719,7 @@ s32 UpdateTrailPoolEmitter(TrailPool *pool, f32 dt) {
     pool->liveCount = StepParticlePool(pool, dt);
     owed = pool->emitRate * dt + pool->emitAccum;
     spawn = owed;
-    if (pool->bounds != NULL && !(pool->flags & 0x60)) {
+    if (pool->bounds != NULL && !(pool->flags & PARTICLE_TASK_FIXED_POS)) {
         pool->pos = pool->bounds->pos;
     }
     if (!(pool->flags & 4)) {
@@ -962,12 +963,12 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-        if (pool->flags & 0x200) {
+        if (pool->flags & WAVE_POOL_FLAG_FLIP) {
             SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
         } else {
             SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
         }
-        pool->flags ^= 0x200;
+        pool->flags ^= WAVE_POOL_FLAG_FLIP;
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 0, 4, 0x3C);
@@ -1060,7 +1061,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
         ((WavePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
         pool->vertexArray = params->vertexArray;
-        pool->flags |= 0x180;
+        pool->flags |= WAVE_POOL_FLAG_BUILT;
         pool->active = params->count;
         pool->time = 0.0f;
         pool->spin = 0.0f;

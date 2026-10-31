@@ -96,7 +96,7 @@ s32 AddTexObjCacheEntry(TexObjCache *cache, void *data, TexImageDesc *desc) {
         entry->flags = desc->flags;
         entry->data = data;
         entry->wrapS = entry->wrapT = GX_CLAMP;
-        if (!(desc->flags & 1)) {
+        if (!(desc->flags & TEX_IMAGE_FLAG_MIPMAPS)) {
             entry->numLods = 1;
         }
 

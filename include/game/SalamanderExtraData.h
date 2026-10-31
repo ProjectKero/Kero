@@ -6,6 +6,11 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
+/* SalamanderExtraData.flags */
+#define SALAMANDER_FLAG_STAND_ON_GROUND 1  /* settle onto the ground height */
+#define SALAMANDER_FLAG_CARRYING 2  /* it is carrying the rider */
+#define SALAMANDER_FLAG_THROW_SOUND_PLAYED 4  /* the throw sound has played */
+
 /* The extra data of ACTOR_CODE_SALAMANDER (0x90 bytes), the controller of a creature
  * that takes the player in its arms and carries it off: `owner` is the
  * creature's render slot, `rider` the player it has hold of. */
@@ -15,7 +20,7 @@ typedef struct SalamanderExtraData {
     u8 state;               /* 0x20: 0 waits for the player, 1 turns to it, 3 carries it, 4 walks back,
                              * 6 puts it down, 8 and 9 reset */
     u8 holderCount;         /* 0x21 */
-    u16 flags;              /* 0x22: 1 = stand on the ground, 2 = carrying, 4 = the throw sound played */
+    u16 flags;              /* 0x22: SALAMANDER_FLAG_* */
     Actor *holders[10];     /* 0x24: actors told about the rider as the creature passes them */
     f32 timer;              /* 0x4C: seconds in the state */
     f32 eventClock;         /* 0x50: seconds the course's hazard events count on */

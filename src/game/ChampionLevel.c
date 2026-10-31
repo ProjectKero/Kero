@@ -310,7 +310,7 @@ void InitLevelState(void) {
     colorEnd.c = kFadeInEnd;
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
 
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     g_textClearColor = 0;
     g_frameTimeNeedsReset = 1;
 }
@@ -348,7 +348,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->windDir.x = rotation[2][0];
     level->windDir.y = rotation[2][1];
     level->windDir.z = rotation[2][2];
-    if ((g_levelTransitionParams.flags & 1) || level->playMode == 1) {
+    if ((g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND) || level->playMode == 1) {
         level->windSpeed = 0.0f;
     } else {
         level->windSpeed = 2.5f * MTRandomFloat();
@@ -2888,7 +2888,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->score = entry->score;
     rec->controlScheme = entry->controlScheme;
     if (rec->padSlotIndex == -1) {
-        g_levelTransitionParams.flags |= 1;
+        g_levelTransitionParams.flags |= LEVEL_TRANSITION_FLAG_NO_WIND;
     }
     rec->stockedItems[0] = entry->stockedItems[0];
     rec->stockedItems[1] = entry->stockedItems[1];
@@ -3039,7 +3039,7 @@ void RandomizeWind(LevelData *level) {
     level->windDir.x = turn.m[2][0];
     level->windDir.y = turn.m[2][1];
     level->windDir.z = turn.m[2][2];
-    if ((g_levelTransitionParams.flags & 1) || level->playMode == 1) {
+    if ((g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND) || level->playMode == 1) {
         level->windSpeed = 0.0f;
     } else {
         level->windSpeed = 2.5f * MTRandomFloat();

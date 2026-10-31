@@ -459,7 +459,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
     sub->prevPose = sub->pose;
     sub->pose = pose;
     sub->animSpeed = 1.0f;
-    flags = sub->flags & 0x9FFFDFF8;
+    flags = sub->flags & ~(RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_PIN_ROOT_HEIGHT | RENDER_SLOT_PROBE_OFFSET | RENDER_SLOT_RISING | RENDER_SLOT_LANDED | RENDER_SLOT_FALLING);
     flags |= 0x10000000;
 
     switch (pose) {
@@ -1048,7 +1048,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (extra->animTime >= 0xD8U) {
-        if (extra->flags & 0x800) {
+        if (extra->flags & RENDER_SLOT_POSE_SET) {
             extra->flags &= ~0x800;
             SeekTrackCursorToActorHeight(actor, extra);
         }
@@ -2449,7 +2449,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
     GroundProbe bandProbe;
     GroundProbe landingProbe;
 
-    if (extra->flags & 0x80000000U) {
+    if (extra->flags & RENDER_SLOT_ANIM_DONE) {
         extra->flags = (extra->flags & ~0x4210) | 0x20;
         g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
         StopSparkleBurst();

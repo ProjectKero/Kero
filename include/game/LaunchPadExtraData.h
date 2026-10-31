@@ -7,6 +7,12 @@
 #include "game/KeroVM.h"
 #include "game/AnimBlendState.h"
 
+/* LaunchPadExtraData.flags */
+#define LAUNCH_PAD_FLAG_EVENT_1_RAN 1  /* the first state 2 event has run */
+#define LAUNCH_PAD_FLAG_EVENT_2_RAN 2  /* the second has run */
+#define LAUNCH_PAD_FLAG_EVENT_3_RAN 4  /* the third has run */
+#define LAUNCH_PAD_FLAG_AIM_DONE 8  /* the aim is done */
+
 /* The extra data of a Launch Pad (code 0x3B): it takes hold of the frog,
  * aims it and fires it. Only the fields TickLaunchPad and its helpers
  * use are named. */
@@ -15,7 +21,7 @@ typedef struct LaunchPadExtraData {
     Actor *held;            /* 0x1C: the actor it holds */
     Actor *parts[11];       /* 0x20: the gadget's other actors, `partCount` of them */
     s16 partValues[11];     /* 0x4C: copied to each part's extra data when the launch pad takes hold */
-    u16 flags;              /* 0x62: bits 0-2 the events already run in state 2, bit 3 the aim is done */
+    u16 flags;              /* 0x62: LAUNCH_PAD_FLAG_* */
     s8 partCount;           /* 0x64 */
     u8 state;               /* 0x65: 0 waiting, 1 closing, 2 firing sequence, 3 fire, 4 aim and launch, 5 let go, 6 wait, 7 reset */
     f32 timer;              /* 0x68: seconds in the current state */

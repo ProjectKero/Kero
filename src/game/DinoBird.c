@@ -365,7 +365,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
             ctx->soundTimer = 0.0f;
         }
     }
-    ctx->flags |= 4;
+    ctx->flags |= DINO_BIRD_FLAG_RIDE_STARTED;
     owner->flags |= RENDER_SLOT_PIN_ROOT;
     t = GetCarrierSplineBParam(ctx);
     EvaluateLoopingCatmullRomSpline(ctx->countB, ctx->splineB.points, &spline, t);
@@ -407,7 +407,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     Vec offset;
     Vec span;
 
-    if (!(ctx->flags & 2) && owner->animTime > 0x834) {
+    if (!(ctx->flags & DINO_BIRD_FLAG_LIFTED) && owner->animTime > 0x834) {
         ctx->flags |= 2;
         SwitchAnimChannel(ctx->rider, 0x10);
         ctx->voice = PlaySfx(SFX_UNK_11D);
@@ -732,7 +732,7 @@ static s32 CatchLevelPlayer(DinoBirdExtraData *self) {
     if (player != NULL) {
         RenderSlotExtraData *playerExtra = player->extraData;
 
-        if (playerExtra->flags & 0x80) {
+        if (playerExtra->flags & RENDER_SLOT_REWOUND) {
             return 0;
         }
         if (playerExtra->pose == 6) {

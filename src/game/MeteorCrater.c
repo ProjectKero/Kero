@@ -147,7 +147,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
             RenderSlotExtraData *playerExtra = player->extraData;
 
-            if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
+            if (playerExtra->pose == 6 && !(playerExtra->flags & RENDER_SLOT_REWOUND)) {
                 Actor *center = extra->meteor;
                 f32 radius = extra->radius;
                 if (DistSqXZ(&player->pos, &center->pos) < radius * radius) {
@@ -158,7 +158,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
                     actor->pos.z = 100.0f;
                     GrabFrog(player, -1, 1);
                     extra->held = player;
-                    extra->flags |= 1;
+                    extra->flags |= METEOR_CRATER_FLAG_HOLDING;
                     extra->timer = 0.0f;
                     extra->state = 1;
                     PlaySfxAtPositionB(SFX_METEOR_CRATER_GRAB, &extra->meteor->pos, 150.0f);
@@ -180,15 +180,15 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
 
                 ScaleAddVec(&extra->marker->pos, &dir, dist * ease, &extra->from);
             }
-            if (1.0f < extra->timer && !(extra->flags & 4)) {
+            if (1.0f < extra->timer && !(extra->flags & METEOR_CRATER_FLAG_EVENT_1_RAN)) {
                 StartActorEvent(actor, 1);
-                extra->flags |= 4;
+                extra->flags |= METEOR_CRATER_FLAG_EVENT_1_RAN;
             } else if (2.0f < extra->timer && !(extra->flags & 8)) {
                 StartActorEvent(actor, 2);
-                extra->flags |= 8;
+                extra->flags |= METEOR_CRATER_FLAG_EVENT_2_RAN;
             } else if (3.0f < extra->timer && !(extra->flags & 0x10)) {
                 StartActorEvent(actor, 3);
-                extra->flags |= 0x10;
+                extra->flags |= METEOR_CRATER_FLAG_EVENT_3_RAN;
             }
         }
         break;

@@ -252,7 +252,7 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
     ElevatorExtraData *extra;
     Vec delta;
 
-    if (moverExtra->flags & 0x80) {
+    if (moverExtra->flags & RENDER_SLOT_REWOUND) {
         return 0;
     }
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {

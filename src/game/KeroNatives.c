@@ -308,7 +308,7 @@ void OpSetScreenFadeOverlayColors(KeroFiber *record, void *stack) {
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, argStack[-4], &colorStart.c, &colorEnd.c, *(f32 *) &argStack[-1], 0.5f);
 
     if (g_screenFadeOverlay.kind == SCREEN_FADE_OVERLAY_KIND_VISUAL) {
-        g_screenFadeOverlay.flags |= 1;
+        g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     }
 }
 
@@ -330,7 +330,7 @@ void OpInitSecondGrowState(KeroFiber *record, void *stack) {
     SetFadeStateEasing(&g_fadeState, 1);
 
     if (g_fadeState.phase == 1) {
-        g_fadeState.flags |= 1;
+        g_fadeState.flags |= FADE_STATE_FLAG_STARTED;
     }
 }
 
@@ -3175,7 +3175,7 @@ void OpOrLevelTransitionFlags(KeroFiber *owner, void *stack) {
  */
 void OpSetLevelTransitionOpponent(KeroFiber *record, void *stack) {
 
-    g_levelTransitionParams.flags |= 0x4;
+    g_levelTransitionParams.flags |= LEVEL_TRANSITION_FLAG_OPPONENT_SET;
     g_levelTransitionParams.players[1].id = ((s32 *) stack)[-1];
 }
 

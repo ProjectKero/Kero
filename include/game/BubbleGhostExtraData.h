@@ -13,9 +13,15 @@ struct Actor;
  * and let out of `bubble`. */
 typedef struct BubbleGhostExtraData {
     AnimBlendState anim;
+/* BubbleGhostExtraData.flags */
+#define BUBBLE_GHOST_FLAG_UNUSED_1 1  /* cleared every tick, never set */
+#define BUBBLE_GHOST_FLAG_TRACKER_RUNNING 2  /* the spin's step tracker is running */
+#define BUBBLE_GHOST_FLAG_EFFECTS_SHOWING 4  /* the grab effects are showing */
+#define BUBBLE_GHOST_FLAG_BUILT 8  /* the ghost has been built */
+
     struct Actor *carried;  /* 0x1C: the player it has taken hold of, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
-    u16 flags;              /* 0x24: bit 1 cleared each tick, bit 2 the tracker is running, bit 4 the effects are showing, bit 8 built */
+    u16 flags;              /* 0x24: BUBBLE_GHOST_FLAG_* */
     u8 state;               /* 0x26: see TickBubbleGhost */
     u8 pointColumn;         /* 0x27: column of kBubbleGhostPointTable */
     u8 tier;                /* 0x28: row of kBubbleGhostPointTable */

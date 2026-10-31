@@ -12,11 +12,14 @@ typedef struct PathStretch {
     f32 length;    /* 0x18: distance to the next stretch's centre */
 } PathStretch;
 
+/* PathExtraData.flags */
+#define PATH_FLAG_RIDER_ON 1  /* a rider is on the path */
+
 /* Actor.extraData built by BuildShapePathExtraData (InitCtxSubtypeAndAllocExtraData code
  * 0x36 allocates the block it replaces): the stretches of a shape's path. */
 typedef struct PathExtraData {
     u8 pad00[0x14];
-    u32 flags;             /* 0x14: bit 0 = a rider is on the path */
+    u32 flags;             /* 0x14: PATH_FLAG_* */
     u8 pad18[4];
     f32 radius;            /* 0x1C: how near a stretch the player has to be to grab it */
     f32 speed;             /* 0x20: how fast the rider is carried along */

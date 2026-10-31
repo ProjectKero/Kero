@@ -77,7 +77,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
     sub->homeForward.z = parent->rot[2].z;
     parentSub = parent->extraData;
     parentSub->supportNode = child;
-    parentSub->flags |= 0x04000000;
+    parentSub->flags |= RENDER_SLOT_SKIP_CULL;
     parent->flags &= ~ACTOR_FLAG_SOLID;
     sub->timer = 0.0f;
     sub->state = 9;
@@ -134,13 +134,13 @@ void AddSalamanderBonusBubble(Actor *actor, Actor *holder) {
 static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scene, RenderSlotExtraData *ownerExtra, Actor *rider) {
     state->timer += scene->frameDt;
     state->stride = 1.0f;
-    if (ownerExtra->animTime >= 0x2C0 && !(state->flags & 2)) {
+    if (ownerExtra->animTime >= 0x2C0 && !(state->flags & SALAMANDER_FLAG_CARRYING)) {
         LevelData *level;
         Actor *player;
         Actor *partner;
 
         ownerExtra->pendingAnim = 2;
-        state->flags |= 2;
+        state->flags |= SALAMANDER_FLAG_CARRYING;
         SwitchAnimChannel(rider, 0);
         SetMovementPose(rider, 8);
         level = g_levelData;
@@ -194,7 +194,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
     }
     if (ownerExtra->animIndex == 2) {
         StartActorEvent(state->owner, 4);
-        ownerExtra->flags &= 0xBFFFFFFF;
+        ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
         state->timer = 0.0f;
         state->state = 4;
         state->sfxEmitter = SpawnSfxEmitterActor(SFX_SALAMANDER_CARRY, state->owner, 20.0f);
@@ -233,8 +233,8 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
   } pair;
   MotionSweep *part;
   LevelData *level;
-  ownerExtra->flags |= 0x40000000;
-  if (ownerExtra->flags & 0x80000000)
+  ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+  if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE)
   {
     state->timer = 0.0f;
     state->state = 8;
@@ -406,7 +406,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
     RenderSlotExtraData *ownerExtra = state->owner->extraData;
     int i;
 
-    if (state->flags & 1) {
+    if (state->flags & SALAMANDER_FLAG_STAND_ON_GROUND) {
         GroundProbe probe;
         f32 y;
 
@@ -418,7 +418,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         state->target.y = y;
         state->groundY = y;
         owner->pos.y = y;
-        state->flags &= ~1;
+        state->flags &= ~SALAMANDER_FLAG_STAND_ON_GROUND;
     }
     owner->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     switch (state->state) {
@@ -469,7 +469,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
     case 9: {
         RenderSlotExtraData *bodyExtra = GetSalamanderBody(state)->extraData;
 
-        bodyExtra->flags &= 0xBFFFFFFF;
+        bodyExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
         bodyExtra->pendingAnim = -1;
         PutSalamanderBodyHome(state);
         state->flags = 0;

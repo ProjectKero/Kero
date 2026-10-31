@@ -13,11 +13,16 @@
  * read two ways. Only the fields the handlers touch are named. */
 typedef struct FlyingWhaleExtraData {
     AnimBlendState anim;
+/* FlyingWhaleExtraData.flags */
+#define FLYING_WHALE_FLAG_HOLD_SOUND 1  /* the hold sound has started */
+#define FLYING_WHALE_FLAG_PATH_A 2  /* follows path A in a loop */
+#define FLYING_WHALE_FLAG_PATH_B 4  /* follows path B once */
+
     struct Actor *player;   /* 0x1C: the player it has caught, or NULL */
     f32 timer;              /* 0x20 */
     u8 state;               /* 0x24 */
     u8 index;               /* 0x25: the path segment it is on, or the number of catches */
-    u16 flags;              /* 0x26: bit 1 holding the player (or follows pathA in a loop), bit 2 follows pathB once, bit 4 */
+    u16 flags;              /* 0x26: FLYING_WHALE_FLAG_* */
     Vec home;               /* 0x28: where the creature sits on the ground */
     struct Actor *owner;    /* 0x34: the actor that is drawn (its `visual`) */
     u8 countA;              /* 0x38: points of pathA */

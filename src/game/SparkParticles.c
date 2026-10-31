@@ -361,7 +361,7 @@ static void InitSparkleFlashPool(ParticleTask *glow, Actor *node) {
     glow->colorEnd[3] = 0.5f;
     glow->rollSpread = 0.7853982f;
     glow->vertexArray = 0x1E;
-    glow->flags |= 0x44;
+    glow->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
     glow->kind = 0xC;
 }
 
@@ -382,7 +382,7 @@ s32 TickSparkleFlash(ParticleTask *task, f32 dt) {
         task->timer -= dt;
 
         if (task->timer <= threshold) {
-            task->flags |= 4;
+            task->flags |= PARTICLE_TASK_PAUSED;
             task->timer = threshold;
         }
     }
@@ -525,7 +525,7 @@ s32 StartSparkleFlash(Actor *actor) {
 
         inner->pos = actor->pos;
         inner->timer = 0.75f;
-        inner->flags &= ~0x4;
+        inner->flags &= ~PARTICLE_TASK_PAUSED;
         inner->emitAccum = 0.0f;
         return 1;
     }
@@ -557,7 +557,7 @@ static void InitSparkleGlowPool(ParticleTask *glow, Actor *node) {
     glow->colorEnd[3] = 0.0f;
     glow->rollSpread = 0.7853982f;
     glow->vertexArray = 0xD;
-    glow->flags |= 0x44;
+    glow->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
 }
 
 /**
@@ -583,7 +583,7 @@ s32 TickSparkleGlow(ParticleTask *task, f32 dt) {
         task->timer -= dt;
 
         if (task->timer <= threshold) {
-            task->flags |= 4;
+            task->flags |= PARTICLE_TASK_PAUSED;
         }
 
         other = task->follow;
@@ -766,7 +766,7 @@ s32 TickSparkleBurst(ParticleTask *task, f32 dt) {
         task->timer -= dt;
 
         if (task->timer <= threshold) {
-            task->flags |= 4;
+            task->flags |= PARTICLE_TASK_PAUSED;
         }
 
         other = task->follow;
@@ -822,7 +822,7 @@ static void InitSparkleBurstPool(ParticleTask *glow, Actor *node) {
     glow->colorEnd[3] = 1.0f;
     glow->rollSpread = 0.5235988f;
     glow->vertexArray = 0x1F;
-    glow->flags |= 0x44;
+    glow->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
 }
 
 /**

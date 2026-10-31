@@ -177,7 +177,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, void *unused, FlyingWhaleExtraData *c
     if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         RenderSlotExtraData *playerExtra = player->extraData;
 
-        if (!(playerExtra->flags & 0x80) && playerExtra->pose == 6) {
+        if (!(playerExtra->flags & RENDER_SLOT_REWOUND) && playerExtra->pose == 6) {
             if (DistSqXZ(&ctx->home, &player->pos) <= g_flyingWhaleRingRadii[0] * g_flyingWhaleRingRadii[0]) {
                 Actor *visual;
                 s32 i;
@@ -206,8 +206,8 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, void *unused, FlyingWhaleExtraData *c
                 }
                 ctx->ringValue = ctx->ringValues[ctx->ring];
                 SwitchAnimChannel(ctx->owner, 1);
-                ((RenderSlotExtraData *) ctx->owner->extraData)->flags |= 0x40000000;
-                ctx->flags &= ~2;
+                ((RenderSlotExtraData *) ctx->owner->extraData)->flags |= RENDER_SLOT_ANIM_HOLD;
+                ctx->flags &= ~FLYING_WHALE_FLAG_PATH_A;
                 ctx->state = 1;
                 visual = ctx->owner;
                 StartActorEvent(visual, 1);
@@ -254,7 +254,7 @@ s32 MoveFlyingWhaleOwner(Scene *scene, Actor *actor, FlyingWhaleExtraData *extra
     ownerData->prevPos = extra->owner->pos;
     extra->time += dt;
     segment = extra->index;
-    if (extra->flags & 4) {
+    if (extra->flags & FLYING_WHALE_FLAG_PATH_B) {
         while (extra->timesB[segment] < extra->time) {
             extra->time -= extra->timesB[segment];
             segment++;

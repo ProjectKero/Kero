@@ -215,9 +215,9 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
     NormalizeVec3(&basis[0]);
     CrossVec(&basis[2], &basis[0], &basis[1]);
     NormalizeVec3(&basis[1]);
-    if (SquareDistVec(&object->pos, &actor->pos) <= 2.25f && !(ctx->flags & 2)) {
+    if (SquareDistVec(&object->pos, &actor->pos) <= 2.25f && !(ctx->flags & BLACK_HOLE_FLAG_ARRIVAL_RAN)) {
         StartActorEvent(ctx->dest, 5);
-        ctx->flags |= 2;
+        ctx->flags |= BLACK_HOLE_FLAG_ARRIVAL_RAN;
     }
     return 0;
 }
@@ -396,7 +396,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         HideBlackHoleParts(ctx);
         next = ctx->next->extraData;
         HideBlackHoleParts(next);
-        ctx->flags &= ~2;
+        ctx->flags &= ~BLACK_HOLE_FLAG_ARRIVAL_RAN;
         ctx->resetValue = 0;
         ctx->timer = 0.0f;
         ctx->state = 0;
@@ -454,7 +454,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
     if (linkedExtra->state == 0) {
         RenderSlotExtraData *moverExtra = mover->extraData;
 
-        if (!(moverExtra->flags & 0x80)) {
+        if (!(moverExtra->flags & RENDER_SLOT_REWOUND)) {
             Actor *other;
             Vec delta1;
             Vec delta2;
@@ -483,7 +483,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
                 StartActorEvent(other2, 0);
             }
 
-            linkedExtra->flags |= 1;
+            linkedExtra->flags |= BLACK_HOLE_FLAG_PARTNER_STARTED;
             linkedExtra->state = 1;
             return 1;
         }

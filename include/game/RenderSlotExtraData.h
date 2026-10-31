@@ -97,6 +97,10 @@ typedef struct RenderSlotExtraData {
 #define RENDER_SLOT_RISING 0x00000004        /* airborne, still going up; turns into FALLING at the top */
 #define RENDER_SLOT_REWOUND 0x00000080       /* rewound to a snapshot (RewindActorSnapshot); held there while set */
 #define RENDER_SLOT_POSE_SET 0x00000800  /* set whenever the pose changes */
+#define RENDER_SLOT_MARKER1_DONE 0x00000010  /* the model animation passed its marker 1 (one-shot actions on a hub character) */
+#define RENDER_SLOT_MARKER4_DONE 0x00000020  /* ... and its marker 4 */
+#define RENDER_SLOT_STEP1_PLAYED 0x00001000  /* a hub character's first footstep sound has played this stride */
+#define RENDER_SLOT_STEP2_PLAYED 0x00002000  /* ... and the second (shares its bit with PROBE_OFFSET) */
 #define RENDER_SLOT_PROBE_OFFSET 0x00002000  /* probeOffset is computed for this frame (EnsureProbeOffset) */
 #define RENDER_SLOT_ANIM_DONE 0x80000000 /* the animation reached its end */
 #define RENDER_SLOT_ANIM_HOLD 0x40000000 /* stop at the end instead of looping */

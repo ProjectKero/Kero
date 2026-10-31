@@ -6,13 +6,17 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
+/* BlackHoleExtraData.flags */
+#define BLACK_HOLE_FLAG_PARTNER_STARTED 1  /* set by the linked hole when it starts this one */
+#define BLACK_HOLE_FLAG_ARRIVAL_RAN 2  /* the arrival event has run */
+
 /* The state block of a gadget that hands an actor on to the next gadget
  * (TickBlackHole and the handoff states). Only the fields that handler touches are named. */
 typedef struct BlackHoleExtraData {
     AnimBlendState anim;
     Actor *object;          /* 0x1C: the actor being handed on, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
-    u8 flags;               /* 0x24: bit 1 the arrival event has run */
+    u8 flags;               /* 0x24: BLACK_HOLE_FLAG_* */
     u8 state;               /* 0x25 */
     u8 resetValue;          /* 0x26: cleared with `state` when the handoff ends; nothing reads it */
     Vec axis;               /* 0x28: HitBlackHoleTag: normal of the plane through the dest, the object and where it came from */

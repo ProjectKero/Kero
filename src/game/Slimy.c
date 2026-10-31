@@ -448,7 +448,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
             }
             playerExtra->pose = 8;
             body->holdingPlayer = 1;
-            playerExtra->flags |= 0x10000000;
+            playerExtra->flags |= RENDER_SLOT_PIN_ROOT;
             SwitchAnimChannel(player, 0);
             body->unused4C = 1.5f;
             body->state = 1;
@@ -511,7 +511,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
             }
             playerExtra->pose = 8;
             body->holdingPlayer = 1;
-            playerExtra->flags |= 0x10000000;
+            playerExtra->flags |= RENDER_SLOT_PIN_ROOT;
             SwitchAnimChannel(player, 0);
             body->unused4C = 1.5f;
             body->state = 1;
@@ -1435,7 +1435,7 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
     if (pool->filled > 0) {
         GetInverseViewRotation(item, node, viewMtx.m);
         fogWasOn = SetSlimyParticleBlendState(pool, node->parent->parent->extraData);
-        if (pool->flags & 0x20) {
+        if (pool->flags & BURST_POOL_FLAG_FILLED) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -1460,7 +1460,7 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
 
                     SetSpunQuadCorners(quad, size, size);
                 }
-                if (pool->flags & 0x20) {
+                if (pool->flags & BURST_POOL_FLAG_FILLED) {
                     TransformPoint(&viewMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     viewMtx.m[3][0] = p->pos.x;

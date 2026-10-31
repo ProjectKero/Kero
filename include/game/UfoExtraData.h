@@ -12,6 +12,11 @@ struct Actor;
  * blows it up (HitUfo). */
 typedef struct UfoExtraData {
     AnimBlendState anim;
+/* UfoExtraData.flags */
+#define UFO_FLAG_BLOWN_UP 1  /* it was blown up and takes no hold */
+#define UFO_FLAG_LETS_GO 2  /* it lets go of the held player */
+#define UFO_FLAG_PLAYER_REWOUND 4  /* the player was rewound once */
+
     struct Actor *held;      /* 0x1C: the player it has taken hold of, or the frog that blew it up */
     u8 state;                /* 0x20: TickUfo's state; 0xB after InitUfo, 7 blown up */
     u8 flags;                /* 0x21: 1 blown up (it takes no hold), 2 lets go of the held player

@@ -4615,7 +4615,7 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
     u8 controllerLayout;
 
     g_strokePlaySelected = ((s32 *) stack)[-1];
-    g_levelTransitionParams.flags = 1;
+    g_levelTransitionParams.flags = LEVEL_TRANSITION_FLAG_NO_WIND;
     g_levelTransitionParams.playerCount = 2;
     memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));
 

@@ -135,7 +135,7 @@ void SetUfoLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
  */
 void ReleaseUfoPlayer(Actor *actor) {
     UfoExtraData *extraData = actor->extraData;
-    extraData->flags |= 2;
+    extraData->flags |= UFO_FLAG_LETS_GO;
 }
 
 /**
@@ -251,7 +251,7 @@ void TickUfo(Scene *scene, Actor *actor) {
             if (player != NULL) {
                 RenderSlotExtraData *playerExtra = player->extraData;
 
-                if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
+                if (playerExtra->pose == 6 && !(playerExtra->flags & RENDER_SLOT_REWOUND)) {
                     f32 dz;
                     f32 dx;
 
@@ -472,7 +472,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
     extra = (UfoExtraData *) owner->extraData;
     flags = extra->flags;
     if (flags & 4) {
-        if (((CarriedExtraData *) mover->extraData)->flags & 0x80) {
+        if (((CarriedExtraData *) mover->extraData)->flags & CARRIED_FLAG_NO_PICKUP) {
             return FALSE;
         }
     } else {

@@ -220,7 +220,7 @@ void InitShopState(void) {
         hand->scale.z = 0.7f;
         hand->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         hand->flags = ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED;
-        extra->flags |= 0x40000000;
+        extra->flags |= RENDER_SLOT_ANIM_HOLD;
     }
     SwitchAnimChannel(hand, 2);
 
@@ -237,7 +237,7 @@ void InitShopState(void) {
         alpha = (255.0f * (1.0f - texCacheEntry->transparency));
         texCacheEntry->defaultChanColor.rgba.a = alpha;
         texCacheEntry->color0C.rgba.a = alpha;
-        texCacheEntry->flags |= 0x10;
+        texCacheEntry->flags |= DRAW_ITEM_LIST_FLAG_BLEND;
         texCacheEntry->items->alphaPreset = 3;
     }
 
@@ -329,7 +329,7 @@ void InitShopState(void) {
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
     SetAmbientSoundChannel(0, 5);

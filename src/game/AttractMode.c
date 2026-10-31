@@ -317,7 +317,7 @@ s32 StartNewGameSetup(void) {
 
         entry = &g_levelTable[g_attractCourseOrder[step]];
 
-        g_levelTransitionParams.flags = 1;
+        g_levelTransitionParams.flags = LEVEL_TRANSITION_FLAG_NO_WIND;
         g_levelTransitionParams.mode1 = entry->mode1;
         g_levelTransitionParams.mode0 = entry->mode0;
         g_levelTransitionParams.playerCount = 1;
@@ -547,7 +547,7 @@ void InitLevelStateAttractMode(void) {
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     level->playerStates[0].score = 0;
 
     switch (GetCoursePlanetIndex()) {

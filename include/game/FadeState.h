@@ -5,6 +5,9 @@
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 
+/* FadeState.flags */
+#define FADE_STATE_FLAG_STARTED 1  /* the fade has started and is in use */
+
 /**
  * Secondary UI fade/"grow" state, g_fadeState (storage in
  * game/DolphinRuntimeState.c). Advanced by UpdateFadeState, set up

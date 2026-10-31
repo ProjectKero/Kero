@@ -6,6 +6,10 @@
 #include "game/KeroVM.h"
 #include "game/AnimBlendState.h"
 
+/* TargetExtraData.flags */
+#define TARGET_FLAG_EVENT_OVER 1  /* the event is over */
+#define TARGET_FLAG_ARMED 2  /* it raises the current bonus */
+
 /* A Target (code 0x2A, Hypnotron and Planet Frosticle): a bullseye whose
  * rings (or boxes) score 30/50/70/100 for the frog that lands in them.
  * Only the fields TickTarget and its idle state touch are named. */

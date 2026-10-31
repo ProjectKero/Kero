@@ -145,7 +145,7 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
         ParticleTask *pool = actor->particleTasks[i];
 
         if (pool != NULL) {
-            if (pool->flags & 0x20) {
+            if (pool->flags & PARTICLE_TASK_LOCAL_SPACE) {
                 oldMin = actor->extentMin;
                 oldMax = actor->extentMax;
                 actor->extentMin.x = FLT_MAX;

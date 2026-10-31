@@ -129,7 +129,7 @@ void AddLaunchPadPart(Actor *actor, Actor *part, f32 offset) {
 void SetLaunchPadRange(Actor *pad, f32 range) {
     LaunchPadExtraData *ctx = pad->extraData;
 
-    ctx->flags &= ~0x8;
+    ctx->flags &= ~LAUNCH_PAD_FLAG_AIM_DONE;
     ctx->range = range;
 
     PlaySfxAtPositionB(SFX_UNK_160, &pad->pos, 40.0f);
@@ -158,7 +158,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
             return 1;
         }
         extra = player->extraData;
-        if (player->pos.y < actor->pos.y && !(extra->flags & 0x80)) {
+        if (player->pos.y < actor->pos.y && !(extra->flags & RENDER_SLOT_REWOUND)) {
             if (IsInAirbornePose(player)) {
                 if (DistSqXZ(&actor->pos, &player->pos) < ctx->radius * ctx->radius) {
                     PlainMtx44 yaw;
@@ -272,7 +272,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
 
     ctx->timer += scene->frameDt;
     held = ctx->held;
-    if (ctx->flags & 8) {
+    if (ctx->flags & LAUNCH_PAD_FLAG_AIM_DONE) {
         if (ctx->timer >= 0.3f && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
             StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
         }

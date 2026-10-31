@@ -6,6 +6,9 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
+/* BubbleTowerExtraData.flags */
+#define BUBBLE_TOWER_FLAG_SKIP_CATCH 4  /* skip the catch event and sound */
+
 /* Actor.extraData of code 0x22: a ring of six actors orbiting a centre actor
  * (see OrbitRing.h). */
 typedef struct BubbleTowerExtraData {
@@ -28,7 +31,7 @@ typedef struct BubbleTowerExtraData {
     Vec hubBasis[3];    /* 0x84: the hub's orientation to start the spin from */
     Vec heldBasis[3];   /* 0xA8: the held actor's orientation, which the spinning states turn into the actor */
     Vec heldPos;        /* 0xCC: the held actor's position, which the spinning states turn into the actor */
-    u16 flags;          /* 0xD8: bit 2 skips the catch event and sound */
+    u16 flags;          /* 0xD8: BUBBLE_TOWER_FLAG_* */
     u8 state;           /* 0xDA: TickBubbleTower's state, 0-8 */
     Actor *emitter;     /* 0xDC: the sound emitter that follows the centre */
 } BubbleTowerExtraData;

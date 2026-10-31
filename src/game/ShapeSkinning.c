@@ -196,7 +196,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
     src = (ShapeSkinVertex *) prim->vertices;
     start = slot->vertexCursor;
     slot->vertexCursor = start + prim->vertexCount;
-    if (prim->flags & 1) {
+    if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
         stream = (u16 *) ((u8 *) (src + prim->vertexCount) + prim->uvCount * 4);
     } else {
         stream = (u16 *) (src + prim->vertexCount);

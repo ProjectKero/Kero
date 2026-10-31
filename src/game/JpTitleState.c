@@ -198,7 +198,7 @@ void InitJpTitleState(void) {
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 
@@ -600,24 +600,24 @@ s32 UpdateJpTitleOptionsPhase(void *arg, PadSlot *pad, f32 dt) {
         ClearPadSlotFlags(1);
         if (g_currentSaveSlot != NULL && !(pad->trg & 0x200)) {
             if (ctx->option[0] != 0) {
-                g_currentSaveSlot->flags |= 1;
+                g_currentSaveSlot->flags |= OPTION_FLAG_MONO;
                 SetSoundMode(0);
             } else {
-                g_currentSaveSlot->flags &= ~1;
+                g_currentSaveSlot->flags &= ~OPTION_FLAG_MONO;
                 SetSoundMode(1);
             }
             if (ctx->option[1] != 0) {
-                if (!(g_currentSaveSlot->flags & 2)) {
+                if (!(g_currentSaveSlot->flags & OPTION_FLAG_BGM_ON)) {
                     SetAmbientSoundChannel(0, 3);
                 }
-                g_currentSaveSlot->flags |= 2;
+                g_currentSaveSlot->flags |= OPTION_FLAG_BGM_ON;
             } else {
-                g_currentSaveSlot->flags &= ~2;
+                g_currentSaveSlot->flags &= ~OPTION_FLAG_BGM_ON;
             }
             if (ctx->option[2] != 0) {
-                g_currentSaveSlot->flags |= 4;
+                g_currentSaveSlot->flags |= OPTION_FLAG_RUMBLE;
             } else {
-                g_currentSaveSlot->flags &= ~4;
+                g_currentSaveSlot->flags &= ~OPTION_FLAG_RUMBLE;
             }
             SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
         }

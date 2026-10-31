@@ -123,13 +123,13 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
-        if (((RenderSlotExtraData *) player->extraData)->pose == 6 && !(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
+        if (((RenderSlotExtraData *) player->extraData)->pose == 6 && !(((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND)) {
             if (IsFrogAtEnd(player, &extra->endB)) {
                 taken = 1;
                 StartActorEvent(extra->trigger, 2);
             } else if (IsFrogAtEnd(player, &extra->endA)) {
                 taken = 1;
-                extra->flags |= 1;
+                extra->flags |= CLOD_FLAG_SECOND_END;
                 StartActorEvent(extra->trigger, 1);
             }
             if (taken != 0) {
@@ -149,7 +149,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
                 extra->state = 1;
                 child = FindNthChildOfType(extra->trigger, 5, 0);
                 if (child != NULL) {
-                    switch (extra->flags & 1) {
+                    switch (extra->flags & CLOD_FLAG_SECOND_END) {
                     case 1:
                         child->pos = extra->endA;
                         break;
@@ -186,15 +186,15 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
     anim = extra->trigger->extraData;
 
     extra->stateTimer += scene->frameDt;
-    anim->flags |= 0x04000000;
-    if (anim->flags & 0x80000000) {
+    anim->flags |= RENDER_SLOT_SKIP_CULL;
+    if (anim->flags & RENDER_SLOT_ANIM_DONE) {
         extra->stateTimer = 0.0f;
         extra->state = 2;
         return 1;
     }
-    if (extra->flags & 2) {
+    if (extra->flags & CLOD_FLAG_EXITING) {
         if (anim->animTime >= 0x421 && !(extra->flags & 0x40)) {
-            extra->flags |= 0x40;
+            extra->flags |= CLOD_FLAG_EVENT_6_RAN;
             StartActorEvent(extra->trigger, 6);
             PlaySfxAtPositionB(SFX_UNK_160, &extra->trigger->pos, 60.0f);
             SetMovementPose(carried, 8);

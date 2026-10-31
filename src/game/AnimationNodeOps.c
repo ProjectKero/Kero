@@ -157,7 +157,7 @@ void AppendColorKeyframe(Actor *actor, u32 color, f32 duration) {
 void StepTextureKeyframeAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
     AnimationKeyframes *keys = &motion->u.keys;
 
-    if (!(keys->flags & 1)) {
+    if (!(keys->flags & ANIM_KEYS_FLAG_PAUSED)) {
         keys->timer += dt;
         while (keys->timer > keys->thresholds[keys->index]) {
             keys->index++;

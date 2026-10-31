@@ -313,7 +313,7 @@ void InitSaveSlotSelectState(void) {
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
-    g_screenFadeOverlay.flags |= 1;
+    g_screenFadeOverlay.flags |= SCREEN_FADE_FLAG_STARTED;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
     SetAmbientSoundChannel(0, 3);
@@ -335,7 +335,7 @@ void ExitSaveSlotSelectState(void) {
     if (g_nextGameStateIndex == 0) {
         SetAmbientSoundChannel(0, 0);
     } else if (g_currentSaveSlot->bgmVolume != 0) {
-        SetSoundMode((g_currentSaveSlot->flags & 1) ^ 1);
+        SetSoundMode((g_currentSaveSlot->flags & OPTION_FLAG_MONO) ^ 1);
         SetBgmVolume(g_currentSaveSlot->bgmVolume);
         SetSeVolume(g_currentSaveSlot->seVolume);
         SetAmbientSoundChannel(0, 3);
@@ -1036,9 +1036,9 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         }
         PlayUISound(SFX_MENU_DECIDE);
         if (OSGetSoundMode() != 0U) {
-            g_currentSaveSlot->flags |= 1;
+            g_currentSaveSlot->flags |= OPTION_FLAG_MONO;
         } else {
-            g_currentSaveSlot->flags &= ~1;
+            g_currentSaveSlot->flags &= ~OPTION_FLAG_MONO;
         }
         g_saveDataBuffer.usedSlotMask |= (1 << cursor2);
         g_saveDataBuffer.selectedSlot = cursor2;
@@ -1841,7 +1841,7 @@ void InitSoundEngineState(void) {
     g_currentSaveSlot->flags = g_gameSettings.optionFlags;
 
     if (OSGetSoundMode() != 0) {
-        g_currentSaveSlot->flags |= 1;
+        g_currentSaveSlot->flags |= OPTION_FLAG_MONO;
     }
 
     g_currentSaveSlot->bgmVolume = g_gameSettings.bgmVolume;

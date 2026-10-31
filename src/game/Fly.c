@@ -92,7 +92,7 @@ static inline s32 FrogInFlyReach(Actor *actor, Actor *frog) {
             f32 top;
 
             self = actor->extraData;
-            if (frogExtra->flags & 0x80) {
+            if (frogExtra->flags & RENDER_SLOT_REWOUND) {
                 return 0;
             }
             top = self->home.y;
