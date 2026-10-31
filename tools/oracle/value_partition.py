@@ -200,9 +200,9 @@ def main():
     ap.add_argument('func')
     ap.add_argument('--class', dest='cls', default='GPR')
     ap.add_argument('--depth', type=int, default=2, help='merges stacked (beam search)')
-    ap.add_argument('--beam', type=int, default=40)
+    ap.add_argument('--beam', type=int, default=10)
     ap.add_argument('--source')
-    ap.add_argument('--all', action='store_true', help='also merges no variable can make (two helpers\' objects, a CSE)')
+    ap.add_argument('--all', action='store_true', help='also merges no variable can make (two helpers\' objects, a CSE) or that touch no wrong node')
     a = ap.parse_args()
     g, targets, split, info = load(a.func, a.cls, a.source)
     ours = g.colour()
@@ -219,7 +219,8 @@ def main():
     lab = labels(a.func, a.cls, a.source)
     cands = [(x, y) for x, y in itertools.combinations(sorted(g.nodes), 2)
              if x in targets and y in targets and targets[x] == targets[y] and y not in g.nodes[x]
-             and (a.all or realizable(x, y, lab))]
+             and (a.all or realizable(x, y, lab))
+             and (a.all or x in base_wrong or y in base_wrong)]
     print(f'   {len(cands)} candidate merges')
     beam = [(len(base_wrong), [], g, {})]
     seen = set()
@@ -231,6 +232,9 @@ def main():
                 if x not in gg.nodes or y not in gg.nodes or y in gg.nodes[x]:
                     continue
                 for keep, drop in ((x, y), (y, x)):
+                    if not a.all and lab.get(drop, ('?',))[0] in ('local', 'param') \
+                            and lab.get(keep, ('?',))[0] not in ('local', 'param'):
+                        continue  # a variable keeps its own (named) number
                     key = frozenset(path + [(keep, drop)])
                     if key in seen:
                         continue
