@@ -105,6 +105,13 @@ Lowest to highest:
   variable's webs, their def/use lines and which become split temps;
   `--check` compares with an unpatched oracle. Inside an inline expansion
   every node has the call's line: read webs by linear index (`at=`).
+- `tools/oracle/inline_depth.py FUNC [--rounds N]` moves each helper call
+  one inline pass earlier (call a forwarder's callee directly) or later
+  (through a new one-line `_Deferred` wrapper) and scores the whole unit.
+  A defer win means retail had a helper there: find the natural one that
+  covers that call (TickSalamander's PutSalamanderBodyHome,
+  PushSphereOutOfLeafFaces' RebaseQuadFrame) and check it scores the same.
+  Rediscovers both earlier wrapper fixes from their parent commits.
 - `tools/oracle/colour_replay.py` replays select on an allocator report; it
   ignores the simplify passes, so use it only when every node is in pass 1.
 - The 1.3.2 oracle has no IroDump or per-pass PCode listing (gc2 only).
