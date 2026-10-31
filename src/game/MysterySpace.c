@@ -455,7 +455,7 @@ void ResetCraneArm(Actor *node) {
         node->rot[2] = state->savedBasis[2];
         node->pos = state->savedPos;
         state->elapsed = 0.0f;
-        state->mode = 0;
+        state->mode = CRANE_ARM_MODE_IDLE;
     }
 }
 
@@ -472,7 +472,7 @@ void StartCraneArm(Actor *node) {
         CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
 
         ResetCraneArm(node);
-        state->mode = 1;
+        state->mode = CRANE_ARM_MODE_TURNING;
         PlaySfxAtPositionB(SFX_CRANE_ARM_START, &node->pos, 20.0f);
     }
 }
@@ -493,12 +493,12 @@ void TickCraneArm(Scene *scene, Actor *node) {
     CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
 
     switch (state->mode) {
-    case 0:
+    case CRANE_ARM_MODE_IDLE:
         break;
-    case 1:
+    case CRANE_ARM_MODE_TURNING:
         state->elapsed += scene->frameDt;
         if (state->elapsed >= 2.0f) {
-            state->mode = 2;
+            state->mode = CRANE_ARM_MODE_STOPPED;
             PlaySfxAtPositionB(SFX_CRANE_ARM_TWO_SECONDS, &node->pos, 20.0f);
             return;
         }
@@ -509,7 +509,7 @@ void TickCraneArm(Scene *scene, Actor *node) {
             RotateVectors(turn, &node->rot[0], &state->savedBasis[0], 3);
         }
         break;
-    case 2:
+    case CRANE_ARM_MODE_STOPPED:
         break;
     }
 }
