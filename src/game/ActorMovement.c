@@ -1366,14 +1366,6 @@ static inline Vec *NextTrackNode(Actor *actor, RenderSlotExtraData *obj, f32 dt)
     return AdvanceTrackCursor(actor, obj, dt, &atEnd);
 }
 
-/* NextTrackNode with the caller's scratch vector for the heading. */
-static inline Vec *NextTrackNodeVia(Actor *actor, RenderSlotExtraData *obj, f32 dt, Vec *delta) {
-    Vec *node;
-
-    AdvanceTrackCursorAtVia(actor, obj, dt, &node, delta);
-    return node;
-}
-
 /* Probes straight down at `point`, offset by the actor's probe offset, onto `node`. */
 static inline s32 ProbeDownOnto(Actor *node, Actor *actor, RenderSlotExtraData *obj, Vec *point) {
     Vec probeOut, probePos;
@@ -1407,7 +1399,7 @@ static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Act
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 99.89% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1470,8 +1462,10 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
     case 5:
     case 23:
         if (obj->animTime >= 0xE9U) {
-            Vec *node = NextTrackNodeVia(actor, obj, dt, &delta);
+            Vec *node;
             Actor *hitNode;
+
+            AdvanceTrackCursorAtVia(actor, obj, dt, &node, &delta);
 
             nodePos = *node;
             actor->pos = nodePos;
@@ -1484,13 +1478,10 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
 finish_hit_reaction:
                     PlaySfxAtPositionB(SFX_EAT_FLY, &hitNode->pos, 100.0f);
                     EatFly(hitNode);
-                    {
-                        u16 flies = g_currentSaveSlot->fliesEaten;
-                        if (flies < 0x32U) {
-                            g_currentSaveSlot->fliesEaten = (flies + 1);
-                            if (g_currentSaveSlot->fliesEaten >= 0x32U) {
-                                UnlockBottleCap(0x12);
-                            }
+                    if (g_currentSaveSlot->fliesEaten < 0x32U) {
+                        g_currentSaveSlot->fliesEaten++;
+                        if (g_currentSaveSlot->fliesEaten >= 0x32U) {
+                            UnlockBottleCap(0x12);
                         }
                     }
                     obj->supportNode = NULL;
