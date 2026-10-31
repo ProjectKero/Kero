@@ -449,7 +449,7 @@ static inline void SeekTrackCursorToActorHeight(Actor *actor, RenderSlotExtraDat
  * Two cases forward to sibling helpers: case 8/30 re-reads
  * `extraData->0x4` (a secondary node pointer) and forwards it to
  * `ReleaseFly` when it's a live "kind 0xC, sub 3" node; cases 9/10
- * call `PlaySfxAtPositionB(SFX_UNK_14A, &actor->pos, 100.0f)`.
+ * call `PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f)`.
  */
 void SetMovementPose(Actor *actor, s32 pose) {
     RenderSlotExtraData *sub = actor->extraData;
@@ -474,7 +474,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
         newPhase = 0;
         break;
     case 9:
-        PlaySfxAtPositionB(SFX_UNK_14A, &actor->pos, 100.0f);
+        PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
         newPhase = 4;
         flags |= 0x40000004;
         break;
@@ -510,7 +510,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
     case 0xA:
         SeekAnimChannel(actor, 4, 0x50C);
         flags |= 0x40000004;
-        PlaySfxAtPositionB(SFX_UNK_14A, &actor->pos, 100.0f);
+        PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
         break;
     case 0x19:
         sub->stateTime = 0.0f;
@@ -886,7 +886,7 @@ static inline s32 GetActiveItem(u32 levelFlags) {
  * landing. When the arc lands, the bounce is rejected unless the path's
  * end and every contact with a node lacking flag 0x800 lie further away
  * in XZ than the frog kind's minimum bounce distance. An accepted bounce
- * plays SFX_UNK_14A (SFX_UNK_14B for frog kind 7).
+ * plays SFX_LANDING_BOUNCE (SFX_LANDING_BOUNCE_WADSWORTH for frog kind 7).
  */
 s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     MotionSweep *track;
@@ -1011,7 +1011,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         }
 
         {
-            s32 code = (obj->modelKind == 7) ? (s32) SFX_UNK_14B : (s32) SFX_UNK_14A;
+            s32 code = (obj->modelKind == 7) ? (s32) SFX_LANDING_BOUNCE_WADSWORTH : (s32) SFX_LANDING_BOUNCE;
             PlaySfxAtPositionB(code, &actor->pos, 100.0f);
         }
 
@@ -1256,7 +1256,7 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
                 } else {
                     Vec stickDir;
 
-                    PlaySfxAtPositionB(SFX_UNK_14D, &actor->pos, 100.0f);
+                    PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                     g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                     StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
@@ -1305,7 +1305,7 @@ steered:
  * @note Match: 100%
  *
  * The trajectory-follow movement state used past frame 0xD8 (extra->animTime), the
- * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (SFX_UNK_14A/SFX_UNK_14B,
+ * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (SFX_LANDING_BOUNCE/SFX_LANDING_BOUNCE_WADSWORTH,
  * by the movement kind in extra->modelKind). Past the threshold it re-seeks the
  * track cursor on the first frame, walks the track one step, turns the
  * heading onto the motion, hands off to event 0xC from 0xE9 on,
@@ -1324,7 +1324,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
             extra->flags &= ~0x800;
             SeekTrackCursorToActorHeight(actor, extra);
 
-            PlaySfxAtPositionB((extra->modelKind == 7) + SFX_UNK_14A, &actor->pos, 100.0f);
+            PlaySfxAtPositionB((extra->modelKind == 7) + SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
         }
 
         {
@@ -1927,7 +1927,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                 s32 flags = extra->flags;
                 if (!(flags & 0x10)) {
                     extra->flags = flags | 0x10;
-                    PlaySfxAtPositionB((extra->modelKind == 7) ? (s32) SFX_UNK_149 : (s32) SFX_UNK_148, &actor->pos, 100.0f);
+                    PlaySfxAtPositionB((extra->modelKind == 7) ? (s32) SFX_GROUND_TOUCH_WADSWORTH : (s32) SFX_GROUND_TOUCH, &actor->pos, 100.0f);
                 }
             }
         }
@@ -1960,7 +1960,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             case 0xA00:
             case 0x800:
             case 0x200:
-                PlaySfxAtPositionB(SFX_UNK_14E, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_LAND_ROUGH_GROUND, &actor->pos, 100.0f);
                 /* fallthrough */
             case 0x700:
             case 0x900:
@@ -1972,7 +1972,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             }
 
             if (code == 0 && (s32) g_levelData->courseIndex == 0x11) {
-                PlaySfxAtPositionB(SFX_UNK_102, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_TECHTRON_LAND_COURSE_11, &actor->pos, 100.0f);
             } else {
                 hasCode = code >= 0;
                 if (hasCode) {
@@ -2293,7 +2293,7 @@ collision_tail:
         }
 
         if (extra->sfxEmitter == NULL) {
-            extra->sfxEmitter = SpawnSfxEmitterActor(SFX_UNK_14F, actor, 100.0f);
+            extra->sfxEmitter = SpawnSfxEmitterActor(SFX_MOVEMENT_LOOP, actor, 100.0f);
         }
     }
 
@@ -2479,7 +2479,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
         if (!(extra->flags & 0x10)) {
             extra->flags |= 0x10;
             StartSparkleFlash(actor);
-            PlaySfxAtPositionB(SFX_UNK_150, &actor->pos, 100.0f);
+            PlaySfxAtPositionB(SFX_SPARKLE_FLASH, &actor->pos, 100.0f);
         }
     }
 
@@ -2534,7 +2534,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
                             } else {
                                 Vec stickDir;
 
-                                PlaySfxAtPositionB(SFX_UNK_14D, &actor->pos, 100.0f);
+                                PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                                 g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                                 StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
@@ -2715,7 +2715,7 @@ void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) 
             } else {
                 Vec stickDir;
 
-                PlaySfxAtPositionB(SFX_UNK_14D, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                 g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                 StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
@@ -2773,7 +2773,7 @@ steered:
  * Unlike the trajectory-follower siblings, this variant doesn't walk a
  * waypoint array: on entry, if `obj->flags` bit 0x80000000 is set,
  * forwards to UpdateSwingTrajectoryMovementState (bit 0x1000 also set) or fires a
- * PlaySfxAtPositionB event (SFX_UNK_152/SFX_UNK_153 based on
+ * PlaySfxAtPositionB event (SFX_WAYPOINT_EVENT/SFX_WAYPOINT_EVENT_DIPSY based on
  * `obj->modelKind==4`) and falls through. If bit 0x800 is set, clears it and
  * tries FindGroundReachFraction then FindSteppableNodeAhead (both passed a per-segment
  * threshold from the shared `g_frogKindMovementParams` table, indexed by
@@ -2803,7 +2803,7 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
             return;
         }
         SetMovementPose(actor, 0x13);
-        PlaySfxAtPositionB((obj->modelKind == 4) + SFX_UNK_152, &actor->pos, 100.0f);
+        PlaySfxAtPositionB((obj->modelKind == 4) + SFX_WAYPOINT_EVENT, &actor->pos, 100.0f);
     }
 
     if (obj->flags & 0x800) {
@@ -2977,7 +2977,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 
                         AlignActorToTrackSegment(actor, obj);
 
-                        PlaySfxAtPositionB(SFX_UNK_14C, &actor->pos, 100.0f);
+                        PlaySfxAtPositionB(SFX_TRACK_ENTER, &actor->pos, 100.0f);
                     }
                 }
             }
@@ -3140,7 +3140,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
             PlayerKindPreset *owner;
 
             slot->preset.color = slot->nextColor;
-            PlaySfxAtPositionB((slot->nextColor <= 3U ? (s32) SFX_UNK_131 : (s32) SFX_UNK_132), &actor->pos, 100.0f);
+            PlaySfxAtPositionB((slot->nextColor <= 3U ? (s32) SFX_FROG_EAT_LOW_COLOR : (s32) SFX_FROG_EAT_HIGH_COLOR), &actor->pos, 100.0f);
             owner = extra->preset;
             if (owner != NULL) {
                 ApplyMovementTextureFrame(extra, owner);
@@ -3358,7 +3358,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
                 } else {
                     Vec aim;
 
-                    PlaySfxAtPositionB(SFX_UNK_14D, &actor->pos, 100.0f);
+                    PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                     g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
                     StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
@@ -3674,11 +3674,11 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 
             modeFlags = g_levelData->flags;
             if (modeFlags & 0x80) {
-                sfx = SFX_UNK_146;
+                sfx = SFX_THROWN_FROG_WEAK;
             } else {
-                sfx = SFX_UNK_145;
+                sfx = SFX_THROWN_FROG_NORMAL;
                 if (modeFlags & 0x100) {
-                    sfx = SFX_UNK_147;
+                    sfx = SFX_THROWN_FROG_PERFECT;
                 }
             }
             PlaySfxAtPositionB(sfx, &actor->pos, 100.0f);

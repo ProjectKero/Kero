@@ -338,7 +338,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         break;
     case 3:
         StartActorEvent(actor, 2);
-        PlaySfxAtPositionB(SFX_UNK_15D, &actor->pos, 20.0f);
+        PlaySfxAtPositionB(SFX_MYSTERY_SPACE_EVENT, &actor->pos, 20.0f);
         actor->flags |= ACTOR_FLAG_HIDDEN;
         extra->model->flags &= ~ACTOR_FLAG_HIDDEN;
         AddVec(&extra->model->pos, &actor->pos, &kGimmickModelOffsets[extra->kind - 1]);
@@ -367,7 +367,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
             PlainMtx44 turn;
 
             if (extra->timer >= 1.3333334f && !(extra->flags & 2)) {
-                PlaySfxAtPositionB(SFX_UNK_18C, &actor->pos, 20.0f);
+                PlaySfxAtPositionB(SFX_MYSTERY_SPACE_TURN, &actor->pos, 20.0f);
                 extra->flags |= 2;
             }
             RotYToMtx44(turn.m, 1.0471976f * scene->frameDt);
@@ -499,7 +499,7 @@ void TickCraneArm(Scene *scene, Actor *node) {
         state->elapsed += scene->frameDt;
         if (state->elapsed >= 2.0f) {
             state->mode = 2;
-            PlaySfxAtPositionB(SFX_UNK_10F, &node->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_CRANE_ARM_TWO_SECONDS, &node->pos, 20.0f);
             return;
         }
         {

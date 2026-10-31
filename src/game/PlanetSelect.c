@@ -336,7 +336,7 @@ static inline void SelectTargetPlanet(PlanetSelectState *state) {
  * refreshes the widget text.
  *
  * Otherwise, A picks the planet. Planets 2 and 4 are locked until
- * rivalWins[11] / rivalWins[4] are set; a locked pick plays SFX_UNK_17C.
+ * rivalWins[11] / rivalWins[4] are set; a locked pick plays SFX_MENU_NOT_ALLOWED.
  * A valid pick closes the widget and fills g_generatedCourse for that
  * planet: the player's character, no intro movie, the planet as `world`,
  * and four holes on the planet's four stages (8 + planet * 4 .. +3) in a
@@ -405,7 +405,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 
             if ((g_currentSaveSlot->rivalWins[11] == 0 && oldTarget == 2) ||
                 (g_currentSaveSlot->rivalWins[4] == 0 && oldTarget == 4)) {
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
                 return -1;
             }
 

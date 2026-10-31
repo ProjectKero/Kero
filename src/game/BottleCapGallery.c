@@ -760,7 +760,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                         PlayUISound(SFX_MENU_SELECT);
                         return;
                     }
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                     return;
                 }
                 if (buttons & PAD_BUTTON_DOWN) {
@@ -768,7 +768,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                         gallery->selected += 10;
                         PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
                 if (buttons & PAD_BUTTON_UP) {
@@ -776,7 +776,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                         gallery->selected -= 10;
                         PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
                 if (buttons & PAD_BUTTON_LEFT) {
@@ -784,7 +784,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                         gallery->selected -= 1;
                         PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
                 if (buttons & PAD_BUTTON_RIGHT) {
@@ -793,7 +793,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                         PlayUISound(SFX_MENU_CURSOR);
                         return;
                     }
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                     return;
                 }
             }
@@ -836,7 +836,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                 gallery->slots[next].scale = 1.8f;
                 Mtx44Identity(gallery->slots[next].spin);
                 gallery->selected = next;
-                PlayUISound(SFX_UNK_184);
+                PlayUISound(SFX_MENU_CHANGE);
             }
         }
         if (pad->prevSubstickX != 0) {

@@ -1168,12 +1168,12 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
                     if (menuState->stereoMono == 0) {
                         menuState->stereoMono = 1;
                         SetSoundMode(0);
-                        playSound = SFX_UNK_184;
+                        playSound = SFX_MENU_CHANGE;
                     }
                 } else if (menuState->stereoMono == 1) {
                     menuState->stereoMono = 0;
                     SetSoundMode(1);
-                    playSound = SFX_UNK_184;
+                    playSound = SFX_MENU_CHANGE;
                 }
                 break;
             case 1:
@@ -1181,12 +1181,12 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
                     if (menuState->bgmVolume != 0) {
                         menuState->bgmVolume -= 1;
                         SetBgmVolume(menuState->bgmVolume);
-                        playSound = SFX_UNK_184;
+                        playSound = SFX_MENU_CHANGE;
                     }
                 } else if (menuState->bgmVolume < 3) {
                     menuState->bgmVolume += 1;
                     SetBgmVolume(menuState->bgmVolume);
-                    playSound = SFX_UNK_184;
+                    playSound = SFX_MENU_CHANGE;
                 }
                 break;
             case 2:
@@ -1194,33 +1194,33 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
                     if (menuState->seVolume != 0) {
                         menuState->seVolume -= 1;
                         SetSeVolume(menuState->seVolume);
-                        playSound = SFX_UNK_184;
+                        playSound = SFX_MENU_CHANGE;
                     }
                 } else if (menuState->seVolume < 3) {
                     menuState->seVolume += 1;
                     SetSeVolume(menuState->seVolume);
-                    playSound = SFX_UNK_184;
+                    playSound = SFX_MENU_CHANGE;
                 }
                 break;
             case 3:
                 if (rowDelta < 0) {
                     if (menuState->rumble != 1) {
-                        playSound = SFX_UNK_184;
+                        playSound = SFX_MENU_CHANGE;
                         menuState->rumble = 1;
                     }
                 } else if (menuState->rumble == 1) {
-                    playSound = SFX_UNK_184;
+                    playSound = SFX_MENU_CHANGE;
                     menuState->rumble = 0;
                 }
                 break;
             case 4:
                 if (rowDelta < 0) {
                     if (menuState->controllerLayout != 0) {
-                        playSound = SFX_UNK_184;
+                        playSound = SFX_MENU_CHANGE;
                         menuState->controllerLayout -= 1;
                     }
                 } else if (menuState->controllerLayout < 2) {
-                    playSound = SFX_UNK_184;
+                    playSound = SFX_MENU_CHANGE;
                     menuState->controllerLayout += 1;
                 }
                 break;

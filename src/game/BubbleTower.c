@@ -273,7 +273,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
                 StartActorEvent(extra->center, 2);
                 extra->state = 3;
                 ((AnimationNodeState *) extra->shadow->extraData)->u.keys.index = 0;
-                PlaySfxAtPositionB(SFX_UNK_113, &extra->hub->pos, 20.0f);
+                PlaySfxAtPositionB(SFX_BUBBLE_TOWER_TURN_END, &extra->hub->pos, 20.0f);
             }
             SubVecXZ(&dir, &player->pos, &extra->center->pos);
             NormalizeVec3(&dir);

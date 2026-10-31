@@ -860,7 +860,7 @@ static inline void HighlightPicwickItem(PicwickScreen *state, f32 rate) {
     state->itemScale[state->itemCursor].target = 1.2f;
     state->itemScale[state->itemCursor].rate = 0.3f;
     MovePicwickCursorToItem(state, rate);
-    PlayUISound(SFX_UNK_184);
+    PlayUISound(SFX_MENU_CHANGE);
 }
 
 /* Sends the cursor to the frog under frogCursor at `rate`. */
@@ -877,7 +877,7 @@ static inline void HighlightPicwickFrog(PicwickScreen *state, f32 rate) {
     state->frogScale[state->frogCursor].target = 1.2f;
     state->frogScale[state->frogCursor].rate = 0.3f;
     MovePicwickCursorToFrog(state, rate);
-    PlayUISound(SFX_UNK_184);
+    PlayUISound(SFX_MENU_CHANGE);
 }
 
 /**
@@ -1023,7 +1023,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->mode = 6;
                     break;
                 }
-                PlayUISound(SFX_UNK_184);
+                PlayUISound(SFX_MENU_CHANGE);
                 return;
             }
             if (inputBits & PAD_BUTTON_LEFT) {
@@ -1036,7 +1036,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->cursorY.rate = rate;
                     PlayUISound(SFX_MENU_CURSOR);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1050,7 +1050,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     PlayUISound(SFX_MENU_CURSOR);
                     return;
                 }
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
                 return;
             }
         }
@@ -1079,7 +1079,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 state->cursorX.rate = rate;
                 state->cursorY.target = (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                 state->cursorY.rate = rate;
-                PlayUISound(SFX_UNK_184);
+                PlayUISound(SFX_MENU_CHANGE);
                 return;
             }
             if (inputBits & PAD_BUTTON_DOWN) {
@@ -1088,7 +1088,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 MovePicwickCursorToItem(state, rate);
                 state->itemScale[state->itemCursor].target = 1.2f;
                 state->itemScale[state->itemCursor].rate = 0.3f;
-                PlayUISound(SFX_UNK_184);
+                PlayUISound(SFX_MENU_CHANGE);
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
@@ -1147,7 +1147,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     MovePicwickCursorToItem(state, rate);
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
-                    PlayUISound(SFX_UNK_184);
+                    PlayUISound(SFX_MENU_CHANGE);
                 } else if (state->stockCursor >= state->stockCount) {
                     f32 rate = 0.4f;
                     state->stockCursor--;
@@ -1167,9 +1167,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->cursorX.rate = rate;
                     state->cursorY.target = (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                     state->cursorY.rate = rate;
-                    PlayUISound(SFX_UNK_184);
+                    PlayUISound(SFX_MENU_CHANGE);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1180,10 +1180,10 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->cursorX.rate = rate;
                     state->cursorY.target = (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                     state->cursorY.rate = rate;
-                    PlayUISound(SFX_UNK_184);
+                    PlayUISound(SFX_MENU_CHANGE);
                     return;
                 }
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
                 return;
             }
         }
@@ -1232,14 +1232,14 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         state->cursorY.rate = rate;
                     }
                 }
-                PlayUISound(SFX_UNK_184);
+                PlayUISound(SFX_MENU_CHANGE);
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
                 /* Stock the item under the cursor: it slides from its grid
                  * place into the next stock slot. */
                 if (state->itemCursor > 0x10) {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                     return;
                 }
                 if (state->stockCount < 5 && saveSlot->itemCounts[state->itemCursor] != 0) {
@@ -1256,7 +1256,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     PlayUISound(SFX_MENU_SELECT);
                     return;
                 }
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
                 return;
             }
             /* UP and DOWN move a row of five; the last row holds 0x10 and
@@ -1269,7 +1269,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->itemCursor = (state->itemCursor < 0x11) ? state->itemCursor - 5 : 0xE;
                     HighlightPicwickItem(state, rate);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (inputBits & PAD_BUTTON_DOWN) {
@@ -1286,7 +1286,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     }
                     HighlightPicwickItem(state, rate);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (inputBits & PAD_BUTTON_LEFT) {
@@ -1297,7 +1297,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->itemCursor--;
                     HighlightPicwickItem(state, rate);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1309,7 +1309,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     HighlightPicwickItem(state, rate);
                     return;
                 }
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
                 return;
             }
         }
@@ -1370,12 +1370,12 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                             state->cursorX.rate = rate;
                             state->cursorY.target = (g_picwickLayout.party[state->partyCursor].y + 0x10);
                             state->cursorY.rate = rate;
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                         }
                         return;
                     }
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                     return;
                 }
             }
@@ -1389,7 +1389,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 state->cursorX.rate = rate;
                 state->cursorY.target = (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                 state->cursorY.rate = rate;
-                PlayUISound(SFX_UNK_184);
+                PlayUISound(SFX_MENU_CHANGE);
                 return;
             }
             if (inputBits & PAD_BUTTON_DOWN) {
@@ -1401,7 +1401,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 state->cursorY.rate = rate;
                 state->frogScale[state->frogCursor].target = 1.2f;
                 state->frogScale[state->frogCursor].rate = 0.3f;
-                PlayUISound(SFX_UNK_184);
+                PlayUISound(SFX_MENU_CHANGE);
                 return;
             }
             if (inputBits & PAD_BUTTON_LEFT) {
@@ -1412,9 +1412,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->cursorX.rate = rate;
                     state->cursorY.target = (g_picwickLayout.party[state->partyCursor].y + 0x10);
                     state->cursorY.rate = rate;
-                    PlayUISound(SFX_UNK_184);
+                    PlayUISound(SFX_MENU_CHANGE);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1425,10 +1425,10 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->cursorX.rate = rate;
                     state->cursorY.target = (g_picwickLayout.party[state->partyCursor].y + 0x10);
                     state->cursorY.rate = rate;
-                    PlayUISound(SFX_UNK_184);
+                    PlayUISound(SFX_MENU_CHANGE);
                     return;
                 }
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
                 return;
             }
         }
@@ -1467,7 +1467,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->cursorY.target = (g_picwickLayout.party[state->partyCursor].y + 0x10);
                     state->cursorY.rate = rate;
                 }
-                PlayUISound(SFX_UNK_184);
+                PlayUISound(SFX_MENU_CHANGE);
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
@@ -1486,7 +1486,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     PlayUISound(SFX_MENU_SELECT);
                     return;
                 }
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
                 return;
             }
             /* UP and DOWN move a row of five. */
@@ -1498,7 +1498,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogCursor -= 5;
                     HighlightPicwickFrog(state, rate);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (inputBits & PAD_BUTTON_DOWN) {
@@ -1509,7 +1509,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogCursor += 5;
                     HighlightPicwickFrog(state, rate);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (inputBits & PAD_BUTTON_LEFT) {
@@ -1520,7 +1520,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogCursor--;
                     HighlightPicwickFrog(state, rate);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1532,7 +1532,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     HighlightPicwickFrog(state, rate);
                     return;
                 }
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
                 return;
             }
         }
@@ -1557,7 +1557,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
              * to the tab bar) and LEFT/RIGHT change the row's setting. */
             if ((inputBits & PAD_BUTTON_UP) && state->optionRow == 0) {
                 state->mode = 1;
-                PlayUISound(SFX_UNK_184);
+                PlayUISound(SFX_MENU_CHANGE);
                 return;
             }
             if (inputBits & (PAD_BUTTON_UP | PAD_BUTTON_DOWN)) {
@@ -1565,7 +1565,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     if (state->optionRow != 0) {
                         f32 rate = 0.4f;
                         state->optionRow--;
-                        PlayUISound(SFX_UNK_184);
+                        PlayUISound(SFX_MENU_CHANGE);
                         state->optionCursorX.target = 92.0f;
                         state->optionCursorX.rate = rate;
                         state->optionCursorY.target = ((state->optionRow << 5) + 0xB9);
@@ -1573,14 +1573,14 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         state->flashState = 1;
                         state->flashTime = 0.0f;
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
                 if (inputBits & PAD_BUTTON_DOWN) {
                     if (state->optionRow < 4) {
                         f32 rate = 0.4f;
                         state->optionRow++;
-                        PlayUISound(SFX_UNK_184);
+                        PlayUISound(SFX_MENU_CHANGE);
                         state->optionCursorX.target = 92.0f;
                         state->optionCursorX.rate = rate;
                         state->optionCursorY.target = ((state->optionRow << 5) + 0xB9);
@@ -1589,7 +1589,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         state->flashTime = 0.0f;
                         return;
                     }
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                     return;
                 }
             } else {
@@ -1601,9 +1601,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         if (!(flags & OPTION_FLAG_MONO)) {
                             saveSlot->flags = (flags | OPTION_FLAG_MONO);
                             SetSoundMode(0);
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                         } else {
-                            PlayUISound(SFX_UNK_17C);
+                            PlayUISound(SFX_MENU_NOT_ALLOWED);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1611,10 +1611,10 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         if (flags & OPTION_FLAG_MONO) {
                             saveSlot->flags = (flags & ~OPTION_FLAG_MONO);
                             SetSoundMode(1);
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                             return;
                         }
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                         return;
                     }
                     break;
@@ -1630,9 +1630,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                                 saveSlot->flags = (saveSlot->flags & ~OPTION_FLAG_BGM_ON);
                             }
                             SetBgmVolume(saveSlot->bgmVolume);
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                         } else {
-                            PlayUISound(SFX_UNK_17C);
+                            PlayUISound(SFX_MENU_NOT_ALLOWED);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1646,10 +1646,10 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                                 saveSlot->flags = (saveSlot->flags & ~OPTION_FLAG_BGM_ON);
                             }
                             SetBgmVolume(saveSlot->bgmVolume);
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                             return;
                         }
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                         return;
                     }
                     break;
@@ -1660,9 +1660,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                             volume -= 1;
                             saveSlot->seVolume = volume;
                             SetSeVolume(saveSlot->seVolume);
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                         } else {
-                            PlayUISound(SFX_UNK_17C);
+                            PlayUISound(SFX_MENU_NOT_ALLOWED);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1671,10 +1671,10 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                             volume += 1;
                             saveSlot->seVolume = volume;
                             SetSeVolume(saveSlot->seVolume);
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                             return;
                         }
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                         return;
                     }
                     break;
@@ -1683,19 +1683,19 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         u16 flags = saveSlot->flags;
                         if (!(flags & OPTION_FLAG_RUMBLE)) {
                             saveSlot->flags = (flags | OPTION_FLAG_RUMBLE);
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                         } else {
-                            PlayUISound(SFX_UNK_17C);
+                            PlayUISound(SFX_MENU_NOT_ALLOWED);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
                         u16 flags = saveSlot->flags;
                         if (flags & OPTION_FLAG_RUMBLE) {
                             saveSlot->flags = (flags & ~OPTION_FLAG_RUMBLE);
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                             return;
                         }
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                         return;
                     }
                     break;
@@ -1705,9 +1705,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         if (controllerLayout != 0) {
                             controllerLayout -= 1;
                             saveSlot->controllerLayout = controllerLayout;
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                         } else {
-                            PlayUISound(SFX_UNK_17C);
+                            PlayUISound(SFX_MENU_NOT_ALLOWED);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1715,10 +1715,10 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         if (controllerLayout < 2) {
                             controllerLayout += 1;
                             saveSlot->controllerLayout = controllerLayout;
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                             return;
                         }
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                     break;
                 }

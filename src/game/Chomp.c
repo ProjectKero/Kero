@@ -203,7 +203,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                                                 0);
                     }
                     SetAnimationFramesRepeats(extra->child, 1);
-                    PlaySfxAtPositionB(SFX_UNK_F5, &actor->pos, 100.0f);
+                    PlaySfxAtPositionB(SFX_CHOMP, &actor->pos, 100.0f);
                     extra->timer = 0.0f;
                     extra->state = 1;
                     return;
@@ -226,7 +226,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 SetAnimationFramesRepeats(extra->child, 1);
                 StartStepTracker(&g_timedEventPhaseLog, 0);
                 extra->flags |= GRABBER_FLAG_TRACKER_RUNNING;
-                extra->sfx = SpawnSfxEmitterActor(SFX_UNK_F6, actor, 20.0f);
+                extra->sfx = SpawnSfxEmitterActor(SFX_CHOMP_LOOP, actor, 20.0f);
                 return;
             }
             break;

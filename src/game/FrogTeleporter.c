@@ -231,7 +231,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     state->launched = 0;
     switch (state->courseGroup) {
     case 1:
-        PlaySfxAtPositionB(SFX_UNK_FB, &launchPad->pos, 20.0f);
+        PlaySfxAtPositionB(SFX_LAVATRON_TELEPORTER_LAUNCH, &launchPad->pos, 20.0f);
         break;
     case 2:
         PlaySfxAtPositionB(SFX_FROSTICLE_TELEPORT_LAUNCH, &launchPad->pos, 20.0f);
@@ -338,7 +338,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                     StartFollowLimitTimer(marker, 1.0f, StopTeleportEntryParticles, AreTeleportEntryParticlesDone);
                     switch (state->courseGroup) {
                     case 1:
-                        PlaySfxAtPositionB(SFX_UNK_14E, &actor->pos, 20.0f);
+                        PlaySfxAtPositionB(SFX_LAND_ROUGH_GROUND, &actor->pos, 20.0f);
                         break;
                     }
                     playerExtra->pose = 8;

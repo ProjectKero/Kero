@@ -722,7 +722,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
         }
         case GASHAPON_PHASE_PRIZE:
             if (state->prize < 0x11U && GetItemPurchaseCount(save, state->prize) >= 0x63) {
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
                 state->phase = GASHAPON_PHASE_FULL;
             } else if (state->pads[0]->trg & 0x300) {
                 PlayUISound(SFX_MENU_DECIDE);

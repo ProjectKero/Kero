@@ -248,7 +248,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
             nextBody->armed = 1;
             StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 2);
             if (g_actorCode07Sfx == NULL) {
-                g_actorCode07Sfx = SpawnSfxEmitterActor(SFX_UNK_124, player, 20.0f);
+                g_actorCode07Sfx = SpawnSfxEmitterActor(SFX_TINY_TEE_HOLD_LOOP, player, 20.0f);
             }
         } else if (childExtra[0x24] != 3) {
             PullPlayerOntoTee(player, dt, actor, actor);
@@ -341,7 +341,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
                         body->state = 1;
                         playerExtra->pose = 7;
                         body->used = 1;
-                        PlaySfxAtPositionB(SFX_UNK_123, &actor->pos, 20.0f);
+                        PlaySfxAtPositionB(SFX_TINY_TEE_STEP_ON, &actor->pos, 20.0f);
                         g_actorCode07ActiveBody = body;
                         body->eventClock = 0.0f;
                         StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 1);

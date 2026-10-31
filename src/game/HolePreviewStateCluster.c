@@ -349,14 +349,14 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
                     state->mode -= 1;
                     PlayUISound(SFX_MENU_CURSOR);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             } else if (input & 4) { /* up: move cursor toward mode 1 */
                 if (state->mode < 1) {
                     state->mode += 1;
                     PlayUISound(SFX_MENU_CURSOR);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
         }

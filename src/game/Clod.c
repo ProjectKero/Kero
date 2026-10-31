@@ -196,7 +196,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
         if (anim->animTime >= 0x421 && !(extra->flags & 0x40)) {
             extra->flags |= CLOD_FLAG_EVENT_6_RAN;
             StartActorEvent(extra->trigger, 6);
-            PlaySfxAtPositionB(SFX_UNK_160, &extra->trigger->pos, 60.0f);
+            PlaySfxAtPositionB(SFX_HOLD_RELEASE, &extra->trigger->pos, 60.0f);
             SetMovementPose(carried, 8);
             SwitchAnimChannel(carried, 0x15);
             carried->pos.y -= 0.1f;
@@ -217,12 +217,12 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
         if (anim->animTime >= 0x514 && !(extra->flags & 0x80)) {
             StartActorEvent(extra->trigger, 9);
             extra->flags |= 0x80;
-            PlaySfxAtPositionB(SFX_UNK_FB, &extra->trigger->pos, 60.0f);
+            PlaySfxAtPositionB(SFX_LAVATRON_TELEPORTER_LAUNCH, &extra->trigger->pos, 60.0f);
         }
         if (anim->animTime >= 0xB61) {
             if (!(extra->flags & 0x200)) {
                 extra->flags |= 0x200;
-                PlaySfxAtPositionB(SFX_UNK_17C, &extra->trigger->pos, 60.0f);
+                PlaySfxAtPositionB(SFX_MENU_NOT_ALLOWED, &extra->trigger->pos, 60.0f);
             }
         }
         AdvanceAnimTimerAndEvaluate(extra->trigger, scene->frameDt);

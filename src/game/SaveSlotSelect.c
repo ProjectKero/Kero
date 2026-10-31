@@ -1008,7 +1008,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
                 PlayUISound(SFX_MENU_DECIDE);
                 return 0xC;
             }
-            PlayUISound(SFX_UNK_17C);
+            PlayUISound(SFX_MENU_NOT_ALLOWED);
             return -1;
         }
         if (state->newSaveFile != 0) {

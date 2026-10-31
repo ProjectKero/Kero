@@ -1229,7 +1229,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
  * resets the world and course cursors, plays SFX_COURSE_SELECT_OPEN and poses the
  * hub characters. Then it raises the blend, the planet slerping along
  * with the camera and the world's highlight fading in; once done it
- * plays SFX_UNK_4F and waits half a second before flagging the posed character (0x40)
+ * plays SFX_PLANET_TURNED_IN and waits half a second before flagging the posed character (0x40)
  * and returning phase 7 (8 with skipCourseList set).
  *
  * Phase 6 clears that flag, plays SFX_COURSE_SELECT_CLOSE, poses that character 11 and lowers
@@ -1277,7 +1277,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->worldSlots[state->currentWorldIndex].highlight = 1.0f;
                 state->pulsePhase = 0.0f;
                 state->staticCountdown = (MTRandomSmall() & 7) + 2;
-                PlaySfxAtVolume(SFX_UNK_4F, 0x32);
+                PlaySfxAtVolume(SFX_PLANET_TURNED_IN, 0x32);
                 state->phaseStep += 1;
             } else {
                 state->worldSlots[state->currentWorldIndex].highlight += dt;

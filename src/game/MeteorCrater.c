@@ -171,7 +171,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         extra->timer += scene->frameDt;
         if (extra->timer >= 4.0f) {
             StartMeteorCraterStep(actor, 4, extra, 2);
-            PlaySfxAtPositionB(SFX_UNK_15F, &extra->marker->pos, 50.0f);
+            PlaySfxAtPositionB(SFX_METEOR_CRATER_LAUNCH, &extra->marker->pos, 50.0f);
         } else {
             if (extra->timer > 3.0f) {
                 f32 ease = EvaluateEasingCurve(0, extra->timer - 3.0f, 1.0f);

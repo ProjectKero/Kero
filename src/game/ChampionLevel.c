@@ -157,14 +157,14 @@ u16 g_frogKindSfxIds[16] = {
     SFX_FROG_RELEASE,           /* Skitter */
     SFX_FROG_RELEASE,           /* Sebastian */
     SFX_FROG_RELEASE,           /* Slugger */
-    SFX_UNK_141,                /* Pouncer */
+    SFX_FROG_RELEASE_POUNCER_FLIPPY,                /* Pouncer */
     SFX_FROG_RELEASE,           /* Dipsy */
     SFX_FROG_RELEASE_LIL_LUNK,  /* Li'l Lunk */
     SFX_FROG_RELEASE,           /* Binky */
     SFX_FROG_RELEASE_WADSWORTH, /* Wadsworth */
     SFX_FROG_RELEASE,           /* Shakey */
     SFX_FROG_RELEASE,           /* Atom */
-    SFX_UNK_141,                /* Flippy */
+    SFX_FROG_RELEASE_POUNCER_FLIPPY,                /* Flippy */
     SFX_FROG_RELEASE,           /* Fly Guy */
     SFX_FROG_RELEASE,           /* Scrappy */
     SFX_FROG_RELEASE,           /* King Croaky */
@@ -1266,7 +1266,7 @@ static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
  * overhead view of the landing (view 1, SFX_OVERHEAD_VIEW), or from it back to
  * the aim view; A confirms the aim (state 2) from the aim view, or goes
  * back to it; X opens the throw result screen (returning 7), or plays
- * SFX_UNK_17C once the player has thrown more than five times.
+ * SFX_MENU_NOT_ALLOWED once the player has thrown more than five times.
  *
  * Tilting the stick (the main stick for control scheme 1, the C-stick
  * otherwise) in the aim view switches to the arc-chase view (view 2): there
@@ -1373,7 +1373,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             }
         } else if (mask & 0x400) {
             if (level->playerStates[level->activePlayer].thrownCount > 5) {
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
             } else {
                 StartThrowResultScreen(&level->throwResult);
                 return 7;
@@ -1638,7 +1638,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if (level->overlayMode != 3) {
             level->overlayMode = 3U;
             level->bannerHoldTime = 0.0f;
-            PlayUISound(SFX_UNK_13C);
+            PlayUISound(SFX_FROG_LANDED);
             StartCourseEvent(9, 0);
         }
         if ((((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
@@ -1692,7 +1692,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         SetTargetIdAndFlag(childB, 1);
                         if (level->flags & LEVEL_FLAG_SHORT_SHOT) {
                             SetMovementPose(frog, 3);
-                            PlaySfxAtPositionB(SFX_UNK_144, &childB->pos, 100.0f);
+                            PlaySfxAtPositionB(SFX_FROG_RELEASE_LOCKED_AIM, &childB->pos, 100.0f);
                             if (rec->padSlotIndex >= 0) {
                                 InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                             }
@@ -1723,7 +1723,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             if (level->overlayMode != 3) {
                                 level->overlayMode = 3U;
                                 AddPlayerSlotCounterDelta(1, 1);
-                                PlayUISound(SFX_UNK_13C);
+                                PlayUISound(SFX_FROG_LANDED);
                             }
                         } else {
                             if (!(flags3 & 0x200)) {
@@ -2095,7 +2095,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         if (buttons & 8) {
             if (!(levelData->aimKeysHeld & 1)) {
                 levelData->aimKeysHeld |= 1;
-                PlayUISound(SFX_UNK_12B);
+                PlayUISound(SFX_AIM_UP_DOWN);
             }
         } else {
             levelData->aimKeysHeld &= ~1;
@@ -2103,7 +2103,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         if (buttons & 4) {
             if (!(levelData->aimKeysHeld & 2)) {
                 levelData->aimKeysHeld |= 2;
-                PlayUISound(SFX_UNK_12B);
+                PlayUISound(SFX_AIM_UP_DOWN);
             }
         } else {
             levelData->aimKeysHeld &= ~2;
@@ -2149,7 +2149,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         if (buttons & 1) {
             if (!(levelData->aimKeysHeld & 4)) {
                 levelData->aimKeysHeld |= 4;
-                PlayUISound(SFX_UNK_12C);
+                PlayUISound(SFX_AIM_LEFT_RIGHT);
             }
         } else {
             levelData->aimKeysHeld &= ~4;
@@ -2157,7 +2157,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         if (buttons & 2) {
             if (!(levelData->aimKeysHeld & 8)) {
                 levelData->aimKeysHeld |= 8;
-                PlayUISound(SFX_UNK_12C);
+                PlayUISound(SFX_AIM_LEFT_RIGHT);
             }
         } else {
             levelData->aimKeysHeld &= ~8;
@@ -2814,7 +2814,7 @@ s32 UpdateChampionCompletionPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
     } else if (levelData->phaseStep == 1) {
         levelData->phaseTime += dt;
         if (levelData->phaseTime >= 0.5f) {
-            PlayUISound(SFX_UNK_174);
+            PlayUISound(SFX_COURSE_COMPLETE);
             levelData->phaseStep += 1;
         }
     }

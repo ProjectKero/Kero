@@ -729,39 +729,39 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                     state->popupEase = 0.0f;
                     SwitchAnimChannel(state->catalog.hand, 3);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             } else {
                 if (inputBits & PAD_BUTTON_UP) {
                     if (state->countersSelected != 0 && state->fullFlags == 0) {
                         state->countersSelected = 0;
-                        PlayUISound(SFX_UNK_184);
+                        PlayUISound(SFX_MENU_CHANGE);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
                 if (inputBits & PAD_BUTTON_DOWN) {
                     if (state->countersSelected == 0 && state->fullFlags == 0) {
                         state->countersSelected = 1;
-                        PlayUISound(SFX_UNK_184);
+                        PlayUISound(SFX_MENU_CHANGE);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
                 if (inputBits & PAD_BUTTON_LEFT) {
                     if (state->tab != 0) {
                         state->tab -= 1;
-                        PlayUISound(SFX_UNK_184);
+                        PlayUISound(SFX_MENU_CHANGE);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
                 if (inputBits & PAD_BUTTON_RIGHT) {
                     if (state->tab < 2) {
                         state->tab += 1;
-                        PlayUISound(SFX_UNK_184);
+                        PlayUISound(SFX_MENU_CHANGE);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
             }
@@ -789,7 +789,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
             if (state->stepTimer > 0.0f) {
                 state->stepTimer -= (1.0f / 30.0f);
                 if (state->stepTimer <= 0.0f) {
-                    PlayUISound(SFX_UNK_3F);
+                    PlayUISound(SFX_SHOP_PURCHASE);
                 }
             } else {
                 if (state->popupEase < 0.03f) {
@@ -836,7 +836,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                 anchor->pos.y -= state->popupEase;
                 state->mode = SHOP_GRID_MODE_UNKNOWN_4;
                 state->popupEase = 0.0f;
-                PlayUISound(SFX_UNK_46);
+                PlayUISound(SFX_SHOP_ITEM_PLACED);
             }
             state->fallSpeed += 1.2f;
             state->popupY += state->fallSpeed;

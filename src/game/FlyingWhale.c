@@ -211,7 +211,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, void *unused, FlyingWhaleExtraData *c
                 ctx->state = 1;
                 visual = ctx->owner;
                 StartActorEvent(visual, 1);
-                PlaySfxAtPositionB(SFX_UNK_EC, &ctx->owner->pos, 50.0f);
+                PlaySfxAtPositionB(SFX_FLYING_WHALE_STOP_WAIT, &ctx->owner->pos, 50.0f);
                 return 1;
             }
         }
@@ -416,7 +416,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
             if (extra->sfx != -1U) {
                 KeyOffSfxVoice(extra->sfx);
             }
-            PlaySfxAtPositionB(SFX_UNK_154, &player->pos, 50.0f);
+            PlaySfxAtPositionB(SFX_FROG_LET_GO_BIRD_WHALE, &player->pos, 50.0f);
             extra->player = NULL;
             extra->state = 4;
             extra->flags &= ~1;

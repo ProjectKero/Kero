@@ -837,7 +837,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->scoringChoices[1].alpha.rate = 0.3f;
                         PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
                 if (padTrig & 4) {
@@ -853,7 +853,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->scoringChoices[0].alpha.rate = 0.3f;
                         PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
             }
@@ -919,7 +919,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         }
                         PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
                 if (padTrig & 4) {
@@ -936,7 +936,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->optionAlpha[wizard->optionCursor].rate = 0.2f;
                         PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
             }
@@ -975,7 +975,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 PlayUISound(SFX_MENU_CANCEL);
             } else if (padTrig & 0x100) {
                 if (wizard->noHumanPlayer != 0) {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 } else {
                     wizard->phase = 4U;
                     wizard->pickingFrog = 0U;
@@ -1028,7 +1028,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->slotScale[wizard->slotCursor].rate = 0.4f;
                         PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
                 if (padTrig & 2) {
@@ -1041,7 +1041,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->slotScale[wizard->slotCursor].rate = 0.4f;
                         PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
             }
@@ -1311,34 +1311,34 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         PlayUISound(SFX_MENU_SELECT);
                         wizard->unused32 = 1;
                     } else if (padTrig & 8) {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     } else if (padTrig & 4) {
                         wizard->subState = 2U;
                         if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
                             gridIcons[wizard->gridCursor].scale.target = 1.5f;
                             gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                         }
-                        PlayUISound(SFX_UNK_184);
+                        PlayUISound(SFX_MENU_CHANGE);
                         UpdateVsWizardCursorWidgetPos(wizard);
                     } else {
                         if (padTrig & 1) {
                             listCursor = wizard->listCursor;
                             if (listCursor != 0) {
                                 wizard->listCursor = (listCursor - 1);
-                                PlayUISound(SFX_UNK_184);
+                                PlayUISound(SFX_MENU_CHANGE);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
-                                PlayUISound(SFX_UNK_17C);
+                                PlayUISound(SFX_MENU_NOT_ALLOWED);
                             }
                         }
                         if (padTrig & 2) {
                             listCursor = wizard->listCursor;
                             if ((s32) listCursor < (s32) (wizard->pickCount - 1)) {
                                 wizard->listCursor = (listCursor + 1);
-                                PlayUISound(SFX_UNK_184);
+                                PlayUISound(SFX_MENU_CHANGE);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
-                                PlayUISound(SFX_UNK_17C);
+                                PlayUISound(SFX_MENU_NOT_ALLOWED);
                             }
                         }
                     }
@@ -1390,10 +1390,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                     gridIcons[wizard->gridCursor].scale.target = 1.5f;
                                     gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
-                                PlayUISound(SFX_UNK_184);
+                                PlayUISound(SFX_MENU_CHANGE);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
-                                PlayUISound(SFX_UNK_17C);
+                                PlayUISound(SFX_MENU_NOT_ALLOWED);
                             }
                         }
                         if (padTrig & 2) {
@@ -1408,10 +1408,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                     gridIcons[wizard->gridCursor].scale.target = 1.5f;
                                     gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
-                                PlayUISound(SFX_UNK_184);
+                                PlayUISound(SFX_MENU_CHANGE);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
-                                PlayUISound(SFX_UNK_17C);
+                                PlayUISound(SFX_MENU_NOT_ALLOWED);
                             }
                         }
                         if (padTrig & 4) {
@@ -1426,10 +1426,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                     gridIcons[wizard->gridCursor].scale.target = 1.5f;
                                     gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
-                                PlayUISound(SFX_UNK_184);
+                                PlayUISound(SFX_MENU_CHANGE);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             } else {
-                                PlayUISound(SFX_UNK_17C);
+                                PlayUISound(SFX_MENU_NOT_ALLOWED);
                             }
                         }
                         if (padTrig & 8) {
@@ -1442,10 +1442,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                     }
                                     wizard->subState = 1U;
                                     wizard->listCursor = (wizard->pickCount - 1);
-                                    PlayUISound(SFX_UNK_184);
+                                    PlayUISound(SFX_MENU_CHANGE);
                                     UpdateVsWizardCursorWidgetPos(wizard);
                                 } else {
-                                    PlayUISound(SFX_UNK_17C);
+                                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                                 }
                             } else {
                                 if (0.0f != gridIcons[gridCursor].scale.target) {
@@ -1457,7 +1457,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                     gridIcons[wizard->gridCursor].scale.target = 1.5f;
                                     gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
-                                PlayUISound(SFX_UNK_184);
+                                PlayUISound(SFX_MENU_CHANGE);
                                 UpdateVsWizardCursorWidgetPos(wizard);
                             }
                         }

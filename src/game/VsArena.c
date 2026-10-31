@@ -1393,14 +1393,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         state->ruleset = 0;
                         PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 } else if (anyInput & 4) {
                     if (state->ruleset == 0) {
                         state->ruleset = 1;
                         PlayUISound(SFX_MENU_CURSOR);
                     } else {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
             }
@@ -1469,7 +1469,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             state->widgets[state->joinedPlayerCount + 4].rate = onRate;
                             PlayUISound(SFX_MENU_CURSOR);
                         } else {
-                            PlayUISound(SFX_UNK_17C);
+                            PlayUISound(SFX_MENU_NOT_ALLOWED);
                         }
                     }
                     if (anyInput & 4) {
@@ -1489,7 +1489,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             state->widgets[state->joinedPlayerCount + 4].rate = onRate;
                             PlayUISound(SFX_MENU_CURSOR);
                         } else {
-                            PlayUISound(SFX_UNK_17C);
+                            PlayUISound(SFX_MENU_NOT_ALLOWED);
                         }
                     }
                 }
@@ -1529,7 +1529,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     PlayUISound(SFX_MENU_CANCEL);
                 } else if (anyInput & 0x100) {
                     if (state->allPlayersCom != 0) {
-                        PlayUISound(SFX_UNK_17C);
+                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                     } else {
                         state->characterCursor[0] = 0;
                         state->frogCursor[0] = 0;
@@ -1552,7 +1552,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             state->widgets[8 + state->activePlayerCursor].rate = 0.3f;
                             PlayUISound(SFX_MENU_CURSOR);
                         } else {
-                            PlayUISound(SFX_UNK_17C);
+                            PlayUISound(SFX_MENU_NOT_ALLOWED);
                         }
                     }
                     if (anyInput & 2) {
@@ -1567,7 +1567,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             state->widgets[8 + state->activePlayerCursor].rate = 0.3f;
                             PlayUISound(SFX_MENU_CURSOR);
                         } else {
-                            PlayUISound(SFX_UNK_17C);
+                            PlayUISound(SFX_MENU_NOT_ALLOWED);
                         }
                     }
                     if (anyInput & 8) {
@@ -1726,7 +1726,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     case 0:
                         if (anyInput & 0x100) {
                             if (state->pickedCount[playerIndex] >= 5) {
-                                PlayUISound(SFX_UNK_17C);
+                                PlayUISound(SFX_MENU_NOT_ALLOWED);
                             } else if (state->stockedItemCounts[state->stockedCursor[playerIndex]] != 0) {
                                 widgetIdx = playerIndex * 5 + state->pickedCount[playerIndex];
                                 state->stockedItemCounts[state->stockedCursor[playerIndex]] -= 1;
@@ -1743,7 +1743,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 state->pickedCount[playerIndex] += 1;
                                 PlayUISound(SFX_MENU_SELECT);
                             } else {
-                                PlayUISound(SFX_UNK_17C);
+                                PlayUISound(SFX_MENU_NOT_ALLOWED);
                             }
                         } else {
                             u32 leftHeld = anyInput & 8;
@@ -1753,7 +1753,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 state->widgets[13 + playerIndex].rate = 0.4f;
                                 state->widgets[17 + playerIndex].target = 150.0f;
                                 state->widgets[17 + playerIndex].rate = 0.4f;
-                                PlayUISound(SFX_UNK_184);
+                                PlayUISound(SFX_MENU_CHANGE);
                             } else if (leftHeld && state->stockedCursor[playerIndex] < 5) {
                                 if (state->pickedCount[playerIndex] != 0) {
                                     state->pickedCursor[playerIndex] = state->pickedCount[playerIndex] - 1;
@@ -1762,9 +1762,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                     state->widgets[13 + playerIndex].rate = 0.4f;
                                     state->widgets[17 + playerIndex].target = (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y + 0x12);
                                     state->widgets[17 + playerIndex].rate = 0.4f;
-                                    PlayUISound(SFX_UNK_184);
+                                    PlayUISound(SFX_MENU_CHANGE);
                                 } else {
-                                    PlayUISound(SFX_UNK_17C);
+                                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                                 }
                             } else {
                                 if (leftHeld) {
@@ -1774,9 +1774,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         state->widgets[13 + playerIndex].rate = 0.4f;
                                         state->widgets[17 + playerIndex].target = (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
-                                        PlayUISound(SFX_UNK_184);
+                                        PlayUISound(SFX_MENU_CHANGE);
                                     } else {
-                                        PlayUISound(SFX_UNK_17C);
+                                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                                     }
                                 }
                                 if (anyInput & 4) {
@@ -1786,9 +1786,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         state->widgets[13 + playerIndex].rate = 0.4f;
                                         state->widgets[17 + playerIndex].target = (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
-                                        PlayUISound(SFX_UNK_184);
+                                        PlayUISound(SFX_MENU_CHANGE);
                                     } else {
-                                        PlayUISound(SFX_UNK_17C);
+                                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                                     }
                                 }
                                 if (anyInput & 1) {
@@ -1798,9 +1798,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         state->widgets[13 + playerIndex].rate = 0.4f;
                                         state->widgets[17 + playerIndex].target = (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
-                                        PlayUISound(SFX_UNK_184);
+                                        PlayUISound(SFX_MENU_CHANGE);
                                     } else {
-                                        PlayUISound(SFX_UNK_17C);
+                                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                                     }
                                 }
                                 if (anyInput & 2) {
@@ -1810,9 +1810,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         state->widgets[13 + playerIndex].rate = 0.4f;
                                         state->widgets[17 + playerIndex].target = (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
-                                        PlayUISound(SFX_UNK_184);
+                                        PlayUISound(SFX_MENU_CHANGE);
                                     } else {
-                                        PlayUISound(SFX_UNK_17C);
+                                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                                     }
                                 }
                             }
@@ -1893,7 +1893,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             state->widgets[13 + playerIndex].rate = 0.4f;
                             state->widgets[17 + playerIndex].target = (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                             state->widgets[17 + playerIndex].rate = 0.4f;
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                         } else {
                             u32 upHeld = anyInput & 1;
                             if (upHeld && state->pickedCursor[playerIndex] == 0) {
@@ -1902,7 +1902,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 state->widgets[13 + playerIndex].rate = 0.4f;
                                 state->widgets[17 + playerIndex].target = 150.0f;
                                 state->widgets[17 + playerIndex].rate = 0.4f;
-                                PlayUISound(SFX_UNK_184);
+                                PlayUISound(SFX_MENU_CHANGE);
                             } else {
                                 if (upHeld) {
                                     if (state->pickedCursor[playerIndex] > 0) {
@@ -1911,9 +1911,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         state->widgets[13 + playerIndex].rate = 0.4f;
                                         state->widgets[17 + playerIndex].target = (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
-                                        PlayUISound(SFX_UNK_184);
+                                        PlayUISound(SFX_MENU_CHANGE);
                                     } else {
-                                        PlayUISound(SFX_UNK_17C);
+                                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                                     }
                                 }
                                 if (anyInput & 2) {
@@ -1923,9 +1923,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         state->widgets[13 + playerIndex].rate = 0.4f;
                                         state->widgets[17 + playerIndex].target = (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
-                                        PlayUISound(SFX_UNK_184);
+                                        PlayUISound(SFX_MENU_CHANGE);
                                     } else {
-                                        PlayUISound(SFX_UNK_17C);
+                                        PlayUISound(SFX_MENU_NOT_ALLOWED);
                                     }
                                 }
                             }
@@ -1948,9 +1948,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 state->widgets[13 + playerIndex].rate = 0.4f;
                                 state->widgets[17 + playerIndex].target = (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y + 0x12);
                                 state->widgets[17 + playerIndex].rate = 0.4f;
-                                PlayUISound(SFX_UNK_184);
+                                PlayUISound(SFX_MENU_CHANGE);
                             } else {
-                                PlayUISound(SFX_UNK_17C);
+                                PlayUISound(SFX_MENU_NOT_ALLOWED);
                             }
                         } else if (anyInput & 4) {
                             state->readySubState[playerIndex] = 0;
@@ -1958,7 +1958,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             state->widgets[13 + playerIndex].rate = 0.4f;
                             state->widgets[17 + playerIndex].target = (g_vsSlotPos[state->stockedCursor[playerIndex]].y + 0x12);
                             state->widgets[17 + playerIndex].rate = 0.4f;
-                            PlayUISound(SFX_UNK_184);
+                            PlayUISound(SFX_MENU_CHANGE);
                         }
                         FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
@@ -1976,9 +1976,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                     state->doneMenuCursor[playerIndex] -= 1;
                                     state->widgets[17 + playerIndex].target = (state->doneMenuCursor[playerIndex] * 0x50 + 0xD7);
                                     state->widgets[17 + playerIndex].rate = 0.4f;
-                                    PlayUISound(SFX_UNK_184);
+                                    PlayUISound(SFX_MENU_CHANGE);
                                 } else {
-                                    PlayUISound(SFX_UNK_17C);
+                                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                                 }
                             }
                             if (anyInput & 4) {
@@ -1986,9 +1986,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                     state->doneMenuCursor[playerIndex] += 1;
                                     state->widgets[17 + playerIndex].target = (state->doneMenuCursor[playerIndex] * 0x50 + 0xD7);
                                     state->widgets[17 + playerIndex].rate = 0.4f;
-                                    PlayUISound(SFX_UNK_184);
+                                    PlayUISound(SFX_MENU_CHANGE);
                                 } else {
-                                    PlayUISound(SFX_UNK_17C);
+                                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                                 }
                             }
                         }

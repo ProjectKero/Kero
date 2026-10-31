@@ -99,7 +99,7 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
         }
 
         StartActorEvent(rec->model, 5);
-        PlayUISound(SFX_UNK_160);
+        PlayUISound(SFX_HOLD_RELEASE);
         rec->swingEvents |= 0x4;
         PlayUISound(SFX_FROZO_SWING);
     }

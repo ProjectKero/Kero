@@ -579,7 +579,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             }
             body->pullHeight = player->pos.y - actor->pos.y;
             ShowSlimyBody(actor, body);
-            PlaySfxAtPositionB(SFX_UNK_DA, &actor->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_SLIMY_PULL, &actor->pos, 20.0f);
             StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 7);
         }
     }
@@ -631,7 +631,7 @@ static inline void TickSlimyHeld(Scene *scene, Actor *actor, SlimyBody *body) {
             body->pull = 0.0f;
             body->state = 3U;
             ShowSlimyBody(actor, body);
-            PlaySfxAtPositionB(SFX_UNK_CF, &actor->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_SLIMY_APPEAR, &actor->pos, 20.0f);
             StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 3);
         } else {
             body->pull -= 0.2f * body->pull;
@@ -759,7 +759,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->holdingPlayer = 0U;
                 body->stateTimer = 1.0f;
                 body->state = 5U;
-                PlaySfxAtPositionB(SFX_UNK_CF, &actor->pos, 20.0f);
+                PlaySfxAtPositionB(SFX_SLIMY_APPEAR, &actor->pos, 20.0f);
                 StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 5);
             }
             break;
@@ -836,7 +836,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 ResetWalkerForLaunch(player, 0, 2.0f, -0.7f);
                 body->state = 9U;
                 body->holdingPlayer = 0U;
-                PlaySfxAtPositionB(SFX_UNK_CF, &actor->pos, 20.0f);
+                PlaySfxAtPositionB(SFX_SLIMY_APPEAR, &actor->pos, 20.0f);
                 StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0xB);
             }
             pull6 = body->pull;

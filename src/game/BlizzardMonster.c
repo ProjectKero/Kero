@@ -519,7 +519,7 @@ Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 eventI
     body->face.copy->extentMax = shapeActor->extentMax;
     body->state = 0;
     body->eventIndex = eventIndex;
-    body->sfx = SpawnSfxEmitterActor(SFX_UNK_E6, owner, 20.0f);
+    body->sfx = SpawnSfxEmitterActor(SFX_BLIZZARD_WAIT_LOOP, owner, 20.0f);
     owner->flags |= ACTOR_FLAG_DYNAMIC;
     return owner;
 }
@@ -628,7 +628,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                 if (body->sfx != NULL) {
                     ReleaseActor(g_scene->actorPool, body->sfx);
                 }
-                body->sfx = SpawnSfxEmitterActor(SFX_UNK_E7, actor, 50.0f);
+                body->sfx = SpawnSfxEmitterActor(SFX_BLIZZARD_CHASE_LOOP, actor, 50.0f);
                 ox = player->pos.x - actor->pos.x;
                 oz = player->pos.z - actor->pos.z;
                 inv = FastInvSqrt(ox * ox + oz * oz);
@@ -896,7 +896,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
             if (body->sfx != NULL) {
                 ReleaseActor(g_scene->actorPool, body->sfx);
             }
-            body->sfx = SpawnSfxEmitterActor(SFX_UNK_E6, actor, 20.0f);
+            body->sfx = SpawnSfxEmitterActor(SFX_BLIZZARD_WAIT_LOOP, actor, 20.0f);
             if (body->blowTimer > 0.0f) {
                 body->blowTimer -= scene->frameDt;
             } else if (player == NULL) {

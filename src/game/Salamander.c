@@ -245,7 +245,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     owner = state->owner;
     StartActorEvent(owner, 0xB);
     state->flags |= 4;
-    PlaySfxAtPositionB(SFX_UNK_128, &state->owner->pos, 40.0f);
+    PlaySfxAtPositionB(SFX_SALAMANDER_RELEASE, &state->owner->pos, 40.0f);
   }
   if ((ownerExtra->animTime >= 0x2FC) && (state->flags & 2))
   {
@@ -438,7 +438,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                     StartSalamanderCarry(state);
                 }
                 StartActorEvent(GetSalamanderBody(state), 1);
-                PlaySfxAtPositionB(SFX_UNK_128, &GetSalamanderBody(state)->pos, 40.0f);
+                PlaySfxAtPositionB(SFX_SALAMANDER_RELEASE, &GetSalamanderBody(state)->pos, 40.0f);
             }
         }
         break;

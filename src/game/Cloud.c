@@ -186,7 +186,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                     SwitchAnimChannel(player, 0x10);
                     extra->held = 1;
                     if (extra->order == 2) {
-                        PlaySfxAtPositionB(SFX_UNK_162, &actor->pos, 20.0f);
+                        PlaySfxAtPositionB(SFX_CLOUD_CATCH_2, &actor->pos, 20.0f);
                     } else {
                         PlaySfxAtPositionB(SFX_CLOUD_CATCH, &actor->pos, 20.0f);
                     }

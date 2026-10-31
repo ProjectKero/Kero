@@ -173,7 +173,7 @@ void TickBomb(Scene *scene, Actor *actor) {
                 extra->state = 3;
                 extra->timer = 0.0f;
                 StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 6);
-                PlaySfxAtPositionB(SFX_UNK_15E, &actor->pos, 50.0f);
+                PlaySfxAtPositionB(SFX_HIT_BOMB_LAUNCH_PAD_UFO, &actor->pos, 50.0f);
             } else {
                 f32 swell = EvaluateEasingCurve(0, extra->timer, 4.0f);
                 f32 grow;

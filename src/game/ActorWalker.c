@@ -332,7 +332,7 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         if (!(extra->flags & RENDER_SLOT_MARKER4_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[4]) {
             if (actor->subtype != 14) {
                 ShowGlowRingsAt(&actor->pos, 1.5f);
-                PlaySfxAtPositionB(SFX_UNK_16A, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_GLOW_RINGS_MARKER, &actor->pos, 100.0f);
             }
             extra->flags |= RENDER_SLOT_MARKER4_DONE;
         }

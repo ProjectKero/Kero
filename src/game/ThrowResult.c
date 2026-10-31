@@ -1458,20 +1458,20 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         } else {
             if (mask & PAD_BUTTON_UP) {
                 if (board->confirmChoice != 0) {
-                    PlayUISound(SFX_UNK_184);
+                    PlayUISound(SFX_MENU_CHANGE);
                     board->confirmChoice = 0;
                     board->slots[8][1].target = 271.0f + (board->confirmChoice * 0x35);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (mask & PAD_BUTTON_DOWN) {
                 if (board->confirmChoice == 0) {
-                    PlayUISound(SFX_UNK_184);
+                    PlayUISound(SFX_MENU_CHANGE);
                     board->confirmChoice = 1;
                     board->slots[8][1].target = 271.0f + (board->confirmChoice * 0x35);
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
         }
@@ -1557,7 +1557,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             case 0: {
                 s32 i;
 
-                PlayUISound(SFX_UNK_131);
+                PlayUISound(SFX_FROG_EAT_LOW_COLOR);
                 UseStockedItem(player->stockedItems[board->itemCursor]);
                 if (player->thrownCount > board->itemCursor) {
                     player->thrownCount -= 1;
@@ -1605,16 +1605,16 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
                 switch (player->stockedItems[board->itemCursor]) {
                 case 7: case 9: case 12: case 13: case 16:
-                    PlayUISound(SFX_UNK_155);
+                    PlayUISound(SFX_ITEM_USE_GUARD_GROUP);
                     break;
                 case 5: case 10: case 11: case 14: case 17:
-                    PlayUISound(SFX_UNK_156);
+                    PlayUISound(SFX_ITEM_USE_WING_GROUP);
                     break;
                 case 4: case 6: case 8:
-                    PlayUISound(SFX_UNK_157);
+                    PlayUISound(SFX_ITEM_USE_PUMP_GROUP);
                     break;
                 case 15:
-                    PlayUISound(SFX_UNK_158);
+                    PlayUISound(SFX_ITEM_USE_POWER_STAR);
                     break;
                 }
                 break;
@@ -1636,27 +1636,27 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
                 switch (player->stockedItems[board->itemCursor]) {
                 case 7: case 9: case 12: case 13: case 16:
-                    PlayUISound(SFX_UNK_155);
+                    PlayUISound(SFX_ITEM_USE_GUARD_GROUP);
                     break;
                 case 5: case 10: case 11: case 14: case 17:
-                    PlayUISound(SFX_UNK_156);
+                    PlayUISound(SFX_ITEM_USE_WING_GROUP);
                     break;
                 case 4: case 6: case 8:
-                    PlayUISound(SFX_UNK_157);
+                    PlayUISound(SFX_ITEM_USE_PUMP_GROUP);
                     break;
                 case 15:
-                    PlayUISound(SFX_UNK_158);
+                    PlayUISound(SFX_ITEM_USE_POWER_STAR);
                     break;
                 }
                 break;
             default:
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
                 break;
             }
         } else {
             if (mask & PAD_BUTTON_LEFT) {
                 if (board->itemCursor != 0) {
-                    PlayUISound(SFX_UNK_184);
+                    PlayUISound(SFX_MENU_CHANGE);
                     board->slots[board->itemCursor][2].target = 1.0f;
                     board->slots[board->itemCursor][2].rate = 0.3f;
                     board->itemCursor -= 1;
@@ -1671,13 +1671,13 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                         board->fades[2].rate = 0.3f;
                     }
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (mask & PAD_BUTTON_RIGHT) {
                 u8 curIdx = board->itemCursor;
                 if ((curIdx < 4U) && (player->stockedItems[curIdx + 1] != 0)) {
-                    PlayUISound(SFX_UNK_184);
+                    PlayUISound(SFX_MENU_CHANGE);
                     board->slots[board->itemCursor][2].target = 1.0f;
                     board->slots[board->itemCursor][2].rate = 0.3f;
                     board->itemCursor += 1;
@@ -1692,7 +1692,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                         board->fades[2].rate = 0.3f;
                     }
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
         }
@@ -1734,12 +1734,12 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     board->fades[2].rate = 0.3f;
                 }
             } else {
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
             }
         } else {
             if (mask & PAD_BUTTON_LEFT) {
                 if (board->frogCursor != 0) {
-                    PlayUISound(SFX_UNK_184);
+                    PlayUISound(SFX_MENU_CHANGE);
                     board->slots[board->frogCursor + 5][2].target = 1.0f;
                     board->slots[board->frogCursor + 5][2].rate = 0.3f;
                     board->frogCursor -= 1;
@@ -1753,13 +1753,13 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                         board->fades[2].rate = 0.3f;
                     }
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
             if (mask & PAD_BUTTON_RIGHT) {
                 u8 curIdx = board->frogCursor;
                 if ((curIdx < 2U) && (player->frogIds[curIdx + 1] != 0)) {
-                    PlayUISound(SFX_UNK_184);
+                    PlayUISound(SFX_MENU_CHANGE);
                     board->slots[board->frogCursor + 5][2].target = 1.0f;
                     board->slots[board->frogCursor + 5][2].rate = 0.3f;
                     board->frogCursor += 1;
@@ -1773,7 +1773,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                         board->fades[2].rate = 0.3f;
                     }
                 } else {
-                    PlayUISound(SFX_UNK_17C);
+                    PlayUISound(SFX_MENU_NOT_ALLOWED);
                 }
             }
         }

@@ -195,7 +195,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
             extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
             extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
             extra->state = 3;
-            PlaySfxAtPositionB(SFX_UNK_FD, &actor->pos, 15.0f);
+            PlaySfxAtPositionB(SFX_BUBBLE_GHOST, &actor->pos, 15.0f);
         }
         break;
     case 3:
@@ -300,7 +300,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
                 ReleaseActor(g_scene->actorPool, extra->sfx);
                 extra->sfx = NULL;
             }
-            PlaySfxAtPositionB(SFX_UNK_FF, &actor->pos, 15.0f);
+            PlaySfxAtPositionB(SFX_BUBBLE_GHOST_SPIN_END, &actor->pos, 15.0f);
             return 1;
         }
     }
@@ -337,7 +337,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
  *
  * Given `actor`'s extra data (`tr`): calls
  * ConfigureActorSubStateEffect(tr->effectA, actor, 2, 1.0f), then
- * StartFadeAnimation on the same effect, then plays SFX_UNK_FF at `actor`.
+ * StartFadeAnimation on the same effect, then plays SFX_BUBBLE_GHOST_SPIN_END at `actor`.
  * Increments `pointColumn` and sets `state` to 8 while it is still < 4,
  * else 9. Called by OpTriggerBubbleGhostEffect.
  */
@@ -346,7 +346,7 @@ void TriggerBubbleGhostEffect(Actor *actor) {
 
     ConfigureActorSubStateEffect(tr->effectA, actor, 2, 1.0f);
     StartFadeAnimation(tr->effectA, 2, NULL);
-    PlaySfxAtPositionB(SFX_UNK_FF, &actor->pos, 15.0f);
+    PlaySfxAtPositionB(SFX_BUBBLE_GHOST_SPIN_END, &actor->pos, 15.0f);
 
     tr->pointColumn += 1;
 

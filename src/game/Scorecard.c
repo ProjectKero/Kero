@@ -561,7 +561,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                     row->y.current = row->y.target = (ctx->rowsShown * 0x58 + 0xD4);
                     break;
                 }
-                PlayUISound(SFX_UNK_183);
+                PlayUISound(SFX_WIDGET_CLOSE);
                 ctx->rowsShown++;
                 if (ctx->rowsShown >= ctx->playerCount) {
                     ctx->state = 6;

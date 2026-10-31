@@ -516,7 +516,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
  * With flags bit 0x20 set, releases the record like
  * FreeRecordHeapBuffers. Otherwise starts its closing animation: sets
  * flags bit 0x1000, resets `phase` to 0 and `rate` to 2.0, and plays UI
- * SFX_UNK_183.
+ * SFX_WIDGET_CLOSE.
  */
 void CloseWidgetRecord(WidgetRecord *record) {
     u16 flags = record->flags;
@@ -527,7 +527,7 @@ void CloseWidgetRecord(WidgetRecord *record) {
         record->flags = flags | 0x1000;
         record->phase = 0.0f;
         record->rate = 2.0f;
-        PlayUISound(SFX_UNK_183);
+        PlayUISound(SFX_WIDGET_CLOSE);
     }
 }
 

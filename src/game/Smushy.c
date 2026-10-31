@@ -247,7 +247,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
             SetAnimationFramesRepeats(log, 1);
             sub->timer = 3.0f;
             sub->phase = 2;
-            PlaySfxAtPositionB(SFX_UNK_F8, &actor->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_SMUSHY, &actor->pos, 20.0f);
             StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 2);
             break;
         }

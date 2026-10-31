@@ -15,7 +15,7 @@ typedef enum ShopMenuGridMode {
     SHOP_GRID_MODE_IDLE = 0,      /* awaiting input: PAD_BUTTON_B->GAME_STATE_WORLD_HUB, X->GAME_STATE_PICWICK, A->buy the selected item (-> UNKNOWN_2), else d-pad/stick moves the grid cursor */
     SHOP_GRID_MODE_UNKNOWN_1 = 1, /* purpose unknown -reconciles ctx->4 against g_currentSaveSlot->0x70 (the money/points total), ticking down with SFX_COIN each frame it's still short; returns to IDLE once caught up */
     SHOP_GRID_MODE_UNKNOWN_2 = 2, /* purpose unknown -closes the purchased-item highlight, then eases the shared per-tab camera-target anchor (g_shopTabCameraTargets[tab]+0x3C) toward the item; on arrival seeds display fields 0x2F0-0x314/0xAC/0xB4/0xB0 and the item-id cache (ctx->0xA5), advances to UNKNOWN_3 */
-    SHOP_GRID_MODE_UNKNOWN_3 = 3, /* purpose unknown -continues easing the camera-target anchor; plays SFX_UNK_46 on arrival, advances to UNKNOWN_4 */
+    SHOP_GRID_MODE_UNKNOWN_3 = 3, /* purpose unknown -continues easing the camera-target anchor; plays SFX_SHOP_ITEM_PLACED on arrival, advances to UNKNOWN_4 */
     SHOP_GRID_MODE_UNKNOWN_4 = 4, /* purpose unknown -eases ctx->0xA8 (wraps mod a cap)/ctx->0xAC toward a 2nd cap, advances to UNKNOWN_5 */
     SHOP_GRID_MODE_UNKNOWN_5 = 5, /* purpose unknown -eases ctx->0xB0/0xB4/0xAC/0xA8 toward a resting state, advances to CAMERA_PAN */
     SHOP_GRID_MODE_CAMERA_PAN = 6, /* builds/applies a rotation matrix (Mtx33ToMtx44Alt/BuildRotationMatrices/Mtx44ToMtx33) - a camera-pan animation; resets to identity and advances to UNKNOWN_7 on completion */

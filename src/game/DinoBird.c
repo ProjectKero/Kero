@@ -410,7 +410,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     if (!(ctx->flags & DINO_BIRD_FLAG_LIFTED) && owner->animTime > 0x834) {
         ctx->flags |= 2;
         SwitchAnimChannel(ctx->rider, 0x10);
-        ctx->voice = PlaySfx(SFX_UNK_11D);
+        ctx->voice = PlaySfx(SFX_DINO_BIRD_TAKE_OFF);
         carrier = ctx->carrier;
         StartActorEvent(carrier, 2);
     }
@@ -575,7 +575,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Rend
         if (ctx->voice != SND_ID_ERROR) {
             KeyOffSfxVoice(ctx->voice);
         }
-        PlaySfxAtPositionB(SFX_UNK_154, &ctx->rider->pos, 50.0f);
+        PlaySfxAtPositionB(SFX_FROG_LET_GO_BIRD_WHALE, &ctx->rider->pos, 50.0f);
         StartActorEvent(ctx->carrier, 9);
     }
     if (ctx->flags & 2) {

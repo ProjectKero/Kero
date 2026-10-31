@@ -1316,7 +1316,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
         } else if (mask & 0x400) {
             if (level->playerStates[level->activePlayer].thrownCount > 5) {
-                PlayUISound(SFX_UNK_17C);
+                PlayUISound(SFX_MENU_NOT_ALLOWED);
             } else {
                 StartThrowResultScreen(&level->throwResult);
             }
@@ -1514,7 +1514,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         if (level->overlayMode != 3) {
             level->overlayMode = 3;
             level->bannerHoldTime = 0.0f;
-            PlayUISound(SFX_UNK_13C);
+            PlayUISound(SFX_FROG_LANDED);
             StartCourseEvent(9, 0);
         }
         if (((RenderSlotExtraData *) anim->extraData)->pose != 6) {
@@ -1563,7 +1563,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & LEVEL_FLAG_SHORT_SHOT) {
                     SetMovementPose(anim, 3);
-                    PlaySfxAtPositionB(SFX_UNK_144, &childB->pos, 20.0f);
+                    PlaySfxAtPositionB(SFX_FROG_RELEASE_LOCKED_AIM, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
@@ -1591,7 +1591,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 if (level->overlayMode != 3) {
                     level->overlayMode = 3;
                     AddPlayerSlotCounterDelta(1, 1);
-                    PlayUISound(SFX_UNK_13C);
+                    PlayUISound(SFX_FROG_LANDED);
                 }
             } else {
                 if (!(lv->flags & LEVEL_FLAG_FLIGHT_HUD)) {

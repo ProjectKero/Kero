@@ -377,7 +377,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             actorLink2 = mark->targetDecal->extraData;
             actorLink2->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
             StartActorEvent(mark->curve, 1);
-            PlaySfxAtPositionB(SFX_UNK_10B, &actor->pos, 100.0f);
+            PlaySfxAtPositionB(SFX_FROG_LAUNCHER_AIM_SHOWN, &actor->pos, 100.0f);
         }
         break;
     }
@@ -437,7 +437,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             mark->target->pos.y = mark->landing->pos.y;
             mark->target->pos.z = mark->landing->pos.z;
             mark->phase = 5U;
-            PlaySfxAtPositionB(SFX_UNK_10D, &mark->curve->pos, 100.0f);
+            PlaySfxAtPositionB(SFX_FROG_LAUNCHER_AIM_STEP, &mark->curve->pos, 100.0f);
             StartActorEvent(mark->curve, 9);
         } else if (!(mark->flags & FROG_LAUNCHER_FLAG_EVENT_6_RAN) && t >= 1.0f) {
             mark->flags |= FROG_LAUNCHER_FLAG_EVENT_6_RAN;
@@ -453,7 +453,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     }
     case 5: {
         if (mark->timer > g_aimCurveTimings[5]) {
-            PlaySfxAtPositionB(SFX_UNK_10D, &mark->curve->pos, 20.0f);
+            PlaySfxAtPositionB(SFX_FROG_LAUNCHER_AIM_STEP, &mark->curve->pos, 20.0f);
             mark->phase = 6U;
         }
         break;

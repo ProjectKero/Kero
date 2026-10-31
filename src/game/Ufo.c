@@ -335,7 +335,7 @@ void TickUfo(Scene *scene, Actor *actor) {
             }
             extra->timer = 0.0f;
             extra->state = 5;
-            PlaySfxAtPositionB(SFX_UNK_CD, &extra->dome->pos, 50.0f);
+            PlaySfxAtPositionB(SFX_UFO_RELEASE, &extra->dome->pos, 50.0f);
             markerActor = extra->beam;
             if (markerActor != NULL) {
                 UfoBeamExtraData *marker = markerActor->extraData;
@@ -501,7 +501,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
             ReleaseActor(g_scene->actorPool, extra->idleSfx);
             extra->idleSfx = NULL;
         }
-        PlayUISound(SFX_UNK_15E);
+        PlayUISound(SFX_HIT_BOMB_LAUNCH_PAD_UFO);
         if (extra->frontEffect != NULL) {
             ReleaseActor(g_scene->actorPool, extra->frontEffect);
             extra->frontEffect = NULL;
