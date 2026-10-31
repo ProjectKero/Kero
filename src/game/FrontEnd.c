@@ -1215,7 +1215,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
                 break;
             case 4:
                 if (rowDelta < 0) {
-                    if (menuState->controllerLayout != 0) {
+                    if (menuState->controllerLayout != CONTROLLER_LAYOUT_A) {
                         playSound = SFX_MENU_CHANGE;
                         menuState->controllerLayout -= 1;
                     }
@@ -1239,9 +1239,9 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
     StepHighlight(&menuState->stereoMonoScale[1], menuState->stereoMono == 0, elapsedSeconds);
     StepHighlight(&menuState->rumbleScale[0], menuState->rumble == 1, elapsedSeconds);
     StepHighlight(&menuState->rumbleScale[1], menuState->rumble == 0, elapsedSeconds);
-    StepHighlight(&menuState->controllerLayoutScale[0], menuState->controllerLayout == 0, elapsedSeconds);
-    StepHighlight(&menuState->controllerLayoutScale[1], menuState->controllerLayout == 1, elapsedSeconds);
-    StepHighlight(&menuState->controllerLayoutScale[2], menuState->controllerLayout == 2, elapsedSeconds);
+    StepHighlight(&menuState->controllerLayoutScale[0], menuState->controllerLayout == CONTROLLER_LAYOUT_A, elapsedSeconds);
+    StepHighlight(&menuState->controllerLayoutScale[1], menuState->controllerLayout == CONTROLLER_LAYOUT_B, elapsedSeconds);
+    StepHighlight(&menuState->controllerLayoutScale[2], menuState->controllerLayout == CONTROLLER_LAYOUT_C, elapsedSeconds);
 
     if (menuState->blinkTimer != 0) {
         if (--menuState->blinkTimer == 0) {
@@ -1555,12 +1555,12 @@ void DrawSoundOptionsMenu(FrontEndState *menuState) {
     DrawQuad(&g_soundOptionsRects[menuState->rumble != 0 ? 0x15 : 0x16], 0x640);
     DrawQuad(&g_soundOptionsRects[menuState->rumble == 0 ? 0x17 : 0x18], 0x640);
 
-    DrawQuadOffsetX(&g_soundOptionsRects[menuState->controllerLayout == 0 ? 0x2A : 0x2B], 0x708, 0);
-    DrawQuadOffsetX(&g_soundOptionsRects[menuState->controllerLayout == 1 ? 0x2A : 0x2B], 0x708, 0x56);
-    DrawQuadOffsetX(&g_soundOptionsRects[menuState->controllerLayout == 2 ? 0x2A : 0x2B], 0x708, 0xAC);
-    DrawQuad(&g_soundOptionsRects[menuState->controllerLayout == 0 ? 0x19 : 0x1A], 0x708);
-    DrawQuad(&g_soundOptionsRects[menuState->controllerLayout == 1 ? 0x1B : 0x1C], 0x708);
-    DrawQuad(&g_soundOptionsRects[menuState->controllerLayout == 2 ? 0x1D : 0x1E], 0x708);
+    DrawQuadOffsetX(&g_soundOptionsRects[menuState->controllerLayout == CONTROLLER_LAYOUT_A ? 0x2A : 0x2B], 0x708, 0);
+    DrawQuadOffsetX(&g_soundOptionsRects[menuState->controllerLayout == CONTROLLER_LAYOUT_B ? 0x2A : 0x2B], 0x708, 0x56);
+    DrawQuadOffsetX(&g_soundOptionsRects[menuState->controllerLayout == CONTROLLER_LAYOUT_C ? 0x2A : 0x2B], 0x708, 0xAC);
+    DrawQuad(&g_soundOptionsRects[menuState->controllerLayout == CONTROLLER_LAYOUT_A ? 0x19 : 0x1A], 0x708);
+    DrawQuad(&g_soundOptionsRects[menuState->controllerLayout == CONTROLLER_LAYOUT_B ? 0x1B : 0x1C], 0x708);
+    DrawQuad(&g_soundOptionsRects[menuState->controllerLayout == CONTROLLER_LAYOUT_C ? 0x1D : 0x1E], 0x708);
 
     DrawQuad(&g_soundOptionsRects[0x2C], 0x708);
     DrawQuad(&g_soundOptionsRects[0x2D], 0x708);

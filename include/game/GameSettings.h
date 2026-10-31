@@ -18,6 +18,14 @@
 #define OPTION_FLAG_BGM_ON 0x2 /* the background music plays: the BGM volume is nonzero (save slot flags only) */
 #define OPTION_FLAG_RUMBLE 0x4
 
+/* GameSettings.controllerLayout, SaveSlotData.controllerLayout and PlayerState.controlScheme: the
+ * Options row 4's button layout; each has its own icon set. */
+typedef enum ControllerLayout {
+    CONTROLLER_LAYOUT_A = 0, /* the default: the sub stick tilts the aim */
+    CONTROLLER_LAYOUT_B = 1, /* the main stick tilts the aim */
+    CONTROLLER_LAYOUT_C = 2  /* the triggers confirm and cancel */
+} ControllerLayout;
+
 typedef struct GameSettings {
     u16 optionFlags;      /* +0x0: OPTION_FLAG_* */
     u8 bgmVolume;         /* +0x2 - 0-3, default 3 (max) */

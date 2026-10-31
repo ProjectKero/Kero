@@ -1232,7 +1232,7 @@ void OnLevelPadTick(PadSlot *pad) {
 
 /* Control scheme 2: the L and R triggers stand in for A and B. */
 static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
-    if (level->playerStates[level->activePlayer].controlScheme == 2) {
+    if (level->playerStates[level->activePlayer].controlScheme == CONTROLLER_LAYOUT_C) {
         if (mask & PAD_TRIGGER_L) {
             mask |= PAD_BUTTON_A;
         }
@@ -1381,7 +1381,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (level->playerStates[level->activePlayer].controlScheme == 1) {
+    if (level->playerStates[level->activePlayer].controlScheme == CONTROLLER_LAYOUT_B) {
         tiltX = pad->prevStickX;
         tiltY = pad->prevStickY;
     } else {
@@ -1983,7 +1983,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
     buttons = held & ~(PAD_SYNTH_STICK_UP | PAD_SYNTH_STICK_DOWN | PAD_SYNTH_STICK_LEFT | PAD_SYNTH_STICK_RIGHT);
 
     switch (level->playerStates[levelData->activePlayer].controlScheme) {
-    case 0:
+    case CONTROLLER_LAYOUT_A:
         if (buttons & PAD_TRIGGER_L) {
             if (held & PAD_SYNTH_STICK_UP) {
                 buttons |= PAD_BUTTON_UP;
@@ -2006,7 +2006,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
             stick.z = pad->prevStickY / 74.0f;
         }
         break;
-    case 1:
+    case CONTROLLER_LAYOUT_B:
         if (buttons & PAD_TRIGGER_R) {
             if (held & PAD_SYNTH_SUBSTICK_UP) {
                 buttons |= PAD_BUTTON_UP;
@@ -2029,7 +2029,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
             stick.z = pad->prevSubstickY / 74.0f;
         }
         break;
-    case 2:
+    case CONTROLLER_LAYOUT_C:
         stick.x = pad->prevStickX / 74.0f;
         stick.y = pitchDelta;
         stick.z = pad->prevStickY / 74.0f;

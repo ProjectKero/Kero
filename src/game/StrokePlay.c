@@ -2028,7 +2028,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
     buttons = held & ~(PAD_SYNTH_STICK_UP | PAD_SYNTH_STICK_DOWN | PAD_SYNTH_STICK_LEFT | PAD_SYNTH_STICK_RIGHT);
 
     switch (level->playerStates[levelData->activePlayer].controlScheme) {
-    case 0:
+    case CONTROLLER_LAYOUT_A:
         if (buttons & PAD_TRIGGER_L) {
             if (held & PAD_SYNTH_STICK_UP) {
                 buttons |= PAD_BUTTON_UP;
@@ -2051,7 +2051,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
             stick.z = pad->prevStickY / 74.0f;
         }
         break;
-    case 1:
+    case CONTROLLER_LAYOUT_B:
         if (buttons & PAD_TRIGGER_R) {
             if (held & PAD_SYNTH_SUBSTICK_UP) {
                 buttons |= PAD_BUTTON_UP;
@@ -2074,7 +2074,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
             stick.z = pad->prevSubstickY / 74.0f;
         }
         break;
-    case 2:
+    case CONTROLLER_LAYOUT_C:
         stick.x = pad->prevStickX / 74.0f;
         stick.y = pitchDelta;
         stick.z = pad->prevStickY / 74.0f;
