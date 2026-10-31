@@ -27,6 +27,17 @@ s32 GetSweepPathApexPoint(Actor *actor, Vec *dest);
  * not NULL) receives the node found. */
 s32 FindGroundHeightForActor(Actor *actor, struct RenderSlotExtraData *obj, Vec *pos, Actor **hitOut);
 
+/* RenderSlotExtraData.surface: the ground state under a walker, copied from the
+ * collision face it stands on (g_scene->octree->cachedKind). The upper byte is the
+ * kind of ground, which picks the landing sound, whether the frog bounces and which
+ * slide pose it takes; the low byte is a signed grip: the more positive, the more of
+ * its speed the frog loses each frame (the speed scale is 0.9 - 0.1 * grip / 128),
+ * and at SURFACE_GRIP_MAX it stops dead. */
+#define SURFACE_TYPE_MASK 0xFF00
+#define SURFACE_NO_GROUND 0x8000 /* set by the code, never by level data: nothing under the frog */
+#define SURFACE_GRIP(surface) ((s8) (u8) (surface))
+#define SURFACE_GRIP_MAX 0x7F
+
 /* What the ground-height searches (FindGroundHeight, FindGroundHeightFromActorPos,
  * FindGroundHeightWithOctree) found under the actor. */
 typedef enum GroundHeightKind {

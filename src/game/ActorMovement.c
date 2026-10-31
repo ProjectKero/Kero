@@ -386,9 +386,9 @@ static inline void SettleOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt
     s32 r = RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
 
     if (r == 0x10) {
-        obj->markerSfx = g_scene->octree->cachedKind;
+        obj->surface = g_scene->octree->cachedKind;
     } else {
-        obj->markerSfx = 0;
+        obj->surface = 0;
     }
     if (r & 4) {
         CommitSwingHitReaction(actor, obj, dt);
@@ -869,7 +869,7 @@ static inline s32 GetActiveItem(u32 levelFlags) {
  * @note Size: 0x3F8
  * @note Match: 100%
  *
- * Tries to bounce `actor` off the ground it just landed on; `state114` is
+ * Tries to bounce `actor` off the ground it just landed on; `surface` is
  * the surface state (only its upper byte is used). Returns 1 when it
  * starts a bounce, 0 otherwise.
  *
@@ -888,7 +888,7 @@ static inline s32 GetActiveItem(u32 levelFlags) {
  * in XZ than the frog kind's minimum bounce distance. An accepted bounce
  * plays SFX_LANDING_BOUNCE (SFX_LANDING_BOUNCE_WADSWORTH for frog kind 7).
  */
-s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
+s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 surface) {
     MotionSweep *track;
 
     {
@@ -929,13 +929,13 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 
     if (++obj->bounceCount < obj->bounceLimit) {
         track = obj->sweep;
-        switch (state114 & 0xff00) {
+        switch (surface & SURFACE_TYPE_MASK) {
         case 0x100:
             if (++obj->bounceCount >= obj->bounceLimit) {
                 return 0;
             }
             break;
-        case 0x8000:
+        case SURFACE_NO_GROUND:
             g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             return 0;
         case 0xa00:
@@ -1915,8 +1915,8 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
         if (FindGroundHeight(actor, extra, 0) == GROUND_HEIGHT_OCTREE) {
             s32 sel;
 
-            extra->markerSfx = g_scene->octree->cachedKind;
-            sel = extra->markerSfx & 0xFF00;
+            extra->surface = g_scene->octree->cachedKind;
+            sel = extra->surface & SURFACE_TYPE_MASK;
             if (sel == 0x300 || sel == 0x700 || sel == 0x400) {
                 /* keep half the stored velocity's component along the facing (the s32 casts keep the ?: an int: enum operands compile differently) */
                 MoveAlongFacingInPose(actor, extra, DotVec(&actor->rot[2], &extra->velocity) / 2.0f,
@@ -1942,15 +1942,15 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
         }
 
         {
-            s32 hitEvent = TryLandingBounce(actor, extra, extra->markerSfx);
-            s32 sel = extra->markerSfx & 0xFF00;
+            s32 hitEvent = TryLandingBounce(actor, extra, extra->surface);
+            s32 sel = extra->surface & SURFACE_TYPE_MASK;
             s32 code = 0;
 
             switch (sel) {
             case 0x100:
                 code = 1;
                 break;
-            case 0x8000:
+            case SURFACE_NO_GROUND:
                 if (GetCoursePlanetIndex() == 1) {
                     code = -1;
                 } else {
@@ -1989,14 +1989,14 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     StartDustCloud(actor, 0.2f);
                 }
             } else {
-                u16 markerSfx = extra->markerSfx;
-                s32 surface = markerSfx & 0xFF00;
+                u16 surfaceState = extra->surface;
+                s32 surface = surfaceState & 0xFF00;
 
                 if (surface == 0x500) {
                     ProjectToPlaneVec(&extra->moveVelocity, &extra->velocity, &g_scene->octree->cachedPlane.normal);
                     ClearMoveInput(extra);
                     SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
-                } else if (surface == 0x300 || surface == 0x700 || surface == 0x400 || (s8) (u8) markerSfx < 0) {
+                } else if (surface == 0x300 || surface == 0x700 || surface == 0x400 || SURFACE_GRIP(surfaceState) < 0) {
 
                     MoveAlongHalfFacingVelocity(actor, extra, surface == 0x300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : surface == 0x700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : surface == 0x400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
                 } else {
@@ -2122,14 +2122,14 @@ void UpdateGroundLedgeProbeMovementState(Actor *actor, RenderSlotExtraData *extr
     scale = scale / extra->scale;
     ScaleAddVec(&extra->moveVelocity, &extra->moveAccel, scale, &extra->moveVelocity);
 
-    switch (extra->markerSfx & 0xFF00) {
+    switch (extra->surface & SURFACE_TYPE_MASK) {
     case 0x200:
     case 0x800:
     case 0xA00:
-        scale = 0.2f * ((-(s8) (u8) extra->markerSfx) / 128.0f) + 0.8f;
+        scale = 0.2f * ((-SURFACE_GRIP(extra->surface)) / 128.0f) + 0.8f;
         break;
     default:
-        scale = 0.1f * ((-(s8) (u8) extra->markerSfx) / 128.0f) + 0.9f;
+        scale = 0.1f * ((-SURFACE_GRIP(extra->surface)) / 128.0f) + 0.9f;
         break;
     }
     ScaleVec(&extra->moveVelocity, &extra->moveVelocity, scale);
@@ -2138,7 +2138,7 @@ void UpdateGroundLedgeProbeMovementState(Actor *actor, RenderSlotExtraData *extr
     ClearMoveInput(extra);
 
     if (found != NULL) {
-        if (((extra->markerSfx & 0xFF00) != 0xB00) && (found->normal.y < 0.17364818f)) {
+        if (((extra->surface & SURFACE_TYPE_MASK) != 0xB00) && (found->normal.y < 0.17364818f)) {
             goto ledge_search;
         }
 
@@ -2153,9 +2153,9 @@ void UpdateGroundLedgeProbeMovementState(Actor *actor, RenderSlotExtraData *extr
             band = RefineActorGroundY(actor, extra, &spProbe, extra->rootPos.z);
 
             if (band == 0x10) {
-                extra->markerSfx = g_scene->octree->cachedKind;
+                extra->surface = g_scene->octree->cachedKind;
             } else {
-                extra->markerSfx = 0;
+                extra->surface = 0;
             }
 
             if (extra->groundNode != NULL) {
@@ -2200,7 +2200,7 @@ ledge_search:
             NormalizeVec3(&actor->rot[2]);
 
             if (DotVec(&actor->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
-                s32 sel = extra->markerSfx & 0xFF00;
+                s32 sel = extra->surface & SURFACE_TYPE_MASK;
 
                 if (sel == 0x200 || sel == 0x800 || sel == 0xA00) {
                     scale = 0.8f * (-9.81f * extra->scale);
@@ -2231,11 +2231,11 @@ ledge_search:
             }
         }
     } else {
-        extra->markerSfx = 0x8000;
+        extra->surface = SURFACE_NO_GROUND;
     }
 
     {
-        s32 sel = extra->markerSfx & 0xFF00;
+        s32 sel = extra->surface & SURFACE_TYPE_MASK;
         switch (sel) {
         case 0x400:
             SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_400);
@@ -2250,11 +2250,11 @@ ledge_search:
             f32 dirSq = DotVec(&extra->moveVelocity, &extra->moveVelocity);
             f32 velSq = DotVec(&extra->moveAccel, &extra->moveAccel);
 
-            if ((velSq < 1e-07f && dirSq < 0.001f) || (s8) (u8) extra->markerSfx == 0x7F) {
+            if ((velSq < 1e-07f && dirSq < 0.001f) || SURFACE_GRIP(extra->surface) == SURFACE_GRIP_MAX) {
                 AbandonGroundMovement(actor, extra);
             }
             if (IsDustCloudActive() != 0) {
-                s32 sel2 = extra->markerSfx & 0xFF00;
+                s32 sel2 = extra->surface & SURFACE_TYPE_MASK;
                 if ((sel2 != 0x200 && sel2 != 0x800) || dirSq < 0.1f) {
                     StopDustCloud();
                 }
@@ -3021,11 +3021,11 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 
         if (atEnd) {
             if (SeatOnGround(actor, obj) == 1) {
-                obj->markerSfx = g_scene->octree->cachedKind;
+                obj->surface = g_scene->octree->cachedKind;
             }
 
             {
-                s32 hi = obj->markerSfx & 0xff00;
+                s32 hi = obj->surface & SURFACE_TYPE_MASK;
                 if (hi == 0x500) {
                     Vec *groundNormal = &g_scene->octree->cachedPlane.normal;
 
@@ -3034,7 +3034,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
                     ClearMoveInput(obj);
                     SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
                     return;
-                } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) obj->markerSfx < 0) {
+                } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || SURFACE_GRIP(obj->surface) < 0) {
                     /* keep half the stored velocity's component along the facing */
                     along = DotVec(&actor->rot[2], &obj->velocity) / 2.0f;
                     MoveAlongFacingInPose(actor, obj, along, hi == 0x300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : hi == 0x700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : hi == 0x400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
@@ -3458,8 +3458,8 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
 
         switch (SeatOnGround(actor, obj)) {
         case 1:
-            obj->markerSfx = g_scene->octree->cachedKind;
-            if (obj->markerSfx != 0x8000) {
+            obj->surface = g_scene->octree->cachedKind;
+            if (obj->surface != SURFACE_NO_GROUND) {
                 break;
             }
             /* fallthrough */
@@ -3866,7 +3866,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
     ScaleAddVec(&pos, &extra->moveVelocity, step, &actor->pos);
     step = step / extra->scale;
     ScaleAddVec(&extra->moveVelocity, &extra->moveAccel, step, &extra->moveVelocity);
-    step = 0.1f * ((-(s8) (u8) extra->markerSfx) / 128.0f) + 0.9f;
+    step = 0.1f * ((-SURFACE_GRIP(extra->surface)) / 128.0f) + 0.9f;
     ScaleVec(&extra->moveVelocity, &extra->moveVelocity, step);
 
     found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
@@ -3880,9 +3880,9 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
         band = RefineActorGroundY(actor, extra, &pos, extra->rootPos.z);
 
         if (band == 0x10) {
-            extra->markerSfx = g_scene->octree->cachedKind;
+            extra->surface = g_scene->octree->cachedKind;
         } else {
-            extra->markerSfx = 0;
+            extra->surface = 0;
         }
 
         if (band & 4) {
@@ -3922,13 +3922,13 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
 
         AimAlongMotion(actor, extra);
     } else {
-        extra->markerSfx = 0x8000;
+        extra->surface = SURFACE_NO_GROUND;
     }
 
     extra->velocity = extra->moveVelocity;
 
     kind = extra->pose;
-    surface = extra->markerSfx & 0xFF00;
+    surface = extra->surface & SURFACE_TYPE_MASK;
     if (kind == 0x1A && surface != 0x300) {
         JitterHeading(extra, 0.0f);
         if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
@@ -3946,7 +3946,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
         f32 speedSq = DotVec(&extra->moveVelocity, &extra->moveVelocity);
         f32 accelSq = DotVec(&extra->moveAccel, &extra->moveAccel);
 
-        if ((accelSq < 1e-07f && speedSq < 0.01f) || (s8) (u8) extra->markerSfx == 0x7F) {
+        if ((accelSq < 1e-07f && speedSq < 0.01f) || SURFACE_GRIP(extra->surface) == SURFACE_GRIP_MAX) {
             AbandonGroundMovement(actor, extra);
         }
     }
@@ -3987,7 +3987,7 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
     step = damp;
     ScaleAddVec(&pos, &extra->moveVelocity, step, &actor->pos);
     ScaleAddVec(&extra->moveVelocity, &extra->moveAccel, step, &extra->moveVelocity);
-    damp = 0.1f * ((-(s8) (u8) extra->markerSfx) / 128.0f) + 0.9f;
+    damp = 0.1f * ((-SURFACE_GRIP(extra->surface)) / 128.0f) + 0.9f;
     ScaleVec(&extra->moveVelocity, &extra->moveVelocity, damp);
 
     found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
@@ -4001,9 +4001,9 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
         band = RefineActorGroundY(actor, extra, &pos, extra->rootPos.z);
 
         if (band == 0x10) {
-            extra->markerSfx = g_scene->octree->cachedKind;
+            extra->surface = g_scene->octree->cachedKind;
         } else {
-            extra->markerSfx = 0;
+            extra->surface = 0;
         }
 
         if (band & 4) {
@@ -4040,12 +4040,12 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
 
         AimAlongMotion(actor, extra);
     } else {
-        extra->markerSfx = 0x8000;
+        extra->surface = SURFACE_NO_GROUND;
     }
 
     extra->velocity = extra->moveVelocity;
 
-    if ((extra->markerSfx & 0xFF00) != 0x500) {
+    if ((extra->surface & SURFACE_TYPE_MASK) != 0x500) {
         JitterHeading(extra, 0.5235988f);
         if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
             AbandonGroundMovement(actor, extra);
@@ -4054,7 +4054,7 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
         f32 velSq = DotVec(&extra->moveVelocity, &extra->moveVelocity);
         f32 accelSq = DotVec(&extra->moveAccel, &extra->moveAccel);
 
-        if ((accelSq < 1e-07f && velSq < 0.001f) || (s8) (u8) extra->markerSfx == 0x7F) {
+        if ((accelSq < 1e-07f && velSq < 0.001f) || SURFACE_GRIP(extra->surface) == SURFACE_GRIP_MAX) {
             AbandonGroundMovement(actor, extra);
         }
     }
@@ -4195,9 +4195,9 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
                 posAccum.y = -(hit->d + ((hit->normal.x * posAccum.x) + (hit->normal.z * posAccum.z))) / hit->normal.y;
 
                 if (RefineActorGroundY(actor, obj, &posAccum, obj->rootPos.z) == 0x10) {
-                    obj->markerSfx = g_scene->octree->cachedKind;
+                    obj->surface = g_scene->octree->cachedKind;
                 } else {
-                    obj->markerSfx = 0;
+                    obj->surface = 0;
                 }
 
                 if (posAccum.y > actor->pos.y) {
@@ -4239,13 +4239,13 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
                     AimAlongMotion(actor, obj);
                 }
             } else {
-                obj->markerSfx = 0x8000;
+                obj->surface = SURFACE_NO_GROUND;
             }
         }
 
         obj->velocity = obj->moveVelocity;
 
-        if ((obj->markerSfx & 0xff00) != 0x400) {
+        if ((obj->surface & SURFACE_TYPE_MASK) != 0x400) {
             if (obj->flags & RENDER_SLOT_GROUND_DAMPED) {
                 if (!HopOffGround(actor, obj)) {
                     AbandonGroundMovement(actor, obj);
@@ -4259,7 +4259,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
             ax *= ax;
             ax += az * az;
             if ((ax < 1e-07f && velSq < 0.01f) ||
-                ((s8) (u8) obj->markerSfx == 0x7F)) {
+                (SURFACE_GRIP(obj->surface) == SURFACE_GRIP_MAX)) {
                 AbandonGroundMovement(actor, obj);
             }
         }
@@ -4850,9 +4850,9 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
         }
     }
     if (found != NULL) {
-        obj->markerSfx = 0;
+        obj->surface = 0;
     } else {
-        obj->markerSfx = g_scene->octree->cachedKind;
+        obj->surface = g_scene->octree->cachedKind;
     }
     if (best > -FLT_MAX) {
         pos->y = best + obj->rootPos.z;
@@ -4872,7 +4872,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
  * Standing on a ground node whose owner (groundNode->extraData) is a
  * animation node, it fires event 0x18 when that owner's kind byte is 0x18.
  * With no ground node it fires event 6 when there is a contact, else
- * dispatches on the high byte of the cached ground kind (`markerSfx`):
+ * dispatches on the high byte of the cached ground kind (`surface`):
  *  - 0x700/0x400/0x300 pick events 0x1D/0x1C/0x1A (event 6 when the actor
  *    is already in that pose). Unless the forward axis is nearly
  *    perpendicular to the velocity, moveVelocity becomes the forward axis
@@ -4921,7 +4921,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
         }
 
         {
-            s32 sel2 = obj->markerSfx & 0xFF00;
+            s32 sel2 = obj->surface & SURFACE_TYPE_MASK;
             s32 idx;
 
             switch (sel2) {
@@ -4934,7 +4934,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
             case 0x300:
                 idx = MOVEMENT_POSE_SLIDE_GROUND_300;
                 break;
-            case 0x8000:
+            case SURFACE_NO_GROUND:
                 goto sel2_no_ground;
             default:
                 goto sel2_unrecognized;

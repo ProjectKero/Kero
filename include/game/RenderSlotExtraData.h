@@ -125,7 +125,10 @@ typedef struct RenderSlotExtraData {
     Vec moveDir;     /* 0xF8: the direction the actor is moving; launches aim along it */
     Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
     struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartWalkerSweep, StartJumpToFly) */
-    u16 markerSfx;   /* 0x114: the sound played when the animation reaches markerTime, 0xFFFF once it has */
+    union {
+        u16 markerSfx; /* 0x114: the sound played when the animation reaches markerTime, 0xFFFF once it has */
+        u16 surface;   /* the ground state under the actor: SURFACE_* in the upper byte, a signed blend selector in the low byte */
+    };
     struct PlayerKindPreset *preset; /* 0x118: the player's kind preset, set when its turn starts */
     f32 stateTime;   /* 0x11C: seconds in the current movement state (cleared on a rail grab) */
     struct Actor *sfxEmitter; /* 0x120: the looping sound a conveyor-belt ride plays, or NULL */
