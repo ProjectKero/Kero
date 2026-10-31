@@ -1096,7 +1096,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "doom/z_zone.c"),
+            Object(Matching, "doom/z_zone.c"),
         ],
     },
     {

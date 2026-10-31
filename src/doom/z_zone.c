@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x80127D5C
  * @note Size: 0x2CC
- * @note Match: 99.53% (fuzzy) 16 (objcmp) 16 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Resizes an allocation. A big enough shrink splits the tail off in place
  * (merging it with a free successor); a small shrink changes nothing;
@@ -18,9 +18,6 @@
  * old block (Z_Malloc and Z_Free inlined). If the heap is full it
  * reports "can't reallocate" and returns NULL, still holding the heap's
  * lock. Z_Malloc gets the already-aligned size and aligns it again.
- *
- * NonMatching: register numbering only (Z_Malloc's size and list head
- * trade r4/r5).
  */
 void *Z_Realloc(void *ptr, s32 newSize) {
     memblock_t *block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));
@@ -79,17 +76,20 @@ void *Z_Realloc(void *ptr, s32 newSize) {
  * @note Match: 100%
  *
  * Doom's Z_Malloc (the heap is Doom's zone allocator with its own zone id,
- * ZONEID): allocates `size` bytes rounded up to 32. When the heap is full
- * it returns NULL without unlocking it. Z_Realloc inlines it.
+ * ZONEID): allocates `request` bytes rounded up to 32. The parameter is
+ * u32 to fit the sound system's allocator hook (InitSoundBankState), but
+ * the size arithmetic is signed, like Doom's `int size`. When the heap is
+ * full it returns NULL without unlocking it. Z_Realloc inlines it.
  */
-void *Z_Malloc(u32 size) {
+void *Z_Malloc(u32 request) {
+    s32 size;
     s32 extra;
     memblock_t *start;
     memblock_t *rover;
     memblock_t *newblock;
     memblock_t *base;
 
-    size = (size + 0x1F) & ~0x1F;
+    size = (request + 0x1F) & ~0x1F;
     OSLockMutex(&zoneMutex);
     size += sizeof(memblock_t);
 
