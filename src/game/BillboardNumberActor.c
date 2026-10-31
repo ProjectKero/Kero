@@ -187,7 +187,7 @@ void InitBonusBubble(Actor *node) {
     extra->points = (MTRandomSmall() & 7) * 10;
     extra->base = node->pos;
     extra->scaleBase = node->scale;
-    extra->state = 0;
+    extra->state = BONUS_BUBBLE_WAITING;
     node->drawKind = 9;
     node->flags |= ACTOR_FLAG_SCALED | ACTOR_FLAG_NOT_WALL | ACTOR_FLAG_ARRAY_TABLE;
     node->callback = ApplySharedTexMtxTexGen;
@@ -205,7 +205,7 @@ void ResetBonusBubble(Actor *actor) {
     BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
 
     if ((extra->mode & BONUS_BUBBLE_MODE_ONE_SHOT_HIT) != BONUS_BUBBLE_MODE_ONE_SHOT_HIT) {
-        extra->state = 0;
+        extra->state = BONUS_BUBBLE_WAITING;
         extra->timer = 0.0f;
         actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         actor->flags |= ACTOR_FLAG_SOLID;
@@ -233,7 +233,7 @@ void SetBonusBubblePoints(Actor *actor, s32 value) {
  */
 BOOL IsBonusBubbleUnpopped(Actor *actor) {
     BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
-    return extra->state == 0;
+    return extra->state == BONUS_BUBBLE_WAITING;
 }
 
 /**
@@ -257,7 +257,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
 
     player = g_levelData->player;
     switch (extra->state) {
-    case 0:
+    case BONUS_BUBBLE_WAITING:
         if (!(extra->mode & BONUS_BUBBLE_MODE_STILL)) {
             actor->pos.x = 0.1f * noise2(extra->base.x, scene->elapsedTime) + extra->base.x;
             actor->pos.y = 0.1f * noise2(extra->base.y, scene->elapsedTime) + extra->base.y;
@@ -316,10 +316,10 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             }
         }
         break;
-    case 1:
+    case BONUS_BUBBLE_POPPING:
         extra->timer += scene->frameDt;
         if (extra->timer > 1.0f) {
-            extra->state = 2;
+            extra->state = BONUS_BUBBLE_GONE;
             actor->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         }
         break;
@@ -364,7 +364,7 @@ void UpdateRotatingTexMatrix(void) {
 s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
     BonusBubbleExtraData *sub = (BonusBubbleExtraData *) target->extraData;
 
-    if (sub->state == 0) {
+    if (sub->state == BONUS_BUBBLE_WAITING) {
         s32 leftover;
 
         if (sub->multiplier) {
@@ -398,7 +398,7 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
 
         PlaySfxAtPositionB(SFX_BONUS_BUBBLE_HIT, &target->pos, 50.0f);
 
-        sub->state = 1;
+        sub->state = BONUS_BUBBLE_POPPING;
         sub->timer = 0.0f;
     }
 
@@ -503,7 +503,7 @@ void DrawBonusBubble(Actor *node, void *item) {
     mtx.m[3][1] = node->pos.y;
     mtx.m[3][2] = node->pos.z;
     SetChannelMtxMirrored(RS_MTX_MODEL, mtx.m, node->flags & ACTOR_FLAG_SCALED);
-    if (extra->state != 1) {
+    if (extra->state != BONUS_BUBBLE_POPPING) {
         DrawShapePrimitiveSeparateUvs(node, item);
         if (node->flags & ACTOR_FLAG_FLICKER) {
             slot = g_actorTable[47];

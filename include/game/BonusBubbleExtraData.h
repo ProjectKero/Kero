@@ -18,6 +18,13 @@ struct Actor;
 /* BonusBubbleExtraData.bits */
 #define BONUS_BUBBLE_BITS_FLICKER_ODD 0x1 /* set while the flicker is in its odd half */
 
+/* BonusBubbleExtraData.state */
+typedef enum BonusBubbleState {
+    BONUS_BUBBLE_WAITING = 0,
+    BONUS_BUBBLE_POPPING = 1, /* counts `timer` to one second */
+    BONUS_BUBBLE_GONE = 2     /* hidden */
+} BonusBubbleState;
+
 /* Actor.extraData of a bonus bubble (codes 0x1F, 0x25 and 0x42; InitBonusBubble):
  * a soap bubble worth points that wobbles round the position and scale it
  * started with and pops when the frog hits it. Only the fields the code
@@ -28,7 +35,7 @@ typedef struct BonusBubbleExtraData {
     u8 pad18[4];
     s16 points;           /* 0x1C: what popping it awards: HitBonusBubble scales it by the combo and passes
                            * it to the bubble's event (SetBonusBubblePoints); a random 0-70 by default */
-    u8 state;             /* 0x1E: 0 waiting, 1 popping (counts `timer` out), 2 gone */
+    u8 state;             /* 0x1E: a BonusBubbleState */
     u8 mode : 7;          /* 0x1F, upper seven bits: 8 keeps the position still, 0x10 one-shot (stays
                            * cleared after a hit, OpSetBonusBubbleOneShot), 0x20 has been hit */
     u8 multiplier : 1;    /* 0x1F bit 0: popping it raises the combo by `points` instead of scoring */
