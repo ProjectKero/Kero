@@ -143,7 +143,11 @@ def load(func, cls, source=None):
         text = open(source or os.path.join(ROOT, src), encoding='utf-8').read()
         r = engine.call_one('oracle.trace', handle=unit.handle, files={src: text}, function=func,
                             views={'schedule': True})
-        classes = r['document']['functions'][0]['classes']
+        # the trace can return other functions too (a name it is a prefix of: DrawDentedShapePrimitive
+        # brings DrawDentedShapePrimitiveFlagged first), so take FUNC's own document
+        docs = r['document']['functions']
+        doc = next((f for f in docs if f.get('function') == func), docs[0])
+        classes = doc['classes']
         if cls not in classes:
             print(f'== {func} {cls}: no {cls} registers')
             sys.exit(0)
