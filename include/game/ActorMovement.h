@@ -27,16 +27,27 @@ s32 GetSweepPathApexPoint(Actor *actor, Vec *dest);
  * not NULL) receives the node found. */
 s32 FindGroundHeightForActor(Actor *actor, struct RenderSlotExtraData *obj, Vec *pos, Actor **hitOut);
 
+/* What the ground-height searches (FindGroundHeight, FindGroundHeightFromActorPos,
+ * FindGroundHeightWithOctree) found under the actor. */
+typedef enum GroundHeightKind {
+    GROUND_HEIGHT_NONE = -1,
+    GROUND_HEIGHT_OCTREE = 0,           /* a face of the course's octree */
+    GROUND_HEIGHT_FLOOR = 1,            /* a probed floor (or a ceiling the actor came up through) */
+    GROUND_HEIGHT_PLATFORM = 2,         /* an ACTOR_FLAG_PLATFORM node */
+    GROUND_HEIGHT_STEPPABLE_NODE = 3,   /* a steppable node; FindGroundHeight stores it through `hitOut` */
+    GROUND_HEIGHT_BOUNDED_PLATFORM = 4, /* a platform with ACTOR_FLAG_PLATFORM_BOUNDED */
+    GROUND_HEIGHT_CEILING = 5           /* the nearest face points downward; the plane is left in g_groundHitPlane */
+} GroundHeightKind;
+
 /* FindGroundHeightForActor for an actor's own position: the ground height under `actor`
  * is stored in `heightOut`, the node it came from in `hitOut` (if not NULL).
- * Returns the kind of surface found (-1 none, 0 octree, 1 probed floor or
- * ceiling, 2 platform, 3 steppable node). */
+ * Returns the GroundHeightKind found. */
 s32 FindGroundHeightFromActorPos(struct Actor *actor, struct RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut);
 
 s32 FindGroundHeightWithOctree(struct Actor *actor, struct RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut);
 
 /* Writes a pointer through `hitOut`: UpdateWallSplatMovementState
- * reads it back (when the result is 3, into obj+8);
+ * reads it back when the result is GROUND_HEIGHT_STEPPABLE_NODE and stores it in obj->contact;
  * UpdateTrajectoryGroundNormalMovementState and
  * UpdateTrajectoryFallbackSearchMovementState pass NULL. */
 s32 FindGroundHeight(struct Actor *actor, struct RenderSlotExtraData *obj, void **hitOut);
@@ -144,7 +155,7 @@ void GrabFrog(Actor *actor, s32 animChannel, s32 loop);
 
 void SetMovementPose(Actor *actor, s32 pose);
 
-/* The hit position FindGroundHeightWithOctree found when it returns 5. */
+/* The plane FindGroundHeightWithOctree found when it returns GROUND_HEIGHT_CEILING. */
 extern Plane *g_groundHitPlane;
 
 #endif

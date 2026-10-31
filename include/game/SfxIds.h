@@ -105,7 +105,7 @@ enum SfxId {
     SFX_LAUNCH_PAD_PARTS_START = 0x115,      /* Launch Pad: its parts start */
     SFX_RIBBETOPIA_LAND = 0x116,
     SFX_RIBBETOPIA_LAND_GROUND_100 = 0x117,  /* Ribbetopia's landing on ground kind 0x100 */
-    SFX_SHOT_LOST = 0x118,
+    SFX_RIBBETOPIA_NO_GROUND_LAND = 0x118, /* the shot-lost splat: Ribbetopia's entry of g_landingSurfaceSfxIds' no-ground row */
     SFX_RIBBETOPIA_FROG_IN = 0x119,
     SFX_RIBBETOPIA_TELEPORT = 0x11A,
     SFX_RIBBETOPIA_TELEPORT_LAUNCH = 0x11B,

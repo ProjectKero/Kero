@@ -1037,7 +1037,7 @@ static inline void StepAlongPath(Actor *actor, s32 axis, f32 dist, RenderSlotExt
  * sibling of UpdateStrikeTrajectoryMovementState without the entry sound. Past the threshold it
  * re-seeks the track cursor on the first frame, walks the track one step,
  * turns the heading onto the motion, hands off to event 0xC from 0x14D on,
- * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result 5 starts
+ * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result GROUND_HEIGHT_CEILING starts
  * the landing event 0x17 at the classifier's hit position, any other
  * non-negative result lifts the actor to the height it found. Before the
  * threshold it blends the position along the basis vector and creeps the
@@ -1069,7 +1069,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
             f32 height;
             s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
 
-            if (result == 5) {
+            if (result == GROUND_HEIGHT_CEILING) {
                 extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
                 SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
@@ -1115,7 +1115,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
  *
  * Once `obj->animTime >= 0x50c` (the track-following branch) it also calls
  * `SetMovementPose(self, MOVEMENT_POSE_FLY_RISING)` past 0x580, then always
- * `FindGroundHeightWithOctree`: 5 copies `g_groundHitPlane->normal` into
+ * `FindGroundHeightWithOctree`: GROUND_HEIGHT_CEILING copies `g_groundHitPlane->normal` into
  * `obj->wallNormal`, clears `obj->supportNode` and switches to pose 0x17; >= 0 sets
  * `actor->pos.y = localVec[0] + obj->rootPos.z`. Only below 0x50c does it blend
  * the root motion, RefineActorGroundY and search the trajectory array;
@@ -1150,7 +1150,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
             }
             result = FindGroundHeightWithOctree(actor, obj, &height, NULL);
 
-            if (result == 5) {
+            if (result == GROUND_HEIGHT_CEILING) {
                 obj->wallNormal = g_groundHitPlane->normal;
                 obj->supportNode = 0;
                 SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
@@ -1180,7 +1180,7 @@ static inline void AimLobMarker(MotionSweep *marker, f32 angle, RenderSlotExtraD
 static inline void LoseShot(Actor *actor, s32 pose) {
     g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
     g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
-    PlaySfxAtPositionB(SFX_SHOT_LOST, &actor->pos, 100.0f);
+    PlaySfxAtPositionB(SFX_RIBBETOPIA_NO_GROUND_LAND, &actor->pos, 100.0f);
     SetMovementPose(actor, pose);
 }
 
@@ -1241,7 +1241,7 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
             actor->pos = *node;
 
             if (atEnd) {
-                /* A lava bounce. The fifth one ends the run (SFX_SHOT_LOST, pose 0xE);
+                /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
                  * earlier ones play the bounce sounds, start the sparkle trail and
                  * steer along the stick. Without a stick direction (and always after
                  * the fifth) the bounce turns a random amount, then the trail marker
@@ -1309,7 +1309,7 @@ steered:
  * by the movement kind in extra->modelKind). Past the threshold it re-seeks the
  * track cursor on the first frame, walks the track one step, turns the
  * heading onto the motion, hands off to event 0xC from 0xE9 on,
- * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result 5 starts
+ * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result GROUND_HEIGHT_CEILING starts
  * the landing event 0x17 at the classifier's hit position, any other
  * non-negative result lifts the actor to the height it found. Before the
  * threshold it blends the position along the basis vector and creeps the
@@ -1343,7 +1343,7 @@ void UpdateWhiffTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra
             f32 height;
             s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
 
-            if (result == 5) {
+            if (result == GROUND_HEIGHT_CEILING) {
                 extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
                 SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
@@ -1611,20 +1611,20 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
     {
         s32 code = FindGroundHeight(actor, obj, 0);
         switch (code) {
-        case 0:
-        case 1:
-        case 3:
+        case GROUND_HEIGHT_OCTREE:
+        case GROUND_HEIGHT_FLOOR:
+        case GROUND_HEIGHT_STEPPABLE_NODE:
             SetMovementPose(actor, MOVEMENT_POSE_LAND_PATH_END); return;
-        case 4:
+        case GROUND_HEIGHT_BOUNDED_PLATFORM:
             if (obj->animIndex == 0x14) {
                 SetMovementPose(actor, MOVEMENT_POSE_DESCEND_WINDOW);
                 return;
             }
             /* fallthrough */
-        case 2:
+        case GROUND_HEIGHT_PLATFORM:
             SetMovementPose(actor, MOVEMENT_POSE_DESCEND_BLEND); return;
         default:
-        case -1: {
+        case GROUND_HEIGHT_NONE: {
             Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
 
             if (hitNode != NULL) {
@@ -1912,7 +1912,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             SeatOnGround(actor, extra);
         }
 
-        if (FindGroundHeight(actor, extra, 0) == 0) {
+        if (FindGroundHeight(actor, extra, 0) == GROUND_HEIGHT_OCTREE) {
             s32 sel;
 
             extra->markerSfx = g_scene->octree->cachedKind;
@@ -2516,7 +2516,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
                         band2 = FindFirstGroundHit(&hitProbe);
 
                         if (band2 != 0 && (hitProbe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
-                            /* A lava bounce. The fifth one ends the run (SFX_SHOT_LOST, pose 0xE);
+                            /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
                              * earlier ones play the bounce sounds, start the sparkle trail and
                              * steer along the stick. Without a stick direction (and always after
                              * the fifth) the bounce turns a random amount, then the trail marker
@@ -2699,7 +2699,7 @@ void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) 
         bound = FloorBoundAt(&probe, &actor->pos);
 
         if (bound > actor->pos.y + actor->extentMin.y) {
-            /* A lava bounce. The fifth one ends the run (SFX_SHOT_LOST, pose 0xE);
+            /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
              * earlier ones play the bounce sounds, start the sparkle trail and
              * steer along the stick. Without a stick direction (and always after
              * the fifth) the bounce turns a random amount, then the trail marker
@@ -3342,7 +3342,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 
         if ((probe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED) && !(obj->preset->abilityFlags & 2)) {
             if (GetActiveItem(g_levelData->flags) != 0xa) {
-                /* A lava bounce. The fifth one ends the run (SFX_SHOT_LOST, pose 0xE);
+                /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
                  * earlier ones play the bounce sounds, start the sparkle trail and
                  * steer along the stick. Without a stick direction (and always after
                  * the fifth) the bounce turns a random amount, then the trail marker
@@ -3414,7 +3414,7 @@ steered:
  * course mode 3 starts the frog-in camera. Once the animation has ended
  * (0x80000000) it copies the active view's camera into view 0 (mode 3),
  * seats the actor on the ground and ends: with no ground, or ground marked
- * 0x8000, it plays SFX_SHOT_LOST once and takes pose 6, otherwise it abandons
+ * 0x8000, it plays SFX_RIBBETOPIA_NO_GROUND_LAND once and takes pose 6, otherwise it abandons
  * ground movement.
  *
  * While none of flags 0x1A are set it follows the sweep path: the next path
@@ -3465,7 +3465,7 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
             /* fallthrough */
         case 0:
             if (!(g_levelData->flags & LEVEL_FLAG_SHOT_LOST)) {
-                PlaySfxAtPositionB(SFX_SHOT_LOST, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_RIBBETOPIA_NO_GROUND_LAND, &actor->pos, 100.0f);
                 g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             }
             SetMovementPose(actor, MOVEMENT_POSE_RESTING);
@@ -3627,18 +3627,18 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
         void *hitOut;
         s32 kind = FindGroundHeight(actor, obj, &hitOut);
         switch (kind) {
-        case 0:
+        case GROUND_HEIGHT_OCTREE:
             if (g_scene->octree->cachedPlane.normal.y >= 0.25881904f) {
                 obj->flags |= RENDER_SLOT_LANDED;
                 return;
             }
             break;
-        case 3:
+        case GROUND_HEIGHT_STEPPABLE_NODE:
             obj->contact = hitOut;
             /* fallthrough */
-        case 1:
-        case 2:
-        case 4:
+        case GROUND_HEIGHT_FLOOR:
+        case GROUND_HEIGHT_PLATFORM:
+        case GROUND_HEIGHT_BOUNDED_PLATFORM:
             obj->flags |= RENDER_SLOT_LANDED;
             break;
         default:
@@ -3788,7 +3788,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32
                     break;
                 }
                 retried = 1;
-                if (FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == 1 && (holder = GetExtraData(ground)) != NULL
+                if (FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == GROUND_HEIGHT_FLOOR && (holder = GetExtraData(ground)) != NULL
                     && holder->type == ACTOR_TYPE_ANIMATION && ground != obj->groundNode && (link = holder->extraData)->kind == ANIMATION_KIND_CONVEYOR_BELT) {
                     obj->groundNode = ground;
                     continue;
@@ -4959,7 +4959,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
 
 sel2_no_ground:
             if (!(g_levelData->flags & LEVEL_FLAG_SHOT_LOST)) {
-                PlaySfxAtPositionB(SFX_SHOT_LOST, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(SFX_RIBBETOPIA_NO_GROUND_LAND, &actor->pos, 100.0f);
                 g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             }
             SetMovementPose(actor, MOVEMENT_POSE_RESTING);

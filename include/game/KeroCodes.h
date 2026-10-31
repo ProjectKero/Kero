@@ -7,7 +7,7 @@
  * come from g_keroOps in src/game/KeroVM.c, natives from
  * config/GKREB2/kero_native_table.txt. */
 #define KERO_NATIVE_BASE 0x100
-#define KERO_NATIVE_COUNT 508  /* entries in g_keroNatives */
+#define KERO_NATIVE_COUNT 508 /* entries in g_keroNatives */
 
 typedef enum KeroCode {
     KERO_OP_NOP = 0,
