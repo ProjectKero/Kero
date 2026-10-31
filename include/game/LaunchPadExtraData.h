@@ -13,6 +13,19 @@
 #define LAUNCH_PAD_FLAG_EVENT_3_RAN 4 /* the third has run */
 #define LAUNCH_PAD_FLAG_AIM_DONE 8    /* the aim is done */
 
+/* LaunchPadExtraData.state: the pad takes a frog, closes its parts over it, plays a sequence of
+ * events, aims and fires it. */
+typedef enum LaunchPadState {
+    LAUNCH_PAD_STATE_WAITING = 0,      /* waits for the player (LaunchPadCatchPlayer) */
+    LAUNCH_PAD_STATE_CLOSING = 1,      /* closes the parts one after another, 0.1 seconds apart */
+    LAUNCH_PAD_STATE_SEQUENCE = 2,     /* events 1 to 3 at one, two and three seconds, then event 4 */
+    LAUNCH_PAD_STATE_LOAD = 3,         /* runs event 5 and puts the held player on the pad */
+    LAUNCH_PAD_STATE_AIM_AND_FIRE = 4, /* LaunchPadAimAndFire */
+    LAUNCH_PAD_STATE_LET_GO = 5,       /* waits 0.3 seconds, then drops the player */
+    LAUNCH_PAD_STATE_WAIT_PLAYER_GONE = 6,
+    LAUNCH_PAD_STATE_RESET = 7         /* resets the pad and hides its parts (also the state after Init) */
+} LaunchPadState;
+
 /* The extra data of a Launch Pad (code 0x3B): it takes hold of the frog,
  * aims it and fires it. Only the fields TickLaunchPad and its helpers
  * use are named. */
@@ -23,7 +36,7 @@ typedef struct LaunchPadExtraData {
     s16 partValues[11];     /* 0x4C: copied to each part's extra data when the launch pad takes hold */
     u16 flags;              /* 0x62: LAUNCH_PAD_FLAG_* */
     s8 partCount;           /* 0x64 */
-    u8 state;               /* 0x65: 0 waiting, 1 closing, 2 firing sequence, 3 fire, 4 aim and launch, 5 let go, 6 wait, 7 reset */
+    u8 state;               /* 0x65: a LaunchPadState */
     f32 timer;              /* 0x68: seconds in the current state */
     f32 radius;             /* 0x6C: how close the player must be to be taken */
     Vec aim;                /* 0x70: the direction it fires along */

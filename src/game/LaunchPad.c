@@ -77,7 +77,7 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
     extra->radius = value;
     extra->timer = 0.0f;
     extra->timer = 0.0f;
-    extra->state = 7;
+    extra->state = LAUNCH_PAD_STATE_RESET;
     extra->partCount = 0;
     extra->range = 0.0f;
     extra->yaw = yaw;
@@ -190,7 +190,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
                     player->pos.y = actor->pos.y - 0.5f;
                     ScaleAddVec(&player->pos, &aim, -1.0f, &player->pos);
                     ctx->timer = 0.0f;
-                    ctx->state = 1;
+                    ctx->state = LAUNCH_PAD_STATE_CLOSING;
                     return 1;
                 }
             }
@@ -290,7 +290,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             NormalizeVec3(&fire);
             StartWalkerLaunch(held, &fire, 1.5f * length, -(factor * dot));
             ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * -ctx->pitch / 180.0f;
-            StartLaunchPadStep(actor, 7, ctx, 5);
+            StartLaunchPadStep(actor, 7, ctx, LAUNCH_PAD_STATE_LET_GO);
             return 0;
         }
     }
@@ -332,10 +332,10 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
     LaunchPadExtraData *ctx = actor->extraData;
 
     switch (ctx->state) {
-    case 0:
+    case LAUNCH_PAD_STATE_WAITING:
         LaunchPadCatchPlayer(scene, actor, ctx);
         break;
-    case 1:
+    case LAUNCH_PAD_STATE_CLOSING:
         if (!(actor->flags & ACTOR_FLAG_HAS_EVENT) || (ctx->event->waitFlags & KERO_WAIT_ENDED)) {
             ctx->timer += scene->frameDt;
             if (ctx->timer >= 0.1f * ctx->partIndex && ctx->partIndex < ctx->timer / 0.1f) {
@@ -347,11 +347,11 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
             }
             if (ctx->partIndex >= ctx->partCount) {
                 ctx->timer = 0.0f;
-                ctx->state = 2;
+                ctx->state = LAUNCH_PAD_STATE_SEQUENCE;
             }
         }
         break;
-    case 2:
+    case LAUNCH_PAD_STATE_SEQUENCE:
         ctx->timer += scene->frameDt;
         if (1.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_1_RAN)) {
             StartActorEvent(actor, 1);
@@ -366,10 +366,10 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
             StartActorEvent(actor, 4);
             PlaySfxAtPositionB(SFX_LAUNCH_PAD_FINISH, &actor->pos, 20.0f);
             ctx->timer = 0.0f;
-            ctx->state = 3;
+            ctx->state = LAUNCH_PAD_STATE_LOAD;
         }
         break;
-    case 3: {
+    case LAUNCH_PAD_STATE_LOAD: {
         Actor *held = ctx->held;
 
         StartActorEvent(actor, 5);
@@ -377,33 +377,33 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         PlaySfxAtPositionB(SFX_HIT_BOMB_LAUNCH_PAD_UFO, &actor->pos, 40.0f);
         held->pos = actor->pos;
         ctx->timer = 0.0f;
-        ctx->state = 4;
+        ctx->state = LAUNCH_PAD_STATE_AIM_AND_FIRE;
         break;
     }
-    case 4:
+    case LAUNCH_PAD_STATE_AIM_AND_FIRE:
         LaunchPadAimAndFire(scene, actor, ctx);
         break;
-    case 5:
+    case LAUNCH_PAD_STATE_LET_GO:
         ctx->timer += scene->frameDt;
         if (ctx->timer >= 0.3f) {
             ctx->held = NULL;
             ctx->timer = 0.0f;
-            ctx->state = 6;
+            ctx->state = LAUNCH_PAD_STATE_WAIT_PLAYER_GONE;
         }
         break;
-    case 6:
+    case LAUNCH_PAD_STATE_WAIT_PLAYER_GONE:
         if (g_levelData->player == NULL) {
-            StartLaunchPadStep(actor, 8, ctx, 7);
+            StartLaunchPadStep(actor, 8, ctx, LAUNCH_PAD_STATE_RESET);
         }
         break;
-    case 7:
+    case LAUNCH_PAD_STATE_RESET:
         ctx->timer = 0.0f;
         ctx->event = NULL;
         ctx->flags &= ~(LAUNCH_PAD_FLAG_EVENT_1_RAN | LAUNCH_PAD_FLAG_EVENT_2_RAN | LAUNCH_PAD_FLAG_EVENT_3_RAN);
         ctx->flags |= LAUNCH_PAD_FLAG_AIM_DONE;
         ctx->partIndex = 0;
         ctx->timer = 0.0f;
-        ctx->state = 0;
+        ctx->state = LAUNCH_PAD_STATE_WAITING;
         HideLaunchPadParts(actor);
         break;
     }
