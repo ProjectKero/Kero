@@ -360,11 +360,11 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
 static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, Vec *pos, register AttachInfluence *w) {
     register f32 *src = &pos->x;
     register f32 v;
-    register f32 pXY;
-    register f32 rowB;
-    register f32 oZ;
     register f32 rowA;
+    register f32 rowB;
     register f32 oXY;
+    register f32 oZ;
+    register f32 pXY;
     register f32 pZ;
 
 #ifdef __MWERKS__ // clang-format off
@@ -411,7 +411,7 @@ static inline ParsedBlobHeader *GetSlotModel(RenderSlotExtraData *slot) {
 /**
  * @note Address: 0x8012B7E4
  * @note Size: 0x2F0
- * @note Match: 99.26% (fuzzy) 17 (objcmp) 17 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Poses the render slot's skeleton at its current animation time and builds
  * the matrix that takes it from model space to the world: a correction that
@@ -434,10 +434,9 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     AlignedMtx44 local;
     ParsedBlobHeader *model;
     RenderSlotExtraData *slot;
-    struct {
-        f32 zero;
-        s32 i;
-    } loop;
+    AttachPoint *point;
+    f32 zero;
+    s32 i;
 
     slot = actor->extraData;
     model = GetSlotModel(slot);
@@ -467,19 +466,19 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     BuildNodeLocalToWorldMtx(local.m, actor);
     ConcatMtx44(world.m, world.m, local.m);
 
-    loop.zero = 0.0f;
-    for (loop.i = 0; loop.i < count; loop.i++) {
+    zero = 0.0f;
+    for (i = 0; i < count; i++) {
         s32 index = *indices++;
 
-        cur = &out[loop.i];
+        cur = &out[i];
 
-        SplatVec(cur, loop.zero);
+        SplatVec(cur, zero);
         if (index < model->attachPointCount) {
-            AttachPoint *point = model->attachPoints;
             AttachInfluence *influence;
             AnimBone *bones;
             s32 j;
 
+            point = model->attachPoints;
             j = index;
             while (j-- != 0) {
                 point = (AttachPoint *) ((u8 *) point + point->influenceCount * 4);
