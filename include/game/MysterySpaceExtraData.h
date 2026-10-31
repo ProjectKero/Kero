@@ -8,6 +8,22 @@
 
 struct Actor;
 
+/* MysterySpaceExtraData.state: a balloon takes hold of a player that lands in it, pops to show its
+ * gimmick model, which turns for four seconds, and lets the player go. */
+typedef enum MysterySpaceState {
+    MYSTERY_SPACE_STATE_WAITING = 0,          /* waits for a player landing inside its radius */
+    MYSTERY_SPACE_STATE_WAIT_GRAB_EVENT = 1,  /* waits for the grab event, then runs event 1 */
+    MYSTERY_SPACE_STATE_PAUSE = 2,            /* half a second */
+    MYSTERY_SPACE_STATE_POP = 3,              /* event 2: the balloon hides and the gimmick model appears with a burst */
+    MYSTERY_SPACE_STATE_SPIN = 4,             /* the model turns for four seconds */
+    MYSTERY_SPACE_STATE_SPIN_DONE = 5,
+    MYSTERY_SPACE_STATE_HIDE_MODEL = 6,       /* event 3: the model is hidden again */
+    MYSTERY_SPACE_STATE_SETTLE = 7,
+    MYSTERY_SPACE_STATE_RELEASE = 8,          /* event 4: lets the player go and stops ticking */
+    MYSTERY_SPACE_STATE_SHOW_BALLOON = 9,     /* un-hides the balloon once the level has no player */
+    MYSTERY_SPACE_STATE_RESET = 10            /* puts it back to its start once the level has no player */
+} MysterySpaceState;
+
 /* Actor.extraData of a Mystery Space (actor code 0x31), the red ? balloon
  * hovering over a spot the player can land on: it bobs about `home` until the
  * level's player lands inside its radius, then pops and shows one of the
@@ -19,7 +35,7 @@ typedef struct MysterySpaceExtraData {
 #define MYSTERY_SPACE_FLAG_POP_SOUND_PLAYED 0x2 /* the pop sound has played */
 
     struct Actor *target;    /* 0x1C: the player that landed */
-    u8 state;                /* 0x20: see TickMysterySpace */
+    u8 state;                /* 0x20: a MysterySpaceState */
     s8 kind;                 /* 0x21: row (plus one) of kGimmickModelOffsets, -1 for none */
     u8 flags;                /* 0x22: MYSTERY_SPACE_FLAG_* */
     u8 mode;                 /* 0x23: 1 or 2 makes it bob */

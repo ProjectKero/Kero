@@ -287,7 +287,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
     f32 *radiusRef = &extra->radius;
 
     switch (extra->state) {
-    case 0:
+    case MYSTERY_SPACE_STATE_WAITING:
         player = g_levelData->player;
         if ((extra->flags & MYSTERY_SPACE_FLAG_ARMED) && player != NULL) {
             CarriedExtraData *playerExtra = (CarriedExtraData *) player->extraData;
@@ -313,30 +313,30 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
                         PlaySfxAtPositionB(SFX_MYSTERY_SPACE_GRAB, &actor->pos, 40.0f);
                         GrabFrog(player, -1, 1);
                         extra->target = player;
-                        extra->state = 1;
+                        extra->state = MYSTERY_SPACE_STATE_WAIT_GRAB_EVENT;
                     }
                 }
             }
         }
         break;
-    case 1:
+    case MYSTERY_SPACE_STATE_WAIT_GRAB_EVENT:
         if (extra->event != NULL) {
             if (extra->event->waitFlags & KERO_WAIT_ENDED) {
                 extra->event = NULL;
             }
         } else {
             StartActorEvent(actor, 1);
-            extra->state = 2;
+            extra->state = MYSTERY_SPACE_STATE_PAUSE;
         }
         break;
-    case 2:
+    case MYSTERY_SPACE_STATE_PAUSE:
         extra->timer += scene->frameDt;
         if (extra->timer >= 0.5f) {
             extra->timer = 0.0f;
-            extra->state = 3;
+            extra->state = MYSTERY_SPACE_STATE_POP;
         }
         break;
-    case 3:
+    case MYSTERY_SPACE_STATE_POP:
         StartActorEvent(actor, 2);
         PlaySfxAtPositionB(SFX_MYSTERY_SPACE_EVENT, &actor->pos, 20.0f);
         actor->flags |= ACTOR_FLAG_HIDDEN;
@@ -356,13 +356,13 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
             burst->flags |= ACTOR_FLAG_ROTATED;
         }
         extra->timer = 0.0f;
-        extra->state = 4;
+        extra->state = MYSTERY_SPACE_STATE_SPIN;
         break;
-    case 4:
+    case MYSTERY_SPACE_STATE_SPIN:
         extra->timer += scene->frameDt;
         if (extra->timer >= 4.0f) {
             extra->timer = 0.0f;
-            extra->state = 5;
+            extra->state = MYSTERY_SPACE_STATE_SPIN_DONE;
         } else {
             PlainMtx44 turn;
 
@@ -374,43 +374,43 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
             RotateVectors(turn.m, &extra->model->rot[0], &extra->model->rot[0], 3);
         }
         break;
-    case 5:
+    case MYSTERY_SPACE_STATE_SPIN_DONE:
         extra->timer = 0.0f;
-        extra->state = 6;
+        extra->state = MYSTERY_SPACE_STATE_HIDE_MODEL;
         break;
-    case 6:
+    case MYSTERY_SPACE_STATE_HIDE_MODEL:
         StartActorEvent(actor, 3);
         extra->timer = 0.0f;
         extra->model->flags |= ACTOR_FLAG_HIDDEN;
-        extra->state = 7;
+        extra->state = MYSTERY_SPACE_STATE_SETTLE;
         break;
-    case 7:
+    case MYSTERY_SPACE_STATE_SETTLE:
         extra->timer = 0.0f;
-        extra->state = 8;
+        extra->state = MYSTERY_SPACE_STATE_RELEASE;
         break;
-    case 8:
+    case MYSTERY_SPACE_STATE_RELEASE:
         StartActorEvent(actor, 4);
         AbandonGroundMovement(extra->target, extra->target->extraData);
         extra->target = NULL;
         actor->flags |= ACTOR_FLAG_DISABLED;
         break;
-    case 9:
+    case MYSTERY_SPACE_STATE_SHOW_BALLOON:
         if (g_levelData->player == NULL) {
             actor->flags &= ~ACTOR_FLAG_HIDDEN;
         }
         break;
-    case 10:
+    case MYSTERY_SPACE_STATE_RESET:
         if (g_levelData->player == NULL) {
             extra->timer = 0.0f;
             extra->model = NULL;
             extra->kind = -1;
             extra->unused30 = 0.0f;
-            extra->state = 0;
+            extra->state = MYSTERY_SPACE_STATE_WAITING;
         }
         break;
     }
     if (!(actor->flags & ACTOR_FLAG_DISABLED) && !(actor->flags & ACTOR_FLAG_HIDDEN) && (extra->mode == 1 || extra->mode == 2)
-        && (extra->state == 0 || extra->state == 1 || extra->state == 2)) {
+        && (extra->state == MYSTERY_SPACE_STATE_WAITING || extra->state == MYSTERY_SPACE_STATE_WAIT_GRAB_EVENT || extra->state == MYSTERY_SPACE_STATE_PAUSE)) {
         actor->pos.x = 0.5f * noise2(extra->home.x, scene->elapsedTime / 2.0f) + extra->home.x;
         actor->pos.y = 0.1f * noise2(extra->home.y, scene->elapsedTime / 2.0f) + extra->home.y;
         actor->pos.z = 0.5f * noise2(extra->home.z, scene->elapsedTime / 2.0f) + extra->home.z;
