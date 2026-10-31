@@ -920,7 +920,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 surface) {
     {
         u32 flags = g_levelData->flags;
 
-        if (flags & 0x800) {
+        if (flags & LEVEL_FLAG_FORCE_ADVANCE) {
             return 0;
         }
         if (GetActiveItem(flags) == ITEM_DE_BOUNCER) {

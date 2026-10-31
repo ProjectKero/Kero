@@ -1663,7 +1663,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     {
         s32 flags = level->flags;
-        if ((flags & 0x80000000) && ((s32) level->shot.mode == 0)) {
+        if ((flags & LEVEL_FLAG_SHOT_HUD) && ((s32) level->shot.mode == 0)) {
             level->flags = (flags & ~LEVEL_FLAG_SHOT_HUD);
         }
     }
@@ -1671,7 +1671,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     {
         s32 flags = level->flags;
         if (!(flags & LEVEL_FLAG_SCRIPT_CAMERA)) {
-            if ((flags & 0x02000000) && (((RenderSlotExtraData *) frog->extraData)->pose != MOVEMENT_POSE_TUBE)) {
+            if ((flags & LEVEL_FLAG_CAMERA_DISTANCE_SAVED) && (((RenderSlotExtraData *) frog->extraData)->pose != MOVEMENT_POSE_TUBE)) {
                 f32 diff = level->savedGoalDistance - view->goalDistance;
 
                 if (fabsf(diff) > 0.05f) {
@@ -1702,9 +1702,9 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             PlaySfxAtPositionB(g_frogKindSfxIds[((RenderSlotExtraData *) frog->extraData)->modelKind], &childB->pos, 100.0f);
                             if (rec->padSlotIndex >= 0) {
                                 s32 flags2 = level->flags;
-                                if (flags2 & 0x80) {
+                                if (flags2 & LEVEL_FLAG_WEAK_LAUNCH) {
                                     InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
-                                } else if (flags2 & 0x100) {
+                                } else if (flags2 & LEVEL_FLAG_PERFECT_LAUNCH) {
                                     InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 768.0f, 255.0f, 0.0f);
                                 } else {
                                     InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1108.0f, 255.0f, 0.0f);
@@ -1720,14 +1720,14 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         StartSceneViewFollow(view, frog, 1);
                     } else {
                         s32 flags3 = level->flags;
-                        if (flags3 & 0x20) {
+                        if (flags3 & LEVEL_FLAG_SHOT_LOST) {
                             if (level->overlayMode != 3) {
                                 level->overlayMode = 3U;
                                 AddPlayerSlotCounterDelta(1, 1);
                                 PlayUISound(SFX_FROG_LANDED);
                             }
                         } else {
-                            if (!(flags3 & 0x200)) {
+                            if (!(flags3 & LEVEL_FLAG_REST_HUD)) {
                                 level->flags = (flags3 | LEVEL_FLAG_REST_HUD);
                                 level->overlaySlide = 0.0f;
                             } else {
@@ -1806,7 +1806,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
                 case 13: {
                     s32 flags5 = level->flags;
-                    if (!(flags5 & 0x10)) {
+                    if (!(flags5 & LEVEL_FLAG_REWOUND)) {
                         Vec pos;
                         s32 rank;
                         pos = frog->pos;
@@ -1849,7 +1849,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     }
                     {
                         s32 flags7 = level->flags;
-                        if (!(flags7 & 0x02000000)) {
+                        if (!(flags7 & LEVEL_FLAG_CAMERA_DISTANCE_SAVED)) {
                             level->flags = (flags7 | LEVEL_FLAG_CAMERA_DISTANCE_SAVED);
                             level->savedGoalDistance = view->goalDistance;
                         }
