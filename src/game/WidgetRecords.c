@@ -356,7 +356,7 @@ void DrawActiveWidgetRecords(void) {
         s32 mask = mgr->activeMask;
 
         if (mgr->resourceSlot->handle == -1) {
-            LoadTextureCacheEntry(mgr->resourceSlot, 1, 0x430);
+            LoadTextureCacheEntry(mgr->resourceSlot, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
         }
 
         for (i = 0, activeCount = 0; mask != 0; i++) {

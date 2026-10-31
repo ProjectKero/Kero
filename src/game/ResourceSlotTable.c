@@ -109,7 +109,7 @@ void LoadResourceSlot(s32 slot) {
     TextureCacheEntry *entry = &g_resourceSlotTable[slot];
 
     if (entry->handle == -1) {
-        LoadTextureCacheEntry(entry, 1, 0x430);
+        LoadTextureCacheEntry(entry, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
     }
 }
 

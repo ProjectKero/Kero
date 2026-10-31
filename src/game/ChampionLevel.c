@@ -2385,7 +2385,7 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     }
     if (op == 3) {
         if (!IsResourceSlotLoaded(8)) {
-            LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
+            LoadTextureCacheEntry(GetResourceSlot(8), 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
         }
         SetFontAtlas(0);
         row.x = 0xFE;

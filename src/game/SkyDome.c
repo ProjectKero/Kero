@@ -511,7 +511,7 @@ BOOL SetSkyDomeTexture(SkyDome *dome, TexBindingCache *cache, s32 slot, u16 texI
 
         memset(&desc, 0, sizeof(DrawItemListDesc));
         desc.defaultChanColor.packed = 0xFFFFFFFF;
-        desc.flags |= 0x14A;
+        desc.flags |= DRAW_ITEM_LIST_FLAG_UNUSED_100 | DRAW_ITEM_LIST_FLAG_UNUSED_40 | DRAW_ITEM_LIST_FLAG_UNUSED_08 | DRAW_ITEM_LIST_FLAG_UNUSED_02;
         desc.itemCount = 1;
         desc.item.texIndex = texId;
         desc.item.wrapT = GX_CLAMP;

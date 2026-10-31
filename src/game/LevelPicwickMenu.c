@@ -1147,7 +1147,7 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
     {
         TextureCacheEntry *slot4 = GetResourceSlot(4);
         if (slot4->handle == -1) {
-            LoadTextureCacheEntry(slot4, 1, 0x430);
+            LoadTextureCacheEntry(slot4, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
         }
         EnableBlendingA();
         BindTexture(slot4->boundIndex);
@@ -1168,7 +1168,7 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
     {
         TextureCacheEntry *slot3 = GetResourceSlot(3);
         if (slot3->handle == -1) {
-            LoadTextureCacheEntry(slot3, 1, 0x430);
+            LoadTextureCacheEntry(slot3, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
         }
         EnableBlendingA();
         BindTexture(slot3->boundIndex);
@@ -1185,7 +1185,7 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
     {
         TextureCacheEntry *slot6 = GetResourceSlot(6);
         if (slot6->handle == -1) {
-            LoadTextureCacheEntry(slot6, 1, 0x430);
+            LoadTextureCacheEntry(slot6, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
         }
 
         /* The active player's stocked items. */

@@ -66,7 +66,7 @@ void ClearTexObjCache(TexObjCache *cache) {
     s32 i;
 
     for (i = 0; i < cache->count; i++) {
-        if (cache->entries[i].flags & 0x80) {
+        if (cache->entries[i].flags & TEX_CACHE_FLAG_OWNS_DATA) {
             Z_Free(cache->entries[i].data);
         }
     }
@@ -150,7 +150,7 @@ void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
         memset(&desc, 0, sizeof(DrawItemListDesc));
         InitDrawItemRecord(&desc.item);
         desc.defaultChanColor.packed = 0xFFFFFFFF;
-        desc.flags |= bindFlags | 0x142;
+        desc.flags |= bindFlags | DRAW_ITEM_LIST_FLAG_UNUSED_100 | DRAW_ITEM_LIST_FLAG_UNUSED_40 | DRAW_ITEM_LIST_FLAG_UNUSED_02;
         desc.itemCount = 1;
         desc.item.texIndex = tex->handle;
 

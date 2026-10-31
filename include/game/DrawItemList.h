@@ -40,6 +40,10 @@ typedef union PackedColor {
 } PackedColor;
 
 /* DrawItemList.flags */
+#define DRAW_ITEM_LIST_FLAG_UNUSED_02 0x2   /* set by the setup helpers; nothing tests it */
+#define DRAW_ITEM_LIST_FLAG_UNUSED_08 0x8
+#define DRAW_ITEM_LIST_FLAG_UNUSED_40 0x40
+#define DRAW_ITEM_LIST_FLAG_UNUSED_100 0x100
 #define DRAW_ITEM_LIST_FLAG_BLEND 0x10           /* blend */
 #define DRAW_ITEM_LIST_FLAG_ALPHA_TEST 0x20      /* alpha test */
 #define DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE 0x400 /* with the colour sources clear, the stage alpha comes from defaultChanColor too */

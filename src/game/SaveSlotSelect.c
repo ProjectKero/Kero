@@ -2066,7 +2066,7 @@ s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 ar
         x = record->pos.x;
         y = record->pos.y;
         if (IsResourceSlotLoaded(8) == 0) {
-            LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
+            LoadTextureCacheEntry(GetResourceSlot(8), 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
         }
         SetFontAtlas(0);
         for (i = 0; i < record->itemCount; i++) {

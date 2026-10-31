@@ -199,7 +199,7 @@ static inline void DrawHelpPopupItemMarkers(PadTriggerPopupRecord *popup) {
 /* Binds `entry`'s texture, loading it first if it is not loaded yet. */
 static inline void BindLoadedTexture(TextureCacheEntry *entry) {
     if (entry->handle == -1) {
-        LoadTextureCacheEntry(entry, 1, 0x430);
+        LoadTextureCacheEntry(entry, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
     }
     BindTexture(entry->boundIndex);
 }

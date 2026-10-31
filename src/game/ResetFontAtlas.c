@@ -64,7 +64,7 @@ BOOL ResetFontAtlas(FontAtlasContext *atlas) {
     DrawItemListDesc desc;
 
     memset(&desc, 0, sizeof(DrawItemListDesc));
-    desc.flags |= 0x472;
+    desc.flags |= DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_UNUSED_40 | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND | DRAW_ITEM_LIST_FLAG_UNUSED_02;
     desc.defaultChanColor.packed = 0xFFFFFFFF;
 
     atlas->fontTexIndex = AddTexObjCacheEntry(renderState->texObjCache, atlas->image + 1, atlas->image);

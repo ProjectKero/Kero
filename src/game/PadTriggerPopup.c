@@ -204,7 +204,7 @@ void DrawActivePadTriggerPopupRecords(void) {
                 s32 texture;
 
                 if (slot != NULL && slot->handle == -1) {
-                    LoadTextureCacheEntry(slot, 1, 0x430);
+                    LoadTextureCacheEntry(slot, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
                 }
                 localMask &= ~bit;
                 texture = GetTextureCacheBoundIndex(slot);

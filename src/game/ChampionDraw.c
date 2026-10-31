@@ -1814,7 +1814,7 @@ void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
  */
 void DrawIndexedLevelBox(u32 index, s32 unused) {
     if (IsResourceSlotLoaded(8) == 0) {
-        LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
+        LoadTextureCacheEntry(GetResourceSlot(8), 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
     }
 
     BindTexture(GetResourceSlotBinding(8));

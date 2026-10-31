@@ -69,7 +69,7 @@ void SetFadeWipeTexture(FadeState *fadeState, TextureCacheEntry *entry) {
     fadeState->texEntry = entry;
     if (entry != NULL) {
         if (entry->handle == -1) {
-            LoadTextureCacheEntry(entry, 1, 0x410);
+            LoadTextureCacheEntry(entry, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_BLEND);
         }
         rs = &g_renderState;
         slot = GetTextureCacheSlot(rs->texBindingCache, entry->boundIndex);
