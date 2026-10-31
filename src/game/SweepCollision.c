@@ -1137,17 +1137,16 @@ s32 TestAabbAgainstFrustum(Actor *node, Vec *corners) {
     return mask == 0;
 }
 
-/* SubVecXZ(dst, a, b), returning dst's squared XZ length.
+/* SubVecXZ(dst, a, b), returning dst->x squared.
  * Artificial: SubVecXZ split around the read of dst->x, so its z store
  * comes after that read and the caller reloads dst->x later; kept for
  * register allocation (retail's EdgeNearAxisXZ reloads x but not z). */
-static inline f32 SubVecXZLengthSq(register Vec *dst, register Vec *a, register Vec *b) {
+static inline f32 SubVecXZSquareX(register Vec *dst, register Vec *a, register Vec *b) {
     f32 x;
     register f32 ax;
     register f32 az;
     register f32 bx;
     register f32 bz;
-    f32 z;
 
     asm {
         psq_l  ax, 0(a), 1, 0
@@ -1163,8 +1162,6 @@ static inline f32 SubVecXZLengthSq(register Vec *dst, register Vec *a, register 
         psq_st az, 8(dst), 1, 0
     }
     x = x * x;
-    z = dst->z;
-    x += z * z;
     return x;
 }
 
@@ -1176,6 +1173,7 @@ static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiu
     f32 lenSq;
     f32 t;
     f32 distSq;
+    f32 dz;
 
     if (a->y < bottom && b->y < bottom) {
         return FALSE;
@@ -1183,12 +1181,15 @@ static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiu
     if (a->y > top && b->y > top) {
         return FALSE;
     }
-    lenSq = SubVecXZLengthSq(&delta, b, a);
+    lenSq = SubVecXZSquareX(&delta, b, a);
+    dz = delta.z;
+    lenSq += dz * dz;
     if (lenSq < kSegmentIntersectEpsilon) {
         distSq = LengthSqXZ(a->z, a->x);
     } else {
-        t = delta.x * a->x;
-        t = delta.z * a->z + t;
+        t = delta.x;
+        t *= a->x;
+        t = dz * a->z + t;
         t = -t;
         if (t <= kSegmentIntersectZero) {
             distSq = LengthSqXZ(a->z, a->x);
@@ -1217,7 +1218,7 @@ static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 99.63% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
+ * @note Match: 99.71% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * Whether the capsule node `node` touches the box with the eight world-space
  * corners `corners`. The corners are moved into the node's frame; the box
