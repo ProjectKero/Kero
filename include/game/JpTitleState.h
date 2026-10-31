@@ -10,11 +10,21 @@
 #include "game/WidgetRecords.h"
 #include "game/GameSystem.h"
 
+/* JpTitleState.phase: an index into g_jpTitlePhaseHandlers. */
+typedef enum JpTitlePhase {
+    JP_TITLE_PHASE_MENU = 0,
+    JP_TITLE_PHASE_FADE_TO_HUB = 1,
+    JP_TITLE_PHASE_MOVIE_NEW_GAME = 2,  /* the opening movie, then Champion mode starts */
+    JP_TITLE_PHASE_MOVIE_CONTINUE = 3,  /* the other movie (index 0x12), then the world hub */
+    JP_TITLE_PHASE_FADE_TO_VS_SETUP = 4,
+    JP_TITLE_PHASE_OPTIONS = 5
+} JpTitlePhase;
+
 /* The JP title screen's state (0x38 bytes, allocated by InitJpTitleState and
  * pointed to by g_jpTitleState). The screen runs one of six phase handlers,
  * picked by `phase`; `step` is the phase's own entry counter. */
 typedef struct JpTitleState {
-    u8 phase;               /* 0x00 - index into the phase handler table */
+    u8 phase;               /* 0x00 - a JpTitlePhase */
     u8 prevPhase;           /* 0x01 */
     u8 step;                /* 0x02 - 0 on entry to a phase, then counts its stages */
     u8 menuIndex;           /* 0x03 - highlighted entry of the main menu */

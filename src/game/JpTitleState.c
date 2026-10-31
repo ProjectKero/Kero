@@ -303,7 +303,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
         ResetRenderState();
         SetScreenRenderState();
 
-        if (blob->phase == 2 || blob->phase == 3) {
+        if (blob->phase == JP_TITLE_PHASE_MOVIE_NEW_GAME || blob->phase == JP_TITLE_PHASE_MOVIE_CONTINUE) {
             if (blob->movie != NULL) {
                 DrawMovieFrame(blob->movie);
             }
@@ -389,27 +389,27 @@ s32 UpdateJpTitleMenuPhase(void *arg, PadSlot *pad, f32 dt) {
             u8 flags = g_currentSaveSlot->championFlags;
 
             if (flags == 0) {
-                next = 2;
+                next = JP_TITLE_PHASE_MOVIE_NEW_GAME;
             } else if (g_currentSaveSlot->progress == 0xF && !(flags & CHAMPION_FLAG_ENDING_SEEN)) {
-                next = 3;
+                next = JP_TITLE_PHASE_MOVIE_CONTINUE;
             } else {
-                next = 1;
+                next = JP_TITLE_PHASE_FADE_TO_HUB;
             }
             break;
         }
         case 1:
-            next = 4;
+            next = JP_TITLE_PHASE_FADE_TO_VS_SETUP;
             break;
         case 2:
             LoadJpTitleOptions(ctx);
-            next = 5;
+            next = JP_TITLE_PHASE_OPTIONS;
             ctx->optionIndex = 0;
             break;
         }
     }
 
     if (next != -1) {
-        if (next != 1 && next != 4) {
+        if (next != JP_TITLE_PHASE_FADE_TO_HUB && next != JP_TITLE_PHASE_FADE_TO_VS_SETUP) {
             CloseWidgetRecord(ctx->widget);
             ctx->widget = NULL;
         }
@@ -477,7 +477,7 @@ s32 UpdateJpTitleMoviePhase(void *arg, PadSlot *pad, f32 dt) {
         if (ctx->movie != NULL) {
             SetAmbientSoundChannel(0, 0);
             SetMovieDrawRect(ctx->movie, 0, 0, 0x280, 0x1E0);
-            if (OpenMovie(ctx->movie, &g_moviePaths[ctx->phase == 2 ? 0 : 0x12], 0, 0) != 0) {
+            if (OpenMovie(ctx->movie, &g_moviePaths[ctx->phase == JP_TITLE_PHASE_MOVIE_NEW_GAME ? 0 : 0x12], 0, 0) != 0) {
                 PlayMovie(ctx->movie);
             }
         }
@@ -489,7 +489,7 @@ s32 UpdateJpTitleMoviePhase(void *arg, PadSlot *pad, f32 dt) {
             CloseMovie(ctx->movie);
             DestroyMovie(ctx->movie);
             ctx->movie = NULL;
-            if (ctx->phase == 2) {
+            if (ctx->phase == JP_TITLE_PHASE_MOVIE_NEW_GAME) {
                 s32 argList[3];
 
                 memset(&g_levelTransitionParams, 0, sizeof(LevelTransitionParams));
@@ -622,7 +622,7 @@ s32 UpdateJpTitleOptionsPhase(void *arg, PadSlot *pad, f32 dt) {
             SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags & OPTION_FLAG_RUMBLE) != 0);
         }
         sound = SFX_MENU_DECIDE;
-        next = 0;
+        next = JP_TITLE_PHASE_MENU;
     }
 
     if (sound >= 0) {
@@ -653,11 +653,11 @@ void DrawJpTitleState(JpTitleState *ctx) {
     s32 i;
 
     DrawFullscreenGradientQuad(0xA7D7FFFF, 0x12F2D2FF);
-    BindLoadedTexture(&ctx->tex[ctx->phase == 5]);
+    BindLoadedTexture(&ctx->tex[ctx->phase == JP_TITLE_PHASE_OPTIONS]);
     SetPosS16TexVtxFormat();
     FlushChannelState();
 
-    if ((s32) ctx->phase != 5) {
+    if ((s32) ctx->phase != JP_TITLE_PHASE_OPTIONS) {
         TexturedRect banner;
 
         DrawTiledScrollBackground(&g_jpTitleMenuRects[0], 1, ctx->wrapCounter, 0x80, 0x40);
