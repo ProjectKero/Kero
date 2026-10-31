@@ -452,10 +452,39 @@ static inline void MarkParticlesUnborn(s32 count, ParticleTask *task) {
     }
 }
 
+/* A new task of `count` elements of `stride` bytes after its 0x110-byte header, cleared and set up to
+ * run `tick`, or NULL when the heap is full. */
+static inline ParticleTask *NewParticleTask(u32 size, s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData,
+                                            u32 stride) {
+    ParticleTask *task = Z_Malloc(size);
+
+    if (task != NULL) {
+        memset(task, 0, size);
+        task->tick = tick;
+        task->hook = (void *) userData;
+        task->texture = -1;
+
+        if (initVec != NULL) {
+            task->pos = *(Vec *) initVec;
+            task->prevPos = task->pos;
+        }
+
+        task->count = count;
+        task->stride = stride;
+
+        if (stride == 0x70) {
+            MarkParticlesUnborn(count, task);
+        }
+
+        Mtx44Identity(task->transform);
+    }
+    return task;
+}
+
 /**
  * @note Address: 0x80136270
  * @note Size: 0x198
- * @note Match: 98.53% (fuzzy) 29 (objcmp) 29 (rawdiff) equivalent
+ * @note Match: 98.92% (fuzzy) 22 (objcmp) 22 (rawdiff) equivalent
  *
  * Allocates a task with room for `count` elements of `stride` bytes after
  * its 0x110-byte header and registers it in the first free entry of
@@ -478,29 +507,8 @@ void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData
 
         for (index = 0; index < maxSlots; index++) {
             if (manager->tasks[index] == NULL) {
-                u32 size = count * stride + 0x110;
-                ParticleTask *task = Z_Malloc(size);
+                ParticleTask *task = NewParticleTask(count * stride + 0x110, count, initVec, tick, userData, stride);
 
-                if (task != NULL) {
-                    memset(task, 0, size);
-                    task->tick = tick;
-                    task->hook = (void *) userData;
-                    task->texture = -1;
-
-                    if (initVec != NULL) {
-                        task->pos = *(Vec *) initVec;
-                        task->prevPos = task->pos;
-                    }
-
-                    task->count = count;
-                    task->stride = stride;
-
-                    if (stride == 0x70) {
-                        MarkParticlesUnborn(count, task);
-                    }
-
-                    Mtx44Identity(task->transform);
-                }
                 manager->tasks[index] = task;
 
                 return manager->tasks[index];
