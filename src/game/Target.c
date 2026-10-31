@@ -38,7 +38,7 @@ void InitTarget(Actor *ctx) {
         TargetExtraData *extraData;
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_TARGET);
     extraData = ctx->extraData;
-    extraData->state = 4;
+    extraData->state = TARGET_STATE_RESET;
     extraData->table = 0;
     ProjectActorDecal((void *) g_scene->octree, ctx, ctx->scale.x);
 }
@@ -251,7 +251,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                 extra->caught = player;
                 extra->zoneIndex = found;
                 extra->timer = 0.0f;
-                extra->state = 1;
+                extra->state = TARGET_STATE_PULL_IN;
                 PlaySfxAtPositionB(SFX_TARGET_CATCH, &actor->pos, 50.0f);
                 return 1;
             }
@@ -274,23 +274,23 @@ void TickTarget(Scene *scene, Actor *actor) {
     TargetExtraData *extra = (TargetExtraData *) actor->extraData;
 
     switch (extra->state) {
-    case 0:
+    case TARGET_STATE_WAITING:
         TickTargetIdle(scene, actor, extra);
         break;
-    case 1: {
+    case TARGET_STATE_PULL_IN: {
         f32 ease;
         f32 height;
         f32 lift;
         Vec point;
 
         if (!(extra->flags & TARGET_FLAG_ARMED)) {
-            extra->state = 2;
+            extra->state = TARGET_STATE_LET_GO;
             break;
         }
         extra->timer += scene->frameDt;
         if (extra->timer >= 2.5f) {
             extra->timer = 0.0f;
-            extra->state = 2;
+            extra->state = TARGET_STATE_LET_GO;
             break;
         }
         g_currentActor->flags &= ~ACTOR_FLAG_HIDDEN;
@@ -303,7 +303,7 @@ void TickTarget(Scene *scene, Actor *actor) {
         ((BonusBubbleExtraData *) g_currentActorExtra)->base = point;
         break;
     }
-    case 2: {
+    case TARGET_STATE_LET_GO: {
         Actor *caught = extra->caught;
         RenderSlotExtraData *caughtExtra = caught->extraData;
 
@@ -317,10 +317,10 @@ void TickTarget(Scene *scene, Actor *actor) {
         extra->caught = NULL;
         StartActorEventFiber(actor, 0, &extra->event);
         extra->timer = 0.0f;
-        extra->state = 3;
+        extra->state = TARGET_STATE_WAIT_EVENT;
         break;
     }
-    case 3:
+    case TARGET_STATE_WAIT_EVENT:
         if (extra->event != NULL) {
             if (extra->event->waitFlags & KERO_WAIT_ENDED) {
                 extra->flags |= TARGET_FLAG_EVENT_OVER;
@@ -330,14 +330,14 @@ void TickTarget(Scene *scene, Actor *actor) {
         }
         if ((extra->flags & TARGET_FLAG_EVENT_OVER) && g_levelData->player == NULL) {
             extra->flags &= 0xFC;
-            extra->state = 0;
+            extra->state = TARGET_STATE_WAITING;
         }
         break;
-    case 4:
+    case TARGET_STATE_RESET:
         extra->timer = 0.0f;
         ResetBonusBubble(g_currentActor);
         g_currentActor->flags |= ACTOR_FLAG_HIDDEN;
-        extra->state = 0;
+        extra->state = TARGET_STATE_WAITING;
         break;
     }
 }

@@ -10,6 +10,15 @@
 #define TARGET_FLAG_EVENT_OVER 1 /* the event is over */
 #define TARGET_FLAG_ARMED 2      /* it raises the current bonus */
 
+/* TargetExtraData.state: a frog landing in the target is pulled in with a bonus bubble raised through it, then let go. */
+typedef enum TargetState {
+    TARGET_STATE_WAITING = 0,          /* waits for a frog to land in one of its boxes (TickTargetIdle) */
+    TARGET_STATE_PULL_IN = 1,          /* pulls the carried actor in for 2.5 seconds while the bubble rises */
+    TARGET_STATE_LET_GO = 2,           /* the bubble hits, the player is let go and the actor's event starts */
+    TARGET_STATE_WAIT_EVENT = 3,       /* waits for the event and for the player to be gone */
+    TARGET_STATE_RESET = 4             /* puts the bonus bubble away (also the state after Init) */
+} TargetState;
+
 /* A Target (code 0x2A, Hypnotron and Planet Frosticle): a bullseye whose
  * rings (or boxes) score 30/50/70/100 for the frog that lands in them.
  * Only the fields TickTarget and its idle state touch are named. */
@@ -17,7 +26,7 @@ typedef struct TargetExtraData {
     AnimBlendState anim;
     Actor *caught;               /* 0x1C: the player it caught */
     f32 timer;                   /* 0x20 */
-    u8 state;                    /* 0x24: 0 waiting, 1 pulling in, 2 let go, 3 wait for the event, 4 reset */
+    u8 state;                    /* 0x24: a TargetState */
     s8 zoneIndex;                /* 0x25: which ring or box it was reached through */
     u8 flags;                    /* 0x26: bit 0 the event is over, bit 1 it raises the current bonus
                                   * bubble for the caught frog and pops it (ArmCurrentBonusBubble) */

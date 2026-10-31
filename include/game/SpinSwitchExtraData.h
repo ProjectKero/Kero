@@ -10,12 +10,22 @@
 #define SPIN_SWITCH_FLAG_HIT_FROM_A 1 /* hit from the first side */
 #define SPIN_SWITCH_FLAG_HIT_FROM_B 2 /* hit from the second side */
 
+/* SpinSwitchExtraData.state: a hit turns the switch about Y while it sinks, carrying the hitter
+ * round, then it rises and launches the player and turns back. */
+typedef enum SpinSwitchState {
+    SPIN_SWITCH_STATE_IDLE = 0,
+    SPIN_SWITCH_STATE_TURN_OUT = 1,  /* turns by its swing angle while sinking, with the hitter on it */
+    SPIN_SWITCH_STATE_PAUSE = 2,     /* 0.3 seconds */
+    SPIN_SWITCH_STATE_RISE = 3,      /* rises back; the player is launched along its facing */
+    SPIN_SWITCH_STATE_TURN_BACK = 4  /* turns back to its starting basis */
+} SpinSwitchState;
+
 /* The extra data of a code 0x11 actor (made by InitSpinSwitch, which also makes
  * its code 0x16 partner). Only the fields the pair's code touches are named. */
 typedef struct SpinSwitchExtraData {
     AnimBlendState anim;
     Actor *hitter;     /* 0x1C: the level's player, set when the partner is hit */
-    u8 state;          /* 0x20: what TickSpinSwitch is doing, 0 idle to 4 swinging home */
+    u8 state;          /* 0x20: a SpinSwitchState */
     u16 flags;         /* 0x22: SPIN_SWITCH_FLAG_* */
     f32 timer;         /* 0x24: seconds in the current state */
     f32 swing;         /* 0x28: one of the four swing amounts, negated for the positive side */

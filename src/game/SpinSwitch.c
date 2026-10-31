@@ -56,7 +56,7 @@ Actor *InitSpinSwitch(Actor *unused, Actor *spinSwitch, Actor *base, f32 launchS
 
     base->parent = spinSwitch;
 
-    extraData->state = 0;
+    extraData->state = SPIN_SWITCH_STATE_IDLE;
     extraData->flags = 0;
 
     extraData->basis[0].x = spinSwitch->rot[0].x;
@@ -126,7 +126,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         markerExtra->u.keys.timer = markerExtra->u.keys.thresholds[0];
     }
     switch (extra->state) {
-    case 1: {
+    case SPIN_SWITCH_STATE_TURN_OUT: {
         Actor *hitter = extra->hitter;
         f32 t;
         f32 ease;
@@ -136,7 +136,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         if (t >= 1.0f) {
             StartActorEvent(actor, 2);
             extra->timer = 0.0f;
-            extra->state = 2;
+            extra->state = SPIN_SWITCH_STATE_PAUSE;
             return;
         }
         ease = EvaluateEasingCurve(3, extra->timer, g_spinSwitchConfig.turnDuration);
@@ -153,16 +153,16 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         hitter->pos.y = -(g_spinSwitchConfig.swingAngles[3] * ease - extra->homeY);
         return;
     }
-    case 2:
+    case SPIN_SWITCH_STATE_PAUSE:
         extra->timer += scene->frameDt;
         if (extra->timer >= 0.3f) {
             extra->timer = 0.0f;
-            extra->state = 3;
+            extra->state = SPIN_SWITCH_STATE_RISE;
         }
         break;
-    case 0:
+    case SPIN_SWITCH_STATE_IDLE:
         break;
-    case 3: {
+    case SPIN_SWITCH_STATE_RISE: {
         Actor *hitter;
         f32 t;
         f32 ease;
@@ -183,7 +183,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
             StartActorEvent(actor, 3);
             actor->pos.y = extra->homeY;
             extra->timer = 0.0f;
-            extra->state = 4;
+            extra->state = SPIN_SWITCH_STATE_TURN_BACK;
             return;
         }
         ease = 1.0f - EvaluateEasingCurve(2, extra->timer, g_spinSwitchConfig.riseDuration);
@@ -191,7 +191,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         hitter->pos.y = -(g_spinSwitchConfig.swingAngles[3] * ease - extra->homeY);
         return;
     }
-    case 4: {
+    case SPIN_SWITCH_STATE_TURN_BACK: {
         f32 t;
 
         extra->timer += scene->frameDt;
@@ -204,7 +204,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
             actor->rot[1] = extra->basis[1];
             actor->rot[2] = extra->basis[2];
             extra->timer = 0.0f;
-            extra->state = 0;
+            extra->state = SPIN_SWITCH_STATE_IDLE;
             return;
         }
         t = EvaluateEasingCurve(1, extra->timer, g_spinSwitchConfig.turnBackDuration);
@@ -290,7 +290,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
                 extra->swing = -g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
             }
             StartActorEvent(target, 1);
-            extra->state = 1;
+            extra->state = SPIN_SWITCH_STATE_TURN_OUT;
             ((AnimationNodeState *) extra->markerB->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
             ((AnimationNodeState *) extra->markerC->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
             extra->hitPos.x = mover->pos.x;
@@ -353,7 +353,7 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
                     extra->swing = -g_spinSwitchConfig.swingAngles[MTRandomSmall() & 3];
                 }
                 StartActorEvent(owner, 1);
-                extra->state = 1;
+                extra->state = SPIN_SWITCH_STATE_TURN_OUT;
                 ((AnimationNodeState *) extra->markerB->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
                 ((AnimationNodeState *) extra->markerC->extraData)->u.keys.flags &= ~ANIM_KEYS_FLAG_PAUSED;
                 extra->hitPos.x = mover->pos.x;
