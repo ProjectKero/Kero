@@ -1387,7 +1387,7 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
     switch (board->phase) {
     case 3:
         if (board->fadeAlpha[0] == 0) {
-            return 0;
+            return LEVEL_PHASE_TURN_SETUP;
         }
         break;
 
@@ -1779,7 +1779,7 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
         }
         break;
     }
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**

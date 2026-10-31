@@ -482,6 +482,26 @@ typedef struct LevelData {
 
 struct PadSlot;
 
+/* LevelData.subState: the index of a phase in the Champion mode's phase table
+ * (g_championStateHandlers). Stroke Play's table has the same first nine
+ * entries (its ninth runs the transition); Attract Mode's own AttractSubstate
+ * differs in slots 0, 1, 4 and 9. */
+typedef enum LevelPhase {
+    LEVEL_PHASE_STAY = -1,              /* what a handler returns to keep running itself */
+    LEVEL_PHASE_TURN_SETUP = 0,         /* a turn begins: places the frog and the catapult */
+    LEVEL_PHASE_AIM = 1,                /* the player aims */
+    LEVEL_PHASE_POWER = 2,              /* the swing meter runs */
+    LEVEL_PHASE_STRIKE = 3,             /* the frog strikes the catapult (or whiffs) and flies */
+    LEVEL_PHASE_NEXT_TURN = 4,          /* the shot is over: scoring and the next player */
+    LEVEL_PHASE_DIALOG = 5,             /* a dialog box is up */
+    LEVEL_PHASE_CAMERA = 6,             /* a scripted camera shot plays */
+    LEVEL_PHASE_PICWICK_MENU = 7,       /* the in-level Picwick menu */
+    LEVEL_PHASE_COURSE_INTRO = 8,       /* the course intro fly-over */
+    LEVEL_PHASE_LOADING_SCREEN = 9,     /* the loading screen */
+    LEVEL_PHASE_RESULTS_TRANSITION = 10, /* the course is done: on to the results */
+    LEVEL_PHASE_COMPLETION = 11         /* the level's completion sequence */
+} LevelPhase;
+
 /* One phase of a level mode, an entry of the Champion, Stroke Play and
  * Attract Mode phase tables: called every frame with the level, the active
  * player's pad (NULL for none) and the frame time; returns the phase to run

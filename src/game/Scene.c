@@ -3,6 +3,7 @@
 #include <dolphin/mtx.h>
 #include <float.h>
 
+#include "game/ActorCode.h"
 #include "game/Scene.h"
 #include "game/GetSkyDomePosition.h"
 #include "game/Actor.h"
@@ -674,7 +675,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
             case ACTOR_TYPE_RENDER_SLOT:
                 if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
                     if (DrawActorModel(mgr->activeView, node,
-                                    node->subtype == 6 || node->subtype == 0xE || node->subtype == 0xF) > 0 &&
+                                    node->subtype == ACTOR_CODE_SLIMY || node->subtype == ACTOR_CODE_0E || node->subtype == ACTOR_CODE_SHAPE_EFFECT) > 0 &&
                         (node->flags & ACTOR_FLAG_MARKER)) {
                         QueueActorMarkerNode(mgr->markerQueue, node);
                     }

@@ -263,15 +263,15 @@ void InitLevelState(void) {
     g_levelData = level;
     memset(level, 0, 0x86B0);
 
-    level->subState = 0;
+    level->subState = LEVEL_PHASE_TURN_SETUP;
     level->courseIndex = g_levelTransitionParams.courseIndex;
     level->playMode = g_levelTransitionParams.exitReason;
     level->banner = AllocTextBanner();
 
     if (level->playMode == 1 && g_currentSaveSlot->courseHole == 0) {
-        level->subState = 8;
+        level->subState = LEVEL_PHASE_COURSE_INTRO;
     } else {
-        level->subState = 9;
+        level->subState = LEVEL_PHASE_LOADING_SCREEN;
     }
 
     SetDvdReadMode(1);
@@ -295,7 +295,7 @@ void InitLevelState(void) {
         if (level->introCatalog != NULL) {
             break;
         }
-        level->subState = 9;
+        level->subState = LEVEL_PHASE_LOADING_SCREEN;
         /* fallthrough */
     case 9:
         level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[6], &assetSize);
@@ -608,7 +608,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     level->phaseTime = 0.0f;
                 }
 
-                if (level->subState != 8 && level->subState != 9) {
+                if (level->subState != LEVEL_PHASE_COURSE_INTRO && level->subState != LEVEL_PHASE_LOADING_SCREEN) {
                     UpdateShotMeter(&level->shot, (1.0f / 30.0f));
 
                     if (level->flags & LEVEL_FLAG_AIMING) {
@@ -668,10 +668,10 @@ void UpdateLevelState(s32 elapsedFrames) {
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();
 
-        if (level->subState == 8) {
+        if (level->subState == LEVEL_PHASE_COURSE_INTRO) {
             SetScreenRenderState();
             DrawChampionCourseIntro(level);
-        } else if (level->subState == 9) {
+        } else if (level->subState == LEVEL_PHASE_LOADING_SCREEN) {
             SetScreenRenderState();
             DrawChampionLoadingScreen(level);
         } else {
@@ -744,14 +744,14 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawStickWigglePrompt();
             DrawTimingCountdown();
 
-            if (level->subState == 7) {
+            if (level->subState == LEVEL_PHASE_PICWICK_MENU) {
                 DrawLevelPicwickMenu(&level->picwickMenu);
             }
 
             SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
             DrawActiveWidgetRecords();
 
-            if (level->subState == 5) {
+            if (level->subState == LEVEL_PHASE_DIALOG) {
                 DrawActivePadTriggerPopupRecords();
             }
         }
@@ -765,7 +765,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
             DrawIndexedLevelBox(level->messageKind >= 3, level->messageArg);
 
-            if (level->subState != 9 && level->subState != 8) {
+            if (level->subState != LEVEL_PHASE_LOADING_SCREEN && level->subState != LEVEL_PHASE_COURSE_INTRO) {
                 DrawActivePadTriggerPopupRecords();
             }
         }
@@ -866,7 +866,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
         if (level->finishedCount == level->playerCount) {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_SCORECARD;
-            return -1;
+            return LEVEL_PHASE_STAY;
         }
         level->aimKeysHeld = 0;
         if (level->flags & (LEVEL_FLAG_FIRST_TURN | LEVEL_FLAG_TURN_ENDED)) {
@@ -1090,10 +1090,10 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if ((pad == NULL) || (level->prevSubState != 1) || (pad->trg & PAD_BUTTON_A)) {
-        return 1;
+    if ((pad == NULL) || (level->prevSubState != LEVEL_PHASE_AIM) || (pad->trg & PAD_BUTTON_A)) {
+        return LEVEL_PHASE_AIM;
     }
-    return 1;
+    return LEVEL_PHASE_AIM;
 }
 
 /**
@@ -1319,7 +1319,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->phaseTime = (level->phaseTime + dt);
         flags = level->flags;
         if (!(flags & LEVEL_FLAG_CPU_AIMING) && (level->phaseTime > 3.0f)) {
-            return 2;
+            return LEVEL_PHASE_POWER;
         }
         if ((flags & LEVEL_FLAG_CPU_AIMING) && (flags & LEVEL_FLAG_CPU_RESIMULATE)) {
             if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
@@ -1327,14 +1327,14 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             }
             level->flags &= ~LEVEL_FLAG_CPU_RESIMULATE;
         }
-        return -1;
+        return LEVEL_PHASE_STAY;
     }
 
     marker = scene->activeView;
 
     if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & PAD_BUTTON_START)) {
         PlayUISound(SFX_PAUSE);
-        return 5;
+        return LEVEL_PHASE_DIALOG;
     }
 
     {
@@ -1343,7 +1343,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if (mask & PAD_BUTTON_B) {
             if (marker != &scene->views[1]) {
                 SlideShotHud(&level->shot, 0);
-                return 0;
+                return LEVEL_PHASE_TURN_SETUP;
             }
             goto reset_marker;
         } else if (mask & PAD_BUTTON_Y) {
@@ -1369,14 +1369,14 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 level->flags |= LEVEL_FLAG_SHOT_HUD;
             }
             } else {
-                return 2;
+                return LEVEL_PHASE_POWER;
             }
         } else if (mask & PAD_BUTTON_X) {
             if (level->playerStates[level->activePlayer].usedItemSlot > 5) {
                 PlayUISound(SFX_MENU_NOT_ALLOWED);
             } else {
                 StartLevelPicwickMenu(&level->picwickMenu);
-                return 7;
+                return LEVEL_PHASE_PICWICK_MENU;
             }
         }
     }
@@ -1473,7 +1473,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -1515,21 +1515,21 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
     if (pad == NULL) {
         if (level->shot.power >= level->cpuPowerTarget) {
             LockShotMeterPower(&level->shot);
-            return 3;
+            return LEVEL_PHASE_STRIKE;
         }
     } else {
         u32 mask = RemapAimButtons(level, pad->trg);
 
         if (mask & PAD_BUTTON_B) {
-            return 1;
+            return LEVEL_PHASE_AIM;
         }
         if (mask & PAD_BUTTON_A) {
             LockShotMeterPower(&level->shot);
-            return 3;
+            return LEVEL_PHASE_STRIKE;
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /* Stores how far `pos` is from the aim target as the active player's
@@ -1645,7 +1645,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             (((level->bannerHoldTime = (level->bannerHoldTime + dt)), (level->bannerHoldTime > 3.0f)) ||
              (IsTextBannerFinished(level->banner) != 0))) {
             StopSmokePuffs();
-            return 4;
+            return LEVEL_PHASE_NEXT_TURN;
         }
     }
 
@@ -1860,13 +1860,13 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
                 case 0:
                 case 4:
-                    return 4;
+                    return LEVEL_PHASE_NEXT_TURN;
                 }
             }
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -1923,14 +1923,14 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
         level->activeItem = -1;
 
         if ((rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
-            return 0xB;
+            return LEVEL_PHASE_COMPLETION;
         }
 
         level->flags |= LEVEL_FLAG_TURN_ENDED;
-        return 0;
+        return LEVEL_PHASE_TURN_SETUP;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /* Puts `dst` on the line behind `actor` along its facing, as far back as
@@ -2466,11 +2466,11 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 }
             }
-            return 0;
+            return LEVEL_PHASE_TURN_SETUP;
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -2556,7 +2556,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         break;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /* Lowers the shot until its arc reaches `dist`: the speed that lands it
@@ -2730,10 +2730,10 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
     case 4:
         level->overlayMode = 6;
         level->turnIntroTime = 0.0f;
-        return 0;
+        return LEVEL_PHASE_TURN_SETUP;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /* Puts the camera at frame 30 * phaseTime of the level's intro curve
@@ -2821,9 +2821,9 @@ s32 UpdateChampionCompletionPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
 
     if (IsTextBannerFinished(levelData->banner) != 0) {
         levelData->flags |= LEVEL_FLAG_TURN_ENDED;
-        return 0;
+        return LEVEL_PHASE_TURN_SETUP;
     }
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -4028,7 +4028,7 @@ s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
         g_resetButtonPressed = TRUE;
         return 0;
     }
-    if (level->subState == 9 || level->subState == 0xA || level->subState == 5 || level->subState == 7 || level->subState == 8) {
+    if (level->subState == LEVEL_PHASE_LOADING_SCREEN || level->subState == LEVEL_PHASE_RESULTS_TRANSITION || level->subState == LEVEL_PHASE_DIALOG || level->subState == LEVEL_PHASE_PICWICK_MENU || level->subState == LEVEL_PHASE_COURSE_INTRO) {
         return 0;
     }
     return level->messageShown;

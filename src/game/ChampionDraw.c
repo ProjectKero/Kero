@@ -1408,7 +1408,7 @@ void DrawChampionOverlay(LevelData *level) {
     s32 i;
     s32 place;
 
-    if (level->subState != 10 && level->subState != 8) {
+    if (level->subState != LEVEL_PHASE_RESULTS_TRANSITION && level->subState != LEVEL_PHASE_COURSE_INTRO) {
         if (level->flags & LEVEL_FLAG_SHOT_HUD) {
             slide = SinPoly(PI_F * level->shot.hudSlide / 2.0f);
         } else if (level->flags & LEVEL_FLAG_REST_HUD) {

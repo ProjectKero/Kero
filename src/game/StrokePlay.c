@@ -351,7 +351,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One ORDERING difference from Attract Mode:
  * `ResetScene(g_scene)` runs AFTER the heap alloc/memset/
- * `level->subState = 0` here, whereas Attract Mode's own init
+ * `level->subState = LEVEL_PHASE_TURN_SETUP` here, whereas Attract Mode's own init
  * runs it BEFORE the alloc.
  *
  * Unlike Attract Mode's init, this function never calls `GetCoursePlanetIndex` or
@@ -376,7 +376,7 @@ void InitLevelStateStrokePlay(void) {
     level = Z_Malloc(sizeof(*level));
     g_levelData = level;
     memset(level, 0, 0x86B0);
-    level->subState = 0;
+    level->subState = LEVEL_PHASE_TURN_SETUP;
 
     ResetScene(scene);
     SetTaskManagerSlot(0, GetResourceSlot(1));
@@ -869,7 +869,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
 
-    if (level->subState == 7) {
+    if (level->subState == LEVEL_PHASE_PICWICK_MENU) {
         DrawLevelPicwickMenu(&level->picwickMenu);
         SetScreenRenderState();
     }
@@ -929,11 +929,11 @@ s32 AutoAdvanceStrokePlayPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
             break;
         case 17:
             g_strokePlayThrowKind = 0;
-            return 1;
+            return LEVEL_PHASE_AIM;
         }
         UpdateLevelPicwickMenu(ctx, &fakePad, dt);
     }
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /* Tints the slot marker with slot `slot`'s colour (clamped to the last one). */
@@ -993,7 +993,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
     switch (g_strokePlayThrowKind) {
     case 0:
-        return -1;
+        return LEVEL_PHASE_STAY;
     }
 
     if (lv->phaseStep == 0) {
@@ -1001,7 +1001,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         if (lv->finishedCount == lv->playerCount) {
             g_gameStateFlags |= 0x1000;
             g_nextGameStateIndex = GAME_STATE_SCORECARD;
-            return -1;
+            return LEVEL_PHASE_STAY;
         }
 
         if (lv->flags & (LEVEL_FLAG_FIRST_TURN | LEVEL_FLAG_TURN_ENDED)) {
@@ -1190,8 +1190,8 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (pad == NULL || level->prevSubState != 1 || (pad->trg & PAD_BUTTON_A)) {
-        return 1;
+    if (pad == NULL || level->prevSubState != LEVEL_PHASE_AIM || (pad->trg & PAD_BUTTON_A)) {
+        return LEVEL_PHASE_AIM;
     }
 
     {
@@ -1210,7 +1210,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
         SteerActorWithStick(lv->playerStates[lv->activePlayer].parts[0], magX, magY, g_scene->activeView);
     }
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -1242,7 +1242,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
     switch (g_strokePlayThrowKind) {
     case 0:
-        return -1;
+        return LEVEL_PHASE_STAY;
     }
 
     if (level->phaseStep == 0) {
@@ -1270,7 +1270,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         case 9:
         case 2:
             g_strokePlayThrowKind = 0;
-            return -1;
+            return LEVEL_PHASE_STAY;
         }
     }
 
@@ -1279,9 +1279,9 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         if (pad == NULL) {
             level->phaseTime += dt;
             if (level->phaseTime > 3.0f) {
-                return 2;
+                return LEVEL_PHASE_POWER;
             }
-            return -1;
+            return LEVEL_PHASE_STAY;
         }
         break;
     case 1:
@@ -1292,17 +1292,17 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     case 21:
         level->phaseTime += dt;
         if (level->phaseTime > 1.0f) {
-            return 2;
+            return LEVEL_PHASE_POWER;
         }
-        return -1;
+        return LEVEL_PHASE_STAY;
 
     case 14:
         StartLevelPicwickMenu(&level->picwickMenu);
-        return 7;
+        return LEVEL_PHASE_PICWICK_MENU;
 
     case 17:
         g_strokePlayThrowKind = 0;
-        return -1;
+        return LEVEL_PHASE_STAY;
     }
 
     {
@@ -1438,7 +1438,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         if (pad == NULL) {
-            return -1;
+            return LEVEL_PHASE_STAY;
         }
 
         {
@@ -1489,7 +1489,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     SlideShotHud(&level->shot, 1);
                     lv->flags |= LEVEL_FLAG_SHOT_HUD;
                 } else {
-                    return 2;
+                    return LEVEL_PHASE_POWER;
                 }
             } else if (mask & PAD_BUTTON_X) {
                 PlayUISound(SFX_MENU_NOT_ALLOWED);
@@ -1550,7 +1550,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             UpdateAimTargetLock(level, 4.0f, 2.0f);
             SettleAimParts(rec);
         }
-        return -1;
+        return LEVEL_PHASE_STAY;
     }
 }
 
@@ -1618,7 +1618,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             if (level->shot.power > (target - 0.02f)) {
                 level->shot.power = target;
                 LockShotMeterPower(&level->shot);
-                return 3;
+                return LEVEL_PHASE_STRIKE;
             }
         } else {
             u32 mask = pad->trg;
@@ -1632,7 +1632,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
             if (mask & PAD_BUTTON_B) {
-                return 1;
+                return LEVEL_PHASE_AIM;
             }
             if (mask & PAD_BUTTON_A) {
                 LockShotMeterPower(&level->shot);
@@ -1640,12 +1640,12 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     level->shot.power = 1.0f;
                 }
                 g_strokePlayFrozenPower = level->shot.power;
-                return 3;
+                return LEVEL_PHASE_STRIKE;
             }
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -1745,7 +1745,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             level->bannerHoldTime += dt;
             if (level->bannerHoldTime > 3.0f || IsTextBannerFinished(level->banner) != 0) {
                 StopSmokePuffs();
-                return 4;
+                return LEVEL_PHASE_NEXT_TURN;
             }
         }
     }
@@ -1923,11 +1923,11 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
         case MOVEMENT_POSE_IDLE:
         case MOVEMENT_POSE_RESTED:
-            return 4;
+            return LEVEL_PHASE_NEXT_TURN;
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -1982,10 +1982,10 @@ s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
 
         levelData->flags |= LEVEL_FLAG_TURN_ENDED;
         g_strokePlayThrowKind = 0;
-        return 0;
+        return LEVEL_PHASE_TURN_SETUP;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -2448,11 +2448,11 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
             }
-            return 0;
+            return LEVEL_PHASE_TURN_SETUP;
         }
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -2530,7 +2530,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         break;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /**
@@ -2547,9 +2547,9 @@ s32 SkipStrokePlayCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
     if (ctx->phaseStep == 0) {
         ctx->phaseStep = 1;
         ctx->activePlayer = 0;
-        return 0xA;
+        return LEVEL_PHASE_RESULTS_TRANSITION;
     }
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 static s32 FlyStrokePlayIntroCurve(LevelData *level, SceneView *view);
@@ -2643,10 +2643,10 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     case 4:
         level->overlayMode = 6;
         level->turnIntroTime = 0.0f;
-        return 0;
+        return LEVEL_PHASE_TURN_SETUP;
     }
 
-    return -1;
+    return LEVEL_PHASE_STAY;
 }
 
 /* Puts the camera at frame 30 * phaseTime of the level's intro curve
