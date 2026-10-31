@@ -815,7 +815,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
 /**
  * @note Address: 0x800C91EC
  * @note Size: 0x488
- * @note Match: 99.31% (fuzzy) 36 (objcmp) 36 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Appends every face of leaf `node` that is at least partly inside all
  * `planeCount` planes to `out`, as a vertex count followed by the face's
@@ -829,112 +829,129 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
     ClipVertex bufB[16];
     ClipVertex bufA[16];
     MeshFaceRecord *rec;
-    Plane *plane;
-    ClipVertex *backBuffer;
-    ClipVertex *tmp;
-    OctreeVertex *v0, *v1, *v2, *v3;
-    s32 i, n, p;
-    s32 count;
-    OctreeVertex *vertices;
-    OctreeFace *face;
-    ClipVertex *cur, *next;
 
-    count = node->triCount;
-    if (count > 0) {
-        backBuffer = bufB;
-        face = node->tris;
-        for (i = 0; i < count; i++, face++) {
-            vertices = node->vertices;
-            v0 = &vertices[face->vtxIndex[0]];
-            v1 = &vertices[face->vtxIndex[1]];
-            v2 = &vertices[face->vtxIndex[2]];
-            if (planeCount == 6) {
-                if (DotVec(&planes[5].normal, &face->plane.normal) < 0.5f) {
+    {
+        Plane *plane;
+        ClipVertex *backBuffer;
+        ClipVertex *tmp;
+        OctreeVertex *v0, *v1, *v2;
+        s32 i, n, p;
+        s32 count;
+        OctreeVertex *vertices;
+        OctreeFace *face;
+        ClipVertex *cur, *next;
+
+        count = node->triCount;
+        if (count > 0) {
+            backBuffer = bufB;
+            face = node->tris;
+            for (i = 0; i < count; i++, face++) {
+                vertices = node->vertices;
+                v0 = &vertices[face->vtxIndex[0]];
+                v1 = &vertices[face->vtxIndex[1]];
+                v2 = &vertices[face->vtxIndex[2]];
+                if (planeCount == 6) {
+                    if (DotVec(&planes[5].normal, &face->plane.normal) < 0.5f) {
+                        continue;
+                    }
+                } else if (face->plane.normal.y <= 0.0f) {
                     continue;
                 }
-            } else if (face->plane.normal.y <= 0.0f) {
-                continue;
-            }
 
-            cur = bufA;
-            next = backBuffer;
-            SetClipVertex(&cur[0], v0);
-            SetClipVertex(&cur[1], v1);
-            SetClipVertex(&cur[2], v2);
-            n = 3;
-            for (p = 0, plane = planes; p < planeCount; plane++, p++) {
-                n = ClipPolygonAgainstPlane(n, cur, plane, next);
-                if (n < 3) {
-                    goto next_tri;
+                cur = bufA;
+                next = backBuffer;
+                SetClipVertex(&cur[0], v0);
+                SetClipVertex(&cur[1], v1);
+                SetClipVertex(&cur[2], v2);
+                n = 3;
+                for (p = 0, plane = planes; p < planeCount; plane++, p++) {
+                    n = ClipPolygonAgainstPlane(n, cur, plane, next);
+                    if (n < 3) {
+                        goto next_tri;
+                    }
+                    tmp = next;
+                    next = cur;
+                    cur = tmp;
                 }
-                tmp = next;
-                next = cur;
-                cur = tmp;
-            }
-            if (n < 3) {
-                continue;
-            }
+                if (n < 3) {
+                    continue;
+                }
 
-            rec = AppendIndexedElementArray(out, 0x10);
-            if (rec == NULL) {
-                return;
+                rec = AppendIndexedElementArray(out, 0x10);
+                if (rec == NULL) {
+                    return;
+                }
+                rec->vertexCount = 3;
+                SetClipVertex(&rec->verts[0], v0);
+                SetClipVertex(&rec->verts[1], v1);
+                SetClipVertex(&rec->verts[2], v2);
+            next_tri:;
             }
-            rec->vertexCount = 3;
-            SetClipVertex(&rec->verts[0], v0);
-            SetClipVertex(&rec->verts[1], v1);
-            SetClipVertex(&rec->verts[2], v2);
-        next_tri:;
         }
     }
 
-    count = node->quadCount;
-    if (count > 0) {
-        backBuffer = bufB;
-        face = node->quads;
-        for (i = 0; i < count; i++, face++) {
-            vertices = node->vertices;
-            v0 = &vertices[face->vtxIndex[0]];
-            v1 = &vertices[face->vtxIndex[1]];
-            v2 = &vertices[face->vtxIndex[2]];
-            v3 = &vertices[face->vtxIndex[3]];
-            if (planeCount == 6) {
-                if (DotVec(&planes[5].normal, &face->plane.normal) < 0.5f) {
+    {
+        Plane *plane;
+        ClipVertex *backBuffer;
+        ClipVertex *tmp;
+        s32 count;
+        s32 i;
+        OctreeVertex *v0, *v1, *v2;
+        s32 n, p;
+        OctreeVertex *v3;
+        OctreeVertex *vertices;
+        OctreeFace *face;
+        ClipVertex *cur, *next;
+
+        count = node->quadCount;
+        if (count > 0) {
+            backBuffer = bufB;
+            face = node->quads;
+            for (i = 0; i < count; i++, face++) {
+                vertices = node->vertices;
+                v0 = &vertices[face->vtxIndex[0]];
+                v1 = &vertices[face->vtxIndex[1]];
+                v2 = &vertices[face->vtxIndex[2]];
+                v3 = &vertices[face->vtxIndex[3]];
+                if (planeCount == 6) {
+                    if (DotVec(&planes[5].normal, &face->plane.normal) < 0.5f) {
+                        continue;
+                    }
+                } else if (face->plane.normal.y <= 0.0f) {
                     continue;
                 }
-            } else if (face->plane.normal.y <= 0.0f) {
-                continue;
-            }
 
-            cur = bufA;
-            next = backBuffer;
-            SetClipVertex(&cur[0], v0);
-            SetClipVertex(&cur[1], v1);
-            SetClipVertex(&cur[2], v2);
-            SetClipVertex(&cur[3], v3);
-            n = 4;
-            for (p = 0, plane = planes; p < planeCount; plane++, p++) {
-                n = ClipPolygonAgainstPlane(n, cur, plane, next);
-                if (n < 3) {
-                    goto next_quad;
+                cur = bufA;
+                next = backBuffer;
+                SetClipVertex(&cur[0], v0);
+                SetClipVertex(&cur[1], v1);
+                SetClipVertex(&cur[2], v2);
+                SetClipVertex(&cur[3], v3);
+                n = 4;
+                for (p = 0, plane = planes; p < planeCount; plane++, p++) {
+                    n = ClipPolygonAgainstPlane(n, cur, plane, next);
+                    if (n < 3) {
+                        goto next_quad;
+                    }
+                    tmp = next;
+                    next = cur;
+                    cur = tmp;
                 }
-                tmp = next;
-                next = cur;
-                cur = tmp;
-            }
-            if (n < 3) {
-                continue;
-            }
+                if (n < 3) {
+                    continue;
+                }
 
-            rec = AppendIndexedElementArray(out, 0x15);
-            if (rec == NULL) {
-                return;
+                rec = AppendIndexedElementArray(out, 0x15);
+                if (rec == NULL) {
+                    return;
+                }
+                rec->vertexCount = 4;
+                SetClipVertex(&rec->verts[0], v0);
+                SetClipVertex(&rec->verts[1], v1);
+                SetClipVertex(&rec->verts[2], v2);
+                SetClipVertex(&rec->verts[3], v3);
+            next_quad:;
             }
-            rec->vertexCount = 4;
-            SetClipVertex(&rec->verts[0], v0);
-            SetClipVertex(&rec->verts[1], v1);
-            SetClipVertex(&rec->verts[2], v2);
-            SetClipVertex(&rec->verts[3], v3);
-        next_quad:;
         }
     }
 }
