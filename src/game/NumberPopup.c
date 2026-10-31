@@ -168,7 +168,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     popup->state = 0;
 
     if (value < 0) {
-        signFlags ^= 1;
+        signFlags ^= NUMBER_POPUP_SIGN_MINUS;
         value = -value;
     }
     digits = minDigits;
@@ -184,13 +184,13 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
         }
     }
     total = digits;
-    if (signFlags & 3) {
+    if (signFlags & (NUMBER_POPUP_SIGN_PLUS | NUMBER_POPUP_SIGN_MINUS)) {
         total++;
     }
     cursor = 0.5f * (total - 2) * glyphWidth;
     /* Negative and other numbers pick their digit glyphs separately; both
      * start at glyph 0. */
-    glyphBase = (signFlags & 1) ? 0 : 0;
+    glyphBase = (signFlags & NUMBER_POPUP_SIGN_MINUS) ? 0 : 0;
     {
         rest = value;
         while (rest != 0) {
@@ -205,9 +205,9 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     }
     cursor -= digits;
     total -= digits;
-    if (signFlags & 1) {
+    if (signFlags & NUMBER_POPUP_SIGN_MINUS) {
         PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, --total, 11, cursor);
-    } else if (signFlags & 2) {
+    } else if (signFlags & NUMBER_POPUP_SIGN_PLUS) {
         PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, --total, 10, cursor);
     }
     popup->signFlags = signFlags;
@@ -354,7 +354,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     {
-        s32 tex = (popup->signFlags & 1) + 3;
+        s32 tex = (popup->signFlags & NUMBER_POPUP_SIGN_MINUS) + 3;
         BindLevelTexture(g_levelData, tex);
     }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);

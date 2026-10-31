@@ -2501,7 +2501,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
             stepB = extra->rootDelta.z;
             if ((stepB > 0.0f && bound < pos.y) ||
                 (stepB < 0.0f && bound > pos.y)) {
-                if (!(extra->preset->abilityFlags & 2)) {
+                if (!(extra->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF)) {
                     s32 zone;
                     if (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) {
                         zone = -1;
@@ -3340,7 +3340,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
             }
         }
 
-        if ((probe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED) && !(obj->preset->abilityFlags & 2)) {
+        if ((probe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED) && !(obj->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF)) {
             if (GetActiveItem(g_levelData->flags) != 0xa) {
                 /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
                  * earlier ones play the bounce sounds, start the sparkle trail and
@@ -4432,7 +4432,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
         switch (kind) {
         case 2:
-            if (!(extra->preset->abilityFlags & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
+            if (!(extra->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
                 SetMovementPose(actor, MOVEMENT_POSE_DESCEND_WINDOW);
                 goto turn;
             }

@@ -508,7 +508,7 @@ OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec
             return face;
         }
 
-        if (face->quadFallbackFlags & 1) {
+        if (face->quadFallbackFlags & OCTREE_FACE_QUAD_FALLBACK) {
             Vec normal;
             Vec **firstTri = &verts[1];
 

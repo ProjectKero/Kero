@@ -87,7 +87,7 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
         return 1;
     }
 
-    if (ownerExtra->animTime >= 3000 && !(rec->swingEvents & 0x4)) {
+    if (ownerExtra->animTime >= 3000 && !(rec->swingEvents & FROZO_SWING_EVENT_3000)) {
         s32 i;
 
         for (i = 0; i < 10; i++) {
@@ -100,18 +100,18 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
 
         StartActorEvent(rec->model, 5);
         PlayUISound(SFX_HOLD_RELEASE);
-        rec->swingEvents |= 0x4;
+        rec->swingEvents |= FROZO_SWING_EVENT_3000;
         PlayUISound(SFX_FROZO_SWING);
     }
 
-    if (ownerExtra->animTime >= 1000 && !(rec->swingEvents & 0x1)) {
+    if (ownerExtra->animTime >= 1000 && !(rec->swingEvents & FROZO_SWING_EVENT_1000)) {
         StartActorEvent(rec->model, 3);
-        rec->swingEvents |= 0x1;
+        rec->swingEvents |= FROZO_SWING_EVENT_1000;
     }
 
-    if (ownerExtra->animTime >= 2000 && !(rec->swingEvents & 0x2)) {
+    if (ownerExtra->animTime >= 2000 && !(rec->swingEvents & FROZO_SWING_EVENT_2000)) {
         StartActorEvent(rec->model, 4);
-        rec->swingEvents |= 0x2;
+        rec->swingEvents |= FROZO_SWING_EVENT_2000;
     }
     return 0;
 }

@@ -18,6 +18,10 @@ struct Actor;
  * builds them) that sinks under the frog and springs it back out. */
 typedef struct TrampolineExtraData {
     AnimBlendState anim;
+/* TrampolineExtraData.sides */
+#define SPIDER_WEB_HIT_INNER 1  /* hit within two thirds of the web's radius */
+#define SPIDER_WEB_HIT_OUTER 2  /* hit nearer the edge */
+
     struct Actor *holder; /* 0x1C: the actor sunk into the web, or NULL */
     f32 timer;            /* 0x20: seconds into the current state */
     f32 idleTimer;        /* 0x24: seconds the web has sat empty after its last bounce */

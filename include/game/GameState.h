@@ -218,6 +218,10 @@ extern s16 g_prevGameStateIndex;
 
 #define GAME_STATE_FLAG_TRANSITION_PENDING 0x1000
 
+/* PlayerKindPreset.abilityFlags */
+#define ABILITY_FLAG_ITEM_D_EVENTS 1  /* does what item 0xD does for the events of subtype-0x42 actors touched in the swing-rotate pose */
+#define ABILITY_FLAG_LAVA_PROOF 2  /* does what item 0xA does on lava ground: no lava bounce */
+
 /* One of 15 per-kind player presets (g_playerKindPresets). */
 typedef struct PlayerKindPreset {
     f32 params[9]; /* 0x00: params[0] also seeds the actor target's +0x18 */

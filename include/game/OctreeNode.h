@@ -51,6 +51,9 @@ typedef struct ClipVertex {
     OctreeNormal normal;
 } ClipVertex;
 
+/* OctreeFace.quadFallbackFlags */
+#define OCTREE_FACE_QUAD_FALLBACK 1  /* a quad retries as its two triangles */
+
 /* A triangle or quad face of a leaf's mesh: vertex indices into the leaf's
  * vertex pool (a triangle uses the first 3) and the face's plane. */
 typedef struct OctreeFace {

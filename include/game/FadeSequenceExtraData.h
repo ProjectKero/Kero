@@ -17,6 +17,10 @@ typedef struct FadeSequenceEntry {
     f32 fade;        /* 0x30: alpha */
 } FadeSequenceEntry;
 
+/* NumberPopup signFlags */
+#define NUMBER_POPUP_SIGN_MINUS 1  /* led by a minus */
+#define NUMBER_POPUP_SIGN_PLUS 2  /* led by a plus */
+
 /* Actor.extraData (kind 1) of the actor TickNumberPopupPulse steps: a pulsing scale
  * that hands over to a fade out. Only the fields that function touches are
  * named. */

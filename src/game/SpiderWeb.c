@@ -149,13 +149,13 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
             PlaySfxAtPositionB(SFX_SPIDER_WEB_LAUNCH, &actor->pos, 60.0f);
 
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                if (sub->sides & 1) {
+                if (sub->sides & SPIDER_WEB_HIT_INNER) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
-                } else if (sub->sides & 2) {
+                } else if (sub->sides & SPIDER_WEB_HIT_OUTER) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 5);
                 }
             }
-            sub->sides &= ~3;
+            sub->sides &= ~(SPIDER_WEB_HIT_OUTER | SPIDER_WEB_HIT_INNER);
         }
     }
 
@@ -184,10 +184,10 @@ void TickSpiderWeb(void *scene, Actor *actor) {
         break;
     case 1:
         sub->timer += ((Scene *) scene)->frameDt;
-        if (sub->sides & 2) {
+        if (sub->sides & SPIDER_WEB_HIT_OUTER) {
             sub->timer = 0.0f;
             sub->state = 2;
-        } else if (sub->sides & 1) {
+        } else if (sub->sides & SPIDER_WEB_HIT_INNER) {
             sub->timer = 0.0f;
             sub->state = 2;
         }
@@ -226,7 +226,7 @@ void TickSpiderWeb(void *scene, Actor *actor) {
         break;
     }
 
-    if (attached != NULL && (sub->sides & 2)) {
+    if (attached != NULL && (sub->sides & SPIDER_WEB_HIT_OUTER)) {
         attached->pos.x = sub->holderPos.x + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);
         attached->pos.y = sub->holderPos.y + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);
         attached->pos.z = sub->holderPos.z + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);

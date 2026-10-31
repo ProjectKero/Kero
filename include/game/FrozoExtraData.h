@@ -10,6 +10,11 @@ struct Actor;
 /* Actor.extraData of ACTOR_CODE_FROZO (SpawnFrozo, ticked by TickFrozo). */
 typedef struct FrozoExtraData {
     AnimBlendState anim;
+/* FrozoExtraData.swingEvents */
+#define FROZO_SWING_EVENT_1000 1  /* the swing event at animTime 1000 has fired */
+#define FROZO_SWING_EVENT_2000 2  /* ... at 2000 */
+#define FROZO_SWING_EVENT_3000 4  /* ... at 3000 */
+
     struct Actor *target;   /* 0x1C: the frog it has grabbed, NULL once it is thrown */
     f32 timer;              /* 0x20: seconds in the current state */
     u8 state;               /* 0x24: TickFrozo's state, 0-5 */
