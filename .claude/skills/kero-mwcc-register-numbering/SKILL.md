@@ -184,6 +184,17 @@ helper's `i`/`anyFaceHit` then share a `li` (see the value-numbering rule
 above), so retail keeps them as the function's own locals. Both graphs have
 identical degrees: what is left is numbering (face locals above the loop
 temps) plus extra degree on @2518/list of unknown origin. Still open.
+Simplify detail that turns retail's colours into a numbering requirement:
+after the `result` spill one push cascades the whole clique in number
+order, so retail's claim order reads off as the order
+@2526 < faceNormal < @2523 < @2522 < @2520 < face < vertices < i <
+anyFaceHit < shape < %69, with params, head, list and @2512 last. With
+parameters fixed first, named locals before `@` objects and the `@`
+sub-order (CSE < loop temps < EFORCELOAD < inline) kept, numbering alone
+reaches 5 wrong only with `list` and the face locals as inline objects (a
+named `list` stays at 14). Putting the whole node loop in an inline helper
+gives that numbering but brings back the shared `li` and still bottoms out
+at 8, so the source form is still unknown.
 ResolveSweepVsQuadFootprint (FPR, 22 wrong, no spill): retail's volatile
 registers form one chain (edgeX f0, dX f1, dZ f2, ... refOffX f11, next->z
 f12, p->z f13), which needs edgeX and the cur/next load temps to stay at
