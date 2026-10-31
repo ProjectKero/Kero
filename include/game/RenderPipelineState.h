@@ -35,6 +35,10 @@ typedef enum RenderMtxChannel {
 #define TEV_STAGE_DIRTY_KALPHA_SEL 0x40
 #define TEV_STAGE_DIRTY_SWAP_MODE 0x80
 
+/* TevStageRecord.terminator and .alphaPreset: the colour and alpha preset index, with a bit for "applied" */
+#define TEV_PRESET_INDEX_MASK 0x7F
+#define TEV_PRESET_APPLIED 0x80
+
 /* Light slot (g_renderState.lights[8], 0x60 bytes): a 0x20-byte header
  * DrawItemListSetup accumulates from, then the GXLightObj
  * FlushChannelState passes to GXLoadLightObjImm. */

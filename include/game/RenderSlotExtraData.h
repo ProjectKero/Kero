@@ -52,6 +52,10 @@ typedef enum MovementPose {
     MOVEMENT_POSE_ACTION_ANIM = 33      /* plays a one-shot animation, then goes back to the previous pose (script) */
 } MovementPose;
 
+/* RenderSlotExtraData.animIndex */
+#define ANIM_INDEX_MASK 0x7FFF            /* the channel; the skeleton is chosen by the next bit */
+#define ANIM_INDEX_SECOND_SKELETON 0x8000 /* picks link->skeletons[1] */
+
 typedef struct RenderSlotExtraData {
     u32 flags;       /* 0x00: RENDER_SLOT_* */
     struct Actor *supportNode; /* 0x04: the steppable collision node the actor stands on or faces (FindSteppableNodeAhead; the movement states) */

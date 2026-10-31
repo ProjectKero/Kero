@@ -28,6 +28,9 @@ void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, void
 void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, void *owner, void *item);
 void InsertDepthSortedDraw(DepthSortedDraw *root, DepthSortedDraw *draw);
 
+/* DrawItemHeader.kind */
+#define DRAW_ITEM_KIND_FLAGGED 0x8 /* drawn by DrawShapePrimitiveFlagged */
+
 /* The part of a queued draw item this file reads: its kind/flags halfword. */
 typedef struct DrawItemHeader {
     u8 pad00[0xC];

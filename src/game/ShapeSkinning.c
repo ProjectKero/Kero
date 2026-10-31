@@ -39,9 +39,9 @@ void SwitchAnimChannel(Actor *actor, s32 animIndex) {
     } else {
         slot->skeleton = &slot->link->skeletons[1];
     }
-    slot->animDuration = GetAnimChannelDuration(slot->skeleton, animIndex & 0x7FFF);
+    slot->animDuration = GetAnimChannelDuration(slot->skeleton, animIndex & ANIM_INDEX_MASK);
     slot->skeleton->cachedTime = -1;
-    EvaluateAnimChannel(slot->skeleton, slot->animIndex & 0x7FFF, slot->animTime);
+    EvaluateAnimChannel(slot->skeleton, slot->animIndex & ANIM_INDEX_MASK, slot->animTime);
 
     if (slot->skeleton->rootCount > 0) {
         slot->rootPos = *(Vec *) slot->skeleton->root->mtx[3];
@@ -62,7 +62,7 @@ void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time) {
     SwitchAnimChannel(actor, animIndex);
     slot->animTime = time;
     slot->skeleton->cachedTime = -1;
-    EvaluateAnimChannel(slot->skeleton, slot->animIndex & 0x7FFF, slot->animTime);
+    EvaluateAnimChannel(slot->skeleton, slot->animIndex & ANIM_INDEX_MASK, slot->animTime);
     slot->rootPos = *(Vec *) slot->skeleton->root->mtx[3];
 }
 
@@ -93,11 +93,11 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
             skeleton = slot->skeleton;
         } else {
             slot->animTime -= slot->animDuration;
-            slot->rootPos = *CacheAnimChannelOrigin(skeleton, slot->animIndex & 0x7FFF);
+            slot->rootPos = *CacheAnimChannelOrigin(skeleton, slot->animIndex & ANIM_INDEX_MASK);
         }
     }
 
-    EvaluateAnimChannel(skeleton, slot->animIndex & 0x7FFF, slot->animTime);
+    EvaluateAnimChannel(skeleton, slot->animIndex & ANIM_INDEX_MASK, slot->animTime);
     root = (Vec *) skeleton->root->mtx[3];
     SubVec(&slot->rootDelta, root, &slot->rootPos);
     slot->rootPos = *root;
@@ -121,7 +121,7 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
 void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
     RenderSlotExtraData *slot = node->extraData;
     AnimSkeleton *skeleton = slot->skeleton;
-    s32 anim = slot->animIndex & 0x7FFF;
+    s32 anim = slot->animIndex & ANIM_INDEX_MASK;
     AlignedMtx44 adjust;
     AlignedMtx44 rootInv;
     s32 i;
@@ -444,7 +444,7 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     if (model->attachPoints == NULL) {
         return 0;
     }
-    anim = slot->animIndex & 0x7FFF;
+    anim = slot->animIndex & ANIM_INDEX_MASK;
     PoseAnimSkeleton(skeleton, anim, slot->animTime);
     Mtx44Identity(world.m);
     world.m[1][1] = world.m[2][2] = 0.0f;

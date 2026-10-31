@@ -77,7 +77,7 @@ BOOL ResetFontAtlas(FontAtlasContext *atlas) {
 
     atlas->textureId = AppendTextureCacheEntryIndex(renderState->texBindingCache, &desc);
 
-    if (!(atlas->sizingMode & 0x80)) {
+    if (!(atlas->sizingMode & FONT_SIZING_FIXED_CELL_WIDTH)) {
         atlas->atlasCellWidth = ((atlas->measureCellWidth << 14) / atlas->textureWidth);
     } else {
         atlas->atlasCellWidth = (0x4000 / atlas->textureWidth);

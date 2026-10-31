@@ -626,7 +626,7 @@ void FinishFrameCopy(void) {
         return;
     }
 
-    if (g_renderState.clearMode & 0x80) {
+    if (g_renderState.clearMode & CLEAR_PARAM_DIRTY) {
         g_renderState.clearMode &= 0x7F;
         GXSetCopyClear(*(GXColor*)&g_renderState.clearColor, g_renderState.clearZValue);
     }
@@ -1369,7 +1369,7 @@ static inline void RemapTevColorInputs(RenderState *rs, TevStageRecord *stage, s
     s32 rascMask;
 
     changed = FALSE;
-    entry = g_tevColorPresets[stage->terminator & 0x7F];
+    entry = g_tevColorPresets[stage->terminator & TEV_PRESET_INDEX_MASK];
     lookup = g_tevColorInputRemap[param & 0xF];
 
     if (stageIndex == 0 && lookup == 0) lookup = 0xA;
@@ -1394,7 +1394,7 @@ static inline void RemapTevColorInputs(RenderState *rs, TevStageRecord *stage, s
     }
 
     if (changed) {
-        stage->terminator |= 0x80;
+        stage->terminator |= TEV_PRESET_APPLIED;
         stage->dirty |= TEV_STAGE_DIRTY_COLOR_IN;
         rs->tevStageDirtyMask |= chanMask;
     }
@@ -1452,7 +1452,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
 
     case SLOT_OPTION_REMAP_ALPHA_TEXA: {
-        u8 *entry = g_tevAlphaPresets[stage->alphaPreset & 0x7F];
+        u8 *entry = g_tevAlphaPresets[stage->alphaPreset & TEV_PRESET_INDEX_MASK];
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 
@@ -1462,7 +1462,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if ((s32) entry[3] == 4 && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
 
         if (changed) {
-            stage->alphaPreset |= 0x80;
+            stage->alphaPreset |= TEV_PRESET_APPLIED;
             stage->dirty |= TEV_STAGE_DIRTY_ALPHA_IN;
             rs->tevStageDirtyMask |= chanMask;
         }
@@ -1470,7 +1470,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     }
 
     case SLOT_OPTION_REMAP_ALPHA_APREV: {
-        u8 *entry = g_tevAlphaPresets[stage->alphaPreset & 0x7F];
+        u8 *entry = g_tevAlphaPresets[stage->alphaPreset & TEV_PRESET_INDEX_MASK];
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 
@@ -1480,7 +1480,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if ((s32) entry[3] == 0 && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
 
         if (changed) {
-            stage->alphaPreset |= 0x80;
+            stage->alphaPreset |= TEV_PRESET_APPLIED;
             stage->dirty |= TEV_STAGE_DIRTY_ALPHA_IN;
             rs->tevStageDirtyMask |= chanMask;
         }
@@ -1492,7 +1492,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
 
     case SLOT_OPTION_REMAP_ALPHA_A0: {
-        u8 *entry = g_tevAlphaPresets[stage->alphaPreset & 0x7F];
+        u8 *entry = g_tevAlphaPresets[stage->alphaPreset & TEV_PRESET_INDEX_MASK];
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 
@@ -1502,7 +1502,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if ((s32) entry[3] == 1 && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
 
         if (changed) {
-            stage->alphaPreset |= 0x80;
+            stage->alphaPreset |= TEV_PRESET_APPLIED;
             stage->dirty |= TEV_STAGE_DIRTY_ALPHA_IN;
             rs->tevStageDirtyMask |= chanMask;
         }
@@ -1511,8 +1511,8 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_RESET_OUTPUT_REGS:
         stage->alphaOutReg = (stage->colorOutReg = 2);
-        stage->terminator |= 0x80;
-        stage->alphaPreset |= 0x80;
+        stage->terminator |= TEV_PRESET_APPLIED;
+        stage->alphaPreset |= TEV_PRESET_APPLIED;
         stage->dirty |= TEV_STAGE_DIRTY_ALPHA_OP | TEV_STAGE_DIRTY_COLOR_OP;
         rs->tevStageDirtyMask |= chanMask;
         break;

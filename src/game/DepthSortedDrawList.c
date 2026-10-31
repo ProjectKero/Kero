@@ -188,7 +188,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         if (draw->vertices != NULL) {
             g_extraDrawFns[draw->owner->drawKind * 2 + DrawItemKindBit3(((DrawItemHeader *) draw->item)->kind)](
                 extra->link, draw->item, draw->vertices);
-        } else if (!(((DrawItemHeader *) draw->item)->kind & 8)) {
+        } else if (!(((DrawItemHeader *) draw->item)->kind & DRAW_ITEM_KIND_FLAGGED)) {
             DrawShapePrimitive(draw->owner, draw->item);
         } else {
             DrawShapePrimitiveFlagged(draw->owner, draw->item);

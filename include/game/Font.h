@@ -4,6 +4,9 @@
 #include <dolphin/types.h>
 #include "game/TexObjCache.h"
 
+/* FontAtlasContext.sizingMode */
+#define FONT_SIZING_FIXED_CELL_WIDTH 0x80 /* atlasCellWidth is 1.0 over the texture width, not measureCellWidth scaled */
+
 /* One 4-byte entry of a font's glyph table (FontAtlasContext.glyphTable):
  * the glyph's atlas cell column/row and its pixel advance width. A widget
  * record's glyph grid holds pointers to these. */
