@@ -3,6 +3,19 @@
 
 #include <dolphin/types.h>
 
+/* LevelTransitionParams.exitReason, copied into LevelData.playMode when a level starts: the
+ * mode of the round. The results and scorecard read it back afterwards. */
+typedef enum LevelMode {
+    LEVEL_MODE_SOLO = 0,            /* a course played alone (no rival): counted as a solo clear */
+    LEVEL_MODE_CHAMPION = 1,        /* a Champion hole against a rival */
+    LEVEL_MODE_VS_TOTAL_SCORE = 2,  /* Vs, 1 to 4 players, by total score */
+    LEVEL_MODE_3 = 3,               /* set only by event-script data; behaves like SOLO and CHAMPION for items and exit */
+    LEVEL_MODE_VS_HOLE_MATCH = 4,   /* Vs, two players over four holes, by holes won */
+    LEVEL_MODE_VS_SUDDEN_DEATH = 5, /* a hole match tied after four holes: one hole at a time until the scores differ */
+    LEVEL_MODE_ATTRACT = 6,         /* the attract-mode demo */
+    LEVEL_MODE_TUTORIAL = 7         /* the tutorial course (the simplified exit path) */
+} LevelMode;
+
 /**
  * One per-player "candidate/result" record (0x24 bytes) in
  * LevelTransitionParams.players. Filled as candidates by
@@ -94,17 +107,11 @@ typedef struct {
  * AdvanceHolePreviewPendingAction.
  *
  * Fields:
- *  - exitReason: the level-exit "reason" code read back by
- *    ExitLevelState (`== 7` selects a simplified copy-out path),
- *    ScorecardStateInit (switch on 4/5 for Match Play), and
- *    ResultsStateExit (switch on 0/1/7 for reward bookkeeping) -
- *    also doubles as a plain "mode" byte copied into g_levelData+0x85F1 by
- *    every InitLevelState* variant (LevelState/LevelStateAttractMode.c/
- *    LevelStateStrokePlay.c). Known values: 1 (Champion, via
- *    UpdateChampionCameraPhase), 6 (Attract Mode auto-start, NewGameSetup.c), 7
- *    (tutorial preset / "use the simplified exit path",
- *    OpStartChampionOrStrokePlayPreset), plus 0/4/5 handled by
- *    ResultsStateExit.c/ScorecardStateInit.c, whose writers are unknown.
+ *  - exitReason: a LevelMode, the mode of the round: read back by ExitLevelState
+ *    (LEVEL_MODE_TUTORIAL selects a simplified copy-out path), ScorecardStateInit (the
+ *    Vs hole-match and sudden-death modes) and ResultsStateExit (reward
+ *    bookkeeping), and copied into g_levelData+0x85F1 (playMode) by every
+ *    InitLevelState* variant.
  *  - courseIndex: the selected course/state index, copied into
  *    g_levelData+0x85F0 by every InitLevelState* variant and fed to
  *    `g_stateAssetTable`/course-group lookups by

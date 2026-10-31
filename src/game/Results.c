@@ -295,7 +295,7 @@ void InitResultsState(void) {
             rec->pos.z = g_resultsLayoutPoints[layoutBase + i].z;
         }
 
-        if (g_levelTransitionParams.exitReason == 4 || g_levelTransitionParams.exitReason == 5) {
+        if (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_HOLE_MATCH || g_levelTransitionParams.exitReason == LEVEL_MODE_VS_SUDDEN_DEATH) {
             s32 j;
 
             for (j = 0; j < g_levelTransitionParams.playerCount; j++) {
@@ -417,7 +417,7 @@ void ExitResultsState(void) {
         if ((g_currentSaveSlot->soloWorldMask & 0x1F) == 0x1F) {
             UnlockBottleCap(0x2E);
         }
-    } else if (g_levelTransitionParams.exitReason == 1 || g_levelTransitionParams.exitReason == 7) {
+    } else if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION || g_levelTransitionParams.exitReason == LEVEL_MODE_TUTORIAL) {
         s32 playerIdx = FindBestTimePlayer();
 
         if (playerIdx >= 0 && g_levelTransitionParams.rank[playerIdx] == 0) {
@@ -430,7 +430,7 @@ void ExitResultsState(void) {
             }
             g_currentSaveSlot->money = total;
 
-            if (g_activeCourse != NULL && g_levelTransitionParams.exitReason == 1) {
+            if (g_activeCourse != NULL && g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
                 g_currentSaveSlot->worldMask |= 1 << g_activeCourse->world;
                 g_currentSaveSlot->rivalsBeatenMask |= 1 << g_activeCourse->characterId;
                 if (g_activeCourse->characterId != 1) {
@@ -449,7 +449,7 @@ void ExitResultsState(void) {
                 }
             }
 
-            if (g_levelTransitionParams.exitReason == 1) {
+            if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
                 /* Stops at the first finisher whose +4 byte is 1: only
                  * that finisher's course group is recorded. */
                 {
@@ -495,7 +495,7 @@ void ExitResultsState(void) {
                     }
                 }
             }
-        } else if (g_levelTransitionParams.exitReason == 1) {
+        } else if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
             if (g_currentSaveSlot->championLosses < 0xA) {
                 g_currentSaveSlot->championLosses += 1;
                 if (g_currentSaveSlot->championLosses >= 0xA) {
@@ -505,7 +505,7 @@ void ExitResultsState(void) {
             g_currentSaveSlot->winStreak = 0;
         }
 
-        if (g_levelTransitionParams.exitReason == 7) {
+        if (g_levelTransitionParams.exitReason == LEVEL_MODE_TUTORIAL) {
             g_currentSaveSlot->championFlags |= 0x80;
         }
     }
@@ -642,7 +642,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     }
 
     if (pad->trg & PAD_BUTTON_A) {
-        if (g_levelTransitionParams.exitReason == 2) {
+        if (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE) {
             g_gameStateFlags |= 0x1000;
             g_nextGameStateIndex = GAME_STATE_FRONT_END;
         } else {
@@ -794,9 +794,9 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     }
     if (g_fadeState.elapsed >= g_fadeState.duration) {
         switch (g_levelTransitionParams.exitReason) {
-        case 2:
-        case 4:
-        case 5:
+        case LEVEL_MODE_VS_TOTAL_SCORE:
+        case LEVEL_MODE_VS_HOLE_MATCH:
+        case LEVEL_MODE_VS_SUDDEN_DEATH:
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_FRONT_END;
             break;
@@ -1300,7 +1300,7 @@ void AssignResultsPlaceBanners(s32 show) {
         for (i = 0; i < n; i++) {
             place[order[i]] = i;
         }
-        if (g_levelTransitionParams.exitReason == 1 || g_levelTransitionParams.exitReason == 7) {
+        if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION || g_levelTransitionParams.exitReason == LEVEL_MODE_TUTORIAL) {
             for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
                 SetTextBannerAnim(ctx->banners[i], place[i] + TEXT_BANNER_RESULTS_PAIR, 0);
                 SetTextBannerAnchor(ctx->banners[i], g_resultsPlacePositions[i].x, g_resultsPlacePositions[i].y);
@@ -1348,13 +1348,13 @@ s32 GetResultsValue(s32 kind) {
     case 3:
         return FindBestTimePlayer();
     case 4:
-        if (g_levelTransitionParams.exitReason == 1) {
+        if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
             return 1;
         }
-        if (g_levelTransitionParams.exitReason == 7) {
+        if (g_levelTransitionParams.exitReason == LEVEL_MODE_TUTORIAL) {
             return 2;
         }
-        return g_levelTransitionParams.exitReason == 0 ? 3 : 0;
+        return g_levelTransitionParams.exitReason == LEVEL_MODE_SOLO ? 3 : 0;
     case 5:
         return ctx->winner;
     case 6:

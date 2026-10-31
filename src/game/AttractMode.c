@@ -333,7 +333,7 @@ s32 StartNewGameSetup(void) {
         g_levelTransitionParams.players[0].catapultKind = 0;
         g_levelTransitionParams.players[0].score = 0;
         ClearRanks();
-        g_levelTransitionParams.exitReason = 6;
+        g_levelTransitionParams.exitReason = LEVEL_MODE_ATTRACT;
         g_pendingStageIndex = entry->courseIndex;
         g_levelTransitionParams.courseIndex = entry->courseIndex;
         g_pendingPlayMode = 1;

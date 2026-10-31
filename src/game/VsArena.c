@@ -500,7 +500,7 @@ void ExitVsArenaState(void) {
     if (state->cancelled == 0) {
         LevelTransitionPlayerRecord *dest;
         s32 i;
-        u8 reason = (state->ruleset != 0) ? 4 : 2;
+        u8 reason = (state->ruleset != 0) ? LEVEL_MODE_VS_HOLE_MATCH : LEVEL_MODE_VS_TOTAL_SCORE;
 
         g_levelTransitionParams.exitReason = reason;
         g_levelTransitionParams.playerCount = state->joinedPlayerCount + 1;

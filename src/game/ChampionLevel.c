@@ -268,7 +268,7 @@ void InitLevelState(void) {
     level->playMode = g_levelTransitionParams.exitReason;
     level->banner = AllocTextBanner();
 
-    if (level->playMode == 1 && g_currentSaveSlot->courseHole == 0) {
+    if (level->playMode == LEVEL_MODE_CHAMPION && g_currentSaveSlot->courseHole == 0) {
         level->subState = LEVEL_PHASE_COURSE_INTRO;
     } else {
         level->subState = LEVEL_PHASE_LOADING_SCREEN;
@@ -348,7 +348,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->windDir.x = rotation[2][0];
     level->windDir.y = rotation[2][1];
     level->windDir.z = rotation[2][2];
-    if ((g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND) || level->playMode == 1) {
+    if ((g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND) || level->playMode == LEVEL_MODE_CHAMPION) {
         level->windSpeed = 0.0f;
     } else {
         level->windSpeed = 2.5f * MTRandomFloat();
@@ -381,7 +381,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
     }
-    if (level->playMode == 4 || level->playMode == 5) {
+    if (level->playMode == LEVEL_MODE_VS_HOLE_MATCH || level->playMode == LEVEL_MODE_VS_SUDDEN_DEATH) {
         level->playerStates[1].score = 0;
         level->playerStates[0].score = 0;
     }
@@ -436,7 +436,7 @@ void ExitLevelState(void) {
         out->stockedItems[4] = player->stockedItems[4];
     }
 
-    if (g_levelTransitionParams.exitReason == 7) {
+    if (g_levelTransitionParams.exitReason == LEVEL_MODE_TUTORIAL) {
         for (j = 0; j < level->playerCount; j++) {
             PlayerState *player = &level->playerStates[j];
 
@@ -1332,7 +1332,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     marker = scene->activeView;
 
-    if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & PAD_BUTTON_START)) {
+    if ((g_levelTransitionParams.exitReason != LEVEL_MODE_TUTORIAL) && (pad->trg & PAD_BUTTON_START)) {
         PlayUISound(SFX_PAUSE);
         return LEVEL_PHASE_DIALOG;
     }
@@ -2458,7 +2458,7 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
             if (result == 0) {
                 u8 mode = level->playMode;
-                if (mode != 1 && mode != 0 && mode != 3) {
+                if (mode != LEVEL_MODE_CHAMPION && mode != LEVEL_MODE_SOLO && mode != LEVEL_MODE_3) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_FRONT_END;
                 } else {
@@ -2520,7 +2520,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             level->overlayMode = 2;
 
-            if (g_levelTransitionParams.exitReason == 1) {
+            if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
                 SaveSlotData *save = g_currentSaveSlot;
                 if (save->unlock3Progress < 10) {
                     save->unlock3Progress++;
@@ -2950,7 +2950,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->frogs[0] = NULL;
     rec->frogs[1] = NULL;
     rec->frogs[2] = NULL;
-    if ((level->playMode == 0 || level->playMode == 1 || level->playMode == 3) && entry->id == 0) {
+    if ((level->playMode == LEVEL_MODE_SOLO || level->playMode == LEVEL_MODE_CHAMPION || level->playMode == LEVEL_MODE_3) && entry->id == 0) {
         rec->frogs[0] = rec->frog;
         SpawnCompanionFrog(&rec->frogs[1], g_currentSaveSlot->partyFrogs[1]);
         SpawnCompanionFrog(&rec->frogs[2], g_currentSaveSlot->partyFrogs[2]);
@@ -3039,7 +3039,7 @@ void RandomizeWind(LevelData *level) {
     level->windDir.x = turn.m[2][0];
     level->windDir.y = turn.m[2][1];
     level->windDir.z = turn.m[2][2];
-    if ((g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND) || level->playMode == 1) {
+    if ((g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND) || level->playMode == LEVEL_MODE_CHAMPION) {
         level->windSpeed = 0.0f;
     } else {
         level->windSpeed = 2.5f * MTRandomFloat();

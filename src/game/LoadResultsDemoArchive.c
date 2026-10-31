@@ -92,7 +92,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
         }
         CloseStreamBufferSlot(slot);
         if (archive != NULL) {
-            if (g_levelTransitionParams.exitReason == 1) {
+            if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
                 Actor *actor;
                 RenderSlotExtraData *extra;
                 ParsedBlobHeader *link;

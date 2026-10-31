@@ -210,8 +210,8 @@ void InitScorecardState(void) {
     ctx->timer = 30.0f;
 
     switch (g_levelTransitionParams.exitReason) {
-    case 4: ctx->viewMode = 1; break;
-    case 5: ctx->viewMode = 2; break;
+    case LEVEL_MODE_VS_HOLE_MATCH: ctx->viewMode = 1; break;
+    case LEVEL_MODE_VS_SUDDEN_DEATH: ctx->viewMode = 2; break;
     default: ctx->viewMode = 0; break;
     }
 
@@ -608,11 +608,11 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
 
                 ctx->state = 0;
                 if (++g_currentSaveSlot->courseHole >= 4) {
-                    if (g_levelTransitionParams.exitReason == 4) {
+                    if (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_HOLE_MATCH) {
                         if (g_levelTransitionParams.players[0].score != g_levelTransitionParams.players[1].score) {
                             outcome = 1;
                         } else {
-                            g_levelTransitionParams.exitReason = 5;
+                            g_levelTransitionParams.exitReason = LEVEL_MODE_VS_SUDDEN_DEATH;
                             g_currentSaveSlot->courseHole = 0;
                         }
                     } else {
@@ -621,15 +621,15 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                 } else {
                     u32 reason = g_levelTransitionParams.exitReason;
 
-                    if (reason == 6) {
+                    if (reason == LEVEL_MODE_ATTRACT) {
                         outcome = 2;
-                    } else if (reason == 7) {
+                    } else if (reason == LEVEL_MODE_TUTORIAL) {
                         outcome = 3;
-                    } else if (reason == 5) {
+                    } else if (reason == LEVEL_MODE_VS_SUDDEN_DEATH) {
                         if (g_levelTransitionParams.players[0].score != g_levelTransitionParams.players[1].score) {
                             outcome = 1;
                         }
-                    } else if (reason == 4) {
+                    } else if (reason == LEVEL_MODE_VS_HOLE_MATCH) {
                         s32 lead = g_levelTransitionParams.players[0].score - g_levelTransitionParams.players[1].score;
 
                         if (abs(lead) > 4 - g_currentSaveSlot->courseHole) {
@@ -645,7 +645,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                     break;
                 case 1:
                     g_pendingStageIndex = g_activeCourse->world + 0x20;
-                    if (g_levelTransitionParams.exitReason == 1) {
+                    if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
                         g_levelTransitionParams.demoIndex = g_activeCourse->number;
                     } else {
                         g_levelTransitionParams.demoIndex = 0;

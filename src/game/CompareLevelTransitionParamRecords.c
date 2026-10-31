@@ -20,7 +20,7 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
     u8 variant;
     u8 rival;
 
-    params->exitReason = 1;
+    params->exitReason = LEVEL_MODE_CHAMPION;
     params->courseIndex = g_activeCourse->holes[hole].stage;
     params->playerCount = 1;
     params->players[0].id = 0;
@@ -46,7 +46,7 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
         params->mode1 = g_holeModePairs[course->holes[hole].mode][1];
         return;
     }
-    params->exitReason = 0;
+    params->exitReason = LEVEL_MODE_SOLO;
 }
 
 /**

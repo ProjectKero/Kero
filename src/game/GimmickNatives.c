@@ -4702,7 +4702,7 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
         g_levelTransitionParams.rank[1] = -1;
         g_levelTransitionParams.rank[0] = -1;
         g_levelTransitionParams.courseIndex = 0x1D; /* the tutorial course */
-        g_levelTransitionParams.exitReason = 7;
+        g_levelTransitionParams.exitReason = LEVEL_MODE_TUTORIAL;
 
         controllerLayout = g_currentSaveSlot->controllerLayout;
         g_levelTransitionParams.players[1].controlScheme = controllerLayout;

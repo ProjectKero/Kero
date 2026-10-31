@@ -273,7 +273,7 @@ static inline void PlaceLevelPicwickPair(LevelPicwickMenuState *screen, s32 i, f
 void ResetLevelPicwickMenuLayout(LevelPicwickMenuState *screen) {
     f32 x;
 
-    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
+    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_HOLE_MATCH) <= 1 || g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE) {
         screen->layoutKind = 1;
         x = 211.0f + screen->itemCursor * 0x43;
         screen->slots[8][0].target = x;
@@ -359,11 +359,11 @@ void InitLevelPicwickMenu(LevelPicwickMenuState *screen) {
         record->frogInPlay = 0;
     }
     switch (g_levelTransitionParams.exitReason) {
-    case 2:
+    case LEVEL_MODE_VS_TOTAL_SCORE:
         break;
-    case 0:
-    case 1:
-    case 3:
+    case LEVEL_MODE_SOLO:
+    case LEVEL_MODE_CHAMPION:
+    case LEVEL_MODE_3:
         if (freeRecord != NULL) {
             freeRecord->stockedItems[0] = slot->stockedItems[0];
             freeRecord->stockedItems[1] = slot->stockedItems[1];
@@ -404,10 +404,10 @@ void CopyPlayerCustomization(LevelPicwickMenuState *screen) {
         }
     }
     switch (g_levelTransitionParams.exitReason) {
-    case 0:
-    case 1:
-    case 3:
-    case 7:
+    case LEVEL_MODE_SOLO:
+    case LEVEL_MODE_CHAMPION:
+    case LEVEL_MODE_3:
+    case LEVEL_MODE_TUTORIAL:
         if (found != NULL) {
             slot->stockedItems[0] = found->stockedItems[0];
             slot->stockedItems[1] = found->stockedItems[1];
@@ -631,7 +631,7 @@ void StartLevelPicwickMenu(LevelPicwickMenuState *screen) {
     screen->confirmChoice = 0;
     ResetLevelPicwickMenuLayout(screen);
     if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 ||
-        (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
+        (u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_HOLE_MATCH) <= 1 || g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE) {
         OpenLevelPicwickItemList(screen);
     } else {
         screen->phase = 0;
@@ -1396,7 +1396,7 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
             ApproachValue *e;
             s32 i;
 
-            if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
+            if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_HOLE_MATCH) <= 1U) || (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE)) {
                 e = board->slots[0];
                 board->pairs[0][0].target = -250.0f;
                 board->pairs[0][1].target = 106.0f;
@@ -1479,11 +1479,11 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
 
     case 1:
         if (mask & PAD_BUTTON_B) {
-            if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
+            if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_HOLE_MATCH) <= 1U) || (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE)) {
                 s32 i;
                 ApproachValue *e;
 
-                if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
+                if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - LEVEL_MODE_VS_HOLE_MATCH) <= 1U) || (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE)) {
                     e = board->slots[0];
                     board->pairs[0][0].target = -250.0f;
                     board->pairs[0][1].target = 106.0f;
