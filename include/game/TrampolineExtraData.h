@@ -13,6 +13,13 @@ struct Actor;
 #define SPIDERWEB_REBOUND 2  /* the web springs back, launching the holder */
 #define SPIDERWEB_DONE 3
 
+/* TrampolineExtraData.state of a scripted web (code 0x13, TickSpiderWeb); PickedActors' webs use SPIDERWEB_* above. */
+#define SPIDER_WEB_STATE_IDLE 0
+#define SPIDER_WEB_STATE_WAIT_LANDING 1 /* a frog is held; waits for it to land on a spoke */
+#define SPIDER_WEB_STATE_PRESS 2        /* presses the spoke down along a cosine for 0.8 seconds, then runs event 3 */
+#define SPIDER_WEB_STATE_LAUNCH 3       /* TickSpiderWebLaunch */
+#define SPIDER_WEB_STATE_RESET 4        /* puts the web back to rest (also the state after Init) */
+
 /* Actor.extraData of a spiderweb trampoline: a flat ring of 25 points (a
  * centre and three rings of eight spokes, as CreateActorRingShapeRecord
  * builds them) that sinks under the frog and springs it back out. */
@@ -36,7 +43,7 @@ typedef struct TrampolineExtraData {
     f32 launchPower;      /* 0x44 */
     Vec holderPos;        /* 0x48: where the holder was when it landed */
     u16 spoke;            /* 0x54: the ring point the holder sank into */
-    u16 state;            /* 0x56: SPIDERWEB_* */
+    u16 state;            /* 0x56: SPIDERWEB_* or SPIDER_WEB_STATE_* */
 } TrampolineExtraData;
 
 #endif

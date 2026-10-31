@@ -36,7 +36,7 @@
 void InitSpiderweb(Actor *actor, f32 radius, f32 launchPower) {
     InitTrampoline(actor, radius, launchPower);
     actor->subtype = 0x13;
-    ((TrampolineExtraData *) actor->extraData)->state = 4;
+    ((TrampolineExtraData *) actor->extraData)->state = SPIDER_WEB_STATE_RESET;
 }
 
 /**
@@ -86,7 +86,7 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
         sub->timer = 0.0f;
         sub->amplitude = 0.0f;
         StartActorEvent(actor, 6);
-        sub->state = 4;
+        sub->state = SPIDER_WEB_STATE_RESET;
         return 1;
     }
 
@@ -180,19 +180,19 @@ void TickSpiderWeb(void *scene, Actor *actor) {
     attached = sub->holder;
 
     switch (phase) {
-    case 0:
+    case SPIDER_WEB_STATE_IDLE:
         break;
-    case 1:
+    case SPIDER_WEB_STATE_WAIT_LANDING:
         sub->timer += ((Scene *) scene)->frameDt;
         if (sub->sides & SPIDER_WEB_HIT_OUTER) {
             sub->timer = 0.0f;
-            sub->state = 2;
+            sub->state = SPIDER_WEB_STATE_PRESS;
         } else if (sub->sides & SPIDER_WEB_HIT_INNER) {
             sub->timer = 0.0f;
-            sub->state = 2;
+            sub->state = SPIDER_WEB_STATE_PRESS;
         }
         break;
-    case 2: {
+    case SPIDER_WEB_STATE_PRESS: {
         f32 cosVal;
         void *tableEntry;
         f32 blended;
@@ -210,18 +210,18 @@ void TickSpiderWeb(void *scene, Actor *actor) {
         if (sub->timer >= 0.8f) {
             sub->timer = 0.0f;
             sub->amplitude = sub->depth;
-            sub->state = 3;
+            sub->state = SPIDER_WEB_STATE_LAUNCH;
             StartActorEvent(actor, 3);
         }
         break;
     }
-    case 3:
+    case SPIDER_WEB_STATE_LAUNCH:
         TickSpiderWebLaunch(scene, actor, sub);
         break;
-    case 4:
+    case SPIDER_WEB_STATE_RESET:
         sub->timer = 0.0f;
         actor->shapeIndex = g_ringShapeIndex;
-        sub->state = 0;
+        sub->state = SPIDER_WEB_STATE_IDLE;
         actor->shapeIndex = g_ringShapeIndex;
         break;
     }
@@ -276,7 +276,7 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
             targetExtra->depth = -0.5f;
             target->shapeIndex = g_ringTargetShapeIndex;
             targetExtra->timer = 0.0f;
-            targetExtra->state = 1;
+            targetExtra->state = SPIDER_WEB_STATE_WAIT_LANDING;
             targetExtra->holder = mover;
             targetExtra->holderPos = mover->pos;
 
