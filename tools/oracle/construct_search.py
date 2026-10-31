@@ -44,13 +44,14 @@ def band_of(kind):
 
 def colour_in_order(g, order):
     """Replay with the nodes numbered in `order` (a list of g's node numbers, lowest first)."""
-    remap = {n: 32 + i for i, n in enumerate(order)}
+    # renumbered nodes sit above every original number; a neighbour that is no node of its own (a
+    # coalesced register) keeps its number and still counts toward degree, as in the compiler
+    remap = {n: 100000 + i for i, n in enumerate(order)}
     h = Graph.__new__(Graph)
     h.cls, h.k, h.mask, h.coalesced = g.cls, g.k, g.mask, g.coalesced
     h.cost = {remap[n]: g.cost.get(n, 0) for n in order}
     h.phys = {}
-    h.nodes = {remap[n]: {remap.get(b, b) if b >= 32 else b for b in g.nodes[n] if b < 32 or b in remap}
-               for n in order}
+    h.nodes = {remap[n]: {remap.get(b, b) if b >= 32 else b for b in g.nodes[n]} for n in order}
     back = {v: k for k, v in remap.items()}
     return {back[n]: c for n, c in h.colour().items()}
 
