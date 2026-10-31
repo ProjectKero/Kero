@@ -5,6 +5,23 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
+/* BlizzardMonsterBody.state */
+typedef enum BlizzardMonsterState {
+    BLIZZARD_STATE_WAIT = 0,   /* waits for the player to come within the cone (TickBlizzardMonsterIdle) */
+    BLIZZARD_STATE_WOBBLE = 1, /* noticed the player: wobbles and gets close (UpdateWobbleSpring) */
+    BLIZZARD_STATE_SWIRL = 2,  /* swirls the player around until it wiggles free */
+    BLIZZARD_STATE_BLOW = 3,   /* blows the player away; waits until it is out of range */
+    BLIZZARD_STATE_REST = 4    /* rests five seconds, back to WAIT */
+} BlizzardMonsterState;
+
+/* BlizzardMonsterBody.mode: which animation the parts play. */
+typedef enum BlizzardMonsterMode {
+    BLIZZARD_MODE_CALM = 0,
+    BLIZZARD_MODE_NOTICE = 1,
+    BLIZZARD_MODE_SWIRL = 2,
+    BLIZZARD_MODE_BLOW = 3 /* ends by itself and drops back to CALM */
+} BlizzardMonsterMode;
+
 struct BlizzardMonsterBody;
 
 /* One animated piece of a Blizzard Monster: a copy of the owner with a shape
@@ -30,10 +47,10 @@ typedef struct BlizzardMonsterLaunch {
 } BlizzardMonsterLaunch;
 
 typedef struct BlizzardMonsterBody {
-    u8 state;               /* 0x00: the state TickBlizzardMonster switches on */
+    u8 state;               /* 0x00: a BlizzardMonsterState */
     u8 paused;              /* 0x01: nonzero freezes the state machine */
     u8 hit;                 /* 0x02: set by HitBlizzardMonster, cleared at the end of every tick; nothing reads it */
-    u8 mode;                /* 0x03: which animation the parts play, 0-3; 3 ends by itself and drops back to 0 */
+    u8 mode;                /* 0x03: a BlizzardMonsterMode */
     u8 escaped;             /* 0x04: the player wiggled free of the swirl */
     u8 pose;                /* 0x05: which of its four sizes the first funnel layer last showed (0-3) */
     u8 prevPose;            /* 0x06: the one before */

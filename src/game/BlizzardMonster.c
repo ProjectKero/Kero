@@ -96,7 +96,7 @@ void TickBlizzardMonsterFace(AnimationFrames *seq, void *arg) {
     u16 shape = oldShape;
 
     switch (body->mode) {
-    case 0:
+    case BLIZZARD_MODE_CALM:
         switch (part->step) {
         case 0:
             hold = 6 * SECONDS_PER_FRAME;
@@ -117,7 +117,7 @@ void TickBlizzardMonsterFace(AnimationFrames *seq, void *arg) {
         }
         CycleBlizzardMonsterStep(part, 4);
         break;
-    case 1:
+    case BLIZZARD_MODE_NOTICE:
         switch (part->step) {
         case 0:
             hold = 6 * SECONDS_PER_FRAME;
@@ -160,7 +160,7 @@ void TickBlizzardMonsterFace(AnimationFrames *seq, void *arg) {
             part->step++;
         }
         break;
-    case 2:
+    case BLIZZARD_MODE_SWIRL:
         switch (part->step) {
         case 0:
             hold = 3 * SECONDS_PER_FRAME;
@@ -181,7 +181,7 @@ void TickBlizzardMonsterFace(AnimationFrames *seq, void *arg) {
         }
         CycleBlizzardMonsterStep(part, 4);
         break;
-    case 3:
+    case BLIZZARD_MODE_BLOW:
         switch (part->step) {
         case 0:
             hold = 3 * SECONDS_PER_FRAME;
@@ -216,7 +216,7 @@ void TickBlizzardMonsterFace(AnimationFrames *seq, void *arg) {
             shape = body->shapes[0];
             break;
         default:
-            body->mode = 0;
+            body->mode = BLIZZARD_MODE_CALM;
             part->step = 0;
             break;
         }
@@ -244,7 +244,7 @@ void TickBlizzardMonsterFunnelB(AnimationFrames *seq, void *arg) {
     u16 shape = oldShape;
 
     switch (body->mode) {
-    case 0:
+    case BLIZZARD_MODE_CALM:
         switch (part->step) {
         case 0:
             hold = 12 * SECONDS_PER_FRAME;
@@ -257,7 +257,7 @@ void TickBlizzardMonsterFunnelB(AnimationFrames *seq, void *arg) {
         }
         CycleBlizzardMonsterStep(part, 2);
         break;
-    case 1:
+    case BLIZZARD_MODE_NOTICE:
         switch (part->step) {
         case 0:
             hold = 12 * SECONDS_PER_FRAME;
@@ -292,7 +292,7 @@ void TickBlizzardMonsterFunnelB(AnimationFrames *seq, void *arg) {
             part->step++;
         }
         break;
-    case 2:
+    case BLIZZARD_MODE_SWIRL:
         switch (part->step) {
         case 0:
             hold = 12 * SECONDS_PER_FRAME;
@@ -300,7 +300,7 @@ void TickBlizzardMonsterFunnelB(AnimationFrames *seq, void *arg) {
             break;
         }
         break;
-    case 3:
+    case BLIZZARD_MODE_BLOW:
         switch (part->step) {
         case 0:
             hold = 12 * SECONDS_PER_FRAME;
@@ -323,7 +323,7 @@ void TickBlizzardMonsterFunnelB(AnimationFrames *seq, void *arg) {
             shape = body->shapes[10];
             break;
         default:
-            body->mode = 0;
+            body->mode = BLIZZARD_MODE_CALM;
             part->step = 0;
             break;
         }
@@ -353,7 +353,7 @@ void TickBlizzardMonsterFunnelA(AnimationFrames *seq, void *arg) {
     u16 shape = oldShape;
 
     switch (body->mode) {
-    case 0:
+    case BLIZZARD_MODE_CALM:
         switch (part->step) {
         case 0:
             shape = body->shapes[13];
@@ -370,7 +370,7 @@ void TickBlizzardMonsterFunnelA(AnimationFrames *seq, void *arg) {
         }
         CycleBlizzardMonsterStep(part, 2);
         break;
-    case 1:
+    case BLIZZARD_MODE_NOTICE:
         switch (part->step) {
         case 0:
             shape = body->shapes[13];
@@ -419,7 +419,7 @@ void TickBlizzardMonsterFunnelA(AnimationFrames *seq, void *arg) {
             part->step++;
         }
         break;
-    case 2:
+    case BLIZZARD_MODE_SWIRL:
         switch (part->step) {
         case 0:
             shape = body->shapes[12];
@@ -429,7 +429,7 @@ void TickBlizzardMonsterFunnelA(AnimationFrames *seq, void *arg) {
             break;
         }
         break;
-    case 3:
+    case BLIZZARD_MODE_BLOW:
         switch (part->step) {
         case 0:
             shape = body->shapes[12];
@@ -462,7 +462,7 @@ void TickBlizzardMonsterFunnelA(AnimationFrames *seq, void *arg) {
             body->pose = 0;
             break;
         default:
-            body->mode = 0;
+            body->mode = BLIZZARD_MODE_CALM;
             part->step = 0;
             break;
         }
@@ -500,7 +500,7 @@ Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 eventI
     body = &extra->body;
     body->paused = 0;
     body->hit = 0;
-    body->mode = 0;
+    body->mode = BLIZZARD_MODE_CALM;
     body->pose = 0;
     body->prevPose = 0;
     body->launchCount = 0;
@@ -517,7 +517,7 @@ Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 eventI
     StartBlizzardMonsterPart(owner, body, &body->face, body->shapes[0], TickBlizzardMonsterFace);
     body->face.copy->extentMin = shapeActor->extentMin;
     body->face.copy->extentMax = shapeActor->extentMax;
-    body->state = 0;
+    body->state = BLIZZARD_STATE_WAIT;
     body->eventIndex = eventIndex;
     body->sfx = SpawnSfxEmitterActor(SFX_BLIZZARD_WAIT_LOOP, owner, 20.0f);
     owner->flags |= ACTOR_FLAG_DYNAMIC;
@@ -622,8 +622,8 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                 f32 inv;
 
                 ((RenderSlotExtraData *) player->extraData)->pose = 8;
-                body->state = 1;
-                body->mode = 1;
+                body->state = BLIZZARD_STATE_WOBBLE;
+                body->mode = BLIZZARD_MODE_NOTICE;
                 body->holdingPlayer = 1;
                 if (body->sfx != NULL) {
                     ReleaseActor(g_scene->actorPool, body->sfx);
@@ -728,8 +728,8 @@ void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body) {
     body->swirlTurns = 0.0f;
     body->dist = 0.0f;
     body->wigglePhase = 0.0f;
-    body->state = 2;
-    body->mode = 2;
+    body->state = BLIZZARD_STATE_SWIRL;
+    body->mode = BLIZZARD_MODE_SWIRL;
     ResetBlizzardSteps(body);
     body->dirX = body->launchDirX;
     body->dirZ = body->launchDirZ;
@@ -803,12 +803,12 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
         SinCosPoly(&sinR, &cosR, RANDOM_SPREAD(body->aimSpread));
         az = body->dirZ;
         nx = -body->dirX;
-        body->state = 3;
+        body->state = BLIZZARD_STATE_BLOW;
         body->blowTimer = 3.0f;
         launchDir.y = 0.0f;
         launchDir.x = az * cosR - nx * sinR;
         launchDir.z = nx * cosR + az * sinR;
-        body->mode = 3;
+        body->mode = BLIZZARD_MODE_BLOW;
         spreadA = RANDOM_SPREAD(body->speedSpread);
         spreadB = RANDOM_SPREAD(body->angleSpread);
         StartWalkerLaunch(player, &launchDir, body->launchSpeed + spreadA, body->launchAngle + spreadB);
@@ -843,7 +843,7 @@ static inline void FaceCamera(Scene *scene, Actor *turned) {
 /* Enters state 4: the steps restarted, restTimer at 5 and the event fiber
  * at step 4. */
 static inline void StartBlizzardState4(BlizzardMonsterBody *body, Actor *actor) {
-    body->state = 4;
+    body->state = BLIZZARD_STATE_REST;
     ResetBlizzardSteps(body);
     body->restTimer = 5.0f;
     StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 4);
@@ -882,16 +882,16 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
 
     if (body->paused == 0) {
         switch (body->state) {
-        case 0:
+        case BLIZZARD_STATE_WAIT:
             TickBlizzardMonsterIdle(scene, actor, body);
             break;
-        case 1:
+        case BLIZZARD_STATE_WOBBLE:
             UpdateWobbleSpring(scene, actor, body);
             break;
-        case 2:
+        case BLIZZARD_STATE_SWIRL:
             TickBlizzardMonsterSwirl(scene, actor, body);
             break;
-        case 3:
+        case BLIZZARD_STATE_BLOW:
             player = g_levelData->player;
             if (body->sfx != NULL) {
                 ReleaseActor(g_scene->actorPool, body->sfx);
@@ -910,14 +910,14 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
                 }
             }
             break;
-        case 4:
+        case BLIZZARD_STATE_REST:
             if (g_levelData->player != NULL) {
                 body->restTimer -= scene->frameDt;
                 if (body->restTimer > 0.0f) {
                     break;
                 }
             }
-            body->state = 0;
+            body->state = BLIZZARD_STATE_WAIT;
             break;
         }
     }
