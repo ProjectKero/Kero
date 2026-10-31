@@ -39,7 +39,7 @@ typedef enum MovementPose {
     MOVEMENT_POSE_SWING_HOP = 20,       /* hops along the ground with ground within reach */
     MOVEMENT_POSE_SWING_HOP_RISE = 21,  /* the rise of that hop */
     MOVEMENT_POSE_LANDING_SEARCH = 22,  /* walks its track looking for a surface to land on (script) */
-    MOVEMENT_POSE_WALL_FALL = 23,       /* has hit a wall or a steep face and drops down it */
+    MOVEMENT_POSE_WALL_SPLAT = 23,       /* splats against a wall or steep face and drops; against the hole's own edge it counts as success (frog in) */
     MOVEMENT_POSE_CONVEYOR = 24,        /* carried along by a conveyor belt */
     MOVEMENT_POSE_SKID = 25,            /* skids to a stop after losing its ground contact */
     MOVEMENT_POSE_SLIDE_GROUND_300 = 26, /* slides on ground kind 0x300 */

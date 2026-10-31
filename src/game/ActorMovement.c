@@ -279,7 +279,7 @@ static inline void StopAgainstWall(Actor *actor, RenderSlotExtraData *obj, Actor
     if (PushSweepEndOutOfNode(wall, actor, &start, &end, obj->modelScale) != 0) {
         SubVec(&actor->pos, &end, &obj->probeOffset);
     }
-    SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
+    SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
 }
 
 /* The shared end of the trajectory movement states: sweeps the probe box to
@@ -300,7 +300,7 @@ static inline void ProbeForWall(Actor *actor, RenderSlotExtraData *obj) {
         if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->modelScale) != 0) {
             SubVec(&actor->pos, &end, &obj->probeOffset);
         }
-        SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
+        SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
     }
 }
 
@@ -547,7 +547,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
     case MOVEMENT_POSE_LANDING_SEARCH:
         flags |= 0x40000000;
         break;
-    case MOVEMENT_POSE_WALL_FALL:
+    case MOVEMENT_POSE_WALL_SPLAT:
         flags |= 0x40000000;
         newPhase = 9;
         break;
@@ -1072,7 +1072,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
             if (result == 5) {
                 extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
-                SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
+                SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
             } else if (result >= 0) {
                 actor->pos.y = height + extra->rootPos.z;
             }
@@ -1153,7 +1153,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
             if (result == 5) {
                 obj->wallNormal = g_groundHitPlane->normal;
                 obj->supportNode = 0;
-                SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
+                SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
             } else if (result >= 0) {
                 actor->pos.y = height + obj->rootPos.z;
             }
@@ -1346,7 +1346,7 @@ void UpdateWhiffTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra
             if (result == 5) {
                 extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
-                SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
+                SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
             } else if (result >= 0) {
                 actor->pos.y = height + extra->rootPos.z;
             }
@@ -1640,7 +1640,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     if (PushSweepEndOutOfNode(hitNode, actor, &start, &trajectoryPos, obj->modelScale) != 0) {
                         SubVec(&actor->pos, &trajectoryPos, &obj->probeOffset);
                     }
-                    SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
+                    SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
                     return;
                 }
             } else {
@@ -1722,7 +1722,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     if (found->normal.y < 0.25881904f) {
                         obj->wallNormal = found->normal;
                         obj->supportNode = NULL;
-                        SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
+                        SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
                         return;
                     }
                 }
@@ -1892,7 +1892,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                         }
                     } else if (ACTOR_IS_WALL(hitNode->flags)) {
                         extra->supportNode = hitNode;
-                        SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
+                        SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
                         return;
                     }
                 }
@@ -3070,7 +3070,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
                     }
                 } else if (ACTOR_IS_WALL(flags)) {
                     obj->supportNode = hitNode;
-                    SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
+                    SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
                     return;
                 }
             }
@@ -3232,7 +3232,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
     if (hitNode != NULL) {
         if (!IsStoppedPose(obj) && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
             obj->supportNode = hitNode;
-            SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
+            SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
         }
         return;
     }
@@ -3259,7 +3259,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
 
                 if (kind != 0xC && kind != 4) {
                     obj->supportNode = (Actor *) found;
-                    SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
+                    SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
                 }
             }
             return;
@@ -3278,7 +3278,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
  * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
  * helper (UpdateGroundLedgeProbeMovementState/
- * UpdateHoleCompletionMovementState/
+ * UpdateWallSplatMovementState/
  * UpdateSwingTrajectoryMovementState's caller). Runs
  * FindFirstGroundHit against `self`'s own
  * position to classify it against the level's lean-node graph; if bit
@@ -3327,7 +3327,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
                 CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                 NormalizeVec3(&actor->rot[0]);
             } else {
-                if ((obj->pose == MOVEMENT_POSE_WALL_FALL) && (obj->flags & RENDER_SLOT_GROUND_TOUCHED)) {
+                if ((obj->pose == MOVEMENT_POSE_WALL_SPLAT) && (obj->flags & RENDER_SLOT_GROUND_TOUCHED)) {
                     actor->rot[2].x = -actor->rot[2].x;
                     actor->rot[2].z = -actor->rot[2].z;
                 }
@@ -3408,7 +3408,8 @@ steered:
  * @note Size: 0x1844
  * @note Match: 100%
  *
- * The movement state of a ball dropping into the hole. On its first frame
+ * The movement state of a frog splatting against a wall (the special case of the wall being the
+ * hole's own edge is a success: AnnounceFrogIn). On its first frame
  * (flag 0x800) it zeroes the slide and walk velocities, sets gravity, and in
  * course mode 3 starts the frog-in camera. Once the animation has ended
  * (0x80000000) it copies the active view's camera into view 0 (mode 3),
@@ -3430,7 +3431,7 @@ steered:
  * path settles on the ground. Finally, until it has landed, FindGroundHeight
  * decides whether it rests on the ground (flag 2).
  */
-void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     if (obj->flags & RENDER_SLOT_POSE_SET) {
         obj->flags &= ~0x481A;
         ClearMoveInputToGravity(obj);
@@ -4319,7 +4320,7 @@ static inline void AlignActorToMotionDirect(Actor *actor, RenderSlotExtraData *o
  * `extra->pose` to one of ~30 movement-state
  * handlers, including the siblings UpdateBounceTrajectoryMovementState/
  * UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingTrajectoryMovementState/
- * UpdateGroundProbeMovementState/UpdateHoleCompletionMovementState.
+ * UpdateGroundProbeMovementState/UpdateWallSplatMovementState.
  *
  * On entry, if the actor is being rewound (RENDER_SLOT_REWOUND), restores it
  * with RestoreActorSnapshot (from `AllocSnapshotRingSlot()`'s slot, or
@@ -4463,8 +4464,8 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
     case MOVEMENT_POSE_LANDING_SEARCH:
         UpdateTrajectoryLandingSearchMovementState(actor, extra, dt);
         break;
-    case MOVEMENT_POSE_WALL_FALL:
-        UpdateHoleCompletionMovementState(actor, extra, dt);
+    case MOVEMENT_POSE_WALL_SPLAT:
+        UpdateWallSplatMovementState(actor, extra, dt);
         break;
 
     case MOVEMENT_POSE_CATAPULT_READY:
@@ -4679,7 +4680,7 @@ static void TiltTowardUpright(Actor *actor) {
  * Ground-probe "adopt/refine the actor's real Y position at `pos`"
  * helper shared by this whole ground/ledge-probe + swing-trajectory
  * cluster (UpdateGroundLedgeProbeMovementState, DispatchActorMovementState/
- * UpdateHoleCompletionMovementState, UpdateSwingTrajectoryMovementState all call it as
+ * UpdateWallSplatMovementState, UpdateSwingTrajectoryMovementState all call it as
  * `RefineActorGroundY(actor, obj, pos, weight)`).
  *
  * If `obj->contact` (a cached collision-node pointer) is set, runs

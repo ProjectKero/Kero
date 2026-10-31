@@ -35,7 +35,7 @@ s32 FindGroundHeightFromActorPos(struct Actor *actor, struct RenderSlotExtraData
 
 s32 FindGroundHeightWithOctree(struct Actor *actor, struct RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut);
 
-/* Writes a pointer through `hitOut`: UpdateHoleCompletionMovementState
+/* Writes a pointer through `hitOut`: UpdateWallSplatMovementState
  * reads it back (when the result is 3, into obj+8);
  * UpdateTrajectoryGroundNormalMovementState and
  * UpdateTrajectoryFallbackSearchMovementState pass NULL. */
@@ -84,7 +84,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32
 
 void UpdateStrikeTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
-void UpdateHoleCompletionMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateWallSplatMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
 s32 CommitSwingHitReaction(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
