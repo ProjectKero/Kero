@@ -1137,6 +1137,37 @@ s32 TestAabbAgainstFrustum(Actor *node, Vec *corners) {
     return mask == 0;
 }
 
+/* SubVecXZ(dst, a, b), returning dst's squared XZ length.
+ * Artificial: SubVecXZ split around the read of dst->x, so its z store
+ * comes after that read and the caller reloads dst->x later; kept for
+ * register allocation (retail's EdgeNearAxisXZ reloads x but not z). */
+static inline f32 SubVecXZLengthSq(register Vec *dst, register Vec *a, register Vec *b) {
+    f32 x;
+    register f32 ax;
+    register f32 az;
+    register f32 bx;
+    register f32 bz;
+    f32 z;
+
+    asm {
+        psq_l  ax, 0(a), 1, 0
+        psq_l  bx, 0(b), 1, 0
+        psq_l  az, 8(a), 1, 0
+        psq_l  bz, 8(b), 1, 0
+        ps_sub ax, ax, bx
+        ps_sub az, az, bz
+        psq_st ax, 0(dst), 0, 0
+    }
+    x = dst->x;
+    asm {
+        psq_st az, 8(dst), 1, 0
+    }
+    x = x * x;
+    z = dst->z;
+    x += z * z;
+    return x;
+}
+
 /* Whether the edge from `a` to `b` (in a capsule's frame) comes within
  * `radiusSq` (squared) of the capsule's axis in XZ. An edge wholly below
  * `bottom` or wholly above `top` never does. */
@@ -1152,8 +1183,7 @@ static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiu
     if (a->y > top && b->y > top) {
         return FALSE;
     }
-    SubVecXZ(&delta, b, a);
-    lenSq = LengthSqXZ(delta.z, delta.x);
+    lenSq = SubVecXZLengthSq(&delta, b, a);
     if (lenSq < kSegmentIntersectEpsilon) {
         distSq = LengthSqXZ(a->z, a->x);
     } else {
@@ -1187,7 +1217,7 @@ static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 98.98% (fuzzy) 158 (objcmp) 158 (rawdiff)
+ * @note Match: 99.63% (fuzzy) 10 (objcmp) 10 (rawdiff) equivalent
  *
  * Whether the capsule node `node` touches the box with the eight world-space
  * corners `corners`. The corners are moved into the node's frame; the box
