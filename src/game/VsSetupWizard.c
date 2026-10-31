@@ -260,7 +260,7 @@ void InitVsSetupState(void) {
         msgSlot->items->alphaPreset = 3;
     }
 
-    w->phase = 1;
+    w->phase = VS_WIZARD_PHASE_RULESET;
     w->unlockedCharacters = (1 << CHARACTER_SCOOTER) | (1 << CHARACTER_PICWICK) | (1 << CHARACTER_SLUGGY) | (1 << CHARACTER_PAN_PAN_1);
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PAN_PAN_2)) {
         w->unlockedCharacters |= 1 << CHARACTER_PAN_PAN_2;
@@ -569,13 +569,13 @@ void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
     int state = wizard->subState;
 
     switch (state) {
-    case 1:
+    case VS_WIZARD_SUB_PICK_LIST:
         wizard->cursorIcon.x.target = (wizard->listCursor * 0x3D + 0x14A);
         wizard->cursorIcon.x.rate = 0.4f;
         wizard->cursorIcon.y.target = 170.0f;
         wizard->cursorIcon.y.rate = 0.4f;
         return;
-    case 2:
+    case VS_WIZARD_SUB_ITEM_GRID:
         wizard->cursorIcon.x.target = ((wizard->gridCursor % 5) * 0x69 + 0x82);
         wizard->cursorIcon.x.rate = 0.4f;
         wizard->cursorIcon.y.target = ((wizard->gridCursor / 5) * 0x28 + 0xFA);
@@ -771,11 +771,11 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     for (rowIndex = 0; rowIndex < catchUpFrames; rowIndex++) {
         PollPads(wizard->pads, rowIndex);
         phase = wizard->phase;
-        if (phase == 6) {
+        if (phase == VS_WIZARD_PHASE_GET_READY) {
             playerOrder = GetOrderedPad(wizard, wizard->activePlayer);
             padTrig = wizard->pads[playerOrder]->trg;
             padTrig |= StickToDpad(wizard, playerOrder);
-        } else if (phase == 4 && (orderedPad = GetOrderedPad(wizard, wizard->setupPlayer)) < 4U) {
+        } else if (phase == VS_WIZARD_PHASE_SELECT_CHARACTER && (orderedPad = GetOrderedPad(wizard, wizard->setupPlayer)) < 4U) {
             padTrig = wizard->pads[orderedPad]->trg;
             padTrig |= StickToDpad(wizard, orderedPad);
         } else {
@@ -788,9 +788,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
         wizard->unused1A = (wizard->unused1A + 1);
         phase = wizard->phase;
         switch (phase) {
-        case 0:
+        case VS_WIZARD_PHASE_IDLE:
             break;
-        case 1:
+        case VS_WIZARD_PHASE_RULESET:
             BuildVsPlayerOrder(wizard);
             if (padTrig & PAD_BUTTON_B) {
                 PlayUISound(SFX_MENU_CANCEL);
@@ -813,13 +813,13 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->slotScale[wizard->slotCursor].target = 1.25f;
                         wizard->slotScale[wizard->slotCursor].rate = 0.4f;
                     }
-                    wizard->phase = 3U;
+                    wizard->phase = VS_WIZARD_PHASE_ASSIGN_PLAYERS;
                     wizard->panelX[0].target = -640.0f;
                     wizard->panelX[0].rate = 0.3f;
                     wizard->panelX[2].target = 0.0f;
                     wizard->panelX[2].rate = 0.2f;
                 } else {
-                    wizard->phase = 2U;
+                    wizard->phase = VS_WIZARD_PHASE_OPTIONS;
                     wizard->panelX[0].target = -640.0f;
                     wizard->panelX[0].rate = 0.3f;
                     wizard->panelX[1].target = 0.0f;
@@ -861,10 +861,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
             }
             break;
-        case 2:
+        case VS_WIZARD_PHASE_OPTIONS:
             BuildVsPlayerOrder(wizard);
             if (padTrig & PAD_BUTTON_B) {
-                wizard->phase = 1U;
+                wizard->phase = VS_WIZARD_PHASE_RULESET;
                 wizard->panelX[1].target = 640.0f;
                 wizard->panelX[1].rate = 0.3f;
                 wizard->panelX[0].target = 0.0f;
@@ -874,7 +874,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 optionCursor = wizard->optionCursor;
                 if (optionCursor == 0) {
                     f32 slideRate = 0.2f;
-                    wizard->phase = 4U;
+                    wizard->phase = VS_WIZARD_PHASE_SELECT_CHARACTER;
                     wizard->pickingFrog = 0U;
                     wizard->pickerValue = 0U;
                     wizard->setupPlayer = 0U;
@@ -892,7 +892,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->slotScale[wizard->slotCursor].target = 1.25f;
                         wizard->slotScale[wizard->slotCursor].rate = 0.4f;
                     }
-                    wizard->phase = 3U;
+                    wizard->phase = VS_WIZARD_PHASE_ASSIGN_PLAYERS;
                     wizard->panelX[1].target = -640.0f;
                     wizard->panelX[1].rate = 0.2f;
                     wizard->panelX[2].target = 0.0f;
@@ -944,7 +944,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
             }
             break;
-        case 3:
+        case VS_WIZARD_PHASE_ASSIGN_PLAYERS:
             for (i = 0; i < 4; i++) {
                 u8 order = GetOrderedPad(wizard, i);
 
@@ -962,13 +962,13 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             }
             if (padTrig & PAD_BUTTON_B) {
                 if (wizard->scoringMode != 0) {
-                    wizard->phase = 1U;
+                    wizard->phase = VS_WIZARD_PHASE_RULESET;
                     wizard->panelX[2].target = 640.0f;
                     wizard->panelX[2].rate = 0.3f;
                     wizard->panelX[0].target = 0.0f;
                     wizard->panelX[0].rate = 0.2f;
                 } else {
-                    wizard->phase = 2U;
+                    wizard->phase = VS_WIZARD_PHASE_OPTIONS;
                     wizard->panelX[2].target = 640.0f;
                     wizard->panelX[2].rate = 0.3f;
                     wizard->panelX[1].target = 0.0f;
@@ -980,7 +980,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 if (wizard->noHumanPlayer != 0) {
                     PlayUISound(SFX_MENU_NOT_ALLOWED);
                 } else {
-                    wizard->phase = 4U;
+                    wizard->phase = VS_WIZARD_PHASE_SELECT_CHARACTER;
                     wizard->pickingFrog = 0U;
                     wizard->pickerValue = 0U;
                     wizard->setupPlayer = 0U;
@@ -1049,7 +1049,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
             }
             break;
-        case 4:
+        case VS_WIZARD_PHASE_SELECT_CHARACTER:
             if (padTrig & PAD_BUTTON_B) {
                 if (wizard->pickingFrog != 0) {
                     wizard->unlockedCharacters = (wizard->unlockedCharacters | (1 << wizard->character[wizard->setupPlayer]));
@@ -1063,13 +1063,13 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->pickerValue = wizard->frogKind[wizard->setupPlayer];
                         wizard->pickingFrog = 1U;
                     } else if (wizard->optionCursor == 0) {
-                        wizard->phase = 2U;
+                        wizard->phase = VS_WIZARD_PHASE_OPTIONS;
                         wizard->panelX[3].target = 640.0f;
                         wizard->panelX[3].rate = 0.3f;
                         wizard->panelX[1].target = 0.0f;
                         wizard->panelX[1].rate = 0.2f;
                     } else {
-                        wizard->phase = 3U;
+                        wizard->phase = VS_WIZARD_PHASE_ASSIGN_PLAYERS;
                         wizard->panelX[3].target = 640.0f;
                         wizard->panelX[3].rate = 0.3f;
                         wizard->panelX[2].target = 0.0f;
@@ -1084,7 +1084,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->setupPlayer = (wizard->setupPlayer + 1);
                     setupPlayer = wizard->setupPlayer;
                     if (setupPlayer > wizard->optionCursor) {
-                        wizard->phase = 5U;
+                        wizard->phase = VS_WIZARD_PHASE_TRANSITION;
                         wizard->startDelay = 1.0f;
                     } else {
                         wizard->pickerValue = g_vsWizardNextCharacter[wizard->character[setupPlayer - 1]];
@@ -1142,7 +1142,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
             }
             break;
-        case 5:
+        case VS_WIZARD_PHASE_TRANSITION:
             wizard->startDelay = (wizard->startDelay - (1.0f / 30.0f));
             if (wizard->startDelay < 0.0f) {
                 int nextActive;
@@ -1172,10 +1172,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     orderIndex += 1;
                 }
                 if (foundPlayer != 0) {
-                    wizard->phase = 6U;
+                    wizard->phase = VS_WIZARD_PHASE_GET_READY;
                     wizard->activePlayer = nextActive;
                     memcpy(wizard->itemEnabled, g_vsWizardItemCounts, sizeof(g_vsWizardItemCounts));
-                    wizard->subState = 2U;
+                    wizard->subState = VS_WIZARD_SUB_ITEM_GRID;
                     wizard->gridCursor = 0U;
                     wizard->listCursor = 0U;
                     wizard->pickCount = 0U;
@@ -1192,13 +1192,13 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->cursorIcon.scale.current = 1.0f;
                     UpdateVsWizardCursorWidgetPos(wizard);
                 } else {
-                    wizard->phase = 0U;
+                    wizard->phase = VS_WIZARD_PHASE_IDLE;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
                 }
             }
             break;
-        case 6:
+        case VS_WIZARD_PHASE_GET_READY:
             activePlayer = wizard->activePlayer;
             pickRowBase = activePlayer * 5;
             gridIcons = wizard->itemIcons[activePlayer];
@@ -1224,10 +1224,10 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     }
                 }
                 if (foundNext != 0) {
-                    wizard->phase = 6U;
+                    wizard->phase = VS_WIZARD_PHASE_GET_READY;
                     wizard->activePlayer = nextActive;
                     memcpy(wizard->itemEnabled, g_vsWizardItemCounts, sizeof(g_vsWizardItemCounts));
-                    wizard->subState = 2U;
+                    wizard->subState = VS_WIZARD_SUB_ITEM_GRID;
                     wizard->gridCursor = 0U;
                     wizard->listCursor = 0U;
                     wizard->pickCount = 0U;
@@ -1240,7 +1240,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->gridScale.current = 0.7f;
                     UpdateVsWizardCursorWidgetPos(wizard);
                 } else {
-                    wizard->phase = 0U;
+                    wizard->phase = VS_WIZARD_PHASE_IDLE;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
                 }
@@ -1249,7 +1249,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             } else {
                 subState = wizard->subState;
                 switch (subState) {
-                case 1:
+                case VS_WIZARD_SUB_PICK_LIST:
                     if (padTrig & PAD_BUTTON_A) {
                         VsWizardIcon *pickedGridIcon;
 
@@ -1299,7 +1299,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         }
                         wizard->itemEnabled[pickedItem] += 1;
                         if (--wizard->pickCount == 0) {
-                            wizard->subState = 2U;
+                            wizard->subState = VS_WIZARD_SUB_ITEM_GRID;
                             if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
                                 gridIcons[wizard->gridCursor].scale.target = 1.5f;
                                 gridIcons[wizard->gridCursor].scale.rate = 0.6f;
@@ -1316,7 +1316,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     } else if (padTrig & PAD_BUTTON_UP) {
                         PlayUISound(SFX_MENU_NOT_ALLOWED);
                     } else if (padTrig & PAD_BUTTON_DOWN) {
-                        wizard->subState = 2U;
+                        wizard->subState = VS_WIZARD_SUB_ITEM_GRID;
                         if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
                             gridIcons[wizard->gridCursor].scale.target = 1.5f;
                             gridIcons[wizard->gridCursor].scale.rate = 0.6f;
@@ -1346,7 +1346,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         }
                     }
                     break;
-                case 2:
+                case VS_WIZARD_SUB_ITEM_GRID:
                     if (padTrig & PAD_BUTTON_A) {
                         pickCount = wizard->pickCount;
                         if (pickCount < 5U) {
@@ -1443,7 +1443,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                         gridIcons[gridCursor].scale.target = 1.0f;
                                         gridIcons[wizard->gridCursor].scale.rate = 0.4f;
                                     }
-                                    wizard->subState = 1U;
+                                    wizard->subState = VS_WIZARD_SUB_PICK_LIST;
                                     wizard->listCursor = (wizard->pickCount - 1);
                                     PlayUISound(SFX_MENU_CHANGE);
                                     UpdateVsWizardCursorWidgetPos(wizard);

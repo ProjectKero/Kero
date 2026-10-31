@@ -29,6 +29,21 @@ typedef struct VsWizardChoice {
     ApproachValue alpha; /* 0x10 */
 } VsWizardChoice;
 
+/* VsSetupWizard.phase: the wizard's pages, in order. */
+typedef enum VsWizardPhase {
+    VS_WIZARD_PHASE_IDLE = 0,
+    VS_WIZARD_PHASE_RULESET = 1,          /* the scoring choice: total score or hole match */
+    VS_WIZARD_PHASE_OPTIONS = 2,          /* how many players (optionCursor 0-3) */
+    VS_WIZARD_PHASE_ASSIGN_PLAYERS = 3,   /* controllers to players; refuses a game with no human player */
+    VS_WIZARD_PHASE_SELECT_CHARACTER = 4, /* SELECT A CHARACTER AND FROG, one player at a time */
+    VS_WIZARD_PHASE_TRANSITION = 5,       /* a short delay (startDelay) before GET READY */
+    VS_WIZARD_PHASE_GET_READY = 6         /* each player picks up to five items */
+} VsWizardPhase;
+
+/* VsSetupWizard.subState during GET READY */
+#define VS_WIZARD_SUB_PICK_LIST 1
+#define VS_WIZARD_SUB_ITEM_GRID 2
+
 /* The Vs setup wizard (game state 13), 0x9170 bytes, allocated by
  * InitVsSetupState and freed by ExitVsSetupState. Its icon positions
  * follow g_vsWizardIconPos: each player's 17 items, each player's 5
@@ -37,7 +52,7 @@ typedef struct VsSetupWizard {
     struct PadSlot *pads[4];       /* 0x000 */
     s32 stickXAccum[4];            /* 0x010: StickToDpad's tilt accumulators */
     s32 stickYAccum[4];            /* 0x020 */
-    u8 phase;                      /* 0x030: the wizard page, 0-6 */
+    u8 phase;                      /* 0x030: a VsWizardPhase */
     u8 pickingFrog;                /* 0x031: the picker is on the frog list (1) rather than the character list (0) */
     s8 unused32;                   /* 0x032: set to 1 when a button decides, never read */
     u8 scoringMode;                /* 0x033: which of the two scoring choices is highlighted */
