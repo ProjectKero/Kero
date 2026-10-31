@@ -920,7 +920,7 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
 /**
  * @note Address: 0x800B9C2C
  * @note Size: 0x37C
- * @note Match: 99.60% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws `record`'s glyph grid with font `atlas` (slot 0 of
  * g_widgetGlyphDrawFns).
@@ -930,9 +930,6 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
  * reuses the last one seen, measureCellWidth before the first) and by
  * measureCellHeight per row. With flags bit 0x1 each glyph first gets a
  * `shadowColor` copy one pixel down and right.
- *
- * Asm: paired-single code has no C form. Its loads and stores convert
- * through GQR 2, which only psq_l/psq_st can do.
  */
 void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
     GlyphQuadCursor cursor;
@@ -946,33 +943,7 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
         u32 packedColor = record->color;
         u32 blendedColor;
 
-        {
-            register f32 scale, ba, rg;
-            register void *pIn = &packedColor;
-            register f32 *pOut = rgba;
-            register f32 *pConst;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                psq_l  rg, 0(pIn), 0, 2
-                psq_l  ba, 2(pIn), 0, 2
-                la     pConst, g_colorByteScale(r0)
-                psq_l  scale, 0(pConst), 0, 0
-                ps_mul rg, rg, scale
-                ps_mul ba, ba, scale
-                psq_st rg, 0(pOut), 0, 0
-                psq_st ba, 8(pOut), 0, 0
-            }
-#else // clang-format on
-            {
-                u8 *bytes = (u8 *) pIn;
-
-                pOut[0] = bytes[0] * g_colorByteScale[0];
-                pOut[1] = bytes[1] * g_colorByteScale[1];
-                pOut[2] = bytes[2] * g_colorByteScale[0];
-                pOut[3] = bytes[3] * g_colorByteScale[1];
-            }
-#endif
-        }
+        UnpackColor4f(rgba, (u8 *) &packedColor, g_colorByteScale);
 
         MulVec4InPlace(rgba, record->tint);
 
@@ -1006,12 +977,10 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
             GlyphTableEntry *glyph = *glyphs++;
 
             if (glyph != NULL) {
+                s16 u = glyph->u * atlas->atlasCellWidth;
+                s16 v = glyph->v * atlas->atlasCellHeight;
                 f32 advance = glyph->advance;
-                s16 u;
-                s16 v;
 
-                v = glyph->v * atlas->atlasCellHeight;
-                u = glyph->u * atlas->atlasCellWidth;
                 cursor.color = color;
                 cursor.advance = advance;
                 if (record->flags & 1) {
