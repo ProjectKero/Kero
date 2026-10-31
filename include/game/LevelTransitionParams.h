@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* LevelTransitionParams.exitReason, copied into LevelData.playMode when a level starts: the
+/* LevelTransitionParams.exitReason, copied into LevelData.levelMode when a level starts: the
  * mode of the round. The results and scorecard read it back afterwards. */
 typedef enum LevelMode {
     LEVEL_MODE_SOLO = 0,            /* a course played alone (no rival): counted as a solo clear */
@@ -110,7 +110,7 @@ typedef struct {
  *  - exitReason: a LevelMode, the mode of the round: read back by ExitLevelState
  *    (LEVEL_MODE_TUTORIAL selects a simplified copy-out path), ScorecardStateInit (the
  *    Vs hole-match and sudden-death modes) and ResultsStateExit (reward
- *    bookkeeping), and copied into g_levelData+0x85F1 (playMode) by every
+ *    bookkeeping), and copied into g_levelData+0x85F1 (levelMode) by every
  *    InitLevelState* variant.
  *  - courseIndex: the selected course/state index, copied into
  *    g_levelData+0x85F0 by every InitLevelState* variant and fed to

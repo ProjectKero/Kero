@@ -3,7 +3,7 @@
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 
-u8 g_pendingPlayMode;
+u8 g_pendingLevelKind;
 
 /**
  * @note Address: 0x80022DAC
@@ -22,12 +22,12 @@ void InitNowLoadingState(void) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Resets g_pendingPlayMode (the logo-state routing byte UpdateNowLoadingState
+ * Resets g_pendingLevelKind (the logo-state routing byte UpdateNowLoadingState
  * reads, see its own comment above) to 0.
  */
 void ExitNowLoadingState(void) {
 
-    g_pendingPlayMode = 0;
+    g_pendingLevelKind = 0;
 }
 
 /**
@@ -37,7 +37,7 @@ void ExitNowLoadingState(void) {
  *
  * Routes to whatever was queued before entering this state: by
  * g_pendingStageIndex to the world hub (0), the save screen (7) or the
- * results (0x20-0x24), and for a course (8 and up) by g_pendingPlayMode
+ * results (0x20-0x24), and for a course (8 and up) by g_pendingLevelKind
  * to attract mode, Stroke Play or Champion. It reads no input.
  */
 void UpdateNowLoadingState(s32 elapsedFrames) {
@@ -61,12 +61,12 @@ void UpdateNowLoadingState(s32 elapsedFrames) {
         return;
     }
     if (g_pendingStageIndex >= 8) {
-        switch (g_pendingPlayMode) {
-        case 1:
+        switch (g_pendingLevelKind) {
+        case LEVEL_KIND_ATTRACT:
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_ATTRACT_MODE;
             break;
-        case 2:
+        case LEVEL_KIND_STROKE_PLAY:
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_STROKE_PLAY;
             break;

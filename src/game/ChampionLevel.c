@@ -265,10 +265,10 @@ void InitLevelState(void) {
 
     level->subState = LEVEL_PHASE_TURN_SETUP;
     level->courseIndex = g_levelTransitionParams.courseIndex;
-    level->playMode = g_levelTransitionParams.exitReason;
+    level->levelMode = g_levelTransitionParams.exitReason;
     level->banner = AllocTextBanner();
 
-    if (level->playMode == LEVEL_MODE_CHAMPION && g_currentSaveSlot->courseHole == 0) {
+    if (level->levelMode == LEVEL_MODE_CHAMPION && g_currentSaveSlot->courseHole == 0) {
         level->subState = LEVEL_PHASE_COURSE_INTRO;
     } else {
         level->subState = LEVEL_PHASE_LOADING_SCREEN;
@@ -348,7 +348,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->windDir.x = rotation[2][0];
     level->windDir.y = rotation[2][1];
     level->windDir.z = rotation[2][2];
-    if ((g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND) || level->playMode == LEVEL_MODE_CHAMPION) {
+    if ((g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND) || level->levelMode == LEVEL_MODE_CHAMPION) {
         level->windSpeed = 0.0f;
     } else {
         level->windSpeed = 2.5f * MTRandomFloat();
@@ -381,7 +381,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0, level->turnsTaken);
     }
-    if (level->playMode == LEVEL_MODE_VS_HOLE_MATCH || level->playMode == LEVEL_MODE_VS_SUDDEN_DEATH) {
+    if (level->levelMode == LEVEL_MODE_VS_HOLE_MATCH || level->levelMode == LEVEL_MODE_VS_SUDDEN_DEATH) {
         level->playerStates[1].score = 0;
         level->playerStates[0].score = 0;
     }
@@ -2418,7 +2418,7 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
  * pair), placed and sliding in and drawn by PopupItemListCallback, and
  * turns pad repeat on. Then it waits (-1) for the popup's result,
  * closes it and turns pad repeat off. A result of 0 leaves the course:
- * modes 0, 1 and 3 (playMode, from g_levelTransitionParams) go to
+ * modes 0, 1 and 3 (levelMode, from g_levelTransitionParams) go to
  * GAME_STATE_WORLD_HUB, any other to GAME_STATE_FRONT_END. Either way it
  * returns 0.
  */
@@ -2457,7 +2457,7 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
             ClearPadSlotFlags(1);
 
             if (result == 0) {
-                u8 mode = level->playMode;
+                u8 mode = level->levelMode;
                 if (mode != LEVEL_MODE_CHAMPION && mode != LEVEL_MODE_SOLO && mode != LEVEL_MODE_UNUSED_3) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_FRONT_END;
@@ -2950,7 +2950,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->frogs[0] = NULL;
     rec->frogs[1] = NULL;
     rec->frogs[2] = NULL;
-    if ((level->playMode == LEVEL_MODE_SOLO || level->playMode == LEVEL_MODE_CHAMPION || level->playMode == LEVEL_MODE_UNUSED_3) && entry->id == 0) {
+    if ((level->levelMode == LEVEL_MODE_SOLO || level->levelMode == LEVEL_MODE_CHAMPION || level->levelMode == LEVEL_MODE_UNUSED_3) && entry->id == 0) {
         rec->frogs[0] = rec->frog;
         SpawnCompanionFrog(&rec->frogs[1], g_currentSaveSlot->partyFrogs[1]);
         SpawnCompanionFrog(&rec->frogs[2], g_currentSaveSlot->partyFrogs[2]);
@@ -3029,7 +3029,7 @@ Actor *SpawnAttachedGimmickModels(PlayerState *player, s32 kind) {
  * of that turn is kept in `level->windDir` and the slot gets all three rows as
  * its basis, is flagged (0x20000040), re-checked and given InstallChannel6ScrollMtx as its
  * callback. `level->windSpeed` becomes 0 when the level flags say so (bit 0 of
- * the transition flags, or `playMode` being 1), otherwise a random 0 to 2.5.
+ * the transition flags, or `levelMode` being 1), otherwise a random 0 to 2.5.
  */
 void RandomizeWind(LevelData *level) {
     AlignedMtx44 turn;
@@ -3039,7 +3039,7 @@ void RandomizeWind(LevelData *level) {
     level->windDir.x = turn.m[2][0];
     level->windDir.y = turn.m[2][1];
     level->windDir.z = turn.m[2][2];
-    if ((g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND) || level->playMode == LEVEL_MODE_CHAMPION) {
+    if ((g_levelTransitionParams.flags & LEVEL_TRANSITION_FLAG_NO_WIND) || level->levelMode == LEVEL_MODE_CHAMPION) {
         level->windSpeed = 0.0f;
     } else {
         level->windSpeed = 2.5f * MTRandomFloat();
@@ -3817,7 +3817,7 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
         result = ((RenderSlotExtraData *) level->playerStates[level->activePlayer].frog->extraData)->modelKind;
         break;
     case 8:
-        result = level->playMode;
+        result = level->levelMode;
         break;
     case 9:
         result = level->startZone + 1;

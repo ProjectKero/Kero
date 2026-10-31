@@ -48,7 +48,7 @@ extern GameStateEntry g_gameStates[23];
  * release's title/mode-select screen and is unreachable in this build. */
 typedef enum GameStateIndex {
     GAME_STATE_FRONT_END = 0,         /* loading screen / boot screen-fade overlay, shared with GameBoot */
-    GAME_STATE_NOW_LOADING = 1,       /* the "NOW LOADING" screen: routes to whatever g_pendingStageIndex/g_pendingPlayMode queued */
+    GAME_STATE_NOW_LOADING = 1,       /* the "NOW LOADING" screen: routes to whatever g_pendingStageIndex/g_pendingLevelKind queued */
     GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player: InitLevelState, UpdateLevelState, ExitLevelState */
     GAME_STATE_WORLD_HUB = 3,         /* The hub between courses (its planet carousel also appears in VS mode): a 12-phase
                                        * state (include/game/WorldHubState.h) with the FUV room (the mirrored floor
@@ -127,7 +127,7 @@ typedef enum GameStateIndex {
                                        * play. Any newly pressed button on any pad (mask 0x1F70: A/B/X/Y/START/Z/R/L)
                                        * queues a transition straight back to GAME_STATE_FRONT_END.
                                        *
-                                       * Entry: g_pendingPlayMode (which NowLoadingState switches on to choose this
+                                       * Entry: g_pendingLevelKind (which NowLoadingState switches on to choose this
                                        * state, GAME_STATE_CHAMPION or GAME_STATE_STROKE_PLAY) is set to 1 only by
                                        * StartNewGameSetup, which UpdateTitleScreenState calls after
                                        * g_titlePromptTimeoutSeconds (30.0f) pass with no START press, and which
@@ -163,7 +163,7 @@ typedef enum GameStateIndex {
                                        * big-endian u16 flags field and touches only bit 0, so the byte store sets bit 8
                                        * (0x100). No reader of that bit is known. */
     GAME_STATE_STROKE_PLAY = 17,      /* Stroke Play: a selectable alternate to Champion. NowLoadingState switches on
-                                       * g_pendingPlayMode (0 Champion, 1 Attract Mode, 2 Stroke Play), and a script
+                                       * g_pendingLevelKind (a LevelKind: Champion, Attract Mode or Stroke Play), and a script
                                        * native sets it to (g_strokePlaySelected != 0) ? 2 : 0. `init`
                                        * (InitLevelStateStrokePlay) is a near copy of Attract Mode's, with five
                                        * differences: SetEventWidgetRect (its only call site), an ambient-sound-channel
@@ -370,7 +370,7 @@ typedef struct LevelData {
     LevelPicwickMenuState picwickMenu; /* 0x808 */
     CatalogDisplay catalog;     /* 0x1164: frog and item texts for the level's panels */
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */
-    u8 playMode;                /* 0x85F1: LevelMode (g_levelTransitionParams.exitReason when the level starts) */
+    u8 levelMode;                /* 0x85F1: LevelMode (g_levelTransitionParams.exitReason when the level starts) */
     u8 stickyErrorCount;        /* 0x85F2: IncrementStickyErrorCounter counts to 3 here, then sets flag 0x20 */
     struct TextBanner *banner; /* 0x85F4 */
     void **introCurveTable;     /* 0x85F8: the course intro fly-over curves, by start and aim zone */

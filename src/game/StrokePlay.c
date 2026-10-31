@@ -302,9 +302,9 @@ s32 GetStrokePlayGrade(s32 kind) {
  * This state is reached as a DELIBERATE alternative to Champion
  * mode - NOT an accident of course-index arithmetic the way Attract Mode is.
  * `game/NowLoadingState.c`'s `UpdateNowLoadingState` switches on
- * `g_pendingPlayMode` (0 = Champion, 1 = Attract Mode, 2 = Stroke Play) to pick
+ * `g_pendingLevelKind` (a LevelKind: Champion, Attract Mode or Stroke Play) to pick
  * `g_nextGameStateIndex`, and one of the `g_keroNatives` script natives
- * sets `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0` - i.e. a
+ * sets `g_pendingLevelKind = (g_strokePlaySelected != 0) ? 2 : 0` - i.e. a
  * scripted in-game trigger (an actor-event record) chooses between starting a Champion run or a
  * Stroke Play run via a single parameter. GAME_STATE_STROKE_PLAY is an
  * intentionally implemented alternate ruleset.
@@ -387,7 +387,7 @@ void InitLevelStateStrokePlay(void) {
     SetEventWidgetRect((void *) g_scene->vm, 0, 0xDD, 0x2B, 0x13, 4, 0);
 
     level->courseIndex = g_levelTransitionParams.courseIndex;
-    level->playMode = g_levelTransitionParams.exitReason;
+    level->levelMode = g_levelTransitionParams.exitReason;
 
     for (i = 7; i >= 4; i--) {
         StopAmbientTrack(i);

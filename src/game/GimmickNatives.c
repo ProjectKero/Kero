@@ -4603,7 +4603,7 @@ void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
  * Starts tutorial preset stack[-1] (stored in g_strokePlaySelected): sets
  * up a two-player g_levelTransitionParams on course 0x1D (the tutorial)
  * with exit reason 7, the preset choosing mode0 and which player slot is
- * the computer opponent; g_pendingPlayMode is 2 for a nonzero preset, else
+ * the computer opponent; g_pendingLevelKind is 2 for a nonzero preset, else
  * 0. Copies the save slot's controller layout to both players, clears its
  * courseHole and requests GAME_STATE_NOW_LOADING.
  *
@@ -4619,7 +4619,7 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
     g_levelTransitionParams.playerCount = 2;
     memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));
 
-    g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0;
+    g_pendingLevelKind = (g_strokePlaySelected != 0) ? (s32) LEVEL_KIND_STROKE_PLAY : (s32) LEVEL_KIND_CHAMPION;
 
     switch (g_strokePlaySelected) {
     case 0:

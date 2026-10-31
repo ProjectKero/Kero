@@ -1384,7 +1384,7 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
  *  - every player's score, two rows apart for two players;
  *  - outside Stroke Play, the active player's turn count (PlayerState
  *    strokeIndex, one cell each up to 6), the mode label (Champion's when
- *    playMode is 1) and the hole;
+ *    levelMode is 1) and the hole;
  *  - the character icons, one row per player, the highlightUp player's
  *    pulsing larger and the highlightDown player's smaller;
  *  - while the HUD is up, the player colour rings and the frog's portrait
@@ -1539,7 +1539,7 @@ void DrawChampionOverlay(LevelData *level) {
                 DrawFloatUvRectQuad(&g_hudRects[22], 1.0f);
             }
             DrawFloatUvRectQuad(&g_hudRects[1], 1.0f);
-            if (level->playMode == LEVEL_MODE_CHAMPION) {
+            if (level->levelMode == LEVEL_MODE_CHAMPION) {
                 DrawFloatUvRectQuad(&g_hudRects[2], 1.0f);
             } else {
                 DrawFloatUvRectQuad(&g_hudRects[3], 1.0f);
@@ -1637,8 +1637,8 @@ void DrawChampionOverlay(LevelData *level) {
         if (number + TEXT_BANNER_COURSE_NUMBER != GetTextBannerAnim(level->banner)) {
             UvRectList *list;
 
-            SetTextBannerAnim(level->banner, number + TEXT_BANNER_COURSE_NUMBER, level->playMode == LEVEL_MODE_CHAMPION);
-            if (level->playMode == LEVEL_MODE_CHAMPION) {
+            SetTextBannerAnim(level->banner, number + TEXT_BANNER_COURSE_NUMBER, level->levelMode == LEVEL_MODE_CHAMPION);
+            if (level->levelMode == LEVEL_MODE_CHAMPION) {
                 list = &g_courseNumberBannerRects[GetLanguage()];
             } else {
                 list = &g_courseNumberBannerRectsVs[GetLanguage()];
@@ -1647,8 +1647,8 @@ void DrawChampionOverlay(LevelData *level) {
             list->rects[list->count - 1].u1 = ATLAS_U(g_currentSaveSlot->courseHole * 48 + 48);
         }
         DrawTextBannerQuadRuns(level, texture,
-                                level->playMode == LEVEL_MODE_CHAMPION ? g_courseNumberBannerRects[lang].rects : g_courseNumberBannerRectsVs[lang].rects,
-                                level->playMode == LEVEL_MODE_CHAMPION ? g_courseNumberBannerRects[lang].count : g_courseNumberBannerRectsVs[lang].count,
+                                level->levelMode == LEVEL_MODE_CHAMPION ? g_courseNumberBannerRects[lang].rects : g_courseNumberBannerRectsVs[lang].rects,
+                                level->levelMode == LEVEL_MODE_CHAMPION ? g_courseNumberBannerRects[lang].count : g_courseNumberBannerRectsVs[lang].count,
                                 g_courseNumberDigitRects[lang][number].rects, g_courseNumberDigitRects[lang][number].count, 1.0f);
         break;
     }

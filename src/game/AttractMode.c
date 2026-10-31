@@ -336,7 +336,7 @@ s32 StartNewGameSetup(void) {
         g_levelTransitionParams.exitReason = LEVEL_MODE_ATTRACT;
         g_pendingStageIndex = entry->courseIndex;
         g_levelTransitionParams.courseIndex = entry->courseIndex;
-        g_pendingPlayMode = 1;
+        g_pendingLevelKind = LEVEL_KIND_ATTRACT;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
     }
@@ -426,7 +426,7 @@ void InitLevelStateAttractMode(void) {
 
     level->subState = 0;
     level->courseIndex = g_levelTransitionParams.courseIndex;
-    level->playMode = g_levelTransitionParams.exitReason;
+    level->levelMode = g_levelTransitionParams.exitReason;
 
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[g_levelTransitionParams.courseIndex], TRUE, PickAttractModeKinds);

@@ -814,7 +814,7 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
  *
  * If START is not pressed for 30 seconds, this starts a new game itself
  * (SeedNewGameRandomOrder + StartNewGameSetup) and resets `promptScale`.
- * StartNewGameSetup is the only function that sets `g_pendingPlayMode = 1`,
+ * StartNewGameSetup is the only function that sets `g_pendingLevelKind = 1`,
  * which game/NowLoadingState.c's router switches on to reach
  * GAME_STATE_ATTRACT_MODE, the single-player, random-shots
  * "DEMO"-watermarked attract loop (see include/game/GameState.h). A on the
