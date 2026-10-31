@@ -312,10 +312,13 @@ static inline MotionSweep *FrogSweep(RenderSlotExtraData *anim) {
     return sweep;
 }
 
+/* The trail animation TickFrogLauncher's phase 2 keeps in its `actor` parameter. */
+#define TRAIL_ANIM ((AnimationNodeState *) actor)
+
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 99.93% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 99.95% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog
@@ -395,8 +398,11 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     }
     case 2: {
         f32 t = mark->timer;
-        AnimationNodeState *anim = mark->trailB->extraData;
         f32 result;
+
+        /* Artificial: the trail's animation state is kept in `actor`, which
+         * this phase is done with; retail's registers put both in one variable. */
+        actor = mark->trailB->extraData;
 
         if (t > g_aimCurveTimings[2]) {
             mark->flags = (mark->flags | 1);
@@ -404,7 +410,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             StartActorEvent(mark->curve, 2);
         } else {
             result = EvaluateEasingCurve(1, (t - g_aimCurveTimings[1]) / (g_aimCurveTimings[2] - g_aimCurveTimings[1]), 1.0f);
-            anim->u.frames.hold = result * mark->flightTime;
+            TRAIL_ANIM->u.frames.hold = result * mark->flightTime;
         }
         break;
     }
@@ -490,6 +496,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     }
     }
 }
+#undef TRAIL_ANIM
 
 
 /* Refills both trail carriers from the motion trail buffer for one pass:
