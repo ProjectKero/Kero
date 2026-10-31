@@ -132,6 +132,14 @@ Lowest to highest:
   IROUseDef keeps a reused variable's earliest web; a later web becomes a
   split temp, below every CSE temp. Reusing a parameter that is dead by then
   gives a value that numbering.
+- A codegen-numbered value that retail numbers as an object (Z_Realloc):
+  IroSubable (fn_004f0040) refuses to CSE or loop-hoist `local + const` or
+  `local - const` when the local is a register variable, so the backend
+  shares those adds as codegen registers. Put a type conversion between the
+  local and the add (a signed local fed from an unsigned parameter, so the
+  add becomes `typcon(local) + const`) and the optimizer hoists it as an @
+  temp instead. Dump `{'ir': 'all'}` first: if the uses read `*@N + const`
+  everywhere, this is the case.
 - Stack slots once registers match: `dump.py UNIT FUNC v.py base
   "{'locals': True}"` lists our frame and the slot shifts against retail.
   Small locals (scalars, small arrays, Vecs) come first, by size, then
