@@ -34,6 +34,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from value_partition import Graph, labels, load, realizable, wrong  # noqa: E402
 
+FOCUS = False  # --focus: only wrong nodes; default: wrong nodes and their interference neighbours
 BANDS = ('named', 'split', 'temp', 'inline', 'codegen')
 
 
@@ -42,23 +43,78 @@ def band_of(kind):
             'inline': 'inline', 'codegen': 'codegen'}.get(kind, 'codegen')
 
 
+def _adjacency(g):
+    """Per node: its virtual neighbours that are nodes, the registers of its physical neighbours, and how
+    many other neighbours it has (coalesced registers, which count toward degree but take no colour).
+    Kept on the graph, so it goes with it."""
+    adj = getattr(g, '_adj', None)
+    if adj is None:
+        adj = {}
+        for n, ns in g.nodes.items():
+            virt = [b for b in ns if b >= 32 and b in g.nodes]
+            phys = [b for b in ns if b < 32]
+            adj[n] = (virt, phys, len(ns) - len(virt) - len(phys))
+        g._adj = adj
+    return adj
+
+
 def colour_in_order(g, order):
-    """Replay with the nodes numbered in `order` (a list of g's node numbers, lowest first)."""
-    # renumbered nodes sit above every original number; a neighbour that is no node of its own (a
-    # coalesced register) keeps its number and still counts toward degree, as in the compiler
-    remap = {n: 100000 + i for i, n in enumerate(order)}
-    h = Graph.__new__(Graph)
-    h.cls, h.k, h.mask, h.coalesced = g.cls, g.k, g.mask, g.coalesced
-    h.cost = {remap[n]: g.cost.get(n, 0) for n in order}
-    h.phys = {}
-    h.nodes = {remap[n]: {remap.get(b, b) if b >= 32 else b for b in g.nodes[n]} for n in order}
-    back = {v: k for k, v in remap.items()}
-    return {back[n]: c for n, c in h.colour().items()}
+    """Coloring_SimplifyGraph + Coloring_SelectColors with the nodes numbered in `order` (lowest first)."""
+    adj = _adjacency(g)
+    pos = {n: i for i, n in enumerate(order)}
+    nb = [[pos[b] for b in adj[n][0]] for n in order]
+    degree = [len(nb[i]) + len(adj[n][1]) + adj[n][2] for i, n in enumerate(order)]
+    k = g.k
+    removed = [False] * len(order)
+    stack = []
+    left = len(order)
+
+    def take(i):
+        removed[i] = True
+        stack.append(i)
+        for j in nb[i]:
+            degree[j] -= 1
+
+    while left:
+        changed = True
+        while changed:
+            changed = False
+            for i in range(len(order)):
+                if not removed[i] and degree[i] < k:
+                    take(i)
+                    left -= 1
+                    changed = True
+        if left:
+            rest = [i for i in range(len(order)) if not removed[i]]
+            best = min(rest, key=lambda i: (g.cost.get(order[i], 0) / max(degree[i], 1), -i))
+            take(best)
+            left -= 1
+    colours = g.mask
+    claim = [r for r in range(31, 13, -1) if not (g.mask >> r) & 1]
+    col = [None] * len(order)
+    for i in reversed(stack):
+        avail = colours
+        for r in adj[order[i]][1]:
+            avail &= ~(1 << r)
+        for j in nb[i]:
+            if col[j] is not None:
+                avail &= ~(1 << col[j])
+        if avail:
+            col[i] = (avail & -avail).bit_length() - 1
+        else:
+            while claim and (colours >> claim[0]) & 1:
+                claim.pop(0)
+            if claim:
+                c = claim.pop(0)
+                colours |= 1 << c
+                col[i] = c
+    return {order[i]: col[i] for i in range(len(order))}
 
 
 class State:
-    def __init__(self, g, order, bands, merged, edits):
+    def __init__(self, g, order, bands, merged, edits, moved=frozenset()):
         self.g, self.order, self.bands, self.merged, self.edits = g, order, bands, merged, edits
+        self.moved = moved
 
     def key(self):
         return (tuple(self.order), tuple(sorted((k, tuple(v)) for k, v in self.merged.items())))
@@ -72,6 +128,10 @@ def moves(st, lab, wrongset):
     split = [i for i, n in enumerate(order) if bands[n] == 'split']
     inline = [i for i, n in enumerate(order) if bands[n] == 'inline']
     focus = set(wrongset)
+    if not FOCUS:
+        # an edit matters only near the wrong nodes: on one of them or on an interference neighbour
+        for w in list(focus):
+            focus |= {b for b in st.g.nodes.get(w, ()) if b >= 32 and b in st.g.nodes}
     for n in list(order):
         k = bands[n]
         here = order.index(n)
@@ -81,8 +141,10 @@ def moves(st, lab, wrongset):
             o = rest[:pos] + [n] + rest[pos:]
             b = dict(bands)
             b[n] = newband
-            return State(st.g, o, b, st.merged, st.edits + [what])
+            return State(st.g, o, b, st.merged, st.edits + [what], st.moved | {n})
 
+        if n not in focus and not (k == 'named' and not FOCUS):
+            continue
         if k == 'named':
             for pos in range(0, last_named + 1):
                 if pos != here:
@@ -93,12 +155,12 @@ def moves(st, lab, wrongset):
             for pos in sorted(set(inline)):
                 p = pos - (1 if pos > here else 0)
                 yield put(p, 'inline', f'param: {show(n, lab)} through an inline helper\'s kept parameter')
-        elif k == 'inline' and n in focus:
+        elif k == 'inline':
             base = last_named + 1
             for pos in range(base, base + 1 + len(split)):
                 p = pos - (1 if pos > here else 0)
                 yield put(p, 'split', f'reuse: {show(n, lab)} as a split web')
-        elif k == 'codegen' and n in focus:
+        elif k == 'codegen':
             for pos in range(0, last_named + 2):
                 yield put(pos, 'named', f'name: {show(n, lab)} assigned to a named local')
     # merges
@@ -116,7 +178,8 @@ def moves(st, lab, wrongset):
                 m2 = {x: list(v) for x, v in st.merged.items()}
                 m2.setdefault(keep, []).extend([drop] + m2.pop(drop, []))
                 o = [x for x in order if x != drop]
-                yield State(g2, o, st.bands, m2, st.edits + [f'merge: {show(drop, lab)} kept in {show(keep, lab)}'])
+                yield State(g2, o, st.bands, m2, st.edits + [f'merge: {show(drop, lab)} kept in {show(keep, lab)}'],
+                            st.moved | {keep, drop})
 
 
 def show(n, lab):
@@ -129,9 +192,13 @@ def main():
     ap.add_argument('func')
     ap.add_argument('--class', dest='cls', default='GPR')
     ap.add_argument('--depth', type=int, default=3)
-    ap.add_argument('--beam', type=int, default=30)
+    ap.add_argument('--beam', type=int, default=2000)
+    ap.add_argument('--per-set', type=int, default=4, help='states kept per set of moved nodes')
     ap.add_argument('--source')
+    ap.add_argument('--focus', action='store_true', help='only edits that move a wrong node (faster, may miss)')
     a = ap.parse_args()
+    global FOCUS
+    FOCUS = a.focus
     g, targets, split, info = load(a.func, a.cls, a.source)
     lab = labels(a.func, a.cls, a.source)
     order = sorted(g.nodes)
@@ -147,23 +214,38 @@ def main():
     beam = [State(g, order, bands, {}, [])]
     seen = {beam[0].key()}
     best = []
+    import heapq
     for d in range(a.depth):
-        scored = []
+        keep = {}   # set of moved nodes -> its best few (wrong, edits, tiebreak, state)
+        count, tick = 0, 0
         for st in beam:
-            for nx in moves(st, lab, set(wrong(colour_in_order(st.g, st.order), targets, st.merged)) | set(bw)):
+            near = set(wrong(colour_in_order(st.g, st.order), targets, st.merged)) | set(bw)
+            for nx in moves(st, lab, near):
                 kk = nx.key()
                 if kk in seen:
                     continue
                 seen.add(kk)
+                count += 1
                 w = wrong(colour_in_order(nx.g, nx.order), targets, nx.merged)
-                scored.append((len(w), len(nx.edits), nx, w))
-        if not scored:
+                tick += 1
+                item = (len(w), len(nx.edits), tick, nx)
+                if len(w) < len(bw):
+                    best.append((len(w), len(nx.edits), nx, w))
+                    best.sort(key=lambda r: (r[0], r[1]))
+                    del best[50:]
+                lst = keep.setdefault(nx.moved, [])
+                if len(lst) < a.per_set:
+                    lst.append(item)
+                elif item[:2] < max(lst)[:2]:
+                    lst.remove(max(lst))
+                    lst.append(item)
+        if not count:
             break
-        scored.sort(key=lambda r: (r[0], r[1]))
-        best += [r for r in scored if r[0] < len(bw)]
-        beam = [r[2] for r in scored[:a.beam]]
-        print(f'   depth {d + 1}: {len(scored)} edit sets, best {scored[0][0]} wrong', flush=True)
-        if scored[0][0] == 0:
+        pool = sorted((x for lst in keep.values() for x in lst), key=lambda r: (r[0], r[1], r[2]))
+        beam = [r[3] for r in pool[:a.beam]]
+        top = pool[0][0] if pool else len(bw)
+        print(f'   depth {d + 1}: {count} edit sets, best {top} wrong', flush=True)
+        if best and best[0][0] == 0:
             break
     best.sort(key=lambda r: (r[0], r[1]))
     shown = set()
