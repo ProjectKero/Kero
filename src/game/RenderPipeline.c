@@ -125,6 +125,10 @@ typedef struct ViewportWords {
     u32 w[6];
 } ViewportWords;
 
+/* Which colour channels the TEV stages read (FlushChannelState's GXSetNumChans count). */
+#define CHAN_TYPE_COLOR0 1
+#define CHAN_TYPE_COLOR1 2
+
 static void ApplyDepthBias(void);
 static void UpdateLightView(s32 index);
 
@@ -134,11 +138,11 @@ static inline void SetTexCoordGenPostMtx(s32 slot, s32 func, s32 src, s32 mtx, s
     RenderState *rs = &g_renderState;
     TexCoordGenRecord *rec = &rs->texGens[slot];
 
-    if (rec->compCode != func || rec->shapeCode != src || rec->texGenMtx != mtx || (rec->mode & 0x7F) != postMtx || ((rec->mode >> 7) & 1) != normalize) {
+    if (rec->compCode != func || rec->shapeCode != src || rec->texGenMtx != mtx || (rec->mode & TEXGEN_MODE_POST_MTX_MASK) != postMtx || ((rec->mode >> 7) & 1) != normalize) {
         rec->compCode = func;
         rec->shapeCode = src;
         rec->texGenMtx = mtx;
-        rec->mode = (postMtx | (normalize << 7));
+        rec->mode = (postMtx | (normalize ? TEXGEN_MODE_NORMALIZE : 0));
         rs->texGenDirtyMask |= 1 << slot;
     }
 }
@@ -545,8 +549,8 @@ s32 ResetRenderState(void) {
     rs->orthoNear = 0.0f;
     rs->depthBiasRaw = 0;
     rs->vtxDescDirtyMask = 0;
-    rs->numIndStages = 0xFF;
-    rs->numTevStages = 0xFF;
+    rs->numIndStages = RS_STAGE_COUNT_UNSET;
+    rs->numTevStages = RS_STAGE_COUNT_UNSET;
     rs->cachedTextureId = 0xFFFF;
     rs->drawItemList = 0;
     SetWindingFlipped(0);
@@ -627,7 +631,7 @@ void FinishFrameCopy(void) {
     }
 
     if (g_renderState.clearMode & CLEAR_PARAM_DIRTY) {
-        g_renderState.clearMode &= 0x7F;
+        g_renderState.clearMode &= ~CLEAR_PARAM_DIRTY;
         GXSetCopyClear(*(GXColor*)&g_renderState.clearColor, g_renderState.clearZValue);
     }
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
@@ -942,10 +946,10 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_COLOR_ALPHA_UPDATE:
         if (rs->colorAlphaUpdate != value) {
             colorAlphaChanged = rs->colorAlphaUpdate ^ value;
-            if (colorAlphaChanged & 7) {
-                GXSetColorUpdate((value & 7) != 0);
+            if (colorAlphaChanged & COLOR_ALPHA_UPDATE_COLOR) {
+                GXSetColorUpdate((value & COLOR_ALPHA_UPDATE_COLOR) != 0);
             }
-            if (colorAlphaChanged & 8) {
+            if (colorAlphaChanged & COLOR_ALPHA_UPDATE_ALPHA) {
                 GXSetAlphaUpdate((value >> 3) & 1);
             }
             rs->colorAlphaUpdate = value;
@@ -1732,11 +1736,11 @@ void DisableTexCoordGen(s32 slot, s32 compCode, s32 shapeCode, s32 value) {
     RenderState *rs = &g_renderState;
     TexCoordGenRecord *rec = &rs->texGens[slot];
 
-    if (rec->compCode != compCode || rec->shapeCode != shapeCode || rec->texGenMtx != value || rec->mode != 0xFF) {
+    if (rec->compCode != compCode || rec->shapeCode != shapeCode || rec->texGenMtx != value || rec->mode != TEXGEN_MODE_DISABLED) {
         rec->compCode = compCode;
         rec->shapeCode = shapeCode;
         rec->texGenMtx = value;
-        rec->mode = 0xFF;
+        rec->mode = TEXGEN_MODE_DISABLED;
         rs->texGenDirtyMask |= 1 << slot;
     }
 }
@@ -2626,7 +2630,7 @@ void ClearVtxDesc(s32 fmt) {
     VtxDescRecord *record = &g_renderState.vtxDescs[fmt];
 
     record->enableMask = 0;
-    record->dirtyMask = 0xFFF;
+    record->dirtyMask = VTX_DESC_ALL_ATTRS_DIRTY;
     memset(record->attrs, 0, sizeof(record->attrs));
     g_renderState.vtxDescDirtyMask |= (1 << fmt);
 }
@@ -3054,12 +3058,12 @@ void FlushChannelState(void) {
             case GX_COLOR0:
             case GX_ALPHA0:
             case GX_COLOR0A0:
-                chanTypeMask |= 1;
+                chanTypeMask |= CHAN_TYPE_COLOR0;
                 break;
             case GX_COLOR1:
             case GX_ALPHA1:
             case GX_COLOR1A1:
-                chanTypeMask |= 2;
+                chanTypeMask |= CHAN_TYPE_COLOR1;
                 break;
             }
             stage += 1;

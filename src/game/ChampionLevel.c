@@ -3169,7 +3169,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 x0, f32 y0, 
 
     TransformPoints(channelMtx.m, points, points, 4);
 
-    SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, 8);
+    SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, COLOR_ALPHA_UPDATE_ALPHA);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
@@ -3202,7 +3202,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 x0, f32 y0, 
     GXEnd();
 
     SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 3);
-    SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, 0xF);
+    SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, COLOR_ALPHA_UPDATE_ALL);
 }
 
 /* shared message/UI GX-render-state-cache blob - see MessageChannelParams.c

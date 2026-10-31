@@ -479,6 +479,19 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_TEV_COLOR0_ALIAS = 0x3C   /* direct shorthand for RENDER_OPTION_TEV_COLOR0 - writes tevColorCache[0] */
 } RenderOptionCode;
 
+/* RENDER_OPTION_COLOR_ALPHA_UPDATE value: which framebuffer channels are written. */
+#define COLOR_ALPHA_UPDATE_COLOR 0x7 /* bits 0-2: GXSetColorUpdate */
+#define COLOR_ALPHA_UPDATE_ALPHA 0x8 /* bit 3: GXSetAlphaUpdate */
+#define COLOR_ALPHA_UPDATE_ALL 0xF
+
+/* TexCoordGenRecord.mode */
+#define TEXGEN_MODE_POST_MTX_MASK 0x7F
+#define TEXGEN_MODE_NORMALIZE 0x80
+#define TEXGEN_MODE_DISABLED 0xFF
+
+#define VTX_DESC_ALL_ATTRS_DIRTY 0xFFF /* VtxDescRecord.dirtyMask: all 12 attributes */
+#define RS_STAGE_COUNT_UNSET 0xFF      /* numTevStages / numIndStages before the first flush: forces a GXSetNum...Stages */
+
 /* SetCopyClearParams's `clearMode` argument. Every caller passes both
  * CLEAR_PARAM_ENABLE_COPY_CLEAR and CLEAR_PARAM_ENABLE_Z_UPDATE; see
  * RenderState.clearMode for what each bit does. */
