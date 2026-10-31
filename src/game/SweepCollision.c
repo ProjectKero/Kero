@@ -584,7 +584,7 @@ s32 FindNodeHitBySweep(Actor *actor, Actor **hitNode, Vec *from, Vec *to, f32 ra
         mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
         if (mesh != NULL) {
             do {
-                if ((mesh->flags & 0x20) && TestSegmentVsFaceNode(&sweep, node, mesh)) {
+                if ((mesh->flags & SHAPE_RECORD_COLLIDES) && TestSegmentVsFaceNode(&sweep, node, mesh)) {
                     *hitNode = node;
                     return 1;
                 }
@@ -726,7 +726,7 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
 
                 if (mesh != NULL) {
                     do {
-                        if (mesh->flags & 0x20) {
+                        if (mesh->flags & SHAPE_RECORD_COLLIDES) {
                             hit = TestSegmentVsFaceNode(&record, node, mesh);
                         }
                         mesh = mesh->faceMesh.next;
@@ -810,7 +810,7 @@ s32 TestPointVsActor(Actor *actor, Actor *node, Vec *pos, f32 threshold) {
     mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
     if (mesh != NULL) {
         do {
-            if ((mesh->flags & 0x20) &&
+            if ((mesh->flags & SHAPE_RECORD_COLLIDES) &&
                 TestSegmentVsFaceNode((SweepQueryContext *) record, node, mesh) != 0) {
                 return 1;
             }
@@ -1059,7 +1059,7 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
                 mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
                 if (mesh != NULL) {
                     do {
-                        if ((mesh->flags & 0x20) && TestCornersAgainstBounds(node, query->frameCorners, &mesh->min, &mesh->max)) {
+                        if ((mesh->flags & SHAPE_RECORD_COLLIDES) && TestCornersAgainstBounds(node, query->frameCorners, &mesh->min, &mesh->max)) {
                             hit = node;
                             break;
                         }
@@ -1702,15 +1702,15 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
         Actor *node = ListNodeActor(list);
         u32 flags = node->flags;
 
-        /* A node is skipped when either bit is set. 0x400000 is the
+        /* A node is skipped when either bit is set. ACTOR_FLAG_HIT_MARK is the
          * "already won a previous retry pass" mark this function sets on
          * commit, so a node that won pass N is skipped on pass N+1 rather
          * than re-tested against the (now moved) `dest` position. */
-        if (flags & 0x400008) {
+        if (flags & (ACTOR_FLAG_HIT_MARK | ACTOR_FLAG_TABLE_ENTRY)) {
             continue;
         }
 
-        if (flags & 0x80) {
+        if (flags & ACTOR_FLAG_FACE) {
             /* face/polygon candidate */
             shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
             BuildNodeWorldToLocalMtx(mtx, node);
@@ -1839,7 +1839,7 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
         s32 valid;
         f32 value;
 
-        if (!(flags & 0x100)) {
+        if (!(flags & ACTOR_FLAG_STEPPABLE)) {
             continue;
         }
 
@@ -2699,7 +2699,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 ra
         mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
         if (mesh != NULL) {
             do {
-                if (mesh->flags & 0x20) {
+                if (mesh->flags & SHAPE_RECORD_COLLIDES) {
                     hit = TestSweepVsFaceMesh(&ctx, node, mesh);
                 }
                 mesh = mesh->faceMesh.next;

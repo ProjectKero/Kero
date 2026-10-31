@@ -72,7 +72,7 @@ s32 AppendShapeTableEntry(ShapeTable *table, ShapeRecord *shape) {
     table->entries[index].faceMeshes = NULL;
     table->count = index + 1;
 
-    shape->flags &= 0x7f;
+    shape->flags &= ~SHAPE_RECORD_UNUSED_80;
 
     return index;
 }

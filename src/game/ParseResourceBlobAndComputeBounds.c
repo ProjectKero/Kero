@@ -112,7 +112,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
             if (max->y < recMax->y) max->y = recMax->y;
             if (max->z < recMax->z) max->z = recMax->z;
         } else {
-            record->flags = recFlags | 6;
+            record->flags = recFlags | SHAPE_RECORD_HIDDEN | SHAPE_RECORD_UNUSED_4;
             node->flags |= 1;
         }
     }

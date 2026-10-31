@@ -764,7 +764,7 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
     do {
         u32 flags = node->flags;
 
-        if (!(flags & 0x40000000)) {
+        if (!(flags & ACTOR_FLAG_HIDDEN_TREE)) {
             switch (state = node->type) {
             case 3:
             case 12:
@@ -783,7 +783,7 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
                 {
                     s32 drawn;
 
-                    if (flags & 0x04000000) {
+                    if (flags & ACTOR_FLAG_ANIM_BLEND) {
                         drawn = DrawAnimBlendShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
                     } else {
                         drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);

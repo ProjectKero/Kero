@@ -10,6 +10,9 @@
 #define SHAPE_RECORD_DISABLED 0x1 /* left out of a model's bounds and vertex buffer */
 #define SHAPE_RECORD_HIDDEN 0x2   /* SetAnimChannelNodeFlag's `visible` clears it; its
                                    * callers swap a part between two models with it */
+#define SHAPE_RECORD_UNUSED_4 0x4   /* set with HIDDEN on a DISABLED shape when its model loads; never read */
+#define SHAPE_RECORD_COLLIDES 0x20 /* set in the asset: of the face meshes chained to a shape table entry, only these take part in sweep and segment tests */
+#define SHAPE_RECORD_UNUSED_80 0x80 /* cleared when the shape joins a shape table */
 #define SHAPE_RECORD_HEAP_OWNED 0x40 /* allocated on its own (the ring shape);
                                       * ResetShapeTable frees it */
 
