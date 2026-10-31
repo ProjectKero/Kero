@@ -824,7 +824,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
                 PlayUISound(SFX_MENU_SELECT);
             } else {
-                if (padTrig & 8) {
+                if (padTrig & PAD_BUTTON_UP) {
                     if (wizard->scoringMode != 0) {
                         wizard->scoringMode = 0U;
                         wizard->scoringChoices[0].scale.target = 1.25f;
@@ -840,7 +840,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
-                if (padTrig & 4) {
+                if (padTrig & PAD_BUTTON_DOWN) {
                     if (wizard->scoringMode == 0) {
                         wizard->scoringMode = 1U;
                         wizard->scoringChoices[1].scale.target = 1.25f;
@@ -897,7 +897,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
                 PlayUISound(SFX_MENU_SELECT);
             } else {
-                if (padTrig & 8) {
+                if (padTrig & PAD_BUTTON_UP) {
                     optionCursor = wizard->optionCursor;
                     if (optionCursor != 0) {
                         wizard->optionScale[optionCursor].target = 1.0f;
@@ -922,7 +922,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
-                if (padTrig & 4) {
+                if (padTrig & PAD_BUTTON_DOWN) {
                     optionCursor = wizard->optionCursor;
                     if (optionCursor < 3U) {
                         wizard->optionScale[optionCursor].target = 1.0f;
@@ -988,7 +988,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     PlayUISound(SFX_MENU_SELECT);
                 }
             } else {
-                if (padTrig & 8) {
+                if (padTrig & PAD_BUTTON_UP) {
                     do {
                         wizard->playerOrder[wizard->slotCursor] = (GetOrderedPad(wizard, wizard->slotCursor) + 4) % 5;
                         playerOrder = GetOrderedPad(wizard, wizard->slotCursor);
@@ -1003,7 +1003,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         }
                     }
                 }
-                if (padTrig & 4) {
+                if (padTrig & PAD_BUTTON_DOWN) {
                     do {
                         wizard->playerOrder[wizard->slotCursor] = (GetOrderedPad(wizard, wizard->slotCursor) + 1) % 5;
                         playerOrder = GetOrderedPad(wizard, wizard->slotCursor);
@@ -1018,7 +1018,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         }
                     }
                 }
-                if (padTrig & 1) {
+                if (padTrig & PAD_BUTTON_LEFT) {
                     slotCursor = wizard->slotCursor;
                     if (slotCursor != 0) {
                         wizard->slotScale[slotCursor].target = 1.0f;
@@ -1031,7 +1031,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         PlayUISound(SFX_MENU_NOT_ALLOWED);
                     }
                 }
-                if (padTrig & 2) {
+                if (padTrig & PAD_BUTTON_RIGHT) {
                     slotCursor = wizard->slotCursor;
                     if (slotCursor < wizard->optionCursor) {
                         wizard->slotScale[slotCursor].target = 1.0f;
@@ -1109,7 +1109,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->pickingFrog = 1U;
                 }
             } else {
-                if (padTrig & 1) {
+                if (padTrig & PAD_BUTTON_LEFT) {
                     PlayUISound(SFX_MENU_CURSOR);
                     if (wizard->pickingFrog != 0) {
                         do {
@@ -1123,7 +1123,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->character[wizard->setupPlayer] = wizard->pickerValue;
                     }
                 }
-                if (padTrig & 2) {
+                if (padTrig & PAD_BUTTON_RIGHT) {
                     PlayUISound(SFX_MENU_CURSOR);
                     if (wizard->pickingFrog != 0) {
                         do {
@@ -1310,9 +1310,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         }
                         PlayUISound(SFX_MENU_SELECT);
                         wizard->unused32 = 1;
-                    } else if (padTrig & 8) {
+                    } else if (padTrig & PAD_BUTTON_UP) {
                         PlayUISound(SFX_MENU_NOT_ALLOWED);
-                    } else if (padTrig & 4) {
+                    } else if (padTrig & PAD_BUTTON_DOWN) {
                         wizard->subState = 2U;
                         if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
                             gridIcons[wizard->gridCursor].scale.target = 1.5f;
@@ -1321,7 +1321,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         PlayUISound(SFX_MENU_CHANGE);
                         UpdateVsWizardCursorWidgetPos(wizard);
                     } else {
-                        if (padTrig & 1) {
+                        if (padTrig & PAD_BUTTON_LEFT) {
                             listCursor = wizard->listCursor;
                             if (listCursor != 0) {
                                 wizard->listCursor = (listCursor - 1);
@@ -1331,7 +1331,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                 PlayUISound(SFX_MENU_NOT_ALLOWED);
                             }
                         }
-                        if (padTrig & 2) {
+                        if (padTrig & PAD_BUTTON_RIGHT) {
                             listCursor = wizard->listCursor;
                             if ((s32) listCursor < (s32) (wizard->pickCount - 1)) {
                                 wizard->listCursor = (listCursor + 1);
@@ -1378,7 +1378,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                             }
                         }
                     } else {
-                        if (padTrig & 1) {
+                        if (padTrig & PAD_BUTTON_LEFT) {
                             gridCursor = wizard->gridCursor;
                             if (gridCursor != 0) {
                                 if (0.0f != gridIcons[gridCursor].scale.target) {
@@ -1396,7 +1396,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                 PlayUISound(SFX_MENU_NOT_ALLOWED);
                             }
                         }
-                        if (padTrig & 2) {
+                        if (padTrig & PAD_BUTTON_RIGHT) {
                             gridCursor = wizard->gridCursor;
                             if (gridCursor < 0x10U) {
                                 if (0.0f != gridIcons[gridCursor].scale.target) {
@@ -1414,7 +1414,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                 PlayUISound(SFX_MENU_NOT_ALLOWED);
                             }
                         }
-                        if (padTrig & 4) {
+                        if (padTrig & PAD_BUTTON_DOWN) {
                             gridCursor = wizard->gridCursor;
                             if (gridCursor < 0xCU) {
                                 if (0.0f != gridIcons[gridCursor].scale.target) {
@@ -1432,7 +1432,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                 PlayUISound(SFX_MENU_NOT_ALLOWED);
                             }
                         }
-                        if (padTrig & 8) {
+                        if (padTrig & PAD_BUTTON_UP) {
                             gridCursor = wizard->gridCursor;
                             if (gridCursor < 5U) {
                                 if (wizard->picks[wizard->activePlayer][0] != 0) {

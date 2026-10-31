@@ -1815,10 +1815,10 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
     if (padBits & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
         f32 delta = 0.0f;
 
-        if (padBits & 8) {
+        if (padBits & PAD_BUTTON_UP) {
             delta = -((2.0f * (DEG_TO_RAD(4.0f) * dt)) - delta);
         }
-        if (padBits & 4) {
+        if (padBits & PAD_BUTTON_DOWN) {
             delta += 2.0f * (DEG_TO_RAD(4.0f) * dt);
         }
         if (0.0f != delta) {
@@ -1833,7 +1833,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
         }
     }
 
-    if (padBits & 3) {
+    if (padBits & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
         f32 cap;
         s32 activeItemId;
         f32 cur;
@@ -1842,10 +1842,10 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
 
         delta = 0.0f;
 
-        if (padBits & 1) {
+        if (padBits & PAD_BUTTON_LEFT) {
             delta = -((0.2f * dt) - delta);
         }
-        if (padBits & 2) {
+        if (padBits & PAD_BUTTON_RIGHT) {
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {

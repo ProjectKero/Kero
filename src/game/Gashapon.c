@@ -108,7 +108,7 @@ TexturedRect g_gashaponDimRect = { 152, 294, 488, 366, 0, 0, 10752, 9216 };
 
 /* True once the machine animation has finished (the top bit of the first word
  * of the machine extra data). */
-#define GASHAPON_ANIM_DONE(state) (*(u32 *) (state)->machine->extraData & 0x80000000)
+#define GASHAPON_ANIM_DONE(state) (*(u32 *) (state)->machine->extraData & RENDER_SLOT_ANIM_DONE)
 
 
 /* The common prizes, rolled again until one that can be given comes up:

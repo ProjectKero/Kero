@@ -292,7 +292,7 @@ typedef struct LevelData {
             u8 pad03;
             u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, LEVEL_FLAG_*,
                                  * 0x08000000 activeItem reads as -1 */
-            u32 aimKeysHeld;    /* 0x08: aim keys held since their tick sound played: 1/2 pitch down/up, 4/8 curve */
+            u32 aimKeysHeld;    /* 0x08: AIM_KEY_*_HELD: aim keys held since their tick sound played */
             u8 playerCount;     /* 0x0C */
             u8 finishedCount;   /* 0x0D */
             u8 activePlayer;    /* 0x0E */
@@ -444,6 +444,12 @@ typedef struct LevelData {
 
 /* LevelData.flags: the shot HUD has slid in (shot.hudSlide) */
 #define LEVEL_FLAG_SHOT_HUD 0x80000000
+
+/* LevelData.aimKeysHeld: the aim keys held since their tick sound played */
+#define AIM_KEY_UP_HELD 0x1     /* pitch */
+#define AIM_KEY_DOWN_HELD 0x2
+#define AIM_KEY_LEFT_HELD 0x4   /* curve */
+#define AIM_KEY_RIGHT_HELD 0x8
 
 /* LevelData.flags: a script runs the camera, so the level's own follow-camera
  * zoom stands down; cleared when the frog's ground movement ends */

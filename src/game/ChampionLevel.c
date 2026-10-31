@@ -1986,16 +1986,16 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
     case 0:
         if (buttons & PAD_TRIGGER_L) {
             if (held & 0x100000) {
-                buttons |= 8;
+                buttons |= PAD_BUTTON_UP;
             }
             if (held & 0x200000) {
-                buttons |= 4;
+                buttons |= PAD_BUTTON_DOWN;
             }
             if (held & 0x400000) {
-                buttons |= 1;
+                buttons |= PAD_BUTTON_LEFT;
             }
             if (held & 0x800000) {
-                buttons |= 2;
+                buttons |= PAD_BUTTON_RIGHT;
             }
             stick.x = 0.0f;
             stick.y = 0.0f;
@@ -2009,16 +2009,16 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
     case 1:
         if (buttons & PAD_TRIGGER_R) {
             if (held & 0x10000) {
-                buttons |= 8;
+                buttons |= PAD_BUTTON_UP;
             }
             if (held & 0x20000) {
-                buttons |= 4;
+                buttons |= PAD_BUTTON_DOWN;
             }
             if (held & 0x40000) {
-                buttons |= 1;
+                buttons |= PAD_BUTTON_LEFT;
             }
             if (held & 0x80000) {
-                buttons |= 2;
+                buttons |= PAD_BUTTON_RIGHT;
             }
             stick.x = 0.0f;
             stick.y = 0.0f;
@@ -2076,10 +2076,10 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
     if (buttons & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
         f32 delta = 0.0f;
 
-        if (buttons & 8) {
+        if (buttons & PAD_BUTTON_UP) {
             delta = -((2.0f * (0.06981317f * dt)) - delta);
         }
-        if (buttons & 4) {
+        if (buttons & PAD_BUTTON_DOWN) {
             delta += 2.0f * (0.06981317f * dt);
         }
         if (0.0f != delta) {
@@ -2092,33 +2092,33 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
                 changed = TRUE;
             }
         }
-        if (buttons & 8) {
-            if (!(levelData->aimKeysHeld & 1)) {
-                levelData->aimKeysHeld |= 1;
+        if (buttons & PAD_BUTTON_UP) {
+            if (!(levelData->aimKeysHeld & AIM_KEY_UP_HELD)) {
+                levelData->aimKeysHeld |= AIM_KEY_UP_HELD;
                 PlayUISound(SFX_AIM_UP_DOWN);
             }
         } else {
-            levelData->aimKeysHeld &= ~1;
+            levelData->aimKeysHeld &= ~AIM_KEY_UP_HELD;
         }
-        if (buttons & 4) {
-            if (!(levelData->aimKeysHeld & 2)) {
-                levelData->aimKeysHeld |= 2;
+        if (buttons & PAD_BUTTON_DOWN) {
+            if (!(levelData->aimKeysHeld & AIM_KEY_DOWN_HELD)) {
+                levelData->aimKeysHeld |= AIM_KEY_DOWN_HELD;
                 PlayUISound(SFX_AIM_UP_DOWN);
             }
         } else {
-            levelData->aimKeysHeld &= ~2;
+            levelData->aimKeysHeld &= ~AIM_KEY_DOWN_HELD;
         }
     } else {
-        levelData->aimKeysHeld &= ~3;
+        levelData->aimKeysHeld &= ~(AIM_KEY_DOWN_HELD | AIM_KEY_UP_HELD);
     }
 
-    if (buttons & 3) {
+    if (buttons & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
         f32 delta = 0.0f;
 
-        if (buttons & 1) {
+        if (buttons & PAD_BUTTON_LEFT) {
             delta = -((0.2f * dt) - delta);
         }
-        if (buttons & 2) {
+        if (buttons & PAD_BUTTON_RIGHT) {
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
@@ -2146,24 +2146,24 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
                 changed = TRUE;
             }
         }
-        if (buttons & 1) {
-            if (!(levelData->aimKeysHeld & 4)) {
-                levelData->aimKeysHeld |= 4;
+        if (buttons & PAD_BUTTON_LEFT) {
+            if (!(levelData->aimKeysHeld & AIM_KEY_LEFT_HELD)) {
+                levelData->aimKeysHeld |= AIM_KEY_LEFT_HELD;
                 PlayUISound(SFX_AIM_LEFT_RIGHT);
             }
         } else {
-            levelData->aimKeysHeld &= ~4;
+            levelData->aimKeysHeld &= ~AIM_KEY_LEFT_HELD;
         }
-        if (buttons & 2) {
-            if (!(levelData->aimKeysHeld & 8)) {
-                levelData->aimKeysHeld |= 8;
+        if (buttons & PAD_BUTTON_RIGHT) {
+            if (!(levelData->aimKeysHeld & AIM_KEY_RIGHT_HELD)) {
+                levelData->aimKeysHeld |= AIM_KEY_RIGHT_HELD;
                 PlayUISound(SFX_AIM_LEFT_RIGHT);
             }
         } else {
-            levelData->aimKeysHeld &= ~8;
+            levelData->aimKeysHeld &= ~AIM_KEY_RIGHT_HELD;
         }
     } else {
-        levelData->aimKeysHeld &= ~0xC;
+        levelData->aimKeysHeld &= ~(AIM_KEY_RIGHT_HELD | AIM_KEY_LEFT_HELD);
     }
 
     if (changed) {
