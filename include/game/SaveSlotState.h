@@ -78,7 +78,7 @@ typedef enum ClipId {
 
 /* SaveSlotData.unlockMask: set by event scripts (OpApplyUnlockMask) */
 #define UNLOCK_MASK_SECRET_1 0x10 /* unlocks a Vs frog and clip 8 */
-#define UNLOCK_MASK_SECRET_2 0x20 /* unlocks a Vs character, a Vs frog and clip 7 */
+#define UNLOCK_MASK_KING 0x20 /* unlocks King Hippity-Hop in Vs, a Vs frog and clip 7 */
 
 /* SaveSlotData.championFlags */
 #define CHAMPION_FLAGS_WORLDS 0x1F      /* bit per course group (world) whose Champion run is won */

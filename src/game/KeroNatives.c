@@ -4276,7 +4276,7 @@ void OpApplyUnlockMask(KeroFiber *ctx, void *endRaw) {
         if (*(s32 *) (end - 4) & UNLOCK_MASK_SECRET_1) {
             SetUnlockFlag(CLIP_UNLOCK_MASK_10);
         }
-        if (*(s32 *) (end - 4) & UNLOCK_MASK_SECRET_2) {
+        if (*(s32 *) (end - 4) & UNLOCK_MASK_KING) {
             SetUnlockFlag(CLIP_UNLOCK_MASK_20);
         }
     } else {

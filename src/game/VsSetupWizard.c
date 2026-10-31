@@ -1,4 +1,7 @@
 #include <dolphin/types.h>
+#include "game/VsFrog.h"
+#include "game/Character.h"
+#include "game/BitArray.h"
 #include "game/ApproachValue.h"
 #include "game/VsSetupWizardState.h"
 #include "game/Scene.h"
@@ -212,7 +215,7 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
  * Init handler of GAME_STATE_VS_SETUP (13). Allocates and zeroes the
  * wizard (g_vsSetupState) and g_levelTransitionParams, loads the state's
  * scene and catalog, fades the message texture in, builds the unlocked
- * character (unlockedItems) and frog (unlockedGroups) masks from the save
+ * character (unlockedCharacters) and frog (unlockedFrogs) masks from the save
  * slot's Bottle Caps, lays out the three help-text panels, resets the
  * camera, sets every panel and icon tween to its start value (each icon
  * starts on its g_vsWizardIconPos slot), and starts the fade in from black.
@@ -258,77 +261,77 @@ void InitVsSetupState(void) {
     }
 
     w->phase = 1;
-    w->unlockedItems = 0xF;
+    w->unlockedCharacters = (1 << CHARACTER_SCOOTER) | (1 << CHARACTER_PICWICK) | (1 << CHARACTER_SLUGGY) | (1 << CHARACTER_PAN_PAN_1);
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PAN_PAN_2)) {
-        w->unlockedItems |= 0x10;
+        w->unlockedCharacters |= 1 << CHARACTER_PAN_PAN_2;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PRINCESS_TIPPI_1)) {
-        w->unlockedItems |= 0x20;
+        w->unlockedCharacters |= 1 << CHARACTER_TIPPI_1;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PRINCESS_TIPPI_2)) {
-        w->unlockedItems |= 0x40;
+        w->unlockedCharacters |= 1 << CHARACTER_TIPPI_2;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_LUNK_1)) {
-        w->unlockedItems |= 0x80;
+        w->unlockedCharacters |= 1 << CHARACTER_LUNK_1;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_LUNK_2)) {
-        w->unlockedItems |= 0x100;
+        w->unlockedCharacters |= 1 << CHARACTER_LUNK_2;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PAPPY)) {
-        w->unlockedItems |= 0x200;
+        w->unlockedCharacters |= 1 << CHARACTER_PAPPY;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PEPE_PAPPY_PAPOO)) {
-        w->unlockedItems |= 0x400;
+        w->unlockedCharacters |= 1 << CHARACTER_PEPE_PAPPY_PAPOO;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SIR_WADDLELOT_1)) {
-        w->unlockedItems |= 0x800;
+        w->unlockedCharacters |= 1 << CHARACTER_WADDLELOT_1;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SIR_WADDLELOT_2)) {
-        w->unlockedItems |= 0x1000;
+        w->unlockedCharacters |= 1 << CHARACTER_WADDLELOT_2;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SPARKY_WHOOSH_1)) {
-        w->unlockedItems |= 0x2000;
+        w->unlockedCharacters |= 1 << CHARACTER_SPARKY_WHOOSH_1;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SPARKY_WHOOSH_2)) {
-        w->unlockedItems |= 0x4000;
+        w->unlockedCharacters |= 1 << CHARACTER_SPARKY_WHOOSH_2;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_KOSMO_1)) {
-        w->unlockedItems |= 0x8000;
+        w->unlockedCharacters |= 1 << CHARACTER_KOSMO_1;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_KOSMO_2)) {
-        w->unlockedItems |= 0x10000;
+        w->unlockedCharacters |= 1 << CHARACTER_KOSMO_2;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_GUMBAH_GOO)) {
-        w->unlockedItems |= 0x20000;
+        w->unlockedCharacters |= 1 << CHARACTER_GUMBAH_GOO;
     }
 
-    w->unlockedGroups = 0xF;
+    w->unlockedFrogs = 0xF;
     saveFlags32 = saveSlot->bottleCaps[0];
-    if ((saveFlags32 & 0x10) || (saveFlags32 & 0x20)) {
-        w->unlockedGroups |= 0x10;
+    if ((saveFlags32 & BIT_ARRAY_MASK(BOTTLE_CAP_PRINCESS_TIPPI_1)) || (saveFlags32 & BIT_ARRAY_MASK(BOTTLE_CAP_PRINCESS_TIPPI_2))) {
+        w->unlockedFrogs |= 1 << VS_FROG_TIPPI;
     }
     saveFlags33 = saveSlot->bottleCaps[1];
-    if ((saveFlags33 & 0x10) || (saveFlags33 & 0x20)) {
-        w->unlockedGroups |= 0x20;
+    if ((saveFlags33 & BIT_ARRAY_MASK(BOTTLE_CAP_LUNK_1)) || (saveFlags33 & BIT_ARRAY_MASK(BOTTLE_CAP_LUNK_2))) {
+        w->unlockedFrogs |= 1 << VS_FROG_LUNK;
     }
     saveFlags33 = saveSlot->bottleCaps[1];
-    if ((saveFlags33 & 0x40) || (saveFlags33 & 0x80)) {
-        w->unlockedGroups |= 0x40;
+    if ((saveFlags33 & BIT_ARRAY_MASK(BOTTLE_CAP_PAPPY)) || (saveFlags33 & BIT_ARRAY_MASK(BOTTLE_CAP_PEPE_PAPPY_PAPOO))) {
+        w->unlockedFrogs |= 1 << VS_FROG_PAPPY;
     }
     saveFlags33 = saveSlot->bottleCaps[1];
-    if ((saveFlags33 & 0x01) || (saveFlags33 & 0x02)) {
-        w->unlockedGroups |= 0x80;
+    if ((saveFlags33 & BIT_ARRAY_MASK(BOTTLE_CAP_SIR_WADDLELOT_1)) || (saveFlags33 & BIT_ARRAY_MASK(BOTTLE_CAP_SIR_WADDLELOT_2))) {
+        w->unlockedFrogs |= 1 << VS_FROG_WADDLELOT;
     }
     saveFlags33 = saveSlot->bottleCaps[1];
-    if ((saveFlags33 & 0x04) || (saveFlags33 & 0x08)) {
-        w->unlockedGroups |= 0x100;
+    if ((saveFlags33 & BIT_ARRAY_MASK(BOTTLE_CAP_SPARKY_WHOOSH_1)) || (saveFlags33 & BIT_ARRAY_MASK(BOTTLE_CAP_SPARKY_WHOOSH_2))) {
+        w->unlockedFrogs |= 1 << VS_FROG_SPARKY_WHOOSH;
     }
     saveFlags32 = saveSlot->bottleCaps[0];
-    if ((saveFlags32 & 0x40) || (saveFlags32 & 0x80)) {
-        w->unlockedGroups |= 0x200;
+    if ((saveFlags32 & BIT_ARRAY_MASK(BOTTLE_CAP_KOSMO_1)) || (saveFlags32 & BIT_ARRAY_MASK(BOTTLE_CAP_KOSMO_2))) {
+        w->unlockedFrogs |= 1 << VS_FROG_KOSMO;
     }
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_GUMBAH_GOO)) {
-        w->unlockedGroups |= 0x400;
+        w->unlockedFrogs |= 1 << VS_FROG_GUMBAH_GOO;
     }
 
     /* ４ホールの　トータルスコアが　いちばん たかかった　プレーヤーが　かちます。 （１～４プレーヤーで　あそべます） */
@@ -1049,14 +1052,14 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
         case 4:
             if (padTrig & PAD_BUTTON_B) {
                 if (wizard->pickingFrog != 0) {
-                    wizard->unlockedItems = (wizard->unlockedItems | (1 << wizard->character[wizard->setupPlayer]));
+                    wizard->unlockedCharacters = (wizard->unlockedCharacters | (1 << wizard->character[wizard->setupPlayer]));
                     wizard->pickerValue = wizard->character[wizard->setupPlayer];
                     wizard->pickingFrog = 0U;
                 } else {
                     setupPlayer = wizard->setupPlayer;
                     if (setupPlayer != 0) {
                         wizard->setupPlayer = (setupPlayer - 1);
-                        wizard->unlockedGroups = (wizard->unlockedGroups | (1 << wizard->frogKind[wizard->setupPlayer]));
+                        wizard->unlockedFrogs = (wizard->unlockedFrogs | (1 << wizard->frogKind[wizard->setupPlayer]));
                         wizard->pickerValue = wizard->frogKind[wizard->setupPlayer];
                         wizard->pickingFrog = 1U;
                     } else if (wizard->optionCursor == 0) {
@@ -1077,7 +1080,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             } else if (padTrig & PAD_BUTTON_A) {
                 PlayUISound(SFX_MENU_DECIDE);
                 if (wizard->pickingFrog != 0) {
-                    wizard->unlockedGroups = (wizard->unlockedGroups & ~(1 << wizard->frogKind[wizard->setupPlayer]));
+                    wizard->unlockedFrogs = (wizard->unlockedFrogs & ~(1 << wizard->frogKind[wizard->setupPlayer]));
                     wizard->setupPlayer = (wizard->setupPlayer + 1);
                     setupPlayer = wizard->setupPlayer;
                     if (setupPlayer > wizard->optionCursor) {
@@ -1087,7 +1090,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->pickerValue = g_vsWizardNextCharacter[wizard->character[setupPlayer - 1]];
                         for (;;) {
                             pickerItem = wizard->pickerValue;
-                            if (wizard->unlockedItems & (1 << pickerItem)) {
+                            if (wizard->unlockedCharacters & (1 << pickerItem)) {
                                 break;
                             }
                             wizard->pickerValue = ((pickerItem + 1) % 18);
@@ -1096,11 +1099,11 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         wizard->pickingFrog = 0U;
                     }
                 } else {
-                    wizard->unlockedItems = (wizard->unlockedItems & ~(1 << wizard->character[wizard->setupPlayer]));
+                    wizard->unlockedCharacters = (wizard->unlockedCharacters & ~(1 << wizard->character[wizard->setupPlayer]));
                     wizard->pickerValue = g_vsWizardDefaultFrog[wizard->character[wizard->setupPlayer]];
                     for (;;) {
                         groupCandidate = wizard->pickerValue;
-                        if (wizard->unlockedGroups & (1 << groupCandidate)) {
+                        if (wizard->unlockedFrogs & (1 << groupCandidate)) {
                             break;
                         }
                         wizard->pickerValue = ((groupCandidate + 1) % 11);
@@ -1114,12 +1117,12 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     if (wizard->pickingFrog != 0) {
                         do {
                             wizard->pickerValue = (wizard->pickerValue + 0xA) % 11;
-                        } while (!(wizard->unlockedGroups & (1 << wizard->pickerValue)));
+                        } while (!(wizard->unlockedFrogs & (1 << wizard->pickerValue)));
                         wizard->frogKind[wizard->setupPlayer] = wizard->pickerValue;
                     } else {
                         do {
                             wizard->pickerValue = (wizard->pickerValue + 0x11) % 18;
-                        } while (!(wizard->unlockedItems & (1 << wizard->pickerValue)));
+                        } while (!(wizard->unlockedCharacters & (1 << wizard->pickerValue)));
                         wizard->character[wizard->setupPlayer] = wizard->pickerValue;
                     }
                 }
@@ -1128,12 +1131,12 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     if (wizard->pickingFrog != 0) {
                         do {
                             wizard->pickerValue = (wizard->pickerValue + 1) % 11;
-                        } while (!(wizard->unlockedGroups & (1 << wizard->pickerValue)));
+                        } while (!(wizard->unlockedFrogs & (1 << wizard->pickerValue)));
                         wizard->frogKind[wizard->setupPlayer] = wizard->pickerValue;
                     } else {
                         do {
                             wizard->pickerValue = (wizard->pickerValue + 1) % 18;
-                        } while (!(wizard->unlockedItems & (1 << wizard->pickerValue)));
+                        } while (!(wizard->unlockedCharacters & (1 << wizard->pickerValue)));
                         wizard->character[wizard->setupPlayer] = wizard->pickerValue;
                     }
                 }

@@ -74,8 +74,8 @@ typedef struct VsSetupWizard {
     u8 setupPlayer;                /* 0xB19: the player being set up, up to optionCursor */
     u8 unused1A;                   /* 0xB1A: a second frame counter, never read */
     u8 noHumanPlayer;              /* 0xB1B: no player has a controller */
-    s32 unlockedItems;             /* 0xB1C: bits from the save slot's unlock flags */
-    s32 unlockedGroups;            /* 0xB20 */
+    s32 unlockedCharacters;             /* 0xB1C: bits from the save slot's unlock flags */
+    s32 unlockedFrogs;            /* 0xB20 */
     union {
         VsWizardIcon icons[89];    /* 0xB24 */
         struct {

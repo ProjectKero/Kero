@@ -1,6 +1,7 @@
 #ifndef GAME_VSARENASETUPSTATE_H
 #define GAME_VSARENASETUPSTATE_H
 
+#include "game/VsFrog.h"
 #include <dolphin/types.h>
 #include "game/ApproachValue.h"
 #include "game/GameSystem.h"
