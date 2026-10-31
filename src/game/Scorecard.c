@@ -276,7 +276,7 @@ void InitScorecardState(void) {
     }
 
     SetSyncDvdRead();
-    ctx->state = 1;
+    ctx->state = SCORECARD_STEP_INTRO;
     ctx->delay = 0x14;
     ctx->holeCount = (g_currentSaveSlot->courseHole + 1);
 
@@ -464,9 +464,9 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
         }
         ctx->scroll++;
         switch (ctx->state) {
-        case 0:
+        case SCORECARD_STEP_IDLE:
             break;
-        case 1:
+        case SCORECARD_STEP_INTRO:
             if (ctx->delay != 0) {
                 ctx->delay--;
             } else {
@@ -509,11 +509,11 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                     ctx->sprites[5].x.target = 158.0f;
                     ctx->sprites[6].x.target = 483.0f;
                 }
-                ctx->state = 2;
+                ctx->state = SCORECARD_STEP_SETTLE;
                 ctx->delay = 3;
             }
             break;
-        case 2:
+        case SCORECARD_STEP_SETTLE:
             if (ctx->delay != 0) {
                 ctx->delay--;
             } else {
@@ -529,16 +529,16 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                 ctx->sprites[6].size.target = 1.0f;
                 ctx->sprites[5].size.target = 1.0f;
                 if (ctx->viewMode != 0) {
-                    ctx->state = 4;
+                    ctx->state = SCORECARD_STEP_BANNER_WAIT;
                     ctx->delay = 0xF;
                 } else {
-                    ctx->state = 3;
+                    ctx->state = SCORECARD_STEP_ROWS;
                     ctx->delay = 0xC;
                     ctx->rowsShown = 0;
                 }
             }
             break;
-        case 3:
+        case SCORECARD_STEP_ROWS:
             if (ctx->delay != 0) {
                 ctx->delay--;
             } else {
@@ -564,13 +564,13 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                 PlayUISound(SFX_WIDGET_CLOSE);
                 ctx->rowsShown++;
                 if (ctx->rowsShown >= ctx->playerCount) {
-                    ctx->state = 6;
+                    ctx->state = SCORECARD_STEP_WAIT_INPUT;
                 } else {
                     ctx->delay = 4;
                 }
             }
             break;
-        case 4:
+        case SCORECARD_STEP_BANNER_WAIT:
             if (ctx->delay != 0) {
                 ctx->delay--;
             } else {
@@ -588,25 +588,25 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                     rowY = 256.0f;
                 }
                 ctx->sprites[7].y.current = ctx->sprites[7].y.target = rowY;
-                ctx->state = 5;
+                ctx->state = SCORECARD_STEP_BANNER;
                 ctx->delay = 0xA;
             }
             break;
-        case 5:
+        case SCORECARD_STEP_BANNER:
             if (ctx->delay != 0) {
                 ctx->delay--;
             } else {
                 ctx->sprites[8].size.current = 0.0f;
                 ctx->sprites[8].size.target = 1.0f;
                 ctx->sprites[8].size.rate = 0.4f;
-                ctx->state = 6;
+                ctx->state = SCORECARD_STEP_WAIT_INPUT;
             }
             break;
-        case 6:
+        case SCORECARD_STEP_WAIT_INPUT:
             if (pressed & PAD_BUTTON_A) {
                 s32 outcome = 0;
 
-                ctx->state = 0;
+                ctx->state = SCORECARD_STEP_IDLE;
                 if (++g_currentSaveSlot->courseHole >= 4) {
                     if (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_MATCH_PLAY) {
                         if (g_levelTransitionParams.players[0].score != g_levelTransitionParams.players[1].score) {
