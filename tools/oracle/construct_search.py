@@ -22,6 +22,8 @@ that construct gives it:
   param     a named local is passed to an inline helper as a parameter the
             helper keeps (inline band: an argument that is not substituted)
   merge     two values in one variable (value_partition.py's realizable merges)
+  iorder    an inline helper's own local moves among that expansion's objects
+            (the helper's declaration order)
 
 The beam search scores each edit set with the exact replay against retail's
 registers and prints the best, with what each edit means in the source. A
@@ -180,6 +182,16 @@ def moves(st, lab, wrongset):
             for pos in range(base, base + 1 + len(split)):
                 p = pos - (1 if pos > here else 0)
                 yield put(p, 'split', f'reuse: {show(n, lab)} as a split web')
+            # the helper's own locals number by its declaration order: move n among the inline objects of
+            # the same expansion (same source line)
+            where = lab.get(n, ('', '', ''))[2]
+            peers = [i for i, m in enumerate(order) if bands[m] == 'inline' and m != n
+                     and lab.get(m, ('', '', ''))[2] == where]
+            for i in peers:
+                p = i - (1 if i > here else 0)
+                for q in (p, p + 1):
+                    if q != here:
+                        yield put(q, 'inline', f'iorder: {show(n, lab)} declared next to %{order[i]} in its helper')
         elif k == 'codegen':
             for pos in range(0, last_named + 2):
                 yield put(pos, 'named', f'name: {show(n, lab)} assigned to a named local')
