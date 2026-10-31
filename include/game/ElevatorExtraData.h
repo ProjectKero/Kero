@@ -7,6 +7,20 @@
 #include "musyx/musyx.h"
 #include "game/AnimBlendState.h"
 
+/* ElevatorExtraData.state: a frog that lands on the elevator is carried along its waypoints and
+ * thrown off at the end of the segment. */
+typedef enum ElevatorState {
+    ELEVATOR_STATE_WAITING = 0,          /* waits for a frog to land on it */
+    ELEVATOR_STATE_BOARDED = 1,          /* three seconds, then the motor sound starts */
+    ELEVATOR_STATE_CARRYING = 2,         /* moves from waypoint `cur` to `next`, turning, with the frog on it */
+    ELEVATOR_STATE_ARRIVED = 3,          /* runs event 1 and stops the motor sound */
+    ELEVATOR_STATE_UNLOAD_WAIT = 4,      /* one second, then the frog is launched and event 2 runs */
+    ELEVATOR_STATE_UNLOADED = 5,         /* runs event 3 */
+    ELEVATOR_STATE_WAIT_PLAYER_GONE = 6, /* waits for the level's player to be gone */
+    ELEVATOR_STATE_NEXT_WAYPOINT = 7,    /* steps to the next segment (also the state after InitElevator) */
+    ELEVATOR_STATE_UNUSED_8 = 8          /* handled by TickElevator, never entered */
+} ElevatorState;
+
 /* Actor.extraData of an Elevator (code 0x3A, space4): a platform with a face
  * that takes hold of the frog landing on it, carries it, spinning, to its
  * next waypoint and launches it off. Its face shows `texture0` while it
@@ -16,7 +30,7 @@ typedef struct ElevatorExtraData {
     Actor *held;            /* 0x1C: the frog it holds */
     f32 timer;              /* 0x20: seconds in the current state */
     f32 age;                /* 0x24: seconds since it was built, flags the actor 0x100 after 3.0f */
-    u8 state;               /* 0x28: 0 waiting, 1 holding, 2 carrying, 3 to 6 launching, 7 picking the next waypoint */
+    u8 state;               /* 0x28: an ElevatorState */
     s8 cur;                 /* 0x29: the waypoint it is leaving */
     s8 next;                /* 0x2A: the waypoint it moves to */
     s8 count;               /* 0x2B: how many waypoints (AppendElevatorWaypoint) */

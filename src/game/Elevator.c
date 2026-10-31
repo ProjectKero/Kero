@@ -71,7 +71,7 @@ Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
     extra = (ElevatorExtraData *) actor->extraData;
     actor->flags |= ACTOR_FLAG_ROTATED;
     actor->callback = BindElevatorFace;
-    extra->state = 7;
+    extra->state = ELEVATOR_STATE_NEXT_WAYPOINT;
     extra->unused2E = 0;
     extra->cur = -1;
     extra->segmentTime = 0.0f;
@@ -147,23 +147,23 @@ void TickElevator(Scene *scene, Actor *actor) {
         }
     }
     switch (extra->state) {
-    case 0:
+    case ELEVATOR_STATE_WAITING:
         break;
-    case 1:
+    case ELEVATOR_STATE_BOARDED:
         extra->timer += scene->frameDt;
         if (extra->timer >= 3.0f) {
             extra->voice = PlaySfx(SFX_ELEVATOR_RUN);
             extra->timer = 0.0f;
-            extra->state = 2;
+            extra->state = ELEVATOR_STATE_CARRYING;
         }
         break;
-    case 2: {
+    case ELEVATOR_STATE_CARRYING: {
         Actor *held = extra->held;
 
         extra->timer += scene->frameDt;
         if (extra->timer >= extra->segmentTime) {
             extra->timer = 0.0f;
-            extra->state = 3;
+            extra->state = ELEVATOR_STATE_ARRIVED;
             break;
         }
         LerpVec3(&actor->pos, &extra->waypoints[extra->cur], &extra->waypoints[extra->next], extra->timer / extra->segmentTime);
@@ -174,16 +174,16 @@ void TickElevator(Scene *scene, Actor *actor) {
         RotateVectors(turn.m, &held->rot[0], &extra->heldBasis[0], 3);
         break;
     }
-    case 3:
+    case ELEVATOR_STATE_ARRIVED:
         StartActorEvent(actor, 1);
         if (extra->voice != SND_ID_ERROR) {
             KeyOffSfxVoice(extra->voice);
         }
         PlaySfxAtPositionB(SFX_ELEVATOR_STOP, &actor->pos, 40.0f);
         extra->timer = 0.0f;
-        extra->state = 4;
+        extra->state = ELEVATOR_STATE_UNLOAD_WAIT;
         break;
-    case 4:
+    case ELEVATOR_STATE_UNLOAD_WAIT:
         extra->timer += scene->frameDt;
         if (extra->timer >= 1.0f) {
             MotionSweep *part;
@@ -195,20 +195,20 @@ void TickElevator(Scene *scene, Actor *actor) {
             RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
             ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
             extra->held = NULL;
-            StartElevatorStep(actor, 2, extra, 5);
+            StartElevatorStep(actor, 2, extra, ELEVATOR_STATE_UNLOADED);
         }
         break;
-    case 5:
-        StartElevatorStep(actor, 3, extra, 6);
+    case ELEVATOR_STATE_UNLOADED:
+        StartElevatorStep(actor, 3, extra, ELEVATOR_STATE_WAIT_PLAYER_GONE);
         break;
-    case 6:
+    case ELEVATOR_STATE_WAIT_PLAYER_GONE:
         if (g_levelData->player == NULL) {
             extra->cur = -1;
             extra->timer = 0.0f;
-            extra->state = 7;
+            extra->state = ELEVATOR_STATE_NEXT_WAYPOINT;
         }
         break;
-    case 7: {
+    case ELEVATOR_STATE_NEXT_WAYPOINT: {
         s8 step = extra->cur + 1;
 
         extra->cur = step;
@@ -223,10 +223,10 @@ void TickElevator(Scene *scene, Actor *actor) {
         extra->segmentTime = ComputeDistance3D(&delta.x) / extra->speed;
         actor->pos = extra->waypoints[extra->cur];
         extra->timer = 0.0f;
-        extra->state = 0;
+        extra->state = ELEVATOR_STATE_WAITING;
         break;
     }
-    case 8:
+    case ELEVATOR_STATE_UNUSED_8:
         break;
     }
 }
@@ -259,7 +259,7 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
         return 0;
     }
     extra = target->extraData;
-    if (extra->state != 0) {
+    if (extra->state != ELEVATOR_STATE_WAITING) {
         return 0;
     }
     if (mover->pos.y < target->pos.y - 0.8f || (SubVec(&delta, &target->pos, &mover->pos), ComputeDistance3D(&delta.x)) > 2.54648f) {
@@ -270,7 +270,7 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
     if (moverExtra->pose == MOVEMENT_POSE_LAND_PROBED || moverExtra->pose == MOVEMENT_POSE_LAND_PATH_END || moverExtra->pose == MOVEMENT_POSE_RESTING || IsInAirbornePose(mover)) {
         SubVec(&extra->offset, &mover->pos, &target->pos);
         extra->timer = 0.0f;
-        extra->state = 1;
+        extra->state = ELEVATOR_STATE_BOARDED;
         extra->startBasis[0] = target->rot[0];
         extra->startBasis[1] = target->rot[1];
         extra->startBasis[2] = target->rot[2];
@@ -303,7 +303,7 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
 BOOL BindElevatorFace(Actor *node, void *item) {
     ElevatorExtraData *slot = node->extraData;
 
-    if (slot->state == 0) {
+    if (slot->state == ELEVATOR_STATE_WAITING) {
         BindTexture(slot->texture0);
     } else {
         BindTexture(slot->texture1);
