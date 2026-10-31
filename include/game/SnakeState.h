@@ -5,10 +5,33 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
+/* SnakeState.state: a snake lies in the grass. A frog that comes near is ambushed: the snake pops
+ * up, chases and bites it, holds it while the player shakes the C stick, and flings it away when
+ * it escapes or the rounds run out. With no player around it wanders up out of the grass now and
+ * then. */
+typedef enum SnakePhase {
+    SNAKE_PHASE_DORMANT = 0,         /* hidden; ambient wandering starts when there is no player, an ambush when one is near */
+    SNAKE_PHASE_AMBUSH_WAIT = 1,     /* waits for the player to rest, then holds it */
+    SNAKE_PHASE_EMERGE_ANIM = 2,     /* the pop-up animation plays; at its end event 2 */
+    SNAKE_PHASE_CHASE = 3,           /* moves toward the player until within one unit */
+    SNAKE_PHASE_BITE = 4,            /* the bite animation; at tick 0x258 the player is turned and bitten */
+    SNAKE_PHASE_GRAB = 5,            /* carries the player at its attach point until the animation ends */
+    SNAKE_PHASE_HOLD = 6,            /* up to five rounds of the stick-shaking check */
+    SNAKE_PHASE_LAUNCH = 9,          /* carries the player until tick 0xFA, then launches it */
+    SNAKE_PHASE_RETREAT_ANIM = 10,   /* the retreat animation plays */
+    SNAKE_PHASE_RETREAT_WAIT = 11,   /* hides once the player is gone and the animation ends */
+    SNAKE_PHASE_AMBIENT_WAIT = 12,   /* hidden at home; a timer, then pops up for no one */
+    SNAKE_PHASE_AMBIENT_POP = 13,    /* pops up facing away from the camera */
+    SNAKE_PHASE_AMBIENT_EMERGE = 14, /* pops up facing a random way */
+    SNAKE_PHASE_AMBIENT_WALK = 15,   /* walks for three animation cycles */
+    SNAKE_PHASE_AMBIENT_RETREAT = 16,/* goes back down */
+    SNAKE_PHASE_POP_UP = 17          /* throws up the grass burst (SpawnPieceBurst) */
+} SnakePhase;
+
 /* The state block at Actor.extraData+0x1C of ACTOR_CODE_SNAKE. Only the fields
  * SpawnPieceBurst and TickPieceBurstWait touch are named. */
 typedef struct SnakeState {
-    u8 state;         /* 0x00: the sub-state TickSnake runs */
+    u8 state;         /* 0x00: a SnakePhase */
     u8 pauseCount;    /* 0x01: TickSnake does nothing while it is nonzero */
     u8 escaped;       /* 0x02: the player wiggled free (sub-state 5 waits on it) */
     u8 playerNear;    /* 0x03: set by the player's approach, cleared every tick */
