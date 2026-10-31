@@ -208,12 +208,12 @@ static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
     Mtx44Identity(mtx.m);
     recordFlags = record->flags;
 
-    if (recordFlags & 0x3000) {
+    if (recordFlags & (WIDGET_FLAG_CLOSING | WIDGET_FLAG_OPENING)) {
         f32 scale = record->phase;
         f32 pivotX = record->boxWidth * record->pivotX;
         f32 pivotY = record->boxHeight * record->pivotY;
 
-        if (recordFlags & 0x1000) {
+        if (recordFlags & WIDGET_FLAG_CLOSING) {
             scale = 1.0f - scale;
         }
         if (scale == 0.0f) {
@@ -513,7 +513,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
  * @note Size: 0xB0
  * @note Match: 100%
  *
- * With flags bit 0x20 set, releases the record like
+ * With WIDGET_FLAG_CLOSE_AT_ONCE set, releases the record like
  * FreeRecordHeapBuffers. Otherwise starts its closing animation: sets
  * flags bit 0x1000, resets `phase` to 0 and `rate` to 2.0, and plays UI
  * SFX_WIDGET_CLOSE.
@@ -521,7 +521,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
 void CloseWidgetRecord(WidgetRecord *record) {
     u16 flags = record->flags;
 
-    if (flags & 0x20) {
+    if (flags & WIDGET_FLAG_CLOSE_AT_ONCE) {
         FreeRecordHeapBuffers(record);
     } else {
         record->flags = flags | WIDGET_FLAG_CLOSING;
@@ -801,7 +801,7 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
 
     recordFlags = record->flags;
 
-    if (recordFlags & 0x3000) {
+    if (recordFlags & (WIDGET_FLAG_CLOSING | WIDGET_FLAG_OPENING)) {
         record->phase = 2.0f * (record->rate * dt) + record->phase;
 
         if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
@@ -821,7 +821,7 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
             record->typewriterDelay = 0;
         }
     } else if (record->text != NULL || record->savedText != NULL) {
-        if (!(recordFlags & 0x4000) && revealAll != 0) {
+        if (!(recordFlags & WIDGET_FLAG_WAITING) && revealAll != 0) {
             record->flags |= WIDGET_FLAG_HOLD;
         }
         AdvanceMessageTypewriter(record, flags, dt);
