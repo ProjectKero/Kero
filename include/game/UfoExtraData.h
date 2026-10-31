@@ -7,6 +7,24 @@
 
 struct Actor;
 
+/* UfoExtraData.state, TickUfo's phases: it waits for the frog, takes hold of it, shows the beam,
+ * pulls the frog to `target`, lets it go with a launch and waits to be reset. A frog landing on
+ * it blows it up instead (BLOWUP_START on, ending in BLOWN_UP). */
+typedef enum UfoState {
+    UFO_STATE_WAITING = 0,       /* waits for the frog to rest within two units of `home` */
+    UFO_STATE_GRAB_ANIM = 1,     /* the creature's grab animation plays */
+    UFO_STATE_BEAM_DELAY = 2,    /* two seconds, then the beam appears */
+    UFO_STATE_BEAM_ON = 3,       /* two seconds, then the hold sound starts and the frog is tilted */
+    UFO_STATE_PULL = 4,          /* the frog is eased to `target` over three seconds */
+    UFO_STATE_RELEASE_DELAY = 5, /* 1.5 seconds, then the creature's release animation */
+    UFO_STATE_LAUNCH = 6,        /* when the animation ends the frog is launched at a random yaw */
+    UFO_STATE_BLOWUP_START = 7,  /* a frog landed on it: waits for the creature's blow-up animation */
+    UFO_STATE_BLOWUP_ANIM = 8,   /* the animation plays out */
+    UFO_STATE_BLOWN_UP = 9,      /* gone for good; lets go of a held frog when told to */
+    UFO_STATE_RESPAWN_WAIT = 10, /* after a launch: waits for the player to be gone */
+    UFO_STATE_RESET = 11         /* solid again; back to WAITING (also the state after InitUfo) */
+} UfoState;
+
 /* The UFO ("つりさげUFO", the hanging UFO; code 0x28, InitUfo's dome): it waits for the frog near `home`, takes hold of it, swings it to
  * `target` and lets it go with a launch (TickUfo). A frog that lands on it
  * blows it up (HitUfo). */
@@ -18,7 +36,7 @@ typedef struct UfoExtraData {
 #define UFO_FLAG_PLAYER_REWOUND 4 /* the player was rewound once */
 
     struct Actor *held;      /* 0x1C: the player it has taken hold of, or the frog that blew it up */
-    u8 state;                /* 0x20: TickUfo's state; 0xB after InitUfo, 7 blown up */
+    u8 state;                /* 0x20: a UfoState */
     u8 flags;                /* 0x21: 1 blown up (it takes no hold), 2 lets go of the held player
                               * (ReleaseUfoPlayer), 4 touched */
     s16 launchYaw;           /* 0x22: degrees; -1 until picked at random */

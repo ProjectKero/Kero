@@ -90,7 +90,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
     extra->pos.x = extra->home.x;
     extra->pos.y = extra->dome->pos.y;
     extra->pos.z = extra->home.z;
-    extra->state = 0xB;
+    extra->state = UFO_STATE_RESET;
     extra->idleSfx = SpawnSfxEmitterActor(SFX_UFO_HUM, saucer, 13.0f);
     extra->launchYaw = -1;
     extra->launchSpeed = 2.5f;
@@ -108,7 +108,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
         partExtra->owner = extra;
         partExtra->colorWords[0] = partExtra->colorWords[1] = partExtra->colorWords[2] =
             GetTextureCacheSlot(g_renderState.texBindingCache, GetActorShape(third)->firstPrimitive.textureId)->tevColor0.packed;
-        partExtra->state = 3;
+        partExtra->state = UFO_BEAM_OVER;
     }
     return dome;
 }
@@ -157,7 +157,7 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
     AlignedMtx44 tiltZ;
 
     switch (extra->state) {
-    case 0:
+    case UFO_STATE_WAITING:
     default: {
         f32 nx = noise2(extra->pos.x, scene->elapsedTime);
         f32 ny = noise2(extra->pos.y, scene->elapsedTime);
@@ -175,7 +175,7 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
         RotateVectors(turn.m, &extra->dome->rot[0], g_unitAxes, 3);
         break;
     }
-    case 5: {
+    case UFO_STATE_RELEASE_DELAY: {
         f32 wx = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.x, 0.0f, 1.0f, 0.0f);
         f32 wy = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.y, 0.0f, 1.0f, 0.0f);
         f32 wz = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.z, 0.0f, 1.0f, 0.0f);
@@ -200,10 +200,10 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
         RotateVectors(turn.m, &extra->dome->rot[0], g_unitAxes, 3);
         break;
     }
-    case 3:
-    case 4:
-    case 6:
-    case 10:
+    case UFO_STATE_BEAM_ON:
+    case UFO_STATE_PULL:
+    case UFO_STATE_LAUNCH:
+    case UFO_STATE_RESPAWN_WAIT:
         RotXToMtx44(tiltX.m, extra->tiltX);
         RotZToMtx44(tiltZ.m, extra->tiltZ);
         ConcatMtx44(turn.m, tiltX.m, tiltZ.m);
@@ -243,7 +243,7 @@ void TickUfo(Scene *scene, Actor *actor) {
     UfoExtraData *extra = actor->extraData;
 
     switch (extra->state) {
-    case 0: {
+    case UFO_STATE_WAITING: {
         player = g_levelData->player;
         creature = extra->model->extraData;
 
@@ -274,41 +274,41 @@ void TickUfo(Scene *scene, Actor *actor) {
                 creature->flags |= RENDER_SLOT_ANIM_HOLD;
                 extra->target = player->pos;
                 extra->timer = 0.0f;
-                extra->state = 1;
+                extra->state = UFO_STATE_GRAB_ANIM;
             }
         }
         break;
     }
-    case 1: {
+    case UFO_STATE_GRAB_ANIM: {
         creature = extra->model->extraData;
 
         if (creature->flags & RENDER_SLOT_ANIM_DONE) {
             creature->pendingAnim = 2;
             creature->flags &= ~RENDER_SLOT_ANIM_HOLD;
             extra->timer = 0.0f;
-            extra->state = 2;
+            extra->state = UFO_STATE_BEAM_DELAY;
         }
         break;
     }
-    case 2:
+    case UFO_STATE_BEAM_DELAY:
         extra->timer += scene->frameDt;
         if (extra->timer >= 2.0f) {
             Actor *markerActor;
 
             extra->timer = 0.0f;
-            extra->state = 3;
+            extra->state = UFO_STATE_BEAM_ON;
             markerActor = extra->beam;
             if (markerActor != NULL) {
                 UfoBeamExtraData *marker;
 
                 markerActor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 marker = markerActor->extraData;
-                marker->state = 0;
+                marker->state = UFO_BEAM_FADE_IN;
                 marker->timer = 0.0f;
             }
         }
         break;
-    case 3: {
+    case UFO_STATE_BEAM_ON: {
         Actor *held = extra->held;
 
         extra->timer += scene->frameDt;
@@ -316,7 +316,7 @@ void TickUfo(Scene *scene, Actor *actor) {
             Mtx44 mtx;
 
             extra->timer = 0.0f;
-            extra->state = 4;
+            extra->state = UFO_STATE_PULL;
             extra->holdSfx = SpawnSfxEmitterActor(SFX_UFO_HOLD, extra->dome, 30.0f);
             SwitchAnimChannel(held, 0x10);
             AxisAngleToMtx44(mtx, &held->rot[0], 0.69813174f);
@@ -324,7 +324,7 @@ void TickUfo(Scene *scene, Actor *actor) {
         }
         break;
     }
-    case 4:
+    case UFO_STATE_PULL:
         extra->timer += scene->frameDt;
         if (extra->timer >= 3.0f) {
             Actor *markerActor;
@@ -334,14 +334,14 @@ void TickUfo(Scene *scene, Actor *actor) {
                 ReleaseActor(g_scene->actorPool, extra->holdSfx);
             }
             extra->timer = 0.0f;
-            extra->state = 5;
+            extra->state = UFO_STATE_RELEASE_DELAY;
             PlaySfxAtPositionB(SFX_UFO_RELEASE, &extra->dome->pos, 50.0f);
             markerActor = extra->beam;
             if (markerActor != NULL) {
                 UfoBeamExtraData *marker = markerActor->extraData;
 
                 marker->timer = 0.0f;
-                marker->state = 2;
+                marker->state = UFO_BEAM_FADE_OUT;
             }
         } else {
             f32 ease = EvaluateEasingCurve(0, extra->timer, 3.0f);
@@ -351,15 +351,15 @@ void TickUfo(Scene *scene, Actor *actor) {
             ScaleAddVec(&extra->held->pos, &dir, dist * ease, &extra->target);
         }
         break;
-    case 5:
+    case UFO_STATE_RELEASE_DELAY:
         extra->timer += scene->frameDt;
         if (extra->timer >= 1.5f) {
             ((RenderSlotExtraData *) extra->model->extraData)->pendingAnim = 3;
             extra->timer = 0.0f;
-            extra->state = 6;
+            extra->state = UFO_STATE_LAUNCH;
         }
         break;
-    case 6: {
+    case UFO_STATE_LAUNCH: {
         creature = extra->model->extraData;
 
         if (creature->animIndex == 3) {
@@ -383,35 +383,35 @@ void TickUfo(Scene *scene, Actor *actor) {
                 ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
                 extra->held = NULL;
                 extra->timer = 0.0f;
-                extra->state = 10;
+                extra->state = UFO_STATE_RESPAWN_WAIT;
                 StartActorEvent(actor, 3);
                 StartActorEvent(actor, 4);
             }
         }
         break;
     }
-    case 7: {
+    case UFO_STATE_BLOWUP_START: {
         creature = extra->model->extraData;
 
         if (creature->animIndex == 4) {
             creature->flags |= RENDER_SLOT_ANIM_HOLD;
-            extra->state = 8;
+            extra->state = UFO_STATE_BLOWUP_ANIM;
         }
         break;
     }
-    case 8: {
+    case UFO_STATE_BLOWUP_ANIM: {
         creature = extra->model->extraData;
 
         if (creature->flags & RENDER_SLOT_ANIM_DONE) {
             extra->timer = 0.0f;
             creature->flags &= ~RENDER_SLOT_ANIM_HOLD;
             creature->pendingAnim = 5;
-            extra->state = 9;
+            extra->state = UFO_STATE_BLOWN_UP;
             StartActorEvent(actor, 7);
         }
         break;
     }
-    case 9:
+    case UFO_STATE_BLOWN_UP:
         if (extra->held != NULL && (extra->flags & UFO_FLAG_LETS_GO)) {
             f32 speed = extra->launchSpeed;
 
@@ -421,26 +421,26 @@ void TickUfo(Scene *scene, Actor *actor) {
             extra->held = NULL;
         }
         break;
-    case 10:
+    case UFO_STATE_RESPAWN_WAIT:
         if (g_levelData->player == NULL) {
             extra->dome->flags |= ACTOR_FLAG_SOLID;
             extra->saucer->flags |= ACTOR_FLAG_SOLID;
-            extra->state = 11;
+            extra->state = UFO_STATE_RESET;
         }
         break;
-    case 11: {
+    case UFO_STATE_RESET: {
         creature = extra->model->extraData;
 
         extra->timer = 0.0f;
         extra->flags = 0;
-        extra->state = 0;
+        extra->state = UFO_STATE_WAITING;
         creature->flags &= ~RENDER_SLOT_ANIM_HOLD;
         SwitchAnimChannel(extra->model, 0);
         break;
     }
     }
 
-    if (extra->state != 7 && extra->state != 8 && extra->state != 9) {
+    if (extra->state != UFO_STATE_BLOWUP_START && extra->state != UFO_STATE_BLOWUP_ANIM && extra->state != UFO_STATE_BLOWN_UP) {
         PoseUfoSwing(actor, extra, &extra->pos, scene);
     }
     AdvanceAnimTimerAndEvaluate(extra->model, scene->frameDt);
@@ -481,14 +481,14 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
         StartActorEvent(owner, 5);
         return FALSE;
     }
-    if (extra->state == 0 && !(flags & 1)) {
+    if (extra->state == UFO_STATE_WAITING && !(flags & 1)) {
         Actor *button = extra->model;
         RenderSlotExtraData *buttonExtra = button->extraData;
         Actor *part;
 
         extra->flags = flags | 1;
         buttonExtra->pendingAnim = 4;
-        extra->state = 7;
+        extra->state = UFO_STATE_BLOWUP_START;
         extra->dome->flags &= ~ACTOR_FLAG_SOLID;
         extra->saucer->flags &= ~ACTOR_FLAG_SOLID;
         extra->dome->flags |= ACTOR_FLAG_HIDDEN;
@@ -549,14 +549,14 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
     actor->scale.z = 1.5f;
     extra->drawCount = 0;
     switch (extra->state) {
-    case 0:
+    case UFO_BEAM_FADE_IN:
         extra->timer += scene->frameDt;
         if (extra->timer > 0.5f) {
             SetGlowAlpha(&extra->colorA, extra->maxAlpha);
             SetGlowAlpha(&extra->colorB, extra->maxAlpha);
             actor->scale.y = 1.0f;
             extra->timer = 0.0f;
-            extra->state = 1;
+            extra->state = UFO_BEAM_HOLD;
         } else {
             f32 fraction = extra->timer / 0.5f;
 
@@ -565,16 +565,16 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
             actor->scale.y = fraction;
         }
         break;
-    case 1:
+    case UFO_BEAM_HOLD:
         extra->timer += scene->frameDt;
         break;
-    case 2:
+    case UFO_BEAM_FADE_OUT:
         extra->timer += scene->frameDt;
         if (extra->timer > 0.5f) {
             SetGlowAlpha(&extra->colorA, 0);
             SetGlowAlpha(&extra->colorB, 0);
             actor->flags |= ACTOR_FLAG_HIDDEN;
-            extra->state = 3;
+            extra->state = UFO_BEAM_OVER;
         } else {
             f32 fraction = 1.0f - extra->timer / 0.5f;
 
@@ -582,7 +582,7 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
             FadeGlowAlpha(&extra->colorB, extra->maxAlpha, fraction);
         }
         break;
-    case 3:
+    case UFO_BEAM_OVER:
         break;
     }
     {

@@ -8,6 +8,14 @@
 
 /* The UFO's tractor beam (code 0x3D, InitUfo's optional third part): a
  * spinning coloured cone under the UFO that fades in, holds and fades out. */
+/* UfoBeamExtraData.state */
+typedef enum UfoBeamState {
+    UFO_BEAM_FADE_IN = 0,
+    UFO_BEAM_HOLD = 1,  /* until the UFO sets FADE_OUT */
+    UFO_BEAM_FADE_OUT = 2,
+    UFO_BEAM_OVER = 3   /* hidden (InitUfo starts the beam here) */
+} UfoBeamState;
+
 typedef struct UfoBeamExtraData {
     AnimBlendState anim;
     f32 spinA;      /* 0x1C: radians, turns at 30 degrees a second */
