@@ -26,7 +26,7 @@ typedef enum ScreenFadeOverlayEasing {
 } ScreenFadeOverlayEasing;
 
 /* ScreenFadeOverlay.flags */
-#define SCREEN_FADE_FLAG_STARTED 1  /* the fade has started and is in use */
+#define SCREEN_FADE_FLAG_STARTED 1 /* the fade has started and is in use */
 
 /**
  * Shared full-viewport screen-fade overlay (g_screenFadeOverlay, defined in

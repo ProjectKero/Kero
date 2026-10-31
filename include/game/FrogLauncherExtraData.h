@@ -16,11 +16,11 @@ struct Actor;
 typedef struct FrogLauncherExtraData {
     AnimBlendState anim;
 /* FrogLauncherExtraData.flags */
-#define FROG_LAUNCHER_FLAGS_EVENTS 0x1FE  /* every bit but RELEASED: the events' one-shot bits */
-#define FROG_LAUNCHER_FLAG_RELEASED 1  /* the curve finished and the frog was released */
+#define FROG_LAUNCHER_FLAGS_EVENTS 0x1FE     /* every bit but RELEASED: the events' one-shot bits */
+#define FROG_LAUNCHER_FLAG_RELEASED 1        /* the curve finished and the frog was released */
 #define FROG_LAUNCHER_FLAG_EVENT_8_RAN 0x40  /* event 8 has run, three seconds in */
 #define FROG_LAUNCHER_FLAG_EVENT_7_RAN 0x80  /* event 7 has run, two seconds in */
-#define FROG_LAUNCHER_FLAG_EVENT_6_RAN 0x100  /* event 6 has run, one second in */
+#define FROG_LAUNCHER_FLAG_EVENT_6_RAN 0x100 /* event 6 has run, one second in */
 
     struct Actor *target;    /* 0x1C: the frog it is carrying */
     u16 phase;               /* 0x20 */

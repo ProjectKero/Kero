@@ -7,7 +7,7 @@
 #include "game/AnimBlendState.h"
 
 /* BubbleTowerExtraData.flags */
-#define BUBBLE_TOWER_FLAG_SKIP_CATCH 4  /* skip the catch event and sound */
+#define BUBBLE_TOWER_FLAG_SKIP_CATCH 4 /* skip the catch event and sound */
 
 /* Actor.extraData of code 0x22: a ring of six actors orbiting a centre actor
  * (see OrbitRing.h). */

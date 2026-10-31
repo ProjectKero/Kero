@@ -7,8 +7,8 @@
 #include "game/AnimBlendState.h"
 
 /* SpinSwitchExtraData.flags */
-#define SPIN_SWITCH_FLAG_HIT_FROM_A 1  /* hit from the first side */
-#define SPIN_SWITCH_FLAG_HIT_FROM_B 2  /* hit from the second side */
+#define SPIN_SWITCH_FLAG_HIT_FROM_A 1 /* hit from the first side */
+#define SPIN_SWITCH_FLAG_HIT_FROM_B 2 /* hit from the second side */
 
 /* The extra data of a code 0x11 actor (made by InitSpinSwitch, which also makes
  * its code 0x16 partner). Only the fields the pair's code touches are named. */

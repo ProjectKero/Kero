@@ -15,7 +15,7 @@ struct Actor;
 typedef struct MysterySpaceExtraData {
     AnimBlendState anim;
 /* MysterySpaceExtraData.flags */
-#define MYSTERY_SPACE_FLAG_ARMED 1  /* the balloon is armed */
+#define MYSTERY_SPACE_FLAG_ARMED 1 /* the balloon is armed */
 
     struct Actor *target;    /* 0x1C: the player that landed */
     u8 state;                /* 0x20: see TickMysterySpace */

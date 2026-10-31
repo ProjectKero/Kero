@@ -114,7 +114,7 @@ static inline void GrabBombTarget(Actor *actor, BombExtraData *extra, Actor *pla
     StartActorEventFiber(actor, 1, &extra->event);
     extra->target = player;
     GrabFrog(player, -1, 1);
-    extra->flags |= BOMB_FLAG_HOLDING;
+    extra->flags |= GRABBER_FLAG_HOLDING;
 }
 
 /**

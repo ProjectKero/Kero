@@ -26,10 +26,10 @@ typedef struct ScoreDigit {
 } ScoreDigit;
 
 /* ResultsScreenContext.flags */
-#define RESULTS_FLAG_ROLL_DONE 1  /* every player's result has rolled in */
-#define RESULTS_FLAG_ROLLING 2  /* the result roll has started */
-#define RESULTS_FLAG_MESSAGE_SHOWN 4  /* messageText shows a line */
-#define RESULTS_FLAG_BEST_TIME 8  /* a best time is being shown */
+#define RESULTS_FLAG_ROLL_DONE 1     /* every player's result has rolled in */
+#define RESULTS_FLAG_ROLLING 2       /* the result roll has started */
+#define RESULTS_FLAG_MESSAGE_SHOWN 4 /* messageText shows a line */
+#define RESULTS_FLAG_BEST_TIME 8     /* a best time is being shown */
 #define RESULTS_FLAG_SKIP_WAIT 0x10  /* the leave phase goes on without waiting for the widget; set at init, cleared once used */
 
 /* The results screen's state, allocated (and zeroed) by

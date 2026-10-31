@@ -14,9 +14,9 @@
 typedef struct FlyingWhaleExtraData {
     AnimBlendState anim;
 /* FlyingWhaleExtraData.flags */
-#define FLYING_WHALE_FLAG_HOLD_SOUND 1  /* the hold sound has started */
-#define FLYING_WHALE_FLAG_PATH_A 2  /* follows path A in a loop */
-#define FLYING_WHALE_FLAG_PATH_B 4  /* follows path B once */
+#define FLYING_WHALE_FLAG_HOLD_SOUND 1 /* the hold sound has started */
+#define FLYING_WHALE_FLAG_PATH_A 2     /* follows path A in a loop */
+#define FLYING_WHALE_FLAG_PATH_B 4     /* follows path B once */
 
     struct Actor *player;   /* 0x1C: the player it has caught, or NULL */
     f32 timer;              /* 0x20 */

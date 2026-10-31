@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/GrabberFlags.h"
 #include "game/AnimBlendState.h"
 
 struct Actor;
@@ -13,8 +14,6 @@ struct Actor;
 typedef struct ChompExtraData {
     AnimBlendState anim;
 /* ChompExtraData.flags */
-#define CHOMP_FLAG_HOLDING 1  /* it has hold of the player */
-#define CHOMP_FLAG_TRACKER_RUNNING 2  /* the step tracker is running */
 
     struct Actor *carried;  /* 0x1C: the player it has hold of, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */

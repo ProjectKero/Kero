@@ -23,7 +23,7 @@ typedef struct BurstParticle {
  * (see FillBurstPoolFromShape). Only the fields that function touches are named. */
 typedef struct BurstPool {
 /* BurstPool.flags */
-#define BURST_POOL_FLAG_FILLED 0x20  /* the pool has been filled once */
+#define BURST_POOL_FLAG_FILLED 0x20 /* the pool has been filled once */
 
     struct Actor *owner; /* 0x00 */
     u8 pad04[8];

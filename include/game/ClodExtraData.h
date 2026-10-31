@@ -15,16 +15,16 @@ struct Actor;
 typedef struct ClodExtraData {
     AnimBlendState anim;
 /* ClodExtraData.flags */
-#define CLOD_FLAG_SECOND_END 1  /* the player was at the second end */
-#define CLOD_FLAG_EXITING 2  /* the exit sequence is playing */
-#define CLOD_FLAG_LET_GO 4  /* the player was let go */
-#define CLOD_FLAG_EVENT_5_RAN 8  /* event 5 has run, 2.057 seconds in */
-#define CLOD_FLAG_EVENT_4_RAN 0x10  /* event 4 has run, 1.057 seconds in */
-#define CLOD_FLAG_EVENT_3_RAN 0x20  /* event 3 has run, at the start */
-#define CLOD_FLAG_EVENT_6_RAN 0x40  /* event 6 has run */
-#define CLOD_FLAG_EVENT_9_RAN 0x80  /* event 9 has run */
-#define CLOD_FLAG_EVENT_7_8_RAN 0x100  /* event 7 or 8 has run */
-#define CLOD_FLAG_LAND_SOUND_PLAYED 0x200  /* the landing sound has played */
+#define CLOD_FLAG_SECOND_END 1            /* the player was at the second end */
+#define CLOD_FLAG_EXITING 2               /* the exit sequence is playing */
+#define CLOD_FLAG_LET_GO 4                /* the player was let go */
+#define CLOD_FLAG_EVENT_5_RAN 8           /* event 5 has run, 2.057 seconds in */
+#define CLOD_FLAG_EVENT_4_RAN 0x10        /* event 4 has run, 1.057 seconds in */
+#define CLOD_FLAG_EVENT_3_RAN 0x20        /* event 3 has run, at the start */
+#define CLOD_FLAG_EVENT_6_RAN 0x40        /* event 6 has run */
+#define CLOD_FLAG_EVENT_9_RAN 0x80        /* event 9 has run */
+#define CLOD_FLAG_EVENT_7_8_RAN 0x100     /* event 7 or 8 has run */
+#define CLOD_FLAG_LAND_SOUND_PLAYED 0x200 /* the landing sound has played */
 
     struct Actor *carried;  /* 0x1C */
     f32 stateTimer;         /* 0x20: seconds in the current state */

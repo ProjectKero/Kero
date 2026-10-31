@@ -247,7 +247,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
 
     extra->timer += scene->frameDt;
     if (extra->timer >= g_timedEventLogSet.sums[2]) {
-        if (extra->flags & BUBBLE_GHOST_FLAG_TRACKER_RUNNING) {
+        if (extra->flags & GRABBER_FLAG_TRACKER_RUNNING) {
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[1].ids, g_timedEventLogSet.logs[1].values,
                                 &g_timedEventLogSet.counts[2]);
             SetAnimationFramesRepeats(extra->child, 1);
@@ -493,7 +493,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             extra->state = 5;
             extra->spinAxis = g_unitAxes[0];
             StartStepTracker(&g_timedEventLog, 0);
-            extra->flags |= BUBBLE_GHOST_FLAG_TRACKER_RUNNING;
+            extra->flags |= GRABBER_FLAG_TRACKER_RUNNING;
             extra->sfx = SpawnSfxEmitterActor(SFX_BUBBLE_GHOST_SPIN, actor, 40.0f);
         } else {
             Vec target;

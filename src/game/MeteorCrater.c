@@ -158,7 +158,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
                     actor->pos.z = 100.0f;
                     GrabFrog(player, -1, 1);
                     extra->held = player;
-                    extra->flags |= METEOR_CRATER_FLAG_HOLDING;
+                    extra->flags |= GRABBER_FLAG_HOLDING;
                     extra->timer = 0.0f;
                     extra->state = 1;
                     PlaySfxAtPositionB(SFX_METEOR_CRATER_GRAB, &extra->meteor->pos, 150.0f);

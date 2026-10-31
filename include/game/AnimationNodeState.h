@@ -66,11 +66,11 @@ enum AnimationEasing {
 
 #define ANIMATION_FLAG_FOV 0x4
 
-#define ANIMATION_FLAG_DONE 0x2000  /* the timer ran out (a looping motion never sets it) */
+#define ANIMATION_FLAG_DONE 0x2000 /* the timer ran out (a looping motion never sets it) */
 
 #define ANIMATION_FLAG_LOCAL 0x4000 /* target is a LocalAnimationTarget, not a node */
 
-#define ANIMATION_FLAG_LOOP 0x8000  /* the timer runs on and ping-pongs, up to twice the duration */
+#define ANIMATION_FLAG_LOOP 0x8000 /* the timer runs on and ping-pongs, up to twice the duration */
 
 /* What a ANIMATION_FLAG_LOCAL motion drives, in place of a node. */
 typedef struct LocalAnimationTarget {
@@ -141,7 +141,7 @@ typedef struct AnimationFrames {
 } AnimationFrames;
 
 /* AnimationNodeState keys.flags */
-#define ANIM_KEYS_FLAG_PAUSED 1  /* the keyframes are paused */
+#define ANIM_KEYS_FLAG_PAUSED 1 /* the keyframes are paused */
 
 /* The block of the texture keyframes (kind 17) at AnimationNodeState + 0x10: the
  * timer walks through the keys, each held until its threshold. */

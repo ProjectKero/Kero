@@ -40,11 +40,11 @@ typedef union PackedColor {
 } PackedColor;
 
 /* DrawItemList.flags */
-#define DRAW_ITEM_LIST_FLAG_BLEND 0x10  /* blend */
-#define DRAW_ITEM_LIST_FLAG_ALPHA_TEST 0x20  /* alpha test */
-#define DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_A 0x800  /* with COLOR_SOURCE_B, the stage material comes from the vertices when either is set */
+#define DRAW_ITEM_LIST_FLAG_BLEND 0x10           /* blend */
+#define DRAW_ITEM_LIST_FLAG_ALPHA_TEST 0x20      /* alpha test */
+#define DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_A 0x800 /* with COLOR_SOURCE_B, the stage material comes from the vertices when either is set */
 #define DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_B 0x1000
-#define DRAW_ITEM_LIST_FLAG_REFLECTION_TILT 0x2000  /* tilts the reflection texgen */
+#define DRAW_ITEM_LIST_FLAG_REFLECTION_TILT 0x2000 /* tilts the reflection texgen */
 
 /* A texture's draw setup: how to configure the TEV and channels, then a
  * list of per-texture-map items (a text-texture binding). */

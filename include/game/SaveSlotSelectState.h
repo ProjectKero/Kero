@@ -26,19 +26,19 @@ typedef struct SaveCardFile {
 } SaveCardFile;
 
 /* SaveSlotSelectState.flags */
-#define SAVE_SELECT_FLAG_CRAWL_A 1  /* DrawSaveScreenTextCrawl draws two more quads */
-#define SAVE_SELECT_FLAG_CRAWL_B 2  /* DrawSaveScreenTextCrawl draws one more quad */
-#define SAVE_SELECT_FLAG_UNUSED_4 4  /* set when saved slots exist, never read */
-#define SAVE_SELECT_FLAG_UNUSED_8 8  /* only set and cleared */
-#define SAVE_SELECT_FLAG_UNUSED_10 0x10  /* only set and cleared */
-#define SAVE_SELECT_FLAG_UNUSED_20 0x20  /* only set and cleared */
-#define SAVE_SELECT_FLAG_MESSAGE_4_SEEN 0x10000  /* message kind 4 was shown */
-#define SAVE_SELECT_FLAG_MESSAGE_UNUSED_20000 0x20000  /* never set */
-#define SAVE_SELECT_FLAG_MESSAGE_5_SEEN 0x40000  /* message kind 5 was shown */
-#define SAVE_SELECT_FLAG_MESSAGE_6_SEEN 0x80000  /* message kind 6 was shown */
-#define SAVE_SELECT_FLAG_MESSAGE_7_SEEN 0x100000  /* message kind 7 was shown */
-#define SAVE_SELECT_FLAGS_MESSAGES_SEEN 0x1F0000  /* any of the message bits */
-#define SAVE_SELECT_FLAGS_MESSAGES_4_TO_6 0xF0000  /* the bits the save screen clears when it restarts */
+#define SAVE_SELECT_FLAG_CRAWL_A 1                    /* DrawSaveScreenTextCrawl draws two more quads */
+#define SAVE_SELECT_FLAG_CRAWL_B 2                    /* DrawSaveScreenTextCrawl draws one more quad */
+#define SAVE_SELECT_FLAG_UNUSED_4 4                   /* set when saved slots exist, never read */
+#define SAVE_SELECT_FLAG_UNUSED_8 8                   /* only set and cleared */
+#define SAVE_SELECT_FLAG_UNUSED_10 0x10               /* only set and cleared */
+#define SAVE_SELECT_FLAG_UNUSED_20 0x20               /* only set and cleared */
+#define SAVE_SELECT_FLAG_MESSAGE_4_SEEN 0x10000       /* message kind 4 was shown */
+#define SAVE_SELECT_FLAG_MESSAGE_UNUSED_20000 0x20000 /* never set */
+#define SAVE_SELECT_FLAG_MESSAGE_5_SEEN 0x40000       /* message kind 5 was shown */
+#define SAVE_SELECT_FLAG_MESSAGE_6_SEEN 0x80000       /* message kind 6 was shown */
+#define SAVE_SELECT_FLAG_MESSAGE_7_SEEN 0x100000      /* message kind 7 was shown */
+#define SAVE_SELECT_FLAGS_MESSAGES_SEEN 0x1F0000      /* any of the message bits */
+#define SAVE_SELECT_FLAGS_MESSAGES_4_TO_6 0xF0000     /* the bits the save screen clears when it restarts */
 
 /* The 0x2E39E0-byte heap block behind g_saveSlotSelectState, allocated by
  * both InitSaveSlotSelectState (the "PLAY WHICH GAME?" slot picker, game

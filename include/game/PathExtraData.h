@@ -13,7 +13,7 @@ typedef struct PathStretch {
 } PathStretch;
 
 /* PathExtraData.flags */
-#define PATH_FLAG_RIDER_ON 1  /* a rider is on the path */
+#define PATH_FLAG_RIDER_ON 1 /* a rider is on the path */
 
 /* Actor.extraData built by BuildShapePathExtraData (InitCtxSubtypeAndAllocExtraData code
  * 0x36 allocates the block it replaces): the stretches of a shape's path. */

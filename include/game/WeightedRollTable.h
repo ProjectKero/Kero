@@ -10,7 +10,7 @@ typedef struct WeightedRollRange {
 } WeightedRollRange;
 
 /* WeightedRollTable.flags */
-#define WEIGHTED_ROLL_FLAG_HAS_OUTCOME 1  /* an outcome has been added */
+#define WEIGHTED_ROLL_FLAG_HAS_OUTCOME 1 /* an outcome has been added */
 
 /* Holds 17 outcomes, but 17 ranges from +0x17 do not fit in 0x38 bytes:
  * ranges[16] is indexed anyway, and its `start` is the next table's pad00[0].

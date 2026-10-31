@@ -14,7 +14,7 @@
 struct PadSlot;
 
 /* ShopState.fullFlags */
-#define SHOP_FULL_STOCK 0x1  /* all five stock slots are full */
+#define SHOP_FULL_STOCK 0x1 /* all five stock slots are full */
 #define SHOP_FULL_COUNTS 0x2 /* every item is held 99 times */
 
 /* One of the three things for sale. */

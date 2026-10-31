@@ -7,9 +7,9 @@
 #include "game/AnimBlendState.h"
 
 /* SalamanderExtraData.flags */
-#define SALAMANDER_FLAG_STAND_ON_GROUND 1  /* settle onto the ground height */
-#define SALAMANDER_FLAG_CARRYING 2  /* it is carrying the rider */
-#define SALAMANDER_FLAG_THROW_SOUND_PLAYED 4  /* the throw sound has played */
+#define SALAMANDER_FLAG_STAND_ON_GROUND 1    /* settle onto the ground height */
+#define SALAMANDER_FLAG_CARRYING 2           /* it is carrying the rider */
+#define SALAMANDER_FLAG_THROW_SOUND_PLAYED 4 /* the throw sound has played */
 
 /* The extra data of ACTOR_CODE_SALAMANDER (0x90 bytes), the controller of a creature
  * that takes the player in its arms and carries it off: `owner` is the

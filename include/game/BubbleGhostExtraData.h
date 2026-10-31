@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/GrabberFlags.h"
 #include "game/AnimBlendState.h"
 
 struct Actor;
@@ -14,10 +15,9 @@ struct Actor;
 typedef struct BubbleGhostExtraData {
     AnimBlendState anim;
 /* BubbleGhostExtraData.flags */
-#define BUBBLE_GHOST_FLAG_UNUSED_1 1  /* cleared every tick, never set */
-#define BUBBLE_GHOST_FLAG_TRACKER_RUNNING 2  /* the spin's step tracker is running */
-#define BUBBLE_GHOST_FLAG_EFFECTS_SHOWING 4  /* the grab effects are showing */
-#define BUBBLE_GHOST_FLAG_BUILT 8  /* the ghost has been built */
+#define BUBBLE_GHOST_FLAG_UNUSED_1 1        /* cleared every tick, never set */
+#define BUBBLE_GHOST_FLAG_EFFECTS_SHOWING 4 /* the grab effects are showing */
+#define BUBBLE_GHOST_FLAG_BUILT 8           /* the ghost has been built */
 
     struct Actor *carried;  /* 0x1C: the player it has taken hold of, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */

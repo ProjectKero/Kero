@@ -14,7 +14,7 @@ struct Actor;
 typedef struct LilyPadExtraData {
     AnimBlendState anim;
 /* LilyPadExtraData.flags */
-#define LILY_PAD_FLAG_RIDER_ATTACHED 1  /* the rider is still attached */
+#define LILY_PAD_FLAG_RIDER_ATTACHED 1 /* the rider is still attached */
 
     struct Actor *rider;   /* 0x1C: the mover it swings */
     f32 timer;             /* 0x20 */

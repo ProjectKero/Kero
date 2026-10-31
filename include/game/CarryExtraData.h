@@ -16,7 +16,7 @@ typedef struct CarrierExtraData {
 } CarrierExtraData;
 
 /* CarryExtraData.flags */
-#define CARRIED_FLAG_NO_PICKUP 0x80  /* the player cannot be picked up (the rewound-player bit) */
+#define CARRIED_FLAG_NO_PICKUP 0x80 /* the player cannot be picked up (the rewound-player bit) */
 
 /* Actor.extraData of an actor that can be picked up. */
 typedef struct CarriedExtraData {

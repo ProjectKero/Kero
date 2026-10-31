@@ -8,10 +8,10 @@
 #include "game/AnimBlendState.h"
 
 /* LaunchPadExtraData.flags */
-#define LAUNCH_PAD_FLAG_EVENT_1_RAN 1  /* the first state 2 event has run */
-#define LAUNCH_PAD_FLAG_EVENT_2_RAN 2  /* the second has run */
-#define LAUNCH_PAD_FLAG_EVENT_3_RAN 4  /* the third has run */
-#define LAUNCH_PAD_FLAG_AIM_DONE 8  /* the aim is done */
+#define LAUNCH_PAD_FLAG_EVENT_1_RAN 1 /* the first state 2 event has run */
+#define LAUNCH_PAD_FLAG_EVENT_2_RAN 2 /* the second has run */
+#define LAUNCH_PAD_FLAG_EVENT_3_RAN 4 /* the third has run */
+#define LAUNCH_PAD_FLAG_AIM_DONE 8    /* the aim is done */
 
 /* The extra data of a Launch Pad (code 0x3B): it takes hold of the frog,
  * aims it and fires it. Only the fields TickLaunchPad and its helpers

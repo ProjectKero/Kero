@@ -77,8 +77,8 @@ typedef struct {
 } LevelTransitionPlayerRecord; /* 0x24 bytes */
 
 /* LevelTransitionParams.flags */
-#define LEVEL_TRANSITION_FLAG_NO_WIND 1  /* toggled by the planet select's up and down; the level's wind is zero */
-#define LEVEL_TRANSITION_FLAG_OPPONENT_SET 4  /* OpSetLevelTransitionOpponent chose player 1's id */
+#define LEVEL_TRANSITION_FLAG_NO_WIND 1      /* toggled by the planet select's up and down; the level's wind is zero */
+#define LEVEL_TRANSITION_FLAG_OPPONENT_SET 4 /* OpSetLevelTransitionOpponent chose player 1's id */
 
 /**
  * Shared level-transition parameter/results block (0xAC bytes, defined in

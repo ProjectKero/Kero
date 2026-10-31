@@ -16,8 +16,8 @@ typedef struct CarrierSpline {
 } CarrierSpline;            /* size 0xC0 */
 
 /* DinoBirdExtraData.flags */
-#define DINO_BIRD_FLAG_LIFTED 2  /* the lift animation has passed its marker */
-#define DINO_BIRD_FLAG_RIDE_STARTED 4  /* the ride has been set up */
+#define DINO_BIRD_FLAG_LIFTED 2       /* the lift animation has passed its marker */
+#define DINO_BIRD_FLAG_RIDE_STARTED 4 /* the ride has been set up */
 
 /* The state block of a gadget that carries an actor along a looping spline
  * (UpdateDinoBirdState and its siblings). Only the fields those handlers touch

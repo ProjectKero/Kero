@@ -7,8 +7,8 @@
 #include "game/AnimBlendState.h"
 
 /* BlackHoleExtraData.flags */
-#define BLACK_HOLE_FLAG_PARTNER_STARTED 1  /* set by the linked hole when it starts this one */
-#define BLACK_HOLE_FLAG_ARRIVAL_RAN 2  /* the arrival event has run */
+#define BLACK_HOLE_FLAG_PARTNER_STARTED 1 /* set by the linked hole when it starts this one */
+#define BLACK_HOLE_FLAG_ARRIVAL_RAN 2     /* the arrival event has run */
 
 /* The state block of a gadget that hands an actor on to the next gadget
  * (TickBlackHole and the handoff states). Only the fields that handler touches are named. */
