@@ -426,7 +426,7 @@ s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * Links `mover` into the linked node's own extraData (+0x1c) and
  * caches `mover`'s position into +0x34/+0x38/+0x3c, then calls
- * SetMovementPose(mover, 8) and SwitchAnimChannel(mover, 0x10).
+ * SetMovementPose(mover, MOVEMENT_POSE_CARRIED) and SwitchAnimChannel(mover, 0x10).
  *
  * Computes 2 normalized direction vectors from the cached mover
  * position: one to the linked node's own +0x44 "other" actor's
@@ -462,7 +462,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
             linkedExtra->object = mover;
             linkedExtra->from = ((Actor *) mover)->pos;
 
-            SetMovementPose((Actor *) mover, 8);
+            SetMovementPose((Actor *) mover, MOVEMENT_POSE_CARRIED);
             SwitchAnimChannel(linkedExtra->object, 0x10);
 
             other = linkedExtra->dest;

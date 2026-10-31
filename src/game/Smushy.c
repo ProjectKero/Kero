@@ -181,11 +181,11 @@ static inline void GrabNearbyPlayer(SmushyState *sub, Actor *actor) {
     Actor *player = g_levelData->player;
 
     if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-        if (((RenderSlotExtraData *) player->extraData)->pose == 6) {
+        if (((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING) {
             if (IsPlayerFlatNear(player, actor, 3.0f)) {
                 RenderSlotExtraData *playerExtra = player->extraData;
 
-                playerExtra->pose = 8;
+                playerExtra->pose = MOVEMENT_POSE_CARRIED;
                 sub->phase = 1;
                 sub->grabbed = 1;
                 StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 1);
@@ -307,7 +307,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
         }
     }
     if (sub->grabbed != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
+        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
     }
     return 0;
 }

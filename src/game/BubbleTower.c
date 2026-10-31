@@ -51,7 +51,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
         RenderSlotExtraData *extra = actor->extraData;
 
         result = 0;
-        if ((s32) extra->pose >= 9 && (s32) extra->pose <= 0x15) {
+        if ((s32) extra->pose >= MOVEMENT_POSE_LAUNCH_LOCKED && (s32) extra->pose <= MOVEMENT_POSE_SWING_HOP_RISE) {
             result = 1;
         }
     } else {
@@ -703,7 +703,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
         u8 pose = moverExtra->pose;
 
         closeToRing = 0;
-        if (pose == 0xE || pose == 6 || IsInAirbornePose(mover)) {
+        if (pose == MOVEMENT_POSE_LAND_PROBED || pose == MOVEMENT_POSE_RESTING || IsInAirbornePose(mover)) {
             center = ring->center;
             point[0] = center->pos.x;
             point[1] = 3.8f + center->pos.y;

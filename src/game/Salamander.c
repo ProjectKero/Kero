@@ -142,7 +142,7 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
         ownerExtra->pendingAnim = 2;
         state->flags |= SALAMANDER_FLAG_CARRYING;
         SwitchAnimChannel(rider, 0);
-        SetMovementPose(rider, 8);
+        SetMovementPose(rider, MOVEMENT_POSE_CARRIED);
         level = g_levelData;
         player = level->player;
         partner = level->itemIcon;
@@ -290,7 +290,7 @@ static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
     u8 pose;
 
     ScaleAddVec(&ahead, &GetSalamanderBody(state)->rot[2], 1.2f, &GetSalamanderBody(state)->pos);
-    if (DistSqXZ(&player->pos, &ahead) < 1.44f && ((pose = ((RenderSlotExtraData *) player->extraData)->pose) == 0x13 || pose == 0x11)) {
+    if (DistSqXZ(&player->pos, &ahead) < 1.44f && ((pose = ((RenderSlotExtraData *) player->extraData)->pose) == MOVEMENT_POSE_SWING_ROTATE || pose == MOVEMENT_POSE_DESCEND_BLEND)) {
         return TRUE;
     }
     return FALSE;

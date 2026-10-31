@@ -191,7 +191,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     s32 i;
 
                     extra->carried = player;
-                    SetMovementPose(player, 8);
+                    SetMovementPose(player, MOVEMENT_POSE_CARRIED);
                     extra->playerY = player->pos.y;
                     player->pos = extra->owner->pos;
                     extra->flags |= GRABBER_FLAG_HOLDING;

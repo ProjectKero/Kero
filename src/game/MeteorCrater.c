@@ -147,7 +147,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
             RenderSlotExtraData *playerExtra = player->extraData;
 
-            if (playerExtra->pose == 6 && !(playerExtra->flags & RENDER_SLOT_REWOUND)) {
+            if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & RENDER_SLOT_REWOUND)) {
                 Actor *center = extra->meteor;
                 f32 radius = extra->radius;
                 if (DistSqXZ(&player->pos, &center->pos) < radius * radius) {

@@ -251,7 +251,7 @@ void TickUfo(Scene *scene, Actor *actor) {
             if (player != NULL) {
                 RenderSlotExtraData *playerExtra = player->extraData;
 
-                if (playerExtra->pose == 6 && !(playerExtra->flags & RENDER_SLOT_REWOUND)) {
+                if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & RENDER_SLOT_REWOUND)) {
                     f32 dz;
                     f32 dx;
 
@@ -493,7 +493,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
         extra->saucer->flags &= ~ACTOR_FLAG_SOLID;
         extra->dome->flags |= ACTOR_FLAG_HIDDEN;
         extra->saucer->flags |= ACTOR_FLAG_HIDDEN;
-        SetMovementPose(mover, 8);
+        SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
         extra->held = mover;
         part = extra->dome;
         StartActorEvent(part, 6);

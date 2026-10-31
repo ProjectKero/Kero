@@ -185,14 +185,14 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
                 break;
             }
-            if (((RenderSlotExtraData *) target->extraData)->pose != 6) {
+            if (((RenderSlotExtraData *) target->extraData)->pose != MOVEMENT_POSE_RESTING) {
                 break;
             }
             if (IsNearCompareActor(sub, target)) {
                 Actor *owner = sub->source;
 
                 ((RenderSlotExtraData *) owner->extraData)->flags |= RENDER_SLOT_ANIM_HOLD;
-                ((RenderSlotExtraData *) target->extraData)->pose = 8;
+                ((RenderSlotExtraData *) target->extraData)->pose = MOVEMENT_POSE_CARRIED;
                 sub->state = 2;
                 sub->holdPlayer = 1;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 1);
@@ -209,14 +209,14 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
                 sub->state = 0;
                 break;
             }
-            if (((RenderSlotExtraData *) target->extraData)->pose != 6) {
+            if (((RenderSlotExtraData *) target->extraData)->pose != MOVEMENT_POSE_RESTING) {
                 break;
             }
             if (IsNearCompareActor(sub, target)) {
                 Actor *owner = sub->source;
 
                 ((RenderSlotExtraData *) owner->extraData)->flags |= RENDER_SLOT_ANIM_HOLD;
-                ((RenderSlotExtraData *) target->extraData)->pose = 8;
+                ((RenderSlotExtraData *) target->extraData)->pose = MOVEMENT_POSE_CARRIED;
                 sub->state = 2;
                 sub->holdPlayer = 1;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 1);
@@ -321,7 +321,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
     AdvanceAnimTimerAndEvaluate(sub->source, scene->frameDt);
     sub->touched = 0;
     if (sub->holdPlayer != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
+        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
     }
     return 0;
 }

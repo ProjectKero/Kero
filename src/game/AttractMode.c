@@ -1121,7 +1121,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             TintSlotMarker(g_actorTable[6], level->roundsSinceFinish);
 
             SetCharacterReaction(rec, 0);
-            SetMovementPose(anim, 0);
+            SetMovementPose(anim, MOVEMENT_POSE_IDLE);
             lv->flags &= ~(LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING);
             view = ActivateSceneView(scene, 0);
             view->status = 1;
@@ -1517,7 +1517,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             PlayUISound(SFX_FROG_LANDED);
             StartCourseEvent(9, 0);
         }
-        if (((RenderSlotExtraData *) anim->extraData)->pose != 6) {
+        if (((RenderSlotExtraData *) anim->extraData)->pose != MOVEMENT_POSE_RESTING) {
             level->bannerHoldTime += dt;
             if (level->bannerHoldTime > 3.0f || IsTextBannerFinished(level->banner) != 0) {
                 StopSmokePuffs();
@@ -1526,14 +1526,14 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (lv->flags & LEVEL_FLAG_FLIGHT_HUD) {
+    if (lv->flags & LEVEL_FLAG_REST_HUD) {
         switch (((RenderSlotExtraData *) anim->extraData)->pose) {
-        case 4:
-        case 6:
+        case MOVEMENT_POSE_RESTED:
+        case MOVEMENT_POSE_RESTING:
             break;
-        case 5:
+        case MOVEMENT_POSE_PATH_REPLAY:
         default:
-            lv->flags &= ~LEVEL_FLAG_FLIGHT_HUD;
+            lv->flags &= ~LEVEL_FLAG_REST_HUD;
             break;
         }
     }
@@ -1543,7 +1543,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (!(lv->flags & LEVEL_FLAG_SCRIPT_CAMERA)) {
-        if ((lv->flags & LEVEL_FLAG_CAMERA_DISTANCE_SAVED) && ((RenderSlotExtraData *) anim->extraData)->pose != 0x1E) {
+        if ((lv->flags & LEVEL_FLAG_CAMERA_DISTANCE_SAVED) && ((RenderSlotExtraData *) anim->extraData)->pose != MOVEMENT_POSE_TUBE) {
             f32 diff = level->savedGoalDistance - actor->goalDistance;
 
             if (fabsf(diff) > 0.05f) {
@@ -1554,7 +1554,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         switch (((RenderSlotExtraData *) anim->extraData)->pose) {
-        case 1:
+        case MOVEMENT_POSE_CATAPULT_READY:
             if (IsModelAnimPastMarker(child1) == 1) {
                 level->snapshots = Z_Malloc(0x1000);
                 level->snapshotCount = 0;
@@ -1562,13 +1562,13 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 level->player = anim;
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & LEVEL_FLAG_WHIFF) {
-                    SetMovementPose(anim, 3);
+                    SetMovementPose(anim, MOVEMENT_POSE_CATAPULT_WHIFF);
                     PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
                 } else {
-                    SetMovementPose(anim, 2);
+                    SetMovementPose(anim, MOVEMENT_POSE_CATAPULT_STRIKE);
                     PlaySfxAtPositionB(g_frogKindSfxIds[((RenderSlotExtraData *) anim->extraData)->modelKind], &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         if (lv->flags & LEVEL_FLAG_WEAK_LAUNCH) {
@@ -1584,7 +1584,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
             break;
 
-        case 6:
+        case MOVEMENT_POSE_RESTING:
             if (actor->status != 1) {
                 StartSceneViewFollow(actor, anim, 1);
             } else if (lv->flags & LEVEL_FLAG_SHOT_LOST) {
@@ -1594,8 +1594,8 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     PlayUISound(SFX_FROG_LANDED);
                 }
             } else {
-                if (!(lv->flags & LEVEL_FLAG_FLIGHT_HUD)) {
-                    lv->flags |= LEVEL_FLAG_FLIGHT_HUD;
+                if (!(lv->flags & LEVEL_FLAG_REST_HUD)) {
+                    lv->flags |= LEVEL_FLAG_REST_HUD;
                     level->overlaySlide = 0.0f;
                 } else if (level->overlaySlide < 1.0f) {
                     level->overlaySlide = 2.0f * dt + level->overlaySlide;
@@ -1631,25 +1631,25 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
             break;
 
-        case 19:
-        case 24:
+        case MOVEMENT_POSE_SWING_ROTATE:
+        case MOVEMENT_POSE_CONVEYOR:
             if (actor->status != 0x11) {
                 StartSceneViewCloseOrbit(actor, anim);
             }
             break;
 
-        case 8:
-        case 10:
-        case 20:
-        case 21:
-        case 25:
+        case MOVEMENT_POSE_CARRIED:
+        case MOVEMENT_POSE_LAUNCH:
+        case MOVEMENT_POSE_SWING_HOP:
+        case MOVEMENT_POSE_SWING_HOP_RISE:
+        case MOVEMENT_POSE_SKID:
             if (!(lv->flags & LEVEL_FLAG_FOLLOW_CAMERA)) {
                 lv->flags |= LEVEL_FLAG_FOLLOW_CAMERA;
                 StartSceneViewFollow(actor, anim, 1);
             }
             break;
 
-        case 13:
+        case MOVEMENT_POSE_FLY_FALLING:
             if (!(lv->flags & LEVEL_FLAG_REWOUND)) {
                 s32 rank;
 
@@ -1663,17 +1663,17 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
             break;
 
-        case 14:
-        case 15:
-        case 16:
-        case 17:
+        case MOVEMENT_POSE_LAND_PROBED:
+        case MOVEMENT_POSE_LAND_PATH_END:
+        case MOVEMENT_POSE_DESCEND_PROBING:
+        case MOVEMENT_POSE_DESCEND_BLEND:
             if (!(lv->flags & LEVEL_FLAG_REBOUND_CAMERA)) {
                 lv->flags = (lv->flags & ~LEVEL_FLAG_FOLLOW_CAMERA) | LEVEL_FLAG_REBOUND_CAMERA;
                 StartSceneViewRebound(actor, anim);
             }
             break;
 
-        case 30:
+        case MOVEMENT_POSE_TUBE:
             if (actor->status != 1) {
                 StartSceneViewFollow(actor, anim, 1);
             }
@@ -1686,8 +1686,8 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
             break;
 
-        case 0:
-        case 4:
+        case MOVEMENT_POSE_IDLE:
+        case MOVEMENT_POSE_RESTED:
             return 4;
         }
     }
@@ -2181,7 +2181,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     case 1: {
         Actor *frog = lv->playerStates[lv->activePlayer].frog;
 
-        if (((RenderSlotExtraData *) frog->extraData)->pose == 8) {
+        if (((RenderSlotExtraData *) frog->extraData)->pose == MOVEMENT_POSE_CARRIED) {
             lv->phaseStep = state + 1;
             level->overlayMode = 1;
             level->overlayTime = 0.0f;

@@ -87,7 +87,7 @@ static inline s32 FrogInFlyReach(Actor *actor, Actor *frog) {
     {
         RenderSlotExtraData *frogExtra = frog->extraData;
 
-        if (frogExtra->pose == 6) {
+        if (frogExtra->pose == MOVEMENT_POSE_RESTING) {
             FlyExtraData *self;
             f32 top;
 
@@ -104,7 +104,7 @@ static inline s32 FrogInFlyReach(Actor *actor, Actor *frog) {
                 } else {
                     pending = g_levelData->activeItem;
                 }
-                if (pending != 0xB && frogExtra->pose == 6) {
+                if (pending != 0xB && frogExtra->pose == MOVEMENT_POSE_RESTING) {
                     f32 radiusSq = 9.0f;
 
                     if (pending == 6) {

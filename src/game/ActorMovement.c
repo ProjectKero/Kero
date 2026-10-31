@@ -260,7 +260,7 @@ static inline BOOL IsStoppedPose(RenderSlotExtraData *obj) {
     u8 pose = obj->pose;
     BOOL stopped = FALSE;
 
-    if (pose == 8 || pose == 7) {
+    if (pose == MOVEMENT_POSE_CARRIED || pose == MOVEMENT_POSE_GRABBED) {
         stopped = TRUE;
     }
     return stopped;
@@ -279,7 +279,7 @@ static inline void StopAgainstWall(Actor *actor, RenderSlotExtraData *obj, Actor
     if (PushSweepEndOutOfNode(wall, actor, &start, &end, obj->modelScale) != 0) {
         SubVec(&actor->pos, &end, &obj->probeOffset);
     }
-    SetMovementPose(actor, 0x17);
+    SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
 }
 
 /* The shared end of the trajectory movement states: sweeps the probe box to
@@ -300,7 +300,7 @@ static inline void ProbeForWall(Actor *actor, RenderSlotExtraData *obj) {
         if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->modelScale) != 0) {
             SubVec(&actor->pos, &end, &obj->probeOffset);
         }
-        SetMovementPose(actor, 0x17);
+        SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
     }
 }
 
@@ -463,28 +463,28 @@ void SetMovementPose(Actor *actor, s32 pose) {
     flags |= 0x10000000;
 
     switch (pose) {
-    case 6:
-    case 0x20:
+    case MOVEMENT_POSE_RESTING:
+    case MOVEMENT_POSE_LAVA_SINK:
         sub->poseParam = 0.0f;
         /* fallthrough */
-    case 0:
-    case 4:
-    case 0x18:
-    case 0x1F:
+    case MOVEMENT_POSE_IDLE:
+    case MOVEMENT_POSE_RESTED:
+    case MOVEMENT_POSE_CONVEYOR:
+    case MOVEMENT_POSE_JUMP_TO_FLY:
         newPhase = 0;
         break;
-    case 9:
+    case MOVEMENT_POSE_LAUNCH_LOCKED:
         PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
         newPhase = 4;
         flags |= 0x40000004;
         break;
-    case 0xC:
+    case MOVEMENT_POSE_FLY_RISING:
         flags |= 4;
         break;
-    case 0xD:
+    case MOVEMENT_POSE_FLY_FALLING:
         flags |= 1;
         break;
-    case 8:
+    case MOVEMENT_POSE_CARRIED:
     case 0x1E: {
         Actor *node = sub->supportNode;
         if (node != NULL && node->type == ACTOR_TYPE_ANIM_BLEND &&
@@ -493,76 +493,76 @@ void SetMovementPose(Actor *actor, s32 pose) {
         }
         break;
     }
-    case 0xF:
+    case MOVEMENT_POSE_LAND_PATH_END:
         SeekAnimChannel(actor, 4, 0x443);
         flags |= 0x40000002;
         break;
-    case 0xE:
+    case MOVEMENT_POSE_LAND_PROBED:
         SeekAnimChannel(actor, 4, 0x400);
         flags |= 0x40000002;
         break;
-    case 0xB:
+    case MOVEMENT_POSE_BOUNCE:
         flags |= 4;
         if (sub->animIndex != 0x14) {
             newPhase = 0x14;
         }
         break;
-    case 0xA:
+    case MOVEMENT_POSE_LAUNCH:
         SeekAnimChannel(actor, 4, 0x50C);
         flags |= 0x40000004;
         PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
         break;
-    case 0x19:
+    case MOVEMENT_POSE_SKID:
         sub->stateTime = 0.0f;
         /* fallthrough */
-    case 0x1A:
-    case 0x1B:
-    case 0x1C:
-    case 0x1D:
+    case MOVEMENT_POSE_SLIDE_GROUND_300:
+    case MOVEMENT_POSE_SLIDE_SLOPE:
+    case MOVEMENT_POSE_SLIDE_GROUND_400:
+    case MOVEMENT_POSE_SLIDE_GROUND_700:
         newPhase = 0xC;
         break;
-    case 0x10:
+    case MOVEMENT_POSE_DESCEND_PROBING:
         flags |= 0x40000001;
         break;
-    case 0x11:
+    case MOVEMENT_POSE_DESCEND_BLEND:
         flags |= 0x40000000;
         newPhase = 0xD;
         sub->stateTime = 0.0f;
         break;
-    case 0x12:
+    case MOVEMENT_POSE_DESCEND_WINDOW:
         flags |= 1;
         break;
-    case 0x13:
+    case MOVEMENT_POSE_SWING_ROTATE:
         flags |= 0x40000000;
         newPhase = 0xE;
         break;
-    case 0x14:
+    case MOVEMENT_POSE_SWING_HOP:
         newPhase = 0xF;
         flags |= 0x40000004;
         break;
-    case 0x15:
+    case MOVEMENT_POSE_SWING_HOP_RISE:
         flags |= 0x40000004;
         SeekAnimChannel(actor, 0xF, 0x1F4);
         break;
-    case 0x16:
+    case MOVEMENT_POSE_LANDING_SEARCH:
         flags |= 0x40000000;
         break;
-    case 0x17:
+    case MOVEMENT_POSE_WALL_FALL:
         flags |= 0x40000000;
         newPhase = 9;
         break;
-    case 3:
+    case MOVEMENT_POSE_CATAPULT_WHIFF:
         flags |= 0x4000;
         newPhase = 6;
         break;
-    case 2:
+    case MOVEMENT_POSE_CATAPULT_STRIKE:
         flags |= 0x4000;
         /* fallthrough */
-    case 1:
+    case MOVEMENT_POSE_CATAPULT_READY:
         flags |= 0x40000000;
         newPhase = 3;
         break;
-    case 0x21:
+    case MOVEMENT_POSE_ACTION_ANIM:
         flags |= 0x40000000;
         newPhase = 0x18;
         break;
@@ -595,7 +595,7 @@ void GrabFrog(Actor *actor, s32 animChannel, s32 loop) {
     RenderSlotExtraData *obj = actor->extraData;
     u32 flags;
 
-    obj->pose = 7;
+    obj->pose = MOVEMENT_POSE_GRABBED;
     obj->animSpeed = 1.0f;
 
     flags = obj->flags & 0x9FFFDDD8;
@@ -823,7 +823,7 @@ void StartJumpToFly(Actor *actor, Actor *target) {
     extra->crouchDuration = 0.7f;
     extra->bounceCount = 0;
     extra->bounceLimit = 0;
-    SetMovementPose(actor, 0x1F);
+    SetMovementPose(actor, MOVEMENT_POSE_JUMP_TO_FLY);
 }
 /**
  * @note Address: 0x80021A18
@@ -851,7 +851,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
         CollectSweepHits(sweep);
         sweep->pathCursor = 0;
-        SetMovementPose(actor, 13);
+        SetMovementPose(actor, MOVEMENT_POSE_FLY_FALLING);
         return 1;
     }
     return 0;
@@ -1062,7 +1062,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
         }
 
         if (extra->animTime >= 0x14DU) {
-            SetMovementPose(actor, 0xC);
+            SetMovementPose(actor, MOVEMENT_POSE_FLY_RISING);
         }
 
         {
@@ -1072,7 +1072,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
             if (result == 5) {
                 extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
-                SetMovementPose(actor, 0x17);
+                SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
             } else if (result >= 0) {
                 actor->pos.y = height + extra->rootPos.z;
             }
@@ -1114,7 +1114,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
  * cross-product/rotation step is unknown.
  *
  * Once `obj->animTime >= 0x50c` (the track-following branch) it also calls
- * `SetMovementPose(self, 0xc)` past 0x580, then always
+ * `SetMovementPose(self, MOVEMENT_POSE_FLY_RISING)` past 0x580, then always
  * `FindGroundHeightWithOctree`: 5 copies `g_groundHitPlane->normal` into
  * `obj->wallNormal`, clears `obj->supportNode` and switches to pose 0x17; >= 0 sets
  * `actor->pos.y = localVec[0] + obj->rootPos.z`. Only below 0x50c does it blend
@@ -1146,14 +1146,14 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
             s32 result;
 
             if (obj->animTime >= 0x580U) {
-                SetMovementPose(actor, 0xc);
+                SetMovementPose(actor, MOVEMENT_POSE_FLY_RISING);
             }
             result = FindGroundHeightWithOctree(actor, obj, &height, NULL);
 
             if (result == 5) {
                 obj->wallNormal = g_groundHitPlane->normal;
                 obj->supportNode = 0;
-                SetMovementPose(actor, 0x17);
+                SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
             } else if (result >= 0) {
                 actor->pos.y = height + obj->rootPos.z;
             }
@@ -1281,7 +1281,7 @@ steered:
                 AimLobMarker(marker, angle, obj, actor);
 
                 if (TryCollectMotionSweep(marker)) {
-                    SetMovementPose(actor, 0xB);
+                    SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
                     StartCourseEvent(8, 0);
                     {
                         int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
@@ -1336,7 +1336,7 @@ void UpdateWhiffTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra
         }
 
         if (extra->animTime >= 0xE9U) {
-            SetMovementPose(actor, 0xC);
+            SetMovementPose(actor, MOVEMENT_POSE_FLY_RISING);
         }
 
         {
@@ -1346,7 +1346,7 @@ void UpdateWhiffTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra
             if (result == 5) {
                 extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
-                SetMovementPose(actor, 0x17);
+                SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
             } else if (result >= 0) {
                 actor->pos.y = height + extra->rootPos.z;
             }
@@ -1392,7 +1392,7 @@ static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Act
 
     if (probeResult != 0) {
         StandUpright(actor);
-        SetMovementPose(actor, 0xE);
+        SetMovementPose(actor, MOVEMENT_POSE_LAND_PROBED);
     }
 }
 
@@ -1487,10 +1487,10 @@ finish_hit_reaction:
                     obj->supportNode = NULL;
                     if (actor->pos.y > obj->prevPos.y) {
                         obj->flags |= RENDER_SLOT_RISING;
-                        obj->pose = 0xC;
+                        obj->pose = MOVEMENT_POSE_FLY_RISING;
                     } else {
                         obj->flags |= RENDER_SLOT_FALLING;
-                        obj->pose = 0xD;
+                        obj->pose = MOVEMENT_POSE_FLY_FALLING;
                     }
                     obj->flags |= RENDER_SLOT_GROUND_TOUCHED;
                     obj->animIndex = 5;
@@ -1535,7 +1535,7 @@ finish_hit_reaction:
         break;
     }
 
-    if (obj->pose != 0x1F && !(obj->flags & RENDER_SLOT_GROUND_TOUCHED)
+    if (obj->pose != MOVEMENT_POSE_JUMP_TO_FLY && !(obj->flags & RENDER_SLOT_GROUND_TOUCHED)
         && cachedHit != NULL
         && (s32) cachedHit->type == ACTOR_TYPE_ANIM_BLEND
         && cachedHit->subtype == ACTOR_CODE_FLY) {
@@ -1589,7 +1589,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
 
     if (atEnd) {
         SnapActorToTrajectory(actor, &trajectoryPos);
-        SetMovementPose(actor, 0xF);
+        SetMovementPose(actor, MOVEMENT_POSE_LAND_PATH_END);
         return;
     }
 
@@ -1599,7 +1599,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             MotionSweep *track = obj->sweep;
             if (track->pathCursor >= track->apexStep) {
                 obj->flags = (flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
-                obj->pose = 0xD;
+                obj->pose = MOVEMENT_POSE_FLY_FALLING;
             }
         }
     }
@@ -1614,15 +1614,15 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
         case 0:
         case 1:
         case 3:
-            SetMovementPose(actor, 0xF); return;
+            SetMovementPose(actor, MOVEMENT_POSE_LAND_PATH_END); return;
         case 4:
             if (obj->animIndex == 0x14) {
-                SetMovementPose(actor, 0x12);
+                SetMovementPose(actor, MOVEMENT_POSE_DESCEND_WINDOW);
                 return;
             }
             /* fallthrough */
         case 2:
-            SetMovementPose(actor, 0x11); return;
+            SetMovementPose(actor, MOVEMENT_POSE_DESCEND_BLEND); return;
         default:
         case -1: {
             Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
@@ -1640,7 +1640,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     if (PushSweepEndOutOfNode(hitNode, actor, &start, &trajectoryPos, obj->modelScale) != 0) {
                         SubVec(&actor->pos, &trajectoryPos, &obj->probeOffset);
                     }
-                    SetMovementPose(actor, 0x17);
+                    SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
                     return;
                 }
             } else {
@@ -1665,13 +1665,13 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                         probeResult = ProbeDownOnto(hitNode, actor, obj, candidate);
 
                         if (probeResult != 0) {
-                            StandUprightInPose(actor, 0xE);
+                            StandUprightInPose(actor, MOVEMENT_POSE_LAND_PROBED);
                             return;
                         }
 
                         switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
                         case 2:
-                            SetMovementPose(actor, 0x10);
+                            SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                             break;
                         }
                         return;
@@ -1680,10 +1680,10 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     if (ACTOR_IS_PROBED_SOLID(((Actor *) hitNode)->flags)) {
                         switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
                         case 1:
-                            SetMovementPose(actor, 0xE);
+                            SetMovementPose(actor, MOVEMENT_POSE_LAND_PROBED);
                             break;
                         case 2:
-                            SetMovementPose(actor, 0x10);
+                            SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                             break;
                         }
                     }
@@ -1694,7 +1694,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
             switch (ProbePathGroundAhead(actor, obj, 0x18, &trajectoryPos, 0)) {
             case 2:
             event_10:
-                SetMovementPose(actor, 0x10);
+                SetMovementPose(actor, MOVEMENT_POSE_DESCEND_PROBING);
                 return;
             case 3: {
                 OctreeNode *list;
@@ -1722,14 +1722,14 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                     if (found->normal.y < 0.25881904f) {
                         obj->wallNormal = found->normal;
                         obj->supportNode = NULL;
-                        SetMovementPose(actor, 0x17);
+                        SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
                         return;
                     }
                 }
             }
             /* fallthrough */
             case 1: {
-                StandUprightInPose(actor, 0xE);
+                StandUprightInPose(actor, MOVEMENT_POSE_LAND_PROBED);
                 break;
             }
             case 0:
@@ -1892,7 +1892,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                         }
                     } else if (ACTOR_IS_WALL(hitNode->flags)) {
                         extra->supportNode = hitNode;
-                        SetMovementPose(actor, 0x17);
+                        SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
                         return;
                     }
                 }
@@ -1918,9 +1918,9 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             extra->markerSfx = g_scene->octree->cachedKind;
             sel = extra->markerSfx & 0xFF00;
             if (sel == 0x300 || sel == 0x700 || sel == 0x400) {
-                /* keep half the stored velocity's component along the facing */
+                /* keep half the stored velocity's component along the facing (the s32 casts keep the ?: an int: enum operands compile differently) */
                 MoveAlongFacingInPose(actor, extra, DotVec(&actor->rot[2], &extra->velocity) / 2.0f,
-                                      (sel == 0x300) ? 0x1A : ((sel == 0x700) ? 0x1D : 0x1C));
+                                      (sel == 0x300) ? (s32) MOVEMENT_POSE_SLIDE_GROUND_300 : ((sel == 0x700) ? (s32) MOVEMENT_POSE_SLIDE_GROUND_700 : (s32) MOVEMENT_POSE_SLIDE_GROUND_400));
             }
 
             {
@@ -1935,7 +1935,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
         AlignActorToGroundNormal(extra, actor, &normal);
 
         if (extra->lavaBounces > 4U) {
-            SetMovementPose(actor, 0x20);
+            SetMovementPose(actor, MOVEMENT_POSE_LAVA_SINK);
             g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
             StopSmokePuffs();
             return;
@@ -1984,7 +1984,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             }
 
             if (hitEvent != 0) {
-                SetMovementPose(actor, 0xA);
+                SetMovementPose(actor, MOVEMENT_POSE_LAUNCH);
                 if (extra->bounceCount == 1) {
                     StartDustCloud(actor, 0.2f);
                 }
@@ -1995,16 +1995,16 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                 if (surface == 0x500) {
                     ProjectToPlaneVec(&extra->moveVelocity, &extra->velocity, &g_scene->octree->cachedPlane.normal);
                     ClearMoveInput(extra);
-                    SetMovementPose(actor, 0x1B);
+                    SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
                 } else if (surface == 0x300 || surface == 0x700 || surface == 0x400 || (s8) (u8) markerSfx < 0) {
 
-                    MoveAlongHalfFacingVelocity(actor, extra, surface == 0x300 ? 0x1A : surface == 0x700 ? 0x1D : surface == 0x400 ? 0x1C : 0x19);
+                    MoveAlongHalfFacingVelocity(actor, extra, surface == 0x300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : surface == 0x700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : surface == 0x400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
                 } else {
                     AbandonGroundMovement(actor, extra);
                 }
 
                 if (surface == 0x200 || surface == 0x800) {
-                    if (extra->pose == 0x19) {
+                    if (extra->pose == MOVEMENT_POSE_SKID) {
                         StartDustCloudAt(&actor->pos, actor, 9999.9f);
                     } else {
                         StartDustCloudAt(&actor->pos, actor, 0.5f);
@@ -2042,7 +2042,7 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, RenderSlotExtraData *obj, v
             marker->origin = actor->pos;
             marker->sideAccel = 0.0f;
             if (TryCollectMotionSweep(marker)) {
-                SetMovementPose(actor, 0xA);
+                SetMovementPose(actor, MOVEMENT_POSE_LAUNCH);
                 return 1;
             }
         }
@@ -2238,13 +2238,13 @@ ledge_search:
         s32 sel = extra->markerSfx & 0xFF00;
         switch (sel) {
         case 0x400:
-            SetMovementPose(actor, 0x1C);
+            SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_400);
             break;
         case 0x300:
-            SetMovementPose(actor, 0x1A);
+            SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_300);
             break;
         case 0x700:
-            SetMovementPose(actor, 0x1D);
+            SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_700);
             break;
         default: {
             f32 dirSq = DotVec(&extra->moveVelocity, &extra->moveVelocity);
@@ -2287,7 +2287,7 @@ collision_tail:
             if (hitNode != NULL) {
                 if (!IsStoppedPose(extra) && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
                     RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
-                    SetMovementPose(actor, 6);
+                    SetMovementPose(actor, MOVEMENT_POSE_RESTING);
                 }
             }
         }
@@ -2454,11 +2454,11 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
         g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
         StopSmokePuffs();
         if (extra->flags & RENDER_SLOT_GROUND_AHEAD) {
-            SetMovementPose(actor, 0x14);
+            SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
             UpdateSwingTrajectoryMovementState(actor, extra, dt);
             return;
         }
-        SetMovementPose(actor, 0x13);
+        SetMovementPose(actor, MOVEMENT_POSE_SWING_ROTATE);
         UpdateSwingRotationMovementState(actor, extra, dt);
         return;
     }
@@ -2560,7 +2560,7 @@ steered:
 
                             {
                                 if (TryCollectMotionSweep(marker)) {
-                                    SetMovementPose(actor, 0xB);
+                                    SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
                                     StartCourseEvent(8, 0);
                                     {
                                         int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
@@ -2641,7 +2641,7 @@ steered:
 
             if (extra->animTime >= 0x3E7U) {
                 if (extra->flags & RENDER_SLOT_GROUND_AHEAD) {
-                    SetMovementPose(actor, 0x15);
+                    SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP_RISE);
                 } else {
                     extra->animSpeed = 1.5f;
                 }
@@ -2741,7 +2741,7 @@ steered:
 
             {
                 if (TryCollectMotionSweep(marker)) {
-                    SetMovementPose(actor, 0xB);
+                    SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
                     StartCourseEvent(8, 0);
                     {
                         int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
@@ -2798,11 +2798,11 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 
     if (obj->flags & RENDER_SLOT_ANIM_DONE) {
         if (obj->flags & RENDER_SLOT_GROUND_AHEAD) {
-            SetMovementPose(actor, 0x14);
+            SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
             UpdateSwingTrajectoryMovementState(actor, obj, dt);
             return;
         }
-        SetMovementPose(actor, 0x13);
+        SetMovementPose(actor, MOVEMENT_POSE_SWING_ROTATE);
         PlaySfxAtPositionB((obj->modelKind == 4) + SFX_WAYPOINT_EVENT, &actor->pos, 100.0f);
     }
 
@@ -2812,13 +2812,13 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         if (FindGroundReachFraction(actor, obj, &obj->poseParam, g_frogKindMovementParams[obj->modelKind].pose19Reach) != 0) {
             obj->flags |= RENDER_SLOT_GROUND_AHEAD;
             if (obj->poseParam < 0.5f) {
-                SetMovementPose(actor, 0x14);
+                SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
                 UpdateSwingTrajectoryMovementState(actor, obj, dt);
                 return;
             }
         } else if (FindSteppableNodeAhead(actor, g_frogKindMovementParams[obj->modelKind].pose19Reach) != 0) {
             obj->flags |= RENDER_SLOT_GROUND_AHEAD;
-            SetMovementPose(actor, 0x14);
+            SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
             UpdateSwingTrajectoryMovementState(actor, obj, dt);
             return;
         }
@@ -3032,12 +3032,12 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
                     /* slide the stored velocity along the ground plane */
                     ProjectToPlaneVec(&obj->moveVelocity, &obj->velocity, groundNormal);
                     ClearMoveInput(obj);
-                    SetMovementPose(actor, 0x1B);
+                    SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
                     return;
                 } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) obj->markerSfx < 0) {
                     /* keep half the stored velocity's component along the facing */
                     along = DotVec(&actor->rot[2], &obj->velocity) / 2.0f;
-                    MoveAlongFacingInPose(actor, obj, along, hi == 0x300 ? 0x1A : hi == 0x700 ? 0x1D : hi == 0x400 ? 0x1C : 0x19);
+                    MoveAlongFacingInPose(actor, obj, along, hi == 0x300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : hi == 0x700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : hi == 0x400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
                     return;
                 } else {
                     AbandonGroundMovement(actor, obj);
@@ -3070,7 +3070,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
                     }
                 } else if (ACTOR_IS_WALL(flags)) {
                     obj->supportNode = hitNode;
-                    SetMovementPose(actor, 0x17);
+                    SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
                     return;
                 }
             }
@@ -3164,13 +3164,13 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
         if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
             CollectSweepHits(marker);
             marker->pathCursor = 0;
-            SetMovementPose(actor, 0xD);
+            SetMovementPose(actor, MOVEMENT_POSE_FLY_FALLING);
         }
     }
 
     extra->poseParam = extra->poseParam + dt;
     if (extra->poseParam >= 1.0f) {
-        SetMovementPose(actor, 4);
+        SetMovementPose(actor, MOVEMENT_POSE_RESTED);
     }
 }
 
@@ -3190,7 +3190,7 @@ static inline void LandIfProbeHits(Actor *actor, RenderSlotExtraData *obj, Actor
         obj->supportNode = (Actor *) found;
         obj->contact = NULL;
         StandUpright(actor);
-        SetMovementPose(actor, 0xE);
+        SetMovementPose(actor, MOVEMENT_POSE_LAND_PROBED);
     }
 }
 
@@ -3232,7 +3232,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
     if (hitNode != NULL) {
         if (!IsStoppedPose(obj) && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
             obj->supportNode = hitNode;
-            SetMovementPose(actor, 0x17);
+            SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
         }
         return;
     }
@@ -3259,7 +3259,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
 
                 if (kind != 0xC && kind != 4) {
                     obj->supportNode = (Actor *) found;
-                    SetMovementPose(actor, 0x17);
+                    SetMovementPose(actor, MOVEMENT_POSE_WALL_FALL);
                 }
             }
             return;
@@ -3327,7 +3327,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
                 CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                 NormalizeVec3(&actor->rot[0]);
             } else {
-                if ((obj->pose == 0x17) && (obj->flags & RENDER_SLOT_GROUND_TOUCHED)) {
+                if ((obj->pose == MOVEMENT_POSE_WALL_FALL) && (obj->flags & RENDER_SLOT_GROUND_TOUCHED)) {
                     actor->rot[2].x = -actor->rot[2].x;
                     actor->rot[2].z = -actor->rot[2].z;
                 }
@@ -3383,7 +3383,7 @@ steered:
                 AimLobMarker(marker, dur, obj, actor);
 
                 if (TryCollectMotionSweep(marker)) {
-                    SetMovementPose(actor, 0xb);
+                    SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
                     StartCourseEvent(8, 0);
                     {
                         int rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
@@ -3397,7 +3397,7 @@ steered:
             }
         }
 
-        SetMovementPose(actor, 0x13);
+        SetMovementPose(actor, MOVEMENT_POSE_SWING_ROTATE);
         UpdateSwingRotationMovementState(actor, obj, dt);
         return 1;
     }
@@ -3467,7 +3467,7 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
                 PlaySfxAtPositionB(SFX_SHOT_LOST, &actor->pos, 100.0f);
                 g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             }
-            SetMovementPose(actor, 6);
+            SetMovementPose(actor, MOVEMENT_POSE_RESTING);
             return;
         case 2:
             break;
@@ -3693,7 +3693,7 @@ void UpdateStrikeTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
         }
 
         if (obj->animTime >= 0x258U) {
-            SetMovementPose(actor, 0xC);
+            SetMovementPose(actor, MOVEMENT_POSE_FLY_RISING);
         }
     } else {
         StepAlongPath(actor, 2, obj->rootDelta.y, obj);
@@ -3897,7 +3897,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
                     CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                     NormalizeVec3(&actor->rot[0]);
                 }
-                SetMovementPose(actor, 0x13);
+                SetMovementPose(actor, MOVEMENT_POSE_SWING_ROTATE);
                 UpdateSwingRotationMovementState(actor, extra, dt);
                 return;
             }
@@ -3935,7 +3935,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
         }
     } else if (kind == 0x1D && surface != 0x700) {
         if (surface == 0x400) {
-            SetMovementPose(actor, 0x1C);
+            SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_400);
         } else {
             if (!HopOffGround(actor, extra)) {
                 AbandonGroundMovement(actor, extra);
@@ -4018,7 +4018,7 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
                     CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                     NormalizeVec3(&actor->rot[0]);
                 }
-                SetMovementPose(actor, 0x13);
+                SetMovementPose(actor, MOVEMENT_POSE_SWING_ROTATE);
                 UpdateSwingRotationMovementState(actor, extra, dt);
                 return;
             }
@@ -4374,8 +4374,8 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
     extra->flags &= ~RENDER_SLOT_PROBE_OFFSET;
 
     switch (extra->pose) {
-    case 0:
-    case 4:
+    case MOVEMENT_POSE_IDLE:
+    case MOVEMENT_POSE_RESTED:
         AdvanceAnimTimerAndEvaluate(actor, dt);
         RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
         if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {
@@ -4383,34 +4383,34 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         }
         break;
 
-    case 9:
+    case MOVEMENT_POSE_LAUNCH_LOCKED:
         UpdateLockedLaunchTrajectoryMovementState(actor, extra, dt);
         break;
-    case 10:
+    case MOVEMENT_POSE_LAUNCH:
         UpdateLaunchTrajectoryMovementState(actor, extra, dt);
         break;
-    case 11:
+    case MOVEMENT_POSE_BOUNCE:
         UpdateBounceTrajectoryMovementState(actor, extra, dt);
         break;
-    case 3:
+    case MOVEMENT_POSE_CATAPULT_WHIFF:
         UpdateWhiffTrajectoryMovementState(actor, extra, dt);
         break;
-    case 12:
-    case 13:
+    case MOVEMENT_POSE_FLY_RISING:
+    case MOVEMENT_POSE_FLY_FALLING:
         UpdateTrajectoryFallbackSearchMovementState(actor, extra, dt);
         break;
-    case 14:
-    case 15:
+    case MOVEMENT_POSE_LAND_PROBED:
+    case MOVEMENT_POSE_LAND_PATH_END:
         UpdateTrajectoryGroundNormalMovementState(actor, extra, dt);
         break;
-    case 6:
-    case 32:
+    case MOVEMENT_POSE_RESTING:
+    case MOVEMENT_POSE_LAVA_SINK:
         UpdateTexturedSurfaceRollMovementState(actor, extra, dt);
         break;
-    case 31:
+    case MOVEMENT_POSE_JUMP_TO_FLY:
         UpdateJumpToFlyMovementState(actor, extra, dt);
         break;
-    case 25:
+    case MOVEMENT_POSE_SKID:
         UpdateGroundLedgeProbeMovementState(actor, extra, dt);
         break;
 
@@ -4432,12 +4432,12 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         switch (kind) {
         case 2:
             if (!(extra->preset->abilityFlags & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
-                SetMovementPose(actor, 0x12);
+                SetMovementPose(actor, MOVEMENT_POSE_DESCEND_WINDOW);
                 goto turn;
             }
             /* fallthrough */
         case 3:
-            SetMovementPose(actor, 0x11);
+            SetMovementPose(actor, MOVEMENT_POSE_DESCEND_BLEND);
         turn:
             NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
             CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
@@ -4447,32 +4447,32 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         break;
     }
 
-    case 17:
+    case MOVEMENT_POSE_DESCEND_BLEND:
         UpdateYBlendMovementState(actor, extra, dt);
         break;
-    case 18:
+    case MOVEMENT_POSE_DESCEND_WINDOW:
         UpdateYWindowMovementState(actor, extra, dt);
         break;
-    case 19:
+    case MOVEMENT_POSE_SWING_ROTATE:
         UpdateSwingRotationMovementState(actor, extra, dt);
         break;
-    case 20:
-    case 21:
+    case MOVEMENT_POSE_SWING_HOP:
+    case MOVEMENT_POSE_SWING_HOP_RISE:
         UpdateSwingTrajectoryMovementState(actor, extra, dt);
         break;
-    case 22:
+    case MOVEMENT_POSE_LANDING_SEARCH:
         UpdateTrajectoryLandingSearchMovementState(actor, extra, dt);
         break;
-    case 23:
+    case MOVEMENT_POSE_WALL_FALL:
         UpdateHoleCompletionMovementState(actor, extra, dt);
         break;
 
-    case 1:
+    case MOVEMENT_POSE_CATAPULT_READY:
         extra->lavaBounces = 0;
         RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
         break;
 
-    case 2:
+    case MOVEMENT_POSE_CATAPULT_STRIKE:
         UpdateStrikeTrajectoryMovementState(actor, extra, dt);
         break;
 
@@ -4483,7 +4483,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
         if (cursor >= extra->replayPathEnd) {
             actor->pos = extra->replayEndPos;
-            extra->pose = 8;
+            extra->pose = MOVEMENT_POSE_CARRIED;
             break;
         }
 
@@ -4494,20 +4494,20 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         break;
     }
 
-    case 24:
+    case MOVEMENT_POSE_CONVEYOR:
         UpdateConveyorBeltMovementState(actor, extra, dt);
         break;
-    case 26:
-    case 29:
+    case MOVEMENT_POSE_SLIDE_GROUND_300:
+    case MOVEMENT_POSE_SLIDE_GROUND_700:
         UpdateSurfaceSlideMovementState(actor, extra, dt);
         break;
-    case 7:
+    case MOVEMENT_POSE_GRABBED:
         AdvanceAnimTimerAndEvaluate(actor, dt);
         break;
-    case 27:
+    case MOVEMENT_POSE_SLIDE_SLOPE:
         UpdateGroundSlideMovementState(actor, extra, dt);
         break;
-    case 28:
+    case MOVEMENT_POSE_SLIDE_GROUND_400:
         UpdateGroundProbeMovementState(actor, extra, dt);
         break;
 
@@ -4535,18 +4535,18 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         u8 state = extra->pose;
-        if (state == 0x11 || state == 0x13 || state == 0x18 || state == 0x1E) {
+        if (state == MOVEMENT_POSE_DESCEND_BLEND || state == MOVEMENT_POSE_SWING_ROTATE || state == MOVEMENT_POSE_CONVEYOR || state == MOVEMENT_POSE_TUBE) {
             f32 accum = extra->stateTime + dt;
 
             SplitFloatToFloat(&whole, accum);
             if (whole > extra->stateTime) {
                 s32 idx;
 
-                if (extra->pose == 0x18) {
+                if (extra->pose == MOVEMENT_POSE_CONVEYOR) {
                     idx = 3;
                 } else {
                     idx = 1;
-                    if (extra->pose == 0x1E) {
+                    if (extra->pose == MOVEMENT_POSE_TUBE) {
                         idx = 0xA;
                     }
                 }
@@ -4556,7 +4556,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         }
     }
 
-    if (extra->pose >= 7U) {
+    if (extra->pose >= MOVEMENT_POSE_GRABBED) {
         Vec delta;
         f32 dist;
 
@@ -4565,7 +4565,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
         if (dist > kFloatEpsilon) {
             AddPlayerSlotFloatDelta(0, dist);
-            if (extra->pose == 0x13) {
+            if (extra->pose == MOVEMENT_POSE_SWING_ROTATE) {
                 AddPlayerSlotFloatDelta(1, dist);
             }
         }
@@ -4582,7 +4582,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
             switch (g_levelData->courseIndex) {
             case 0x14: {
-                if (extra->pose != 8 && extra->pose != 7 && actor->pos.y < 0.05f) {
+                if (extra->pose != MOVEMENT_POSE_CARRIED && extra->pose != MOVEMENT_POSE_GRABBED && actor->pos.y < 0.05f) {
                     IncrementStickyErrorCounter();
                 }
                 break;
@@ -4590,7 +4590,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
             case 0x15:
             case 0x16:
             case 0x17: {
-                if (extra->pose != 8 && extra->pose != 7 && actor->pos.y < -0.95f) {
+                if (extra->pose != MOVEMENT_POSE_CARRIED && extra->pose != MOVEMENT_POSE_GRABBED && actor->pos.y < -0.95f) {
                     IncrementStickyErrorCounter();
                 }
                 break;
@@ -4625,7 +4625,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
     }
 
     if (extra->sfxEmitter != NULL) {
-        if (extra->pose != 0x19 && extra->pose != 0x18) {
+        if (extra->pose != MOVEMENT_POSE_SKID && extra->pose != MOVEMENT_POSE_CONVEYOR) {
             ReleaseActor(actor->poolBackLink, extra->sfxEmitter);
             extra->sfxEmitter = NULL;
         }
@@ -4892,7 +4892,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
     }
 
     if (g_levelData->flags & LEVEL_FLAG_SHOT_LOST) {
-        SetMovementPose(actor, 6);
+        SetMovementPose(actor, MOVEMENT_POSE_RESTING);
         return;
     }
 
@@ -4906,16 +4906,16 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
                 u8 *ownerExtra = owner->extraData;
 
                 if (ownerExtra[4] == 0x18) {
-                    SetMovementPose(actor, 0x18);
+                    SetMovementPose(actor, MOVEMENT_POSE_CONVEYOR);
                 }
             } else {
-                SetMovementPose(actor, 6);
+                SetMovementPose(actor, MOVEMENT_POSE_RESTING);
             }
             return;
         }
 
         if (obj->contact != NULL) {
-            SetMovementPose(actor, 6);
+            SetMovementPose(actor, MOVEMENT_POSE_RESTING);
             return;
         }
 
@@ -4925,13 +4925,13 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
 
             switch (sel2) {
             case 0x400:
-                idx = 0x1C;
+                idx = MOVEMENT_POSE_SLIDE_GROUND_400;
                 break;
             case 0x700:
-                idx = 0x1D;
+                idx = MOVEMENT_POSE_SLIDE_GROUND_700;
                 break;
             case 0x300:
-                idx = 0x1A;
+                idx = MOVEMENT_POSE_SLIDE_GROUND_300;
                 break;
             case 0x8000:
                 goto sel2_no_ground;
@@ -4940,7 +4940,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
             }
 
             if (idx == obj->pose) {
-                SetMovementPose(actor, 6);
+                SetMovementPose(actor, MOVEMENT_POSE_RESTING);
                 return;
             }
 
@@ -4948,7 +4948,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
                 f32 dot1 = DotVec(&actor->rot[2], &obj->velocity);
 
                 if (fabsf(dot1) < 1e-07f) {
-                    SetMovementPose(actor, 6);
+                    SetMovementPose(actor, MOVEMENT_POSE_RESTING);
                     return;
                 }
 
@@ -4961,7 +4961,7 @@ sel2_no_ground:
                 PlaySfxAtPositionB(SFX_SHOT_LOST, &actor->pos, 100.0f);
                 g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             }
-            SetMovementPose(actor, 6);
+            SetMovementPose(actor, MOVEMENT_POSE_RESTING);
             return;
 
 sel2_unrecognized: {
@@ -4970,7 +4970,7 @@ sel2_unrecognized: {
                 f32 zero;
 
                 if (dot2 > 0.8944272f) {
-                    SetMovementPose(actor, 6);
+                    SetMovementPose(actor, MOVEMENT_POSE_RESTING);
                     return;
                 }
 
@@ -4988,7 +4988,7 @@ sel2_unrecognized: {
                 obj->moveVelocity.x = zero;
                 obj->moveVelocity.y = zero;
                 obj->moveVelocity.z = zero;
-                SetMovementPose(actor, 0x19);
+                SetMovementPose(actor, MOVEMENT_POSE_SKID);
                 return;
             }
         }

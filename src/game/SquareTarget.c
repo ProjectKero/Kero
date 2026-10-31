@@ -98,7 +98,7 @@ void TickSquareTarget(Scene *scene, Actor *actor) {
         if (player != NULL) {
             RenderSlotExtraData *playerExtra = player->extraData;
 
-            if (playerExtra->pose == 6 && !(playerExtra->flags & RENDER_SLOT_REWOUND)) {
+            if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & RENDER_SLOT_REWOUND)) {
                 if (SquareTargetContains(actor, player)) {
                     StartActorEventFiber(actor, 0, &extra->event);
                     extra->state = 1;

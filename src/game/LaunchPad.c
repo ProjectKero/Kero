@@ -43,7 +43,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
         RenderSlotExtraData *extra = actor->extraData;
 
         result = 0;
-        if ((s32) extra->pose >= 9 && (s32) extra->pose <= 0x15) {
+        if ((s32) extra->pose >= MOVEMENT_POSE_LAUNCH_LOCKED && (s32) extra->pose <= MOVEMENT_POSE_SWING_HOP_RISE) {
             result = 1;
         }
     } else {
@@ -173,7 +173,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
                     for (i = 0; i < ctx->partCount; i++) {
                         ((BonusBubbleExtraData *) ctx->parts[i]->extraData)->points = ctx->partValues[i];
                     }
-                    SetMovementPose(player, 8);
+                    SetMovementPose(player, MOVEMENT_POSE_CARRIED);
                     ctx->held = player;
                     SeekAnimChannel(player, 4, 0x2D4);
                     pitchDeg = ctx->pitch;

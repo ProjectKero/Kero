@@ -366,7 +366,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
  * set, or `g_levelData->0x4` has bits `0x820` set, or `target`'s own
  * `extraData->0x34` is already non-zero, or `mover`'s own
  * `extraData->0x7a` state isn't 6, 14, or 15. Otherwise:
- * `SetMovementPose(mover, 8)`, computes a normalized rotation axis (a real
+ * `SetMovementPose(mover, MOVEMENT_POSE_CARRIED)`, computes a normalized rotation axis (a real
  * Gekko paired-single cross-product shuffle between `mover`'s and
  * `target`'s own position deltas and `g_unitAxes[1]`, same idiom as
  * game/ActorMovement.c's own documented cross-product
@@ -406,8 +406,8 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
     if (targetExtra->state != 0) {
         return 0;
     }
-    if (moverExtra->pose == 6 || moverExtra->pose == 14 || moverExtra->pose == 15) {
-        SetMovementPose(mover, 8);
+    if (moverExtra->pose == MOVEMENT_POSE_RESTING || moverExtra->pose == MOVEMENT_POSE_LAND_PROBED || moverExtra->pose == MOVEMENT_POSE_LAND_PATH_END) {
+        SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
 
         {
             Vec diff;

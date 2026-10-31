@@ -177,7 +177,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, void *unused, FlyingWhaleExtraData *c
     if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         RenderSlotExtraData *playerExtra = player->extraData;
 
-        if (!(playerExtra->flags & RENDER_SLOT_REWOUND) && playerExtra->pose == 6) {
+        if (!(playerExtra->flags & RENDER_SLOT_REWOUND) && playerExtra->pose == MOVEMENT_POSE_RESTING) {
             if (DistSqXZ(&ctx->home, &player->pos) <= g_flyingWhaleRingRadii[0] * g_flyingWhaleRingRadii[0]) {
                 Actor *visual;
                 s32 i;

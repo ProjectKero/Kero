@@ -558,7 +558,7 @@ static inline BOOL IsPlayerInWalkingPose(Actor *player) {
     if (player != NULL) {
         pose = ((RenderSlotExtraData *) player->extraData)->pose;
         walking = FALSE;
-        if (pose >= 9 && pose <= 0x1D) {
+        if (pose >= MOVEMENT_POSE_LAUNCH_LOCKED && pose <= MOVEMENT_POSE_SLIDE_GROUND_700) {
             walking = TRUE;
         }
         return walking;

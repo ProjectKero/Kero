@@ -237,7 +237,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
     f32 dt = scene->frameDt;
     Actor *next = GetNextTee(body);
 
-    ((RenderSlotExtraData *) player->extraData)->pose = 7;
+    ((RenderSlotExtraData *) player->extraData)->pose = MOVEMENT_POSE_GRABBED;
     SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
     if (next != NULL) {
         TinyTeeBody *nextBody = &((TinyTeeExtraData *) next->extraData)->body;
@@ -281,7 +281,7 @@ static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *b
 
     player = g_levelData->player;
     playerExtra = player->extraData;
-    playerExtra->pose = 7;
+    playerExtra->pose = MOVEMENT_POSE_GRABBED;
     sweep = playerExtra->sweep;
     if (0.0f != body->swell) {
         body->swell = body->swell - 2.0f * scene->frameDt;
@@ -337,9 +337,9 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
                 if (body->armed != 0) {
                     RenderSlotExtraData *playerExtra = player->extraData;
 
-                    if (playerExtra->pose != 4 && body->used == 0) {
+                    if (playerExtra->pose != MOVEMENT_POSE_RESTED && body->used == 0) {
                         body->state = 1;
-                        playerExtra->pose = 7;
+                        playerExtra->pose = MOVEMENT_POSE_GRABBED;
                         body->used = 1;
                         PlaySfxAtPositionB(SFX_TINY_TEE_STEP_ON, &actor->pos, 20.0f);
                         g_actorCode07ActiveBody = body;
@@ -408,7 +408,7 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
     }
     sub1[0x33] = 1;
     sub1[0x34] = 0;
-    sub2->pose = 7;
+    sub2->pose = MOVEMENT_POSE_GRABBED;
     return sub1[0x33];
 }
 

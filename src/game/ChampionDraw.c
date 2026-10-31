@@ -1411,7 +1411,7 @@ void DrawChampionOverlay(LevelData *level) {
     if (level->subState != 10 && level->subState != 8) {
         if (level->flags & LEVEL_FLAG_SHOT_HUD) {
             slide = SinPoly(PI_F * level->shot.hudSlide / 2.0f);
-        } else if (level->flags & LEVEL_FLAG_FLIGHT_HUD) {
+        } else if (level->flags & LEVEL_FLAG_REST_HUD) {
             slide = SinPoly(PI_F * level->overlaySlide / 2.0f);
         } else {
             slide = 0.0f;
@@ -1546,7 +1546,7 @@ void DrawChampionOverlay(LevelData *level) {
             }
             DrawFloatUvRectQuad(&g_hudRects[23 + g_currentSaveSlot->courseHole], 1.0f);
         }
-        if ((level->flags & (LEVEL_FLAG_FLIGHT_HUD | LEVEL_FLAG_SHOT_HUD)) && slide > 0.0f) {
+        if ((level->flags & (LEVEL_FLAG_REST_HUD | LEVEL_FLAG_SHOT_HUD)) && slide > 0.0f) {
             DrawPlayerColorRings(level, level->playerStates[level->activePlayer].preset.color, g_scene->elapsedTime, 1.1f, slide);
         }
 
@@ -1584,7 +1584,7 @@ void DrawChampionOverlay(LevelData *level) {
             }
         }
 
-        if ((level->flags & (LEVEL_FLAG_FLIGHT_HUD | LEVEL_FLAG_SHOT_HUD)) && slide > 0.0f) {
+        if ((level->flags & (LEVEL_FLAG_REST_HUD | LEVEL_FLAG_SHOT_HUD)) && slide > 0.0f) {
             u8 cell;
 
             BindLevelTexture(level, GetModelKind(level->playerStates[level->activePlayer].frog) + 13);

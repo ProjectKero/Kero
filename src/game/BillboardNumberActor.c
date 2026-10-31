@@ -283,7 +283,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             extra->bits &= ~1;
             extra->flickerTime = 0.0f;
         }
-        if (actor->subtype == ACTOR_CODE_EVENT_BONUS_BUBBLE && player != NULL && ((RenderSlotExtraData *) player->extraData)->pose == 0x13) {
+        if (actor->subtype == ACTOR_CODE_EVENT_BONUS_BUBBLE && player != NULL && ((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_SWING_ROTATE) {
             LevelData *level = g_levelData;
             s32 event;
 

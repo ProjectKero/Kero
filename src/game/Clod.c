@@ -123,7 +123,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
-        if (((RenderSlotExtraData *) player->extraData)->pose == 6 && !(((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND)) {
+        if (((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING && !(((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND)) {
             if (IsFrogAtEnd(player, &extra->endB)) {
                 taken = 1;
                 StartActorEvent(extra->trigger, 2);
@@ -143,7 +143,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
                 RotateVectors(basis.m, &extra->trigger->rot[0], g_unitAxes, 3);
                 extra->trigger->flags &= ~ACTOR_FLAG_HIDDEN;
                 extra->trigger->flags |= ACTOR_FLAG_ROTATED;
-                SetMovementPose(player, 8);
+                SetMovementPose(player, MOVEMENT_POSE_CARRIED);
                 extra->carried = player;
                 extra->stateTimer = 0.0f;
                 extra->state = 1;
@@ -197,7 +197,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
             extra->flags |= CLOD_FLAG_EVENT_6_RAN;
             StartActorEvent(extra->trigger, 6);
             PlaySfxAtPositionB(SFX_HOLD_RELEASE, &extra->trigger->pos, 60.0f);
-            SetMovementPose(carried, 8);
+            SetMovementPose(carried, MOVEMENT_POSE_CARRIED);
             SwitchAnimChannel(carried, 0x15);
             carried->pos.y -= 0.1f;
         }

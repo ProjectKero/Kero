@@ -790,7 +790,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
         PlaceAimTurnChildActors(rec, frog, catapult);
         catapult->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         SetTargetIdAndFlag(catapult, 0);
-        SetMovementPose(frog, 1);
+        SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_READY);
         if (rec->character == 0xA) {
             SetAnimChannelNodeFlag(rec->parts[0], 5, TRUE);
             SetAnimChannelNodeFlag(rec->parts[1], 5, FALSE);
@@ -798,7 +798,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
     } else {
         PlaceAimTurnChildActors(rec, frog, NULL);
         catapult->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-        SetMovementPose(frog, 1);
+        SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_READY);
         SwitchAnimChannel(frog, 0);
         if (rec->character == 0xA) {
             SetAnimChannelNodeFlag(rec->parts[0], 5, FALSE);
@@ -1008,7 +1008,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     childB->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     SetTargetIdAndFlag(childB, 0);
-                    SetMovementPose(childA, 1);
+                    SetMovementPose(childA, MOVEMENT_POSE_CATAPULT_READY);
                     if (rec2->character == 0xA) {
                         SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
                         SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
@@ -1016,7 +1016,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 } else {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
                     childB->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                    SetMovementPose(childA, 1);
+                    SetMovementPose(childA, MOVEMENT_POSE_CATAPULT_READY);
                     SwitchAnimChannel(childA, 0);
                     if (rec2->character == 0xA) {
                         SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
@@ -1641,7 +1641,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             PlayUISound(SFX_FROG_LANDED);
             StartCourseEvent(9, 0);
         }
-        if ((((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
+        if ((((RenderSlotExtraData *) frog->extraData)->pose != MOVEMENT_POSE_RESTING) &&
             (((level->bannerHoldTime = (level->bannerHoldTime + dt)), (level->bannerHoldTime > 3.0f)) ||
              (IsTextBannerFinished(level->banner) != 0))) {
             StopSmokePuffs();
@@ -1649,13 +1649,13 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (level->flags & LEVEL_FLAG_FLIGHT_HUD) {
+    if (level->flags & LEVEL_FLAG_REST_HUD) {
         switch (((RenderSlotExtraData *) frog->extraData)->pose) {
-        case 4:
-        case 6:
+        case MOVEMENT_POSE_RESTED:
+        case MOVEMENT_POSE_RESTING:
             break;
         default:
-            level->flags &= ~LEVEL_FLAG_FLIGHT_HUD;
+            level->flags &= ~LEVEL_FLAG_REST_HUD;
             break;
         }
     }
@@ -1670,7 +1670,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     {
         s32 flags = level->flags;
         if (!(flags & LEVEL_FLAG_SCRIPT_CAMERA)) {
-            if ((flags & 0x02000000) && (((RenderSlotExtraData *) frog->extraData)->pose != 0x1E)) {
+            if ((flags & 0x02000000) && (((RenderSlotExtraData *) frog->extraData)->pose != MOVEMENT_POSE_TUBE)) {
                 f32 diff = level->savedGoalDistance - view->goalDistance;
 
                 if (fabsf(diff) > 0.05f) {
@@ -1691,13 +1691,13 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         level->player = frog;
                         SetTargetIdAndFlag(childB, 1);
                         if (level->flags & LEVEL_FLAG_WHIFF) {
-                            SetMovementPose(frog, 3);
+                            SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_WHIFF);
                             PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 100.0f);
                             if (rec->padSlotIndex >= 0) {
                                 InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                             }
                         } else {
-                            SetMovementPose(frog, 2);
+                            SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_STRIKE);
                             PlaySfxAtPositionB(g_frogKindSfxIds[((RenderSlotExtraData *) frog->extraData)->modelKind], &childB->pos, 100.0f);
                             if (rec->padSlotIndex >= 0) {
                                 s32 flags2 = level->flags;
@@ -1727,7 +1727,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             }
                         } else {
                             if (!(flags3 & 0x200)) {
-                                level->flags = (flags3 | LEVEL_FLAG_FLIGHT_HUD);
+                                level->flags = (flags3 | LEVEL_FLAG_REST_HUD);
                                 level->overlaySlide = 0.0f;
                             } else {
                                 if (level->overlaySlide < 1.0f) {
@@ -2537,7 +2537,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         {
             RenderSlotExtraData *frogExtra = level->playerStates[level->activePlayer].frog->extraData;
 
-            if (frogExtra->pose == 8) {
+            if (frogExtra->pose == MOVEMENT_POSE_CARRIED) {
                 f32 tmp;
                 level->phaseStep = (level->phaseStep + 1);
                 tmp = 0.0f;

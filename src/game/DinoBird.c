@@ -318,7 +318,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
         s32 pick;
 
         ctx->time = ctx->splineA.knots[1];
-        SetMovementPose(ctx->rider, 8);
+        SetMovementPose(ctx->rider, MOVEMENT_POSE_CARRIED);
         ctx->state = 1;
         ctx->splineA.points[0].x = ctx->rider->pos.x;
         ctx->splineA.points[0].y = ctx->rider->pos.y;
@@ -735,7 +735,7 @@ static s32 CatchLevelPlayer(DinoBirdExtraData *self) {
         if (playerExtra->flags & RENDER_SLOT_REWOUND) {
             return 0;
         }
-        if (playerExtra->pose == 6) {
+        if (playerExtra->pose == MOVEMENT_POSE_RESTING) {
             if (playerExtra->poseParam < 0.03f) {
                 return 0;
             }

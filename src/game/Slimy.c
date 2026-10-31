@@ -434,7 +434,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
                 body->pullX = ax * hz - az * hx;
             }
             if (playerExtra->poseRepeats == 0) {
-                playerExtra->pose = 8;
+                playerExtra->pose = MOVEMENT_POSE_CARRIED;
                 body->state = 4;
                 body->holdingPlayer = 1;
                 PlaySfxAtPositionB(SFX_SLIMY_GRAB, &actor->pos, 20.0f);
@@ -446,7 +446,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
             } else if (body->pull > body->pullLimit) {
                 body->pull = body->pullLimit;
             }
-            playerExtra->pose = 8;
+            playerExtra->pose = MOVEMENT_POSE_CARRIED;
             body->holdingPlayer = 1;
             playerExtra->flags |= RENDER_SLOT_PIN_ROOT;
             SwitchAnimChannel(player, 0);
@@ -503,13 +503,13 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
             body->pullZ = az * hz + ax * hx;
             body->pullX = ax * hz - az * hx;
         }
-        if (playerExtra->pose == 6) {
+        if (playerExtra->pose == MOVEMENT_POSE_RESTING) {
             if (body->pull < 0.0f) {
                 body->pull = 0.0f;
             } else if (body->pull > body->pullLimit) {
                 body->pull = body->pullLimit;
             }
-            playerExtra->pose = 8;
+            playerExtra->pose = MOVEMENT_POSE_CARRIED;
             body->holdingPlayer = 1;
             playerExtra->flags |= RENDER_SLOT_PIN_ROOT;
             SwitchAnimChannel(player, 0);
@@ -541,7 +541,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
 
         near = IsPlayerInPullReach(player, actor);
         if (near) {
-            playerExtra->pose = 8;
+            playerExtra->pose = MOVEMENT_POSE_CARRIED;
             body->state = 8;
             body->stateTimer = 0.5f;
             body->holdingPlayer = 1;
@@ -559,7 +559,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             body->holdDirZ = dz * inv;
             heldExtra = player->extraData;
             actor->shapeIndex = body->frames[0][2];
-            heldExtra->pose = 8;
+            heldExtra->pose = MOVEMENT_POSE_CARRIED;
             body->holdingPlayer = 1;
             body->state = 0xC;
             body->pull = 0.0f;
@@ -892,7 +892,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
         }
     }
     if (body->holdingPlayer != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
+        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
     }
     return 0;
 }

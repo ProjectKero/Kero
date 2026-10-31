@@ -421,9 +421,9 @@ typedef struct LevelData {
 /* LevelData.flags: the shot was a perfect one (full power at the top speed) */
 #define LEVEL_FLAG_PERFECT_LAUNCH 0x100
 
-/* LevelData.flags: the frog is in flight (pose 4 or 6) and the HUD slides in
- * by overlaySlide */
-#define LEVEL_FLAG_FLIGHT_HUD 0x200
+/* LevelData.flags: the frog has come to rest (MOVEMENT_POSE_RESTED or
+ * MOVEMENT_POSE_RESTING) and the result HUD slides in by overlaySlide */
+#define LEVEL_FLAG_REST_HUD 0x200
 
 /* LevelData.flags: a launch boost item is in effect: the shot is 1.3 times as fast */
 #define LEVEL_FLAG_LAUNCH_BOOST 0x200000
@@ -469,7 +469,7 @@ typedef struct LevelData {
 
 /* LevelData.flags: everything a new turn clears */
 #define LEVEL_FLAGS_TURN_RESET                                                                                        \
-    (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_UNUSED_40 | LEVEL_FLAG_WEAK_LAUNCH | LEVEL_FLAG_FLIGHT_HUD | LEVEL_FLAG_SCRIPT_CAMERA | \
+    (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_UNUSED_40 | LEVEL_FLAG_WEAK_LAUNCH | LEVEL_FLAG_REST_HUD | LEVEL_FLAG_SCRIPT_CAMERA | \
      LEVEL_FLAG_FORCE_ADVANCE | LEVEL_FLAG_CPU_AIMING | LEVEL_FLAG_CPU_RESIMULATE | LEVEL_FLAG_LAUNCH_BOOST |       \
      LEVEL_FLAG_FIRST_TURN | LEVEL_FLAG_CAMERA_DISTANCE_SAVED | LEVEL_FLAG_TURN_ENDED)
 

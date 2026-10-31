@@ -238,7 +238,7 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
         if (target != NULL) {
             if ((TestPointInsideConvexFaceRegion(trigger, target) != 0) &&
                 ((((flags = trigger->flags) & ACTOR_FLAG_TRIGGER_STANDING) == 0) ||
-                 (((RenderSlotExtraData *) ((Actor *) target)->extraData)->pose == 6))) {
+                 (((RenderSlotExtraData *) ((Actor *) target)->extraData)->pose == MOVEMENT_POSE_RESTING))) {
                 if (!(flags & ACTOR_FLAG_TRIGGER_FIRED)) {
                     StartKeroEvent(scene->vm, trigger->eventIndex, (s32) trigger, 0);
                     trigger->flags |= ACTOR_FLAG_TRIGGER_FIRED;

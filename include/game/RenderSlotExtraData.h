@@ -13,6 +13,45 @@
 struct Actor;
 struct MotionSweep;
 
+/* RenderSlotExtraData.pose of a frog (the player's model, set by SetMovementPose): the movement state
+ * it is in. The handler for each pose is UpdateActorMovementState's switch. */
+typedef enum MovementPose {
+    MOVEMENT_POSE_IDLE = 0,             /* standing at its spot, idle animation */
+    MOVEMENT_POSE_CATAPULT_READY = 1,   /* aiming at the catapult, ready to swing */
+    MOVEMENT_POSE_CATAPULT_STRIKE = 2,  /* striking the catapult; the strike launches the frog */
+    MOVEMENT_POSE_CATAPULT_WHIFF = 3,   /* falls over and bonks into the catapult: a whiff */
+    MOVEMENT_POSE_RESTED = 4,           /* a second after coming to rest on a textured surface; idle animation */
+    MOVEMENT_POSE_PATH_REPLAY = 5,      /* replays a recorded path node by node (script) */
+    MOVEMENT_POSE_RESTING = 6,          /* has come to rest on the ground; what gadgets wait for before they take hold */
+    MOVEMENT_POSE_GRABBED = 7,          /* has just been taken hold of (GrabFrog); the grab animation plays */
+    MOVEMENT_POSE_CARRIED = 8,          /* held by a gadget: it does not move itself */
+    MOVEMENT_POSE_LAUNCH_LOCKED = 9,    /* flies a simulated sweep (the locked variant, never entered) */
+    MOVEMENT_POSE_LAUNCH = 10,          /* flies a simulated sweep after a launch or a hit */
+    MOVEMENT_POSE_BOUNCE = 11,          /* bouncing along a lob sweep */
+    MOVEMENT_POSE_FLY_RISING = 12,      /* flying along its track, still rising */
+    MOVEMENT_POSE_FLY_FALLING = 13,     /* flying along its track, past the apex */
+    MOVEMENT_POSE_LAND_PROBED = 14,     /* has landed where the probe found ground */
+    MOVEMENT_POSE_LAND_PATH_END = 15,   /* has landed at the end of its track */
+    MOVEMENT_POSE_DESCEND_PROBING = 16, /* walks its track down, probing the ground ahead */
+    MOVEMENT_POSE_DESCEND_BLEND = 17,   /* touching down: blends its height onto the ground */
+    MOVEMENT_POSE_DESCEND_WINDOW = 18,  /* touching down within a height window */
+    MOVEMENT_POSE_SWING_ROTATE = 19,    /* rotates through its swing after a slide or a hit */
+    MOVEMENT_POSE_SWING_HOP = 20,       /* hops along the ground with ground within reach */
+    MOVEMENT_POSE_SWING_HOP_RISE = 21,  /* the rise of that hop */
+    MOVEMENT_POSE_LANDING_SEARCH = 22,  /* walks its track looking for a surface to land on (script) */
+    MOVEMENT_POSE_WALL_FALL = 23,       /* has hit a wall or a steep face and drops down it */
+    MOVEMENT_POSE_CONVEYOR = 24,        /* carried along by a conveyor belt */
+    MOVEMENT_POSE_SKID = 25,            /* skids to a stop after losing its ground contact */
+    MOVEMENT_POSE_SLIDE_GROUND_300 = 26, /* slides on ground kind 0x300 */
+    MOVEMENT_POSE_SLIDE_SLOPE = 27,     /* slides down a slope (ground kind 0x500) */
+    MOVEMENT_POSE_SLIDE_GROUND_400 = 28, /* slides on ground kind 0x400 */
+    MOVEMENT_POSE_SLIDE_GROUND_700 = 29, /* slides on ground kind 0x700 */
+    MOVEMENT_POSE_TUBE = 30,            /* travelling through a tube */
+    MOVEMENT_POSE_JUMP_TO_FLY = 31,     /* crouches, then jumps to the fly holding it */
+    MOVEMENT_POSE_LAVA_SINK = 32,       /* sinking into lava after too many lava bounces */
+    MOVEMENT_POSE_ACTION_ANIM = 33      /* plays a one-shot animation, then goes back to the previous pose (script) */
+} MovementPose;
+
 typedef struct RenderSlotExtraData {
     u32 flags;       /* 0x00: RENDER_SLOT_* */
     struct Actor *supportNode; /* 0x04: the steppable collision node the actor stands on or faces (FindSteppableNodeAhead; the movement states) */
@@ -47,7 +86,7 @@ typedef struct RenderSlotExtraData {
         };
     };
     u16 modelKind;   /* 0x78: which g_courseSelectModels row a hub planet was spawned from; a character part's Character (SpawnCharacterActor), indexing g_frogKindSfxIds */
-    u8 pose;         /* 0x7A: SetActorPose's pose */
+    u8 pose;         /* 0x7A: a frog's MovementPose (SetMovementPose); other model actors use it as their own pose */
     u8 prevPose;     /* 0x7B: the pose SetMovementPose replaced */
     u8 pad7C[0x7E - 0x7C];
     union {

@@ -237,7 +237,7 @@ static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
         if (anim->flags & RENDER_SLOT_REWOUND) {
             return 0;
         }
-        if (anim->pose == 6) {
+        if (anim->pose == MOVEMENT_POSE_RESTING) {
             Vec pt;
             Mtx44 mtx;
 
@@ -371,7 +371,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             BuildAimTrails(mark);
 
             AimLandingAtFrog(mark, player);
-            SetMovementPose(player, 8);
+            SetMovementPose(player, MOVEMENT_POSE_CARRIED);
             actorLink = mark->rainbow->extraData;
             actorLink->u.colorKeys.flags &= ~1;
             actorLink2 = mark->targetDecal->extraData;

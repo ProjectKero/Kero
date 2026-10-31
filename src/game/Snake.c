@@ -425,7 +425,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                 st->state = 0U;
             } else {
                 RenderSlotExtraData *anim = player->extraData;
-                if (anim->pose == 6) {
+                if (anim->pose == MOVEMENT_POSE_RESTING) {
                     anim->pose = 8U;
                     st->state = 0x11U;
                     st->playerHeld = 1U;
@@ -670,7 +670,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
     AdvanceAnimTimerAndEvaluate(st->target, scene->frameDt);
     st->playerNear = 0U;
     if (st->playerHeld != 0) {
-        ((RenderSlotExtraData *) GetLevelPlayer()->extraData)->pose = 8;
+        ((RenderSlotExtraData *) GetLevelPlayer()->extraData)->pose = MOVEMENT_POSE_CARRIED;
     }
     return 0;
 }
@@ -727,7 +727,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
     if (level == NULL) {
         return 0;
     }
-    if (((RenderSlotExtraData *) level->extraData)->pose != 6) {
+    if (((RenderSlotExtraData *) level->extraData)->pose != MOVEMENT_POSE_RESTING) {
         return 0;
     }
 

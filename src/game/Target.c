@@ -208,7 +208,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
         if (((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND) {
             return 0;
         }
-        if (((RenderSlotExtraData *) player->extraData)->pose == 6) {
+        if (((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING) {
             found = -1;
             if (extra->table >= 0) {
                 for (i = 0; i < g_targetRings.sets[extra->table].count; i++) {
@@ -247,7 +247,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                 g_currentActor->pos = point;
                 g_currentActor->flags |= ACTOR_FLAG_HIDDEN;
                 ((BonusBubbleExtraData *) g_currentActorExtra)->base = point;
-                SetMovementPose(player, 8);
+                SetMovementPose(player, MOVEMENT_POSE_CARRIED);
                 extra->caught = player;
                 extra->zoneIndex = found;
                 extra->timer = 0.0f;

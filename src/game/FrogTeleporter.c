@@ -327,7 +327,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
             player = g_levelData->player;
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && state->armed != 0) {
                 playerExtra = player->extraData;
-                if (playerExtra->pose == 7) {
+                if (playerExtra->pose == MOVEMENT_POSE_GRABBED) {
                     marker = SpawnPositionedEmitter(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
                     marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     marker->flags |= ACTOR_FLAG_DYNAMIC;
@@ -341,7 +341,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                         PlaySfxAtPositionB(SFX_LAND_ROUGH_GROUND, &actor->pos, 20.0f);
                         break;
                     }
-                    playerExtra->pose = 8;
+                    playerExtra->pose = MOVEMENT_POSE_CARRIED;
                     state->mode = FROG_TELEPORTER_SETTLE;
                     state->launched = 1;
                 }
@@ -412,7 +412,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
     }
     state->armed = 0;
     if (state->launched != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
+        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
     }
     return 0;
 }
@@ -432,7 +432,7 @@ s32 HitFrogTeleporter(Actor *target, Actor *mover, Vec *moverPos) {
     FrogTeleporterState *state = &((FrogTeleporterExtraData *) target->extraData)->state;
 
     state->armed = 1;
-    playerExtra->pose = 7;
+    playerExtra->pose = MOVEMENT_POSE_GRABBED;
     return state->armed;
 }
 

@@ -36,7 +36,7 @@ static inline BOOL IsPlayerInGrabPose(Actor *player) {
     if (player != NULL) {
         pose = ((RenderSlotExtraData *) player->extraData)->pose;
         grabbable = FALSE;
-        if (pose >= 9 && pose <= 0x1D) {
+        if (pose >= MOVEMENT_POSE_LAUNCH_LOCKED && pose <= MOVEMENT_POSE_SLIDE_GROUND_700) {
             grabbable = TRUE;
         }
     } else {
@@ -257,7 +257,7 @@ static inline void TryGrabPath(PathExtraData *path, Actor *player, f32 radiusSq)
             path->index = i;
             path->flags |= PATH_FLAG_RIDER_ON;
             ((RenderSlotExtraData *) player->extraData)->stateTime = 0.0f;
-            SetMovementPose(player, 0x1E);
+            SetMovementPose(player, MOVEMENT_POSE_TUBE);
             path->position = player->pos;
             path->current = player->pos;
             path->previous = path->current;

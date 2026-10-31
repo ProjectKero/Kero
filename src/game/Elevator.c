@@ -41,7 +41,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
         RenderSlotExtraData *extra = actor->extraData;
 
         result = 0;
-        if ((s32) extra->pose >= 9 && (s32) extra->pose <= 0x15) {
+        if ((s32) extra->pose >= MOVEMENT_POSE_LAUNCH_LOCKED && (s32) extra->pose <= MOVEMENT_POSE_SWING_HOP_RISE) {
             result = 1;
         }
     } else {
@@ -267,7 +267,7 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
         extra->age = 0.0f;
         return 0;
     }
-    if (moverExtra->pose == 0xE || moverExtra->pose == 0xF || moverExtra->pose == 6 || IsInAirbornePose(mover)) {
+    if (moverExtra->pose == MOVEMENT_POSE_LAND_PROBED || moverExtra->pose == MOVEMENT_POSE_LAND_PATH_END || moverExtra->pose == MOVEMENT_POSE_RESTING || IsInAirbornePose(mover)) {
         SubVec(&extra->offset, &mover->pos, &target->pos);
         extra->timer = 0.0f;
         extra->state = 1;

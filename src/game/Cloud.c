@@ -167,11 +167,11 @@ s32 TickCloud(Scene *scene, Actor *actor) {
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 RenderSlotExtraData *anim = player->extraData;
 
-                if (anim->pose == 6 && extra->order != 0) {
+                if (anim->pose == MOVEMENT_POSE_RESTING && extra->order != 0) {
                     if (IsLevelPlayerFlatNear(actor, 3.0f) && player != NULL) {
                         RenderSlotExtraData *grabbed = g_levelData->player->extraData;
 
-                        grabbed->pose = 7;
+                        grabbed->pose = MOVEMENT_POSE_GRABBED;
                         extra->phase = 3;
                         extra->held = 1;
                         if (extra->order == 2) {
@@ -182,7 +182,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                     }
                 } else if (IsLevelPlayerWithin(actor, 0.8f)) {
                     extra->phase = 1;
-                    anim->pose = 7;
+                    anim->pose = MOVEMENT_POSE_GRABBED;
                     SwitchAnimChannel(player, 0x10);
                     extra->held = 1;
                     if (extra->order == 2) {
@@ -219,11 +219,11 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                 extra->phase = 0;
             } else if (player == NULL) {
                 extra->phase = 0;
-            } else if (((RenderSlotExtraData *) player->extraData)->pose == 6 && extra->order != 0) {
+            } else if (((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING && extra->order != 0) {
                 if (IsLevelPlayerFlatNear(actor, 3.0f) && player != NULL) {
                     RenderSlotExtraData *grabbed = g_levelData->player->extraData;
 
-                    grabbed->pose = 7;
+                    grabbed->pose = MOVEMENT_POSE_GRABBED;
                     extra->phase = 3;
                     extra->held = 1;
                     if (extra->order == 2) {
@@ -241,7 +241,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
             StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 4);
             break;
         case 4:
-            ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 6;
+            ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_RESTING;
             extra->held = 0;
             extra->phase = 5;
             break;
@@ -253,7 +253,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
         }
     }
     if (extra->held != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 7;
+        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_GRABBED;
     }
     return 0;
 }

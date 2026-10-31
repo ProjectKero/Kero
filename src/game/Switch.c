@@ -242,7 +242,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
             moverY = mover->pos.y;
             if (anchorY - 1.0f < moverY && moverY < 1.0f + anchorY && carrierExtra->holding == 0) {
                 StartActorEvent(target, 1);
-                SetMovementPose(mover, 8);
+                SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
                 carrierExtra->carried = mover;
                 carrierExtra->holding = 1;
                 course = g_levelData->courseIndex;
@@ -290,7 +290,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
         target = carrierExtra->target;
         if (DistSqXZ(&item->pos, &target->pos) <= 2.25f) {
             StartActorEvent(carrier, 1);
-            SetMovementPose(item, 8);
+            SetMovementPose(item, MOVEMENT_POSE_CARRIED);
             itemExtra->carrier = carrier;
             carrierExtra->carried = item;
             carrierExtra->holding = 1;

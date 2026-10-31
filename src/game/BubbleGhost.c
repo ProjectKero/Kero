@@ -457,7 +457,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             extra->state = 4;
             StartActorEvent(actor, 1);
             SwitchAnimChannel(player, 0x10);
-            SetMovementPose(player, 8);
+            SetMovementPose(player, MOVEMENT_POSE_CARRIED);
             extra->grabPos = player->pos;
             extra->flags |= BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
             return;

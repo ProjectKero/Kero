@@ -493,7 +493,7 @@ s32 HitTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
     if (spoke >= 0) {
         web = target->extraData;
         web->idleTimer = 0.0f;
-        SetMovementPose(mover, 8);
+        SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
         web->holder = mover;
         moverExtra->lavaBounces = 0;
         web->timer = 0.0f;

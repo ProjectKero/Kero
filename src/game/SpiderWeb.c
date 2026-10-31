@@ -268,7 +268,7 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
 
         result = FindNearestShapePoint(target, &mover->pos);
         if (result >= 0) {
-            SetMovementPose(mover, 8);
+            SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
 
             targetExtra = target->extraData;
             targetExtra->spoke = result;

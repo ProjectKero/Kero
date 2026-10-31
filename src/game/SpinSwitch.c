@@ -275,7 +275,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     }
     if (((CarriedExtraData *) mover->extraData)->kind == 0xE) {
         if (DistSqXZ(&target->pos, &mover->pos) < 4.84f) {
-            SetMovementPose(mover, 8);
+            SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
             extra->hitter = g_levelData->player;
             extra->timer = 0.0f;
             axis.x = target->rot[0].x;
@@ -339,7 +339,7 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
             if (DistSqXZ(&owner->pos, &mover->pos) < 4.84f) {
                 Vec heading;
 
-                SetMovementPose(mover, 8);
+                SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
                 extra->hitter = g_levelData->player;
                 extra->timer = 0.0f;
                 heading.x = owner->rot[0].x;

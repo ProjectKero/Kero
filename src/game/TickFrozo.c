@@ -305,7 +305,7 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
-    if (targetExtra->pose == 6) {
+    if (targetExtra->pose == MOVEMENT_POSE_RESTING) {
         dx = target->pos.x;
         dz = target->pos.z;
         dx -= extra->grabPoint.x;
