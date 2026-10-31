@@ -341,24 +341,24 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
 
     probe.pos = actor->pos;
 
-    bits = FindSurfacesAboveAndBelow(&probe) & 3;
+    bits = FindSurfacesAboveAndBelow(&probe) & GROUND_PROBE_FLOOR_AND_CEILING;
 
     switch (bits) {
     case 0:
         break;
-    case 1: {
+    case GROUND_PROBE_FLOOR: {
         f32 floorY = probe.floorY;
         if (floorY > candidate) {
             candidate = floorY;
         }
         break;
     }
-    case 2:
+    case GROUND_PROBE_CEILING:
         if (-3.4028235e+38f == candidate || probe.ceilY < candidate) {
             candidate = probe.ceilY;
         }
         break;
-    case 3: {
+    case GROUND_PROBE_FLOOR_AND_CEILING: {
         f32 floorY = probe.floorY;
         if (floorY > candidate) {
             candidate = floorY;

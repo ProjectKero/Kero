@@ -11,6 +11,12 @@
  * the single-node probe); the probe fills in the surfaces it finds above
  * and below that point.
  */
+/* What FindSurfacesAboveAndBelow returns: which of the probe's surfaces it found. */
+#define GROUND_PROBE_FLOOR 0x1    /* floorY, floorNode */
+#define GROUND_PROBE_CEILING 0x2  /* ceilY, ceilNode */
+#define GROUND_PROBE_PLATFORM 0x4 /* platformY, platformNode */
+#define GROUND_PROBE_FLOOR_AND_CEILING (GROUND_PROBE_FLOOR | GROUND_PROBE_CEILING)
+
 typedef struct GroundProbe {
     Actor *node;         /* 0x00: the node the single-node probe tests */
     Vec pos;                     /* 0x04: the world-space query point */

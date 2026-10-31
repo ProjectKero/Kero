@@ -386,7 +386,7 @@ static inline s32 SeatOnGround(Actor *actor, RenderSlotExtraData *obj) {
 static inline void SettleOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 r = RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
 
-    if (r == 0x10) {
+    if (r == REFINE_GROUND_NODE_FOUND) {
         obj->surface = g_scene->octree->cachedKind;
     } else {
         obj->surface = 0;
@@ -477,7 +477,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
     case MOVEMENT_POSE_LAUNCH_LOCKED:
         PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
         newPhase = 4;
-        flags |= 0x40000004;
+        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_RISING;
         break;
     case MOVEMENT_POSE_FLY_RISING:
         flags |= 4;
@@ -496,21 +496,21 @@ void SetMovementPose(Actor *actor, s32 pose) {
     }
     case MOVEMENT_POSE_LAND_PATH_END:
         SeekAnimChannel(actor, 4, 0x443);
-        flags |= 0x40000002;
+        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_LANDED;
         break;
     case MOVEMENT_POSE_LAND_PROBED:
         SeekAnimChannel(actor, 4, 0x400);
-        flags |= 0x40000002;
+        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_LANDED;
         break;
     case MOVEMENT_POSE_BOUNCE:
-        flags |= 4;
+        flags |= RENDER_SLOT_RISING;
         if (sub->animIndex != 0x14) {
             newPhase = 0x14;
         }
         break;
     case MOVEMENT_POSE_LAUNCH:
         SeekAnimChannel(actor, 4, 0x50C);
-        flags |= 0x40000004;
+        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_RISING;
         PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
         break;
     case MOVEMENT_POSE_SKID:
@@ -523,10 +523,10 @@ void SetMovementPose(Actor *actor, s32 pose) {
         newPhase = 0xC;
         break;
     case MOVEMENT_POSE_DESCEND_PROBING:
-        flags |= 0x40000001;
+        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_FALLING;
         break;
     case MOVEMENT_POSE_DESCEND_BLEND:
-        flags |= 0x40000000;
+        flags |= RENDER_SLOT_ANIM_HOLD;
         newPhase = 0xD;
         sub->stateTime = 0.0f;
         break;
@@ -534,22 +534,22 @@ void SetMovementPose(Actor *actor, s32 pose) {
         flags |= 1;
         break;
     case MOVEMENT_POSE_SWING_ROTATE:
-        flags |= 0x40000000;
+        flags |= RENDER_SLOT_ANIM_HOLD;
         newPhase = 0xE;
         break;
     case MOVEMENT_POSE_SWING_HOP:
         newPhase = 0xF;
-        flags |= 0x40000004;
+        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_RISING;
         break;
     case MOVEMENT_POSE_SWING_HOP_RISE:
-        flags |= 0x40000004;
+        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_RISING;
         SeekAnimChannel(actor, 0xF, 0x1F4);
         break;
     case MOVEMENT_POSE_LANDING_SEARCH:
-        flags |= 0x40000000;
+        flags |= RENDER_SLOT_ANIM_HOLD;
         break;
     case MOVEMENT_POSE_WALL_SPLAT:
-        flags |= 0x40000000;
+        flags |= RENDER_SLOT_ANIM_HOLD;
         newPhase = 9;
         break;
     case MOVEMENT_POSE_CATAPULT_WHIFF:
@@ -560,11 +560,11 @@ void SetMovementPose(Actor *actor, s32 pose) {
         flags |= RENDER_SLOT_CATAPULT_HIT;
         /* fallthrough */
     case MOVEMENT_POSE_CATAPULT_READY:
-        flags |= 0x40000000;
+        flags |= RENDER_SLOT_ANIM_HOLD;
         newPhase = 3;
         break;
     case MOVEMENT_POSE_ACTION_ANIM:
-        flags |= 0x40000000;
+        flags |= RENDER_SLOT_ANIM_HOLD;
         newPhase = 0x18;
         break;
     }
@@ -1926,7 +1926,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 
             {
                 s32 flags = extra->flags;
-                if (!(flags & 0x10)) {
+                if (!(flags & RENDER_SLOT_GROUND_TOUCHED)) {
                     extra->flags = flags | RENDER_SLOT_GROUND_TOUCHED;
                     PlaySfxAtPositionB((extra->modelKind == 7) ? (s32) SFX_GROUND_TOUCH_WADSWORTH : (s32) SFX_GROUND_TOUCH, &actor->pos, 100.0f);
                 }
@@ -2153,7 +2153,7 @@ void UpdateGroundLedgeProbeMovementState(Actor *actor, RenderSlotExtraData *extr
             spProbe.y = -(nd + ((nx * spProbe.x) + (nz * spProbe.z))) / ny;
             band = RefineActorGroundY(actor, extra, &spProbe, extra->rootPos.z);
 
-            if (band == 0x10) {
+            if (band == REFINE_GROUND_NODE_FOUND) {
                 extra->surface = g_scene->octree->cachedKind;
             } else {
                 extra->surface = 0;
@@ -3880,7 +3880,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
         pos.y = -(plane->d + ((plane->normal.x * pos.x) + (plane->normal.z * pos.z))) / plane->normal.y;
         band = RefineActorGroundY(actor, extra, &pos, extra->rootPos.z);
 
-        if (band == 0x10) {
+        if (band == REFINE_GROUND_NODE_FOUND) {
             extra->surface = g_scene->octree->cachedKind;
         } else {
             extra->surface = 0;
@@ -3930,12 +3930,12 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
 
     kind = extra->pose;
     surface = extra->surface & SURFACE_TYPE_MASK;
-    if (kind == 0x1A && surface != 0x300) {
+    if (kind == MOVEMENT_POSE_SLIDE_GROUND_300 && surface != 0x300) {
         JitterHeading(extra, 0.0f);
         if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
             AbandonGroundMovement(actor, extra);
         }
-    } else if (kind == 0x1D && surface != 0x700) {
+    } else if (kind == MOVEMENT_POSE_SLIDE_GROUND_700 && surface != 0x700) {
         if (surface == 0x400) {
             SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_400);
         } else {
@@ -3952,7 +3952,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
         }
     }
 
-    if ((s32) g_levelData->courseIndex != 0x13 || extra->prevPose != 0x17) {
+    if ((s32) g_levelData->courseIndex != COURSE_TECHTRON_4 || extra->prevPose != MOVEMENT_POSE_WALL_SPLAT) {
         ProbeForWall(actor, extra);
     }
 }
@@ -4001,7 +4001,7 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
         pos.y = -(plane->d + ((plane->normal.x * pos.x) + (plane->normal.z * pos.z))) / plane->normal.y;
         band = RefineActorGroundY(actor, extra, &pos, extra->rootPos.z);
 
-        if (band == 0x10) {
+        if (band == REFINE_GROUND_NODE_FOUND) {
             extra->surface = g_scene->octree->cachedKind;
         } else {
             extra->surface = 0;
@@ -4195,7 +4195,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
 
                 posAccum.y = -(hit->d + ((hit->normal.x * posAccum.x) + (hit->normal.z * posAccum.z))) / hit->normal.y;
 
-                if (RefineActorGroundY(actor, obj, &posAccum, obj->rootPos.z) == 0x10) {
+                if (RefineActorGroundY(actor, obj, &posAccum, obj->rootPos.z) == REFINE_GROUND_NODE_FOUND) {
                     obj->surface = g_scene->octree->cachedKind;
                 } else {
                     obj->surface = 0;
@@ -4737,13 +4737,13 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
             outDist = -FLT_MAX;
         }
         if (found != 0) {
-            flags = 0x10;
+            flags = REFINE_GROUND_NODE_FOUND;
         }
 
         probe.pos = *pos;
         flags |= FindSurfacesAboveAndBelow(&probe);
 
-        code = flags & 3;
+        code = flags & GROUND_PROBE_FLOOR_AND_CEILING;
 
         switch (code) {
         case 0:
@@ -4751,17 +4751,17 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
                 outDist += weight;
             }
             break;
-        case 1:
+        case GROUND_PROBE_FLOOR:
         doCode1:
             if (probe.floorY > outDist) {
                 outDist = probe.floorY + weight;
                 obj->groundNode = probe.floorNode;
             } else {
                 outDist += weight;
-                flags &= ~3;
+                flags &= ~GROUND_PROBE_FLOOR_AND_CEILING;
             }
             break;
-        case 2:
+        case GROUND_PROBE_CEILING:
         doThreshold:
             {
                 f32 threshold = pos->y + actor->extentMax.y - actor->extentMin.y;
@@ -4772,7 +4772,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
                 }
             }
             break;
-        case 3:
+        case GROUND_PROBE_FLOOR_AND_CEILING:
             if ((probe.ceilY - pos->y) < (pos->y - probe.floorY)) {
                 goto doThreshold;
             }

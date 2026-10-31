@@ -184,34 +184,34 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
     } else {
         best = groundY;
     }
-    bits = FindSurfacesAboveAndBelow(&probe) & 3;
+    bits = FindSurfacesAboveAndBelow(&probe) & GROUND_PROBE_FLOOR_AND_CEILING;
     switch (bits) {
     case 0:
         probe.floorY = -3.4028235e+38f;
         probe.ceilY = 3.4028235e+38f;
         break;
-    case 1:
+    case GROUND_PROBE_FLOOR:
         if (probe.floorY > groundY) {
-            bits &= ~1;
+            bits &= ~GROUND_PROBE_FLOOR;
             groundY = probe.floorY;
             probe.floorY = -3.4028235e+38f;
         }
         break;
-    case 2:
+    case GROUND_PROBE_CEILING:
         if (probe.ceilY < groundY) {
-            bits &= ~2;
+            bits &= ~GROUND_PROBE_CEILING;
             groundY = probe.ceilY;
             probe.ceilY = 3.4028235e+38f;
         }
         break;
-    case 3:
+    case GROUND_PROBE_FLOOR_AND_CEILING:
         if (probe.floorY > groundY) {
-            bits &= ~1;
+            bits &= ~GROUND_PROBE_FLOOR;
             groundY = probe.floorY;
             probe.floorY = -3.4028235e+38f;
         }
         if (probe.ceilY < groundY) {
-            bits &= ~2;
+            bits &= ~GROUND_PROBE_CEILING;
             groundY = probe.ceilY;
             probe.ceilY = 3.4028235e+38f;
         }

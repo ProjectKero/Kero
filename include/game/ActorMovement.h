@@ -85,6 +85,12 @@ void AbandonGroundMovement(Actor *actor, struct RenderSlotExtraData *obj);
  * and returns the node found (or NULL). */
 void *FindGroundUnderActor(Actor *actor, struct RenderSlotExtraData *obj, Vec *pos, Vec *outNormal);
 
+/* RefineActorGroundY's result: REFINE_GROUND_CONTACT_HELD when the cached contact node still
+ * holds; otherwise the nearest-node search's REFINE_GROUND_NODE_FOUND (0x10) if it found a node,
+ * ORed with the GROUND_PROBE_* bits of the surfaces around the actor. */
+#define REFINE_GROUND_CONTACT_HELD 0x8
+#define REFINE_GROUND_NODE_FOUND 0x10
+
 /* Moves `pos` (a walker's position) onto the ground under it: the cached
  * contact node's surface, else the nearest octree node or probed surface,
  * with `weight` added to the height. Returns 8 for the contact node,
