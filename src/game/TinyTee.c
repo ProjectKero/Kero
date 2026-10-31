@@ -160,7 +160,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
     body->angleSpread = 0.0f;
     body->speedSpread = 0.0f;
     body->aimSpread = 0.0f;
-    body->state = 0;
+    body->state = TINY_TEE_STATE_WAITING;
     body->unused15 = 0;
     body->used = 0;
     body->event = event;
@@ -243,8 +243,8 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
         TinyTeeBody *nextBody = &((TinyTeeExtraData *) next->extraData)->body;
 
         if (IsNearActorCode7(player, next, 0.09f)) {
-            body->state = 4;
-            nextBody->state = 1;
+            body->state = TINY_TEE_STATE_WAIT_LEAVE;
+            nextBody->state = TINY_TEE_STATE_HOLDING;
             nextBody->armed = 1;
             StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 2);
             if (g_actorCode07Sfx == NULL) {
@@ -264,7 +264,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
             PullPlayerOntoTee(player, dt, actor, actor);
             return;
         }
-        body->state = 2;
+        body->state = TINY_TEE_STATE_THROW;
     }
 }
 
@@ -298,7 +298,7 @@ static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *b
     spreadA = RANDOM_SPREAD(body->speedSpread);
     spreadB = RANDOM_SPREAD(body->angleSpread);
     ResetWalkerForLaunch(player, 0, body->launchSpeed + spreadA, body->launchAngle + spreadB);
-    body->state = 3;
+    body->state = TINY_TEE_STATE_REST;
     body->restTimer = 1.0f;
     actor->flags &= ~ACTOR_FLAG_SOLID;
     if (g_actorCode07Sfx != NULL) {
@@ -329,7 +329,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
 
     if (body->paused == 0) {
         switch (body->state) {
-        case 0: {
+        case TINY_TEE_STATE_WAITING: {
             Actor *player = g_levelData->player;
 
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
@@ -338,7 +338,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
                     RenderSlotExtraData *playerExtra = player->extraData;
 
                     if (playerExtra->pose != MOVEMENT_POSE_RESTED && body->used == 0) {
-                        body->state = 1;
+                        body->state = TINY_TEE_STATE_HOLDING;
                         playerExtra->pose = MOVEMENT_POSE_GRABBED;
                         body->used = 1;
                         PlaySfxAtPositionB(SFX_TINY_TEE_STEP_ON, &actor->pos, 20.0f);
@@ -350,31 +350,31 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
             }
             break;
         }
-        case 1:
+        case TINY_TEE_STATE_HOLDING:
             TickTinyTeeHolding(scene, actor, body);
             break;
-        case 2:
+        case TINY_TEE_STATE_THROW:
             ThrowTinyTeePlayer(scene, actor, body);
             break;
-        case 3:
+        case TINY_TEE_STATE_REST:
             body->restTimer = body->restTimer - scene->frameDt;
             if (!(body->restTimer > 0.0f)) {
-                body->state = 4;
+                body->state = TINY_TEE_STATE_WAIT_LEAVE;
                 StartKeroFiberAt(g_scene->vm, body->event, (s32) actor, 4);
             }
             break;
-        case 4: {
+        case TINY_TEE_STATE_WAIT_LEAVE: {
             Actor *player = g_levelData->player;
 
             if (player == NULL) {
                 body->armed = 0;
                 actor->flags |= ACTOR_FLAG_SOLID;
-                body->state = 0;
+                body->state = TINY_TEE_STATE_WAITING;
             }
             if (!IsNearActorCode7(player, actor, 1.0f)) {
                 body->armed = 0;
                 actor->flags |= ACTOR_FLAG_SOLID;
-                body->state = 0;
+                body->state = TINY_TEE_STATE_WAITING;
             }
             break;
         }

@@ -5,6 +5,15 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
+/* TinyTeeBody.state: tees in a list hand the player on from one to the next and the last throws it. */
+typedef enum TinyTeeState {
+    TINY_TEE_STATE_WAITING = 0,    /* swells while the player is near; once armed, takes it */
+    TINY_TEE_STATE_HOLDING = 1,    /* the player is eased toward the tee, or on to the next one */
+    TINY_TEE_STATE_THROW = 2,      /* throws the player along the tee's direction with a random spread */
+    TINY_TEE_STATE_REST = 3,       /* a one second rest after the throw */
+    TINY_TEE_STATE_WAIT_LEAVE = 4  /* waits for the player to leave before it can take it again */
+} TinyTeeState;
+
 /* The part of the extra data of a code 7 actor (made by InitTinyTee)
  * from +0x1C. Offsets in the comments are from the start of the body. Only
  * the fields the code touches are named. */
@@ -14,7 +23,7 @@ typedef struct TinyTeeBody {
     u8 pad08[4];
     Actor *child;                 /* 0x0C: its AllocChildActorWithShapeRecordBuffer child */
     s32 event;                    /* 0x10: the event index the actor starts at each phase */
-    u8 state;                     /* 0x14: which phase TickTinyTee is in */
+    u8 state;                     /* 0x14: a TinyTeeState */
     u8 unused15;                  /* 0x15: cleared by InitTinyTee, never read */
     u8 paused;                    /* 0x16: nonzero freezes the phases (Increment/ResumeTinyTee) */
     u8 armed;                     /* 0x17 */
