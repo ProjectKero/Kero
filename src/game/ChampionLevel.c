@@ -687,7 +687,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     level->aimTrail->count = 0;
                 }
 
-                if (level->flags & (LEVEL_FLAG_SHORT_SHOT | LEVEL_FLAG_SPEED_BOOSTED)) {
+                if (level->flags & (LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED)) {
                     if (level->fadeTime < 1.0f) {
                         level->fadeTime += (1.0f / 30.0f);
                         if (level->fadeTime > 1.0f) {
@@ -786,7 +786,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
 
     frog = rec->frog;
     catapult = rec->catapult;
-    if (!(level->flags & LEVEL_FLAG_SHORT_SHOT)) {
+    if (!(level->flags & LEVEL_FLAG_WHIFF)) {
         PlaceAimTurnChildActors(rec, frog, catapult);
         catapult->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         SetTargetIdAndFlag(catapult, 0);
@@ -993,7 +993,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
 
             {
                 s32 flags = level->flags;
-                level->flags = (flags & ~(LEVEL_FLAG_SHORT_SHOT | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING));
+                level->flags = (flags & ~(LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING));
                 SetCharacterReaction(rec, 1);
             }
 
@@ -1004,7 +1004,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 childA = rec2->frog;
                 childB = GetCatapult(rec2);
 
-                if (!(level->flags & LEVEL_FLAG_SHORT_SHOT)) {
+                if (!(level->flags & LEVEL_FLAG_WHIFF)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     childB->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     SetTargetIdAndFlag(childB, 0);
@@ -1062,9 +1062,9 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         dist = ComputeXZDistance(&aimDelta.x);
 
                         if (dist < 2.0f) {
-                            level->flags |= LEVEL_FLAG_SHORT_SHOT;
+                            level->flags |= LEVEL_FLAG_WHIFF;
                         } else {
-                            level->flags &= ~LEVEL_FLAG_SHORT_SHOT;
+                            level->flags &= ~LEVEL_FLAG_WHIFF;
                         }
 
                         {
@@ -1464,11 +1464,11 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         s32 flags = level->flags;
         if (flags & 1) {
             if (level->aimDistance > 4.0f) {
-                level->flags = (flags & ~LEVEL_FLAG_SHORT_SHOT);
+                level->flags = (flags & ~LEVEL_FLAG_WHIFF);
                 RefreshChampionAimReticle(level);
             }
         } else if (level->aimDistance < 2.0f) {
-            level->flags = (flags | LEVEL_FLAG_SHORT_SHOT);
+            level->flags = (flags | LEVEL_FLAG_WHIFF);
             RefreshChampionAimReticle(level);
         }
     }
@@ -1585,7 +1585,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         SetSceneViewFollowTarget(view, frog, 0.0f, 1.0f, 0.0f);
         view->status = 4U;
 
-        if (level->flags & LEVEL_FLAG_SHORT_SHOT) {
+        if (level->flags & LEVEL_FLAG_WHIFF) {
             SetCharacterReaction(rec, 5);
             kind = 6;
             StartWalkerSweep(frog, &level->sweep, &level->shot);
@@ -1690,7 +1690,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         level->snapshotHead = 0;
                         level->player = frog;
                         SetTargetIdAndFlag(childB, 1);
-                        if (level->flags & LEVEL_FLAG_SHORT_SHOT) {
+                        if (level->flags & LEVEL_FLAG_WHIFF) {
                             SetMovementPose(frog, 3);
                             PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 100.0f);
                             if (rec->padSlotIndex >= 0) {
@@ -2189,7 +2189,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
                 NormalizeVec3(&actor->rot[0]);
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
-                if (!(levelData->flags & LEVEL_FLAG_SHORT_SHOT)) {
+                if (!(levelData->flags & LEVEL_FLAG_WHIFF)) {
                     PlaceAimTurnChildActors(rec, actor, GetCatapult(rec));
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
@@ -2248,7 +2248,7 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
     NormalizeVec3(&actor->rot[0]);
     CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
     NormalizeVec3(&actor->rot[1]);
-    if (!(level->flags & LEVEL_FLAG_SHORT_SHOT)) {
+    if (!(level->flags & LEVEL_FLAG_WHIFF)) {
         PlaceAimTurnChildActors(player, actor, GetCatapult(player));
     } else {
         PlaceAimTurnChildActors(player, actor, NULL);
@@ -2581,7 +2581,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done) {
                 f32 quotient = (9.81f * level->sweep.gravityScale) / gate;
 
                 level->sweep.speed = dist * FastSqrt(quotient);
-                if (level->flags & LEVEL_FLAG_SHORT_SHOT) {
+                if (level->flags & LEVEL_FLAG_WHIFF) {
                     break;
                 }
                 if (level->sweep.speed > level->sweep.maxSpeed) {

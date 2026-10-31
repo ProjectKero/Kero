@@ -813,7 +813,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             ((IndexedElementArray *) trail)->count = 0;
         }
 
-        if (level->flags & (LEVEL_FLAG_SHORT_SHOT | LEVEL_FLAG_SPEED_BOOSTED)) {
+        if (level->flags & (LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED)) {
             if (level->fadeTime < 1.0f) {
                 level->fadeTime += 0.033333335f;
                 if (level->fadeTime > 1.0f) {
@@ -1104,7 +1104,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             SetCharacterReaction(rec, 0);
             SetMovementPose(anim, 0);
-            lv->flags &= ~(LEVEL_FLAG_SHORT_SHOT | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING);
+            lv->flags &= ~(LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING);
             view = ActivateSceneView(scene, 0);
             view->status = 1;
             ResetSceneViewOrbit(view);
@@ -1172,9 +1172,9 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
                 dist = DistanceXZBetween(&level->aimFrom, &level->aimTarget);
                 if (dist < 2.0f) {
-                    lv->flags |= LEVEL_FLAG_SHORT_SHOT;
+                    lv->flags |= LEVEL_FLAG_WHIFF;
                 } else {
-                    lv->flags &= ~LEVEL_FLAG_SHORT_SHOT;
+                    lv->flags &= ~LEVEL_FLAG_WHIFF;
                 }
 
                 teePos = (u8 *) &level->sweep.landing;
@@ -1689,7 +1689,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         SetSceneViewFollowTarget(actor, anim, 0.0f, 1.0f, 0.0f);
         actor->status = 4;
 
-        if (lv->flags & LEVEL_FLAG_SHORT_SHOT) {
+        if (lv->flags & LEVEL_FLAG_WHIFF) {
             SetCharacterReaction(rec, 5);
             kind = 6;
             StartWalkerSweep(anim, &level->sweep, &level->shot);
@@ -1785,7 +1785,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 level->snapshotHead = 0;
                 level->player = anim;
                 SetTargetIdAndFlag(childB, 1);
-                if (lv->flags & LEVEL_FLAG_SHORT_SHOT) {
+                if (lv->flags & LEVEL_FLAG_WHIFF) {
                     SetMovementPose(anim, 3);
                     PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
@@ -2234,7 +2234,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
                 NormalizeVec3(&actor->rot[0]);
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
-                if (!(levelData->flags & LEVEL_FLAG_SHORT_SHOT)) {
+                if (!(levelData->flags & LEVEL_FLAG_WHIFF)) {
                     PlaceAimTurnChildActors(rec, actor, rec->catapult);
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
@@ -2296,7 +2296,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done) {
             gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
             if (gate > 0.0f) {
                 level->sweep.speed = dist * FastSqrt((9.81f * level->sweep.gravityScale) / gate);
-                if (level->flags & LEVEL_FLAG_SHORT_SHOT) {
+                if (level->flags & LEVEL_FLAG_WHIFF) {
                     break;
                 }
                 if (level->sweep.speed > level->sweep.maxSpeed) {

@@ -395,8 +395,8 @@ typedef struct LevelData {
 } LevelData;
 
 /* LevelData.flags: the aim point is within 2 units of the tee (back out
- * past 4), so the shot is a short one */
-#define LEVEL_FLAG_SHORT_SHOT 0x1
+ * past 4), so the frog whiffs the catapult (movement pose 3) */
+#define LEVEL_FLAG_WHIFF 0x1
 
 /* LevelData.flags: the sweep's speed is above its maxSpeed, which recolours
  * the aim ribbon */
