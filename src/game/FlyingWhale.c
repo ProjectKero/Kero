@@ -64,7 +64,7 @@ Actor *InitFlyingWhale(Actor *owner, const Vec *pos) {
     extra->flags = 0;
     extra->colliderCount = 0;
     extra->owner = owner;
-    extra->state = 6;
+    extra->state = FLYING_WHALE_STATE_RESET;
     extra->countB = 2;
 
     return newActor;
@@ -208,7 +208,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, void *unused, FlyingWhaleExtraData *c
                 SwitchAnimChannel(ctx->owner, 1);
                 ((RenderSlotExtraData *) ctx->owner->extraData)->flags |= RENDER_SLOT_ANIM_HOLD;
                 ctx->flags &= ~FLYING_WHALE_FLAG_PATH_A;
-                ctx->state = 1;
+                ctx->state = FLYING_WHALE_STATE_CATCH;
                 visual = ctx->owner;
                 StartActorEvent(visual, 1);
                 PlaySfxAtPositionB(SFX_FLYING_WHALE_STOP_WAIT, &ctx->owner->pos, 50.0f);
@@ -359,10 +359,10 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
     s32 i;
 
     switch (extra->state) {
-    case 0:
+    case FLYING_WHALE_STATE_WAITING:
         UpdateFlyingWhaleWaiting(scene, actor, extra);
         break;
-    case 1:
+    case FLYING_WHALE_STATE_CATCH:
         ownerExtra = PlayFlyingWhaleHoldSound(extra);
         if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
             StartActorEvent(extra->owner, 2);
@@ -371,14 +371,14 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
             extra->flags |= FLYING_WHALE_FLAG_PATH_B;
             ownerExtra->pendingAnim = 2;
             ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
-            extra->state = 2;
+            extra->state = FLYING_WHALE_STATE_CARRY;
         }
         break;
-    case 2:
+    case FLYING_WHALE_STATE_CARRY:
         player = GetCarriedPlayer(extra);
         if (extra->index >= extra->ringValue) {
             ((RenderSlotExtraData *) extra->owner->extraData)->pendingAnim = 3;
-            extra->state = 3;
+            extra->state = FLYING_WHALE_STATE_THROW;
         } else if (player != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
             f32 whole;
             f32 next = extra->timer + scene->frameDt;
@@ -390,7 +390,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
             extra->timer = next;
         }
         break;
-    case 3:
+    case FLYING_WHALE_STATE_THROW:
         player = GetCarriedPlayer(extra);
         ownerExtra = extra->owner->extraData;
         ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
@@ -400,7 +400,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
                 ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
             } else {
                 ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
-                extra->state = 4;
+                extra->state = FLYING_WHALE_STATE_THROWN;
                 ownerExtra->pendingAnim = 4;
                 break;
             }
@@ -418,15 +418,15 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
             }
             PlaySfxAtPositionB(SFX_FROG_LET_GO_BIRD_WHALE, &player->pos, 50.0f);
             extra->player = NULL;
-            extra->state = 4;
+            extra->state = FLYING_WHALE_STATE_THROWN;
             extra->flags &= ~FLYING_WHALE_FLAG_HOLD_SOUND;
             ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
             StartActorEvent(extra->owner, 3);
         }
         break;
-    case 6: {
+    case FLYING_WHALE_STATE_RESET: {
         StartFlyingWhaleIndex(extra, 0);
-        extra->state = 0;
+        extra->state = FLYING_WHALE_STATE_WAITING;
         extra->flags = FLYING_WHALE_FLAG_PATH_A;
         ResetFlyingWhaleColliders(actor);
         SwitchAnimChannel(extra->owner, 0);
@@ -449,8 +449,8 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
     AdvanceAnimTimerAndEvaluate(extra->owner, scene->frameDt);
     if (MoveFlyingWhaleOwner(scene, actor, extra, scene->frameDt) == 0) {
         StartActorEvent(extra->owner, 4);
-        extra->state &= ~4;
-        extra->state = 6;
+        extra->state &= ~FLYING_WHALE_STATE_THROWN;
+        extra->state = FLYING_WHALE_STATE_RESET;
     }
     if (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) {
         player = GetCarriedPlayer(extra);

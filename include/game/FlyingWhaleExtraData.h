@@ -6,6 +6,17 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
+/* FlyingWhaleExtraData.state: the whale waits for the level's player, catches it, carries it along
+ * its path and flings it out. */
+typedef enum FlyingWhaleState {
+    FLYING_WHALE_STATE_WAITING = 0, /* waits for the player to come close */
+    FLYING_WHALE_STATE_CATCH = 1,   /* the catch animation plays; at its end the path starts */
+    FLYING_WHALE_STATE_CARRY = 2,   /* carries the player; counts rounds, with the hazard event on a timer */
+    FLYING_WHALE_STATE_THROW = 3,   /* holds the player until the throwing frame, then flings it */
+    FLYING_WHALE_STATE_THROWN = 4,  /* the player is gone; the whale finishes its path */
+    FLYING_WHALE_STATE_RESET = 6    /* end of the path: back to rest (also the state after Init) */
+} FlyingWhaleState;
+
 /* Actor.extraData of the Flying Whale (code 0x29, ice; InitFlyingWhale): it
  * waits at `home`, picks up a frog that lands on its tour button, carries
  * it round and flings it out. `owner` is the actor that is drawn and moved
@@ -20,7 +31,7 @@ typedef struct FlyingWhaleExtraData {
 
     struct Actor *player;   /* 0x1C: the player it has caught, or NULL */
     f32 timer;              /* 0x20 */
-    u8 state;               /* 0x24 */
+    u8 state;               /* 0x24: a FlyingWhaleState */
     u8 index;               /* 0x25: the path segment it is on, or the number of catches */
     u16 flags;              /* 0x26: FLYING_WHALE_FLAG_* */
     Vec home;               /* 0x28: where the creature sits on the ground */
