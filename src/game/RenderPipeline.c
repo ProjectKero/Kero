@@ -1362,18 +1362,24 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  * step. */
 static inline void RemapTevColorInputs(RenderState *rs, TevStageRecord *stage, s32 stageIndex, u32 param,
                                        s32 chanMask, s32 sel) {
-    BOOL changed = FALSE;
-    u8 *entry = g_tevColorPresets[stage->terminator & 0x7F];
+    s32 lookup;
+    BOOL changed;
+    u8 *entry;
     s32 i;
     s32 rascMask;
-    s32 lookup = g_tevColorInputRemap[param & 0xF];
+
+    changed = FALSE;
+    entry = g_tevColorPresets[stage->terminator & 0x7F];
+    lookup = g_tevColorInputRemap[param & 0xF];
 
     if (stageIndex == 0 && lookup == 0) lookup = 0xA;
 
     for (i = rascMask = 0; i < 4; i++) {
         if ((entry[i] & ~1) == sel) {
-            if ((&stage->colorInA)[i] != entry[i] - sel + lookup) {
-                (&stage->colorInA)[i] = entry[i] - sel + lookup;
+            s32 value = entry[i] - sel + lookup;
+
+            if ((&stage->colorInA)[i] != value) {
+                (&stage->colorInA)[i] = value;
                 changed = TRUE;
             }
         }
@@ -1397,7 +1403,7 @@ static inline void RemapTevColorInputs(RenderState *rs, TevStageRecord *stage, s
 /**
  * @note Address: 0x801328AC
  * @note Size: 0x76C
- * @note Match: 99.64% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Configures one TEV stage's slot option: `code` (0-0x1E, a jump table)
  * selects which sub-field(s) of the `stageIndex`th TevStageRecord to update
