@@ -1066,10 +1066,10 @@ void DrawAlphaBlendedOffsetQuad(void *screen, f32 *board, f32 boardW, f32 boardH
 static inline void BeginMarkerBoardQuads(void) {
     SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
     SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
+    SetTevOrder(0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
     SetTexCoordGenCount(0);
     DisableTexCoordGen(0, 1, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
+    SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     SetTexCoordGenCount(1);
     EnableAlphaBlend();
     FlushChannelState();

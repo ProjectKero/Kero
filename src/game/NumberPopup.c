@@ -369,7 +369,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 0x40);
     SetRenderOption(RENDER_OPTION_Z_COMP_LOC, FALSE);
     DisableTexCoordGen(0, 0, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
+    SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     SetTexCoordGenCount(1);
     ClearVtxDesc(GX_VTXFMT0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);

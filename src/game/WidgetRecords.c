@@ -959,14 +959,14 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
     BindTexture(atlas->textureId);
     SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
     SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
-    SetTevOrderChannel(0, 4);
+    SetTevOrderChannel(0, GX_COLOR0A0);
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 4);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 3);
     SetSlotOption(1, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
     SetSlotOption(2, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(2, SLOT_OPTION_ALPHA_PRESET, 1);
     SetRenderOption(RENDER_OPTION_TEV_COLOR2, cursor.color);
-    SetTevColorIn(1, 0xF, 0, 6, 0xF);
+    SetTevColorIn(1, GX_CC_ZERO, GX_CC_CPREV, GX_CC_C2, GX_CC_ZERO);
     SetPosTexColorVtxFormat();
 
     cursor.y = record->textOffsetY;

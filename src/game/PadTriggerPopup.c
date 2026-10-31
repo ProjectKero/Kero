@@ -42,7 +42,7 @@ static inline void DrawPadTriggerPopupFrame(PadTriggerPopupFrame *frame, u32 col
 
     SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
     SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
-    SetTevOrderChannel(0, 4);
+    SetTevOrderChannel(0, GX_COLOR0A0);
     FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -602,7 +602,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
-    SetTevOrderChannel(0, 4);
+    SetTevOrderChannel(0, GX_COLOR0A0);
     FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);

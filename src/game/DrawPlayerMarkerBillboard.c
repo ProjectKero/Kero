@@ -110,7 +110,7 @@ void DrawPlayerMarkerBillboard(LevelData *level, Actor *actor, s32 playerIndex) 
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
-    SetTevOrder(0, 0, 0, 0xFF);
+    SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
     SetPosTexVtxFormat();
     FlushChannelState();
 

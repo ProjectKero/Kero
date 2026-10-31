@@ -1159,7 +1159,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
             SetTexCoordGenCount(0);
-            SetTevOrder(0, 0xFF, 0xFF, 4);
+            SetTevOrder(0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
             FlushChannelState();
 
             params.v[2] = 1.0f;

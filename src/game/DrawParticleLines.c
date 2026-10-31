@@ -60,7 +60,7 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
-        SetTevOrder(0, 0xFF, 0xFF, 4);
+        SetTevOrder(0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
         ClearVtxDesc(0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);

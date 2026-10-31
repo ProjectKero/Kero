@@ -279,9 +279,9 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
         DisableTexCoordGen(0, 0, 4, 0x3C);
         DisableTexCoordGen(1, 0, 5, 0x3C);
-        SetTevOrder(0, 0, 0, 0xFF);
-        SetTevOrder(1, 1, 1, 0xFF);
-        SetTevOrder(2, 0xFF, 0xFF, 4);
+        SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+        SetTevOrder(1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
+        SetTevOrder(2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
         SetTexCoordGenCount(2);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);

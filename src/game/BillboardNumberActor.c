@@ -547,7 +547,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
     BindTexture(prim->textureId);
     SetChannelMtx(RS_MTX_TEX_FIRST, g_rotatingTexMtx);
     g_renderState.texMtxSlotMask |= 1;
-    SetTexCoordGenMtx(0, 0x1E);
+    SetTexCoordGenMtx(0, GX_TEXMTX0);
     vertices = (u8 *) prim->vertices;
     uvSetCount = prim->uvSetCount;
     uv = vertices + prim->vertexCount * 0x14;

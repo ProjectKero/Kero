@@ -323,9 +323,9 @@ void SetTexturedBlendState(void) {
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
-    SetTevOrder(0, 0xFF, 0xFF, 4);
+    SetTevOrder(0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
     SetTexCoordGenCount(0);
-    SetTevOrder(0, 0, 0, 4);
+    SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     SetTexCoordGenCount(1);
 }
 

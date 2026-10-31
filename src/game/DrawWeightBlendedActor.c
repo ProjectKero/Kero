@@ -81,7 +81,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             g_renderState.texMtxSlotMask |= 1;
             SetChannelMtx(RS_MTX_TEX_FIRST, slot->texMtx);
             DisableTexCoordGen(0, 0, 4, 0x1E);
-            SetTevOrder(0, 0, 0, 4);
+            SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
             SetTexCoordGenCount(1);
             break;
         }

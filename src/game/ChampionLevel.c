@@ -3183,7 +3183,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 x0, f32 y0, 
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
     SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
     SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
+    SetTevOrder(0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
     SetTexCoordGenCount(0);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
@@ -3228,7 +3228,7 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
     SetChannelMtx(RS_MTX_TEX_FIRST, mtx.m);
 
     g_renderState.texMtxSlotMask |= 1;
-    SetTexCoordGenMtx(0, 0x1E);
+    SetTexCoordGenMtx(0, GX_TEXMTX0);
 
     return 1;
 }
