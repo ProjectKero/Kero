@@ -369,11 +369,11 @@ void InitResultsState(void) {
  *    reason 1 with an active course, also sets the course's world in
  *    worldMask and its rival in rivalsBeatenMask, marks the course cleared
  *    (counting progress) unless the rival is character 1, counts
- *    rivalWins, and calls SetUnlockFlag(0) once all 5 worlds are set.
+ *    rivalWins, and calls SetUnlockFlag(CLIP_ALL_WORLDS_WON) once all 5 worlds are set.
  *    Reason 1 then sets the course's world in championFlags for the first
  *    finisher whose +4 byte is 1 (all 5 worlds unlock Bottle Cap 1), and
  *    bumps championWins (up to 40; 20 and 40 unlock Bottle Caps 0x2C and
- *    0x2B) and winStreak (up to 10; 5 and 10 call SetUnlockFlag(2)/(5)).
+ *    0x2B) and winStreak (up to 10; 5 and 10 call SetUnlockFlag(CLIP_WIN_STREAK_5)/(5)).
  *    A reason-1 loss instead bumps championLosses (up to 10; the 10th
  *    unlocks Bottle Cap 0x2A) and resets winStreak.
  *  - 7 also sets championFlags bit 0x80. Reason 7 is the tutorial exit
@@ -445,7 +445,7 @@ void ExitResultsState(void) {
                 }
                 g_currentSaveSlot->rivalWins[g_activeCourse->characterId]++;
                 if (g_currentSaveSlot->worldMask == 0x1F) {
-                    SetUnlockFlag(0);
+                    SetUnlockFlag(CLIP_ALL_WORLDS_WON);
                 }
             }
 
@@ -466,7 +466,7 @@ void ExitResultsState(void) {
                             default: group = (g_levelTransitionParams.courseIndex - 8) / 4; break;
                             }
                             g_currentSaveSlot->championFlags = (g_currentSaveSlot->championFlags | (1 << group));
-                            if ((g_currentSaveSlot->championFlags & 0x1F) == 0x1F) {
+                            if ((g_currentSaveSlot->championFlags & CHAMPION_FLAGS_WORLDS) == CHAMPION_FLAGS_WORLDS) {
                                 UnlockBottleCap(BOTTLE_CAP_PICWICK);
                             }
                             break;
@@ -488,10 +488,10 @@ void ExitResultsState(void) {
                 if (g_currentSaveSlot->winStreak < 0xA) {
                     g_currentSaveSlot->winStreak += 1;
                     if (g_currentSaveSlot->winStreak >= 5) {
-                        SetUnlockFlag(2);
+                        SetUnlockFlag(CLIP_WIN_STREAK_5);
                     }
                     if (g_currentSaveSlot->winStreak >= 0xA) {
-                        SetUnlockFlag(5);
+                        SetUnlockFlag(CLIP_WIN_STREAK_10);
                     }
                 }
             }
@@ -506,7 +506,7 @@ void ExitResultsState(void) {
         }
 
         if (g_levelTransitionParams.exitReason == LEVEL_MODE_TUTORIAL) {
-            g_currentSaveSlot->championFlags |= 0x80;
+            g_currentSaveSlot->championFlags |= CHAMPION_FLAG_TUTORIAL_DONE;
         }
     }
 

@@ -390,7 +390,7 @@ s32 UpdateJpTitleMenuPhase(void *arg, PadSlot *pad, f32 dt) {
 
             if (flags == 0) {
                 next = 2;
-            } else if (g_currentSaveSlot->progress == 0xF && !(flags & 0x40)) {
+            } else if (g_currentSaveSlot->progress == 0xF && !(flags & CHAMPION_FLAG_ENDING_SEEN)) {
                 next = 3;
             } else {
                 next = 1;
@@ -500,7 +500,7 @@ s32 UpdateJpTitleMoviePhase(void *arg, PadSlot *pad, f32 dt) {
             } else {
                 memset(&g_levelTransitionParams, 0, sizeof(LevelTransitionParams));
                 g_currentSaveSlot->courseHole = 0;
-                g_currentSaveSlot->championFlags |= 0x40;
+                g_currentSaveSlot->championFlags |= CHAMPION_FLAG_ENDING_SEEN;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
             }

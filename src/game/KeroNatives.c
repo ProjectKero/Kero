@@ -3462,7 +3462,7 @@ void OpGetRenderSlotModelKind(KeroFiber *dest, void *stackRaw) {
  *
  * Collects Bottle Cap `capIndex`: if its bottleCaps bit is clear, sets it, raises
  * bottleCapNotice (the world hub's "New BottleCap!" popup) and counts it in
- * bottleCapCount, up to 30, calling SetUnlockFlag(1), (4) and (6) once the
+ * bottleCapCount, up to 30, calling SetUnlockFlag(CLIP_CAPS_10), (4) and (6) once the
  * count reaches 10, 20 and 30.
  */
 void UnlockBottleCap(s32 capIndex) {
@@ -3485,13 +3485,13 @@ void UnlockBottleCap(s32 capIndex) {
     (g_currentSaveSlot->bottleCapCount)++;
 
     if (g_currentSaveSlot->bottleCapCount >= 0xA) {
-        SetUnlockFlag(1);
+        SetUnlockFlag(CLIP_CAPS_10);
     }
     if (g_currentSaveSlot->bottleCapCount >= 0x14) {
-        SetUnlockFlag(4);
+        SetUnlockFlag(CLIP_CAPS_20);
     }
     if (g_currentSaveSlot->bottleCapCount >= 0x1E) {
-        SetUnlockFlag(6);
+        SetUnlockFlag(CLIP_CAPS_30);
     }
 }
 
@@ -3534,13 +3534,13 @@ void OpUnlockBottleCap(KeroFiber *dest, void *stackRaw) {
     (g_currentSaveSlot->bottleCapCount)++;
 
     if (g_currentSaveSlot->bottleCapCount >= 0xA) {
-        SetUnlockFlag(1);
+        SetUnlockFlag(CLIP_CAPS_10);
     }
     if (g_currentSaveSlot->bottleCapCount >= 0x14) {
-        SetUnlockFlag(4);
+        SetUnlockFlag(CLIP_CAPS_20);
     }
     if (g_currentSaveSlot->bottleCapCount >= 0x1E) {
-        SetUnlockFlag(6);
+        SetUnlockFlag(CLIP_CAPS_30);
     }
 }
 
@@ -4265,7 +4265,7 @@ void OpSetSkyDomePosition(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * ORs stack[-1] into the save slot's unlockMask and returns the new mask,
- * calling SetUnlockFlag(8) for bit 0x10 and SetUnlockFlag(7) for bit 0x20.
+ * calling SetUnlockFlag(CLIP_UNLOCK_MASK_10) for bit 0x10 and SetUnlockFlag(CLIP_UNLOCK_MASK_20) for bit 0x20.
  * Returns 0 without a save slot.
  */
 void OpApplyUnlockMask(KeroFiber *ctx, void *endRaw) {
@@ -4273,11 +4273,11 @@ void OpApplyUnlockMask(KeroFiber *ctx, void *endRaw) {
     if (g_currentSaveSlot != NULL) {
         g_currentSaveSlot->unlockMask |= *(s32 *) (end - 4);
         ctx->result = g_currentSaveSlot->unlockMask;
-        if (*(s32 *) (end - 4) & 0x10) {
-            SetUnlockFlag(8);
+        if (*(s32 *) (end - 4) & UNLOCK_MASK_SECRET_1) {
+            SetUnlockFlag(CLIP_UNLOCK_MASK_10);
         }
-        if (*(s32 *) (end - 4) & 0x20) {
-            SetUnlockFlag(7);
+        if (*(s32 *) (end - 4) & UNLOCK_MASK_SECRET_2) {
+            SetUnlockFlag(CLIP_UNLOCK_MASK_20);
         }
     } else {
         ctx->result = 0;

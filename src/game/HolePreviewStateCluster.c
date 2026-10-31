@@ -328,7 +328,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
                     if (flags == 0) {
                         state->pendingAction = 1;
                     } else if (g_currentSaveSlot->progress == 0xF
-                               && !(flags & 0x40)) {
+                               && !(flags & CHAMPION_FLAG_ENDING_SEEN)) {
                         state->pendingAction = 2;
                     } else {
                         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -481,7 +481,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
                 OpStartChampionOrStrokePlayPreset(NULL, &argList[2]);
             } else {
                 memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
-                g_currentSaveSlot->championFlags |= 0x40;
+                g_currentSaveSlot->championFlags |= CHAMPION_FLAG_ENDING_SEEN;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
             }

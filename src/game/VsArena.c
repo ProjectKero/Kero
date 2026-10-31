@@ -404,7 +404,7 @@ void InitVsArenaState(void) {
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_GUMBAH_GOO)) {
         state->availableCharacterMask |= 0x20000;
     }
-    if (saveSlot->unlockMask & 0x20) {
+    if (saveSlot->unlockMask & UNLOCK_MASK_SECRET_2) {
         state->availableCharacterMask |= 0x40000;
     }
 
@@ -418,10 +418,10 @@ void InitVsArenaState(void) {
     if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_GUMBAH_GOO)) {
         state->availableFrogMask |= 0x400;
     }
-    if (saveSlot->unlockMask & 0x10) {
+    if (saveSlot->unlockMask & UNLOCK_MASK_SECRET_1) {
         state->availableFrogMask |= 0x1000;
     }
-    if (saveSlot->unlockMask & 0x20) {
+    if (saveSlot->unlockMask & UNLOCK_MASK_SECRET_2) {
         state->availableFrogMask |= 0x2000;
     }
 

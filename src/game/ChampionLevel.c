@@ -2488,7 +2488,7 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * Only in Champion mode: when the hole-count comparison picks the "not yet
  * at the last hole" path (`ctx->778 = 2`) and the transition mode is 1, it
  * bumps a per-save-slot counter (SaveSlotData.unlock3Progress, capped at 10)
- * and, once that reaches 10, sets unlock flag 3 (SetUnlockFlag(3)).
+ * and, once that reaches 10, sets unlock flag 3 (SetUnlockFlag(CLIP_CHAMPION_TURNS)).
  */
 s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *scene = g_scene;
@@ -2525,7 +2525,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 if (save->unlock3Progress < 10) {
                     save->unlock3Progress++;
                     if (g_currentSaveSlot->unlock3Progress >= 10) {
-                        SetUnlockFlag(3);
+                        SetUnlockFlag(CLIP_CHAMPION_TURNS);
                     }
                 }
             }

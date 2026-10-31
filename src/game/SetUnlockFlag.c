@@ -18,7 +18,7 @@ void SetUnlockFlag(s32 flag) {
     s32 byteIndex = flag >> 3;
     s32 mask = BIT_ARRAY_MASK(flag);
 
-    if (flag == 7) {
+    if (flag == CLIP_UNLOCK_MASK_20) {
         s32 i;
         for (i = 0; i < 7; i++) {
             if (!BIT_ARRAY_TEST(slot->clipUnlocks, i)) {

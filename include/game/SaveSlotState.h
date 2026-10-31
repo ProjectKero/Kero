@@ -63,6 +63,28 @@ typedef enum BottleCapId {
 /* Whether `slot` has the Bottle Cap `cap`. */
 #define BOTTLE_CAP_OWNED(slot, cap) ((slot)->bottleCaps[(cap) >> 3] & (1 << ((cap) & 7)))
 
+/* A clip of the hub's clip gallery: its bit in SaveSlotData.clipUnlocks (SetUnlockFlag). */
+typedef enum ClipId {
+    CLIP_ALL_WORLDS_WON = 0,   /* a rival beaten in every world */
+    CLIP_CAPS_10 = 1,          /* 10 Bottle Caps */
+    CLIP_WIN_STREAK_5 = 2,     /* a Champion win streak of 5 */
+    CLIP_CHAMPION_TURNS = 3,   /* 10 Champion turns that left the hole undecided (unlock3Progress) */
+    CLIP_CAPS_20 = 4,          /* 20 Bottle Caps */
+    CLIP_WIN_STREAK_10 = 5,    /* a win streak of 10 */
+    CLIP_CAPS_30 = 6,          /* 30 Bottle Caps */
+    CLIP_UNLOCK_MASK_20 = 7,   /* unlockMask bit 0x20 (only once clips 0-6 are all unlocked) */
+    CLIP_UNLOCK_MASK_10 = 8    /* unlockMask bit 0x10 */
+} ClipId;
+
+/* SaveSlotData.unlockMask: set by event scripts (OpApplyUnlockMask) */
+#define UNLOCK_MASK_SECRET_1 0x10 /* unlocks a Vs frog and clip 8 */
+#define UNLOCK_MASK_SECRET_2 0x20 /* unlocks a Vs character, a Vs frog and clip 7 */
+
+/* SaveSlotData.championFlags */
+#define CHAMPION_FLAGS_WORLDS 0x1F      /* bit per course group (world) whose Champion run is won */
+#define CHAMPION_FLAG_ENDING_SEEN 0x40  /* the movie for all 15 courses cleared has played */
+#define CHAMPION_FLAG_TUTORIAL_DONE 0x80 /* the tutorial exit was taken */
+
 /* One 0x100-byte save slot: a player's profile and progress (see
  * g_currentSaveSlot below). */
 typedef struct SaveSlotData {
