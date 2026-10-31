@@ -237,11 +237,11 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
             DrawFadingTube(0x22, g_glowTubeShapes[0], g_glowTubeShapes[1], 0x62D3FA00, 0xAEB40000, blend, fade);
         }
         if (fog != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
         }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
 }
 

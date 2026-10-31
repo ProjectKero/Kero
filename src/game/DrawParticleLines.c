@@ -45,9 +45,9 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
         }
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogOn);
         if (fogOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
         }
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
         BindTexture(NO_TEXTURE);
         SetTexObjByIndex(0, -1);
         SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, 1);
@@ -56,10 +56,10 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
         SetSlotOption(0, 2, 0);
         SetSlotOption(0, 4, 2);
         SetSlotOption(0, 5, 0);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
+        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
         SetTevOrder(0, 0xFF, 0xFF, 4);
         ClearVtxDesc(0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
@@ -78,10 +78,10 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
             }
         }
         if (fogOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
         }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
 }

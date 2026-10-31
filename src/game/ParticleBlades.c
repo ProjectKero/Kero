@@ -191,9 +191,9 @@ s32 SetActorTexturedBlendState(void *ctx) {
 
     GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &tmp);
     if (tmp != 0) {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
     }
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
 
     if ((((ParticleTask *) ctx)->texture + 0x10000) == 0xFFFF) {
         ResolveTaskManagerTexture(ctx, ((ParticleTask *) ctx)->textureName);
@@ -207,12 +207,12 @@ s32 SetActorTexturedBlendState(void *ctx) {
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 5);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleTask *) ctx)->flags >> 0xD) & 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
 
     return tmp;
@@ -226,9 +226,9 @@ static inline s32 SetChannelQuadBlendState(ParticleTask *task) {
 
     GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
     if (fogWasOn != 0) {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
     }
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
     if (task->texture == -1U) {
         ResolveTaskManagerTexture(task, task->textureName);
     }
@@ -240,12 +240,12 @@ static inline s32 SetChannelQuadBlendState(ParticleTask *task) {
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
     SetSlotOption(0, 4, 5);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     return fogWasOn;
 }
@@ -335,11 +335,11 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
             }
         }
         if (fogWasOn) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
         }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
 }
 
@@ -375,7 +375,7 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
     BladeParticle *p;
 
     if (((BladeTask *) item)->liveCount > 0) {
-        SetRenderOption(RENDER_OPTION_CULL_MODE, 0);
+        SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_NONE);
         Mtx44Identity(cameraMtx.m);
         SetChannelMtx(RS_MTX_MODEL, cameraMtx.m);
         fogWasOn = SetChannelQuadBlendState(item);
@@ -434,11 +434,11 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
             }
         }
         if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
         }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
-    SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
+    SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
 }

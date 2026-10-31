@@ -1607,8 +1607,8 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
     }
 
     BindTexture(g_saveSlotSelectState->textures[0].boundIndex);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -1675,7 +1675,7 @@ static inline void DrawScrollingBackdrop(SaveSlotSelectState *state) {
     s32 xScroll;
 
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
     SetPosS16TexVtxFormat();
     FlushChannelState();
 
@@ -1733,8 +1733,8 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     *(u32 *) &gradTop = 0xA1D8E1FF;
 
     BindTexture(NO_TEXTURE);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, FALSE);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 1);
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
@@ -1760,8 +1760,8 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     GXEnd();
 
     BindTexture(state->textures[0].boundIndex);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
     DrawScrollingBackdrop(state);
 
     DrawSaveSlotBox(&kSaveSlotRects.boxes[0][0], &kSaveSlotRects.boxes[0][1], 1.9e+03f, 0, state->cursor == 0,
@@ -1807,7 +1807,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
         }
     }
 
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
 }
 
 /**

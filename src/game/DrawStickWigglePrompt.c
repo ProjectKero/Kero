@@ -53,8 +53,8 @@ void DrawStickWigglePrompt(void) {
     BindTexture(NO_TEXTURE);
     SetTexObj(0, GetTexCacheEntryPtr(g_renderState.texObjCache, entry->handle));
 
-    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
@@ -67,9 +67,9 @@ void DrawStickWigglePrompt(void) {
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
     EnableAlphaBlend();
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, FALSE);
 
     switch ((wiggle->wiggleTicks >> 3) & 3) {
     case 0:

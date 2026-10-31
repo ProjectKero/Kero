@@ -373,7 +373,7 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
 
     if (slot->flags & RENDER_SLOT_MIRRORED) {
         NodeMirroredLocalToWorldMtx(view->modelMtx.m, node);
-        SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
+        SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_FRONT);
     } else {
         NodeLocalToWorldMtx(view->modelMtx.m, node);
     }
@@ -456,7 +456,7 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
             }
         }
     }
-    SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
+    SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
     return drawn;
 }
 

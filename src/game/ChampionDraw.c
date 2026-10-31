@@ -1013,7 +1013,7 @@ static inline void UseTextureColorAndAlpha(void) {
  * and alpha taken as they are. */
 static inline void BindBlendedUiTexture(s32 texture) {
     BindTexture(texture);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
     UseTextureColorAndAlpha();
     FlushChannelState();
 }
@@ -1528,7 +1528,7 @@ void DrawChampionOverlay(LevelData *level) {
             }
         }
 
-        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
+        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, TRUE);
         EnableAlphaBlend();
         FlushChannelState();
         if (g_gameStateIndex != GAME_STATE_STROKE_PLAY) {
@@ -1653,7 +1653,7 @@ void DrawChampionOverlay(LevelData *level) {
         break;
     }
     }
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
 }
 
 /**
@@ -1931,10 +1931,10 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     }
     BindTexture(NO_TEXTURE);
     SetTexObjByIndex(0, GetTaskManagerSlotId(0));
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
     SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
     SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
     DisableTexCoordGen(0, 0, 4, 0x3C);

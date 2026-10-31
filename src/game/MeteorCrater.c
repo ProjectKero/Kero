@@ -512,7 +512,7 @@ void DrawExplosion(Actor *node, void *item) {
     mtx[3][2] = node->pos.z;
     SetChannelMtxMirrored(RS_MTX_MODEL, mtx, node->flags & ACTOR_FLAG_SCALED);
     SetChannelMtx(RS_MTX_MODEL, mtx);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
     DrawShapePrimitive(node, item);
     if (extra->linked != NULL) {
         prim = &GetActorShape(extra->linked)->firstPrimitive;
@@ -537,6 +537,6 @@ void DrawExplosion(Actor *node, void *item) {
         SetChannelMtx(RS_MTX_MODEL, linkedMtx);
         DrawShapePrimitive(extra->linked, prim);
     }
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
 }

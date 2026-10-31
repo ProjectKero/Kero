@@ -1616,7 +1616,7 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
     case 3:
         record->flags |= WIDGET_FLAG_NO_BOX;
         BindTexture(g_resultsScreenContext->texCache[0].boundIndex);
-        SetRenderOption(0x18, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
         SetPosS16TexVtxFormat();
         FlushChannelState();
         DrawQuad(&g_resultsRects[5], 1);

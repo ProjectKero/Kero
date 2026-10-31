@@ -748,7 +748,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 DrawLevelPicwickMenu(&level->picwickMenu);
             }
 
-            SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+            SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
             DrawActiveWidgetRecords();
 
             if (level->subState == LEVEL_PHASE_DIALOG) {
@@ -3170,14 +3170,14 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 x0, f32 y0, 
     TransformPoints(channelMtx.m, points, points, 4);
 
     SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, COLOR_ALPHA_UPDATE_ALPHA);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    SetRenderOption(RENDER_OPTION_CULL_MODE, 0);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 7);
-    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
+    SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_NONE);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, GX_ALWAYS);
+    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
     BindTexture(NO_TEXTURE);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
@@ -3201,7 +3201,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 x0, f32 y0, 
     GXColor4u8(0, 0xFF, 0xFF, 0xFF);
     GXEnd();
 
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 3);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, GX_LEQUAL);
     SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, COLOR_ALPHA_UPDATE_ALL);
 }
 
@@ -3254,7 +3254,7 @@ void DrawCameraTargetBillboard(LevelData *level, Scene *scene) {
         Vec offset;
         ViewportRect billboardViewport;
 
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
         GetViewportRect(&savedViewport);
         GetChannelMtx(1, cameraMtx.m);
         InverseAffineMtx44(invCameraMtx.m, cameraMtx.m);

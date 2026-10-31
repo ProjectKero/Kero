@@ -140,15 +140,15 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
         }
         BindTexture(NO_TEXTURE);
         SetTexObjByIndex(0, pool->texture);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
+        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
         if (pool->flags & NOISE_POOL_FLAG_FLIP) {
-            SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
+            SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
         } else {
-            SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
+            SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_FRONT);
         }
         pool->flags ^= NOISE_POOL_FLAG_FLIP;
         SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
@@ -203,9 +203,9 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
             GXColor4u8(pool->particles[0].colorB.r, pool->particles[0].colorB.g, pool->particles[0].colorB.b, pool->particles[0].colorB.a);
             GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
         }
-        SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
     }
 }
 
@@ -453,11 +453,11 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
  * no blending, lighting. */
 static inline void RestoreAfterPoolDraw(s32 fogWasOn) {
     if (fogWasOn != 0) {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
     }
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
 }
 
 /**
@@ -957,16 +957,16 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
         }
         BindTexture(NO_TEXTURE);
         SetTexObjByIndex(0, pool->texture);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
+        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
         if (pool->flags & WAVE_POOL_FLAG_FLIP) {
-            SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
+            SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
         } else {
-            SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
+            SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_FRONT);
         }
         pool->flags ^= WAVE_POOL_FLAG_FLIP;
         SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
@@ -1021,9 +1021,9 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
             GXColor4u8(pool->particles[0].colorB.r, pool->particles[0].colorB.g, pool->particles[0].colorB.b, pool->particles[0].colorB.a);
             GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
         }
-        SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
     }
 }
 

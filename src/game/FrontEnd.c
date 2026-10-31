@@ -636,14 +636,14 @@ void UpdateFrontEndState(s32 tickCount) {
     DrawActiveWidgetRecords();
     DrawActivePadTriggerPopupRecords();
 
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
     if (item->movie != NULL) {
         DrawMovieFrame(item->movie);
         if (item->textWindow != NULL) {
             DrawTextWindow(item->textWindow);
         }
     }
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
 
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
         DrawScreenFadeOverlay(&g_screenFadeOverlay);
@@ -1353,9 +1353,9 @@ void SetGameLanguage(s32 language) {
 void DrawBootSplashBackground(TextureCacheEntry *cache) {
     DrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTexture(cache->boundIndex);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_INVSRCALPHA);
     SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
     SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
     SetPosS16TexVtxFormat();

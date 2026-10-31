@@ -591,7 +591,7 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
         SetRenderOption(RENDER_OPTION_FOG_START_Z, 0x42200000); /* 40.0f */
         SetRenderOption(RENDER_OPTION_FOG_END_Z, 0x428C0000);   /* 70.0f */
         SetRenderOption(RENDER_OPTION_FOG_COLOR, 0);
-        SetRenderOption(RENDER_OPTION_FOG_TYPE, 2);
+        SetRenderOption(RENDER_OPTION_FOG_TYPE, GX_FOG_PERSP_LIN);
         DrawRenderTree(scene, slot);
         DrawDepthSortedDrawList(view, scene->drawStream);
         slot->flags |= ACTOR_FLAG_HIDDEN;

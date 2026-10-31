@@ -277,7 +277,7 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
  * Same as `EnableBlendingA`.
  */
 void EnableBlendingB(void) {
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
 }
 
 /**
@@ -290,7 +290,7 @@ void EnableBlendingB(void) {
  * `SetTexturedBlendState`'s other slot/TEV setup.
  */
 void EnableBlendingA(void) {
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
 }
 
 /**
@@ -314,7 +314,7 @@ void EnableBlendingA(void) {
  * combination is unknown.
  */
 void SetTexturedBlendState(void) {
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
 
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
@@ -348,7 +348,7 @@ static inline void SetQuadChannels(s32 mode, s32 flush) {
  * channel params (0, 0) instead of (1, 1).
  */
 void SetTexturedQuadState(s32 flush) {
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
     SetPosS16TexVtxFormat();
     SetQuadChannels(0, flush);
 }
@@ -364,7 +364,7 @@ void SetTexturedQuadState(s32 flush) {
  * config plus channel 0/2 params, only flushing if `flush` is nonzero.
  */
 void SetColoredTexturedQuadState(s32 flush) {
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
     SetPosS16TexVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     SetQuadChannels(1, flush);

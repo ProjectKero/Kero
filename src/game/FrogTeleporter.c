@@ -734,9 +734,9 @@ static inline s32 SetColorQuadBlendState(ParticleTask *task) {
 
     GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, (s32 *) &fogWasOn);
     if (fogWasOn != 0) {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
     }
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
     BindTexture(NO_TEXTURE);
     SetTexObjByIndex(0, -1);
     SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
@@ -752,8 +752,8 @@ static inline s32 SetColorQuadBlendState(ParticleTask *task) {
     SetSlotOption(0, 6, 0);
     EnableAlphaBlend();
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     return fogWasOn;
 }
@@ -787,7 +787,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetColorQuadBlendState(item);
         if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
         }
         if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
@@ -833,10 +833,10 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
             }
         }
         if (fogWasOn) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
         }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
 }

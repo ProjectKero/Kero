@@ -150,7 +150,7 @@ static inline void BeginBillboardNumber(s32 texture) {
     BindTexture(texture);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_INVSRCALPHA);
     SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
@@ -564,7 +564,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
     triangleCount = *stream++;
     quadCount = *stream++;
     if (100.0f > SquareDistVec(&g_scene->activeView->camera.eye, &((Actor *) node)->pos)) {
-        SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
+        SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_FRONT);
         FlushChannelState();
         next = stream;
         if (triangleCount > 0) {
@@ -573,7 +573,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
         if (quadCount > 0) {
             g_quadDrawFns[18 + uvSetCount](GX_VTXFMT0, quadCount, next);
         }
-        SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
+        SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
     }
     FlushChannelState();
     if (triangleCount > 0) {
@@ -664,7 +664,7 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
     }
     SetChannelMtxMirrored(RS_MTX_MODEL, mtx.m, node->flags & ACTOR_FLAG_SCALED);
     if (number->hidden == 0) {
-        SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
+        SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
         DrawShapePrimitiveSeparateUvs(node, item);
     }
 }
@@ -770,7 +770,7 @@ void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
     BindTexture(LEVEL_NUMBER_TEXTURE(0).boundIndex);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_INVSRCALPHA);
     SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);

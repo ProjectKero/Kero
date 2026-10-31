@@ -148,11 +148,11 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             DrawParticleQuad(quad, color);
         }
         if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
         }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
 }
 
@@ -320,11 +320,11 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
             DrawParticleQuad(quad, color);
         }
         if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
         }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
 }
 
@@ -420,10 +420,10 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
             DrawParticleQuad(quad, color);
         }
         if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
         }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
 }

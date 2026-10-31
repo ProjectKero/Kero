@@ -1123,7 +1123,7 @@ void UpdateShopState(s32 elapsedFrames) {
 
         BindRenderSlotIcon(g_actorTable[4]);
 
-        SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
         SetTexturedQuadState(1);
 
         angleScale = (ctx->mode < 5) ? 9999.0f : 1.0f;

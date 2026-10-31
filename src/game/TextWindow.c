@@ -7728,9 +7728,9 @@ void DrawTextWindow(TextWindowState *window) {
     g_activeFontAtlas = window->atlas;
     BindTexture(window->atlas->textureId);
 
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_ONE);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 8);
 
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 2);

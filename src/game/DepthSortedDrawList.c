@@ -179,7 +179,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
             view->lastDrawnNode = node;
             if (extra->flags & RENDER_SLOT_MIRRORED) {
                 BuildNodeMirroredLocalToWorldMtx(view->modelMtx.m, draw->owner);
-                SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
+                SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_FRONT);
             } else {
                 BuildNodeLocalToWorldMtx(view->modelMtx.m, draw->owner);
             }
@@ -194,7 +194,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
             DrawShapePrimitiveFlagged(draw->owner, draw->item);
         }
         if (extra->flags & RENDER_SLOT_MIRRORED) {
-            SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
+            SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
         }
         break;
     }

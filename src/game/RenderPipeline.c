@@ -554,16 +554,16 @@ s32 ResetRenderState(void) {
     rs->cachedTextureId = 0xFFFF;
     rs->drawItemList = 0;
     SetWindingFlipped(0);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 3);
-    SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_OP, 0);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP1, 7);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, GX_LEQUAL);
+    SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_OP, GX_AOP_AND);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP1, GX_ALWAYS);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF1, 0);
-    SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
+    SetRenderOption(RENDER_OPTION_Z_COMP_LOC, TRUE);
     SetChannelParams(0, CHANNEL_FIELDS_ALL, 0, 0, 0, 0, 0, 0, 0);
     SetChannelParams(1, CHANNEL_FIELDS_ALL, 0, 0, 0, 0, 0, 0, 0);
     SetChannelParams(2, CHANNEL_FIELDS_ALL, 0, 0, 0, 0, 0, 0, 0);
@@ -634,7 +634,7 @@ void FinishFrameCopy(void) {
         g_renderState.clearMode &= ~CLEAR_PARAM_DIRTY;
         GXSetCopyClear(*(GXColor*)&g_renderState.clearColor, g_renderState.clearZValue);
     }
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (g_renderState.clearMode >> 1) & 1);
 
     if (g_renderState.pendingRenderFlags & RENDER_DIRTY_Z_MODE) {
@@ -673,8 +673,8 @@ void SetScreenRenderState(void) {
 
     SetChannelMtx(RS_MTX_MODEL, g_texIdentityMtx);
     SetChannelMtx(RS_MTX_VIEW, g_texIdentityMtx);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
     SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC | CHANNEL_FIELD_MAT_COLOR, 0, 0, 0, 0, 0);
     SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC | CHANNEL_FIELD_MAT_COLOR, 0, 0, 0, 0, 0);
     BuildOrthoMtx44(box.m, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
@@ -690,8 +690,8 @@ void SetScreenRenderState(void) {
  * Re-enables Z compare and lighting via SetRenderOption.
  */
 void RestoreRenderState(void) {
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
 }
 
 /**
@@ -2312,8 +2312,8 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     rs->indStageMask = texSlot = itemIndex = 0;
     usesTevColor0 = FALSE;
     if (list->itemCount == 0) {
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, TRUE);
         SetTexCoordGenCount(0);
         rs->texObjs[0] = NULL;
         SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 3);
@@ -2450,7 +2450,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     if (list->flags & DRAW_ITEM_LIST_FLAG_BLEND) {
         s32 factor;
 
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
         factor = list->blendFactors >> 4;
         if (factor == 0) {
             factor = GX_BL_SRCALPHA;
@@ -2465,19 +2465,19 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
             regMatChans |= 2;
         }
     } else {
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
     }
     if (list->flags & DRAW_ITEM_LIST_FLAG_ALPHA_TEST) {
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
         if (!(list->flags & DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE)) {
             regMatChans |= 2;
         }
-        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 0);
+        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, FALSE);
     } else {
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_Z_COMP_LOC, TRUE);
     }
     if (regMatChans & 1) {
         SetChannelParams(GX_COLOR0, CHANNEL_FIELD_MAT_SRC | CHANNEL_FIELD_MAT_COLOR, GX_SRC_REG, list->defaultChanColor.packed);

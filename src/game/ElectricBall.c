@@ -280,7 +280,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     eye.z = worldToLocal.m[3][2];
     BuildNodeWorldToLocalMtx(worldToLocal.m, node);
     TransformPoint(&eye, &eye, worldToLocal.m);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
     BindTexture(prim->textureId);
     tint = g_renderState.drawItemList->tevColor0.packed;
     SetIndexedPosNrmVtxFormat();
@@ -314,7 +314,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
             stream += 4;
         }
     }
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
 }
 
 /**

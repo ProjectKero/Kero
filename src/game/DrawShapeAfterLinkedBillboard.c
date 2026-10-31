@@ -34,11 +34,11 @@ void DrawShapeAfterLinkedBillboard(Actor *node, void *item, void *vertices) {
             Actor *model = *(Actor **) (extra + 0x40);
             ShapePrimitive *primitive = &GetActorShape(model)->firstPrimitive;
 
-            SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+            SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
             BindTexture(primitive->textureId);
             DrawBillboardNodePrimitive(model, primitive);
             *(u16 *) (extra + 0x24) |= 1;
-            SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+            SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
         }
     }
     SetChannelMtx(RS_MTX_MODEL, mtx.m);

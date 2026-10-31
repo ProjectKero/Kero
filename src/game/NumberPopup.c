@@ -350,9 +350,9 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     }
     GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, (s32 *) &fog);
     if (fog != 0) {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
     }
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
     {
         s32 tex = (popup->signFlags & NUMBER_POPUP_SIGN_MINUS) + 3;
         BindLevelTexture(g_levelData, tex);
@@ -364,10 +364,10 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     EnableAlphaBlend();
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 0x40);
-    SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 0);
+    SetRenderOption(RENDER_OPTION_Z_COMP_LOC, FALSE);
     DisableTexCoordGen(0, 0, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
@@ -422,8 +422,8 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     }
     SetDrawItemList(NULL);
     if (fog != 0) {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
     }
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
 }

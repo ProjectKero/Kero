@@ -1118,10 +1118,10 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
     TextureCacheEntry *entry;
     s32 i;
 
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
@@ -1133,8 +1133,8 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
     EnableAlphaBlend();
     SetColoredTexturedQuadState(1);
     DrawColoredQuad(&g_picwickMenuRect, 1, (u8) (s32) (255.0f * (0.5f * screen->fades[0].current)) | 0x6400);
-    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 0);

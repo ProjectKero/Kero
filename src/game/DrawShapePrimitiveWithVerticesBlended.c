@@ -13,8 +13,8 @@
  * on, then turns depth writes back on.
  */
 void DrawShapePrimitiveWithVerticesBlended(Actor *node, void *item, void *vertices) {
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
     DrawShapePrimitiveWithVertices(node, item, vertices);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
 }

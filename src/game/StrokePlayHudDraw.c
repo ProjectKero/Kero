@@ -111,8 +111,8 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         }
         y = record->lineHeight * (i + slide) + pos.y;
         highlighted = (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? TRUE : FALSE;
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
         SetSlotOption(0, 1, 2);
         SetSlotOption(0, 2, 0);
         SetSlotOption(0, 4, 2);
@@ -127,9 +127,9 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         SetTevOrder(0, 0, 0, 4);
         SetTexCoordGenCount(1);
         EnableAlphaBlend();
-        SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, FALSE);
         EnableBlendingB();
         BindTexture(textureId);
         left = pos.x;

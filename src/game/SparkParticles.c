@@ -248,9 +248,9 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         SetChannelMtx(RS_MTX_MODEL, channelMtx.m);
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
         if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
         }
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
         BindTexture(NO_TEXTURE);
         if (((SparkPool *) item)->texture == -1U) {
             ResolveTaskManagerTexture(item, ((SparkPool *) item)->textureName);
@@ -283,12 +283,12 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         SetTevOrder(1, 1, 1, 0xFF);
         SetTevOrder(2, 0xFF, 0xFF, 4);
         SetTexCoordGenCount(2);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
+        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
@@ -329,11 +329,11 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
             }
         }
         if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
         }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
 }
 
@@ -499,11 +499,11 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
     }
     if (drawn) {
         if (blend) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
         }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, FALSE);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
 }
 

@@ -123,8 +123,8 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     BindTexture(NO_TEXTURE);
     (void) SetTexObjByIndex(0, -1);
 
-    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
 
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
@@ -140,8 +140,8 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     SetTexCoordGenCount(0);
 
     EnableAlphaBlend();
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, FALSE);
 
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
