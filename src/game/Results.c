@@ -637,7 +637,7 @@ void UpdateResultsState(s32 elapsedFrames) {
 s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     if (g_scene->vm->widgetActive != 0 ||
         (ctx->flags & RESULTS_FLAG_SKIP_WAIT) != 0) {
-        ctx->flags &= ~0x10;
+        ctx->flags &= ~RESULTS_FLAG_SKIP_WAIT;
         return -1;
     }
 
@@ -1726,7 +1726,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
         }
     case 7:
     case 2:
-        if (ctx->flags & 8) {
+        if (ctx->flags & RESULTS_FLAG_BEST_TIME) {
             struct { int money; int x; } counter;
 
             DrawQuad(&g_resultsRects[1], 1);
@@ -1743,7 +1743,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
         }
         break;
     default:
-        if (ctx->flags & 3) {
+        if (ctx->flags & (RESULTS_FLAG_ROLLING | RESULTS_FLAG_ROLL_DONE)) {
 
             for (player = 0; player < g_levelTransitionParams.playerCount; player++) {
                 s32 rectIndex;
@@ -1785,7 +1785,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
             DrawTextBanner(ctx->banners[i], &ctx->texCache[0], &g_resultsAwardUvs[AwardUvIndex(GetTextBannerAnim(ctx->banners[i]))], 1, 1.0f);
         }
     }
-    if (ctx->phase == 6 && (ctx->flags & 8)) {
+    if (ctx->phase == 6 && (ctx->flags & RESULTS_FLAG_BEST_TIME)) {
         BindTexture(ctx->texCache[1].boundIndex);
         FlushChannelState();
         DrawQuad(&g_resultsAwardRect, 1);

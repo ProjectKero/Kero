@@ -474,7 +474,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
             }
         } else if (trgOr & (PAD_SYNTH_STICK_DOWN | PAD_BUTTON_DOWN)) {
             soundId = SFX_MENU_CURSOR;
-            g_levelTransitionParams.flags |= 1;
+            g_levelTransitionParams.flags |= LEVEL_TRANSITION_FLAG_NO_WIND;
         }
 
         if (state->selectedIndex != state->targetIndex) {

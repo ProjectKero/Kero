@@ -442,10 +442,10 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         } else if (!(mark->flags & FROG_LAUNCHER_FLAG_EVENT_6_RAN) && t >= 1.0f) {
             mark->flags |= FROG_LAUNCHER_FLAG_EVENT_6_RAN;
             StartActorEvent(mark->curve, 6);
-        } else if (!(mark->flags & 0x80) && t >= 2.0f) {
+        } else if (!(mark->flags & FROG_LAUNCHER_FLAG_EVENT_7_RAN) && t >= 2.0f) {
             mark->flags |= FROG_LAUNCHER_FLAG_EVENT_7_RAN;
             StartActorEvent(mark->curve, 7);
-        } else if (!(mark->flags & 0x40) && t >= 3.0f) {
+        } else if (!(mark->flags & FROG_LAUNCHER_FLAG_EVENT_8_RAN) && t >= 3.0f) {
             mark->flags |= FROG_LAUNCHER_FLAG_EVENT_8_RAN;
             StartActorEvent(mark->curve, 8);
         }
@@ -459,7 +459,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
         break;
     }
     case 6: {
-        if ((mark->flags & 1) && (mark->timer > 4.4f)) {
+        if ((mark->flags & FROG_LAUNCHER_FLAG_RELEASED) && (mark->timer > 4.4f)) {
             Actor *frog = mark->target;
             RenderSlotExtraData *anim = FrogState(frog);
             MotionSweep *sweep = FrogSweep(anim);
@@ -477,7 +477,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
             LaunchFrogAtAim(frog, anim, mark);
             mark->target = NULL;
             StartActorEvent(mark->curve, 4);
-            mark->flags = (mark->flags & 0xFFFE);
+            mark->flags = (mark->flags & ~FROG_LAUNCHER_FLAG_RELEASED);
         }
 
         if (mark->timer > g_aimCurveTimings[6]) {

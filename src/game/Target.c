@@ -323,12 +323,12 @@ void TickTarget(Scene *scene, Actor *actor) {
     case 3:
         if (extra->event != NULL) {
             if (extra->event->waitFlags & KERO_WAIT_ENDED) {
-                extra->flags |= 1;
+                extra->flags |= TARGET_FLAG_EVENT_OVER;
             }
         } else {
-            extra->flags |= 1;
+            extra->flags |= TARGET_FLAG_EVENT_OVER;
         }
-        if ((extra->flags & 1) && g_levelData->player == NULL) {
+        if ((extra->flags & TARGET_FLAG_EVENT_OVER) && g_levelData->player == NULL) {
             extra->flags &= 0xFC;
             extra->state = 0;
         }

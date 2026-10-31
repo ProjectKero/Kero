@@ -366,9 +366,9 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         } else {
             PlainMtx44 turn;
 
-            if (extra->timer >= 1.3333334f && !(extra->flags & 2)) {
+            if (extra->timer >= 1.3333334f && !(extra->flags & MYSTERY_SPACE_FLAG_POP_SOUND_PLAYED)) {
                 PlaySfxAtPositionB(SFX_MYSTERY_SPACE_TURN, &actor->pos, 20.0f);
-                extra->flags |= 2;
+                extra->flags |= MYSTERY_SPACE_FLAG_POP_SOUND_PLAYED;
             }
             RotYToMtx44(turn.m, 1.0471976f * scene->frameDt);
             RotateVectors(turn.m, &extra->model->rot[0], &extra->model->rot[0], 3);

@@ -1499,7 +1499,7 @@ finish_hit_reaction:
                 hitNode = FindSolidNodeAlongPathAhead(actor, obj, 0x18);
 
                 if (hitNode != NULL) {
-                    if (hitNode != obj->supportNode && (hitNode->flags & 0x100)) {
+                    if (hitNode != obj->supportNode && (hitNode->flags & ACTOR_FLAG_STEPPABLE)) {
                         MotionSweep *track = obj->sweep;
                         u16 cursor = track->pathCursor;
                         u16 count = track->pathCount;
@@ -1878,7 +1878,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     if (IsStoppedPose(extra)) {
                         return;
                     }
-                    if (hitNode == extra->supportNode || (hitNode->flags & 0x100)) {
+                    if (hitNode == extra->supportNode || (hitNode->flags & ACTOR_FLAG_STEPPABLE)) {
                         f32 combinedH = hitNode->extentMax.y + hitNode->pos.y;
 
                         EnsureProbeOffset(actor, extra);
@@ -3340,7 +3340,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
             }
         }
 
-        if ((probe.platformNode->flags & 0x1000) && !(obj->preset->abilityFlags & 2)) {
+        if ((probe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED) && !(obj->preset->abilityFlags & 2)) {
             if (GetActiveItem(g_levelData->flags) != 0xa) {
                 /* A lava bounce. The fifth one ends the run (SFX_SHOT_LOST, pose 0xE);
                  * earlier ones play the bounce sounds, start the sparkle trail and
@@ -4299,7 +4299,7 @@ static inline void ProbeAheadOfTrackStep(Actor *actor, RenderSlotExtraData *extr
     kind = ProbePathGroundAhead(actor, extra, 4, pos, &hitOut);
     switch (kind) {
     case 2:
-        if (!(extra->preset->abilityFlags & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
+        if (!(extra->preset->abilityFlags & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
             SetMovementPose(actor, 0x12);
             goto turn;
         }
@@ -5385,7 +5385,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
     if (bits & 4) {
         if (best < probe.platformY) {
             best = probe.platformY;
-            if (probe.platformNode->flags & 0x1000) {
+            if (probe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED) {
                 code = 4;
             } else {
                 code = 2;

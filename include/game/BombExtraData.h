@@ -17,6 +17,13 @@ typedef struct BombExtraData {
 /* BombExtraData.flags */
 #define BOMB_FLAG_CAN_GRAB 2     /* it can take hold of a player */
 #define BOMB_FLAG_UNUSED_4 4     /* only ever cleared */
+#define BOMB_FLAG_SWELL_BEGUN 8 /* the swell's first event has run */
+#define BOMB_FLAG_SWELL_MID 0x10 /* its second event has run, one second in */
+#define BOMB_FLAG_SWELL_END 0x20 /* its third event has run, two seconds in */
+
+/* BombExtraData.flags */
+#define BOMB_FLAG_CAN_GRAB 2     /* it can take hold of a player */
+#define BOMB_FLAG_UNUSED_4 4     /* only ever cleared */
 #define BOMB_FLAG_SWELL_BEGUN 8  /* the swell's first event has run */
 #define BOMB_FLAG_SWELL_MID 0x10 /* its second event has run, one second in */
 #define BOMB_FLAG_SWELL_END 0x20 /* its third event has run, two seconds in */

@@ -12,6 +12,12 @@
 #define METEOR_CRATER_FLAG_EVENT_1_RAN 4    /* the first event has run, one second in */
 #define METEOR_CRATER_FLAG_EVENT_2_RAN 8    /* the second event has run */
 #define METEOR_CRATER_FLAG_EVENT_3_RAN 0x10 /* the third event has run */
+#define METEOR_CRATER_FLAG_LAUNCHING 0x2 /* the player is being launched */
+
+/* MeteorCraterExtraData.flags */
+#define METEOR_CRATER_FLAG_EVENT_1_RAN 4    /* the first event has run, one second in */
+#define METEOR_CRATER_FLAG_EVENT_2_RAN 8    /* the second event has run */
+#define METEOR_CRATER_FLAG_EVENT_3_RAN 0x10 /* the third event has run */
 
 /* A Meteor Crater (code 0x2D, Hypnotron): the eye-marked pad under a floating
  * meteor. A frog that lands within `radius` is held (the Super-Whack event),

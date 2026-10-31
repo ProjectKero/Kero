@@ -601,7 +601,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     SubVec(&zRel, point, path);
     box[1].z = DotVec((Vec *) query->axes[2], &zRel);
 
-    if ((node->flags & 3) != 2) {
+    if ((node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) != 2) {
         query->frameCorners[0].x = box[0].x;
         query->frameCorners[0].y = box[1].y;
         query->frameCorners[0].z = box[1].z;
@@ -629,7 +629,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
         TransformPoints(query->toWorld, query->frameCorners, query->frameCorners, 8);
     }
 
-    switch (node->flags & 3) {
+    switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
     case 0:
     case 1:
         return TestAabbAgainstFrustum(node, query->frameCorners);

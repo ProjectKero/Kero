@@ -412,7 +412,7 @@ void TickUfo(Scene *scene, Actor *actor) {
         break;
     }
     case 9:
-        if (extra->held != NULL && (extra->flags & 2)) {
+        if (extra->held != NULL && (extra->flags & UFO_FLAG_LETS_GO)) {
             f32 speed = extra->launchSpeed;
 
             extra->dome->flags &= ~ACTOR_FLAG_SOLID;
@@ -477,7 +477,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
         }
     } else {
         RewindActorSnapshot(mover, 10);
-        extra->flags |= 4;
+        extra->flags |= UFO_FLAG_PLAYER_REWOUND;
         StartActorEvent(owner, 5);
         return FALSE;
     }

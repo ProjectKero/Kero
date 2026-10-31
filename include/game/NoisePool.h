@@ -18,7 +18,7 @@ typedef struct NoiseParticle {
 
 /* NoisePool.flags */
 #define NOISE_POOL_FLAG_BUILT 0x180 /* the pool has been built */
-#define NOISE_POOL_FLAG_FLIP 0x200  /* toggled each pass */
+#define NOISE_POOL_FLAG_FLIP 0x200 /* toggled each pass */
 
 /* The pool StepNoisePool steps: `count` particles from +0x110. Only the fields
  * that function touches are named. */

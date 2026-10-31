@@ -183,10 +183,10 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
             if (1.0f < extra->timer && !(extra->flags & METEOR_CRATER_FLAG_EVENT_1_RAN)) {
                 StartActorEvent(actor, 1);
                 extra->flags |= METEOR_CRATER_FLAG_EVENT_1_RAN;
-            } else if (2.0f < extra->timer && !(extra->flags & 8)) {
+            } else if (2.0f < extra->timer && !(extra->flags & METEOR_CRATER_FLAG_EVENT_2_RAN)) {
                 StartActorEvent(actor, 2);
                 extra->flags |= METEOR_CRATER_FLAG_EVENT_2_RAN;
-            } else if (3.0f < extra->timer && !(extra->flags & 0x10)) {
+            } else if (3.0f < extra->timer && !(extra->flags & METEOR_CRATER_FLAG_EVENT_3_RAN)) {
                 StartActorEvent(actor, 3);
                 extra->flags |= METEOR_CRATER_FLAG_EVENT_3_RAN;
             }
@@ -222,8 +222,8 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         } else if (flags & 1) {
             StartActorEventFiber(actor, 5, &extra->event);
             extra->marker->flags |= ACTOR_FLAG_HIDDEN;
-            extra->flags &= ~1;
-            extra->flags |= 2;
+            extra->flags &= ~GRABBER_FLAG_HOLDING;
+            extra->flags |= METEOR_CRATER_FLAG_LAUNCHING;
         }
         break;
     }

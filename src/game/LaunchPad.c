@@ -307,7 +307,7 @@ static inline void HideLaunchPadParts(Actor *actor) {
     LaunchPadExtraData *self = actor->extraData;
 
     for (i = 0; i < self->partCount; i++) {
-        self->parts[i]->flags |= 0x20000040;
+        self->parts[i]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
     }
 }
 
@@ -353,15 +353,15 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         break;
     case 2:
         ctx->timer += scene->frameDt;
-        if (1.0f < ctx->timer && !(ctx->flags & 1)) {
+        if (1.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_1_RAN)) {
             StartActorEvent(actor, 1);
-            ctx->flags |= 1;
-        } else if (2.0f < ctx->timer && !(ctx->flags & 2)) {
+            ctx->flags |= LAUNCH_PAD_FLAG_EVENT_1_RAN;
+        } else if (2.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_2_RAN)) {
             StartActorEvent(actor, 2);
-            ctx->flags |= 2;
-        } else if (3.0f < ctx->timer && !(ctx->flags & 4)) {
+            ctx->flags |= LAUNCH_PAD_FLAG_EVENT_2_RAN;
+        } else if (3.0f < ctx->timer && !(ctx->flags & LAUNCH_PAD_FLAG_EVENT_3_RAN)) {
             StartActorEvent(actor, 3);
-            ctx->flags |= 4;
+            ctx->flags |= LAUNCH_PAD_FLAG_EVENT_3_RAN;
         } else if (4.0f < ctx->timer) {
             StartActorEvent(actor, 4);
             PlaySfxAtPositionB(SFX_LAUNCH_PAD_FINISH, &actor->pos, 20.0f);
@@ -400,7 +400,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         ctx->timer = 0.0f;
         ctx->event = NULL;
         ctx->flags &= 0xFFF8;
-        ctx->flags |= 8;
+        ctx->flags |= LAUNCH_PAD_FLAG_AIM_DONE;
         ctx->partIndex = 0;
         ctx->timer = 0.0f;
         ctx->state = 0;

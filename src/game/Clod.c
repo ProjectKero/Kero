@@ -193,7 +193,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
         return 1;
     }
     if (extra->flags & CLOD_FLAG_EXITING) {
-        if (anim->animTime >= 0x421 && !(extra->flags & 0x40)) {
+        if (anim->animTime >= 0x421 && !(extra->flags & CLOD_FLAG_EVENT_6_RAN)) {
             extra->flags |= CLOD_FLAG_EVENT_6_RAN;
             StartActorEvent(extra->trigger, 6);
             PlaySfxAtPositionB(SFX_HOLD_RELEASE, &extra->trigger->pos, 60.0f);
@@ -202,8 +202,8 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
             carried->pos.y -= 0.1f;
         }
         if (anim->animTime >= 0x44C) {
-            if (!(extra->flags & 0x100)) {
-                switch (extra->flags & 1) {
+            if (!(extra->flags & CLOD_FLAG_EVENT_7_8_RAN)) {
+                switch (extra->flags & CLOD_FLAG_SECOND_END) {
                 case 1:
                     StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, (s32) extra->trigger, 7);
                     break;
@@ -211,17 +211,17 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
                     StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, (s32) extra->trigger, 8);
                     break;
                 }
-                extra->flags |= 0x100;
+                extra->flags |= CLOD_FLAG_EVENT_7_8_RAN;
             }
         }
-        if (anim->animTime >= 0x514 && !(extra->flags & 0x80)) {
+        if (anim->animTime >= 0x514 && !(extra->flags & CLOD_FLAG_EVENT_9_RAN)) {
             StartActorEvent(extra->trigger, 9);
-            extra->flags |= 0x80;
+            extra->flags |= CLOD_FLAG_EVENT_9_RAN;
             PlaySfxAtPositionB(SFX_LAVATRON_TELEPORTER_LAUNCH, &extra->trigger->pos, 60.0f);
         }
         if (anim->animTime >= 0xB61) {
-            if (!(extra->flags & 0x200)) {
-                extra->flags |= 0x200;
+            if (!(extra->flags & CLOD_FLAG_LAND_SOUND_PLAYED)) {
+                extra->flags |= CLOD_FLAG_LAND_SOUND_PLAYED;
                 PlaySfxAtPositionB(SFX_MENU_NOT_ALLOWED, &extra->trigger->pos, 60.0f);
             }
         }
@@ -232,18 +232,18 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
         TransformPoint(&spot, &spot, extra->basis.m);
         extra->trigger->pos = spot;
     }
-    if (!(extra->flags & 0x20)) {
+    if (!(extra->flags & CLOD_FLAG_EVENT_3_RAN)) {
         StartActorEvent(extra->trigger, 3);
-        extra->flags |= 0x20;
-    } else if (extra->stateTimer >= 1.057f && !(extra->flags & 0x10)) {
+        extra->flags |= CLOD_FLAG_EVENT_3_RAN;
+    } else if (extra->stateTimer >= 1.057f && !(extra->flags & CLOD_FLAG_EVENT_4_RAN)) {
         StartActorEvent(extra->trigger, 4);
-        extra->flags |= 0x10;
-    } else if (extra->stateTimer >= 2.057f && !(extra->flags & 8)) {
+        extra->flags |= CLOD_FLAG_EVENT_4_RAN;
+    } else if (extra->stateTimer >= 2.057f && !(extra->flags & CLOD_FLAG_EVENT_5_RAN)) {
         StartActorEvent(extra->trigger, 5);
-        extra->flags |= 8;
-        SwitchAnimChannel(extra->trigger, extra->flags & 1);
+        extra->flags |= CLOD_FLAG_EVENT_5_RAN;
+        SwitchAnimChannel(extra->trigger, extra->flags & CLOD_FLAG_SECOND_END);
         anim->flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_PIN_ROOT;
-        extra->flags |= 2;
+        extra->flags |= CLOD_FLAG_EXITING;
     }
     return 0;
 }
@@ -314,7 +314,7 @@ void TickClod(Scene *scene, Actor *actor) {
             actor->flags |= ACTOR_FLAG_SOLID;
             AbandonGroundMovement(extra->carried, extra->carried->extraData);
             extra->carried = NULL;
-            extra->flags |= 4;
+            extra->flags |= CLOD_FLAG_LET_GO;
             extra->state = 7;
         }
         break;

@@ -266,7 +266,7 @@ s32 MoveFlyingWhaleOwner(Scene *scene, Actor *actor, FlyingWhaleExtraData *extra
         EvaluateLoopingCatmullRomSpline(extra->countB, extra->pathB, &extra->owner->pos, segment + extra->time / extra->timesB[segment]);
         pathBDir = extra->owner->rot[2];
         TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathBDir, &extra->owner->pos, &ownerData->prevPos, scene->frameDt);
-    } else if (extra->flags & 2) {
+    } else if (extra->flags & FLYING_WHALE_FLAG_PATH_A) {
         while (extra->timesA[segment] < extra->time) {
             extra->time -= extra->timesA[segment];
             segment++;
@@ -325,8 +325,8 @@ static inline RenderSlotExtraData *PlayFlyingWhaleHoldSound(FlyingWhaleExtraData
     RenderSlotExtraData *ownerExtra;
 
     ownerExtra = extra->owner->extraData;
-    if (!(extra->flags & 1) && ownerExtra->animTime >= 0xA64) {
-        extra->flags |= 1;
+    if (!(extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) && ownerExtra->animTime >= 0xA64) {
+        extra->flags |= FLYING_WHALE_FLAG_HOLD_SOUND;
         extra->sfx = PlaySfx(SFX_FLYING_WHALE_HOLD);
     }
     return ownerExtra;
@@ -368,7 +368,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
             StartActorEvent(extra->owner, 2);
             extra->pathB[1] = extra->owner->pos;
             StartFlyingWhaleIndex(extra, 1);
-            extra->flags |= 4;
+            extra->flags |= FLYING_WHALE_FLAG_PATH_B;
             ownerExtra->pendingAnim = 2;
             ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
             extra->state = 2;
@@ -395,7 +395,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         ownerExtra = extra->owner->extraData;
         ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
         if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
-            if (extra->flags & 1) {
+            if (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) {
                 ownerExtra->pendingAnim = 3;
                 ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
             } else {
@@ -405,7 +405,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
                 break;
             }
         }
-        if ((extra->flags & 1) && ownerExtra->animIndex == 3 && ownerExtra->animTime >= 0x4EF) {
+        if ((extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) && ownerExtra->animIndex == 3 && ownerExtra->animTime >= 0x4EF) {
             Vec toward;
             f32 distance;
 
@@ -419,7 +419,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
             PlaySfxAtPositionB(SFX_FROG_LET_GO_BIRD_WHALE, &player->pos, 50.0f);
             extra->player = NULL;
             extra->state = 4;
-            extra->flags &= ~1;
+            extra->flags &= ~FLYING_WHALE_FLAG_HOLD_SOUND;
             ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
             StartActorEvent(extra->owner, 3);
         }
@@ -427,7 +427,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
     case 6: {
         StartFlyingWhaleIndex(extra, 0);
         extra->state = 0;
-        extra->flags = 2;
+        extra->flags = FLYING_WHALE_FLAG_PATH_A;
         ResetFlyingWhaleColliders(actor);
         SwitchAnimChannel(extra->owner, 0);
         ((RenderSlotExtraData *) extra->owner->extraData)->flags &= ~RENDER_SLOT_ANIM_HOLD;
@@ -452,9 +452,9 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         extra->state &= ~4;
         extra->state = 6;
     }
-    if (extra->flags & 1) {
+    if (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) {
         player = GetCarriedPlayer(extra);
-        if (player != NULL && (extra->flags & 1)) {
+        if (player != NULL && (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND)) {
             Vec points[3];
             Vec along;
 

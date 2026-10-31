@@ -447,7 +447,7 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
     for (i = 0; i < 6; i++) {
         TransformPoint(&extra->ring[i]->pos, &extra->ring[i]->pos, orbit.m);
         RotateVectors(turn.m, &extra->ring[i]->rot[0], &extra->ring[i]->rot[0], 3);
-        if (!(extra->bubble[i]->flags & 0x20000000)) {
+        if (!(extra->bubble[i]->flags & ACTOR_FLAG_DISABLED)) {
             TransformPoint(&extra->bubble[i]->pos, &extra->bubble[i]->pos, orbit.m);
         }
     }
@@ -526,10 +526,10 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         if (extra->angle > 6.2831855f) {
             extra->baseAngle = extra->angle -= 6.2831855f;
         }
-        if (!(extra->top->flags & 0x100)) {
+        if (!(extra->top->flags & ACTOR_FLAG_STEPPABLE)) {
             extra->delay += scene->frameDt;
             if (extra->delay >= 3.0f) {
-                extra->top->flags |= 0x100;
+                extra->top->flags |= ACTOR_FLAG_STEPPABLE;
             }
         }
         TurnBubbleTower(extra, extra->angle);
@@ -552,11 +552,11 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         break;
     case 6:
         extra->timer += scene->frameDt;
-        if (extra->flags & 4) {
+        if (extra->flags & BUBBLE_TOWER_FLAG_SKIP_CATCH) {
             if (extra->spare != NULL) {
                 StartHitReaction(extra->spare, extra->held);
             }
-            extra->flags &= ~4;
+            extra->flags &= ~BUBBLE_TOWER_FLAG_SKIP_CATCH;
         }
         if (((BombExtraData *) extra->spare->extraData)->target == NULL) {
             StartActorEvent(extra->center, 3);
@@ -620,7 +620,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         extra->unused30 = 0.0f;
         extra->flags = 0;
         ((AnimationNodeState *) extra->shadow->extraData)->u.keys.index = 0;
-        extra->top->flags |= 4;
+        extra->top->flags |= ACTOR_FLAG_SOLID;
         break;
     }
     extra->baseAngle = extra->angle;
@@ -712,7 +712,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             if (!hit) {
                 ring->delay = 0.0f;
                 moverExtra->supportNode = NULL;
-                ring->top->flags &= ~0x100;
+                ring->top->flags &= ~ACTOR_FLAG_STEPPABLE;
                 return 0;
             }
             StartActorEvent(center, 1);
@@ -732,7 +732,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
                 }
             }
             if (closeToRing == 0) {
-                ring->flags |= 4;
+                ring->flags |= BUBBLE_TOWER_FLAG_SKIP_CATCH;
                 StartActorEvent(ring->center, 7);
             } else {
                 StartActorEvent(ring->center, 6);

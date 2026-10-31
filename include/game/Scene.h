@@ -49,8 +49,8 @@ typedef struct SceneViewFocus {
 } SceneViewFocus;
 
 /* SceneView.orbitFlags */
-#define SCENE_VIEW_ORBIT_PUSHED_OUT 0x1  /* the last eye step was pushed out of the level geometry */
-#define SCENE_VIEW_ORBIT_CLOSING_IN 0x2  /* the eye is closing in on eyeGoal */
+#define SCENE_VIEW_ORBIT_PUSHED_OUT 0x1 /* the last eye step was pushed out of the level geometry */
+#define SCENE_VIEW_ORBIT_CLOSING_IN 0x2 /* the eye is closing in on eyeGoal */
 
 typedef struct SceneView {
     /* 0x3A0-byte render/UI viewport widget, set up by the shared sequence

@@ -2378,12 +2378,12 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
         DrawQuad(&g_saveCrawlRects[9], 1);
     }
 
-    if (state->flags & 1) {
+    if (state->flags & SAVE_SELECT_FLAG_CRAWL_A) {
         DrawQuad(&g_saveCrawlRects[11], 1);
         DrawQuad(&g_saveCrawlRects[10], 1);
     }
 
-    if (state->flags & 1) {
+    if (state->flags & SAVE_SELECT_FLAG_CRAWL_A) {
         s32 language = g_gameSettings.language;
 
         BindTextRenderState();

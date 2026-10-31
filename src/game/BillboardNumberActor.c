@@ -505,7 +505,7 @@ void DrawBonusBubble(Actor *node, void *item) {
     SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
     if (extra->state != 1) {
         DrawShapePrimitiveSeparateUvs(node, item);
-        if (node->flags & 0x80000) {
+        if (node->flags & ACTOR_FLAG_FLICKER) {
             slot = g_actorTable[47];
             if (slot != NULL && (extra->bits & 1)) {
                 shape = GetActorShape(slot);

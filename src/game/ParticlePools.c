@@ -399,7 +399,7 @@ s32 UpdateRibbonPool(RibbonPool *pool, f32 dt) {
     if (pool->bounds != NULL && !(pool->flags & PARTICLE_TASK_FIXED_POS)) {
         pool->pos = pool->bounds->pos;
     }
-    if (!(pool->flags & 4)) {
+    if (!(pool->flags & PARTICLE_TASK_PAUSED)) {
         pool->emitAccum = owed - spawn;
     } else {
         pool->emitAccum = owed;
@@ -490,7 +490,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
         cameraMtx.m[3][1] = 0.0f;
         cameraMtx.m[3][2] = 0.0f;
         fogWasOn = SetActorTexturedBlendState(item);
-        if (((RibbonPool *) item)->flags & 0x20) {
+        if (((RibbonPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -506,7 +506,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 headPacked = QuantizedColor(p->headColor);
                 ScaleVec((Vec *) corners[0], &p->velocity, p->t);
                 ScaleVec((Vec *) corners[1], &p->velocity, p->length + p->t);
-                if (((RibbonPool *) item)->flags & 0x20) {
+                if (((RibbonPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->origin, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->origin.x;
@@ -722,7 +722,7 @@ s32 UpdateTrailPoolEmitter(TrailPool *pool, f32 dt) {
     if (pool->bounds != NULL && !(pool->flags & PARTICLE_TASK_FIXED_POS)) {
         pool->pos = pool->bounds->pos;
     }
-    if (!(pool->flags & 4)) {
+    if (!(pool->flags & PARTICLE_TASK_PAUSED)) {
         pool->emitAccum = owed - spawn;
     } else {
         pool->emitAccum = owed;
@@ -792,7 +792,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
     if (((TrailPool *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetActorTexturedBlendState(item);
-        if (((TrailPool *) item)->flags & 0x20) {
+        if (((TrailPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -806,7 +806,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
             if (p->age >= 0.0f) {
                 packed = QuantizedColor(p->color);
                 ScaleAddVec((Vec *) in, &p->velocity, p->t, &p->origin);
-                if (((TrailPool *) item)->flags & 0x20) {
+                if (((TrailPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], (Vec *) in, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = in[0][0];

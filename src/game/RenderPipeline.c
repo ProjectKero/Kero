@@ -2408,7 +2408,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
                 SetSlotOption(stage, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 1);
                 if (stage == 0) {
                     channel = GX_COLOR0A0;
-                    if (!(list->flags & 0x1800)) {
+                    if (!(list->flags & (DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_B | DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_A))) {
                         regMatChans |= 1;
                     }
                 }
@@ -2421,7 +2421,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
                 texcSel = item->colorRemapTex;
                 if (texcSel == 0 || item->colorRemapPrev == 0 || (stage == 0 && (texcSel == 1 || item->colorRemapPrev == 1))) {
                     channel = GX_COLOR0A0;
-                    if (!(list->flags & 0x1800)) {
+                    if (!(list->flags & (DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_B | DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_A))) {
                         regMatChans |= 1;
                     }
                 }
@@ -2441,7 +2441,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
                 texaSel = item->alphaRemapTex;
                 if (texaSel == 0 || item->alphaRemapPrev == 0 || (stage == 0 && (texaSel == 1 || item->alphaRemapPrev == 1))) {
                     channel = GX_COLOR0A0;
-                    if (!(list->flags & 0x1800)) {
+                    if (!(list->flags & (DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_B | DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_A))) {
                         regMatChans |= 2;
                     }
                 }
@@ -2489,7 +2489,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     if (usesTevColor0 != FALSE) {
         SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, list->tevColor0.packed);
     }
-    if (list->flags & 0x10) {
+    if (list->flags & DRAW_ITEM_LIST_FLAG_BLEND) {
         s32 factor;
 
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
@@ -2503,17 +2503,17 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
             factor = GX_BL_INVSRCALPHA;
         }
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, factor);
-        if (!(list->flags & 0x400)) {
+        if (!(list->flags & DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE)) {
             regMatChans |= 2;
         }
     } else {
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     }
-    if (list->flags & 0x20) {
+    if (list->flags & DRAW_ITEM_LIST_FLAG_ALPHA_TEST) {
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-        if (!(list->flags & 0x400)) {
+        if (!(list->flags & DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE)) {
             regMatChans |= 2;
         }
         SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 0);

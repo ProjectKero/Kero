@@ -93,11 +93,11 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
             return TRUE;
         }
     }
-    if (extra->flags & 2) {
+    if (extra->flags & GRABBER_FLAG_TRACKER_RUNNING) {
         s32 result = StepTimedTracker(&g_timedEventPhaseLog, scene->frameDt);
 
         if (result != 1 && result >= 1 && result < 4) {
-            extra->flags &= ~2;
+            extra->flags &= ~GRABBER_FLAG_TRACKER_RUNNING;
             StopTrackerStickWiggle(&g_timedEventPhaseLog);
         }
     }
@@ -132,7 +132,7 @@ Actor *InitChomp(Actor *ctx) {
     if (ctx->flags & ACTOR_FLAG_SCALED) {
         g_chompGrabRadius *= ctx->scale.x;
     }
-    ctx->flags |= 0x20;
+    ctx->flags |= ACTOR_FLAG_ARRAY_TABLE;
     return ctx;
 }
 

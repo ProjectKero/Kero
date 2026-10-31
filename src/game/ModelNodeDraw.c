@@ -281,7 +281,7 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
     BuildAabbCorners(corners, &node->extentMin, &node->extentMax, view->modelMtx.m);
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
-        if (!(node->flags & 0x20) && view->focusActive > 0) {
+        if (!(node->flags & ACTOR_FLAG_ARRAY_TABLE) && view->focusActive > 0) {
             ShapeRecord *faceMesh = GetShapeTableFaceMeshes(shapeTable, node->shapeIndex);
 
             if (faceMesh != NULL) {
@@ -296,7 +296,7 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
         }
         for (i = 0; i < shape->primitiveCount; i++, prim = NextShapePrimitive(prim)) {
             if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
-                if (!(prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) && !(node->flags & 0x20)) {
+                if (!(prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) && !(node->flags & ACTOR_FLAG_ARRAY_TABLE)) {
                     if (hidesFocus) {
                         prim->flags |= SHAPE_PRIMITIVE_FADED;
                     } else if (view->focusActive > 0 &&
@@ -310,7 +310,7 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
         }
         break;
     case 0:
-        if (!(node->flags & 0x20) && view->focusActive > 0 &&
+        if (!(node->flags & ACTOR_FLAG_ARRAY_TABLE) && view->focusActive > 0 &&
             (mesh = GetShapeTableFaceMeshes(shapeTable, node->shapeIndex)) != NULL) {
             if (FaceMeshHidesFocus(node, mesh, view->focusActive, &view->focus)) {
                 hidesFocus = TRUE;
@@ -319,7 +319,7 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
         for (i = 0; i < shape->primitiveCount; i++, prim = NextShapePrimitive(prim)) {
             if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN) &&
                 (shape->primitiveCount == 1 || BoxInView(view, &prim->min, &prim->max, corners))) {
-                if (!(prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) && !(node->flags & 0x20)) {
+                if (!(prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) && !(node->flags & ACTOR_FLAG_ARRAY_TABLE)) {
                     if (hidesFocus) {
                         prim->flags |= SHAPE_PRIMITIVE_FADED;
                     } else if (view->focusActive > 0 && mesh == NULL &&

@@ -42,6 +42,7 @@ typedef union PackedColor {
 /* DrawItemList.flags */
 #define DRAW_ITEM_LIST_FLAG_BLEND 0x10           /* blend */
 #define DRAW_ITEM_LIST_FLAG_ALPHA_TEST 0x20      /* alpha test */
+#define DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE 0x400 /* with the colour sources clear, the stage alpha comes from defaultChanColor too */
 #define DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_A 0x800 /* with COLOR_SOURCE_B, the stage material comes from the vertices when either is set */
 #define DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_B 0x1000
 #define DRAW_ITEM_LIST_FLAG_REFLECTION_TILT 0x2000 /* tilts the reflection texgen */

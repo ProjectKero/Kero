@@ -30,7 +30,7 @@ typedef struct ScoreDigit {
 #define RESULTS_FLAG_ROLLING 2       /* the result roll has started */
 #define RESULTS_FLAG_MESSAGE_SHOWN 4 /* messageText shows a line */
 #define RESULTS_FLAG_BEST_TIME 8     /* a best time is being shown */
-#define RESULTS_FLAG_SKIP_WAIT 0x10  /* the leave phase goes on without waiting for the widget; set at init, cleared once used */
+#define RESULTS_FLAG_SKIP_WAIT 0x10 /* the leave phase goes on without waiting for the widget; set at init, cleared once used */
 
 /* The results screen's state, allocated (and zeroed) by
  * InitResultsState and freed when the results state exits. */

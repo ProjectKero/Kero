@@ -10,7 +10,7 @@
 
 /* WavePool.flags */
 #define WAVE_POOL_FLAG_BUILT 0x180 /* the pool has been built */
-#define WAVE_POOL_FLAG_FLIP 0x200  /* toggled each pass */
+#define WAVE_POOL_FLAG_FLIP 0x200 /* toggled each pass */
 
 /* The pool StepWavePool steps: like NoisePool, but the particles' base height
  * rises over `duration` seconds. Only the fields that function touches are

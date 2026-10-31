@@ -319,11 +319,11 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
     ConcatMtx44(finalMtx.m, finalMtx.m, posMtx.m);
     TransformPoint(&newPos, &actor->pos, finalMtx.m);
     extra->carried->pos = newPos;
-    if (extra->flags & 2) {
+    if (extra->flags & GRABBER_FLAG_TRACKER_RUNNING) {
         s32 result = StepTimedTracker(&g_timedEventLog, scene->frameDt);
 
         if (result != 1 && result >= 1 && result < 4) {
-            extra->flags &= ~2;
+            extra->flags &= ~GRABBER_FLAG_TRACKER_RUNNING;
             StopTrackerStickWiggle(&g_timedEventLog);
         }
     }

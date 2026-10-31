@@ -235,7 +235,7 @@ static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
         }
     }
 
-    if (!(record->flags & 0x800)) {
+    if (!(record->flags & WIDGET_FLAG_NO_BOX)) {
         BindTexture(texId);
         DrawWidgetBoxMesh(record);
     }
@@ -478,7 +478,7 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
             memset(record->glyphs, 0, bufSize);
 
             record->cellCount = cellCount;
-            record->flags = 0x2000;
+            record->flags = WIDGET_FLAG_OPENING;
             record->color = 0xFFFFFFFF;
             record->rate = 2.0f;
             record->charsPerTick = 2;
@@ -724,7 +724,7 @@ void AdvanceMessageTypewriter(WidgetRecord *record, s32 flags, f32 dt) {
                 break;
             }
         }
-        if ((record->flags & 0x402) || revealAll != 0) {
+        if ((record->flags & (WIDGET_FLAG_REVEAL_ALL | WIDGET_FLAG_HOLD)) || revealAll != 0) {
             count = 0;
         }
     }
@@ -822,7 +822,7 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
         }
     } else if (record->text != NULL || record->savedText != NULL) {
         if (!(recordFlags & 0x4000) && revealAll != 0) {
-            record->flags |= 0x2;
+            record->flags |= WIDGET_FLAG_HOLD;
         }
         AdvanceMessageTypewriter(record, flags, dt);
     }
@@ -985,7 +985,7 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
 
                 cursor.color = color;
                 cursor.advance = advance;
-                if (record->flags & 1) {
+                if (record->flags & WIDGET_FLAG_SHADOW) {
                     cursor.color = record->shadowColor;
                     cursor.x += 1.0f;
                     cursor.y += 1.0f;

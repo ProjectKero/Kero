@@ -408,7 +408,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     Vec span;
 
     if (!(ctx->flags & DINO_BIRD_FLAG_LIFTED) && owner->animTime > 0x834) {
-        ctx->flags |= 2;
+        ctx->flags |= DINO_BIRD_FLAG_LIFTED;
         SwitchAnimChannel(ctx->rider, 0x10);
         ctx->voice = PlaySfx(SFX_DINO_BIRD_TAKE_OFF);
         carrier = ctx->carrier;
@@ -438,7 +438,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         RotatePoint(&offset, &offset, ctx->pointMtx);
         AddVec(&ctx->carrier->pos, &offset, &ctx->home);
     }
-    if (ctx->flags & 2) {
+    if (ctx->flags & DINO_BIRD_FLAG_LIFTED) {
         Actor *rider = ctx->rider;
 
         GetAttachPointPositions(ctx->carrier, 3, g_actorCode0DAttachPoints, attach, 0);
@@ -515,7 +515,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         CrossVec(facing, &carrier->rot[0], &carrier->rot[1]);
         NormalizeVec3(&carrier->rot[1]);
     }
-    if (ctx->flags & 2) {
+    if (ctx->flags & DINO_BIRD_FLAG_LIFTED) {
         rider = ctx->rider;
         GetAttachPointPositions(ctx->carrier, 3, g_actorCode0DAttachPoints, attach, 0);
         SubVec(&span, &attach[2], &attach[0]);
@@ -566,10 +566,10 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Rend
         ctx->state = 6;
         return 1;
     }
-    if (owner->animTime > 0x28A && (ctx->flags & 2)) {
+    if (owner->animTime > 0x28A && (ctx->flags & DINO_BIRD_FLAG_LIFTED)) {
         f32 speed = 2.0f;
 
-        ctx->flags &= ~2;
+        ctx->flags &= ~DINO_BIRD_FLAG_LIFTED;
         speed += 0.5f * MTRandomFloat() * RandomSign();
         StartWalkerLaunch(ctx->rider, &ctx->carrier->rot[2], speed, -1.0f);
         if (ctx->voice != SND_ID_ERROR) {
@@ -578,7 +578,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Rend
         PlaySfxAtPositionB(SFX_FROG_LET_GO_BIRD_WHALE, &ctx->rider->pos, 50.0f);
         StartActorEvent(ctx->carrier, 9);
     }
-    if (ctx->flags & 2) {
+    if (ctx->flags & DINO_BIRD_FLAG_LIFTED) {
         Actor *rider = ctx->rider;
 
         GetAttachPointPositions(ctx->carrier, 3, g_actorCode0DAttachPoints, attach, 0);

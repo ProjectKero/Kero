@@ -15,6 +15,8 @@ typedef struct ChompExtraData {
     AnimBlendState anim;
 /* ChompExtraData.flags */
 
+/* ChompExtraData.flags */
+
     struct Actor *carried;  /* 0x1C: the player it has hold of, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
     u8 state;               /* 0x24: see TickChomp */

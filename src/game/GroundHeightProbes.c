@@ -162,7 +162,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
                                 AddVecInPlace(&hitPt, &node->pos);
                             }
 
-                            if (node->flags & 0x800) {
+                            if (node->flags & ACTOR_FLAG_PLATFORM) {
                                 if (hitPt.y <= probe->pos.y) {
                                     if (platformBelowY < hitPt.y) {
                                         platformBelowY = hitPt.y;
@@ -172,7 +172,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
                                     platformAboveY = hitPt.y;
                                     probe->platformNode = node;
                                 }
-                            } else if (node->flags & 0x400) {
+                            } else if (node->flags & ACTOR_FLAG_CEILING_ONLY) {
                                 if (hitPt.y > probe->pos.y) {
                                     if (ceilY > hitPt.y) {
                                         ceilY = hitPt.y;

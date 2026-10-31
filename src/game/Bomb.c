@@ -200,7 +200,7 @@ void TickBomb(Scene *scene, Actor *actor) {
         }
         break;
     case 3:
-        if (extra->flags & 1) {
+        if (extra->flags & GRABBER_FLAG_HOLDING) {
             StartActorEvent(actor, 7);
             actor->flags |= ACTOR_FLAG_HIDDEN;
             extra->state = 4;
@@ -215,7 +215,7 @@ void TickBomb(Scene *scene, Actor *actor) {
         ResetWalkerForLaunch(extra->target, 0, extra->launchSpeed, -0.7853982f);
         extra->target = NULL;
         actor->flags |= ACTOR_FLAG_DISABLED;
-        extra->flags &= ~1;
+        extra->flags &= ~GRABBER_FLAG_HOLDING;
         extra->state = 5;
         break;
     }

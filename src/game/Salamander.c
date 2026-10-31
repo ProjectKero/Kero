@@ -179,7 +179,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
     Vec heading;
 
     PickUpSalamanderRider(state, scene, ownerExtra, rider);
-    if (state->flags & 2) {
+    if (state->flags & SALAMANDER_FLAG_CARRYING) {
         SubVecXZ(&dir, &state->target, &owner->pos);
         NormalizeVec3(&dir);
         SteerHeadingToward(&heading, owner, &dir, scene->frameDt);
@@ -240,14 +240,14 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     state->state = 8;
     return 1;
   }
-  if ((ownerExtra->animTime >= 0x1D7) && (!(state->flags & 4)))
+  if ((ownerExtra->animTime >= 0x1D7) && (!(state->flags & SALAMANDER_FLAG_THROW_SOUND_PLAYED)))
   {
     owner = state->owner;
     StartActorEvent(owner, 0xB);
-    state->flags |= 4;
+    state->flags |= SALAMANDER_FLAG_THROW_SOUND_PLAYED;
     PlaySfxAtPositionB(SFX_SALAMANDER_RELEASE, &state->owner->pos, 40.0f);
   }
-  if ((ownerExtra->animTime >= 0x2FC) && (state->flags & 2))
+  if ((ownerExtra->animTime >= 0x2FC) && (state->flags & SALAMANDER_FLAG_CARRYING))
   {
     owner = state->owner;
     part = ((RenderSlotExtraData *) child->extraData)->sweep;
@@ -269,7 +269,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
     state->rider = 0;
     ((RenderSlotExtraData *) child->extraData)->sweep->angle = -1.0471976f;
-    state->flags &= ~2;
+    state->flags &= ~SALAMANDER_FLAG_CARRYING;
     ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
     owner = state->owner;
     StartActorEvent(owner, 9);
@@ -473,7 +473,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         bodyExtra->pendingAnim = -1;
         PutSalamanderBodyHome(state);
         state->flags = 0;
-        state->flags |= 1;
+        state->flags |= SALAMANDER_FLAG_STAND_ON_GROUND;
         state->timer = 0.0f;
         state->state = 0;
         break;
@@ -528,7 +528,7 @@ static BOOL HasRootMotion(RenderSlotExtraData *extra) {
  * player toward where the creature faces. `attach` and `heading` are the
  * caller's scratch Vecs. */
 static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading) {
-    if (rider == NULL || !(state->flags & 2)) {
+    if (rider == NULL || !(state->flags & SALAMANDER_FLAG_CARRYING)) {
         return;
     }
     switch (state->state) {

@@ -19,7 +19,7 @@ typedef union WidgetFormatArg {
 #define WIDGET_FLAG_SHADOW 1         /* draw the glyphs' drop shadow */
 #define WIDGET_FLAG_HOLD 2           /* the page-break button is held: the text keeps advancing */
 #define WIDGET_FLAG_HIDDEN 4         /* not drawn */
-#define WIDGET_FLAG_AUTO_CLOSE 0x20  /* ending the text closes the box */
+#define WIDGET_FLAG_AUTO_CLOSE 0x20 /* ending the text closes the box */
 #define WIDGET_FLAG_TINTED 0x80      /* the glyph colour is multiplied by `tint` */
 #define WIDGET_FLAG_NEW_LINE 0x200   /* a line break is pending */
 #define WIDGET_FLAG_REVEAL_ALL 0x400 /* show the rest of the text at once */

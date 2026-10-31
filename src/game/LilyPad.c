@@ -197,7 +197,7 @@ s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
         RotateVectors(axisMtx.m, actor->rot, rec->riderStartRot, 3);
         actor->flags |= ACTOR_FLAG_ROTATED;
 
-        if (rec->flags & 1) {
+        if (rec->flags & LILY_PAD_FLAG_RIDER_ATTACHED) {
             AlignedMtx44 negTranslate;
             AlignedMtx44 posTranslate;
             AlignedMtx44 combined;
@@ -300,7 +300,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
         f32 wave;
 
         rider = extra->rider;
-        if (extra->flags & 1) {
+        if (extra->flags & LILY_PAD_FLAG_RIDER_ATTACHED) {
             MotionSweep *riderRecord;
 
             StartActorEvent(actor, 3);

@@ -817,7 +817,7 @@ s32 TestPointVsActor(Actor *actor, Actor *node, Vec *pos, f32 threshold) {
             mesh = mesh->faceMesh.next;
         } while (mesh != NULL);
     } else {
-        switch (node->flags & 3) {
+        switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
         case 0:
         case 1: {
             Mtx44 mtx;
