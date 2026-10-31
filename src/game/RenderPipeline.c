@@ -1356,10 +1356,48 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
     stage->alphaOutReg = 0;
 }
 
+/* Remaps the color inputs of `stage`'s installed color preset that select
+ * `sel` (the TEXC/TEXA, CPREV/APREV or C0/A0 pair) through
+ * g_tevColorInputRemap, and keeps the stage's rasterized-color channel in
+ * step. */
+static inline void RemapTevColorInputs(RenderState *rs, TevStageRecord *stage, s32 stageIndex, u32 param,
+                                       s32 chanMask, s32 sel) {
+    BOOL changed = FALSE;
+    u8 *entry = g_tevColorPresets[stage->terminator & 0x7F];
+    s32 i;
+    s32 rascMask;
+    s32 lookup = g_tevColorInputRemap[param & 0xF];
+
+    if (stageIndex == 0 && lookup == 0) lookup = 0xA;
+
+    for (i = rascMask = 0; i < 4; i++) {
+        if ((entry[i] & ~1) == sel) {
+            if ((&stage->colorInA)[i] != entry[i] - sel + lookup) {
+                (&stage->colorInA)[i] = entry[i] - sel + lookup;
+                changed = TRUE;
+            }
+        }
+        if (((&stage->colorInA)[i] & ~1) == 0xA) rascMask |= 1;
+        rascMask <<= 1;
+    }
+
+    if ((param & 0xF) == 4) {
+        stage->channel = 5;
+    } else if (rascMask == 0 && stage->channel == 4) {
+        stage->channel = 0xFF;
+    }
+
+    if (changed) {
+        stage->terminator |= 0x80;
+        stage->dirty |= 2;
+        rs->tevStageDirtyMask |= chanMask;
+    }
+}
+
 /**
  * @note Address: 0x801328AC
  * @note Size: 0x76C
- * @note Match: 99.40% (fuzzy) 45 (objcmp) 45 (rawdiff) equivalent
+ * @note Match: 99.64% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
  *
  * Configures one TEV stage's slot option: `code` (0-0x1E, a jump table)
  * selects which sub-field(s) of the `stageIndex`th TevStageRecord to update
@@ -1390,73 +1428,13 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         }
         break;
 
-    case SLOT_OPTION_REMAP_COLOR_TEXC_TEXA: {
-        BOOL changed = FALSE;
-        u8 *entry = g_tevColorPresets[stage->terminator & 0x7F];
-        s32 lookup = g_tevColorInputRemap[param & 0xF];
-        s32 rascMask;
-        s32 i;
-
-        if (stageIndex == 0 && lookup == 0) lookup = 0xA;
-
-        for (i = rascMask = 0; i < 4; i++) {
-            if ((entry[i] & ~1) == 8) {
-                if ((&stage->colorInA)[i] != entry[i] - 8 + lookup) {
-                    (&stage->colorInA)[i] = entry[i] - 8 + lookup;
-                    changed = TRUE;
-                }
-            }
-            if (((&stage->colorInA)[i] & ~1) == 0xA) rascMask |= 1;
-            rascMask <<= 1;
-        }
-
-        if ((param & 0xF) == 4) {
-            stage->channel = 5;
-        } else if (rascMask == 0 && stage->channel == 4) {
-            stage->channel = 0xFF;
-        }
-
-        if (changed) {
-            stage->terminator |= 0x80;
-            stage->dirty |= 2;
-            rs->tevStageDirtyMask |= chanMask;
-        }
+    case SLOT_OPTION_REMAP_COLOR_TEXC_TEXA:
+        RemapTevColorInputs(rs, stage, stageIndex, param, chanMask, 8);
         break;
-    }
 
-    case SLOT_OPTION_REMAP_COLOR_CPREV_APREV: {
-        BOOL changed = FALSE;
-        u8 *entry = g_tevColorPresets[stage->terminator & 0x7F];
-        s32 lookup = g_tevColorInputRemap[param & 0xF];
-        s32 rascMask;
-        s32 i;
-
-        if (stageIndex == 0 && lookup == 0) lookup = 0xA;
-
-        for (i = rascMask = 0; i < 4; i++) {
-            if ((entry[i] & ~1) == 0) {
-                if ((&stage->colorInA)[i] != entry[i] + lookup) {
-                    (&stage->colorInA)[i] = entry[i] + lookup;
-                    changed = TRUE;
-                }
-            }
-            if (((&stage->colorInA)[i] & ~1) == 0xA) rascMask |= 1;
-            rascMask <<= 1;
-        }
-
-        if ((param & 0xF) == 4) {
-            stage->channel = 5;
-        } else if (rascMask == 0 && stage->channel == 4) {
-            stage->channel = 0xFF;
-        }
-
-        if (changed) {
-            stage->terminator |= 0x80;
-            stage->dirty |= 2;
-            rs->tevStageDirtyMask |= chanMask;
-        }
+    case SLOT_OPTION_REMAP_COLOR_CPREV_APREV:
+        RemapTevColorInputs(rs, stage, stageIndex, param, chanMask, 0);
         break;
-    }
 
     case SLOT_OPTION_ALPHA_PRESET:
         if (stage->alphaPreset != param) {
@@ -1503,39 +1481,9 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
     }
 
-    case SLOT_OPTION_REMAP_COLOR_C0_A0: {
-        BOOL changed = FALSE;
-        u8 *entry = g_tevColorPresets[stage->terminator & 0x7F];
-        s32 lookup = g_tevColorInputRemap[param & 0xF];
-        s32 rascMask;
-        s32 i;
-
-        if (stageIndex == 0 && lookup == 0) lookup = 0xA;
-
-        for (i = rascMask = 0; i < 4; i++) {
-            if ((entry[i] & ~1) == 2) {
-                if ((&stage->colorInA)[i] != entry[i] - 2 + lookup) {
-                    (&stage->colorInA)[i] = entry[i] - 2 + lookup;
-                    changed = TRUE;
-                }
-            }
-            if (((&stage->colorInA)[i] & ~1) == 0xA) rascMask |= 1;
-            rascMask <<= 1;
-        }
-
-        if ((param & 0xF) == 4) {
-            stage->channel = 5;
-        } else if (rascMask == 0 && stage->channel == 4) {
-            stage->channel = 0xFF;
-        }
-
-        if (changed) {
-            stage->terminator |= 0x80;
-            stage->dirty |= 2;
-            rs->tevStageDirtyMask |= chanMask;
-        }
+    case SLOT_OPTION_REMAP_COLOR_C0_A0:
+        RemapTevColorInputs(rs, stage, stageIndex, param, chanMask, 2);
         break;
-    }
 
     case SLOT_OPTION_REMAP_ALPHA_A0: {
         u8 *entry = g_tevAlphaPresets[stage->alphaPreset & 0x7F];
