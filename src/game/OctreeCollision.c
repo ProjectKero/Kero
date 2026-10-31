@@ -815,7 +815,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
 /**
  * @note Address: 0x800C91EC
  * @note Size: 0x488
- * @note Match: 99.07% (fuzzy) 47 (objcmp) 47 (rawdiff) equivalent
+ * @note Match: 99.31% (fuzzy) 36 (objcmp) 36 (rawdiff) equivalent
  *
  * Appends every face of leaf `node` that is at least partly inside all
  * `planeCount` planes to `out`, as a vertex count followed by the face's
@@ -828,19 +828,20 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
 void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     ClipVertex bufB[16];
     ClipVertex bufA[16];
-    ClipVertex *cur, *next, *tmp;
+    MeshFaceRecord *rec;
+    Plane *plane;
+    ClipVertex *backBuffer;
+    ClipVertex *tmp;
     OctreeVertex *v0, *v1, *v2, *v3;
     s32 i, n, p;
     s32 count;
     OctreeVertex *vertices;
     OctreeFace *face;
-    Plane *plane;
-    MeshFaceRecord *rec;
+    ClipVertex *cur, *next;
 
     count = node->triCount;
     if (count > 0) {
-        ClipVertex *backBuffer = bufB;
-
+        backBuffer = bufB;
         face = node->tris;
         for (i = 0; i < count; i++, face++) {
             vertices = node->vertices;
@@ -888,8 +889,7 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
 
     count = node->quadCount;
     if (count > 0) {
-        ClipVertex *backBuffer = bufB;
-
+        backBuffer = bufB;
         face = node->quads;
         for (i = 0; i < count; i++, face++) {
             vertices = node->vertices;
