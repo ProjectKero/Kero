@@ -9,6 +9,20 @@
 /* BubbleTowerExtraData.flags */
 #define BUBBLE_TOWER_FLAG_SKIP_CATCH 4 /* skip the catch event and sound */
 
+/* BubbleTowerExtraData.state: the orbit ring turns, speeds up when a frog is put on it, spins it
+ * round, slows, and puts the frog away. */
+typedef enum BubbleTowerState {
+    BUBBLE_TOWER_STATE_IDLE = 0,             /* turns slowly; after three seconds the top can be stepped on */
+    BUBBLE_TOWER_STATE_RESET = 1,            /* clears the timers and flags, back to IDLE */
+    BUBBLE_TOWER_STATE_TURN_UP = 2,          /* speeds up with the held frog (StepBubbleTowerTurn) */
+    BUBBLE_TOWER_STATE_SPIN = 3,             /* spins about `axis`, carrying the held frog round (StepBubbleTowerSpin) */
+    BUBBLE_TOWER_STATE_SPIN_HOLD = 4,        /* waits a second */
+    BUBBLE_TOWER_STATE_SPIN_DOWN = 5,        /* slows the spin (StepBubbleTowerSpinDown) */
+    BUBBLE_TOWER_STATE_CATCH = 6,            /* ends the catch and puts the spare actor away */
+    BUBBLE_TOWER_STATE_TURN_WITH_PLAYER = 7, /* turns the ring while the level player is there */
+    BUBBLE_TOWER_STATE_SETTLE = 8            /* turns up once more, carrying the held actor, then event 5 */
+} BubbleTowerState;
+
 /* Actor.extraData of code 0x22: a ring of six actors orbiting a centre actor
  * (see OrbitRing.h). */
 typedef struct BubbleTowerExtraData {
@@ -32,7 +46,7 @@ typedef struct BubbleTowerExtraData {
     Vec heldBasis[3];   /* 0xA8: the held actor's orientation, which the spinning states turn into the actor */
     Vec heldPos;        /* 0xCC: the held actor's position, which the spinning states turn into the actor */
     u16 flags;          /* 0xD8: BUBBLE_TOWER_FLAG_* */
-    u8 state;           /* 0xDA: TickBubbleTower's state, 0-8 */
+    u8 state;           /* 0xDA: a BubbleTowerState */
     Actor *emitter;     /* 0xDC: the sound emitter that follows the centre */
 } BubbleTowerExtraData;
 

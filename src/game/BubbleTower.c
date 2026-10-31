@@ -133,7 +133,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
             ((BonusBubbleExtraData *) bubble->extraData)->mode |= BONUS_BUBBLE_MODE_STILL | BONUS_BUBBLE_MODE_UNUSED_4 | BONUS_BUBBLE_MODE_UNUSED_1;
         }
     }
-    extra->state = 1;
+    extra->state = BUBBLE_TOWER_STATE_RESET;
     if (shapeSource != NULL) {
         extra->shadow = AllocAnimationNode(actor, ANIMATION_KIND_TEXTURE_KEYFRAMES, ANIMATION_EASING_EASE_OUT);
         AddTextureKeyframe(extra->shadow);
@@ -268,10 +268,10 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
             extra->timer = 0.0f;
             if (extra->flags & BUBBLE_TOWER_FLAG_SKIP_CATCH) {
                 extra->timer = 0.0f;
-                extra->state = 6;
+                extra->state = BUBBLE_TOWER_STATE_CATCH;
             } else {
                 StartActorEvent(extra->center, 2);
-                extra->state = 3;
+                extra->state = BUBBLE_TOWER_STATE_SPIN;
                 ((AnimationNodeState *) extra->shadow->extraData)->u.keys.index = 0;
                 PlaySfxAtPositionB(SFX_BUBBLE_TOWER_TURN_END, &extra->hub->pos, 20.0f);
             }
@@ -289,7 +289,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
             return 1;
         }
         if (g_levelData->player->pos.y < (3.8f + extra->hub->pos.y) - 0.1f) {
-            extra->state = 1;
+            extra->state = BUBBLE_TOWER_STATE_RESET;
             return 1;
         }
     }
@@ -341,7 +341,7 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
     extra->timer += scene->frameDt;
     if (extra->timer >= 0.2f) {
         extra->timer = 0.0f;
-        extra->state = 4;
+        extra->state = BUBBLE_TOWER_STATE_SPIN_HOLD;
         return 1;
     }
     ratio = extra->timer / 0.2f;
@@ -412,7 +412,7 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
     extra->timer += scene->frameDt;
     if (extra->timer >= 0.2f) {
         extra->timer = 0.0f;
-        extra->state = 8;
+        extra->state = BUBBLE_TOWER_STATE_SETTLE;
         return 1;
     }
     {
@@ -521,7 +521,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         }
     }
     switch (extra->state) {
-    case 0:
+    case BUBBLE_TOWER_STATE_IDLE:
         extra->angle += g_bubbleTowerParams[0] * scene->frameDt;
         if (extra->angle > 6.2831855f) {
             extra->baseAngle = extra->angle -= 6.2831855f;
@@ -534,23 +534,23 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         }
         TurnBubbleTower(extra, extra->angle);
         break;
-    case 2:
+    case BUBBLE_TOWER_STATE_TURN_UP:
         StepBubbleTowerTurn(scene, actor, extra);
         break;
-    case 3:
+    case BUBBLE_TOWER_STATE_SPIN:
         StepBubbleTowerSpin(scene, actor, extra);
         break;
-    case 4:
+    case BUBBLE_TOWER_STATE_SPIN_HOLD:
         extra->timer += scene->frameDt;
         if (extra->timer >= 1.0f) {
             extra->timer = 0.0f;
-            extra->state = 5;
+            extra->state = BUBBLE_TOWER_STATE_SPIN_DOWN;
         }
         break;
-    case 5:
+    case BUBBLE_TOWER_STATE_SPIN_DOWN:
         StepBubbleTowerSpinDown(scene, actor, extra);
         break;
-    case 6:
+    case BUBBLE_TOWER_STATE_CATCH:
         extra->timer += scene->frameDt;
         if (extra->flags & BUBBLE_TOWER_FLAG_SKIP_CATCH) {
             if (extra->spare != NULL) {
@@ -565,14 +565,14 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
                 RestoreActorScaleAndFlags(extra->spare);
             }
             extra->held = NULL;
-            extra->state = 1;
+            extra->state = BUBBLE_TOWER_STATE_RESET;
         }
         break;
-    case 8:
+    case BUBBLE_TOWER_STATE_SETTLE:
         extra->timer += scene->frameDt;
         if (extra->timer >= 1.0f) {
             StartActorEvent(extra->center, 5);
-            extra->state = 1;
+            extra->state = BUBBLE_TOWER_STATE_RESET;
         } else {
             Actor *held;
             f32 ease = EvaluateEasingCurve(3, extra->timer, 1.0f);
@@ -603,9 +603,9 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             }
         }
         break;
-    case 7:
+    case BUBBLE_TOWER_STATE_TURN_WITH_PLAYER:
         if (g_levelData->player == NULL) {
-            extra->state = 1;
+            extra->state = BUBBLE_TOWER_STATE_RESET;
         } else {
             extra->angle += g_bubbleTowerParams[0] * scene->frameDt;
             if (extra->angle > 6.2831855f) {
@@ -614,9 +614,9 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             TurnBubbleTower(extra, extra->angle);
         }
         break;
-    case 1:
+    case BUBBLE_TOWER_STATE_RESET:
         extra->timer = 0.0f;
-        extra->state = 0;
+        extra->state = BUBBLE_TOWER_STATE_IDLE;
         extra->unused30 = 0.0f;
         extra->flags = 0;
         ((AnimationNodeState *) extra->shadow->extraData)->u.keys.index = 0;
@@ -699,7 +699,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
-    if (ring->state == 0 || ring->state == 2) {
+    if (ring->state == BUBBLE_TOWER_STATE_IDLE || ring->state == BUBBLE_TOWER_STATE_TURN_UP) {
         u8 pose = moverExtra->pose;
 
         closeToRing = 0;
@@ -717,7 +717,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
             }
             StartActorEvent(center, 1);
             ring->flags |= 1;
-            ring->state = 2;
+            ring->state = BUBBLE_TOWER_STATE_TURN_UP;
             mover->pos.y = 0.48f + ring->hub->pos.y;
             mover->rot[2].y = 0.0f;
             NormalizeVec3(&mover->rot[2]);
