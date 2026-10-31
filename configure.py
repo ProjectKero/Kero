@@ -849,7 +849,7 @@ config.libs = [
             Object(Matching, "game/DvdReadMode.c"),
             Object(Matching, "game/Quat.c"),
             Object(Matching, "game/CameraMatrices.c"),
-            Object(NonMatching, "game/QuatMath.c"),
+            Object(Matching, "game/QuatMath.c"),
             Object(Matching, "game/QuatToMtx44.c"),
             Object(Matching, "game/CatmullRomSpline.c"),
         ],

@@ -54,7 +54,6 @@ void QuatToMtx33(Mtx33 dst, Quaternion *q) {
 void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
     f32 s, q[4];
     s32 i, j, k;
-    f32 *e = m[0];
 
     if (m[0][0] + m[1][1] + m[2][2] > kZeroFloat) {
         f32 t = m[0][0] + m[1][1] + m[2][2] + m[3][3];
@@ -66,22 +65,22 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
         dst->w = s * t;
     } else {
         i = 0;
-        if (e[5] > e[0]) {
+        if (m[1][1] > m[0][0]) {
             i = 1;
         }
-        if (e[10] > e[i * 4 + i]) {
+        if (m[2][2] > ((f32 *) m)[i * 4 + i]) {
             i = 2;
         }
         j = kQuatNextAxis[i];
         k = kQuatNextAxis[j];
-        s = FastSqrt(kFloatOne + (e[i * 4 + i] - (e[j * 4 + j] + e[k * 4 + k])));
+        s = FastSqrt(kFloatOne + (((f32 *) m)[i * 4 + i] - (((f32 *) m)[j * 4 + j] + ((f32 *) m)[k * 4 + k])));
         q[i] = s * kHalf;
         if (s != kZeroFloat) {
             s = kHalf / s;
         }
-        q[3] = s * (e[j * 4 + k] - e[k * 4 + j]);
-        q[j] = s * (e[i * 4 + j] + e[j * 4 + i]);
-        q[k] = s * (e[i * 4 + k] + e[k * 4 + i]);
+        q[3] = s * (((f32 *) m)[j * 4 + k] - ((f32 *) m)[k * 4 + j]);
+        q[j] = s * (((f32 *) m)[i * 4 + j] + ((f32 *) m)[j * 4 + i]);
+        q[k] = s * (((f32 *) m)[i * 4 + k] + ((f32 *) m)[k * 4 + i]);
         dst->x = q[0];
         dst->y = q[1];
         dst->z = q[2];
@@ -89,25 +88,17 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
     }
 }
 
-/* The axis after `axis` in x, y, z order, wrapping. Mtx33ToQuat looks the
- * axes up through it; Mtx44ToQuat indexes kQuatNextAxis directly. */
-static inline s32 NextQuatAxis(s32 axis) {
-    return kQuatNextAxis[axis];
-}
-
 /**
  * @note Address: 0x80142CB4
  * @note Size: 0x288
- * @note Match: 98.49% (fuzzy) 28 (objcmp) 28 (rawdiff) equivalent
+ * @note Match: 100%
  *
- * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows),
- * padded to a 4x4 matrix and converted as Mtx44ToQuat does, with the pivot
- * picked from the source diagonal.
+ * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows):
+ * pads it to a 4x4 matrix and converts that with Mtx44ToQuat, which the
+ * compiler inlines here.
  */
 void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     AlignedMtx44 full;
-    f32 s, q[4];
-    s32 i, j, k;
     f32 *d = (f32 *)full.m;
 
     d[0] = m[0][0];
@@ -127,37 +118,7 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     d[14] = kZeroFloat;
     d[15] = kFloatOne;
 
-    if (m[0][0] + m[1][1] + m[2][2] > kZeroFloat) {
-        f32 t = m[0][0] + m[1][1] + m[2][2] + full.m[3][3];
-
-        s = kHalf * FastInvSqrt(t);
-        dst->x = s * (full.m[1][2] - full.m[2][1]);
-        dst->y = s * (full.m[2][0] - full.m[0][2]);
-        dst->z = s * (full.m[0][1] - full.m[1][0]);
-        dst->w = s * t;
-    } else {
-        i = 0;
-        if (m[1][1] > m[0][0]) {
-            i = 1;
-        }
-        if (m[2][2] > ((f32 *) full.m)[i * 4 + i]) {
-            i = 2;
-        }
-        j = NextQuatAxis(i);
-        k = NextQuatAxis(j);
-        s = FastSqrt(kFloatOne + (((f32 *) full.m)[i * 4 + i] - (((f32 *) full.m)[j * 4 + j] + ((f32 *) full.m)[k * 4 + k])));
-        q[i] = s * kHalf;
-        if (s != kZeroFloat) {
-            s = kHalf / s;
-        }
-        q[3] = s * (((f32 *) full.m)[j * 4 + k] - ((f32 *) full.m)[k * 4 + j]);
-        q[j] = s * (((f32 *) full.m)[i * 4 + j] + ((f32 *) full.m)[j * 4 + i]);
-        q[k] = s * (((f32 *) full.m)[i * 4 + k] + ((f32 *) full.m)[k * 4 + i]);
-        dst->x = q[0];
-        dst->y = q[1];
-        dst->z = q[2];
-        dst->w = q[3];
-    }
+    Mtx44ToQuat(dst, full.m);
 }
 
 /**
