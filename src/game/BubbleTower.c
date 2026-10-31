@@ -130,7 +130,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
             bubble->subtype = ACTOR_CODE_TOWER_BONUS_BUBBLE;
             bubble->drawKindByte = 0xA;
             bubble->flags &= ~ACTOR_FLAG_SOLID;
-            ((BonusBubbleExtraData *) bubble->extraData)->mode |= 0xD;
+            ((BonusBubbleExtraData *) bubble->extraData)->mode |= BONUS_BUBBLE_MODE_STILL | BONUS_BUBBLE_MODE_UNUSED_4 | BONUS_BUBBLE_MODE_UNUSED_1;
         }
     }
     extra->state = 1;

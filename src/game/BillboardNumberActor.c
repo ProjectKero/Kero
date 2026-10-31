@@ -204,7 +204,7 @@ void InitBonusBubble(Actor *node) {
 void ResetBonusBubble(Actor *actor) {
     BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
 
-    if ((extra->mode & 0x30) != 0x30) {
+    if ((extra->mode & BONUS_BUBBLE_MODE_ONE_SHOT_HIT) != BONUS_BUBBLE_MODE_ONE_SHOT_HIT) {
         extra->state = 0;
         extra->timer = 0.0f;
         actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
@@ -258,7 +258,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
     player = g_levelData->player;
     switch (extra->state) {
     case 0:
-        if (!(extra->mode & 8)) {
+        if (!(extra->mode & BONUS_BUBBLE_MODE_STILL)) {
             actor->pos.x = 0.1f * noise2(extra->base.x, scene->elapsedTime) + extra->base.x;
             actor->pos.y = 0.1f * noise2(extra->base.y, scene->elapsedTime) + extra->base.y;
             actor->pos.z = 0.1f * noise2(extra->base.z, scene->elapsedTime) + extra->base.z;
@@ -272,15 +272,15 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             extra->flickerTime += scene->frameDt;
             SplitFloatToInt(&half, 2.5f * extra->flickerTime);
             if (!(half & 1)) {
-                if (!(extra->bits & 1)) {
+                if (!(extra->bits & BONUS_BUBBLE_BITS_FLICKER_ODD)) {
                     extra->flickerAngle = 3.1415927f * MTRandomFloat();
                 }
-                extra->bits |= 1;
+                extra->bits |= BONUS_BUBBLE_BITS_FLICKER_ODD;
             } else {
-                extra->bits &= ~1;
+                extra->bits &= ~BONUS_BUBBLE_BITS_FLICKER_ODD;
             }
         } else {
-            extra->bits &= ~1;
+            extra->bits &= ~BONUS_BUBBLE_BITS_FLICKER_ODD;
             extra->flickerTime = 0.0f;
         }
         if (actor->subtype == ACTOR_CODE_EVENT_BONUS_BUBBLE && player != NULL && ((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_SWING_ROTATE) {
@@ -394,7 +394,7 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
 
         StartActorEvent(target, leftover);
 
-        sub->mode |= 0x20;
+        sub->mode |= BONUS_BUBBLE_MODE_HIT;
 
         PlaySfxAtPositionB(SFX_BONUS_BUBBLE_HIT, &target->pos, 50.0f);
 
@@ -507,7 +507,7 @@ void DrawBonusBubble(Actor *node, void *item) {
         DrawShapePrimitiveSeparateUvs(node, item);
         if (node->flags & ACTOR_FLAG_FLICKER) {
             slot = g_actorTable[47];
-            if (slot != NULL && (extra->bits & 1)) {
+            if (slot != NULL && (extra->bits & BONUS_BUBBLE_BITS_FLICKER_ODD)) {
                 shape = GetActorShape(slot);
                 GetTextureCacheSlot(g_renderState.texBindingCache, shape->firstPrimitive.textureId);
                 RotZToMtx44(roll.m, extra->flickerAngle);

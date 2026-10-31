@@ -6,6 +6,18 @@
 
 struct Actor;
 
+/* BonusBubbleExtraData.mode */
+#define BONUS_BUBBLE_MODE_UNUSED_1 0x1  /* set on tower bubbles, never read */
+#define BONUS_BUBBLE_MODE_UNUSED_2 0x2  /* set on a bubble ghost's bubble, never read */
+#define BONUS_BUBBLE_MODE_UNUSED_4 0x4  /* set on tower bubbles, never read */
+#define BONUS_BUBBLE_MODE_STILL 0x8     /* keeps the position still */
+#define BONUS_BUBBLE_MODE_ONE_SHOT 0x10 /* stays popped after a hit (OpSetBonusBubbleOneShot) */
+#define BONUS_BUBBLE_MODE_HIT 0x20      /* has been hit */
+#define BONUS_BUBBLE_MODE_ONE_SHOT_HIT (BONUS_BUBBLE_MODE_ONE_SHOT | BONUS_BUBBLE_MODE_HIT)
+
+/* BonusBubbleExtraData.bits */
+#define BONUS_BUBBLE_BITS_FLICKER_ODD 0x1 /* set while the flicker is in its odd half */
+
 /* Actor.extraData of a bonus bubble (codes 0x1F, 0x25 and 0x42; InitBonusBubble):
  * a soap bubble worth points that wobbles round the position and scale it
  * started with and pops when the frog hits it. Only the fields the code

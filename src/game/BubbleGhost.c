@@ -95,7 +95,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
     ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
     bubbleExtra = (BonusBubbleExtraData *) bubble->extraData;
-    bubbleExtra->mode = 2;
+    bubbleExtra->mode = BONUS_BUBBLE_MODE_UNUSED_2;
     bubbleExtra->ghostFade = &((AnimationNodeState *) extra->effectB->extraData)->u.fade.remaining;
     bubbleExtra->ghost = actor;
     extra->cooldown = (MTRandomSmall() % 5);
