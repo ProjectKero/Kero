@@ -508,10 +508,15 @@ void ScatterGroupTextureOffsets(Actor *animationNode, f32 rangeU, f32 rangeV) {
     }
 }
 
+/* acc += v * k */
+static inline void AddScaledVec(Vec *acc, Vec *v, f32 k) {
+    ScaleAddVec(acc, v, k, acc);
+}
+
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 99.24% (fuzzy) 91 (objcmp) 91 (rawdiff) equivalent
+ * @note Match: 99.28% (fuzzy) 86 (objcmp) 86 (rawdiff) equivalent
  *
  * How fast a conveyor belt carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -649,14 +654,14 @@ firstTriangle:
 combine:
             ScaleVec(out, &uTan0, w0);
             ScaleVec(&tmp, &vTan0, w0);
-            ScaleAddVec(&tmp, &vTan1, w1, &tmp);
-            ScaleAddVec(out, &uTan1, w1, out);
-            ScaleAddVec(out, &uTan2, w2, out);
-            ScaleAddVec(&tmp, &vTan2, w2, &tmp);
+            AddScaledVec(&tmp, &vTan1, w1);
+            AddScaledVec(out, &uTan1, w1);
+            AddScaledVec(out, &uTan2, w2);
+            AddScaledVec(&tmp, &vTan2, w2);
             scrollU = link->u.conveyorBelt.scrollU;
             ScaleVec(out, out, scrollU);
             scrollV = link->u.conveyorBelt.scrollV;
-            ScaleAddVec(out, &tmp, scrollV, out);
+            AddScaledVec(out, &tmp, scrollV);
             return 1;
         }
     }
