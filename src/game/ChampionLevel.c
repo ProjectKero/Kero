@@ -1644,7 +1644,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         if ((((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
             (((level->bannerHoldTime = (level->bannerHoldTime + dt)), (level->bannerHoldTime > 3.0f)) ||
              (IsTextBannerFinished(level->banner) != 0))) {
-            StopSparkleBurst();
+            StopSmokePuffs();
             return 4;
         }
     }

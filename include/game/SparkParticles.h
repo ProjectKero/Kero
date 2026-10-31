@@ -12,11 +12,11 @@ struct ParticleTask;
 
 struct SparkPool;
 
-void StopSparkleBurst(void);
+void StopSmokePuffs(void);
 
-s32 StartSparkleBurst(void *pos, s32 follow, f32 duration);
-s32 FadeSparkleBurstTail(void *self, struct TaskParticle *f);
-s32 TickSparkleBurst(struct ParticleTask *task, f32 dt);
+s32 StartSmokePuffs(void *pos, s32 follow, f32 duration);
+s32 FadeSmokePuffTail(void *self, struct TaskParticle *f);
+s32 TickSmokePuffs(struct ParticleTask *task, f32 dt);
 s32 StartSparkleGlow(void *actor, f32 duration);
 void StopSparkleGlow(void);
 s32 IsSparkleGlowActive(void);

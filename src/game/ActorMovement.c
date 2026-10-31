@@ -329,7 +329,7 @@ static inline void RumbleFrogIn(void) {
         InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
     }
     g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
-    StopSparkleBurst();
+    StopSmokePuffs();
 }
 
 /* Aims the sweep along `dir` from the actor's position, untilted and with
@@ -1259,7 +1259,7 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                     g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
-                    StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
+                    StartSmokePuffs(&actor->pos, (s32) actor, 9999.9f);
 
                     if (GetStickWorldDirection(&stickDir) != 0) {
                         obj->moveDir = stickDir;
@@ -1858,7 +1858,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             if (extra->lavaBounces <= 4U) {
                 extra->lavaBounces = 0;
                 g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
-                StopSparkleBurst();
+                StopSmokePuffs();
             }
         }
     }
@@ -1937,7 +1937,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
         if (extra->lavaBounces > 4U) {
             SetMovementPose(actor, 0x20);
             g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
-            StopSparkleBurst();
+            StopSmokePuffs();
             return;
         }
 
@@ -2452,7 +2452,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
     if (extra->flags & RENDER_SLOT_ANIM_DONE) {
         extra->flags = (extra->flags & ~0x4210) | 0x20;
         g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
-        StopSparkleBurst();
+        StopSmokePuffs();
         if (extra->flags & RENDER_SLOT_GROUND_AHEAD) {
             SetMovementPose(actor, 0x14);
             UpdateSwingTrajectoryMovementState(actor, extra, dt);
@@ -2537,7 +2537,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
                                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                                 g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
-                                StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
+                                StartSmokePuffs(&actor->pos, (s32) actor, 9999.9f);
 
                                 if (GetStickWorldDirection(&stickDir) != 0) {
                                     extra->moveDir = stickDir;
@@ -2718,7 +2718,7 @@ void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) 
                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                 g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
-                StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
+                StartSmokePuffs(&actor->pos, (s32) actor, 9999.9f);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
                     obj->moveDir = stickDir;
@@ -3295,7 +3295,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
  * "sunk" dispatch state), either bumps the "no-progress" shot counter
  * (`obj->markerTime`) toward a give-up bailout (event 0xe, once it exceeds
  * 4) or fires 2 hazard marker callbacks plus a fade-out trail-marker
- * re-aim (`StartSparkleBurst`/`GetStickWorldDirection`, falling back to a fixed-angle
+ * re-aim (`StartSmokePuffs`/`GetStickWorldDirection`, falling back to a fixed-angle
  * `RotYToMtx44`/`RotatePoint` re-aim when that fails) before
  * re-deriving a swing-duration bound (FindFirstGroundHit's 2nd, differently-
  * shaped call, same case-1/2/3/default bound select as
@@ -3361,7 +3361,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
                     g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
-                    StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
+                    StartSmokePuffs(&actor->pos, (s32) actor, 9999.9f);
 
                     if (GetStickWorldDirection(&aim) != 0) {
                         obj->moveDir = aim;
@@ -4865,7 +4865,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
  * @note Match: 100%
  *
  * The movement states' shared fallback when the actor loses its footing:
- * clears the level's 0x04000000 bit and calls StopSparkleBurst; with level flag
+ * clears the level's 0x04000000 bit and calls StopSmokePuffs; with level flag
  * 0x20 already set it just fires event 6.
  *
  * Standing on a ground node whose owner (groundNode->extraData) is a
@@ -4885,7 +4885,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
 void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
 
     g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
-    StopSparkleBurst();
+    StopSmokePuffs();
 
     if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {
         g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;

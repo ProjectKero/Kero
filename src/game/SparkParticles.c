@@ -38,7 +38,7 @@ PackedCurveKey g_fadingRing1Fade[2] = { { 0.0f, 50, 0, 0.0f, 0.0f, 0.0f }, { 0.5
 static void InitSparkleLightPool(SparkPool *light, Actor *node);
 static void InitSparkleFlashPool(ParticleTask *glow, Actor *node);
 static void InitSparkleGlowPool(ParticleTask *glow, Actor *node);
-static void InitSparkleBurstPool(ParticleTask *glow, Actor *node);
+static void InitSmokePuffPool(ParticleTask *glow, Actor *node);
 
 /**
  * @note Address: 0x80050788
@@ -50,8 +50,8 @@ static void InitSparkleBurstPool(ParticleTask *glow, Actor *node);
  * of 0x20 particles (kind 7) ticked by StepSparkPoolParticles, each particle starting
  * out unused (its age set to -1.0f). The other three are glow pools
  * with 0x80, 0x80 and 0x40 slots (the first is kind 0xC; the last two are
- * drawn by PullSparkleGlowParticles and FadeSparkleBurstTail), ticked by TickSparkleFlash, TickSparkleGlow
- * and TickSparkleBurst; each gets its own set of start values. The node is
+ * drawn by PullSparkleGlowParticles and FadeSmokePuffTail), ticked by TickSparkleFlash, TickSparkleGlow
+ * and TickSmokePuffs; each gets its own set of start values. The node is
  * flagged (bit 0x40000 set, bits 0x20000040 cleared) and returned.
  */
 Actor *SpawnSparkleNode(void) {
@@ -78,9 +78,9 @@ Actor *SpawnSparkleNode(void) {
         }
         node->particleTasks[2] = glow;
 
-        glow = AllocTask(0x40, NULL, (TaskTickFn) TickSparkleBurst, (s32) (TaskTickFn) FadeSparkleBurstTail, 0x70);
+        glow = AllocTask(0x40, NULL, (TaskTickFn) TickSmokePuffs, (s32) (TaskTickFn) FadeSmokePuffTail, 0x70);
         if (glow != NULL) {
-            InitSparkleBurstPool(glow, node);
+            InitSmokePuffPool(glow, node);
         }
         node->particleTasks[3] = glow;
 
@@ -757,7 +757,7 @@ s32 StartSparkleGlow(void *actor, f32 duration) {
  * Tick of the sparkle node's fourth glow task: like TickSparkleGlow, and while
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
  */
-s32 TickSparkleBurst(ParticleTask *task, f32 dt) {
+s32 TickSmokePuffs(ParticleTask *task, f32 dt) {
     f32 current = task->timer;
     f32 threshold = 0.0f;
     Actor *other;
@@ -789,7 +789,7 @@ s32 TickSparkleBurst(ParticleTask *task, f32 dt) {
  * Over the last fifth of a particle's life, fades its alpha (color[3])
  * from 1 to 0. Always returns 1.
  */
-s32 FadeSparkleBurstTail(void *self, TaskParticle *f) {
+s32 FadeSmokePuffTail(void *self, TaskParticle *f) {
 
     if (f->age >= 0.8f * f->lifetime) {
         f->color[3] = (f->lifetime - f->age) / (0.2f * f->lifetime);
@@ -797,8 +797,8 @@ s32 FadeSparkleBurstTail(void *self, TaskParticle *f) {
     return 1;
 }
 
-/* Sets up the sparkle node's burst pool (TickSparkleBurst). */
-static void InitSparkleBurstPool(ParticleTask *glow, Actor *node) {
+/* Sets up the sparkle node's burst pool (TickSmokePuffs). */
+static void InitSmokePuffPool(ParticleTask *glow, Actor *node) {
     glow->bounds = node;
     glow->emitRate = 8;
     glow->life = 0.5f;
@@ -834,7 +834,7 @@ static void InitSparkleBurstPool(ParticleTask *glow, Actor *node) {
  * at `pos` for `duration` seconds: emitAccum 0, cone 180, bit 0x4 of its
  * flags cleared, following `follow`; returns 1. Otherwise returns 0.
  */
-s32 StartSparkleBurst(void *pos, s32 follow, f32 duration) {
+s32 StartSmokePuffs(void *pos, s32 follow, f32 duration) {
     Actor *outer;
     ParticleTask *inner;
     u16 *flagsPtr;
@@ -869,7 +869,7 @@ s32 StartSparkleBurst(void *pos, s32 follow, f32 duration) {
  * If the level's sparkNode exists, stops its burst task (particleTasks[3])
  * by setting PARTICLE_TASK_PAUSED, unless it is already set.
  */
-void StopSparkleBurst(void) {
+void StopSmokePuffs(void) {
     Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {

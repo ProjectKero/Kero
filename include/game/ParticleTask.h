@@ -66,7 +66,7 @@ typedef struct ParticleTask {
     u8 pad94[0xA0 - 0x94];
     union {
         Mtx44 transform;    /* 0xA0: turns spawn velocities (PARTICLE_TASK_ROTATE_VELOCITY) */
-        struct Actor *follow; /* 0xA0: the sparkle tasks' actor, whose position `pos` tracks (TickSparkleBurst) */
+        struct Actor *follow; /* 0xA0: the sparkle tasks' actor, whose position `pos` tracks (TickSmokePuffs) */
     };
     f32 colorStart[4];      /* 0xE0 */
     f32 colorSpread[4];     /* 0xF0 */

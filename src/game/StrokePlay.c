@@ -1744,7 +1744,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         if (((RenderSlotExtraData *) anim->extraData)->pose != 6) {
             level->bannerHoldTime += dt;
             if (level->bannerHoldTime > 3.0f || IsTextBannerFinished(level->banner) != 0) {
-                StopSparkleBurst();
+                StopSmokePuffs();
                 return 4;
             }
         }

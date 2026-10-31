@@ -473,8 +473,8 @@ typedef struct LevelData {
      LEVEL_FLAG_FORCE_ADVANCE | LEVEL_FLAG_CPU_AIMING | LEVEL_FLAG_CPU_RESIMULATE | LEVEL_FLAG_THROW_BOOST |       \
      LEVEL_FLAG_FIRST_TURN | LEVEL_FLAG_CAMERA_DISTANCE_SAVED | LEVEL_FLAG_TURN_ENDED)
 
-/* LevelData.flags: set while the frog bounces off lava: a puff of embers
- * (the sparkle burst task) follows it; cleared when the ground movement ends */
+/* LevelData.flags: set while the frog bounces off lava: a trail of smoke puffs
+ * (the smoke puff task) follows it; cleared when the ground movement ends */
 #define LEVEL_FLAG_LAVA_BOUNCE 0x04000000
 
 /* LevelData.flags: the active item reads as -1 */
