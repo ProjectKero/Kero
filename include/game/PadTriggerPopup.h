@@ -17,6 +17,14 @@
 #define PAD_TRIGGER_POPUP_ITEM_HIDDEN      0x4 /* not drawn or counted in visibleCount, skipped by the cursor */
 
 #define PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED 0x8 /* the cursor's item */
+/* SetPadTriggerPopupItemFlags `flagBits`: the low bits set the item flag of the same value. */
+#define PAD_TRIGGER_POPUP_ITEM_SET_DISABLED               0x1
+#define PAD_TRIGGER_POPUP_ITEM_SET_UNUSED_2               0x2
+#define PAD_TRIGGER_POPUP_ITEM_SET_HIDDEN                 0x4
+#define PAD_TRIGGER_POPUP_ITEM_SET_HIGHLIGHTED            0x8
+#define PAD_TRIGGER_POPUP_ITEM_CLEAR_DISABLED_AND_HIDDEN  0x20000000
+#define PAD_TRIGGER_POPUP_ITEM_CLEAR_HIGHLIGHTED          0x40000000
+#define PAD_TRIGGER_POPUP_ITEM_CLEAR_UNUSED_2             0x80000000
 
 /* PadTriggerPopupRecord.flags */
 #define PAD_TRIGGER_POPUP_OPENING            0x1    /* openness rising toward 1 */
@@ -24,6 +32,7 @@
 #define PAD_TRIGGER_POPUP_SLIDE_OPENING      0x4    /* opening, drawn sliding in from slidePos */
 #define PAD_TRIGGER_POPUP_SLIDE_CLOSING      0x8    /* closing, drawn sliding back to slidePos */
 #define PAD_TRIGGER_POPUP_CLOSED             0x10   /* fully closed; the manager frees it */
+#define PAD_TRIGGER_POPUP_UNUSED_1000        0x1000 /* never set; the cursor input below is skipped while it or ANSWERED is */
 #define PAD_TRIGGER_POPUP_CANCELLABLE        0x2000 /* the cancel button answers it with -1 */
 #define PAD_TRIGGER_POPUP_CLOSE_WHEN_ANSWERED 0x4000 /* closes once answered */
 #define PAD_TRIGGER_POPUP_ANSWERED           0x8000 /* `result` holds the answer */

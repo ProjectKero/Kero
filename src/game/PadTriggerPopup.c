@@ -386,25 +386,25 @@ BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 f
     if (index < count) {
         item = &record->items[index];
 
-        if (flagBits & 0x20000000) {
+        if (flagBits & PAD_TRIGGER_POPUP_ITEM_CLEAR_DISABLED_AND_HIDDEN) {
             item->flags &= ~(PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN);
         }
-        if (flagBits & 0x00000001) {
+        if (flagBits & PAD_TRIGGER_POPUP_ITEM_SET_DISABLED) {
             item->flags |= PAD_TRIGGER_POPUP_ITEM_DISABLED;
         }
-        if (flagBits & 0x00000002) {
+        if (flagBits & PAD_TRIGGER_POPUP_ITEM_SET_UNUSED_2) {
             item->flags |= PAD_TRIGGER_POPUP_ITEM_UNUSED_2;
         }
-        if (flagBits & 0x00000004) {
+        if (flagBits & PAD_TRIGGER_POPUP_ITEM_SET_HIDDEN) {
             item->flags |= PAD_TRIGGER_POPUP_ITEM_HIDDEN;
         }
-        if (flagBits & 0x80000000) {
+        if (flagBits & PAD_TRIGGER_POPUP_ITEM_CLEAR_UNUSED_2) {
             item->flags &= ~PAD_TRIGGER_POPUP_ITEM_UNUSED_2;
         }
-        if (flagBits & 0x00000008) {
+        if (flagBits & PAD_TRIGGER_POPUP_ITEM_SET_HIGHLIGHTED) {
             item->flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
         }
-        if (flagBits & 0x40000000) {
+        if (flagBits & PAD_TRIGGER_POPUP_ITEM_CLEAR_HIGHLIGHTED) {
             item->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
         }
 
@@ -426,7 +426,7 @@ BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 f
  * is fully open and unanswered, moves the highlight to the next or
  * previous enabled item and handles cancel (0x200, if cancellable) and
  * confirm (0x100), playing the matching UI sound. Input is only taken
- * while neither flags bit 0x8000 (answered) nor 0x1000 is set.
+ * while neither ANSWERED nor UNUSED_1000 is set.
  */
 void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32 dt) {
     s32 sound;
@@ -474,7 +474,7 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
         }
 
         if (index < record->itemCount && !(record->openness < 1.0f)) {
-            switch (record->flags & 0x9000) {
+            switch (record->flags & (PAD_TRIGGER_POPUP_UNUSED_1000 | PAD_TRIGGER_POPUP_ANSWERED)) {
             case 0:
                 if (buttons & (PAD_BUTTON_DOWN | PAD_SYNTH_SUBSTICK_DOWN | PAD_SYNTH_STICK_DOWN)) {
                     s32 next = index + 1;

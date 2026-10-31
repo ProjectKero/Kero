@@ -517,7 +517,7 @@ void OpBuildCenteredResolvedArrayDisplayObject(KeroFiber *record, void *stack) {
         AddPadTriggerPopupItem(obj, i, GetKeroResource(record->vm, *p++), 0);
     }
 
-    SetPadTriggerPopupItemFlags(obj, arg2, 8);
+    SetPadTriggerPopupItemFlags(obj, arg2, PAD_TRIGGER_POPUP_ITEM_SET_HIGHLIGHTED);
     record->popup = obj;
 
     half = (0x1e0 - record->popup->visibleCount * record->popup->lineHeight) / 2;
