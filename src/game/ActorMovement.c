@@ -1762,6 +1762,43 @@ static inline void MoveAlongFacingInPose(Actor *actor, RenderSlotExtraData *extr
     SetMovementPose(actor, pose);
 }
 
+/* Sends `actor` along its facing at half the stored velocity's component
+ * along the facing, then switches to movement pose `pose`.
+ * Artificial: the extra inline level is kept for register allocation; the
+ * other caller in UpdateTrajectoryGroundNormalMovementState calls
+ * MoveAlongFacingInPose directly. */
+static inline void MoveAlongHalfFacingVelocity(Actor *actor, RenderSlotExtraData *extra, s32 pose) {
+    MoveAlongFacingInPose(actor, extra, DotVec(&actor->rot[2], &extra->velocity) / 2.0f, pose);
+}
+
+/* dst = a x b, CrossVec's sequence.
+ * Artificial: a copy of CrossVec that declares `az` first, kept for register
+ * allocation (AlignActorToGroundNormal's last cross product). */
+static inline void CrossVecAzFirst(register Vec *a, register Vec *b, register Vec *dst) {
+    register f32 az;
+    register f32 axy;
+    register f32 bxy;
+    register f32 bz;
+    register f32 byx;
+
+    asm {
+        psq_l      bxy, 0(b), 0, 0
+        lfs        az, 8(a)
+        psq_l      axy, 0(a), 0, 0
+        ps_merge10 byx, bxy, bxy
+        lfs        bz, 8(b)
+        ps_mul     az, bxy, az
+        ps_muls0   bxy, bxy, axy
+        ps_msub    az, axy, bz, az
+        ps_msub    axy, axy, byx, bxy
+        ps_merge11 bxy, az, az
+        ps_merge01 axy, az, axy
+        psq_st     bxy, 0(dst), 1, 0
+        ps_neg     axy, axy
+        psq_st     axy, 4(dst), 0, 0
+    }
+}
+
 /* Finds the ground under the actor and, when it is a solid track, turns the actor's basis onto the
  * ground's normal; otherwise seats it on the ground by height. */
 static inline void AlignActorToGroundNormal(RenderSlotExtraData *extra, Actor *actor, Vec *normal) {
@@ -1780,7 +1817,7 @@ static inline void AlignActorToGroundNormal(RenderSlotExtraData *extra, Actor *a
             NormalizeVec3(&actor->rot[0]);
         }
         actor->rot[1] = *normal;
-        CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
+        CrossVecAzFirst(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
         NormalizeVec3(&actor->rot[2]);
     } else {
         SeatOnGround(actor, extra);
@@ -1790,7 +1827,7 @@ static inline void AlignActorToGroundNormal(RenderSlotExtraData *extra, Actor *a
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 99.98% (fuzzy) 3 (objcmp) 3 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
@@ -1813,7 +1850,6 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
     Vec spos;
     Vec normal; /* FindGroundUnderActor's surface normal */
     int hasCode;
-    f32 facingScale;
 
     {
         s32 flags = extra->flags;
@@ -1962,9 +1998,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     SetMovementPose(actor, 0x1B);
                 } else if (surface == 0x300 || surface == 0x700 || surface == 0x400 || (s8) (u8) markerSfx < 0) {
 
-                    /* keep half the stored velocity's component along the facing */
-                    facingScale = DotVec(&actor->rot[2], &extra->velocity) / 2.0f;
-                    MoveAlongFacingInPose(actor, extra, facingScale, surface == 0x300 ? 0x1A : surface == 0x700 ? 0x1D : surface == 0x400 ? 0x1C : 0x19);
+                    MoveAlongHalfFacingVelocity(actor, extra, surface == 0x300 ? 0x1A : surface == 0x700 ? 0x1D : surface == 0x400 ? 0x1C : 0x19);
                 } else {
                     AbandonGroundMovement(actor, extra);
                 }
