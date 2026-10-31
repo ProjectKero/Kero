@@ -299,7 +299,7 @@ static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
     f32 dx;
     f32 dz;
 
-    if (targetExtra->flags & 0x80) {
+    if (targetExtra->flags & RENDER_SLOT_REWOUND) {
         return 0;
     }
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {

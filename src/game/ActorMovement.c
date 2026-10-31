@@ -1049,7 +1049,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
 
     if (extra->animTime >= 0xD8U) {
         if (extra->flags & RENDER_SLOT_POSE_SET) {
-            extra->flags &= ~0x800;
+            extra->flags &= ~RENDER_SLOT_POSE_SET;
             SeekTrackCursorToActorHeight(actor, extra);
         }
 
@@ -1127,8 +1127,8 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (obj->animTime >= 0x50CU) {
-        if (obj->flags & 0x800) {
-            obj->flags &= ~0x800;
+        if (obj->flags & RENDER_SLOT_POSE_SET) {
+            obj->flags &= ~RENDER_SLOT_POSE_SET;
             SeekTrackCursorToActorHeight(actor, obj);
         }
 
@@ -1320,8 +1320,8 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData 
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (extra->animTime >= 0xD8U) {
-        if (extra->flags & 0x800) {
-            extra->flags &= ~0x800;
+        if (extra->flags & RENDER_SLOT_POSE_SET) {
+            extra->flags &= ~RENDER_SLOT_POSE_SET;
             SeekTrackCursorToActorHeight(actor, extra);
 
             PlaySfxAtPositionB((extra->modelKind == 7) + SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
@@ -1442,7 +1442,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
             MotionSweep *marker;
 
             SwitchAnimChannel(actor, 0x17);
-            obj->flags &= ~3;
+            obj->flags &= ~(RENDER_SLOT_LANDED | RENDER_SLOT_FALLING);
 
             marker = obj->sweep;
             {
@@ -1455,7 +1455,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
                 }
             }
             marker->pathCursor = 0;
-            obj->flags |= 0x40000004;
+            obj->flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_RISING;
         }
         break;
 
@@ -1492,7 +1492,7 @@ finish_hit_reaction:
                         obj->flags |= RENDER_SLOT_FALLING;
                         obj->pose = 0xD;
                     }
-                    obj->flags |= 0x10;
+                    obj->flags |= RENDER_SLOT_GROUND_TOUCHED;
                     obj->animIndex = 5;
                 }
             } else {
@@ -1524,7 +1524,7 @@ finish_hit_reaction:
         if (obj->animTime >= 0xD8U) {
             Vec *node;
 
-            obj->flags |= 0x40000000;
+            obj->flags |= RENDER_SLOT_ANIM_HOLD;
             node = NextTrackNode(actor, obj, dt);
 
             nodePos = *node;
@@ -1535,7 +1535,7 @@ finish_hit_reaction:
         break;
     }
 
-    if (obj->pose != 0x1F && !(obj->flags & 0x10)
+    if (obj->pose != 0x1F && !(obj->flags & RENDER_SLOT_GROUND_TOUCHED)
         && cachedHit != NULL
         && (s32) cachedHit->type == ACTOR_TYPE_ANIM_BLEND
         && cachedHit->subtype == ACTOR_CODE_FLY) {
@@ -2453,7 +2453,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
         extra->flags = (extra->flags & ~0x4210) | 0x20;
         g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
         StopSparkleBurst();
-        if (extra->flags & 0x1000) {
+        if (extra->flags & RENDER_SLOT_GROUND_AHEAD) {
             SetMovementPose(actor, 0x14);
             UpdateSwingTrajectoryMovementState(actor, extra, dt);
             return;
@@ -2463,8 +2463,8 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
         return;
     }
 
-    if (extra->flags & 0x800) {
-        extra->flags &= ~0x810;
+    if (extra->flags & RENDER_SLOT_POSE_SET) {
+        extra->flags &= ~(RENDER_SLOT_POSE_SET | RENDER_SLOT_GROUND_TOUCHED);
         NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
 
         CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
@@ -2472,12 +2472,12 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
 
         if (FindGroundReachFraction(actor, extra, &extra->poseParam, g_frogKindMovementParams[extra->modelKind].pose17Reach) != 0 ||
             FindSteppableNodeAhead(actor, g_frogKindMovementParams[extra->modelKind].pose17Reach) != 0) {
-            extra->flags |= 0x1000;
+            extra->flags |= RENDER_SLOT_GROUND_AHEAD;
         }
 
         extra->sparkFrames = ((MTRandomSmall() & 3) + 3);
-        if (!(extra->flags & 0x10)) {
-            extra->flags |= 0x10;
+        if (!(extra->flags & RENDER_SLOT_GROUND_TOUCHED)) {
+            extra->flags |= RENDER_SLOT_GROUND_TOUCHED;
             StartSparkleFlash(actor);
             PlaySfxAtPositionB(SFX_SPARKLE_FLASH, &actor->pos, 100.0f);
         }
@@ -2640,7 +2640,7 @@ steered:
             }
 
             if (extra->animTime >= 0x3E7U) {
-                if (extra->flags & 0x1000) {
+                if (extra->flags & RENDER_SLOT_GROUND_AHEAD) {
                     SetMovementPose(actor, 0x15);
                 } else {
                     extra->animSpeed = 1.5f;
@@ -2680,8 +2680,8 @@ steered:
  */
 void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 
-    if (obj->flags & 0x800) {
-        obj->flags &= ~0x800;
+    if (obj->flags & RENDER_SLOT_POSE_SET) {
+        obj->flags &= ~RENDER_SLOT_POSE_SET;
         NormalizeVec3Into(&actor->rot[2], &obj->moveDir);
 
         CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
@@ -2796,8 +2796,8 @@ steered:
 void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     s32 stepped;
 
-    if (obj->flags & 0x80000000U) {
-        if (obj->flags & 0x1000) {
+    if (obj->flags & RENDER_SLOT_ANIM_DONE) {
+        if (obj->flags & RENDER_SLOT_GROUND_AHEAD) {
             SetMovementPose(actor, 0x14);
             UpdateSwingTrajectoryMovementState(actor, obj, dt);
             return;
@@ -2806,18 +2806,18 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         PlaySfxAtPositionB((obj->modelKind == 4) + SFX_WAYPOINT_EVENT, &actor->pos, 100.0f);
     }
 
-    if (obj->flags & 0x800) {
-        obj->flags &= ~0x800;
+    if (obj->flags & RENDER_SLOT_POSE_SET) {
+        obj->flags &= ~RENDER_SLOT_POSE_SET;
 
         if (FindGroundReachFraction(actor, obj, &obj->poseParam, g_frogKindMovementParams[obj->modelKind].pose19Reach) != 0) {
-            obj->flags |= 0x1000;
+            obj->flags |= RENDER_SLOT_GROUND_AHEAD;
             if (obj->poseParam < 0.5f) {
                 SetMovementPose(actor, 0x14);
                 UpdateSwingTrajectoryMovementState(actor, obj, dt);
                 return;
             }
         } else if (FindSteppableNodeAhead(actor, g_frogKindMovementParams[obj->modelKind].pose19Reach) != 0) {
-            obj->flags |= 0x1000;
+            obj->flags |= RENDER_SLOT_GROUND_AHEAD;
             SetMovementPose(actor, 0x14);
             UpdateSwingTrajectoryMovementState(actor, obj, dt);
             return;
@@ -2922,7 +2922,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
     f32 along;
     f32 candidate;
 
-    if (obj->flags & 0x800) {
+    if (obj->flags & RENDER_SLOT_POSE_SET) {
         obj->flags &= ~0x828;
         obj->bounceLimit = 0;
         obj->swingStage = 0;
@@ -2951,10 +2951,10 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
         if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].pose20LaunchFrame) {
             f32 dur;
 
-            if (obj->flags & 0x1000) {
-                obj->flags &= ~0x1000;
+            if (obj->flags & RENDER_SLOT_GROUND_AHEAD) {
+                obj->flags &= ~RENDER_SLOT_GROUND_AHEAD;
             }
-            obj->flags |= 0x40000000;
+            obj->flags |= RENDER_SLOT_ANIM_HOLD;
 
             dur = IsSteepSwingCourse() ? -1.0471976f : -0.7853982f;
 
@@ -2989,9 +2989,9 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
             AimAlongMotion(actor, obj);
         }
 
-        if (!(obj->flags & 8)) {
+        if (!(obj->flags & RENDER_SLOT_ABOVE_GROUND)) {
             if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y > candidate) {
-                obj->flags |= 8;
+                obj->flags |= RENDER_SLOT_ABOVE_GROUND;
             }
         }
 
@@ -3008,9 +3008,9 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
         pos = *node;
         actor->pos = pos;
 
-        if (!(obj->flags & 8)) {
+        if (!(obj->flags & RENDER_SLOT_ABOVE_GROUND)) {
             if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y > candidate) {
-                obj->flags |= 8;
+                obj->flags |= RENDER_SLOT_ABOVE_GROUND;
             }
         } else {
             if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y < candidate) {
@@ -3327,7 +3327,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
                 CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                 NormalizeVec3(&actor->rot[0]);
             } else {
-                if ((obj->pose == 0x17) && (obj->flags & 0x10)) {
+                if ((obj->pose == 0x17) && (obj->flags & RENDER_SLOT_GROUND_TOUCHED)) {
                     actor->rot[2].x = -actor->rot[2].x;
                     actor->rot[2].z = -actor->rot[2].z;
                 }
@@ -3431,7 +3431,7 @@ steered:
  * decides whether it rests on the ground (flag 2).
  */
 void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
-    if (obj->flags & 0x800) {
+    if (obj->flags & RENDER_SLOT_POSE_SET) {
         obj->flags &= ~0x481A;
         ClearMoveInputToGravity(obj);
         obj->moveVelocity.x = 0.0f;
@@ -3443,7 +3443,7 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
         }
     }
 
-    if (obj->flags & 0x80000000U) {
+    if (obj->flags & RENDER_SLOT_ANIM_DONE) {
 
         if (*(s8 *) g_levelData == 3) {
             SceneView *src = g_scene->activeView;
@@ -3476,7 +3476,7 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
         return;
     }
 
-    if (!(obj->flags & 0x1A)) {
+    if (!(obj->flags & (RENDER_SLOT_GROUND_TOUCHED | RENDER_SLOT_ABOVE_GROUND | RENDER_SLOT_LANDED))) {
         Vec end;
         Vec nodePos;
         Vec start;
@@ -3499,7 +3499,7 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
                 }
             }
         } else if (obj->supportNode == NULL) {
-            obj->flags |= 0x10;
+            obj->flags |= RENDER_SLOT_GROUND_TOUCHED;
             AnnounceFrogIn(actor);
             RumbleFrogIn();
             SweepProbeAt(actor, obj, &nodePos);
@@ -3516,7 +3516,7 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
                     actor->pos = nodePos;
                     return;
                 }
-                obj->flags |= 0x10;
+                obj->flags |= RENDER_SLOT_GROUND_TOUCHED;
                 EnsureProbeOffset(actor, obj);
                 AddVec(&end, &obj->probeOffset, &nodePos);
                 AddVec(&start, &obj->prevPos, &obj->probeOffset);
@@ -3533,7 +3533,7 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
     if (obj->animTime < 0x425U) {
         AdvanceAnimTimerAndEvaluate(actor, dt);
 
-        if (!(obj->flags & 0x10)) {
+        if (!(obj->flags & RENDER_SLOT_GROUND_TOUCHED)) {
             ScaleAddVec(&actor->pos, &actor->rot[2], obj->rootDelta.y, &actor->pos);
         }
 
@@ -3543,8 +3543,8 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
     } else if (!(obj->flags & RENDER_SLOT_LANDED)) {
         Vec pos;
 
-        if (!(obj->flags & 8)) {
-            if (obj->supportNode == NULL || (obj->flags & 0x10)) {
+        if (!(obj->flags & RENDER_SLOT_ABOVE_GROUND)) {
+            if (obj->supportNode == NULL || (obj->flags & RENDER_SLOT_GROUND_TOUCHED)) {
                 Vec nudge;
                 f32 dot;
 
@@ -3572,7 +3572,7 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
                 }
             }
 
-            obj->flags |= 0x10000008;
+            obj->flags |= RENDER_SLOT_PIN_ROOT | RENDER_SLOT_ABOVE_GROUND;
             obj->animTime = 0x53F;
         }
 
@@ -3665,11 +3665,11 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (obj->animTime >= 0x1D2U) {
-        if (obj->flags & 0x800) {
+        if (obj->flags & RENDER_SLOT_POSE_SET) {
             s32 modeFlags;
             s32 sfx;
 
-            obj->flags &= ~0x800;
+            obj->flags &= ~RENDER_SLOT_POSE_SET;
             SeekTrackCursorToActorHeight(actor, obj);
 
             modeFlags = g_levelData->flags;
@@ -4115,7 +4115,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
     Vec velAccum;
     f32 scale;
 
-    if (obj->flags & 0x800) {
+    if (obj->flags & RENDER_SLOT_POSE_SET) {
         obj->flags &= ~0x4810;
         StartSceneViewFollow(g_scene->activeView, actor, 0);
     }
@@ -4147,7 +4147,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
 
         ScaleAddVec(&obj->moveVelocity, &obj->moveAccel, scale / obj->scale, &obj->moveVelocity);
 
-        if (obj->flags & 0x100) {
+        if (obj->flags & RENDER_SLOT_GROUND_DAMPED) {
             ScaleVec(&obj->moveVelocity, &obj->moveVelocity, g_groundMoveDamping);
         }
 
@@ -4185,7 +4185,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
         {
             Plane *hit = FindNearestNodeAndCacheResult(g_scene->octree, &posAccum);
 
-            obj->flags &= ~0x100;
+            obj->flags &= ~RENDER_SLOT_GROUND_DAMPED;
             ClearMoveInput(obj);
 
             if (hit != NULL) {
@@ -4224,7 +4224,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
                         if (obj->moveAccel.y > 0.0f) {
                             obj->moveAccel.y *= 0.5f;
                         }
-                        obj->flags |= 0x100;
+                        obj->flags |= RENDER_SLOT_GROUND_DAMPED;
                     }
                 } else {
                     ClearMoveInputToGravity(obj);
@@ -4245,7 +4245,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
         obj->velocity = obj->moveVelocity;
 
         if ((obj->markerSfx & 0xff00) != 0x400) {
-            if (obj->flags & 0x100) {
+            if (obj->flags & RENDER_SLOT_GROUND_DAMPED) {
                 if (!HopOffGround(actor, obj)) {
                     AbandonGroundMovement(actor, obj);
                 }
@@ -4510,7 +4510,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         ScaleAddVec(&moved, &actor->rot[2], wA, &moved);
         actor->pos = moved;
 
-        if (extra->flags & 0x80000000U) {
+        if (extra->flags & RENDER_SLOT_ANIM_DONE) {
             SetMovementPose(actor, extra->prevPose);
         }
 

@@ -101,6 +101,10 @@ typedef struct RenderSlotExtraData {
 #define RENDER_SLOT_MARKER4_DONE 0x00000020 /* ... and its marker 4 */
 #define RENDER_SLOT_STEP1_PLAYED 0x00001000 /* a hub character's first footstep sound has played this stride */
 #define RENDER_SLOT_STEP2_PLAYED 0x00002000 /* ... and the second (shares its bit with PROBE_OFFSET) */
+#define RENDER_SLOT_ABOVE_GROUND 0x00000008  /* a walker on a track has been above the ground height at its position */
+#define RENDER_SLOT_GROUND_DAMPED 0x00000100  /* the walker's moveVelocity is damped by g_groundMoveDamping */
+#define RENDER_SLOT_GROUND_TOUCHED 0x00000010  /* a walking frog's first ground touch sound has played (shares MARKER1_DONE's bit) */
+#define RENDER_SLOT_GROUND_AHEAD 0x00001000  /* FindGroundReachFraction or FindSteppableNodeAhead found ground within reach: the swing goes on into the trajectory pose (shares STEP1_PLAYED's bit) */
 #define RENDER_SLOT_PROBE_OFFSET 0x00002000 /* probeOffset is computed for this frame (EnsureProbeOffset) */
 #define RENDER_SLOT_ANIM_DONE 0x80000000 /* the animation reached its end */
 #define RENDER_SLOT_ANIM_HOLD 0x40000000 /* stop at the end instead of looping */

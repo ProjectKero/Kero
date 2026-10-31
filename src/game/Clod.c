@@ -242,7 +242,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
         StartActorEvent(extra->trigger, 5);
         extra->flags |= 8;
         SwitchAnimChannel(extra->trigger, extra->flags & 1);
-        anim->flags |= 0x50000000;
+        anim->flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_PIN_ROOT;
         extra->flags |= 2;
     }
     return 0;
@@ -288,15 +288,15 @@ void TickClod(Scene *scene, Actor *actor) {
         carriedExtra = carried->extraData;
         StartActorEventFiber(trigger, 0xB, &extra->event);
         SwitchAnimChannel(carried, 0x15);
-        carriedExtra->flags &= ~0x10000000;
-        carriedExtra->flags |= 0x40000000;
+        carriedExtra->flags &= ~RENDER_SLOT_PIN_ROOT;
+        carriedExtra->flags |= RENDER_SLOT_ANIM_HOLD;
         extra->state = 4;
         break;
     case 4:
         carried = extra->carried;
         carriedExtra = carried->extraData;
-        if (carriedExtra->flags & 0x80000000) {
-            carriedExtra->flags &= 0x40000000;
+        if (carriedExtra->flags & RENDER_SLOT_ANIM_DONE) {
+            carriedExtra->flags &= RENDER_SLOT_ANIM_HOLD;
             GrabFrog(carried, 0, -1);
             extra->state = 6;
         } else {

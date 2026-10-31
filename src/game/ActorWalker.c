@@ -323,7 +323,7 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         SceneLightTable *lights = g_scene->lights;
 
         if (extra->flags & RENDER_SLOT_POSE_SET) {
-            extra->flags = (extra->flags & ~0x830) | RENDER_SLOT_ANIM_HOLD;
+            extra->flags = (extra->flags & ~(RENDER_SLOT_POSE_SET | RENDER_SLOT_MARKER4_DONE | RENDER_SLOT_MARKER1_DONE)) | RENDER_SLOT_ANIM_HOLD;
             if (actor->subtype != 14) {
                 StartSceneLightFade(lights, 1, 1.0f, 0.0f, 1.0f);
                 StartSceneLightFade(lights, 2, 1.0f, 0.0f, 1.0f);
@@ -336,14 +336,14 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
             }
             extra->flags |= RENDER_SLOT_MARKER4_DONE;
         }
-        if (!(extra->flags & 0x10) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[1]) {
+        if (!(extra->flags & RENDER_SLOT_MARKER1_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[1]) {
             Vec toward;
             Vec *playerPos = &g_levelData->playerStates[g_levelData->activePlayer].frog->pos;
 
             ComputeNormalizedDelta(&toward, playerPos, &g_scene->activeView->camera.eye);
             toward.y += 0.5f;
             ScaleAddVec(&toward, &toward, 0.5f, playerPos);
-            extra->flags |= 0x10;
+            extra->flags |= RENDER_SLOT_MARKER1_DONE;
             if (actor->subtype != 14) {
                 RestoreSceneLightColor(lights, 1);
                 RestoreSceneLightColor(lights, 2);
@@ -391,7 +391,7 @@ void SetTargetIdAndFlag(void *ctx, s8 id) {
     RenderSlotExtraData *sub = ((Actor *) ctx)->extraData;
 
     sub->pose = id;
-    sub->flags |= 0x50000000;
+    sub->flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_PIN_ROOT;
     SwitchAnimChannel(ctx, 0);
 }
 

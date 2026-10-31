@@ -160,7 +160,7 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
                 sfx = SFX_HUB_STEP_1;
                 extra->flags = (extra->flags & ~RENDER_SLOT_STEP2_PLAYED) | RENDER_SLOT_STEP1_PLAYED;
             }
-        } else if (!(extra->flags & 0x2000) && extra->animTime >= 0x17F) {
+        } else if (!(extra->flags & RENDER_SLOT_STEP2_PLAYED) && extra->animTime >= 0x17F) {
             sfx = SFX_HUB_STEP_2;
             extra->flags = (extra->flags & ~RENDER_SLOT_STEP1_PLAYED) | RENDER_SLOT_STEP2_PLAYED;
         }
@@ -169,15 +169,15 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
     case 4:
         if (extra->pendingAnim == -1) {
             extra->pendingAnim = 0;
-            extra->flags &= 0x3000;
+            extra->flags &= RENDER_SLOT_STEP2_PLAYED | RENDER_SLOT_STEP1_PLAYED;
         }
-        if (!(extra->flags & 0x1000) && extra->animTime >= 0x42) {
+        if (!(extra->flags & RENDER_SLOT_STEP1_PLAYED) && extra->animTime >= 0x42) {
             sfx = SFX_HUB_STEP_1;
-            extra->flags |= 0x1000;
+            extra->flags |= RENDER_SLOT_STEP1_PLAYED;
         }
-        if (!(extra->flags & 0x2000) && extra->animTime >= 0xFA) {
+        if (!(extra->flags & RENDER_SLOT_STEP2_PLAYED) && extra->animTime >= 0xFA) {
             sfx = SFX_HUB_STEP_2;
-            extra->flags |= 0x2000;
+            extra->flags |= RENDER_SLOT_STEP2_PLAYED;
         }
         break;
     }
@@ -289,19 +289,19 @@ void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         break;
     case 2:
         if (DistSqXZ(&actor->pos, &leader->pos) >= 1.0f) {
-            extra->flags &= ~0x10;
+            extra->flags &= ~RENDER_SLOT_MARKER1_DONE;
         } else {
             extra->pendingAnim = 3;
-            extra->flags |= 0x10;
+            extra->flags |= RENDER_SLOT_MARKER1_DONE;
         }
-        if (!(extra->flags & 0x1000)) {
+        if (!(extra->flags & RENDER_SLOT_STEP1_PLAYED)) {
             if (extra->animTime >= 0x74) {
                 sfx = SFX_FOLLOWER_STEP_1;
-                extra->flags = (extra->flags & ~0x2000) | 0x1000;
+                extra->flags = (extra->flags & ~RENDER_SLOT_STEP2_PLAYED) | 0x1000;
             }
-        } else if (!(extra->flags & 0x2000) && extra->animTime >= 0x13C) {
+        } else if (!(extra->flags & RENDER_SLOT_STEP2_PLAYED) && extra->animTime >= 0x13C) {
             sfx = SFX_FOLLOWER_STEP_2;
-            extra->flags = (extra->flags & ~0x1000) | 0x2000;
+            extra->flags = (extra->flags & ~RENDER_SLOT_STEP1_PLAYED) | 0x2000;
         }
         break;
     case 3:

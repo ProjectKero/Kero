@@ -270,7 +270,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     state->rider = 0;
     ((RenderSlotExtraData *) child->extraData)->sweep->angle = -1.0471976f;
     state->flags &= ~2;
-    ownerExtra->flags |= 0x40000000;
+    ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
     owner = state->owner;
     StartActorEvent(owner, 9);
     PlaySfxAtPositionB(SFX_SALAMANDER_THROW, &state->owner->pos, 30.0f);

@@ -299,7 +299,7 @@ void TickTube(Scene *scene, Actor *actor) {
     if (player == NULL) {
         return;
     }
-    if (((RenderSlotExtraData *) player->extraData)->flags & 0x80) {
+    if (((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND) {
         return;
     }
     if (path->cooldown > 0.0f) {

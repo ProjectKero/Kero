@@ -685,7 +685,7 @@ void StartBootSplashExitFade(void) {
  * @note Size: 0xBC
  * @note Match: 100%
  *
- * GameBoot's BOOT_STAGE_UNKNOWN_9 handler: arms g_screenFadeOverlay
+ * GameBoot's BOOT_STAGE_FINAL_LOAD_FADE handler: arms g_screenFadeOverlay
  * as a fade from transparent to opaque black, the same kind-2 setup as
  * FrontEndAwaitSaveSlotSelectLoad. BOOT_STAGE_FINAL_LOAD then
  * polls its elapsed/duration timer to end the boot sequence. The fade

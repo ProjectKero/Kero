@@ -693,7 +693,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     f32 point[3];
     s32 i;
 
-    if (moverExtra->flags & 0x80) {
+    if (moverExtra->flags & RENDER_SLOT_REWOUND) {
         return 0;
     }
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {

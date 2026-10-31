@@ -304,7 +304,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             }
             ownerExtra = owner->extraData;
             if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
-                ownerExtra->flags &= ~0x40000000;
+                ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
                 SwitchAnimChannel(owner, 0);
             }
             sub->recoverTime += scene->frameDt;
