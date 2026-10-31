@@ -15,12 +15,14 @@
 /* The pool StepWavePool steps: like NoisePool, but the particles' base height
  * rises over `duration` seconds. Only the fields that function touches are
  * named. */
+#define WAVE_POOL_BUILT 0x12
+
 typedef struct WavePool {
     Actor *owner;          /* 0x00: its extents grow to hold every particle */
     u32 texture;           /* 0x04: -1 until ResolveTaskManagerTexture finds it */
     u16 textureName;       /* 0x08 */
     u16 vertexArray;       /* 0x0A: which texture-coordinate row the strip uses */
-    s16 state;             /* 0x0C: 0x12 once built */
+    s16 state;             /* 0x0C: WAVE_POOL_BUILT once built */
     s16 count;             /* 0x0E */
     u8 pad10[8];
     u16 flags;             /* 0x18: 0x180 once built */
@@ -43,6 +45,8 @@ typedef struct WavePool {
 } WavePool;
 
 /* The parameters of StepTrailPool's mode 4. */
+#define WAVE_POOL_BUILT 0x12
+
 typedef struct WavePoolParams {
     u32 count;        /* 0x00: particles, and the AllocTask count */
     f32 radius;       /* 0x04: of the ring they stand on */

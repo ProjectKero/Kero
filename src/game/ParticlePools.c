@@ -93,7 +93,7 @@ s32 StepNoisePool(NoisePool *pool, f32 dt) {
     } else if (spin < -6.2831855f) {
         pool->spin += 6.2831855f;
     }
-    if (pool->mode == 4) {
+    if (pool->mode == POOL_MODE_CYCLE_COLOR) {
         hsvV = pool->hsv.v;
         AdvanceHue(hsvV, dt / 2.0f);
         HsvToRgb(rgba.v, hsvV);
@@ -162,7 +162,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         row = g_ringUvRows[pool->vertexArray];
-        if (pool->mode == 4) {
+        if (pool->mode == POOL_MODE_CYCLE_COLOR) {
             s32 corner;
 
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (pool->active + 1) * 2);
@@ -319,7 +319,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
             particle->height = pool->base;
             angle += angleStep;
         }
-        pool->state = 4;
+        pool->state = NOISE_POOL_BUILT;
     }
 }
 
@@ -620,7 +620,7 @@ void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
         pool->color[3][2] = (pool->color[3][1] = (pool->color[3][0] = (pool->color[2][3] = (pool->color[2][2] = (pool->color[2][1] = (pool->color[2][0] = 0.0f))))));
         pool->color[3][3] = 0.0f;
         pool->vertexArray = params->vertexArray;
-        pool->state = 5;
+        pool->state = RIBBON_POOL_BUILT;
         particle = pool->particles;
         for (i = 0; i < pool->count; i++, particle++) {
             particle->age = -1.0f;
@@ -911,7 +911,7 @@ s32 StepWavePool(WavePool *pool, f32 dt) {
     } else if (spin < -6.2831855f) {
         pool->spin += 6.2831855f;
     }
-    if ((pool->mode & 7) == 4) {
+    if ((pool->mode & 7) == POOL_MODE_CYCLE_COLOR) {
         hsvV = pool->hsv.v;
         AdvanceHue(hsvV, dt / 2.0f);
         HsvToRgb(rgba.v, hsvV);
@@ -980,7 +980,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
         row = g_ringUvRows[pool->vertexArray];
-        if ((pool->mode & 7) == 4) {
+        if ((pool->mode & 7) == POOL_MODE_CYCLE_COLOR) {
             s32 corner;
 
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (pool->active + 1) * 2);
@@ -1139,7 +1139,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
             particle->height = pool->base;
             angle += angleStep;
         }
-        pool->state = 0x12;
+        pool->state = WAVE_POOL_BUILT;
     }
 }
 
@@ -1200,7 +1200,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
             packedC = p->colorC;
             UnpackColorHalvesK(pool->colorSpread, (u8 *) &packedC, scale);
             pool->vertexArray = p->vertexArray;
-            pool->state = 6;
+            pool->state = TRAIL_POOL_BUILT;
             particle = pool->particles;
             for (; i < pool->count; i++, particle++) {
                 particle->age = -1.0f;

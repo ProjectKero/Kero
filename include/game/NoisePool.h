@@ -9,6 +9,9 @@
 
 /* One particle of a NoisePool (0x18 bytes): a point on the ground and the
  * noise height above it. */
+#define NOISE_POOL_BUILT 4
+#define POOL_MODE_CYCLE_COLOR 4 /* the pools' color cycle mode (low three bits) */
+
 typedef struct NoiseParticle {
     Vec pos;         /* 0x00 */
     f32 height;      /* 0x0C: set from the noise each step */
@@ -22,12 +25,15 @@ typedef struct NoiseParticle {
 
 /* The pool StepNoisePool steps: `count` particles from +0x110. Only the fields
  * that function touches are named. */
+#define NOISE_POOL_BUILT 4
+#define POOL_MODE_CYCLE_COLOR 4 /* the pools' color cycle mode (low three bits) */
+
 typedef struct NoisePool {
     Actor *owner;          /* 0x00: its extents grow to hold every particle */
     u32 texture;           /* 0x04: -1 until ResolveTaskManagerTexture finds it */
     u16 textureName;       /* 0x08 */
     u16 vertexArray;       /* 0x0A: which texture-coordinate row the strip uses */
-    s16 state;             /* 0x0C: 4 once built */
+    s16 state;             /* 0x0C: NOISE_POOL_BUILT once built */
     s16 count;             /* 0x0E */
     u8 pad10[8];
     u16 flags;             /* 0x18: 0x180 once built */
@@ -47,6 +53,9 @@ typedef struct NoisePool {
 } NoisePool;
 
 /* The parameters of StepTrailPool's mode 0. */
+#define NOISE_POOL_BUILT 4
+#define POOL_MODE_CYCLE_COLOR 4 /* the pools' color cycle mode (low three bits) */
+
 typedef struct NoisePoolParams {
     u32 count;        /* 0x00: particles, and the AllocTask count */
     f32 radius;       /* 0x04: of the ring they stand on */

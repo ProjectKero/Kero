@@ -7,6 +7,8 @@
 
 /* One particle of a RibbonPool (0x80 bytes); only its age is written here. A
  * negative age means unused. */
+#define RIBBON_POOL_BUILT 5
+
 typedef struct RibbonParticle {
     f32 age;         /* 0x00: seconds, counted up to `lifetime`; negative when unused */
     f32 lifetime;    /* 0x04 */
@@ -27,11 +29,13 @@ typedef struct RibbonParticle {
 
 /* The pool BuildRibbonPool builds (a task; UpdateRibbonPool is its callback): `count`
  * particles from +0x110. Only the fields that function writes are named. */
+#define RIBBON_POOL_BUILT 5
+
 typedef struct RibbonPool {
     Actor *bounds; /* 0x00: the actor that owns it; its extents grow to hold every live ribbon */
     u8 pad04[6];
     u16 vertexArray;       /* 0x0A: which g_ringUvRows row the draw takes its texture coordinates from */
-    s16 state;             /* 0x0C: 5 once built */
+    s16 state;             /* 0x0C: RIBBON_POOL_BUILT once built */
     s16 count;             /* 0x0E */
     u8 pad10[8];
     u16 flags;             /* 0x18: 0x4 paused, 0x20 draws in the node's space, 0x60 fixed position */
@@ -57,6 +61,8 @@ typedef struct RibbonPool {
 } RibbonPool;
 
 /* The parameters of BuildRibbonPool (build a ribbon pool). */
+#define RIBBON_POOL_BUILT 5
+
 typedef struct RibbonPoolParams {
     s32 taskCount;   /* 0x00: the AllocTask count */
     s32 emitRate;    /* 0x04: the pool's fields of the same names */
