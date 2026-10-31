@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include "game/Planet.h"
 #include "game/DistSqXZ.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
@@ -151,7 +152,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
                 }
             }
             course = g_levelData->courseIndex;
-            if (course == 0x18 || (u32) (course - 0x19) <= 1 || course == 0x1B) {
+            if (course == COURSE_HYPNOTRON_1 || (u32) (course - COURSE_HYPNOTRON_2) <= 1 || course == COURSE_HYPNOTRON_4) {
                 PlaySfxAtPositionB(SFX_HYPNOTRON_SWITCH_FLIP, &actor->pos, 30.0f);
             } else {
                 PlaySfxAtPositionB(SFX_TECHTRON_SWITCH_FLIP, &actor->pos, 30.0f);
@@ -246,7 +247,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
                 carrierExtra->carried = mover;
                 carrierExtra->holding = 1;
                 course = g_levelData->courseIndex;
-                if (course == 0x18 || (u32) (course - 0x19) <= 1 || course == 0x1B) {
+                if (course == COURSE_HYPNOTRON_1 || (u32) (course - COURSE_HYPNOTRON_2) <= 1 || course == COURSE_HYPNOTRON_4) {
                     PlaySfxAtPositionB(SFX_HYPNOTRON_SWITCH_CATCH, &target->pos, 30.0f);
                 } else {
                     PlaySfxAtPositionB(SFX_TECHTRON_SWITCH_CATCH, &target->pos, 30.0f);
@@ -295,7 +296,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
             carrierExtra->carried = item;
             carrierExtra->holding = 1;
             course = g_levelData->courseIndex;
-            if (course == 0x18 || (u32) (course - 0x19) <= 1 || course == 0x1B) {
+            if (course == COURSE_HYPNOTRON_1 || (u32) (course - COURSE_HYPNOTRON_2) <= 1 || course == COURSE_HYPNOTRON_4) {
                 PlaySfxAtPositionB(SFX_HYPNOTRON_SWITCH_CATCH, &carrier->pos, 30.0f);
             } else {
                 PlaySfxAtPositionB(SFX_TECHTRON_SWITCH_CATCH, &carrier->pos, 30.0f);

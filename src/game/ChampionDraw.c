@@ -1,5 +1,6 @@
 #include <stdio.h>
 
+#include "game/Planet.h"
 #include "game/TextureCatalog.h"
 #include "game/LocalizedText.h"
 #include "game/RenderPipeline.h"
@@ -1629,10 +1630,10 @@ void DrawChampionOverlay(LevelData *level) {
         s32 lang = GetLanguage();
         s32 texture = level->textures[28].boundIndex;
 
-        if (level->courseIndex == 29) {
+        if (level->courseIndex == COURSE_TUTORIAL) {
             number = 0;
         } else {
-            number = (level->courseIndex - 8) / 4;
+            number = (level->courseIndex - COURSE_FIRST) / COURSES_PER_PLANET;
         }
         if (number + TEXT_BANNER_COURSE_NUMBER != GetTextBannerAnim(level->banner)) {
             UvRectList *list;

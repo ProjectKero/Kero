@@ -3,6 +3,7 @@
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
+#include "game/Planet.h"
 #include "game/SnapToAttachPoints.h"
 #include "game/ActorCode.h"
 #include "game/ActorMovement.h"
@@ -191,10 +192,10 @@ static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKin
 /* Whether the course launches swings at the steeper angle. */
 static inline BOOL IsSteepSwingCourse(void) {
     u8 courseIndex = g_levelData->courseIndex;
-    BOOL steep = courseIndex >= 0x18;
+    BOOL steep = courseIndex >= COURSE_HYPNOTRON_1;
 
     if (!steep) {
-        steep = courseIndex == 0x12;
+        steep = courseIndex == COURSE_TECHTRON_3;
     }
     return steep;
 }
@@ -1951,7 +1952,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                 code = 1;
                 break;
             case SURFACE_NO_GROUND:
-                if (GetCoursePlanetIndex() == 1) {
+                if (GetCoursePlanetIndex() == PLANET_LAVATRON) {
                     code = -1;
                 } else {
                     code = 2;
@@ -1971,7 +1972,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                 break;
             }
 
-            if (code == 0 && (s32) g_levelData->courseIndex == 0x11) {
+            if (code == 0 && (s32) g_levelData->courseIndex == COURSE_TECHTRON_2) {
                 PlaySfxAtPositionB(SFX_TECHTRON_LAND_COURSE_11, &actor->pos, 100.0f);
             } else {
                 hasCode = code >= 0;
@@ -2824,7 +2825,7 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         }
 
         obj->swingStage = 0;
-        if (g_levelData->courseIndex == 0x13) {
+        if (g_levelData->courseIndex == COURSE_TECHTRON_4) {
             obj->animSpeed = 0.8f;
         } else {
             obj->animSpeed = 1.5f;
@@ -3813,10 +3814,10 @@ void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32
             RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
             if (obj->sfxEmitter == NULL) {
                 switch (GetCoursePlanetIndex()) {
-                case 2:
+                case PLANET_TECHTRON:
                     obj->sfxEmitter = SpawnSfxEmitterActor(SFX_TECHTRON_CONVEYOR, actor, 120.0f);
                     break;
-                case 3:
+                case PLANET_FROSTICLE:
                     obj->sfxEmitter = SpawnSfxEmitterActor(SFX_FROSTICLE_CONVEYOR, actor, 120.0f);
                     break;
                 }

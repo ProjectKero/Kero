@@ -246,7 +246,7 @@ void InitScorecardState(void) {
     ResetFontAtlases();
     SetDvdReadMode(1);
 
-    planet = (g_levelTransitionParams.courseIndex - 8) >> 2;
+    planet = (g_levelTransitionParams.courseIndex - COURSE_FIRST) >> 2;
     switch (planet) {
     case PLANET_LAVATRON:
         LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode != 0 ? 0x2E : 0x29], FALSE, NULL);

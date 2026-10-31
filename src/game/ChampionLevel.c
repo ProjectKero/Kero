@@ -2,6 +2,7 @@
 #include <dolphin/pad.h>
 #include <dolphin/mtx.h>
 
+#include "game/Planet.h"
 #include "game/CharacterStats.h"
 #include "game/LocalizedText.h"
 #include "game/main.h"
@@ -280,14 +281,14 @@ void InitLevelState(void) {
     case 8:
         courseIndex = g_levelData->courseIndex;
         switch (courseIndex) {
-        case 0x1C:
-            tableIndex = 4;
+        case COURSE_SPECIAL:
+            tableIndex = PLANET_HYPNOTRON;
             break;
-        case 0x1D:
-            tableIndex = 0;
+        case COURSE_TUTORIAL:
+            tableIndex = PLANET_RIBBETOPIA;
             break;
         default:
-            tableIndex = (courseIndex - 8) / 4;
+            tableIndex = (courseIndex - COURSE_FIRST) / COURSES_PER_PLANET;
             break;
         }
 
@@ -2648,14 +2649,14 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
         s32 idx;
 
         switch (kind) {
-        case 0x1C:
-            idx = 4;
+        case COURSE_SPECIAL:
+            idx = PLANET_HYPNOTRON;
             break;
-        case 0x1D:
-            idx = 0;
+        case COURSE_TUTORIAL:
+            idx = PLANET_RIBBETOPIA;
             break;
         default:
-            idx = (kind - 8) / 4;
+            idx = (kind - COURSE_FIRST) / COURSES_PER_PLANET;
             break;
         }
 
@@ -2939,7 +2940,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor->flags |= SPAWNED_MODEL_FLAGS;
         actor->subtype = 2;
         ((RenderSlotExtraData *) actor->extraData)->scale = rec->preset.params[0];
-        if (level->courseIndex >= 0x18 && level->courseIndex < 0x1D) {
+        if (level->courseIndex >= COURSE_HYPNOTRON_1 && level->courseIndex < COURSE_TUTORIAL) {
             ((RenderSlotExtraData *) actor->extraData)->scale *= 0.5f;
         }
         ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->frogKind;
@@ -3944,7 +3945,7 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
         RenderSlotExtraData *oldExtra = oldFrog->extraData;
 
         newExtra->scale = rec->preset.params[0];
-        if ((level->courseIndex >= 0x18) && (level->courseIndex < 0x1D)) {
+        if ((level->courseIndex >= COURSE_HYPNOTRON_1) && (level->courseIndex < COURSE_TUTORIAL)) {
             newExtra->scale *= 0.5f;
         }
 

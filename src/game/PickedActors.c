@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "doom/z_zone.h"
+#include "game/Planet.h"
 #include "game/Actor.h"
 #include "game/AppendShapeTableEntry.h"
 #include "game/ProjectileSweep.h"
@@ -336,7 +337,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
             }
         }
         course = g_levelData->courseIndex;
-        if (course == 0x14 || (u32) (course - 0x15) <= 1 || course == 0x17) {
+        if (course == COURSE_FROSTICLE_1 || (u32) (course - COURSE_FROSTICLE_2) <= 1 || course == COURSE_FROSTICLE_4) {
             PlaySfxAtPositionB(SFX_FROSTICLE_TRAMPOLINE_LAUNCH, &actor->pos, 20.0f);
         } else {
             PlaySfxAtPositionB(SFX_TRAMPOLINE_LAUNCH, &actor->pos, 20.0f);
@@ -504,7 +505,7 @@ s32 HitTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         web->holderDistance = 30.0f * DistanceBetween(&moverExtra->prevPos, &web->holder->pos);
         StartActorEvent(target, 1);
         course = g_levelData->courseIndex;
-        if (course == 0x14 || (u32) (course - 0x15) <= 1 || course == 0x17) {
+        if (course == COURSE_FROSTICLE_1 || (u32) (course - COURSE_FROSTICLE_2) <= 1 || course == COURSE_FROSTICLE_4) {
             PlaySfxAtPositionB(SFX_FROSTICLE_TRAMPOLINE_PRESS, &mover->pos, 20.0f);
         } else {
             PlaySfxAtPositionB(SFX_TRAMPOLINE_PRESS, &mover->pos, 20.0f);

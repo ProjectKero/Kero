@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 
+#include "game/Planet.h"
 #include "game/BitArray.h"
 #include "game/TextureCatalog.h"
 #include "game/AlignedMtx44.h"
@@ -363,7 +364,7 @@ void InitResultsState(void) {
  *  - 0: bumps soloClears (up to 10; the 10th unlocks Bottle Cap 0x28) and
  *    sets the course's world in soloWorldMask; all 5 worlds unlock Bottle
  *    Cap 0x2E. Course 28 counts as world 4 and course 29 (the tutorial) as
- *    world 0; any other course is world (courseIndex - 8) / 4.
+ *    world 0; any other course is world (courseIndex - COURSE_FIRST) / COURSES_PER_PLANET.
  *  - 1 and 7: if the best-time player (FindBestTimePlayer) placed 1st, adds
  *    the round's moneyClamped into money (kept within 0..999999). For
  *    reason 1 with an active course, also sets the course's world in
@@ -406,8 +407,8 @@ void ExitResultsState(void) {
         }
 
         switch (g_levelTransitionParams.courseIndex) {
-        case 28: group = 4; break;
-        case 29: group = 0; break;
+        case COURSE_SPECIAL: group = PLANET_HYPNOTRON; break;
+        case COURSE_TUTORIAL: group = PLANET_RIBBETOPIA; break;
         default:
             group = g_levelTransitionParams.courseIndex;
             group = (group - 8) / 4;
@@ -461,9 +462,9 @@ void ExitResultsState(void) {
                             s32 group;
 
                             switch (g_levelTransitionParams.courseIndex) {
-                            case 28: group = 4; break;
-                            case 29: group = 0; break;
-                            default: group = (g_levelTransitionParams.courseIndex - 8) / 4; break;
+                            case COURSE_SPECIAL: group = PLANET_HYPNOTRON; break;
+                            case COURSE_TUTORIAL: group = PLANET_RIBBETOPIA; break;
+                            default: group = (g_levelTransitionParams.courseIndex - COURSE_FIRST) / COURSES_PER_PLANET; break;
                             }
                             g_currentSaveSlot->championFlags = (g_currentSaveSlot->championFlags | (1 << group));
                             if ((g_currentSaveSlot->championFlags & CHAMPION_FLAGS_WORLDS) == CHAMPION_FLAGS_WORLDS) {
