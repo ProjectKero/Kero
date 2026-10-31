@@ -572,7 +572,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 99.32% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Allocates a fresh 0x45C-byte "shape" record (Z_Malloc, memset to
  * 0xFF first), then:
@@ -608,7 +608,6 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  * The box half-extent is 4.0f / FastSqrt(2.0f).
  */
 s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
-    s32 next;
     s32 ring, i;
     ShapeVertex *vtx;
     FanIndexEntry *fan;
@@ -710,23 +709,21 @@ s32 CreateActorRingShapeRecord(u16 texId, f32 scale) {
     }
 
     for (ring = 0; ring < 3; ring++) {
-        s32 first, lo, hi;
+        s32 first, lo;
 
         first = ring * 8 + 1;
         lo = ring * 8;
-        hi = (ring + 1) * 8;
-        next = hi + 1;
 
         for (i = 0; i < 8; i++) {
             if (i == 7) {
                 quad->v0 = first;
-                quad->v1 = next;
-                quad->v2 = (i + 1 + hi);
+                quad->v1 = (ring + 1) * 8 + 1;
+                quad->v2 = (i + 1 + (ring + 1) * 8);
                 quad->v3 = (i + 1 + lo);
             } else {
                 quad->v0 = (i + 2 + lo);
-                quad->v1 = (i + 2 + hi);
-                quad->v2 = (i + 1 + hi);
+                quad->v1 = (i + 2 + (ring + 1) * 8);
+                quad->v2 = (i + 1 + (ring + 1) * 8);
                 quad->v3 = (i + 1 + lo);
             }
             quad++;

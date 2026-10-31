@@ -783,7 +783,7 @@ config.libs = [
             Object(Matching, "game/FlyingWhale.c"),
             Object(NonMatching, "game/Scorecard.c"),
             Object(Matching, "game/Ufo.c"),
-            Object(NonMatching, "game/PickedActors.c"),
+            Object(Matching, "game/PickedActors.c"),
             Object(Matching, "game/BubblePost.c"),
             Object(Matching, "game/ParticleEffectPresets.c"),
             Object(Matching, "game/LevelEffectActors.c"),
