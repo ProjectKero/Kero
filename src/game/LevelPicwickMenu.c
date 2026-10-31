@@ -1621,14 +1621,14 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
             }
             case 2:
                 PlayUISound(SFX_MENU_SELECT);
-                UseStockedItem(0);
+                UseStockedItem(ITEM_NONE);
                 player->usedItemSlot = 0;
                 board->fades[1].target = 0.0f;
                 board->fades[1].rate = 0.4f;
                 break;
             case 3:
                 PlayUISound(SFX_MENU_SELECT);
-                UseStockedItem(0);
+                UseStockedItem(ITEM_NONE);
                 UseStockedItem(player->stockedItems[board->itemCursor]);
                 player->usedItemSlot = board->itemCursor + 1;
                 board->pairs[7][0].target = ((board->itemCursor * 0x43) + 9);

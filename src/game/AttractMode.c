@@ -1479,7 +1479,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             f32 threshold = 0.98f;
 
-            if (level->activeItem == 8) {
+            if (level->activeItem == ITEM_SLO_MO_MAKER) {
                 threshold = 0.95f;
             }
             if (level->sweep.speed >= level->sweep.maxSpeed && level->shot.power >= threshold) {
@@ -1856,7 +1856,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
             } else {
                 activeItemId = g_levelData->activeItem;
             }
-            if (activeItemId == 5) {
+            if (activeItemId == ITEM_WING) {
                 cap = 1.5f;
             }
 

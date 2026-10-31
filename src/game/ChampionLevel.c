@@ -1049,7 +1049,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         level->sweep.speed = (level->sweep.speed * g_launchSpeedScales[rec->preset.color]);
                         {
                             s32 mode = level->activeItem;
-                            if ((mode == 0xC) || (mode == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
+                            if ((mode == ITEM_FROCKET) || (mode == ITEM_JUMP_PUMP) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                                 level->sweep.speed *= 1.3f;
                             }
                         }
@@ -1599,7 +1599,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             soundEvent = SFX_LAUNCH_WEAK;
         } else {
             f32 threshold = 0.98f;
-            if (level->activeItem == 8) {
+            if (level->activeItem == ITEM_SLO_MO_MAKER) {
                 threshold = 0.95f;
             }
 
@@ -2131,7 +2131,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
             } else {
                 activeItem = g_levelData->activeItem;
             }
-            if (activeItem == 5) {
+            if (activeItem == ITEM_WING) {
                 limit = 1.5f;
             }
             curve = levelData->sweep.sideAccel;
@@ -3566,18 +3566,18 @@ s32 UseStockedItem(s32 kind) {
     LevelData *level = g_levelData;
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
-    if ((kind != 1) && (kind != 2) && (kind != 3)) {
+    if ((kind != ITEM_FROG_FUEL) && (kind != ITEM_POWER_FUEL) && (kind != ITEM_BETA_RIBBOTIN)) {
         s32 pending = level->activeItem;
         if (pending >= 0) {
             switch (pending) {
-            case 5:
+            case ITEM_WING:
                 level->sweep.sideAccel = level->savedSideAccel;
                 break;
-            case 12:
-            case 4:
+            case ITEM_FROCKET:
+            case ITEM_JUMP_PUMP:
                 level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
                 level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
-                if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
+                if ((level->activeItem == ITEM_FROCKET) || (level->activeItem == ITEM_JUMP_PUMP) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                     level->sweep.speed *= 1.3f;
                 }
                 level->sweep.maxSpeed = level->sweep.speed;
@@ -3593,13 +3593,13 @@ s32 UseStockedItem(s32 kind) {
     {
         Actor *channel = rec->frog;
         RenderSlotExtraData *target = channel->extraData;
-        if ((target->modelKind == 0xB) && (((kind - 1) <= 1U) || (kind == 3))) {
+        if ((target->modelKind == 0xB) && (((kind - ITEM_FROG_FUEL) <= 1U) || (kind == ITEM_BETA_RIBBOTIN))) {
             return 1;
         }
     }
 
     switch (kind) {
-    case 1:
+    case ITEM_FROG_FUEL:
         if (rec->preset.color != 0) {
             rec->preset.color -= 1;
             if (rec->preset.color != 0) {
@@ -3607,7 +3607,7 @@ s32 UseStockedItem(s32 kind) {
             }
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
-            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
+            if ((level->activeItem == ITEM_FROCKET) || (level->activeItem == ITEM_JUMP_PUMP) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;
@@ -3618,7 +3618,7 @@ s32 UseStockedItem(s32 kind) {
             return 1;
         }
         break;
-    case 2:
+    case ITEM_POWER_FUEL:
         if (rec->preset.color != 0) {
             rec->preset.color -= 1;
             if (rec->preset.color != 0) {
@@ -3632,7 +3632,7 @@ s32 UseStockedItem(s32 kind) {
             }
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
-            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
+            if ((level->activeItem == ITEM_FROCKET) || (level->activeItem == ITEM_JUMP_PUMP) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;
@@ -3643,12 +3643,12 @@ s32 UseStockedItem(s32 kind) {
             return 1;
         }
         break;
-    case 3:
+    case ITEM_BETA_RIBBOTIN:
         if (rec->preset.color >= 4U) {
             rec->preset.color = 3;
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
-            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
+            if ((level->activeItem == ITEM_FROCKET) || (level->activeItem == ITEM_JUMP_PUMP) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;
@@ -3659,26 +3659,26 @@ s32 UseStockedItem(s32 kind) {
             return 1;
         }
         break;
-    case 5:
+    case ITEM_WING:
         /* Saved for restoring when the item is finished. */
         *(u32 *) &level->savedSideAccel = *(u32 *) &level->sweep.sideAccel;
         goto case4_12;
-    case 4:
-    case 12:
+    case ITEM_JUMP_PUMP:
+    case ITEM_FROCKET:
         level->sweep.speed *= 1.3f;
         level->sweep.maxSpeed = level->sweep.speed;
         /* fallthrough */
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
+    case ITEM_FLYDAR:
+    case ITEM_FROG_GUARD:
+    case ITEM_SLO_MO_MAKER:
+    case ITEM_SUPER_SPRING:
+    case ITEM_INSTA_ICE:
+    case ITEM_FLY_BYE:
+    case ITEM_SCUBA_FROG:
+    case ITEM_DE_BOUNCER:
+    case ITEM_POWER_STAR:
+    case ITEM_ROCK:
+    case ITEM_LUCKY_PLAQUE:
     case4_12:
         if (SnapActorToAttachPoints(rec->frog, level->itemIcon) != 0) {
             UnpoolActor(level->itemIcon);

@@ -1284,10 +1284,10 @@ void UpdateShotMeter(ShotMeter *meter, f32 dt) {
         u32 flags = g_levelData->flags;
         s32 pendingId = (flags & LEVEL_FLAG_ITEM_HIDDEN) ? -1 : g_levelData->activeItem;
 
-        if (pendingId == 4 || (flags & LEVEL_FLAG_LAUNCH_BOOST)) {
+        if (pendingId == ITEM_JUMP_PUMP || (flags & LEVEL_FLAG_LAUNCH_BOOST)) {
             rate = (0.8f * rate)
                 + (rate * SampleJitteredSmoothWave(g_scene->elapsedTime, 0.0f, 0.8f, 0.75f));
-        } else if (pendingId == 8) {
+        } else if (pendingId == ITEM_SLO_MO_MAKER) {
             rate *= 0.4f;
         }
 

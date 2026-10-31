@@ -1140,7 +1140,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.angle = -0.7853982f;
             level->sweep.speed = BaseShotSpeed(level, rec);
             level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
-            if (level->activeItem == 0xC) {
+            if (level->activeItem == ITEM_FROCKET) {
                 level->sweep.speed *= 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;
@@ -1703,7 +1703,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             f32 threshold = 0.98f;
 
-            if (level->activeItem == 8) {
+            if (level->activeItem == ITEM_SLO_MO_MAKER) {
                 threshold = 0.95f;
             }
             if (level->sweep.speed >= level->sweep.maxSpeed && level->shot.power >= threshold) {
@@ -2176,7 +2176,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
             } else {
                 activeItem = g_levelData->activeItem;
             }
-            if (activeItem == 5) {
+            if (activeItem == ITEM_WING) {
                 limit = 1.5f;
             }
             curve = levelData->sweep.sideAccel;

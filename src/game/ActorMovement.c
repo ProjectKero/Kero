@@ -701,7 +701,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 speed, f32 angle) {
     sweep->sideAccel = 0.0f;
     SimulateSweepPath(sweep, 0);
     SetMovementPose(actor, flag != 0 ? 9 : 10);
-    CancelActiveItem(9);
+    CancelActiveItem(ITEM_SUPER_SPRING);
     g_levelData->flags &= ~LEVEL_FLAG_WHIFF;
 }
 /**
@@ -922,7 +922,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         if (flags & 0x800) {
             return 0;
         }
-        if (GetActiveItem(flags) == 0xe) {
+        if (GetActiveItem(flags) == ITEM_DE_BOUNCER) {
             return 0;
         }
     }
@@ -948,7 +948,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
             return 0;
         case 0x700:
         case 0x300:
-            if (GetActiveItem(g_levelData->flags) == 0x10) {
+            if (GetActiveItem(g_levelData->flags) == ITEM_ROCK) {
                 break;
             }
             /* fallthrough */
@@ -966,7 +966,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
             u32 flags = g_levelData->flags;
 
             if (!(flags & 1)) {
-                if (GetActiveItem(flags) == 9) {
+                if (GetActiveItem(flags) == ITEM_SUPER_SPRING) {
                     track->speed *= 0.8f;
                 } else {
                     track->speed *= 0.5f;
@@ -2509,7 +2509,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
                         zone = g_levelData->activeItem;
                     }
 
-                    if (zone != 0xA) {
+                    if (zone != ITEM_INSTA_ICE) {
                         s32 band2;
 
                         hitProbe.pos = actor->pos;
@@ -3123,7 +3123,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
         } else {
             courseMode = g_levelData->activeItem;
         }
-        if (courseMode == 0xC) {
+        if (courseMode == ITEM_FROCKET) {
             slot->nextColor = 7;
         }
 
@@ -3341,7 +3341,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
         }
 
         if ((probe.platformNode->flags & ACTOR_FLAG_PLATFORM_BOUNDED) && !(obj->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF)) {
-            if (GetActiveItem(g_levelData->flags) != 0xa) {
+            if (GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE) {
                 /* A lava bounce. The fifth one ends the run (SFX_RIBBETOPIA_NO_GROUND_LAND, pose 0xE);
                  * earlier ones play the bounce sounds, start the sparkle trail and
                  * steer along the stick. Without a stick direction (and always after
@@ -4432,7 +4432,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
         switch (kind) {
         case 2:
-            if (!(extra->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
+            if (!(extra->preset->abilityFlags & ABILITY_FLAG_LAVA_PROOF) && GetActiveItem(g_levelData->flags) != ITEM_INSTA_ICE && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
                 SetMovementPose(actor, MOVEMENT_POSE_DESCEND_WINDOW);
                 goto turn;
             }

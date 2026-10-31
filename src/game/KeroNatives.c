@@ -2891,7 +2891,7 @@ void OpAddToScore(KeroFiber *dest, void *stackRaw) {
         } else {
             flag = g_levelData->activeItem;
         }
-        if (flag == 0xF) {
+        if (flag == ITEM_POWER_STAR) {
             val = 0;
         }
     }
@@ -2976,7 +2976,7 @@ void OpSetFrogColor(KeroFiber *dest, void *stackRaw) {
         mode = g_levelData->activeItem;
     }
 
-    if (mode == 0xF) {
+    if (mode == ITEM_POWER_STAR) {
         if (player->nextColor < stack[-1]) {
             return;
         }
@@ -3019,7 +3019,7 @@ void OpScoreComboEvent(KeroFiber *record, void *stack) {
     } else {
         s32 pendingId = (g_levelData->flags & LEVEL_FLAG_ITEM_HIDDEN) ? -1 : g_levelData->activeItem;
 
-        if (pendingId == 0xF) {
+        if (pendingId == ITEM_POWER_STAR) {
             level = 0;
         } else {
             soundId = SFX_COMBO_PENALTY;

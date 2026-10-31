@@ -104,10 +104,10 @@ static inline s32 FrogInFlyReach(Actor *actor, Actor *frog) {
                 } else {
                     pending = g_levelData->activeItem;
                 }
-                if (pending != 0xB && frogExtra->pose == MOVEMENT_POSE_RESTING) {
+                if (pending != ITEM_FLY_BYE && frogExtra->pose == MOVEMENT_POSE_RESTING) {
                     f32 radiusSq = 9.0f;
 
-                    if (pending == 6) {
+                    if (pending == ITEM_FLYDAR) {
                         radiusSq *= 2.25f;
                     }
                     if (DistSqXZ(&frog->pos, &actor->pos) < radiusSq) {

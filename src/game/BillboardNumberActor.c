@@ -287,13 +287,13 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             LevelData *level = g_levelData;
             s32 event;
 
-            if (!(level->playerStates[level->activePlayer].preset.abilityFlags & ABILITY_FLAG_ITEM_D_EVENTS)) {
+            if (!(level->playerStates[level->activePlayer].preset.abilityFlags & ABILITY_FLAG_SCUBA_EVENTS)) {
                 if (level->flags & LEVEL_FLAG_ITEM_HIDDEN) {
                     event = -1;
                 } else {
                     event = level->activeItem;
                 }
-                if (event != 0xD) {
+                if (event != ITEM_SCUBA_FROG) {
                     break;
                 }
             }
