@@ -39,6 +39,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/DistSqXZ.h"
 
 MotionTrailBuffer g_motionTrailBuffer;
 
@@ -239,7 +240,6 @@ static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
         if (anim->pose == 6) {
             Vec pt;
             Mtx44 mtx;
-            f32 dx, dz;
 
             if (anim->poseParam < 0.03f) {
                 return 0;
@@ -249,13 +249,7 @@ static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
             pt.z = 3.2f;
             BuildNodeLocalToWorldMtx(mtx, mark->curve);
             TransformPoint(&pt, &pt, mtx);
-            dx = pt.x;
-            dx -= frog->pos.x;
-            dz = pt.z;
-            dz -= frog->pos.z;
-            dx *= dx;
-            dx += dz * dz;
-            if (dx < 2.25f) {
+            if (DistSqXZ(&pt, &frog->pos) < 2.25f) {
                 mark->target = frog;
                 return 1;
             }
