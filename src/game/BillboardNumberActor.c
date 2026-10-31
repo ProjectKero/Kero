@@ -288,7 +288,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             s32 event;
 
             if (!(level->playerStates[level->activePlayer].preset.abilityFlags & 1)) {
-                if (level->flags & 0x08000000) {
+                if (level->flags & LEVEL_FLAG_ITEM_HIDDEN) {
                     event = -1;
                 } else {
                     event = level->activeItem;

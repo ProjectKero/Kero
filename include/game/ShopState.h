@@ -21,7 +21,7 @@ struct PadSlot;
 typedef struct ShopItem {
     u8 kind;      /* 0x0: 1, 0, 2 for the three counters */
     u8 blocked;   /* 0x1: 0 can be bought, 1 not enough money, 2 already 99, 3 stock full */
-    u8 unused2;   /* 0x2: never accessed */
+    u8 pad2;
     u8 count;     /* 0x3: how many the save slot holds */
     u8 pad4[2];
     u16 price;    /* 0x6 */

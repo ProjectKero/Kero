@@ -394,6 +394,57 @@ typedef struct LevelData {
     u8 pad86A8[0x86B0 - 0x86A8];
 } LevelData;
 
+/* LevelData.flags: the aim point is within 2 units of the tee (back out
+ * past 4), so the shot is a short one */
+#define LEVEL_FLAG_SHORT_SHOT 0x1
+
+/* LevelData.flags: the sweep's speed is above its maxSpeed, which recolours
+ * the aim ribbon */
+#define LEVEL_FLAG_SPEED_BOOSTED 0x2
+
+/* LevelData.flags: the follow camera has been started for the flight */
+#define LEVEL_FLAG_FOLLOW_CAMERA 0x4
+
+/* LevelData.flags: the rebound camera has been started after a bounce
+ * (replaces LEVEL_FLAG_FOLLOW_CAMERA) */
+#define LEVEL_FLAG_REBOUND_CAMERA 0x8
+
+/* LevelData.flags: the frog was rewound to an earlier snapshot this turn */
+#define LEVEL_FLAG_REWOUND 0x10
+
+/* LevelData.flags: never set; cleared with the other per-turn bits */
+#define LEVEL_FLAG_UNUSED_40 0x40
+
+/* LevelData.flags: the shot was weak (power under 0.25) */
+#define LEVEL_FLAG_WEAK_THROW 0x80
+
+/* LevelData.flags: the shot was a perfect one (full power at the top speed) */
+#define LEVEL_FLAG_PERFECT_THROW 0x100
+
+/* LevelData.flags: the frog is in flight (pose 4 or 6) and the HUD slides in
+ * by overlaySlide */
+#define LEVEL_FLAG_FLIGHT_HUD 0x200
+
+/* LevelData.flags: a throw boost item is in effect: the shot is 1.3 times as fast */
+#define LEVEL_FLAG_THROW_BOOST 0x200000
+
+/* LevelData.flags: the level has just begun, so the first turn does not
+ * advance turnsTaken or the active player */
+#define LEVEL_FLAG_FIRST_TURN 0x400000
+
+/* LevelData.flags: the follow camera's distance was saved in savedGoalDistance
+ * and is eased back to */
+#define LEVEL_FLAG_CAMERA_DISTANCE_SAVED 0x02000000
+
+/* LevelData.flags: the turn is over: the next phase starts a new turn */
+#define LEVEL_FLAG_TURN_ENDED 0x10000000
+
+/* LevelData.flags: the player is aiming: the aim trail is drawn and aimPulse runs */
+#define LEVEL_FLAG_AIMING 0x40000000
+
+/* LevelData.flags: the shot HUD has slid in (shot.hudSlide) */
+#define LEVEL_FLAG_SHOT_HUD 0x80000000
+
 /* LevelData.flags: a script runs the camera, so the level's own follow-camera
  * zoom stands down; cleared when the frog's ground movement ends */
 #define LEVEL_FLAG_SCRIPT_CAMERA 0x400
@@ -415,6 +466,12 @@ typedef struct LevelData {
 /* LevelData.flags: a round is ending or the shot is lost, so gadgets and
  * hazards stop reacting to the player */
 #define LEVEL_FLAGS_ROUND_ENDING (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_FORCE_ADVANCE)
+
+/* LevelData.flags: everything a new turn clears */
+#define LEVEL_FLAGS_TURN_RESET                                                                                        \
+    (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_UNUSED_40 | LEVEL_FLAG_WEAK_THROW | LEVEL_FLAG_FLIGHT_HUD | LEVEL_FLAG_SCRIPT_CAMERA | \
+     LEVEL_FLAG_FORCE_ADVANCE | LEVEL_FLAG_CPU_AIMING | LEVEL_FLAG_CPU_RESIMULATE | LEVEL_FLAG_THROW_BOOST |       \
+     LEVEL_FLAG_FIRST_TURN | LEVEL_FLAG_CAMERA_DISTANCE_SAVED | LEVEL_FLAG_TURN_ENDED)
 
 /* LevelData.flags: set while the frog bounces off lava, with the sparkle burst
  * running; cleared when the ground movement ends */

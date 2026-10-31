@@ -1284,7 +1284,7 @@ void UpdateShotMeter(ShotMeter *meter, f32 dt) {
         u32 flags = g_levelData->flags;
         s32 pendingId = (flags & LEVEL_FLAG_ITEM_HIDDEN) ? -1 : g_levelData->activeItem;
 
-        if (pendingId == 4 || (flags & 0x00200000)) {
+        if (pendingId == 4 || (flags & LEVEL_FLAG_THROW_BOOST)) {
             rate = (0.8f * rate)
                 + (rate * SampleJitteredSmoothWave(g_scene->elapsedTime, 0.0f, 0.8f, 0.75f));
         } else if (pendingId == 8) {
@@ -1409,15 +1409,15 @@ void DrawChampionOverlay(LevelData *level) {
     s32 place;
 
     if (level->subState != 10 && level->subState != 8) {
-        if (level->flags & 0x80000000) {
+        if (level->flags & LEVEL_FLAG_SHOT_HUD) {
             slide = SinPoly(PI_F * level->shot.hudSlide / 2.0f);
-        } else if (level->flags & 0x200) {
+        } else if (level->flags & LEVEL_FLAG_FLIGHT_HUD) {
             slide = SinPoly(PI_F * level->overlaySlide / 2.0f);
         } else {
             slide = 0.0f;
         }
 
-        if ((level->flags & 0x80000000) && slide > 0.0f) {
+        if ((level->flags & LEVEL_FLAG_SHOT_HUD) && slide > 0.0f) {
             BeginHudQuads(level, 0);
             DrawSlidingRect(g_shotMeterRects, 0, slide);
             if (level->shot.power > 0.0f) {
@@ -1439,7 +1439,7 @@ void DrawChampionOverlay(LevelData *level) {
             BindLevelTexture(level, 1);
             FlushChannelState();
             DrawSlidingRect(g_hudRects, 0, slide);
-            if (level->flags & 0x40000000) {
+            if (level->flags & LEVEL_FLAG_AIMING) {
                 value = 0.05f + level->aimDistance;
                 if (value >= 100.0f) {
                     value = 99.99f;
@@ -1546,7 +1546,7 @@ void DrawChampionOverlay(LevelData *level) {
             }
             DrawFloatUvRectQuad(&g_hudRects[23 + g_currentSaveSlot->courseHole], 1.0f);
         }
-        if ((level->flags & 0x80000200) && slide > 0.0f) {
+        if ((level->flags & (LEVEL_FLAG_FLIGHT_HUD | LEVEL_FLAG_SHOT_HUD)) && slide > 0.0f) {
             DrawPlayerColorRings(level, level->playerStates[level->activePlayer].preset.color, g_scene->elapsedTime, 1.1f, slide);
         }
 
@@ -1584,7 +1584,7 @@ void DrawChampionOverlay(LevelData *level) {
             }
         }
 
-        if ((level->flags & 0x80000200) && slide > 0.0f) {
+        if ((level->flags & (LEVEL_FLAG_FLIGHT_HUD | LEVEL_FLAG_SHOT_HUD)) && slide > 0.0f) {
             u8 cell;
 
             BindLevelTexture(level, GetModelKind(level->playerStates[level->activePlayer].frog) + 13);
@@ -1595,7 +1595,7 @@ void DrawChampionOverlay(LevelData *level) {
             DrawSlidingRect(g_frogPortraitRects, cell, slide);
         }
 
-        if (level->flags & 0x04000000) {
+        if (level->flags & LEVEL_FLAG_LAVA_SPARKLES) {
             DrawChampionBlink(level);
         }
     }

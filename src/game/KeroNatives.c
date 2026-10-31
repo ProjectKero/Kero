@@ -2970,7 +2970,7 @@ void OpSetFrogColor(KeroFiber *dest, void *stackRaw) {
     PlayerState *player = &g_levelData->playerStates[idx];
     s32 mode;
 
-    if (flags & 0x08000000) {
+    if (flags & LEVEL_FLAG_ITEM_HIDDEN) {
         mode = -1;
     } else {
         mode = g_levelData->activeItem;

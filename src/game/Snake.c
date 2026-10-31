@@ -235,7 +235,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     f32 lenSq;
     f32 targetZ;
 
-    if (GetLevelPlayer() != NULL || (g_levelData->flags & 0x800)) {
+    if (GetLevelPlayer() != NULL || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
         state->state = 0;
         return;
     }
@@ -411,7 +411,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                     }
                 }
                 st->state = 0xCU;
-            } else if (!(g_levelData->flags & 0x820) && (st->playerNear != 0)) {
+            } else if (!(g_levelData->flags & (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_FORCE_ADVANCE)) && (st->playerNear != 0)) {
                 st->state = 1U;
             }
             break;
@@ -421,7 +421,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
 
             rec = st->target;
 
-            if ((player == NULL) || (g_levelData->flags & 0x820)) {
+            if ((player == NULL) || (g_levelData->flags & (LEVEL_FLAG_SHOT_LOST | LEVEL_FLAG_FORCE_ADVANCE))) {
                 st->state = 0U;
             } else {
                 RenderSlotExtraData *anim = player->extraData;
@@ -597,7 +597,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             rec = st->target;
             obj = rec->extraData;
 
-            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & 0x800)) {
+            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
                 HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 rec->flags = (rec->flags | ACTOR_FLAG_HIDDEN);
@@ -612,7 +612,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             rec = st->target;
             obj = rec->extraData;
 
-            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & 0x800)) {
+            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
                 HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 SwitchAnimChannel(rec, 0);
@@ -629,7 +629,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             flags = (s32 *) rec->extraData;
             dt = scene->frameDt;
 
-            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & 0x800)) {
+            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
                 HideTargetAtHome(rec, st);
             } else {
                 rec->pos.x = 0.5f * rec->rot[2].x * dt + rec->pos.x;
@@ -655,7 +655,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             rec = st->target;
             obj = rec->extraData;
 
-            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & 0x800)) {
+            if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {
                 HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 rec->flags = (rec->flags | ACTOR_FLAG_HIDDEN);

@@ -702,7 +702,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 speed, f32 angle) {
     SimulateSweepPath(sweep, 0);
     SetMovementPose(actor, flag != 0 ? 9 : 10);
     CancelActiveItem(9);
-    g_levelData->flags &= ~1;
+    g_levelData->flags &= ~LEVEL_FLAG_SHORT_SHOT;
 }
 /**
  * @note Address: 0x80021FE8

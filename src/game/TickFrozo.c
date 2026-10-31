@@ -83,7 +83,7 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
         StartActorEvent(rec->model, 7);
         rec->model->flags &= ~ACTOR_FLAG_SOLID;
         rec->state = 4;
-        g_levelData->flags &= ~0xCU;
+        g_levelData->flags &= ~(LEVEL_FLAG_FOLLOW_CAMERA | LEVEL_FLAG_REBOUND_CAMERA);
         return 1;
     }
 
