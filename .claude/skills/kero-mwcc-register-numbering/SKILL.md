@@ -76,6 +76,19 @@ Lowest to highest:
   expression that strength reduction replaces, does not exist.
   DrawVsArenaPlayerRows: giving the second loop its own counter instead of
   reusing `row` removed a split temp (16 -> 8).
+  Split temps are created variable by variable in var_records order (the
+  order each variable first appears in the initial linear IR,
+  IroVars_BuildVarRecords), so they are always "first appearance order,
+  newest lowest". When retail's colours need a reused variable set's later
+  values in some other order, the later code had its own locals instead:
+  AppendVisibleMeshFaces' quad loop needed next, cur, face, v3, p, v2, v1,
+  v0, i, count, plane, which is the reverse declaration order of its own
+  block's locals; one `{ decls; count = ...; if (count > 0) ... }` block
+  per face loop matched (36 -> 0). To read the needed order, hill-climb
+  random orders of the suspect values in their slots with
+  `construct_search.colour_in_order`, keep every zero-wrong order, and
+  print the pairs that are ordered the same way in all of them: that chain
+  is the order the construct has to produce.
 - **Constant reuse only between @ objects.** PCode value numbering
   (optimizer/ValueNumbering.c, PC_LI case) records and reuses an `li`/`lis`
   constant only when the destination is inside the coalesce window
