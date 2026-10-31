@@ -8,6 +8,21 @@
 
 struct Actor;
 
+/* BubbleGhostExtraData.state: the ghost sits next to a bonus bubble. A player in range is lifted
+ * above it, spun and sent out; the ghost also hops to its bubble now and then on its own. */
+typedef enum BubbleGhostState {
+    BUBBLE_GHOST_STATE_IDLE = 0,                /* waits; hops by itself when the timer runs out */
+    BUBBLE_GHOST_STATE_HOP_HIDDEN = 1,          /* both gone for a moment, then the ghost comes back */
+    BUBBLE_GHOST_STATE_HOP_FADE_OUT = 2,        /* the ghost fades out as the bubble fades in */
+    BUBBLE_GHOST_STATE_HOP_FADE_IN = 3,         /* the ghost shows again; then back to IDLE */
+    BUBBLE_GHOST_STATE_LIFT = 4,                /* the player is eased up to a point above the gadget */
+    BUBBLE_GHOST_STATE_SPIN = 5,                /* the player is turned round it and sent out of the bubble */
+    BUBBLE_GHOST_STATE_SPIN_END = 6,            /* waits one of the logged times */
+    BUBBLE_GHOST_STATE_COOLDOWN = 7,            /* waits out the cooldown, then puts the gadgets back to rest */
+    BUBBLE_GHOST_STATE_WAIT_PLAYER_AWAY = 8,    /* waits for every frog to leave, then resets the bubble */
+    BUBBLE_GHOST_STATE_DONE = 9                 /* all four point tiers used up */
+} BubbleGhostState;
+
 /* Actor.extraData of a code 0x20 gadget (InitBubbleGhost): a ghost and its
  * bonus bubble, `bubble`, which takes its place every few seconds. The player
  * that steps into range is carried round the gadget (`spin` about `spinAxis`)
@@ -22,7 +37,7 @@ typedef struct BubbleGhostExtraData {
     struct Actor *carried;  /* 0x1C: the player it has taken hold of, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
     u16 flags;              /* 0x24: BUBBLE_GHOST_FLAG_* */
-    u8 state;               /* 0x26: see TickBubbleGhost */
+    u8 state;               /* 0x26: a BubbleGhostState */
     u8 pointColumn;         /* 0x27: column of kBubbleGhostPointTable */
     u8 tier;                /* 0x28: row of kBubbleGhostPointTable */
     u8 pad29[3];

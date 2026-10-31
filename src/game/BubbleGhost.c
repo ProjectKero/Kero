@@ -77,7 +77,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     extra->bubble = bubble;
     extra->timer = 0.0f;
     extra->flags = 0;
-    extra->state = 7;
+    extra->state = BUBBLE_GHOST_STATE_COOLDOWN;
     extra->pointColumn = 0;
     extra->tier = 0;
     SetBonusBubblePoints(extra->bubble, kBubbleGhostPointTable[extra->tier][0]);
@@ -179,29 +179,29 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
 
     extra->timer += scene->frameDt;
     switch (extra->state) {
-    case 2:
+    case BUBBLE_GHOST_STATE_HOP_FADE_OUT:
         if (extra->timer >= g_timedEventLogSet.vec.z) {
             extra->timer = 0.0f;
-            extra->state = 1;
+            extra->state = BUBBLE_GHOST_STATE_HOP_HIDDEN;
         }
         break;
-    case 1:
+    case BUBBLE_GHOST_STATE_HOP_HIDDEN:
         if (extra->timer >= g_timedEventLogSet.vec.x) {
             extra->timer = 0.0f;
-            extra->state = 3;
+            extra->state = BUBBLE_GHOST_STATE_HOP_FADE_IN;
             StartFadeAnimation((Actor *) extra->effectA, 1, NULL);
             actor->flags &= ~ACTOR_FLAG_HIDDEN;
             StartFadeAnimation((Actor *) extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
             extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
             extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
-            extra->state = 3;
+            extra->state = BUBBLE_GHOST_STATE_HOP_FADE_IN;
             PlaySfxAtPositionB(SFX_BUBBLE_GHOST, &actor->pos, 15.0f);
         }
         break;
-    case 3:
+    case BUBBLE_GHOST_STATE_HOP_FADE_IN:
         if (extra->timer >= g_timedEventLogSet.vec.z) {
             extra->timer = 0.0f;
-            extra->state = 0;
+            extra->state = BUBBLE_GHOST_STATE_IDLE;
             return 1;
         }
         break;
@@ -214,7 +214,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
         ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, 0.5f);
         StartFadeAnimation((Actor *) extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
         extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
-        extra->state = 8;
+        extra->state = BUBBLE_GHOST_STATE_WAIT_PLAYER_AWAY;
         return 1;
     }
     return 0;
@@ -295,7 +295,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[2].ids, g_timedEventLogSet.logs[2].values,
                                 &g_timedEventLogSet.counts[3]);
             SetAnimationFramesRepeats(extra->child, 1);
-            extra->state = 6;
+            extra->state = BUBBLE_GHOST_STATE_SPIN_END;
             if (extra->sfx != NULL) {
                 ReleaseActor(g_scene->actorPool, extra->sfx);
                 extra->sfx = NULL;
@@ -351,9 +351,9 @@ void TriggerBubbleGhostEffect(Actor *actor) {
     tr->pointColumn += 1;
 
     if (tr->pointColumn < 4) {
-        tr->state = 8;
+        tr->state = BUBBLE_GHOST_STATE_WAIT_PLAYER_AWAY;
     } else {
-        tr->state = 9;
+        tr->state = BUBBLE_GHOST_STATE_DONE;
     }
 }
 
@@ -387,7 +387,7 @@ static inline Actor *PassActor(Actor *a) {
 /* Starts the ghost's hop to its bubble (state 2): the bubble is hidden,
  * the ghost's own effect fades out and the bubble's fades in. */
 static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
-    extra->state = 2;
+    extra->state = BUBBLE_GHOST_STATE_HOP_FADE_OUT;
     extra->bubble->flags |= ACTOR_FLAG_SOLID;
     StartFadeAnimation((Actor *) extra->effectA, 2, OnBubbleGhostEffectFaded);
     StartFadeAnimation((Actor *) extra->effectB, 1, NULL);
@@ -446,7 +446,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         NormalizeVec3(&actor->rot[0]);
     }
     switch (extra->state) {
-    case 0:
+    case BUBBLE_GHOST_STATE_IDLE:
         extra->timer += scene->frameDt;
         player = PassActor(g_levelData->player);
         if (player != NULL && IsPlayerInGadgetRange(player, actor)) {
@@ -454,7 +454,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             extra->timer = 0.0f;
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[0].ids, g_timedEventLogSet.logs[0].values, &g_timedEventLogSet.counts[1]);
             SetAnimationFramesRepeats(extra->child, 1);
-            extra->state = 4;
+            extra->state = BUBBLE_GHOST_STATE_LIFT;
             StartActorEvent(actor, 1);
             SwitchAnimChannel(player, 0x10);
             SetMovementPose(player, MOVEMENT_POSE_CARRIED);
@@ -468,29 +468,29 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             return;
         }
         break;
-    case 1:
-    case 2:
-    case 3:
+    case BUBBLE_GHOST_STATE_HOP_HIDDEN:
+    case BUBBLE_GHOST_STATE_HOP_FADE_OUT:
+    case BUBBLE_GHOST_STATE_HOP_FADE_IN:
         TickBubbleGhostPairState(scene, actor, extra);
         break;
-    case 8: {
+    case BUBBLE_GHOST_STATE_WAIT_PLAYER_AWAY: {
         BOOL near = IsAnyFrogNearGhost(actor);
         /* Artificial: volatile re-read of g_levelData, kept for register allocation. */
         if (!near && (*(LevelData *volatile *) &g_levelData)->player == NULL) {
             SetBonusBubblePoints(extra->bubble, kBubbleGhostPointTable[extra->tier][extra->pointColumn]);
-            extra->state = 7;
+            extra->state = BUBBLE_GHOST_STATE_COOLDOWN;
             extra->timer = 0.0f;
             ResetBonusBubble(extra->bubble);
         }
         break;
     }
-    case 4:
+    case BUBBLE_GHOST_STATE_LIFT:
         extra->timer += scene->frameDt;
         if (extra->timer >= g_timedEventLogSet.sums[1]) {
             extra->timer = 0.0f;
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[1].ids, g_timedEventLogSet.logs[1].values, &g_timedEventLogSet.counts[2]);
             SetAnimationFramesRepeats(extra->child, 1);
-            extra->state = 5;
+            extra->state = BUBBLE_GHOST_STATE_SPIN;
             extra->spinAxis = g_unitAxes[0];
             StartStepTracker(&g_timedEventLog, 0);
             extra->flags |= GRABBER_FLAG_TRACKER_RUNNING;
@@ -506,18 +506,18 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             LerpVec3(&extra->carried->pos, &extra->grabPos, &target, t);
         }
         break;
-    case 5:
+    case BUBBLE_GHOST_STATE_SPIN:
         UpdateBubbleGhostSpin(scene, actor, extra);
         break;
-    case 6:
+    case BUBBLE_GHOST_STATE_SPIN_END:
         extra->timer += scene->frameDt;
         if (extra->timer >= g_timedEventLogSet.sums[3]) {
-            extra->state = 7;
+            extra->state = BUBBLE_GHOST_STATE_COOLDOWN;
         }
         break;
-    case 9:
+    case BUBBLE_GHOST_STATE_DONE:
         break;
-    case 7:
+    case BUBBLE_GHOST_STATE_COOLDOWN:
         if (extra->cooldown > 0.0f) {
             extra->cooldown = extra->cooldown - scene->frameDt;
             return;
@@ -525,7 +525,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         ReplayTimedEventLog(extra, g_timedEventLogSet.ids0, g_timedEventLogSet.values0, &g_timedEventLogSet.counts[0]);
         SetAnimationFramesRepeats(extra->child, -1);
         extra->timer = 0.0f;
-        extra->state = 0;
+        extra->state = BUBBLE_GHOST_STATE_IDLE;
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
         ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
         extra->bubble->flags &= ~ACTOR_FLAG_SOLID;
