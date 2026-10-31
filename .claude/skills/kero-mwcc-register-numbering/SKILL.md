@@ -153,3 +153,22 @@ Lowest to highest:
 `handoffs/numbering-plateau.md` holds the exact numbering still needed for
 DrawVsArenaPlayerRows (col and cellColor as split webs, y early) and
 DrawAttractModeThrowMarkerBoard, with the forms already ruled out.
+
+ResolveActorSweepCollision (GPR, 14 wrong): retail's claimed nonvolatile
+registers fix the simplify passes after the `result` spill exactly:
+{@2526} → {faceNormal, @2523, @2522, @2520} → {face, vertices} →
+{i, anyFaceHit, shape, %69} → {params, list, head, @2512}. The replay hits
+0 wrong when the clique values get extra degree of roughly list/head/@2512
++11, params +6, shape/%69 +7, i/anyFaceHit +5, vertices +2, face +1, the
+loop temps +1, and @2526/faceNormal 0. No single added or removed edge,
+and no numbering change alone, does it (free search floor 10). Extra degree
+without extra code would be a coalesced copy's leftover edges
+(SpillCode_CoalesceCopies keeps the merged register's node, and
+MaterializeGraph counts it), but a phantom touching list/head would also
+touch @2526 and %48/%49/%51, which are live across the whole do-loop, so
+that pattern can't come from stale edges alone. Still open.
+ResolveSweepVsQuadFootprint (FPR, 22 wrong, no spill): retail's volatile
+registers form one chain (edgeX f0, dX f1, dZ f2, ... refOffX f11, next->z
+f12, p->z f13), which needs edgeX and the cur/next load temps to stay at
+degree ≥ 32 through the first scan. No single edge, removal or degree change
+lowers the count.
