@@ -679,7 +679,7 @@ config.libs = [
             Object(Matching, "game/LocalizedText.c"),
             Object(Matching, "game/Vec3Math.c"),
             Object(Matching, "game/NormalizeVec2InPlace.c"),
-            Object(NonMatching, "game/RenderPipeline.c"),
+            Object(Matching, "game/RenderPipeline.c"),
             Object(Matching, "game/ActorTreeOps.c"),
             Object(Matching, "game/CardWorkerThread.c"),
             Object(Matching, "game/CardFileRecordScan.c"),

@@ -2634,7 +2634,7 @@ void ClearVtxDesc(s32 fmt) {
 /**
  * @note Address: 0x8012F734
  * @note Size: 0xD58 (real ~975-instruction function)
- * @note Match: 99.84% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Applies every pending GX state change; called right
  * before draw calls throughout the message/UI rendering path.
@@ -2667,13 +2667,15 @@ void ClearVtxDesc(s32 fmt) {
  *  - vtxDescDirtyMask -> the vtxDescs[] table.
  */
 void FlushChannelState(void) {
-    u32 chanFlags;
+    u32 stageMask;
+    s32 stageCount;
     RenderState *rs = &g_renderState;
     s32 i;
     u32 dirty;
     u32 bits;
     AlignedMtx44 mtx;
     u32 texObjMask;
+    u32 chanFlags;
 
     dirty = rs->dirtyChannelMask;
     if (dirty != 0) {
@@ -2757,9 +2759,9 @@ void FlushChannelState(void) {
             mtxIdx = 1;
             while (indMtxFlags != 0) {
                 if (indMtxFlags & 1) {
-                    s32 scaleExp = indMtx->scaleExp;
-
-                    GXSetIndTexMtx(mtxIdx, indMtx->mtx, scaleExp);
+                    /* Artificial: the redundant cast sign-extends straight into the
+                     * argument register instead of through a temporary. */
+                    GXSetIndTexMtx(mtxIdx, indMtx->mtx, (s8) indMtx->scaleExp);
                 }
                 if (mtxIdx & 3) {
                     indMtx += 1;
@@ -2985,10 +2987,13 @@ void FlushChannelState(void) {
     }
 
     {
-        u32 stageMask = rs->tevStageDirtyMask;
-        s32 stageCount = 0;
-        u32 chanTypeMask = 0;
-        TevStageRecord *stage = rs->tevStages;
+        u32 chanTypeMask;
+        TevStageRecord *stage;
+
+        stageMask = rs->tevStageDirtyMask;
+        stageCount = 0;
+        chanTypeMask = 0;
+        stage = rs->tevStages;
 
         for (stageCount = 0; stageCount < 0x10; stageCount++) {
             if (stage->terminator == 1) {
