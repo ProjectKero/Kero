@@ -18,7 +18,7 @@
 #include "game/CatalogDisplay.h"
 #include "game/LayoutCatalogDisplay.h"
 #include "game/ReleaseObjectPoolNodes.h"
-#include "game/ThrowResultScreen.h"
+#include "game/LevelPicwickMenuState.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/ActorSnapshot.h"

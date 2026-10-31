@@ -9,7 +9,7 @@
 /* One entry of the 197-slot animated-value array that starts at
  * VsArenaSetupState+0x11C: a 4-float current/target/rate/threshold
  * approach integrator, ticked by TickApproachIntegratorWidget (see
- * TickThrowResultApproachValues). UpdateVsArenaSetupState ticks all of
+ * TickLevelPicwickMenuApproachValues). UpdateVsArenaSetupState ticks all of
  * them every frame and addresses single widgets by index (state->joinedPlayerCount,
  * state->joinedPlayerCount+4, 13+playerIndex, 17+playerIndex, and the GET READY
  * screen's 5-slot loadout icons at 89+playerIndex*5+slot /

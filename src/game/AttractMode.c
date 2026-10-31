@@ -56,7 +56,7 @@
 #include "game/SparkParticles.h"
 #include "game/InitRumbleChannelPattern.h"
 #include "game/IndexedElementArray.h"
-#include "game/ThrowResult.h"
+#include "game/LevelPicwickMenu.h"
 #include "game/OctreeCollision.h"
 #include "game/RenderPipelineState.h"
 #include "game/SaveSlotState.h"
@@ -129,7 +129,7 @@ LevelPhaseHandler g_attractModePhaseHandlers[10] = {
     UpdateAttractModeRetryPhase,
     UpdateAttractModeDialogPhase,
     UpdateAttractModeCameraPhase,
-    UpdateSuddenDeathThrowResult,
+    UpdateLevelPicwickMenu,
     SkipAttractModeCourseIntro,
     UpdateAttractModeTransitionPhase,
 };
@@ -169,7 +169,7 @@ f32 g_attractShakeX = 1.0f;
  * with the `g_strokePlayPhaseHandlers`/`g_resultsCostumes` table family and
  * Champion mode's per-item dispatch; no hole-by-hole scoring happens here.
  * Slot 8 (`SkipAttractModeCourseIntro`) is the generic "claim this target" step.
- * Slot 7 (`UpdateSuddenDeathThrowResult`, the largest entry at 0x1494 bytes)
+ * Slot 7 (`UpdateLevelPicwickMenu`, the largest entry at 0x1494 bytes)
  * computes a per-throw outcome/proximity code (4-17, read from the active
  * player's throw-record array) and picks one of 4 shared SFX ids via 2
  * identical jump tables; its `UseStockedItem` callee re-points the live
@@ -197,7 +197,7 @@ typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_FRONT_END to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
     ATTRACT_SUBSTATE_DIALOG = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table */
     ATTRACT_SUBSTATE_CAMERA = 6,      /* UpdateAttractModeCameraPhase - a render-slot/child-actor sub-state machine */
-    ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* UpdateSuddenDeathThrowResult - computes a per-throw outcome/proximity code and picks a caption/SFX */
+    ATTRACT_SUBSTATE_PICWICK_MENU = 7,   /* UpdateLevelPicwickMenu - computes a per-throw outcome/proximity code and picks a caption/SFX */
     ATTRACT_SUBSTATE_CLAIM = 8,          /* SkipAttractModeCourseIntro - the generic "claim this target" step shared with the g_strokePlayPhaseHandlers/g_resultsCostumes table family */
     ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* UpdateAttractModeTransitionPhase: waits for the throw to land, then picks the next per-"kind" table via the shared g_attractZoneEntries row/col remap */
 } AttractSubstate;
@@ -524,7 +524,7 @@ void InitLevelStateAttractMode(void) {
     RandomizeWind(level);
 
     level->finishBonus = 0x5DC;
-    InitThrowResultScreen(&level->throwResult);
+    InitLevelPicwickMenu(&level->picwickMenu);
     scene->activeView->status = 1;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
@@ -626,7 +626,7 @@ void ExitLevelStateAttractMode(void) {
 
     StopMusicStream();
     FreeTextBanner(level->banner);
-    CopyPlayerCustomization(&level->throwResult);
+    CopyPlayerCustomization(&level->picwickMenu);
 
     if (level->snapshots != NULL) {
         Z_Free(level->snapshots);
@@ -783,7 +783,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
 
         TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
-        TickThrowResultApproachValues(&level->throwResult, (1.0f / 30.0f));
+        TickLevelPicwickMenuApproachValues(&level->picwickMenu, (1.0f / 30.0f));
 
         {
             /* BOTH calls read pad slot 0's own `trg` field
@@ -925,8 +925,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     DrawStickWigglePrompt();
     DrawTimingCountdown();
 
-    if (level->subState == ATTRACT_SUBSTATE_THROW_RESULT) {
-        DrawAttractModeThrowMarkerBoard(&level->throwResult);
+    if (level->subState == ATTRACT_SUBSTATE_PICWICK_MENU) {
+        DrawLevelPicwickMenu(&level->picwickMenu);
     }
 
     {
@@ -1073,7 +1073,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 if (item > 0) {
                     slotRec->pendingItem = 0;
                     slotRec->usedPendingItem = item;
-                    slotRec->thrownCount = 6;
+                    slotRec->usedItemSlot = 6;
                     UseStockedItem(item);
                 }
             }
@@ -1235,7 +1235,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  * pad it counts to 3 seconds and ends the phase (2) unless the level asks
  * (LEVEL_FLAG_CPU_AIMING and _RESIMULATE) for a new preview. With a pad: 0x200 cancels (0),
  * 0x800 swaps views (the overview, or back to the throw chase), 0x100 returns
- * to the aim view or confirms (2), 0x400 starts the throw result screen
+ * to the aim view or confirms (2), 0x400 starts the in-level Picwick menu
  * (or beeps when the player's throw record is past 5) and ends with 7. The
  * substick pans the view or the chase, then ApplyAttractAimInput applies the
  * pad to the aim, and the target lock and the frog's parts are refreshed.
@@ -1315,10 +1315,10 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 return 2;
             }
         } else if (mask & PAD_BUTTON_X) {
-            if (level->playerStates[level->activePlayer].thrownCount > 5) {
+            if (level->playerStates[level->activePlayer].usedItemSlot > 5) {
                 PlayUISound(SFX_MENU_NOT_ALLOWED);
             } else {
-                StartThrowResultScreen(&level->throwResult);
+                StartLevelPicwickMenu(&level->picwickMenu);
             }
             return 7;
         }
@@ -1563,7 +1563,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & LEVEL_FLAG_SHORT_SHOT) {
                     SetMovementPose(anim, 3);
-                    PlaySfxAtPositionB(SFX_FROG_RELEASE_LOCKED_AIM, &childB->pos, 20.0f);
+                    PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
@@ -2340,5 +2340,5 @@ static s32 FlyAttractIntroCurve(LevelData *level, SceneView *view) {
 
 /* The speed of a throw at the sweep's angle with the player's power. */
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec) {
-    return CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
+    return CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
 }

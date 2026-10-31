@@ -12,7 +12,7 @@
  * threshold@0xC. If `target-current` is still past the threshold in
  * either direction, moves current toward target by `rate` of the
  * remaining distance and returns TRUE; otherwise snaps current to target
- * and returns FALSE. Used by TickThrowResultApproachValues.
+ * and returns FALSE. Used by TickLevelPicwickMenuApproachValues.
  */
 s32 TickApproachIntegratorWidget(ApproachValue *approach) {
     f32 delta = approach->target - approach->current;

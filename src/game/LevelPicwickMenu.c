@@ -5,7 +5,7 @@
 #include "game/ApplyCustomizationEntry.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/ThrowResult.h"
+#include "game/LevelPicwickMenu.h"
 #include "game/PlayUISound.h"
 #include "game/ChampionLevel.h"
 #include "game/Scene.h"
@@ -25,13 +25,13 @@
 #include "game/LayoutGlyphCells.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/ApproachValue.h"
-#include "game/ThrowResultScreen.h"
+#include "game/LevelPicwickMenuState.h"
 #include "game/MTRandom.h"
 #include "game/AlphaBlend.h"
 #include "game/SfxIds.h"
 
 
-TexturedRect g_throwMarkerBoardRect = { 0, 0, 640, 480, 0, 0, 16384, -4096 };
+TexturedRect g_picwickMenuRect = { 0, 0, 640, 480, 0, 0, 16384, -4096 };
 
 TexturedRect g_stackedPanelRects[2] = {
     { 0, 0, 224, 48, 0, 9216, 7168, 15360 },
@@ -110,7 +110,7 @@ TexturedRect g_windowFrameRects[10] = {
 
 TexturedRect g_offsetQuadRect = { 0, 0, 72, 96, 12032, 4608, 14336, 10752 };
 
-TexturedRect g_throwMarkerIcons[18] = {
+TexturedRect g_picwickMenuIcons[18] = {
     { 0, 0, 48, 48, 0, 0, 1536, 6144 },
     { 0, 0, 48, 48, 1536, 0, 3072, 6144 },
     { 0, 0, 48, 48, 3072, 0, 4608, 6144 },
@@ -131,11 +131,11 @@ TexturedRect g_throwMarkerIcons[18] = {
     { 0, 0, 48, 48, 12288, 6144, 13824, 12288 },
 };
 
-TexturedRect g_throwResultCornerRectA = { 0, 0, 64, 64, 12288, 0, 16384, 8192 };
+TexturedRect g_picwickMenuCornerRectA = { 0, 0, 64, 64, 12288, 0, 16384, 8192 };
 
-TexturedRect g_throwResultCornerRectB = { 0, 0, 48, 56, 14848, 12800, 16384, 16384 };
+TexturedRect g_picwickMenuCornerRectB = { 0, 0, 48, 56, 14848, 12800, 16384, 16384 };
 
-ThrowMarkerEntry g_throwMarkerDraws[8] = {
+PicwickMenuDrawEntry g_picwickMenuDraws[8] = {
     { DrawStackedPanelForeground, DrawStackedPanel },
     { DrawFrameWithIconWhenSet, DrawSmallFrame },
     { DrawFrameWithIconUnlessOne, DrawSmallFrame },
@@ -146,7 +146,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
     { DrawAlphaBlendedOffsetQuad, NULL },
 };
 
-/* What the throw-result board's A button does with stocked item `slot`
+/* What the in-level Picwick menu's A button does with stocked item `slot`
  * (the action prompt shown for it): 0 feed it to a frog, 1 use it,
  * 2 take it off the list (the last item used), 3 swap it, 4 nothing (an
  * empty slot). `item` is the item number, `lastUsed` the slot of the last
@@ -157,7 +157,7 @@ static inline s32 GetItemActionKind(u8 slot) {
     s32 kind;
 
     item = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[slot] - 1;
-    lastUsed = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
+    lastUsed = g_levelData->playerStates[g_levelData->activePlayer].usedItemSlot - 1;
     if (item < 0) {
         kind = 4;
     } else if (item < 3) {
@@ -184,7 +184,7 @@ static inline PlayerState *GetActivePlayerState(void) {
 
 /* Lays out the eight tween slots: the first five 0x96 apart from x = 20,
  * the rest 0x118 apart from x = 40. */
-static inline void LayOutThrowResultSlots(ThrowResultScreen *screen) {
+static inline void LayOutLevelPicwickSlots(LevelPicwickMenuState *screen) {
     s32 i;
     ApproachValue *slot;
     f32 x;
@@ -247,7 +247,7 @@ static inline void LayOutThrowResultSlots(ThrowResultScreen *screen) {
 }
 
 /* Puts pair `i` at (`x`, `y`) at once, settled. */
-static inline void PlaceThrowResultPair(ThrowResultScreen *screen, s32 i, f32 x, f32 y) {
+static inline void PlaceLevelPicwickPair(LevelPicwickMenuState *screen, s32 i, f32 x, f32 y) {
     screen->pairs[i][0].target = x;
     screen->pairs[i][0].current = x;
     screen->pairs[i][1].target = y;
@@ -261,16 +261,16 @@ static inline void PlaceThrowResultPair(ThrowResultScreen *screen, s32 i, f32 x,
  * @note Size: 0x4F4
  * @note Match: 100%
  *
- * Sets the throw-result board `screen` (ctx+0x808) to its resting layout: the
+ * Sets the in-level Picwick menu `screen` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
  * value and its target, followed by the eight tween slots from +0x558 (0x50
  * bytes each, the first five laid out 0x96 apart from x = 20, the rest
  * 0x118 apart from x = 40). Board layout kind (+0xA) is 1 when the active
  * player's record is in use or the level was left for reason 2, 4 or 5, and
  * 0 otherwise; the two kinds differ in the position and size of the top
- * widgets. The slots are laid out by LayOutThrowResultSlots.
+ * widgets. The slots are laid out by LayOutLevelPicwickSlots.
  */
-void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
+void ResetLevelPicwickMenuLayout(LevelPicwickMenuState *screen) {
     f32 x;
 
     if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
@@ -280,8 +280,8 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
         screen->slots[8][0].current = x;
         screen->slots[8][1].target = 281.0f;
         screen->slots[8][1].current = 281.0f;
-        PlaceThrowResultPair(screen, 0, -250.0f, 106.0f);
-        PlaceThrowResultPair(screen, 1, 650.0f, 126.0f);
+        PlaceLevelPicwickPair(screen, 0, -250.0f, 106.0f);
+        PlaceLevelPicwickPair(screen, 1, 650.0f, 126.0f);
         screen->pairs[2][0].current = 650.0f;
         screen->pairs[2][0].current = 650.0f;
         screen->pairs[2][1].current = 500.0f;
@@ -295,15 +295,15 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
         x = 271.0f + screen->confirmChoice * 0x35;
         screen->slots[8][1].target = x;
         screen->slots[8][1].current = x;
-        PlaceThrowResultPair(screen, 0, 206.0f, -150.0f);
-        PlaceThrowResultPair(screen, 1, 244.0f, 500.0f);
-        PlaceThrowResultPair(screen, 2, 244.0f, 500.0f);
+        PlaceLevelPicwickPair(screen, 0, 206.0f, -150.0f);
+        PlaceLevelPicwickPair(screen, 1, 244.0f, 500.0f);
+        PlaceLevelPicwickPair(screen, 2, 244.0f, 500.0f);
     }
-    PlaceThrowResultPair(screen, 3, 650.0f, 207.0f);
-    PlaceThrowResultPair(screen, 6, -450.0f, 298.0f);
-    PlaceThrowResultPair(screen, 7, 9.0f, -20.0f);
-    PlaceThrowResultPair(screen, 5, 9.0f, -20.0f);
-    PlaceThrowResultPair(screen, 4, 650.0f, 207.0f);
+    PlaceLevelPicwickPair(screen, 3, 650.0f, 207.0f);
+    PlaceLevelPicwickPair(screen, 6, -450.0f, 298.0f);
+    PlaceLevelPicwickPair(screen, 7, 9.0f, -20.0f);
+    PlaceLevelPicwickPair(screen, 5, 9.0f, -20.0f);
+    PlaceLevelPicwickPair(screen, 4, 650.0f, 207.0f);
     screen->fades[0].rate = 0.0f;
     screen->fades[0].target = 0.0f;
     screen->fades[0].current = 0.0f;
@@ -321,7 +321,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
     screen->fadeAlpha[2] = 0;
     screen->fades[0].target = 0.5f;
     screen->fades[0].rate = 0.3f;
-    LayOutThrowResultSlots(screen);
+    LayOutLevelPicwickSlots(screen);
 }
 
 /**
@@ -329,18 +329,18 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
  * @note Size: 0x190
  * @note Match: 100%
  *
- * Sets up the throw-result screen's record `screen` (the one at ctx+0x808):
+ * Sets up the in-level Picwick menu's record `screen` (the one at ctx+0x808):
  * lays out the seven action prompts of the language's VS-setup string table
  * (the five item actions, then the two frog actions; strings 13 to 19) into
  * its seven glyph blocks of 0xC0 bytes from +0x18, keeping each block's cell
  * count at +0xE. Every player record (four, 0xA0 bytes apart from
- * g_levelData+0x14) then has its thrownCount (+0x77) and frogInPlay (+0x7C)
+ * g_levelData+0x14) then has its usedItemSlot (+0x77) and frogInPlay (+0x7C)
  * cleared, and the first free one (its +3 byte zero) gets the current save
  * slot's look bytes and its three preset bytes when the level was left for
- * reason 0, 1 or 3. Finally runs ResetThrowResultBoardLayout on `screen` and clears its first
+ * reason 0, 1 or 3. Finally runs ResetLevelPicwickMenuLayout on `screen` and clears its first
  * two words.
  */
-void InitThrowResultScreen(ThrowResultScreen *screen) {
+void InitLevelPicwickMenu(LevelPicwickMenuState *screen) {
     PlayerState *record;
     PlayerState *freeRecord = NULL;
     SaveSlotData *slot = g_currentSaveSlot;
@@ -355,7 +355,7 @@ void InitThrowResultScreen(ThrowResultScreen *screen) {
         if (freeRecord == NULL && record->character == 0) {
             freeRecord = record;
         }
-        record->thrownCount = 0;
+        record->usedItemSlot = 0;
         record->frogInPlay = 0;
     }
     switch (g_levelTransitionParams.exitReason) {
@@ -376,7 +376,7 @@ void InitThrowResultScreen(ThrowResultScreen *screen) {
         }
         break;
     }
-    ResetThrowResultBoardLayout(screen);
+    ResetLevelPicwickMenuLayout(screen);
     screen->stickAccumY = 0;
     screen->stickAccumX = 0;
 }
@@ -392,7 +392,7 @@ void InitThrowResultScreen(ThrowResultScreen *screen) {
  * slot's `look`. `screen` is not read; callers pass their level's throw
  * result screen.
  */
-void CopyPlayerCustomization(ThrowResultScreen *screen) {
+void CopyPlayerCustomization(LevelPicwickMenuState *screen) {
     PlayerState *found = NULL;
     PlayerState *rec = g_levelData->playerStates;
     SaveSlotData *slot = g_currentSaveSlot;
@@ -424,13 +424,13 @@ void CopyPlayerCustomization(ThrowResultScreen *screen) {
  * @note Size: 0x340
  * @note Match: 100%
  *
- * Opens the throw-result board's stocked item list (phase 1, layout kind
+ * Opens the in-level Picwick menu's stocked item list (phase 1, layout kind
  * 1): slides the board widgets to their item-list positions, lays the
  * five item slots out 0x43 apart from x = 0xB4 with randomly jittered
  * ease rates, moves the cursor to the selected item, and shows the "no
- * item" and thrown-count markers as they apply.
+ * item" and used-item markers as they apply.
  */
-void OpenThrowResultItemList(ThrowResultScreen *screen) {
+void OpenLevelPicwickItemList(LevelPicwickMenuState *screen) {
     s32 pos;
     ApproachValue *entry;
     s32 i;
@@ -491,10 +491,10 @@ void OpenThrowResultItemList(ThrowResultScreen *screen) {
 
     {
         LevelData *level = g_levelData;
-        s32 thrownCount = level->playerStates[level->activePlayer].thrownCount;
+        s32 usedItemSlot = level->playerStates[level->activePlayer].usedItemSlot;
 
-        if (thrownCount != 0) {
-            f32 v = (((thrownCount - 1) * 0x43) + 9);
+        if (usedItemSlot != 0) {
+            f32 v = (((usedItemSlot - 1) * 0x43) + 9);
             screen->fades[1].target = 1.0f;
             screen->fades[1].rate = 0.4f;
             screen->pairs[7][0].current = screen->pairs[7][0].target = v;
@@ -510,12 +510,12 @@ void OpenThrowResultItemList(ThrowResultScreen *screen) {
  * @note Size: 0x328
  * @note Match: 100%
  *
- * Opens the throw-result board's frog list (phase 2, layout kind 2):
+ * Opens the in-level Picwick menu's frog list (phase 2, layout kind 2):
  * slides the board widgets to their frog-list positions, lays the three
  * frog slots out with randomly jittered ease rates, moves the cursor to
  * the selected frog, and marks the frog in play.
  */
-void OpenThrowResultFrogList(ThrowResultScreen *screen) {
+void OpenLevelPicwickFrogList(LevelPicwickMenuState *screen) {
 
     screen->phase = 2;
     screen->layoutKind = 2;
@@ -595,7 +595,7 @@ void OpenThrowResultFrogList(ThrowResultScreen *screen) {
 }
 
 /* Sends the three result pairs and slot 8 to their places on the screen. */
-static inline void LayOutThrowResultPairs(ThrowResultScreen *screen) {
+static inline void LayOutLevelPicwickPairs(LevelPicwickMenuState *screen) {
     screen->pairs[0][0].target = 206.0f;
     screen->pairs[0][1].target = 125.0f;
     screen->pairs[0][1].rate = 0.1f;
@@ -616,26 +616,26 @@ static inline void LayOutThrowResultPairs(ThrowResultScreen *screen) {
  * @note Size: 0x144
  * @note Match: 100%
  *
- * Starts the throw-result screen on the record `screen` (ctx+0x808 of the
- * attract/level state): clears its +0xB..+0xD bytes, has ResetThrowResultBoardLayout set up
+ * Starts the in-level Picwick menu on the record `screen` (ctx+0x808 of the
+ * attract/level state): clears its +0xB..+0xD bytes, has ResetLevelPicwickMenuLayout set up
  * its later phase, then either resets the layout through
- * OpenThrowResultItemList (when the active player's record has byte
+ * OpenLevelPicwickItemList (when the active player's record has byte
  * +0x14 set, or the level was left for reason 2, 4 or 5) or lays out the
  * caption board at its resting positions. Finally sets up the pad's repeat
  * state, marks the screen started and plays SFX_PANEL_OPEN.
  */
-void StartThrowResultScreen(ThrowResultScreen *screen) {
+void StartLevelPicwickMenu(LevelPicwickMenuState *screen) {
 
     screen->frogCursor = 0;
     screen->itemCursor = 0;
     screen->confirmChoice = 0;
-    ResetThrowResultBoardLayout(screen);
+    ResetLevelPicwickMenuLayout(screen);
     if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 ||
         (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
-        OpenThrowResultItemList(screen);
+        OpenLevelPicwickItemList(screen);
     } else {
         screen->phase = 0;
-        LayOutThrowResultPairs(screen);
+        LayOutLevelPicwickPairs(screen);
         screen->slots[8][1].target = 271.0f + screen->confirmChoice * 0x35;
         screen->slots[8][4].target = 255.0f;
     }
@@ -666,7 +666,7 @@ void StartThrowResultScreen(ThrowResultScreen *screen) {
  *    3 quantized RGB color-channel bytes derived from 3 smoothly-
  *    animated float channels.
  */
-void TickThrowResultApproachValues(ThrowResultScreen *screen, f32 dt) {
+void TickLevelPicwickMenuApproachValues(LevelPicwickMenuState *screen, f32 dt) {
     f32 threshold;
     f32 step;
     f32 acc;
@@ -730,7 +730,7 @@ void TickThrowResultApproachValues(ThrowResultScreen *screen, f32 dt) {
  * `screen` is unused. Calls SetTexturedQuadState(1), then draws both rects of
  * `g_stackedPanelRects` (a 2-element array) via DrawQuadOffsetXY, each with
  * the same truncated (round-toward-zero) offsets read from `board[0]`/
- * `board[4]` (except the 2nd call's dy offset has 0x30 added). One of g_throwMarkerDraws' entries.
+ * `board[4]` (except the 2nd call's dy offset has 0x30 added). One of g_picwickMenuDraws' entries.
  */
 void DrawStackedPanel(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
     s32 dx = board[0];
@@ -750,7 +750,7 @@ void DrawStackedPanel(void *screen, f32 *board, f32 boardW, f32 boardH, f32 dept
  * `g_stackedPanelForegroundRect` via
  * DrawQuadOffsetXY(&g_stackedPanelForegroundRect, 1, b[0], b[4]) - the 2
  * float-to-int truncated (round-toward-zero) offsets read from `board`.
- * One of g_throwMarkerDraws' entries.
+ * One of g_picwickMenuDraws' entries.
  */
 void DrawStackedPanelForeground(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
     s32 dx = board[0];
@@ -802,7 +802,7 @@ void DrawFrameWithIconWhenSet(void *screen, f32 *board, f32 boardW, f32 boardH, 
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
     SetTexturedQuadState(1);
-    DrawQuadOffsetXY(&g_frameIconsWhenSet[((ThrowResultScreen *) screen)->confirmChoice != 0], 1, x + 0x1C, y + 0xC);
+    DrawQuadOffsetXY(&g_frameIconsWhenSet[((LevelPicwickMenuState *) screen)->confirmChoice != 0], 1, x + 0x1C, y + 0xC);
 }
 
 /**
@@ -824,7 +824,7 @@ void DrawFrameWithIconUnlessOne(void *screen, f32 *board, f32 boardW, f32 boardH
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
     SetTexturedQuadState(1);
-    DrawQuadOffsetXY(&g_frameIconsUnlessOne[((ThrowResultScreen *) screen)->confirmChoice != 1], 1, x + 0x1C, y + 0xC);
+    DrawQuadOffsetXY(&g_frameIconsUnlessOne[((LevelPicwickMenuState *) screen)->confirmChoice != 1], 1, x + 0x1C, y + 0xC);
 }
 
 /**
@@ -857,7 +857,7 @@ void DrawWideFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) 
  * `g_wideFrameForegroundRects[0]` via DrawQuadAtCorners with corners offset from the
  * truncated (round-toward-zero) x/y read from `board[0]`/`board[4]`
  * (x+0x12,y+0xc,x+0x157,y+0x44), then draws `g_wideFrameForegroundRects[1]` via
- * DrawQuadOffsetXY using the same x/y unmodified. One of g_throwMarkerDraws' entries.
+ * DrawQuadOffsetXY using the same x/y unmodified. One of g_picwickMenuDraws' entries.
  */
 void DrawWideFrameForeground(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
     s32 x = board[0];
@@ -907,7 +907,7 @@ void DrawSplitFrame(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth)
  * DrawQuadAtCorners with corners offset from the truncated
  * (round-toward-zero) x/y read from `board[0]`/`board[4]` (x+0x12,y+0xc,
  * x+0xd0,y+0x44), then draws `g_splitFrameForegroundRects[1]` via DrawQuadOffsetXY
- * using the same x/y unmodified. One of g_throwMarkerDraws' entries.
+ * using the same x/y unmodified. One of g_picwickMenuDraws' entries.
  */
 void DrawSplitFrameForeground(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
     s32 x = board[0];
@@ -961,9 +961,9 @@ void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f
     DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
     DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
-    if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
+    if ((s32) (255.0f * ((LevelPicwickMenuState *) window)->fades[2].current) != 0) {
         SetColoredTexturedQuadState(1);
-        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((LevelPicwickMenuState *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
 
@@ -1013,9 +1013,9 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
     DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
-    if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
+    if ((s32) (255.0f * ((LevelPicwickMenuState *) window)->fades[2].current) != 0) {
         SetColoredTexturedQuadState(1);
-        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((LevelPicwickMenuState *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
 
@@ -1027,11 +1027,11 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
  * Draws `g_offsetQuadRect` with the textured quad state at the board
  * position plus the screen's scroll offset (pairs[4]), truncated to whole
  * pixels: a version of DrawStackedPanelForeground with that offset, like
- * DrawAlphaBlendedOffsetQuad (pairs[3]). One of g_throwMarkerDraws' entries,
+ * DrawAlphaBlendedOffsetQuad (pairs[3]). One of g_picwickMenuDraws' entries,
  * so the screen arrives as `void *`.
  */
 void DrawOffsetQuadWithScroll(void *arg, f32 *board, f32 boardW, f32 boardH, f32 depth) {
-    ThrowResultScreen *screen = arg;
+    LevelPicwickMenuState *screen = arg;
     s32 dx = board[0] + screen->pairs[4][0].current;
     s32 dy = board[4] + screen->pairs[4][1].current;
 
@@ -1051,12 +1051,12 @@ void DrawOffsetQuadWithScroll(void *arg, f32 *board, f32 boardW, f32 boardH, f32
 void DrawAlphaBlendedOffsetQuad(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth) {
     s32 dx, dy;
 
-    dx = (board[0] + ((ThrowResultScreen *) screen)->pairs[3][0].current);
-    dy = (board[4] + ((ThrowResultScreen *) screen)->pairs[3][1].current);
-    if ((s32) (255.0f * ((ThrowResultScreen *) screen)->fades[1].current) != 0) {
+    dx = (board[0] + ((LevelPicwickMenuState *) screen)->pairs[3][0].current);
+    dy = (board[4] + ((LevelPicwickMenuState *) screen)->pairs[3][1].current);
+    if ((s32) (255.0f * ((LevelPicwickMenuState *) screen)->fades[1].current) != 0) {
         SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_offsetQuadRect, 1,
-            (u8) (s32) (255.0f * ((ThrowResultScreen *) screen)->fades[1].current) | 0xFFFFFF00,
+            (u8) (s32) (255.0f * ((LevelPicwickMenuState *) screen)->fades[1].current) | 0xFFFFFF00,
             dx, dy);
     }
 }
@@ -1076,7 +1076,7 @@ static inline void BeginMarkerBoardQuads(void) {
 }
 
 /* Binds the frog's marker texture and returns the board's y. */
-static inline s32 BindFrogMarkerTexture(ThrowResultScreen *screen, s32 frogKind) {
+static inline s32 BindFrogMarkerTexture(LevelPicwickMenuState *screen, s32 frogKind) {
     s32 y;
     TextureCacheEntry *texSlot;
 
@@ -1092,16 +1092,16 @@ static inline s32 BindFrogMarkerTexture(ThrowResultScreen *screen, s32 frogKind)
  * @note Size: 0xBDC
  * @note Match: 99.80% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
  *
- * The throw-result board, drawn by UpdateLevelStateAttractMode while the
- * active player's sub-state is 7 (while UpdateSuddenDeathThrowResult takes
+ * The in-level Picwick menu, drawn by UpdateLevelStateAttractMode while the
+ * active player's sub-state is 7 (while UpdateLevelPicwickMenu takes
  * the input). Draws:
- *  1. A translucent backdrop (g_throwMarkerBoardRect) faded by fades[0].
- *  2. The 8 markers of g_throwMarkerDraws, each called with
+ *  1. A translucent backdrop (g_picwickMenuRect) faded by fades[0].
+ *  2. The 8 markers of g_picwickMenuDraws, each called with
  *     `(ctx, ctx+0x828+i*0x20, boardW, boardH, 9999.0f)`: every
  *     background first, then the foregrounds over GetResourceSlot(3)'s
  *     texture.
  *  3. An icon per stocked item of the active player, from
- *     g_throwMarkerIcons[item - 1].
+ *     g_picwickMenuIcons[item - 1].
  *  4. Each of the player's frogs, textured from g_levelData->textures[frog
  *     + 0xC] over a frame.
  *  5. The selected item's (layoutKind 1: g_activeStockedItemTable) or
@@ -1110,7 +1110,7 @@ static inline s32 BindFrogMarkerTexture(ThrowResultScreen *screen, s32 frogKind)
  *  6. A final shaking quad with the same corner offsets as
  *     UpdateLevelStateAttractMode's caption quad.
  */
-void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
+void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
     SceneView *actor = g_scene->activeView;
     f32 boardW = actor->viewportWidth;
     f32 boardH = actor->viewportHeight;
@@ -1132,7 +1132,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     SetTexturedBlendState();
     EnableAlphaBlend();
     SetColoredTexturedQuadState(1);
-    DrawColoredQuad(&g_throwMarkerBoardRect, 1, (u8) (s32) (255.0f * (0.5f * screen->fades[0].current)) | 0x6400);
+    DrawColoredQuad(&g_picwickMenuRect, 1, (u8) (s32) (255.0f * (0.5f * screen->fades[0].current)) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
@@ -1159,7 +1159,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
 
     for (i = 0; i < 8; i++) {
-        ThrowMarkerDrawFn f = g_throwMarkerDraws[i].drawBackground;
+        PicwickMenuDrawFn f = g_picwickMenuDraws[i].drawBackground;
         if (f != NULL) {
             f(screen, &screen->pairs[i][0].current, boardW, boardH, 9999.0f);
         }
@@ -1176,7 +1176,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
     BeginMarkerBoardQuads();
 
     for (i = 0; i < 8; i++) {
-        ThrowMarkerDrawFn f = g_throwMarkerDraws[i].drawForeground;
+        PicwickMenuDrawFn f = g_picwickMenuDraws[i].drawForeground;
         if (f != NULL) {
             f(screen, &screen->pairs[i][0].current, boardW, boardH, 9999.0f);
         }
@@ -1200,7 +1200,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
                 x = (s32) screen->pairs[3][0].current + i * 0x43;
                 y = screen->pairs[3][1].current;
                 SetTexturedQuadState(1);
-                DrawQuadAtCorners(&g_throwMarkerIcons[code - 1], 1,
+                DrawQuadAtCorners(&g_picwickMenuIcons[code - 1], 1,
                     x + 0x17, y + 0x10, x + 0x47, y + 0x40);
             }
         }
@@ -1225,7 +1225,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
                     x = (s32) screen->pairs[4][0].current + (i - 4) * 0x43;
                     y = BindFrogMarkerTexture(screen, frogKind);
                     SetTexturedQuadState(1);
-                    DrawQuadAtCorners(&g_throwResultCornerRectA, 1, x - 0x31, y + 9, x + 7, y + 0x41);
+                    DrawQuadAtCorners(&g_picwickMenuCornerRectA, 1, x - 0x31, y + 9, x + 7, y + 0x41);
                 }
             }
         }
@@ -1288,17 +1288,17 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
         fc = screen->slots[8][2].current;
         fy = screen->slots[8][0].current - 15.0f;
 
-        DrawQuadAtCorners(&g_throwResultCornerRectB, 1,
+        DrawQuadAtCorners(&g_picwickMenuCornerRectB, 1,
             -((7.0f * fc) - fy), -((6.0f * fc) - fx),
             ((41.0f * fc) + fy), ((50.0f * fc) + fx));
     }
 }
 
 /* The sudden-death layout: the result pairs and slot 8 as
- * LayOutThrowResultPairs, slot 8 further down for confirmChoice, pair `pair` coming
+ * LayOutLevelPicwickPairs, slot 8 further down for confirmChoice, pair `pair` coming
  * in from `-x`, and pair 6 at the right edge. */
-static inline void LayOutSuddenDeathPairs(ThrowResultScreen *board, s32 pair, f32 x) {
-    LayOutThrowResultPairs(board);
+static inline void LayOutLevelPicwickMenuPairs(LevelPicwickMenuState *board, s32 pair, f32 x) {
+    LayOutLevelPicwickPairs(board);
     board->slots[8][1].target = 271.0f + (board->confirmChoice * 0x35);
     board->slots[8][4].target = 255.0f;
     board->pairs[pair][0].target = -x;
@@ -1316,7 +1316,7 @@ static inline void LayOutSuddenDeathPairs(ThrowResultScreen *board, s32 pair, f3
  * @note Size: 0x1494
  * @note Match: 100%
  *
- * Input handler of the throw-result board (`ctx->throwResult`) while it is
+ * Input handler of the in-level Picwick menu (`ctx->picwickMenu`) while it is
  * on screen; returns 0 once the board has faded out after being dismissed
  * and -1 otherwise. The stick acts as a d-pad (the same tilt accumulator
  * as the menus). By board phase:
@@ -1332,8 +1332,8 @@ static inline void LayOutSuddenDeathPairs(ThrowResultScreen *board, s32 pair, f3
  *  - 3: waits for the fade-out.
  * Phase 1 repeats phase 0's whole dismiss handler, its own test included.
  */
-s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
-    ThrowResultScreen *board = &ctx->throwResult;
+s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
+    LevelPicwickMenuState *board = &ctx->picwickMenu;
     PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
     u32 mask = pad->trg;
     s8 stickX;
@@ -1451,9 +1451,9 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         } else if (mask & PAD_BUTTON_A) {
             PlayUISound(SFX_MENU_SELECT);
             if (board->confirmChoice != 0) {
-                OpenThrowResultFrogList(board);
+                OpenLevelPicwickFrogList(board);
             } else {
-                OpenThrowResultItemList(board);
+                OpenLevelPicwickItemList(board);
             }
         } else {
             if (mask & PAD_BUTTON_UP) {
@@ -1542,7 +1542,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 PlayUISound(SFX_MENU_CANCEL);
                 board->phase = i = 0;
                 e = board->slots[0];
-                LayOutSuddenDeathPairs(board, 3, 400.0f);
+                LayOutLevelPicwickMenuPairs(board, 3, 400.0f);
                 for (; i < 5; i++) {
                     e[1].target = 460.0f;
                     e[2].target = 0.0f;
@@ -1559,9 +1559,9 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
                 PlayUISound(SFX_FROG_EAT_LOW_COLOR);
                 UseStockedItem(player->stockedItems[board->itemCursor]);
-                if (player->thrownCount > board->itemCursor) {
-                    player->thrownCount -= 1;
-                    board->pairs[7][0].target = (((player->thrownCount - 1) * 0x43) + 9);
+                if (player->usedItemSlot > board->itemCursor) {
+                    player->usedItemSlot -= 1;
+                    board->pairs[7][0].target = (((player->usedItemSlot - 1) * 0x43) + 9);
                     board->pairs[7][0].rate = 0.4f;
                 }
 
@@ -1596,7 +1596,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 f32 pos;
 
                 UseStockedItem(player->stockedItems[board->itemCursor]);
-                player->thrownCount = board->itemCursor + 1;
+                player->usedItemSlot = board->itemCursor + 1;
                 pos = ((board->itemCursor * 0x43) + 9);
                 board->pairs[7][0].target = pos;
                 board->pairs[7][0].current = pos;
@@ -1622,7 +1622,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             case 2:
                 PlayUISound(SFX_MENU_SELECT);
                 UseStockedItem(0);
-                player->thrownCount = 0;
+                player->usedItemSlot = 0;
                 board->fades[1].target = 0.0f;
                 board->fades[1].rate = 0.4f;
                 break;
@@ -1630,7 +1630,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 PlayUISound(SFX_MENU_SELECT);
                 UseStockedItem(0);
                 UseStockedItem(player->stockedItems[board->itemCursor]);
-                player->thrownCount = board->itemCursor + 1;
+                player->usedItemSlot = board->itemCursor + 1;
                 board->pairs[7][0].target = ((board->itemCursor * 0x43) + 9);
                 board->pairs[7][0].rate = 0.4f;
 
@@ -1702,7 +1702,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         if (mask & PAD_BUTTON_B) {
             PlayUISound(SFX_MENU_CANCEL);
             board->phase = 0;
-            LayOutSuddenDeathPairs(board, 4, 300.0f);
+            LayOutLevelPicwickMenuPairs(board, 4, 300.0f);
             board->slots[5][1].target = 400.0f;
             board->slots[5][2].target = 0.0f;
 

@@ -934,7 +934,7 @@ config.libs = [
             Object(Matching, "game/FindChildActorByType.c"),
             Object(Matching, "game/TickApproachIntegratorWidget.c"),
             Object(Matching, "game/ReleasePoolNodeTree.c"),
-            Object(NonMatching, "game/ThrowResult.c"),
+            Object(NonMatching, "game/LevelPicwickMenu.c"),
             Object(Matching, "game/ActorExtraDataGroup.c"),
             Object(Matching, "game/ClearStepTracker.c"),
             Object(Matching, "game/TimingCountdown.c"),

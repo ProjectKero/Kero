@@ -4278,17 +4278,17 @@ void OpSetPlayerPendingItem(KeroFiber *owner, void *stack) {
  * @note Match: 100%
  *
  * Returns the stocked item player stack[-1] threw last
- * (stockedItems[thrownCount - 1]), or 0 before any throw.
+ * (stockedItems[usedItemSlot - 1]), or 0 before any throw.
  */
-void OpGetLastThrownItem(KeroFiber *dest, void *stackRaw) {
+void OpGetLastUsedItem(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     LevelData *level = g_levelData;
-    u8 thrownCount = level->playerStates[stack[-1]].thrownCount;
+    u8 usedItemSlot = level->playerStates[stack[-1]].usedItemSlot;
 
-    if ((s32) thrownCount == 0) {
+    if ((s32) usedItemSlot == 0) {
         dest->result = 0;
     } else {
-        dest->result = level->playerStates[stack[-1]].stockedItems[thrownCount - 1];
+        dest->result = level->playerStates[stack[-1]].stockedItems[usedItemSlot - 1];
     }
 }
 

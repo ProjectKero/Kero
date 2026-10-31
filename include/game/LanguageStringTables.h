@@ -6,7 +6,7 @@
 /* The 3 per-language string-table families SetLanguageStringTables
  * selects, each an array of a shared entry struct. */
 /* Indexed by item id (ShopStateUpdate, DrawVsArenaItemShop,
- * DrawAttractModeThrowMarkerBoard). 20 entries: the 18 stocked items
+ * DrawLevelPicwickMenu). 20 entries: the 18 stocked items
  * (#1 Frog-Fuel .. #18 Big 10 Bang) followed by 2 frog-character bios
  * (Sebastian/Slugger). */
 typedef struct {
@@ -14,7 +14,7 @@ typedef struct {
     char *desc;
 } StockedItemEntry;
 
-/* Indexed by frog id 0-14 (DrawAttractModeThrowMarkerBoard). 15 entries:
+/* Indexed by frog id 0-14 (DrawLevelPicwickMenu). 15 entries:
  * the "select a frog" roster, each a name and a bio. */
 typedef struct {
     char *name;
@@ -36,7 +36,7 @@ typedef struct {
  * ruleset blurbs, inventory messages), read at fixed slots by
  * DrawHolePreviewModeSelector, DrawBottleCapGalleryPanel,
  * UpdateHolePreviewState, ScorecardStateUpdate and
- * DrawAttractModeThrowMarkerBoard. It also holds 2 small runs (a 5-entry
+ * DrawLevelPicwickMenu. It also holds 2 small runs (a 5-entry
  * item action-kind prompt selected by `kind` 0-4, and a 2-entry frog
  * action prompt selected by a direction/equality test) and a 3-entry
  * game-mode description block selected by `state->mode`. Field names
@@ -55,7 +55,7 @@ typedef struct {
     const char *needMoreCoinsMsg;          /* [10] "Need more C's" */
     const char *inventoryFullMsg;          /* [11] "You have 99 of these items and can't hold anymore." */
     const char *itemGalleryHeaderPrompt;   /* [12] "Select/OK/Return" - its own slot, same text as [8] (DrawBottleCapGalleryPanel) */
-    const char *actionPrompt[7];           /* [13-19] the throw-result board's prompts: item kinds 0-4
+    const char *actionPrompt[7];           /* [13-19] the in-level Picwick menu's prompts: item kinds 0-4
                                             * ("Feed frogs"/"Use items"/"Remove from list"/"Swap items"/
                                             * "No item"), then the frog prompts "In use"/"Swap frogs" */
     const char *modeDescription[3];        /* [20-22] Champion/VS-Arena/Sudden-Death blurbs, indexed by `state->mode` - see DrawHolePreviewModeSelector */

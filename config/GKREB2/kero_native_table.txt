@@ -398,7 +398,7 @@
 383 OpPushCandidateActor
 384 OpPlaceActorsAtRandomCandidates
 385 OpIsSpiderwebPicked
-386 OpGetLastThrownItem
+386 OpGetLastUsedItem
 387 OpSetMysterySpaceBobMode
 388 OpInitBubblePost
 389 OpConfigureActorFromCtx

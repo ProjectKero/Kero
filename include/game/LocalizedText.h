@@ -135,7 +135,7 @@ extern char *g_hintItems20[6];
 extern char *g_hintItems26[8];
 
 /* The throw speed multiplier for each value of a player's +0x67 byte. */
-extern f32 g_throwSpeedScales[8];
+extern f32 g_launchSpeedScales[8];
 
 /* Landing sound ids by surface class and planet; -1 is silent. */
 extern s16 g_landingSurfaceSfxIds[3][5];

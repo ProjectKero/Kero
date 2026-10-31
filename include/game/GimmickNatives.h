@@ -39,7 +39,7 @@ void OpSetFrogGrowth1(KeroFiber *record, void *stack);
 
 void OpGivePlayerItem(KeroFiber *record, void *stack);
 void OpAddItemToInventory(KeroFiber *record, void *stack);
-void OpGetLastThrownItem(KeroFiber *dest, void *stackRaw);
+void OpGetLastUsedItem(KeroFiber *dest, void *stackRaw);
 
 void OpSetPlayerPendingItem(KeroFiber *owner, void *stack);
 

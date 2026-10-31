@@ -396,7 +396,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpPushCandidateActor, /* 0x27F */
     OpPlaceActorsAtRandomCandidates, /* 0x280 */
     OpIsSpiderwebPicked, /* 0x281 */
-    OpGetLastThrownItem, /* 0x282 */
+    OpGetLastUsedItem, /* 0x282 */
     OpSetMysterySpaceBobMode, /* 0x283 */
     OpInitBubblePost, /* 0x284 */
     OpConfigureActorFromCtx, /* 0x285 */

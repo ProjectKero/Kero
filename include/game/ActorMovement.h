@@ -82,7 +82,7 @@ void UpdateSurfaceSlideMovementState(struct Actor *actor, struct RenderSlotExtra
 
 void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt);
 
-void UpdateThrowTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateStrikeTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
 void UpdateHoleCompletionMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
@@ -112,7 +112,7 @@ void UpdateTrajectoryFallbackSearchMovementState(struct Actor *actor, struct Ren
 
 void UpdateJumpToFlyMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 
-void UpdateLockedThrowTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
+void UpdateWhiffTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
 
 void UpdateBounceTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
 

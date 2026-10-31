@@ -42,7 +42,7 @@
 #include "game/TevSlotOption.h"
 #include "game/ChampionIntro.h"
 #include "game/PadTriggerPopup.h"
-#include "game/ThrowResult.h"
+#include "game/LevelPicwickMenu.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/ActorTreeOps.h"
@@ -146,7 +146,7 @@ LevelPhaseHandler g_championStateHandlers[12] = {
     AdvanceChampionTurn,
     UpdateChampionDialogPhase,
     UpdateChampionCameraPhase,
-    UpdateSuddenDeathThrowResult,
+    UpdateLevelPicwickMenu,
     UpdateChampionCourseIntro,
     UpdateChampionLoadingScreen,
     UpdateChampionResultsTransitionPhase,
@@ -154,21 +154,21 @@ LevelPhaseHandler g_championStateHandlers[12] = {
 };
 
 u16 g_frogKindSfxIds[16] = {
-    SFX_FROG_RELEASE,           /* Skitter */
-    SFX_FROG_RELEASE,           /* Sebastian */
-    SFX_FROG_RELEASE,           /* Slugger */
-    SFX_FROG_RELEASE_POUNCER_FLIPPY,                /* Pouncer */
-    SFX_FROG_RELEASE,           /* Dipsy */
-    SFX_FROG_RELEASE_LIL_LUNK,  /* Li'l Lunk */
-    SFX_FROG_RELEASE,           /* Binky */
-    SFX_FROG_RELEASE_WADSWORTH, /* Wadsworth */
-    SFX_FROG_RELEASE,           /* Shakey */
-    SFX_FROG_RELEASE,           /* Atom */
-    SFX_FROG_RELEASE_POUNCER_FLIPPY,                /* Flippy */
-    SFX_FROG_RELEASE,           /* Fly Guy */
-    SFX_FROG_RELEASE,           /* Scrappy */
-    SFX_FROG_RELEASE,           /* King Croaky */
-    SFX_FROG_RELEASE,           /* Pig Sty */
+    SFX_FROG_STRIKE,           /* Skitter */
+    SFX_FROG_STRIKE,           /* Sebastian */
+    SFX_FROG_STRIKE,           /* Slugger */
+    SFX_FROG_STRIKE_POUNCER_FLIPPY,                /* Pouncer */
+    SFX_FROG_STRIKE,           /* Dipsy */
+    SFX_FROG_STRIKE_LIL_LUNK,  /* Li'l Lunk */
+    SFX_FROG_STRIKE,           /* Binky */
+    SFX_FROG_STRIKE_WADSWORTH, /* Wadsworth */
+    SFX_FROG_STRIKE,           /* Shakey */
+    SFX_FROG_STRIKE,           /* Atom */
+    SFX_FROG_STRIKE_POUNCER_FLIPPY,                /* Flippy */
+    SFX_FROG_STRIKE,           /* Fly Guy */
+    SFX_FROG_STRIKE,           /* Scrappy */
+    SFX_FROG_STRIKE,           /* King Croaky */
+    SFX_FROG_STRIKE,           /* Pig Sty */
     0,
 };
 
@@ -371,7 +371,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     }
 
     level->finishBonus = 0x5DC;
-    InitThrowResultScreen(&level->throwResult);
+    InitLevelPicwickMenu(&level->picwickMenu);
     ClearStickWiggle();
     ClearTimingCountdown();
     scene->activeView->status = 1;
@@ -469,7 +469,7 @@ void ExitLevelState(void) {
 
     StopMusicStream();
     FreeTextBanner(level->banner);
-    CopyPlayerCustomization(&level->throwResult);
+    CopyPlayerCustomization(&level->picwickMenu);
 
     if (level->snapshots != NULL) {
         Z_Free(level->snapshots);
@@ -557,7 +557,7 @@ static inline void DrawPlayerMarkers(LevelData *level) {
  * g_championStateHandlers (unless IsLevelMessageHoldingDispatch holds it),
  * applying any state change and, outside states 8 and 9, ticking the shot
  * meter, the aim pulse (aimPulse), the turn banner timer, the scene, the
- * throw result, the effect trails, the wind phase and the trigger popups;
+ * Picwick menu, the effect trails, the wind phase and the trigger popups;
  * or, with a message shown, steps the popups and closes the message on
  * START. The fade overlay, text banner and rumble advance every frame.
  *
@@ -627,7 +627,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     }
 
                     TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
-                    TickThrowResultApproachValues(&level->throwResult, (1.0f / 30.0f));
+                    TickLevelPicwickMenuApproachValues(&level->picwickMenu, (1.0f / 30.0f));
                     TickLevelEffectActorTrails(level, g_scene);
 
                     {
@@ -745,7 +745,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawTimingCountdown();
 
             if (level->subState == 7) {
-                DrawAttractModeThrowMarkerBoard(&level->throwResult);
+                DrawLevelPicwickMenu(&level->picwickMenu);
             }
 
             SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
@@ -907,7 +907,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 if (item > 0) {
                     slotRec->pendingItem = 0;
                     slotRec->usedPendingItem = item;
-                    slotRec->thrownCount = 6;
+                    slotRec->usedItemSlot = 6;
                     UseStockedItem(item);
                 }
             }
@@ -1045,8 +1045,8 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
 
                         level->sweep.gravityScale = animLink->scale;
                         level->sweep.angle = -0.7853982f;
-                        level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
-                        level->sweep.speed = (level->sweep.speed * g_throwSpeedScales[rec->preset.color]);
+                        level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
+                        level->sweep.speed = (level->sweep.speed * g_launchSpeedScales[rec->preset.color]);
                         {
                             s32 mode = level->activeItem;
                             if ((mode == 0xC) || (mode == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
@@ -1265,7 +1265,7 @@ static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
  * view, or goes back to the aim view from the others; Y switches to the
  * overhead view of the landing (view 1, SFX_OVERHEAD_VIEW), or from it back to
  * the aim view; A confirms the aim (state 2) from the aim view, or goes
- * back to it; X opens the throw result screen (returning 7), or plays
+ * back to it; X opens the in-level Picwick menu (returning 7), or plays
  * SFX_MENU_NOT_ALLOWED once the player has thrown more than five times.
  *
  * Tilting the stick (the main stick for control scheme 1, the C-stick
@@ -1372,10 +1372,10 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 return 2;
             }
         } else if (mask & PAD_BUTTON_X) {
-            if (level->playerStates[level->activePlayer].thrownCount > 5) {
+            if (level->playerStates[level->activePlayer].usedItemSlot > 5) {
                 PlayUISound(SFX_MENU_NOT_ALLOWED);
             } else {
-                StartThrowResultScreen(&level->throwResult);
+                StartLevelPicwickMenu(&level->picwickMenu);
                 return 7;
             }
         }
@@ -1692,7 +1692,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         SetTargetIdAndFlag(childB, 1);
                         if (level->flags & LEVEL_FLAG_SHORT_SHOT) {
                             SetMovementPose(frog, 3);
-                            PlaySfxAtPositionB(SFX_FROG_RELEASE_LOCKED_AIM, &childB->pos, 100.0f);
+                            PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 100.0f);
                             if (rec->padSlotIndex >= 0) {
                                 InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                             }
@@ -1877,8 +1877,8 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * Champion state 4, the wait after a throw. Without a pad (a CPU player)
  * a press on any player's pad counts. A press, level flag 0x800, or more
  * than 90 frames (counted in phaseStep) ends the wait. A nonzero
- * thrownCount is then consumed: 6 clears usedPendingItem, any other removes
- * stocked item thrownCount - 1, moving the later ones down. The item icon
+ * usedItemSlot is then consumed: 6 clears usedPendingItem, any other removes
+ * stocked item usedItemSlot - 1, moving the later ones down. The item icon
  * is hidden and the active item cleared. After the player's eighth stroke,
  * if not finished, it returns 0xB; otherwise it sets flag 0x10000000 and
  * returns 0 (the next turn). Until then it stays (-1).
@@ -1901,7 +1901,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (mask != 0 || (level->flags & LEVEL_FLAG_FORCE_ADVANCE) || (level->phaseStep = (level->phaseStep + 1)) > 0x5A) {
-        s32 kind = rec->thrownCount;
+        s32 kind = rec->usedItemSlot;
 
         if (kind != 0) {
             if (kind == 6) {
@@ -1913,7 +1913,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 }
                 rec->stockedItems[4] = 0;
             }
-            rec->thrownCount = 0;
+            rec->usedItemSlot = 0;
         }
 
         {
@@ -2896,7 +2896,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->stockedItems[3] = entry->stockedItems[3];
     rec->stockedItems[4] = entry->stockedItems[4];
     rec->usedPendingItem = 0;
-    rec->thrownCount = 0;
+    rec->usedItemSlot = 0;
     rec->distances[1] = 0.0f;
     rec->distances[0] = 0.0f;
     rec->counts[2] = 0;
@@ -3549,7 +3549,7 @@ s32 GetStickWorldDirection(Vec *out) {
  *
  * Uses stocked item `kind` (1-18, the g_stockedItemTable* order: 1 Frog-Fuel
  * ... 6 FlyDar, 11 Fly-Bye ...) on the active player's frog; returns 1 when it
- * takes effect. Called from the throw-result item menu (ThrowResult.c) with
+ * takes effect. Called from the in-level Picwick item menu (LevelPicwickMenu.c) with
  * PlayerState.stockedItems[slot], which already holds item + 1.
  *
  * An item already in effect (level->activeItem >= 0) is finished first:
@@ -3575,8 +3575,8 @@ s32 UseStockedItem(s32 kind) {
                 break;
             case 12:
             case 4:
-                level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
-                level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
+                level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
+                level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
                 if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                     level->sweep.speed *= 1.3f;
                 }
@@ -3605,8 +3605,8 @@ s32 UseStockedItem(s32 kind) {
             if (rec->preset.color != 0) {
                 rec->preset.color -= 1;
             }
-            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
             if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }
@@ -3630,8 +3630,8 @@ s32 UseStockedItem(s32 kind) {
                     }
                 }
             }
-            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
             if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }
@@ -3646,8 +3646,8 @@ s32 UseStockedItem(s32 kind) {
     case 3:
         if (rec->preset.color >= 4U) {
             rec->preset.color = 3;
-            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
             if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }

@@ -49,7 +49,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/SparkParticles.h"
 #include "game/IndexedElementArray.h"
-#include "game/ThrowResult.h"
+#include "game/LevelPicwickMenu.h"
 #include "game/AimTurnHelpers.h"
 #include "game/GetSkyDomePosition.h"
 #include "game/FastSqrt.h"
@@ -131,7 +131,7 @@ LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
     AdvanceStrokePlayTurn,
     UpdateStrokePlayDialogPhase,
     UpdateStrokePlayCameraPhase,
-    AutoAdvanceStrokePlayThrowResult,
+    AutoAdvanceStrokePlayPicwickMenu,
     SkipStrokePlayCourseIntro,
     UpdateStrokePlayTransitionPhase,
 };
@@ -236,7 +236,7 @@ void SetStrokePlayThrowKind(s32 kind) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Reads the pending stroke-play throw kind (the value the throw result and
+ * Reads the pending stroke-play throw kind (the value the Picwick menu and
  * the auto-advance switch on); reached from the actor event VM.
  */
 s32 GetStrokePlayThrowKind(void) {
@@ -347,7 +347,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * (`StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 0,
  * level->turnsTaken)`, gated on that same u16 being non-zero), the
  * `ResetScene`/`AllocActor(ACTOR_TYPE_SHAPE,0,-1)`/
- * `RandomizeWind`/`InitThrowResultScreen`/`SetSceneViewFollowTarget`/`AllocTextBanner`/
+ * `RandomizeWind`/`InitLevelPicwickMenu`/`SetSceneViewFollowTarget`/`AllocTextBanner`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One ORDERING difference from Attract Mode:
  * `ResetScene(g_scene)` runs AFTER the heap alloc/memset/
@@ -475,7 +475,7 @@ void InitLevelStateStrokePlay(void) {
     RandomizeWind(level);
 
     level->finishBonus = 0x5DC;
-    InitThrowResultScreen(&level->throwResult);
+    InitLevelPicwickMenu(&level->picwickMenu);
     scene->activeView->status = 1;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
@@ -568,7 +568,7 @@ void ExitLevelStateStrokePlay(void) {
 
     StopMusicStream();
     FreeTextBanner(level->banner);
-    CopyPlayerCustomization(&level->throwResult);
+    CopyPlayerCustomization(&level->picwickMenu);
 
     if (level->snapshots != NULL) {
         Z_Free(level->snapshots);
@@ -648,7 +648,7 @@ static inline void SetLevelFadeColor(LevelData *level, f32 r, f32 g) {
  *    `0.1f`, or toward 0 via `0.05f`).
  *
  * The live-gameplay tick (per-level timer, "state 6" countdown,
- * `TickThrowResultApproachValues`,
+ * `TickLevelPicwickMenuApproachValues`,
  * `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` fed pad slot 0's own `trg` directly - NOT an
  * OR across every active player like Champion's own equivalent block -,
  * and the shadow-quantization `SplitFloatToInt` call) is otherwise
@@ -751,7 +751,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 RunKeroVM(g_scene->vm);
             }
 
-            TickThrowResultApproachValues(&level->throwResult, 0.033333335f);
+            TickLevelPicwickMenuApproachValues(&level->picwickMenu, 0.033333335f);
             {
                 UpdateActiveWidgetRecords((level->pads[0])->trg, 0.033333335f);
                 UpdateActivePadTriggerPopupRecords(0.033333335f, (level->pads[0])->trg);
@@ -870,7 +870,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
 
     if (level->subState == 7) {
-        DrawAttractModeThrowMarkerBoard(&level->throwResult);
+        DrawLevelPicwickMenu(&level->picwickMenu);
         SetScreenRenderState();
     }
 
@@ -901,18 +901,18 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * @note Size: 0xD8
  * @note Match: 100%
  *
- * `g_strokePlayPhaseHandlers[7]`, stroke play's throw result phase. With a pad it just
- * runs UpdateSuddenDeathThrowResult. Without one it runs it on a zeroed pad
+ * `g_strokePlayPhaseHandlers[7]`, stroke play's Picwick menu phase. With a pad it just
+ * runs UpdateLevelPicwickMenu. Without one it runs it on a zeroed pad
  * that the throw kind (`g_strokePlayThrowKind`) presses for it: kind 15 presses
  * 0x100 and 16 presses 0x200, both resetting the kind, kind 14 only resets
  * it, and kind 17 resets it and ends the phase with 1 without running the
  * update.
  */
-s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
+s32 AutoAdvanceStrokePlayPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
     PadSlot fakePad;
 
     if (pad != NULL) {
-        UpdateSuddenDeathThrowResult(ctx, pad, dt);
+        UpdateLevelPicwickMenu(ctx, pad, dt);
     } else {
         memset(&fakePad, 0, sizeof(PadSlot));
         switch (g_strokePlayThrowKind) {
@@ -931,7 +931,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             g_strokePlayThrowKind = 0;
             return 1;
         }
-        UpdateSuddenDeathThrowResult(ctx, &fakePad, dt);
+        UpdateLevelPicwickMenu(ctx, &fakePad, dt);
     }
     return -1;
 }
@@ -1048,7 +1048,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 if (item > 0) {
                     slotRec->pendingItem = 0;
                     slotRec->usedPendingItem = item;
-                    slotRec->thrownCount = 6;
+                    slotRec->usedItemSlot = 6;
                     UseStockedItem(item);
                 }
             }
@@ -1139,7 +1139,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.gravityScale = ((RenderSlotExtraData *) anim->extraData)->scale;
             level->sweep.angle = -0.7853982f;
             level->sweep.speed = BaseShotSpeed(level, rec);
-            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
+            level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
             if (level->activeItem == 0xC) {
                 level->sweep.speed *= 1.3f;
             }
@@ -1225,7 +1225,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  * The first call poses the frog's parts for aiming, sets up the aim and
  * the scene view (view 0, then a copy in slot 2) and previews the throw.
  * Then, by the kind: 0 with no pad just times out after 3 seconds (2); 1, 6,
- * 7, 19, 20 and 21 time out after 1 second; 14 shows the throw result
+ * 7, 19, 20 and 21 time out after 1 second; 14 shows the Picwick menu
  * screen and ends the phase with 7; 17 resets the kind; every other kind and
  * a pad go on to the shared tail. The tail applies the (real or injected) pad
  * to the aim, refreshes the target lock and the frog's parts, and handles
@@ -1297,7 +1297,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         return -1;
 
     case 14:
-        StartThrowResultScreen(&level->throwResult);
+        StartLevelPicwickMenu(&level->picwickMenu);
         return 7;
 
     case 17:
@@ -1787,7 +1787,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & LEVEL_FLAG_SHORT_SHOT) {
                     SetMovementPose(anim, 3);
-                    PlaySfxAtPositionB(SFX_FROG_RELEASE_LOCKED_AIM, &childB->pos, 20.0f);
+                    PlaySfxAtPositionB(SFX_FROG_WHIFF, &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                     }
@@ -1950,7 +1950,7 @@ s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
     PlayerState *rec = &levelData->playerStates[levelData->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
 
     if ((pad != NULL && pad->trg != 0) || (levelData->flags & LEVEL_FLAG_FORCE_ADVANCE) || (levelData->phaseStep = (levelData->phaseStep + 1)) > 0x5A) {
-        s32 count = rec->thrownCount;
+        s32 count = rec->usedItemSlot;
 
         if (count != 0) {
             if (count == 6) {
@@ -1962,7 +1962,7 @@ s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
                 }
                 rec->stockedItems[4] = 0;
             }
-            rec->thrownCount = 0;
+            rec->usedItemSlot = 0;
         }
 
         levelData->itemIcon->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
@@ -2685,6 +2685,6 @@ static s32 FlyStrokePlayIntroCurve(LevelData *level, SceneView *view) {
 #pragma inline_max_size(10000)
 /* The speed of a throw at the sweep's angle with the player's power. */
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec) {
-    return CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
+    return CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
 }
 #pragma inline_max_size reset

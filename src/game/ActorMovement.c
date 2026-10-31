@@ -1034,7 +1034,7 @@ static inline void StepAlongPath(Actor *actor, s32 axis, f32 dist, RenderSlotExt
  * @note Match: 100%
  *
  * The trajectory-follow movement state used past frame 0xD8 (extra->animTime), the
- * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
+ * sibling of UpdateStrikeTrajectoryMovementState without the entry sound. Past the threshold it
  * re-seeks the track cursor on the first frame, walks the track one step,
  * turns the heading onto the motion, hands off to event 0xC from 0x14D on,
  * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result 5 starts
@@ -1316,7 +1316,7 @@ steered:
  * cursor forward while the next node is closer. Both paths end in the shared
  * probe sweep.
  */
-void UpdateLockedThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateWhiffTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (extra->animTime >= 0xD8U) {
@@ -3660,7 +3660,7 @@ void UpdateHoleCompletionMovementState(Actor *actor, RenderSlotExtraData *obj, f
  * the position along the two basis vectors and creeps the cursor forward
  * while the next node is closer. Both paths end in the shared probe sweep.
  */
-void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateStrikeTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
@@ -4393,7 +4393,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         UpdateBounceTrajectoryMovementState(actor, extra, dt);
         break;
     case 3:
-        UpdateLockedThrowTrajectoryMovementState(actor, extra, dt);
+        UpdateWhiffTrajectoryMovementState(actor, extra, dt);
         break;
     case 12:
     case 13:
@@ -4473,7 +4473,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         break;
 
     case 2:
-        UpdateThrowTrajectoryMovementState(actor, extra, dt);
+        UpdateStrikeTrajectoryMovementState(actor, extra, dt);
         break;
 
     case 5: {

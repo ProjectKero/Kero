@@ -101,7 +101,7 @@ MovementKindParams g_frogKindMovementParams[15] = {
     {1.278f, 1.252f, 0.709f, 0x0320, 0xFFFF, 0x0258, 0x0279},
 };
 
-f32 g_throwSpeedScales[8] = {
+f32 g_launchSpeedScales[8] = {
     1.2f, 1.1f, 1.05f, 1.0f, 0.9f, 0.8f, 0.75f, 0.7f,
 };
 

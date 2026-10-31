@@ -1,5 +1,5 @@
-#ifndef GAME_THROWRESULT_H
-#define GAME_THROWRESULT_H
+#ifndef GAME_LEVELPICWICKMENU_H
+#define GAME_LEVELPICWICKMENU_H
 
 #include <dolphin/types.h>
 #include "game/GameState.h"
@@ -10,16 +10,16 @@
 
 /* Draws one marker of the attract-mode throw board at `pos` (a pair of
  * approach integrators: x at pos[0], y at pos[4]). */
-typedef void (*ThrowMarkerDrawFn)(void *ctx, f32 *pos, f32 boardW, f32 boardH, f32 depth);
+typedef void (*PicwickMenuDrawFn)(void *ctx, f32 *pos, f32 boardW, f32 boardH, f32 depth);
 
-/* DrawAttractModeThrowMarkerBoard draws every marker's background first,
+/* DrawLevelPicwickMenu draws every marker's background first,
  * then binds the texture and draws the foregrounds. */
-typedef struct ThrowMarkerEntry {
-    ThrowMarkerDrawFn drawForeground;
-    ThrowMarkerDrawFn drawBackground;
-} ThrowMarkerEntry;
+typedef struct PicwickMenuDrawEntry {
+    PicwickMenuDrawFn drawForeground;
+    PicwickMenuDrawFn drawBackground;
+} PicwickMenuDrawEntry;
 
-extern ThrowMarkerEntry g_throwMarkerDraws[8];
+extern PicwickMenuDrawEntry g_picwickMenuDraws[8];
 
 void DrawAlphaBlendedOffsetQuad(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
@@ -47,31 +47,31 @@ void DrawStackedPanelForeground(void *screen, f32 *board, f32 boardW, f32 boardH
 
 void DrawStackedPanel(void *screen, f32 *board, f32 boardW, f32 boardH, f32 depth);
 
-s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt);
+s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt);
 
-void DrawAttractModeThrowMarkerBoard(struct ThrowResultScreen *screen);
+void DrawLevelPicwickMenu(struct LevelPicwickMenuState *screen);
 
-void TickThrowResultApproachValues(struct ThrowResultScreen *screen, f32 dt);
+void TickLevelPicwickMenuApproachValues(struct LevelPicwickMenuState *screen, f32 dt);
 
-void StartThrowResultScreen(struct ThrowResultScreen *screen);
+void StartLevelPicwickMenu(struct LevelPicwickMenuState *screen);
 
-void OpenThrowResultFrogList(struct ThrowResultScreen *screen);
+void OpenLevelPicwickFrogList(struct LevelPicwickMenuState *screen);
 
-void OpenThrowResultItemList(struct ThrowResultScreen *screen);
+void OpenLevelPicwickItemList(struct LevelPicwickMenuState *screen);
 
-/* `screen` is not read; every caller passes its level's throw result screen. */
-void CopyPlayerCustomization(struct ThrowResultScreen *screen);
+/* `screen` is not read; every caller passes its level's in-level Picwick menu. */
+void CopyPlayerCustomization(struct LevelPicwickMenuState *screen);
 
-/* `sub` is the throw-result screen record at ctx+0x808, see ResetThrowResultBoardLayout. */
-void InitThrowResultScreen(struct ThrowResultScreen *screen);
+/* `sub` is the in-level Picwick menu record at ctx+0x808, see ResetLevelPicwickMenuLayout. */
+void InitLevelPicwickMenu(struct LevelPicwickMenuState *screen);
 
-/* The throw-result screen's layout reset for its later phase; `sub` is the
- * record at ctx+0x808 that StartThrowResultScreen and the ResetThrowResultLayoutPhase
+/* The in-level Picwick menu's layout reset for its later phase; `sub` is the
+ * record at ctx+0x808 that StartLevelPicwickMenu and the ResetLevelPicwickMenuLayoutPhase
  * functions set up. */
-void ResetThrowResultBoardLayout(struct ThrowResultScreen *screen);
+void ResetLevelPicwickMenuLayout(struct LevelPicwickMenuState *screen);
 
-/* The pieces of the marker frames drawn through g_throwMarkerDraws; defined in
- * game/ThrowResult.c.
+/* The pieces of the marker frames drawn through g_picwickMenuDraws; defined in
+ * game/LevelPicwickMenu.c.
  * Each frame is a short run of rectangles: caps and a strip, placed from the
  * frame's origin. */
 extern TexturedRect g_stackedPanelRects[2];

@@ -31,7 +31,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt);
 
 s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt);
 
-s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt);
+s32 AutoAdvanceStrokePlayPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt);
 
 void UpdateLevelStateStrokePlay(s32 elapsedFrames);
 

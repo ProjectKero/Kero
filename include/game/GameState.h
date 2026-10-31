@@ -9,7 +9,7 @@
 #include "game/CatalogDisplay.h"
 #include "game/LayoutCatalogDisplay.h"
 #include "game/ReleaseObjectPoolNodes.h"
-#include "game/ThrowResultScreen.h"
+#include "game/LevelPicwickMenuState.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/ActorSnapshot.h"
@@ -227,7 +227,7 @@ typedef struct PlayerKindPreset {
                       * touched in pose 0x13; 2 does what item 0xA does on lava (flag 0x1000)
                       * ground: no lava bounce */
     /* 0x27: the frog's color, 0-7 (3 normal): indexes the 8-entry
-     * g_throwSpeedScales table and the color ring. 0 in the table;
+     * g_launchSpeedScales table and the color ring. 0 in the table;
      * SwapActivePlayerActor sets the player's copy to 3 (kind 0xB keeps its
      * strokeIndex instead) and UseStockedItem counts it down. */
     u8 color;
@@ -253,9 +253,9 @@ typedef struct PlayerState {
     f32 targetDistance;      /* 0x6C */
     u8 nextColor;            /* 0x70: the color the frog takes on landing (preset.color); set by scripts */
     u8 stockedItems[5];  /* 0x71 */
-    u8 usedPendingItem;      /* 0x76: the pending item in use this turn (thrownCount 6), cleared
+    u8 usedPendingItem;      /* 0x76: the pending item in use this turn (usedItemSlot 6), cleared
                               * once the throw is over */
-    u8 thrownCount;          /* 0x77 */
+    u8 usedItemSlot;          /* 0x77 */
     u8 frogIds[3];           /* 0x78: each of frogs[]'s roster id + 1 (g_activeFrogRosterTable, its g_playerKindPresets preset), 0 for none */
     u8 pad7B;
     u8 frogInPlay;           /* 0x7C: which of frogs[] is in play (SwapActivePlayerActor) */
@@ -367,7 +367,7 @@ typedef struct LevelData {
     u8 roundsSinceFinish;       /* 0x803: rounds played since the first player finished; picks the
                                  * slot marker's colour (at most 7) */
     f32 savedSideAccel;         /* 0x804: sweep.sideAccel saved by UseStockedItem for item 5, restored when it ends */
-    ThrowResultScreen throwResult; /* 0x808 */
+    LevelPicwickMenuState picwickMenu; /* 0x808 */
     CatalogDisplay catalog;     /* 0x1164: frog and item texts for the level's panels */
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */
     u8 playMode;                /* 0x85F1: g_levelTransitionParams.exitReason when the level starts; 1 = Champion */
