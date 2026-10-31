@@ -26,6 +26,8 @@ import argparse
 import itertools
 import json
 import os
+import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -149,6 +151,40 @@ def load(func, cls, source=None):
     return Graph(info, cls), targets, split, info
 
 
+ROW = re.compile(r'^\s+%(\d+)\s+\S+\s+(\S+)?\s+(local|codegen|inline|cse|temporary)\s+\S+\s+(line \d+|block \d+)\s+(.*)$')
+
+
+def labels(func, cls, source=None):
+    """number -> (kind, name, where, instruction) from numbering.py; a parameter's copy reads as 'param'."""
+    args = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'numbering.py'), func,
+            '--class', cls] + (['--source', source] if source else [])
+    out = subprocess.run(args, capture_output=True, text=True).stdout
+    lab = {}
+    for line in out.splitlines():
+        m = re.match(r'^\s+%(\d+)\s+(\S+)\s+(.*)$', line)
+        if not m:
+            continue
+        n, rest = int(m.group(1)), m.group(3)
+        kind = next((k for k in ('local', 'codegen', 'inline', 'cse', 'temporary') if f' {k} ' in f' {rest} '), '?')
+        name = rest.split(kind)[0].strip() if kind != '?' else ''
+        where = re.search(r'(line \d+|block \d+)', rest)
+        instr = rest.split(where.group(1), 1)[1].strip() if where else rest
+        instr = re.sub(r'^\S+\s+', '', instr, count=1)  # drop the defs/uses column
+        if kind == 'codegen' and where and where.group(1) == 'block 1' and re.search(r'%[rf]\d+, [rf]\d+,? ?-?$', instr):
+            kind = 'param'
+        lab[n] = (kind, name, where.group(1) if where else '', instr.strip())
+    return lab
+
+
+def realizable(a, b, lab):
+    """Two values one variable could hold: one a named local or parameter, the other something the source can
+    assign to it (a code generation value, another local or parameter, a split web)."""
+    ka, kb = lab.get(a, ('?',))[0], lab.get(b, ('?',))[0]
+    named = {'local', 'param'}
+    assignable = {'local', 'param', 'codegen', 'temporary'}
+    return (ka in named and kb in assignable) or (kb in named and ka in assignable)
+
+
 def wrong(colours, targets, merged):
     """Nodes (and merged-in nodes) whose replayed register is not retail's."""
     bad = []
@@ -166,6 +202,7 @@ def main():
     ap.add_argument('--depth', type=int, default=2, help='merges stacked (beam search)')
     ap.add_argument('--beam', type=int, default=40)
     ap.add_argument('--source')
+    ap.add_argument('--all', action='store_true', help='also merges no variable can make (two helpers\' objects, a CSE)')
     a = ap.parse_args()
     g, targets, split, info = load(a.func, a.cls, a.source)
     ours = g.colour()
@@ -179,8 +216,10 @@ def main():
     if split:
         print(f'   retail splits: ' + ', '.join(f'%{n} -> {v}' for n, v in split.items()))
     # candidate merges: non-adjacent, same retail register, both virtual
+    lab = labels(a.func, a.cls, a.source)
     cands = [(x, y) for x, y in itertools.combinations(sorted(g.nodes), 2)
-             if x in targets and y in targets and targets[x] == targets[y] and y not in g.nodes[x]]
+             if x in targets and y in targets and targets[x] == targets[y] and y not in g.nodes[x]
+             and (a.all or realizable(x, y, lab))]
     print(f'   {len(cands)} candidate merges')
     beam = [(len(base_wrong), [], g, {})]
     seen = set()
@@ -210,8 +249,12 @@ def main():
             break
     results.sort(key=lambda r: (r[0], len(r[1])))
     shown = 0
+    def show(n):
+        k, name, where, ins = lab.get(n, ('?', '', '', ''))
+        return f'%{n} [{k} {name} {where}: {ins[:40]}]'.replace('  ', ' ')
     for w, path, bad in results:
-        print(f'   {w} wrong: ' + ' + '.join(f'%{d} into %{k}' for k, d in path) + (f'  (left {sorted(bad)})' if bad else ''))
+        print(f'   {w} wrong: ' + ' + '.join(f'{show(d)} into {show(k)}' for k, d in path)
+              + (f'  (left {sorted(bad)})' if bad else ''))
         shown += 1
         if shown >= 15:
             break
