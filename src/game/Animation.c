@@ -264,7 +264,7 @@ void InitScrollAnimation(Actor *node, f32 speedU, f32 speedV) {
 /**
  * @note Address: 0x80031FD0
  * @note Size: 0x178
- * @note Match: 99.31% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
+ * @note Match: 99.79% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
  *
  * Kind 15 of UpdateAnimationNode: scrolls the texture coordinates of a shape.
  * Each step shifts every (u, v) pair of the shape's first primitive by the
@@ -279,10 +279,10 @@ void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
     ShapeRecord *shape = state->u.scroll.target;
 
     if (shape != NULL) {
-        u16 primitiveCount = shape->primitiveCount;
+        ShapePrimitive *primitive = &shape->firstPrimitive;
         s32 i;
         f32 scale = 1024.0f;
-        ShapePrimitive *primitive = &shape->firstPrimitive;
+        s32 primitiveCount = shape->primitiveCount;
 
         for (i = 0; i < primitiveCount; i++) {
             s32 baseV = state->u.scroll.minV & 0xFFFFFC00;
