@@ -1568,7 +1568,7 @@ static inline Actor *ListNodeActor(void *node) {
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 98.53% (fuzzy) 68 (objcmp) 68 (rawdiff) equivalent
+ * @note Match: 99.05% (fuzzy) 47 (objcmp) 47 (rawdiff) equivalent
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
  * octree ONCE for every node overlapping `actor`'s own AABB (`actor`'s position
@@ -1642,13 +1642,24 @@ static inline Actor *ListNodeActor(void *node) {
  * final return is 1 even if a later retry pass finds nothing further).
  */
 s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 threshold, f32 yPad) {
+    ShapeRecord *shape;
+    s32 anyFaceHit;
+    s32 i;
+    Vec *vertices;
+    u16 *face;
+    Vec *points;
+    Vec *movedPoint;
+    Vec *contact;
+    Vec *faceNormal;
+    Vec *srcPoints;
     f32 sentinel;
     f32 box[2][3];
     SweepQueryContext sweep;
-    void *head;
     AlignedMtx44 initScratch;
     Mtx44 mtx;
     s32 result;
+    void *list;
+    void *head;
 
     box[0][0] = actor->pos.x + actor->extentMin.x - kCollisionQueryPad;
     box[0][1] = actor->pos.y + actor->extentMin.y - kCollisionQueryPad;
@@ -1672,11 +1683,15 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
     sentinel = kCollisionFltMax;
 
     sweep.self = actor;
-    sweep.srcPoints[0] = actor->pos;
+    srcPoints = sweep.srcPoints;
+    srcPoints[0] = actor->pos;
+    points = sweep.transformedPoints;
+    movedPoint = &sweep.transformedPoints[1];
+    contact = &sweep.contactPoint;
     result = 0;
 
     do {
-    void *list = head;
+    list = head;
 
     sweep.srcPoints[1] = *dest;
     sweep.winnerNode = NULL;
@@ -1697,18 +1712,12 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
 
         if (flags & 0x80) {
             /* face/polygon candidate */
-                    ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
-            Vec *vertices;
-            Vec *faceNormal;
-            u16 *face;
-            s32 anyFaceHit;
-            s32 i;
-
+            shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
             BuildNodeWorldToLocalMtx(mtx, node);
             /* count=0xa here vs TestSweepVsFaceMesh's count=2 for the same call
              * shape - real meaning of a non-2 count for this callee is
              * unconfirmed. */
-            TransformPoints(mtx, sweep.transformedPoints, sweep.srcPoints, 0xa);
+            TransformPoints(mtx, points, srcPoints, 0xa);
 
             vertices = shape->faceMesh.vertices;
             faceNormal = vertices + shape->faceMesh.vertexCount;
@@ -1730,8 +1739,8 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
             if (anyFaceHit) {
                 /* sweep.delta is the face tests' remaining-sweep output. */
                 BuildNodeLocalToWorldMtx(mtx, node);
-                AddVecInPlace(&sweep.transformedPoints[1], &sweep.delta);
-                TransformPoint(&sweep.contactPoint, &sweep.transformedPoints[1], mtx);
+                AddVecInPlace(movedPoint, &sweep.delta);
+                TransformPoint(contact, movedPoint, mtx);
             }
 
             continue;
@@ -1761,7 +1770,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
 
                 if (localT < sweep.bestFraction) {
                     sweep.bestFraction = localT;
-                    sweep.contactPoint = localPos;
+                    *contact = localPos;
                     sweep.winnerNode = node;
                 }
             }
@@ -1779,7 +1788,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
 
         result = 1;
         winner->flags |= ACTOR_FLAG_HIT_MARK;
-        *dest = sweep.contactPoint;
+        *dest = *contact;
     }
     } while (sweep.winnerNode != NULL);
 
