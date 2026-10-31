@@ -41,7 +41,7 @@ void ClearBubblePosts(void) {
  */
 void InitBubblePost(Actor *actor) {
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_POST);
-    ((BubblePostExtraData *) actor->extraData)->state = 3;
+    ((BubblePostExtraData *) actor->extraData)->state = BUBBLE_POST_STATE_REARM;
     g_bubblePosts.actors[g_bubblePosts.count++] = actor;
 }
 
@@ -64,7 +64,7 @@ void TickBubblePost(void *scene, Actor *actor) {
     u8 state = extra->state;
 
     switch (state) {
-    case 1: {
+    case BUBBLE_POST_STATE_HIT: {
         u8 toggle;
 
         StartActorEvent(actor, 0);
@@ -82,10 +82,10 @@ void TickBubblePost(void *scene, Actor *actor) {
         }
 
         extra->timer = 0.0f;
-        extra->state = 2;
+        extra->state = BUBBLE_POST_STATE_COOLDOWN;
         break;
     }
-    case 2: {
+    case BUBBLE_POST_STATE_COOLDOWN: {
         actor->flags &= ~ACTOR_FLAG_SOLID;
         extra->timer += ((Scene *) scene)->frameDt;
 
@@ -97,14 +97,14 @@ void TickBubblePost(void *scene, Actor *actor) {
             actor->flags = flags | ACTOR_FLAG_SOLID;
             extra->timer = 0.0f;
             extra->mover = NULL;
-            extra->state = 3;
+            extra->state = BUBBLE_POST_STATE_REARM;
         }
         break;
     }
-    case 3:
-        extra->state = 0;
+    case BUBBLE_POST_STATE_REARM:
+        extra->state = BUBBLE_POST_STATE_IDLE;
         break;
-    case 0:
+    case BUBBLE_POST_STATE_IDLE:
     default:
         break;
     }
@@ -125,9 +125,9 @@ s32 HitBubblePost(Actor *target, Actor *mover, Vec *moverPos) {
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
-    if (extra->state == 0) {
+    if (extra->state == BUBBLE_POST_STATE_IDLE) {
         extra->mover = mover;
-        extra->state = 1;
+        extra->state = BUBBLE_POST_STATE_HIT;
         PlaySfxAtPositionB(SFX_BUBBLE_POST_HIT, &mover->pos, 40.0f);
         return 1;
     }

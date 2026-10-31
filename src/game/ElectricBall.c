@@ -129,7 +129,7 @@ static inline void StopElectricBall(ElectricBallExtraData *extra) {
     extra->shimmerClock = 0.0f;
     extra->wobble = 0.0f;
     extra->timer = 0.0f;
-    extra->state = 0;
+    extra->state = ELECTRIC_BALL_OFF;
 }
 
 /**
@@ -155,7 +155,7 @@ void InitElectricBall(Actor *owner, Actor *other) {
     extra->first = owner;
     extra->second = other;
     extra->timer = 0.0f;
-    extra->state = 0;
+    extra->state = ELECTRIC_BALL_OFF;
     extra->unused2C = 0;
     (extra->second)->flags |= ACTOR_FLAG_SCALED;
     extra->direction = (extra->second)->scale;
@@ -181,7 +181,7 @@ void StartElectricBall(Actor *ctx, Actor *link, f32 duration) {
     first = extra->first;
     first->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     extra->duration = duration;
-    extra->state = 1;
+    extra->state = ELECTRIC_BALL_RUNNING;
 
     if (link != NULL) {
         extra->first->pos.x = link->pos.x;
@@ -220,9 +220,9 @@ void TickElectricBall(Scene *scene, Actor *actor) {
     Actor *second;
 
     switch (extra->state) {
-    case 0:
+    case ELECTRIC_BALL_OFF:
         break;
-    case 1:
+    case ELECTRIC_BALL_RUNNING:
         extra->timer += scene->frameDt;
         if (extra->timer >= extra->duration) {
             extra->link = NULL;
