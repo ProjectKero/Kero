@@ -476,7 +476,7 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
         if (index < record->itemCount && !(record->openness < 1.0f)) {
             switch (record->flags & 0x9000) {
             case 0:
-                if (buttons & 0x220004) {
+                if (buttons & (PAD_BUTTON_DOWN | PAD_SYNTH_SUBSTICK_DOWN | PAD_SYNTH_STICK_DOWN)) {
                     s32 next = index + 1;
 
                     while (next < record->itemCount
@@ -488,7 +488,7 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
                         entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
                         record->items[next].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
                     }
-                } else if (buttons & 0x110008) {
+                } else if (buttons & (PAD_BUTTON_UP | PAD_SYNTH_SUBSTICK_UP | PAD_SYNTH_STICK_UP)) {
                     s32 prev = index - 1;
 
                     while (prev >= 0

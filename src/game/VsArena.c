@@ -1339,13 +1339,13 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         case 0:
             state->menuInputLocked = ((anyHeld >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
-                if (anyInput & 0x200) {
+                if (anyInput & PAD_BUTTON_B) {
                     state->screen = 0xFF;
                     state->cancelled = 1;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
                     PlayUISound(SFX_MENU_CANCEL);
-                } else if (anyInput & 0x100) {
+                } else if (anyInput & PAD_BUTTON_A) {
                     if (state->ruleset != 0) {
                         f32 offTarget = 1.0f;
                         f32 offRate = 0.2f;
@@ -1432,10 +1432,10 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             }
             state->menuInputLocked = ((anyHeld >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
-                if (anyInput & 0x200) {
+                if (anyInput & PAD_BUTTON_B) {
                     state->screen = 0;
                     PlayUISound(SFX_MENU_CANCEL);
-                } else if (anyInput & 0x100) {
+                } else if (anyInput & PAD_BUTTON_A) {
                     state->slotAnim[3] = 0;
                     state->slotAnim[2] = 0;
                     state->slotAnim[1] = 0;
@@ -1521,14 +1521,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             }
             state->menuInputLocked = ((anyHeld >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
-                if (anyInput & 0x200) {
+                if (anyInput & PAD_BUTTON_B) {
                     if (state->ruleset != 0) {
                         state->screen = 0;
                     } else {
                         state->screen = 1;
                     }
                     PlayUISound(SFX_MENU_CANCEL);
-                } else if (anyInput & 0x100) {
+                } else if (anyInput & PAD_BUTTON_A) {
                     if (state->allPlayersCom != 0) {
                         PlayUISound(SFX_MENU_NOT_ALLOWED);
                     } else {
@@ -1616,7 +1616,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             }
             state->menuInputLocked = ((anyHeld >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
-                if (anyInput & 0x200) {
+                if (anyInput & PAD_BUTTON_B) {
                     if (state->charPickTurn != 0) {
                         state->charPickTurn -= 1;
                         state->availableFrogMask |= 1 << state->frogCursor[state->frogPickTurn];
@@ -1625,7 +1625,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         state->screen = 2;
                     }
                     PlayUISound(SFX_MENU_CANCEL);
-                } else if (anyInput & 0x100) {
+                } else if (anyInput & PAD_BUTTON_A) {
                     state->availableCharacterMask &= ~(1 << state->characterCursor[state->charPickTurn]);
                     state->frogPickTurn = state->charPickTurn;
                     state->frogCursor[state->frogPickTurn] = g_vsDefaultFrog[state->characterCursor[state->charPickTurn]];
@@ -1661,12 +1661,12 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             }
             state->menuInputLocked = ((anyHeld >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
-                if (anyInput & 0x200) {
+                if (anyInput & PAD_BUTTON_B) {
                     state->frogPickTurn -= 1;
                     state->availableCharacterMask |= 1 << state->characterCursor[state->charPickTurn];
                     state->screen = 3;
                     PlayUISound(SFX_MENU_CANCEL);
-                } else if (anyInput & 0x100) {
+                } else if (anyInput & PAD_BUTTON_A) {
                     state->availableFrogMask &= ~(1 << state->frogCursor[state->frogPickTurn]);
                     if (state->frogPickTurn >= state->joinedPlayerCount) {
                         state->transitionTimer = 1.0f;
@@ -1716,7 +1716,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             anyInput = playerInput[state->playerPadSlot[playerIndex]];
             state->menuInputLocked = ((anyHeld >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
-                if (anyInput & 0x1000) {
+                if (anyInput & PAD_BUTTON_START) {
                     state->screen += 1;
                     if (state->screen <= 9) {
                         memcpy(state->stockedItemCounts, g_vsStockedItemCounts, sizeof(g_vsStockedItemCounts));
@@ -1725,7 +1725,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 } else {
                     switch (state->readySubState[playerIndex]) {
                     case 0:
-                        if (anyInput & 0x100) {
+                        if (anyInput & PAD_BUTTON_A) {
                             if (state->pickedCount[playerIndex] >= 5) {
                                 PlayUISound(SFX_MENU_NOT_ALLOWED);
                             } else if (state->stockedItemCounts[state->stockedCursor[playerIndex]] != 0) {
@@ -1821,7 +1821,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 1:
-                        if (anyInput & 0x100) {
+                        if (anyInput & PAD_BUTTON_A) {
                             /* Remove the item under the cursor from the picked list: the
                              * items after it shift down a slot, each sliding back from the
                              * next slot's position to its own. */
@@ -1934,7 +1934,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 2:
-                        if (anyInput & 0x100) {
+                        if (anyInput & PAD_BUTTON_A) {
                             state->readySubState[playerIndex] = 3;
                             state->widgets[13 + playerIndex].target = 50.0f;
                             state->widgets[13 + playerIndex].rate = 0.4f;
@@ -1964,7 +1964,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 3:
-                        if (anyInput & 0x200) {
+                        if (anyInput & PAD_BUTTON_B) {
                             state->readySubState[playerIndex] = 2;
                             state->widgets[13 + playerIndex].target = 210.0f;
                             state->widgets[13 + playerIndex].rate = 0.4f;

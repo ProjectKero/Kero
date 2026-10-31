@@ -946,10 +946,10 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
     trg3 = pad->trg;
     result = 0;
-    if (trg3 & 0x400001) {
+    if (trg3 & (PAD_BUTTON_LEFT | PAD_SYNTH_STICK_LEFT)) {
         result = -1;
     }
-    if (trg3 & 0x800002) {
+    if (trg3 & (PAD_BUTTON_RIGHT | PAD_SYNTH_STICK_RIGHT)) {
         result = 1;
     }
     if (result != 0) {
@@ -992,10 +992,10 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
     state->showHelpOverlay = 0;
     trg2 = pad->trg;
-    if (trg2 & 0x200) {
+    if (trg2 & PAD_BUTTON_B) {
         return 3;
     }
-    if (trg2 & 0x100) {
+    if (trg2 & PAD_BUTTON_A) {
         s32 cursor2;
 
         cursor2 = state->cursor;
