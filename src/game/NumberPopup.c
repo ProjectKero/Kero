@@ -105,7 +105,7 @@ void SetNumberPopupMode(Actor *ctx, s32 kind, f32 timer, f32 unused) {
     extraData->kind = kind;
     extraData->timer = timer;
     extraData->unused = unused;
-    extraData->state = 0;
+    extraData->state = FADE_SEQUENCE_STATE_GROW;
 
     if (kind == 1) {
         SetPopupScale(ctx, 0.0f);
@@ -165,7 +165,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     popup->count = 0;
     popup->timer = 0.0f;
     popup->unused = 0.0f;
-    popup->state = 0;
+    popup->state = FADE_SEQUENCE_STATE_GROW;
 
     if (value < 0) {
         signFlags ^= NUMBER_POPUP_SIGN_MINUS;
@@ -236,10 +236,10 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *pop
 
     popup->timer -= dt;
     switch (popup->state) {
-    case 0:
+    case FADE_SEQUENCE_STATE_GROW:
         popup->timer -= dt;
         if (popup->timer <= 0.0f) {
-            popup->state = 2;
+            popup->state = FADE_SEQUENCE_STATE_FADE;
             popup->phase = 1.0f;
             return;
         }
@@ -249,14 +249,14 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *pop
         SetPopupScale(actor, scale);
         popup->phase += dt;
         if (popup->phase >= 0.3f) {
-            popup->state = 1;
+            popup->state = FADE_SEQUENCE_STATE_SHRINK;
             popup->phase = 0.0f;
         }
         break;
-    case 1:
+    case FADE_SEQUENCE_STATE_SHRINK:
         popup->timer -= dt;
         if (popup->timer <= 0.0f) {
-            popup->state = 2;
+            popup->state = FADE_SEQUENCE_STATE_FADE;
             popup->phase = 1.0f;
             return;
         }
@@ -266,11 +266,11 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *pop
         SetPopupScale(actor, scale);
         popup->phase += dt;
         if (popup->phase >= 0.3f) {
-            popup->state = 0;
+            popup->state = FADE_SEQUENCE_STATE_GROW;
             popup->phase = 0.0f;
         }
         break;
-    case 2:
+    case FADE_SEQUENCE_STATE_FADE:
         popup->phase -= dt;
         if (popup->phase > 0.0f) {
             entry = popup->entries;

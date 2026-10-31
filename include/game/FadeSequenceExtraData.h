@@ -21,13 +21,20 @@ typedef struct FadeSequenceEntry {
 #define NUMBER_POPUP_SIGN_MINUS 1  /* led by a minus */
 #define NUMBER_POPUP_SIGN_PLUS 2  /* led by a plus */
 
+/* FadeSequenceExtraData.state (kind 1, the number popup's pulse) */
+typedef enum FadeSequenceState {
+    FADE_SEQUENCE_STATE_GROW = 0,   /* the scale eases toward 1.2 */
+    FADE_SEQUENCE_STATE_SHRINK = 1, /* the scale eases toward 0.8 */
+    FADE_SEQUENCE_STATE_FADE = 2    /* the entries fade out, then the actor is released */
+} FadeSequenceState;
+
 /* Actor.extraData (kind 1) of the actor TickNumberPopupPulse steps: a pulsing scale
  * that hands over to a fade out. Only the fields that function touches are
  * named. */
 typedef struct FadeSequenceExtraData {
     u8 kind;              /* 0x00: 1 */
     u8 count;             /* 0x01: entries in use */
-    u8 state;             /* 0x02: 0 and 1 pulse, 2 fades out */
+    u8 state;             /* 0x02: a FadeSequenceState */
     u8 signFlags;         /* 0x03: 1 draws a minus, 2 a plus, 3 and 0 are the popup's own */
     f32 timer;            /* 0x04: counted down (twice per step while pulsing) */
     f32 unused;           /* 0x08: SetNumberPopupMode's 4th argument (0 at spawn), never read */
