@@ -242,7 +242,7 @@ void InitResultsState(void) {
     scene = g_scene;
     g_resultsScreenContext = Z_Malloc(sizeof(*g_resultsScreenContext));
     memset(g_resultsScreenContext, 0, sizeof(ResultsScreenContext));
-    g_resultsScreenContext->phase = 0;
+    g_resultsScreenContext->phase = RESULTS_PHASE_LEAVE;
     g_resultsScreenContext->flags = RESULTS_FLAG_SKIP_WAIT;
 
     ResetScene(scene);
@@ -1340,7 +1340,7 @@ s32 GetResultsValue(s32 kind) {
     case 0:
         return ctx->characterCount - 1;
     case 1:
-        if (ctx->phase == 3) {
+        if (ctx->phase == RESULTS_PHASE_DIGIT_REVEAL) {
             return ctx->flags & RESULTS_FLAG_ROLL_DONE;
         }
         break;
@@ -1721,12 +1721,12 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
     }
 
     switch (ctx->phase) {
-    case 6:
+    case RESULTS_PHASE_POPUP:
         if (!(ctx->phaseStep > 2 && ctx->bestTimePlayer >= 0)) {
             break;
         }
-    case 7:
-    case 2:
+    case RESULTS_PHASE_MONEY_COUNT:
+    case RESULTS_PHASE_FADE_OUT:
         if (ctx->flags & RESULTS_FLAG_BEST_TIME) {
             struct { int money; int x; } counter;
 
@@ -1786,7 +1786,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
             DrawTextBanner(ctx->banners[i], &ctx->texCache[0], &g_resultsAwardUvs[AwardUvIndex(GetTextBannerAnim(ctx->banners[i]))], 1, 1.0f);
         }
     }
-    if (ctx->phase == 6 && (ctx->flags & RESULTS_FLAG_BEST_TIME)) {
+    if (ctx->phase == RESULTS_PHASE_POPUP && (ctx->flags & RESULTS_FLAG_BEST_TIME)) {
         BindTexture(ctx->texCache[1].boundIndex);
         FlushChannelState();
         DrawQuad(&g_resultsAwardRect, 1);

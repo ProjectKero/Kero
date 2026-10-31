@@ -15,6 +15,18 @@
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
 
+/* ResultsScreenContext.phase: an index into g_resultsPhaseHandlers (the script moves between phases with SetResultsPhase). */
+typedef enum ResultsPhase {
+    RESULTS_PHASE_LEAVE = 0,
+    RESULTS_PHASE_IDLE = 1,
+    RESULTS_PHASE_FADE_OUT = 2,
+    RESULTS_PHASE_DIGIT_REVEAL = 3,
+    RESULTS_PHASE_DIGIT_ROLL = 4,
+    RESULTS_PHASE_TALLY = 5,
+    RESULTS_PHASE_POPUP = 6,
+    RESULTS_PHASE_MONEY_COUNT = 7
+} ResultsPhase;
+
 /* One digit of a rolling score counter (8 bytes): the digit shows `cur` sliding
  * into `next` by `roll` (0..1), and rolls from `from` to `to`; 0xFF is a blank. */
 typedef struct ScoreDigit {
@@ -35,7 +47,7 @@ typedef struct ScoreDigit {
 /* The results screen's state, allocated (and zeroed) by
  * InitResultsState and freed when the results state exits. */
 typedef struct ResultsScreenContext {
-    u8 phase;                        /* 0x00: index into the results substate table */
+    u8 phase;                        /* 0x00: a ResultsPhase */
     u8 prevPhase;                    /* 0x01 */
     u8 phaseStep;                    /* 0x02: the step within the phase; cleared on every phase change */
     u8 demoIndex;                    /* 0x03: g_levelTransitionParams.demoIndex; picks the g_demoCatPaths archive */

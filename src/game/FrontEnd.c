@@ -949,7 +949,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
     u8 codes[3] = {0xFF, 0x00, 0x01};
     s32 cursor = menuState->cursor;
 
-    if (menuState->state == 0) {
+    if (menuState->state == LANGUAGE_MENU_NOT_STARTED) {
         cursor = menuState->cursor = codes[g_gameSettings.language];
         menuState->highlightScale = 1.0f;
         menuState->resetValue = 0;
@@ -958,7 +958,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
         menuState->state += 1;
     }
 
-    if (menuState->state == 1) {
+    if (menuState->state == LANGUAGE_MENU_CHOOSING) {
         f32 step = 5.0f * elapsedSeconds;
         u32 trg;
         s32 i;
@@ -1000,7 +1000,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
                 menuState->cursor = cursor;
             }
         }
-    } else if (menuState->state == 2) {
+    } else if (menuState->state == LANGUAGE_MENU_CONFIRMED) {
         return 1;
     }
     return 0;
