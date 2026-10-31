@@ -1799,7 +1799,7 @@ static inline void AlignActorToGroundNormal(RenderSlotExtraData *extra, Actor *a
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 99.87% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * @note Match: 99.98% (fuzzy) 3 (objcmp) 3 (rawdiff) equivalent
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
@@ -1891,14 +1891,9 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             extra->markerSfx = g_scene->octree->cachedKind;
             sel = extra->markerSfx & 0xFF00;
             if (sel == 0x300 || sel == 0x700 || sel == 0x400) {
-                s32 evt;
-
                 /* keep half the stored velocity's component along the facing */
-                ScaleVec(&extra->moveVelocity, &actor->rot[2], DotVec(&actor->rot[2], &extra->velocity) / 2.0f);
-                ClearMoveInput(extra);
-
-                evt = (sel == 0x300) ? 0x1A : ((sel == 0x700) ? 0x1D : 0x1C);
-                SetMovementPose(actor, evt);
+                MoveAlongFacingInPose(actor, extra, DotVec(&actor->rot[2], &extra->velocity) / 2.0f,
+                                      (sel == 0x300) ? 0x1A : ((sel == 0x700) ? 0x1D : 0x1C));
             }
 
             {
