@@ -101,11 +101,11 @@ def forwarder(body):
     if '#' in b:
         return None
     m = re.fullmatch(r'(return\s+)?(' + IDENT + r')\s*\((.*)\)\s*;', b, re.S)
-    if m and ';' not in m.group(3):
+    if m and ';' not in m.group(3) and m.group(2) not in ls.KEYWORDS:
         return ('call', m.group(2), m.group(3), bool(m.group(1)))
     m = re.fullmatch(r'([^;=]+?)\s*\b(' + IDENT + r')\s*;\s*(' + IDENT + r')\s*\((.*)\)\s*;\s*return\s+(' + IDENT + r')\s*;',
                      b, re.S)
-    if m and m.group(2) == m.group(5) and ';' not in m.group(4):
+    if m and m.group(2) == m.group(5) and ';' not in m.group(4) and m.group(3) not in ls.KEYWORDS:
         return ('out', m.group(3), m.group(4), m.group(2), m.group(1).strip())
     return None
 
@@ -226,7 +226,9 @@ def variants(text, func):
             if f2 is not None and f2 != fn:
                 yield f'flatten {name} {tag}', text[:a] + f2 + text[b:]
             w = deferred_def(name, info)
-            if w:
+            if w and f'{name}_Deferred(' in text[:head]:
+                w = ''  # an earlier round already defined the wrapper
+            if w is not None:
                 f3 = fn
                 for i in sorted(g, reverse=True):
                     f3 = defer_site(f3, list(calls(f3, name))[i], name)
@@ -251,11 +253,46 @@ def _score(job):
         return name, None
 
 
+def search(func, text, unit_name, src_path, workers, rounds):
+    """Greedy climb: each round scores every variant of the current best text.
+    Returns (base scores, [(score, moves, text, others)] best first)."""
+    start = None
+    path, cur, rows = [], text, []
+    with mp.Pool(workers, initializer=_init, initargs=(unit_name,)) as pool:
+        for r in range(rounds):
+            cands = [('base', cur)] + list(variants(cur, func))
+            scores = dict(pool.map(_score, [(n, t, src_path) for n, t in cands]))
+            base = scores['base']
+            if base is None or base.get(func) is None:
+                print(f'{func}: the base does not compile', flush=True)
+                return None, []
+            start = start or base
+            found = []
+            for n, t in cands[1:]:
+                s = scores.get(n)
+                if s is None or s.get(func) is None:
+                    print(f'   {n}: does not compile', flush=True)
+                    continue
+                others = {k: (start.get(k), v) for k, v in s.items() if k != func and v != start.get(k)}
+                print(f'   round {r + 1} {n}: {base[func]} -> {s[func]}' + (f'; others {others}' if others else ''),
+                      flush=True)
+                if s[func] < base[func]:
+                    found.append((s[func], path + [n], t, others))
+            if not found:
+                break
+            found.sort(key=lambda x: x[0])
+            rows = found + rows
+            path, cur = found[0][1], found[0][2]
+    rows.sort(key=lambda x: x[0])
+    return start, rows
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('funcs', nargs='+')
     ap.add_argument('--source', help='score this text of the unit instead of the file on disk')
     ap.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2)))
+    ap.add_argument('--rounds', type=int, default=1, help='climb from the best variant this many times')
     ap.add_argument('--out')
     args = ap.parse_args()
     report = []
@@ -264,32 +301,18 @@ def main():
         with Engine(project=ROOT) as engine:
             src_path = Unit(engine, unit_name).info['source']
         text = open(args.source or os.path.join(ROOT, src_path), encoding='utf-8').read()
-        cands = [('base', text)] + list(variants(text, func))
-        with mp.Pool(args.workers, initializer=_init, initargs=(unit_name,)) as pool:
-            scores = dict(pool.map(_score, [(n, t, src_path) for n, t in cands]))
-        base = scores['base']
+        base, rows = search(func, text, unit_name, src_path, args.workers, args.rounds)
         if base is None:
-            print(f'{func}: the base does not compile', flush=True)
             continue
-        rows = []
-        for n, t in cands[1:]:
-            s = scores.get(n)
-            if s is None or s.get(func) is None:
-                print(f'   {n}: does not compile', flush=True)
-                continue
-            others = {k: (base.get(k), v) for k, v in s.items() if k != func and v != base.get(k)}
-            print(f'   {n}: {base[func]} -> {s[func]}' + (f'; others {others}' if others else ''), flush=True)
-            if s[func] < base[func]:
-                rows.append((s[func], n, t, others))
-        rows.sort(key=lambda r: r[0])
         best = rows[0][0] if rows else '-'
-        print(f'{func}: base {base[func]}, {len(cands) - 1} variants, best {best}', flush=True)
+        print(f'{func}: base {base[func]}, best {best}' + (f' ({" + ".join(rows[0][1])})' if rows else ''),
+              flush=True)
         if rows:
             report.append(f'## {func} ({unit_name}): {base[func]} -> {best}\n')
-            for s, n, t, others in rows[:4]:
+            for s, moves, t, others in rows[:4]:
                 d = ''.join(difflib.unified_diff(text.splitlines(True), t.splitlines(True), n=1))
                 note = f'; other functions {others}' if others else ''
-                report.append(f'differing {s} ({n}{note})\n\n```diff\n{d}```\n')
+                report.append(f'differing {s} ({" + ".join(moves)}{note})\n\n```diff\n{d}```\n')
     if args.out:
         with open(args.out, 'w', encoding='utf-8', newline='\n') as fh:
             fh.write('# inline_depth: helper calls one inline pass earlier or later\n\n'
