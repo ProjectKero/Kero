@@ -7,6 +7,16 @@
 
 struct Actor;
 
+/* LilyPadExtraData.state: a frog that lands on the pad is dipped and swung round, then flung. */
+typedef enum LilyPadState {
+    LILY_PAD_STATE_IDLE = 0,      /* waits for a frog to land on it */
+    LILY_PAD_STATE_SWING_OUT = 1, /* swings the rider out (TickLilyPadSwingOut) */
+    LILY_PAD_STATE_SWING_BACK = 2, /* swings the rider back the other way until the settle time is up */
+    LILY_PAD_STATE_RELEASE = 3,   /* lets the rider go with a launch, then rocks with a fading oscillation */
+    LILY_PAD_STATE_WOBBLE = 4,    /* the swing is done: wobbles (TickLilyPadWobble) */
+    LILY_PAD_STATE_SETTLE = 5     /* turns back to the starting basis, runs event 4, then IDLE */
+} LilyPadState;
+
 /* Actor.extraData of a Lily Pad (code 0x04): it dips and swings under the
  * frog that lands on it and flings it (TickLilyPad; TickLilyPadSwingOut and
  * TickLilyPadWobble are its states 1 and 4). Only the fields those touch are
@@ -20,7 +30,7 @@ typedef struct LilyPadExtraData {
     f32 timer;             /* 0x20 */
     f32 turn;              /* 0x24: total turn about Y */
     Vec axis;              /* 0x28: the swing axis */
-    u16 state;             /* 0x34: set to 4 once the swing is done */
+    u16 state;             /* 0x34: a LilyPadState */
     u16 flags;             /* 0x36: LILY_PAD_FLAG_* */
     f32 launchSpeed;       /* 0x38: the fling's ResetWalkerForLaunch speed when the rider is let go (InitLilyPad's first float) */
     f32 duration;          /* 0x3C: seconds the swing lasts */

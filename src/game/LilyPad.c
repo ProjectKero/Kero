@@ -45,7 +45,7 @@ void InitLilyPad(Actor *actor, f32 launchSpeed, f32 swingAngle, f32 duration, f3
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_LILY_PAD);
     extra = actor->extraData;
-    extra->state = 0;
+    extra->state = LILY_PAD_STATE_IDLE;
     extra->launchSpeed = launchSpeed;
     extra->duration = duration;
     extra->settleDuration = settleDuration;
@@ -115,7 +115,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
         shift.m[3][2] = actor->pos.z;
         ConcatMtx44(turn.m, turn.m, shift.m);
         TransformPoint(&extra->riderOffset, &extra->riderOffset, turn.m);
-        extra->state = 4;
+        extra->state = LILY_PAD_STATE_WOBBLE;
         return 1;
     }
     t = EvaluateEasingCurve(1, extra->timer, extra->duration);
@@ -157,7 +157,7 @@ s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
 
     if (rec->timer > threshold) {
         rec->timer = 0.0f;
-        rec->state = 5;
+        rec->state = LILY_PAD_STATE_SETTLE;
         return 1;
     }
 
@@ -253,13 +253,13 @@ void TickLilyPad(Scene *scene, Actor *actor) {
     Mtx44 back;
 
     switch (extra->state) {
-    case 1:
+    case LILY_PAD_STATE_SWING_OUT:
         TickLilyPadSwingOut(scene, actor, extra);
         return;
-    case 4:
+    case LILY_PAD_STATE_WOBBLE:
         TickLilyPadWobble(scene, actor, extra);
         return;
-    case 2:
+    case LILY_PAD_STATE_SWING_BACK:
         rider = extra->rider;
         extra->timer += scene->frameDt;
         if (extra->timer >= extra->settleDuration) {
@@ -274,7 +274,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
             extra->riderStartRot[2].y = actor->rot[2].y;
             extra->riderStartRot[2].z = actor->rot[2].z;
             extra->timer = 0.0f;
-            extra->state = 3;
+            extra->state = LILY_PAD_STATE_RELEASE;
             return;
         }
         AxisAngleToMtx44(turn, &extra->axis, -extra->swingAngle * EvaluateEasingCurve(2, extra->timer, extra->settleDuration));
@@ -294,7 +294,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
         RotateVectors(turn, rider->rot, extra->riderRot, 3);
         rider->flags |= ACTOR_FLAG_ROTATED;
         return;
-    case 3: {
+    case LILY_PAD_STATE_RELEASE: {
         f32 remaining;
         f32 fade;
         f32 wave;
@@ -316,7 +316,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
         remaining = LilyPadRemainingTime(extra);
         if (remaining <= 0.0f) {
             extra->timer = 0.0f;
-            extra->state = 5;
+            extra->state = LILY_PAD_STATE_SETTLE;
             return;
         }
         fade = remaining / 3.0f;
@@ -327,7 +327,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
         actor->flags |= ACTOR_FLAG_ROTATED;
         return;
     }
-    case 5:
+    case LILY_PAD_STATE_SETTLE:
         extra->timer += scene->frameDt;
         if (extra->timer >= 1.5f) {
             actor->rot[0].x = extra->baseRot[0].x;
@@ -340,7 +340,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
             actor->rot[2].y = extra->baseRot[2].y;
             actor->rot[2].z = extra->baseRot[2].z;
             extra->timer = 0.0f;
-            extra->state = 0;
+            extra->state = LILY_PAD_STATE_IDLE;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
                 return;
@@ -403,7 +403,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
         return 0;
     }
-    if (targetExtra->state != 0) {
+    if (targetExtra->state != LILY_PAD_STATE_IDLE) {
         return 0;
     }
     if (moverExtra->pose == MOVEMENT_POSE_RESTING || moverExtra->pose == MOVEMENT_POSE_LAND_PROBED || moverExtra->pose == MOVEMENT_POSE_LAND_PATH_END) {
@@ -450,7 +450,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
         targetExtra->timer = zero;
         targetExtra->flags |= LILY_PAD_FLAG_RIDER_ATTACHED;
         targetExtra->rider = mover;
-        targetExtra->state = 1;
+        targetExtra->state = LILY_PAD_STATE_SWING_OUT;
         PlaySfxAtPositionB(SFX_LILY_PAD_LAND, &target->pos, 20.0f);
         return 1;
     }
