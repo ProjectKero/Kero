@@ -31,7 +31,7 @@ static inline void ResetStepTrackerState(StepTracker *tracker) {
     tracker->wigglePadSlot = -1;
     tracker->timer = 0.0f;
     tracker->step = 0;
-    tracker->state = 4;
+    tracker->state = STEP_TRACKER_IDLE;
 }
 
 /**
@@ -49,7 +49,7 @@ void StartStepTracker(StepTracker *tracker, s32 unused) {
         ResetStepTrackerState(tracker);
     }
     tracker->step = 0;
-    tracker->state = 1;
+    tracker->state = STEP_TRACKER_RUNNING;
     tracker->wigglePadSlot = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
     StartStickWiggle(unused, tracker->thresholds[tracker->count - 1]);
 }
@@ -67,24 +67,24 @@ void StartStepTracker(StepTracker *tracker, s32 unused) {
  */
 s32 StepTimedTracker(StepTracker *tracker, f32 dt) {
     switch (tracker->state) {
-    case 1:
+    case STEP_TRACKER_RUNNING:
         tracker->timer += dt;
         while (tracker->timer > tracker->times[tracker->step]) {
             tracker->step++;
             SetStickWiggleStage(tracker->wigglePadSlot, tracker->step);
             if (tracker->step >= tracker->count) {
-                tracker->state = 3;
+                tracker->state = STEP_TRACKER_FINISHED;
                 tracker->step--;
                 return tracker->state;
             }
         }
         if (GetStickWiggleAmount(tracker->wigglePadSlot) >= tracker->thresholds[tracker->step]) {
-            tracker->state = 2;
+            tracker->state = STEP_TRACKER_GOAL_REACHED;
             return tracker->state;
         }
         break;
-    case 2:
-    case 3:
+    case STEP_TRACKER_GOAL_REACHED:
+    case STEP_TRACKER_FINISHED:
         break;
     }
     return tracker->state;

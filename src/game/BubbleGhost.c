@@ -322,7 +322,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
     if (extra->flags & GRABBER_FLAG_TRACKER_RUNNING) {
         s32 result = StepTimedTracker(&g_timedEventLog, scene->frameDt);
 
-        if (result != 1 && result >= 1 && result < 4) {
+        if (result != STEP_TRACKER_RUNNING && result >= STEP_TRACKER_RUNNING && result < STEP_TRACKER_IDLE) {
             extra->flags &= ~GRABBER_FLAG_TRACKER_RUNNING;
             StopTrackerStickWiggle(&g_timedEventLog);
         }
