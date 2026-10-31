@@ -1157,8 +1157,7 @@ static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiu
     if (lenSq < kSegmentIntersectEpsilon) {
         distSq = LengthSqXZ(a->z, a->x);
     } else {
-        /* Artificial: volatile re-read, kept for register allocation. */
-        t = *(volatile f32 *) &delta.x * a->x;
+        t = delta.x * a->x;
         t = delta.z * a->z + t;
         t = -t;
         if (t <= kSegmentIntersectZero) {
@@ -1188,7 +1187,7 @@ static inline f32 OriginSideOfEdgeXZ(Vec *a, Vec *b) {
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 99.45% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
+ * @note Match: 98.98% (fuzzy) 158 (objcmp) 158 (rawdiff)
  *
  * Whether the capsule node `node` touches the box with the eight world-space
  * corners `corners`. The corners are moved into the node's frame; the box
