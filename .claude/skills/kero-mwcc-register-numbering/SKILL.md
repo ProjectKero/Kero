@@ -122,6 +122,16 @@ Lowest to highest:
   means one call one inline pass earlier or later: write a helper's body out
   at the call site, or add a one-line wrapper (DispatchActorMovementState,
   UpdateTrajectoryGroundNormalMovementState).
+- Three rules that matched TestSphereVsOrientedBoxNode (read from the source):
+  IroCSE drops an available direct load of a local only on a def of it or a
+  store/call/asm, while a load through a loop-hoisted pointer dies on any
+  store or call (so retail reloading x but keeping z means a store sat
+  between the two loads). IroPropagate copies `v = expr` into its use only
+  when v is read once in the block and expr has no call: a call in the
+  right-hand side keeps the value in v's own register (in-place `x = x*x`).
+  IROUseDef keeps a reused variable's earliest web; a later web becomes a
+  split temp, below every CSE temp. Reusing a parameter that is dead by then
+  gives a value that numbering.
 - Stack slots once registers match: `dump.py UNIT FUNC v.py base
   "{'locals': True}"` lists our frame and the slot shifts against retail.
   Small locals (scalars, small arrays, Vecs) come first, by size, then
