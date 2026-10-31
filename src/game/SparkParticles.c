@@ -27,7 +27,7 @@
 #include "dolphin/gx/GXStruct.h"
 #include "dolphin/gx/GXVert.h"
 
-/* The packed curves of DrawFadingParticleItem's two glow rings, by the
+/* The packed curves of DrawFadingParticleItem's two task rings, by the
  * item's fade: ring 0's height and fade, ring 1's height, swell and fade. */
 PackedCurveKey g_fadingRing0Height[3] = { { 0.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 2.0f, 30, 0, 0.0f, 0.0f, 0.0f }, { 0.0f, 60, 0, 0.0f, 0.0f, 0.0f } };
 PackedCurveKey g_fadingRing0Fade[4] = { { 0.0f, 0, 3, 0.0f, 0.0f, 0.0f }, { 0.0f, 30, 3, 0.0f, 0.0f, 0.0f }, { 0.17085715f, 50, 0, 0.0f, 0.0f, 0.0f }, { 1.0f, 60, 0, 0.0f, 0.0f, 0.0f } };
@@ -36,9 +36,9 @@ PackedCurveKey g_fadingRing1Swell[4] = { { 0.0f, 0, 3, 0.0f, 0.0f, 0.0f }, { 0.0
 PackedCurveKey g_fadingRing1Fade[2] = { { 0.0f, 50, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 60, 0, 0.0f, 0.0f, 0.0f } };
 
 static void InitSparkleLightPool(SparkPool *light, Actor *node);
-static void InitSparkleFlashPool(ParticleTask *glow, Actor *node);
-static void InitSparkleGlowPool(ParticleTask *glow, Actor *node);
-static void InitSmokePuffPool(ParticleTask *glow, Actor *node);
+static void InitSparkleFlashPool(ParticleTask *task, Actor *node);
+static void InitDustCloudPool(ParticleTask *task, Actor *node);
+static void InitSmokePuffPool(ParticleTask *task, Actor *node);
 
 /**
  * @note Address: 0x80050788
@@ -48,16 +48,16 @@ static void InitSmokePuffPool(ParticleTask *glow, Actor *node);
  * Builds the sparkle node: a particle actor whose four particle items (its
  * `particleTasks`) are pools allocated as tasks. The first is a light pool
  * of 0x20 particles (kind 7) ticked by StepSparkPoolParticles, each particle starting
- * out unused (its age set to -1.0f). The other three are glow pools
- * with 0x80, 0x80 and 0x40 slots (the first is kind 0xC; the last two are
- * drawn by PullSparkleGlowParticles and FadeSmokePuffTail), ticked by TickSparkleFlash, TickSparkleGlow
+ * out unused (its age set to -1.0f). The other three are a spark flash,
+ * a dust cloud and a smoke puff pool with 0x80, 0x80 and 0x40 slots (the first is kind 0xC; the last two are
+ * drawn by PullDustCloudParticles and FadeSmokePuffTail), ticked by TickSparkleFlash, TickDustCloud
  * and TickSmokePuffs; each gets its own set of start values. The node is
  * flagged (bit 0x40000 set, bits 0x20000040 cleared) and returned.
  */
 Actor *SpawnSparkleNode(void) {
     Actor *node = (Actor *) AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
     SparkPool *light;
-    ParticleTask *glow;
+    ParticleTask *task;
 
     if (node != NULL) {
         light = AllocTask(0x20, NULL, (TaskTickFn) StepSparkPoolParticles, 0, 0x50);
@@ -66,23 +66,23 @@ Actor *SpawnSparkleNode(void) {
         }
         node->particleTasks[0] = (ParticleTask *) light;
 
-        glow = AllocTask(0x80, NULL, (TaskTickFn) TickSparkleFlash, 0, 0x70);
-        if (glow != NULL) {
-            InitSparkleFlashPool(glow, node);
+        task = AllocTask(0x80, NULL, (TaskTickFn) TickSparkleFlash, 0, 0x70);
+        if (task != NULL) {
+            InitSparkleFlashPool(task, node);
         }
-        node->particleTasks[1] = glow;
+        node->particleTasks[1] = task;
 
-        glow = AllocTask(0x80, NULL, (TaskTickFn) TickSparkleGlow, (s32) PullSparkleGlowParticles, 0x70);
-        if (glow != NULL) {
-            InitSparkleGlowPool(glow, node);
+        task = AllocTask(0x80, NULL, (TaskTickFn) TickDustCloud, (s32) PullDustCloudParticles, 0x70);
+        if (task != NULL) {
+            InitDustCloudPool(task, node);
         }
-        node->particleTasks[2] = glow;
+        node->particleTasks[2] = task;
 
-        glow = AllocTask(0x40, NULL, (TaskTickFn) TickSmokePuffs, (s32) (TaskTickFn) FadeSmokePuffTail, 0x70);
-        if (glow != NULL) {
-            InitSmokePuffPool(glow, node);
+        task = AllocTask(0x40, NULL, (TaskTickFn) TickSmokePuffs, (s32) (TaskTickFn) FadeSmokePuffTail, 0x70);
+        if (task != NULL) {
+            InitSmokePuffPool(task, node);
         }
-        node->particleTasks[3] = glow;
+        node->particleTasks[3] = task;
 
         node->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         node->flags |= ACTOR_FLAG_DEFER_DRAW;
@@ -338,31 +338,31 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
 }
 
 /* Sets up the sparkle node's flash pool (TickSparkleFlash). */
-static void InitSparkleFlashPool(ParticleTask *glow, Actor *node) {
-    glow->bounds = node;
-    glow->emitRate = 0x20;
-    glow->life = 0.25f;
-    glow->lifeSpread = 0.1f;
-    glow->radius = 0.25f;
-    glow->cone = 25.0f;
-    glow->speed = 2.0f;
-    glow->speedSpread = 0.1f;
-    glow->gravityEnd = 0.0f;
-    glow->gravity = 0.0f;
-    glow->size = 0.01f;
-    glow->sizeEnd = 0.025f;
-    glow->colorStart[0] = 0.06666667f;
-    glow->colorStart[1] = 0.21960784f;
-    glow->colorStart[2] = 1.0f;
-    glow->colorStart[3] = 1.0f;
-    glow->colorEnd[0] = 1.0f;
-    glow->colorEnd[1] = 1.0f;
-    glow->colorEnd[2] = 1.0f;
-    glow->colorEnd[3] = 0.5f;
-    glow->rollSpread = 0.7853982f;
-    glow->vertexArray = 0x1E;
-    glow->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
-    glow->kind = 0xC;
+static void InitSparkleFlashPool(ParticleTask *task, Actor *node) {
+    task->bounds = node;
+    task->emitRate = 0x20;
+    task->life = 0.25f;
+    task->lifeSpread = 0.1f;
+    task->radius = 0.25f;
+    task->cone = 25.0f;
+    task->speed = 2.0f;
+    task->speedSpread = 0.1f;
+    task->gravityEnd = 0.0f;
+    task->gravity = 0.0f;
+    task->size = 0.01f;
+    task->sizeEnd = 0.025f;
+    task->colorStart[0] = 0.06666667f;
+    task->colorStart[1] = 0.21960784f;
+    task->colorStart[2] = 1.0f;
+    task->colorStart[3] = 1.0f;
+    task->colorEnd[0] = 1.0f;
+    task->colorEnd[1] = 1.0f;
+    task->colorEnd[2] = 1.0f;
+    task->colorEnd[3] = 0.5f;
+    task->rollSpread = 0.7853982f;
+    task->vertexArray = 0x1E;
+    task->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
+    task->kind = 0xC;
 }
 
 /**
@@ -450,7 +450,7 @@ void DrawRingStrip(s32 rowIndex, s32 color, f32 outer, f32 inner, f32 height, f3
  * The draw handler of a particle item that fades out over its last moments:
  * while the item's timer (+0x44) is positive, it takes the elapsed share of
  * the fade, puts an identity matrix at the item's position, switches to the
- * textured blend state and draws two glow layers (DrawRingStrip) whose sizes
+ * textured blend state and draws two task layers (DrawRingStrip) whose sizes
  * and tints follow its packed curves (g_fadingRing0Height and the rest).
  * Items with a count in +0x38 go on to DrawParticleChannelQuads. When it
  * changed the render state it puts fog, depth writes, blending and lighting
@@ -533,31 +533,31 @@ s32 StartSparkleFlash(Actor *actor) {
     return 0;
 }
 
-/* Sets up the sparkle node's glow pool (TickSparkleGlow). */
-static void InitSparkleGlowPool(ParticleTask *glow, Actor *node) {
-    glow->bounds = node;
-    glow->emitRate = 0x20;
-    glow->life = 0.5f;
-    glow->lifeSpread = 0.25f;
-    glow->radius = 0.5f;
-    glow->cone = 90.0f;
-    glow->speed = 0.0f;
-    glow->speedSpread = 0.0f;
-    glow->gravity = 0.0f;
-    glow->gravityEnd = 0.0f;
-    glow->size = 0.5f;
-    glow->sizeEnd = 2.0f;
-    glow->colorStart[0] = 0.7137255f;
-    glow->colorStart[1] = 0.5764706f;
-    glow->colorStart[2] = 0.3882353f;
-    glow->colorStart[3] = 0.1f;
-    glow->colorEnd[0] = 0.90588236f;
-    glow->colorEnd[1] = 0.827451f;
-    glow->colorEnd[2] = 0.627451f;
-    glow->colorEnd[3] = 0.0f;
-    glow->rollSpread = 0.7853982f;
-    glow->vertexArray = 0xD;
-    glow->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
+/* Sets up the sparkle node's dust cloud pool (TickDustCloud). */
+static void InitDustCloudPool(ParticleTask *task, Actor *node) {
+    task->bounds = node;
+    task->emitRate = 0x20;
+    task->life = 0.5f;
+    task->lifeSpread = 0.25f;
+    task->radius = 0.5f;
+    task->cone = 90.0f;
+    task->speed = 0.0f;
+    task->speedSpread = 0.0f;
+    task->gravity = 0.0f;
+    task->gravityEnd = 0.0f;
+    task->size = 0.5f;
+    task->sizeEnd = 2.0f;
+    task->colorStart[0] = 0.7137255f;
+    task->colorStart[1] = 0.5764706f;
+    task->colorStart[2] = 0.3882353f;
+    task->colorStart[3] = 0.1f;
+    task->colorEnd[0] = 0.90588236f;
+    task->colorEnd[1] = 0.827451f;
+    task->colorEnd[2] = 0.627451f;
+    task->colorEnd[3] = 0.0f;
+    task->rollSpread = 0.7853982f;
+    task->vertexArray = 0xD;
+    task->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
 }
 
 /**
@@ -565,16 +565,16 @@ static void InitSparkleGlowPool(ParticleTask *glow, Actor *node) {
  * @note Size: 0x6C
  * @note Match: 100%
  *
- * Tick of the sparkle node's third glow task (`task`, `dt` the frame time).
+ * Tick of the sparkle node's dust cloud task (`task`, `dt` the frame time).
  * While its countdown at +0x44 runs (an effect start such as
- * StartSparkleGlow/StartSparkleGlowAt set it): counts it down, flags the task (0x4 at
+ * StartDustCloud/StartDustCloudAt set it): counts it down, flags the task (0x4 at
  * +0x18) once it runs out, keeps the emitter on the followed actor at +0xA0
  * when there is one, and flips the spin sign at +0x78. Returns 1.
  *
  * Idle tasks hold AllocTask's identity matrix at +0xA0, so the followed
  * actor is only read while the countdown runs.
  */
-s32 TickSparkleGlow(ParticleTask *task, f32 dt) {
+s32 TickDustCloud(ParticleTask *task, f32 dt) {
     f32 current = task->timer;
     f32 threshold = 0.0f;
     Actor *other;
@@ -605,7 +605,7 @@ s32 TickSparkleGlow(ParticleTask *task, f32 dt) {
  * Lerps `particle`'s velocity toward a quarter of itself by `t`, in place
  * (LerpVec3). `unused` is unused. Always returns 1.
  */
-s32 PullSparkleGlowParticles(void *unused, void *particle, f32 t) {
+s32 PullDustCloudParticles(void *unused, void *particle, f32 t) {
     Vec *pos = &((TaskParticle *) particle)->velocity;
     Vec scaled;
 
@@ -620,14 +620,14 @@ s32 PullSparkleGlowParticles(void *unused, void *particle, f32 t) {
  * @note Size: 0x9C
  * @note Match: 100%
  *
- * Like StartSparkleGlow, but at `pos` with an optional `actor`: if the
- * level's sparkNode exists, starts its glow task (particleTasks[2]) at
+ * Like StartDustCloud, but at `pos` with an optional `actor`: if the
+ * level's sparkNode exists, starts its dust cloud task (particleTasks[2]) at
  * `pos` for `duration` seconds (emitAccum 0, radius and size 0.5f, sizeEnd
  * 2.0f, bit 0x4 of its flags cleared). With an `actor` the cone is 180 and
- * the glow follows it; without one the cone is 90, nothing is followed and
- * the glow starts 0.25f lower. Returns 1, or 0 with no sparkNode.
+ * the cloud follows it; without one the cone is 90, nothing is followed and
+ * the cloud starts 0.25f lower. Returns 1, or 0 with no sparkNode.
  */
-s32 StartSparkleGlowAt(void *pos, void *actor, f32 duration) {
+s32 StartDustCloudAt(void *pos, void *actor, f32 duration) {
     Actor *outer = g_levelData->sparkNode;
     ParticleTask *inner;
     u16 flags;
@@ -673,10 +673,10 @@ s32 StartSparkleGlowAt(void *pos, void *actor, f32 duration) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Whether the level spark node's glow (its third particle item) is still
+ * Whether the level spark node's dust cloud (its third particle item) is still
  * running.
  */
-s32 IsSparkleGlowActive(void) {
+s32 IsDustCloudActive(void) {
     Actor *node;
 
     node = g_levelData->sparkNode;
@@ -691,18 +691,18 @@ s32 IsSparkleGlowActive(void) {
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Stops the level spark node's glow (its third particle item), unless it is
+ * Stops the level spark node's dust cloud (its third particle item), unless it is
  * already stopped.
  */
-void StopSparkleGlow(void) {
+void StopDustCloud(void) {
     Actor *temp = g_levelData->sparkNode;
 
     if (temp != NULL) {
-        ParticleTask *glow = temp->particleTasks[2];
-        u16 flags = glow->flags;
+        ParticleTask *task = temp->particleTasks[2];
+        u16 flags = task->flags;
 
         if (!(flags & PARTICLE_TASK_PAUSED)) {
-            glow->flags = flags | PARTICLE_TASK_PAUSED;
+            task->flags = flags | PARTICLE_TASK_PAUSED;
         }
     }
 }
@@ -712,12 +712,12 @@ void StopSparkleGlow(void) {
  * @note Size: 0x74
  * @note Match: 100%
  *
- * If the level's sparkNode exists, starts its glow task (particleTasks[2])
+ * If the level's sparkNode exists, starts its dust cloud task (particleTasks[2])
  * at `actor`'s position for `duration` seconds, following `actor`:
  * emitAccum and radius 0, size 0.25f, sizeEnd 1.0f, cone 180, bit 0x4 of
  * its flags cleared; returns 1. Otherwise returns 0.
  */
-s32 StartSparkleGlow(void *actor, f32 duration) {
+s32 StartDustCloud(void *actor, f32 duration) {
     Actor *outer = g_levelData->sparkNode;
     ParticleTask *inner;
     u16 flags;
@@ -754,7 +754,7 @@ s32 StartSparkleGlow(void *actor, f32 duration) {
  * @note Size: 0xA8
  * @note Match: 100%
  *
- * Tick of the sparkle node's fourth glow task: like TickSparkleGlow, and while
+ * Tick of the sparkle node's smoke puff task: like TickDustCloud, and while
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
  */
 s32 TickSmokePuffs(ParticleTask *task, f32 dt) {
@@ -798,31 +798,31 @@ s32 FadeSmokePuffTail(void *self, TaskParticle *f) {
 }
 
 /* Sets up the sparkle node's burst pool (TickSmokePuffs). */
-static void InitSmokePuffPool(ParticleTask *glow, Actor *node) {
-    glow->bounds = node;
-    glow->emitRate = 8;
-    glow->life = 0.5f;
-    glow->lifeSpread = 0.25f;
-    glow->radius = 0.5f;
-    glow->cone = 0.0f;
-    glow->speed = 0.0f;
-    glow->speedSpread = 0.0f;
-    glow->gravity = 0.0f;
-    glow->gravityEnd = -0.05f;
-    glow->size = 0.05f;
-    glow->sizeSpread = 0.1f;
-    glow->sizeEnd = 0.5f;
-    glow->colorStart[0] = 0.78431374f;
-    glow->colorStart[1] = 0.3372549f;
-    glow->colorStart[2] = 0.0f;
-    glow->colorStart[3] = 1.0f;
-    glow->colorEnd[0] = 0.78431374f;
-    glow->colorEnd[1] = 0.78431374f;
-    glow->colorEnd[2] = 0.78431374f;
-    glow->colorEnd[3] = 1.0f;
-    glow->rollSpread = 0.5235988f;
-    glow->vertexArray = 0x1F;
-    glow->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
+static void InitSmokePuffPool(ParticleTask *task, Actor *node) {
+    task->bounds = node;
+    task->emitRate = 8;
+    task->life = 0.5f;
+    task->lifeSpread = 0.25f;
+    task->radius = 0.5f;
+    task->cone = 0.0f;
+    task->speed = 0.0f;
+    task->speedSpread = 0.0f;
+    task->gravity = 0.0f;
+    task->gravityEnd = -0.05f;
+    task->size = 0.05f;
+    task->sizeSpread = 0.1f;
+    task->sizeEnd = 0.5f;
+    task->colorStart[0] = 0.78431374f;
+    task->colorStart[1] = 0.3372549f;
+    task->colorStart[2] = 0.0f;
+    task->colorStart[3] = 1.0f;
+    task->colorEnd[0] = 0.78431374f;
+    task->colorEnd[1] = 0.78431374f;
+    task->colorEnd[2] = 0.78431374f;
+    task->colorEnd[3] = 1.0f;
+    task->rollSpread = 0.5235988f;
+    task->vertexArray = 0x1F;
+    task->flags |= PARTICLE_TASK_WORLD_FIXED | PARTICLE_TASK_PAUSED;
 }
 
 /**

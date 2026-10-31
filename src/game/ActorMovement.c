@@ -1986,7 +1986,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             if (hitEvent != 0) {
                 SetMovementPose(actor, 0xA);
                 if (extra->bounceCount == 1) {
-                    StartSparkleGlow(actor, 0.2f);
+                    StartDustCloud(actor, 0.2f);
                 }
             } else {
                 u16 markerSfx = extra->markerSfx;
@@ -2005,9 +2005,9 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 
                 if (surface == 0x200 || surface == 0x800) {
                     if (extra->pose == 0x19) {
-                        StartSparkleGlowAt(&actor->pos, actor, 9999.9f);
+                        StartDustCloudAt(&actor->pos, actor, 9999.9f);
                     } else {
-                        StartSparkleGlowAt(&actor->pos, actor, 0.5f);
+                        StartDustCloudAt(&actor->pos, actor, 0.5f);
                     }
                 }
             }
@@ -2253,10 +2253,10 @@ ledge_search:
             if ((velSq < 1e-07f && dirSq < 0.001f) || (s8) (u8) extra->markerSfx == 0x7F) {
                 AbandonGroundMovement(actor, extra);
             }
-            if (IsSparkleGlowActive() != 0) {
+            if (IsDustCloudActive() != 0) {
                 s32 sel2 = extra->markerSfx & 0xFF00;
                 if ((sel2 != 0x200 && sel2 != 0x800) || dirSq < 0.1f) {
-                    StopSparkleGlow();
+                    StopDustCloud();
                 }
             }
             break;
