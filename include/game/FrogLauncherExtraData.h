@@ -7,8 +7,20 @@
 
 struct Actor;
 
-/* FrogLauncherExtraData.phase */
-#define AIM_CURVE_WAIT 0
+/* FrogLauncherExtraData.phase: the aiming curve waits for a frog on the pad, shows the curve,
+ * draws its trail out to the landing spot, pulls the frog along it, holds while the timed events
+ * run, then turns the frog toward the aim point and throws it. */
+typedef enum AimCurvePhase {
+    AIM_CURVE_PHASE_WAIT = 0,             /* waits for the level's player to step on the pad */
+    AIM_CURVE_PHASE_SHOW = 1,             /* the curve is shown; its trail waits for its first timing */
+    AIM_CURVE_PHASE_DRAW_TRAIL = 2,       /* the trail eases out to the landing spot */
+    AIM_CURVE_PHASE_PULL_FROG = 3,        /* the frog is eased along the curve to the landing spot */
+    AIM_CURVE_PHASE_HOVER = 4,            /* timed events 6, 7 and 8 at one, two and three seconds */
+    AIM_CURVE_PHASE_PAUSE = 5,            /* a last short wait */
+    AIM_CURVE_PHASE_LAUNCH = 6,           /* turns the frog toward the aim point and throws it */
+    AIM_CURVE_PHASE_REBUILD_TRAIL = 7,    /* no player: rebuilds the idle trail from the motion trail buffer (also the phase after Init) */
+    AIM_CURVE_PHASE_IDLE_TRAIL = 8        /* the idle trail plays while there is no player; when one appears, back to WAIT */
+} AimCurvePhase;
 
 /* Actor.extraData of the aiming curve (ACTOR_CODE_FROG_LAUNCHER, 0x60 bytes), built
  * by InitFrogLauncher and driven by TickFrogLauncher: the spline drawn in rainbow
@@ -23,7 +35,7 @@ typedef struct FrogLauncherExtraData {
 #define FROG_LAUNCHER_FLAG_EVENT_6_RAN 0x100 /* event 6 has run, one second in */
 
     struct Actor *target;    /* 0x1C: the frog it is carrying */
-    u16 phase;               /* 0x20 */
+    u16 phase;               /* 0x20: an AimCurvePhase */
     f32 timer;               /* 0x24: seconds into the phase */
     Vec toLanding;           /* 0x28: from the landing spot to the frog */
     f32 flightTime;          /* 0x34: that distance over the buffer's distance scale */
