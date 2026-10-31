@@ -435,7 +435,6 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     ParsedBlobHeader *model;
     RenderSlotExtraData *slot;
     AttachPoint *point;
-    f32 zero;
     s32 i;
 
     slot = actor->extraData;
@@ -466,13 +465,12 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     BuildNodeLocalToWorldMtx(local.m, actor);
     ConcatMtx44(world.m, world.m, local.m);
 
-    zero = 0.0f;
     for (i = 0; i < count; i++) {
         s32 index = *indices++;
 
         cur = &out[i];
 
-        SplatVec(cur, zero);
+        SplatVec(cur, 0.0f);
         if (index < model->attachPointCount) {
             AttachInfluence *influence;
             AnimBone *bones;
