@@ -273,9 +273,9 @@ void InitPicwickState(void) {
     g_picwickState = state;
     memset(state, 0, sizeof(*state));
 
-    state->tab = 1;
-    state->tabCursor = 1;
-    state->mode = 1;
+    state->tab = PICWICK_TAB_ITEMS;
+    state->tabCursor = PICWICK_TAB_ITEMS;
+    state->mode = PICWICK_MODE_TAB_BAR;
 
     stockCount = 0;
     if (saveSlot->stockedItems[0] != 0) {
@@ -444,7 +444,7 @@ void DrawPicwickSelectionWindow(PicwickScreen *state) {
     DrawQuadOffsetXY(&g_picwickBadgeRects[11], 1, 0xE0, 0xA1);
     DrawQuadOffsetXY(&g_picwickBadgeRects[11], 1, 0x181, 0xA1);
 
-    if (state->tab == 2) {
+    if (state->tab == PICWICK_TAB_OPTIONS) {
         DrawQuadOffsetXY(&g_picwickBadgeRects[12], 1, 0xB9, 0xC9);
         DrawQuadOffsetXY(&g_picwickBadgeRects[14], 1, 0xB9, 0xE1);
     } else {
@@ -454,7 +454,7 @@ void DrawPicwickSelectionWindow(PicwickScreen *state) {
     }
 
     SetFontAtlas(0);
-    if (state->tab == 2) {
+    if (state->tab == PICWICK_TAB_OPTIONS) {
         DrawMultilineText(0xE5, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->changeReturnPrompt, 0x1E6173FF);
     } else {
         DrawMultilineText(0xE5, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->shopPrompt, 0x1E6173FF);
@@ -510,7 +510,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
         DrawColoredQuad(&g_picwickFrameRects[i], 1, color);
     }
 
-    if (state->optionRow == 4) {
+    if (state->optionRow == PICWICK_OPTION_CONTROLLER) {
         u8 icon;
 
         for (i = 0x58; i < 0x5B; i++) {
@@ -538,7 +538,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
         }
     }
 
-    if (state->mode == 6 && state->optionRow < 4) {
+    if (state->mode == PICWICK_MODE_OPTIONS && state->optionRow < PICWICK_OPTION_CONTROLLER) {
         SetFontAtlas(0);
         DrawMultilineText(0x41, 0x174, 0x12, 0x14, 1, (&g_activeVsSetupStringTable->optionsStereoMonoDesc)[state->optionRow], state->tabPanels[2].alpha | 0x7D0000 | 0xFC00);
     }
@@ -584,7 +584,7 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
 
     SetFontAtlas(0);
 
-    if (state->mode == 4 && saveSlot->partyFrogs[state->partyCursor] != 0) {
+    if (state->mode == PICWICK_MODE_FROG_PARTY && saveSlot->partyFrogs[state->partyCursor] != 0) {
         DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, (g_activeFrogRosterTable + saveSlot->partyFrogs[state->partyCursor])[-1].name,
             state->tabPanels[0].alpha | 0xFA420000 | 0x9500);
         DrawMultilineTextWithIndent(ComputeTextLineWidth((g_activeFrogRosterTable + saveSlot->partyFrogs[state->partyCursor])[-1].name) + 0x55,
@@ -592,7 +592,7 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
             state->tabPanels[0].alpha | 0x7D0000 | 0xFC00, 0x41);
     }
 
-    if (state->mode == 5 && saveSlot->frogGrowth[state->frogCursor] != 0) {
+    if (state->mode == PICWICK_MODE_FROG_GRID && saveSlot->frogGrowth[state->frogCursor] != 0) {
         DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, g_activeFrogRosterTable[state->frogCursor].name,
             state->tabPanels[0].alpha | 0xFA420000 | 0x9500);
         DrawMultilineTextWithIndent(ComputeTextLineWidth(g_activeFrogRosterTable[state->frogCursor].name) + 0x55,
@@ -679,7 +679,7 @@ void DrawPicwickItemsTab(PicwickScreen *screen) {
     }
 
     SetFontAtlas(0);
-    if (screen->mode == 2) {
+    if (screen->mode == PICWICK_MODE_ITEM_STOCK) {
         u8 item = saveSlot->stockedItems[screen->stockCursor];
 
         if (item != 0) {
@@ -687,7 +687,7 @@ void DrawPicwickItemsTab(PicwickScreen *screen) {
             DrawMultilineText(0x41, 0x189, 0x12, 0x15, 0, g_activeStockedItemTable[saveSlot->stockedItems[screen->stockCursor] - 1].desc, screen->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
         }
     }
-    if (screen->mode == 3) {
+    if (screen->mode == PICWICK_MODE_ITEM_GRID) {
         u8 held = screen->itemCursor;
 
         if (saveSlot->itemCounts[held] != 0) {
@@ -962,15 +962,15 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 
     mode = state->mode;
     switch (mode) {
-    case 0: /* idle - PAD_BUTTON_B (below) is what leaves this state */
+    case PICWICK_MODE_IDLE: /* idle - PAD_BUTTON_B (below) is what leaves this state */
         break;
 
-    case 1: /* tab bar: LEFT/RIGHT highlight a tab, A commits it, DOWN enters it */
+    case PICWICK_MODE_TAB_BAR: /* tab bar: LEFT/RIGHT highlight a tab, A commits it, DOWN enters it */
         state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);
-                state->mode = 0;
+                state->mode = PICWICK_MODE_IDLE;
                 if (g_picwickFromShop != 0) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -988,12 +988,12 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_DOWN) {
                 u8 tab = state->tab;
                 switch (tab) {
-                case 0: { /* FROGS */
+                case PICWICK_TAB_FROGS: {
                     f32 rate = 0.4f;
                     f32 resetX = 1.2f;
                     f32 resetY = 0.3f;
                     state->partyCursor = (state->partyCount - 1);
-                    state->mode = 4;
+                    state->mode = PICWICK_MODE_FROG_PARTY;
                     state->cursorX.target = (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
                     state->cursorY.target = (g_picwickLayout.party[state->partyCursor].y + 0x10);
@@ -1002,32 +1002,32 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogScale[state->frogCursor].rate = resetY;
                     break;
                 }
-                case 1: /* ITEMS */
+                case PICWICK_TAB_ITEMS:
                     if (state->stockCount != 0) {
                         f32 rate = 0.4f;
                         state->stockCursor = (state->stockCount - 1);
-                        state->mode = 2;
+                        state->mode = PICWICK_MODE_ITEM_STOCK;
                         state->cursorX.target = (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                         state->cursorX.rate = rate;
                         state->cursorY.target = (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                         state->cursorY.rate = rate;
                     } else {
                         f32 rate = 0.4f;
-                        state->mode = 3;
+                        state->mode = PICWICK_MODE_ITEM_GRID;
                         MovePicwickCursorToItem(state, rate);
                         state->itemScale[state->itemCursor].target = 1.2f;
                         state->itemScale[state->itemCursor].rate = 0.3f;
                     }
                     break;
-                case 2: /* OPTIONS */
-                    state->mode = 6;
+                case PICWICK_TAB_OPTIONS:
+                    state->mode = PICWICK_MODE_OPTIONS;
                     break;
                 }
                 PlayUISound(SFX_MENU_CHANGE);
                 return;
             }
             if (inputBits & PAD_BUTTON_LEFT) {
-                if (state->tabCursor != 0) {
+                if (state->tabCursor != PICWICK_TAB_FROGS) {
                     f32 rate = 0.4f;
                     state->tabCursor--;
                     state->cursorX.target = (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
@@ -1056,12 +1056,12 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         }
         break;
 
-    case 2: /* ITEMS: the stock */
+    case PICWICK_MODE_ITEM_STOCK: /* ITEMS: the stock */
         state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);
-                state->mode = 0;
+                state->mode = PICWICK_MODE_IDLE;
                 if (g_picwickFromShop != 0) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -1073,8 +1073,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             }
             if (inputBits & PAD_BUTTON_UP) {
                 f32 rate = 0.4f;
-                state->mode = 1;
-                state->tabCursor = 1;
+                state->mode = PICWICK_MODE_TAB_BAR;
+                state->tabCursor = PICWICK_TAB_ITEMS;
                 state->cursorX.target = (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                 state->cursorX.rate = rate;
                 state->cursorY.target = (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
@@ -1084,7 +1084,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             }
             if (inputBits & PAD_BUTTON_DOWN) {
                 f32 rate = 0.4f;
-                state->mode = 3;
+                state->mode = PICWICK_MODE_ITEM_GRID;
                 MovePicwickCursorToItem(state, rate);
                 state->itemScale[state->itemCursor].target = 1.2f;
                 state->itemScale[state->itemCursor].rate = 0.3f;
@@ -1143,7 +1143,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 
                 if (state->stockCount == 0) {
                     f32 rate = 0.4f;
-                    state->mode = 3;
+                    state->mode = PICWICK_MODE_ITEM_GRID;
                     MovePicwickCursorToItem(state, rate);
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
@@ -1189,12 +1189,12 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         }
         break;
 
-    case 3: /* ITEMS: the item grid */
+    case PICWICK_MODE_ITEM_GRID: /* ITEMS: the item grid */
         state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);
-                state->mode = 0;
+                state->mode = PICWICK_MODE_IDLE;
                 if (g_picwickFromShop != 0) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -1218,14 +1218,14 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     f32 rate = 0.4f;
                     if (state->stockCount != 0) {
                         state->stockCursor = (state->stockCount - 1);
-                        state->mode = 2;
+                        state->mode = PICWICK_MODE_ITEM_STOCK;
                         state->cursorX.target = (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                         state->cursorX.rate = rate;
                         state->cursorY.target = (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                         state->cursorY.rate = rate;
                     } else {
-                        state->mode = 1;
-                        state->tabCursor = 1;
+                        state->mode = PICWICK_MODE_TAB_BAR;
+                        state->tabCursor = PICWICK_TAB_ITEMS;
                         state->cursorX.target = (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                         state->cursorX.rate = rate;
                         state->cursorY.target = (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
@@ -1315,12 +1315,12 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         }
         break;
 
-    case 4: /* FROGS: the party */
+    case PICWICK_MODE_FROG_PARTY: /* FROGS: the party */
         state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);
-                state->mode = 0;
+                state->mode = PICWICK_MODE_IDLE;
                 if (g_picwickFromShop != 0) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -1383,8 +1383,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 /* UP returns to the tab bar on the FROGS tab; DOWN enters
                  * the frog grid. */
                 f32 rate = 0.4f;
-                state->mode = 1;
-                state->tabCursor = 0;
+                state->mode = PICWICK_MODE_TAB_BAR;
+                state->tabCursor = PICWICK_TAB_FROGS;
                 state->cursorX.target = (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                 state->cursorX.rate = rate;
                 state->cursorY.target = (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
@@ -1394,7 +1394,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             }
             if (inputBits & PAD_BUTTON_DOWN) {
                 f32 rate = 0.4f;
-                state->mode = 5;
+                state->mode = PICWICK_MODE_FROG_GRID;
                 state->cursorX.target = (g_picwickLayout.items[state->frogCursor].x + 0x1A);
                 state->cursorX.rate = rate;
                 state->cursorY.target = (g_picwickLayout.items[state->frogCursor].y + 0x10);
@@ -1434,12 +1434,12 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         }
         break;
 
-    case 5: /* FROGS: the frog grid */
+    case PICWICK_MODE_FROG_GRID: /* FROGS: the frog grid */
         state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);
-                state->mode = 0;
+                state->mode = PICWICK_MODE_IDLE;
                 if (g_picwickFromShop != 0) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -1461,7 +1461,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 {
                     f32 rate = 0.4f;
                     state->partyCursor = (state->partyCount - 1);
-                    state->mode = 4;
+                    state->mode = PICWICK_MODE_FROG_PARTY;
                     state->cursorX.target = (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
                     state->cursorY.target = (g_picwickLayout.party[state->partyCursor].y + 0x10);
@@ -1538,12 +1538,12 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         }
         break;
 
-    case 6: /* OPTIONS: the same rows as UpdateSoundOptionsMenu */
+    case PICWICK_MODE_OPTIONS: /* OPTIONS: the same rows as UpdateSoundOptionsMenu */
         state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);
-                state->mode = 0;
+                state->mode = PICWICK_MODE_IDLE;
                 if (g_picwickFromShop != 0) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -1555,14 +1555,14 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             }
             /* UP/DOWN move between the rows (UP from the first row returns
              * to the tab bar) and LEFT/RIGHT change the row's setting. */
-            if ((inputBits & PAD_BUTTON_UP) && state->optionRow == 0) {
-                state->mode = 1;
+            if ((inputBits & PAD_BUTTON_UP) && state->optionRow == PICWICK_OPTION_SOUND) {
+                state->mode = PICWICK_MODE_TAB_BAR;
                 PlayUISound(SFX_MENU_CHANGE);
                 return;
             }
             if (inputBits & (PAD_BUTTON_UP | PAD_BUTTON_DOWN)) {
                 if (inputBits & PAD_BUTTON_UP) {
-                    if (state->optionRow != 0) {
+                    if (state->optionRow != PICWICK_OPTION_SOUND) {
                         f32 rate = 0.4f;
                         state->optionRow--;
                         PlayUISound(SFX_MENU_CHANGE);
@@ -1577,7 +1577,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     }
                 }
                 if (inputBits & PAD_BUTTON_DOWN) {
-                    if (state->optionRow < 4) {
+                    if (state->optionRow < PICWICK_OPTION_CONTROLLER) {
                         f32 rate = 0.4f;
                         state->optionRow++;
                         PlayUISound(SFX_MENU_CHANGE);
@@ -1595,7 +1595,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             } else {
                 u8 row = state->optionRow;
                 switch (row) {
-                case 0: /* Sound (stereo/mono) */
+                case PICWICK_OPTION_SOUND: /* Sound (stereo/mono) */
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u16 flags = saveSlot->flags;
                         if (!(flags & OPTION_FLAG_MONO)) {
@@ -1618,7 +1618,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         return;
                     }
                     break;
-                case 1: /* BGM Volume */
+                case PICWICK_OPTION_BGM_VOLUME: /* BGM Volume */
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u8 volume = saveSlot->bgmVolume;
                         if (volume != 0) {
@@ -1653,7 +1653,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         return;
                     }
                     break;
-                case 2: /* SE Volume */
+                case PICWICK_OPTION_SE_VOLUME: /* SE Volume */
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u8 volume = saveSlot->seVolume;
                         if (volume != 0) {
@@ -1678,7 +1678,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         return;
                     }
                     break;
-                case 3: /* 2nd on/off toggle - likely Vibration, see include/game/GameSettings.h */
+                case PICWICK_OPTION_RUMBLE: /* Rumble on/off */
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u16 flags = saveSlot->flags;
                         if (!(flags & OPTION_FLAG_RUMBLE)) {
@@ -1699,7 +1699,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         return;
                     }
                     break;
-                case 4: /* Controller Type */
+                case PICWICK_OPTION_CONTROLLER: /* Controller Type */
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u8 controllerLayout = saveSlot->controllerLayout;
                         if (controllerLayout != 0) {
@@ -1756,39 +1756,39 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
         for (i = 0; i < 0x71; i++) {
             TickApproachIntegratorWidget(&state->tweens[i]);
         }
-        if (state->tab == 0) {
+        if (state->tab == PICWICK_TAB_FROGS) {
             FadeUpOverlay(&state->tabPanels[0], 0.23333335f);
         } else {
             FadeDownOverlay(&state->tabPanels[0], (2.0f / 15.0f));
         }
-        if (state->tab == 1) {
+        if (state->tab == PICWICK_TAB_ITEMS) {
             FadeUpOverlay(&state->tabPanels[1], 0.23333335f);
         } else {
             FadeDownOverlay(&state->tabPanels[1], (2.0f / 15.0f));
         }
-        if (state->tab == 2) {
+        if (state->tab == PICWICK_TAB_OPTIONS) {
             FadeUpOverlay(&state->tabPanels[2], 0.23333335f);
         } else {
             FadeDownOverlay(&state->tabPanels[2], (2.0f / 15.0f));
         }
-        if (state->mode != 6) {
+        if (state->mode != PICWICK_MODE_OPTIONS) {
             FadeUpOverlay(&state->cursorFade, (1.0f / 6.0f));
         } else {
             FadeDownOverlay(&state->cursorFade, (1.0f / 6.0f));
         }
 
-        if (state->mode == 1) {
-            if (state->tabCursor == 0) {
+        if (state->mode == PICWICK_MODE_TAB_BAR) {
+            if (state->tabCursor == PICWICK_TAB_FROGS) {
                 FadeUpOverlay(&state->tabIcons[0], 0.23333335f);
             } else {
                 FadeDownOverlay(&state->tabIcons[0], (2.0f / 15.0f));
             }
-            if (state->tabCursor == 1) {
+            if (state->tabCursor == PICWICK_TAB_ITEMS) {
                 FadeUpOverlay(&state->tabIcons[1], 0.23333335f);
             } else {
                 FadeDownOverlay(&state->tabIcons[1], (2.0f / 15.0f));
             }
-            if (state->tabCursor == 2) {
+            if (state->tabCursor == PICWICK_TAB_OPTIONS) {
                 FadeUpOverlay(&state->tabIcons[2], 0.23333335f);
             } else {
                 FadeDownOverlay(&state->tabIcons[2], (2.0f / 15.0f));

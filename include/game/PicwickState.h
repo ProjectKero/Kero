@@ -20,6 +20,33 @@ typedef enum PicwickFade {
     PICWICK_FADE_COUNT = 22
 } PicwickFade;
 
+/* PicwickScreen.tab and tabCursor: the three tabs of the Picwick screen. */
+typedef enum PicwickTab {
+    PICWICK_TAB_FROGS = 0,
+    PICWICK_TAB_ITEMS = 1,
+    PICWICK_TAB_OPTIONS = 2
+} PicwickTab;
+
+/* PicwickScreen.mode: which part of the screen has the cursor. */
+typedef enum PicwickMode {
+    PICWICK_MODE_IDLE = 0,       /* B (below) is what leaves this state */
+    PICWICK_MODE_TAB_BAR = 1,    /* LEFT/RIGHT highlight a tab, A commits it, DOWN enters it */
+    PICWICK_MODE_ITEM_STOCK = 2, /* ITEMS: the stock */
+    PICWICK_MODE_ITEM_GRID = 3,  /* ITEMS: the item grid */
+    PICWICK_MODE_FROG_PARTY = 4, /* FROGS: the party */
+    PICWICK_MODE_FROG_GRID = 5,  /* FROGS: the frog grid */
+    PICWICK_MODE_OPTIONS = 6     /* OPTIONS: the option rows */
+} PicwickMode;
+
+/* PicwickScreen.optionRow: the rows of the OPTIONS tab. */
+typedef enum PicwickOptionRow {
+    PICWICK_OPTION_SOUND = 0,       /* stereo / mono */
+    PICWICK_OPTION_BGM_VOLUME = 1,
+    PICWICK_OPTION_SE_VOLUME = 2,
+    PICWICK_OPTION_RUMBLE = 3,      /* the on/off toggle (OPTION_FLAG_RUMBLE) */
+    PICWICK_OPTION_CONTROLLER = 4   /* controller layout */
+} PicwickOptionRow;
+
 /* The Picwick screen (game state 4: the FROGS/ITEMS/OPTIONS menu), 0x7F4
  * bytes, allocated by InitPicwickState and freed by ExitPicwickState.
  * Every on-screen position is an ApproachValue easing toward where the
@@ -71,15 +98,15 @@ typedef struct PicwickScreen {
         };
     };
     u8 selectionWindow;            /* 0x7DC: the shop prompt window is open */
-    u8 tab;                        /* 0x7DD: the committed tab */
+    u8 tab;                        /* 0x7DD: the committed tab, a PicwickTab */
     u8 tabCursor;                  /* 0x7DE: the tab bar cursor */
-    u8 mode;                       /* 0x7DF: which part of the screen has the cursor */
+    u8 mode;                       /* 0x7DF: a PicwickMode */
     u8 stockCursor;                /* 0x7E0 */
     u8 itemCursor;                 /* 0x7E1 */
     u8 partyCursor;                /* 0x7E2 */
     u8 frogCursor;                 /* 0x7E3 */
     u8 flashState;                 /* 0x7E4: the options row change flash, 0 idle */
-    u8 optionRow;                  /* 0x7E5: 0-4 */
+    u8 optionRow;                  /* 0x7E5: a PicwickOptionRow */
     u8 stockCount;                 /* 0x7E6: stocked items in use */
     u8 partyCount;                 /* 0x7E7 */
     s8 stockMarkers[5];            /* 0x7E8 */
