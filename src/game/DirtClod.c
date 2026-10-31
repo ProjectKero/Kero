@@ -47,7 +47,7 @@ void *InitDirtClod(void *ctx, void *dustSource) {
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_DIRT_CLOD);
     sub = ((Actor *) ctx)->extraData;
-    sub->state = 0;
+    sub->state = DIRT_CLOD_STATE_IDLE;
     if (dustSource != NULL) {
         result = GetSceneTextureId(((Actor *) dustSource)->shapeIndex);
     } else {
@@ -75,29 +75,29 @@ static void PuffDirtClodDust(Actor *actor);
  */
 s32 TickDirtClod(Scene *scene, Actor *actor) {
     switch (((DirtClodExtraData *) actor->extraData)->state) {
-    case 0:
+    case DIRT_CLOD_STATE_IDLE:
         if (g_levelData->player != NULL) {
             if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
-                ((DirtClodExtraData *) actor->extraData)->state = 2;
+                ((DirtClodExtraData *) actor->extraData)->state = DIRT_CLOD_STATE_NEAR;
             } else {
-                ((DirtClodExtraData *) actor->extraData)->state = 1;
+                ((DirtClodExtraData *) actor->extraData)->state = DIRT_CLOD_STATE_AWAY;
             }
         }
         break;
-    case 1:
+    case DIRT_CLOD_STATE_AWAY:
         if (g_levelData->player == NULL) {
-            ((DirtClodExtraData *) actor->extraData)->state = 0;
+            ((DirtClodExtraData *) actor->extraData)->state = DIRT_CLOD_STATE_IDLE;
         } else if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
-            ((DirtClodExtraData *) actor->extraData)->state = 2;
+            ((DirtClodExtraData *) actor->extraData)->state = DIRT_CLOD_STATE_NEAR;
             PuffDirtClodDust(actor);
             PlaySfxAtPositionB(SFX_DIRT_CLOD_PUFF, &actor->pos, 20.0f);
         }
         break;
-    case 2:
+    case DIRT_CLOD_STATE_NEAR:
         if (g_levelData->player == NULL) {
-            ((DirtClodExtraData *) actor->extraData)->state = 0;
+            ((DirtClodExtraData *) actor->extraData)->state = DIRT_CLOD_STATE_IDLE;
         } else if (!IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
-            ((DirtClodExtraData *) actor->extraData)->state = 1;
+            ((DirtClodExtraData *) actor->extraData)->state = DIRT_CLOD_STATE_AWAY;
         }
         break;
     }

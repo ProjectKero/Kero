@@ -89,7 +89,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
                 extra->sfx = NULL;
             }
             extra->timer = 0.0f;
-            extra->state = 3;
+            extra->state = CHOMP_STATE_SPIT;
             return TRUE;
         }
     }
@@ -124,7 +124,7 @@ Actor *InitChomp(Actor *ctx) {
     extra->owner = ctx;
     extra->home = extra->owner->pos;
     extra->flags = 0;
-    extra->state = 5;
+    extra->state = CHOMP_STATE_RESET;
     extra->timer = 0.0f;
     extra->launchYaw = 0;
     extra->yawSpread = 0x1E;
@@ -176,7 +176,7 @@ void TickChomp(Scene *scene, Actor *actor) {
 
     for (;;) {
         switch (extra->state) {
-        case 0: {
+        case CHOMP_STATE_WAITING: {
             Actor *player;
 
             if (extra->timer < 1.0f) {
@@ -205,19 +205,19 @@ void TickChomp(Scene *scene, Actor *actor) {
                     SetAnimationFramesRepeats(extra->child, 1);
                     PlaySfxAtPositionB(SFX_CHOMP, &actor->pos, 100.0f);
                     extra->timer = 0.0f;
-                    extra->state = 1;
+                    extra->state = CHOMP_STATE_GRAB;
                     return;
                 }
             }
             break;
         }
-        case 1: {
+        case CHOMP_STATE_GRAB: {
             s32 i;
 
             extra->timer += scene->frameDt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[0]) {
                 extra->timer = 0.0f;
-                extra->state = 2;
+                extra->state = CHOMP_STATE_CHEW;
                 ResetAnimationPlayback(extra->child);
                 for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
                     AppendAnimationFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->shapeIndex, g_timedEventPhaseLogs.times1[i],
@@ -231,12 +231,12 @@ void TickChomp(Scene *scene, Actor *actor) {
             }
             break;
         }
-        case 2:
+        case CHOMP_STATE_CHEW:
             if (!UpdateChompTrackedPhase(scene, actor, extra)) {
                 return;
             }
             continue;
-        case 3: {
+        case CHOMP_STATE_SPIT: {
             s32 i;
 
             extra->timer += scene->frameDt;
@@ -251,7 +251,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                                             0);
                 }
                 SetAnimationFramesRepeats(extra->child, -1);
-                extra->state = 4;
+                extra->state = CHOMP_STATE_REST;
                 return;
             }
             if ((extra->flags & GRABBER_FLAG_HOLDING) && extra->timer >= 0.73333335f) {
@@ -288,15 +288,15 @@ void TickChomp(Scene *scene, Actor *actor) {
             }
             break;
         }
-        case 4:
+        case CHOMP_STATE_REST:
             extra->timer += scene->frameDt;
             if (extra->timer >= 1.0f) {
                 extra->timer = 0.0f;
-                extra->state = 5;
+                extra->state = CHOMP_STATE_RESET;
                 return;
             }
             break;
-        case 5: {
+        case CHOMP_STATE_RESET: {
             s32 i;
 
             ResetAnimationPlayback(extra->child);
@@ -308,7 +308,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             extra->timer = 0.0f;
             extra->flags = 0;
             actor->pos = extra->home;
-            extra->state = 0;
+            extra->state = CHOMP_STATE_WAITING;
             break;
         }
         }

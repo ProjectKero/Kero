@@ -8,6 +8,17 @@
 
 struct Actor;
 
+/* ChompExtraData.state: Chomp takes a player standing at its mouth, plays three timed animation
+ * phases, spits the player out and rests. */
+typedef enum ChompState {
+    CHOMP_STATE_WAITING = 0, /* rests a second, then takes a player within the grab radius */
+    CHOMP_STATE_GRAB = 1,    /* the first phase log plays */
+    CHOMP_STATE_CHEW = 2,    /* the second log, with the step tracker running (UpdateChompTrackedPhase) */
+    CHOMP_STATE_SPIT = 3,    /* the third log; the player is shot out at 0.73 seconds */
+    CHOMP_STATE_REST = 4,    /* rests one second */
+    CHOMP_STATE_RESET = 5    /* plays the fourth log and puts the actor back home (also the state after Init) */
+} ChompState;
+
 /* Actor.extraData of a code 0x1E actor (InitChomp): a launcher that
  * takes hold of the level's player when it comes close, holds it over the
  * actor for a while and shoots it out. */
@@ -19,7 +30,7 @@ typedef struct ChompExtraData {
 
     struct Actor *carried;  /* 0x1C: the player it has hold of, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
-    u8 state;               /* 0x24: see TickChomp */
+    u8 state;               /* 0x24: a ChompState */
     u8 pad25[7];
     u16 flags;              /* 0x2C: CHOMP_FLAG_* */
     struct Actor *owner;    /* 0x30: the actor itself */
