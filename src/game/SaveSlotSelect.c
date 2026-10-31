@@ -986,7 +986,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     if ((cardState != 0) && (state->cardStatus != cardState)) {
         return 0;
     }
-    if (pad->held & 0x400) {
+    if (pad->held & PAD_BUTTON_X) {
         state->showHelpOverlay = 1;
         return -1;
     }

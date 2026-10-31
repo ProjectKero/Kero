@@ -1217,7 +1217,7 @@ void OpSetBonusBubbleOneShot(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     BonusBubbleExtraData *extraData = ((Actor *) stack[-1])->extraData;
 
-    extraData->mode |= 0x10;
+    extraData->mode |= BONUS_BUBBLE_MODE_ONE_SHOT;
 }
 
 /**

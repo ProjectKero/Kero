@@ -506,7 +506,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             player->pos = pos;
-            if (*(s32 *) rec->extraData & 0x80000000) {
+            if (*(s32 *) rec->extraData & RENDER_SLOT_ANIM_DONE) {
                 st->sfxEmitter = SpawnSfxEmitterActor(SFX_SNAKE_HOLD, rec, 20.0f);
                 st->counter = 0U;
                 SwitchAnimChannel(rec, 4);
@@ -570,7 +570,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             player->pos = pos;
-            if (*(s32 *) rec->extraData & 0x80000000) {
+            if (*(s32 *) rec->extraData & RENDER_SLOT_ANIM_DONE) {
                 SwitchAnimChannel(rec, 6);
                 st->state = 0xBU;
                 StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 9);
@@ -635,9 +635,9 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                 rec->pos.x = 0.5f * rec->rot[2].x * dt + rec->pos.x;
                 rec->pos.z = 0.5f * rec->rot[2].z * dt + rec->pos.z;
                 FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                if (*flags & 0x80000000) {
+                if (*flags & RENDER_SLOT_ANIM_DONE) {
                     u8 count;
-                    *flags &= 0x7FFFFFFF;
+                    *flags &= ~RENDER_SLOT_ANIM_DONE;
                     count = (st->counter = st->counter + 1);
                     if (count < 3U) {
                         SwitchAnimChannel(rec, 0);

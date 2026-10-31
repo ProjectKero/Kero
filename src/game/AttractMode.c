@@ -1418,7 +1418,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
         if (pad->trg & PAD_BUTTON_A) {
             LockShotMeterPower(&level->shot);
-            if (pad->held & 0x40) {
+            if (pad->held & PAD_TRIGGER_L) {
                 level->shot.power = 1.0f;
             }
             return 3;

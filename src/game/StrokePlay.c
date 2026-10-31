@@ -1636,7 +1636,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             }
             if (mask & PAD_BUTTON_A) {
                 LockShotMeterPower(&level->shot);
-                if (pad->held & 0x40) {
+                if (pad->held & PAD_TRIGGER_L) {
                     level->shot.power = 1.0f;
                 }
                 g_strokePlayFrozenPower = level->shot.power;
@@ -2025,21 +2025,21 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
     powerDelta = turnDelta = pitchDelta = 0.0f;
     view->orbitFlags &= ~SCENE_VIEW_ORBIT_CLOSING_IN;
     held = pad->held;
-    buttons = held & 0xFF0FFFFF;
+    buttons = held & ~(PAD_SYNTH_STICK_UP | PAD_SYNTH_STICK_DOWN | PAD_SYNTH_STICK_LEFT | PAD_SYNTH_STICK_RIGHT);
 
     switch (level->playerStates[levelData->activePlayer].controlScheme) {
     case 0:
         if (buttons & PAD_TRIGGER_L) {
-            if (held & 0x100000) {
+            if (held & PAD_SYNTH_STICK_UP) {
                 buttons |= PAD_BUTTON_UP;
             }
-            if (held & 0x200000) {
+            if (held & PAD_SYNTH_STICK_DOWN) {
                 buttons |= PAD_BUTTON_DOWN;
             }
-            if (held & 0x400000) {
+            if (held & PAD_SYNTH_STICK_LEFT) {
                 buttons |= PAD_BUTTON_LEFT;
             }
-            if (held & 0x800000) {
+            if (held & PAD_SYNTH_STICK_RIGHT) {
                 buttons |= PAD_BUTTON_RIGHT;
             }
             stick.x = 0.0f;
@@ -2053,16 +2053,16 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
         break;
     case 1:
         if (buttons & PAD_TRIGGER_R) {
-            if (held & 0x10000) {
+            if (held & PAD_SYNTH_SUBSTICK_UP) {
                 buttons |= PAD_BUTTON_UP;
             }
-            if (held & 0x20000) {
+            if (held & PAD_SYNTH_SUBSTICK_DOWN) {
                 buttons |= PAD_BUTTON_DOWN;
             }
-            if (held & 0x40000) {
+            if (held & PAD_SYNTH_SUBSTICK_LEFT) {
                 buttons |= PAD_BUTTON_LEFT;
             }
-            if (held & 0x80000) {
+            if (held & PAD_SYNTH_SUBSTICK_RIGHT) {
                 buttons |= PAD_BUTTON_RIGHT;
             }
             stick.x = 0.0f;

@@ -1161,7 +1161,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
         break;
     case 4:
     case 5:
-        if (pad->held & 0x400) {
+        if (pad->held & PAD_BUTTON_X) {
             ctx->popupActive = 1;
         } else {
             ctx->popupActive = 0;
