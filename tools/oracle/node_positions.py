@@ -83,7 +83,32 @@ def main():
     if groups:
         for where, grp in groups:
             if len(grp) > 8:
-                print(f'   {where}: {len(grp)} objects, too many to permute')
+                # too many orders to try: local search, moving one object to another slot of the group at a
+                # time while that lowers the wrong count
+                slots = sorted(order.index(n) for n in grp)
+                cur = [order[s] for s in slots]
+
+                def score(seq):
+                    o = list(order)
+                    for s, n in zip(slots, seq):
+                        o[s] = n
+                    return len(wrong(cs.colour_in_order(g, o), t, {}))
+
+                best = score(cur)
+                improved = True
+                while improved and best:
+                    improved = False
+                    for i in range(len(cur)):
+                        for j in range(len(cur)):
+                            if i == j:
+                                continue
+                            seq = cur[:i] + cur[i + 1:]
+                            seq.insert(j, cur[i])
+                            sc = score(seq)
+                            if sc < best:
+                                best, cur, improved = sc, seq, True
+                print(f'   {where} {sorted(grp)} ({len(grp)} objects, local search): best {best} wrong '
+                      f'with order {tuple(cur)}')
                 continue
             slots = [order.index(n) for n in grp]
             best, zeros = None, []
