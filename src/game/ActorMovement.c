@@ -4156,7 +4156,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
         push.z = 0.0f;
 
         {
-            Actor *pool = g_scene->field0x2C[0];
+            Actor *pool = g_scene->collisionActors[0];
             Actor *face = NULL;
 
             if (pool != NULL && pool->child != NULL) {

@@ -177,7 +177,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
         break;
     case 3:
         if (extra->event != NULL) {
-            if (extra->event->waitFlags & 0x80) {
+            if (extra->event->waitFlags & KERO_WAIT_ENDED) {
                 extra->event = NULL;
             }
         } else {

@@ -26,6 +26,17 @@
  * the VM runs as a no-op. */
 #define KERO_SCRIPT_MAGIC 0x2a /* StartKeroFiberAt also accepts 0x1F */
 
+/* KeroFiber.waitFlags: why a fiber yields; RunKeroVM runs it while none is set */
+#define KERO_WAIT_FRAMES 0x40      /* waitFrames frames (OpWait) */
+#define KERO_WAIT_POPUP_OPEN 0x8   /* a popup is open and waiting for its answer */
+#define KERO_WAIT_POPUP 0xC        /* either popup wait bit */
+#define KERO_WAIT_MESSAGE_BOX 0x10 /* the message box is up */
+#define KERO_WAIT_ENDED 0x80       /* the script has ended */
+
+/* KeroFiber.blockFlags: the fiber owns the message box */
+#define KERO_BLOCK_EVENT 0x40       /* OpBeginBlockingEvent holds it */
+#define KERO_BLOCK_MESSAGE_BOX 0xC0 /* either bit: the message natives hold it */
+
 typedef struct KeroFiber {
     s16 *code;          /* +0x00: the VM's code stream; NULL while the fiber is free */
     s32 pc;             /* +0x04: index into code */

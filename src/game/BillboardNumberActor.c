@@ -468,7 +468,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
         mtx.m[3][2] = node->pos.z;
         SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
         DrawBillboardNumber(node->extraData);
-        SetRenderOption(RENDER_OPTION_0x8F, 0);
+        SetRenderOption(RENDER_OPTION_NOP_8F, 0);
         break;
     }
 }

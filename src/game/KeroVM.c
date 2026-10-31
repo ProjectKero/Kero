@@ -466,7 +466,7 @@ void OpReturn(KeroFiber *dest) {
         target = dest->stack[old];
         dest->pc = target - 1;
     } else {
-        dest->waitFlags |= 0x80;
+        dest->waitFlags |= KERO_WAIT_ENDED;
     }
 }
 
@@ -835,7 +835,7 @@ void OpStringEquals(KeroFiber *dest) {
  * Ends the fiber.
  */
 void OpEnd(KeroFiber *dest) {
-    dest->waitFlags |= 0x80;
+    dest->waitFlags |= KERO_WAIT_ENDED;
 }
 
 /**
@@ -857,8 +857,8 @@ void OpShowMessage(KeroFiber *dest) {
         void *resolved = table + *(s32 *) (table + dest->stack[dest->sp] * 4);
         WidgetRecord *widget = owner->widgets[0];
 
-        dest->waitFlags |= 0x10;
-        dest->blockFlags |= 0xC0;
+        dest->waitFlags |= KERO_WAIT_MESSAGE_BOX;
+        dest->blockFlags |= KERO_BLOCK_MESSAGE_BOX;
         widget->flags &= ~WIDGET_FLAG_NO_WAIT;
         SetWidgetRecordFormattedText(widget, resolved, NULL);
     }
@@ -999,8 +999,8 @@ void OpShowMessageNoWait(KeroFiber *record, void *stack) {
         void *resolved = table + *(s32 *) (table + argStack[-1] * 4);
         WidgetRecord *widget = owner->widgets[0];
 
-        record->waitFlags |= 0x10;
-        record->blockFlags |= 0xC0;
+        record->waitFlags |= KERO_WAIT_MESSAGE_BOX;
+        record->blockFlags |= KERO_BLOCK_MESSAGE_BOX;
         widget->flags |= WIDGET_FLAG_NO_WAIT;
         SetWidgetRecordFormattedText(widget, resolved, NULL);
     }
@@ -1194,24 +1194,24 @@ s32 RunKeroVM(void *owner) {
             continue;
         }
 
-        if (record->waitFlags & 0x40) {
+        if (record->waitFlags & KERO_WAIT_FRAMES) {
             record->waitFrames -= 1;
             if (record->waitFrames <= 0) {
-                record->waitFlags &= ~0x40;
+                record->waitFlags &= ~KERO_WAIT_FRAMES;
             }
         }
-        if (record->waitFlags & 0xC) {
+        if (record->waitFlags & KERO_WAIT_POPUP) {
             s32 result;
             if (GetPadTriggerPopupResult(record->popup, &result)) {
                 record->result = result;
                 ReleasePadTriggerPopupRecord(record->popup);
-                record->waitFlags &= ~0xC;
+                record->waitFlags &= ~KERO_WAIT_POPUP;
             }
         }
-        if ((record->waitFlags & 0x10) &&
+        if ((record->waitFlags & KERO_WAIT_MESSAGE_BOX) &&
             (mgr->widgets[0] == NULL ||
              mgr->widgets[0]->text == NULL)) {
-            record->waitFlags &= ~0x10;
+            record->waitFlags &= ~KERO_WAIT_MESSAGE_BOX;
         }
 
         while (record->waitFlags == 0) {
@@ -1225,9 +1225,9 @@ s32 RunKeroVM(void *owner) {
             record->pc += 1;
         }
 
-        if (record->waitFlags & 0x80) {
+        if (record->waitFlags & KERO_WAIT_ENDED) {
             record->code = NULL;
-            if (record->blockFlags & 0xC0) {
+            if (record->blockFlags & KERO_BLOCK_MESSAGE_BOX) {
                 if (mgr->widgets[0] != NULL) {
                     WidgetRecord **pendingMessage = &mgr->widgets[0];
                     CloseWidgetRecord(*pendingMessage);
@@ -1242,7 +1242,7 @@ s32 RunKeroVM(void *owner) {
     if (anyFinished) {
         record = mgr->fibers;
         for (i = 0; i < mgr->fiberCount; i++, record++) {
-            if (record->code != NULL && (record->blockFlags & 0xC0)) {
+            if (record->code != NULL && (record->blockFlags & KERO_BLOCK_MESSAGE_BOX)) {
                 return activeCount;
             }
         }

@@ -116,7 +116,7 @@ void TickSquareTarget(Scene *scene, Actor *actor) {
             extra->state = 3;
             return;
         }
-        if (extra->event->waitFlags & 0x80) {
+        if (extra->event->waitFlags & KERO_WAIT_ENDED) {
             if (extra->bubble != NULL) {
                 BonusBubbleExtraData *bubbleExtra;
                 Actor *held;

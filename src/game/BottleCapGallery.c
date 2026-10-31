@@ -497,7 +497,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
     RestoreRenderState();
     DrawChampionSceneFrame(g_scene);
-    SetRenderOption(RENDER_OPTION_0x8B, g_scene->field0x08);
+    SetRenderOption(RENDER_OPTION_UNUSED_8B, g_scene->unusedOption8B);
 
     if (ctx->titleX > -5.0f) {
         Scene *scene = g_scene;

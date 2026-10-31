@@ -469,9 +469,9 @@ void InitLevelStateAttractMode(void) {
             RenderSlotExtraData *extra;
             Mtx44 rotMtx;
 
-            model->subtype = tmpl->actorField0x17;
+            model->subtype = tmpl->actorSubtype;
             model->flags |= tmpl->actorFlags;
-            model->eventIndex = tmpl->actorField0x18;
+            model->eventIndex = tmpl->actorEventIndex;
             if (model->eventIndex >= 0) {
                 model->flags |= ACTOR_FLAG_HAS_EVENT;
             }
@@ -1761,7 +1761,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
 
     powerDelta = stickDelta = angleDelta = 0.0f;
 
-    view->orbitFlags &= ~2;
+    view->orbitFlags &= ~SCENE_VIEW_ORBIT_CLOSING_IN;
 
     padBits = pad->held;
 
@@ -1933,7 +1933,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
                     SubVec(&away, &view->camera.eye, &actor->pos);
                     ScaleAddVec(&view->eyeGoal, &actor->rot[2], -ComputeDistance3D(&away.x), &actor->pos);
                     view->eyeGoal.y = view->camera.eye.y;
-                    view->orbitFlags |= 2;
+                    view->orbitFlags |= SCENE_VIEW_ORBIT_CLOSING_IN;
                     break;
                 }
                 }

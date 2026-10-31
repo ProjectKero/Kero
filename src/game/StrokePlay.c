@@ -421,9 +421,9 @@ void InitLevelStateStrokePlay(void) {
         if (model != NULL) {
             Mtx44 rotMtx;
 
-            model->subtype = tmpl->actorField0x17;
+            model->subtype = tmpl->actorSubtype;
             model->flags |= tmpl->actorFlags;
-            model->eventIndex = tmpl->actorField0x18;
+            model->eventIndex = tmpl->actorEventIndex;
             if (model->eventIndex >= 0) {
                 model->flags |= ACTOR_FLAG_HAS_EVENT;
             }
@@ -2023,7 +2023,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
     f32 tilt;
 
     powerDelta = turnDelta = pitchDelta = 0.0f;
-    view->orbitFlags &= ~2;
+    view->orbitFlags &= ~SCENE_VIEW_ORBIT_CLOSING_IN;
     held = pad->held;
     buttons = held & 0xFF0FFFFF;
 
@@ -2263,7 +2263,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
                     dist = -ComputeDistance3D(&away.x);
                     ScaleAddVec(&view->eyeGoal, &actor->rot[2], dist, &actor->pos);
                     view->eyeGoal.y = view->camera.eye.y;
-                    view->orbitFlags |= 2;
+                    view->orbitFlags |= SCENE_VIEW_ORBIT_CLOSING_IN;
                     break;
                 }
                 }

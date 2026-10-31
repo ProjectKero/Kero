@@ -39,9 +39,9 @@ static inline u8 *BlobOffset(u8 *base, u32 offset) {
  *   texture indices rebased past the textures already loaded;
  * - the shape records (with an offset table), appended to the scene's
  *   shape table; disabled shapes lose their face mesh link, and the others'
- *   primitives have their binding ids rebased; kept in scene->field0x68;
+ *   primitives have their binding ids rebased; kept in scene->shapeBlob;
  * - the textures, registered in the scene's texture cache; kept in
- *   scene->field0x6C;
+ *   scene->texCacheBlob;
  * - the actor event scripts (LoadKeroScripts).
  * Then frees the blob, rebases the handle's slot ids, stops ambient
  * channels 7 down to 2 and starts the course's ambient tracks on channels
@@ -57,8 +57,8 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     u32 shapeTableGeneration;
     s32 i;
 
-    FREE_IF_USED(scene->field0x68);
-    FREE_IF_USED(scene->field0x6C);
+    FREE_IF_USED(scene->shapeBlob);
+    FREE_IF_USED(scene->texCacheBlob);
 
     memset(g_actorTable, 0, sizeof(g_actorTable));
 
@@ -120,7 +120,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
             }
             shape = (ShapeRecord *) BlobOffset((u8 *) shape, offsetTable[i + 1] - offsetTable[i]);
         }
-        scene->field0x68 = shapeBlob;
+        scene->shapeBlob = shapeBlob;
     }
 
     if (ch->texCacheRecordCount != 0) {
@@ -138,7 +138,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
             AddTexObjCacheEntry(texObjCache, image + 1, image);
             image = (TexImageDesc *) BlobOffset((u8 *) (image + 1), image->size);
         }
-        scene->field0x6C = texCacheBlob;
+        scene->texCacheBlob = texCacheBlob;
     }
 
     if (ch->eventScriptBlobSize != 0) {

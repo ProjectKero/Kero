@@ -14,14 +14,14 @@
  * consumes the position/angle sub-fields):
  *  - kind: selects which per-course-kind descriptor row (g_courseSelectModels-style
  *    tables) to spawn from.
- *  - actorField0x17: copied verbatim into the spawned actor's own +0x17
+ *  - actorSubtype: copied verbatim into the spawned actor's own +0x17
  *    byte.
  *  - packedSlot: bit-packed into the spawned actor's own +0x1a halfword
  *    (shifted left 6, masked into bits 0x3fc0/0xffc0 depending on caller);
  *    when non-zero AND <= 0x280, ALSO used directly as a 1-based render-
  *    slot index into `g_actorTable` (`g_actorTable[packedSlot - 1] = actor`).
  *  - actorFlags: OR'd into the spawned actor's own +0x10 flags word.
- *  - actorField0x18: copied into the spawned node's own s16 eventIndex
+ *  - actorEventIndex: copied into the spawned node's own s16 eventIndex
  *    (+0x18); ACTOR_FLAG_HAS_EVENT gets set when that is >= 0.
  *  - x/y/z: the actor's fixed carousel/scene position, copied into the
  *    actor's own +0x38/+0x3c/+0x40 fields.
@@ -32,10 +32,10 @@
  * 0x18 (24) bytes/entry. */
 typedef struct CourseTemplateEntry {
     u8 kind;             /* +0x00 */
-    u8 actorField0x17;   /* +0x01 */
+    u8 actorSubtype;   /* +0x01 */
     u16 packedSlot;      /* +0x02 */
     u16 actorFlags;      /* +0x04 */
-    u16 actorField0x18;  /* +0x06 */
+    u16 actorEventIndex;  /* +0x06 */
     f32 x;               /* +0x08 */
     f32 y;                /* +0x0C */
     f32 z;                /* +0x10 */
@@ -110,7 +110,7 @@ typedef Vec CourseZoneRecord;
  *    AppendShapeTableEntry, then either zeroed at its own
  *    +0x2A/+0x2C or (if a texBindingCache-derived bias is positive) has that
  *    bias added into each of its own variable-count +0x20 sub-array
- *    entries' +0xE u16 field - result cached at scene->field0x68.
+ *    entries' +0xE u16 field - result cached at scene->shapeBlob.
  *  - indexFixupRecord{Count,Offset}: `count` raw records, each resolved
  *    via AppendTextureCacheEntry(scene->texBindingCache,
  *    record) into a result whose own +0x1E count gates adding a
@@ -123,7 +123,7 @@ typedef Vec CourseZoneRecord;
  *    each registered via
  *    AddTexObjCacheEntry(scene->texObjCache, record+0x20, record), as
  *    game/ParseResourceBlobAndComputeBounds.c's pass 1 does - result
- *    cached at scene->field0x6C.
+ *    cached at scene->texCacheBlob.
  *  - eventScriptBlob{Offset,Size}: passed whole to
  *    LoadKeroScripts(scene->vm, blob) - the script container described in
  *    include/game/KeroVM.h (`u32 entryCount; u32 offsetTable[entryCount];

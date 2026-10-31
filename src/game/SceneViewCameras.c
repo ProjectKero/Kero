@@ -138,7 +138,7 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
             view->pitch = pitch;
         }
         AddVec(&target, &actor->pos, &view->targetOffset);
-        if (view->orbitFlags & 1) {
+        if (view->orbitFlags & SCENE_VIEW_ORBIT_PUSHED_OUT) {
             if (view->distance > 2.0f) {
                 view->distance -= kSceneViewPushbackShrink;
             }
@@ -171,20 +171,20 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
             pullScale = pull * dt;
             ScaleAddVec(&step, &flat, pullScale, &step);
         }
-        if (view->orbitFlags & 2) {
+        if (view->orbitFlags & SCENE_VIEW_ORBIT_CLOSING_IN) {
             SubVec(&w, &view->eyeGoal, &view->camera.eye);
             if (DotVec(&w, &w) < kSceneViewGoalSnapDistSq) {
-                view->orbitFlags &= ~2;
+                view->orbitFlags &= ~SCENE_VIEW_ORBIT_CLOSING_IN;
             }
             goalScale = 0.25f;
             ScaleAddVec(&step, &w, goalScale, &step);
         }
         if (g_scene->octree != NULL) {
             if (PushSphereOutOfOctree(g_scene->octree, &view->camera.eye, &step, &w, 0.5f)) {
-                view->orbitFlags |= 1;
+                view->orbitFlags |= SCENE_VIEW_ORBIT_PUSHED_OUT;
                 AddVecInPlace(&step, &w);
             } else {
-                view->orbitFlags &= ~1;
+                view->orbitFlags &= ~SCENE_VIEW_ORBIT_PUSHED_OUT;
             }
         }
         AddVecInPlace(&view->camera.eye, &step);
@@ -245,10 +245,10 @@ void UpdateSceneViewSpringFollow(SceneView *view, f32 dt) {
             ScaleVec(&step, &dir, stepScale);
             if (g_scene->octree != NULL) {
                 if (PushSphereOutOfOctree(g_scene->octree, &view->camera.eye, &step, &dir, 0.5f)) {
-                    view->orbitFlags |= 1;
+                    view->orbitFlags |= SCENE_VIEW_ORBIT_PUSHED_OUT;
                     AddVecInPlace(&step, &dir);
                 } else {
-                    view->orbitFlags &= ~1;
+                    view->orbitFlags &= ~SCENE_VIEW_ORBIT_PUSHED_OUT;
                 }
             }
             AddVecInPlace(&view->camera.eye, &step);

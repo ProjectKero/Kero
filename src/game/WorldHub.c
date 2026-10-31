@@ -378,9 +378,9 @@ void InitWorldHubState(void) {
 
         state->models[i + 1] = node = SpawnSceneModel(scene, &g_courseSelectModels[tmpl->kind].msfPath, g_courseSelectModels[tmpl->kind].name);
         if (node != NULL) {
-            node->subtype = tmpl->actorField0x17;
+            node->subtype = tmpl->actorSubtype;
             node->flags |= tmpl->actorFlags;
-            node->eventIndex = tmpl->actorField0x18;
+            node->eventIndex = tmpl->actorEventIndex;
             if (node->eventIndex >= 0) {
                 node->flags |= ACTOR_FLAG_HAS_EVENT;
             }
@@ -440,7 +440,7 @@ void InitWorldHubState(void) {
             DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, tex);
 
             state->msgTexCacheSlot = slot;
-            state->field0x1BC = slot->items->texIndex;
+            state->savedMsgTexIndex = slot->items->texIndex;
         }
     }
 
@@ -619,13 +619,13 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 
         switch (state->phase) {
         case 5:
-            if (state->phaseStep == 2 && state->field0x224 != 0) {
+            if (state->phaseStep == 2 && state->staticCountdown != 0) {
                 BeginS16TexQuads(state->texCache[5].boundIndex);
                 DrawTiledScrollBackground(&sScrollTileRect, 1, MTRandomSmall() & 0x7F, 0x80, 0x80);
             }
             break;
         case 7:
-            if (state->field0x150 == 0) {
+            if (state->skipCourseList == 0) {
                 DrawWorldHubCourseList(state);
             }
             break;
@@ -1106,7 +1106,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
         }
     } else if (id >= 0x1A && id < 0x1D) {
         if (state->msgTexCacheSlot != NULL) {
-            state->msgTexCacheSlot->items->texIndex = state->field0x1BC;
+            state->msgTexCacheSlot->items->texIndex = state->savedMsgTexIndex;
         }
     } else if (obj != NULL) {
         obj->flags |= FUV_OBJECT_HIDDEN;
@@ -1230,12 +1230,12 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
  * hub characters. Then it raises the blend, the planet slerping along
  * with the camera and the world's highlight fading in; once done it
  * plays SFX_UNK_4F and waits half a second before flagging the posed character (0x40)
- * and returning phase 7 (8 with field0x150 set).
+ * and returning phase 7 (8 with skipCourseList set).
  *
  * Phase 6 clears that flag, plays SFX_COURSE_SELECT_CLOSE, poses that character 11 and lowers
  * the blend back to 0, then returns phase 0.
  *
- * Past half-way, the texture binding field0x4C fades in.
+ * Past half-way, the texture binding slot4TexBinding fades in.
  */
 s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     SceneView *view = &g_scene->views[0];
@@ -1276,7 +1276,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->worldTransitionBlend = 0.0f;
                 state->worldSlots[state->currentWorldIndex].highlight = 1.0f;
                 state->pulsePhase = 0.0f;
-                state->field0x224 = (MTRandomSmall() & 7) + 2;
+                state->staticCountdown = (MTRandomSmall() & 7) + 2;
                 PlaySfxAtVolume(SFX_UNK_4F, 0x32);
                 state->phaseStep += 1;
             } else {
@@ -1289,15 +1289,15 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         case 2:
             state->pulsePhase += dt;
             if (state->pulsePhase > 0.5f) {
-                s32 next = (state->field0x150 != 0) + 7;
+                s32 next = (state->skipCourseList != 0) + 7;
 
                 state->posed.actor->flags |= ACTOR_FLAG_HIDDEN;
                 newPhase = next;
             }
-            if (state->field0x224 == 0) {
-                state->field0x224 = (MTRandomSmall() & 7) + 2;
+            if (state->staticCountdown == 0) {
+                state->staticCountdown = (MTRandomSmall() & 7) + 2;
             } else {
-                state->field0x224 -= 1;
+                state->staticCountdown -= 1;
             }
             break;
         }
@@ -1324,11 +1324,11 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     LerpVec3(&view->camera.eye, &g_worldHubCameraRestPos, &g_worldHubCameraTiltPos,
         GetHermiteWeight01(state->orientationBlend));
 
-    if (state->field0x4C >= 0) {
+    if (state->slot4TexBinding >= 0) {
         f32 blend = state->orientationBlend;
 
         if (blend >= 0.5f) {
-            DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, state->field0x4C);
+            DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, state->slot4TexBinding);
             u8 alpha;
 
             slot->transparency = 0.5f * GetHermiteWeight01(2.0f * (blend - 0.5f)) + 0.5f;
@@ -1779,7 +1779,7 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     SubmitSceneLights(scene->lights, view);
     scene->activeView->drawStream = scene->drawStream;
     ClearDepthSortedDrawList(scene->drawStream);
-    SetRenderOption(RENDER_OPTION_0x8B, 0);
+    SetRenderOption(RENDER_OPTION_UNUSED_8B, 0);
 
     if ((slot = g_actorTable[10]) != NULL) {
         Actor *next = slot->next;
@@ -1911,7 +1911,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     }
 
     if ((slot = g_actorTable[4]) != NULL) {
-        state->field0x4C = GetNodePrimitiveTextureId(slot, 0);
+        state->slot4TexBinding = GetNodePrimitiveTextureId(slot, 0);
     }
 
     state->spinRate.x = (PI_F * (5.0f * MTRandomFloat())) / 1.8e+02f;

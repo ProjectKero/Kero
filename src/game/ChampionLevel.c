@@ -1978,7 +1978,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
     f32 tilt;
 
     powerDelta = turnDelta = pitchDelta = 0.0f;
-    view->orbitFlags &= ~2;
+    view->orbitFlags &= ~SCENE_VIEW_ORBIT_CLOSING_IN;
     held = pad->held;
     buttons = held & 0xFF0FFFFF;
 
@@ -2211,7 +2211,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
                 case 1:
                     PutOnAimLine(&view->eyeGoal, &view->camera.eye, actor);
                     view->eyeGoal.y = view->camera.eye.y;
-                    view->orbitFlags |= 2;
+                    view->orbitFlags |= SCENE_VIEW_ORBIT_CLOSING_IN;
                     break;
                 }
             }
@@ -2268,7 +2268,7 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
     case 1:
         PutOnAimLine(&view->eyeGoal, &view->camera.eye, actor);
         view->eyeGoal.y = view->camera.eye.y;
-        view->orbitFlags |= 2;
+        view->orbitFlags |= SCENE_VIEW_ORBIT_CLOSING_IN;
         break;
     }
 }

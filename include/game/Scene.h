@@ -48,6 +48,10 @@ typedef struct SceneViewFocus {
     Plane plane; /* +0x20: faces the eye just past the box centre */
 } SceneViewFocus;
 
+/* SceneView.orbitFlags */
+#define SCENE_VIEW_ORBIT_PUSHED_OUT 0x1  /* the last eye step was pushed out of the level geometry */
+#define SCENE_VIEW_ORBIT_CLOSING_IN 0x2  /* the eye is closing in on eyeGoal */
+
 typedef struct SceneView {
     /* 0x3A0-byte render/UI viewport widget, set up by the shared sequence
      * in game/SceneCamera.h; only the fields below are known. */
@@ -80,7 +84,7 @@ typedef struct SceneView {
     u8 status;       /* +0x2F0: cleared on every widget by ResetScene */
     u8 orbitFlags;   /* +0x2F1: 1 the last eye step was pushed out of the level geometry,
                       * 2 the eye is closing in on eyeGoal; cleared when a mode starts */
-    u16 field0x2F2;  /* +0x2F2: set to 0xFFFF by ActivateSceneView when the widget is activated */
+    u16 ownerRenderSlot;  /* +0x2F2: set to 0xFFFF by ActivateSceneView when the widget is activated */
     Vec targetOffset;        /* +0x2F4: added to the followed actor's position */
     struct Actor *followTarget; /* +0x300 */
     Vec lookTarget;          /* +0x304: where the camera points */
@@ -197,11 +201,11 @@ typedef struct ShapeTable {
 typedef struct Scene {
     f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickChampionSceneFrame */
     f32 frameDt;      /* +0x04: this frame's delta, set by TickChampionSceneFrame */
-    /* +0x08: LoadStateScene (the per-course/state actor-data loader) sets
-     * it from g_resolvedCourseHandle's sceneRenderParam; UpdateBottleCapGallery
-     * passes it straight through as SetRenderOption(RENDER_OPTION_0x8B,
-     * ...)'s value; zeroed by ResetScene. Purpose otherwise unknown. */
-    u32 field0x08;
+    /* +0x08: LoadStateScene sets it from g_resolvedCourseHandle's
+     * sceneRenderParam; the scene draws pass it to
+     * SetRenderOption(RENDER_OPTION_UNUSED_8B, ...), which stores it where
+     * nothing reads it; zeroed by ResetScene. */
+    u32 unusedOption8B;
     /* +0x0C: pointer to the "currently active" render/UI widget - both
      * InitScene and ResetScene point this at
      * `&views[0]` (self-referential, `am+0x70`) as part of setup/reset;
@@ -214,18 +218,15 @@ typedef struct Scene {
      * via SetActorPool, and PoolActor(g_scene->poolNodeListHead, actor)
      * links actors onto it (e.g. AllocActorFromKey). */
     struct Actor *poolNodeListHead;
-    /* +0x14: head of a third `Actor *` linked list, separate from
-     * field0x18 below - walked by both FindSurfacesAboveAndBelow (once
-     * field0x18's list is exhausted) and FindFirstGroundHit (a
-     * point-vs-footprint/height-band classifier). LoadStateScene's
-     * per-course/state loader zeroes it alongside
-     * field0x18/spawnQueueBHead/spawnQueueAHead at load time. */
-    Actor *field0x14;
-    /* +0x18: head of a second `Actor *` list: DetachFlaggedSceneNodes
-     * (game/Scene.c) moves flag-0x8 nodes here and flag-0x800 nodes onto
-     * field0x14. Read by FindLowestNodeBottom and FindSurfacesAboveAndBelow; zeroed by
-     * LoadStateScene at course load. */
-    Actor *field0x18;
+    /* +0x14: the ACTOR_FLAG_PLATFORM nodes DetachFlaggedSceneNodes took out of
+     * the tree - walked by FindSurfacesAboveAndBelow (after detachedTableNodes)
+     * and FindFirstGroundHit. LoadStateScene zeroes it alongside
+     * detachedTableNodes/spawnQueueBHead/spawnQueueAHead at load time. */
+    Actor *detachedPlatforms;
+    /* +0x18: the ACTOR_FLAG_TABLE_ENTRY nodes DetachFlaggedSceneNodes took out
+     * of the tree. Read by FindLowestNodeBottom and FindSurfacesAboveAndBelow;
+     * zeroed by LoadStateScene at course load. */
+    Actor *detachedTableNodes;
     /* +0x1C: the course's collision mesh octree, passed to
      * FindNearestNodeAndStoreResult/PushSphereOutOfOctree/FindNearestNodeAndCacheResult/SetGqr6AndCullOctree.
      * Built by LoadStateScene (AllocOctreeRoot) from every type-3 pool node
@@ -249,8 +250,8 @@ typedef struct Scene {
      * separate allocation: OpSetSceneCollisionActor stores an actor into slot `slot`. Slot [0] is read back by
      * UpdateGroundProbeMovementState, which reads a float at +0x8 of the
      * pointee. The element count is unknown. */
-    void *field0x2C[1];
-    u8 pad30[0xC]; /* unknown; possibly the rest of field0x2C */
+    void *collisionActors[1];
+    u8 pad30[0xC]; /* unknown; possibly the rest of collisionActors */
     Actor *deferredNodes; /* +0x3C: type-5 nodes DrawRenderTree defers, linked through listNext */
     SkyDome *skyDome; /* +0x40: game/SkyDome.c; created by InitScene */
     KeroVM *vm;                  /* +0x44: the scene's script machine, with 4 fibers (InitScene) */
@@ -284,8 +285,8 @@ typedef struct Scene {
      * site found in InitScene itself (both still NULL right
      * after the initial memset) - genuinely set somewhere else,
      * unconfirmed. */
-    void *field0x68;
-    void *field0x6C;
+    void *shapeBlob;
+    void *texCacheBlob;
     /* +0x70: 4 copies of the default full-viewport render/UI widget - one
      * per player slot (see InitScene's own comment: "almost
      * certainly one such widget per player slot in this 4-player game").

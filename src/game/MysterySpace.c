@@ -321,7 +321,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         break;
     case 1:
         if (extra->event != NULL) {
-            if (extra->event->waitFlags & 0x80) {
+            if (extra->event->waitFlags & KERO_WAIT_ENDED) {
                 extra->event = NULL;
             }
         } else {
@@ -627,7 +627,7 @@ void DrawBalloonString(Actor *node, void *item) {
         GXNormal3s16(corners[3].normal.x, corners[3].normal.y, corners[3].normal.z);
         GXTexCoord2s16(corners[3].u, corners[3].v);
         if (node->flags & ACTOR_FLAG_SCALED) {
-            SetRenderOption(RENDER_OPTION_0x8F, 0);
+            SetRenderOption(RENDER_OPTION_NOP_8F, 0);
         }
     }
 }

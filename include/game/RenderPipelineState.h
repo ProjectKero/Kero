@@ -395,7 +395,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_ALPHA_COMPARE_ENABLE = 0xF, /* GXSetAlphaCompare's enable flag */
     RENDER_OPTION_BLEND_SRC_FACTOR = 0x13,  /* GXSetBlendMode's src-factor param, masked to 3 bits before use */
     RENDER_OPTION_BLEND_DST_FACTOR = 0x14,  /* GXSetBlendMode's dst-factor param, masked to 3 bits before use */
-    RENDER_OPTION_0x15 = 0x15,             /* handled, but does nothing - like RENDER_OPTION_NOP */
+    RENDER_OPTION_NOP_15 = 0x15,             /* handled, but does nothing - like RENDER_OPTION_NOP */
     RENDER_OPTION_CULL_MODE = 0x16,         /* swaps GX_CULL_FRONT/GX_CULL_BACK first if RenderState.cullMode (the flip flag, +0x1164) is set */
     RENDER_OPTION_Z_COMPARE_FUNC = 0x17,    /* GXSetZMode's GXCompare function */
     RENDER_OPTION_ALPHA_COMPARE_REF0 = 0x18,  /* GXSetAlphaCompare's ref0 param */
@@ -403,7 +403,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_DITHER_ENABLE = 0x1A,     /* applied immediately with GXSetDither */
     RENDER_OPTION_BLEND_ENABLE = 0x1B,      /* GXSetBlendMode's enable flag */
     RENDER_OPTION_FOG_ENABLE_ALIAS = 0x1C,  /* direct shorthand for RENDER_OPTION_FOG_ENABLE - writes fogEnable, as 0x30's case does */
-    RENDER_OPTION_0x1D = 0x1D,              /* the only code that always writes, no "if changed" dedup check */
+    RENDER_OPTION_UNUSED_1D = 0x1D,          /* stored in option1DValue, which nothing reads; the only code that always writes, no "if changed" dedup check */
     RENDER_OPTION_FOG_COLOR = 0x22,         /* GXSetFog's packed GXColor param */
     RENDER_OPTION_FOG_TYPE = 0x23,          /* GXSetFog's GXFogType param - shares its target field with RENDER_OPTION_FOG_TYPE_ALIAS */
     RENDER_OPTION_FOG_START_Z = 0x24,       /* GXSetFog's startZ param */
@@ -412,9 +412,9 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_FOG_ENABLE = 0x30,        /* GXSetFog's enable flag - RENDER_OPTION_FOG_ENABLE_ALIAS (0x1C) writes the same field */
     RENDER_OPTION_CLIP_MODE = 0x88,         /* GXSetClipMode's param, applied via FlushChannelState */
     RENDER_OPTION_LIGHTING_ENABLED = 0x89,  /* gates the light-mask flush cluster - see lightEnableMask/lightRequestMask/lightMaskDirty/appliedLightMask */
-    RENDER_OPTION_0x8B = 0x8B,              /* the only code besides 0x1D that sets no pendingRenderFlags dirty bit */
+    RENDER_OPTION_UNUSED_8B = 0x8B,          /* stored in option8BValue, which nothing reads; the only code besides 0x1D that sets no pendingRenderFlags dirty bit */
     RENDER_OPTION_FOG_TYPE_ALIAS = 0x8C,    /* direct shorthand for RENDER_OPTION_FOG_TYPE - writes fogType, as 0x23's case does */
-    RENDER_OPTION_0x8F = 0x8F,              /* no case in SetRenderOption; DrawBillboardNode resets it to 0 */
+    RENDER_OPTION_NOP_8F = 0x8F,             /* no case in SetRenderOption; DrawBillboardNode resets it to 0 */
     RENDER_OPTION_NOP = 0x98,              /* handled, but does nothing */
     RENDER_OPTION_COLOR_ALPHA_UPDATE = 0xA8, /* changed bits 0-2 call GXSetColorUpdate, bit 3 calls GXSetAlphaUpdate */
     RENDER_OPTION_BLEND_TYPE = 0xAB,        /* GXSetBlendMode's type param (primary byte); when set to 2, also writes blendLogicOp from arg1's high byte */

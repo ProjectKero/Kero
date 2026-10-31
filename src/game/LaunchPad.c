@@ -336,7 +336,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         LaunchPadCatchPlayer(scene, actor, ctx);
         break;
     case 1:
-        if (!(actor->flags & ACTOR_FLAG_HAS_EVENT) || (ctx->event->waitFlags & 0x80)) {
+        if (!(actor->flags & ACTOR_FLAG_HAS_EVENT) || (ctx->event->waitFlags & KERO_WAIT_ENDED)) {
             ctx->timer += scene->frameDt;
             if (ctx->timer >= 0.1f * ctx->partIndex && ctx->partIndex < ctx->timer / 0.1f) {
                 if (ctx->partIndex == 0) {

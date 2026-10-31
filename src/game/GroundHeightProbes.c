@@ -95,7 +95,7 @@ s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
  * @note Match: 100%
  *
  * Finds the surfaces above and below `probe->pos` across both of g_scene's
- * detached collision-node lists (field0x18, then field0x14). For each node
+ * detached collision-node lists (detachedTableNodes, then detachedPlatforms). For each node
  * whose XZ footprint contains the node-local query point, it tests the
  * point against each face of the node's collision mesh, and the first face
  * hit gives a height. Flag-0x800 nodes feed the platform tracker (nearest
@@ -118,7 +118,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
     floorY = platformBelowY;
     ceilY = platformAboveY;
     listPhase = 0;
-    node = g_scene->field0x18;
+    node = g_scene->detachedTableNodes;
 
     for (;;) {
         while (node != NULL) {
@@ -211,7 +211,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
 
         if (listPhase == 0) {
             listPhase = 1;
-            node = g_scene->field0x14;
+            node = g_scene->detachedPlatforms;
             if (node != NULL) {
                 continue;
             }
@@ -245,7 +245,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
  * @note Size: 0x3D0
  * @note Match: 100%
  *
- * The one-hit variant of FindSurfacesAboveAndBelow over g_scene's field0x14 list only:
+ * The one-hit variant of FindSurfacesAboveAndBelow over g_scene's detachedPlatforms list only:
  * the first face hit under or over `pos` ends the search. Its height goes
  * to the probe's floor (bit 0 of the result) when at or below `pos`, else
  * to its ceiling (bit 1), and the node to `platformNode`.
@@ -258,7 +258,7 @@ s32 FindFirstGroundHit(GroundProbe *probe) {
     s32 bits;
 
     floorY = -FLT_MAX;
-    node = g_scene->field0x14;
+    node = g_scene->detachedPlatforms;
     ceilY = FLT_MAX;
 
     for (; node != NULL; node = node->next) {

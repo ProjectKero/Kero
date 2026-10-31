@@ -279,7 +279,7 @@ void OpIsEndingFinished(KeroFiber *dest, void *stack) {
  */
 void OpWait(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->waitFlags |= 0x40;
+    dest->waitFlags |= KERO_WAIT_FRAMES;
     dest->waitFrames = stack[-1];
 }
 
@@ -400,7 +400,7 @@ void OpNewWidgetTextLine(KeroFiber *dest, void *stackRaw) {
  * input waits.
  */
 void OpBeginBlockingEvent(KeroFiber *dest, void *stack) {
-    dest->blockFlags |= 0x40;
+    dest->blockFlags |= KERO_BLOCK_EVENT;
     ((KeroVM *) dest->vm)->widgetActive = 1;
 }
 
@@ -413,8 +413,8 @@ void OpBeginBlockingEvent(KeroFiber *dest, void *stack) {
  * those bits and the VM's widgetActive.
  */
 void OpEndBlockingEvent(KeroFiber *dest, void *stack) {
-    if (dest->blockFlags & 0xC0) {
-        dest->blockFlags &= ~0xC0;
+    if (dest->blockFlags & KERO_BLOCK_MESSAGE_BOX) {
+        dest->blockFlags &= ~KERO_BLOCK_MESSAGE_BOX;
         ((KeroVM *) dest->vm)->widgetActive = 0;
     }
 }
@@ -525,7 +525,7 @@ void OpBuildCenteredResolvedArrayDisplayObject(KeroFiber *record, void *stack) {
     SetPadTriggerPopupSlidePos(record->popup, 0xc0, half, 1);
 
     record->waitFrames = 0;
-    record->waitFlags |= 8;
+    record->waitFlags |= KERO_WAIT_POPUP_OPEN;
 }
 
 /**
@@ -555,8 +555,8 @@ void OpShowFormattedEventMessage(KeroFiber *record, void *stack) {
         if (obj != NULL) {
             void *resolved = GetKeroResource(record->vm, argStack[-n]);
 
-            record->waitFlags |= 0x10;
-            record->blockFlags |= 0xc0;
+            record->waitFlags |= KERO_WAIT_MESSAGE_BOX;
+            record->blockFlags |= KERO_BLOCK_MESSAGE_BOX;
             obj->flags |= WIDGET_FLAG_NO_WAIT;
             SetWidgetRecordFormattedText(obj, resolved, g_eventMessageArgs);
         }
@@ -1778,13 +1778,13 @@ void OpInitBonusBubble(KeroFiber *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Stores actor stack[-1] in g_scene->field0x2C[stack[-2]] and masks its flags
+ * Stores actor stack[-1] in g_scene->collisionActors[stack[-2]] and masks its flags
  * down to 0x20000040.
  */
 void OpSetSceneCollisionActor(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    g_scene->field0x2C[argStack[-2]] = (void *) argStack[-1];
+    g_scene->collisionActors[argStack[-2]] = (void *) argStack[-1];
     ((Actor *) argStack[-1])->flags &= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
 }
 
@@ -3086,7 +3086,7 @@ void OpSetAnimChannelNodeFlag(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Course select: moves to phase 5 (stack[-2] nonzero) or 6 unless already
- * there, storing stack[-1] in field0x150, latching the previous phase and
+ * there, storing stack[-1] in skipCourseList, latching the previous phase and
  * clearing phaseStep.
  */
 void OpAdvanceCourseSelectPhase(KeroFiber *record, void *stack) {
@@ -3095,7 +3095,7 @@ void OpAdvanceCourseSelectPhase(KeroFiber *record, void *stack) {
     s32 newPhase = (listI[-2] != 0) ? 5 : 6;
 
     if (newPhase != state->phase) {
-        state->field0x150 = listI[-1];
+        state->skipCourseList = listI[-1];
         state->prevPhase = state->phase;
         state->phase = newPhase;
         state->phaseStep = 0;

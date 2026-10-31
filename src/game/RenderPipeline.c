@@ -802,7 +802,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
             rs->pendingRenderFlags |= RENDER_DIRTY_Z_COMP_LOC;
         }
         break;
-    case RENDER_OPTION_0x15:
+    case RENDER_OPTION_NOP_15:
         break;
     case RENDER_OPTION_CULL_MODE:
         /* A flipped winding swaps which GXCullMode literal means front vs back. */
@@ -862,7 +862,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
             rs->ditherEnable = value;
         }
         break;
-    case RENDER_OPTION_0x1D:
+    case RENDER_OPTION_UNUSED_1D:
         rs->option1DValue = value;
         break;
     case RENDER_OPTION_FOG_ENABLE_ALIAS:
@@ -916,7 +916,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
             rs->dirtyChannelMask |= 4;
         }
         break;
-    case RENDER_OPTION_0x8B:
+    case RENDER_OPTION_UNUSED_8B:
         if (rs->option8BValue != value) {
             rs->option8BValue = value;
         }
@@ -1059,7 +1059,7 @@ BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
     case RENDER_OPTION_DITHER_ENABLE:
         *value = rs->ditherEnable;
         break;
-    case RENDER_OPTION_0x1D:
+    case RENDER_OPTION_UNUSED_1D:
         *value = rs->option1DValue;
         break;
     case RENDER_OPTION_FOG_ENABLE_ALIAS:
@@ -1088,7 +1088,7 @@ BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
     case RENDER_OPTION_DEPTH_BIAS:
         *value = rs->depthBiasRaw;
         break;
-    case RENDER_OPTION_0x8B:
+    case RENDER_OPTION_UNUSED_8B:
         *value = rs->option8BValue;
         break;
     case RENDER_OPTION_COLOR_ALPHA_UPDATE:

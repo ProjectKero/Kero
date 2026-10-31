@@ -67,9 +67,9 @@ void *LoadLevelThread(void *arg) {
 
         printf("SCENELoadFigure:monsters[np->who-1].name\n");
         if (model != NULL) {
-            model->subtype = entry->actorField0x17;
+            model->subtype = entry->actorSubtype;
             model->flags |= entry->actorFlags;
-            model->eventIndex = entry->actorField0x18;
+            model->eventIndex = entry->actorEventIndex;
             if (model->eventIndex >= 0) {
                 model->flags |= ACTOR_FLAG_HAS_EVENT;
             }

@@ -95,7 +95,7 @@ typedef struct WorldHubState {
                                * UpdateCourseSelectIdle's A button can point at */
     PadSlot *pads[4]; /* 0x38: SAME offset/shape as PlanetSelectState's own pads[4] - this frame's 4 cached PadSlot pointers, refreshed every catch-up tick */
     s32 overrideTextureId; /* 0x48: when not -1, the texture binding render slot 3's first primitive draws with (SetupWorldHubScene); starts at -1 */
-    s32 field0x4C; /* 0x4C: render slot 4's first-primitive texture binding (SetupWorldHubScene); substep 5/6 (UpdateCourseSelectPlanetTilt) fades it in, and a negative value skips that. */
+    s32 slot4TexBinding; /* 0x4C: render slot 4's first-primitive texture binding (SetupWorldHubScene); substep 5/6 (UpdateCourseSelectPlanetTilt) fades it in, and a negative value skips that. */
     Vec spinRate; /* 0x50: per-axis spin of render slot 2's model, radians per second, randomized by SetupWorldHubScene and applied by DrawWorldHubScene while phase < 5 */
     f32 orientationBlend; /* 0x5C: substep 5/6's own (UpdateCourseSelectPlanetTilt) 0..1.0f progress accumulator driving a Hermite-eased QuatSlerp planet-tilt animation. Distinct field from worldTransitionBlend (+0xA0) despite the similar role/shape. */
     Quaternion cameraFrom; /* 0x60: the camera basis when the planet tilt starts (UpdateCourseSelectPlanetTilt) */
@@ -112,7 +112,7 @@ typedef struct WorldHubState {
     s8 chosenCourseIndex; /* 0x14E: the chosen course's WorldHubCourseSlot.courseIndex, copied on A-button confirm */
     u8 introPlayed;   /* 0x14F: cleared on A-button confirm, set once the course's rival intro
                        * movie has played (StartChampionCourse runs twice around it) */
-    s32 field0x150; /* 0x150: nonzero -> Update's phase-7 draw step (DrawWorldHubCourseList) is SKIPPED */
+    s32 skipCourseList; /* 0x150: nonzero -> Update's phase-7 draw step (DrawWorldHubCourseList) is SKIPPED */
     s32 helpOverlayWanted; /* 0x154: SAME offset/role as PlanetSelectState's helpRequested - nonzero while PAD_BUTTON_X is held (gates the help overlay), reset every substep-7 phase entry */
     u8 pad158[0x15C - 0x158]; /* 0x158: unconfirmed */
     u32 worldMask; /* 0x15C: bit per world with a course the save slot has unlocked, OR the save slot's own world mask (SetupWorldHubScene) */
@@ -122,7 +122,7 @@ typedef struct WorldHubState {
     s32 movieIndex; /* 0x1B0: which movie (g_moviePaths index) and subtitle set is playing */
     TextWindowState *textWindow; /* 0x1B4: the video's subtitles, drawn by Update */
     DrawItemList *msgTexCacheSlot; /* 0x1B8: a GetTextureCacheSlot() result cached during Init */
-    s32 field0x1BC;   /* 0x1BC: msgTexCacheSlot->items[0].texIndex as loaded */
+    s32 savedMsgTexIndex;   /* 0x1BC: msgTexCacheSlot->items[0].texIndex as loaded */
     WorldHubIdleTimer player; /* 0x1C0: the stick-steered player (models[0]): walks, and idles with
                                * a random pose after a while (UpdateCourseSelectPickerHighlight) */
     WorldHubIdleTimer spare;  /* 0x1D0: models[1]; set up like the others but never read */
@@ -135,7 +135,7 @@ typedef struct WorldHubState {
         void *handle; /* freed via Z_Free if non-NULL, then cleared - Exit's own per-slot teardown loop */
         u32 pad4;
     } iconSlots[5];   /* 0x1FC: 5 heap-allocated per-planet-icon handles (stride 8), all freed by Exit's own loop */
-    s32 field0x224;   /* 0x224: nonzero gates one of Update's draw-phase branches (BindTexture/MTRandomSmall/DrawTiledScrollBackground block) */
+    s32 staticCountdown;   /* 0x224: nonzero gates one of Update's draw-phase branches (BindTexture/MTRandomSmall/DrawTiledScrollBackground block) */
     u8 paused;        /* 0x228: the pause menu is up; UpdateWorldHubPauseMenu runs instead of the phase handlers */
     u8 pauseMenuStep; /* 0x229: UpdateWorldHubPauseMenu's step: 0 plain pause, 1 open CONTINUE/QUIT, 2 poll it, 3 poll the quit Yes/No */
     u8 pad22A[0x230 - 0x22A]; /* 0x22A: unconfirmed */

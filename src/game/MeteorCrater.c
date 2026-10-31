@@ -202,7 +202,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         held = extra->held;
         if (flags & 2) {
             if (extra->event != NULL) {
-                if (extra->event->waitFlags & 0x80) {
+                if (extra->event->waitFlags & KERO_WAIT_ENDED) {
                     extra->event = NULL;
                 }
                 return;

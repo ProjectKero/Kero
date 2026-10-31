@@ -20,7 +20,7 @@ s32 IsModelAnimPastMarker(Actor *actor);
  * (the actor's own pos, or where it wants to go) receives the result. */
 void SettleYOnGround(Actor *actor, Vec *pos);
 
-void SetRenderSlotMarker(void *actor, s16 field0x114, s16 field0x7E);
+void SetRenderSlotMarker(void *actor, s16 markerSfx, s16 markerTime);
 void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view);
 
 /* The leader's flags an UpdateFollowerActor follower copies. */

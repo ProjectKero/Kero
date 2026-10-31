@@ -572,7 +572,7 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
     SubmitSceneLights(scene->lights, view);
     scene->activeView->drawStream = scene->drawStream;
     ClearDepthSortedDrawList(scene->drawStream);
-    SetRenderOption(RENDER_OPTION_0x8B, 0);
+    SetRenderOption(RENDER_OPTION_UNUSED_8B, 0);
 
     if ((slot = g_actorTable[10]) != NULL) {
         Actor *next = slot->next;

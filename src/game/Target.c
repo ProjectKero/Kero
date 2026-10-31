@@ -322,7 +322,7 @@ void TickTarget(Scene *scene, Actor *actor) {
     }
     case 3:
         if (extra->event != NULL) {
-            if (extra->event->waitFlags & 0x80) {
+            if (extra->event->waitFlags & KERO_WAIT_ENDED) {
                 extra->flags |= 1;
             }
         } else {

@@ -120,11 +120,11 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
  * and writes 2 fields of its RenderSlotExtraData: markerSfx (+0x114)
  * and markerTime (+0x7E).
  */
-void SetRenderSlotMarker(void *actor, s16 field0x114, s16 field0x7E) {
+void SetRenderSlotMarker(void *actor, s16 markerSfx, s16 markerTime) {
     void *extraData = ((Actor *) actor)->extraData;
 
-    ((RenderSlotExtraData *) extraData)->markerSfx = field0x114;
-    ((RenderSlotExtraData *) extraData)->markerTime = field0x7E;
+    ((RenderSlotExtraData *) extraData)->markerSfx = markerSfx;
+    ((RenderSlotExtraData *) extraData)->markerTime = markerTime;
 }
 
 /**

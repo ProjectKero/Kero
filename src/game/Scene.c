@@ -233,15 +233,15 @@ void ResetScene(void *scene) {
         }
         ResetResourceSlots();
 
-        FREE_IF_USED(base->field0x68);
-        FREE_IF_USED(base->field0x6C);
+        FREE_IF_USED(base->shapeBlob);
+        FREE_IF_USED(base->texCacheBlob);
 
         *(s8 *) ((u8 *) &base->views[0] + 0x2F0) = 0;
         *(s8 *) ((u8 *) &base->views[1] + 0x2F0) = 0;
         *(s8 *) ((u8 *) &base->views[2] + 0x2F0) = 0;
         *(s8 *) ((u8 *) &base->views[3] + 0x2F0) = 0;
         base->activeView = &base->views[0];
-        base->field0x08 = 0;
+        base->unusedOption8B = 0;
         base->focusNode = NULL;
 
         InitSceneView(base->activeView);
@@ -275,8 +275,8 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
 
     scene->spawnQueueAHead = NULL;
     scene->spawnQueueBHead = NULL;
-    scene->field0x18 = NULL;
-    scene->field0x14 = 0;
+    scene->detachedTableNodes = NULL;
+    scene->detachedPlatforms = 0;
     ResolveCourseHandle(scene, path);
 
     for (i = 0; i < 3; i++) {
@@ -289,7 +289,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
             }
         }
     }
-    scene->field0x08 = g_resolvedCourseHandle.sceneRenderParam;
+    scene->unusedOption8B = g_resolvedCourseHandle.sceneRenderParam;
 
     if (scene->skyDome != NULL) {
         ResetSkyDome(scene->skyDome, 6, 8, 128.0f, 128.0f, -8.0f,
@@ -378,8 +378,8 @@ static void InitSceneView(SceneView *view) {
  * @note Match: 100%
  *
  * Walks the sibling chain `node` and the enabled branches below it, moving
- * each type-3 node flagged 0x800 onto the scene's field0x14 list and each
- * flagged 0x8 onto its field0x18 list.
+ * each type-3 node flagged 0x800 onto the scene's detachedPlatforms list and each
+ * flagged 0x8 onto its detachedTableNodes list.
  */
 void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
     do {
@@ -394,8 +394,8 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
                 Actor *next = node->next;
 
                 UnpoolActor(node);
-                node->next = scene->field0x14;
-                scene->field0x14 = node;
+                node->next = scene->detachedPlatforms;
+                scene->detachedPlatforms = node;
                 node = next;
                 continue;
             }
@@ -403,8 +403,8 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
                 Actor *next = node->next;
 
                 UnpoolActor(node);
-                node->next = scene->field0x18;
-                scene->field0x18 = node;
+                node->next = scene->detachedTableNodes;
+                scene->detachedTableNodes = node;
                 node = next;
                 continue;
             }
@@ -496,7 +496,7 @@ void DrawChampionSceneFrame(Scene *scene) {
     ClearDepthSortedDrawList(scene->drawStream);
     ClearActorMarkerQueue(scene->markerQueue);
     scene->deferredNodes = NULL;
-    SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
+    SetRenderOption(RENDER_OPTION_UNUSED_8B, scene->unusedOption8B);
     if (scene->skyDome != NULL) {
         DrawSkyDome(scene->activeView, scene->skyDome);
     }
@@ -569,7 +569,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     ClearDepthSortedDrawList(scene->drawStream);
     ClearActorMarkerQueue(scene->markerQueue);
     scene->deferredNodes = NULL;
-    SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
+    SetRenderOption(RENDER_OPTION_UNUSED_8B, scene->unusedOption8B);
     if (scene->skyDome != NULL) {
         DrawSkyDome(scene->activeView, scene->skyDome);
     }
@@ -840,7 +840,7 @@ void *SpawnSceneModel(void *unused, char **msfPath, char *name) {
  * points `activeView` (+0xC) at that widget and returns it.
  */
 SceneView *ActivateSceneView(Scene *scene, s32 index) {
-    scene->views[index].field0x2F2 = 0xFFFF;
+    scene->views[index].ownerRenderSlot = 0xFFFF;
     RemoveSceneSoundListener();
     return scene->activeView = &scene->views[index];
 }
@@ -856,7 +856,7 @@ SceneView *ActivateSceneView(Scene *scene, s32 index) {
  * the active view, which it returns.
  */
 SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera) {
-    scene->views[index].field0x2F2 = owner->renderSlot;
+    scene->views[index].ownerRenderSlot = owner->renderSlot;
     if (copyCamera != 0) {
         CopySceneViewCamera(&scene->views[index], scene->activeView);
     } else {
@@ -877,7 +877,7 @@ SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera)
 SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCamera) {
     SceneView *cur = scene->activeView;
 
-    if (cur->field0x2F2 != 0xFFFF && cur->field0x2F2 == actor->renderSlot) {
+    if (cur->ownerRenderSlot != 0xFFFF && cur->ownerRenderSlot == actor->renderSlot) {
         if (copyCamera != 0) {
             CopySceneViewCamera(&scene->views[index], cur);
         }
@@ -905,12 +905,12 @@ void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot) {
  * @note Match: 100%
  *
  * The lowest bottom (pos.y + extentMin.y) of the actors on the
- * `g_scene->field0x18` list and of the collision tree root
+ * `g_scene->detachedTableNodes` list and of the collision tree root
  * (poolNodeListHead's extentMin.y, which has no position), starting from
  * FLT_MAX. ProjectileSweep lowers the world's floor to it.
  */
 f32 FindLowestNodeBottom(void) {
-    Actor *node = g_scene->field0x18;
+    Actor *node = g_scene->detachedTableNodes;
     f32 lowest = FLT_MAX;
     Actor *root;
 
