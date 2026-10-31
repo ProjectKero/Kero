@@ -120,7 +120,7 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
  */
 void InitMusicStreamState(void) {
     memset(&g_musicStreamState, 0, sizeof(g_musicStreamState));
-    g_musicStreamState.phase = 1;
+    g_musicStreamState.phase = MUSIC_STREAM_PHASE_OPEN;
 }
 
 /**
@@ -193,10 +193,10 @@ void OnMusicStreamPrepared(s32 result, DVDFileInfo *info) {
         if (state->rateFlagLow == 0) {
             DVDStopStreamAtEndAsync(&info->cb, NULL);
         }
-        state->phase = 3;
+        state->phase = MUSIC_STREAM_PHASE_PLAYING;
         return;
     }
-    state->phase = 2;
+    state->phase = MUSIC_STREAM_PHASE_PREPARE;
 }
 
 /**
@@ -215,10 +215,10 @@ void HandleDvdCancelStreamCallback(s32 result, struct DVDCommandBlock *block) {
     MusicStreamState *state = &g_musicStreamState;
 
     if (result == 0) {
-        state->phase = 6;
+        state->phase = MUSIC_STREAM_PHASE_CLOSE;
         return;
     }
-    state->phase = 5;
+    state->phase = MUSIC_STREAM_PHASE_CANCEL;
 }
 
 /**
@@ -258,10 +258,10 @@ void UpdateMusicStreamState(void) {
     }
 
     switch (state->phase) {
-    case 0:
+    case MUSIC_STREAM_PHASE_PENDING:
         break;
 
-    case 1:
+    case MUSIC_STREAM_PHASE_OPEN:
         if (state->requestFlag == 0) {
             break;
         }
@@ -270,25 +270,25 @@ void UpdateMusicStreamState(void) {
         }
         state->requestFlag = 0;
         state->pendingRetry = 0x20;
-        state->phase = 2;
+        state->phase = MUSIC_STREAM_PHASE_PREPARE;
         break;
 
-    case 2:
+    case MUSIC_STREAM_PHASE_PREPARE:
         if (state->cancelFlag != 0 || state->requestFlag != 0) {
             state->cancelFlag = 0;
-            state->phase = 6;
+            state->phase = MUSIC_STREAM_PHASE_CLOSE;
         } else {
-            state->phase = 0;
+            state->phase = MUSIC_STREAM_PHASE_PENDING;
             if (!DVDPrepareStreamAsync(&state->fileInfo, 0, 0, OnMusicStreamPrepared)) {
-                state->phase = 2;
+                state->phase = MUSIC_STREAM_PHASE_PREPARE;
             }
         }
         break;
 
-    case 3:
+    case MUSIC_STREAM_PHASE_PLAYING:
         if (state->cancelFlag != 0 || state->requestFlag != 0) {
             state->cancelFlag = 0;
-            state->phase = 4;
+            state->phase = MUSIC_STREAM_PHASE_FADE_OUT;
         } else {
             s32 vol = (state->current * GetMusicStreamVolume()) / 32512;
             AISetStreamVolLeft(vol);
@@ -296,9 +296,9 @@ void UpdateMusicStreamState(void) {
         }
         break;
 
-    case 4:
+    case MUSIC_STREAM_PHASE_FADE_OUT:
         if (state->pendingRetry == 0) {
-            state->phase = 5;
+            state->phase = MUSIC_STREAM_PHASE_CANCEL;
         } else {
             s32 vol = (state->pendingRetry * (state->current * GetMusicStreamVolume())) / 0xFE000;
 
@@ -308,17 +308,17 @@ void UpdateMusicStreamState(void) {
         }
         break;
 
-    case 5:
-        state->phase = 0;
+    case MUSIC_STREAM_PHASE_CANCEL:
+        state->phase = MUSIC_STREAM_PHASE_PENDING;
         if (!DVDCancelStreamAsync(&state->fileInfo.cb, HandleDvdCancelStreamCallback)) {
-            state->phase = 5;
+            state->phase = MUSIC_STREAM_PHASE_CANCEL;
         }
         break;
 
-    case 6:
+    case MUSIC_STREAM_PHASE_CLOSE:
         AISetStreamPlayState(0);
         DVDClose(&state->fileInfo);
-        state->phase = 1;
+        state->phase = MUSIC_STREAM_PHASE_OPEN;
         break;
     }
 }

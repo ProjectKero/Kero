@@ -4,6 +4,17 @@
 #include <dolphin/types.h>
 #include <dolphin/dvd.h>
 
+/* MusicStreamState.phase: the DVD music stream's state machine. */
+typedef enum MusicStreamPhase {
+    MUSIC_STREAM_PHASE_PENDING = 0,   /* a DVD command is outstanding; its callback sets the next phase */
+    MUSIC_STREAM_PHASE_OPEN = 1,      /* waits for a request, then opens the file */
+    MUSIC_STREAM_PHASE_PREPARE = 2,   /* prepares the stream (or aborts on a cancel or a new request) */
+    MUSIC_STREAM_PHASE_PLAYING = 3,   /* sets the AI stream volume every frame */
+    MUSIC_STREAM_PHASE_FADE_OUT = 4,  /* fades out over `pendingRetry` frames */
+    MUSIC_STREAM_PHASE_CANCEL = 5,    /* cancels the stream */
+    MUSIC_STREAM_PHASE_CLOSE = 6      /* closes the file and returns to OPEN */
+} MusicStreamPhase;
+
 /**
  * Persistent state of the per-frame music-stream (background audio) state
  * machine (g_musicStreamState, defined in game/DolphinRuntimeState.c).
@@ -50,7 +61,7 @@
  *  - pad50: trailing bytes (+0x50-+0x6F) that nothing reads or writes.
  */
 typedef struct MusicStreamState {
-    u8 phase;           /* +0x00 */
+    u8 phase;           /* +0x00: a MusicStreamPhase */
     u8 rateFlagLow;      /* +0x01 */
     u8 rateSelect;       /* +0x02 - unshifted bit 1, only ever tested != 0 */
     u8 requestFlag;      /* +0x03 */
