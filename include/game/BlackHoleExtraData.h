@@ -10,6 +10,20 @@
 #define BLACK_HOLE_FLAG_PARTNER_STARTED 1 /* set by the linked hole when it starts this one */
 #define BLACK_HOLE_FLAG_ARRIVAL_RAN 2     /* the arrival event has run */
 
+/* BlackHoleExtraData.state: one gadget takes the player's ball in and hands it on to its partner
+ * (`next`), which releases it. */
+typedef enum BlackHoleState {
+    BLACK_HOLE_STATE_IDLE = 0,        /* waits for a ball to touch it */
+    BLACK_HOLE_STATE_ENTER = 1,       /* the ball is in: runs the entry event, starts the transfer */
+    BLACK_HOLE_STATE_TRANSFER = 2,    /* the ball is carried to the partner over five seconds */
+    BLACK_HOLE_STATE_SENT_WAIT = 3,   /* handed over: waits for the player to be gone */
+    BLACK_HOLE_STATE_RECEIVE = 4,     /* the partner's side: opens up and starts its sound */
+    BLACK_HOLE_STATE_RELEASE = 5,     /* spins for three seconds, then launches the ball */
+    BLACK_HOLE_STATE_CLOSING = 6,     /* the opening winds down for a second */
+    BLACK_HOLE_STATE_CLOSED_WAIT = 7, /* waits for the player to be gone */
+    BLACK_HOLE_STATE_RESET = 8        /* restores the event logs and parts, back to IDLE (also the state after Init) */
+} BlackHoleState;
+
 /* The state block of a gadget that hands an actor on to the next gadget
  * (TickBlackHole and the handoff states). Only the fields that handler touches are named. */
 typedef struct BlackHoleExtraData {
@@ -17,7 +31,7 @@ typedef struct BlackHoleExtraData {
     Actor *object;          /* 0x1C: the actor being handed on, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
     u8 flags;               /* 0x24: BLACK_HOLE_FLAG_* */
-    u8 state;               /* 0x25 */
+    u8 state;               /* 0x25: a BlackHoleState */
     u8 resetValue;          /* 0x26: cleared with `state` when the handoff ends; nothing reads it */
     Vec axis;               /* 0x28: HitBlackHoleTag: normal of the plane through the dest, the object and where it came from */
     Vec from;               /* 0x34: where the object started */

@@ -81,8 +81,8 @@ void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *se
     secondLinked->u.frames.backLink = second;
     firstExtra->next = second;
     secondExtra->next = first;
-    firstExtra->state = 8;
-    secondExtra->state = 8;
+    firstExtra->state = BLACK_HOLE_STATE_RESET;
+    secondExtra->state = BLACK_HOLE_STATE_RESET;
     InitCtxSubtypeAndAllocExtraData(firstTag, ACTOR_CODE_BLACK_HOLE_TAG);
     InitCtxSubtypeAndAllocExtraData(secondTag, ACTOR_CODE_BLACK_HOLE_TAG);
     secondTagExtra = secondTag->extraData;
@@ -184,10 +184,10 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
         object->pos = next->dest->pos;
         next->timer = 0.0f;
         StartActorEvent(next->dest, 2);
-        next->state = 4;
+        next->state = BLACK_HOLE_STATE_RECEIVE;
         ctx->object = NULL;
         ctx->timer = 0.0f;
-        ctx->state = 3;
+        ctx->state = BLACK_HOLE_STATE_SENT_WAIT;
         return 1;
     }
     if (ctx->timer < 1.0f) {
@@ -272,7 +272,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
         }
         PlaySfxAtPositionB(SFX_BLACK_HOLE_EXIT, &actor->pos, 50.0f);
         ctx->timer = 0.0f;
-        ctx->state = 6;
+        ctx->state = BLACK_HOLE_STATE_CLOSING;
         return 1;
     }
     AxisAngleToMtx44(turn.m, &ctx->dest->rot[2], -25.132742f * scene->frameDt);
@@ -322,41 +322,41 @@ void TickBlackHole(Scene *scene, Actor *actor) {
     BlackHoleExtraData *ctx = actor->extraData;
 
     switch (ctx->state) {
-    case 1:
+    case BLACK_HOLE_STATE_ENTER:
         StartActorEvent(ctx->dest, 1);
         ctx->timer = 0.0f;
-        ctx->state = 2;
+        ctx->state = BLACK_HOLE_STATE_TRANSFER;
         break;
-    case 2:
+    case BLACK_HOLE_STATE_TRANSFER:
         UpdateBlackHoleTransfer(scene, actor, ctx);
         break;
-    case 3:
+    case BLACK_HOLE_STATE_SENT_WAIT:
         if (g_levelData->player == NULL) {
-            ctx->state = 8;
+            ctx->state = BLACK_HOLE_STATE_RESET;
         }
         break;
-    case 4: {
+    case BLACK_HOLE_STATE_RECEIVE: {
         BlackHoleExtraData *next;
 
         ctx->timer = 0.0f;
-        ctx->state = 5;
+        ctx->state = BLACK_HOLE_STATE_RELEASE;
         ShowBlackHoleParts(ctx);
         next = ctx->next->extraData;
         ShowBlackHoleParts(next);
         ctx->effect = SpawnSfxEmitterActor(SFX_BLACK_HOLE_ACTIVE, actor, 20.0f);
         break;
     }
-    case 5:
+    case BLACK_HOLE_STATE_RELEASE:
         UpdateBlackHoleRelease(scene, actor, ctx);
         break;
-    case 6: {
+    case BLACK_HOLE_STATE_CLOSING: {
         PlainMtx44 turn;
         Vec *basis;
 
         ctx->timer += scene->frameDt;
         if (ctx->timer >= 1.0f) {
             StartActorEvent(ctx->dest, 4);
-            ctx->state = 7;
+            ctx->state = BLACK_HOLE_STATE_CLOSED_WAIT;
             break;
         }
         AxisAngleToMtx44(turn.m, &ctx->dest->rot[2], -25.132742f * (1.0f - ctx->timer) * scene->frameDt);
@@ -370,13 +370,13 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         NormalizeVec3(&basis[1]);
         break;
     }
-    case 7:
+    case BLACK_HOLE_STATE_CLOSED_WAIT:
         if (g_levelData->player == NULL) {
             ctx->timer = 0.0f;
-            ctx->state = 8;
+            ctx->state = BLACK_HOLE_STATE_RESET;
         }
         break;
-    case 8: {
+    case BLACK_HOLE_STATE_RESET: {
         BlackHoleExtraData *next;
         s32 i;
         PairedTimedEventLogs *logs;
@@ -399,7 +399,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         ctx->flags &= ~BLACK_HOLE_FLAG_ARRIVAL_RAN;
         ctx->resetValue = 0;
         ctx->timer = 0.0f;
-        ctx->state = 0;
+        ctx->state = BLACK_HOLE_STATE_IDLE;
         break;
     }
     }
@@ -451,7 +451,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
         return 0;
     }
 
-    if (linkedExtra->state == 0) {
+    if (linkedExtra->state == BLACK_HOLE_STATE_IDLE) {
         RenderSlotExtraData *moverExtra = mover->extraData;
 
         if (!(moverExtra->flags & RENDER_SLOT_REWOUND)) {
@@ -484,7 +484,7 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
             }
 
             linkedExtra->flags |= BLACK_HOLE_FLAG_PARTNER_STARTED;
-            linkedExtra->state = 1;
+            linkedExtra->state = BLACK_HOLE_STATE_ENTER;
             return 1;
         }
     }
