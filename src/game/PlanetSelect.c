@@ -356,8 +356,8 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
     if (state->phaseStarted == 0) {
         state->widget = AllocWidgetRecord(0x4A, 0x13C, 0xE, 5);
         if (state->widget != NULL) {
-            state->widget->flags &= ~0x2000;
-            state->widget->flags |= 0x8C20;
+            state->widget->flags &= ~WIDGET_FLAG_OPENING;
+            state->widget->flags |= WIDGET_FLAG_NO_WAIT | WIDGET_FLAG_NO_BOX | WIDGET_FLAG_REVEAL_ALL | WIDGET_FLAG_AUTO_CLOSE;
             SetWidgetTextOrigin(state->widget, 8, 8);
             state->widget->color = 0xFFFFFFFF;
             SetWidgetRecordCellSize(state->widget, 0x12, 0x18);

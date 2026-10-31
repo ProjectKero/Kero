@@ -1096,13 +1096,13 @@ void InitSaveScreenState(void) {
 
         state->widget = AllocWidgetRecord(0x20, 0xE0, 0x14, 8);
         if (state->widget != NULL) {
-            state->widget->flags &= ~0x2000;
-            state->widget->flags |= 0x8400;
+            state->widget->flags &= ~WIDGET_FLAG_OPENING;
+            state->widget->flags |= WIDGET_FLAG_NO_WAIT | WIDGET_FLAG_REVEAL_ALL;
             SetWidgetTextOrigin(state->widget, 0x14, 0x10);
             state->widget->color = 0xC8FF;
             SetWidgetRecordCellSize(state->widget, 0xA, 0x16);
             state->widget->boxWidth += 0xA;
-            state->widget->flags |= 4;
+            state->widget->flags |= WIDGET_FLAG_HIDDEN;
         }
 
         state->fileLength = 0x4000;
@@ -1257,9 +1257,9 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
             ClearWidgetRecordText(state->widget);
             if (state->messageKind > 0) {
                 SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][state->messageKind - 1]);
-                state->widget->flags &= ~4;
+                state->widget->flags &= ~WIDGET_FLAG_HIDDEN;
             } else {
-                state->widget->flags |= 4;
+                state->widget->flags |= WIDGET_FLAG_HIDDEN;
             }
             state->prevMessageKind = state->messageKind;
         }
@@ -1334,7 +1334,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
     u32 bits;
 
     if (state->subStep == 0) {
-        state->widget->flags |= 4;
+        state->widget->flags |= WIDGET_FLAG_HIDDEN;
 
         if (state->popup != NULL) {
             ReleasePadTriggerPopupRecord(state->popup);
@@ -1376,7 +1376,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 
     case 1:
     case 3:
-        state->flags |= 1;
+        state->flags |= SAVE_SELECT_FLAG_CRAWL_A;
 
         if ((pad->trg & (PAD_BUTTON_DOWN | PAD_BUTTON_UP | PAD_SYNTH_SUBSTICK_UP |
                 PAD_SYNTH_SUBSTICK_DOWN | PAD_SYNTH_STICK_UP | PAD_SYNTH_STICK_DOWN)) != 0) {
@@ -1394,7 +1394,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
                 PlayUISound(SFX_MENU_SELECT);
             }
             events->globals[SCRIPT_GLOBAL_DIALOG_STEP] += 1;
-            state->flags &= ~1;
+            state->flags &= ~SAVE_SELECT_FLAG_CRAWL_A;
         }
         break;
 
@@ -1499,7 +1499,7 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 nextState;
 
     if (state->subStep == 0) {
-        state->flags &= 0xFFF0FFFF;
+        state->flags &= ~SAVE_SELECT_FLAGS_MESSAGES_4_TO_6;
         state->recordCount = 0;
         state->unused69 = 0;
         state->cardStatus = 0;
@@ -1806,7 +1806,7 @@ static inline void OpenSaveConfirm(SaveSlotSelectState *state, s32 message, s32 
 
 /* Closes the confirm popup, setting its widget's flag 4. */
 static inline void CloseSaveConfirm(SaveSlotSelectState *state) {
-    state->widget->flags |= 4;
+    state->widget->flags |= WIDGET_FLAG_HIDDEN;
     ReleasePadTriggerPopupRecord(state->popup);
     state->popup = NULL;
 }
@@ -2374,7 +2374,7 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
         DrawQuad(&g_saveCrawlRects[5], 1);
     }
 
-    if (state->flags & 2) {
+    if (state->flags & SAVE_SELECT_FLAG_CRAWL_B) {
         DrawQuad(&g_saveCrawlRects[9], 1);
     }
 

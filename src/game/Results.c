@@ -1573,7 +1573,7 @@ void CreateResultsWidget(s32 x, s32 y, s32 cols, s32 rows) {
     resultsScreenContext->widget = AllocWidgetRecord(x, y, cols, rows);
     f1 = 0.5f;
     f2 = f1;
-    resultsScreenContext->widget->flags |= 0x400;
+    resultsScreenContext->widget->flags |= WIDGET_FLAG_REVEAL_ALL;
     SetWidgetRecordPivot(resultsScreenContext->widget, f1, f2);
     SetWidgetRecordTick(resultsScreenContext->widget, TickResultsQuadWidget, 0x10, 0);
     resultsScreenContext->widget->color = 0x80FF;
@@ -1614,7 +1614,7 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
     case 2:
         break;
     case 3:
-        record->flags |= 0x800;
+        record->flags |= WIDGET_FLAG_NO_BOX;
         BindTexture(g_resultsScreenContext->texCache[0].boundIndex);
         SetRenderOption(0x18, 1);
         SetPosS16TexVtxFormat();
@@ -1640,7 +1640,7 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
     if (context->widget != NULL) {
         context->widget->col = col;
         context->widget->row = row;
-        context->widget->flags &= ~0x200;
+        context->widget->flags &= ~WIDGET_FLAG_NEW_LINE;
         SetWidgetRecordText(context->widget, text);
     }
 }

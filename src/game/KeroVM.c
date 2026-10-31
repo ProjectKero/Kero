@@ -859,7 +859,7 @@ void OpShowMessage(KeroFiber *dest) {
 
         dest->waitFlags |= 0x10;
         dest->blockFlags |= 0xC0;
-        widget->flags &= ~0x8000;
+        widget->flags &= ~WIDGET_FLAG_NO_WAIT;
         SetWidgetRecordFormattedText(widget, resolved, NULL);
     }
 
@@ -1001,7 +1001,7 @@ void OpShowMessageNoWait(KeroFiber *record, void *stack) {
 
         record->waitFlags |= 0x10;
         record->blockFlags |= 0xC0;
-        widget->flags |= 0x8000;
+        widget->flags |= WIDGET_FLAG_NO_WAIT;
         SetWidgetRecordFormattedText(widget, resolved, NULL);
     }
 }

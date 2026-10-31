@@ -341,11 +341,11 @@ void DrawStrokePlayWidgetRecords(void) {
             }
             mask &= ~bit;
 
-            if (mgr->records[i].glyphs == NULL || (mgr->records[i].flags & 4)) {
+            if (mgr->records[i].glyphs == NULL || (mgr->records[i].flags & WIDGET_FLAG_HIDDEN)) {
                 continue;
             }
 
-            if (!(mgr->records[i].flags & 0x800)) {
+            if (!(mgr->records[i].flags & WIDGET_FLAG_NO_BOX)) {
                 EnableBlendingB();
                 BindTexture(textureId);
                 SetTexturedQuadState(1);
@@ -353,7 +353,7 @@ void DrawStrokePlayWidgetRecords(void) {
                 DrawQuad(&g_strokePlayHudRects[1], 1);
                 DrawQuad(&g_strokePlayHudRects[2], 1);
                 DrawQuadAtCorners(&g_strokePlayHudRects[3], 1, 225, 28, 561, 140);
-                if (mgr->records[i].flags & 0x4000) {
+                if (mgr->records[i].flags & WIDGET_FLAG_WAITING) {
                     DrawQuad(&g_strokePlayHudRects[4], 1);
                 }
             }

@@ -141,8 +141,8 @@ static inline void LoadJpTitleOptions(JpTitleState *ctx) {
 static inline void OpenJpTitleMenuWidget(JpTitleState *ctx, s32 y) {
     ctx->widget = AllocWidgetRecord(0x60, y, 0x14, 2);
     if (ctx->widget != NULL) {
-        ctx->widget->flags &= ~0x2000;
-        ctx->widget->flags |= 0x8C20;
+        ctx->widget->flags &= ~WIDGET_FLAG_OPENING;
+        ctx->widget->flags |= WIDGET_FLAG_NO_WAIT | WIDGET_FLAG_NO_BOX | WIDGET_FLAG_REVEAL_ALL | WIDGET_FLAG_AUTO_CLOSE;
         ctx->widget->color = -1;
     }
 }

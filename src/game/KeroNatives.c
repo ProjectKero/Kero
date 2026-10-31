@@ -557,7 +557,7 @@ void OpShowFormattedEventMessage(KeroFiber *record, void *stack) {
 
             record->waitFlags |= 0x10;
             record->blockFlags |= 0xc0;
-            obj->flags |= 0x8000;
+            obj->flags |= WIDGET_FLAG_NO_WAIT;
             SetWidgetRecordFormattedText(obj, resolved, g_eventMessageArgs);
         }
     }

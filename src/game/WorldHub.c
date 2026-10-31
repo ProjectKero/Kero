@@ -1404,8 +1404,8 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->phaseStep == 0) {
         state->cursorWidget = AllocWidgetRecord(0x40, 0x140, 0xE, 5);
         if (state->cursorWidget != NULL) {
-            state->cursorWidget->flags &= ~0x2000;
-            state->cursorWidget->flags |= 0x8C20;
+            state->cursorWidget->flags &= ~WIDGET_FLAG_OPENING;
+            state->cursorWidget->flags |= WIDGET_FLAG_NO_WAIT | WIDGET_FLAG_NO_BOX | WIDGET_FLAG_REVEAL_ALL | WIDGET_FLAG_AUTO_CLOSE;
             SetWidgetTextOrigin(state->cursorWidget, 8, 8);
             state->cursorWidget->color = 0xFFFFFFFF;
             SetWidgetRecordCellSize(state->cursorWidget, 0x12, 0x18);

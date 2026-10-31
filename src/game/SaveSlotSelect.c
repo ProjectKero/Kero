@@ -284,8 +284,8 @@ void InitSaveSlotSelectState(void) {
 
         ctx->widget = (void *) AllocWidgetRecord(6, 0xE0, 0x14, 8);
         if (ctx->widget != NULL) {
-            ctx->widget->flags &= ~0x2000;
-            ctx->widget->flags |= 0x8400;
+            ctx->widget->flags &= ~WIDGET_FLAG_OPENING;
+            ctx->widget->flags |= WIDGET_FLAG_NO_WAIT | WIDGET_FLAG_REVEAL_ALL;
             {
                 WidgetRecord *widget = ctx->widget;
 
@@ -294,7 +294,7 @@ void InitSaveSlotSelectState(void) {
             ctx->widget->color = 0xC8FF;
             SetWidgetRecordCellSize(ctx->widget, 0xA, 0x16);
             ctx->widget->boxWidth += 0xA;
-            ctx->widget->flags |= 4;
+            ctx->widget->flags |= WIDGET_FLAG_HIDDEN;
         }
 
         ctx->fileLength = 0x4000;
@@ -420,9 +420,9 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
             ClearWidgetRecordText(item->widget);
             if (item->messageKind > 0) {
                 SetWidgetRecordText(item->widget, g_saveMessageTexts[GetLanguage()][item->messageKind - 1]);
-                item->widget->flags &= ~4;
+                item->widget->flags &= ~WIDGET_FLAG_HIDDEN;
             } else {
-                item->widget->flags |= 4;
+                item->widget->flags |= WIDGET_FLAG_HIDDEN;
             }
             item->prevMessageKind = item->messageKind;
         }
@@ -539,7 +539,7 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 nextPhase;
 
     if (state->subStep == 0) {
-        state->flags &= 0xFFF0FFC0;
+        state->flags &= ~(SAVE_SELECT_FLAGS_MESSAGES_4_TO_6 | SAVE_SELECT_FLAG_CRAWL_A | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_UNUSED_4 | SAVE_SELECT_FLAG_UNUSED_8 | SAVE_SELECT_FLAG_UNUSED_10 | SAVE_SELECT_FLAG_UNUSED_20);
         state->recordCount = 0;
         state->unused69 = 0;
         state->cardStatus = 0;
@@ -917,7 +917,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         messageKind2 = state->messageKind;
         switch (messageKind2) {
         case 4:
-            state->flags |= 0x10000;
+            state->flags |= SAVE_SELECT_FLAG_MESSAGE_4_SEEN;
             state->newSaveFile = 1U;
             break;
         case 1:
@@ -925,22 +925,22 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             state->cardStatus = 3U;
             break;
         case 5:
-            state->flags |= 0x40000;
+            state->flags |= SAVE_SELECT_FLAG_MESSAGE_5_SEEN;
             state->cardStatus = 2U;
             state->newSaveFile = 1U;
             break;
         case 6:
-            state->flags |= 0x80000;
+            state->flags |= SAVE_SELECT_FLAG_MESSAGE_6_SEEN;
             state->cardStatus = 1U;
             break;
         case 7:
-            state->flags |= 0x100000;
+            state->flags |= SAVE_SELECT_FLAG_MESSAGE_7_SEEN;
             state->cardStatus = 1U;
             break;
         }
-        state->flags |= 0xB;
+        state->flags |= SAVE_SELECT_FLAG_UNUSED_8 | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_CRAWL_A;
         if ((state->newSaveFile == 0) && (state->savedSlotCount != 0)) {
-            state->flags |= 4;
+            state->flags |= SAVE_SELECT_FLAG_UNUSED_4;
         }
         state->subStep += 1;
     }
@@ -1050,7 +1050,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             return 2;
         }
         g_saveDataBuffer.isNewFile = newSaveFile2;
-        if ((state->flags & 0x1F0000) || (state->cardStatus != 1)) {
+        if ((state->flags & SAVE_SELECT_FLAGS_MESSAGES_SEEN) || (state->cardStatus != 1)) {
             return 0xF;
         }
         return 0xE;
@@ -1076,7 +1076,7 @@ void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
     ClearWidgetRecordText(state->widget);
     messages = g_saveMessageTexts[GetLanguage()];
     SetWidgetRecordText(state->widget, messages[code - 1]);
-    state->widget->flags &= ~4;
+    state->widget->flags &= ~WIDGET_FLAG_HIDDEN;
     state->prevMessageKind = 0;
     state->messageKind = 0;
 }
@@ -1086,7 +1086,7 @@ void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
 static inline void OpenSaveSlotConfirm(SaveSlotSelectState *state, s32 selected) {
     state->prevMessageKind = 0;
     state->messageKind = 0;
-    state->flags &= ~7;
+    state->flags &= ~(SAVE_SELECT_FLAG_UNUSED_4 | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_CRAWL_A);
     state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, selected);
     state->subStep = 1;
 }
@@ -1109,7 +1109,7 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     if (state->subStep == 0) {
         ClearWidgetRecordText(state->widget);
         SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][9]);
-        state->widget->flags = (state->widget->flags & ~4);
+        state->widget->flags = (state->widget->flags & ~WIDGET_FLAG_HIDDEN);
         OpenSaveSlotConfirm(state, 0);
     }
     switch (ClassifyCardProbe(state, 0)) {
@@ -1127,14 +1127,14 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     if (result == -1 && GetPadTriggerPopupResult(state->popup, &answer) != 0) {
         if (answer == 0) {
             result = 0xD;
-        } else if (state->flags & 0x1F0000) {
+        } else if (state->flags & SAVE_SELECT_FLAGS_MESSAGES_SEEN) {
             result = 0xF;
         } else {
             result = 2;
         }
     }
     if (result != -1) {
-        state->widget->flags |= 4;
+        state->widget->flags |= WIDGET_FLAG_HIDDEN;
         ReleasePadTriggerPopupRecord(state->popup);
         state->popup = NULL;
     }
@@ -1165,7 +1165,7 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 d
         ClearWidgetRecordText(state->widget);
         SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][8]);
         widget3 = state->widget;
-        widgetFlags = widget3->flags & ~4;
+        widgetFlags = widget3->flags & ~WIDGET_FLAG_HIDDEN;
         widget3->flags = widgetFlags;
         OpenSaveSlotConfirm(state, 1);
     }
@@ -1202,7 +1202,7 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 d
     }
     if (result != -1) {
         widget2 = state->widget;
-        widget2->flags |= 4;
+        widget2->flags |= WIDGET_FLAG_HIDDEN;
         ReleasePadTriggerPopupRecord(state->popup);
         state->popup = NULL;
     }
@@ -1238,7 +1238,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         ClearWidgetRecordText(state->widget);
         SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][1]);
         widget2 = state->widget;
-        widgetFlags = widget2->flags & ~4;
+        widgetFlags = widget2->flags & ~WIDGET_FLAG_HIDDEN;
         widget2->flags = widgetFlags;
         OpenSaveSlotConfirm(state, 1);
         break;
@@ -1277,7 +1277,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         }
         if ((result != -1) || (state->subStep != 1)) {
             widget = state->widget;
-            widget->flags |= 4;
+            widget->flags |= WIDGET_FLAG_HIDDEN;
             ReleasePadTriggerPopupRecord(state->popup);
             state->popup = NULL;
         }
@@ -1341,7 +1341,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
         }
         ClearWidgetRecordText(state->widget);
         SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][2]);
-        state->widget->flags = (state->widget->flags & ~4);
+        state->widget->flags = (state->widget->flags & ~WIDGET_FLAG_HIDDEN);
         OpenSaveSlotConfirm(state, 1);
         break;
     case 1:
@@ -1374,7 +1374,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
             }
         }
         if (result != -1 || state->subStep != 1) {
-            state->widget->flags |= 4;
+            state->widget->flags |= WIDGET_FLAG_HIDDEN;
             ReleasePadTriggerPopupRecord(state->popup);
             state->popup = NULL;
         }
@@ -1447,12 +1447,12 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
         ClearWidgetRecordText(state->widget);
         SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][11]);
         widget = state->widget;
-        widgetFlags = widget->flags & ~4;
+        widgetFlags = widget->flags & ~WIDGET_FLAG_HIDDEN;
         widget->flags = widgetFlags;
         state->prevMessageKind = 0;
         state->messageKind = 0;
-        state->flags &= ~0xE;
-        state->flags |= 0x30;
+        state->flags &= ~(SAVE_SELECT_FLAG_UNUSED_8 | SAVE_SELECT_FLAG_UNUSED_4 | SAVE_SELECT_FLAG_CRAWL_B);
+        state->flags |= SAVE_SELECT_FLAG_UNUSED_20 | SAVE_SELECT_FLAG_UNUSED_10;
         state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
         state->unused6F = 1;
         state->subStep = 1U;
@@ -1494,7 +1494,7 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
     }
     if (result != -1) {
         widget2 = state->widget;
-        widget2->flags |= 4;
+        widget2->flags |= WIDGET_FLAG_HIDDEN;
         ReleasePadTriggerPopupRecord(state->popup);
         state->popup = NULL;
     }
@@ -1516,7 +1516,7 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
     u8 prevPhase2;
 
     if (state->subStep == 0) {
-        state->flags &= ~0x26;
+        state->flags &= ~(SAVE_SELECT_FLAG_UNUSED_20 | SAVE_SELECT_FLAG_UNUSED_4 | SAVE_SELECT_FLAG_CRAWL_B);
         state->prevMessageKind = 0;
         if (state->deleteMode != 0) {
             state->messageKind = 0x13;

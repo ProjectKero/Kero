@@ -123,7 +123,7 @@ static inline void ResetWidgetText(WidgetRecord *record) {
     record->col = record->indentCol;
     record->lineWidth = record->indentCol * record->measureCellWidth;
     record->row = 0;
-    record->flags &= ~0x200;
+    record->flags &= ~WIDGET_FLAG_NEW_LINE;
 }
 
 /* Control code 0x0F and its sub-code: 0 n stores n in typewriterDelay
@@ -201,7 +201,7 @@ static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
     if (record->glyphs == NULL) {
         return;
     }
-    if (record->flags & 4) {
+    if (record->flags & WIDGET_FLAG_HIDDEN) {
         return;
     }
 
@@ -598,7 +598,7 @@ void NewWidgetTextLine(WidgetRecord *record) {
         memcpy(record->glyphs, record->glyphs + record->cols, record->cols * (record->rows - 1) * 4);
         memset(record->glyphs + (record->rows - 1) * record->cols, 0, record->cols * 4);
     }
-    record->flags &= ~0x200;
+    record->flags &= ~WIDGET_FLAG_NEW_LINE;
 }
 
 /**
@@ -649,38 +649,38 @@ void AdvanceMessageTypewriter(WidgetRecord *record, s32 flags, f32 dt) {
             if (ResumeSavedText(record)) {
                 continue;
             }
-            if (!(record->flags & 0x8000)) {
+            if (!(record->flags & WIDGET_FLAG_NO_WAIT)) {
                 if (skipWaits == 0) {
-                    record->flags |= 0x4000;
+                    record->flags |= WIDGET_FLAG_WAITING;
                     record->textPos--;
                     return;
                 }
-                record->flags &= ~0x4000;
+                record->flags &= ~WIDGET_FLAG_WAITING;
                 if (record->col > record->indentCol) {
-                    record->flags |= 0x200;
+                    record->flags |= WIDGET_FLAG_NEW_LINE;
                 }
                 PlayUISound(SFX_MESSAGE_CLOSE);
             }
-            record->flags &= ~0x2;
+            record->flags &= ~WIDGET_FLAG_HOLD;
             record->text = NULL;
             return;
         case 0xB:
-            record->flags &= ~0x2;
+            record->flags &= ~WIDGET_FLAG_HOLD;
             if (pageBreakInput == 0) {
-                record->flags |= 0x4000;
+                record->flags |= WIDGET_FLAG_WAITING;
                 record->textPos--;
                 return;
             }
-            record->flags &= ~0x4000;
+            record->flags &= ~WIDGET_FLAG_WAITING;
             if (holdInput != 0) {
-                record->flags |= 0x2;
+                record->flags |= WIDGET_FLAG_HOLD;
             }
             if (record->col > record->indentCol) {
-                record->flags |= 0x200;
+                record->flags |= WIDGET_FLAG_NEW_LINE;
             }
             continue;
         case 0xD:
-            record->flags |= 0x200;
+            record->flags |= WIDGET_FLAG_NEW_LINE;
             break;
         case 0xE:
             if (record->indentCol != 0) {
@@ -718,9 +718,9 @@ void AdvanceMessageTypewriter(WidgetRecord *record, s32 flags, f32 dt) {
             }
         }
 
-        if ((record->flags & 0x200) || record->lineWidth >= record->cols * record->measureCellWidth) {
+        if ((record->flags & WIDGET_FLAG_NEW_LINE) || record->lineWidth >= record->cols * record->measureCellWidth) {
             NewWidgetTextLine(record);
-            if (!(record->flags & 0x402)) {
+            if (!(record->flags & (WIDGET_FLAG_REVEAL_ALL | WIDGET_FLAG_HOLD))) {
                 break;
             }
         }
@@ -809,11 +809,11 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
         }
 
         if (record->phase >= 1.0f) {
-            if (record->flags & 0x1000) {
+            if (record->flags & WIDGET_FLAG_CLOSING) {
                 FreeRecordHeapBuffers(record);
                 return;
             }
-            record->flags &= ~0x3000;
+            record->flags &= ~(WIDGET_FLAG_OPENING | WIDGET_FLAG_CLOSING);
         }
         record->typewriterDelay = 0;
     } else if (record->typewriterDelay != 0) {
@@ -940,7 +940,7 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
     s32 row;
     u32 color;
 
-    if (record->flags & 0x80) {
+    if (record->flags & WIDGET_FLAG_TINTED) {
         f32 rgba[4];
         u32 packedColor = record->color;
         u32 blendedColor;
