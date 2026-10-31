@@ -13,11 +13,38 @@ typedef struct SlimySlots {
     s32 texture;
 } SlimySlots;
 
+/* SlimyBody.state: the first form catches a player landing on it; the second form pulls in or
+ * swallows a player that comes within reach, holds it for a countdown and launches it. */
+typedef enum SlimyState {
+    SLIMY_STATE_WAIT_ON_TOP = 0, /* a player on top is taken: PRESSED when its pose has no repeats left, else SINKING */
+    SLIMY_STATE_SINKING = 1, /* the player is lowered into it for half a second */
+    SLIMY_STATE_HELD = 2, /* holds the player while it stays on the slimy */
+    SLIMY_STATE_WAIT_ON_TOP_RESTING = 3, /* like WAIT_ON_TOP, for a resting player */
+    SLIMY_STATE_PRESSED = 4, /* the player is pressed down to `pullLimit`, then bounced off */
+    SLIMY_STATE_SETTLING = 5, /* the pull decays */
+    SLIMY_STATE_WAIT_ON_TOP_AGAIN = 6, /* like WAIT_ON_TOP */
+    SLIMY_STATE_WAIT_REACH = 7, /* waits for the player to come within pull or hold reach (second form) */
+    SLIMY_STATE_PULLING_IN = 8, /* a player in pull reach is pulled in for half a second, then launched back */
+    SLIMY_STATE_PULLED = 9, /* waits while the player stays in pull reach */
+    SLIMY_STATE_WAIT_REACH_AGAIN = 10, /* like WAIT_REACH */
+    SLIMY_STATE_UNUSED_11 = 11, /* handled, never entered */
+    SLIMY_STATE_SWALLOW = 12, /* a player in hold reach is taken: hidden, the swallow animation starts */
+    SLIMY_STATE_BOUNCE = 13, /* the pull bounces and decays; when the player is out of hold reach, event 9 */
+    SLIMY_STATE_WAIT_REACH_BOUNCED = 14, /* like WAIT_REACH */
+    SLIMY_STATE_SWALLOW_ANIM = 15, /* handled, nothing to do */
+    SLIMY_STATE_DIGEST_3 = 16, /* 3 seconds on the timer: event 0xE at 2 */
+    SLIMY_STATE_DIGEST_2 = 17, /* event 0xF at 1 */
+    SLIMY_STATE_DIGEST_1 = 18, /* event 0x10 at 0 */
+    SLIMY_STATE_SPIT = 19, /* puts the player above the slimy and launches it */
+    SLIMY_STATE_SPIT_WAIT = 20, /* waits for the player to be gone, back to WAIT_REACH */
+    SLIMY_STATE_UNUSED_21 = 21 /* handled, never entered */
+} SlimyState;
+
 /* The part of the extra data of code 6 (made by InitSlimy) from +0x1C, which
  * the code also reaches through a pointer of its own. Only the fields it sets
  * are named; offsets in the comments are from the start of the extra data. */
 typedef struct SlimyBody {
-    u8 state;               /* 0x1C: the state TickSlimy switches on; cleared at the start */
+    u8 state;               /* 0x1C: a SlimyState; TickSlimy switches on it */
     u8 pauseCount;          /* 0x1D: TickSlimy does nothing while it is nonzero */
     u8 holdingPlayer;       /* 0x1E: set while it has the player; every tick then holds the player's pose at 8 */
     u8 randomizeLaunch;      /* 0x1F: set by SetSlimyLaunchParams: the launch gets random spreads */
