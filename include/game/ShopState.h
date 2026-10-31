@@ -13,11 +13,15 @@
 
 struct PadSlot;
 
+/* ShopState.fullFlags */
+#define SHOP_FULL_STOCK 0x1  /* all five stock slots are full */
+#define SHOP_FULL_COUNTS 0x2 /* every item is held 99 times */
+
 /* One of the three things for sale. */
 typedef struct ShopItem {
     u8 kind;      /* 0x0: 1, 0, 2 for the three counters */
     u8 blocked;   /* 0x1: 0 can be bought, 1 not enough money, 2 already 99, 3 stock full */
-    u8 field2;    /* 0x2 */
+    u8 unused2;   /* 0x2: never accessed */
     u8 count;     /* 0x3: how many the save slot holds */
     u8 pad4[2];
     u16 price;    /* 0x6 */
@@ -28,8 +32,8 @@ typedef struct ShopItem {
 typedef struct ShopState {
     u8 mode;                 /* 0x000: SHOP_GRID_MODE_* */
     u8 tab;                  /* 0x001: which item the cursor is on */
-    u8 field002;             /* 0x002 */
-    u8 field003;             /* 0x003: bit 0 all five stock slots full, bit 1 every item at 99 */
+    u8 countersSelected;     /* 0x002: the cursor is on the item counters rather than the stock */
+    u8 fullFlags;            /* 0x003: SHOP_FULL_* */
     s32 money;               /* 0x004: the money shown, counting toward the save slot's */
     ShopItem items[3];       /* 0x008 */
     struct PadSlot *pads[4]; /* 0x020 */
@@ -47,9 +51,9 @@ typedef struct ShopState {
     f32 spin;                /* 0x0A8: radians, wraps at 2 pi */
     f32 dropY;               /* 0x0AC */
     f32 dropSpeed;           /* 0x0B0 */
-    f32 field0B4;            /* 0x0B4: eases toward 8400 */
+    f32 unused0B4;           /* 0x0B4: eases toward 8400, never read */
     f32 scroll;              /* 0x0B8: wraps at 1 */
-    f32 field0BC[10];        /* 0x0BC */
+    f32 unused0BC[10];       /* 0x0BC: set to 0.5 at init, never read */
     u8 glowAlpha[4];         /* 0x0E4 */
     u8 fadeAlpha[7];         /* 0x0E8: 255 * fadeLevel */
     f32 glowLevel[4];        /* 0x0F0: 255 * glowLevel is glowAlpha */
@@ -58,13 +62,13 @@ typedef struct ShopState {
     DrawItemList textLists[2]; /* 0x2A8: copies of the font binding with their own colors */
     f32 popupX;              /* 0x2F0 */
     f32 popupY;              /* 0x2F4 */
-    f32 field2F8;            /* 0x2F8 */
+    f32 unused2F8;           /* 0x2F8: eased while the purchase popup plays, never read */
     f32 popupScale;          /* 0x2FC */
     f32 popupGoalX;          /* 0x300 */
     f32 popupGoalY;          /* 0x304 */
     s32 stockSlot;           /* 0x308 */
-    f32 field30C;            /* 0x30C */
-    f32 field310;            /* 0x310 */
+    f32 stepTimer;           /* 0x30C: seconds left in the current purchase animation step */
+    f32 popupEase;           /* 0x310: the popup slide, 1 at its start and 0 at its goal */
     f32 fallSpeed;           /* 0x314 */
     u8 stock[5];             /* 0x318: the stocked items, 0xFF for an empty slot */
     u8 stockCount;           /* 0x31D */

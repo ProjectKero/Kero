@@ -95,7 +95,7 @@ extern char **g_saveMessageTexts[6];
  * random 0-5 roll in character select and by SortLevelTransitionPlayers. */
 extern u8 g_holeModePairs[6][2];
 
-/* Per character (characterId): the rival's LevelTransitionPlayer.field2 in
+/* Per character (characterId): the rival's LevelTransitionPlayer.frogKind in
  * a Champion mode course (SetupChampionCourseHole). */
 extern u8 g_rivalPresetIds[20];
 

@@ -24,21 +24,21 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
     params->courseIndex = g_activeCourse->holes[hole].stage;
     params->playerCount = 1;
     params->players[0].id = 0;
-    params->players[0].field2 = 0;
+    params->players[0].frogKind = 0;
     variant = g_currentSaveSlot->partyFrogs[0];
     if (variant != 0) {
-        params->players[0].field2 = variant - 1;
+        params->players[0].frogKind = variant - 1;
     }
     params->players[0].score = score;
     params->players[0].unused1 = 0;
     params->players[0].catapultKind = 0;
     params->players[0].padSlot = 0;
-    params->players[0].fieldA = g_currentSaveSlot->controllerLayout;
+    params->players[0].controlScheme = g_currentSaveSlot->controllerLayout;
     rival = course->characterId;
     if (rival != 0) {
         params->playerCount = 2;
         params->players[1].id = course->characterId;
-        params->players[1].field2 = g_rivalPresetIds[course->characterId];
+        params->players[1].frogKind = g_rivalPresetIds[course->characterId];
         params->players[1].unused1 = 0;
         params->players[1].catapultKind = 0;
         params->players[1].padSlot = -1;

@@ -102,7 +102,7 @@ void *InitSnake(void *target, void *actor, s32 eventIndex, f32 aimX, f32 aimZ) {
  */
 void PauseSnake(Actor *actor) {
     SnakeExtraData *extraData = actor->extraData;
-    extraData->state.field01 += 1;
+    extraData->state.pauseCount += 1;
 }
 
 /**
@@ -115,7 +115,7 @@ void PauseSnake(Actor *actor) {
  */
 void ResumeSnake(Actor *actor) {
     SnakeExtraData *extraData = actor->extraData;
-    extraData->state.field01 -= 1;
+    extraData->state.pauseCount -= 1;
 }
 
 /**
@@ -353,7 +353,7 @@ static inline void LaunchSnakeCaptive(Actor **rec, SnakeState *st, u16 *idx, Vec
         dst->anchor.y = 0.0f;
         dst->anchor.z = dz;
         ResetWalkerForLaunch(player, 0, st->launchSpeed, st->launchLift);
-        st->field05 = 0U;
+        st->playerHeld = 0U;
         {
             u16 count = g_currentSaveSlot->snakeEscapes;
             if (count < 0x32U) {
@@ -380,7 +380,7 @@ static inline void LaunchSnakeCaptive(Actor **rec, SnakeState *st, u16 *idx, Vec
  * escape toward Bottle Cap #21 "Snake".
  *
  * Runs the SnakeState sub-state machine (`st->state`, 0-17) unless
- * `st->field01` is set. Most states gate on the level's player being
+ * `st->pauseCount` is set. Most states gate on the level's player being
  * present and on `g_levelData->flags`' 0x800/0x820 bits; the idle states
  * (13-16) put the target back at `home`, hidden, as soon as a player
  * appears. States 3, 4 and 9 measure the XZ distance or direction between
@@ -390,7 +390,7 @@ static inline void LaunchSnakeCaptive(Actor **rec, SnakeState *st, u16 *idx, Vec
  * States 12 and 17 are TickPieceBurstWait and SpawnPieceBurst.
  *
  * Always finishes by advancing the target's animation by the frame's
- * `frameDt` and clearing `st->field03`; while `st->field05` is set the
+ * `frameDt` and clearing `st->playerNear`; while `st->playerHeld` is set the
  * player is held in pose 8.
  */
 s32 TickSnake(Scene *scene, Actor *actor) {
@@ -398,7 +398,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
     SnakeState *st = &sub->state;
     Actor *rec;
 
-    if (st->field01 == 0) {
+    if (st->pauseCount == 0) {
         switch (st->state) {
         case 0: {
             rec = st->target;
@@ -411,7 +411,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                     }
                 }
                 st->state = 0xCU;
-            } else if (!(g_levelData->flags & 0x820) && (st->field03 != 0)) {
+            } else if (!(g_levelData->flags & 0x820) && (st->playerNear != 0)) {
                 st->state = 1U;
             }
             break;
@@ -428,7 +428,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
                 if (anim->pose == 6) {
                     anim->pose = 8U;
                     st->state = 0x11U;
-                    st->field05 = 1U;
+                    st->playerHeld = 1U;
                     rec->pos.x = st->home.x;
                     rec->pos.y = st->home.y;
                     rec->pos.z = st->home.z;
@@ -668,8 +668,8 @@ s32 TickSnake(Scene *scene, Actor *actor) {
     }
 
     AdvanceAnimTimerAndEvaluate(st->target, scene->frameDt);
-    st->field03 = 0U;
-    if (st->field05 != 0) {
+    st->playerNear = 0U;
+    if (st->playerHeld != 0) {
         ((RenderSlotExtraData *) GetLevelPlayer()->extraData)->pose = 8;
     }
     return 0;

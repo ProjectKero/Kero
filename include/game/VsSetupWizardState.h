@@ -38,20 +38,20 @@ typedef struct VsSetupWizard {
     s32 stickXAccum[4];            /* 0x010: StickToDpad's tilt accumulators */
     s32 stickYAccum[4];            /* 0x020 */
     u8 phase;                      /* 0x030: the wizard page, 0-6 */
-    u8 field31;                    /* 0x031 */
-    s8 field32;                    /* 0x032 */
+    u8 pickingFrog;                /* 0x031: the picker is on the frog list (1) rather than the character list (0) */
+    s8 unused32;                   /* 0x032: set to 1 when a button decides, never read */
     u8 scoringMode;                /* 0x033: which of the two scoring choices is highlighted */
     u8 optionCursor;               /* 0x034: 0-3 */
     u8 slotCursor;                 /* 0x035: 0 to optionCursor */
-    u8 field36;                    /* 0x036 */
+    u8 pickerValue;                /* 0x036: the character or frog the picker is on */
     u8 activePlayer;               /* 0x037: the player whose items and picks are being set */
     u8 subState;                   /* 0x038: 1 the pick list, 2 the item grid */
     u8 listCursor;                 /* 0x039 */
     u8 gridCursor;                 /* 0x03A: row-major over 5 columns */
     u8 pickCount;                  /* 0x03B */
     u8 playerOrder[4];             /* 0x03C: BuildVsPlayerOrder's pad indices, 4 for none */
-    u8 field40[4];                 /* 0x040 */
-    u8 field44[4];                 /* 0x044 */
+    u8 character[4];               /* 0x040: each player character */
+    u8 frogKind[4];                /* 0x044: and frog */
     u8 itemEnabled[17];            /* 0x048 */
     u8 picks[4][5];                /* 0x059: per player, item number + 1, 0 for none */
     u8 pickMarkers[4][5];          /* 0x06D */
@@ -72,8 +72,8 @@ typedef struct VsSetupWizard {
     f32 startDelay;                /* 0xB14: phase 5 counts it down from 1 before the level starts */
     u8 frameCount;                 /* 0xB18 */
     u8 setupPlayer;                /* 0xB19: the player being set up, up to optionCursor */
-    u8 fieldB1A;                   /* 0xB1A: also counts frames */
-    u8 fieldB1B;                   /* 0xB1B */
+    u8 unused1A;                   /* 0xB1A: a second frame counter, never read */
+    u8 noHumanPlayer;              /* 0xB1B: no player has a controller */
     s32 unlockedItems;             /* 0xB1C: bits from the save slot's unlock flags */
     s32 unlockedGroups;            /* 0xB20 */
     union {

@@ -22,7 +22,7 @@ typedef struct ShotMeter {
     f32 speedRatio;     /* 0x04: its speed over maxSpeed */
     f32 power;          /* 0x08: 0 to 1 */
     f32 fillRate;       /* 0x0C: how fast the power rises, from speedRatio */
-    f32 field10;        /* 0x10: the player preset's params[1] for the turn */
+    f32 unused10;       /* 0x10: the player preset's params[1] for the turn, never read */
     f32 hudSlide;       /* 0x14: the shot HUD's slide-in, while flags bit 31 is set */
     f32 swapTime;       /* 0x18: 0 to 1 after a player change: grows the new player's icon, shrinks the last one's */
     s8 rising;          /* 0x1C: the power is rising (it bounces between 0 and 1) */

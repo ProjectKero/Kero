@@ -59,7 +59,7 @@ typedef Vec CourseZoneRecord;
  * `courseEventId` field), not just the course-select carousel.
  *
  * Field-by-field:
- *  - field50: an `s16` gated `>= 0` and, if so, passed as StartKeroEvent's
+ *  - startEventId: an `s16` gated `>= 0` and, if so, passed as StartKeroEvent's
  *    `b` (event/hit-reaction id) argument - see LoadStateScene. Beyond "an
  *    event id, -1 meaning none" its meaning is unknown.
  *  - courseCount: the selected world's course count - the loop bound every
@@ -74,11 +74,11 @@ typedef Vec CourseZoneRecord;
  *    hit-reaction id EatFly and ObjectTriggerCheck pass.
  *    DispatchActorMovementState gates a hazard-collision accumulator on it
  *    being set.
- *  - field6C: an `s32`, copied into `scene->0x8` by LoadStateScene only -
+ *  - sceneRenderParam: an `s32`, copied into `scene->0x8` by LoadStateScene only -
  *    pointer/handle-shaped, meaning unknown.
  *  - lights: the course's lights (a zero type marks an unused slot),
  *    added to the scene enabled by LoadStateScene.
- *  - field148/field14C: 2 raw `f32`s, forwarded as the last 2 arguments to
+ *  - depthNear/depthFar: 2 raw `f32`s, forwarded as the last 2 arguments to
  *    the `SetSceneViewDepthRange` (game/SceneCamera.c) by
  *    LoadStateScene only - meaning unknown.
  *  - fogStartZ/fogEndZ/fogColor: a global fog-zone descriptor applied once
@@ -147,7 +147,7 @@ typedef struct ResolvedCourseHandle {
     u32 eventScriptBlobOffset;         /* +0x30 */
     u32 eventScriptBlobSize;           /* +0x34 */
     u8 pad38[0x18];                    /* +0x38 - unconfirmed */
-    s16 field50;                       /* +0x50 */
+    s16 startEventId;                  /* +0x50 */
     u8 pad52[2];                       /* +0x52 - unconfirmed */
     u8 courseCount;                    /* +0x54 */
     u8 slotCount;                      /* +0x55 */
@@ -157,10 +157,10 @@ typedef struct ResolvedCourseHandle {
     u16 ambientTrackSlot2;             /* +0x66 - gated `!= 0xFFFF`, also LoadAndPlayAmbientTrackFromDvd(2, .)'s own 2nd arg */
     u16 ambientTrackSlot3;             /* +0x68 - gated `!= 0xFFFF`, also LoadAndPlayAmbientTrackFromDvd(3, .)'s own 2nd arg */
     s16 hazardSoundSlot;               /* +0x6A */
-    s32 field6C;                       /* +0x6C */
+    s32 sceneRenderParam;              /* +0x6C */
     LightDesc lights[3];               /* +0x70 */
-    f32 field148;                      /* +0x148 */
-    f32 field14C;                      /* +0x14C */
+    f32 depthNear;                     /* +0x148 */
+    f32 depthFar;                      /* +0x14C */
     f32 fogStartZ;                     /* +0x150 */
     f32 fogEndZ;                       /* +0x154 - also the fog-enable gate */
     u32 fogColor;                      /* +0x158 */

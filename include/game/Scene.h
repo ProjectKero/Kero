@@ -198,7 +198,7 @@ typedef struct Scene {
     f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickChampionSceneFrame */
     f32 frameDt;      /* +0x04: this frame's delta, set by TickChampionSceneFrame */
     /* +0x08: LoadStateScene (the per-course/state actor-data loader) sets
-     * it from g_resolvedCourseHandle's field6C; UpdateBottleCapGallery
+     * it from g_resolvedCourseHandle's sceneRenderParam; UpdateBottleCapGallery
      * passes it straight through as SetRenderOption(RENDER_OPTION_0x8B,
      * ...)'s value; zeroed by ResetScene. Purpose otherwise unknown. */
     u32 field0x08;

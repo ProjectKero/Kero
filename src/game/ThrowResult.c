@@ -275,7 +275,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
 
     if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
         screen->layoutKind = 1;
-        x = 211.0f + screen->field00C * 0x43;
+        x = 211.0f + screen->itemCursor * 0x43;
         screen->slots[8][0].target = x;
         screen->slots[8][0].current = x;
         screen->slots[8][1].target = 281.0f;
@@ -292,7 +292,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *screen) {
         screen->layoutKind = 0;
         screen->slots[8][0].target = 371.0f;
         screen->slots[8][0].current = 371.0f;
-        x = 271.0f + screen->field00B * 0x35;
+        x = 271.0f + screen->confirmChoice * 0x35;
         screen->slots[8][1].target = x;
         screen->slots[8][1].current = x;
         PlaceThrowResultPair(screen, 0, 206.0f, -150.0f);
@@ -377,8 +377,8 @@ void InitThrowResultScreen(ThrowResultScreen *screen) {
         break;
     }
     ResetThrowResultBoardLayout(screen);
-    screen->field004 = 0;
-    screen->field000 = 0;
+    screen->stickAccumY = 0;
+    screen->stickAccumX = 0;
 }
 
 /**
@@ -477,11 +477,11 @@ void OpenThrowResultItemList(ThrowResultScreen *screen) {
         entry += 5;
     }
 
-    screen->slots[8][0].target = 211.0f + screen->field00C * 0x43;
+    screen->slots[8][0].target = 211.0f + screen->itemCursor * 0x43;
     screen->slots[8][1].target = 281.0f;
     screen->slots[8][4].target = 255.0f;
 
-    if (GetItemActionKind(screen->field00C) == 4) {
+    if (GetItemActionKind(screen->itemCursor) == 4) {
         screen->fades[2].target = 1.0f;
         screen->fades[2].rate = 0.4f;
     } else {
@@ -573,11 +573,11 @@ void OpenThrowResultFrogList(ThrowResultScreen *screen) {
     screen->slots[7][2].rate = 9.155553e-06f * (MTRandom() & 0x7FFF) + 0.2f;
 
     screen->slots[7][4].target = 255.0f;
-    screen->slots[8][0].target = 282.0f + screen->field00D * 0x43;
+    screen->slots[8][0].target = 282.0f + screen->frogCursor * 0x43;
     screen->slots[8][1].target = 281.0f;
 
     {
-        if (screen->field00D == GetActivePlayerState()->frogInPlay) {
+        if (screen->frogCursor == GetActivePlayerState()->frogInPlay) {
             screen->fades[2].target = 1.0f;
             screen->fades[2].rate = 0.4f;
         } else {
@@ -626,9 +626,9 @@ static inline void LayOutThrowResultPairs(ThrowResultScreen *screen) {
  */
 void StartThrowResultScreen(ThrowResultScreen *screen) {
 
-    screen->field00D = 0;
-    screen->field00C = 0;
-    screen->field00B = 0;
+    screen->frogCursor = 0;
+    screen->itemCursor = 0;
+    screen->confirmChoice = 0;
     ResetThrowResultBoardLayout(screen);
     if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 ||
         (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
@@ -636,7 +636,7 @@ void StartThrowResultScreen(ThrowResultScreen *screen) {
     } else {
         screen->phase = 0;
         LayOutThrowResultPairs(screen);
-        screen->slots[8][1].target = 271.0f + screen->field00B * 0x35;
+        screen->slots[8][1].target = 271.0f + screen->confirmChoice * 0x35;
         screen->slots[8][4].target = 255.0f;
     }
     ConfigurePadRepeatState(1, 0xF, 8, 4);
@@ -802,7 +802,7 @@ void DrawFrameWithIconWhenSet(void *screen, f32 *board, f32 boardW, f32 boardH, 
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
     SetTexturedQuadState(1);
-    DrawQuadOffsetXY(&g_frameIconsWhenSet[((ThrowResultScreen *) screen)->field00B != 0], 1, x + 0x1C, y + 0xC);
+    DrawQuadOffsetXY(&g_frameIconsWhenSet[((ThrowResultScreen *) screen)->confirmChoice != 0], 1, x + 0x1C, y + 0xC);
 }
 
 /**
@@ -824,7 +824,7 @@ void DrawFrameWithIconUnlessOne(void *screen, f32 *board, f32 boardW, f32 boardH
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
     SetTexturedQuadState(1);
-    DrawQuadOffsetXY(&g_frameIconsUnlessOne[((ThrowResultScreen *) screen)->field00B != 1], 1, x + 0x1C, y + 0xC);
+    DrawQuadOffsetXY(&g_frameIconsUnlessOne[((ThrowResultScreen *) screen)->confirmChoice != 1], 1, x + 0x1C, y + 0xC);
 }
 
 /**
@@ -1237,11 +1237,11 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
         s32 itemId;
 
         SetFontAtlas(0);
-        kind = GetItemActionKind(screen->field00C);
+        kind = GetItemActionKind(screen->itemCursor);
         DrawMultilineText((s32) screen->pairs[6][0].current + 0x42, (s32) screen->pairs[6][1].current + 0x14,
             0x12, 0x14, 0, g_activeVsSetupStringTable->actionPrompt[kind], 0xFFFF);
         /* item ID (0-16) into the language-selected STOCKED item table. */
-        itemId = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[screen->field00C] - 1;
+        itemId = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[screen->itemCursor] - 1;
         if ((itemId >= 0) && (itemId <= 0x10)) {
             DrawMultilineText((s32) screen->pairs[6][0].current + 0x1B, (s32) screen->pairs[6][1].current + 0x36,
                 0x12, 0x15, 0, g_activeStockedItemTable[itemId].name, 0xF8588FFF);
@@ -1257,14 +1257,14 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
         s32 frogId;
 
         SetFontAtlas(0);
-        slot = screen->field00D;
+        slot = screen->frogCursor;
         frogInPlay = g_levelData->playerStates[g_levelData->activePlayer].frogInPlay;
         /* "In use" for the frog in play, "Swap frogs" for the others. */
         promptIndex = (slot == frogInPlay) ? 5 : 6;
         DrawMultilineText((s32) screen->pairs[6][0].current + 0x42, (s32) screen->pairs[6][1].current + 0x14,
             0x12, 0x14, 0, g_activeVsSetupStringTable->actionPrompt[promptIndex], 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
-        frogId = g_levelData->playerStates[g_levelData->activePlayer].frogIds[screen->field00D] - 1;
+        frogId = g_levelData->playerStates[g_levelData->activePlayer].frogIds[screen->frogCursor] - 1;
         if ((frogId >= 0) && (frogId <= 0xE)) {
             DrawMultilineText((s32) screen->pairs[6][0].current + 0x1B, (s32) screen->pairs[6][1].current + 0x36,
                 0x12, 0x15, 0, g_activeFrogRosterTable[frogId].name, 0xF8588FFF);
@@ -1295,11 +1295,11 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *screen) {
 }
 
 /* The sudden-death layout: the result pairs and slot 8 as
- * LayOutThrowResultPairs, slot 8 further down for field00B, pair `pair` coming
+ * LayOutThrowResultPairs, slot 8 further down for confirmChoice, pair `pair` coming
  * in from `-x`, and pair 6 at the right edge. */
 static inline void LayOutSuddenDeathPairs(ThrowResultScreen *board, s32 pair, f32 x) {
     LayOutThrowResultPairs(board);
-    board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
+    board->slots[8][1].target = 271.0f + (board->confirmChoice * 0x35);
     board->slots[8][4].target = 255.0f;
     board->pairs[pair][0].target = -x;
     board->pairs[pair][1].target = 207.0f;
@@ -1341,47 +1341,47 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
     stickX = pad->prevStickX;
     if (stickX < -PAD_STICK_THRESHOLD) {
-        if (board->field000 == 0) {
+        if (board->stickAccumX == 0) {
             mask |= PAD_BUTTON_LEFT;
         }
-        board->field000 += stickX + PAD_STICK_THRESHOLD;
+        board->stickAccumX += stickX + PAD_STICK_THRESHOLD;
     } else if (stickX > PAD_STICK_THRESHOLD) {
-        if (board->field000 == 0) {
+        if (board->stickAccumX == 0) {
             mask |= PAD_BUTTON_RIGHT;
         }
-        board->field000 += stickX - PAD_STICK_THRESHOLD;
+        board->stickAccumX += stickX - PAD_STICK_THRESHOLD;
     } else {
-        board->field000 = 0;
+        board->stickAccumX = 0;
     }
 
     stickY = pad->prevStickY;
     if (stickY < -PAD_STICK_THRESHOLD) {
-        if (board->field004 == 0) {
+        if (board->stickAccumY == 0) {
             mask |= PAD_BUTTON_DOWN;
         }
-        board->field004 += stickY + PAD_STICK_THRESHOLD;
+        board->stickAccumY += stickY + PAD_STICK_THRESHOLD;
     } else if (stickY > PAD_STICK_THRESHOLD) {
-        if (board->field004 == 0) {
+        if (board->stickAccumY == 0) {
             mask |= PAD_BUTTON_UP;
         }
-        board->field004 += stickY - PAD_STICK_THRESHOLD;
+        board->stickAccumY += stickY - PAD_STICK_THRESHOLD;
     } else {
-        board->field004 = 0;
+        board->stickAccumY = 0;
     }
 
-    if (board->field000 < -0x1F4) {
+    if (board->stickAccumX < -0x1F4) {
         mask |= PAD_BUTTON_LEFT;
-        board->field000 += 0xC8;
-    } else if (board->field000 > 0x1F4) {
+        board->stickAccumX += 0xC8;
+    } else if (board->stickAccumX > 0x1F4) {
         mask |= PAD_BUTTON_RIGHT;
-        board->field000 -= 0xC8;
+        board->stickAccumX -= 0xC8;
     }
-    if (board->field004 < -0x1F4) {
+    if (board->stickAccumY < -0x1F4) {
         mask |= PAD_BUTTON_DOWN;
-        board->field004 += 0xC8;
-    } else if (board->field004 > 0x1F4) {
+        board->stickAccumY += 0xC8;
+    } else if (board->stickAccumY > 0x1F4) {
         mask |= PAD_BUTTON_UP;
-        board->field004 -= 0xC8;
+        board->stickAccumY -= 0xC8;
     }
 
     switch (board->phase) {
@@ -1450,26 +1450,26 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             PlayUISound(SFX_PANEL_CLOSE);
         } else if (mask & PAD_BUTTON_A) {
             PlayUISound(SFX_MENU_SELECT);
-            if (board->field00B != 0) {
+            if (board->confirmChoice != 0) {
                 OpenThrowResultFrogList(board);
             } else {
                 OpenThrowResultItemList(board);
             }
         } else {
             if (mask & PAD_BUTTON_UP) {
-                if (board->field00B != 0) {
+                if (board->confirmChoice != 0) {
                     PlayUISound(SFX_UNK_184);
-                    board->field00B = 0;
-                    board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
+                    board->confirmChoice = 0;
+                    board->slots[8][1].target = 271.0f + (board->confirmChoice * 0x35);
                 } else {
                     PlayUISound(SFX_UNK_17C);
                 }
             }
             if (mask & PAD_BUTTON_DOWN) {
-                if (board->field00B == 0) {
+                if (board->confirmChoice == 0) {
                     PlayUISound(SFX_UNK_184);
-                    board->field00B = 1;
-                    board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
+                    board->confirmChoice = 1;
+                    board->slots[8][1].target = 271.0f + (board->confirmChoice * 0x35);
                 } else {
                     PlayUISound(SFX_UNK_17C);
                 }
@@ -1553,19 +1553,19 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 }
             }
         } else if (mask & PAD_BUTTON_A) {
-            switch (GetItemActionKind(board->field00C)) {
+            switch (GetItemActionKind(board->itemCursor)) {
             case 0: {
                 s32 i;
 
                 PlayUISound(SFX_UNK_131);
-                UseStockedItem(player->stockedItems[board->field00C]);
-                if (player->thrownCount > board->field00C) {
+                UseStockedItem(player->stockedItems[board->itemCursor]);
+                if (player->thrownCount > board->itemCursor) {
                     player->thrownCount -= 1;
                     board->pairs[7][0].target = (((player->thrownCount - 1) * 0x43) + 9);
                     board->pairs[7][0].rate = 0.4f;
                 }
 
-                for (i = board->field00C; i < 4; i++) {
+                for (i = board->itemCursor; i < 4; i++) {
                     player->stockedItems[i] = player->stockedItems[i + 1];
                     board->slots[i][0].target = ((i * 0x43) + 0xB4);
                     board->slots[i][0].current = (((i + 1) * 0x43) + 0xB4);
@@ -1573,37 +1573,37 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 }
 
                 player->stockedItems[4] = 0;
-                if (player->stockedItems[board->field00C] == 0) {
-                    board->slots[board->field00C][2].target = 1.0f;
-                    board->slots[board->field00C][2].rate = 0.3f;
-                    if (board->field00C != 0) {
-                        board->field00C -= 1;
+                if (player->stockedItems[board->itemCursor] == 0) {
+                    board->slots[board->itemCursor][2].target = 1.0f;
+                    board->slots[board->itemCursor][2].rate = 0.3f;
+                    if (board->itemCursor != 0) {
+                        board->itemCursor -= 1;
                     }
-                    board->slots[board->field00C][2].rate = 0.3f;
+                    board->slots[board->itemCursor][2].rate = 0.3f;
 
-                    if (GetItemActionKind(board->field00C) == 4) {
+                    if (GetItemActionKind(board->itemCursor) == 4) {
                         board->fades[2].target = 1.0f;
                         board->fades[2].rate = 0.4f;
                     } else {
                         board->fades[2].target = 0.0f;
                         board->fades[2].rate = 0.3f;
                     }
-                    board->slots[8][0].target = 211.0f + (board->field00C * 0x43);
+                    board->slots[8][0].target = 211.0f + (board->itemCursor * 0x43);
                 }
                 break;
             }
             case 1: {
                 f32 pos;
 
-                UseStockedItem(player->stockedItems[board->field00C]);
-                player->thrownCount = board->field00C + 1;
-                pos = ((board->field00C * 0x43) + 9);
+                UseStockedItem(player->stockedItems[board->itemCursor]);
+                player->thrownCount = board->itemCursor + 1;
+                pos = ((board->itemCursor * 0x43) + 9);
                 board->pairs[7][0].target = pos;
                 board->pairs[7][0].current = pos;
                 board->fades[1].target = 1.0f;
                 board->fades[1].rate = 0.3f;
 
-                switch (player->stockedItems[board->field00C]) {
+                switch (player->stockedItems[board->itemCursor]) {
                 case 7: case 9: case 12: case 13: case 16:
                     PlayUISound(SFX_UNK_155);
                     break;
@@ -1629,12 +1629,12 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             case 3:
                 PlayUISound(SFX_MENU_SELECT);
                 UseStockedItem(0);
-                UseStockedItem(player->stockedItems[board->field00C]);
-                player->thrownCount = board->field00C + 1;
-                board->pairs[7][0].target = ((board->field00C * 0x43) + 9);
+                UseStockedItem(player->stockedItems[board->itemCursor]);
+                player->thrownCount = board->itemCursor + 1;
+                board->pairs[7][0].target = ((board->itemCursor * 0x43) + 9);
                 board->pairs[7][0].rate = 0.4f;
 
-                switch (player->stockedItems[board->field00C]) {
+                switch (player->stockedItems[board->itemCursor]) {
                 case 7: case 9: case 12: case 13: case 16:
                     PlayUISound(SFX_UNK_155);
                     break;
@@ -1655,15 +1655,15 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             }
         } else {
             if (mask & PAD_BUTTON_LEFT) {
-                if (board->field00C != 0) {
+                if (board->itemCursor != 0) {
                     PlayUISound(SFX_UNK_184);
-                    board->slots[board->field00C][2].target = 1.0f;
-                    board->slots[board->field00C][2].rate = 0.3f;
-                    board->field00C -= 1;
-                    board->slots[board->field00C][2].rate = 0.3f;
-                    board->slots[8][0].target = 211.0f + (board->field00C * 0x43);
+                    board->slots[board->itemCursor][2].target = 1.0f;
+                    board->slots[board->itemCursor][2].rate = 0.3f;
+                    board->itemCursor -= 1;
+                    board->slots[board->itemCursor][2].rate = 0.3f;
+                    board->slots[8][0].target = 211.0f + (board->itemCursor * 0x43);
 
-                    if (GetItemActionKind(board->field00C) == 4) {
+                    if (GetItemActionKind(board->itemCursor) == 4) {
                         board->fades[2].target = 1.0f;
                         board->fades[2].rate = 0.4f;
                     } else {
@@ -1675,16 +1675,16 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 }
             }
             if (mask & PAD_BUTTON_RIGHT) {
-                u8 curIdx = board->field00C;
+                u8 curIdx = board->itemCursor;
                 if ((curIdx < 4U) && (player->stockedItems[curIdx + 1] != 0)) {
                     PlayUISound(SFX_UNK_184);
-                    board->slots[board->field00C][2].target = 1.0f;
-                    board->slots[board->field00C][2].rate = 0.3f;
-                    board->field00C += 1;
-                    board->slots[board->field00C][2].rate = 0.3f;
-                    board->slots[8][0].target = 211.0f + (board->field00C * 0x43);
+                    board->slots[board->itemCursor][2].target = 1.0f;
+                    board->slots[board->itemCursor][2].rate = 0.3f;
+                    board->itemCursor += 1;
+                    board->slots[board->itemCursor][2].rate = 0.3f;
+                    board->slots[8][0].target = 211.0f + (board->itemCursor * 0x43);
 
-                    if (GetItemActionKind(board->field00C) == 4) {
+                    if (GetItemActionKind(board->itemCursor) == 4) {
                         board->fades[2].target = 1.0f;
                         board->fades[2].rate = 0.4f;
                     } else {
@@ -1720,13 +1720,13 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             board->slots[7][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
             board->slots[7][4].target = 0.0f;
         } else if (mask & PAD_BUTTON_A) {
-            if (board->field00D != player->frogInPlay) {
+            if (board->frogCursor != player->frogInPlay) {
                 PlayUISound(SFX_MENU_SELECT);
-                player->frogInPlay = board->field00D;
-                SwapActivePlayerActor(player->frogIds[board->field00D] - 1, player->frogs[board->field00D]);
-                board->pairs[5][0].target = ((board->field00D * 0x43) + 9);
+                player->frogInPlay = board->frogCursor;
+                SwapActivePlayerActor(player->frogIds[board->frogCursor] - 1, player->frogs[board->frogCursor]);
+                board->pairs[5][0].target = ((board->frogCursor * 0x43) + 9);
                 board->pairs[5][0].rate = 0.4f;
-                if (board->field00D == GetActivePlayerState()->frogInPlay) {
+                if (board->frogCursor == GetActivePlayerState()->frogInPlay) {
                     board->fades[2].target = 1.0f;
                     board->fades[2].rate = 0.4f;
                 } else {
@@ -1738,14 +1738,14 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             }
         } else {
             if (mask & PAD_BUTTON_LEFT) {
-                if (board->field00D != 0) {
+                if (board->frogCursor != 0) {
                     PlayUISound(SFX_UNK_184);
-                    board->slots[board->field00D + 5][2].target = 1.0f;
-                    board->slots[board->field00D + 5][2].rate = 0.3f;
-                    board->field00D -= 1;
-                    board->slots[board->field00D + 5][2].rate = 0.3f;
-                    board->slots[8][0].target = 282.0f + (board->field00D * 0x43);
-                    if (board->field00D == GetActivePlayerState()->frogInPlay) {
+                    board->slots[board->frogCursor + 5][2].target = 1.0f;
+                    board->slots[board->frogCursor + 5][2].rate = 0.3f;
+                    board->frogCursor -= 1;
+                    board->slots[board->frogCursor + 5][2].rate = 0.3f;
+                    board->slots[8][0].target = 282.0f + (board->frogCursor * 0x43);
+                    if (board->frogCursor == GetActivePlayerState()->frogInPlay) {
                         board->fades[2].target = 1.0f;
                         board->fades[2].rate = 0.4f;
                     } else {
@@ -1757,15 +1757,15 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 }
             }
             if (mask & PAD_BUTTON_RIGHT) {
-                u8 curIdx = board->field00D;
+                u8 curIdx = board->frogCursor;
                 if ((curIdx < 2U) && (player->frogIds[curIdx + 1] != 0)) {
                     PlayUISound(SFX_UNK_184);
-                    board->slots[board->field00D + 5][2].target = 1.0f;
-                    board->slots[board->field00D + 5][2].rate = 0.3f;
-                    board->field00D += 1;
-                    board->slots[board->field00D + 5][2].rate = 0.3f;
-                    board->slots[8][0].target = 282.0f + (board->field00D * 0x43);
-                    if (board->field00D == GetActivePlayerState()->frogInPlay) {
+                    board->slots[board->frogCursor + 5][2].target = 1.0f;
+                    board->slots[board->frogCursor + 5][2].rate = 0.3f;
+                    board->frogCursor += 1;
+                    board->slots[board->frogCursor + 5][2].rate = 0.3f;
+                    board->slots[8][0].target = 282.0f + (board->frogCursor * 0x43);
+                    if (board->frogCursor == GetActivePlayerState()->frogInPlay) {
                         board->fades[2].target = 1.0f;
                         board->fades[2].rate = 0.4f;
                     } else {

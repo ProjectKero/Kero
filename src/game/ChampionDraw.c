@@ -1205,7 +1205,7 @@ void LoadLevelTextureSets(LevelData *level) {
     level->shot.previousPlayer = 0xFF;
     level->shot.player = 0xFF;
     level->shot.swapTime = 0.0f;
-    level->shot.field10 = 1.0f;
+    level->shot.unused10 = 1.0f;
 }
 
 /**
@@ -1391,7 +1391,7 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
  *    inside them;
  *  - with flags bit 26, the icon at (522, 185), its last four pieces
  *    blinking twice a second.
- * Then, by field778: the turn intro (6), one of the scaled banners (1-4),
+ * Then, by overlayMode: the turn intro (6), one of the scaled banners (1-4),
  * or (10) the results banner for the course group, its last cell set to
  * the current hole.
  *
@@ -1412,7 +1412,7 @@ void DrawChampionOverlay(LevelData *level) {
         if (level->flags & 0x80000000) {
             slide = SinPoly(PI_F * level->shot.hudSlide / 2.0f);
         } else if (level->flags & 0x200) {
-            slide = SinPoly(PI_F * level->field8610 / 2.0f);
+            slide = SinPoly(PI_F * level->overlaySlide / 2.0f);
         } else {
             slide = 0.0f;
         }
@@ -1600,7 +1600,7 @@ void DrawChampionOverlay(LevelData *level) {
         }
     }
 
-    switch (level->field778) {
+    switch (level->overlayMode) {
     case 6:
         DrawChampionTurnIntro(level, player);
         break;
@@ -1711,7 +1711,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
- * faded in and out by `ctx->field8604` (up to 1 over its first second, back
+ * faded in and out by `ctx->turnIntroTime` (up to 1 over its first second, back
  * down over the last one after 4), a number row that is the player's
  * `rec->strokeIndex` turn count for turns below 8 (drawn as an atlas cell), and the
  * decimal digits of `ctx->finishBonus` (the bonus that counts down by 100 each
@@ -1722,7 +1722,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
  */
 void DrawChampionTurnIntro(LevelData *ctx, PlayerState *rec) {
     f32 fade = 1.0f;
-    f32 phase = ctx->field8604;
+    f32 phase = ctx->turnIntroTime;
     u32 color;
     FloatUvRect rect;
     FloatUvRect *src;

@@ -27,7 +27,7 @@ typedef struct AttractCourse {
     u8 courseIndex; /* 0x00: g_levelTransitionParams.courseIndex */
     u8 mode1;       /* 0x01: g_levelTransitionParams.mode1 */
     u8 mode0;       /* 0x02: g_levelTransitionParams.mode0 */
-    u8 field03;     /* 0x03 */
+    u8 unused03;    /* 0x03: never read */
     f32 teeX;       /* 0x04: the frog's starting x */
     f32 teeZ;       /* 0x08: and z */
     f32 aimDirX;    /* 0x0C: the flat unit aim direction */

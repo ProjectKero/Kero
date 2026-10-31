@@ -34,9 +34,9 @@ typedef struct CatalogDisplay {
     void *buffer3C8;         /* 0x3C8: Z_Malloc'd */
     struct Actor *hand;      /* 0x3CC: the "hand" model */
     struct SceneLight *light; /* 0x3D0 */
-    f32 field3D4;            /* 0x3D4 */
-    f32 field3D8;            /* 0x3D8 */
-    f32 field3DC;            /* 0x3DC */
+    f32 unused3D4;           /* 0x3D4: cleared by LayoutCatalogDisplay, never read */
+    f32 unused3D8;           /* 0x3D8: likewise */
+    f32 unused3DC;           /* 0x3DC: likewise */
     u16 fontTexSlot;         /* 0x3E0: the font's texture cache slot */
     CatalogEntry frogs[15];  /* 0x3E4 */
     CatalogEntry items[20];  /* 0x342C */

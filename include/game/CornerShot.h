@@ -8,7 +8,7 @@
  * moved by `spread` toward one of eight corners chosen by `corner`. */
 typedef struct CornerShot {
     u8 corner;    /* 0..7: bit 2 clear raises the eye by `spread`; bits 0..1 pick the x/z signs */
-    f32 field4;   /* set by SetCornerShotField4; starts at 8.0f */
+    f32 unused4;  /* set by SetCornerShotField4, never read; starts at 8.0f */
     f32 spread;   /* set by SetCornerShotSpread; starts at 6.0f */
     Vec base;     /* set by SetCornerShotBase */
 } CornerShot;

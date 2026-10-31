@@ -283,7 +283,7 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 eventIndex) {
  */
 void PauseSlimy(Actor *actor) {
     SlimyExtraData *extraData = actor->extraData;
-    extraData->body.field01 += 1;
+    extraData->body.pauseCount += 1;
 }
 
 /**
@@ -296,7 +296,7 @@ void PauseSlimy(Actor *actor) {
  */
 void ResumeSlimy(Actor *actor) {
     SlimyExtraData *extraData = actor->extraData;
-    extraData->body.field01 -= 1;
+    extraData->body.pauseCount -= 1;
 }
 
 /**
@@ -664,7 +664,7 @@ static inline void TickSlimyPulled(Actor *actor, SlimyBody *body) {
  * @note Match: 100%
  *
  * Per-frame update of a Slimy (code 6) actor while its pause byte
- * (body.field01) is clear: a switch on its state (0-21). Most states count
+ * (body.pauseCount) is clear: a switch on its state (0-21). Most states count
  * a timer (body.stateTimer) down by the frame time, move to the next state once
  * it runs out or the player leaves the reach tests (IsPlayerOnSlimy,
  * IsPlayerInPullReach, IsPlayerInHoldReach), and start the matching script
@@ -697,7 +697,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     MotionSweep *playerSweep;
 
     body = &((SlimyExtraData *) actor->extraData)->body;
-    if (body->field01 == 0) {
+    if (body->pauseCount == 0) {
         switch (body->state) {
         case 0:
             TickSlimyTryGrab(scene, actor, body);

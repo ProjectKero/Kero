@@ -18,7 +18,7 @@ typedef struct SaveSlotData {
     u8 pad05;
     u8 partyFrogs[3]; /* +0x6 - the frogs taken into a level (the Picwick party), each
                        * one more than its g_playerKindPresets index (0 = none): [0] the
-                       * player's own (LevelTransitionPlayer.field2 in Champion mode),
+                       * player's own (LevelTransitionPlayer.frogKind in Champion mode),
                        * [1]/[2] the companions SpawnLevelPlayer spawns beside it */
     u8 frogGrowth[0xF]; /* +0x09 - per frog: its growth stage 1-3 (the Picwick roster
                          * draws one sprite per stage and lists it from stage 3),

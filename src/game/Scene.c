@@ -259,7 +259,7 @@ void ResetScene(void *scene) {
  * 2) Adds the course's lights to the scene, enabled.
  * 3) Resets the sky dome, assigns the course's sky textures and shows it
  *    only if there are any.
- * 4) Fires the course's start event (field50) if it has one, then
+ * 4) Fires the course's start event (startEventId) if it has one, then
  *    `onLoaded`.
  * 5) With `mergeStaticNodes`, folds every static (type 3) root node into
  *    the course's octree (`octree`), releasing all but the first node,
@@ -289,7 +289,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
             }
         }
     }
-    scene->field0x08 = g_resolvedCourseHandle.field6C;
+    scene->field0x08 = g_resolvedCourseHandle.sceneRenderParam;
 
     if (scene->skyDome != NULL) {
         ResetSkyDome(scene->skyDome, 6, 8, 128.0f, 128.0f, -8.0f,
@@ -302,8 +302,8 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
         SetSkyDomeVisible(scene->skyDome, g_resolvedCourseHandle.slotCount != 0);
     }
 
-    if (g_resolvedCourseHandle.field50 >= 0) {
-        StartKeroEvent(scene->vm, g_resolvedCourseHandle.field50, 0, 0);
+    if (g_resolvedCourseHandle.startEventId >= 0) {
+        StartKeroEvent(scene->vm, g_resolvedCourseHandle.startEventId, 0, 0);
     }
 
     if (onLoaded != NULL) {
@@ -344,7 +344,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
         DetachFlaggedSceneNodes(scene, scene->poolNodeListHead);
     }
     RecomputePoolBounds(scene->actorPool);
-    SetSceneViewDepthRange(g_resolvedCourseHandle.field148, g_resolvedCourseHandle.field14C, scene->activeView, 0,
+    SetSceneViewDepthRange(g_resolvedCourseHandle.depthNear, g_resolvedCourseHandle.depthFar, scene->activeView, 0,
                            0xFFFFFF);
     UpdateSceneViewProjection(scene->activeView);
     GXInvalidateVtxCache();

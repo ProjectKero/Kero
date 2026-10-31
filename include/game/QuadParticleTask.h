@@ -51,7 +51,7 @@ typedef struct QuadParticleTask {
     f32 emitAccum;      /* 0x4C: the fraction of a particle not yet emitted */
     f32 radius;         /* 0x50: spawn jitter radius; the repel radius */
     f32 cone;           /* 0x54: half-angle of the spawn cone in degrees; negative flips it */
-    f32 field58;        /* 0x58: from the template's field14 */
+    f32 unused58;       /* 0x58: from the template's unused14 */
     f32 life;           /* 0x5C */
     f32 lifeSpread;     /* 0x60 */
     f32 gravity;        /* 0x64 */
@@ -87,7 +87,7 @@ typedef struct QuadParticleTemplate {
     f32 life;           /* 0x08 */
     f32 lifeSpread;     /* 0x0C */
     f32 cone;           /* 0x10 */
-    f32 field14;        /* 0x14: copied to the task's field58 */
+    f32 unused14;       /* 0x14: copied to the task's unused58 */
     f32 speed;          /* 0x18 */
     f32 speedEnd;       /* 0x1C */
     f32 gravity;        /* 0x20 */

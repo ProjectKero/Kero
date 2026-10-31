@@ -48,10 +48,10 @@ void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Setter for g_cornerShot.field4.
+ * Setter for g_cornerShot.unused4.
  */
 void SetCornerShotField4(f32 value) {
-    g_cornerShot.field4 = value;
+    g_cornerShot.unused4 = value;
 }
 
 /**

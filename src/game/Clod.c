@@ -93,7 +93,7 @@ void SetClodLinkedActor(Actor *actor, s32 value, f32 unused) {
  */
 void SetClodField25(Actor *actor, s32 value) {
     ClodExtraData *extra = actor->extraData;
-    extra->field25 = value;
+    extra->unused25 = value;
 }
 
 /* Whether `frog` stands within 1 of `end` on the ground. */

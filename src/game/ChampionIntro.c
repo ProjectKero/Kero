@@ -132,7 +132,7 @@ static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progres
  *   0-3 of `level->introCatalog` into textures 0, 2, 1 and 3, starts
  *   ambient sound channel 0x10 and advances to phase 1.
  * - Phase 1/2/5: each advances one of the banner's timers (slideTime,
- *   bounceTime, field60) by dt until it passes its threshold in 30 fps
+ *   bounceTime, namesTime) by dt until it passes its threshold in 30 fps
  *   frames (5, 33 and 33), advancing to phase 2/3/6. Phase 1 first waits
  *   0.5s.
  * - Phase 3: starts the scale record on type `GetCoursePlanetIndex() +
@@ -205,8 +205,8 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
         break;
 
     case 5: {
-        banner->field60 += dt;
-        if (30.0f * banner->field60 >= 33.0f) {
+        banner->namesTime += dt;
+        if (30.0f * banner->namesTime >= 33.0f) {
             level->phaseStep = 6;
             level->phaseTime = 0.0f;
         }
@@ -324,7 +324,7 @@ static inline void DrawIntroCharacterNames(LevelTransitionParams *params, f32 pr
  * players' nameplates, sliding in from the sides over the first 5 frames
  * of `slideTime`; the bouncing banner box once `bounceTime` passes frame
  * 20; the two character names, scaled by the same bounce curve, once
- * `field60` passes frame 20; and finally the course's name banner while
+ * `namesTime` passes frame 20; and finally the course's name banner while
  * `level->banner` is active, its quads picked by language and planet.
  *
  * The stack layout (one pivot shared by both names, then the names'
@@ -367,7 +367,7 @@ void DrawChampionCourseIntro(LevelData *level) {
         DrawBouncedBannerBox(widget, progress);
     }
 
-    progress = 30.0f * widget->field60;
+    progress = 30.0f * widget->namesTime;
     if (progress > 20.0f) {
         DrawIntroCharacterNames(params, progress);
     }

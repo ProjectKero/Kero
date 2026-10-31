@@ -260,7 +260,7 @@ typedef struct PlayerState {
     u8 pad7B;
     u8 frogInPlay;           /* 0x7C: which of frogs[] is in play (SwapActivePlayerActor) */
     s8 padSlotIndex;         /* 0x7D: index into LevelData's pad slots, -1 for none */
-    u8 field7E;              /* 0x7E */
+    u8 throwBoostPending;    /* 0x7E: set by GrantActivePlayerThrowBoost; the next turn start sets a level flag from it and clears it */
     u8 cpuAccuracy;          /* 0x7F: a CPU player's timing accuracy in percent (StartStickWiggle,
                               * LatchTimingPress); 100 at spawn, set by the AI scripts */
     s8 pendingItem;          /* 0x80: an item a script grants (> 0); used at the start of the next turn */
@@ -327,7 +327,7 @@ typedef struct LevelData {
             u8 pad330[0x36C - 0x330];
             Vec aimPoint;       /* 0x36C: where the aim was last pointed */
             u8 pad378[0x384 - 0x378];
-            f32 field384;       /* 0x384: counted down by 0.02 a frame */
+            f32 aimPulse;       /* 0x384: counted down by 0.02 a frame, wrapping back up by 1 */
             f32 aimCharge;      /* 0x388: ramps to 1 while aiming */
             u8 pad38C[0x440 - 0x38C];
             f32 fadeColor[4];   /* 0x440: the level-end fade (LerpScreenFadeOverlay), over the sweep's last contacts */
@@ -350,12 +350,12 @@ typedef struct LevelData {
                                  * 0.93-0.98, or the AI script's own pick */
     s32 sceneActorCount;        /* 0x714: course entities spawned into sceneActors */
     struct Actor *sceneActors[24]; /* 0x718: 24 at most, as the phase fields from 0x778 on show */
-    u8 field778;                /* 0x778 */
-    s8 field779;                /* 0x779 */
+    u8 overlayMode;             /* 0x778: the HUD overlay: 0 none, 1-4 the text banners, 6 the turn intro, 10 the course results banner */
+    s8 unused779;               /* 0x779: cleared when a shot resets, never read */
     u8 newRound;                /* 0x77A: set by PickNextUnfinishedPlayer when the turn order wraps
                                  * back round to the first player */
     u8 combo;                   /* 0x77B: the combo, 0-3: each scored event and bonus bubble multiplies its points by combo + 1 */
-    f32 field77C;               /* 0x77C */
+    f32 overlayTime;            /* 0x77C: seconds the banner overlay has been up */
     Vec swingStartPos;          /* 0x780: the thrown frog's position when the swing began */
     Vec swingStartRot[3];       /* 0x78C: and its rotation rows */
     struct ActorSnapshot *snapshots; /* 0x7B0: a ring of 64 (Z_Malloc), filled by PushActorSnapshot */
@@ -371,16 +371,16 @@ typedef struct LevelData {
     CatalogDisplay catalog;     /* 0x1164: frog and item texts for the level's panels */
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */
     u8 playMode;                /* 0x85F1: g_levelTransitionParams.exitReason when the level starts; 1 = Champion */
-    u8 field85F2;               /* 0x85F2: IncrementStickyErrorCounter counts to 3 here, then sets flag 0x20 */
+    u8 stickyErrorCount;        /* 0x85F2: IncrementStickyErrorCounter counts to 3 here, then sets flag 0x20 */
     struct TextBanner *banner; /* 0x85F4 */
     void **introCurveTable;     /* 0x85F8: the course intro fly-over curves, by start and aim zone */
-    s32 *field85FC;             /* 0x85FC: a curve key table: a word count, then 11 words per key */
+    s32 *introCurve;            /* 0x85FC: a curve key table: a word count, then 11 words per key */
     f32 landingViewHeight;      /* 0x8600: the overhead landing view's height; 25 by default */
-    f32 field8604;              /* 0x8604 */
-    f32 field8608;              /* 0x8608 */
+    f32 turnIntroTime;          /* 0x8604: seconds into the turn intro overlay; it ends at 5 (2.5 in Champion mode) */
+    f32 bannerHoldTime;         /* 0x8608: seconds the lost-shot banner has been up; the level moves on after 3 */
     f32 windPhase;              /* 0x860C: the fractional part of elapsedTime * windSpeed, animating the wind display */
-    f32 field8610;              /* 0x8610 */
-    f32 field8614;              /* 0x8614 */
+    f32 overlaySlide;           /* 0x8610: 0 to 1 at 2 a second, the HUD overlay sliding in */
+    f32 savedGoalDistance;      /* 0x8614: the camera distance the follow camera eases back to */
     u8 messageShown;            /* 0x8618: a level message is up (START dismisses it unless messageKind is set) */
     u8 messageKind;             /* 0x8619: 0 for a message START dismisses; picks DrawIndexedLevelBox's box */
     s8 messageArg;              /* 0x861A: the name DrawFormattedLevelMessage formats in, -1 for none */

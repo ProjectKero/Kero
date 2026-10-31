@@ -18,11 +18,11 @@ typedef struct {
                * NewGameSetup writes and PlanetSelectState reads, and the
                * 1st/2nd place player index DrawChampionCourseIntro reads.
                */
-    u8 unused1; /* +0x1 - zeroed alongside `id`/`field2` by every per-player
+    u8 unused1; /* +0x1 - zeroed alongside `id`/`frogKind` by every per-player
                  * reset (PlanetSelectState, NewGameSetup,
                  * OpStartChampionOrStrokePlayPreset) and randomized (0-3) by
                  * SeedPreviewTransitionParams; never read. */
-    u8 field2; /* +0x2 - a looked-up byte, not just a boolean flag:
+    u8 frogKind; /* +0x2 - a looked-up byte, not just a boolean flag:
                 * NewGameSetup writes `g_attractRivalByHole[startHole]` here;
                 * ExitVsSetupState and ExitVsArenaState both read
                 * it (+1) into g_currentSaveSlot's "recently used key
@@ -38,7 +38,7 @@ typedef struct {
     u8 catapultKind; /* +0x9 - the model kind SpawnLevelPlayer gives the
                       * player's catapult; zeroed alongside `padSlot` by the
                       * same resets. */
-    u8 fieldA; /* +0xA - written by ExitVsArenaState (from
+    u8 controlScheme; /* +0xA - written by ExitVsArenaState (from
                 * `holeInfo[0x74]`); no known reader. */
     u32 score; /* +0xC - the multi-purpose score/time field: ExitLevelState
                * copies PlayerState.score here when the level ends;

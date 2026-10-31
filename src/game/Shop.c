@@ -157,21 +157,21 @@ static inline void SetShopItem(ShopItem *item, u8 kind, u16 price, u8 count) {
 }
 
 /* Puts the three things up for sale with the counts the save slot holds,
- * then sets field 3 bit 0 (and selects the item counters) when all five
- * stock slots are full, and bit 1 (selecting the stock) when every item
- * is held 99 times. */
+ * then sets SHOP_FULL_STOCK (and selects the item counters) when all five
+ * stock slots are full, and SHOP_FULL_COUNTS (selecting the stock) when
+ * every item is held 99 times. */
 static inline void StockShopItems(ShopState *ctx, SaveSlotData *slot) {
     SetShopItem(&ctx->items[0], 1, 0x3E8, slot->itemCounts[1]);
     SetShopItem(&ctx->items[1], 0, 0x1F4, slot->itemCounts[0]);
     SetShopItem(&ctx->items[2], 2, 0x12C, slot->itemCounts[2]);
-    ctx->field003 = 0;
+    ctx->fullFlags = 0;
     if (ctx->stockCount >= 5) {
-        ctx->field003 |= 1;
-        ctx->field002 = 1;
+        ctx->fullFlags |= SHOP_FULL_STOCK;
+        ctx->countersSelected = 1;
     }
     if (GetItemPurchaseCount(slot, 0) >= 0x63 && GetItemPurchaseCount(slot, 1) >= 0x63 && GetItemPurchaseCount(slot, 2) >= 0x63) {
-        ctx->field003 |= 2;
-        ctx->field002 = 0;
+        ctx->fullFlags |= SHOP_FULL_COUNTS;
+        ctx->countersSelected = 0;
     }
 }
 
@@ -271,7 +271,7 @@ void InitShopState(void) {
     }
 
     for (i = 0; i < 10; i++) {
-        ctx->field0BC[i] = 0.5f;
+        ctx->unused0BC[i] = 0.5f;
     }
 
     {
@@ -283,7 +283,7 @@ void InitShopState(void) {
 
     ctx->popupX = 320.0f;
     ctx->popupY = 160.0f;
-    ctx->field2F8 = 0.2f;
+    ctx->unused2F8 = 0.2f;
     ctx->popupScale = 1.0f;
     ctx->tab = 1;
 
@@ -298,7 +298,7 @@ void InitShopState(void) {
     ctx->dropY = -100.0f;
     ctx->cursorY = -100.0f;
     ctx->cursorX = -100.0f;
-    ctx->field0B4 = 8400.0f;
+    ctx->unused0B4 = 8400.0f;
 
     ctx->money = g_currentSaveSlot->money;
     StockShopItems(ctx, g_currentSaveSlot);
@@ -574,16 +574,16 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
 
 }
 
-/* Whether an item can be bought: 3 when field 3 says so, 2 when it is held
- * 99 times, 1 when the money is short, else 0. The two field 2 branches
- * are the same. */
+/* Whether an item can be bought: 3 when both SHOP_FULL_* flags are set, 2 when it is
+ * held 99 times, 1 when the money is short, else 0. The two
+ * countersSelected branches are the same. */
 static inline void UpdateShopItemBlock(ShopState *ctx, ShopItem *item, SaveSlotData *slot) {
-    switch (ctx->field003) {
+    switch (ctx->fullFlags) {
     case 3:
         item->blocked = 3;
         break;
     default:
-        if (ctx->field002 != 0) {
+        if (ctx->countersSelected != 0) {
             if (GetItemPurchaseCount(slot, item->kind) >= 0x63) {
                 item->blocked = 2;
             } else if (g_currentSaveSlot->money < item->price) {
@@ -635,7 +635,7 @@ static inline void FadeShopLevelUp(ShopState *state, s32 i, f32 step) {
  *  - the bought item rises from its shelf, the popup drops and spins into
  *    place, the camera pans down, and the item lands in its counter or
  *    stock slot, after which the items are restocked.
- * Then it marks the cursor item blocked (3 when field 3 says so, 2 when
+ * Then it marks the cursor item blocked (3 when both SHOP_FULL_* flags are set, 2 when
  * it is held 99 times, 1 when the money is short), eases the glow and
  * fade levels and their alpha bytes, eases the stock and counter offsets
  * back to 0, moves the hand toward the tab's camera target, scrolls the
@@ -725,24 +725,24 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                 if (state->items[state->tab].blocked == 0) {
                     g_currentSaveSlot->money -= state->items[state->tab].price;
                     state->mode = SHOP_GRID_MODE_UNKNOWN_2;
-                    state->field30C = 0.23333335f;
-                    state->field310 = 0.0f;
+                    state->stepTimer = 0.23333335f;
+                    state->popupEase = 0.0f;
                     SwitchAnimChannel(state->catalog.hand, 3);
                 } else {
                     PlayUISound(SFX_UNK_17C);
                 }
             } else {
                 if (inputBits & PAD_BUTTON_UP) {
-                    if (state->field002 != 0 && state->field003 == 0) {
-                        state->field002 = 0;
+                    if (state->countersSelected != 0 && state->fullFlags == 0) {
+                        state->countersSelected = 0;
                         PlayUISound(SFX_UNK_184);
                     } else {
                         PlayUISound(SFX_UNK_17C);
                     }
                 }
                 if (inputBits & PAD_BUTTON_DOWN) {
-                    if (state->field002 == 0 && state->field003 == 0) {
-                        state->field002 = 1;
+                    if (state->countersSelected == 0 && state->fullFlags == 0) {
+                        state->countersSelected = 1;
                         PlayUISound(SFX_UNK_184);
                     } else {
                         PlayUISound(SFX_UNK_17C);
@@ -767,18 +767,18 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_1:
-            if (state->field30C > 0.0f) {
-                state->field30C -= (1.0f / 30.0f);
+            if (state->stepTimer > 0.0f) {
+                state->stepTimer -= (1.0f / 30.0f);
             } else {
                 u32 price = g_currentSaveSlot->money;
                 if (state->money > price) {
                     PlayUISound(SFX_COIN);
                     state->money -= 100;
-                    state->field30C = (1.0f / 15.0f);
+                    state->stepTimer = (1.0f / 15.0f);
                 } else {
                     state->money = price;
-                    state->field30C = 0.23333335f;
-                    state->field310 = 0.0f;
+                    state->stepTimer = 0.23333335f;
+                    state->popupEase = 0.0f;
                     state->mode = SHOP_GRID_MODE_IDLE;
                 }
             }
@@ -786,27 +786,27 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
         case SHOP_GRID_MODE_UNKNOWN_2: {
             u8 itemId = state->items[state->tab].kind;
             Actor *anchor = g_actorTable[itemId + 10];
-            if (state->field30C > 0.0f) {
-                state->field30C -= (1.0f / 30.0f);
-                if (state->field30C <= 0.0f) {
+            if (state->stepTimer > 0.0f) {
+                state->stepTimer -= (1.0f / 30.0f);
+                if (state->stepTimer <= 0.0f) {
                     PlayUISound(SFX_UNK_3F);
                 }
             } else {
-                if (state->field310 < 0.03f) {
-                    state->field310 += 0.02f;
+                if (state->popupEase < 0.03f) {
+                    state->popupEase += 0.02f;
                     anchor->pos.y -= 0.02f;
                 } else {
-                    anchor->pos.y += 0.03f - state->field310;
-                    state->field310 = 0.03f;
-                    state->field30C = 0.10000001f;
+                    anchor->pos.y += 0.03f - state->popupEase;
+                    state->popupEase = 0.03f;
+                    state->stepTimer = 0.10000001f;
                     state->mode = SHOP_GRID_MODE_UNKNOWN_3;
                     state->fallSpeed = 0.0f;
                     state->popupX = 500.0f;
                     state->popupY = 250.0f;
-                    state->field2F8 = 0.664f;
+                    state->unused2F8 = 0.664f;
                     state->popupScale = 1.0f;
                     state->dropY = 200.0f;
-                    state->field0B4 = 8450.0f;
+                    state->unused0B4 = 8450.0f;
                     state->dropSpeed = 0.0f;
                     state->shownKind = state->items[state->tab].kind;
                 }
@@ -827,15 +827,15 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                 u8 itemId = state->items[state->tab].kind;
                 anchor = g_actorTable[itemId + 10];
             }
-            if (state->field30C > 0.0f) {
-                state->field30C -= (1.0f / 30.0f);
-            } else if (state->field310 > 0.0f) {
-                state->field310 -= 0.02f;
+            if (state->stepTimer > 0.0f) {
+                state->stepTimer -= (1.0f / 30.0f);
+            } else if (state->popupEase > 0.0f) {
+                state->popupEase -= 0.02f;
                 anchor->pos.y += 0.02f;
             } else {
-                anchor->pos.y -= state->field310;
+                anchor->pos.y -= state->popupEase;
                 state->mode = SHOP_GRID_MODE_UNKNOWN_4;
-                state->field310 = 0.0f;
+                state->popupEase = 0.0f;
                 PlayUISound(SFX_UNK_46);
             }
             state->fallSpeed += 1.2f;
@@ -853,7 +853,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
             state->dropY += 20.000002f;
             if (state->dropY >= 356.0f) {
                 state->dropY = 356.0f;
-                state->field30C = (1.0f / 6.0f);
+                state->stepTimer = (1.0f / 6.0f);
                 state->mode = SHOP_GRID_MODE_UNKNOWN_5;
             }
             state->fallSpeed += 1.2f;
@@ -865,13 +865,13 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
         case SHOP_GRID_MODE_UNKNOWN_5: {
             f32 frameTime = 1.0f / 30.0f;
 
-            state->field0B4 += 0.3f * (8400.0f - state->field0B4);
+            state->unused0B4 += 0.3f * (8400.0f - state->unused0B4);
             state->dropSpeed += 0.8000001f;
             state->dropY += state->dropSpeed;
             state->spin -= 60.0f * (0.2f * state->spin) * frameTime;
             if (state->dropY >= 424.0f) {
                 state->dropY = 424.0f;
-                state->field30C = (1.0f / 3.0f);
+                state->stepTimer = (1.0f / 3.0f);
                 state->mode = SHOP_GRID_MODE_CAMERA_PAN;
             }
             break;
@@ -882,23 +882,23 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
             ConcatMtx44(tmp1.m, tmp3.m, tmp2.m);
             Mtx44ToMtx33(tmp1.m, &state->rotation[0]);
             state->popupY += 3.5f;
-            state->field2F8 -= 0.0009f;
+            state->unused2F8 -= 0.0009f;
             state->popupScale += 0.04f;
-            state->field30C -= (1.0f / 30.0f);
-            if (state->field30C <= 0.0f) {
+            state->stepTimer -= (1.0f / 30.0f);
+            if (state->stepTimer <= 0.0f) {
                 Mtx44Identity(tmp0.m);
                 Mtx44ToMtx33(tmp0.m, &state->rotation[0]);
                 state->popupY = 420.0f;
-                state->field2F8 = 0.6f;
-                state->field30C = (1.0f / 3.0f);
+                state->unused2F8 = 0.6f;
+                state->stepTimer = (1.0f / 3.0f);
                 state->mode = SHOP_GRID_MODE_UNKNOWN_7;
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_7:
-            state->field30C -= (1.0f / 30.0f);
-            if (state->field30C <= 0.0f) {
+            state->stepTimer -= (1.0f / 30.0f);
+            if (state->stepTimer <= 0.0f) {
                 state->dropY = -100.0f;
-                if (state->field002 != 0) {
+                if (state->countersSelected != 0) {
                     u8 tab = state->items[state->tab].kind;
                     if (save->itemCounts[tab] != 0) {
                         state->cursorTab = tab;
@@ -935,19 +935,19 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                         UnlockBottleCap(0x2F);
                     }
                 }
-                state->field310 = 1.0f;
+                state->popupEase = 1.0f;
                 state->mode = SHOP_GRID_MODE_UNKNOWN_8;
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_8:
-            state->field310 -= 0.20000002f;
-            state->popupX = ((500.0f - state->popupGoalX) * state->field310) + state->popupGoalX;
-            state->popupY = ((420.0f - state->popupGoalY) * state->field310) + state->popupGoalY;
-            state->field2F8 = (-0.181f * state->field310) + 0.8f;
-            state->popupScale = (0.5f * state->field310) + 1.0f;
-            if (state->field310 <= 0.0f) {
-                state->field310 = 0.0f;
-                if (state->field002 != 0) {
+            state->popupEase -= 0.20000002f;
+            state->popupX = ((500.0f - state->popupGoalX) * state->popupEase) + state->popupGoalX;
+            state->popupY = ((420.0f - state->popupGoalY) * state->popupEase) + state->popupGoalY;
+            state->unused2F8 = (-0.181f * state->popupEase) + 0.8f;
+            state->popupScale = (0.5f * state->popupEase) + 1.0f;
+            if (state->popupEase <= 0.0f) {
+                state->popupEase = 0.0f;
+                if (state->countersSelected != 0) {
                     state->itemCounts[state->items[state->tab].kind] += 1;
                 } else {
                     state->stock[state->stockSlot] = state->items[state->tab].kind;
@@ -995,10 +995,10 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
             }
         }
 
-        /* The tab fades, by field 3. */
-        switch (state->field003) {
+        /* The tab fades, by fullFlags. */
+        switch (state->fullFlags) {
         case 0:
-            if (state->field002 != 0) {
+            if (state->countersSelected != 0) {
                 FadeShopLevelDown(state, 1, 0.10000001f);
                 FadeShopLevelUp(state, 2, (1.0f / 6.0f));
                 FadeShopLevelDown(state, 5, 0.10000001f);

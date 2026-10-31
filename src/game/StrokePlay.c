@@ -402,8 +402,8 @@ void InitLevelStateStrokePlay(void) {
 
     {
         u8 controllerLayout = g_currentSaveSlot->controllerLayout;
-        g_levelTransitionParams.players[0].fieldA = controllerLayout;
-        g_levelTransitionParams.players[1].fieldA = controllerLayout;
+        g_levelTransitionParams.players[0].controlScheme = controllerLayout;
+        g_levelTransitionParams.players[1].controlScheme = controllerLayout;
     }
 
     level->playerCount = 0;
@@ -725,17 +725,17 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 UpdateShotMeter(&level->shot, 0.033333335f);
 
                 if (level->flags & 0x40000000) {
-                    f32 t = level->field384 - 0.02f;
-                    level->field384 = t;
+                    f32 t = level->aimPulse - 0.02f;
+                    level->aimPulse = t;
                     if (t < 0.0f) {
-                        level->field384 += 1.0f;
+                        level->aimPulse += 1.0f;
                     }
                 }
 
-                if (level->field778 == 6) {
-                    level->field8604 += 0.033333335f;
-                    if (level->field8604 >= 5.0f) {
-                        level->field778 = 0;
+                if (level->overlayMode == 6) {
+                    level->turnIntroTime += 0.033333335f;
+                    if (level->turnIntroTime >= 5.0f) {
+                        level->overlayMode = 0;
                     }
                 }
             }
@@ -1006,8 +1006,8 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (lv->flags & 0x10400000) {
             SetTextBannerAnim(level->banner, 0, 0);
-            level->field778 = 6;
-            level->field8604 = 0.0f;
+            level->overlayMode = 6;
+            level->turnIntroTime = 0.0f;
 
             if (lv->flags & 0x20) {
                 Actor *frog = lv->playerStates[lv->activePlayer].frog;
@@ -1585,7 +1585,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.path = NULL;
         }
 
-        level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
+        level->shot.unused10 = level->playerStates[level->activePlayer].preset.params[1];
         StartShotMeterCharge(&level->shot, &level->sweep);
         level->cpuPowerTarget = (0.05f * MTRandomFloat()) + 0.93f;
         level->phaseStep = (level->phaseStep + 1);
@@ -1727,7 +1727,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
         PlaySfxAtPositionB(soundEvent, &child1->pos, 20.0f);
         lv->flags &= ~0x1C;
-        level->field779 = 0;
+        level->unused779 = 0;
         lv->phaseStep += 1;
     }
 
@@ -1735,15 +1735,15 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     lv->playerStates[lv->activePlayer].targetDistance = ComputeDistance3D(&distDelta.x);
 
     if (lv->flags & 0x20) {
-        if (level->field778 != 3) {
-            level->field778 = 3;
-            level->field8608 = 0.0f;
+        if (level->overlayMode != 3) {
+            level->overlayMode = 3;
+            level->bannerHoldTime = 0.0f;
             PlayUISound(SFX_UNK_13C);
             StartCourseEvent(9, 0);
         }
         if (((RenderSlotExtraData *) anim->extraData)->pose != 6) {
-            level->field8608 += dt;
-            if (level->field8608 > 3.0f || IsTextBannerFinished(level->banner) != 0) {
+            level->bannerHoldTime += dt;
+            if (level->bannerHoldTime > 3.0f || IsTextBannerFinished(level->banner) != 0) {
                 StopSparkleBurst();
                 return 4;
             }
@@ -1768,7 +1768,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
     if (!(lv->flags & 0x400)) {
         if ((lv->flags & 0x02000000) && ((RenderSlotExtraData *) anim->extraData)->pose != 0x1E) {
-            f32 diff = level->field8614 - actor->goalDistance;
+            f32 diff = level->savedGoalDistance - actor->goalDistance;
 
             if (fabsf(diff) > 0.05f) {
                 actor->goalDistance = 0.125f * diff + actor->goalDistance;
@@ -1812,19 +1812,19 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             if (actor->status != 1) {
                 StartSceneViewFollow(actor, anim, 1);
             } else if (lv->flags & 0x20) {
-                if (level->field778 != 3) {
-                    level->field778 = 3;
+                if (level->overlayMode != 3) {
+                    level->overlayMode = 3;
                     AddPlayerSlotCounterDelta(1, 1);
                     PlayUISound(SFX_UNK_13C);
                 }
             } else {
                 if (!(lv->flags & 0x200)) {
                     lv->flags |= 0x200;
-                    level->field8610 = 0.0f;
-                } else if (level->field8610 < 1.0f) {
-                    level->field8610 = 2.0f * dt + level->field8610;
-                    if (level->field8610 > 1.0f) {
-                        level->field8610 = 1.0f;
+                    level->overlaySlide = 0.0f;
+                } else if (level->overlaySlide < 1.0f) {
+                    level->overlaySlide = 2.0f * dt + level->overlaySlide;
+                    if (level->overlaySlide > 1.0f) {
+                        level->overlaySlide = 1.0f;
                     }
                 }
                 if (actor->goalDistance > 1.75f) {
@@ -1914,7 +1914,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
             if (!(lv->flags & 0x02000000)) {
                 lv->flags |= 0x02000000;
-                level->field8614 = actor->goalDistance;
+                level->savedGoalDistance = actor->goalDistance;
             }
             if (actor->goalDistance < 5.0f) {
                 actor->goalDistance += 0.1f;
@@ -2505,11 +2505,11 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         lv->phaseStep = 2;
         if (level->turnsTaken >= lv->playerCount) {
-            level->field778 = 1;
+            level->overlayMode = 1;
         } else {
-            level->field778 = 2;
+            level->overlayMode = 2;
         }
-        level->field77C = 0.5f;
+        level->overlayTime = 0.5f;
         break;
     }
     case 1: {
@@ -2517,14 +2517,14 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (((RenderSlotExtraData *) frog->extraData)->pose == 8) {
             lv->phaseStep = state + 1;
-            level->field778 = 1;
-            level->field77C = 0.0f;
+            level->overlayMode = 1;
+            level->overlayTime = 0.0f;
         }
         break;
     }
     case 2:
     case 3:
-        level->field77C += dt;
+        level->overlayTime += dt;
         break;
     case 4:
         break;
@@ -2597,7 +2597,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         view->status = 0;
         SubVec(&dir, &level->aimTarget, &level->startPos);
         StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
-        level->field778 = 0xA;
+        level->overlayMode = 0xA;
         level->phaseStep = 1;
         break;
     }
@@ -2610,7 +2610,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             if (table != NULL) {
                 void *entry = table[g_strokePlayZoneEntries[level->startZone][level->aimZone]];
 
-                level->field85FC = GetKeroResource(g_scene->vm, (s32) entry);
+                level->introCurve = GetKeroResource(g_scene->vm, (s32) entry);
                 level->phaseStep = 2;
             } else {
                 level->phaseStep = 3;
@@ -2641,8 +2641,8 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         break;
 
     case 4:
-        level->field778 = 6;
-        level->field8604 = 0.0f;
+        level->overlayMode = 6;
+        level->turnIntroTime = 0.0f;
         return 0;
     }
 
@@ -2650,7 +2650,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 /* Puts the camera at frame 30 * phaseTime of the level's intro curve
- * (field85FC); nonzero once that frame is past the curve's last key. */
+ * (introCurve); nonzero once that frame is past the curve's last key. */
 static s32 FlyStrokePlayIntroCurve(LevelData *level, SceneView *view) {
     s32 *table;
     CurveChannel channel;
@@ -2658,7 +2658,7 @@ static s32 FlyStrokePlayIntroCurve(LevelData *level, SceneView *view) {
     Mtx44 mtx;
     f32 frame;
 
-    table = level->field85FC;
+    table = level->introCurve;
     frame = level->phaseTime;
     frame = 30.0f * frame;
 

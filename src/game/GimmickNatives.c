@@ -711,9 +711,9 @@ void InitTaskFromSpawnTemplate(void *task, EmitterTemplate *tmpl) {
     t->liveCount = 0;
     t->channel0Start = tmpl->channel0Start;
     t->channel0Spread = tmpl->channel0Spread;
-    t->field44 = 0.0f;
+    t->unused44 = 0.0f;
     t->emitAccum = 0.0f;
-    t->field4C = 0.0f;
+    t->unused4C = 0.0f;
     t->delay = tmpl->delay;
     t->life = tmpl->life;
     t->lifeSpread = tmpl->lifeSpread;
@@ -2322,7 +2322,7 @@ void OpSpawnQuadParticleTask(KeroFiber *record, void *stack) {
             task->life = tmpl->life;
             task->lifeSpread = tmpl->lifeSpread;
             task->cone = tmpl->cone;
-            task->field58 = tmpl->field14;
+            task->unused58 = tmpl->unused14;
             task->speed = tmpl->speed;
             task->speedEnd = tmpl->speedEnd;
             task->gravity = tmpl->gravity;
@@ -2424,7 +2424,7 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, void *stack) {
             task->life = tmpl->life;
             task->lifeSpread = tmpl->lifeSpread;
             task->cone = tmpl->cone;
-            task->field58 = tmpl->field14;
+            task->unused58 = tmpl->unused14;
             task->speed = tmpl->speed;
             task->speedEnd = tmpl->speedEnd;
             task->gravity = tmpl->gravity;
@@ -4682,12 +4682,12 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
     {
         /* players[flag ^ 1] is the computer opponent, players[flag] the player on pad 0. */
         g_levelTransitionParams.players[flag ^ 1].id = 1;
-        g_levelTransitionParams.players[flag ^ 1].field2 = 1;
+        g_levelTransitionParams.players[flag ^ 1].frogKind = 1;
         g_levelTransitionParams.players[flag ^ 1].padSlot = -1;
         g_levelTransitionParams.players[flag ^ 1].stockedItems[0] = 1;
         g_levelTransitionParams.players[flag ^ 1].stockedItems[1] = 5;
         g_levelTransitionParams.players[flag].id = 0;
-        g_levelTransitionParams.players[flag].field2 = 0;
+        g_levelTransitionParams.players[flag].frogKind = 0;
         g_levelTransitionParams.players[flag].padSlot = 0;
         g_pendingStageIndex = 0x1D;
 
@@ -4705,8 +4705,8 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
         g_levelTransitionParams.exitReason = 7;
 
         controllerLayout = g_currentSaveSlot->controllerLayout;
-        g_levelTransitionParams.players[1].fieldA = controllerLayout;
-        g_levelTransitionParams.players[0].fieldA = controllerLayout;
+        g_levelTransitionParams.players[1].controlScheme = controllerLayout;
+        g_levelTransitionParams.players[0].controlScheme = controllerLayout;
         g_currentSaveSlot->courseHole = 0;
 
         g_nextGameStateIndex = GAME_STATE_NOW_LOADING;

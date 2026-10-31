@@ -541,7 +541,7 @@ void ExitVsSetupState(void) {
         slot->stockedItems[2] = players[i].stockedItems[2];
         slot->stockedItems[3] = players[i].stockedItems[3];
         slot->stockedItems[4] = players[i].stockedItems[4];
-        slot->partyFrogs[0] = players[i].field2 + 1;
+        slot->partyFrogs[0] = players[i].frogKind + 1;
         slot->partyFrogs[1] = 0;
         slot->partyFrogs[2] = 0;
     }
@@ -755,7 +755,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     u8 listCursor;
     u8 orderedPad;
     u8 pickCount;
-    u8 field36Item;
+    u8 pickerItem;
     u8 groupCandidate;
     u8 activePlayer;
     int padCursor;
@@ -782,7 +782,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             }
         }
         wizard->frameCount = (wizard->frameCount + 1);
-        wizard->fieldB1A = (wizard->fieldB1A + 1);
+        wizard->unused1A = (wizard->unused1A + 1);
         phase = wizard->phase;
         switch (phase) {
         case 0:
@@ -872,8 +872,8 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 if (optionCursor == 0) {
                     f32 slideRate = 0.2f;
                     wizard->phase = 4U;
-                    wizard->field31 = 0U;
-                    wizard->field36 = 0U;
+                    wizard->pickingFrog = 0U;
+                    wizard->pickerValue = 0U;
                     wizard->setupPlayer = 0U;
                     wizard->panelX[1].target = -640.0f;
                     wizard->panelX[1].rate = slideRate;
@@ -949,11 +949,11 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->playerOrder[i] = 4U;
                 }
             }
-            wizard->fieldB1B = 1U;
+            wizard->noHumanPlayer = 1U;
             optionCursor = wizard->optionCursor;
             for (i = 0; i <= optionCursor; i++) {
                 if (GetOrderedPad(wizard, i) != 4) {
-                    wizard->fieldB1B = 0U;
+                    wizard->noHumanPlayer = 0U;
                     break;
                 }
             }
@@ -971,15 +971,15 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     wizard->panelX[1].target = 0.0f;
                     wizard->panelX[1].rate = 0.2f;
                 }
-                wizard->fieldB1B = 0U;
+                wizard->noHumanPlayer = 0U;
                 PlayUISound(SFX_MENU_CANCEL);
             } else if (padTrig & 0x100) {
-                if (wizard->fieldB1B != 0) {
+                if (wizard->noHumanPlayer != 0) {
                     PlayUISound(SFX_UNK_17C);
                 } else {
                     wizard->phase = 4U;
-                    wizard->field31 = 0U;
-                    wizard->field36 = 0U;
+                    wizard->pickingFrog = 0U;
+                    wizard->pickerValue = 0U;
                     wizard->setupPlayer = 0U;
                     wizard->panelX[2].target = -640.0f;
                     wizard->panelX[2].rate = 0.2f;
@@ -994,11 +994,11 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         playerOrder = GetOrderedPad(wizard, wizard->slotCursor);
                     } while (playerOrder != 4 && wizard->pads[playerOrder]->err == PAD_ERR_NO_CONTROLLER);
                     PlayUISound(SFX_MENU_CURSOR);
-                    wizard->fieldB1B = 1U;
+                    wizard->noHumanPlayer = 1U;
                     optionCursor = wizard->optionCursor;
                     for (i = 0; i <= optionCursor; i++) {
                         if (GetOrderedPad(wizard, i) != 4) {
-                            wizard->fieldB1B = 0U;
+                            wizard->noHumanPlayer = 0U;
                             break;
                         }
                     }
@@ -1009,11 +1009,11 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                         playerOrder = GetOrderedPad(wizard, wizard->slotCursor);
                     } while (playerOrder != 4 && wizard->pads[playerOrder]->err == PAD_ERR_NO_CONTROLLER);
                     PlayUISound(SFX_MENU_CURSOR);
-                    wizard->fieldB1B = 1U;
+                    wizard->noHumanPlayer = 1U;
                     optionCursor = wizard->optionCursor;
                     for (i = 0; i <= optionCursor; i++) {
                         if (GetOrderedPad(wizard, i) != 4) {
-                            wizard->fieldB1B = 0U;
+                            wizard->noHumanPlayer = 0U;
                             break;
                         }
                     }
@@ -1048,17 +1048,17 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             break;
         case 4:
             if (padTrig & 0x200) {
-                if (wizard->field31 != 0) {
-                    wizard->unlockedItems = (wizard->unlockedItems | (1 << wizard->field40[wizard->setupPlayer]));
-                    wizard->field36 = wizard->field40[wizard->setupPlayer];
-                    wizard->field31 = 0U;
+                if (wizard->pickingFrog != 0) {
+                    wizard->unlockedItems = (wizard->unlockedItems | (1 << wizard->character[wizard->setupPlayer]));
+                    wizard->pickerValue = wizard->character[wizard->setupPlayer];
+                    wizard->pickingFrog = 0U;
                 } else {
                     setupPlayer = wizard->setupPlayer;
                     if (setupPlayer != 0) {
                         wizard->setupPlayer = (setupPlayer - 1);
-                        wizard->unlockedGroups = (wizard->unlockedGroups | (1 << wizard->field44[wizard->setupPlayer]));
-                        wizard->field36 = wizard->field44[wizard->setupPlayer];
-                        wizard->field31 = 1U;
+                        wizard->unlockedGroups = (wizard->unlockedGroups | (1 << wizard->frogKind[wizard->setupPlayer]));
+                        wizard->pickerValue = wizard->frogKind[wizard->setupPlayer];
+                        wizard->pickingFrog = 1U;
                     } else if (wizard->optionCursor == 0) {
                         wizard->phase = 2U;
                         wizard->panelX[3].target = 640.0f;
@@ -1076,65 +1076,65 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 PlayUISound(SFX_MENU_CANCEL);
             } else if (padTrig & 0x100) {
                 PlayUISound(SFX_MENU_DECIDE);
-                if (wizard->field31 != 0) {
-                    wizard->unlockedGroups = (wizard->unlockedGroups & ~(1 << wizard->field44[wizard->setupPlayer]));
+                if (wizard->pickingFrog != 0) {
+                    wizard->unlockedGroups = (wizard->unlockedGroups & ~(1 << wizard->frogKind[wizard->setupPlayer]));
                     wizard->setupPlayer = (wizard->setupPlayer + 1);
                     setupPlayer = wizard->setupPlayer;
                     if (setupPlayer > wizard->optionCursor) {
                         wizard->phase = 5U;
                         wizard->startDelay = 1.0f;
                     } else {
-                        wizard->field36 = g_vsWizardNextCharacter[wizard->field40[setupPlayer - 1]];
+                        wizard->pickerValue = g_vsWizardNextCharacter[wizard->character[setupPlayer - 1]];
                         for (;;) {
-                            field36Item = wizard->field36;
-                            if (wizard->unlockedItems & (1 << field36Item)) {
+                            pickerItem = wizard->pickerValue;
+                            if (wizard->unlockedItems & (1 << pickerItem)) {
                                 break;
                             }
-                            wizard->field36 = ((field36Item + 1) % 18);
+                            wizard->pickerValue = ((pickerItem + 1) % 18);
                         }
-                        wizard->field40[wizard->setupPlayer] = field36Item;
-                        wizard->field31 = 0U;
+                        wizard->character[wizard->setupPlayer] = pickerItem;
+                        wizard->pickingFrog = 0U;
                     }
                 } else {
-                    wizard->unlockedItems = (wizard->unlockedItems & ~(1 << wizard->field40[wizard->setupPlayer]));
-                    wizard->field36 = g_vsWizardDefaultFrog[wizard->field40[wizard->setupPlayer]];
+                    wizard->unlockedItems = (wizard->unlockedItems & ~(1 << wizard->character[wizard->setupPlayer]));
+                    wizard->pickerValue = g_vsWizardDefaultFrog[wizard->character[wizard->setupPlayer]];
                     for (;;) {
-                        groupCandidate = wizard->field36;
+                        groupCandidate = wizard->pickerValue;
                         if (wizard->unlockedGroups & (1 << groupCandidate)) {
                             break;
                         }
-                        wizard->field36 = ((groupCandidate + 1) % 11);
+                        wizard->pickerValue = ((groupCandidate + 1) % 11);
                     }
-                    wizard->field44[wizard->setupPlayer] = groupCandidate;
-                    wizard->field31 = 1U;
+                    wizard->frogKind[wizard->setupPlayer] = groupCandidate;
+                    wizard->pickingFrog = 1U;
                 }
             } else {
                 if (padTrig & 1) {
                     PlayUISound(SFX_MENU_CURSOR);
-                    if (wizard->field31 != 0) {
+                    if (wizard->pickingFrog != 0) {
                         do {
-                            wizard->field36 = (wizard->field36 + 0xA) % 11;
-                        } while (!(wizard->unlockedGroups & (1 << wizard->field36)));
-                        wizard->field44[wizard->setupPlayer] = wizard->field36;
+                            wizard->pickerValue = (wizard->pickerValue + 0xA) % 11;
+                        } while (!(wizard->unlockedGroups & (1 << wizard->pickerValue)));
+                        wizard->frogKind[wizard->setupPlayer] = wizard->pickerValue;
                     } else {
                         do {
-                            wizard->field36 = (wizard->field36 + 0x11) % 18;
-                        } while (!(wizard->unlockedItems & (1 << wizard->field36)));
-                        wizard->field40[wizard->setupPlayer] = wizard->field36;
+                            wizard->pickerValue = (wizard->pickerValue + 0x11) % 18;
+                        } while (!(wizard->unlockedItems & (1 << wizard->pickerValue)));
+                        wizard->character[wizard->setupPlayer] = wizard->pickerValue;
                     }
                 }
                 if (padTrig & 2) {
                     PlayUISound(SFX_MENU_CURSOR);
-                    if (wizard->field31 != 0) {
+                    if (wizard->pickingFrog != 0) {
                         do {
-                            wizard->field36 = (wizard->field36 + 1) % 11;
-                        } while (!(wizard->unlockedGroups & (1 << wizard->field36)));
-                        wizard->field44[wizard->setupPlayer] = wizard->field36;
+                            wizard->pickerValue = (wizard->pickerValue + 1) % 11;
+                        } while (!(wizard->unlockedGroups & (1 << wizard->pickerValue)));
+                        wizard->frogKind[wizard->setupPlayer] = wizard->pickerValue;
                     } else {
                         do {
-                            wizard->field36 = (wizard->field36 + 1) % 18;
-                        } while (!(wizard->unlockedItems & (1 << wizard->field36)));
-                        wizard->field40[wizard->setupPlayer] = wizard->field36;
+                            wizard->pickerValue = (wizard->pickerValue + 1) % 18;
+                        } while (!(wizard->unlockedItems & (1 << wizard->pickerValue)));
+                        wizard->character[wizard->setupPlayer] = wizard->pickerValue;
                     }
                 }
             }
@@ -1162,8 +1162,8 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     } else {
                         FillVsPickList(&g_levelTransitionParams.players[orderIndex]);
                     }
-                    g_levelTransitionParams.players[orderIndex].id = wizard->field40[orderIndex];
-                    g_levelTransitionParams.players[orderIndex].field2 = wizard->field44[orderIndex];
+                    g_levelTransitionParams.players[orderIndex].id = wizard->character[orderIndex];
+                    g_levelTransitionParams.players[orderIndex].frogKind = wizard->frogKind[orderIndex];
                     playerOrder = GetOrderedPad(wizard, orderIndex);
                     g_levelTransitionParams.players[orderIndex].padSlot = (playerOrder <= 3U) ? playerOrder : -1;
                     orderIndex += 1;
@@ -1241,7 +1241,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
                 }
-                wizard->field32 = 1;
+                wizard->unused32 = 1;
                 PlayUISound(SFX_MENU_DECIDE);
             } else {
                 subState = wizard->subState;
@@ -1309,7 +1309,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                             }
                         }
                         PlayUISound(SFX_MENU_SELECT);
-                        wizard->field32 = 1;
+                        wizard->unused32 = 1;
                     } else if (padTrig & 8) {
                         PlayUISound(SFX_UNK_17C);
                     } else if (padTrig & 4) {
@@ -1373,7 +1373,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                                 wizard->picks[wizard->activePlayer][wizard->pickCount] = wizard->gridCursor + 1;
                                 wizard->pickMarkers[wizard->activePlayer][wizard->pickCount] = wizard->gridCursor + 1;
                                 wizard->pickCount = (wizard->pickCount + 1);
-                                wizard->field32 = 1;
+                                wizard->unused32 = 1;
                                 PlayUISound(SFX_MENU_SELECT);
                             }
                         }
@@ -1510,7 +1510,7 @@ static inline f32 VsTrackCenter(f32 offset) {
  * @note Match: 100%
  *
  * Draws the player-order page of the Vs setup wizard, slid by
- * panelX[2]: an optional frame (while fieldB1B is set), the title, then
+ * panelX[2]: an optional frame (while noHumanPlayer is set), the title, then
  * for each joined player (0..optionCursor) its number and, except for the
  * selected one (slotCursor), its slot frame and character icon scaled by
  * slotScale[]. The selected player's frame and icon are drawn last, with
@@ -1521,7 +1521,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
     f32 progress = wizard->panelX[2].current;
     int i;
 
-    if (wizard->fieldB1B != 0) {
+    if (wizard->noHumanPlayer != 0) {
         int x0 = (128.0f + progress);
         int x1 = (512.0f + progress);
         int x2;

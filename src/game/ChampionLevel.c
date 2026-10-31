@@ -556,7 +556,7 @@ static inline void DrawPlayerMarkers(LevelData *level) {
  * then either runs the current state's handler from
  * g_championStateHandlers (unless IsLevelMessageHoldingDispatch holds it),
  * applying any state change and, outside states 8 and 9, ticking the shot
- * meter, the aim pulse (field384), the turn banner timer, the scene, the
+ * meter, the aim pulse (aimPulse), the turn banner timer, the scene, the
  * throw result, the effect trails, the wind phase and the trigger popups;
  * or, with a message shown, steps the popups and closes the message on
  * START. The fade overlay, text banner and rumble advance every frame.
@@ -612,17 +612,17 @@ void UpdateLevelState(s32 elapsedFrames) {
                     UpdateShotMeter(&level->shot, (1.0f / 30.0f));
 
                     if (level->flags & 0x40000000) {
-                        f32 t = level->field384 - 0.02f;
-                        level->field384 = t;
+                        f32 t = level->aimPulse - 0.02f;
+                        level->aimPulse = t;
                         if (t < 0.0f) {
-                            level->field384 += 1.0f;
+                            level->aimPulse += 1.0f;
                         }
                     }
 
-                    if (level->field778 == 6) {
-                        level->field8604 += (1.0f / 30.0f);
-                        if (level->field8604 >= 2.5f) {
-                            level->field778 = 0;
+                    if (level->overlayMode == 6) {
+                        level->turnIntroTime += (1.0f / 30.0f);
+                        if (level->turnIntroTime >= 2.5f) {
+                            level->overlayMode = 0;
                         }
                     }
 
@@ -871,8 +871,8 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
         level->aimKeysHeld = 0;
         if (level->flags & 0x10400000) {
             SetTextBannerAnim(level->banner, 0, 0);
-            level->field778 = 6;
-            level->field8604 = 0.0f;
+            level->overlayMode = 6;
+            level->turnIntroTime = 0.0f;
             if (level->flags & 0x20) {
                 Actor *dst = level->playerStates[level->activePlayer].frog;
 
@@ -911,9 +911,9 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     UseStockedItem(item);
                 }
             }
-            if (slotRec->field7E != 0) {
+            if (slotRec->throwBoostPending != 0) {
                 level->flags |= 0x200000;
-                slotRec->field7E = 0U;
+                slotRec->throwBoostPending = 0U;
             }
             /* Inline copy of StartCourseEvent: calling it changes this function's code. */
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
@@ -1081,7 +1081,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         level->aimPoint.y = (level->aimTarget.y - 1.0f);
                         level->aimPoint.z = level->aimTarget.z;
                         level->player = NULL;
-                        level->field85F2 = 0;
+                        level->stickyErrorCount = 0;
                         StepSceneViewFrames(newActor, 0x3C);
                         level->phaseStep = (level->phaseStep + 1);
                     }
@@ -1506,7 +1506,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.path = NULL;
         }
 
-        level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
+        level->shot.unused10 = level->playerStates[level->activePlayer].preset.params[1];
 
         StartShotMeterCharge(&level->shot, &level->sweep);
         level->phaseStep = (level->phaseStep + 1);
@@ -1628,21 +1628,21 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
         PlaySfxAtPositionB(soundEvent, &child1->pos, 100.0f);
         level->flags &= 0xFFFFFFE3;
-        level->field779 = 0;
+        level->unused779 = 0;
         level->phaseStep = (level->phaseStep + 1);
     }
 
     UpdateTargetDistance(level, &frog->pos);
 
     if (level->flags & 0x20) {
-        if (level->field778 != 3) {
-            level->field778 = 3U;
-            level->field8608 = 0.0f;
+        if (level->overlayMode != 3) {
+            level->overlayMode = 3U;
+            level->bannerHoldTime = 0.0f;
             PlayUISound(SFX_UNK_13C);
             StartCourseEvent(9, 0);
         }
         if ((((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
-            (((level->field8608 = (level->field8608 + dt)), (level->field8608 > 3.0f)) ||
+            (((level->bannerHoldTime = (level->bannerHoldTime + dt)), (level->bannerHoldTime > 3.0f)) ||
              (IsTextBannerFinished(level->banner) != 0))) {
             StopSparkleBurst();
             return 4;
@@ -1671,7 +1671,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         s32 flags = level->flags;
         if (!(flags & LEVEL_FLAG_SCRIPT_CAMERA)) {
             if ((flags & 0x02000000) && (((RenderSlotExtraData *) frog->extraData)->pose != 0x1E)) {
-                f32 diff = level->field8614 - view->goalDistance;
+                f32 diff = level->savedGoalDistance - view->goalDistance;
 
                 if (fabsf(diff) > 0.05f) {
                     view->goalDistance += 0.125f * diff;
@@ -1720,20 +1720,20 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     } else {
                         s32 flags3 = level->flags;
                         if (flags3 & 0x20) {
-                            if (level->field778 != 3) {
-                                level->field778 = 3U;
+                            if (level->overlayMode != 3) {
+                                level->overlayMode = 3U;
                                 AddPlayerSlotCounterDelta(1, 1);
                                 PlayUISound(SFX_UNK_13C);
                             }
                         } else {
                             if (!(flags3 & 0x200)) {
                                 level->flags = (flags3 | 0x200);
-                                level->field8610 = 0.0f;
+                                level->overlaySlide = 0.0f;
                             } else {
-                                if (level->field8610 < 1.0f) {
-                                    level->field8610 += 2.0f * dt;
-                                    if (level->field8610 > 1.0f) {
-                                        level->field8610 = 1.0f;
+                                if (level->overlaySlide < 1.0f) {
+                                    level->overlaySlide += 2.0f * dt;
+                                    if (level->overlaySlide > 1.0f) {
+                                        level->overlaySlide = 1.0f;
                                     }
                                 }
                             }
@@ -1850,7 +1850,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         s32 flags7 = level->flags;
                         if (!(flags7 & 0x02000000)) {
                             level->flags = (flags7 | 0x02000000);
-                            level->field8614 = view->goalDistance;
+                            level->savedGoalDistance = view->goalDistance;
                         }
                     }
                     if (view->goalDistance < 5.0f) {
@@ -2516,9 +2516,9 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         level->phaseStep = 2;
         if (level->turnsTaken >= level->playerCount) {
-            level->field778 = 1;
+            level->overlayMode = 1;
         } else {
-            level->field778 = 2;
+            level->overlayMode = 2;
 
             if (g_levelTransitionParams.exitReason == 1) {
                 SaveSlotData *save = g_currentSaveSlot;
@@ -2530,7 +2530,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 }
             }
         }
-        level->field77C = 0.5f;
+        level->overlayTime = 0.5f;
         break;
 
     case 1:
@@ -2541,15 +2541,15 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 f32 tmp;
                 level->phaseStep = (level->phaseStep + 1);
                 tmp = 0.0f;
-                level->field778 = 1;
-                level->field77C = tmp;
+                level->overlayMode = 1;
+                level->overlayTime = tmp;
             }
         }
         break;
 
     case 2:
     case 3:
-        level->field77C += dt;
+        level->overlayTime += dt;
         break;
 
     case 4:
@@ -2618,13 +2618,13 @@ static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view);
  * phase ends early when any player's pad holds a 0xF00 button.
  *  - 0: sets the clear colour for the course's planet, points the view
  *    straight down from 25 units above the tee (screen up toward the aim
- *    target) and sets field778 to 0xA.
+ *    target) and sets overlayMode to 0xA.
  *  - 1: after 2 seconds, resolves the course zone's camera curve from
- *    introCurveTable into field85FC (phase 2), or skips to phase 3 without one.
+ *    introCurveTable into introCurve (phase 2), or skips to phase 3 without one.
  *  - 2: plays that curve (a word count, 11 words per key, then the keys)
  *    into the camera's eye and basis at 30 frames a second, then phase 3.
  *  - 3: holds for 10 seconds.
- *  - 4: sets field778 to 6, clears field8604 and returns 0.
+ *  - 4: sets overlayMode to 6, clears turnIntroTime and returns 0.
  * Every other pass returns -1.
  */
 s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
@@ -2681,7 +2681,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
             StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
         }
 
-        level->field778 = 0xA;
+        level->overlayMode = 0xA;
         level->phaseStep = 1;
         break;
     }
@@ -2695,7 +2695,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
             if (table != NULL) {
                 u8 idx = g_championZoneEntries[level->startZone][level->aimZone];
 
-                level->field85FC = GetKeroResource(g_scene->vm, (s32) table[idx]);
+                level->introCurve = GetKeroResource(g_scene->vm, (s32) table[idx]);
                 level->phaseStep = 2;
             } else {
                 level->phaseStep = 3;
@@ -2728,8 +2728,8 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
         break;
 
     case 4:
-        level->field778 = 6;
-        level->field8604 = 0.0f;
+        level->overlayMode = 6;
+        level->turnIntroTime = 0.0f;
         return 0;
     }
 
@@ -2737,7 +2737,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
 }
 
 /* Puts the camera at frame 30 * phaseTime of the level's intro curve
- * (field85FC); nonzero once that frame is past the curve's last key. */
+ * (introCurve); nonzero once that frame is past the curve's last key. */
 static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
     s32 *table;
     CurveChannel channel;
@@ -2745,7 +2745,7 @@ static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
     Mtx44 mtx;
     f32 frame;
 
-    table = level->field85FC;
+    table = level->introCurve;
     frame = level->phaseTime;
     frame = 30.0f * frame;
 
@@ -2807,7 +2807,7 @@ s32 UpdateChampionCompletionPhase(LevelData *levelData, PadSlot *pad, f32 dt) {
 
     if (levelData->phaseStep == 0) {
         RecordPlayerTurn();
-        levelData->field778 = 4;
+        levelData->overlayMode = 4;
         SetTextBannerAnim(levelData->banner, 4, 0);
         levelData->phaseTime = 0.0f;
         levelData->phaseStep += 1;
@@ -2882,11 +2882,11 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
 
     rec->character = entry->id;
     rec->stats = g_characterStats[entry->id];
-    rec->preset = g_playerKindPresets[entry->field2];
+    rec->preset = g_playerKindPresets[entry->frogKind];
     rec->preset.color = 3;
     rec->padSlotIndex = entry->padSlot;
     rec->score = entry->score;
-    rec->controlScheme = entry->fieldA;
+    rec->controlScheme = entry->controlScheme;
     if (rec->padSlotIndex == -1) {
         g_levelTransitionParams.flags |= 1;
     }
@@ -2933,7 +2933,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         }
     }
 
-    if ((rec->frog = SpawnSceneModel(g_scene, &g_playerModelPresets[entry->field2].msfPath, g_playerModelPresets[entry->field2].name)) != NULL) {
+    if ((rec->frog = SpawnSceneModel(g_scene, &g_playerModelPresets[entry->frogKind].msfPath, g_playerModelPresets[entry->frogKind].name)) != NULL) {
         actor = rec->frog;
         actor->pos = level->startPos;
         actor->flags |= SPAWNED_MODEL_FLAGS;
@@ -2942,7 +2942,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         if (level->courseIndex >= 0x18 && level->courseIndex < 0x1D) {
             ((RenderSlotExtraData *) actor->extraData)->scale *= 0.5f;
         }
-        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->field2;
+        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->frogKind;
         ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.1f;
         SnapActorToGroundHeight(actor);
     }
@@ -3857,7 +3857,7 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
  *
  * If g_levelData's flags already have bit 0x800 or bit 0x20 set, returns
  * immediately (already flagged, nothing to do). Otherwise increments the
- * sticky byte counter field85F2, and once it reaches 3, sets flags bit 0x20. Reads as an error/retry
+ * sticky byte counter stickyErrorCount, and once it reaches 3, sets flags bit 0x20. Reads as an error/retry
  * counter that becomes "sticky" after 3 occurrences.
  */
 void IncrementStickyErrorCounter(void) {
@@ -3869,8 +3869,8 @@ void IncrementStickyErrorCounter(void) {
         return;
     }
 
-    count = level->field85F2 + 1;
-    level->field85F2 = count;
+    count = level->stickyErrorCount + 1;
+    level->stickyErrorCount = count;
 
     if ((u8) count < 3) {
         return;
@@ -3963,11 +3963,11 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Sets the active player's field7E (LevelData +0x92) to 1.
+ * Sets the active player's throwBoostPending (LevelData +0x92) to 1.
  */
 void GrantActivePlayerThrowBoost(void) {
     PlayerState *rec = &g_levelData->playerStates[g_levelData->activePlayer];
-    rec->field7E = 1;
+    rec->throwBoostPending = 1;
 }
 
 /**

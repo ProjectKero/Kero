@@ -18,7 +18,7 @@ typedef struct SlimySlots {
  * are named; offsets in the comments are from the start of the extra data. */
 typedef struct SlimyBody {
     u8 state;               /* 0x1C: the state TickSlimy switches on; cleared at the start */
-    u8 field01;             /* 0x1D: TickSlimy does nothing while it is set */
+    u8 pauseCount;          /* 0x1D: TickSlimy does nothing while it is nonzero */
     u8 holdingPlayer;       /* 0x1E: set while it has the player; every tick then holds the player's pose at 8 */
     u8 randomizeLaunch;      /* 0x1F: set by SetSlimyLaunchParams: the launch gets random spreads */
     f32 launchDirX;         /* 0x20: the heading the player is launched along */

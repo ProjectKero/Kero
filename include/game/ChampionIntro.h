@@ -18,7 +18,7 @@ typedef struct ChampionIntroBanner {
     u8 pad44[0x50 - 0x44];
     f32 bounceTime;                /* 0x50 */
     u8 pad54[0x60 - 0x54];
-    f32 field60;                   /* 0x60 */
+    f32 namesTime;                 /* 0x60: seconds in the character-names phase; the names draw past frame 20 and the phase ends at frame 33 */
     u8 pad64[0x68 - 0x64];
 } ChampionIntroBanner;
 

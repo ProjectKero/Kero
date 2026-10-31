@@ -529,16 +529,16 @@ void ExitVsArenaState(void) {
             slot->stockedItems[4] = v;
 
             dest->id = state->characterCursor[i];
-            dest->field2 = state->frogCursor[i];
+            dest->frogKind = state->frogCursor[i];
 
             v = state->playerPadSlot[i];
             dest->padSlot = (v > 4) ? -1 : v;
 
-            slot->partyFrogs[0] = dest->field2 + 1;
+            slot->partyFrogs[0] = dest->frogKind + 1;
             slot->partyFrogs[1] = 0;
             slot->partyFrogs[2] = 0;
 
-            dest->fieldA = state->doneMenuCursor[i];
+            dest->controlScheme = state->doneMenuCursor[i];
         }
     }
 

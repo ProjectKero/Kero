@@ -38,9 +38,9 @@ typedef struct ParticleEmitter {
     s32 liveCount;             /* +0x38 */
     f32 channel0Start;         /* +0x3C: channel 0's start value, which it falls from over the lifetime */
     f32 channel0Spread;        /* +0x40 */
-    f32 field44;               /* +0x44: zeroed by InitTaskFromSpawnTemplate */
+    f32 unused44;              /* +0x44: zeroed by InitTaskFromSpawnTemplate, never read */
     f32 emitAccum;             /* +0x48: the fraction of a particle not yet emitted */
-    f32 field4C;               /* +0x4C: zeroed by InitTaskFromSpawnTemplate */
+    f32 unused4C;              /* +0x4C: likewise */
     f32 channel3Start;         /* +0x50 */
     f32 life;                  /* +0x54 */
     f32 lifeSpread;            /* +0x58 */

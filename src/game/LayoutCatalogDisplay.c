@@ -43,7 +43,7 @@ static inline Actor *GetStockedItemActor(s32 index) {
  *    (g_actorTable[0x12B + i]) with its rotation and position, then lays
  *    out its name and description the same way (mode 2 has its own
  *    layout here).
- * 5) Loads the "hand" model at scale 15, clears field3D4-3DC and adds a
+ * 5) Loads the "hand" model at scale 15, clears unused3D4-3DC and adds a
  *    disabled white camera light.
  */
 void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
@@ -147,9 +147,9 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
         hand->scale.y = 15.0f;
         hand->scale.x = 15.0f;
     }
-    catalog->field3D4 = 0.0f;
-    catalog->field3D8 = 0.0f;
-    catalog->field3DC = 0.0f;
+    catalog->unused3D4 = 0.0f;
+    catalog->unused3D8 = 0.0f;
+    catalog->unused3DC = 0.0f;
 
     {
         SceneLight *light = AddSceneLight(g_scene->lights);
