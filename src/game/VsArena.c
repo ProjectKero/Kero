@@ -856,13 +856,13 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 
     BindRenderSlotPrimitive(g_actorTable[4]);
     SetColoredTexturedQuadState(1);
-    if (state->screen == 3) {
+    if (state->screen == VS_ARENA_SCREEN_CHARACTER) {
         s32 turn = state->charPickTurn;
 
         DrawColoredQuadOffset(&g_vsEntryRects[0x2C], 1, color, slotX[turn] - 0x45, 0xDC);
         DrawColoredQuadOffset(&g_vsEntryRects[0x2D], 1, color, slotX[turn] + 0x2D, 0xDC);
     }
-    if (state->screen == 4) {
+    if (state->screen == VS_ARENA_SCREEN_FROG) {
         s32 turn = state->frogPickTurn;
 
         DrawColoredQuadOffset(&g_vsEntryRects[0x2C], 1, color, slotX[turn] - 0x45, 0x15E);
@@ -1336,11 +1336,11 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         }
 
         switch (state->screen) {
-        case 0:
+        case VS_ARENA_SCREEN_ENTRY:
             state->menuInputLocked = ((anyHeld & PAD_BUTTON_X) != 0);
             if (state->menuInputLocked == 0) {
                 if (anyInput & PAD_BUTTON_B) {
-                    state->screen = 0xFF;
+                    state->screen = VS_ARENA_SCREEN_LEAVING;
                     state->cancelled = 1;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
@@ -1383,10 +1383,10 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         state->widgets[10].current = 1.0f;
                         state->widgets[11].target = 1.0f;
                         state->widgets[11].current = 1.0f;
-                        state->screen = 2;
+                        state->screen = VS_ARENA_SCREEN_ASSIGN_PLAYERS;
                         PlayUISound(SFX_MENU_SELECT);
                     } else {
-                        state->screen = 1;
+                        state->screen = VS_ARENA_SCREEN_PAD_MAP;
                         PlayUISound(SFX_MENU_SELECT);
                     }
                 } else if (anyInput & 8) {
@@ -1417,7 +1417,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 }
             }
             break;
-        case 1:
+        case VS_ARENA_SCREEN_PAD_MAP:
             for (padIndex = readyCount = 0; padIndex < 5; padIndex++) {
                 if (readyCount >= 4) {
                     break;
@@ -1433,7 +1433,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             state->menuInputLocked = ((anyHeld & PAD_BUTTON_X) != 0);
             if (state->menuInputLocked == 0) {
                 if (anyInput & PAD_BUTTON_B) {
-                    state->screen = 0;
+                    state->screen = VS_ARENA_SCREEN_ENTRY;
                     PlayUISound(SFX_MENU_CANCEL);
                 } else if (anyInput & PAD_BUTTON_A) {
                     state->slotAnim[3] = 0;
@@ -1450,7 +1450,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     state->widgets[10].current = 1.0f;
                     state->widgets[11].target = 1.0f;
                     state->widgets[11].current = 1.0f;
-                    state->screen = 2;
+                    state->screen = VS_ARENA_SCREEN_ASSIGN_PLAYERS;
                     PlayUISound(SFX_MENU_SELECT);
                 } else {
                     if (anyInput & 8) {
@@ -1506,7 +1506,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 }
             }
             break;
-        case 2:
+        case VS_ARENA_SCREEN_ASSIGN_PLAYERS:
             for (slotIndex = 0; slotIndex < 4; slotIndex++) {
                 if (GetConnectedPadSlot(state, state->playerPadSlot[slotIndex]) == NULL) {
                     state->playerPadSlot[slotIndex] = 5;
@@ -1523,9 +1523,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             if (state->menuInputLocked == 0) {
                 if (anyInput & PAD_BUTTON_B) {
                     if (state->ruleset != 0) {
-                        state->screen = 0;
+                        state->screen = VS_ARENA_SCREEN_ENTRY;
                     } else {
-                        state->screen = 1;
+                        state->screen = VS_ARENA_SCREEN_PAD_MAP;
                     }
                     PlayUISound(SFX_MENU_CANCEL);
                 } else if (anyInput & PAD_BUTTON_A) {
@@ -1537,7 +1537,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         state->charPickTurn = 0;
                         state->frogPickTurn = -1;
                         state->transitionTimer = 0.0f;
-                        state->screen = 3;
+                        state->screen = VS_ARENA_SCREEN_CHARACTER;
                         PlayUISound(SFX_MENU_SELECT);
                     }
                 } else {
@@ -1608,7 +1608,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 }
             }
             break;
-        case 3:
+        case VS_ARENA_SCREEN_CHARACTER:
             realPlayer = state->playerPadSlot[state->charPickTurn];
             if (realPlayer < 5) {
                 anyHeld = playerHeld[realPlayer];
@@ -1620,9 +1620,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     if (state->charPickTurn != 0) {
                         state->charPickTurn -= 1;
                         state->availableFrogMask |= 1 << state->frogCursor[state->frogPickTurn];
-                        state->screen = 4;
+                        state->screen = VS_ARENA_SCREEN_FROG;
                     } else {
-                        state->screen = 2;
+                        state->screen = VS_ARENA_SCREEN_ASSIGN_PLAYERS;
                     }
                     PlayUISound(SFX_MENU_CANCEL);
                 } else if (anyInput & PAD_BUTTON_A) {
@@ -1635,7 +1635,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         }
                         state->frogCursor[state->frogPickTurn] = ((state->frogCursor[state->frogPickTurn] + 0xE) % 15);
                     }
-                    state->screen = 4;
+                    state->screen = VS_ARENA_SCREEN_FROG;
                     PlayUISound(SFX_MENU_SELECT);
                 } else {
                     if (anyInput & 1) {
@@ -1653,7 +1653,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 }
             }
             break;
-        case 4:
+        case VS_ARENA_SCREEN_FROG:
             realPlayer = state->playerPadSlot[state->charPickTurn];
             if (realPlayer < 5) {
                 anyHeld = playerHeld[realPlayer];
@@ -1664,13 +1664,13 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 if (anyInput & PAD_BUTTON_B) {
                     state->frogPickTurn -= 1;
                     state->availableCharacterMask |= 1 << state->characterCursor[state->charPickTurn];
-                    state->screen = 3;
+                    state->screen = VS_ARENA_SCREEN_CHARACTER;
                     PlayUISound(SFX_MENU_CANCEL);
                 } else if (anyInput & PAD_BUTTON_A) {
                     state->availableFrogMask &= ~(1 << state->frogCursor[state->frogPickTurn]);
                     if (state->frogPickTurn >= state->joinedPlayerCount) {
                         state->transitionTimer = 1.0f;
-                        state->screen = 5;
+                        state->screen = VS_ARENA_SCREEN_TRANSITION;
                     } else {
                         state->charPickTurn = (state->frogPickTurn + 1);
                         state->characterCursor[state->charPickTurn] = g_vsNextDefaultCharacter[state->characterCursor[state->frogPickTurn]];
@@ -1680,7 +1680,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             }
                             state->characterCursor[state->charPickTurn] = ((state->characterCursor[state->charPickTurn] + 0x13) % 20);
                         }
-                        state->screen = 3;
+                        state->screen = VS_ARENA_SCREEN_CHARACTER;
                     }
                     PlayUISound(SFX_MENU_SELECT);
                 } else {
@@ -1699,18 +1699,18 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 }
             }
             break;
-        case 5:
+        case VS_ARENA_SCREEN_TRANSITION:
             state->transitionTimer -= (1.0f / 60.0f);
             if (state->transitionTimer <= 0.01f) {
                 memcpy(state->stockedItemCounts, g_vsStockedItemCounts, sizeof(g_vsStockedItemCounts));
-                state->screen = 6;
+                state->screen = VS_ARENA_SCREEN_GET_READY_1;
             }
             break;
-        case 6:
-        case 7:
-        case 8:
-        case 9: {
-            s32 playerIndex = state->screen - 6;
+        case VS_ARENA_SCREEN_GET_READY_1:
+        case VS_ARENA_SCREEN_GET_READY_2:
+        case VS_ARENA_SCREEN_GET_READY_3:
+        case VS_ARENA_SCREEN_GET_READY_4: {
+            s32 playerIndex = state->screen - VS_ARENA_SCREEN_GET_READY_1;
 
             anyHeld = playerHeld[state->playerPadSlot[playerIndex]];
             anyInput = playerInput[state->playerPadSlot[playerIndex]];
@@ -2003,8 +2003,8 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             }
             break;
         }
-        case 10:
-            state->screen = 0xFF;
+        case VS_ARENA_SCREEN_DONE:
+            state->screen = VS_ARENA_SCREEN_LEAVING;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
             break;
@@ -2013,17 +2013,17 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         for (slotIndex = 0; slotIndex < 0xC5; slotIndex++) {
             TickApproachIntegratorWidget(&state->widgets[slotIndex]);
         }
-        if (state->screen == 0) {
+        if (state->screen == VS_ARENA_SCREEN_ENTRY) {
             FadeUpOverlay(&state->tabGlow[0], 0.116666675f);
         } else {
             FadeDownOverlay(&state->tabGlow[0], (1.0f / 15.0f));
         }
-        if (state->screen == 1) {
+        if (state->screen == VS_ARENA_SCREEN_PAD_MAP) {
             FadeUpOverlay(&state->tabGlow[1], 0.116666675f);
         } else {
             FadeDownOverlay(&state->tabGlow[1], (1.0f / 15.0f));
         }
-        if (state->screen == 2) {
+        if (state->screen == VS_ARENA_SCREEN_ASSIGN_PLAYERS) {
             FadeUpOverlay(&state->tabGlow[2], 0.116666675f);
         } else {
             FadeDownOverlay(&state->tabGlow[2], (1.0f / 15.0f));
@@ -2033,8 +2033,8 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         } else {
             FadeDownOverlay(&state->tabGlow[3], (1.0f / 15.0f));
         }
-        if (state->screen == 6) {
-            if ((state->screen - 6) > state->joinedPlayerCount) {
+        if (state->screen == VS_ARENA_SCREEN_GET_READY_1) {
+            if ((state->screen - VS_ARENA_SCREEN_GET_READY_1) > state->joinedPlayerCount) {
                 state->screen += 1;
             } else if (state->playerPadSlot[0] > 4) {
                 state->screen += 1;
@@ -2044,8 +2044,8 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         } else {
             FadeDownOverlay(&state->tabGlow[4], (1.0f / 15.0f));
         }
-        if (state->screen == 7) {
-            if ((state->screen - 6) > state->joinedPlayerCount) {
+        if (state->screen == VS_ARENA_SCREEN_GET_READY_2) {
+            if ((state->screen - VS_ARENA_SCREEN_GET_READY_1) > state->joinedPlayerCount) {
                 state->screen += 1;
             } else if (state->playerPadSlot[1] > 4) {
                 state->screen += 1;
@@ -2055,8 +2055,8 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         } else {
             FadeDownOverlay(&state->tabGlow[5], (1.0f / 15.0f));
         }
-        if (state->screen == 8) {
-            if ((state->screen - 6) > state->joinedPlayerCount) {
+        if (state->screen == VS_ARENA_SCREEN_GET_READY_3) {
+            if ((state->screen - VS_ARENA_SCREEN_GET_READY_1) > state->joinedPlayerCount) {
                 state->screen += 1;
             } else if (state->playerPadSlot[2] > 4) {
                 state->screen += 1;
@@ -2066,8 +2066,8 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         } else {
             FadeDownOverlay(&state->tabGlow[6], (1.0f / 15.0f));
         }
-        if (state->screen == 9) {
-            if ((state->screen - 6) > state->joinedPlayerCount) {
+        if (state->screen == VS_ARENA_SCREEN_GET_READY_4) {
+            if ((state->screen - VS_ARENA_SCREEN_GET_READY_1) > state->joinedPlayerCount) {
                 state->screen += 1;
             } else if (state->playerPadSlot[3] > 4) {
                 state->screen += 1;

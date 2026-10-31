@@ -17,6 +17,22 @@
  * 177+playerIndex*5+slot). It never touches `threshold`. */
 typedef ApproachValue VsArenaWidget;
 
+/* VsArenaSetupState.screen: the VS setup wizard's screens, in order. */
+typedef enum VsArenaScreen {
+    VS_ARENA_SCREEN_ENTRY = 0, /* each of up to four player slots is assigned to a controller or COM; B backs out to the hole preview */
+    VS_ARENA_SCREEN_PAD_MAP = 1, /* the connected controller ports are mapped to player slots */
+    VS_ARENA_SCREEN_ASSIGN_PLAYERS = 2, /* ASSIGN PLAYERS: controller-port cycling */
+    VS_ARENA_SCREEN_CHARACTER = 3, /* SELECT A CHARACTER AND FROG: the character pick */
+    VS_ARENA_SCREEN_FROG = 4, /* its frog pick */
+    VS_ARENA_SCREEN_TRANSITION = 5, /* a short pause before GET READY */
+    VS_ARENA_SCREEN_GET_READY_1 = 6, /* GET READY for player 1: pick up to five items from the STOCKED pool */
+    VS_ARENA_SCREEN_GET_READY_2 = 7, /* GET READY for player 2 */
+    VS_ARENA_SCREEN_GET_READY_3 = 8, /* GET READY for player 3 */
+    VS_ARENA_SCREEN_GET_READY_4 = 9, /* GET READY for player 4 */
+    VS_ARENA_SCREEN_DONE = 10, /* all done: on to the planet select */
+    VS_ARENA_SCREEN_LEAVING = 255 /* a transition is pending */
+} VsArenaScreen;
+
 /* Persistent state for VS Mode's player-setup wizard (GAME_STATE_
  * VS_ARENA's UpdateVsArenaState, game/GameStates.c). The screen sequence
  * is `ENTRY` (assign each of up to 4 player
@@ -50,7 +66,7 @@ typedef struct VsArenaSetupState {
     u8 bgScrollCounter;   /* 0x54: incremented once per catch-up-frame iteration; drives the
                             * scrolling-tile background offset in UpdateVsArenaState's
                             * own draw pass */
-    u8 screen;            /* 0x55: main screen state - see UpdateVsArenaSetupState's switch:
+    u8 screen;            /* 0x55: a VsArenaScreen (the comment that follows is the older description):
                             * 0/1 = ENTRY (controller-vs-COM assignment), 2 = ASSIGN PLAYERS
                             * (controller-port cycling), 3 = SELECT A CHARACTER AND FROG's
                             * character pick, 4 = its frog pick, 5 = brief transition, 6-9 =

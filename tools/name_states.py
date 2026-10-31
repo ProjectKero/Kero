@@ -7,7 +7,8 @@ SPEC: {"file": "src/game/Ufo.c",
        "names": {"0": "UFO_STATE_WAITING", ...},
        "case_ranges": [[245, 440]],                          # line ranges whose `case N:` labels are replaced
        "returns": [[100, 200]],                              # optional: `return N;` in these ranges
-       "lines": [[100, 600]]}                                # optional: only these line ranges change at all
+       "lines": [[100, 600]],                               # optional: only these line ranges change at all
+       "case_indent": 8}                                     # optional: only `case` labels indented exactly this much
 
 Values are matched as decimal or hex literals (with an optional U suffix). Only the numbers in "names" change.
 Verify afterwards with the object hash comparison: the section bytes must not change.
@@ -41,7 +42,7 @@ for i, line in enumerate(L, 1):
         continue
     if field_pat:
         out = field_pat.sub(lambda m: m.group(1) + names[int(m.group(2), 0)] if int(m.group(2), 0) in names else m.group(0), out)
-    if in_ranges(i, spec.get('case_ranges', [])):
+    if in_ranges(i, spec.get('case_ranges', [])) and ('case_indent' not in spec or len(line) - len(line.lstrip(' ')) == spec['case_indent']):
         out = case_pat.sub(lambda m: m.group(1) + names[int(m.group(2), 0)] + m.group(3) if int(m.group(2), 0) in names else m.group(0), out)
     if in_ranges(i, spec.get('returns', [])):
         out = ret_pat.sub(lambda m: m.group(1) + names[int(m.group(2), 0)] + m.group(3) if int(m.group(2), 0) in names else m.group(0), out)
