@@ -63,7 +63,7 @@ Actor *InitMeteorCrater(Actor *actor, Actor *target, f32 value) {
     ext->meteor = target;
     ext->radius = value;
     ext->from = actor->pos;
-    ext->state = 4;
+    ext->state = METEOR_CRATER_STATE_RESET;
     ext->launchAngle = -1;
     ext->launchSpeed = 3.0f;
     return actor;
@@ -141,7 +141,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
     MeteorCraterExtraData *extra = actor->extraData;
 
     switch (extra->state) {
-    case 0: {
+    case METEOR_CRATER_STATE_WAITING: {
         Actor *player = g_levelData->player;
 
         if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
@@ -160,17 +160,17 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
                     extra->held = player;
                     extra->flags |= GRABBER_FLAG_HOLDING;
                     extra->timer = 0.0f;
-                    extra->state = 1;
+                    extra->state = METEOR_CRATER_STATE_PULL_IN;
                     PlaySfxAtPositionB(SFX_METEOR_CRATER_GRAB, &extra->meteor->pos, 150.0f);
                 }
             }
         }
         break;
     }
-    case 1:
+    case METEOR_CRATER_STATE_PULL_IN:
         extra->timer += scene->frameDt;
         if (extra->timer >= 4.0f) {
-            StartMeteorCraterStep(actor, 4, extra, 2);
+            StartMeteorCraterStep(actor, 4, extra, METEOR_CRATER_STATE_LAUNCH);
             PlaySfxAtPositionB(SFX_METEOR_CRATER_LAUNCH, &extra->marker->pos, 50.0f);
         } else {
             if (extra->timer > 3.0f) {
@@ -192,7 +192,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
             }
         }
         break;
-    case 2: {
+    case METEOR_CRATER_STATE_LAUNCH: {
         MotionSweep *sweep;
         Actor *held;
         u16 flags;
@@ -218,7 +218,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
                 ResetWalkerForLaunch(held, 0, extra->launchSpeed, -1.0471976f);
             }
             extra->held = NULL;
-            extra->state = 3;
+            extra->state = METEOR_CRATER_STATE_EVENT_6;
         } else if (flags & 1) {
             StartActorEventFiber(actor, 5, &extra->event);
             extra->marker->flags |= ACTOR_FLAG_HIDDEN;
@@ -227,12 +227,12 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         }
         break;
     }
-    case 3:
-        StartMeteorCraterStep(actor, 6, extra, 4);
+    case METEOR_CRATER_STATE_EVENT_6:
+        StartMeteorCraterStep(actor, 6, extra, METEOR_CRATER_STATE_RESET);
         break;
-    case 4:
+    case METEOR_CRATER_STATE_RESET:
         extra->timer = 0.0f;
-        extra->state = 0;
+        extra->state = METEOR_CRATER_STATE_WAITING;
         extra->flags = 0;
         break;
     }
@@ -282,7 +282,7 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
     extra->words[3] = tmpl->words[2];
     extra->words[0] = tmpl->words[3];
     extra->stateTime = 0.0f;
-    extra->state = 0;
+    extra->state = EXPLOSION_STATE_SWELL;
     extra->texture = GetActorShape(actor)->firstPrimitive.textureId;
     GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture);
     extra->linked = NULL;
@@ -340,7 +340,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
     f32 pulseScale;
 
     switch (extra->state) {
-    case 0: {
+    case EXPLOSION_STATE_SWELL: {
         f32 t;
 
         extra->stateTime += scene->frameDt;
@@ -349,7 +349,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
                 extra->linked->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             }
             extra->stateTime = 0.0f;
-            extra->state = 1;
+            extra->state = EXPLOSION_STATE_HOLD;
             break;
         }
         t = extra->stateTime / extra->v[2];
@@ -365,13 +365,13 @@ void TickExplosion(Scene *scene, Actor *actor) {
         }
         break;
     }
-    case 1: {
+    case EXPLOSION_STATE_HOLD: {
         f32 angle;
 
         extra->stateTime += scene->frameDt;
         if (extra->stateTime >= extra->v[3]) {
             extra->stateTime = 0.0f;
-            extra->state = 2;
+            extra->state = EXPLOSION_STATE_FADE;
             break;
         }
         angle = 3.1415927f * (extra->stateTime / extra->v[3]);
@@ -379,13 +379,13 @@ void TickExplosion(Scene *scene, Actor *actor) {
         SinPoly(angle / 2.0f);
         break;
     }
-    case 2: {
+    case EXPLOSION_STATE_FADE: {
         f32 t;
 
         extra->stateTime += scene->frameDt;
         if (extra->stateTime >= extra->v[4]) {
             extra->stateTime = 0.0f;
-            extra->state = 3;
+            extra->state = EXPLOSION_STATE_OVER;
             extra->linkedTime = 0.0f;
             extra->owner->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
             break;
@@ -395,7 +395,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
         LerpColor(&extra->color, (GXColor *) &extra->words[2], (GXColor *) &extra->words[3], t);
         break;
     }
-    case 3:
+    case EXPLOSION_STATE_OVER:
         extra->alpha = 0.0f;
         break;
     }

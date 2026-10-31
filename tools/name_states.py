@@ -6,7 +6,8 @@ SPEC: {"file": "src/game/Ufo.c",
        "fields": ["extra->state", "marker->state"],        # receivers whose `= N`, `== N`, `!= N` are replaced
        "names": {"0": "UFO_STATE_WAITING", ...},
        "case_ranges": [[245, 440]],                          # line ranges whose `case N:` labels are replaced
-       "returns": [[100, 200]]}                              # optional: `return N;` in these ranges
+       "returns": [[100, 200]],                              # optional: `return N;` in these ranges
+       "lines": [[100, 600]]}                                # optional: only these line ranges change at all
 
 Values are matched as decimal or hex literals (with an optional U suffix). Only the numbers in "names" change.
 Verify afterwards with the object hash comparison: the section bytes must not change.
@@ -36,6 +37,8 @@ L = raw.split('\n')
 n = 0
 for i, line in enumerate(L, 1):
     out = line
+    if 'lines' in spec and not in_ranges(i, spec['lines']):
+        continue
     if field_pat:
         out = field_pat.sub(lambda m: m.group(1) + names[int(m.group(2), 0)] if int(m.group(2), 0) in names else m.group(0), out)
     if in_ranges(i, spec.get('case_ranges', [])):

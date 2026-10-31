@@ -102,7 +102,7 @@ Actor *InitSwitch(Actor *owner, Actor *partner) {
     InitCtxSubtypeAndAllocExtraData(partner, ACTOR_CODE_SWITCH);
     extra = partner->extraData;
     extra->timer = 0.0f;
-    extra->state = 4;
+    extra->state = SWITCH_STATE_WAIT_PLAYER_GONE;
     extra->baseY = owner->pos.y;
     extra->platform = owner;
     extra->lift = partner;
@@ -137,9 +137,9 @@ void TickSwitch(Scene *scene, Actor *actor) {
     s32 course;
 
     switch (extra->state) {
-    case 0:
+    case SWITCH_STATE_IDLE:
         break;
-    case 1:
+    case SWITCH_STATE_LOWERING:
         extra->timer += scene->frameDt;
         if (extra->timer >= 0.15f) {
             g_switchList.mode += 1;
@@ -158,25 +158,25 @@ void TickSwitch(Scene *scene, Actor *actor) {
                 PlaySfxAtPositionB(SFX_TECHTRON_SWITCH_FLIP, &actor->pos, 30.0f);
             }
             extra->timer = 0.0f;
-            extra->state = 2;
+            extra->state = SWITCH_STATE_RAISING;
             break;
         }
         extra->platform->pos.y = extra->baseY - 0.15f * (extra->timer / 0.15f);
         extra->rod->pos.y = extra->platform->pos.y;
         break;
-    case 2:
+    case SWITCH_STATE_RAISING:
         extra->timer += scene->frameDt;
         if (extra->timer >= 0.15f) {
             extra->platform->pos.y = extra->baseY;
             extra->rod->pos.y = 0.02f + extra->baseY;
-            extra->state = 3;
+            extra->state = SWITCH_STATE_WAIT_EVENT;
             StartActorEventFiber(actor, 7, &extra->event);
             break;
         }
         extra->platform->pos.y = 0.15f * (extra->timer / 0.15f) + (extra->baseY - 0.15f);
         extra->rod->pos.y = extra->platform->pos.y;
         break;
-    case 3:
+    case SWITCH_STATE_WAIT_EVENT:
         if (extra->event != NULL) {
             if (extra->event->waitFlags & KERO_WAIT_ENDED) {
                 extra->event = NULL;
@@ -194,13 +194,13 @@ void TickSwitch(Scene *scene, Actor *actor) {
             NormalizeVec3(&rod->rot[0]);
             AbandonGroundMovement(extra->rod, extra->rod->extraData);
             extra->rod = NULL;
-            extra->state = 4;
+            extra->state = SWITCH_STATE_WAIT_PLAYER_GONE;
         }
         break;
-    case 4:
+    case SWITCH_STATE_WAIT_PLAYER_GONE:
         if (g_levelData->player == NULL) {
             extra->timer = 0.0f;
-            extra->state = 0;
+            extra->state = SWITCH_STATE_IDLE;
         }
         break;
     }

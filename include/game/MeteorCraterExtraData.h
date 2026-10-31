@@ -19,13 +19,23 @@
 #define METEOR_CRATER_FLAG_EVENT_2_RAN 8    /* the second event has run */
 #define METEOR_CRATER_FLAG_EVENT_3_RAN 0x10 /* the third event has run */
 
+/* MeteorCraterExtraData.state: the crater takes hold of a frog that comes near, pulls the meteor
+ * marker in and fires the frog out. */
+typedef enum MeteorCraterState {
+    METEOR_CRATER_STATE_WAITING = 0,   /* waits for the standing player to come within the radius */
+    METEOR_CRATER_STATE_PULL_IN = 1,   /* the marker is pulled in; timed events 1 to 4 */
+    METEOR_CRATER_STATE_LAUNCH = 2,    /* shows the marker again, then launches the held player */
+    METEOR_CRATER_STATE_EVENT_6 = 3,   /* runs event 6 */
+    METEOR_CRATER_STATE_RESET = 4      /* back to WAITING (also the state after Init) */
+} MeteorCraterState;
+
 /* A Meteor Crater (code 0x2D, Hypnotron): the eye-marked pad under a floating
  * meteor. A frog that lands within `radius` is held (the Super-Whack event),
  * drawn in and launched. Only the fields TickMeteorCrater uses are named. */
 typedef struct MeteorCraterExtraData {
     AnimBlendState anim;
     Actor *held;             /* 0x1C: the player it has taken hold of */
-    u8 state;                /* 0x20: 0 waiting, 1 pulling in, 2 holding, 3 and 4 reset */
+    u8 state;                /* 0x20: a MeteorCraterState */
     u16 flags;               /* 0x22: METEOR_CRATER_FLAG_* */
     Actor *marker;           /* 0x24: shown while the player is let go */
     Actor *meteor;           /* 0x28: the meteor above it (GetMeteorCraterMeteor) */

@@ -16,6 +16,14 @@ typedef struct ExplosionTemplate {
     s32 words[4];    /* 0x20: copied to extraData.words[1], [2], [3] and [0] */
 } ExplosionTemplate;
 
+/* ExplosionExtraData.state */
+typedef enum ExplosionState {
+    EXPLOSION_STATE_SWELL = 0, /* the scale eases up while the colour fades in */
+    EXPLOSION_STATE_HOLD = 1,
+    EXPLOSION_STATE_FADE = 2,  /* the alpha falls and the colour fades out */
+    EXPLOSION_STATE_OVER = 3   /* alpha 0 */
+} ExplosionState;
+
 /* An explosion (code 0x33): a fireball that grows from v[0] to v[1] times
  * its scale, then fades its colour and alpha through three timed states;
  * the linked actor (LinkAlphaFollower, a smoke shell) fades with it. The
@@ -24,7 +32,7 @@ typedef struct ExplosionExtraData {
     AnimBlendState anim;
     f32 stateTime;         /* 0x1C: seconds in the current state */
     f32 jitterTime;        /* 0x20: seconds, drives the texture scroll */
-    u8 state;              /* 0x24: 0 swells, 1 holds, 2 fades, 3 is over */
+    u8 state;              /* 0x24: an ExplosionState */
     u8 pad25;
     u8 scrollTicks;        /* 0x26 */
     u8 unused27;           /* 0x27: write-only: TickExplosion clears it every frame and nothing
