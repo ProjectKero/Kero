@@ -1037,7 +1037,7 @@ static inline void StepAlongPath(Actor *actor, s32 axis, f32 dist, RenderSlotExt
  * sibling of UpdateStrikeTrajectoryMovementState without the entry sound. Past the threshold it
  * re-seeks the track cursor on the first frame, walks the track one step,
  * turns the heading onto the motion, hands off to event 0xC from 0x14D on,
- * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result GROUND_HEIGHT_CEILING starts
+ * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result GROUND_HEIGHT_WALL starts
  * the landing event 0x17 at the classifier's hit position, any other
  * non-negative result lifts the actor to the height it found. Before the
  * threshold it blends the position along the basis vector and creeps the
@@ -1069,7 +1069,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
             f32 height;
             s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
 
-            if (result == GROUND_HEIGHT_CEILING) {
+            if (result == GROUND_HEIGHT_WALL) {
                 extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
                 SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
@@ -1115,7 +1115,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
  *
  * Once `obj->animTime >= 0x50c` (the track-following branch) it also calls
  * `SetMovementPose(self, MOVEMENT_POSE_FLY_RISING)` past 0x580, then always
- * `FindGroundHeightWithOctree`: GROUND_HEIGHT_CEILING copies `g_groundHitPlane->normal` into
+ * `FindGroundHeightWithOctree`: GROUND_HEIGHT_WALL copies `g_groundHitPlane->normal` into
  * `obj->wallNormal`, clears `obj->supportNode` and switches to pose 0x17; >= 0 sets
  * `actor->pos.y = localVec[0] + obj->rootPos.z`. Only below 0x50c does it blend
  * the root motion, RefineActorGroundY and search the trajectory array;
@@ -1150,7 +1150,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
             }
             result = FindGroundHeightWithOctree(actor, obj, &height, NULL);
 
-            if (result == GROUND_HEIGHT_CEILING) {
+            if (result == GROUND_HEIGHT_WALL) {
                 obj->wallNormal = g_groundHitPlane->normal;
                 obj->supportNode = 0;
                 SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);
@@ -1309,7 +1309,7 @@ steered:
  * by the movement kind in extra->modelKind). Past the threshold it re-seeks the
  * track cursor on the first frame, walks the track one step, turns the
  * heading onto the motion, hands off to event 0xC from 0xE9 on,
- * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result GROUND_HEIGHT_CEILING starts
+ * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result GROUND_HEIGHT_WALL starts
  * the landing event 0x17 at the classifier's hit position, any other
  * non-negative result lifts the actor to the height it found. Before the
  * threshold it blends the position along the basis vector and creeps the
@@ -1343,7 +1343,7 @@ void UpdateWhiffTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra
             f32 height;
             s32 result = FindGroundHeightWithOctree(actor, extra, &height, NULL);
 
-            if (result == GROUND_HEIGHT_CEILING) {
+            if (result == GROUND_HEIGHT_WALL) {
                 extra->wallNormal = g_groundHitPlane->normal;
                 extra->supportNode = NULL;
                 SetMovementPose(actor, MOVEMENT_POSE_WALL_SPLAT);

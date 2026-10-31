@@ -36,7 +36,7 @@ typedef enum GroundHeightKind {
     GROUND_HEIGHT_PLATFORM = 2,         /* an ACTOR_FLAG_PLATFORM node */
     GROUND_HEIGHT_STEPPABLE_NODE = 3,   /* a steppable node; FindGroundHeight stores it through `hitOut` */
     GROUND_HEIGHT_BOUNDED_PLATFORM = 4, /* a platform with ACTOR_FLAG_PLATFORM_BOUNDED */
-    GROUND_HEIGHT_CEILING = 5           /* the nearest face points downward; the plane is left in g_groundHitPlane */
+    GROUND_HEIGHT_WALL = 5              /* the nearest face leans slightly downward (normal.y < 0): still a wall splat; the plane is left in g_groundHitPlane */
 } GroundHeightKind;
 
 /* FindGroundHeightForActor for an actor's own position: the ground height under `actor`
@@ -155,7 +155,7 @@ void GrabFrog(Actor *actor, s32 animChannel, s32 loop);
 
 void SetMovementPose(Actor *actor, s32 pose);
 
-/* The plane FindGroundHeightWithOctree found when it returns GROUND_HEIGHT_CEILING. */
+/* The plane FindGroundHeightWithOctree found when it returns GROUND_HEIGHT_WALL. */
 extern Plane *g_groundHitPlane;
 
 #endif
