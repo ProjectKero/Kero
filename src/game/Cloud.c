@@ -65,7 +65,7 @@ Actor *InitCloud(Actor *actor, s32 eventCode, s32 order, u16 first, u16 second, 
     child = AllocChildActorWithShapeRecordBuffer(actor);
     child->flags &= ~ACTOR_FLAG_SOLID;
     extra = (CloudExtraData *) actor->extraData;
-    extra->phase = 0;
+    extra->phase = CLOUD_PHASE_WAITING;
     extra->actor = actor;
     extra->child = child;
     extra->eventCode = eventCode;
@@ -161,7 +161,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
 
     if (extra->busy == 0) {
         switch (extra->phase) {
-        case 0: {
+        case CLOUD_PHASE_WAITING: {
             Actor *player = g_levelData->player;
 
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
@@ -172,7 +172,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                         RenderSlotExtraData *grabbed = g_levelData->player->extraData;
 
                         grabbed->pose = MOVEMENT_POSE_GRABBED;
-                        extra->phase = 3;
+                        extra->phase = CLOUD_PHASE_GRAB_EVENTS;
                         extra->held = 1;
                         if (extra->order == 2) {
                             SwitchAnimChannel(player, 0x16);
@@ -181,7 +181,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                         StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 1);
                     }
                 } else if (IsLevelPlayerWithin(actor, 0.8f)) {
-                    extra->phase = 1;
+                    extra->phase = CLOUD_PHASE_LAUNCH;
                     anim->pose = MOVEMENT_POSE_GRABBED;
                     SwitchAnimChannel(player, 0x10);
                     extra->held = 1;
@@ -195,7 +195,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
             }
             break;
         }
-        case 1: {
+        case CLOUD_PHASE_LAUNCH: {
             Actor *player = g_levelData->player;
             MotionSweep *walker = ((RenderSlotExtraData *) player->extraData)->sweep;
             Vec *segment;
@@ -208,23 +208,23 @@ s32 TickCloud(Scene *scene, Actor *actor) {
             segment = &((Vec *) walker->path->data)[walker->pathCursor];
             length = FastSqrt(SegmentLengthSq(segment));
             StartWalkerLaunch(player, &dir, 20.0f * length, -0.1f);
-            extra->phase = 2;
+            extra->phase = CLOUD_PHASE_LAUNCHED;
             extra->held = 0;
             break;
         }
-        case 2: {
+        case CLOUD_PHASE_LAUNCHED: {
             Actor *player = g_levelData->player;
 
             if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
-                extra->phase = 0;
+                extra->phase = CLOUD_PHASE_WAITING;
             } else if (player == NULL) {
-                extra->phase = 0;
+                extra->phase = CLOUD_PHASE_WAITING;
             } else if (((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING && extra->order != 0) {
                 if (IsLevelPlayerFlatNear(actor, 3.0f) && player != NULL) {
                     RenderSlotExtraData *grabbed = g_levelData->player->extraData;
 
                     grabbed->pose = MOVEMENT_POSE_GRABBED;
-                    extra->phase = 3;
+                    extra->phase = CLOUD_PHASE_GRAB_EVENTS;
                     extra->held = 1;
                     if (extra->order == 2) {
                         SwitchAnimChannel(player, 0x16);
@@ -235,19 +235,19 @@ s32 TickCloud(Scene *scene, Actor *actor) {
             }
             break;
         }
-        case 3:
-            extra->phase = 4;
+        case CLOUD_PHASE_GRAB_EVENTS:
+            extra->phase = CLOUD_PHASE_RELEASE;
             StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 2);
             StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 4);
             break;
-        case 4:
+        case CLOUD_PHASE_RELEASE:
             ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_RESTING;
             extra->held = 0;
-            extra->phase = 5;
+            extra->phase = CLOUD_PHASE_WAIT_PLAYER_GONE;
             break;
-        case 5:
+        case CLOUD_PHASE_WAIT_PLAYER_GONE:
             if (g_levelData->player == NULL) {
-                extra->phase = 0;
+                extra->phase = CLOUD_PHASE_WAITING;
             }
             break;
         }
