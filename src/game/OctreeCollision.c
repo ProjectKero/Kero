@@ -1015,7 +1015,7 @@ static inline void RebaseQuadFrame(Vec *p, Vec *e1, Vec *e2, Vec *v0, Vec *v1, V
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 99.54% (fuzzy) 31 (objcmp) 31 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and
@@ -1024,25 +1024,26 @@ static inline void RebaseQuadFrame(Vec *p, Vec *e1, Vec *e2, Vec *v0, Vec *v1, V
  * (v2,v1,v3). Returns the number of faces hit.
  */
 s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
-    OctreeFace *face;
+    OctreeFace *tri;
+    Vec *v0, *v1, *v2, *v3;
     s32 hits = 0;
     s32 count;
     s32 i;
+    OctreeFace *quad;
 
     count = node->triCount;
     if (count > 0) {
-        face = node->tris;
-        for (i = 0; i < count; i++, face++) {
-            f32 approach = DotVec(&face->plane.normal, &query->move);
+        tri = node->tris;
+        for (i = 0; i < count; i++, tri++) {
+            f32 approach = DotVec(&tri->plane.normal, &query->move);
             f32 dist;
             f32 u, v, w;
-            Vec *v0, *v1, *v2;
             Vec e1, e2, p;
 
             if (approach > 0.0f) {
                 continue;
             }
-            dist = face->plane.d + DotVec(&face->plane.normal, &query->start);
+            dist = tri->plane.d + DotVec(&tri->plane.normal, &query->start);
             if (dist < 0.0f) {
                 continue;
             }
@@ -1050,13 +1051,13 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
                 continue;
             }
             dist += approach;
-            v0 = &node->vertices[face->vtxIndex[0]].pos;
-            v1 = &node->vertices[face->vtxIndex[1]].pos;
-            v2 = &node->vertices[face->vtxIndex[2]].pos;
+            v0 = &node->vertices[tri->vtxIndex[0]].pos;
+            v1 = &node->vertices[tri->vtxIndex[1]].pos;
+            v2 = &node->vertices[tri->vtxIndex[2]].pos;
             SubVec(&p, &query->end, v0);
             SubVec(&e1, v1, v0);
             SubVec(&e2, v2, v0);
-            ScaleAddVec(&p, &face->plane.normal, -dist, &p);
+            ScaleAddVec(&p, &tri->plane.normal, -dist, &p);
             GetBarycentric(&p, &e1, &e2, &u, &v);
             if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f) {
                 continue;
@@ -1066,24 +1067,23 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
                 continue;
             }
             hits++;
-            ScaleAddVec(&query->push, &face->plane.normal, query->radius - dist, &query->push);
+            ScaleAddVec(&query->push, &tri->plane.normal, query->radius - dist, &query->push);
         }
     }
 
     count = node->quadCount;
     if (count > 0) {
-        face = node->quads;
-        for (i = 0; i < count; i++, face++) {
-            f32 approach = DotVec(&face->plane.normal, &query->move);
+        quad = node->quads;
+        for (i = 0; i < count; i++, quad++) {
+            f32 approach = DotVec(&quad->plane.normal, &query->move);
             f32 dist;
             f32 u, v, w;
-            Vec *v0, *v1, *v2, *v3;
             Vec e1, e2, p;
 
             if (approach > 0.0f) {
                 continue;
             }
-            dist = face->plane.d + DotVec(&face->plane.normal, &query->start);
+            dist = quad->plane.d + DotVec(&quad->plane.normal, &query->start);
             if (dist < 0.0f) {
                 continue;
             }
@@ -1091,14 +1091,14 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
                 continue;
             }
             dist += approach;
-            v0 = &node->vertices[face->vtxIndex[0]].pos;
-            v1 = &node->vertices[face->vtxIndex[1]].pos;
-            v2 = &node->vertices[face->vtxIndex[2]].pos;
-            v3 = &node->vertices[face->vtxIndex[3]].pos;
+            v0 = &node->vertices[quad->vtxIndex[0]].pos;
+            v1 = &node->vertices[quad->vtxIndex[1]].pos;
+            v2 = &node->vertices[quad->vtxIndex[2]].pos;
+            v3 = &node->vertices[quad->vtxIndex[3]].pos;
             SubVec(&p, &query->end, v0);
             SubVec(&e1, v1, v0);
             SubVec(&e2, v3, v0);
-            ScaleAddVec(&p, &face->plane.normal, -dist, &p);
+            ScaleAddVec(&p, &quad->plane.normal, -dist, &p);
             GetBarycentric(&p, &e1, &e2, &u, &v);
             w = 1.0f - (u + v);
             if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f || w < 0.0f || w > 1.0f) {
@@ -1113,7 +1113,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
                 }
             }
             hits++;
-            ScaleAddVec(&query->push, &face->plane.normal, query->radius - dist, &query->push);
+            ScaleAddVec(&query->push, &quad->plane.normal, query->radius - dist, &query->push);
         }
     }
     return hits;
