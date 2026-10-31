@@ -187,7 +187,7 @@ void InitJpTitleState(void) {
     }
     blob->asset = asset;
 
-    SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
+    SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags & OPTION_FLAG_RUMBLE) != 0);
 
     {
         AlignedColor4f colorStart;
@@ -619,7 +619,7 @@ s32 UpdateJpTitleOptionsPhase(void *arg, PadSlot *pad, f32 dt) {
             } else {
                 g_currentSaveSlot->flags &= ~OPTION_FLAG_RUMBLE;
             }
-            SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
+            SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags & OPTION_FLAG_RUMBLE) != 0);
         }
         sound = SFX_MENU_DECIDE;
         next = 0;

@@ -966,7 +966,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 1: /* tab bar: LEFT/RIGHT highlight a tab, A commits it, DOWN enters it */
-        state->selectionWindow = ((held >> 0xA) & 1);
+        state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);
@@ -1057,7 +1057,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 2: /* ITEMS: the stock */
-        state->selectionWindow = ((held >> 0xA) & 1);
+        state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);
@@ -1190,7 +1190,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 3: /* ITEMS: the item grid */
-        state->selectionWindow = ((held >> 0xA) & 1);
+        state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);
@@ -1316,7 +1316,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 4: /* FROGS: the party */
-        state->selectionWindow = ((held >> 0xA) & 1);
+        state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);
@@ -1435,7 +1435,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 5: /* FROGS: the frog grid */
-        state->selectionWindow = ((held >> 0xA) & 1);
+        state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);
@@ -1539,7 +1539,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 6: /* OPTIONS: the same rows as UpdateSoundOptionsMenu */
-        state->selectionWindow = ((held >> 0xA) & 1);
+        state->selectionWindow = ((held & PAD_BUTTON_X) != 0);
         if (!state->selectionWindow) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(SFX_PANEL_CLOSE);

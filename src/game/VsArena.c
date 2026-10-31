@@ -1337,7 +1337,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
 
         switch (state->screen) {
         case 0:
-            state->menuInputLocked = ((anyHeld >> 0xA) & 1);
+            state->menuInputLocked = ((anyHeld & PAD_BUTTON_X) != 0);
             if (state->menuInputLocked == 0) {
                 if (anyInput & PAD_BUTTON_B) {
                     state->screen = 0xFF;
@@ -1430,7 +1430,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             for (; readyCount < 4; readyCount++) {
                 state->playerPadSlot[readyCount] = 5;
             }
-            state->menuInputLocked = ((anyHeld >> 0xA) & 1);
+            state->menuInputLocked = ((anyHeld & PAD_BUTTON_X) != 0);
             if (state->menuInputLocked == 0) {
                 if (anyInput & PAD_BUTTON_B) {
                     state->screen = 0;
@@ -1519,7 +1519,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     break;
                 }
             }
-            state->menuInputLocked = ((anyHeld >> 0xA) & 1);
+            state->menuInputLocked = ((anyHeld & PAD_BUTTON_X) != 0);
             if (state->menuInputLocked == 0) {
                 if (anyInput & PAD_BUTTON_B) {
                     if (state->ruleset != 0) {
@@ -1614,7 +1614,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 anyHeld = playerHeld[realPlayer];
                 anyInput = playerInput[realPlayer];
             }
-            state->menuInputLocked = ((anyHeld >> 0xA) & 1);
+            state->menuInputLocked = ((anyHeld & PAD_BUTTON_X) != 0);
             if (state->menuInputLocked == 0) {
                 if (anyInput & PAD_BUTTON_B) {
                     if (state->charPickTurn != 0) {
@@ -1659,7 +1659,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 anyHeld = playerHeld[realPlayer];
                 anyInput = playerInput[realPlayer];
             }
-            state->menuInputLocked = ((anyHeld >> 0xA) & 1);
+            state->menuInputLocked = ((anyHeld & PAD_BUTTON_X) != 0);
             if (state->menuInputLocked == 0) {
                 if (anyInput & PAD_BUTTON_B) {
                     state->frogPickTurn -= 1;
@@ -1714,7 +1714,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
 
             anyHeld = playerHeld[state->playerPadSlot[playerIndex]];
             anyInput = playerInput[state->playerPadSlot[playerIndex]];
-            state->menuInputLocked = ((anyHeld >> 0xA) & 1);
+            state->menuInputLocked = ((anyHeld & PAD_BUTTON_X) != 0);
             if (state->menuInputLocked == 0) {
                 if (anyInput & PAD_BUTTON_START) {
                     state->screen += 1;

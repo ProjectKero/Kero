@@ -837,7 +837,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
     }
 
-    DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
+    DriveRumbleMotor(g_padRumbleChannels, ((g_currentSaveSlot->flags & OPTION_FLAG_RUMBLE) != 0));
 
     switch (level->subState) {
     case 1:

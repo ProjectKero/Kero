@@ -724,7 +724,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
     case BOTTLE_CAP_GALLERY_IDLE:
         break;
     case BOTTLE_CAP_GALLERY_BROWSE:
-        gallery->hideUi = (held >> 10) & 1;
+        gallery->hideUi = (held & PAD_BUTTON_X) != 0;
         if (gallery->hideUi == 0) {
             if (buttons & PAD_BUTTON_B) {
                 if (gallery->age > 0.5f) {

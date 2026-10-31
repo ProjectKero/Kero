@@ -386,7 +386,7 @@ void FinishChampionLevelLoad(LevelData *level) {
         level->playerStates[0].score = 0;
     }
     level->flags |= LEVEL_FLAG_FIRST_TURN;
-    SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
+    SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags & OPTION_FLAG_RUMBLE) != 0);
 }
 
 /**
@@ -649,7 +649,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
     }
 
-    DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
+    DriveRumbleMotor(g_padRumbleChannels, ((g_currentSaveSlot->flags & OPTION_FLAG_RUMBLE) != 0));
 
     switch (level->subState) {
     case 1:
