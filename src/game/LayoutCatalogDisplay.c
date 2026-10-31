@@ -55,7 +55,7 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     s32 i;
 
     view = &g_scene->views[3];
-    view->status = 0;
+    view->status = SCENE_VIEW_IDLE;
     SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
     view->camera.right.x = 1.0f;
     view->camera.right.y = 0.0f;

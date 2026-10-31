@@ -308,7 +308,7 @@ void InitResultsState(void) {
     }
 
     g_resultsScreenContext->demoIndex = g_levelTransitionParams.demoIndex;
-    scene->activeView->status = 0;
+    scene->activeView->status = SCENE_VIEW_IDLE;
     SetVec3(&scene->activeView->camera.eye, 0.0f, 1.2f, -4.5f);
     ResetSceneViewCameraAxes(scene->activeView);
 

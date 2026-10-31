@@ -458,7 +458,7 @@ void InitWorldHubState(void) {
     state->dvdAssetEntry = asset;
     SetSyncDvdRead();
 
-    scene->activeView->status = 5;
+    scene->activeView->status = SCENE_VIEW_FOLLOW;
     SetVec3(&scene->activeView->camera.eye, 0.0f, 1.2f, -4.5f);
     SetSceneViewFollowTarget(scene->activeView, state->models[0], 0.0f, 1.0f, 0.0f);
     SetupWorldHubScene(state, scene);
@@ -1254,7 +1254,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             axisAngle.axis.z = 0.0f;
             axisAngle.angle = DEG_TO_RAD(50.0f);
             AxisAngleToQuat(&state->cameraTo, &axisAngle);
-            view->status = 0;
+            view->status = SCENE_VIEW_IDLE;
             Mtx33ToQuat(&state->planetFrom, *(Mtx33 *) &planet->rot[0]);
             axisAngle.axis.x = 0.0f;
             axisAngle.axis.y = 1.0f;
@@ -1312,7 +1312,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         if (state->orientationBlend <= 0.0f) {
             state->orientationBlend = 0.0f;
             newPhase = 0;
-            view->status = 5;
+            view->status = SCENE_VIEW_FOLLOW;
             state->worldSlots[state->currentWorldIndex].highlight = 0.0f;
         } else {
             state->worldSlots[state->currentWorldIndex].highlight -= dt;

@@ -375,7 +375,7 @@ void InitScorecardState(void) {
     {
         SceneView *view = ((Scene *) scene)->activeView;
 
-        view->status = 0;
+        view->status = SCENE_VIEW_IDLE;
         SetVec3(&view->camera.eye, zeroFloat, 0.5f, -1.4f);
         view->camera.right.x = 1.0f;
         view->camera.right.y = zeroFloat;

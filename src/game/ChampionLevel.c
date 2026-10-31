@@ -375,7 +375,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     InitLevelPicwickMenu(&level->picwickMenu);
     ClearStickWiggle();
     ClearTimingCountdown();
-    scene->activeView->status = 1;
+    scene->activeView->status = SCENE_VIEW_ORBIT_FOLLOW;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
     level->landingViewHeight = 25.0f;
     /* Inline copy of StartCourseEvent: calling it changes this function's code. */
@@ -1584,7 +1584,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         ((RenderSlotExtraData *) frog->extraData)->markerSfx = 0;
 
         SetSceneViewFollowTarget(view, frog, 0.0f, 1.0f, 0.0f);
-        view->status = 4U;
+        view->status = SCENE_VIEW_CHASE_TARGET;
 
         if (level->flags & LEVEL_FLAG_WHIFF) {
             SetCharacterReaction(rec, 5);
@@ -1716,7 +1716,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     break;
 
                 case 6:
-                    if (view->status != 1) {
+                    if (view->status != SCENE_VIEW_ORBIT_FOLLOW) {
                         StartSceneViewFollow(view, frog, 1);
                     } else {
                         s32 flags3 = level->flags;
@@ -1786,7 +1786,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
                 case 19:
                 case 24:
-                    if (view->status != 0x11) {
+                    if (view->status != SCENE_VIEW_CLOSE_ORBIT) {
                         StartSceneViewCloseOrbit(view, frog);
                     }
                     break;
@@ -1844,7 +1844,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 }
 
                 case 30:
-                    if (view->status != 1) {
+                    if (view->status != SCENE_VIEW_ORBIT_FOLLOW) {
                         StartSceneViewFollow(view, frog, 1);
                     }
                     {
@@ -2216,7 +2216,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
                     break;
                 }
             }
-            if (view->status == 3) {
+            if (view->status == SCENE_VIEW_SPRING_FOLLOW) {
                 StartArcChaseCamera(view, &levelData->sweep, 1);
                 SetArcChaseGoals(view, &levelData->sweep);
             }
@@ -2672,7 +2672,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
             break;
         }
 
-        view->status = 0;
+        view->status = SCENE_VIEW_IDLE;
 
         /* look along the line from the tee to the aim target */
         {

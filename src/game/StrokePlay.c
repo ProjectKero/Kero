@@ -476,7 +476,7 @@ void InitLevelStateStrokePlay(void) {
 
     level->finishBonus = 0x5DC;
     InitLevelPicwickMenu(&level->picwickMenu);
-    scene->activeView->status = 1;
+    scene->activeView->status = SCENE_VIEW_ORBIT_FOLLOW;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
     level->landingViewHeight = 25.0f;
@@ -1106,7 +1106,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             SetMovementPose(anim, MOVEMENT_POSE_IDLE);
             lv->flags &= ~(LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING);
             view = ActivateSceneView(scene, 0);
-            view->status = 1;
+            view->status = SCENE_VIEW_ORBIT_FOLLOW;
             ResetSceneViewOrbit(view);
             SetSceneViewFollowTarget(view, child1, 0.0f, 1.0f, 0.0f);
             OrbitSceneViewCamera(view, &child1->rot[2], 1);
@@ -1503,7 +1503,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 SlideShotHud(&level->shot, 0);
             }
 
-            if (view->status == 3) {
+            if (view->status == SCENE_VIEW_SPRING_FOLLOW) {
                 if (dy != 0) {
                     view->arcProgress += 2.0f * (dy * dt) / 74.0f;
                     if (view->arcProgress > 1.0f) {
@@ -2268,7 +2268,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
                 }
                 }
             }
-            if (view->status == 3) {
+            if (view->status == SCENE_VIEW_SPRING_FOLLOW) {
                 StartArcChaseCamera(view, &levelData->sweep, 1);
                 SetArcChaseGoals(view, &levelData->sweep);
             }
@@ -2594,7 +2594,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             g_textClearColor = 0x2F4CB9FF;
             break;
         }
-        view->status = 0;
+        view->status = SCENE_VIEW_IDLE;
         SubVec(&dir, &level->aimTarget, &level->startPos);
         StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
         level->overlayMode = 0xA;

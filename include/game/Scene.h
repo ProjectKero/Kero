@@ -52,6 +52,29 @@ typedef struct SceneViewFocus {
 #define SCENE_VIEW_ORBIT_PUSHED_OUT 0x1 /* the last eye step was pushed out of the level geometry */
 #define SCENE_VIEW_ORBIT_CLOSING_IN 0x2 /* the eye is closing in on eyeGoal */
 
+/* SceneView.status: the camera mode, an index into g_sceneViewUpdaters (named for its updater). */
+typedef enum SceneViewMode {
+    SCENE_VIEW_IDLE = 0,
+    SCENE_VIEW_ORBIT_FOLLOW = 1,
+    SCENE_VIEW_OVERHEAD = 2,
+    SCENE_VIEW_SPRING_FOLLOW = 3,
+    SCENE_VIEW_CHASE_TARGET = 4,
+    SCENE_VIEW_FOLLOW = 5,
+    SCENE_VIEW_PATH_FOLLOW = 6,
+    SCENE_VIEW_FACING_UP = 7,
+    SCENE_VIEW_SIDE_ORBIT = 8,
+    SCENE_VIEW_LOOK_AT_TARGET = 9,
+    SCENE_VIEW_SIDE_LOOK = 10,
+    SCENE_VIEW_CORNER_SHOT = 11,
+    SCENE_VIEW_SHAKE = 12,
+    SCENE_VIEW_UNUSED_13 = 13,
+    SCENE_VIEW_TRANSITION = 14,
+    SCENE_VIEW_BLEND_ORBIT = 15,
+    SCENE_VIEW_UNUSED_16 = 16,
+    SCENE_VIEW_CLOSE_ORBIT = 17,
+    SCENE_VIEW_DUEL = 18
+} SceneViewMode;
+
 typedef struct SceneView {
     /* 0x3A0-byte render/UI viewport widget, set up by the shared sequence
      * in game/SceneCamera.h; only the fields below are known. */
@@ -81,7 +104,7 @@ typedef struct SceneView {
     u8 pad220[0x270 - 0x220];
     Mtx44 projMtx;           /* +0x270 */
     u8 pad2B0[0x2F0 - 0x2B0];
-    u8 status;       /* +0x2F0: cleared on every widget by ResetScene */
+    u8 status;       /* +0x2F0: a SceneViewMode; cleared on every widget by ResetScene */
     u8 orbitFlags;   /* +0x2F1: 1 the last eye step was pushed out of the level geometry,
                       * 2 the eye is closing in on eyeGoal; cleared when a mode starts */
     u16 ownerRenderSlot;  /* +0x2F2: set to 0xFFFF by ActivateSceneView when the widget is activated */

@@ -448,7 +448,7 @@ void UpdateSceneViewTransition(SceneView *view, f32 dt) {
     view->transitionTime += dt;
     if (view->transitionTime >= view->transitionDuration) {
         progress = 1.0f;
-        view->status = 0;
+        view->status = SCENE_VIEW_IDLE;
     } else {
         progress = view->transitionTime / view->transitionDuration;
     }
@@ -616,7 +616,7 @@ void StartSceneViewOverhead(SceneView *view, Vec *pos, Vec *heading, f32 height)
     view->goalDistance = 0.0f;
     view->springStiffness = 2.5f;
     view->springDamping = 0.5f;
-    view->status = 2;
+    view->status = SCENE_VIEW_OVERHEAD;
     view->orbitFlags = 0;
 }
 
@@ -674,7 +674,7 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
     view->springStiffness = 1.2f;
     view->distance = 0.0f;
     view->goalDistance = 0.0f;
-    view->status = 3;
+    view->status = SCENE_VIEW_SPRING_FOLLOW;
     view->orbitFlags = 0;
 }
 
@@ -794,7 +794,7 @@ void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 sh
     default: {
         Actor *follow;
 
-        view->status = 7;
+        view->status = SCENE_VIEW_FACING_UP;
         view->sideAxis.x = 0.0f;
         view->sideAxis.y = 1.0f;
         view->sideAxis.z = 0.0f;
@@ -816,14 +816,14 @@ void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 sh
         break;
     }
     case 2:
-        view->status = 8;
+        view->status = SCENE_VIEW_SIDE_ORBIT;
         FollowActorFromBehind(view, (MTRandomSmall() & 1) ? -1.0f : 1.0f, 0.45f,
                               0.25f);
         break;
     case 3: {
         AlignedMtx44 nodeMtx;
 
-        view->status = 9;
+        view->status = SCENE_VIEW_LOOK_AT_TARGET;
         BuildNodeLocalToWorldMtx(nodeMtx.m, target);
         nodeDir.x = (MTRandomSmall() & 1) ? -1.0f : 1.0f;
         nodeDir.y = 0.45f;
@@ -838,21 +838,21 @@ void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 sh
         break;
     }
     case 4:
-        view->status = 8;
+        view->status = SCENE_VIEW_SIDE_ORBIT;
         FollowActorFromBehind(view, 0.0f, 0.5f, 1.0f);
         break;
     case 5:
-        view->status = 8;
+        view->status = SCENE_VIEW_SIDE_ORBIT;
         FollowActorFromBehind(view, 0.0f, 0.5f, -1.0f);
         break;
     case 6:
-        view->status = 8;
+        view->status = SCENE_VIEW_SIDE_ORBIT;
         FollowActorFromBehind(view, 0.0f, -1.0f, -2.0f);
         break;
     case 7: {
         AlignedMtx44 basis;
 
-        view->status = 10;
+        view->status = SCENE_VIEW_SIDE_LOOK;
         BuildFacingBasisMtx44(basis.m, target);
         facingDir.x = 0.0f;
         facingDir.y = -1.0f;
@@ -890,7 +890,7 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
     f32 dist; /* first the heading's height along up, then the ground height under the eye */
 
     StartFollowLook(view, target, 0.0f);
-    view->status = 9;
+    view->status = SCENE_VIEW_LOOK_AT_TARGET;
 
     if (GetSweepPathApexPoint(target, &heading) == 0
         || ComputeNormalizedDelta(&heading, &target->pos, &heading) < 0.5f) {
@@ -924,7 +924,7 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
  * it when `atTarget` is set. Also resets the follow tuning fields.
  */
 void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {
-    if (view->status == 1) {
+    if (view->status == SCENE_VIEW_ORBIT_FOLLOW) {
         return;
     }
     view->distance = 2.5f;
@@ -939,7 +939,7 @@ void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {
     } else {
         StartFollowLook(view, target, 0.0f);
     }
-    view->status = 1;
+    view->status = SCENE_VIEW_ORBIT_FOLLOW;
     view->lookTargetStart = view->lookTarget;
 }
 
@@ -958,7 +958,7 @@ void StartSceneViewCloseOrbit(SceneView *view, Actor *target) {
     view->springStiffness = 2.5f;
     view->springDamping = 0.5f;
     SetFollowTarget(view, target, 0.5f);
-    view->status = 0x11;
+    view->status = SCENE_VIEW_CLOSE_ORBIT;
 }
 
 /**
@@ -983,6 +983,6 @@ void StartSceneViewTransition(SceneView *view, f32 duration, Vec *eye, Vec *targ
 
     view->transitionTime = 0.0f;
     view->transitionDuration = duration;
-    view->status = 0xE;
+    view->status = SCENE_VIEW_TRANSITION;
     view->orbitFlags = 0;
 }

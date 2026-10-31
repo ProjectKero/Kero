@@ -133,7 +133,7 @@ void InitPlanetSelectState(void) {
     }
     g_selectScreenState.planetSelect->dvdAssetEntry = asset;
 
-    scene->activeView->status = 0;
+    scene->activeView->status = SCENE_VIEW_IDLE;
     {
         Actor *slot0 = g_actorTable[0];
         Actor *slot2;

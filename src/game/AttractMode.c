@@ -525,7 +525,7 @@ void InitLevelStateAttractMode(void) {
 
     level->finishBonus = 0x5DC;
     InitLevelPicwickMenu(&level->picwickMenu);
-    scene->activeView->status = 1;
+    scene->activeView->status = SCENE_VIEW_ORBIT_FOLLOW;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
     level->landingViewHeight = 25.0f;
@@ -1124,7 +1124,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             SetMovementPose(anim, MOVEMENT_POSE_IDLE);
             lv->flags &= ~(LEVEL_FLAG_WHIFF | LEVEL_FLAG_SPEED_BOOSTED | LEVEL_FLAG_AIMING);
             view = ActivateSceneView(scene, 0);
-            view->status = 1;
+            view->status = SCENE_VIEW_ORBIT_FOLLOW;
             ResetSceneViewOrbit(view);
             SetSceneViewFollowTarget(view, child1, 0.0f, 1.0f, 0.0f);
             OrbitSceneViewCamera(view, &child1->rot[2], 1);
@@ -1332,7 +1332,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         SlideShotHud(&level->shot, 0);
     }
 
-    if (view->status == 3) {
+    if (view->status == SCENE_VIEW_SPRING_FOLLOW) {
         if (pad->prevSubstickX != 0 || pad->prevSubstickY != 0) {
             if (pad->prevSubstickY != 0) {
                 view->arcProgress += 2.0f * (pad->prevSubstickY * dt) / 74.0f;
@@ -1938,7 +1938,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
                 }
                 }
             }
-            if (view->status == 3) {
+            if (view->status == SCENE_VIEW_SPRING_FOLLOW) {
                 StartArcChaseCamera(view, &levelData->sweep, 1);
                 SetArcChaseGoals(view, &levelData->sweep);
             }
@@ -2250,7 +2250,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     case 0: {
         Vec dir;
 
-        view->status = 0;
+        view->status = SCENE_VIEW_IDLE;
         SubVec(&dir, &level->aimTarget, &level->startPos);
         StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
         level->overlayMode = 0xA;

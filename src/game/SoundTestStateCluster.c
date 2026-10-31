@@ -151,7 +151,7 @@ void InitSoundTestState(void) {
     ResetFontAtlases();
 
     view = scene->activeView;
-    view->status = 0;
+    view->status = SCENE_VIEW_IDLE;
     SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
 
     view->camera.right.x = 1.0f;
