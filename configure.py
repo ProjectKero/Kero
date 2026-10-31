@@ -872,7 +872,7 @@ config.libs = [
             Object(NonMatching, "game/ChampionDraw.c"),
             Object(Matching, "game/UnitAxes.c"),
             Object(Matching, "game/ActorWalker.c"),
-            Object(NonMatching, "game/ActorMovement.c"),
+            Object(Matching, "game/ActorMovement.c"),
             Object(Matching, "game/SetActorReactionKindAndSwitchAnim.c"),
         ],
     },

@@ -4313,7 +4313,7 @@ static inline void AlignActorToMotionDirect(Actor *actor, RenderSlotExtraData *o
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 100.00% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Top-level per-state dispatcher for actor movement: switches on
  * `extra->pose` to one of ~30 movement-state
@@ -4347,6 +4347,7 @@ static inline void AlignActorToMotionDirect(Actor *actor, RenderSlotExtraData *o
  */
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     int rewound;
+    f32 whole;
 
     rewound = RENDER_SLOT_REWOUND;
     if (extra->flags & rewound) {
@@ -4536,8 +4537,6 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         u8 state = extra->pose;
         if (state == 0x11 || state == 0x13 || state == 0x18 || state == 0x1E) {
             f32 accum = extra->stateTime + dt;
-
-            f32 whole;
 
             SplitFloatToFloat(&whole, accum);
             if (whole > extra->stateTime) {
