@@ -539,7 +539,7 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 nextPhase;
 
     if (state->subStep == 0) {
-        state->flags &= ~(SAVE_SELECT_FLAGS_MESSAGES_4_TO_6 | SAVE_SELECT_FLAG_CRAWL_A | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_UNUSED_4 | SAVE_SELECT_FLAG_UNUSED_8 | SAVE_SELECT_FLAG_UNUSED_10 | SAVE_SELECT_FLAG_UNUSED_20);
+        state->flags &= ~(SAVE_SELECT_FLAGS_MESSAGES_4_TO_6 | SAVE_SELECT_FLAG_CRAWL_A | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_CONFIRM_A | SAVE_SELECT_FLAG_CONFIRM_B);
         state->recordCount = 0;
         state->unused69 = 0;
         state->cardStatus = 0;
@@ -938,9 +938,9 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             state->cardStatus = 1U;
             break;
         }
-        state->flags |= SAVE_SELECT_FLAG_UNUSED_8 | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_CRAWL_A;
+        state->flags |= SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_CRAWL_A;
         if ((state->newSaveFile == 0) && (state->savedSlotCount != 0)) {
-            state->flags |= SAVE_SELECT_FLAG_UNUSED_4;
+            state->flags |= SAVE_SELECT_FLAG_SAVED_SLOTS;
         }
         state->subStep += 1;
     }
@@ -1086,7 +1086,7 @@ void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
 static inline void OpenSaveSlotConfirm(SaveSlotSelectState *state, s32 selected) {
     state->prevMessageKind = 0;
     state->messageKind = 0;
-    state->flags &= ~(SAVE_SELECT_FLAG_UNUSED_4 | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_CRAWL_A);
+    state->flags &= ~(SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_CRAWL_B | SAVE_SELECT_FLAG_CRAWL_A);
     state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, selected);
     state->subStep = 1;
 }
@@ -1451,8 +1451,8 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
         widget->flags = widgetFlags;
         state->prevMessageKind = 0;
         state->messageKind = 0;
-        state->flags &= ~(SAVE_SELECT_FLAG_UNUSED_8 | SAVE_SELECT_FLAG_UNUSED_4 | SAVE_SELECT_FLAG_CRAWL_B);
-        state->flags |= SAVE_SELECT_FLAG_UNUSED_20 | SAVE_SELECT_FLAG_UNUSED_10;
+        state->flags &= ~(SAVE_SELECT_FLAG_MESSAGE_PHASE | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_CRAWL_B);
+        state->flags |= SAVE_SELECT_FLAG_CONFIRM_B | SAVE_SELECT_FLAG_CONFIRM_A;
         state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
         state->unused6F = 1;
         state->subStep = 1U;
@@ -1516,7 +1516,7 @@ s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
     u8 prevPhase2;
 
     if (state->subStep == 0) {
-        state->flags &= ~(SAVE_SELECT_FLAG_UNUSED_20 | SAVE_SELECT_FLAG_UNUSED_4 | SAVE_SELECT_FLAG_CRAWL_B);
+        state->flags &= ~(SAVE_SELECT_FLAG_CONFIRM_B | SAVE_SELECT_FLAG_SAVED_SLOTS | SAVE_SELECT_FLAG_CRAWL_B);
         state->prevMessageKind = 0;
         if (state->deleteMode != 0) {
             state->messageKind = 0x13;

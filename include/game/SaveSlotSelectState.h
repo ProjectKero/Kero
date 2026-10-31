@@ -28,10 +28,10 @@ typedef struct SaveCardFile {
 /* SaveSlotSelectState.flags */
 #define SAVE_SELECT_FLAG_CRAWL_A 1                    /* DrawSaveScreenTextCrawl draws two more quads */
 #define SAVE_SELECT_FLAG_CRAWL_B 2                    /* DrawSaveScreenTextCrawl draws one more quad */
-#define SAVE_SELECT_FLAG_UNUSED_4 4                   /* set when saved slots exist, never read */
-#define SAVE_SELECT_FLAG_UNUSED_8 8                   /* only set and cleared */
-#define SAVE_SELECT_FLAG_UNUSED_10 0x10               /* only set and cleared */
-#define SAVE_SELECT_FLAG_UNUSED_20 0x20               /* only set and cleared */
+#define SAVE_SELECT_FLAG_SAVED_SLOTS 4                   /* set with the message phase when saved slots exist; cleared when the confirm popup opens */
+#define SAVE_SELECT_FLAG_MESSAGE_PHASE 8                   /* set when a message phase begins; cleared when the confirm popup opens */
+#define SAVE_SELECT_FLAG_CONFIRM_A 0x10               /* set when the memory-card confirm popup opens */
+#define SAVE_SELECT_FLAG_CONFIRM_B 0x20               /* set with CONFIRM_A; cleared when the next phase starts */
 #define SAVE_SELECT_FLAG_MESSAGE_4_SEEN 0x10000       /* message kind 4 was shown */
 #define SAVE_SELECT_FLAG_MESSAGE_UNUSED_20000 0x20000 /* never set */
 #define SAVE_SELECT_FLAG_MESSAGE_5_SEEN 0x40000       /* message kind 5 was shown */
