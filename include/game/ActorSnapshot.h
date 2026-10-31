@@ -19,4 +19,7 @@ typedef struct ActorSnapshot {
     u32 flags;       /* +0x3C: RenderSlotExtraData::flags */
 } ActorSnapshot;
 
+#define ACTOR_SNAPSHOT_RING_COUNT 64 /* entries in LevelData.snapshots; a power of two so indices wrap with a mask */
+#define ACTOR_SNAPSHOT_RING_MASK (ACTOR_SNAPSHOT_RING_COUNT - 1)
+
 #endif

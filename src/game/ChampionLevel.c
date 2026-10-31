@@ -1686,7 +1686,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 switch (animState) {
                 case 1:
                     if (IsModelAnimPastMarker(child1) == 1) {
-                        level->snapshots = Z_Malloc(0x1000U);
+                        level->snapshots = Z_Malloc(ACTOR_SNAPSHOT_RING_COUNT * sizeof(ActorSnapshot));
                         level->snapshotCount = 0;
                         level->snapshotHead = 0;
                         level->player = frog;
@@ -3314,8 +3314,8 @@ void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra) {
         Mtx44 m;
 
         ring = &level->snapshots[writeIndex];
-        level->snapshotHead = (writeIndex + 1) & 0x3F;
-        if (level->snapshotCount < 0x40) {
+        level->snapshotHead = (writeIndex + 1) & ACTOR_SNAPSHOT_RING_MASK;
+        if (level->snapshotCount < ACTOR_SNAPSHOT_RING_COUNT) {
             level->snapshotCount++;
         }
         ring->pose = extra->pose;
@@ -3428,10 +3428,10 @@ s32 RewindSnapshotRing(s32 steps) {
 
         dist = g_levelData->snapshotHead - dist;
         if (dist < 0) {
-            dist += 0x40;
+            dist += ACTOR_SNAPSHOT_RING_COUNT;
         }
-        if (dist >= 0x40) {
-            dist -= 0x40;
+        if (dist >= ACTOR_SNAPSHOT_RING_COUNT) {
+            dist -= ACTOR_SNAPSHOT_RING_COUNT;
         }
 
         g_levelData->snapshotTail = dist;
@@ -3464,7 +3464,7 @@ ActorSnapshot *AllocSnapshotRingSlot(void) {
 
         if (tail != head) {
             ring += tail;
-            g_levelData->snapshotTail = (tail + 1) & 0x3F;
+            g_levelData->snapshotTail = (tail + 1) & ACTOR_SNAPSHOT_RING_MASK;
             return ring;
         }
     }

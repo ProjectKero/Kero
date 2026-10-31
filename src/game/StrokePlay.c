@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 
+#include "game/ActorSnapshot.h"
 #include "game/LocalizedText.h"
 #include "game/StrokePlay.h"
 #include "game/KeroVM.h"
@@ -1780,7 +1781,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         switch (((RenderSlotExtraData *) anim->extraData)->pose) {
         case MOVEMENT_POSE_CATAPULT_READY:
             if (IsModelAnimPastMarker(child1) == 1) {
-                level->snapshots = Z_Malloc(0x1000);
+                level->snapshots = Z_Malloc(ACTOR_SNAPSHOT_RING_COUNT * sizeof(ActorSnapshot));
                 level->snapshotCount = 0;
                 level->snapshotHead = 0;
                 level->player = anim;

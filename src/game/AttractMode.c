@@ -4,6 +4,7 @@
 #include <string.h>
 #include <dolphin/os.h>
 
+#include "game/ActorSnapshot.h"
 #include "game/AttractMode.h"
 #include "game/MathConstants.h"
 #include "game/CurveKey.h"
@@ -1556,7 +1557,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         switch (((RenderSlotExtraData *) anim->extraData)->pose) {
         case MOVEMENT_POSE_CATAPULT_READY:
             if (IsModelAnimPastMarker(child1) == 1) {
-                level->snapshots = Z_Malloc(0x1000);
+                level->snapshots = Z_Malloc(ACTOR_SNAPSHOT_RING_COUNT * sizeof(ActorSnapshot));
                 level->snapshotCount = 0;
                 level->snapshotHead = 0;
                 level->player = anim;
