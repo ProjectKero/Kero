@@ -827,7 +827,7 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
     s32 whole;
 
     if (ctx->phaseStep == 0) {
-        ctx->flags = (ctx->flags & ~RESULTS_FLAG_ROLL_DONE) | 2;
+        ctx->flags = (ctx->flags & ~RESULTS_FLAG_ROLL_DONE) | RESULTS_FLAG_ROLLING;
         ctx->timer = 0.0f;
         ctx->rollColumn = 0;
         memset(ctx->prevBonusDigits, 0xFF, sizeof(ctx->prevBonusDigits));

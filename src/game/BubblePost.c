@@ -94,7 +94,7 @@ void TickBubblePost(void *scene, Actor *actor) {
 
             StartActorEvent(actor, 3);
             flags = actor->flags;
-            actor->flags = flags | 4;
+            actor->flags = flags | ACTOR_FLAG_SOLID;
             extra->timer = 0.0f;
             extra->mover = NULL;
             extra->state = 3;

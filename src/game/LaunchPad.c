@@ -399,7 +399,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
     case 7:
         ctx->timer = 0.0f;
         ctx->event = NULL;
-        ctx->flags &= 0xFFF8;
+        ctx->flags &= ~(LAUNCH_PAD_FLAG_EVENT_1_RAN | LAUNCH_PAD_FLAG_EVENT_2_RAN | LAUNCH_PAD_FLAG_EVENT_3_RAN);
         ctx->flags |= LAUNCH_PAD_FLAG_AIM_DONE;
         ctx->partIndex = 0;
         ctx->timer = 0.0f;

@@ -253,7 +253,7 @@ void InitVsSetupState(void) {
         alpha = ((1.0f - msgSlot->transparency) * 255.0f);
         msgSlot->defaultChanColor.rgba.a = alpha;
         msgSlot->color0C.rgba.a = alpha;
-        msgSlot->flags = (msgSlot->flags | 0x10);
+        msgSlot->flags = (msgSlot->flags | DRAW_ITEM_LIST_FLAG_BLEND);
         msgSlot->items->alphaPreset = 3;
     }
 

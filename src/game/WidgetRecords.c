@@ -524,7 +524,7 @@ void CloseWidgetRecord(WidgetRecord *record) {
     if (flags & 0x20) {
         FreeRecordHeapBuffers(record);
     } else {
-        record->flags = flags | 0x1000;
+        record->flags = flags | WIDGET_FLAG_CLOSING;
         record->phase = 0.0f;
         record->rate = 2.0f;
         PlayUISound(SFX_WIDGET_CLOSE);

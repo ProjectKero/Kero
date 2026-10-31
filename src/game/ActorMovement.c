@@ -568,7 +568,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
         break;
     }
 
-    sub->flags = flags | 0x800;
+    sub->flags = flags | RENDER_SLOT_POSE_SET;
 
     if (newPhase != -1) {
         f32 zero;
@@ -1430,7 +1430,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
     {
         s32 flags = obj->flags;
         if (flags & 0x800) {
-            obj->flags = flags & ~0x810;
+            obj->flags = flags & ~(RENDER_SLOT_POSE_SET | RENDER_SLOT_GROUND_TOUCHED);
         }
     }
 
@@ -1854,7 +1854,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
     {
         s32 flags = extra->flags;
         if (flags & 0x800) {
-            extra->flags = flags & ~0x810;
+            extra->flags = flags & ~(RENDER_SLOT_POSE_SET | RENDER_SLOT_GROUND_TOUCHED);
             if (extra->lavaBounces <= 4U) {
                 extra->lavaBounces = 0;
                 g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
@@ -1926,7 +1926,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             {
                 s32 flags = extra->flags;
                 if (!(flags & 0x10)) {
-                    extra->flags = flags | 0x10;
+                    extra->flags = flags | RENDER_SLOT_GROUND_TOUCHED;
                     PlaySfxAtPositionB((extra->modelKind == 7) ? (s32) SFX_GROUND_TOUCH_WADSWORTH : (s32) SFX_GROUND_TOUCH, &actor->pos, 100.0f);
                 }
             }

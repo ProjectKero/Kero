@@ -2304,7 +2304,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     light = rs->lights;
     color1Lights = 0;
     rs->drawListApplied = 1;
-    matSrc = ((list->flags & DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_A) | 0x1000) != 0;
+    matSrc = ((list->flags & DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_A) | DRAW_ITEM_LIST_FLAG_COLOR_SOURCE_B) != 0;
     if (rs->lightingEnabled != 0) {
         lightMask = rs->lightRequestMask;
     } else {

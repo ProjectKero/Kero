@@ -1499,7 +1499,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     if (level->phaseStep == 0) {
         OrbitSceneViewCamera(ActivateSceneView((void *) g_scene, 0), &level->aimDir, 0);
-        level->flags = (level->flags & ~LEVEL_FLAG_AIMING) | 0x80000000;
+        level->flags = (level->flags & ~LEVEL_FLAG_AIMING) | LEVEL_FLAG_SHOT_HUD;
 
         if (level->sweep.path != NULL) {
             FreeIndexedElementArray(level->sweep.path);
