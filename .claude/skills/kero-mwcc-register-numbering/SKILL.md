@@ -115,6 +115,20 @@ Lowest to highest:
 - `tools/oracle/colour_replay.py` replays select on an allocator report; it
   ignores the simplify passes, so use it only when every node is in pass 1.
 - The 1.3.2 oracle has no IroDump or per-pass PCode listing (gc2 only).
+- `tools/oracle/construct_search.py FUNC --class FPR --depth 2 --beam 300`
+  on a single-class residue takes minutes and gives an exact spec; then
+  `node_positions.py` (single moves, `--inline-groups`) and a joint move of
+  two blocks narrow it to a window. "Number X between A and B" usually
+  means one call one inline pass earlier or later: write a helper's body out
+  at the call site, or add a one-line wrapper (DispatchActorMovementState,
+  UpdateTrajectoryGroundNormalMovementState).
+- Stack slots once registers match: `dump.py UNIT FUNC v.py base
+  "{'locals': True}"` lists our frame and the slot shifts against retail.
+  Small locals (scalars, small arrays, Vecs) come first, by size, then
+  newest first; an inline helper's locals are newer than every declared
+  local. So moving code out of a helper moves its locals' slots: keep a
+  local in a helper, or declare a competing local earlier (a top-of-function
+  `f32 whole;` fixed DispatchActorMovementState's last 4 words).
 
 ## Open cases
 
