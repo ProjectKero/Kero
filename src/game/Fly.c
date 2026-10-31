@@ -230,10 +230,13 @@ void EatFly(Actor *fly) {
     sub->state = 2;
 }
 
+/* The frog TickFly's state 0 keeps in its `scene` parameter. */
+#define FROG ((Actor *) scene)
+
 /**
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
- * @note Match: 98.78% (fuzzy) 53 (objcmp) 53 (rawdiff) equivalent
+ * @note Match: 99.74% (fuzzy) 7 (objcmp) 7 (rawdiff) equivalent
  *
  * Tick callback of a fly (actor code 3). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
@@ -260,9 +263,11 @@ void TickFly(Scene *scene, Actor *actor) {
     }
     switch (extra->state) {
     case 0: {
-        Actor *frog = g_levelData->player;
+        /* Artificial: the frog is kept in `scene`, which this state is done
+         * with; retail's registers put both in one variable. */
+        scene = (Scene *) g_levelData->player;
 
-        if (FrogInFlyReach(actor, frog)) {
+        if (FrogInFlyReach(actor, FROG)) {
             Vec dir;
 
             if (extra->kind == 0) {
@@ -272,16 +277,16 @@ void TickFly(Scene *scene, Actor *actor) {
             } else if (extra->kind == 2) {
                 extra->emitter = SpawnSfxEmitterActor(SFX_FLY_2, actor, 20.0f);
             }
-            SubVecXZ(&dir, &actor->pos, &frog->pos);
+            SubVecXZ(&dir, &actor->pos, &FROG->pos);
             NormalizeVec3(&dir);
-            ScaleAddVec(&actor->pos, &dir, 3.0f, &frog->pos);
+            ScaleAddVec(&actor->pos, &dir, 3.0f, &FROG->pos);
             if (SnapActorToGroundHeight(actor)) {
                 actor->pos.y += 2.5f;
             }
             extra->home = actor->pos;
             StartActorEvent(actor, 1);
-            GrabFrog(frog, -1, 1);
-            extra->frog = frog;
+            GrabFrog(FROG, -1, 1);
+            extra->frog = FROG;
             extra->holdTimer = 0.0f;
             extra->state = 1;
         }
@@ -307,6 +312,7 @@ void TickFly(Scene *scene, Actor *actor) {
         break;
     }
 }
+#undef FROG
 
 /**
  * @note Address: 0x8004D4B8
