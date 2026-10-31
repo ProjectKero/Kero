@@ -454,9 +454,11 @@ static inline void MarkParticlesUnborn(s32 count, ParticleTask *task) {
 
 /* A new task of `count` elements of `stride` bytes after its 0x110-byte header, cleared and set up to
  * run `tick`, or NULL when the heap is full. */
-static inline ParticleTask *NewParticleTask(u32 size, s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData,
-                                            u32 stride) {
-    ParticleTask *task = Z_Malloc(size);
+static inline ParticleTask *NewParticleTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, u32 stride) {
+    ParticleTask *task;
+    u32 size = count * stride + 0x110;
+
+    task = Z_Malloc(size);
 
     if (task != NULL) {
         memset(task, 0, size);
@@ -484,7 +486,7 @@ static inline ParticleTask *NewParticleTask(u32 size, s32 count, void *initVec, 
 /**
  * @note Address: 0x80136270
  * @note Size: 0x198
- * @note Match: 98.92% (fuzzy) 22 (objcmp) 22 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Allocates a task with room for `count` elements of `stride` bytes after
  * its 0x110-byte header and registers it in the first free entry of
@@ -507,7 +509,7 @@ void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData
 
         for (index = 0; index < maxSlots; index++) {
             if (manager->tasks[index] == NULL) {
-                ParticleTask *task = NewParticleTask(count * stride + 0x110, count, initVec, tick, userData, stride);
+                ParticleTask *task = NewParticleTask(count, initVec, tick, userData, stride);
 
                 manager->tasks[index] = task;
 
