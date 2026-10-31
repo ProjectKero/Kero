@@ -151,6 +151,20 @@ Lowest to highest:
   `for (i = 0, hit = 0; ...)` gives two `li 0` with named locals but
   `li` + `mr` once both are an inline helper's locals: retail's separate
   `li`s prove at least one is declared in the function itself.
+- Reading a numbering off retail's colours (ResolveActorSweepCollision):
+  after a spill, each simplify pass scans upward and pushes everything
+  that has dropped below K, and colours come off in reverse push order, so
+  retail's claim order splits into ascending runs that must each be one pass.
+  Check that against `@` objects numbering newest-first (CSE temps below loop
+  temps below EFORCELOAD below inline locals), named locals in reverse
+  declaration order, and params first. A chain that interleaves "loop temps"
+  with named locals means retail kept those addresses in named pointer
+  locals (`Vec *contact = &sweep.contactPoint;`), written through so CSE
+  makes no `@` copy that a named local could not coalesce with.
+- To find a missing interference: every short-lived value's neighbour set,
+  intersected with the clique, is the exact live set at its program point.
+  Fit coalesced phantoms (+1 to a live set, minus the copy's root) over those
+  sets instead of guessing regions.
 - Stack slots once registers match: `dump.py UNIT FUNC v.py base
   "{'locals': True}"` lists our frame and the slot shifts against retail.
   Small locals (scalars, small arrays, Vecs) come first, by size, then
@@ -194,7 +208,12 @@ sub-order (CSE < loop temps < EFORCELOAD < inline) kept, numbering alone
 reaches 5 wrong only with `list` and the face locals as inline objects (a
 named `list` stays at 14). Putting the whole node loop in an inline helper
 gives that numbering but brings back the shared `li` and still bottoms out
-at 8, so the source form is still unknown.
+at 8, so the source form is still unknown. Resolved since: named
+record pointers plus named face locals declared first and `list`/`head`
+declared last give retail's instructions and leave 7 wrong (99.05%); the one
+phantom that zeroes it is a coalesced register at `sweep.srcPoints[1] =
+*dest;` that skips `result` (a move to or from `result`, so `result` must be
+in the coalesce window). Still open.
 ResolveSweepVsQuadFootprint (FPR, 22 wrong, no spill): retail's volatile
 registers form one chain (edgeX f0, dX f1, dZ f2, ... refOffX f11, next->z
 f12, p->z f13), which needs edgeX and the cur/next load temps to stay at
