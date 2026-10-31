@@ -50,7 +50,7 @@ Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 eventCode) {
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SMUSHY);
     child = AllocChildActorWithShapeRecordBuffer(actor);
     extra = (SmushyExtraData *) actor->extraData;
-    extra->state.phase = 0;
+    extra->state.phase = SMUSHY_PHASE_WAITING;
     extra->state.log = child;
     extra->state.ids[0] = (g_actorTable[slotIds[0] - 1])->shapeIndex;
     extra->state.ids[1] = (g_actorTable[slotIds[1] - 1])->shapeIndex;
@@ -123,7 +123,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     f32 speedKick;
     f32 angleKick;
 
-    sub->phase = 6;
+    sub->phase = SMUSHY_PHASE_RECOVER;
     sub->timer = 0.46666667f;
     ResetAnimationPlayback(log);
     AppendAnimationFrame(log, sub->ids[1], 0.06666667f, 0);
@@ -186,7 +186,7 @@ static inline void GrabNearbyPlayer(SmushyState *sub, Actor *actor) {
                 RenderSlotExtraData *playerExtra = player->extraData;
 
                 playerExtra->pose = MOVEMENT_POSE_CARRIED;
-                sub->phase = 1;
+                sub->phase = SMUSHY_PHASE_GRAB;
                 sub->grabbed = 1;
                 StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 1);
             }
@@ -199,10 +199,10 @@ static inline void ReleaseLeavingPlayer(SmushyState *sub, Actor *actor) {
     Actor *player = g_levelData->player;
 
     if (player == NULL) {
-        sub->phase = 9;
+        sub->phase = SMUSHY_PHASE_GONE_WAIT;
         StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 7);
     } else if (!IsPlayerFlatNear(player, actor, 3.0f)) {
-        sub->phase = 9;
+        sub->phase = SMUSHY_PHASE_GONE_WAIT;
         StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 7);
     }
 }
@@ -230,10 +230,10 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
 
     if (sub->busy == 0) {
         switch (sub->phase) {
-        case 0:
+        case SMUSHY_PHASE_WAITING:
             GrabNearbyPlayer(sub, actor);
             break;
-        case 1: {
+        case SMUSHY_PHASE_GRAB: {
             Actor *log = sub->log;
 
             ResetAnimationPlayback(log);
@@ -246,36 +246,36 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
             AppendAnimationFrame(log, sub->ids[1], 0.0f, 0);
             SetAnimationFramesRepeats(log, 1);
             sub->timer = 3.0f;
-            sub->phase = 2;
+            sub->phase = SMUSHY_PHASE_SQUISH_1;
             PlaySfxAtPositionB(SFX_SMUSHY, &actor->pos, 20.0f);
             StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 2);
             break;
         }
-        case 2:
+        case SMUSHY_PHASE_SQUISH_1:
             sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 2.0f)) {
-                sub->phase = 3;
+                sub->phase = SMUSHY_PHASE_SQUISH_2;
                 StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 3);
             }
             break;
-        case 3:
+        case SMUSHY_PHASE_SQUISH_2:
             sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 1.0f)) {
-                sub->phase = 4;
+                sub->phase = SMUSHY_PHASE_SQUISH_3;
                 StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 4);
             }
             break;
-        case 4:
+        case SMUSHY_PHASE_SQUISH_3:
             sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 0.0f)) {
-                sub->phase = 5;
+                sub->phase = SMUSHY_PHASE_THROW;
                 StartKeroFiberAt(g_scene->vm, sub->eventCode, (s32) actor, 5);
             }
             break;
-        case 5:
+        case SMUSHY_PHASE_THROW:
             ThrowFrogFromSmushy(scene, actor, sub);
             break;
-        case 6: {
+        case SMUSHY_PHASE_RECOVER: {
             Actor *log = sub->log;
 
             sub->timer = sub->timer - scene->frameDt;
@@ -285,23 +285,23 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
                 AppendAnimationFrame(log, sub->ids[4], 0.8333333f, 0);
                 AppendAnimationFrame(log, sub->ids[5], 0.6666667f, 0);
                 SetAnimationFramesRepeats(log, -1);
-                sub->phase = 7;
+                sub->phase = SMUSHY_PHASE_RELEASE_WAIT;
             }
             break;
         }
-        case 7:
+        case SMUSHY_PHASE_RELEASE_WAIT:
             ReleaseLeavingPlayer(sub, actor);
             break;
-        case 8:
+        case SMUSHY_PHASE_AWAY:
             if (g_levelData->player == NULL) {
-                sub->phase = 0;
+                sub->phase = SMUSHY_PHASE_WAITING;
             } else if (!IsLevelPlayerNear(actor, 0.8f, 0.3f)) {
-                sub->phase = 0;
+                sub->phase = SMUSHY_PHASE_WAITING;
             }
             break;
-        case 9:
+        case SMUSHY_PHASE_GONE_WAIT:
             if (g_levelData->player == NULL) {
-                sub->phase = 0;
+                sub->phase = SMUSHY_PHASE_WAITING;
             }
             break;
         }

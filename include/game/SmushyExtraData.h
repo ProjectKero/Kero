@@ -5,12 +5,26 @@
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
+/* SmushyState.phase */
+typedef enum SmushyPhase {
+    SMUSHY_PHASE_WAITING = 0,      /* waits for a resting player within 3.0 of it, then grabs it */
+    SMUSHY_PHASE_GRAB = 1,         /* logs the squish sequence and starts the sound */
+    SMUSHY_PHASE_SQUISH_1 = 2,     /* three seconds of the sequence: the first stage lasts until 2.0 remain */
+    SMUSHY_PHASE_SQUISH_2 = 3,     /* until 1.0 remains */
+    SMUSHY_PHASE_SQUISH_3 = 4,     /* until the timer runs out */
+    SMUSHY_PHASE_THROW = 5,        /* throws the player (ThrowFrogFromSmushy) */
+    SMUSHY_PHASE_RECOVER = 6,      /* the thrower's recovery animation, then the idle loop */
+    SMUSHY_PHASE_RELEASE_WAIT = 7, /* waits for the player to leave or be gone */
+    SMUSHY_PHASE_AWAY = 8,         /* the player left: back to WAITING once it is gone or away */
+    SMUSHY_PHASE_GONE_WAIT = 9     /* waits for the player to be gone */
+} SmushyPhase;
+
 /* The part of a code 8 actor's extra data its state machine runs on (it
  * starts at +0x1C of the extra data): a gadget that grabs the level player,
  * plays a scripted sequence and throws it. Only the fields TickSmushy
  * uses are named. */
 typedef struct SmushyState {
-    u8 phase;               /* 0x00: 0 waiting, 1 to 4 the grab sequence, 5 the throw, 6 the release, 7 and 9 waiting, 8 away */
+    u8 phase;               /* 0x00: a SmushyPhase */
     u8 busy;                /* 0x01: nonzero freezes the machine */
     u8 grabbed;             /* 0x02: nonzero holds the player in pose 8 */
     f32 timer;              /* 0x04: seconds left in the phase */
