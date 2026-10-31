@@ -29,6 +29,12 @@ typedef union WidgetFormatArg {
 #define WIDGET_FLAG_WAITING 0x4000   /* the text waits for the page-break input */
 #define WIDGET_FLAG_NO_WAIT 0x8000   /* the end of the text does not wait for input */
 
+/* WidgetRecord.flags2, as passed to SetWidgetRecordTick */
+#define WIDGET_TICK_OWNS_BUFFER 0x1  /* the record owns buffer2 and frees it */
+#define WIDGET_TICK_ALLOC_BUFFER 0x2 /* `buffer` is a size: allocate buffer2 */
+#define WIDGET_TICK_UPDATE 0x8       /* tickFn(record, 2, dt bits) may take over the update */
+#define WIDGET_TICK_DRAW 0x10        /* tickFn(record, 3, 0) may draw the record */
+
 /* One on-screen text/message box: a `cols` x `rows` glyph grid that
  * AdvanceMessageTypewriter fills over time, drawn by
  * DrawActiveWidgetRecords and ticked by UpdateActiveWidgetRecords. All

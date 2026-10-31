@@ -229,7 +229,7 @@ static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
     ConcatMtx44(mtx.m, mtx.m, translation.m);
     SetChannelMtx(RS_MTX_MODEL, mtx.m);
 
-    if (record->flags2 & 0x10) {
+    if (record->flags2 & WIDGET_TICK_DRAW) {
         if (record->tickFn(record, 3, 0) != 0) {
             return;
         }
@@ -290,7 +290,7 @@ WidgetRecordManager *ResetResourceRecordManager(s32 count) {
  * @note Match: 100%
  *
  * Ticks every active widget record by `dt`:
- *   - with flags2 bit 0x8, `tickFn(record, 2, dt bits)` may take over
+ *   - with WIDGET_TICK_UPDATE, `tickFn(record, 2, dt bits)` may take over
  *     (nonzero return skips the rest);
  *   - records without a glyph buffer are skipped;
  *   - while opening/closing (flags 0x2000/0x1000), advances `phase` by
@@ -334,7 +334,7 @@ void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
  *     (boxWidth * pivotX, boxHeight * pivotY) by `phase` (1 - phase when
  *     closing), skipping it at scale 0;
  *   - translates it to (x, y, z) and loads that as channel matrix 0;
- *   - with flags2 bit 0x10, lets `tickFn(record, 3, 0)` draw it instead
+ *   - with WIDGET_TICK_DRAW, lets `tickFn(record, 3, 0)` draw it instead
  *     (a nonzero return skips the default draw);
  *   - unless flags bit 0x800 is set, draws the 9-slice box
  *     (DrawWidgetBoxMesh) with the manager's texture;
@@ -501,7 +501,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
     g_widgetRecordManager->activeMask &= ~(1 << record->slotIndex);
     FREE_IF_USED(record->glyphs);
     if (record->buffer2 != NULL) {
-        if (record->flags2 & 1) {
+        if (record->flags2 & WIDGET_TICK_OWNS_BUFFER) {
             Z_Free(record->buffer2);
         }
         record->buffer2 = NULL;
@@ -538,7 +538,7 @@ void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mod
                          s32 buffer) {
     record->tickFn = tickFn;
     record->flags2 = flags;
-    if (flags & 2) {
+    if (flags & WIDGET_TICK_ALLOC_BUFFER) {
         record->buffer2 = Z_Malloc(buffer);  /* `buffer` is the size to allocate */
     } else {
         record->buffer2 = (void *) buffer;
@@ -789,7 +789,7 @@ void ClearWidgetRecordText(WidgetRecord *record) {
 static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 revealAll) {
     u16 recordFlags;
 
-    if (record->flags2 & 0x8) {
+    if (record->flags2 & WIDGET_TICK_UPDATE) {
         if (record->tickFn(record, 2, *(u32 *) &dt) != 0) {
             return;
         }

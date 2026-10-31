@@ -1575,7 +1575,7 @@ void CreateResultsWidget(s32 x, s32 y, s32 cols, s32 rows) {
     f2 = f1;
     resultsScreenContext->widget->flags |= WIDGET_FLAG_REVEAL_ALL;
     SetWidgetRecordPivot(resultsScreenContext->widget, f1, f2);
-    SetWidgetRecordTick(resultsScreenContext->widget, TickResultsQuadWidget, 0x10, 0);
+    SetWidgetRecordTick(resultsScreenContext->widget, TickResultsQuadWidget, WIDGET_TICK_DRAW, 0);
     resultsScreenContext->widget->color = 0x80FF;
     widget2 = resultsScreenContext->widget;
     SetWidgetTextOrigin(widget2, 0, 0xA);
