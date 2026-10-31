@@ -4291,21 +4291,29 @@ static inline void PushOutOfWallAhead(Actor *actor, RenderSlotExtraData *obj) {
     }
 }
 
-/* Puts the item icon on `actor`'s attach points, unless the icon is disabled.
- * Artificial: only the end-of-frame snap goes through this helper (the extra
- * inline level is kept for register allocation); the rewind path writes it out. */
-static inline void SnapItemIconTo(Actor *actor) {
-    Actor *partner = GetItemIcon();
+/* AlignActorToMotion with TurnActorAttachPointsToward written out.
+ * Artificial: the turn is one inline level shallower than in the shared
+ * helper, kept for register allocation (DispatchActorMovementState's track step). */
+static inline void AlignActorToMotionDirect(Actor *actor, RenderSlotExtraData *obj) {
+    AttachPointSpan span;
+    Mtx44 rotMtx;
 
-    if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
-        SnapToAttachPoints(actor, partner);
+    GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &span.from, 0);
+    ComputeNormalizedDelta(&span.dir, &span.from, &span.to);
+
+    SubVec(&span.to, &actor->pos, &obj->prevPos);
+    if (!(NormalizeVec3(&span.to) < 1e-07f)) {
+        CrossVec(&span.dir, &span.to, &span.from);
+        NormalizeVec3(&span.from);
+        AxisAngleToMtx44(rotMtx, &span.from, GetReflectionAngle(DotVec(&span.dir, &span.to)));
+        TransformAndNormalizeVectors(rotMtx, actor->rot, actor->rot, 3);
     }
 }
 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 99.99% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Top-level per-state dispatcher for actor movement: switches on
  * `extra->pose` to one of ~30 movement-state
@@ -4417,7 +4425,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         pos = *node;
         actor->pos = pos;
 
-        AlignActorToMotion(actor, extra);
+        AlignActorToMotionDirect(actor, extra);
 
         kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
         switch (kind) {
@@ -4566,9 +4574,12 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
     {
         if (g_levelData->playerStates[g_levelData->activePlayer].frog == actor) {
+            Actor *partner = GetItemIcon();
             s32 nudge = 0;
 
-            SnapItemIconTo(actor);
+            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
+                SnapToAttachPoints(actor, partner);
+            }
 
             switch (g_levelData->courseIndex) {
             case 0x14: {
