@@ -1595,7 +1595,7 @@ void DrawChampionOverlay(LevelData *level) {
             DrawSlidingRect(g_frogPortraitRects, cell, slide);
         }
 
-        if (level->flags & LEVEL_FLAG_LAVA_SPARKLES) {
+        if (level->flags & LEVEL_FLAG_LAVA_BOUNCE) {
             DrawChampionBlink(level);
         }
     }

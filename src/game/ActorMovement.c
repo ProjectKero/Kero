@@ -328,7 +328,7 @@ static inline void RumbleFrogIn(void) {
     if (idx >= 0) {
         InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
     }
-    g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
+    g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
     StopSparkleBurst();
 }
 
@@ -1178,7 +1178,7 @@ static inline void AimLobMarker(MotionSweep *marker, f32 angle, RenderSlotExtraD
 /* The shot is lost: the lava sparkles stop, the lost-shot flag is set, the
  * loss sound plays and the actor takes `pose`. */
 static inline void LoseShot(Actor *actor, s32 pose) {
-    g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
+    g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
     g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
     PlaySfxAtPositionB(SFX_SHOT_LOST, &actor->pos, 100.0f);
     SetMovementPose(actor, pose);
@@ -1258,7 +1258,7 @@ void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
 
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
-                    g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
+                    g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
                     StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
                     if (GetStickWorldDirection(&stickDir) != 0) {
@@ -1857,7 +1857,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             extra->flags = flags & ~(RENDER_SLOT_POSE_SET | RENDER_SLOT_GROUND_TOUCHED);
             if (extra->lavaBounces <= 4U) {
                 extra->lavaBounces = 0;
-                g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
+                g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
                 StopSparkleBurst();
             }
         }
@@ -1936,7 +1936,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 
         if (extra->lavaBounces > 4U) {
             SetMovementPose(actor, 0x20);
-            g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
+            g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
             StopSparkleBurst();
             return;
         }
@@ -2451,7 +2451,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
 
     if (extra->flags & RENDER_SLOT_ANIM_DONE) {
         extra->flags = (extra->flags & ~0x4210) | 0x20;
-        g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
+        g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
         StopSparkleBurst();
         if (extra->flags & RENDER_SLOT_GROUND_AHEAD) {
             SetMovementPose(actor, 0x14);
@@ -2536,7 +2536,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
 
                                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
-                                g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
+                                g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
                                 StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
                                 if (GetStickWorldDirection(&stickDir) != 0) {
@@ -2717,7 +2717,7 @@ void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) 
 
                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                 PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
-                g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
+                g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
                 StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
@@ -3360,7 +3360,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE_EXTRA, &actor->pos, 100.0f);
                     PlaySfxAtPositionB(SFX_LAVA_BOUNCE, &actor->pos, 100.0f);
-                    g_levelData->flags |= LEVEL_FLAG_LAVA_SPARKLES;
+                    g_levelData->flags |= LEVEL_FLAG_LAVA_BOUNCE;
                     StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
                     if (GetStickWorldDirection(&aim) != 0) {
@@ -4874,7 +4874,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
  */
 void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
 
-    g_levelData->flags &= ~LEVEL_FLAG_LAVA_SPARKLES;
+    g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
     StopSparkleBurst();
 
     if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {

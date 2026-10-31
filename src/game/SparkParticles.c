@@ -852,7 +852,7 @@ s32 StartSparkleBurst(void *pos, s32 follow, f32 duration) {
         inner->timer = duration;
         inner->emitAccum = a;
 
-        *flagsPtr = *flagsPtr & ~4;
+        *flagsPtr = *flagsPtr & ~PARTICLE_TASK_PAUSED;
 
         inner->cone = b;
         inner->follow = (Actor *) follow;
@@ -867,7 +867,7 @@ s32 StartSparkleBurst(void *pos, s32 follow, f32 duration) {
  * @note Match: 100%
  *
  * If the level's sparkNode exists, stops its burst task (particleTasks[3])
- * by setting bit 0x4 of its flags, unless it is already set.
+ * by setting PARTICLE_TASK_PAUSED, unless it is already set.
  */
 void StopSparkleBurst(void) {
     Actor *temp = g_levelData->sparkNode;
@@ -876,8 +876,8 @@ void StopSparkleBurst(void) {
         ParticleTask *inner = temp->particleTasks[3];
         u16 flags = inner->flags;
 
-        if (!(flags & 4)) {
-            inner->flags = flags | 4;
+        if (!(flags & PARTICLE_TASK_PAUSED)) {
+            inner->flags = flags | PARTICLE_TASK_PAUSED;
         }
     }
 }
