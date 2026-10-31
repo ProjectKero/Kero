@@ -401,7 +401,7 @@ void ExitResultsState(void) {
             rounds += 1;
             g_currentSaveSlot->soloClears = rounds;
             if (rounds >= 0xA) {
-                UnlockBottleCap(0x28);
+                UnlockBottleCap(BOTTLE_CAP_SLUGGY);
             }
         }
 
@@ -415,7 +415,7 @@ void ExitResultsState(void) {
         }
         g_currentSaveSlot->soloWorldMask = (g_currentSaveSlot->soloWorldMask | (1 << group));
         if ((g_currentSaveSlot->soloWorldMask & 0x1F) == 0x1F) {
-            UnlockBottleCap(0x2E);
+            UnlockBottleCap(BOTTLE_CAP_BLASTER_II);
         }
     } else if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION || g_levelTransitionParams.exitReason == LEVEL_MODE_TUTORIAL) {
         s32 playerIdx = FindBestTimePlayer();
@@ -467,7 +467,7 @@ void ExitResultsState(void) {
                             }
                             g_currentSaveSlot->championFlags = (g_currentSaveSlot->championFlags | (1 << group));
                             if ((g_currentSaveSlot->championFlags & 0x1F) == 0x1F) {
-                                UnlockBottleCap(1);
+                                UnlockBottleCap(BOTTLE_CAP_PICWICK);
                             }
                             break;
                         }
@@ -478,10 +478,10 @@ void ExitResultsState(void) {
                 if (g_currentSaveSlot->championWins < 0x28) {
                     g_currentSaveSlot->championWins += 1;
                     if (g_currentSaveSlot->championWins >= 0x28) {
-                        UnlockBottleCap(0x2B);
+                        UnlockBottleCap(BOTTLE_CAP_CAPTAIN_OINKA);
                     }
                     if (g_currentSaveSlot->championWins >= 0x14) {
-                        UnlockBottleCap(0x2C);
+                        UnlockBottleCap(BOTTLE_CAP_SNORK);
                     }
                 }
 
@@ -499,7 +499,7 @@ void ExitResultsState(void) {
             if (g_currentSaveSlot->championLosses < 0xA) {
                 g_currentSaveSlot->championLosses += 1;
                 if (g_currentSaveSlot->championLosses >= 0xA) {
-                    UnlockBottleCap(0x2A);
+                    UnlockBottleCap(BOTTLE_CAP_CHAMBERLAINS);
                 }
             }
             g_currentSaveSlot->winStreak = 0;

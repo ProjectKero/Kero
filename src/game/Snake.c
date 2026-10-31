@@ -360,7 +360,7 @@ static inline void LaunchSnakeCaptive(Actor **rec, SnakeState *st, u16 *idx, Vec
                 count++;
                 g_currentSaveSlot->snakeEscapes = count;
                 if (count >= 0x32U) {
-                    UnlockBottleCap(0x14);
+                    UnlockBottleCap(BOTTLE_CAP_SNAKE);
                 }
             }
         }

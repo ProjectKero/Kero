@@ -259,46 +259,46 @@ void InitVsSetupState(void) {
 
     w->phase = 1;
     w->unlockedItems = 0xF;
-    if (saveSlot->bottleCaps[0] & 0x08) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PAN_PAN_2)) {
         w->unlockedItems |= 0x10;
     }
-    if (saveSlot->bottleCaps[0] & 0x10) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PRINCESS_TIPPI_1)) {
         w->unlockedItems |= 0x20;
     }
-    if (saveSlot->bottleCaps[0] & 0x20) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PRINCESS_TIPPI_2)) {
         w->unlockedItems |= 0x40;
     }
-    if (saveSlot->bottleCaps[1] & 0x10) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_LUNK_1)) {
         w->unlockedItems |= 0x80;
     }
-    if (saveSlot->bottleCaps[1] & 0x20) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_LUNK_2)) {
         w->unlockedItems |= 0x100;
     }
-    if (saveSlot->bottleCaps[1] & 0x40) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PAPPY)) {
         w->unlockedItems |= 0x200;
     }
-    if (saveSlot->bottleCaps[1] & 0x80) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PEPE_PAPPY_PAPOO)) {
         w->unlockedItems |= 0x400;
     }
-    if (saveSlot->bottleCaps[1] & 0x01) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SIR_WADDLELOT_1)) {
         w->unlockedItems |= 0x800;
     }
-    if (saveSlot->bottleCaps[1] & 0x02) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SIR_WADDLELOT_2)) {
         w->unlockedItems |= 0x1000;
     }
-    if (saveSlot->bottleCaps[1] & 0x04) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SPARKY_WHOOSH_1)) {
         w->unlockedItems |= 0x2000;
     }
-    if (saveSlot->bottleCaps[1] & 0x08) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SPARKY_WHOOSH_2)) {
         w->unlockedItems |= 0x4000;
     }
-    if (saveSlot->bottleCaps[0] & 0x40) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_KOSMO_1)) {
         w->unlockedItems |= 0x8000;
     }
-    if (saveSlot->bottleCaps[0] & 0x80) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_KOSMO_2)) {
         w->unlockedItems |= 0x10000;
     }
-    if (saveSlot->bottleCaps[2] & 0x01) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_GUMBAH_GOO)) {
         w->unlockedItems |= 0x20000;
     }
 
@@ -327,7 +327,7 @@ void InitVsSetupState(void) {
     if ((saveFlags32 & 0x40) || (saveFlags32 & 0x80)) {
         w->unlockedGroups |= 0x200;
     }
-    if (saveSlot->bottleCaps[2] & 0x01) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_GUMBAH_GOO)) {
         w->unlockedGroups |= 0x400;
     }
 

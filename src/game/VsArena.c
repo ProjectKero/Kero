@@ -305,12 +305,12 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
     }
 }
 
-/* Unlocks frog `bit` when either bottle cap `a` or `b` of the slot's byte
- * `byte` is collected. */
-static inline void UnlockFrogByCaps(VsArenaSetupState *state, SaveSlotData *slot, int byte, int a, int b, int bit) {
-    s32 caps = slot->bottleCaps[byte];
+/* Unlocks frog `bit` when either Bottle Cap `a` or `b` (in the same byte of
+ * the slot's caps) is collected. */
+static inline void UnlockFrogByCaps(VsArenaSetupState *state, SaveSlotData *slot, int a, int b, int bit) {
+    s32 caps = slot->bottleCaps[a >> 3];
 
-    if ((caps & a) || (caps & b)) {
+    if ((caps & (1 << (a & 7))) || (caps & (1 << (b & 7)))) {
         state->availableFrogMask |= bit;
     }
 }
@@ -362,46 +362,46 @@ void InitVsArenaState(void) {
     state->slotAnimTimer[3] = 30.0f * MTRandomFloat() + 10.0f;
 
     state->availableCharacterMask = 0xF;
-    if (saveSlot->bottleCaps[0] & 0x08) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PAN_PAN_2)) {
         state->availableCharacterMask |= 0x10;
     }
-    if (saveSlot->bottleCaps[0] & 0x10) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PRINCESS_TIPPI_1)) {
         state->availableCharacterMask |= 0x20;
     }
-    if (saveSlot->bottleCaps[0] & 0x20) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PRINCESS_TIPPI_2)) {
         state->availableCharacterMask |= 0x40;
     }
-    if (saveSlot->bottleCaps[1] & 0x10) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_LUNK_1)) {
         state->availableCharacterMask |= 0x80;
     }
-    if (saveSlot->bottleCaps[1] & 0x20) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_LUNK_2)) {
         state->availableCharacterMask |= 0x100;
     }
-    if (saveSlot->bottleCaps[1] & 0x40) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PAPPY)) {
         state->availableCharacterMask |= 0x200;
     }
-    if (saveSlot->bottleCaps[1] & 0x80) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_PEPE_PAPPY_PAPOO)) {
         state->availableCharacterMask |= 0x400;
     }
-    if (saveSlot->bottleCaps[1] & 0x01) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SIR_WADDLELOT_1)) {
         state->availableCharacterMask |= 0x800;
     }
-    if (saveSlot->bottleCaps[1] & 0x02) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SIR_WADDLELOT_2)) {
         state->availableCharacterMask |= 0x1000;
     }
-    if (saveSlot->bottleCaps[1] & 0x04) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SPARKY_WHOOSH_1)) {
         state->availableCharacterMask |= 0x2000;
     }
-    if (saveSlot->bottleCaps[1] & 0x08) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_SPARKY_WHOOSH_2)) {
         state->availableCharacterMask |= 0x4000;
     }
-    if (saveSlot->bottleCaps[0] & 0x40) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_KOSMO_1)) {
         state->availableCharacterMask |= 0x8000;
     }
-    if (saveSlot->bottleCaps[0] & 0x80) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_KOSMO_2)) {
         state->availableCharacterMask |= 0x10000;
     }
-    if (saveSlot->bottleCaps[2] & 0x01) {
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_GUMBAH_GOO)) {
         state->availableCharacterMask |= 0x20000;
     }
     if (saveSlot->unlockMask & 0x20) {
@@ -409,13 +409,13 @@ void InitVsArenaState(void) {
     }
 
     state->availableFrogMask = 0xF;
-    UnlockFrogByCaps(state, saveSlot, 0, 0x10, 0x20, 0x10);
-    UnlockFrogByCaps(state, saveSlot, 1, 0x10, 0x20, 0x20);
-    UnlockFrogByCaps(state, saveSlot, 1, 0x40, 0x80, 0x40);
-    UnlockFrogByCaps(state, saveSlot, 1, 0x01, 0x02, 0x80);
-    UnlockFrogByCaps(state, saveSlot, 1, 0x04, 0x08, 0x100);
-    UnlockFrogByCaps(state, saveSlot, 0, 0x40, 0x80, 0x200);
-    if (saveSlot->bottleCaps[2] & 0x01) {
+    UnlockFrogByCaps(state, saveSlot, BOTTLE_CAP_PRINCESS_TIPPI_1, BOTTLE_CAP_PRINCESS_TIPPI_2, 0x10);
+    UnlockFrogByCaps(state, saveSlot, BOTTLE_CAP_LUNK_1, BOTTLE_CAP_LUNK_2, 0x20);
+    UnlockFrogByCaps(state, saveSlot, BOTTLE_CAP_PAPPY, BOTTLE_CAP_PEPE_PAPPY_PAPOO, 0x40);
+    UnlockFrogByCaps(state, saveSlot, BOTTLE_CAP_SIR_WADDLELOT_1, BOTTLE_CAP_SIR_WADDLELOT_2, 0x80);
+    UnlockFrogByCaps(state, saveSlot, BOTTLE_CAP_SPARKY_WHOOSH_1, BOTTLE_CAP_SPARKY_WHOOSH_2, 0x100);
+    UnlockFrogByCaps(state, saveSlot, BOTTLE_CAP_KOSMO_1, BOTTLE_CAP_KOSMO_2, 0x200);
+    if (BOTTLE_CAP_OWNED(saveSlot, BOTTLE_CAP_GUMBAH_GOO)) {
         state->availableFrogMask |= 0x400;
     }
     if (saveSlot->unlockMask & 0x10) {

@@ -932,7 +932,7 @@ void UpdateShopMenuGrid(ShopState *state, s32 catchUpFrames) {
                 }
                 if (g_currentSaveSlot->purchaseCount < 0x32) {
                     if (++g_currentSaveSlot->purchaseCount >= 0x32) {
-                        UnlockBottleCap(0x2F);
+                        UnlockBottleCap(BOTTLE_CAP_VEND_O_MATIC);
                     }
                 }
                 state->popupEase = 1.0f;

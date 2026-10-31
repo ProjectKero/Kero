@@ -713,7 +713,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
 
                     if (slot->prizeCount < 0x32U) {
                         if (++slot->prizeCount >= 0x32U) {
-                            UnlockBottleCap(0x30);
+                            UnlockBottleCap(BOTTLE_CAP_FUV);
                         }
                     }
                 }

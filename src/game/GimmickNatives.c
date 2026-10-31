@@ -4429,7 +4429,7 @@ void OpGrowFrogs(KeroFiber *record, void *stack) {
     }
 
     if (count >= 12) {
-        UnlockBottleCap(0x2d);
+        UnlockBottleCap(BOTTLE_CAP_SKITTER);
     }
 }
 

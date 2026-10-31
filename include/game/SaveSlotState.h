@@ -4,6 +4,65 @@
 #include <dolphin/types.h>
 #include "game/GameSettings.h"
 
+/* A Bottle Cap id: its bit in SaveSlotData.bottleCaps (the in-game number is the id + 1, named in
+ * g_bottleCapTableEnglish; docs/bottle_caps.md says what awards each). Characters with two caps
+ * have a _1 and a _2. */
+typedef enum BottleCapId {
+    BOTTLE_CAP_SCOOTER = 0,
+    BOTTLE_CAP_PICWICK = 1,
+    BOTTLE_CAP_PAN_PAN_1 = 2,
+    BOTTLE_CAP_PAN_PAN_2 = 3,
+    BOTTLE_CAP_PRINCESS_TIPPI_1 = 4,
+    BOTTLE_CAP_PRINCESS_TIPPI_2 = 5,
+    BOTTLE_CAP_KOSMO_1 = 6,
+    BOTTLE_CAP_KOSMO_2 = 7,
+    BOTTLE_CAP_SIR_WADDLELOT_1 = 8,
+    BOTTLE_CAP_SIR_WADDLELOT_2 = 9,
+    BOTTLE_CAP_SPARKY_WHOOSH_1 = 10,
+    BOTTLE_CAP_SPARKY_WHOOSH_2 = 11,
+    BOTTLE_CAP_LUNK_1 = 12,
+    BOTTLE_CAP_LUNK_2 = 13,
+    BOTTLE_CAP_PAPPY = 14,
+    BOTTLE_CAP_PEPE_PAPPY_PAPOO = 15,
+    BOTTLE_CAP_GUMBAH_GOO = 16,
+    BOTTLE_CAP_BUBBLE = 17,
+    BOTTLE_CAP_FLY = 18,
+    BOTTLE_CAP_SPIDER_WEB = 19,
+    BOTTLE_CAP_SNAKE = 20,
+    BOTTLE_CAP_DINO_BIRD = 21,
+    BOTTLE_CAP_FROG_LAUNCHER = 22,
+    BOTTLE_CAP_SALAMANDER = 23,
+    BOTTLE_CAP_BLIZZARD_MONSTER = 24,
+    BOTTLE_CAP_TINY_TEES = 25,
+    BOTTLE_CAP_CHOMP = 26,
+    BOTTLE_CAP_BLACK_HOLE = 27,
+    BOTTLE_CAP_WOOLLY = 28,
+    BOTTLE_CAP_SLIMIES = 29,
+    BOTTLE_CAP_DROPSIE = 30,
+    BOTTLE_CAP_BUBBLE_GHOST = 31,
+    BOTTLE_CAP_SMUSHY = 32,
+    BOTTLE_CAP_UFO = 33,
+    BOTTLE_CAP_BUBBLE_TOWER = 34,
+    BOTTLE_CAP_CLOUD = 35,
+    BOTTLE_CAP_FROZO = 36,
+    BOTTLE_CAP_FLYING_WHALE = 37,
+    BOTTLE_CAP_BOMB = 38,
+    BOTTLE_CAP_CLOD = 39,
+    BOTTLE_CAP_SLUGGY = 40,
+    BOTTLE_CAP_KING = 41,
+    BOTTLE_CAP_CHAMBERLAINS = 42,
+    BOTTLE_CAP_CAPTAIN_OINKA = 43,
+    BOTTLE_CAP_SNORK = 44,
+    BOTTLE_CAP_SKITTER = 45,
+    BOTTLE_CAP_BLASTER_II = 46,
+    BOTTLE_CAP_VEND_O_MATIC = 47,
+    BOTTLE_CAP_FUV = 48,
+    BOTTLE_CAP_FROLF_CUP = 49
+} BottleCapId;
+
+/* Whether `slot` has the Bottle Cap `cap`. */
+#define BOTTLE_CAP_OWNED(slot, cap) ((slot)->bottleCaps[(cap) >> 3] & (1 << ((cap) & 7)))
+
 /* One 0x100-byte save slot: a player's profile and progress (see
  * g_currentSaveSlot below). */
 typedef struct SaveSlotData {

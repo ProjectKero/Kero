@@ -1481,7 +1481,7 @@ finish_hit_reaction:
                     if (g_currentSaveSlot->fliesEaten < 0x32U) {
                         g_currentSaveSlot->fliesEaten++;
                         if (g_currentSaveSlot->fliesEaten >= 0x32U) {
-                            UnlockBottleCap(0x12);
+                            UnlockBottleCap(BOTTLE_CAP_FLY);
                         }
                     }
                     obj->supportNode = NULL;

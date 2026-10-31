@@ -1414,7 +1414,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 
     case 20:
         if (g_currentSaveSlot->saveCount < 50 && ++g_currentSaveSlot->saveCount >= 50) {
-            UnlockBottleCap(0x29);
+            UnlockBottleCap(BOTTLE_CAP_KING);
         }
         state->saveResult = 0;
         return 1;

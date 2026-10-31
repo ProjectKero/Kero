@@ -293,7 +293,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
             count++;
             g_currentSaveSlot->webBounceCount = count;
             if (count >= 50) {
-                UnlockBottleCap(0x13);
+                UnlockBottleCap(BOTTLE_CAP_SPIDER_WEB);
             }
         }
         return 1;
