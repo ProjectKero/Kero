@@ -57,17 +57,35 @@ class Graph:
             # the cost Coloring_SimplifyGraph divides by the degree to pick a spill candidate; every node's
             # (needs tools/oracle/patches/mwcc-spill-cost.patch), else only the candidates' that were pushed
             self.cost[n] = v.get('spill_cost', (v.get('pushed') or {}).get('cost', 0) or 0)
-            p = v.get('phys')
+            # the colour Coloring_SelectColors chose (what the replay models); the final code's register can
+            # differ for a node rewritten after colouring (GetConveyorBeltVelocity FPR %342/%343, degree 0)
+            p = (v.get('select') or {}).get('color', v.get('phys'))
             self.phys[n] = p if isinstance(p, int) else None
+        # after a spilling round the graph also holds the spill code's new registers, numbered above every
+        # original one (gColoringRegisterCount); Coloring_SimplifyGraph never picks those as spill candidates
+        self.limit = None
+        rounds = cls_info.get('rounds') or []
+        if len(rounds) > 1 and rounds[-1].get('nodes', 0) > rounds[0].get('nodes', 0):
+            extra = rounds[-1]['nodes'] - rounds[0]['nodes']
+            numbers = sorted(set(self.nodes) | self.coalesced)
+            if extra < len(numbers):
+                self.limit = numbers[-extra]
         # make the edge sets symmetric among virtual nodes
         for a, ns in list(self.nodes.items()):
             for b in ns:
                 if b >= 32 and b in self.nodes:
                     self.nodes[b].add(a)
 
+    def spill_key(self, n, degree):
+        """Coloring_SimplifyGraph's spill-candidate measure: spill cost / current degree (lowest is taken)."""
+        if (self.limit is not None and n >= self.limit) or degree == 0:
+            return float('inf')
+        return self.cost.get(n, 0) / degree
+
     def copy(self):
         g = Graph.__new__(Graph)
         g.cls, g.k, g.mask, g.cost, g.phys, g.coalesced = self.cls, self.k, self.mask, self.cost, self.phys, self.coalesced
+        g.limit = self.limit
         g.nodes = {n: set(s) for n, s in self.nodes.items()}
         return g
 
@@ -106,7 +124,7 @@ class Graph:
             pass
         while len(removed) < len(order):
             rest = [n for n in order if n not in removed]
-            best = min(rest, key=lambda n: (self.cost.get(n, 0) / max(degree[n], 1), -rest.index(n)))
+            best = min(rest, key=lambda n: (self.spill_key(n, degree[n]), -rest.index(n)))
             removed.add(best)
             stack.append(best)
             for b in self.nodes[best]:

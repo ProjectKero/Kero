@@ -88,7 +88,7 @@ def colour_in_order(g, order):
                     changed = True
         if left:
             rest = [i for i in range(len(order)) if not removed[i]]
-            best = min(rest, key=lambda i: (g.cost.get(order[i], 0) / max(degree[i], 1), -i))
+            best = min(rest, key=lambda i: (g.spill_key(order[i], degree[i]), -i))
             take(best)
             left -= 1
     colours = g.mask
