@@ -143,7 +143,11 @@ def load(func, cls, source=None):
         text = open(source or os.path.join(ROOT, src), encoding='utf-8').read()
         r = engine.call_one('oracle.trace', handle=unit.handle, files={src: text}, function=func,
                             views={'schedule': True})
-        info = r['document']['functions'][0]['classes'][cls]
+        classes = r['document']['functions'][0]['classes']
+        if cls not in classes:
+            print(f'== {func} {cls}: no {cls} registers')
+            sys.exit(0)
+        info = classes[cls]
         tr = Trace(engine, unit, files={src: text}, function=func)
         t = tr.target(func, class_=cls)['result']
     targets = {int(k): v for k, v in t['targets'].items()}
