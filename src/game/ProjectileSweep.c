@@ -1081,8 +1081,8 @@ s32 CollectSweepHits(MotionSweep *sweep) {
     return 0;
 }
 
-/* Sets the ribbon's alpha for this step and puts `pos` on the near edge, one eighth either side of
- * the path point; the side direction follows the segment from the previous point. */
+/* Sets the ribbon's alpha for this step and puts `pos` on the near edge, one eighth back along
+ * `perp` from the path point; the side direction follows the segment from the previous point. */
 static inline void StepAimRibbonEdge(u8 *finalColor, f32 alphaScale, f32 fadeFrac, s32 i, Vec *pos, Vec *cur, Vec *perp) {
     finalColor[3] = (u8) (s32) (alphaScale * fadeFrac);
 
@@ -1095,10 +1095,15 @@ static inline void StepAimRibbonEdge(u8 *finalColor, f32 alphaScale, f32 fadeFra
     ScaleAddVec(pos, perp, -0.125f, cur);
 }
 
+/* Puts `pos` on the far edge, one eighth along `perp` from the path point. */
+static inline void StepAimRibbonFarEdge(Vec *pos, Vec *perp, Vec *cur) {
+    ScaleAddVec(pos, perp, 0.125f, cur);
+}
+
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 99.89% (fuzzy) 6 (objcmp) 6 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the rainbow shot-aiming preview ribbon through the points of
  * `sweep->path`, called each frame by the three level-state updates while
@@ -1114,9 +1119,6 @@ static inline void StepAimRibbonEdge(u8 *finalColor, f32 alphaScale, f32 fadeFra
  * axis with the step back to the older point; point 0, drawn last, reuses
  * point 1's direction (and with a single point it is never set). The two
  * vertices sit 0.125 to either side.
- *
- * Asm: paired-single code has no C form. Its loads and stores convert
- * through GQR 2, which only psq_l/psq_st can do.
  */
 void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
     IndexedElementArray *rec = sweep->path;
@@ -1134,7 +1136,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             Vec perp;
             u8 finalColor[4];
             u8 rgba[4];
-            register f32 quantScale;
+            PsPair quantScale;
             f32 fadeFrac;
             s32 i;
             f32 fadeStep;
@@ -1175,54 +1177,16 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
 
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, count * 2);
 
-            {
-                register const f32 *scalep = g_colorQuantizeScale255;
-
-#ifdef __MWERKS__ // clang-format off
-                asm {
-                    psq_l quantScale, 0(scalep), 0, 0
-                }
-#else // clang-format on
-                /* Both halves of the pair are 255. */
-                quantScale = scalep[0];
-#endif
-            }
+            quantScale = PsLoadPair(g_colorQuantizeScale255);
 
             for (i = count; i > 0; i--, cur--) {
                 HsvToRgb(rgb, params.v);
-                {
-                    register f32 ba;
-                    register f32 *src = rgb;
-                    register f32 rg;
-                    register u8 *dst = rgba;
-
-#ifdef __MWERKS__ // clang-format off
-                    asm {
-                        psq_l rg, 0(src), 0, 0
-                        psq_l ba, 8(src), 0, 0
-                        ps_mul rg, rg, quantScale
-                        ps_mul ba, ba, quantScale
-                        psq_st rg, 0(dst), 0, 2
-                        psq_st ba, 2(dst), 0, 2
-                    }
-#else // clang-format on
-                    {
-                        /* Byte stores saturate. */
-                        s32 c;
-
-                        for (c = 0; c < 4; c++) {
-                            f32 v = src[c] * quantScale;
-
-                            dst[c] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
-                        }
-                    }
-#endif
-                }
+                QuantizeColor4fK(rgba, rgb, quantScale);
                 *(u32 *) finalColor = *(u32 *) rgba;
                 StepAimRibbonEdge(finalColor, alphaScale, fadeFrac, i, &pos, cur, &perp);
                 GXPosition3f32(pos.x, pos.y, pos.z);
                 GXColor4u8(finalColor[0], finalColor[1], finalColor[2], finalColor[3]);
-                ScaleAddVec(&pos, &perp, 0.125f, cur);
+                StepAimRibbonFarEdge(&pos, &perp, cur);
                 GXPosition3f32(pos.x, pos.y, pos.z);
                 GXColor4u8(finalColor[0], finalColor[1], finalColor[2], finalColor[3]);
 
