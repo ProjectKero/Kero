@@ -137,6 +137,25 @@ def merge(fn, keep, drop, origin):
     return '\n'.join(l for l, _ in new), [o for _, o in new]
 
 
+MULTI_RE = re.compile(r'^(\s+)((?:register |unsigned |signed |struct |const )*[A-Za-z_]\w*)\s+'
+                      r'(\**\s*[A-Za-z_]\w*(?:\s*,\s*\**\s*[A-Za-z_]\w*)+)\s*;\s*$')
+
+
+def split_multi(fn):
+    """`T a, *b;` lines (no initializers) written one name per line, so each can merge."""
+    out = []
+    for l in fn.split('\n'):
+        m = MULTI_RE.match(l)
+        if m and m.group(2).split()[-1] not in ls.KEYWORDS:
+            for part in m.group(3).split(','):
+                part = part.strip()
+                stars = part[:len(part) - len(part.lstrip('*'))]
+                out.append(f'{m.group(1)}{m.group(2)} {stars}{part.lstrip("*").strip()};')
+        else:
+            out.append(l)
+    return '\n'.join(out)
+
+
 def initial_origin(fn):
     ds = decls(fn.split('\n'))
     return [{n: n for n in ds if has(l, n)} for l in fn.split('\n')]
@@ -265,6 +284,8 @@ def main():
         with Engine(project=ROOT) as engine:
             src_path = Unit(engine, unit_name).info['source']
         text = open(args.source or os.path.join(ROOT, src_path), encoding='utf-8').read()
+        a, b = ls.function_span(text, func)
+        text = text[:a] + split_multi(text[a:b]) + text[b:]
         base, found = search(func, text, unit_name, src_path, args.workers, args.rounds, args.beam)
         if base is None:
             print(f'{func}: the base does not compile', flush=True)
