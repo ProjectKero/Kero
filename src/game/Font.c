@@ -109,8 +109,8 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
     count = LayoutText(textId, glyphs, &params);
     if (count > 0) {
         BindTexture(g_activeFontAtlas->textureId);
-        SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, 1);
-        SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, 1);
+        SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
+        SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
         SetPosTexVtxFormat();
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         DrawGlyphQuads(count, glyphs, &params, colorInt, x, y, params.cellWidth);
@@ -139,8 +139,8 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
     count = LayoutText(line, glyphs, &params);
     if (count > 0) {
         BindTexture(g_activeFontAtlas->textureId);
-        SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, 1);
-        SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, 1);
+        SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
+        SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
         SetPosTexVtxFormat();
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         DrawGlyphQuads(count, glyphs, &params, colorInt, x, y, size);

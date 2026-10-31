@@ -40,8 +40,8 @@ PadTriggerPopupFrame g_padTriggerPopupFrames[1] = {
 static inline void DrawPadTriggerPopupFrame(PadTriggerPopupFrame *frame, u32 color, f32 x, f32 y, f32 z) {
     u8 *colorBytes = (u8 *) &color;
 
-    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, 1);
-    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, 1);
+    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
+    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
     SetTevOrderChannel(0, 4);
     FlushChannelState();
 
@@ -601,7 +601,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
     BindTexture(atlas->textureId);
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, 1);
+    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
     SetTevOrderChannel(0, 4);
     FlushChannelState();
 

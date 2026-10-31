@@ -33,8 +33,8 @@ void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 1);
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
-    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
+    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_VTX);
+    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_VTX);
     SetTexCoordGenCount(0);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     ClearVtxDesc(0);

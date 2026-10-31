@@ -3181,8 +3181,8 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 x0, f32 y0, 
     BindTexture(NO_TEXTURE);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
-    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, 1);
-    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, 1);
+    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
+    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     SetTexCoordGenCount(0);
     ClearVtxDesc(0);

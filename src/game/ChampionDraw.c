@@ -1005,8 +1005,8 @@ static inline void UseTextureColorAndAlpha(void) {
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
-    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, 1);
-    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, 1);
+    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
+    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
 }
 
 /* Binds `texture` for the next UI quad: alpha blended, the texture's color
@@ -1935,8 +1935,8 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
-    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
-    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
+    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_VTX);
+    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_VTX);
     DisableTexCoordGen(0, 0, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);

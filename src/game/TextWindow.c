@@ -7734,8 +7734,8 @@ void DrawTextWindow(TextWindowState *window) {
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 8);
 
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 2);
-    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, 1);
-    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, 1);
+    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
+    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
     SetTevOrder(0, 0, 0, 4);
     SetPosTexVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
