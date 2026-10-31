@@ -9,6 +9,19 @@
 
 struct Actor;
 
+/* ClodExtraData.state: the clod waits for a frog, crushes it, plays two script events with the frog
+ * carried through an animation, and lets it go. */
+typedef enum ClodState {
+    CLOD_STATE_WAIT_FOR_FROG = 0, /* TickClodWaitForFrog */
+    CLOD_STATE_CRUSH = 1,         /* TickClodCrush */
+    CLOD_STATE_EVENT_A = 2,       /* runs the trigger's event 0xA */
+    CLOD_STATE_EVENT_B = 3,       /* runs event 0xB and switches the carried actor to animation 0x15 */
+    CLOD_STATE_CARRIED_ANIM = 4,  /* waits for the carried actor's animation to end, then hands it back */
+    CLOD_STATE_RESET = 5,         /* restarts at WAIT_FOR_FROG (also the state after Init) */
+    CLOD_STATE_LET_GO_WAIT = 6,   /* waits for the trigger's event, then runs event 0xC and lets the actor go */
+    CLOD_STATE_DONE = 7
+} ClodState;
+
 /* Actor.extraData of a Clod (extra data code 0x21; its two ends are the two potholes it jumps between): built by
  * InitClod and stepped by TickClod. The trigger can be taken at
  * either end of a line; `basis` faces across that line and sits at `home`. */
@@ -28,7 +41,7 @@ typedef struct ClodExtraData {
 
     struct Actor *carried;  /* 0x1C */
     f32 stateTimer;         /* 0x20: seconds in the current state */
-    u8 state;               /* 0x24: 0-7; 5 when built */
+    u8 state;               /* 0x24: a ClodState */
     u8 unused25;            /* 0x25: set by SetClodField25, never read */
     u16 flags;              /* 0x26: CLOD_FLAG_* */
     Vec endA;               /* 0x28: where the trigger can be taken (flag 1 clear is the other end) */

@@ -53,7 +53,7 @@ Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
     extra->endA = *toEnd;
     extra->flags = 0;
     extra->stateTimer = 0.0f;
-    extra->state = 5;
+    extra->state = CLOD_STATE_RESET;
     SubVec(&delta, &extra->endA, &extra->endB);
     CrossVec(&delta, &g_unitAxes[1], &dir);
     NormalizeVec3(&dir);
@@ -146,7 +146,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
                 SetMovementPose(player, MOVEMENT_POSE_CARRIED);
                 extra->carried = player;
                 extra->stateTimer = 0.0f;
-                extra->state = 1;
+                extra->state = CLOD_STATE_CRUSH;
                 child = FindNthChildOfType(extra->trigger, 5, 0);
                 if (child != NULL) {
                     switch (extra->flags & CLOD_FLAG_SECOND_END) {
@@ -189,7 +189,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
     anim->flags |= RENDER_SLOT_SKIP_CULL;
     if (anim->flags & RENDER_SLOT_ANIM_DONE) {
         extra->stateTimer = 0.0f;
-        extra->state = 2;
+        extra->state = CLOD_STATE_EVENT_A;
         return 1;
     }
     if (extra->flags & CLOD_FLAG_EXITING) {
@@ -271,18 +271,18 @@ void TickClod(Scene *scene, Actor *actor) {
     f32 speed;
 
     switch (extra->state) {
-    case 0:
+    case CLOD_STATE_WAIT_FOR_FROG:
         TickClodWaitForFrog(scene, actor, extra);
         break;
-    case 1:
+    case CLOD_STATE_CRUSH:
         TickClodCrush(scene, actor, extra);
         break;
-    case 2:
+    case CLOD_STATE_EVENT_A:
         trigger = extra->trigger;
         StartActorEventFiber(trigger, 0xA, &extra->event);
-        extra->state = 3;
+        extra->state = CLOD_STATE_EVENT_B;
         break;
-    case 3:
+    case CLOD_STATE_EVENT_B:
         trigger = extra->trigger;
         carried = extra->carried;
         carriedExtra = carried->extraData;
@@ -290,15 +290,15 @@ void TickClod(Scene *scene, Actor *actor) {
         SwitchAnimChannel(carried, 0x15);
         carriedExtra->flags &= ~RENDER_SLOT_PIN_ROOT;
         carriedExtra->flags |= RENDER_SLOT_ANIM_HOLD;
-        extra->state = 4;
+        extra->state = CLOD_STATE_CARRIED_ANIM;
         break;
-    case 4:
+    case CLOD_STATE_CARRIED_ANIM:
         carried = extra->carried;
         carriedExtra = carried->extraData;
         if (carriedExtra->flags & RENDER_SLOT_ANIM_DONE) {
             carriedExtra->flags &= RENDER_SLOT_ANIM_HOLD;
             GrabFrog(carried, 0, -1);
-            extra->state = 6;
+            extra->state = CLOD_STATE_LET_GO_WAIT;
         } else {
             AdvanceAnimTimerAndEvaluate(carried, scene->frameDt);
             speedAbs = fabsf(speed = carriedExtra->rootDelta.z);
@@ -307,7 +307,7 @@ void TickClod(Scene *scene, Actor *actor) {
             }
         }
         break;
-    case 6:
+    case CLOD_STATE_LET_GO_WAIT:
         trigger = extra->trigger;
         if (!(trigger->flags & ACTOR_FLAG_HAS_EVENT) || (((Actor *) extra->event)->shapeIndex & 0x80)) {
             StartActorEventFiber(trigger, 0xC, &extra->event);
@@ -315,14 +315,14 @@ void TickClod(Scene *scene, Actor *actor) {
             AbandonGroundMovement(extra->carried, extra->carried->extraData);
             extra->carried = NULL;
             extra->flags |= CLOD_FLAG_LET_GO;
-            extra->state = 7;
+            extra->state = CLOD_STATE_DONE;
         }
         break;
-    case 5:
+    case CLOD_STATE_RESET:
         extra->stateTimer = 0.0f;
-        extra->state = 0;
+        extra->state = CLOD_STATE_WAIT_FOR_FROG;
         break;
-    case 7:
+    case CLOD_STATE_DONE:
         break;
     }
 }
