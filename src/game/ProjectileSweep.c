@@ -1140,9 +1140,6 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             f32 fadeFrac;
             s32 i;
             f32 fadeStep;
-            f32 alphaScale;
-            f32 tStep;
-            f32 zero;
 
             Mtx44Identity(mtx);
             SetChannelMtx(0, mtx);
@@ -1171,9 +1168,6 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             params.v[3] = 0.0f;
             fadeFrac = 0.25f;
             fadeStep = 0.25f / count;
-            alphaScale = 255.0f;
-            tStep = 0.005f;
-            zero = 0.0f;
 
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, count * 2);
 
@@ -1183,15 +1177,15 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                 HsvToRgb(rgb, params.v);
                 QuantizeColor4fK(rgba, rgb, quantScale);
                 *(u32 *) finalColor = *(u32 *) rgba;
-                StepAimRibbonEdge(finalColor, alphaScale, fadeFrac, i, &pos, cur, &perp);
+                StepAimRibbonEdge(finalColor, 255.0f, fadeFrac, i, &pos, cur, &perp);
                 GXPosition3f32(pos.x, pos.y, pos.z);
                 GXColor4u8(finalColor[0], finalColor[1], finalColor[2], finalColor[3]);
                 StepAimRibbonFarEdge(&pos, &perp, cur);
                 GXPosition3f32(pos.x, pos.y, pos.z);
                 GXColor4u8(finalColor[0], finalColor[1], finalColor[2], finalColor[3]);
 
-                params.v[0] -= tStep;
-                if (params.v[0] < zero) {
+                params.v[0] -= 0.005f;
+                if (params.v[0] < 0.0f) {
                     params.v[0] += 1.0f;
                 }
                 fadeFrac += fadeStep;
