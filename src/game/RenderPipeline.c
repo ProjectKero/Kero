@@ -300,11 +300,11 @@ static inline void LoadLightViewSpace(LightRecord *rec) {
 }
 
 /* The alpha-input remap value for `param` from g_tevAlphaInputRemap; stage 0 maps
- * a 0 (GX_CA_APREV, which stage 0 has no previous stage for) to 5. */
+ * a 0 (GX_CA_APREV, which stage 0 has no previous stage for) to GX_CA_RASA. */
 static inline s32 RemapAlphaSel(u32 param, s32 stageIndex) {
     s32 lookup = g_tevAlphaInputRemap[param & 0xF];
 
-    if (stageIndex == 0 && lookup == 0) lookup = 5;
+    if (stageIndex == 0 && lookup == GX_CA_APREV) lookup = GX_CA_RASA;
     return lookup;
 }
 
@@ -1264,24 +1264,24 @@ void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
     stage->colorScale = colorScale;
     stage->colorClamp = 1;
     stage->colorOutReg = 0;
-    stage->texCoord = 0xFF;
-    stage->texMap = 0xFF;
-    stage->channel = 0xFF;
+    stage->texCoord = GX_TEXCOORD_NULL;
+    stage->texMap = GX_TEXMAP_NULL;
+    stage->channel = GX_COLOR_NULL;
 
-    if ((stage->colorInA & ~1) == 0xA) {
-        stage->channel = 4;
+    if ((stage->colorInA & ~1) == GX_CC_RASC) {
+        stage->channel = GX_COLOR0A0;
         return;
     }
-    if ((stage->colorInB & ~1) == 0xA) {
-        stage->channel = 4;
+    if ((stage->colorInB & ~1) == GX_CC_RASC) {
+        stage->channel = GX_COLOR0A0;
         return;
     }
-    if ((stage->colorInC & ~1) == 0xA) {
-        stage->channel = 4;
+    if ((stage->colorInC & ~1) == GX_CC_RASC) {
+        stage->channel = GX_COLOR0A0;
         return;
     }
-    if ((stage->colorInD & ~1) == 0xA) {
-        stage->channel = 4;
+    if ((stage->colorInD & ~1) == GX_CC_RASC) {
+        stage->channel = GX_COLOR0A0;
     }
 }
 
@@ -1306,19 +1306,19 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
 
     if (stageIndex == 0) {
         val = entry[0];
-        if (val == 0) val = 5;
+        if (val == GX_CA_APREV) val = GX_CA_RASA;
         stage->alphaInA = val;
 
         val = entry[1];
-        if (val == 0) val = 5;
+        if (val == GX_CA_APREV) val = GX_CA_RASA;
         stage->alphaInB = val;
 
         val = entry[2];
-        if (val == 0) val = 5;
+        if (val == GX_CA_APREV) val = GX_CA_RASA;
         stage->alphaInC = val;
 
         val = entry[3];
-        if (val == 0) val = 5;
+        if (val == GX_CA_APREV) val = GX_CA_RASA;
         stage->alphaInD = val;
     } else {
         stage->alphaInA = entry[0];
@@ -1372,7 +1372,7 @@ static inline void RemapTevColorInputs(RenderState *rs, TevStageRecord *stage, s
     entry = g_tevColorPresets[stage->terminator & TEV_PRESET_INDEX_MASK];
     lookup = g_tevColorInputRemap[param & 0xF];
 
-    if (stageIndex == 0 && lookup == 0) lookup = 0xA;
+    if (stageIndex == 0 && lookup == GX_CC_CPREV) lookup = GX_CC_RASC;
 
     for (i = rascMask = 0; i < 4; i++) {
         if ((entry[i] & ~1) == sel) {
@@ -1383,14 +1383,14 @@ static inline void RemapTevColorInputs(RenderState *rs, TevStageRecord *stage, s
                 changed = TRUE;
             }
         }
-        if (((&stage->colorInA)[i] & ~1) == 0xA) rascMask |= 1;
+        if (((&stage->colorInA)[i] & ~1) == GX_CC_RASC) rascMask |= 1;
         rascMask <<= 1;
     }
 
     if ((param & 0xF) == 4) {
-        stage->channel = 5;
-    } else if (rascMask == 0 && stage->channel == 4) {
-        stage->channel = 0xFF;
+        stage->channel = GX_COLOR1A1;
+    } else if (rascMask == 0 && stage->channel == GX_COLOR0A0) {
+        stage->channel = GX_COLOR_NULL;
     }
 
     if (changed) {
@@ -1456,10 +1456,10 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 
-        if ((s32) entry[0] == 4 && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
-        if ((s32) entry[1] == 4 && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }
-        if ((s32) entry[2] == 4 && stage->alphaInC != lookup) { stage->alphaInC = lookup; changed = TRUE; }
-        if ((s32) entry[3] == 4 && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
+        if ((s32) entry[0] == GX_CA_TEXA && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
+        if ((s32) entry[1] == GX_CA_TEXA && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }
+        if ((s32) entry[2] == GX_CA_TEXA && stage->alphaInC != lookup) { stage->alphaInC = lookup; changed = TRUE; }
+        if ((s32) entry[3] == GX_CA_TEXA && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
 
         if (changed) {
             stage->alphaPreset |= TEV_PRESET_APPLIED;
@@ -1474,10 +1474,10 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 
-        if ((s32) entry[0] == 0 && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
-        if ((s32) entry[1] == 0 && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }
-        if ((s32) entry[2] == 0 && stage->alphaInC != lookup) { stage->alphaInC = lookup; changed = TRUE; }
-        if ((s32) entry[3] == 0 && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
+        if ((s32) entry[0] == GX_CA_APREV && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
+        if ((s32) entry[1] == GX_CA_APREV && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }
+        if ((s32) entry[2] == GX_CA_APREV && stage->alphaInC != lookup) { stage->alphaInC = lookup; changed = TRUE; }
+        if ((s32) entry[3] == GX_CA_APREV && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
 
         if (changed) {
             stage->alphaPreset |= TEV_PRESET_APPLIED;
@@ -1496,10 +1496,10 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 
-        if ((s32) entry[0] == 1 && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
-        if ((s32) entry[1] == 1 && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }
-        if ((s32) entry[2] == 1 && stage->alphaInC != lookup) { stage->alphaInC = lookup; changed = TRUE; }
-        if ((s32) entry[3] == 1 && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
+        if ((s32) entry[0] == GX_CA_A0 && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
+        if ((s32) entry[1] == GX_CA_A0 && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }
+        if ((s32) entry[2] == GX_CA_A0 && stage->alphaInC != lookup) { stage->alphaInC = lookup; changed = TRUE; }
+        if ((s32) entry[3] == GX_CA_A0 && stage->alphaInD != lookup) { stage->alphaInD = lookup; changed = TRUE; }
 
         if (changed) {
             stage->alphaPreset |= TEV_PRESET_APPLIED;
