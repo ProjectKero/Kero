@@ -920,7 +920,7 @@ BOOL NarrowSortedRange(Vec *path, s32 *lo, s32 *hi, f32 a, f32 b) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 99.42% (fuzzy) 107 (objcmp) 107 (rawdiff) equivalent
+ * @note Match: 99.51% (fuzzy) 86 (objcmp) 86 (rawdiff) equivalent
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at
@@ -948,7 +948,6 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 coun
     f32 highest;
     s32 first;
     s32 last;
-    s32 found;
     s32 i;
 
     BuildNodeLocalToWorldMtx(nodeToWorld.m, node);
@@ -989,10 +988,11 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 coun
     if (first < apexStep && apexStep > last) {
         ShapeFaceMesh *mesh;
 
-        found = 0;
+        /* the corner loop's counter counts the hits here */
+        i = 0;
         if (LegHitsFaceMesh(&path[first], &path[apexStep], mtx.m, &shape->faceMesh, &hit)) {
             TransformPoint(&out->position, &hit, nodeToWorld.m);
-            found = 1;
+            i = 1;
             out->key = first;
             out->node = node;
             out++;
@@ -1000,11 +1000,11 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 coun
         mesh = &shape->faceMesh;
         if (LegHitsFaceMesh(&path[apexStep], &path[last], mtx.m, mesh, &hit)) {
             TransformPoint(&out->position, &hit, nodeToWorld.m);
-            found++;
+            i++;
             out->key = first;
             out->node = node;
         }
-        return found;
+        return i;
     }
     if (LegHitsFaceMesh(&path[first], &path[last], mtx.m, &shape->faceMesh, &hit)) {
         TransformPoint(&out->position, &hit, nodeToWorld.m);
