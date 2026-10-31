@@ -80,7 +80,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
     parentSub->flags |= RENDER_SLOT_SKIP_CULL;
     parent->flags &= ~ACTOR_FLAG_SOLID;
     sub->timer = 0.0f;
-    sub->state = 9;
+    sub->state = SALAMANDER_STATE_RESET;
     return child;
 }
 
@@ -196,7 +196,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
         StartActorEvent(state->owner, 4);
         ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
         state->timer = 0.0f;
-        state->state = 4;
+        state->state = SALAMANDER_STATE_WALK;
         state->sfxEmitter = SpawnSfxEmitterActor(SFX_SALAMANDER_CARRY, state->owner, 20.0f);
         return 1;
     }
@@ -237,7 +237,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
   if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE)
   {
     state->timer = 0.0f;
-    state->state = 8;
+    state->state = SALAMANDER_STATE_FINISH;
     return 1;
   }
   if ((ownerExtra->animTime >= 0x1D7) && (!(state->flags & SALAMANDER_FLAG_THROW_SOUND_PLAYED)))
@@ -317,7 +317,7 @@ static inline f32 GroundHitHeight(GroundProbe *probe) {
 static inline void StartSalamanderCarry(SalamanderExtraData *state) {
     SwitchAnimChannel(GetSalamanderBody(state), 3);
     state->timer = 0.0f;
-    state->state = 3;
+    state->state = SALAMANDER_STATE_CARRY;
 }
 
 /* Moves on to `next` with the body's event `event`, the timer restarted. */
@@ -361,7 +361,7 @@ static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *d
             ReleaseActor(g_scene->actorPool, state->sfxEmitter);
             state->sfxEmitter = NULL;
         }
-        StartSalamanderStep(state, 8, 6);
+        StartSalamanderStep(state, 8, SALAMANDER_STATE_PUT_DOWN);
     }
 }
 
@@ -422,7 +422,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
     }
     owner->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     switch (state->state) {
-    case 0: {
+    case SALAMANDER_STATE_WAITING: {
         Actor *player = g_levelData->player;
 
         if (player != NULL) {
@@ -433,7 +433,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
                 state->rider = player;
                 if (DotVec(&player->rot[2], &GetSalamanderBody(state)->rot[2]) > 0.0f) {
                     state->timer = 0.0f;
-                    state->state = 1;
+                    state->state = SALAMANDER_STATE_TURN;
                 } else {
                     StartSalamanderCarry(state);
                 }
@@ -443,30 +443,30 @@ void TickSalamander(Scene *scene, Actor *actor) {
         }
         break;
     }
-    case 1: {
+    case SALAMANDER_STATE_TURN: {
         Vec heading;
         Vec dir;
 
         TurnToRider(scene, state, &dir, &heading);
         break;
     }
-    case 3:
+    case SALAMANDER_STATE_CARRY:
         StepSalamanderCarry(scene, actor, state);
         break;
-    case 4: {
+    case SALAMANDER_STATE_WALK: {
         Vec heading;
         Vec dir;
 
         WalkToTarget(scene, state, &dir, &heading);
         break;
     }
-    case 6:
+    case SALAMANDER_STATE_PUT_DOWN:
         StepSalamanderThrow(scene, actor, state);
         break;
-    case 8:
-        StartSalamanderStep(state, 10, 9);
+    case SALAMANDER_STATE_FINISH:
+        StartSalamanderStep(state, 10, SALAMANDER_STATE_RESET);
         break;
-    case 9: {
+    case SALAMANDER_STATE_RESET: {
         RenderSlotExtraData *bodyExtra = GetSalamanderBody(state)->extraData;
 
         bodyExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
@@ -475,11 +475,11 @@ void TickSalamander(Scene *scene, Actor *actor) {
         state->flags = 0;
         state->flags |= SALAMANDER_FLAG_STAND_ON_GROUND;
         state->timer = 0.0f;
-        state->state = 0;
+        state->state = SALAMANDER_STATE_WAITING;
         break;
     }
     }
-    if (state->state != 0 && state->state != 3 && HasRootMotion(ownerExtra)) {
+    if (state->state != SALAMANDER_STATE_WAITING && state->state != SALAMANDER_STATE_CARRY && HasRootMotion(ownerExtra)) {
         ScaleAddVec(&owner->pos, &owner->rot[2], ownerExtra->rootDelta.y, &owner->pos);
         if (rider != NULL) {
             for (i = 0; i < state->holderCount; i++) {

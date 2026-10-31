@@ -11,14 +11,25 @@
 #define SALAMANDER_FLAG_CARRYING 2           /* it is carrying the rider */
 #define SALAMANDER_FLAG_THROW_SOUND_PLAYED 4 /* the throw sound has played */
 
+/* SalamanderExtraData.state: the salamander takes a player falling in front of it, carries it,
+ * walks it to `target` and puts it down, then goes back home. */
+typedef enum SalamanderState {
+    SALAMANDER_STATE_WAITING = 0,  /* waits for a falling player within 1.2 units in front of it */
+    SALAMANDER_STATE_TURN = 1,     /* turns to the rider for 0.4 seconds */
+    SALAMANDER_STATE_CARRY = 3,    /* the carry animation (StepSalamanderCarry) */
+    SALAMANDER_STATE_WALK = 4,     /* walks the carried player to `target` */
+    SALAMANDER_STATE_PUT_DOWN = 6, /* puts the player down (StepSalamanderThrow) */
+    SALAMANDER_STATE_FINISH = 8,   /* the animation ended: runs event 10 */
+    SALAMANDER_STATE_RESET = 9     /* back at `home`, starts again (also the state after Init) */
+} SalamanderState;
+
 /* The extra data of ACTOR_CODE_SALAMANDER (0x90 bytes), the controller of a creature
  * that takes the player in its arms and carries it off: `owner` is the
  * creature's render slot, `rider` the player it has hold of. */
 typedef struct SalamanderExtraData {
     AnimBlendState anim;
     Actor *rider;           /* 0x1C: the player it is going for or carrying, or NULL */
-    u8 state;               /* 0x20: 0 waits for the player, 1 turns to it, 3 carries it, 4 walks back,
-                             * 6 puts it down, 8 and 9 reset */
+    u8 state;               /* 0x20: a SalamanderState */
     u8 holderCount;         /* 0x21 */
     u16 flags;              /* 0x22: SALAMANDER_FLAG_* */
     Actor *holders[10];     /* 0x24: actors told about the rider as the creature passes them */
