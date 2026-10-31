@@ -149,6 +149,8 @@ typedef struct RenderSlotExtraData {
 #define RENDER_SLOT_GROUND_TOUCHED 0x00000010 /* a walking frog's first ground touch sound has played (shares MARKER1_DONE's bit) */
 #define RENDER_SLOT_GROUND_AHEAD 0x00001000   /* FindGroundReachFraction or FindSteppableNodeAhead found ground within reach: the swing goes on into the trajectory pose (shares STEP1_PLAYED's bit) */
 #define RENDER_SLOT_PROBE_OFFSET 0x00002000 /* probeOffset is computed for this frame (EnsureProbeOffset) */
+#define RENDER_SLOT_UNUSED_200 0x00000200 /* never set; only cleared with the pose bits */
+#define RENDER_SLOT_CATAPULT_HIT 0x00004000 /* the frog struck (or whiffed on) the catapult; cleared when the pose changes, never read */
 #define RENDER_SLOT_ANIM_DONE 0x80000000 /* the animation reached its end */
 #define RENDER_SLOT_ANIM_HOLD 0x40000000 /* stop at the end instead of looping */
 /* How PoseActorSkeleton keeps the animated root in place: */

@@ -460,7 +460,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
     sub->pose = pose;
     sub->animSpeed = 1.0f;
     flags = sub->flags & ~(RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_PIN_ROOT_HEIGHT | RENDER_SLOT_PROBE_OFFSET | RENDER_SLOT_RISING | RENDER_SLOT_LANDED | RENDER_SLOT_FALLING);
-    flags |= 0x10000000;
+    flags |= RENDER_SLOT_PIN_ROOT;
 
     switch (pose) {
     case MOVEMENT_POSE_RESTING:
@@ -552,11 +552,11 @@ void SetMovementPose(Actor *actor, s32 pose) {
         newPhase = 9;
         break;
     case MOVEMENT_POSE_CATAPULT_WHIFF:
-        flags |= 0x4000;
+        flags |= RENDER_SLOT_CATAPULT_HIT;
         newPhase = 6;
         break;
     case MOVEMENT_POSE_CATAPULT_STRIKE:
-        flags |= 0x4000;
+        flags |= RENDER_SLOT_CATAPULT_HIT;
         /* fallthrough */
     case MOVEMENT_POSE_CATAPULT_READY:
         flags |= 0x40000000;
@@ -1804,7 +1804,7 @@ static inline void CrossVecAzFirst(register Vec *a, register Vec *b, register Ve
 static inline void AlignActorToGroundNormal(RenderSlotExtraData *extra, Actor *actor, Vec *normal) {
     void *hitTrack;
 
-    extra->flags &= 0xFFFFBFFF;
+    extra->flags &= ~RENDER_SLOT_CATAPULT_HIT;
     hitTrack = FindGroundUnderActor((Actor *) actor, extra, &actor->pos, normal);
 
     if (hitTrack != NULL && (((Actor *) hitTrack)->flags & ACTOR_FLAG_TABLE_ENTRY)) {
@@ -2450,7 +2450,7 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
     GroundProbe landingProbe;
 
     if (extra->flags & RENDER_SLOT_ANIM_DONE) {
-        extra->flags = (extra->flags & ~0x4210) | 0x20;
+        extra->flags = (extra->flags & ~(RENDER_SLOT_CATAPULT_HIT | RENDER_SLOT_UNUSED_200 | RENDER_SLOT_MARKER1_DONE)) | RENDER_SLOT_MARKER4_DONE;
         g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
         StopSmokePuffs();
         if (extra->flags & RENDER_SLOT_GROUND_AHEAD) {
@@ -2923,7 +2923,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
     f32 candidate;
 
     if (obj->flags & RENDER_SLOT_POSE_SET) {
-        obj->flags &= ~0x828;
+        obj->flags &= ~(RENDER_SLOT_POSE_SET | RENDER_SLOT_MARKER4_DONE | RENDER_SLOT_ABOVE_GROUND);
         obj->bounceLimit = 0;
         obj->swingStage = 0;
     }
@@ -3221,7 +3221,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
     IndexedElementArray *pathArray;
 
     if (flags & 0x800) {
-        obj->flags = flags & ~0x4800;
+        obj->flags = flags & ~(RENDER_SLOT_CATAPULT_HIT | RENDER_SLOT_POSE_SET);
     }
 
     atEnd = AdvanceTrackCursorAtVia(actor, obj, dt, &node, &delta);
@@ -3433,7 +3433,7 @@ steered:
  */
 void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     if (obj->flags & RENDER_SLOT_POSE_SET) {
-        obj->flags &= ~0x481A;
+        obj->flags &= ~(RENDER_SLOT_CATAPULT_HIT | RENDER_SLOT_POSE_SET | RENDER_SLOT_MARKER1_DONE | RENDER_SLOT_ABOVE_GROUND | RENDER_SLOT_LANDED);
         ClearMoveInputToGravity(obj);
         obj->moveVelocity.x = 0.0f;
         obj->moveVelocity.y = 0.0f;
@@ -4117,7 +4117,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
     f32 scale;
 
     if (obj->flags & RENDER_SLOT_POSE_SET) {
-        obj->flags &= ~0x4810;
+        obj->flags &= ~(RENDER_SLOT_CATAPULT_HIT | RENDER_SLOT_POSE_SET | RENDER_SLOT_MARKER1_DONE);
         StartSceneViewFollow(g_scene->activeView, actor, 0);
     }
 
