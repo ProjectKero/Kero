@@ -4291,33 +4291,21 @@ static inline void PushOutOfWallAhead(Actor *actor, RenderSlotExtraData *obj) {
     }
 }
 
-/* After a track step: what the ground ahead of `pos` means for the actor. */
-static inline void ProbeAheadOfTrackStep(Actor *actor, RenderSlotExtraData *extra, Vec *pos) {
-    void *hitOut;
-    s32 kind;
+/* Puts the item icon on `actor`'s attach points, unless the icon is disabled.
+ * Artificial: only the end-of-frame snap goes through this helper (the extra
+ * inline level is kept for register allocation); the rewind path writes it out. */
+static inline void SnapItemIconTo(Actor *actor) {
+    Actor *partner = GetItemIcon();
 
-    kind = ProbePathGroundAhead(actor, extra, 4, pos, &hitOut);
-    switch (kind) {
-    case 2:
-        if (!(extra->preset->abilityFlags & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
-            SetMovementPose(actor, 0x12);
-            goto turn;
-        }
-        /* fallthrough */
-    case 3:
-        SetMovementPose(actor, 0x11);
-    turn:
-        NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
-        CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
-        actor->rot[1] = g_unitAxes[1];
-        break;
+    if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
+        SnapToAttachPoints(actor, partner);
     }
 }
 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 99.70% (fuzzy) 39 (objcmp) 39 (rawdiff) equivalent
+ * @note Match: 99.99% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Top-level per-state dispatcher for actor movement: switches on
  * `extra->pose` to one of ~30 movement-state
@@ -4421,6 +4409,8 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         Vec *node;
         s32 atEnd;
         Vec pos;
+        void *hitOut;
+        s32 kind;
 
         node = AdvanceTrackCursor(actor, extra, dt, &atEnd);
 
@@ -4429,7 +4419,22 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
         AlignActorToMotion(actor, extra);
 
-        ProbeAheadOfTrackStep(actor, extra, &pos);
+        kind = ProbePathGroundAhead(actor, extra, 4, &pos, &hitOut);
+        switch (kind) {
+        case 2:
+            if (!(extra->preset->abilityFlags & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & ACTOR_FLAG_PLATFORM_BOUNDED)) {
+                SetMovementPose(actor, 0x12);
+                goto turn;
+            }
+            /* fallthrough */
+        case 3:
+            SetMovementPose(actor, 0x11);
+        turn:
+            NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
+            CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
+            actor->rot[1] = g_unitAxes[1];
+            break;
+        }
         break;
     }
 
@@ -4561,12 +4566,9 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
 
     {
         if (g_levelData->playerStates[g_levelData->activePlayer].frog == actor) {
-            Actor *partner = GetItemIcon();
             s32 nudge = 0;
 
-            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
-                SnapToAttachPoints(actor, partner);
-            }
+            SnapItemIconTo(actor);
 
             switch (g_levelData->courseIndex) {
             case 0x14: {
