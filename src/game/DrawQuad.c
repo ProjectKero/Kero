@@ -332,8 +332,8 @@ void SetTexturedBlendState(void) {
 /* Both colour channels take the texture as `mode` says, flushed when
  * `flush` is set. */
 static inline void SetQuadChannels(s32 mode, s32 flush) {
-    SetChannelParams(0, 8, mode);
-    SetChannelParams(2, 8, mode);
+    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, mode);
+    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, mode);
     if (flush != 0) {
         FlushChannelState();
     }

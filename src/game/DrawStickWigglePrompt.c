@@ -61,8 +61,8 @@ void DrawStickWigglePrompt(void) {
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
+    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
     DisableTexCoordGen(0, 1, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);

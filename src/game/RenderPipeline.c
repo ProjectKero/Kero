@@ -560,10 +560,10 @@ s32 ResetRenderState(void) {
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP1, 7);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF1, 0);
     SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
-    SetChannelParams(0, 0x7F, 0, 0, 0, 0, 0, 0, 0);
-    SetChannelParams(1, 0x7F, 0, 0, 0, 0, 0, 0, 0);
-    SetChannelParams(2, 0x7F, 0, 0, 0, 0, 0, 0, 0);
-    SetChannelParams(3, 0x7F, 0, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(0, CHANNEL_FIELDS_ALL, 0, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(1, CHANNEL_FIELDS_ALL, 0, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(2, CHANNEL_FIELDS_ALL, 0, 0, 0, 0, 0, 0, 0);
+    SetChannelParams(3, CHANNEL_FIELDS_ALL, 0, 0, 0, 0, 0, 0, 0);
 
     for (i = 0; i < 0x10; i++) {
         TevStageRecord *stage;
@@ -671,8 +671,8 @@ void SetScreenRenderState(void) {
     SetChannelMtx(RS_MTX_VIEW, g_texIdentityMtx);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-    SetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
-    SetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
+    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC | CHANNEL_FIELD_MAT_COLOR, 0, 0, 0, 0, 0);
+    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC | CHANNEL_FIELD_MAT_COLOR, 0, 0, 0, 0, 0);
     BuildOrthoMtx44(box.m, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
                g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, 0.0f, 10000.0f);
     SetChannelMtx(RS_MTX_PROJECTION, box.m);
@@ -2058,54 +2058,54 @@ static void UpdateLightView(s32 index) {
 void SetChannelParams(s32 chan, u32 fieldMask, ...) {
     ChannelCtrlRecord *record = &g_renderState.channelCtrl[chan];
     u32 changed = 0;
-    u32 chanBit = 0x10 << chan;
+    u32 chanBit = RENDER_DIRTY_CHAN0 << chan;
     va_list args;
 
     va_start(args, fieldMask);
 
-    if (fieldMask & 1) {
+    if (fieldMask & CHANNEL_FIELD_ENABLE) {
         u8 val = va_arg(args, s32);
         if (val != record->enable) {
             record->enable = val;
             changed |= chanBit;
         }
     }
-    if (fieldMask & 2) {
+    if (fieldMask & CHANNEL_FIELD_AMB_SRC) {
         u8 val = va_arg(args, s32);
         if (val != record->ambSrc) {
             record->ambSrc = val;
             changed |= chanBit;
         }
     }
-    if (fieldMask & 4) {
+    if (fieldMask & CHANNEL_FIELD_AMB_COLOR) {
         u32 val = va_arg(args, u32);
         if (val != *(u32 *) &record->ambColor) {
             *(u32 *) &record->ambColor = val;
             changed |= chanBit;
         }
     }
-    if (fieldMask & 8) {
+    if (fieldMask & CHANNEL_FIELD_MAT_SRC) {
         u8 val = va_arg(args, s32);
         if (val != record->matSrc) {
             record->matSrc = val;
             changed |= chanBit;
         }
     }
-    if (fieldMask & 0x10) {
+    if (fieldMask & CHANNEL_FIELD_MAT_COLOR) {
         u32 val = va_arg(args, u32);
         if (val != *(u32 *) &record->matColor) {
             *(u32 *) &record->matColor = val;
             changed |= chanBit;
         }
     }
-    if (fieldMask & 0x20) {
+    if (fieldMask & CHANNEL_FIELD_DIFF_FN) {
         u8 val = va_arg(args, s32);
         if (val != record->diffFn) {
             record->diffFn = val;
             changed |= chanBit;
         }
     }
-    if (fieldMask & 0x40) {
+    if (fieldMask & CHANNEL_FIELD_ATTN_FN) {
         u8 val = va_arg(args, s32);
         if (val != record->attnFn) {
             record->attnFn = val;
@@ -2290,17 +2290,17 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
         }
     }
     if (color0Lights != 0) {
-        SetChannelParams(GX_COLOR0, 0x7F, color0Lights, GX_SRC_REG, ambient, matSrc, list->defaultChanColor.packed, GX_DF_CLAMP, attnFn);
+        SetChannelParams(GX_COLOR0, CHANNEL_FIELDS_ALL, color0Lights, GX_SRC_REG, ambient, matSrc, list->defaultChanColor.packed, GX_DF_CLAMP, attnFn);
         if (color1Lights != 0) {
-            SetChannelParams(GX_COLOR1, 0x7F, color1Lights, GX_SRC_REG, ambient, matSrc, list->defaultChanColor.packed, GX_DF_SIGN, GX_AF_SPOT);
+            SetChannelParams(GX_COLOR1, CHANNEL_FIELDS_ALL, color1Lights, GX_SRC_REG, ambient, matSrc, list->defaultChanColor.packed, GX_DF_SIGN, GX_AF_SPOT);
         }
     } else if (color1Lights != 0) {
-        SetChannelParams(GX_COLOR0, 0x7F, color1Lights, GX_SRC_REG, ambient, matSrc, list->defaultChanColor.packed, GX_DF_SIGN, GX_AF_SPOT);
+        SetChannelParams(GX_COLOR0, CHANNEL_FIELDS_ALL, color1Lights, GX_SRC_REG, ambient, matSrc, list->defaultChanColor.packed, GX_DF_SIGN, GX_AF_SPOT);
     } else {
-        SetChannelParams(GX_COLOR0, 1, FALSE);
-        SetChannelParams(GX_ALPHA0, 1, FALSE);
+        SetChannelParams(GX_COLOR0, CHANNEL_FIELD_ENABLE, FALSE);
+        SetChannelParams(GX_ALPHA0, CHANNEL_FIELD_ENABLE, FALSE);
         if (matSrc == GX_SRC_VTX) {
-            SetChannelParams(GX_COLOR0, 8, GX_SRC_VTX);
+            SetChannelParams(GX_COLOR0, CHANNEL_FIELD_MAT_SRC, GX_SRC_VTX);
         }
     }
 
@@ -2476,10 +2476,10 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
         SetRenderOption(RENDER_OPTION_Z_COMP_LOC, 1);
     }
     if (regMatChans & 1) {
-        SetChannelParams(GX_COLOR0, 0x18, GX_SRC_REG, list->defaultChanColor.packed);
+        SetChannelParams(GX_COLOR0, CHANNEL_FIELD_MAT_SRC | CHANNEL_FIELD_MAT_COLOR, GX_SRC_REG, list->defaultChanColor.packed);
     }
     if (regMatChans & 2) {
-        SetChannelParams(GX_ALPHA0, 0x18, GX_SRC_REG, list->defaultChanColor.packed);
+        SetChannelParams(GX_ALPHA0, CHANNEL_FIELD_MAT_SRC | CHANNEL_FIELD_MAT_COLOR, GX_SRC_REG, list->defaultChanColor.packed);
     }
 }
 
@@ -2800,8 +2800,8 @@ void FlushChannelState(void) {
     }
 
     bits = rs->pendingRenderFlags;
-    chanFlags = bits & 0xF0;
-    if (bits & 0xFFFFFF0F) {
+    chanFlags = bits & RS_DIRTY_CHANNELS_ALL;
+    if (bits & ~RS_DIRTY_CHANNELS_ALL) {
         if (bits & RENDER_DIRTY_Z_MODE) {
             if (rs->zCompareEnable == 0) {
                 GXSetZMode(GX_FALSE, GX_ALWAYS, rs->zUpdateEnable);
@@ -3075,7 +3075,7 @@ void FlushChannelState(void) {
          * for records 2/3, while GXSetChanAmbColor/MatColor use channel
          * ids 0,1,2,3 for records 0,1,2,3. */
         if (chanFlags != 0) {
-            if (chanFlags & 0x10) {
+            if (chanFlags & (RENDER_DIRTY_CHAN0 << 0)) {
                 ChannelCtrlRecord *rec = &rs->channelCtrl[0];
 
                 GXSetChanCtrl(GX_COLOR0, rec->enable != 0, rec->ambSrc, rec->matSrc, rec->enable, rec->diffFn, rec->attnFn);
@@ -3086,7 +3086,7 @@ void FlushChannelState(void) {
                     GXSetChanMatColor(GX_COLOR0, rec->matColor);
                 }
             }
-            if (chanFlags & 0x40) {
+            if (chanFlags & (RENDER_DIRTY_CHAN0 << 2)) {
                 ChannelCtrlRecord *rec = &rs->channelCtrl[2];
 
                 GXSetChanCtrl(GX_ALPHA0, rec->enable != 0, rec->ambSrc, rec->matSrc, rec->enable, rec->diffFn, rec->attnFn);
@@ -3097,7 +3097,7 @@ void FlushChannelState(void) {
                     GXSetChanMatColor(GX_ALPHA0, rec->matColor);
                 }
             }
-            if (chanFlags & 0x20) {
+            if (chanFlags & (RENDER_DIRTY_CHAN0 << 1)) {
                 ChannelCtrlRecord *rec = &rs->channelCtrl[1];
 
                 GXSetChanCtrl(GX_COLOR0, rec->enable != 0, rec->ambSrc, rec->matSrc, rec->enable, rec->diffFn, rec->attnFn);
@@ -3108,7 +3108,7 @@ void FlushChannelState(void) {
                     GXSetChanMatColor(GX_COLOR1, rec->matColor);
                 }
             }
-            if (chanFlags & 0x80) {
+            if (chanFlags & (RENDER_DIRTY_CHAN0 << 3)) {
                 ChannelCtrlRecord *rec = &rs->channelCtrl[3];
 
                 GXSetChanCtrl(GX_ALPHA0, rec->enable != 0, rec->ambSrc, rec->matSrc, rec->enable, rec->diffFn, rec->attnFn);

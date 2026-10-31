@@ -1391,8 +1391,8 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     BindTexture(owner->body.texture);
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
+    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
     DisableTexCoordGen(0, 0, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);

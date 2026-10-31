@@ -211,7 +211,7 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
         list.defaultChanColor.rgba.g = from.g + (u8) (s32) (fade->blend * (i - from.g));
         list.defaultChanColor.rgba.b = from.b + (u8) (s32) (fade->blend * (to.b - from.b));
         GXSetChanMatColor(GX_COLOR0, mixed.rgba);
-        SetChannelParams(0, 0x18, 0, *(u32 *) &mixed);
+        SetChannelParams(0, CHANNEL_FIELD_MAT_SRC | CHANNEL_FIELD_MAT_COLOR, 0, *(u32 *) &mixed);
     }
     for (i = 0; i < 5; i++) {
         if (prim->textureId == g_motionTrailBuffer.trackedKinds[i]) {

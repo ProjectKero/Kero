@@ -119,8 +119,8 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         SetSlotOption(0, 5, 0);
         SetSlotOption(1, 1, 1);
         SetSlotOption(1, 4, 1);
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
+        SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
+        SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
         SetTevOrder(0, 0xFF, 0xFF, 4);
         SetTexCoordGenCount(0);
         DisableTexCoordGen(0, 1, 4, 0x3C);
@@ -275,8 +275,8 @@ void DrawStrokePlayWidgetText(WidgetRecord *record, FontAtlasContext *atlas) {
 
     cursor.color = record->color;
     BindTexture(atlas->textureId);
-    SetChannelParams(0, 8, 1);
-    SetChannelParams(2, 8, 1);
+    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, 1);
+    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, 1);
     SetTevOrderChannel(0, 4);
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 4);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 3);

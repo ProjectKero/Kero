@@ -1645,8 +1645,8 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGB, GX_RGB8, 0);
         BindTexture(font->textureId);
-        SetChannelParams(0, 9, 0, 1);
-        SetChannelParams(2, 9, 0, 1);
+        SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
+        SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
 
         if (slot->kdMagic == 0x4B44) {
             u32 minutes = slot->playSeconds / 60;
@@ -1739,8 +1739,8 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 1);
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    SetChannelParams(0, 9, 0, 1);
-    SetChannelParams(2, 9, 0, 1);
+    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
+    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
     SetTexCoordGenCount(0);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     ClearVtxDesc(0);
@@ -1877,8 +1877,8 @@ void BindTextRenderState(void) {
 
     BindTexture(ctx->textureId);
 
-    SetChannelParams(0, 9, 0, 1);
-    SetChannelParams(2, 9, 0, 1);
+    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
+    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
 }
 
 /**

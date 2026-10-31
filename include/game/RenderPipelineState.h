@@ -17,6 +17,16 @@ typedef enum RenderMtxChannel {
 } RenderMtxChannel;
 
 /* RenderState.dirtyChannelMask: what FlushChannelState reloads; bit (1 << channel) for the matrix channels */
+/* SetChannelParams field mask: which optional arguments follow, in this order. */
+#define CHANNEL_FIELD_ENABLE 0x01    /* ChannelCtrlRecord.enable (also the light mask) */
+#define CHANNEL_FIELD_AMB_SRC 0x02
+#define CHANNEL_FIELD_AMB_COLOR 0x04
+#define CHANNEL_FIELD_MAT_SRC 0x08
+#define CHANNEL_FIELD_MAT_COLOR 0x10
+#define CHANNEL_FIELD_DIFF_FN 0x20
+#define CHANNEL_FIELD_ATTN_FN 0x40
+#define CHANNEL_FIELDS_ALL 0x7F
+#define RS_DIRTY_CHANNELS_ALL 0xF0   /* RENDER_DIRTY_CHAN0 for each of the four channels */
 #define RS_DIRTY_MODEL_MTX 0x1
 #define RS_DIRTY_VIEW_MTX 0x2
 #define RS_DIRTY_MODELVIEW (RS_DIRTY_MODEL_MTX | RS_DIRTY_VIEW_MTX) /* the position and normal matrices are rebuilt */

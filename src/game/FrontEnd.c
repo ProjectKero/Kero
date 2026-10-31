@@ -1356,8 +1356,8 @@ void DrawBootSplashBackground(TextureCacheEntry *cache) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    SetChannelParams(0, 9, 0, 1);
-    SetChannelParams(2, 9, 0, 1);
+    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
+    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
     SetPosS16TexVtxFormat();
     FlushChannelState();
     DrawQuad(&g_bootSplashRect, 0x64);
@@ -1414,8 +1414,8 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     SetDrawItemList(blobPtr);
 
     EnableAlphaBlend();
-    SetChannelParams(0, 9, 0, 1);
-    SetChannelParams(2, 9, 0, 1);
+    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
+    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, 1);
     SetPosS16TexVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     FlushChannelState();

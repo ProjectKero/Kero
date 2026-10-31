@@ -242,8 +242,8 @@ void DrawTypewriterText(TypewriterText *tw) {
         SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
-        SetChannelParams(0, 8, 1);
-        SetChannelParams(2, 8, 1);
+        SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, 1);
+        SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, 1);
         SetPosTexColorVtxFormat();
 
         x = tw->x;

@@ -50,8 +50,8 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
         BindTexture(NO_TEXTURE);
         SetTexObjByIndex(0, -1);
-        SetChannelParams(0, 8, 1);
-        SetChannelParams(2, 8, 1);
+        SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, 1);
+        SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, 1);
         SetSlotOption(0, 1, 2);
         SetSlotOption(0, 2, 0);
         SetSlotOption(0, 4, 2);

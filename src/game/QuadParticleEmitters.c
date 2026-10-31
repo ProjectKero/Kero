@@ -190,7 +190,7 @@ s32 SetParticleQuadBlendState(void *ctx) {
 
     if (((ParticleTask *) ctx)->vertexArray == 0) {
         BindTexture(((ParticleTask *) ctx)->textureName);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
+        SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
     } else {
         BindTexture(NO_TEXTURE);
 
@@ -199,8 +199,8 @@ s32 SetParticleQuadBlendState(void *ctx) {
         }
 
         SetTexObjByIndex(0, ((ParticleTask *) ctx)->texture);
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
+        SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
+        SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
         DisableTexCoordGen(0, 0, 4, 0x3C);
         SetTevOrder(0, 0, 0, 4);
         SetTexCoordGenCount(1);

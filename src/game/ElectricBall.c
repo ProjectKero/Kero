@@ -289,7 +289,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     stride = prim->uvSetCount * 4 + 0x14;
     GXSetArray(GX_VA_POS, vertices, stride);
     GXSetArray(GX_VA_NRM, vertices + 0xC, stride);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, 0, 0, 1);
     FlushChannelState();
     stream = (u16 *) (vertices + stride * prim->vertexCount);
     triangleCount = stream[0];
