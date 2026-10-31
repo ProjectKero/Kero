@@ -47,6 +47,22 @@ typedef struct WorldHubIdleTimer {
     Actor *actor;    /* 0xC */
 } WorldHubIdleTimer;
 
+/* WorldHubState.phase: the index of the handler in the hub's phase table (sWorldHubSubsteps). */
+typedef enum WorldHubPhase {
+    WORLD_HUB_PHASE_IDLE = 0, /* UpdateCourseSelectIdle */
+    WORLD_HUB_PHASE_HINT_MENU = 1, /* UpdateCourseSelectHintMenu */
+    WORLD_HUB_PHASE_HINT_SUBMENU = 2, /* UpdateCourseSelectHintSubmenu */
+    WORLD_HUB_PHASE_HINT_CATEGORY_BROWSER = 3, /* UpdateCourseSelectHintCategoryBrowser */
+    WORLD_HUB_PHASE_TRANSITION_OUT = 4, /* UpdateCourseSelectTransitionOut */
+    WORLD_HUB_PHASE_PLANET_TILT_A = 5, /* UpdateCourseSelectPlanetTilt */
+    WORLD_HUB_PHASE_PLANET_TILT_B = 6, /* UpdateCourseSelectPlanetTilt (the second entry) */
+    WORLD_HUB_PHASE_SELECTION = 7, /* UpdateCourseSelectSelection */
+    WORLD_HUB_PHASE_HOLD = 8, /* HoldWorldHubPhase */
+    WORLD_HUB_PHASE_MOVIE = 9, /* UpdateWorldHubMovie */
+    WORLD_HUB_PHASE_START_COURSE = 10, /* StartChampionCourse */
+    WORLD_HUB_PHASE_UNLOCK_NOTICES = 11 /* UpdateWorldHubUnlockNotices */
+} WorldHubPhase;
+
 /* Per-frame state for GAME_STATE_WORLD_HUB (3) - the "pick a planet"
  * world-select screen (a rotating 3D "Ribbetopia" planet model with its
  * name/description). Allocated (Z_Malloc(0x230), zeroed) by
@@ -80,7 +96,7 @@ typedef struct WorldHubIdleTimer {
  * render slot's transform from its old slot angle to its new one with a
  * Hermite-eased rotation, not a 2D sprite swap. */
 typedef struct WorldHubState {
-    u8 phase;         /* 0x00: index into UpdateWorldHubState's substep table (0-11); substep 0 can return 11 */
+    u8 phase;         /* 0x00: a WorldHubPhase; the idle handler can return UNLOCK_NOTICES */
     u8 prevPhase;     /* 0x01: previous phase, latched whenever phase changes */
     u8 phaseStep;     /* 0x02: the step within the phase, reset to 0 on every phase change; UpdateCourseSelectSelection (substep 7) checks this ==0 to run its own one-time phase-entry setup (allocate the cursor widget, look up + store this world's localized name) */
     u8 pendingTransitionKind; /* 0x03: read by UpdateCourseSelectTransitionOut (substep 4) to pick the GAME_STATE g_nextGameStateIndex becomes once the shared fade-state struct (g_fadeState) finishes fading out: 0->GAME_STATE_NOW_LOADING, 1->GAME_STATE_SAVE_SLOT_SELECT, 2->GAME_STATE_SAVE_SCREEN, 4->GAME_STATE_FRONT_END, 5->GAME_STATE_BOTTLE_CAP; 3 and any value above 5 do nothing. Within substeps 0-6 the only value set is 4, by UpdateCourseSelectHintSubmenu (substep 2)'s "line 1" choice. RequestCourseSelectTransitionOut sets it to its `kind` parameter (0-5) and forces phase to 4/phaseStep to 0, entering this flow from outside substeps 0-7; it is called by the script native OpRequestCourseSelectTransitionOut with a value from the script stack. */

@@ -211,7 +211,7 @@ static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
     if (state->pads[0] == NULL) {
         return FALSE;
     }
-    if (state->phase != 0) {
+    if (state->phase != WORLD_HUB_PHASE_IDLE) {
         return FALSE;
     }
     return state->paused;
@@ -338,7 +338,7 @@ void InitWorldHubState(void) {
     g_selectScreenState.courseSelect = Z_Malloc(sizeof(WorldHubState));
     state = g_selectScreenState.courseSelect;
     memset(state, 0, sizeof(WorldHubState));
-    state->phase = 0;
+    state->phase = WORLD_HUB_PHASE_IDLE;
     SetDvdReadMode(1);
 
     LoadStateScene(scene, g_stateAssetTable, FALSE, NULL);
@@ -591,8 +591,8 @@ void UpdateWorldHubState(s32 elapsedFrames) {
     if (!g_frameUpdateSuspended) {
         ResetRenderState();
 
-        if (state->phase != 9 && state->phase != 8 && state->phase != 10) {
-            if (state->phase == 7) {
+        if (state->phase != WORLD_HUB_PHASE_MOVIE && state->phase != WORLD_HUB_PHASE_HOLD && state->phase != WORLD_HUB_PHASE_START_COURSE) {
+            if (state->phase == WORLD_HUB_PHASE_SELECTION) {
                 DrawWorldHubScene(state, scene, elapsedFrames * frameDt);
             } else {
                 f32 plane[4];
@@ -618,18 +618,18 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         }
 
         switch (state->phase) {
-        case 5:
+        case WORLD_HUB_PHASE_PLANET_TILT_A:
             if (state->phaseStep == 2 && state->staticCountdown != 0) {
                 BeginS16TexQuads(state->texCache[5].boundIndex);
                 DrawTiledScrollBackground(&sScrollTileRect, 1, MTRandomSmall() & 0x7F, 0x80, 0x80);
             }
             break;
-        case 7:
+        case WORLD_HUB_PHASE_SELECTION:
             if (state->skipCourseList == 0) {
                 DrawWorldHubCourseList(state);
             }
             break;
-        case 8:
+        case WORLD_HUB_PHASE_HOLD:
             switch (state->phaseStep) {
             case 3:
             case 4:
@@ -665,7 +665,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         RestoreRenderState();
         FinishFrameCopy();
 
-        if (state->phase == 9) {
+        if (state->phase == WORLD_HUB_PHASE_MOVIE) {
             MovieDrawDone(state->movie);
         }
     }
@@ -1210,7 +1210,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
     }
     g_selectScreenState.courseSelect->pendingTransitionKind = kind;
     g_selectScreenState.courseSelect->prevPhase = g_selectScreenState.courseSelect->phase;
-    g_selectScreenState.courseSelect->phase = 4;
+    g_selectScreenState.courseSelect->phase = WORLD_HUB_PHASE_TRANSITION_OUT;
     g_selectScreenState.courseSelect->phaseStep = 0;
 }
 
@@ -1243,7 +1243,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     AlignedQuaternion quat;
     AlignedAxisAngle axisAngle;
 
-    if (state->phase == 5) {
+    if (state->phase == WORLD_HUB_PHASE_PLANET_TILT_A) {
         Actor *planet = g_actorTable[2];
 
         switch (state->phaseStep) {
@@ -2021,7 +2021,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
             state->movieIndex = movieIndex;
             state->movie = movie;
             state->prevPhase = state->phase;
-            state->phase = 9;
+            state->phase = WORLD_HUB_PHASE_MOVIE;
             state->phaseStep = 0;
             SetHubCharacterPose(state->player.actor, 0);
             SetActorPose(state->posed.actor, 0);
