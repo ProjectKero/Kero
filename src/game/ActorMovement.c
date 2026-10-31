@@ -931,7 +931,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 surface) {
     if (++obj->bounceCount < obj->bounceLimit) {
         track = obj->sweep;
         switch (surface & SURFACE_TYPE_MASK) {
-        case 0x100:
+        case SURFACE_BOUNCE_COUNTS_TWICE:
             if (++obj->bounceCount >= obj->bounceLimit) {
                 return 0;
             }
@@ -939,23 +939,23 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 surface) {
         case SURFACE_NO_GROUND:
             g_levelData->flags |= LEVEL_FLAG_SHOT_LOST;
             return 0;
-        case 0xa00:
-        case 0x800:
+        case SURFACE_ROUGH_A00:
+        case SURFACE_ROUGH_800:
             if (obj->bounceCount == 1) {
                 break;
             }
             /* fallthrough */
-        case 0x200:
+        case SURFACE_ROUGH_200:
             return 0;
-        case 0x700:
-        case 0x300:
+        case SURFACE_SLIDE_700:
+        case SURFACE_SLIDE_300:
             if (GetActiveItem(g_levelData->flags) == ITEM_ROCK) {
                 break;
             }
             /* fallthrough */
-        case 0x500:
-        case 0x400:
-        case 0x900:
+        case SURFACE_SLIDE_SLOPE:
+        case SURFACE_SLIDE_400:
+        case SURFACE_NO_BOUNCE_900:
             return 0;
         default:
             break;
@@ -1717,7 +1717,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
                 }
 
                 if (found != NULL) {
-                    if ((actorNode->cachedKind & 0xFF00) == 0xB00) {
+                    if ((actorNode->cachedKind & SURFACE_TYPE_MASK) == SURFACE_B00) {
                         return;
                     }
                     if (found->normal.y < 0.25881904f) {
@@ -1918,10 +1918,10 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 
             extra->surface = g_scene->octree->cachedKind;
             sel = extra->surface & SURFACE_TYPE_MASK;
-            if (sel == 0x300 || sel == 0x700 || sel == 0x400) {
+            if (sel == SURFACE_SLIDE_300 || sel == SURFACE_SLIDE_700 || sel == SURFACE_SLIDE_400) {
                 /* keep half the stored velocity's component along the facing (the s32 casts keep the ?: an int: enum operands compile differently) */
                 MoveAlongFacingInPose(actor, extra, DotVec(&actor->rot[2], &extra->velocity) / 2.0f,
-                                      (sel == 0x300) ? (s32) MOVEMENT_POSE_SLIDE_GROUND_300 : ((sel == 0x700) ? (s32) MOVEMENT_POSE_SLIDE_GROUND_700 : (s32) MOVEMENT_POSE_SLIDE_GROUND_400));
+                                      (sel == SURFACE_SLIDE_300) ? (s32) MOVEMENT_POSE_SLIDE_GROUND_300 : ((sel == SURFACE_SLIDE_700) ? (s32) MOVEMENT_POSE_SLIDE_GROUND_700 : (s32) MOVEMENT_POSE_SLIDE_GROUND_400));
             }
 
             {
@@ -1948,7 +1948,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             s32 code = 0;
 
             switch (sel) {
-            case 0x100:
+            case SURFACE_BOUNCE_COUNTS_TWICE:
                 code = 1;
                 break;
             case SURFACE_NO_GROUND:
@@ -1958,16 +1958,16 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                     code = 2;
                 }
                 break;
-            case 0xA00:
-            case 0x800:
-            case 0x200:
+            case SURFACE_ROUGH_A00:
+            case SURFACE_ROUGH_800:
+            case SURFACE_ROUGH_200:
                 PlaySfxAtPositionB(SFX_LAND_ROUGH_GROUND, &actor->pos, 100.0f);
                 /* fallthrough */
-            case 0x700:
-            case 0x900:
-            case 0x300:
-            case 0x500:
-            case 0x400:
+            case SURFACE_SLIDE_700:
+            case SURFACE_NO_BOUNCE_900:
+            case SURFACE_SLIDE_300:
+            case SURFACE_SLIDE_SLOPE:
+            case SURFACE_SLIDE_400:
                 code = -1;
                 break;
             }
@@ -1993,18 +1993,18 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
                 u16 surfaceState = extra->surface;
                 s32 surface = surfaceState & 0xFF00;
 
-                if (surface == 0x500) {
+                if (surface == SURFACE_SLIDE_SLOPE) {
                     ProjectToPlaneVec(&extra->moveVelocity, &extra->velocity, &g_scene->octree->cachedPlane.normal);
                     ClearMoveInput(extra);
                     SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
-                } else if (surface == 0x300 || surface == 0x700 || surface == 0x400 || SURFACE_GRIP(surfaceState) < 0) {
+                } else if (surface == SURFACE_SLIDE_300 || surface == SURFACE_SLIDE_700 || surface == SURFACE_SLIDE_400 || SURFACE_GRIP(surfaceState) < 0) {
 
-                    MoveAlongHalfFacingVelocity(actor, extra, surface == 0x300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : surface == 0x700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : surface == 0x400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
+                    MoveAlongHalfFacingVelocity(actor, extra, surface == SURFACE_SLIDE_300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : surface == SURFACE_SLIDE_700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : surface == SURFACE_SLIDE_400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
                 } else {
                     AbandonGroundMovement(actor, extra);
                 }
 
-                if (surface == 0x200 || surface == 0x800) {
+                if (surface == SURFACE_ROUGH_200 || surface == SURFACE_ROUGH_800) {
                     if (extra->pose == MOVEMENT_POSE_SKID) {
                         StartDustCloudAt(&actor->pos, actor, 9999.9f);
                     } else {
@@ -2124,9 +2124,9 @@ void UpdateGroundLedgeProbeMovementState(Actor *actor, RenderSlotExtraData *extr
     ScaleAddVec(&extra->moveVelocity, &extra->moveAccel, scale, &extra->moveVelocity);
 
     switch (extra->surface & SURFACE_TYPE_MASK) {
-    case 0x200:
-    case 0x800:
-    case 0xA00:
+    case SURFACE_ROUGH_200:
+    case SURFACE_ROUGH_800:
+    case SURFACE_ROUGH_A00:
         scale = 0.2f * ((-SURFACE_GRIP(extra->surface)) / 128.0f) + 0.8f;
         break;
     default:
@@ -2139,7 +2139,7 @@ void UpdateGroundLedgeProbeMovementState(Actor *actor, RenderSlotExtraData *extr
     ClearMoveInput(extra);
 
     if (found != NULL) {
-        if (((extra->surface & SURFACE_TYPE_MASK) != 0xB00) && (found->normal.y < 0.17364818f)) {
+        if (((extra->surface & SURFACE_TYPE_MASK) != SURFACE_B00) && (found->normal.y < 0.17364818f)) {
             goto ledge_search;
         }
 
@@ -2203,7 +2203,7 @@ ledge_search:
             if (DotVec(&actor->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
                 s32 sel = extra->surface & SURFACE_TYPE_MASK;
 
-                if (sel == 0x200 || sel == 0x800 || sel == 0xA00) {
+                if (sel == SURFACE_ROUGH_200 || sel == SURFACE_ROUGH_800 || sel == SURFACE_ROUGH_A00) {
                     scale = 0.8f * (-9.81f * extra->scale);
                 } else {
                     scale = -9.81f * extra->scale;
@@ -2238,13 +2238,13 @@ ledge_search:
     {
         s32 sel = extra->surface & SURFACE_TYPE_MASK;
         switch (sel) {
-        case 0x400:
+        case SURFACE_SLIDE_400:
             SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_400);
             break;
-        case 0x300:
+        case SURFACE_SLIDE_300:
             SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_300);
             break;
-        case 0x700:
+        case SURFACE_SLIDE_700:
             SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_700);
             break;
         default: {
@@ -2256,7 +2256,7 @@ ledge_search:
             }
             if (IsDustCloudActive() != 0) {
                 s32 sel2 = extra->surface & SURFACE_TYPE_MASK;
-                if ((sel2 != 0x200 && sel2 != 0x800) || dirSq < 0.1f) {
+                if ((sel2 != SURFACE_ROUGH_200 && sel2 != SURFACE_ROUGH_800) || dirSq < 0.1f) {
                     StopDustCloud();
                 }
             }
@@ -3027,7 +3027,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
 
             {
                 s32 hi = obj->surface & SURFACE_TYPE_MASK;
-                if (hi == 0x500) {
+                if (hi == SURFACE_SLIDE_SLOPE) {
                     Vec *groundNormal = &g_scene->octree->cachedPlane.normal;
 
                     /* slide the stored velocity along the ground plane */
@@ -3035,10 +3035,10 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
                     ClearMoveInput(obj);
                     SetMovementPose(actor, MOVEMENT_POSE_SLIDE_SLOPE);
                     return;
-                } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || SURFACE_GRIP(obj->surface) < 0) {
+                } else if (hi == SURFACE_SLIDE_300 || hi == SURFACE_SLIDE_700 || hi == SURFACE_SLIDE_400 || SURFACE_GRIP(obj->surface) < 0) {
                     /* keep half the stored velocity's component along the facing */
                     along = DotVec(&actor->rot[2], &obj->velocity) / 2.0f;
-                    MoveAlongFacingInPose(actor, obj, along, hi == 0x300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : hi == 0x700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : hi == 0x400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
+                    MoveAlongFacingInPose(actor, obj, along, hi == SURFACE_SLIDE_300 ? MOVEMENT_POSE_SLIDE_GROUND_300 : hi == SURFACE_SLIDE_700 ? MOVEMENT_POSE_SLIDE_GROUND_700 : hi == SURFACE_SLIDE_400 ? MOVEMENT_POSE_SLIDE_GROUND_400 : MOVEMENT_POSE_SKID);
                     return;
                 } else {
                     AbandonGroundMovement(actor, obj);
@@ -3930,13 +3930,13 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
 
     kind = extra->pose;
     surface = extra->surface & SURFACE_TYPE_MASK;
-    if (kind == MOVEMENT_POSE_SLIDE_GROUND_300 && surface != 0x300) {
+    if (kind == MOVEMENT_POSE_SLIDE_GROUND_300 && surface != SURFACE_SLIDE_300) {
         JitterHeading(extra, 0.0f);
         if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
             AbandonGroundMovement(actor, extra);
         }
-    } else if (kind == MOVEMENT_POSE_SLIDE_GROUND_700 && surface != 0x700) {
-        if (surface == 0x400) {
+    } else if (kind == MOVEMENT_POSE_SLIDE_GROUND_700 && surface != SURFACE_SLIDE_700) {
+        if (surface == SURFACE_SLIDE_400) {
             SetMovementPose(actor, MOVEMENT_POSE_SLIDE_GROUND_400);
         } else {
             if (!HopOffGround(actor, extra)) {
@@ -4046,7 +4046,7 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
 
     extra->velocity = extra->moveVelocity;
 
-    if ((extra->surface & SURFACE_TYPE_MASK) != 0x500) {
+    if ((extra->surface & SURFACE_TYPE_MASK) != SURFACE_SLIDE_SLOPE) {
         JitterHeading(extra, 0.5235988f);
         if (!LaunchLedgeMarker(actor, extra, -1.0471976f, 0.5f, 1.0f)) {
             AbandonGroundMovement(actor, extra);
@@ -4246,7 +4246,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
 
         obj->velocity = obj->moveVelocity;
 
-        if ((obj->surface & SURFACE_TYPE_MASK) != 0x400) {
+        if ((obj->surface & SURFACE_TYPE_MASK) != SURFACE_SLIDE_400) {
             if (obj->flags & RENDER_SLOT_GROUND_DAMPED) {
                 if (!HopOffGround(actor, obj)) {
                     AbandonGroundMovement(actor, obj);
@@ -4926,13 +4926,13 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
             s32 idx;
 
             switch (sel2) {
-            case 0x400:
+            case SURFACE_SLIDE_400:
                 idx = MOVEMENT_POSE_SLIDE_GROUND_400;
                 break;
-            case 0x700:
+            case SURFACE_SLIDE_700:
                 idx = MOVEMENT_POSE_SLIDE_GROUND_700;
                 break;
-            case 0x300:
+            case SURFACE_SLIDE_300:
                 idx = MOVEMENT_POSE_SLIDE_GROUND_300;
                 break;
             case SURFACE_NO_GROUND:
