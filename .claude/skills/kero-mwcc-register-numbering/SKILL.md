@@ -76,6 +76,19 @@ Lowest to highest:
   expression that strength reduction replaces, does not exist.
   DrawVsArenaPlayerRows: giving the second loop its own counter instead of
   reusing `row` removed a split temp (16 -> 8).
+- **Constant reuse only between @ objects.** PCode value numbering
+  (optimizer/ValueNumbering.c, PC_LI case) records and reuses an `li`/`lis`
+  constant only when the destination is inside the coalesce window
+  [gGPRCoalesceFirst, gGPRCoalesceLast] (backend/Registers.c), which spans
+  the `@` objects (inline locals, temps, split webs) and stops at codegen.
+  So a retail `mr rA, rB` where both hold the same constant means both
+  values are `@` objects; a named local always gets its own `li`.
+  FindGroundReachFraction: one counter `i` reused for four loops and the
+  surface-bits local reused as the result turned the later counters and the
+  result into split temps, giving the walk-back loop's `mr r27, r28` (23 -> 0).
+- **Wrapper depth reorders sibling inlines.** UpdateJumpToFlyMovementState
+  matched once AdvanceTrackCursorAtVia was called directly instead of
+  through a one-line NextTrackNodeVia wrapper (see breadth-first above).
 - **Memory forces aliasing.** Stores through `*(volatile T *)ADDR` define
   every address-taken local, so expression propagation keeps earlier loads
   in place; stores to an AT_ADDRESS object do not (DrawSaveSlotSelectScreen:
