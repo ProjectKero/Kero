@@ -643,10 +643,10 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 
     if (pad->trg & PAD_BUTTON_A) {
         if (g_levelTransitionParams.exitReason == LEVEL_MODE_VS_TOTAL_SCORE) {
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_FRONT_END;
         } else {
-            g_gameStateFlags |= 0x1000;
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
         }
     }

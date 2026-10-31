@@ -838,7 +838,7 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
             memcpy(&g_saveDataBuffer, data, sizeof(SaveDataBuffer));
             state->savedSlotCount = 0;
             for (j = 0; j < 4; j++) {
-                if (g_saveDataBuffer.slots[j].kdMagic == 0x4B44) {
+                if (g_saveDataBuffer.slots[j].kdMagic == SAVE_SLOT_MAGIC_KD) {
                     if (g_saveDataBuffer.usedSlotMask & (1 << j)) {
                         state->savedSlotCount = (state->savedSlotCount + 1);
                     } else {
@@ -1648,7 +1648,7 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
         SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_VTX);
         SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_VTX);
 
-        if (slot->kdMagic == 0x4B44) {
+        if (slot->kdMagic == SAVE_SLOT_MAGIC_KD) {
             u32 minutes = slot->playSeconds / 60;
 
             labelY = 75.0f + frame->y0;
@@ -1794,7 +1794,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     }
     FlushChannelState();
 
-    if (g_saveDataBuffer.slots[state->cursor].kdMagic == 0x4B44) {
+    if (g_saveDataBuffer.slots[state->cursor].kdMagic == SAVE_SLOT_MAGIC_KD) {
         SaveSlotData *slot = &g_saveDataBuffer.slots[state->cursor];
         s32 shown;
 

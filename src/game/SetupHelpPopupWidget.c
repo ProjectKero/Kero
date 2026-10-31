@@ -9,6 +9,23 @@
 #include "game/SaveSlotState.h"
 #include "game/TextureCacheEntry.h"
 
+/* The four categories of the hintSeen bitmap, named for the popup headings in
+ * g_helpPopupStyleTexts (toys, objects, fashion, redecorating). */
+#define HINT_TOYS_FIRST 0
+#define HINT_TOYS_COUNT 10
+#define HINT_OBJECTS_FIRST 10
+#define HINT_OBJECTS_COUNT 10
+#define HINT_FASHION_FIRST 20
+#define HINT_FASHION_COUNT 6
+#define HINT_MAKEOVER_FIRST 26
+#define HINT_MAKEOVER_COUNT 8
+#define HINT_RANGE(first, count) ((((s64) 1 << (count)) - 1) << (first))
+#define HINT_RANGE_TOYS HINT_RANGE(HINT_TOYS_FIRST, HINT_TOYS_COUNT)
+#define HINT_RANGE_OBJECTS HINT_RANGE(HINT_OBJECTS_FIRST, HINT_OBJECTS_COUNT)
+#define HINT_RANGE_FASHION HINT_RANGE(HINT_FASHION_FIRST, HINT_FASHION_COUNT)
+#define HINT_RANGE_MAKEOVER HINT_RANGE(HINT_MAKEOVER_FIRST, HINT_MAKEOVER_COUNT)
+#define HINT_RANGE_ALL HINT_RANGE(0, HINT_MAKEOVER_FIRST + HINT_MAKEOVER_COUNT)
+
 /* Adds a popup item for each of the `count` hints from `first` on that the
  * current save slot has seen, texts from `table`; the first one added is
  * the default selection (flag 8). */
@@ -103,7 +120,7 @@ shared_b:
         lineCount = 4;
         node->style = 3;
         recordCursor = 0;
-        if (!(g_currentSaveSlot->hintSeen & 0x3FFFFFFFFLL)) {
+        if (!(g_currentSaveSlot->hintSeen & HINT_RANGE_ALL)) {
             lineStateMask |= 0x10;
         }
         break;
@@ -121,16 +138,16 @@ shared_b:
         boxX = 0x9C;
         boxY = 0x98;
         lineCount = 4;
-        if (!(g_currentSaveSlot->hintSeen & 0x3FFLL)) {
+        if (!(g_currentSaveSlot->hintSeen & HINT_RANGE_TOYS)) {
             lineStateMask |= 1;
         }
-        if (!(g_currentSaveSlot->hintSeen & 0xFFC00LL)) {
+        if (!(g_currentSaveSlot->hintSeen & HINT_RANGE_OBJECTS)) {
             lineStateMask |= 2;
         }
-        if (!(g_currentSaveSlot->hintSeen & 0x3F00000LL)) {
+        if (!(g_currentSaveSlot->hintSeen & HINT_RANGE_FASHION)) {
             lineStateMask |= 4;
         }
-        if (!(g_currentSaveSlot->hintSeen & 0x3FC000000LL)) {
+        if (!(g_currentSaveSlot->hintSeen & HINT_RANGE_MAKEOVER)) {
             lineStateMask |= 8;
         }
         recordCursor = 0;
@@ -139,25 +156,25 @@ shared_b:
     case 10:
         boxX = 0x7C;
         boxY = 0x50;
-        AddHintListItems(node, g_hintItems00, 0, 0xA);
+        AddHintListItems(node, g_hintItems00, HINT_TOYS_FIRST, HINT_TOYS_COUNT);
         node->style = 6;
         goto tail;
     case 11:
         boxX = 0x7C;
         boxY = 0x50;
-        AddHintListItems(node, g_hintItems10, 0xA, 0xA);
+        AddHintListItems(node, g_hintItems10, HINT_OBJECTS_FIRST, HINT_OBJECTS_COUNT);
         node->style = 7;
         goto tail;
     case 12:
         boxX = 0x7C;
         boxY = 0x80;
-        AddHintListItems(node, g_hintItems20, 0x14, 6);
+        AddHintListItems(node, g_hintItems20, HINT_FASHION_FIRST, HINT_FASHION_COUNT);
         node->style = 8;
         goto tail;
     case 13:
         boxX = 0x7C;
         boxY = 0x68;
-        AddHintListItems(node, g_hintItems26, 0x1A, 8);
+        AddHintListItems(node, g_hintItems26, HINT_MAKEOVER_FIRST, HINT_MAKEOVER_COUNT);
         node->style = 9;
         goto tail;
     case 14:

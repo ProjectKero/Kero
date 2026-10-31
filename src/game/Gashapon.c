@@ -570,7 +570,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             if (pad->trg & PAD_BUTTON_B) {
                 PlayUISound(SFX_MENU_CANCEL);
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
-                g_gameStateFlags |= 0x1000;
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 state->phase = GASHAPON_PHASE_LEAVE;
             } else if (g_currentSaveSlot->money < 0x7D0U) {
                 state->phase = GASHAPON_PHASE_NO_MONEY;
@@ -599,7 +599,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             if (state->pads[0]->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) {
                 PlayUISound(SFX_MENU_CANCEL);
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
-                g_gameStateFlags |= 0x1000;
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 state->phase = GASHAPON_PHASE_LEAVE;
             }
             break;

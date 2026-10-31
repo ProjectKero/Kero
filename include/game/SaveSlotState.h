@@ -87,6 +87,8 @@ typedef enum ClipId {
 
 /* One 0x100-byte save slot: a player's profile and progress (see
  * g_currentSaveSlot below). */
+#define SAVE_SLOT_MAGIC_KD 0x4B44 /* "KD", SaveSlotData.kdMagic of an initialised slot */
+
 typedef struct SaveSlotData {
     u16 kdMagic; /* +0x0 - "KD" (0x4B44) tag written only at fresh-slot
                    * creation (game/SaveSlotSelect.c); the per-slot "this slot
