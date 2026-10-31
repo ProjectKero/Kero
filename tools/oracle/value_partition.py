@@ -54,7 +54,9 @@ class Graph:
             if n < 32 or not v.get('neighbors') and v.get('degree') is None:
                 continue
             self.nodes[n] = {x['vreg'] for x in v.get('neighbors', [])}
-            self.cost[n] = (v.get('pushed') or {}).get('cost', 0) or 0
+            # the cost Coloring_SimplifyGraph divides by the degree to pick a spill candidate; every node's
+            # (needs tools/oracle/patches/mwcc-spill-cost.patch), else only the candidates' that were pushed
+            self.cost[n] = v.get('spill_cost', (v.get('pushed') or {}).get('cost', 0) or 0)
             p = v.get('phys')
             self.phys[n] = p if isinstance(p, int) else None
         # make the edge sets symmetric among virtual nodes

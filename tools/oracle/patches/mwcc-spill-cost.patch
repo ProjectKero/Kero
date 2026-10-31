@@ -1,0 +1,15 @@
+diff --git a/crates/mwcc-trace/src/allocation.rs b/crates/mwcc-trace/src/allocation.rs
+index ff0266d..7ffb3f2 100644
+--- a/crates/mwcc-trace/src/allocation.rs
++++ b/crates/mwcc-trace/src/allocation.rs
+@@ -405,6 +405,10 @@ pub fn analyze(allocation: &Allocation, version: Version) -> Value {
+             }
+             if let Some(n) = node {
+                 let r = last.unwrap();
++                // the spill cost Coloring_SimplifyGraph divides by the degree (uses 2w, defs w)
++                if let Some((_, cost)) = r.order.iter().find(|(i, _)| *i == number) {
++                    entry["spill_cost"] = json!(cost);
++                }
+                 entry["degree"] = json!(n.degree);
+                 entry["graph_flags"] = json!(n.flags);
+                 entry["neighbors"] = json!(n.neighbors.iter().map(|v| json!({"vreg": v, "phys": if *v < 32 { *v as i32 }
