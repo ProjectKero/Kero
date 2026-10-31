@@ -112,12 +112,32 @@ def colour_in_order(g, order):
 
 
 class State:
-    def __init__(self, g, order, bands, merged, edits, moved=frozenset()):
-        self.g, self.order, self.bands, self.merged, self.edits = g, order, bands, merged, edits
-        self.moved = moved
+    """An edit set: the order, the bands, the merges (as (keep, drop) pairs on the base graph, so a kept
+    state does not hold a graph copy), the edits made."""
+    base = None
+
+    def __init__(self, g, order, bands, merged, edits, moved=frozenset(), pairs=()):
+        self.order, self.bands, self.merged, self.edits = order, bands, merged, edits
+        self.moved, self.pairs = moved, pairs
+        self._g = g if pairs else None
+
+    @property
+    def g(self):
+        if not self.pairs:
+            return State.base
+        if self._g is None:
+            g = State.base.copy()
+            for keep, drop in self.pairs:
+                g.merge(keep, drop)
+            self._g = g
+        return self._g
+
+    def drop_graph(self):
+        self._g = None
 
     def key(self):
-        return (tuple(self.order), tuple(sorted((k, tuple(v)) for k, v in self.merged.items())))
+        # a hash, not the tuple: the seen set holds hundreds of thousands of these
+        return hash((tuple(self.order), tuple(sorted((k, tuple(v)) for k, v in self.merged.items()))))
 
 
 def moves(st, lab, wrongset):
@@ -141,7 +161,7 @@ def moves(st, lab, wrongset):
             o = rest[:pos] + [n] + rest[pos:]
             b = dict(bands)
             b[n] = newband
-            return State(st.g, o, b, st.merged, st.edits + [what], st.moved | {n})
+            return State(None, o, b, st.merged, st.edits + [what], st.moved | {n}, st.pairs)
 
         if n not in focus and not (k == 'named' and not FOCUS):
             continue
@@ -179,7 +199,7 @@ def moves(st, lab, wrongset):
                 m2.setdefault(keep, []).extend([drop] + m2.pop(drop, []))
                 o = [x for x in order if x != drop]
                 yield State(g2, o, st.bands, m2, st.edits + [f'merge: {show(drop, lab)} kept in {show(keep, lab)}'],
-                            st.moved | {keep, drop})
+                            st.moved | {keep, drop}, st.pairs + ((keep, drop),))
 
 
 def show(n, lab):
@@ -211,7 +231,8 @@ def main():
     if not bw:
         return
     bands = {n: band_of(lab.get(n, ('codegen',))[0]) for n in order}
-    beam = [State(g, order, bands, {}, [])]
+    State.base = g
+    beam = [State(None, order, bands, {}, [])]
     seen = {beam[0].key()}
     best = []
     import heapq
@@ -227,6 +248,7 @@ def main():
                 seen.add(kk)
                 count += 1
                 w = wrong(colour_in_order(nx.g, nx.order), targets, nx.merged)
+                nx.drop_graph()
                 tick += 1
                 item = (len(w), len(nx.edits), tick, nx)
                 if len(w) < len(bw):

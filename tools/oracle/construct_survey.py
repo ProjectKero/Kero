@@ -40,7 +40,10 @@ def run(job):
     func, cls, a = job
     path = os.path.join(a.out, f'{func}.{cls}.txt')
     if os.path.exists(path) and not a.redo:
-        return path, 'skipped'
+        with open(path, encoding='utf-8') as fh:
+            done = '# exit 0,' in fh.read(300)
+        if done:
+            return path, 'skipped'  # a run that failed (killed, crashed) is run again
     t0 = time.time()
     cmd = [sys.executable, os.path.join(HERE, 'construct_search.py'), func, '--class', cls,
            '--depth', str(a.depth), '--beam', str(a.beam), '--per-set', str(a.per_set)]
