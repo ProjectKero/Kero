@@ -1004,10 +1004,18 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
     return FALSE;
 }
 
+/* Moves the face frame (point `p`, edges `e1`, `e2`) from corner `v0` to
+ * corner `v2`, for the quad's other triangle. */
+static inline void RebaseQuadFrame(Vec *p, Vec *e1, Vec *e2, Vec *v0, Vec *v1, Vec *v2, Vec *v3) {
+    SubVec(e1, v1, v2);
+    SubVec(e2, v3, v2);
+    SubAddVec(p, v0, v2, p);
+}
+
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 98.95% (fuzzy) 56 (objcmp) 56 (rawdiff) equivalent
+ * @note Match: 99.54% (fuzzy) 31 (objcmp) 31 (rawdiff) equivalent
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and
@@ -1094,9 +1102,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             GetBarycentric(&p, &e1, &e2, &u, &v);
             w = 1.0f - (u + v);
             if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f || w < 0.0f || w > 1.0f) {
-                SubVec(&e1, v1, v2);
-                SubVec(&e2, v3, v2);
-                SubAddVec(&p, v0, v2, &p);
+                RebaseQuadFrame(&p, &e1, &e2, v0, v1, v2, v3);
                 GetBarycentric(&p, &e1, &e2, &u, &v);
                 if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f) {
                     continue;

@@ -371,10 +371,25 @@ static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *d
     }
 }
 
+/* Puts the body back at its home position, idle, facing the home direction. */
+static inline void PutSalamanderBodyHome(SalamanderExtraData *state) {
+    GetSalamanderBody(state)->pos = state->home;
+    SwitchAnimChannel(GetSalamanderBody(state), 0);
+    FaceBasisAlong(GetSalamanderBody(state)->rot, &state->homeForward);
+}
+
+/* Whether the salamander can take `player` now: at its mouth, and not while the round is ending. */
+static inline BOOL CanSalamanderGrab(SalamanderExtraData *state, Actor *player) {
+    if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
+        return FALSE;
+    }
+    return IsPlayerAtMouth(state, player);
+}
+
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 99.46% (fuzzy) 58 (objcmp) 58 (rawdiff) equivalent
+ * @note Match: 99.70% (fuzzy) 36 (objcmp) 36 (rawdiff) equivalent
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -419,11 +434,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         if (player != NULL) {
             BOOL near;
 
-            if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
-                near = FALSE;
-            } else {
-                near = IsPlayerAtMouth(state, player);
-            }
+            near = CanSalamanderGrab(state, player);
             if (near) {
                 state->rider = player;
                 if (DotVec(&player->rot[2], &GetSalamanderBody(state)->rot[2]) > 0.0f) {
@@ -466,9 +477,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
 
         bodyExtra->flags &= 0xBFFFFFFF;
         bodyExtra->pendingAnim = -1;
-        GetSalamanderBody(state)->pos = state->home;
-        SwitchAnimChannel(GetSalamanderBody(state), 0);
-        FaceBasisAlong(GetSalamanderBody(state)->rot, &state->homeForward);
+        PutSalamanderBodyHome(state);
         state->flags = 0;
         state->flags |= 1;
         state->timer = 0.0f;
