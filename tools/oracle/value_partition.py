@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""Which values share a virtual register in retail? A search over the allocator's own graph.
+
+    MWCC_ORACLE_ROOT=... python tools/oracle/value_partition.py FUNC [--class GPR|FPR] [--depth 2] [--source FILE]
+
+When a function's code is retail's except for registers (tools/asm_equiv.py:
+EQUIVALENT), every value has retail's live range, so the value-level
+interference is retail's too. What can still differ is how values are
+grouped into virtual registers (a variable reused for two values, or one
+value split into two webs) and how those registers are numbered. trace.search
+only renumbers and edits edges; this models the grouping.
+
+It reads the last colouring round of FUNC from the oracle (every node, its
+neighbours, the mask) and retail's register for each node (trace.target,
+whose per-instruction votes also show a node retail splits), replays
+Coloring_SimplifyGraph and Coloring_SelectColors exactly (checked against the
+compiler's own colours first), and then searches merges: two nodes that do
+not interfere and that retail gives the same register become one node, with
+both neighbour sets, numbered as either one. It reports the merge sets that
+make the replay give retail's registers, best first. Each merge names two
+values to put in one variable (or one copy the compiler should coalesce);
+mapping that back to source is the person's job, helped by the node labels
+(their line and kind, from numbering.py's report).
+"""
+import argparse
+import itertools
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lever_sweep as ls  # noqa: E402
+from _env import Engine, Trace, Unit, ROOT  # noqa: E402
+
+NONVOLATILE = {'GPR': list(range(31, 13, -1)), 'FPR': list(range(31, 13, -1))}
+
+
+class Graph:
+    def __init__(self, cls_info, cls):
+        self.cls = cls
+        self.k = cls_info['k']
+        self.mask = cls_info['mask']
+        self.nodes = {}     # number -> set of neighbour numbers (physical ones < 32 included)
+        self.cost = {}
+        self.phys = {}
+        self.coalesced = set()
+        for v in cls_info['vregs']:
+            n = v['vreg']
+            if v.get('state') == 'coalesced':
+                self.coalesced.add(n)
+                continue
+            if n < 32 or not v.get('neighbors') and v.get('degree') is None:
+                continue
+            self.nodes[n] = {x['vreg'] for x in v.get('neighbors', [])}
+            self.cost[n] = (v.get('pushed') or {}).get('cost', 0) or 0
+            p = v.get('phys')
+            self.phys[n] = p if isinstance(p, int) else None
+        # make the edge sets symmetric among virtual nodes
+        for a, ns in list(self.nodes.items()):
+            for b in ns:
+                if b >= 32 and b in self.nodes:
+                    self.nodes[b].add(a)
+
+    def copy(self):
+        g = Graph.__new__(Graph)
+        g.cls, g.k, g.mask, g.cost, g.phys, g.coalesced = self.cls, self.k, self.mask, self.cost, self.phys, self.coalesced
+        g.nodes = {n: set(s) for n, s in self.nodes.items()}
+        return g
+
+    def merge(self, keep, drop):
+        """drop's value joins keep's node (keep's number)."""
+        for b in self.nodes.pop(drop):
+            if b >= 32 and b in self.nodes:
+                self.nodes[b].discard(drop)
+                if b != keep:
+                    self.nodes[b].add(keep)
+            if b != keep:
+                self.nodes[keep].add(b)
+        self.nodes[keep].discard(drop)
+
+    def colour(self):
+        """Coloring_SimplifyGraph + Coloring_SelectColors: number -> register."""
+        order = sorted(self.nodes)
+        degree = {n: len(self.nodes[n]) for n in order}
+        removed, stack = set(), []
+
+        def scan():
+            changed = False
+            for n in order:
+                if n in removed:
+                    continue
+                if degree[n] < self.k:
+                    removed.add(n)
+                    stack.append(n)
+                    for b in self.nodes[n]:
+                        if b in degree:
+                            degree[b] -= 1
+                    changed = True
+            return changed
+
+        while scan():
+            pass
+        while len(removed) < len(order):
+            rest = [n for n in order if n not in removed]
+            best = min(rest, key=lambda n: (self.cost.get(n, 0) / max(degree[n], 1), -rest.index(n)))
+            removed.add(best)
+            stack.append(best)
+            for b in self.nodes[best]:
+                if b in degree:
+                    degree[b] -= 1
+            while scan():
+                pass
+        colours = self.mask
+        claim = [r for r in NONVOLATILE[self.cls] if not (self.mask >> r) & 1]
+        out = {}
+        for n in reversed(stack):
+            avail = colours
+            for b in self.nodes[n]:
+                c = b if b < 32 else out.get(b)
+                if c is not None:
+                    avail &= ~(1 << c)
+            if avail:
+                out[n] = (avail & -avail).bit_length() - 1
+            else:
+                while claim and (colours >> claim[0]) & 1:
+                    claim.pop(0)
+                if not claim:
+                    out[n] = None
+                    continue
+                c = claim.pop(0)
+                colours |= 1 << c
+                out[n] = c
+        return out
+
+
+def load(func, cls, source=None):
+    unit_name = ls.unit_of(func)
+    with Engine(project=ROOT) as engine:
+        unit = Unit(engine, unit_name)
+        src = unit.info['source']
+        text = open(source or os.path.join(ROOT, src), encoding='utf-8').read()
+        r = engine.call_one('oracle.trace', handle=unit.handle, files={src: text}, function=func,
+                            views={'schedule': True})
+        info = r['document']['functions'][0]['classes'][cls]
+        tr = Trace(engine, unit, files={src: text}, function=func)
+        t = tr.target(func, class_=cls)['result']
+    targets = {int(k): v for k, v in t['targets'].items()}
+    split = {int(k): sorted(int(c) for c in v) for k, v in t.get('votes', {}).items() if len(v) > 1}
+    return Graph(info, cls), targets, split, info
+
+
+def wrong(colours, targets, merged):
+    """Nodes (and merged-in nodes) whose replayed register is not retail's."""
+    bad = []
+    for n, c in colours.items():
+        for m in [n] + merged.get(n, []):
+            if m in targets and targets[m] != c:
+                bad.append(m)
+    return bad
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('func')
+    ap.add_argument('--class', dest='cls', default='GPR')
+    ap.add_argument('--depth', type=int, default=2, help='merges stacked (beam search)')
+    ap.add_argument('--beam', type=int, default=40)
+    ap.add_argument('--source')
+    a = ap.parse_args()
+    g, targets, split, info = load(a.func, a.cls, a.source)
+    ours = g.colour()
+    mism = [n for n in g.nodes if g.phys.get(n) is not None and ours.get(n) != g.phys[n]]
+    print(f'== {a.func} {a.cls}: {len(g.nodes)} nodes, K={g.k}; replay vs compiler: '
+          f'{"exact" if not mism else f"{len(mism)} differ {mism[:8]}"}')
+    if mism:
+        sys.exit('the replay does not reproduce the compiler; fix the model first')
+    base_wrong = wrong(ours, targets, {})
+    print(f'   wrong against retail: {sorted(base_wrong)}')
+    if split:
+        print(f'   retail splits: ' + ', '.join(f'%{n} -> {v}' for n, v in split.items()))
+    # candidate merges: non-adjacent, same retail register, both virtual
+    cands = [(x, y) for x, y in itertools.combinations(sorted(g.nodes), 2)
+             if x in targets and y in targets and targets[x] == targets[y] and y not in g.nodes[x]]
+    print(f'   {len(cands)} candidate merges')
+    beam = [(len(base_wrong), [], g, {})]
+    seen = set()
+    results = []
+    for depth in range(a.depth):
+        nxt = []
+        for score, path, gg, merged in beam:
+            for x, y in cands:
+                if x not in gg.nodes or y not in gg.nodes or y in gg.nodes[x]:
+                    continue
+                for keep, drop in ((x, y), (y, x)):
+                    key = frozenset(path + [(keep, drop)])
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    g2 = gg.copy()
+                    g2.merge(keep, drop)
+                    m2 = {k: list(v) for k, v in merged.items()}
+                    m2.setdefault(keep, []).extend([drop] + m2.pop(drop, []))
+                    w = wrong(g2.colour(), targets, m2)
+                    nxt.append((len(w), path + [(keep, drop)], g2, m2))
+                    if len(w) < len(base_wrong):
+                        results.append((len(w), path + [(keep, drop)], w))
+        nxt.sort(key=lambda r: r[0])
+        beam = nxt[:a.beam]
+        if any(r[0] == 0 for r in results):
+            break
+    results.sort(key=lambda r: (r[0], len(r[1])))
+    shown = 0
+    for w, path, bad in results:
+        print(f'   {w} wrong: ' + ' + '.join(f'%{d} into %{k}' for k, d in path) + (f'  (left {sorted(bad)})' if bad else ''))
+        shown += 1
+        if shown >= 15:
+            break
+    if not results:
+        print('   no merge set lowers the wrong count')
+
+
+if __name__ == '__main__':
+    main()
