@@ -123,7 +123,7 @@ Actor *InitDinoBird(Actor *source, Actor *target) {
     extra->anchor = target;
     extra->carrier = source;
     extra->flags = 0;
-    extra->state = 0;
+    extra->state = DINO_BIRD_STATE_CATCH;
     AppendPoint(actor);
     AppendPoint(actor);
     return actor;
@@ -319,7 +319,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
 
         ctx->time = ctx->splineA.knots[1];
         SetMovementPose(ctx->rider, MOVEMENT_POSE_CARRIED);
-        ctx->state = 1;
+        ctx->state = DINO_BIRD_STATE_HOOK;
         ctx->splineA.points[0].x = ctx->rider->pos.x;
         ctx->splineA.points[0].y = ctx->rider->pos.y;
         ctx->splineA.points[0].z = ctx->rider->pos.z;
@@ -428,7 +428,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         carrier = ctx->carrier;
         StartActorEvent(carrier, 0xB);
         owner->animSpeed = 1.1f;
-        ctx->state = 3;
+        ctx->state = DINO_BIRD_STATE_RIDE;
         return 1;
     }
     if (fabsf(owner->rootDelta.y) >= 1e-07f) {
@@ -498,7 +498,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         SwitchAnimChannel(ctx->carrier, 3);
         owner->animSpeed = 1.0f;
         owner->flags |= RENDER_SLOT_ANIM_HOLD;
-        ctx->state = 5;
+        ctx->state = DINO_BIRD_STATE_FINISH_ANIM;
         return 1;
     }
     EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, &spline, t);
@@ -563,7 +563,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Rend
     if (owner->flags & RENDER_SLOT_ANIM_DONE) {
         owner->flags &= ~RENDER_SLOT_ANIM_HOLD;
         owner->pendingAnim = 2;
-        ctx->state = 6;
+        ctx->state = DINO_BIRD_STATE_RETURN;
         return 1;
     }
     if (owner->animTime > 0x28A && (ctx->flags & DINO_BIRD_FLAG_LIFTED)) {
@@ -629,7 +629,7 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
         ctx->time = 0.0f;
         ctx->segment = 0;
         SwitchAnimChannel(ctx->carrier, 0);
-        ctx->state = 0;
+        ctx->state = DINO_BIRD_STATE_CATCH;
         StartActorEvent(ctx->carrier, 0xA);
         ctx->eventTimer = 0.0f;
     } else {
@@ -681,26 +681,26 @@ void TickDinoBird(Scene *scene, Actor *actor) {
 
     AdvanceAnimTimerAndEvaluate(ctx->carrier, scene->frameDt);
     switch (ctx->state) {
-    case 0:
+    case DINO_BIRD_STATE_CATCH:
         UpdateDinoBirdCatchState(scene, actor, ctx, owner);
         break;
-    case 1:
+    case DINO_BIRD_STATE_HOOK:
         owner->flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_PIN_ROOT;
         SwitchAnimChannel(ctx->carrier, 1);
-        ctx->state = 2;
+        ctx->state = DINO_BIRD_STATE_WAIT;
         break;
-    case 2:
+    case DINO_BIRD_STATE_WAIT:
         if (UpdateDinoBirdWaitState(scene, actor, ctx, owner) == 0) {
             break;
         }
-    case 3:
+    case DINO_BIRD_STATE_RIDE:
         if (UpdateDinoBirdRideState(scene, actor, ctx, owner) == 0) {
             break;
         }
-    case 5:
+    case DINO_BIRD_STATE_FINISH_ANIM:
         UpdateDinoBirdState(scene, actor, ctx, owner);
         break;
-    case 6:
+    case DINO_BIRD_STATE_RETURN:
         TickDinoBirdReturn(scene, ctx, &spline);
         break;
     }

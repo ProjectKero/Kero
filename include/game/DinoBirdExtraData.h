@@ -19,13 +19,24 @@ typedef struct CarrierSpline {
 #define DINO_BIRD_FLAG_LIFTED 2       /* the lift animation has passed its marker */
 #define DINO_BIRD_FLAG_RIDE_STARTED 4 /* the ride has been set up */
 
+/* DinoBirdExtraData.state: the bird catches a standing player, carries it along its looping spline
+ * and brings it back. */
+typedef enum DinoBirdState {
+    DINO_BIRD_STATE_CATCH = 0,       /* waits for a player to catch (UpdateDinoBirdCatchState) */
+    DINO_BIRD_STATE_HOOK = 1,        /* switches the carrier to animation 1 */
+    DINO_BIRD_STATE_WAIT = 2,        /* UpdateDinoBirdWaitState; falls through into RIDE when it ends */
+    DINO_BIRD_STATE_RIDE = 3,        /* carries the rider along the spline (UpdateDinoBirdRideState) */
+    DINO_BIRD_STATE_FINISH_ANIM = 5, /* the final animation plays (UpdateDinoBirdState) */
+    DINO_BIRD_STATE_RETURN = 6       /* moves back along the spline, then lets go of the rider */
+} DinoBirdState;
+
 /* The state block of a gadget that carries an actor along a looping spline
  * (UpdateDinoBirdState and its siblings). Only the fields those handlers touch
  * are named. */
 typedef struct DinoBirdExtraData {
     AnimBlendState anim;
     Actor *rider;           /* 0x1C: the actor it carries */
-    u8 state;               /* 0x20 */
+    u8 state;               /* 0x20: a DinoBirdState */
     u8 countB;              /* 0x21: control points of splineB */
     u8 countA;              /* 0x22: control points of splineA */
     s8 segment;             /* 0x23: the segment the spline time is in, negative before it starts */
