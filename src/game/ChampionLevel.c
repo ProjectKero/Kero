@@ -2458,7 +2458,7 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
             if (result == 0) {
                 u8 mode = level->playMode;
-                if (mode != LEVEL_MODE_CHAMPION && mode != LEVEL_MODE_SOLO && mode != LEVEL_MODE_3) {
+                if (mode != LEVEL_MODE_CHAMPION && mode != LEVEL_MODE_SOLO && mode != LEVEL_MODE_UNUSED_3) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_FRONT_END;
                 } else {
@@ -2950,7 +2950,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->frogs[0] = NULL;
     rec->frogs[1] = NULL;
     rec->frogs[2] = NULL;
-    if ((level->playMode == LEVEL_MODE_SOLO || level->playMode == LEVEL_MODE_CHAMPION || level->playMode == LEVEL_MODE_3) && entry->id == 0) {
+    if ((level->playMode == LEVEL_MODE_SOLO || level->playMode == LEVEL_MODE_CHAMPION || level->playMode == LEVEL_MODE_UNUSED_3) && entry->id == 0) {
         rec->frogs[0] = rec->frog;
         SpawnCompanionFrog(&rec->frogs[1], g_currentSaveSlot->partyFrogs[1]);
         SpawnCompanionFrog(&rec->frogs[2], g_currentSaveSlot->partyFrogs[2]);

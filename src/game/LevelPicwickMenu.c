@@ -363,7 +363,7 @@ void InitLevelPicwickMenu(LevelPicwickMenuState *screen) {
         break;
     case LEVEL_MODE_SOLO:
     case LEVEL_MODE_CHAMPION:
-    case LEVEL_MODE_3:
+    case LEVEL_MODE_UNUSED_3:
         if (freeRecord != NULL) {
             freeRecord->stockedItems[0] = slot->stockedItems[0];
             freeRecord->stockedItems[1] = slot->stockedItems[1];
@@ -406,7 +406,7 @@ void CopyPlayerCustomization(LevelPicwickMenuState *screen) {
     switch (g_levelTransitionParams.exitReason) {
     case LEVEL_MODE_SOLO:
     case LEVEL_MODE_CHAMPION:
-    case LEVEL_MODE_3:
+    case LEVEL_MODE_UNUSED_3:
     case LEVEL_MODE_TUTORIAL:
         if (found != NULL) {
             slot->stockedItems[0] = found->stockedItems[0];
