@@ -641,7 +641,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
         return -1;
     }
 
-    if (pad->trg & 0x100) {
+    if (pad->trg & PAD_BUTTON_A) {
         if (g_levelTransitionParams.exitReason == 2) {
             g_gameStateFlags |= 0x1000;
             g_nextGameStateIndex = GAME_STATE_FRONT_END;

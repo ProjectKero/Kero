@@ -362,13 +362,13 @@ s32 UpdateJpTitleMenuPhase(void *arg, PadSlot *pad, f32 dt) {
         s32 old = ctx->menuIndex;
         s32 index = old;
 
-        if (pad->trg & 0x100008) {
+        if (pad->trg & (PAD_BUTTON_UP | PAD_SYNTH_STICK_UP)) {
             index = old - 1;
             if (index < 0) {
                 index = 2;
             }
         }
-        if (pad->trg & 0x200004) {
+        if (pad->trg & (PAD_BUTTON_DOWN | PAD_SYNTH_STICK_DOWN)) {
             index += 1;
             if (index > 2) {
                 index = 0;
@@ -383,7 +383,7 @@ s32 UpdateJpTitleMenuPhase(void *arg, PadSlot *pad, f32 dt) {
     }
 
     next = -1;
-    if (pad->trg & 0x100) {
+    if (pad->trg & PAD_BUTTON_A) {
         switch (ctx->menuIndex) {
         case 0: {
             u8 flags = g_currentSaveSlot->championFlags;
@@ -570,13 +570,13 @@ s32 UpdateJpTitleOptionsPhase(void *arg, PadSlot *pad, f32 dt) {
         s32 old = ctx->optionIndex;
         s32 index = old;
 
-        if (pad->trg & 0x100008) {
+        if (pad->trg & (PAD_BUTTON_UP | PAD_SYNTH_STICK_UP)) {
             index = old - 1;
             if (index < 0) {
                 index = 2;
             }
         }
-        if (pad->trg & 0x200004) {
+        if (pad->trg & (PAD_BUTTON_DOWN | PAD_SYNTH_STICK_DOWN)) {
             index += 1;
             if (index > 2) {
                 index = 0;
@@ -588,17 +588,17 @@ s32 UpdateJpTitleOptionsPhase(void *arg, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (pad->trg & 0xC00003) {
+    if (pad->trg & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT | PAD_SYNTH_STICK_LEFT | PAD_SYNTH_STICK_RIGHT)) {
         sound = SFX_MENU_SELECT;
         ctx->option[ctx->optionIndex] = ctx->option[ctx->optionIndex] == 0;
     }
 
     next = -1;
-    if (pad->trg & 0x300) {
+    if (pad->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) {
         CloseWidgetRecord(ctx->widget);
         ctx->widget = NULL;
         ClearPadSlotFlags(1);
-        if (g_currentSaveSlot != NULL && !(pad->trg & 0x200)) {
+        if (g_currentSaveSlot != NULL && !(pad->trg & PAD_BUTTON_B)) {
             if (ctx->option[0] != 0) {
                 g_currentSaveSlot->flags |= OPTION_FLAG_MONO;
                 SetSoundMode(0);

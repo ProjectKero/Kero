@@ -502,13 +502,13 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
                     }
                 }
 
-                if (buttons & 0x200) {
+                if (buttons & PAD_BUTTON_B) {
                     if (record->flags & PAD_TRIGGER_POPUP_CANCELLABLE) {
                         sound = SFX_MENU_CANCEL;
                         record->result = -1;
                         record->flags |= PAD_TRIGGER_POPUP_ANSWERED;
                     }
-                } else if (buttons & 0x100) {
+                } else if (buttons & PAD_BUTTON_A) {
                     u8 c2 = record->itemCount;
                     PadTriggerPopupItem *e2 = record->items;
 

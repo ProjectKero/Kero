@@ -3673,11 +3673,11 @@ void UpdateThrowTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
             SeekTrackCursorToActorHeight(actor, obj);
 
             modeFlags = g_levelData->flags;
-            if (modeFlags & 0x80) {
+            if (modeFlags & LEVEL_FLAG_WEAK_LAUNCH) {
                 sfx = SFX_LAUNCHED_FROG_WEAK;
             } else {
                 sfx = SFX_LAUNCHED_FROG_NORMAL;
-                if (modeFlags & 0x100) {
+                if (modeFlags & LEVEL_FLAG_PERFECT_LAUNCH) {
                     sfx = SFX_LAUNCHED_FROG_PERFECT;
                 }
             }

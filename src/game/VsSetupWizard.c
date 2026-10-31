@@ -789,9 +789,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             break;
         case 1:
             BuildVsPlayerOrder(wizard);
-            if (padTrig & 0x200) {
+            if (padTrig & PAD_BUTTON_B) {
                 PlayUISound(SFX_MENU_CANCEL);
-            } else if (padTrig & 0x100) {
+            } else if (padTrig & PAD_BUTTON_A) {
                 if (wizard->scoringMode != 0) {
                     wizard->optionScale[wizard->optionCursor].target = 1.0f;
                     wizard->optionScale[wizard->optionCursor].rate = 0.3f;
@@ -860,14 +860,14 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             break;
         case 2:
             BuildVsPlayerOrder(wizard);
-            if (padTrig & 0x200) {
+            if (padTrig & PAD_BUTTON_B) {
                 wizard->phase = 1U;
                 wizard->panelX[1].target = 640.0f;
                 wizard->panelX[1].rate = 0.3f;
                 wizard->panelX[0].target = 0.0f;
                 wizard->panelX[0].rate = 0.2f;
                 PlayUISound(SFX_MENU_CANCEL);
-            } else if (padTrig & 0x100) {
+            } else if (padTrig & PAD_BUTTON_A) {
                 optionCursor = wizard->optionCursor;
                 if (optionCursor == 0) {
                     f32 slideRate = 0.2f;
@@ -957,7 +957,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     break;
                 }
             }
-            if (padTrig & 0x200) {
+            if (padTrig & PAD_BUTTON_B) {
                 if (wizard->scoringMode != 0) {
                     wizard->phase = 1U;
                     wizard->panelX[2].target = 640.0f;
@@ -973,7 +973,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 }
                 wizard->noHumanPlayer = 0U;
                 PlayUISound(SFX_MENU_CANCEL);
-            } else if (padTrig & 0x100) {
+            } else if (padTrig & PAD_BUTTON_A) {
                 if (wizard->noHumanPlayer != 0) {
                     PlayUISound(SFX_MENU_NOT_ALLOWED);
                 } else {
@@ -1047,7 +1047,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             }
             break;
         case 4:
-            if (padTrig & 0x200) {
+            if (padTrig & PAD_BUTTON_B) {
                 if (wizard->pickingFrog != 0) {
                     wizard->unlockedItems = (wizard->unlockedItems | (1 << wizard->character[wizard->setupPlayer]));
                     wizard->pickerValue = wizard->character[wizard->setupPlayer];
@@ -1074,7 +1074,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     }
                 }
                 PlayUISound(SFX_MENU_CANCEL);
-            } else if (padTrig & 0x100) {
+            } else if (padTrig & PAD_BUTTON_A) {
                 PlayUISound(SFX_MENU_DECIDE);
                 if (wizard->pickingFrog != 0) {
                     wizard->unlockedGroups = (wizard->unlockedGroups & ~(1 << wizard->frogKind[wizard->setupPlayer]));
@@ -1200,7 +1200,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             pickRowBase = activePlayer * 5;
             gridIcons = wizard->itemIcons[activePlayer];
             pickIcons = &wizard->icons[68 + pickRowBase];
-            if (padTrig & 0x1000) {
+            if (padTrig & PAD_BUTTON_START) {
                 int nextActive;
 
                 wizard->playerPanelX[activePlayer].target = -640.0f;
@@ -1247,7 +1247,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                 subState = wizard->subState;
                 switch (subState) {
                 case 1:
-                    if (padTrig & 0x100) {
+                    if (padTrig & PAD_BUTTON_A) {
                         VsWizardIcon *pickedGridIcon;
 
                         pickedItem = wizard->picks[activePlayer][wizard->listCursor] - 1;
@@ -1344,7 +1344,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
                     }
                     break;
                 case 2:
-                    if (padTrig & 0x100) {
+                    if (padTrig & PAD_BUTTON_A) {
                         pickCount = wizard->pickCount;
                         if (pickCount < 5U) {
                             gridCursor = wizard->gridCursor;

@@ -829,7 +829,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             s32 k;
             for (k = 0; k < 4; k++) {
                 PadSlot *pad = ctx->pads[k];
-                if (pad != NULL && (pad->trg & 0x1F70)) {
+                if (pad != NULL && (pad->trg & (PAD_TRIGGER_Z | PAD_TRIGGER_R | PAD_TRIGGER_L | PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y | PAD_BUTTON_START))) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_FRONT_END;
                 }
@@ -1200,7 +1200,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (pad == NULL || level->prevSubState != 1 || (pad->trg & 0x100)) {
+    if (pad == NULL || level->prevSubState != 1 || (pad->trg & PAD_BUTTON_A)) {
         return 1;
     }
 
@@ -1286,11 +1286,11 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         u32 mask = pad->trg;
 
         view = scene->activeView;
-        if (mask & 0x200) {
+        if (mask & PAD_BUTTON_B) {
             SlideShotHud(&level->shot, 0);
             return 0;
         }
-        if (mask & 0x800) {
+        if (mask & PAD_BUTTON_Y) {
             if (view != &scene->views[1]) {
                 if (view == &scene->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
@@ -1304,7 +1304,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 StartArcChaseCamera(view, &level->sweep, 1);
                 SetArcChaseGoals(view, &level->sweep);
             }
-        } else if (mask & 0x100) {
+        } else if (mask & PAD_BUTTON_A) {
             if (view != &scene->views[0]) {
                 view = ActivateSceneView(scene, 0);
                 OrbitSceneViewCamera(view, &level->aimDir, 0);
@@ -1314,7 +1314,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             } else {
                 return 2;
             }
-        } else if (mask & 0x400) {
+        } else if (mask & PAD_BUTTON_X) {
             if (level->playerStates[level->activePlayer].thrownCount > 5) {
                 PlayUISound(SFX_MENU_NOT_ALLOWED);
             } else {
@@ -1413,10 +1413,10 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             return 3;
         }
     } else {
-        if (pad->trg & 0x200) {
+        if (pad->trg & PAD_BUTTON_B) {
             return 1;
         }
-        if (pad->trg & 0x100) {
+        if (pad->trg & PAD_BUTTON_A) {
             LockShotMeterPower(&level->shot);
             if (pad->held & 0x40) {
                 level->shot.power = 1.0f;
@@ -1812,7 +1812,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
         }
     }
 
-    if (padBits & 0xC) {
+    if (padBits & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
         f32 delta = 0.0f;
 
         if (padBits & 8) {
@@ -2273,7 +2273,7 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             }
             level->phaseTime = 0.0f;
         }
-        if (mask & 0xF00) {
+        if (mask & (PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y)) {
             level->phaseStep = 4;
         }
         break;
@@ -2284,14 +2284,14 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->phaseTime = 0.0f;
             level->phaseStep = 3;
         }
-        if (mask & 0xF00) {
+        if (mask & (PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y)) {
             level->phaseStep = 4;
         }
         break;
 
     case 3:
         level->phaseTime += dt;
-        if (level->phaseTime >= 10.0f || (mask & 0xF00)) {
+        if (level->phaseTime >= 10.0f || (mask & (PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y))) {
             level->phaseStep = 4;
         }
         break;

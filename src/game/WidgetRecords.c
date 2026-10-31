@@ -298,14 +298,14 @@ WidgetRecordManager *ResetResourceRecordManager(s32 count) {
  *     record is released, an opening one clears both bits;
  *   - otherwise counts `typewriterDelay` down, and once it's 0 and the
  *     record has text, advances the typewriter (AdvanceMessageTypewriter),
- *     first setting flags bit 0x2 when `flags & 0x240` is set and flags
+ *     first setting flags bit 0x2 when `flags & (B | L)` is set and flags
  *     bit 0x4000 is clear.
  */
 void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
     WidgetRecordManager *mgr;
 
     if ((mgr = g_widgetRecordManager) != NULL) {
-        u32 revealAll = flags & 0x240;
+        u32 revealAll = flags & (PAD_BUTTON_B | PAD_TRIGGER_L);
         s32 i;
         s32 mask = mgr->activeMask;
 
@@ -608,9 +608,9 @@ void NewWidgetTextLine(WidgetRecord *record) {
  *
  * One typewriter step for `record`: reveals up to `charsPerTick`
  * characters of `text` into the glyph grid (UpdateActiveWidgetRecords
- * calls it once `typewriterDelay` runs out). `flags & 0xF70` skips the
+ * calls it once `typewriterDelay` runs out). `flags & (A | B | X | Y | Z | R | L)` skips the
  * waits at the end of the text and at control code 0x0F 0x01,
- * `flags & 0x340` passes the 0x0B page-break wait, and `flags & 0x240`
+ * `flags & (A | B | L)` passes the 0x0B page-break wait, and `flags & (B | L)`
  * (or record flags 0x402) reveals the rest without pacing. `dt` is
  * unused.
  *
@@ -636,10 +636,10 @@ void AdvanceMessageTypewriter(WidgetRecord *record, s32 flags, f32 dt) {
     FontAtlasContext *atlas;
 
     atlas = SetFontAtlas(record->fontId);
-    pageBreakInput = flags & 0x340;
-    skipWaits = flags & 0xF70;
-    revealAll = flags & 0x240;
-    holdInput = flags & 0x200;
+    pageBreakInput = flags & (PAD_BUTTON_A | PAD_BUTTON_B | PAD_TRIGGER_L);
+    skipWaits = flags & (PAD_TRIGGER_Z | PAD_TRIGGER_R | PAD_TRIGGER_L | PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y);
+    revealAll = flags & (PAD_BUTTON_B | PAD_TRIGGER_L);
+    holdInput = flags & PAD_BUTTON_B;
 
     for (count = 0; count < record->charsPerTick; count++) {
         c = (u8) record->text[record->textPos++];

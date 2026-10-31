@@ -567,14 +567,14 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
         case GASHAPON_PHASE_IDLE: {
             PadSlot *pad = state->pads[0];
 
-            if (pad->trg & 0x200) {
+            if (pad->trg & PAD_BUTTON_B) {
                 PlayUISound(SFX_MENU_CANCEL);
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 g_gameStateFlags |= 0x1000;
                 state->phase = GASHAPON_PHASE_LEAVE;
             } else if (g_currentSaveSlot->money < 0x7D0U) {
                 state->phase = GASHAPON_PHASE_NO_MONEY;
-            } else if (pad->trg & 0x100) {
+            } else if (pad->trg & PAD_BUTTON_A) {
                 PlayUISound(SFX_COIN);
                 state->phase = GASHAPON_PHASE_PAY;
             } else if (pad->prevSubstickX < -PAD_STICK_THRESHOLD || pad->prevSubstickX > PAD_STICK_THRESHOLD || pad->prevSubstickY < -PAD_STICK_THRESHOLD || pad->prevSubstickY > PAD_STICK_THRESHOLD) {
@@ -596,7 +596,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             break;
         }
         case GASHAPON_PHASE_NO_MONEY:
-            if (state->pads[0]->trg & 0x300) {
+            if (state->pads[0]->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) {
                 PlayUISound(SFX_MENU_CANCEL);
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 g_gameStateFlags |= 0x1000;
@@ -724,7 +724,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             if (state->prize < 0x11U && GetItemPurchaseCount(save, state->prize) >= 0x63) {
                 PlayUISound(SFX_MENU_NOT_ALLOWED);
                 state->phase = GASHAPON_PHASE_FULL;
-            } else if (state->pads[0]->trg & 0x300) {
+            } else if (state->pads[0]->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) {
                 PlayUISound(SFX_MENU_DECIDE);
                 switch (state->prize) {
                 case 18:
@@ -745,7 +745,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             }
             break;
         case GASHAPON_PHASE_FULL:
-            if (state->pads[0]->trg & 0x300) {
+            if (state->pads[0]->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) {
                 PlayUISound(SFX_MESSAGE_CLOSE);
                 state->phase = GASHAPON_PHASE_IDLE;
             } else {

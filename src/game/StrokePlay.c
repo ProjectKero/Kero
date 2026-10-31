@@ -1190,7 +1190,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if (pad == NULL || level->prevSubState != 1 || (pad->trg & 0x100)) {
+    if (pad == NULL || level->prevSubState != 1 || (pad->trg & PAD_BUTTON_A)) {
         return 1;
     }
 
@@ -1448,11 +1448,11 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             s32 dy;
 
             if (scheme == 2) {
-                if (mask & 0x40) {
-                    mask |= 0x100;
+                if (mask & PAD_TRIGGER_L) {
+                    mask |= PAD_BUTTON_A;
                 }
-                if (mask & 0x20) {
-                    mask |= 0x200;
+                if (mask & PAD_TRIGGER_R) {
+                    mask |= PAD_BUTTON_B;
                 }
             }
             if (scheme == 1) {
@@ -1463,11 +1463,11 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 dy = pad->prevSubstickY;
             }
 
-            if (mask & 0x200) {
+            if (mask & PAD_BUTTON_B) {
                 if (view == &scene->views[1]) {
                     goto backToAim;
                 }
-            } else if (mask & 0x800) {
+            } else if (mask & PAD_BUTTON_Y) {
                 if (view != &scene->views[1]) {
                     if (view == &scene->views[0]) {
                         CopySceneSlotView(scene, 2, 0);
@@ -1480,7 +1480,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 } else {
                     goto backToAim;
                 }
-            } else if (mask & 0x100) {
+            } else if (mask & PAD_BUTTON_A) {
                 if (view != &scene->views[0]) {
                 backToAim:
                     view = ActivateSceneView(scene, 0);
@@ -1491,7 +1491,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 } else {
                     return 2;
                 }
-            } else if (mask & 0x400) {
+            } else if (mask & PAD_BUTTON_X) {
                 PlayUISound(SFX_MENU_NOT_ALLOWED);
             }
 
@@ -1624,17 +1624,17 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
             u32 mask = pad->trg;
 
             if (level->playerStates[level->activePlayer].controlScheme == 2) {
-                if (mask & 0x40) {
-                    mask |= 0x100;
+                if (mask & PAD_TRIGGER_L) {
+                    mask |= PAD_BUTTON_A;
                 }
-                if (mask & 0x20) {
-                    mask |= 0x200;
+                if (mask & PAD_TRIGGER_R) {
+                    mask |= PAD_BUTTON_B;
                 }
             }
-            if (mask & 0x200) {
+            if (mask & PAD_BUTTON_B) {
                 return 1;
             }
-            if (mask & 0x100) {
+            if (mask & PAD_BUTTON_A) {
                 LockShotMeterPower(&level->shot);
                 if (pad->held & 0x40) {
                     level->shot.power = 1.0f;
@@ -2029,7 +2029,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
 
     switch (level->playerStates[levelData->activePlayer].controlScheme) {
     case 0:
-        if (buttons & 0x40) {
+        if (buttons & PAD_TRIGGER_L) {
             if (held & 0x100000) {
                 buttons |= 8;
             }
@@ -2052,7 +2052,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
         }
         break;
     case 1:
-        if (buttons & 0x20) {
+        if (buttons & PAD_TRIGGER_R) {
             if (held & 0x10000) {
                 buttons |= 8;
             }
@@ -2118,7 +2118,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
         levelData->aimCharge = 0.0f;
     }
 
-    if (buttons & 0xC) {
+    if (buttons & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
         f32 delta = 0.0f;
 
         if (buttons & 8) {
@@ -2617,7 +2617,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             }
             level->phaseTime = 0.0f;
         }
-        if (mask & 0xF00) {
+        if (mask & (PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y)) {
             level->phaseStep = 4;
         }
         break;
@@ -2628,14 +2628,14 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->phaseTime = 0.0f;
             level->phaseStep = 3;
         }
-        if (mask & 0xF00) {
+        if (mask & (PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y)) {
             level->phaseStep = 4;
         }
         break;
 
     case 3:
         level->phaseTime += dt;
-        if (level->phaseTime >= 10.0f || (mask & 0xF00)) {
+        if (level->phaseTime >= 10.0f || (mask & (PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y))) {
             level->phaseStep = 4;
         }
         break;

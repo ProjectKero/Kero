@@ -460,7 +460,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
         if (ctx->timer > 0.0f) {
             ctx->timer = ctx->timer - 0.033333335f;
         } else {
-            pressed |= 0x100;
+            pressed |= PAD_BUTTON_A;
         }
         ctx->scroll++;
         switch (ctx->state) {
@@ -603,7 +603,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
             }
             break;
         case 6:
-            if (pressed & 0x100) {
+            if (pressed & PAD_BUTTON_A) {
                 s32 outcome = 0;
 
                 ctx->state = 0;

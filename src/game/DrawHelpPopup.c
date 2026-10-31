@@ -114,7 +114,7 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
         return 1;
     }
 
-    if (buttons & 0x200004) {
+    if (buttons & (PAD_BUTTON_DOWN | PAD_SYNTH_STICK_DOWN)) {
         s32 next = index + 1;
 
         if (next < count && (record->items[index + 1].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
@@ -128,7 +128,7 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
             entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
             record->items[index].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
         }
-    } else if (buttons & 0x100008) {
+    } else if (buttons & (PAD_BUTTON_UP | PAD_SYNTH_STICK_UP)) {
         s32 prev;
 
         if (index > 0 && (record->items[index - 1].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
@@ -151,13 +151,13 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
         PlayUISound(SFX_MENU_CURSOR);
     }
 
-    if (buttons & 0x200) {
+    if (buttons & PAD_BUTTON_B) {
         if (record->flags & PAD_TRIGGER_POPUP_CANCELLABLE) {
             record->result = -1;
             record->flags |= PAD_TRIGGER_POPUP_ANSWERED;
             PlayUISound(SFX_MENU_CANCEL);
         }
-    } else if (buttons & 0x100) {
+    } else if (buttons & PAD_BUTTON_A) {
         u8 c2 = record->itemCount;
         PadTriggerPopupItem *e2 = record->items;
 

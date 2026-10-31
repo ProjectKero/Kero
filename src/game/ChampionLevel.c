@@ -1090,7 +1090,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if ((pad == NULL) || (level->prevSubState != 1) || (pad->trg & 0x100)) {
+    if ((pad == NULL) || (level->prevSubState != 1) || (pad->trg & PAD_BUTTON_A)) {
         return 1;
     }
     return 1;
@@ -1233,11 +1233,11 @@ void OnLevelPadTick(PadSlot *pad) {
 /* Control scheme 2: the L and R triggers stand in for A and B. */
 static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
     if (level->playerStates[level->activePlayer].controlScheme == 2) {
-        if (mask & 0x40) {
-            mask |= 0x100;
+        if (mask & PAD_TRIGGER_L) {
+            mask |= PAD_BUTTON_A;
         }
-        if (mask & 0x20) {
-            mask |= 0x200;
+        if (mask & PAD_TRIGGER_R) {
+            mask |= PAD_BUTTON_B;
         }
     }
     return mask;
@@ -1332,7 +1332,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     marker = scene->activeView;
 
-    if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & 0x1000)) {
+    if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & PAD_BUTTON_START)) {
         PlayUISound(SFX_PAUSE);
         return 5;
     }
@@ -1340,13 +1340,13 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     {
         u32 mask = RemapAimButtons(level, pad->trg);
 
-        if (mask & 0x200) {
+        if (mask & PAD_BUTTON_B) {
             if (marker != &scene->views[1]) {
                 SlideShotHud(&level->shot, 0);
                 return 0;
             }
             goto reset_marker;
-        } else if (mask & 0x800) {
+        } else if (mask & PAD_BUTTON_Y) {
             if (marker != &scene->views[1]) {
                 if (marker == &scene->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
@@ -1359,7 +1359,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             } else {
                 goto reset_marker;
             }
-        } else if (mask & 0x100) {
+        } else if (mask & PAD_BUTTON_A) {
             if (marker != &scene->views[0]) {
             reset_marker : {
                 marker = ActivateSceneView(scene, 0);
@@ -1371,7 +1371,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             } else {
                 return 2;
             }
-        } else if (mask & 0x400) {
+        } else if (mask & PAD_BUTTON_X) {
             if (level->playerStates[level->activePlayer].thrownCount > 5) {
                 PlayUISound(SFX_MENU_NOT_ALLOWED);
             } else {
@@ -1520,10 +1520,10 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
     } else {
         u32 mask = RemapAimButtons(level, pad->trg);
 
-        if (mask & 0x200) {
+        if (mask & PAD_BUTTON_B) {
             return 1;
         }
-        if (mask & 0x100) {
+        if (mask & PAD_BUTTON_A) {
             LockShotMeterPower(&level->shot);
             return 3;
         }
@@ -1984,7 +1984,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
 
     switch (level->playerStates[levelData->activePlayer].controlScheme) {
     case 0:
-        if (buttons & 0x40) {
+        if (buttons & PAD_TRIGGER_L) {
             if (held & 0x100000) {
                 buttons |= 8;
             }
@@ -2007,7 +2007,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         }
         break;
     case 1:
-        if (buttons & 0x20) {
+        if (buttons & PAD_TRIGGER_R) {
             if (held & 0x10000) {
                 buttons |= 8;
             }
@@ -2073,7 +2073,7 @@ void ApplyChampionAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, 
         levelData->aimCharge = 0.0f;
     }
 
-    if (buttons & 0xC) {
+    if (buttons & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
         f32 delta = 0.0f;
 
         if (buttons & 8) {
@@ -2703,7 +2703,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
             level->phaseTime = 0.0f;
         }
 
-        if (mask & 0xF00) {
+        if (mask & (PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y)) {
             level->phaseStep = 4;
         }
         break;
@@ -2715,14 +2715,14 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
             level->phaseTime = 0.0f;
             level->phaseStep = 3;
         }
-        if (mask & 0xF00) {
+        if (mask & (PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y)) {
             level->phaseStep = 4;
         }
         break;
 
     case 3:
         level->phaseTime += dt;
-        if (level->phaseTime >= 10.0f || (mask & 0xF00)) {
+        if (level->phaseTime >= 10.0f || (mask & (PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y))) {
             level->phaseStep = 4;
         }
         break;
