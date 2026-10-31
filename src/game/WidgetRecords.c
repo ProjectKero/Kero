@@ -227,7 +227,7 @@ static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
     translation.m[3][1] = record->y;
     translation.m[3][2] = record->z;
     ConcatMtx44(mtx.m, mtx.m, translation.m);
-    SetChannelMtx(0, mtx.m);
+    SetChannelMtx(RS_MTX_MODEL, mtx.m);
 
     if (record->flags2 & 0x10) {
         if (record->tickFn(record, 3, 0) != 0) {
@@ -371,7 +371,7 @@ void DrawActiveWidgetRecords(void) {
 
         if (activeCount > 0) {
             Mtx44Identity(identity.m);
-            SetChannelMtx(0, identity.m);
+            SetChannelMtx(RS_MTX_MODEL, identity.m);
         }
     }
 }

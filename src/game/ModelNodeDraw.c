@@ -114,7 +114,7 @@ static inline void DrawAnimBlendPrimitive(SceneView *view, Actor *node, ShapePri
         AddDepthSortedDraw(view->drawStream, node, prim, vertices, centre->z);
     } else {
         if (!*mtxLoaded) {
-            SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
+            SetChannelMtxMirrored(RS_MTX_MODEL, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
             *mtxLoaded = TRUE;
         }
         if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
@@ -148,7 +148,7 @@ static inline void SubmitShapePrimitive(SceneView *view, Actor *node, ShapePrimi
         AddDepthSortedDrawNoVertices(view->drawStream, centre->z, node, prim);
     } else {
         if (!*mtxLoaded) {
-            SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
+            SetChannelMtxMirrored(RS_MTX_MODEL, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
             *mtxLoaded = TRUE;
         }
         g_nodeItemDrawFns[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
@@ -419,7 +419,7 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
                             AddDepthSortedDrawDepthFirst(view->drawStream, centre.z, node, prim, vertices);
                         } else {
                             if (!mtxLoaded) {
-                                SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
+                                SetChannelMtxMirrored(RS_MTX_MODEL, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
                                 mtxLoaded = TRUE;
                             }
                             g_extraDrawFns[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](model, prim, vertices);
@@ -440,7 +440,7 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
                             AddDepthSortedDrawNoVertices(view->drawStream, plainCentre.z, node, prim);
                         } else {
                             if (!mtxLoaded) {
-                                SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
+                                SetChannelMtxMirrored(RS_MTX_MODEL, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
                                 mtxLoaded = TRUE;
                             }
                             if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
@@ -620,7 +620,7 @@ s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, 
                 AddDepthSortedDrawNoVertices(view->drawStream, centre.z, node, prim);
             } else {
                 if (!mtxLoaded) {
-                    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
+                    SetChannelMtxMirrored(RS_MTX_MODEL, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
                     mtxLoaded = TRUE;
                 }
                 g_nodeItemDrawFns[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);

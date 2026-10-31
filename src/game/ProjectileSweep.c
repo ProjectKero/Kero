@@ -1142,7 +1142,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             f32 fadeStep;
 
             Mtx44Identity(mtx);
-            SetChannelMtx(0, mtx);
+            SetChannelMtx(RS_MTX_MODEL, mtx);
             SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0U);
             SetRenderOption(RENDER_OPTION_CULL_MODE, 0U);
             BindTexture(NO_TEXTURE);

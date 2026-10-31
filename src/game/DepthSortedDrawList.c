@@ -183,7 +183,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
             } else {
                 BuildNodeLocalToWorldMtx(view->modelMtx.m, draw->owner);
             }
-            SetChannelMtx(0, view->modelMtx.m);
+            SetChannelMtx(RS_MTX_MODEL, view->modelMtx.m);
         }
         if (draw->vertices != NULL) {
             g_extraDrawFns[draw->owner->drawKind * 2 + DrawItemKindBit3(((DrawItemHeader *) draw->item)->kind)](
@@ -203,7 +203,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         if (view->lastDrawnNode != node) {
             view->lastDrawnNode = node;
             BuildNodeLocalToWorldMtx(view->modelMtx.m, draw->owner);
-            SetChannelMtx(0, view->modelMtx.m);
+            SetChannelMtx(RS_MTX_MODEL, view->modelMtx.m);
         }
         node = draw->owner;
         if (node->flags & ACTOR_FLAG_ANIM_BLEND) {

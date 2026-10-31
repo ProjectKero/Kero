@@ -214,7 +214,7 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
         mtx.m[3][0] = ((ParticleTask *) rawItem)->pos.x;
         mtx.m[3][1] = ((ParticleTask *) rawItem)->pos.y;
         mtx.m[3][2] = ((ParticleTask *) rawItem)->pos.z;
-        SetChannelMtx(0, mtx.m);
+        SetChannelMtx(RS_MTX_MODEL, mtx.m);
         fog = SetActorTexturedBlendState(rawItem);
         fade = EvaluatePackedCurve(g_glowRing0Fade, 4, age);
         if (fade < 1.0f) {

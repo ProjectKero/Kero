@@ -37,7 +37,7 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
 
     if (((ParticleTask *) item)->liveCount > 0) {
         Mtx44Identity(channelMtx.m);
-        SetChannelMtx(0, channelMtx.m);
+        SetChannelMtx(RS_MTX_MODEL, channelMtx.m);
         GetChannelMtx(1, channelMtx.m);
         TransposeMtx44InPlace(channelMtx.m);
         if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {

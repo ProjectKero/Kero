@@ -461,7 +461,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     mtx.m[0][0] = mtx.m[1][1] = state->popupScale;
     mtx.m[3][0] = state->popupX;
     mtx.m[3][1] = state->popupY;
-    SetChannelMtx(0, mtx.m);
+    SetChannelMtx(RS_MTX_MODEL, mtx.m);
     SetFontAtlas(0);
     DrawMultilineText(-0x5B, -0x11, 0x12, 0x18, 0, g_activeStockedItemTable[state->prize].name, 0xE758A5FF);
     DrawMultilineText(-0x4A, 0xB, 0x12, 0x18, 2, g_activeStockedItemTable[state->prize].desc, 0x7DFCFF);
@@ -469,7 +469,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     mtx.m[0][0] = 1.0f;
     mtx.m[3][1] = 0.0f;
     mtx.m[3][0] = 0.0f;
-    SetChannelMtx(0, mtx.m);
+    SetChannelMtx(RS_MTX_MODEL, mtx.m);
 }
 
 /**

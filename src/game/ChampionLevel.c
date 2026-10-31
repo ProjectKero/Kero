@@ -3133,7 +3133,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 x0, f32 y0, 
     GetChannelMtx(2, camMtx.m);
     GetChannelMtx(1, viewMtx.m);
     Mtx44Identity(channelMtx.m);
-    SetChannelMtx(0, channelMtx.m);
+    SetChannelMtx(RS_MTX_MODEL, channelMtx.m);
     TransposeMtx44InPlace(camMtx.m);
     InverseAffineMtx44(invCam.m, camMtx.m);
 
@@ -3225,7 +3225,7 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
 
     Mtx44Identity(mtx.m);
     mtx.m[2][0] = g_levelData->windPhase;
-    SetChannelMtx(6, mtx.m);
+    SetChannelMtx(RS_MTX_TEX_FIRST, mtx.m);
 
     g_renderState.texMtxSlotMask |= 1;
     SetTexCoordGenMtx(0, 0x1E);

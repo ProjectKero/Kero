@@ -481,7 +481,7 @@ void SetViewportRect(ViewportRect *rect, s32 apply) {
     if (apply) {
         GXSetViewport(rect->x, rect->y, rect->width, rect->height, rect->nearZ, rect->farZ);
     } else {
-        rs->dirtyChannelMask |= 0x20;
+        rs->dirtyChannelMask |= RS_DIRTY_VIEWPORT;
     }
 }
 
@@ -539,7 +539,7 @@ s32 ResetRenderState(void) {
         GXSetDrawSync(0xFEEB);
         GXClearGPMetric();
     }
-    rs->dirtyChannelMask |= 0x20;
+    rs->dirtyChannelMask |= RS_DIRTY_VIEWPORT;
     rs->lightMaskDirty = 0;
     rs->appliedLightMask = 0xFF;
     rs->orthoNear = 0.0f;
@@ -593,8 +593,8 @@ s32 ResetRenderState(void) {
     if (rs->texMtxSlotMask != 0) {
         for (i = 0; i < 0x10; i++) {
             if (rs->texMtxSlotMask & (1 << i)) {
-                SetChannelMtx(i + 6, g_texIdentityMtx);
-                SetChannelMtx(i + 0x10, g_texIdentityMtx);
+                SetChannelMtx(i + RS_MTX_TEX_FIRST, g_texIdentityMtx);
+                SetChannelMtx(i + RS_MTX_DTT_FIRST, g_texIdentityMtx);
             }
         }
         rs->texMtxSlotMask = 0;
@@ -667,15 +667,15 @@ void FinishFrameCopy(void) {
 void SetScreenRenderState(void) {
     AlignedMtx44 box;
 
-    SetChannelMtx(0, g_texIdentityMtx);
-    SetChannelMtx(1, g_texIdentityMtx);
+    SetChannelMtx(RS_MTX_MODEL, g_texIdentityMtx);
+    SetChannelMtx(RS_MTX_VIEW, g_texIdentityMtx);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
     SetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
     SetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
     BuildOrthoMtx44(box.m, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
                g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, 0.0f, 10000.0f);
-    SetChannelMtx(2, box.m);
+    SetChannelMtx(RS_MTX_PROJECTION, box.m);
 }
 
 /**
@@ -913,7 +913,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
         if (rs->depthBiasRaw != value) {
             rs->depthBiasRaw = value;
             rs->chanMtx[3][2][2] = rs->projDepthScale + (u8) value;
-            rs->dirtyChannelMask |= 4;
+            rs->dirtyChannelMask |= RS_DIRTY_PROJECTION;
         }
         break;
     case RENDER_OPTION_UNUSED_8B:
@@ -1395,7 +1395,7 @@ static inline void RemapTevColorInputs(RenderState *rs, TevStageRecord *stage, s
 
     if (changed) {
         stage->terminator |= 0x80;
-        stage->dirty |= 2;
+        stage->dirty |= TEV_STAGE_DIRTY_COLOR_IN;
         rs->tevStageDirtyMask |= chanMask;
     }
 }
@@ -1428,7 +1428,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     case SLOT_OPTION_COLOR_PRESET:
         if (stage->terminator != param) {
             stage->terminator = param;
-            stage->dirty |= 0x13;
+            stage->dirty |= TEV_STAGE_DIRTY_ORDER | TEV_STAGE_DIRTY_COLOR_IN | TEV_STAGE_DIRTY_COLOR_OP;
             ApplyTevColorPreset(stage, param, stageIndex);
             rs->tevStageDirtyMask |= chanMask;
         }
@@ -1445,7 +1445,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     case SLOT_OPTION_ALPHA_PRESET:
         if (stage->alphaPreset != param) {
             stage->alphaPreset = param;
-            stage->dirty |= 0xC;
+            stage->dirty |= TEV_STAGE_DIRTY_ALPHA_IN | TEV_STAGE_DIRTY_ALPHA_OP;
             ApplyTevAlphaPreset(stage, param, stageIndex);
             rs->tevStageDirtyMask |= chanMask;
         }
@@ -1463,7 +1463,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
         if (changed) {
             stage->alphaPreset |= 0x80;
-            stage->dirty |= 8;
+            stage->dirty |= TEV_STAGE_DIRTY_ALPHA_IN;
             rs->tevStageDirtyMask |= chanMask;
         }
         break;
@@ -1481,7 +1481,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
         if (changed) {
             stage->alphaPreset |= 0x80;
-            stage->dirty |= 8;
+            stage->dirty |= TEV_STAGE_DIRTY_ALPHA_IN;
             rs->tevStageDirtyMask |= chanMask;
         }
         break;
@@ -1503,7 +1503,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
         if (changed) {
             stage->alphaPreset |= 0x80;
-            stage->dirty |= 8;
+            stage->dirty |= TEV_STAGE_DIRTY_ALPHA_IN;
             rs->tevStageDirtyMask |= chanMask;
         }
         break;
@@ -1513,14 +1513,14 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         stage->alphaOutReg = (stage->colorOutReg = 2);
         stage->terminator |= 0x80;
         stage->alphaPreset |= 0x80;
-        stage->dirty |= 5;
+        stage->dirty |= TEV_STAGE_DIRTY_ALPHA_OP | TEV_STAGE_DIRTY_COLOR_OP;
         rs->tevStageDirtyMask |= chanMask;
         break;
 
     case SLOT_OPTION_TEX_COORD:
         if ((u16) stage->texCoord != (u16) param) {
             stage->texCoord = param;
-            stage->dirty |= 0x10;
+            stage->dirty |= TEV_STAGE_DIRTY_ORDER;
             rs->tevStageDirtyMask |= chanMask;
         }
         break;
@@ -1528,7 +1528,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     case SLOT_OPTION_K_COLOR_SEL:
         if (stage->kColorSel != param) {
             stage->kColorSel = param;
-            stage->dirty |= 0x20;
+            stage->dirty |= TEV_STAGE_DIRTY_KCOLOR_SEL;
             rs->tevStageDirtyMask |= chanMask;
         }
         break;
@@ -1536,7 +1536,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     case SLOT_OPTION_K_ALPHA_SEL:
         if (stage->kAlphaSel != param) {
             stage->kAlphaSel = param;
-            stage->dirty |= 0x40;
+            stage->dirty |= TEV_STAGE_DIRTY_KALPHA_SEL;
             rs->tevStageDirtyMask |= chanMask;
         }
         break;
@@ -1569,7 +1569,7 @@ void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
         rec->colorClamp = clamp;
         rec->colorOutReg = outReg;
         rs->tevStageDirtyMask |= 1 << stage;
-        rec->dirty |= 1;
+        rec->dirty |= TEV_STAGE_DIRTY_COLOR_OP;
     }
 }
 
@@ -1593,7 +1593,7 @@ void SetTevColorIn(s32 stage, s32 inA, s32 inB, s32 inC, s32 inD) {
         rec->colorInC = inC;
         rec->colorInD = inD;
         rs->tevStageDirtyMask |= 1 << stage;
-        rec->dirty |= 2;
+        rec->dirty |= TEV_STAGE_DIRTY_COLOR_IN;
     }
 }
 
@@ -1621,7 +1621,7 @@ void SetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
         rec->alphaClamp = clamp;
         rec->alphaOutReg = outReg;
         rs->tevStageDirtyMask |= 1 << stage;
-        rec->dirty |= 4;
+        rec->dirty |= TEV_STAGE_DIRTY_ALPHA_OP;
     }
 }
 
@@ -1645,7 +1645,7 @@ void SetTevAlphaIn(s32 stage, s32 inA, s32 inB, s32 inC, s32 inD) {
         rec->alphaInC = inC;
         rec->alphaInD = inD;
         rs->tevStageDirtyMask |= 1 << stage;
-        rec->dirty |= 8;
+        rec->dirty |= TEV_STAGE_DIRTY_ALPHA_IN;
     }
 }
 
@@ -1670,7 +1670,7 @@ void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
         rec->texMap = texMap;
         rec->channel = channel;
         rs->tevStageDirtyMask |= 1 << stage;
-        rec->dirty |= 0x10;
+        rec->dirty |= TEV_STAGE_DIRTY_ORDER;
     }
 }
 
@@ -1692,7 +1692,7 @@ void SetTevOrderChannel(s32 stage, s32 channel) {
     if (rec->channel != channel) {
         rec->channel = channel;
         rs->tevStageDirtyMask |= 1 << stage;
-        rec->dirty |= 0x10;
+        rec->dirty |= TEV_STAGE_DIRTY_ORDER;
     }
 }
 
@@ -1714,7 +1714,7 @@ void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
         rec->rasSwap = rasSwap;
         rec->texSwap = texSwap;
         rs->tevStageDirtyMask |= 1 << stage;
-        rec->dirty |= 0x80;
+        rec->dirty |= TEV_STAGE_DIRTY_SWAP_MODE;
     }
 }
 
@@ -1820,27 +1820,27 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
     s32 i;
 
     switch (chan) {
-    case 0:
+    case RS_MTX_MODEL:
         dst = &g_renderState.chanMtx[0][0][0];
         g_renderState.mirrorReflection = 0;
         break;
-    case 1:
+    case RS_MTX_VIEW:
         dst = &g_renderState.chanMtx[1][0][0];
         break;
-    case 2:
+    case RS_MTX_PROJECTION:
         g_renderState.projDepthScale = mtx[2][2];
         dst = &g_renderState.chanMtx[3][0][0];
         break;
-    case 3:
+    case RS_MTX_UNUSED_3:
         dst = &g_renderState.chanMtx[4][0][0];
         break;
     default:
-        if (chan >= 6 && chan <= 0xF) {
-            dst = &g_renderState.texMtx[chan - 6][0][0];
-        } else if (chan >= 0x10 && chan <= 0x23) {
-            g_renderState.dttMtxDirtyMask |= 1 << (chan - 0x10);
-            dst = &g_renderState.dttMtx[chan - 0x10][0][0];
-            chan = 0x10;
+        if (chan >= RS_MTX_TEX_FIRST && chan <= 0xF) {
+            dst = &g_renderState.texMtx[chan - RS_MTX_TEX_FIRST][0][0];
+        } else if (chan >= RS_MTX_DTT_FIRST && chan <= 0x23) {
+            g_renderState.dttMtxDirtyMask |= 1 << (chan - RS_MTX_DTT_FIRST);
+            dst = &g_renderState.dttMtx[chan - RS_MTX_DTT_FIRST][0][0];
+            chan = RS_MTX_DTT_FIRST;
         }
         break;
     }
@@ -1849,7 +1849,7 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
         if (dst[i] != ((f32 *) mtx)[i]) {
             *(AlignedMtx44 *) dst = *(AlignedMtx44 *) mtx;
             g_renderState.dirtyChannelMask |= 1 << chan;
-            if (chan == 2 && g_renderState.depthBiasRaw != 0) {
+            if (chan == RS_MTX_PROJECTION && g_renderState.depthBiasRaw != 0) {
                 ApplyDepthBias();
             }
             return 1;
@@ -1875,29 +1875,29 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
     g_renderState.mirrorReflection = 0;
 
     switch (chan) {
-    case 0:
+    case RS_MTX_MODEL:
         if (mirrored != 0) {
             g_renderState.mirrorReflection = 1;
         }
         dst = &g_renderState.chanMtx[0][0][0];
         break;
-    case 1:
+    case RS_MTX_VIEW:
         dst = &g_renderState.chanMtx[1][0][0];
         break;
-    case 2:
+    case RS_MTX_PROJECTION:
         g_renderState.projDepthScale = mtx[2][2];
         dst = &g_renderState.chanMtx[3][0][0];
         break;
-    case 3:
+    case RS_MTX_UNUSED_3:
         dst = &g_renderState.chanMtx[4][0][0];
         break;
     default:
-        if (chan >= 6 && chan <= 0xF) {
-            dst = &g_renderState.texMtx[chan - 6][0][0];
-        } else if (chan >= 0x10 && chan <= 0x23) {
-            g_renderState.dttMtxDirtyMask |= 1 << (chan - 0x10);
-            dst = &g_renderState.dttMtx[chan - 0x10][0][0];
-            chan = 0x10;
+        if (chan >= RS_MTX_TEX_FIRST && chan <= 0xF) {
+            dst = &g_renderState.texMtx[chan - RS_MTX_TEX_FIRST][0][0];
+        } else if (chan >= RS_MTX_DTT_FIRST && chan <= 0x23) {
+            g_renderState.dttMtxDirtyMask |= 1 << (chan - RS_MTX_DTT_FIRST);
+            dst = &g_renderState.dttMtx[chan - RS_MTX_DTT_FIRST][0][0];
+            chan = RS_MTX_DTT_FIRST;
         }
         break;
     }
@@ -1906,7 +1906,7 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
         if (dst[i] != ((f32 *) mtx)[i]) {
             *(AlignedMtx44 *) dst = *(AlignedMtx44 *) mtx;
             g_renderState.dirtyChannelMask |= 1 << chan;
-            if (chan == 2 && g_renderState.depthBiasRaw != 0) {
+            if (chan == RS_MTX_PROJECTION && g_renderState.depthBiasRaw != 0) {
                 ApplyDepthBias();
             }
             return 1;
@@ -1926,23 +1926,23 @@ void GetChannelMtx(s32 chan, Mtx44 out) {
     Mtx44 *src = NULL;
 
     switch (chan) {
-    case 0:
+    case RS_MTX_MODEL:
         src = &g_renderState.chanMtx[0];
         break;
-    case 1:
+    case RS_MTX_VIEW:
         src = &g_renderState.chanMtx[1];
         break;
-    case 2:
+    case RS_MTX_PROJECTION:
         src = &g_renderState.chanMtx[3];
         break;
-    case 3:
+    case RS_MTX_UNUSED_3:
         src = &g_renderState.chanMtx[4];
         break;
     default:
-        if (chan >= 6 && chan <= 0xF) {
-            src = &g_renderState.texMtx[chan - 6];
-        } else if (chan >= 0x10 && chan <= 0x23) {
-            src = &g_renderState.dttMtx[chan - 0x10];
+        if (chan >= RS_MTX_TEX_FIRST && chan <= 0xF) {
+            src = &g_renderState.texMtx[chan - RS_MTX_TEX_FIRST];
+        } else if (chan >= RS_MTX_DTT_FIRST && chan <= 0x23) {
+            src = &g_renderState.dttMtx[chan - RS_MTX_DTT_FIRST];
         }
         break;
     }
@@ -2175,7 +2175,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
         AlignedMtx44 texMtx;
 
         rs->texMtxSlotMask |= bit;
-        if (rs->dirtyChannelMask & 3) {
+        if (rs->dirtyChannelMask & RS_DIRTY_MODELVIEW) {
             ConcatMtx44(rs->chanMtx[2], rs->chanMtx[0], rs->chanMtx[1]);
         }
         texMtx = *(AlignedMtx44 *) rs->chanMtx[2];
@@ -2677,7 +2677,7 @@ void FlushChannelState(void) {
 
     dirty = rs->dirtyChannelMask;
     if (dirty != 0) {
-        if (dirty & 3) {
+        if (dirty & RS_DIRTY_MODELVIEW) {
             ConcatMtx44(rs->chanMtx[2], rs->chanMtx[0], rs->chanMtx[1]);
             TransposeMtx44(mtx.m, rs->chanMtx[2]);
             mtx.m[2][0] = -mtx.m[2][0];
@@ -2695,23 +2695,23 @@ void FlushChannelState(void) {
             }
             GXLoadNrmMtxImm(mtx.m, 0);
             GXSetCurrentMtx(0);
-            dirty &= ~3;
+            dirty &= ~RS_DIRTY_MODELVIEW;
         }
-        if (dirty & 4) {
+        if (dirty & RS_DIRTY_PROJECTION) {
             if (-1.0f == rs->chanMtx[3][3][2]) {
                 GXSetProjection(rs->chanMtx[3], 0);
             } else {
                 GXSetProjection(rs->chanMtx[3], 1);
             }
-            dirty &= ~4;
+            dirty &= ~RS_DIRTY_PROJECTION;
         }
         {
-            u32 texMtxFlags = dirty & 0x7FC0;
+            u32 texMtxFlags = dirty & RS_DIRTY_TEX_MTX_ALL;
 
             if (texMtxFlags != 0) {
                 dirty ^= texMtxFlags;
                 for (i = 0; texMtxFlags != 0 && i < 0xA; i++) {
-                    bits = 1 << (i + 6);
+                    bits = 1 << (i + RS_MTX_TEX_FIRST);
                     if (texMtxFlags & bits) {
                         TransposeMtx44(mtx.m, rs->texMtx[i]);
                         GXLoadTexMtxImm(mtx.m, GX_TEXMTX0 + i * 3, 0);
@@ -2720,11 +2720,11 @@ void FlushChannelState(void) {
                 }
             }
         }
-        if (dirty & 0x10000) {
+        if (dirty & RS_DIRTY_DTT_MTX) {
             s32 dttIdx;
             u32 dttFlags = rs->dttMtxDirtyMask;
 
-            dirty &= ~0x10000;
+            dirty &= ~RS_DIRTY_DTT_MTX;
             rs->dttMtxDirtyMask = dttIdx = 0;
             for (; dttFlags != 0 && dttIdx < 0x14; dttIdx++) {
                 if (dttFlags & 1) {
@@ -2734,7 +2734,7 @@ void FlushChannelState(void) {
                 dttFlags >>= 1U;
             }
         }
-        if (dirty & 0x20) {
+        if (dirty & RS_DIRTY_VIEWPORT) {
             /* GXSetViewportJitter vertically offsets the projection per
              * VIGetNextField()'s odd/even field for interlaced output. */
             if (rs->renderMode.field_rendering != 0) {
@@ -2997,28 +2997,28 @@ void FlushChannelState(void) {
             if (stageMask & (1 << stageCount)) {
                 u8 subDirty = stage->dirty;
 
-                if (subDirty & 1) {
+                if (subDirty & TEV_STAGE_DIRTY_COLOR_OP) {
                     GXSetTevColorOp(stageCount, stage->colorOp, stage->colorBias, stage->colorScale, stage->colorClamp, stage->colorOutReg);
                 }
-                if (subDirty & 2) {
+                if (subDirty & TEV_STAGE_DIRTY_COLOR_IN) {
                     GXSetTevColorIn(stageCount, stage->colorInA, stage->colorInB, stage->colorInC, stage->colorInD);
                 }
-                if (subDirty & 4) {
+                if (subDirty & TEV_STAGE_DIRTY_ALPHA_OP) {
                     GXSetTevAlphaOp(stageCount, stage->alphaOp, stage->alphaBias, stage->alphaScale, stage->alphaClamp, stage->alphaOutReg);
                 }
-                if (subDirty & 8) {
+                if (subDirty & TEV_STAGE_DIRTY_ALPHA_IN) {
                     GXSetTevAlphaIn(stageCount, stage->alphaInA, stage->alphaInB, stage->alphaInC, stage->alphaInD);
                 }
-                if (subDirty & 0x10) {
+                if (subDirty & TEV_STAGE_DIRTY_ORDER) {
                     GXSetTevOrder(stageCount, stage->texCoord, stage->texMap, stage->channel);
                 }
-                if (subDirty & 0x20) {
+                if (subDirty & TEV_STAGE_DIRTY_KCOLOR_SEL) {
                     GXSetTevKColorSel(stageCount, stage->kColorSel);
                 }
-                if (subDirty & 0x40) {
+                if (subDirty & TEV_STAGE_DIRTY_KALPHA_SEL) {
                     GXSetTevKAlphaSel(stageCount, stage->kAlphaSel);
                 }
-                if (subDirty & 0x80) {
+                if (subDirty & TEV_STAGE_DIRTY_SWAP_MODE) {
                     GXSetTevSwapMode(stageCount, stage->rasSwap, stage->texSwap);
                 }
                 stage->dirty = 0;

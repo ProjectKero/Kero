@@ -33,7 +33,7 @@ void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeReco
     s32 vertexStride;
 
     SetGQR6(PSVEC_GQR6_FIXED14);
-    SetChannelMtxMirrored(0, view->modelMtx.m, child->flags & ACTOR_FLAG_SCALED);
+    SetChannelMtxMirrored(RS_MTX_MODEL, view->modelMtx.m, child->flags & ACTOR_FLAG_SCALED);
 
     weight = anim->weight;
     prim = &from->firstPrimitive;
@@ -87,7 +87,7 @@ void FlushActorItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *fr
     s32 vertexStride;
 
     SetGQR6(PSVEC_GQR6_FIXED14);
-    SetChannelMtxMirrored(0, view->modelMtx.m, child->flags & ACTOR_FLAG_SCALED);
+    SetChannelMtxMirrored(RS_MTX_MODEL, view->modelMtx.m, child->flags & ACTOR_FLAG_SCALED);
 
     weight = anim->weight;
     prim = &from->firstPrimitive;

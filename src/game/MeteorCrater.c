@@ -464,7 +464,7 @@ BOOL PreDrawExplosion(Actor *node, void *item) {
     ExplosionExtraData *extra = node->extraData;
     DrawItemList *slot;
 
-    SetChannelMtx(6, extra->mtx);
+    SetChannelMtx(RS_MTX_TEX_FIRST, extra->mtx);
     g_renderState.texMtxSlotMask |= 1;
     SetTexCoordGenMtx(0, 0x1E);
     slot = GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture);
@@ -510,8 +510,8 @@ void DrawExplosion(Actor *node, void *item) {
     mtx[3][0] = node->pos.x;
     mtx[3][1] = node->pos.y;
     mtx[3][2] = node->pos.z;
-    SetChannelMtxMirrored(0, mtx, node->flags & ACTOR_FLAG_SCALED);
-    SetChannelMtx(0, mtx);
+    SetChannelMtxMirrored(RS_MTX_MODEL, mtx, node->flags & ACTOR_FLAG_SCALED);
+    SetChannelMtx(RS_MTX_MODEL, mtx);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     DrawShapePrimitive(node, item);
     if (extra->linked != NULL) {
@@ -533,8 +533,8 @@ void DrawExplosion(Actor *node, void *item) {
         linkedMtx[3][0] = linked->pos.x;
         linkedMtx[3][1] = linked->pos.y;
         linkedMtx[3][2] = linked->pos.z;
-        SetChannelMtxMirrored(0, linkedMtx, linked->flags & ACTOR_FLAG_SCALED);
-        SetChannelMtx(0, linkedMtx);
+        SetChannelMtxMirrored(RS_MTX_MODEL, linkedMtx, linked->flags & ACTOR_FLAG_SCALED);
+        SetChannelMtx(RS_MTX_MODEL, linkedMtx);
         DrawShapePrimitive(extra->linked, prim);
     }
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);

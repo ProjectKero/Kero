@@ -102,7 +102,7 @@ void DrawPlayerMarkerBillboard(LevelData *level, Actor *actor, s32 playerIndex) 
     mtx.m[3][0] = actor->pos.x;
     mtx.m[3][1] = actor->pos.y;
     mtx.m[3][2] = actor->pos.z;
-    SetChannelMtx(0, mtx.m);
+    SetChannelMtx(RS_MTX_MODEL, mtx.m);
 
     BindTexture(level->textures[5].boundIndex);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);

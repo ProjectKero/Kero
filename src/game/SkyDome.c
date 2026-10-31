@@ -439,7 +439,7 @@ void DrawSkyDome(struct SceneView *view, SkyDome *dome) {
             mtx.m[3][0] = dome->pos.x;
             mtx.m[3][1] = dome->pos.y;
             mtx.m[3][2] = dome->pos.z;
-            SetChannelMtx(0, mtx.m);
+            SetChannelMtx(RS_MTX_MODEL, mtx.m);
             BindTexture(dome->texCacheSlots[i]);
             FlushChannelState();
 
@@ -465,7 +465,7 @@ void DrawSkyDome(struct SceneView *view, SkyDome *dome) {
         mtx.m[3][0] = dome->pos.x;
         mtx.m[3][1] = dome->pos.y;
         mtx.m[3][2] = dome->pos.z;
-        SetChannelMtx(0, mtx.m);
+        SetChannelMtx(RS_MTX_MODEL, mtx.m);
         BindTexture(dome->texCacheSlots[4]);
         FlushChannelState();
 

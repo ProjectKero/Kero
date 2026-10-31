@@ -82,7 +82,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
 
     if (((ParticleTask *) item)->liveCount > 0) {
         Mtx44Identity(cameraMtx.m);
-        SetChannelMtx(0, cameraMtx.m);
+        SetChannelMtx(RS_MTX_MODEL, cameraMtx.m);
         GetChannelMtx(1, cameraMtx.m);
         cameraMtx.m[3][0] = 0.0f;
         cameraMtx.m[3][1] = 0.0f;
@@ -259,7 +259,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
 
     if (((ParticleTask *) item)->liveCount > 0) {
         Mtx44Identity(cameraMtx.m);
-        SetChannelMtx(0, cameraMtx.m);
+        SetChannelMtx(RS_MTX_MODEL, cameraMtx.m);
         GetChannelMtx(1, cameraMtx.m);
         cameraMtx.m[3][0] = 0.0f;
         cameraMtx.m[3][1] = 0.0f;
@@ -359,7 +359,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
 
     if (((ParticleTask *) item)->liveCount > 0) {
         Mtx44Identity(cameraMtx.m);
-        SetChannelMtx(0, cameraMtx.m);
+        SetChannelMtx(RS_MTX_MODEL, cameraMtx.m);
         GetChannelMtx(1, cameraMtx.m);
         cameraMtx.m[3][0] = 0.0f;
         cameraMtx.m[3][1] = 0.0f;

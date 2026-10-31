@@ -134,7 +134,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
             RotYToMtx44(spinMtx.m, pool->spin);
             ConcatMtx44(worldMtx.m, spinMtx.m, worldMtx.m);
         }
-        SetChannelMtx(0, worldMtx.m);
+        SetChannelMtx(RS_MTX_MODEL, worldMtx.m);
         if (pool->texture == -1U) {
             ResolveTaskManagerTexture(item, pool->textureName);
         }
@@ -951,7 +951,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
             RotYToMtx44(spinMtx.m, pool->spin);
             ConcatMtx44(worldMtx.m, spinMtx.m, worldMtx.m);
         }
-        SetChannelMtx(0, worldMtx.m);
+        SetChannelMtx(RS_MTX_MODEL, worldMtx.m);
         if (pool->texture == -1U) {
             ResolveTaskManagerTexture(item, pool->textureName);
         }

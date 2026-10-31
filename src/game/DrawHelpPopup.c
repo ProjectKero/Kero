@@ -229,7 +229,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
     Mtx44Identity(mtx.m);
     mtx.m[3][0] = record->pos.x;
     mtx.m[3][1] = record->pos.y;
-    SetChannelMtx(0, mtx.m);
+    SetChannelMtx(RS_MTX_MODEL, mtx.m);
     BindTexture(textureId);
     SetPosS16TexVtxFormat();
     DrawNineSliceFrame(&g_helpPopupFrames[record->style], 2, record->style < 3 ? 0 : -1);
@@ -332,6 +332,6 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 textureId) {
     }
 
     Mtx44Identity(mtx.m);
-    SetChannelMtx(0, mtx.m);
+    SetChannelMtx(RS_MTX_MODEL, mtx.m);
     return 1;
 }

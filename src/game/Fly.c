@@ -376,7 +376,7 @@ void DrawFlySprite(Actor *node, void *item) {
     mtx.m[3][0] = node->pos.x;
     mtx.m[3][1] = node->pos.y;
     mtx.m[3][2] = node->pos.z;
-    SetChannelMtx(0, mtx.m);
+    SetChannelMtx(RS_MTX_MODEL, mtx.m);
     BindTexture(prim->textureId);
     vertices = prim->vertices;
     face = (u16 *) ((u8 *) vertices + prim->vertexCount * 0x18);

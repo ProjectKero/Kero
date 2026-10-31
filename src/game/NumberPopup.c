@@ -336,7 +336,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     f32 *quadOut;
 
     Mtx44Identity(mtx.m);
-    SetChannelMtx(0, mtx.m);
+    SetChannelMtx(RS_MTX_MODEL, mtx.m);
     GetChannelMtx(1, mtx.m);
     mtx.m[3][2] = mtx.m[3][1] = mtx.m[3][0] = 0.0f;
     TransposeMtx44InPlace(mtx.m);

@@ -453,9 +453,9 @@ void DrawChampionSceneFrame(Scene *scene) {
     SceneView *view = scene->activeView;
     Actor *node;
 
-    SetChannelMtx(2, view->projMtx);
+    SetChannelMtx(RS_MTX_PROJECTION, view->projMtx);
     BuildCameraViewMtx(&view->camera, view->viewMtx);
-    SetChannelMtx(1, view->viewMtx);
+    SetChannelMtx(RS_MTX_VIEW, view->viewMtx);
     UpdateSceneViewPlanes(view);
     if (scene->focusNode != NULL) {
         Vec corners[8];
@@ -559,12 +559,12 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     SceneCamera savedCamera;
     Actor *node;
 
-    SetChannelMtx(2, view->projMtx);
+    SetChannelMtx(RS_MTX_PROJECTION, view->projMtx);
     BuildReflectionMtx(&reflect, plane);
     savedCamera = view->camera;
     BuildCameraViewMtx(&view->camera, view->viewMtx);
     ConcatMtx44(view->viewMtx, &reflect, view->viewMtx);
-    SetChannelMtx(1, view->viewMtx);
+    SetChannelMtx(RS_MTX_VIEW, view->viewMtx);
     SetWindingFlipped(1);
     scene->activeView->drawStream = scene->drawStream;
     ClearDepthSortedDrawList(scene->drawStream);
@@ -668,7 +668,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                     SceneView *view = mgr->activeView;
 
                     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
-                    SetChannelMtx(0, view->modelMtx.m);
+                    SetChannelMtx(RS_MTX_MODEL, view->modelMtx.m);
                     DrawCourseMesh(((Actor *) node)->extraData, view);
                 }
                 break;

@@ -410,13 +410,13 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x50
  * @note Match: 100%
  *
- * Calls SetChannelMtx(6, g_rotatingTexMtx) (whatever that shared matrix
+ * Calls SetChannelMtx(RS_MTX_TEX_FIRST, g_rotatingTexMtx) (whatever that shared matrix
  * currently holds), marks texture slot 0 in g_renderState.texMtxSlotMask
  * (so the matrix is put back to identity later), and calls SetTexCoordGenMtx(0, 0x1e). Always returns 1. No direct caller is
  * known.
  */
 BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
-    SetChannelMtx(6, g_rotatingTexMtx);
+    SetChannelMtx(RS_MTX_TEX_FIRST, g_rotatingTexMtx);
 
     g_renderState.texMtxSlotMask |= 1;
 
@@ -466,7 +466,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
         mtx.m[3][0] = node->pos.x;
         mtx.m[3][1] = node->pos.y;
         mtx.m[3][2] = node->pos.z;
-        SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
+        SetChannelMtxMirrored(RS_MTX_MODEL, mtx.m, node->flags & ACTOR_FLAG_SCALED);
         DrawBillboardNumber(node->extraData);
         SetRenderOption(RENDER_OPTION_NOP_8F, 0);
         break;
@@ -502,7 +502,7 @@ void DrawBonusBubble(Actor *node, void *item) {
     mtx.m[3][0] = node->pos.x;
     mtx.m[3][1] = node->pos.y;
     mtx.m[3][2] = node->pos.z;
-    SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
+    SetChannelMtxMirrored(RS_MTX_MODEL, mtx.m, node->flags & ACTOR_FLAG_SCALED);
     if (extra->state != 1) {
         DrawShapePrimitiveSeparateUvs(node, item);
         if (node->flags & ACTOR_FLAG_FLICKER) {
@@ -512,7 +512,7 @@ void DrawBonusBubble(Actor *node, void *item) {
                 GetTextureCacheSlot(g_renderState.texBindingCache, shape->firstPrimitive.textureId);
                 RotZToMtx44(roll.m, extra->flickerAngle);
                 ConcatMtx44(roll.m, roll.m, mtx.m);
-                SetChannelMtxMirrored(0, roll.m, node->flags & ACTOR_FLAG_SCALED);
+                SetChannelMtxMirrored(RS_MTX_MODEL, roll.m, node->flags & ACTOR_FLAG_SCALED);
                 DrawShapePrimitive(slot, &shape->firstPrimitive);
             }
         }
@@ -545,7 +545,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
 
     prim = item;
     BindTexture(prim->textureId);
-    SetChannelMtx(6, g_rotatingTexMtx);
+    SetChannelMtx(RS_MTX_TEX_FIRST, g_rotatingTexMtx);
     g_renderState.texMtxSlotMask |= 1;
     SetTexCoordGenMtx(0, 0x1E);
     vertices = (u8 *) prim->vertices;
@@ -625,7 +625,7 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
         mtx.m[3][1] = node->pos.y;
         mtx.m[3][2] = node->pos.z;
     }
-    SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
+    SetChannelMtxMirrored(RS_MTX_MODEL, mtx.m, node->flags & ACTOR_FLAG_SCALED);
 
     mode = number->flags >> 1 & 0x7F; /* the BILLBOARD_NUMBER_ flags past GLYPH, shifted down: 1 SMALL_ABOVE, 2 FADED, 4 WORLD_ORIENTED */
     if (mode == 0) {
@@ -641,7 +641,7 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
             mtx2.m[3][0] = node->pos.x;
             mtx2.m[3][1] = node->pos.y;
             mtx2.m[3][2] = node->pos.z;
-            SetChannelMtxMirrored(0, mtx2.m, node->flags & ACTOR_FLAG_SCALED);
+            SetChannelMtxMirrored(RS_MTX_MODEL, mtx2.m, node->flags & ACTOR_FLAG_SCALED);
         }
         DrawBillboardNumberFaded(number->value, FALSE, *number->alpha);
     } else if (mode & 1) {
@@ -654,7 +654,7 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
         mtx3.m[3][0] = node->pos.x;
         mtx3.m[3][1] = 0.25f * node->scale.y + node->pos.y;
         mtx3.m[3][2] = node->pos.z;
-        SetChannelMtxMirrored(0, mtx3.m, node->flags & ACTOR_FLAG_SCALED);
+        SetChannelMtxMirrored(RS_MTX_MODEL, mtx3.m, node->flags & ACTOR_FLAG_SCALED);
         DrawBillboardNumberFaded(number->value, TRUE, 1.0f);
     }
 
@@ -662,7 +662,7 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
         BuildNodeLocalToWorldMtx(worldMtx.m, node);
         mtx = worldMtx;
     }
-    SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
+    SetChannelMtxMirrored(RS_MTX_MODEL, mtx.m, node->flags & ACTOR_FLAG_SCALED);
     if (number->hidden == 0) {
         SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
         DrawShapePrimitiveSeparateUvs(node, item);

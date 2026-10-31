@@ -116,7 +116,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
         s32 i;
 
         Mtx44Identity(mtx);
-        SetChannelMtx(0, mtx);
+        SetChannelMtx(RS_MTX_MODEL, mtx);
         texCacheIndex = g_levelData->textures[12].boundIndex;
         *(s32 *) GetTextureCacheSlot(g_renderState.texBindingCache, texCacheIndex) = packed;
         BindTexture(texCacheIndex);

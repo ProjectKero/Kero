@@ -156,7 +156,7 @@ void GetInverseViewRotation(void *item, void *node, Mtx44 mtx) {
     f32 val;
 
     Mtx44Identity(mtx);
-    SetChannelMtx(0, mtx);
+    SetChannelMtx(RS_MTX_MODEL, mtx);
     GetChannelMtx(1, mtx);
     val = 0.0f;
     mtx[3][0] = val;
@@ -278,7 +278,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
 
     if (((ParticleTask *) item)->liveCount > 0) {
         Mtx44Identity(cameraMtx.m);
-        SetChannelMtx(0, cameraMtx.m);
+        SetChannelMtx(RS_MTX_MODEL, cameraMtx.m);
         GetChannelMtx(1, cameraMtx.m);
         cameraMtx.m[3][0] = 0.0f;
         cameraMtx.m[3][1] = 0.0f;
@@ -377,7 +377,7 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
     if (((BladeTask *) item)->liveCount > 0) {
         SetRenderOption(RENDER_OPTION_CULL_MODE, 0);
         Mtx44Identity(cameraMtx.m);
-        SetChannelMtx(0, cameraMtx.m);
+        SetChannelMtx(RS_MTX_MODEL, cameraMtx.m);
         fogWasOn = SetChannelQuadBlendState(item);
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);

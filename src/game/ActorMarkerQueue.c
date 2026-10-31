@@ -304,7 +304,7 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
 
     cursor = (s32 *) faces->data;
     Mtx44Identity(mtx.m);
-    SetChannelMtx(0, mtx.m);
+    SetChannelMtx(RS_MTX_MODEL, mtx.m);
     ClearVtxDesc(GX_VTXFMT7);
     SetVtxAttr(GX_VTXFMT7, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT7, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);

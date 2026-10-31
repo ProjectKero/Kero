@@ -1770,9 +1770,9 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
         GrowPlanet(state, target, i);
     }
 
-    SetChannelMtx(2, view->projMtx);
+    SetChannelMtx(RS_MTX_PROJECTION, view->projMtx);
     BuildCameraViewMtx(&view->camera, view->viewMtx);
-    SetChannelMtx(1, view->viewMtx);
+    SetChannelMtx(RS_MTX_VIEW, view->viewMtx);
     UpdateSceneViewPlanes(view);
     SetSceneLightEnabled(scene->lights, 0, FALSE);
     SetSceneLightEnabled(scene->lights, 3, TRUE);

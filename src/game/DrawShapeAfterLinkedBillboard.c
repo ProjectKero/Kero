@@ -41,6 +41,6 @@ void DrawShapeAfterLinkedBillboard(Actor *node, void *item, void *vertices) {
             SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
         }
     }
-    SetChannelMtx(0, mtx.m);
+    SetChannelMtx(RS_MTX_MODEL, mtx.m);
     DrawShapePrimitiveWithVertices(node, item, vertices);
 }

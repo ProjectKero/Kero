@@ -245,7 +245,7 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
 
     if (((SparkPool *) item)->liveCount > 0) {
         Mtx44Identity(channelMtx.m);
-        SetChannelMtx(0, channelMtx.m);
+        SetChannelMtx(RS_MTX_MODEL, channelMtx.m);
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
@@ -476,7 +476,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
         mtx.m[3][0] = itemBytes->pos.x;
         mtx.m[3][1] = itemBytes->pos.y;
         mtx.m[3][2] = itemBytes->pos.z;
-        SetChannelMtx(0, mtx.m);
+        SetChannelMtx(RS_MTX_MODEL, mtx.m);
         blend = SetActorTexturedBlendState(item);
         drawn = 1;
         sizeB = EvaluatePackedCurve(g_fadingRing0Height, 3, fade);

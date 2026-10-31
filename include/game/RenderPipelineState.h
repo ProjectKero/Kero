@@ -6,6 +6,35 @@
 #include <dolphin/mtx.h>
 #include "game/TexObjCache.h"
 
+/* The matrix channels SetChannelMtx takes (RenderState.chanMtx and texMtx) */
+typedef enum RenderMtxChannel {
+    RS_MTX_MODEL = 0,       /* the model matrix (also clears mirrorReflection) */
+    RS_MTX_VIEW = 1,        /* the view matrix */
+    RS_MTX_PROJECTION = 2,  /* the projection (its [2][2] is cached in projDepthScale for the depth bias) */
+    RS_MTX_UNUSED_3 = 3,    /* chanMtx[4]; nothing sets it */
+    RS_MTX_TEX_FIRST = 6,   /* texMtx[0]; 6-15 */
+    RS_MTX_DTT_FIRST = 0x10 /* dttMtx[0]; 0x10-0x23, also dirtying RS_DIRTY_DTT_MTX */
+} RenderMtxChannel;
+
+/* RenderState.dirtyChannelMask: what FlushChannelState reloads; bit (1 << channel) for the matrix channels */
+#define RS_DIRTY_MODEL_MTX 0x1
+#define RS_DIRTY_VIEW_MTX 0x2
+#define RS_DIRTY_MODELVIEW (RS_DIRTY_MODEL_MTX | RS_DIRTY_VIEW_MTX) /* the position and normal matrices are rebuilt */
+#define RS_DIRTY_PROJECTION 0x4       /* GXSetProjection */
+#define RS_DIRTY_VIEWPORT 0x20        /* GXSetViewport */
+#define RS_DIRTY_TEX_MTX_ALL 0x7FC0   /* the ten texMtx bits, 1 << (RS_MTX_TEX_FIRST + i) */
+#define RS_DIRTY_DTT_MTX 0x10000      /* dttMtxDirtyMask names the dual-transform matrices to load */
+
+/* TevStageRecord.dirty: which GXSetTev* calls the stage needs at the next flush */
+#define TEV_STAGE_DIRTY_COLOR_OP 0x1
+#define TEV_STAGE_DIRTY_COLOR_IN 0x2
+#define TEV_STAGE_DIRTY_ALPHA_OP 0x4
+#define TEV_STAGE_DIRTY_ALPHA_IN 0x8
+#define TEV_STAGE_DIRTY_ORDER 0x10    /* texCoord, texMap and channel */
+#define TEV_STAGE_DIRTY_KCOLOR_SEL 0x20
+#define TEV_STAGE_DIRTY_KALPHA_SEL 0x40
+#define TEV_STAGE_DIRTY_SWAP_MODE 0x80
+
 /* Light slot (g_renderState.lights[8], 0x60 bytes): a 0x20-byte header
  * DrawItemListSetup accumulates from, then the GXLightObj
  * FlushChannelState passes to GXLoadLightObjImm. */

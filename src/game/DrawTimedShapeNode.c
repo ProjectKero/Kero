@@ -45,7 +45,7 @@ s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time
     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
     ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
     BuildAabbCorners(corners, &node->extentMin, &node->extentMax, view->modelMtx.m);
-    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
+    SetChannelMtxMirrored(RS_MTX_MODEL, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
         for (i = 0; i < shape->primitiveCount; i++) {
@@ -127,7 +127,7 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
         texMtx.m[2][1] = SplitFloatToInt(&i, time * value);
     }
     for (i = 0, texGenMask = anim->texGenMask; texGenMask != 0; texGenMask >>= 1, i++) {
-        SetChannelMtx(i + 6, texMtx.m);
+        SetChannelMtx(i + RS_MTX_TEX_FIRST, texMtx.m);
         SetTexCoordGenMtx(i, i + 0x1E);
     }
     g_renderState.texMtxSlotMask |= anim->texGenMask;

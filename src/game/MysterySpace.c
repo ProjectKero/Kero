@@ -544,7 +544,7 @@ void DrawBalloonString(Actor *node, void *item) {
 
     DrawShapePrimitive(node, item);
     Mtx44Identity(cameraMtx.m);
-    SetChannelMtx(0, cameraMtx.m);
+    SetChannelMtx(RS_MTX_MODEL, cameraMtx.m);
     extra = node->extraData;
     GetChannelMtx(1, cameraMtx.m);
     eye.x = cameraMtx.m[3][0];
