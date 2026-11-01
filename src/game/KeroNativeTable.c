@@ -377,7 +377,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpGetSceneViewEyeComponent, /* 0x26C */
     OpPlayWorldHubMovie, /* 0x26D */
     OpInitLaunchPad, /* 0x26E */
-    OpAddLaunchPadPart, /* 0x26F */
+    OpAddLaunchPadBubble, /* 0x26F */
     OpSetLaunchPadRange, /* 0x270 */
     RequestVsSetupTransition, /* 0x271 */
     OpGetActivePlayer, /* 0x272 */

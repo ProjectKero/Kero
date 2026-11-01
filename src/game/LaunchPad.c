@@ -62,7 +62,7 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
     extra->timer = 0.0f;
     extra->timer = 0.0f;
     extra->state = LAUNCH_PAD_STATE_RESET;
-    extra->partCount = 0;
+    extra->bubbleCount = 0;
     extra->range = 0.0f;
     extra->yaw = yaw;
     extra->pitch = pitch;
@@ -80,26 +80,26 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
  * @note Size: 0x68
  * @note Match: 100%
  *
- * Appends `part` to the launch pad's `parts` list: places the part's base
+ * Appends `bubble` to the launch pad's `bubbles` list: places the bubble's base
  * at the pad's position plus `offset` along the pad's aim, and records the
- * part's point value in `partValues`. Called by the script native
- * OpAddLaunchPadPart.
+ * bubble's point value in `bubbleValues`. Called by the script native
+ * OpAddLaunchPadBubble.
  */
-void AddLaunchPadPart(Actor *actor, Actor *part, f32 offset) {
+void AddLaunchPadBubble(Actor *actor, Actor *bubble, f32 offset) {
     LaunchPadExtraData *extraData = actor->extraData;
-    s8 idx = extraData->partCount;
+    s8 idx = extraData->bubbleCount;
     BonusBubbleExtraData *bExtraData;
 
-    extraData->parts[idx] = part;
+    extraData->bubbles[idx] = bubble;
 
-    bExtraData = part->extraData;
+    bExtraData = bubble->extraData;
 
     ScaleAddVec(&bExtraData->base, &extraData->aim, offset, &actor->pos);
 
-    idx = extraData->partCount;
-    extraData->partValues[idx] = bExtraData->points;
+    idx = extraData->bubbleCount;
+    extraData->bubbleValues[idx] = bExtraData->points;
 
-    extraData->partCount += 1;
+    extraData->bubbleCount += 1;
 }
 
 /**
@@ -127,7 +127,7 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
  * The launch pad waiting step (state 0). When the level player is below the
  * launch pad, not in state 0x80, in an airborne pose (9 to 0x15) and within
  * `radius` of it on the ground, the launch pad takes it: event 0 runs (kept in
- * `event`), each part extra data is given its value, the player is held
+ * `event`), each bubble's extra data is given its value, the player is held
  * (SetMovementPose 8, anim 4 at time 0x2D4), the aim is built from the
  * yaw and pitch, the player is put just under the launch pad along it, and the
  * state becomes 1. Returns 1.
@@ -154,8 +154,8 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
                     s16 pitchDeg;
 
                     StartActorEventFiber(actor, 0, &ctx->event);
-                    for (i = 0; i < ctx->partCount; i++) {
-                        ((BonusBubbleExtraData *) ctx->parts[i]->extraData)->points = ctx->partValues[i];
+                    for (i = 0; i < ctx->bubbleCount; i++) {
+                        ((BonusBubbleExtraData *) ctx->bubbles[i]->extraData)->points = ctx->bubbleValues[i];
                     }
                     SetMovementPose(player, MOVEMENT_POSE_CARRIED);
                     ctx->held = player;
@@ -183,13 +183,13 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
     return 1;
 }
 
-/* Pops each unpopped part bubble whose bottom is at or below `held`. */
-static inline void PopLaunchPadPartsBelow(LaunchPadExtraData *ctx, Actor *held) {
+/* Pops each unpopped bubble whose bottom is at or below `held`. */
+static inline void PopLaunchPadBubblesBelow(LaunchPadExtraData *ctx, Actor *held) {
     s32 i;
 
-    for (i = 0; i < ctx->partCount; i++) {
-        if (ctx->parts[i]->pos.y + ctx->parts[i]->extentMin.y <= held->pos.y && IsBonusBubbleUnpopped(ctx->parts[i])) {
-            HitBonusBubble(ctx->parts[i], held, &held->pos);
+    for (i = 0; i < ctx->bubbleCount; i++) {
+        if (ctx->bubbles[i]->pos.y + ctx->bubbles[i]->extentMin.y <= held->pos.y && IsBonusBubbleUnpopped(ctx->bubbles[i])) {
+            HitBonusBubble(ctx->bubbles[i], held, &held->pos);
         }
     }
 }
@@ -240,8 +240,8 @@ static inline void AimLaunchPadHeld(LaunchPadExtraData *ctx, f32 *scale, PlainMt
  * eased fraction of the yaw and the pitch, as a rotation about X then Y)
  * and the held actor basis follows it. When the range is covered the
  * held actor is launched along `aim` by StartWalkerLaunch with a speed and
- * angle worked out from the aim, its part launch angle is set from the
- * pitch, event 7 runs and the launch pad goes to state 5. Each part that is level
+ * angle worked out from the aim, its bubbles' launch angle is set from the
+ * pitch, event 7 runs and the launch pad goes to state 5. Each bubble that is level
  * with the held actor and has a zero counter byte hits it (HitBonusBubble).
  * Returns 0.
  */
@@ -281,17 +281,17 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
     ScaleAddVec(&held->pos, &ctx->aim, scale * scene->frameDt, &held->pos);
     SubVec(&step, &held->pos, &actor->pos);
     ctx->dist = ComputeDistance3D(&step.x);
-    PopLaunchPadPartsBelow(ctx, held);
+    PopLaunchPadBubblesBelow(ctx, held);
     return 0;
 }
 
-/* Hides each of the launch pad's parts (flags 0x20000040). */
-static inline void HideLaunchPadParts(Actor *actor) {
+/* Hides each of the launch pad's bubbles (flags 0x20000040). */
+static inline void HideLaunchPadBubbles(Actor *actor) {
     s32 i;
     LaunchPadExtraData *self = actor->extraData;
 
-    for (i = 0; i < self->partCount; i++) {
-        self->parts[i]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+    for (i = 0; i < self->bubbleCount; i++) {
+        self->bubbles[i]->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
     }
 }
 
@@ -302,15 +302,15 @@ static inline void HideLaunchPadParts(Actor *actor) {
  *
  * Per-frame update of a Launch Pad (code 0x3B), which takes the frog and
  * fires it. The state byte picks the step. 0 waits for the player
- * (LaunchPadCatchPlayer). 1 closes the launch pad parts one after another at
- * 0.1f seconds apart (a sound and the part counter reset for the
+ * (LaunchPadCatchPlayer). 1 closes the launch pad bubbles one after another at
+ * 0.1f seconds apart (a sound and the bubble counter reset for the
  * first) and goes to 2 when all are done, waiting for the event started on
  * taking hold to finish first. 2 runs events 1 to 3 at three times, then event
  * 4 and a sound and goes to 3. 3 runs event 5, puts the held player on the
  * launch pad, plays a sound and goes to 4 (LaunchPadAimAndFire). 5 waits
  * 0.3f seconds, drops the player and goes to 6; 6 waits for the
  * player to be gone, runs event 8 and goes to 7; 7 resets the launch pad, sets the
- * parts flag 0x20000040 and goes back to 0.
+ * bubbles flag 0x20000040 and goes back to 0.
  */
 void TickLaunchPad(Scene *scene, Actor *actor) {
     LaunchPadExtraData *ctx = actor->extraData;
@@ -322,14 +322,14 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
     case LAUNCH_PAD_STATE_CLOSING:
         if (!(actor->flags & ACTOR_FLAG_HAS_EVENT) || (ctx->event->waitFlags & KERO_WAIT_ENDED)) {
             ctx->timer += scene->frameDt;
-            if (ctx->timer >= 0.1f * ctx->partIndex && ctx->partIndex < ctx->timer / 0.1f) {
-                if (ctx->partIndex == 0) {
-                    PlaySfxAtPositionB(SFX_LAUNCH_PAD_PARTS_START, &ctx->parts[ctx->partIndex]->pos, 30.0f);
+            if (ctx->timer >= 0.1f * ctx->bubbleIndex && ctx->bubbleIndex < ctx->timer / 0.1f) {
+                if (ctx->bubbleIndex == 0) {
+                    PlaySfxAtPositionB(SFX_LAUNCH_PAD_BUBBLES_START, &ctx->bubbles[ctx->bubbleIndex]->pos, 30.0f);
                 }
-                ResetBonusBubble(ctx->parts[ctx->partIndex]);
-                ctx->partIndex += 1;
+                ResetBonusBubble(ctx->bubbles[ctx->bubbleIndex]);
+                ctx->bubbleIndex += 1;
             }
-            if (ctx->partIndex >= ctx->partCount) {
+            if (ctx->bubbleIndex >= ctx->bubbleCount) {
                 ctx->timer = 0.0f;
                 ctx->state = LAUNCH_PAD_STATE_SEQUENCE;
             }
@@ -385,10 +385,10 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         ctx->event = NULL;
         ctx->flags &= ~(LAUNCH_PAD_FLAG_EVENT_1_RAN | LAUNCH_PAD_FLAG_EVENT_2_RAN | LAUNCH_PAD_FLAG_EVENT_3_RAN);
         ctx->flags |= LAUNCH_PAD_FLAG_AIM_DONE;
-        ctx->partIndex = 0;
+        ctx->bubbleIndex = 0;
         ctx->timer = 0.0f;
         ctx->state = LAUNCH_PAD_STATE_WAITING;
-        HideLaunchPadParts(actor);
+        HideLaunchPadBubbles(actor);
         break;
     }
 }

@@ -102,7 +102,7 @@ enum SfxId {
     SFX_BUBBLE_TOWER_LOOP = 0x112,
     SFX_BUBBLE_TOWER_TURN_END = 0x113,       /* Bubble Tower: a turn ends */
     SFX_LAUNCH_PAD_FINISH = 0x114,           /* Launch Pad */
-    SFX_LAUNCH_PAD_PARTS_START = 0x115,      /* Launch Pad: its parts start */
+    SFX_LAUNCH_PAD_BUBBLES_START = 0x115,      /* Launch Pad: its bubbles start */
     SFX_RIBBETOPIA_LAND = 0x116,
     SFX_RIBBETOPIA_LAND_GROUND_100 = 0x117,  /* Ribbetopia's landing on ground kind 0x100 */
     SFX_RIBBETOPIA_NO_GROUND_LAND = 0x118, /* the shot-lost splat: Ribbetopia's entry of g_landingSurfaceSfxIds' no-ground row */

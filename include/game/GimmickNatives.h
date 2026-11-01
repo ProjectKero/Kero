@@ -196,7 +196,7 @@ void OpAppendElevatorWaypoint(KeroFiber *record, s32 *stack);
 void OpInitElevator(KeroFiber *dest, s32 *stack);
 void OpGetSceneViewEyeComponent(KeroFiber *record, s32 *stack);
 void OpSetLaunchPadRange(KeroFiber *record, s32 *stack);
-void OpAddLaunchPadPart(KeroFiber *dest, s32 *stack);
+void OpAddLaunchPadBubble(KeroFiber *dest, s32 *stack);
 void OpInitLaunchPad(KeroFiber *record, s32 *stack);
 void OpStartCloseOrbitCamera(KeroFiber *dest, s32 *stack);
 void OpGetLevelEffectActor(KeroFiber *dest, s32 *stack);

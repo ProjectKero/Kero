@@ -8982,7 +8982,7 @@ L06F44:
   07FF5  0x002c  OpPushResult
   07FF6  0x001a  OpPushImmediateWord 0 16576
   07FF9  0x0019  OpPushImmediate16 3
-  07FFB  0x026f  native OpAddLaunchPadPart
+  07FFB  0x026f  native OpAddLaunchPadBubble
   07FFC  0x001d  OpDrop 3
   07FFE  0x001c  OpPop
   07FFF  0x0032  OpPushLocal 4
@@ -8994,7 +8994,7 @@ L06F44:
   08008  0x002c  OpPushResult
   08009  0x001a  OpPushImmediateWord 0 16608
   0800C  0x0019  OpPushImmediate16 3
-  0800E  0x026f  native OpAddLaunchPadPart
+  0800E  0x026f  native OpAddLaunchPadBubble
   0800F  0x001d  OpDrop 3
   08011  0x001c  OpPop
   08012  0x0032  OpPushLocal 4
@@ -9006,7 +9006,7 @@ L06F44:
   0801B  0x002c  OpPushResult
   0801C  0x001a  OpPushImmediateWord 0 16640
   0801F  0x0019  OpPushImmediate16 3
-  08021  0x026f  native OpAddLaunchPadPart
+  08021  0x026f  native OpAddLaunchPadBubble
   08022  0x001d  OpDrop 3
   08024  0x001c  OpPop
   08025  0x0032  OpPushLocal 4
@@ -9018,7 +9018,7 @@ L06F44:
   0802E  0x002c  OpPushResult
   0802F  0x001a  OpPushImmediateWord 0 16656
   08032  0x0019  OpPushImmediate16 3
-  08034  0x026f  native OpAddLaunchPadPart
+  08034  0x026f  native OpAddLaunchPadBubble
   08035  0x001d  OpDrop 3
   08037  0x001c  OpPop
   08038  0x0032  OpPushLocal 4
@@ -9030,7 +9030,7 @@ L06F44:
   08041  0x002c  OpPushResult
   08042  0x001a  OpPushImmediateWord 0 16672
   08045  0x0019  OpPushImmediate16 3
-  08047  0x026f  native OpAddLaunchPadPart
+  08047  0x026f  native OpAddLaunchPadBubble
   08048  0x001d  OpDrop 3
   0804A  0x001c  OpPop
   0804B  0x0032  OpPushLocal 4
@@ -9042,7 +9042,7 @@ L06F44:
   08054  0x002c  OpPushResult
   08055  0x001a  OpPushImmediateWord 0 16688
   08058  0x0019  OpPushImmediate16 3
-  0805A  0x026f  native OpAddLaunchPadPart
+  0805A  0x026f  native OpAddLaunchPadBubble
   0805B  0x001d  OpDrop 3
   0805D  0x001c  OpPop
   0805E  0x0032  OpPushLocal 4
@@ -9054,7 +9054,7 @@ L06F44:
   08067  0x002c  OpPushResult
   08068  0x001a  OpPushImmediateWord 0 16704
   0806B  0x0019  OpPushImmediate16 3
-  0806D  0x026f  native OpAddLaunchPadPart
+  0806D  0x026f  native OpAddLaunchPadBubble
   0806E  0x001d  OpDrop 3
   08070  0x001c  OpPop
   08071  0x0032  OpPushLocal 4
@@ -9066,7 +9066,7 @@ L06F44:
   0807A  0x002c  OpPushResult
   0807B  0x001a  OpPushImmediateWord 0 16720
   0807E  0x0019  OpPushImmediate16 3
-  08080  0x026f  native OpAddLaunchPadPart
+  08080  0x026f  native OpAddLaunchPadBubble
   08081  0x001d  OpDrop 3
   08083  0x001c  OpPop
   08084  0x0032  OpPushLocal 4
@@ -9078,7 +9078,7 @@ L06F44:
   0808D  0x002c  OpPushResult
   0808E  0x001a  OpPushImmediateWord 0 16736
   08091  0x0019  OpPushImmediate16 3
-  08093  0x026f  native OpAddLaunchPadPart
+  08093  0x026f  native OpAddLaunchPadBubble
   08094  0x001d  OpDrop 3
   08096  0x001c  OpPop
   08097  0x0032  OpPushLocal 4
@@ -9090,7 +9090,7 @@ L06F44:
   080A0  0x002c  OpPushResult
   080A1  0x001a  OpPushImmediateWord 0 16752
   080A4  0x0019  OpPushImmediate16 3
-  080A6  0x026f  native OpAddLaunchPadPart
+  080A6  0x026f  native OpAddLaunchPadBubble
   080A7  0x001d  OpDrop 3
   080A9  0x001c  OpPop
   080AA  0x0032  OpPushLocal 4
@@ -9102,7 +9102,7 @@ L06F44:
   080B3  0x002c  OpPushResult
   080B4  0x001a  OpPushImmediateWord 0 16768
   080B7  0x0019  OpPushImmediate16 3
-  080B9  0x026f  native OpAddLaunchPadPart
+  080B9  0x026f  native OpAddLaunchPadBubble
   080BA  0x001d  OpDrop 3
   080BC  0x001c  OpPop
   080BD  0x001b  OpPushLocalRef 4

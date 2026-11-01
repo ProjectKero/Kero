@@ -379,7 +379,7 @@
 364 OpGetSceneViewEyeComponent
 365 OpPlayWorldHubMovie
 366 OpInitLaunchPad
-367 OpAddLaunchPadPart
+367 OpAddLaunchPadBubble
 368 OpSetLaunchPadRange
 369 RequestVsSetupTransition
 370 OpGetActivePlayer

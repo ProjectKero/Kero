@@ -2037,10 +2037,10 @@ void OpInitLaunchPad(KeroFiber *record, s32 *stack) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Calls AddLaunchPadPart with stack[-3], stack[-2] and the float stack[-1].
+ * Calls AddLaunchPadBubble with stack[-3], stack[-2] and the float stack[-1].
  */
-void OpAddLaunchPadPart(KeroFiber *dest, s32 *stack) {
-    AddLaunchPadPart((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
+void OpAddLaunchPadBubble(KeroFiber *dest, s32 *stack) {
+    AddLaunchPadBubble((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

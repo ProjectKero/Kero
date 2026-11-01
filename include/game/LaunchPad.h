@@ -7,7 +7,7 @@
 
 void TickLaunchPad(Scene *scene, Actor *actor);
 void SetLaunchPadRange(struct Actor *pad, f32 range);
-void AddLaunchPadPart(struct Actor *actor, struct Actor *part, f32 offset);
+void AddLaunchPadBubble(struct Actor *actor, struct Actor *bubble, f32 offset);
 Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch);
 
 #endif
