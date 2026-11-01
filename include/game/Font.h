@@ -65,28 +65,37 @@ extern GlyphTableEntry g_fontGlyphTable0[0xC0];
 
 extern GlyphTableEntry g_fontGlyphTable1[0xC0];
 
-/* The header of a decompressed asset buffer: pad00 is not read; the three
- * offsets are byte offsets from the start of this struct that divide the
- * rest of the buffer into two sections. game/Font.c's FlushTextRingSegment1/2
- * read [section1Offset, section2Offset) and [section2Offset, endOffset) as a
- * two-slot ring, and game/TextWindow.c's initializer uses the same two ranges to find the g_fontAtlas0/
- * g_fontAtlas1 glyph pixels. Not itself a circular buffer. */
-typedef struct RingBuffer {
+/* The header of a decompressed asset buffer split into two sections: pad00
+ * is not read; the three offsets are byte offsets from the start of this
+ * struct that bound the sections, [section1Offset, section2Offset) and
+ * [section2Offset, endOffset). game/Font.c's FlushTextRingSegment1/2 flush
+ * each as a texture, and game/TextWindow.c's initializer uses the same two
+ * ranges to find the g_fontAtlas0/g_fontAtlas1 glyph pixels. */
+typedef struct TwoSectionBuffer {
     u32 pad00;
     u32 section1Offset;
     u32 section2Offset;
     u32 endOffset;
-} RingBuffer;
+} TwoSectionBuffer;
+
+/* The start of section 1 / section 2 of `buf`. */
+static inline void *TwoSectionBufferSection1(TwoSectionBuffer *buf) {
+    return (u8 *) buf + buf->section1Offset;
+}
+
+static inline void *TwoSectionBufferSection2(TwoSectionBuffer *buf) {
+    return (u8 *) buf + buf->section2Offset;
+}
 
 /* Decompressed buffers cached by InitTextStringData: the font atlas glyph
  * data, and the text string data FlushTextRingSegment1/2 read. */
-extern RingBuffer *g_fontAtlasData;
+extern TwoSectionBuffer *g_fontAtlasData;
 
 /* The two font atlas contexts; the storage is in game/DolphinRuntimeState.c. */
 extern FontAtlasContext g_fontAtlas0;
 extern FontAtlasContext g_fontAtlas1;
 
-extern RingBuffer *g_textStringData;
+extern TwoSectionBuffer *g_textStringData;
 
 /* Localized disc-error message strings: [language][msgType][line], null =
  * no line at that slot. msgType has a 5th slot (a generic fatal-error

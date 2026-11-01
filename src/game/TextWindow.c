@@ -66,8 +66,8 @@ void SetTextWindowBuffer(TextWindowState *window, s32 fontId) {
     window->atlas = SetFontAtlas(fontId);
 }
 
-RingBuffer *g_textStringData;
-RingBuffer *g_fontAtlasData;
+TwoSectionBuffer *g_textStringData;
+TwoSectionBuffer *g_fontAtlasData;
 
 /* A compressed text asset embedded in the DOL (see InitTextStringData
  * below). */
@@ -7760,7 +7760,7 @@ void DrawTextWindow(TextWindowState *window) {
  *     g_fontAtlas0's and g_fontAtlas1's glyph pixel data.
  *   - g_textStringIndexBlob, size 9656 (g_textStringIndexBlobSize) - decompresses into
  *     whatever game/Font.c's FlushTextRingSegment1/2 stream out via
- *     g_textStringData (a separate RingBuffer* consumer this function
+ *     g_textStringData (a separate TwoSectionBuffer consumer this function
  *     fills in).
  *
  * Both blobs start with the same "LZ" + little-endian decompressed
@@ -7770,22 +7770,22 @@ void DrawTextWindow(TextWindowState *window) {
  * freshly-allocated buffer, and writes the decompressed size to *out (the "old handle" here is static DOL
  * storage, never freed).
  *
- * The decompressed buffer itself starts with a small RingBuffer-shaped
+ * The decompressed buffer itself starts with a small TwoSectionBuffer
  * directory header (word0 unread here, the three offsets are byte
  * offsets from the header's own start carving out 2 sub-ranges) - the
  * same header shape game/Font.c's FlushTextRingSegment1/2 read out
  * of g_textStringData's buffer.
  */
 void InitTextStringData(void) {
-    RingBuffer *buf;
+    TwoSectionBuffer *buf;
     s32 size;
 
     if (g_fontAtlasData == NULL) {
         buf = DecompressLzBuffer(g_textStringBlob, g_textStringBlobSize, &size);
         g_fontAtlasData = buf;
 
-        InitFontAtlas(&g_fontAtlas0, (TexImageDesc *) ((u8 *) buf + buf->section1Offset), buf->section2Offset - buf->section1Offset, 0xa, 0x18, 0x8f);
-        InitFontAtlas(&g_fontAtlas1, (TexImageDesc *) ((u8 *) buf + buf->section2Offset), buf->endOffset - buf->section2Offset, 0x14, 0x20, 0x9f);
+        InitFontAtlas(&g_fontAtlas0, TwoSectionBufferSection1(buf), buf->section2Offset - buf->section1Offset, 0xa, 0x18, 0x8f);
+        InitFontAtlas(&g_fontAtlas1, TwoSectionBufferSection2(buf), buf->endOffset - buf->section2Offset, 0x14, 0x20, 0x9f);
 
         SetFontAtlasGlyphTable(&g_fontAtlas0, g_fontGlyphTable0, NULL, NULL);
         SetFontAtlasGlyphTable(&g_fontAtlas1, g_fontGlyphTable1, NULL, NULL);

@@ -17,9 +17,9 @@
  * @note Match: 100%
  */
 void FlushTextRingSegment1(void *entry) {
-    RingBuffer* buf = g_textStringData;
+    TwoSectionBuffer *buf = g_textStringData;
     s32 start = buf->section1Offset;
-    FlushTextureCacheEntry(entry, (u8*) buf + start, buf->section2Offset - start, 0);
+    FlushTextureCacheEntry(entry, TwoSectionBufferSection1(buf), buf->section2Offset - start, 0);
 }
 
 /**
@@ -33,9 +33,9 @@ void FlushTextRingSegment1(void *entry) {
  * FlushTextureCacheEntry, passing `entry` through.
  */
 void FlushTextRingSegment2(void *entry) {
-    RingBuffer* buf = g_textStringData;
+    TwoSectionBuffer *buf = g_textStringData;
     s32 start = buf->section2Offset;
-    FlushTextureCacheEntry(entry, (u8*) buf + start, buf->endOffset - start, 0);
+    FlushTextureCacheEntry(entry, TwoSectionBufferSection2(buf), buf->endOffset - start, 0);
 }
 
 /**
