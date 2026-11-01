@@ -214,6 +214,23 @@ Lowest to highest:
   the hoisted invariants come just below the induction temp, in the order
   the statements appear. DrawVsArenaPlayerRows (x > bottom > top > y, col
   a caller local): 8 -> 0.
+- **Virtual numbers can block a peephole, not just the colouring.** The
+  forward peephole (Peephole.c optimize_rlwinm_and_addi) sinks a pointer
+  `addi rX, rX, imm` to the block end, which clears the block's scheduled
+  flag and earns it a second, post-allocation schedule. Its scan stops at
+  any instruction whose operand 0 has rX's number, without checking the
+  class, so a GPR whose virtual number equals an FPR written later in the
+  block keeps that block in its pre-RA order (two stores swapped, registers
+  all right). `@` objects number in descending id order, and an inline's
+  objects get ids as it is expanded: top-level call sites in source order,
+  then the nested expansions, so a helper on a for-increment numbers below
+  the call sites in the body and adds nothing above them. Dead `@` objects
+  (propagated inline locals and parameters) take a colour without
+  neighbours and change nothing else, so one more inline local per nested
+  expansion shifts the live numbers with the graph unchanged.
+  DrawActorMarkerGeometry: SendMarkerFace walking a `ClipVertex *` local
+  instead of stepping the `s32` cursor moved the triangle site's cursor
+  copy off `%r62`/`%f62` (2 -> 0).
 - **Loop-invariant locals become hoisted temps.** A local assigned once
   before an inner loop and read inside it is propagated into the loop by the
   IRO and hoisted back out as a temp (`@1612`-style, `line -1`), in the

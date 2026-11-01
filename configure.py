@@ -991,7 +991,7 @@ config.libs = [
             Object(Matching, "game/DrawEmptyParticleItem.c"),
             Object(Matching, "game/ParticleBlades.c"),
             Object(Matching, "game/Scene.c"),
-            Object(NonMatching, "game/ActorMarkerQueue.c"),
+            Object(Matching, "game/ActorMarkerQueue.c"),
             Object(Matching, "game/ModelKeyLookup.c"),
             Object(NonMatching, "game/ParseResourceBlobAndComputeBounds.c"),  # fn_8013B5C4: first-time decompile (new split - previously unclaimed retail-passthrough range with no source file at all). Sibling of fn_8013B860.c/fn_8013B968.c but a different shape: parses a whole raw resource blob into ONE combined Z_Malloc'd allocation (own 0x60-byte header + copied data, not a separate bump-pool node) and computes an elementwise min/max bounding box over a table of flagged records inside it. See file's own comment for the full disasm-verified 3-pass breakdown. VERIFIED via elfutil.py diff --full on a freshly rebuilt object: byte-length-EXACT (0x29C/668 bytes) but 87/170 raw instruction mismatches (raw_bytes_match confirms 86 real differences) - every mismatch is a pure register-number/addressing-mode substitution, zero control-flow/call-argument/offset differences. Permuter tried (~14000 iterations, 1600->1185 best score) and plateaued short of 0 - not chased further.
             Object(Matching, "game/ModelKeyTable.c"),

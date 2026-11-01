@@ -28,15 +28,16 @@ static inline void SendMarkerVertex(ClipVertex *v, Vec *center, Vec *side, Vec *
 /* Sends one `count`-vertex face of ClipVertex records as a `prim`
  * primitive with SendMarkerVertex; returns the record after the face. */
 static inline s32 *SendMarkerFace(s32 *cursor, GXPrimitive prim, s32 count, Vec *center, Vec *side, Vec *across, f32 step) {
+    ClipVertex *v = (ClipVertex *) cursor;
     s32 j;
 
     GXBegin(prim, GX_VTXFMT7, count);
     for (j = 0; j < count; j++) {
-        SendMarkerVertex((ClipVertex *) cursor, center, side, across, step);
-        cursor += sizeof(ClipVertex) / sizeof(s32);
+        SendMarkerVertex(v, center, side, across, step);
+        v++;
     }
     GXEnd();
-    return cursor;
+    return (s32 *) v;
 }
 
 #endif

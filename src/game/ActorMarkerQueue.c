@@ -223,7 +223,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
 /**
  * @note Address: 0x800ADB64
  * @note Size: 0x460
- * @note Match: 99.92% (fuzzy) 2 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Draws `node`'s ground marker: the octree mesh faces within `scale` of
  * the node, clipped and textured as a decal. Does nothing without a scene
