@@ -231,7 +231,7 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
             s32 start = list->offsets[i];
             s32 end = list->offsets[i + 1];
 
-            FlushTextureCacheEntry(&ctx->textures[i], (u8 *) list + start, end - start, 0x530);
+            FlushTextureCacheEntry(&ctx->textures[i], TextureCatalogImage(list, i), end - start, 0x530);
         }
     }
     ctx->dvdAssetList = list;

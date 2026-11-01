@@ -494,15 +494,15 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
         TextureCatalog *catalog = buf;
 
         FlushTextureCacheEntry(&item->entries[0],
-            (u8 *) buf + catalog->offsets[0], catalog->offsets[1] - catalog->offsets[0], 0);
+            TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 0);
         FlushTextureCacheEntry(&item->entries[2],
-            (u8 *) buf + catalog->offsets[1], catalog->offsets[2] - catalog->offsets[1], 0x430);
+            TextureCatalogImage(catalog, 1), TextureCatalogImageSize(catalog, 1), 0x430);
         FlushTextureCacheEntry(&item->entries[3],
-            (u8 *) buf + catalog->offsets[2], catalog->offsets[3] - catalog->offsets[2], 0x430);
+            TextureCatalogImage(catalog, 2), TextureCatalogImageSize(catalog, 2), 0x430);
         FlushTextureCacheEntry(&item->entries[1],
-            (u8 *) buf + catalog->offsets[3], catalog->offsets[4] - catalog->offsets[3], 0);
+            TextureCatalogImage(catalog, 3), TextureCatalogImageSize(catalog, 3), 0);
         FlushTextureCacheEntry(&item->entries[4],
-            (u8 *) buf + catalog->offsets[4], catalog->offsets[5] - catalog->offsets[4], 0x430);
+            TextureCatalogImage(catalog, 4), TextureCatalogImageSize(catalog, 4), 0x430);
     }
 
     item->titleCatBuffer = buf;

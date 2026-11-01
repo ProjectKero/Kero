@@ -1160,45 +1160,45 @@ static inline void DrawScaledColoredQuadInPlace(FloatUvRect *icon, f32 yShift, f
 void LoadLevelTextureSets(LevelData *level) {
     s32 size;
     s32 variant = GetCoursePlanetIndex();
-    u32 *catalog = LoadDvdAssetEntry(&g_gameTexCatPath, &size);
+    TextureCatalog *catalog = LoadDvdAssetEntry(&g_gameTexCatPath, &size);
     void *variantCatalog;
     s32 keepFirst;
     s32 keepSecond;
-    u32 *cursor;
+    s32 *cursor; /* walks the catalogue's header words, starting at `count` */
     s32 i;
 
     if (catalog != NULL) {
         if (variant > 0) {
             // The length goes through `i` before `keepFirst`.
-            i = catalog[variant * 2 + 0x70 / 4] - catalog[variant * 2 + 0x6C / 4];
+            i = catalog->offsets[variant * 2 + 26 + 1] - catalog->offsets[variant * 2 + 26];
             keepFirst = i;
-            memcpy((u8 *) catalog + catalog[0x6C / 4], (u8 *) catalog + catalog[variant * 2 + 0x6C / 4], keepFirst);
-            catalog[0x70 / 4] = catalog[0x6C / 4] + keepFirst;
-            size = catalog[0x6C / 4] + keepFirst;
-            keepSecond = catalog[variant * 2 + 0x74 / 4] - catalog[variant * 2 + 0x70 / 4];
-            memcpy((u8 *) catalog + catalog[0x70 / 4], (u8 *) catalog + catalog[variant * 2 + 0x70 / 4], keepSecond);
-            catalog[0x74 / 4] = catalog[0x70 / 4] + keepSecond;
+            memcpy(TextureCatalogImage(catalog, 26), TextureCatalogImage(catalog, variant * 2 + 26), keepFirst);
+            catalog->offsets[27] = catalog->offsets[26] + keepFirst;
+            size = catalog->offsets[26] + keepFirst;
+            keepSecond = catalog->offsets[variant * 2 + 28] - catalog->offsets[variant * 2 + 27];
+            memcpy(TextureCatalogImage(catalog, 27), TextureCatalogImage(catalog, variant * 2 + 27), keepSecond);
+            catalog->offsets[28] = catalog->offsets[27] + keepSecond;
             size += keepSecond;
         } else {
-            size = catalog[0x74 / 4];
+            size = catalog->offsets[28];
         }
         catalog = Z_Realloc(catalog, size);
-        UpdateTexBindingCacheFade(LEVEL_TEX(2), (u8 *) catalog + catalog[1], catalog[2] - catalog[1], 1, 0x520, 0, 0, 0.0f);
-        for (i = 0, cursor = catalog; i < 9; i++, cursor++) {
+        UpdateTexBindingCacheFade(LEVEL_TEX(2), TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 1, 0x520, 0, 0, 0.0f);
+        for (i = 0, cursor = &catalog->count; i < 9; i++, cursor++) {
             UpdateTexBindingCacheFade(LEVEL_TEX(3 + i), (u8 *) catalog + cursor[2], cursor[3] - cursor[2], 1, 0x520, 0, 0, 0.0f);
         }
-        UpdateTexBindingCacheFade(LEVEL_TEX(12), (u8 *) catalog + catalog[0x2C / 4], catalog[0x30 / 4] - catalog[0x2C / 4], 1, 0x530, 0, 0, 0.5f);
-        for (i = 0, cursor = catalog; i < 15; i++, cursor++) {
-            UpdateTexBindingCacheFade(LEVEL_TEX(13 + i), (u8 *) catalog + cursor[0x30 / 4], cursor[0x34 / 4] - cursor[0x30 / 4], 1, 0x530, 0, 0, 0.0f);
+        UpdateTexBindingCacheFade(LEVEL_TEX(12), TextureCatalogImage(catalog, 10), TextureCatalogImageSize(catalog, 10), 1, 0x530, 0, 0, 0.5f);
+        for (i = 0, cursor = &catalog->count; i < 15; i++, cursor++) {
+            UpdateTexBindingCacheFade(LEVEL_TEX(13 + i), (u8 *) catalog + cursor[12], cursor[13] - cursor[12], 1, 0x530, 0, 0, 0.0f);
         }
-        UpdateTexBindingCacheFade(LEVEL_TEX(0), (u8 *) catalog + catalog[0x6C / 4], catalog[0x70 / 4] - catalog[0x6C / 4], 1, 0x520, 0, 0, 0.0f);
-        UpdateTexBindingCacheFade(LEVEL_TEX(1), (u8 *) catalog + catalog[0x70 / 4], catalog[0x74 / 4] - catalog[0x70 / 4], 1, 0x520, 0, 0, 0.0f);
+        UpdateTexBindingCacheFade(LEVEL_TEX(0), TextureCatalogImage(catalog, 26), TextureCatalogImageSize(catalog, 26), 1, 0x520, 0, 0, 0.0f);
+        UpdateTexBindingCacheFade(LEVEL_TEX(1), TextureCatalogImage(catalog, 27), TextureCatalogImageSize(catalog, 27), 1, 0x520, 0, 0, 0.0f);
     }
     level->textureCatalog = catalog;
     variantCatalog = LoadDvdAssetEntry((char **) &g_planetVariantCatalogPaths[GetCoursePlanetIndex()], &size);
     if (variantCatalog != NULL) {
         TextureCatalog *variantTextures = variantCatalog;
-        UpdateTexBindingCacheFade(LEVEL_TEX(28), (u8 *) variantCatalog + variantTextures->offsets[0], variantTextures->offsets[1] - variantTextures->offsets[0], 1, 0x520, 0, 0, 0.0f);
+        UpdateTexBindingCacheFade(LEVEL_TEX(28), TextureCatalogImage(variantTextures, 0), TextureCatalogImageSize(variantTextures, 0), 1, 0x520, 0, 0, 0.0f);
     }
     level->variantCatalog = variantCatalog;
     level->shot.hudSlide = 0.0f;

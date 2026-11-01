@@ -12,4 +12,14 @@ typedef struct TextureCatalog {
     s32 offsets[1]; /* `count` + 1 entries */
 } TextureCatalog;
 
+/* Image `i` of `catalog`. */
+static inline void *TextureCatalogImage(TextureCatalog *catalog, s32 i) {
+    return (u8 *) catalog + catalog->offsets[i];
+}
+
+/* The size in bytes of image `i` of `catalog`. */
+static inline s32 TextureCatalogImageSize(TextureCatalog *catalog, s32 i) {
+    return catalog->offsets[i + 1] - catalog->offsets[i];
+}
+
 #endif

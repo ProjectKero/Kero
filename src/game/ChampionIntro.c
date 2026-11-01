@@ -164,10 +164,10 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         memset(created, 0, sizeof(*created));
-        FlushTextureCacheEntry(&created->textures[0], rec + catalog->offsets[0], catalog->offsets[1] - catalog->offsets[0], 0);
-        FlushTextureCacheEntry(&created->textures[2], rec + catalog->offsets[1], catalog->offsets[2] - catalog->offsets[1], 0x430);
-        FlushTextureCacheEntry(&created->textures[1], rec + catalog->offsets[2], catalog->offsets[3] - catalog->offsets[2], 0x430);
-        FlushTextureCacheEntry(&created->textures[3], rec + catalog->offsets[3], catalog->offsets[4] - catalog->offsets[3], 0x430);
+        FlushTextureCacheEntry(&created->textures[0], TextureCatalogImage(catalog, 0), TextureCatalogImageSize(catalog, 0), 0);
+        FlushTextureCacheEntry(&created->textures[2], TextureCatalogImage(catalog, 1), TextureCatalogImageSize(catalog, 1), 0x430);
+        FlushTextureCacheEntry(&created->textures[1], TextureCatalogImage(catalog, 2), TextureCatalogImageSize(catalog, 2), 0x430);
+        FlushTextureCacheEntry(&created->textures[3], TextureCatalogImage(catalog, 3), TextureCatalogImageSize(catalog, 3), 0x430);
 
         level->phaseStep = 1;
         SetAmbientSoundChannel(0, 0x10);
@@ -269,7 +269,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
         memset(banner, 0, sizeof(*banner));
         {
             s32 offset = catalog->offsets[0];
-            FlushTextureCacheEntry(&banner->textures[0], (u8 *) catalog + offset, catalog->offsets[1] - offset, 0);
+            FlushTextureCacheEntry(&banner->textures[0], TextureCatalogImage(catalog, 0), catalog->offsets[1] - offset, 0);
         }
         level->phaseStep = 1;
         break;

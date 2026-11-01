@@ -317,10 +317,10 @@ void InitResultsState(void) {
         TextureCatalog *entry = LoadDvdAssetEntry(&g_awardTexCatPath, &entrySize);
 
         if (entry != NULL) {
-            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[0], (u8 *) entry + entry->offsets[0],
-                                   entry->offsets[1] - entry->offsets[0], 0x530);
-            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[1], (u8 *) entry + entry->offsets[1],
-                                   entry->offsets[2] - entry->offsets[1], 0x530);
+            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[0], TextureCatalogImage(entry, 0),
+                                   TextureCatalogImageSize(entry, 0), 0x530);
+            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[1], TextureCatalogImage(entry, 1),
+                                   TextureCatalogImageSize(entry, 1), 0x530);
         }
         g_resultsScreenContext->awardTexBuffer = entry;
     }
