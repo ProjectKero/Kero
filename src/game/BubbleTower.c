@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
+#include "game/AirbornePose.h"
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/DistSqXZ.h"
@@ -44,21 +45,7 @@ f32 g_bubbleTowerParams[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f,
 static BOOL IsAboveRingTop(Vec *topPos, Actor *player);
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
-static inline s32 IsInAirbornePose(Actor *actor) {
-    s32 result;
 
-    if (actor != NULL) {
-        RenderSlotExtraData *extra = actor->extraData;
-
-        result = 0;
-        if ((s32) extra->pose >= MOVEMENT_POSE_LAUNCH_LOCKED && (s32) extra->pose <= MOVEMENT_POSE_SWING_HOP_RISE) {
-            result = 1;
-        }
-    } else {
-        result = 0;
-    }
-    return result;
-}
 
 /**
  * @note Address: 0x80068DC0

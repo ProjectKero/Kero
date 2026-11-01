@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 
+#include "game/ColoredVertexUvArrays.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/PsVec.h"
@@ -122,15 +123,7 @@ void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
 
 /* Points texture coordinate set i's array at offset 0x18 + i * 4 of each
  * `stride`-byte coloured vertex (after its position, normal and color). */
-static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 stride) {
-    s32 i;
-    s32 uvOffset;
 
-    for (i = 0, uvOffset = 0; i < uvSetCount; i++, uvOffset += 4) {
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-        GXSetArray(i + GX_VA_TEX0, &vertices[uvOffset + 0x18], stride);
-    }
-}
 
 /**
  * @note Address: 0x800AAB1C
