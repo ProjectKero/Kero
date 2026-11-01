@@ -6,9 +6,9 @@
 #include "dolphin/mtx.h"
 #include "game/MathConstants.h"
 
-#ifdef __MWERKS__
-#define ASM asm
-#else
+#include "game/AsmQualifier.h"
+
+#ifndef __MWERKS__
 #include <math.h>
 #endif
 
