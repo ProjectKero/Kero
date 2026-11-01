@@ -1284,27 +1284,27 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *actor, Vec *aabb, Mtx44 mtx) {
     u16 idx = actor->shapeIndex;
     ShapeRecord *shape = table->entries[idx].shape;
     f32 radius = shape->radius;
-    f32 pos[3];
+    Vec pos;
     f32 sum;
     f32 d;
 
     radius *= actor->scale.x;
-    TransformPoint(pos, &actor->pos, mtx);
+    TransformPoint(&pos, &actor->pos, mtx);
 
     sum = kSegmentIntersectZero;
 
-    d = pos[0] - box[0];
-    if (d < kSegmentIntersectZero || (d = pos[0] - box[3], d > kSegmentIntersectZero)) {
+    d = pos.x - box[0];
+    if (d < kSegmentIntersectZero || (d = pos.x - box[3], d > kSegmentIntersectZero)) {
         sum = d * d + sum;
     }
 
-    d = pos[1] - box[1];
-    if (d < kSegmentIntersectZero || (d = pos[1] - box[4], d > kSegmentIntersectZero)) {
+    d = pos.y - box[1];
+    if (d < kSegmentIntersectZero || (d = pos.y - box[4], d > kSegmentIntersectZero)) {
         sum = d * d + sum;
     }
 
-    d = pos[2] - box[2];
-    if (d < kSegmentIntersectZero || (d = pos[2] - box[5], d > kSegmentIntersectZero)) {
+    d = pos.z - box[2];
+    if (d < kSegmentIntersectZero || (d = pos.z - box[5], d > kSegmentIntersectZero)) {
         sum = d * d + sum;
     }
 
