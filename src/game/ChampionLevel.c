@@ -124,6 +124,7 @@
 #include "game/ActorEvent.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include "game/AimLine.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -810,9 +811,6 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
 
 static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done);
 
-static inline Actor *GetCatapult(PlayerState *rec) {
-    return rec->catapult;
-}
 
 /**
  * @note Address: 0x8000BAFC
@@ -1934,19 +1932,6 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
     return LEVEL_PHASE_STAY;
 }
 
-/* Puts `dst` on the line behind `actor` along its facing, as far back as
- * `from` is now.
- *
- * Identical to PutOnAimLine (StrokePlay.c); the game keeps the copies as separate functions.
- */
-static inline void PutOnAimLine(Vec *dst, Vec *from, Actor *actor) {
-    Vec delta;
-    f32 distance;
-
-    SubVec(&delta, from, &actor->pos);
-    distance = -ComputeDistance3D(&delta.x);
-    ScaleAddVec(dst, &actor->rot[2], distance, &actor->pos);
-}
 
 /**
  * @note Address: 0x80009664

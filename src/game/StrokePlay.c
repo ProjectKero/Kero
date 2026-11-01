@@ -95,6 +95,7 @@
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/AimLine.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -1963,23 +1964,6 @@ s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
     return LEVEL_PHASE_STAY;
 }
 
-static inline Actor *GetCatapult(PlayerState *rec) {
-    return rec->catapult;
-}
-
-/* Puts `dst` on the line behind `actor` along its facing, as far back as
- * `from` is now.
- *
- * Identical to PutOnAimLine (ChampionLevel.c); the game keeps the copies as separate functions.
- */
-static inline void PutOnAimLine(Vec *dst, Vec *from, Actor *actor) {
-    Vec delta;
-    f32 distance;
-
-    SubVec(&delta, from, &actor->pos);
-    distance = -ComputeDistance3D(&delta.x);
-    ScaleAddVec(dst, &actor->rot[2], distance, &actor->pos);
-}
 
 /**
  * @note Address: 0x800907C0
