@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <float.h>
 #include <dolphin/mtx.h>
 #include <string.h>
 
@@ -434,7 +435,7 @@ static inline s32 FindNearestRingPoint(Actor *actor, Vec *pos) {
     ShapeVertex *vertex;
     TrampolineExtraData *extra = actor->extraData;
     ShapeRecord *shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
-    f32 bestDist = 3.4028235e+38f;
+    f32 bestDist = FLT_MAX;
     Vec delta;
     Vec point;
     f32 dist;
@@ -538,7 +539,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
     ShapeVertex *points = shape->firstPrimitive.vertices;
     ShapeVertex *vertex;
     TrampolineExtraData *extra = actor->extraData;
-    f32 bestDist = 3.4028235e+38f;
+    f32 bestDist = FLT_MAX;
     Vec delta;
     Vec point;
     f32 dist;

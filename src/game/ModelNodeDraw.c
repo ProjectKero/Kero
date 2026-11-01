@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <float.h>
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
@@ -75,13 +76,13 @@ static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleTask 
     if (item != NULL && (item->kind != 0 || item->liveCount > 0)) {
         if (item->flags & (PARTICLE_TASK_AT_MIN_Z | PARTICLE_TASK_AT_MAX_Z)) {
             if (item->flags & PARTICLE_TASK_AT_MIN_Z) {
-                if (3.4028235e+38f == boundsMin->z) {
+                if (FLT_MAX == boundsMin->z) {
                     ResolveNodeAabb(node, boundsMin, boundsMax);
                 }
                 AddDepthSortedDrawNoVertices(view->drawStream, boundsMin->z, node, item);
             }
             if (item->flags & PARTICLE_TASK_AT_MAX_Z) {
-                if (-3.4028235e+38f == boundsMax->z) {
+                if (-FLT_MAX == boundsMax->z) {
                     ResolveNodeAabb(node, boundsMin, boundsMax);
                 }
                 AddDepthSortedDrawNoVertices(view->drawStream, boundsMax->z, node, item);
@@ -386,16 +387,16 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
     }
     drawn = 0;
     if (visibility >= 0) {
-        node->extentMin.z = node->extentMin.y = node->extentMin.x = 3.4028235e+38f;
-        node->extentMax.z = node->extentMax.y = node->extentMax.x = -3.4028235e+38f;
+        node->extentMin.z = node->extentMin.y = node->extentMin.x = FLT_MAX;
+        node->extentMax.z = node->extentMax.y = node->extentMax.x = -FLT_MAX;
         PoseActorSkeleton(node, skipNodeCull);
         for (i = 0; i < model->recordCount; i++) {
             shape = model->recordTable[i];
             if (shape->flags & SHAPE_RECORD_HIDDEN) {
                 continue;
             }
-            shape->min.z = shape->min.y = shape->min.x = 3.4028235e+38f;
-            shape->max.z = shape->max.y = shape->max.x = -3.4028235e+38f;
+            shape->min.z = shape->min.y = shape->min.x = FLT_MAX;
+            shape->max.z = shape->max.y = shape->max.x = -FLT_MAX;
             for (j = 0, prim = &shape->firstPrimitive; j < shape->primitiveCount; j++, prim = NextShapePrimitive(prim)) {
                 if (prim->flags & SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER) {
                     vertices = SkinShapePrimitive(model, slot, prim, bounds);
@@ -495,8 +496,8 @@ s32 DrawAnimBlendShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable,
     BuildAabbCorners(corners, &node->extentMin, &node->extentMax, view->modelMtx.m);
     SetShapeNormalGQR();
     drawn = 0;
-    boundsMin.z = boundsMin.y = boundsMin.x = 3.4028235e+38f;
-    boundsMax.z = boundsMax.y = boundsMax.x = -3.4028235e+38f;
+    boundsMin.z = boundsMin.y = boundsMin.x = FLT_MAX;
+    boundsMax.z = boundsMax.y = boundsMax.x = -FLT_MAX;
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
         for (i = 0; i < shape->primitiveCount; i++, vertexBuffer += vertexStride * prim->vertexCount,
@@ -543,8 +544,8 @@ void QueueParticleNodeDraws(SceneView *view, Actor *node, s32 unused) {
 
     BuildNodeViewCorners(view, node, corners);
     if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
-        boundsMin.z = 3.4028235e+38f;
-        boundsMax.z = -3.4028235e+38f;
+        boundsMin.z = FLT_MAX;
+        boundsMax.z = -FLT_MAX;
         TransformPoint(&centre, &node->pos, view->viewMtx);
         QueueParticleItem(view, node, node->particleTasks[0], &boundsMin, &boundsMax, &centre);
         QueueParticleItem(view, node, node->particleTasks[1], &boundsMin, &boundsMax, &centre);

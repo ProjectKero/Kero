@@ -110,7 +110,7 @@ static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
     u16 count = track->pathCount;
     u8 *cand = track->path->data;
     s32 idx;
-    f32 best = 3.4028235e+38f;
+    f32 best = FLT_MAX;
 
     for (idx = cursor; idx < count; idx++) {
         f32 distSq = SquareDistVec((Vec *) cand, pos);
@@ -5145,9 +5145,9 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     ScaleVec(&scaledMax, &actor->extentMax, 4.0f);
     scaledMax.z = actor->extentMax.z + grow;
     BuildAabbCorners(corners, &scaledMin, &scaledMax, mtx.m);
-    query.boxMin.x = 3.4028235e+38f;
-    query.boxMin.y = 3.4028235e+38f;
-    query.boxMin.z = 3.4028235e+38f;
+    query.boxMin.x = FLT_MAX;
+    query.boxMin.y = FLT_MAX;
+    query.boxMin.z = FLT_MAX;
     query.boxMax.x = -FLT_MAX;
     query.boxMax.y = -FLT_MAX;
     query.boxMax.z = -FLT_MAX;

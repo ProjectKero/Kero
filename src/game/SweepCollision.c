@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <float.h>
 #include <stddef.h>
 
 #include "game/BoxPlane.h"
@@ -6,8 +7,8 @@
 #include "game/SkinnedMeshEntry.h"
 
 /* The sweep and collision tests' float constants. */
-static const f32 kCollisionNegFltMax = -3.4028235e38f;
-static const f32 kCollisionFltMax = 3.4028235e38f;
+static const f32 kCollisionNegFltMax = -FLT_MAX;
+static const f32 kCollisionFltMax = FLT_MAX;
 static const f32 kSegmentIntersectEpsilon = 1e-7f;
 static const f32 kSegmentIntersectZero = 0.0f;
 static const f32 kSweepBehindFaceEpsilon = -1e-7f; /* an end point further behind a face than this misses it */

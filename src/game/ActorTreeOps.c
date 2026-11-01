@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <float.h>
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
@@ -88,8 +89,8 @@ void RecomputePoolBounds(ActorPool *base) {
             break;
         }
         case ACTOR_TYPE_BRANCH: {
-            f32 emptyMin = 3.4028235e+38f;
-            f32 emptyMax = -3.4028235e+38f;
+            f32 emptyMin = FLT_MAX;
+            f32 emptyMax = -FLT_MAX;
 
             node->extentMin.x = emptyMin;
             node->extentMin.y = emptyMin;
@@ -303,7 +304,7 @@ void PoolNodeReleaseHook(Actor *actor) {
  * `FindNearestNodeAndStoreResult(ctx, entity+0x38, &candidate)` using the
  * actor's own XYZ position as the query point. On failure (no context, or
  * the search itself reports nothing found), `candidate` instead starts at
- * the `-3.4028235e+38f` sentinel.
+ * the `-FLT_MAX` sentinel.
  *
  * Source 2: `FindSurfacesAboveAndBelow`, a separate floor/ceiling collision-node
  * classification search, run against the SAME query point through a
@@ -312,14 +313,14 @@ void PoolNodeReleaseHook(Actor *actor) {
  * (`probe.ceilY`) was found.
  * - floor only: `candidate` raised to the floor height if higher.
  * - ceiling only: `candidate` replaced by the ceiling height if
- *   `candidate` is still exactly the `-3.4028235e+38f` sentinel, or if the
+ *   `candidate` is still exactly the `-FLT_MAX` sentinel, or if the
  *   ceiling is lower than `candidate`.
  * - both: `candidate` raised to the floor height if higher, THEN clamped
  *   down to the ceiling height if the ceiling is lower - i.actor. squeezed
  *   into the found floor/ceiling gap.
  * - neither: `candidate` is left exactly as source 1 produced it.
  *
- * Finally, if `candidate` clears the `-3.4028235e+38f` sentinel, it's written
+ * Finally, if `candidate` clears the `-FLT_MAX` sentinel, it's written
  * into `entity+0x3c` (position Y); otherwise the actor's existing Y (0,
  * already zeroed by every known caller before this call) is left alone.
  * Always returns TRUE - every known caller discards the result.
@@ -331,7 +332,7 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
     s32 bits;
 
     if (ctx == NULL || FindNearestNodeAndStoreResult(ctx, &actor->pos, &candidate) == 0) {
-        candidate = -3.4028235e+38f;
+        candidate = -FLT_MAX;
     }
 
     probe.pos = actor->pos;
@@ -349,7 +350,7 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
         break;
     }
     case GROUND_PROBE_CEILING:
-        if (-3.4028235e+38f == candidate || probe.ceilY < candidate) {
+        if (-FLT_MAX == candidate || probe.ceilY < candidate) {
             candidate = probe.ceilY;
         }
         break;
@@ -370,7 +371,7 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
         break;
     }
 
-    if (candidate > -3.4028235e+38f) {
+    if (candidate > -FLT_MAX) {
         actor->pos.y = candidate;
     }
 

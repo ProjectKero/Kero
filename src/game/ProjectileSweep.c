@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <float.h>
 #include <dolphin/mtx.h>
 #include <stdlib.h>
 
@@ -558,9 +559,9 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     BuildNodeLocalToWorldMtx(mtx.m, node);
     ConcatMtx44(mtx.m, mtx.m, query->toLocal);
     BuildAabbCorners(corners, &node->extentMin, &node->extentMax, mtx.m);
-    box[0].y = box[0].x = 3.4028235e+38f;
+    box[0].y = box[0].x = FLT_MAX;
     box[0].z = corners[0].z;
-    box[1].y = box[1].x = -3.4028235e+38f;
+    box[1].y = box[1].x = -FLT_MAX;
     box[1].z = corners[0].z;
     corner = &corners[1];
     for (i = 0; i < 7; i++, corner++) {
@@ -955,8 +956,8 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, s32 coun
     BuildAabbCorners(corners, &node->extentMin, &node->extentMax, mtx.m);
     zRange.low = corners[0].z;
     zRange.high = zRange.low;
-    lowest = 3.4028235e+38f;
-    highest = -3.4028235e+38f;
+    lowest = FLT_MAX;
+    highest = -FLT_MAX;
     for (i = 1; i < 8; i++) {
         if (zRange.low > corners[i].z) {
             zRange.low = corners[i].z;

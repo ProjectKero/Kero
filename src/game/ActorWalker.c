@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <float.h>
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
@@ -156,7 +157,7 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
     s32 hasStep;
     s32 bits;
 
-    groundY = -3.4028235e+38f;
+    groundY = -FLT_MAX;
     hasStep = 0;
     hasGround = 0;
     extra = actor->extraData;
@@ -187,33 +188,33 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
     bits = FindSurfacesAboveAndBelow(&probe) & GROUND_PROBE_FLOOR_AND_CEILING;
     switch (bits) {
     case 0:
-        probe.floorY = -3.4028235e+38f;
-        probe.ceilY = 3.4028235e+38f;
+        probe.floorY = -FLT_MAX;
+        probe.ceilY = FLT_MAX;
         break;
     case GROUND_PROBE_FLOOR:
         if (probe.floorY > groundY) {
             bits &= ~GROUND_PROBE_FLOOR;
             groundY = probe.floorY;
-            probe.floorY = -3.4028235e+38f;
+            probe.floorY = -FLT_MAX;
         }
         break;
     case GROUND_PROBE_CEILING:
         if (probe.ceilY < groundY) {
             bits &= ~GROUND_PROBE_CEILING;
             groundY = probe.ceilY;
-            probe.ceilY = 3.4028235e+38f;
+            probe.ceilY = FLT_MAX;
         }
         break;
     case GROUND_PROBE_FLOOR_AND_CEILING:
         if (probe.floorY > groundY) {
             bits &= ~GROUND_PROBE_FLOOR;
             groundY = probe.floorY;
-            probe.floorY = -3.4028235e+38f;
+            probe.floorY = -FLT_MAX;
         }
         if (probe.ceilY < groundY) {
             bits &= ~GROUND_PROBE_CEILING;
             groundY = probe.ceilY;
-            probe.ceilY = 3.4028235e+38f;
+            probe.ceilY = FLT_MAX;
         }
         break;
     }
