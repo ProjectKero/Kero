@@ -784,12 +784,12 @@ event_1(arg0, arg1) {
         break;
     case 1:
         sub_028DC(0, 0);
-        SetFrogColor(2);
+        SetFrogEnergy(2);
         break;
     case 2:
         sub_0282A(0, 0);
         if (GetLastThrownItem(local_2) != 7) {
-            SetFrogColor(4);
+            SetFrogEnergy(4);
         }
         break;
     case 9:
@@ -935,14 +935,14 @@ event_10(arg0, arg1) {
     case 2:
         IncrementScriptCounter();
         if (local_2 == 0) {
-            SetFrogColor(2);
+            SetFrogEnergy(2);
             sub_022E1(arg0, 0);
         } else if (local_2 == 1) {
-            SetFrogColor(1);
+            SetFrogEnergy(1);
             sub_022E1(arg0, 1);
             sub_0121C(arg0);
         } else if (local_2 == 2) {
-            SetFrogColor(7);
+            SetFrogEnergy(7);
             sub_0121C(arg0);
             sub_022E1(arg0, 2);
         }

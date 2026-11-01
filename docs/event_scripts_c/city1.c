@@ -837,19 +837,19 @@ event_1(arg0, arg1) {
         sub_028DC(0, 0);
         local_3 = ActiveFrogKind();
         if (local_3 == 6) {
-            SetFrogColor(1);
+            SetFrogEnergy(1);
         } else if (local_3 == 8 || local_3 == 9 || local_3 == 11 || local_3 == 12) {
-            SetFrogColor(3);
+            SetFrogEnergy(3);
         } else if (local_3 == 2 || local_3 == 5 || local_3 == 7) {
-            SetFrogColor(4);
+            SetFrogEnergy(4);
         } else {
-            SetFrogColor(2);
+            SetFrogEnergy(2);
         }
         break;
     case 2:
         sub_0282A(0, 0);
         if (GetLastThrownItem(local_2) != 7 || local_3 != 11 || local_3 != 12) {
-            SetFrogColor(4);
+            SetFrogEnergy(4);
         }
         break;
     case 9:
@@ -1017,17 +1017,17 @@ event_2(arg0, arg1) {
         } else if (local_4 < 20) {
             sub_02FF1(arg0, 2);
             if (GetLastThrownItem(local_6) != 7) {
-                SetFrogColor(5);
+                SetFrogEnergy(5);
             }
         } else if (local_4 < 30) {
             sub_02FF1(arg0, 1);
             if (GetLastThrownItem(local_6) != 7) {
-                SetFrogColor(5);
+                SetFrogEnergy(5);
             }
         } else {
             sub_02FF1(arg0, 0);
             if (GetLastThrownItem(local_6) != 7) {
-                SetFrogColor(6);
+                SetFrogEnergy(6);
             }
         }
         if (local_8 == 50) {
@@ -1114,11 +1114,11 @@ event_4(arg0, arg1) {
         StartElectricBall(GetActor(98), ActiveFrog(), 1.0f);
         local_4 = ActiveFrogKind();
         if (local_4 == 7) {
-            SetFrogColor(0);
+            SetFrogEnergy(0);
         } else if (local_4 == 9 || local_4 == 11 || local_4 == 12) {
-            SetFrogColor(1);
+            SetFrogEnergy(1);
         } else if (GetLastThrownItem(local_3) != 7) {
-            SetFrogColor(5);
+            SetFrogEnergy(5);
         }
         Wait(90);
         break;
@@ -1149,14 +1149,14 @@ event_5(arg0, arg1) {
         break;
     case 2:
         if (local_2 == 0) {
-            SetFrogColor(2);
+            SetFrogEnergy(2);
             sub_022E1(arg0, 0);
         } else if (local_2 == 1) {
-            SetFrogColor(1);
+            SetFrogEnergy(1);
             sub_022E1(arg0, 1);
             sub_0121C(arg0);
         } else if (local_2 == 2) {
-            SetFrogColor(7);
+            SetFrogEnergy(7);
             sub_0121C(arg0);
             sub_022E1(arg0, 2);
         }

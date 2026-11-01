@@ -1030,7 +1030,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             s32 active;
             s32 i;
 
-            lv->playerStates[lv->activePlayer].nextColor = FROG_COLOR_GREEN;
+            lv->playerStates[lv->activePlayer].nextEnergy = FROG_ENERGY_NORMAL;
             active = lv->activePlayer;
             for (i = 0; i < lv->playerCount; i++, cur++) {
                 if (i == active) {
@@ -1106,7 +1106,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.gravityScale = ((ModelExtraData *) anim->extraData)->scale;
             level->sweep.angle = -0.7853982f;
             level->sweep.speed = BaseShotSpeed(level, rec);
-            level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
+            level->sweep.speed *= g_launchSpeedScales[rec->preset.energy];
             if (level->activeItem == ITEM_FROCKET) {
                 level->sweep.speed *= 1.3f;
             }

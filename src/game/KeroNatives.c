@@ -2832,11 +2832,11 @@ void OpSetLevelTransitionModes(KeroFiber *owner, s32 *stack) {
  * @note Size: 0x50
  * @note Match: 100%
  *
- * Sets the active player's nextColor (the color the frog takes on landing) to
+ * Sets the active player's nextEnergy (the energy the frog takes on landing) to
  * stack[-1], unless the active item (-1 while flag 0x08000000 is set) is 0xF
  * (Power-Star) and the current value is already below it.
  */
-void OpSetFrogColor(KeroFiber *dest, s32 *stack) {
+void OpSetFrogEnergy(KeroFiber *dest, s32 *stack) {
     u8 idx = g_levelData->activePlayer;
     u32 flags = g_levelData->flags;
     PlayerState *player = &g_levelData->playerStates[idx];
@@ -2849,11 +2849,11 @@ void OpSetFrogColor(KeroFiber *dest, s32 *stack) {
     }
 
     if (mode == ITEM_POWER_STAR) {
-        if (player->nextColor < stack[-1]) {
+        if (player->nextEnergy < stack[-1]) {
             return;
         }
     }
-    player->nextColor = stack[-1];
+    player->nextEnergy = stack[-1];
 }
 
 /**

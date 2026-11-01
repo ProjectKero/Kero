@@ -4028,7 +4028,7 @@ L06017:
   0603A  0x0014  OpJumpRelativeIfZero -> L06045
   0603C  0x0019  OpPushImmediate16 1
   0603E  0x0019  OpPushImmediate16 1
-  06040  0x020c  native OpSetFrogColor
+  06040  0x020c  native OpSetFrogEnergy
   06041  0x001c  OpPop
   06042  0x001c  OpPop
   06043  0x0016  OpJumpRelative -> L0608A
@@ -4051,7 +4051,7 @@ L06045:
   0605C  0x0014  OpJumpRelativeIfZero -> L06067
   0605E  0x0019  OpPushImmediate16 3
   06060  0x0019  OpPushImmediate16 1
-  06062  0x020c  native OpSetFrogColor
+  06062  0x020c  native OpSetFrogEnergy
   06063  0x001c  OpPop
   06064  0x001c  OpPop
   06065  0x0016  OpJumpRelative -> L0608A
@@ -4070,14 +4070,14 @@ L06067:
   06078  0x0014  OpJumpRelativeIfZero -> L06083
   0607A  0x0019  OpPushImmediate16 4
   0607C  0x0019  OpPushImmediate16 1
-  0607E  0x020c  native OpSetFrogColor
+  0607E  0x020c  native OpSetFrogEnergy
   0607F  0x001c  OpPop
   06080  0x001c  OpPop
   06081  0x0016  OpJumpRelative -> L0608A
 L06083:
   06083  0x0019  OpPushImmediate16 2
   06085  0x0019  OpPushImmediate16 1
-  06087  0x020c  native OpSetFrogColor
+  06087  0x020c  native OpSetFrogEnergy
   06088  0x001c  OpPop
   06089  0x001c  OpPop
 L0608A:
@@ -4110,7 +4110,7 @@ L0608C:
   060B3  0x0014  OpJumpRelativeIfZero -> L060BC
   060B5  0x0019  OpPushImmediate16 4
   060B7  0x0019  OpPushImmediate16 1
-  060B9  0x020c  native OpSetFrogColor
+  060B9  0x020c  native OpSetFrogEnergy
   060BA  0x001c  OpPop
   060BB  0x001c  OpPop
 L060BC:
@@ -4849,7 +4849,7 @@ L06558:
   0658E  0x0014  OpJumpRelativeIfZero -> L06599
   06590  0x0019  OpPushImmediate16 0
   06592  0x0019  OpPushImmediate16 1
-  06594  0x020c  native OpSetFrogColor
+  06594  0x020c  native OpSetFrogEnergy
   06595  0x001c  OpPop
   06596  0x001c  OpPop
   06597  0x0016  OpJumpRelative -> L065C9
@@ -4868,7 +4868,7 @@ L06599:
   065AA  0x0014  OpJumpRelativeIfZero -> L065B5
   065AC  0x0019  OpPushImmediate16 1
   065AE  0x0019  OpPushImmediate16 1
-  065B0  0x020c  native OpSetFrogColor
+  065B0  0x020c  native OpSetFrogEnergy
   065B1  0x001c  OpPop
   065B2  0x001c  OpPop
   065B3  0x0016  OpJumpRelative -> L065C9
@@ -4884,7 +4884,7 @@ L065B5:
   065C0  0x0014  OpJumpRelativeIfZero -> L065C9
   065C2  0x0019  OpPushImmediate16 5
   065C4  0x0019  OpPushImmediate16 1
-  065C6  0x020c  native OpSetFrogColor
+  065C6  0x020c  native OpSetFrogEnergy
   065C7  0x001c  OpPop
   065C8  0x001c  OpPop
 L065C9:
@@ -6454,7 +6454,7 @@ L07183:
   0718F  0x0014  OpJumpRelativeIfZero -> L071A3
   07191  0x0019  OpPushImmediate16 2
   07193  0x0019  OpPushImmediate16 1
-  07195  0x020c  native OpSetFrogColor
+  07195  0x020c  native OpSetFrogEnergy
   07196  0x001c  OpPop
   07197  0x001c  OpPop
   07198  0x0032  OpPushLocal -3
@@ -6469,7 +6469,7 @@ L071A3:
   071A8  0x0014  OpJumpRelativeIfZero -> L071C2
   071AA  0x0019  OpPushImmediate16 1
   071AC  0x0019  OpPushImmediate16 1
-  071AE  0x020c  native OpSetFrogColor
+  071AE  0x020c  native OpSetFrogEnergy
   071AF  0x001c  OpPop
   071B0  0x001c  OpPop
   071B1  0x0032  OpPushLocal -3
@@ -6482,7 +6482,7 @@ L071C2:
   071C7  0x0014  OpJumpRelativeIfZero -> L071DF
   071C9  0x0019  OpPushImmediate16 7
   071CB  0x0019  OpPushImmediate16 1
-  071CD  0x020c  native OpSetFrogColor
+  071CD  0x020c  native OpSetFrogEnergy
   071CE  0x001c  OpPop
   071CF  0x001c  OpPop
   071D0  0x0032  OpPushLocal -3

@@ -207,7 +207,7 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
             actor->subtype = 2;
             ((ModelExtraData *) actor->extraData)->modelKind = preset - 1;
             ((ModelExtraData *) actor->extraData)->modelScale = 0.1f;
-            g_playerKindPresets[preset - 1].color = FROG_COLOR_GREEN;
+            g_playerKindPresets[preset - 1].energy = FROG_ENERGY_NORMAL;
         }
     }
 }
@@ -907,7 +907,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                 StartKeroFiberAt(g_scene->vm, slotRec->cpuAiScript, level->activePlayer, slotRec->character);
             }
             if (((ModelExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
-                slotRec->preset.color = FROG_COLOR_GREEN;
+                slotRec->preset.energy = FROG_ENERGY_NORMAL;
             }
         } else {
             AimPlayerAtTarget(level, level->activePlayer);
@@ -944,10 +944,10 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
             if (((ModelExtraData *) anim->extraData)->modelKind == 0xB) {
-                rec->preset.color = rec->strokeIndex;
-                rec->nextColor = rec->preset.color;
+                rec->preset.energy = rec->strokeIndex;
+                rec->nextEnergy = rec->preset.energy;
             } else {
-                rec->nextColor = FROG_COLOR_GREEN;
+                rec->nextEnergy = FROG_ENERGY_NORMAL;
             }
             ((ModelExtraData *) anim->extraData)->preset = &rec->preset;
 
@@ -1030,7 +1030,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         level->sweep.gravityScale = animLink->scale;
                         level->sweep.angle = -0.7853982f;
                         level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
-                        level->sweep.speed = (level->sweep.speed * g_launchSpeedScales[rec->preset.color]);
+                        level->sweep.speed = (level->sweep.speed * g_launchSpeedScales[rec->preset.energy]);
                         {
                             s32 mode = level->activeItem;
                             if ((mode == ITEM_FROCKET) || (mode == ITEM_JUMP_PUMP) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
@@ -2801,7 +2801,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     rec->character = entry->id;
     rec->stats = g_characterStats[entry->id];
     rec->preset = g_playerKindPresets[entry->frogKind];
-    rec->preset.color = FROG_COLOR_GREEN;
+    rec->preset.energy = FROG_ENERGY_NORMAL;
     rec->padSlotIndex = entry->padSlot;
     rec->score = entry->score;
     rec->controlScheme = entry->controlScheme;
@@ -3473,7 +3473,7 @@ s32 GetStickWorldDirection(Vec *out) {
  * An item already in effect (level->activeItem >= 0) is finished first:
  * 5 restores a saved value, 4/12 recompute the sweep speed, and the item
  * icon actor (level->itemIcon) is unlinked. Items 1-3 (the Fuel items) lower
- * the frog's preset.color by 2, 4 or down to 3 and recompute the sweep speed;
+ * the frog's preset.energy by 2, 4 or down to 3 and recompute the sweep speed;
  * they do nothing on a model-kind-0xB frog. Every other item attaches the item
  * icon actor to the frog, showing the shape of g_actorTable[kind + 0x12A],
  * and stays in effect as level->activeItem = kind, which the gameplay code
@@ -3494,7 +3494,7 @@ s32 UseStockedItem(s32 kind) {
             case ITEM_FROCKET:
             case ITEM_JUMP_PUMP:
                 level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
-                level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
+                level->sweep.speed *= g_launchSpeedScales[rec->preset.energy];
                 if ((level->activeItem == ITEM_FROCKET) || (level->activeItem == ITEM_JUMP_PUMP) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                     level->sweep.speed *= 1.3f;
                 }
@@ -3518,13 +3518,13 @@ s32 UseStockedItem(s32 kind) {
 
     switch (kind) {
     case ITEM_FROG_FUEL:
-        if (rec->preset.color != FROG_COLOR_RAINBOW) {
-            rec->preset.color -= 1;
-            if (rec->preset.color != FROG_COLOR_RAINBOW) {
-                rec->preset.color -= 1;
+        if (rec->preset.energy != FROG_ENERGY_MAX) {
+            rec->preset.energy -= 1;
+            if (rec->preset.energy != FROG_ENERGY_MAX) {
+                rec->preset.energy -= 1;
             }
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
+            level->sweep.speed *= g_launchSpeedScales[rec->preset.energy];
             if ((level->activeItem == ITEM_FROCKET) || (level->activeItem == ITEM_JUMP_PUMP) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }
@@ -3537,19 +3537,19 @@ s32 UseStockedItem(s32 kind) {
         }
         break;
     case ITEM_POWER_FUEL:
-        if (rec->preset.color != FROG_COLOR_RAINBOW) {
-            rec->preset.color -= 1;
-            if (rec->preset.color != FROG_COLOR_RAINBOW) {
-                rec->preset.color -= 1;
-                if (rec->preset.color != FROG_COLOR_RAINBOW) {
-                    rec->preset.color -= 1;
-                    if (rec->preset.color != FROG_COLOR_RAINBOW) {
-                        rec->preset.color -= 1;
+        if (rec->preset.energy != FROG_ENERGY_MAX) {
+            rec->preset.energy -= 1;
+            if (rec->preset.energy != FROG_ENERGY_MAX) {
+                rec->preset.energy -= 1;
+                if (rec->preset.energy != FROG_ENERGY_MAX) {
+                    rec->preset.energy -= 1;
+                    if (rec->preset.energy != FROG_ENERGY_MAX) {
+                        rec->preset.energy -= 1;
                     }
                 }
             }
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
+            level->sweep.speed *= g_launchSpeedScales[rec->preset.energy];
             if ((level->activeItem == ITEM_FROCKET) || (level->activeItem == ITEM_JUMP_PUMP) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }
@@ -3562,10 +3562,10 @@ s32 UseStockedItem(s32 kind) {
         }
         break;
     case ITEM_BETA_RIBBOTIN:
-        if (rec->preset.color >= FROG_COLOR_YELLOW) {
-            rec->preset.color = FROG_COLOR_GREEN;
+        if (rec->preset.energy >= FROG_ENERGY_TIRED) {
+            rec->preset.energy = FROG_ENERGY_NORMAL;
             level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.launchSpeedScale, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
+            level->sweep.speed *= g_launchSpeedScales[rec->preset.energy];
             if ((level->activeItem == ITEM_FROCKET) || (level->activeItem == ITEM_JUMP_PUMP) || (level->flags & LEVEL_FLAG_LAUNCH_BOOST)) {
                 level->sweep.speed *= 1.3f;
             }
@@ -3849,9 +3849,9 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
     rec->preset = *preset;
 
     if (isKindB) {
-        rec->preset.color = rec->strokeIndex;
+        rec->preset.energy = rec->strokeIndex;
     } else {
-        rec->preset.color = FROG_COLOR_GREEN;
+        rec->preset.energy = FROG_ENERGY_NORMAL;
     }
 
     newFrog->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);

@@ -217,19 +217,21 @@ extern s16 g_prevGameStateIndex;
 #define ABILITY_FLAG_SCUBA_EVENTS 1  /* does what ITEM_SCUBA_FROG does for the events of subtype-0x42 actors touched in the swing-rotate pose */
 #define ABILITY_FLAG_LAVA_PROOF 2  /* does what ITEM_INSTA_ICE does on lava ground: no lava bounce */
 
-/* A frog's colour, PlayerKindPreset.color: the ring shown in the screen corner and the launch
- * power multiplier (g_launchSpeedScales) that goes with it. The scripts move it up and down
- * (SetFrogColor); the HUD ring is the colour named here. */
-typedef enum FrogColor {
-    FROG_COLOR_RAINBOW = 0, /* ring cycles through the colours; the strongest launch (1.2) */
-    FROG_COLOR_BLUE = 1,    /* 1.1 */
-    FROG_COLOR_CYAN = 2,    /* 1.05 */
-    FROG_COLOR_GREEN = 3,   /* the normal colour (1.0) */
-    FROG_COLOR_YELLOW = 4,  /* 0.9 */
-    FROG_COLOR_ORANGE = 5,  /* 0.8 */
-    FROG_COLOR_RED = 6,     /* 0.75 */
-    FROG_COLOR_PURPLE = 7   /* the weakest launch (0.7); the Frocket sets it */
-} FrogColor;
+/* How energetic a frog is, PlayerKindPreset.energy: it scales the launch speed (g_launchSpeedScales),
+ * picks the frog's portrait in the HUD and the colour of the ring around it. The scripts move it
+ * (SetFrogEnergy: flies, portals, the target web's shock) and so do the fuel items; the Power-Star
+ * keeps it from getting worse. */
+typedef enum FrogEnergy {
+    FROG_ENERGY_MAX = 0,         /* rainbow ring, spiral eyes; the strongest launch (1.2) */
+    FROG_ENERGY_HIGH = 1,        /* blue ring, narrowed eyes (1.1) */
+    FROG_ENERGY_GOOD = 2,        /* cyan ring (1.05) */
+    FROG_ENERGY_NORMAL = 3,      /* green ring, wide eyes: the normal energy (1.0) */
+    FROG_ENERGY_TIRED = 4,       /* yellow ring, heavy-lidded (0.9) */
+    FROG_ENERGY_VERY_TIRED = 5,  /* orange ring (0.8) */
+    FROG_ENERGY_EXHAUSTED = 6,   /* red ring, half-shut eyes (0.75) */
+    FROG_ENERGY_DIZZY = 7        /* purple ring, a spiral and an X for eyes; the weakest launch (0.7);
+                                  * the Frocket and the Poison fly set it */
+} FrogEnergy;
 
 /* One of 15 per-kind player presets (g_playerKindPresets). */
 typedef struct PlayerKindPreset {
@@ -239,11 +241,11 @@ typedef struct PlayerKindPreset {
     u8 abilityFlags; /* 0x26: 1 does what ITEM_SCUBA_FROG does for the events of subtype-0x42 actors
                       * touched in pose 0x13; 2 does what ITEM_INSTA_ICE does on lava (flag 0x1000)
                       * ground: no lava bounce */
-    /* 0x27: the frog's color, a FrogColor (green is normal): indexes the 8-entry
-     * g_launchSpeedScales table and the color ring. 0 in the table;
+    /* 0x27: the frog's energy, a FrogEnergy: indexes the 8-entry
+     * g_launchSpeedScales table, the portraits and the ring colours. 0 in the table;
      * SwapActivePlayerActor sets the player's copy to 3 (kind 0xB keeps its
      * strokeIndex instead) and UseStockedItem counts it down. */
-    u8 color;
+    u8 energy;
 } PlayerKindPreset;
 
 extern PlayerKindPreset g_playerKindPresets[15];
@@ -264,7 +266,7 @@ typedef struct PlayerState {
     PlayerKindPreset preset; /* 0x40 */
     s32 score;               /* 0x68: score or time, copied to g_levelTransitionParams on exit */
     f32 targetDistance;      /* 0x6C */
-    u8 nextColor;            /* 0x70: the color the frog takes on landing (preset.color); set by scripts */
+    u8 nextEnergy;            /* 0x70: the energy the frog takes on landing (preset.energy); set by scripts */
     u8 stockedItems[5];  /* 0x71 */
     u8 usedPendingItem;      /* 0x76: the pending item in use this turn (usedItemSlot 6), cleared
                               * once the throw is over */

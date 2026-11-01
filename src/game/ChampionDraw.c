@@ -62,7 +62,7 @@ extern u32 g_playerRingColors[8];
 
 /* The Champion HUD's layout, drawn by DrawChampionOverlay: the shot meter (frame, power fill and cursor; the
  * fourth is not drawn there), the HUD readouts, the character icons (by
- * model kind) and the frog portraits (by PlayerState.preset.color). */
+ * model kind) and the frog portraits (by PlayerState.preset.energy). */
 FloatUvRect g_shotMeterRects[4] = {
     { 96.0f, 400.0f, 560.0f, 448.0f, { 0x0000, 0x0000, 0x3A00, 0x1800 } },
     { 96.0f, 400.0f, 560.0f, 448.0f, { 0x0000, 0x1800, 0x3A00, 0x3000 } },
@@ -130,7 +130,7 @@ FloatUvRect g_characterIconRects[20] = {
     { 15.0f, 182.0f, 71.0f, 230.0f, { 0x2A00, 0x3000, 0x3800, 0x3C00 } },
 };
 
-/* The frog portrait of each FrogColor in its kind's sheet: a 256x128 image of eight 64x64 portraits,
+/* The frog portrait of each FrogEnergy in its kind's sheet: a 256x128 image of eight 64x64 portraits,
  * four across, in colour order (image 11 + the model kind of gametex%s.cat, texture slot kind + 13).
  * Rainbow has spiral eyes, blue and cyan are narrowed, green is wide-eyed, yellow to red droop
  * further, and purple has a spiral and an X eye. */
@@ -982,7 +982,7 @@ FloatUvRect g_championBlinkRects[9] = {
     { 86.0f, 39.0f, 110.0f, 71.0f, {  0x2C00, 0x0C00, 0x3800, 0x1C00 } },
 };
 
-/* The ring of each FrogColor, as 0xRRGGBB00: rainbow (computed instead), blue, cyan, green,
+/* The ring of each FrogEnergy, as 0xRRGGBB00: rainbow (computed instead), blue, cyan, green,
  * yellow, orange, salmon red and a dusky purple. */
 u32 g_playerRingColors[8] = {
     0x00000000, 0x4373ff00, 0x00dcff00, 0x64ff6400, 0xffff6400, 0xffbe0000,
@@ -1556,7 +1556,7 @@ void DrawChampionOverlay(LevelData *level) {
             DrawFloatUvRectQuad(&g_hudRects[23 + g_currentSaveSlot->courseHole], 1.0f);
         }
         if ((level->flags & (LEVEL_FLAG_REST_HUD | LEVEL_FLAG_SHOT_HUD)) && slide > 0.0f) {
-            DrawPlayerColorRings(level, level->playerStates[level->activePlayer].preset.color, g_scene->elapsedTime, 1.1f, slide);
+            DrawPlayerColorRings(level, level->playerStates[level->activePlayer].preset.energy, g_scene->elapsedTime, 1.1f, slide);
         }
 
         BindLevelTexture(level, 2);
@@ -1600,7 +1600,7 @@ void DrawChampionOverlay(LevelData *level) {
             EnableAlphaBlend();
             SetPosTexVtxFormat();
             FlushChannelState();
-            cell = level->playerStates[level->activePlayer].preset.color;
+            cell = level->playerStates[level->activePlayer].preset.energy;
             DrawSlidingRect(g_frogPortraitRects, cell, slide);
         }
 

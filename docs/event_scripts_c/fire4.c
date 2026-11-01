@@ -761,31 +761,31 @@ event_1(arg0, arg1) {
         sub_029DB(0, 0);
         local_2 = ActiveFrogKind();
         if (local_2 == 6) {
-            SetFrogColor(1);
+            SetFrogEnergy(1);
         } else if (local_2 == 8 || local_2 == 9 || local_2 == 11 || local_2 == 12) {
-            SetFrogColor(3);
+            SetFrogEnergy(3);
         } else if (local_2 == 2 || local_2 == 5 || local_2 == 7) {
-            SetFrogColor(4);
+            SetFrogEnergy(4);
         } else {
-            SetFrogColor(2);
+            SetFrogEnergy(2);
         }
         break;
     case 2:
         sub_02929(0, 0);
         if (GetLastThrownItem(local_3) != 7 || local_2 != 11 || local_2 != 12) {
-            SetFrogColor(4);
+            SetFrogEnergy(4);
         }
         break;
     case 8:
         local_2 = ActiveFrogKind();
         if (local_2 == 5 || local_2 == 8) {
-            SetFrogColor(2);
+            SetFrogEnergy(2);
         } else if (local_2 == 9 || local_2 == 11 || local_2 == 12) {
-            SetFrogColor(3);
+            SetFrogEnergy(3);
         } else if (local_2 == 4) {
-            SetFrogColor(5);
+            SetFrogEnergy(5);
         } else {
-            SetFrogColor(4);
+            SetFrogEnergy(4);
         }
         break;
     case 9:
@@ -847,14 +847,14 @@ event_4(arg0, arg1) {
         break;
     case 2:
         if (local_2 == 0) {
-            SetFrogColor(2);
+            SetFrogEnergy(2);
             sub_023E0(arg0, 0);
         } else if (local_2 == 1) {
-            SetFrogColor(1);
+            SetFrogEnergy(1);
             sub_023E0(arg0, 1);
             sub_0121C(arg0);
         } else if (local_2 == 2) {
-            SetFrogColor(7);
+            SetFrogEnergy(7);
             sub_0121C(arg0);
             sub_023E0(arg0, 2);
         }

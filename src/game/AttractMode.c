@@ -1053,7 +1053,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
         {
             cur = lv->playerStates;
-            lv->playerStates[lv->activePlayer].nextColor = FROG_COLOR_GREEN;
+            lv->playerStates[lv->activePlayer].nextEnergy = FROG_ENERGY_NORMAL;
             active = lv->activePlayer;
             for (i = 0; i < lv->playerCount; i++, cur++) {
                 if (i == active) {

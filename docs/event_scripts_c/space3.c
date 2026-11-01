@@ -904,19 +904,19 @@ event_1(arg0, arg1) {
         sub_028DC(0, 0);
         local_2 = ActiveFrogKind();
         if (local_2 == 6) {
-            SetFrogColor(1);
+            SetFrogEnergy(1);
         } else if (local_2 == 8 || local_2 == 9 || local_2 == 11 || local_2 == 12) {
-            SetFrogColor(3);
+            SetFrogEnergy(3);
         } else if (local_2 == 2 || local_2 == 5 || local_2 == 7) {
-            SetFrogColor(4);
+            SetFrogEnergy(4);
         } else {
-            SetFrogColor(2);
+            SetFrogEnergy(2);
         }
         break;
     case 2:
         sub_0282A(0, 0);
         if (GetLastThrownItem(local_3) != 7 || local_2 != 11 || local_2 != 12) {
-            SetFrogColor(4);
+            SetFrogEnergy(4);
         }
         break;
     case 9:
@@ -977,7 +977,7 @@ event_2(arg0, arg1) {
     case 6:
         sub_02CAF(arg0, 1);
         if (GetLastThrownItem(local_5) != 7) {
-            SetFrogColor(6);
+            SetFrogEnergy(6);
         }
         sub_00B83(GetActor(50), 1, GetActor(289), GetActor(290));
         break;
@@ -1039,7 +1039,7 @@ event_4(arg0, arg1) {
         SetCameraMode(1);
         SetCameraFollowTarget(local_2, 0);
         sub_02D08(arg0, 0);
-        SetFrogColor(4);
+        SetFrogEnergy(4);
         break;
     case 4:
         sub_01915(2);
@@ -1084,7 +1084,7 @@ event_5(arg0, arg1) {
         SetCameraMode(1);
         SetCameraFollowTarget(local_2, 0);
         sub_02D08(arg0, 0);
-        SetFrogColor(4);
+        SetFrogEnergy(4);
         break;
     case 4:
         sub_01915(3);
@@ -1325,14 +1325,14 @@ event_16(arg0, arg1) {
         break;
     case 2:
         if (local_2 == 0) {
-            SetFrogColor(2);
+            SetFrogEnergy(2);
             sub_022E1(arg0, 0);
         } else if (local_2 == 1) {
-            SetFrogColor(1);
+            SetFrogEnergy(1);
             sub_022E1(arg0, 1);
             sub_0121C(arg0);
         } else if (local_2 == 2) {
-            SetFrogColor(7);
+            SetFrogEnergy(7);
             sub_0121C(arg0);
             sub_022E1(arg0, 2);
         }

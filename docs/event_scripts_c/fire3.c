@@ -812,31 +812,31 @@ event_1(arg0, arg1) {
         sub_028DC(0, 0);
         local_2 = ActiveFrogKind();
         if (local_2 == 6) {
-            SetFrogColor(1);
+            SetFrogEnergy(1);
         } else if (local_2 == 8 || local_2 == 9 || local_2 == 11 || local_2 == 12) {
-            SetFrogColor(3);
+            SetFrogEnergy(3);
         } else if (local_2 == 2 || local_2 == 5 || local_2 == 7) {
-            SetFrogColor(4);
+            SetFrogEnergy(4);
         } else {
-            SetFrogColor(2);
+            SetFrogEnergy(2);
         }
         break;
     case 2:
         sub_0282A(0, 0);
         if (GetLastThrownItem(local_3) != 7 || local_2 != 11 || local_2 != 12) {
-            SetFrogColor(4);
+            SetFrogEnergy(4);
         }
         break;
     case 8:
         local_2 = ActiveFrogKind();
         if (local_2 == 5 || local_2 == 8) {
-            SetFrogColor(2);
+            SetFrogEnergy(2);
         } else if (local_2 == 9 || local_2 == 11 || local_2 == 12) {
-            SetFrogColor(3);
+            SetFrogEnergy(3);
         } else if (local_2 == 4) {
-            SetFrogColor(5);
+            SetFrogEnergy(5);
         } else {
-            SetFrogColor(4);
+            SetFrogEnergy(4);
         }
         break;
     case 9:
@@ -859,14 +859,14 @@ event_2(arg0, arg1) {
         break;
     case 2:
         if (local_2 == 0) {
-            SetFrogColor(2);
+            SetFrogEnergy(2);
             sub_022E1(arg0, 0);
         } else if (local_2 == 1) {
-            SetFrogColor(1);
+            SetFrogEnergy(1);
             sub_022E1(arg0, 1);
             sub_0121C(arg0);
         } else if (local_2 == 2) {
-            SetFrogColor(7);
+            SetFrogEnergy(7);
             sub_0121C(arg0);
             sub_022E1(arg0, 2);
         }
@@ -984,17 +984,17 @@ event_5(arg0, arg1) {
         } else if (local_3 < 20) {
             sub_02883(arg0, 2);
             if (GetLastThrownItem(local_4) != 7) {
-                SetFrogColor(5);
+                SetFrogEnergy(5);
             }
         } else if (local_3 < 30) {
             sub_02883(arg0, 1);
             if (GetLastThrownItem(local_4) != 7) {
-                SetFrogColor(5);
+                SetFrogEnergy(5);
             }
         } else {
             sub_02883(arg0, 0);
             if (GetLastThrownItem(local_4) != 7) {
-                SetFrogColor(6);
+                SetFrogEnergy(6);
             }
         }
         break;
@@ -1079,17 +1079,17 @@ event_6(arg0, arg1) {
         } else if (local_5 < 20) {
             sub_02883(arg0, 2);
             if (GetLastThrownItem(local_3) != 7) {
-                SetFrogColor(5);
+                SetFrogEnergy(5);
             }
         } else if (local_5 < 30) {
             sub_02883(arg0, 1);
             if (GetLastThrownItem(local_3) != 7) {
-                SetFrogColor(5);
+                SetFrogEnergy(5);
             }
         } else {
             sub_02883(arg0, 0);
             if (GetLastThrownItem(local_3) != 7) {
-                SetFrogColor(6);
+                SetFrogEnergy(6);
             }
         }
         break;

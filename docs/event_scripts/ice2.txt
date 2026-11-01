@@ -3569,7 +3569,7 @@ L06090:
   060B3  0x0014  OpJumpRelativeIfZero -> L060BE
   060B5  0x0019  OpPushImmediate16 1
   060B7  0x0019  OpPushImmediate16 1
-  060B9  0x020c  native OpSetFrogColor
+  060B9  0x020c  native OpSetFrogEnergy
   060BA  0x001c  OpPop
   060BB  0x001c  OpPop
   060BC  0x0016  OpJumpRelative -> L06103
@@ -3592,7 +3592,7 @@ L060BE:
   060D5  0x0014  OpJumpRelativeIfZero -> L060E0
   060D7  0x0019  OpPushImmediate16 3
   060D9  0x0019  OpPushImmediate16 1
-  060DB  0x020c  native OpSetFrogColor
+  060DB  0x020c  native OpSetFrogEnergy
   060DC  0x001c  OpPop
   060DD  0x001c  OpPop
   060DE  0x0016  OpJumpRelative -> L06103
@@ -3611,14 +3611,14 @@ L060E0:
   060F1  0x0014  OpJumpRelativeIfZero -> L060FC
   060F3  0x0019  OpPushImmediate16 4
   060F5  0x0019  OpPushImmediate16 1
-  060F7  0x020c  native OpSetFrogColor
+  060F7  0x020c  native OpSetFrogEnergy
   060F8  0x001c  OpPop
   060F9  0x001c  OpPop
   060FA  0x0016  OpJumpRelative -> L06103
 L060FC:
   060FC  0x0019  OpPushImmediate16 2
   060FE  0x0019  OpPushImmediate16 1
-  06100  0x020c  native OpSetFrogColor
+  06100  0x020c  native OpSetFrogEnergy
   06101  0x001c  OpPop
   06102  0x001c  OpPop
 L06103:
@@ -3651,7 +3651,7 @@ L06105:
   0612C  0x0014  OpJumpRelativeIfZero -> L06135
   0612E  0x0019  OpPushImmediate16 4
   06130  0x0019  OpPushImmediate16 1
-  06132  0x020c  native OpSetFrogColor
+  06132  0x020c  native OpSetFrogEnergy
   06133  0x001c  OpPop
   06134  0x001c  OpPop
 L06135:
@@ -4152,7 +4152,7 @@ L07339:
   07345  0x0014  OpJumpRelativeIfZero -> L07359
   07347  0x0019  OpPushImmediate16 2
   07349  0x0019  OpPushImmediate16 1
-  0734B  0x020c  native OpSetFrogColor
+  0734B  0x020c  native OpSetFrogEnergy
   0734C  0x001c  OpPop
   0734D  0x001c  OpPop
   0734E  0x0032  OpPushLocal -3
@@ -4167,7 +4167,7 @@ L07359:
   0735E  0x0014  OpJumpRelativeIfZero -> L07378
   07360  0x0019  OpPushImmediate16 1
   07362  0x0019  OpPushImmediate16 1
-  07364  0x020c  native OpSetFrogColor
+  07364  0x020c  native OpSetFrogEnergy
   07365  0x001c  OpPop
   07366  0x001c  OpPop
   07367  0x0032  OpPushLocal -3
@@ -4180,7 +4180,7 @@ L07378:
   0737D  0x0014  OpJumpRelativeIfZero -> L07395
   0737F  0x0019  OpPushImmediate16 7
   07381  0x0019  OpPushImmediate16 1
-  07383  0x020c  native OpSetFrogColor
+  07383  0x020c  native OpSetFrogEnergy
   07384  0x001c  OpPop
   07385  0x001c  OpPop
   07386  0x0032  OpPushLocal -3

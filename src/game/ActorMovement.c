@@ -185,7 +185,7 @@ static inline void ApplyMovementTextureFrame(ModelExtraData *obj, PlayerKindPres
     DrawItemList *tex = GetTextureCacheSlot(g_renderState.texBindingCache, obj->link->recordTable[2]->firstPrimitive.textureId);
 
     if (tex != NULL && tex->itemCount != 0) {
-        tex->items->texIndex = (owner->color + obj->firstTexIndex);
+        tex->items->texIndex = (owner->energy + obj->firstTexIndex);
     }
 }
 
@@ -895,10 +895,10 @@ s32 TryLandingBounce(Actor *actor, ModelExtraData *obj, u16 surface) {
     {
         PlayerState *ps = &g_levelData->playerStates[g_levelData->activePlayer];
 
-        if (ps->nextColor != FROG_COLOR_GREEN) {
+        if (ps->nextEnergy != FROG_ENERGY_NORMAL) {
             struct PlayerKindPreset *preset;
 
-            ps->preset.color = FROG_COLOR_GREEN;
+            ps->preset.energy = FROG_ENERGY_NORMAL;
 
             preset = obj->preset;
             if (preset != NULL) {
@@ -909,7 +909,7 @@ s32 TryLandingBounce(Actor *actor, ModelExtraData *obj, u16 surface) {
                 DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
                 if (slot != NULL && slot->itemCount != 0) {
-                    u16 sum = preset->color + obj->firstTexIndex;
+                    u16 sum = preset->energy + obj->firstTexIndex;
                     DrawItemRecord *dst = slot->items;
                     dst->texIndex = sum;
                 }
@@ -3125,23 +3125,23 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, ModelExtraData *extra,
             courseMode = g_levelData->activeItem;
         }
         if (courseMode == ITEM_FROCKET) {
-            slot->nextColor = FROG_COLOR_PURPLE;
+            slot->nextEnergy = FROG_ENERGY_DIZZY;
         }
 
         if (extra->modelKind == 0xC) {
             PlayerKindPreset *owner;
 
-            slot->preset.color = FROG_COLOR_GREEN;
-            slot->nextColor = FROG_COLOR_GREEN;
+            slot->preset.energy = FROG_ENERGY_NORMAL;
+            slot->nextEnergy = FROG_ENERGY_NORMAL;
             owner = extra->preset;
             if (owner != NULL) {
                 ApplyMovementTextureFrame(extra, owner);
             }
-        } else if (slot->nextColor != slot->preset.color) {
+        } else if (slot->nextEnergy != slot->preset.energy) {
             PlayerKindPreset *owner;
 
-            slot->preset.color = slot->nextColor;
-            PlaySfxAtPositionB((slot->nextColor <= FROG_COLOR_GREEN ? (s32) SFX_FROG_EAT_LOW_COLOR : (s32) SFX_FROG_EAT_HIGH_COLOR), &actor->pos, 100.0f);
+            slot->preset.energy = slot->nextEnergy;
+            PlaySfxAtPositionB((slot->nextEnergy <= FROG_ENERGY_NORMAL ? (s32) SFX_FROG_EAT_LOW_COLOR : (s32) SFX_FROG_EAT_HIGH_COLOR), &actor->pos, 100.0f);
             owner = extra->preset;
             if (owner != NULL) {
                 ApplyMovementTextureFrame(extra, owner);
@@ -5727,7 +5727,7 @@ void SetThrowKindTexture(Actor *actor, ModelExtraData *obj) {
         DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
         if (slot != NULL && slot->itemCount != 0) {
-            slot->items->texIndex = (preset->color + obj->firstTexIndex);
+            slot->items->texIndex = (preset->energy + obj->firstTexIndex);
         }
     }
 }
