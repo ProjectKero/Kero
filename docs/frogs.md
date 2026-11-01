@@ -164,7 +164,12 @@ Hypnotron script sells only items):
 | Slo Mo Maker | Hypnotron | Waddlelot 2 | 1600 |
 | De Bouncer | Hypnotron | Tippi 2 | 1600 |
 
-Sparky Whoosh 2 in Lavatron makes an offer that sells nothing (no price, frog or item); the script applies unlock-mask bit 12.
+Sparky Whoosh 2 in Lavatron makes an offer that sells nothing: no price, frog or item, and the routine never calls `TrySpendResultsMoney`.
+The dispatcher runs it once, setting unlock-mask bit 12 first; nothing else reads that bit, so it only means "offer made".
+The routine's messages (from the script's own string table) say the opponent will sell the Mega-Zapper-Men 2 Hints & Clues
+for 100000C. Answering yes ("I'll take it") is followed by "Never mind! I've changed my mind", with no money taken; answering
+no is followed by "wrong decision". Either way nothing is bought. Whether the game then shows Picwick finishing it himself is
+not in the scripts or the code, so it is not claimed here.
 
 Each frog that is sold appears in exactly one offer. The frogs that are not sold in these scripts (Skitter, Sebastian, Slugger, Fly Guy, Scrappy, King Croaky, Pig Sty) come from the other
 routes above: Skitter from the new game, Sebastian and Slugger from the capsules, Scrappy from the ship script, and

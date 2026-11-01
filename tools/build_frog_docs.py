@@ -237,7 +237,12 @@ def main():
     for world, char, cost, frogs, its, masks in offers:
         if not (cost or frogs or its):
             w('')
-            w('%s in %s makes an offer that sells nothing (no price, frog or item); the script applies unlock-mask bit %s.' % (cname.get(char, str(char)), world, ', '.join(str(m) for m in masks) or '-'))
+            w('%s in %s makes an offer that sells nothing: no price, frog or item, and the routine never calls `TrySpendResultsMoney`.' % (cname.get(char, str(char)), world))
+            w('The dispatcher runs it once, setting unlock-mask bit %s first; nothing else reads that bit, so it only means "offer made".' % ', '.join(str(m) for m in masks))
+            w("The routine's messages (from the script's own string table) say the opponent will sell the Mega-Zapper-Men 2 Hints & Clues")
+            w("for 100000C. Answering yes (\"I'll take it\") is followed by \"Never mind! I've changed my mind\", with no money taken; answering")
+            w('no is followed by "wrong decision". Either way nothing is bought. Whether the game then shows Picwick finishing it himself is')
+            w('not in the scripts or the code, so it is not claimed here.')
     w('')
     offered = sorted(bought)
     missing = [name[k] for k in range(15) if k not in bought]
