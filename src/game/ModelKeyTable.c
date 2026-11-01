@@ -1,14 +1,10 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "doom/z_zone.h"
-#include "game/AllocModelKeyTable.h"
 #include "game/ModelKeyTable.h"
-#include "game/ResetModelKeyTable.h"
 #include "game/AnimSkeleton.h"
 #include <stddef.h>
-#include "game/InsertModelKeyRecordFast.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
-#include "game/InsertModelKeyRecordSlow.h"
 
 static inline void *AllocFromGameHeap(s32 size) {
     return Z_Malloc(size);

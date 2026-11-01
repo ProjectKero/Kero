@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 
 #include "game/Actor.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/ModelNodeDraw.h"
 #include "game/BuildNodeWorldAabbCorners.h"
 

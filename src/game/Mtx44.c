@@ -1,13 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/Mtx44Identity.h"
 #include "game/MathConstants.h"
-#include "game/RotatePoint.h"
-#include "game/TransformPoints.h"
-#include "game/MtxRowConcat.h"
-#include "game/TransposeMtx44InPlace.h"
-#include "game/MtxTranspose44.h"
-#include "game/ScaleMtx44Rows3.h"
 
 #include "game/AsmQualifier.h"
 

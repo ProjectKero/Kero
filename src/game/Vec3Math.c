@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 
 #include "game/PsVec.h"
-#include "game/Mtx44Identity.h"
+#include "game/Mtx44.h"
 #include "game/Vec3Math.h"
 #include "dolphin/mtx.h"
 #include "game/MathConstants.h"

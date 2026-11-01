@@ -2,7 +2,6 @@
 #include <dolphin/pad.h>
 #include <stddef.h>
 
-#include "game/ApplyCustomizationEntry.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/LevelPicwickMenu.h"

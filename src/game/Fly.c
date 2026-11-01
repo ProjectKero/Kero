@@ -6,7 +6,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/RenderPipeline.h"
 #include "game/ShapeRecord.h"
-#include "game/TransposeMtx44InPlace.h"
+#include "game/Mtx44.h"
 #include "game/Fly.h"
 #include "game/Scene.h"
 #include "game/ActorPool.h"

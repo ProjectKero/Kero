@@ -6,7 +6,7 @@
 #include "game/ModelNodeDraw.h"
 #include "game/GameState.h"
 #include "game/PsVec.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/IsInLocalBox.h"
 
 /**

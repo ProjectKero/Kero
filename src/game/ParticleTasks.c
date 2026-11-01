@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "doom/z_zone.h"
-#include "game/Mtx44Identity.h"
+#include "game/Mtx44.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "game/ParticleTasks.h"
 #include "game/ParticleTaskManager.h"
@@ -20,7 +20,6 @@
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/RotatePoint.h"
 #include "game/TrigPoly.h"
 #include "game/fabsf.h"
 

@@ -5,8 +5,6 @@
 #include "game/UpdateCardBootLoad.h"
 #include "game/main.h"
 #include "game/CardWorkerThread.h"
-#include "game/CardWorkerJobs.h"
-#include "game/GetCardWorkerResult.h"
 #include "game/CardWorkerStateGetters.h"
 #include "game/GameBoot.h"
 

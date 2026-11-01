@@ -1,12 +1,10 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
-#include "game/InitFlyingWhale.h"
 #include "game/Actor.h"
 #include "game/FlyingWhaleExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "dolphin/mtx.h"
-#include "game/RingBufferEntryHelpers.h"
 #include "game/FlyingWhale.h"
 #include <stddef.h>
 #include "game/KeroVM.h"
@@ -25,7 +23,7 @@
 #include "game/Scene.h"
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/CatmullRomSpline.h"
-#include "game/RotatePoint.h"
+#include "game/Mtx44.h"
 #include "game/AlignedMtx44.h"
 #include "game/fabsf.h"
 #include "game/ResetLevelExitGlobals.h"

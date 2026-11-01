@@ -7,7 +7,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/ModelNodeDraw.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/AlignedMtx44.h"
 #include "game/PsVec.h"
 #include "game/GroundProbe.h"

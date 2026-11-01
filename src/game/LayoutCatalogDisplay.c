@@ -6,7 +6,7 @@
 #include "game/Scene.h"
 #include "game/SceneViewCameras.h"
 #include "game/CameraMatrices.h"
-#include "game/ScaleMtx44Rows3.h"
+#include "game/Mtx44.h"
 #include "game/Mtx44Mtx33Convert.h"
 #include "game/LayoutGlyphCells.h"
 #include "game/Font.h"

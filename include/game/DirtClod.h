@@ -6,6 +6,8 @@
 #include "game/ParticleTask.h"
 #include "game/Scene.h"
 
+void *InitDirtClod(void *ctx, void *dustSource);
+
 
 struct Actor;
 

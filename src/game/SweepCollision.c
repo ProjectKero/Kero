@@ -24,7 +24,7 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/AsmQualifier.h"
 #include <dolphin/mtx.h>
 
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/SweepCollision.h"
 #include "game/BlendVertexSkinningWeights.h"
 #include "game/ShapeSkinning.h"
@@ -39,7 +39,6 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/FastSqrt.h"
 #include "game/GetShapeTableFaceMeshes.h"
 #include "game/ModelExtraData.h"
-#include "game/RotatePoint.h"
 #include "game/CapPlane.h"
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"

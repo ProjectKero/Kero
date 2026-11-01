@@ -41,7 +41,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/RotatePoint.h"
+#include "game/Mtx44.h"
 #include "game/ProjectileSweep.h"
 #include "game/MotionSweep.h"
 #include "game/AlignedMtx44.h"

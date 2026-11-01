@@ -16,7 +16,7 @@
 #include "game/AnimBlendState.h"
 #include "game/GetShapeTableFaceMeshes.h"
 #include "game/GrowBounds.h"
-#include "game/MtxRowConcat.h"
+#include "game/Mtx44.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderPipelineState.h"
@@ -25,8 +25,6 @@
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/ShapeSkinning.h"
-#include "game/TransformPoints.h"
-#include "game/ScaleMtx44Rows3.h"
 
 /* The corners of each face of a box as BuildAabbCorners orders them. */
 u8 g_boxFaceCorners[6][4] = {

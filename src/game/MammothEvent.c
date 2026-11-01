@@ -4,10 +4,7 @@
 #include "game/MammothEventExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/SpawnMammothEvent.h"
-#include "game/MammothEventPause.h"
 #include <stddef.h>
-#include "game/TickMammothEvent.h"
 #include "game/MammothEvent.h"
 #include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"

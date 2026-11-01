@@ -12,7 +12,7 @@
 #include "game/TinyTee.h"
 #include "game/Smushy.h"
 #include "game/Cloud.h"
-#include "game/TickMammothEvent.h"
+#include "game/MammothEvent.h"
 #include "game/Snake.h"
 #include "game/ShapeEffect.h"
 #include "game/DinoBird.h"

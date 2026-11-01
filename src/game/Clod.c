@@ -17,7 +17,7 @@
 #include "game/SfxEmitters.h"
 #include "game/ActorTreeOps.h"
 #include "game/GimmickNatives.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/UnitAxes.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Vec3Math.h"

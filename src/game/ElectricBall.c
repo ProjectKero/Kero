@@ -14,7 +14,7 @@
 #include "game/DrawItemList.h"
 #include "game/RenderPipelineState.h"
 #include "game/ShapeShimmerState.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/ModelNodeDraw.h"
 #include "game/AlignedMtx44.h"
 #include "game/ElectricBallExtraData.h"

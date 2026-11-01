@@ -7,6 +7,10 @@
 #include "game/Scene.h"
 #include "game/LilyPadExtraData.h"
 
+struct Actor;
+
+void InitLilyPad(struct Actor *actor, f32 launchSpeed, f32 swingAngle, f32 duration, f32 settleDuration);
+
 struct LilyPadExtraData;
 
 s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos);

@@ -5,7 +5,7 @@
 #include "game/DepthSortedDrawList.h"
 #include "game/PsVec.h"
 #include "game/QueueCallbackNodeDraw.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/ClassifyAabbCorners.h"
 #include "dolphin/mtx.h"
 #include "game/Actor.h"

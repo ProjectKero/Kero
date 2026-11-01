@@ -19,7 +19,7 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/AllocAnimationNode.h"
-#include "game/RotatePoint.h"
+#include "game/Mtx44.h"
 #include "game/DinoBirdExtraData.h"
 #include "game/KeroVM.h"
 #include "game/ActorMovement.h"

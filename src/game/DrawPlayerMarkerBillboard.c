@@ -5,7 +5,7 @@
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/GameState.h"
 #include "game/Actor.h"
-#include "game/TransposeMtx44InPlace.h"
+#include "game/Mtx44.h"
 #include "game/RenderPipeline.h"
 #include "game/TevSlotOption.h"
 #include "game/RenderPipelineState.h"

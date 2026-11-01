@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ScaleMtx44Rows3.h"
+#include "game/Mtx44.h"
 
 /* The bodies of the two builders above, which the model draw functions
  * (DrawModelNodes) have inlined. */

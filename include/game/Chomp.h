@@ -5,6 +5,8 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
+Actor *AttachActorEffect(Actor *actor, void *callback);
+
 void TickChomp(Scene *scene, Actor *actor);
 
 /* launchYaw/yawSpread are stored into 16-bit fields. The only caller is

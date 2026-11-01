@@ -10,7 +10,7 @@
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "doom/z_zone.h"
-#include "game/Mtx44Identity.h"
+#include "game/Mtx44.h"
 #include "game/RenderPipelineState.h"
 #include "game/TrigPoly.h"
 #include "game/MathConstants.h"

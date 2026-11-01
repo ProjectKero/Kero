@@ -25,8 +25,7 @@
 #include "game/TrigPoly.h"
 #include "game/CameraMatrices.h"
 #include "game/MathConstants.h"
-#include "game/RotatePoint.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/SfxIds.h"
 
 /**

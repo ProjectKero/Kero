@@ -5,7 +5,7 @@
 #include "game/AlignedQuaternion.h"
 #include "game/FastSqrt.h"
 #include "game/QuatMath.h"
-#include "game/Mtx44Identity.h"
+#include "game/Mtx44.h"
 #include "game/MathConstants.h"
 
 /**

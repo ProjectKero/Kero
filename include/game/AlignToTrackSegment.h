@@ -10,7 +10,7 @@
 #include "game/ActorMovement.h"
 #include "game/GetReflectionAngle.h"
 #include "game/PsVec.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/ShapeSkinning.h"
 #include "game/SharedConstants.h"
 #include "game/ModelExtraData.h"

@@ -13,7 +13,7 @@
 #include "game/Vec3Math.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/OctreeCollision.h"
-#include "game/RotatePoint.h"
+#include "game/Mtx44.h"
 #include "game/SceneCamera.h"
 #include "game/ActorMovement.h"
 #include "game/ActorTreeOps.h"

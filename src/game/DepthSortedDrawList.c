@@ -1,19 +1,15 @@
 #include <string.h>
 #include "doom/z_zone.h"
-#include "game/AllocDepthSortedDrawList.h"
 #include "game/DepthSortedDrawList.h"
-#include "game/ClearDepthSortedDrawList.h"
 #include <dolphin/types.h>
 #include <stddef.h>
 #include "game/Actor.h"
 #include "game/ModelNodeDraw.h"
 #include "game/ModelExtraData.h"
-#include "game/DrawDepthSortedDraws.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
-#include "game/DrawDepthSortedDrawList.h"
 
 /**
  * @note Address: 0x8012E504

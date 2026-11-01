@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/Scene.h"
 
 /* Draws queued with a depth, kept in a binary tree (nearer-or-equal depths
  * to the left) built in place over the list's entry array. */
@@ -22,6 +23,14 @@ typedef struct DepthSortedDrawList {
     s32 count;
     DepthSortedDraw entries[512];
 } DepthSortedDrawList; /* size 0x3008 */
+
+void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw);
+
+void DrawDepthSortedDrawList(SceneView *view, DepthSortedDrawList *list);
+
+void ClearDepthSortedDrawList(DepthSortedDrawList *list);
+
+DepthSortedDrawList *AllocDepthSortedDrawList(void);
 
 void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, Actor *owner, void *item, void *vertices);
 void AddDepthSortedDraw(DepthSortedDrawList *list, Actor *owner, void *item, void *vertices, f32 depth);

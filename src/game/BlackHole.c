@@ -27,7 +27,7 @@
 #include "game/ResetLevelExitGlobals.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorPool.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/MotionSweep.h"
 #include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"

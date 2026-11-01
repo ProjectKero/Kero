@@ -11,7 +11,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/Color4f.h"
 #include "game/GameSystem.h"
-#include "game/GetSoundMode.h"
+#include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/GameState.h"
 #include "game/LevelTransitionParams.h"
 #include "game/Movie.h"

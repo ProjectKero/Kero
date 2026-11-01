@@ -4,7 +4,6 @@
 #include "game/SoundSystem.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/GetSoundMode.h"
 #include "musyx/musyx.h"
 
 /**

@@ -28,11 +28,10 @@
 #include "game/TrigPoly.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/CatmullRomSpline.h"
-#include "game/ClearDepthSortedDrawList.h"
-#include "game/DrawDepthSortedDrawList.h"
+#include "game/DepthSortedDrawList.h"
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
-#include "game/MtxRowConcat.h"
+#include "game/Mtx44.h"
 #include "game/UnitAxes.h"
 #include "game/PsVec.h"
 #include "game/AlignedMtx44.h"
@@ -97,7 +96,7 @@
 #define WORLD_HUB_PLANET_SLOT 5
 #define WORLD_HUB_WORLD_COUNT 5
 #include "game/TextLinePair.h"
-#include "game/GetSoundMode.h"
+#include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/ActorShape.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"

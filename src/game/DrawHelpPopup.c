@@ -8,7 +8,7 @@
 #include "game/DrawQuad.h"
 #include "game/PadTriggerPopup.h"
 #include "game/FrontEnd.h"
-#include "game/Mtx44Identity.h"
+#include "game/Mtx44.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/DrawNineSliceFrame.h"

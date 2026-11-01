@@ -2,7 +2,6 @@
 #include "game/Actor.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/InitLilyPad.h"
 #include <dolphin/mtx.h>
 #include <stddef.h>
 #include "game/LilyPad.h"
@@ -22,12 +21,9 @@
 #include "game/MotionSweep.h"
 #include "game/CameraMatrices.h"
 #include "game/ResetLevelExitGlobals.h"
-#include "game/Mtx44Identity.h"
-#include "game/MtxRowConcat.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/TrigPoly.h"
 #include "game/AlignedMtx44.h"
-#include "game/RotatePoint.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 

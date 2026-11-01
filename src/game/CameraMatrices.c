@@ -4,7 +4,7 @@
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
-#include "game/Mtx44Identity.h"
+#include "game/Mtx44.h"
 #include "game/TrigPoly.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildSideBasisFromDirection.h"

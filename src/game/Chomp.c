@@ -3,7 +3,6 @@
 #include <dolphin/mtx.h>
 
 #include "game/AnimationNodeState.h"
-#include "game/AttachActorEffect.h"
 #include "game/ActorTreeOps.h"
 #include "game/Actor.h"
 #include "game/ChompExtraData.h"
@@ -19,7 +18,7 @@
 #include "game/GameState.h"
 #include "game/SfxEmitters.h"
 #include "game/ActorPool.h"
-#include "game/RotatePoint.h"
+#include "game/Mtx44.h"
 #include "game/Scene.h"
 #include "game/Chomp.h"
 #include "game/UnitAxes.h"

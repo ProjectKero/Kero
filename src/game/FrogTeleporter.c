@@ -12,7 +12,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
 #include "game/TrigPoly.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/ParticleBlades.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/FindChildActorByType.h"

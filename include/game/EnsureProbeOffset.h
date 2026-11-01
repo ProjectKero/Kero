@@ -7,7 +7,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/PsVec.h"
-#include "game/RotatePoint.h"
+#include "game/Mtx44.h"
 #include "game/ModelExtraData.h"
 
 /* Fills the extra data's world-space probe offset the first time a state

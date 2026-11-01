@@ -8,7 +8,7 @@
 #include "game/PsVec.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "game/Mtx44Identity.h"
+#include "game/Mtx44.h"
 #include "game/TevSlotOption.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"

@@ -5,8 +5,7 @@
 #include "game/CameraMatrices.h"
 #include "game/AnimationNodeState.h"
 #include "game/SpinAnimation.h"
-#include "game/Mtx44Identity.h"
-#include "game/MtxRowConcat.h"
+#include "game/Mtx44.h"
 #include "game/Actor.h"
 #include "game/ActorTreeOps.h"
 

@@ -35,7 +35,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/MathConstants.h"
 #include "game/PlayUISound.h"
-#include "game/RotatePoint.h"
+#include "game/Mtx44.h"
 #include "game/MotionSweep.h"
 #include "game/fabsf.h"
 #include "game/ProjectileSweep.h"

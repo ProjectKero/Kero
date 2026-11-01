@@ -1,9 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/ModelKeyTable.h"
-#include "game/LookupModelKeyRecordFast.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
-#include "game/LookupModelKeyRecordSlow.h"
 #include "game/AnimSkeleton.h"
 
 /**

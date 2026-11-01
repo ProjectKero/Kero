@@ -7,7 +7,7 @@
 #include "game/CameraMatrices.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/PsVec.h"
-#include "game/RotatePoint.h"
+#include "game/Mtx44.h"
 #include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
 #include "game/SceneViewModes.h"

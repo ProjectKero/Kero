@@ -6,7 +6,7 @@
 #include "game/RenderPipeline.h"
 #include "game/ModelNodeDraw.h"
 #include "game/TrigPoly.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/ParticleBlades.h"
 #include "game/Slimy.h"
 #include "game/BurstPool.h"

@@ -3,11 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/ModelKeyTable.h"
-#include "game/InsertModelKeyRecordFast.h"
-#include "game/InsertModelKeyRecordSlow.h"
-#include "game/LookupModelKeyRecordFast.h"
-#include "game/LookupModelKeyRecordSlow.h"
-#include "game/ResetModelKeyTable.h"
+#include "game/ModelKeyLookup.h"
 #include "game/TexObjCache.h"
 #include "game/ActorMarkerQueue.h"
 #include <dolphin/mtx.h>

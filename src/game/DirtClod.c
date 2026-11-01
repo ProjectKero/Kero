@@ -5,7 +5,6 @@
 #include "game/DirtClodExtraData.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/GetSceneTextureId.h"
-#include "game/InitDirtClod.h"
 #include "game/RenderPipeline.h"
 #include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
@@ -15,7 +14,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
 #include "game/TrigPoly.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/ParticleBlades.h"
 #include "game/ActorTreeOps.h"
 #include "game/LevelPlayerProximity.h"

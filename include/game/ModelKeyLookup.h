@@ -1,12 +1,12 @@
-#ifndef GAME_LOOKUPMODELKEYRECORDSLOW_H
-#define GAME_LOOKUPMODELKEYRECORDSLOW_H
+#ifndef GAME_MODELKEYLOOKUP_H
+#define GAME_MODELKEYLOOKUP_H
 
 #include <dolphin/types.h>
 #include "game/AnimSkeleton.h"
 #include "game/ModelKeyTable.h"
-#include "game/InsertModelKeyRecordSlow.h"
-#include "game/ResetModelKeyTable.h"
 
 AnimSkeleton *LookupModelKeyRecordSlow(ModelKeyTable *table, const char *key, void **outData);
+
+struct ParsedBlobHeader *LookupModelKeyRecordFast(ModelKeyTable *table, const char *key, Vec *outVecA, Vec *outVecB);
 
 #endif

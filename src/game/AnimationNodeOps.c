@@ -12,7 +12,7 @@
 #include "game/Animation.h"
 #include "game/RenderPipelineState.h"
 #include "game/CameraMatrices.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/AlignedMtx44.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"

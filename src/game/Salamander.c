@@ -8,7 +8,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/ModelNodeDraw.h"
 #include "game/PsVec.h"
-#include "game/TransformPoints.h"
+#include "game/Mtx44.h"
 #include "game/Salamander.h"
 #include "game/ActorAlloc.h"
 #include "game/ActorCode.h"

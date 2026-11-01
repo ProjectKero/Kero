@@ -13,7 +13,7 @@
 #include "game/Actor.h"
 #include "game/CurveKey.h"
 #include "game/EvaluatePackedCurve.h"
-#include "game/Mtx44Identity.h"
+#include "game/Mtx44.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"

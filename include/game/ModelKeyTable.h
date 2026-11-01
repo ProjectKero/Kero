@@ -37,4 +37,12 @@ typedef struct ModelKeyTable {
 /* A key's bucket: sums of its first four characters. */
 #define MODEL_KEY_HASH(key) (0xD + ((key)[0] << 1) + ((key)[1] >> 1) + (key)[2] + (key)[3])
 
+void ResetModelKeyTable(ModelKeyTable *table);
+
+AnimSkeleton *InsertModelKeyRecordSlow(ModelKeyTable *table, const char *key, void *data, s32 dataSize, void **outData);
+
+struct ParsedBlobHeader *InsertModelKeyRecordFast(ModelKeyTable *table, const char *key, void *data, s32 dataSize, Vec *outVecA, Vec *outVecB);
+
+struct ModelKeyTable *AllocModelKeyTable(s32 count);
+
 #endif

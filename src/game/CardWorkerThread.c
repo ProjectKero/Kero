@@ -1,8 +1,6 @@
 #include <dolphin/types.h>
-#include "game/GetCardWorkerResult.h"
 #include "game/CardWorkerThread.h"
 #include <dolphin/card.h>
-#include "game/CardWorkerJobs.h"
 #include "game/GetCardXferred.h"
 #include "dolphin/os/OSMutex.h"
 #include <string.h>
@@ -10,8 +8,6 @@
 #include "game/CardFileRecordScan.h"
 #include "dolphin/os/OSCache.h"
 #include "dolphin/os/OSThread.h"
-#include "game/StopCardWorkerThread.h"
-#include "game/GetCardJobSize.h"
 
 /**
  * @note Address: 0x800AF1C4
