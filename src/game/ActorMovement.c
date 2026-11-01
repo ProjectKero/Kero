@@ -241,7 +241,7 @@ static inline Actor *SweepProbeAt(Actor *actor, ModelExtraData *obj, Vec *pos) {
         case 12: {
             s32 r = DispatchActorHit(hit, actor, pos);
 
-            if ((hit->subtype == ACTOR_CODE_TRAMPOLINE || hit->subtype == ACTOR_CODE_SPIDER_WEB) && r == 2) {
+            if ((hit->subtype == ACTOR_CODE_TRAMPOLINE || hit->subtype == ACTOR_CODE_TARGET_WEB) && r == 2) {
                 return NULL;
             }
             break;

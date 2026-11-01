@@ -179,7 +179,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetSfxModulation, /* 0x1A6 */
     OpSetSfxReverb, /* 0x1A7 */
     OpSetSfxChorus, /* 0x1A8 */
-    OpInitSpiderweb, /* 0x1A9 */
+    OpInitTargetWeb, /* 0x1A9 */
     OpNop, /* 0x1AA */
     OpSpawnQuadParticleTask, /* 0x1AB */
     OpSpawnAnimatedQuadParticleTask, /* 0x1AC */

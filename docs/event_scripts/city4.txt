@@ -8333,7 +8333,7 @@ L06C5D:
   07B7A  0x002c  OpPushResult
   07B7B  0x001a  OpPushImmediateWord 0 16544
   07B7E  0x0019  OpPushImmediate16 3
-  07B80  0x01a9  native OpInitSpiderweb
+  07B80  0x01a9  native OpInitTargetWeb
   07B81  0x001d  OpDrop 3
   07B83  0x001c  OpPop
   07B84  0x0019  OpPushImmediate16 61
@@ -8346,7 +8346,7 @@ L06C5D:
   07B92  0x002c  OpPushResult
   07B93  0x001a  OpPushImmediateWord 0 16544
   07B96  0x0019  OpPushImmediate16 3
-  07B98  0x01a9  native OpInitSpiderweb
+  07B98  0x01a9  native OpInitTargetWeb
   07B99  0x001d  OpDrop 3
   07B9B  0x001c  OpPop
   07B9C  0x0019  OpPushImmediate16 62
@@ -8359,7 +8359,7 @@ L06C5D:
   07BAA  0x002c  OpPushResult
   07BAB  0x001a  OpPushImmediateWord 26214 16582
   07BAE  0x0019  OpPushImmediate16 3
-  07BB0  0x01a9  native OpInitSpiderweb
+  07BB0  0x01a9  native OpInitTargetWeb
   07BB1  0x001d  OpDrop 3
   07BB3  0x001c  OpPop
   07BB4  0x0019  OpPushImmediate16 63
@@ -8372,7 +8372,7 @@ L06C5D:
   07BC2  0x002c  OpPushResult
   07BC3  0x001a  OpPushImmediateWord 0 16544
   07BC6  0x0019  OpPushImmediate16 3
-  07BC8  0x01a9  native OpInitSpiderweb
+  07BC8  0x01a9  native OpInitTargetWeb
   07BC9  0x001d  OpDrop 3
   07BCB  0x001c  OpPop
   07BCC  0x0019  OpPushImmediate16 257
@@ -8385,7 +8385,7 @@ L06C5D:
   07BDA  0x002c  OpPushResult
   07BDB  0x001a  OpPushImmediateWord 0 16544
   07BDE  0x0019  OpPushImmediate16 3
-  07BE0  0x01a9  native OpInitSpiderweb
+  07BE0  0x01a9  native OpInitTargetWeb
   07BE1  0x001d  OpDrop 3
   07BE3  0x001c  OpPop
   07BE4  0x0019  OpPushImmediate16 258
@@ -8398,7 +8398,7 @@ L06C5D:
   07BF2  0x002c  OpPushResult
   07BF3  0x001a  OpPushImmediateWord 0 16544
   07BF6  0x0019  OpPushImmediate16 3
-  07BF8  0x01a9  native OpInitSpiderweb
+  07BF8  0x01a9  native OpInitTargetWeb
   07BF9  0x001d  OpDrop 3
   07BFB  0x001c  OpPop
   07BFC  0x0019  OpPushImmediate16 259
@@ -8411,7 +8411,7 @@ L06C5D:
   07C0A  0x002c  OpPushResult
   07C0B  0x001a  OpPushImmediateWord 0 16544
   07C0E  0x0019  OpPushImmediate16 3
-  07C10  0x01a9  native OpInitSpiderweb
+  07C10  0x01a9  native OpInitTargetWeb
   07C11  0x001d  OpDrop 3
   07C13  0x001c  OpPop
   07C14  0x0019  OpPushImmediate16 260
@@ -8424,7 +8424,7 @@ L06C5D:
   07C22  0x002c  OpPushResult
   07C23  0x001a  OpPushImmediateWord 0 16544
   07C26  0x0019  OpPushImmediate16 3
-  07C28  0x01a9  native OpInitSpiderweb
+  07C28  0x01a9  native OpInitTargetWeb
   07C29  0x001d  OpDrop 3
   07C2B  0x001c  OpPop
   07C2C  0x0019  OpPushImmediate16 261
@@ -8437,7 +8437,7 @@ L06C5D:
   07C3A  0x002c  OpPushResult
   07C3B  0x001a  OpPushImmediateWord 0 16544
   07C3E  0x0019  OpPushImmediate16 3
-  07C40  0x01a9  native OpInitSpiderweb
+  07C40  0x01a9  native OpInitTargetWeb
   07C41  0x001d  OpDrop 3
   07C43  0x001c  OpPop
   07C44  0x0019  OpPushImmediate16 373
@@ -8450,7 +8450,7 @@ L06C5D:
   07C52  0x002c  OpPushResult
   07C53  0x001a  OpPushImmediateWord 0 16544
   07C56  0x0019  OpPushImmediate16 3
-  07C58  0x01a9  native OpInitSpiderweb
+  07C58  0x01a9  native OpInitTargetWeb
   07C59  0x001d  OpDrop 3
   07C5B  0x001c  OpPop
   07C5C  0x0019  OpPushImmediate16 64

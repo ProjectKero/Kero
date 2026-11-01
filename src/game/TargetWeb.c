@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SpiderWeb.h"
+#include "game/TargetWeb.h"
 #include "game/Actor.h"
 #include "game/TrampolineExtraData.h"
 #include "game/Trampoline.h"
@@ -32,10 +32,10 @@
  * ForwardActorFields0x16And0x17/ForwardSwapActorField0x17.c
  * read/write; `extraData` is the actor's extra-data record.
  */
-void InitSpiderweb(Actor *actor, f32 radius, f32 launchPower) {
+void InitTargetWeb(Actor *actor, f32 radius, f32 launchPower) {
     InitTrampoline(actor, radius, launchPower);
     actor->subtype = 0x13;
-    ((TrampolineExtraData *) actor->extraData)->state = SPIDER_WEB_STATE_RESET;
+    ((TrampolineExtraData *) actor->extraData)->state = TARGET_WEB_STATE_RESET;
 }
 
 /**
@@ -43,13 +43,13 @@ void InitSpiderweb(Actor *actor, f32 radius, f32 launchPower) {
  * @note Size: 0x314
  * @note Match: 100%
  *
- * TickSpiderWeb's own state-3 delegate for the "attached
+ * TickTargetWeb's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`
  * against a fixed 2.0-unit window.
  *
  * Once the window elapses (`sub->0x20 >= 2.0`): resets `sub->0x20`/
  * `sub->0x30` to 0, optionally dispatches event 6, advances the
- * record's own phase to 4 (TickSpiderWeb's own "finished" state), and
+ * record's own phase to 4 (TickTargetWeb's own "finished" state), and
  * returns 1.
  *
  * Otherwise (still mid-window): computes a spring oscillation
@@ -57,7 +57,7 @@ void InitSpiderweb(Actor *actor, f32 radius, f32 launchPower) {
  * everywhere else in this cluster), scales it by `sub->amplitude` and the
  * remaining half-window, and forwards it to the
  * same `SetSpiderwebSpokeDepth` ring press game/
- * TickSpiderWeb's own state 2 uses. If the record has an attached
+ * TickTargetWeb's own state 2 uses. If the record has an attached
  * actor, blends its own position via `GetShapeVertexHeight` (same as state 2);
  * otherwise integrates `sub->0x24` and sets a flag bit on `actor` once it
  * crosses 0.5. Then, if there IS an attached actor and the scaled
@@ -75,7 +75,7 @@ void InitSpiderweb(Actor *actor, f32 radius, f32 launchPower) {
  * depending on `sub->0x2c`'s own near/far flags (gated on `actor->flags` bit
  * 0x800000) before clearing those flags.
  */
-s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
+s32 TickTargetWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
     f32 remaining;
 
     sub->timer += ((Scene *) scene)->frameDt;
@@ -85,7 +85,7 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
         sub->timer = 0.0f;
         sub->amplitude = 0.0f;
         StartActorEvent(actor, 6);
-        sub->state = SPIDER_WEB_STATE_RESET;
+        sub->state = TARGET_WEB_STATE_RESET;
         return 1;
     }
 
@@ -148,13 +148,13 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
             PlaySfxAtPositionB(SFX_SPIDER_WEB_LAUNCH, &actor->pos, 60.0f);
 
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                if (sub->sides & SPIDER_WEB_HIT_INNER) {
+                if (sub->sides & TARGET_WEB_HIT_INNER) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 4);
-                } else if (sub->sides & SPIDER_WEB_HIT_OUTER) {
+                } else if (sub->sides & TARGET_WEB_HIT_OUTER) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, (s32) actor, 5);
                 }
             }
-            sub->sides &= ~(SPIDER_WEB_HIT_OUTER | SPIDER_WEB_HIT_INNER);
+            sub->sides &= ~(TARGET_WEB_HIT_OUTER | TARGET_WEB_HIT_INNER);
         }
     }
 
@@ -168,10 +168,10 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
  *
  * Per-frame update of a scripted web (code 0x13): state 1 waits for the
  * landing, 2 presses the spoke down along a cosine for 0.8 s carrying the
- * frog with it, then runs event 3; 3 launches (TickSpiderWebLaunch); 4 puts
+ * frog with it, then runs event 3; 3 launches (TickTargetWebLaunch); 4 puts
  * the web back to rest. A frog held off-centre wobbles while it is held.
  */
-void TickSpiderWeb(Scene *scene, Actor *actor) {
+void TickTargetWeb(Scene *scene, Actor *actor) {
     Actor *attached;
     TrampolineExtraData *sub = actor->extraData;
     u16 phase = sub->state;
@@ -179,19 +179,19 @@ void TickSpiderWeb(Scene *scene, Actor *actor) {
     attached = sub->holder;
 
     switch (phase) {
-    case SPIDER_WEB_STATE_IDLE:
+    case TARGET_WEB_STATE_IDLE:
         break;
-    case SPIDER_WEB_STATE_WAIT_LANDING:
+    case TARGET_WEB_STATE_WAIT_LANDING:
         sub->timer += ((Scene *) scene)->frameDt;
-        if (sub->sides & SPIDER_WEB_HIT_OUTER) {
+        if (sub->sides & TARGET_WEB_HIT_OUTER) {
             sub->timer = 0.0f;
-            sub->state = SPIDER_WEB_STATE_PRESS;
-        } else if (sub->sides & SPIDER_WEB_HIT_INNER) {
+            sub->state = TARGET_WEB_STATE_PRESS;
+        } else if (sub->sides & TARGET_WEB_HIT_INNER) {
             sub->timer = 0.0f;
-            sub->state = SPIDER_WEB_STATE_PRESS;
+            sub->state = TARGET_WEB_STATE_PRESS;
         }
         break;
-    case SPIDER_WEB_STATE_PRESS: {
+    case TARGET_WEB_STATE_PRESS: {
         f32 cosVal;
         void *tableEntry;
         f32 blended;
@@ -209,23 +209,23 @@ void TickSpiderWeb(Scene *scene, Actor *actor) {
         if (sub->timer >= 0.8f) {
             sub->timer = 0.0f;
             sub->amplitude = sub->depth;
-            sub->state = SPIDER_WEB_STATE_LAUNCH;
+            sub->state = TARGET_WEB_STATE_LAUNCH;
             StartActorEvent(actor, 3);
         }
         break;
     }
-    case SPIDER_WEB_STATE_LAUNCH:
-        TickSpiderWebLaunch(scene, actor, sub);
+    case TARGET_WEB_STATE_LAUNCH:
+        TickTargetWebLaunch(scene, actor, sub);
         break;
-    case SPIDER_WEB_STATE_RESET:
+    case TARGET_WEB_STATE_RESET:
         sub->timer = 0.0f;
         actor->shapeIndex = g_ringShapeIndex;
-        sub->state = SPIDER_WEB_STATE_IDLE;
+        sub->state = TARGET_WEB_STATE_IDLE;
         actor->shapeIndex = g_ringShapeIndex;
         break;
     }
 
-    if (attached != NULL && (sub->sides & SPIDER_WEB_HIT_OUTER)) {
+    if (attached != NULL && (sub->sides & TARGET_WEB_HIT_OUTER)) {
         attached->pos.x = sub->holderPos.x + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);
         attached->pos.y = sub->holderPos.y + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);
         attached->pos.z = sub->holderPos.z + 0.2f * SampleJitteredSquareWave(*(f32 *) scene, 0.0f, 0.0f, 1.0f);
@@ -233,7 +233,7 @@ void TickSpiderWeb(Scene *scene, Actor *actor) {
 }
 
 /* Marks side `side` hit, with its event and sound `sfx`. */
-static inline void HitSpiderWebSide(TrampolineExtraData *targetExtra, s32 side, Actor *target, s32 sfx) {
+static inline void HitTargetWebSide(TrampolineExtraData *targetExtra, s32 side, Actor *target, s32 sfx) {
     targetExtra->sides |= side;
     StartActorEvent(target, side);
     PlaySfxAtPositionB(sfx, &target->pos, 20.0f);
@@ -244,13 +244,13 @@ static inline void HitSpiderWebSide(TrampolineExtraData *targetExtra, s32 side, 
  * @note Size: 0x1C4
  * @note Match: 100%
  *
- * A frog lands on a scripted web (code 0x13): unless the level is locked or
+ * A frog lands on a target web (code 0x13, Techtron): unless the level is locked or
  * the frog is rewound to a snapshot (MODEL_REWOUND), it is held on the web's nearest spoke (pose 8),
  * and the web starts its press (state 1). Landing in the inner two thirds of
- * the web runs event 1 and SFX_SPIDER_WEB_CATCH_INNER, further out event 2 and SFX_SPIDER_WEB_CATCH_OUTER.
+ * the web runs event 1 and SFX_SPIDER_WEB_CATCH_INNER, further out event 2 (the shock) and SFX_SPIDER_WEB_CATCH_OUTER.
  * Returns 1 when caught, 2 when not, 0 to ignore.
  */
-s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
+s32 HitTargetWeb(Actor *target, Actor *mover, Vec *moverPos) {
     ModelExtraData *extra;
     TrampolineExtraData *targetExtra;
     s32 result;
@@ -275,7 +275,7 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
             targetExtra->depth = -0.5f;
             target->shapeIndex = g_ringTargetShapeIndex;
             targetExtra->timer = 0.0f;
-            targetExtra->state = SPIDER_WEB_STATE_WAIT_LANDING;
+            targetExtra->state = TARGET_WEB_STATE_WAIT_LANDING;
             targetExtra->holder = mover;
             targetExtra->holderPos = mover->pos;
 
@@ -288,9 +288,9 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
             dx += dz * dz;
 
             if (dx < half * half) {
-                HitSpiderWebSide(targetExtra, 1, target, SFX_SPIDER_WEB_CATCH_INNER);
+                HitTargetWebSide(targetExtra, 1, target, SFX_SPIDER_WEB_CATCH_INNER);
             } else {
-                HitSpiderWebSide(targetExtra, 2, target, SFX_SPIDER_WEB_CATCH_OUTER);
+                HitTargetWebSide(targetExtra, 2, target, SFX_SPIDER_WEB_CATCH_OUTER);
             }
 
             target->shapeIndex = g_ringTargetShapeIndex;

@@ -4,7 +4,7 @@
 #include "game/Scene.h"
 #include "game/MeshParticleBurst.h"
 #include "game/Trampoline.h"
-#include "game/SpiderWeb.h"
+#include "game/TargetWeb.h"
 #include "game/Fly.h"
 #include "game/LilyPad.h"
 #include "game/FrogLauncher.h"
@@ -62,8 +62,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_TRAMPOLINE:
         TickTrampoline(scene, actor);
         break;
-    case ACTOR_CODE_SPIDER_WEB:
-        TickSpiderWeb(scene, actor);
+    case ACTOR_CODE_TARGET_WEB:
+        TickTargetWeb(scene, actor);
         break;
     case ACTOR_CODE_FLY:
         TickFly(scene, actor);
@@ -219,8 +219,8 @@ s32 DispatchActorHit(Actor *target, Actor *mover, Vec *moverPos) {
         return HitSpinSwitch(target, mover, moverPos);
     case ACTOR_CODE_SPIN_SWITCH_BASE:
         return HitSpinSwitchBase(target, mover, moverPos);
-    case ACTOR_CODE_SPIDER_WEB:
-        return HitSpiderWeb(target, mover, moverPos);
+    case ACTOR_CODE_TARGET_WEB:
+        return HitTargetWeb(target, mover, moverPos);
     case 7:
         return HitTinyTee(target, mover, moverPos);
     case ACTOR_CODE_CLOUD:

@@ -66,7 +66,7 @@
 #include "game/FrogLauncher.h"
 #include "game/SetFrogLauncherAimPoint.h"
 #include "game/SpinSwitch.h"
-#include "game/SpiderWeb.h"
+#include "game/TargetWeb.h"
 #include "game/FlyingWhale.h"
 #include "game/TrigPoly.h"
 #include "game/MathConstants.h"
@@ -590,12 +590,12 @@ void OpInitSpinSwitchConfig(KeroFiber *record, s32 *stack) {
  * @note Size: 0x40
  * @note Match: 100%
  *
- * Calls InitSpiderweb for the actor in slot stack[-3] with the floats
+ * Calls InitTargetWeb for the actor in slot stack[-3] with the floats
  * stack[-2] and stack[-1].
  */
-void OpInitSpiderweb(KeroFiber *record, s32 *stack) {
+void OpInitTargetWeb(KeroFiber *record, s32 *stack) {
 
-    InitSpiderweb(g_actorTable[stack[-3] - 1], *(f32 *) &stack[-2],
+    InitTargetWeb(g_actorTable[stack[-3] - 1], *(f32 *) &stack[-2],
                                                       *(f32 *) &stack[-1]);
 }
 

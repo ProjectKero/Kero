@@ -299,7 +299,7 @@ void OpFindNthChildOfType(KeroFiber *dest, s32 *stack);
 /* The `n`th (from 0) child of `parent` whose type is `type`, or NULL. */
 Actor *FindNthChildOfType(Actor *parent, s32 type, s32 wantedIndex);
 
-void OpInitSpiderweb(KeroFiber *record, s32 *stack);
+void OpInitTargetWeb(KeroFiber *record, s32 *stack);
 void OpInitSpinSwitchConfig(KeroFiber *record, s32 *stack);
 void OpInitSpinSwitch(KeroFiber *record, s32 *stack);
 void OpInitSpinSwitch2(KeroFiber *record, s32 *stack);

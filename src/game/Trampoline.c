@@ -83,7 +83,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
  * shape's texture); every trampoline then draws with the first. The extents
  * become a fixed flat box, a radius other than 1 scales the actor uniformly,
  * and the parent group is flagged. Called by OpInitTrampoline and by
- * InitSpiderweb.
+ * InitTargetWeb.
  */
 void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
     ShapeTable *table = g_scene->shapeTable;

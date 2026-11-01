@@ -181,7 +181,7 @@
 166 OpSetSfxModulation
 167 OpSetSfxReverb
 168 OpSetSfxChorus
-169 OpInitSpiderweb
+169 OpInitTargetWeb
 170 OpNop
 171 OpSpawnQuadParticleTask
 172 OpSpawnAnimatedQuadParticleTask

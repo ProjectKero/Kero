@@ -64,7 +64,7 @@ for p in glob.glob('src/game/**/*.c', recursive=True):
 NAMES = {int(m.group(2), 16): m.group(1) for m in re.finditer(r'ACTOR_CODE_(\w+) = 0x([0-9A-F]{2})', read('include/game/ActorCode.h'))}
 NOTES = {
     0x01: 'a mesh particle burst (SpawnMeshParticleBurstActor; an unused feature: no course script calls the native that makes one, and its draw callback suppresses the shape without anything drawing the particles)',
-    0x02: 'a trampoline, dressed per world: a spiderweb in green1 (the turf patch under it, shape 116, is its base, the web itself shape 111), a stretched mastodon skin in ice',
+    0x02: 'a trampoline, dressed per world: a spiderweb over a hole in green1 (the turf patch under it, shape 116, is its base, the web itself shape 111), fire, space; a stretched skin of a Woolly in ice. Fire, green and space webs can have a spider under them (LoadSpiders); ice has none',
     0x03: 'a fly: hovers in place; a frog falling past within reach is held 1 s, then jumps to it and eats it (EatFly). Kinds 0-2 are its three variants (normal/Gold/Poison)',
     0x06: 'a Slimy: chewing gum the frog can stand on (it dents) or pull (it bends) (Bottle Cap #30; space3)',
     0x08: 'a Smushy: grabs a standing frog, plays a timed particle sequence and throws it (Bottle Cap #33; fire4, 16 of them)',
@@ -88,7 +88,7 @@ NOTES = {
     0x2F: 'the tag actor of a Black Hole (0x2E)',
     0x04: 'Lily Pad: dips and swings under the frog and flings it',
     0x12: 'Frog Teleporter: set up in pairs; the frog spirals in and is flung out',
-    0x13: 'Spider & Web: the web the scripts set up (InitSpiderweb); shares SPIDERWEB_TRAMPOLINE\'s extra data. It plays as a trampoline with a landing pad in the middle (city5, shapes 130 and 131: no spider in the hole, though one can sometimes appear), so the name is open',
+    0x13: 'a Techtron target web: a trampoline web with a white-and-red target in the middle (city1/3/4/5; InitTargetWeb); it shares the extra data of the trampoline. A landing in the inner two thirds (the target) runs event 1, further out event 2, which shocks the frog; the script runs the press and launch',
     0x18: 'the ball of electricity that crackles around the frog',
     0x1F: 'a bonus bubble: a soap bubble worth points (or a combo multiplier) that pops when the frog hits it; 100-200 per course',
     0x25: 'a Bubble Tower\'s bonus bubble (InitBubbleTower): pops only when the frog hits it from above',

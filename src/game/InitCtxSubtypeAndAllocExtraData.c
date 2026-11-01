@@ -118,7 +118,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_SPIN_SWITCH_BASE:
         size = 0x0;
         break;
-    case ACTOR_CODE_SPIDER_WEB:
+    case ACTOR_CODE_TARGET_WEB:
         size = sizeof(TrampolineExtraData);
         break;
     case ACTOR_CODE_UNUSED_17:

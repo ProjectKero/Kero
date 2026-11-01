@@ -13,12 +13,12 @@ struct Actor;
 #define SPIDERWEB_REBOUND 2  /* the web springs back, launching the holder */
 #define SPIDERWEB_DONE 3
 
-/* TrampolineExtraData.state of a scripted web (code 0x13, TickSpiderWeb); Trampoline.c's webs use SPIDERWEB_* above. */
-#define SPIDER_WEB_STATE_IDLE 0
-#define SPIDER_WEB_STATE_WAIT_LANDING 1 /* a frog is held; waits for it to land on a spoke */
-#define SPIDER_WEB_STATE_PRESS 2        /* presses the spoke down along a cosine for 0.8 seconds, then runs event 3 */
-#define SPIDER_WEB_STATE_LAUNCH 3       /* TickSpiderWebLaunch */
-#define SPIDER_WEB_STATE_RESET 4        /* puts the web back to rest (also the state after Init) */
+/* TrampolineExtraData.state of a scripted web (code 0x13, TickTargetWeb); Trampoline.c's webs use SPIDERWEB_* above. */
+#define TARGET_WEB_STATE_IDLE 0
+#define TARGET_WEB_STATE_WAIT_LANDING 1 /* a frog is held; waits for it to land on a spoke */
+#define TARGET_WEB_STATE_PRESS 2        /* presses the spoke down along a cosine for 0.8 seconds, then runs event 3 */
+#define TARGET_WEB_STATE_LAUNCH 3       /* TickTargetWebLaunch */
+#define TARGET_WEB_STATE_RESET 4        /* puts the web back to rest (also the state after Init) */
 
 /* Actor.extraData of a spiderweb trampoline: a flat ring of 25 points (a
  * centre and three rings of eight spokes, as CreateActorRingShapeRecord
@@ -26,14 +26,14 @@ struct Actor;
 typedef struct TrampolineExtraData {
     AnimBlendState anim;
 /* TrampolineExtraData.sides */
-#define SPIDER_WEB_HIT_INNER 1  /* hit within two thirds of the web's radius */
-#define SPIDER_WEB_HIT_OUTER 2  /* hit nearer the edge */
+#define TARGET_WEB_HIT_INNER 1  /* hit within two thirds of the web's radius */
+#define TARGET_WEB_HIT_OUTER 2  /* hit nearer the edge */
 
     struct Actor *holder; /* 0x1C: the actor sunk into the web, or NULL */
     f32 timer;            /* 0x20: seconds into the current state */
     f32 idleTimer;        /* 0x24: seconds the web has sat empty after its last bounce */
     f32 radius;           /* 0x28: scales the ring's points; the reach of FindNearestShapePoint */
-    u16 sides;            /* 0x2C: which half of the web was hit (HitSpiderWeb) */
+    u16 sides;            /* 0x2C: which half of the web was hit (HitTargetWeb) */
     u16 hasSpider;        /* 0x2E: 1 once PlaceSpidersUnderRandomWebs has put a spider under it */
     f32 amplitude;        /* 0x30: how far the pressed spoke is moved at the deepest */
     f32 depth;            /* 0x34: where it sinks to (negative) */

@@ -257,7 +257,7 @@ game/NumberPopup.c:
 	.sdata      start:0x8029BD00 end:0x8029BD10
 	.sdata2     start:0x8029D960 end:0x8029D990
 
-game/SpiderWeb.c:
+game/TargetWeb.c:
 	.text       start:0x80052F14 end:0x80053664
 	.sdata2     start:0x8029D990 end:0x8029D9C8
 
