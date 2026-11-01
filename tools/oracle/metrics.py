@@ -23,6 +23,14 @@ A metric is a spec string, `KIND:ARGS`:
       instructions the source must gain or lose before that point. 0 means
       this source's blocks are cut where retail's are.
 
+  wrong:CLASS
+      The number of virtual registers of CLASS (GPR or FPR) that the exact
+      colouring replay (value_partition.py) puts in a different register
+      than retail does. 0 means the function's allocation of that class is
+      retail's. It keeps moving while the differing-instruction count is
+      flat, so the sweep's beam can climb towards 0. The oracle must have
+      the spill-cost patch (tools/oracle/patches/mwcc-spill-cost.patch).
+
 Each metric compiles a reduced copy of the unit (the function, and the
 functions it reaches, keep their bodies; every other definition becomes a
 prototype), traced by the oracle: about 1.5 s a variant against 0.35 s for
@@ -151,8 +159,15 @@ class Metric:
 
     def __init__(self, spec):
         kind, _, args = spec.partition(':')
+        self.kind = kind
+        self._units = {}
+        if kind == 'wrong':
+            if args not in ('GPR', 'FPR'):
+                raise SystemExit(f'bad wrong metric {args!r}: wrong:GPR or wrong:FPR')
+            self.cls = args
+            return
         if kind != 'cut':
-            raise SystemExit(f'unknown metric {kind!r} (known: cut)')
+            raise SystemExit(f'unknown metric {kind!r} (known: cut, wrong)')
         self.targets = []
         for t in args.split('|'):
             k, _, v = t.partition('=')
@@ -160,7 +175,28 @@ class Metric:
                 raise SystemExit(f'bad cut target {t!r}: before=TEXT or none=TEXT')
             self.targets.append((k, v))
 
+    def _wrong(self, engine, info, src_path, text, func):
+        """Registers of self.cls the replay colours differently from retail (None when the class has none)."""
+        from _env import Trace, Unit
+        from value_partition import Graph, wrong
+        unit = self._units.get(info['name'])
+        if unit is None:
+            unit = self._units[info['name']] = Unit(engine, info['name'])
+        r = engine.call_one('oracle.trace', handle=unit.handle, files={src_path: text}, function=func,
+                            views={'schedule': True})
+        docs = r['document']['functions']
+        doc = next((f for f in docs if f.get('function') == func), docs[0])
+        if self.cls not in doc['classes']:
+            return 0
+        graph = Graph(doc['classes'][self.cls], self.cls)
+        trace = Trace(engine, unit, files={src_path: text}, function=func)
+        found = trace.target(func, class_=self.cls)['result']
+        targets = {int(k): v for k, v in found['targets'].items()}
+        return len(wrong(graph.colour(), targets, {}))
+
     def __call__(self, engine, info, src_path, text, func, scratch):
+        if self.kind == 'wrong':
+            return self._wrong(engine, info, src_path, text, func)
         stmts = statement_counts(engine, info, src_path, text, func, scratch)
         with open(scratch, encoding='utf-8') as fh:
             reduced = fh.read()
