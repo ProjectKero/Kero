@@ -47,7 +47,7 @@ def run(job):
     t0 = time.time()
     cmd = [sys.executable, os.path.join(HERE, 'construct_search.py'), func, '--class', cls,
            '--depth', str(a.depth), '--beam', str(a.beam), '--per-set', str(a.per_set),
-           '--checkpoint', path + '.ckpt']  # a killed run resumes from here
+           '--checkpoint', os.path.join(a.checkpoints or a.out, f'{func}.{cls}.ckpt')]  # resume after a kill, or deepen
     p = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
     body = p.stdout + (('\n--- stderr ---\n' + p.stderr[-4000:]) if p.returncode else '')
     with open(path + '.tmp', 'w', encoding='utf-8', newline='\n') as fh:
@@ -82,10 +82,14 @@ def main():
     ap.add_argument('--per-set', type=int, default=4)
     ap.add_argument('--classes', default='GPR,FPR')
     ap.add_argument('--out', default=os.path.join(ROOT, 'handoffs', 'construct_search'))
+    ap.add_argument('--checkpoints', help='where each run keeps FUNC.CLASS.ckpt (default: --out). Point a deeper survey '
+                    "at a shallower one's checkpoints and each search continues from that depth")
     ap.add_argument('--redo', action='store_true')
     ap.add_argument('--summary', action='store_true')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    if a.checkpoints:
+        os.makedirs(a.checkpoints, exist_ok=True)
     if a.summary:
         summary(a.out)
         return

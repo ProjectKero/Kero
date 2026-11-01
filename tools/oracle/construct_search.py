@@ -232,7 +232,8 @@ def main():
     ap.add_argument('--source')
     ap.add_argument('--focus', action='store_true', help='only edits that move a wrong node (faster, may miss)')
     ap.add_argument('--checkpoint', help='save progress to this file (every 10 minutes and at each depth) and resume '
-                    'from it when it exists and matches this run; deleted when the search finishes')
+                    'from it when it exists and matches this run. It is kept when the search finishes, so a run '
+                    'with a larger --depth continues from the last depth instead of starting over')
     ap.add_argument('--checkpoint-every', type=float, default=600, help='seconds between checkpoints in a depth')
     a = ap.parse_args()
     global FOCUS
@@ -253,8 +254,9 @@ def main():
     beam = [State(None, order, bands, {}, [])]
     seen = {beam[0].key()}
     best = []
-    # a checkpoint is only valid for the same search on the same graph
-    ck_sig = hashlib.sha1(repr((a.func, a.cls, a.depth, a.beam, a.per_set, a.focus, sorted(bw),
+    # a checkpoint is only valid for the same search on the same graph; not the depth: the beam after depth d is the
+    # same whatever the limit, so a deeper run picks up where a shallower one ended
+    ck_sig = hashlib.sha1(repr((a.func, a.cls, a.beam, a.per_set, a.focus, sorted(bw),
                              sorted((n, sorted(ns)) for n, ns in g.nodes.items()))).encode()).hexdigest()
     d0, si0, lines = 0, 0, []
     keep, nears, count, tick = {}, [], 0, 0
@@ -352,8 +354,6 @@ def main():
             break
     if not best:
         print('   no edit set lowers the wrong count')
-    if a.checkpoint and os.path.exists(a.checkpoint):
-        os.remove(a.checkpoint)
 
 
 if __name__ == '__main__':
