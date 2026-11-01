@@ -3,7 +3,7 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocExtraBuffer.h"
-#include "game/MeshBurstGroupsSize.h"
+#include "game/MeshParticleBurst.h"
 #include "game/BillboardNumberActor.h"
 #include "game/ShapeEffectExtraData.h"
 #include "game/SpinSwitchExtraData.h"

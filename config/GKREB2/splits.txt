@@ -132,11 +132,8 @@ game/QuadParticleEmitters.c:
 	.sdata2     start:0x8029D1A0 end:0x8029D1F8
 
 game/MeshParticleBurst.c:
-	.text       start:0x80039CD0 end:0x8003B5FC
+	.text       start:0x80039CD0 end:0x8003B620
 	.sdata2     start:0x8029D1F8 end:0x8029D210
-
-game/MeshBurstGroupsSize.c:
-	.text       start:0x8003B5FC end:0x8003B620
 
 game/ParticlePools.c:
 	.text       start:0x8003B620 end:0x8003E3D4

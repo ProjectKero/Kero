@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/MeshBurstExtraData.h"
@@ -43,8 +42,6 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
 static inline f32 DragStep(f32 speed, f32 amount) {
     return ApproachZero(speed, amount);
 }
-
-/* A factor within 10% of 1. */
 #define MESH_BURST_JITTER() (6.1035157e-06f * ((s32) (MTRandom() & 0x7FFF) - 0x4000) + 1.0f)
 
 /* Launches `p` along the average of its corners' normals at `speed`, each
@@ -100,6 +97,23 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
  */
 static inline u16 MeshBurstIndex(u16 *idx, s32 i) {
     return idx[i];
+}
+
+/**
+ * @note Address: 0x8003B5FC
+ * @note Size: 0x24
+ * @note Match: 100%
+ *
+ * Returns the bytes of MeshBurstGroups a mesh burst of `source`'s shape
+ * needs: one per primitive. InitCtxSubtypeAndAllocExtraData adds the
+ * MeshBurstExtraData header.
+ */
+s32 MeshBurstGroupsSize(Actor *source) {
+    ShapeTable *table = g_scene->shapeTable;
+    u16 idx = source->shapeIndex;
+    ShapeRecord *shape = table->entries[idx].shape;
+
+    return shape->primitiveCount * sizeof(MeshBurstGroup);
 }
 
 /**
