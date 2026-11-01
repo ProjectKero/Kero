@@ -264,7 +264,7 @@ void InitScrollAnimation(Actor *node, f32 speedU, f32 speedV) {
 /**
  * @note Address: 0x80031FD0
  * @note Size: 0x178
- * @note Match: 99.79% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Kind 15 of UpdateAnimationNode: scrolls the texture coordinates of a shape.
  * Each step shifts every (u, v) pair of the shape's first primitive by the
@@ -275,7 +275,6 @@ void InitScrollAnimation(Actor *node, f32 speedU, f32 speedV) {
  * one (it never steps on to the next).
  */
 void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
-    s16 baseVHalf;
     ShapeRecord *shape = state->u.scroll.target;
 
     if (shape != NULL) {
@@ -285,21 +284,21 @@ void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
         s32 primitiveCount = shape->primitiveCount;
 
         for (i = 0; i < primitiveCount; i++) {
-            s32 baseV = state->u.scroll.minV & 0xFFFFFC00;
+            s16 shiftU;
+            s16 shiftV;
             f32 stepU = scale * (state->u.scroll.speedU * dt);
             f32 stepV = scale * (state->u.scroll.speedV * dt);
             u16 count = primitive->uvCount;
-            s16 shiftU;
             s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
-            s16 shiftV;
             s32 k;
-            s32 baseU = state->u.scroll.minU & 0xFFFFFC00;
 
-            baseVHalf = (s16) baseV;
+            /* Shift by the step minus last frame's minimum, kept on a 1024-unit grid. */
+            shiftU = (s16) (state->u.scroll.minU & 0xFFFFFC00);
+            shiftV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
             state->u.scroll.minV = 0x7FFF;
             state->u.scroll.minU = 0x7FFF;
-            shiftU = (s16) (((s32) stepU) - ((s16) baseU));
-            shiftV = (s16) (((s32) stepV) - baseVHalf);
+            shiftU = (s16) (((s32) stepU) - shiftU);
+            shiftV = (s16) (((s32) stepV) - shiftV);
             for (k = 0; k < count; k++) {
                 s16 u = (s16) (pair[0] + shiftU);
                 s16 v = (s16) (pair[1] + shiftV);

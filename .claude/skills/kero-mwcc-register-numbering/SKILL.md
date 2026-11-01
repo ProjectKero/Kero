@@ -204,6 +204,17 @@ Lowest to highest:
 - **Wrapper depth reorders sibling inlines.** UpdateJumpToFlyMovementState
   matched once AdvanceTrackCursorAtVia was called directly instead of
   through a one-line NextTrackNodeVia wrapper (see breadth-first above).
+- **Loop-invariant locals become hoisted temps.** A local assigned once
+  before an inner loop and read inside it is propagated into the loop by the
+  IRO and hoisted back out as a temp (`@1612`-style, `line -1`), in the
+  order of the loop body's first uses, and the temp's copy folds into the
+  fresh register of a narrowing cast. To keep it a variable the expression
+  must read memory the loop stores to (a field the loop assigns), placed
+  before any intervening reset of that field; dead stores, self-assignments
+  and empty asm statements in the loop are removed before the propagation
+  runs, and `x & 0`, `0 * x`, `x - x` fold in the frontend. A second
+  definition that reads the first (`s = (s16)(field & mask); ...; s =
+  (s16)(conv - s)`) also stays a variable. UpdateScrollAnimation: 4 -> 0.
 - **Memory forces aliasing.** Stores through `*(volatile T *)ADDR` define
   every address-taken local, so expression propagation keeps earlier loads
   in place; stores to an AT_ADDRESS object do not (DrawSaveSlotSelectScreen:
