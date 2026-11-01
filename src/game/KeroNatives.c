@@ -3072,10 +3072,10 @@ void OpSetIntroCurveTable(KeroFiber *dest, void *stackRaw) {
 void OpSetAnimChannelNodeFlag(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
     void **arr = (void **) g_selectScreenState.courseSelect;
-    void *a = arr[listI[-3] + 7];
+    Actor *a = arr[listI[-3] + 7];
 
     if (a != NULL) {
-        SetAnimChannelNodeFlag((Actor *) a, listI[-2], listI[-1]);
+        SetAnimChannelNodeFlag(a, listI[-2], listI[-1]);
     }
 }
 
@@ -4341,10 +4341,10 @@ void SetResultToPrevGameStateIndex(KeroFiber *dest, void *stack) {
  * visibility, SetAnimChannelNodeFlag); does nothing for a NULL actor.
  */
 void OpSetActorAnimChannelNodeFlag(KeroFiber *record, void *stack) {
-    void *a = (void *) ((s32 *) stack)[-3];
+    Actor *a = (Actor *) ((s32 *) stack)[-3];
 
     if (a != NULL) {
-        SetAnimChannelNodeFlag((Actor *) a, ((s32 *) stack)[-2], ((s32 *) stack)[-1]);
+        SetAnimChannelNodeFlag(a, ((s32 *) stack)[-2], ((s32 *) stack)[-1]);
     }
 }
 

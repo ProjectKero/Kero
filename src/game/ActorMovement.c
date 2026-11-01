@@ -5231,7 +5231,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
     limit = g_frogKindMovementParams[extra->modelKind].minBounceDist;
     span = reach + limit;
     /* Artificial: no-op cast, kept for register allocation. */
-    ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], (f32) span, &actor->pos);
+    ScaleAddVec(&probe.pos, &actor->rot[2], (f32) span, &actor->pos);
     root = g_scene->octree;
     if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0) {
         nearest = -FLT_MAX;
@@ -5244,7 +5244,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
             for (i = 0; i < 4; i++) {
                 step = step / 2.0f;
                 distance = fraction * reach + limit;
-                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
+                ScaleAddVec(&probe.pos, &actor->rot[2], distance, &actor->pos);
                 if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) != 0) {
                     if (nearest < probe.pos.y) {
                         fraction += step;
@@ -5262,7 +5262,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
             for (i = 0; i < 4; i++) {
                 step = step / 2.0f;
                 distance = fraction * reach + limit;
-                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
+                ScaleAddVec(&probe.pos, &actor->rot[2], distance, &actor->pos);
                 if (FindSurfacesAboveAndBelow(&probe) & 2) {
                     fraction -= step;
                 } else {
@@ -5275,7 +5275,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
             fraction = 0.75f;
             for (i = 0; i < 3; i++) {
                 distance = fraction * span;
-                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
+                ScaleAddVec(&probe.pos, &actor->rot[2], distance, &actor->pos);
                 if (!(FindSurfacesAboveAndBelow(&probe) & 4)) {
                     result = 1;
                     break;
@@ -5301,7 +5301,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
         fraction = step;
         for (i = 0; i < 4; i++) {
             step = step / 2.0f;
-            ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], fraction * reach + limit, &actor->pos);
+            ScaleAddVec(&probe.pos, &actor->rot[2], fraction * reach + limit, &actor->pos);
             if (FindFirstGroundHit(&probe) != 0) {
                 fraction += step;
             } else {

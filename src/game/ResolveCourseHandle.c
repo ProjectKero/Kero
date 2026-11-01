@@ -19,8 +19,8 @@
 #include "game/ShapeRecord.h"
 
 /* `offset` bytes past `base` in a loaded blob. */
-static inline u8 *BlobOffset(u8 *base, u32 offset) {
-    return base + offset;
+static inline void *BlobOffset(void *base, u32 offset) {
+    return (u8 *) base + offset;
 }
 
 /**
@@ -73,7 +73,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     if (ch->poolNodeInitRecordCount != 0) {
         scene->poolNodeListHead = LoadPoolNodeTree(scene->actorPool, NULL,
             ch->poolNodeInitRecordCount,
-            (PoolNodeInitRecord *) BlobOffset((u8 *) raw, ch->poolNodeInitRecordOffset),
+            BlobOffset(raw, ch->poolNodeInitRecordOffset),
             ch->poolNodeInitRecordSize, shapeTableGeneration);
     } else {
         scene->poolNodeListHead = NULL;
@@ -81,21 +81,21 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
     if (ch->indexFixupRecordCount != 0) {
         s32 count = ch->indexFixupRecordCount;
-        DrawItemListDesc *desc = (DrawItemListDesc *) BlobOffset((u8 *) raw, ch->indexFixupRecordOffset);
+        DrawItemListDesc *desc = BlobOffset(raw, ch->indexFixupRecordOffset);
         TexBindingCache *texBindingCache = scene->texBindingCache;
 
         for (i = 0; i < count; i++) {
             DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
 
             RebaseDrawItemTextures(list, indexBias);
-            desc = (DrawItemListDesc *) BlobOffset((u8 *) desc, list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE);
+            desc = BlobOffset(desc, list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE);
         }
     }
 
     if (ch->shapeRecordCount != 0) {
         s32 count = ch->shapeRecordCount;
         u32 size = ch->shapeRecordSize;
-        u8 *shapeBlobRaw = BlobOffset((u8 *) raw, ch->shapeRecordOffset);
+        u8 *shapeBlobRaw = BlobOffset(raw, ch->shapeRecordOffset);
         ShapeTable *shapeTable = scene->shapeTable;
         u8 *shapeBlob = (u8 *) Z_Malloc(size);
         s32 j;
@@ -115,10 +115,10 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
                 for (j = 0; j < shape->primitiveCount; j++) {
                     prim->textureId = (prim->textureId + bindingIndexBias);
-                    prim = (ShapePrimitive *) BlobOffset((u8 *) prim, prim->size);
+                    prim = BlobOffset(prim, prim->size);
                 }
             }
-            shape = (ShapeRecord *) BlobOffset((u8 *) shape, offsetTable[i + 1] - offsetTable[i]);
+            shape = BlobOffset(shape, offsetTable[i + 1] - offsetTable[i]);
         }
         scene->shapeBlob = shapeBlob;
     }
@@ -127,7 +127,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         s32 count = ch->texCacheRecordCount;
         u32 size = ch->texCacheRecordSize;
         TexObjCache *texObjCache = scene->texObjCache;
-        u8 *texCacheBlobRaw = BlobOffset((u8 *) raw, ch->texCacheRecordOffset);
+        u8 *texCacheBlobRaw = BlobOffset(raw, ch->texCacheRecordOffset);
         u8 *texCacheBlob = (u8 *) Z_Malloc(size);
         TexImageDesc *image;
 
@@ -136,14 +136,14 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
         for (i = 0; i < count; i++) {
             AddTexObjCacheEntry(texObjCache, image + 1, image);
-            image = (TexImageDesc *) BlobOffset((u8 *) (image + 1), image->size);
+            image = BlobOffset(image + 1, image->size);
         }
         scene->texCacheBlob = texCacheBlob;
     }
 
     if (ch->eventScriptBlobSize != 0) {
         u32 size = ch->eventScriptBlobSize;
-        u8 *eventBlobRaw = BlobOffset((u8 *) raw, ch->eventScriptBlobOffset);
+        u8 *eventBlobRaw = BlobOffset(raw, ch->eventScriptBlobOffset);
         u32 *eventBlob = Z_Malloc(size);
 
         memcpy(eventBlob, eventBlobRaw, size);

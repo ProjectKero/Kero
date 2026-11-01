@@ -2111,7 +2111,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             SetCharacterReaction(rec, 0);
 
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
-            ScaleAddVec((Vec *) obj, &delta, 4.0f, &target->pos);
+            ScaleAddVec(&obj->camera.eye, &delta, 4.0f, &target->pos);
             obj->camera.eye.y += 1.0f;
             SetSceneViewFollowTarget(obj, target, 0.0f, 0.5f, 0.0f);
             obj->status = 4;

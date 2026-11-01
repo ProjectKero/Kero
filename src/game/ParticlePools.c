@@ -476,7 +476,7 @@ static inline void RestoreAfterPoolDraw(s32 fogWasOn) {
 void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
     AlignedMtx44 worldMtx;
-    f32 corners[4][3];
+    Vec corners[4];
     Vec perp;
     GXColor tailPacked;
     GXColor headPacked;
@@ -504,8 +504,8 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
             if (p->age >= 0.0f) {
                 tailPacked = QuantizedColor(p->tailColor);
                 headPacked = QuantizedColor(p->headColor);
-                ScaleVec((Vec *) corners[0], &p->velocity, p->t);
-                ScaleVec((Vec *) corners[1], &p->velocity, p->length + p->t);
+                ScaleVec(&corners[0], &p->velocity, p->t);
+                ScaleVec(&corners[1], &p->velocity, p->length + p->t);
                 if (((RibbonPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
                     TransformPoint(&cameraMtx.m[3][0], &p->origin, worldMtx.m);
                 } else {
@@ -513,26 +513,26 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                     cameraMtx.m[3][1] = p->origin.y;
                     cameraMtx.m[3][2] = p->origin.z;
                 }
-                ComputeNormalizedDelta((Vec *) corners[2], (Vec *) corners[0], (Vec *) corners[1]);
-                perp.x = corners[2][1];
-                perp.y = -corners[2][0];
+                ComputeNormalizedDelta(&corners[2], &corners[0], &corners[1]);
+                perp.x = corners[2].y;
+                perp.y = -corners[2].x;
                 perp.z = 0.0f;
-                ScaleAddVec((Vec *) corners[3], &perp, 0.25f * -p->width, (Vec *) corners[0]);
-                ScaleAddVec((Vec *) corners[2], &perp, 0.25f * p->width, (Vec *) corners[0]);
-                ScaleAddVec((Vec *) corners[0], &perp, -p->width, (Vec *) corners[1]);
-                ScaleAddVec((Vec *) corners[1], &perp, p->width, (Vec *) corners[1]);
+                ScaleAddVec(&corners[3], &perp, 0.25f * -p->width, &corners[0]);
+                ScaleAddVec(&corners[2], &perp, 0.25f * p->width, &corners[0]);
+                ScaleAddVec(&corners[0], &perp, -p->width, &corners[1]);
+                ScaleAddVec(&corners[1], &perp, p->width, &corners[1]);
                 TransformPoints(cameraMtx.m, corners, corners, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition3f32(corners[0][0], corners[0][1], corners[0][2]);
+                GXPosition3f32(corners[0].x, corners[0].y, corners[0].z);
                 GXColor4u8(headPacked.r, headPacked.g, headPacked.b, headPacked.a);
                 GXTexCoord1x8(0);
-                GXPosition3f32(corners[1][0], corners[1][1], corners[1][2]);
+                GXPosition3f32(corners[1].x, corners[1].y, corners[1].z);
                 GXColor4u8(headPacked.r, headPacked.g, headPacked.b, headPacked.a);
                 GXTexCoord1x8(2);
-                GXPosition3f32(corners[2][0], corners[2][1], corners[2][2]);
+                GXPosition3f32(corners[2].x, corners[2].y, corners[2].z);
                 GXColor4u8(tailPacked.r, tailPacked.g, tailPacked.b, tailPacked.a);
                 GXTexCoord1x8(3);
-                GXPosition3f32(corners[3][0], corners[3][1], corners[3][2]);
+                GXPosition3f32(corners[3].x, corners[3].y, corners[3].z);
                 GXColor4u8(tailPacked.r, tailPacked.g, tailPacked.b, tailPacked.a);
                 GXTexCoord1x8(1);
             }
@@ -783,7 +783,7 @@ s32 UpdateTrailPoolEmitter(TrailPool *pool, f32 dt) {
 void DrawTrailPool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
     AlignedMtx44 worldMtx;
-    f32 in[4][3];
+    Vec in[4];
     GXColor packed;
     s32 fogWasOn;
     s32 i;
@@ -805,38 +805,38 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
         for (i = 0; i < ((TrailPool *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
                 packed = QuantizedColor(p->color);
-                ScaleAddVec((Vec *) in, &p->velocity, p->t, &p->origin);
+                ScaleAddVec(in, &p->velocity, p->t, &p->origin);
                 if (((TrailPool *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
-                    TransformPoint(&cameraMtx.m[3][0], (Vec *) in, worldMtx.m);
+                    TransformPoint(&cameraMtx.m[3][0], in, worldMtx.m);
                 } else {
-                    cameraMtx.m[3][0] = in[0][0];
-                    cameraMtx.m[3][1] = in[0][1];
-                    cameraMtx.m[3][2] = in[0][2];
+                    cameraMtx.m[3][0] = in[0].x;
+                    cameraMtx.m[3][1] = in[0].y;
+                    cameraMtx.m[3][2] = in[0].z;
                 }
-                in[0][0] = -p->size;
-                in[0][1] = p->size;
-                in[0][2] = 0.0f;
-                in[1][0] = p->size;
-                in[1][1] = p->size;
-                in[1][2] = 0.0f;
-                in[2][0] = p->size;
-                in[2][1] = -p->size;
-                in[2][2] = 0.0f;
-                in[3][0] = -p->size;
-                in[3][1] = -p->size;
-                in[3][2] = 0.0f;
+                in[0].x = -p->size;
+                in[0].y = p->size;
+                in[0].z = 0.0f;
+                in[1].x = p->size;
+                in[1].y = p->size;
+                in[1].z = 0.0f;
+                in[2].x = p->size;
+                in[2].y = -p->size;
+                in[2].z = 0.0f;
+                in[3].x = -p->size;
+                in[3].y = -p->size;
+                in[3].z = 0.0f;
                 TransformPoints(cameraMtx.m, in, in, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition3f32(in[0][0], in[0][1], in[0][2]);
+                GXPosition3f32(in[0].x, in[0].y, in[0].z);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXTexCoord1x8(0);
-                GXPosition3f32(in[1][0], in[1][1], in[1][2]);
+                GXPosition3f32(in[1].x, in[1].y, in[1].z);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXTexCoord1x8(2);
-                GXPosition3f32(in[2][0], in[2][1], in[2][2]);
+                GXPosition3f32(in[2].x, in[2].y, in[2].z);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXTexCoord1x8(3);
-                GXPosition3f32(in[3][0], in[3][1], in[3][2]);
+                GXPosition3f32(in[3].x, in[3].y, in[3].z);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXTexCoord1x8(1);
             }

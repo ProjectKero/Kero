@@ -323,8 +323,8 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     Actor *parent = *(Actor **) node;
     FadeSequenceExtraData *popup = node->extraData;
     AlignedMtx44 mtx;
-    f32 in[12][12];
-    f32 out[12][12];
+    Vec in[12][4];
+    Vec out[12][4];
     u8 colors[12][4];
     AlignedVec4 scaled;
     FadeSequenceEntry *entry;
@@ -332,8 +332,8 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     s32 count;
     u32 fog;
     u8 *color;
-    f32 *quadIn;
-    f32 *quadOut;
+    Vec *quadIn;
+    Vec *quadOut;
 
     Mtx44Identity(mtx.m);
     SetChannelMtx(RS_MTX_MODEL, mtx.m);
@@ -382,7 +382,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     quadOut = out[0];
     GXBegin(GX_QUADS, GX_VTXFMT0, (count * 4));
     entry = popup->entries;
-    for (i = 0; i < count; i++, entry++, quadIn += 12, quadOut += 12, color += 4) {
+    for (i = 0; i < count; i++, entry++, quadIn += 4, quadOut += 4, color += 4) {
         TexturedRect *glyph = &g_numberPopupGlyphs[entry->glyph];
 
         ScaleVec4(scaled.v, entry->color, 255.0f);
@@ -390,33 +390,33 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         color[1] = scaled.v[1];
         color[2] = scaled.v[2];
         color[3] = scaled.v[3];
-        quadIn[0] = entry->x0;
-        quadIn[1] = entry->y1;
-        quadIn[2] = 0.0f;
-        quadIn[3] = entry->x1;
-        quadIn[4] = entry->y1;
-        quadIn[5] = 0.0f;
-        quadIn[6] = entry->x1;
-        quadIn[7] = entry->y0;
-        quadIn[8] = 0.0f;
-        quadIn[9] = entry->x0;
-        quadIn[10] = entry->y0;
-        quadIn[11] = 0.0f;
-        AddVec((Vec *) &quadIn[0], (Vec *) &quadIn[0], &node->pos);
-        AddVec((Vec *) &quadIn[3], (Vec *) &quadIn[3], &node->pos);
-        AddVec((Vec *) &quadIn[6], (Vec *) &quadIn[6], &node->pos);
-        AddVec((Vec *) &quadIn[9], (Vec *) &quadIn[9], &node->pos);
+        quadIn[0].x = entry->x0;
+        quadIn[0].y = entry->y1;
+        quadIn[0].z = 0.0f;
+        quadIn[1].x = entry->x1;
+        quadIn[1].y = entry->y1;
+        quadIn[1].z = 0.0f;
+        quadIn[2].x = entry->x1;
+        quadIn[2].y = entry->y0;
+        quadIn[2].z = 0.0f;
+        quadIn[3].x = entry->x0;
+        quadIn[3].y = entry->y0;
+        quadIn[3].z = 0.0f;
+        AddVec(&quadIn[0], &quadIn[0], &node->pos);
+        AddVec(&quadIn[1], &quadIn[1], &node->pos);
+        AddVec(&quadIn[2], &quadIn[2], &node->pos);
+        AddVec(&quadIn[3], &quadIn[3], &node->pos);
         TransformPoints(mtx.m, quadOut, quadIn, 4);
-        GXPosition3f32(quadOut[0], quadOut[1], quadOut[2]);
+        GXPosition3f32(quadOut[0].x, quadOut[0].y, quadOut[0].z);
         GXColor4u8(color[0], color[1], color[2], color[3]);
         GXTexCoord2f32(6.1035156e-05f * glyph->u0, 6.1035156e-05f * glyph->v0);
-        GXPosition3f32(quadOut[3], quadOut[4], quadOut[5]);
+        GXPosition3f32(quadOut[1].x, quadOut[1].y, quadOut[1].z);
         GXColor4u8(color[0], color[1], color[2], color[3]);
         GXTexCoord2f32(6.1035156e-05f * glyph->u1, 6.1035156e-05f * glyph->v0);
-        GXPosition3f32(quadOut[6], quadOut[7], quadOut[8]);
+        GXPosition3f32(quadOut[2].x, quadOut[2].y, quadOut[2].z);
         GXColor4u8(color[0], color[1], color[2], color[3]);
         GXTexCoord2f32(6.1035156e-05f * glyph->u1, 6.1035156e-05f * glyph->v1);
-        GXPosition3f32(quadOut[9], quadOut[10], quadOut[11]);
+        GXPosition3f32(quadOut[3].x, quadOut[3].y, quadOut[3].z);
         GXColor4u8(color[0], color[1], color[2], color[3]);
         GXTexCoord2f32(6.1035156e-05f * glyph->u0, 6.1035156e-05f * glyph->v1);
     }

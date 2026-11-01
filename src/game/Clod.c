@@ -303,7 +303,7 @@ void TickClod(Scene *scene, Actor *actor) {
             AdvanceAnimTimerAndEvaluate(carried, scene->frameDt);
             speedAbs = fabsf(speed = carriedExtra->rootDelta.z);
             if (speedAbs > 1e-07f) {
-                ScaleAddVec(&carried->pos, (Vec *) &carried->rot[1], speed, &carried->pos);
+                ScaleAddVec(&carried->pos, &carried->rot[1], speed, &carried->pos);
             }
         }
         break;
