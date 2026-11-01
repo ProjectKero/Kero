@@ -251,6 +251,8 @@ void PlaceSpidersUnderRandomWebs(s32 count) {
  * @note Match: 100%
  *
  * Returns the web's `hasSpider` flag (a u16 in its extra data at +0x2E).
+ * The courses' web-landing scripts pass it as the variant of scoring event 3: 30 points for
+ * an empty web, 60 for one with a spider under it.
  * Called by the script native OpIsSpiderUnderWeb.
  */
 s32 IsSpiderUnderWeb(Actor *actor) {
