@@ -19,7 +19,7 @@ typedef struct SweepQuery {
     Vec boxMin;          /* +0x10 */
     Vec boxMax;          /* +0x1C */
     Vec origin;          /* +0x28: the query frame's origin */
-    f32 axes[3][3];      /* +0x34: the query frame's rows */
+    Vec axes[3];         /* +0x34: the query frame's rows */
     Vec frameMin;        /* +0x58: the path's extent in the query frame (axes[0], axes[1], axes[2]) */
     Vec frameMax;        /* +0x64 */
     Vec frameCorners[8]; /* +0x70: a box in the query frame, as 8 corners (NodeTouchesSweepPath) */
@@ -63,21 +63,21 @@ static inline void BuildSweepQueryCorners(SweepQuery *query) {
  * and `one` are the calling file's constants for 0.0 and 1.0. */
 static inline void BuildSweepQueryToLocal(SweepQuery *query, f32 *m, const f32 zero, const f32 one) {
     if (query->hasToLocal == 0) {
-        m[0] = query->axes[0][0];
-        m[1] = query->axes[1][0];
-        m[2] = query->axes[2][0];
+        m[0] = query->axes[0].x;
+        m[1] = query->axes[1].x;
+        m[2] = query->axes[2].x;
         m[3] = zero;
-        m[4] = query->axes[0][1];
-        m[5] = query->axes[1][1];
-        m[6] = query->axes[2][1];
+        m[4] = query->axes[0].y;
+        m[5] = query->axes[1].y;
+        m[6] = query->axes[2].y;
         m[7] = zero;
-        m[8] = query->axes[0][2];
-        m[9] = query->axes[1][2];
-        m[10] = query->axes[2][2];
+        m[8] = query->axes[0].z;
+        m[9] = query->axes[1].z;
+        m[10] = query->axes[2].z;
         m[11] = zero;
-        m[12] = -DotVec(&query->origin, (Vec *) query->axes[0]);
-        m[13] = -DotVec(&query->origin, (Vec *) query->axes[1]);
-        m[14] = -DotVec(&query->origin, (Vec *) query->axes[2]);
+        m[12] = -DotVec(&query->origin, &query->axes[0]);
+        m[13] = -DotVec(&query->origin, &query->axes[1]);
+        m[14] = -DotVec(&query->origin, &query->axes[2]);
         m[15] = one;
         query->hasToLocal = 1;
     }

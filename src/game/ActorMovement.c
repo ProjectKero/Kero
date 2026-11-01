@@ -5133,9 +5133,9 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     EnsureProbeOffset(actor, extra);
     AddVec(&query.origin, &extra->probeOffset, &actor->pos);
     grow = 1.5f * reach;
-    *(Vec *) query.axes[0] = actor->rot[0];
-    *(Vec *) query.axes[1] = actor->rot[1];
-    *(Vec *) query.axes[2] = actor->rot[2];
+    *&query.axes[0] = actor->rot[0];
+    *&query.axes[1] = actor->rot[1];
+    *&query.axes[2] = actor->rot[2];
     query.frameMin = actor->extentMin;
     query.frameMax.x = actor->extentMax.x;
     query.frameMax.y = actor->extentMax.y;

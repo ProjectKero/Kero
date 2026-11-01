@@ -1018,24 +1018,24 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
     Actor *hit;
     ShapeRecord *mesh;
     f32 (*toWorld)[4] = query->toWorld;
-    f32 (*axes)[3] = query->axes;
+    Vec *axes = query->axes;
 
     query->hits = NULL;
     node = QueryCollisionTreeRange(g_scene->poolNodeListHead, &query->boxMin.x, &query->boxMax.x, 4);
     if (node == NULL) {
         return 0;
     }
-    toWorld[0][0] = axes[0][0];
-    toWorld[0][1] = axes[0][1];
-    toWorld[0][2] = axes[0][2];
+    toWorld[0][0] = axes[0].x;
+    toWorld[0][1] = axes[0].y;
+    toWorld[0][2] = axes[0].z;
     toWorld[0][3] = kSegmentIntersectZero;
-    toWorld[1][0] = axes[1][0];
-    toWorld[1][1] = axes[1][1];
-    toWorld[1][2] = axes[1][2];
+    toWorld[1][0] = axes[1].x;
+    toWorld[1][1] = axes[1].y;
+    toWorld[1][2] = axes[1].z;
     toWorld[1][3] = kSegmentIntersectZero;
-    toWorld[2][0] = axes[2][0];
-    toWorld[2][1] = axes[2][1];
-    toWorld[2][2] = axes[2][2];
+    toWorld[2][0] = axes[2].x;
+    toWorld[2][1] = axes[2].y;
+    toWorld[2][2] = axes[2].z;
     toWorld[2][3] = kSegmentIntersectZero;
     toWorld[3][0] = query->origin.x;
     toWorld[3][1] = query->origin.y;

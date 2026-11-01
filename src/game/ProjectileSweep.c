@@ -85,7 +85,7 @@ static inline s32 PathIndexBefore(SweepQuery *query, Vec *path, s32 count, f32 z
     i = ((count * z) / query->frameMax.z);
     walk = path + i;
     SubVec(&rel, walk, path);
-    along = DotVec((Vec *) query->axes[2], &rel);
+    along = DotVec(&query->axes[2], &rel);
     if (along < z) {
         while (TRUE) {
             i++;
@@ -94,7 +94,7 @@ static inline s32 PathIndexBefore(SweepQuery *query, Vec *path, s32 count, f32 z
                 break;
             }
             SubVec(&rel, walk, path);
-            if (!(DotVec((Vec *) query->axes[2], &rel) < z)) {
+            if (!(DotVec(&query->axes[2], &rel) < z)) {
                 break;
             }
         }
@@ -108,7 +108,7 @@ static inline s32 PathIndexBefore(SweepQuery *query, Vec *path, s32 count, f32 z
                 break;
             }
             SubVec(&rel, walk, path);
-            if (!(DotVec((Vec *) query->axes[2], &rel) > z)) {
+            if (!(DotVec(&query->axes[2], &rel) > z)) {
                 break;
             }
         }
@@ -132,7 +132,7 @@ static inline s32 PathIndexAfter(SweepQuery *query, Vec *path, s32 count, f32 z)
     i = ((count * z) / query->frameMax.z);
     walk = path + i;
     SubVec(&rel, walk, path);
-    along = DotVec((Vec *) query->axes[2], &rel);
+    along = DotVec(&query->axes[2], &rel);
     if (along < z) {
         do {
             i++;
@@ -141,7 +141,7 @@ static inline s32 PathIndexAfter(SweepQuery *query, Vec *path, s32 count, f32 z)
                 return count - 1;
             }
             SubVec(&rel, walk, path);
-        } while (DotVec((Vec *) query->axes[2], &rel) < z);
+        } while (DotVec(&query->axes[2], &rel) < z);
     } else if (along > z) {
         while (TRUE) {
             i--;
@@ -150,7 +150,7 @@ static inline s32 PathIndexAfter(SweepQuery *query, Vec *path, s32 count, f32 z)
                 break;
             }
             SubVec(&rel, walk, path);
-            if (!(DotVec((Vec *) query->axes[2], &rel) > z)) {
+            if (!(DotVec(&query->axes[2], &rel) > z)) {
                 break;
             }
         }
@@ -581,7 +581,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
         f32 across;
 
         SubVec(&rel, walk, path);
-        across = query->axes[2][2] * rel.x - query->axes[2][0] * rel.z;
+        across = query->axes[2].z * rel.x - query->axes[2].x * rel.z;
         if (box[0].x > across) {
             box[0].x = across;
         }
@@ -596,10 +596,10 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
         }
     }
     SubVec(&zRel, point, path);
-    box[0].z = DotVec((Vec *) query->axes[2], &zRel);
+    box[0].z = DotVec(&query->axes[2], &zRel);
     point = path + last;
     SubVec(&zRel, point, path);
-    box[1].z = DotVec((Vec *) query->axes[2], &zRel);
+    box[1].z = DotVec(&query->axes[2], &zRel);
 
     if ((node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) != 2) {
         query->frameCorners[0].x = box[0].x;
@@ -658,7 +658,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
  * and marked.
  */
 s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
-    Vec *dir = (Vec *) g_sweepQuery.axes[2];
+    Vec *dir = &g_sweepQuery.axes[2];
     Vec *start = path + first;
     Vec *point;
     Vec rel;
@@ -670,8 +670,8 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
     if (length < 1e-07f) {
         return 0;
     }
-    *(Vec *) g_sweepQuery.axes[1] = g_unitAxes[1];
-    CrossVec((Vec *) g_sweepQuery.axes[1], dir, (Vec *) g_sweepQuery.axes[0]);
+    *&g_sweepQuery.axes[1] = g_unitAxes[1];
+    CrossVec(&g_sweepQuery.axes[1], dir, &g_sweepQuery.axes[0]);
     g_sweepQuery.frameMax.y = g_sweepQuery.frameMax.x = g_sweepQuery.frameMin.z = g_sweepQuery.frameMin.y = g_sweepQuery.frameMin.x = 0.0f;
     g_sweepQuery.frameMax.z = length;
     g_sweepQuery.origin = g_sweepQuery.boxMin = g_sweepQuery.boxMax = *start;
@@ -681,7 +681,7 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
         f32 across;
 
         SubVec(&rel, point, start);
-        across = g_sweepQuery.axes[2][2] * rel.x - dir->x * rel.z;
+        across = g_sweepQuery.axes[2].z * rel.x - dir->x * rel.z;
         if (g_sweepQuery.frameMax.x < across) {
             g_sweepQuery.frameMax.x = across;
         } else if (g_sweepQuery.frameMin.x > across) {
