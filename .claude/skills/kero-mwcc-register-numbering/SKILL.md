@@ -215,6 +215,20 @@ Lowest to highest:
   runs, and `x & 0`, `0 * x`, `x - x` fold in the frontend. A second
   definition that reads the first (`s = (s16)(field & mask); ...; s =
   (s16)(conv - s)`) also stays a variable. UpdateScrollAnimation: 4 -> 0.
+- **A kept copy between two `@` objects does not exist.**
+  SpillCode_CoalesceCopies (backend/InterferenceGraph.c) deletes every
+  `mr` whose two registers do not interfere unless one is outside the
+  coalesce window (a named local or parameter); no flag or source form
+  keeps it. So when retail keeps a `mr` from a value that must number in
+  the `@` band (above the CSE temps) into a variable that the other branch
+  then increments in place, the destination is a named local declared in
+  that block and the loop runs on it directly (`for (next = index + 1; ...;
+  next++)`), never through an inline helper whose parameter copy becomes an
+  `@` split web that swallows the source. The source, `index + 1`, cannot
+  be a CSE temp (IroSubable refuses a register local plus a constant); an
+  inline return (`HelpPopupRowBelow(index)`, EFORCELOAD band) is the
+  instruction-free way to make it an `@` object. HandleHelpPopupInput:
+  23 -> 0.
 - **A volatile read is the one instruction-free way to keep a single-use
   load a variable.** IroPropagate folds `x = p->f` into its one use in the
   same block unless a store, call, asm or an assignment to the pointer

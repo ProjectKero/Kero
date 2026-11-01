@@ -62,20 +62,15 @@ TexturedRect g_helpPopupRowRects[5] = {
  * PAD_TRIGGER_POPUP_ITEM_HIDDEN until the cursor scrolls to them. */
 #define HELP_POPUP_VISIBLE_ROWS 6
 
-/* The first item after `index` that is neither disabled nor hidden, or
- * `count` when there is none. */
-static inline s32 FindNextSelectableItem(PadTriggerPopupRecord *record, s32 index, u8 count) {
-    for (index++; index < count
-                  && (record->items[index].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN));
-         index++) {
-    }
-    return index;
+/* Artificial: an identity-style inline for the row below `index`, kept for register allocation. */
+static inline s32 HelpPopupRowBelow(s32 index) {
+    return index + 1;
 }
 
 /**
  * @note Address: 0x800BF94C
  * @note Size: 0x2C8
- * @note Match: 99.21% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The help popup's pad handler (its callback's op 2), in place of
  * UpdatePadTriggerPopupRecord's own handling. Wraps `elapsed` into
@@ -115,18 +110,22 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     }
 
     if (buttons & (PAD_BUTTON_DOWN | PAD_SYNTH_STICK_DOWN)) {
-        s32 next = index + 1;
+        s32 next;
+        s32 below = HelpPopupRowBelow(index);
 
-        if (next < count && (record->items[index + 1].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
+        if (below < count && (record->items[index + 1].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
             record->items[index - (HELP_POPUP_VISIBLE_ROWS - 1)].flags |= PAD_TRIGGER_POPUP_ITEM_HIDDEN;
             record->items[index + 1].flags &= ~PAD_TRIGGER_POPUP_ITEM_HIDDEN;
-            index = next;
+            next = below;
         } else {
-            index = FindNextSelectableItem(record, index, count);
+            for (next = index + 1; next < count
+                                   && (record->items[next].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN));
+                 next++) {
+            }
         }
-        if (index < record->itemCount) {
+        if (next < record->itemCount) {
             entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
-            record->items[index].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
+            record->items[next].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
         }
     } else if (buttons & (PAD_BUTTON_UP | PAD_SYNTH_STICK_UP)) {
         s32 prev;
