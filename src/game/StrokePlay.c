@@ -2327,6 +2327,8 @@ static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
     }
 }
 
+#include "game/PickLevelZones.h"
+
 /**
  * @note Address: 0x800905C0
  * @note Size: 0x200
@@ -2341,36 +2343,7 @@ static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
  * 3 + sub-kind and on every slot 0-2 other than the sub-kind's.
  */
 void PickStrokePlayKinds(void) {
-    LevelData *level = g_levelData;
-    s32 i;
-
-    if (g_levelTransitionParams.mode1 >= 0 || g_levelTransitionParams.mode0 >= 0) {
-        if (g_levelTransitionParams.mode1 >= 0) {
-            level->aimZone = g_levelTransitionParams.mode1;
-        } else {
-            level->aimZone = (g_levelTransitionParams.mode0 + 1) % 3;
-        }
-        if (g_levelTransitionParams.mode0 >= 0) {
-            level->startZone = g_levelTransitionParams.mode0;
-        } else {
-            level->startZone = (g_levelTransitionParams.mode1 + 1) % 3;
-        }
-        if (level->aimZone == level->startZone) {
-            level->startZone = (level->aimZone + 1) % 3;
-        }
-    } else {
-        level->startZone = MTRandomSmall() % 3;
-        do {
-            level->aimZone = MTRandomSmall() % 3;
-        } while (level->startZone == level->aimZone);
-    }
-
-    (g_actorTable[3 + level->aimZone])->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-    for (i = 0; i < 3; i++) {
-        if (level->aimZone != i) {
-            (g_actorTable[i])->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-        }
-    }
+    PickLevelZones();
 }
 
 /**
