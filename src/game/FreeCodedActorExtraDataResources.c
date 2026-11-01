@@ -19,7 +19,7 @@ typedef struct MinMaxPair {
 typedef struct SpawnRanges {
     MinMaxPair ranges[6];
     s32 templateId; /* = template->0x0 */
-    u32 unused34;   /* zeroed when allocated, never read */
+    void *resource; /* a heap block freed with the node; null when allocated */
 } SpawnRanges;
 
 /* The script resource AllocSpawnRangesFromTemplate reads. */
@@ -38,11 +38,11 @@ typedef struct SpawnRangeTemplate {
  * and populates it from `tmpl`: builds 6 (min,max) range pairs by
  * zipping 2 separate runs of 6 consecutive floats from `tmpl`
  * (+0x4..+0x18 as every range's min, +0x1C..+0x30 as every range's
- * max), plus `dst->templateId = tmpl->0x0` and `dst->unused34 = 0`.
+ * max), plus `dst->templateId = tmpl->0x0` and a null `dst->resource`.
  * Stores the new buffer at `node->0x74` on success; does nothing if
  * allocation fails.
  */
-void AllocSpawnRangesFromTemplate(void *node, SpawnRangeTemplate *tmpl) {
+void AllocSpawnRangesFromTemplate(Actor *node, SpawnRangeTemplate *tmpl) {
     SpawnRanges *dst = AllocExtraBuffer(node, 0x38, 0);
 
     if (dst != NULL) {
@@ -59,8 +59,8 @@ void AllocSpawnRangesFromTemplate(void *node, SpawnRangeTemplate *tmpl) {
         dst->ranges[3].max = tmpl->max[3];
         dst->ranges[4].max = tmpl->max[4];
         dst->ranges[5].max = tmpl->max[5];
-        dst->unused34 = 0;
-        ((Actor *) node)->extraData = dst;
+        dst->resource = NULL;
+        node->extraData = dst;
     }
 }
 
@@ -69,21 +69,19 @@ void AllocSpawnRangesFromTemplate(void *node, SpawnRangeTemplate *tmpl) {
  * @note Size: 0x78
  * @note Match: 100%
  *
- * Walks an actor pool-node list starting at `node` (+0x4 next
- * sibling, +0x10 flags, +0x16 type byte). For each node whose type is
- * 3 and whose flags word has neither of bits 0x40/0x80 set, frees its
- * extra-data buffer's (+0x74) own +0x34 resource pointer via
- * Z_Free if non-NULL, then zeroes it.
+ * Walks the sibling list starting at `node`. For each shape node that is
+ * neither a face nor hidden, frees the heap resource its spawn ranges hold
+ * (if any) and clears it. Used by ResetScene on the queued spawn lists.
  */
 void FreeCodedActorExtraDataResources(Actor *node) {
 
     do {
         if (node->type == ACTOR_TYPE_SHAPE && !(node->flags & (ACTOR_FLAG_FACE | ACTOR_FLAG_HIDDEN))) {
-            /* the +0x34 heap pointer of whichever extra data the node has */
-            void *extraData = node->extraData;
-            if (*(u32 *) ((u8 *) extraData + 0x34) != 0) {
-                Z_Free(*(void **) ((u8 *) extraData + 0x34));
-                *(u32 *) ((u8 *) extraData + 0x34) = 0;
+            SpawnRanges *ranges = node->extraData;
+
+            if (ranges->resource != NULL) {
+                Z_Free(ranges->resource);
+                ranges->resource = NULL;
             }
         }
         node = node->next;
