@@ -404,7 +404,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
     Actor *owner = state->owner;
     Actor *rider = state->rider;
     RenderSlotExtraData *ownerExtra = state->owner->extraData;
-    int i;
+    s32 i;
 
     if (state->flags & SALAMANDER_FLAG_STAND_ON_GROUND) {
         GroundProbe probe;
@@ -605,7 +605,7 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
     WaterSplashExtraData *extra;
     AlignedMtx44 mtx;
     f32 scale;
-    int i;
+    s32 i;
 
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     extra = (WaterSplashExtraData *) actor->extraData;

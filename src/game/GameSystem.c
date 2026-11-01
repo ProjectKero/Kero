@@ -198,7 +198,7 @@ void ConfigurePadRepeatState(s32 slotMask, s32 repeatMask, s32 repeatDelay, s32 
  */
 void ClearPadSlotFlags(u32 mask)
 {
-    int i;
+    s32 i;
     for (i = 0; i < 4; i++) {
         if (mask & (1 << i)) {
             PadSlotTable[i].repeatEnabled = 0;

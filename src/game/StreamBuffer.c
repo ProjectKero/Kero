@@ -344,10 +344,10 @@ void *OpenAndReadDvdAudioStream(char **path, s32 *out) {
  */
 int ServiceStreamBuffer(StreamBuffer* stream, void* dst, u32 size)
 {
-    int total = 0;
-    int remaining;
-    int avail;
-    int status;
+    s32 total = 0;
+    s32 remaining;
+    s32 avail;
+    s32 status;
 
     if (stream->cachedAvail != 0) {
         total = MIN(stream->cachedAvail, size);

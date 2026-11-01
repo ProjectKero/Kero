@@ -201,10 +201,10 @@ void ExitHolePreviewState(void) {
  */
 void DrawHolePreviewModeSelector(HolePreviewState *state) {
     ShapeRecord *shape;
-    int dy;
-    int col;
+    s32 dy;
+    s32 col;
     Actor *slot;
-    int row;
+    s32 row;
 
     slot = g_actorTable[4];
     shape = GetActorShape(slot);
@@ -215,7 +215,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
     for (row = 0, dy = 0; row < 9; row++, dy += 0x40) {
         for (col = 0; col < 6; col++) {
             u8 scroll = state->frameCounter;
-            int dx = (scroll & 0x7F) + ((col - 1) << 7);
+            s32 dx = (scroll & 0x7F) + ((col - 1) << 7);
             DrawQuadOffsetXY(&g_holePreviewPanelRects[0], 1, dx, dy - (scroll & 0x3F));
         }
     }
@@ -252,7 +252,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  * mode-dispatch/timer/fade mechanism.
  */
 void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
-    int tick;
+    s32 tick;
     s8 stickX;
     s8 stickY;
     PadSlot *pad0;
@@ -522,7 +522,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
 void UpdateHolePreviewState(s32 elapsedFrames) {
     ShapeRecord *shape;
     HolePreviewState *state = g_holePreviewState;
-    int tick;
+    s32 tick;
 
     if (state->pendingAction == 0) {
         UpdateHolePreviewLogic(state, elapsedFrames);

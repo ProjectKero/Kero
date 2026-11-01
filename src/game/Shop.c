@@ -199,7 +199,7 @@ void InitShopState(void) {
     ShopState *ctx;
     Actor *hand;
     int i;
-    int slot;
+    s32 slot;
 
     ctx = Z_Malloc(sizeof(*ctx));
     g_shopState = ctx;

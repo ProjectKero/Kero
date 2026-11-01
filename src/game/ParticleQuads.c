@@ -76,8 +76,8 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
     u8 color[4];
     f32 sinA;
     f32 cosA;
-    int fogWasOn;
-    int i;
+    s32 fogWasOn;
+    s32 i;
     TaskParticle *p;
 
     if (((ParticleTask *) item)->liveCount > 0) {
@@ -188,7 +188,7 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
     ShapeRecord *shape = GetActorShape(actor);
     Vec *point;
     BurstParticle *p;
-    int i;
+    s32 i;
     int count;
     f32 zero;
 
@@ -253,8 +253,8 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
     u8 color[4];
     f32 sinA;
     f32 cosA;
-    int fogWasOn;
-    int i;
+    s32 fogWasOn;
+    s32 i;
     TaskParticle *p;
 
     if (((ParticleTask *) item)->liveCount > 0) {
@@ -353,8 +353,8 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
     u8 color[4];
     f32 sinA;
     f32 cosA;
-    int fogWasOn;
-    int i;
+    s32 fogWasOn;
+    s32 i;
     TaskParticle *p;
 
     if (((ParticleTask *) item)->liveCount > 0) {
