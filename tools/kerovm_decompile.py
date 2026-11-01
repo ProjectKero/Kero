@@ -529,21 +529,32 @@ class Decompiler:
         for i, e in enumerate(self.table):
             f = funcs.setdefault(e, Func(e, 'event', 'event_%d' % i))
             f.nparams = 2  # StartKeroEvent's two arguments
-        # subroutines: call targets reachable from the events
-        visited = set()
-        for e in self.table:
-            visited |= simulate(self.codes, [e], -1)[1]
+        # entry points a script starts as a fiber of its own (StartScript's first argument)
+        for r in sorted(getattr(self, 'script_roots', ())):
+            if r not in funcs:
+                f = funcs[r] = Func(r, 'sub', 'script_%05X' % r)
+                f.nparams = 2  # StartScript's two arguments
+        # subroutines: every call target in the body of an event or of a subroutine found so far
         argc = {}
-        for p in visited:
-            if self.codes[p] == 23 and p + 2 < len(self.codes):
-                t = self.call_target(p)
-                f = funcs.setdefault(t, Func(t, 'sub', 'sub_%05X' % t))
-                # caller drops the arguments after the call
-                q = p + 3
-                if q < len(self.codes) and self.codes[q] == 29:
-                    argc[t] = max(argc.get(t, 0), self.codes[q + 1])
-                elif q < len(self.codes) and self.codes[q] == 28:
-                    argc[t] = max(argc.get(t, 0), 1)
+        todo = list(funcs)
+        seen = set()
+        while todo:
+            start = todo.pop()
+            if start in seen:
+                continue
+            seen.add(start)
+            for p in self.body(start):
+                if self.codes[p] == 23 and p + 2 < len(self.codes):
+                    t = self.call_target(p)
+                    if t not in funcs:
+                        funcs[t] = Func(t, 'sub', 'sub_%05X' % t)
+                    todo.append(t)
+                    # caller drops the arguments after the call
+                    q = p + 3
+                    if q < len(self.codes) and self.codes[q] == 29:
+                        argc[t] = max(argc.get(t, 0), self.codes[q + 1])
+                    elif q < len(self.codes) and self.codes[q] == 28:
+                        argc[t] = max(argc.get(t, 0), 1)
         for t, n in argc.items():
             funcs[t].nparams = n
         return [funcs[k] for k in sorted(funcs)]
@@ -927,12 +938,22 @@ class Decompiler:
         return '\n'.join(lines)
 
     def decompile(self, out):
-        funcs = self.functions()
+        self.script_roots = set()
+        for _ in range(20):
+            funcs = self.functions()
+            texts = [self.render(f) for f in funcs]
+            found = {int(m) for t in texts for m in re.findall(r'StartScript\((\d+),', t)}
+            starts = {f.start for f in funcs}
+            new = {r for r in found if 0 < r < len(self.codes) and r not in starts and r not in self.script_roots}
+            if not new:
+                break
+            self.script_roots |= new
         out.write('// %s: %d events, %d subroutines (tools/kerovm_decompile.py)\n'
                   % (os.path.basename(self.path), sum(f.kind == 'event' for f in funcs),
                      sum(f.kind == 'sub' for f in funcs)))
-        for f in funcs:
-            out.write('\n' + self.render(f) + '\n')
+        for f, text in zip(funcs, texts):
+            text = re.sub(r'StartScript\((\d+),', lambda m: ('StartScript(script_%05X,' % int(m.group(1))) if int(m.group(1)) in self.script_roots else m.group(0), text)
+            out.write('\n' + text + '\n')
 
 
 def main():

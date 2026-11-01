@@ -1,34 +1,22 @@
 #!/usr/bin/env python3
-"""Build docs/frogs.md: the 15 frogs and everything the game tells them apart by, from the tables in the source
-(the FrogKind enum, the roster, the model and preset tables, the hit sounds) and the per-character stats, with the
-owners and unlock conditions taken from The Ribbit King Wiki (https://the-ribbit-king.fandom.com/wiki/Category:Frogs,
-CC-BY-SA).
+"""Build docs/frogs.md from the game's own data and code: the 15 frogs and everything the source tells them apart by.
+
+Nothing here comes from outside the decompilation. The tables are parsed from the source (the FrogKind enum, the roster,
+the model and preset tables, the movement tuning, the VS unlock code, the opponents' frogs, the character stats), and the
+rules the course scripts apply are worked out from the decompiled dumps by tools/frog_script_rules.py.
 
     python tools/build_frog_docs.py
 """
+import glob
 import os
 import re
+import sys
+from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-# From the wiki's frog pages: (default owner, how it is obtained)
-WIKI = [
-    ('Scooter', 'available from the start'),
-    ('Picwick', 'a random chance of its egg from a Gumbah-Goo capsule; available from the start in VS Mode'),
-    ('Sluggy', 'a random chance of its egg from a Gumbah-Goo capsule; available from the start in VS Mode'),
-    ('Pan-Pan', 'Pan-Pan offers its egg after you beat him the second time in the second Story Mode'),
-    ('Princess Tippi', 'Tippi offers its egg after you beat her the second time'),
-    ('Lunk', 'Lunk sells its egg (3000C) after you beat him'),
-    ('Pappy (of Pepe, Pappy and Papoo)', 'the trio offer its egg after you beat them in the second Story Mode'),
-    ('Sir Waddlelot', 'Waddlelot offers its egg after you beat him'),
-    ('Sparky and Whoosh', 'they offer its egg after you beat them'),
-    ('Kosmo', 'Kosmo offers its egg after you beat him the second time'),
-    ('Gumbah-Goo', 'Gumbah-Goo offers its egg after you beat him'),
-    (None, 'a reward for finishing the first Story Mode, received fully grown (PlayStation 2 version; its data is in the GameCube game too)'),
-    (None, 'a reward for finishing the first Story Mode, received fully grown (GameCube version)'),
-    ('King Hippity-Hop', 'unlocked with him after the second Story Mode, in VS Mode only (GameCube version); not in the Picwick menu'),
-    ('Captain Oinka', 'unlocked with him after the second Story Mode, in VS Mode only (PlayStation version); not in the Picwick menu'),
-]
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import frog_offers  # noqa: E402
+import frog_script_rules as rules  # noqa: E402
 
 
 def read(p):
@@ -37,7 +25,7 @@ def read(p):
 
 def frog_kinds():
     s = read('include/game/FrogKind.h')
-    return re.findall(r'(FROG_KIND_\w+) = (\d+),\s*/\* "(\w+)": (.*?) \*/', s)
+    return re.findall(r'(FROG_KIND_\w+) = (\d+),?\s*/\* "(\w+)":', s)[:15]
 
 
 def roster_english():
@@ -46,9 +34,8 @@ def roster_english():
     out = []
     for part in parts:
         lits = re.findall(r'"((?:[^"\\]|\\.)*)"', part)
-        name, bio = lits[0], ''.join(lits[1:])
-        bio = re.sub(r'\\0(15|12)', ' ', bio).replace("\\'", "'").replace('\\?', '?')
-        out.append((name, re.sub(r' +', ' ', bio).strip()))
+        bio = re.sub(r'\\0(15|12)', ' ', ''.join(lits[1:])).replace("\\'", "'").replace('\\?', '?')
+        out.append((lits[0], re.sub(r' +', ' ', bio).strip()))
     return out
 
 
@@ -71,17 +58,49 @@ def hit_sounds():
     return re.findall(r'(SFX_\w+)', s[i:i + 1200])[:15]
 
 
+def movement_params():
+    s = read('src/game/LocalizedText.c')
+    i = s.index('MovementKindParams g_frogKindMovementParams')
+    rows = re.findall(r'\{([\d.f]+), ([\d.f]+), ([\d.f]+), (0x[0-9A-F]+), (0x[0-9A-F]+), (0x[0-9A-F]+), (0x[0-9A-F]+)\}', s[i:i + 2500])
+    return rows[:15]
+
+
+def marker_times():
+    s = read('src/game/LocalizedText.c')
+    i = s.index('ModelAnimMarkerTimes g_modelAnimMarkerTimes')
+    rows = re.findall(r'\{ \{ ([^}]*) \} \}', s[i:i + 1500])
+    return [tuple(x.strip() for x in r.split(',')) for r in rows[:15]]
+
+
 def characters():
     s = read('include/game/Character.h')
-    names = re.findall(r'CHARACTER_(\w+) = (\d+)', s)
+    names = [(n, int(i)) for n, i in re.findall(r'CHARACTER_(\w+) = (\d+)', s) if n != 'COUNT']
     t = read('src/game/LocalizedText.c')
     i = t.index('CharacterStats g_characterStats')
-    rows = re.findall(r'\{([\d.f, x]+)\}', t[i:i + 3000])
     stats = []
-    for r in rows[:20]:
+    for r in re.findall(r'\{([\d.f, x]+)\}', t[i:i + 3000])[:20]:
         v = [x.strip() for x in r.split(',')]
         stats.append((float(v[0].rstrip('f')), float(v[1].rstrip('f'))))
-    return names, stats
+    j = t.index('u8 g_rivalPresetIds')
+    rival = [int(x, 16) for x in re.findall(r'0x([0-9A-F]{2})', t[j:j + 400])[:20]]
+    return names, stats, rival
+
+
+def vs_bits():
+    s = read('include/game/VsFrog.h')
+    return {int(m.group(2)): (m.group(1), m.group(3)) for m in re.finditer(r'(VS_FROG_\w+) = (\d+),?\s*/\* (.*?) \*/', s)}
+
+
+def item_names():
+    t = read('include/game/ItemId.h')
+    return {int(v): n[len('ITEM_'):].replace('_', ' ').title() for n, v in re.findall(r'(ITEM_\w+) = (\d+)', t)}
+
+
+def groups_by_row(rows):
+    by = defaultdict(list)
+    for k, r in enumerate(rows):
+        by[tuple(r)].append(k)
+    return by
 
 
 def main():
@@ -90,109 +109,228 @@ def main():
     codes = models()
     pre = presets()
     sfx = hit_sounds()
-    assert len(kinds) == len(roster) == len(codes) == len(pre) == len(WIKI) == 15, (len(kinds), len(roster), len(codes), len(pre))
+    move = movement_params()
+    marks = marker_times()
+    chars, stats, rival = characters()
+    vs = vs_bits()
+    assert len(kinds) == len(roster) == len(codes) == len(pre) == len(move) == len(marks) == 15
+    name = [r[0] for r in roster]
     L = []
     w = L.append
+
     w('# The frogs')
     w('')
-    w('Generated by `tools/build_frog_docs.py` from the tables in the source; edit the tool, not this file. The owners and')
-    w('the ways to unlock a frog come from [The Ribbit King Wiki](https://the-ribbit-king.fandom.com/wiki/Category:Frogs)')
-    w('(CC-BY-SA); everything else is read from the game\'s data.')
+    w('Generated by `tools/build_frog_docs.py`; edit the tool, not this file. Everything here is read from the decompiled game')
+    w('(its tables and code, and the course scripts in `docs/event_scripts_c`); nothing comes from outside it. Where the')
+    w('source does not answer something, the section says so.')
     w('')
-    w('The game has 15 frogs. A frog is a *kind* (`FrogKind`): its index in the frog roster, in `g_playerModelPresets`')
-    w('(its model, `f_<code>.msf`) and in `g_playerKindPresets` (what it does differently). Each character has a default')
-    w('frog, but any unlocked frog can be used. Every frog has 8 energy states. Separately, each of the 20 characters has')
-    w('its own launch stats (see the end).')
+    w('A frog is a *kind* (`FrogKind`, 15 of them): its index in the frog roster, in `g_playerModelPresets` (the model,')
+    w('`f_<code>.msf`) and in `g_playerKindPresets`. Which frog a player uses is picked per player (`frogKind`); the character')
+    w('does not fix it. Each character has launch stats of their own (last section).')
     w('')
-    w('## What tells the frogs apart')
+
+    # --- what the data says
+    w('## What the tables say about each frog')
     w('')
-    w('| # | Frog | Default frog of | Model | Dive | Lava | Bounces | Wind | Hit sound |')
-    w('|---|---|---|---|---|---|---|---|---|')
+    w('| # | Frog | Model | Dive | Lava | Bounces | Wind | Hit sound |')
+    w('|---|---|---|---|---|---|---|---|')
     for k in range(15):
         p, pad, bounces, abil, energy = pre[k]
-        w('| %d | %s | %s | `%s` | %s | %s | %d | %s | `%s` |' % (
-            k, roster[k][0], WIKI[k][0] or '-', codes[k], 'yes' if abil & 1 else '-', 'yes' if abil & 2 else '-',
-            bounces, '%g' % p[3], sfx[k]))
+        w('| %d | %s | `%s` | %s | %s | %d | x%g | `%s` |' % (k, name[k], codes[k], 'yes' if abil & 1 else '-',
+                                                          'yes' if abil & 2 else '-', bounces, p[3], sfx[k]))
     w('')
-    w('The preset values are the game\'s; all 15 frogs\' Dive and Lava columns match the wiki.')
+    w('- **Dive** (`ABILITY_FLAG_DIVE`): sets off the event bonus bubbles (code 0x42) that otherwise need the Scuba Frog item.')
+    w('- **Lava** (`ABILITY_FLAG_LAVA_PROOF`): no lava bounce, as with the Insta-Ice item.')
+    w('- **Bounces**: the landing bounces a shot gets (`bounceLimit` adds a random bit each shot).')
+    w('- **Wind** (`params[3]`, `windScale`): how strongly the wind pushes the shot.')
+    w('- The frog model is scaled by `params[0]` (0.2 for all), halved on the Hypnotron courses.')
     w('')
-    w('- **Dive** (`ABILITY_FLAG_DIVE`): the frog can dive. In the game it sets off the event bonus bubbles under water that')
-    w('  otherwise need the Scuba Frog item.')
-    w('- **Lava** (`ABILITY_FLAG_LAVA_PROOF`): the frog crosses lava without the lava bounce, as with the Insta-Ice item.')
-    def groups(values):
-        by = {}
-        for k, v in enumerate(values):
-            by.setdefault(v, []).append(roster[k][0])
-        return by
-    bounce_by = groups([pre[k][2] for k in range(15)])
-    common = max(bounce_by.items(), key=lambda kv: len(kv[1]))[0]
-    others = ', '.join('%s %s' % (', '.join(v), 'has %d' % k) for k, v in sorted(bounce_by.items()) if k != common)
-    w('- **Bounces**: the landing bounces a shot gets. The game adds a random bit to this each shot (`bounceLimit`). Most frogs')
-    w('  have %d; %s.' % (common, others))
-    wind_by = groups([pre[k][0][3] for k in range(15)])
-    wcommon = max(wind_by.items(), key=lambda kv: len(kv[1]))[0]
-    wothers = '; '.join('%s: x%g' % (', '.join(v), k) for k, v in sorted(wind_by.items()) if k != wcommon)
-    w('- **Wind**: how much the wind pushes the shot (`windScale`; x%g for most frogs, so 1 is the normal push). %s.' % (wcommon, wothers))
-    w('- **Hit sound**: the sound of the frog being struck. Pouncer and Flippy, Li\'l Lunk and Wadsworth have their own; the')
-    w('  rest use the common one.')
-    w('- The frog model is scaled by `params[0]` (0.2 for every frog), halved on the Hypnotron courses.')
-    w('')
-    w('## How to get each frog')
-    w('')
-    w('Frogs are unlocked by beating opponents (who then sell you their frog\'s egg) or from Gumbah-Goo\'s capsules. An egg')
-    w('becomes a tadpole after one battle and an adult after another.')
+    w('The roster text of each frog (the Picwick menu):')
     w('')
     for k in range(15):
-        w('- **%s** (`%s`): %s.' % (roster[k][0], kinds[k][0], WIKI[k][1]))
+        w('- **%s**: %s' % (name[k], roster[k][1]))
     w('')
-    w('## The roster entries')
+
+    # --- movement families
+    w('## Movement tuning')
     w('')
-    w('The text the Picwick menu shows (King Croaky\'s and Pig Sty\'s are in the data but the menu does not show them in the')
-    w('unmodified game):')
+    w('`g_frogKindMovementParams` and `g_modelAnimMarkerTimes` hold more per-frog numbers: probe reaches and spark frames for the')
+    w('swing poses, the distance a bounce must carry, and the animation times of the footsteps and so on. Frogs that share a row')
+    w('are tuned identically:')
     w('')
+    w('| Movement row | Frogs | Reach 17 / 19 | Min bounce | Spark frames (19, 19b, 20) | Launch frame |')
+    w('|---|---|---|---|---|---|')
+    for n, (row, ks) in enumerate(sorted(groups_by_row(move).items(), key=lambda kv: kv[1])):
+        w('| %s | %s | %s / %s | %s | %s, %s, %s | %s |' % (chr(65 + n), ', '.join(name[k] for k in ks), row[0], row[1], row[2], row[3], row[4], row[5], row[6]))
+    w('')
+    w('| Animation times row | Frogs | Marker times (ms) |')
+    w('|---|---|---|')
+    for n, (row, ks) in enumerate(sorted(groups_by_row(marks).items(), key=lambda kv: kv[1])):
+        w('| %s | %s | %s |' % (chr(97 + n), ', '.join(name[k] for k in ks), ', '.join(str(int(x, 16)) for x in row)))
+    w('')
+
+    # --- which opponent uses which frog
+    w('## Who uses which frog')
+    w('')
+    w('A solo or Champion game starts a rival with `g_rivalPresetIds[character]`, so each opponent plays one frog (the new game')
+    w('puts Skitter in the party; `players[0].frogKind` is the party\'s lead frog):')
+    w('')
+    by_frog = defaultdict(list)
+    for (cname, cid), f in zip(chars, rival):
+        by_frog[f].append(cname.replace('_', ' ').title())
+    w('| Frog | Opponent characters |')
+    w('|---|---|')
     for k in range(15):
-        w('- **%s** (model `%s`): %s' % (roster[k][0], codes[k], roster[k][1]))
+        w('| %s | %s |' % (name[k], ', '.join(by_frog.get(k, [])) or '-'))
     w('')
-    w('## Frogs that play by different rules')
+    w('The attract demo\'s rival frogs follow the same pattern (`g_attractRivalByHole`).')
     w('')
-    w('- **Fly Guy**: its energy is not the shared scale. It is set from the stroke number (`strokeIndex`), so it loses one')
-    w('  energy state after every stroke, and the fuel items, Beta Ribbotin and the flies and gimmicks that change energy do')
-    w('  nothing to it. (The wiki adds that its eyes change colour with each energy state, and that it flies further than any')
-    w('  other frog while it has energy.)')
-    w('- **Scrappy**: its energy is reset to normal at the start of every turn, so it never ends a turn tired or dizzy; the')
-    w('  wiki says its launch range can never be reduced. Its tired expressions are still in the game data.')
-    w('- **Wadsworth**: the wiki says it gains energy swimming in oil or when electrocuted (a course-script rule that I have')
-    w('  not traced).')
+
+    # --- how a frog gets to the player
+    w('## How frogs reach the player (what the source shows)')
+    w('')
+    w('The save slot keeps `frogGrowth[15]`, one stage per frog: 0 not owned, 1 to 3 growing. The Picwick menu lists a frog')
+    w('from stage 3, and `OpGrowFrogs` moves every owned frog up a stage (1 to 2, 2 to 3) each time an award script calls it.')
+    w('Twelve fully grown frogs unlock Bottle Cap 0x2D. The ways a frog\'s stage is set in the code:')
+    w('')
+    w('- **New game** (`SaveSlotSelect.c`): the party is Skitter only.')
+    w('- **Gashapon capsules** (`Gashapon.c`): the common prizes are rolled until one can be given, each with the same 20% chance:')
+    w('  two items, a third item, and the egg of **Sebastian** (growth 1) and the egg of **Slugger** (growth 1), each only while')
+    w('  that frog is not owned and not in the party.')
+    w('- **Script native `SetFrogGrowth1`/`3`**: the only call in the course scripts is the ship script, which gives **Scrappy**')
+    w('  at growth 1 together with unlock-mask bit `UNLOCK_MASK_SECRET_1`, the first time its save-value bit 14 is set.')
+    w('- **Pending unlocks** (`ApplyPendingUnlocks` in `WorldHub.c`): unlock ids 0x55 and up set the growth of frog `id - 0x4A` to')
+    w('  1 when it is not owned, that is frogs 11 to 14 (Fly Guy, Scrappy, King Croaky, Pig Sty). No code in the decompilation')
+    w('  writes `pendingUnlocks`.')
+    w('- **Picwick menu** (`PicwickScreen.c`): moving a frog out of the party restores growth 3; moving one in clears it to 0.')
+    w('')
+    offers = frog_offers.offers()
+    items = item_names()
+    cname = {cid: n.replace('_', ' ').title() for n, cid in chars}
+    w('- **Opponents\' offers** (the award scripts `award.db`, `fr_award.db`, `ct_award.db`, `ic_award.db` and `sp_award.db`, one')
+    w('  per world): after a won Champion hole `GrowFrogs()` runs, and then the beaten opponent\'s routine offers to sell an egg or')
+    w('  an item for money (`TrySpendResultsMoney`). Buying a frog sets its growth to 1 (`SetFrogGrowth1`) and applies an unlock-mask')
+    w('  bit; the offer is made again after later wins until that bit is set.')
+    w('')
+    w('| Frog | World | After beating | Price |')
+    w('|---|---|---|---|')
+    bought = {}
+    for world, char, cost, frogs, its, masks in offers:
+        for f in frogs:
+            bought.setdefault(f, []).append((world, cname.get(char, str(char)), cost[0] if cost else 0))
+    for f in sorted(bought):
+        for world, who, cost in bought[f]:
+            w('| %s | %s | %s | %d |' % (name[f], world, who, cost))
+    w('')
+    w('Every opponent makes one offer in each world, and what it is differs by world. The items are sold the same way (the')
+    w('Hypnotron script sells only items):')
+    w('')
+    w('| Item | World | After beating | Price |')
+    w('|---|---|---|---|')
+    for world, char, cost, frogs, its, masks in offers:
+        for it in sorted(set(its)):
+            w('| %s | %s | %s | %s |' % (items.get(it, str(it)), world, cname.get(char, str(char)), cost[0] if cost else 0))
+    for world, char, cost, frogs, its, masks in offers:
+        if not (cost or frogs or its):
+            w('')
+            w('%s in %s makes an offer that sells nothing (no price, frog or item); the script applies unlock-mask bit %s.' % (cname.get(char, str(char)), world, ', '.join(str(m) for m in masks) or '-'))
+    w('')
+    offered = sorted(bought)
+    missing = [name[k] for k in range(15) if k not in bought]
+    w('Each frog that is sold appears in exactly one offer. The frogs that are not sold in these scripts (%s) come from the other' % ', '.join(missing))
+    w('routes above: Skitter from the new game, Sebastian and Slugger from the capsules, Scrappy from the ship script, and')
+    w('growth ids 0x55 and up (frogs 11 to 14) from the pending unlocks, whose writer is not visible in the decompilation.')
+    w('')
+    w('### Vs Mode')
+    w('')
+    w('`VsArena.c` and `VsSetupWizard.c` build the pickable frog set (`availableFrogMask`) from the save:')
+    w('')
+    w('| Frogs | Available |')
+    w('|---|---|')
+    w('| %s | always (bits 0 to 3) |' % ', '.join(name[:4]))
+    for bit, (vname, why) in sorted(vs.items()):
+        w('| %s | %s |' % (name[bit], why))
+    never = [name[k] for k in range(15) if k not in vs and k >= 4]
+    w('| %s | no bit is ever set for them, so they cannot be picked in Vs Mode |' % ', '.join(never))
+    w('')
+
+    # --- special rules
+    w('## Frogs with their own rules (in the code)')
+    w('')
+    w('- **Fly Guy** (`FROG_KIND_FLY_GUY`): at the start of every turn its energy is set from the stroke number, so it loses a')
+    w('  state per stroke; `UseStockedItem` does nothing for Frog Fuel, Power Fuel and Beta Ribbotin on it.')
+    w('- **Scrappy** (`FROG_KIND_SCRAPPY`): its energy is set back to normal at the start of every turn.')
     w('- Every other frog starts a level at normal energy.')
     w('')
+
+    # --- energy
     w('## Energy')
     w('')
-    w('Every frog has an energy (`FrogEnergy`), shown as a coloured ring and a portrait in the corner of the screen. It scales')
-    w('the launch speed, so range goes with its square.')
+    w('`PlayerKindPreset.energy` (`FrogEnergy`) scales the launch speed (`g_launchSpeedScales`) and picks the portrait and the')
+    w('ring colour in the screen corner (`g_playerRingColors`). The portraits are in `gametex_en.cat`, images 11 to 25, one sheet')
+    w('of eight per frog in energy order.')
     w('')
     w('| Energy | Ring | Face | Launch speed |')
     w('|---|---|---|---|')
-    for name, ring, face, scale in [('MAX', 'rainbow', 'spiral eyes', 1.2), ('HIGH', 'blue', 'narrowed eyes', 1.1),
-                                    ('GOOD', 'cyan', 'narrowed eyes', 1.05), ('NORMAL', 'green', 'wide eyes', 1.0),
-                                    ('TIRED', 'yellow', 'heavy-lidded', 0.9), ('VERY_TIRED', 'orange', 'drooping', 0.8),
-                                    ('EXHAUSTED', 'red', 'half-shut', 0.75), ('DIZZY', 'purple', 'a spiral and an X for eyes', 0.7)]:
-        w('| %s | %s | %s | x%g |' % (name, ring, face, scale))
+    for nm, ring, face, scale in [('MAX', 'rainbow', 'spiral eyes', 1.2), ('HIGH', 'blue', 'narrowed eyes', 1.1),
+                                  ('GOOD', 'cyan', 'narrowed eyes', 1.05), ('NORMAL', 'green', 'wide eyes', 1.0),
+                                  ('TIRED', 'yellow', 'heavy-lidded', 0.9), ('VERY_TIRED', 'orange', 'drooping', 0.8),
+                                  ('EXHAUSTED', 'red', 'half-shut', 0.75), ('DIZZY', 'purple', 'a spiral and an X for eyes', 0.7)]:
+        w('| %s | %s | %s | x%g |' % (nm, ring, face, scale))
     w('')
-    w('What changes it: the course scripts (flies, the Techtron target web\'s shock, portals), the fuel items (two or four steps')
-    w('toward MAX), Beta Ribbotin (a tired frog back to normal), the Frocket (dizzy afterward) and the Power-Star (nothing can')
-    w('make the frog more tired while it is active). The course scripts also treat some frogs differently from others when')
-    w('they set the energy (the dumps in `docs/event_scripts_c` name the frog kinds). The portraits are in `gametex_en.cat`,')
-    w('images 11 to 25, one sheet of eight portraits per frog, in energy order.')
+    w('Items: Frog Fuel moves two steps toward MAX and Power Fuel four, Beta Ribbotin returns a tired frog to normal, the Frocket')
+    w('leaves it dizzy, and while the Power-Star is active `SetFrogEnergy` ignores any change that would make the frog more tired.')
     w('')
-    names, stats = characters()
+
+    # --- scripts
+    data = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, 'docs/event_scripts_c/*.c'))):
+        seqs = defaultdict(lambda: defaultdict(list))
+        for fn, ctx, k, e, res in rules.analyse(path):
+            seqs[(fn, ctx)][k].append((e.replace('FROG_ENERGY_', ''), res))
+        if seqs:
+            data[os.path.basename(path)[:-2]] = seqs
+    total = sum(len(s) for s in data.values())
+    dependent = []
+    for course, s in data.items():
+        for key, bykind in s.items():
+            by = defaultdict(list)
+            for k, seq in bykind.items():
+                by[tuple(seq)].append(k)
+            if len(by) > 1:
+                dependent.append((course, key, by))
+    w('## What the course scripts do to the energy')
+    w('')
+    w('`tools/frog_script_rules.py` evaluates every `SetFrogEnergy` call of the %d course scripts that make one, once for each of' % len(data))
+    w('the 15 frog kinds. %d of the %d call sites (a script function, or a case of it) give every frog the same energy. Those' % (total - len(dependent), total))
+    w('that depend on the frog:')
+    w('')
+    sig_where = defaultdict(list)
+    for course, key, by in dependent:
+        sig = tuple(sorted((seq, tuple(sorted(ks))) for seq, ks in by.items()))
+        sig_where[sig].append('%s `%s`' % (course, key[0]))
+    for sig, where in sig_where.items():
+        w('- In %s, the calls run in this order, and the last one wins:' % ', '.join(where))
+        for seq, ks in sig:
+            w('  - %s: %s' % (', '.join(name[k] for k in ks), ' then '.join(e for e, r in seq)))
+    w('')
+    dumps = ' '.join(open(f, encoding='utf-8', errors='replace').read() for f in glob.glob(os.path.join(ROOT, 'docs/event_scripts_c/*.c')))
+    chains = len(re.findall(r'if \(GetLastUsedItem\(\w+\) != ITEM_FROG_GUARD \|\| \w+ != FROG_KIND_FLY_GUY \|\| \w+ != FROG_KIND_SCRAPPY\)', dumps))
+    plain = len(re.findall(r'if \(GetLastUsedItem\(\w+\) != ITEM_FROG_GUARD\) \{', dumps))
+    w('Frog Guard: %d sites test `item != Frog Guard` alone before changing the energy, so an active Frog Guard skips the change.' % plain)
+    w('%d other sites guard the call with `item != Frog Guard || kind != Fly Guy || kind != Scrappy`, which is true for every frog' % chains)
+    w('(a kind cannot be both), so there the call always runs and neither the Frog Guard nor the kind test does anything.')
+    w('')
+
+    # --- characters
     w('## Characters')
     w('')
     w('The character, not the frog, sets how hard a shot can be hit and how far the aim can turn (`g_characterStats`).')
     w('')
     w('| Character | Launch speed scale | Aim limit |')
     w('|---|---|---|')
-    for (n, i), (ls, ac) in zip(names, stats):
-        w('| %s | %g | %g |' % (n.replace('_', ' ').title(), ls, ac))
+    for (cname, cid), (ls, ac) in zip(chars, stats):
+        w('| %s | %g | %g |' % (cname.replace('_', ' ').title(), ls, ac))
     w('')
     open(os.path.join(ROOT, 'docs', 'frogs.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(L))
     print('docs/frogs.md: %d lines' % len(L))

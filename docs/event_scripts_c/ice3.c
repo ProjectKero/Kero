@@ -1,4 +1,4 @@
-// ice3.db: 50 events, 41 subroutines (tools/kerovm_decompile.py)
+// ice3.db: 50 events, 106 subroutines (tools/kerovm_decompile.py)
 
 sub_0073E() {
     var local_2, local_3;
@@ -50,6 +50,65 @@ sub_00848(arg0, arg1) {
         SetTaskFlags(local_2, 3, PARTICLE_TASK_PAUSED);
         Wait(90);
         SetTaskFlags(local_2, -1, PARTICLE_TASK_PAUSED);
+    }
+    return;
+}
+
+sub_009BD(arg0) {
+    var local_2, local_3, local_4;
+    local_3 = AllocActor(5, arg0, 1 | HI);
+    if (local_3) {
+        local_4 = AllocAnimationNode(arg0, 9, 0);
+        if (!local_4) {
+            ReleaseActor(local_3);
+            local_3 = 0;
+        } else {
+            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(local_4, local_3);
+            SetAnimationPlacePoint(local_4, 0, 0, 0);
+            SpawnQuadParticleTask(local_3, 0, 3, 26, GetActor(24));
+            SetTaskDrawFlags(local_3, 0, 2);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 1, 15, 27);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 2, 15, 28);
+            SetTaskColorSpread(local_3, 2, 1.0f, 1.0f, 1.0f, 0.54f);
+        }
+    }
+    local_2 = local_3;
+    return local_2;
+}
+
+sub_00A85(arg0) {
+    var local_2, local_3, local_4;
+    local_3 = AllocActor(5, arg0, 1 | HI);
+    if (local_3) {
+        local_4 = AllocAnimationNode(arg0, 9, 0);
+        if (!local_4) {
+            ReleaseActor(local_3);
+            local_3 = 0;
+        } else {
+            SetActorFlags(local_3, ACTOR_FLAG_DYNAMIC);
+            ClearActorFlags(local_3, ACTOR_FLAG_HIDDEN);
+            SetAnimationTarget(local_4, local_3);
+            SetAnimationPlacePoint(local_4, 0, 0, 0);
+            AllocTaskAndApplySpawnTemplateInline1(local_3, 0, 4, 29);
+            SpawnQuadParticleTask(local_3, 1, 4, 30, GetActor(639));
+            SetTaskDrawFlags(local_3, 1, 2);
+        }
+    }
+    local_2 = local_3;
+    return local_2;
+}
+
+sub_011D4(arg0) {
+    var local_2, local_3;
+    local_2 = GetActor(arg0);
+    InitFly(arg0, 3, Random() % 1);
+    local_3 = GetFlyKind(local_2);
+    if (local_3 == FLY_KIND_GOLD) {
+        sub_009BD(local_2);
+    } else if (local_3 == FLY_KIND_POISON) {
+        sub_00A85(local_2);
     }
     return;
 }
@@ -344,6 +403,670 @@ sub_0326E(arg0) {
     return local_2;
 }
 
+script_03283(arg0, arg1) {
+    PlayUISound(arg1 + 196);
+    Wait(13);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(68);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    end_event();
+    return;
+}
+
+script_032BC(arg0, arg1) {
+    PlayUISound(arg1 + 197);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 5, 0, 3);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(39);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    end_event();
+    return;
+}
+
+script_0330A(arg0, arg1) {
+    PlayUISound(arg1 + 198);
+    Wait(23);
+    SetShapePrimitiveTexture(arg0, 5, 0, 3);
+    Wait(35);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    end_event();
+    return;
+}
+
+script_03343(arg0, arg1) {
+    PlayUISound(arg1 + 199);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 5, 0, 4);
+    Wait(129);
+    end_event();
+    return;
+}
+
+script_0336E(arg0, arg1) {
+    PlayUISound(arg1 + 200);
+    Wait(7);
+    SetShapePrimitiveTexture(arg0, 5, 0, 5);
+    Wait(139);
+    end_event();
+    return;
+}
+
+script_03399(arg0, arg1) {
+    PlayUISound(arg1 + 173);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 1, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 5, 1, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 5, 1, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 5, 1, 2);
+    Wait(38);
+    SetShapePrimitiveTexture(arg0, 5, 1, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 5, 1, 1);
+    end_event();
+    return;
+}
+
+script_03426(arg0, arg1) {
+    PlayUISound(arg1 + 174);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 1, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 5, 1, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 5, 1, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 5, 1, 2);
+    Wait(25);
+    SetShapePrimitiveTexture(arg0, 5, 1, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 5, 1, 1);
+    end_event();
+    return;
+}
+
+script_034B3(arg0, arg1) {
+    PlayUISound(arg1 + 175);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 5, 1, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 5, 1, 1);
+    end_event();
+    return;
+}
+
+script_034EC(arg0, arg1) {
+    PlayUISound(arg1 + 176);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 5, 1, 7);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 5, 1, 8);
+    Wait(34);
+    end_event();
+    return;
+}
+
+script_0352C(arg0, arg1) {
+    PlayUISound(arg1 + 173);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 3, 0, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 3, 0, 2);
+    Wait(38);
+    SetShapePrimitiveTexture(arg0, 3, 0, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+script_035B9(arg0, arg1) {
+    PlayUISound(arg1 + 174);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 3, 0, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 3, 0, 2);
+    Wait(25);
+    SetShapePrimitiveTexture(arg0, 3, 0, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+script_03646(arg0, arg1) {
+    PlayUISound(arg1 + 175);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 3, 0, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+script_0367F(arg0, arg1) {
+    PlayUISound(arg1 + 176);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(34);
+    end_event();
+    return;
+}
+
+script_036BF(arg0, arg1) {
+    PlayUISound(arg1 + 182);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(23);
+    SetShapePrimitiveTexture(arg0, 5, 0, 3);
+    Wait(43);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 5, 0, 0);
+    end_event();
+    return;
+}
+
+script_03722(arg0, arg1) {
+    PlayUISound(arg1 + 183);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(51);
+    SetShapePrimitiveTexture(arg0, 5, 0, 0);
+    end_event();
+    return;
+}
+
+script_0375B(arg0, arg1) {
+    PlayUISound(arg1 + 184);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 0, 10);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 5, 0, 12);
+    Wait(27);
+    SetShapePrimitiveTexture(arg0, 5, 0, 0);
+    end_event();
+    return;
+}
+
+script_037BE(arg0, arg1) {
+    PlayUISound(arg1 + 185);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 5, 0, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 5, 0, 5);
+    Wait(17);
+    end_event();
+    return;
+}
+
+script_037FE(arg0, arg1) {
+    PlayUISound(arg1 + 135);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(52);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_03837(arg0, arg1) {
+    PlayUISound(arg1 + 136);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_03870(arg0, arg1) {
+    PlayUISound(arg1 + 137);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_038A9(arg0, arg1) {
+    PlayUISound(arg1 + 138);
+    Wait(26);
+    SetShapePrimitiveTexture(arg0, 0, 0, 3);
+    end_event();
+    return;
+}
+
+script_038CD(arg0, arg1) {
+    PlayUISound(arg1 + 135);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(52);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_03906(arg0, arg1) {
+    PlayUISound(arg1 + 136);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_0393F(arg0, arg1) {
+    PlayUISound(arg1 + 137);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_03978(arg0, arg1) {
+    PlayUISound(arg1 + 138);
+    Wait(26);
+    SetShapePrimitiveTexture(arg0, 0, 0, 3);
+    end_event();
+    return;
+}
+
+script_0399C(arg0, arg1) {
+    PlayUISound(arg1 + 163);
+    Wait(17);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(41);
+    SetShapePrimitiveTexture(arg0, 2, 0, 3);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 2, 0, 4);
+    Wait(144);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+script_039FF(arg0, arg1) {
+    PlayUISound(arg1 + 164);
+    Wait(4);
+    SetShapePrimitiveTexture(arg0, 2, 0, 5);
+    Wait(47);
+    SetShapePrimitiveTexture(arg0, 2, 0, 6);
+    Wait(29);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+script_03A4D(arg0, arg1) {
+    PlayUISound(arg1 + 165);
+    SetShapePrimitiveTexture(arg0, 2, 0, 7);
+    Wait(32);
+    SetShapePrimitiveTexture(arg0, 2, 0, 13);
+    Wait(31);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+script_03A94(arg0, arg1) {
+    PlayUISound(arg1 + 166);
+    Wait(2);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 2, 0, 8);
+    Wait(48);
+    SetShapePrimitiveTexture(arg0, 2, 0, 9);
+    end_event();
+    return;
+}
+
+script_03AE2(arg0, arg1) {
+    PlayUISound(arg1 + 163);
+    Wait(17);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(41);
+    SetShapePrimitiveTexture(arg0, 2, 0, 3);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 2, 0, 4);
+    Wait(144);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+script_03B45(arg0, arg1) {
+    PlayUISound(arg1 + 164);
+    Wait(4);
+    SetShapePrimitiveTexture(arg0, 2, 0, 5);
+    Wait(47);
+    SetShapePrimitiveTexture(arg0, 2, 0, 6);
+    Wait(29);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+script_03B93(arg0, arg1) {
+    PlayUISound(arg1 + 165);
+    SetShapePrimitiveTexture(arg0, 2, 0, 7);
+    Wait(32);
+    SetShapePrimitiveTexture(arg0, 2, 0, 13);
+    Wait(31);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+script_03BDA(arg0, arg1) {
+    PlayUISound(arg1 + 166);
+    Wait(2);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 2, 0, 8);
+    Wait(48);
+    SetShapePrimitiveTexture(arg0, 2, 0, 9);
+    end_event();
+    return;
+}
+
+script_03C28(arg0, arg1) {
+    PlayUISound(arg1 + 84);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 3, 1, 1);
+    Wait(16);
+    SetShapePrimitiveTexture(arg0, 3, 1, 0);
+    Wait(45);
+    SetShapePrimitiveTexture(arg0, 3, 1, 1);
+    Wait(12);
+    end_event();
+    return;
+}
+
+script_03C7D(arg0, arg1) {
+    PlayUISound(arg1 + 85);
+    end_event();
+    return;
+}
+
+script_03C8C(arg0, arg1) {
+    PlayUISound(arg1 + 86);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 3, 1, 1);
+    Wait(10);
+    SetShapePrimitiveTexture(arg0, 3, 1, 0);
+    end_event();
+    return;
+}
+
+script_03CC5(arg0, arg1) {
+    PlayUISound(arg1 + 87);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 3, 1, 1);
+    Wait(111);
+    SetShapePrimitiveTexture(arg0, 3, 1, 0);
+    end_event();
+    return;
+}
+
+script_03CFE(arg0, arg1) {
+    PlayUISound(arg1 + 154);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(50);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_03D37(arg0, arg1) {
+    PlayUISound(arg1 + 155);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_03D70(arg0, arg1) {
+    PlayUISound(arg1 + 156);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_03DA9(arg0, arg1) {
+    PlayUISound(arg1 + 157);
+    Wait(25);
+    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    Wait(50);
+    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    end_event();
+    return;
+}
+
+script_03DDE(arg0, arg1) {
+    StartSfx(arg1 + 145, 90);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(50);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_03E1A(arg0, arg1) {
+    StartSfx(arg1 + 146, 90);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_03E56(arg0, arg1) {
+    StartSfx(arg1 + 147, 90);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_03E92(arg0, arg1) {
+    StartSfx(arg1 + 148, 90);
+    Wait(25);
+    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    Wait(45);
+    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    end_event();
+    return;
+}
+
+script_03ECA(arg0, arg1) {
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(50);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_03EF9(arg0, arg1) {
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_03F28(arg0, arg1) {
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_03F57(arg0, arg1) {
+    Wait(25);
+    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    Wait(45);
+    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    end_event();
+    return;
+}
+
+script_03F82(arg0, arg1) {
+    PlayUISound(arg1 + 93);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 0, 0, 6);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 0, 0, 6);
+    Wait(20);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_03FE5(arg0, arg1) {
+    PlayUISound(arg1 + 94);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 0, 0, 7);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_0401E(arg0, arg1) {
+    PlayUISound(arg1 + 95);
+    Wait(4);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    Wait(45);
+    SetShapePrimitiveTexture(arg0, 0, 0, 0);
+    end_event();
+    return;
+}
+
+script_04057(arg0, arg1) {
+    PlayUISound(arg1 + 96);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 0, 0, 6);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 0, 0, 5);
+    Wait(60);
+    SetShapePrimitiveTexture(arg0, 0, 0, 0);
+    end_event();
+    return;
+}
+
+script_040A5(arg0, arg1) {
+    PlayUISound(arg1 + 12);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 3, 0, 2);
+    Wait(135);
+    end_event();
+    return;
+}
+
+script_040D0(arg0, arg1) {
+    PlayUISound(arg1 + 13);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 3);
+    Wait(151);
+    end_event();
+    return;
+}
+
+script_040FB(arg0, arg1) {
+    PlayUISound(arg1 + 14);
+    Wait(24);
+    SetShapePrimitiveTexture(arg0, 3, 0, 4);
+    Wait(111);
+    end_event();
+    return;
+}
+
+script_04126(arg0, arg1) {
+    PlayUISound(arg1 + 15);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 3, 0, 5);
+    Wait(474);
+    end_event();
+    return;
+}
+
+script_04151(arg0, arg1) {
+    PlayUISound(arg1 + 4);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 0, 0, 3);
+    Wait(59);
+    SetShapePrimitiveTexture(arg0, 0, 0, 4);
+    Wait(80);
+    end_event();
+    return;
+}
+
+script_04191(arg0, arg1) {
+    PlayUISound(arg1 + 5);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 0, 0, 4);
+    Wait(145);
+    end_event();
+    return;
+}
+
+script_041BC(arg0, arg1) {
+    PlayUISound(arg1 + 6);
+    Wait(11);
+    SetShapePrimitiveTexture(arg0, 0, 0, 4);
+    Wait(168);
+    end_event();
+    return;
+}
+
+script_041E7(arg0, arg1) {
+    PlayUISound(arg1 + 7);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 0, 0, 3);
+    Wait(157);
+    SetShapePrimitiveTexture(arg0, 0, 0, 6);
+    Wait(162);
+    end_event();
+    return;
+}
+
 sub_053F1() {
     var local_2, local_3, local_4, local_5;
     local_2 = AimZone();
@@ -514,42 +1237,42 @@ sub_05551() {
     if (local_14 == 8) {
         switch (local_17) {
         case 0:
-            StartScript(12931, local_7, local_6);
+            StartScript(script_03283, local_7, local_6);
             break;
         case 1:
-            StartScript(14015, local_7, local_6);
+            StartScript(script_036BF, local_7, local_6);
             break;
         case 2:
-            StartScript(15400, local_7, local_6);
+            StartScript(script_03C28, local_7, local_6);
             break;
         case 3:
-            StartScript(13209, local_7, local_6);
+            StartScript(script_03399, local_7, local_6);
             break;
         case 4:
-            StartScript(13612, local_7, local_6);
+            StartScript(script_0352C, local_7, local_6);
             break;
         case 7:
-            StartScript(14334, local_7, local_6);
+            StartScript(script_037FE, local_7, local_6);
             break;
         case 8:
-            StartScript(14541, local_7, local_6);
+            StartScript(script_038CD, local_7, local_6);
             break;
         case 5:
-            StartScript(14748, local_7, local_6);
+            StartScript(script_0399C, local_7, local_6);
             break;
         case 6:
-            StartScript(15074, local_7, local_6);
+            StartScript(script_03AE2, local_7, local_6);
             break;
         case 9:
-            StartScript(15614, local_7, local_6);
+            StartScript(script_03CFE, local_7, local_6);
             break;
         case 10:
-            StartScript(15838, local_7, local_6);
+            StartScript(script_03DDE, local_7, local_6);
             if (local_11) {
-                StartScript(16074, local_11, 0);
+                StartScript(script_03ECA, local_11, 0);
             }
             if (local_12) {
-                StartScript(16074, local_12, 0);
+                StartScript(script_03ECA, local_12, 0);
             }
             break;
         case 15:
@@ -571,54 +1294,54 @@ sub_05551() {
             PlayUISound(local_6 + 104);
             break;
         case 17:
-            StartScript(16258, local_7, local_6);
+            StartScript(script_03F82, local_7, local_6);
             break;
         case 18:
-            StartScript(16549, local_7, local_6);
+            StartScript(script_040A5, local_7, local_6);
             break;
         case 19:
-            StartScript(16721, local_7, local_6);
+            StartScript(script_04151, local_7, local_6);
             break;
         }
     } else if (local_14 == 7) {
         switch (local_17) {
         case 0:
-            StartScript(12988, local_7, local_6);
+            StartScript(script_032BC, local_7, local_6);
             break;
         case 1:
-            StartScript(14114, local_7, local_6);
+            StartScript(script_03722, local_7, local_6);
             break;
         case 2:
-            StartScript(15485, local_7, local_6);
+            StartScript(script_03C7D, local_7, local_6);
             break;
         case 3:
-            StartScript(13350, local_7, local_6);
+            StartScript(script_03426, local_7, local_6);
             break;
         case 4:
-            StartScript(13753, local_7, local_6);
+            StartScript(script_035B9, local_7, local_6);
             break;
         case 7:
-            StartScript(14391, local_7, local_6);
+            StartScript(script_03837, local_7, local_6);
             break;
         case 8:
-            StartScript(14598, local_7, local_6);
+            StartScript(script_03906, local_7, local_6);
             break;
         case 5:
-            StartScript(14847, local_7, local_6);
+            StartScript(script_039FF, local_7, local_6);
             break;
         case 6:
-            StartScript(15173, local_7, local_6);
+            StartScript(script_03B45, local_7, local_6);
             break;
         case 9:
-            StartScript(15671, local_7, local_6);
+            StartScript(script_03D37, local_7, local_6);
             break;
         case 10:
-            StartScript(15898, local_7, local_6);
+            StartScript(script_03E1A, local_7, local_6);
             if (local_11) {
-                StartScript(16121, local_11, 0);
+                StartScript(script_03EF9, local_11, 0);
             }
             if (local_12) {
-                StartScript(16121, local_12, 0);
+                StartScript(script_03EF9, local_12, 0);
             }
             break;
         case 15:
@@ -640,54 +1363,54 @@ sub_05551() {
             PlayUISound(local_6 + 105);
             break;
         case 17:
-            StartScript(16357, local_7, local_6);
+            StartScript(script_03FE5, local_7, local_6);
             break;
         case 18:
-            StartScript(16592, local_7, local_6);
+            StartScript(script_040D0, local_7, local_6);
             break;
         case 19:
-            StartScript(16785, local_7, local_6);
+            StartScript(script_04191, local_7, local_6);
             break;
         }
     } else if (local_14 == 9) {
         switch (local_17) {
         case 0:
-            StartScript(13066, local_7, local_6);
+            StartScript(script_0330A, local_7, local_6);
             break;
         case 1:
-            StartScript(14171, local_7, local_6);
+            StartScript(script_0375B, local_7, local_6);
             break;
         case 2:
-            StartScript(15500, local_7, local_6);
+            StartScript(script_03C8C, local_7, local_6);
             break;
         case 3:
-            StartScript(13491, local_7, local_6);
+            StartScript(script_034B3, local_7, local_6);
             break;
         case 4:
-            StartScript(13894, local_7, local_6);
+            StartScript(script_03646, local_7, local_6);
             break;
         case 7:
-            StartScript(14448, local_7, local_6);
+            StartScript(script_03870, local_7, local_6);
             break;
         case 8:
-            StartScript(14655, local_7, local_6);
+            StartScript(script_0393F, local_7, local_6);
             break;
         case 5:
-            StartScript(14925, local_7, local_6);
+            StartScript(script_03A4D, local_7, local_6);
             break;
         case 6:
-            StartScript(15251, local_7, local_6);
+            StartScript(script_03B93, local_7, local_6);
             break;
         case 9:
-            StartScript(15728, local_7, local_6);
+            StartScript(script_03D70, local_7, local_6);
             break;
         case 10:
-            StartScript(15958, local_7, local_6);
+            StartScript(script_03E56, local_7, local_6);
             if (local_11) {
-                StartScript(16168, local_11, 0);
+                StartScript(script_03F28, local_11, 0);
             }
             if (local_12) {
-                StartScript(16168, local_12, 0);
+                StartScript(script_03F28, local_12, 0);
             }
             break;
         case 15:
@@ -709,54 +1432,54 @@ sub_05551() {
             PlayUISound(local_6 + 106);
             break;
         case 17:
-            StartScript(16414, local_7, local_6);
+            StartScript(script_0401E, local_7, local_6);
             break;
         case 18:
-            StartScript(16635, local_7, local_6);
+            StartScript(script_040FB, local_7, local_6);
             break;
         case 19:
-            StartScript(16828, local_7, local_6);
+            StartScript(script_041BC, local_7, local_6);
             break;
         }
     } else if (local_14 == 10) {
         switch (local_17) {
         case 0:
-            StartScript(13123, local_7, local_6);
+            StartScript(script_03343, local_7, local_6);
             break;
         case 1:
-            StartScript(14270, local_7, local_6);
+            StartScript(script_037BE, local_7, local_6);
             break;
         case 2:
-            StartScript(15557, local_7, local_6);
+            StartScript(script_03CC5, local_7, local_6);
             break;
         case 3:
-            StartScript(13548, local_7, local_6);
+            StartScript(script_034EC, local_7, local_6);
             break;
         case 4:
-            StartScript(13951, local_7, local_6);
+            StartScript(script_0367F, local_7, local_6);
             break;
         case 7:
-            StartScript(14505, local_7, local_6);
+            StartScript(script_038A9, local_7, local_6);
             break;
         case 8:
-            StartScript(14712, local_7, local_6);
+            StartScript(script_03978, local_7, local_6);
             break;
         case 5:
-            StartScript(14996, local_7, local_6);
+            StartScript(script_03A94, local_7, local_6);
             break;
         case 6:
-            StartScript(15322, local_7, local_6);
+            StartScript(script_03BDA, local_7, local_6);
             break;
         case 9:
-            StartScript(15785, local_7, local_6);
+            StartScript(script_03DA9, local_7, local_6);
             break;
         case 10:
-            StartScript(16018, local_7, local_6);
+            StartScript(script_03E92, local_7, local_6);
             if (local_11) {
-                StartScript(16215, local_11, 0);
+                StartScript(script_03F57, local_11, 0);
             }
             if (local_12) {
-                StartScript(16215, local_12, 0);
+                StartScript(script_03F57, local_12, 0);
             }
             break;
         case 15:
@@ -778,19 +1501,19 @@ sub_05551() {
             PlayUISound(local_6 + 107);
             break;
         case 17:
-            StartScript(16471, local_7, local_6);
+            StartScript(script_04057, local_7, local_6);
             break;
         case 18:
-            StartScript(16678, local_7, local_6);
+            StartScript(script_04126, local_7, local_6);
             break;
         case 19:
-            StartScript(16871, local_7, local_6);
+            StartScript(script_041E7, local_7, local_6);
             break;
         }
     } else {
         switch (local_17) {
         case 0:
-            StartScript(13166, local_7, local_6);
+            StartScript(script_0336E, local_7, local_6);
             break;
         case 13:
             PlayUISound(local_6 + 108);
@@ -1949,6 +2672,57 @@ sub_08E09() {
         g_landingDistance = LandingDistanceXZ();
         local_3 += 1;
     } while (local_3 < 60);
+    if (local_10 < g_landingDistance) {
+        SetShotSpeed(local_4);
+        g_landingDistance = local_10;
+    }
+    local_2 = 0;
+    return local_2;
+}
+
+sub_08F8E() {
+    var local_2, local_3, local_4, local_6, local_7, local_8, local_9, local_10, local_11;
+    local_10 = g_landingDistance;
+    local_4 = ShotSpeed();
+    local_6 = 0.25f;
+    local_11 = 0;
+    local_9 = 0;
+    local_8 = g_landingDistance < g_aimDistance;
+    local_3 = 0;
+    do {
+        local_7 = local_8;
+        if (local_7) {
+            if (!AddShotSpeed(local_6)) {
+                local_6 = local_6 * 0.5f;
+                local_11 += 1;
+                if (local_11 > 3) {
+                    SimulateShot();
+                    return 0;
+                }
+            } else {
+                local_11 = 0;
+            }
+        } else {
+            AddShotSpeed(local_6 | HI);
+            local_11 = 0;
+        }
+        sub_090BB(g_landingDistance);
+        SimulateShot();
+        g_landingDistance = LandingDistanceXZ();
+        g_overshoot = g_landingDistance - g_aimDistance;
+        if (fabsf(g_overshoot) < 0.1f) {
+            return 1;
+        }
+        local_8 = g_landingDistance < g_aimDistance;
+        if (local_7 != local_8) {
+            local_6 = local_6 * 0.5f;
+            local_9 += 1;
+            if (local_9 >= 3) {
+                return 1;
+            }
+        }
+        local_3 += 1;
+    } while (local_3 < 30);
     if (local_10 < g_landingDistance) {
         SetShotSpeed(local_4);
         g_landingDistance = local_10;

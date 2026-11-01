@@ -1,4 +1,486 @@
-// ct_award.db: 1 events, 1 subroutines (tools/kerovm_decompile.py)
+// ct_award.db: 1 events, 44 subroutines (tools/kerovm_decompile.py)
+
+script_01581(arg0, arg1) {
+    var local_2;
+L01583:
+    local_2 = Random() % 2;
+    Wait(60);
+    SetShapePrimitiveTexture(arg0, 5, 0, 12);
+    Wait(4);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    if (local_2 == 0) {
+        Wait(90);
+    } else {
+        Wait(60);
+    }
+    goto L01583;
+}
+
+script_015D3(arg0, arg1) {
+    PlayUISound(arg1 + 196);
+    Wait(13);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(68);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    end_event();
+    return;
+}
+
+script_0160C(arg0, arg1) {
+    PlayUISound(arg1 + 197);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 5, 0, 3);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(39);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    end_event();
+    return;
+}
+
+script_01693(arg0, arg1) {
+    PlayUISound(arg1 + 199);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 5, 0, 4);
+    Wait(129);
+    SetShapePrimitiveTexture(arg0, 5, 0, 1);
+    end_event();
+    return;
+}
+
+script_01705(arg0, arg1) {
+    PlayUISound(arg1 + 173);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 1, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 5, 1, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 5, 1, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 5, 1, 2);
+    Wait(38);
+    SetShapePrimitiveTexture(arg0, 5, 1, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 5, 1, 1);
+    end_event();
+    return;
+}
+
+script_01792(arg0, arg1) {
+    PlayUISound(arg1 + 174);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 1, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 5, 1, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 5, 1, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 5, 1, 2);
+    Wait(25);
+    SetShapePrimitiveTexture(arg0, 5, 1, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 5, 1, 1);
+    end_event();
+    return;
+}
+
+script_01858(arg0, arg1) {
+    PlayUISound(arg1 + 176);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 5, 1, 7);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 5, 1, 8);
+    Wait(34);
+    SetShapePrimitiveTexture(arg0, 5, 1, 1);
+    end_event();
+    return;
+}
+
+script_018A6(arg0, arg1) {
+    PlayUISound(arg1 + 173);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 3, 0, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 3, 0, 2);
+    Wait(38);
+    SetShapePrimitiveTexture(arg0, 3, 0, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+script_01933(arg0, arg1) {
+    PlayUISound(arg1 + 174);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 3, 0, 3);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 5);
+    Wait(18);
+    SetShapePrimitiveTexture(arg0, 3, 0, 2);
+    Wait(25);
+    SetShapePrimitiveTexture(arg0, 3, 0, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+script_019F9(arg0, arg1) {
+    PlayUISound(arg1 + 176);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(34);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+script_01A47(arg0, arg1) {
+    PlayUISound(arg1 + 182);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(23);
+    SetShapePrimitiveTexture(arg0, 5, 0, 3);
+    Wait(43);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 5, 0, 0);
+    end_event();
+    return;
+}
+
+script_01AAA(arg0, arg1) {
+    PlayUISound(arg1 + 183);
+    Wait(3);
+    SetShapePrimitiveTexture(arg0, 5, 0, 2);
+    Wait(51);
+    SetShapePrimitiveTexture(arg0, 5, 0, 0);
+    end_event();
+    return;
+}
+
+script_01B46(arg0, arg1) {
+    PlayUISound(arg1 + 185);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 5, 0, 4);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 5, 0, 5);
+    Wait(17);
+    SetShapePrimitiveTexture(arg0, 5, 0, 6);
+    end_event();
+    return;
+}
+
+script_01B94(arg0, arg1) {
+    PlayUISound(arg1 + 135);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(52);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_01BCD(arg0, arg1) {
+    PlayUISound(arg1 + 136);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_01C3F(arg0, arg1) {
+    PlayUISound(arg1 + 138);
+    Wait(26);
+    SetShapePrimitiveTexture(arg0, 0, 0, 3);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_01C78(arg0, arg1) {
+    PlayUISound(arg1 + 135);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(52);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_01CB1(arg0, arg1) {
+    PlayUISound(arg1 + 136);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    Wait(44);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_01D23(arg0, arg1) {
+    PlayUISound(arg1 + 138);
+    Wait(26);
+    SetShapePrimitiveTexture(arg0, 0, 0, 3);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    end_event();
+    return;
+}
+
+script_01D5C(arg0, arg1) {
+    PlayUISound(arg1 + 163);
+    Wait(17);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(41);
+    SetShapePrimitiveTexture(arg0, 2, 0, 3);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 2, 0, 4);
+    Wait(144);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+script_01DBF(arg0, arg1) {
+    PlayUISound(arg1 + 164);
+    Wait(4);
+    SetShapePrimitiveTexture(arg0, 2, 0, 5);
+    Wait(47);
+    SetShapePrimitiveTexture(arg0, 2, 0, 6);
+    Wait(29);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+script_01E54(arg0, arg1) {
+    PlayUISound(arg1 + 166);
+    Wait(2);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 2, 0, 8);
+    Wait(48);
+    SetShapePrimitiveTexture(arg0, 2, 0, 9);
+    end_event();
+    return;
+}
+
+script_01EA2(arg0, arg1) {
+    PlayUISound(arg1 + 163);
+    Wait(17);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(41);
+    SetShapePrimitiveTexture(arg0, 2, 0, 3);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 2, 0, 4);
+    Wait(144);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+script_01F05(arg0, arg1) {
+    PlayUISound(arg1 + 164);
+    Wait(4);
+    SetShapePrimitiveTexture(arg0, 2, 0, 5);
+    Wait(47);
+    SetShapePrimitiveTexture(arg0, 2, 0, 6);
+    Wait(29);
+    SetShapePrimitiveTexture(arg0, 2, 0, 1);
+    end_event();
+    return;
+}
+
+script_01F9A(arg0, arg1) {
+    PlayUISound(arg1 + 166);
+    Wait(2);
+    SetShapePrimitiveTexture(arg0, 2, 0, 2);
+    Wait(30);
+    SetShapePrimitiveTexture(arg0, 2, 0, 8);
+    Wait(48);
+    SetShapePrimitiveTexture(arg0, 2, 0, 9);
+    end_event();
+    return;
+}
+
+script_0204B(arg0, arg1) {
+    PlayUISound(arg1 + 85);
+    end_event();
+    return;
+}
+
+script_02093(arg0, arg1) {
+    PlayUISound(arg1 + 87);
+    Wait(19);
+    SetShapePrimitiveTexture(arg0, 3, 1, 1);
+    Wait(111);
+    SetShapePrimitiveTexture(arg0, 3, 1, 0);
+    end_event();
+    return;
+}
+
+script_020CC(arg0, arg1) {
+    PlayUISound(arg1 + 154);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(50);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_02105(arg0, arg1) {
+    PlayUISound(arg1 + 155);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 3, 0, 8);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_02177(arg0, arg1) {
+    PlayUISound(arg1 + 157);
+    Wait(25);
+    SetActorAnimChannelNodeFlag(arg0, 6, 1);
+    Wait(45);
+    SetActorAnimChannelNodeFlag(arg0, 6, 0);
+    end_event();
+    return;
+}
+
+script_021AC(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_2 = GetResultsCharacterPart(arg0, 0);
+    local_3 = GetResultsCharacterPart(arg0, 1);
+    local_4 = GetResultsCharacterPart(arg0, 2);
+    PlayUISound(arg1 + 145);
+    Wait(1);
+    SetShapePrimitiveTexture(local_2, 3, 0, 8);
+    SetShapePrimitiveTexture(local_3, 3, 0, 8);
+    SetShapePrimitiveTexture(local_4, 3, 0, 8);
+    Wait(50);
+    SetShapePrimitiveTexture(local_2, 3, 0, 7);
+    SetShapePrimitiveTexture(local_3, 3, 0, 7);
+    SetShapePrimitiveTexture(local_4, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_02247(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_2 = GetResultsCharacterPart(arg0, 0);
+    local_3 = GetResultsCharacterPart(arg0, 1);
+    local_4 = GetResultsCharacterPart(arg0, 2);
+    PlayUISound(arg1 + 146);
+    Wait(6);
+    SetShapePrimitiveTexture(local_2, 3, 0, 8);
+    SetShapePrimitiveTexture(local_3, 3, 0, 8);
+    SetShapePrimitiveTexture(local_4, 3, 0, 8);
+    Wait(40);
+    SetShapePrimitiveTexture(local_2, 3, 0, 7);
+    SetShapePrimitiveTexture(local_3, 3, 0, 7);
+    SetShapePrimitiveTexture(local_4, 3, 0, 7);
+    end_event();
+    return;
+}
+
+script_0237D(arg0, arg1) {
+    var local_2, local_3, local_4;
+    local_2 = GetResultsCharacterPart(arg0, 0);
+    local_3 = GetResultsCharacterPart(arg0, 1);
+    local_4 = GetResultsCharacterPart(arg0, 2);
+    PlayUISound(arg1 + 148);
+    Wait(25);
+    SetActorAnimChannelNodeFlag(local_2, 6, 1);
+    SetActorAnimChannelNodeFlag(local_3, 6, 1);
+    SetActorAnimChannelNodeFlag(local_4, 6, 1);
+    Wait(45);
+    SetActorAnimChannelNodeFlag(local_2, 6, 0);
+    SetActorAnimChannelNodeFlag(local_3, 6, 0);
+    SetActorAnimChannelNodeFlag(local_4, 6, 0);
+    end_event();
+    return;
+}
+
+script_02484(arg0, arg1) {
+    PlayUISound(arg1 + 94);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 0, 0, 7);
+    Wait(15);
+    SetShapePrimitiveTexture(arg0, 0, 0, 1);
+    Wait(155);
+    SetShapePrimitiveTexture(arg0, 0, 0, 0);
+    end_event();
+    return;
+}
+
+script_0250B(arg0, arg1) {
+    PlayUISound(arg1 + 96);
+    Wait(1);
+    SetShapePrimitiveTexture(arg0, 0, 0, 6);
+    Wait(40);
+    SetShapePrimitiveTexture(arg0, 0, 0, 5);
+    Wait(60);
+    SetShapePrimitiveTexture(arg0, 0, 0, 0);
+    end_event();
+    return;
+}
+
+script_02592(arg0, arg1) {
+    PlayUISound(arg1 + 13);
+    Wait(5);
+    SetShapePrimitiveTexture(arg0, 3, 0, 3);
+    Wait(151);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+script_02604(arg0, arg1) {
+    PlayUISound(arg1 + 15);
+    Wait(9);
+    SetShapePrimitiveTexture(arg0, 3, 0, 5);
+    Wait(474);
+    SetShapePrimitiveTexture(arg0, 3, 0, 1);
+    end_event();
+    return;
+}
+
+script_0268B(arg0, arg1) {
+    PlayUISound(arg1 + 5);
+    Wait(12);
+    SetShapePrimitiveTexture(arg0, 0, 0, 4);
+    Wait(145);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    end_event();
+    return;
+}
+
+script_026FD(arg0, arg1) {
+    PlayUISound(arg1 + 7);
+    Wait(6);
+    SetShapePrimitiveTexture(arg0, 0, 0, 3);
+    Wait(157);
+    SetShapePrimitiveTexture(arg0, 0, 0, 6);
+    Wait(162);
+    SetShapePrimitiveTexture(arg0, 0, 0, 2);
+    end_event();
+    return;
+}
 
 sub_027BC(arg0, arg1) {
     SetModelPendingAnim(arg0, arg1);
@@ -101,47 +583,47 @@ event_0(arg0, arg1) {
             switch (local_12) {
             case 0:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(5587, local_7, local_8);
+                StartScript(script_015D3, local_7, local_8);
                 break;
             case 1:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(6727, local_7, local_8);
+                StartScript(script_01A47, local_7, local_8);
                 break;
             case 2:
                 SwitchAnimAndLoop(local_7, 2);
-                StartScript(8267, local_7, local_8);
+                StartScript(script_0204B, local_7, local_8);
                 break;
             case 3:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(5893, local_7, local_8);
+                StartScript(script_01705, local_7, local_8);
                 break;
             case 4:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(6310, local_7, local_8);
+                StartScript(script_018A6, local_7, local_8);
                 break;
             case 7:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(7060, local_7, local_8);
+                StartScript(script_01B94, local_7, local_8);
                 break;
             case 8:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(7288, local_7, local_8);
+                StartScript(script_01C78, local_7, local_8);
                 break;
             case 5:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(7516, local_7, local_8);
+                StartScript(script_01D5C, local_7, local_8);
                 break;
             case 6:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(7842, local_7, local_8);
+                StartScript(script_01EA2, local_7, local_8);
                 break;
             case 9:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(8396, local_7, local_8);
+                StartScript(script_020CC, local_7, local_8);
                 break;
             case 10:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(8620, local_3 + 1, local_8);
+                StartScript(script_021AC, local_3 + 1, local_8);
                 break;
             case 15:
                 SwitchAnimAndLoop(local_7, 1);
@@ -169,15 +651,15 @@ event_0(arg0, arg1) {
                 break;
             case 17:
                 SwitchAnimAndLoop(local_7, 2);
-                StartScript(9348, local_7, local_8);
+                StartScript(script_02484, local_7, local_8);
                 break;
             case 18:
                 SwitchAnimAndLoop(local_7, 2);
-                StartScript(9618, local_7, local_8);
+                StartScript(script_02592, local_7, local_8);
                 break;
             case 19:
                 SwitchAnimAndLoop(local_7, 2);
-                StartScript(9867, local_7, local_8);
+                StartScript(script_0268B, local_7, local_8);
                 break;
             }
             SetModelPendingAnim(local_7, 0);
@@ -193,57 +675,57 @@ event_0(arg0, arg1) {
             switch (local_13) {
             case 0:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(5779, local_10, local_8);
+                StartScript(script_01693, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 1:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(6982, local_10, local_8);
+                StartScript(script_01B46, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 2:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(8339, local_10, local_8);
+                StartScript(script_02093, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 3:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(6232, local_10, local_8);
+                StartScript(script_01858, local_10, local_8);
                 SetModelPendingAnim(local_10, 5);
                 break;
             case 4:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(6649, local_10, local_8);
+                StartScript(script_019F9, local_10, local_8);
                 SetModelPendingAnim(local_10, 5);
                 break;
             case 7:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(7231, local_10, local_8);
+                StartScript(script_01C3F, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 8:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(7459, local_10, local_8);
+                StartScript(script_01D23, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 5:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(7764, local_10, local_8);
+                StartScript(script_01E54, local_10, local_8);
                 SetModelPendingAnim(local_10, 5);
                 break;
             case 6:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(8090, local_10, local_8);
+                StartScript(script_01F9A, local_10, local_8);
                 SetModelPendingAnim(local_10, 5);
                 break;
             case 9:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(8567, local_10, local_8);
+                StartScript(script_02177, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 10:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(9085, (local_3 == 0) + 1, local_8);
+                StartScript(script_0237D, (local_3 == 0) + 1, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 15:
@@ -278,17 +760,17 @@ event_0(arg0, arg1) {
                 break;
             case 17:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(9483, local_10, local_8);
+                StartScript(script_0250B, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 18:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(9732, local_10, local_8);
+                StartScript(script_02604, local_10, local_8);
                 SetModelPendingAnim(local_10, 5);
                 break;
             case 19:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(9981, local_10, local_8);
+                StartScript(script_026FD, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             }
@@ -390,37 +872,37 @@ event_0(arg0, arg1) {
         local_8 = 0;
         switch (local_12) {
         case 0:
-            StartScript(5644, local_7, local_8);
+            StartScript(script_0160C, local_7, local_8);
             break;
         case 1:
-            StartScript(6826, local_7, local_8);
+            StartScript(script_01AAA, local_7, local_8);
             break;
         case 2:
-            StartScript(8267, local_7, local_8);
+            StartScript(script_0204B, local_7, local_8);
             break;
         case 3:
-            StartScript(6034, local_7, local_8);
+            StartScript(script_01792, local_7, local_8);
             break;
         case 4:
-            StartScript(6451, local_7, local_8);
+            StartScript(script_01933, local_7, local_8);
             break;
         case 7:
-            StartScript(7117, local_7, local_8);
+            StartScript(script_01BCD, local_7, local_8);
             break;
         case 8:
-            StartScript(7345, local_7, local_8);
+            StartScript(script_01CB1, local_7, local_8);
             break;
         case 5:
-            StartScript(7615, local_7, local_8);
+            StartScript(script_01DBF, local_7, local_8);
             break;
         case 6:
-            StartScript(7941, local_7, local_8);
+            StartScript(script_01F05, local_7, local_8);
             break;
         case 9:
-            StartScript(8453, local_7, local_8);
+            StartScript(script_02105, local_7, local_8);
             break;
         case 10:
-            StartScript(8775, local_6 + 1, local_8);
+            StartScript(script_02247, local_6 + 1, local_8);
             break;
         case 15:
             StartSfx(local_8 + 127, 100);
@@ -441,13 +923,13 @@ event_0(arg0, arg1) {
             PlayUISound(local_8 + 116);
             break;
         case 17:
-            StartScript(9348, local_7, local_8);
+            StartScript(script_02484, local_7, local_8);
             break;
         case 18:
-            StartScript(9618, local_7, local_8);
+            StartScript(script_02592, local_7, local_8);
             break;
         case 19:
-            StartScript(9867, local_7, local_8);
+            StartScript(script_0268B, local_7, local_8);
             break;
         }
         Wait(10);
@@ -487,47 +969,47 @@ event_0(arg0, arg1) {
             switch (local_12) {
             case 0:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(5587, local_7, local_8);
+                StartScript(script_015D3, local_7, local_8);
                 break;
             case 1:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(6727, local_7, local_8);
+                StartScript(script_01A47, local_7, local_8);
                 break;
             case 2:
                 SwitchAnimAndLoop(local_7, 2);
-                StartScript(8267, local_7, local_8);
+                StartScript(script_0204B, local_7, local_8);
                 break;
             case 3:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(5893, local_7, local_8);
+                StartScript(script_01705, local_7, local_8);
                 break;
             case 4:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(6310, local_7, local_8);
+                StartScript(script_018A6, local_7, local_8);
                 break;
             case 7:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(7060, local_7, local_8);
+                StartScript(script_01B94, local_7, local_8);
                 break;
             case 8:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(7288, local_7, local_8);
+                StartScript(script_01C78, local_7, local_8);
                 break;
             case 5:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(7516, local_7, local_8);
+                StartScript(script_01D5C, local_7, local_8);
                 break;
             case 6:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(7842, local_7, local_8);
+                StartScript(script_01EA2, local_7, local_8);
                 break;
             case 9:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(8396, local_7, local_8);
+                StartScript(script_020CC, local_7, local_8);
                 break;
             case 10:
                 SwitchAnimAndLoop(local_7, 1);
-                StartScript(8620, local_3 + 1, local_8);
+                StartScript(script_021AC, local_3 + 1, local_8);
                 break;
             case 15:
                 SwitchAnimAndLoop(local_7, 1);
@@ -555,15 +1037,15 @@ event_0(arg0, arg1) {
                 break;
             case 17:
                 SwitchAnimAndLoop(local_7, 2);
-                StartScript(9348, local_7, local_8);
+                StartScript(script_02484, local_7, local_8);
                 break;
             case 18:
                 SwitchAnimAndLoop(local_7, 2);
-                StartScript(9618, local_7, local_8);
+                StartScript(script_02592, local_7, local_8);
                 break;
             case 19:
                 SwitchAnimAndLoop(local_7, 2);
-                StartScript(9867, local_7, local_8);
+                StartScript(script_0268B, local_7, local_8);
                 break;
             }
             SetModelPendingAnim(local_7, 0);
@@ -582,57 +1064,57 @@ event_0(arg0, arg1) {
             switch (local_13) {
             case 0:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(5779, local_10, local_8);
+                StartScript(script_01693, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 1:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(6982, local_10, local_8);
+                StartScript(script_01B46, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 2:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(8339, local_10, local_8);
+                StartScript(script_02093, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 3:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(6232, local_10, local_8);
+                StartScript(script_01858, local_10, local_8);
                 SetModelPendingAnim(local_10, 5);
                 break;
             case 4:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(6649, local_10, local_8);
+                StartScript(script_019F9, local_10, local_8);
                 SetModelPendingAnim(local_10, 5);
                 break;
             case 7:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(7231, local_10, local_8);
+                StartScript(script_01C3F, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 8:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(7459, local_10, local_8);
+                StartScript(script_01D23, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 5:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(7764, local_10, local_8);
+                StartScript(script_01E54, local_10, local_8);
                 SetModelPendingAnim(local_10, 5);
                 break;
             case 6:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(8090, local_10, local_8);
+                StartScript(script_01F9A, local_10, local_8);
                 SetModelPendingAnim(local_10, 5);
                 break;
             case 9:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(8567, local_10, local_8);
+                StartScript(script_02177, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 10:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(9085, (local_3 == 0) + 1, local_8);
+                StartScript(script_0237D, (local_3 == 0) + 1, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 15:
@@ -667,17 +1149,17 @@ event_0(arg0, arg1) {
                 break;
             case 17:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(9483, local_10, local_8);
+                StartScript(script_0250B, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             case 18:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(9732, local_10, local_8);
+                StartScript(script_02604, local_10, local_8);
                 SetModelPendingAnim(local_10, 5);
                 break;
             case 19:
                 SwitchAnimAndLoop(local_10, 3);
-                StartScript(9981, local_10, local_8);
+                StartScript(script_026FD, local_10, local_8);
                 SetModelPendingAnim(local_10, 0);
                 break;
             }
@@ -761,4 +1243,315 @@ event_0(arg0, arg1) {
     }
     SetResultsPhase(2);
     end;
+}
+
+sub_03FCF() {
+    var local_2, local_3, local_4, local_5, local_6;
+    if (CheckMusicEnabled()) {
+        AmbientSoundChannelIfEnabled(11);
+    }
+    SetResultsPhase(6);
+    PlayStreamTrackAndShowMessage(0, 0);
+    local_5 = GetResultsValue(3);
+    PreloadMusicTrack(61);
+    Wait(10);
+    local_3 = GetResultsCharacterPart(local_5 + 1, 0);
+    SetActorPos(local_3, 0, 0, 0);
+    OrActorExtraDataFlagBits(local_3, 0x4000000);
+    local_4 = GetResultsCharacterPart(!local_5 + 1, 0);
+    SetActorPos(local_4, 0, 0, 0);
+    OrActorExtraDataFlagBits(local_4, 0x4000000);
+    local_5 = GetResultsCharacterPart(5, 0);
+    ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetCameraMode(0);
+    SetVecXYZ(-5.5232f, 0.8905f, -14.014f);
+    AxisAngleToSceneRotation(0, 0, 0, 0);
+    SetCameraFov(15.5f);
+    SwitchAnimAndLoop(local_3, 32768);
+    SetModelPendingAnim(local_3, 32769);
+    StartScript(script_01581, local_3, 0);
+    SwitchAnimAndLoop(local_4, 32768);
+    SetModelPendingAnim(local_4, 32769);
+    SwitchAnimAndLoop(local_5, 0);
+    SetModelPendingAnim(local_5, 1);
+    InitSecondGrowState(1);
+    Wait(30);
+    PlayStreamTrackAndShowLocalizedMessage(61, 137, 138, 139, 140, 141);
+    Wait(90);
+    PlayStreamTrackAndShowLocalizedMessage(0, 142, 143, 144, 145, 146);
+L0412E:
+    SetResultsPhaseStep(2);
+    Wait(1);
+    do {
+        Wait(1);
+        local_6 = GetResultsValue(5);
+    } while (local_6 + 2 == 0);
+    if (local_6 == 0) {
+        if (TrySpendResultsMoney(3500)) {
+            SetFrogGrowth1(7);
+            ApplyUnlockMask(1 << 7);
+            SwitchAnimAndHold(local_3, 32770);
+            SwitchAnimAndHold(local_4, 32770);
+            SwitchAnimAndHold(local_5, 2);
+            PlayUISoundAndShowLocalizedMessage(40, 147, 148, 149, 150, 151);
+            Wait(131);
+            PlayUISoundAndShowLocalizedMessage(51, 152, 153, 154, 155, 156);
+            SetResultsPhase(7);
+            Wait(90);
+            return 1;
+        }
+        PlayStreamTrackAndShowLocalizedMessage(0, 157, 158, 159, 160, 161);
+    } else if (local_6 == 1) {
+        PlayUISoundAndShowLocalizedMessage(41, 162, 163, 164, 165, 166);
+        SwitchAnimAndHold(local_3, 32771);
+        SwitchAnimAndHold(local_4, 32771);
+        SwitchAnimAndHold(local_5, 3);
+        Wait(60);
+        PlayUISoundAndShowLocalizedMessage(50, 167, 168, 169, 170, 171);
+    } else {
+        goto L0412E;
+    }
+    Wait(90);
+    local_2 = 0;
+    return local_2;
+}
+
+sub_0425A() {
+    var local_2, local_3, local_4, local_5, local_6;
+    if (CheckMusicEnabled()) {
+        AmbientSoundChannelIfEnabled(11);
+    }
+    SetResultsPhase(6);
+    PlayStreamTrackAndShowMessage(0, 0);
+    local_5 = GetResultsValue(3);
+    local_3 = GetResultsCharacterPart(local_5 + 1, 0);
+    SetActorPos(local_3, 0, 0, 0);
+    OrActorExtraDataFlagBits(local_3, 0x4000000);
+    local_4 = GetResultsCharacterPart(!local_5 + 1, 0);
+    SetActorPos(local_4, 0, 0, 0);
+    OrActorExtraDataFlagBits(local_4, 0x4000000);
+    SetShapePrimitiveTexture(local_4, 2, 0, 1);
+    local_5 = GetResultsCharacterPart(5, 0);
+    ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetCameraMode(0);
+    SetVecXYZ(-5.5232f, 0.8905f, -14.514f);
+    AxisAngleToSceneRotation(0, 0, 0, 0);
+    SetCameraFov(15.5f);
+    SwitchAnimAndLoop(local_3, 32768);
+    SetModelPendingAnim(local_3, 32769);
+    StartScript(script_01581, local_3, 0);
+    SwitchAnimAndLoop(local_4, 32768);
+    SetModelPendingAnim(local_4, 32769);
+    SwitchAnimAndLoop(local_5, 0);
+    SetModelPendingAnim(local_5, 1);
+    PreloadMusicTrack(63);
+    InitSecondGrowState(1);
+    Wait(10);
+    PlayStreamTrackAndShowLocalizedMessage(63, 172, 173, 174, 175, 176);
+    Wait(90);
+    if (SetResultToCurrentLanguage() != 1) {
+        PlayStreamTrackAndShowLocalizedMessage(0, 177, 178, 179, 180, 181);
+    }
+    Wait(120);
+    if (SetResultToCurrentLanguage() != 1) {
+        PlayStreamTrackAndShowLocalizedMessage(0, 182, 183, 184, 185, 186);
+    }
+    Wait(80);
+    PlayStreamTrackAndShowLocalizedMessage(0, 187, 188, 189, 190, 191);
+L04406:
+    SetResultsPhaseStep(2);
+    Wait(1);
+    do {
+        Wait(1);
+        local_6 = GetResultsValue(5);
+    } while (local_6 + 2 == 0);
+    if (local_6 == 0) {
+        if (TrySpendResultsMoney(5000)) {
+            SwitchAnimAndHold(local_3, 32770);
+            SwitchAnimAndHold(local_4, 32770);
+            SwitchAnimAndHold(local_5, 2);
+            PlayUISoundAndShowLocalizedMessage(40, 192, 193, 194, 150, 151);
+            Wait(82);
+            PlayUISoundAndShowLocalizedMessage(53, 195, 196, 197, 198, 199);
+            SetFrogGrowth1(4);
+            ApplyUnlockMask(1 << 10);
+            SetResultsPhase(7);
+            Wait(120);
+            return 1;
+        }
+        PlayStreamTrackAndShowLocalizedMessage(0, 200, 158, 159, 160, 201);
+    } else if (local_6 == 1) {
+        PlayUISoundAndShowLocalizedMessage(41, 162, 202, 164, 203, 166);
+        SwitchAnimAndHold(local_3, 32771);
+        SwitchAnimAndHold(local_4, 32771);
+        SwitchAnimAndHold(local_5, 3);
+        Wait(60);
+        PlayUISoundAndShowLocalizedMessage(52, 204, 205, 206, 207, 208);
+        Wait(60);
+        PlayUISound(17);
+    } else {
+        goto L04406;
+    }
+    Wait(120);
+    local_2 = 0;
+    return local_2;
+}
+
+sub_04540() {
+    var local_2, local_3, local_4, local_5, local_6;
+    if (CheckMusicEnabled()) {
+        AmbientSoundChannelIfEnabled(11);
+    }
+    SetResultsPhase(6);
+    PlayStreamTrackAndShowMessage(0, 0);
+    local_5 = GetResultsValue(3);
+    PreloadMusicTrack(46);
+    Wait(10);
+    PlayStreamTrackAndShowMessage(46, 0);
+    Wait(30);
+    local_3 = GetResultsCharacterPart(local_5 + 1, 0);
+    SetActorPos(local_3, 0, 0, 0);
+    OrActorExtraDataFlagBits(local_3, 0x4000000);
+    local_4 = GetResultsCharacterPart(!local_5 + 1, 0);
+    SetActorPos(local_4, 0, 0, 0);
+    OrActorExtraDataFlagBits(local_4, 0x4000000);
+    local_5 = GetResultsCharacterPart(5, 0);
+    ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetCameraMode(0);
+    SetVecXYZ(-5.5232f, 0.8905f, -14.014f);
+    AxisAngleToSceneRotation(0, 0, 0, 0);
+    SetCameraFov(15.5f);
+    SwitchAnimAndLoop(local_3, 32768);
+    SetModelPendingAnim(local_3, 32769);
+    StartScript(script_01581, local_3, 0);
+    SwitchAnimAndLoop(local_4, 32768);
+    SetModelPendingAnim(local_4, 32769);
+    SwitchAnimAndLoop(local_5, 0);
+    SetModelPendingAnim(local_5, 1);
+    PreloadMusicTrack(46);
+    InitSecondGrowState(1);
+    Wait(60);
+    PlayStreamTrackAndShowLocalizedMessage(0, 209, 210, 211, 212, 213);
+    Wait(90);
+    PlayStreamTrackAndShowLocalizedMessage(0, 214, 215, 216, 217, 218);
+L046B7:
+    SetResultsPhaseStep(2);
+    Wait(1);
+    do {
+        Wait(1);
+        local_6 = GetResultsValue(5);
+    } while (local_6 + 2 == 0);
+    if (local_6 == 0) {
+        if (TrySpendResultsMoney(6000)) {
+            SwitchAnimAndHold(local_3, 32770);
+            SwitchAnimAndHold(local_4, 32770);
+            SwitchAnimAndHold(local_5, 2);
+            PlayUISoundAndShowLocalizedMessage(40, 219, 220, 221, 150, 151);
+            Wait(90);
+            PlayUISound(54);
+            PlayStreamTrackAndShowLocalizedMessage(0, 222, 223, 224, 225, 226);
+            SetFrogGrowth1(9);
+            ApplyUnlockMask(1 << 13);
+            SetResultsPhase(7);
+            Wait(120);
+            return 1;
+        }
+        PlayStreamTrackAndShowLocalizedMessage(0, 227, 158, 159, 160, 228);
+    } else if (local_6 == 1) {
+        PlayUISoundAndShowLocalizedMessage(41, 162, 229, 164, 230, 166);
+        SwitchAnimAndHold(local_3, 32771);
+        SwitchAnimAndHold(local_4, 32771);
+        SwitchAnimAndHold(local_5, 3);
+        Wait(75);
+        PlayUISound(55);
+        PlayStreamTrackAndShowLocalizedMessage(0, 231, 232, 233, 231, 234);
+    } else {
+        goto L046B7;
+    }
+    Wait(120);
+    local_2 = 0;
+    return local_2;
+}
+
+sub_047F1() {
+    var local_2, local_3, local_4, local_5, local_6;
+    if (CheckMusicEnabled()) {
+        AmbientSoundChannelIfEnabled(11);
+    }
+    SetResultsPhase(6);
+    PlayStreamTrackAndShowMessage(0, 0);
+    local_5 = GetResultsValue(3);
+    local_3 = GetResultsCharacterPart(local_5 + 1, 0);
+    SetActorPos(local_3, 0, 0, 0);
+    OrActorExtraDataFlagBits(local_3, 0x4000000);
+    local_4 = GetResultsCharacterPart(!local_5 + 1, 0);
+    SetActorPos(local_4, 0, 0, 0);
+    OrActorExtraDataFlagBits(local_4, 0x4000000);
+    local_5 = GetResultsCharacterPart(5, 0);
+    ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
+    SetCameraMode(0);
+    SetVecXYZ(-5.5232f, 0.8905f, -14.014f);
+    AxisAngleToSceneRotation(-1.0f, 0, 0, 0.015f);
+    SetCameraFov(15.5f);
+    SwitchAnimAndLoop(local_3, 32768);
+    SetModelPendingAnim(local_3, 32769);
+    StartScript(script_01581, local_3, 0);
+    SwitchAnimAndLoop(local_4, 32768);
+    SetModelPendingAnim(local_4, 32769);
+    SwitchAnimAndLoop(local_5, 0);
+    SetModelPendingAnim(local_5, 1);
+    PreloadMusicTrack(65);
+    InitSecondGrowState(1);
+    Wait(50);
+    PlayStreamTrackAndShowLocalizedMessage(65, 235, 236, 237, 238, 239);
+    Wait(90);
+    if (SetResultToCurrentLanguage() != 1) {
+        PlayStreamTrackAndShowLocalizedMessage(0, 240, 241, 242, 243, 244);
+    }
+    Wait(90);
+    PlayUISound(18);
+    Wait(30);
+    PlayUISound(19);
+    if (SetResultToCurrentLanguage() != 1) {
+        PlayStreamTrackAndShowLocalizedMessage(0, 245, 246, 247, 248, 249);
+    }
+    Wait(80);
+    PlayStreamTrackAndShowLocalizedMessage(0, 250, 251, 252, 253, 254);
+L049A7:
+    SetResultsPhaseStep(2);
+    Wait(1);
+    do {
+        Wait(1);
+        local_6 = GetResultsValue(5);
+    } while (local_6 + 2 == 0);
+    if (local_6 == 0) {
+        if (TrySpendResultsMoney(7777)) {
+            SwitchAnimAndHold(local_3, 32770);
+            SwitchAnimAndHold(local_4, 32770);
+            SwitchAnimAndHold(local_5, 2);
+            PlayUISoundAndShowLocalizedMessage(40, 255, 256, 257, 150, 151);
+            Wait(67);
+            PlayUISoundAndShowLocalizedMessage(57, 258, 259, 260, 261, 262);
+            SetFrogGrowth1(10);
+            ApplyUnlockMask(1 << 15);
+            SetResultsPhase(7);
+            Wait(120);
+            return 1;
+        }
+        PlayStreamTrackAndShowLocalizedMessage(0, 263, 158, 159, 160, 264);
+    } else if (local_6 == 1) {
+        PlayUISoundAndShowLocalizedMessage(41, 162, 265, 164, 266, 166);
+        SwitchAnimAndHold(local_3, 32771);
+        SwitchAnimAndHold(local_4, 32771);
+        SwitchAnimAndHold(local_5, 3);
+        Wait(70);
+        PlayUISoundAndShowLocalizedMessage(56, 267, 268, 269, 270, 271);
+        Wait(1);
+        PlayUISound(20);
+    } else {
+        goto L049A7;
+    }
+    Wait(120);
+    local_2 = 0;
+    return local_2;
 }
