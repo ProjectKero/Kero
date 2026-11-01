@@ -5,7 +5,6 @@
 #include "game/GetReflectionAngle.h"
 #include "dolphin/mtx.h"
 #include "game/MathConstants.h"
-#include <dolphin/mtx.h>
 #include "game/FastSqrt.h"
 #include "game/NormalizeQuat.h"
 #include "game/QuatInvert.h"

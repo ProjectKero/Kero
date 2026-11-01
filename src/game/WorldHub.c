@@ -104,7 +104,6 @@
 
 SelectScreenState g_selectScreenState;
 
-extern u8 g_fuvConflicts[][4];
 
 Vec g_worldHubCameraRestPos = {0.0f, 1.2f, -4.5f};
 

@@ -151,7 +151,6 @@ GXColor g_attractSlotColors[8] = {
 /* The attract-mode course sequence: the step StartNewGameSetup is on
  * (-1 before the first) and the g_levelTable indices it plays. */
 s8 g_attractCourseStep = 4;
-extern u16 g_attractCourseOrder[6];
 
 
 /* The shake scale of the attract screen's overlay, vertical and horizontal. */

@@ -56,6 +56,9 @@ extern u8 g_useEventTick;
 
 extern u8 g_strokePlayThrowKind;
 
+/* A counter the course scripts use, kept in game/StrokePlay.c (KeroNatives reads it). */
+extern u8 g_scriptCounter;
+
 extern u8 g_strokePlayCameraStarted;
 
 extern f32 g_strokePlayFrozenPower; /* the power meter value the stop press froze */

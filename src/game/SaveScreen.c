@@ -53,8 +53,6 @@
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
 
-extern void *g_saveFileComments[6]; /* a per-language table indexed by GetLanguage()'s return value, like
-                                * g_saveMessageTexts[6] */
 
 /* A save screen phase (g_saveScreenStateHandlers, indexed by `state->phase`;
  * slots 3 and 4 share WaitAndFadeSaveScreenTransition). Returns the phase to

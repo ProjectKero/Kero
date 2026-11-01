@@ -111,7 +111,6 @@ u8 g_strokePlayThrowKind;
 u8 g_scriptCounter;
 u8 g_useEventTick;
 
-extern u8 g_strokePlayAngleVariant;  /* rotating sub-index (0-3) selecting the case 4/10/11/12/13/18 angle/kind variant */
 
 
 /* Per-player character/costume selection lookup, see
@@ -159,7 +158,6 @@ GXColor g_strokePlaySlotColors[8] = {
     { 0xE8, 0x80, 0xF0, 0xFF },
 };
 
-extern u8 g_scriptCounter;
 
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex);

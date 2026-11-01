@@ -4,7 +4,6 @@
 #include "game/MathConstants.h"
 #include "game/RotatePoint.h"
 #include "game/TransformPoints.h"
-#include "game/MathConstants.h" // IWYU pragma: keep
 #include "game/MtxRowConcat.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/MtxTranspose44.h"

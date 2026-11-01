@@ -14,7 +14,6 @@
 #include "game/SceneViewCameras.h"
 #include "game/UpdateSceneViewCornerShot.h"
 #include "game/Vec3Math.h"
-#include "dolphin/mtx.h"
 
 /**
  * @note Address: 0x8008319C

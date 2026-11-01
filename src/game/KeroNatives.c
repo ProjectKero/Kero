@@ -110,7 +110,6 @@ typedef struct {
     u16 low6 : 6;
 } PackedField1A;
 
-extern u8 g_scriptCounter;
 
 /**
  * @note Address: 0x8002A34C

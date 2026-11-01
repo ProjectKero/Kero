@@ -4,7 +4,6 @@
 #include "game/FormatLangSuffixedFilename.h"
 
 /* The language-suffix table, defined in game/GameStates.c. */
-extern char g_langFileSuffixes[6][4];
 
 /**
  * @note Address: 0x800056C0

@@ -47,7 +47,6 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "game/KeroVM.h"
 #include "game/ActorCode.h"
 #include "game/AnimationNodeState.h"
-#include "game/ActorAlloc.h"
 #include "game/ActorTreeOps.h"
 #include "game/OctreeCollision.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"

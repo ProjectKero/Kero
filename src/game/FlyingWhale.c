@@ -6,7 +6,6 @@
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "dolphin/mtx.h"
-#include <dolphin/mtx.h>
 #include "game/RingBufferEntryHelpers.h"
 #include "game/FlyingWhale.h"
 #include <stddef.h>

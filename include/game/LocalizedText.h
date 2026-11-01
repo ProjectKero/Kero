@@ -91,9 +91,15 @@ extern char **g_selectionDescriptions[6];
  * (a save screen's 1-based messageKind picks message messageKind - 1). */
 extern char **g_saveMessageTexts[6];
 
+/* The save screen's per-language file comments, indexed by GetLanguage()'s return value. */
+extern void *g_saveFileComments[6];
+
 /* Every ordered pair of distinct values 0-2, for (mode0, mode1); picked by a
  * random 0-5 roll in character select and by SortLevelTransitionPlayers. */
 extern u8 g_holeModePairs[6][2];
+
+/* Per hub-world course, which others it conflicts with (WorldHub's FUV object lists). */
+extern u8 g_fuvConflicts[34][4];
 
 /* Per character (characterId): the rival's LevelTransitionPlayer.frogKind in
  * a Champion mode course (SetupChampionCourseHole). */

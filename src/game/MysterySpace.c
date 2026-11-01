@@ -15,7 +15,6 @@
 #include <stddef.h>
 #include "game/GetMysterySpaceRadius.h"
 #include "dolphin/mtx.h"
-#include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/MysterySpace.h"
 #include "game/RenderPipeline.h"
