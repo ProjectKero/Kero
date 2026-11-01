@@ -803,7 +803,6 @@ config.libs = [
             Object(Matching, "game/ChampionIntro.c"),
             Object(Matching, "game/WorkerThread.c"),
             Object(Matching, "game/LoadLevelThread.c"),
-            Object(Matching, "game/LoadDvdAssetEntry.c"),
             Object(Matching, "zlib/crc32.c"),
             Object(Matching, "game/ReleaseObjectPoolNodes.c"),
             Object(Matching, "game/LayoutCatalogDisplay.c"),

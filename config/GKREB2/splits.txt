@@ -735,12 +735,9 @@ game/WorkerThread.c:
 	.text       start:0x800A0B44 end:0x800A0CBC
 
 game/LoadLevelThread.c:
-	.text       start:0x800A0CBC end:0x800A1044
+	.text       start:0x800A0CBC end:0x800A1200
 	.rodata     start:0x8014C908 end:0x8014C990
 	.sdata2     start:0x8029EC50 end:0x8029EC58
-
-game/LoadDvdAssetEntry.c:
-	.text       start:0x800A1044 end:0x800A1200
 
 zlib/crc32.c:
 	.text       start:0x800A1200 end:0x800A145C
