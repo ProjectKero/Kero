@@ -369,7 +369,8 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
  * @note Size: 0x8
  * @note Match: 100%
  *
- * A burst actor's draw callback: returns FALSE so the shape is not drawn.
+ * A burst actor's draw callback: returns FALSE so the shape is not drawn. Nothing else draws the
+ * burst's particles either, so a burst is never visible.
  */
 BOOL SuppressShapeDraw(Actor *node, void *item) {
     return FALSE;
