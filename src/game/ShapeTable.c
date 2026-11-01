@@ -4,11 +4,8 @@
 #include "game/Scene.h"
 #include "game/ShapeTable.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/ShapeRecord.h"
-
-static inline void *AllocFromGameHeap(s32 size) {
-    return Z_Malloc(size);
-}
 
 /**
  * @note Address: 0x8012A5C4

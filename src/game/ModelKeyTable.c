@@ -1,14 +1,11 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/ModelKeyTable.h"
 #include "game/AnimSkeleton.h"
 #include <stddef.h>
 #include "game/ParseResourceBlobAndComputeBounds.h"
-
-static inline void *AllocFromGameHeap(s32 size) {
-    return Z_Malloc(size);
-}
 
 /**
  * @note Address: 0x8013BB58
@@ -121,10 +118,6 @@ ParsedBlobHeader *InsertModelKeyRecordFast(ModelKeyTable *table, const char *key
 }
 
 // Allocates the record copy's buffer.
-static inline void *AllocModelCopy(s32 size) {
-    return Z_Malloc(size);
-}
-
 /**
  * @note Address: 0x8013B860
  * @note Size: 0x108
@@ -137,7 +130,7 @@ static inline void *AllocModelCopy(s32 size) {
  * like LookupModelKeyRecordSlow. Returns NULL if either step fails.
  */
 AnimSkeleton *InsertModelKeyRecordSlow(ModelKeyTable *table, const char *key, void *data, s32 dataSize, void **outData) {
-    void *copy = AllocModelCopy(dataSize);
+    void *copy = AllocFromGameHeap(dataSize);
     ModelKeyNode *node;
     s32 hash;
     s32 bucket;

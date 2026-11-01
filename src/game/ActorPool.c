@@ -1,14 +1,11 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/ActorPool.h"
 #include <stddef.h>
 #include "game/Actor.h"
 #include "game/PoolNodeList.h"
-
-static inline void *AllocFromGameHeap(s32 size) {
-    return Z_Malloc(size);
-}
 
 /**
  * @note Address: 0x8012CCFC

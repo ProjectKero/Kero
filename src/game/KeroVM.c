@@ -6,6 +6,7 @@
 #include "game/WidgetRecords.h"
 #include "game/WidgetRecord.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/PadTriggerPopup.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/KeroCodes.h"
@@ -68,10 +69,6 @@ KeroOp g_keroOps[56] = {
     OpShiftRightArithmetic,                             /* 54 */
     NULL,                                               /* 55 */
 };
-
-static inline void *AllocFromGameHeap(s32 size) {
-    return Z_Malloc(size);
-}
 
 /**
  * @note Address: 0x8013615C
