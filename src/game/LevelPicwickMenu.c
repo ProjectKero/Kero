@@ -1082,13 +1082,18 @@ static inline TextureCacheEntry *GetLevelTexture(s32 index) {
     return &g_levelData->textures[index];
 }
 
+/* The x position of party slot `slot`'s frog marker. */
+static inline s32 GetFrogMarkerX(LevelPicwickMenuState *screen, s32 slot) {
+    return (s32) screen->pairs[4][0].current + slot * 0x43;
+}
+
 /* Draws the frog marker of party slot `slot` over its frame. */
 static inline void DrawFrogMarker(LevelPicwickMenuState *screen, s32 slot, s32 frogKind) {
     s32 x;
     s32 y;
     TextureCacheEntry *texSlot;
 
-    x = (s32) screen->pairs[4][0].current + slot * 0x43;
+    x = GetFrogMarkerX(screen, slot);
     y = screen->pairs[4][1].current;
     texSlot = GetLevelTexture(frogKind + 0xC);
     EnableBlendingA();
@@ -1100,7 +1105,7 @@ static inline void DrawFrogMarker(LevelPicwickMenuState *screen, s32 slot, s32 f
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 99.91% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
+ * @note Match: 99.94% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * The in-level Picwick menu, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateLevelPicwickMenu takes
