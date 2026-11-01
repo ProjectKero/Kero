@@ -59,6 +59,7 @@
 #include "game/SaveSlotState.h"
 #include "game/TextureCacheFade.h"
 #include "game/SfxIds.h"
+#include "game/DolphinRuntimeState.h"
 
 static const Color4f kGroupBColor = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kGroupAColor = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -67,9 +68,7 @@ static const Color4f kGroupAColor = {0.0f, 0.0f, 0.0f, 0.0f};
 static const Color4f kFadeOutStart = {0.0f, 0.0f, 0.0f, 0.0f};
 static const Color4f kFadeOutEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
-extern Actor *g_actorTable[];
 
-extern f32 g_worldHubPlanetTilts[5];
 
 typedef s32 (*PlanetSelectPhaseFn)(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 

@@ -18,6 +18,7 @@
 #include "game/Movie.h"
 #include "game/TexObjCache.h"
 #include "game/VertexFormats.h"
+extern u8 g_textStringBlob[];
 
 /**
  * @note Address: 0x800CEC48
@@ -70,11 +71,8 @@ RingBuffer *g_fontAtlasData;
 
 /* A compressed text asset embedded in the DOL (see InitTextStringData
  * below). */
-extern u8 g_textStringBlob[];
 
 /* Defined in game/DolphinRuntimeState.c. */
-extern FontAtlasContext g_fontAtlas1;
-extern FontAtlasContext g_fontAtlas0;
 
 GlyphTableEntry g_fontGlyphTable0[0xC0] = {
     {0x000, 0x000, 5}, {0x00A, 0x000, 6}, {0x011, 0x000, 8}, {0x01A, 0x000, 18},

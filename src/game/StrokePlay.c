@@ -113,7 +113,6 @@ u8 g_useEventTick;
 
 extern u8 g_strokePlayAngleVariant;  /* rotating sub-index (0-3) selecting the case 4/10/11/12/13/18 angle/kind variant */
 
-extern u8 g_strokePlayRampUp; /* a 2nd, unrelated gate byte selecting the g_strokePlayRamp ramp direction below */
 
 /* Per-player character/costume selection lookup, see
  * InitLevelStateAttractMode's own comment. */

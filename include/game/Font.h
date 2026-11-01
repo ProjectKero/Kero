@@ -82,6 +82,10 @@ typedef struct RingBuffer {
  * data, and the text string data FlushTextRingSegment1/2 read. */
 extern RingBuffer *g_fontAtlasData;
 
+/* The two font atlas contexts; the storage is in game/DolphinRuntimeState.c. */
+extern FontAtlasContext g_fontAtlas0;
+extern FontAtlasContext g_fontAtlas1;
+
 extern RingBuffer *g_textStringData;
 
 /* Localized disc-error message strings: [language][msgType][line], null =

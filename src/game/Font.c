@@ -12,8 +12,6 @@
 #include "game/VertexFormats.h"
 
 
-extern FontAtlasContext g_fontAtlas1; /* real storage in game/DolphinRuntimeState.c */
-extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeState.c */
 
 /**
  * @note Match: 100%
