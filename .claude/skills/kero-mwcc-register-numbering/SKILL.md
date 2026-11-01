@@ -54,6 +54,16 @@ or disassemble anything: use the hook.
   claimed (r31 down) only when none is free. So retail's callee-saved
   registers read as a claim order: the first node coloured in a group claims
   r29, the next r28, and so on.
+- "Lowest" is by register number: once r28 is claimed, a node with no
+  neighbour holding r28 takes r28 even if r29 is also free. So a node that
+  retail colours r29 was selected while r28 was unclaimed or held by one of
+  its neighbours, and a node retail colours r28 was selected after r28 was
+  claimed (by anyone) or claimed it itself because a neighbour held r29.
+  Read retail's colours as these constraints, then let
+  `colour_dfs.py orders` enumerate the select orders; project the solutions
+  onto the suspect nodes to see the families (DrawLevelPicwickMenu: every
+  family needs one of stocked y, level, or the draws base selected before
+  the slot-3 call result, i.e. numbered above a codegen register).
 
 ## How nodes are numbered (backend/CodeGen.c allocate_object_registers)
 
@@ -75,6 +85,39 @@ Lowest to highest:
   result, a cast like `(u8)`) is copy-propagated away: its uses become the
   codegen register. `s32 code = (u8) p->items[i]` -> codegen; without the
   cast -> named object.
+- **Where fresh registers come from, exhaustively** (InstrSelection.c
+  generate_assignment passes the variable's own register to the right-hand
+  generator and only emits `mr var, new` when that generator ignores it).
+  Ignore it: a call (`mr rN, r3`; every non-void call allocates one, used
+  or not, so each call advances the codegen numbering), `?:` with a call in
+  an arm, float to unsigned (a runtime call), and a widening cast of a
+  sub-word load (`(u8)`: `lbz rA; rlwinm rB, rA; mr var, rB`, the rlwinm
+  dies in the peephole). Honour it: loads (select_indirect_operand +
+  Operands_ForceGPR), adds, float to signed (Operands_ConvertFloatToInteger
+  loads straight into it), same-size and pointer casts, EFORCELOAD
+  (force_monadic_operand_register forces the inner value into it). So a
+  32-bit load or an f32 -> s32 conversion can never be a codegen register,
+  whatever cast or comma you wrap it in.
+- **A call result can never be an object.** `@t = rCall` or `named = rCall`
+  is always folded: value numbering deletes the argument move (`mr r3, slot`
+  while r3 still holds the result) and then copy propagation (mode 0 right
+  after VN) replaces every use, so the value lives in the call's `mr rN, r3`
+  register. Nothing in C blocks it: `gInitialObjectList` (copies into it are
+  never propagated) holds only C++ exception objects, and a multi-def
+  variable (`slot` reused for two slots) or an inline wrapper
+  (`GetSlotEntry(n) { return GetResourceSlot(n); }`) propagates the same
+  way. Named locals also sit outside the coalesce window, so a surviving
+  copy into one stays a real `mr`.
+- **IRO temp order is statement order.** Linearization creates the
+  EFORCELOAD/`?:` temps as it walks the function (wrapper test: slot4 @1034,
+  slot3 @1035, level @1036, frog x @1037, tex @1038), so an inline-return
+  temp for an earlier statement is always numbered above one for a later
+  statement; only the loop temps (next phase) and CSE temps come below.
+  A table base shared by two loops (`&g_picwickMenuDraws[0]`) is always an
+  IRO loop temp: `while`, an entry accessor, the loop body as an inline
+  taking the function pointer, and `(&a[i])->f` all compile byte-identical
+  and keep it an IRO temp, so it never becomes a backend (post-codegen)
+  register.
 - **Creation order, not depth.** Named locals number by creation (later =
   lower): a variable declared in a block that comes later in the text is
   below an earlier block's inner locals. To put `player` below `i` but

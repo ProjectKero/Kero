@@ -27,6 +27,9 @@ Usage:
     --graph OUT write the GPR interference graph, simplify order and select
                 colours as JSON (input for colour_dfs.py)
     --trace T   reuse a trace written earlier instead of compiling
+    --write-trace T
+                compile and write the trace to T instead of /tmp/stages.trace
+                (lets several variant compiles run at once)
 
 SRC can be any file (a variant copy); it is compiled with the unit's real
 ninja flags. A compile takes ~13 s.
@@ -57,7 +60,7 @@ def compile_trace(src, unit_src, trace):
     i = next(k for k, a in enumerate(args) if a.endswith('mwcceppc.exe'))
     args[i] = os.path.join(MWCC, 'build/GC_1_3_2/oracle/mwcceppc.exe')
     out = args.index('-o')
-    args[out + 1] = '/tmp/stages_out.o'
+    args[out + 1] = trace + '.o'
     args = [a for a in args if a != '-MMD']
     args[args.index('-c') + 1] = os.path.abspath(src)
     if os.path.exists(trace):
@@ -94,12 +97,13 @@ def main():
     ap.add_argument('stages', nargs='*')
     ap.add_argument('--unit', help='unit source whose flags to use (default: SRC)')
     ap.add_argument('--trace')
+    ap.add_argument('--write-trace')
     ap.add_argument('--names', action='store_true')
     ap.add_argument('--graph')
     ap.add_argument('--calls', action='store_true', help="print calls' clobber lists in full")
     a = ap.parse_args()
 
-    trace = a.trace or '/tmp/stages.trace'
+    trace = a.trace or a.write_trace or '/tmp/stages.trace'
     if not a.trace:
         compile_trace(a.src, a.unit or a.src, trace)
     lines = open(trace, errors='replace').read().split('\n')
