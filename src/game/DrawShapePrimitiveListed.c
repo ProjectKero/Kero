@@ -1,8 +1,8 @@
+#include "game/DrawShapePrimitiveListedFlagged.h"
+#include "game/Actor.h"
 #include <dolphin/types.h>
 #include <stddef.h>
-
 #include "game/ColoredVertexUvArrays.h"
-#include "game/Actor.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawShapePrimitiveListed.h"
 #include "game/ShapeRecord.h"
@@ -10,7 +10,6 @@
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "game/VertexFormats.h"
-
 
 /* Points texture coordinate set i's array at offset 0x18 + i * 4 of each
  * `stride`-byte coloured vertex (after its position, normal and color). */
@@ -119,4 +118,14 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
             DrawPrimitiveStream((u16 *) (vertices + stride * prim->vertexCount), hasColor * 9 + uvSetCount);
         }
     }
+}
+
+/**
+ * @note Address: 0x80059F54
+ * @note Size: 0x4
+ * @note Match: 100%
+ *
+ * No-op stub.
+ */
+void DrawShapePrimitiveListedFlagged(Actor *node, void *item) {
 }

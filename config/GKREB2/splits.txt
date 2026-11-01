@@ -290,11 +290,8 @@ game/BlizzardMonster.c:
 	.data       start:0x8016A7E8 end:0x8016A868
 	.sdata2     start:0x8029DA78 end:0x8029DB10
 
-game/DrawShapePrimitiveListedFlagged.c:
-	.text       start:0x80059F54 end:0x80059F58
-
 game/DrawShapePrimitiveListed.c:
-	.text       start:0x80059F58 end:0x8005A32C
+	.text       start:0x80059F54 end:0x8005A32C
 
 game/UpdateCallbackAnimation.c:
 	.text       start:0x8005A32C end:0x8005A364
