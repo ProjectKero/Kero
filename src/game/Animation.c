@@ -42,6 +42,10 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AnimBlendState.h"
 #include "game/ActorShape.h"
+#include <string.h>
+#include "game/GimmickNatives.h"
+#include "game/RenderPipeline.h"
+#include "game/AlphaBlend.h"
 
 /* One quad of a model's face stream: four corners, each a vertex index and a
  * texture coordinate row index. */
@@ -131,6 +135,450 @@ static inline void AddEdgeRate(Vec *rate, Vec *tmp, Vec *from, s16 *uvFrom, Vec 
     }
 }
 #pragma always_inline reset
+
+/* acc += v * k */
+static inline void AddScaledVec(Vec *acc, Vec *v, f32 k) {
+    ScaleAddVec(acc, v, k, acc);
+}
+
+/* The node's clock in motion ticks (4800 a second). */
+static inline u32 AnimationTick(AnimationNodeState *state) {
+    return (s32) (ANIMATION_TICKS_PER_SECOND * state->time);
+}
+
+/* Artificial: identity, kept for register allocation. */
+static inline f32 PassF32(f32 x) {
+    return x;
+}
+
+/* The header copy FadeTargetDrawCallback edits before installing it. */
+DrawItemList g_drawItemListCopy;
+
+/**
+ * @note Match: 100%
+ */
+void AddTextureKeyframe(Actor *actor) {
+    AnimationKeyframes *keys = &((AnimationNodeState *) actor->extraData)->u.keys;
+
+    keys->timer = 0.0f;
+    keys->keyCount = 0;
+    keys->out0 = 0;
+    keys->index = 0;
+    keys->changed = 0;
+}
+
+/**
+ * @note Address: 0x80032DE4
+ * @note Size: 0x114
+ * @note Match: 100%
+ *
+ * Steps the color keyframe motion built by AppendColorKeyframe: unless
+ * paused (flags bit 0), adds `dt` seconds to the timer and advances
+ * `index` while the timer is past that color's end time. Past the last
+ * color it either loops back to color 0 (flags bit 1) or pauses and rewinds.
+ * Finishes by storing the 0-1 progress through the current entry in
+ * `blend` and clearing `drawCount`.
+ *
+ * One of the case bodies UpdateAnimationNode dispatches to (see
+ * UpdateYawSpinAnimation); `actor` is only used to re-read the extra data on the
+ * pause path.
+ */
+void StepKeyframeTimerAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
+    AnimationColorKeys *keys = &motion->u.colorKeys;
+    u8 index;
+
+    if (!(motion->u.colorKeys.flags & 1)) {
+        keys->timer += dt;
+        while (keys->keyEnd[keys->index] < keys->timer) {
+            if (!(keys->index + 1 < keys->count)) {
+                if (keys->flags & 2) {
+                    keys->index = 0;
+                    keys->timer = 0.0f;
+                } else {
+                    AnimationColorKeys *fresh = &((AnimationNodeState *) actor->extraData)->u.colorKeys;
+                    fresh->flags |= 1;
+                    fresh->timer = 0.0f;
+                    fresh->index = 0;
+                    fresh->blend = 0.0f;
+                }
+                break;
+            }
+            keys->index++;
+        }
+        if (keys->keyStart[keys->index] > keys->timer) {
+            keys->index = 0;
+        }
+    }
+
+    index = keys->index;
+    if (index == 0) {
+        keys->blend = keys->timer / keys->keyStart[1];
+    } else {
+        f32 segStart = keys->keyStart[index];
+        f32 segEnd = keys->keyStart[index + 1];
+        keys->blend = (keys->timer - segStart) / (segEnd - segStart);
+    }
+    keys->drawCount = 0;
+}
+
+/**
+ * @note Address: 0x80032DB4
+ * @note Size: 0x30
+ * @note Match: 100%
+ *
+ * ORs `flags` into animation node `ctx`'s color keyframe flags; if bit 0 of
+ * `flags` is set, also zeroes its timer and blend and restarts it at
+ * color 0.
+ */
+void SetActorModelFlags(Actor *ctx, s32 flags) {
+    AnimationColorKeys *keys = &((AnimationNodeState *) ctx->extraData)->u.colorKeys;
+
+    keys->flags |= flags;
+    if (flags & 1) {
+        f32 val = 0.0f;
+
+        keys->timer = val;
+        keys->index = 0;
+        keys->blend = val;
+    }
+}
+
+/**
+ * @note Address: 0x80032D94
+ * @note Size: 0x20
+ * @note Match: 100%
+ *
+ * Empties the color keyframes of animation node `ctx` (kind 16): no colors,
+ * the timer at 0 and the draw count cleared.
+ */
+void ResetColorKeyframes(Actor *ctx) {
+    AnimationColorKeys *keys = &((AnimationNodeState *) ctx->extraData)->u.colorKeys;
+
+    keys->count = 0;
+    keys->timer = 0.0f;
+    keys->drawCount = 0;
+    keys->timer = 0.0f;
+}
+
+/**
+ * @note Address: 0x80032D40
+ * @note Size: 0x54
+ * @note Match: 100%
+ *
+ * Appends a color keyframe held for `duration` seconds to the actor's
+ * keyframe sub-object (reset by ResetColorKeyframes): stores `color`,
+ * and extends the cumulative end-time table by `duration`. Called by
+ * InitFrogLauncher once per motion-trail entry.
+ */
+void AppendColorKeyframe(Actor *actor, u32 color, f32 duration) {
+    AnimationNodeState *node = actor->extraData;
+    u8 count;
+
+    node->u.colorKeys.colors[node->u.colorKeys.count].packed = color;
+
+    count = node->u.colorKeys.count;
+    if (count == 0) {
+        node->u.colorKeys.keyEnd[count] = duration;
+    } else {
+        node->u.colorKeys.keyEnd[count] = node->u.colorKeys.keyStart[count] + duration;
+    }
+
+    node->u.colorKeys.count += 1;
+}
+
+/**
+ * @note Address: 0x80032CA0
+ * @note Size: 0xA0
+ * @note Match: 100%
+ *
+ * Steps the texture-keyframe motion (kind 17): unless bit 0 of its flags
+ * pauses it, adds `dt` seconds to the timer and moves the key index
+ * forward while the timer is past the current key's threshold, wrapping to
+ * key 0 with the timer reset once the last key is passed. Either way the
+ * current key's item texture and texture id are copied out and the changed
+ * flag cleared. One of the case bodies UpdateAnimationNode dispatches to (see
+ * UpdateYawSpinAnimation); `actor` is unused.
+ */
+void StepTextureKeyframeAnimation(Actor *actor, AnimationNodeState *motion, f32 dt) {
+    AnimationKeyframes *keys = &motion->u.keys;
+
+    if (!(keys->flags & ANIM_KEYS_FLAG_PAUSED)) {
+        keys->timer += dt;
+        while (keys->timer > keys->thresholds[keys->index]) {
+            keys->index++;
+            if (keys->index >= keys->keyCount) {
+                keys->timer = 0.0f;
+                keys->index = 0;
+                break;
+            }
+        }
+    }
+
+    keys->out0 = keys->table0[keys->index];
+    keys->out1 = keys->table1[keys->index];
+    keys->changed = 0;
+}
+
+/**
+ * @note Address: 0x80032C58
+ * @note Size: 0x48
+ * @note Match: 100%
+ *
+ * Sets `flags` on the actor's texture keyframes (kind 17). Setting bit 0
+ * (pause) also rewinds them to their first key.
+ */
+void SetTextureKeyframeFlags(Actor *actor, s32 flags) {
+    AnimationKeyframes *keys = &((AnimationNodeState *) actor->extraData)->u.keys;
+
+    keys->flags |= flags;
+    if (flags & 1) {
+        keys->timer = 0.0f;
+        keys->index = 0;
+        keys->out0 = keys->table0[keys->index];
+        keys->changed = 0;
+    }
+}
+
+/**
+ * @note Address: 0x80032B50
+ * @note Size: 0xE4
+ * @note Match: 100%
+ *
+ * Adds a key to the texture keyframes (kind 17) of the animation node `node`:
+ * the texture id of primitive `primitiveIndex` of shape `shapeIndex`, and
+ * its first draw item's texture, held for `duration` seconds. If the shape
+ * has no such primitive only the duration is added and the returned id is
+ * uninitialized.
+ */
+u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primitiveIndex) {
+    s32 i = 0;
+    AnimationKeyframes *keys = &((AnimationNodeState *) node->extraData)->u.keys;
+    u16 textureId;
+    ShapeRecord *shape = g_scene->shapeTable->entries[shapeIndex].shape;
+    ShapePrimitive *primitive = &shape->firstPrimitive;
+
+    while (i < shape->primitiveCount) {
+        DrawItemList *list = GetTextureCacheSlot(g_renderState.texBindingCache, primitive->textureId);
+
+        if (i == primitiveIndex) {
+            keys->table0[keys->keyCount] = list->items->texIndex;
+            keys->table1[keys->keyCount] = primitive->textureId;
+            textureId = primitive->textureId;
+            break;
+        }
+        i++;
+        primitive = NextShapePrimitive(primitive);
+    }
+    keys->thresholds[keys->keyCount] = duration;
+    keys->keyCount++;
+    return textureId;
+}
+
+/**
+ * @note Address: 0x80032B20
+ * @note Size: 0x30
+ * @note Match: 100%
+ *
+ * Converts `degrees` to radians (`degrees * pi / 180`), clears the actor's
+ * own extra-data +0x10 and +0x12 fields, and stores the radians result at
+ * +0x14.
+ */
+void SetYawSpinRate(Actor *actor, f32 degrees) {
+    f32 radians = 3.1415927f * degrees / 180.0f;
+    AnimationNodeState *extraData = actor->extraData;
+
+    extraData->u.yawSpin.unused10 = 0;
+    extraData = actor->extraData;
+    extraData->u.yawSpin.unused12 = 0;
+    extraData = actor->extraData;
+    extraData->u.yawSpin.rate = radians;
+}
+
+/**
+ * @note Address: 0x80032AC0
+ * @note Size: 0x60
+ * @note Match: 100%
+ *
+ * Animation kind 20: turns the node's parent about Y by its rate for this
+ * frame's `dt`, re-normalizing the parent's basis rows.
+ */
+void UpdateYawSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
+    AlignedMtx44 mtx;
+    Vec *rows;
+
+    RotYToMtx44(mtx.m, state->u.yawSpin.rate * dt);
+    rows = node->parent->rot;
+    TransformAndNormalizeVectors(mtx.m, rows, rows, 3);
+}
+
+/**
+ * @note Address: 0x80032AA4
+ * @note Size: 0x1C
+ * @note Match: 100%
+ *
+ * Stops `actor`'s motion-node fade (mode 0) and disables the actor
+ * (ACTOR_FLAG_DISABLED).
+ */
+void StopFadeAndDisable(Actor *actor) {
+    AnimationNodeState *extraData = actor->extraData;
+    extraData->u.fade.mode = 0;
+    actor->flags |= ACTOR_FLAG_DISABLED;
+}
+
+/**
+ * @note Address: 0x80032A60
+ * @note Size: 0x44
+ * @note Match: 100%
+ *
+ * Reaches into `actor`'s own +0x74 substruct and writes: `kind` to
+ * +0x5, 0.0f to +0x8, `duration` to +0xC,
+ * and `ctx` to +0x20 - unless `ctx`'s own +0x78 field equals the
+ * address of FadeTargetDrawCallback (it is already fading), in which
+ * case +0x14 is left untouched instead of being overwritten with that
+ * callback. Also sets bit 0x20000000 in `actor`'s own +0x10
+ * flags word and always returns 1.
+ */
+s32 ConfigureActorSubStateEffect(Actor *actor, void *ctx, s8 kind, f32 duration) {
+    ActorDrawHook callback = ((Actor *) ctx)->callback;
+    AnimationNodeState *sub = ((Actor *) actor)->extraData;
+
+    if (callback != FadeTargetDrawCallback) {
+        sub->u.fade.prevDraw = callback;
+    }
+    sub->easing = kind;
+    sub->time = 0.0f;
+    sub->duration = duration;
+    sub->u.fade.target = ctx;
+    ((Actor *) actor)->flags |= ACTOR_FLAG_DISABLED;
+    return 1;
+}
+
+/**
+ * @note Address: 0x80032930
+ * @note Size: 0x130
+ * @note Match: 100%
+ *
+ * Starts the fade held by `node`'s state: enables the node, clears the
+ * done flag, sets the mode, installs FadeTargetDrawCallback on the fade's
+ * target node and `onDone` as the completion callback, then runs one step
+ * of the fade with a zero frame time (finishing it at once if the timer is
+ * already up). Always returns 1.
+ */
+s32 StartFadeAnimation(Actor *node, u8 mode, FadeDoneFn onDone) {
+    AnimationNodeState *state = node->extraData;
+    AnimationFade *fade = &state->u.fade;
+
+    node->flags &= ~ACTOR_FLAG_DISABLED;
+    state->flags &= ~ANIMATION_FLAG_DONE;
+    fade->mode = mode;
+    (fade->target)->callback = FadeTargetDrawCallback;
+    fade->onDone = onDone;
+    UpdateFadeAnimation(node, state, 0.03f);
+    return 1;
+}
+
+/**
+ * @note Address: 0x80032840
+ * @note Size: 0xF0
+ * @note Match: 100%
+ *
+ * Kind 27 of UpdateAnimationNode: a timed fade of the node. Mode 1 ends up at
+ * the eased progress, mode 2 at one minus it (both also kept in `amount`).
+ * When the timer finishes it is cleared, the node is disabled, a mode 2
+ * fade shows its target, the mode is cleared and the completion callback,
+ * if any, is called with the fade block.
+ */
+void UpdateFadeAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
+    AnimationFade *fade = &state->u.fade;
+
+    switch (fade->mode) {
+    case 0:
+        break;
+    case 1:
+        fade->amount = AdvanceAnimationProgress(state, dt);
+        fade->remaining = fade->amount;
+        break;
+    case 2:
+        fade->amount = AdvanceAnimationProgress(state, dt);
+        fade->remaining = 1.0f - fade->amount;
+        break;
+    default:
+        break;
+    }
+
+    if (state->flags & ANIMATION_FLAG_DONE) {
+        state->time = 0.0f;
+        node->flags |= ACTOR_FLAG_DISABLED;
+        if (fade->mode == 2) {
+            fade->target->flags |= ACTOR_FLAG_HIDDEN;
+        }
+        fade->mode = 0;
+        if (fade->onDone != NULL) {
+            fade->onDone(fade);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x8003268C
+ * @note Size: 0x1B4
+ * @note Match: 100%
+ *
+ * The draw callback a fade installs on its target node. It finds the
+ * fade node under `root` (the first child of type 8 whose kind is 27),
+ * calls the draw callback the fade replaced, and then, for a fade in mode
+ * 1 or 2, turns on alpha blending and draws the current draw list with its
+ * alpha scaled by the fade's `remaining`: a list with no items has its
+ * channel color's alpha scaled and is installed, a list with items has its
+ * TEV color alpha (0 to 255) set. Always returns 1.
+ */
+BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
+    AnimationNodeState *state;
+    DrawItemList *list;
+    DrawItemList *copy;
+    s32 i = 0;
+    s32 mode;
+
+    for (;; i++) {
+        Actor *node = FindNthChildOfType(root, 8, i);
+
+        if (node != NULL) {
+            state = node->extraData;
+            if (state->kind == ANIMATION_KIND_FADE) {
+                break;
+            }
+        } else {
+            return 1;
+        }
+    }
+
+    if (state->u.fade.prevDraw != NULL) {
+        state->u.fade.prevDraw(root, arg);
+    }
+    list = g_renderState.drawItemList;
+    mode = state->u.fade.mode;
+    if (mode >= 3 || mode < 1) {
+        return 1;
+    }
+
+    EnableAlphaBlend();
+    memcpy(&g_drawItemListCopy, list, sizeof(DrawItemList));
+    copy = &g_drawItemListCopy;
+
+    if (copy->itemCount == 0) {
+        u8 alpha = copy->defaultChanColor.rgba.a * state->u.fade.remaining;
+
+        copy->defaultChanColor.packed = (copy->defaultChanColor.rgba.r << 24) | ((u8) copy->defaultChanColor.rgba.g << 16)
+            | (copy->defaultChanColor.rgba.b << 8) | alpha;
+        SetDrawItemList(copy);
+    } else {
+        u8 *bytes = &copy->tevColor0.rgba.r;
+
+        copy->tevColor0.packed = (bytes[0] << 24) | ((u8) bytes[1] << 16) | (bytes[2] << 8) | (u8) (255.0f * state->u.fade.remaining);
+        SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, copy->tevColor0.packed);
+    }
+    return 1;
+}
 
 /* The u and v tangents of the surface at the quad corner (p, uv), from its
  * edges to its two neighbors on the quad, (pa, uva) and (pb, uvb). */
@@ -506,11 +954,6 @@ void ScatterGroupTextureOffsets(Actor *animationNode, f32 rangeU, f32 rangeV) {
     }
 }
 
-/* acc += v * k */
-static inline void AddScaledVec(Vec *acc, Vec *v, f32 k) {
-    ScaleAddVec(acc, v, k, acc);
-}
-
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
@@ -687,16 +1130,6 @@ void InitUvRotateAnimation(AnimationNodeState *state, Actor *node, s32 entry, f3
     state->u.uv.m[3] = texture->items[entry].indMtx11;
     state->u.uv.angle = 0.0f;
     state->u.uv.rate = PI_F * degreesPerSecond / 180.0f;
-}
-
-/* The node's clock in motion ticks (4800 a second). */
-static inline u32 AnimationTick(AnimationNodeState *state) {
-    return (s32) (ANIMATION_TICKS_PER_SECOND * state->time);
-}
-
-/* Artificial: identity, kept for register allocation. */
-static inline f32 PassF32(f32 x) {
-    return x;
 }
 
 /**
