@@ -1740,13 +1740,13 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
     padBits = pad->held;
 
     {
-        f32 stick[3];
+        Vec stick;
         f32 mag;
 
-        stick[0] = pad->prevStickX / 74.0f;
-        stick[1] = 0.0f;
-        stick[2] = pad->prevStickY / 74.0f;
-        mag = ComputeDistance3D(stick);
+        stick.x = pad->prevStickX / 74.0f;
+        stick.y = 0.0f;
+        stick.z = pad->prevStickY / 74.0f;
+        mag = ComputeDistance3D(&stick.x);
 
         if (mag > 0.0f) {
             f32 scaledCharge;
@@ -1759,7 +1759,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
             }
 
             scaledCharge = levelData->aimCharge * dt;
-            powerDelta = (2.0f * (0.5f * (scaledCharge * stick[2]))) + levelData->sweep.speed;
+            powerDelta = (2.0f * (0.5f * (scaledCharge * stick.z))) + levelData->sweep.speed;
 
             if (powerDelta >= levelData->sweep.maxSpeed) {
                 if (levelData->sweep.speed <= levelData->sweep.maxSpeed) {
@@ -1776,7 +1776,7 @@ void ApplyAttractAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f
                 powerDelta -= levelData->sweep.speed;
             }
 
-            stickDelta = 2.0f * (PI_F * (scaledCharge * stick[0]) / 8.0f);
+            stickDelta = 2.0f * (PI_F * (scaledCharge * stick.x) / 8.0f);
 
             if (fabsf(powerDelta) > kFloatEpsilon || fabsf(stickDelta) > kFloatEpsilon) {
                 anyDelta = TRUE;
