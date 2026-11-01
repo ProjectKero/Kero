@@ -230,15 +230,8 @@ void InitInwardHalfScatterPreset(void **owner, TaskParticle *record) {
     SetSplashParticleFade(*effect, record, 0.5f);
 }
 
-/**
- * @note Address: 0x80089CF4
- * @note Size: 0x30
- * @note Match: 100%
- *
- * Sets up an effect task like ConfigureOutwardScatterEffect: kind 0xD, no
- * vertex array, emitRate 0, emitAccum 512.0f, speed 1.0f, no speed spread.
- */
-void ConfigureInwardHalfScatterEffect(void *task) {
+/* The effect setup ConfigureInwardHalfScatterEffect and ConfigureOutwardScatterEffect share. */
+static inline void FillScatterEffect(void *task) {
     ParticleTask *base = task;
     f32 t2, t1, t0;
 
@@ -251,6 +244,18 @@ void ConfigureInwardHalfScatterEffect(void *task) {
     base->emitAccum = t0;
     base->speed = t1;
     base->speedSpread = t2;
+}
+
+/**
+ * @note Address: 0x80089CF4
+ * @note Size: 0x30
+ * @note Match: 100%
+ *
+ * Sets up an effect task like ConfigureOutwardScatterEffect: kind 0xD, no
+ * vertex array, emitRate 0, emitAccum 512.0f, speed 1.0f, no speed spread.
+ */
+void ConfigureInwardHalfScatterEffect(void *task) {
+    FillScatterEffect(task);
 }
 
 /**
@@ -317,18 +322,7 @@ void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
  * Identical to ConfigureInwardHalfScatterEffect; the game keeps the copies as separate functions.
  */
 void ConfigureOutwardScatterEffect(void *task) {
-    ParticleTask *base = task;
-    f32 t2, t1, t0;
-
-    base->vertexArray = 0;
-    t0 = 512.0f;
-    base->kind = 0xd;
-    t1 = 1.0f;
-    base->emitRate = 0;
-    t2 = 0.0f;
-    base->emitAccum = t0;
-    base->speed = t1;
-    base->speedSpread = t2;
+    FillScatterEffect(task);
 }
 
 /**
