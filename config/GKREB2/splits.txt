@@ -1809,12 +1809,9 @@ game/AnimSkeleton.c:
 	.bss        start:0x802975A8 end:0x802975C0
 	.sdata2     start:0x8029FD50 end:0x8029FD68
 
-game/BlendVertexSkinningWeights.c:
-	.text       start:0x8012B604 end:0x8012B7E4
-	.bss        start:0x802975C0 end:0x802985C0
-
 game/ShapeSkinning.c:
-	.text       start:0x8012B7E4 end:0x8012C390
+	.text       start:0x8012B604 end:0x8012C390
+	.bss        start:0x802975C0 end:0x802985C0
 	.sdata2     start:0x8029FD68 end:0x8029FD78
 
 game/ShapeVertexBuffers.c:
