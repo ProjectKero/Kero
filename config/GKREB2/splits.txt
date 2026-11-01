@@ -554,11 +554,8 @@ game/PlanetSelect.c:
 	.sdata      start:0x8029BD58 end:0x8029BD60
 	.sdata2     start:0x8029E540 end:0x8029E578
 
-game/SortLevelTransitionPlayers.c:
-	.text       start:0x80085054 end:0x800850D0
-
-game/CompareLevelTransitionParamRecords.c:
-	.text       start:0x800850D0 end:0x800851B8
+game/LevelTransition.c:
+	.text       start:0x80085054 end:0x800851B8
 
 game/PickedActors.c:
 	.text       start:0x800851B8 end:0x800867B0
