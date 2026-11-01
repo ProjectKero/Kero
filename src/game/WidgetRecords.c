@@ -59,10 +59,10 @@ BoxMeshTileUV g_widgetBoxMeshTiles[9] = {
         x = 0.0f;                                                                \
         for (col = 0; col < (cols); col += 2) {                                  \
             if ((cols) - col == 3) {                                             \
-                DrawBoxMeshQuad(x, (y0), (y1), (z), 16.0f, (tile), 0x400, (dv)); \
+                DrawBoxMeshQuad(x, x + 16.0f, (y0), (y1), (z), (tile), 0x400, (dv)); \
                 x += 16.0f;                                                      \
             } else {                                                             \
-                DrawBoxMeshQuad(x, (y0), (y1), (z), 32.0f, (tile), 0x800, (dv)); \
+                DrawBoxMeshQuad(x, x + 32.0f, (y0), (y1), (z), (tile), 0x800, (dv)); \
                 x += 32.0f;                                                      \
             }                                                                    \
             if (col == 0 || (cols) - col == 4 || (cols) - col == 3) {            \
@@ -71,21 +71,19 @@ BoxMeshTileUV g_widgetBoxMeshTiles[9] = {
         }                                                                        \
     } while (0)
 
-/* One `width` x (y1 - y0) quad of the box mesh at `x`, textured from
+/* One quad of the box mesh from (x0, y0) to (x1, y1), textured from
  * `tile` (`du` x `dv` texels). */
-static inline void DrawBoxMeshQuad(f32 x, f32 y0, f32 y1, f32 z, f32 width, const BoxMeshTileUV *tile, s16 du,
-                                   s16 dv) {
+static inline void DrawBoxMeshQuad(f32 x0, f32 x1, f32 y0, f32 y1, f32 z, const BoxMeshTileUV *tile, s16 du, s16 dv) {
     s16 v = tile->v;
     s16 u = tile->u;
-    f32 x1 = width + x;
 
-    GXPosition3f32(x, y0, z);
+    GXPosition3f32(x0, y0, z);
     GXTexCoord2s16(u, v);
     GXPosition3f32(x1, y0, z);
     GXTexCoord2s16(u + du, v);
     GXPosition3f32(x1, y1, z);
     GXTexCoord2s16(u + du, v + dv);
-    GXPosition3f32(x, y1, z);
+    GXPosition3f32(x0, y1, z);
     GXTexCoord2s16(u, v + dv);
 }
 
@@ -823,7 +821,7 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
 /**
  * @note Address: 0x800BA164
  * @note Size: 0x604
- * @note Match: 99.39% (fuzzy) 47 (objcmp) 47 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws `record`'s box background as a 9-slice mesh of 32x32 quads
  * covering boxWidth x boxHeight (rounded up to 16-pixel cells, so an odd

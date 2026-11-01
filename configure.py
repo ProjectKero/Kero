@@ -807,7 +807,7 @@ config.libs = [
             Object(Matching, "game/GetActorWorldBounds.c"),
             Object(Matching, "game/DrawPrimitiveStreams.c"),
             Object(Matching, "game/NopCluster_800B9C20.c"),
-            Object(NonMatching, "game/WidgetRecords.c"),  # one retail TU: the widget-record functions share one .sdata2 pool
+            Object(Matching, "game/WidgetRecords.c"),
             Object(Matching, "game/Movie.c"),
             Object(Matching, "game/HelpPopup.c"),
             Object(Matching, "game/DrawNineSliceFrame.c"),
