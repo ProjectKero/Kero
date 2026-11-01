@@ -19,7 +19,7 @@ typedef struct CatalogEntry {
     u8 textCellCount;        /* 0x005 */
     GlyphCell nameCells[32]; /* 0x008 */
     GlyphCell textCells[32]; /* 0x188: the frog's bio or the item's description */
-    f32 rotation[3][3];      /* 0x308 */
+    Mtx33 rotation;          /* 0x308 */
     Vec pos;                 /* 0x32C */
 } CatalogEntry; /* 0x338 */
 

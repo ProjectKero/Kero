@@ -39,7 +39,7 @@ typedef struct ShopState {
     struct PadSlot *pads[4]; /* 0x020 */
     s32 stickRepeatX;        /* 0x030 */
     s32 stickRepeatY;        /* 0x034 */
-    f32 rotation[3][3];      /* 0x038 */
+    Mtx33 rotation;          /* 0x038 */
     f32 stockOffsetX[5];     /* 0x05C: every icon offset eases back to 0 each frame */
     f32 counterOffsetX[3];   /* 0x070 */
     f32 stockOffsetY[5];     /* 0x07C */
