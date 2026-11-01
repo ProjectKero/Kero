@@ -107,7 +107,7 @@ def parse_block(lines, i, indent):
                     break
                 cm = re.match(r'^(case (.*)|default):$', t)
                 if cm:
-                    body, i = parse_block(lines, i + 1, indent + 2)
+                    body, i = parse_block(lines, i + 1, indent + 1)
                     cases.append((cm.group(2) if cm.group(2) is not None else 'default', body))
                 else:
                     i += 1

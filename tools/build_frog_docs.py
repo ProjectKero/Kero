@@ -286,45 +286,58 @@ def main():
     w('')
 
     # --- scripts
-    data = {}
+    groups = defaultdict(list)
+    ncourses = 0
     for path in sorted(glob.glob(os.path.join(ROOT, 'docs/event_scripts_c/*.c'))):
         seqs = defaultdict(lambda: defaultdict(list))
         for fn, ctx, k, e, res in rules.analyse(path):
             seqs[(fn, ctx)][k].append((e.replace('FROG_ENERGY_', ''), res))
         if seqs:
-            data[os.path.basename(path)[:-2]] = seqs
-    total = sum(len(s) for s in data.values())
-    dependent = []
-    for course, s in data.items():
-        for key, bykind in s.items():
+            ncourses += 1
+        for key, bykind in seqs.items():
             by = defaultdict(list)
             for k, seq in bykind.items():
                 by[tuple(seq)].append(k)
-            if len(by) > 1:
-                dependent.append((course, key, by))
+            sig = tuple(sorted((seq, tuple(sorted(ks))) for seq, ks in by.items()))
+            groups[sig].append((os.path.basename(path)[:-2], key))
+    total = sum(len(v) for v in groups.values())
     w('## What the course scripts do to the energy')
     w('')
-    w('`tools/frog_script_rules.py` evaluates every `SetFrogEnergy` call of the %d course scripts that make one, once for each of' % len(data))
-    w('the 15 frog kinds. %d of the %d call sites (a script function, or a case of it) give every frog the same energy. Those' % (total - len(dependent), total))
-    w('that depend on the frog:')
+    w('`tools/frog_script_rules.py` evaluates every `SetFrogEnergy` call in the %d course scripts that make one, once for each of the' % ncourses)
+    w('15 frog kinds (following the `if` chains and the cases of each event). That is %d call sites (a case of an event, or a' % total)
+    w('function) with %d distinct rules. The ones where the frog matters:' % len(groups))
     w('')
-    sig_where = defaultdict(list)
-    for course, key, by in dependent:
-        sig = tuple(sorted((seq, tuple(sorted(ks))) for seq, ks in by.items()))
-        sig_where[sig].append('%s `%s`' % (course, key[0]))
-    for sig, where in sig_where.items():
-        w('- In %s, the calls run in this order, and the last one wins:' % ', '.join(where))
+    for sig, where in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        if len(sig) < 2:
+            continue
+        courses = sorted({c for c, key in where})
+        w('- **%d site(s)** (%s): the energy a frog is set to' % (len(where), ', '.join(courses[:8]) + (', ...' if len(courses) > 8 else '')))
         for seq, ks in sig:
             w('  - %s: %s' % (', '.join(name[k] for k in ks), ' then '.join(e for e, r in seq)))
+    w('')
+    w('The rest give every frog the same result:')
+    w('')
+    for sig, where in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        if len(sig) != 1:
+            continue
+        seq = sig[0][0]
+        cond = '; '.join('%s if %s' % (e, r[0] if r else 'always') if len(r) == 1 else e for e, r in [(x[0], x[1]) for x in seq]) if False else None
+        parts = []
+        for e, r in seq:
+            text = ' && '.join(r) if r else 'always'
+            parts.append('%s (%s)' % (e, text if len(text) < 70 else text[:67] + '...'))
+        w('- %d site(s): %s' % (len(where), ', then '.join(parts)))
     w('')
     dumps = ' '.join(open(f, encoding='utf-8', errors='replace').read() for f in glob.glob(os.path.join(ROOT, 'docs/event_scripts_c/*.c')))
     chains = len(re.findall(r'if \(GetLastUsedItem\(\w+\) != ITEM_FROG_GUARD \|\| \w+ != FROG_KIND_FLY_GUY \|\| \w+ != FROG_KIND_SCRAPPY\)', dumps))
     plain = len(re.findall(r'if \(GetLastUsedItem\(\w+\) != ITEM_FROG_GUARD\) \{', dumps))
     w('Frog Guard: %d sites test `item != Frog Guard` alone before changing the energy, so an active Frog Guard skips the change.' % plain)
-    w('%d other sites guard the call with `item != Frog Guard || kind != Fly Guy || kind != Scrappy`, which is true for every frog' % chains)
-    w('(a kind cannot be both), so there the call always runs and neither the Frog Guard nor the kind test does anything.')
+    w('%d other sites, one in every playable course, guard the call with `item != Frog Guard || kind != Fly Guy || kind != Scrappy`,' % chains)
+    w('which is true for every frog (a kind cannot be both). There the call always runs, so the Frog Guard, Fly Guy and Scrappy are')
+    w('not exempt: it is a bug in the scripts (the test was meant to use `&&`). The bytecode confirms it is not a decompiler')
+    w('slip: it is `NotEqual 7`, `NotEqual 11`, `LogicalOr`, `NotEqual 12`, `LogicalOr`, then a jump over the call that is never')
+    w('taken. It is the second event of the web and the other hazards, and it sets TIRED.')
     w('')
-
     # --- characters
     w('## Characters')
     w('')

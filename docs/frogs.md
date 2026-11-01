@@ -216,24 +216,51 @@ leaves it dizzy, and while the Power-Star is active `SetFrogEnergy` ignores any 
 
 ## What the course scripts do to the energy
 
-`tools/frog_script_rules.py` evaluates every `SetFrogEnergy` call of the 22 course scripts that make one, once for each of
-the 15 frog kinds. 23 of the 26 call sites (a script function, or a case of it) give every frog the same energy. Those
-that depend on the frog:
+`tools/frog_script_rules.py` evaluates every `SetFrogEnergy` call in the 22 course scripts that make one, once for each of the
+15 frog kinds (following the `if` chains and the cases of each event). That is 99 call sites (a case of an event, or a
+function) with 17 distinct rules. The ones where the frog matters:
 
-- In city3 `event_1`, the calls run in this order, and the last one wins:
-  - Skitter, Sebastian, Pouncer, Dipsy, Flippy, King Croaky, Pig Sty: GOOD then TIRED
-  - Binky: HIGH then TIRED
-  - Shakey, Atom, Fly Guy, Scrappy: NORMAL then TIRED
-  - Slugger, Li'l Lunk, Wadsworth: TIRED then TIRED
-- In fire3 `event_1`, fire4 `event_1`, the calls run in this order, and the last one wins:
-  - Li'l Lunk, Shakey: TIRED then GOOD
-  - Atom, Fly Guy, Scrappy: TIRED then NORMAL
-  - Skitter, Sebastian, Slugger, Pouncer, Binky, Wadsworth, Flippy, King Croaky, Pig Sty: TIRED then TIRED
-  - Dipsy: TIRED then VERY_TIRED
+- **19 site(s)** (city1, city3, city5, fire1, fire2, fire3, fire4, green1, ...): the energy a frog is set to
+  - Skitter, Sebastian, Pouncer, Dipsy, Flippy, King Croaky, Pig Sty: GOOD
+  - Binky: HIGH
+  - Shakey, Atom, Fly Guy, Scrappy: NORMAL
+  - Slugger, Li'l Lunk, Wadsworth: TIRED
+- **4 site(s)** (city1, city3, city4, city5): the energy a frog is set to
+  - Atom, Fly Guy, Scrappy: HIGH
+  - Wadsworth: MAX
+  - Skitter, Sebastian, Slugger, Pouncer, Dipsy, Li'l Lunk, Binky, Shakey, Flippy, King Croaky, Pig Sty: VERY_TIRED
+- **2 site(s)** (fire3, fire4): the energy a frog is set to
+  - Li'l Lunk, Shakey: GOOD
+  - Atom, Fly Guy, Scrappy: NORMAL
+  - Skitter, Sebastian, Slugger, Pouncer, Binky, Wadsworth, Flippy, King Croaky, Pig Sty: TIRED
+  - Dipsy: VERY_TIRED
+- **1 site(s)** (city4): the energy a frog is set to
+  - Wadsworth, Flippy, Pig Sty: GOOD
+  - Sebastian, Atom, Fly Guy, Scrappy: NORMAL
+  - Skitter, Slugger, Pouncer, Dipsy, Li'l Lunk, Binky, Shakey, King Croaky: TIRED
+
+The rest give every frog the same result:
+
+- 25 site(s): TIRED (always)
+- 21 site(s): GOOD (local_2 == FLY_KIND_NORMAL), then HIGH (!(local_2 == FLY_KIND_NORMAL) && local_2 == FLY_KIND_GOLD), then DIZZY (!(local_2 == FLY_KIND_GOLD) && !(local_2 == FLY_KIND_NORMAL) && loc...)
+- 7 site(s): TIRED (GetLastUsedItem ( local_2 ) != ITEM_FROG_GUARD)
+- 4 site(s): VERY_TIRED (GetLastUsedItem ( local_3 ) != ITEM_FROG_GUARD)
+- 3 site(s): VERY_TIRED (!(local_4 < 10) && !(local_4 < 2) && !(local_4 == 0) && !(GetLastUs...), then VERY_TIRED (!(local_4 < 20) && !(local_4 < 10) && !(local_4 < 2) && !(local_4 =...), then EXHAUSTED (!(GetLastUsedItem ( local_6 ) == ITEM_POWER_STAR || GetLastUsedItem...)
+- 3 site(s): GOOD (always)
+- 3 site(s): VERY_TIRED (!(local_2 < 10) && !(local_2 < 2) && !(local_2 == 0) && !(GetLastUs...), then VERY_TIRED (!(local_2 < 20) && !(local_2 < 10) && !(local_2 < 2) && !(local_2 =...), then EXHAUSTED (!(GetLastUsedItem ( local_3 ) == ITEM_POWER_STAR || GetLastUsedItem...)
+- 2 site(s): TIRED (GetLastUsedItem ( local_3 ) != ITEM_FROG_GUARD)
+- 1 site(s): VERY_TIRED (!(local_4 < 10) && !(local_4 < 2) && !(local_4 == 0) && !(GetLastUs...), then VERY_TIRED (!(local_4 < 20) && !(local_4 < 10) && !(local_4 < 2) && !(local_4 =...), then EXHAUSTED (!(GetLastUsedItem ( local_5 ) == ITEM_POWER_STAR || GetLastUsedItem...)
+- 1 site(s): VERY_TIRED (!(local_2 < 19) && !(local_2 < 15) && !(local_2 < 11) && !(local_2 ...), then VERY_TIRED (!(local_2 < 23) && !(local_2 < 19) && !(local_2 < 15) && !(local_2 ...), then EXHAUSTED (!(GetLastUsedItem ( local_3 ) == ITEM_POWER_STAR || GetLastUsedItem...)
+- 1 site(s): VERY_TIRED (!(local_3 < 10) && !(local_3 < 2) && !(local_3 == 0) && !(GetLastUs...), then VERY_TIRED (!(local_3 < 20) && !(local_3 < 10) && !(local_3 < 2) && !(local_3 =...), then EXHAUSTED (!(GetLastUsedItem ( local_4 ) == ITEM_POWER_STAR || GetLastUsedItem...)
+- 1 site(s): VERY_TIRED (!(local_5 < 10) && !(local_5 < 2) && !(local_5 == 0) && !(GetLastUs...), then VERY_TIRED (!(local_5 < 20) && !(local_5 < 10) && !(local_5 < 2) && !(local_5 =...), then EXHAUSTED (!(GetLastUsedItem ( local_3 ) == ITEM_POWER_STAR || GetLastUsedItem...)
+- 1 site(s): EXHAUSTED (GetLastUsedItem ( local_5 ) != ITEM_FROG_GUARD)
 
 Frog Guard: 48 sites test `item != Frog Guard` alone before changing the energy, so an active Frog Guard skips the change.
-20 other sites guard the call with `item != Frog Guard || kind != Fly Guy || kind != Scrappy`, which is true for every frog
-(a kind cannot be both), so there the call always runs and neither the Frog Guard nor the kind test does anything.
+20 other sites, one in every playable course, guard the call with `item != Frog Guard || kind != Fly Guy || kind != Scrappy`,
+which is true for every frog (a kind cannot be both). There the call always runs, so the Frog Guard, Fly Guy and Scrappy are
+not exempt: it is a bug in the scripts (the test was meant to use `&&`). The bytecode confirms it is not a decompiler
+slip: it is `NotEqual 7`, `NotEqual 11`, `LogicalOr`, `NotEqual 12`, `LogicalOr`, then a jump over the call that is never
+taken. It is the second event of the web and the other hazards, and it sets TIRED.
 
 ## Characters
 
