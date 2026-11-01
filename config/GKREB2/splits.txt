@@ -2121,14 +2121,8 @@ game/CameraMatrices.c:
 	.sdata2     start:0x802A0088 end:0x802A0098
 
 game/Quat.c:
-	.text       start:0x80142768 end:0x80142C0C
+	.text       start:0x80142768 end:0x801433B4
 	.sdata2     start:0x802A0098 end:0x802A00A0
-
-game/QuatMath.c:
-	.text       start:0x80142C0C end:0x8014323C
-
-game/QuatToMtx44.c:
-	.text       start:0x8014323C end:0x801433B4
 
 game/CatmullRomSpline.c:
 	.text       start:0x801433B4 end:0x801435AC
