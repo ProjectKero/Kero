@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
-void ApplyCustomizationEntry(s32 a, void *b, s32 c);
+struct LevelPicwickMenuState;
+struct LevelData;
+
+void ApplyCustomizationEntry(struct LevelPicwickMenuState *menu, void *entry, struct LevelData *level);
 
 #endif

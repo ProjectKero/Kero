@@ -1800,5 +1800,5 @@ s32 UpdateLevelPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
  * customization block (LevelData + 0x808), a resolved script entry and the
  * level; the arguments are set up but never read.
  */
-void ApplyCustomizationEntry(s32 a, void *b, s32 c) {
+void ApplyCustomizationEntry(LevelPicwickMenuState *menu, void *entry, LevelData *level) {
 }

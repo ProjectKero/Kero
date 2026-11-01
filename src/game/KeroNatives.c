@@ -219,7 +219,6 @@ void OpSetAmbientSoundChannelVolume(KeroFiber *dest, s32 *stack) {
  */
 void OpCheckSoundEngineKeyCache(KeroFiber *dest, s32 *stack) {
     SaveSlotData *slot = g_currentSaveSlot;
-    u8 *state = (u8 *) slot;
     s32 key;
     s32 raw = stack[-1];
     key = raw + 1;
@@ -236,7 +235,7 @@ void OpCheckSoundEngineKeyCache(KeroFiber *dest, s32 *stack) {
         dest->result = 3;
         return;
     }
-    dest->result = state[raw + 9];
+    dest->result = slot->frogGrowth[raw];
 }
 
 /**
@@ -667,7 +666,7 @@ void OpSetActorPos(KeroFiber *dest, s32 *stack) {
  * Sets actor stack[-2]'s pos.x to stack[-1].
  */
 void SetActorPosX(KeroFiber *unused, s32 *stack) {
-    *(f32 *) ((u8 *) stack[-2] + 0x38) = *(f32 *) &stack[-1];
+    ((Actor *) stack[-2])->pos.x = *(f32 *) &stack[-1];
 }
 
 /**
@@ -678,7 +677,7 @@ void SetActorPosX(KeroFiber *unused, s32 *stack) {
  * Sets actor stack[-2]'s pos.y to stack[-1].
  */
 void SetActorPosY(KeroFiber *unused, s32 *stack) {
-    *(f32 *) ((u8 *) stack[-2] + 0x3c) = *(f32 *) &stack[-1];
+    ((Actor *) stack[-2])->pos.y = *(f32 *) &stack[-1];
 }
 
 /**
@@ -689,7 +688,7 @@ void SetActorPosY(KeroFiber *unused, s32 *stack) {
  * Sets actor stack[-2]'s pos.z to stack[-1].
  */
 void SetActorPosZ(KeroFiber *unused, s32 *stack) {
-    *(f32 *) ((u8 *) stack[-2] + 0x40) = *(f32 *) &stack[-1];
+    ((Actor *) stack[-2])->pos.z = *(f32 *) &stack[-1];
 }
 
 /**
@@ -728,7 +727,7 @@ void OpSetActorRenderSlot(KeroFiber *record, s32 *stack) {
     if (base != 0) {
         u32 val = stack[-1];
 
-        ((PackedField1A *) ((u8 *) base + 0x1a))->high10 = val;
+        ((Actor *) base)->renderSlot = val;
 
         if (val <= 0x280) {
             SetActorInSlot(val, (Actor *) stack[-2]);
@@ -912,7 +911,7 @@ void OpGetRenderSlotFlags(KeroFiber *dest, s32 *stack) {
  * Sets bits stack[-1] in the first word of actor stack[-2]'s extraData, if it has one.
  */
 void OpOrActorExtraDataFlagBits(KeroFiber *record, s32 *stack) {
-    void *inner = *(void **) ((u8 *) stack[-2] + 0x74);
+    void *inner = ((Actor *) stack[-2])->extraData;
 
     if (inner != NULL) {
         s32 mask = stack[-1];
@@ -929,7 +928,7 @@ void OpOrActorExtraDataFlagBits(KeroFiber *record, s32 *stack) {
  * Clears bits stack[-1] in the first word of actor stack[-2]'s extraData, if it has one.
  */
 void OpAndcActorExtraDataFlagBits(KeroFiber *record, s32 *stack) {
-    void *inner = *(void **) ((u8 *) stack[-2] + 0x74);
+    void *inner = ((Actor *) stack[-2])->extraData;
 
     if (inner != NULL) {
         s32 mask = stack[-1];
@@ -947,13 +946,13 @@ void OpAndcActorExtraDataFlagBits(KeroFiber *record, s32 *stack) {
  * stack[-3..-1], Y up (SetDirectionBasisLookAt).
  */
 void OpFaceToward(KeroFiber *record, s32 *stack) {
-    u8 *base = (u8 *) stack[-4];
+    Actor *base = (Actor *) stack[-4];
     Vec target;
 
     target.x = *(f32 *) &stack[-3];
     target.y = *(f32 *) &stack[-2];
     target.z = *(f32 *) &stack[-1];
-    SetDirectionBasisLookAt((DirectionBasis *) (base + 0x44), (Vec *) (base + 0x38), &target, &g_unitAxes[1]);
+    SetDirectionBasisLookAt((DirectionBasis *) base->rot, &base->pos, &target, &g_unitAxes[1]);
 }
 
 /**
@@ -1103,7 +1102,7 @@ void OpSetAnimationTracks(KeroFiber *record, s32 *stack) {
  * Sets animation node stack[-2]'s target to stack[-1].
  */
 void OpSetAnimationTarget(KeroFiber *unused, s32 *stack) {
-    *(s32 *) (*(u8 **) ((u8 *) stack[-2] + 0x74)) = stack[-1];
+    *(s32 *) ((Actor *) stack[-2])->extraData = stack[-1];
 }
 
 /**
@@ -2342,6 +2341,8 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
     s32 slotIdx = stack[-3];
     ParticleTask *task = AllocParticleTask(stack[-2], owner + 0x38, NULL, 0, 0x70);
 
+    /* Artificial: particleTasks[slotIdx], addressed by byte offset. */
+
     *(void **) (owner + slotIdx * 4 + 0x68) = task;
 
     if (task != NULL) {
@@ -2368,6 +2369,8 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *st
     u8 *owner = (u8 *) stack[-5];
     s32 slotIdx = stack[-4];
     ParticleTask *task = AllocParticleTask(stack[-3], owner + 0x38, NULL, 0, 0x70);
+
+    /* Artificial: particleTasks[slotIdx], addressed by byte offset. */
 
     *(void **) (owner + slotIdx * 4 + 0x68) = task;
 
@@ -2740,7 +2743,7 @@ void OpGetExtraDataSecondWord(KeroFiber *dest, s32 *stack) {
     void *extraData = actor->extraData;
 
     if (extraData != NULL) {
-        dest->result = *(s32 *) ((u8 *) extraData + 4); /* extra data type unknown here */
+        dest->result = ((s32 *) extraData)[1]; /* extra data type unknown here */
     } else {
         dest->result = 0;
     }
@@ -3769,10 +3772,9 @@ void OpGetRivalWins(KeroFiber *dest, s32 *stack) {
  */
 void OpGetSaveSlotValue(KeroFiber *record, s32 *stack) {
     SaveSlotData *slot = g_currentSaveSlot;
-    u8 *snd = (u8 *) slot;
 
     record->result = 0;
-    if (snd == NULL) {
+    if (slot == NULL) {
         return;
     }
 
@@ -4022,6 +4024,7 @@ void OpQueryShot(KeroFiber *record, s32 *stack) {
         player->cpuAimPoint = stack[-1];
         return;
     case 25:
+        /* Artificial: playerStates[stack[-1]].cpuAimPoint, addressed by byte offset. */
         record->result = *(s32 *) ((u8 *) level + stack[-1] * sizeof(PlayerState) +
                                    offsetof(LevelData, playerStates) + offsetof(PlayerState, cpuAimPoint));
         return;

@@ -745,6 +745,7 @@ void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, s32 *stack) {
     void *task;
 
     task = AllocParticleTask(stack[-2], &owner->pos, (ParticleTaskTickFn) UpdateDelayedEmitter, (s32) UpdateEmitterParticles, 0x70);
+    /* Artificial: particleTasks[idx3], addressed by byte offset. */
     *(void **) ((u8 *) owner + idx3 * 4 + 0x68) = task;
 
     if (task != NULL) {
@@ -2156,6 +2157,8 @@ void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, s32 *stack) {
     if (actor != NULL) {
         ParticleTask *task = AllocParticleTask(stack[-3], &base->pos, NULL, 0, 0x70);
 
+        /* Artificial: particleTasks[index], addressed by byte offset. */
+
         *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
         if (task != NULL) {
@@ -2193,6 +2196,8 @@ void OpSpawnQuadParticleTask(KeroFiber *record, s32 *stack) {
     if (actor != NULL) {
         f32 k2;
         QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
+
+        /* Artificial: particleTasks[index], addressed by byte offset. */
 
         *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
@@ -2292,6 +2297,8 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, s32 *stack) {
         f32 k2;
         QuadParticleTask *task = AllocParticleTask(stack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
 
+        /* Artificial: particleTasks[index], addressed by byte offset. */
+
         *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
         if (task != NULL) {
@@ -2387,6 +2394,8 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, s32 *stack) {
     s32 index = stack[-3];
     ParticleTask *task = AllocParticleTask(stack[-2], &base->pos, (ParticleTaskTickFn) UpdateParticleBoxEmitter, 0, 0x70);
     Actor *src;
+
+    /* Artificial: particleTasks[index], addressed by byte offset. */
 
     *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
@@ -2994,7 +3003,7 @@ void OpSpawnMeshParticleBurstActor(KeroFiber *dest, s32 *stack) {
  * Copies actor stack[-1]'s shapeIndex (+0x14) into actor stack[-2]'s.
  */
 void OpCopyActorShapeIndex(KeroFiber *unused, s32 *stack) {
-    *(u16 *) ((u8 *) stack[-2] + 0x14) = *(u16 *) ((u8 *) stack[-1] + 0x14);
+    ((Actor *) stack[-2])->shapeIndex = ((Actor *) stack[-1])->shapeIndex;
 }
 
 /**
@@ -3079,9 +3088,9 @@ void OpSetSmushySpread(KeroFiber *dest, s32 *stack) {
  */
 void OpInitCloud(KeroFiber *dest, s32 *stack) {
     dest->result = (s32) InitCloud((Actor *) stack[-6], stack[-5], stack[-4],
-        *(u16 *) ((u8 *) stack[-3] + 0x14),
-        *(u16 *) ((u8 *) stack[-2] + 0x14),
-        *(u16 *) ((u8 *) stack[-1] + 0x14));
+        ((Actor *) stack[-3])->shapeIndex,
+        ((Actor *) stack[-2])->shapeIndex,
+        ((Actor *) stack[-1])->shapeIndex);
 }
 
 /**
@@ -3937,7 +3946,7 @@ void RequestSoundTestTransition(KeroFiber *record, s32 *stack) {
  */
 void OpApplyCustomizationEntry(KeroFiber *dest, s32 *stack) {
 
-    ApplyCustomizationEntry((s32) g_levelData + 0x808, (u8 *) GetKeroResource(dest->vm, stack[-1]) + 4, (s32) g_levelData);
+    ApplyCustomizationEntry(&g_levelData->picwickMenu, (u8 *) GetKeroResource(dest->vm, stack[-1]) + 4, g_levelData);
 }
 
 /**
