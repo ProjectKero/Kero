@@ -2338,8 +2338,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, s32 *stack) {
     ParticleTask *task = AllocParticleTask(stack[-2], owner + 0x38, NULL, 0, 0x70);
 
     /* Artificial: particleTasks[slotIdx], addressed by byte offset. */
-
-    *(void **) (owner + slotIdx * 4 + 0x68) = task;
+    *(void **) (owner + offsetof(Actor, particleTasks) + slotIdx * 4) = task;
 
     if (task != NULL) {
         ParticleTemplate *tmpl = GetKeroResource(record->vm, stack[-1]);
@@ -2367,8 +2366,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, s32 *st
     ParticleTask *task = AllocParticleTask(stack[-3], owner + 0x38, NULL, 0, 0x70);
 
     /* Artificial: particleTasks[slotIdx], addressed by byte offset. */
-
-    *(void **) (owner + slotIdx * 4 + 0x68) = task;
+    *(void **) (owner + offsetof(Actor, particleTasks) + slotIdx * 4) = task;
 
     if (task != NULL) {
         PackedParticleTemplate *tmpl = GetKeroResource(record->vm, stack[-2]);
