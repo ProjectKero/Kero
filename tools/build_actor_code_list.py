@@ -88,7 +88,7 @@ NOTES = {
     0x2F: 'the tag actor of a Black Hole (0x2E)',
     0x04: 'Lily Pad: dips and swings under the frog and flings it',
     0x12: 'Frog Teleporter: set up in pairs; the frog spirals in and is flung out',
-    0x13: 'a Techtron target web: a trampoline web with a white-and-red target in the middle (city1/3/4/5; InitTargetWeb); it shares the extra data of the trampoline. A landing in the inner two thirds (the target) runs event 1, further out event 2, which shocks the frog; the script runs the press and launch',
+    0x13: 'a Techtron target web: a trampoline web with a white-and-red target in the middle (city1/3/4/5; InitTargetWeb); it shares the extra data of the trampoline. A landing in the inner two thirds (the target) runs event 1, further out event 2, which the script answers with an ElectricBall on the frog (the shock); the script runs the press and launch',
     0x18: 'the ball of electricity that crackles around the frog',
     0x1F: 'a bonus bubble: a soap bubble worth points (or a combo multiplier) that pops when the frog hits it; 100-200 per course',
     0x25: 'a Bubble Tower\'s bonus bubble (InitBubbleTower): pops only when the frog hits it from above',
