@@ -17,15 +17,15 @@ struct QuadParticleTask;
 struct ParticleEmitter;
 
 /* The emitter callback of the boxed ParticleTask the event handlers build with
- * AllocTask (see UpdateParticleEmitter for the usual one). */
+ * AllocParticleTask (see UpdateParticleEmitter for the usual one). */
 s32 UpdateParticleBoxEmitter(struct ParticleTask *task, f32 dt);
 
 void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item);
 
-/* The emitter tick of a QuadParticleTask (see AllocTask). */
+/* The emitter tick of a QuadParticleTask (see AllocParticleTask). */
 s32 UpdateQuadParticleEmitter(struct QuadParticleTask *task, f32 dt);
 
-/* Steps its particles; AllocTask takes it as userData too. */
+/* Steps its particles; AllocParticleTask takes it as userData too. */
 s32 StepQuadParticles(struct QuadParticleTask *task, f32 dt);
 
 void DrawParticleTaskQuads(struct SceneView *view, Actor *node, void *item);

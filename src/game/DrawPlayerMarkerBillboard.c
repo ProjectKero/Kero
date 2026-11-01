@@ -37,7 +37,7 @@ FloatUvRect g_playerMarkerUvRects[5] = {
     { -0.03125f, 0.71875f, 0.34375f, 0.34375f, { 0x3800, 0x1800, 0x3E00, 0x3000 } },
 };
 
-/* The particle effect presets, by AllocParticleTask kind. */
+/* The particle effect presets, by AllocParticleTaskFromPreset kind. */
 ParticleTaskKind g_particleTaskKinds[10] = {
     { ConfigureSmushySmokeEffect, TickSmushySmokePreset, 0 },
     { ConfigureSmushyFlashEffect, TickSmushyFlashPreset, 0 },
@@ -60,8 +60,8 @@ ParticleTaskKind g_particleTaskKinds[10] = {
  * particles starting at `initPos`, attaches it to `bounds`, and runs the
  * preset's configure hook on it.
  */
-ParticleTask *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
-    ParticleTask *task = AllocTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);
+ParticleTask *AllocParticleTaskFromPreset(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
+    ParticleTask *task = AllocParticleTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);
 
     task->bounds = bounds;
 

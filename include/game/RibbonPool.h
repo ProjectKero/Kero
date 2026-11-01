@@ -64,7 +64,7 @@ typedef struct RibbonPool {
 #define RIBBON_POOL_BUILT 5
 
 typedef struct RibbonPoolParams {
-    s32 taskCount;   /* 0x00: the AllocTask count */
+    s32 taskCount;   /* 0x00: the AllocParticleTask count */
     s32 emitRate;    /* 0x04: the pool's fields of the same names */
     f32 life;        /* 0x08 */
     f32 lifeSpread;  /* 0x0C */

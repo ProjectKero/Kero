@@ -12,6 +12,6 @@ void DrawPlayerMarkerBillboard(struct LevelData *level, struct Actor *actor, s32
 /* Allocates a task of the particle kind `kind` (g_particleTaskKinds) with `count`
  * particles, starting at `initPos`, whose bounds are `bounds`; returns it.
  * `unused` is the carrier actor, which the body never reads. */
-struct ParticleTask *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds);
+struct ParticleTask *AllocParticleTaskFromPreset(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds);
 
 #endif

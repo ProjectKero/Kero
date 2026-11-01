@@ -136,7 +136,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
         }
         SetChannelMtx(RS_MTX_MODEL, worldMtx.m);
         if (pool->texture == -1U) {
-            ResolveTaskManagerTexture(item, pool->textureName);
+            ResolveParticleTaskManagerTexture(item, pool->textureName);
         }
         BindTexture(NO_TEXTURE);
         SetTexObjByIndex(0, pool->texture);
@@ -238,7 +238,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocTask(params->count, NULL, (TaskTickFn) StepNoisePool, 0, 0x18);
+    pool = AllocParticleTask(params->count, NULL, (ParticleTaskTickFn) StepNoisePool, 0, 0x18);
     if (pool != NULL) {
         ((NoisePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
@@ -589,7 +589,7 @@ void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
     GXColor packed5;
     PsPair scale;
 
-    pool = AllocTask(params->taskCount, NULL, (TaskTickFn) UpdateRibbonPool, 0, 0x80);
+    pool = AllocParticleTask(params->taskCount, NULL, (ParticleTaskTickFn) UpdateRibbonPool, 0, 0x80);
     if (pool != NULL) {
         ((RibbonPool **) owner->particleTasks)[index] = pool;
         pool->bounds = owner;
@@ -953,7 +953,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
         }
         SetChannelMtx(RS_MTX_MODEL, worldMtx.m);
         if (pool->texture == -1U) {
-            ResolveTaskManagerTexture(item, pool->textureName);
+            ResolveParticleTaskManagerTexture(item, pool->textureName);
         }
         BindTexture(NO_TEXTURE);
         SetTexObjByIndex(0, pool->texture);
@@ -1056,7 +1056,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
     f32 hueStep;
     s32 i;
 
-    pool = AllocTask(params->count, NULL, (TaskTickFn) StepWavePool, 0, 0x18);
+    pool = AllocParticleTask(params->count, NULL, (ParticleTaskTickFn) StepWavePool, 0, 0x18);
     if (pool != NULL) {
         ((WavePool **) owner->particleTasks)[index] = pool;
         pool->owner = owner;
@@ -1177,7 +1177,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
         BuildRibbonPool(owner, index, params);
         break;
     case 3:
-        pool = AllocTask(p->taskCount, NULL, (TaskTickFn) UpdateTrailPoolEmitter, 0, 0x50);
+        pool = AllocParticleTask(p->taskCount, NULL, (ParticleTaskTickFn) UpdateTrailPoolEmitter, 0, 0x50);
         if (pool != NULL) {
             ((TrailPool **) owner->particleTasks)[index] = pool;
             pool->bounds = owner;

@@ -256,7 +256,7 @@ void InitLevelState(void) {
     AlignedColor4f colorEnd;
 
     ResetScene(g_scene);
-    SetTaskManagerSlot(0, GetResourceSlot(1));
+    SetParticleTaskManagerSlot(0, GetResourceSlot(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();

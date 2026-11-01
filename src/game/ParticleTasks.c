@@ -6,7 +6,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "game/ParticleTasks.h"
-#include "game/TaskManager.h"
+#include "game/ParticleTaskManager.h"
 #include "game/MathConstants.h"
 #include "game/ParticleTask.h"
 #include "game/PsVec.h"
@@ -24,7 +24,7 @@
 #include "game/TrigPoly.h"
 #include "game/fabsf.h"
 
-TaskManager *g_taskManager;
+ParticleTaskManager *g_particleTaskManager;
 
 Vec g_particleGravity[2] = { { 0.0f, -9.8f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
 
@@ -181,8 +181,8 @@ done:
  * if the manager isn't allocated or the slot is empty. Called by
  * SetActorTexturedBlendState and SetParticleQuadBlendState before binding.
  */
-void ResolveTaskManagerTexture(void *ctx, s32 slot) {
-    TaskManager *manager = g_taskManager;
+void ResolveParticleTaskManagerTexture(void *ctx, s32 slot) {
+    ParticleTaskManager *manager = g_particleTaskManager;
     TextureCacheEntry *texture;
     s32 result;
 
@@ -393,12 +393,12 @@ s32 StepParticleTask(ParticleTask *task, f32 dt) {
  * @note Match: 100%
  *
  * Allocates a zeroed task manager with room for `count` tasks, clears its
- * texture slots and installs it as g_taskManager (NULL on allocation
+ * texture slots and installs it as g_particleTaskManager (NULL on allocation
  * failure). Called once from InitScene.
  */
-TaskManager *AllocTaskManager(s32 count) {
-    s32 size = count * sizeof(void *) + sizeof(TaskManager);
-    TaskManager *mgr = Z_Malloc(size);
+ParticleTaskManager *AllocParticleTaskManager(s32 count) {
+    s32 size = count * sizeof(void *) + sizeof(ParticleTaskManager);
+    ParticleTaskManager *mgr = Z_Malloc(size);
 
     if (mgr != NULL) {
         memset(mgr, 0, size);
@@ -412,7 +412,7 @@ TaskManager *AllocTaskManager(s32 count) {
         mgr->textures[6] = NULL;
         mgr->textures[7] = NULL;
     }
-    g_taskManager = mgr;
+    g_particleTaskManager = mgr;
     return mgr;
 }
 
@@ -421,13 +421,13 @@ TaskManager *AllocTaskManager(s32 count) {
  * @note Size: 0xB0
  * @note Match: 100%
  *
- * Empties g_taskManager for the next scene: frees every pooled task and
+ * Empties g_particleTaskManager for the next scene: frees every pooled task and
  * unloads and clears every texture slot. Called from ResetScene.
  */
-void ResetTaskManager(void) {
-    TaskManager *manager;
+void ResetParticleTaskManager(void) {
+    ParticleTaskManager *manager;
 
-    if ((manager = g_taskManager) != NULL) {
+    if ((manager = g_particleTaskManager) != NULL) {
         s32 i;
 
         for (i = 0; i < manager->taskCount; i++) {
@@ -490,7 +490,7 @@ static inline ParticleTask *NewParticleTask(s32 count, void *initVec, s32 (*tick
  *
  * Allocates a task with room for `count` elements of `stride` bytes after
  * its 0x110-byte header and registers it in the first free entry of
- * g_taskManager's pool. Returns NULL if there is no manager or no free
+ * g_particleTaskManager's pool. Returns NULL if there is no manager or no free
  * entry (without allocating), or if the allocation fails (leaving the entry
  * free).
  *
@@ -499,8 +499,8 @@ static inline ParticleTask *NewParticleTask(s32 count, void *initVec, s32 (*tick
  * `stride` are stored at +0xE/+0x1A, 0x70-byte elements have their first
  * float set to -1.0f, and +0xA0 is set to the identity matrix.
  */
-void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, u32 stride) {
-    TaskManager *manager = g_taskManager;
+void *AllocParticleTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, u32 stride) {
+    ParticleTaskManager *manager = g_particleTaskManager;
     s32 maxSlots;
     s32 index;
 

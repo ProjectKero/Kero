@@ -60,25 +60,25 @@ Actor *SpawnSparkleNode(void) {
     ParticleTask *task;
 
     if (node != NULL) {
-        light = AllocTask(0x20, NULL, (TaskTickFn) StepSparkPoolParticles, 0, 0x50);
+        light = AllocParticleTask(0x20, NULL, (ParticleTaskTickFn) StepSparkPoolParticles, 0, 0x50);
         if (light != NULL) {
             InitSparkleLightPool(light, node);
         }
         node->particleTasks[0] = (ParticleTask *) light;
 
-        task = AllocTask(0x80, NULL, (TaskTickFn) TickSparkleFlash, 0, 0x70);
+        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickSparkleFlash, 0, 0x70);
         if (task != NULL) {
             InitSparkleFlashPool(task, node);
         }
         node->particleTasks[1] = task;
 
-        task = AllocTask(0x80, NULL, (TaskTickFn) TickDustCloud, (s32) PullDustCloudParticles, 0x70);
+        task = AllocParticleTask(0x80, NULL, (ParticleTaskTickFn) TickDustCloud, (s32) PullDustCloudParticles, 0x70);
         if (task != NULL) {
             InitDustCloudPool(task, node);
         }
         node->particleTasks[2] = task;
 
-        task = AllocTask(0x40, NULL, (TaskTickFn) TickSmokePuffs, (s32) (TaskTickFn) FadeSmokePuffTail, 0x70);
+        task = AllocParticleTask(0x40, NULL, (ParticleTaskTickFn) TickSmokePuffs, (s32) (ParticleTaskTickFn) FadeSmokePuffTail, 0x70);
         if (task != NULL) {
             InitSmokePuffPool(task, node);
         }
@@ -253,7 +253,7 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
         BindTexture(NO_TEXTURE);
         if (((SparkPool *) item)->texture == -1U) {
-            ResolveTaskManagerTexture(item, ((SparkPool *) item)->textureName);
+            ResolveParticleTaskManagerTexture(item, ((SparkPool *) item)->textureName);
         }
         SetSlotOption(0, 1, 2);
         SetSlotOption(0, 2, 2);
@@ -571,7 +571,7 @@ static void InitDustCloudPool(ParticleTask *task, Actor *node) {
  * +0x18) once it runs out, keeps the emitter on the followed actor at +0xA0
  * when there is one, and flips the spin sign at +0x78. Returns 1.
  *
- * Idle tasks hold AllocTask's identity matrix at +0xA0, so the followed
+ * Idle tasks hold AllocParticleTask's identity matrix at +0xA0, so the followed
  * actor is only read while the countdown runs.
  */
 s32 TickDustCloud(ParticleTask *task, f32 dt) {

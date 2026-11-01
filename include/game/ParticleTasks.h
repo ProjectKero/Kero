@@ -4,26 +4,26 @@
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
-#include "game/TaskManager.h"
+#include "game/ParticleTaskManager.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
 /* A task's per-frame callback. Each one takes its own task type, so it is
  * cast to this type where the task is allocated. */
-typedef s32 (*TaskTickFn)(void *task, f32 dt);
+typedef s32 (*ParticleTaskTickFn)(void *task, f32 dt);
 
-void *AllocTask(s32 count, void *initVec, TaskTickFn tick, s32 userData, u32 stride);
+void *AllocParticleTask(s32 count, void *initVec, ParticleTaskTickFn tick, s32 userData, u32 stride);
 
-void ResetTaskManager(void);
+void ResetParticleTaskManager(void);
 
-TaskManager *AllocTaskManager(s32 count);
+ParticleTaskManager *AllocParticleTaskManager(s32 count);
 
-/* The tick of a ParticleTask (see AllocTask): steps every live particle by
+/* The tick of a ParticleTask (see AllocParticleTask): steps every live particle by
  * `dt` seconds and grows the task's bounds to hold them. Returns how many
  * were stepped. */
 s32 StepParticleTask(struct ParticleTask *task, f32 dt);
 
-void ResolveTaskManagerTexture(void *ctx, s32 slot);
+void ResolveParticleTaskManagerTexture(void *ctx, s32 slot);
 
 f32 RandomSpreadClamped(f32 value, f32 rate, f32 min, f32 max);
 

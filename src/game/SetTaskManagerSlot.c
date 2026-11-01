@@ -6,19 +6,19 @@
 #include "game/TexObjCache.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ParticleTask.h"
-#include "game/TaskManager.h"
+#include "game/ParticleTaskManager.h"
 
 /**
  * @note Address: 0x801361E8
  * @note Size: 0x88
  * @note Match: 100%
  *
- * The release counterpart to AllocTask: finds `task` in the task
+ * The release counterpart to AllocParticleTask: finds `task` in the task
  * manager's pool, frees it and clears its entry, returning TRUE. Returns
  * FALSE if the manager isn't allocated yet or `task` isn't in the pool.
  */
 BOOL FreeTaskFromPool(ParticleTask *task) {
-    TaskManager *manager = g_taskManager;
+    ParticleTaskManager *manager = g_particleTaskManager;
     s32 count;
     s32 i;
 
@@ -44,8 +44,8 @@ BOOL FreeTaskFromPool(ParticleTask *task) {
  * `slot`, loading the texture (unbound) first if needed. Returns -1 if the
  * manager isn't allocated yet or the slot is empty.
  */
-s32 GetTaskManagerSlotId(s32 slot) {
-    TaskManager *manager = g_taskManager;
+s32 GetParticleTaskManagerSlotId(s32 slot) {
+    ParticleTaskManager *manager = g_particleTaskManager;
     TextureCacheEntry *texture;
     s32 result;
 
@@ -69,8 +69,8 @@ s32 GetTaskManagerSlotId(s32 slot) {
  * the manager hasn't been allocated yet. Every game state's init passes
  * slot 0 and resource slot 1.
  */
-void SetTaskManagerSlot(s32 slot, TextureCacheEntry *texture) {
-    TaskManager *manager = g_taskManager;
+void SetParticleTaskManagerSlot(s32 slot, TextureCacheEntry *texture) {
+    ParticleTaskManager *manager = g_particleTaskManager;
 
     if (manager != NULL) {
         manager->textures[slot] = texture;

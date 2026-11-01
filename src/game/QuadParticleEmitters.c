@@ -195,7 +195,7 @@ s32 SetParticleQuadBlendState(void *ctx) {
         BindTexture(NO_TEXTURE);
 
         if ((((ParticleTask *) ctx)->texture + 0x10000) == 0xFFFF) {
-            ResolveTaskManagerTexture(ctx, ((ParticleTask *) ctx)->textureName);
+            ResolveParticleTaskManagerTexture(ctx, ((ParticleTask *) ctx)->textureName);
         }
 
         SetTexObjByIndex(0, ((ParticleTask *) ctx)->texture);
@@ -320,7 +320,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
  * @note Size: 0x3E4
  * @note Match: 100%
  *
- * Steps every live particle of a QuadParticleTask by `dt` seconds (AllocTask
+ * Steps every live particle of a QuadParticleTask by `dt` seconds (AllocParticleTask
  * is given it as userData, and the emitter calls it first). A particle ages
  * and, past its lifetime, is freed; otherwise it moves `speed` along its
  * direction, gravity pulls the direction, speed follows a cosine between the
@@ -724,7 +724,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
  * @note Size: 0x4D8
  * @note Match: 100%
  *
- * An emitter tick for a ParticleTask (the callback AllocTask gets, no tick of
+ * An emitter tick for a ParticleTask (the callback AllocParticleTask gets, no tick of
  * its own to run first): steps the particles (StepParticleTask), then starts
  * the ones owed this frame (emitRate and the unspent fraction in emitAccum,
  * none while paused) in free slots. It draws its ranges the way

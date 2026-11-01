@@ -169,7 +169,7 @@ Scene *InitScene(void) {
         am->vm = AllocKeroVM(4);
         am->renderSlotLookupTable = (void *) AllocRenderSlotKeyTable(0x80);
         am->markerQueue = AllocActorMarkerQueue(0x40);
-        AllocTaskManager(0x50);
+        AllocParticleTaskManager(0x50);
 
         am->skyDome = CreateSkyDome(6, 8, 128.0f, 128.0f, -16.0f, -32.0f, (PI_F / 4.0f));
 
@@ -227,7 +227,7 @@ void ResetScene(Scene *scene) {
         ResetKeroVM(base->vm);
         ResetRenderSlotLookupTable(base->renderSlotLookupTable);
         ResetActorMarkerQueue(base->markerQueue);
-        ResetTaskManager();
+        ResetParticleTaskManager();
 
         if (base->skyDome != NULL) {
             ReleaseSkyDome(base->skyDome);

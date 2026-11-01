@@ -30,7 +30,7 @@ typedef struct NoiseParticle {
 
 typedef struct NoisePool {
     Actor *owner;          /* 0x00: its extents grow to hold every particle */
-    u32 texture;           /* 0x04: -1 until ResolveTaskManagerTexture finds it */
+    u32 texture;           /* 0x04: -1 until ResolveParticleTaskManagerTexture finds it */
     u16 textureName;       /* 0x08 */
     u16 vertexArray;       /* 0x0A: which texture-coordinate row the strip uses */
     s16 state;             /* 0x0C: NOISE_POOL_BUILT once built */
@@ -57,7 +57,7 @@ typedef struct NoisePool {
 #define POOL_MODE_CYCLE_COLOR 4 /* the pools' color cycle mode (low three bits) */
 
 typedef struct NoisePoolParams {
-    u32 count;        /* 0x00: particles, and the AllocTask count */
+    u32 count;        /* 0x00: particles, and the AllocParticleTask count */
     f32 radius;       /* 0x04: of the ring they stand on */
     f32 base;         /* 0x08 */
     f32 scale;        /* 0x0C */

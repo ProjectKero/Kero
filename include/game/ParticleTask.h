@@ -23,14 +23,14 @@ typedef struct TaskParticle {
     f32 rollRate;       /* 0x6C */
 } TaskParticle;
 
-/* The body AllocTask makes when the elements are 0x70 bytes: a 0x110-byte
+/* The body AllocParticleTask makes when the elements are 0x70 bytes: a 0x110-byte
  * header and `count` particles. The header describes an emitter: where the
  * particles start (`pos`, following `bounds`' node unless a
  * PARTICLE_TASK_FIXED_POS flag is set) and the ranges they are given: each
  * "x / xSpread" pair is a value and how far a random draw may move it. */
 typedef struct ParticleTask {
     Actor *bounds;  /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
-    u32 texture;            /* 0x04: -1 until ResolveTaskManagerTexture finds the task's texture */
+    u32 texture;            /* 0x04: -1 until ResolveParticleTaskManagerTexture finds the task's texture */
     u16 textureName;        /* 0x08 */
     u16 vertexArray;        /* 0x0A: which texture-coordinate row the quad draws use */
     u16 kind;               /* 0x0C: g_particleItemDrawFns index; the event script ops that spawn the task set it */

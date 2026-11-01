@@ -174,7 +174,7 @@ void GetInverseViewRotation(void *item, void *node, Mtx44 mtx) {
  * sites - the object-rendering sibling of SetTexturedBlendState's shared
  * UI-drawing helper (same render-option/TEV-preset shape, plus a
  * per-object texture-id fixup). `ctx+4` is a texture-id-like field: if
- * it's exactly -1 (unbound), calls ResolveTaskManagerTexture(ctx, ctx's
+ * it's exactly -1 (unbound), calls ResolveParticleTaskManagerTexture(ctx, ctx's
  * +8 field) first, presumably to assign a texture ID before binding.
  * Always then calls BindTexture(NO_TEXTURE) (unbinds any previously-bound
  * message texture), SetTexObjByIndex(0, ctx+4) (purpose unknown - takes
@@ -196,7 +196,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
 
     if ((((ParticleTask *) ctx)->texture + 0x10000) == 0xFFFF) {
-        ResolveTaskManagerTexture(ctx, ((ParticleTask *) ctx)->textureName);
+        ResolveParticleTaskManagerTexture(ctx, ((ParticleTask *) ctx)->textureName);
     }
 
     BindTexture(NO_TEXTURE);
@@ -230,7 +230,7 @@ static inline s32 SetChannelQuadBlendState(ParticleTask *task) {
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
     if (task->texture == -1U) {
-        ResolveTaskManagerTexture(task, task->textureName);
+        ResolveParticleTaskManagerTexture(task, task->textureName);
     }
     BindTexture(NO_TEXTURE);
     SetTexObjByIndex(0, task->texture);

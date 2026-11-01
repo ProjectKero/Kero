@@ -774,7 +774,7 @@ void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, void *stackRaw) {
     s32 idx3 = stack[-3];
     void *task;
 
-    task = AllocTask(stack[-2], &owner->pos, (TaskTickFn) UpdateDelayedEmitter, (s32) UpdateEmitterParticles, 0x70);
+    task = AllocParticleTask(stack[-2], &owner->pos, (ParticleTaskTickFn) UpdateDelayedEmitter, (s32) UpdateEmitterParticles, 0x70);
     *(void **) ((u8 *) owner + idx3 * 4 + 0x68) = task;
 
     if (task != NULL) {
@@ -2268,7 +2268,7 @@ void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, void *stack) {
     Actor *actor = (Actor *) argStack[-1];
 
     if (actor != NULL) {
-        ParticleTask *task = AllocTask(argStack[-3], &base->pos, NULL, 0, 0x70);
+        ParticleTask *task = AllocParticleTask(argStack[-3], &base->pos, NULL, 0, 0x70);
 
         *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
@@ -2307,7 +2307,7 @@ void OpSpawnQuadParticleTask(KeroFiber *record, void *stack) {
 
     if (actor != NULL) {
         f32 k2;
-        QuadParticleTask *task = AllocTask(argStack[-3], &base->pos, (TaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
+        QuadParticleTask *task = AllocParticleTask(argStack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
 
         *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
@@ -2407,7 +2407,7 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, void *stack) {
 
     if (actor != NULL) {
         f32 k2;
-        QuadParticleTask *task = AllocTask(argStack[-3], &base->pos, (TaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
+        QuadParticleTask *task = AllocParticleTask(argStack[-3], &base->pos, (ParticleTaskTickFn) UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
 
         *(void **) ((u8 *) base + 0x68 + index * 4) = task;
 
@@ -2504,7 +2504,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, void *stack) {
     s32 *argStack = stack;
     Actor *base = (Actor *) argStack[-4];
     s32 index = argStack[-3];
-    ParticleTask *task = AllocTask(argStack[-2], &base->pos, (TaskTickFn) UpdateParticleBoxEmitter, 0, 0x70);
+    ParticleTask *task = AllocParticleTask(argStack[-2], &base->pos, (ParticleTaskTickFn) UpdateParticleBoxEmitter, 0, 0x70);
     Actor *src;
 
     *(void **) ((u8 *) base + 0x68 + index * 4) = task;

@@ -1931,7 +1931,7 @@ void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fad
         out[2] = (frac * b[2] + (1.0f - frac) * a[2]);
     }
     BindTexture(NO_TEXTURE);
-    SetTexObjByIndex(0, GetTaskManagerSlotId(0));
+    SetTexObjByIndex(0, GetParticleTaskManagerSlotId(0));
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);

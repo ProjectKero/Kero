@@ -28,7 +28,7 @@ typedef struct QuadParticle {
     f32 angleRate;      /* 0x58 */
 } QuadParticle;
 
-/* The task body of particles AllocTask makes 0x5C bytes each: a 0x10C-byte
+/* The task body of particles AllocParticleTask makes 0x5C bytes each: a 0x10C-byte
  * header, then `count` particles. The header describes an emitter the way
  * ParticleTask's does; each "x / xSpread" pair is a value and how far a
  * random draw may move it. */

@@ -2428,7 +2428,7 @@ void ApplySpawnTemplateToTask(ParticleTask *task, ParticleTemplate *tmpl) {
  * @note Match: 100%
  *
  * Allocates task stack[-2] of owner stack[-4] into its tasks[stack[-3]]
- * (AllocTask, stride 0x70) and fills it from the ParticleTemplate script
+ * (AllocParticleTask, stride 0x70) and fills it from the ParticleTemplate script
  * resource stack[-1] as ApplySpawnTemplateToTask does, then
  * sets the owner as its bounds.
  */
@@ -2436,7 +2436,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, void *stack) {
     s32 *listI = stack;
     u8 *owner = (u8 *) listI[-4];
     s32 slotIdx = listI[-3];
-    ParticleTask *task = AllocTask(listI[-2], owner + 0x38, NULL, 0, 0x70);
+    ParticleTask *task = AllocParticleTask(listI[-2], owner + 0x38, NULL, 0, 0x70);
 
     *(void **) (owner + slotIdx * 4 + 0x68) = task;
 
@@ -2455,7 +2455,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Allocates task stack[-3] of owner stack[-5] into its tasks[stack[-4]]
- * (AllocTask, stride 0x70) and fills it from the PackedParticleTemplate script
+ * (AllocParticleTask, stride 0x70) and fills it from the PackedParticleTemplate script
  * resource stack[-2]: rates, life, speed, gravity, size and roll with their
  * spreads, the three packed colors unpacked to floats, and the vertex array.
  * Then sets the owner as its bounds and stack[-1] as its kind.
@@ -2464,7 +2464,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, void *s
     s32 *listI = stack;
     u8 *owner = (u8 *) listI[-5];
     s32 slotIdx = listI[-4];
-    ParticleTask *task = AllocTask(listI[-3], owner + 0x38, NULL, 0, 0x70);
+    ParticleTask *task = AllocParticleTask(listI[-3], owner + 0x38, NULL, 0, 0x70);
 
     *(void **) (owner + slotIdx * 4 + 0x68) = task;
 

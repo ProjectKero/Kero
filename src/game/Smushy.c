@@ -373,7 +373,7 @@ s32 AreEmitterTasksIdle(void *owner) {
  *
  * Creates the actor SpawnPositionedEmitter makes from `a` at (0, 1, 0), clears its
  * 0x20000040 flags and sets 0x100000, gives it a particle actor whose two
- * scale words (+0x68, +0x6C) are the tasks AllocParticleTask makes for kinds 0
+ * scale words (+0x68, +0x6C) are the tasks AllocParticleTaskFromPreset makes for kinds 0
  * (size 0x20) and 1 (size 0x40) from the actor's position, marks that
  * actor the same way, and installs PauseEmitterTasks and AreEmitterTasksIdle as the first
  * actor's sub-state callbacks with `value`. Returns the first actor.
@@ -386,8 +386,8 @@ Actor *SpawnSmushyEmitter(Actor *owner, f32 value) {
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     actor->flags |= ACTOR_FLAG_DYNAMIC;
     shadow = AllocActor(ACTOR_TYPE_PARTICLE, actor, -1);
-    shadow->particleTasks[0] = AllocParticleTask(shadow, 0, 0x20, &actor->pos, actor);
-    shadow->particleTasks[1] = AllocParticleTask(shadow, 1, 0x40, &actor->pos, actor);
+    shadow->particleTasks[0] = AllocParticleTaskFromPreset(shadow, 0, 0x20, &actor->pos, actor);
+    shadow->particleTasks[1] = AllocParticleTaskFromPreset(shadow, 1, 0x40, &actor->pos, actor);
     shadow->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     shadow->flags |= ACTOR_FLAG_DYNAMIC;
     StartFollowLimitTimer(actor, value, PauseEmitterTasks, AreEmitterTasksIdle);

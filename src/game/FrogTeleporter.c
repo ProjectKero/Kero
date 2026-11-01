@@ -332,7 +332,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                     marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     marker->flags |= ACTOR_FLAG_DYNAMIC;
                     carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
-                    carrier->particleTasks[0] = AllocParticleTask(carrier, 2, 0x200, &marker->pos, marker);
+                    carrier->particleTasks[0] = AllocParticleTaskFromPreset(carrier, 2, 0x200, &marker->pos, marker);
                     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     carrier->flags |= ACTOR_FLAG_DYNAMIC;
                     StartFollowLimitTimer(marker, 1.0f, StopTeleportEntryParticles, AreTeleportEntryParticlesDone);
@@ -360,7 +360,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                 marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 marker->flags |= ACTOR_FLAG_DYNAMIC;
                 carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
-                carrier->particleTasks[0] = AllocParticleTask(carrier, 4, 0x200, &marker->pos, marker);
+                carrier->particleTasks[0] = AllocParticleTaskFromPreset(carrier, 4, 0x200, &marker->pos, marker);
                 carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 carrier->flags |= ACTOR_FLAG_DYNAMIC;
                 state->follower = marker;
@@ -481,7 +481,7 @@ static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind) {
     marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     marker->flags |= ACTOR_FLAG_DYNAMIC;
     carrier = AllocActor(ACTOR_TYPE_PARTICLE, marker, -1);
-    carrier->particleTasks[0] = AllocParticleTask(carrier, kind, 0x200, &marker->pos, marker);
+    carrier->particleTasks[0] = AllocParticleTaskFromPreset(carrier, kind, 0x200, &marker->pos, marker);
     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     carrier->flags |= ACTOR_FLAG_DYNAMIC;
     return marker;

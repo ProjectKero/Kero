@@ -7,7 +7,7 @@
 
 /* The parameters of mode 3 (build a pool). */
 typedef struct TrailPoolParams {
-    s32 taskCount;   /* 0x00: the AllocTask count */
+    s32 taskCount;   /* 0x00: the AllocParticleTask count */
     s32 emitRate;    /* 0x04: particles per second */
     f32 life;        /* 0x08: seconds */
     f32 lifeSpread;  /* 0x0C */

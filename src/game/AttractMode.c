@@ -415,7 +415,7 @@ void InitLevelStateAttractMode(void) {
 
     ResetScene(scene);
     g_attractModeTime = 0.0f;
-    SetTaskManagerSlot(0, GetResourceSlot(1));
+    SetParticleTaskManagerSlot(0, GetResourceSlot(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();

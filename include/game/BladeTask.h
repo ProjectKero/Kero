@@ -29,7 +29,7 @@ typedef struct BladeParticle {
  * modeled. */
 typedef struct BladeTask {
     u8 pad00[4];
-    u32 texture;        /* 0x04: -1 until ResolveTaskManagerTexture finds it */
+    u32 texture;        /* 0x04: -1 until ResolveParticleTaskManagerTexture finds it */
     u16 textureName;    /* 0x08 */
     u16 vertexArray;    /* 0x0A */
     u8 pad0C[2];

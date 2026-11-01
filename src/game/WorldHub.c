@@ -329,7 +329,7 @@ void InitWorldHubState(void) {
     CourseTemplateEntry *tmpl;
 
     ResetScene(scene);
-    SetTaskManagerSlot(0, GetResourceSlot(1));
+    SetParticleTaskManagerSlot(0, GetResourceSlot(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
