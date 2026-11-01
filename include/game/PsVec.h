@@ -899,7 +899,7 @@ PSVEC_INLINE void LerpColor(register GXColor *dst, register GXColor *a, register
 
 /* dst[0..3] = the four bytes at `src` as floats times `scale` (a pair), through
  * GQR2 (u8 loads). Returns the scale pair it loaded, for UnpackColor4fK. */
-PSVEC_INLINE PsPair UnpackColor4f(register f32 *dst, register u8 *src, f32 *scale) {
+PSVEC_INLINE PsPair UnpackColor4f(register f32 *dst, register void *src, f32 *scale) {
 #ifdef __MWERKS__ // clang-format off
     register f32 rg;
     register f32 ba;
@@ -934,7 +934,7 @@ PSVEC_INLINE PsPair UnpackColor4f(register f32 *dst, register u8 *src, f32 *scal
 
 /* UnpackColor4f with the scale pair already loaded (the one UnpackColor4f
  * returned). */
-PSVEC_INLINE void UnpackColor4fK(register f32 *dst, register u8 *src, register PsPair k) {
+PSVEC_INLINE void UnpackColor4fK(register f32 *dst, register void *src, register PsPair k) {
 #ifdef __MWERKS__ // clang-format off
     register f32 rg;
     register f32 ba;
@@ -957,7 +957,7 @@ PSVEC_INLINE void UnpackColor4fK(register f32 *dst, register u8 *src, register P
 
 /* dst[0..3] = color[0..3] * 255 as u8, through GQR2 (set up for u8 stores
  * by the game at boot), which saturates. */
-PSVEC_INLINE void QuantizeColor4f(register u8 *dst, register f32 *color) {
+PSVEC_INLINE void QuantizeColor4f(register void *dst, register f32 *color) {
 #ifdef __MWERKS__ // clang-format off
     register f32 rg;
     register f32 ba;
@@ -988,13 +988,13 @@ PSVEC_INLINE void QuantizeColor4f(register u8 *dst, register f32 *color) {
 static inline GXColor QuantizedColor(f32 *rgba) {
     GXColor quantized;
 
-    QuantizeColor4f((u8 *) &quantized, rgba);
+    QuantizeColor4f(&quantized, rgba);
     return quantized;
 }
 
 /* QuantizeColor4f with the scale pair already loaded (PsLoadPair of
  * g_colorQuantizeScale255). */
-PSVEC_INLINE void QuantizeColor4fK(register u8 *dst, register f32 *color, register PsPair scale) {
+PSVEC_INLINE void QuantizeColor4fK(register void *dst, register f32 *color, register PsPair scale) {
 #ifdef __MWERKS__ // clang-format off
     register f32 rg;
     register f32 ba;

@@ -940,11 +940,11 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
         u32 packedColor = record->color;
         u32 blendedColor;
 
-        UnpackColor4f(rgba, (u8 *) &packedColor, g_colorByteScale);
+        UnpackColor4f(rgba, &packedColor, g_colorByteScale);
 
         MulVec4InPlace(rgba, record->tint);
 
-        QuantizeColor4f((u8 *) &blendedColor, rgba);
+        QuantizeColor4f(&blendedColor, rgba);
         color = blendedColor;
     } else {
         color = record->color;

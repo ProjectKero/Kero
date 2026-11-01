@@ -97,7 +97,7 @@ s32 StepNoisePool(NoisePool *pool, f32 dt) {
         hsvV = pool->hsv.v;
         AdvanceHue(hsvV, dt / 2.0f);
         HsvToRgb(rgba.v, hsvV);
-        QuantizeColor4f((u8 *) &packed, rgba.v);
+        QuantizeColor4f(&packed, rgba.v);
         pool->color = packed;
     }
     return 0;
@@ -284,7 +284,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
                 GXColor packed;
 
                 HsvToRgb(rgbA.v, hsvA.v);
-                QuantizeColor4f((u8 *) &packed, rgbA.v);
+                QuantizeColor4f(&packed, rgbA.v);
                 particle->colorA = packed;
                 particle->colorB = pool->colorB;
                 break;
@@ -297,7 +297,7 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
                 HsvToRgb(rgbB.v, hsvB.v);
                 scale = PsLoadPair(g_colorQuantizeScale255);
                 particle->colorA = pool->color;
-                QuantizeColor4fK((u8 *) &packed, rgbB.v, scale);
+                QuantizeColor4fK(&packed, rgbB.v, scale);
                 particle->colorB = packed;
                 break;
             }
@@ -306,10 +306,10 @@ void BuildNoisePool(Actor *owner, s32 index, NoisePoolParams *params) {
                 GXColor packedB;
 
                 HsvToRgb(rgbA.v, hsvA.v);
-                QuantizeColor4f((u8 *) &packedA, rgbA.v);
+                QuantizeColor4f(&packedA, rgbA.v);
                 particle->colorA = packedA;
                 HsvToRgb(rgbB.v, hsvB.v);
-                QuantizeColor4f((u8 *) &packedB, rgbB.v);
+                QuantizeColor4f(&packedB, rgbB.v);
                 particle->colorB = packedB;
                 break;
             }
@@ -544,10 +544,10 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
 /* UnpackColor4fK with each half of the color addressed through its own
  * pointer: the red-green pair from `src`, `dst` and the blue-alpha pair from
  * `src + 2`, `dst + 2`. */
-static inline void UnpackColorHalvesK(f32 *dst, u8 *src, register PsPair k) {
+static inline void UnpackColorHalvesK(f32 *dst, void *src, register PsPair k) {
 #ifdef __MWERKS__ // clang-format off
     register u8 *srcRG = src;
-    register u8 *srcBA = src + 2;
+    register u8 *srcBA = srcRG + 2;
     register f32 *dstRG = dst;
     register f32 *dstBA = dst + 2;
     register f32 rg;
@@ -606,17 +606,17 @@ void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
         pool->t = params->t;
         pool->tSpread = params->tSpread;
         packed0 = params->colors[0];
-        scale = UnpackColor4f(pool->color[0], (u8 *) &packed0, g_colorByteScale);
+        scale = UnpackColor4f(pool->color[0], &packed0, g_colorByteScale);
         packed1 = params->colors[1];
-        UnpackColorHalvesK(pool->color[2], (u8 *) &packed1, scale);
+        UnpackColorHalvesK(pool->color[2], &packed1, scale);
         packed2 = params->colors[2];
-        UnpackColorHalvesK(pool->color[4], (u8 *) &packed2, scale);
+        UnpackColorHalvesK(pool->color[4], &packed2, scale);
         packed3 = params->colors[3];
-        UnpackColorHalvesK(pool->color[1], (u8 *) &packed3, scale);
+        UnpackColorHalvesK(pool->color[1], &packed3, scale);
         packed4 = params->colors[4];
-        UnpackColorHalvesK(pool->color[3], (u8 *) &packed4, scale);
+        UnpackColorHalvesK(pool->color[3], &packed4, scale);
         packed5 = params->colors[5];
-        UnpackColorHalvesK(pool->color[5], (u8 *) &packed5, scale);
+        UnpackColorHalvesK(pool->color[5], &packed5, scale);
         pool->color[3][2] = (pool->color[3][1] = (pool->color[3][0] = (pool->color[2][3] = (pool->color[2][2] = (pool->color[2][1] = (pool->color[2][0] = 0.0f))))));
         pool->color[3][3] = 0.0f;
         pool->vertexArray = params->vertexArray;
@@ -915,7 +915,7 @@ s32 StepWavePool(WavePool *pool, f32 dt) {
         hsvV = pool->hsv.v;
         AdvanceHue(hsvV, dt / 2.0f);
         HsvToRgb(rgba.v, hsvV);
-        QuantizeColor4f((u8 *) &packed, rgba.v);
+        QuantizeColor4f(&packed, rgba.v);
         pool->color = packed;
     }
     return 0;
@@ -1104,7 +1104,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
                 GXColor packed;
 
                 HsvToRgb(rgbA.v, hsvA.v);
-                QuantizeColor4f((u8 *) &packed, rgbA.v);
+                QuantizeColor4f(&packed, rgbA.v);
                 particle->colorA = packed;
                 particle->colorB = pool->colorB;
                 break;
@@ -1117,7 +1117,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
                 HsvToRgb(rgbB.v, hsvB.v);
                 scale = PsLoadPair(g_colorQuantizeScale255);
                 particle->colorA = pool->color;
-                QuantizeColor4fK((u8 *) &packed, rgbB.v, scale);
+                QuantizeColor4fK(&packed, rgbB.v, scale);
                 particle->colorB = packed;
                 break;
             }
@@ -1126,10 +1126,10 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
                 GXColor packedB;
 
                 HsvToRgb(rgbA.v, hsvA.v);
-                QuantizeColor4f((u8 *) &packedA, rgbA.v);
+                QuantizeColor4f(&packedA, rgbA.v);
                 particle->colorA = packedA;
                 HsvToRgb(rgbB.v, hsvB.v);
-                QuantizeColor4f((u8 *) &packedB, rgbB.v);
+                QuantizeColor4f(&packedB, rgbB.v);
                 particle->colorB = packedB;
                 break;
             }
@@ -1194,11 +1194,11 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
             pool->sizeEnd = p->sizeEnd;
             pool->sizeSpread = 0.05f * (pool->sizeEnd - pool->size);
             packedA = p->colorA;
-            scale = UnpackColor4f(pool->colorStart, (u8 *) &packedA, g_colorByteScale);
+            scale = UnpackColor4f(pool->colorStart, &packedA, g_colorByteScale);
             packedB = p->colorB;
-            UnpackColorHalvesK(pool->colorEnd, (u8 *) &packedB, scale);
+            UnpackColorHalvesK(pool->colorEnd, &packedB, scale);
             packedC = p->colorC;
-            UnpackColorHalvesK(pool->colorSpread, (u8 *) &packedC, scale);
+            UnpackColorHalvesK(pool->colorSpread, &packedC, scale);
             pool->vertexArray = p->vertexArray;
             pool->state = TRAIL_POOL_BUILT;
             particle = pool->particles;

@@ -149,7 +149,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
 
     FlushChannelState();
 
-    QuantizeColor4f((u8 *) &quantColor, &lerpedColor.c.r);
+    QuantizeColor4f(&quantColor, &lerpedColor.c.r);
 
     color = quantColor;
 

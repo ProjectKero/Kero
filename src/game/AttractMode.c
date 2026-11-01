@@ -908,7 +908,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 white[3] = kOne;
                 LerpScreenFadeOverlay(fadeColor, white, level->fadeColor, level->fadeTime);
 
-                QuantizeColor4f((u8 *) &quantized, fadeColor);
+                QuantizeColor4f(&quantized, fadeColor);
                 packed = quantized;
             } else {
                 packed = -1;

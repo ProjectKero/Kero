@@ -296,12 +296,12 @@ void OpSetScreenFadeOverlayColors(KeroFiber *record, void *stack) {
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
     s32 startWord = argStack[-3];
-    PsPair scale = UnpackColor4f(&colorStart.c.r, (u8 *) &startWord, g_colorByteScale);
+    PsPair scale = UnpackColor4f(&colorStart.c.r, &startWord, g_colorByteScale);
 
     {
         s32 endWord = argStack[-2];
 
-        UnpackColor4fK(&colorEnd.c.r, (u8 *) &endWord, scale);
+        UnpackColor4fK(&colorEnd.c.r, &endWord, scale);
     }
 
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, argStack[-4], &colorStart.c, &colorEnd.c, *(f32 *) &argStack[-1], 0.5f);
@@ -1862,21 +1862,21 @@ void OpAddSceneLight(KeroFiber *record, void *stack) {
         in4.v[1] = res->color[1];
         in4.v[2] = res->color[2];
         in4.v[3] = 0.0f;
-        QuantizeColor4fK((u8 *) &color, in4.v, scale);
+        QuantizeColor4fK(&color, in4.v, scale);
         light->desc.color = color;
 
         in4.v[0] = res->specular[0];
         in4.v[1] = res->specular[1];
         in4.v[2] = res->specular[2];
         in4.v[3] = 0.0f;
-        QuantizeColor4fK((u8 *) &specular, in4.v, scale);
+        QuantizeColor4fK(&specular, in4.v, scale);
         light->desc.specular = specular;
 
         in4.v[0] = res->ambient[0];
         in4.v[1] = res->ambient[1];
         in4.v[2] = res->ambient[2];
         in4.v[3] = 0.0f;
-        QuantizeColor4fK((u8 *) &ambient, in4.v, scale);
+        QuantizeColor4fK(&ambient, in4.v, scale);
         light->desc.ambient = ambient;
 
         switch (res->type) {
@@ -1943,7 +1943,7 @@ void OpStoreQuantizedColorByFlag(KeroFiber *record, void *stack) {
         in4.v[1] = *(f32 *) &argStack[-2];
         in4.v[2] = *(f32 *) &argStack[-1];
         in4.v[3] = 0.0f;
-        QuantizeColor4f((u8 *) &packed, in4.v);
+        QuantizeColor4f(&packed, in4.v);
         dst->ambient = packed;
         if (*(u32 *) &dst->ambient == 0) {
             dst->flags &= ~1;
@@ -1959,7 +1959,7 @@ void OpStoreQuantizedColorByFlag(KeroFiber *record, void *stack) {
         in4.v[1] = *(f32 *) &argStack[-2];
         in4.v[2] = *(f32 *) &argStack[-1];
         in4.v[3] = 0.0f;
-        QuantizeColor4f((u8 *) &packed, in4.v);
+        QuantizeColor4f(&packed, in4.v);
         *(s32 *) &dst->color = packed;
         if (*(u32 *) &dst->color == 0) {
             dst->flags &= ~2;
@@ -1975,7 +1975,7 @@ void OpStoreQuantizedColorByFlag(KeroFiber *record, void *stack) {
         in4.v[1] = *(f32 *) &argStack[-2];
         in4.v[2] = *(f32 *) &argStack[-1];
         in4.v[3] = 0.0f;
-        QuantizeColor4f((u8 *) &packed, in4.v);
+        QuantizeColor4f(&packed, in4.v);
         *(s32 *) &dst->specular = packed;
         if (*(u32 *) &dst->specular == 0) {
             dst->flags &= ~4;

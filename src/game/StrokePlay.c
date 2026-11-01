@@ -848,7 +848,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 in4[3] = 1.0f;
                 LerpScreenFadeOverlay(out4, in4, level->fadeColor, level->fadeTime);
 
-                QuantizeColor4f((u8 *) &quantized, out4);
+                QuantizeColor4f(&quantized, out4);
                 packed = quantized;
             } else {
                 packed = -1;

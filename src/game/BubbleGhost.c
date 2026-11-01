@@ -189,9 +189,9 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
         if (extra->timer >= g_timedEventLogSet.vec.x) {
             extra->timer = 0.0f;
             extra->state = BUBBLE_GHOST_STATE_HOP_FADE_IN;
-            StartFadeAnimation((Actor *) extra->effectA, 1, NULL);
+            StartFadeAnimation(extra->effectA, 1, NULL);
             actor->flags &= ~ACTOR_FLAG_HIDDEN;
-            StartFadeAnimation((Actor *) extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
+            StartFadeAnimation(extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
             extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
             extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
             extra->state = BUBBLE_GHOST_STATE_HOP_FADE_IN;
@@ -210,9 +210,9 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
     near = IsPlayerInGadgetRange(player, actor);
     if (near) {
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, 0.5f);
-        StartFadeAnimation((Actor *) extra->effectA, 2, NULL);
+        StartFadeAnimation(extra->effectA, 2, NULL);
         ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, 0.5f);
-        StartFadeAnimation((Actor *) extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
+        StartFadeAnimation(extra->effectB, 2, OnBubbleGhostBubbleEffectFaded);
         extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
         extra->state = BUBBLE_GHOST_STATE_WAIT_PLAYER_AWAY;
         return 1;
@@ -389,8 +389,8 @@ static inline Actor *PassActor(Actor *a) {
 static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
     extra->state = BUBBLE_GHOST_STATE_HOP_FADE_OUT;
     extra->bubble->flags |= ACTOR_FLAG_SOLID;
-    StartFadeAnimation((Actor *) extra->effectA, 2, OnBubbleGhostEffectFaded);
-    StartFadeAnimation((Actor *) extra->effectB, 1, NULL);
+    StartFadeAnimation(extra->effectA, 2, OnBubbleGhostEffectFaded);
+    StartFadeAnimation(extra->effectB, 1, NULL);
     extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
     extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
 }
