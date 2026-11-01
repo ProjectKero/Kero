@@ -581,6 +581,15 @@ void OpAddSalamanderBonusBubble(KeroFiber *dest, void *stackRaw) {
     AddSalamanderBonusBubble((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
+/* The code OpInitSpinSwitch2, OpInitSpinSwitch have in common. */
+static inline void SharedOpInitSpinSwitch2(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    Actor *unused = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
+    Actor *spinSwitch = ActorInSlot(argStack[-3]);
+
+    InitSpinSwitch(unused, spinSwitch, ActorInSlot(argStack[-2]), *(f32 *) &argStack[-1]);
+}
+
 /**
  * @note Address: 0x8002EA5C
  * @note Size: 0x74
@@ -590,11 +599,7 @@ void OpAddSalamanderBonusBubble(KeroFiber *dest, void *stackRaw) {
  * g_keroNatives slot.
  */
 void OpInitSpinSwitch2(KeroFiber *record, void *stack) {
-    s32 *argStack = (s32 *) stack;
-    Actor *unused = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
-    Actor *spinSwitch = ActorInSlot(argStack[-3]);
-
-    InitSpinSwitch(unused, spinSwitch, ActorInSlot(argStack[-2]), *(f32 *) &argStack[-1]);
+    SharedOpInitSpinSwitch2(record, stack);
 }
 
 /**
@@ -609,11 +614,7 @@ void OpInitSpinSwitch2(KeroFiber *record, void *stack) {
  * Identical to OpInitSpinSwitch2; the game keeps the copies as separate functions.
  */
 void OpInitSpinSwitch(KeroFiber *record, void *stack) {
-    s32 *argStack = (s32 *) stack;
-    Actor *unused = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
-    Actor *spinSwitch = ActorInSlot(argStack[-3]);
-
-    InitSpinSwitch(unused, spinSwitch, ActorInSlot(argStack[-2]), *(f32 *) &argStack[-1]);
+    SharedOpInitSpinSwitch2(record, stack);
 }
 
 /**
