@@ -46,7 +46,8 @@ def run(job):
             return path, 'skipped'  # a run that failed (killed, crashed) is run again
     t0 = time.time()
     cmd = [sys.executable, os.path.join(HERE, 'construct_search.py'), func, '--class', cls,
-           '--depth', str(a.depth), '--beam', str(a.beam), '--per-set', str(a.per_set)]
+           '--depth', str(a.depth), '--beam', str(a.beam), '--per-set', str(a.per_set),
+           '--checkpoint', path + '.ckpt']  # a killed run resumes from here
     p = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
     body = p.stdout + (('\n--- stderr ---\n' + p.stderr[-4000:]) if p.returncode else '')
     with open(path + '.tmp', 'w', encoding='utf-8', newline='\n') as fh:

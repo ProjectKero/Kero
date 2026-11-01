@@ -63,3 +63,7 @@ tmp/
 tools/shape_work/
 package.json
 package-lock.json
+
+# construct_search checkpoints
+*.ckpt
+*.ckpt.tmp

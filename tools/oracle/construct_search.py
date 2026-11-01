@@ -30,8 +30,11 @@ registers and prints the best, with what each edit means in the source. A
 result is a specification; confirm it by writing the source and compiling.
 """
 import argparse
+import hashlib
 import os
+import pickle
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from value_partition import Graph, labels, load, realizable, wrong  # noqa: E402
@@ -228,6 +231,9 @@ def main():
     ap.add_argument('--per-set', type=int, default=4, help='states kept per set of moved nodes')
     ap.add_argument('--source')
     ap.add_argument('--focus', action='store_true', help='only edits that move a wrong node (faster, may miss)')
+    ap.add_argument('--checkpoint', help='save progress to this file (every 10 minutes and at each depth) and resume '
+                    'from it when it exists and matches this run; deleted when the search finishes')
+    ap.add_argument('--checkpoint-every', type=float, default=600, help='seconds between checkpoints in a depth')
     a = ap.parse_args()
     global FOCUS
     FOCUS = a.focus
@@ -247,13 +253,45 @@ def main():
     beam = [State(None, order, bands, {}, [])]
     seen = {beam[0].key()}
     best = []
-    import heapq
-    for d in range(a.depth):
-        keep = {}   # set of moved nodes -> its best few (wrong, edits, tiebreak, state)
-        count, tick = 0, 0
-        for st in beam:
+    # a checkpoint is only valid for the same search on the same graph
+    ck_sig = hashlib.sha1(repr((a.func, a.cls, a.depth, a.beam, a.per_set, a.focus, sorted(bw),
+                             sorted((n, sorted(ns)) for n, ns in g.nodes.items()))).encode()).hexdigest()
+    d0, si0, lines = 0, 0, []
+    keep, nears, count, tick = {}, [], 0, 0
+    if a.checkpoint and os.path.exists(a.checkpoint):
+        with open(a.checkpoint, 'rb') as fh:
+            ck = pickle.load(fh)
+        if ck['sig'] == ck_sig:
+            d0, si0, lines = ck['d'], ck['si'], ck['lines']
+            beam, seen, best, keep, nears, count, tick = (ck[k] for k in
+                                                          ('beam', 'seen', 'best', 'keep', 'nears', 'count', 'tick'))
+            print('\n'.join(lines), flush=True) if lines else None
+            sys.stderr.write(f'resumed {a.checkpoint}: depth {d0 + 1}, beam state {si0} of {len(beam)}\n')
+        else:
+            sys.stderr.write(f'{a.checkpoint} is for a different search or graph; starting over\n')
+
+    def save(d, si):
+        tmp = a.checkpoint + '.tmp'
+        with open(tmp, 'wb') as fh:
+            pickle.dump({'sig': ck_sig, 'd': d, 'si': si, 'lines': lines, 'beam': beam, 'seen': seen, 'best': best,
+                         'keep': keep, 'nears': nears, 'count': count, 'tick': tick}, fh, pickle.HIGHEST_PROTOCOL)
+        os.replace(tmp, a.checkpoint)
+
+    saved = time.time()
+    for d in range(d0, a.depth):
+        # set of moved nodes -> its best few (wrong, edits, tiebreak, (beam index, move index)). A kept
+        # candidate is only the recipe for its state, not the state: a state holds the whole order and bands
+        # (~40 KB at 600 nodes), and a depth keeps millions of candidates of which the next beam takes 2000.
+        if d != d0:
+            keep, nears, count, tick, si0 = {}, [], 0, 0, 0
+        for si in range(si0, len(beam)):
+            if a.checkpoint and time.time() - saved > a.checkpoint_every:
+                save(d, si)
+                saved = time.time()
+            st = beam[si]
             near = set(wrong(colour_in_order(st.g, st.order), targets, st.merged)) | set(bw)
-            for nx in moves(st, lab, near):
+            nears.append(near)
+            for mi, nx in enumerate(moves(st, lab, near)):
                 kk = nx.key()
                 if kk in seen:
                     continue
@@ -262,7 +300,7 @@ def main():
                 w = wrong(colour_in_order(nx.g, nx.order), targets, nx.merged)
                 nx.drop_graph()
                 tick += 1
-                item = (len(w), len(nx.edits), tick, nx)
+                item = (len(w), len(nx.edits), tick, (si, mi))
                 if len(w) < len(bw):
                     best.append((len(w), len(nx.edits), nx, w))
                     best.sort(key=lambda r: (r[0], r[1]))
@@ -276,11 +314,30 @@ def main():
         if not count:
             break
         pool = sorted((x for lst in keep.values() for x in lst), key=lambda r: (r[0], r[1], r[2]))
-        beam = [r[3] for r in pool[:a.beam]]
+        # rebuild the chosen states: moves() enumerates a state's successors in the same order every time
+        want = {}
+        for r in pool[:a.beam]:
+            want.setdefault(r[3][0], set()).add(r[3][1])
+        built = {}
+        for si, mis in want.items():
+            left = len(mis)
+            for mi, nx in enumerate(moves(beam[si], lab, nears[si])):
+                if mi in mis:
+                    nx.drop_graph()
+                    built[si, mi] = nx
+                    left -= 1
+                    if not left:
+                        break
+        beam = [built[r[3]] for r in pool[:a.beam]]
         top = pool[0][0] if pool else len(bw)
-        print(f'   depth {d + 1}: {count} edit sets, best {top} wrong', flush=True)
+        lines.append(f'   depth {d + 1}: {count} edit sets, best {top} wrong')
+        print(lines[-1], flush=True)
         if best and best[0][0] == 0:
             break
+        if a.checkpoint:
+            keep, nears, count, tick = {}, [], 0, 0
+            save(d + 1, 0)
+            saved = time.time()
     best.sort(key=lambda r: (r[0], r[1]))
     shown = set()
     for w, _, st, left in best:
@@ -295,6 +352,8 @@ def main():
             break
     if not best:
         print('   no edit set lowers the wrong count')
+    if a.checkpoint and os.path.exists(a.checkpoint):
+        os.remove(a.checkpoint)
 
 
 if __name__ == '__main__':
