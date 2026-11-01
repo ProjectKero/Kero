@@ -1,5 +1,26 @@
+#include <stddef.h>
+#include "doom/z_zone.h"
+#include "game/Actor.h"
+#include "game/ActorPool.h"
+#include "game/AnimSkeleton.h"
+#include "game/AssetTables.h"
+#include "game/GetStreamBufferLimit.h"
+#include "game/InflateBuffer.h"
+#include "game/ActorTreeOps.h"
+#include "game/LevelTransitionParams.h"
+#include "game/LoadResultsDemoArchive.h"
+#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/ModelExtraData.h"
+#include "game/ModelKeyTable.h"
+#include "game/ResultsScreenContext.h"
+#include "game/Results.h"
+#include "game/Scene.h"
+#include "game/ServiceLargeStreamBuffer.h"
+#include "game/StreamBuffer.h"
+#include "game/CloseStreamBufferSlot.h"
+#include "game/OpenDvdAudioStream.h"
+#include "musyx/musyx.h"
 #include <dolphin/types.h>
-
 #include "game/Planet.h"
 #include "game/BitArray.h"
 #include "game/TextureCatalog.h"
@@ -7,14 +28,11 @@
 #include "game/RenderPipeline.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawQuad.h"
-#include "game/Results.h"
 #include "game/TextBanner.h"
-#include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
 #include "game/Font.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
-#include "game/ResultsScreenContext.h"
 #include "game/SaveSlotState.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
@@ -23,14 +41,9 @@
 #include "dolphin/gx/GXEnum.h"
 #include "game/Character.h"
 #include "game/WorldHubCourse.h"
-#include "musyx/musyx.h"
-
-#define MAX_SCORE 999999
 #include <string.h>
-
 #include "game/KeroVM.h"
 #include "game/GameState.h"
-#include "game/Scene.h"
 #include "game/FadeState.h"
 #include "game/PadTriggerPopup.h"
 #include "game/PlayUISound.h"
@@ -39,10 +52,7 @@
 #include "game/TextLinePair.h"
 #include "game/FrontEnd.h"
 #include "game/PoolNodeList.h"
-#include "game/ActorPool.h"
-#include "game/AssetTables.h"
 #include "game/SetAnimChannelNodeFlag.h"
-#include "game/ActorTreeOps.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DvdReadMode.h"
 #include "game/GameSystem.h"
@@ -50,7 +60,6 @@
 #include "game/SetupHelpPopupWidget.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
-#include "doom/z_zone.h"
 #include "game/StopAmbientTrack.h"
 #include "game/SetUnlockFlag.h"
 #include "game/KeroNatives.h"
@@ -59,14 +68,47 @@
 #include "game/ResourceSlotTable.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/Actor.h"
-#include "game/ModelExtraData.h"
 #include "game/CameraMatrices.h"
-#include "game/LoadResultsDemoArchive.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/TextureCacheFade.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+
+
+/* Section `index` of the demo archive, inflated into a new heap buffer: the
+ * archive starts with a table of section offsets, and a section is its
+ * decompressed size followed by the deflate stream. The decompressed size
+ * is stored to `sizeOut` if given. NULL if the allocation or inflate fails. */
+static inline void *InflateArchiveSection(u8 *archive, s32 index, s32 *sizeOut) {
+    s32 start = ((s32 *) archive)[index];
+    s32 length = ((s32 *) archive)[index + 1] - start;
+    s32 *section = (s32 *) (archive + start);
+    s32 size = *section;
+    void *data = Z_Malloc(size);
+
+    if (data != NULL) {
+        if (InflateBuffer(data, &size, section + 1, length - 4) != 0) {
+            FREE(data);
+        }
+        if (sizeOut != NULL) {
+            *sizeOut = size;
+        }
+    }
+    return data;
+}
+
+/* Picks the first part's model when it has one, else the second's, into
+ * `actor` and `extra`, and returns that extra data. */
+static inline ModelExtraData *PickResultsPart(Actor **actor, ResultsScreenContext *ctx, ModelExtraData **extra) {
+    ModelExtraData *partExtra;
+
+    (*actor) = ((ModelExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][0] : ctx->characterParts[2][0];
+    partExtra = (*actor)->extraData;
+    (*extra) = partExtra;
+    return partExtra;
+}
+#define MAX_SCORE 999999
+
 
 ResultsScreenContext *g_resultsScreenContext;
 
@@ -175,10 +217,7 @@ FloatUvUvCorners g_resultsAwardUvs[6] = {
     { 4800, 4778, 9152, 7850 },
     { 9152, 4778, 13504, 7850 },
 };
-
-/* Zero filler that pads this unit's .data to the next 8-byte boundary. */
 #pragma explicit_zero_data on
-
 #pragma explicit_zero_data reset
 
 /* Writes the decimal digits of `value`, least significant first, then a 0xFF terminator. */
@@ -194,6 +233,62 @@ static inline void WriteScoreDigits(u8 *digits, s32 value) {
 static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
     ReleaseActor(ctx->sfxEmitter->poolBackLink, ctx->sfxEmitter);
     ctx->sfxEmitter = NULL;
+}
+
+/* Award banners play animations 0xF on; their UVs are indexed from 0. */
+static inline s32 AwardUvIndex(s32 anim) {
+    return anim - 0xF;
+}
+
+/* A rolling tally digit: the digit going out and the one coming in, each
+ * cut by the roll and slid vertically, at column `column` of `rect`. */
+static inline void DrawRollingDigit(ScoreDigit *digit, TexturedRect *rect, s32 column) {
+    TexturedRect quad;
+    s32 slide;
+    s32 half;
+
+    slide = (-40.0f * digit->roll);
+    quad.x0 = rect->x0 + (4 - column) * 24;
+    quad.x1 = rect->x1 + (4 - column) * 24;
+    for (half = 0; half < 2; half++) {
+        u8 value = (&digit->cur)[half];
+
+        if (value != 0xFF) {
+            quad.u0 = rect->u0 + (s16) (((value * 8) << 16) / 512);
+            quad.u1 = rect->u1 + (s16) (((value * 8) << 16) / 512);
+            if (slide <= 0) {
+                quad.y0 = rect->y0;
+                quad.y1 = rect->y1 + slide;
+                quad.v0 = rect->v0 - (slide << 14) / 384;
+                quad.v1 = rect->v1;
+            } else {
+                quad.y0 = rect->y0 + slide;
+                quad.y1 = rect->y1;
+                quad.v0 = rect->v0;
+                quad.v1 = rect->v1 - (slide << 14) / 384;
+            }
+            if (quad.v0 < quad.v1) {
+                DrawQuad(&quad, 1);
+            }
+        }
+        slide += 40;
+    }
+}
+
+/* One backdrop row per popup item, the highlighted item's from the lit
+ * rectangle. */
+static inline void DrawResultsPromptRows(PadTriggerPopupRecord *record) {
+    s32 i;
+
+    for (i = 0; i < record->itemCount; i++) {
+        s32 y = i * 0x28;
+
+        if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
+            DrawQuadOffsetY(&g_resultsRects[3], 3, y);
+        } else {
+            DrawQuadOffsetY(&g_resultsRects[4], 3, y);
+        }
+    }
 }
 
 /**
@@ -1645,46 +1740,6 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
     }
 }
 
-/* Award banners play animations 0xF on; their UVs are indexed from 0. */
-static inline s32 AwardUvIndex(s32 anim) {
-    return anim - 0xF;
-}
-
-/* A rolling tally digit: the digit going out and the one coming in, each
- * cut by the roll and slid vertically, at column `column` of `rect`. */
-static inline void DrawRollingDigit(ScoreDigit *digit, TexturedRect *rect, s32 column) {
-    TexturedRect quad;
-    s32 slide;
-    s32 half;
-
-    slide = (-40.0f * digit->roll);
-    quad.x0 = rect->x0 + (4 - column) * 24;
-    quad.x1 = rect->x1 + (4 - column) * 24;
-    for (half = 0; half < 2; half++) {
-        u8 value = (&digit->cur)[half];
-
-        if (value != 0xFF) {
-            quad.u0 = rect->u0 + (s16) (((value * 8) << 16) / 512);
-            quad.u1 = rect->u1 + (s16) (((value * 8) << 16) / 512);
-            if (slide <= 0) {
-                quad.y0 = rect->y0;
-                quad.y1 = rect->y1 + slide;
-                quad.v0 = rect->v0 - (slide << 14) / 384;
-                quad.v1 = rect->v1;
-            } else {
-                quad.y0 = rect->y0 + slide;
-                quad.y1 = rect->y1;
-                quad.v0 = rect->v0;
-                quad.v1 = rect->v1 - (slide << 14) / 384;
-            }
-            if (quad.v0 < quad.v1) {
-                DrawQuad(&quad, 1);
-            }
-        }
-        slide += 40;
-    }
-}
-
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
@@ -1792,22 +1847,6 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
     }
 }
 
-/* One backdrop row per popup item, the highlighted item's from the lit
- * rectangle. */
-static inline void DrawResultsPromptRows(PadTriggerPopupRecord *record) {
-    s32 i;
-
-    for (i = 0; i < record->itemCount; i++) {
-        s32 y = i * 0x28;
-
-        if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
-            DrawQuadOffsetY(&g_resultsRects[3], 3, y);
-        } else {
-            DrawQuadOffsetY(&g_resultsRects[4], 3, y);
-        }
-    }
-}
-
 /**
  * @note Address: 0x8006EF64
  * @note Size: 0x170
@@ -1840,4 +1879,129 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     default:
         return 0;
     }
+}
+
+/**
+ * @note Address: 0x8006E930
+ * @note Size: 0x634
+ * @note Match: 100%
+ *
+ * Loads the demo archive ("demoN.cat", N the stage) the results screen
+ * shows, whole into one heap buffer through a free stream slot. When the
+ * level ended with exit reason 1 it rebuilds the animation skeletons of
+ * the results characters' models from the archive's sections 1, 2, 7 and 8
+ * (the second character's from 7 and 8, when its model part table row
+ * says it has them) and spawns the "item" prop model from sections 3-4
+ * into `characterParts[5]`. Every exit reason then spawns the "box" prop
+ * from sections 5-6 into `characterParts[6]`. Marks the screen's assets
+ * loaded (`demoLoadState` = 2).
+ *
+ * Each model's second skeleton is built from its section into its
+ * link's skeletons[1].
+ */
+s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
+    StreamBuffer *slot = OpenDvdAudioStream(&g_demoCatPaths[ctx->demoIndex], "rb");
+
+    if (slot != NULL) {
+        s32 size = GetStreamBufferLimit(slot);
+        u8 *archive = Z_Malloc(size);
+
+        if (archive != NULL) {
+            ServiceLargeStreamBuffer(archive, size, 1, slot);
+        }
+        CloseStreamBufferSlot(slot);
+        if (archive != NULL) {
+            if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
+                Actor *actor;
+                ModelExtraData *extra;
+                ParsedBlobHeader *link;
+                void *data = InflateArchiveSection(archive, 1, NULL);
+
+                if (data != NULL) {
+                    extra = ((ModelExtraData *) ctx->characterParts[1][0]->extraData)->modelKind == 0 ? ctx->characterParts[1][0]->extraData : ctx->characterParts[2][0]->extraData;
+                    link = extra->link;
+                    link->skeletonData[1] = BuildAnimSkeleton(&link->skeletons[1], data);
+                }
+                data = InflateArchiveSection(archive, 2, NULL);
+                if (data != NULL) {
+                    link = PickResultsPart(&actor, ctx, &extra)->link;
+                    link->skeletonData[1] = BuildAnimSkeleton(&link->skeletons[1], data);
+                    if (g_characterModelParts[extra->modelKind][1] >= 0) {
+                        data = InflateArchiveSection(archive, 7, NULL);
+                        if (data != NULL) {
+                            actor = ((ModelExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][1] : ctx->characterParts[2][1];
+                            extra = actor->extraData;
+                            link = ((ModelExtraData *) actor->extraData)->link;
+                            link->skeletonData[1] = BuildAnimSkeleton(&link->skeletons[1], data);
+                        }
+                    }
+                    if (g_characterModelParts[extra->modelKind][2] >= 0) {
+                        data = InflateArchiveSection(archive, 8, NULL);
+                        if (data != NULL) {
+                            actor = ((ModelExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][2] : ctx->characterParts[2][2];
+                            link = ((ModelExtraData *) actor->extraData)->link;
+                            link->skeletonData[1] = BuildAnimSkeleton(&link->skeletons[1], data);
+                        }
+                    }
+                }
+                {
+                    void *data = InflateArchiveSection(archive, 3, &size);
+
+                    if (data != NULL) {
+                        Actor *actor = AllocActorSlot(g_scene->actorPool);
+
+                        if (actor != NULL) {
+                            Scene *scene = g_scene;
+                            ParsedBlobHeader *link = InsertModelKeyRecordFast(scene->modelKeyTable, "item", data, size, &actor->extentMin, &actor->extentMax);
+
+                            Z_Free(data);
+                            data = InflateArchiveSection(archive, 4, &size);
+                            if (data != NULL) {
+                                AnimSkeleton *rec = InsertModelKeyRecordSlow(scene->modelKeyTable, "item", data, size, link->skeletonData);
+
+                                link->skeletons[0] = *rec;
+                                Z_Free(data);
+                            }
+                            InitActorFromTemplate(actor, link);
+                            actor->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+                            actor->subtype = 6;
+                        } else {
+                            Z_Free(data);
+                        }
+                        ctx->characterParts[5][0] = actor;
+                    }
+                }
+            }
+            {
+                void *data = InflateArchiveSection(archive, 5, &size);
+
+                if (data != NULL) {
+                    Actor *actor = AllocActorSlot(g_scene->actorPool);
+
+                    if (actor != NULL) {
+                        Scene *scene = g_scene;
+                        ParsedBlobHeader *link = InsertModelKeyRecordFast(scene->modelKeyTable, "box", data, size, &actor->extentMin, &actor->extentMax);
+
+                        Z_Free(data);
+                        data = InflateArchiveSection(archive, 6, &size);
+                        if (data != NULL) {
+                            AnimSkeleton *rec = InsertModelKeyRecordSlow(scene->modelKeyTable, "box", data, size, link->skeletonData);
+
+                            link->skeletons[0] = *rec;
+                            Z_Free(data);
+                        }
+                        InitActorFromTemplate(actor, link);
+                        actor->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
+                        actor->subtype = 6;
+                    } else {
+                        Z_Free(data);
+                    }
+                    ctx->characterParts[6][0] = actor;
+                }
+            }
+            Z_Free(archive);
+        }
+    }
+    ctx->demoLoadState = 2;
+    return 0;
 }

@@ -924,11 +924,10 @@ config.libs = [
             Object(Matching, "game/ClearStepTracker.c"),
             Object(Matching, "game/TimingCountdown.c"),
             Object(Matching, "game/GetFontTextureBinding.c"),
-            Object(Matching, "game/Results.c"),
             Object(Matching, "game/FrogRosterTableJapanese.c"),
             Object(Matching, "game/CornerShotState.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/BottleCapTableJapanese.c"),
-            Object(Matching, "game/LoadResultsDemoArchive.c"),
+            Object(Matching, "game/Results.c"),
             Object(Matching, "game/SeedPreviewTransitionParams.c"),
             Object(Matching, "game/BlackHole.c"),  # black holes: the gadget, its tick/hit handlers and its script hooks
             Object(Matching, "game/MeteorCrater.c"),

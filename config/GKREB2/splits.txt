@@ -438,16 +438,12 @@ game/LayoutCatalogDisplay.c:
 game/GetFontTextureBinding.c:
 	.text       start:0x8006E8FC end:0x8006E930
 
-game/LoadResultsDemoArchive.c:
-	.text       start:0x8006E930 end:0x8006EF64
-	.sdata2     start:0x8029DFB8 end:0x8029DFC8
-
 game/Results.c:
-	.text       start:0x8006EF64 end:0x80071B94
+	.text       start:0x8006E930 end:0x80071B94
 	.data       start:0x8016C3C0 end:0x8016C628
 	.sdata      start:0x8029BD38 end:0x8029BD48
 	.sbss       start:0x8029C0D8 end:0x8029C0E0
-	.sdata2     start:0x8029DFC8 end:0x8029E020
+	.sdata2     start:0x8029DFB8 end:0x8029E020
 
 game/Gashapon.c:
 	.text       start:0x80071B94 end:0x80073530
