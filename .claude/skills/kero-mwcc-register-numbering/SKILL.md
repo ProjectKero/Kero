@@ -108,6 +108,23 @@ Lowest to highest:
   (`GetSlotEntry(n) { return GetResourceSlot(n); }`) propagates the same
   way. Named locals also sit outside the coalesce window, so a surviving
   copy into one stays a real `mr`.
+- **Which copies survive to the allocator (stale nodes).** The IRO folds
+  every local-to-local, temp-to-temp and inline-parameter copy, including
+  `x | x`, `(T *)(u32) x`, `(void *)` chains and `Keep(x)` inline returns;
+  it keeps copies whose source is a function parameter (`(T *) menu`,
+  `KeepScreen(menu)`) and inline-return temps of loads. The backend then
+  keeps a copy only if some use is a move (a call argument, `mr r12` for
+  ctr) that value numbering cannot delete; such a copy coalesces into its
+  source and adds +1 degree to every node live there (U1 in the
+  DrawLevelPicwickMenu handoff). Renumbering a parameter's node above the
+  `@` temps this way costs the first block's schedule (the PENTRY copy stays
+  until RA with its edges).
+- **Pass-2 order is by number too.** Nodes deferred past pass 1 (the
+  parameter, the pool base, anything with degree >= K at its visit) are
+  selected in descending number before all pass-1 nodes, so a deferred
+  `@` temp lands between the pool (trailing object, highest) and the
+  parameter (32): to come after the parameter it must be numbered below 32,
+  i.e. never. Deferral only reorders what is already above the parameter.
 - **IRO temp order is statement order.** Linearization creates the
   EFORCELOAD/`?:` temps as it walks the function (wrapper test: slot4 @1034,
   slot3 @1035, level @1036, frog x @1037, tex @1038), so an inline-return
