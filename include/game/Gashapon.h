@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/SaveSlotState.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 
 struct GashaponState;
 

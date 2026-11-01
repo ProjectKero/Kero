@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Character.h"
-#include "game/DrawFloatUvRectQuad.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/GameSystem.h"
 #include "game/PadTriggerPopup.h"
 #include "game/TextBanner.h"

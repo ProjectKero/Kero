@@ -1,8 +1,16 @@
-#ifndef GAME_RUMBLEWAVEFORMS_H
-#define GAME_RUMBLEWAVEFORMS_H
+#ifndef GAME_PADRUMBLE_H
+#define GAME_PADRUMBLE_H
 
 #include <dolphin/types.h>
 #include "game/VibrationWaveformChannel.h"
+
+void AdvanceRumbleWaveforms(PadRumbleTable *table, f32 dt);
+
+void DriveRumbleMotor(PadRumbleTable *rumble, s32 vibration);
+
+PadRumbleTable *InitPadRumbleChannelTable(void);
+
+void InitRumbleChannelPattern(PadRumbleTable *table, s32 index, f32 rateUp, f32 rateDown, f32 max, f32 bound);
 
 /* Vibration-waveform table entry 3 (of 4) - see game/AdvanceRumbleWaveforms.c's
  * own doc comment for the table/indexing scheme. Real 2-arg
@@ -27,5 +35,9 @@ void RumbleWaveformRamp(VibrationWaveformChannel *channel, f32 dt);
 
 /* The waveform step of each channel kind (VibrationWaveformFlags.kind - 1). */
 extern void (*g_rumbleWaveformSteps[4])(VibrationWaveformChannel *channel, f32 dt);
+
+void SetRumbleEnabled(s32 *enabledFlag, s32 enabled);
+
+void StepPadRumbleChannels(PadRumbleTable *table);
 
 #endif

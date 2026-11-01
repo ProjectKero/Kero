@@ -8,8 +8,7 @@
 #include "doom/z_zone.h"
 #include "game/Mtx44.h"
 #include "game/PsVec.h"
-#include "game/QuatSlerp.h"
-#include "game/QuatToMtx44.h"
+#include "game/Quat.h"
 #include "dolphin/mtx.h"
 #include "game/AlignedQuaternion.h"
 

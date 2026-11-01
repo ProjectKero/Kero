@@ -7,7 +7,7 @@
 #include "game/ApproachValue.h"
 #include "game/GameSystem.h"
 #include "game/OverlayFade.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/VsArenaSlotGrid.h"
 
 /* Forwards `catchUpFrames` unchanged as UpdateVsArenaSetupState's 2nd

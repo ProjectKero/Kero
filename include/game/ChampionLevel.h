@@ -17,7 +17,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
 #include "game/Color4f.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/TextureCacheEntry.h"
 
 struct LevelData;

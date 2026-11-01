@@ -15,7 +15,7 @@
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/GameState.h"
 #include "game/SfxEmitters.h"
-#include "game/InvokeMarkerCallbackE.h"
+#include "game/PlaySfx.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/AllocAnimationNode.h"

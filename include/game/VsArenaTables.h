@@ -2,7 +2,7 @@
 #define GAME_VSARENATABLES_H
 
 #include <dolphin/types.h>
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/VsArenaSlotGrid.h"
 
 /* g_vsArenaRects is one flat table, indexed with offsets

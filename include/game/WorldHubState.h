@@ -19,7 +19,7 @@
 #include "game/WorldHubCourse.h"
 #include "game/LevelTransition.h"
 #include "game/Actor.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 
 /* One row of a world's course list. */
 typedef struct WorldHubCourseSlot {

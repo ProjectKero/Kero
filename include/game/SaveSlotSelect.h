@@ -8,8 +8,7 @@
 #include <dolphin/card.h>
 #include "game/SaveSlotSelectState.h"
 #include "game/ProbeCardStatus.h"
-#include "game/DrawFloatUvRectQuad.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/LocalizedText.h"
 #include "game/GameSystem.h"
 #include "game/SaveSlotSelectPhases.h"

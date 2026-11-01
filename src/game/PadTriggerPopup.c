@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-#include "game/DrawPadTriggerPopupNone.h"
 #include "game/PadTriggerPopup.h"
 #include <string.h>
 #include "game/Font.h"
@@ -10,7 +9,7 @@
 #include "doom/z_zone.h"
 #include "game/GameState.h"
 #include "game/ResourceSlotTable.h"
-#include "game/PlayUISound.h"
+#include "game/PlaySfx.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "dolphin/gx/GXEnum.h"

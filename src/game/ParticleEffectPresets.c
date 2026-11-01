@@ -11,7 +11,6 @@
 #include "game/FrogTeleporter.h"
 #include "game/ParticleEffectPresets.h"
 #include "dolphin/mtx.h"
-#include "game/LevelEffectActors.h"
 #include "game/Scene.h"
 #include "game/ActorPool.h"
 #include "game/DepthSortedDrawList.h"

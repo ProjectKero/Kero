@@ -2,7 +2,7 @@
 #define GAME_JPTITLESTATE_H
 
 #include <dolphin/types.h>
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/Movie.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"

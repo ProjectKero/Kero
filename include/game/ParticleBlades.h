@@ -19,4 +19,8 @@ void GetInverseViewRotation(void *item, void *node, Mtx44 mtx);
  * texture coordinates, then top and bottom), picked by a task's `vertexArray`. */
 extern s16 g_ringUvRows[38][4];
 
+struct SceneView;
+
+void DrawEmptyParticleItem(struct SceneView *view, Actor *node, void *item);
+
 #endif

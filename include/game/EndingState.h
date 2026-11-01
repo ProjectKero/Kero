@@ -2,7 +2,7 @@
 #define GAME_ENDINGSTATE_H
 
 #include <dolphin/types.h>
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 
 /* The ending (credits) screen's state, g_endingState: the name banners scroll up
  * the screen as the time passes, and two overlays fade in and out. */

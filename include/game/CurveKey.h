@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/QuatToMtx44.h"
+#include "game/Quat.h"
 #include "game/QuatSplineKey.h"
 
 /* One keyframe of an animation curve. EvaluateCurveChannel interpolates up

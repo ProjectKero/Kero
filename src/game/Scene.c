@@ -41,7 +41,6 @@
 #include "game/ParticleTasks.h"
 #include "game/ModelKeyTable.h"
 #include "game/AllocShapeTable.h"
-#include "game/SetPoolNodeListHead.h"
 #include "game/SetActorPoolShapeTable.h"
 #include "game/ActorMarkerQueue.h"
 #include "game/CopySceneViewCamera.h"

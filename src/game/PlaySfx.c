@@ -1,9 +1,6 @@
 #include "game/SoundSystem.h"
-#include "game/PlayUISound.h"
+#include "game/PlaySfx.h"
 #include "musyx/musyx.h"
-#include "game/PlaySfxAtVolume.h"
-#include "game/InvokeMarkerCallbackE.h"
-#include "game/InvokeMarkerCallbackD.h"
 
 /**
  * @note Address: 0x800CC5E0

@@ -15,7 +15,7 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
 #include "game/SfxEmitters.h"
-#include "game/InvokeMarkerCallbackE.h"
+#include "game/PlaySfx.h"
 #include "game/PsVec.h"
 #include "game/ShapeSkinning.h"
 #include "game/ModelExtraData.h"

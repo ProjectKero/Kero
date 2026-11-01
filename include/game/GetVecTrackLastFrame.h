@@ -4,7 +4,7 @@
 #include "game/CurveKey.h"
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/QuatToMtx44.h"
+#include "game/Quat.h"
 #include "game/QuatSplineKey.h"
 
 u32 GetVecTrackLastFrame(VecTrack *track);

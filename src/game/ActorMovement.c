@@ -56,7 +56,7 @@
 #include "game/AlignToTrackSegment.h"
 #include "game/ActorGroundFrame.h"
 #include "game/SceneCamera.h"
-#include "game/InitRumbleChannelPattern.h"
+#include "game/PadRumble.h"
 #include "game/GroundHeightAbove.h"
 #include "game/FloorBoundAt.h"
 #include "game/NormalizeVec2InPlace.h"

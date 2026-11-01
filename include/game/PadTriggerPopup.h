@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/Font.h"
@@ -148,5 +148,8 @@ void DrawTextCenteredInBox(u32 colorInt, f32 x, f32 y, f32 depth, char *text, s3
 void DrawTextGlyphs(f32 x, f32 y, f32 scale, u32 colorInt, char *text, s32 styleId);
 
 void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s32 colorInt, GlyphMetric *glyphs, s32 count, f32 x, f32 y, f32 depth);
+
+/* Entry 1 of g_padTriggerPopupDrawFns: draws nothing. */
+void DrawPadTriggerPopupNone(PadTriggerPopupRecord *record, s32 texture, f32 openness);
 
 #endif

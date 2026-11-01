@@ -1,4 +1,4 @@
-#include "game/DrawEmptyParticleItem.h"
+#include "game/ParticleBlades.h"
 #include "game/Actor.h"
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
@@ -7,7 +7,6 @@
 #include "game/BladeTask.h"
 #include "game/CameraMatrices.h"
 #include "game/RenderPipeline.h"
-#include "game/ParticleBlades.h"
 #include "game/Mtx44.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"

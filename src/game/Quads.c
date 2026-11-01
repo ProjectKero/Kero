@@ -1,14 +1,12 @@
 #include <dolphin/types.h>
-#include "game/DrawColoredQuadAtCorners.h"
+#include "game/Quads.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
-#include "game/DrawQuad.h"
 #include "game/TevSlotOption.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/VertexFormats.h"
-#include "game/DrawFloatUvRectQuad.h"
 
 /* Both colour channels take the texture as `mode` says, flushed when
  * `flush` is set. */

@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include "game/SceneViewCameras.h"
 #include "game/CameraMatrices.h"
-#include "game/QuatMath.h"
+#include "game/Quat.h"
 #include "game/UnitAxes.h"
 #include "game/Actor.h"
 #include "game/PsVec.h"
@@ -24,8 +24,6 @@
 #include "game/TrigPoly.h"
 #include "game/AlignedQuaternion.h"
 #include "game/NormalizeVec2InPlace.h"
-#include "game/QuatSlerp.h"
-#include "game/QuatToMtx44.h"
 #include "game/MathConstants.h"
 #include "game/UpdateSceneViewIdle.h"
 #include "game/DinoBird.h"

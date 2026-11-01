@@ -8,7 +8,7 @@
 #include "game/AllocExtraBuffer.h"
 #include "game/Actor.h"
 #include "game/RenderPipeline.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/FadeSequenceExtraData.h"
 #include "game/GameState.h"
 #include "game/Mtx44.h"

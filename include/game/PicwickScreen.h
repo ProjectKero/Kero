@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/ApproachValue.h"
 #include "game/OverlayFade.h"
 

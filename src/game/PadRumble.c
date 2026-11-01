@@ -1,17 +1,11 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include <dolphin/pad.h>
-#include "game/InitPadRumbleChannelTable.h"
+#include "game/PadRumble.h"
 #include "doom/z_zone.h"
 #include <stddef.h>
-#include "game/StepPadRumbleChannels.h"
-#include "game/SetRumbleEnabled.h"
-#include "game/RumbleWaveforms.h"
 #include "game/TrigPoly.h"
 #include "game/VibrationWaveformChannel.h"
-#include "game/AdvanceRumbleWaveforms.h"
-#include "game/DriveRumbleMotor.h"
-#include "game/InitRumbleChannelPattern.h"
 
 /**
  * @note Address: 0x8013FCA0

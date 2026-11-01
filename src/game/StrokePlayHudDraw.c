@@ -6,7 +6,7 @@
 #include "game/WidgetRecord.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/RenderPipeline.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
 #include "game/TevSlotOption.h"

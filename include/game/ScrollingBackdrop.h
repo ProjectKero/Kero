@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"

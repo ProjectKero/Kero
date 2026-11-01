@@ -1,9 +1,7 @@
 #include "game/PoolNodeList.h"
-#include "game/SetPoolNodeListHead.h"
 #include "game/Actor.h"
 #include <stddef.h>
 #include <dolphin/types.h>
-#include "game/LinkPoolNodeToChain.h"
 #include "game/ShapeRecord.h"
 #include "game/Scene.h"
 

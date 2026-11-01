@@ -2,7 +2,7 @@
 #define _GAME_GAMESTATES_3
 
 #include <dolphin/types.h>
-#include "game/DrawFloatUvRectQuad.h"
+#include "game/Quads.h"
 
 /* A run of UV rects: `count` FloatUvUvCorners starting at `rects`. The
  * Champion HUD's banner states draw them (game/ChampionDraw.c holds the

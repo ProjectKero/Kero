@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/TevSlotOption.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"

@@ -2,7 +2,7 @@
 #define GAME_STROKEPLAYHUD_H
 
 #include <dolphin/types.h>
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/WidgetRecord.h"

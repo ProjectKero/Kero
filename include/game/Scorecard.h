@@ -2,7 +2,7 @@
 #define GAME_SCORECARD_H
 
 #include <dolphin/types.h>
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/ScorecardContext.h"
 
 void UpdateScorecardState(s32 elapsedFrames);

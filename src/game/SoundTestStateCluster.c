@@ -25,7 +25,7 @@
 #include "musyx/musyx.h"
 
 
-#include "game/InvokeMarkerCallbackE.h"
+#include "game/PlaySfx.h"
 
 
 SoundTestState *g_soundTestState;

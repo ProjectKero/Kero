@@ -6,7 +6,7 @@
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 
 struct LevelPicwickMenuState;
 struct LevelData;

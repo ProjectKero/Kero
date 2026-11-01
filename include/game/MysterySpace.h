@@ -31,4 +31,22 @@ void TickMysterySpace(Scene *scene, Actor *actor);
 /* Where each balloon kind's burst appears relative to the balloon. */
 extern Vec kGimmickModelOffsets[18];
 
+s32 GetMysterySpaceKind(Actor *actor);
+
+f32 GetMysterySpaceRadius(Actor *actor);
+void SetActorPosFromExtraData(Actor *source, Actor *dest, f32 lift);
+
+void SetMysterySpaceBobMode(void *actor, s32 value);
+
+struct Actor;
+
+void SetMysterySpacePrize(struct Actor *actor, s32 kind);
+
+void SpawnGimmickModels(void);
+void InitMysterySpace(Actor *ctx, Actor *link, f32 radius);
+void InitMysterySpaceNoDecal(Actor *ctx, f32 radius);
+
+/* 1-indexed value table read by SetMysterySpacePrize. */
+extern Actor *g_gimmickModelActors[18];
+
 #endif

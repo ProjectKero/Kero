@@ -18,7 +18,7 @@
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/CameraMatrices.h"
 #include "game/SfxEmitters.h"
-#include "game/InvokeMarkerCallbackE.h"
+#include "game/PlaySfx.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/PlainMtx44.h"
 #include "game/Mtx44.h"

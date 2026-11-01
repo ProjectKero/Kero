@@ -5,7 +5,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/RenderPipeline.h"
 
 /* The shape record of a table actor: the icon texture the VS arena

@@ -7,7 +7,7 @@
 #include "game/CurveTracks.h"
 #include "game/EvaluatePackedCurve.h"
 #include "game/GetVecTrackLastFrame.h"
-#include "game/DrawFloatUvRectQuad.h"
+#include "game/Quads.h"
 
 /* The ranges of banner animations SetTextBannerAnim knows besides 1-4, the
  * in-play banners. */

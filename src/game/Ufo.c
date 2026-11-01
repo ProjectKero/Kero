@@ -18,7 +18,7 @@
 #include "game/Scene.h"
 #include "game/UfoExtraData.h"
 #include "game/CarryExtraData.h"
-#include "game/PlayUISound.h"
+#include "game/PlaySfx.h"
 #include "game/ActorPool.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"

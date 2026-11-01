@@ -2,8 +2,7 @@
 #define _GAME_FRONTENDLAYOUT
 
 #include <dolphin/types.h>
-#include "game/DrawQuad.h"
-#include "game/DrawFloatUvRectQuad.h"
+#include "game/Quads.h"
 #include "game/GameSystem.h"
 #include "game/FrontEndState.h"
 #include "game/FrontEndPhase.h"

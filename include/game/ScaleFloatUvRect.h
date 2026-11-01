@@ -1,7 +1,7 @@
 #ifndef GAME_SCALEFLOATUVRECT_H
 #define GAME_SCALEFLOATUVRECT_H
 
-#include "game/DrawFloatUvRectQuad.h"
+#include "game/Quads.h"
 #include "game/PsVec.h"
 
 /* Scales `rect` about `pivot` by `k`. */

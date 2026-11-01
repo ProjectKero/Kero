@@ -19,7 +19,7 @@
 #include "game/WorldHubCourse.h"
 #include "game/LevelTransition.h"
 #include "game/Actor.h"
-#include "game/DrawQuad.h"
+#include "game/Quads.h"
 #include "game/WorldHubState.h"
 #include "game/ModelExtraData.h"
 #include "game/ModelPose.h"

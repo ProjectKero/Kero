@@ -9,7 +9,7 @@
 #include "game/RenderPipeline.h"
 #include "game/TevSlotOption.h"
 #include "game/RenderPipelineState.h"
-#include "game/DrawFloatUvRectQuad.h"
+#include "game/Quads.h"
 #include "game/AlignedMtx44.h"
 #include "game/ParticleTasks.h"
 #include "game/ParticleEffectPresets.h"

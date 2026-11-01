@@ -85,7 +85,7 @@ GameStateEntry g_gameStates[23] = {
 #include "game/WidgetRecords.h"
 #include "game/PadTriggerPopup.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/InitPadRumbleChannelTable.h"
+#include "game/PadRumble.h"
 #include "game/TextureCacheEntry.h"
 #include "game/GameSettings.h"
 #include "game/WorldHubCourse.h"

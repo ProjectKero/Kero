@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/LocalizedText.h"
-#include "game/DrawFloatUvRectQuad.h"
+#include "game/Quads.h"
 #include "game/ShotMeter.h"
 
 struct PlayerState;

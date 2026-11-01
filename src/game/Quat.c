@@ -1,19 +1,14 @@
 #include <dolphin/types.h>
 #include "game/TrigPoly.h"
-#include "game/QuatSlerp.h"
+#include "game/Quat.h"
 #include "game/Mtx44.h"
 #include "game/GetReflectionAngle.h"
 #include "dolphin/mtx.h"
 #include "game/MathConstants.h"
 #include "game/FastSqrt.h"
-#include "game/NormalizeQuat.h"
-#include "game/QuatInvert.h"
-#include "game/QuatExpLog.h"
 #include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/AlignedQuaternion.h"
-#include "game/QuatMath.h"
-#include "game/QuatToMtx44.h"
 #include "game/AsmQualifier.h"
 
 /**
