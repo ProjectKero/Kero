@@ -29,7 +29,7 @@ typedef enum BubbleGhostState {
 typedef struct BubbleGhostExtraData {
     AnimBlendState anim;
 /* BubbleGhostExtraData.flags */
-#define BUBBLE_GHOST_FLAG_BUBBLE_DRAWN 1    /* the bubble's shape has been drawn this frame (DrawShapeAfterLinkedBillboard); cleared every tick */
+#define BUBBLE_GHOST_FLAG_BUBBLE_DRAWN 1    /* the bubble's shape has been drawn this frame (DrawBubbleGhost); cleared every tick */
 #define BUBBLE_GHOST_FLAG_EFFECTS_SHOWING 4 /* the grab effects are showing */
 #define BUBBLE_GHOST_FLAG_BUILT 8           /* the ghost has been built */
 

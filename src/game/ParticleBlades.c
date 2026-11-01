@@ -23,7 +23,7 @@
 #include "game/DrawShapePrimitive.h"
 #include "game/DrawParticleLines.h"
 #include "game/DrawQuadBatchNode.h"
-#include "game/DrawShapeAfterLinkedBillboard.h"
+#include "game/BubbleGhost.h"
 #include "game/DrawShapePrimitiveListed.h"
 #include "game/DrawShapePrimitiveWithVerticesBlended.h"
 #include "game/DrawWeightBlendedActor.h"
@@ -131,7 +131,7 @@ ParticleItemDrawFn g_particleItemDrawFns[20] = {
 
 NodeHandleDrawFn g_nodeHandleDrawFns[6] = {
     DrawShapePrimitiveWithVertices, SkipAltShapePrimitive,
-    DrawShapeAfterLinkedBillboard, NULL,
+    DrawBubbleGhost, NULL,
     DrawShapePrimitiveWithVerticesBlended, NULL,
 };
 

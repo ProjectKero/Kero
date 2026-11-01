@@ -5,7 +5,7 @@
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
-#include "game/DrawShapeAfterLinkedBillboard.h"
+#include "game/BubbleGhost.h"
 #include "game/BillboardNumberActor.h"
 #include "game/ActorShape.h"
 #include "game/BubbleGhostExtraData.h"
@@ -27,7 +27,6 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ShapeSkinning.h"
 #include "game/Scene.h"
-#include "game/BubbleGhost.h"
 #include "game/UnitAxes.h"
 #include "game/GadgetEventLogReplay.h"
 #include "game/Vec3Math.h"
@@ -555,7 +554,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
  * bonus bubble through DrawBillboardNodePrimitive with Z updates off, once,
  * and marks that. Channel 0's matrix is restored around it.
  */
-void DrawShapeAfterLinkedBillboard(Actor *node, void *item, void *vertices) {
+void DrawBubbleGhost(Actor *node, void *item, void *vertices) {
     BubbleGhostExtraData *extra = node->extraData;
     AlignedMtx44 mtx;
 

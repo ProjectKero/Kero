@@ -33,4 +33,6 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble);
  * (game/BubbleGhost.c). */
 extern s16 kBubbleGhostPointTable[2][4];
 
+void DrawBubbleGhost(Actor *node, void *item, void *vertices);
+
 #endif
