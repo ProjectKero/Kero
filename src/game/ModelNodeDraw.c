@@ -20,7 +20,7 @@
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/ShapeSkinning.h"
@@ -343,14 +343,14 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
  *
  * Draws a render slot node (tree state 4): every primitive of every shape
  * of its model not hidden, a skinned one after skinning it into the slot's
- * vertex buffer. Unless `skipNodeCull` or the slot's RENDER_SLOT_SKIP_CULL
+ * vertex buffer. Unless `skipNodeCull` or the slot's MODEL_SKIP_CULL
  * (cleared here) is set, a node wholly outside the view is skipped and one
  * wholly inside is not culled primitive by primitive. Recomputes the
  * bounds of the node and of its shapes from their primitives as it goes.
  * Returns the number of primitives drawn.
  */
 s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
-    RenderSlotExtraData *slot;
+    ModelExtraData *slot;
     ParsedBlobHeader *model;
     ShapeRecord *shape;
     ShapePrimitive *prim;
@@ -371,14 +371,14 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
     slot = node->extraData;
     model = slot->link;
 
-    if (slot->flags & RENDER_SLOT_MIRRORED) {
+    if (slot->flags & MODEL_MIRRORED) {
         NodeMirroredLocalToWorldMtx(view->modelMtx.m, node);
         SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_FRONT);
     } else {
         NodeLocalToWorldMtx(view->modelMtx.m, node);
     }
-    if (skipNodeCull || (slot->flags & RENDER_SLOT_SKIP_CULL)) {
-        slot->flags &= ~RENDER_SLOT_SKIP_CULL;
+    if (skipNodeCull || (slot->flags & MODEL_SKIP_CULL)) {
+        slot->flags &= ~MODEL_SKIP_CULL;
         visibility = 0;
     } else {
         BuildAabbCorners(corners, &node->extentMin, &node->extentMax, view->modelMtx.m);

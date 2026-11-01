@@ -60,7 +60,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/Actor.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/CameraMatrices.h"
 #include "game/LoadResultsDemoArchive.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
@@ -726,10 +726,10 @@ Actor *SpawnCharacterActor(Character character) {
                 rec->flags = 0;
                 rec->eventIndex = 0;
 
-                ((RenderSlotExtraData *) rec->extraData)->scale = 1.0f;
-                ((RenderSlotExtraData *) rec->extraData)->modelKind = character;
-                ((RenderSlotExtraData *) rec->extraData)->modelScale = 0.5f;
-                ((RenderSlotExtraData *) rec->extraData)->height = rec->extentMax.y - rec->extentMin.y;
+                ((ModelExtraData *) rec->extraData)->scale = 1.0f;
+                ((ModelExtraData *) rec->extraData)->modelKind = character;
+                ((ModelExtraData *) rec->extraData)->modelScale = 0.5f;
+                ((ModelExtraData *) rec->extraData)->height = rec->extentMax.y - rec->extentMin.y;
 
                 rec->rot[0].x = -1.0f;
                 rec->rot[0].y = 0.0f;

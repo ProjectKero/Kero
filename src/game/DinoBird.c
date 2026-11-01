@@ -25,7 +25,7 @@
 #include "game/ActorMovement.h"
 #include "game/fabsf.h"
 #include "game/ResetLevelExitGlobals.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorCode.h"
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
@@ -300,7 +300,7 @@ static inline f32 GetCarrierSplineBParam(DinoBirdExtraData *ctx) {
  * 10.0f for a repeating sound, the carrier is marked and the owner
  * flagged 0x10000000, and the carrier follows splineB.
  */
-s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx, RenderSlotExtraData *owner) {
+s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx, ModelExtraData *owner) {
     DinoBirdExtraData *self;
     s32 caught;
     f32 t;
@@ -366,7 +366,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
         }
     }
     ctx->flags |= DINO_BIRD_FLAG_RIDE_STARTED;
-    owner->flags |= RENDER_SLOT_PIN_ROOT;
+    owner->flags |= MODEL_PIN_ROOT;
     t = GetCarrierSplineBParam(ctx);
     EvaluateLoopingCatmullRomSpline(ctx->countB, ctx->splineB.points, &spline, t);
     ctx->carrier->pos.x = spline.x;
@@ -401,7 +401,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
  * owner's root position turned by `pointMtx`; a carried rider is put on the
  * carrier's attach points as in the other handlers. Returns 0.
  */
-s32 UpdateDinoBirdWaitState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner) {
+s32 UpdateDinoBirdWaitState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, ModelExtraData *owner) {
     Actor *carrier;
     Vec attach[3];
     Vec offset;
@@ -414,8 +414,8 @@ s32 UpdateDinoBirdWaitState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
         carrier = ctx->carrier;
         StartActorEvent(carrier, 2);
     }
-    if (owner->flags & RENDER_SLOT_ANIM_DONE) {
-        owner->flags &= ~RENDER_SLOT_ANIM_HOLD;
+    if (owner->flags & MODEL_ANIM_DONE) {
+        owner->flags &= ~MODEL_ANIM_HOLD;
         owner->pendingAnim = 2;
         ctx->splineA.points[0].x = ctx->home.x;
         ctx->splineA.points[0].y = ctx->home.y;
@@ -475,7 +475,7 @@ static inline f32 GetCarrierSplineAParam(DinoBirdExtraData *ctx) {
  * there and turned along the move, and the rider (flag 2) is put on the
  * carrier's attach points. Returns 0.
  */
-s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner) {
+s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, ModelExtraData *owner) {
     Actor *rider = ctx->rider;
     Actor *carrier = ctx->carrier;
     Vec *facing;
@@ -497,7 +497,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
     if (ctx->segment > ctx->lastSegment) {
         SwitchAnimChannel(ctx->carrier, 3);
         owner->animSpeed = 1.0f;
-        owner->flags |= RENDER_SLOT_ANIM_HOLD;
+        owner->flags |= MODEL_ANIM_HOLD;
         ctx->state = DINO_BIRD_STATE_FINISH_ANIM;
         return 1;
     }
@@ -551,7 +551,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx,
  * The spline parameter goes through GetCarrierSplineAParam (calling
  * GetCarrierSplineParam directly costs 16 words).
  */
-s32 UpdateDinoBirdState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner) {
+s32 UpdateDinoBirdState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, ModelExtraData *owner) {
     f32 t;
     Vec attach[3];
     Vec spline;
@@ -560,8 +560,8 @@ s32 UpdateDinoBirdState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, Ren
     Vec *rot;
 
     ctx->time += scene->frameDt;
-    if (owner->flags & RENDER_SLOT_ANIM_DONE) {
-        owner->flags &= ~RENDER_SLOT_ANIM_HOLD;
+    if (owner->flags & MODEL_ANIM_DONE) {
+        owner->flags &= ~MODEL_ANIM_HOLD;
         owner->pendingAnim = 2;
         ctx->state = DINO_BIRD_STATE_RETURN;
         return 1;
@@ -675,7 +675,7 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
 void TickDinoBird(Scene *scene, Actor *actor) {
     DinoBirdExtraData *ctx = actor->extraData;
     s32 i;
-    RenderSlotExtraData *owner = ctx->carrier->extraData;
+    ModelExtraData *owner = ctx->carrier->extraData;
     Vec spline;
     Vec diff;
 
@@ -685,7 +685,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
         UpdateDinoBirdCatchState(scene, actor, ctx, owner);
         break;
     case DINO_BIRD_STATE_HOOK:
-        owner->flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_PIN_ROOT;
+        owner->flags |= MODEL_ANIM_HOLD | MODEL_PIN_ROOT;
         SwitchAnimChannel(ctx->carrier, 1);
         ctx->state = DINO_BIRD_STATE_WAIT;
         break;
@@ -730,9 +730,9 @@ static s32 CatchLevelPlayer(DinoBirdExtraData *self) {
     Actor *player = g_levelData->player;
 
     if (player != NULL) {
-        RenderSlotExtraData *playerExtra = player->extraData;
+        ModelExtraData *playerExtra = player->extraData;
 
-        if (playerExtra->flags & RENDER_SLOT_REWOUND) {
+        if (playerExtra->flags & MODEL_REWOUND) {
             return 0;
         }
         if (playerExtra->pose == MOVEMENT_POSE_RESTING) {

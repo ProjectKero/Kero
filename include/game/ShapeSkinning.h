@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ShapeRecord.h"
 
 /* Writes the world position of attach point `indices[i]` of the render slot
@@ -16,7 +16,7 @@
  * points, 1 otherwise. */
 s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOOL skipRootAdjust);
 
-ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData *slot, ShapePrimitive *prim, Vec *bounds);
+ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, ModelExtraData *slot, ShapePrimitive *prim, Vec *bounds);
 void SwitchAnimChannel(Actor *actor, s32 animIndex);
 void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time);
 void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta);

@@ -24,7 +24,7 @@
 #include "game/GroundProbe.h"
 #include "game/SfxEmitters.h"
 #include "game/ReleasePoolNode.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/Scene.h"
 #include "game/KeroVM.h"
@@ -40,7 +40,7 @@ u16 kRiderAttachPoints[2] = {0, 1};
 f32 kSteerRate = 5.0f;
 
 static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading);
-static BOOL HasRootMotion(RenderSlotExtraData *extra);
+static BOOL HasRootMotion(ModelExtraData *extra);
 static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state);
 static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state);
 
@@ -62,7 +62,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
 Actor *SpawnSalamanderController(Actor *parent) {
     Actor *child;
     SalamanderExtraData *sub;
-    RenderSlotExtraData *parentSub;
+    ModelExtraData *parentSub;
 
     parent->flags |= ACTOR_FLAG_ROTATED | ACTOR_FLAG_STEPPABLE | ACTOR_FLAG_SOLID;
     child = AllocActor(ACTOR_TYPE_SHAPE, parent, -1);
@@ -77,7 +77,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
     sub->homeForward.z = parent->rot[2].z;
     parentSub = parent->extraData;
     parentSub->supportNode = child;
-    parentSub->flags |= RENDER_SLOT_SKIP_CULL;
+    parentSub->flags |= MODEL_SKIP_CULL;
     parent->flags &= ~ACTOR_FLAG_SOLID;
     sub->timer = 0.0f;
     sub->state = SALAMANDER_STATE_RESET;
@@ -131,7 +131,7 @@ void AddSalamanderBonusBubble(Actor *actor, Actor *holder) {
 }
 
 /* Ticks the carry: the creature picks the rider up once its animation reaches tick 0x2C0. */
-static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scene, RenderSlotExtraData *ownerExtra, Actor *rider) {
+static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scene, ModelExtraData *ownerExtra, Actor *rider) {
     state->timer += scene->frameDt;
     state->stride = 1.0f;
     if (ownerExtra->animTime >= 0x2C0 && !(state->flags & SALAMANDER_FLAG_CARRYING)) {
@@ -174,7 +174,7 @@ static inline void PickUpSalamanderRider(SalamanderExtraData *state, Scene *scen
 static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state) {
     Actor *owner = state->owner;
     Actor *rider = state->rider;
-    RenderSlotExtraData *ownerExtra = owner->extraData;
+    ModelExtraData *ownerExtra = owner->extraData;
     Vec dir;
     Vec heading;
 
@@ -194,7 +194,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
     }
     if (ownerExtra->animIndex == 2) {
         StartActorEvent(state->owner, 4);
-        ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+        ownerExtra->flags &= ~MODEL_ANIM_HOLD;
         state->timer = 0.0f;
         state->state = SALAMANDER_STATE_WALK;
         state->sfxEmitter = SpawnSfxEmitterActor(SFX_SALAMANDER_CARRY, state->owner, 20.0f);
@@ -225,7 +225,7 @@ inline struct Actor *LevelItemIcon(LevelData *level)
 static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state)
 {
   Actor *child = state->rider;
-  RenderSlotExtraData *ownerExtra = state->owner->extraData;
+  ModelExtraData *ownerExtra = state->owner->extraData;
   Actor *owner;
   struct {
     Actor *itemIcon;
@@ -233,8 +233,8 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
   } pair;
   MotionSweep *part;
   LevelData *level;
-  ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
-  if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE)
+  ownerExtra->flags |= MODEL_ANIM_HOLD;
+  if (ownerExtra->flags & MODEL_ANIM_DONE)
   {
     state->timer = 0.0f;
     state->state = SALAMANDER_STATE_FINISH;
@@ -250,7 +250,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
   if ((ownerExtra->animTime >= 0x2FC) && (state->flags & SALAMANDER_FLAG_CARRYING))
   {
     owner = state->owner;
-    part = ((RenderSlotExtraData *) child->extraData)->sweep;
+    part = ((ModelExtraData *) child->extraData)->sweep;
     part->anchor = owner->rot[2];
     child->rot[0] = state->owner->rot[0];
     child->rot[1] = state->owner->rot[1];
@@ -268,9 +268,9 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     }
     ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
     state->rider = 0;
-    ((RenderSlotExtraData *) child->extraData)->sweep->angle = -1.0471976f;
+    ((ModelExtraData *) child->extraData)->sweep->angle = -1.0471976f;
     state->flags &= ~SALAMANDER_FLAG_CARRYING;
-    ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+    ownerExtra->flags |= MODEL_ANIM_HOLD;
     owner = state->owner;
     StartActorEvent(owner, 9);
     PlaySfxAtPositionB(SFX_SALAMANDER_THROW, &state->owner->pos, 30.0f);
@@ -290,7 +290,7 @@ static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
     u8 pose;
 
     ScaleAddVec(&ahead, &GetSalamanderBody(state)->rot[2], 1.2f, &GetSalamanderBody(state)->pos);
-    if (DistSqXZ(&player->pos, &ahead) < 1.44f && ((pose = ((RenderSlotExtraData *) player->extraData)->pose) == MOVEMENT_POSE_SWING_ROTATE || pose == MOVEMENT_POSE_DESCEND_BLEND)) {
+    if (DistSqXZ(&player->pos, &ahead) < 1.44f && ((pose = ((ModelExtraData *) player->extraData)->pose) == MOVEMENT_POSE_SWING_ROTATE || pose == MOVEMENT_POSE_DESCEND_BLEND)) {
         return TRUE;
     }
     return FALSE;
@@ -348,7 +348,7 @@ static inline void TurnToRider(Scene *scene, SalamanderExtraData *state, Vec *di
  * caller's scratch Vecs. */
 static inline void WalkToTarget(Scene *scene, SalamanderExtraData *state, Vec *dir, Vec *heading) {
     Actor *body = state->owner;
-    RenderSlotExtraData *bodyExtra = body->extraData;
+    ModelExtraData *bodyExtra = body->extraData;
 
     if (DistSqXZ(&state->target, &body->pos) <= 2.4837759f) {
         bodyExtra->pendingAnim = 4;
@@ -403,7 +403,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
     SalamanderExtraData *state = actor->extraData;
     Actor *owner = state->owner;
     Actor *rider = state->rider;
-    RenderSlotExtraData *ownerExtra = state->owner->extraData;
+    ModelExtraData *ownerExtra = state->owner->extraData;
     s32 i;
 
     if (state->flags & SALAMANDER_FLAG_STAND_ON_GROUND) {
@@ -467,9 +467,9 @@ void TickSalamander(Scene *scene, Actor *actor) {
         StartSalamanderStep(state, 10, SALAMANDER_STATE_RESET);
         break;
     case SALAMANDER_STATE_RESET: {
-        RenderSlotExtraData *bodyExtra = GetSalamanderBody(state)->extraData;
+        ModelExtraData *bodyExtra = GetSalamanderBody(state)->extraData;
 
-        bodyExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+        bodyExtra->flags &= ~MODEL_ANIM_HOLD;
         bodyExtra->pendingAnim = -1;
         PutSalamanderBodyHome(state);
         state->flags = 0;
@@ -519,7 +519,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
 }
 
 /* Whether the creature's animation moved it this frame. */
-static BOOL HasRootMotion(RenderSlotExtraData *extra) {
+static BOOL HasRootMotion(ModelExtraData *extra) {
     return fabsf(extra->rootDelta.y) > 1e-07f;
 }
 

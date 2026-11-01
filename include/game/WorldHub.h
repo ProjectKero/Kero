@@ -21,13 +21,13 @@
 #include "game/Actor.h"
 #include "game/DrawQuad.h"
 #include "game/WorldHubState.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/RenderSlotPose.h"
 #include "game/ChampionLevel.h"
 
 void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt);
 
-void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt);
+void UpdateIdleModelActor(Actor *actor, ModelExtraData *extra, f32 dt);
 
 /* GAME_STATE_WORLD_HUB (3)'s init/update/exit - see game/WorldHubState.h
  * and include/game/GameState.h's enum entry. The

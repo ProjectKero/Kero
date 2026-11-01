@@ -73,7 +73,7 @@
 #include "game/KeroVM.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/ActorSlots.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/main.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
@@ -271,7 +271,7 @@ static inline void ApplyPendingUnlocks(WorldHubState *state) {
  *
  * Model-actor update mode 11 (UpdateModelActor): leaves the actor as it is.
  */
-void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateIdleModelActor(Actor *actor, ModelExtraData *extra, f32 dt) {
 }
 
 /* Shows the FUV objects the save slot has unlocked. Objects 0x1A-0x1C are
@@ -363,9 +363,9 @@ void InitWorldHubState(void) {
 
         node->flags |= ACTOR_FLAG_ROTATED;
         node->subtype = 8;
-        ((RenderSlotExtraData *) node->extraData)->scale = 2e+01f;
-        ((RenderSlotExtraData *) node->extraData)->modelScale = g_courseSelectModels[0].scale;
-        ((RenderSlotExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
+        ((ModelExtraData *) node->extraData)->scale = 2e+01f;
+        ((ModelExtraData *) node->extraData)->modelScale = g_courseSelectModels[0].scale;
+        ((ModelExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
 
         SnapActorToGroundHeight(node);
         SetAnimChannelNodeFlag(node, 0, FALSE);
@@ -384,16 +384,16 @@ void InitWorldHubState(void) {
                 node->flags |= ACTOR_FLAG_HAS_EVENT;
             }
             if (tmpl->packedSlot != 0) {
-                node->renderSlot = tmpl->packedSlot;
+                node->actorSlot = tmpl->packedSlot;
                 if (tmpl->packedSlot <= 0x280) {
                     SetActorInSlot(tmpl->packedSlot, node);
                 }
             }
 
-            ((RenderSlotExtraData *) node->extraData)->scale = 1.0f;
-            ((RenderSlotExtraData *) node->extraData)->modelKind = tmpl->kind;
-            ((RenderSlotExtraData *) node->extraData)->modelScale = g_courseSelectModels[tmpl->kind].scale;
-            ((RenderSlotExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
+            ((ModelExtraData *) node->extraData)->scale = 1.0f;
+            ((ModelExtraData *) node->extraData)->modelKind = tmpl->kind;
+            ((ModelExtraData *) node->extraData)->modelScale = g_courseSelectModels[tmpl->kind].scale;
+            ((ModelExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
 
             RotYToMtx44(rotMtx.m, tmpl->yRotation);
             node->rot[0].x = rotMtx.m[0][0];
@@ -694,7 +694,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
                                        f32 dt) {
     s32 stickX;
     s32 stickY;
-    RenderSlotExtraData *extra = player->actor->extraData;
+    ModelExtraData *extra = player->actor->extraData;
 
     if ((stickX = abs(pad->prevStickX) - 4) < 0) {
         stickX = 0;
@@ -778,7 +778,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
 /* The posed hub model's idle cycle: it waits out its threshold, plays a
  * random pose 6-9, and once that ends waits a new random 10-20 seconds. */
 static inline void StepPosedModelIdle(WorldHubState *state, f32 dt) {
-    RenderSlotExtraData *pose = state->posed.actor->extraData;
+    ModelExtraData *pose = state->posed.actor->extraData;
 
     switch (state->posed.phase) {
     case 0:

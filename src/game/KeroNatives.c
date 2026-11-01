@@ -11,7 +11,7 @@
 #include "game/BitArray.h"
 #include "game/AnimationNodeState.h"
 #include "game/Animation.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ParticleTask.h"
 #include "game/ParticleTasks.h"
 #include "game/BonusBubbleExtraData.h"
@@ -723,7 +723,7 @@ void OpSetActorRenderSlot(KeroFiber *record, s32 *stack) {
     if (base != 0) {
         u32 val = stack[-1];
 
-        ((Actor *) base)->renderSlot = val;
+        ((Actor *) base)->actorSlot = val;
 
         if (val <= 0x280) {
             SetActorInSlot(val, (Actor *) stack[-2]);
@@ -740,7 +740,7 @@ void OpSetActorRenderSlot(KeroFiber *record, s32 *stack) {
  */
 void OpGetActorRenderSlot(KeroFiber *dest, s32 *stack) {
     Actor *actor = (Actor *) stack[-1];
-    dest->result = actor->renderSlot;
+    dest->result = actor->actorSlot;
 }
 
 /**
@@ -797,10 +797,10 @@ void OpGetActorChild(KeroFiber *dest, s32 *stack) {
  * @note Size: 0x50
  * @note Match: 100%
  *
- * As OpSwitchAnimAndHold, but clears RENDER_SLOT_ANIM_HOLD so the animation loops.
+ * As OpSwitchAnimAndHold, but clears MODEL_ANIM_HOLD so the animation loops.
  */
 void OpSwitchAnimAndLoop(KeroFiber *record, s32 *stack) {
-    RenderSlotExtraData *inner = ((Actor *) stack[-2])->extraData;
+    ModelExtraData *inner = ((Actor *) stack[-2])->extraData;
 
     SwitchAnimChannel((void *) stack[-2], stack[-1]);
 
@@ -811,7 +811,7 @@ void OpSwitchAnimAndLoop(KeroFiber *record, s32 *stack) {
         inner->pendingAnim = negone;
         inner->animSpeed = c;
     }
-    inner->flags &= ~RENDER_SLOT_ANIM_HOLD;
+    inner->flags &= ~MODEL_ANIM_HOLD;
 }
 
 /**
@@ -821,10 +821,10 @@ void OpSwitchAnimAndLoop(KeroFiber *record, s32 *stack) {
  *
  * Switches render slot actor stack[-2] to animation stack[-1]
  * (SwitchAnimChannel) at speed 1 with no pending animation, holding at the end
- * (RENDER_SLOT_ANIM_HOLD).
+ * (MODEL_ANIM_HOLD).
  */
 void OpSwitchAnimAndHold(KeroFiber *record, s32 *stack) {
-    RenderSlotExtraData *inner = ((Actor *) stack[-2])->extraData;
+    ModelExtraData *inner = ((Actor *) stack[-2])->extraData;
 
     SwitchAnimChannel((void *) stack[-2], stack[-1]);
 
@@ -835,7 +835,7 @@ void OpSwitchAnimAndHold(KeroFiber *record, s32 *stack) {
         inner->pendingAnim = negone;
         inner->animSpeed = c;
     }
-    inner->flags |= RENDER_SLOT_ANIM_HOLD;
+    inner->flags |= MODEL_ANIM_HOLD;
 }
 
 /**
@@ -844,11 +844,11 @@ void OpSwitchAnimAndHold(KeroFiber *record, s32 *stack) {
  * @note Match: 100%
  *
  * Sets render slot actor stack[-2]'s pendingAnim (started when the current one
- * ends) to stack[-1], setting RENDER_SLOT_ANIM_HOLD for a negative value and
+ * ends) to stack[-1], setting MODEL_ANIM_HOLD for a negative value and
  * clearing it otherwise. Does nothing without extra data.
  */
 void OpSetRenderSlotPendingAnim(KeroFiber *dest, s32 *stack) {
-    RenderSlotExtraData *extraData = ((Actor *) stack[-2])->extraData;
+    ModelExtraData *extraData = ((Actor *) stack[-2])->extraData;
 
     if (extraData == NULL) {
         return;
@@ -857,9 +857,9 @@ void OpSetRenderSlotPendingAnim(KeroFiber *dest, s32 *stack) {
     extraData->pendingAnim = stack[-1];
 
     if (stack[-1] >= 0) {
-        extraData->flags &= ~RENDER_SLOT_ANIM_HOLD;
+        extraData->flags &= ~MODEL_ANIM_HOLD;
     } else {
-        extraData->flags |= RENDER_SLOT_ANIM_HOLD;
+        extraData->flags |= MODEL_ANIM_HOLD;
     }
 }
 
@@ -872,7 +872,7 @@ void OpSetRenderSlotPendingAnim(KeroFiber *dest, s32 *stack) {
  */
 void OpGetActorAnimIndex(KeroFiber *dest, s32 *stack) {
     Actor *actor = (Actor *) stack[-1];
-    RenderSlotExtraData *extraData = actor->extraData;
+    ModelExtraData *extraData = actor->extraData;
 
     if (extraData != NULL) {
         dest->result = extraData->animIndex;
@@ -3315,8 +3315,8 @@ void OpGetRenderSlotModelKind(KeroFiber *dest, s32 *stack) {
     Actor *actor = (Actor *) stack[-1];
 
     dest->result = -1;
-    if ((s32) actor->type == ACTOR_TYPE_RENDER_SLOT) {
-        RenderSlotExtraData *extraData = actor->extraData;
+    if ((s32) actor->type == ACTOR_TYPE_MODEL) {
+        ModelExtraData *extraData = actor->extraData;
         dest->result = extraData->modelKind;
     }
 }
@@ -3526,7 +3526,7 @@ void OpSetResultsWidgetText(KeroFiber *dest, s32 *stack) {
  */
 void OpSetShapePrimitiveTexture(KeroFiber *record, s32 *stack) {
     Actor *a = (Actor *) stack[-4];
-    RenderSlotExtraData *table = a->extraData;
+    ModelExtraData *table = a->extraData;
     ParsedBlobHeader *root = table->link;
     ShapeRecord **arrBase = root->recordTable;
     ShapeRecord *elem = arrBase[stack[-3]];
@@ -3682,7 +3682,7 @@ void OpSetShapePrimitiveFlags(KeroFiber *record, s32 *stack) {
 void OpSetModelPrimitiveFlags(KeroFiber *record, s32 *stack) {
     Actor *a = (Actor *) stack[-4];
     s32 idx = stack[-3];
-    RenderSlotExtraData *table = a->extraData;
+    ModelExtraData *table = a->extraData;
     ParsedBlobHeader *arr = table->link;
     u16 count = arr->recordCount;
 
@@ -4280,7 +4280,7 @@ void OpFireActorMovementEvent(KeroFiber *dest, s32 *stack) {
  */
 void OpGetActorPose(KeroFiber *dest, s32 *stack) {
     Actor *actor = (Actor *) stack[-1];
-    RenderSlotExtraData *extraData = actor->extraData;
+    ModelExtraData *extraData = actor->extraData;
 
     dest->result = extraData->pose;
 }

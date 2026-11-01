@@ -227,7 +227,7 @@ extern s16 g_prevGameStateIndex;
 typedef struct PlayerKindPreset {
     f32 params[9]; /* 0x00: params[0] also seeds the actor target's +0x18 */
     u8 pad24;
-    u8 bounces;      /* 0x25: landing bounces a shot gets (RenderSlotExtraData.bounceLimit is this plus a random bit) */
+    u8 bounces;      /* 0x25: landing bounces a shot gets (ModelExtraData.bounceLimit is this plus a random bit) */
     u8 abilityFlags; /* 0x26: 1 does what ITEM_SCUBA_FROG does for the events of subtype-0x42 actors
                       * touched in pose 0x13; 2 does what ITEM_INSTA_ICE does on lava (flag 0x1000)
                       * ground: no lava bounce */

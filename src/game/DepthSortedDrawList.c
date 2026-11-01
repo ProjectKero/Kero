@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include "game/Actor.h"
 #include "game/ModelNodeDraw.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/DrawDepthSortedDraws.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
@@ -174,12 +174,12 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
             ((CallbackDrawFn) draw->item)(view, draw->owner);
         }
         break;
-    case ACTOR_TYPE_RENDER_SLOT: {
-        RenderSlotExtraData *extra = node->extraData;
+    case ACTOR_TYPE_MODEL: {
+        ModelExtraData *extra = node->extraData;
 
         if (view->lastDrawnNode != node) {
             view->lastDrawnNode = node;
-            if (extra->flags & RENDER_SLOT_MIRRORED) {
+            if (extra->flags & MODEL_MIRRORED) {
                 BuildNodeMirroredLocalToWorldMtx(view->modelMtx.m, draw->owner);
                 SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_FRONT);
             } else {
@@ -195,7 +195,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         } else {
             DrawShapePrimitiveFlagged(draw->owner, draw->item);
         }
-        if (extra->flags & RENDER_SLOT_MIRRORED) {
+        if (extra->flags & MODEL_MIRRORED) {
             SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
         }
         break;

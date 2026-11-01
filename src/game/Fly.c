@@ -15,7 +15,7 @@
 #include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
 #include "game/PsVec.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorMovement.h"
 #include "game/DistSqXZ.h"
 #include "game/ActorTreeOps.h"
@@ -85,14 +85,14 @@ static inline s32 FrogInFlyReach(Actor *actor, Actor *frog) {
         return 0;
     }
     {
-        RenderSlotExtraData *frogExtra = frog->extraData;
+        ModelExtraData *frogExtra = frog->extraData;
 
         if (frogExtra->pose == MOVEMENT_POSE_RESTING) {
             FlyExtraData *self;
             f32 top;
 
             self = actor->extraData;
-            if (frogExtra->flags & RENDER_SLOT_REWOUND) {
+            if (frogExtra->flags & MODEL_REWOUND) {
                 return 0;
             }
             top = self->home.y;

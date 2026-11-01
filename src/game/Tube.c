@@ -15,7 +15,7 @@
 #include "game/InvokeMarkerCallbackE.h"
 #include "game/PathExtraData.h"
 #include "game/PsVec.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/KeroVM.h"
 #include "game/Tube.h"
@@ -34,7 +34,7 @@ static inline BOOL IsPlayerInGrabPose(Actor *player) {
     BOOL grabbable;
 
     if (player != NULL) {
-        pose = ((RenderSlotExtraData *) player->extraData)->pose;
+        pose = ((ModelExtraData *) player->extraData)->pose;
         grabbable = FALSE;
         if (pose >= MOVEMENT_POSE_LAUNCH_LOCKED && pose <= MOVEMENT_POSE_SLIDE_GROUND_700) {
             grabbable = TRUE;
@@ -134,7 +134,7 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
  */
 void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     s32 index = path->index;
-    RenderSlotExtraData *playerExtra = player->extraData;
+    ModelExtraData *playerExtra = player->extraData;
     Vec *start = &path->stretches[index].center;
     f32 length;
     f32 progress;
@@ -256,7 +256,7 @@ static inline void TryGrabPath(PathExtraData *path, Actor *player, f32 radiusSq)
         if (SquareDistVec(&toStart, &direction) <= radiusSq) {
             path->index = i;
             path->flags |= PATH_FLAG_RIDER_ON;
-            ((RenderSlotExtraData *) player->extraData)->stateTime = 0.0f;
+            ((ModelExtraData *) player->extraData)->stateTime = 0.0f;
             SetMovementPose(player, MOVEMENT_POSE_TUBE);
             path->position = player->pos;
             path->current = player->pos;
@@ -291,7 +291,7 @@ void TickTube(Scene *scene, Actor *actor) {
     if (path->flags & PATH_FLAG_RIDER_ON) {
         if (player == NULL || path->index < 0) {
             path->flags &= ~PATH_FLAG_RIDER_ON;
-        } else if (!(((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND)) {
+        } else if (!(((ModelExtraData *) player->extraData)->flags & MODEL_REWOUND)) {
             StepRailRide(player, path, scene);
         }
         return;
@@ -299,7 +299,7 @@ void TickTube(Scene *scene, Actor *actor) {
     if (player == NULL) {
         return;
     }
-    if (((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND) {
+    if (((ModelExtraData *) player->extraData)->flags & MODEL_REWOUND) {
         return;
     }
     if (path->cooldown > 0.0f) {

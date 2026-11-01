@@ -15,7 +15,7 @@
 #include "game/Scene.h"
 #include "game/LoadLevelThread.h"
 #include "game/AssetTables.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/ActorTreeOps.h"
 #include "game/StopAmbientTrack.h"
@@ -74,13 +74,13 @@ void *LoadLevelThread(void *arg) {
                 model->flags |= ACTOR_FLAG_HAS_EVENT;
             }
             if (entry->packedSlot != 0) {
-                model->renderSlot = entry->packedSlot;
+                model->actorSlot = entry->packedSlot;
                 if (entry->packedSlot <= 0x280) {
                     SetActorInSlot(entry->packedSlot, model);
                 }
             }
-            ((RenderSlotExtraData *) model->extraData)->scale = 1.0f;
-            ((RenderSlotExtraData *) model->extraData)->modelKind = entry->kind;
+            ((ModelExtraData *) model->extraData)->scale = 1.0f;
+            ((ModelExtraData *) model->extraData)->modelKind = entry->kind;
             RotYToMtx44(rotation.m, entry->yRotation);
             model->rot[0].x = rotation.m[0][0];
             model->rot[0].y = rotation.m[0][1];

@@ -18,7 +18,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/fabsf.h"
 #include "game/PsVec.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
 #include "game/ResourceSlotTable.h"
@@ -210,7 +210,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
                 break;
             }
             case 4:
-                scale = ((RenderSlotExtraData *) node->extraData)->modelScale;
+                scale = ((ModelExtraData *) node->extraData)->modelScale;
                 break;
             }
 

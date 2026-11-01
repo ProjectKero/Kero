@@ -17,7 +17,7 @@
 #include "game/SfxEmitters.h"
 #include "game/PsVec.h"
 #include "game/ShapeSkinning.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/SaveSlotState.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
@@ -307,7 +307,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
         }
     }
     if (amplitude > 0.0f && holder != NULL) {
-        RenderSlotExtraData *holderExtra = holder->extraData;
+        ModelExtraData *holderExtra = holder->extraData;
         MotionSweep *part = holderExtra->sweep;
         f32 angle;
         f32 speed;
@@ -394,7 +394,7 @@ void TickTrampoline(Scene *scene, Actor *actor) {
     if (g_pickedActorsSettled == 0) {
         for (i = 0; i < g_pickedCount; i++) {
             Actor *picked = g_pickedActors[i];
-            RenderSlotExtraData *pickedExtra = picked->extraData;
+            ModelExtraData *pickedExtra = picked->extraData;
 
             AdvanceAnimTimerAndEvaluate(picked, scene->frameDt);
             if (fabsf(pickedExtra->rootDelta.y) > 1e-07f) {
@@ -403,15 +403,15 @@ void TickTrampoline(Scene *scene, Actor *actor) {
                 ScaleAddVec(&moved, &picked->rot[2], pickedExtra->rootDelta.y, &picked->pos);
                 picked->pos = moved;
             }
-            if (!(pickedExtra->flags & RENDER_SLOT_ANIM_HOLD)) {
-                pickedExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+            if (!(pickedExtra->flags & MODEL_ANIM_HOLD)) {
+                pickedExtra->flags |= MODEL_ANIM_HOLD;
             }
-            if (pickedExtra->flags & RENDER_SLOT_ANIM_DONE) {
+            if (pickedExtra->flags & MODEL_ANIM_DONE) {
                 s32 candidate = g_pickedIndex[i];
 
                 picked->pos.x = g_candidateActors[candidate]->pos.x;
                 picked->pos.z = g_candidateActors[candidate]->pos.z;
-                pickedExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+                pickedExtra->flags &= ~MODEL_ANIM_HOLD;
                 SwitchAnimChannel(picked, 0);
             }
         }
@@ -474,12 +474,12 @@ static inline s32 FindNearestRingPoint(Actor *actor, Vec *pos) {
  * for a miss or when input is locked.
  */
 s32 HitTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
-    RenderSlotExtraData *moverExtra = mover->extraData;
+    ModelExtraData *moverExtra = mover->extraData;
     s32 spoke;
     s32 course;
     TrampolineExtraData *web;
 
-    if (moverExtra->flags & RENDER_SLOT_REWOUND) {
+    if (moverExtra->flags & MODEL_REWOUND) {
         return 0;
     }
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {

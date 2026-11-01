@@ -7,7 +7,7 @@
 #include "game/PsVec.h"
 #include "game/Vec3Math.h"
 #include "game/SharedConstants.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 
 
@@ -17,7 +17,7 @@
  * 4 of the flags to bit 1 once the point is at or below the actor's height,
  * points moveDir at the point when it is far enough away in the XZ plane,
  * and sets the velocity to reach the point from prevPos in `dt` seconds. */
-static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f32 dt, s32 *atEnd) {
+static inline Vec *AdvanceTrackCursor(Actor *actor, ModelExtraData *obj, f32 dt, s32 *atEnd) {
     u16 cursor;
     s32 count;
     Vec *nodes;
@@ -37,9 +37,9 @@ static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f3
     } else {
         track->pathCursor = cursor + 8;
         node = &nodes[cursor];
-        if (obj->flags & RENDER_SLOT_RISING) {
+        if (obj->flags & MODEL_RISING) {
             if (node->y <= actor->pos.y) {
-                obj->flags = (obj->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
+                obj->flags = (obj->flags & ~MODEL_RISING) | MODEL_FALLING;
             }
         }
         {
@@ -57,7 +57,7 @@ static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f3
 /* AdvanceTrackCursor with the roles of its results swapped: returns whether
  * the cursor was already past the last point and stores the point in
  * `*nodeOut`. */
-static inline s32 AdvanceTrackCursorAtVia(Actor *actor, RenderSlotExtraData *obj, f32 dt, Vec **nodeOut, Vec *delta) {
+static inline s32 AdvanceTrackCursorAtVia(Actor *actor, ModelExtraData *obj, f32 dt, Vec **nodeOut, Vec *delta) {
     u16 cursor;
     s32 count;
     Vec *nodes;
@@ -78,9 +78,9 @@ static inline s32 AdvanceTrackCursorAtVia(Actor *actor, RenderSlotExtraData *obj
     } else {
         track->pathCursor = cursor + 8;
         node = &nodes[cursor];
-        if (obj->flags & RENDER_SLOT_RISING) {
+        if (obj->flags & MODEL_RISING) {
             if (node->y <= actor->pos.y) {
-                obj->flags = (obj->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
+                obj->flags = (obj->flags & ~MODEL_RISING) | MODEL_FALLING;
             }
         }
         SubVecXZ(delta, node, &obj->prevPos);
@@ -94,7 +94,7 @@ static inline s32 AdvanceTrackCursorAtVia(Actor *actor, RenderSlotExtraData *obj
 }
 
 /* AdvanceTrackCursorAtVia with its own scratch vector. */
-static inline s32 AdvanceTrackCursorAt(Actor *actor, RenderSlotExtraData *obj, f32 dt, Vec **nodeOut) {
+static inline s32 AdvanceTrackCursorAt(Actor *actor, ModelExtraData *obj, f32 dt, Vec **nodeOut) {
     Vec delta;
 
     return AdvanceTrackCursorAtVia(actor, obj, dt, nodeOut, &delta);
@@ -103,7 +103,7 @@ static inline s32 AdvanceTrackCursorAt(Actor *actor, RenderSlotExtraData *obj, f
 /* The direction of the track segment the cursor is on: from the previous
  * node to the node at the cursor (the first segment while the cursor is
  * still at the start). */
-static inline void TrackSegmentDirection(RenderSlotExtraData *obj, Vec *out) {
+static inline void TrackSegmentDirection(ModelExtraData *obj, Vec *out) {
     MotionSweep *track = obj->sweep;
     Vec *nodes = (Vec *) track->path->data;
     u16 cursor = track->pathCursor;

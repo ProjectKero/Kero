@@ -18,7 +18,7 @@
 #include "game/GameStates_3.h"
 #include "game/GameState.h"
 #include "game/Actor.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/TevSlotOption.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
@@ -1049,7 +1049,7 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 digit) {
 /* The model table row a SpawnSceneModel actor was spawned from: the
  * character for a player's parts[0], the frog preset for its frog. */
 static inline u16 GetModelKind(Actor *actor) {
-    return ((RenderSlotExtraData *) actor->extraData)->modelKind;
+    return ((ModelExtraData *) actor->extraData)->modelKind;
 }
 
 /* Draws rects[index], or while the shot HUD slides in or out (`slide` below

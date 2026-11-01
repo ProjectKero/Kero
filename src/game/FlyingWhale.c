@@ -20,7 +20,7 @@
 #include "game/InvokeMarkerCallbackE.h"
 #include "game/PsVec.h"
 #include "game/ShapeSkinning.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/Scene.h"
 #include "game/BuildSideBasisFromDirection.h"
@@ -174,9 +174,9 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, Actor *unused, FlyingWhaleExtraData *
     f32 timer;
 
     if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-        RenderSlotExtraData *playerExtra = player->extraData;
+        ModelExtraData *playerExtra = player->extraData;
 
-        if (!(playerExtra->flags & RENDER_SLOT_REWOUND) && playerExtra->pose == MOVEMENT_POSE_RESTING) {
+        if (!(playerExtra->flags & MODEL_REWOUND) && playerExtra->pose == MOVEMENT_POSE_RESTING) {
             if (DistSqXZ(&ctx->home, &player->pos) <= g_flyingWhaleRingRadii[0] * g_flyingWhaleRingRadii[0]) {
                 Actor *visual;
                 s32 i;
@@ -205,7 +205,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, Actor *unused, FlyingWhaleExtraData *
                 }
                 ctx->ringValue = ctx->ringValues[ctx->ring];
                 SwitchAnimChannel(ctx->owner, 1);
-                ((RenderSlotExtraData *) ctx->owner->extraData)->flags |= RENDER_SLOT_ANIM_HOLD;
+                ((ModelExtraData *) ctx->owner->extraData)->flags |= MODEL_ANIM_HOLD;
                 ctx->flags &= ~FLYING_WHALE_FLAG_PATH_A;
                 ctx->state = FLYING_WHALE_STATE_CATCH;
                 visual = ctx->owner;
@@ -244,7 +244,7 @@ s32 UpdateFlyingWhaleWaiting(Scene *scene, Actor *unused, FlyingWhaleExtraData *
  */
 s32 MoveFlyingWhaleOwner(Scene *scene, Actor *actor, FlyingWhaleExtraData *extra, f32 dt) {
     s32 segment;
-    RenderSlotExtraData *ownerData = extra->owner->extraData;
+    ModelExtraData *ownerData = extra->owner->extraData;
     AlignedMtx44 basis;
     Vec drift;
     Vec pathBDir;
@@ -320,8 +320,8 @@ static inline void StartFlyingWhaleIndex(FlyingWhaleExtraData *extra, s32 index)
 
 /* Once the owner's animation reaches tick 0xA64, starts the hold sound. Returns the owner's extra
  * data. */
-static inline RenderSlotExtraData *PlayFlyingWhaleHoldSound(FlyingWhaleExtraData *extra) {
-    RenderSlotExtraData *ownerExtra;
+static inline ModelExtraData *PlayFlyingWhaleHoldSound(FlyingWhaleExtraData *extra) {
+    ModelExtraData *ownerExtra;
 
     ownerExtra = extra->owner->extraData;
     if (!(extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) && ownerExtra->animTime >= 0xA64) {
@@ -352,7 +352,7 @@ static inline RenderSlotExtraData *PlayFlyingWhaleHoldSound(FlyingWhaleExtraData
  * player is carried between the owner's attach points.
  */
 void TickFlyingWhale(Scene *scene, Actor *actor) {
-    RenderSlotExtraData *ownerExtra;
+    ModelExtraData *ownerExtra;
     FlyingWhaleExtraData *extra = actor->extraData;
     Actor *player;
     s32 i;
@@ -363,20 +363,20 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         break;
     case FLYING_WHALE_STATE_CATCH:
         ownerExtra = PlayFlyingWhaleHoldSound(extra);
-        if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
+        if (ownerExtra->flags & MODEL_ANIM_DONE) {
             StartActorEvent(extra->owner, 2);
             extra->pathB[1] = extra->owner->pos;
             StartFlyingWhaleIndex(extra, 1);
             extra->flags |= FLYING_WHALE_FLAG_PATH_B;
             ownerExtra->pendingAnim = 2;
-            ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+            ownerExtra->flags &= ~MODEL_ANIM_HOLD;
             extra->state = FLYING_WHALE_STATE_CARRY;
         }
         break;
     case FLYING_WHALE_STATE_CARRY:
         player = GetCarriedPlayer(extra);
         if (extra->index >= extra->ringValue) {
-            ((RenderSlotExtraData *) extra->owner->extraData)->pendingAnim = 3;
+            ((ModelExtraData *) extra->owner->extraData)->pendingAnim = 3;
             extra->state = FLYING_WHALE_STATE_THROW;
         } else if (player != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
             f32 whole;
@@ -392,13 +392,13 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
     case FLYING_WHALE_STATE_THROW:
         player = GetCarriedPlayer(extra);
         ownerExtra = extra->owner->extraData;
-        ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
-        if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
+        ownerExtra->flags |= MODEL_ANIM_HOLD;
+        if (ownerExtra->flags & MODEL_ANIM_DONE) {
             if (extra->flags & FLYING_WHALE_FLAG_HOLD_SOUND) {
                 ownerExtra->pendingAnim = 3;
-                ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+                ownerExtra->flags &= ~MODEL_ANIM_HOLD;
             } else {
-                ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+                ownerExtra->flags |= MODEL_ANIM_HOLD;
                 extra->state = FLYING_WHALE_STATE_THROWN;
                 ownerExtra->pendingAnim = 4;
                 break;
@@ -419,7 +419,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
             extra->player = NULL;
             extra->state = FLYING_WHALE_STATE_THROWN;
             extra->flags &= ~FLYING_WHALE_FLAG_HOLD_SOUND;
-            ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+            ownerExtra->flags |= MODEL_ANIM_HOLD;
             StartActorEvent(extra->owner, 3);
         }
         break;
@@ -429,7 +429,7 @@ void TickFlyingWhale(Scene *scene, Actor *actor) {
         extra->flags = FLYING_WHALE_FLAG_PATH_A;
         ResetFlyingWhaleColliders(actor);
         SwitchAnimChannel(extra->owner, 0);
-        ((RenderSlotExtraData *) extra->owner->extraData)->flags &= ~RENDER_SLOT_ANIM_HOLD;
+        ((ModelExtraData *) extra->owner->extraData)->flags &= ~MODEL_ANIM_HOLD;
         break;
     }
     }

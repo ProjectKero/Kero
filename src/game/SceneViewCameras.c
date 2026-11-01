@@ -889,7 +889,7 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
 
     if (GetSweepPathApexPoint(target, &heading) == 0
         || ComputeNormalizedDelta(&heading, &target->pos, &heading) < 0.5f) {
-        ScaleVec(&away, &((RenderSlotExtraData *) target->extraData)->moveDir, -1.0f);
+        ScaleVec(&away, &((ModelExtraData *) target->extraData)->moveDir, -1.0f);
     } else {
         dist = DotVec(&g_unitAxes[1], &heading);
         ScaleVec(&away, &g_unitAxes[1], 2.0f * dist);

@@ -103,7 +103,7 @@ ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
     result = ParseResourceBlobAndComputeBounds(data, dataSize, &node->body.bounds.vecA, &node->body.bounds.vecB);
     node->data = result;
     if (node->data != NULL) {
-        // RENDER_SLOT_KEY_HASH, spelled out.
+        // MODEL_KEY_HASH, spelled out.
         hash = (key[0] << 1) + (key[1] >> 1);
         key2 = key[2];
         key3 = key[3];
@@ -159,7 +159,7 @@ AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const cha
         result = BuildAnimSkeleton(&node->body.skeleton, copy);
         node->data = result;
         if (result != NULL) {
-            // RENDER_SLOT_KEY_HASH, spelled out.
+            // MODEL_KEY_HASH, spelled out.
             hash = (key[0] << 1) + (key[1] >> 1);
             key2 = key[2];
             key3 = key[3];

@@ -11,7 +11,7 @@
 #include "game/ShapeSkinning.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ShapeRecord.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/MathConstants.h"
@@ -29,11 +29,11 @@
  * animation's length, poses the skeleton and records the root position.
  */
 void SwitchAnimChannel(Actor *actor, s32 animIndex) {
-    RenderSlotExtraData *slot = actor->extraData;
+    ModelExtraData *slot = actor->extraData;
 
     slot->animIndex = animIndex;
     slot->animTime = 0;
-    slot->flags &= ~RENDER_SLOT_ANIM_DONE;
+    slot->flags &= ~MODEL_ANIM_DONE;
     if (animIndex < 0x8000) {
         slot->skeleton = &slot->link->skeletons[0];
     } else {
@@ -57,7 +57,7 @@ void SwitchAnimChannel(Actor *actor, s32 animIndex) {
  * SwitchAnimChannel, then jumps to `time` and poses the skeleton there.
  */
 void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time) {
-    RenderSlotExtraData *slot = actor->extraData;
+    ModelExtraData *slot = actor->extraData;
 
     SwitchAnimChannel(actor, animIndex);
     slot->animTime = time;
@@ -72,21 +72,21 @@ void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time) {
  * @note Match: 100%
  *
  * Advances a render slot's animation by `delta` at its speed. At the end
- * it holds (RENDER_SLOT_ANIM_HOLD), starts the pending animation, or loops
+ * it holds (MODEL_ANIM_HOLD), starts the pending animation, or loops
  * from the start. Then it poses the skeleton and stores how far the root
  * moved this frame in rootDelta, scaled by the node's scale if it has one.
  */
 void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
-    RenderSlotExtraData *slot = actor->extraData;
+    ModelExtraData *slot = actor->extraData;
     AnimSkeleton *skeleton = slot->skeleton;
     Vec *root;
     s32 pending;
 
     slot->animTime += (s32) (1000.0f * (slot->animSpeed * delta));
     if (slot->animTime > slot->animDuration) {
-        if (slot->flags & RENDER_SLOT_ANIM_HOLD) {
+        if (slot->flags & MODEL_ANIM_HOLD) {
             slot->animTime = slot->animDuration;
-            slot->flags |= RENDER_SLOT_ANIM_DONE;
+            slot->flags |= MODEL_ANIM_DONE;
         } else if ((pending = slot->pendingAnim) >= 0) {
             SwitchAnimChannel(actor, pending);
             slot->pendingAnim = -1;
@@ -115,11 +115,11 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
  * g_boneMatrices: each bone's track matrix times its pose, times a
  * correction that swaps the model's Y and Z axes and, unless
  * `skipRootAdjust`, keeps the root in place per the slot's
- * RENDER_SLOT_CANCEL_ROOT_POSE / PIN_ROOT / PIN_ROOT_HEIGHT flags. Then
+ * MODEL_CANCEL_ROOT_POSE / PIN_ROOT / PIN_ROOT_HEIGHT flags. Then
  * rewinds the slot's skinned-vertex cursor for SkinShapePrimitive.
  */
 void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
-    RenderSlotExtraData *slot = node->extraData;
+    ModelExtraData *slot = node->extraData;
     AnimSkeleton *skeleton = slot->skeleton;
     s32 anim = slot->animIndex & ANIM_INDEX_MASK;
     AlignedMtx44 adjust;
@@ -133,22 +133,22 @@ void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
     adjust.m[1][1] = adjust.m[2][2] = 0.0f;
     adjust.m[1][2] = adjust.m[2][1] = 1.0f;
     if (!skipRootAdjust) {
-        if (slot->flags & RENDER_SLOT_CANCEL_ROOT_POSE) {
+        if (slot->flags & MODEL_CANCEL_ROOT_POSE) {
             InverseAffineMtx44(rootInv.m, skeleton->root->mtx);
-            if (!(slot->flags & RENDER_SLOT_PIN_ROOT)) {
+            if (!(slot->flags & MODEL_PIN_ROOT)) {
                 rootInv.m[3][0] = rootInv.m[3][1] = rootInv.m[3][2] = 0.0f;
             }
             Mtx44Identity(adjust.m);
             adjust.m[0][0] = adjust.m[1][1] = 0.0f;
             adjust.m[1][0] = adjust.m[0][1] = -1.0f;
             ConcatMtx44(adjust.m, rootInv.m, adjust.m);
-        } else if (slot->flags & RENDER_SLOT_PIN_ROOT) {
+        } else if (slot->flags & MODEL_PIN_ROOT) {
             adjust.m[3][0] = -slot->rootPos.x;
             adjust.m[3][1] = -slot->rootPos.z;
             adjust.m[3][2] = -slot->rootPos.y;
         } else {
             adjust.m[3][2] = -slot->rootPos.y;
-            if (slot->flags & RENDER_SLOT_PIN_ROOT_HEIGHT) {
+            if (slot->flags & MODEL_PIN_ROOT_HEIGHT) {
                 adjust.m[3][1] = -(slot->rootPos.z - slot->rootZOffset);
             }
         }
@@ -178,7 +178,7 @@ void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
  * `model` is not read (DrawActorModel passes the slot's model). The
  * vertex loads and stores convert through GQR 6.
  */
-ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData *slot, ShapePrimitive *prim, Vec *bounds) {
+ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, ModelExtraData *slot, ShapePrimitive *prim, Vec *bounds) {
     register u16 *stream;
     register ShapeSkinVertex *src;
     register ShapeSkinVertex *dst;
@@ -404,7 +404,7 @@ static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, Vec
 }
 
 /* The model a render slot draws. */
-static inline ParsedBlobHeader *GetSlotModel(RenderSlotExtraData *slot) {
+static inline ParsedBlobHeader *GetSlotModel(ModelExtraData *slot) {
     return slot->link;
 }
 
@@ -416,7 +416,7 @@ static inline ParsedBlobHeader *GetSlotModel(RenderSlotExtraData *slot) {
  * Poses the render slot's skeleton at its current animation time and builds
  * the matrix that takes it from model space to the world: a correction that
  * swaps the model's Y and Z axes and, unless `skipRootAdjust`, keeps the
- * root in place per the slot's RENDER_SLOT_PIN_ROOT / PIN_ROOT_HEIGHT flags
+ * root in place per the slot's MODEL_PIN_ROOT / PIN_ROOT_HEIGHT flags
  * (as PoseActorSkeleton does), then the node's own local-to-world
  * matrix. Each of the `count` indices then picks an attach point; its
  * position is the sum, over the bones that carry it, of the point run
@@ -433,7 +433,7 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     s32 anim;
     AlignedMtx44 local;
     ParsedBlobHeader *model;
-    RenderSlotExtraData *slot;
+    ModelExtraData *slot;
     AttachPoint *point;
     s32 i;
 
@@ -450,13 +450,13 @@ s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOO
     world.m[1][1] = world.m[2][2] = 0.0f;
     world.m[1][2] = world.m[2][1] = 1.0f;
     if (!skipRootAdjust) {
-        if (slot->flags & RENDER_SLOT_PIN_ROOT) {
+        if (slot->flags & MODEL_PIN_ROOT) {
             world.m[3][0] = -slot->rootPos.x;
             world.m[3][1] = -slot->rootPos.z;
             world.m[3][2] = -slot->rootPos.y;
         } else {
             world.m[3][2] = -slot->rootPos.y;
-            if (slot->flags & RENDER_SLOT_PIN_ROOT_HEIGHT) {
+            if (slot->flags & MODEL_PIN_ROOT_HEIGHT) {
                 world.m[3][1] = -(slot->rootPos.z - slot->rootZOffset);
             }
         }

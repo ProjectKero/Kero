@@ -11,7 +11,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/LoadResultsDemoArchive.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/InsertRenderSlotKeyRecordFast.h"
 #include "game/InsertRenderSlotKeyRecordSlow.h"
 #include "game/ResultsScreenContext.h"
@@ -53,10 +53,10 @@ static inline void *InflateArchiveSection(u8 *archive, s32 index, s32 *sizeOut) 
 
 /* Picks the first part's model when it has one, else the second's, into
  * `actor` and `extra`, and returns that extra data. */
-static inline RenderSlotExtraData *PickResultsPart(Actor **actor, ResultsScreenContext *ctx, RenderSlotExtraData **extra) {
-    RenderSlotExtraData *partExtra;
+static inline ModelExtraData *PickResultsPart(Actor **actor, ResultsScreenContext *ctx, ModelExtraData **extra) {
+    ModelExtraData *partExtra;
 
-    (*actor) = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][0] : ctx->characterParts[2][0];
+    (*actor) = ((ModelExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][0] : ctx->characterParts[2][0];
     partExtra = (*actor)->extraData;
     (*extra) = partExtra;
     return partExtra;
@@ -94,12 +94,12 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
         if (archive != NULL) {
             if (g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
                 Actor *actor;
-                RenderSlotExtraData *extra;
+                ModelExtraData *extra;
                 ParsedBlobHeader *link;
                 void *data = InflateArchiveSection(archive, 1, NULL);
 
                 if (data != NULL) {
-                    extra = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind == 0 ? ctx->characterParts[1][0]->extraData : ctx->characterParts[2][0]->extraData;
+                    extra = ((ModelExtraData *) ctx->characterParts[1][0]->extraData)->modelKind == 0 ? ctx->characterParts[1][0]->extraData : ctx->characterParts[2][0]->extraData;
                     link = extra->link;
                     link->skeletonData[1] = BuildAnimSkeleton(&link->skeletons[1], data);
                 }
@@ -110,17 +110,17 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                     if (g_characterModelParts[extra->modelKind][1] >= 0) {
                         data = InflateArchiveSection(archive, 7, NULL);
                         if (data != NULL) {
-                            actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][1] : ctx->characterParts[2][1];
+                            actor = ((ModelExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][1] : ctx->characterParts[2][1];
                             extra = actor->extraData;
-                            link = ((RenderSlotExtraData *) actor->extraData)->link;
+                            link = ((ModelExtraData *) actor->extraData)->link;
                             link->skeletonData[1] = BuildAnimSkeleton(&link->skeletons[1], data);
                         }
                     }
                     if (g_characterModelParts[extra->modelKind][2] >= 0) {
                         data = InflateArchiveSection(archive, 8, NULL);
                         if (data != NULL) {
-                            actor = ((RenderSlotExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][2] : ctx->characterParts[2][2];
-                            link = ((RenderSlotExtraData *) actor->extraData)->link;
+                            actor = ((ModelExtraData *) ctx->characterParts[1][0]->extraData)->modelKind != 0 ? ctx->characterParts[1][2] : ctx->characterParts[2][2];
+                            link = ((ModelExtraData *) actor->extraData)->link;
                             link->skeletonData[1] = BuildAnimSkeleton(&link->skeletons[1], data);
                         }
                     }

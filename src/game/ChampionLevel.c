@@ -57,7 +57,7 @@
 #include "dolphin/gx/GXStruct.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/DrawItemList.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 
@@ -220,8 +220,8 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
             *slot = actor;
             actor->flags |= SPAWNED_MODEL_FLAGS;
             actor->subtype = 2;
-            ((RenderSlotExtraData *) actor->extraData)->modelKind = preset - 1;
-            ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.1f;
+            ((ModelExtraData *) actor->extraData)->modelKind = preset - 1;
+            ((ModelExtraData *) actor->extraData)->modelScale = 0.1f;
             g_playerKindPresets[preset - 1].color = 3;
         }
     }
@@ -921,7 +921,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             if (((s8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
                 StartKeroFiberAt(g_scene->vm, slotRec->cpuAiScript, level->activePlayer, slotRec->character);
             }
-            if (((RenderSlotExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
+            if (((ModelExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
                 slotRec->preset.color = 3;
             }
         } else {
@@ -958,13 +958,13 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             rec = &level->playerStates[level->activePlayer];
             rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
-            if (((RenderSlotExtraData *) anim->extraData)->modelKind == 0xB) {
+            if (((ModelExtraData *) anim->extraData)->modelKind == 0xB) {
                 rec->preset.color = rec->strokeIndex;
                 rec->nextColor = rec->preset.color;
             } else {
                 rec->nextColor = 3U;
             }
-            ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
+            ((ModelExtraData *) anim->extraData)->preset = &rec->preset;
 
             colorIndex = level->roundsSinceFinish;
             if (g_actorTable[6] != NULL) {
@@ -1039,7 +1039,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     OrbitSceneViewCamera(newActor, &level->aimDir, TRUE);
 
                     {
-                        RenderSlotExtraData *animLink = anim->extraData;
+                        ModelExtraData *animLink = anim->extraData;
                         f32 dist;
 
                         level->sweep.gravityScale = animLink->scale;
@@ -1138,17 +1138,17 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 
     /* The frog is drawn mirrored only when it stands on the far side;
      * clear the flag on all three parts before deciding. */
-    ((RenderSlotExtraData *) primary->extraData)->flags &= ~RENDER_SLOT_MIRRORED;
+    ((ModelExtraData *) primary->extraData)->flags &= ~MODEL_MIRRORED;
     {
         Actor *part1 = player->parts[1];
         Actor *part2;
 
         if (part1 != NULL) {
-            ((RenderSlotExtraData *) part1->extraData)->flags &= ~RENDER_SLOT_MIRRORED;
+            ((ModelExtraData *) part1->extraData)->flags &= ~MODEL_MIRRORED;
         }
         part2 = player->parts[2];
         if (part2 != NULL) {
-            ((RenderSlotExtraData *) part2->extraData)->flags &= ~RENDER_SLOT_MIRRORED;
+            ((ModelExtraData *) part2->extraData)->flags &= ~MODEL_MIRRORED;
         }
     }
 
@@ -1173,14 +1173,14 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 
             primary->pos = farPos;
 
-            ((RenderSlotExtraData *) primary->extraData)->flags |= RENDER_SLOT_MIRRORED;
+            ((ModelExtraData *) primary->extraData)->flags |= MODEL_MIRRORED;
             part1 = player->parts[1];
             if (part1 != NULL) {
-                ((RenderSlotExtraData *) part1->extraData)->flags |= RENDER_SLOT_MIRRORED;
+                ((ModelExtraData *) part1->extraData)->flags |= MODEL_MIRRORED;
             }
             part2 = player->parts[2];
             if (part2 != NULL) {
-                ((RenderSlotExtraData *) part2->extraData)->flags |= RENDER_SLOT_MIRRORED;
+                ((ModelExtraData *) part2->extraData)->flags |= MODEL_MIRRORED;
             }
         } else {
             primary->pos = nearPos;
@@ -1579,7 +1579,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->swingStartRot[1] = frog->rot[1];
         level->swingStartRot[2] = frog->rot[2];
 
-        ((RenderSlotExtraData *) frog->extraData)->markerSfx = 0;
+        ((ModelExtraData *) frog->extraData)->markerSfx = 0;
 
         SetSceneViewFollowTarget(view, frog, 0.0f, 1.0f, 0.0f);
         view->status = SCENE_VIEW_CHASE_TARGET;
@@ -1640,7 +1640,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             PlayUISound(SFX_FROG_LANDED);
             StartCourseEvent(9, 0);
         }
-        if ((((RenderSlotExtraData *) frog->extraData)->pose != MOVEMENT_POSE_RESTING) &&
+        if ((((ModelExtraData *) frog->extraData)->pose != MOVEMENT_POSE_RESTING) &&
             (((level->bannerHoldTime = (level->bannerHoldTime + dt)), (level->bannerHoldTime > 3.0f)) ||
              (IsTextBannerFinished(level->banner) != 0))) {
             StopSmokePuffs();
@@ -1649,7 +1649,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (level->flags & LEVEL_FLAG_REST_HUD) {
-        switch (((RenderSlotExtraData *) frog->extraData)->pose) {
+        switch (((ModelExtraData *) frog->extraData)->pose) {
         case MOVEMENT_POSE_RESTED:
         case MOVEMENT_POSE_RESTING:
             break;
@@ -1669,7 +1669,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     {
         s32 flags = level->flags;
         if (!(flags & LEVEL_FLAG_SCRIPT_CAMERA)) {
-            if ((flags & LEVEL_FLAG_CAMERA_DISTANCE_SAVED) && (((RenderSlotExtraData *) frog->extraData)->pose != MOVEMENT_POSE_TUBE)) {
+            if ((flags & LEVEL_FLAG_CAMERA_DISTANCE_SAVED) && (((ModelExtraData *) frog->extraData)->pose != MOVEMENT_POSE_TUBE)) {
                 f32 diff = level->savedGoalDistance - view->goalDistance;
 
                 if (fabsf(diff) > 0.05f) {
@@ -1680,7 +1680,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             {
-                u8 animState = ((RenderSlotExtraData *) frog->extraData)->pose;
+                u8 animState = ((ModelExtraData *) frog->extraData)->pose;
                 switch (animState) {
                 case 1:
                     if (IsModelAnimPastMarker(child1) == 1) {
@@ -1697,7 +1697,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             }
                         } else {
                             SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_STRIKE);
-                            PlaySfxAtPositionB(g_frogKindSfxIds[((RenderSlotExtraData *) frog->extraData)->modelKind], &childB->pos, 100.0f);
+                            PlaySfxAtPositionB(g_frogKindSfxIds[((ModelExtraData *) frog->extraData)->modelKind], &childB->pos, 100.0f);
                             if (rec->padSlotIndex >= 0) {
                                 s32 flags2 = level->flags;
                                 if (flags2 & LEVEL_FLAG_WEAK_LAUNCH) {
@@ -2497,7 +2497,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     case 1:
         {
-            RenderSlotExtraData *frogExtra = level->playerStates[level->activePlayer].frog->extraData;
+            ModelExtraData *frogExtra = level->playerStates[level->activePlayer].frog->extraData;
 
             if (frogExtra->pose == MOVEMENT_POSE_CARRIED) {
                 f32 tmp;
@@ -2842,10 +2842,10 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor->pos = level->startPos;
         actor->flags |= SPAWNED_MODEL_FLAGS;
         actor->subtype = 1;
-        ((RenderSlotExtraData *) actor->extraData)->scale = 20.0f;
-        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->id;
-        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.35f;
-        ((RenderSlotExtraData *) actor->extraData)->playerIndex = playerIndex;
+        ((ModelExtraData *) actor->extraData)->scale = 20.0f;
+        ((ModelExtraData *) actor->extraData)->modelKind = entry->id;
+        ((ModelExtraData *) actor->extraData)->modelScale = 0.35f;
+        ((ModelExtraData *) actor->extraData)->playerIndex = playerIndex;
         SnapActorToGroundHeight(actor);
         rec->parts[2] = NULL;
         rec->parts[1] = NULL;
@@ -2869,12 +2869,12 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor->pos = level->startPos;
         actor->flags |= SPAWNED_MODEL_FLAGS;
         actor->subtype = 2;
-        ((RenderSlotExtraData *) actor->extraData)->scale = rec->preset.params[0];
+        ((ModelExtraData *) actor->extraData)->scale = rec->preset.params[0];
         if (level->courseIndex >= COURSE_HYPNOTRON_1 && level->courseIndex < COURSE_TUTORIAL) {
-            ((RenderSlotExtraData *) actor->extraData)->scale *= 0.5f;
+            ((ModelExtraData *) actor->extraData)->scale *= 0.5f;
         }
-        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->frogKind;
-        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.1f;
+        ((ModelExtraData *) actor->extraData)->modelKind = entry->frogKind;
+        ((ModelExtraData *) actor->extraData)->modelScale = 0.1f;
         SnapActorToGroundHeight(actor);
     }
 
@@ -2892,9 +2892,9 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor->pos = level->startPos;
         actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | ACTOR_FLAG_HIDDEN;
         actor->subtype = 0xC;
-        ((RenderSlotExtraData *) actor->extraData)->scale = 0.2f;
-        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->catapultKind;
-        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.2f;
+        ((ModelExtraData *) actor->extraData)->scale = 0.2f;
+        ((ModelExtraData *) actor->extraData)->modelKind = entry->catapultKind;
+        ((ModelExtraData *) actor->extraData)->modelScale = 0.2f;
         SnapActorToGroundHeight(actor);
     }
 
@@ -2941,9 +2941,9 @@ Actor *SpawnAttachedGimmickModels(PlayerState *player, s32 kind) {
         actor->flags &= ~ACTOR_FLAG_MARKER;
         actor->subtype = 0xE;
         extra = actor->extraData;
-        ((RenderSlotExtraData *) extra)->scale = ((RenderSlotExtraData *) player->parts[0]->extraData)->scale;
-        ((RenderSlotExtraData *) extra)->modelKind = part;
-        ((RenderSlotExtraData *) extra)->modelScale = ((RenderSlotExtraData *) player->parts[0]->extraData)->modelScale;
+        ((ModelExtraData *) extra)->scale = ((ModelExtraData *) player->parts[0]->extraData)->scale;
+        ((ModelExtraData *) extra)->modelKind = part;
+        ((ModelExtraData *) extra)->modelScale = ((ModelExtraData *) player->parts[0]->extraData)->modelScale;
         SpawnAttachedGimmickModels(player, part);
         return actor;
     }
@@ -3235,7 +3235,7 @@ void RecordPlayerTurn(void) {
  * is the level's player: SaveActorSnapshot's body written into the entry at
  * snapshotHead.
  */
-void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra) {
+void PushActorSnapshot(Actor *actor, ModelExtraData *extra) {
     LevelData *level = g_levelData;
 
     if (level->snapshots != NULL && level->player == actor) {
@@ -3283,7 +3283,7 @@ void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra) {
  * Records the actor's pose in `snapshot`; RestoreActorSnapshot's inverse. The
  * basis goes through a matrix whose columns are the actor's basis rows.
  */
-void SaveActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraData *extra) {
+void SaveActorSnapshot(ActorSnapshot *snapshot, Actor *actor, ModelExtraData *extra) {
     AlignedMtx44 m;
 
     snapshot->pose = extra->pose;
@@ -3322,7 +3322,7 @@ void SaveActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraDat
  * animation time), the actor's position and its basis rows, which are the
  * columns of the matrix of the recorded quaternion.
  */
-void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraData *extra) {
+void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, ModelExtraData *extra) {
     AlignedMtx44 m;
 
     extra->pose = snapshot->pose;
@@ -3523,7 +3523,7 @@ s32 UseStockedItem(s32 kind) {
 
     {
         Actor *channel = rec->frog;
-        RenderSlotExtraData *target = channel->extraData;
+        ModelExtraData *target = channel->extraData;
         if ((target->modelKind == 0xB) && (((kind - ITEM_FROG_FUEL) <= 1U) || (kind == ITEM_BETA_RIBBOTIN))) {
             return 1;
         }
@@ -3742,10 +3742,10 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
         result = (s32) level->playerStates[level->activePlayer].frog;
         break;
     case 6:
-        result = ((RenderSlotExtraData *) level->playerStates[player].parts[0]->extraData)->modelKind;
+        result = ((ModelExtraData *) level->playerStates[player].parts[0]->extraData)->modelKind;
         break;
     case 7:
-        result = ((RenderSlotExtraData *) level->playerStates[level->activePlayer].frog->extraData)->modelKind;
+        result = ((ModelExtraData *) level->playerStates[level->activePlayer].frog->extraData)->modelKind;
         break;
     case 8:
         result = level->levelMode;
@@ -3871,8 +3871,8 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
     oldFrog->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
 
     {
-        RenderSlotExtraData *newExtra = newFrog->extraData;
-        RenderSlotExtraData *oldExtra = oldFrog->extraData;
+        ModelExtraData *newExtra = newFrog->extraData;
+        ModelExtraData *oldExtra = oldFrog->extraData;
 
         newExtra->scale = rec->preset.params[0];
         if ((level->courseIndex >= COURSE_HYPNOTRON_1) && (level->courseIndex < COURSE_TUTORIAL)) {

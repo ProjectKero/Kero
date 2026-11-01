@@ -108,7 +108,7 @@ TexturedRect g_gashaponDimRect = { 152, 294, 488, 366, 0, 0, 10752, 9216 };
 
 /* True once the machine animation has finished (the top bit of the first word
  * of the machine extra data). */
-#define GASHAPON_ANIM_DONE(state) (*(u32 *) (state)->machine->extraData & RENDER_SLOT_ANIM_DONE)
+#define GASHAPON_ANIM_DONE(state) (*(u32 *) (state)->machine->extraData & MODEL_ANIM_DONE)
 
 
 /* The common prizes, rolled again until one that can be given comes up:
@@ -427,10 +427,10 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     f32 scale;
     f32 posY;
     f32 posX;
-    Actor *renderSlot;
+    Actor *slotActor;
 
-    renderSlot = g_actorTable[5];
-    shape = GetActorShape(renderSlot);
+    slotActor = g_actorTable[5];
+    shape = GetActorShape(slotActor);
     BindBlendedShapeQuads(shape);
     scale = state->popupScale;
     posY = state->popupY;
@@ -438,8 +438,8 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     DrawQuadAtCorners(&g_gashaponPanelRects[5], 1, (-128.0f * scale + posX), (-124.0f * scale + posY),
                       (128.0f * scale + posX), (124.0f * scale + posY));
 
-    renderSlot = g_actorTable[4];
-    shape = GetActorShape(renderSlot);
+    slotActor = g_actorTable[4];
+    shape = GetActorShape(slotActor);
     BindBlendedShapeQuads(shape);
     posY = state->popupY;
     posX = state->popupX;
@@ -447,8 +447,8 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     DrawQuadAtCorners(&g_gashaponRects[0x11], 1, (-124.0f * scale + (s32) posX), (-120.0f * scale + (s32) posY),
                       (124.0f * scale + posX), (120.0f * scale + posY));
 
-    renderSlot = g_actorTable[7];
-    shape = GetActorShape(renderSlot);
+    slotActor = g_actorTable[7];
+    shape = GetActorShape(slotActor);
     BindBlendedShapeQuads(shape);
     posY = state->popupY;
     posX = state->popupX;

@@ -26,7 +26,7 @@
 /* One frame at 30 fps: motion hold times are whole frames times this. */
 #define SECONDS_PER_FRAME (1.0f / 30.0f)
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/SfxIds.h"
 
 /* Gives `part` a copy of `owner` and a child to show `shape` with, driven
@@ -556,7 +556,7 @@ static inline BOOL IsPlayerInWalkingPose(Actor *player) {
     BOOL walking;
 
     if (player != NULL) {
-        pose = ((RenderSlotExtraData *) player->extraData)->pose;
+        pose = ((ModelExtraData *) player->extraData)->pose;
         walking = FALSE;
         if (pose >= MOVEMENT_POSE_LAUNCH_LOCKED && pose <= MOVEMENT_POSE_SLIDE_GROUND_700) {
             walking = TRUE;
@@ -621,7 +621,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                 f32 oz;
                 f32 inv;
 
-                ((RenderSlotExtraData *) player->extraData)->pose = 8;
+                ((ModelExtraData *) player->extraData)->pose = 8;
                 body->state = BLIZZARD_STATE_WOBBLE;
                 body->mode = BLIZZARD_MODE_NOTICE;
                 body->holdingPlayer = 1;
@@ -951,7 +951,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
     }
     body->hit = 0;
     if (body->holdingPlayer != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
+        ((ModelExtraData *) g_levelData->player->extraData)->pose = 8;
     }
     return 0;
 }

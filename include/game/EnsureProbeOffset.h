@@ -8,16 +8,16 @@
 #include "game/ModelNodeDraw.h"
 #include "game/PsVec.h"
 #include "game/RotatePoint.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 
 /* Fills the extra data's world-space probe offset the first time a state
  * needs it: the midpoint of the model's first record's bounds (min at +0,
  * max at +0x10), rotated by the actor's local-to-world matrix. */
-static inline void EnsureProbeOffset(Actor *actor, RenderSlotExtraData *obj) {
-    if (!(obj->flags & RENDER_SLOT_PROBE_OFFSET)) {
+static inline void EnsureProbeOffset(Actor *actor, ModelExtraData *obj) {
+    if (!(obj->flags & MODEL_PROBE_OFFSET)) {
         ShapeRecord *shape;
         Mtx44 mtx;
-        obj->flags |= RENDER_SLOT_PROBE_OFFSET;
+        obj->flags |= MODEL_PROBE_OFFSET;
         shape = obj->link->recordTable[0];
         MidpointVec(&obj->probeOffset, &shape->min, &shape->max);
         BuildNodeLocalToWorldMtx(mtx, actor);

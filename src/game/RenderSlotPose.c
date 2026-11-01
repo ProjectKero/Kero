@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ShapeSkinning.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/RenderSlotPose.h"
 #include "game/fabsf.h"
 #include "game/PsVec.h"
@@ -31,7 +31,7 @@
  */
 
 /* Whether the current animation reaches its end this frame. */
-static inline BOOL AnimEndsThisFrame(RenderSlotExtraData *extra, f32 dt) {
+static inline BOOL AnimEndsThisFrame(ModelExtraData *extra, f32 dt) {
     return (extra->animTime + (s32) (1000.0f * (extra->animSpeed * dt))) > extra->animDuration;
 }
 
@@ -40,7 +40,7 @@ static inline BOOL AnimEndsThisFrame(RenderSlotExtraData *extra, f32 dt) {
  * collision, then settles it on the ground. The ground height picked
  * here is then overwritten by the probe position, so only the
  * collision-resolved height sticks. */
-static inline void WalkAlongFacing(Actor *actor, RenderSlotExtraData *extra) {
+static inline void WalkAlongFacing(Actor *actor, ModelExtraData *extra) {
     if (fabsf(extra->rootDelta.y) > 1e-7f) {
         GroundProbe probe;
         WorldHubState *hub;
@@ -75,7 +75,7 @@ static inline void WalkAlongFacing(Actor *actor, RenderSlotExtraData *extra) {
 
 /* Shows face texture `frame`: shape 5's first primitive draws the
  * model's texture `frame`. */
-static inline void SetFaceFrame(RenderSlotExtraData *extra, s32 frame) {
+static inline void SetFaceFrame(ModelExtraData *extra, s32 frame) {
     ParsedBlobHeader *link = extra->link;
     DrawItemList *face = GetTextureCacheSlot(g_renderState.texBindingCache, link->recordTable[5]->firstPrimitive.textureId);
 
@@ -94,7 +94,7 @@ static inline void SetFaceFrame(RenderSlotExtraData *extra, s32 frame) {
  */
 void SetHubCharacterPose(Actor *actor, s32 pose) {
     s32 anim = -1;
-    RenderSlotExtraData *extra = actor->extraData;
+    ModelExtraData *extra = actor->extraData;
 
     switch (pose) {
     case 0:
@@ -110,7 +110,7 @@ void SetHubCharacterPose(Actor *actor, s32 pose) {
         break;
     case 1:
         anim = 5;
-        extra->flags |= RENDER_SLOT_POSE_SET;
+        extra->flags |= MODEL_POSE_SET;
         extra->pose = pose;
         break;
     }
@@ -122,10 +122,10 @@ void SetHubCharacterPose(Actor *actor, s32 pose) {
 }
 
 /* Puts the model on its walk channel (1) with the next anim pending. */
-static inline void StartWalkPose(Actor *actor, RenderSlotExtraData *extra) {
+static inline void StartWalkPose(Actor *actor, ModelExtraData *extra) {
     SwitchAnimChannel(actor, 1);
     extra->pendingAnim = 2;
-    extra->flags &= ~(RENDER_SLOT_STEP2_PLAYED | RENDER_SLOT_STEP1_PLAYED | RENDER_SLOT_MARKER1_DONE);
+    extra->flags &= ~(MODEL_STEP2_PLAYED | MODEL_STEP1_PLAYED | MODEL_MARKER1_DONE);
 }
 
 /**
@@ -139,8 +139,8 @@ static inline void StartWalkPose(Actor *actor, RenderSlotExtraData *extra) {
  * sounds SFX_HUB_STEP_1 and SFX_HUB_STEP_2, flags 0x1000 and 0x2000 marking which step was
  * played.
  */
-void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-    RenderSlotExtraData *self = actor->extraData;
+void UpdateHubCharacterWalkPose(Actor *actor, ModelExtraData *extra, f32 dt) {
+    ModelExtraData *self = actor->extraData;
     s32 sfx = -1;
 
     switch (self->animIndex) {
@@ -155,29 +155,29 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
         } else {
             extra->pendingAnim = 2;
         }
-        if (!(extra->flags & RENDER_SLOT_STEP1_PLAYED)) {
+        if (!(extra->flags & MODEL_STEP1_PLAYED)) {
             if (extra->animTime >= 0x74 && extra->animTime < 0x17F) {
                 sfx = SFX_HUB_STEP_1;
-                extra->flags = (extra->flags & ~RENDER_SLOT_STEP2_PLAYED) | RENDER_SLOT_STEP1_PLAYED;
+                extra->flags = (extra->flags & ~MODEL_STEP2_PLAYED) | MODEL_STEP1_PLAYED;
             }
-        } else if (!(extra->flags & RENDER_SLOT_STEP2_PLAYED) && extra->animTime >= 0x17F) {
+        } else if (!(extra->flags & MODEL_STEP2_PLAYED) && extra->animTime >= 0x17F) {
             sfx = SFX_HUB_STEP_2;
-            extra->flags = (extra->flags & ~RENDER_SLOT_STEP1_PLAYED) | RENDER_SLOT_STEP2_PLAYED;
+            extra->flags = (extra->flags & ~MODEL_STEP1_PLAYED) | MODEL_STEP2_PLAYED;
         }
         break;
     case 3:
     case 4:
         if (extra->pendingAnim == -1) {
             extra->pendingAnim = 0;
-            extra->flags &= RENDER_SLOT_STEP2_PLAYED | RENDER_SLOT_STEP1_PLAYED;
+            extra->flags &= MODEL_STEP2_PLAYED | MODEL_STEP1_PLAYED;
         }
-        if (!(extra->flags & RENDER_SLOT_STEP1_PLAYED) && extra->animTime >= 0x42) {
+        if (!(extra->flags & MODEL_STEP1_PLAYED) && extra->animTime >= 0x42) {
             sfx = SFX_HUB_STEP_1;
-            extra->flags |= RENDER_SLOT_STEP1_PLAYED;
+            extra->flags |= MODEL_STEP1_PLAYED;
         }
-        if (!(extra->flags & RENDER_SLOT_STEP2_PLAYED) && extra->animTime >= 0xFA) {
+        if (!(extra->flags & MODEL_STEP2_PLAYED) && extra->animTime >= 0xFA) {
             sfx = SFX_HUB_STEP_2;
-            extra->flags |= RENDER_SLOT_STEP2_PLAYED;
+            extra->flags |= MODEL_STEP2_PLAYED;
         }
         break;
     }
@@ -201,7 +201,7 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
  * own face texture, and the root motion moves the character along its
  * facing direction.
  */
-void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateHubPosedCharacter(Actor *actor, ModelExtraData *extra, f32 dt) {
     s32 frame;
 
     switch (extra->pose) {
@@ -224,7 +224,7 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
                 }
                 break;
             case 8:
-                extra->flags |= RENDER_SLOT_POSE_SET;
+                extra->flags |= MODEL_POSE_SET;
                 extra->pendingAnim = 0;
                 break;
             case 0:
@@ -274,10 +274,10 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * SFX_FOLLOWER_STEP_2, flags 0x1000 and 0x2000 marking which step was played. The
  * character always turns to face the model.
  */
-void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void FollowCourseSelectModel(Actor *actor, ModelExtraData *extra, f32 dt) {
     Vec toLeader;
     Actor *leader = g_selectScreenState.courseSelect->models[0];
-    RenderSlotExtraData *self = actor->extraData;
+    ModelExtraData *self = actor->extraData;
     s32 sfx = -1;
 
     switch (self->animIndex) {
@@ -289,19 +289,19 @@ void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         break;
     case 2:
         if (DistSqXZ(&actor->pos, &leader->pos) >= 1.0f) {
-            extra->flags &= ~RENDER_SLOT_MARKER1_DONE;
+            extra->flags &= ~MODEL_MARKER1_DONE;
         } else {
             extra->pendingAnim = 3;
-            extra->flags |= RENDER_SLOT_MARKER1_DONE;
+            extra->flags |= MODEL_MARKER1_DONE;
         }
-        if (!(extra->flags & RENDER_SLOT_STEP1_PLAYED)) {
+        if (!(extra->flags & MODEL_STEP1_PLAYED)) {
             if (extra->animTime >= 0x74) {
                 sfx = SFX_FOLLOWER_STEP_1;
-                extra->flags = (extra->flags & ~RENDER_SLOT_STEP2_PLAYED) | 0x1000;
+                extra->flags = (extra->flags & ~MODEL_STEP2_PLAYED) | 0x1000;
             }
-        } else if (!(extra->flags & RENDER_SLOT_STEP2_PLAYED) && extra->animTime >= 0x13C) {
+        } else if (!(extra->flags & MODEL_STEP2_PLAYED) && extra->animTime >= 0x13C) {
             sfx = SFX_FOLLOWER_STEP_2;
-            extra->flags = (extra->flags & ~RENDER_SLOT_STEP1_PLAYED) | 0x2000;
+            extra->flags = (extra->flags & ~MODEL_STEP1_PLAYED) | 0x2000;
         }
         break;
     case 3:
@@ -332,7 +332,7 @@ void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * Update for the hub character that follows the course select's first
  * model: in pose 0 it walks after it (FollowCourseSelectModel).
  */
-void UpdateHubFollower(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateHubFollower(Actor *actor, ModelExtraData *extra, f32 dt) {
     switch (extra->pose) {
     case 0:
         FollowCourseSelectModel(actor, extra, dt);
@@ -351,10 +351,10 @@ void UpdateHubFollower(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  */
 void SetActorPose(Actor *actor, s32 pose) {
     s32 anim = -1;
-    RenderSlotExtraData *extra = actor->extraData;
+    ModelExtraData *extra = actor->extraData;
 
     extra->pose = pose;
-    extra->flags |= RENDER_SLOT_POSE_SET;
+    extra->flags |= MODEL_POSE_SET;
     switch (pose) {
     case 0:
         extra->pendingAnim = 0;
@@ -376,11 +376,11 @@ void SetActorPose(Actor *actor, s32 pose) {
         break;
     case 10:
         anim = 0x10;
-        extra->flags |= RENDER_SLOT_ANIM_HOLD;
+        extra->flags |= MODEL_ANIM_HOLD;
         break;
     case 11:
         anim = 0x11;
-        extra->flags |= RENDER_SLOT_ANIM_HOLD;
+        extra->flags |= MODEL_ANIM_HOLD;
         break;
     }
     if (anim != -1) {
@@ -397,7 +397,7 @@ void SetActorPose(Actor *actor, s32 pose) {
  * start, loops `poseRepeats` times and ends, then the slot returns to the
  * plain idle loop (animation 0, pose 0).
  */
-void UpdatePoseIdleLoops(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdatePoseIdleLoops(Actor *actor, ModelExtraData *extra, f32 dt) {
     if (extra->pendingAnim == -1) {
         switch (extra->animIndex) {
         case 8:
@@ -440,7 +440,7 @@ void UpdatePoseIdleLoops(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
             extra->pendingAnim = 0;
             break;
         case 0:
-            extra->flags |= RENDER_SLOT_POSE_SET;
+            extra->flags |= MODEL_POSE_SET;
             extra->pose = 0;
             break;
         }
@@ -455,7 +455,7 @@ void UpdatePoseIdleLoops(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  *
  * Advances a posed render slot one frame.
  */
-void UpdatePosedActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdatePosedActor(Actor *actor, ModelExtraData *extra, f32 dt) {
     switch (extra->pose) {
     case 0:
         AdvanceAnimTimerAndEvaluate(actor, dt);
@@ -471,13 +471,13 @@ void UpdatePosedActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         break;
     case 11:
         AdvanceAnimTimerAndEvaluate(actor, dt);
-        if (extra->flags & RENDER_SLOT_ANIM_DONE) {
-            RenderSlotExtraData *slot;
+        if (extra->flags & MODEL_ANIM_DONE) {
+            ModelExtraData *slot;
 
-            extra->flags &= ~(RENDER_SLOT_ANIM_DONE | RENDER_SLOT_ANIM_HOLD);
+            extra->flags &= ~(MODEL_ANIM_DONE | MODEL_ANIM_HOLD);
             slot = actor->extraData;
             slot->pose = 0;
-            slot->flags |= RENDER_SLOT_POSE_SET;
+            slot->flags |= MODEL_POSE_SET;
             slot->pendingAnim = 0;
         }
         break;

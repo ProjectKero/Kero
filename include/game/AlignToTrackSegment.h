@@ -13,7 +13,7 @@
 #include "game/TransformPoints.h"
 #include "game/ShapeSkinning.h"
 #include "game/SharedConstants.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 
 
@@ -43,7 +43,7 @@ static inline void TurnActorAttachPointsToward(Actor *actor, Vec *dir, AttachPoi
 /* Turns the actor toward the direction of the track segment the cursor
  * (track + 0x7E) is on: from the previous node to the cursor's node, the
  * first segment while the cursor is still at the start. */
-static inline void AlignActorToTrackSegment(Actor *actor, RenderSlotExtraData *obj) {
+static inline void AlignActorToTrackSegment(Actor *actor, ModelExtraData *obj) {
     MotionSweep *track = obj->sweep;
     Vec *nodes = (Vec *) track->path->data;
     AttachPointSpan span;
@@ -66,7 +66,7 @@ static inline void AlignActorToTrackSegment(Actor *actor, RenderSlotExtraData *o
 
 /* The same turn, but toward the direction the actor has just moved: from
  * where the actor was at the start of this frame (prevPos) to where it is now. */
-static inline void AlignActorToMotion(Actor *actor, RenderSlotExtraData *obj) {
+static inline void AlignActorToMotion(Actor *actor, ModelExtraData *obj) {
     AttachPointSpan span;
     Mtx44 rotMtx;
 

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/ShapeSkinning.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 
 /**
@@ -18,18 +18,18 @@
  */
 void SetActorReactionKindAndSwitchAnim(Actor *actor, u32 kind) {
     s32 channelIndex = -1;
-    RenderSlotExtraData *extraData = actor->extraData;
+    ModelExtraData *extraData = actor->extraData;
 
     extraData->pose = kind;
-    extraData->flags |= RENDER_SLOT_POSE_SET;
+    extraData->flags |= MODEL_POSE_SET;
 
     switch (kind) {
     case 0:
-        extraData->flags &= ~RENDER_SLOT_ANIM_HOLD;
+        extraData->flags &= ~MODEL_ANIM_HOLD;
         channelIndex = 0;
         break;
     case 1:
-        extraData->flags &= ~RENDER_SLOT_ANIM_HOLD;
+        extraData->flags &= ~MODEL_ANIM_HOLD;
         channelIndex = 2;
         break;
     case 2:

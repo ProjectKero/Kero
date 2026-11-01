@@ -4,7 +4,7 @@
 #include "game/TrampolineExtraData.h"
 #include "game/PickedActors.h"
 #include <stddef.h>
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/SpiderWeb.h"
 #include "game/GameState.h"
@@ -122,12 +122,12 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
 
         if (attached != NULL && scaled > 0.0f) {
             u8 *attachedExtra = attached->extraData;
-            MotionSweep *ctx = ((RenderSlotExtraData *) attachedExtra)->sweep;
+            MotionSweep *ctx = ((ModelExtraData *) attachedExtra)->sweep;
             f32 angle;
             f32 speed1, speed2;
 
             ctx->sideAccel = 0.0f;
-            ctx->anchor = ((RenderSlotExtraData *) attachedExtra)->moveDir;
+            ctx->anchor = ((ModelExtraData *) attachedExtra)->moveDir;
             NormalizeVec3(&ctx->anchor);
 
             angle = ctx->angle;
@@ -272,7 +272,7 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
 
             targetExtra = target->extraData;
             targetExtra->spoke = result;
-            targetExtra->mass = ((RenderSlotExtraData *) mover->extraData)->scale;
+            targetExtra->mass = ((ModelExtraData *) mover->extraData)->scale;
             targetExtra->depth = -0.5f;
             target->shapeIndex = g_ringTargetShapeIndex;
             targetExtra->timer = 0.0f;

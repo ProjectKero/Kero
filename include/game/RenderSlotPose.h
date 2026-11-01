@@ -3,21 +3,21 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 
-void UpdatePosedActor(Actor *actor, RenderSlotExtraData *extra, f32 dt);
+void UpdatePosedActor(Actor *actor, ModelExtraData *extra, f32 dt);
 
-void UpdatePoseIdleLoops(Actor *actor, RenderSlotExtraData *extra, f32 dt);
+void UpdatePoseIdleLoops(Actor *actor, ModelExtraData *extra, f32 dt);
 
 void SetActorPose(Actor *actor, s32 pose);
 
-void UpdateHubFollower(Actor *actor, RenderSlotExtraData *extra, f32 dt);
+void UpdateHubFollower(Actor *actor, ModelExtraData *extra, f32 dt);
 
-void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt);
+void FollowCourseSelectModel(Actor *actor, ModelExtraData *extra, f32 dt);
 
-void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt);
+void UpdateHubPosedCharacter(Actor *actor, ModelExtraData *extra, f32 dt);
 
-void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt);
+void UpdateHubCharacterWalkPose(Actor *actor, ModelExtraData *extra, f32 dt);
 
 void SetHubCharacterPose(Actor *actor, s32 pose);
 

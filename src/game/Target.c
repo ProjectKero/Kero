@@ -13,7 +13,7 @@
 #include "game/SetCurrentActorContext.h"
 #include "game/BillboardNumberActor.h"
 #include <stddef.h>
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/ActorMovement.h"
@@ -205,10 +205,10 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
-        if (((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND) {
+        if (((ModelExtraData *) player->extraData)->flags & MODEL_REWOUND) {
             return 0;
         }
-        if (((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING) {
+        if (((ModelExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING) {
             found = -1;
             if (extra->table >= 0) {
                 for (i = 0; i < g_targetRings.sets[extra->table].count; i++) {
@@ -305,7 +305,7 @@ void TickTarget(Scene *scene, Actor *actor) {
     }
     case TARGET_STATE_LET_GO: {
         Actor *caught = extra->caught;
-        RenderSlotExtraData *caughtExtra = caught->extraData;
+        ModelExtraData *caughtExtra = caught->extraData;
 
         caughtExtra->velocity.z = 0.0f;
         caughtExtra->velocity.y = 0.0f;

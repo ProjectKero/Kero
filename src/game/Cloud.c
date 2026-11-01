@@ -26,7 +26,7 @@
 #include "game/GameState.h"
 #include "game/LevelPlayerProximity.h"
 #include "game/ShapeSkinning.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
@@ -165,18 +165,18 @@ s32 TickCloud(Scene *scene, Actor *actor) {
             Actor *player = g_levelData->player;
 
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-                RenderSlotExtraData *anim = player->extraData;
+                ModelExtraData *anim = player->extraData;
 
                 if (anim->pose == MOVEMENT_POSE_RESTING && extra->order != 0) {
                     if (IsLevelPlayerFlatNear(actor, 3.0f) && player != NULL) {
-                        RenderSlotExtraData *grabbed = g_levelData->player->extraData;
+                        ModelExtraData *grabbed = g_levelData->player->extraData;
 
                         grabbed->pose = MOVEMENT_POSE_GRABBED;
                         extra->phase = CLOUD_PHASE_GRAB_EVENTS;
                         extra->held = 1;
                         if (extra->order == 2) {
                             SwitchAnimChannel(player, 0x16);
-                            grabbed->flags |= RENDER_SLOT_ANIM_HOLD;
+                            grabbed->flags |= MODEL_ANIM_HOLD;
                         }
                         StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 1);
                     }
@@ -197,7 +197,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
         }
         case CLOUD_PHASE_LAUNCH: {
             Actor *player = g_levelData->player;
-            MotionSweep *walker = ((RenderSlotExtraData *) player->extraData)->sweep;
+            MotionSweep *walker = ((ModelExtraData *) player->extraData)->sweep;
             Vec *segment;
             Vec dir;
             f32 length;
@@ -219,16 +219,16 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                 extra->phase = CLOUD_PHASE_WAITING;
             } else if (player == NULL) {
                 extra->phase = CLOUD_PHASE_WAITING;
-            } else if (((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING && extra->order != 0) {
+            } else if (((ModelExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING && extra->order != 0) {
                 if (IsLevelPlayerFlatNear(actor, 3.0f) && player != NULL) {
-                    RenderSlotExtraData *grabbed = g_levelData->player->extraData;
+                    ModelExtraData *grabbed = g_levelData->player->extraData;
 
                     grabbed->pose = MOVEMENT_POSE_GRABBED;
                     extra->phase = CLOUD_PHASE_GRAB_EVENTS;
                     extra->held = 1;
                     if (extra->order == 2) {
                         SwitchAnimChannel(player, 0x16);
-                        grabbed->flags |= RENDER_SLOT_ANIM_HOLD;
+                        grabbed->flags |= MODEL_ANIM_HOLD;
                     }
                     StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 1);
                 }
@@ -241,7 +241,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
             StartKeroFiberAt(g_scene->vm, extra->eventCode, (s32) actor, 4);
             break;
         case CLOUD_PHASE_RELEASE:
-            ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_RESTING;
+            ((ModelExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_RESTING;
             extra->held = 0;
             extra->phase = CLOUD_PHASE_WAIT_PLAYER_GONE;
             break;
@@ -253,7 +253,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
         }
     }
     if (extra->held != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_GRABBED;
+        ((ModelExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_GRABBED;
     }
     return 0;
 }

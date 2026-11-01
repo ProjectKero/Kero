@@ -18,7 +18,7 @@
 #include "game/MathConstants.h"
 #include "game/PsVec.h"
 #include "game/LilyPadExtraData.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/CameraMatrices.h"
 #include "game/ResetLevelExitGlobals.h"
@@ -172,7 +172,7 @@ s32 TickLilyPadWobble(Scene *scene, Actor *actor, LilyPadExtraData *rec) {
 
             StartActorEvent(actor, 3);
 
-            sub = ((RenderSlotExtraData *) rec->rider->extraData)->sweep;
+            sub = ((ModelExtraData *) rec->rider->extraData)->sweep;
             sub->anchor.x = linked->rot[2].x;
             sub->anchor.y = 0.0f;
             sub->anchor.z = linked->rot[2].z;
@@ -304,7 +304,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
             MotionSweep *riderRecord;
 
             StartActorEvent(actor, 3);
-            riderRecord = ((RenderSlotExtraData *) extra->rider->extraData)->sweep;
+            riderRecord = ((ModelExtraData *) extra->rider->extraData)->sweep;
             riderRecord->anchor.x = rider->rot[2].x;
             riderRecord->anchor.y = 0.0f;
             riderRecord->anchor.z = rider->rot[2].z;
@@ -392,11 +392,11 @@ void TickLilyPad(Scene *scene, Actor *actor) {
  *
  */
 s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
-    RenderSlotExtraData *moverExtra = mover->extraData;
+    ModelExtraData *moverExtra = mover->extraData;
     LilyPadExtraData *targetExtra;
     f32 zero;
 
-    if (moverExtra->flags & RENDER_SLOT_REWOUND) {
+    if (moverExtra->flags & MODEL_REWOUND) {
         return 0;
     }
     targetExtra = target->extraData;

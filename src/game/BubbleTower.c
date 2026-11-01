@@ -13,7 +13,7 @@
 #include "game/GameState.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
@@ -410,7 +410,7 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
     angle = g_bubbleTowerParams[1] * ratio;
     if (extra->held != NULL) {
         if (ratio <= 0.3f) {
-            Vec *drop = &((RenderSlotExtraData *) held->extraData)->sweep->anchor;
+            Vec *drop = &((ModelExtraData *) held->extraData)->sweep->anchor;
 
             SubVecXZ(drop, &held->pos, &extra->center->pos);
             NormalizeVec3(drop);
@@ -497,7 +497,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
     reach *= reach;
 
     if (player != NULL && IsAboveRingTop(topPos, player)) {
-        if (!(((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND)) {
+        if (!(((ModelExtraData *) player->extraData)->flags & MODEL_REWOUND)) {
             playerPos = &player->pos;
             for (i = 0; i < 6; i++) {
                 if (SquareDistVec(&walk->bubble[0]->pos, playerPos) < reach) {
@@ -675,12 +675,12 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     BubbleTowerExtraData *ring = ((BubbleTowerPartExtraData *) target->extraData)->ring;
     s32 closeToRing;
     s32 hit;
-    RenderSlotExtraData *moverExtra = mover->extraData;
+    ModelExtraData *moverExtra = mover->extraData;
     Actor *center;
     f32 point[3];
     s32 i;
 
-    if (moverExtra->flags & RENDER_SLOT_REWOUND) {
+    if (moverExtra->flags & MODEL_REWOUND) {
         return 0;
     }
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {

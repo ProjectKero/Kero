@@ -23,7 +23,7 @@
 #include "game/fabsf.h"
 #include "game/MovementKindParams.h"
 #include "game/PsVec.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/AlignedMtx44.h"
 #include "game/ModelNodeDraw.h"
@@ -80,7 +80,7 @@
 
 /* Aims moveDir along the actor's flat motion since the last frame, reversed
  * when it moves against its facing while sinking. */
-static inline void AimAlongMotion(Actor *actor, RenderSlotExtraData *obj) {
+static inline void AimAlongMotion(Actor *actor, ModelExtraData *obj) {
     Vec dir;
 
     SubVecXZ(&dir, &actor->pos, &obj->prevPos);
@@ -100,7 +100,7 @@ Plane *g_groundHitPlane;
 f32 g_groundMoveDamping = 0.975f;
 u16 g_trackSegmentPoints[2] = {3, 4};
 
-static void StartHoleCompletionCamera(Actor *actor, RenderSlotExtraData *obj);
+static void StartHoleCompletionCamera(Actor *actor, ModelExtraData *obj);
 static void TiltTowardUpright(Actor *actor);
 static void StandUpright(Actor *actor);
 
@@ -129,7 +129,7 @@ static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
 /* Looks `reach` ahead of `actor` along its aim for a conveyor belt and, if
  * the ground there is one, puts in `velocity` how fast it carries that
  * point, in the world. */
-static inline BOOL SampleConveyorBelt(Actor *actor, RenderSlotExtraData *obj, f32 reach, Vec *velocity, Vec *pos) {
+static inline BOOL SampleConveyorBelt(Actor *actor, ModelExtraData *obj, f32 reach, Vec *velocity, Vec *pos) {
     Actor *hit;
     Actor *holder;
     AnimationNodeState *link;
@@ -153,7 +153,7 @@ static inline BOOL SampleConveyorBelt(Actor *actor, RenderSlotExtraData *obj, f3
 /* Looks along the next `span` points of the actor's sweep path for a solid
  * node among those the sweep touched that the probe point (path point plus
  * probe offset) lies inside. Returns the first one found, or NULL. */
-static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraData *obj, s32 span) {
+static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, ModelExtraData *obj, s32 span) {
     MotionSweep *track = obj->sweep;
     Actor *node;
     s32 i = track->pathCursor;
@@ -181,7 +181,7 @@ static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraDa
 }
 /* Points the movement texture's cache entry at the frame the record's
  * current texture offset (obj->0xE0) puts the owner's base frame on. */
-static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKindPreset *owner) {
+static inline void ApplyMovementTextureFrame(ModelExtraData *obj, PlayerKindPreset *owner) {
     DrawItemList *tex = GetTextureCacheSlot(g_renderState.texBindingCache, obj->link->recordTable[2]->firstPrimitive.textureId);
 
     if (tex != NULL && tex->itemCount != 0) {
@@ -202,7 +202,7 @@ static inline BOOL IsSteepSwingCourse(void) {
 
 /* Turns the actor's heading (obj->moveDir) about the vertical axis by a random
  * angle within +-range/2; a zero range leaves it alone. */
-static inline void JitterHeading(RenderSlotExtraData *obj, f32 range) {
+static inline void JitterHeading(ModelExtraData *obj, f32 range) {
     if (fabsf(range) > 1e-07f) {
         Mtx44 mtx;
 
@@ -214,7 +214,7 @@ static inline void JitterHeading(RenderSlotExtraData *obj, f32 range) {
 /* Launches the actor off the ground on a short hop along its heading at
  * -60 degrees, faster the faster it was sliding, and takes pose 0xA.
  * Returns whether the hop finds a landing. */
-static inline BOOL HopOffGround(Actor *actor, RenderSlotExtraData *obj) {
+static inline BOOL HopOffGround(Actor *actor, ModelExtraData *obj) {
     f32 speed = ComputeDistance3D(&obj->moveVelocity.x) / 6.0f;
 
     if (speed > 1.0f) {
@@ -228,7 +228,7 @@ static inline BOOL HopOffGround(Actor *actor, RenderSlotExtraData *obj) {
  * it hits react to the actor (DispatchActorHit, or TouchMammothEventChild for
  * a type 4 node). Returns the node, or NULL when nothing was hit or a type 12
  * node of subtype 2 or 0x13 answered 2. */
-static inline Actor *SweepProbeAt(Actor *actor, RenderSlotExtraData *obj, Vec *pos) {
+static inline Actor *SweepProbeAt(Actor *actor, ModelExtraData *obj, Vec *pos) {
     Actor *hit;
     Vec end;
     Vec start;
@@ -257,7 +257,7 @@ static inline Actor *SweepProbeAt(Actor *actor, RenderSlotExtraData *obj, Vec *p
 
 /* Whether the actor is in pose 7 or 8, the poses after which a movement state
  * stops once its probe sweep hit something. */
-static inline BOOL IsStoppedPose(RenderSlotExtraData *obj) {
+static inline BOOL IsStoppedPose(ModelExtraData *obj) {
     u8 pose = obj->pose;
     BOOL stopped = FALSE;
 
@@ -269,7 +269,7 @@ static inline BOOL IsStoppedPose(RenderSlotExtraData *obj) {
 
 /* Makes the wall node `wall` the support node, pushes the actor back out of
  * it and takes pose 0x17. */
-static inline void StopAgainstWall(Actor *actor, RenderSlotExtraData *obj, Actor *wall) {
+static inline void StopAgainstWall(Actor *actor, ModelExtraData *obj, Actor *wall) {
     Vec start;
     Vec end;
 
@@ -287,7 +287,7 @@ static inline void StopAgainstWall(Actor *actor, RenderSlotExtraData *obj, Actor
  * the actor's position, and when it hits a wall node (and the hit did not
  * put the actor in pose 7 or 8) makes that node the support node, pushes the
  * actor back out of it and takes pose 0x17. */
-static inline void ProbeForWall(Actor *actor, RenderSlotExtraData *obj) {
+static inline void ProbeForWall(Actor *actor, ModelExtraData *obj) {
     Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
 
     if (hitNode != NULL && !IsStoppedPose(obj) && ACTOR_IS_WALL(hitNode->flags)) {
@@ -344,7 +344,7 @@ static inline void AimSweepFromActor(MotionSweep *sweep, Vec *dir, Actor *actor)
 
 /* Restarts the sweep from the actor's position, heading along `dir` at unit
  * speed, and simulates its landing. Returns whether it lands. */
-static inline BOOL LaunchSweepFromActor(Actor *actor, RenderSlotExtraData *obj, Vec *dir) {
+static inline BOOL LaunchSweepFromActor(Actor *actor, ModelExtraData *obj, Vec *dir) {
     MotionSweep *sweep = obj->sweep;
 
     AimSweepFromActor(sweep, dir, actor);
@@ -363,7 +363,7 @@ static inline BOOL LaunchSweepFromActor(Actor *actor, RenderSlotExtraData *obj, 
 /* Re-seats the actor's basis on the cached ground record, or else on the
  * nearest ground node under it. Returns 2 for the cached record, 1 for a
  * ground node and 0 when there is no ground. */
-static inline s32 SeatOnGround(Actor *actor, RenderSlotExtraData *obj) {
+static inline s32 SeatOnGround(Actor *actor, ModelExtraData *obj) {
     Actor *hit = obj->contact;
 
     if (hit == NULL) {
@@ -383,7 +383,7 @@ static inline s32 SeatOnGround(Actor *actor, RenderSlotExtraData *obj) {
 /* Snaps the actor onto the ground under it (RefineActorGroundY), records the
  * ground's marker sound, and either hands off to the swing hit reaction or
  * seats the actor on the cached or nearest ground node. */
-static inline void SettleOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+static inline void SettleOnGround(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 r = RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
 
     if (r == REFINE_GROUND_NODE_FOUND) {
@@ -401,7 +401,7 @@ static inline void SettleOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt
 /* Moves the track cursor, four path points at a time from where it is, to
  * the first point at or above the actor's height. When the path ends first
  * the cursor goes to the highest point found below the actor instead. */
-static inline void SeekTrackCursorToActorHeight(Actor *actor, RenderSlotExtraData *obj) {
+static inline void SeekTrackCursorToActorHeight(Actor *actor, ModelExtraData *obj) {
     MotionSweep *track = obj->sweep;
     IndexedElementArray *trackDesc = track->path;
     s32 idx = track->pathCursor;
@@ -453,15 +453,15 @@ static inline void SeekTrackCursorToActorHeight(Actor *actor, RenderSlotExtraDat
  * call `PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f)`.
  */
 void SetMovementPose(Actor *actor, s32 pose) {
-    RenderSlotExtraData *sub = actor->extraData;
+    ModelExtraData *sub = actor->extraData;
     u32 flags;
     s32 newPhase = -1;
 
     sub->prevPose = sub->pose;
     sub->pose = pose;
     sub->animSpeed = 1.0f;
-    flags = sub->flags & ~(RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_PIN_ROOT_HEIGHT | RENDER_SLOT_PROBE_OFFSET | RENDER_SLOT_RISING | RENDER_SLOT_LANDED | RENDER_SLOT_FALLING);
-    flags |= RENDER_SLOT_PIN_ROOT;
+    flags = sub->flags & ~(MODEL_ANIM_HOLD | MODEL_PIN_ROOT_HEIGHT | MODEL_PROBE_OFFSET | MODEL_RISING | MODEL_LANDED | MODEL_FALLING);
+    flags |= MODEL_PIN_ROOT;
 
     switch (pose) {
     case MOVEMENT_POSE_RESTING:
@@ -477,7 +477,7 @@ void SetMovementPose(Actor *actor, s32 pose) {
     case MOVEMENT_POSE_LAUNCH_LOCKED:
         PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
         newPhase = 4;
-        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_RISING;
+        flags |= MODEL_ANIM_HOLD | MODEL_RISING;
         break;
     case MOVEMENT_POSE_FLY_RISING:
         flags |= 4;
@@ -496,21 +496,21 @@ void SetMovementPose(Actor *actor, s32 pose) {
     }
     case MOVEMENT_POSE_LAND_PATH_END:
         SeekAnimChannel(actor, 4, 0x443);
-        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_LANDED;
+        flags |= MODEL_ANIM_HOLD | MODEL_LANDED;
         break;
     case MOVEMENT_POSE_LAND_PROBED:
         SeekAnimChannel(actor, 4, 0x400);
-        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_LANDED;
+        flags |= MODEL_ANIM_HOLD | MODEL_LANDED;
         break;
     case MOVEMENT_POSE_BOUNCE:
-        flags |= RENDER_SLOT_RISING;
+        flags |= MODEL_RISING;
         if (sub->animIndex != 0x14) {
             newPhase = 0x14;
         }
         break;
     case MOVEMENT_POSE_LAUNCH:
         SeekAnimChannel(actor, 4, 0x50C);
-        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_RISING;
+        flags |= MODEL_ANIM_HOLD | MODEL_RISING;
         PlaySfxAtPositionB(SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
         break;
     case MOVEMENT_POSE_SKID:
@@ -523,10 +523,10 @@ void SetMovementPose(Actor *actor, s32 pose) {
         newPhase = 0xC;
         break;
     case MOVEMENT_POSE_DESCEND_PROBING:
-        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_FALLING;
+        flags |= MODEL_ANIM_HOLD | MODEL_FALLING;
         break;
     case MOVEMENT_POSE_DESCEND_BLEND:
-        flags |= RENDER_SLOT_ANIM_HOLD;
+        flags |= MODEL_ANIM_HOLD;
         newPhase = 0xD;
         sub->stateTime = 0.0f;
         break;
@@ -534,42 +534,42 @@ void SetMovementPose(Actor *actor, s32 pose) {
         flags |= 1;
         break;
     case MOVEMENT_POSE_SWING_ROTATE:
-        flags |= RENDER_SLOT_ANIM_HOLD;
+        flags |= MODEL_ANIM_HOLD;
         newPhase = 0xE;
         break;
     case MOVEMENT_POSE_SWING_HOP:
         newPhase = 0xF;
-        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_RISING;
+        flags |= MODEL_ANIM_HOLD | MODEL_RISING;
         break;
     case MOVEMENT_POSE_SWING_HOP_RISE:
-        flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_RISING;
+        flags |= MODEL_ANIM_HOLD | MODEL_RISING;
         SeekAnimChannel(actor, 0xF, 0x1F4);
         break;
     case MOVEMENT_POSE_LANDING_SEARCH:
-        flags |= RENDER_SLOT_ANIM_HOLD;
+        flags |= MODEL_ANIM_HOLD;
         break;
     case MOVEMENT_POSE_WALL_SPLAT:
-        flags |= RENDER_SLOT_ANIM_HOLD;
+        flags |= MODEL_ANIM_HOLD;
         newPhase = 9;
         break;
     case MOVEMENT_POSE_CATAPULT_WHIFF:
-        flags |= RENDER_SLOT_CATAPULT_HIT;
+        flags |= MODEL_CATAPULT_HIT;
         newPhase = 6;
         break;
     case MOVEMENT_POSE_CATAPULT_STRIKE:
-        flags |= RENDER_SLOT_CATAPULT_HIT;
+        flags |= MODEL_CATAPULT_HIT;
         /* fallthrough */
     case MOVEMENT_POSE_CATAPULT_READY:
-        flags |= RENDER_SLOT_ANIM_HOLD;
+        flags |= MODEL_ANIM_HOLD;
         newPhase = 3;
         break;
     case MOVEMENT_POSE_ACTION_ANIM:
-        flags |= RENDER_SLOT_ANIM_HOLD;
+        flags |= MODEL_ANIM_HOLD;
         newPhase = 0x18;
         break;
     }
 
-    sub->flags = flags | RENDER_SLOT_POSE_SET;
+    sub->flags = flags | MODEL_POSE_SET;
 
     if (newPhase != -1) {
         f32 zero;
@@ -593,18 +593,18 @@ void SetMovementPose(Actor *actor, s32 pose) {
  * delta.
  */
 void GrabFrog(Actor *actor, s32 animChannel, s32 loop) {
-    RenderSlotExtraData *obj = actor->extraData;
+    ModelExtraData *obj = actor->extraData;
     u32 flags;
 
     obj->pose = MOVEMENT_POSE_GRABBED;
     obj->animSpeed = 1.0f;
 
     flags = obj->flags & 0x9FFFDDD8;
-    flags |= RENDER_SLOT_PIN_ROOT;
+    flags |= MODEL_PIN_ROOT;
     if (loop == 0) {
-        flags |= RENDER_SLOT_ANIM_HOLD;
+        flags |= MODEL_ANIM_HOLD;
     }
-    flags |= RENDER_SLOT_POSE_SET;
+    flags |= MODEL_POSE_SET;
     obj->flags = flags;
 
     if (animChannel != -1) {
@@ -638,7 +638,7 @@ static inline void SimulateSweepPath(MotionSweep *sweep, s32 useExtraAccel) {
  * preset's bounces plus a random bit.
  */
 void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
-    RenderSlotExtraData *extra = actor->extraData;
+    ModelExtraData *extra = actor->extraData;
 
     extra->bounceCount = 0;
     extra->bounceLimit = extra->preset->bounces + (MTRandomSmall() & 1);
@@ -661,7 +661,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
  * collect the contacts, clears +0x7E, and finally scales the speed by 0.1.
  */
 void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
-    RenderSlotExtraData *extra = actor->extraData;
+    ModelExtraData *extra = actor->extraData;
 
     extra->bounceCount = 0;
     extra->bounceLimit = MTRandomSmall() & 1;
@@ -689,7 +689,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * caller passes 0 for `flag`.
  */
 void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 speed, f32 angle) {
-    RenderSlotExtraData *extra = actor->extraData;
+    ModelExtraData *extra = actor->extraData;
     MotionSweep *sweep = extra->sweep;
 
     extra->bounceCount = 0;
@@ -721,7 +721,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 speed, f32 angle) {
  * collect the contacts and +0x7E is cleared.
  */
 void StartRandomLob(Actor *actor, MotionSweep *sweep) {
-    RenderSlotExtraData *extra = actor->extraData;
+    ModelExtraData *extra = actor->extraData;
     AlignedMtx44 rot;
 
     extra->bounceCount = 0;
@@ -738,7 +738,7 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
  * cached ground record's normal, or else the nearest ground node's. Returns
  * 2 for the cached record, 1 for a ground node and 0 when there is no
  * ground (`frame` is then partly unset). */
-static inline s32 GroundFrameUnder(Actor *actor, RenderSlotExtraData *extra, Vec *frame) {
+static inline s32 GroundFrameUnder(Actor *actor, ModelExtraData *extra, Vec *frame) {
     if (extra->contact == NULL) {
         Plane *node = FindNearestNodeAndCacheResult(g_scene->octree, &actor->pos);
 
@@ -781,7 +781,7 @@ static inline s32 GroundFrameUnder(Actor *actor, RenderSlotExtraData *extra, Vec
  * floor is raised to it. Event 0x1F is fired last.
  */
 void StartJumpToFly(Actor *actor, Actor *target) {
-    RenderSlotExtraData *extra = actor->extraData;
+    ModelExtraData *extra = actor->extraData;
     MotionSweep *part;
     Vec diff;
     Vec frame[3];
@@ -840,7 +840,7 @@ void StartJumpToFly(Actor *actor, Actor *target) {
  * and returns 1; otherwise returns 0.
  */
 s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
-    RenderSlotExtraData *extra = actor->extraData;
+    ModelExtraData *extra = actor->extraData;
     MotionSweep *sweep = extra->sweep;
 
     AimSweepFromActor(sweep, dir, actor);
@@ -889,7 +889,7 @@ static inline s32 GetActiveItem(u32 levelFlags) {
  * in XZ than the frog kind's minimum bounce distance. An accepted bounce
  * plays SFX_LANDING_BOUNCE (SFX_LANDING_BOUNCE_WADSWORTH for frog kind 7).
  */
-s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 surface) {
+s32 TryLandingBounce(Actor *actor, ModelExtraData *obj, u16 surface) {
     MotionSweep *track;
 
     {
@@ -1023,7 +1023,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 surface) {
 }
 /* Moves the actor `dist` along its row `axis`, settles it on the ground and
  * advances the path cursor to it. */
-static inline void StepAlongPath(Actor *actor, s32 axis, f32 dist, RenderSlotExtraData *extra) {
+static inline void StepAlongPath(Actor *actor, s32 axis, f32 dist, ModelExtraData *extra) {
     ScaleAddVec(&actor->pos, &actor->rot[axis], dist, &actor->pos);
     RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
     SeekNearestPathNode(extra->sweep, &actor->pos);
@@ -1045,12 +1045,12 @@ static inline void StepAlongPath(Actor *actor, s32 axis, f32 dist, RenderSlotExt
  * cursor forward while the next node is closer. Both paths end in the shared
  * probe sweep.
  */
-void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (extra->animTime >= 0xD8U) {
-        if (extra->flags & RENDER_SLOT_POSE_SET) {
-            extra->flags &= ~RENDER_SLOT_POSE_SET;
+        if (extra->flags & MODEL_POSE_SET) {
+            extra->flags &= ~MODEL_POSE_SET;
             SeekTrackCursorToActorHeight(actor, extra);
         }
 
@@ -1122,14 +1122,14 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData
  * the root motion, RefineActorGroundY and search the trajectory array;
  * both then reach the shared sweep tail.
  */
-void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateLaunchTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     /* RefineActorGroundY takes four arguments. */
 
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (obj->animTime >= 0x50CU) {
-        if (obj->flags & RENDER_SLOT_POSE_SET) {
-            obj->flags &= ~RENDER_SLOT_POSE_SET;
+        if (obj->flags & MODEL_POSE_SET) {
+            obj->flags &= ~MODEL_POSE_SET;
             SeekTrackCursorToActorHeight(actor, obj);
         }
 
@@ -1169,7 +1169,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj,
 
 /* Sets the marker sweep up for a lob from the actor along moveDir at the
  * fixed lob angle (-1.0471976, 60 degrees), `angle` adding to its range. */
-static inline void AimLobMarker(MotionSweep *marker, f32 angle, RenderSlotExtraData *obj, Actor *actor) {
+static inline void AimLobMarker(MotionSweep *marker, f32 angle, ModelExtraData *obj, Actor *actor) {
     marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, obj->scale);
     marker->anchor = obj->moveDir;
     marker->origin = actor->pos;
@@ -1218,7 +1218,7 @@ static inline void LoseShot(Actor *actor, s32 pose) {
  * probe (FindNodeHitBySweep, with a second PushSweepEndOutOfNode refinement against any
  * hit node) that rotates `obj->probeOffset` into world space first.
  */
-void UpdateBounceTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateBounceTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Vec delta;
     u8 st[0x40];
     GroundProbe probe;
@@ -1317,12 +1317,12 @@ steered:
  * cursor forward while the next node is closer. Both paths end in the shared
  * probe sweep.
  */
-void UpdateWhiffTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateWhiffTrajectoryMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (extra->animTime >= 0xD8U) {
-        if (extra->flags & RENDER_SLOT_POSE_SET) {
-            extra->flags &= ~RENDER_SLOT_POSE_SET;
+        if (extra->flags & MODEL_POSE_SET) {
+            extra->flags &= ~MODEL_POSE_SET;
             SeekTrackCursorToActorHeight(actor, extra);
 
             PlaySfxAtPositionB((extra->modelKind == 7) + SFX_LANDING_BOUNCE, &actor->pos, 100.0f);
@@ -1361,14 +1361,14 @@ void UpdateWhiffTrajectoryMovementState(Actor *actor, RenderSlotExtraData *extra
 
 /* AdvanceTrackCursor for callers that do not need to know whether the
  * cursor had already run off the end. */
-static inline Vec *NextTrackNode(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+static inline Vec *NextTrackNode(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 atEnd;
 
     return AdvanceTrackCursor(actor, obj, dt, &atEnd);
 }
 
 /* Probes straight down at `point`, offset by the actor's probe offset, onto `node`. */
-static inline s32 ProbeDownOnto(Actor *node, Actor *actor, RenderSlotExtraData *obj, Vec *point) {
+static inline s32 ProbeDownOnto(Actor *node, Actor *actor, ModelExtraData *obj, Vec *point) {
     Vec probeOut, probePos;
 
     EnsureProbeOffset(actor, obj);
@@ -1378,7 +1378,7 @@ static inline s32 ProbeDownOnto(Actor *node, Actor *actor, RenderSlotExtraData *
 
 /* Probes the point 0x18 steps ahead on the track's path (clamped to its end) and, if the actor
  * can stand on what is below it, stands it upright in pose 0xE. */
-static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Actor *hitNode, Actor *actor, RenderSlotExtraData *obj) {
+static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Actor *hitNode, Actor *actor, ModelExtraData *obj) {
     IndexedElementArray *path = track->path;
     s32 idx = cursor + 0x18;
     Vec *candidate;
@@ -1421,7 +1421,7 @@ static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Act
  *
  * Leaving pose 0x1F without having eaten the fly releases it (ReleaseFly).
  */
-void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateJumpToFlyMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Actor *cachedHit = obj->supportNode;
     Vec nodePos;
     Vec delta;
@@ -1431,7 +1431,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
     {
         s32 flags = obj->flags;
         if (flags & 0x800) {
-            obj->flags = flags & ~(RENDER_SLOT_POSE_SET | RENDER_SLOT_GROUND_TOUCHED);
+            obj->flags = flags & ~(MODEL_POSE_SET | MODEL_GROUND_TOUCHED);
         }
     }
 
@@ -1443,7 +1443,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
             MotionSweep *marker;
 
             SwitchAnimChannel(actor, 0x17);
-            obj->flags &= ~(RENDER_SLOT_LANDED | RENDER_SLOT_FALLING);
+            obj->flags &= ~(MODEL_LANDED | MODEL_FALLING);
 
             marker = obj->sweep;
             {
@@ -1456,7 +1456,7 @@ void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
                 }
             }
             marker->pathCursor = 0;
-            obj->flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_RISING;
+            obj->flags |= MODEL_ANIM_HOLD | MODEL_RISING;
         }
         break;
 
@@ -1487,13 +1487,13 @@ finish_hit_reaction:
                     }
                     obj->supportNode = NULL;
                     if (actor->pos.y > obj->prevPos.y) {
-                        obj->flags |= RENDER_SLOT_RISING;
+                        obj->flags |= MODEL_RISING;
                         obj->pose = MOVEMENT_POSE_FLY_RISING;
                     } else {
-                        obj->flags |= RENDER_SLOT_FALLING;
+                        obj->flags |= MODEL_FALLING;
                         obj->pose = MOVEMENT_POSE_FLY_FALLING;
                     }
-                    obj->flags |= RENDER_SLOT_GROUND_TOUCHED;
+                    obj->flags |= MODEL_GROUND_TOUCHED;
                     obj->animIndex = 5;
                 }
             } else {
@@ -1525,7 +1525,7 @@ finish_hit_reaction:
         if (obj->animTime >= 0xD8U) {
             Vec *node;
 
-            obj->flags |= RENDER_SLOT_ANIM_HOLD;
+            obj->flags |= MODEL_ANIM_HOLD;
             node = NextTrackNode(actor, obj, dt);
 
             nodePos = *node;
@@ -1536,7 +1536,7 @@ finish_hit_reaction:
         break;
     }
 
-    if (obj->pose != MOVEMENT_POSE_JUMP_TO_FLY && !(obj->flags & RENDER_SLOT_GROUND_TOUCHED)
+    if (obj->pose != MOVEMENT_POSE_JUMP_TO_FLY && !(obj->flags & MODEL_GROUND_TOUCHED)
         && cachedHit != NULL
         && (s32) cachedHit->type == ACTOR_TYPE_ANIM_BLEND
         && cachedHit->subtype == ACTOR_CODE_FLY) {
@@ -1576,7 +1576,7 @@ static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
  * TestVerticalProbeVsActor) and finally the ground/ledge search
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
  */
-void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 atEnd;
     Vec *node;
     Vec trajectoryPos;
@@ -1599,7 +1599,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
         if (flags & 4) {
             MotionSweep *track = obj->sweep;
             if (track->pathCursor >= track->apexStep) {
-                obj->flags = (flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
+                obj->flags = (flags & ~MODEL_RISING) | MODEL_FALLING;
                 obj->pose = MOVEMENT_POSE_FLY_FALLING;
             }
         }
@@ -1741,7 +1741,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *actor, RenderSlotExtraDa
     }
 }
 /* Drops the walker's movement input: no acceleration, no walk request. */
-static inline void ClearMoveInput(RenderSlotExtraData *extra) {
+static inline void ClearMoveInput(ModelExtraData *extra) {
     extra->moveAccel.x = 0.0f;
     extra->moveAccel.y = 0.0f;
     extra->walkRequest = 0.0f;
@@ -1749,7 +1749,7 @@ static inline void ClearMoveInput(RenderSlotExtraData *extra) {
 
 /* ClearMoveInput, but leaving gravity: the input accelerates `extra` down
  * by -9.81 times its scale. */
-static inline void ClearMoveInputToGravity(RenderSlotExtraData *extra) {
+static inline void ClearMoveInputToGravity(ModelExtraData *extra) {
     extra->moveAccel.x = 0.0f;
     extra->moveAccel.y = -9.81f * extra->scale;
     extra->walkRequest = 0.0f;
@@ -1757,7 +1757,7 @@ static inline void ClearMoveInputToGravity(RenderSlotExtraData *extra) {
 
 /* Sends `actor` along its facing at `speed`, drops the move input and
  * switches to movement pose `pose`. */
-static inline void MoveAlongFacingInPose(Actor *actor, RenderSlotExtraData *extra, f32 speed, s32 pose) {
+static inline void MoveAlongFacingInPose(Actor *actor, ModelExtraData *extra, f32 speed, s32 pose) {
     ScaleVec(&extra->moveVelocity, &actor->rot[2], speed);
     ClearMoveInput(extra);
     SetMovementPose(actor, pose);
@@ -1768,7 +1768,7 @@ static inline void MoveAlongFacingInPose(Actor *actor, RenderSlotExtraData *extr
  * Artificial: the extra inline level is kept for register allocation; the
  * other caller in UpdateTrajectoryGroundNormalMovementState calls
  * MoveAlongFacingInPose directly. */
-static inline void MoveAlongHalfFacingVelocity(Actor *actor, RenderSlotExtraData *extra, s32 pose) {
+static inline void MoveAlongHalfFacingVelocity(Actor *actor, ModelExtraData *extra, s32 pose) {
     MoveAlongFacingInPose(actor, extra, DotVec(&actor->rot[2], &extra->velocity) / 2.0f, pose);
 }
 
@@ -1802,10 +1802,10 @@ static inline void CrossVecAzFirst(register Vec *a, register Vec *b, register Ve
 
 /* Finds the ground under the actor and, when it is a solid track, turns the actor's basis onto the
  * ground's normal; otherwise seats it on the ground by height. */
-static inline void AlignActorToGroundNormal(RenderSlotExtraData *extra, Actor *actor, Vec *normal) {
+static inline void AlignActorToGroundNormal(ModelExtraData *extra, Actor *actor, Vec *normal) {
     void *hitTrack;
 
-    extra->flags &= ~RENDER_SLOT_CATAPULT_HIT;
+    extra->flags &= ~MODEL_CATAPULT_HIT;
     hitTrack = FindGroundUnderActor(actor, extra, &actor->pos, normal);
 
     if (hitTrack != NULL && (((Actor *) hitTrack)->flags & ACTOR_FLAG_TABLE_ENTRY)) {
@@ -1846,7 +1846,7 @@ static inline void AlignActorToGroundNormal(RenderSlotExtraData *extra, Actor *a
  * finally dispatching a `+0x114`-state-keyed marker/sound event and a
  * second state-transition event switch.
  */
-void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateTrajectoryGroundNormalMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     Vec probePos;
     Vec spos;
     Vec normal; /* FindGroundUnderActor's surface normal */
@@ -1855,7 +1855,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
     {
         s32 flags = extra->flags;
         if (flags & 0x800) {
-            extra->flags = flags & ~(RENDER_SLOT_POSE_SET | RENDER_SLOT_GROUND_TOUCHED);
+            extra->flags = flags & ~(MODEL_POSE_SET | MODEL_GROUND_TOUCHED);
             if (extra->lavaBounces <= 4U) {
                 extra->lavaBounces = 0;
                 g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
@@ -1926,8 +1926,8 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 
             {
                 s32 flags = extra->flags;
-                if (!(flags & RENDER_SLOT_GROUND_TOUCHED)) {
-                    extra->flags = flags | RENDER_SLOT_GROUND_TOUCHED;
+                if (!(flags & MODEL_GROUND_TOUCHED)) {
+                    extra->flags = flags | MODEL_GROUND_TOUCHED;
                     PlaySfxAtPositionB((extra->modelKind == 7) ? (s32) SFX_GROUND_TOUCH_WADSWORTH : (s32) SFX_GROUND_TOUCH, &actor->pos, 100.0f);
                 }
             }
@@ -2017,7 +2017,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
 }
 /* Launches `actor` off the nearest steep face within half a unit of it, as
  * LaunchLedgeMarker does with no angle. Returns 1 once launched. */
-static inline s32 LaunchOffNearbyLedge(Actor *actor, RenderSlotExtraData *obj, void *actorNode, Vec *boxMin, Vec *boxMax) {
+static inline s32 LaunchOffNearbyLedge(Actor *actor, ModelExtraData *obj, void *actorNode, Vec *boxMin, Vec *boxMax) {
     OctreeNode *boxList = CollectLeavesInBox(actorNode, boxMin, boxMax);
     if (boxList != NULL) {
         f32 ledgeDist;
@@ -2100,7 +2100,7 @@ static inline s32 LaunchOffNearbyLedge(Actor *actor, RenderSlotExtraData *obj, v
  * directly when the found node is too steep; the "no ground found" 0x8000
  * assignment is the else of the found test.
  */
-void UpdateGroundLedgeProbeMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateGroundLedgeProbeMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     f32 scale;
     Vec boxMax;
     Vec boxMin;
@@ -2315,7 +2315,7 @@ collision_tail:
  * of the way, the basis rebuilt around the surface normal). Returns 1 when it
  * is on such a slope, 0 otherwise.
  */
-s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+s32 StepRootMotionOnGround(Actor *actor, ModelExtraData *obj, f32 dt) {
     GroundProbe probe;
     Vec newPos;
     Vec normal;
@@ -2399,7 +2399,7 @@ static inline f32 FloorBoundUnder(Vec *pos) {
 
 /* Spawns a spark on the floor under the middle of the actor's first shape
  * record, pushed halfway to its far end. */
-static inline void SparkUnderShapeMidpoint(Actor *actor, RenderSlotExtraData *obj) {
+static inline void SparkUnderShapeMidpoint(Actor *actor, ModelExtraData *obj) {
     ShapeRecord *p2;
     Vec mid;
 
@@ -2444,17 +2444,17 @@ static inline void SparkUnderShapeMidpoint(Actor *actor, RenderSlotExtraData *ob
  * negate-if-wrong-way mirroring and swing-counter position-nudge blocks
  * as UpdateSwingRotationMovementState.
  */
-void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateYBlendMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     GroundProbe hitProbe;
     GroundProbe probe;
     GroundProbe bandProbe;
     GroundProbe landingProbe;
 
-    if (extra->flags & RENDER_SLOT_ANIM_DONE) {
-        extra->flags = (extra->flags & ~(RENDER_SLOT_CATAPULT_HIT | RENDER_SLOT_UNUSED_200 | RENDER_SLOT_MARKER1_DONE)) | RENDER_SLOT_MARKER4_DONE;
+    if (extra->flags & MODEL_ANIM_DONE) {
+        extra->flags = (extra->flags & ~(MODEL_CATAPULT_HIT | MODEL_UNUSED_200 | MODEL_MARKER1_DONE)) | MODEL_MARKER4_DONE;
         g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
         StopSmokePuffs();
-        if (extra->flags & RENDER_SLOT_GROUND_AHEAD) {
+        if (extra->flags & MODEL_GROUND_AHEAD) {
             SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
             UpdateSwingTrajectoryMovementState(actor, extra, dt);
             return;
@@ -2464,8 +2464,8 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
         return;
     }
 
-    if (extra->flags & RENDER_SLOT_POSE_SET) {
-        extra->flags &= ~(RENDER_SLOT_POSE_SET | RENDER_SLOT_GROUND_TOUCHED);
+    if (extra->flags & MODEL_POSE_SET) {
+        extra->flags &= ~(MODEL_POSE_SET | MODEL_GROUND_TOUCHED);
         NormalizeVec3Into(&actor->rot[2], &extra->moveDir);
 
         CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
@@ -2473,12 +2473,12 @@ void UpdateYBlendMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt)
 
         if (FindGroundReachFraction(actor, extra, &extra->poseParam, g_frogKindMovementParams[extra->modelKind].pose17Reach) != 0 ||
             FindSteppableNodeAhead(actor, g_frogKindMovementParams[extra->modelKind].pose17Reach) != 0) {
-            extra->flags |= RENDER_SLOT_GROUND_AHEAD;
+            extra->flags |= MODEL_GROUND_AHEAD;
         }
 
         extra->sparkFrames = ((MTRandomSmall() & 3) + 3);
-        if (!(extra->flags & RENDER_SLOT_GROUND_TOUCHED)) {
-            extra->flags |= RENDER_SLOT_GROUND_TOUCHED;
+        if (!(extra->flags & MODEL_GROUND_TOUCHED)) {
+            extra->flags |= MODEL_GROUND_TOUCHED;
             StartSparkleFlash(actor);
             PlaySfxAtPositionB(SFX_SPARKLE_FLASH, &actor->pos, 100.0f);
         }
@@ -2641,7 +2641,7 @@ steered:
             }
 
             if (extra->animTime >= 0x3E7U) {
-                if (extra->flags & RENDER_SLOT_GROUND_AHEAD) {
+                if (extra->flags & MODEL_GROUND_AHEAD) {
                     SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP_RISE);
                 } else {
                     extra->animSpeed = 1.5f;
@@ -2679,10 +2679,10 @@ steered:
  * cross-product/rotation step as UpdateSwingRotationMovementState before falling into the
  * shared collision-dispatch tail (FindNodeHitBySweep/PushSweepEndOutOfNode).
  */
-void UpdateYWindowMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateYWindowMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
-    if (obj->flags & RENDER_SLOT_POSE_SET) {
-        obj->flags &= ~RENDER_SLOT_POSE_SET;
+    if (obj->flags & MODEL_POSE_SET) {
+        obj->flags &= ~MODEL_POSE_SET;
         NormalizeVec3Into(&actor->rot[2], &obj->moveDir);
 
         CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
@@ -2794,11 +2794,11 @@ steered:
  * to UpdateLaunchTrajectoryMovementState's own GetAttachPointPositions-derived one, applied to `actor->rot`
  * when the dot product clears `0.9961947f`.
  */
-void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateSwingRotationMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 stepped;
 
-    if (obj->flags & RENDER_SLOT_ANIM_DONE) {
-        if (obj->flags & RENDER_SLOT_GROUND_AHEAD) {
+    if (obj->flags & MODEL_ANIM_DONE) {
+        if (obj->flags & MODEL_GROUND_AHEAD) {
             SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
             UpdateSwingTrajectoryMovementState(actor, obj, dt);
             return;
@@ -2807,18 +2807,18 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         PlaySfxAtPositionB((obj->modelKind == 4) + SFX_WAYPOINT_EVENT, &actor->pos, 100.0f);
     }
 
-    if (obj->flags & RENDER_SLOT_POSE_SET) {
-        obj->flags &= ~RENDER_SLOT_POSE_SET;
+    if (obj->flags & MODEL_POSE_SET) {
+        obj->flags &= ~MODEL_POSE_SET;
 
         if (FindGroundReachFraction(actor, obj, &obj->poseParam, g_frogKindMovementParams[obj->modelKind].pose19Reach) != 0) {
-            obj->flags |= RENDER_SLOT_GROUND_AHEAD;
+            obj->flags |= MODEL_GROUND_AHEAD;
             if (obj->poseParam < 0.5f) {
                 SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
                 UpdateSwingTrajectoryMovementState(actor, obj, dt);
                 return;
             }
         } else if (FindSteppableNodeAhead(actor, g_frogKindMovementParams[obj->modelKind].pose19Reach) != 0) {
-            obj->flags |= RENDER_SLOT_GROUND_AHEAD;
+            obj->flags |= MODEL_GROUND_AHEAD;
             SetMovementPose(actor, MOVEMENT_POSE_SWING_HOP);
             UpdateSwingTrajectoryMovementState(actor, obj, dt);
             return;
@@ -2884,7 +2884,7 @@ void UpdateSwingRotationMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 
 /* Launches the walker's motion sweep at `angle` over `radius`; nonzero when
  * the sweep found a landing. */
-static inline s32 LaunchSwingSweep(Actor *actor, RenderSlotExtraData *obj, f32 radius, f32 angle) {
+static inline s32 LaunchSwingSweep(Actor *actor, ModelExtraData *obj, f32 radius, f32 angle) {
     MotionSweep *marker = obj->sweep;
 
     marker->angle = angle;
@@ -2918,13 +2918,13 @@ static inline s32 LaunchSwingSweep(Actor *actor, RenderSlotExtraData *obj, f32 r
  * The spark comes from SparkUnderShapeMidpoint, as in the two swing
  * siblings.
  */
-void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateSwingTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Vec pos;
     f32 along;
     f32 candidate;
 
-    if (obj->flags & RENDER_SLOT_POSE_SET) {
-        obj->flags &= ~(RENDER_SLOT_POSE_SET | RENDER_SLOT_MARKER4_DONE | RENDER_SLOT_ABOVE_GROUND);
+    if (obj->flags & MODEL_POSE_SET) {
+        obj->flags &= ~(MODEL_POSE_SET | MODEL_MARKER4_DONE | MODEL_ABOVE_GROUND);
         obj->bounceLimit = 0;
         obj->swingStage = 0;
     }
@@ -2952,10 +2952,10 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
         if (obj->animTime >= g_frogKindMovementParams[obj->modelKind].pose20LaunchFrame) {
             f32 dur;
 
-            if (obj->flags & RENDER_SLOT_GROUND_AHEAD) {
-                obj->flags &= ~RENDER_SLOT_GROUND_AHEAD;
+            if (obj->flags & MODEL_GROUND_AHEAD) {
+                obj->flags &= ~MODEL_GROUND_AHEAD;
             }
-            obj->flags |= RENDER_SLOT_ANIM_HOLD;
+            obj->flags |= MODEL_ANIM_HOLD;
 
             dur = IsSteepSwingCourse() ? -1.0471976f : -0.7853982f;
 
@@ -2990,9 +2990,9 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
             AimAlongMotion(actor, obj);
         }
 
-        if (!(obj->flags & RENDER_SLOT_ABOVE_GROUND)) {
+        if (!(obj->flags & MODEL_ABOVE_GROUND)) {
             if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y > candidate) {
-                obj->flags |= RENDER_SLOT_ABOVE_GROUND;
+                obj->flags |= MODEL_ABOVE_GROUND;
             }
         }
 
@@ -3009,9 +3009,9 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
         pos = *node;
         actor->pos = pos;
 
-        if (!(obj->flags & RENDER_SLOT_ABOVE_GROUND)) {
+        if (!(obj->flags & MODEL_ABOVE_GROUND)) {
             if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y > candidate) {
-                obj->flags |= RENDER_SLOT_ABOVE_GROUND;
+                obj->flags |= MODEL_ABOVE_GROUND;
             }
         } else {
             if (GroundHeightAbove(&actor->pos, &candidate) && actor->pos.y < candidate) {
@@ -3100,7 +3100,7 @@ void UpdateSwingTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, 
  * actor's own record (event 0xD), and after the state timer (extra->poseParam)
  * passes 1.0f it hands off to event 4.
  */
-void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateTexturedSurfaceRollMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     MotionSweep *marker;
     u32 flags = extra->flags;
 
@@ -3152,7 +3152,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z) == 0) {
-        RenderSlotExtraData *record = actor->extraData;
+        ModelExtraData *record = actor->extraData;
 
         marker = record->sweep;
         AimSweepFromActor(marker, &actor->rot[2], actor);
@@ -3178,7 +3178,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, RenderSlotExtraData *e
 /* Lands the actor on `found` when the vertical probe from path point `pathPoint`
  * (plus the probe offset) hits it: `found` becomes the support node, the
  * contact is cleared, the actor stands upright and takes pose 0xE. */
-static inline void LandIfProbeHits(Actor *actor, RenderSlotExtraData *obj, Actor *found, Vec *pathPoint) {
+static inline void LandIfProbeHits(Actor *actor, ModelExtraData *obj, Actor *found, Vec *pathPoint) {
     Vec out;
     Vec point;
     s32 probeResult;
@@ -3212,7 +3212,7 @@ static inline void LandIfProbeHits(Actor *actor, RenderSlotExtraData *obj, Actor
  * kind 0xC nor kind 4 ends the state with event 0x17. With no node found at
  * all, a cursor that has run off the end falls back to AbandonGroundMovement.
  */
-void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateTrajectoryLandingSearchMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     u32 flags = obj->flags;
     s32 atEnd;
     Vec *node;
@@ -3222,7 +3222,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
     IndexedElementArray *pathArray;
 
     if (flags & 0x800) {
-        obj->flags = flags & ~(RENDER_SLOT_CATAPULT_HIT | RENDER_SLOT_POSE_SET);
+        obj->flags = flags & ~(MODEL_CATAPULT_HIT | MODEL_POSE_SET);
     }
 
     atEnd = AdvanceTrackCursorAtVia(actor, obj, dt, &node, &delta);
@@ -3309,7 +3309,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *actor, RenderSlotExtraDat
  * If that whole condition is false, instead fires event 0x13 and hands
  * off entirely to UpdateSwingRotationMovementState, returning 1.
  */
-s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+s32 CommitSwingHitReaction(Actor *actor, ModelExtraData *obj, f32 dt) {
     s32 flags;
     f32 markerAngle;
     GroundProbe probe;
@@ -3328,7 +3328,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
                 CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                 NormalizeVec3(&actor->rot[0]);
             } else {
-                if ((obj->pose == MOVEMENT_POSE_WALL_SPLAT) && (obj->flags & RENDER_SLOT_GROUND_TOUCHED)) {
+                if ((obj->pose == MOVEMENT_POSE_WALL_SPLAT) && (obj->flags & MODEL_GROUND_TOUCHED)) {
                     actor->rot[2].x = -actor->rot[2].x;
                     actor->rot[2].z = -actor->rot[2].z;
                 }
@@ -3432,9 +3432,9 @@ steered:
  * path settles on the ground. Finally, until it has landed, FindGroundHeight
  * decides whether it rests on the ground (flag 2).
  */
-void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
-    if (obj->flags & RENDER_SLOT_POSE_SET) {
-        obj->flags &= ~(RENDER_SLOT_CATAPULT_HIT | RENDER_SLOT_POSE_SET | RENDER_SLOT_MARKER1_DONE | RENDER_SLOT_ABOVE_GROUND | RENDER_SLOT_LANDED);
+void UpdateWallSplatMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
+    if (obj->flags & MODEL_POSE_SET) {
+        obj->flags &= ~(MODEL_CATAPULT_HIT | MODEL_POSE_SET | MODEL_MARKER1_DONE | MODEL_ABOVE_GROUND | MODEL_LANDED);
         ClearMoveInputToGravity(obj);
         obj->moveVelocity.x = 0.0f;
         obj->moveVelocity.y = 0.0f;
@@ -3445,7 +3445,7 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
         }
     }
 
-    if (obj->flags & RENDER_SLOT_ANIM_DONE) {
+    if (obj->flags & MODEL_ANIM_DONE) {
 
         if (*(s8 *) g_levelData == 3) {
             SceneView *src = g_scene->activeView;
@@ -3478,7 +3478,7 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
         return;
     }
 
-    if (!(obj->flags & (RENDER_SLOT_GROUND_TOUCHED | RENDER_SLOT_ABOVE_GROUND | RENDER_SLOT_LANDED))) {
+    if (!(obj->flags & (MODEL_GROUND_TOUCHED | MODEL_ABOVE_GROUND | MODEL_LANDED))) {
         Vec end;
         Vec nodePos;
         Vec start;
@@ -3501,7 +3501,7 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
                 }
             }
         } else if (obj->supportNode == NULL) {
-            obj->flags |= RENDER_SLOT_GROUND_TOUCHED;
+            obj->flags |= MODEL_GROUND_TOUCHED;
             AnnounceFrogIn(actor);
             RumbleFrogIn();
             SweepProbeAt(actor, obj, &nodePos);
@@ -3518,7 +3518,7 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
                     actor->pos = nodePos;
                     return;
                 }
-                obj->flags |= RENDER_SLOT_GROUND_TOUCHED;
+                obj->flags |= MODEL_GROUND_TOUCHED;
                 EnsureProbeOffset(actor, obj);
                 AddVec(&end, &obj->probeOffset, &nodePos);
                 AddVec(&start, &obj->prevPos, &obj->probeOffset);
@@ -3535,18 +3535,18 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
     if (obj->animTime < 0x425U) {
         AdvanceAnimTimerAndEvaluate(actor, dt);
 
-        if (!(obj->flags & RENDER_SLOT_GROUND_TOUCHED)) {
+        if (!(obj->flags & MODEL_GROUND_TOUCHED)) {
             ScaleAddVec(&actor->pos, &actor->rot[2], obj->rootDelta.y, &actor->pos);
         }
 
         if (SweepProbeAt(actor, obj, &actor->pos) != NULL && IsStoppedPose(obj)) {
             return;
         }
-    } else if (!(obj->flags & RENDER_SLOT_LANDED)) {
+    } else if (!(obj->flags & MODEL_LANDED)) {
         Vec pos;
 
-        if (!(obj->flags & RENDER_SLOT_ABOVE_GROUND)) {
-            if (obj->supportNode == NULL || (obj->flags & RENDER_SLOT_GROUND_TOUCHED)) {
+        if (!(obj->flags & MODEL_ABOVE_GROUND)) {
+            if (obj->supportNode == NULL || (obj->flags & MODEL_GROUND_TOUCHED)) {
                 Vec nudge;
                 f32 dot;
 
@@ -3574,7 +3574,7 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
                 }
             }
 
-            obj->flags |= RENDER_SLOT_PIN_ROOT | RENDER_SLOT_ABOVE_GROUND;
+            obj->flags |= MODEL_PIN_ROOT | MODEL_ABOVE_GROUND;
             obj->animTime = 0x53F;
         }
 
@@ -3624,13 +3624,13 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
         SettleOnGround(actor, obj, dt);
     }
 
-    if (!(obj->flags & RENDER_SLOT_LANDED)) {
+    if (!(obj->flags & MODEL_LANDED)) {
         void *hitOut;
         s32 kind = FindGroundHeight(actor, obj, &hitOut);
         switch (kind) {
         case GROUND_HEIGHT_OCTREE:
             if (g_scene->octree->cachedPlane.normal.y >= 0.25881904f) {
-                obj->flags |= RENDER_SLOT_LANDED;
+                obj->flags |= MODEL_LANDED;
                 return;
             }
             break;
@@ -3640,7 +3640,7 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
         case GROUND_HEIGHT_FLOOR:
         case GROUND_HEIGHT_PLATFORM:
         case GROUND_HEIGHT_BOUNDED_PLATFORM:
-            obj->flags |= RENDER_SLOT_LANDED;
+            obj->flags |= MODEL_LANDED;
             break;
         default:
             break;
@@ -3662,16 +3662,16 @@ void UpdateWallSplatMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt
  * the position along the two basis vectors and creeps the cursor forward
  * while the next node is closer. Both paths end in the shared probe sweep.
  */
-void UpdateStrikeTrajectoryMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateStrikeTrajectoryMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
 
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (obj->animTime >= 0x1D2U) {
-        if (obj->flags & RENDER_SLOT_POSE_SET) {
+        if (obj->flags & MODEL_POSE_SET) {
             s32 modeFlags;
             s32 sfx;
 
-            obj->flags &= ~RENDER_SLOT_POSE_SET;
+            obj->flags &= ~MODEL_POSE_SET;
             SeekTrackCursorToActorHeight(actor, obj);
 
             modeFlags = g_levelData->flags;
@@ -3739,7 +3739,7 @@ static inline void CarryAndTurnAlongScroll(Actor *actor, Vec *total, f32 dt, s32
  * ground (a random speed, its arc simulated and event 10 fired) and, if that
  * fails, put to the state that comes next with the sound released.
  */
-void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Actor *ground = obj->groundNode;
     s32 count = 0;
     f32 cosine;
@@ -3748,8 +3748,8 @@ void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32
     Vec pos;
     Vec velocity;
 
-    if (obj->flags & RENDER_SLOT_POSE_SET) {
-        obj->flags &= ~RENDER_SLOT_POSE_SET;
+    if (obj->flags & MODEL_POSE_SET) {
+        obj->flags &= ~MODEL_POSE_SET;
         obj->stateTime = 0.0f;
     }
     AdvanceAnimTimerAndEvaluate(actor, dt);
@@ -3852,7 +3852,7 @@ void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32
  * AbandonGroundMovement. The probe sweep closes the frame, except for a kind-0x13 level
  * while the record's byte at +0x7B is 0x17.
  */
-void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateSurfaceSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     s32 surface;
     Vec proj;
     void *found;
@@ -3974,7 +3974,7 @@ void UpdateSurfaceSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f
  * leaving the 0x500 ground kind then launches the trail marker (event 0xA)
  * or falls back to AbandonGroundMovement, and the shared probe sweep closes the frame.
  */
-void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateGroundSlideMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     Vec proj;
     Vec pos;
     f32 step;
@@ -4113,12 +4113,12 @@ void UpdateGroundSlideMovementState(Actor *actor, RenderSlotExtraData *extra, f3
  * at obj+0xf8, flipped when it runs against the tangent. The plane
  * intersection height is written into posAccum.y before RefineActorGroundY sees it.
  */
-void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+void UpdateGroundProbeMovementState(Actor *actor, ModelExtraData *obj, f32 dt) {
     Vec velAccum;
     f32 scale;
 
-    if (obj->flags & RENDER_SLOT_POSE_SET) {
-        obj->flags &= ~(RENDER_SLOT_CATAPULT_HIT | RENDER_SLOT_POSE_SET | RENDER_SLOT_MARKER1_DONE);
+    if (obj->flags & MODEL_POSE_SET) {
+        obj->flags &= ~(MODEL_CATAPULT_HIT | MODEL_POSE_SET | MODEL_MARKER1_DONE);
         StartSceneViewFollow(g_scene->activeView, actor, 0);
     }
 
@@ -4149,7 +4149,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
 
         ScaleAddVec(&obj->moveVelocity, &obj->moveAccel, scale / obj->scale, &obj->moveVelocity);
 
-        if (obj->flags & RENDER_SLOT_GROUND_DAMPED) {
+        if (obj->flags & MODEL_GROUND_DAMPED) {
             ScaleVec(&obj->moveVelocity, &obj->moveVelocity, g_groundMoveDamping);
         }
 
@@ -4187,7 +4187,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
         {
             Plane *hit = FindNearestNodeAndCacheResult(g_scene->octree, &posAccum);
 
-            obj->flags &= ~RENDER_SLOT_GROUND_DAMPED;
+            obj->flags &= ~MODEL_GROUND_DAMPED;
             ClearMoveInput(obj);
 
             if (hit != NULL) {
@@ -4226,7 +4226,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
                         if (obj->moveAccel.y > 0.0f) {
                             obj->moveAccel.y *= 0.5f;
                         }
-                        obj->flags |= RENDER_SLOT_GROUND_DAMPED;
+                        obj->flags |= MODEL_GROUND_DAMPED;
                     }
                 } else {
                     ClearMoveInputToGravity(obj);
@@ -4247,7 +4247,7 @@ void UpdateGroundProbeMovementState(Actor *actor, RenderSlotExtraData *obj, f32 
         obj->velocity = obj->moveVelocity;
 
         if ((obj->surface & SURFACE_TYPE_MASK) != SURFACE_SLIDE_400) {
-            if (obj->flags & RENDER_SLOT_GROUND_DAMPED) {
+            if (obj->flags & MODEL_GROUND_DAMPED) {
                 if (!HopOffGround(actor, obj)) {
                     AbandonGroundMovement(actor, obj);
                 }
@@ -4276,7 +4276,7 @@ static inline Actor *GetItemIcon(void) {
 /* Sweeps the probe box to the actor's position and, when it hits a wall
  * node (and the actor is not stopped), makes that node the support node and
  * pushes the actor back out of it. */
-static inline void PushOutOfWallAhead(Actor *actor, RenderSlotExtraData *obj) {
+static inline void PushOutOfWallAhead(Actor *actor, ModelExtraData *obj) {
     Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
 
     if (hitNode != NULL && !IsStoppedPose(obj) && ACTOR_IS_WALL(hitNode->flags)) {
@@ -4296,7 +4296,7 @@ static inline void PushOutOfWallAhead(Actor *actor, RenderSlotExtraData *obj) {
 /* AlignActorToMotion with TurnActorAttachPointsToward written out.
  * Artificial: the turn is one inline level shallower than in the shared
  * helper, kept for register allocation (DispatchActorMovementState's track step). */
-static inline void AlignActorToMotionDirect(Actor *actor, RenderSlotExtraData *obj) {
+static inline void AlignActorToMotionDirect(Actor *actor, ModelExtraData *obj) {
     AttachPointSpan span;
     Mtx44 rotMtx;
 
@@ -4323,7 +4323,7 @@ static inline void AlignActorToMotionDirect(Actor *actor, RenderSlotExtraData *o
  * UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingTrajectoryMovementState/
  * UpdateGroundProbeMovementState/UpdateWallSplatMovementState.
  *
- * On entry, if the actor is being rewound (RENDER_SLOT_REWOUND), restores it
+ * On entry, if the actor is being rewound (MODEL_REWOUND), restores it
  * with RestoreActorSnapshot (from `AllocSnapshotRingSlot()`'s slot, or
  * `g_levelData->fallbackSnapshot` when there is none), snaps it to the item
  * icon's attach points unless the icon is disabled, then returns
@@ -4347,17 +4347,17 @@ static inline void AlignActorToMotionDirect(Actor *actor, RenderSlotExtraData *o
  * to flag a sticky-error counter; finally releases `extra->sfxEmitter`'s pool
  * node once the state leaves 0x18/0x19.
  */
-void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt) {
     s32 rewound;
     f32 whole;
 
-    rewound = RENDER_SLOT_REWOUND;
+    rewound = MODEL_REWOUND;
     if (extra->flags & rewound) {
         ActorSnapshot *slot = AllocSnapshotRingSlot();
 
         if (slot != NULL) {
             RestoreActorSnapshot(slot, actor, extra);
-            extra->flags |= RENDER_SLOT_REWOUND;
+            extra->flags |= MODEL_REWOUND;
         } else {
             RestoreActorSnapshot(&g_levelData->fallbackSnapshot, actor, extra);
         }
@@ -4373,7 +4373,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
     }
 
     extra->prevPos = actor->pos;
-    extra->flags &= ~RENDER_SLOT_PROBE_OFFSET;
+    extra->flags &= ~MODEL_PROBE_OFFSET;
 
     switch (extra->pose) {
     case MOVEMENT_POSE_IDLE:
@@ -4526,7 +4526,7 @@ void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt
         ScaleAddVec(&moved, &actor->rot[2], wA, &moved);
         actor->pos = moved;
 
-        if (extra->flags & RENDER_SLOT_ANIM_DONE) {
+        if (extra->flags & MODEL_ANIM_DONE) {
             SetMovementPose(actor, extra->prevPose);
         }
 
@@ -4708,7 +4708,7 @@ static void TiltTowardUpright(Actor *actor) {
  * resulting distance and returns a masked combination of the
  * search-found flag and FindSurfacesAboveAndBelow's own status bits.
  */
-s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 weight) {
+s32 RefineActorGroundY(Actor *actor, ModelExtraData *obj, Vec *pos, f32 weight) {
     void *node = obj->contact;
 
     if (node != NULL) {
@@ -4804,7 +4804,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
  * to `outNormal`. Stores the octree's mark in obj+0x114 (0 when a node won),
  * moves pos->y to the best height plus obj+0x9C and returns the winning node.
  */
-void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
+void *FindGroundUnderActor(Actor *actor, ModelExtraData *obj, Vec *pos, Vec *outNormal) {
     GroundProbe probe;
     f32 best;
     Actor *found;
@@ -4884,7 +4884,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
  *    gravity (-9.81 * scale on Y) plus its projection on the up axis
  *    (AddProjectionVec), clears moveVelocity and fires event 0x19.
  */
-void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
+void AbandonGroundMovement(Actor *actor, ModelExtraData *obj) {
 
     g_levelData->flags &= ~LEVEL_FLAG_LAVA_BOUNCE;
     StopSmokePuffs();
@@ -5025,7 +5025,7 @@ sel2_unrecognized: {
  * node's flags; anything else continues the loop; falling off the end
  * returns 0.
  */
-s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
+s32 ProbePathGroundAhead(Actor *actor, ModelExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
     MotionSweep *track = obj->sweep;
     u16 cursor = track->pathCursor;
     u16 count = track->pathCount;
@@ -5118,7 +5118,7 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
  * is one.
  */
 s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
-    RenderSlotExtraData *extra = actor->extraData;
+    ModelExtraData *extra = actor->extraData;
     SweepQuery query;
     AlignedMtx44 mtx;
     Vec corners[8];
@@ -5173,7 +5173,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     }
     query.hasToLocal = 0;
     if (CollectSweepQueryNodes(&query)) {
-        ((RenderSlotExtraData *) actor->extraData)->supportNode = NULL;
+        ((ModelExtraData *) actor->extraData)->supportNode = NULL;
         query.frameMax.z = actor->extentMax.z + reach;
         BuildSweepQueryCorners(&query);
         TransformPoints(query.toWorld, query.frameCorners, query.frameCorners, 8);
@@ -5192,10 +5192,10 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
                 break;
             }
             if (hit != 0 && (node->flags & ACTOR_FLAG_STEPPABLE)) {
-                ((RenderSlotExtraData *) actor->extraData)->supportNode = node;
+                ((ModelExtraData *) actor->extraData)->supportNode = node;
             }
         }
-        if (((RenderSlotExtraData *) actor->extraData)->supportNode != NULL) {
+        if (((ModelExtraData *) actor->extraData)->supportNode != NULL) {
             return 1;
         }
     }
@@ -5216,7 +5216,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
  * fraction in `dst` (0 when it comes out negative) and returns whether a
  * bisection ran.
  */
-s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, f32 reach) {
+s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 reach) {
     f32 distance;
     f32 step;
     f32 nearest;
@@ -5332,7 +5332,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
  * actually returned when `best` is a close, slightly-above match for the
  * actor's current Y; otherwise the whole search reports "no match" (-1).
  */
-s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
+s32 FindGroundHeight(Actor *actor, ModelExtraData *obj, void **hitOut) {
     Actor *self = actor;
     GroundProbe probe;
     Actor *node[1];
@@ -5430,7 +5430,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
  * otherwise stores the height in `heightOut`, the node it came from in
  * `hitOut` (if not NULL) and returns the code.
  */
-s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
+s32 FindGroundHeightWithOctree(Actor *actor, ModelExtraData *obj, f32 *heightOut, Actor **hitOut) {
     s32 code;
     OctreeRoot *root;
     OctreeNode *leaves;
@@ -5510,7 +5510,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
  * the height found in `heightOut`, gives the node it came from to `hitOut`
  * (if not NULL) and returns the kind of surface found.
  */
-s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
+s32 FindGroundHeightFromActorPos(Actor *actor, ModelExtraData *obj, f32 *heightOut, Actor **hitOut) {
     s32 code;
     Actor *node;
     Actor *hit;
@@ -5572,7 +5572,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
  * pos->y, gives the node the result came from to `hitOut` (if not NULL) and
  * returns the kind of surface found.
  */
-s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Actor **hitOut) {
+s32 FindGroundHeightForActor(Actor *actor, ModelExtraData *obj, Vec *pos, Actor **hitOut) {
     s32 code;
     Actor *node;
     Actor *hit;
@@ -5627,7 +5627,7 @@ s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, A
  * copies the last point and returns 0.
  */
 s32 GetSweepPathApexPoint(Actor *actor, Vec *dest) {
-    MotionSweep *tr = ((RenderSlotExtraData *) actor->extraData)->sweep;
+    MotionSweep *tr = ((ModelExtraData *) actor->extraData)->sweep;
     s32 idx;
     s32 inPath = 0;
 
@@ -5656,7 +5656,7 @@ s32 GetSweepPathApexPoint(Actor *actor, Vec *dest) {
  * gives back, marking the extra data with flag 0x80.
  */
 void RewindActorSnapshot(Actor *anim, s32 rank) {
-    RenderSlotExtraData *extraData = anim->extraData;
+    ModelExtraData *extraData = anim->extraData;
     u32 raw = extraData->sweep->pathCursor;
     s32 maxRank = (raw >> 3) - 1;
     ActorSnapshot *slot;
@@ -5674,7 +5674,7 @@ void RewindActorSnapshot(Actor *anim, s32 rank) {
     slot = AllocSnapshotRingSlot();
     if (slot != NULL) {
         RestoreActorSnapshot(slot, anim, extraData);
-        extraData->flags |= RENDER_SLOT_REWOUND;
+        extraData->flags |= MODEL_REWOUND;
     }
 }
 
@@ -5695,7 +5695,7 @@ s32 PickRewindRank(Actor *actor, s32 rank) {
     MotionSweep *sweep;
 
     want = rank;
-    sweep = ((RenderSlotExtraData *) actor->extraData)->sweep;
+    sweep = ((ModelExtraData *) actor->extraData)->sweep;
     cursor = sweep->pathCursor;
     max = ((cursor >> 3U) & 0x1FFF) - 1;
     if ((max < 0) || (max <= want)) {
@@ -5719,7 +5719,7 @@ s32 PickRewindRank(Actor *actor, s32 rank) {
  * the model's texture for its preset's throw kind (the model's first
  * texture plus the kind), when it has a preset. `actor` is unused.
  */
-void SetThrowKindTexture(Actor *actor, RenderSlotExtraData *obj) {
+void SetThrowKindTexture(Actor *actor, ModelExtraData *obj) {
     PlayerKindPreset *preset = obj->preset;
 
     if (preset != NULL) {
@@ -5734,7 +5734,7 @@ void SetThrowKindTexture(Actor *actor, RenderSlotExtraData *obj) {
 
 /* Stroke play (level mode 3): puts scene view 2 behind the frog sinking into
  * the hole - two units back along its approach - looking at it. */
-static void StartHoleCompletionCamera(Actor *actor, RenderSlotExtraData *obj) {
+static void StartHoleCompletionCamera(Actor *actor, ModelExtraData *obj) {
     Actor *other = obj->supportNode;
     Scene *scene = g_scene;
     Vec delta;

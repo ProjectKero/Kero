@@ -15,7 +15,7 @@
 #include "game/MeteorCrater.h"
 #include "game/DrawItemList.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/Mtx44Identity.h"
 #include "game/PsVec.h"
@@ -145,9 +145,9 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         Actor *player = g_levelData->player;
 
         if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-            RenderSlotExtraData *playerExtra = player->extraData;
+            ModelExtraData *playerExtra = player->extraData;
 
-            if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & RENDER_SLOT_REWOUND)) {
+            if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & MODEL_REWOUND)) {
                 Actor *center = extra->meteor;
                 f32 radius = extra->radius;
                 if (DistSqXZ(&player->pos, &center->pos) < radius * radius) {
@@ -212,7 +212,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
             } else {
                 Mtx44 rot;
 
-                sweep = ((RenderSlotExtraData *) held->extraData)->sweep;
+                sweep = ((ModelExtraData *) held->extraData)->sweep;
                 RotYToMtx44(rot, 3.1415927f * extra->launchAngle / 180.0f);
                 RotatePoint(&sweep->anchor, &g_unitAxes[2], rot);
                 ResetWalkerForLaunch(held, 0, extra->launchSpeed, -1.0471976f);

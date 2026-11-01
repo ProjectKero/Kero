@@ -9,7 +9,7 @@
 #include "game/ModelNodeDraw.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
@@ -96,9 +96,9 @@ void TickSquareTarget(Scene *scene, Actor *actor) {
         Actor *player = g_levelData->player;
 
         if (player != NULL) {
-            RenderSlotExtraData *playerExtra = player->extraData;
+            ModelExtraData *playerExtra = player->extraData;
 
-            if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & RENDER_SLOT_REWOUND)) {
+            if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & MODEL_REWOUND)) {
                 if (SquareTargetContains(actor, player)) {
                     StartActorEventFiber(actor, 0, &extra->event);
                     extra->state = SQUARE_TARGET_STATE_WAIT_EVENT;

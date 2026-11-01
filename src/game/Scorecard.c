@@ -695,18 +695,18 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     f32 offset;
     s32 i;
     u8 holes;
-    Actor *renderSlot;
+    Actor *slotActor;
 
-    renderSlot = g_actorTable[5];
-    BindRenderSlotPrimitive(renderSlot);
+    slotActor = g_actorTable[5];
+    BindActorPrimitive(slotActor);
     SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_scorecardHeadToHeadPanelRect, 1, ctx->sprites[7].x.current,
                       ((ctx->sprites[7].y.current + (-120.0f * ctx->sprites[7].size.current)) - 16.0f),
                       (416.0f + ctx->sprites[7].x.current),
                       ((ctx->sprites[7].y.current + (128.0f * ctx->sprites[7].size.current)) - 16.0f));
 
-    renderSlot = g_actorTable[6];
-    BindRenderSlotPrimitive(renderSlot);
+    slotActor = g_actorTable[6];
+    BindActorPrimitive(slotActor);
     SetTexturedQuadState(1);
     holes = ctx->holeCount;
     if (ctx->viewMode == 2) {
@@ -746,8 +746,8 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
         offset += 70.0f;
     }
 
-    renderSlot = g_actorTable[4];
-    BindRenderSlotPrimitive(renderSlot);
+    slotActor = g_actorTable[4];
+    BindActorPrimitive(slotActor);
     SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[0]], 1, (19.0f + ctx->sprites[7].x.current),
                       ((ctx->sprites[7].y.current + (-49.0f * ctx->sprites[7].size.current)) - 16.0f),
@@ -773,7 +773,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     ScorecardSprite *sprite;
     s32 j;
 
-    BindRenderSlotPrimitive(g_actorTable[5]);
+    BindActorPrimitive(g_actorTable[5]);
     SetTexturedQuadState(1);
     if (ctx->playerCount != 0) {
         for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
@@ -784,7 +784,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
         }
     }
 
-    BindRenderSlotPrimitive(g_actorTable[6]);
+    BindActorPrimitive(g_actorTable[6]);
     SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_scorecardRankingRects[1], 1, (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
                       (ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)),
@@ -816,7 +816,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
         }
     }
 
-    BindRenderSlotPrimitive(g_actorTable[4]);
+    BindActorPrimitive(g_actorTable[4]);
     if (ctx->playerCount != 0) {
         s32 k;
         ScorecardSprite *row;

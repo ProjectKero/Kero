@@ -22,7 +22,7 @@
 #include "game/ParticleTask.h"
 #include "game/ActorMovement.h"
 #include "game/ShapeSkinning.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/RenderSlotPose.h"
 #include "game/ActorWalker.h"
 
@@ -65,7 +65,7 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
  */
 #pragma opt_dead_assignments off
 s32 UpdateModelActor(Scene *scene, Actor *actor) {
-    RenderSlotExtraData *extra = actor->extraData;
+    ModelExtraData *extra = actor->extraData;
     BOOL advanceTimer = FALSE;
     f32 stateTime; /* Artificial: dead, kept for register allocation. */
 
@@ -238,7 +238,7 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
         if (target != NULL) {
             if ((TestPointInsideConvexFaceRegion(trigger, target) != 0) &&
                 ((((flags = trigger->flags) & ACTOR_FLAG_TRIGGER_STANDING) == 0) ||
-                 (((RenderSlotExtraData *) ((Actor *) target)->extraData)->pose == MOVEMENT_POSE_RESTING))) {
+                 (((ModelExtraData *) ((Actor *) target)->extraData)->pose == MOVEMENT_POSE_RESTING))) {
                 if (!(flags & ACTOR_FLAG_TRIGGER_FIRED)) {
                     StartKeroEvent(scene->vm, trigger->eventIndex, (s32) trigger, 0);
                     trigger->flags |= ACTOR_FLAG_TRIGGER_FIRED;

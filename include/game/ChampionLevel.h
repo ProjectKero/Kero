@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorSnapshot.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
@@ -60,13 +60,13 @@ struct ActorSnapshot *AllocSnapshotRingSlot(void);
 s32 RewindSnapshotRing(s32 steps);
 
 /* Puts the actor back as `snapshot` recorded it. */
-void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraData *extra);
+void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, ModelExtraData *extra);
 
 /* Records the actor's pose in `snapshot`. */
-void SaveActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraData *extra);
+void SaveActorSnapshot(ActorSnapshot *snapshot, Actor *actor, ModelExtraData *extra);
 
 /* Adds the actor's pose to the level's snapshot ring buffer when it is the tracked actor. */
-void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra);
+void PushActorSnapshot(Actor *actor, ModelExtraData *extra);
 
 void RecordPlayerTurn(void);
 

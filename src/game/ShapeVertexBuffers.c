@@ -8,7 +8,7 @@
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/AllocShapeVertexBuffer.h"
 #include <stddef.h>
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/FreeActorVertexBuffer.h"
 #include "game/Actor.h"
 #include "game/SetAnimChannelNodeFlag.h"
@@ -51,7 +51,7 @@ void RebaseShapeTextureIds(ShapeRecord *shape, u16 firstTexBindingIndex) {
  *
  * Allocates a zeroed buffer of 0x14 bytes per vertex of every
  * SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER primitive in `model`'s enabled
- * shapes, for a render slot's RenderSlotExtraData.vertexBuffer (freed by
+ * shapes, for a render slot's ModelExtraData.vertexBuffer (freed by
  * FreeActorVertexBuffer). Returns NULL when there are no such vertices or the
  * allocation fails.
  */
@@ -95,7 +95,7 @@ void *AllocShapeVertexBuffer(ParsedBlobHeader *model) {
  * Drops a render slot's model and frees its vertex buffer, if it has one.
  */
 void FreeActorVertexBuffer(Actor *actor) {
-    RenderSlotExtraData *obj = actor->extraData;
+    ModelExtraData *obj = actor->extraData;
 
     obj->link = NULL;
     FREE_IF_USED(obj->vertexBuffer);
@@ -113,7 +113,7 @@ void FreeActorVertexBuffer(Actor *actor) {
  * the flag's effect on drawing is not yet traced.
  */
 ShapeRecord *SetAnimChannelNodeFlag(Actor *actor, s32 index, BOOL visible) {
-    RenderSlotExtraData *extraData = actor->extraData;
+    ModelExtraData *extraData = actor->extraData;
     ParsedBlobHeader *model = extraData->link;
     ShapeRecord *shape;
 

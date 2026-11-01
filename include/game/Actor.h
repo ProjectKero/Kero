@@ -42,7 +42,7 @@ enum ActorType {
     ACTOR_TYPE_NONE = 0,            /* freed / unallocated: AllocActorSlot zero-clears the slot, ReleaseActor sets this */
     ACTOR_TYPE_BRANCH = 2,          /* a collision-tree branch: its child list is valid */
     ACTOR_TYPE_SHAPE = 3,           /* a node drawn from a shape-table model (DrawShapeNode), with no actor code yet: giving it one (InitCtxSubtypeAndAllocExtraData) makes it ANIM_BLEND */
-    ACTOR_TYPE_RENDER_SLOT = 4,     /* a model drawn from a render slot (RenderSlotExtraData) */
+    ACTOR_TYPE_MODEL = 4,     /* a model drawn from a render slot (ModelExtraData) */
     ACTOR_TYPE_PARTICLE = 5,        /* a particle node carrying up to four particle tasks */
     ACTOR_TYPE_PARTICLE_POOL = 6,   /* allocated like type 5 (position floats zeroed) */
     ACTOR_TYPE_COURSE_MESH = 7,     /* the course's static geometry, baked into one mesh: one per course
@@ -83,7 +83,7 @@ typedef struct Actor {
             u8 drawKindByte : 6; /* 0x1B low six bits: drawKind, written as a byte (cleared on a copy, SpawnMammothEvent) */
         };
         struct {
-            u16 renderSlot : 10; /* 0x1A - 1-based g_actorTable slot (LoadPoolNodeTree) */
+            u16 actorSlot : 10; /* 0x1A - 1-based g_actorTable slot (LoadPoolNodeTree) */
             u16 drawKind : 6;    /* selects the node's draw callbacks (DrawModelNodes, DrawDepthSortedDraws) */
         };
     };

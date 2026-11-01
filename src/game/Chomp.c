@@ -27,7 +27,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/TimedEventPhaseLog.h"
 #include "game/MotionSweep.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/DistSqXZ.h"
@@ -256,7 +256,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             }
             if ((extra->flags & GRABBER_FLAG_HOLDING) && extra->timer >= 0.73333335f) {
                 Actor *player = extra->carried;
-                MotionSweep *part = ((RenderSlotExtraData *) player->extraData)->sweep;
+                MotionSweep *part = ((ModelExtraData *) player->extraData)->sweep;
                 PlainMtx44 yawMtx;
                 Vec launchDir;
                 f32 reach;

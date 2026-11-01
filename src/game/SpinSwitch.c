@@ -3,7 +3,7 @@
 #include <stddef.h>
 
 #include "game/DistSqXZ.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/ActorCode.h"
 #include "game/SpinSwitchConfig.h"
@@ -171,7 +171,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
         t = extra->timer / g_spinSwitchConfig.riseDuration;
         hitter = g_levelData->player;
         if (t > 0.6 && hitter != NULL) {
-            MotionSweep *sweep = ((RenderSlotExtraData *) hitter->extraData)->sweep;
+            MotionSweep *sweep = ((ModelExtraData *) hitter->extraData)->sweep;
 
             sweep->anchor.x = hitter->rot[2].x;
             sweep->anchor.y = 0.0f;
@@ -322,7 +322,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
  * and switches the two markers' flag 1 off. Returns 1 when it triggered.
  */
 s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 moverState = ((RenderSlotExtraData *) mover->extraData)->pose;
+    u8 moverState = ((ModelExtraData *) mover->extraData)->pose;
     SpinSwitchExtraData *extra;
     Actor *owner;
 

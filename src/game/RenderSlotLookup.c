@@ -11,12 +11,12 @@
  * @note Size: 0xF4
  * @note Match: 100%
  *
- * Finds `key` in the table's 16 bounds buckets (RENDER_SLOT_KEY_HASH);
+ * Finds `key` in the table's 16 bounds buckets (MODEL_KEY_HASH);
  * on a match copies the node's two bounds vectors to `outVecA`/`outVecB`
  * and returns its data, else returns NULL.
  */
 ParsedBlobHeader *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, RawWords3 *outVecA, void *outVecB) {
-    s32 hash = RENDER_SLOT_KEY_HASH(key);
+    s32 hash = MODEL_KEY_HASH(key);
     RenderSlotKeyNode *node = table->linkBuckets[(hash >> 3) & 0xF];
 
     for (; node != NULL; node = node->next) {
@@ -34,12 +34,12 @@ ParsedBlobHeader *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
  * @note Size: 0xC0
  * @note Match: 100%
  *
- * Finds `key` in the table's 16 value buckets (RENDER_SLOT_KEY_HASH); on
+ * Finds `key` in the table's 16 value buckets (MODEL_KEY_HASH); on
  * a match writes the node's value to `outData` and returns its record,
  * else returns NULL.
  */
 AnimSkeleton *LookupRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void **outData) {
-    s32 hash = RENDER_SLOT_KEY_HASH(key);
+    s32 hash = MODEL_KEY_HASH(key);
     RenderSlotKeyNode *node = table->recordBuckets[(hash >> 3) & 0xF];
 
     for (; node != NULL; node = node->next) {

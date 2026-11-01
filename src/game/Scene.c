@@ -672,7 +672,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                     DrawCourseMesh(node->extraData, view);
                 }
                 break;
-            case ACTOR_TYPE_RENDER_SLOT:
+            case ACTOR_TYPE_MODEL:
                 if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
                     if (DrawActorModel(mgr->activeView, node,
                                     node->subtype == ACTOR_CODE_SLIMY || node->subtype == ACTOR_CODE_0E || node->subtype == ACTOR_CODE_SHAPE_EFFECT) > 0 &&
@@ -857,7 +857,7 @@ SceneView *ActivateSceneView(Scene *scene, s32 index) {
  * the active view, which it returns.
  */
 SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera) {
-    scene->views[index].ownerRenderSlot = owner->renderSlot;
+    scene->views[index].ownerRenderSlot = owner->actorSlot;
     if (copyCamera != 0) {
         CopySceneViewCamera(&scene->views[index], scene->activeView);
     } else {
@@ -878,7 +878,7 @@ SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera)
 SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCamera) {
     SceneView *cur = scene->activeView;
 
-    if (cur->ownerRenderSlot != 0xFFFF && cur->ownerRenderSlot == actor->renderSlot) {
+    if (cur->ownerRenderSlot != 0xFFFF && cur->ownerRenderSlot == actor->actorSlot) {
         if (copyCamera != 0) {
             CopySceneViewCamera(&scene->views[index], cur);
         }

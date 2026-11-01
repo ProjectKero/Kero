@@ -5,7 +5,7 @@
 #include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/ShapeSkinning.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/fabsf.h"
 #include "game/ActorWalker.h"
 #include "game/ActorMovement.h"
@@ -46,7 +46,7 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
     f32 deflection;
     f32 heading;
     f32 turn;
-    RenderSlotExtraData *extra;
+    ModelExtraData *extra;
 
     stick.x = stickX / 74.0f;
     stick.y = 0.0f;
@@ -117,14 +117,14 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
  * indirection like the g_keroNatives-siblings in this same family -
  * see
  * InitActorExtraDataPositionFields/game/SetActorExtraDataFloatField0xC.c)
- * and writes 2 fields of its RenderSlotExtraData: markerSfx (+0x114)
+ * and writes 2 fields of its ModelExtraData: markerSfx (+0x114)
  * and markerTime (+0x7E).
  */
 void SetRenderSlotMarker(Actor *actor, s16 markerSfx, s16 markerTime) {
     void *extraData = ((Actor *) actor)->extraData;
 
-    ((RenderSlotExtraData *) extraData)->markerSfx = markerSfx;
-    ((RenderSlotExtraData *) extraData)->markerTime = markerTime;
+    ((ModelExtraData *) extraData)->markerSfx = markerSfx;
+    ((ModelExtraData *) extraData)->markerTime = markerTime;
 }
 
 /**
@@ -151,7 +151,7 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
     void *stepNode;
     f32 best;
     f32 posY;
-    RenderSlotExtraData *extra;
+    ModelExtraData *extra;
     s32 hasGround;
     s32 hasStep;
     s32 bits;
@@ -244,7 +244,7 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
  * kind's row of g_modelAnimMarkerTimes gives; -1 for any other animation.
  */
 s32 IsModelAnimPastMarker(Actor *actor) {
-    RenderSlotExtraData *extra = actor->extraData;
+    ModelExtraData *extra = actor->extraData;
     ModelAnimMarkerTimes *times = &g_modelAnimMarkerTimes[extra->modelKind];
 
     switch (extra->animIndex) {
@@ -277,16 +277,16 @@ s32 IsModelAnimPastMarker(Actor *actor) {
  * back in. Any other pose holds the animation at its end. Poses 3 and the
  * others play `markerSfx` once the animation reaches `markerTime`.
  */
-void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateActorWalker(Actor *actor, ModelExtraData *extra, f32 dt) {
     switch (extra->pose) {
     case 0: {
-        RenderSlotExtraData *actorExtra = actor->extraData;
+        ModelExtraData *actorExtra = actor->extraData;
 
         switch (actorExtra->animIndex) {
         case 0:
             if (extra->walkRequest > 0.0f) {
                 SwitchAnimChannel(actor, 1);
-                ((RenderSlotExtraData *) actor->extraData)->pendingAnim = -1;
+                ((ModelExtraData *) actor->extraData)->pendingAnim = -1;
                 extra->animSpeed = 0.5f * extra->walkRequest + 1.0f;
             } else {
                 extra->animSpeed = 1.0f;
@@ -322,28 +322,28 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     case 3: {
         SceneLightTable *lights = g_scene->lights;
 
-        if (extra->flags & RENDER_SLOT_POSE_SET) {
-            extra->flags = (extra->flags & ~(RENDER_SLOT_POSE_SET | RENDER_SLOT_MARKER4_DONE | RENDER_SLOT_MARKER1_DONE)) | RENDER_SLOT_ANIM_HOLD;
+        if (extra->flags & MODEL_POSE_SET) {
+            extra->flags = (extra->flags & ~(MODEL_POSE_SET | MODEL_MARKER4_DONE | MODEL_MARKER1_DONE)) | MODEL_ANIM_HOLD;
             if (actor->subtype != 14) {
                 StartSceneLightFade(lights, 1, 1.0f, 0.0f, 1.0f);
                 StartSceneLightFade(lights, 2, 1.0f, 0.0f, 1.0f);
             }
         }
-        if (!(extra->flags & RENDER_SLOT_MARKER4_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[4]) {
+        if (!(extra->flags & MODEL_MARKER4_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[4]) {
             if (actor->subtype != 14) {
                 ShowGlowRingsAt(&actor->pos, 1.5f);
                 PlaySfxAtPositionB(SFX_GLOW_RINGS_MARKER, &actor->pos, 100.0f);
             }
-            extra->flags |= RENDER_SLOT_MARKER4_DONE;
+            extra->flags |= MODEL_MARKER4_DONE;
         }
-        if (!(extra->flags & RENDER_SLOT_MARKER1_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[1]) {
+        if (!(extra->flags & MODEL_MARKER1_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[1]) {
             Vec toward;
             Vec *playerPos = &g_levelData->playerStates[g_levelData->activePlayer].frog->pos;
 
             ComputeNormalizedDelta(&toward, playerPos, &g_scene->activeView->camera.eye);
             toward.y += 0.5f;
             ScaleAddVec(&toward, &toward, 0.5f, playerPos);
-            extra->flags |= RENDER_SLOT_MARKER1_DONE;
+            extra->flags |= MODEL_MARKER1_DONE;
             if (actor->subtype != 14) {
                 RestoreSceneLightColor(lights, 1);
                 RestoreSceneLightColor(lights, 2);
@@ -365,7 +365,7 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     case 2:
     case 4:
     case 5:
-        extra->flags |= RENDER_SLOT_ANIM_HOLD;
+        extra->flags |= MODEL_ANIM_HOLD;
         AdvanceAnimTimerAndEvaluate(actor, dt);
         if (actor->subtype != 14 && extra->markerSfx != 0xFFFF && extra->animTime >= extra->markerTime) {
             if (extra->modelKind == 0xF || extra->modelKind == 0x10) {
@@ -388,10 +388,10 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * @note Match: 100%
  */
 void SetTargetIdAndFlag(Actor *ctx, s8 id) {
-    RenderSlotExtraData *sub = ((Actor *) ctx)->extraData;
+    ModelExtraData *sub = ((Actor *) ctx)->extraData;
 
     sub->pose = id;
-    sub->flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_PIN_ROOT;
+    sub->flags |= MODEL_ANIM_HOLD | MODEL_PIN_ROOT;
     SwitchAnimChannel(ctx, 0);
 }
 
@@ -404,7 +404,7 @@ void SetTargetIdAndFlag(Actor *ctx, s8 id) {
  * ground height, 1 advances the animation by `delta`, the frame time passed
  * on from UpdateModelActor.
  */
-void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
+void UpdateWalkerPose(Actor *actor, ModelExtraData *extra, f32 delta) {
     switch (extra->pose) {
     case 0:
         extra->animTime = 0;
@@ -428,9 +428,9 @@ void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
  * FOLLOWER_COPIED_FLAGS (root pinning, skip-cull and mirroring), advances its own animation timer by `dt`
  * and, if that moved its root vertically, applies the root motion.
  */
-void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateFollowerActor(Actor *actor, ModelExtraData *extra, f32 dt) {
     Actor *leader = actor->parent;
-    RenderSlotExtraData *leaderExtra;
+    ModelExtraData *leaderExtra;
     Vec target;
 
     if (leader == NULL) {

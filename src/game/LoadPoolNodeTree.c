@@ -37,7 +37,7 @@ Actor *LoadPoolNodeTree(ActorPool *actorPool, StreamBuffer *stream, s32 count, P
     Actor *root = NULL;
     Actor *prev;
     Actor *node;
-    s32 renderSlot;
+    s32 actorSlot;
 
     if (stream == NULL) {
         buf = records;
@@ -110,11 +110,11 @@ Actor *LoadPoolNodeTree(ActorPool *actorPool, StreamBuffer *stream, s32 count, P
             node->flags |= ACTOR_FLAG_SCALED;
         }
 
-        renderSlot = rec->renderSlot;
-        if (renderSlot > 0) {
-            node->renderSlot = renderSlot;
-            if (renderSlot <= 640) {
-                SetActorInSlot(renderSlot, node);
+        actorSlot = rec->actorSlot;
+        if (actorSlot > 0) {
+            node->actorSlot = actorSlot;
+            if (actorSlot <= 640) {
+                SetActorInSlot(actorSlot, node);
             }
         }
 

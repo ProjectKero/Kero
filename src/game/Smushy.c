@@ -15,7 +15,7 @@
 #include "game/SfxEmitters.h"
 #include "game/LevelPlayerProximity.h"
 #include "game/MTRandom.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorMovement.h"
 #include "game/Scene.h"
 #include "game/ChampionLevel.h"
@@ -134,7 +134,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     SetAnimationFramesRepeats(log, 1);
     PlaySfxAtPositionB(SFX_SMUSHY_THROW, &actor->pos, 20.0f);
     dx = player->pos.x - actor->pos.x;
-    part = ((RenderSlotExtraData *) player->extraData)->sweep;
+    part = ((ModelExtraData *) player->extraData)->sweep;
     dz = player->pos.z - actor->pos.z;
     if (0.0f == dx && 0.0f == dz) {
         dz = 0.0f;
@@ -181,9 +181,9 @@ static inline void GrabNearbyPlayer(SmushyState *sub, Actor *actor) {
     Actor *player = g_levelData->player;
 
     if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-        if (((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING) {
+        if (((ModelExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING) {
             if (IsPlayerFlatNear(player, actor, 3.0f)) {
-                RenderSlotExtraData *playerExtra = player->extraData;
+                ModelExtraData *playerExtra = player->extraData;
 
                 playerExtra->pose = MOVEMENT_POSE_CARRIED;
                 sub->phase = SMUSHY_PHASE_GRAB;
@@ -307,7 +307,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
         }
     }
     if (sub->grabbed != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
+        ((ModelExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
     }
     return 0;
 }

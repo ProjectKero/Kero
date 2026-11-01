@@ -20,7 +20,7 @@
 #include "game/GameState.h"
 #include "game/FrogTeleporterState.h"
 #include "game/AnimationNodeState.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorCode.h"
 #include "game/ActorTreeOps.h"
 #include "game/DrawPlayerMarkerBillboard.h"
@@ -204,7 +204,7 @@ static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind);
 void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *state) {
     Actor *player = g_levelData->player;
     Actor *launchPad = state->launchPad;
-    MotionSweep *part = ((RenderSlotExtraData *) player->extraData)->sweep;
+    MotionSweep *part = ((ModelExtraData *) player->extraData)->sweep;
     Actor *marker;
     f32 dx;
     f32 dz;
@@ -314,7 +314,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
     FrogTeleporterExtraData *extra = actor->extraData;
     Actor *player;
     Actor *carrier;
-    RenderSlotExtraData *playerExtra;
+    ModelExtraData *playerExtra;
     Actor *marker;
     FrogTeleporterState *state = &extra->state;
     f32 turn;
@@ -412,7 +412,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
     }
     state->armed = 0;
     if (state->launched != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
+        ((ModelExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
     }
     return 0;
 }
@@ -428,7 +428,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
  * the frog landing on it. Returns the teleporter's armed flag, 1.
  */
 s32 HitFrogTeleporter(Actor *target, Actor *mover, Vec *moverPos) {
-    RenderSlotExtraData *playerExtra = g_levelData->player->extraData;
+    ModelExtraData *playerExtra = g_levelData->player->extraData;
     FrogTeleporterState *state = &((FrogTeleporterExtraData *) target->extraData)->state;
 
     state->armed = 1;

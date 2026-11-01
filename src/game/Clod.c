@@ -22,7 +22,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Vec3Math.h"
 #include "game/ResetLevelExitGlobals.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 
@@ -130,7 +130,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
-        if (((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING && !(((RenderSlotExtraData *) player->extraData)->flags & RENDER_SLOT_REWOUND)) {
+        if (((ModelExtraData *) player->extraData)->pose == MOVEMENT_POSE_RESTING && !(((ModelExtraData *) player->extraData)->flags & MODEL_REWOUND)) {
             if (IsFrogAtEnd(player, &extra->endB)) {
                 taken = 1;
                 StartActorEvent(extra->trigger, 2);
@@ -185,7 +185,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
  * of them have run. Once the animation sets 0x80000000 the state goes to 2.
  */
 s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
-    RenderSlotExtraData *anim;
+    ModelExtraData *anim;
     Actor *carried;
     Vec spot;
 
@@ -193,8 +193,8 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
     anim = extra->trigger->extraData;
 
     extra->stateTimer += scene->frameDt;
-    anim->flags |= RENDER_SLOT_SKIP_CULL;
-    if (anim->flags & RENDER_SLOT_ANIM_DONE) {
+    anim->flags |= MODEL_SKIP_CULL;
+    if (anim->flags & MODEL_ANIM_DONE) {
         extra->stateTimer = 0.0f;
         extra->state = CLOD_STATE_EVENT_A;
         return 1;
@@ -249,7 +249,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
         StartActorEvent(extra->trigger, 5);
         extra->flags |= CLOD_FLAG_EVENT_5_RAN;
         SwitchAnimChannel(extra->trigger, extra->flags & CLOD_FLAG_SECOND_END);
-        anim->flags |= RENDER_SLOT_ANIM_HOLD | RENDER_SLOT_PIN_ROOT;
+        anim->flags |= MODEL_ANIM_HOLD | MODEL_PIN_ROOT;
         extra->flags |= CLOD_FLAG_EXITING;
     }
     return 0;
@@ -272,7 +272,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
 void TickClod(Scene *scene, Actor *actor) {
     ClodExtraData *extra = actor->extraData;
     Actor *carried;
-    RenderSlotExtraData *carriedExtra;
+    ModelExtraData *carriedExtra;
     Actor *trigger;
     f32 speedAbs;
     f32 speed;
@@ -295,15 +295,15 @@ void TickClod(Scene *scene, Actor *actor) {
         carriedExtra = carried->extraData;
         StartActorEventFiber(trigger, 0xB, &extra->event);
         SwitchAnimChannel(carried, 0x15);
-        carriedExtra->flags &= ~RENDER_SLOT_PIN_ROOT;
-        carriedExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+        carriedExtra->flags &= ~MODEL_PIN_ROOT;
+        carriedExtra->flags |= MODEL_ANIM_HOLD;
         extra->state = CLOD_STATE_CARRIED_ANIM;
         break;
     case CLOD_STATE_CARRIED_ANIM:
         carried = extra->carried;
         carriedExtra = carried->extraData;
-        if (carriedExtra->flags & RENDER_SLOT_ANIM_DONE) {
-            carriedExtra->flags &= RENDER_SLOT_ANIM_HOLD;
+        if (carriedExtra->flags & MODEL_ANIM_DONE) {
+            carriedExtra->flags &= MODEL_ANIM_HOLD;
             GrabFrog(carried, 0, -1);
             extra->state = CLOD_STATE_LET_GO_WAIT;
         } else {

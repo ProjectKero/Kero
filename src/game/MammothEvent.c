@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include "game/TickMammothEvent.h"
 #include "game/MammothEvent.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
@@ -123,7 +123,7 @@ static inline void AimMammothLaunch(MammothEventExtraData *sub, Actor *target, A
 
 /* Aims the player away from the owner and launches it. */
 static inline void LaunchPlayerFromMammoth(Actor *target, MammothEventExtraData *sub, Actor *owner) {
-    RenderSlotExtraData *targetExtra = target->extraData;
+    ModelExtraData *targetExtra = target->extraData;
     MotionSweep *ctx = targetExtra->sweep;
 
     AimMammothLaunch(sub, target, owner, ctx);
@@ -158,7 +158,7 @@ static inline void LaunchPlayerFromMammoth(Actor *target, MammothEventExtraData 
  * State 7: counts `+0x24` down by `delta`; once it reaches 0,
  * advances to state 8 and dispatches event 8.
  * State 8: moves on to state 9, aims the player's sweep (its
- * RenderSlotExtraData.sweep anchor) along the source-to-player direction
+ * ModelExtraData.sweep anchor) along the source-to-player direction
  * on the ground plane, relaunches the player (ResetWalkerForLaunch),
  * clears recoverTime and holdPlayer and makes the source non-solid.
  * State 9: no-ops if a target is already active; otherwise clears an
@@ -185,14 +185,14 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
                 break;
             }
-            if (((RenderSlotExtraData *) target->extraData)->pose != MOVEMENT_POSE_RESTING) {
+            if (((ModelExtraData *) target->extraData)->pose != MOVEMENT_POSE_RESTING) {
                 break;
             }
             if (IsNearCompareActor(sub, target)) {
                 Actor *owner = sub->source;
 
-                ((RenderSlotExtraData *) owner->extraData)->flags |= RENDER_SLOT_ANIM_HOLD;
-                ((RenderSlotExtraData *) target->extraData)->pose = MOVEMENT_POSE_CARRIED;
+                ((ModelExtraData *) owner->extraData)->flags |= MODEL_ANIM_HOLD;
+                ((ModelExtraData *) target->extraData)->pose = MOVEMENT_POSE_CARRIED;
                 sub->state = MAMMOTH_EVENT_STATE_GRABBED;
                 sub->holdPlayer = 1;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 1);
@@ -209,14 +209,14 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
                 sub->state = MAMMOTH_EVENT_STATE_WAITING;
                 break;
             }
-            if (((RenderSlotExtraData *) target->extraData)->pose != MOVEMENT_POSE_RESTING) {
+            if (((ModelExtraData *) target->extraData)->pose != MOVEMENT_POSE_RESTING) {
                 break;
             }
             if (IsNearCompareActor(sub, target)) {
                 Actor *owner = sub->source;
 
-                ((RenderSlotExtraData *) owner->extraData)->flags |= RENDER_SLOT_ANIM_HOLD;
-                ((RenderSlotExtraData *) target->extraData)->pose = MOVEMENT_POSE_CARRIED;
+                ((ModelExtraData *) owner->extraData)->flags |= MODEL_ANIM_HOLD;
+                ((ModelExtraData *) target->extraData)->pose = MOVEMENT_POSE_CARRIED;
                 sub->state = MAMMOTH_EVENT_STATE_GRABBED;
                 sub->holdPlayer = 1;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 1);
@@ -232,9 +232,9 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             break;
         case MAMMOTH_EVENT_STATE_ANIM_START: {
             Actor *owner = sub->source;
-            RenderSlotExtraData *ownerExtra = owner->extraData;
+            ModelExtraData *ownerExtra = owner->extraData;
 
-            ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+            ownerExtra->flags |= MODEL_ANIM_HOLD;
             SwitchAnimChannel(owner, 1);
             sub->sfxPlayed = 0;
             sub->state = MAMMOTH_EVENT_STATE_ANIM_1;
@@ -243,7 +243,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
         }
         case MAMMOTH_EVENT_STATE_ANIM_1: {
             Actor *owner = sub->source;
-            RenderSlotExtraData *ownerExtra = owner->extraData;
+            ModelExtraData *ownerExtra = owner->extraData;
 
             if (sub->sfxPlayed == 0 && ownerExtra->animTime > 0x14a) {
                 sub->sfxPlayed = 1;
@@ -257,7 +257,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
         }
         case MAMMOTH_EVENT_STATE_ANIM_2: {
             Actor *owner = sub->source;
-            RenderSlotExtraData *ownerExtra = owner->extraData;
+            ModelExtraData *ownerExtra = owner->extraData;
 
             if (ownerExtra->animTime >= 0x7d0) {
                 sub->state = MAMMOTH_EVENT_STATE_ANIM_3;
@@ -267,7 +267,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
         }
         case MAMMOTH_EVENT_STATE_ANIM_3: {
             Actor *owner = sub->source;
-            RenderSlotExtraData *ownerExtra = owner->extraData;
+            ModelExtraData *ownerExtra = owner->extraData;
 
             if (ownerExtra->animTime >= 0xbb8) {
                 PlaySfxAtPositionB(SFX_HOLD_RELEASE, &actor->pos, 50.0f);
@@ -295,7 +295,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
             break;
         }
         case MAMMOTH_EVENT_STATE_RECOVER: {
-            RenderSlotExtraData *ownerExtra;
+            ModelExtraData *ownerExtra;
             Actor *target = g_levelData->player;
             Actor *owner = sub->source;
 
@@ -303,8 +303,8 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
                 break;
             }
             ownerExtra = owner->extraData;
-            if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
-                ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+            if (ownerExtra->flags & MODEL_ANIM_DONE) {
+                ownerExtra->flags &= ~MODEL_ANIM_HOLD;
                 SwitchAnimChannel(owner, 0);
             }
             sub->recoverTime += scene->frameDt;
@@ -321,7 +321,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
     AdvanceAnimTimerAndEvaluate(sub->source, scene->frameDt);
     sub->touched = 0;
     if (sub->holdPlayer != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
+        ((ModelExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
     }
     return 0;
 }

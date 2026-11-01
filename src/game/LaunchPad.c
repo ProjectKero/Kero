@@ -17,7 +17,7 @@
 #include "game/PlainMtx44.h"
 #include "game/PsVec.h"
 #include "game/ShapeSkinning.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
 #include "game/KeroVM.h"
@@ -137,13 +137,13 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
     Actor *player = g_levelData->player;
 
     if (player != NULL) {
-        RenderSlotExtraData *extra;
+        ModelExtraData *extra;
 
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 1;
         }
         extra = player->extraData;
-        if (player->pos.y < actor->pos.y && !(extra->flags & RENDER_SLOT_REWOUND)) {
+        if (player->pos.y < actor->pos.y && !(extra->flags & MODEL_REWOUND)) {
             if (IsInAirbornePose(player)) {
                 if (DistSqXZ(&actor->pos, &player->pos) < ctx->radius * ctx->radius) {
                     PlainMtx44 yaw;
@@ -274,7 +274,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             length = factor * ComputeDistance3D(&fire.x);
             NormalizeVec3(&fire);
             StartWalkerLaunch(held, &fire, 1.5f * length, -(factor * dot));
-            ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * -ctx->pitch / 180.0f;
+            ((ModelExtraData *) held->extraData)->sweep->angle = 3.1415927f * -ctx->pitch / 180.0f;
             StartLaunchPadStep(actor, 7, ctx, LAUNCH_PAD_STATE_LET_GO);
             return 0;
         }

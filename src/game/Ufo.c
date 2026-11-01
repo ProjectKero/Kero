@@ -29,7 +29,7 @@
 #include "game/MtxRowConcat.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ShapeSkinning.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 #include "perlin/noise.h"
 #include "game/RotatePoint.h"
@@ -238,7 +238,7 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
  * swing nodes, and the creature's animation advances.
  */
 void TickUfo(Scene *scene, Actor *actor) {
-    RenderSlotExtraData *creature;
+    ModelExtraData *creature;
     Actor *player;
     UfoExtraData *extra = actor->extraData;
 
@@ -249,9 +249,9 @@ void TickUfo(Scene *scene, Actor *actor) {
 
         if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && extra->flags == 0) {
             if (player != NULL) {
-                RenderSlotExtraData *playerExtra = player->extraData;
+                ModelExtraData *playerExtra = player->extraData;
 
-                if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & RENDER_SLOT_REWOUND)) {
+                if (playerExtra->pose == MOVEMENT_POSE_RESTING && !(playerExtra->flags & MODEL_REWOUND)) {
                     f32 dz;
                     f32 dx;
 
@@ -271,7 +271,7 @@ void TickUfo(Scene *scene, Actor *actor) {
             }
             if (extra->held != NULL && creature->animIndex == 1) {
                 StartActorEvent(actor, 1);
-                creature->flags |= RENDER_SLOT_ANIM_HOLD;
+                creature->flags |= MODEL_ANIM_HOLD;
                 extra->target = player->pos;
                 extra->timer = 0.0f;
                 extra->state = UFO_STATE_GRAB_ANIM;
@@ -282,9 +282,9 @@ void TickUfo(Scene *scene, Actor *actor) {
     case UFO_STATE_GRAB_ANIM: {
         creature = extra->model->extraData;
 
-        if (creature->flags & RENDER_SLOT_ANIM_DONE) {
+        if (creature->flags & MODEL_ANIM_DONE) {
             creature->pendingAnim = 2;
-            creature->flags &= ~RENDER_SLOT_ANIM_HOLD;
+            creature->flags &= ~MODEL_ANIM_HOLD;
             extra->timer = 0.0f;
             extra->state = UFO_STATE_BEAM_DELAY;
         }
@@ -354,7 +354,7 @@ void TickUfo(Scene *scene, Actor *actor) {
     case UFO_STATE_RELEASE_DELAY:
         extra->timer += scene->frameDt;
         if (extra->timer >= 1.5f) {
-            ((RenderSlotExtraData *) extra->model->extraData)->pendingAnim = 3;
+            ((ModelExtraData *) extra->model->extraData)->pendingAnim = 3;
             extra->timer = 0.0f;
             extra->state = UFO_STATE_LAUNCH;
         }
@@ -363,10 +363,10 @@ void TickUfo(Scene *scene, Actor *actor) {
         creature = extra->model->extraData;
 
         if (creature->animIndex == 3) {
-            creature->flags |= RENDER_SLOT_ANIM_HOLD;
-            if (creature->flags & RENDER_SLOT_ANIM_DONE) {
+            creature->flags |= MODEL_ANIM_HOLD;
+            if (creature->flags & MODEL_ANIM_DONE) {
                 Actor *held = extra->held;
-                RenderSlotExtraData *walker = held->extraData;
+                ModelExtraData *walker = held->extraData;
                 MotionSweep *walkerMtx = walker->sweep;
 
                 extra->dome->flags &= ~ACTOR_FLAG_SOLID;
@@ -394,7 +394,7 @@ void TickUfo(Scene *scene, Actor *actor) {
         creature = extra->model->extraData;
 
         if (creature->animIndex == 4) {
-            creature->flags |= RENDER_SLOT_ANIM_HOLD;
+            creature->flags |= MODEL_ANIM_HOLD;
             extra->state = UFO_STATE_BLOWUP_ANIM;
         }
         break;
@@ -402,9 +402,9 @@ void TickUfo(Scene *scene, Actor *actor) {
     case UFO_STATE_BLOWUP_ANIM: {
         creature = extra->model->extraData;
 
-        if (creature->flags & RENDER_SLOT_ANIM_DONE) {
+        if (creature->flags & MODEL_ANIM_DONE) {
             extra->timer = 0.0f;
-            creature->flags &= ~RENDER_SLOT_ANIM_HOLD;
+            creature->flags &= ~MODEL_ANIM_HOLD;
             creature->pendingAnim = 5;
             extra->state = UFO_STATE_BLOWN_UP;
             StartActorEvent(actor, 7);
@@ -434,7 +434,7 @@ void TickUfo(Scene *scene, Actor *actor) {
         extra->timer = 0.0f;
         extra->flags = 0;
         extra->state = UFO_STATE_WAITING;
-        creature->flags &= ~RENDER_SLOT_ANIM_HOLD;
+        creature->flags &= ~MODEL_ANIM_HOLD;
         SwitchAnimChannel(extra->model, 0);
         break;
     }
@@ -483,7 +483,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
     }
     if (extra->state == UFO_STATE_WAITING && !(flags & 1)) {
         Actor *button = extra->model;
-        RenderSlotExtraData *buttonExtra = button->extraData;
+        ModelExtraData *buttonExtra = button->extraData;
         Actor *part;
 
         extra->flags = flags | 1;

@@ -39,7 +39,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/TimedEventLog.h"
 #include "game/MotionSweep.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 
@@ -253,7 +253,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
             SetAnimationFramesRepeats(extra->child, 1);
             extra->timer = 0.0f;
         } else {
-            MotionSweep *part = ((RenderSlotExtraData *) extra->carried->extraData)->sweep;
+            MotionSweep *part = ((ModelExtraData *) extra->carried->extraData)->sweep;
             f32 minSpeed;
             f32 reach;
             f32 spread;

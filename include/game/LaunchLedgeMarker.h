@@ -7,14 +7,14 @@
 #include "game/SharedConstants.h"
 #include "game/TryCollectMotionSweep.h"
 #include "game/ActorMovement.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/Actor.h"
 
 /* Launches the actor's trail marker along obj's direction (moveDir) from the
  * actor's position, its speed from a random factor in [base, base + spread)
  * and its lifetime `range`; returns whether the marker was accepted and the
  * event fired. */
-static inline s32 LaunchLedgeMarker(Actor *actor, RenderSlotExtraData *obj, f32 range, f32 spread, f32 base) {
+static inline s32 LaunchLedgeMarker(Actor *actor, ModelExtraData *obj, f32 range, f32 spread, f32 base) {
     MotionSweep *marker;
     f32 speed = spread * MTRandomFloat() + base;
 

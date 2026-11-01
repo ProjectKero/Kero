@@ -27,7 +27,7 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 
 #include "game/AsmQualifier.h"
 #include "game/TinyTee.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/TinyTeeExtraData.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
@@ -232,7 +232,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
     f32 dt = scene->frameDt;
     Actor *next = GetNextTee(body);
 
-    ((RenderSlotExtraData *) player->extraData)->pose = MOVEMENT_POSE_GRABBED;
+    ((ModelExtraData *) player->extraData)->pose = MOVEMENT_POSE_GRABBED;
     SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
     if (next != NULL) {
         TinyTeeBody *nextBody = &((TinyTeeExtraData *) next->extraData)->body;
@@ -268,7 +268,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
 static inline void ThrowTinyTeePlayer(Scene *scene, Actor *actor, TinyTeeBody *body) {
     f32 cosV;
     f32 sinV;
-    RenderSlotExtraData *playerExtra;
+    ModelExtraData *playerExtra;
     Actor *player;
     MotionSweep *sweep;
     f32 spreadA;
@@ -330,7 +330,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
             if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
                 SwellActorCode7(scene, actor, body, IsNearActorCode7(player, actor, 0.09f));
                 if (body->armed != 0) {
-                    RenderSlotExtraData *playerExtra = player->extraData;
+                    ModelExtraData *playerExtra = player->extraData;
 
                     if (playerExtra->pose != MOVEMENT_POSE_RESTED && body->used == 0) {
                         body->state = TINY_TEE_STATE_HOLDING;
@@ -396,7 +396,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
  */
 s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *sub1 = target->extraData;
-    RenderSlotExtraData *sub2 = mover->extraData;
+    ModelExtraData *sub2 = mover->extraData;
 
     if (sub1[0x33] != 0) {
         return 0;

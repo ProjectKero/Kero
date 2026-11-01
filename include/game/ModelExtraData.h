@@ -1,19 +1,19 @@
-#ifndef GAME_RENDERSLOTEXTRADATA_H
-#define GAME_RENDERSLOTEXTRADATA_H
+#ifndef GAME_MODELEXTRADATA_H
+#define GAME_MODELEXTRADATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/AnimSkeleton.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 
-/* Actor.extraData for Actor.type == ACTOR_TYPE_RENDER_SLOT, allocated via
+/* Actor.extraData for Actor.type == ACTOR_TYPE_MODEL, allocated via
  * AllocExtraBuffer(actor, 0x180, 0) in AllocActorFromKey and
  * InitActorFromTemplate (a separate init path from ActorTree.c's own
  * per-type dispatch). The pad ranges are bytes whose use is unknown. */
 struct Actor;
 struct MotionSweep;
 
-/* RenderSlotExtraData.pose of a frog (the player's model, set by SetMovementPose): the movement state
+/* ModelExtraData.pose of a frog (the player's model, set by SetMovementPose): the movement state
  * it is in. The handler for each pose is UpdateActorMovementState's switch. */
 typedef enum MovementPose {
     MOVEMENT_POSE_IDLE = 0,             /* standing at its spot, idle animation */
@@ -52,11 +52,11 @@ typedef enum MovementPose {
     MOVEMENT_POSE_ACTION_ANIM = 33      /* plays a one-shot animation, then goes back to the previous pose (script) */
 } MovementPose;
 
-/* RenderSlotExtraData.animIndex */
+/* ModelExtraData.animIndex */
 #define ANIM_INDEX_MASK 0x7FFF            /* the channel; the skeleton is chosen by the next bit */
 #define ANIM_INDEX_SECOND_SKELETON 0x8000 /* picks link->skeletons[1] */
 
-typedef struct RenderSlotExtraData {
+typedef struct ModelExtraData {
     u32 flags;       /* 0x00: RENDER_SLOT_* */
     struct Actor *supportNode; /* 0x04: the steppable collision node the actor stands on or faces (FindSteppableNodeAhead; the movement states) */
     struct Actor *contact; /* 0x08: the node the walker stands on or last hit, NULL for none */
@@ -135,32 +135,32 @@ typedef struct RenderSlotExtraData {
     u8 pad124[0x128 - 0x124];
     f32 height;      /* 0x128: the node's extentMax.y - extentMin.y (ResolveCircleOverlapXZ's vertical band) */
     u8 pad12C[0x180 - 0x12C];
-} RenderSlotExtraData;
+} ModelExtraData;
 
-/* RenderSlotExtraData.flags */
-#define RENDER_SLOT_FALLING 0x00000001       /* airborne, coming down (past the top of the arc, or sinking) */
-#define RENDER_SLOT_LANDED 0x00000002        /* touched down on ground */
-#define RENDER_SLOT_RISING 0x00000004        /* airborne, still going up; turns into FALLING at the top */
-#define RENDER_SLOT_REWOUND 0x00000080       /* rewound to a snapshot (RewindActorSnapshot); held there while set */
-#define RENDER_SLOT_POSE_SET 0x00000800     /* set whenever the pose changes */
-#define RENDER_SLOT_MARKER1_DONE 0x00000010 /* the model animation passed its marker 1 (one-shot actions on a hub character) */
-#define RENDER_SLOT_MARKER4_DONE 0x00000020 /* ... and its marker 4 */
-#define RENDER_SLOT_STEP1_PLAYED 0x00001000 /* a hub character's first footstep sound has played this stride */
-#define RENDER_SLOT_STEP2_PLAYED 0x00002000 /* ... and the second (shares its bit with PROBE_OFFSET) */
-#define RENDER_SLOT_ABOVE_GROUND 0x00000008   /* a walker on a track has been above the ground height at its position */
-#define RENDER_SLOT_GROUND_DAMPED 0x00000100 /* the walker's moveVelocity is damped by g_groundMoveDamping */
-#define RENDER_SLOT_GROUND_TOUCHED 0x00000010 /* a walking frog's first ground touch sound has played (shares MARKER1_DONE's bit) */
-#define RENDER_SLOT_GROUND_AHEAD 0x00001000   /* FindGroundReachFraction or FindSteppableNodeAhead found ground within reach: the swing goes on into the trajectory pose (shares STEP1_PLAYED's bit) */
-#define RENDER_SLOT_PROBE_OFFSET 0x00002000 /* probeOffset is computed for this frame (EnsureProbeOffset) */
-#define RENDER_SLOT_UNUSED_200 0x00000200 /* never set; only cleared with the pose bits */
-#define RENDER_SLOT_CATAPULT_HIT 0x00004000 /* the frog struck (or whiffed on) the catapult; cleared when the pose changes, never read */
-#define RENDER_SLOT_ANIM_DONE 0x80000000 /* the animation reached its end */
-#define RENDER_SLOT_ANIM_HOLD 0x40000000 /* stop at the end instead of looping */
+/* ModelExtraData.flags */
+#define MODEL_FALLING 0x00000001       /* airborne, coming down (past the top of the arc, or sinking) */
+#define MODEL_LANDED 0x00000002        /* touched down on ground */
+#define MODEL_RISING 0x00000004        /* airborne, still going up; turns into FALLING at the top */
+#define MODEL_REWOUND 0x00000080       /* rewound to a snapshot (RewindActorSnapshot); held there while set */
+#define MODEL_POSE_SET 0x00000800     /* set whenever the pose changes */
+#define MODEL_MARKER1_DONE 0x00000010 /* the model animation passed its marker 1 (one-shot actions on a hub character) */
+#define MODEL_MARKER4_DONE 0x00000020 /* ... and its marker 4 */
+#define MODEL_STEP1_PLAYED 0x00001000 /* a hub character's first footstep sound has played this stride */
+#define MODEL_STEP2_PLAYED 0x00002000 /* ... and the second (shares its bit with PROBE_OFFSET) */
+#define MODEL_ABOVE_GROUND 0x00000008   /* a walker on a track has been above the ground height at its position */
+#define MODEL_GROUND_DAMPED 0x00000100 /* the walker's moveVelocity is damped by g_groundMoveDamping */
+#define MODEL_GROUND_TOUCHED 0x00000010 /* a walking frog's first ground touch sound has played (shares MARKER1_DONE's bit) */
+#define MODEL_GROUND_AHEAD 0x00001000   /* FindGroundReachFraction or FindSteppableNodeAhead found ground within reach: the swing goes on into the trajectory pose (shares STEP1_PLAYED's bit) */
+#define MODEL_PROBE_OFFSET 0x00002000 /* probeOffset is computed for this frame (EnsureProbeOffset) */
+#define MODEL_UNUSED_200 0x00000200 /* never set; only cleared with the pose bits */
+#define MODEL_CATAPULT_HIT 0x00004000 /* the frog struck (or whiffed on) the catapult; cleared when the pose changes, never read */
+#define MODEL_ANIM_DONE 0x80000000 /* the animation reached its end */
+#define MODEL_ANIM_HOLD 0x40000000 /* stop at the end instead of looping */
 /* How PoseActorSkeleton keeps the animated root in place: */
-#define RENDER_SLOT_CANCEL_ROOT_POSE 0x08000000 /* undo the root bone's whole pose */
-#define RENDER_SLOT_PIN_ROOT 0x10000000         /* undo its position (with CANCEL_ROOT_POSE: keep its translation cancelled too) */
-#define RENDER_SLOT_PIN_ROOT_HEIGHT 0x20000000 /* hold its height at rootZOffset */
-#define RENDER_SLOT_MIRRORED 0x01000000   /* drawn with the node's first basis row negated */
-#define RENDER_SLOT_SKIP_CULL 0x04000000 /* drawn once without the view-cull test, then cleared */
+#define MODEL_CANCEL_ROOT_POSE 0x08000000 /* undo the root bone's whole pose */
+#define MODEL_PIN_ROOT 0x10000000         /* undo its position (with CANCEL_ROOT_POSE: keep its translation cancelled too) */
+#define MODEL_PIN_ROOT_HEIGHT 0x20000000 /* hold its height at rootZOffset */
+#define MODEL_MIRRORED 0x01000000   /* drawn with the node's first basis row negated */
+#define MODEL_SKIP_CULL 0x04000000 /* drawn once without the view-cull test, then cleared */
 
 #endif

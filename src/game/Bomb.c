@@ -18,7 +18,7 @@
 #include "game/MotionSweep.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 
@@ -208,7 +208,7 @@ void TickBomb(Scene *scene, Actor *actor) {
         }
         break;
     case BOMB_STATE_LAUNCH: {
-        MotionSweep *part = ((RenderSlotExtraData *) extra->target->extraData)->sweep;
+        MotionSweep *part = ((ModelExtraData *) extra->target->extraData)->sweep;
 
         SubVecXZ(&part->anchor, &extra->target->pos, &actor->pos);
         NormalizeVec3(&part->anchor);

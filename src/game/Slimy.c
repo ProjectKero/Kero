@@ -30,7 +30,7 @@
 #include "game/SlimyExtraData.h"
 #include "game/ShapeSkinning.h"
 #include "game/AnimationNodeState.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/FastSqrt.h"
 #include "game/ActorMovement.h"
@@ -406,7 +406,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
     if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         near = IsPlayerOnSlimy(player, actor);
         if (near) {
-            RenderSlotExtraData *playerExtra = player->extraData;
+            ModelExtraData *playerExtra = player->extraData;
 
             body->grabVecX = player->pos.x - actor->pos.x;
             body->grabVecZ = player->pos.z - actor->pos.z;
@@ -438,7 +438,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
             }
             playerExtra->pose = MOVEMENT_POSE_CARRIED;
             body->holdingPlayer = 1;
-            playerExtra->flags |= RENDER_SLOT_PIN_ROOT;
+            playerExtra->flags |= MODEL_PIN_ROOT;
             SwitchAnimChannel(player, 0);
             body->unused4C = 1.5f;
             body->state = SLIMY_STATE_SINKING;
@@ -476,7 +476,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
     }
     near = IsPlayerOnSlimy(player, actor);
     if (near) {
-        RenderSlotExtraData *playerExtra = player->extraData;
+        ModelExtraData *playerExtra = player->extraData;
 
         body->grabVecX = player->pos.x - actor->pos.x;
         body->grabVecZ = player->pos.z - actor->pos.z;
@@ -501,7 +501,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
             }
             playerExtra->pose = MOVEMENT_POSE_CARRIED;
             body->holdingPlayer = 1;
-            playerExtra->flags |= RENDER_SLOT_PIN_ROOT;
+            playerExtra->flags |= MODEL_PIN_ROOT;
             SwitchAnimChannel(player, 0);
             body->unused4C = 1.5f;
             body->state = SLIMY_STATE_SINKING;
@@ -522,11 +522,11 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
  * for the second test that turns `actor` towards the player (state 12).
  */
 void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
-    RenderSlotExtraData *heldExtra;
+    ModelExtraData *heldExtra;
     Actor *player = g_levelData->player;
 
     if (player != NULL && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
-        RenderSlotExtraData *playerExtra = player->extraData;
+        ModelExtraData *playerExtra = player->extraData;
         s32 near;
 
         near = IsPlayerInPullReach(player, actor);
@@ -578,7 +578,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
 /* Puts the player above the slimy and launches it, with a random spread on the direction, speed
  * and angle when the slimy randomizes its launches. The player and the scratch values are the
  * caller's locals. */
-static inline void LaunchPlayerFromSlimy(Actor **player, SlimyBody *body, Actor *actor, RenderSlotExtraData **extraData7, MotionSweep **sweep2, f32 *sinAngle, f32 *cosAngle, f32 *launchDirZ2, f32 *launchDirX2) {
+static inline void LaunchPlayerFromSlimy(Actor **player, SlimyBody *body, Actor *actor, ModelExtraData **extraData7, MotionSweep **sweep2, f32 *sinAngle, f32 *cosAngle, f32 *launchDirZ2, f32 *launchDirX2) {
     f32 savedAngle;
     f32 savedSpeed;
 
@@ -681,7 +681,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     Actor *child3;
     AnimationNodeState *extraData2;
     Actor *child2;
-    RenderSlotExtraData *extraData7;
+    ModelExtraData *extraData7;
     Actor *copy2;
     Actor *copy6;
     MotionSweep *playerSweep;
@@ -819,7 +819,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             player = g_levelData->player;
             body->stateTimer = (body->stateTimer - scene->frameDt);
             if (body->stateTimer < 0.0f) {
-                playerSweep = ((RenderSlotExtraData *) player->extraData)->sweep;
+                playerSweep = ((ModelExtraData *) player->extraData)->sweep;
                 body->stateTimer = 0.0f;
                 playerSweep->anchor.x = -playerSweep->anchor.x;
                 playerSweep->anchor.z = -playerSweep->anchor.z;
@@ -882,7 +882,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
         }
     }
     if (body->holdingPlayer != 0) {
-        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
+        ((ModelExtraData *) g_levelData->player->extraData)->pose = MOVEMENT_POSE_CARRIED;
     }
     return 0;
 }

@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/DispatchActorMovementState.h"
 #include <dolphin/mtx.h>
 #include "game/MotionSweep.h"
@@ -13,7 +13,7 @@
 
 s32 SnapActorToAttachPoints(struct Actor *host, struct Actor *actor);
 
-void SetThrowKindTexture(struct Actor *actor, struct RenderSlotExtraData *obj);
+void SetThrowKindTexture(struct Actor *actor, struct ModelExtraData *obj);
 
 s32 PickRewindRank(struct Actor *actor, s32 rank);
 
@@ -25,9 +25,9 @@ s32 GetSweepPathApexPoint(Actor *actor, Vec *dest);
  * for `actor`, whose reach is in `obj`. Returns -1 with no surface, 0 for
  * the octree, 1 for a probed surface, 3 for a steppable node; `hitOut` (if
  * not NULL) receives the node found. */
-s32 FindGroundHeightForActor(Actor *actor, struct RenderSlotExtraData *obj, Vec *pos, Actor **hitOut);
+s32 FindGroundHeightForActor(Actor *actor, struct ModelExtraData *obj, Vec *pos, Actor **hitOut);
 
-/* RenderSlotExtraData.surface: the ground state under a walker, copied from the
+/* ModelExtraData.surface: the ground state under a walker, copied from the
  * collision face it stands on (g_scene->octree->cachedKind). The upper byte is the
  * kind of ground, which picks the landing sound, whether the frog bounces and which
  * slide pose it takes; the low byte is a signed grip: the more positive, the more of
@@ -74,17 +74,17 @@ typedef enum GroundHeightKind {
 /* FindGroundHeightForActor for an actor's own position: the ground height under `actor`
  * is stored in `heightOut`, the node it came from in `hitOut` (if not NULL).
  * Returns the GroundHeightKind found. */
-s32 FindGroundHeightFromActorPos(struct Actor *actor, struct RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut);
+s32 FindGroundHeightFromActorPos(struct Actor *actor, struct ModelExtraData *obj, f32 *heightOut, Actor **hitOut);
 
-s32 FindGroundHeightWithOctree(struct Actor *actor, struct RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut);
+s32 FindGroundHeightWithOctree(struct Actor *actor, struct ModelExtraData *obj, f32 *heightOut, Actor **hitOut);
 
 /* Writes a pointer through `hitOut`: UpdateWallSplatMovementState
  * reads it back when the result is GROUND_HEIGHT_STEPPABLE_NODE and stores it in obj->contact;
  * UpdateTrajectoryGroundNormalMovementState and
  * UpdateTrajectoryFallbackSearchMovementState pass NULL. */
-s32 FindGroundHeight(struct Actor *actor, struct RenderSlotExtraData *obj, void **hitOut);
+s32 FindGroundHeight(struct Actor *actor, struct ModelExtraData *obj, void **hitOut);
 
-s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, f32 reach);
+s32 FindGroundReachFraction(Actor *actor, ModelExtraData *extra, f32 *dst, f32 reach);
 
 /* Looks for a steppable collision node in front of the actor, up to `reach`
  * ahead; the last one found goes to its extra data's supportNode. Returns
@@ -94,17 +94,17 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach);
 /* Writes a pointer through `hitOut`: DispatchActorMovementState reads it
  * back (and its +0x10) after the call;
  * UpdateTrajectoryFallbackSearchMovementState passes NULL. */
-s32 ProbePathGroundAhead(struct Actor *actor, struct RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut);
+s32 ProbePathGroundAhead(struct Actor *actor, struct ModelExtraData *obj, s32 kind, Vec *pos, void **hitOut);
 
 /* Called from 5 sites across the ground/ledge-probe movement states. */
-void AbandonGroundMovement(Actor *actor, struct RenderSlotExtraData *obj);
+void AbandonGroundMovement(Actor *actor, struct ModelExtraData *obj);
 
 /* Finds the surface under `pos` for `actor` (whose ground movement state is
  * `obj`): the node it is tracking, else the octree's nearest surface, else
  * the probes of the entries under obj+0x110. Sets pos[1] (to the height found
  * plus the state's height offset), gives the surface normal to `outNormal`,
  * and returns the node found (or NULL). */
-void *FindGroundUnderActor(Actor *actor, struct RenderSlotExtraData *obj, Vec *pos, Vec *outNormal);
+void *FindGroundUnderActor(Actor *actor, struct ModelExtraData *obj, Vec *pos, Vec *outNormal);
 
 /* RefineActorGroundY's result: REFINE_GROUND_CONTACT_HELD when the cached contact node still
  * holds; otherwise the nearest-node search's REFINE_GROUND_NODE_FOUND (0x10) if it found a node,
@@ -117,59 +117,59 @@ void *FindGroundUnderActor(Actor *actor, struct RenderSlotExtraData *obj, Vec *p
  * with `weight` added to the height. Returns 8 for the contact node,
  * otherwise FindNearestNodeAndStoreResult's 0x10 found flag OR'd with
  * FindSurfacesAboveAndBelow's surface bits. */
-s32 RefineActorGroundY(struct Actor *actor, struct RenderSlotExtraData *obj, Vec *pos, f32 weight);
+s32 RefineActorGroundY(struct Actor *actor, struct ModelExtraData *obj, Vec *pos, f32 weight);
 
 /* Steps an actor's movement state machine by `dt`; `extra` is
  * actor->extraData. */
-void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt);
+void DispatchActorMovementState(Actor *actor, ModelExtraData *extra, f32 dt);
 
-void UpdateGroundProbeMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateGroundProbeMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateGroundSlideMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
+void UpdateGroundSlideMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
-void UpdateSurfaceSlideMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
+void UpdateSurfaceSlideMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
-void UpdateConveyorBeltMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt);
+void UpdateConveyorBeltMovementState(Actor *actor, ModelExtraData *obj, f32 dt);
 
-void UpdateStrikeTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateStrikeTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateWallSplatMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateWallSplatMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-s32 CommitSwingHitReaction(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+s32 CommitSwingHitReaction(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateTrajectoryLandingSearchMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateTrajectoryLandingSearchMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateTexturedSurfaceRollMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
+void UpdateTexturedSurfaceRollMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
-void UpdateSwingTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateSwingTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateSwingRotationMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateSwingRotationMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateYWindowMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateYWindowMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateYBlendMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
+void UpdateYBlendMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
 /* Moves `actor` by its animation's root motion and settles it on the ground;
  * returns 1 when it is on a slope steep enough to slide down. */
-s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt);
+s32 StepRootMotionOnGround(Actor *actor, ModelExtraData *obj, f32 dt);
 
-void UpdateGroundLedgeProbeMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
+void UpdateGroundLedgeProbeMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
-void UpdateTrajectoryGroundNormalMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
+void UpdateTrajectoryGroundNormalMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
-void UpdateTrajectoryFallbackSearchMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateTrajectoryFallbackSearchMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateJumpToFlyMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateJumpToFlyMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateWhiffTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
+void UpdateWhiffTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
-void UpdateBounceTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateBounceTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateLaunchTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *obj, f32 dt);
+void UpdateLaunchTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *obj, f32 dt);
 
-void UpdateLockedLaunchTrajectoryMovementState(struct Actor *actor, struct RenderSlotExtraData *extra, f32 dt);
+void UpdateLockedLaunchTrajectoryMovementState(struct Actor *actor, struct ModelExtraData *extra, f32 dt);
 
-s32 TryLandingBounce(struct Actor *actor, struct RenderSlotExtraData *obj, u16 state114);
+s32 TryLandingBounce(struct Actor *actor, struct ModelExtraData *obj, u16 state114);
 
 /* Starts a sweep for `actor` heading along `dir`: ResetWalkerForLaunch's sibling that
  * takes a direction instead of two floats. Returns 1 when the sweep set up.

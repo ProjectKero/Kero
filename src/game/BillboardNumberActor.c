@@ -36,7 +36,7 @@
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/VertexFormats.h"
@@ -283,7 +283,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             extra->bits &= ~BONUS_BUBBLE_BITS_FLICKER_ODD;
             extra->flickerTime = 0.0f;
         }
-        if (actor->subtype == ACTOR_CODE_EVENT_BONUS_BUBBLE && player != NULL && ((RenderSlotExtraData *) player->extraData)->pose == MOVEMENT_POSE_SWING_ROTATE) {
+        if (actor->subtype == ACTOR_CODE_EVENT_BONUS_BUBBLE && player != NULL && ((ModelExtraData *) player->extraData)->pose == MOVEMENT_POSE_SWING_ROTATE) {
             LevelData *level = g_levelData;
             s32 event;
 

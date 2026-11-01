@@ -26,7 +26,7 @@ typedef struct PoolNodeInitRecord {
     /* +0x00 */ u16 depth : 4;
     /* +0x02 */ u16 flags;           /* Actor::flags, plus POOL_NODE_INIT_BRANCH */
     /* +0x04 */ s16 eventIndex;      /* Actor::eventIndex; negative for none */
-    /* +0x06 */ u16 renderSlot;      /* 1-based g_actorTable slot, 0 for none */
+    /* +0x06 */ u16 actorSlot;       /* 1-based g_actorTable slot, 0 for none */
     /* +0x08 */ Vec pos;
     /* +0x14 */ Vec basis[3];        /* orientation basis rows */
     /* +0x38 */ Vec scale;

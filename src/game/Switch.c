@@ -16,7 +16,7 @@
 #include "game/SwitchExtraData.h"
 #include "game/SwitchList.h"
 #include "game/PsVec.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3Math.h"
 #include "game/ActorCode.h"
@@ -186,7 +186,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
 
             StartActorEvent(actor, 2);
             rod = extra->rod;
-            ((RenderSlotExtraData *) rod->extraData)->contact = extra->lift;
+            ((ModelExtraData *) rod->extraData)->contact = extra->lift;
             rod->rot[1] = g_unitAxes[1];
             rod->rot[2].y = 0.0f;
             NormalizeVec3(&rod->rot[2]);

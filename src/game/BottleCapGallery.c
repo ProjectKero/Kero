@@ -358,24 +358,24 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     easedAngle = 0.35f * SinPoly(ctx->spin) + 0.65f;
 
     iconActor = g_actorTable[4];
-    BindRenderSlotIcon(iconActor);
+    BindActorIcon(iconActor);
     SetTexturedQuadState(1);
     DrawQuad(&g_bottleCapGalleryBackdropRects[0], 1);
 
     iconActor = g_actorTable[5];
-    BindRenderSlotIcon(iconActor);
+    BindActorIcon(iconActor);
     SetTexturedQuadState(1);
     DrawQuad(&g_bottleCapGalleryShelfRects[0], 1);
 
     iconActor = g_actorTable[7];
-    BindRenderSlotIcon(iconActor);
+    BindActorIcon(iconActor);
     SetColoredTexturedQuadState(1);
 
     highlightByte = (u8) (s32) (255.0f * easedAngle);
     highlightColor = ((u32) highlightByte << 24) | ((u32) highlightByte << 16) | 0xFFU;
     DrawColoredQuad(&g_bottleCapGalleryHighlightRects[ctx->previousSelected], 1, highlightColor);
 
-    BindRenderSlotPrimitive(g_actorTable[5]);
+    BindActorPrimitive(g_actorTable[5]);
 
     if (ctx->unlockedCount != 0) {
         SetTexturedQuadState(1);
@@ -391,7 +391,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
                       0x362F2DFFU);
 
     if (ctx->hideUi != 0) {
-        BindRenderSlotPrimitive(g_actorTable[6]);
+        BindActorPrimitive(g_actorTable[6]);
         SetTexturedQuadState(1);
         DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[0], 1, 0xC8, 0x96);
         DrawQuadAtCorners(&g_bottleCapGalleryDetailRects[1], 1, 0xC8, 0xCE, 0xE8, 0x106);

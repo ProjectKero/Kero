@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/FrozoExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/TickFrozo.h"
@@ -61,17 +61,17 @@ u8 g_actorCode26Picks[8] = {1, 2, 3};
  */
 s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
     Actor *target;
-    RenderSlotExtraData *ownerExtra;
+    ModelExtraData *ownerExtra;
     FrozoExtraData *rec;
 
     rec = extra;
     target = rec->target;
     ownerExtra = rec->model->extraData;
 
-    ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+    ownerExtra->flags |= MODEL_ANIM_HOLD;
 
-    if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
-        MotionSweep *sweep = ((RenderSlotExtraData *) target->extraData)->sweep;
+    if (ownerExtra->flags & MODEL_ANIM_DONE) {
+        MotionSweep *sweep = ((ModelExtraData *) target->extraData)->sweep;
         f32 speed;
 
         SubVecXZ(&sweep->anchor, &target->pos, &rec->model->pos);
@@ -124,8 +124,8 @@ static inline Actor *PassActor(Actor *a) {
 }
 
 /* Releases the owner's held anim for `anim` and enters state `next`. */
-static inline void SetFrozoAnim(RenderSlotExtraData *ownerExtra, s32 anim, FrozoExtraData *extra, s32 next) {
-    ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+static inline void SetFrozoAnim(ModelExtraData *ownerExtra, s32 anim, FrozoExtraData *extra, s32 next) {
+    ownerExtra->flags &= ~MODEL_ANIM_HOLD;
     ownerExtra->pendingAnim = anim;
     extra->state = next;
 }
@@ -199,7 +199,7 @@ void TickFrozo(Scene *scene, Actor *actor) {
     switch (state) {
     case FROZO_STATE_IDLE: {
         Actor *target;
-        RenderSlotExtraData *ownerExtra;
+        ModelExtraData *ownerExtra;
 
         extra->timer += ((Scene *) scene)->frameDt;
         if (extra->timer > 1.0f) {
@@ -219,22 +219,22 @@ void TickFrozo(Scene *scene, Actor *actor) {
         } else if (extra->timer > 8.0f) {
             /* Stores the masked flags back, clearing every bit but
              * 0x80000000. */
-            if (ownerExtra->flags &= RENDER_SLOT_ANIM_DONE) {
+            if (ownerExtra->flags &= MODEL_ANIM_DONE) {
                 u32 r = MTRandomSmall() % 3;
 
                 ownerExtra->pendingAnim = g_actorCode26Picks[r];
                 extra->state = FROZO_STATE_IDLE_ANIM;
             } else {
-                ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+                ownerExtra->flags |= MODEL_ANIM_HOLD;
             }
         }
         break;
     }
     case FROZO_STATE_RESET: {
-        RenderSlotExtraData *ownerExtra = extra->model->extraData;
+        ModelExtraData *ownerExtra = extra->model->extraData;
 
         ownerExtra->pendingAnim = 0;
-        ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+        ownerExtra->flags &= ~MODEL_ANIM_HOLD;
         extra->model->flags |= ACTOR_FLAG_SOLID;
         extra->swingEvents = 0;
         extra->timer = 0.0f;
@@ -242,11 +242,11 @@ void TickFrozo(Scene *scene, Actor *actor) {
         break;
     }
     case FROZO_STATE_GRAB_ANIM: {
-        RenderSlotExtraData *ownerExtra = extra->model->extraData;
+        ModelExtraData *ownerExtra = extra->model->extraData;
 
         if (ownerExtra->animIndex == 4) {
-            ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
-            if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
+            ownerExtra->flags |= MODEL_ANIM_HOLD;
+            if (ownerExtra->flags & MODEL_ANIM_DONE) {
                 StartActorEvent(extra->model, 2);
                 SetFrozoAnim(ownerExtra, 5, extra, FROZO_STATE_SWING);
             }
@@ -258,16 +258,16 @@ void TickFrozo(Scene *scene, Actor *actor) {
         break;
     case FROZO_STATE_WAIT_PLAYER_GONE: {
         if (g_levelData->player == NULL) {
-            ((RenderSlotExtraData *) extra->model->extraData)->pendingAnim = 0;
-            ((RenderSlotExtraData *) extra->model->extraData)->flags &= ~RENDER_SLOT_ANIM_HOLD;
+            ((ModelExtraData *) extra->model->extraData)->pendingAnim = 0;
+            ((ModelExtraData *) extra->model->extraData)->flags &= ~MODEL_ANIM_HOLD;
             extra->state = FROZO_STATE_RESET;
         }
         break;
     }
     case FROZO_STATE_IDLE_ANIM: {
         Actor *owner = extra->model;
-        RenderSlotExtraData *ownerExtra = owner->extraData;
-        u32 msb = ownerExtra->flags & RENDER_SLOT_ANIM_DONE;
+        ModelExtraData *ownerExtra = owner->extraData;
+        u32 msb = ownerExtra->flags & MODEL_ANIM_DONE;
 
         /* Clobbers the owner's flags down to just the tested MSB (or 0). */
         ownerExtra->flags = msb;
@@ -278,10 +278,10 @@ void TickFrozo(Scene *scene, Actor *actor) {
         } else if (g_levelData->player != NULL) {
             SwitchAnimChannel(extra->model, 0);
             extra->timer = 0.0f;
-            ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+            ownerExtra->flags &= ~MODEL_ANIM_HOLD;
             extra->state = FROZO_STATE_IDLE;
         } else {
-            ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+            ownerExtra->flags |= MODEL_ANIM_HOLD;
         }
         break;
     }
@@ -295,11 +295,11 @@ void TickFrozo(Scene *scene, Actor *actor) {
 /* Grabs the frog if it is standing still within reach of the gadget. */
 static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
     FrozoExtraData *extra = frozo->extraData;
-    RenderSlotExtraData *targetExtra = target->extraData;
+    ModelExtraData *targetExtra = target->extraData;
     f32 dx;
     f32 dz;
 
-    if (targetExtra->flags & RENDER_SLOT_REWOUND) {
+    if (targetExtra->flags & MODEL_REWOUND) {
         return 0;
     }
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {

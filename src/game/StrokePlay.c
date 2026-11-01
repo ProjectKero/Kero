@@ -8,7 +8,7 @@
 #include "game/StrokePlay.h"
 #include "game/KeroVM.h"
 #include "game/Actor.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
 #include "game/DolphinRuntimeState.h"
@@ -427,13 +427,13 @@ void InitLevelStateStrokePlay(void) {
                 model->flags |= ACTOR_FLAG_HAS_EVENT;
             }
             if (tmpl->packedSlot != 0) {
-                model->renderSlot = tmpl->packedSlot;
+                model->actorSlot = tmpl->packedSlot;
                 if (tmpl->packedSlot <= 0x280) {
                     SetActorInSlot(tmpl->packedSlot, model);
                 }
             }
-            ((RenderSlotExtraData *) model->extraData)->scale = 1.0f;
-            ((RenderSlotExtraData *) model->extraData)->modelKind = tmpl->kind;
+            ((ModelExtraData *) model->extraData)->scale = 1.0f;
+            ((ModelExtraData *) model->extraData)->modelKind = tmpl->kind;
             RotYToMtx44(rotMtx, tmpl->yRotation);
             model->rot[0].x = rotMtx[0][0];
             model->rot[0].y = rotMtx[0][1];
@@ -1071,7 +1071,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
             child1 = rec->parts[0];
-            ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
+            ((ModelExtraData *) anim->extraData)->preset = &rec->preset;
 
             TintSlotMarker(g_actorTable[6], level->roundsSinceFinish, g_strokePlaySlotColors);
 
@@ -1109,7 +1109,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             NormalizeVec3(&level->aimDir);
             ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
 
-            level->sweep.gravityScale = ((RenderSlotExtraData *) anim->extraData)->scale;
+            level->sweep.gravityScale = ((ModelExtraData *) anim->extraData)->scale;
             level->sweep.angle = -0.7853982f;
             level->sweep.speed = BaseShotSpeed(level, rec);
             level->sweep.speed *= g_launchSpeedScales[rec->preset.color];
@@ -1714,7 +1714,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             PlayUISound(SFX_FROG_LANDED);
             StartCourseEvent(9, 0);
         }
-        if (((RenderSlotExtraData *) anim->extraData)->pose != MOVEMENT_POSE_RESTING) {
+        if (((ModelExtraData *) anim->extraData)->pose != MOVEMENT_POSE_RESTING) {
             level->bannerHoldTime += dt;
             if (level->bannerHoldTime > 3.0f || IsTextBannerFinished(level->banner) != 0) {
                 StopSmokePuffs();
@@ -1724,7 +1724,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (lv->flags & LEVEL_FLAG_REST_HUD) {
-        switch (((RenderSlotExtraData *) anim->extraData)->pose) {
+        switch (((ModelExtraData *) anim->extraData)->pose) {
         case MOVEMENT_POSE_RESTED:
         case MOVEMENT_POSE_RESTING:
             break;
@@ -1740,7 +1740,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (!(lv->flags & LEVEL_FLAG_SCRIPT_CAMERA)) {
-        if ((lv->flags & LEVEL_FLAG_CAMERA_DISTANCE_SAVED) && ((RenderSlotExtraData *) anim->extraData)->pose != MOVEMENT_POSE_TUBE) {
+        if ((lv->flags & LEVEL_FLAG_CAMERA_DISTANCE_SAVED) && ((ModelExtraData *) anim->extraData)->pose != MOVEMENT_POSE_TUBE) {
             f32 diff = level->savedGoalDistance - actor->goalDistance;
 
             if (fabsf(diff) > 0.05f) {
@@ -1750,7 +1750,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
         }
 
-        switch (((RenderSlotExtraData *) anim->extraData)->pose) {
+        switch (((ModelExtraData *) anim->extraData)->pose) {
         case MOVEMENT_POSE_CATAPULT_READY:
             if (IsModelAnimPastMarker(child1) == 1) {
                 level->snapshots = Z_Malloc(ACTOR_SNAPSHOT_RING_COUNT * sizeof(ActorSnapshot));
@@ -1766,7 +1766,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     }
                 } else {
                     SetMovementPose(anim, MOVEMENT_POSE_CATAPULT_STRIKE);
-                    PlaySfxAtPositionB(g_frogKindSfxIds[((RenderSlotExtraData *) anim->extraData)->modelKind], &childB->pos, 20.0f);
+                    PlaySfxAtPositionB(g_frogKindSfxIds[((ModelExtraData *) anim->extraData)->modelKind], &childB->pos, 20.0f);
                     if (rec->padSlotIndex >= 0) {
                         if (lv->flags & LEVEL_FLAG_WEAK_LAUNCH) {
                             InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
@@ -2453,7 +2453,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     case 1: {
         Actor *frog = lv->playerStates[lv->activePlayer].frog;
 
-        if (((RenderSlotExtraData *) frog->extraData)->pose == MOVEMENT_POSE_CARRIED) {
+        if (((ModelExtraData *) frog->extraData)->pose == MOVEMENT_POSE_CARRIED) {
             lv->phaseStep = state + 1;
             level->overlayMode = 1;
             level->overlayTime = 0.0f;

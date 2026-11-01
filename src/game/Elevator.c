@@ -11,7 +11,7 @@
 #include "game/GameState.h"
 #include "game/Elevator.h"
 #include "game/PsVec.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
@@ -176,7 +176,7 @@ void TickElevator(Scene *scene, Actor *actor) {
             MotionSweep *part;
             Actor *held = extra->held;
 
-            part = ((RenderSlotExtraData *) held->extraData)->sweep;
+            part = ((ModelExtraData *) held->extraData)->sweep;
 
             RotYToMtx44(launch.m, 3.1415927f * extra->launchAngle / 180.0f);
             RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
@@ -235,11 +235,11 @@ void TickElevator(Scene *scene, Actor *actor) {
  * runs. Returns 1 when it took the mover.
  */
 s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
-    RenderSlotExtraData *moverExtra = mover->extraData;
+    ModelExtraData *moverExtra = mover->extraData;
     ElevatorExtraData *extra;
     Vec delta;
 
-    if (moverExtra->flags & RENDER_SLOT_REWOUND) {
+    if (moverExtra->flags & MODEL_REWOUND) {
         return 0;
     }
     if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {

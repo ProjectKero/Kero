@@ -29,7 +29,7 @@
 #include "game/ReleasePoolNode.h"
 #include "game/TransformPoints.h"
 #include "game/MotionSweep.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 
@@ -245,7 +245,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
     object = ctx->object;
     ctx->timer += scene->frameDt;
     if (ctx->timer > 3.0f && object != NULL) {
-        MotionSweep *part = ((RenderSlotExtraData *) object->extraData)->sweep;
+        MotionSweep *part = ((ModelExtraData *) object->extraData)->sweep;
         f32 speed;
 
         part->anchor = ctx->dest->rot[2];
@@ -452,9 +452,9 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
     }
 
     if (linkedExtra->state == BLACK_HOLE_STATE_IDLE) {
-        RenderSlotExtraData *moverExtra = mover->extraData;
+        ModelExtraData *moverExtra = mover->extraData;
 
-        if (!(moverExtra->flags & RENDER_SLOT_REWOUND)) {
+        if (!(moverExtra->flags & MODEL_REWOUND)) {
             Actor *other;
             Vec delta1;
             Vec delta2;

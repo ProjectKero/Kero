@@ -36,7 +36,7 @@
 #include "dolphin/gx/GXLighting.h"
 #include "dolphin/gx/GXStruct.h"
 #include "game/MotionSweep.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/DistSqXZ.h"
@@ -227,14 +227,14 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
  * still, and within reach of the point 3.2 units along its curve. */
 static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
     FrogLauncherExtraData *mark = launcher->extraData;
-    RenderSlotExtraData *anim;
+    ModelExtraData *anim;
 
     if (frog != NULL) {
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }
         anim = frog->extraData;
-        if (anim->flags & RENDER_SLOT_REWOUND) {
+        if (anim->flags & MODEL_REWOUND) {
             return 0;
         }
         if (anim->pose == MOVEMENT_POSE_RESTING) {
@@ -272,7 +272,7 @@ static inline void AimLandingAtFrog(FrogLauncherExtraData *mark, Actor *frog) {
 
 /* Throws `frog` toward the aim point at 45 degrees with the speed that
  * covers the horizontal distance, plus up to 0.2 either way. */
-static inline void LaunchFrogAtAim(Actor *frog, RenderSlotExtraData *anim, FrogLauncherExtraData *mark) {
+static inline void LaunchFrogAtAim(Actor *frog, ModelExtraData *anim, FrogLauncherExtraData *mark) {
     Vec xz;
     f32 speed;
 
@@ -294,13 +294,13 @@ static inline void AppendLaunchTrailFrames(FrogLauncherExtraData *mark) {
 }
 
 /* The frog's render slot state and its motion sweep. */
-static inline RenderSlotExtraData *FrogState(Actor *frog) {
-    RenderSlotExtraData *anim = frog->extraData;
+static inline ModelExtraData *FrogState(Actor *frog) {
+    ModelExtraData *anim = frog->extraData;
 
     return anim;
 }
 
-static inline MotionSweep *FrogSweep(RenderSlotExtraData *anim) {
+static inline MotionSweep *FrogSweep(ModelExtraData *anim) {
     MotionSweep *sweep = anim->sweep;
 
     return sweep;
@@ -461,7 +461,7 @@ void TickFrogLauncher(Scene *scene, Actor *actor) {
     case AIM_CURVE_PHASE_LAUNCH: {
         if ((mark->flags & FROG_LAUNCHER_FLAG_RELEASED) && (mark->timer > 4.4f)) {
             Actor *frog = mark->target;
-            RenderSlotExtraData *anim = FrogState(frog);
+            ModelExtraData *anim = FrogState(frog);
             MotionSweep *sweep = FrogSweep(anim);
             Vec dir;
             Mtx44 basis;

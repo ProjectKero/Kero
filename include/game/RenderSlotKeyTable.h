@@ -39,6 +39,6 @@ typedef struct RenderSlotKeyTable {
 } RenderSlotKeyTable;
 
 /* A key's bucket: sums of its first four characters. */
-#define RENDER_SLOT_KEY_HASH(key) (0xD + ((key)[0] << 1) + ((key)[1] >> 1) + (key)[2] + (key)[3])
+#define MODEL_KEY_HASH(key) (0xD + ((key)[0] << 1) + ((key)[1] >> 1) + (key)[2] + (key)[3])
 
 #endif

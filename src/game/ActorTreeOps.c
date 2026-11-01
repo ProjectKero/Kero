@@ -23,7 +23,7 @@
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/FreeActorVertexBuffer.h"
 #include "game/AnimSkeleton.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/AllocShapeVertexBuffer.h"
 #include "game/ShapeSkinning.h"
 #include "game/LoadDvdAssetEntry.h"
@@ -117,7 +117,7 @@ void RecomputePoolBounds(ActorPool *base) {
 
 /* Gives the render slot the parsed shape `link`: its first texture and
  * binding, a vertex buffer for it, animation channel 0. */
-static inline void AttachShapeLink(RenderSlotExtraData *extraData, ParsedBlobHeader *link, Actor *actor) {
+static inline void AttachShapeLink(ModelExtraData *extraData, ParsedBlobHeader *link, Actor *actor) {
     extraData->link = link;
     extraData->firstTexIndex = link->firstTexIndex;
     extraData->firstTexBindingIndex = link->firstTexBindingIndex;
@@ -139,7 +139,7 @@ static inline void AttachShapeLink(RenderSlotExtraData *extraData, ParsedBlobHea
  * parts are inserted into the table (the skeleton copied the same way) and
  * the file is freed. The actor takes the model's bounds, becomes a render
  * slot (shape index 0) in the scene's pool node list, and gets a
- * RenderSlotExtraData: scale and animation speed 1.0f, no pending
+ * ModelExtraData: scale and animation speed 1.0f, no pending
  * animation (-1), the model as its link with its first texture and binding
  * (read even when there is no model), a vertex buffer when there is one,
  * and animation channel 0.
@@ -148,7 +148,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
     Scene *mgr = g_scene;
     ParsedBlobHeader *link;
     Actor *actor;
-    RenderSlotExtraData *extraData;
+    ModelExtraData *extraData;
     RawWords3 vecA;
     RawWords3 vecB;
 
@@ -180,7 +180,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
     *(RawWords3 *) &actor->extentMin.x = vecA;
     *(RawWords3 *) &actor->extentMax.x = vecB;
     actor->shapeIndex = 0;
-    actor->type = ACTOR_TYPE_RENDER_SLOT;
+    actor->type = ACTOR_TYPE_MODEL;
 
     PoolActor(g_scene->poolNodeListHead, actor);
 
@@ -202,17 +202,17 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
  * @note Match: 100%
  *
  * Makes `actor` a render slot (shape index 0) of the model `link`, adds it
- * to the scene's pool node list and gives it a RenderSlotExtraData: scale
+ * to the scene's pool node list and gives it a ModelExtraData: scale
  * and animation speed 1.0f, no pending animation (-1), `link` with its
  * first texture and binding, a vertex buffer when `link` is not NULL, and
  * animation channel 0.
  */
 void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
-    RenderSlotExtraData *extraData;
+    ModelExtraData *extraData;
     f32 scale;
 
     actor->shapeIndex = 0;
-    actor->type = ACTOR_TYPE_RENDER_SLOT;
+    actor->type = ACTOR_TYPE_MODEL;
     PoolActor(g_scene->poolNodeListHead, actor);
 
     extraData = AllocExtraBuffer(actor, 0x180, 0);
@@ -249,8 +249,8 @@ void PoolNodeReleaseHook(Actor *actor) {
             }
         }
         break;
-    case ACTOR_TYPE_RENDER_SLOT: {
-        RenderSlotExtraData *extraData = actor->extraData;
+    case ACTOR_TYPE_MODEL: {
+        ModelExtraData *extraData = actor->extraData;
         ParsedBlobHeader *model = extraData->link;
 
         if (model->skeletonData[1] != NULL) {
@@ -405,7 +405,7 @@ Actor *AllocActor(s32 type, Actor *owner, s32 shapeIndex) {
 
     switch (type) {
     case ACTOR_TYPE_SHAPE:
-    case ACTOR_TYPE_RENDER_SLOT:
+    case ACTOR_TYPE_MODEL:
     case ACTOR_TYPE_PARTICLE:
     case ACTOR_TYPE_PARTICLE_POOL:
     case ACTOR_TYPE_CALLBACK_DRAW:

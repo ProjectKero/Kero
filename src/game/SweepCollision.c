@@ -37,7 +37,7 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/Scene.h"
 #include "game/FastSqrt.h"
 #include "game/GetShapeTableFaceMeshes.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/RotatePoint.h"
 #include "game/CapPlane.h"
 #include "game/PlaneOutcode.h"
@@ -560,8 +560,8 @@ s32 FindNodeHitBySweep(Actor *actor, Actor **hitNode, Vec *from, Vec *to, f32 ra
         if (node == actor) {
             continue;
         }
-        if (node->type == ACTOR_TYPE_RENDER_SLOT && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
-            if (TestSweepVsStaticMeshEntry(&sweep, node, ((RenderSlotExtraData *) node->extraData)->link)) {
+        if (node->type == ACTOR_TYPE_MODEL && (((ModelExtraData *) node->extraData)->link->flags & 1)) {
+            if (TestSweepVsStaticMeshEntry(&sweep, node, ((ModelExtraData *) node->extraData)->link)) {
                 *hitNode = node;
                 return 1;
             }
@@ -2271,7 +2271,7 @@ void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, Actor *actor, 
 
     for (i = 0; i < count; i++) {
         Actor *cand = arr[i];
-        RenderSlotExtraData *nested;
+        ModelExtraData *nested;
         f32 pushFactor;
         f32 delta[3] __attribute__((aligned(8)));
         f32 dist;
@@ -2687,8 +2687,8 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 ra
     ctx.winnerNode = NULL;
     ctx.bestFraction = kCollisionFltMax;
     ctx.delta0.z = ctx.delta0.y = ctx.delta0.x = kSegmentIntersectZero;
-    if (node->type == ACTOR_TYPE_RENDER_SLOT && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
-        hit = TestSweepVsSkinnedMeshEntry(&ctx, node, ((RenderSlotExtraData *) node->extraData)->link);
+    if (node->type == ACTOR_TYPE_MODEL && (((ModelExtraData *) node->extraData)->link->flags & 1)) {
+        hit = TestSweepVsSkinnedMeshEntry(&ctx, node, ((ModelExtraData *) node->extraData)->link);
     } else if (node->flags & ACTOR_FLAG_FACE) {
         hit = TestSweepVsFaceMesh(&ctx, node, NULL);
     } else {

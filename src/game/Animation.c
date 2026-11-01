@@ -23,7 +23,7 @@
 #include "game/QuatSlerp.h"
 #include "game/QuatToMtx44.h"
 #include "game/CameraMatrices.h"
-#include "game/RenderSlotExtraData.h"
+#include "game/ModelExtraData.h"
 #include "game/TransformPoints.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
@@ -532,7 +532,7 @@ static inline void AddScaledVec(Vec *acc, Vec *v, f32 k) {
  * the edge from 2 to 3 in place of its edge to 2.
  */
 s32 GetConveyorBeltVelocity(Actor *node, AnimationNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
-    Actor *model = g_actorTable[node->renderSlot - 1 + link->u.conveyorBelt.slotOffset];
+    Actor *model = g_actorTable[node->actorSlot - 1 + link->u.conveyorBelt.slotOffset];
     ShapeRecord *shape;
     ShapePrimitive *prim;
     u8 *vertices;
@@ -825,7 +825,7 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
     }
     case ANIMATION_KIND_SWAY: {
         f32 dt = scene->frameDt;
-        RenderSlotExtraData *slot;
+        ModelExtraData *slot;
         Actor *parent = node->parent;
 
         if (parent != NULL) {
