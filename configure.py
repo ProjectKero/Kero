@@ -952,8 +952,7 @@ config.libs = [
             Object(Matching, "game/WeightedRollTable.c"),
             Object(Matching, "game/VsSetupWizard.c"),  # one retail TU: the Vs setup wizard functions share one .sdata2 pool
             Object(Matching, "game/JpTitleState.c"),
-            Object(Matching, "game/SceneViewCornerShot.c"),
-            Object(Matching, "game/SceneViewModes.c"),
+            Object(Matching, "game/SceneView.c"),
             Object(Matching, "game/PlanetSelect.c"),
             Object(Matching, "game/SortLevelTransitionPlayers.c"),
             Object(Matching, "game/CompareLevelTransitionParamRecords.c"),

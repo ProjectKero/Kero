@@ -556,11 +556,8 @@ game/JpTitleState.c:
 game/CornerShotState.c:
 	.data       start:0x8016D8C8 end:0x8016D8E0
 
-game/SceneViewCornerShot.c:
-	.text       start:0x80082ECC end:0x800831D0
-
-game/SceneViewModes.c:
-	.text       start:0x800831D0 end:0x80083E94
+game/SceneView.c:
+	.text       start:0x80082ECC end:0x80083E94
 	.sdata2     start:0x8029E508 end:0x8029E540
 
 game/PlanetSelect.c:
