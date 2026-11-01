@@ -772,11 +772,11 @@ event_1(arg0, arg1) {
     case 1:
         sub_028DC(0, 1);
         local_2 = ActiveFrogKind();
-        if (local_2 == FROG_KIND_TANE) {
+        if (local_2 == FROG_KIND_BINKY) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
-        } else if (local_2 == FROG_KIND_POCH || local_2 == FROG_KIND_ADAM || local_2 == FROG_KIND_SUPR || local_2 == FROG_KIND_KUSA) {
+        } else if (local_2 == FROG_KIND_SHAKEY || local_2 == FROG_KIND_ATOM || local_2 == FROG_KIND_FLY_GUY || local_2 == FROG_KIND_SCRAPPY) {
             SetFrogEnergy(FROG_ENERGY_NORMAL);
-        } else if (local_2 == FROG_KIND_REFE || local_2 == FROG_KIND_IWAO || local_2 == FROG_KIND_PENR) {
+        } else if (local_2 == FROG_KIND_SLUGGER || local_2 == FROG_KIND_LIL_LUNK || local_2 == FROG_KIND_WADSWORTH) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         } else {
             SetFrogEnergy(FROG_ENERGY_GOOD);
@@ -784,7 +784,7 @@ event_1(arg0, arg1) {
         break;
     case 2:
         sub_0282A(0, 0);
-        if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD || local_2 != FROG_KIND_SUPR || local_2 != FROG_KIND_KUSA) {
+        if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD || local_2 != FROG_KIND_FLY_GUY || local_2 != FROG_KIND_SCRAPPY) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;

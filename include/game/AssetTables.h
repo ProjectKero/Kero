@@ -2,6 +2,7 @@
 #define GAME_ASSETTABLES_H
 
 #include <dolphin/types.h>
+#include "game/FrogKind.h"
 #include "game/SongBank.h"
 
 /* The game's asset tables (game/AssetTables.c): the files each game state,
@@ -65,7 +66,7 @@ extern ModelAsset g_gimmickModels[23];
 /* Character models ("a_<code>.msf"), selected through g_characterModelParts. */
 extern ModelAsset g_characterModels[23];
 /* The frog model of each preset. */
-extern ModelAsset g_playerModelPresets[15];
+extern ModelAsset g_playerModelPresets[FROG_KIND_COUNT];
 /* Course entity models, by entity kind - 1. */
 extern ModelAsset g_courseEntityModels[16];
 

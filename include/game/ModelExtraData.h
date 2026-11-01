@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/AnimSkeleton.h"
+#include "game/FrogKind.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/ShapeRecord.h"
 
@@ -55,25 +56,7 @@ typedef enum MovementPose {
 
 /* ModelExtraData.animIndex */
 #define ANIM_INDEX_MASK 0x7FFF            /* the channel; the skeleton is chosen by the next bit */
-#define ANIM_INDEX_SECOND_SKELETON 0x8000 /* A frog's kind, ModelExtraData.modelKind of the player's frog: its index in g_playerModelPresets, named for
- * its model file ("f_<code>.msf"); the characters are the ones whose code the roster gives. */
-typedef enum FrogKind {
-    FROG_KIND_PURI = 0,  /* Scooter */
-    FROG_KIND_BASK = 1,  /* Picwick */
-    FROG_KIND_REFE = 2,
-    FROG_KIND_PAND = 3,  /* Pan-Pan */
-    FROG_KIND_HIME = 4,  /* Princess Tippi */
-    FROG_KIND_IWAO = 5,  /* Lunk */
-    FROG_KIND_TANE = 6,  /* Pepe, Pappy and Papoo */
-    FROG_KIND_PENR = 7,  /* Sir Waddlelot */
-    FROG_KIND_POCH = 8,  /* Sparky and Whoosh */
-    FROG_KIND_ADAM = 9,  /* Kosmo */
-    FROG_KIND_BOSS = 10, /* Gumbah-Goo */
-    FROG_KIND_SUPR = 11, /* keeps its strokeIndex as its energy (see FrogEnergy) */
-    FROG_KIND_KUSA = 12, /* always normal energy */
-    FROG_KIND_KING = 13, /* King Hippity-Hop */
-    FROG_KIND_BOOC = 14  /* Captain Oinka */
-} FrogKind;
+#define ANIM_INDEX_SECOND_SKELETON 0x8000 
 
 /* picks link->skeletons[1] */
 

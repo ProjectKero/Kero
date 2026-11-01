@@ -2,6 +2,7 @@
 #define _GAME_LANGUAGESTRINGTABLES
 
 #include <dolphin/types.h>
+#include "game/FrogKind.h"
 
 /* The 3 per-language string-table families SetLanguageStringTables
  * selects, each an array of a shared entry struct. */
@@ -79,8 +80,8 @@ extern BottleCapEntry g_bottleCapTableJapanese[50], g_bottleCapTableEnglish[50],
 extern StockedItemEntry g_stockedItemTableJapanese[20], g_stockedItemTableEnglish[20], g_stockedItemTableSpanish[20],
     g_stockedItemTableFrench[20], g_stockedItemTableGerman[20], g_stockedItemTableItalian[20];
 
-extern FrogRosterEntry g_frogRosterTableJapanese[15], g_frogRosterTableEnglish[15], g_frogRosterTableSpanish[15],
-    g_frogRosterTableFrench[15], g_frogRosterTableGerman[15], g_frogRosterTableItalian[15];
+extern FrogRosterEntry g_frogRosterTableJapanese[FROG_KIND_COUNT], g_frogRosterTableEnglish[FROG_KIND_COUNT], g_frogRosterTableSpanish[FROG_KIND_COUNT],
+    g_frogRosterTableFrench[FROG_KIND_COUNT], g_frogRosterTableGerman[FROG_KIND_COUNT], g_frogRosterTableItalian[FROG_KIND_COUNT];
 
 extern VsSetupStringTable g_vsSetupStringTableJapanese, g_vsSetupStringTableEnglish, g_vsSetupStringTableSpanish,
     g_vsSetupStringTableFrench, g_vsSetupStringTableGerman, g_vsSetupStringTableItalian;

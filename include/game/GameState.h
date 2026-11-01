@@ -2,6 +2,7 @@
 #define _GAME_GAMESTATE
 
 #include <dolphin/types.h>
+#include "game/FrogKind.h"
 #include "game/CharacterStats.h"
 #include "game/MotionSweep.h"
 #include "game/CatalogDisplay.h"
@@ -248,7 +249,7 @@ typedef struct PlayerKindPreset {
     u8 energy;
 } PlayerKindPreset;
 
-extern PlayerKindPreset g_playerKindPresets[15];
+extern PlayerKindPreset g_playerKindPresets[FROG_KIND_COUNT];
 
 /* A player's state in LevelData: the records start after the 0x14-byte
  * session header, 0xA0 apart (0x14 + 4 * 0xA0 is LevelData.player at 0x294). */

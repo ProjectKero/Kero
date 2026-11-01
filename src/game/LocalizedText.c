@@ -19,21 +19,36 @@
 #include "musyx/musyx.h"
 #include "game/SfxIds.h"
 
-PlayerKindPreset g_playerKindPresets[15] = {
+PlayerKindPreset g_playerKindPresets[FROG_KIND_COUNT] = {
+    /* FROG_KIND_SKITTER */
     {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 3, 0, 0},
+    /* FROG_KIND_SEBASTIAN */
     {{0.2f, 1.1f, 1.0f, 1.05f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
+    /* FROG_KIND_SLUGGER */
     {{0.2f, 0.9f, 1.0f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
+    /* FROG_KIND_POUNCER */
     {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
+    /* FROG_KIND_DIPSY */
     {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 1, 0},
+    /* FROG_KIND_LIL_LUNK */
     {{0.2f, 1.0f, 1.0f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 2, 0},
+    /* FROG_KIND_BINKY */
     {{0.2f, 1.1f, 1.0f, 1.1f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 4, 0, 0},
+    /* FROG_KIND_WADSWORTH */
     {{0.2f, 1.0f, 1.0f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 1, 0},
+    /* FROG_KIND_SHAKEY */
     {{0.2f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 2, 0},
+    /* FROG_KIND_ATOM */
     {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
+    /* FROG_KIND_FLIPPY */
     {{0.2f, 1.1f, 1.0f, 1.1f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
+    /* FROG_KIND_FLY_GUY */
     {{0.2f, 1.1f, 1.0f, 1.1f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 3, 0},
+    /* FROG_KIND_SCRAPPY */
     {{0.2f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 2, 0},
+    /* FROG_KIND_KING_CROAKY */
     {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 1, 0},
+    /* FROG_KIND_PIG_STY */
     {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
 };
 

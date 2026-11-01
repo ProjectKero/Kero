@@ -892,11 +892,11 @@ event_1(arg0, arg1) {
     case 1:
         sub_028DC(0, 0);
         local_3 = ActiveFrogKind();
-        if (local_3 == FROG_KIND_TANE) {
+        if (local_3 == FROG_KIND_BINKY) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
-        } else if (local_3 == FROG_KIND_POCH || local_3 == FROG_KIND_ADAM || local_3 == FROG_KIND_SUPR || local_3 == FROG_KIND_KUSA) {
+        } else if (local_3 == FROG_KIND_SHAKEY || local_3 == FROG_KIND_ATOM || local_3 == FROG_KIND_FLY_GUY || local_3 == FROG_KIND_SCRAPPY) {
             SetFrogEnergy(FROG_ENERGY_NORMAL);
-        } else if (local_3 == FROG_KIND_REFE || local_3 == FROG_KIND_IWAO || local_3 == FROG_KIND_PENR) {
+        } else if (local_3 == FROG_KIND_SLUGGER || local_3 == FROG_KIND_LIL_LUNK || local_3 == FROG_KIND_WADSWORTH) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         } else {
             SetFrogEnergy(FROG_ENERGY_GOOD);
@@ -904,7 +904,7 @@ event_1(arg0, arg1) {
         break;
     case 2:
         sub_0282A(0, 0);
-        if (GetLastUsedItem(local_2) != ITEM_FROG_GUARD || local_3 != FROG_KIND_SUPR || local_3 != FROG_KIND_KUSA) {
+        if (GetLastUsedItem(local_2) != ITEM_FROG_GUARD || local_3 != FROG_KIND_FLY_GUY || local_3 != FROG_KIND_SCRAPPY) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
@@ -1063,9 +1063,9 @@ event_5(arg0, arg1) {
     case 2:
         StartElectricBall(GetActor(90), ActiveFrog(), 1.0f);
         local_4 = ActiveFrogKind();
-        if (local_4 == FROG_KIND_PENR) {
+        if (local_4 == FROG_KIND_WADSWORTH) {
             SetFrogEnergy(FROG_ENERGY_MAX);
-        } else if (local_4 == FROG_KIND_ADAM || local_4 == FROG_KIND_SUPR || local_4 == FROG_KIND_KUSA) {
+        } else if (local_4 == FROG_KIND_ATOM || local_4 == FROG_KIND_FLY_GUY || local_4 == FROG_KIND_SCRAPPY) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
         } else if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
             SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
@@ -1283,14 +1283,14 @@ event_7(arg0, arg1) {
         break;
     case 1:
         local_4 = GetActivePlayer();
-        if (GetLastUsedItem(local_4) == ITEM_LUCKY_PLAQUE || local_9 == FROG_KIND_REFE) {
+        if (GetLastUsedItem(local_4) == ITEM_LUCKY_PLAQUE || local_9 == FROG_KIND_SLUGGER) {
             local_8 = Random() % 10 + 1;
             if (local_8 < 4) {
                 local_2 = sub_0316F(2);
             } else {
                 local_2 = sub_0316F(1);
             }
-        } else if (local_9 == FROG_KIND_BASK || local_9 == FROG_KIND_PAND || local_9 == FROG_KIND_KING) {
+        } else if (local_9 == FROG_KIND_SEBASTIAN || local_9 == FROG_KIND_POUNCER || local_9 == FROG_KIND_KING_CROAKY) {
             local_8 = Random() % 10 + 1;
             if (local_8 < 3) {
                 local_2 = sub_0316F(2);
@@ -1299,7 +1299,7 @@ event_7(arg0, arg1) {
             } else {
                 local_2 = sub_0316F(0);
             }
-        } else if (local_9 == FROG_KIND_KUSA) {
+        } else if (local_9 == FROG_KIND_SCRAPPY) {
             local_8 = Random() % 10 + 1;
             if (local_8 < 5) {
                 local_2 = sub_0316F(1);

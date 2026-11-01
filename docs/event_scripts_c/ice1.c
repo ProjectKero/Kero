@@ -822,11 +822,11 @@ event_1(arg0, arg1) {
     case 1:
         sub_029DB(0, 0);
         local_2 = ActiveFrogKind();
-        if (local_2 == FROG_KIND_TANE) {
+        if (local_2 == FROG_KIND_BINKY) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
-        } else if (local_2 == FROG_KIND_POCH || local_2 == FROG_KIND_ADAM || local_2 == FROG_KIND_SUPR || local_2 == FROG_KIND_KUSA) {
+        } else if (local_2 == FROG_KIND_SHAKEY || local_2 == FROG_KIND_ATOM || local_2 == FROG_KIND_FLY_GUY || local_2 == FROG_KIND_SCRAPPY) {
             SetFrogEnergy(FROG_ENERGY_NORMAL);
-        } else if (local_2 == FROG_KIND_REFE || local_2 == FROG_KIND_IWAO || local_2 == FROG_KIND_PENR) {
+        } else if (local_2 == FROG_KIND_SLUGGER || local_2 == FROG_KIND_LIL_LUNK || local_2 == FROG_KIND_WADSWORTH) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         } else {
             SetFrogEnergy(FROG_ENERGY_GOOD);
@@ -834,7 +834,7 @@ event_1(arg0, arg1) {
         break;
     case 2:
         sub_02929(0, 0);
-        if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD || local_2 != FROG_KIND_SUPR || local_2 != FROG_KIND_KUSA) {
+        if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD || local_2 != FROG_KIND_FLY_GUY || local_2 != FROG_KIND_SCRAPPY) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
@@ -958,14 +958,14 @@ event_6(arg0, arg1) {
         break;
     case 1:
         local_4 = GetActivePlayer();
-        if (GetLastUsedItem(local_4) == ITEM_LUCKY_PLAQUE || local_7 == FROG_KIND_REFE) {
+        if (GetLastUsedItem(local_4) == ITEM_LUCKY_PLAQUE || local_7 == FROG_KIND_SLUGGER) {
             local_6 = Random() % 10 + 1;
             if (local_6 < 4) {
                 local_2 = sub_0326E(2);
             } else {
                 local_2 = sub_0326E(1);
             }
-        } else if (local_7 == FROG_KIND_BASK || local_7 == FROG_KIND_PAND || local_7 == FROG_KIND_KING) {
+        } else if (local_7 == FROG_KIND_SEBASTIAN || local_7 == FROG_KIND_POUNCER || local_7 == FROG_KIND_KING_CROAKY) {
             local_6 = Random() % 10 + 1;
             if (local_6 < 3) {
                 local_2 = sub_0326E(2);
@@ -974,7 +974,7 @@ event_6(arg0, arg1) {
             } else {
                 local_2 = sub_0326E(0);
             }
-        } else if (local_7 == FROG_KIND_KUSA) {
+        } else if (local_7 == FROG_KIND_SCRAPPY) {
             local_6 = Random() % 10 + 1;
             if (local_6 < 5) {
                 local_2 = sub_0326E(1);

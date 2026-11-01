@@ -371,7 +371,7 @@ COMPARE_ENUMS = {
     'GetLastUsedItem': enum_names('include/game/ItemId.h', 'ITEM_'),
     'GetActorType': enum_names('include/game/Actor.h', 'ACTOR_TYPE_'),
     'GetActorPose': enum_names('include/game/ModelExtraData.h', 'MOVEMENT_POSE_'),
-    'ActiveFrogKind': enum_names('include/game/ModelExtraData.h', 'FROG_KIND_'),
+    'ActiveFrogKind': enum_names('include/game/FrogKind.h', 'FROG_KIND_'),
     'GetFlyKind': enum_names('include/game/Fly.h', 'FLY_KIND_'),
     'ActivePlayerCharacter': enum_names('include/game/Character.h', 'CHARACTER_'),
 }

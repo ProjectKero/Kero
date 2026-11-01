@@ -150,21 +150,36 @@ ModelAsset g_characterModels[23] = {
     {"a_poch.msf", "a_poch"},
 };
 
-ModelAsset g_playerModelPresets[15] = {
+ModelAsset g_playerModelPresets[FROG_KIND_COUNT] = {
+    /* FROG_KIND_SKITTER */
     { "f_puri.msf", "f_puri" },
+    /* FROG_KIND_SEBASTIAN */
     { "f_bask.msf", "f_bask" },
+    /* FROG_KIND_SLUGGER */
     { "f_refe.msf", "f_refe" },
+    /* FROG_KIND_POUNCER */
     { "f_pand.msf", "f_pand" },
+    /* FROG_KIND_DIPSY */
     { "f_hime.msf", "f_hime" },
+    /* FROG_KIND_LIL_LUNK */
     { "f_iwao.msf", "f_iwao" },
+    /* FROG_KIND_BINKY */
     { "f_tane.msf", "f_tane" },
+    /* FROG_KIND_WADSWORTH */
     { "f_penr.msf", "f_penr" },
+    /* FROG_KIND_SHAKEY */
     { "f_poch.msf", "f_poch" },
+    /* FROG_KIND_ATOM */
     { "f_adam.msf", "f_adam" },
+    /* FROG_KIND_FLIPPY */
     { "f_boss.msf", "f_boss" },
+    /* FROG_KIND_FLY_GUY */
     { "f_supr.msf", "f_supr" },
+    /* FROG_KIND_SCRAPPY */
     { "f_kusa.msf", "f_kusa" },
+    /* FROG_KIND_KING_CROAKY */
     { "f_king.msf", "f_king" },
+    /* FROG_KIND_PIG_STY */
     { "f_booc.msf", "f_booc" },
 };
 
