@@ -1963,6 +1963,21 @@ s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
     return LEVEL_PHASE_STAY;
 }
 
+static inline Actor *GetCatapult(PlayerState *rec) {
+    return rec->catapult;
+}
+
+/* Puts `dst` on the line behind `actor` along its facing, as far back as
+ * `from` is now. */
+static inline void PutOnAimLine(Vec *dst, Vec *from, Actor *actor) {
+    Vec delta;
+    f32 distance;
+
+    SubVec(&delta, from, &actor->pos);
+    distance = -ComputeDistance3D(&delta.x);
+    ScaleAddVec(dst, &actor->rot[2], distance, &actor->pos);
+}
+
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
@@ -1984,7 +1999,6 @@ s32 AdvanceStrokePlayTurn(LevelData *levelData, PadSlot *pad, f32 dt) {
  * constants.
  */
 void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad, f32 dt) {
-    f32 dist;
     f32 powerDelta;
     f32 turnDelta;
     f32 pitchDelta;
@@ -2210,7 +2224,7 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
                 NormalizeVec3(&actor->rot[1]);
                 if (!(levelData->flags & LEVEL_FLAG_WHIFF)) {
-                    PlaceAimTurnChildActors(rec, actor, rec->catapult);
+                    PlaceAimTurnChildActors(rec, actor, GetCatapult(rec));
                 } else {
                     PlaceAimTurnChildActors(rec, actor, NULL);
                 }
@@ -2222,25 +2236,17 @@ void ApplyStrokePlayAimInput(LevelData *levelData, SceneView *view, PadSlot *pad
                     break;
                 case 3: {
                     f32 height = view->anchorEye.y;
-                    Vec away;
 
                     view->anchorEye.y = actor->pos.y;
-                    SubVec(&away, &view->anchorEye, &actor->pos);
-                    dist = -ComputeDistance3D(&away.x);
-                    ScaleAddVec(&view->anchorEye, &actor->rot[2], dist, &actor->pos);
+                    PutOnAimLine(&view->anchorEye, &view->anchorEye, actor);
                     view->anchorEye.y = height;
                     break;
                 }
-                case 1: {
-                    Vec away;
-
-                    SubVec(&away, &view->camera.eye, &actor->pos);
-                    dist = -ComputeDistance3D(&away.x);
-                    ScaleAddVec(&view->eyeGoal, &actor->rot[2], dist, &actor->pos);
+                case 1:
+                    PutOnAimLine(&view->eyeGoal, &view->camera.eye, actor);
                     view->eyeGoal.y = view->camera.eye.y;
                     view->orbitFlags |= SCENE_VIEW_ORBIT_CLOSING_IN;
                     break;
-                }
                 }
             }
             if (view->status == SCENE_VIEW_SPRING_FOLLOW) {
