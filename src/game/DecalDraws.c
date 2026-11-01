@@ -115,10 +115,10 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
             kind = *cursor++;
             switch (kind) {
             case 3:
-                cursor = SendMarkerFace(cursor, GX_TRIANGLES, 3, landing, &right, &up, step);
+                cursor = (s32 *) SendMarkerFace((ClipVertex *) cursor, GX_TRIANGLES, 3, landing, &right, &up, step);
                 break;
             case 4:
-                cursor = SendMarkerFace(cursor, GX_QUADS, 4, landing, &right, &up, step);
+                cursor = (s32 *) SendMarkerFace((ClipVertex *) cursor, GX_QUADS, 4, landing, &right, &up, step);
                 break;
             }
         }

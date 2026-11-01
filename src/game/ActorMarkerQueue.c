@@ -315,10 +315,10 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
         kind = *cursor++;
         switch (kind) {
         case 3:
-            cursor = SendMarkerFace(cursor, GX_TRIANGLES, 3, &node->pos, &side, &across, step);
+            cursor = (s32 *) SendMarkerFace((ClipVertex *) cursor, GX_TRIANGLES, 3, &node->pos, &side, &across, step);
             break;
         case 4:
-            cursor = SendMarkerFace(cursor, GX_QUADS, 4, &node->pos, &side, &across, step);
+            cursor = (s32 *) SendMarkerFace((ClipVertex *) cursor, GX_QUADS, 4, &node->pos, &side, &across, step);
             break;
         }
     }
