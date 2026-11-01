@@ -250,6 +250,7 @@ static inline void HitTargetWebSide(TrampolineExtraData *targetExtra, s32 side, 
  * the web runs event 1 and SFX_SPIDER_WEB_CATCH_INNER, further out event 2 and
  * SFX_SPIDER_WEB_CATCH_OUTER. The course script answers event 2 by starting the
  * ElectricBall on the frog (StartElectricBall): the shock.
+ * The launch that follows scores 30 for the target and 10 otherwise (event 4 or 5).
  * Returns 1 when caught, 2 when not, 0 to ignore.
  */
 s32 HitTargetWeb(Actor *target, Actor *mover, Vec *moverPos) {
