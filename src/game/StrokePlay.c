@@ -1968,7 +1968,10 @@ static inline Actor *GetCatapult(PlayerState *rec) {
 }
 
 /* Puts `dst` on the line behind `actor` along its facing, as far back as
- * `from` is now. */
+ * `from` is now.
+ *
+ * Identical to PutOnAimLine (ChampionLevel.c); the game keeps the copies as separate functions.
+ */
 static inline void PutOnAimLine(Vec *dst, Vec *from, Actor *actor) {
     Vec delta;
     f32 distance;

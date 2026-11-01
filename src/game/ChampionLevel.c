@@ -1935,7 +1935,10 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 /* Puts `dst` on the line behind `actor` along its facing, as far back as
- * `from` is now. */
+ * `from` is now.
+ *
+ * Identical to PutOnAimLine (StrokePlay.c); the game keeps the copies as separate functions.
+ */
 static inline void PutOnAimLine(Vec *dst, Vec *from, Actor *actor) {
     Vec delta;
     f32 distance;
