@@ -15,7 +15,7 @@
  * on a match copies the node's two bounds vectors to `outVecA`/`outVecB`
  * and returns its data, else returns NULL.
  */
-ParsedBlobHeader *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *outVecA, void *outVecB) {
+ParsedBlobHeader *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, RawWords3 *outVecA, void *outVecB) {
     s32 hash = RENDER_SLOT_KEY_HASH(key);
     RenderSlotKeyNode *node = table->linkBuckets[(hash >> 3) & 0xF];
 

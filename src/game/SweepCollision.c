@@ -527,7 +527,7 @@ s32 TestPointInsideConvexFaceRegion(Actor *region, Actor *other) {
  * shape kind - a box (the points taken into its frame must be within
  * `radius` of its extents), a sphere (the node's distance from `to`
  * within its scaled shape radius plus `radius`) or a capsule
- * TestSegmentVsCapsuleNode. The first node touched goes to `hitNode`.
+ * (TestSegmentVsCapsuleNode). The first node touched goes to `hitNode`.
  */
 s32 FindNodeHitBySweep(Actor *actor, Actor **hitNode, Vec *from, Vec *to, f32 radius) {
     SweepQueryContext sweep;
@@ -940,9 +940,9 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
  * If neither cap test commits, falls back to a direct "is `posB` itself
  * already inside the capsule" test: `posB`'s full 3D distance from the
  * local origin under `radius + threshold`, AND `posB.y` within
- * `[extentMin.y, extentMax.y]` inclusive.
+ * `[extentMin.y, extentMax.y]` (inclusive).
  */
-s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
+s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, Actor *node) {
     Actor *n = node;
     AlignedMtx44 mtx;
     f32 threshold;
@@ -1011,7 +1011,7 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
  * flagged 0x20 against its box or the mesh's, a box node
  * (TestAabbAgainstFrustum, and the mesh version), a capsule against the
  * corners (TestSphereVsOrientedBoxNode), a sphere by the distance from its
- * position in the query frame to the box TestPointWithinScaledRadiusOfAabb.
+ * position in the query frame to the box (TestPointWithinScaledRadiusOfAabb).
  */
 s32 CollectSweepQueryNodes(SweepQuery *query) {
     Actor *node;
@@ -1799,7 +1799,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
  * Finds the steppable node whose top is nearest `pos`'s height. Queries
  * QueryCollisionTreeRange (type mask 0x104) from `g_scene`'s pool node list
  * with a `radius` box around `pos`, padded by kSteppableQueryPadY on Y, and
- * walks the hits whose flags have ACTOR_FLAG_STEPPABLE 0x100. Each node's
+ * walks the hits whose flags have ACTOR_FLAG_STEPPABLE (0x100). Each node's
  * top height is `node->pos.y + node->extentMax.y`; its distance to `pos[1]`
  * is `| |pos[1]| - |top| |` when both have the same sign (tested on the raw
  * float bits) and `| |pos[1]| + |top| |` otherwise. On success writes the
@@ -1893,7 +1893,7 @@ s32 FindNearestSteppableNodeY(Actor *actor, Vec *pos, f32 *outValue, void **outN
  * `pos` at which the circle met the edge's line and returns 1; returns 0
  * when none is.
  */
-s32 ResolveSweepVsQuadFootprint(void *node, Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad) {
+s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad) {
     Vec quad[8];
     AlignedMtx44 scratch;
     Vec *p = pos;
@@ -2752,7 +2752,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *mover, Vec *from, Vec *to, f32 ra
  * `vertices`, `normal` its plane normal. The sweep's end must be no more
  * than GetSweepThreshold(ctx) in front of the plane and its start no more than
  * that behind it, and the end, dropped onto the plane, must lie inside the
- * face PointInsideFace. On a hit writes the push `normal * (threshold -
+ * face (PointInsideFace). On a hit writes the push `normal * (threshold -
  * dotB)` to ctx->delta0 and returns 1. Its one caller is
  * AccumulateSweepAgainstFaceRecordList.
  */

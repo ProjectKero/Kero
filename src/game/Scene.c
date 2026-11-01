@@ -204,7 +204,7 @@ Scene *InitScene(void) {
  * queue), frees the level's shape and texture blobs, and resets view 0
  * to the default camera (InitSceneView) as the active view.
  */
-void ResetScene(void *scene) {
+void ResetScene(Scene *scene) {
     if (scene != NULL) {
         Scene *base = scene;
 
@@ -256,7 +256,7 @@ void ResetScene(void *scene) {
  *
  * Loads a state's scene from `path` (a g_stateAssetTable entry):
  * 1) Clears the scene's spawn queues and resolves the course data into
- *    g_resolvedCourseHandle ResolveCourseHandle.
+ *    g_resolvedCourseHandle (ResolveCourseHandle).
  * 2) Adds the course's lights to the scene, enabled.
  * 3) Resets the sky dome, assigns the course's sky textures and shows it
  *    only if there are any.
@@ -821,8 +821,8 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
  * finishing call used by InitActorFromTemplate/SetTargetIdAndFlag.c. Own 1st
  * argument is dead (never read).
  */
-void *SpawnSceneModel(void *unused, char **msfPath, char *name) {
-    void *result = AllocActorFromKey(msfPath, name);
+Actor *SpawnSceneModel(Scene *unused, char **msfPath, char *name) {
+    Actor *result = AllocActorFromKey(msfPath, name);
 
     if (result != NULL) {
         SwitchAnimChannel(result, 0);

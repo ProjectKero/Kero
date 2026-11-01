@@ -217,7 +217,7 @@ inline struct Actor *LevelItemIcon(LevelData *level)
  * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
  * ends the state (state 8, cleared value at +0x4C). At tick 0x1D7 of the
  * creature's timer it runs the creature's event 0xB and plays a sound
- * once. At tick 0x2FC, if it is carrying an actor (flag 2), it gives that
+ * (once). At tick 0x2FC, if it is carrying an actor (flag 2), it gives that
  * actor the creature's basis, keeps the creature's drop point, hands the
  * level's two actors their flag (0x40 cleared), lets go of it, runs the
  * creature's event 9 and plays another sound. Returns 0.
@@ -389,7 +389,7 @@ static inline BOOL CanSalamanderGrab(SalamanderExtraData *state, Actor *player) 
  * player up. State 0 waits for the player to come within 1.2 units in front
  * of it in the pose of a fall (0x11 or 0x13) and takes it: the creature goes
  * to state 1 (turning to it) when the player is facing the way it faces, and
- * otherwise straight to 3, its carry StepSalamanderCarry. State 1 turns to
+ * otherwise straight to 3, its carry (StepSalamanderCarry). State 1 turns to
  * the player for 0.4 seconds, then 3. State 4 walks the carried player to
  * `target` and, when it is there, lets the sound of its steps go and goes to
  * 6, putting it down (StepSalamanderThrow); 8 and 9 end the cycle: the

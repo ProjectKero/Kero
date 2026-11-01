@@ -401,7 +401,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
  * owner's root position turned by `pointMtx`; a carried rider is put on the
  * carrier's attach points as in the other handlers. Returns 0.
  */
-s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner) {
+s32 UpdateDinoBirdWaitState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner) {
     Actor *carrier;
     Vec attach[3];
     Vec offset;
@@ -475,7 +475,7 @@ static inline f32 GetCarrierSplineAParam(DinoBirdExtraData *ctx) {
  * there and turned along the move, and the rider (flag 2) is put on the
  * carrier's attach points. Returns 0.
  */
-s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner) {
+s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner) {
     Actor *rider = ctx->rider;
     Actor *carrier = ctx->carrier;
     Vec *facing;
@@ -551,7 +551,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
  * The spline parameter goes through GetCarrierSplineAParam (calling
  * GetCarrierSplineParam directly costs 16 words).
  */
-s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner) {
+s32 UpdateDinoBirdState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner) {
     f32 t;
     Vec attach[3];
     Vec spline;
@@ -667,7 +667,7 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
  * end), and on reaching the start lets go of the rider, resets the spline,
  * switches back to animation 0, runs event 0xA and goes to 0. While it holds a
  * rider, each of its `parts` that is closer to the rider than 0.5f
- * plus its own scaled radius hits it HitBonusBubble. The carrier's position is
+ * plus its own scaled radius hits it (HitBonusBubble). The carrier's position is
  * kept as `prevPos`.
  *
  * The `ends[2]` pointer pair holds the carrier's basis and the previous position.

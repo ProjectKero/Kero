@@ -92,7 +92,7 @@ ResultsLayoutPoint g_resultsLayoutPoints[10] = {
     { -0.7f, 0.0f },
 };
 
-/* Where each place's award banner is anchored AssignResultsPlaceBanners. */
+/* Where each place's award banner is anchored (AssignResultsPlaceBanners). */
 ResultsPlacePosition g_resultsPlacePositions[9] = {
     { 148.0f, 118.0f },
     { 480.0f, 118.0f },
@@ -111,7 +111,7 @@ u8 g_resultsCostumes[CHARACTER_COUNT] = {
 };
 
 /* The results screen's phases, indexed by ResultsScreenContext.phase
- * UpdateResultsState. */
+ * (UpdateResultsState). */
 ResultsPhaseHandler g_resultsPhaseHandlers[8] = {
     UpdateResultsLeavePhase,
     ResultsIdlePhase,

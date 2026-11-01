@@ -17,7 +17,7 @@ void StopSmokePuffs(void);
 s32 StartSmokePuffs(void *pos, s32 follow, f32 duration);
 s32 FadeSmokePuffTail(void *self, struct TaskParticle *f);
 s32 TickSmokePuffs(struct ParticleTask *task, f32 dt);
-s32 StartDustCloud(void *actor, f32 duration);
+s32 StartDustCloud(Actor *actor, f32 duration);
 void StopDustCloud(void);
 s32 IsDustCloudActive(void);
 s32 StartDustCloudAt(void *pos, void *actor, f32 duration);

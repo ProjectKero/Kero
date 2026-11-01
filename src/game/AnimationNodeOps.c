@@ -285,7 +285,7 @@ void UpdateYawSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
  * @note Match: 100%
  *
  * Stops `actor`'s motion-node fade (mode 0) and disables the actor
- * ACTOR_FLAG_DISABLED.
+ * (ACTOR_FLAG_DISABLED).
  */
 void StopFadeAndDisable(Actor *actor) {
     AnimationNodeState *extraData = actor->extraData;
@@ -306,7 +306,7 @@ void StopFadeAndDisable(Actor *actor) {
  * callback. Also sets bit 0x20000000 in `actor`'s own +0x10
  * flags word and always returns 1.
  */
-s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) {
+s32 ConfigureActorSubStateEffect(Actor *actor, void *ctx, s8 kind, f32 duration) {
     ActorDrawHook callback = ((Actor *) ctx)->callback;
     AnimationNodeState *sub = ((Actor *) actor)->extraData;
 

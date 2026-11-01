@@ -860,7 +860,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
 /* Real 3-arg signature - a genuine hidden 3rd float argument
  * some earlier callers still miss. */
 
-/* The active stocked item, or -1 while the level flags hold it back 0x08000000. */
+/* The active stocked item, or -1 while the level flags hold it back (0x08000000). */
 static inline s32 GetActiveItem(u32 levelFlags) {
     return (levelFlags & LEVEL_FLAG_ITEM_HIDDEN) ? -1 : g_levelData->activeItem;
 }
@@ -1419,7 +1419,7 @@ static inline void LandJumpOnPath(MotionSweep *track, u16 cursor, u16 count, Act
  * - default: advances the anim and, from animTime 0xD8, moves the frog
  *   8 path points a frame along the sweep, turning it to face its motion.
  *
- * Leaving pose 0x1F without having eaten the fly releases it ReleaseFly.
+ * Leaving pose 0x1F without having eaten the fly releases it (ReleaseFly).
  */
 void UpdateJumpToFlyMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     Actor *cachedHit = obj->supportNode;
@@ -1565,7 +1565,7 @@ static inline void SnapActorToTrajectory(Actor *actor, Vec *trajectoryPos) {
  * `+0x110` track descriptor), but on reaching the LAST node instead
  * commits the position directly, re-derives the actor's own lean/normal
  * fields via CrossVec blended against `g_unitAxes`'s own row 1, and
- * returns a state-transition event 0xF. Otherwise ticks a marker
+ * returns a state-transition event (0xF). Otherwise ticks a marker
  * record (GetAttachPointPositions/ComputeNormalizedDelta), optionally re-orients the actor via
  * AxisAngleToMtx44/TransformAndNormalizeVectors when the delta to the
  * marker exceeds a threshold, dispatches on FindGroundHeight's own result,
@@ -3205,7 +3205,7 @@ static inline void LandIfProbeHits(Actor *actor, RenderSlotExtraData *obj, Actor
  * (the shared helper), moves the actor onto the node and sweeps the probe box
  * (FindNodeHitBySweep); a hit on a steppable node ends the state with event 0x17.
  * Without a hit it looks ahead along the next eight track nodes for a node
- * whose box contains the point TestPointVsActor. Finding one, it
+ * whose box contains the point (TestPointVsActor). Finding one, it
  * checks the vertical probe on the node the cursor will reach next: when
  * that lands, the node becomes the contact and the actor's basis is turned
  * onto the world up axis (event 0xE); otherwise any node that is neither

@@ -1106,7 +1106,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * along it (with no `childB`, `child`'s own position). The frog first tries
  * a near spot 0.6 back along `child`'s row 0 from the candidate (characters
  * 7 and 8 also 0.2 further along row 2), settled on the ground
- * SettleYOnGround. If that lands within 0.25 of `child`'s height it is
+ * (SettleYOnGround). If that lands within 0.25 of `child`'s height it is
  * used; otherwise a far spot 0.6 forward is tried too and whichever lands
  * closer in height wins, the far one drawing the frog mirrored. The frog is
  * then settled on the ground once more, and parts[1] and parts[2] take its
@@ -1561,7 +1561,7 @@ static inline void UpdateTargetDistance(LevelData *level, Vec *pos) {
  * flight (6) follows the frog, counting a landing on the target with
  * AddPlayerSlotCounterDelta, or fades in the HUD and turns the camera
  * toward the frog's heading; the other poses start the matching camera
- * shots, and poses 0 and 4 end the throw 4. Otherwise returns -1.
+ * shots, and poses 0 and 4 end the throw (4). Otherwise returns -1.
  */
 s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     PlayerState *rec = &level->playerStates[level->activePlayer];
@@ -2461,7 +2461,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
         CopySceneSlotView(scene, 1, 0);
         ActivateSceneView(scene, 1);
 
-        if (*&g_actorTable[6] != NULL) {
+        if (g_actorTable[6] != NULL) {
             PlayerState *rec = &level->playerStates[level->activePlayer];
             Actor *childA = rec->parts[0];
             Actor *childB = rec->catapult;
@@ -2718,7 +2718,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
  * LevelStateUpdate separately reads back against the literal 6
  * while sub-state 6 is active). Rebuilds record-type 4's ~0x88-byte
  * curve/range descriptor into this level's already-allocated "resolved
- * course handle" (`*(ctx+0x85F4)`, see game/TextBanner.h)
+ * course handle" (`*(TextBanner**)(ctx+0x85F4)`, see game/TextBanner.h)
  * via `SetTextBannerAnim`, resets the sub-state's own `+0x70C` float timer to
  * 0.0f, then advances the phase to 1.
  *
@@ -3051,7 +3051,7 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
  * quad) with a fixed per-corner color gradient (red/yellow/green/cyan) -
  * a debug or selection-highlight rect, not a normal textured UI element.
  */
-void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 x0, f32 y0, f32 x1, f32 y1, f32 scale) {
+void DrawDebugHighlightRect(ViewportRect *rect, SceneView *actorObj, f32 x0, f32 y0, f32 x1, f32 y1, f32 scale) {
     f32 scaleX, bottom, left, right, scaleY, top;
     s32 centerX, centerY;
     AlignedMtx44 channelMtx;
@@ -3137,7 +3137,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 x0, f32 y0, 
 }
 
 /* shared message/UI GX-render-state-cache blob - see MessageChannelParams.c
- * SetChannelParams. */
+ * (SetChannelParams). */
 
 /**
  * @note Address: 0x80007700

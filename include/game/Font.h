@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/TexObjCache.h"
+#include "game/TextureCacheEntry.h"
 
 /* FontAtlasContext.sizingMode */
 #define FONT_SIZING_FIXED_CELL_WIDTH 0x80 /* atlasCellWidth is 1.0 over the texture width, not measureCellWidth scaled */
@@ -124,9 +125,9 @@ FontAtlasContext *SetFontAtlas(s32 atlas);
 
 void ResetFontAtlases(void);
 
-void FlushLanguageMenuImage(void *entry);
+void FlushLanguageMenuImage(TextureCacheEntry *entry);
 
-void FlushSplashImage(void *entry);
+void FlushSplashImage(TextureCacheEntry *entry);
 
 /* Draws one line of localized text: measures the string against a global
  * font resource (glyph widths/kerning), sets up GX render state, then

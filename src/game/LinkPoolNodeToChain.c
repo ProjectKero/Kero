@@ -3,6 +3,7 @@
 
 #include "game/LinkPoolNodeToChain.h"
 #include "game/ShapeRecord.h"
+#include "game/Scene.h"
 
 /**
  * @note Address: 0x8012A4B4
@@ -15,7 +16,7 @@
  * Returns the appended shape either way. The sole caller, OpFlagsToChain,
  * reads the returned shape's +0xC byte.
  */
-void *LinkPoolNodeToChain(void *base, s32 idx1, s32 idx2) {
+void *LinkPoolNodeToChain(ShapeTable *base, s32 idx1, s32 idx2) {
     u8 *node = ((u8 **) ((u8 *) base + 8))[idx2 * 2];
     u8 *dest = (u8 *) base + idx1 * 8;
     ShapeRecord *cur = *(ShapeRecord **) (dest + 0xC); /* entries[idx1].faceMeshes */

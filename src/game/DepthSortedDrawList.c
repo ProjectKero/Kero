@@ -74,7 +74,7 @@ void InsertDepthSortedDraw(DepthSortedDraw *root, DepthSortedDraw *draw) {
  *
  * AddDepthSortedDrawDepthFirst with no vertex buffer.
  */
-void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, void *owner, void *item) {
+void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, Actor *owner, void *item) {
     DepthSortedDraw *draw = &list->entries[list->count++];
 
     draw->depth = depth;
@@ -99,7 +99,7 @@ void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, void *ow
  *
  * Identical to AddDepthSortedDrawDepthFirst; the game keeps the copies as separate functions.
  */
-void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, void *vertices, f32 depth) {
+void AddDepthSortedDraw(DepthSortedDrawList *list, Actor *owner, void *item, void *vertices, f32 depth) {
     DepthSortedDraw *draw = &list->entries[list->count++];
 
     draw->depth = depth;
@@ -122,7 +122,7 @@ void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, void
  *
  * AddDepthSortedDraw with the depth passed first.
  */
-void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, void *owner, void *item, void *vertices) {
+void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, Actor *owner, void *item, void *vertices) {
     DepthSortedDraw *draw = &list->entries[list->count++];
 
     draw->depth = depth;

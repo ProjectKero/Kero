@@ -63,7 +63,7 @@ typedef struct MsfFile {
  * A shape node (type 3) takes its shape's box; one flagged 0x10 with
  * shape kind 0 also becomes type 11 and drops flags 0x800100. A
  * branch (type 2) starts empty, then every root branch with a child
- * is merged up from its subtree MergeAabbTreeRecursive.
+ * is merged up from its subtree (MergeAabbTreeRecursive).
  */
 void RecomputePoolBounds(ActorPool *base) {
     s32 i;
@@ -391,7 +391,7 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
  * scene's actor pool. Shapes, render slots, particles, particle pools and
  * callback draws get no extra data; animation nodes get 0x120 bytes and
  * sound emitters GetSfxEmitterExtraDataSize() (0x84), with the first word
- * cleared. Any other type is refused NULL. The actor takes `type` and
+ * cleared. Any other type is refused (NULL). The actor takes `type` and
  * `shapeIndex` (most callers pass -1; SpawnGimmickModels passes the
  * template's, OpAllocActor a script word), starts hidden and is pooled
  * under `owner` (with no owner for NULL or -1). Animation nodes clear

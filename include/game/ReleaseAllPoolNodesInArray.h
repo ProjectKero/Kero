@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void ReleaseAllPoolNodesInArray(void *ctx);
+struct ActorPool;
+
+void ReleaseAllPoolNodesInArray(struct ActorPool *ctx);
 
 #endif

@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
+struct OctreeNode;
+
 /* A heap array of fixed-size elements that grows in `growBy` steps. */
 typedef struct IndexedElementArray {
     u32 stride;          /* +0x00: element size */
@@ -14,7 +16,7 @@ typedef struct IndexedElementArray {
 } IndexedElementArray;
 
 s32 SealIndexedElementArray(IndexedElementArray *array, BOOL flush);
-s32 GetIndexedElementIndex(IndexedElementArray *array, void *element);
+s32 GetIndexedElementIndex(IndexedElementArray *array, struct OctreeNode *element);
 s32 ShrinkIndexedElementArray(IndexedElementArray *array);
 s32 GrowIndexedElementArray(IndexedElementArray *array, u32 count);
 void *AppendIndexedElementArray(IndexedElementArray *array, u32 n);

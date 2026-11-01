@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void ReleasePoolNodeTree(void *pool, void *node);
+struct ActorPool;
+
+void ReleasePoolNodeTree(struct ActorPool *pool, void *node);
 
 #endif

@@ -379,8 +379,8 @@ void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitiv
     BOOL hasColor = (from->flags & SHAPE_PRIMITIVE_HAS_COLOR) != 0;
     s32 stride = hasColor ? sizeof(ShapeColorVertex) : sizeof(ShapeSkinVertex);
     u8 *out = dst;
-    u8 *srcA = from->vertices;
-    u8 *srcB = to->vertices;
+    u8 *srcA = (u8 *) from->vertices;
+    u8 *srcB = (u8 *) to->vertices;
     Vec min;
     Vec max;
     s32 i;
@@ -398,9 +398,9 @@ void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitiv
     max.y = g_emptyBoundsSeed[1];
 
     for (i = 0; i < from->vertexCount; i++) {
-        ShapeSkinVertex *va = srcA;
-        ShapeSkinVertex *vb = srcB;
-        ShapeSkinVertex *vo = out;
+        ShapeSkinVertex *va = (ShapeSkinVertex *) srcA;
+        ShapeSkinVertex *vb = (ShapeSkinVertex *) srcB;
+        ShapeSkinVertex *vo = (ShapeSkinVertex *) out;
 
         vo->pos.x = va->pos.x + (vb->pos.x - va->pos.x) * t;
         vo->pos.y = va->pos.y + (vb->pos.y - va->pos.y) * t;
@@ -409,7 +409,7 @@ void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitiv
         vo->normal.y = (va->normal.y + (vb->normal.y - va->normal.y) * t);
         vo->normal.z = (va->normal.z + (vb->normal.z - va->normal.z) * t);
         if (hasColor) {
-            out->color = srcA->color;
+            ((ShapeColorVertex *) out)->color = ((ShapeColorVertex *) srcA)->color;
         }
 
         min.x = MIN(min.x, vo->pos.x);

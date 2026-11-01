@@ -337,7 +337,7 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
     }
 }
 
-/* Sets up the sparkle node's flash pool TickSparkleFlash. */
+/* Sets up the sparkle node's flash pool (TickSparkleFlash). */
 static void InitSparkleFlashPool(ParticleTask *task, Actor *node) {
     task->bounds = node;
     task->emitRate = 0x20;
@@ -533,7 +533,7 @@ s32 StartSparkleFlash(Actor *actor) {
     return 0;
 }
 
-/* Sets up the sparkle node's dust cloud pool TickDustCloud. */
+/* Sets up the sparkle node's dust cloud pool (TickDustCloud). */
 static void InitDustCloudPool(ParticleTask *task, Actor *node) {
     task->bounds = node;
     task->emitRate = 0x20;
@@ -603,7 +603,7 @@ s32 TickDustCloud(ParticleTask *task, f32 dt) {
  * @note Match: 100%
  *
  * Lerps `particle`'s velocity toward a quarter of itself by `t`, in place
- * LerpVec3. `unused` is unused. Always returns 1.
+ * (LerpVec3). `unused` is unused. Always returns 1.
  */
 s32 PullDustCloudParticles(void *unused, void *particle, f32 t) {
     Vec *pos = &((TaskParticle *) particle)->velocity;
@@ -717,7 +717,7 @@ void StopDustCloud(void) {
  * emitAccum and radius 0, size 0.25f, sizeEnd 1.0f, cone 180, bit 0x4 of
  * its flags cleared; returns 1. Otherwise returns 0.
  */
-s32 StartDustCloud(void *actor, f32 duration) {
+s32 StartDustCloud(Actor *actor, f32 duration) {
     Actor *outer = g_levelData->sparkNode;
     ParticleTask *inner;
     u16 flags;
@@ -797,7 +797,7 @@ s32 FadeSmokePuffTail(void *self, TaskParticle *f) {
     return 1;
 }
 
-/* Sets up the sparkle node's burst pool TickSmokePuffs. */
+/* Sets up the sparkle node's burst pool (TickSmokePuffs). */
 static void InitSmokePuffPool(ParticleTask *task, Actor *node) {
     task->bounds = node;
     task->emitRate = 8;

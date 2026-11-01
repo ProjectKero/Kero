@@ -35,7 +35,7 @@ typedef struct TextBanner {
     u8 pad84[4];
 } TextBanner; /* size 0x88 */
 
-void DrawTextBanner(TextBanner *banner, void *texture, FloatUvUvCorners *uvRects, s32 quadCount, f32 depth);
+void DrawTextBanner(TextBanner *banner, TextureCacheEntry *texture, FloatUvUvCorners *uvRects, s32 quadCount, f32 depth);
 s32 IsTextBannerActive(TextBanner *banner);
 s32 IsTextBannerFinished(TextBanner *banner);
 void EvaluateTextBannerCorners(TextBanner *banner, f32 *out);

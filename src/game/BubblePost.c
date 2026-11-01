@@ -59,7 +59,7 @@ BubblePostList g_bubblePosts;
  * non-solid for 1.5 seconds, then runs event 3 (camera back) and makes it
  * solid again; state 3 re-arms it.
  */
-void TickBubblePost(void *scene, Actor *actor) {
+void TickBubblePost(Scene *scene, Actor *actor) {
     BubblePostExtraData *extra = actor->extraData;
     u8 state = extra->state;
 

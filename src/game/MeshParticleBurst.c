@@ -118,7 +118,7 @@ static inline u16 MeshBurstIndex(u16 *idx, s32 i) {
  * ShapeVertex with them inline. TickMeshParticleBurst then moves the
  * particles for `duration` seconds, slowing them by `drag` and pulling
  * them down by `gravity`. Returns NULL for a shape with no primitives.
- * Spawned by the event script OpSpawnMeshParticleBurstActor.
+ * Spawned by the event script (OpSpawnMeshParticleBurstActor).
  *
  * `primitiveCount` is reused, once the groups are built, as the particle counter (the loop that
  * shows the 64 particles, then the count of particles launched); the vertex-UV branch's loop

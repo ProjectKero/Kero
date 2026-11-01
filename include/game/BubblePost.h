@@ -6,8 +6,10 @@
 #include "game/Actor.h"
 #include "game/InitBubblePost.h"
 
+struct Scene;
+
 s32 HitBubblePost(Actor *target, Actor *mover, Vec *moverPos);
-void TickBubblePost(void *scene, Actor *actor);
+void TickBubblePost(struct Scene *scene, Actor *actor);
 
 extern BubblePostList g_bubblePosts;
 

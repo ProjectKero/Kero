@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/ShapeRecord.h"
 
 struct ShapePrimitive;
 

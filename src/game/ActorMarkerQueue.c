@@ -111,7 +111,7 @@ ActorMarkerQueue *ClearActorMarkerQueue(ActorMarkerQueue *queue) {
  * the fixed capacity at +0x54, then increments +0x50. A no-op once
  * the queue is full. `queue` is g_scene->0x64.
  */
-void QueueActorMarkerNode(ActorMarkerQueue *queue, void *node) {
+void QueueActorMarkerNode(ActorMarkerQueue *queue, Actor *node) {
     s32 count = queue->count;
 
     if (count < queue->capacity) {

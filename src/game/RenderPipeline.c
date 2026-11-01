@@ -49,7 +49,7 @@ Mtx44 g_texIdentityMtx = {
 
 #define _var_arg_typeof(e) 1
 
-/* The four color inputs of each TEV color preset ApplyTevColorPreset. */
+/* The four color inputs of each TEV color preset (ApplyTevColorPreset). */
 u8 g_tevColorPresets[27][4] = {
     {0x0F, 0x0F, 0x0F, 0x0F},
     {0x0F, 0x0F, 0x0F, 0x0F},
@@ -80,7 +80,7 @@ u8 g_tevColorPresets[27][4] = {
     {0x00, 0x08, 0x02, 0x0F},
 };
 
-/* The four alpha inputs of each TEV alpha preset ApplyTevAlphaPreset. */
+/* The four alpha inputs of each TEV alpha preset (ApplyTevAlphaPreset). */
 u8 g_tevAlphaPresets[27][4] = {
     {0x07, 0x07, 0x07, 0x07},
     {0x07, 0x07, 0x07, 0x07},
@@ -1195,7 +1195,7 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
  *
  * `presetId` indexes a 4-byte `g_tevColorPresets` entry copied into
  * colorInA-D; at `stageIndex == 0` each byte is remapped 0->0xA
- * (GX_CC_RASC)/1->0xB GX_CC_RASA. `presetId` also drives a small
+ * (GX_CC_RASC)/1->0xB (GX_CC_RASA). `presetId` also drives a small
  * colorBias/colorScale table and forces colorClamp=1/colorOutReg=0/
  * texCoord=texMap=channel=0xFF, then sets channel=4 if any resolved colorIn
  * field is GX_CC_RASC/RASA, so the preset also picks which rasterized color
@@ -1790,7 +1790,7 @@ void SetTexCoordGenCount(s32 count) {
  * Sets g_renderState.texBindingCache, the base of the message-texture cache
  * (0x24-byte entries, see GetTextureCacheSlot).
  */
-void SetTexBindingCacheBase(void *base) {
+void SetTexBindingCacheBase(TexBindingCache *base) {
     g_renderState.texBindingCache = base;
 }
 

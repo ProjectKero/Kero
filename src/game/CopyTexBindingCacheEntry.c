@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "game/CopyTexBindingCacheEntry.h"
+#include "game/FlickerTextureAnimation.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
 
@@ -14,7 +15,7 @@
  * Copies one 0x24-byte texture-cache slot (via
  * GetTextureCacheSlot) out into caller-provided `dest`.
  */
-void CopyTexBindingCacheEntry(void *dest, s32 index) {
+void CopyTexBindingCacheEntry(FlickerTextureAnimation *dest, s32 index) {
     void *slot = GetTextureCacheSlot(g_renderState.texBindingCache, index);
     memcpy(dest, slot, 0x24);
 }

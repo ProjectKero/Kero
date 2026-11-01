@@ -6,8 +6,10 @@
 #include "game/Actor.h"
 #include "game/TrampolineExtraData.h"
 
+struct Scene;
+
 s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos);
-void TickSpiderWeb(void *scene, Actor *actor);
+void TickSpiderWeb(struct Scene *scene, Actor *actor);
 s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub);
 
 #endif

@@ -10,7 +10,7 @@ struct PlayerState;
 
 struct LevelData;
 
-void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade);
+void DrawPlayerColorRings(struct LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fade);
 
 void DrawFormattedLevelMessage(s32 unused, s32 player);
 
@@ -18,7 +18,7 @@ void DrawIndexedLevelBox(u32 index, s32 unused);
 
 void DrawChampionTurnIntro(struct LevelData *ctx, struct PlayerState *rec);
 
-void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth);
+void DrawTextBannerQuadRuns(struct LevelData *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth);
 
 void DrawChampionOverlay(struct LevelData *level);
 

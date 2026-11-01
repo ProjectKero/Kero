@@ -149,7 +149,7 @@ L_8012B7C4:
 }
 #else // clang-format on
 void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *positions) {
-    u16 *stream = &entry->positions[entry->vertexCount];
+    u16 *stream = (u16 *) &entry->positions[entry->vertexCount];
     Vec boundsMin;
     Vec boundsMax;
     s32 i;

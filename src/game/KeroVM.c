@@ -257,7 +257,7 @@ void OpXor(KeroFiber *dest) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Pops `b` and replaces `a` below it with `a > b` signed.
+ * Pops `b` and replaces `a` below it with `a > b` (signed).
  */
 void OpGreaterThan(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -273,7 +273,7 @@ void OpGreaterThan(KeroFiber *dest) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Pops `b` and replaces `a` below it with `a >= b` signed.
+ * Pops `b` and replaces `a` below it with `a >= b` (signed).
  */
 void OpGreaterOrEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -289,7 +289,7 @@ void OpGreaterOrEqual(KeroFiber *dest) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Pops `b` and replaces `a` below it with `a < b` signed.
+ * Pops `b` and replaces `a` below it with `a < b` (signed).
  */
 void OpLessThan(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -305,7 +305,7 @@ void OpLessThan(KeroFiber *dest) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Pops `b` and replaces `a` below it with `a <= b` signed.
+ * Pops `b` and replaces `a` below it with `a <= b` (signed).
  */
 void OpLessOrEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -972,7 +972,7 @@ void OpShiftLeft(KeroFiber *dest) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Pops the shift amount and shifts the new top right by it arithmetic.
+ * Pops the shift amount and shifts the new top right by it (arithmetic).
  */
 void OpShiftRightArithmetic(KeroFiber *dest) {
     s32 rhs = dest->stack[dest->sp--];
@@ -1164,7 +1164,7 @@ void ResetKeroVM(KeroVM *vm) {
  * Returns resource `index`: the resource table holds s32 offsets from its own
  * start. Templates and curves begin with a 4-byte header that callers skip.
  */
-void *GetKeroResource(void *owner, s32 index) {
+void *GetKeroResource(KeroVM *owner, s32 index) {
     u8 *table = ((KeroVM *) owner)->resources;
     return table + *(s32 *) (table + index * 4);
 }
@@ -1180,7 +1180,7 @@ void *GetKeroResource(void *owner, s32 index) {
  * is freed, closing the message box if it held it; widgetActive is cleared once
  * no live fiber holds it. Returns the number of live fibers.
  */
-s32 RunKeroVM(void *owner) {
+s32 RunKeroVM(KeroVM *owner) {
     KeroVM *mgr;
     KeroFiber *record;
     s32 i;
@@ -1312,7 +1312,7 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, s32 eventArg0, s32 even
  * KERO_SCRIPT_MAGIC (or 0x1F). Pushes `fiberArg0`, `fiberArg1` and the count 2.
  * Returns the fiber's index, or -1 if the code is wrong or no slot is free.
  */
-s32 StartKeroFiberAt(void *owner, s32 pc, s32 fiberArg0, s32 fiberArg1) {
+s32 StartKeroFiberAt(KeroVM *owner, s32 pc, s32 fiberArg0, s32 fiberArg1) {
     KeroVM *mgr = owner;
     KeroFiber *record = mgr->fibers;
     s32 i;

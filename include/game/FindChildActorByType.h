@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void *FindChildActorByType(void *owner, s32 kind);
+struct Actor;
+
+void *FindChildActorByType(struct Actor *owner, s32 kind);
 
 #endif

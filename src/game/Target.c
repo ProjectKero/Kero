@@ -31,7 +31,7 @@
  *
  * Makes `ctx` an ACTOR_CODE_TARGET actor (InitCtxSubtypeAndAllocExtraData),
  * sets its extra data's `state` to 4 and `table` to 0, then projects its
- * decal onto the scene's octree at `ctx`'s X scale ProjectActorDecal.
+ * decal onto the scene's octree at `ctx`'s X scale (ProjectActorDecal).
  * Sole caller: the script native OpInitTarget.
  */
 void InitTarget(Actor *ctx) {
@@ -138,7 +138,7 @@ void SetCurrentActorContext(Actor *actor) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Sets the points of the current bonus bubble SetCurrentActorContext.
+ * Sets the points of the current bonus bubble (SetCurrentActorContext).
  */
 void SetCurrentBonusBubblePoints(s32 value) {
 

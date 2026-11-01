@@ -254,7 +254,7 @@ void TickElectricBall(Scene *scene, Actor *actor) {
  * draw table), its triangles and then its quads, with a shimmering alpha: each
  * corner is sent as its position and normal indices and the draw list's tint
  * colour with an alpha made from how squarely it faces the camera and a
- * jittered wave over time SendShimmerCorner. The camera is found as the
+ * jittered wave over time (SendShimmerCorner). The camera is found as the
  * channel 1 matrix's translation taken into the node's space.
  */
 void DrawShimmerShapePrimitive(Actor *node, void *item) {

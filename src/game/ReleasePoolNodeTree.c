@@ -20,7 +20,7 @@
  * only then is `node` itself released via ReleaseActor. A
  * leaf node (no children to begin with) is released immediately.
  */
-void ReleasePoolNodeTree(void *pool, void *node) {
+void ReleasePoolNodeTree(ActorPool *pool, void *node) {
     void *child;
     void *n;
 

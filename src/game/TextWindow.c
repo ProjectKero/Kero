@@ -51,7 +51,7 @@ TextWindowState *CreateTextWindow(s32 msgSet, s32 language, s32 line1Y, s32 line
  * Frees the text window `ptr` with Z_Free. It has no direct caller; it is
  * probably reached through a function-pointer table.
  */
-void DestroyTextWindow(void *ptr) {
+void DestroyTextWindow(TextWindowState *ptr) {
     Z_Free(ptr);
 }
 

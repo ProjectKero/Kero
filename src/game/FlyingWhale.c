@@ -168,7 +168,7 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
  * sound timer counts to 10.0f seconds and plays a sound on a coin
  * flip. Returns 0 until a catch.
  */
-s32 UpdateFlyingWhaleWaiting(Scene *scene, void *unused, FlyingWhaleExtraData *ctx) {
+s32 UpdateFlyingWhaleWaiting(Scene *scene, Actor *unused, FlyingWhaleExtraData *ctx) {
     Actor *player = g_levelData->player;
     Vec dir;
     f32 timer;

@@ -19,7 +19,7 @@
  * Loads the boot language menu's texture, the first image of g_bootImages,
  * into `entry`.
  */
-void FlushLanguageMenuImage(void *entry) {
+void FlushLanguageMenuImage(TextureCacheEntry *entry) {
     TexturePair *pair = g_bootImages;
     FlushTextureCacheEntry(entry, TexturePairFirst(pair), TexturePairFirstSize(pair), 0);
 }
@@ -32,7 +32,7 @@ void FlushLanguageMenuImage(void *entry) {
  * Loads the boot splash texture, the second image of g_bootImages, into
  * `entry`.
  */
-void FlushSplashImage(void *entry) {
+void FlushSplashImage(TextureCacheEntry *entry) {
     TexturePair *pair = g_bootImages;
     FlushTextureCacheEntry(entry, TexturePairSecond(pair), TexturePairSecondSize(pair), 0);
 }

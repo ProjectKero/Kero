@@ -1667,7 +1667,7 @@ void DrawChampionOverlay(LevelData *level) {
  * first `countA` quads take their UVs from `uvA` and the next `countB` from
  * `uvB`, all at depth `depth`.
  */
-void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth) {
+void DrawTextBannerQuadRuns(LevelData *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth) {
     f32 corners[50][8];
     f32 *quad;
     s32 i;
@@ -1899,7 +1899,7 @@ static void DrawChampionBlink(LevelData *level) {
  * seven seconds). The three rings share one rect whose texture coordinates
  * are set once.
  */
-void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
+void DrawPlayerColorRings(LevelData *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     u32 packed = g_playerRingColors[slot];
     f32 phaseTime;
     f32 centreY;

@@ -317,7 +317,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Pauses the owner's child's first two particle tasks PARTICLE_TASK_PAUSED.
+ * Pauses the owner's child's first two particle tasks (PARTICLE_TASK_PAUSED).
  */
 s32 PauseEmitterTasks(void *ctx) {
     Actor *emitter = ((Actor *) ctx)->child;

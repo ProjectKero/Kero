@@ -10,8 +10,10 @@
 #include "game/SoundBankState.h"
 #include "game/MusicStreamState.h"
 
+struct SceneView;
+
 void RemoveSoundListener(void);
-void UpdateSoundListener(void *owner, Vec *pos, Vec *heading, Vec *up, f32 dt);
+void UpdateSoundListener(struct SceneView *owner, Vec *pos, Vec *heading, Vec *up, f32 dt);
 SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 maxVol, SND_PARAMETER_INFO *para, f32 maxDis);
 void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 maxDistance);
 void PlaySfxAtPosition(s32 fxId, Vec *pos, s32 volume, f32 maxDistance);

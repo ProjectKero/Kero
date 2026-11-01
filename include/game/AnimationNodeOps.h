@@ -33,7 +33,7 @@ void UpdateFadeAnimation(Actor *node, AnimationNodeState *state, f32 dt);
  * completion callback `onDone` is stored for later. Always returns 1. */
 s32 StartFadeAnimation(Actor *node, u8 mode, FadeDoneFn onDone);
 
-s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration);
+s32 ConfigureActorSubStateEffect(Actor *actor, void *ctx, s8 kind, f32 duration);
 void StopFadeAndDisable(struct Actor *actor);
 void UpdateYawSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt);
 void SetYawSpinRate(Actor *actor, f32 degrees);

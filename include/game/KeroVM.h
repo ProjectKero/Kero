@@ -131,7 +131,7 @@ void LoadKeroScripts(KeroVM *manager, u32 *scripts);
  * small int, not a pointer. `fiberArg0`/`fiberArg1` are pushed onto the
  * fiber's s32 stack as they are: script values, so callers pass an actor as
  * `(s32) actor`. */
-s32 StartKeroFiberAt(void *owner, s32 pc, s32 fiberArg0, s32 fiberArg1);
+s32 StartKeroFiberAt(KeroVM *owner, s32 pc, s32 fiberArg0, s32 fiberArg1);
 
 /* Starts the script of event `eventIndex` on a free record of `owner`, with
  * `eventArg0` and `eventArg1` (s32 script values, like StartKeroFiberAt's) as
@@ -140,8 +140,8 @@ s32 StartKeroFiberAt(void *owner, s32 pc, s32 fiberArg0, s32 fiberArg1);
  * is set once the script has ended. */
 KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, s32 eventArg0, s32 eventArg1);
 
-s32 RunKeroVM(void *owner);
-void *GetKeroResource(void *owner, s32 index);
+s32 RunKeroVM(KeroVM *owner);
+void *GetKeroResource(KeroVM *owner, s32 index);
 void OpClearEventFlag(KeroFiber *dest, void *stackRaw);
 void OpEmpty261(KeroFiber *record, void *stack);
 void OpEmpty260(KeroFiber *record, void *stack);

@@ -5,6 +5,7 @@
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/SetTaskManagerSlot.h"
+#include "game/ParticleTask.h"
 #include "game/TaskManager.h"
 
 /**
@@ -16,7 +17,7 @@
  * manager's pool, frees it and clears its entry, returning TRUE. Returns
  * FALSE if the manager isn't allocated yet or `task` isn't in the pool.
  */
-BOOL FreeTaskFromPool(void *task) {
+BOOL FreeTaskFromPool(ParticleTask *task) {
     TaskManager *manager = g_taskManager;
     s32 count;
     s32 i;

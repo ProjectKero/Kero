@@ -3,6 +3,8 @@
 
 #include <musyx/musyx.h>
 
+struct Actor;
+
 /* Each sets one control of a playing sound-effect voice, forwarding both
  * arguments to its LevelExitSoundCategoryThunks.h target. The script
  * natives call them with stack[-2]/stack[-1]. */
@@ -16,6 +18,6 @@ void SetSfxVolume(SND_VOICEID vid, s32 value);
 
 /* ConfigureSpawnedSfxActor does nothing; the script natives pass it an
  * actor and a float. */
-void ConfigureSpawnedSfxActor(void *unused1, f32 unused2);
+void ConfigureSpawnedSfxActor(struct Actor *unused1, f32 unused2);
 
 #endif

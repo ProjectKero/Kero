@@ -38,7 +38,7 @@
  * toward it, all the way at half deflection or more and proportionally
  * less below that, once the turn is at least a degree. The deflection
  * becomes its walkRequest (0 with the stick centred), which is
- * what walks the world hub's player UpdateHubCharacterWalkPose.
+ * what walks the world hub's player (UpdateHubCharacterWalkPose).
  */
 void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
     Vec stick;
@@ -120,7 +120,7 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
  * and writes 2 fields of its RenderSlotExtraData: markerSfx (+0x114)
  * and markerTime (+0x7E).
  */
-void SetRenderSlotMarker(void *actor, s16 markerSfx, s16 markerTime) {
+void SetRenderSlotMarker(Actor *actor, s16 markerSfx, s16 markerTime) {
     void *extraData = ((Actor *) actor)->extraData;
 
     ((RenderSlotExtraData *) extraData)->markerSfx = markerSfx;
@@ -387,7 +387,7 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * @note Size: 0x38
  * @note Match: 100%
  */
-void SetTargetIdAndFlag(void *ctx, s8 id) {
+void SetTargetIdAndFlag(Actor *ctx, s8 id) {
     RenderSlotExtraData *sub = ((Actor *) ctx)->extraData;
 
     sub->pose = id;

@@ -76,7 +76,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state);
 void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex);
 
 /* Draws the VS arena screens' button prompt bar in `*color` (see the .c). */
-void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha);
+void DrawVsArenaPromptBar(VsArenaSetupState *unused, s32 itemShop, s32 *color, u8 textAlpha);
 
 void ExitVsArenaState(void);
 

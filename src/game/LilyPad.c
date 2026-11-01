@@ -151,7 +151,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * turn with it about the actor's position. Then `timer` advances by the
  * frame time.
  */
-s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
+s32 TickLilyPadWobble(Scene *scene, Actor *actor, LilyPadExtraData *rec) {
     Actor *linked;
     f32 threshold = 7.0f * rec->settleDuration;
 

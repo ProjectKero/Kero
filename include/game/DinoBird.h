@@ -13,9 +13,9 @@
 void UpdateSceneViewPathFollow(SceneView *view, f32 dt);
 
 void TickDinoBird(Scene *scene, Actor *actor);
-s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner);
-s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner);
-s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner);
+s32 UpdateDinoBirdState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner);
+s32 UpdateDinoBirdRideState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner);
+s32 UpdateDinoBirdWaitState(Scene *scene, Actor *unused, DinoBirdExtraData *ctx, RenderSlotExtraData *owner);
 s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx, RenderSlotExtraData *owner);
 void AddDinoBirdBonusBubble(Actor *actor, s32 value);
 void AddDinoBirdLastSegmentChoice(Actor *actor, s32 value);

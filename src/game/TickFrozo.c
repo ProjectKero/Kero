@@ -192,7 +192,7 @@ static inline void SetFrozoAnim(RenderSlotExtraData *ownerExtra, s32 anim, Frozo
  * Every path ends with the shared tail:
  * `AdvanceAnimTimerAndEvaluate(extra->0x50, a->0x4)`.
  */
-void TickFrozo(void *scene, Actor *actor) {
+void TickFrozo(Scene *scene, Actor *actor) {
     FrozoExtraData *extra = actor->extraData;
     u8 state = extra->state;
 

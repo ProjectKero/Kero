@@ -7,6 +7,7 @@
 #include <dolphin/os.h>
 #include <dolphin/ar.h>
 
+#include "game/Scene.h"
 #include "game/SoundSystem.h"
 #include "game/SoundBankState.h"
 #include "doom/z_zone.h"
@@ -408,7 +409,7 @@ void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
  * @note Match: 100%
  *
  * Allocates the song table with room for `count` entries, once, and marks
- * every entry as having no sequence SND_SEQ_ERROR_ID.
+ * every entry as having no sequence (SND_SEQ_ERROR_ID).
  */
 void InitSongBankTable(s32 count) {
     s32 size = count * sizeof(SongBankEntry);
@@ -786,7 +787,7 @@ SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 m
  * velocity; a new owner replaces the listener with a motionless one, and a
  * NULL owner removes it.
  */
-void UpdateSoundListener(void *owner, Vec *pos, Vec *heading, Vec *up, f32 dt) {
+void UpdateSoundListener(SceneView *owner, Vec *pos, Vec *heading, Vec *up, f32 dt) {
     SoundBankState *sound = &g_songBankState;
     SND_FVECTOR sndPos;
     SND_FVECTOR sndVelocity;

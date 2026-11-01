@@ -77,14 +77,14 @@ SaveDataBuffer g_saveDataBuffer;
 SaveSlotSelectState *g_saveSlotSelectState;
 
 /* The save picker's fades: in from black (InitSaveSlotSelectState) and out
- * to black WaitAndFadeSaveSlotSelectTransition. */
+ * to black (WaitAndFadeSaveSlotSelectTransition). */
 const Color4f kSaveSlotSelectFadeInColorStart = {0.0f, 0.0f, 0.0f, 1.0f};
 const Color4f kSaveSlotSelectFadeInColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 const Color4f kSaveSlotSelectFadeOutColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
 const Color4f kSaveSlotSelectFadeOutColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
 /* The phase handlers, indexed by SaveSlotSelectState.phase
- * UpdateSaveSlotSelectState. */
+ * (UpdateSaveSlotSelectState). */
 static SaveSlotSelectPhaseHandler g_saveSlotSelectPhaseHandlers[18] = {
     SaveSlotPhaseInit,
     ProbeSaveSlotSelectCard,
@@ -2047,7 +2047,7 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
  * @note Size: 0x1C8
  * @note Match: 100%
  *
- * The confirmation popup's owner hook PadTriggerPopupCallback. It lets the
+ * The confirmation popup's owner hook (PadTriggerPopupCallback). It lets the
  * popup handle its input (op 2) and draws it in place of the kind's draw
  * function (op 3): each item is a framed row from resource slot 8's texture,
  * 0x28 pixels below the previous one, with the highlighted row's frame and

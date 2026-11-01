@@ -17,7 +17,7 @@
  * `FindChildActorByType(arg1, 0x15)`) from SetFrogTeleporterTextures (game/FrogTeleporter.c). No other
  * caller found yet.
  */
-void *FindChildActorByType(void *owner, s32 kind) {
+void *FindChildActorByType(Actor *owner, s32 kind) {
     Actor *node = ((Actor *) owner)->child;
 
     while (node != NULL) {

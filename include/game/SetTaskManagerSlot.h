@@ -5,8 +5,10 @@
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 
+struct ParticleTask;
+
 void SetTaskManagerSlot(s32 slot, TextureCacheEntry *texture);
 s32 GetTaskManagerSlotId(s32 slot);
-BOOL FreeTaskFromPool(void *task);
+BOOL FreeTaskFromPool(struct ParticleTask *task);
 
 #endif

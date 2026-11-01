@@ -102,7 +102,7 @@ void RestoreActorScaleAndFlags(Actor *actor) {
  * @note Match: 100%
  *
  * Stops the bomb from taking hold of the player: clears its "can take
- * hold" flag 0x2. No caller found yet.
+ * hold" flag (0x2). No caller found yet.
  */
 void DisableBombHold(Actor *actor) {
     BombExtraData *extra = actor->extraData;

@@ -9,6 +9,8 @@
 #include "game/OpenDvdAudioStream.h"
 #include "game/SeekStreamBufferSlot.h"
 
+struct ActorPool;
+
 /* PoolNodeInitRecord::flags bit: the node is a branch (its type becomes
  * 2) rather than a leaf (3). Never copied into the node's own flags. */
 #define POOL_NODE_INIT_BRANCH 0x8000
@@ -30,6 +32,6 @@ typedef struct PoolNodeInitRecord {
     /* +0x38 */ Vec scale;
 } PoolNodeInitRecord; /* size 0x44 */
 
-Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNodeInitRecord *records, u32 size, u32 shapeIndexBias);
+Actor *LoadPoolNodeTree(struct ActorPool *actorPool, StreamBuffer *stream, s32 count, PoolNodeInitRecord *records, u32 size, u32 shapeIndexBias);
 
 #endif

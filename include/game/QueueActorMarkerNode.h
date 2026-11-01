@@ -11,6 +11,6 @@
 #include "game/AllocActorMarkerQueue.h"
 #include "game/ClearActorMarkerQueue.h"
 
-void QueueActorMarkerNode(ActorMarkerQueue *queue, void *node);
+void QueueActorMarkerNode(ActorMarkerQueue *queue, Actor *node);
 
 #endif

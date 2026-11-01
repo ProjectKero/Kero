@@ -217,7 +217,7 @@ void ResetBonusBubble(Actor *actor) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Sets what the bonus bubble awards OpSetBonusBubblePoints.
+ * Sets what the bonus bubble awards (OpSetBonusBubblePoints).
  */
 void SetBonusBubblePoints(Actor *actor, s32 value) {
     BonusBubbleExtraData *extra = actor->extraData;

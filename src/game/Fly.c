@@ -195,7 +195,7 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * The fly's kind (0-2), for the event scripts OpGetFlyKind.
+ * The fly's kind (0-2), for the event scripts (OpGetFlyKind).
  */
 s32 GetFlyKind(Actor *actor) {
     FlyExtraData *extraData = actor->extraData;
@@ -242,7 +242,7 @@ void EatFly(Actor *fly) {
  * there, event 1 runs, the frog is held in pose 7 (GrabFrog)
  * and the state is 1. State 1 holds the frog 1.0f seconds, then makes it jump
  * to the fly with StartJumpToFly (state 4, settled); the frog eats it on
- * arrival EatFly. State 2, set by EatFly, fades: after 0.5f seconds event 3
+ * arrival (EatFly). State 2, set by EatFly, fades: after 0.5f seconds event 3
  * runs, the fly is flagged 0x20000000 and the state is 4.
  */
 void TickFly(Scene *scene, Actor *actor) {

@@ -149,7 +149,7 @@ void ResolveNodeAabb(Actor *node, register Vec *outMin, register Vec *outMax) {
  * Classifies `node`'s world-space box (built with view's +0xD0 matrix)
  * against `planeCount` planes, as ClassifyAabbCorners (inlined here).
  */
-s32 ClassifyNodeWorldAabbCorners(SceneView *view, void *node, s32 planeCount, Plane *planes) {
+s32 ClassifyNodeWorldAabbCorners(SceneView *view, Actor *node, s32 planeCount, Plane *planes) {
     Vec corners[8];
 
     BuildNodeWorldAabbCorners(corners, node, view->modelMtx.m);

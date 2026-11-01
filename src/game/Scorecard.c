@@ -225,10 +225,10 @@ void InitScorecardState(void) {
             g_levelTransitionParams.players[0].holeResults[3] = 0; g_levelTransitionParams.players[1].holeResults[3] = 0;
         }
 
-        if (*(u32 *) &g_levelTransitionParams.players[0].score == *&g_levelTransitionParams.players[1].score) {
+        if (g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
             g_levelTransitionParams.players[0].holeResults[slot->courseHole] = 0;
             g_levelTransitionParams.players[1].holeResults[slot->courseHole] = 0;
-        } else if (*&g_levelTransitionParams.players[0].score > *(u32 *) &g_levelTransitionParams.players[1].score) {
+        } else if (g_levelTransitionParams.players[0].score > g_levelTransitionParams.players[1].score) {
             g_levelTransitionParams.players[0].holeResults[slot->courseHole] = 1;
             g_levelTransitionParams.players[1].holeResults[slot->courseHole] = -1;
         } else {
@@ -311,7 +311,7 @@ void InitScorecardState(void) {
 
             for (p = bestVal = bestIdx = 0; p < playerCount; p++) {
                 if (!used[p]) {
-                    s32 val = *&g_levelTransitionParams.players[p].score;
+                    s32 val = g_levelTransitionParams.players[p].score;
 
                     if (val >= bestVal) {
                         bestVal = val;
@@ -407,7 +407,7 @@ void InitScorecardState(void) {
  * @note Size: 0x40
  * @note Match: 100%
  *
- * Exit handler for game state 9 scorecard. See
+ * Exit handler for game state 9 (scorecard). See
  * ScorecardStateInit (InitScorecardState) and
  * ScorecardStateUpdate (UpdateScorecardState) for this same
  * state's `init`/`update`.

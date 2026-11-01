@@ -35,7 +35,7 @@ void ApplyActorInitValue35(s32 arg) {
  * Starts the follow animation's limit timer: status 3, elapsed 0.0f, limit
  * `value`, and the `onStart`/`isClear` hooks. Called from
  * ForwardIntFloatWithZeros1's OpStartFollowLimitTimer (part of
- * g_keroNatives) as StartFollowLimitTimer(list[-2], *&list[-1], 0, 0).
+ * g_keroNatives) as StartFollowLimitTimer(list[-2], *(f32*)&list[-1], 0, 0).
  */
 void StartFollowLimitTimer(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear) {
     AnimationNodeState *sub = ctx->extraData;

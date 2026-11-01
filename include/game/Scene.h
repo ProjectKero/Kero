@@ -332,7 +332,7 @@ SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera)
 /* Returns &scene->views[index]. */
 SceneView *ActivateSceneView(Scene *scene, s32 index);
 
-void *SpawnSceneModel(void *unused, char **msfPath, char *name);
+Actor *SpawnSceneModel(Scene *unused, char **msfPath, char *name);
 void DrawDeferredNodes(Scene *mgr, Actor *node);
 void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx);
 void DrawRenderTree(Scene *mgr, Actor *node);
@@ -342,7 +342,7 @@ void TickChampionSceneFrame(Scene *scene, f32 dt);
 void DetachFlaggedSceneNodes(Scene *scene, Actor *node);
 void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void));
 
-void ResetScene(void *scene);
+void ResetScene(Scene *scene);
 
 Scene *InitScene(void);
 

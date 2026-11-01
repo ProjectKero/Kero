@@ -60,7 +60,7 @@ void *AllocActorPool(s32 count) {
  * allocation to point at a companion 0x200-entry word array
  * (game/AllocShapeTable.c's g_scene+0x4C).
  */
-void ReleaseAllPoolNodesInArray(void *ctx) {
+void ReleaseAllPoolNodesInArray(ActorPool *ctx) {
     ActorPool *pool;
     s32 i;
     Actor *node = ((ActorPool *) ctx)->slots;

@@ -560,7 +560,7 @@ void ExitVsArenaState(void) {
  * is another). Every quad is drawn in `*color`; `textAlpha` is the text's
  * alpha, over a fixed color. The first argument is not read.
  */
-void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) {
+void DrawVsArenaPromptBar(VsArenaSetupState *unused, s32 itemShop, s32 *color, u8 textAlpha) {
     ShapeRecord *icon;
 
     icon = GetRenderSlotIcon(g_actorTable[8]);

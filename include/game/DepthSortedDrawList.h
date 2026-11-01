@@ -23,9 +23,9 @@ typedef struct DepthSortedDrawList {
     DepthSortedDraw entries[512];
 } DepthSortedDrawList; /* size 0x3008 */
 
-void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, void *owner, void *item, void *vertices);
-void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, void *vertices, f32 depth);
-void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, void *owner, void *item);
+void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, Actor *owner, void *item, void *vertices);
+void AddDepthSortedDraw(DepthSortedDrawList *list, Actor *owner, void *item, void *vertices, f32 depth);
+void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, Actor *owner, void *item);
 void InsertDepthSortedDraw(DepthSortedDraw *root, DepthSortedDraw *draw);
 
 /* DrawItemHeader.kind */

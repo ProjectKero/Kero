@@ -126,7 +126,7 @@ void OpSetUseEventTick(KeroFiber *unused, void *endRaw) {
 
 /* The script reads a float result as its bits. */
 static inline void SetResultF32(KeroFiber *record, f32 value) {
-    record->result = *&value;
+    record->result = *(s32 *) &value;
 }
 
 static inline u8 *LevelDataPlus(s32 offset) {
@@ -780,7 +780,7 @@ void OpGetActorRenderSlot(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * If the parent of node stack[-1] is a branch (type 2), empties its bounds
- * and regrows them over its children MergeAabbTreeRecursive.
+ * and regrows them over its children (MergeAabbTreeRecursive).
  */
 void OpRefitParentBounds(KeroFiber *dest, void *stackRaw) {
     s32 *stack = stackRaw;
@@ -806,7 +806,7 @@ void OpRefitParentBounds(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Makes actor stack[-2] an anim-blend actor with code (subtype) stack[-1] and
- * allocates that code's extra data InitCtxSubtypeAndAllocExtraData.
+ * allocates that code's extra data (InitCtxSubtypeAndAllocExtraData).
  */
 void OpInitCtxSubtypeAndAllocExtraData(KeroFiber *dest, void *stackRaw) {
     s32 *stack = stackRaw;
@@ -856,7 +856,7 @@ void OpSwitchAnimAndLoop(KeroFiber *record, void *stack) {
  *
  * Switches render slot actor stack[-2] to animation stack[-1]
  * (SwitchAnimChannel) at speed 1 with no pending animation, holding at the end
- * RENDER_SLOT_ANIM_HOLD.
+ * (RENDER_SLOT_ANIM_HOLD).
  */
 void OpSwitchAnimAndHold(KeroFiber *record, void *stack) {
     s32 *argStack = stack;
@@ -980,7 +980,7 @@ void OpAndcActorExtraDataFlagBits(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Turns node stack[-4]'s basis to look from its position at the point
- * stack[-3..-1], Y up SetDirectionBasisLookAt.
+ * stack[-3..-1], Y up (SetDirectionBasisLookAt).
  */
 void OpFaceToward(KeroFiber *record, void *stack) {
     s32 *argStack = stack;
@@ -1516,7 +1516,7 @@ void OpSetAnimationDuration(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Fills place animation node stack[-3]'s basis with a rotation of stack[-1]
- * degrees about unit axis stack[-2] transposed.
+ * degrees about unit axis stack[-2] (transposed).
  */
 void OpSetAnimationPlaceRotation(KeroFiber *record, void *stack) {
     s32 *argStack = stack;
@@ -1566,7 +1566,7 @@ void OpSetAnimationShapes(KeroFiber *record, void *stack) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Returns whether animation node stack[-1]'s timer has run out ANIMATION_FLAG_DONE.
+ * Returns whether animation node stack[-1]'s timer has run out (ANIMATION_FLAG_DONE).
  */
 void OpIsAnimationDone(KeroFiber *dest, void *stackRaw) {
     s32 *stack = stackRaw;
@@ -1628,7 +1628,7 @@ void OpSetSpinAnimationAxisAndTurn(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Starts a texture scroll on node stack[-3] at speeds stack[-2] (u) and
- * stack[-1] (v) InitScrollAnimation.
+ * stack[-1] (v) (InitScrollAnimation).
  */
 void OpInitScrollAnimation(KeroFiber *dest, void *stackRaw) {
     s32 *stack = stackRaw;
@@ -1661,7 +1661,7 @@ void OpSetTextureScroll(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Shifts the texture coordinates under scroll animation node stack[-3] by random
- * amounts up to stack[-2] (u) and stack[-1] (v) ScatterGroupTextureOffsets.
+ * amounts up to stack[-2] (u) and stack[-1] (v) (ScatterGroupTextureOffsets).
  */
 void OpScatterGroupTextureOffsets(KeroFiber *dest, void *stackRaw) {
     s32 *stack = stackRaw;
@@ -1726,7 +1726,7 @@ void OpQueueLateTimedShapeNode(KeroFiber *dest, void *stackRaw) {
  *
  * Unlinks node stack[-2] and pushes it on g_scene's spawn queue A, then sets up
  * its spawn ranges from the script resource stack[-1], past its first word
- * AllocSpawnRangesFromTemplate. Does nothing for a NULL node.
+ * (AllocSpawnRangesFromTemplate). Does nothing for a NULL node.
  */
 void OpQueueEarlyTimedShapeNode(KeroFiber *dest, void *stackRaw) {
     s32 *stack = stackRaw;
@@ -2160,7 +2160,7 @@ void OpRefreshCameraLookAt(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Makes the active view follow node stack[-2] with the target offset
- * (0, stack[-1], 0) SetSceneViewFollowTarget.
+ * (0, stack[-1], 0) (SetSceneViewFollowTarget).
  */
 void OpSetCameraFollowTarget(KeroFiber *record, void *stack) {
     SetSceneViewFollowTarget(g_scene->activeView,
@@ -2223,7 +2223,7 @@ void OpActivateView(KeroFiber *unused, void *end) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Copies scene view slot stack[-1] into slot stack[-2] CopySceneSlotView.
+ * Copies scene view slot stack[-1] into slot stack[-2] (CopySceneSlotView).
  */
 void OpCopySceneSlotView(KeroFiber *dest, void *stackRaw) {
     s32 *stack = stackRaw;
@@ -2236,7 +2236,7 @@ void OpCopySceneSlotView(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Places the active view's follow eye at yaw stack[-3] and pitch stack[-2]
- * (degrees) and distance stack[-1] PlaceFollowViewEye.
+ * (degrees) and distance stack[-1] (PlaceFollowViewEye).
  */
 void OpPlaceFollowViewEye(KeroFiber *record, void *stack) {
     f32 *listF = stack;
@@ -2771,7 +2771,7 @@ void OpStepTrailPool(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Fills particle pool stack[-2] of owner stack[-3] from the points of actor
- * stack[-1]'s shape FillBurstPoolFromShape.
+ * stack[-1]'s shape (FillBurstPoolFromShape).
  */
 void OpFillBurstPoolFromShape(KeroFiber *dest, void *stackRaw) {
     s32 *stack = stackRaw;
@@ -2800,7 +2800,7 @@ void OpSetIndexedTaskRadius(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Returns level value stack[-2] (0-19), for player stack[-1] where it applies
- * GetLevelDataValue.
+ * (GetLevelDataValue).
  */
 void OpGetLevelDataValue(KeroFiber *dest, void *stackRaw) {
     s32 *stack = stackRaw;
@@ -2863,7 +2863,7 @@ void OpGetExtraDataSecondWord(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Records the active player's turn RecordPlayerTurn.
+ * Records the active player's turn (RecordPlayerTurn).
  */
 void OpRecordPlayerTurn(KeroFiber *record, void *stack) {
     RecordPlayerTurn();
@@ -2922,7 +2922,7 @@ void OpSetLevelSubState6(KeroFiber *record, void *stack) {
  * @note Size: 0x24 each
  * @note Match: 100%
  *
- * Set the level's sub-state to 4 and 6 respectively SetLevelSubState.
+ * Set the level's sub-state to 4 and 6 respectively (SetLevelSubState).
  */
 void OpSetLevelSubState4(KeroFiber *record, void *stack) {
     SetLevelSubState(4);
@@ -3293,7 +3293,7 @@ void OpPlayStreamTrackAndShowMessage(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * As OpPlayUISoundAndShowLocalizedMessage, but stack[-6] is a stream track
- * PlayStreamTrack.
+ * (PlayStreamTrack).
  */
 void OpPlayStreamTrackAndShowLocalizedMessage(KeroFiber *record, void *stack) {
     s32 *listI = stack;
@@ -3376,7 +3376,7 @@ void OpPlayUISoundAndShowLocalizedMessage(KeroFiber *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Returns the results screen value picked by stack[-1] GetResultsValue.
+ * Returns the results screen value picked by stack[-1] (GetResultsValue).
  */
 void OpGetResultsValue(KeroFiber *dest, void *stackRaw) {
     s32 *stack = stackRaw;
@@ -3623,7 +3623,7 @@ void OpGetGimmickSeenBits(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Creates the results screen's widget from stack[-4..-1] CreateResultsWidget.
+ * Creates the results screen's widget from stack[-4..-1] (CreateResultsWidget).
  */
 void OpCreateResultsWidget(KeroFiber *dest, void *stackRaw) {
     s32 *stack = stackRaw;
@@ -3719,7 +3719,7 @@ void OpTrySpendResultsMoney(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Sets the results screen's per-player place banners, or clears them when
- * stack[-1] is 0 AssignResultsPlaceBanners.
+ * stack[-1] is 0 (AssignResultsPlaceBanners).
  */
 void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
     AssignResultsPlaceBanners(*(s32 *) ((u8 *) ctx - 4));
@@ -3951,7 +3951,7 @@ void OpSetCpuAiScript(KeroFiber *owner, void *stack) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Aims the active player at the point stack[-3..-1] PointAimAt.
+ * Aims the active player at the point stack[-3..-1] (PointAimAt).
  */
 void OpAimAt(KeroFiber *record, void *stack) {
     Vec vec;
@@ -3967,7 +3967,7 @@ void OpAimAt(KeroFiber *record, void *stack) {
  * @note Size: 0x48
  * @note Match: 100%
  *
- * Aims the active player at the level's aimTarget, one unit lower PointAimAt.
+ * Aims the active player at the level's aimTarget, one unit lower (PointAimAt).
  */
 void OpAimAtAimTarget(KeroFiber *record, void *stack) {
     Vec vec;
@@ -4038,7 +4038,7 @@ void OpQueryShot(KeroFiber *record, void *stack) {
     }
     case 3:
     case 6: {
-        /* Turns the heading about Y by the argument degrees. */
+        /* Turns the heading about Y by the argument (degrees). */
         AlignedMtx44 rotMtx;
         RotYToMtx44(rotMtx.m, (PI_F * ((f32 *) stack)[-1]) / 180.0f);
         RotatePoint(&sweep->anchor, &sweep->anchor, rotMtx.m);

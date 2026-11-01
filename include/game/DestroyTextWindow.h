@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void DestroyTextWindow(void *ptr);
+struct TextWindowState;
+
+void DestroyTextWindow(struct TextWindowState *ptr);
 
 #endif

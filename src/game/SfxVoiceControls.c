@@ -1,4 +1,5 @@
 #include "game/SfxVoiceControls.h"
+#include "game/Actor.h"
 #include "game/SoundSystem.h"
 #include "musyx/musyx.h"
 
@@ -10,7 +11,7 @@
  * Does nothing. ForwardSoundParams3, ForwardSoundParams4 and
  * SpawnActorWithColor call it as their tail.
  */
-void ConfigureSpawnedSfxActor(void *unused1, f32 unused2) {
+void ConfigureSpawnedSfxActor(Actor *unused1, f32 unused2) {
 }
 
 /**

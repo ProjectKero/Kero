@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void CopyTexBindingCacheEntry(void *dest, s32 index);
+struct FlickerTextureAnimation;
+
+void CopyTexBindingCacheEntry(struct FlickerTextureAnimation *dest, s32 index);
 
 #endif

@@ -155,7 +155,7 @@ s32 SubmitCardReadByIdJob(s32 channel, s32 fileNo, void *buffer) {
  * fileStat->fileName, ...) followed by a full CARDRead into `buffer`
  * (see game/CardWorkerThread.c's own opcode-7 case).
  */
-s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, void *buffer) {
+s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *buffer) {
     return QueueCardWorkerJob(channel, 7, (s32) fileStat, (s32) buffer);
 }
 
@@ -172,7 +172,7 @@ s32 SubmitCardReadByNameJob(s32 channel, CARDStat *fileStat, void *buffer) {
  * called with elsewhere for the matching table entry - the
  * write-by-name counterpart of that read.
  */
-s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, void *data) {
+s32 SubmitCardWriteByNameJob(s32 channel, CARDStat *fileStat, SaveCardFile *data) {
     return QueueCardWorkerJob(channel, 8, (s32) fileStat, (s32) data);
 }
 

@@ -12,6 +12,8 @@
 #include <dolphin/mtx.h>
 #include "game/TevSlotOption.h"
 
+struct TexBindingCache;
+
 void SetReflectionCenter(Vec *center);
 void FlushChannelState(void);
 
@@ -36,7 +38,7 @@ void GetChannelMtx(s32 chan, Mtx44 out);
 s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored);
 s32 SetChannelMtx(s32 chan, Mtx44 mtx);
 void SetTexObjCache(TexObjCache *cache);
-void SetTexBindingCacheBase(void *base);
+void SetTexBindingCacheBase(struct TexBindingCache *base);
 
 /* GX-mirroring TevStageRecord/TexCoordGenRecord setters; see src/game/TevStageSetters.c/SetTevSwapModeTable.c for the real
  * field layout and dirty-bit mechanism each one drives. */

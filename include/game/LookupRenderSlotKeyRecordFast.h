@@ -8,6 +8,6 @@
 #include "game/LookupRenderSlotKeyRecordSlow.h"
 #include "game/ResetRenderSlotLookupTable.h"
 
-struct ParsedBlobHeader *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *outVecA, void *outVecB);
+struct ParsedBlobHeader *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, RawWords3 *outVecA, void *outVecB);
 
 #endif

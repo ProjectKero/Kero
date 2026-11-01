@@ -42,7 +42,7 @@ static inline void *BlobOffset(void *base, u32 offset) {
  *   primitives have their binding ids rebased; kept in scene->shapeBlob;
  * - the textures, registered in the scene's texture cache; kept in
  *   scene->texCacheBlob;
- * - the actor event scripts LoadKeroScripts.
+ * - the actor event scripts (LoadKeroScripts).
  * Then frees the blob, rebases the handle's slot ids, stops ambient
  * channels 7 down to 2 and starts the course's ambient tracks on channels
  * 2 and 3 (when set). Always returns 1.

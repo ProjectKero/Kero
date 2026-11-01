@@ -172,7 +172,7 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
  * frog with it, then runs event 3; 3 launches (TickSpiderWebLaunch); 4 puts
  * the web back to rest. A frog held off-centre wobbles while it is held.
  */
-void TickSpiderWeb(void *scene, Actor *actor) {
+void TickSpiderWeb(Scene *scene, Actor *actor) {
     Actor *attached;
     TrampolineExtraData *sub = actor->extraData;
     u16 phase = sub->state;
