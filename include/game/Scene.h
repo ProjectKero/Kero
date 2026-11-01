@@ -258,12 +258,12 @@ typedef struct Scene {
     /* +0x20: singly-linked spawn-queue list head ("B") - nodes pushed via
      * `node->4 = head; head = node` after UnpoolActor (see
      * OpQueueLateTimedShapeNode). Distinct from spawnQueueAHead below
-     * (same push shape, different queue). Released (FreeCodedActorExtraDataResources) and zeroed by
+     * (same push shape, different queue). Released (FreeShapeTexAnimNoisyUVs) and zeroed by
      * ResetScene. */
     void *spawnQueueBHead;
     /* +0x24: singly-linked spawn-queue list head ("A") - see
      * OpQueueEarlyTimedShapeNode.
-     * Released (FreeCodedActorExtraDataResources) and zeroed by ResetScene. */
+     * Released (FreeShapeTexAnimNoisyUVs) and zeroed by ResetScene. */
     void *spawnQueueAHead;
     /* +0x28: the current player's actor while the player-state update runs
      * (LevelStateUpdate and siblings set and clear it). DrawChampionSceneFrame

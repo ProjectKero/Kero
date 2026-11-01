@@ -366,7 +366,7 @@ game/StockedItemTableJapanese.c:
 	.sdata      start:0x8029BD20 end:0x8029BD28
 	.sdata2     start:0x8029DC98 end:0x8029DCC0
 
-game/FreeCodedActorExtraDataResources.c:
+game/ShapeTexAnimAlloc.c:
 	.text       start:0x800638D4 end:0x80063A08
 
 game/LayoutGlyphCells.c:

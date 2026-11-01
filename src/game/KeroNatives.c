@@ -60,7 +60,7 @@
 #include "game/Tube.h"
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
-#include "game/FreeCodedActorExtraDataResources.h"
+#include "game/ShapeTexAnimAlloc.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
 #include "game/GetVecTrackLastFrame.h"
@@ -1640,7 +1640,7 @@ void OpQueueLateTimedShapeNode(KeroFiber *dest, s32 *stack) {
         UnpoolActor(node);
         node->next = g_scene->spawnQueueBHead;
         g_scene->spawnQueueBHead = node;
-        AllocSpawnRangesFromTemplate(node, GetKeroResourceBody(dest->vm, stack[-1]));
+        AllocShapeTexAnimFromTemplate(node, GetKeroResourceBody(dest->vm, stack[-1]));
     }
 }
 
@@ -1651,7 +1651,7 @@ void OpQueueLateTimedShapeNode(KeroFiber *dest, s32 *stack) {
  *
  * Unlinks node stack[-2] and pushes it on g_scene's spawn queue A, then sets up
  * its spawn ranges from the script resource stack[-1], past its first word
- * (AllocSpawnRangesFromTemplate). Does nothing for a NULL node.
+ * (AllocShapeTexAnimFromTemplate). Does nothing for a NULL node.
  */
 void OpQueueEarlyTimedShapeNode(KeroFiber *dest, s32 *stack) {
     Actor *node = (Actor *) stack[-2];
@@ -1660,7 +1660,7 @@ void OpQueueEarlyTimedShapeNode(KeroFiber *dest, s32 *stack) {
         UnpoolActor(node);
         node->next = g_scene->spawnQueueAHead;
         g_scene->spawnQueueAHead = node;
-        AllocSpawnRangesFromTemplate(node, GetKeroResourceBody(dest->vm, stack[-1]));
+        AllocShapeTexAnimFromTemplate(node, GetKeroResourceBody(dest->vm, stack[-1]));
     }
 }
 

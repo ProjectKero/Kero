@@ -37,7 +37,7 @@
 #include "game/ResolveCourseHandle.h"
 #include "doom/z_zone.h"
 #include "game/RenderEngine.h"
-#include "game/FreeCodedActorExtraDataResources.h"
+#include "game/ShapeTexAnimAlloc.h"
 #include "game/ResourceSlotTable.h"
 #include "game/ResetShapeTable.h"
 #include "game/ParticleTasks.h"
@@ -211,10 +211,10 @@ void ResetScene(Scene *scene) {
         RemoveSceneSoundListener();
 
         if (base->spawnQueueAHead != NULL) {
-            FreeCodedActorExtraDataResources(base->spawnQueueAHead);
+            FreeShapeTexAnimNoisyUVs(base->spawnQueueAHead);
         }
         if (base->spawnQueueBHead != NULL) {
-            FreeCodedActorExtraDataResources(base->spawnQueueBHead);
+            FreeShapeTexAnimNoisyUVs(base->spawnQueueBHead);
         }
         base->spawnQueueBHead = NULL;
         base->spawnQueueAHead = NULL;
