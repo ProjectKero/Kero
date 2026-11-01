@@ -24,7 +24,8 @@ Usage:
         object (`@1057+4[1]` = 4 bytes into stack temp @1057).
     --names     also print the GPR virtual registers' object names
                 (`32:screen 33:frogId ... 49:@1047 ...`), from the allocator
-    --graph OUT write the GPR interference graph, simplify order and select
+    --graph OUT write the interference graph (--graph-class GPR|FPR, default
+                GPR), simplify order and select
                 colours as JSON (input for colour_dfs.py)
     --trace T   reuse a trace written earlier instead of compiling
     --write-trace T
@@ -100,6 +101,8 @@ def main():
     ap.add_argument('--write-trace')
     ap.add_argument('--names', action='store_true')
     ap.add_argument('--graph')
+    ap.add_argument('--graph-class', default='GPR', choices=['GPR', 'FPR'],
+                    help='which class --graph writes (default GPR)')
     ap.add_argument('--calls', action='store_true', help="print calls' clobber lists in full")
     a = ap.parse_args()
 
@@ -150,7 +153,8 @@ def main():
         vals = [lines[k] for k in range(fpr, end) if lines[k].startswith('ra.value')]
         print(' '.join(re.sub(r'ra.value v=(\d+).*name=(.*)', r'\1:\2', x) for x in vals))
     if a.graph:
-        g = max(k for k in range(end) if lines[k].startswith('ra.graph cls=4'))
+        cls = {'GPR': 4, 'FPR': 3}[a.graph_class]
+        g = max(k for k in range(end) if lines[k].startswith(f'ra.graph cls={cls}'))
         nodes, p2v, i = {}, {}, g + 1
         while lines[i].startswith('ra.node'):
             m = re.match(r'ra.node v=(\d+) p=(\S+) deg=(\d+) flags=(\S+) color=(-?\d+) n=(.*)', lines[i])
@@ -158,10 +162,10 @@ def main():
                                     n=[int(x) for x in m[6].split(',') if x])
             p2v[m[2]] = int(m[1])
             i += 1
-        while not lines[i].startswith('ra.order cls=4'):
+        while not lines[i].startswith(f'ra.order cls={cls}'):
             i += 1
         order = [p2v[x.split(':')[0]] for x in lines[i].split('v=')[1].split(',') if x]
-        while not lines[i].startswith('ra.select cls=4'):
+        while not lines[i].startswith(f'ra.select cls={cls}'):
             i += 1
         sel = [(p2v[x.split(':')[0]], int(x.split(':')[1])) for x in lines[i].split('v=')[1].split(',') if x]
         json.dump(dict(nodes=nodes, order=order, sel=sel), open(a.graph, 'w'))
