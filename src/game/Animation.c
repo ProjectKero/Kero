@@ -293,12 +293,12 @@ void UpdateScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
             s32 k;
 
             /* Shift by the step minus last frame's minimum, kept on a 1024-unit grid. */
-            shiftU = (s16) (state->u.scroll.minU & 0xFFFFFC00);
-            shiftV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
+            shiftU = state->u.scroll.minU & 0xFFFFFC00;
+            shiftV = state->u.scroll.minV & 0xFFFFFC00;
             state->u.scroll.minV = 0x7FFF;
             state->u.scroll.minU = 0x7FFF;
-            shiftU = (s16) (((s32) stepU) - shiftU);
-            shiftV = (s16) (((s32) stepV) - shiftV);
+            shiftU = ((s32) stepU) - shiftU;
+            shiftV = ((s32) stepV) - shiftV;
             for (k = 0; k < count; k++) {
                 s16 u = (s16) (pair[0] + shiftU);
                 s16 v = (s16) (pair[1] + shiftV);
