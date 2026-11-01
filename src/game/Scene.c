@@ -41,10 +41,10 @@
 #include "game/ResourceSlotTable.h"
 #include "game/ResetShapeTable.h"
 #include "game/ParticleTasks.h"
-#include "game/ResetRenderSlotLookupTable.h"
+#include "game/ResetModelKeyTable.h"
 #include "game/ReleaseAllPoolNodesInArray.h"
 #include "game/AllocActorPool.h"
-#include "game/AllocRenderSlotKeyTable.h"
+#include "game/AllocModelKeyTable.h"
 #include "game/AllocShapeTable.h"
 #include "game/AllocDepthSortedDrawList.h"
 #include "game/SetPoolNodeListHead.h"
@@ -146,7 +146,7 @@ static void InitSceneView(SceneView *view);
  *   +0x54   AllocTexObjCache(0x200)           ClearTexObjCache
  *   +0x58   AllocSceneLightTable(0x40)        RemoveAllSceneLights
  *   +0x5C   AllocDepthSortedDrawList()               (none found)
- *   +0x60   AllocRenderSlotKeyTable(0x80)     ResetRenderSlotLookupTable
+ *   +0x60   AllocModelKeyTable(0x80)     ResetModelKeyTable
  *   +0x64   AllocActorMarkerQueue(0x40)       ResetActorMarkerQueue
  *
  * It also allocates the task manager, links the actor pool to the shape
@@ -167,7 +167,7 @@ Scene *InitScene(void) {
         am->texObjCache = AllocTexObjCache(0x200);
         am->drawStream = AllocDepthSortedDrawList();
         am->vm = AllocKeroVM(4);
-        am->renderSlotLookupTable = AllocRenderSlotKeyTable(0x80);
+        am->modelKeyTable = AllocModelKeyTable(0x80);
         am->markerQueue = AllocActorMarkerQueue(0x40);
         AllocParticleTaskManager(0x50);
 
@@ -225,7 +225,7 @@ void ResetScene(Scene *scene) {
         ClearTexObjCache(base->texObjCache);
         RemoveAllSceneLights(base->lights);
         ResetKeroVM(base->vm);
-        ResetRenderSlotLookupTable(base->renderSlotLookupTable);
+        ResetModelKeyTable(base->modelKeyTable);
         ResetActorMarkerQueue(base->markerQueue);
         ResetParticleTaskManager();
 
@@ -841,7 +841,7 @@ Actor *SpawnSceneModel(Scene *unused, char **msfPath, char *name) {
  * points `activeView` (+0xC) at that widget and returns it.
  */
 SceneView *ActivateSceneView(Scene *scene, s32 index) {
-    scene->views[index].ownerRenderSlot = 0xFFFF;
+    scene->views[index].ownerActorSlot = 0xFFFF;
     RemoveSceneSoundListener();
     return scene->activeView = &scene->views[index];
 }
@@ -857,7 +857,7 @@ SceneView *ActivateSceneView(Scene *scene, s32 index) {
  * the active view, which it returns.
  */
 SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera) {
-    scene->views[index].ownerRenderSlot = owner->actorSlot;
+    scene->views[index].ownerActorSlot = owner->actorSlot;
     if (copyCamera != 0) {
         CopySceneViewCamera(&scene->views[index], scene->activeView);
     } else {
@@ -878,7 +878,7 @@ SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera)
 SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCamera) {
     SceneView *cur = scene->activeView;
 
-    if (cur->ownerRenderSlot != 0xFFFF && cur->ownerRenderSlot == actor->actorSlot) {
+    if (cur->ownerActorSlot != 0xFFFF && cur->ownerActorSlot == actor->actorSlot) {
         if (copyCamera != 0) {
             CopySceneViewCamera(&scene->views[index], cur);
         }

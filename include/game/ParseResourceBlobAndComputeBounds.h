@@ -23,8 +23,8 @@ typedef struct ResourceBlob {
 } ResourceBlob;
 
 /* The 0x60-byte header ParseResourceBlobAndComputeBounds builds and returns
- * as the whole handle (unlike game/InsertRenderSlotKeyRecordSlow.c's/
- * game/InsertRenderSlotKeyRecordFast.c's separate bump-pool-node + heap-copy
+ * as the whole handle (unlike game/InsertModelKeyRecordSlow.c's/
+ * game/InsertModelKeyRecordFast.c's separate bump-pool-node + heap-copy
  * split): the caller's raw `data` blob is copied in immediately after this
  * header, in the SAME Z_Malloc allocation - the returned pointer IS both the
  * header and (at +0x60) the copied blob. */

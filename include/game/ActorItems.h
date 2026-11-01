@@ -1,5 +1,5 @@
-#ifndef GAME_RENDERSLOTITEMS_H
-#define GAME_RENDERSLOTITEMS_H
+#ifndef GAME_ACTORITEMS_H
+#define GAME_ACTORITEMS_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

@@ -180,7 +180,7 @@ game/WorldHub.c:
 	.sbss       start:0x8029C0A8 end:0x8029C0B0
 	.sdata2     start:0x8029D380 end:0x8029D408
 
-game/RenderSlotPose.c:
+game/ModelPose.c:
 	.text       start:0x8004769C end:0x8004838C
 	.data       start:0x80168768 end:0x801687D8
 	.sdata2     start:0x8029D408 end:0x8029D428
@@ -289,7 +289,7 @@ game/BuildAndFlushActorChildren.c:
 	.text       start:0x8005731C end:0x80057EF0
 	.sdata2     start:0x8029DA70 end:0x8029DA78
 
-game/RenderSlotItems.c:
+game/ActorItems.c:
 	.text       start:0x80057EF0 end:0x80058300
 
 game/BlizzardMonster.c:
@@ -2018,14 +2018,14 @@ game/SkyDome.c:
 	.text       start:0x8013A4D4 end:0x8013B410
 	.sdata2     start:0x8029FEB8 end:0x8029FEF0
 
-game/RenderSlotLookup.c:
+game/ModelKeyLookup.c:
 	.text       start:0x8013B410 end:0x8013B5C4
 
 game/ParseResourceBlobAndComputeBounds.c:
 	.text       start:0x8013B5C4 end:0x8013B860
 	.sdata2     start:0x8029FEF0 end:0x8029FEF8
 
-game/RenderSlotKeyTable.c:
+game/ModelKeyTable.c:
 	.text       start:0x8013B860 end:0x8013BBBC
 
 zlib/inftrees.c:

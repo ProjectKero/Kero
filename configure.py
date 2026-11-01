@@ -754,10 +754,10 @@ config.libs = [
             Object(Matching, "game/LilyPad.c"),
             Object(Matching, "game/SpinAnimation.c"),
             Object(Matching, "game/ParticleQuads.c"),
-            Object(NonMatching, "game/DrawWeightBlendedActor.c"),  # fn_8005435C: real address 0x8005435C, size 0xCB4. Same ctx+0x74 render-slot pattern as game/RenderSlotMotion.c. Binds a texture (via slot->4/slot->8 or widget->0xE), then - if an optional ctx+0x78 callback allows it - draws a weight-blended vertex batch (triangles then quads) straight to the WGPIPE, using either a fixed 0x14-byte vertex stride (when widget->0xC bit 0x80 is set) or a computed `weightCount*4+0x14` stride otherwise; each vertex writes `weightCount` (widget->0x2D) extra matrix-index attributes via GXSetArray-registered arrays. NonMatching, first cut - every field offset/call argument confirmed against disasm (including 2 corrected m2c dead-register artifacts: SetChannelMtx's real signature is 2-arg, and the mid-branch BindTexture call forwards the just-compared `slot->8` value, not a literal no-arg call); the many spill/reload round-trips through the many inlined vertex-attribute writes are not expected to land register-exact on a first pass.
+            Object(NonMatching, "game/DrawWeightBlendedActor.c"),  # fn_8005435C: real address 0x8005435C, size 0xCB4. Same ctx+0x74 model extra data pattern as the other model draws. Binds a texture (via slot->4/slot->8 or widget->0xE), then - if an optional ctx+0x78 callback allows it - draws a weight-blended vertex batch (triangles then quads) straight to the WGPIPE, using either a fixed 0x14-byte vertex stride (when widget->0xC bit 0x80 is set) or a computed `weightCount*4+0x14` stride otherwise; each vertex writes `weightCount` (widget->0x2D) extra matrix-index attributes via GXSetArray-registered arrays. NonMatching, first cut - every field offset/call argument confirmed against disasm (including 2 corrected m2c dead-register artifacts: SetChannelMtx's real signature is 2-arg, and the mid-branch BindTexture call forwards the just-compared `slot->8` value, not a literal no-arg call); the many spill/reload round-trips through the many inlined vertex-attribute writes are not expected to land register-exact on a first pass.
             Object(Matching, "game/ElectricBall.c"),
             Object(Matching, "game/BuildAndFlushActorChildren.c"),
-            Object(Matching, "game/RenderSlotItems.c"),
+            Object(Matching, "game/ActorItems.c"),
             Object(Matching, "game/BlizzardMonster.c"),
             Object(Matching, "game/PicwickScreen.c"),
             Object(Matching, "game/DrawShapeAfterLinkedBillboard.c"),
@@ -907,7 +907,7 @@ config.libs = [
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
             Object(Matching, "game/ResetLevelExitGlobals.c"),
             Object(Matching, "game/AllocAnimationNode.c"),
-            Object(Matching, "game/RenderSlotPose.c"),
+            Object(Matching, "game/ModelPose.c"),
         ],
     },
     {
@@ -992,9 +992,9 @@ config.libs = [
             Object(Matching, "game/ParticleBlades.c"),
             Object(Matching, "game/Scene.c"),
             Object(NonMatching, "game/ActorMarkerQueue.c"),
-            Object(Matching, "game/RenderSlotLookup.c"),
+            Object(Matching, "game/ModelKeyLookup.c"),
             Object(NonMatching, "game/ParseResourceBlobAndComputeBounds.c"),  # fn_8013B5C4: first-time decompile (new split - previously unclaimed retail-passthrough range with no source file at all). Sibling of fn_8013B860.c/fn_8013B968.c but a different shape: parses a whole raw resource blob into ONE combined Z_Malloc'd allocation (own 0x60-byte header + copied data, not a separate bump-pool node) and computes an elementwise min/max bounding box over a table of flagged records inside it. See file's own comment for the full disasm-verified 3-pass breakdown. VERIFIED via elfutil.py diff --full on a freshly rebuilt object: byte-length-EXACT (0x29C/668 bytes) but 87/170 raw instruction mismatches (raw_bytes_match confirms 86 real differences) - every mismatch is a pure register-number/addressing-mode substitution, zero control-flow/call-argument/offset differences. Permuter tried (~14000 iterations, 1600->1185 best score) and plateaued short of 0 - not chased further.
-            Object(Matching, "game/RenderSlotKeyTable.c"),
+            Object(Matching, "game/ModelKeyTable.c"),
             Object(NonMatching, "game/SweepCollision.c"),
             Object(Matching, "game/MergeAabbTreeRecursive.c"),
             Object(Matching, "game/TextureCacheFade.c"),

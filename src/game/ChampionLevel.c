@@ -1623,7 +1623,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         {
             s16 *row = g_characterAimReactions[rec->character];
-            SetRenderSlotMarker(rec->parts[0], row[kind], row[kind + 1]);
+            SetModelMarker(rec->parts[0], row[kind], row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, &child1->pos, 100.0f);
         level->flags &= ~(LEVEL_FLAG_FOLLOW_CAMERA | LEVEL_FLAG_REBOUND_CAMERA | LEVEL_FLAG_REWOUND);

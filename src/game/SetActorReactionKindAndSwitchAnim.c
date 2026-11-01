@@ -13,7 +13,7 @@
  * flags bit 0x800, and switches to that pose's animation channel. Poses
  * 0/1 clear flags bit 0x40000000 and use channels 0/2; poses 2-5 clear
  * markerSfx to -1 (without touching the neighbouring byte, unlike
- * SetRenderSlotMarker) and use channels 3-6. Pose 6 and any other value
+ * SetModelMarker) and use channels 3-6. Pose 6 and any other value
  * switch no channel.
  */
 void SetActorReactionKindAndSwitchAnim(Actor *actor, u32 kind) {

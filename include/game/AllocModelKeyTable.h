@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-struct RenderSlotKeyTable *AllocRenderSlotKeyTable(s32 count);
+struct ModelKeyTable *AllocModelKeyTable(s32 count);
 
 #endif

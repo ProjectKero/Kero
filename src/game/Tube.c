@@ -107,7 +107,7 @@ void BuildShapePathExtraData(Actor *actor) {
  *
  * Stores the path's radius, speed and pull (PathExtraData, built just before
  * by BuildShapePathExtraData). Called from OpConfigureActorFromCtx
- * (ConfigureRenderSlotFromCtx) with three script floats.
+ * (ConfigureModelFromCtx) with three script floats.
  */
 void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
     ((PathExtraData *) actor->extraData)->radius = x;

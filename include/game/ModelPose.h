@@ -1,5 +1,5 @@
-#ifndef GAME_RENDERSLOTPOSE_H
-#define GAME_RENDERSLOTPOSE_H
+#ifndef GAME_MODELPOSE_H
+#define GAME_MODELPOSE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

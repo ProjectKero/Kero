@@ -1,5 +1,5 @@
-#ifndef _GAME_RENDERSLOTKEYTABLE
-#define _GAME_RENDERSLOTKEYTABLE
+#ifndef _GAME_MODELKEYTABLE
+#define _GAME_MODELKEYTABLE
 
 #include <dolphin/types.h>
 #include "game/AnimSkeleton.h"
@@ -13,8 +13,8 @@ typedef struct RawWords3 {
  * the bounds ParseResourceBlobAndComputeBounds computed; type 2 (the
  * record chains) holds a heap copy of skeleton data and the skeleton
  * BuildAnimSkeleton built from it. */
-typedef struct RenderSlotKeyNode {
-    struct RenderSlotKeyNode *next; /* 0x00 */
+typedef struct ModelKeyNode {
+    struct ModelKeyNode *next; /* 0x00 */
     u8 type;                        /* 0x04 */
     u8 bucketIndex;                 /* 0x05 */
     void *data;                     /* 0x08 - heap-owned */
@@ -26,17 +26,17 @@ typedef struct RenderSlotKeyNode {
         } bounds;                   /* type 1 */
         AnimSkeleton skeleton;      /* type 2 */
     } body;                         /* 0x10 */
-} RenderSlotKeyNode;
+} ModelKeyNode;
 
-/* The scene's key -> resource lookup table (Scene.renderSlotLookupTable):
+/* The scene's key -> resource lookup table (Scene.modelKeyTable):
  * two 16-bucket hash chains over one bump-allocated node pool. */
-typedef struct RenderSlotKeyTable {
+typedef struct ModelKeyTable {
     s32 capacity;                       /* 0x00 */
     s32 count;                          /* 0x04 */
-    RenderSlotKeyNode *linkBuckets[16];   /* 0x08 - type 1 */
-    RenderSlotKeyNode *recordBuckets[16]; /* 0x48 - type 2 */
-    RenderSlotKeyNode nodes[1];           /* 0x88 - really `capacity` nodes */
-} RenderSlotKeyTable;
+    ModelKeyNode *linkBuckets[16];   /* 0x08 - type 1 */
+    ModelKeyNode *recordBuckets[16]; /* 0x48 - type 2 */
+    ModelKeyNode nodes[1];           /* 0x88 - really `capacity` nodes */
+} ModelKeyTable;
 
 /* A key's bucket: sums of its first four characters. */
 #define MODEL_KEY_HASH(key) (0xD + ((key)[0] << 1) + ((key)[1] >> 1) + (key)[2] + (key)[3])

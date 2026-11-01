@@ -717,7 +717,7 @@ void OpReleaseActor(KeroFiber *dest, s32 *stack) {
  * Sets actor stack[-2]'s render slot to stack[-1] and, for slots up to 640,
  * registers it in g_actorTable[stack[-1] - 1]. Does nothing for a NULL actor.
  */
-void OpSetActorRenderSlot(KeroFiber *record, s32 *stack) {
+void OpSetActorSlot(KeroFiber *record, s32 *stack) {
     s32 base = stack[-2];
 
     if (base != 0) {
@@ -738,7 +738,7 @@ void OpSetActorRenderSlot(KeroFiber *record, s32 *stack) {
  *
  * Returns actor stack[-1]'s render slot.
  */
-void OpGetActorRenderSlot(KeroFiber *dest, s32 *stack) {
+void OpGetActorSlot(KeroFiber *dest, s32 *stack) {
     Actor *actor = (Actor *) stack[-1];
     dest->result = actor->actorSlot;
 }
@@ -847,7 +847,7 @@ void OpSwitchAnimAndHold(KeroFiber *record, s32 *stack) {
  * ends) to stack[-1], setting MODEL_ANIM_HOLD for a negative value and
  * clearing it otherwise. Does nothing without extra data.
  */
-void OpSetRenderSlotPendingAnim(KeroFiber *dest, s32 *stack) {
+void OpSetModelPendingAnim(KeroFiber *dest, s32 *stack) {
     ModelExtraData *extraData = ((Actor *) stack[-2])->extraData;
 
     if (extraData == NULL) {
@@ -888,7 +888,7 @@ void OpGetActorAnimIndex(KeroFiber *dest, s32 *stack) {
  *
  * Returns the first word of actor stack[-1]'s extraData, or 0 if it has none.
  */
-void OpGetRenderSlotFlags(KeroFiber *dest, s32 *stack) {
+void OpGetModelFlags(KeroFiber *dest, s32 *stack) {
     Actor *actor = (Actor *) stack[-1];
     void *extraData = actor->extraData;
 
@@ -3311,7 +3311,7 @@ void OpGetResultsCharacterPart(KeroFiber *record, s32 *stack) {
  *
  * Returns the modelKind of actor stack[-1] if it is a render-slot actor, else -1.
  */
-void OpGetRenderSlotModelKind(KeroFiber *dest, s32 *stack) {
+void OpGetModelKind(KeroFiber *dest, s32 *stack) {
     Actor *actor = (Actor *) stack[-1];
 
     dest->result = -1;

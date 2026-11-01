@@ -114,7 +114,7 @@ void RotatePoint(register void *dst, register void *src, register void *mtx) {
  * Gekko paired-single asm.
  *
  * Callers: DrawItemListSetup, TestPointWithinScaledRadiusOfAabb,
- * TestPointInsideConvexFaceRegion, game/RenderSlotItems.c.
+ * TestPointInsideConvexFaceRegion, game/ActorItems.c.
  */
 void TransformPoint(register void *dst, register void *pt, register void *mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;

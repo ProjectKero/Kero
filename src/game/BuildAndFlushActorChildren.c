@@ -9,7 +9,7 @@
 #include "game/ClassifyAabbCorners.h"
 #include "game/RenderPipeline.h"
 #include "game/TransformPoints.h"
-#include "game/RenderSlotItems.h"
+#include "game/ActorItems.h"
 #include "game/AlignedMtx44.h"
 #include "game/Scene.h"
 #include "game/Actor.h"

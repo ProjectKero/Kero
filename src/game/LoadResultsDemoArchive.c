@@ -12,8 +12,8 @@
 #include "game/LoadResultsDemoArchive.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/ModelExtraData.h"
-#include "game/InsertRenderSlotKeyRecordFast.h"
-#include "game/InsertRenderSlotKeyRecordSlow.h"
+#include "game/InsertModelKeyRecordFast.h"
+#include "game/InsertModelKeyRecordSlow.h"
 #include "game/ResultsScreenContext.h"
 #include "game/Results.h"
 #include "game/Scene.h"
@@ -133,12 +133,12 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
 
                         if (actor != NULL) {
                             Scene *scene = g_scene;
-                            ParsedBlobHeader *link = InsertRenderSlotKeyRecordFast(scene->renderSlotLookupTable, "item", data, size, &actor->extentMin, &actor->extentMax);
+                            ParsedBlobHeader *link = InsertModelKeyRecordFast(scene->modelKeyTable, "item", data, size, &actor->extentMin, &actor->extentMax);
 
                             Z_Free(data);
                             data = InflateArchiveSection(archive, 4, &size);
                             if (data != NULL) {
-                                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(scene->renderSlotLookupTable, "item", data, size, link->skeletonData);
+                                AnimSkeleton *rec = InsertModelKeyRecordSlow(scene->modelKeyTable, "item", data, size, link->skeletonData);
 
                                 *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
                                 Z_Free(data);
@@ -161,12 +161,12 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
 
                     if (actor != NULL) {
                         Scene *scene = g_scene;
-                        ParsedBlobHeader *link = InsertRenderSlotKeyRecordFast(scene->renderSlotLookupTable, "box", data, size, &actor->extentMin, &actor->extentMax);
+                        ParsedBlobHeader *link = InsertModelKeyRecordFast(scene->modelKeyTable, "box", data, size, &actor->extentMin, &actor->extentMax);
 
                         Z_Free(data);
                         data = InflateArchiveSection(archive, 6, &size);
                         if (data != NULL) {
-                            AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(scene->renderSlotLookupTable, "box", data, size, link->skeletonData);
+                            AnimSkeleton *rec = InsertModelKeyRecordSlow(scene->modelKeyTable, "box", data, size, link->skeletonData);
 
                             *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
                             Z_Free(data);

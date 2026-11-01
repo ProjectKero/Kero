@@ -37,8 +37,8 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     SetActorPosZ, /* 0x118 */
     OpAllocActor, /* 0x119 */
     OpReleaseActor, /* 0x11A */
-    OpSetActorRenderSlot, /* 0x11B */
-    OpGetActorRenderSlot, /* 0x11C */
+    OpSetActorSlot, /* 0x11B */
+    OpGetActorSlot, /* 0x11C */
     OpSetAnimationKind, /* 0x11D */
     OpSetAnimationTracks, /* 0x11E */
     OpSetAnimationTarget, /* 0x11F */
@@ -199,9 +199,9 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpCopySceneSlotView, /* 0x1BA */
     OpPlaceFollowViewEye, /* 0x1BB */
     OpSwitchAnimAndLoop, /* 0x1BC */
-    OpSetRenderSlotPendingAnim, /* 0x1BD */
+    OpSetModelPendingAnim, /* 0x1BD */
     OpGetActorAnimIndex, /* 0x1BE */
-    OpGetRenderSlotFlags, /* 0x1BF */
+    OpGetModelFlags, /* 0x1BF */
     OpFaceToward, /* 0x1C0 */
     OpSetActorSubtype, /* 0x1C1 */
     OpSetNumberPopupMode, /* 0x1C2 */
@@ -432,7 +432,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpAddTargetBox, /* 0x2A3 */
     OpCountActorChainLength, /* 0x2A4 */
     OpGetResultsCharacterPart, /* 0x2A5 */
-    OpGetRenderSlotModelKind, /* 0x2A6 */
+    OpGetModelKind, /* 0x2A6 */
     OpSwitchAnimAndHold, /* 0x2A7 */
     OpStartSceneView, /* 0x2A8 */
     OpHandOverSceneView, /* 0x2A9 */

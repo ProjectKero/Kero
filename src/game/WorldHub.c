@@ -57,7 +57,7 @@
 #include "game/CreateTextWindow.h"
 #include "game/SetTextWindowBuffer.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/RenderSlotPose.h"
+#include "game/ModelPose.h"
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/WidgetRecords.h"

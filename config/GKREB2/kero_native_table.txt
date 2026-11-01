@@ -39,8 +39,8 @@
 24 SetActorPosZ
 25 OpAllocActor
 26 OpReleaseActor
-27 OpSetActorRenderSlot
-28 OpGetActorRenderSlot
+27 OpSetActorSlot
+28 OpGetActorSlot
 29 OpSetAnimationKind
 30 OpSetAnimationTracks
 31 OpSetAnimationTarget
@@ -201,9 +201,9 @@
 186 OpCopySceneSlotView
 187 OpPlaceFollowViewEye
 188 OpSwitchAnimAndLoop
-189 OpSetRenderSlotPendingAnim
+189 OpSetModelPendingAnim
 190 OpGetActorAnimIndex
-191 OpGetRenderSlotFlags
+191 OpGetModelFlags
 192 OpFaceToward
 193 OpSetActorSubtype
 194 OpSetNumberPopupMode
@@ -434,7 +434,7 @@
 419 OpAddTargetBox
 420 OpCountActorChainLength
 421 OpGetResultsCharacterPart
-422 OpGetRenderSlotModelKind
+422 OpGetModelKind
 423 OpSwitchAnimAndHold
 424 OpStartSceneView
 425 OpHandOverSceneView

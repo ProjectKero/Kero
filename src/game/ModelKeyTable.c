@@ -1,14 +1,14 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "doom/z_zone.h"
-#include "game/AllocRenderSlotKeyTable.h"
-#include "game/RenderSlotKeyTable.h"
-#include "game/ResetRenderSlotLookupTable.h"
+#include "game/AllocModelKeyTable.h"
+#include "game/ModelKeyTable.h"
+#include "game/ResetModelKeyTable.h"
 #include "game/AnimSkeleton.h"
 #include <stddef.h>
-#include "game/InsertRenderSlotKeyRecordFast.h"
+#include "game/InsertModelKeyRecordFast.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
-#include "game/InsertRenderSlotKeyRecordSlow.h"
+#include "game/InsertModelKeyRecordSlow.h"
 
 static inline void *AllocFromGameHeap(s32 size) {
     return Z_Malloc(size);
@@ -22,13 +22,13 @@ static inline void *AllocFromGameHeap(s32 size) {
  * Allocates a `count*0x30+0x88`-byte buffer via Z_Malloc, zeroes
  * it, and on success stores `count` at offset 0.
  */
-RenderSlotKeyTable *AllocRenderSlotKeyTable(s32 count) {
+ModelKeyTable *AllocModelKeyTable(s32 count) {
     s32 size = count * 0x30 + 0x88;
     void *buf = AllocFromGameHeap(size);
 
     if (buf != NULL) {
         memset(buf, 0, size);
-        ((RenderSlotKeyTable *) buf)->capacity = count;
+        ((ModelKeyTable *) buf)->capacity = count;
     }
     return buf;
 }
@@ -38,9 +38,9 @@ RenderSlotKeyTable *AllocRenderSlotKeyTable(s32 count) {
  * @note Size: 0xDC
  * @note Match: 100%
  *
- * Teardown/reset counterpart of AllocRenderSlotKeyTable. Sole caller:
- * ResetScene, on `g_scene->renderSlotLookupTable` (allocated via
- * `AllocRenderSlotKeyTable(0x80)` in InitScene).
+ * Teardown/reset counterpart of AllocModelKeyTable. Sole caller:
+ * ResetScene, on `g_scene->modelKeyTable` (allocated via
+ * `AllocModelKeyTable(0x80)` in InitScene).
  *
  * Clears `count`, then for each of the 16 buckets: frees the data of every
  * node on the link ("fast") chain and clears the bucket head, then frees
@@ -49,9 +49,9 @@ RenderSlotKeyTable *AllocRenderSlotKeyTable(s32 count) {
  * not freed: they live in the table's `nodes` array, which is then zeroed
  * (all `capacity` of them). `count` is cleared a second time at the end.
  */
-void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
+void ResetModelKeyTable(ModelKeyTable *table) {
     s32 i;
-    RenderSlotKeyNode *node;
+    ModelKeyNode *node;
 
     table->count = 0;
 
@@ -73,7 +73,7 @@ void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
         table->recordBuckets[i] = NULL;
     }
 
-    memset(table->nodes, 0, table->capacity * sizeof(RenderSlotKeyNode));
+    memset(table->nodes, 0, table->capacity * sizeof(ModelKeyNode));
     table->count = 0;
 }
 
@@ -88,8 +88,8 @@ void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
  * copies the two bounds vectors out. Returns the parsed data, or NULL (the
  * node is then left allocated but unlinked).
  */
-ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB) {
-    RenderSlotKeyNode *node;
+ParsedBlobHeader *InsertModelKeyRecordFast(ModelKeyTable *table, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB) {
+    ModelKeyNode *node;
     void *result;
     u8 bucket;
     u32 count;
@@ -125,7 +125,7 @@ ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
 }
 
 // Allocates the record copy's buffer.
-static inline void *AllocRenderSlotCopy(s32 size) {
+static inline void *AllocModelCopy(s32 size) {
     return Z_Malloc(size);
 }
 
@@ -138,11 +138,11 @@ static inline void *AllocRenderSlotCopy(s32 size) {
  * from the copy with BuildAnimSkeleton; if that succeeds, links the node
  * into its record bucket under `key` (the string must outlive the table),
  * writes the skeleton data to `outData` and returns the node's skeleton,
- * like LookupRenderSlotKeyRecordSlow. Returns NULL if either step fails.
+ * like LookupModelKeyRecordSlow. Returns NULL if either step fails.
  */
-AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void **outData) {
-    void *copy = AllocRenderSlotCopy(dataSize);
-    RenderSlotKeyNode *node;
+AnimSkeleton *InsertModelKeyRecordSlow(ModelKeyTable *table, const char *key, void *data, s32 dataSize, void **outData) {
+    void *copy = AllocModelCopy(dataSize);
+    ModelKeyNode *node;
     s32 hash;
     s32 bucket;
     void *result;

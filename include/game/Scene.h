@@ -2,12 +2,12 @@
 #define GAME_SCENE_H
 
 #include <dolphin/types.h>
-#include "game/RenderSlotKeyTable.h"
-#include "game/InsertRenderSlotKeyRecordFast.h"
-#include "game/InsertRenderSlotKeyRecordSlow.h"
-#include "game/LookupRenderSlotKeyRecordFast.h"
-#include "game/LookupRenderSlotKeyRecordSlow.h"
-#include "game/ResetRenderSlotLookupTable.h"
+#include "game/ModelKeyTable.h"
+#include "game/InsertModelKeyRecordFast.h"
+#include "game/InsertModelKeyRecordSlow.h"
+#include "game/LookupModelKeyRecordFast.h"
+#include "game/LookupModelKeyRecordSlow.h"
+#include "game/ResetModelKeyTable.h"
 #include "game/TexObjCache.h"
 #include "game/ActorMarkerQueue.h"
 #include "game/AllocActorMarkerQueue.h"
@@ -107,7 +107,7 @@ typedef struct SceneView {
     u8 status;       /* +0x2F0: a SceneViewMode; cleared on every widget by ResetScene */
     u8 orbitFlags;   /* +0x2F1: 1 the last eye step was pushed out of the level geometry,
                       * 2 the eye is closing in on eyeGoal; cleared when a mode starts */
-    u16 ownerRenderSlot;  /* +0x2F2: set to 0xFFFF by ActivateSceneView when the widget is activated */
+    u16 ownerActorSlot;  /* +0x2F2: set to 0xFFFF by ActivateSceneView when the widget is activated */
     Vec targetOffset;        /* +0x2F4: added to the followed actor's position */
     struct Actor *followTarget; /* +0x300 */
     Vec lookTarget;          /* +0x304: where the camera points */
@@ -296,11 +296,11 @@ typedef struct Scene {
     /* +0x58 */
     SceneLightTable *lights;
     struct DepthSortedDrawList *drawStream; /* +0x5C: the depth-sorted draw list each view draws from */
-    /* +0x60: the render-slot-by-key lookup table - AllocRenderSlotKeyTable(0x80)
-     * in InitScene, released via ResetRenderSlotLookupTable in
-     * ResetScene. Looked up via LookupRenderSlotKeyRecordFast/
-     * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in AllocActorFromKey. */
-    RenderSlotKeyTable *renderSlotLookupTable;
+    /* +0x60: the render-slot-by-key lookup table - AllocModelKeyTable(0x80)
+     * in InitScene, released via ResetModelKeyTable in
+     * ResetScene. Looked up via LookupModelKeyRecordFast/
+     * LookupModelKeyRecordSlow/InsertModelKeyRecordFast/InsertModelKeyRecordSlow in AllocActorFromKey. */
+    ModelKeyTable *modelKeyTable;
     ActorMarkerQueue *markerQueue;   /* +0x64 */
     /* +0x68 / +0x6C: both lazily-allocated pointers, freed via
      * Z_Free (each only if non-NULL, then nulled) by

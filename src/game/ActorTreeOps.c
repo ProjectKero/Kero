@@ -27,11 +27,11 @@
 #include "game/AllocShapeVertexBuffer.h"
 #include "game/ShapeSkinning.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/RenderSlotKeyTable.h"
-#include "game/InsertRenderSlotKeyRecordFast.h"
-#include "game/InsertRenderSlotKeyRecordSlow.h"
-#include "game/LookupRenderSlotKeyRecordFast.h"
-#include "game/LookupRenderSlotKeyRecordSlow.h"
+#include "game/ModelKeyTable.h"
+#include "game/InsertModelKeyRecordFast.h"
+#include "game/InsertModelKeyRecordSlow.h"
+#include "game/LookupModelKeyRecordFast.h"
+#include "game/LookupModelKeyRecordSlow.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/ActorPool.h"
@@ -152,9 +152,9 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
     RawWords3 vecA;
     RawWords3 vecB;
 
-    link = LookupRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, key, &vecA, &vecB);
+    link = LookupModelKeyRecordFast(mgr->modelKeyTable, key, &vecA, &vecB);
     if (link != NULL) {
-        AnimSkeleton *rec = LookupRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, link->skeletonData);
+        AnimSkeleton *rec = LookupModelKeyRecordSlow(mgr->modelKeyTable, key, link->skeletonData);
         *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
     } else {
         s32 size;
@@ -164,11 +164,11 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
             s32 modelOffset = blob->modelOffset;
             s32 skeletonOffset = blob->skeletonOffset;
 
-            link = InsertRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, key, (u8 *) blob + modelOffset, skeletonOffset - modelOffset, &vecA, &vecB);
+            link = InsertModelKeyRecordFast(mgr->modelKeyTable, key, (u8 *) blob + modelOffset, skeletonOffset - modelOffset, &vecA, &vecB);
             if (link != NULL) {
                 s32 off2b = blob->skeletonOffset;
                 s32 endOffset = blob->endOffset;
-                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, (u8 *) blob + off2b, endOffset - off2b, link->skeletonData);
+                AnimSkeleton *rec = InsertModelKeyRecordSlow(mgr->modelKeyTable, key, (u8 *) blob + off2b, endOffset - off2b, link->skeletonData);
                 *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
             }
 

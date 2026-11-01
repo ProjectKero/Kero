@@ -120,7 +120,7 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
  * and writes 2 fields of its ModelExtraData: markerSfx (+0x114)
  * and markerTime (+0x7E).
  */
-void SetRenderSlotMarker(Actor *actor, s16 markerSfx, s16 markerTime) {
+void SetModelMarker(Actor *actor, s16 markerSfx, s16 markerTime) {
     void *extraData = ((Actor *) actor)->extraData;
 
     ((ModelExtraData *) extraData)->markerSfx = markerSfx;

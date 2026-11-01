@@ -45,7 +45,7 @@ extern char *g_wantChoiceJp[];
 
 /* Aim reaction values, one row per record kind (the record's byte at +3).
  * The reaction code k (0, 2, 4 or 6) selects the pair [k], [k + 1] passed
- * to SetRenderSlotMarker. */
+ * to SetModelMarker. */
 extern s16 g_characterAimReactions[20][8];
 
 /* The characters' names, per language: each entry is that language's

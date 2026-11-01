@@ -22,7 +22,7 @@
 #include "game/DrawQuad.h"
 #include "game/WorldHubState.h"
 #include "game/ModelExtraData.h"
-#include "game/RenderSlotPose.h"
+#include "game/ModelPose.h"
 #include "game/ChampionLevel.h"
 
 void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt);

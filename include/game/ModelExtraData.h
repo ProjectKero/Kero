@@ -65,7 +65,7 @@ typedef struct ModelExtraData {
                       * fly-jump crouch, the textured-surface roll), or the ground reach fraction
                       * that scales the root motion's stride (the swing poses) */
     f32 crouchDuration; /* 0x14: seconds the crouch before a jump to a fly lasts (0.7) */
-    f32 scale;       /* 0x18: default kRenderSlotDefaultScale, mirrored at 0xC4 */
+    f32 scale;       /* 0x18: default kModelDefaultScale, mirrored at 0xC4 */
     struct Actor *groundNode; /* 0x1C: the node the actor was last found standing on (a conveyor belt's, for the conveyor-belt movement state) */
     Vec replayEndPos; /* 0x20: movement state 5 puts the actor here once its replay reaches replayPathEnd */
     union {

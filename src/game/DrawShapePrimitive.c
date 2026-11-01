@@ -325,7 +325,7 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
  * @note Size: 0x4
  * @note Match: 100%
  *
- * No-op stub. game/RenderSlotItems.c calls this (with 3 arguments, all discarded) when a record's flags
+ * No-op stub. game/ActorItems.c calls this (with 3 arguments, all discarded) when a record's flags
  * bit 3 is set, instead of the sibling DrawShapePrimitiveWithVertices handler used
  * otherwise.
  */

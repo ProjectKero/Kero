@@ -23,7 +23,7 @@
 #include "game/ActorMovement.h"
 #include "game/ShapeSkinning.h"
 #include "game/ModelExtraData.h"
-#include "game/RenderSlotPose.h"
+#include "game/ModelPose.h"
 #include "game/ActorWalker.h"
 
 typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);

@@ -7,7 +7,7 @@
 
 struct ShapePrimitive;
 
-/* Does nothing. Its sole caller (game/RenderSlotItems.c) passes the actor,
+/* Does nothing. Its sole caller (game/ActorItems.c) passes the actor,
  * the item and a vertex buffer. */
 void SkipAltShapePrimitive(Actor *node, void *item, void *vertices);
 

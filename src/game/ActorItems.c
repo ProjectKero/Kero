@@ -7,7 +7,7 @@
 #include "game/ActorAlloc.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/DepthSortedDrawList.h"
-#include "game/RenderSlotItems.h"
+#include "game/ActorItems.h"
 #include "game/GrowBounds.h"
 #include "game/PsVec.h"
 #include "game/Actor.h"

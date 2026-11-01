@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include "game/RenderSlotKeyTable.h"
-#include "game/LookupRenderSlotKeyRecordFast.h"
+#include "game/ModelKeyTable.h"
+#include "game/LookupModelKeyRecordFast.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
-#include "game/LookupRenderSlotKeyRecordSlow.h"
+#include "game/LookupModelKeyRecordSlow.h"
 #include "game/AnimSkeleton.h"
 
 /**
@@ -15,9 +15,9 @@
  * on a match copies the node's two bounds vectors to `outVecA`/`outVecB`
  * and returns its data, else returns NULL.
  */
-ParsedBlobHeader *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, RawWords3 *outVecA, void *outVecB) {
+ParsedBlobHeader *LookupModelKeyRecordFast(ModelKeyTable *table, const char *key, RawWords3 *outVecA, void *outVecB) {
     s32 hash = MODEL_KEY_HASH(key);
-    RenderSlotKeyNode *node = table->linkBuckets[(hash >> 3) & 0xF];
+    ModelKeyNode *node = table->linkBuckets[(hash >> 3) & 0xF];
 
     for (; node != NULL; node = node->next) {
         if (node->key != NULL && strcmp(node->key, key) == 0) {
@@ -38,9 +38,9 @@ ParsedBlobHeader *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
  * a match writes the node's value to `outData` and returns its record,
  * else returns NULL.
  */
-AnimSkeleton *LookupRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void **outData) {
+AnimSkeleton *LookupModelKeyRecordSlow(ModelKeyTable *table, const char *key, void **outData) {
     s32 hash = MODEL_KEY_HASH(key);
-    RenderSlotKeyNode *node = table->recordBuckets[(hash >> 3) & 0xF];
+    ModelKeyNode *node = table->recordBuckets[(hash >> 3) & 0xF];
 
     for (; node != NULL; node = node->next) {
         if (node->key != NULL && strcmp(node->key, key) == 0) {
