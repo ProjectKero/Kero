@@ -80,8 +80,8 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
     extra->dome = dome;
     extra->saucer = saucer;
     extra->beam = beamActor;
-    extra->dome->flags |= ACTOR_FLAG_ARRAY_TABLE;
-    extra->saucer->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    extra->dome->flags |= ACTOR_FLAG_NO_FADE;
+    extra->saucer->flags |= ACTOR_FLAG_NO_FADE;
     SnapActorToGroundHeight(extra->model);
     ScaleAddVec(&extra->home, &model->rot[2], 2.0f, &model->pos);
     extra->pos.x = extra->home.x;

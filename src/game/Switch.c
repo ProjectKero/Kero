@@ -107,8 +107,8 @@ Actor *InitSwitch(Actor *owner, Actor *partner) {
     extra->lift->callback = BindSwitchSecondTexture;
     partner->flags |= ACTOR_FLAG_HAS_EVENT;
     partner->eventIndex = owner->eventIndex;
-    owner->flags |= ACTOR_FLAG_ARRAY_TABLE;
-    partner->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    owner->flags |= ACTOR_FLAG_NO_FADE;
+    partner->flags |= ACTOR_FLAG_NO_FADE;
     list->actors[list->count] = partner;
     list->count += 1;
     return owner;

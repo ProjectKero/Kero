@@ -64,10 +64,10 @@ void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *se
     secondExtra->dest = second;
     firstExtra->partB = firstAux;
     secondExtra->partB = secondAux;
-    first->flags |= ACTOR_FLAG_ARRAY_TABLE;
-    second->flags |= ACTOR_FLAG_ARRAY_TABLE;
-    firstAux->flags |= ACTOR_FLAG_ARRAY_TABLE;
-    secondAux->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    first->flags |= ACTOR_FLAG_NO_FADE;
+    second->flags |= ACTOR_FLAG_NO_FADE;
+    firstAux->flags |= ACTOR_FLAG_NO_FADE;
+    secondAux->flags |= ACTOR_FLAG_NO_FADE;
     firstExtra->logA = AllocChildActorWithShapeRecordBuffer(first);
     secondExtra->logA = AllocChildActorWithShapeRecordBuffer(second);
     firstExtra->logB = AllocChildActorWithShapeRecordBuffer(firstAux);

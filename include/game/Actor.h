@@ -118,8 +118,8 @@ typedef struct Actor {
 #define ACTOR_FLAG_SHAPE_KIND_MASK 0x00000003 /* 0/1=box, 2=sphere, 3=capsule (TestVerticalProbeVsActor etc.) */
 #define ACTOR_FLAG_SOLID 0x00000004 /* walkers collide with it: TestPointVsActor candidates, pushed out of by
                                      * PushSweepEndOutOfNode; gadgets clear it while they hold or launch the player */
-#define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* has an array-table entry chain (ResolveActorSweepCollision) */
-#define ACTOR_FLAG_ARRAY_TABLE 0x00000020 /* per-entry: participates in the array-table walk (TestPointVsActor) */
+#define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* taken out of the octree onto Scene.detachedTableNodes (DetachFlaggedSceneNodes); the sweep queries skip it */
+#define ACTOR_FLAG_NO_FADE 0x00000020 /* never faded when it blocks the camera's view of the focus (DrawModelNodes); set on the gadgets */
 #define ACTOR_FLAG_HIDDEN 0x00000040 /* not drawn: every draw path of DrawRenderTree/DrawTransformedSubtree skips it */
 #define ACTOR_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsActor) */
 #define ACTOR_FLAG_STEPPABLE 0x00000100 /* "step up onto this instead of colliding" (ResolveSweepVsCapsuleNode/ResolveActorSweepCollision) */

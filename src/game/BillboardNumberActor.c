@@ -186,7 +186,7 @@ void InitBonusBubble(Actor *node) {
     extra->scaleBase = node->scale;
     extra->state = BONUS_BUBBLE_WAITING;
     node->drawKind = 9;
-    node->flags |= ACTOR_FLAG_SCALED | ACTOR_FLAG_NOT_WALL | ACTOR_FLAG_ARRAY_TABLE;
+    node->flags |= ACTOR_FLAG_SCALED | ACTOR_FLAG_NOT_WALL | ACTOR_FLAG_NO_FADE;
     node->callback = ApplySharedTexMtxTexGen;
 }
 

@@ -55,7 +55,7 @@ Actor *InitMeteorCrater(Actor *actor, Actor *target, f32 value) {
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_METEOR_CRATER);
     ext = actor->extraData;
-    actor->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    actor->flags |= ACTOR_FLAG_NO_FADE;
     ext->marker = actor;
     ext->meteor = target;
     ext->radius = value;

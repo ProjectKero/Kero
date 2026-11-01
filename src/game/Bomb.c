@@ -58,7 +58,7 @@ void InitBomb(Actor *ctx, f32 launchSpeed) {
     extra->unused3E = 0;
 
     ctx->callback = ApplyBombGlowColor;
-    ctx->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    ctx->flags |= ACTOR_FLAG_NO_FADE;
 }
 
 /**

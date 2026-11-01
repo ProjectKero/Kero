@@ -133,7 +133,7 @@ Actor *InitChomp(Actor *ctx) {
     if (ctx->flags & ACTOR_FLAG_SCALED) {
         g_chompGrabRadius *= ctx->scale.x;
     }
-    ctx->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    ctx->flags |= ACTOR_FLAG_NO_FADE;
     return ctx;
 }
 

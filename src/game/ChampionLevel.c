@@ -327,7 +327,7 @@ void FinishChampionLevelLoad(LevelData *level) {
     level->sparkNode = SpawnSparkleNode();
     level->glowRingNode = SpawnGlowRingNode();
     level->itemIcon = AllocActor(ACTOR_TYPE_SHAPE, 0, -1);
-    (level->itemIcon)->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN | ACTOR_FLAG_ARRAY_TABLE;
+    (level->itemIcon)->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN | ACTOR_FLAG_NO_FADE;
     level->activeItem = -1;
     level->finishedCount = 0;
     level->activePlayer = 0;

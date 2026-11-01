@@ -126,7 +126,7 @@ void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
         actor->flags |= ACTOR_FLAG_SCALED;
     }
 
-    actor->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    actor->flags |= ACTOR_FLAG_NO_FADE;
     FlagParentGroup(actor);
 
     {

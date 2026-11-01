@@ -57,7 +57,7 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_LAUNCH_PAD);
     extra = actor->extraData;
-    actor->flags |= ACTOR_FLAG_ARRAY_TABLE;
+    actor->flags |= ACTOR_FLAG_NO_FADE;
     extra->radius = value;
     extra->timer = 0.0f;
     extra->timer = 0.0f;
