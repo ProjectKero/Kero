@@ -13,7 +13,7 @@ struct Actor;
 #define SPIDERWEB_REBOUND 2  /* the web springs back, launching the holder */
 #define SPIDERWEB_DONE 3
 
-/* TrampolineExtraData.state of a scripted web (code 0x13, TickSpiderWeb); PickedActors' webs use SPIDERWEB_* above. */
+/* TrampolineExtraData.state of a scripted web (code 0x13, TickSpiderWeb); Trampoline.c's webs use SPIDERWEB_* above. */
 #define SPIDER_WEB_STATE_IDLE 0
 #define SPIDER_WEB_STATE_WAIT_LANDING 1 /* a frog is held; waits for it to land on a spoke */
 #define SPIDER_WEB_STATE_PRESS 2        /* presses the spoke down along a cosine for 0.8 seconds, then runs event 3 */
@@ -34,7 +34,7 @@ typedef struct TrampolineExtraData {
     f32 idleTimer;        /* 0x24: seconds the web has sat empty after its last bounce */
     f32 radius;           /* 0x28: scales the ring's points; the reach of FindNearestShapePoint */
     u16 sides;            /* 0x2C: which half of the web was hit (HitSpiderWeb) */
-    u16 picked;           /* 0x2E: 1 once PlaceActorsAtRandomCandidates has put an actor on it */
+    u16 hasSpider;        /* 0x2E: 1 once PlaceSpidersUnderRandomWebs has put a spider under it */
     f32 amplitude;        /* 0x30: how far the pressed spoke is moved at the deepest */
     f32 depth;            /* 0x34: where it sinks to (negative) */
     f32 normalY;          /* 0x38: the up component of the rebuilt vertex normals */

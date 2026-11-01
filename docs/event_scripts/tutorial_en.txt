@@ -3603,7 +3603,7 @@ L05F9F:
   05FAA  0x001b  OpPushLocalRef 2
   05FAC  0x0032  OpPushLocal -3
   05FAE  0x0019  OpPushImmediate16 1
-  05FB0  0x0281  native OpIsSpiderwebPicked
+  05FB0  0x0281  native OpIsSpiderUnderWeb
   05FB1  0x001c  OpPop
   05FB2  0x001c  OpPop
   05FB3  0x002c  OpPushResult

@@ -323,12 +323,12 @@ void OpAppendTrailBufferEntry(KeroFiber *record, s32 *stack);
 void OpResetTrailBufferAndComputeScale(KeroFiber *record, s32 *stack);
 void OpInitFrogLauncher(KeroFiber *record, s32 *stack);
 void OpInitLilyPad(KeroFiber *dest, s32 *stack);
-void OpIsSpiderwebPicked(KeroFiber *dest, s32 *stack);
+void OpIsSpiderUnderWeb(KeroFiber *dest, s32 *stack);
 
-void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, s32 *stack);
-void OpPushCandidateActor(KeroFiber *owner, s32 *stack);
+void OpPlaceSpidersUnderRandomWebs(KeroFiber *owner, s32 *stack);
+void OpAddSpiderWebCandidate(KeroFiber *owner, s32 *stack);
 
-void OpLoadPickedActors(KeroFiber *dest, s32 *stack);
+void OpLoadSpiders(KeroFiber *dest, s32 *stack);
 void OpInitTrampoline(KeroFiber *record, s32 *stack);
 void OpGetFlyKind(KeroFiber *dest, s32 *stack);
 void OpInitFly(KeroFiber *record, s32 *stack);

@@ -3660,7 +3660,7 @@ L0600C:
   06013  0x001b  OpPushLocalRef 2
   06015  0x0032  OpPushLocal -3
   06017  0x0019  OpPushImmediate16 1
-  06019  0x0281  native OpIsSpiderwebPicked
+  06019  0x0281  native OpIsSpiderUnderWeb
   0601A  0x001c  OpPop
   0601B  0x001c  OpPop
   0601C  0x002c  OpPushResult
@@ -4840,7 +4840,7 @@ L06CCD:
   06E07  0x0019  OpPushImmediate16 211
   06E09  0x0032  OpPushLocal 4
   06E0B  0x0019  OpPushImmediate16 2
-  06E0D  0x027e  native OpLoadPickedActors
+  06E0D  0x027e  native OpLoadSpiders
   06E0E  0x001d  OpDrop 2
   06E10  0x001c  OpPop
   06E11  0x0032  OpPushLocal 4
@@ -4868,7 +4868,7 @@ L06E2C:
   06E32  0x001c  OpPop
   06E33  0x002c  OpPushResult
   06E34  0x0019  OpPushImmediate16 1
-  06E36  0x027f  native OpPushCandidateActor
+  06E36  0x027f  native OpAddSpiderWebCandidate
   06E37  0x001c  OpPop
   06E38  0x001c  OpPop
   06E39  0x0019  OpPushImmediate16 51
@@ -4878,7 +4878,7 @@ L06E2C:
   06E3F  0x001c  OpPop
   06E40  0x002c  OpPushResult
   06E41  0x0019  OpPushImmediate16 1
-  06E43  0x027f  native OpPushCandidateActor
+  06E43  0x027f  native OpAddSpiderWebCandidate
   06E44  0x001c  OpPop
   06E45  0x001c  OpPop
   06E46  0x0019  OpPushImmediate16 52
@@ -4888,7 +4888,7 @@ L06E2C:
   06E4C  0x001c  OpPop
   06E4D  0x002c  OpPushResult
   06E4E  0x0019  OpPushImmediate16 1
-  06E50  0x027f  native OpPushCandidateActor
+  06E50  0x027f  native OpAddSpiderWebCandidate
   06E51  0x001c  OpPop
   06E52  0x001c  OpPop
   06E53  0x0019  OpPushImmediate16 53
@@ -4898,7 +4898,7 @@ L06E2C:
   06E59  0x001c  OpPop
   06E5A  0x002c  OpPushResult
   06E5B  0x0019  OpPushImmediate16 1
-  06E5D  0x027f  native OpPushCandidateActor
+  06E5D  0x027f  native OpAddSpiderWebCandidate
   06E5E  0x001c  OpPop
   06E5F  0x001c  OpPop
   06E60  0x0019  OpPushImmediate16 54
@@ -4908,12 +4908,12 @@ L06E2C:
   06E66  0x001c  OpPop
   06E67  0x002c  OpPushResult
   06E68  0x0019  OpPushImmediate16 1
-  06E6A  0x027f  native OpPushCandidateActor
+  06E6A  0x027f  native OpAddSpiderWebCandidate
   06E6B  0x001c  OpPop
   06E6C  0x001c  OpPop
   06E6D  0x0032  OpPushLocal 4
   06E6F  0x0019  OpPushImmediate16 1
-  06E71  0x0280  native OpPlaceActorsAtRandomCandidates
+  06E71  0x0280  native OpPlaceSpidersUnderRandomWebs
   06E72  0x001c  OpPop
   06E73  0x001c  OpPop
   06E74  0x0019  OpPushImmediate16 55

@@ -392,10 +392,10 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpStartCameraTransition, /* 0x27B */
     OpSetIntroCurveTable, /* 0x27C */
     OpSetSceneCollisionActor, /* 0x27D */
-    OpLoadPickedActors, /* 0x27E */
-    OpPushCandidateActor, /* 0x27F */
-    OpPlaceActorsAtRandomCandidates, /* 0x280 */
-    OpIsSpiderwebPicked, /* 0x281 */
+    OpLoadSpiders, /* 0x27E */
+    OpAddSpiderWebCandidate, /* 0x27F */
+    OpPlaceSpidersUnderRandomWebs, /* 0x280 */
+    OpIsSpiderUnderWeb, /* 0x281 */
     OpGetLastUsedItem, /* 0x282 */
     OpSetMysterySpaceBobMode, /* 0x283 */
     OpInitBubblePost, /* 0x284 */

@@ -156,13 +156,13 @@ void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Calls ResetPickedActorGlobals (resets 6 s32
+ * Calls ResetSpiderGlobals (resets 6 s32
  * globals) then ResetFlyKindCounts (game/Fly.c,
  * resets 2 more). Sole caller is ExitLevelState
  * (LevelStateExit), called unconditionally as its very first
  * step.
  */
 void ResetLevelExitState(void) {
-    ResetPickedActorGlobals();
+    ResetSpiderGlobals();
     ResetFlyKindCounts();
 }

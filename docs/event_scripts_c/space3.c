@@ -1179,7 +1179,7 @@ event_7(arg0, arg1) {
     case 5:
         break;
     case 1:
-        local_2 = IsSpiderwebPicked(arg0);
+        local_2 = IsSpiderUnderWeb(arg0);
         if (local_2 == 0) {
             sub_0231D(arg0, 0);
         } else if (local_2 == 1) {
@@ -1618,15 +1618,15 @@ event_36(arg0, arg1) {
     InitTrampoline(192, 2.0f + 0.05f, 5.0f);
     InitTrampoline(193, 1.5f + 0.05f, 4.2f);
     local_4 = Random() % 2 + 1;
-    LoadPickedActors(64, local_4);
+    LoadSpiders(64, local_4);
     if (local_4 == 1) {
         SetActorFlags(GetActor(65), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
-    PushCandidateActor(GetActor(140));
-    PushCandidateActor(GetActor(141));
-    PushCandidateActor(GetActor(192));
-    PushCandidateActor(GetActor(193));
-    PlaceActorsAtRandomCandidates(local_4);
+    AddSpiderWebCandidate(GetActor(140));
+    AddSpiderWebCandidate(GetActor(141));
+    AddSpiderWebCandidate(GetActor(192));
+    AddSpiderWebCandidate(GetActor(193));
+    PlaceSpidersUnderRandomWebs(local_4);
     sub_030A3();
     SpawnGimmickModels();
     InitMysterySpace(146, 240, 2.0f);

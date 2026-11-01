@@ -4436,7 +4436,7 @@ L06193:
   0619A  0x001b  OpPushLocalRef 2
   0619C  0x0032  OpPushLocal -3
   0619E  0x0019  OpPushImmediate16 1
-  061A0  0x0281  native OpIsSpiderwebPicked
+  061A0  0x0281  native OpIsSpiderUnderWeb
   061A1  0x001c  OpPop
   061A2  0x001c  OpPop
   061A3  0x002c  OpPushResult
@@ -6888,7 +6888,7 @@ L07F6E:
   08157  0x0019  OpPushImmediate16 187
   08159  0x0032  OpPushLocal 5
   0815B  0x0019  OpPushImmediate16 2
-  0815D  0x027e  native OpLoadPickedActors
+  0815D  0x027e  native OpLoadSpiders
   0815E  0x001d  OpDrop 2
   08160  0x001c  OpPop
   08161  0x0032  OpPushLocal 5
@@ -6916,7 +6916,7 @@ L0817C:
   08182  0x001c  OpPop
   08183  0x002c  OpPushResult
   08184  0x0019  OpPushImmediate16 1
-  08186  0x027f  native OpPushCandidateActor
+  08186  0x027f  native OpAddSpiderWebCandidate
   08187  0x001c  OpPop
   08188  0x001c  OpPop
   08189  0x0019  OpPushImmediate16 51
@@ -6926,7 +6926,7 @@ L0817C:
   0818F  0x001c  OpPop
   08190  0x002c  OpPushResult
   08191  0x0019  OpPushImmediate16 1
-  08193  0x027f  native OpPushCandidateActor
+  08193  0x027f  native OpAddSpiderWebCandidate
   08194  0x001c  OpPop
   08195  0x001c  OpPop
   08196  0x0019  OpPushImmediate16 53
@@ -6936,7 +6936,7 @@ L0817C:
   0819C  0x001c  OpPop
   0819D  0x002c  OpPushResult
   0819E  0x0019  OpPushImmediate16 1
-  081A0  0x027f  native OpPushCandidateActor
+  081A0  0x027f  native OpAddSpiderWebCandidate
   081A1  0x001c  OpPop
   081A2  0x001c  OpPop
   081A3  0x0019  OpPushImmediate16 54
@@ -6946,7 +6946,7 @@ L0817C:
   081A9  0x001c  OpPop
   081AA  0x002c  OpPushResult
   081AB  0x0019  OpPushImmediate16 1
-  081AD  0x027f  native OpPushCandidateActor
+  081AD  0x027f  native OpAddSpiderWebCandidate
   081AE  0x001c  OpPop
   081AF  0x001c  OpPop
   081B0  0x0019  OpPushImmediate16 55
@@ -6956,7 +6956,7 @@ L0817C:
   081B6  0x001c  OpPop
   081B7  0x002c  OpPushResult
   081B8  0x0019  OpPushImmediate16 1
-  081BA  0x027f  native OpPushCandidateActor
+  081BA  0x027f  native OpAddSpiderWebCandidate
   081BB  0x001c  OpPop
   081BC  0x001c  OpPop
   081BD  0x0019  OpPushImmediate16 56
@@ -6966,7 +6966,7 @@ L0817C:
   081C3  0x001c  OpPop
   081C4  0x002c  OpPushResult
   081C5  0x0019  OpPushImmediate16 1
-  081C7  0x027f  native OpPushCandidateActor
+  081C7  0x027f  native OpAddSpiderWebCandidate
   081C8  0x001c  OpPop
   081C9  0x001c  OpPop
   081CA  0x0019  OpPushImmediate16 57
@@ -6976,7 +6976,7 @@ L0817C:
   081D0  0x001c  OpPop
   081D1  0x002c  OpPushResult
   081D2  0x0019  OpPushImmediate16 1
-  081D4  0x027f  native OpPushCandidateActor
+  081D4  0x027f  native OpAddSpiderWebCandidate
   081D5  0x001c  OpPop
   081D6  0x001c  OpPop
   081D7  0x0019  OpPushImmediate16 58
@@ -6986,7 +6986,7 @@ L0817C:
   081DD  0x001c  OpPop
   081DE  0x002c  OpPushResult
   081DF  0x0019  OpPushImmediate16 1
-  081E1  0x027f  native OpPushCandidateActor
+  081E1  0x027f  native OpAddSpiderWebCandidate
   081E2  0x001c  OpPop
   081E3  0x001c  OpPop
   081E4  0x0019  OpPushImmediate16 67
@@ -6996,7 +6996,7 @@ L0817C:
   081EA  0x001c  OpPop
   081EB  0x002c  OpPushResult
   081EC  0x0019  OpPushImmediate16 1
-  081EE  0x027f  native OpPushCandidateActor
+  081EE  0x027f  native OpAddSpiderWebCandidate
   081EF  0x001c  OpPop
   081F0  0x001c  OpPop
   081F1  0x0019  OpPushImmediate16 68
@@ -7006,7 +7006,7 @@ L0817C:
   081F7  0x001c  OpPop
   081F8  0x002c  OpPushResult
   081F9  0x0019  OpPushImmediate16 1
-  081FB  0x027f  native OpPushCandidateActor
+  081FB  0x027f  native OpAddSpiderWebCandidate
   081FC  0x001c  OpPop
   081FD  0x001c  OpPop
   081FE  0x0019  OpPushImmediate16 186
@@ -7016,12 +7016,12 @@ L0817C:
   08204  0x001c  OpPop
   08205  0x002c  OpPushResult
   08206  0x0019  OpPushImmediate16 1
-  08208  0x027f  native OpPushCandidateActor
+  08208  0x027f  native OpAddSpiderWebCandidate
   08209  0x001c  OpPop
   0820A  0x001c  OpPop
   0820B  0x0032  OpPushLocal 5
   0820D  0x0019  OpPushImmediate16 1
-  0820F  0x0280  native OpPlaceActorsAtRandomCandidates
+  0820F  0x0280  native OpPlaceSpidersUnderRandomWebs
   08210  0x001c  OpPop
   08211  0x001c  OpPop
   08212  0x0019  OpPushImmediate16 59

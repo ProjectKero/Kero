@@ -891,7 +891,7 @@ event_4(arg0, arg1) {
     case 5:
         break;
     case 1:
-        local_2 = IsSpiderwebPicked(arg0);
+        local_2 = IsSpiderUnderWeb(arg0);
         if (local_2 == 0) {
             sub_01E0A(arg0, 0);
         } else if (local_2 == 1) {
@@ -1249,17 +1249,17 @@ event_21(arg0, arg1) {
     InitTrampoline(64, 2.0f + 0.05f, 5.0f);
     InitTrampoline(59, 2.0f + 0.05f, 5.0f);
     local_7 = Random() % 2 + 1;
-    LoadPickedActors(57, local_7);
+    LoadSpiders(57, local_7);
     if (local_7 == 1) {
         SetActorFlags(GetActor(58), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
-    PushCandidateActor(GetActor(60));
-    PushCandidateActor(GetActor(61));
-    PushCandidateActor(GetActor(62));
-    PushCandidateActor(GetActor(63));
-    PushCandidateActor(GetActor(64));
-    PushCandidateActor(GetActor(59));
-    PlaceActorsAtRandomCandidates(local_7);
+    AddSpiderWebCandidate(GetActor(60));
+    AddSpiderWebCandidate(GetActor(61));
+    AddSpiderWebCandidate(GetActor(62));
+    AddSpiderWebCandidate(GetActor(63));
+    AddSpiderWebCandidate(GetActor(64));
+    AddSpiderWebCandidate(GetActor(59));
+    PlaceSpidersUnderRandomWebs(local_7);
     InitFrogTeleporter(GetActor(195), GetActor(196), 26159, 38.0f, 15.0f);
     AttachMatrixSpinAnimation(GetActor(67), 1);
     SetFrogTeleporterTextures(GetActor(195), GetActor(67), 110, 111, 112, 113);

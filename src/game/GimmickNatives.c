@@ -172,10 +172,10 @@ void OpInitTrampoline(KeroFiber *record, s32 *stack) {
  * @note Match: 100%
  *
  * Empties the candidate pool and loads the picked actors from stack[-1]
- * render slots starting at 1-based slot stack[-2] (LoadPickedActors).
+ * render slots starting at 1-based slot stack[-2] (LoadSpiders).
  */
-void OpLoadPickedActors(KeroFiber *dest, s32 *stack) {
-    LoadPickedActors(stack[-2], stack[-1]);
+void OpLoadSpiders(KeroFiber *dest, s32 *stack) {
+    LoadSpiders(stack[-2], stack[-1]);
 }
 
 /**
@@ -183,10 +183,10 @@ void OpLoadPickedActors(KeroFiber *dest, s32 *stack) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Adds actor stack[-1] to the candidate pool (PushCandidateActor).
+ * Adds actor stack[-1] to the candidate pool (AddSpiderWebCandidate).
  */
-void OpPushCandidateActor(KeroFiber *owner, s32 *stack) {
-    PushCandidateActor((Actor *) stack[-1]);
+void OpAddSpiderWebCandidate(KeroFiber *owner, s32 *stack) {
+    AddSpiderWebCandidate((Actor *) stack[-1]);
 }
 
 /**
@@ -195,10 +195,10 @@ void OpPushCandidateActor(KeroFiber *owner, s32 *stack) {
  * @note Match: 100%
  *
  * Moves the next stack[-1] picked actors onto distinct random candidates
- * (PlaceActorsAtRandomCandidates).
+ * (PlaceSpidersUnderRandomWebs).
  */
-void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, s32 *stack) {
-    PlaceActorsAtRandomCandidates(stack[-1]);
+void OpPlaceSpidersUnderRandomWebs(KeroFiber *owner, s32 *stack) {
+    PlaceSpidersUnderRandomWebs(stack[-1]);
 }
 
 /**
@@ -206,10 +206,10 @@ void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, s32 *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Returns IsSpiderwebPicked for the stack[-1] actor.
+ * Returns IsSpiderUnderWeb for the stack[-1] actor.
  */
-void OpIsSpiderwebPicked(KeroFiber *dest, s32 *stack) {
-    dest->result = IsSpiderwebPicked((Actor *) stack[-1]);
+void OpIsSpiderUnderWeb(KeroFiber *dest, s32 *stack) {
+    dest->result = IsSpiderUnderWeb((Actor *) stack[-1]);
 }
 
 /**

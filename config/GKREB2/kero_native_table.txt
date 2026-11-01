@@ -394,10 +394,10 @@
 379 OpStartCameraTransition
 380 OpSetIntroCurveTable
 381 OpSetSceneCollisionActor
-382 OpLoadPickedActors
-383 OpPushCandidateActor
-384 OpPlaceActorsAtRandomCandidates
-385 OpIsSpiderwebPicked
+382 OpLoadSpiders
+383 OpAddSpiderWebCandidate
+384 OpPlaceSpidersUnderRandomWebs
+385 OpIsSpiderUnderWeb
 386 OpGetLastUsedItem
 387 OpSetMysterySpaceBobMode
 388 OpInitBubblePost

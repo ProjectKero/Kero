@@ -4747,7 +4747,7 @@ L065A9:
   065B0  0x001b  OpPushLocalRef 2
   065B2  0x0032  OpPushLocal -3
   065B4  0x0019  OpPushImmediate16 1
-  065B6  0x0281  native OpIsSpiderwebPicked
+  065B6  0x0281  native OpIsSpiderUnderWeb
   065B7  0x001c  OpPop
   065B8  0x001c  OpPop
   065B9  0x002c  OpPushResult

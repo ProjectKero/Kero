@@ -3701,7 +3701,7 @@ L066DA:
   066E1  0x001b  OpPushLocalRef 2
   066E3  0x0032  OpPushLocal -3
   066E5  0x0019  OpPushImmediate16 1
-  066E7  0x0281  native OpIsSpiderwebPicked
+  066E7  0x0281  native OpIsSpiderUnderWeb
   066E8  0x001c  OpPop
   066E9  0x001c  OpPop
   066EA  0x002c  OpPushResult

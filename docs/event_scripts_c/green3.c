@@ -926,7 +926,7 @@ event_2(arg0, arg1) {
     case 2:
         break;
     case 3:
-        local_2 = IsSpiderwebPicked(arg0);
+        local_2 = IsSpiderUnderWeb(arg0);
         if (local_2 == 0) {
             sub_01E0A(arg0, 0);
         } else if (local_2 == 1) {
@@ -1410,26 +1410,26 @@ event_24(arg0, arg1) {
     InitTrampoline(181, 2.0f + 0.05f, 5.0f);
     InitTrampoline(97, 2.0f + 0.05f, 5.0f);
     local_9 = Random() % 2 + 1;
-    LoadPickedActors(108, local_9);
+    LoadSpiders(108, local_9);
     if (local_9 == 1) {
         SetActorFlags(GetActor(109), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
-    PushCandidateActor(GetActor(57));
-    PushCandidateActor(GetActor(58));
-    PushCandidateActor(GetActor(59));
-    PushCandidateActor(GetActor(60));
-    PushCandidateActor(GetActor(61));
-    PushCandidateActor(GetActor(62));
-    PushCandidateActor(GetActor(63));
-    PushCandidateActor(GetActor(64));
-    PushCandidateActor(GetActor(65));
-    PushCandidateActor(GetActor(66));
-    PushCandidateActor(GetActor(67));
-    PushCandidateActor(GetActor(68));
-    PushCandidateActor(GetActor(69));
-    PushCandidateActor(GetActor(181));
-    PushCandidateActor(GetActor(97));
-    PlaceActorsAtRandomCandidates(local_9);
+    AddSpiderWebCandidate(GetActor(57));
+    AddSpiderWebCandidate(GetActor(58));
+    AddSpiderWebCandidate(GetActor(59));
+    AddSpiderWebCandidate(GetActor(60));
+    AddSpiderWebCandidate(GetActor(61));
+    AddSpiderWebCandidate(GetActor(62));
+    AddSpiderWebCandidate(GetActor(63));
+    AddSpiderWebCandidate(GetActor(64));
+    AddSpiderWebCandidate(GetActor(65));
+    AddSpiderWebCandidate(GetActor(66));
+    AddSpiderWebCandidate(GetActor(67));
+    AddSpiderWebCandidate(GetActor(68));
+    AddSpiderWebCandidate(GetActor(69));
+    AddSpiderWebCandidate(GetActor(181));
+    AddSpiderWebCandidate(GetActor(97));
+    PlaceSpidersUnderRandomWebs(local_9);
     SetActorFlags(GetActor(55), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(56), ACTOR_FLAG_TRIGGER_STANDING);
     SetActorFlags(GetActor(77), ACTOR_FLAG_TRIGGER_STANDING);

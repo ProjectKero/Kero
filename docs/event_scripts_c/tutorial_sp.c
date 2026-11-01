@@ -810,7 +810,7 @@ event_2(arg0, arg1) {
         break;
     case 3:
         IncrementScriptCounter();
-        local_2 = IsSpiderwebPicked(arg0);
+        local_2 = IsSpiderUnderWeb(arg0);
         if (local_2 == 0) {
             sub_0231D(arg0, 0);
         } else if (local_2 == 1) {

@@ -816,7 +816,7 @@ event_4(arg0, arg1) {
     case 2:
         break;
     case 3:
-        local_2 = IsSpiderwebPicked(arg0);
+        local_2 = IsSpiderUnderWeb(arg0);
         if (local_2 == 0) {
             sub_0231D(arg0, 0);
         } else if (local_2 == 1) {
@@ -1064,16 +1064,16 @@ event_12(arg0, arg1) {
     InitTrampoline(53, 2.0f + 0.05f, 3.9f);
     InitTrampoline(54, 2.0f + 0.05f, 3.9f);
     local_4 = Random() % 2 + 1;
-    LoadPickedActors(211, local_4);
+    LoadSpiders(211, local_4);
     if (local_4 == 1) {
         SetActorFlags(GetActor(212), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
-    PushCandidateActor(GetActor(50));
-    PushCandidateActor(GetActor(51));
-    PushCandidateActor(GetActor(52));
-    PushCandidateActor(GetActor(53));
-    PushCandidateActor(GetActor(54));
-    PlaceActorsAtRandomCandidates(local_4);
+    AddSpiderWebCandidate(GetActor(50));
+    AddSpiderWebCandidate(GetActor(51));
+    AddSpiderWebCandidate(GetActor(52));
+    AddSpiderWebCandidate(GetActor(53));
+    AddSpiderWebCandidate(GetActor(54));
+    PlaceSpidersUnderRandomWebs(local_4);
     InitBonusBubble(GetActor(55), 50);
     InitBonusBubble(GetActor(56), 50);
     InitBonusBubble(GetActor(57), 50);

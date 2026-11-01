@@ -825,7 +825,7 @@ event_2(arg0, arg1) {
     case 2:
         break;
     case 3:
-        local_2 = IsSpiderwebPicked(arg0);
+        local_2 = IsSpiderUnderWeb(arg0);
         if (local_2 == 0) {
             sub_023C2(arg0, 0);
         } else if (local_2 == 1) {

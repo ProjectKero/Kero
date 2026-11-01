@@ -1041,7 +1041,7 @@ event_3(arg0, arg1) {
     case 5:
         break;
     case 1:
-        local_2 = IsSpiderwebPicked(arg0);
+        local_2 = IsSpiderUnderWeb(arg0);
         if (local_2 == 0) {
             sub_0231D(arg0, 0);
         } else if (local_2 == 1) {
@@ -1777,37 +1777,37 @@ event_34(arg0, arg1) {
     InitTrampoline(140, 1.5f + 0.05f, 4.0f);
     InitTrampoline(223, 1.5f + 0.05f, 3.5f);
     local_6 = Random() % 2 + 1;
-    LoadPickedActors(377, local_6);
+    LoadSpiders(377, local_6);
     if (local_6 == 1) {
         SetActorFlags(GetActor(378), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
-    PushCandidateActor(GetActor(72));
-    PushCandidateActor(GetActor(73));
-    PushCandidateActor(GetActor(74));
-    PushCandidateActor(GetActor(75));
-    PushCandidateActor(GetActor(76));
-    PushCandidateActor(GetActor(121));
-    PushCandidateActor(GetActor(122));
-    PushCandidateActor(GetActor(123));
-    PushCandidateActor(GetActor(124));
-    PushCandidateActor(GetActor(125));
-    PushCandidateActor(GetActor(126));
-    PushCandidateActor(GetActor(127));
-    PushCandidateActor(GetActor(128));
-    PushCandidateActor(GetActor(129));
-    PushCandidateActor(GetActor(130));
-    PushCandidateActor(GetActor(131));
-    PushCandidateActor(GetActor(132));
-    PushCandidateActor(GetActor(133));
-    PushCandidateActor(GetActor(134));
-    PushCandidateActor(GetActor(135));
-    PushCandidateActor(GetActor(136));
-    PushCandidateActor(GetActor(137));
-    PushCandidateActor(GetActor(138));
-    PushCandidateActor(GetActor(139));
-    PushCandidateActor(GetActor(140));
-    PushCandidateActor(GetActor(223));
-    PlaceActorsAtRandomCandidates(local_6);
+    AddSpiderWebCandidate(GetActor(72));
+    AddSpiderWebCandidate(GetActor(73));
+    AddSpiderWebCandidate(GetActor(74));
+    AddSpiderWebCandidate(GetActor(75));
+    AddSpiderWebCandidate(GetActor(76));
+    AddSpiderWebCandidate(GetActor(121));
+    AddSpiderWebCandidate(GetActor(122));
+    AddSpiderWebCandidate(GetActor(123));
+    AddSpiderWebCandidate(GetActor(124));
+    AddSpiderWebCandidate(GetActor(125));
+    AddSpiderWebCandidate(GetActor(126));
+    AddSpiderWebCandidate(GetActor(127));
+    AddSpiderWebCandidate(GetActor(128));
+    AddSpiderWebCandidate(GetActor(129));
+    AddSpiderWebCandidate(GetActor(130));
+    AddSpiderWebCandidate(GetActor(131));
+    AddSpiderWebCandidate(GetActor(132));
+    AddSpiderWebCandidate(GetActor(133));
+    AddSpiderWebCandidate(GetActor(134));
+    AddSpiderWebCandidate(GetActor(135));
+    AddSpiderWebCandidate(GetActor(136));
+    AddSpiderWebCandidate(GetActor(137));
+    AddSpiderWebCandidate(GetActor(138));
+    AddSpiderWebCandidate(GetActor(139));
+    AddSpiderWebCandidate(GetActor(140));
+    AddSpiderWebCandidate(GetActor(223));
+    PlaceSpidersUnderRandomWebs(local_6);
     InitMeteorCrater(50, 51, 2.0f);
     InitMeteorCrater(52, 53, 2.0f);
     InitMeteorCrater(54, 55, 2.0f);

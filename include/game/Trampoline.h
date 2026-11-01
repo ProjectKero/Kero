@@ -22,47 +22,47 @@ s32 HitTrampoline(Actor *target, Actor *mover, Vec *moverPos);
 
 void TickTrampoline(Scene *scene, Actor *actor);
 
-s32 IsSpiderwebPicked(Actor *actor);
+s32 IsSpiderUnderWeb(Actor *actor);
 
-void PlaceActorsAtRandomCandidates(s32 count);
+void PlaceSpidersUnderRandomWebs(s32 count);
 
-void PushCandidateActor(Actor *actor);
+void AddSpiderWebCandidate(Actor *actor);
 
-void LoadPickedActors(s32 firstSlot, s32 count);
+void LoadSpiders(s32 firstSlot, s32 count);
 
-void ResetPickedActorGlobals(void);
+void ResetSpiderGlobals(void);
 
-s32 ResetPickedActorsSettled(void);
+s32 ResetSpidersSettled(void);
 
 /* Sets an actor up as a spiderweb trampoline with the given radius and launch power. */
 void InitTrampoline(struct Actor *actor, f32 radius, f32 launchPower);
 
-extern s32 g_candidateCount;
+extern s32 g_spiderWebCandidateCount;
 
-/* What PlaceActorsAtRandomCandidates has drawn so far: the pool indices, and the actors it
- * moved onto the candidates' positions. */
-extern s32 g_pickedIndex[2];
+/* What PlaceSpidersUnderRandomWebs has drawn so far: the pool indices, and the actors it
+ * moved under their webs. */
+extern s32 g_spiderWebIndex[2];
 
-extern Actor *g_pickedActors[2];
+extern Actor *g_spiders[2];
 
-extern s32 g_pickedCount;
+extern s32 g_spiderCount;
 
-/* [0]: how many actors LoadPickedActors loaded into g_pickedActors (cleared with them on level exit). */
-extern s32 g_pickedLoadCount[2];
+/* [0]: how many spiders LoadSpiders loaded into g_spiders (cleared with them on level exit). */
+extern s32 g_spiderLoadCount[2];
 
-/* Set once the picked actors have settled into their first positions
+/* Set once the spiders have settled under their webs
  * (TickTrampoline). */
-extern s32 g_pickedActorsSettled;
+extern s32 g_spidersSettled;
 
 /* The spiderweb a frog is on, or NULL. */
 extern Actor *g_currentSpiderweb;
 
-/* A pool of up to 30 candidate actors (PushCandidateActor pushes one, LoadPickedActors
- * resets it) from which PlaceActorsAtRandomCandidates draws distinct random ones. */
-extern Actor *g_candidateActors[30];
+/* A pool of up to 30 candidate webs (AddSpiderWebCandidate pushes one, LoadSpiders
+ * resets it) from which PlaceSpidersUnderRandomWebs draws distinct random ones. */
+extern Actor *g_spiderWebCandidates[30];
 
 /* The two ring-shape record indices a level creates lazily (-1 until
- * then, reset by ResetPickedActorGlobals). InitTrampoline
+ * then, reset by ResetSpiderGlobals). InitTrampoline
  * creates both; the level-exit ring actors write them into their
  * `shapeIndex` (+0x14). */
 extern s32 g_ringShapeIndex;

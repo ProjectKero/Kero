@@ -978,7 +978,7 @@ event_3(arg0, arg1) {
     case 2:
         break;
     case 3:
-        local_2 = IsSpiderwebPicked(arg0);
+        local_2 = IsSpiderUnderWeb(arg0);
         if (local_2 == 0) {
             sub_0231D(arg0, 0);
         } else if (local_2 == 1) {
@@ -1605,22 +1605,22 @@ event_41(arg0, arg1) {
     InitTrampoline(68, 2.0f + 0.05f, 5.0f);
     InitTrampoline(186, 1.5f + 0.05f, 5.0f);
     local_5 = Random() % 2 + 1;
-    LoadPickedActors(187, local_5);
+    LoadSpiders(187, local_5);
     if (local_5 == 1) {
         SetActorFlags(GetActor(188), ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
     }
-    PushCandidateActor(GetActor(50));
-    PushCandidateActor(GetActor(51));
-    PushCandidateActor(GetActor(53));
-    PushCandidateActor(GetActor(54));
-    PushCandidateActor(GetActor(55));
-    PushCandidateActor(GetActor(56));
-    PushCandidateActor(GetActor(57));
-    PushCandidateActor(GetActor(58));
-    PushCandidateActor(GetActor(67));
-    PushCandidateActor(GetActor(68));
-    PushCandidateActor(GetActor(186));
-    PlaceActorsAtRandomCandidates(local_5);
+    AddSpiderWebCandidate(GetActor(50));
+    AddSpiderWebCandidate(GetActor(51));
+    AddSpiderWebCandidate(GetActor(53));
+    AddSpiderWebCandidate(GetActor(54));
+    AddSpiderWebCandidate(GetActor(55));
+    AddSpiderWebCandidate(GetActor(56));
+    AddSpiderWebCandidate(GetActor(57));
+    AddSpiderWebCandidate(GetActor(58));
+    AddSpiderWebCandidate(GetActor(67));
+    AddSpiderWebCandidate(GetActor(68));
+    AddSpiderWebCandidate(GetActor(186));
+    PlaceSpidersUnderRandomWebs(local_5);
     InitFrogTeleporter(GetActor(59), GetActor(61), 25273, 34.0f, 43.0f);
     InitFrogTeleporter(GetActor(61), GetActor(59), 25595, 22.0f, 49.0f);
     InitFrogTeleporter(GetActor(63), GetActor(61), 25917, 41.0f, 58.0f);

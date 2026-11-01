@@ -41,15 +41,15 @@
 s32 g_ringShapeIndex = -1;
 s32 g_ringTargetShapeIndex = -1;
 
-Actor *g_candidateActors[30];
+Actor *g_spiderWebCandidates[30];
 
-s32 g_pickedLoadCount[2];
-s32 g_pickedCount;
-Actor *g_pickedActors[2];
-s32 g_candidateCount;
-s32 g_pickedIndex[2];
+s32 g_spiderLoadCount[2];
+s32 g_spiderCount;
+Actor *g_spiders[2];
+s32 g_spiderWebCandidateCount;
+s32 g_spiderWebIndex[2];
 Actor *g_currentSpiderweb;
-s32 g_pickedActorsSettled;
+s32 g_spidersSettled;
 
 
 /* One triangle of the ring shape's index stream: the vertex indices of its
@@ -76,7 +76,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
  * @note Size: 0x158
  * @note Match: 100%
  *
- * Sets `actor` up as a spiderweb trampoline: installs ResetPickedActorsSettled
+ * Sets `actor` up as a spiderweb trampoline: installs ResetSpidersSettled
  * as its callback, allocates its TrampolineExtraData and stores `radius` and
  * `launchPower` there. The first trampoline builds the two shared ring shapes
  * (g_ringShapeIndex and g_ringTargetShapeIndex, from the actor's original
@@ -91,13 +91,13 @@ void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
     TrampolineExtraData *extra;
     ShapeRecord *shape = table->entries[shapeIdx].shape;
 
-    actor->callback = (ActorDrawHook) ResetPickedActorsSettled;
+    actor->callback = (ActorDrawHook) ResetSpidersSettled;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_TRAMPOLINE);
 
     extra = actor->extraData;
     extra->radius = radius;
     extra->launchPower = launchPower;
-    extra->picked = 0;
+    extra->hasSpider = 0;
     extra->state = SPIDERWEB_DONE;
 
     {
@@ -141,11 +141,11 @@ void InitTrampoline(Actor *actor, f32 radius, f32 launchPower) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Resets g_pickedActorsSettled to 0 and returns 1. InitTrampoline installs
+ * Resets g_spidersSettled to 0 and returns 1. InitTrampoline installs
  * it as the spiderweb's callback.
  */
-s32 ResetPickedActorsSettled(void) {
-    g_pickedActorsSettled = 0;
+s32 ResetSpidersSettled(void) {
+    g_spidersSettled = 0;
     return 1;
 }
 
@@ -155,18 +155,18 @@ s32 ResetPickedActorsSettled(void) {
  * @note Match: 100%
  *
  * Resets 6 s32 globals: g_ringShapeIndex/g_ringTargetShapeIndex to -1,
- * g_pickedActorsSettled/g_currentSpiderweb/g_pickedCount/g_pickedLoadCount to 0. Called
+ * g_spidersSettled/g_currentSpiderweb/g_spiderCount/g_spiderLoadCount to 0. Called
  * by ResetLevelExitState (game/ResetLevelExitGlobals.c), called
  * unconditionally as the first step of ExitLevelState
  * (LevelStateExit).
  */
-void ResetPickedActorGlobals(void) {
+void ResetSpiderGlobals(void) {
     g_ringShapeIndex = -1;
     g_ringTargetShapeIndex = -1;
     g_currentSpiderweb = NULL;
-    g_pickedLoadCount[0] = 0;
-    g_pickedCount = 0;
-    g_pickedActorsSettled = 0;
+    g_spiderLoadCount[0] = 0;
+    g_spiderCount = 0;
+    g_spidersSettled = 0;
 }
 
 /**
@@ -174,21 +174,23 @@ void ResetPickedActorGlobals(void) {
  * @note Size: 0x1A8
  * @note Match: 100%
  *
- * Empties the candidate pool of PushCandidateActor and loads g_pickedActors with the
+ * Empties the web pool of AddSpiderWebCandidate and loads g_spiders with the
  * actors of the `count` render slot handles that start at 1-based slot
- * `firstSlot`, then remembers `count` in g_pickedLoadCount.
+ * `firstSlot`, then remembers `count` in g_spiderLoadCount. The actors are the course's spider models
+ * (kind 10: g_spider.msf and the like), which the script places under 1 or 2 random webs; the green
+ * and fire courses and space1 to space3 do this.
  */
-void LoadPickedActors(s32 firstSlot, s32 count) {
+void LoadSpiders(s32 firstSlot, s32 count) {
     s32 i;
 
     for (i = 0; (s32) i < 30; i++) {
-        g_candidateActors[i] = NULL;
+        g_spiderWebCandidates[i] = NULL;
     }
-    g_candidateCount = 0;
+    g_spiderWebCandidateCount = 0;
     for (i = 0; i < count; i++) {
-        g_pickedActors[i] = g_actorTable[firstSlot - 1 + i];
+        g_spiders[i] = g_actorTable[firstSlot - 1 + i];
     }
-    g_pickedLoadCount[0] = count;
+    g_spiderLoadCount[0] = count;
 }
 
 /**
@@ -196,12 +198,12 @@ void LoadPickedActors(s32 firstSlot, s32 count) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Pushes `actor` onto the end of the g_candidateActors pool and bumps its
- * count (g_candidateCount). LoadPickedActors empties the pool, and
- * PlaceActorsAtRandomCandidates draws from it at random.
+ * Pushes `actor` onto the end of the g_spiderWebCandidates pool and bumps its
+ * count (g_spiderWebCandidateCount). LoadSpiders empties the pool, and
+ * PlaceSpidersUnderRandomWebs draws from it at random.
  */
-void PushCandidateActor(Actor *actor) {
-    g_candidateActors[g_candidateCount++] = actor;
+void AddSpiderWebCandidate(Actor *actor) {
+    g_spiderWebCandidates[g_spiderWebCandidateCount++] = actor;
 }
 
 /**
@@ -209,37 +211,37 @@ void PushCandidateActor(Actor *actor) {
  * @note Size: 0xD8
  * @note Match: 100%
  *
- * Draws `count` distinct random candidates from g_candidateActors (one
+ * Draws `count` distinct random webs from g_spiderWebCandidates (one
  * whose short flag at extraData+0x2E is not yet 1), records the drawn index
- * and marks the candidate, moves the next picked actor onto the candidate's
+ * and marks the web, moves the next spider onto the web's
  * position with its 0x40 flag cleared, snaps it to the ground and restarts
  * its animation 0.
  */
-void PlaceActorsAtRandomCandidates(s32 count) {
+void PlaceSpidersUnderRandomWebs(s32 count) {
     s32 i;
 
-    g_pickedCount = 0;
+    g_spiderCount = 0;
     for (i = 0; i < count; i++) {
-        Actor *candidate;
+        Actor *web;
         s32 pick;
-        TrampolineExtraData *candidateExtra;
-        Actor *placed;
+        TrampolineExtraData *webExtra;
+        Actor *spider;
         s32 n;
 
         do {
-            pick = MTRandomSmall() % g_candidateCount;
-            candidate = g_candidateActors[pick];
-            candidateExtra = candidate->extraData;
-        } while (candidateExtra->picked == 1);
-        n = g_pickedCount;
-        g_pickedIndex[n] = pick;
-        placed = g_pickedActors[n];
-        g_pickedCount = n + 1;
-        placed->pos = candidate->pos;
-        placed->flags &= ~ACTOR_FLAG_HIDDEN;
-        SnapActorToGroundHeight(placed);
-        SwitchAnimChannel(placed, 0);
-        candidateExtra->picked = 1;
+            pick = MTRandomSmall() % g_spiderWebCandidateCount;
+            web = g_spiderWebCandidates[pick];
+            webExtra = web->extraData;
+        } while (webExtra->hasSpider == 1);
+        n = g_spiderCount;
+        g_spiderWebIndex[n] = pick;
+        spider = g_spiders[n];
+        g_spiderCount = n + 1;
+        spider->pos = web->pos;
+        spider->flags &= ~ACTOR_FLAG_HIDDEN;
+        SnapActorToGroundHeight(spider);
+        SwitchAnimChannel(spider, 0);
+        webExtra->hasSpider = 1;
     }
 }
 
@@ -248,12 +250,12 @@ void PlaceActorsAtRandomCandidates(s32 count) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Returns the actor's `picked` flag (a u16 in its extra data at +0x2E).
- * Called by the script native OpIsSpiderwebPicked.
+ * Returns the web's `hasSpider` flag (a u16 in its extra data at +0x2E).
+ * Called by the script native OpIsSpiderUnderWeb.
  */
-s32 IsSpiderwebPicked(Actor *actor) {
+s32 IsSpiderUnderWeb(Actor *actor) {
     TrampolineExtraData *extraData = actor->extraData;
-    return extraData->picked;
+    return extraData->hasSpider;
 }
 
 /**
@@ -352,8 +354,8 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, TrampolineExtraData 
  * Per-frame update of a spiderweb: while pressing, the frog sinks along a
  * cosine until the press time is up, then the web rebounds
  * (StepSpiderwebRebound); a finished web is put back to rest. Once per level
- * it also lets the picked actors play their first animation through, and
- * moves them onto their candidate positions when it ends.
+ * it also lets the spider actors play their first animation through, and
+ * moves them onto their webIndex positions when it ends.
  */
 void TickTrampoline(Scene *scene, Actor *actor) {
     Actor *holder;
@@ -391,31 +393,31 @@ void TickTrampoline(Scene *scene, Actor *actor) {
         }
         break;
     }
-    if (g_pickedActorsSettled == 0) {
-        for (i = 0; i < g_pickedCount; i++) {
-            Actor *picked = g_pickedActors[i];
-            ModelExtraData *pickedExtra = picked->extraData;
+    if (g_spidersSettled == 0) {
+        for (i = 0; i < g_spiderCount; i++) {
+            Actor *spider = g_spiders[i];
+            ModelExtraData *spiderExtra = spider->extraData;
 
-            AdvanceAnimTimerAndEvaluate(picked, scene->frameDt);
-            if (fabsf(pickedExtra->rootDelta.y) > 1e-07f) {
+            AdvanceAnimTimerAndEvaluate(spider, scene->frameDt);
+            if (fabsf(spiderExtra->rootDelta.y) > 1e-07f) {
                 Vec moved;
 
-                ScaleAddVec(&moved, &picked->rot[2], pickedExtra->rootDelta.y, &picked->pos);
-                picked->pos = moved;
+                ScaleAddVec(&moved, &spider->rot[2], spiderExtra->rootDelta.y, &spider->pos);
+                spider->pos = moved;
             }
-            if (!(pickedExtra->flags & MODEL_ANIM_HOLD)) {
-                pickedExtra->flags |= MODEL_ANIM_HOLD;
+            if (!(spiderExtra->flags & MODEL_ANIM_HOLD)) {
+                spiderExtra->flags |= MODEL_ANIM_HOLD;
             }
-            if (pickedExtra->flags & MODEL_ANIM_DONE) {
-                s32 candidate = g_pickedIndex[i];
+            if (spiderExtra->flags & MODEL_ANIM_DONE) {
+                s32 webIndex = g_spiderWebIndex[i];
 
-                picked->pos.x = g_candidateActors[candidate]->pos.x;
-                picked->pos.z = g_candidateActors[candidate]->pos.z;
-                pickedExtra->flags &= ~MODEL_ANIM_HOLD;
-                SwitchAnimChannel(picked, 0);
+                spider->pos.x = g_spiderWebCandidates[webIndex]->pos.x;
+                spider->pos.z = g_spiderWebCandidates[webIndex]->pos.z;
+                spiderExtra->flags &= ~MODEL_ANIM_HOLD;
+                SwitchAnimChannel(spider, 0);
             }
         }
-        g_pickedActorsSettled = 1;
+        g_spidersSettled = 1;
     }
 }
 

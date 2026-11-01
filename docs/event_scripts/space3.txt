@@ -5332,7 +5332,7 @@ L06CBC:
   06CC3  0x001b  OpPushLocalRef 2
   06CC5  0x0032  OpPushLocal -3
   06CC7  0x0019  OpPushImmediate16 1
-  06CC9  0x0281  native OpIsSpiderwebPicked
+  06CC9  0x0281  native OpIsSpiderUnderWeb
   06CCA  0x001c  OpPop
   06CCB  0x001c  OpPop
   06CCC  0x002c  OpPushResult
@@ -8360,7 +8360,7 @@ L07F9F:
   08143  0x0019  OpPushImmediate16 64
   08145  0x0032  OpPushLocal 4
   08147  0x0019  OpPushImmediate16 2
-  08149  0x027e  native OpLoadPickedActors
+  08149  0x027e  native OpLoadSpiders
   0814A  0x001d  OpDrop 2
   0814C  0x001c  OpPop
   0814D  0x0032  OpPushLocal 4
@@ -8388,7 +8388,7 @@ L08168:
   0816E  0x001c  OpPop
   0816F  0x002c  OpPushResult
   08170  0x0019  OpPushImmediate16 1
-  08172  0x027f  native OpPushCandidateActor
+  08172  0x027f  native OpAddSpiderWebCandidate
   08173  0x001c  OpPop
   08174  0x001c  OpPop
   08175  0x0019  OpPushImmediate16 141
@@ -8398,7 +8398,7 @@ L08168:
   0817B  0x001c  OpPop
   0817C  0x002c  OpPushResult
   0817D  0x0019  OpPushImmediate16 1
-  0817F  0x027f  native OpPushCandidateActor
+  0817F  0x027f  native OpAddSpiderWebCandidate
   08180  0x001c  OpPop
   08181  0x001c  OpPop
   08182  0x0019  OpPushImmediate16 192
@@ -8408,7 +8408,7 @@ L08168:
   08188  0x001c  OpPop
   08189  0x002c  OpPushResult
   0818A  0x0019  OpPushImmediate16 1
-  0818C  0x027f  native OpPushCandidateActor
+  0818C  0x027f  native OpAddSpiderWebCandidate
   0818D  0x001c  OpPop
   0818E  0x001c  OpPop
   0818F  0x0019  OpPushImmediate16 193
@@ -8418,12 +8418,12 @@ L08168:
   08195  0x001c  OpPop
   08196  0x002c  OpPushResult
   08197  0x0019  OpPushImmediate16 1
-  08199  0x027f  native OpPushCandidateActor
+  08199  0x027f  native OpAddSpiderWebCandidate
   0819A  0x001c  OpPop
   0819B  0x001c  OpPop
   0819C  0x0032  OpPushLocal 4
   0819E  0x0019  OpPushImmediate16 1
-  081A0  0x0280  native OpPlaceActorsAtRandomCandidates
+  081A0  0x0280  native OpPlaceSpidersUnderRandomWebs
   081A1  0x001c  OpPop
   081A2  0x001c  OpPop
   081A3  0x0017  OpCall -> L030A3
