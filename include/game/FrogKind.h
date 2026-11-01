@@ -5,21 +5,21 @@
  * frog roster (g_frogRosterTable*, whose English names these are), with its model file ("f_<code>.msf") and
  * what the roster says of it. */
 typedef enum FrogKind {
-    FROG_KIND_SKITTER = 0,      /* "puri": Scooter's frog */
-    FROG_KIND_SEBASTIAN = 1,    /* "bask": a wicker frog, Picwick's */
-    FROG_KIND_SLUGGER = 2,      /* "refe": Sluggy's frog, which hates water */
-    FROG_KIND_POUNCER = 3,      /* "pand": born in China, loves bamboo leaves */
-    FROG_KIND_DIPSY = 4,        /* "hime": swims laps around you */
-    FROG_KIND_LIL_LUNK = 5,     /* "iwao": handles lava */
-    FROG_KIND_BINKY = 6,        /* "tane": small, good in the water */
-    FROG_KIND_WADSWORTH = 7,    /* "penr": mechanical, loves oil and electricity */
-    FROG_KIND_SHAKEY = 8,       /* "poch": a ghost, lava does not affect it */
-    FROG_KIND_ATOM = 9,         /* "adam": has antennas */
-    FROG_KIND_FLIPPY = 10,      /* "boss": a capsule frog */
-    FROG_KIND_FLY_GUY = 11,     /* "supr": a super frog; keeps its strokeIndex as its energy (see FrogEnergy) */
-    FROG_KIND_SCRAPPY = 12,     /* "kusa": a creepy looking frog; always normal energy */
-    FROG_KIND_KING_CROAKY = 13, /* "king": the king of frogs */
-    FROG_KIND_PIG_STY = 14,     /* "booc": not a pig, not Oinka */
+    FROG_KIND_SKITTER = 0,      /* "puri": Scooter's default frog */
+    FROG_KIND_SEBASTIAN = 1,    /* "bask": Picwick's default frog, made of wicker */
+    FROG_KIND_SLUGGER = 2,      /* "refe": Sluggy's default frog, which hates water */
+    FROG_KIND_POUNCER = 3,      /* "pand": Pan-Pan's default frog */
+    FROG_KIND_DIPSY = 4,        /* "hime": Princess Tippi's default frog; dives */
+    FROG_KIND_LIL_LUNK = 5,     /* "iwao": Lunk's default frog; crosses lava */
+    FROG_KIND_BINKY = 6,        /* "tane": Pappy's default frog (Pepe, Pappy and Papoo) */
+    FROG_KIND_WADSWORTH = 7,    /* "penr": Sir Waddlelot's default frog; dives */
+    FROG_KIND_SHAKEY = 8,       /* "poch": Sparky and Whoosh's default frog; crosses lava */
+    FROG_KIND_ATOM = 9,         /* "adam": Kosmo's default frog */
+    FROG_KIND_FLIPPY = 10,      /* "boss": Gumbah-Goo's default frog, a capsule */
+    FROG_KIND_FLY_GUY = 11,     /* "supr": nobody's; the PlayStation 2 reward for the first Story Mode (in the GameCube data too) */
+    FROG_KIND_SCRAPPY = 12,     /* "kusa": nobody's; the GameCube reward for the first Story Mode */
+    FROG_KIND_KING_CROAKY = 13, /* "king": King Hippity-Hop's default frog; dives; GameCube only, VS mode only */
+    FROG_KIND_PIG_STY = 14,     /* "booc": Captain Oinka's default frog; PlayStation only, VS mode only */
     FROG_KIND_COUNT = 15
 } FrogKind;
 

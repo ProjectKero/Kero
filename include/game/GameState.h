@@ -215,8 +215,8 @@ extern s16 g_prevGameStateIndex;
 #define GAME_STATE_FLAG_TRANSITION_PENDING 0x1000
 
 /* PlayerKindPreset.abilityFlags */
-#define ABILITY_FLAG_SCUBA_EVENTS 1  /* does what ITEM_SCUBA_FROG does for the events of subtype-0x42 actors touched in the swing-rotate pose */
-#define ABILITY_FLAG_LAVA_PROOF 2  /* does what ITEM_INSTA_ICE does on lava ground: no lava bounce */
+#define ABILITY_FLAG_DIVE 1  /* the frog can dive (the wiki's "Dive?"): it sets off the event bubbles (subtype 0x42) that need ITEM_SCUBA_FROG */
+#define ABILITY_FLAG_LAVA_PROOF 2  /* the frog can cross lava (the wiki's "Lava?"): what ITEM_INSTA_ICE does, no lava bounce */
 
 /* How energetic a frog is, PlayerKindPreset.energy: it scales the launch speed (g_launchSpeedScales),
  * picks the frog's portrait in the HUD and the colour of the ring around it. The scripts move it
