@@ -510,7 +510,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
             if ((slot->x > -3.5f) && (slot->x < 3.5f)) {
                 Mtx44 identB;
                 AlignedMtx44 rowMtx;
-                f32 axisVec[3];
+                Vec axisVec;
                 f32 dx;
                 f32 dy;
                 f32 distSq;
@@ -534,12 +534,12 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
                 identB[2][0] = -dx;
                 identB[2][2] = -dy;
 
-                axisVec[0] = axisVec[1] = slot->scale;
-                axisVec[2] = 1.0f;
+                axisVec.x = axisVec.y = slot->scale;
+                axisVec.z = 1.0f;
 
                 ConcatMtx44(rowMtx.m, slot->modelMtx, identB);
                 ConcatMtx44(identB, rowMtx.m, slot->spin);
-                ScaleMtx44ByAxisVec(identB, axisVec);
+                ScaleMtx44ByAxisVec(identB, &axisVec);
 
                 targetActor = slot->model;
                 if (targetActor != NULL) {
