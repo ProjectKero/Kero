@@ -352,16 +352,8 @@ void *DrawQuadrupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     return data;
 }
 
-/**
- * @note Address: 0x800B90B0
- * @note Size: 0x104
- * @note Match: 100%
- *
- * Draws `count` quads from 4-index records (0x8 bytes), writing the indices 5 times each.
- *
- * Identical to DrawQuintupledQuadStream; the game keeps the copies as separate functions.
- */
-void *DrawQuintupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+/* The code DrawQuintupledQuadStream2, DrawQuintupledQuadStream have in common. */
+static inline void * SharedDrawQuintupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, count * 4);
@@ -390,6 +382,19 @@ void *DrawQuintupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     }
     GXEnd();
     return data;
+}
+
+/**
+ * @note Address: 0x800B90B0
+ * @note Size: 0x104
+ * @note Match: 100%
+ *
+ * Draws `count` quads from 4-index records (0x8 bytes), writing the indices 5 times each.
+ *
+ * Identical to DrawQuintupledQuadStream; the game keeps the copies as separate functions.
+ */
+void *DrawQuintupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+    return SharedDrawQuintupledQuadStream2(vtxfmt, count, data);
 }
 
 /**
@@ -712,34 +717,7 @@ void *DrawQuadrupledQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
  * Identical to DrawQuintupledQuadStream2; the game keeps the copies as separate functions.
  */
 void *DrawQuintupledQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
-    s32 i;
-
-    GXBegin(GX_QUADS, vtxfmt, count * 4);
-    for (i = 0; i < count; i++) {
-        GXPosition1x16(data[0]);
-        GXPosition1x16(data[0]);
-        GXPosition1x16(data[0]);
-        GXPosition1x16(data[0]);
-        GXPosition1x16(data[0]);
-        GXNormal1x16(data[1]);
-        GXNormal1x16(data[1]);
-        GXNormal1x16(data[1]);
-        GXNormal1x16(data[1]);
-        GXNormal1x16(data[1]);
-        GXColor1x16(data[2]);
-        GXColor1x16(data[2]);
-        GXColor1x16(data[2]);
-        GXColor1x16(data[2]);
-        GXColor1x16(data[2]);
-        GXTexCoord1x16(data[3]);
-        GXTexCoord1x16(data[3]);
-        GXTexCoord1x16(data[3]);
-        GXTexCoord1x16(data[3]);
-        GXTexCoord1x16(data[3]);
-        data += 4;
-    }
-    GXEnd();
-    return data;
+    return SharedDrawQuintupledQuadStream2(vtxfmt, count, data);
 }
 
 /**
