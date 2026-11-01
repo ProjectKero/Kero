@@ -985,12 +985,12 @@ void OpAndcActorExtraDataFlagBits(KeroFiber *record, void *stack) {
 void OpFaceToward(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     u8 *base = (u8 *) argStack[-4];
-    f32 vec3[3];
+    Vec target;
 
-    vec3[0] = *(f32 *) &argStack[-3];
-    vec3[1] = *(f32 *) &argStack[-2];
-    vec3[2] = *(f32 *) &argStack[-1];
-    SetDirectionBasisLookAt((DirectionBasis *) (base + 0x44), (Vec *) (base + 0x38), (Vec *) vec3, &g_unitAxes[1]);
+    target.x = *(f32 *) &argStack[-3];
+    target.y = *(f32 *) &argStack[-2];
+    target.z = *(f32 *) &argStack[-1];
+    SetDirectionBasisLookAt((DirectionBasis *) (base + 0x44), (Vec *) (base + 0x38), &target, &g_unitAxes[1]);
 }
 
 /**
