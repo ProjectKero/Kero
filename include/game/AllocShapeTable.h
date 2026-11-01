@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 *AllocShapeTable(s32 count);
+struct ShapeTable *AllocShapeTable(s32 count);
 
 #endif

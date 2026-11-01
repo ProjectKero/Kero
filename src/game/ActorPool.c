@@ -24,7 +24,7 @@ static inline void *AllocFromGameHeap(s32 size) {
  * it, and on success stores `count` at offset 4 (unlike its siblings,
  * which store it at offset 0).
  */
-void *AllocActorPool(s32 count) {
+ActorPool *AllocActorPool(s32 count) {
     s32 size = (count << 7) + 0x10;
     void *buf = AllocFromGameHeap(size);
 

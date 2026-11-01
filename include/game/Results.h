@@ -59,7 +59,7 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
 
 s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
 
-void *SpawnCharacterActor(Character character);
+Actor *SpawnCharacterActor(Character character);
 
 s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
 

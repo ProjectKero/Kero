@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *AllocActorPool(s32 count);
+struct ActorPool *AllocActorPool(s32 count);
 
 #endif

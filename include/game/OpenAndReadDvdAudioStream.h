@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *OpenAndReadDvdAudioStream(char **path, s32 *out);
+u8 *OpenAndReadDvdAudioStream(char **path, s32 *out);
 
 #endif

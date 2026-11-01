@@ -5,6 +5,6 @@
 
 struct ShapeTable;
 
-void *LinkPoolNodeToChain(struct ShapeTable *base, s32 idx1, s32 idx2);
+struct ShapeRecord *LinkPoolNodeToChain(struct ShapeTable *base, s32 idx1, s32 idx2);
 
 #endif

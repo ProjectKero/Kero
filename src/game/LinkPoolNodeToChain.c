@@ -16,19 +16,18 @@
  * Returns the appended shape either way. The sole caller, OpFlagsToChain,
  * reads the returned shape's +0xC byte.
  */
-void *LinkPoolNodeToChain(ShapeTable *base, s32 idx1, s32 idx2) {
-    u8 *node = ((u8 **) ((u8 *) base + 8))[idx2 * 2];
-    u8 *dest = (u8 *) base + idx1 * 8;
-    ShapeRecord *cur = *(ShapeRecord **) (dest + 0xC); /* entries[idx1].faceMeshes */
+ShapeRecord *LinkPoolNodeToChain(ShapeTable *base, s32 idx1, s32 idx2) {
+    ShapeRecord *node = base->entries[idx2].shape;
+    ShapeRecord *cur = base->entries[idx1].faceMeshes;
 
     if (cur == NULL) {
-        *(u8 **) (dest + 0xC) = node;
+        base->entries[idx1].faceMeshes = node;
         return node;
     }
 
     while (cur->faceMesh.next != NULL) {
         cur = cur->faceMesh.next;
     }
-    cur->faceMesh.next = (ShapeRecord *) node;
+    cur->faceMesh.next = node;
     return node;
 }

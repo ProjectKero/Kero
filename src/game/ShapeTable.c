@@ -9,7 +9,7 @@
 #include "game/AllocShapeTable.h"
 #include "game/ShapeRecord.h"
 
-static inline s32 *AllocFromGameHeap(s32 size) {
+static inline void *AllocFromGameHeap(s32 size) {
     return Z_Malloc(size);
 }
 
@@ -21,13 +21,13 @@ static inline s32 *AllocFromGameHeap(s32 size) {
  * Allocates a `count*8+8`-byte buffer via Z_Malloc, zeroes it,
  * and on success stores `count` at offset 0.
  */
-s32 *AllocShapeTable(s32 count) {
+ShapeTable *AllocShapeTable(s32 count) {
     s32 size = count * 8 + 8;
-    s32 *buf = AllocFromGameHeap(size);
+    void *buf = AllocFromGameHeap(size);
 
     if (buf != NULL) {
         memset(buf, 0, size);
-        *buf = count;
+        ((ShapeTable *) buf)->capacity = count;
     }
     return buf;
 }

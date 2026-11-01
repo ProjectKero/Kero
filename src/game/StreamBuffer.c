@@ -302,11 +302,11 @@ s32 ServiceLargeStreamBuffer(void *dst, u32 elemSize, u32 count, StreamBuffer *s
  * the buffer, or NULL if no slot was free, the file wouldn't open, or the
  * allocation failed.
  */
-void *OpenAndReadDvdAudioStream(char **path, s32 *out) {
+u8 *OpenAndReadDvdAudioStream(char **path, s32 *out) {
 
     char filename[0x100];
     StreamBuffer *slot;
-    void *buf = NULL;
+    u8 *buf = NULL;
 
     *out = 0;
 

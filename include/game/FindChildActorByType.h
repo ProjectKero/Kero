@@ -5,6 +5,6 @@
 
 struct Actor;
 
-void *FindChildActorByType(struct Actor *owner, s32 kind);
+struct Actor *FindChildActorByType(struct Actor *owner, s32 kind);
 
 #endif

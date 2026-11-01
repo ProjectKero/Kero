@@ -10,7 +10,7 @@
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/InsertRenderSlotKeyRecordSlow.h"
 
-static inline s32 *AllocFromGameHeap(s32 size) {
+static inline void *AllocFromGameHeap(s32 size) {
     return Z_Malloc(size);
 }
 
@@ -22,13 +22,13 @@ static inline s32 *AllocFromGameHeap(s32 size) {
  * Allocates a `count*0x30+0x88`-byte buffer via Z_Malloc, zeroes
  * it, and on success stores `count` at offset 0.
  */
-s32 *AllocRenderSlotKeyTable(s32 count) {
+RenderSlotKeyTable *AllocRenderSlotKeyTable(s32 count) {
     s32 size = count * 0x30 + 0x88;
-    s32 *buf = AllocFromGameHeap(size);
+    void *buf = AllocFromGameHeap(size);
 
     if (buf != NULL) {
         memset(buf, 0, size);
-        *buf = count;
+        ((RenderSlotKeyTable *) buf)->capacity = count;
     }
     return buf;
 }

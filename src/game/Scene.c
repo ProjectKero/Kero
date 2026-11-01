@@ -161,13 +161,13 @@ Scene *InitScene(void) {
         memset(am, 0, sizeof(*am));
 
         am->actorPool = AllocActorPool(0x400);
-        am->shapeTable = (void *) AllocShapeTable(0x200);
+        am->shapeTable = AllocShapeTable(0x200);
         am->texBindingCache = AllocTexBindingCache(0x200);
         am->lights = AllocSceneLightTable(0x40);
         am->texObjCache = AllocTexObjCache(0x200);
         am->drawStream = AllocDepthSortedDrawList();
         am->vm = AllocKeroVM(4);
-        am->renderSlotLookupTable = (void *) AllocRenderSlotKeyTable(0x80);
+        am->renderSlotLookupTable = AllocRenderSlotKeyTable(0x80);
         am->markerQueue = AllocActorMarkerQueue(0x40);
         AllocParticleTaskManager(0x50);
 

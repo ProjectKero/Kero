@@ -686,9 +686,9 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * Finally increments `characterCount` and returns the character's first
  * (primary) model actor.
  */
-void *SpawnCharacterActor(Character character) {
+Actor *SpawnCharacterActor(Character character) {
     void *scene = g_scene;
-    void *rec;
+    Actor *rec;
     s32 j;
     s32 partId;
 
@@ -704,7 +704,6 @@ void *SpawnCharacterActor(Character character) {
             rec = SpawnSceneModel(scene, &part->msfPath, part->name);
 
             if (rec != NULL) {
-                Actor *a = rec;
                 u8 animByte;
 
                 g_resultsScreenContext->characterParts[g_resultsScreenContext->characterCount][j] = rec;
@@ -722,29 +721,29 @@ void *SpawnCharacterActor(Character character) {
                     SetAnimChannelNodeFlag(rec, 6, FALSE);
                 }
 
-                a->subtype = ((j == 0) ? 1 : 0xf);
+                rec->subtype = ((j == 0) ? 1 : 0xf);
 
-                a->flags = 0;
-                a->eventIndex = 0;
+                rec->flags = 0;
+                rec->eventIndex = 0;
 
-                ((RenderSlotExtraData *) a->extraData)->scale = 1.0f;
-                ((RenderSlotExtraData *) a->extraData)->modelKind = character;
-                ((RenderSlotExtraData *) a->extraData)->modelScale = 0.5f;
-                ((RenderSlotExtraData *) a->extraData)->height = a->extentMax.y - a->extentMin.y;
+                ((RenderSlotExtraData *) rec->extraData)->scale = 1.0f;
+                ((RenderSlotExtraData *) rec->extraData)->modelKind = character;
+                ((RenderSlotExtraData *) rec->extraData)->modelScale = 0.5f;
+                ((RenderSlotExtraData *) rec->extraData)->height = rec->extentMax.y - rec->extentMin.y;
 
-                a->rot[0].x = -1.0f;
-                a->rot[0].y = 0.0f;
-                a->rot[0].z = 0.0f;
-                a->rot[1].x = 0.0f;
-                a->rot[1].y = 1.0f;
-                a->rot[1].z = 0.0f;
-                a->rot[2].x = 0.0f;
-                a->rot[2].y = 0.0f;
-                a->rot[2].z = -1.0f;
+                rec->rot[0].x = -1.0f;
+                rec->rot[0].y = 0.0f;
+                rec->rot[0].z = 0.0f;
+                rec->rot[1].x = 0.0f;
+                rec->rot[1].y = 1.0f;
+                rec->rot[1].z = 0.0f;
+                rec->rot[2].x = 0.0f;
+                rec->rot[2].y = 0.0f;
+                rec->rot[2].z = -1.0f;
 
-                a->pos.x = 0.0f;
-                a->pos.y = 0.0f;
-                a->pos.z = 0.0f;
+                rec->pos.x = 0.0f;
+                rec->pos.y = 0.0f;
+                rec->pos.z = 0.0f;
 
                 SnapActorToGroundHeight(rec);
 
@@ -759,7 +758,7 @@ void *SpawnCharacterActor(Character character) {
 
     {
         ResultsScreenContext *ctx = g_resultsScreenContext;
-        void *result = ctx->characterParts[ctx->characterCount][0];
+        Actor *result = ctx->characterParts[ctx->characterCount][0];
 
         ctx->characterCount++;
         return result;
