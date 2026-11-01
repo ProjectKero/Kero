@@ -5,7 +5,6 @@
 #include "game/PadTriggerPopup.h"
 #include "game/GameSettings.h"
 #include "game/TextLinePair.h"
-#include "game/SaveSlotSelect.h"
 
 /* Opens the Memory Card Manager's two-item confirmation popup (g_confirmPrompts's
  * line pair for the current language) at (`x`, `y`), with item `selected`

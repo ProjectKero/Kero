@@ -2,27 +2,13 @@
 #define GAME_WORLDHUB_H
 
 #include <dolphin/types.h>
-#include "game/TextWindow.h"
-#include "game/Movie.h"
 #include "game/GameSystem.h"
-#include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
-#include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
-#include "game/RenderPipeline.h"
-#include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
 #include <dolphin/mtx.h>
-#include "game/PadTriggerPopup.h"
-#include "game/WorldHubCourse.h"
-#include "game/LevelTransition.h"
 #include "game/Actor.h"
 #include "game/Quads.h"
 #include "game/WorldHubState.h"
 #include "game/ModelExtraData.h"
-#include "game/ModelPose.h"
-#include "game/ChampionLevel.h"
+#include "game/Scene.h"
 
 void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt);
 

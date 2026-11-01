@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/RenderPipeline.h"
+#include "game/RenderPipelineState.h"
 
 /* Turns on blending by source alpha (source alpha, one minus source alpha). */
 static inline void EnableAlphaBlend(void) {

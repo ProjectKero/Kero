@@ -2,6 +2,7 @@
 #define GAME_GETITEMPURCHASECOUNT_H
 
 #include <dolphin/types.h>
+#include "game/SaveSlotState.h"
 
 struct SaveSlotData;
 

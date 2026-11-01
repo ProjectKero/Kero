@@ -3,11 +3,8 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/Quat.h"
 #include "game/QuatSplineKey.h"
 #include "game/CurveKey.h"
-#include "game/CurveChannel.h"
-#include "game/GetVecTrackLastFrame.h"
 
 void *BuildTrackKeys(s32 count, s32 kind, void *src);
 

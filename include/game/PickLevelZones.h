@@ -1,3 +1,8 @@
+#include "game/Actor.h"
+#include "game/DolphinRuntimeState.h"
+#include "game/GameState.h"
+#include "game/LevelTransitionParams.h"
+#include "game/RandomAndFloatSplitUtils.h"
 /* Picks the start and aim zones of a level from the transition parameters' mode0 and mode1 (a
  * negative mode means "choose one at random") and hides the other zone markers. Champion mode,
  * Stroke Play and Attract Mode each have this as their own function (PickCourseKinds,

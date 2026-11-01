@@ -5,7 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/GroundProbe.h"
 #include "game/GroundHeightProbes.h"
-#include "game/SharedConstants.h"
 
 
 /* The height the surfaces around `pos` allow: the floor when only a floor

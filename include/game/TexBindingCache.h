@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+#include "game/TextureCacheEntry.h"
 
 struct TextureCacheEntry;
 

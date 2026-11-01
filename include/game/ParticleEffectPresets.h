@@ -4,6 +4,8 @@
 #include <dolphin/types.h>
 #include "game/ParticleTask.h"
 #include "game/Actor.h"
+#include "game/GameState.h"
+#include "game/Scene.h"
 
 /* Particle effect presets. Each effect task is made of a task init (sets the
  * task's flags, lifetime and size ranges), a tick (TickPresetEmitter inlined

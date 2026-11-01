@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
 /* The UFO's tractor beam (code 0x3D, InitUfo's optional third part): a

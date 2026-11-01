@@ -5,8 +5,6 @@
 #include "musyx/musyx.h"
 #include <dolphin/dvd.h>
 #include <dolphin/mtx.h>
-#include "game/SongBank.h"
-#include "game/AmbientSoundChannel.h"
 #include "game/SoundBankState.h"
 #include "game/MusicStreamState.h"
 

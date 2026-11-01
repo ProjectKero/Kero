@@ -2,6 +2,7 @@
 #define GAME_TIMINGCOUNTDOWN_H
 
 #include <dolphin/types.h>
+#include "game/GameState.h"
 
 /* Level tick bookkeeping: a running tick count, and the tick at which the
  * active player was marked (LatchTimingPress), measured against refTicks by

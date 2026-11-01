@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Scene.h"
+#include "game/ShapeRecord.h"
 
 struct ShapeTable *AllocShapeTable(s32 count);
 

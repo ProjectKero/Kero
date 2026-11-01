@@ -87,6 +87,8 @@
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/AimLine.h"
+#include "game/GameSettings.h"
+#include "game/ItemId.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};

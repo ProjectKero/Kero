@@ -4,11 +4,9 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/ModelExtraData.h"
-#include "game/DispatchActorMovementState.h"
 #include <dolphin/mtx.h>
 #include "game/MotionSweep.h"
 #include "game/ShotMeter.h"
-#include "game/ChampionDraw.h"
 #include "game/PlaneOutcode.h"
 
 s32 SnapActorToAttachPoints(struct Actor *host, struct Actor *actor);

@@ -3,23 +3,10 @@
 
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
-#include "game/GameSettings.h"
-#include "game/TextLinePair.h"
 #include <dolphin/card.h>
 #include "game/SaveSlotSelectState.h"
-#include "game/ProbeCardStatus.h"
-#include "game/Quads.h"
-#include "game/LocalizedText.h"
 #include "game/GameSystem.h"
-#include "game/SaveSlotSelectPhases.h"
 #include <stddef.h>
-#include "game/CardWorker.h"
-#include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
-#include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
-#include "game/TypewriterText.h"
-#include "game/Movie.h"
 #include "game/SaveSlotState.h"
 
 PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s32 x, s32 y, s32 selected);

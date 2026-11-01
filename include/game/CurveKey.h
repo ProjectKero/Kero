@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Quat.h"
-#include "game/QuatSplineKey.h"
 
 /* One keyframe of an animation curve. EvaluateCurveChannel interpolates up
  * to six values between the keys around the current frame, along a

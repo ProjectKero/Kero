@@ -4,11 +4,11 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/PsVec.h"
 #include "game/Mtx44.h"
 #include "game/ModelExtraData.h"
+#include "game/ShapeRecord.h"
 
 /* Fills the extra data's world-space probe offset the first time a state
  * needs it: the midpoint of the model's first record's bounds (min at +0,

@@ -6,7 +6,6 @@
 #include "game/Actor.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
-#include "game/SharedConstants.h"
 #include "game/UnitAxes.h"
 #include "game/fabsf.h"
 #include "game/Salamander.h"

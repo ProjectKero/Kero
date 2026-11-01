@@ -5,7 +5,6 @@
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXStruct.h>
 #include "game/PlaneOutcode.h"
-#include "game/SceneCamera.h"
 
 /* A unit normal quantized to s16 with 14 fractional bits (the scale GQR6
  * and the decal drawer's GX vertex format use). */

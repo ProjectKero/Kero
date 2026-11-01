@@ -2,8 +2,6 @@
 #define GAME_RANDOMANDFLOATSPLITUTILS_H
 
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/FloatSplitUtil.h"
 
 /* A 32-bit Mersenne Twister output. */
 u32 MTRandom(void);

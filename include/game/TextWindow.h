@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 #include "game/Movie.h"
 
 /* One timed subtitle of a text window's script: `line1` (and `line2`, or

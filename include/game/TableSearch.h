@@ -2,6 +2,7 @@
 #define GAME_TABLESEARCH_H
 
 #include <dolphin/types.h>
+#include "game/GameState.h"
 
 struct LevelData;
 

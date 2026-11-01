@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/ShapeRecord.h"
 #include "game/TrampolineExtraData.h"
 #include "game/Scene.h"

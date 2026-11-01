@@ -5,6 +5,7 @@
 #include "game/Actor.h"
 #include "game/SparkPool.h"
 #include "game/Scene.h"
+#include "game/ParticleTask.h"
 
 struct TaskParticle;
 

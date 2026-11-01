@@ -37,6 +37,7 @@
 #include "musyx/musyx.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include "game/GameSettings.h"
 
 JpTitleState *g_jpTitleState;
 

@@ -2,7 +2,6 @@
 #define _GAME_FLOATSPLITUTIL
 
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
 
 /* Turns the hue of `hsva` on by `delta` of the color wheel (the hue runs from
  * 0 to 1 and wraps). */

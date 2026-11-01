@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/PsVec.h"
-#include "game/AlignedQuaternion.h"
 
 /* One keyframe of a bone's animation track: a position (1024 = 1.0), the
  * frame it applies from, and a rotation quaternion (16384 = 1.0). */

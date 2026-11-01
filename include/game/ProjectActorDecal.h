@@ -2,6 +2,9 @@
 #define _GAME_PROJECTACTORDECAL
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/OctreeNode.h"
+#include "game/Scene.h"
 
 struct OctreeRoot;
 struct Actor;

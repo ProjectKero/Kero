@@ -2,7 +2,6 @@
 #define _GAME_PICWICKSCREENDATA
 
 #include <dolphin/types.h>
-#include "game/Quads.h"
 
 /* The Picwick screen's tables (game/PicwickScreen.c's .data, in this order). */
 /* A screen position on the Picwick grid. */

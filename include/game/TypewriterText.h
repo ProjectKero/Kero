@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 
 #define TYPEWRITER_ACTIVE   1 /* has text to reveal */
 #define TYPEWRITER_FINISHED 2 /* reached the text's terminator */

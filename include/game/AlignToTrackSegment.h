@@ -7,12 +7,10 @@
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
 #include "game/DispatchActorMovementState.h"
-#include "game/ActorMovement.h"
 #include "game/GetReflectionAngle.h"
 #include "game/PsVec.h"
 #include "game/Mtx44.h"
 #include "game/ShapeSkinning.h"
-#include "game/SharedConstants.h"
 #include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
 

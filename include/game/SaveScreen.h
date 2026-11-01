@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
 #include "game/SaveSlotSelectState.h"
-#include "game/SaveSlotSelect.h"
 
 void SetSaveScreenMessageText(const char *text);
 

@@ -3,9 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/LanguageMenu.h"
-#include "game/FrontEnd.h"
-#include "game/SetLanguageStringTables.h"
-#include "game/CardWorker.h"
+#include "game/CardWorkerState.h"
 
 /* RunBootSequence's ~0x2E39A0-byte card-init scratch allocation.
  * `records` holds one CardFileRecord (0x5B40 bytes) per card file, searched

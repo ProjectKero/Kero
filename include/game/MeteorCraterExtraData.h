@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/GrabberFlags.h"
 #include "game/Actor.h"
 #include "game/KeroVM.h"
 #include "game/AnimBlendState.h"

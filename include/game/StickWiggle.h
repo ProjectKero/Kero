@@ -2,6 +2,8 @@
 #define _GAME_STICKWIGGLE
 
 #include <dolphin/types.h>
+#include "game/GameState.h"
+#include "game/LoadLevelThread.h"
 
 /* The C-stick wiggle meter: while active, every frame of C-stick movement on
  * the active player's pad adds to `wiggleAmount` (CPU players get a fixed

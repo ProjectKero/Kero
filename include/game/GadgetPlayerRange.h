@@ -5,7 +5,6 @@
 #include "game/Actor.h"
 #include "game/CarryExtraData.h"
 #include "game/GameState.h"
-#include "game/SharedConstants.h"
 
 /* Whether the level's player can grab `actor`: allowed by the level flags, a
  * kind-6 carriable and within range on the ground plane. */

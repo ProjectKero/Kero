@@ -2,6 +2,7 @@
 #define _GAME_SFXVOICECONTROLS
 
 #include <musyx/musyx.h>
+#include "game/Actor.h"
 
 struct Actor;
 

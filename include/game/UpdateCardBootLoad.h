@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/GameBoot.h"
-#include "game/GameStates.h"
 
 void UpdateCardBootLoad(BootCardState *cardState);
 

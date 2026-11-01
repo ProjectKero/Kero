@@ -3,13 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
-#include "game/WorldHubCourse.h"
-#include "game/LevelTransition.h"
 #include "game/GameSystem.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
 #include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
 
 /* One entry (0x20 bytes) of PlanetSelectPickPhase's selection list: the
  * slot's planet spin and its highlight crossfade. The rest of each entry is

@@ -2,16 +2,6 @@
 #define GAME_LOCALIZEDTEXT_H
 
 #include <dolphin/types.h>
-#include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
-#include "game/HelpPopup.h"
-#include "game/Quads.h"
-#include "game/GameSystem.h"
-#include "game/FrontEndState.h"
-#include "game/FrontEndPhase.h"
-#include "game/SaveSlotSelectState.h"
-#include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
 
 /* Two-string tables (game/LocalizedText.c). */
 extern char *g_windPromptJp[];

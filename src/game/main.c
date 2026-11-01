@@ -13,6 +13,7 @@
 #include "dolphin/os/OSReset.h"
 #include "dolphin/os/OSResetSW.h"
 #include "dolphin/vi/vifuncs.h"
+#include "game/RenderPipeline.h"
 
 /**
  * @note Address: 0x800AE6E0

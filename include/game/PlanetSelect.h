@@ -4,13 +4,6 @@
 #include <dolphin/types.h>
 #include "game/PlanetSelectState.h"
 #include "game/Scene.h"
-#include "game/WorldHubCourse.h"
-#include "game/LevelTransition.h"
-#include "game/GameSystem.h"
-#include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
-#include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
 
 void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt);
 s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt);

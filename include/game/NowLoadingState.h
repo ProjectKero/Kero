@@ -2,20 +2,6 @@
 #define GAME_NOWLOADINGSTATE_H
 
 #include <dolphin/types.h>
-#include "game/CharacterStats.h"
-#include "game/LevelTransitionParams.h"
-#include "game/LocalizedText.h"
-#include "game/Actor.h"
-#include "game/MotionSweep.h"
-#include "game/CatalogDisplay.h"
-#include "game/LayoutCatalogDisplay.h"
-#include "game/ReleaseObjectPoolNodes.h"
-#include "game/LevelPicwickMenuState.h"
-#include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
-#include "game/ActorSnapshot.h"
-#include "game/ShotMeter.h"
-#include "game/ChampionDraw.h"
 
 /* Real 0-arg body (the logo router only reads g_pendingStageIndex/g_pendingLevelKind) -
  * declared with the slot's own `s32` elapsed-tick argument, which this

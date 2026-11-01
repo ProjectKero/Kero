@@ -2,7 +2,6 @@
 #define GAME_ENDING_H
 
 #include <dolphin/types.h>
-#include "game/Quads.h"
 #include "game/EndingState.h"
 
 void UpdateEndingState(s32 elapsedFrames);

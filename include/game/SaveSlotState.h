@@ -2,7 +2,6 @@
 #define GAME_SAVESLOTSTATE_H
 
 #include <dolphin/types.h>
-#include "game/GameSettings.h"
 
 /* A Bottle Cap id: its bit in SaveSlotData.bottleCaps (the in-game number is the id + 1, named in
  * g_bottleCapTableEnglish; docs/bottle_caps.md says what awards each). Characters with two caps

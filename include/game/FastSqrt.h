@@ -2,7 +2,7 @@
 #define GAME_FASTSQRT_H
 
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
+#include "game/MathConstants.h"
 
 /* sqrt(x) as x * rsqrt(x), with three Newton-Raphson refinements of the
  * paired-single estimate.

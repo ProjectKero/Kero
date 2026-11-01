@@ -3,16 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/StickWiggle.h"
 #include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
 #include <dolphin/os.h>
-#include "game/CardWorker.h"
 #include <dolphin/mtx.h>
-#include "game/OctreeNode.h"
-#include "game/PlaneOutcode.h"
-#include "game/SceneCamera.h"
-#include "game/IndexedElementArray.h"
 
 /* The actor of each render slot, indexed by slot - 1 (LoadPoolNodeTree and the level loaders fill it in). */
 extern Actor *g_actorTable[640];

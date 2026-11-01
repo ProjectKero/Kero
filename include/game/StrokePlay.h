@@ -3,11 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/Scene.h"
-#include "game/KeroVM.h"
 
 s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt);
 

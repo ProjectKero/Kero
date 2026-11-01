@@ -2,10 +2,7 @@
 #define GAME_HOLEPREVIEWSTATECLUSTER_H
 
 #include <dolphin/types.h>
-#include "game/TextWindow.h"
-#include "game/Movie.h"
 #include "game/GameSystem.h"
-#include "game/OverlayFade.h"
 #include "game/HolePreviewState.h"
 
 /* GAME_STATE_HOLE_PREVIEW (19)'s per-frame update (see

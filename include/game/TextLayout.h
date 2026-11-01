@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 
 /* The font atlas text is laid out and drawn with. */
 extern FontAtlasContext *g_activeFontAtlas;

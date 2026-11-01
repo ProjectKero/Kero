@@ -3,9 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/PlanetSelectState.h"
-#include "game/PlanetSelect.h"
 #include "game/WorldHubState.h"
-#include "game/WorldHub.h"
 
 /* The fields both select screens' states begin with. */
 typedef struct SelectScreenCommon {

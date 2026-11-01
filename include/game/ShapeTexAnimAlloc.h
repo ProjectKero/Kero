@@ -2,6 +2,7 @@
 #define GAME_SHAPETEXANIMALLOC_H
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
 struct ShapeTexAnimTemplate;
 

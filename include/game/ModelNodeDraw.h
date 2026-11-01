@@ -4,10 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/Mtx44.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/Scene.h"
-#include "game/AnimBlendState.h"
 
 s32 ClipFocusSegmentToBox(Vec *corners, s32 focusActive, SceneViewFocus *focus);
 s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx);

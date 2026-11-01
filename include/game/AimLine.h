@@ -4,6 +4,7 @@
 #include "game/Actor.h"
 #include "game/GameState.h"
 #include "game/PsVec.h"
+#include "game/Vec3Math.h"
 
 static inline Actor *GetCatapult(PlayerState *rec) {
     return rec->catapult;

@@ -5,11 +5,6 @@
 #include "game/TrigPoly.h"
 #include "game/MathConstants.h"
 #include "game/AnimationNodeState.h"
-#include "game/UpdateCallbackAnimation.h"
-#include "game/Animation.h"
-#include "game/AnimationNodeOps.h"
-#include "game/SpinAnimation.h"
-#include "game/FollowAnimation.h"
 #include "game/fabsf.h"
 
 /* Whether a timed motion still has anything to do. */

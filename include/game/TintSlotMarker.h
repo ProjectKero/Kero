@@ -1,3 +1,9 @@
+#include "game/Actor.h"
+#include "game/DrawItemList.h"
+#include "game/InitDrawItemRecord.h"
+#include "game/RenderPipelineState.h"
+#include "game/Scene.h"
+#include "game/ShapeRecord.h"
 /* The slot-marker tint shared by Stroke Play and Attract Mode, which each keep their own copy of the
  * slot colour table (g_strokePlaySlotColors, g_attractSlotColors: the same eight colours). It is a
  * header so that each file includes it where it needs it; needs the scene, shape and texture cache

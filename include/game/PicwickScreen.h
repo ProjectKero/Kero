@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
 #include "game/Quads.h"
-#include "game/ApproachValue.h"
-#include "game/OverlayFade.h"
+#include "game/PicwickState.h"
 
 void UpdatePicwickState(s32 elapsedFrames);
 

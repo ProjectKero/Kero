@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include <dolphin/mtx.h>
+#include "game/Scene.h"
 
 struct SceneView;
 

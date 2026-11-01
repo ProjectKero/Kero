@@ -5,6 +5,7 @@
 #include "game/Actor.h"
 #include <dolphin/mtx.h>
 #include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/ActorPool.h"
 
 void MergeAabbTreeRecursive(Actor *parent, Actor *node);
 

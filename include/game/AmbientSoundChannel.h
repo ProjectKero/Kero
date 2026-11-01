@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "musyx/musyx.h"
-#include "game/SongBank.h"
 #include "game/AmbientSoundChannelState.h"
 
 /* Frames left before the ambient channel may change again. */

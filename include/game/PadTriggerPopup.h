@@ -3,11 +3,8 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/Quads.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 
 /* PadTriggerPopupItem.flags */
 #define PAD_TRIGGER_POPUP_ITEM_DISABLED    0x1 /* drawn in disabledColor, skipped by the cursor */

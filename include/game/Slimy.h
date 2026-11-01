@@ -5,11 +5,6 @@
 #include "game/Actor.h"
 #include "game/SlimyExtraData.h"
 #include "game/AnimationNodeState.h"
-#include "game/UpdateCallbackAnimation.h"
-#include "game/Animation.h"
-#include "game/AnimationNodeOps.h"
-#include "game/SpinAnimation.h"
-#include "game/FollowAnimation.h"
 #include "game/Scene.h"
 
 void DrawParticleTexturedQuads(struct SceneView *view, Actor *node, void *item);

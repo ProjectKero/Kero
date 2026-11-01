@@ -3,14 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
 #include "game/Quads.h"
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 #include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
-#include "game/GlyphQuadCursor.h"
-#include "game/StrokePlayHud.h"
 
 void DrawStrokePlayWidgetRecords(void);
 

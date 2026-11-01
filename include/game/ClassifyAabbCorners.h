@@ -4,7 +4,8 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/PlaneOutcode.h"
-#include "game/SceneCamera.h"
+#include "game/Actor.h"
+#include "game/Scene.h"
 
 struct Actor;
 

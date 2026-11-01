@@ -5,7 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/OctreeNode.h"
 #include "game/PlaneOutcode.h"
-#include "game/SceneCamera.h"
 #include "game/IndexedElementArray.h"
 
 /* A sphere of `radius` moving from `start` by `move` to `end`. The push

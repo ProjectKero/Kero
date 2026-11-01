@@ -2,12 +2,6 @@
 #define GAME_STROKEPLAYHUD_H
 
 #include <dolphin/types.h>
-#include "game/Quads.h"
-#include "game/Font.h"
-#include "game/RenderPipeline.h"
-#include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
-#include "game/GlyphQuadCursor.h"
 #include "game/PadTriggerPopup.h"
 
 /* Stroke Play's popup draw functions, indexed by a record's `kind`. */

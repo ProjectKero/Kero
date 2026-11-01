@@ -2,7 +2,6 @@
 #define _GAME_LANGUAGEMENU
 
 #include <dolphin/types.h>
-#include "game/GameSystem.h"
 
 /* LanguageMenuState.state */
 typedef enum LanguageMenuPhase {

@@ -2,11 +2,10 @@
 #define GAME_PARTICLETASKS_H
 
 #include <dolphin/types.h>
-#include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
 #include "game/ParticleTaskManager.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/ParticleTask.h"
 
 /* A task's per-frame callback. Each one takes its own task type, so it is
  * cast to this type where the task is allocated. */

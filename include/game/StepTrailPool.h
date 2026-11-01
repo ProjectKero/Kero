@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include "game/Actor.h"
 
 /* The parameters of mode 3 (build a pool). */
 typedef struct TrailPoolParams {

@@ -8,7 +8,6 @@
 #include "game/OctreeCollision.h"
 #include "game/Scene.h"
 #include "game/GroundHeightProbes.h"
-#include "game/SharedConstants.h"
 
 
 /* The movement states' shared check: does a ground surface under `pos` lie

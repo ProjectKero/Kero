@@ -3,16 +3,12 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/Character.h"
-#include "game/Quads.h"
 #include "game/GameSystem.h"
 #include "game/PadTriggerPopup.h"
 #include "game/TextBanner.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
 #include "game/TypewriterText.h"
 #include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
 
 /* ResultsScreenContext.phase: an index into g_resultsPhaseHandlers (the script moves between phases with SetResultsPhase). */
 typedef enum ResultsPhase {

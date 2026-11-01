@@ -5,11 +5,7 @@
 #include "game/Quads.h"
 #include "game/GameSystem.h"
 #include "game/FrontEndState.h"
-#include "game/FrontEndPhase.h"
-#include "game/FrontEndLayout.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
-#include "game/LocalizedText.h"
 #include "game/LanguageMenu.h"
 
 s32 FrontEndIdle(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);

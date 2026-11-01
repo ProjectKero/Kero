@@ -6,7 +6,6 @@
 #include <dolphin/mtx.h>
 #include <dolphin/os/OSFastCast.h>
 #include <dolphin/gx/GXStruct.h>
-#include "game/SharedConstants.h"
 #include "game/Mtx44.h"
 
 /* Plain `inline` under CodeWarrior; other compilers need `static inline` to

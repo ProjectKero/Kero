@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ParticleTask.h"
 #include "game/Scene.h"
 
 void DrawParticleLines(SceneView *view, Actor *node, void *item);

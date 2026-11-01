@@ -4,10 +4,7 @@
 #include "game/WidgetRecord.h"
 #include <dolphin/types.h>
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 #include "game/GlyphQuadCursor.h"
-#include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
 
 void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas);
 

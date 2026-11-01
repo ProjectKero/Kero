@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
 
 /* The particle task manager: 8 fixed texture slots (SetParticleTaskManagerSlot)
  * and a pool of AllocParticleTask bodies. */

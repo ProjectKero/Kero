@@ -5,6 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/TrampolineExtraData.h"
+#include "game/Scene.h"
 
 struct Scene;
 

@@ -5,7 +5,6 @@
 #include "game/PadTriggerPopup.h"
 #include "game/KeroCodes.h"
 #include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
 
 /* KeroVM: the game's script machine. A scene loads one script container
  * (a stage's `.db` file, LoadKeroScripts) into its KeroVM: an event table,

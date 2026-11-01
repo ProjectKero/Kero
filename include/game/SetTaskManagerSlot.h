@@ -3,7 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
+#include "game/Actor.h"
+#include "game/ParticleTask.h"
 
 struct ParticleTask;
 

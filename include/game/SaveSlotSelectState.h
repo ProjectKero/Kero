@@ -7,9 +7,7 @@
 #include "game/CardWorkerState.h"
 #include "game/PadTriggerPopup.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
 #include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
 #include "game/TypewriterText.h"
 #include "game/Movie.h"
 

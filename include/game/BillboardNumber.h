@@ -3,8 +3,6 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/Actor.h"
-#include "game/ShapeRecord.h"
 
 /* A glyph's rectangle in a number texture: s16 texture coordinates with
  * 14 fraction bits. */

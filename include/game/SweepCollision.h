@@ -7,7 +7,6 @@
 #include "game/SweepQuery.h"
 #include "game/SweepQueryContext.h"
 #include "game/PlaneOutcode.h"
-#include "game/SceneCamera.h"
 #include "game/ShapeRecord.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 

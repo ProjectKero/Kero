@@ -8,7 +8,7 @@
 #include "game/WavePool.h"
 #include "game/TrailPool.h"
 #include <dolphin/mtx.h>
-#include "game/StepTrailPool.h"
+#include "game/Scene.h"
 
 struct WavePoolParams;
 

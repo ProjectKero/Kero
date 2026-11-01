@@ -5,8 +5,6 @@
 #include "game/GameSystem.h"
 #include "game/GameState.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
-#include "game/Ending.h"
 
 /* LevelData.introBanner (0x68 bytes, Z_Malloc'd): the course intro's
  * textures (from LevelData.introCatalog) and its animation timers. The

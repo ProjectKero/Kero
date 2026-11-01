@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/PoolNodeList.h"
 
 struct ShapeTable;
 

@@ -6,7 +6,6 @@
 #include "game/QuadParticleTask.h"
 #include "game/Scene.h"
 #include "game/ParticleTask.h"
-#include "game/ParticleTasks.h"
 #include <dolphin/mtx.h>
 #include "game/ParticleEmitter.h"
 

@@ -4,8 +4,8 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/DepthSortedDrawList.h"
 #include "game/Scene.h"
+#include "game/ParticleTask.h"
 
 Actor *SpawnGlowRingNode(void);
 

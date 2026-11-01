@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/RenderPipelineState.h"
-#include "game/RenderPipeline.h"
 
 /* Per-course "spawn template" record - the shared record type consumed by
  * ResolvedCourseHandle's own `templates` array (+0x180). Read the same

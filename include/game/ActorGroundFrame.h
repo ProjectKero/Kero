@@ -6,7 +6,6 @@
 #include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/Vec3Math.h"
-#include "game/SharedConstants.h"
 
 
 /* The movement states keep the actor's orientation basis in actor->rot:

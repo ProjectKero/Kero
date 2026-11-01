@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ShapeRecord.h"
 #include <dolphin/mtx.h>
 #include "game/ExplosionExtraData.h"
 #include "game/Scene.h"

@@ -5,7 +5,6 @@
 #include "game/KeroVM.h"
 #include "game/ParticleTask.h"
 #include "game/ParticleTemplate.h"
-#include "game/StrokePlay.h"
 
 void OpGetActorPose(KeroFiber *dest, s32 *stack);
 

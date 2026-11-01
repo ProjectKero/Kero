@@ -5,7 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
-#include "game/KeroVM.h"
 
 void DrawBalloonString(Actor *node, void *item);
 

@@ -4,11 +4,8 @@
 #include <dolphin/types.h>
 #include "game/VsArenaTables.h"
 #include "game/VsArenaSetupState.h"
-#include "game/ApproachValue.h"
 #include "game/GameSystem.h"
-#include "game/OverlayFade.h"
 #include "game/Quads.h"
-#include "game/VsArenaSlotGrid.h"
 
 /* Forwards `catchUpFrames` unchanged as UpdateVsArenaSetupState's 2nd
  * argument, same as the other Update*State siblings (see

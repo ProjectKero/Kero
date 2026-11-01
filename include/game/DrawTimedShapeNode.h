@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
+#include "game/Actor.h"
 
 /* The texture animation of a timed shape node (its Actor
  * extraData). Index 0 is the u axis, 1 the v axis. */

@@ -2,6 +2,7 @@
 #define GAME_COPYTEXBINDINGCACHEENTRY
 
 #include <dolphin/types.h>
+#include "game/FlickerTextureAnimation.h"
 
 struct FlickerTextureAnimation;
 

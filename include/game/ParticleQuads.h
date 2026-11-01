@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/BurstPool.h"
+#include "game/Scene.h"
 
 void DrawParticleSpinQuads(struct SceneView *view, Actor *node, void *item);
 void DrawParticleFacingQuads(struct SceneView *view, Actor *node, void *item);

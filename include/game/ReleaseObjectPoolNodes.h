@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/LayoutGlyphCells.h"
 #include "game/CatalogDisplay.h"
+#include "game/Scene.h"
 
 void ReleaseCatalogDisplay(struct Scene *scene, CatalogDisplay *catalog);
 

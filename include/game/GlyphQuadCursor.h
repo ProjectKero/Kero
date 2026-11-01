@@ -2,8 +2,6 @@
 #define GAME_GLYPHQUADCURSOR_H
 
 #include <dolphin/types.h>
-#include "game/Font.h"
-#include "game/RenderPipeline.h"
 
 /* The glyph grid draws' pen: position, the current glyph's advance, the
  * row height and the packed RGBA8 vertex color. */

@@ -2,9 +2,10 @@
 #define GAME_CHAMPIONDRAW_H
 
 #include <dolphin/types.h>
-#include "game/LocalizedText.h"
 #include "game/Quads.h"
 #include "game/ShotMeter.h"
+#include "game/MotionSweep.h"
+#include "game/StickWiggle.h"
 
 struct PlayerState;
 

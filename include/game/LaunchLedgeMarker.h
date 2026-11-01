@@ -4,11 +4,10 @@
 #include <dolphin/types.h>
 #include "game/ProjectileSweep.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/SharedConstants.h"
 #include "game/TryCollectMotionSweep.h"
-#include "game/ActorMovement.h"
 #include "game/ModelExtraData.h"
 #include "game/Actor.h"
+#include "game/MotionSweep.h"
 
 /* Launches the actor's trail marker along obj's direction (moveDir) from the
  * actor's position, its speed from a random factor in [base, base + spread)

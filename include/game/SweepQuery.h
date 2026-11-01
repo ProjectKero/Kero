@@ -5,7 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/PsVec.h"
-#include "game/SharedConstants.h"
 
 /* The scratch record of the collision-node sweep queries (g_sweepQuery):
  * CollectAabbNodesAlongClippedSegment fills `hits` with the nodes whose

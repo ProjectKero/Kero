@@ -6,9 +6,9 @@
 #include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/Vec3Math.h"
-#include "game/SharedConstants.h"
 #include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
+#include "game/IndexedElementArray.h"
 
 
 /* Steps the sweep's path cursor (eight points per call) and returns the

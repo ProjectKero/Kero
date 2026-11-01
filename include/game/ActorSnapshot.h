@@ -3,8 +3,6 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/Actor.h"
-#include "game/ModelExtraData.h"
 
 /* One 0x40-byte entry of the ring buffer at g_levelData+0x7B0: an animated
  * actor's pose at one moment, kept so it can be put back. */

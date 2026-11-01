@@ -7,7 +7,6 @@
 #include <dolphin/mtx.h>
 #include "game/BlizzardMonsterExtraData.h"
 #include "game/ParticleTask.h"
-#include "game/ParticleTasks.h"
 #include "game/Scene.h"
 
 void SetBlizzardMonsterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);

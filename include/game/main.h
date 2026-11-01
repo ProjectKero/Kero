@@ -4,11 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/DvdDriveStatusThread.h"
-#include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
-#include "game/RenderPipeline.h"
-#include "game/RenderPipelineState.h"
-#include "game/RenderPipeline.h"
 #include <dolphin/mtx.h>
 
 void PollForResetOrDiscError(s32 dvdState);

@@ -5,8 +5,6 @@
 #include "game/Actor.h"
 #include "game/GameSystem.h"
 #include "game/CatalogDisplay.h"
-#include "game/LayoutCatalogDisplay.h"
-#include "game/ReleaseObjectPoolNodes.h"
 
 /* The Gashapon screen (state 8): the 0x788C-byte blob g_gashaponState points
  * to. Only the fields the update steps touch are named. */

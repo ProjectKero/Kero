@@ -3,10 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/Quads.h"
+#include "game/LevelPicwickMenuState.h"
 
 struct LevelPicwickMenuState;
 struct LevelData;

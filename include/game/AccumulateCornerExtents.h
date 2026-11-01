@@ -2,7 +2,6 @@
 #define _GAME_ACCUMULATECORNEREXTENTS
 
 #include <dolphin/types.h>
-#include "game/PsVec.h"
 
 /* Folds the 8 corners at `pCorners` into the running per-axis minimum
  * `pMin` and maximum `pMax` (the caller seeds both) with the ps_sub / ps_sel

@@ -6,8 +6,6 @@
 #include "game/Movie.h"
 #include "game/LanguageMenu.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
-#include "game/FrontEndPhase.h"
 #include "game/PadTriggerPopup.h"
 
 /*

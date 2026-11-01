@@ -6,6 +6,7 @@
 #include "game/Actor.h"
 #include "game/ShapeRecord.h"
 #include "game/ActorPool.h"
+#include "game/PoolNodeList.h"
 
 void *AllocShapeVertexBuffer(ParsedBlobHeader *model);
 

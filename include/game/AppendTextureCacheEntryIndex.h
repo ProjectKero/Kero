@@ -2,7 +2,6 @@
 #define GAME_APPENDTEXTURECACHEENTRYINDEX_H
 
 #include <dolphin/types.h>
-#include "game/RenderPipelineState.h"
 #include "game/DrawItemList.h"
 
 s32 AppendTextureCacheEntryIndex(TexBindingCache *cache, DrawItemListDesc *desc);

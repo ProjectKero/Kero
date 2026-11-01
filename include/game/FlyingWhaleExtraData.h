@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/Actor.h"
 #include "game/AnimBlendState.h"
 
 /* FlyingWhaleExtraData.state: the whale waits for the level's player, catches it, carries it along

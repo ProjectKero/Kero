@@ -3,10 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
-#include "game/RenderPipeline.h"
-#include "game/TexBindingCache.h"
 
 /* Returns &g_fontBindingDesc; ShopState uses the return value. */
 DrawItemListDesc *GetFontTextureBinding(void);

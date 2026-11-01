@@ -2,11 +2,7 @@
 #define GAME_INITDRAWITEMRECORD_H
 
 #include <dolphin/types.h>
-#include "game/RenderPipelineState.h"
-#include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
-#include "game/TexBindingCache.h"
 
 void InitDrawItemRecord(DrawItemRecord *record);
 DrawItemList *GetTextureCacheSlot(TexBindingCache *cache, s32 index);

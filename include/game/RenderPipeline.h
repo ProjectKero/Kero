@@ -4,13 +4,10 @@
 #include <dolphin/types.h>
 #include "game/RenderPipelineState.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
 #include "game/TexBindingCache.h"
-#include "game/Font.h"
 #include "game/RenderEngine.h"
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
-#include "game/TevSlotOption.h"
 
 struct TexBindingCache;
 

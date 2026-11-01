@@ -3,19 +3,11 @@
 
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
 #include "game/ResultsScreenContext.h"
 #include "game/GameSystem.h"
-#include "game/ResultsPhases.h"
 #include "game/Character.h"
 #include "game/Actor.h"
 #include "game/Quads.h"
-#include "game/TextBanner.h"
-#include "game/TextureCacheEntry.h"
-#include "game/TexBindingCache.h"
-#include "game/TypewriterText.h"
-#include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
 
 /* The results prompt popup's owner hook; it draws the popup itself. */
 s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg);
