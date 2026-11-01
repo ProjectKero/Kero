@@ -4905,9 +4905,9 @@ void AbandonGroundMovement(Actor *actor, ModelExtraData *obj) {
             Actor *owner = ground->extraData;
 
             if (owner != NULL && owner->type == ACTOR_TYPE_ANIMATION) {
-                u8 *ownerExtra = owner->extraData;
+                AnimationNodeState *ownerExtra = owner->extraData;
 
-                if (ownerExtra[4] == 0x18) {
+                if (ownerExtra->kind == ANIMATION_KIND_CONVEYOR_BELT) {
                     SetMovementPose(actor, MOVEMENT_POSE_CONVEYOR);
                 }
             } else {

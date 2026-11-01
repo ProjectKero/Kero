@@ -110,8 +110,8 @@ Actor *InitFrogTeleporter(Actor *actor, Actor *launchPad, s32 eventIndex, f32 ta
  * reached through g_keroNatives.
  */
 void PauseFrogTeleporter(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1E] += 1;
+    FrogTeleporterExtraData *extraData = actor->extraData;
+    extraData->state.paused += 1;
 }
 
 /**
@@ -123,8 +123,8 @@ void PauseFrogTeleporter(Actor *actor) {
  * reached through g_keroNatives.
  */
 void ResumeFrogTeleporter(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1E] -= 1;
+    FrogTeleporterExtraData *extraData = actor->extraData;
+    extraData->state.paused -= 1;
 }
 
 /**

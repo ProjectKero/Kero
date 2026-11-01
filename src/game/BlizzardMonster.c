@@ -533,8 +533,8 @@ Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 eventI
  * reached through g_keroNatives.
  */
 void PauseBlizzardMonster(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] += 1;
+    BlizzardMonsterExtraData *extraData = actor->extraData;
+    extraData->body.paused += 1;
 }
 
 /**
@@ -546,8 +546,8 @@ void PauseBlizzardMonster(Actor *actor) {
  * reached through g_keroNatives.
  */
 void ResumeBlizzardMonster(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] -= 1;
+    BlizzardMonsterExtraData *extraData = actor->extraData;
+    extraData->body.paused -= 1;
 }
 
 /* Whether the player is in one of the walking poses (9 to 0x1D). */

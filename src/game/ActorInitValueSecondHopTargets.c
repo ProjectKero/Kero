@@ -1,6 +1,7 @@
 #include "game/SoundSystem.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/Actor.h"
+#include "game/SfxEmitterExtraData.h"
 #include "game/Scene.h"
 #include "musyx/musyx.h"
 
@@ -15,7 +16,7 @@ void KeyOffSfxVoice(SND_VOICEID vid) {
  * @note Match: 100%
  */
 void RemoveActorSoundEmitter(Actor *actor) {
-    RemoveSfxEmitter((SND_EMITTER *) ((u8 *) actor->extraData + 4));
+    RemoveSfxEmitter(&((SfxEmitterExtraData *) actor->extraData)->emitter);
 }
 
 /**

@@ -416,7 +416,7 @@ void OpAddDinoBirdLastSegmentChoice(KeroFiber *dest, s32 *stack) {
  * Calls AddDinoBirdBonusBubble on the stack[-2] actor with stack[-1].
  */
 void OpAddDinoBirdBonusBubble(KeroFiber *dest, s32 *stack) {
-    AddDinoBirdBonusBubble((Actor *) stack[-2], stack[-1]);
+    AddDinoBirdBonusBubble((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**

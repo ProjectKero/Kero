@@ -183,8 +183,8 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
  * reached through g_keroNatives.
  */
 void PauseTinyTee(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x32] += 1;
+    TinyTeeExtraData *extraData = actor->extraData;
+    extraData->body.paused += 1;
 }
 
 /**
@@ -196,8 +196,8 @@ void PauseTinyTee(Actor *actor) {
  * reached through g_keroNatives.
  */
 void ResumeTinyTee(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x32] -= 1;
+    TinyTeeExtraData *extraData = actor->extraData;
+    extraData->body.paused -= 1;
 }
 
 /* The tee linked after this one. */
@@ -227,7 +227,7 @@ static inline void PullPlayerOntoTee(Actor *player, f32 dt, Actor *target, Actor
  */
 void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
     Actor *player = g_levelData->player;
-    u8 *childExtra = body->child->extraData;
+    AnimationNodeState *childExtra = body->child->extraData;
     f32 dt = scene->frameDt;
     Actor *next = GetNextTee(body);
 
@@ -244,7 +244,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
             if (g_actorCode07Sfx == NULL) {
                 g_actorCode07Sfx = SpawnSfxEmitterActor(SFX_TINY_TEE_HOLD_LOOP, player, 20.0f);
             }
-        } else if (childExtra[0x24] != 3) {
+        } else if (childExtra->u.frames.index != 3) {
             PullPlayerOntoTee(player, dt, actor, actor);
         } else {
             PullPlayerOntoTee(player, dt, next, actor);

@@ -43,7 +43,7 @@ typedef struct DinoBirdExtraData {
     u8 flags;               /* 0x24: DINO_BIRD_FLAG_* */
     u8 lastSegment;         /* 0x25: the segment after which the ride is over */
     u8 partCount;           /* 0x26: how many of `parts` there are */
-    u8 pad27;
+    u8 choiceCount;         /* 0x27: how many of `lastSegmentChoices` are set */
     u8 lastSegmentChoices[3]; /* 0x28: one of them becomes lastSegment */
     CarrierSpline splineA;  /* 0x2C */
     CarrierSpline splineB;  /* 0xEC */

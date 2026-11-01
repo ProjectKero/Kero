@@ -436,7 +436,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
     Vec delta;
     Actor *player;
 
-    extra->flags &= ~BUBBLE_GHOST_FLAG_UNUSED_1;
+    extra->flags &= ~BUBBLE_GHOST_FLAG_BUBBLE_DRAWN;
     SubVecXZ(&delta, &actor->pos, &g_scene->activeView->camera.eye);
     if (NormalizeVec3(&delta) > 1e-07f) {
         actor->rot[2] = delta;

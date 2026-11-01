@@ -81,8 +81,8 @@ Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 eventCode) {
  * reached through g_keroNatives.
  */
 void PauseSmushy(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] += 1;
+    SmushyExtraData *extraData = actor->extraData;
+    extraData->state.busy += 1;
 }
 
 /**
@@ -94,8 +94,8 @@ void PauseSmushy(Actor *actor) {
  * reached through g_keroNatives.
  */
 void ResumeSmushy(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] -= 1;
+    SmushyExtraData *extraData = actor->extraData;
+    extraData->state.busy -= 1;
 }
 
 /**

@@ -120,13 +120,13 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
         }
 
         if (attached != NULL && scaled > 0.0f) {
-            u8 *attachedExtra = attached->extraData;
-            MotionSweep *ctx = ((ModelExtraData *) attachedExtra)->sweep;
+            ModelExtraData *attachedExtra = attached->extraData;
+            MotionSweep *ctx = attachedExtra->sweep;
             f32 angle;
             f32 speed1, speed2;
 
             ctx->sideAccel = 0.0f;
-            ctx->anchor = ((ModelExtraData *) attachedExtra)->moveDir;
+            ctx->anchor = attachedExtra->moveDir;
             NormalizeVec3(&ctx->anchor);
 
             angle = ctx->angle;

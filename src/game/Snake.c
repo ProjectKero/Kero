@@ -731,9 +731,9 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
     }
 
     {
-        u8 *slot = target->extraData;
-        slot[0x1F] = 1;
-        return slot[0x1F];
+        SnakeExtraData *slot = target->extraData;
+        slot->state.playerNear = 1;
+        return slot->state.playerNear;
     }
 }
 

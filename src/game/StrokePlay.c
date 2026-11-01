@@ -1649,7 +1649,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         level->swingStartRot[0] = anim->rot[0];
         level->swingStartRot[1] = anim->rot[1];
         level->swingStartRot[2] = anim->rot[2];
-        ((u16 *) anim->extraData)[0x114 / 2] = 0;
+        ((ModelExtraData *) anim->extraData)->markerSfx = 0;
         SetSceneViewFollowTarget(actor, anim, 0.0f, 1.0f, 0.0f);
         actor->status = 4;
 

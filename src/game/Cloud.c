@@ -103,8 +103,8 @@ Actor *InitCloud(Actor *actor, s32 eventCode, s32 order, u16 first, u16 second, 
  * reached through g_keroNatives.
  */
 void PauseCloud(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1E] += 1;
+    CloudExtraData *extraData = actor->extraData;
+    extraData->busy += 1;
 }
 
 /**
@@ -116,8 +116,8 @@ void PauseCloud(Actor *actor) {
  * reached through g_keroNatives.
  */
 void ResumeCloud(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1E] -= 1;
+    CloudExtraData *extraData = actor->extraData;
+    extraData->busy -= 1;
 }
 
 /* a*a + (b*b + c*c), in that order. */
@@ -265,9 +265,9 @@ s32 TickCloud(Scene *scene, Actor *actor) {
  * (extra data +0x1D = 1) and returns 1.
  */
 s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *extraData = target->extraData;
-    extraData[0x1D] = 1;
-    return extraData[0x1D];
+    CloudExtraData *extraData = target->extraData;
+    extraData->touched = 1;
+    return extraData->touched;
 }
 
 /**

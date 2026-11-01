@@ -39,10 +39,6 @@
 u16 g_actorCode0DAttachPoints[3] = {0, 1, 2};
 
 
-typedef struct {
-    s32 value;
-} IntElem;
-
 static s32 CatchLevelPlayer(DinoBirdExtraData *self);
 
 /* Adds a point to the polyline of `actor`, and the length up to it. The
@@ -190,18 +186,17 @@ void AppendDinoBirdSecondPathPoint(Actor *actor, Vec *point, f32 knot) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Writes `value` to the actor's own extra-data +0x25 byte, then also
- * appends it to a byte array at +0x28, indexed by the byte counter at
- * +0x27 (which is incremented afterward).
+ * Makes `value` the bird's `lastSegment`, and also appends it to
+ * `lastSegmentChoices`, counted by `choiceCount`.
  */
 void AddDinoBirdLastSegmentChoice(Actor *actor, s32 value) {
-    u8 *extraData = actor->extraData;
+    DinoBirdExtraData *extraData = actor->extraData;
     u8 idx;
 
-    extraData[0x25] = value;
-    idx = extraData[0x27];
-    extraData[0x27] = idx + 1;
-    extraData[0x28 + idx] = value;
+    extraData->lastSegment = value;
+    idx = extraData->choiceCount;
+    extraData->choiceCount = idx + 1;
+    extraData->lastSegmentChoices[idx] = value;
 }
 
 /**
@@ -209,15 +204,12 @@ void AddDinoBirdLastSegmentChoice(Actor *actor, s32 value) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Appends `value` to a u32 array at the actor's own extra-data buffer
- * +0x22C, indexed by the byte counter at +0x26, then increments that
- * counter.
+ * Appends `bubble` to the bird's `parts`, then counts it in `partCount`.
  */
-void AddDinoBirdBonusBubble(Actor *actor, s32 value) {
-    u8 *extraData = actor->extraData;
-    IntElem *arr = (IntElem *) (extraData + 0x22C);
+void AddDinoBirdBonusBubble(Actor *actor, Actor *bubble) {
+    DinoBirdExtraData *extraData = actor->extraData;
 
-    arr[extraData[0x26]++].value = value;
+    extraData->parts[extraData->partCount++] = bubble;
 }
 
 /* The spline parameter for `time` along a carrier spline of `count` segments:

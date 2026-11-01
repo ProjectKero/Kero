@@ -61,8 +61,8 @@ Actor *SpawnMammothEvent(Actor *source, s32 nearActor, s32 eventIndex) {
  * reached through g_keroNatives.
  */
 void PauseMammothEvent(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] += 1;
+    MammothEventExtraData *extraData = actor->extraData;
+    extraData->paused += 1;
 }
 
 /**
@@ -74,8 +74,8 @@ void PauseMammothEvent(Actor *actor) {
  * reached through g_keroNatives.
  */
 void ResumeMammothEvent(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] -= 1;
+    MammothEventExtraData *extraData = actor->extraData;
+    extraData->paused -= 1;
 }
 
 /* True when the compare-actor at `sub+0x2c` exists and `target` is within

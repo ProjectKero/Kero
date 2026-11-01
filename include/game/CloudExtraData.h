@@ -22,7 +22,7 @@ typedef enum CloudPhase {
 typedef struct CloudExtraData {
     AnimBlendState anim;
     u8 phase;              /* 0x1C: a CloudPhase */
-    u8 pad1D;
+    u8 touched;            /* 0x1D: set by HitCloud */
     u8 busy;               /* 0x1E: nonzero freezes the machine */
     u8 order;              /* 0x1F: 0-2, the order the three entries are queued in (and the kind of grab: 2 is the special one) */
     u8 held;               /* 0x20: nonzero keeps the player in pose 7 */
