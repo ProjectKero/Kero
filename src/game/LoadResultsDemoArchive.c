@@ -24,11 +24,6 @@
 #include "musyx/musyx.h"
 
 
-/* Eight raw words copied as one unit, as RawWords3 is. */
-typedef struct RawWords8 {
-    u32 w[8];
-} RawWords8;
-
 /* Section `index` of the demo archive, inflated into a new heap buffer: the
  * archive starts with a table of section offsets, and a section is its
  * decompressed size followed by the deflate stream. The decompressed size
@@ -140,7 +135,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                             if (data != NULL) {
                                 AnimSkeleton *rec = InsertModelKeyRecordSlow(scene->modelKeyTable, "item", data, size, link->skeletonData);
 
-                                *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
+                                link->skeletons[0] = *rec;
                                 Z_Free(data);
                             }
                             InitActorFromTemplate(actor, link);
@@ -168,7 +163,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                         if (data != NULL) {
                             AnimSkeleton *rec = InsertModelKeyRecordSlow(scene->modelKeyTable, "box", data, size, link->skeletonData);
 
-                            *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
+                            link->skeletons[0] = *rec;
                             Z_Free(data);
                         }
                         InitActorFromTemplate(actor, link);

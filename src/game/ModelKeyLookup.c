@@ -15,14 +15,14 @@
  * on a match copies the node's two bounds vectors to `outVecA`/`outVecB`
  * and returns its data, else returns NULL.
  */
-ParsedBlobHeader *LookupModelKeyRecordFast(ModelKeyTable *table, const char *key, RawWords3 *outVecA, void *outVecB) {
+ParsedBlobHeader *LookupModelKeyRecordFast(ModelKeyTable *table, const char *key, Vec *outVecA, Vec *outVecB) {
     s32 hash = MODEL_KEY_HASH(key);
     ModelKeyNode *node = table->linkBuckets[(hash >> 3) & 0xF];
 
     for (; node != NULL; node = node->next) {
         if (node->key != NULL && strcmp(node->key, key) == 0) {
-            *(RawWords3 *) outVecA = node->body.bounds.vecA;
-            *(RawWords3 *) outVecB = node->body.bounds.vecB;
+            *outVecA = node->body.bounds.vecA;
+            *outVecB = node->body.bounds.vecB;
             return node->data;
         }
     }

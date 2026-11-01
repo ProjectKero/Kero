@@ -88,7 +88,7 @@ void ResetModelKeyTable(ModelKeyTable *table) {
  * copies the two bounds vectors out. Returns the parsed data, or NULL (the
  * node is then left allocated but unlinked).
  */
-ParsedBlobHeader *InsertModelKeyRecordFast(ModelKeyTable *table, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB) {
+ParsedBlobHeader *InsertModelKeyRecordFast(ModelKeyTable *table, const char *key, void *data, s32 dataSize, Vec *outVecA, Vec *outVecB) {
     ModelKeyNode *node;
     void *result;
     u8 bucket;
@@ -117,8 +117,8 @@ ParsedBlobHeader *InsertModelKeyRecordFast(ModelKeyTable *table, const char *key
         node->next = table->linkBuckets[node->bucketIndex];
         table->linkBuckets[node->bucketIndex] = node;
 
-        *(RawWords3 *) outVecA = node->body.bounds.vecA;
-        *(RawWords3 *) outVecB = node->body.bounds.vecB;
+        *outVecA = node->body.bounds.vecA;
+        *outVecB = node->body.bounds.vecB;
     }
 
     return node->data;

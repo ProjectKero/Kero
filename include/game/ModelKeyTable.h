@@ -2,12 +2,8 @@
 #define _GAME_MODELKEYTABLE
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 #include "game/AnimSkeleton.h"
-
-/* Three raw words copied as one unit. */
-typedef struct RawWords3 {
-    u32 w[3];
-} RawWords3;
 
 /* One key's entry. Type 1 (the link chains) holds a parsed resource and
  * the bounds ParseResourceBlobAndComputeBounds computed; type 2 (the
@@ -21,8 +17,8 @@ typedef struct ModelKeyNode {
     const char *key;                /* 0x0C */
     union {
         struct {
-            RawWords3 vecA;
-            RawWords3 vecB;
+            Vec vecA;
+            Vec vecB;
         } bounds;                   /* type 1 */
         AnimSkeleton skeleton;      /* type 2 */
     } body;                         /* 0x10 */

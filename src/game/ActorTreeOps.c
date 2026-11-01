@@ -39,11 +39,6 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 
-/* Eight words copied as one block. */
-typedef struct {
-    u32 w[8];
-} RawWords8;
-
 /* The header of an .msf model file: where its model resource and its
  * skeleton data sit in the file. */
 typedef struct MsfFile {
@@ -149,13 +144,13 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
     ParsedBlobHeader *link;
     Actor *actor;
     ModelExtraData *extraData;
-    RawWords3 vecA;
-    RawWords3 vecB;
+    Vec vecA;
+    Vec vecB;
 
     link = LookupModelKeyRecordFast(mgr->modelKeyTable, key, &vecA, &vecB);
     if (link != NULL) {
         AnimSkeleton *rec = LookupModelKeyRecordSlow(mgr->modelKeyTable, key, link->skeletonData);
-        *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
+        link->skeletons[0] = *rec;
     } else {
         s32 size;
         MsfFile *blob = LoadDvdAssetEntry(msfPath, &size);
@@ -169,7 +164,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
                 s32 off2b = blob->skeletonOffset;
                 s32 endOffset = blob->endOffset;
                 AnimSkeleton *rec = InsertModelKeyRecordSlow(mgr->modelKeyTable, key, (u8 *) blob + off2b, endOffset - off2b, link->skeletonData);
-                *(RawWords8 *) &link->skeletons[0] = *(RawWords8 *) rec;
+                link->skeletons[0] = *rec;
             }
 
             Z_Free(blob);
@@ -177,8 +172,8 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
     }
 
     actor = AllocActorSlot(mgr->actorPool);
-    *(RawWords3 *) &actor->extentMin.x = vecA;
-    *(RawWords3 *) &actor->extentMax.x = vecB;
+    actor->extentMin = vecA;
+    actor->extentMax = vecB;
     actor->shapeIndex = 0;
     actor->type = ACTOR_TYPE_MODEL;
 

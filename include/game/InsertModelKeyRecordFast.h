@@ -9,6 +9,6 @@
 #include "game/LookupModelKeyRecordSlow.h"
 #include "game/ResetModelKeyTable.h"
 
-struct ParsedBlobHeader *InsertModelKeyRecordFast(ModelKeyTable *table, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB);
+struct ParsedBlobHeader *InsertModelKeyRecordFast(ModelKeyTable *table, const char *key, void *data, s32 dataSize, Vec *outVecA, Vec *outVecB);
 
 #endif

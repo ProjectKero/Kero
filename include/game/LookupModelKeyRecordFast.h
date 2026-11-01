@@ -8,6 +8,6 @@
 #include "game/LookupModelKeyRecordSlow.h"
 #include "game/ResetModelKeyTable.h"
 
-struct ParsedBlobHeader *LookupModelKeyRecordFast(ModelKeyTable *table, const char *key, RawWords3 *outVecA, void *outVecB);
+struct ParsedBlobHeader *LookupModelKeyRecordFast(ModelKeyTable *table, const char *key, Vec *outVecA, Vec *outVecB);
 
 #endif
