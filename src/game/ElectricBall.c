@@ -266,7 +266,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     s32 quadCount;
     u16 *stream;
     ShapeShimmerState *state;
-    u8 *vertices;
+    ShapeSkinVertex *vertices;
     s32 stride;
     s32 i;
     s32 triangleCount;
@@ -285,32 +285,32 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     tint = g_renderState.drawItemList->tevColor0.packed;
     SetIndexedPosNrmVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGB, GX_RGBA8, 0);
-    vertices = (u8 *) prim->vertices;
+    vertices = (ShapeSkinVertex *) prim->vertices;
     stride = prim->uvSetCount * 4 + 0x14;
     GXSetArray(GX_VA_POS, vertices, stride);
-    GXSetArray(GX_VA_NRM, vertices + 0xC, stride);
+    GXSetArray(GX_VA_NRM, &vertices->normal, stride);
     SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
     FlushChannelState();
-    stream = (u16 *) (vertices + stride * prim->vertexCount);
+    stream = (u16 *) ((u8 *) vertices + stride * prim->vertexCount);
     triangleCount = stream[0];
     quadCount = stream[1];
     stream += 2;
     if (triangleCount > 0) {
         GXBegin(GX_TRIANGLES, GX_VTXFMT0, (triangleCount * 3));
         for (i = 0; i < triangleCount; i++) {
-            SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[0], state, &eye, (u8 *) &tint);
-            SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[1], state, &eye, (u8 *) &tint);
-            SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[2], state, &eye, (u8 *) &tint);
+            SendShimmerCorner(vertices, &stream[0], state, &eye, (u8 *) &tint);
+            SendShimmerCorner(vertices, &stream[1], state, &eye, (u8 *) &tint);
+            SendShimmerCorner(vertices, &stream[2], state, &eye, (u8 *) &tint);
             stream += 3;
         }
     }
     if (quadCount > 0) {
         GXBegin(GX_QUADS, GX_VTXFMT0, (quadCount * 4) & 0xFFFC);
         for (i = 0; i < quadCount; i++) {
-            SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[0], state, &eye, (u8 *) &tint);
-            SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[1], state, &eye, (u8 *) &tint);
-            SendShimmerCornerPlusHeight((ShapeSkinVertex *) vertices, &stream[2], state, &eye, (u8 *) &tint);
-            SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[3], state, &eye, (u8 *) &tint);
+            SendShimmerCorner(vertices, &stream[0], state, &eye, (u8 *) &tint);
+            SendShimmerCorner(vertices, &stream[1], state, &eye, (u8 *) &tint);
+            SendShimmerCornerPlusHeight(vertices, &stream[2], state, &eye, (u8 *) &tint);
+            SendShimmerCorner(vertices, &stream[3], state, &eye, (u8 *) &tint);
             stream += 4;
         }
     }
