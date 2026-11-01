@@ -232,6 +232,8 @@ one run scores dozens of spellings.
 | Script | Question it answers |
 |---|---|
 | `vtrace.py UNIT FUNC V.py [GPR] [FPR]` | Which registers are wrong per variant, and the renumbering that fixes them (`trace.target` + `trace.search`: "number %46 just after %65", EXACT orders). |
+| `stages.py SRC FUNC [STAGE...] [--names] [--graph G.json]` | The real compiler's PCode for FUNC at every optimizer stage (`codegen` before value numbering/copy propagation, ..., `optimized`, `precolor.gpr`) via the oracle's `MWCC_ORACLE_STAGES` hook; works on any variant file. Use it to see which copies die and which register each value really lives in before guessing. |
+| `colour_dfs.py G.json T.json check\|try\|orders` | Offline replay of the 1.3.2 colouring on `stages.py --graph` output (exact against the trace); `orders` enumerates every select order that gives retail's registers and prints which nodes must be numbered above which. |
 | `batch.py [MIN%] [ITER]` | The same for every function above MIN% at once (adds `trace.force`: "EXACT" there means reordering alone suffices). Reports go to `build/oracle/batch/`. |
 | `block.py UNIT FUNC V.py BLOCK` | One block's schedule before and after allocation, with the scheduler's reason for every pick ("a tie: the pick comes first in the block", "must issue by this cycle"). |
 | `dump.py UNIT FUNC V.py NAME "{views}"` | Any view: `{'schedule': True}` (all blocks plus the allocator's report per vreg), `{'cse': True}` (CSE temporaries, and whether each is assigned in place or where its uses meet), `{'ir': 'LINE'}` / `'all'` (linear IR per CSE pass, plus which propagations removed a local). |
@@ -252,8 +254,9 @@ one run scores dozens of spellings.
 process, so only the unit's source can be overlaid. To try a different
 prototype from a header, `#define Name Name_hdr` before the includes,
 then `#undef` and redeclare it after them, in the variant. The
-value-numbering and stage views need gc2 probes, so they don't work on
-1.3.2.
+value-numbering view needs gc2 probes, but the per-pass PCode stages DO work
+on 1.3.2: `stages.py SRC FUNC [stage...] --names --graph G.json` (see
+kero-mwcc-register-numbering, "First: look at the real PCode").
 
 **Playbook, from landed fixes:**
 

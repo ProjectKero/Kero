@@ -1,6 +1,6 @@
 ---
 name: kero-mwcc-register-numbering
-description: Use when a Kero function differs from retail only by registers (same instructions) and the oracle says the numbering must change - how MWCC GC/1.3.2 numbers virtual registers and colours them, which source constructs create which kind of object, and the oracle tools (trace.search/replay, webmap.py) to find the source form. Load before guessing declaration orders or helper shapes.
+description: Use when a Kero function differs from retail only by registers (same instructions) and the oracle says the numbering must change - how MWCC GC/1.3.2 numbers virtual registers and colours them, which source constructs create which kind of object, and the oracle tools (stages.py PCode-per-pass hook, colour_dfs.py, trace.search/replay, webmap.py) to find the source form. Load before guessing declaration orders or helper shapes.
 ---
 
 # MWCC register numbering: the mechanics (Kero decomp, GC/1.3.2)
@@ -8,6 +8,37 @@ description: Use when a Kero function differs from retail only by registers (sam
 Facts read from the compiler source (`$MWCC_ORACLE_ROOT/src`) and checked
 against the oracle. The oracle compiler IS the decompiled source linked into
 an exe (plus Rust hooks), so the source is authoritative for 1.3.2.
+
+## First: look at the real PCode (the stage hook)
+
+The 1.3.2 oracle binary is NOT blind between codegen and allocation. Its
+Rust hooks wrap COptimizer_Optimize and each pass it runs
+(`crates/mwcc-oracle-hooks/src/blocks.rs`: LoopDetection, CodeMotion,
+StrengthReduction, loop transforms, ConstantPropagation; the allocator
+adds per-class snapshots), and `MWCC_ORACLE_STAGES=1` dumps the whole
+function's PCode at each one. The compiler's own `#pragma debug_listing`
+calls (fn_004ffdb0) are empty stubs in this release, so don't chase those
+or disassemble anything: use the hook.
+
+    MWCC_ORACLE_ROOT=... python tools/oracle/stages.py src/game/Foo.c Func            # list stages
+    ... stages.py src/game/Foo.c Func codegen precolor.gpr --names --graph g.json
+
+- `codegen` = straight out of instruction selection, before value
+  numbering / copy propagation; `optimized` = before pre-RA scheduling;
+  `precolor.gpr` = exactly what the colourer gets (pre-RA scheduled,
+  coalesced). Diff `codegen` against `precolor.gpr` to see which copies
+  died (a named local's `mr rNamed=, rCodegen` vanishing is the "local
+  became a codegen register" case below).
+- `--names` gives every virtual register's object (`39:code 49:@1047`),
+  `--graph` the interference graph + simplify/select order as JSON.
+- SRC can be any variant file; the unit's real ninja flags are used. ~12 s.
+- `tools/oracle/colour_dfs.py G.json T.json check|try|orders` replays the
+  colouring offline (exact against the trace), tries renumberings in
+  milliseconds, and `orders` enumerates every select order that gives the
+  target registers, then says which nodes must be numbered above which.
+  That turns trace.force's "the graph must change" into concrete band
+  requirements (named / split / CSE / loop / EFORCELOAD / inline / codegen).
+
 
 ## How colours are chosen (backend/Coloring.c)
 
@@ -44,6 +75,17 @@ Lowest to highest:
   result, a cast like `(u8)`) is copy-propagated away: its uses become the
   codegen register. `s32 code = (u8) p->items[i]` -> codegen; without the
   cast -> named object.
+- **Creation order, not depth.** Named locals number by creation (later =
+  lower): a variable declared in a block that comes later in the text is
+  below an earlier block's inner locals. To put `player` below `i` but
+  above nothing in the loop, declare it in the block that uses it; to put
+  `x`/`y` above `player`, declare them at function level (DrawLevelPicwickMenu).
+- **Accessor vs direct expression.** `p = GetActivePlayerState();` (inline
+  return that loads) makes `p` an EFORCELOAD temp and IRO copy propagation
+  deletes `p`; writing the expression (`&g_levelData->playerStates[...]`)
+  keeps `p` a named node. Use the accessor where retail's numbering wants
+  the EFL band (e.g. a texture slot via `GetLevelTexture(i)`), the direct
+  form where it wants a named local.
 - **Statement order moves codegen numbers.** `w.current = w.target = pos.x;`
   generates the widget address before the load; `x0 = pos.x; w.target = x0;`
   the other way round. That alone matched UpdateVsArenaSetupState.
@@ -127,7 +169,8 @@ Lowest to highest:
   Rediscovers both earlier wrapper fixes from their parent commits.
 - `tools/oracle/colour_replay.py` replays select on an allocator report; it
   ignores the simplify passes, so use it only when every node is in pass 1.
-- The 1.3.2 oracle has no IroDump or per-pass PCode listing (gc2 only).
+- Per-pass PCode on 1.3.2: `stages.py` (top of this file). `dump.py` also
+  has `{'ir': ...}` / `{'cse': True}` IR views on 1.3.2.
 - `tools/oracle/construct_search.py FUNC --class FPR --depth 2 --beam 300`
   on a single-class residue takes minutes and gives an exact spec; then
   `node_positions.py` (single moves, `--inline-groups`) and a joint move of
