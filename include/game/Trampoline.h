@@ -1,5 +1,5 @@
-#ifndef GAME_PICKEDACTORS_H
-#define GAME_PICKEDACTORS_H
+#ifndef GAME_TRAMPOLINE_H
+#define GAME_TRAMPOLINE_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

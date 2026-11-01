@@ -2,7 +2,7 @@
 #include "game/SpiderWeb.h"
 #include "game/Actor.h"
 #include "game/TrampolineExtraData.h"
-#include "game/PickedActors.h"
+#include "game/Trampoline.h"
 #include <stddef.h>
 #include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"

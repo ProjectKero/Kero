@@ -9,7 +9,7 @@
 #include "game/ShapeTable.h"
 #include "game/ProjectileSweep.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/PickedActors.h"
+#include "game/Trampoline.h"
 #include "game/Vec3Math.h"
 #include "game/TrigPoly.h"
 #include "game/FastSqrt.h"

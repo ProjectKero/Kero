@@ -6,7 +6,7 @@
 #include "game/KeroVM.h"
 #include "game/AnimationNodeOps.h"
 #include "game/Fly.h"
-#include "game/PickedActors.h"
+#include "game/Trampoline.h"
 #include "game/GimmickNatives.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ActorCode.h"

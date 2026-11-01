@@ -2,7 +2,7 @@
 #include <dolphin/mtx.h>
 
 #include "game/MathConstants.h"
-#include "game/PickedActors.h"
+#include "game/Trampoline.h"
 #include "game/Fly.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/Vec3Math.h"

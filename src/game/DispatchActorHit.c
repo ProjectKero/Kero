@@ -3,7 +3,7 @@
 #include "game/DispatchActorHit.h"
 #include "game/Scene.h"
 #include "game/MeshParticleBurst.h"
-#include "game/PickedActors.h"
+#include "game/Trampoline.h"
 #include "game/SpiderWeb.h"
 #include "game/Fly.h"
 #include "game/LilyPad.h"

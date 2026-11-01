@@ -561,7 +561,7 @@ game/PlanetSelect.c:
 game/LevelTransition.c:
 	.text       start:0x80085054 end:0x800851B8
 
-game/PickedActors.c:
+game/Trampoline.c:
 	.text       start:0x800851B8 end:0x800867B0
 	.bss        start:0x80264148 end:0x802641C0
 	.sdata      start:0x8029BD60 end:0x8029BD68
