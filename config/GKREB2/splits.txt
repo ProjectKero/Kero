@@ -689,11 +689,8 @@ game/StrokePlayHudDraw.c:
 	.sdata      start:0x8029BD90 end:0x8029BD98
 	.sdata2     start:0x8029EA90 end:0x8029EAD8
 
-game/IsInLocalBox.c:
-	.text       start:0x80099744 end:0x8009987C
-
-game/IsInLocalRadius.c:
-	.text       start:0x8009987C end:0x80099944
+game/IsInLocal.c:
+	.text       start:0x80099744 end:0x80099944
 
 game/SquareTarget.c:
 	.text       start:0x80099944 end:0x80099CA0
