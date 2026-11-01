@@ -939,14 +939,8 @@ game/SoundMode.c:
 	.text       start:0x800CC608 end:0x800CC690
 	.sdata      start:0x8029BDE8 end:0x8029BDEC
 
-game/AmbientSoundChannel_2.c:
-	.text       start:0x800CC690 end:0x800CC770
-
-game/LoadAndPlayAmbientTrackFromDvd.c:
-	.text       start:0x800CC770 end:0x800CC804
-
-game/StopAmbientTrack.c:
-	.text       start:0x800CC804 end:0x800CCF74
+game/AmbientTrack.c:
+	.text       start:0x800CC690 end:0x800CCF74
 
 game/InitMusicStream.c:
 	.text       start:0x800CCF74 end:0x800CCF94
