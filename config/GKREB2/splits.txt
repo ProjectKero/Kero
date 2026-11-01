@@ -709,11 +709,8 @@ game/TextData.c:
 	.data       start:0x801733B0 end:0x8017E218
 	.sdata      start:0x8029BDA8 end:0x8029BDB0
 
-game/WorkerThread.c:
-	.text       start:0x800A0B44 end:0x800A0CBC
-
 game/LoadLevelThread.c:
-	.text       start:0x800A0CBC end:0x800A1200
+	.text       start:0x800A0B44 end:0x800A1200
 	.rodata     start:0x8014C908 end:0x8014C990
 	.sdata2     start:0x8029EC50 end:0x8029EC58
 

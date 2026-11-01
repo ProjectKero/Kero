@@ -798,7 +798,6 @@ config.libs = [
             Object(Matching, "game/SaveScreen.c"),
             Object(Matching, "game/Ending.c"),
             Object(Matching, "game/ChampionIntro.c"),
-            Object(Matching, "game/WorkerThread.c"),
             Object(Matching, "game/LoadLevelThread.c"),
             Object(Matching, "zlib/crc32.c"),
             Object(Matching, "game/ReleaseObjectPoolNodes.c"),
