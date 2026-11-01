@@ -15,9 +15,9 @@
 
 /* Registers interleaved array 0xD + i for each of `weightCount` coordinates,
  * each `i * 4` into the 0x14-byte header of a `stride`-byte record. */
-static inline void SetInterleavedWeightArrays(u8 *arrays, int stride, int weightCount) {
-    int off;
-    int i;
+static inline void SetInterleavedWeightArrays(u8 *arrays, s32 stride, s32 weightCount) {
+    s32 off;
+    s32 i;
 
     for (i = 0, off = 0; i < weightCount; i++, off += 4) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
@@ -92,7 +92,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
         if (weightCount > 0 && (w->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
             u8 *arrays = (u8 *) w->vertices;
             u8 *texCoords = arrays + w->vertexCount * 0x14;
-            int i;
+            s32 i;
             u16 quadCount;
             u16 *vtx;
             u16 triCount;
@@ -164,10 +164,10 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             }
         } else {
             u8 *arrays = (u8 *) w->vertices;
-            int stride = weightCount * 4 + 0x14;
+            s32 stride = weightCount * 4 + 0x14;
             u16 *vtx;
             u16 quadCount, triCount;
-            int i;
+            s32 i;
             s32 k;
 
             GXSetArray(9, arrays, stride);

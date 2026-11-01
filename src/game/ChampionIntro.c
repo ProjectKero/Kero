@@ -290,7 +290,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
 
 /* Draws a player's character name in the intro banner, scaled by the
  * bounce curve's weight about the nameplate's text anchor. */
-static inline void DrawIntroCharacterName(int id, f32 *weights, f32 *pivot) {
+static inline void DrawIntroCharacterName(s32 id, f32 *weights, f32 *pivot) {
     char **names;
 
     pivot[0] = g_characterNameplateHalfWidths[id][0] + g_characterNameplateHalfWidths[id][1];
@@ -302,7 +302,7 @@ static inline void DrawIntroCharacterName(int id, f32 *weights, f32 *pivot) {
 
 /* Draws both players' character names, scaled by the bounce curve. */
 static inline void DrawIntroCharacterNames(LevelTransitionParams *params, f32 progress) {
-    int first = params->players[0].id;
+    s32 first = params->players[0].id;
     f32 pivot[2];
     f32 weights[6];
 
@@ -350,8 +350,8 @@ void DrawChampionCourseIntro(LevelData *level) {
     params = &g_levelTransitionParams;
     progress = 30.0f * widget->slideTime;
     {
-        int first = params->players[0].id;
-        int second = params->players[1].id;
+        s32 first = params->players[0].id;
+        s32 second = params->players[1].id;
 
         if (progress < 5.0f) {
             DrawFloatUvRectQuadOffsetX(&g_characterNameplateRects[first], 1.0f, -225.0f * (1.0f - (progress / 5.0f)));

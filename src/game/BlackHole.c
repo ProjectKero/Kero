@@ -125,7 +125,7 @@ void ResetTimedEventLog(void) {
  * OpAddBlackHoleIdleFramePair.
  */
 void AddBlackHoleIdleFramePair(Actor *idA, Actor *idB, f32 time) {
-    int n = g_pairedTimedEventLogs.counts[0];
+    s32 n = g_pairedTimedEventLogs.counts[0];
 
     g_pairedTimedEventLogs.log0.idsA[n] = idA;
     g_pairedTimedEventLogs.log0.idsB[n] = idB;
@@ -142,7 +142,7 @@ void AddBlackHoleIdleFramePair(Actor *idA, Actor *idB, f32 time) {
  * OpAppendPairedTimedEvent1.
  */
 void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
-    int n = g_pairedTimedEventLogs.counts[1];
+    s32 n = g_pairedTimedEventLogs.counts[1];
 
     g_pairedTimedEventLogs.log1.idsA[n] = idA;
     g_pairedTimedEventLogs.log1.idsB[n] = idB;

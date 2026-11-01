@@ -511,10 +511,10 @@ void ExitLevelState(void) {
  * 0x100/0x200 as pressed. */
 static inline void UpdateLevelPadTriggerPopups(LevelData *level) {
     s32 flags = 0;
-    int j;
+    s32 j;
 
     for (j = 0; j < level->playerCount; j++) {
-        int slot = level->playerStates[j].padSlotIndex;
+        s32 slot = level->playerStates[j].padSlotIndex;
         if (slot >= 0) {
             flags |= level->pads[slot]->trg;
         }
@@ -838,7 +838,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done);
  */
 s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
     Vec aimDelta;
-    int activePlayer;
+    s32 activePlayer;
     s32 colorIndex;
     PlayerState *playerCursor;
     s32 playerIndex;
@@ -1571,7 +1571,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     Actor *childB = rec->catapult;
 
     if (level->phaseStep == 0) {
-        int soundEvent;
+        s32 soundEvent;
         s32 kind;
 
         level->swingStartPos = frog->pos;

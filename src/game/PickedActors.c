@@ -186,7 +186,7 @@ void ResetPickedActorGlobals(void) {
 void LoadPickedActors(s32 firstSlot, s32 count) {
     s32 i;
 
-    for (i = 0; (int) i < 30; i++) {
+    for (i = 0; (s32) i < 30; i++) {
         g_candidateActors[i] = NULL;
     }
     g_candidateCount = 0;

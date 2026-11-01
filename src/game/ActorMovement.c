@@ -156,8 +156,8 @@ static inline BOOL SampleConveyorBelt(Actor *actor, RenderSlotExtraData *obj, f3
 static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraData *obj, s32 span) {
     MotionSweep *track = obj->sweep;
     Actor *node;
-    int i = track->pathCursor;
-    int last = track->pathCursor + span;
+    s32 i = track->pathCursor;
+    s32 last = track->pathCursor + span;
 
     if (last >= track->pathCount) {
         last = track->pathCount - 1;
@@ -309,7 +309,7 @@ static inline void ProbeForWall(Actor *actor, RenderSlotExtraData *obj) {
  * counter 2 (unless level flags 0x820 hold them back), then the planet's
  * hole-completion marker sound at the actor. */
 static inline void AnnounceFrogIn(Actor *actor) {
-    int markerIdx;
+    s32 markerIdx;
 
     if (!(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING)) {
         StartCourseEvent(2, 0);
@@ -324,7 +324,7 @@ static inline void AnnounceFrogIn(Actor *actor) {
 
 /* Rumbles the active player's pad for a frog-in and stops the sparkle trail. */
 static inline void RumbleFrogIn(void) {
-    int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+    s32 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
 
     if (idx >= 0) {
         InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 517.0f, 255.0f, 0.0f);
@@ -1285,7 +1285,7 @@ steered:
                     SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
                     StartCourseEvent(8, 0);
                     {
-                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        s32 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
                         }
@@ -1850,7 +1850,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
     Vec probePos;
     Vec spos;
     Vec normal; /* FindGroundUnderActor's surface normal */
-    int hasCode;
+    s32 hasCode;
 
     {
         s32 flags = extra->flags;
@@ -1977,7 +1977,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *actor, RenderSlotExtraData
             } else {
                 hasCode = code >= 0;
                 if (hasCode) {
-                    int table = g_landingSurfaceSfxIds[code][GetCoursePlanetIndex()];
+                    s32 table = g_landingSurfaceSfxIds[code][GetCoursePlanetIndex()];
                     if (table >= 0) {
                         PlaySfxAtPositionB(table, &actor->pos, 100.0f);
                     }
@@ -2564,7 +2564,7 @@ steered:
                                     SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
                                     StartCourseEvent(8, 0);
                                     {
-                                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                                        s32 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                                         if (idx >= 0) {
                                             InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
                                         }
@@ -2745,7 +2745,7 @@ steered:
                     SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
                     StartCourseEvent(8, 0);
                     {
-                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        s32 idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (idx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
                         }
@@ -3387,7 +3387,7 @@ steered:
                     SetMovementPose(actor, MOVEMENT_POSE_BOUNCE);
                     StartCourseEvent(8, 0);
                     {
-                        int rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        s32 rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
                         if (rumbleIdx >= 0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, 7650.0f, 970.0f, 255.0f, 0.0f);
                         }
@@ -4348,7 +4348,7 @@ static inline void AlignActorToMotionDirect(Actor *actor, RenderSlotExtraData *o
  * node once the state leaves 0x18/0x19.
  */
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-    int rewound;
+    s32 rewound;
     f32 whole;
 
     rewound = RENDER_SLOT_REWOUND;

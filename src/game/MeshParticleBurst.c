@@ -15,7 +15,7 @@
 /* `speed` moved toward 0 by `amount`, keeping its sign, and stopping at 0. */
 static inline f32 ApproachZero(f32 speed, f32 amount) {
     f32 result;
-    int negative;
+    s32 negative;
 
     if (0.0f == speed) {
         return 0.0f;
@@ -98,7 +98,7 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
 /**
  * Reads one entry of a primitive's index list.
  */
-static inline u16 MeshBurstIndex(u16 *idx, int i) {
+static inline u16 MeshBurstIndex(u16 *idx, s32 i) {
     return idx[i];
 }
 
@@ -128,12 +128,12 @@ static inline u16 MeshBurstIndex(u16 *idx, int i) {
  */
 Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 drag, f32 gravity) {
     ShapeRecord *shape;
-    int primitiveCount;
+    s32 primitiveCount;
     MeshBurstExtraData *extra;
     Actor *burst;
     MeshBurstGroup *group;
     ShapePrimitive *prim;
-    int groupsLeft;
+    s32 groupsLeft;
 
     /* Inline copy of GetActorShape: calling it changes this function's code. */
     shape = g_scene->shapeTable->entries[source->shapeIndex].shape;
@@ -166,7 +166,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
         MeshBurstParticle *p;
         u16 flags;
         u16 *idx;
-        int i;
+        s32 i;
 
         group->primitive = prim;
         p = group->particles;
@@ -310,8 +310,8 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
     f32 gravityStep;
     MeshBurstGroup *group;
     MeshBurstParticle *particle;
-    int n;
-    int groups;
+    s32 n;
+    s32 groups;
     f32 vx;
     f32 vy;
     f32 vz;

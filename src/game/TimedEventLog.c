@@ -47,7 +47,7 @@ void AppendTimedEventLogEntry(f32 time, s32 threshold, s32 id) {
  * @note Match: 100%
  */
 void AppendTimedEventLog0(Actor *actor, f32 time) {
-    int n = g_timedEventLogSet.counts[0];
+    s32 n = g_timedEventLogSet.counts[0];
 
     g_timedEventLogSet.ids0[n] = actor;
     g_timedEventLogSet.values0[n] = time;
@@ -58,7 +58,7 @@ void AppendTimedEventLog0(Actor *actor, f32 time) {
 /* Appends (`actor`, `time`) to log `log`, adding to the count and running
  * sum of slot `slot`. */
 static inline void LogTimedEvent(s32 slot, s32 log, Actor *actor, f32 time) {
-    int n = g_timedEventLogSet.counts[slot];
+    s32 n = g_timedEventLogSet.counts[slot];
 
     g_timedEventLogSet.logs[log].ids[n] = actor;
     g_timedEventLogSet.logs[log].values[n] = time;

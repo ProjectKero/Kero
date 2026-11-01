@@ -45,7 +45,7 @@ void ResetTimedEventPhaseLogs(void) {
  * @note Match: 100%
  */
 void AppendTimedEventPhase3(Actor *actor, f32 time) {
-    int n = g_timedEventPhaseLogs.count3;
+    s32 n = g_timedEventPhaseLogs.count3;
 
     g_timedEventPhaseLogs.ids3[n] = actor;
     g_timedEventPhaseLogs.times3[n] = time;
@@ -58,7 +58,7 @@ void AppendTimedEventPhase3(Actor *actor, f32 time) {
  * @note Match: 100%
  */
 void AppendTimedEventPhase0(Actor *actor, f32 time) {
-    int n = g_timedEventPhaseLogs.counts[0];
+    s32 n = g_timedEventPhaseLogs.counts[0];
 
     g_timedEventPhaseLogs.ids0[n] = actor;
     g_timedEventPhaseLogs.times0[n] = time;
@@ -72,7 +72,7 @@ void AppendTimedEventPhase0(Actor *actor, f32 time) {
  * @note Match: 100%
  */
 void AppendTimedEventPhase1(Actor *actor, f32 time) {
-    int n = g_timedEventPhaseLogs.counts[1];
+    s32 n = g_timedEventPhaseLogs.counts[1];
 
     g_timedEventPhaseLogs.ids1[n] = actor;
     g_timedEventPhaseLogs.times1[n] = time;
@@ -86,7 +86,7 @@ void AppendTimedEventPhase1(Actor *actor, f32 time) {
  * @note Match: 100%
  */
 void AppendTimedEventPhase2(Actor *actor, f32 time) {
-    int n = g_timedEventPhaseLogs.counts[2];
+    s32 n = g_timedEventPhaseLogs.counts[2];
 
     g_timedEventPhaseLogs.ids2[n] = actor;
     g_timedEventPhaseLogs.times2[n] = time;

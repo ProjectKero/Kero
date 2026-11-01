@@ -136,7 +136,7 @@ void DrawFadeState(FadeState *fadeState) {
     f32 cosA;
     ViewportRect viewportRect;
     f32 uv[4][2];
-    int i;
+    s32 i;
     AlignedMtx44 mtx;
     AlignedMtx44 rotate;
     AlignedMtx44 translate;

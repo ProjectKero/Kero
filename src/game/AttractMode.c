@@ -734,7 +734,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     f32 kOne = 1.0f;
 
     for (i = 0; i < elapsedFrames; i++) {
-        int activeSlot;
+        s32 activeSlot;
 
         if (i > 0) {
             level->pads[0] = GetPadState(0);

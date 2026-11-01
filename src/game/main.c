@@ -42,8 +42,8 @@ DvdDriveStatusThreadState g_dvdDriveStatusThreadState;
 /* Draws the disc-error screen for DVD state `code` (the driver's own when
  * -1): cover open, no disc, wrong disc or retry. Other states draw nothing. */
 static inline void DrawDiscErrorScreen(s32 code) {
-    int i;
-    int msgType;
+    s32 i;
+    s32 msgType;
 
     if (code == -1) {
         code = g_dvdDriveStatusThreadState.lastStatus;
@@ -95,8 +95,8 @@ static inline void DrawDiscErrorScreen(s32 code) {
  * inlines.
  */
 void ShowDiscErrorMessage(s32 code) {
-    int i;
-    int msgType;
+    s32 i;
+    s32 msgType;
 
     switch (code == -1 ? g_dvdDriveStatusThreadState.lastStatus : code) {
     case DVD_STATE_COVER_OPEN:
