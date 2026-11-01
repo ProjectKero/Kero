@@ -262,7 +262,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     AlignedMtx44 worldToLocal;
     AlignedMtx44 cameraMtx;
     Vec eye;
-    u32 tint;
+    PackedColor tint;
     s32 quadCount;
     u16 *stream;
     ShapeShimmerState *state;
@@ -282,7 +282,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     TransformPoint(&eye, &eye, worldToLocal.m);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
     BindTexture(prim->textureId);
-    tint = g_renderState.drawItemList->tevColor0.packed;
+    tint = g_renderState.drawItemList->tevColor0;
     SetIndexedPosNrmVtxFormat();
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGB, GX_RGBA8, 0);
     vertices = (ShapeSkinVertex *) prim->vertices;
@@ -298,19 +298,19 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     if (triangleCount > 0) {
         GXBegin(GX_TRIANGLES, GX_VTXFMT0, (triangleCount * 3));
         for (i = 0; i < triangleCount; i++) {
-            SendShimmerCorner(vertices, &stream[0], state, &eye, (u8 *) &tint);
-            SendShimmerCorner(vertices, &stream[1], state, &eye, (u8 *) &tint);
-            SendShimmerCorner(vertices, &stream[2], state, &eye, (u8 *) &tint);
+            SendShimmerCorner(vertices, &stream[0], state, &eye, (u8 *) &tint.rgba);
+            SendShimmerCorner(vertices, &stream[1], state, &eye, (u8 *) &tint.rgba);
+            SendShimmerCorner(vertices, &stream[2], state, &eye, (u8 *) &tint.rgba);
             stream += 3;
         }
     }
     if (quadCount > 0) {
         GXBegin(GX_QUADS, GX_VTXFMT0, (quadCount * 4) & 0xFFFC);
         for (i = 0; i < quadCount; i++) {
-            SendShimmerCorner(vertices, &stream[0], state, &eye, (u8 *) &tint);
-            SendShimmerCorner(vertices, &stream[1], state, &eye, (u8 *) &tint);
-            SendShimmerCornerPlusHeight(vertices, &stream[2], state, &eye, (u8 *) &tint);
-            SendShimmerCorner(vertices, &stream[3], state, &eye, (u8 *) &tint);
+            SendShimmerCorner(vertices, &stream[0], state, &eye, (u8 *) &tint.rgba);
+            SendShimmerCorner(vertices, &stream[1], state, &eye, (u8 *) &tint.rgba);
+            SendShimmerCornerPlusHeight(vertices, &stream[2], state, &eye, (u8 *) &tint.rgba);
+            SendShimmerCorner(vertices, &stream[3], state, &eye, (u8 *) &tint.rgba);
             stream += 4;
         }
     }
