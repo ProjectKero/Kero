@@ -80,7 +80,7 @@ static inline void *AllocFromGameHeap(s32 size) {
  *
  * Does nothing (codes 0 and KERO_SCRIPT_MAGIC).
  */
-void OpNop(KeroFiber *record, void *stack) {
+void OpNop(KeroFiber *record, s32 *stack) {
 }
 
 /**
@@ -989,7 +989,7 @@ void OpShiftRightArithmetic(KeroFiber *dest) {
  * widget flag 0x8000 set. The fiber takes the message box (blockFlags 0xC0)
  * and waits for it (waitFlags 0x10). GetKeroResource is inlined.
  */
-void OpShowMessageNoWait(KeroFiber *record, void *stack) {
+void OpShowMessageNoWait(KeroFiber *record, s32 *stack) {
     s32 *argStack = stack;
     KeroVM *owner = record->vm;
 
@@ -1015,7 +1015,7 @@ void OpShowMessageNoWait(KeroFiber *record, void *stack) {
  *
  * Native: sets result to MTRandomSmall().
  */
-void OpRandom(KeroFiber *dest, void *stack) {
+void OpRandom(KeroFiber *dest, s32 *stack) {
     dest->result = MTRandomSmall();
 }
 
@@ -1026,7 +1026,7 @@ void OpRandom(KeroFiber *dest, void *stack) {
  *
  * Native: sets result to event flag stack[-1]'s bit (nonzero if set).
  */
-void OpTestEventFlag(KeroFiber *record, void *stack) {
+void OpTestEventFlag(KeroFiber *record, s32 *stack) {
     s32 *argStack = stack;
     u8 *bits = record->eventFlags;
     s32 idx = argStack[-1];
@@ -1042,8 +1042,7 @@ void OpTestEventFlag(KeroFiber *record, void *stack) {
  * Native: sets event flag stack[-1] and sets result to the updated flag
  * byte.
  */
-void OpSetEventFlag(KeroFiber *dest, void *stackRaw) {
-    s32 *stack = stackRaw;
+void OpSetEventFlag(KeroFiber *dest, s32 *stack) {
     u8 *bits = dest->eventFlags;
     s32 idx = stack[-1];
 
@@ -1061,7 +1060,7 @@ void OpSetEventFlag(KeroFiber *dest, void *stackRaw) {
  *
  * Native: does nothing.
  */
-void OpEmpty260(KeroFiber *record, void *stack) {
+void OpEmpty260(KeroFiber *record, s32 *stack) {
 }
 
 /**
@@ -1071,7 +1070,7 @@ void OpEmpty260(KeroFiber *record, void *stack) {
  *
  * Native: does nothing.
  */
-void OpEmpty261(KeroFiber *record, void *stack) {
+void OpEmpty261(KeroFiber *record, s32 *stack) {
 }
 
 /**
@@ -1082,8 +1081,7 @@ void OpEmpty261(KeroFiber *record, void *stack) {
  * Native: clears event flag stack[-1] and sets result to the updated flag
  * byte.
  */
-void OpClearEventFlag(KeroFiber *dest, void *stackRaw) {
-    s32 *stack = stackRaw;
+void OpClearEventFlag(KeroFiber *dest, s32 *stack) {
     u8 *bits = dest->eventFlags;
     s32 idx = stack[-1];
 

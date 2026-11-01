@@ -58,7 +58,7 @@ typedef struct KeroFiber {
 
 /* A native call (codes from KERO_NATIVE_BASE); `stack` points just past
  * its arguments. */
-typedef void (*KeroNative)(KeroFiber *fiber, void *stack);
+typedef void (*KeroNative)(KeroFiber *fiber, s32 *stack);
 
 /* A VM instruction (codes below KERO_NATIVE_BASE); it works on the fiber's
  * own stack and pc. */
@@ -142,13 +142,13 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, s32 eventArg0, s32 even
 
 s32 RunKeroVM(KeroVM *owner);
 void *GetKeroResource(KeroVM *owner, s32 index);
-void OpClearEventFlag(KeroFiber *dest, void *stackRaw);
-void OpEmpty261(KeroFiber *record, void *stack);
-void OpEmpty260(KeroFiber *record, void *stack);
-void OpSetEventFlag(KeroFiber *dest, void *stackRaw);
-void OpTestEventFlag(KeroFiber *record, void *stack);
-void OpRandom(KeroFiber *dest, void *stack);
-void OpShowMessageNoWait(KeroFiber *record, void *stack);
+void OpClearEventFlag(KeroFiber *dest, s32 *stack);
+void OpEmpty261(KeroFiber *record, s32 *stack);
+void OpEmpty260(KeroFiber *record, s32 *stack);
+void OpSetEventFlag(KeroFiber *dest, s32 *stack);
+void OpTestEventFlag(KeroFiber *record, s32 *stack);
+void OpRandom(KeroFiber *dest, s32 *stack);
+void OpShowMessageNoWait(KeroFiber *record, s32 *stack);
 void OpShiftRightArithmetic(KeroFiber *dest);
 void OpShiftLeft(KeroFiber *dest);
 void OpBitwiseNot(KeroFiber *dest);
@@ -202,6 +202,6 @@ void OpDivide(KeroFiber *dest);
 void OpSubtract(KeroFiber *dest);
 void OpMultiply(KeroFiber *dest);
 void OpAddAlt(KeroFiber *dest);
-void OpNop(KeroFiber *record, void *stack);
+void OpNop(KeroFiber *record, s32 *stack);
 
 #endif
