@@ -247,8 +247,9 @@ static inline void HitTargetWebSide(TrampolineExtraData *targetExtra, s32 side, 
  * A frog lands on a target web (code 0x13, Techtron): unless the level is locked or
  * the frog is rewound to a snapshot (MODEL_REWOUND), it is held on the web's nearest spoke (pose 8),
  * and the web starts its press (state 1). Landing in the inner two thirds of
- * the web runs event 1 and SFX_SPIDER_WEB_CATCH_INNER, further out event 2 and SFX_SPIDER_WEB_CATCH_OUTER; the course script answers event 2 by starting
- * the ElectricBall on the frog (StartElectricBall), the shock.
+ * the web runs event 1 and SFX_SPIDER_WEB_CATCH_INNER, further out event 2 and
+ * SFX_SPIDER_WEB_CATCH_OUTER. The course script answers event 2 by starting the
+ * ElectricBall on the frog (StartElectricBall): the shock.
  * Returns 1 when caught, 2 when not, 0 to ignore.
  */
 s32 HitTargetWeb(Actor *target, Actor *mover, Vec *moverPos) {
