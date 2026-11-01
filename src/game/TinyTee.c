@@ -123,7 +123,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shap
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_TINY_TEE);
     child = AllocChildActorWithShapeRecordBuffer(actor);
     body = &((TinyTeeExtraData *) actor->extraData)->body;
-    childExtra = (AnimationNodeState *) child->extraData;
+    childExtra = child->extraData;
     body->swell = 0.0f;
     FlagAncestorGroups(actor, 4);
     body->child = child;

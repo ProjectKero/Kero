@@ -50,7 +50,7 @@ static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *b
     part->copy->flags |= ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED | ACTOR_FLAG_DYNAMIC;
     part->child = AllocChildActorWithShapeRecordBuffer(part->copy);
     part->child->flags |= ACTOR_FLAG_DYNAMIC;
-    childExtra = (AnimationNodeState *) part->child->extraData;
+    childExtra = part->child->extraData;
     part->copy->shapeIndex = shape;
     part->body = body;
     part->shape = shape;

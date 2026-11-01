@@ -38,7 +38,7 @@
  * toward it, all the way at half deflection or more and proportionally
  * less below that, once the turn is at least a degree. The deflection
  * becomes its walkRequest (0 with the stick centred), which is
- * what walks the world hub's player (UpdateHubCharacterWalkPose).
+ * what walks the world hub's player UpdateHubCharacterWalkPose.
  */
 void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
     Vec stick;
@@ -159,9 +159,9 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
     groundY = -3.4028235e+38f;
     hasStep = 0;
     hasGround = 0;
-    extra = (RenderSlotExtraData *) actor->extraData;
+    extra = actor->extraData;
     probe.pos = *pos;
-    probe.node = (Actor *) actor;
+    probe.node = actor;
     posY = pos->y;
     if (g_scene->octree != NULL && FindNearestNodeAndStoreResult(g_scene->octree, &probe.pos, &groundY) != 0 &&
         fabsf(posY - groundY) < 1.0f) {
@@ -244,7 +244,7 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
  * kind's row of g_modelAnimMarkerTimes gives; -1 for any other animation.
  */
 s32 IsModelAnimPastMarker(Actor *actor) {
-    RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
+    RenderSlotExtraData *extra = actor->extraData;
     ModelAnimMarkerTimes *times = &g_modelAnimMarkerTimes[extra->modelKind];
 
     switch (extra->animIndex) {
@@ -437,7 +437,7 @@ void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         actor->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         return;
     }
-    leaderExtra = (RenderSlotExtraData *) leader->extraData;
+    leaderExtra = leader->extraData;
 
     actor->pos = leader->pos;
     actor->rot[0] = leader->rot[0];

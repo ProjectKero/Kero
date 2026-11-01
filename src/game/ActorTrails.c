@@ -65,7 +65,7 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
  */
 #pragma opt_dead_assignments off
 s32 UpdateModelActor(Scene *scene, Actor *actor) {
-    RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
+    RenderSlotExtraData *extra = actor->extraData;
     BOOL advanceTimer = FALSE;
     f32 stateTime; /* Artificial: dead, kept for register allocation. */
 
@@ -182,7 +182,7 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
     }
     for (sibling = actor->parent; sibling != NULL; sibling = sibling->parent) {
         if (sibling->type == ACTOR_TYPE_BRANCH) {
-            if ((void *) sibling != scene->poolNodeListHead) {
+            if (sibling != scene->poolNodeListHead) {
                 sibling->flags |= ACTOR_FLAG_BOUNDS_DIRTY;
             }
             break;

@@ -31,7 +31,7 @@
  *
  * Makes `ctx` an ACTOR_CODE_TARGET actor (InitCtxSubtypeAndAllocExtraData),
  * sets its extra data's `state` to 4 and `table` to 0, then projects its
- * decal onto the scene's octree at `ctx`'s X scale (ProjectActorDecal).
+ * decal onto the scene's octree at `ctx`'s X scale ProjectActorDecal.
  * Sole caller: the script native OpInitTarget.
  */
 void InitTarget(Actor *ctx) {
@@ -40,7 +40,7 @@ void InitTarget(Actor *ctx) {
     extraData = ctx->extraData;
     extraData->state = TARGET_STATE_RESET;
     extraData->table = 0;
-    ProjectActorDecal((void *) g_scene->octree, ctx, ctx->scale.x);
+    ProjectActorDecal(g_scene->octree, ctx, ctx->scale.x);
 }
 
 /**
@@ -138,7 +138,7 @@ void SetCurrentActorContext(Actor *actor) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Sets the points of the current bonus bubble (SetCurrentActorContext).
+ * Sets the points of the current bonus bubble SetCurrentActorContext.
  */
 void SetCurrentBonusBubblePoints(s32 value) {
 
@@ -271,7 +271,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
  * puts the carried actor back.
  */
 void TickTarget(Scene *scene, Actor *actor) {
-    TargetExtraData *extra = (TargetExtraData *) actor->extraData;
+    TargetExtraData *extra = actor->extraData;
 
     switch (extra->state) {
     case TARGET_STATE_WAITING:

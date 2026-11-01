@@ -64,7 +64,7 @@ Actor *InitCloud(Actor *actor, s32 eventCode, s32 order, u16 first, u16 second, 
     actor->drawKindByte = 0;
     child = AllocChildActorWithShapeRecordBuffer(actor);
     child->flags &= ~ACTOR_FLAG_SOLID;
-    extra = (CloudExtraData *) actor->extraData;
+    extra = actor->extraData;
     extra->phase = CLOUD_PHASE_WAITING;
     extra->actor = actor;
     extra->child = child;
@@ -370,7 +370,7 @@ Actor *SpawnCloudLightning(Actor *owner, s32 *handles) {
     ShapeEffectExtraData *extra;
 
     table = g_actorTable - 1;
-    extra = (ShapeEffectExtraData *) actor->extraData;
+    extra = actor->extraData;
     extra->body.texture[0] = GetSceneTextureId(table[handles[0]]->shapeIndex);
     extra->body.texture[1] = GetSceneTextureId(table[handles[1]]->shapeIndex);
     extra->body.texture[2] = GetSceneTextureId(table[handles[2]]->shapeIndex);

@@ -63,7 +63,7 @@ typedef struct MsfFile {
  * A shape node (type 3) takes its shape's box; one flagged 0x10 with
  * shape kind 0 also becomes type 11 and drops flags 0x800100. A
  * branch (type 2) starts empty, then every root branch with a child
- * is merged up from its subtree (MergeAabbTreeRecursive).
+ * is merged up from its subtree MergeAabbTreeRecursive.
  */
 void RecomputePoolBounds(ActorPool *base) {
     s32 i;
@@ -184,7 +184,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
 
     PoolActor(g_scene->poolNodeListHead, actor);
 
-    extraData = (RenderSlotExtraData *) AllocExtraBuffer(actor, 0x180, 0);
+    extraData = AllocExtraBuffer(actor, 0x180, 0);
     {
         f32 scale = 1.0f;
         extraData->scale = scale;
@@ -215,7 +215,7 @@ void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link) {
     actor->type = ACTOR_TYPE_RENDER_SLOT;
     PoolActor(g_scene->poolNodeListHead, actor);
 
-    extraData = (RenderSlotExtraData *) AllocExtraBuffer(actor, 0x180, 0);
+    extraData = AllocExtraBuffer(actor, 0x180, 0);
     scale = 1.0f;
     extraData->scale = scale;
     extraData->pendingAnim = -1;
@@ -250,7 +250,7 @@ void PoolNodeReleaseHook(Actor *actor) {
         }
         break;
     case ACTOR_TYPE_RENDER_SLOT: {
-        RenderSlotExtraData *extraData = (RenderSlotExtraData *) actor->extraData;
+        RenderSlotExtraData *extraData = actor->extraData;
         ParsedBlobHeader *model = extraData->link;
 
         if (model->skeletonData[1] != NULL) {
@@ -277,7 +277,7 @@ void PoolNodeReleaseHook(Actor *actor) {
         }
         break;
     case ACTOR_TYPE_ANIMATION: {
-        AnimationNodeState *sub = (AnimationNodeState *) actor->extraData;
+        AnimationNodeState *sub = actor->extraData;
         u32 kind = sub->kind;
 
         if (kind == ANIMATION_KIND_FRAMES || kind == ANIMATION_KIND_SEQUENCE) {
@@ -391,7 +391,7 @@ BOOL SnapActorToGroundHeight(Actor *actor) {
  * scene's actor pool. Shapes, render slots, particles, particle pools and
  * callback draws get no extra data; animation nodes get 0x120 bytes and
  * sound emitters GetSfxEmitterExtraDataSize() (0x84), with the first word
- * cleared. Any other type is refused (NULL). The actor takes `type` and
+ * cleared. Any other type is refused NULL. The actor takes `type` and
  * `shapeIndex` (most callers pass -1; SpawnGimmickModels passes the
  * template's, OpAllocActor a script word), starts hidden and is pooled
  * under `owner` (with no owner for NULL or -1). Animation nodes clear

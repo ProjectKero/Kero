@@ -70,7 +70,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     BonusBubbleExtraData *bubbleExtra;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_GHOST);
-    extra = (BubbleGhostExtraData *) actor->extraData;
+    extra = actor->extraData;
     extra->child = AllocChildActorWithShapeRecordBuffer(actor);
     linkedExtra = extra->anim.shapeChild->extraData;
     extra->home = actor->pos;
@@ -94,7 +94,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *bubble) {
     StopFadeAndDisable(extra->effectB);
     ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
     ConfigureActorSubStateEffect(extra->effectB, extra->bubble, 2, g_timedEventLogSet.vec.z);
-    bubbleExtra = (BonusBubbleExtraData *) bubble->extraData;
+    bubbleExtra = bubble->extraData;
     bubbleExtra->mode = BONUS_BUBBLE_MODE_UNUSED_2;
     bubbleExtra->ghostFade = &((AnimationNodeState *) extra->effectB->extraData)->u.fade.remaining;
     bubbleExtra->ghost = actor;

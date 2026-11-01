@@ -72,7 +72,7 @@ static inline void ClearAnimationFrames(AnimationNodeState *node, f32 blend) {
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
     Actor *actor = AllocActor(ACTOR_TYPE_ANIMATION, parent, -1);
     s32 kind = parent->type;
-    AnimationNodeState *newExtra = (AnimationNodeState *) actor->extraData;
+    AnimationNodeState *newExtra = actor->extraData;
 
     if (kind == 0xC) {
         u16 idx;
@@ -105,7 +105,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent) {
         newExtra->u.frames.vertexStride = 0;
 
         {
-            AnimationNodeState *newExtra2 = (AnimationNodeState *) actor->extraData;
+            AnimationNodeState *newExtra2 = actor->extraData;
             newExtra2->easing = ANIMATION_EASING_LINEAR;
             newExtra2->time = constA;
             newExtra2->duration = 1.0f;
@@ -172,7 +172,7 @@ void ResetAnimationPlayback(Actor *actor) {
  * sequence of `actor`'s animation node.
  */
 void AppendAnimationFrame(Actor *actor, u16 frame, f32 duration, s32 mode) {
-    AnimationNodeState *state = (AnimationNodeState *) actor->extraData;
+    AnimationNodeState *state = actor->extraData;
     AnimationFrames *frames = &state->u.frames;
 
     frames->frames[state->u.frames.count] = frame;
@@ -209,11 +209,11 @@ Actor *AllocAnimationFrames(Actor *owner) {
     AnimationNodeState *extra;
     f32 a, b;
 
-    extra = (AnimationNodeState *) actor->extraData;
+    extra = actor->extraData;
     extra->kind = ANIMATION_KIND_FRAMES;
     a = 0.0f;
     b = 1.0f;
-    extra = (AnimationNodeState *) actor->extraData;
+    extra = actor->extraData;
     extra->easing = ANIMATION_EASING_LINEAR;
     extra->time = a;
     extra->duration = b;
@@ -379,8 +379,8 @@ void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitiv
     BOOL hasColor = (from->flags & SHAPE_PRIMITIVE_HAS_COLOR) != 0;
     s32 stride = hasColor ? sizeof(ShapeColorVertex) : sizeof(ShapeSkinVertex);
     u8 *out = dst;
-    u8 *srcA = (u8 *) from->vertices;
-    u8 *srcB = (u8 *) to->vertices;
+    u8 *srcA = from->vertices;
+    u8 *srcB = to->vertices;
     Vec min;
     Vec max;
     s32 i;
@@ -398,9 +398,9 @@ void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitiv
     max.y = g_emptyBoundsSeed[1];
 
     for (i = 0; i < from->vertexCount; i++) {
-        ShapeSkinVertex *va = (ShapeSkinVertex *) srcA;
-        ShapeSkinVertex *vb = (ShapeSkinVertex *) srcB;
-        ShapeSkinVertex *vo = (ShapeSkinVertex *) out;
+        ShapeSkinVertex *va = srcA;
+        ShapeSkinVertex *vb = srcB;
+        ShapeSkinVertex *vo = out;
 
         vo->pos.x = va->pos.x + (vb->pos.x - va->pos.x) * t;
         vo->pos.y = va->pos.y + (vb->pos.y - va->pos.y) * t;
@@ -409,7 +409,7 @@ void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitiv
         vo->normal.y = (va->normal.y + (vb->normal.y - va->normal.y) * t);
         vo->normal.z = (va->normal.z + (vb->normal.z - va->normal.z) * t);
         if (hasColor) {
-            ((ShapeColorVertex *) out)->color = ((ShapeColorVertex *) srcA)->color;
+            out->color = srcA->color;
         }
 
         min.x = MIN(min.x, vo->pos.x);

@@ -169,7 +169,7 @@ f32 AdvanceAnimationProgress(AnimationNodeState *state, f32 dt) {
  * matrix applied is built from the new orientation itself.
  */
 void UpdateTransitionAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
-    Actor *target = (Actor *) state->target;
+    Actor *target = state->target;
 
     if (target != NULL && ANIMATION_IS_RUNNING(state)) {
         f32 progress = StepAnimationProgress(state, dt);
@@ -395,7 +395,7 @@ void UpdateFrameSequenceAnimation(Actor *node, AnimationNodeState *state, f32 dt
  * primitive of its shape shifted and flushed from the data cache.
  */
 void UpdateGroupScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
-    Actor *target = (Actor *) state->target;
+    Actor *target = state->target;
 
     if (target != NULL) {
         f32 scale = 1024.0f;
@@ -462,8 +462,8 @@ void UpdateGroupScrollAnimation(Actor *node, AnimationNodeState *state, f32 dt) 
  */
 void ScatterGroupTextureOffsets(Actor *animationNode, f32 rangeU, f32 rangeV) {
     ShapeTable *shapes;
-    AnimationNodeState *state = (AnimationNodeState *) animationNode->extraData;
-    Actor *target = (Actor *) state->target;
+    AnimationNodeState *state = animationNode->extraData;
+    Actor *target = state->target;
 
     if (target != NULL) {
         Actor *child = target->child;
@@ -724,7 +724,7 @@ static inline f32 PassF32(f32 x) {
  * and any other kind does nothing.
  */
 s32 UpdateAnimationNode(Scene *scene, Actor *node) {
-    AnimationNodeState *state = (AnimationNodeState *) node->extraData;
+    AnimationNodeState *state = node->extraData;
 
     switch (state->kind) {
     case ANIMATION_KIND_TRANSITION:
@@ -733,7 +733,7 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
     case ANIMATION_KIND_TRACKS: {
         f32 dt = scene->frameDt;
         u32 tick;
-        Actor *target = (Actor *) state->target;
+        Actor *target = state->target;
 
         if (target != NULL) {
             u32 last;
@@ -830,7 +830,7 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
         Actor *parent = node->parent;
 
         if (parent != NULL) {
-            slot = (RenderSlotExtraData *) parent->extraData;
+            slot = parent->extraData;
             if (slot != NULL) {
                 s32 turns;
 
@@ -921,7 +921,7 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
         break;
     }
     case ANIMATION_KIND_SNAP_TO_TRIANGLE: {
-        Actor *target = (Actor *) state->target;
+        Actor *target = state->target;
         Actor *parent = node->parent;
 
         if (target != NULL && parent != NULL) {
@@ -940,7 +940,7 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
         break;
     }
     case ANIMATION_KIND_PLACE: {
-        Actor *target = (Actor *) state->target;
+        Actor *target = state->target;
         Actor *parent = node->parent;
 
         if (target != NULL && parent != NULL) {
@@ -952,7 +952,7 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
         break;
     }
     case ANIMATION_KIND_PLACE_ROTATED: {
-        Actor *target = (Actor *) state->target;
+        Actor *target = state->target;
         Actor *parent = node->parent;
 
         if (target != NULL && parent != NULL) {
@@ -982,7 +982,7 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
     }
     case ANIMATION_KIND_CURVE: {
         f32 dt = scene->frameDt;
-        Actor *target = (Actor *) state->target;
+        Actor *target = state->target;
 
         if (target != NULL) {
             f32 frame;

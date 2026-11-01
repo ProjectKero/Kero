@@ -43,7 +43,7 @@ typedef struct SpawnRangeTemplate {
  * allocation fails.
  */
 void AllocSpawnRangesFromTemplate(void *node, SpawnRangeTemplate *tmpl) {
-    SpawnRanges *dst = (SpawnRanges *) AllocExtraBuffer(node, 0x38, 0);
+    SpawnRanges *dst = AllocExtraBuffer(node, 0x38, 0);
 
     if (dst != NULL) {
         dst->templateId = tmpl->templateId;

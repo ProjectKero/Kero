@@ -22,7 +22,7 @@
  * same corners in the other winding with the back normal.
  */
 void DrawQuadBatchNode(Actor *node, void *item) {
-    QuadBatchExtraData *extra = (QuadBatchExtraData *) ((Actor *) node)->extraData;
+    QuadBatchExtraData *extra = node->extraData;
     QuadBatch *batch = &extra->batch;
     QuadBatchBlock *quad;
     s32 i;

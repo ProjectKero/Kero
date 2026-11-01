@@ -162,7 +162,7 @@ void SetChompLaunch(void *actor, s32 launchYaw, s32 yawSpread, f32 maxSpeed) {
  * of the level's player when the player is within g_chompGrabRadius of it on the
  * ground plane and just above it (the player is moved onto it, event 1 and the
  * first log run), state 1. 1: waits the first duration, then plays the second
- * log, starts the tracker and a sound (2). 2: waits the second duration, then
+ * log, starts the tracker and a sound 2. 2: waits the second duration, then
  * either replays the second log (tracker still running) or plays the third log
  * and lets the tracker's event and the sound go, moving to 3 and running the
  * state machine again. 3: waits the third duration then event 3, the fourth
@@ -331,7 +331,7 @@ void TickChomp(Scene *scene, Actor *actor) {
  */
 Actor *AttachActorEffect(Actor *actor, void *callback) {
     Actor *obj = AllocActor(ACTOR_TYPE_ANIMATION, actor, -1);
-    AnimationNodeState *sub = (AnimationNodeState *) obj->extraData;
+    AnimationNodeState *sub = obj->extraData;
     AnimationCallback *extra = &sub->u.call;
 
     sub->kind = ANIMATION_KIND_CALLBACK;

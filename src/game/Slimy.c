@@ -108,7 +108,7 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
 /* Shows `actor` in place of its copy and drops the callbacks of its child. */
 static inline void ShowSlimyBody(Actor *actor, SlimyBody *body) {
     Actor *copy = body->copy;
-    AnimationNodeState *childExtra = (AnimationNodeState *) body->child->extraData;
+    AnimationNodeState *childExtra = body->child->extraData;
 
     childExtra->u.frames.onFrame = NULL;
     childExtra->u.frames.onFrameArg = NULL;
@@ -238,7 +238,7 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 eventIndex) {
     copy->shapeIndex = owner->shapeIndex;
     child = AllocChildActorWithShapeRecordBuffer(copy);
     InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_SLIMY);
-    extra = (SlimyExtraData *) owner->extraData;
+    extra = owner->extraData;
     body = &extra->body;
     body->copy = copy;
     body->child = child;
@@ -329,9 +329,9 @@ void OnSlimySecondPoseReached(AnimationFrames *seq, void *data) {
  * leading parameter is unused.
  */
 void OnSlimyFirstPoseReached(AnimationFrames *seq, void *data) {
-    Actor *actor = (Actor *) data;
+    Actor *actor = data;
     SlimyBody *body = &((SlimyExtraData *) actor->extraData)->body;
-    AnimationNodeState *childExtra = (AnimationNodeState *) body->child->extraData;
+    AnimationNodeState *childExtra = body->child->extraData;
     Actor *copy = body->copy;
 
     childExtra->u.frames.onFrame = NULL;
@@ -760,7 +760,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             }
             break;
         case SLIMY_STATE_WAIT_ON_TOP_AGAIN:
-            if ((void *) g_levelData->player == NULL) {
+            if (g_levelData->player == NULL) {
                 EnterSlimyState(body, SLIMY_STATE_WAIT_ON_TOP, actor, 0x13);
             } else {
                 TickSlimyTryGrab(scene, actor, body);
@@ -808,7 +808,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             break;
         }
         case SLIMY_STATE_WAIT_REACH_BOUNCED:
-            if ((void *) g_levelData->player == NULL) {
+            if (g_levelData->player == NULL) {
                 body->state = SLIMY_STATE_WAIT_REACH;
                 StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x14);
             } else {
@@ -837,7 +837,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             TickSlimyPulled(actor, body);
             break;
         case SLIMY_STATE_WAIT_REACH_AGAIN:
-            if ((void *) g_levelData->player == NULL) {
+            if (g_levelData->player == NULL) {
                 body->state = SLIMY_STATE_WAIT_REACH;
                 StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x15);
             } else {
@@ -870,7 +870,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             body->holdingPlayer = 0U;
             break;
         case SLIMY_STATE_SPIT_WAIT:
-            if ((void *) g_levelData->player == NULL) {
+            if (g_levelData->player == NULL) {
                 body->state = SLIMY_STATE_WAIT_REACH;
                 StartKeroFiberAt(g_scene->vm, body->eventIndex, (s32) actor, 0x11);
             }

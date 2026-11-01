@@ -263,7 +263,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
  * carried actor go (AbandonGroundMovement) and moves to 7.
  */
 void TickClod(Scene *scene, Actor *actor) {
-    ClodExtraData *extra = (ClodExtraData *) actor->extraData;
+    ClodExtraData *extra = actor->extraData;
     Actor *carried;
     RenderSlotExtraData *carriedExtra;
     Actor *trigger;

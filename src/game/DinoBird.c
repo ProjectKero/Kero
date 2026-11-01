@@ -48,7 +48,7 @@ static s32 CatchLevelPlayer(DinoBirdExtraData *self);
 /* Adds a point to the polyline of `actor`, and the length up to it. The
  * point's coordinates are never set, so it gets whatever was left over. */
 static inline void AppendPoint(Actor *actor) {
-    DinoBirdExtraData *extra = (DinoBirdExtraData *) actor->extraData;
+    DinoBirdExtraData *extra = actor->extraData;
     f32 unset;
 
     extra->splineA.points[extra->countA].x = unset;
@@ -115,7 +115,7 @@ Actor *InitDinoBird(Actor *source, Actor *target) {
 
     source->flags |= ACTOR_FLAG_ROTATED;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_DINO_BIRD);
-    extra = (DinoBirdExtraData *) actor->extraData;
+    extra = actor->extraData;
     extra->lastSegment = 0xFF;
     extra->countB = 0;
     extra->segment = 0;
@@ -667,7 +667,7 @@ static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec 
  * end), and on reaching the start lets go of the rider, resets the spline,
  * switches back to animation 0, runs event 0xA and goes to 0. While it holds a
  * rider, each of its `parts` that is closer to the rider than 0.5f
- * plus its own scaled radius hits it (HitBonusBubble). The carrier's position is
+ * plus its own scaled radius hits it HitBonusBubble. The carrier's position is
  * kept as `prevPos`.
  *
  * The `ends[2]` pointer pair holds the carrier's basis and the previous position.
@@ -813,7 +813,7 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
     u8 count;
 
     if (view->followTarget != NULL) {
-        path = (CameraPathExtra *) view->followTarget->child->extraData;
+        path = view->followTarget->child->extraData;
         i = path->segment;
         if (((CameraPathExtra *) view->followTarget->child->extraData)->count > i) {
             t = 1.0f + path->time;

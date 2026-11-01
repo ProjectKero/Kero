@@ -1195,7 +1195,7 @@ void LoadLevelTextureSets(LevelData *level) {
         UpdateTexBindingCacheFade(LEVEL_TEX(1), TextureCatalogImage(catalog, 27), TextureCatalogImageSize(catalog, 27), 1, 0x520, 0, 0, 0.0f);
     }
     level->textureCatalog = catalog;
-    variantCatalog = LoadDvdAssetEntry((char **) &g_planetVariantCatalogPaths[GetCoursePlanetIndex()], &size);
+    variantCatalog = LoadDvdAssetEntry(&g_planetVariantCatalogPaths[GetCoursePlanetIndex()], &size);
     if (variantCatalog != NULL) {
         TextureCatalog *variantTextures = variantCatalog;
         UpdateTexBindingCacheFade(LEVEL_TEX(28), TextureCatalogImage(variantTextures, 0), TextureCatalogImageSize(variantTextures, 0), 1, 0x520, 0, 0, 0.0f);

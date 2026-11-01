@@ -140,7 +140,7 @@ s32 SeekStreamBufferSlot(StreamBuffer *slot, s32 offset, s32 whence) {
  * @note Match: 100%
  *
  * Closes a DVD audio stream slot: calls the real SDK
- * `DVDClose((DVDFileInfo *)slot)`, then clears the slot's own busy bit
+ * `DVDClose(slot)`, then clears the slot's own busy bit
  * in `g_streamBufferMask` - the slot index is recovered from the pointer
  * difference against `g_streamBuffers`.
  */

@@ -175,7 +175,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         }
         break;
     case ACTOR_TYPE_RENDER_SLOT: {
-        RenderSlotExtraData *extra = ((Actor *) node)->extraData;
+        RenderSlotExtraData *extra = node->extraData;
 
         if (view->lastDrawnNode != node) {
             view->lastDrawnNode = node;

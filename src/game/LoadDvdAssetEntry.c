@@ -57,13 +57,13 @@ void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
  * even if the inflate then failed.
  */
 void *LoadDvdAssetEntry(char **path, s32 *sizeOut) {
-    u8 *raw = (u8 *) OpenAndReadDvdAudioStream(path, sizeOut);
+    u8 *raw = OpenAndReadDvdAudioStream(path, sizeOut);
 
     if (raw != NULL) {
         void *decompressed = DecompressLzBuffer(raw, *sizeOut, sizeOut);
 
         Z_Free(raw);
-        raw = (u8 *) decompressed;
+        raw = decompressed;
     }
 
     return raw;

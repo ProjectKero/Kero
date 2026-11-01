@@ -6,7 +6,8 @@ removed in turn; the unit is recompiled with its real compile command, and
 the removal is kept when the object is byte-identical to before, or when no
 function's raw diff against retail gets worse and the total gets better.
 Kept removals become the new baseline for the next cast. Pointer casts are
-left alone: dropping one can lean on an implicit pointer conversion.
+left alone unless --pointers is given: dropping one can lean on an implicit
+pointer conversion, so those removals are kept only for a byte-identical object.
 
     python tools/cast_sweep.py src/game/Foo.c [src/game/Bar.c ...] [-j 4] [--dry-run]
 
@@ -36,6 +37,7 @@ import elfutil  # noqa: E402
 
 NUMERIC = r'(?:const )?(?:unsigned |signed )?(?:s8|u8|s16|u16|s32|u32|s64|u64|f32|f64|int|char|short|long|BOOL)'
 CAST_RE = re.compile(r'\(' + NUMERIC + r'\) ?(?=[A-Za-z_(&*~!-])')
+POINTER_CAST_RE = re.compile(r'\((?:const )?(?:struct )?[A-Za-z_]\w*(?: ?\*)+\) ?(?=[A-Za-z_(&*~!-])')
 
 
 CHAINED_RE = re.compile(r'\(' + NUMERIC + r'\) ?$')
@@ -84,12 +86,13 @@ def unsafe(text, m, variadic):
 
 def compile_cmd(src):
     """The unit's real compile command, minus dependency output."""
-    rel = os.path.relpath(src, ROOT)
+    rel = os.path.relpath(src, ROOT).replace(os.sep, "/")
     obj = 'build/GKREB2/' + rel[:-2] + '.o'
     out = subprocess.run(['ninja', '-t', 'commands', obj], cwd=ROOT, capture_output=True, text=True).stdout
     line = out.strip().splitlines()[-1].split(' && ')[0]
-    args = shlex.split(line)
+    args = shlex.split(line.replace("\\", "/"))
     args = [a for a in args if a != '-MMD']
+    args[0] = os.path.join(ROOT, args[0])  # CreateProcess resolves a relative path against our cwd, not `cwd=`
     return args, rel
 
 
@@ -126,7 +129,14 @@ def score(target, objpath, data):
 
 
 def sweep(job):
-    src, dry = job
+    try:
+        return sweep_file(job)
+    except Exception as e:  # a unit that is not built has no compile command
+        return os.path.relpath(job[0], ROOT), 0, 0, 'skipped: %s' % e
+
+
+def sweep_file(job):
+    src, dry, pointers = job
     variadic = variadic_functions()
     args, rel = compile_cmd(src)
     target = os.path.join(ROOT, 'build/GKREB2/obj', rel[len('src/'):-2] + '.o')
@@ -142,7 +152,7 @@ def sweep(job):
         kept = improved = 0
         pos = 0
         while True:
-            m = CAST_RE.search(text, pos)
+            m = (POINTER_CAST_RE if pointers else CAST_RE).search(text, pos)
             if not m:
                 break
             if unsafe(text, m, variadic):
@@ -155,7 +165,7 @@ def sweep(job):
                 cobj, cdata = r
                 if hashlib.md5(cdata).hexdigest() == base_md5:
                     accept = True
-                elif have_target:
+                elif have_target and not pointers:
                     cs = score(target, cobj, cdata)
                     if cs.keys() == base_score.keys() and all(cs[k] <= base_score[k] for k in cs) \
                             and sum(cs.values()) < sum(base_score.values()):
@@ -180,8 +190,9 @@ def main():
     ap.add_argument('files', nargs='+')
     ap.add_argument('-j', type=int, default=4)
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--pointers', action='store_true', help='try pointer casts instead of numeric ones; kept only when the object is byte-identical')
     a = ap.parse_args()
-    jobs = [(os.path.abspath(f), a.dry_run) for f in a.files]
+    jobs = [(os.path.abspath(f), a.dry_run, a.pointers) for f in a.files]
     with Pool(a.j) as p:
         for rel, kept, improved, err in p.imap_unordered(sweep, jobs):
             print(f'{rel}: {kept} removed, {improved} improved {err}'.rstrip(), flush=True)

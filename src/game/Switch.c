@@ -220,7 +220,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
  * The third argument is dead.
  */
 BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
-    CarriedExtraData *moverExtra = (CarriedExtraData *) mover->extraData;
+    CarriedExtraData *moverExtra = mover->extraData;
     CarrierExtraData *carrierExtra;
     Actor *anchor;
     f32 dz;
@@ -236,7 +236,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
         return FALSE;
     }
     if (moverExtra->kind == 6) {
-        carrierExtra = (CarrierExtraData *) target->extraData;
+        carrierExtra = target->extraData;
         anchor = carrierExtra->target;
         if (DistSqXZ(&mover->pos, &anchor->pos) <= 2.25f) {
             anchorY = anchor->pos.y;
@@ -282,11 +282,11 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
     if (carrier == NULL || item == NULL) {
         return FALSE;
     }
-    itemExtra = (CarriedExtraData *) item->extraData;
+    itemExtra = item->extraData;
     if (itemExtra->flags & CARRIED_FLAG_NO_PICKUP) {
         return FALSE;
     }
-    carrierExtra = (CarrierExtraData *) carrier->extraData;
+    carrierExtra = carrier->extraData;
     if (carrierExtra->holding == 0) {
         target = carrierExtra->target;
         if (DistSqXZ(&item->pos, &target->pos) <= 2.25f) {

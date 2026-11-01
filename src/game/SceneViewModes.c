@@ -176,7 +176,7 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
             }
             AddVecInPlace(&view->camera.eye, &step);
             view->lookTargetStart = mid;
-            LerpVec3(&mid, &((Actor *) view->partner)->pos, &target->pos, 0.5f);
+            LerpVec3(&mid, &(view->partner)->pos, &target->pos, 0.5f);
             SubVec(&w, &mid, &view->lookTarget);
             speed = kSceneViewCatchUpRate * NormalizeVec3(&w);
             catchUp = speed * dt;
@@ -260,7 +260,7 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
     Vec axis;
     Vec p;
     Actor *target = view->followTarget;
-    Actor *partner = (Actor *) view->partner;
+    Actor *partner = view->partner;
     f32 catchUp;
     f32 dist;
     f32 spring;
@@ -288,7 +288,7 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
         RotYToMtx44(rot.m, 3.1415927f * view->duelAngle / 180.0f);
         RotatePoint(&side, &axis, rot.m);
         ScaleAddVec(&p, &side, view->duelRadius, &partner->pos);
-        p.y = ((Actor *) view->partner)->pos.y + view->duelHeight;
+        p.y = (view->partner)->pos.y + view->duelHeight;
         view->eyeGoal = p;
         view->camera.eye = p;
     }

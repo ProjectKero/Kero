@@ -53,7 +53,7 @@ Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNo
     parent = NULL;
     depth = 0;
     for (i = 0; i < count; i++) {
-        node = (Actor *) AllocActorSlot(actorPool);
+        node = AllocActorSlot(actorPool);
         if (root == NULL) {
             root = node;
         }
@@ -114,7 +114,7 @@ Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNo
         if (renderSlot > 0) {
             node->renderSlot = renderSlot;
             if (renderSlot <= 640) {
-                SetActorInSlot(renderSlot, (Actor *) node);
+                SetActorInSlot(renderSlot, node);
             }
         }
 

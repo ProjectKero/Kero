@@ -31,7 +31,7 @@ static inline void FadeOutAmbientChannel(AmbientSoundChannelState *state) {
  * Called once per frame from MainLoop. Runs the same ambient-channel
  * crossfade state machine as UpdateAmbientSoundChannel (acquire -> fade-out
  * -> release -> re-acquire on g_ambientSoundChannelState[0]) as its own
- * copy, then updates the music stream (UpdateMusicStreamState). `elapsed`
+ * copy, then updates the music stream UpdateMusicStreamState. `elapsed`
  * (the frame's VI-retrace tick count) is unused.
  */
 void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
@@ -102,7 +102,7 @@ void LoadSongBank(void) {
 
     InitSongBankTable(0x10);
 
-    buf = (u8 *) LoadDvdAssetEntry(&g_songsPackPath, &size);
+    buf = LoadDvdAssetEntry(&g_songsPackPath, &size);
     if (buf != NULL) {
         u32 *offsets = (u32 *) buf;
 

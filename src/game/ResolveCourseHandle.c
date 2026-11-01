@@ -42,7 +42,7 @@ static inline void *BlobOffset(void *base, u32 offset) {
  *   primitives have their binding ids rebased; kept in scene->shapeBlob;
  * - the textures, registered in the scene's texture cache; kept in
  *   scene->texCacheBlob;
- * - the actor event scripts (LoadKeroScripts).
+ * - the actor event scripts LoadKeroScripts.
  * Then frees the blob, rebases the handle's slot ids, stops ambient
  * channels 7 down to 2 and starts the course's ambient tracks on channels
  * 2 and 3 (when set). Always returns 1.
@@ -97,7 +97,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u32 size = ch->shapeRecordSize;
         u8 *shapeBlobRaw = BlobOffset(raw, ch->shapeRecordOffset);
         ShapeTable *shapeTable = scene->shapeTable;
-        u8 *shapeBlob = (u8 *) Z_Malloc(size);
+        u8 *shapeBlob = Z_Malloc(size);
         s32 j;
         u32 *offsetTable = (u32 *) shapeBlob;
 
@@ -128,7 +128,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u32 size = ch->texCacheRecordSize;
         TexObjCache *texObjCache = scene->texObjCache;
         u8 *texCacheBlobRaw = BlobOffset(raw, ch->texCacheRecordOffset);
-        u8 *texCacheBlob = (u8 *) Z_Malloc(size);
+        u8 *texCacheBlob = Z_Malloc(size);
         TexImageDesc *image;
 
         memcpy(texCacheBlob, texCacheBlobRaw, size);

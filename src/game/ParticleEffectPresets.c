@@ -225,7 +225,7 @@ void InitInwardHalfScatterPreset(void **owner, TaskParticle *record) {
     record->velocity.x = 0.3f * -cosine;
     record->velocity.y = 0.0f;
     record->velocity.z = 0.3f * -sine;
-    effect = (void **) *owner;
+    effect = *owner;
     AddPerpendicularXZ(*effect, &record->pos, &record->velocity);
     SetSplashParticleFade(*effect, record, 0.5f);
 }
@@ -306,7 +306,7 @@ void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
     record->velocity.x = 0.4f * cosine;
     record->velocity.y = 0.0f;
     record->velocity.z = 0.4f * sine;
-    effect = (void **) *owner;
+    effect = *owner;
     AddPerpendicularXZ(*effect, &record->pos, &record->velocity);
     SetSplashParticleFade(*effect, record, 0.5f);
 }
@@ -374,7 +374,7 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
     record->velocity.x = 0.3f * -cosine;
     record->velocity.y = 0.0f;
     record->velocity.z = 0.3f * -sine;
-    effect = (void **) *owner;
+    effect = *owner;
     AddPerpendicularXZ(*effect, &record->pos, &record->velocity);
     SetSplashParticleFade(*effect, record, 1.0f);
 }
@@ -451,11 +451,11 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
     record->color[3] = 1.0f;
     record->colorStep[3] = 0.0f;
     levelPlayer = g_levelData->player;
-    effect = (void **) *owner;
+    effect = *owner;
     /* Artificial: dead test, kept for register allocation. */
     if (effect && effect && effect) {
     }
-    target = (Actor *) *effect;
+    target = *effect;
     player = levelPlayer;
     spin = 1.3f * (MTRandomFloat() - 0.5f);
     reach = 0.3f + 2.2f * MTRandomFloat();

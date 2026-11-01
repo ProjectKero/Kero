@@ -92,7 +92,7 @@ ResultsLayoutPoint g_resultsLayoutPoints[10] = {
     { -0.7f, 0.0f },
 };
 
-/* Where each place's award banner is anchored (AssignResultsPlaceBanners). */
+/* Where each place's award banner is anchored AssignResultsPlaceBanners. */
 ResultsPlacePosition g_resultsPlacePositions[9] = {
     { 148.0f, 118.0f },
     { 480.0f, 118.0f },
@@ -111,7 +111,7 @@ u8 g_resultsCostumes[CHARACTER_COUNT] = {
 };
 
 /* The results screen's phases, indexed by ResultsScreenContext.phase
- * (UpdateResultsState). */
+ * UpdateResultsState. */
 ResultsPhaseHandler g_resultsPhaseHandlers[8] = {
     UpdateResultsLeavePhase,
     ResultsIdlePhase,
@@ -704,7 +704,7 @@ void *SpawnCharacterActor(Character character) {
             rec = SpawnSceneModel(scene, &part->msfPath, part->name);
 
             if (rec != NULL) {
-                Actor *a = (Actor *) rec;
+                Actor *a = rec;
                 u8 animByte;
 
                 g_resultsScreenContext->characterParts[g_resultsScreenContext->characterCount][j] = rec;
@@ -715,11 +715,11 @@ void *SpawnCharacterActor(Character character) {
 
                 animByte = g_characterPartAnims[partId];
                 if (animByte != 0xff) {
-                    SetAnimChannelNodeFlag((Actor *) rec, animByte, FALSE);
+                    SetAnimChannelNodeFlag(rec, animByte, FALSE);
                 }
 
                 if (character == CHARACTER_PAPPY || character == CHARACTER_PEPE_PAPPY_PAPOO) {
-                    SetAnimChannelNodeFlag((Actor *) rec, 6, FALSE);
+                    SetAnimChannelNodeFlag(rec, 6, FALSE);
                 }
 
                 a->subtype = ((j == 0) ? 1 : 0xf);
@@ -1115,7 +1115,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     case 0:
         ctx->popupActive = 0;
         for (i = 0; i < ctx->characterCount; i++) {
-            Actor *part = (Actor *) ctx->characterParts[i][0];
+            Actor *part = ctx->characterParts[i][0];
 
             switch (i) {
             case 0:

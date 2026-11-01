@@ -76,7 +76,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
     Actor *third;
 
     InitCtxSubtypeAndAllocExtraData(dome, ACTOR_CODE_UFO);
-    extra = (UfoExtraData *) dome->extraData;
+    extra = dome->extraData;
     InitCtxSubtypeAndAllocExtraData(saucer, ACTOR_CODE_UFO_SAUCER);
     ((UfoSaucerExtraData *) saucer->extraData)->dome = dome;
     extra->model = model;
@@ -104,7 +104,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
         third->callback = ApplyUfoBeamColor;
         third->drawKindByte = 0xE;
         InitCtxSubtypeAndAllocExtraData(third, ACTOR_CODE_UFO_BEAM);
-        partExtra = (UfoBeamExtraData *) third->extraData;
+        partExtra = third->extraData;
         partExtra->owner = extra;
         partExtra->colorWords[0] = partExtra->colorWords[1] = partExtra->colorWords[2] =
             GetTextureCacheSlot(g_renderState.texBindingCache, GetActorShape(third)->firstPrimitive.textureId)->tevColor0.packed;
@@ -469,7 +469,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
     } else if (target->subtype == ACTOR_CODE_UFO_SAUCER) {
         owner = ((UfoSaucerExtraData *) target->extraData)->dome;
     }
-    extra = (UfoExtraData *) owner->extraData;
+    extra = owner->extraData;
     flags = extra->flags;
     if (flags & 4) {
         if (((CarriedExtraData *) mover->extraData)->flags & CARRIED_FLAG_NO_PICKUP) {

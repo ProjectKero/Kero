@@ -153,7 +153,7 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
     actor->drawKindByte = 3;
     actor->flags |= ACTOR_FLAG_MARKER | ACTOR_FLAG_ARRAY_TABLE;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_FLY);
-    extra = (FlyExtraData *) actor->extraData;
+    extra = actor->extraData;
     if (kind == 3) {
         pick = MTRandomSmall() % 10;
         if (g_flyKind1Count > 8) {
@@ -195,7 +195,7 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * The fly's kind (0-2), for the event scripts (OpGetFlyKind).
+ * The fly's kind (0-2), for the event scripts OpGetFlyKind.
  */
 s32 GetFlyKind(Actor *actor) {
     FlyExtraData *extraData = actor->extraData;
@@ -242,7 +242,7 @@ void EatFly(Actor *fly) {
  * there, event 1 runs, the frog is held in pose 7 (GrabFrog)
  * and the state is 1. State 1 holds the frog 1.0f seconds, then makes it jump
  * to the fly with StartJumpToFly (state 4, settled); the frog eats it on
- * arrival (EatFly). State 2, set by EatFly, fades: after 0.5f seconds event 3
+ * arrival EatFly. State 2, set by EatFly, fades: after 0.5f seconds event 3
  * runs, the fly is flagged 0x20000000 and the state is 4.
  */
 void TickFly(Scene *scene, Actor *actor) {
@@ -358,7 +358,7 @@ static inline void SendFlyCorner(u16 *face, s32 corner, s16 u, s32 v) {
  */
 void DrawFlySprite(Actor *node, void *item) {
     FlyExtraData *extra = node->extraData;
-    ShapePrimitive *prim = (ShapePrimitive *) item;
+    ShapePrimitive *prim = item;
     AlignedMtx44 mtx;
     ShapeVertex *vertices;
     u16 *face;

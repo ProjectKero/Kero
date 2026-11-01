@@ -102,7 +102,7 @@ void RestoreActorScaleAndFlags(Actor *actor) {
  * @note Match: 100%
  *
  * Stops the bomb from taking hold of the player: clears its "can take
- * hold" flag (0x2). No caller found yet.
+ * hold" flag 0x2. No caller found yet.
  */
 void DisableBombHold(Actor *actor) {
     BombExtraData *extra = actor->extraData;
@@ -257,7 +257,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return FALSE;
         }
-        playerExtra = (CarriedExtraData *) player->extraData;
+        playerExtra = player->extraData;
         if (playerExtra->flags & CARRIED_FLAG_NO_PICKUP) {
             return FALSE;
         }
@@ -279,7 +279,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * extra-data +0x21 byte. Always returns 1.
  */
 BOOL ApplyBombGlowColor(Actor *actor, void *item) {
-    BombExtraData *extra = ((Actor *) actor)->extraData;
+    BombExtraData *extra = actor->extraData;
     SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, extra->tevColor);
     return 1;
 }

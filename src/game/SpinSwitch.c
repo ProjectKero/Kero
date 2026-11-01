@@ -119,7 +119,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
     Mtx44 turnOut;
     Mtx44 turnHome;
     Vec point;
-    SpinSwitchExtraData *extra = (SpinSwitchExtraData *) actor->extraData;
+    SpinSwitchExtraData *extra = actor->extraData;
     AnimationNodeState *markerExtra = extra->partner->child->extraData;
 
     if (markerExtra->u.keys.index == 0) {
@@ -264,7 +264,7 @@ BOOL BindSpinSwitchKeyframeTexture(Actor *actor, void *item) {
  * Returns whether it took the mover. `moverPos` is dead.
  */
 s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
-    SpinSwitchExtraData *extra = (SpinSwitchExtraData *) target->extraData;
+    SpinSwitchExtraData *extra = target->extraData;
     Vec axis;
     f32 dz;
     f32 dx;
@@ -328,7 +328,7 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
 
     if (moverState == 0xE) {
         owner = target->parent;
-        extra = (SpinSwitchExtraData *) owner->extraData;
+        extra = owner->extraData;
         if (g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) {
             return 0;
         }

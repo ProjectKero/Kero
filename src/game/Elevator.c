@@ -55,7 +55,7 @@ Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
     ShapePrimitive *first;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_ELEVATOR);
-    extra = (ElevatorExtraData *) actor->extraData;
+    extra = actor->extraData;
     actor->flags |= ACTOR_FLAG_ROTATED;
     actor->callback = BindElevatorFace;
     extra->state = ELEVATOR_STATE_NEXT_WAYPOINT;

@@ -24,7 +24,7 @@
  * releases the actor when it runs out; a timer of exactly 0 never expires.
  */
 void TickPositionedSoundEmitter(Scene *scene, Actor *actor) {
-    SfxEmitterExtraData *extra = (SfxEmitterExtraData *) actor->extraData;
+    SfxEmitterExtraData *extra = actor->extraData;
     Vec pos;
     Actor *node;
     f32 zero;
@@ -107,7 +107,7 @@ Actor *SpawnSfxEmitterActor(s32 sfxId, Actor *initData, f32 maxDistance) {
     }
 
     node = actor->parent;
-    marker = (SfxEmitterExtraData *) actor->extraData;
+    marker = actor->extraData;
     marker->maxDistance = (100.0f * maxDistance);
 
     if (node != NULL) {
@@ -153,7 +153,7 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, Actor *parent, f32 x, f32 y, f32
     }
 
     node = actor->parent;
-    marker = (SfxEmitterExtraData *) actor->extraData;
+    marker = actor->extraData;
     marker->maxDistance = (100.0f * range);
     actor->pos.x = x;
     actor->pos.y = y;
@@ -199,7 +199,7 @@ Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
     }
 
     node = actor->parent;
-    marker = (SfxEmitterExtraData *) actor->extraData;
+    marker = actor->extraData;
     marker->maxDistance = (100.0f * range);
     if (node != NULL) {
         AddVec(&pos, &actor->pos, &node->pos);
@@ -243,7 +243,7 @@ Actor *SpawnPositionedSfxActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32
     }
 
     node = actor->parent;
-    marker = (SfxEmitterExtraData *) actor->extraData;
+    marker = actor->extraData;
     marker->maxDistance = (100.0f * range);
     actor->pos.x = x;
     actor->pos.y = y;

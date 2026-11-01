@@ -63,6 +63,6 @@ void QueueCallbackNodeDraw(SceneView *view, Actor *node) {
     }
     if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
         TransformPoint(&viewPos, &node->pos, view->viewMtx);
-        AddDepthSortedDrawNoVertices(view->drawStream, viewPos.z, node, (void *) DrawNumberPopup);
+        AddDepthSortedDrawNoVertices(view->drawStream, viewPos.z, node, DrawNumberPopup);
     }
 }

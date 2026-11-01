@@ -70,7 +70,7 @@ void BuildShapePathExtraData(Actor *actor) {
 
     shape = GetActorShape(actor);
     size = shape->faceMesh.faceCount * sizeof(PathStretch) + 0x5C;
-    extra = (PathExtraData *) AllocExtraBuffer(actor, size, 0);
+    extra = AllocExtraBuffer(actor, size, 0);
     if (extra == NULL) {
         return;
     }

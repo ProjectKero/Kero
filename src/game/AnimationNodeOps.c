@@ -285,7 +285,7 @@ void UpdateYawSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt) {
  * @note Match: 100%
  *
  * Stops `actor`'s motion-node fade (mode 0) and disables the actor
- * (ACTOR_FLAG_DISABLED).
+ * ACTOR_FLAG_DISABLED.
  */
 void StopFadeAndDisable(Actor *actor) {
     AnimationNodeState *extraData = actor->extraData;
@@ -333,13 +333,13 @@ s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) 
  * already up). Always returns 1.
  */
 s32 StartFadeAnimation(Actor *node, u8 mode, FadeDoneFn onDone) {
-    AnimationNodeState *state = (AnimationNodeState *) node->extraData;
+    AnimationNodeState *state = node->extraData;
     AnimationFade *fade = &state->u.fade;
 
     node->flags &= ~ACTOR_FLAG_DISABLED;
     state->flags &= ~ANIMATION_FLAG_DONE;
     fade->mode = mode;
-    ((Actor *) fade->target)->callback = FadeTargetDrawCallback;
+    (fade->target)->callback = FadeTargetDrawCallback;
     fade->onDone = onDone;
     UpdateFadeAnimation(node, state, 0.03f);
     return 1;
@@ -411,7 +411,7 @@ BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
         Actor *node = FindNthChildOfType(root, 8, i);
 
         if (node != NULL) {
-            state = (AnimationNodeState *) node->extraData;
+            state = node->extraData;
             if (state->kind == ANIMATION_KIND_FADE) {
                 break;
             }

@@ -55,7 +55,7 @@ static void InitSmokePuffPool(ParticleTask *task, Actor *node);
  * flagged (bit 0x40000 set, bits 0x20000040 cleared) and returned.
  */
 Actor *SpawnSparkleNode(void) {
-    Actor *node = (Actor *) AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
+    Actor *node = AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
     SparkPool *light;
     ParticleTask *task;
 
@@ -337,7 +337,7 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
     }
 }
 
-/* Sets up the sparkle node's flash pool (TickSparkleFlash). */
+/* Sets up the sparkle node's flash pool TickSparkleFlash. */
 static void InitSparkleFlashPool(ParticleTask *task, Actor *node) {
     task->bounds = node;
     task->emitRate = 0x20;
@@ -533,7 +533,7 @@ s32 StartSparkleFlash(Actor *actor) {
     return 0;
 }
 
-/* Sets up the sparkle node's dust cloud pool (TickDustCloud). */
+/* Sets up the sparkle node's dust cloud pool TickDustCloud. */
 static void InitDustCloudPool(ParticleTask *task, Actor *node) {
     task->bounds = node;
     task->emitRate = 0x20;
@@ -603,7 +603,7 @@ s32 TickDustCloud(ParticleTask *task, f32 dt) {
  * @note Match: 100%
  *
  * Lerps `particle`'s velocity toward a quarter of itself by `t`, in place
- * (LerpVec3). `unused` is unused. Always returns 1.
+ * LerpVec3. `unused` is unused. Always returns 1.
  */
 s32 PullDustCloudParticles(void *unused, void *particle, f32 t) {
     Vec *pos = &((TaskParticle *) particle)->velocity;
@@ -797,7 +797,7 @@ s32 FadeSmokePuffTail(void *self, TaskParticle *f) {
     return 1;
 }
 
-/* Sets up the sparkle node's burst pool (TickSmokePuffs). */
+/* Sets up the sparkle node's burst pool TickSmokePuffs. */
 static void InitSmokePuffPool(ParticleTask *task, Actor *node) {
     task->bounds = node;
     task->emitRate = 8;

@@ -257,7 +257,7 @@ void OpXor(KeroFiber *dest) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Pops `b` and replaces `a` below it with `a > b` (signed).
+ * Pops `b` and replaces `a` below it with `a > b` signed.
  */
 void OpGreaterThan(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -273,7 +273,7 @@ void OpGreaterThan(KeroFiber *dest) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Pops `b` and replaces `a` below it with `a >= b` (signed).
+ * Pops `b` and replaces `a` below it with `a >= b` signed.
  */
 void OpGreaterOrEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -289,7 +289,7 @@ void OpGreaterOrEqual(KeroFiber *dest) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Pops `b` and replaces `a` below it with `a < b` (signed).
+ * Pops `b` and replaces `a` below it with `a < b` signed.
  */
 void OpLessThan(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -305,7 +305,7 @@ void OpLessThan(KeroFiber *dest) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Pops `b` and replaces `a` below it with `a <= b` (signed).
+ * Pops `b` and replaces `a` below it with `a <= b` signed.
  */
 void OpLessOrEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -972,7 +972,7 @@ void OpShiftLeft(KeroFiber *dest) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Pops the shift amount and shifts the new top right by it (arithmetic).
+ * Pops the shift amount and shifts the new top right by it arithmetic.
  */
 void OpShiftRightArithmetic(KeroFiber *dest) {
     s32 rhs = dest->stack[dest->sp--];
@@ -990,7 +990,7 @@ void OpShiftRightArithmetic(KeroFiber *dest) {
  * and waits for it (waitFlags 0x10). GetKeroResource is inlined.
  */
 void OpShowMessageNoWait(KeroFiber *record, void *stack) {
-    s32 *argStack = (s32 *) stack;
+    s32 *argStack = stack;
     KeroVM *owner = record->vm;
 
     OpenEventMessageWidget(owner, 0);
@@ -1027,8 +1027,8 @@ void OpRandom(KeroFiber *dest, void *stack) {
  * Native: sets result to event flag stack[-1]'s bit (nonzero if set).
  */
 void OpTestEventFlag(KeroFiber *record, void *stack) {
-    s32 *argStack = (s32 *) stack;
-    u8 *bits = (u8 *) record->eventFlags;
+    s32 *argStack = stack;
+    u8 *bits = record->eventFlags;
     s32 idx = argStack[-1];
 
     record->result = BIT_ARRAY_TEST(bits, idx);
@@ -1043,8 +1043,8 @@ void OpTestEventFlag(KeroFiber *record, void *stack) {
  * byte.
  */
 void OpSetEventFlag(KeroFiber *dest, void *stackRaw) {
-    s32 *stack = (s32 *) stackRaw;
-    u8 *bits = (u8 *) dest->eventFlags;
+    s32 *stack = stackRaw;
+    u8 *bits = dest->eventFlags;
     s32 idx = stack[-1];
 
     u8 old = bits[idx >> 3];
@@ -1083,8 +1083,8 @@ void OpEmpty261(KeroFiber *record, void *stack) {
  * byte.
  */
 void OpClearEventFlag(KeroFiber *dest, void *stackRaw) {
-    s32 *stack = (s32 *) stackRaw;
-    u8 *bits = (u8 *) dest->eventFlags;
+    s32 *stack = stackRaw;
+    u8 *bits = dest->eventFlags;
     s32 idx = stack[-1];
 
     u8 cleared = bits[idx >> 3] & ~BIT_ARRAY_MASK(idx);
@@ -1189,7 +1189,7 @@ s32 RunKeroVM(void *owner) {
 
     anyFinished = FALSE;
     i = 0;
-    mgr = (KeroVM *) owner;
+    mgr = owner;
     record = mgr->fibers;
     for (; i < mgr->fiberCount; i++, record++) {
         if (record->code == NULL) {
@@ -1313,7 +1313,7 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, s32 eventArg0, s32 even
  * Returns the fiber's index, or -1 if the code is wrong or no slot is free.
  */
 s32 StartKeroFiberAt(void *owner, s32 pc, s32 fiberArg0, s32 fiberArg1) {
-    KeroVM *mgr = (KeroVM *) owner;
+    KeroVM *mgr = owner;
     KeroFiber *record = mgr->fibers;
     s32 i;
 

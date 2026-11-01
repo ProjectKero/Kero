@@ -236,7 +236,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
             switch (code) {
             case ACTOR_CODE_BONUS_BUBBLE:
             case ACTOR_CODE_EVENT_BONUS_BUBBLE:
-                InitBonusBubble((Actor *) ctx);
+                InitBonusBubble(ctx);
                 break;
             }
         }

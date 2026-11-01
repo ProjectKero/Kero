@@ -155,7 +155,7 @@ static void InitSceneView(SceneView *view);
  * the default camera (InitSceneView) before copying it to views 1-3.
  */
 Scene *InitScene(void) {
-    Scene *am = (Scene *) Z_Malloc(sizeof(*am));
+    Scene *am = Z_Malloc(sizeof(*am));
 
     if (am != NULL) {
         memset(am, 0, sizeof(*am));
@@ -206,7 +206,7 @@ Scene *InitScene(void) {
  */
 void ResetScene(void *scene) {
     if (scene != NULL) {
-        Scene *base = (Scene *) scene;
+        Scene *base = scene;
 
         RemoveSceneSoundListener();
 
@@ -237,10 +237,10 @@ void ResetScene(void *scene) {
         FREE_IF_USED(base->shapeBlob);
         FREE_IF_USED(base->texCacheBlob);
 
-        *(s8 *) ((u8 *) &base->views[0] + 0x2F0) = 0;
-        *(s8 *) ((u8 *) &base->views[1] + 0x2F0) = 0;
-        *(s8 *) ((u8 *) &base->views[2] + 0x2F0) = 0;
-        *(s8 *) ((u8 *) &base->views[3] + 0x2F0) = 0;
+        *((u8 *) &base->views[0] + 0x2F0) = 0;
+        *((u8 *) &base->views[1] + 0x2F0) = 0;
+        *((u8 *) &base->views[2] + 0x2F0) = 0;
+        *((u8 *) &base->views[3] + 0x2F0) = 0;
         base->activeView = &base->views[0];
         base->unusedOption8B = 0;
         base->focusNode = NULL;
@@ -256,7 +256,7 @@ void ResetScene(void *scene) {
  *
  * Loads a state's scene from `path` (a g_stateAssetTable entry):
  * 1) Clears the scene's spawn queues and resolves the course data into
- *    g_resolvedCourseHandle (ResolveCourseHandle).
+ *    g_resolvedCourseHandle ResolveCourseHandle.
  * 2) Adds the course's lights to the scene, enabled.
  * 3) Resets the sky dome, assigns the course's sky textures and shows it
  *    only if there are any.
@@ -669,7 +669,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
 
                     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
                     SetChannelMtx(RS_MTX_MODEL, view->modelMtx.m);
-                    DrawCourseMesh(((Actor *) node)->extraData, view);
+                    DrawCourseMesh(node->extraData, view);
                 }
                 break;
             case ACTOR_TYPE_RENDER_SLOT:

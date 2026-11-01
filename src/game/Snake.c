@@ -483,7 +483,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             if (dist <= 1.0f) {
                 s32 *flags;
                 SwitchAnimChannel(rec, 3);
-                flags = (s32 *) rec->extraData;
+                flags = rec->extraData;
                 *flags |= RENDER_SLOT_ANIM_HOLD;
                 st->state = SNAKE_PHASE_BITE;
                 StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 3);
@@ -626,7 +626,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
             f32 dt;
 
             rec = st->target;
-            flags = (s32 *) rec->extraData;
+            flags = rec->extraData;
             dt = scene->frameDt;
 
             if ((GetLevelPlayer() != NULL) || (g_levelData->flags & LEVEL_FLAG_FORCE_ADVANCE)) {

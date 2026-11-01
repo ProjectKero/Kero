@@ -345,7 +345,7 @@ void InitWorldHubState(void) {
     if ((state->models[0] = SpawnSceneModel(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name)) != NULL) {
         Actor *node = state->models[0];
 
-        g_actorTable[0x18F] = (Actor *) node;
+        g_actorTable[0x18F] = node;
         node->pos.x = 0.0f;
         node->pos.y = 0.0f;
         node->pos.z = 0.0f;
@@ -368,7 +368,7 @@ void InitWorldHubState(void) {
         ((RenderSlotExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
 
         SnapActorToGroundHeight(node);
-        SetAnimChannelNodeFlag((Actor *) node, 0, FALSE);
+        SetAnimChannelNodeFlag(node, 0, FALSE);
         state->modelCount = 1;
     }
 
@@ -386,7 +386,7 @@ void InitWorldHubState(void) {
             if (tmpl->packedSlot != 0) {
                 node->renderSlot = tmpl->packedSlot;
                 if (tmpl->packedSlot <= 0x280) {
-                    SetActorInSlot(tmpl->packedSlot, (Actor *) node);
+                    SetActorInSlot(tmpl->packedSlot, node);
                 }
             }
 
@@ -772,7 +772,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
         }
     }
 
-    SteerActorWithStick((Actor *) player->actor, stickX, stickY, view);
+    SteerActorWithStick(player->actor, stickX, stickY, view);
 }
 
 /* The posed hub model's idle cycle: it waits out its threshold, plays a
@@ -833,9 +833,9 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
         state->player.threshold = 2e+01f;
         state->posed.threshold = 15.0f;
         state->spare.threshold = 1e+01f;
-        state->player.actor = (Actor *) state->models[0];
-        state->spare.actor = (Actor *) state->models[1];
-        state->posed.actor = (Actor *) state->models[2];
+        state->player.actor = state->models[0];
+        state->spare.actor = state->models[1];
+        state->posed.actor = state->models[2];
         state->phaseStep += 1;
     }
 
@@ -856,7 +856,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     StepPosedModelIdle(state, dt);
 
     if (pad->trg & PAD_BUTTON_A) {
-        Actor *pointed = FindPointedModel((Actor *) state->player.actor);
+        Actor *pointed = FindPointedModel(state->player.actor);
 
         if (pointed != NULL && (pointed->flags & ACTOR_FLAG_HAS_EVENT)) {
             StartKeroEvent(g_scene->vm, pointed->eventIndex, 0, 0);
@@ -2038,7 +2038,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
  * Returns g_selectScreenState's own +0x1C field if g_selectScreenState is non-NULL, else
  * NULL. Sole caller is CheckObjectTrigger (ObjectTriggerCheck),
  * which uses the result as a target object pointer when g_gameStateIndex is
- * GAME_STATE_WORLD_HUB (3).
+ * GAME_STATE_WORLD_HUB 3.
  */
 void *GetWorldHubPlayer(void) {
     if (g_selectScreenState.courseSelect != NULL) {

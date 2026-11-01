@@ -52,7 +52,7 @@ Actor *SpawnShapeEffect(s32 kind, Actor *pos, Actor *source, f32 scale) {
     actor->flags |= (source->flags & (ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED)) | ACTOR_FLAG_DYNAMIC;
     actor->shapeIndex = source->shapeIndex;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SHAPE_EFFECT);
-    extra = (ShapeEffectExtraData *) actor->extraData;
+    extra = actor->extraData;
     extra->body.kind = kind;
     body = &extra->body;
     extra->body.scale = scale;

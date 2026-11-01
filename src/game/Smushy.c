@@ -49,7 +49,7 @@ Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 eventCode) {
     FlagAncestorGroups(actor, 4);
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SMUSHY);
     child = AllocChildActorWithShapeRecordBuffer(actor);
-    extra = (SmushyExtraData *) actor->extraData;
+    extra = actor->extraData;
     extra->state.phase = SMUSHY_PHASE_WAITING;
     extra->state.log = child;
     extra->state.ids[0] = (g_actorTable[slotIds[0] - 1])->shapeIndex;
@@ -317,7 +317,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Pauses the owner's child's first two particle tasks (PARTICLE_TASK_PAUSED).
+ * Pauses the owner's child's first two particle tasks PARTICLE_TASK_PAUSED.
  */
 s32 PauseEmitterTasks(void *ctx) {
     Actor *emitter = ((Actor *) ctx)->child;

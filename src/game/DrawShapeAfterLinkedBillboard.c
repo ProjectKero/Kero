@@ -23,7 +23,7 @@
  * once, and marks that with bit 0. Channel 0's matrix is restored around it.
  */
 void DrawShapeAfterLinkedBillboard(Actor *node, void *item, void *vertices) {
-    u8 *extra = (u8 *) node->extraData;
+    u8 *extra = node->extraData;
     AlignedMtx44 mtx;
 
     GetChannelMtx(0, mtx.m);

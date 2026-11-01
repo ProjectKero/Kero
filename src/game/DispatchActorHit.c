@@ -158,7 +158,7 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
         TickMysterySpace(scene, actor);
         break;
     case ACTOR_CODE_CRANE_ARM:
-        TickCraneArm((Scene *) scene, (Actor *) actor);
+        TickCraneArm(scene, actor);
         break;
     case ACTOR_CODE_BUBBLE_POST:
         TickBubblePost(scene, actor);

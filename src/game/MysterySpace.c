@@ -289,7 +289,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
     case MYSTERY_SPACE_STATE_WAITING:
         player = g_levelData->player;
         if ((extra->flags & MYSTERY_SPACE_FLAG_ARMED) && player != NULL) {
-            CarriedExtraData *playerExtra = (CarriedExtraData *) player->extraData;
+            CarriedExtraData *playerExtra = player->extraData;
 
             if (!(((CarriedExtraData *) player->extraData)->flags & CARRIED_FLAG_NO_PICKUP) && !(g_levelData->flags & LEVEL_FLAGS_ROUND_ENDING) && playerExtra->kind == 6) {
                 Vec probe;
@@ -429,7 +429,7 @@ void InitCraneArm(Actor *node) {
     CraneArmExtraData *state;
 
     InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_CRANE_ARM);
-    state = (CraneArmExtraData *) node->extraData;
+    state = node->extraData;
     state->savedBasis[0] = node->rot[0];
     state->savedBasis[1] = node->rot[1];
     state->savedBasis[2] = node->rot[2];
@@ -447,7 +447,7 @@ void InitCraneArm(Actor *node) {
  */
 void ResetCraneArm(Actor *node) {
     if (node != NULL) {
-        CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
+        CraneArmExtraData *state = node->extraData;
 
         node->rot[0] = state->savedBasis[0];
         node->rot[1] = state->savedBasis[1];
@@ -468,7 +468,7 @@ void ResetCraneArm(Actor *node) {
  */
 void StartCraneArm(Actor *node) {
     if (node != NULL) {
-        CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
+        CraneArmExtraData *state = node->extraData;
 
         ResetCraneArm(node);
         state->mode = CRANE_ARM_MODE_TURNING;
@@ -489,7 +489,7 @@ void StartCraneArm(Actor *node) {
  * quarter turn.
  */
 void TickCraneArm(Scene *scene, Actor *node) {
-    CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
+    CraneArmExtraData *state = node->extraData;
 
     switch (state->mode) {
     case CRANE_ARM_MODE_IDLE:

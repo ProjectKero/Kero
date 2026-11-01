@@ -34338,7 +34338,7 @@ static inline void SetTextBannerScales(TextBanner *banner, f32 posScale, f32 qua
  * @note Match: 100%
  */
 TextBanner *AllocTextBanner(void) {
-    TextBanner *banner = (TextBanner *) Z_Malloc(sizeof(TextBanner));
+    TextBanner *banner = Z_Malloc(sizeof(TextBanner));
 
     if (banner != NULL) {
         ResetTextBanner(banner);

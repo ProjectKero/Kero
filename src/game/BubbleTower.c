@@ -65,7 +65,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
     s32 i;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_TOWER);
-    extra = (BubbleTowerExtraData *) actor->extraData;
+    extra = actor->extraData;
     extra->center = actor;
     extra->hub = hub;
     extra->spare = spare;
@@ -89,7 +89,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
 
         extra->ring[i]->flags &= ~ACTOR_FLAG_STEPPABLE;
         InitCtxSubtypeAndAllocExtraData(extra->ring[i], ACTOR_CODE_BUBBLE_TOWER_PART);
-        part = (BubbleTowerPartExtraData *) extra->ring[i]->extraData;
+        part = extra->ring[i]->extraData;
         part->part = i;
         part->ring = extra;
         part->center = actor;

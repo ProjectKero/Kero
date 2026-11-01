@@ -48,7 +48,7 @@ static inline void WalkAlongFacing(Actor *actor, RenderSlotExtraData *extra) {
         ScaleAddVec(&probe.pos, &actor->rot[2], extra->rootDelta.y, &actor->pos);
         hub = g_selectScreenState.courseSelect;
         /* FindSurfacesAboveAndBelow never reads `node`. */
-        probe.node = (Actor *) actor;
+        probe.node = actor;
         ResolveCircleOverlapXZ(hub->modelCount, hub->models, extra->modelScale, extra->height, actor,
                                &probe.pos);
         ResolveActorSweepCollision(actor, &probe.pos, 0, extra->modelScale, extra->height);
@@ -195,7 +195,7 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
  * @note Match: 100%
  *
  * Update for the hub character posed by SetHubCharacterPose. Pose 0 walks
- * (UpdateHubCharacterWalkPose). Pose 1 plays animation 5, then loops 7, now and then
+ * UpdateHubCharacterWalkPose. Pose 1 plays animation 5, then loops 7, now and then
  * breaking into 6 (with SFX_HUB_IDLE), until SetHubCharacterPose queues 8 to end
  * it; animation 0 then returns it to pose 0. Each animation shows its
  * own face texture, and the root motion moves the character along its
@@ -330,7 +330,7 @@ void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * @note Match: 100%
  *
  * Update for the hub character that follows the course select's first
- * model: in pose 0 it walks after it (FollowCourseSelectModel).
+ * model: in pose 0 it walks after it FollowCourseSelectModel.
  */
 void UpdateHubFollower(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     switch (extra->pose) {

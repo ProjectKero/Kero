@@ -50,7 +50,7 @@ static inline void AppendBlobTextureBindings(s32 *count, ResourceBlob *blob, Par
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB) {
     TexObjCache *texObjCache;
     TexBindingCache *texBindingCache;
-    ParsedBlobHeader *node = (ParsedBlobHeader *) Z_Malloc((dataSize + 0x6F) & ~0xF);
+    ParsedBlobHeader *node = Z_Malloc((dataSize + 0x6F) & ~0xF);
     ResourceBlob *blob;
     s32 count;
     ShapeRecord **table;
@@ -79,8 +79,8 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
     AppendBlobTextureBindings(&count, blob, node, &i, texBindingCache);
 
     {
-        Vec *min = (Vec *) outVecA;
-        Vec *max = (Vec *) outVecB;
+        Vec *min = outVecA;
+        Vec *max = outVecB;
 
         min->z = min->y = min->x = FLT_MAX;
         max->z = max->y = max->x = -FLT_MAX;
@@ -98,8 +98,8 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         recFlags = record->flags;
 
         if (!(recFlags & SHAPE_RECORD_DISABLED)) {
-            Vec *min = (Vec *) outVecA;
-            Vec *max = (Vec *) outVecB;
+            Vec *min = outVecA;
+            Vec *max = outVecB;
             Vec *recMin = &table[i]->min;
             Vec *recMax = &table[i]->max;
 
@@ -122,7 +122,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
     node->recordTable = table;
     node->attachPointCount = blob->attachPointCount;
     if (blob->attachPointCount != 0) {
-        node->attachPoints = (AttachPoint *) ((void **) node->recordTable + blob->shapeCount);
+        node->attachPoints = (AttachPoint *) (node->recordTable + blob->shapeCount);
     }
     }
 

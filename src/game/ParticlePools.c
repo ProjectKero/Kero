@@ -592,7 +592,7 @@ void BuildRibbonPool(Actor *owner, s32 index, RibbonPoolParams *params) {
     pool = AllocTask(params->taskCount, NULL, (TaskTickFn) UpdateRibbonPool, 0, 0x80);
     if (pool != NULL) {
         ((RibbonPool **) owner->particleTasks)[index] = pool;
-        pool->bounds = (Actor *) owner;
+        pool->bounds = owner;
         pool->flags = 0;
         pool->emitRate = params->emitRate;
         pool->life = params->life;
@@ -1157,7 +1157,7 @@ void BuildWavePool(Actor *owner, s32 index, WavePoolParams *params) {
  * modes do nothing.
  */
 void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
-    TrailPoolParams *p = (TrailPoolParams *) params;
+    TrailPoolParams *p = params;
     TrailPool *pool;
     s32 i;
     TrailParticle *particle;
@@ -1180,7 +1180,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
         pool = AllocTask(p->taskCount, NULL, (TaskTickFn) UpdateTrailPoolEmitter, 0, 0x50);
         if (pool != NULL) {
             ((TrailPool **) owner->particleTasks)[index] = pool;
-            pool->bounds = (Actor *) owner;
+            pool->bounds = owner;
             pool->flags = i = 0;
             pool->emitRate = p->emitRate;
             pool->life = p->life;

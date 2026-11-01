@@ -39,9 +39,9 @@ void LerpVec3(void *dest, void *a, void *b, f32 t) {
         psq_st pb, 8(d), 1, 0
     }
 #else // clang-format on
-    f32 *out = (f32 *) d;
-    f32 *from = (f32 *) ra;
-    f32 *to = (f32 *) rb;
+    f32 *out = d;
+    f32 *from = ra;
+    f32 *to = rb;
 
     out[0] = (to[0] - from[0]) * rt + from[0];
     out[1] = (to[1] - from[1]) * rt + from[1];

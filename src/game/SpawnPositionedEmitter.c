@@ -16,7 +16,7 @@
  */
 Actor *SpawnPositionedEmitter(Actor *parent, f32 x, f32 y, f32 z) {
     Actor *obj = AllocActor(ACTOR_TYPE_ANIMATION, parent, -1);
-    AnimationNodeState *sub = (AnimationNodeState *) obj->extraData;
+    AnimationNodeState *sub = obj->extraData;
     AnimationFollow *extra = &sub->u.follow;
 
     sub->kind = ANIMATION_KIND_FOLLOW;

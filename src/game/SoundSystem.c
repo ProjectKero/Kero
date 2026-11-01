@@ -265,7 +265,7 @@ void UpdateMusicStreamState(void) {
         if (state->requestFlag == 0) {
             break;
         }
-        if (!DVDOpen((char *) state->filename, &state->fileInfo)) {
+        if (!DVDOpen(state->filename, &state->fileInfo)) {
             break;
         }
         state->requestFlag = 0;
@@ -408,7 +408,7 @@ void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
  * @note Match: 100%
  *
  * Allocates the song table with room for `count` entries, once, and marks
- * every entry as having no sequence (SND_SEQ_ERROR_ID).
+ * every entry as having no sequence SND_SEQ_ERROR_ID.
  */
 void InitSongBankTable(s32 count) {
     s32 size = count * sizeof(SongBankEntry);

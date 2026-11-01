@@ -121,7 +121,7 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
         }
 
         if (attached != NULL && scaled > 0.0f) {
-            u8 *attachedExtra = (u8 *) attached->extraData;
+            u8 *attachedExtra = attached->extraData;
             MotionSweep *ctx = ((RenderSlotExtraData *) attachedExtra)->sweep;
             f32 angle;
             f32 speed1, speed2;
@@ -144,7 +144,7 @@ s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub) {
                 speed2 = speed1;
             }
 
-            ResetWalkerForLaunch((Actor *) attached, 0, speed2, angle);
+            ResetWalkerForLaunch(attached, 0, speed2, angle);
             sub->holder = NULL;
             PlaySfxAtPositionB(SFX_SPIDER_WEB_LAUNCH, &actor->pos, 60.0f);
 
@@ -261,7 +261,7 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
         return 2;
     }
     if (mover != NULL) {
-        extra = (u8 *) mover->extraData;
+        extra = mover->extraData;
         if (*(u32 *) extra & 0x80) {
             return 0;
         }

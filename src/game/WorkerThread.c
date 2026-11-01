@@ -22,7 +22,7 @@
 WorkerThreadBlock *CreateWorkerThread(LevelData *level) {
     WorkerThreadBlock *block;
 
-    block = (WorkerThreadBlock *) Z_Malloc(sizeof(WorkerThreadBlock));
+    block = Z_Malloc(sizeof(WorkerThreadBlock));
     if (block != NULL) {
         memset(block, 0, sizeof(WorkerThreadBlock));
         if (OSCreateThread(&block->thread, LoadLevelThread, level, &block->thread, sizeof(block->stack), 0x11, 1) != 0) {

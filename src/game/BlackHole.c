@@ -460,9 +460,9 @@ s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
             Vec delta2;
 
             linkedExtra->object = mover;
-            linkedExtra->from = ((Actor *) mover)->pos;
+            linkedExtra->from = mover->pos;
 
-            SetMovementPose((Actor *) mover, MOVEMENT_POSE_CARRIED);
+            SetMovementPose(mover, MOVEMENT_POSE_CARRIED);
             SwitchAnimChannel(linkedExtra->object, 0x10);
 
             other = linkedExtra->dest;

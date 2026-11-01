@@ -96,7 +96,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
  */
 void SetSalamanderPoint(Actor *ctx, void *values, s32 mode) {
     SalamanderExtraData *dst = ctx->extraData;
-    f32 *src = (f32 *) values;
+    f32 *src = values;
 
     switch (mode) {
     case 2:
@@ -217,7 +217,7 @@ inline struct Actor *LevelItemIcon(LevelData *level)
  * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
  * ends the state (state 8, cleared value at +0x4C). At tick 0x1D7 of the
  * creature's timer it runs the creature's event 0xB and plays a sound
- * (once). At tick 0x2FC, if it is carrying an actor (flag 2), it gives that
+ * once. At tick 0x2FC, if it is carrying an actor (flag 2), it gives that
  * actor the creature's basis, keeps the creature's drop point, hands the
  * level's two actors their flag (0x40 cleared), lets go of it, runs the
  * creature's event 9 and plays another sound. Returns 0.
@@ -389,7 +389,7 @@ static inline BOOL CanSalamanderGrab(SalamanderExtraData *state, Actor *player) 
  * player up. State 0 waits for the player to come within 1.2 units in front
  * of it in the pose of a fall (0x11 or 0x13) and takes it: the creature goes
  * to state 1 (turning to it) when the player is facing the way it faces, and
- * otherwise straight to 3, its carry (StepSalamanderCarry). State 1 turns to
+ * otherwise straight to 3, its carry StepSalamanderCarry. State 1 turns to
  * the player for 0.4 seconds, then 3. State 4 walks the carried player to
  * `target` and, when it is there, lets the sound of its steps go and goes to
  * 6, putting it down (StepSalamanderThrow); 8 and 9 end the cycle: the
@@ -608,7 +608,7 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
     s32 i;
 
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    extra = (WaterSplashExtraData *) actor->extraData;
+    extra = actor->extraData;
     extra->parent = parent;
     extra->index = 0;
     extra->timer = 0.0f;
@@ -617,9 +617,9 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
     if (parent != NULL) {
         BuildNodeLocalToWorldMtx(mtx.m, extra->parent);
         TransformPoint(&actor->pos, &extra->offset, mtx.m);
-        actor->rot[0] = ((Actor *) extra->parent)->rot[0];
-        actor->rot[1] = ((Actor *) extra->parent)->rot[1];
-        actor->rot[2] = ((Actor *) extra->parent)->rot[2];
+        actor->rot[0] = (extra->parent)->rot[0];
+        actor->rot[1] = (extra->parent)->rot[1];
+        actor->rot[2] = (extra->parent)->rot[2];
     }
     ResetAnimationPlayback(extra->sequence);
     scale = 0.033333335f;
@@ -640,7 +640,7 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
  * colour toward the next one's and keeps the splash on its parent.
  */
 void TickWaterSplash(Scene *scene, Actor *actor) {
-    WaterSplashExtraData *extra = (WaterSplashExtraData *) actor->extraData;
+    WaterSplashExtraData *extra = actor->extraData;
     AlignedMtx44 mtx;
     int i;
 
@@ -660,8 +660,8 @@ void TickWaterSplash(Scene *scene, Actor *actor) {
     if (extra->parent != NULL) {
         BuildNodeLocalToWorldMtx(mtx.m, extra->parent);
         TransformPoint(&actor->pos, &extra->offset, mtx.m);
-        actor->rot[0] = ((Actor *) extra->parent)->rot[0];
-        actor->rot[1] = ((Actor *) extra->parent)->rot[1];
-        actor->rot[2] = ((Actor *) extra->parent)->rot[2];
+        actor->rot[0] = (extra->parent)->rot[0];
+        actor->rot[1] = (extra->parent)->rot[1];
+        actor->rot[2] = (extra->parent)->rot[2];
     }
 }

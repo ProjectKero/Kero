@@ -59,7 +59,7 @@ static inline void SetInterleavedWeightArrays(u8 *arrays, s32 stride, s32 weight
  */
 void DrawWeightBlendedActor(Actor *node, void *item) {
     WeightBlendedDrawData *slot = node->extraData;
-    ShapePrimitive *w = (ShapePrimitive *) item;
+    ShapePrimitive *w = item;
     s32 weightCount;
 
     switch (slot->texMode) {

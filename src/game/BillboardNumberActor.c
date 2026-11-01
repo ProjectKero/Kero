@@ -182,7 +182,7 @@ static inline void DrawGlyphQuad(u8 *quad, GlyphUVRect *rect) {
  * node draw kind 9, flags 0x10200020 and the callback ApplySharedTexMtxTexGen.
  */
 void InitBonusBubble(Actor *node) {
-    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) node->extraData;
+    BonusBubbleExtraData *extra = node->extraData;
 
     extra->points = (MTRandomSmall() & 7) * 10;
     extra->base = node->pos;
@@ -202,7 +202,7 @@ void InitBonusBubble(Actor *node) {
  * unless it is a one-shot bubble that has been popped (mode 0x30).
  */
 void ResetBonusBubble(Actor *actor) {
-    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
+    BonusBubbleExtraData *extra = actor->extraData;
 
     if ((extra->mode & BONUS_BUBBLE_MODE_ONE_SHOT_HIT) != BONUS_BUBBLE_MODE_ONE_SHOT_HIT) {
         extra->state = BONUS_BUBBLE_WAITING;
@@ -217,10 +217,10 @@ void ResetBonusBubble(Actor *actor) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Sets what the bonus bubble awards (OpSetBonusBubblePoints).
+ * Sets what the bonus bubble awards OpSetBonusBubblePoints.
  */
 void SetBonusBubblePoints(Actor *actor, s32 value) {
-    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
+    BonusBubbleExtraData *extra = actor->extraData;
     extra->points = value;
 }
 
@@ -232,7 +232,7 @@ void SetBonusBubblePoints(Actor *actor, s32 value) {
  * Whether the bonus bubble is still waiting to be popped.
  */
 BOOL IsBonusBubbleUnpopped(Actor *actor) {
-    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
+    BonusBubbleExtraData *extra = actor->extraData;
     return extra->state == BONUS_BUBBLE_WAITING;
 }
 
@@ -253,7 +253,7 @@ BOOL IsBonusBubbleUnpopped(Actor *actor) {
  */
 void TickBonusBubble(Scene *scene, Actor *actor) {
     Actor *player;
-    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
+    BonusBubbleExtraData *extra = actor->extraData;
 
     player = g_levelData->player;
     switch (extra->state) {
@@ -362,7 +362,7 @@ void UpdateRotatingTexMatrix(void) {
  * 0x20), plays SFX_BONUS_BUBBLE_HIT and starts popping (state 1).
  */
 s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
-    BonusBubbleExtraData *sub = (BonusBubbleExtraData *) target->extraData;
+    BonusBubbleExtraData *sub = target->extraData;
 
     if (sub->state == BONUS_BUBBLE_WAITING) {
         s32 leftover;
@@ -485,7 +485,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
  * about Z.
  */
 void DrawBonusBubble(Actor *node, void *item) {
-    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) ((Actor *) node)->extraData;
+    BonusBubbleExtraData *extra = node->extraData;
     AlignedMtx44 mtx;
     AlignedMtx44 roll;
     ShapeRecord *shape;
@@ -563,7 +563,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
     }
     triangleCount = *stream++;
     quadCount = *stream++;
-    if (100.0f > SquareDistVec(&g_scene->activeView->camera.eye, &((Actor *) node)->pos)) {
+    if (100.0f > SquareDistVec(&g_scene->activeView->camera.eye, &node->pos)) {
         SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_FRONT);
         FlushChannelState();
         next = stream;
@@ -607,7 +607,7 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
     AlignedMtx44 camMtx;
     AlignedMtx44 mtx;
     BillboardMtx mtx2;
-    BillboardNumber *number = (BillboardNumber *) node->extraData;
+    BillboardNumber *number = node->extraData;
     s32 mode;
 
     GetChannelMtx(1, camMtx.m);

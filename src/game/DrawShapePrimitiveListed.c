@@ -50,7 +50,7 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
     s32 uvOffset;
     u8 *vertices;
 
-    if (*(u8 *) ((u8 *) node->extraData + 0x28) != 0) {
+    if (*((u8 *) node->extraData + 0x28) != 0) {
         SetDrawItemList(node->extraData);
     } else {
         BindTexture(prim->textureId);

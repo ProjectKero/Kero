@@ -257,7 +257,7 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
     if (actor->extraData == NULL) {
         InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_EXPLOSION);
     }
-    extra = (ExplosionExtraData *) actor->extraData;
+    extra = actor->extraData;
     extra->owner = actor;
     actor->flags |= (ACTOR_FLAG_SCALED | ACTOR_FLAG_DEFER_DRAW);
     actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
@@ -311,7 +311,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
             follower->pos = owner->pos;
             follower->flags &= ~ACTOR_FLAG_DISABLED;
             follower->flags |= ACTOR_FLAG_HIDDEN;
-            ((Actor *) follower)->callback = ApplyOwnerAlphaToDrawList;
+            follower->callback = ApplyOwnerAlphaToDrawList;
             ((MeteorSmokeExtraData *) follower->extraData)->owner = owner;
         }
     }
@@ -492,7 +492,7 @@ BOOL PreDrawExplosion(Actor *node, void *item) {
  * and blending are turned back on/off afterwards.
  */
 void DrawExplosion(Actor *node, void *item) {
-    ExplosionExtraData *extra = (ExplosionExtraData *) ((Actor *) node)->extraData;
+    ExplosionExtraData *extra = node->extraData;
     Mtx44 mtx;
     Mtx44 linkedMtx;
     Actor *linked;
