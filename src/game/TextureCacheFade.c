@@ -70,7 +70,7 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * found) sets the first item's color and alpha presets (type, alphaPreset)
  * and texture remaps (colorRemapTex, alphaRemapTex) to 2.
  *
- * All 11 callers pass `size`, which is not read. FlushTextRingSegment1/2
+ * All 11 callers pass `size`, which is not read. FlushLanguageMenuImage and FlushSplashImage
  * forward their own `entry` unmodified (see their comments).
  */
 void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {

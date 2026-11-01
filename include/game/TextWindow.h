@@ -43,7 +43,7 @@ typedef struct TextWindowState {
  * The set is the movie's index in g_moviePaths; movies 0-21 have scripts,
  * 22-31 none. The scripts themselves are in game/TextWindow.c. */
 extern void *g_subtitleScripts[32][5];
-void InitTextStringData(void);
+void InitFontAndBootImages(void);
 void DrawTextWindow(TextWindowState *window);
 void UpdateTextWindowScript(TextWindowState *window, Movie *movie);
 

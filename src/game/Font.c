@@ -15,27 +15,26 @@
 
 /**
  * @note Match: 100%
+ *
+ * Loads the boot language menu's texture, the first image of g_bootImages,
+ * into `entry`.
  */
-void FlushTextRingSegment1(void *entry) {
-    TwoSectionBuffer *buf = g_textStringData;
-    s32 start = buf->section1Offset;
-    FlushTextureCacheEntry(entry, TwoSectionBufferSection1(buf), buf->section2Offset - start, 0);
+void FlushLanguageMenuImage(void *entry) {
+    TexturePair *pair = g_bootImages;
+    FlushTextureCacheEntry(entry, TexturePairFirst(pair), TexturePairFirstSize(pair), 0);
 }
 
 /**
- * @note Address: 0x800CE738 (FlushTextRingSegment2), 0x800CE770 (FlushTextRingSegment1)
+ * @note Address: 0x800CE738 (FlushSplashImage), 0x800CE770 (FlushLanguageMenuImage)
  * @note Size: 0x38 each
  * @note Match: 100%
  *
- * A near-identical pair: each flushes one half of the text ring buffer
- * (g_textStringData) - FlushTextRingSegment2 the [section2Offset,endOffset) range,
- * FlushTextRingSegment1 the [section1Offset,section2Offset) range - via
- * FlushTextureCacheEntry, passing `entry` through.
+ * Loads the boot splash texture, the second image of g_bootImages, into
+ * `entry`.
  */
-void FlushTextRingSegment2(void *entry) {
-    TwoSectionBuffer *buf = g_textStringData;
-    s32 start = buf->section2Offset;
-    FlushTextureCacheEntry(entry, TwoSectionBufferSection2(buf), buf->endOffset - start, 0);
+void FlushSplashImage(void *entry) {
+    TexturePair *pair = g_bootImages;
+    FlushTextureCacheEntry(entry, TexturePairSecond(pair), TexturePairSecondSize(pair), 0);
 }
 
 /**

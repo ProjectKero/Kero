@@ -5,7 +5,7 @@
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 
-/* Called from game/Font.c's FlushTextRingSegment1/2 and from
+/* Called from game/Font.c's FlushLanguageMenuImage and FlushSplashImage and from
  * PlanetSelectState and its siblings. Every caller passes `size`, but it is
  * never read. */
 void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);

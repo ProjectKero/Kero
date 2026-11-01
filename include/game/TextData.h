@@ -11,10 +11,10 @@ typedef struct {
     u8 zlibStream[0x25BC - 6];
 } LzAsset;
 
-extern LzAsset g_textStringIndexBlob;
+extern LzAsset g_bootImagesBlob;
 
-/* The compressed sizes of g_textStringBlob and g_textStringIndexBlob. */
-extern s32 g_textStringBlobSize;
-extern s32 g_textStringIndexBlobSize;
+/* The compressed sizes of g_fontAtlasBlob and g_bootImagesBlob. */
+extern s32 g_fontAtlasBlobSize;
+extern s32 g_bootImagesBlobSize;
 
 #endif

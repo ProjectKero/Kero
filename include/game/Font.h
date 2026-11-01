@@ -65,37 +65,45 @@ extern GlyphTableEntry g_fontGlyphTable0[0xC0];
 
 extern GlyphTableEntry g_fontGlyphTable1[0xC0];
 
-/* The header of a decompressed asset buffer split into two sections: pad00
- * is not read; the three offsets are byte offsets from the start of this
- * struct that bound the sections, [section1Offset, section2Offset) and
- * [section2Offset, endOffset). game/Font.c's FlushTextRingSegment1/2 flush
- * each as a texture, and game/TextWindow.c's initializer uses the same two
- * ranges to find the g_fontAtlas0/g_fontAtlas1 glyph pixels. */
-typedef struct TwoSectionBuffer {
+/* The header of a decompressed buffer holding two texture images back to
+ * back: pad00 is not read; the offsets are byte offsets from the start of
+ * this struct to the first image, the second image and the end of the
+ * buffer. g_fontAtlasData holds the two font atlases' pixels (read by
+ * InitFontAndBootImages), and g_bootImages the boot language menu and
+ * splash textures (FlushLanguageMenuImage / FlushSplashImage). */
+typedef struct TexturePair {
     u32 pad00;
-    u32 section1Offset;
-    u32 section2Offset;
+    u32 firstOffset;
+    u32 secondOffset;
     u32 endOffset;
-} TwoSectionBuffer;
+} TexturePair;
 
-/* The start of section 1 / section 2 of `buf`. */
-static inline void *TwoSectionBufferSection1(TwoSectionBuffer *buf) {
-    return (u8 *) buf + buf->section1Offset;
+/* The first / second image of `pair` and their sizes in bytes. */
+static inline void *TexturePairFirst(TexturePair *pair) {
+    return (u8 *) pair + pair->firstOffset;
 }
 
-static inline void *TwoSectionBufferSection2(TwoSectionBuffer *buf) {
-    return (u8 *) buf + buf->section2Offset;
+static inline s32 TexturePairFirstSize(TexturePair *pair) {
+    return pair->secondOffset - pair->firstOffset;
 }
 
-/* Decompressed buffers cached by InitTextStringData: the font atlas glyph
- * data, and the text string data FlushTextRingSegment1/2 read. */
-extern TwoSectionBuffer *g_fontAtlasData;
+static inline void *TexturePairSecond(TexturePair *pair) {
+    return (u8 *) pair + pair->secondOffset;
+}
+
+static inline s32 TexturePairSecondSize(TexturePair *pair) {
+    return pair->endOffset - pair->secondOffset;
+}
+
+/* Decompressed buffers cached by InitFontAndBootImages: the font atlas glyph
+ * data, and the boot language menu and splash textures. */
+extern TexturePair *g_fontAtlasData;
 
 /* The two font atlas contexts; the storage is in game/DolphinRuntimeState.c. */
 extern FontAtlasContext g_fontAtlas0;
 extern FontAtlasContext g_fontAtlas1;
 
-extern TwoSectionBuffer *g_textStringData;
+extern TexturePair *g_bootImages;
 
 /* Localized disc-error message strings: [language][msgType][line], null =
  * no line at that slot. msgType has a 5th slot (a generic fatal-error
@@ -116,9 +124,9 @@ FontAtlasContext *SetFontAtlas(s32 atlas);
 
 void ResetFontAtlases(void);
 
-void FlushTextRingSegment1(void *entry);
+void FlushLanguageMenuImage(void *entry);
 
-void FlushTextRingSegment2(void *entry);
+void FlushSplashImage(void *entry);
 
 /* Draws one line of localized text: measures the string against a global
  * font resource (glyph widths/kerning), sets up GX render state, then

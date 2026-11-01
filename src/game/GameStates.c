@@ -193,7 +193,7 @@ void MainLoop(void) {
     g_currentSaveSlot = 0;
     memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
     SeedRandomState(0x12B9B0A1);
-    InitTextStringData();
+    InitFontAndBootImages();
     StartDvdDriveStatusThread();
     g_scene = InitScene();
     RunBootSequence();
@@ -356,8 +356,8 @@ void RunBootSequence(void) {
     g_resetHandled = FALSE;
 
     ResetFontAtlases();
-    FlushTextRingSegment1(&languageMenuTextureCache);
-    FlushTextRingSegment2(&splashTextureCache);
+    FlushLanguageMenuImage(&languageMenuTextureCache);
+    FlushSplashImage(&splashTextureCache);
 
     saveBlob = Z_Malloc(0x800000);
     cardState = Z_Malloc(sizeof(BootCardState));

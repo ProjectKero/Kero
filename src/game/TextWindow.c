@@ -18,7 +18,7 @@
 #include "game/Movie.h"
 #include "game/TexObjCache.h"
 #include "game/VertexFormats.h"
-extern u8 g_textStringBlob[];
+extern u8 g_fontAtlasBlob[];
 
 /**
  * @note Address: 0x800CEC48
@@ -66,10 +66,10 @@ void SetTextWindowBuffer(TextWindowState *window, s32 fontId) {
     window->atlas = SetFontAtlas(fontId);
 }
 
-TwoSectionBuffer *g_textStringData;
-TwoSectionBuffer *g_fontAtlasData;
+TexturePair *g_bootImages;
+TexturePair *g_fontAtlasData;
 
-/* A compressed text asset embedded in the DOL (see InitTextStringData
+/* A compressed text asset embedded in the DOL (see InitFontAndBootImages
  * below). */
 
 /* Defined in game/DolphinRuntimeState.c. */
@@ -7753,14 +7753,14 @@ void DrawTextWindow(TextWindowState *window) {
  * @note Size: 0xF8
  * @note Match: 100%
  *
- * The boot-time initializer for 2 compressed font/text-atlas assets
+ * The boot-time initializer for 2 compressed assets
  * embedded directly in the DOL:
  *
- *   - g_textStringBlob, size 34988 (g_textStringBlobSize) - decompresses into
+ *   - g_fontAtlasBlob, size 34988 (g_fontAtlasBlobSize) - decompresses into
  *     g_fontAtlas0's and g_fontAtlas1's glyph pixel data.
- *   - g_textStringIndexBlob, size 9656 (g_textStringIndexBlobSize) - decompresses into
- *     whatever game/Font.c's FlushTextRingSegment1/2 stream out via
- *     g_textStringData (a separate TwoSectionBuffer consumer this function
+ *   - g_bootImagesBlob, size 9656 (g_bootImagesBlobSize) - decompresses into
+ *     whatever game/Font.c's FlushLanguageMenuImage/2 stream out via
+ *     g_bootImages (a separate TexturePair consumer this function
  *     fills in).
  *
  * Both blobs start with the same "LZ" + little-endian decompressed
@@ -7770,28 +7770,25 @@ void DrawTextWindow(TextWindowState *window) {
  * freshly-allocated buffer, and writes the decompressed size to *out (the "old handle" here is static DOL
  * storage, never freed).
  *
- * The decompressed buffer itself starts with a small TwoSectionBuffer
- * directory header (word0 unread here, the three offsets are byte
- * offsets from the header's own start carving out 2 sub-ranges) - the
- * same header shape game/Font.c's FlushTextRingSegment1/2 read out
- * of g_textStringData's buffer.
+ * Each decompressed buffer starts with a TexturePair header locating its
+ * two images.
  */
-void InitTextStringData(void) {
-    TwoSectionBuffer *buf;
+void InitFontAndBootImages(void) {
+    TexturePair *buf;
     s32 size;
 
     if (g_fontAtlasData == NULL) {
-        buf = DecompressLzBuffer(g_textStringBlob, g_textStringBlobSize, &size);
+        buf = DecompressLzBuffer(g_fontAtlasBlob, g_fontAtlasBlobSize, &size);
         g_fontAtlasData = buf;
 
-        InitFontAtlas(&g_fontAtlas0, TwoSectionBufferSection1(buf), buf->section2Offset - buf->section1Offset, 0xa, 0x18, 0x8f);
-        InitFontAtlas(&g_fontAtlas1, TwoSectionBufferSection2(buf), buf->endOffset - buf->section2Offset, 0x14, 0x20, 0x9f);
+        InitFontAtlas(&g_fontAtlas0, TexturePairFirst(buf), TexturePairFirstSize(buf), 0xa, 0x18, 0x8f);
+        InitFontAtlas(&g_fontAtlas1, TexturePairSecond(buf), TexturePairSecondSize(buf), 0x14, 0x20, 0x9f);
 
         SetFontAtlasGlyphTable(&g_fontAtlas0, g_fontGlyphTable0, NULL, NULL);
         SetFontAtlasGlyphTable(&g_fontAtlas1, g_fontGlyphTable1, NULL, NULL);
     }
 
-    if (g_textStringData == NULL) {
-        g_textStringData = DecompressLzBuffer(&g_textStringIndexBlob, g_textStringIndexBlobSize, &size);
+    if (g_bootImages == NULL) {
+        g_bootImages = DecompressLzBuffer(&g_bootImagesBlob, g_bootImagesBlobSize, &size);
     }
 }
