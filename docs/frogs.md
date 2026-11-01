@@ -172,8 +172,10 @@ no is followed by "wrong decision". Either way nothing is bought. Whether the ga
 not in the scripts or the code, so it is not claimed here.
 
 Each frog that is sold appears in exactly one offer. The frogs that are not sold in these scripts (Skitter, Sebastian, Slugger, Fly Guy, Scrappy, King Croaky, Pig Sty) come from the other
-routes above: Skitter from the new game, Sebastian and Slugger from the capsules, Scrappy from the ship script, and
-growth ids 0x55 and up (frogs 11 to 14) from the pending unlocks, whose writer is not visible in the decompilation.
+routes above: Skitter from the new game, Sebastian and Slugger from the capsules, Scrappy from the ship script (the movie
+that ends the first story, then `SetFrogGrowth1(12)`), and King Croaky for Vs only from the ship script after the second story
+(movies 19 and 29, `UNLOCK_MASK_KING`). Fly Guy and Pig Sty have no grant in this build: each story ending grants exactly one frog of
+its pair (Scrappy, King Croaky), and the pending-unlock route that could set frogs 11 to 14 has no writer.
 
 ### Vs Mode
 

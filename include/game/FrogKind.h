@@ -16,10 +16,10 @@ typedef enum FrogKind {
     FROG_KIND_SHAKEY = 8,       /* "poch": Sparky and Whoosh's default frog; crosses lava */
     FROG_KIND_ATOM = 9,         /* "adam": Kosmo's default frog */
     FROG_KIND_FLIPPY = 10,      /* "boss": Gumbah-Goo's default frog, a capsule */
-    FROG_KIND_FLY_GUY = 11,     /* "supr": nobody's; dives, lava-proof, launch x1.1; no script or code gives it to a save */
-    FROG_KIND_SCRAPPY = 12,     /* "kusa": nobody's; lava-proof, cannot dive; the ship script gives it (growth 1) after the first story */
-    FROG_KIND_KING_CROAKY = 13, /* "king": King Hippity-Hop's default frog; dives; unlocked for Vs only (UNLOCK_MASK_KING) */
-    FROG_KIND_PIG_STY = 14,     /* "booc": Captain Oinka's default frog; no dive, no lava; no script or code gives it to a save */
+    FROG_KIND_FLY_GUY = 11,     /* "supr": nobody's; dives, lava-proof, launch x1.1; the first story's ending grants Scrappy instead; nothing here grants this one */
+    FROG_KIND_SCRAPPY = 12,     /* "kusa": nobody's; lava-proof, cannot dive; granted (growth 1) by the ship script right after the first story's ending movie */
+    FROG_KIND_KING_CROAKY = 13, /* "king": King Hippity-Hop's default frog; dives; the second story's ending unlocks it for Vs only (UNLOCK_MASK_KING) */
+    FROG_KIND_PIG_STY = 14,     /* "booc": Captain Oinka's default frog; no dive, no lava; the second story's ending unlocks King Croaky instead; nothing here grants this one */
     FROG_KIND_COUNT = 15
 } FrogKind;
 
