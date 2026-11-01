@@ -480,6 +480,7 @@ void DrawLightningBolt(Actor *node, void *item) {
             in[5] = body->curveRate[0];
             body = (ShapeEffectBody *) ((u8 *) body + 4);
         }
+        GXEnd();
     }
     if (fog != 0) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);

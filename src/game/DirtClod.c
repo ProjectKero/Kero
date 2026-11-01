@@ -309,6 +309,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
                 GXColor4u8(color.rgba.r, color.rgba.g, color.rgba.b, color.rgba.a);
                 GXTexCoord2f32(0.0f, 1.0f);
+                GXEnd();
             }
         }
         if (fogWasOn) {

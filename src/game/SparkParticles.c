@@ -326,6 +326,7 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
                 GXColor4u8(c->r, c->g, c->b, c->a);
                 GXTexCoord1x8(1);
                 GXTexCoord1x8(1);
+                GXEnd();
             }
         }
         if (fogWasOn != 0) {

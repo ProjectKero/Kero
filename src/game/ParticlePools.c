@@ -181,6 +181,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
             GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y + pool->particles[0].height, pool->particles[0].pos.z);
             GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
             GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
+            GXEnd();
         } else {
             s32 corner;
 
@@ -201,6 +202,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
             GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y + pool->particles[0].height, pool->particles[0].pos.z);
             GXColor4u8(pool->particles[0].colorB.r, pool->particles[0].colorB.g, pool->particles[0].colorB.b, pool->particles[0].colorB.a);
             GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
+            GXEnd();
         }
         SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
@@ -534,6 +536,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 GXPosition3f32(corners[3].x, corners[3].y, corners[3].z);
                 GXColor4u8(tailPacked.r, tailPacked.g, tailPacked.b, tailPacked.a);
                 GXTexCoord1x8(1);
+                GXEnd();
             }
         }
         RestoreAfterPoolDraw(fogWasOn);
@@ -838,6 +841,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
                 GXPosition3f32(in[3].x, in[3].y, in[3].z);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXTexCoord1x8(1);
+                GXEnd();
             }
         }
         RestoreAfterPoolDraw(fogWasOn);
@@ -999,6 +1003,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
             GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y + pool->particles[0].height, pool->particles[0].pos.z);
             GXColor4u8(pool->color.r, pool->color.g, pool->color.b, pool->color.a);
             GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
+            GXEnd();
         } else {
             s32 corner;
 
@@ -1019,6 +1024,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
             GXPosition3f32(pool->particles[0].pos.x, pool->particles[0].pos.y + pool->particles[0].height, pool->particles[0].pos.z);
             GXColor4u8(pool->particles[0].colorB.r, pool->particles[0].colorB.g, pool->particles[0].colorB.b, pool->particles[0].colorB.a);
             GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
+            GXEnd();
         }
         SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);

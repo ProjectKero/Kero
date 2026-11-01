@@ -44,6 +44,7 @@ static inline void DrawParticleQuad(f32 (*quad)[3], u8 *color) {
     SendParticleCorner(quad, 1, color, 2);
     SendParticleCorner(quad, 2, color, 3);
     SendParticleCorner(quad, 3, color, 1);
+    GXEnd();
 }
 
 /**

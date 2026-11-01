@@ -303,6 +303,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXTexCoord1x8(1);
+                GXEnd();
             }
         }
         if (fogWasOn != 0) {
@@ -707,6 +708,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
                 GXColor4u8(color.r, color.g, color.b, color.a);
                 GXTexCoord1x8(p->frame * 4 + 1);
+                GXEnd();
             }
         }
         if (fogWasOn != 0) {

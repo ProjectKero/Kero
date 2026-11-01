@@ -74,6 +74,7 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
                 GXColor4u8(color[0], color[1], color[2], color[3]);
                 GXPosition3f32(p->pos.x, p->pos.y - p->size, p->pos.z);
                 GXColor4u8(color[0], color[1], color[2], color[3]);
+                GXEnd();
             }
         }
         if (fogOn != 0) {

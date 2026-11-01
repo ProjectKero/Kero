@@ -72,6 +72,7 @@ void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertexBuffer)
             GXTexCoord1x16(indices[5]);
             indices += 6;
         }
+        GXEnd();
     } else {
         if (prim->flags & SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER) {
             indices = (u16 *) (data + prim->skinDataSize);
@@ -92,6 +93,7 @@ void DrawIndexedTriangles(Actor *node, ShapePrimitive *prim, void *vertexBuffer)
             GXNormal1x16(indices[2]);
             indices += 3;
         }
+        GXEnd();
     }
 }
 

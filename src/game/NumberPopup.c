@@ -416,6 +416,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         GXColor4u8(color[0], color[1], color[2], color[3]);
         GXTexCoord2f32(6.1035156e-05f * glyph->u0, 6.1035156e-05f * glyph->v1);
     }
+    GXEnd();
     SetDrawItemList(NULL);
     if (fog != 0) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);

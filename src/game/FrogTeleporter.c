@@ -813,6 +813,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
                 GXColor1u32(*(u32 *) &packed);
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
                 GXColor1u32(*(u32 *) &packed);
+                GXEnd();
             }
         }
         if (fogWasOn) {

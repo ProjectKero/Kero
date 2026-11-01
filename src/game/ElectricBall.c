@@ -303,6 +303,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
             SendShimmerCorner(vertices, &stream[2], state, &eye, (u8 *) &tint.rgba);
             stream += 3;
         }
+        GXEnd();
     }
     if (quadCount > 0) {
         GXBegin(GX_QUADS, GX_VTXFMT0, (quadCount * 4) & 0xFFFC);
@@ -313,6 +314,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
             SendShimmerCorner(vertices, &stream[3], state, &eye, (u8 *) &tint.rgba);
             stream += 4;
         }
+        GXEnd();
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
 }
@@ -368,6 +370,7 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
             SendJitteredUv(uvTable, stream[5], time, pair);
             stream += 6;
         }
+        GXEnd();
     }
     if (quadCount > 0) {
         GXBegin(GX_QUADS, GX_VTXFMT0, (quadCount * 4) & 0xFFFC);
@@ -386,5 +389,6 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
             SendJitteredUv(uvTable, stream[7], time, pair);
             stream += 8;
         }
+        GXEnd();
     }
 }

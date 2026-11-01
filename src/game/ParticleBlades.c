@@ -325,6 +325,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
                 GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXTexCoord1x8(1);
+                GXEnd();
             }
         }
         if (fogWasOn) {
@@ -423,6 +424,7 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
                 GXColor4u8(packedA.r, packedA.g, packedA.b, packedA.a);
                 GXTexCoord1x8(3);
+                GXEnd();
             }
         }
         if (fogWasOn != 0) {

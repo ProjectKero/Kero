@@ -621,5 +621,6 @@ void DrawBalloonString(Actor *node, void *item) {
         if (node->flags & ACTOR_FLAG_SCALED) {
             SetRenderOption(RENDER_OPTION_NOP_8F, 0);
         }
+        GXEnd();
     }
 }
