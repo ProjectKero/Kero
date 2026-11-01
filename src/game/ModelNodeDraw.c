@@ -239,12 +239,12 @@ void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *node) {
     out[3][3] = 1.0f;
 
     if (node->flags & ACTOR_FLAG_SCALED) {
-        f32 invScale[3];
+        Vec invScale;
 
-        invScale[0] = 1.0f / node->scale.x;
-        invScale[1] = 1.0f / node->scale.y;
-        invScale[2] = 1.0f / node->scale.z;
-        ScaleMtx44ByAxisVec(out, invScale);
+        invScale.x = 1.0f / node->scale.x;
+        invScale.y = 1.0f / node->scale.y;
+        invScale.z = 1.0f / node->scale.z;
+        ScaleMtx44ByAxisVec(out, &invScale);
     }
 }
 
