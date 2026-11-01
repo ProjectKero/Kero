@@ -937,33 +937,7 @@ s32 AutoAdvanceStrokePlayPicwickMenu(LevelData *ctx, PadSlot *pad, f32 dt) {
     return LEVEL_PHASE_STAY;
 }
 
-/* Tints the slot marker with slot `slot`'s colour (clamped to the last one). */
-static inline void TintSlotMarker(Actor *marker, s32 slot) {
-    if (marker != NULL) {
-        u8 *blue;
-        u8 *green;
-        /* Inline copy of GetActorShape: calling it changes this function's code. */
-        ShapeRecord *shape = g_scene->shapeTable->entries[marker->shapeIndex].shape;
-        ShapePrimitive *prim = &shape->firstPrimitive;
-        u8 *red;
-        s32 i;
-
-        if (slot > 7) {
-            slot = 7;
-        }
-        red = &g_strokePlaySlotColors[slot].r;
-        green = red + 1;
-        blue = red + 2;
-        for (i = 0; i < shape->primitiveCount; i++) {
-            DrawItemList *texSlot = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
-
-            texSlot->defaultChanColor.rgba.r = *red;
-            texSlot->defaultChanColor.rgba.g = *green;
-            texSlot->defaultChanColor.rgba.b = *blue;
-            prim = NextShapePrimitive(prim);
-        }
-    }
-}
+#include "game/TintSlotMarker.h"
 
 /**
  * @note Address: 0x80092EF0
@@ -1101,7 +1075,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             child1 = rec->parts[0];
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
-            TintSlotMarker(g_actorTable[6], level->roundsSinceFinish);
+            TintSlotMarker(g_actorTable[6], level->roundsSinceFinish, g_strokePlaySlotColors);
 
             SetCharacterReaction(rec, 0);
             SetMovementPose(anim, MOVEMENT_POSE_IDLE);
