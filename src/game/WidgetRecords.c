@@ -53,11 +53,9 @@ BoxMeshTileUV g_widgetBoxMeshTiles[9] = {
  * when `cols` is odd, using `tile`'s left cell for the first column, its
  * right cell for the last and its middle cell in between. Leaves `tile`
  * past the cells it used. The column position is the caller's `x`, reset
- * at the start of each row. */
-#define DRAW_BOX_MESH_ROW(tile, cols, y0, y1, z, dv)                             \
+ * at the start of each row, and `col` the caller's column counter. */
+#define DRAW_BOX_MESH_ROW(col, tile, cols, y0, y1, z, dv)                        \
     do {                                                                         \
-        s32 col;                                                                 \
-                                                                                 \
         x = 0.0f;                                                                \
         for (col = 0; col < (cols); col += 2) {                                  \
             if ((cols) - col == 3) {                                             \
@@ -825,7 +823,7 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
 /**
  * @note Address: 0x800BA164
  * @note Size: 0x604
- * @note Match: 99.08% (fuzzy) 67 (objcmp) 67 (rawdiff) equivalent
+ * @note Match: 99.39% (fuzzy) 47 (objcmp) 47 (rawdiff) equivalent
  *
  * Draws `record`'s box background as a 9-slice mesh of 32x32 quads
  * covering boxWidth x boxHeight (rounded up to 16-pixel cells, so an odd
@@ -837,12 +835,14 @@ static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 reve
 void DrawWidgetBoxMesh(WidgetRecord *record) {
     s32 cols = (record->boxWidth + 15) / 16;
     s32 rows = (record->boxHeight + 15) / 16;
+    s32 colA;
+    s32 colB;
+    s32 row;
     const BoxMeshTileUV *tile;
     const BoxMeshTileUV *rowTile;
     f32 x;
     f32 z;
     f32 y;
-    s32 row;
 
     SetPosTexVtxFormat();
     FlushChannelState();
@@ -852,23 +852,27 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
     z = 0.1f + record->z;
     y = 0.0f;
     tile = g_widgetBoxMeshTiles;
-    DRAW_BOX_MESH_ROW(tile, cols, y, y + 32.0f, z, 0x1000);
+    DRAW_BOX_MESH_ROW(colA, tile, cols, y, y + 32.0f, z, 0x1000);
     y += 32.0f;
 
     for (row = 2; row < rows - 3; row += 2) {
         rowTile = tile + 1;
-        DRAW_BOX_MESH_ROW(rowTile, cols, y, 32.0f + y, z, 0x1000);
+        DRAW_BOX_MESH_ROW(colB, rowTile, cols, y, 32.0f + y, z, 0x1000);
         y += 32.0f;
     }
 
     if (row == rows - 3) {
         rowTile = tile + 1;
-        DRAW_BOX_MESH_ROW(rowTile, cols, y, 16.0f + y, z, 0x800);
+        DRAW_BOX_MESH_ROW(colA, rowTile, cols, y, 16.0f + y, z, 0x800);
         y += 16.0f;
     }
 
     tile += 4;
-    DRAW_BOX_MESH_ROW(tile, cols, y, 32.0f + y, z, 0x1000);
+    {
+        s32 col;
+
+        DRAW_BOX_MESH_ROW(col, tile, cols, y, 32.0f + y, z, 0x1000);
+    }
     GXEnd();
 }
 
