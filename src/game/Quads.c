@@ -1,13 +1,132 @@
 #include <dolphin/types.h>
-
-#include "game/DrawQuad.h"
-#include "game/TevSlotOption.h"
-#include "game/RenderPipeline.h"
+#include "game/DrawColoredQuadAtCorners.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
+#include "game/DrawQuad.h"
+#include "game/TevSlotOption.h"
+#include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/VertexFormats.h"
+#include "game/DrawFloatUvRectQuad.h"
+
+/* Both colour channels take the texture as `mode` says, flushed when
+ * `flush` is set. */
+static inline void SetQuadChannels(s32 mode, s32 flush) {
+    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, mode);
+    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, mode);
+    if (flush != 0) {
+        FlushChannelState();
+    }
+}
+
+/**
+ * @note Address: 0x800A5E64
+ * @note Size: 0xE0
+ * @note Match: 100%
+ *
+ * The widget/UI system's core screen-space quad primitive (~44 call
+ * sites): draws `rect` as one GX_QUADS quad, TL/TR/BR/BL, with
+ * POS3f32(x, y, depth) + TEXCOORD2s16(u, v) per vertex. The caller sets up
+ * the GX_VTXFMT0 vertex descriptor. Some callers hold their rects in other
+ * forms (HubRect's two f32s, the widgets' u32[6] copies, byte-indexed
+ * tables) and cast them; the union in the header covers those.
+ */
+void DrawFloatUvRectQuad(FloatUvRect *rect, f32 depth) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(rect->x0, rect->y0, depth);
+    GXTexCoord2s16(rect->uv.u0, rect->uv.v0);
+    GXPosition3f32(rect->x1, rect->y0, depth);
+    GXTexCoord2s16(rect->uv.u1, rect->uv.v0);
+    GXPosition3f32(rect->x1, rect->y1, depth);
+    GXTexCoord2s16(rect->uv.u1, rect->uv.v1);
+    GXPosition3f32(rect->x0, rect->y1, depth);
+    GXTexCoord2s16(rect->uv.u0, rect->uv.v1);
+    GXEnd();
+}
+
+/**
+ * @note Address: 0x800A5D30
+ * @note Size: 0x134
+ * @note Match: 100%
+ *
+ * DrawFloatUvRectQuad with a per-vertex color (`color` is RGBA).
+ */
+void DrawColoredFloatUvRectQuad(FloatUvRect *rect, u32 color, f32 depth) {
+    u8 *c = (u8 *) &color;
+    u8 r = c[0];
+    u8 g = c[1];
+    u8 b = c[2];
+    u8 a = c[3];
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(rect->x0, rect->y0, depth);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2s16(rect->uv.u0, rect->uv.v0);
+    GXPosition3f32(rect->x1, rect->y0, depth);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2s16(rect->uv.u1, rect->uv.v0);
+    GXPosition3f32(rect->x1, rect->y1, depth);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2s16(rect->uv.u1, rect->uv.v1);
+    GXPosition3f32(rect->x0, rect->y1, depth);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2s16(rect->uv.u0, rect->uv.v1);
+    GXEnd();
+}
+
+/**
+ * @note Address: 0x800A5C34
+ * @note Size: 0xFC
+ * @note Match: 100%
+ *
+ * DrawFloatUvRectQuad with the corners shifted by dx along x only.
+ */
+void DrawFloatUvRectQuadOffsetX(FloatUvRect *rect, f32 depth, f32 dx) {
+    FloatUvRect r = *rect;
+
+    r.x0 += dx;
+    r.x1 += dx;
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(r.x0, r.y0, depth);
+    GXTexCoord2s16(r.uv.u0, r.uv.v0);
+    GXPosition3f32(r.x1, r.y0, depth);
+    GXTexCoord2s16(r.uv.u1, r.uv.v0);
+    GXPosition3f32(r.x1, r.y1, depth);
+    GXTexCoord2s16(r.uv.u1, r.uv.v1);
+    GXPosition3f32(r.x0, r.y1, depth);
+    GXTexCoord2s16(r.uv.u0, r.uv.v1);
+    GXEnd();
+}
+
+/**
+ * @note Address: 0x800A5B20
+ * @note Size: 0x114
+ * @note Match: 100%
+ *
+ * DrawFloatUvRectQuad with the corners shifted by (dx, dy); u/v are
+ * untouched. Works on a stack copy of the rect.
+ */
+void DrawFloatUvRectQuadOffsetXY(FloatUvRect *rect, f32 depth, f32 dx, f32 dy) {
+    FloatUvRect r = *rect;
+
+    r.x0 += dx;
+    r.x1 += dx;
+    r.y0 += dy;
+    r.y1 += dy;
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(r.x0, r.y0, depth);
+    GXTexCoord2s16(r.uv.u0, r.uv.v0);
+    GXPosition3f32(r.x1, r.y0, depth);
+    GXTexCoord2s16(r.uv.u1, r.uv.v0);
+    GXPosition3f32(r.x1, r.y1, depth);
+    GXTexCoord2s16(r.uv.u1, r.uv.v1);
+    GXPosition3f32(r.x0, r.y1, depth);
+    GXTexCoord2s16(r.uv.u0, r.uv.v1);
+    GXEnd();
+}
 
 /**
  * @note Address: 0x800A5A48
@@ -329,16 +448,6 @@ void SetTexturedBlendState(void) {
     SetTexCoordGenCount(1);
 }
 
-/* Both colour channels take the texture as `mode` says, flushed when
- * `flush` is set. */
-static inline void SetQuadChannels(s32 mode, s32 flush) {
-    SetChannelParams(0, CHANNEL_FIELD_MAT_SRC, mode);
-    SetChannelParams(2, CHANNEL_FIELD_MAT_SRC, mode);
-    if (flush != 0) {
-        FlushChannelState();
-    }
-}
-
 /**
  * @note Address: 0x800A5148
  * @note Size: 0xA8
@@ -454,5 +563,50 @@ void DrawQuadAtPointsF(TexturedRect *uvRect, s32 x0, s32 y0, s32 x1, s32 y1, s32
 
     GXPosition3s16(x2, y2, depth);
     GXTexCoord2s16(uvRect->u0, uvRect->v1);
+    GXEnd();
+}
+
+/**
+ * @note Address: 0x800A4CAC
+ * @note Size: 0x130
+ * @note Match: 100%
+ *
+ * The colored counterpart of DrawQuadAtCorners: draws an explicit
+ * screen-space box with `uvRect`'s texture coordinates and a packed
+ * 0xRRGGBBAA `color`, read back byte by byte. Its callers
+ * (DrawShopGlowPanelsAndReadouts) pass a color built from a per-item
+ * highlight-glow byte, 4 literal corners and `depth` 1.
+ */
+void DrawColoredQuadAtCorners(TexturedRect *uvRect, s16 depth, u32 color, s32 x0, s32 y0, s32 x1, s32 y1) {
+    TexturedRect r = *uvRect;
+    u8 *colorBytes = (u8 *) &color;
+    u8 alpha, blue, green, red;
+
+    red = colorBytes[0];
+    green = colorBytes[1];
+    blue = colorBytes[2];
+    alpha = colorBytes[3];
+
+    r.x0 = x0;
+    r.x1 = x1;
+    r.y0 = y0;
+    r.y1 = y1;
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3s16(r.x0, r.y0, depth);
+    GXColor4u8(red, green, blue, alpha);
+    GXTexCoord2s16(r.u0, r.v0);
+
+    GXPosition3s16(r.x1, r.y0, depth);
+    GXColor4u8(red, green, blue, alpha);
+    GXTexCoord2s16(r.u1, r.v0);
+
+    GXPosition3s16(r.x1, r.y1, depth);
+    GXColor4u8(red, green, blue, alpha);
+    GXTexCoord2s16(r.u1, r.v1);
+
+    GXPosition3s16(r.x0, r.y1, depth);
+    GXColor4u8(red, green, blue, alpha);
+    GXTexCoord2s16(r.u0, r.v1);
     GXEnd();
 }

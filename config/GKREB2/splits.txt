@@ -763,14 +763,8 @@ game/EvaluatePackedCurve.c:
 	.text       start:0x800A4B30 end:0x800A4CAC
 	.sdata2     start:0x8029ECA0 end:0x8029ECA8
 
-game/DrawColoredQuadAtCorners.c:
-	.text       start:0x800A4CAC end:0x800A4DDC
-
-game/DrawQuad.c:
-	.text       start:0x800A4DDC end:0x800A5B20
-
-game/DrawFloatUvRectQuad.c:
-	.text       start:0x800A5B20 end:0x800A5F44
+game/Quads.c:
+	.text       start:0x800A4CAC end:0x800A5F44
 
 game/DrawMultilineText.c:
 	.text       start:0x800A5F44 end:0x800A60A8
