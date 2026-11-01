@@ -26,7 +26,7 @@
 #include "game/BubbleGhost.h"
 #include "game/Clod.h"
 #include "game/BubbleTower.h"
-#include "game/TickFrozo.h"
+#include "game/Frozo.h"
 #include "game/FlyingWhale.h"
 #include "game/Target.h"
 #include "game/Ufo.h"

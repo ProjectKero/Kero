@@ -58,7 +58,7 @@
 #include "game/ResetTargetZoneSets.h"
 #include "game/BubbleGhost.h"
 #include "game/TimedEventLog.h"
-#include "game/AddFrozoBonusBubble.h"
+#include "game/Frozo.h"
 #include "game/BubbleTower.h"
 #include "game/TargetZoneSets.h"
 #include "game/SetCornerShotBase.h"

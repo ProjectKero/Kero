@@ -392,14 +392,10 @@ game/StickWiggle.c:
 	.bss        start:0x80263D90 end:0x80263DA8
 	.sdata      start:0x8029BD28 end:0x8029BD30
 
-game/TickFrozo.c:
-	.text       start:0x80066F40 end:0x80067514
+game/Frozo.c:
+	.text       start:0x80066F40 end:0x8006766C
 	.sdata      start:0x8029BD30 end:0x8029BD38
-	.sdata2     start:0x8029DDD8 end:0x8029DDF0
-
-game/AddFrozoBonusBubble.c:
-	.text       start:0x80067514 end:0x8006766C
-	.sdata2     start:0x8029DDF0 end:0x8029DDF8
+	.sdata2     start:0x8029DDD8 end:0x8029DDF8
 
 game/HitTowerBonusBubble.c:
 	.text       start:0x8006766C end:0x800676A8
