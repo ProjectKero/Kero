@@ -16,10 +16,10 @@ typedef enum FrogKind {
     FROG_KIND_SHAKEY = 8,       /* "poch": Sparky and Whoosh's default frog; crosses lava */
     FROG_KIND_ATOM = 9,         /* "adam": Kosmo's default frog */
     FROG_KIND_FLIPPY = 10,      /* "boss": Gumbah-Goo's default frog, a capsule */
-    FROG_KIND_FLY_GUY = 11,     /* "supr": nobody's; the PlayStation 2 reward for the first Story Mode (in the GameCube data too) */
-    FROG_KIND_SCRAPPY = 12,     /* "kusa": nobody's; the GameCube reward for the first Story Mode */
-    FROG_KIND_KING_CROAKY = 13, /* "king": King Hippity-Hop's default frog; dives; GameCube only, VS mode only */
-    FROG_KIND_PIG_STY = 14,     /* "booc": Captain Oinka's default frog; PlayStation only, VS mode only */
+    FROG_KIND_FLY_GUY = 11,     /* "supr": nobody's; dives, lava-proof, launch x1.1; no script or code gives it to a save */
+    FROG_KIND_SCRAPPY = 12,     /* "kusa": nobody's; lava-proof, cannot dive; the ship script gives it (growth 1) after the first story */
+    FROG_KIND_KING_CROAKY = 13, /* "king": King Hippity-Hop's default frog; dives; unlocked for Vs only (UNLOCK_MASK_KING) */
+    FROG_KIND_PIG_STY = 14,     /* "booc": Captain Oinka's default frog; no dive, no lava; no script or code gives it to a save */
     FROG_KIND_COUNT = 15
 } FrogKind;
 
