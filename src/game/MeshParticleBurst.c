@@ -155,7 +155,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     burst->rot[0] = source->rot[0];
     burst->rot[1] = source->rot[1];
     burst->rot[2] = source->rot[2];
-    burst->flags |= ACTOR_FLAG_MESH_BURST;
+    burst->flags |= ACTOR_FLAG_UNUSED_2000000;
     extra->shape = shape;
     extra->timer = 0.0f;
     extra->duration = duration;
