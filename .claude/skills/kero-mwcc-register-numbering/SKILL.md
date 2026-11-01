@@ -204,6 +204,16 @@ Lowest to highest:
 - **Wrapper depth reorders sibling inlines.** UpdateJumpToFlyMovementState
   matched once AdvanceTrackCursorAtVia was called directly instead of
   through a one-line NextTrackNodeVia wrapper (see breadth-first above).
+- **A cast makes `local + const` hoistable, and inner loops number first.**
+  IroSubable refuses to CSE or hoist a register local plus a constant, but
+  `(u32) y + 0x24` has a typcon on the left and is hoisted like any
+  invariant, with no instruction. IroLoop processes an inner loop before
+  its outer loop, so the inner loop's induction temp (`x = 0x113 + col *
+  0x60`) and the invariants hoisted out of it number above the outer
+  loop's induction temp (`y = 0x93 + i * 0x50`) and its pointer temps;
+  the hoisted invariants come just below the induction temp, in the order
+  the statements appear. DrawVsArenaPlayerRows (x > bottom > top > y, col
+  a caller local): 8 -> 0.
 - **Loop-invariant locals become hoisted temps.** A local assigned once
   before an inner loop and read inside it is propagated into the loop by the
   IRO and hoisted back out as a temp (`@1612`-style, `line -1`), in the
@@ -336,8 +346,8 @@ Lowest to highest:
 ## Open cases
 
 `handoffs/numbering-plateau.md` holds the exact numbering still needed for
-DrawVsArenaPlayerRows (col and cellColor as split webs, y early) and
-DrawAttractModeThrowMarkerBoard, with the forms already ruled out.
+DrawAttractModeThrowMarkerBoard, with the forms already ruled out
+(DrawVsArenaPlayerRows landed: see construct-search.md).
 
 ResolveActorSweepCollision (GPR, 14 wrong): retail's claimed nonvolatile
 registers fix the simplify passes after the `result` spill exactly:

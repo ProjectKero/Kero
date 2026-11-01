@@ -970,46 +970,11 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     }
 }
 
-/* Draws the cells of the players up to `row` on the row at `y`. */
-static inline void DrawVsPlayerRowCells(VsArenaSetupState *state, s32 row, s32 y, u32 cellColor) {
-    s32 col;
-    s32 top;
-    s32 bottom;
-    s32 x;
-
-    bottom = y + 0x24;
-    top = y - 0x24;
-    for (col = 0, x = 0x113; col <= row; x += 0x60, col++) {
-        u8 port = state->playerPadSlot[col];
-
-        switch (port) {
-        case 0:
-        case 2:
-        case 3:
-        case 4:
-            DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x15], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
-            break;
-        case 1: {
-            s32 cell = 0x16;
-
-            if (state->port1AltIcon != 0) {
-                cell = 0x1B;
-            }
-            DrawColoredQuadAtCorners(&g_vsEntryRects[cell], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
-            break;
-        }
-        default:
-            DrawColoredQuadAtCorners(&g_vsEntryRects[0x1A], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
-            break;
-        }
-    }
-}
-
 #pragma auto_inline off
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
- * @note Match: 99.77% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Draws the player rows of the VS arena setup (tab 1), faded by that
  * tab's glow: the header, then for each of the four rows its label and a
@@ -1024,7 +989,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     s32 *rowY;
     s32 row;
     u32 cellColor;
-    s32 y;
+    s32 col;
     s32 i;
 
     BindActorIcon(g_actorTable[4]);
@@ -1042,10 +1007,38 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
         DrawColoredQuadAtCorners(&g_vsEntryRects[row + 0x11], 1, color, 0xB4, rowCenter - half, 0xDC, rowCenter + half);
     }
 
-    for (i = 0, y = 0x93; i < 4; y += 0x50, i++) {
-        cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].level * (2.0f * (state->widgets[i].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
+    for (i = 0; i < 4; i++) {
+        s32 y = 0x93 + i * 0x50;
 
-        DrawVsPlayerRowCells(state, i, y, cellColor);
+        cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].level * (2.0f * (state->widgets[i].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
+        for (col = 0; col <= i; col++) {
+            s32 x = 0x113 + col * 0x60;
+            /* Artificial: unsigned casts on the row's edges, kept for register allocation. */
+            s32 bottom = (u32) y + 0x24;
+            s32 top = (u32) y - 0x24;
+            u8 port = state->playerPadSlot[col];
+
+            switch (port) {
+            case 0:
+            case 2:
+            case 3:
+            case 4:
+                DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x15], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+                break;
+            case 1: {
+                s32 cell = 0x16;
+
+                if (state->port1AltIcon != 0) {
+                    cell = 0x1B;
+                }
+                DrawColoredQuadAtCorners(&g_vsEntryRects[cell], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+                break;
+            }
+            default:
+                DrawColoredQuadAtCorners(&g_vsEntryRects[0x1A], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+                break;
+            }
+        }
     }
 
     BindVsArenaBadge();
