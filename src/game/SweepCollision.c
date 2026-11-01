@@ -1914,7 +1914,7 @@ s32 ResolveSweepVsQuadFootprint(Actor *node, Actor *ref, void *pos, f32 *outT, f
     f32 proj;
     f32 edgeLenSq;
 
-    BuildNodeWorldAabbCorners(quad, node, &scratch);
+    BuildNodeWorldAabbCorners(quad, node, scratch.m);
     if (kCapBandSlack + p->y > quad[0].y || p->y + yPad < quad[4].y) {
         return 0;
     }

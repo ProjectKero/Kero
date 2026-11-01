@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-void TransposeMtx44(Mtx44 dst, void *src);
+void TransposeMtx44(Mtx44 dst, Mtx44 src);
 
 #endif

@@ -29,7 +29,7 @@
  *
  * Asm: paired-single code.
  */
-void BuildNodeWorldAabbCorners(register Vec *out, register Actor *node, void *scratch) {
+void BuildNodeWorldAabbCorners(register Vec *out, register Actor *node, Mtx44 scratch) {
     BuildNodeLocalToWorldMtx(scratch, node);
 
     if (node->flags & ACTOR_FLAG_ROTATED) {

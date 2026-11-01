@@ -98,7 +98,7 @@ FontAtlasContext *GetFontAtlas(s32 atlas) {
  * `params.cellWidth` (LayoutText's own output) as DrawGlyphQuads's unused
  * `fc` argument instead of a caller-supplied value.
  */
-void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
+void DrawTextLineById(s32 x, s32 y, char *textId, s32 colorInt) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
     s32 count;

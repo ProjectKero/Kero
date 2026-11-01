@@ -54,7 +54,7 @@ void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs);
  * this is 1-arg despite doing nothing. */
 void PreloadMusicFile(s32 value);
 
-void RequestMusicStreamStart(void *filename, s32 flags);
+void RequestMusicStreamStart(char *filename, s32 flags);
 void CancelMusicStream(void);
 void UpdateMusicStreamState(void);
 void HandleDvdCancelStreamCallback(s32 result, struct DVDCommandBlock *block);

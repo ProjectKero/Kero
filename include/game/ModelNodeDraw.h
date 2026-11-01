@@ -19,7 +19,7 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
 void BuildNodeWorldToLocalMtx(Mtx44 out, struct Actor *node);
 
 /* BuildNodeLocalToWorldMtx with the node's first basis row negated. */
-void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node);
+void BuildNodeMirroredLocalToWorldMtx(Mtx44 outMtx, Actor *node);
 
 /* Builds a Actor's own local-to-world (forward) transform Mtx44 -
  * see BuildNodeWorldToLocalMtx's doc comment. */

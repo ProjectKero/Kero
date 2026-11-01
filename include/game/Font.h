@@ -139,7 +139,7 @@ void FlushSplashImage(TextureCacheEntry *entry);
 void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt);
 
 /* Draws the message text `textId` selects at (x, y). */
-void DrawTextLineById(s32 x, s32 y, void *textId, s32 colorInt);
+void DrawTextLineById(s32 x, s32 y, char *textId, s32 colorInt);
 
 /* Sends one quad per laid-out glyph to GX. Shared by DrawTextLine/
  * DrawTextLineById and game/TextWindow.c's DrawTextWindow. */

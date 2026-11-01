@@ -180,7 +180,7 @@ void BuildNodeLocalToWorldMtx(void *outMtx, void *node) {
  * node drawn mirrored (DrawDepthSortedDraws uses it for render slots
  * flagged mirrored, with the cull mode flipped).
  */
-void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
+void BuildNodeMirroredLocalToWorldMtx(Mtx44 outMtx, Actor *node) {
     NodeMirroredLocalToWorldMtx(outMtx, node);
 }
 

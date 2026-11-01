@@ -57,7 +57,7 @@ s32 ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes) {
  * then tail-calls TransformPoints(mtx, dest, dest, 8), transforming the
  * corners in place by `mtx`.
  */
-void BuildAabbCorners(Vec *dest, Vec *min, Vec *max, void *mtx) {
+void BuildAabbCorners(Vec *dest, Vec *min, Vec *max, Mtx44 mtx) {
 
     dest[0].x = min->x;
     dest[0].y = max->y;

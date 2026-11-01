@@ -347,7 +347,7 @@ void CancelMusicStream(void) {
  * flag, and initializes both the +0xe "current" and +0x10 "target"
  * ramp fields to 0x7F00 (full volume, no ramp-in).
  */
-void RequestMusicStreamStart(void *filename, s32 flags) {
+void RequestMusicStreamStart(char *filename, s32 flags) {
     MusicStreamState *state = &g_musicStreamState;
 
     state->filename = filename;

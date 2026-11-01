@@ -9,7 +9,7 @@
 s32 ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes);
 struct SceneView;
 s32 ClassifyNodeWorldAabbCorners(struct SceneView *view, Actor *node, s32 planeCount, Plane *planes);
-void BuildAabbCorners(Vec *dest, Vec *min, Vec *max, void *mtx);
+void BuildAabbCorners(Vec *dest, Vec *min, Vec *max, Mtx44 mtx);
 void ResolveNodeAabb(struct Actor *node, Vec *outMin, Vec *outMax);
 
 #endif

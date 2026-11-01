@@ -529,7 +529,7 @@ void TransposeMtx44InPlace(register Mtx44 mtx) {
  * g_renderState+0x80/+0x1190/+0xB40-relative source data. Gekko
  * paired-single asm.
  */
-void TransposeMtx44(register Mtx44 dst, register void *src) {
+void TransposeMtx44(register Mtx44 dst, register Mtx44 src) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
 
 #ifdef __MWERKS__ // clang-format off
