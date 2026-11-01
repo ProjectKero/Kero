@@ -19,19 +19,9 @@
 #include "game/ShapeRecord.h"
 
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 #include "game/Actor.h"
 #include "game/MathConstants.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 #include "game/ActorAlloc.h"
 #include "game/GameState.h"
 #include "game/Scene.h"

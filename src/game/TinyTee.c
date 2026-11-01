@@ -25,11 +25,7 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "dolphin/mtx.h"
 #include "game/MathConstants.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/AsmQualifier.h"
 #include "game/TinyTee.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/TinyTeeExtraData.h"

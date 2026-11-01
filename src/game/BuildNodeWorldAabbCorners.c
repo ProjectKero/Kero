@@ -5,11 +5,7 @@
 #include "game/ModelNodeDraw.h"
 #include "game/BuildNodeWorldAabbCorners.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/AsmQualifier.h"
 
 /**
  * @note Address: 0x8012C8F4

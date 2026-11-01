@@ -4,11 +4,7 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/MTRandom.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/AsmQualifier.h"
 
 #define MT_N 624
 #define MT_M 397

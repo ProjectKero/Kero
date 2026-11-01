@@ -22,11 +22,6 @@
 #include "game/BuildSideBasisFromDirection.h"
 #include "musyx/musyx.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 #include "game/MotionSweep.h"
 #include "game/TrigPoly.h"
 #include "game/AlignedQuaternion.h"

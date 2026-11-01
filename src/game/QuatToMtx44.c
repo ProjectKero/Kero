@@ -6,11 +6,7 @@
 #include "game/TrigPoly.h"
 #include "game/MathConstants.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/AsmQualifier.h"
 
 /**
  * @note Address: 0x80143340

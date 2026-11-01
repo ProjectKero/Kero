@@ -20,11 +20,7 @@ static const f32 kSweepMaxStepUp = 0.4f; /* the highest ledge a sweep steps up o
 static const f32 kSteppableQueryPadY = 100.0f; /* extra Y padding of the steppable-node query */
 static const f32 kCollisionQueryPad = 1.5f;
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/AsmQualifier.h"
 #include <dolphin/mtx.h>
 
 #include "game/TransformPoints.h"

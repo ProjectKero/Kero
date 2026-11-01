@@ -29,11 +29,6 @@
 #include "game/MotionSweep.h"
 
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorTreeOps.h"
 #include "game/ActorCode.h"

@@ -12,11 +12,7 @@
 #include "game/RenderPipeline.h"
 #include "game/PSMathAsm.h" // IWYU pragma: keep
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/AsmQualifier.h"
 
 static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f);
 

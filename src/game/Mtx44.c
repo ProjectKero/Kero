@@ -9,11 +9,7 @@
 #include "game/MtxTranspose44.h"
 #include "game/ScaleMtx44Rows3.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/AsmQualifier.h"
 
 const f32 kZeroFloat;
 
@@ -57,11 +53,6 @@ void Mtx44Identity(register Mtx44 dst) {
 #endif // clang-format on
 }
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 /**
  * @note Address: 0x8014052C
@@ -111,11 +102,6 @@ void RotatePoint(register void *dst, register void *src, register void *mtx) {
 #endif
 }
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 /**
  * @note Address: 0x801404E0
@@ -374,11 +360,6 @@ void TransformPoints(register void *mtx, register void *dst, register void *src,
 #endif
 }
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 /**
  * @note Address: 0x801402A8
@@ -478,11 +459,6 @@ void ConcatMtx44(register void *dst, register void *rowSrc, register void *heldM
 #endif // clang-format on
 }
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 /**
  * @note Address: 0x80140244
@@ -538,11 +514,6 @@ void TransposeMtx44InPlace(register Mtx44 mtx) {
 #endif
 }
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 /**
  * @note Address: 0x801401E0
@@ -606,11 +577,6 @@ void TransposeMtx44(register Mtx44 dst, register void *src) {
 #endif // clang-format on
 }
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 /**
  * @note Address: 0x80140174

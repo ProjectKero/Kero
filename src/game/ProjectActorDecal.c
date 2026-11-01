@@ -10,11 +10,7 @@
 #include "game/PlaneOutcode.h"
 #include "game/ShapeRecord.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/AsmQualifier.h"
 
 /* The five clip planes of a marker decal (x, y, z normal and distance, filled in per decal). */
 f32 g_markerDecalCorners[20] = {

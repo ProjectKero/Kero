@@ -35,11 +35,6 @@
 
 WidgetRecordManager *g_widgetRecordManager;
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 
 WidgetGlyphDrawFn g_widgetGlyphDrawFns[4] = {

@@ -29,11 +29,7 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
+#include "game/AsmQualifier.h"
 #include <string.h>
 
 #include "game/Font.h"
