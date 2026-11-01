@@ -527,6 +527,22 @@ void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
     }
 }
 
+/* The code StopTeleportEntryParticles, StopTeleportMarkerParticles, StopTeleporterFollowerParticles have in common. */
+static inline s32 SharedStopTeleportEntryParticles(void *ctx) {
+    void *owner;
+    void *sub;
+
+    owner = ((Actor *) ctx)->child;
+    if (owner == NULL) {
+        return 0;
+    }
+    sub = ((Actor *) owner)->particleTasks[0];
+    if (sub != NULL) {
+        ((ParticleTask *) sub)->flags |= PARTICLE_TASK_PAUSED;
+    }
+    return 0;
+}
+
 /**
  * @note Address: 0x80051194
  * @note Size: 0x34
@@ -540,18 +556,23 @@ void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
  * separate functions.
  */
 s32 StopTeleportEntryParticles(void *ctx) {
+    return SharedStopTeleportEntryParticles(ctx);
+}
+
+/* The code AreTeleportEntryParticlesDone, AreTeleportMarkerParticlesDone, AreTeleporterFollowerParticlesDone have in common. */
+static inline s32 SharedAreTeleportEntryParticlesDone(void *ctx) {
     void *owner;
     void *sub;
 
     owner = ((Actor *) ctx)->child;
     if (owner == NULL) {
-        return 0;
+        return TRUE;
     }
     sub = ((Actor *) owner)->particleTasks[0];
-    if (sub != NULL) {
-        ((ParticleTask *) sub)->flags |= PARTICLE_TASK_PAUSED;
+    if (sub == NULL) {
+        return TRUE;
     }
-    return 0;
+    return ((ParticleTask *) sub)->liveCount == 0;
 }
 
 /**
@@ -567,18 +588,7 @@ s32 StopTeleportEntryParticles(void *ctx) {
  * as separate functions.
  */
 s32 AreTeleportEntryParticlesDone(void *ctx) {
-    void *owner;
-    void *sub;
-
-    owner = ((Actor *) ctx)->child;
-    if (owner == NULL) {
-        return TRUE;
-    }
-    sub = ((Actor *) owner)->particleTasks[0];
-    if (sub == NULL) {
-        return TRUE;
-    }
-    return ((ParticleTask *) sub)->liveCount == 0;
+    return SharedAreTeleportEntryParticlesDone(ctx);
 }
 
 /**
@@ -594,18 +604,7 @@ s32 AreTeleportEntryParticlesDone(void *ctx) {
  * separate functions.
  */
 s32 StopTeleportMarkerParticles(void *ctx) {
-    void *owner;
-    void *sub;
-
-    owner = ((Actor *) ctx)->child;
-    if (owner == NULL) {
-        return 0;
-    }
-    sub = ((Actor *) owner)->particleTasks[0];
-    if (sub != NULL) {
-        ((ParticleTask *) sub)->flags |= PARTICLE_TASK_PAUSED;
-    }
-    return 0;
+    return SharedStopTeleportEntryParticles(ctx);
 }
 
 /**
@@ -621,18 +620,7 @@ s32 StopTeleportMarkerParticles(void *ctx) {
  * as separate functions.
  */
 s32 AreTeleportMarkerParticlesDone(void *ctx) {
-    void *owner;
-    void *sub;
-
-    owner = ((Actor *) ctx)->child;
-    if (owner == NULL) {
-        return TRUE;
-    }
-    sub = ((Actor *) owner)->particleTasks[0];
-    if (sub == NULL) {
-        return TRUE;
-    }
-    return ((ParticleTask *) sub)->liveCount == 0;
+    return SharedAreTeleportEntryParticlesDone(ctx);
 }
 
 /**
@@ -648,18 +636,7 @@ s32 AreTeleportMarkerParticlesDone(void *ctx) {
  * functions.
  */
 s32 StopTeleporterFollowerParticles(void *ctx) {
-    void *owner;
-    void *sub;
-
-    owner = ((Actor *) ctx)->child;
-    if (owner == NULL) {
-        return 0;
-    }
-    sub = ((Actor *) owner)->particleTasks[0];
-    if (sub != NULL) {
-        ((ParticleTask *) sub)->flags |= PARTICLE_TASK_PAUSED;
-    }
-    return 0;
+    return SharedStopTeleportEntryParticles(ctx);
 }
 
 /**
@@ -675,18 +652,7 @@ s32 StopTeleporterFollowerParticles(void *ctx) {
  * separate functions.
  */
 s32 AreTeleporterFollowerParticlesDone(void *ctx) {
-    void *owner;
-    void *sub;
-
-    owner = ((Actor *) ctx)->child;
-    if (owner == NULL) {
-        return TRUE;
-    }
-    sub = ((Actor *) owner)->particleTasks[0];
-    if (sub == NULL) {
-        return TRUE;
-    }
-    return ((ParticleTask *) sub)->liveCount == 0;
+    return SharedAreTeleportEntryParticlesDone(ctx);
 }
 
 /**
