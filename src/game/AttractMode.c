@@ -47,6 +47,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/fabsf.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/TrigPoly.h"
 #include "game/SfxEmitters.h"
 #include "game/PlaySfx.h"

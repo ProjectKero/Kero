@@ -33,6 +33,7 @@
 #include "game/ActorPool.h"
 #include "game/ResolveCourseHandle.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/RenderEngine.h"
 #include "game/ShapeTexAnimAlloc.h"
 #include "game/ResourceSlotTable.h"

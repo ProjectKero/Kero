@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/Mtx44.h"
 #include "game/TexBindingCache.h"
 #include "game/ParticleTasks.h"

@@ -7,6 +7,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/LoadLevelThread.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/ShapeTable.h"
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"

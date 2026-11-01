@@ -53,6 +53,7 @@
 #include "game/TevSlotOption.h"
 #include "game/WidgetRecord.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/FrontEnd.h"
 #include "game/SaveSlotState.h"

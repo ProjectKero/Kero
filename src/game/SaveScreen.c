@@ -36,6 +36,7 @@
 #include "game/WidgetRecord.h"
 #include "game/MathConstants.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"

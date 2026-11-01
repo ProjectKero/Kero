@@ -7,6 +7,7 @@
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/ReleasePoolNodeTree.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 
 /**
  * @note Address: 0x800A14D4

@@ -31,6 +31,7 @@
 #include "game/DvdReadMode.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/SaveSlotState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/CameraMatrices.h"

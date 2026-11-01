@@ -6,6 +6,7 @@
 #include "game/AnimSkeleton.h"
 #include "game/CameraMatrices.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/Mtx44.h"
 #include "game/PsVec.h"
 #include "game/Quat.h"

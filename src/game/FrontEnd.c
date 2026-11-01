@@ -42,6 +42,7 @@
 #include "game/LoadLevelThread.h"
 #include "game/TextureCacheFade.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/Scene.h"
 #include "game/LevelTransitionParams.h"
 #include "game/MathConstants.h"

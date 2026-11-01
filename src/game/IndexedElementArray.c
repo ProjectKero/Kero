@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/IndexedElementArray.h"
 #include "game/OctreeNode.h"
 #include "dolphin/os/OSCache.h"

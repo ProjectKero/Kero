@@ -16,6 +16,7 @@
 #include "game/Scene.h"
 #include "game/TextLayout.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/WidgetRecord.h"
 #include "game/TexBindingCache.h"
 #include "game/GameState.h"

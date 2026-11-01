@@ -16,6 +16,7 @@
 #include "game/TextBanner.h"
 #include "game/ChampionDraw.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/LoadLevelThread.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/Ending.h"

@@ -28,6 +28,7 @@
 #include "game/MathConstants.h"
 #include "game/Scene.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include "game/LoadLevelThread.h"

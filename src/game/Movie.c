@@ -4,6 +4,7 @@
 #include "game/Movie.h"
 #include "game/GameStates.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/RenderPipelineState.h"
 #include "game/main.h"

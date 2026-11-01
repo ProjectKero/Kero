@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/LoadLevelThread.h"
 #include "game/GameState.h"
 #include "dolphin/os/OSThread.h"

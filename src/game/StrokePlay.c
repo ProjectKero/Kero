@@ -41,6 +41,7 @@
 #include "game/ProjectileSweep.h"
 #include "game/SetActorRotFromMtxColumns.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/ActorMovement.h"
 #include "game/GetReflectionAngle.h"
 #include "game/PadRumble.h"

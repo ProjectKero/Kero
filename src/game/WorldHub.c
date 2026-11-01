@@ -74,6 +74,7 @@
 #include "game/ChampionDraw.h"
 #include "game/AmbientTrack.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include "game/SetTaskManagerSlot.h"

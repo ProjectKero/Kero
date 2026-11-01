@@ -4,6 +4,7 @@
 #include "game/ShapeRecord.h"
 #include <string.h>
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include <stddef.h>
 #include "game/ModelExtraData.h"

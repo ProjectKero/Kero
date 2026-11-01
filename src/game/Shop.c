@@ -39,6 +39,7 @@
 #include "game/PsVec.h"
 #include "game/VsArenaIcon.h"
 #include "doom/z_zone.h"
+#include "game/GameHeap.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/ShopState.h"
 #include "game/InitDrawItemRecord.h"
