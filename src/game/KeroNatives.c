@@ -128,10 +128,6 @@ static inline void SetResultF32(KeroFiber *record, f32 value) {
     record->result = *(s32 *) &value;
 }
 
-static inline u8 *LevelDataPlus(s32 offset) {
-    return (u8 *) g_levelData + offset;
-}
-
 /**
  * @note Address: 0x8002A340
  * @note Size: 0xC
@@ -1644,7 +1640,7 @@ void OpQueueLateTimedShapeNode(KeroFiber *dest, s32 *stack) {
         UnpoolActor(node);
         node->next = g_scene->spawnQueueBHead;
         g_scene->spawnQueueBHead = node;
-        AllocSpawnRangesFromTemplate(node, (struct SpawnRangeTemplate *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
+        AllocSpawnRangesFromTemplate(node, GetKeroResourceBody(dest->vm, stack[-1]));
     }
 }
 
@@ -1664,7 +1660,7 @@ void OpQueueEarlyTimedShapeNode(KeroFiber *dest, s32 *stack) {
         UnpoolActor(node);
         node->next = g_scene->spawnQueueAHead;
         g_scene->spawnQueueAHead = node;
-        AllocSpawnRangesFromTemplate(node, (struct SpawnRangeTemplate *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
+        AllocSpawnRangesFromTemplate(node, GetKeroResourceBody(dest->vm, stack[-1]));
     }
 }
 
@@ -2785,19 +2781,15 @@ void OpAddToScore(KeroFiber *dest, s32 *stack) {
         }
     }
 
-    {
-        LevelData *sub = (LevelData *) LevelDataPlus(g_levelData->activePlayer * sizeof(PlayerState));
+    val = g_levelData->playerStates[g_levelData->activePlayer].score + val;
 
-        val = sub->playerStates[0].score + val;
-
-        if (val < 0) {
-            val = 0;
-        } else if (val > 999999) {
-            val = 999999;
-        }
-        sub->playerStates[0].score = val;
-        dest->result = val;
+    if (val < 0) {
+        val = 0;
+    } else if (val > 999999) {
+        val = 999999;
     }
+    g_levelData->playerStates[g_levelData->activePlayer].score = val;
+    dest->result = val;
 }
 
 /**
@@ -2943,7 +2935,7 @@ void OpScoreComboEvent(KeroFiber *record, s32 *stack) {
  */
 void OpSetIntroCurveTable(KeroFiber *dest, s32 *stack) {
 
-    g_levelData->introCurveTable = (void **) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4);
+    g_levelData->introCurveTable = GetKeroResourceBody(dest->vm, stack[-1]);
 }
 
 /**

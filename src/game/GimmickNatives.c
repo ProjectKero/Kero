@@ -2818,7 +2818,7 @@ void OpCountActorChainLength(KeroFiber *dest, s32 *stack) {
  * is the actor.
  */
 void OpInitSlimy(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) InitSlimy((Actor *) stack[-3], (SlimySlots *) ((u8 *) GetKeroResource(dest->vm, stack[-2]) + 4), stack[-1]);
+    dest->result = (s32) InitSlimy((Actor *) stack[-3], GetKeroResourceBody(dest->vm, stack[-2]), stack[-1]);
 }
 
 /**
@@ -2921,7 +2921,7 @@ void OpSetSlimyBounceSpeed(KeroFiber *record, s32 *stack) {
  * param stack[-1]; the result is the actor.
  */
 void OpInitBlizzardMonster(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) InitBlizzardMonster((Actor *) stack[-3], (BlizzardMonsterSlots *) ((u8 *) GetKeroResource(dest->vm, stack[-2]) + 4), stack[-1]);
+    dest->result = (s32) InitBlizzardMonster((Actor *) stack[-3], GetKeroResourceBody(dest->vm, stack[-2]), stack[-1]);
 }
 
 /**
@@ -3016,7 +3016,7 @@ void OpCopyActorShapeIndex(KeroFiber *unused, s32 *stack) {
  * stack[-1]; the result is the actor.
  */
 void OpInitSmushy(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) InitSmushy((Actor *) stack[-3], (s32 *) ((u8 *) GetKeroResource(dest->vm, stack[-2]) + 4), stack[-1]);
+    dest->result = (s32) InitSmushy((Actor *) stack[-3], GetKeroResourceBody(dest->vm, stack[-2]), stack[-1]);
 }
 
 /**
@@ -3125,7 +3125,7 @@ void OpResumeCloud(KeroFiber *unused, s32 *stack) {
  * its 4-byte header (SpawnScaledActorCopy); the result is the copy.
  */
 void OpSpawnScaledActorCopy(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnScaledActorCopy((Actor *) stack[-3], (Actor *) stack[-2], (s32 *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
+    dest->result = (s32) SpawnScaledActorCopy((Actor *) stack[-3], (Actor *) stack[-2], GetKeroResourceBody(dest->vm, stack[-1]));
 }
 
 /**
@@ -3138,7 +3138,7 @@ void OpSpawnScaledActorCopy(KeroFiber *dest, s32 *stack) {
  * (SpawnCloudLightning); the result is the actor.
  */
 void OpSpawnCloudLightning(KeroFiber *dest, s32 *stack) {
-    dest->result = (s32) SpawnCloudLightning((Actor *) stack[-2], (s32 *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
+    dest->result = (s32) SpawnCloudLightning((Actor *) stack[-2], GetKeroResourceBody(dest->vm, stack[-1]));
 }
 
 /**
@@ -3946,7 +3946,7 @@ void RequestSoundTestTransition(KeroFiber *record, s32 *stack) {
  */
 void OpApplyCustomizationEntry(KeroFiber *dest, s32 *stack) {
 
-    ApplyCustomizationEntry(&g_levelData->picwickMenu, (u8 *) GetKeroResource(dest->vm, stack[-1]) + 4, g_levelData);
+    ApplyCustomizationEntry(&g_levelData->picwickMenu, GetKeroResourceBody(dest->vm, stack[-1]), g_levelData);
 }
 
 /**

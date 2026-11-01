@@ -142,6 +142,13 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, s32 eventArg0, s32 even
 
 s32 RunKeroVM(KeroVM *owner);
 void *GetKeroResource(KeroVM *owner, s32 index);
+
+/* Template and curve resources start with a 4-byte header; this is what follows it. */
+static inline void *GetKeroResourceBody(KeroVM *owner, s32 index) {
+    u8 *resource = GetKeroResource(owner, index);
+
+    return resource + 4;
+}
 void OpClearEventFlag(KeroFiber *dest, s32 *stack);
 void OpEmpty261(KeroFiber *record, s32 *stack);
 void OpEmpty260(KeroFiber *record, s32 *stack);
