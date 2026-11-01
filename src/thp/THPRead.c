@@ -1,9 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/StreamBuffer.h"
-#include "game/CloseStreamBufferSlot.h"
-#include "game/OpenDvdAudioStream.h"
-#include "game/SeekStreamBufferSlot.h"
 #include "thp/THPPlayer.h"
 
 /* The THP player's read thread: the sample's THPRead.c with its state in

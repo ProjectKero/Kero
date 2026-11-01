@@ -13,7 +13,7 @@
 #include "game/FrontEnd.h"
 #include "game/SaveSlotSelect.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/ResourceSlotTable.h"
 #include "game/GameStates_3.h"
 #include "game/GameState.h"

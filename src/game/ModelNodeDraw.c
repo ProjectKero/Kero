@@ -14,7 +14,7 @@
 #include "game/Actor.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/AnimBlendState.h"
-#include "game/GetShapeTableFaceMeshes.h"
+#include "game/ShapeTable.h"
 #include "game/GrowBounds.h"
 #include "game/Mtx44.h"
 #include "game/DrawShapePrimitive.h"

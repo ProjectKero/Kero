@@ -9,7 +9,7 @@
 #include "game/FrontEnd.h"
 #include "game/Mtx44.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/DrawNineSliceFrame.h"
 #include "game/PlaySfx.h"
 #include "game/SaveSlotState.h"

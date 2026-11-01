@@ -5,9 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/StreamBuffer.h"
-#include "game/CloseStreamBufferSlot.h"
-#include "game/OpenDvdAudioStream.h"
-#include "game/SeekStreamBufferSlot.h"
 
 struct ActorPool;
 

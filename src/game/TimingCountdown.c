@@ -2,21 +2,16 @@
 #include <dolphin/pad.h>
 #include <string.h>
 
-#include "game/GetTimingPressError.h"
+#include "game/TimingCountdown.h"
 #include "game/GameState.h"
-#include "game/DrawTimingCountdown.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/Quads.h"
 #include "game/RenderPipeline.h"
 #include "game/TevSlotOption.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameSystem.h"
-#include "game/LatchTimingPress.h"
-#include "game/SetTimingCountdownStep.h"
 #include "game/PlaySfx.h"
-#include "game/StartTimingCountdown.h"
-#include "game/ClearTimingCountdown.h"
 #include "game/macros.h"
 #include "game/SfxIds.h"
 

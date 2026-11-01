@@ -7,7 +7,7 @@
 #include "game/RenderPipeline.h"
 #include "game/GlyphQuadCursor.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 
 void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas);
 

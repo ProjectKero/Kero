@@ -13,7 +13,7 @@
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipeline.h"
-#include "game/TexBindingCacheAlloc.h"
+#include "game/TexBindingCache.h"
 #include "game/ShapeRecord.h"
 #include "game/AnimationNodeState.h"
 #include "game/Animation.h"

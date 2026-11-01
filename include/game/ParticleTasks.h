@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/ParticleTaskManager.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"

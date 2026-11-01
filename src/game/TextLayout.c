@@ -2,7 +2,6 @@
 #include <stddef.h>
 
 #include "game/Font.h"
-#include "game/GetGlyphTableEntry.h"
 #include "game/TextLayout.h"
 
 /* The font atlas text is laid out and drawn with. */

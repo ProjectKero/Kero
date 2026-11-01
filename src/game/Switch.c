@@ -3,7 +3,6 @@
 #include "game/DistSqXZ.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
-#include "game/ResetSwitchList.h"
 #include "game/Switch.h"
 #include "game/ShapeRecord.h"
 #include <dolphin/types.h>
@@ -21,8 +20,6 @@
 #include "game/Vec3Math.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/BindSwitchSecondTexture.h"
-#include "game/BindSwitchFirstTexture.h"
 #include "game/RenderPipeline.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"

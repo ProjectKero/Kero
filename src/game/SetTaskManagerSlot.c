@@ -3,7 +3,7 @@
 
 #include "doom/z_zone.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ParticleTask.h"
 #include "game/ParticleTaskManager.h"

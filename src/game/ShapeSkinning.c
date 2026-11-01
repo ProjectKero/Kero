@@ -1,4 +1,4 @@
-#include "game/BlendVertexSkinningWeights.h" // IWYU pragma: keep
+#include "game/ShapeSkinning.h" // IWYU pragma: keep
 #include "game/SkinnedMeshEntry.h" // IWYU pragma: keep
 #include "game/PsVec.h"
 #include <dolphin/types.h>
@@ -6,11 +6,9 @@
 #include <stddef.h>
 #include "game/AlignedMtx44.h"
 #include "game/AnimSkeleton.h"
-#include "game/BlendVertexSkinningWeights.h"
 #include "game/AttachPoint.h"
 #include "game/ModelNodeDraw.h"
 #include "game/Actor.h"
-#include "game/ShapeSkinning.h"
 #include "game/Mtx44.h"
 #include "game/ModelExtraData.h"
 #include "game/ShapeRecord.h"

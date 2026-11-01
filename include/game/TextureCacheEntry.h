@@ -2,13 +2,13 @@
 #define _GAME_TEXTURECACHEENTRY
 
 #include <dolphin/types.h>
-#include "game/TexObjCache.h"
+struct TexImageDesc;
 
 /* A texture to load on demand: its image, and once loaded its texObjCache
  * index and text-texture binding (g_resourceSlotTable, the scenes' texture
  * slots, and the popups' and widgets' resource slots). */
 typedef struct TextureCacheEntry {
-    TexImageDesc *image; /* 0x0 */
+    struct TexImageDesc *image; /* 0x0 */
     s32 handle;          /* 0x4 - its texObjCache index; -1 until LoadTextureCacheEntry loads it */
     s32 boundIndex;      /* 0x8 - its text-texture binding, read by BindTexture */
 } TextureCacheEntry; /* 0xC bytes total */

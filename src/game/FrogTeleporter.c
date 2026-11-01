@@ -27,7 +27,6 @@
 #include "game/FastSqrt.h"
 #include "game/FollowAnimation.h"
 #include "game/SfxEmitters.h"
-#include "game/MTRandom.h"
 #include "game/ShapeSkinning.h"
 #include "game/ActorMovement.h"
 #include "game/SpawnPositionedEmitter.h"

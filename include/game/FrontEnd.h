@@ -8,7 +8,7 @@
 #include "game/FrontEndPhase.h"
 #include "game/FrontEndLayout.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/LocalizedText.h"
 #include "game/LanguageMenu.h"
 

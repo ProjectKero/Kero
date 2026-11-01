@@ -14,7 +14,7 @@
 #include "game/GameState.h"
 #include "game/SfxEmitters.h"
 #include "game/LevelPlayerProximity.h"
-#include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/ModelExtraData.h"
 #include "game/ActorMovement.h"
 #include "game/Scene.h"

@@ -2,11 +2,8 @@
 #include <string.h>
 
 #include "game/Scene.h"
-#include "game/GetShapeTableFaceMeshes.h"
-#include "game/AppendShapeTableEntry.h"
-#include "game/ResetShapeTable.h"
+#include "game/ShapeTable.h"
 #include "doom/z_zone.h"
-#include "game/AllocShapeTable.h"
 #include "game/ShapeRecord.h"
 
 static inline void *AllocFromGameHeap(s32 size) {

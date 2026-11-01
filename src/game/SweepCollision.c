@@ -26,7 +26,6 @@ static const f32 kCollisionQueryPad = 1.5f;
 
 #include "game/Mtx44.h"
 #include "game/SweepCollision.h"
-#include "game/BlendVertexSkinningWeights.h"
 #include "game/ShapeSkinning.h"
 #include "game/ModelNodeDraw.h"
 #include "game/SweepQueryContext.h"
@@ -37,7 +36,7 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/FastSqrt.h"
-#include "game/GetShapeTableFaceMeshes.h"
+#include "game/ShapeTable.h"
 #include "game/ModelExtraData.h"
 #include "game/CapPlane.h"
 #include "game/PlaneOutcode.h"

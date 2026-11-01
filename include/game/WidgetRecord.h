@@ -5,7 +5,7 @@
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 
 /* One argument for a %-code in a widget's text. */
 typedef union WidgetFormatArg {

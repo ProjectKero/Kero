@@ -70,4 +70,10 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt);
 /* How fast a camera's look target catches up with its goal, per second. */
 extern f32 kSceneViewCatchUpRate;
 
+/* Gives `dst` the camera and look target of `src`, the follow start at
+ * `src`'s eye, and re-aims it. */
+void CopySceneViewCamera(SceneView *dst, SceneView *src);
+
+void UpdateSceneViewIdle(SceneView *view, f32 dt);
+
 #endif

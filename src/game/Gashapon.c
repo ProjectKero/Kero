@@ -43,7 +43,7 @@
 #include "game/DrawItemList.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
-#include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
 

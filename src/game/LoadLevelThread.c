@@ -23,7 +23,7 @@
 #include "game/ActorSlots.h"
 #include "musyx/musyx.h"
 #include <stddef.h>
-#include "game/OpenAndReadDvdAudioStream.h"
+#include "game/StreamBuffer.h"
 #include "game/InflateBuffer.h"
 
 /**

@@ -1,12 +1,11 @@
 #include <dolphin/types.h>
-#include "game/InitSpiderweb.h"
+#include "game/SpiderWeb.h"
 #include "game/Actor.h"
 #include "game/TrampolineExtraData.h"
 #include "game/PickedActors.h"
 #include <stddef.h>
 #include "game/ModelExtraData.h"
 #include "game/MotionSweep.h"
-#include "game/SpiderWeb.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"

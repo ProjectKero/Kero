@@ -4,7 +4,13 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "game/FloatSplitUtil.h"
-#include "game/MTRandom.h"
+
+/* A 32-bit Mersenne Twister output. */
+u32 MTRandom(void);
+
+/* A uniform random value in [-range, range): 15 random bits centred on
+ * zero, scaled. */
+#define RANDOM_SPREAD(range) (((range) / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000))
 
 void ScaleVec4(f32 *dest, f32 *src, f32 scale);
 f32 MTRandomFloat(void);

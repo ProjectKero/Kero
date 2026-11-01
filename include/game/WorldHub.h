@@ -6,12 +6,11 @@
 #include "game/Movie.h"
 #include "game/GameSystem.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipeline.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
 #include <dolphin/mtx.h>

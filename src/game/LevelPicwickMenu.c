@@ -14,7 +14,7 @@
 #include "game/Font.h"
 #include "game/ResourceSlotTable.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/TevSlotOption.h"
@@ -25,7 +25,7 @@
 #include "dolphin/gx/GXEnum.h"
 #include "game/ApproachValue.h"
 #include "game/LevelPicwickMenuState.h"
-#include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/AlphaBlend.h"
 #include "game/SfxIds.h"
 

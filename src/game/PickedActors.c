@@ -6,7 +6,7 @@
 #include "doom/z_zone.h"
 #include "game/Planet.h"
 #include "game/Actor.h"
-#include "game/AppendShapeTableEntry.h"
+#include "game/ShapeTable.h"
 #include "game/ProjectileSweep.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/PickedActors.h"

@@ -4,7 +4,7 @@
 
 #include "doom/z_zone.h"
 #include "game/Mtx44.h"
-#include "game/TexBindingCacheAlloc.h"
+#include "game/TexBindingCache.h"
 #include "game/ParticleTasks.h"
 #include "game/ParticleTaskManager.h"
 #include "game/MathConstants.h"
@@ -18,7 +18,6 @@
 
 #pragma explicit_zero_data off
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/TrigPoly.h"
 #include "game/fabsf.h"

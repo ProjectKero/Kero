@@ -26,8 +26,6 @@
 #include "game/ScreenFade.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/PlaySfx.h"
-#include "game/SetBgmVolume.h"
-#include "game/SetSeVolume.h"
 #include "game/SoundMode.h"
 #include "game/FrontEndState.h"
 #include "game/ResourceSlotTable.h"

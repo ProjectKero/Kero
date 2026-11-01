@@ -5,15 +5,9 @@
 #include "game/GameStates.h"
 #include "game/GameSystem.h"
 #include "game/StreamBuffer.h"
-#include "game/CloseStreamBufferSlot.h"
-#include "game/OpenDvdAudioStream.h"
-#include "game/SeekStreamBufferSlot.h"
 #include "game/macros.h"
 #include "doom/z_zone.h"
 #include "game/FormatLangSuffixedFilename.h"
-#include "game/ServiceLargeStreamBuffer.h"
-#include "game/OpenAndReadDvdAudioStream.h"
-#include "game/GetStreamBufferLimit.h"
 
 StreamBuffer g_streamBuffers[4];
 

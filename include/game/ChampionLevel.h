@@ -21,7 +21,7 @@
 #include "game/TextureCacheEntry.h"
 
 struct LevelData;
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/Font.h"
 
 void NoStateHandler(void);

@@ -6,7 +6,7 @@
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipeline.h"
-#include "game/TexBindingCacheAlloc.h"
+#include "game/TexBindingCache.h"
 
 /* The callback motion block (kind 26, AnimationCallback) AttachActorEffect sets
  * up for SpawnScaledActorCopy, stepped by StepFlickerTexture: the copy is

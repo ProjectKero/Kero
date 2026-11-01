@@ -4,14 +4,14 @@
 #include <dolphin/types.h>
 #include "game/ModelKeyTable.h"
 #include "game/ModelKeyLookup.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/ActorMarkerQueue.h"
 #include <dolphin/mtx.h>
 #include "game/KeroVM.h"
 #include "game/AlignedMtx44.h"
 #include "game/Actor.h"
 #include "game/ActorPool.h"
-#include "game/SetActorPoolShapeTable.h"
+#include "game/ShapeVertexBuffers.h"
 #include "game/PlaneOutcode.h"
 #include "game/SkyDome.h"
 #include "game/ShapeRecord.h"
@@ -337,5 +337,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
 void ResetScene(Scene *scene);
 
 Scene *InitScene(void);
+
+BOOL GetSkyDomePosition(Vec *out);
 
 #endif

@@ -36,7 +36,7 @@
 #include "dolphin/gx/GXStruct.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/MotionSweep.h"
-#include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/SfxIds.h"
 
 /**

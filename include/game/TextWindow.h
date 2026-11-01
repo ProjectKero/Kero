@@ -47,4 +47,12 @@ void InitFontAndBootImages(void);
 void DrawTextWindow(TextWindowState *window);
 void UpdateTextWindowScript(TextWindowState *window, Movie *movie);
 
+TextWindowState *CreateTextWindow(s32 msgSet, s32 language, s32 line1Y, s32 line1Width, s32 line2Y, s32 line2Width);
+
+struct TextWindowState;
+
+void DestroyTextWindow(struct TextWindowState *ptr);
+
+void SetTextWindowBuffer(TextWindowState *window, s32 fontId);
+
 #endif

@@ -23,7 +23,6 @@
 #include "game/SaveScreen.h"
 #include "game/SaveSlotSelect.h"
 #include "game/JpTitleState.h"
-#include "game/VsSetupState.h"
 #include "game/GameBoot.h"
 #include "dolphin/os/OSReset.h"
 #include "dolphin/os/OSResetSW.h"
@@ -93,7 +92,6 @@ GameStateEntry g_gameStates[23] = {
 #include "game/TextWindow.h"
 #include "game/SeedRandomState.h"
 #include "game/Scene.h"
-#include "game/StartDvdDriveStatusThread.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/RandomAndFloatSplitUtils.h"
 

@@ -3,10 +3,8 @@
 #include "game/Vec3Math.h"
 #include "game/TrigPoly.h"
 #include "game/PsVec.h"
-#include "game/StartTableSearch.h"
+#include "game/TableSearch.h"
 #include "game/GameState.h"
-#include "game/NextTableSearchHit.h"
-#include "game/ReadSearchTableWord.h"
 
 /**
  * @note Address: 0x800988F8

@@ -3,7 +3,7 @@
 
 #include "game/FadeState.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"

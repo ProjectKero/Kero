@@ -11,7 +11,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/OctreeCollision.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/AlignedMtx44.h"
 
 /* The turn the shape effect's basis takes each frame. */

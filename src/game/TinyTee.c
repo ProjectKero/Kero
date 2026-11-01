@@ -32,7 +32,6 @@ void AppendAnimationFrame(Actor *actor, s32 frame, f32 duration, s32 mode);
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
 #include "game/SfxEmitters.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/MotionSweep.h"
 #include "game/ActorPool.h"

@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 
 PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCacheEntry *resourceSlot);
 

@@ -3,15 +3,13 @@
 #include "game/GameState.h"
 #include "game/RenderPipeline.h"
 #include "game/Quads.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/TevSlotOption.h"
 #include "game/TextureCacheEntry.h"
 #include "game/RenderPipelineState.h"
 #include "game/StickWiggle.h"
-#include "game/DrawStickWigglePrompt.h"
 #include "game/AlphaBlend.h"
 #include "game/GameSystem.h"
-#include "game/AccumulateStickWiggle.h"
 #include <string.h>
 
 

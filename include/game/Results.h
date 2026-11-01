@@ -12,7 +12,7 @@
 #include "game/Quads.h"
 #include "game/TextBanner.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/TypewriterText.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
@@ -83,5 +83,7 @@ extern TexturedRect g_resultsRects[16];
 
 /* The award icons' texture rectangles, indexed by scale record type minus 0xF. */
 extern FloatUvUvCorners g_resultsAwardUvs[6];
+
+s32 LoadResultsDemoArchive(ResultsScreenContext *ctx);
 
 #endif

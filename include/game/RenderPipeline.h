@@ -5,7 +5,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/Font.h"
 #include "game/RenderEngine.h"
 #include <dolphin/gx.h>

@@ -26,7 +26,7 @@
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/SfxEmitters.h"
-#include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/SlimyExtraData.h"
 #include "game/ShapeSkinning.h"
 #include "game/AnimationNodeState.h"

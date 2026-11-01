@@ -2,15 +2,11 @@
 #include "game/ActorCode.h"
 #include "game/Scene.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/InitTarget.h"
+#include "game/Target.h"
 #include "game/Actor.h"
 #include "game/TargetExtraData.h"
 #include "game/ProjectActorDecal.h"
-#include "game/TargetZoneSets.h"
-#include "game/Target.h"
 #include <string.h>
-#include "game/ResetTargetZoneSets.h"
-#include "game/SetCurrentActorContext.h"
 #include "game/BillboardNumberActor.h"
 #include <stddef.h>
 #include "game/ModelExtraData.h"

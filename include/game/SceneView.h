@@ -1,9 +1,10 @@
-#ifndef GAME_SCENEVIEWMODES_H
-#define GAME_SCENEVIEWMODES_H
+#ifndef GAME_SCENEVIEW_H
+#define GAME_SCENEVIEW_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
+#include <dolphin/mtx.h>
 
 /* Camera mode 18: keeps the followed actor and a partner actor in frame. */
 void UpdateSceneViewDuel(SceneView *view, f32 dt);
@@ -21,5 +22,17 @@ void UpdateSceneViewIdle13(SceneView *view, f32 dt);
 void UpdateSceneViewShake(SceneView *view, f32 dt);
 
 void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 duration);
+
+void SetCornerShotBase(Actor *actor);
+
+void SetCornerShotCorner(s32 corner);
+
+void SetCornerShotSpread(f32 value);
+void SetCornerShotField4(f32 value);
+void UpdateSceneViewIdle16(SceneView *view, f32 dt);
+void SetSceneViewLookAt(SceneView *view, s32 unused1, s32 unused2, Vec *v1, Vec *v2);
+
+/* Camera mode 11: the eye sits at one of the corners of g_cornerShot, looking at the followed actor. */
+void UpdateSceneViewCornerShot(SceneView *view, f32 dt);
 
 #endif

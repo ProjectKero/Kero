@@ -12,4 +12,8 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos);
 void TickSpiderWeb(struct Scene *scene, Actor *actor);
 s32 TickSpiderWebLaunch(void *scene, Actor *actor, TrampolineExtraData *sub);
 
+struct Actor;
+
+void InitSpiderweb(struct Actor *actor, f32 radius, f32 launchPower);
+
 #endif

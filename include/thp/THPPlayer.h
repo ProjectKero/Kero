@@ -7,9 +7,6 @@
 #include <dolphin/vi.h>
 #include <dolphin/gx.h>
 #include "game/StreamBuffer.h"
-#include "game/CloseStreamBufferSlot.h"
-#include "game/OpenDvdAudioStream.h"
-#include "game/SeekStreamBufferSlot.h"
 
 /* The game's THP movie player: the Dolphin SDK THPPlayer sample adapted to
  * take the player as an argument. Its layout is the sample's with the

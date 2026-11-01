@@ -10,7 +10,7 @@
 #include "game/Scene.h"
 #include "dolphin/mtx.h"
 #include "game/ShapeRecord.h"
-#include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 
 /* `speed` moved toward 0 by `amount`, keeping its sign, and stopping at 0. */
 static inline f32 ApproachZero(f32 speed, f32 amount) {

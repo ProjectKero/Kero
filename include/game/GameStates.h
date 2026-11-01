@@ -20,7 +20,7 @@
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelPicwickMenuState.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/ActorSnapshot.h"
 #include "game/ShotMeter.h"
 #include "game/ChampionDraw.h"

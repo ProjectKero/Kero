@@ -3,7 +3,7 @@
 #include "doom/z_zone.h"
 #include "game/LoadLevelThread.h"
 #include "game/SoundSystem.h"
-#include "game/OpenAndReadDvdAudioStream.h"
+#include "game/StreamBuffer.h"
 #include "game/AmbientSoundChannel.h"
 #include "musyx/musyx.h"
 #include "game/AmbientTrack.h"

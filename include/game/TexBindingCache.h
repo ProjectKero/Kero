@@ -1,8 +1,9 @@
-#ifndef GAME_TEXOBJCACHE_H
-#define GAME_TEXOBJCACHE_H
+#ifndef GAME_TEXBINDINGCACHE_H
+#define GAME_TEXBINDINGCACHE_H
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+
 struct TextureCacheEntry;
 
 /* TexImageDesc.flags */
@@ -50,6 +51,7 @@ typedef struct TexObjCache {
     TexObjCacheEntry entries[1]; /* really `capacity` entries */
 } TexObjCache;
 
+
 TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index);
 s32 AddTexObjCacheEntry(TexObjCache *cache, void *data, TexImageDesc *desc);
 void ClearTexObjCache(TexObjCache *cache);
@@ -58,5 +60,9 @@ TexObjCache *AllocTexObjCache(s32 capacity);
 /* Loads `tex` into the texture cache, and binds it with `bindFlags` if
  * `bind` is set. */
 void LoadTextureCacheEntry(struct TextureCacheEntry *tex, s32 bind, s32 bindFlags);
+
+void ClearTexBindingCache(struct TexBindingCache *cache);
+struct TexBindingCache *AllocTexBindingCache(s32 capacity);
+void ResetResourceSlotToUnloaded(struct TextureCacheEntry *slot);
 
 #endif

@@ -37,4 +37,10 @@ void ClearStickWiggle(void);
 
 extern StickWiggle g_stickWiggle;
 
+struct LevelData;
+
+void AccumulateStickWiggle(s32 unused, s32 ticks, struct LevelData *level);
+
+void DrawStickWigglePrompt(void);
+
 #endif

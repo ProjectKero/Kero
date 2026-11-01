@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/DvdDriveStatusThread.h"
 #include "game/main.h"
-#include "game/StartDvdDriveStatusThread.h"
 #include "dolphin/os/OSThread.h"
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>

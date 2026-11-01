@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 
 /* Called from game/Font.c's FlushLanguageMenuImage and FlushSplashImage and from
  * PlanetSelectState and its siblings. Every caller passes `size`, but it is

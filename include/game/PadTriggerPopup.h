@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Quads.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 

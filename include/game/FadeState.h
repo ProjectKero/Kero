@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 
 /* FadeState.flags */
 #define FADE_STATE_FLAG_STARTED 1 /* the fade has started and is in use */

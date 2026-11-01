@@ -11,7 +11,7 @@
 #include "game/FrontEndPhase.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 
 /* Two-string tables (game/LocalizedText.c). */
 extern char *g_windPromptJp[];

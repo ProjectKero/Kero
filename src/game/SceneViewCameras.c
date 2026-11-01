@@ -25,12 +25,8 @@
 #include "game/AlignedQuaternion.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/MathConstants.h"
-#include "game/UpdateSceneViewIdle.h"
 #include "game/DinoBird.h"
-#include "game/UpdateSceneViewCornerShot.h"
-#include "game/SceneViewModes.h"
-#include "game/SetCornerShotSpread.h"
-#include "game/CopySceneViewCamera.h"
+#include "game/SceneView.h"
 
 f32 kSceneViewCatchUpRate = 5.0f;
 

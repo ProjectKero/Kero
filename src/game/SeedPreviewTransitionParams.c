@@ -2,7 +2,7 @@
 
 #include "game/LevelTransitionParams.h"
 #include "game/SeedPreviewTransitionParams.h"
-#include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 
 /**
  * @note Address: 0x800767B8

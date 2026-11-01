@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 
 /* The matrix channels SetChannelMtx takes (RenderState.chanMtx and texMtx) */
 typedef enum RenderMtxChannel {

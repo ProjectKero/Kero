@@ -1,8 +1,5 @@
 #include "game/SoundSystem.h"
 #include "game/SoundMode.h"
-#include "game/SetSeVolume.h"
-#include "game/SetBgmVolume.h"
-#include "game/GetSfxEmitterExtraDataSize.h"
 #include "musyx/musyx.h"
 
 s8 g_volumeLevels[4] = {0, 60, 100, 127};

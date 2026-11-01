@@ -4,7 +4,7 @@
 #include "game/Font.h"
 #include "game/ResetFontAtlas.h"
 #include "game/RenderPipelineState.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"

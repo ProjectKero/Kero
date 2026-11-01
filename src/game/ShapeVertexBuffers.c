@@ -1,17 +1,13 @@
 #include "game/ActorPool.h"
-#include "game/SetActorPoolShapeTable.h"
+#include "game/ShapeVertexBuffers.h"
 #include <dolphin/types.h>
-#include "game/RebaseShapeTextureIds.h"
 #include "game/ShapeRecord.h"
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
-#include "game/AllocShapeVertexBuffer.h"
 #include <stddef.h>
 #include "game/ModelExtraData.h"
-#include "game/FreeActorVertexBuffer.h"
 #include "game/Actor.h"
-#include "game/SetAnimChannelNodeFlag.h"
 
 /**
  * @note Address: 0x8012C524

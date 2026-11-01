@@ -4,7 +4,7 @@
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/TextureCacheFade.h"
 #include "game/DrawItemList.h"
 

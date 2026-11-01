@@ -7,7 +7,7 @@
 
 #include "game/TevSlotOption.h"
 #include "game/RenderPipeline.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderEngine.h"
 #include "game/CameraMatrices.h"

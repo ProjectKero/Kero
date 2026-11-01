@@ -5,7 +5,7 @@
 #include "game/Quads.h"
 #include "game/Movie.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
 #include "game/GameSystem.h"

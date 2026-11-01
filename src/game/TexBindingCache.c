@@ -3,9 +3,8 @@
 
 #include "doom/z_zone.h"
 #include "game/DrawItemList.h"
-#include "game/TexBindingCacheAlloc.h"
+#include "game/TexBindingCache.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"

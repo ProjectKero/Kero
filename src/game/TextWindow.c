@@ -1,11 +1,8 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "doom/z_zone.h"
-#include "game/CreateTextWindow.h"
 #include "game/TextWindow.h"
-#include "game/DestroyTextWindow.h"
 #include "game/Font.h"
-#include "game/SetTextWindowBuffer.h"
 #include <stddef.h>
 #include "game/LoadLevelThread.h"
 #include "game/ResetFontAtlas.h"
@@ -16,7 +13,7 @@
 #include "game/TevSlotOption.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/Movie.h"
-#include "game/TexObjCache.h"
+#include "game/TexBindingCache.h"
 #include "game/VertexFormats.h"
 extern u8 g_fontAtlasBlob[];
 

@@ -4,7 +4,7 @@
 #include "game/TypewriterText.h"
 #include "game/ParticleTask.h"
 #include "game/TrigPoly.h"
-#include "game/GetGlyphTableEntry.h"
+#include "game/TextLayout.h"
 #include "game/RenderPipeline.h"
 #include "doom/z_zone.h"
 #include "game/TevSlotOption.h"

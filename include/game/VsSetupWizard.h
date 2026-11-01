@@ -40,4 +40,6 @@ void ExitVsSetupState(void);
 void InitVsSetupState(void);
 void ResetVsWizardItemScales(struct VsSetupWizard *wizard, s32 playerIndex);
 
+void UpdateVsSetupState(s32 elapsedFrames);
+
 #endif

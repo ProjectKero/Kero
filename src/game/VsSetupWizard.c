@@ -16,7 +16,7 @@
 #include "game/DrawItemList.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
-#include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include <string.h>
 #include <dolphin/pad.h>
 #include <dolphin/mtx.h>
@@ -42,7 +42,6 @@
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/MathConstants.h"
 #include "game/main.h"
-#include "game/VsSetupState.h"
 #include "game/PollPads.h"
 #include "game/SfxIds.h"
 

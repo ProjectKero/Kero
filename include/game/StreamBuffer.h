@@ -36,4 +36,16 @@ void ResetStreamBufferCache(StreamBuffer *stream);
 
 int ServiceStreamBuffer(StreamBuffer *stream, void *dst, u32 size);
 
+void CloseStreamBufferSlot(StreamBuffer *slot);
+
+u32 GetStreamBufferLimit(StreamBuffer *slot);
+
+u8 *OpenAndReadDvdAudioStream(char **path, s32 *out);
+
+StreamBuffer *OpenDvdAudioStream(char **path, char *mode);
+
+s32 SeekStreamBufferSlot(StreamBuffer *slot, s32 offset, s32 whence);
+
+s32 ServiceLargeStreamBuffer(void *dst, u32 elemSize, u32 count, StreamBuffer *stream);
+
 #endif

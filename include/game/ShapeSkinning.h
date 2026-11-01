@@ -7,6 +7,7 @@
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/ModelExtraData.h"
 #include "game/ShapeRecord.h"
+#include "game/SkinnedMeshEntry.h"
 
 /* Writes the world position of attach point `indices[i]` of the render slot
  * `actor` to `out[i]` for each of `count` indices (a point past the model's
@@ -21,5 +22,14 @@ void SwitchAnimChannel(Actor *actor, s32 animIndex);
 void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time);
 void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta);
 void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust);
+
+/* outBounds = 6-float AABB (min xyz, max xyz) of the computed points.
+ * positions = output array of `entry->vertexCount` skinned Vec positions
+ * (g_skinnedVertices in TestSweepVsSkinnedMeshEntry and
+ * TestSweepVsStaticMeshEntry). */
+void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *positions);
+
+/* The posed bone matrices of the skeleton being drawn (PoseActorSkeleton). */
+extern Mtx44 g_boneMatrices[64];
 
 #endif

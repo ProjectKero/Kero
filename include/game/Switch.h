@@ -18,4 +18,12 @@ Actor *InitSwitch(Actor *owner, Actor *partner);
 
 extern SwitchList g_switchList;
 
+/* A pre-draw callback of the linked actors (see game/SwitchList.h): binds the mode's texture. */
+BOOL BindSwitchFirstTexture(Actor *node, void *item);
+
+/* A pre-draw callback of the linked actors (see game/SwitchList.h): binds the mode's texture. */
+BOOL BindSwitchSecondTexture(Actor *node, void *item);
+
+void ResetSwitchList(Actor *firstA, Actor *secondA, Actor *firstB, Actor *secondB);
+
 #endif

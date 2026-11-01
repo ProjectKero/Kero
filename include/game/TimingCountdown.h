@@ -1,5 +1,5 @@
-#ifndef GAME_GETTIMINGPRESSERROR_H
-#define GAME_GETTIMINGPRESSERROR_H
+#ifndef GAME_TIMINGCOUNTDOWN_H
+#define GAME_TIMINGCOUNTDOWN_H
 
 #include <dolphin/types.h>
 
@@ -23,5 +23,19 @@ s32 GetTimingPressError(s32 unused);
 /* The argument is unused. Its caller (OpStopTimingCountdown) passes its
  * argSlot regardless of the target. */
 void StopTimingCountdown(s32 value);
+
+void ClearTimingCountdown(void);
+
+void DrawTimingCountdown(void);
+
+extern TimingCountdown g_timingCountdown;
+
+struct LevelData;
+
+void LatchTimingPress(s32 unused, s32 ticks, struct LevelData *level);
+
+void SetTimingCountdownStep(s32 unused, s32 remaining);
+
+void StartTimingCountdown(s32 value);
 
 #endif
