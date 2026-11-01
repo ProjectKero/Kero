@@ -906,7 +906,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             if (((s8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
                 StartKeroFiberAt(g_scene->vm, slotRec->cpuAiScript, level->activePlayer, slotRec->character);
             }
-            if (((ModelExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
+            if (((ModelExtraData *) slotRec->frog->extraData)->modelKind == FROG_KIND_KUSA) {
                 slotRec->preset.energy = FROG_ENERGY_NORMAL;
             }
         } else {
@@ -943,7 +943,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             rec = &level->playerStates[level->activePlayer];
             rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
-            if (((ModelExtraData *) anim->extraData)->modelKind == 0xB) {
+            if (((ModelExtraData *) anim->extraData)->modelKind == FROG_KIND_SUPR) {
                 rec->preset.energy = rec->strokeIndex;
                 rec->nextEnergy = rec->preset.energy;
             } else {
@@ -3511,7 +3511,7 @@ s32 UseStockedItem(s32 kind) {
     {
         Actor *channel = rec->frog;
         ModelExtraData *target = channel->extraData;
-        if ((target->modelKind == 0xB) && (((kind - ITEM_FROG_FUEL) <= 1U) || (kind == ITEM_BETA_RIBBOTIN))) {
+        if ((target->modelKind == FROG_KIND_SUPR) && (((kind - ITEM_FROG_FUEL) <= 1U) || (kind == ITEM_BETA_RIBBOTIN))) {
             return 1;
         }
     }
@@ -3834,7 +3834,7 @@ void PointAimAt(Vec *target) {
  * animation.
  */
 Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
-    s32 isKindB = (kind == 0xB);
+    s32 isKindB = (kind == FROG_KIND_SUPR);
     LevelData *level = g_levelData;
     PlayerKindPreset *preset = &g_playerKindPresets[kind];
     PlayerState *rec = &level->playerStates[level->activePlayer];

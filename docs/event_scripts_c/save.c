@@ -6,7 +6,7 @@ sub_00001(arg0) {
         Wait(1);
     }
     if (arg0 > 0) {
-        while (!(GetMappedPressedButtonValue() & (32 | 64))) {
+        while (!(GetMappedPressedButtonValue() & (SCRIPT_BUTTON_UNUSED_20 | SCRIPT_BUTTON_A))) {
             Wait(1);
             arg0 -= 1;
             if (arg0 <= 0) {
@@ -15,7 +15,7 @@ sub_00001(arg0) {
         }
         local_2 = 1;
     } else {
-        while (!(GetMappedPressedButtonValue() & (32 | 64))) {
+        while (!(GetMappedPressedButtonValue() & (SCRIPT_BUTTON_UNUSED_20 | SCRIPT_BUTTON_A))) {
             Wait(1);
         }
         local_2 = 1;

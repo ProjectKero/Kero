@@ -154,7 +154,7 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
     actor->flags |= ACTOR_FLAG_MARKER | ACTOR_FLAG_NO_FADE;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_FLY);
     extra = actor->extraData;
-    if (kind == 3) {
+    if (kind == FLY_KIND_RANDOM) {
         pick = MTRandomSmall() % 10;
         if (g_flyKind1Count > 8) {
             pick = 3;
@@ -163,12 +163,12 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
             pick = 3;
         }
         if (pick == 0) {
-            kind = 2;
+            kind = FLY_KIND_POISON;
         } else if (pick >= 1 && pick < 3) {
-            kind = 1;
+            kind = FLY_KIND_GOLD;
             g_flyKind1Count += 1;
         } else if (pick >= 3 && pick < 10) {
-            kind = 0;
+            kind = FLY_KIND_NORMAL;
         }
     }
     extra->clock = (MTRandomSmall() & 3);

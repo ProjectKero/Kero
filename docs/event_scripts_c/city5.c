@@ -824,11 +824,11 @@ event_1(arg0, arg1) {
     case 1:
         sub_028DC(0, 0);
         local_3 = ActiveFrogKind();
-        if (local_3 == 6) {
+        if (local_3 == FROG_KIND_TANE) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
-        } else if (local_3 == 8 || local_3 == 9 || local_3 == 11 || local_3 == 12) {
+        } else if (local_3 == FROG_KIND_POCH || local_3 == FROG_KIND_ADAM || local_3 == FROG_KIND_SUPR || local_3 == FROG_KIND_KUSA) {
             SetFrogEnergy(FROG_ENERGY_NORMAL);
-        } else if (local_3 == 2 || local_3 == 5 || local_3 == 7) {
+        } else if (local_3 == FROG_KIND_REFE || local_3 == FROG_KIND_IWAO || local_3 == FROG_KIND_PENR) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         } else {
             SetFrogEnergy(FROG_ENERGY_GOOD);
@@ -836,7 +836,7 @@ event_1(arg0, arg1) {
         break;
     case 2:
         sub_0282A(0, 0);
-        if (GetLastUsedItem(local_2) != ITEM_FROG_GUARD || local_3 != 11 || local_3 != 12) {
+        if (GetLastUsedItem(local_2) != ITEM_FROG_GUARD || local_3 != FROG_KIND_SUPR || local_3 != FROG_KIND_KUSA) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
@@ -856,9 +856,9 @@ event_2(arg0, arg1) {
     case 2:
         StartElectricBall(GetActor(50), ActiveFrog(), 1.0f);
         local_4 = ActiveFrogKind();
-        if (local_4 == 7) {
+        if (local_4 == FROG_KIND_PENR) {
             SetFrogEnergy(FROG_ENERGY_MAX);
-        } else if (local_4 == 9 || local_4 == 11 || local_4 == 12) {
+        } else if (local_4 == FROG_KIND_ADAM || local_4 == FROG_KIND_SUPR || local_4 == FROG_KIND_KUSA) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
         } else if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
             SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
@@ -1468,14 +1468,14 @@ event_47(arg0, arg1) {
         SetCameraMode(18);
         break;
     case 2:
-        if (local_2 == 0) {
+        if (local_2 == FLY_KIND_NORMAL) {
             SetFrogEnergy(FROG_ENERGY_GOOD);
             sub_022E1(arg0, 0);
-        } else if (local_2 == 1) {
+        } else if (local_2 == FLY_KIND_GOLD) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
             sub_022E1(arg0, 1);
             sub_0121C(arg0);
-        } else if (local_2 == 2) {
+        } else if (local_2 == FLY_KIND_POISON) {
             SetFrogEnergy(FROG_ENERGY_DIZZY);
             sub_0121C(arg0);
             sub_022E1(arg0, 2);

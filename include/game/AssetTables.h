@@ -81,6 +81,20 @@ extern MusicTrackEntry g_musicTracks[76];
 extern char *g_moviePaths[32];
 /* The demo archives ("demo0.cat" and on), one per stage, with a terminating NULL. */
 extern char *g_demoCatPaths[24];
+/* The buttons as the course scripts see them (GetMappedPressedButtonValue and its siblings):
+ * g_scriptButtonMasks[i] is the script bit of pad bit i. */
+#define SCRIPT_BUTTON_B 0x0010
+#define SCRIPT_BUTTON_UNUSED_20 0x0020 /* from pad bit 7, which no pad sets */
+#define SCRIPT_BUTTON_A 0x0040
+#define SCRIPT_BUTTON_X 0x0080
+#define SCRIPT_BUTTON_L 0x0004
+#define SCRIPT_BUTTON_R 0x0008
+#define SCRIPT_BUTTON_Z 0x0200
+#define SCRIPT_BUTTON_Y 0x0800
+#define SCRIPT_BUTTON_UP 0x1000
+#define SCRIPT_BUTTON_RIGHT 0x2000
+#define SCRIPT_BUTTON_DOWN 0x4000
+#define SCRIPT_BUTTON_LEFT 0x8000
 extern u16 g_scriptButtonMasks[12];
 
 #endif

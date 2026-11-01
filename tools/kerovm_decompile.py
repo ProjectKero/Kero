@@ -127,6 +127,49 @@ def tidy(out):
         pass
 
 
+def name_getter_locals(out):
+    """`local_3 = ActiveFrogKind(); .. local_3 == 6 ..` -> the enumerator, when every assignment to
+    the local is a call of the same getter (comparisons, and the cases of a switch on it)."""
+    assigned = {}
+    for it in out:
+        if it[0] != 'line':
+            continue
+        m = re.match(r'^(local_\d+) = (.*);$', it[2])
+        if m:
+            g = re.match(r'(\w+)\(', m.group(2))
+            g = g.group(1) if g and g.group(1) in COMPARE_ENUMS else None
+            if m.group(1) in assigned and assigned[m.group(1)] != g:
+                assigned[m.group(1)] = None
+            else:
+                assigned[m.group(1)] = g
+    for var, getter in assigned.items():
+        if getter is None:
+            continue
+        names = COMPARE_ENUMS[getter]
+        pat1 = re.compile(r'\b%s (==|!=) (-?\d+)\b' % var)
+        pat2 = re.compile(r'\b(-?\d+) (==|!=) %s\b' % var)
+        switch_indent = None
+        for k, it in enumerate(out):
+            if it[0] != 'line':
+                continue
+            text = it[2]
+            if text == 'switch (%s) {' % var:
+                switch_indent = it[1]
+                continue
+            if switch_indent is not None:
+                if it[1] == switch_indent and text == '}':
+                    switch_indent = None
+                elif it[1] == switch_indent:
+                    cm = re.match(r'^case (-?\d+):$', text)
+                    if cm and int(cm.group(1)) in names:
+                        out[k] = ('line', it[1], 'case %s:' % names[int(cm.group(1))])
+                continue
+            new = pat1.sub(lambda m: '%s %s %s' % (var, m.group(1), names.get(int(m.group(2)), m.group(2))), text)
+            new = pat2.sub(lambda m: '%s %s %s' % (names.get(int(m.group(1)), m.group(1)), m.group(2), var), new)
+            if new != text:
+                out[k] = ('line', it[1], new)
+
+
 def line_idx(out):
     return [k for k, it in enumerate(out) if it[0] == 'line']
 
@@ -328,6 +371,9 @@ COMPARE_ENUMS = {
     'GetLastUsedItem': enum_names('include/game/ItemId.h', 'ITEM_'),
     'GetActorType': enum_names('include/game/Actor.h', 'ACTOR_TYPE_'),
     'GetActorPose': enum_names('include/game/ModelExtraData.h', 'MOVEMENT_POSE_'),
+    'ActiveFrogKind': enum_names('include/game/ModelExtraData.h', 'FROG_KIND_'),
+    'GetFlyKind': enum_names('include/game/Fly.h', 'FLY_KIND_'),
+    'ActivePlayerCharacter': enum_names('include/game/Character.h', 'CHARACTER_'),
 }
 
 
@@ -340,7 +386,9 @@ def enum_expr(e, names):
 
 MODEL_FLAGS = flag_names('include/game/ModelExtraData.h', 'MODEL_')
 # getter: the flags its result is masked with in scripts
-GETTER_FLAGS = {'GetActorFlags': ACTOR_FLAGS, 'GetModelFlags': MODEL_FLAGS}
+BUTTON_FLAGS = flag_names('include/game/AssetTables.h', 'SCRIPT_BUTTON_')
+GETTER_FLAGS = {'GetActorFlags': ACTOR_FLAGS, 'GetModelFlags': MODEL_FLAGS,
+                'GetMappedPressedButtonValue': BUTTON_FLAGS, 'GetMappedHeldButtonValue': BUTTON_FLAGS}
 
 
 def flags_expr(e, names):
@@ -847,6 +895,7 @@ class Decompiler:
         if missing:
             out.append(('line', 1, '/* not structured: blocks %s */' % ', '.join('L%05X' % m for m in sorted(missing))))
         tidy(out)
+        name_getter_locals(out)
         params = ', '.join('arg%d' % i for i in range(f.nparams))
         head = '%s(%s) {' % (f.label, params)
         lines = [head]

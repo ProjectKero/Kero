@@ -934,14 +934,14 @@ event_10(arg0, arg1) {
         break;
     case 2:
         IncrementScriptCounter();
-        if (local_2 == 0) {
+        if (local_2 == FLY_KIND_NORMAL) {
             SetFrogEnergy(FROG_ENERGY_GOOD);
             sub_022E1(arg0, 0);
-        } else if (local_2 == 1) {
+        } else if (local_2 == FLY_KIND_GOLD) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
             sub_022E1(arg0, 1);
             sub_0121C(arg0);
-        } else if (local_2 == 2) {
+        } else if (local_2 == FLY_KIND_POISON) {
             SetFrogEnergy(FROG_ENERGY_DIZZY);
             sub_0121C(arg0);
             sub_022E1(arg0, 2);

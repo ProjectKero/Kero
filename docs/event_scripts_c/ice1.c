@@ -89,9 +89,9 @@ sub_011D4(arg0) {
     local_2 = GetActor(arg0);
     InitFly(arg0, 3, Random() % 1);
     local_3 = GetFlyKind(local_2);
-    if (local_3 == 1) {
+    if (local_3 == FLY_KIND_GOLD) {
         sub_009BD(local_2);
-    } else if (local_3 == 2) {
+    } else if (local_3 == FLY_KIND_POISON) {
         sub_00A85(local_2);
     }
     return;
@@ -822,11 +822,11 @@ event_1(arg0, arg1) {
     case 1:
         sub_029DB(0, 0);
         local_2 = ActiveFrogKind();
-        if (local_2 == 6) {
+        if (local_2 == FROG_KIND_TANE) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
-        } else if (local_2 == 8 || local_2 == 9 || local_2 == 11 || local_2 == 12) {
+        } else if (local_2 == FROG_KIND_POCH || local_2 == FROG_KIND_ADAM || local_2 == FROG_KIND_SUPR || local_2 == FROG_KIND_KUSA) {
             SetFrogEnergy(FROG_ENERGY_NORMAL);
-        } else if (local_2 == 2 || local_2 == 5 || local_2 == 7) {
+        } else if (local_2 == FROG_KIND_REFE || local_2 == FROG_KIND_IWAO || local_2 == FROG_KIND_PENR) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         } else {
             SetFrogEnergy(FROG_ENERGY_GOOD);
@@ -834,7 +834,7 @@ event_1(arg0, arg1) {
         break;
     case 2:
         sub_02929(0, 0);
-        if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD || local_2 != 11 || local_2 != 12) {
+        if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD || local_2 != FROG_KIND_SUPR || local_2 != FROG_KIND_KUSA) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
@@ -916,14 +916,14 @@ event_5(arg0, arg1) {
         SetCameraMode(18);
         break;
     case 2:
-        if (local_2 == 0) {
+        if (local_2 == FLY_KIND_NORMAL) {
             SetFrogEnergy(FROG_ENERGY_GOOD);
             sub_023E0(arg0, 0);
-        } else if (local_2 == 1) {
+        } else if (local_2 == FLY_KIND_GOLD) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
             sub_023E0(arg0, 1);
             sub_0121C(arg0);
-        } else if (local_2 == 2) {
+        } else if (local_2 == FLY_KIND_POISON) {
             SetFrogEnergy(FROG_ENERGY_DIZZY);
             sub_0121C(arg0);
             sub_023E0(arg0, 2);
@@ -958,14 +958,14 @@ event_6(arg0, arg1) {
         break;
     case 1:
         local_4 = GetActivePlayer();
-        if (GetLastUsedItem(local_4) == ITEM_LUCKY_PLAQUE || local_7 == 2) {
+        if (GetLastUsedItem(local_4) == ITEM_LUCKY_PLAQUE || local_7 == FROG_KIND_REFE) {
             local_6 = Random() % 10 + 1;
             if (local_6 < 4) {
                 local_2 = sub_0326E(2);
             } else {
                 local_2 = sub_0326E(1);
             }
-        } else if (local_7 == 1 || local_7 == 3 || local_7 == 13) {
+        } else if (local_7 == FROG_KIND_BASK || local_7 == FROG_KIND_PAND || local_7 == FROG_KIND_KING) {
             local_6 = Random() % 10 + 1;
             if (local_6 < 3) {
                 local_2 = sub_0326E(2);
@@ -974,7 +974,7 @@ event_6(arg0, arg1) {
             } else {
                 local_2 = sub_0326E(0);
             }
-        } else if (local_7 == 12) {
+        } else if (local_7 == FROG_KIND_KUSA) {
             local_6 = Random() % 10 + 1;
             if (local_6 < 5) {
                 local_2 = sub_0326E(1);

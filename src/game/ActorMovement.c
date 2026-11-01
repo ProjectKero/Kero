@@ -3128,7 +3128,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, ModelExtraData *extra,
             slot->nextEnergy = FROG_ENERGY_DIZZY;
         }
 
-        if (extra->modelKind == 0xC) {
+        if (extra->modelKind == FROG_KIND_KUSA) {
             PlayerKindPreset *owner;
 
             slot->preset.energy = FROG_ENERGY_NORMAL;

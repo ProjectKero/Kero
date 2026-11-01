@@ -826,11 +826,11 @@ event_1(arg0, arg1) {
     case 1:
         sub_023C9(0, 0);
         local_3 = ActiveFrogKind();
-        if (local_3 == 6) {
+        if (local_3 == FROG_KIND_TANE) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
-        } else if (local_3 == 8 || local_3 == 9 || local_3 == 11 || local_3 == 12) {
+        } else if (local_3 == FROG_KIND_POCH || local_3 == FROG_KIND_ADAM || local_3 == FROG_KIND_SUPR || local_3 == FROG_KIND_KUSA) {
             SetFrogEnergy(FROG_ENERGY_NORMAL);
-        } else if (local_3 == 2 || local_3 == 5 || local_3 == 7) {
+        } else if (local_3 == FROG_KIND_REFE || local_3 == FROG_KIND_IWAO || local_3 == FROG_KIND_PENR) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         } else {
             SetFrogEnergy(FROG_ENERGY_GOOD);
@@ -838,7 +838,7 @@ event_1(arg0, arg1) {
         break;
     case 2:
         sub_02317(0, 0);
-        if (GetLastUsedItem(local_2) != ITEM_FROG_GUARD || local_3 != 11 || local_3 != 12) {
+        if (GetLastUsedItem(local_2) != ITEM_FROG_GUARD || local_3 != FROG_KIND_SUPR || local_3 != FROG_KIND_KUSA) {
             SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
@@ -1209,14 +1209,14 @@ event_23(arg0, arg1) {
         SetCameraMode(18);
         break;
     case 2:
-        if (local_2 == 0) {
+        if (local_2 == FLY_KIND_NORMAL) {
             SetFrogEnergy(FROG_ENERGY_GOOD);
             sub_01DCE(arg0, 0);
-        } else if (local_2 == 1) {
+        } else if (local_2 == FLY_KIND_GOLD) {
             SetFrogEnergy(FROG_ENERGY_HIGH);
             sub_01DCE(arg0, 1);
             sub_0121C(arg0);
-        } else if (local_2 == 2) {
+        } else if (local_2 == FLY_KIND_POISON) {
             SetFrogEnergy(FROG_ENERGY_DIZZY);
             sub_0121C(arg0);
             sub_01DCE(arg0, 2);
