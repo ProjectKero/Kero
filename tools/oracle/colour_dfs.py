@@ -101,6 +101,7 @@ def orders(nodes, d, targets, movable, limit):
     used = {x for v in nodes for x in adj[v] if x < 32}
     base = [v for v, c in d['sel'] if v in S]
     first = [v for v in base[:2] if v not in movable]  # the frame/param nodes claimed first
+    movable = [v for v in movable if v in S]  # only callee-saved targets take part
     F = sorted([v for v in S if v not in movable and v not in first], reverse=True)
     sols = []
 
