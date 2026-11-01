@@ -8,7 +8,7 @@
  * this header by tools/build_actor_code_list.py). */
 
 typedef enum ActorCode {
-    ACTOR_CODE_UNUSED_01 = 0x01,
+    ACTOR_CODE_MESH_PARTICLE_BURST = 0x01,
     ACTOR_CODE_TRAMPOLINE = 0x02,
     ACTOR_CODE_FLY = 0x03,
     ACTOR_CODE_LILY_PAD = 0x04,

@@ -63,6 +63,7 @@ for p in glob.glob('src/game/**/*.c', recursive=True):
 # unidentified), plus what the user has seen of it where that adds something.
 NAMES = {int(m.group(2), 16): m.group(1) for m in re.finditer(r'ACTOR_CODE_(\w+) = 0x([0-9A-F]{2})', read('include/game/ActorCode.h'))}
 NOTES = {
+    0x01: 'a mesh particle burst (SpawnMeshParticleBurstActor; an unused feature: no course script calls the native that makes one)',
     0x02: 'a trampoline, dressed per world: a spiderweb in green1 (the turf patch under it, shape 116, is its base, the web itself shape 111), a stretched mastodon skin in ice',
     0x03: 'a fly: hovers in place; a frog falling past within reach is held 1 s, then jumps to it and eats it (EatFly). Kinds 0-2 are its three variants (normal/Gold/Poison)',
     0x06: 'a Slimy: chewing gum the frog can stand on (it dents) or pull (it bends) (Bottle Cap #30; space3)',
@@ -74,7 +75,7 @@ NOTES = {
     0x31: 'a Mystery Space: the red ? balloon; a frog landing on it pops it and is shown a prize model (g_gimmickModelActors)',
     0x0D: 'a Dino-Bird: catches the frog, flies it along a looping spline and lets it go (Bottle Cap #22; green4, 2)',
     0x39: 'a Salamander controller: catches a falling frog, swims it to a target and spits it out (Bottle Cap #24; green3/green4, 2 each)',
-    0x26: 'Frozo: swings its club at set frames, popping its bonus bubbles; the script runs the timing countdown around it (Bottle Cap #37; ice4, 2)',
+    0x26: 'Frozo: swings its club at set frames (an unused feature: it can pop up to ten registered bonus bubbles, but no ice4 script registers any) and scores the frog by timing grade; the script runs the timing countdown around it (Bottle Cap #37; ice4, 2)',
     0x21: 'a Clod: a frog coming to rest by either of its two potholes is crushed unless the script'"'"'s timing countdown is beaten (Bottle Cap #40; fire3, 2)',
     0x07: 'a Tiny Tee: one of a list of them that holds the frog and hands it on to the next (Bottle Cap #26; green2)',
     0x0C: 'the snake: bites a frog that comes near and holds it until the player shakes the C stick (Bottle Cap #21)',

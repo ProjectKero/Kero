@@ -56,7 +56,7 @@
  */
 s32 DispatchActorTick(Scene *scene, Actor *actor) {
     switch (actor->subtype) {
-    case ACTOR_CODE_UNUSED_01:
+    case ACTOR_CODE_MESH_PARTICLE_BURST:
         TickMeshParticleBurst(scene, actor);
         break;
     case ACTOR_CODE_TRAMPOLINE:
