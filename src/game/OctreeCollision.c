@@ -42,64 +42,6 @@ static inline void GetBarycentric(Vec *p, Vec *e1, Vec *e2, f32 *u, f32 *v) {
     *v = (1.0f / (d12 * d12 - d11 * d22)) * (d12 * dp1 - d11 * dp2);
 }
 
-/**
- * @note Address: 0x800C97C8
- * @note Size: 0xF8
- * @note Match: 100%
- *
- * Classifies `node`'s box against `planeCount` clip planes by outcode-
- * testing its 8 corners: 1 if every corner is inside every plane, -1 if
- * all corners are outside a common plane, 0 if the box straddles. The
- * "outside" fold is seeded with 0xF, so only planes 0-3 can produce -1.
- * Used by CullOctreeMeshFaces.
- */
-inline s32 ClassifyBoxVsPlanes(OctreeNode *node, s32 planeCount, Plane *planes) {
-    f32 corners[8][3];
-    s32 i;
-    s32 anyOutside;
-    s32 allOutside;
-
-    allOutside = 0xF;
-    anyOutside = 0;
-    corners[0][0] = node->min.x;
-    corners[0][1] = node->max.y;
-    corners[0][2] = node->max.z;
-    corners[1][0] = node->max.x;
-    corners[1][1] = node->max.y;
-    corners[1][2] = node->max.z;
-    corners[2][0] = node->max.x;
-    corners[2][1] = node->max.y;
-    corners[2][2] = node->min.z;
-    corners[3][0] = node->min.x;
-    corners[3][1] = node->max.y;
-    corners[3][2] = node->min.z;
-    corners[4][0] = node->min.x;
-    corners[4][1] = node->min.y;
-    corners[4][2] = node->max.z;
-    corners[5][0] = node->max.x;
-    corners[5][1] = node->min.y;
-    corners[5][2] = node->max.z;
-    corners[6][0] = node->max.x;
-    corners[6][1] = node->min.y;
-    corners[6][2] = node->min.z;
-    corners[7][0] = node->min.x;
-    corners[7][1] = node->min.y;
-    corners[7][2] = node->min.z;
-    for (i = 0; i < 8; i++) {
-        s32 code = ComputePointPlaneOutcode(corners[i], planeCount, planes);
-
-        allOutside &= code;
-        anyOutside |= code;
-    }
-    if (anyOutside == 0) {
-        return 1;
-    }
-    if (allOutside != 0) {
-        return -1;
-    }
-    return 0;
-}
-
 /* Copies `src`'s position and normal into the clip vertex `dst`. */
 static inline void SetClipVertex(ClipVertex *dst, OctreeVertex *src) {
     dst->pos = src->pos;
@@ -718,6 +660,69 @@ void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, Index
      * stores (s16, scale 2^14) apply the scale themselves. */
 #endif
     CullOctreeMeshFaces(&root->node, planeCount, planes, out);
+}
+
+/* The 8 corners of `node`'s box: the top face (max y) then the bottom face. */
+static inline void GetNodeBoxCorners(OctreeNode *node, f32 corners[8][3]) {
+    corners[0][0] = node->min.x;
+    corners[0][1] = node->max.y;
+    corners[0][2] = node->max.z;
+    corners[1][0] = node->max.x;
+    corners[1][1] = node->max.y;
+    corners[1][2] = node->max.z;
+    corners[2][0] = node->max.x;
+    corners[2][1] = node->max.y;
+    corners[2][2] = node->min.z;
+    corners[3][0] = node->min.x;
+    corners[3][1] = node->max.y;
+    corners[3][2] = node->min.z;
+    corners[4][0] = node->min.x;
+    corners[4][1] = node->min.y;
+    corners[4][2] = node->max.z;
+    corners[5][0] = node->max.x;
+    corners[5][1] = node->min.y;
+    corners[5][2] = node->max.z;
+    corners[6][0] = node->max.x;
+    corners[6][1] = node->min.y;
+    corners[6][2] = node->min.z;
+    corners[7][0] = node->min.x;
+    corners[7][1] = node->min.y;
+    corners[7][2] = node->min.z;
+}
+
+/**
+ * @note Address: 0x800C97C8
+ * @note Size: 0xF8
+ * @note Match: 100%
+ *
+ * Classifies `node`'s box against `planeCount` clip planes by outcode-
+ * testing its 8 corners: 1 if every corner is inside every plane, -1 if
+ * all corners are outside a common plane, 0 if the box straddles. The
+ * "outside" fold is seeded with 0xF, so only planes 0-3 can produce -1.
+ * Used by CullOctreeMeshFaces.
+ */
+s32 ClassifyBoxVsPlanes(OctreeNode *node, s32 planeCount, Plane *planes) {
+    f32 corners[8][3];
+    s32 i;
+    s32 anyOutside;
+    s32 allOutside;
+
+    GetNodeBoxCorners(node, corners);
+    allOutside = 0xF;
+    anyOutside = 0;
+    for (i = 0; i < 8; i++) {
+        s32 code = ComputePointPlaneOutcode(corners[i], planeCount, planes);
+
+        allOutside &= code;
+        anyOutside |= code;
+    }
+    if (anyOutside == 0) {
+        return 1;
+    }
+    if (allOutside != 0) {
+        return -1;
+    }
+    return 0;
 }
 
 /* out = a + (b - a) * t with t = num / den, for both the position and the

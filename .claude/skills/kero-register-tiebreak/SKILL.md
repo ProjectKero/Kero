@@ -660,6 +660,19 @@ From the MWCC decomp (`backend/Coloring.c`, `backend/CodeGen.c`):
   register. Not guaranteed to help.
 - **Trust a reference decomp's parameter types** (width, signedness) over
   types inferred from call-site register usage.
+- **Where an inline function's out-of-line copy lands (unit layout).** With
+  `-inline auto,deferred` functions come out in reverse definition order. A
+  function declared `inline` gets an out-of-line copy (WEAK) emitted right
+  after the first function that still calls it. A plain function that passes
+  auto-inline (CInline.c check_statement_count_and_locals_size: at most 15
+  statements, labels/nops excluded, locals at most 0x400 bytes) is emitted
+  GLOBAL at its own definition and is still inlined into callers. So a retail
+  GLOBAL function that is also inlined, sitting at its source position, is a
+  plain function of 15 statements or fewer: move bulk into a static inline
+  helper (OctreeCollision's ClassifyBoxVsPlanes: its 24 corner stores became
+  GetNodeBoxCorners, which put the copy where retail has it and let the unit
+  go Matching). Per-function rawdiff cannot see this; `ninja build/GKREB2/ok`
+  can.
 - **Linkage is a codegen lever.** CodeWarrior aggressively inlines a
   `static` function only when it has exactly one call site. Changing
   `static`/extern or the number of call sites can add or remove an
