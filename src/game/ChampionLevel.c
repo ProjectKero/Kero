@@ -2608,7 +2608,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos, s32 *done) {
     }
 }
 
-static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view);
+static s32 FlyIntroCurve(LevelData *level, SceneView *view);
 
 /**
  * @note Address: 0x800086E4
@@ -2712,7 +2712,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
 
     case 2:
         level->phaseTime += dt;
-        if (FlyChampionIntroCurve(level, view)) {
+        if (FlyIntroCurve(level, view)) {
             level->phaseTime = 0.0f;
             level->phaseStep = 3;
         }
@@ -2737,38 +2737,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
     return LEVEL_PHASE_STAY;
 }
 
-/* Puts the camera at frame 30 * phaseTime of the level's intro curve
- * (introCurve); nonzero once that frame is past the curve's last key. */
-static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
-    s32 *table;
-    CurveChannel channel;
-    f32 out[6];
-    Mtx44 mtx;
-    f32 frame;
-
-    table = level->introCurve;
-    frame = level->phaseTime;
-    frame = 30.0f * frame;
-
-    /* table: a word count (11 words per key), then the keys:
-     * position, then Z/X/Y rotation */
-    channel.keyCount = (u32) (s16) *table / 11;
-    channel.keys = (CurveKey *) (table + 1);
-    channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
-
-    EvaluateCurveChannel(&channel, 6, out, frame);
-
-    view->camera.eye.x = out[0];
-    view->camera.eye.y = out[1];
-    view->camera.eye.z = out[2];
-
-    RotZXYToMtx44(mtx, out[3], out[4], out[5]);
-
-    view->camera.right = *(Vec *) mtx[0];
-    view->camera.up = *(Vec *) mtx[1];
-    view->camera.forward = *(Vec *) mtx[2];
-    return (s32) frame > channel.lastFrame;
-}
+#include "game/FlyIntroCurve.h"
 
 /**
  * @note Address: 0x800085E0
