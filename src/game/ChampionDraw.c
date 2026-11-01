@@ -978,6 +978,8 @@ FloatUvRect g_championBlinkRects[9] = {
     { 86.0f, 39.0f, 110.0f, 71.0f, {  0x2C00, 0x0C00, 0x3800, 0x1C00 } },
 };
 
+/* The ring of each FrogColor, as 0xRRGGBB00: rainbow (computed instead), blue, cyan, green,
+ * yellow, orange, salmon red and a dusky purple. */
 u32 g_playerRingColors[8] = {
     0x00000000, 0x4373ff00, 0x00dcff00, 0x64ff6400, 0xffff6400, 0xffbe0000,
     0xff7c6e00, 0xaa78b400,

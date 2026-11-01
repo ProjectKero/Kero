@@ -217,6 +217,20 @@ extern s16 g_prevGameStateIndex;
 #define ABILITY_FLAG_SCUBA_EVENTS 1  /* does what ITEM_SCUBA_FROG does for the events of subtype-0x42 actors touched in the swing-rotate pose */
 #define ABILITY_FLAG_LAVA_PROOF 2  /* does what ITEM_INSTA_ICE does on lava ground: no lava bounce */
 
+/* A frog's colour, PlayerKindPreset.color: the ring shown in the screen corner and the launch
+ * power multiplier (g_launchSpeedScales) that goes with it. The scripts move it up and down
+ * (SetFrogColor); the HUD ring is the colour named here. */
+typedef enum FrogColor {
+    FROG_COLOR_RAINBOW = 0, /* ring cycles through the colours; the strongest launch (1.2) */
+    FROG_COLOR_BLUE = 1,    /* 1.1 */
+    FROG_COLOR_CYAN = 2,    /* 1.05 */
+    FROG_COLOR_GREEN = 3,   /* the normal colour (1.0) */
+    FROG_COLOR_YELLOW = 4,  /* 0.9 */
+    FROG_COLOR_ORANGE = 5,  /* 0.8 */
+    FROG_COLOR_RED = 6,     /* 0.75 */
+    FROG_COLOR_PURPLE = 7   /* the weakest launch (0.7); the Frocket sets it */
+} FrogColor;
+
 /* One of 15 per-kind player presets (g_playerKindPresets). */
 typedef struct PlayerKindPreset {
     f32 params[9]; /* 0x00: params[0] also seeds the actor target's +0x18 */
@@ -225,7 +239,7 @@ typedef struct PlayerKindPreset {
     u8 abilityFlags; /* 0x26: 1 does what ITEM_SCUBA_FROG does for the events of subtype-0x42 actors
                       * touched in pose 0x13; 2 does what ITEM_INSTA_ICE does on lava (flag 0x1000)
                       * ground: no lava bounce */
-    /* 0x27: the frog's color, 0-7 (3 normal): indexes the 8-entry
+    /* 0x27: the frog's color, a FrogColor (green is normal): indexes the 8-entry
      * g_launchSpeedScales table and the color ring. 0 in the table;
      * SwapActivePlayerActor sets the player's copy to 3 (kind 0xB keeps its
      * strokeIndex instead) and UseStockedItem counts it down. */

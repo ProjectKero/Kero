@@ -1030,7 +1030,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             s32 active;
             s32 i;
 
-            lv->playerStates[lv->activePlayer].nextColor = 3;
+            lv->playerStates[lv->activePlayer].nextColor = FROG_COLOR_GREEN;
             active = lv->activePlayer;
             for (i = 0; i < lv->playerCount; i++, cur++) {
                 if (i == active) {

@@ -895,10 +895,10 @@ s32 TryLandingBounce(Actor *actor, ModelExtraData *obj, u16 surface) {
     {
         PlayerState *ps = &g_levelData->playerStates[g_levelData->activePlayer];
 
-        if (ps->nextColor != 3) {
+        if (ps->nextColor != FROG_COLOR_GREEN) {
             struct PlayerKindPreset *preset;
 
-            ps->preset.color = 3;
+            ps->preset.color = FROG_COLOR_GREEN;
 
             preset = obj->preset;
             if (preset != NULL) {
@@ -3125,14 +3125,14 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, ModelExtraData *extra,
             courseMode = g_levelData->activeItem;
         }
         if (courseMode == ITEM_FROCKET) {
-            slot->nextColor = 7;
+            slot->nextColor = FROG_COLOR_PURPLE;
         }
 
         if (extra->modelKind == 0xC) {
             PlayerKindPreset *owner;
 
-            slot->preset.color = 3;
-            slot->nextColor = 3;
+            slot->preset.color = FROG_COLOR_GREEN;
+            slot->nextColor = FROG_COLOR_GREEN;
             owner = extra->preset;
             if (owner != NULL) {
                 ApplyMovementTextureFrame(extra, owner);
@@ -3141,7 +3141,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *actor, ModelExtraData *extra,
             PlayerKindPreset *owner;
 
             slot->preset.color = slot->nextColor;
-            PlaySfxAtPositionB((slot->nextColor <= 3U ? (s32) SFX_FROG_EAT_LOW_COLOR : (s32) SFX_FROG_EAT_HIGH_COLOR), &actor->pos, 100.0f);
+            PlaySfxAtPositionB((slot->nextColor <= FROG_COLOR_GREEN ? (s32) SFX_FROG_EAT_LOW_COLOR : (s32) SFX_FROG_EAT_HIGH_COLOR), &actor->pos, 100.0f);
             owner = extra->preset;
             if (owner != NULL) {
                 ApplyMovementTextureFrame(extra, owner);
