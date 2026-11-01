@@ -107,16 +107,8 @@ void *DrawUnrolledDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     return data;
 }
 
-/**
- * @note Address: 0x800B9668
- * @note Size: 0x15C
- * @note Match: 100%
- *
- * Draws `count` triangles from 3-index records (0x6 bytes), writing the indices 3 times each.
- *
- * Identical to DrawUnrolledTripledSmallTriStream; the game keeps the copies as separate functions.
- */
-void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+/* The code DrawUnrolledTripledSmallTriStream2, DrawUnrolledTripledSmallTriStream have in common. */
+static inline void * SharedDrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
@@ -134,6 +126,19 @@ void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) 
     }
     GXEnd();
     return data;
+}
+
+/**
+ * @note Address: 0x800B9668
+ * @note Size: 0x15C
+ * @note Match: 100%
+ *
+ * Draws `count` triangles from 3-index records (0x6 bytes), writing the indices 3 times each.
+ *
+ * Identical to DrawUnrolledTripledSmallTriStream; the game keeps the copies as separate functions.
+ */
+void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+    return SharedDrawUnrolledTripledSmallTriStream2(vtxfmt, count, data);
 }
 
 /* The code DrawQuadrupledTriStream2, DrawQuadrupledTriStream have in common. */
@@ -482,23 +487,7 @@ void *DrawNothing31(s32 a, s32 b, void *c) {
  * Identical to DrawUnrolledTripledSmallTriStream2; the game keeps the copies as separate functions.
  */
 void *DrawUnrolledTripledSmallTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
-    s32 i;
-
-    GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
-    for (i = 0; i < count; i++) {
-        GXPosition1x16(data[0]);
-        GXPosition1x16(data[0]);
-        GXPosition1x16(data[0]);
-        GXNormal1x16(data[1]);
-        GXNormal1x16(data[1]);
-        GXNormal1x16(data[1]);
-        GXColor1x16(data[2]);
-        GXColor1x16(data[2]);
-        GXColor1x16(data[2]);
-        data += 3;
-    }
-    GXEnd();
-    return data;
+    return SharedDrawUnrolledTripledSmallTriStream2(vtxfmt, count, data);
 }
 
 /**
