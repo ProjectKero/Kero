@@ -18,6 +18,20 @@
 #include "game/SplatVec.h"
 
 Mtx44 g_boneMatrices[64]; /* indexed by bone */
+
+/**
+ * @note Address: 0x8012B604
+ * @note Size: 0x1E0
+ * @note Match: 100%
+ *
+ * Skins `entry`'s points into `positions` and writes their bounding box to
+ * `outBounds` (min xyz, then max xyz). Past `entry`'s `vertexCount` local
+ * positions is a blend stream: per point a u16 influence count, then that
+ * many {u16 boneIndex; s16 weight} pairs, the weight fixed point with 14
+ * fraction bits (read through GQR6). Each point is the weighted sum of
+ * `g_boneMatrices[boneIndex]` applied to its local position. Hand-written
+ * paired-single code (the influence loop unrolled by two).
+ */
 #ifdef __MWERKS__ // clang-format off
 asm void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *positions) {
     // clang-format off

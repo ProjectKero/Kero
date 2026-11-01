@@ -300,6 +300,14 @@ def find_missing_match(path, measured_cache, fuzzy_map):
         if new_str is None:
             continue
 
+        if re.search(r'^asm\b[^\n(]*\b' + re.escape(fn) + r'\s*\(', text, re.M):
+            # The C fallback of an asm definition that has no doc comment:
+            # the note belongs above the `#ifdef __MWERKS__`, with the
+            # Address and Size lines, which only a person can write.
+            print(f'warning: {path}: asm {fn} has no doc comment with a @note Match: line '
+                  f'(write one above its #ifdef; nothing inserted)', file=sys.stderr)
+            continue
+
         additions.append((path, fn, new_str, line_no, has_comment))
     return additions
 
