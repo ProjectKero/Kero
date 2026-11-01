@@ -329,11 +329,8 @@ game/PicwickScreen.c:
 	.sbss       start:0x8029C0C0 end:0x8029C0C8
 	.sdata2     start:0x8029DB88 end:0x8029DBF0
 
-game/DrawShapeAfterLinkedBillboard.c:
-	.text       start:0x8005FBEC end:0x8005FCD8
-
 game/BubbleGhost.c:
-	.text       start:0x8005FCD8 end:0x80060DE8
+	.text       start:0x8005FBEC end:0x80060DE8
 	.data       start:0x8016B398 end:0x8016B3D0
 	.sdata2     start:0x8029DBF0 end:0x8029DC38
 

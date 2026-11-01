@@ -1,16 +1,22 @@
 #include <dolphin/types.h>
+#include "game/AlignedMtx44.h"
+#include "game/RenderPipeline.h"
+#include "game/Actor.h"
+#include "game/DrawShapePrimitive.h"
+#include "game/RenderPipelineState.h"
+#include "game/ShapeRecord.h"
+#include "game/DrawShapeAfterLinkedBillboard.h"
+#include "game/BillboardNumberActor.h"
+#include "game/ActorShape.h"
+#include "game/BubbleGhostExtraData.h"
 #include <dolphin/mtx.h>
 #include <stddef.h>
-
-#include "game/Actor.h"
 #include "game/DistSqXZ.h"
-#include "game/BubbleGhostExtraData.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/AnimationNodeState.h"
 #include "game/KeroVM.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/ActorAlloc.h"
-#include "game/BillboardNumberActor.h"
 #include "game/AnimationNodeOps.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/ActorMovement.h"
@@ -26,7 +32,6 @@
 #include "game/GadgetEventLogReplay.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
-#include "game/AlignedMtx44.h"
 #include "game/CameraMatrices.h"
 #include "game/ProjectileSweep.h"
 #include "game/Mtx44.h"
@@ -42,11 +47,46 @@
 #include "game/GrabberFlags.h"
 #include "game/StepTracker.h"
 
-
 s16 kBubbleGhostPointTable[2][4] = {
     { 150, 100, 70, 50 },
     { 200, 150, 100, 70 },
 };
+
+/* Artificial: identity, kept for register allocation. */
+static inline Actor *PassActor(Actor *a) {
+    return a;
+}
+
+/* Starts the ghost's hop to its bubble (state 2): the bubble is hidden,
+ * the ghost's own effect fades out and the bubble's fades in. */
+static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
+    extra->state = BUBBLE_GHOST_STATE_HOP_FADE_OUT;
+    extra->bubble->flags |= ACTOR_FLAG_SOLID;
+    StartFadeAnimation(extra->effectA, 2, OnBubbleGhostEffectFaded);
+    StartFadeAnimation(extra->effectB, 1, NULL);
+    extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
+    extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
+}
+
+/* Whether any unfinished player's frog is within 2 of the ghost on the ground plane. */
+static inline BOOL IsAnyFrogNearGhost(Actor *actor) {
+    BOOL near = FALSE;
+    s32 count = g_levelData->playerCount;
+    s32 i;
+
+
+    for (i = 0; i < count; i++) {
+        if (g_levelData->playerStates[i].finished == 0) {
+            Actor *frog = g_levelData->playerStates[i].frog;
+
+            if (DistSqXZ(&frog->pos, &actor->pos) < 4.0f) {
+                near = TRUE;
+                break;
+            }
+        }
+    }
+    return near;
+}
 
 /**
  * @note Address: 0x80060BEC
@@ -378,42 +418,6 @@ s32 OnBubbleGhostBubbleEffectFaded(AnimationFade *fade) {
     return 0;
 }
 
-/* Artificial: identity, kept for register allocation. */
-static inline Actor *PassActor(Actor *a) {
-    return a;
-}
-
-/* Starts the ghost's hop to its bubble (state 2): the bubble is hidden,
- * the ghost's own effect fades out and the bubble's fades in. */
-static inline void StartBubbleGhostHop(BubbleGhostExtraData *extra) {
-    extra->state = BUBBLE_GHOST_STATE_HOP_FADE_OUT;
-    extra->bubble->flags |= ACTOR_FLAG_SOLID;
-    StartFadeAnimation(extra->effectA, 2, OnBubbleGhostEffectFaded);
-    StartFadeAnimation(extra->effectB, 1, NULL);
-    extra->flags &= ~BUBBLE_GHOST_FLAG_EFFECTS_SHOWING;
-    extra->bubble->flags |= ACTOR_FLAG_HIDDEN;
-}
-
-/* Whether any unfinished player's frog is within 2 of the ghost on the ground plane. */
-static inline BOOL IsAnyFrogNearGhost(Actor *actor) {
-    BOOL near = FALSE;
-    s32 count = g_levelData->playerCount;
-    s32 i;
-
-
-    for (i = 0; i < count; i++) {
-        if (g_levelData->playerStates[i].finished == 0) {
-            Actor *frog = g_levelData->playerStates[i].frog;
-
-            if (DistSqXZ(&frog->pos, &actor->pos) < 4.0f) {
-                near = TRUE;
-                break;
-            }
-        }
-    }
-    return near;
-}
-
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
@@ -537,4 +541,39 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         }
         break;
     }
+}
+
+/**
+ * @note Address: 0x8005FBEC
+ * @note Size: 0xEC
+ * @note Match: 100%
+ *
+ * A NodeHandleDrawFn (entry 2 of g_nodeHandleDrawFns), the draw of a Bubble
+ * Ghost's node: before the node's own primitive is drawn, a ghost that is
+ * neither idle nor spinning the player, and whose bubble has not been drawn
+ * yet and whose grab effects are not showing, first draws the shape of its
+ * bonus bubble through DrawBillboardNodePrimitive with Z updates off, once,
+ * and marks that. Channel 0's matrix is restored around it.
+ */
+void DrawShapeAfterLinkedBillboard(Actor *node, void *item, void *vertices) {
+    BubbleGhostExtraData *extra = node->extraData;
+    AlignedMtx44 mtx;
+
+    GetChannelMtx(0, mtx.m);
+    if (extra->state != BUBBLE_GHOST_STATE_IDLE && extra->state != BUBBLE_GHOST_STATE_SPIN) {
+        u16 flags = extra->flags;
+
+        if (!(flags & BUBBLE_GHOST_FLAG_BUBBLE_DRAWN) && !(flags & BUBBLE_GHOST_FLAG_EFFECTS_SHOWING)) {
+            Actor *model = extra->bubble;
+            ShapePrimitive *primitive = &GetActorShape(model)->firstPrimitive;
+
+            SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
+            BindTexture(primitive->textureId);
+            DrawBillboardNodePrimitive(model, primitive);
+            extra->flags |= BUBBLE_GHOST_FLAG_BUBBLE_DRAWN;
+            SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+        }
+    }
+    SetChannelMtx(RS_MTX_MODEL, mtx.m);
+    DrawShapePrimitiveWithVertices(node, item, vertices);
 }
