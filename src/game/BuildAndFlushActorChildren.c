@@ -15,6 +15,7 @@
 #include "game/PsVec.h"
 #include "game/AnimBlendState.h"
 #include "game/ShapeRecord.h"
+#include "game/RenderPipelineState.h"
 
 /* The extraData of a blended render-slot node: three child nodes, each
  * drawing a blend between two shapes. */

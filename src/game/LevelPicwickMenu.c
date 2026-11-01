@@ -28,6 +28,8 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AlphaBlend.h"
 #include "game/SfxIds.h"
+#include "game/DrawItemList.h"
+#include "game/ItemId.h"
 
 
 TexturedRect g_picwickMenuRect = { 0, 0, 640, 480, 0, 0, 16384, -4096 };

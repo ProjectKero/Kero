@@ -64,8 +64,6 @@
 
 #include "game/PlaySfx.h"
 #include "game/TextBanner.h"
-#include "game/CurveKey.h"
-#include "game/CurveChannel.h"
 #include "game/KeroVM.h"
 #include "game/SceneViewCameras.h"
 #include "game/SetUnlockFlag.h"
@@ -2684,6 +2682,8 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
 }
 
 #include "game/FlyIntroCurve.h"
+#include "game/GameSettings.h"
+#include "game/ItemId.h"
 
 /**
  * @note Address: 0x800085E0

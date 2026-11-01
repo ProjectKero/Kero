@@ -5,7 +5,6 @@
 #include "game/Actor.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
-#include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawShapeAfterLinkedBillboard.h"
 #include "game/BillboardNumberActor.h"

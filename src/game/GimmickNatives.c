@@ -103,13 +103,10 @@
 #include "game/StrokePlay.h"
 #include "game/DirtClod.h"
 #include "game/Actor.h"
-#include "game/BlizzardMonsterExtraData.h"
-#include "game/ExplosionExtraData.h"
 #include "game/LevelTransitionParams.h"
 #include "game/PsVec.h"
 #include "game/SceneLight.h"
 #include "game/ShapeRecord.h"
-#include "game/SlimyExtraData.h"
 #include "musyx/musyx.h"
 
 

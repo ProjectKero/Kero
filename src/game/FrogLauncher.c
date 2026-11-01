@@ -9,7 +9,6 @@
 #include "game/Mtx44.h"
 #include "game/ActorMovement.h"
 #include "game/ProjectileSweep.h"
-#include "game/KeroVM.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/Vec3Math.h"
 #include "game/AnimationNodeOps.h"

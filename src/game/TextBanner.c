@@ -13,6 +13,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "game/Quads.h"
 #include "game/VertexFormats.h"
+#include "game/TextureCacheEntry.h"
 
 /* The curves of every banner animation: each glyph is a set of five
  * channels (position, then four corners) over its own key arrays. */

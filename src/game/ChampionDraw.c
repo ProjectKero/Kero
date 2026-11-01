@@ -12,7 +12,6 @@
 #include "game/ParticleBlades.h"
 #include "game/FrontEnd.h"
 #include "game/SaveSlotSelect.h"
-#include "game/TextureCacheEntry.h"
 #include "game/TexBindingCache.h"
 #include "game/ResourceSlotTable.h"
 #include "game/GameStates_3.h"
@@ -51,6 +50,9 @@
 #include "game/VertexFormats.h"
 #include "game/AlphaBlend.h"
 #include "game/SfxIds.h"
+#include "game/DrawItemList.h"
+#include "game/ItemId.h"
+#include "game/LevelTransitionParams.h"
 
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
 #define LEVEL_TEX(k) (&level->textures[k])

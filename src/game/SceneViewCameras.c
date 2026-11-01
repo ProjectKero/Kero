@@ -27,6 +27,7 @@
 #include "game/MathConstants.h"
 #include "game/DinoBird.h"
 #include "game/SceneView.h"
+#include "game/ModelExtraData.h"
 
 f32 kSceneViewCatchUpRate = 5.0f;
 

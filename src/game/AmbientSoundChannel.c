@@ -4,7 +4,6 @@
 #include "musyx/musyx.h"
 #include <stddef.h>
 #include "game/AssetTables.h"
-#include "game/SongBank.h"
 #include "game/LoadLevelThread.h"
 
 /* Makes the requested channel the active one and takes it, phase 1. */

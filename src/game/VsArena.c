@@ -37,6 +37,7 @@
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 #include "game/SfxIds.h"
+#include "game/VsFrog.h"
 
 VsArenaSetupState *g_vsArenaSetupState;
 

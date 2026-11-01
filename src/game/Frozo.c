@@ -8,7 +8,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
-#include "game/KeroVM.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"
 #include "game/ProjectileSweep.h"

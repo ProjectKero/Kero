@@ -10,6 +10,8 @@
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
 #include "game/VertexFormats.h"
+#include "game/RenderPipelineState.h"
+#include "game/TextureCacheEntry.h"
 
 
 

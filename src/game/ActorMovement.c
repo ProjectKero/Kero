@@ -76,6 +76,7 @@
 #include "musyx/musyx.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/ItemId.h"
 
 /* Aims moveDir along the actor's flat motion since the last frame, reversed
  * when it moves against its facing while sinking. */

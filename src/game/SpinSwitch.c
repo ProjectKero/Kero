@@ -18,7 +18,6 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
-#include "game/KeroVM.h"
 #include "game/CarryExtraData.h"
 #include "game/RenderPipeline.h"
 #include "game/CameraMatrices.h"

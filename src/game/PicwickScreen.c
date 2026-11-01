@@ -41,6 +41,7 @@
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
+#include "game/GameSettings.h"
 
 /* Set by ShopMenuGrid when leaving the Shop into Picwick via PAD_BUTTON_X;
  * gates whether PAD_BUTTON_B returns to the Shop or to the course/hub screen. */

@@ -46,6 +46,7 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
+#include "game/ModelExtraData.h"
 
 GashaponState *g_gashaponState;
 

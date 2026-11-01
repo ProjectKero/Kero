@@ -30,6 +30,8 @@
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
 #include "game/DistSqXZ.h"
+#include "game/GrabberFlags.h"
+#include "game/StepTracker.h"
 
 /* The launcher gadget's grab radius, scaled by its actor at init. */
 f32 g_chompGrabRadius = 2.0f;

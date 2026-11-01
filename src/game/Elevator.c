@@ -13,7 +13,6 @@
 #include "game/ModelExtraData.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
-#include "game/KeroVM.h"
 #include "game/UnitAxes.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/CameraMatrices.h"

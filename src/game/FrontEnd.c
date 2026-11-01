@@ -20,7 +20,6 @@
 #include "game/SetLanguageStringTables.h"
 #include "game/TextureCacheEntry.h"
 #include "game/SaveSlotSelect.h"
-#include "game/PsVec.h"
 #include "game/GameState.h"
 #include "game/FrontEndPhase.h"
 #include "game/ScreenFade.h"

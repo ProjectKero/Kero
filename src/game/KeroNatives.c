@@ -94,6 +94,7 @@
 #include "game/WorldHubState.h"
 #include "musyx/musyx.h"
 #include "game/SfxIds.h"
+#include "game/ItemId.h"
 
 /* Per language, the results script's argument holding that language's
  * message, counted back from the end of its arguments. */

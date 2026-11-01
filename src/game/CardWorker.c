@@ -10,6 +10,7 @@
 #include <dolphin/dvd.h>
 #include "dolphin/os/OSSerial.h"
 #include "game/CardWorker.h"
+#include "game/SaveSlotSelectState.h"
 
 /* Queues the job unless the worker is busy: 0 when queued, else the
  * busy worker's last result. */

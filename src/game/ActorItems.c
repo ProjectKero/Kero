@@ -14,6 +14,7 @@
 #include "game/AnimBlendState.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
+#include "game/RenderPipelineState.h"
 
 /**
  * @note Address: 0x80058118

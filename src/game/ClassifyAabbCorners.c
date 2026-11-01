@@ -9,6 +9,7 @@
 #include "game/AccumulateCornerExtents.h"
 #include "game/Actor.h"
 #include "game/AsmQualifier.h"
+#include "game/Scene.h"
 
 /**
  * @note Address: 0x8012C8F4

@@ -37,6 +37,7 @@
 #include "game/ActorShape.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include "game/ItemId.h"
 
 Mtx44 g_rotatingTexMtx;
 

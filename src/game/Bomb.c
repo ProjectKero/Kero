@@ -21,6 +21,7 @@
 #include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/GrabberFlags.h"
 
 static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *extra);
 

@@ -37,6 +37,7 @@
 #include "game/ActorEvent.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
+#include "game/GrabberFlags.h"
 
 DrawItemList g_scratchDrawItemList;
 

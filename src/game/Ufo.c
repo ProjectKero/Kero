@@ -21,7 +21,6 @@
 #include "game/PlaySfx.h"
 #include "game/ActorPool.h"
 #include "game/ActorMovement.h"
-#include "game/KeroVM.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
 #include "game/SfxEmitters.h"

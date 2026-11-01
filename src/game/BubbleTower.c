@@ -16,7 +16,6 @@
 #include "game/ModelExtraData.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
-#include "game/KeroVM.h"
 #include "game/UnitAxes.h"
 #include "game/AlignedMtx44.h"
 #include "game/CameraMatrices.h"

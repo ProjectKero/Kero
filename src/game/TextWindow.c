@@ -13,7 +13,6 @@
 #include "game/TevSlotOption.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/Movie.h"
-#include "game/TexBindingCache.h"
 #include "game/VertexFormats.h"
 extern u8 g_fontAtlasBlob[];
 

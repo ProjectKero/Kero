@@ -19,6 +19,9 @@
 #include "game/SfxIds.h"
 #include <stddef.h>
 #include "game/HelpPopup.h"
+#include "game/DrawItemList.h"
+#include "game/GameSystem.h"
+#include "game/RenderPipelineState.h"
 
 /* The scoreboard message frame per style (DrawNineSliceFrame). */
 ScreenRect g_helpPopupFrames[12] = {

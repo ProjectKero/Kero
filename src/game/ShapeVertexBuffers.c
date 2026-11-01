@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include "game/ModelExtraData.h"
 #include "game/Actor.h"
+#include "game/PoolNodeList.h"
 
 /**
  * @note Address: 0x8012C524

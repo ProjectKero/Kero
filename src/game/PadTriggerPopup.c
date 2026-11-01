@@ -19,6 +19,8 @@
 #include "game/RenderPipelineState.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include "game/DrawItemList.h"
+#include "game/GameSystem.h"
 
 PadTriggerPopupManager *g_padTriggerPopupManager;
 

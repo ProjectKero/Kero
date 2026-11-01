@@ -23,7 +23,6 @@
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/TrampolineExtraData.h"
-#include "game/KeroVM.h"
 #include "game/KeroNatives.h"
 #include "game/fabsf.h"
 #include "dolphin/os/OSCache.h"

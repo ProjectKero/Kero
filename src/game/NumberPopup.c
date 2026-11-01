@@ -22,7 +22,6 @@
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
-#include "game/TextureCacheEntry.h"
 #include "game/BindLevelTexture.h"
 #include "game/AlphaBlend.h"
 

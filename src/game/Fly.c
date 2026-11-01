@@ -11,7 +11,6 @@
 #include "game/Scene.h"
 #include "game/ActorPool.h"
 #include "game/FlyExtraData.h"
-#include "game/FrogLauncher.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
 #include "game/PsVec.h"
@@ -20,7 +19,6 @@
 #include "game/DistSqXZ.h"
 #include "game/ActorTreeOps.h"
 #include "game/SfxEmitters.h"
-#include "game/KeroVM.h"
 #include "game/Vec3Math.h"
 #include "perlin/noise.h"
 #include "game/ActorCode.h"
@@ -32,6 +30,8 @@
 #include "game/ActorEvent.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
+#include "game/ItemId.h"
+#include "game/RenderPipelineState.h"
 
 /* Per-level counts of randomly picked kind 1 and kind 2 flies (InitFly);
  * the kind 2 count is never incremented. */

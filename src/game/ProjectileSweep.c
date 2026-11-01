@@ -39,6 +39,7 @@
 #include "game/OctreeNode.h"
 #include "game/PlaneOutcode.h"
 #include "game/RenderPipelineState.h"
+#include "game/ItemId.h"
 
 SweepQuery g_sweepQuery;
 Vec g_polygonScratch[64];

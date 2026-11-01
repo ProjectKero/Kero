@@ -35,7 +35,6 @@
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/ScrollingBackdrop.h"
-#include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
 #include "game/ActorShape.h"
 #include "game/VsArenaIcon.h"

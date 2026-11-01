@@ -39,6 +39,8 @@
 #include "game/ModelExtraData.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"
+#include "game/GrabberFlags.h"
+#include "game/StepTracker.h"
 
 
 s16 kBubbleGhostPointTable[2][4] = {

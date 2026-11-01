@@ -14,6 +14,7 @@
 #include "dolphin/gx/GXVert.h"
 #include "game/Font.h"
 #include "game/VertexFormats.h"
+#include "game/RenderPipelineState.h"
 
 /**
  * Appends one glyph per elapsed `charInterval`, stopping at the text's

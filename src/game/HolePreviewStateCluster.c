@@ -40,6 +40,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/ActorShape.h"
 #include "game/SfxIds.h"
+#include "game/GameSettings.h"
 
 HolePreviewState *g_holePreviewState;
 
