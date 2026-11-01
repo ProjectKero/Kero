@@ -15,7 +15,10 @@ Files are worked in parallel (one worker per file); each writes its result
 back only when it finishes. Rebuild with ninja afterwards and run the usual
 checks (DOL hash, sync_match_percentages).
 
-An identical object only shows the meaning is unchanged where MWCC's
+An identical object only verifies code the compiler emitted: an edit in an
+unused static inline, an inactive #if branch or a clang fallback is never
+checked, so review those (`*(s32 *) &f` reinterprets a float's bits, while
+`*&f` converts its value). It also only shows the meaning is unchanged where MWCC's
 behaviour is defined. Two kinds of cast are never tried, because removing
 them introduces undefined behaviour MWCC happens to compile the same way:
 a link of a cast chain (`(u8) (s32) f`), and an argument of a call to a
@@ -82,6 +85,14 @@ def unsafe(text, m, variadic):
             break
         i -= 1
     return False
+
+
+COMMENT_RE = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
+
+
+def in_comment(text, pos):
+    """Whether `pos` is inside a comment: a cast quoted in a doc comment must not be edited."""
+    return any(m.start() <= pos < m.end() for m in COMMENT_RE.finditer(text))
 
 
 def compile_cmd(src):
@@ -155,7 +166,7 @@ def sweep_file(job):
             m = (POINTER_CAST_RE if pointers else CAST_RE).search(text, pos)
             if not m:
                 break
-            if unsafe(text, m, variadic):
+            if in_comment(text, m.start()) or unsafe(text, m, variadic):
                 pos = m.end()
                 continue
             cand = text[:m.start()] + text[m.end():]
