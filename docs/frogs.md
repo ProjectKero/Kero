@@ -122,8 +122,9 @@ Twelve fully grown frogs unlock Bottle Cap 0x2D. The ways a frog's stage is set 
 - **Script native `SetFrogGrowth1`/`3`**: the only call in the course scripts is the ship script, which gives **Scrappy**
   at growth 1 together with unlock-mask bit `UNLOCK_MASK_SECRET_1`, the first time its save-value bit 14 is set.
 - **Pending unlocks** (`ApplyPendingUnlocks` in `WorldHub.c`): unlock ids 0x55 and up set the growth of frog `id - 0x4A` to
-  1 when it is not owned, that is frogs 11 to 14 (Fly Guy, Scrappy, King Croaky, Pig Sty). No code in the decompilation
-  writes `pendingUnlocks`.
+  1 when it is not owned, that is frogs 11 to 14 (Fly Guy, Scrappy, King Croaky, Pig Sty). Nothing in the game ever
+  writes `pendingUnlocks`: the retail code has no byte store into its range and no address formed for an indexed write
+  (the only two references are in `UpdateWorldHubUnlockNotices`, which reads and clears it), so this route is dormant.
 - **Picwick menu** (`PicwickScreen.c`): moving a frog out of the party restores growth 3; moving one in clears it to 0.
 
 - **Opponents' offers** (the award scripts `award.db`, `fr_award.db`, `ct_award.db`, `ic_award.db` and `sp_award.db`, one
