@@ -4,7 +4,6 @@
 
 #include "game/AlignedMtx44.h"
 #include "game/AnimSkeleton.h"
-#include "game/PersistentGameState.h"
 #include "game/CameraMatrices.h"
 #include "doom/z_zone.h"
 #include "game/Mtx44Identity.h"
@@ -14,6 +13,9 @@
 #include "game/QuatToMtx44.h"
 #include "dolphin/mtx.h"
 #include "game/AlignedQuaternion.h"
+
+u8 g_boneMatricesPad[0xC]; /* unreferenced: pads the next unit's .bss to its 32-byte alignment */
+Vec g_animChannelOrigin;
 
 /* GetAnimKeyPos and GetAnimKeyRot written out as statements, for
  * SampleAnimBoneTree. */

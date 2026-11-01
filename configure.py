@@ -841,7 +841,6 @@ config.libs = [
             Object(Matching, "game/PlaySfx.c"),
             Object(Matching, "game/SoundSystem.c"),
             Object(Matching, "game/SetUnlockFlag.c"),
-            Object(Matching, "game/PersistentGameState.c"),
             Object(Matching, "game/DolphinRuntimeState.c"),
             Object(Matching, "game/ClassifyAabbCorners.c"),
             Object(Matching, "game/BuildNodeWorldAabbCorners.c"),

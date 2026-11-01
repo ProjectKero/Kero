@@ -4,7 +4,7 @@
 
 #include "game/AlignedMtx44.h"
 #include "game/AnimSkeleton.h"
-#include "game/PersistentGameState.h"
+#include "game/BlendVertexSkinningWeights.h"
 #include "game/AttachPoint.h"
 #include "game/ModelNodeDraw.h"
 #include "game/Actor.h"

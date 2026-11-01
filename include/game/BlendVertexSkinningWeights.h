@@ -11,4 +11,7 @@
  * TestSweepVsStaticMeshEntry). */
 void BlendVertexSkinningWeights(SkinnedMeshEntry *entry, f32 *outBounds, Vec *positions);
 
+/* The posed bone matrices of the skeleton being drawn (PoseActorSkeleton). */
+extern Mtx44 g_boneMatrices[64];
+
 #endif

@@ -1868,15 +1868,13 @@ dolphin/thp/THPDec.c:
 	.sbss       start:0x8029C740 end:0x8029C858
 	.sdata2     start:0x8029FD20 end:0x8029FD40
 
-game/PersistentGameState.c:
-	.bss        start:0x80297590 end:0x8029BC30
-
 dolphin/thp/THPAudio.c:
 	.text       start:0x8012782C end:0x80127D5C
 
 doom/z_zone.c:
 	.text       start:0x80127D5C end:0x801282E4
 	.rodata     start:0x801640A8 end:0x80164108
+	.bss        start:0x80297590 end:0x802975A8
 	.sbss       start:0x8029C858 end:0x8029C860
 
 game/ModelNodeDraw.c:
@@ -1899,10 +1897,12 @@ game/ShapeTable.c:
 
 game/AnimSkeleton.c:
 	.text       start:0x8012A628 end:0x8012B604
+	.bss        start:0x802975A8 end:0x802975C0
 	.sdata2     start:0x8029FD50 end:0x8029FD68
 
 game/BlendVertexSkinningWeights.c:
 	.text       start:0x8012B604 end:0x8012B7E4
+	.bss        start:0x802975C0 end:0x802985C0
 
 game/ShapeSkinning.c:
 	.text       start:0x8012B7E4 end:0x8012C390
@@ -1948,11 +1948,13 @@ game/DvdReadMode.c:
 
 game/StreamBuffer.c:
 	.text       start:0x8012E55C end:0x8012ECC4
+	.bss        start:0x802985C0 end:0x8029A740
 	.sbss       start:0x8029C870 end:0x8029C878
 
 game/GameSystem.c:
 	.text       start:0x8012ECC4 end:0x8012F170
 	.data       start:0x8025EC28 end:0x8025EC40
+	.bss        start:0x8029A740 end:0x8029A810
 	.sbss       start:0x8029C878 end:0x8029C880
 
 game/IndexedElementArray.c:
@@ -1966,6 +1968,7 @@ game/RenderPipeline.c:
 	.text       start:0x8012F710 end:0x80134AC8
 	.rodata     start:0x80164108 end:0x80164140
 	.data       start:0x8025EC40 end:0x8025EDD8
+	.bss        start:0x8029A810 end:0x8029BC30
 	.sdata      start:0x8029BF90 end:0x8029BFA0
 	.sbss       start:0x8029C880 end:0x8029C888
 	.sdata2     start:0x8029FDC0 end:0x8029FDF8

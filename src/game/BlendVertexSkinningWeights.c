@@ -1,6 +1,8 @@
 #include "game/BlendVertexSkinningWeights.h" // IWYU pragma: keep
 #include "game/SkinnedMeshEntry.h" // IWYU pragma: keep
-#include "game/PersistentGameState.h" // IWYU pragma: keep
+#include "game/PsVec.h"
+
+Mtx44 g_boneMatrices[64]; /* indexed by bone */
 
 /**
  * @note Address: 0x8012B604

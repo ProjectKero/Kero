@@ -15,6 +15,8 @@
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/GetStreamBufferLimit.h"
 
+StreamBuffer g_streamBuffers[4];
+
 DvdStreamStatusCallback g_dvdStreamStatusCallback;
 u8 g_streamBufferMask;
 

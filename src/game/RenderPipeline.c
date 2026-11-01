@@ -40,6 +40,8 @@
 #include "dolphin/vi/vifuncs.h"
 #include "dolphin/vi/vitypes.h"
 
+RenderState g_renderState;
+
 Mtx44 g_texIdentityMtx = {
     {1.0f, 0.0f, 0.0f, 0.0f},
     {0.0f, 1.0f, 0.0f, 0.0f},

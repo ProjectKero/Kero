@@ -5,6 +5,8 @@
 #include "game/GameSystem.h"
 #include "game/StreamBuffer.h"
 
+PadSlot PadSlotTable[4];
+
 
 typedef struct { u32 a, b; } RawButtonPair;
 

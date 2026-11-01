@@ -1,6 +1,8 @@
 #include "doom/z_zone.h"
 #include <string.h>
 
+OSMutex zoneMutex;
+
 /* The zone allocator's strings are .rodata in retail. */
 #pragma readonly_strings on
 

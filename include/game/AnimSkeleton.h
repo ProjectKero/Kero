@@ -218,4 +218,7 @@ PSVEC_INLINE void GetAnimKeyRot(register Quaternion *dst, register AnimKeyframe 
 #endif
 }
 
+/* The root position CacheAnimChannelOrigin last returned. */
+extern Vec g_animChannelOrigin;
+
 #endif
