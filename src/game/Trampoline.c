@@ -178,7 +178,7 @@ void ResetSpiderGlobals(void) {
  * actors of the `count` render slot handles that start at 1-based slot
  * `firstSlot`, then remembers `count` in g_spiderLoadCount. The actors are the course's spider models
  * (kind 10: g_spider.msf and the like), which the script places under 1 or 2 random webs; the green
- * and fire courses and space1 to space3 do this.
+ * and fire courses and space1 to space3 do this, always for 1 or 2 spiders (green4 for exactly 1).
  */
 void LoadSpiders(s32 firstSlot, s32 count) {
     s32 i;
