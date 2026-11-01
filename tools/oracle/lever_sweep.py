@@ -56,6 +56,17 @@ change inside the function:
   selects    every ternary and indexwalk at once, alone and after each unpair, and
              then every sink as well (each lever alone ties;
              DrawShapePrimitiveWithVertices needed unpair+sinks+selects)
+  ucast      `x + K` / `x - K` on a signed int local -> `(u32) x + K`: a typecon
+             makes the sum one the optimizer will CSE and hoist, which it never
+             does for a register local plus a constant (DrawVsArenaPlayerRows'
+             row edges: 8 -> 0); each use alone and every use of x at once
+  plushelper `x + K` -> `NextK(x)`, an identity-style inline returning x + K: the
+             inline return is a temp of its own (HandleHelpPopupInput's
+             `index + 1`); each use alone and every use at once
+  castlocal  a call argument `(T *) p` -> a new `T *` local of the enclosing block
+             assigned just before the call: one more inline object, which renumbers
+             the ones made after it (SendMarkerFace's `(ClipVertex *) cursor`:
+             DrawActorMarkerGeometry 2 -> 0)
   twostep, inplace, earlyret, expand
              re-assignment levers (reassign_levers.py): a value built in two
              steps in one local, normalized in place, returned from each branch,
@@ -243,6 +254,7 @@ def levers(fn):
             new = list(lines)
             new[i:i + 1] = [f'{ind}{b2} = {v};', f'{ind}{a} = {v};']
             yield f'chain-split:{i}', '\n'.join(new)
+    yield from newform_levers(fn, lines)
     yield from unvolatile_levers(fn)
     yield from reassign_levers(fn, lines)
     yield from select_levers(fn, lines)
@@ -411,6 +423,102 @@ def loop_spans(lines):
 
 def uses(fn, name):
     return [m.start() for m in re.finditer(r'(?<![\w.>])' + re.escape(name) + r'\b', fn)]
+
+
+INT_TYPES = {'s32', 'int', 's16', 's8', 'signed int', 'short'}
+PLUS_K_RE = r'(?<![\w.>)\]])(?<![-+*/%&|^]\s)(?<![-+*/%&|^])(?<!\(u32\) )({name}) ([+-]) (0x[0-9A-Fa-f]+|\d+)\b(?!\s*[*/%(\[])'
+
+
+def int_locals(lines):
+    """Signed int scalars declared in the text (parameters too): name -> type."""
+    out = {}
+    for v, t in signature_params(lines).items():
+        if t in INT_TYPES:
+            out[v] = t
+    for l in lines:
+        m = is_decl(l)
+        if m and not m.group(4) and m.group(2).strip() in INT_TYPES:
+            out[m.group(3)] = m.group(2).strip()
+    return out
+
+
+def header_index(lines):
+    """The line of the first top-level definition's signature (`... ) {`)."""
+    return next((i for i, l in enumerate(lines) if not l.startswith((' ', '\t', '#', '/', ' *'))
+                 and l.rstrip().endswith(') {')), None)
+
+
+def newform_levers(fn, lines):
+    """ucast, plushelper and castlocal (see the module docstring)."""
+    h = header_index(lines)
+    if h is None:
+        return
+    ints = int_locals(lines)
+    body = lines[h + 1:]
+    for v, t in ints.items():
+        rx = re.compile(PLUS_K_RE.format(name=re.escape(v)))
+        sites = []
+        for i, l in enumerate(body, h + 1):
+            start = 0
+            if is_decl(l):  # only a declaration's initializer
+                start = l.find(' = ') + 3 if ' = ' in l else len(l)
+            sites += [(i, m) for m in rx.finditer(l, start)]
+        if not sites:
+            continue
+        # ucast
+        def cast_at(chosen):
+            new = list(lines)
+            for i, m in sorted(chosen, key=lambda x: (x[0], -x[1].start())):
+                l = new[i]
+                new[i] = l[:m.start()] + '(u32) ' + l[m.start():]
+            return '\n'.join(new)
+        for n, site in enumerate(sites):
+            yield f'ucast:{v}:{n}', cast_at([site])
+        if len(sites) > 1:
+            yield f'ucast:{v}:all', cast_at(sites)
+        # plushelper, one helper per distinct constant
+        for op, k in dict.fromkeys((m.group(2), m.group(3)) for _, m in sites):
+            same = [(i, m) for i, m in sites if (m.group(2), m.group(3)) == (op, k)]
+            hname = f'Lever{"Next" if op == "+" else "Prev"}{v[:1].upper()}{v[1:]}{k}'
+            helper = [f'static inline {t} {hname}({t} v) {{', f'    return v {op} {k};', '}', '']
+            def call_at(chosen):
+                new = list(lines)
+                for i, m in sorted(chosen, key=lambda x: (x[0], -x[1].start())):
+                    l = new[i]
+                    new[i] = l[:m.start()] + f'{hname}({v})' + l[m.end():]
+                return '\n'.join(new[:h] + helper + new[h:])
+            for n, site in enumerate(same):
+                yield f'plushelper:{v}{op}{k}:{n}', call_at([site])
+            if len(same) > 1:
+                yield f'plushelper:{v}{op}{k}:all', call_at(same)
+    # castlocal
+    used = set(idents(fn))
+    cast_rx = re.compile(r'([(,]\s*)\(([A-Z]\w*) \*\) ([A-Za-z_]\w*)(?=\s*[,)])')
+    for i, l in enumerate(lines):
+        if i <= h or not l.rstrip().endswith(';') or is_decl(l) or re.match(r'\s*(for|if|while|return)\b', l):
+            continue
+        for m in cast_rx.finditer(l):
+            typ, src = m.group(2), m.group(3)
+            if not re.search(r'\b[A-Za-z_]\w*\s*\($', l[:m.start(1) + 1]) and m.group(1).strip() != ',':
+                continue  # a parenthesized cast, not a call argument
+            ind = re.match(r'\s*', l).group(0)
+            opener = next((j for j in range(i - 1, h - 1, -1) if lines[j].rstrip().endswith('{')
+                           and len(re.match(r'\s*', lines[j]).group(0)) < len(ind)), None)
+            if opener is None:
+                continue
+            at = opener + 1
+            while at < i and is_decl(lines[at]):
+                at += 1
+            name = typ[:1].lower() + typ[1:]
+            while name in used:
+                name += '2'
+            new = list(lines)
+            new[i] = l[:m.start(1)] + m.group(1) + name + l[m.end():]
+            new.insert(i, f'{ind}{name} = ({typ} *) {src};')
+            new.insert(at, f'{ind}{typ} *{name};')
+            if at == opener + 1:
+                new.insert(at + 1, '')  # a new declaration block: a blank line before the statements
+            yield f'castlocal:{name}:{i}', '\n'.join(new)
 
 
 def value_levers(fn, lines):
