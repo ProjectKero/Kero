@@ -560,13 +560,13 @@ void OpSpawnSalamanderController(KeroFiber *dest, void *stackRaw) {
  */
 void OpSlotGroundPosition(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    f32 values[3];
+    Vec point;
 
-    values[0] = *(f32 *) &stack[-2];
-    values[1] = 0.0f;
-    values[2] = *(f32 *) &stack[-1];
+    point.x = *(f32 *) &stack[-2];
+    point.y = 0.0f;
+    point.z = *(f32 *) &stack[-1];
 
-    SetSalamanderPoint((Actor *) stack[-4], values, stack[-3]);
+    SetSalamanderPoint((Actor *) stack[-4], &point, stack[-3]);
 }
 
 /**
