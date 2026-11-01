@@ -222,6 +222,9 @@ def main():
         for world, who, cost in bought[f]:
             w('| %s | %s | %s | %d |' % (name[f], world, who, cost))
     w('')
+    w('The 1 and 2 after a name are the two fights with that opponent (`CHARACTER_*_1` and `_2`, a slightly different model for the')
+    w('rematch); the offers are keyed on that character id, so a frog tied to "Pan-Pan 2" is only offered after the rematch.')
+    w('')
     w('Every opponent makes one offer in each world, and what it is differs by world. The items are sold the same way (the')
     w('Hypnotron script sells only items):')
     w('')

@@ -142,6 +142,9 @@ Twelve fully grown frogs unlock Bottle Cap 0x2D. The ways a frog's stage is set 
 | Atom | Techtron | Kosmo 2 | 6000 |
 | Flippy | Techtron | Gumbah Goo | 7777 |
 
+The 1 and 2 after a name are the two fights with that opponent (`CHARACTER_*_1` and `_2`, a slightly different model for the
+rematch); the offers are keyed on that character id, so a frog tied to "Pan-Pan 2" is only offered after the rematch.
+
 Every opponent makes one offer in each world, and what it is differs by world. The items are sold the same way (the
 Hypnotron script sells only items):
 
