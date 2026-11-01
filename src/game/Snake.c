@@ -505,7 +505,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             player->pos = pos;
-            if (*(s32 *) rec->extraData & MODEL_ANIM_DONE) {
+            if (((ModelExtraData *) rec->extraData)->flags & MODEL_ANIM_DONE) {
                 st->sfxEmitter = SpawnSfxEmitterActor(SFX_SNAKE_HOLD, rec, 20.0f);
                 st->counter = 0U;
                 SwitchAnimChannel(rec, 4);
@@ -569,7 +569,7 @@ s32 TickSnake(Scene *scene, Actor *actor) {
 
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             player->pos = pos;
-            if (*(s32 *) rec->extraData & MODEL_ANIM_DONE) {
+            if (((ModelExtraData *) rec->extraData)->flags & MODEL_ANIM_DONE) {
                 SwitchAnimChannel(rec, 6);
                 st->state = SNAKE_PHASE_RETREAT_WAIT;
                 StartKeroFiberAt(g_scene->vm, st->eventIndex, (s32) actor, 9);

@@ -245,13 +245,13 @@ static inline void HitSpiderWebSide(TrampolineExtraData *targetExtra, s32 side, 
  * @note Match: 100%
  *
  * A frog lands on a scripted web (code 0x13): unless the level is locked or
- * the frog is flagged 0x80, it is held on the web's nearest spoke (pose 8),
+ * the frog is rewound to a snapshot (MODEL_REWOUND), it is held on the web's nearest spoke (pose 8),
  * and the web starts its press (state 1). Landing in the inner two thirds of
  * the web runs event 1 and SFX_SPIDER_WEB_CATCH_INNER, further out event 2 and SFX_SPIDER_WEB_CATCH_OUTER.
  * Returns 1 when caught, 2 when not, 0 to ignore.
  */
 s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *extra;
+    ModelExtraData *extra;
     TrampolineExtraData *targetExtra;
     s32 result;
     f32 half, dz, dx;
@@ -261,7 +261,7 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
     }
     if (mover != NULL) {
         extra = mover->extraData;
-        if (*(u32 *) extra & 0x80) {
+        if (extra->flags & MODEL_REWOUND) {
             return 0;
         }
 
