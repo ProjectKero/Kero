@@ -104,7 +104,7 @@ typedef struct WorldHubState {
     f32 pulsePhase;   /* 0x08: advances by elapsedFrames*kWorldHubTickSeconds each Update call and wraps at kWorldHubPulsePeriod - same accumulator shape as PlanetSelectState's highlightPulsePhase. UpdateCourseSelectPlanetTilt (substep 5/6) also uses it as a 0..0.5f flash/glow timer while state->phase==5. */
     WidgetRecord *cursorWidget; /* 0x0C: an AllocWidgetRecord-allocated list/cursor widget handle, opened by UpdateCourseSelectSelection's phase-entry setup, closed via SetWidgetRecordCellSize/CloseWidgetRecord/ClearWidgetRecordText */
     PadTriggerPopupRecord *activePopupWidget; /* 0x10: the popup the current phase is polling (GetPadTriggerPopupResult), then releases: the hint menus' SetupHelpPopupWidget boxes and the pause menu's CONTINUE/QUIT and Yes/No popups. Distinct from cursorWidget and helpOverlayHandle. */
-    u32 helpOverlayHandle; /* 0x14: SAME offset/role as PlanetSelectState's own field - an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when helpOverlayWanted becomes 0 */
+    PadTriggerPopupRecord *helpOverlayHandle; /* 0x14: SAME offset/role as PlanetSelectState's own field - an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when helpOverlayWanted becomes 0 */
     s32 modelCount;          /* 0x18: models spawned so far (Init) */
     Actor *models[7]; /* 0x1C: [0] the player (g_courseSelectModels[0]), then one per
                                * g_resolvedCourseHandle template; the characters and planets

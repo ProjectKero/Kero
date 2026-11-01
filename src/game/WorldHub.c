@@ -508,8 +508,8 @@ void ExitWorldHubState(void) {
         state->iconSlots[i].handle = NULL;
     }
 
-    if (state->helpOverlayHandle != 0) {
-        ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
+    if (state->helpOverlayHandle != NULL) {
+        ReleasePadTriggerPopupRecord(state->helpOverlayHandle);
     }
     FREE_IF_USED(state->dvdAssetEntry);
 
@@ -562,12 +562,12 @@ void UpdateWorldHubState(s32 elapsedFrames) {
                 }
 
                 if (state->helpOverlayWanted != 0) {
-                    if (state->helpOverlayHandle == 0) {
-                        state->helpOverlayHandle = (u32) SetupHelpPopupWidget(3, -1, &state->texCache[2]);
+                    if (state->helpOverlayHandle == NULL) {
+                        state->helpOverlayHandle = SetupHelpPopupWidget(3, -1, &state->texCache[2]);
                     }
-                } else if (state->helpOverlayHandle != 0) {
-                    ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
-                    state->helpOverlayHandle = 0;
+                } else if (state->helpOverlayHandle != NULL) {
+                    ReleasePadTriggerPopupRecord(state->helpOverlayHandle);
+                    state->helpOverlayHandle = NULL;
                 }
 
                 TickChampionSceneFrame(scene, frameDt);

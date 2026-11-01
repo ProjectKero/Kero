@@ -8,6 +8,7 @@
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/FrontEndPhase.h"
+#include "game/PadTriggerPopup.h"
 
 /*
  * The front-end state block shared by every g_frontEndPhaseHandlers phase
@@ -97,7 +98,7 @@ typedef struct FrontEndState {
     void *auxBuffer;       /* 0xA0 - another heap buffer, freed like
                             * titleCatBuffer by ExitFrontEndState; nothing
                             * known sets it */
-    void *helpOverlayHandle; /* 0xA4 - the Help message overlay shown while
+    PadTriggerPopupRecord *helpOverlayHandle; /* 0xA4 - the Help message overlay shown while
                             * X is held: created through
                             * `SetupHelpPopupWidget(mask, -1, resourceSlot)`
                             * (the generic message-box allocator) once xHeld

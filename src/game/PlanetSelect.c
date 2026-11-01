@@ -179,8 +179,8 @@ void InitPlanetSelectState(void) {
 void ExitPlanetSelectState(void) {
     SetAmbientSoundChannel(0, 0);
 
-    if ((g_selectScreenState.planetSelect)->helpOverlayHandle != 0) {
-        ReleasePadTriggerPopupRecord((void *) (g_selectScreenState.planetSelect)->helpOverlayHandle);
+    if ((g_selectScreenState.planetSelect)->helpOverlayHandle != NULL) {
+        ReleasePadTriggerPopupRecord((g_selectScreenState.planetSelect)->helpOverlayHandle);
     }
     if ((g_selectScreenState.planetSelect)->dvdAssetEntry != NULL) {
         Z_Free((g_selectScreenState.planetSelect)->dvdAssetEntry);
@@ -245,12 +245,12 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
         }
 
         if (state->helpRequested != 0) {
-            if (state->helpOverlayHandle == 0) {
-                state->helpOverlayHandle = (u32) SetupHelpPopupWidget(4, -1, &state->texCacheEntry178);
+            if (state->helpOverlayHandle == NULL) {
+                state->helpOverlayHandle = SetupHelpPopupWidget(4, -1, &state->texCacheEntry178);
             }
-        } else if (state->helpOverlayHandle != 0) {
-            ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
-            state->helpOverlayHandle = 0;
+        } else if (state->helpOverlayHandle != NULL) {
+            ReleasePadTriggerPopupRecord(state->helpOverlayHandle);
+            state->helpOverlayHandle = NULL;
         }
 
         TickChampionSceneFrame(scene, dt);

@@ -2,6 +2,7 @@
 #define _GAME_PLANETSELECTSTATE
 
 #include <dolphin/types.h>
+#include "game/PadTriggerPopup.h"
 #include "game/WorldHubCourse.h"
 #include "game/CompareLevelTransitionParamRecords.h"
 #include "game/GameSystem.h"
@@ -38,7 +39,7 @@ typedef struct PlanetSelectState {
     f32 highlightPulsePhase; /* 0x08: advances by elapsedFrames/30 each Update call (real elapsed seconds, NOT a per-catch-up-tick value), wraps at 12*pi (~37.699, 37.69911f), and feeds a periodic blend (via SinPoly) into a pulsing red-tinted TEV color applied to a single BindTexture'd 2D quad - a highlight-glow pulse on the 2D tab quads. The planet carousel itself is turned by RotateWorldCarousel, not by this field. */
     WidgetRecord *widget; /* 0x0C: an AllocWidgetRecord-allocated UI widget/panel, used by PlanetSelectPickPhase to show the selected planet's name and description (via SetWidgetRecordText). Allocated on phase 0's own first tick (state->phaseStarted==0), freed (CloseWidgetRecord) and NULLed the moment a pick is confirmed. */
     u8 pad10[0x14 - 0x10]; /* 0x10: unconfirmed */
-    u32 helpOverlayHandle; /* 0x14: an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when state->helpRequested becomes 0 */
+    PadTriggerPopupRecord *helpOverlayHandle; /* 0x14: an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when state->helpRequested becomes 0 */
     u8 pad18[0x38 - 0x18]; /* 0x18: unconfirmed */
     PadSlot *pads[4]; /* 0x38: this frame's 4 cached PadSlot pointers, refreshed every catch-up tick (same shape as VsArenaSetupState.pads/HolePreviewState.pads) */
     u8 pad48[0xA0 - 0x48]; /* 0x48: unconfirmed */
