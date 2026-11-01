@@ -866,17 +866,10 @@ game/CopySceneViewCamera.c:
 game/Movie.c:
 	.text       start:0x800BEC50 end:0x800BF0A8
 
-game/HelpPopupCallback.c:
-	.text       start:0x800BF0A8 end:0x800BF0FC
-
-game/DrawHelpPopup.c:
-	.text       start:0x800BF0FC end:0x800BFC14
-	.data       start:0x80250130 end:0x80250268
+game/HelpPopup.c:
+	.text       start:0x800BF0A8 end:0x800C0294
+	.data       start:0x80250130 end:0x802502B0
 	.sdata2     start:0x8029EE88 end:0x8029EEB0
-
-game/SetupHelpPopupWidget.c:
-	.text       start:0x800BFC14 end:0x800C0294
-	.data       start:0x80250268 end:0x802502B0
 
 game/DrawNineSliceFrame.c:
 	.text       start:0x800C0294 end:0x800C07FC

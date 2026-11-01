@@ -813,9 +813,7 @@ config.libs = [
             Object(NonMatching, "game/WidgetRecords.c"),  # one retail TU: the widget-record functions share one .sdata2 pool
             Object(Matching, "game/CopySceneViewCamera.c"),
             Object(Matching, "game/Movie.c"),
-            Object(Matching, "game/HelpPopupCallback.c"),
-            Object(Matching, "game/DrawHelpPopup.c"),
-            Object(Matching, "game/SetupHelpPopupWidget.c"),
+            Object(Matching, "game/HelpPopup.c"),
             Object(Matching, "game/DrawNineSliceFrame.c"),
             Object(Matching, "game/VsArena.c"),
             Object(Matching, "game/SoundTestStateCluster.c"),
