@@ -196,7 +196,7 @@ static void BindSlotShapeTexture(s32 slotIndex);
  * is enabled, else 0.
  */
 void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
-    int i;
+    s32 i;
     u32 row = playerIndex * 0x11;
 
     for (i = 0; i < 0x11; i++) {
@@ -228,8 +228,8 @@ void InitVsSetupState(void) {
     VsSetupWizard *w;
     AlignedMtx44 unusedMtx;
     VsWizardIcon *icon;
-    int i;
-    int saveFlags32;
+    s32 i;
+    s32 saveFlags32;
     u8 saveFlags33;
 
     w = Z_Malloc(sizeof(*w));
@@ -246,9 +246,9 @@ void InitVsSetupState(void) {
 
     if (g_actorTable[0] != NULL) {
         Actor *slot = g_actorTable[0];
-        int iconId = slot->shapeIndex;
+        s32 iconId = slot->shapeIndex;
         ShapeRecord *shape = scene->shapeTable->entries[iconId].shape;
-        int texIndex = shape->firstPrimitive.textureId;
+        s32 texIndex = shape->firstPrimitive.textureId;
         DrawItemList *msgSlot = GetTextureCacheSlot(g_renderState.texBindingCache, texIndex);
         u8 alpha;
 
@@ -536,7 +536,7 @@ static inline SaveSlotData *CurrentSaveSlot(void) {
 void ExitVsSetupState(void) {
     LevelTransitionPlayerRecord *players = g_levelTransitionParams.players;
     SaveSlotData *slot = CurrentSaveSlot();
-    int i;
+    s32 i;
 
     for (i = 0; i < 4; i++) {
         slot->stockedItems[0] = players[i].stockedItems[0];
@@ -566,7 +566,7 @@ void ExitVsSetupState(void) {
  * row of `gridCursor` in a 5-wide grid. Any other sub-state does nothing.
  */
 void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
-    int state = wizard->subState;
+    s32 state = wizard->subState;
 
     switch (state) {
     case VS_WIZARD_SUB_PICK_LIST:
@@ -598,7 +598,7 @@ void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
 s32 StickToDpad(VsSetupWizard *wizard, s32 slot) {
     VsSetupWizard *w = wizard;
     PadSlot *pad = w->pads[slot];
-    int input = 0;
+    s32 input = 0;
 
     if (w == NULL) {
         return 0;
@@ -660,8 +660,8 @@ s32 StickToDpad(VsSetupWizard *wizard, s32 slot) {
  * from 4-17, never 15.
  */
 void FillVsPickList(LevelTransitionPlayerRecord *player) {
-    int first;
-    int second;
+    s32 first;
+    s32 second;
 
     do {
         first = MTRandom() % 14 + 4;
@@ -691,8 +691,8 @@ void FillVsPickList(LevelTransitionPlayerRecord *player) {
  */
 void BuildVsPlayerOrder(VsSetupWizard *wizard) {
     VsSetupWizard *w = wizard;
-    int i;
-    int count;
+    s32 i;
+    s32 count;
 
     for (i = count = 0; i < 4; i++) {
         if (w != NULL && w->pads[i]->err != PAD_ERR_NO_CONTROLLER) {
@@ -731,23 +731,23 @@ static inline u8 GetOrderedPad(VsSetupWizard *wizard, int index) {
  * done their picks go to g_levelTransitionParams.players[].stockedItems.
  */
 void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
-    int padTrig;
+    s32 padTrig;
     f32 current;
     f32 x;
     f32 y;
     VsWizardIcon *pickIcons;
     VsWizardIcon *gridIcons;
-    int pickedItem;
-    int pickRowBase;
-    int tickIndex;
-    int tick;
+    s32 pickedItem;
+    s32 pickRowBase;
+    s32 tickIndex;
+    s32 tick;
     ApproachValue *iconTicker;
     ApproachValue *tween;
     int orderIndex;
-    int rowIndex;
-    int i;
-    int scanIndex;
-    int foundNext;
+    s32 rowIndex;
+    s32 i;
+    s32 scanIndex;
+    s32 foundNext;
     u8 phase;
     u8 gridCursor;
     u8 optionCursor;
@@ -761,11 +761,11 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
     u8 pickerItem;
     u8 groupCandidate;
     u8 activePlayer;
-    int padCursor;
+    s32 padCursor;
     u8 exitReasonValue;
     VsWizardIcon *pickIcon;
     VsWizardIcon *gridIcon;
-    int foundPlayer;
+    s32 foundPlayer;
     VsWizardIcon *lastPickIcon;
 
     for (rowIndex = 0; rowIndex < catchUpFrames; rowIndex++) {
@@ -1145,7 +1145,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
         case VS_WIZARD_PHASE_TRANSITION:
             wizard->startDelay = (wizard->startDelay - (1.0f / 30.0f));
             if (wizard->startDelay < 0.0f) {
-                int nextActive;
+                s32 nextActive;
 
                 foundPlayer = 0;
                 nextActive = 0;
@@ -1204,7 +1204,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 catchUpFrames) {
             gridIcons = wizard->itemIcons[activePlayer];
             pickIcons = &wizard->icons[68 + pickRowBase];
             if (padTrig & PAD_BUTTON_START) {
-                int nextActive;
+                s32 nextActive;
 
                 wizard->playerPanelX[activePlayer].target = -640.0f;
                 wizard->playerPanelX[activePlayer].rate = 0.3f;
@@ -1522,13 +1522,13 @@ static inline f32 VsTrackCenter(f32 offset) {
  */
 void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
     f32 progress = wizard->panelX[2].current;
-    int i;
+    s32 i;
 
     if (wizard->noHumanPlayer != 0) {
         int x0 = (128.0f + progress);
         int x1 = (512.0f + progress);
-        int x2;
-        int x3;
+        s32 x2;
+        s32 x3;
 
         DrawQuadAtCorners(&g_vsSetupWizardRects[6], 1, x0, 0x164, x1, 0x1A4);
         DrawQuadAtCorners(&g_vsSetupWizardRects[7], 1, x0, 0x144, x1, 0x164);
@@ -1563,7 +1563,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             }
         }
         {
-            int sel = wizard->slotCursor;
+            s32 sel = wizard->slotCursor;
             f32 spread = wizard->slotScale[sel].current;
             f32 dy = 40.0f * spread;
             f32 selProgress = progress + (sel * 0x60);
@@ -1596,7 +1596,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             }
         }
         {
-            int sel = wizard->slotCursor;
+            s32 sel = wizard->slotCursor;
             f32 spread = wizard->slotScale[sel].current;
             f32 dy = 40.0f * spread;
             f32 selProgress = progress + (sel * 0x60);
@@ -1629,7 +1629,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             }
         }
         {
-            int sel = wizard->slotCursor;
+            s32 sel = wizard->slotCursor;
             f32 spread = wizard->slotScale[sel].current;
             f32 dy = 40.0f * spread;
             f32 selProgress = progress + (sel * 0x60);
@@ -1650,11 +1650,11 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
 
 /* The 9x6 tiled background grid, phase-scrolled by the frame count. */
 static inline void DrawVsSetupWizardBackdrop(VsSetupWizard *wizard) {
-    int row, col;
+    s32 row, col;
 
     for (col = 0; col < 9; col++) {
         for (row = 0; row < 6; row++) {
-            int scroll = wizard->frameCount;
+            s32 scroll = wizard->frameCount;
 
             DrawQuadAtCorners(&g_vsSetupWizardRects[0], 1,
                                (scroll & 0x7f) + ((row - 1) << 7), (col << 6) - (scroll & 0x3f),
@@ -1665,9 +1665,9 @@ static inline void DrawVsSetupWizardBackdrop(VsSetupWizard *wizard) {
 
 /* Loops that compute nothing: `counter` is read before it is ever written. */
 static inline void RunVsSetupWizardIdleLoops(void) {
-    int counter;
-    int n;
-    int i2;
+    s32 counter;
+    s32 n;
+    s32 i2;
 
     for (n = 0; n < 4; n++) {
         for (i2 = 0; i2 < (counter >> 1); i2++) {
@@ -1678,7 +1678,7 @@ static inline void RunVsSetupWizardIdleLoops(void) {
 
 /* ASSIGN PLAYERS page: one join icon, row strip and pad badge per player. */
 static inline void DrawVsSetupWizardJoinSlots(VsSetupWizard *wizard, f32 base) {
-    int i;
+    s32 i;
 
     for (i = 0; i < wizard->optionCursor + 1; i++) {
         f32 panelY;
@@ -1718,7 +1718,7 @@ static inline void DrawVsSetupWizardJoinSlots(VsSetupWizard *wizard, f32 base) {
 
         {
             s32 order = wizard->playerOrder[i];
-            int fixedWidth = (order > 3) ? 0x50 : 0x40;
+            s32 fixedWidth = (order > 3) ? 0x50 : 0x40;
             f32 panelX = (89.0f + base) + (i * 0x98) +
                          g_vsWizardJoinSlotX[wizard->optionCursor][i];
 
@@ -1730,12 +1730,12 @@ static inline void DrawVsSetupWizardJoinSlots(VsSetupWizard *wizard, f32 base) {
 
 /* One item-pick panel's 17 enabled-item icons. */
 static inline void DrawVsSetupWizardItemIcons(VsSetupWizard *wizard, f32 base) {
-    int i;
+    s32 i;
 
     for (i = 0; i < 0x11; i++) {
-        int x = g_vsWizardIconPos[i].x + 0x20;
-        int itemId = wizard->itemEnabled[i];
-        int y = g_vsWizardIconPos[i].y - 4;
+        s32 x = g_vsWizardIconPos[i].x + 0x20;
+        s32 itemId = wizard->itemEnabled[i];
+        s32 y = g_vsWizardIconPos[i].y - 4;
 
         if (itemId != 0) {
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x35 + itemId], 1,
@@ -1751,8 +1751,8 @@ static inline void DrawVsSetupWizardOptionToggles(VsSetupWizard *wizard, f32 bas
     for (i = 0; i < 4; i++) {
         int y = 0x94 + i * 0x50;
         f32 scale = wizard->optionScale[i].current;
-        int dy = (24.0f * scale);
-        int dx = (20.0f * scale);
+        s32 dy = (24.0f * scale);
+        s32 dx = (20.0f * scale);
 
         DrawQuadAtCorners(&g_vsSetupWizardRects[0x16 + i], 1, ((83.0f + base) - dx), y - dy,
                            ((83.0f + base) + dx), dy + y);
@@ -1786,24 +1786,24 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[1], 1, (159.0f + base), 0x45);
         {
-            int dx = (24.0f * wizard->scoringChoices[0].scale.current);
+            s32 dx = (24.0f * wizard->scoringChoices[0].scale.current);
             f32 dy = 214.0f + base;
 
             DrawQuadAtCorners(&g_vsSetupWizardRects[2], 1, dy, 0xb9 - dx,
                                (dy + (s32) (184.0f * wizard->scoringChoices[0].scale.current)), dx + 0xb9);
         }
         {
-            int dx = (24.0f * wizard->scoringChoices[1].scale.current);
+            s32 dx = (24.0f * wizard->scoringChoices[1].scale.current);
             f32 dy = 215.0f + base;
 
             DrawQuadAtCorners(&g_vsSetupWizardRects[3], 1, dy, 0xfc - dx,
                                (dy + (s32) (216.0f * wizard->scoringChoices[1].scale.current)), dx + 0xfc);
         }
         {
-            int dxA = (24.0f * wizard->scoringChoices[0].scale.current);
+            s32 dxA = (24.0f * wizard->scoringChoices[0].scale.current);
             f32 dy = 217.0f + base;
-            int dxB;
-            int x = dy;
+            s32 dxB;
+            s32 x = dy;
 
             DrawQuadAtCorners(&g_vsSetupWizardRects[4], 1, x, 0xb5 - dxA,
                                (dy + (s32) (176.0f * wizard->scoringChoices[0].scale.current)), dxA + 0xb5);
@@ -1814,8 +1814,8 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         {
             int left;
             int right;
-            int mid;
-            int mid2;
+            s32 mid;
+            s32 mid2;
 
             left = (128.0f + base);
             right = (512.0f + base);
@@ -1871,7 +1871,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (267.0f + base), 0x31);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (231.0f + base), 0x54);
         {
-            int x = (29.0f + base);
+            s32 x = (29.0f + base);
 
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x32], 1, x, 0xad);
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x33], 1, x, 0x17f);
@@ -1887,7 +1887,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (267.0f + base), 0x31);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (231.0f + base), 0x54);
         {
-            int x = (29.0f + base);
+            s32 x = (29.0f + base);
 
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x32], 1, x, 0xad);
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x33], 1, x, 0x17f);
@@ -1903,7 +1903,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (267.0f + base), 0x31);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (231.0f + base), 0x54);
         {
-            int x = (29.0f + base);
+            s32 x = (29.0f + base);
 
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x32], 1, x, 0xad);
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x33], 1, x, 0x17f);
@@ -1919,7 +1919,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x30], 1, (267.0f + base), 0x31);
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x31], 1, (231.0f + base), 0x54);
         {
-            int x = (29.0f + base);
+            s32 x = (29.0f + base);
 
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x32], 1, x, 0xad);
             DrawQuadOffsetXY(&g_vsSetupWizardRects[0x33], 1, x, 0x17f);
@@ -1934,8 +1934,8 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
     /* Another loop whose count is never used. */
     if (wizard->panelX[3].current < 640.0f && wizard->panelX[3].current > -640.0f) {
-        int i;
-        int limit = wizard->setupPlayer;
+        s32 i;
+        s32 limit = wizard->setupPlayer;
 
         for (i = 0; i <= limit; i++) {
             if (i > wizard->optionCursor) {

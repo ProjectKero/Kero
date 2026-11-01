@@ -531,7 +531,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
     }
 
     {
-        int tick;
+        s32 tick;
 
         for (tick = 0; tick < 0xF; tick++) {
             DrawColoredQuad(&g_picwickFrameRects[0x49 + tick], 1, (u8) (s32) (255.0f * (state->tabPanels[2].level * state->optionTicks[tick].level)) | 0xFFFF0000 | 0xFF00);
@@ -735,7 +735,7 @@ void DrawPicwickScreenBackdrop(PicwickScreen *state) {
 
 /* The stocked item badges at the stock icons. */
 static inline void DrawPicwickStockBadges(PicwickScreen *state, SaveSlotData *saveSlot) {
-    int i;
+    s32 i;
 
     for (i = 0; i < 5; i++) {
         u8 count = saveSlot->stockedItems[i];
@@ -748,7 +748,7 @@ static inline void DrawPicwickStockBadges(PicwickScreen *state, SaveSlotData *sa
 
 /* The party frog badges at the party icons. */
 static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *saveSlot) {
-    int i;
+    s32 i;
 
     for (i = 0; i < 3; i++) {
         u8 count = saveSlot->partyFrogs[i];
@@ -776,7 +776,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     s32 x;
     TexturedRect *tab;
     Actor *slotActor;
-    int i;
+    s32 i;
 
     ResetRenderState();
     SetScreenRenderState();
@@ -1095,8 +1095,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 /* Unstock the item under the cursor: the later stock slots close
                  * the gap, the item slides back to its grid place (or the slot
                  * empties when none are held), and its count goes up (to 99). */
-                int cursor;
-                int pickedIdx = saveSlot->stockedItems[state->stockCursor] - 1;
+                s32 cursor;
+                s32 pickedIdx = saveSlot->stockedItems[state->stockCursor] - 1;
                 u8 stock;
 
                 state->stockCount--;
@@ -1332,8 +1332,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             }
             if (inputBits & PAD_BUTTON_A) {
                 if (state->partyCount > 1) {
-                    int last = saveSlot->partyFrogs[state->partyCursor] - 1;
-                    int i;
+                    s32 last = saveSlot->partyFrogs[state->partyCursor] - 1;
+                    s32 i;
 
                     saveSlot->frogGrowth[last] = 3;
                     state->partyCount--;

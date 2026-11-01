@@ -308,7 +308,7 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
 
 /* Unlocks frog `bit` when either Bottle Cap `a` or `b` (in the same byte of
  * the slot's caps) is collected. */
-static inline void UnlockFrogByCaps(VsArenaSetupState *state, SaveSlotData *slot, int a, int b, int bit) {
+static inline void UnlockFrogByCaps(VsArenaSetupState *state, SaveSlotData *slot, s32 a, s32 b, s32 bit) {
     s32 caps = slot->bottleCaps[a >> 3];
 
     if ((caps & (1 << (a & 7))) || (caps & (1 << (b & 7)))) {
@@ -349,7 +349,7 @@ void InitVsArenaState(void) {
     AlignedColor4f colorEnd;
     int item;
     int n;
-    int i;
+    s32 i;
 
     state = Z_Malloc(sizeof(*state));
     g_vsArenaSetupState = state;
