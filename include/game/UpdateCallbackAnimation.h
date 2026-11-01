@@ -17,7 +17,7 @@
 #include "game/ShapeRecord.h"
 #include "game/AnimationNodeState.h"
 #include "game/Animation.h"
-#include "game/UpdateFollowAnimation.h"
+#include "game/FollowAnimation.h"
 
 void UpdateCallbackAnimation(Actor *actor, AnimationNodeState *motion, f32 dt);
 

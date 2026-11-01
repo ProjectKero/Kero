@@ -25,7 +25,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/FastSqrt.h"
-#include "game/StartFollowLimitTimer.h"
+#include "game/FollowAnimation.h"
 #include "game/SfxEmitters.h"
 #include "game/MTRandom.h"
 #include "game/ShapeSkinning.h"

@@ -1,12 +1,11 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 #include "game/AnimationNodeState.h"
-#include "game/UpdateFollowAnimation.h"
 #include "game/PsVec.h"
 #include "game/ReleasePoolNodeTree.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
-#include "game/StartFollowLimitTimer.h"
+#include "game/FollowAnimation.h"
 
 /**
  * @note Address: 0x8008786C

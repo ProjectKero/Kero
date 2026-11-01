@@ -19,7 +19,7 @@
 #include "game/UpdateCallbackAnimation.h"
 #include "game/Animation.h"
 #include "game/AnimationNodeOps.h"
-#include "game/UpdateFollowAnimation.h"
+#include "game/FollowAnimation.h"
 
 void UpdateMatrixSpinAnimation(Actor *node, AnimationNodeState *state, f32 dt);
 Actor *AttachMatrixSpinAnimation(Actor *owner, s32 kind);

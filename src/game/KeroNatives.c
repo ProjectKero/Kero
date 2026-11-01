@@ -71,7 +71,6 @@
 #include "game/QuatToMtx44.h"
 #include "game/ActorTreeOps.h"
 #include "game/ShapeSkinning.h"
-#include "game/MergeAabbTreeRecursive.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GameSystem.h"
 #include "game/WidgetRecords.h"

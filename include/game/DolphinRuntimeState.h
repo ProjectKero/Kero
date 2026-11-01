@@ -7,7 +7,7 @@
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
 #include <dolphin/os.h>
-#include "game/CardFileRecordScan.h"
+#include "game/CardWorker.h"
 #include <dolphin/mtx.h>
 #include "game/OctreeNode.h"
 #include "game/PlaneOutcode.h"

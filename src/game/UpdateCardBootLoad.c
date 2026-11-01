@@ -4,8 +4,7 @@
 
 #include "game/UpdateCardBootLoad.h"
 #include "game/main.h"
-#include "game/CardWorkerThread.h"
-#include "game/CardWorkerStateGetters.h"
+#include "game/CardWorker.h"
 #include "game/GameBoot.h"
 
 /**

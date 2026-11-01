@@ -20,7 +20,7 @@
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
-#include "game/SortLevelTransitionPlayers.h"
+#include "game/LevelTransition.h"
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/WorldHubCourse.h"
 #include "doom/z_zone.h"

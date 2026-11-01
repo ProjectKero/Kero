@@ -7,6 +7,8 @@
 #include "game/DepthSortedDrawList.h"
 #include "game/Scene.h"
 
+Actor *SpawnGlowRingNode(void);
+
 struct ParticleTask;
 
 /* Shows the level's glow rings at `pos` for two seconds. `unused` is passed

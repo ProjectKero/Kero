@@ -26,7 +26,6 @@
 #include "game/SkyDome.h"
 #include "game/CameraMatrices.h"
 #include "game/SceneCamera.h"
-#include "game/BuildNodeWorldAabbCorners.h"
 #include "game/PsVec.h"
 #include "game/KeroVM.h"
 #include "game/Vec3Math.h"

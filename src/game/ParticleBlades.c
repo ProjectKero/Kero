@@ -26,7 +26,6 @@
 #include "game/DrawQuadBatchNode.h"
 #include "game/DrawShapeAfterLinkedBillboard.h"
 #include "game/DrawShapePrimitiveListed.h"
-#include "game/DrawShapePrimitiveListedFlagged.h"
 #include "game/DrawShapePrimitiveWithVerticesBlended.h"
 #include "game/DrawWeightBlendedActor.h"
 #include "game/ElectricBall.h"

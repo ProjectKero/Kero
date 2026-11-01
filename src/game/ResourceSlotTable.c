@@ -5,7 +5,7 @@
 #include "game/TextureCatalog.h"
 #include "game/AssetTables.h"
 #include "doom/z_zone.h"
-#include "game/LoadDvdAssetEntry.h"
+#include "game/LoadLevelThread.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "game/TexObjCache.h"
 #include "game/TextureCacheEntry.h"

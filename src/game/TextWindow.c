@@ -7,7 +7,7 @@
 #include "game/Font.h"
 #include "game/SetTextWindowBuffer.h"
 #include <stddef.h>
-#include "game/LoadDvdAssetEntry.h"
+#include "game/LoadLevelThread.h"
 #include "game/ResetFontAtlas.h"
 #include "game/RenderPipeline.h"
 #include "game/TextData.h"

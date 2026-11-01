@@ -17,7 +17,6 @@
 #include "game/CurveKey.h"
 #include "game/EvaluatePackedCurve.h"
 #include "game/Scene.h"
-#include "game/SpawnGlowRingNode.h"
 #include "game/ActorTreeOps.h"
 #include "game/ParticleTasks.h"
 

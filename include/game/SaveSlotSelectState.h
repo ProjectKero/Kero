@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 #include <dolphin/card.h>
-#include "game/CardFileRecordScan.h"
+#include "game/CardWorkerState.h"
 #include "game/PadTriggerPopup.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"

@@ -1,11 +1,10 @@
 #include <stdlib.h>
-#include "game/CompareLevelTransitionParamRecords.h"
 #include "game/SaveSlotState.h"
-#include "game/SortLevelTransitionPlayers.h"
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
 #include "game/WorldHubCourse.h"
 #include <dolphin/types.h>
+#include "game/LevelTransition.h"
 
 /**
  * @note Address: 0x800850E0

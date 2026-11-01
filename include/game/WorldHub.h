@@ -17,7 +17,7 @@
 #include <dolphin/mtx.h>
 #include "game/PadTriggerPopup.h"
 #include "game/WorldHubCourse.h"
-#include "game/CompareLevelTransitionParamRecords.h"
+#include "game/LevelTransition.h"
 #include "game/Actor.h"
 #include "game/DrawQuad.h"
 #include "game/WorldHubState.h"

@@ -15,7 +15,7 @@
 #include "game/GameSystem.h"
 #include "game/GameState.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
-#include "game/LoadAndPlayAmbientTrackFromDvd.h"
+#include "game/AmbientTrack.h"
 #include "game/MusicTracks.h"
 #include "game/Scene.h"
 #include "doom/z_zone.h"

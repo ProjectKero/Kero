@@ -14,7 +14,7 @@
 #include "game/GameSystem.h"
 #include "game/SaveSlotSelectPhases.h"
 #include <stddef.h>
-#include "game/CardFileRecordScan.h"
+#include "game/CardWorker.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/WidgetRecord.h"

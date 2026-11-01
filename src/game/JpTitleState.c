@@ -30,7 +30,7 @@
 #include "doom/z_zone.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
-#include "game/LoadDvdAssetEntry.h"
+#include "game/LoadLevelThread.h"
 #include "game/TextureCacheFade.h"
 #include "dolphin/gx/GXEnum.h"
 #include "game/TextureCacheEntry.h"

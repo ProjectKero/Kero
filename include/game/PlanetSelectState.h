@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
 #include "game/WorldHubCourse.h"
-#include "game/CompareLevelTransitionParamRecords.h"
+#include "game/LevelTransition.h"
 #include "game/GameSystem.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"

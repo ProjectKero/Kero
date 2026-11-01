@@ -5,7 +5,7 @@
 #include "game/ResolveCourseHandle.h"
 #include "game/Scene.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/LoadDvdAssetEntry.h"
+#include "game/LoadLevelThread.h"
 #include "doom/z_zone.h"
 #include "game/AppendShapeTableEntry.h"
 #include "game/DrawItemList.h"
@@ -13,8 +13,7 @@
 #include "game/TexObjCache.h"
 #include "game/LoadPoolNodeTree.h"
 #include "game/KeroVM.h"
-#include "game/StopAmbientTrack.h"
-#include "game/LoadAndPlayAmbientTrackFromDvd.h"
+#include "game/AmbientTrack.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ShapeRecord.h"
 

@@ -1,17 +1,15 @@
 #include <dolphin/types.h>
-#include "game/CardWorkerThread.h"
 #include <dolphin/card.h>
 #include "game/GetCardXferred.h"
 #include "dolphin/os/OSMutex.h"
 #include <string.h>
 #include "game/CardWorkerState.h"
-#include "game/CardFileRecordScan.h"
 #include "dolphin/os/OSCache.h"
 #include "dolphin/os/OSThread.h"
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include "dolphin/os/OSSerial.h"
-#include "game/CardWorkerStateGetters.h"
+#include "game/CardWorker.h"
 
 /* Queues the job unless the worker is busy: 0 when queued, else the
  * busy worker's last result. */

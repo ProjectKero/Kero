@@ -4,7 +4,7 @@
 #include "game/ParticleTask.h"
 #include "game/Actor.h"
 #include "game/ActorTreeOps.h"
-#include "game/StartFollowLimitTimer.h"
+#include "game/FollowAnimation.h"
 #include "game/Smushy.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/DrawPlayerMarkerBillboard.h"

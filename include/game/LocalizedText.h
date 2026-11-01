@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
 #include "game/ChampionLevel.h"
-#include "game/HelpPopupCallback.h"
+#include "game/HelpPopup.h"
 #include "game/DrawQuad.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/GameSystem.h"

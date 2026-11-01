@@ -6,6 +6,13 @@
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 
+struct Actor;
+
+/* Produces the 8 world-space corners of a Actor's own local AABB -
+ * see game/BuildNodeWorldAabbCorners.c's own doc comment. Shared by 2 real
+ * callers that used to each hand-copy their own separate extern for it. */
+void BuildNodeWorldAabbCorners(Vec *out, struct Actor *node, Mtx44 scratch);
+
 s32 ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes);
 struct SceneView;
 s32 ClassifyNodeWorldAabbCorners(struct SceneView *view, Actor *node, s32 planeCount, Plane *planes);

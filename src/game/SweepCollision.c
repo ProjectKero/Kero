@@ -43,7 +43,6 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
-#include "game/BuildNodeWorldAabbCorners.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/AccumulateCornerExtents.h"
 #include "game/SweepQuery.h"

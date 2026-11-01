@@ -6,6 +6,8 @@
 #include <dolphin/mtx.h>
 #include "game/ParseResourceBlobAndComputeBounds.h"
 
+void MergeAabbTreeRecursive(Actor *parent, Actor *node);
+
 struct Actor;
 
 struct ActorPool;

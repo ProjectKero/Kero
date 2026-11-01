@@ -19,7 +19,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/LevelPlayerProximity.h"
 #include "game/GameState.h"
-#include "game/StartFollowLimitTimer.h"
+#include "game/FollowAnimation.h"
 #include "game/SfxEmitters.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/DrawPlayerMarkerBillboard.h"

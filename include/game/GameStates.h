@@ -5,7 +5,7 @@
 #include "game/LanguageMenu.h"
 #include "game/FrontEnd.h"
 #include "game/SetLanguageStringTables.h"
-#include "game/CardFileRecordScan.h"
+#include "game/CardWorker.h"
 #include "game/GameBoot.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"

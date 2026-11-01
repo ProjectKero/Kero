@@ -3,6 +3,7 @@
 #include "game/MathConstants.h"
 
 #include "game/AsmQualifier.h"
+#include "game/Mtx44.h"
 
 const f32 kZeroFloat;
 

@@ -6,8 +6,7 @@
 #include "game/GameState.h"
 #include "game/PsVec.h"
 #include "game/Mtx44.h"
-#include "game/IsInLocalBox.h"
-#include "game/IsInLocalRadius.h"
+#include "game/IsInLocal.h"
 
 /**
  * @note Address: 0x8009987C

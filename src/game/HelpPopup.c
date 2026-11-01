@@ -1,6 +1,4 @@
 #include <dolphin/types.h>
-#include "game/HelpPopupCallback.h"
-#include "game/DrawHelpPopup.h"
 #include "game/PadTriggerPopup.h"
 #include "game/AlignedMtx44.h"
 #include "game/LocalizedText.h"
@@ -20,7 +18,7 @@
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"
 #include <stddef.h>
-#include "game/SetupHelpPopupWidget.h"
+#include "game/HelpPopup.h"
 
 /* The scoreboard message frame per style (DrawNineSliceFrame). */
 ScreenRect g_helpPopupFrames[12] = {

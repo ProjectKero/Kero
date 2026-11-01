@@ -15,7 +15,7 @@
 #include "game/Animation.h"
 #include "game/AnimationNodeOps.h"
 #include "game/SpinAnimation.h"
-#include "game/UpdateFollowAnimation.h"
+#include "game/FollowAnimation.h"
 #include "game/AnimationProgress.h"
 #include "game/PsVec.h"
 #include "game/QuatMath.h"

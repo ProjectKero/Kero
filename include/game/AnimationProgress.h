@@ -9,7 +9,7 @@
 #include "game/Animation.h"
 #include "game/AnimationNodeOps.h"
 #include "game/SpinAnimation.h"
-#include "game/UpdateFollowAnimation.h"
+#include "game/FollowAnimation.h"
 #include "game/fabsf.h"
 
 /* Whether a timed motion still has anything to do. */

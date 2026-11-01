@@ -6,7 +6,7 @@
 #include "game/AnimationNodeState.h"
 #include "game/UpdateCallbackAnimation.h"
 #include "game/Animation.h"
-#include "game/UpdateFollowAnimation.h"
+#include "game/FollowAnimation.h"
 #include <dolphin/mtx.h>
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"

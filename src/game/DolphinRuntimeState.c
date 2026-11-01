@@ -9,6 +9,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/WidgetRecord.h"
 #include "musyx/musyx.h"
+#include "game/DolphinRuntimeState.h"
 
 /* The game's first block of uninitialized globals. Each later file's
  * globals are defined in that file. */

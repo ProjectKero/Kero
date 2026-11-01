@@ -7,7 +7,7 @@
 #include <stddef.h>
 
 #include "game/Actor.h"
-#include "game/MergeAabbTreeRecursive.h"
+#include "game/ActorTreeOps.h"
 #include "game/WorldHub.h"
 #include "game/GameState.h"
 #include "game/SweepCollision.h"

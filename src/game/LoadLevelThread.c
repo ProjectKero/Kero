@@ -2,7 +2,6 @@
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/LoadLevelThread.h"
-#include "game/WorkerThread.h"
 #include "game/GameState.h"
 #include "dolphin/os/OSThread.h"
 #include <dolphin/os/OSFastCast.h>
@@ -14,18 +13,16 @@
 #include "game/DvdReadMode.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelTransitionParams.h"
-#include "game/LoadAndPlayAmbientTrackFromDvd.h"
+#include "game/AmbientTrack.h"
 #include "game/ChampionDraw.h"
 #include "game/Scene.h"
 #include "game/AssetTables.h"
 #include "game/ModelExtraData.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/ActorTreeOps.h"
-#include "game/StopAmbientTrack.h"
 #include "game/ActorSlots.h"
 #include "musyx/musyx.h"
 #include <stddef.h>
-#include "game/LoadDvdAssetEntry.h"
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/InflateBuffer.h"
 
