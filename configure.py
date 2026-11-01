@@ -830,7 +830,6 @@ config.libs = [
             Object(Matching, "game/SetUnlockFlag.c"),
             Object(Matching, "game/DolphinRuntimeState.c"),
             Object(Matching, "game/ClassifyAabbCorners.c"),
-            Object(Matching, "game/BuildNodeWorldAabbCorners.c"),
             Object(Matching, "game/ActorPool.c"),
             Object(Matching, "game/DvdReadMode.c"),
             Object(Matching, "game/Quat.c"),
