@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/card.h>
+#include "game/CardFileRecordScan.h"
 #include "game/SaveSlotSelectState.h"
 
 /* `fileStat` is really the caller's own pre-populated CARDStat (its
@@ -17,7 +18,7 @@ s32 SubmitCardFormatJob(s32 channel);
 /* (Re)scans the whole CARD directory into `data` (a CARD_MAX_FILE-sized
  * buffer) and rebuilds g_cardWorkerState.records from scratch (through
  * ScanCardFileRecords); see game/CardWorkerJobs.c's own doc comment. */
-s32 SubmitCardScanRecordsJob(s32 channel, void *data);
+s32 SubmitCardScanRecordsJob(s32 channel, CardFileRecord *data);
 s32 SubmitCardUnmountJob(s32 channel);
 s32 SubmitCardMountJob(s32 channel, void *workArea);
 

@@ -84,7 +84,7 @@ s32 SubmitCardUnmountJob(s32 channel) {
  * directory cache into `data` (CARD_MAX_FILE CardFileRecords). Unlike the
  * read/write jobs it doesn't snapshot GetCardXferred().
  */
-s32 SubmitCardScanRecordsJob(s32 channel, void *data) {
+s32 SubmitCardScanRecordsJob(s32 channel, CardFileRecord *data) {
     s32 result;
     s32 zero;
 

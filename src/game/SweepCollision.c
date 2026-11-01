@@ -2266,12 +2266,11 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
  * convention). `x`/`y` are per-call tuning values (push-radius grow and
  * Y-band grow respectively).
  */
-void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, Actor *actor, Vec *pt) {
-    void **arr = array;
+void ResolveCircleOverlapXZ(s32 count, Actor **array, f32 x, f32 y, Actor *actor, Vec *pt) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        Actor *cand = arr[i];
+        Actor *cand = array[i];
         ModelExtraData *nested;
         f32 pushFactor;
         f32 delta[3] __attribute__((aligned(8)));

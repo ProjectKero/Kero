@@ -35,7 +35,7 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node);
 s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *node, ShapeRecord *shape);
 s32 TestLocalSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal);
 s32 TestVerticalProbeVsActor(Actor *node, Actor *mover, Vec *pos, Vec *out, f32 threshold);
-void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, struct Actor *actor, Vec *pt);
+void ResolveCircleOverlapXZ(s32 count, struct Actor **array, f32 x, f32 y, struct Actor *actor, Vec *pt);
 s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold);
 s32 ResolveSweepVsCapsuleNode(struct Actor *node, struct SweepQueryContext *ctx, s32 canStepUp, f32 threshold, f32 yPad);
 s32 ResolveSweepVsQuadFootprint(Actor *node, struct Actor *ref, void *pos, f32 *outT, f32 radius, f32 yPad);
