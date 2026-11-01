@@ -824,16 +824,10 @@ game/main.c:
 	.bss        start:0x80264698 end:0x802689C0
 	.sdata2     start:0x8029ED28 end:0x8029ED38
 
-game/CardWorkerThread.c:
-	.text       start:0x800AE754 end:0x800AF1D4
+game/CardWorker.c:
+	.text       start:0x800AE754 end:0x800AFC50
 	.data       start:0x8024FD18 end:0x8024FD40
 	.bss        start:0x802689C0 end:0x80268D40
-
-game/CardFileRecordScan.c:
-	.text       start:0x800AF1D4 end:0x800AFC08
-
-game/CardWorkerStateGetters.c:
-	.text       start:0x800AFC08 end:0x800AFC50
 
 game/GroundHeightProbes.c:
 	.text       start:0x800AFC50 end:0x800B08E8

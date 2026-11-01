@@ -681,9 +681,7 @@ config.libs = [
             Object(Matching, "game/NormalizeVec2InPlace.c"),
             Object(Matching, "game/RenderPipeline.c"),
             Object(Matching, "game/ActorTreeOps.c"),
-            Object(Matching, "game/CardWorkerThread.c"),
-            Object(Matching, "game/CardFileRecordScan.c"),
-            Object(Matching, "game/CardWorkerStateGetters.c"),
+            Object(Matching, "game/CardWorker.c"),
             Object(Matching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
             Object(Matching, "game/ParticlePools.c"),
             Object(Matching, "game/TouchMammothEventChild.c"),
