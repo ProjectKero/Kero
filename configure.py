@@ -811,7 +811,6 @@ config.libs = [
             Object(Matching, "game/DrawPrimitiveStreams.c"),
             Object(Matching, "game/NopCluster_800B9C20.c"),
             Object(NonMatching, "game/WidgetRecords.c"),  # one retail TU: the widget-record functions share one .sdata2 pool
-            Object(Matching, "game/PadTriggerPopup.c"),
             Object(Matching, "game/CopySceneViewCamera.c"),
             Object(Matching, "game/Movie.c"),
             Object(Matching, "game/HelpPopupCallback.c"),
@@ -980,7 +979,7 @@ config.libs = [
             Object(Matching, "game/MergeAabbTreeRecursive.c"),
             Object(Matching, "game/TextureCacheFade.c"),
             Object(Matching, "game/ResourceSlotTable.c"),
-            Object(Matching, "game/DrawPadTriggerPopupNone.c"),
+            Object(Matching, "game/PadTriggerPopup.c"),
             Object(Matching, "game/UpdateSceneViewIdle.c"),
             Object(Matching, "game/OverlayFade.c"),
             Object(Matching, "game/HolePreviewStateCluster.c"),

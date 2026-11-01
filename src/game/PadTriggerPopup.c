@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
+#include "game/DrawPadTriggerPopupNone.h"
+#include "game/PadTriggerPopup.h"
 #include <string.h>
-
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/TevSlotOption.h"
 #include "game/TextLayout.h"
-#include "game/PadTriggerPopup.h"
 #include "game/PsVec.h"
 #include "doom/z_zone.h"
 #include "game/GameState.h"
@@ -13,7 +13,6 @@
 #include "game/PlayUISound.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
-#include "game/DrawPadTriggerPopupNone.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"
 #include "dolphin/gx/GXVert.h"
@@ -753,4 +752,14 @@ void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 opennes
         frame = &g_padTriggerPopupFrames[record->style];
         DrawTextCenteredInBox(color, pos.x, y, pos.z, record->items[i].text, frame->width, frame->height, -1);
     }
+}
+
+/**
+ * @note Address: 0x800BB8B4
+ * @note Size: 0x4
+ * @note Match: 100%
+ *
+ * Draws nothing.
+ */
+void DrawPadTriggerPopupNone(PadTriggerPopupRecord *record, s32 texture, f32 openness) {
 }

@@ -844,11 +844,8 @@ game/WidgetRecords.c:
 	.sbss       start:0x8029C188 end:0x8029C190
 	.sdata2     start:0x8029EDA0 end:0x8029EDE0
 
-game/DrawPadTriggerPopupNone.c:
-	.text       start:0x800BB8B4 end:0x800BB8B8
-
 game/PadTriggerPopup.c:
-	.text       start:0x800BB8B8 end:0x800BCB44
+	.text       start:0x800BB8B4 end:0x800BCB44
 	.data       start:0x802500B0 end:0x802500C0
 	.sdata      start:0x8029BDC0 end:0x8029BDC8
 	.sbss       start:0x8029C190 end:0x8029C198
