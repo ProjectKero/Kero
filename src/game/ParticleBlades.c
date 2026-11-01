@@ -1,8 +1,8 @@
+#include "game/DrawEmptyParticleItem.h"
+#include "game/Actor.h"
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <stddef.h>
-
-#include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/BladeTask.h"
 #include "game/CameraMatrices.h"
@@ -22,7 +22,6 @@
 #include "game/DepthSortedDrawList.h"
 #include "game/DirtClod.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/DrawEmptyParticleItem.h"
 #include "game/DrawParticleLines.h"
 #include "game/DrawQuadBatchNode.h"
 #include "game/DrawShapeAfterLinkedBillboard.h"
@@ -138,6 +137,38 @@ NodeHandleDrawFn g_nodeHandleDrawFns[6] = {
     DrawShapePrimitiveWithVerticesBlended, NULL,
 };
 
+/* The quad blend state: fog off, lighting off, the task's texture, additive
+ * blending, alpha test and Z update from the task's flag 0x2000. Returns
+ * whether fog was on. */
+static inline s32 SetChannelQuadBlendState(ParticleTask *task) {
+    s32 fogWasOn;
+
+    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
+    if (fogWasOn != 0) {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
+    }
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
+    if (task->texture == -1U) {
+        ResolveParticleTaskManagerTexture(task, task->textureName);
+    }
+    BindTexture(NO_TEXTURE);
+    SetTexObjByIndex(0, task->texture);
+    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
+    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
+    DisableTexCoordGen(0, 0, 4, 0x3C);
+    SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    SetTexCoordGenCount(1);
+    SetSlotOption(0, 4, 5);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+    return fogWasOn;
+}
+
 /**
  * @note Address: 0x800ABD74
  * @note Size: 0x60
@@ -212,38 +243,6 @@ s32 SetActorTexturedBlendState(void *ctx) {
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
 
     return tmp;
-}
-
-/* The quad blend state: fog off, lighting off, the task's texture, additive
- * blending, alpha test and Z update from the task's flag 0x2000. Returns
- * whether fog was on. */
-static inline s32 SetChannelQuadBlendState(ParticleTask *task) {
-    s32 fogWasOn;
-
-    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
-    if (fogWasOn != 0) {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
-    }
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
-    if (task->texture == -1U) {
-        ResolveParticleTaskManagerTexture(task, task->textureName);
-    }
-    BindTexture(NO_TEXTURE);
-    SetTexObjByIndex(0, task->texture);
-    SetChannelParams(0, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
-    SetChannelParams(2, CHANNEL_FIELD_ENABLE | CHANNEL_FIELD_AMB_SRC | CHANNEL_FIELD_AMB_COLOR | CHANNEL_FIELD_MAT_SRC, 0, GX_SRC_REG, 0, GX_SRC_VTX);
-    DisableTexCoordGen(0, 0, 4, 0x3C);
-    SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-    SetTexCoordGenCount(1);
-    SetSlotOption(0, 4, 5);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, TRUE);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_ONE);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, TRUE);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, GX_GREATER);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    return fogWasOn;
 }
 
 /**
@@ -338,7 +337,6 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
 }
-
 
 /**
  * @note Address: 0x800AB21C
@@ -437,4 +435,14 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
     }
     SetRenderOption(RENDER_OPTION_CULL_MODE, GX_CULL_BACK);
+}
+
+/**
+ * @note Address: 0x800AB218
+ * @note Size: 0x4
+ * @note Match: 100%
+ *
+ * Draws nothing.
+ */
+void DrawEmptyParticleItem(struct SceneView *view, Actor *node, void *item) {
 }

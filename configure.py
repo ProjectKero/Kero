@@ -959,7 +959,6 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/DrawEmptyParticleItem.c"),
             Object(Matching, "game/ParticleBlades.c"),
             Object(Matching, "game/Scene.c"),
             Object(Matching, "game/ActorMarkerQueue.c"),
