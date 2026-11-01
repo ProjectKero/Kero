@@ -573,11 +573,8 @@ game/Tube.c:
 	.text       start:0x80086A24 end:0x800876C4
 	.sdata2     start:0x8029E5E8 end:0x8029E608
 
-game/UpdateFollowAnimation.c:
-	.text       start:0x800876C4 end:0x80087844
-
-game/StartFollowLimitTimer.c:
-	.text       start:0x80087844 end:0x8008787C
+game/FollowAnimation.c:
+	.text       start:0x800876C4 end:0x8008787C
 	.sdata2     start:0x8029E608 end:0x8029E610
 
 game/SpawnPositionedEmitter.c:
