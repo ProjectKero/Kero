@@ -25,6 +25,11 @@ typedef enum BonusBubbleState {
     BONUS_BUBBLE_GONE = 2     /* hidden */
 } BonusBubbleState;
 
+/* OpInitBonusBubble's second argument: the bubble's points. With this bit set it is a multiplier bubble,
+ * and the low 15 bits are its factor (2 or 3): popping it makes the combo (combo + 1) * factor - 1,
+ * at most 3, and scores nothing. */
+#define BONUS_BUBBLE_MULTIPLIER 0x8000
+
 /* Actor.extraData of a bonus bubble (codes 0x1F, 0x25 and 0x42; InitBonusBubble):
  * a soap bubble worth points that wobbles round the position and scale it
  * started with and pops when the frog hits it. Only the fields the code

@@ -391,6 +391,17 @@ GETTER_FLAGS = {'GetActorFlags': ACTOR_FLAGS, 'GetModelFlags': MODEL_FLAGS,
                 'GetMappedPressedButtonValue': BUTTON_FLAGS, 'GetMappedHeldButtonValue': BUTTON_FLAGS}
 
 
+def bonus_points_expr(e):
+    """OpInitBonusBubble's points word: bit 0x8000 marks a multiplier bubble whose low bits are the factor."""
+    if e.kind == 'const' and isinstance(e.val, int) and e.val & 0x8000:
+        return E('BONUS_BUBBLE_MULTIPLIER | %d' % (e.val & 0x7FFF), 3)
+    return e
+
+
+# handler: (index of the packed argument, how to print it)
+PACKED_ARGS = {'InitBonusBubble': (1, bonus_points_expr)}
+
+
 def flags_expr(e, names):
     """A constant flags mask (`64 | 0x20000000`) by flag name, unnamed bits in hex."""
     if not re.fullmatch(r'(0x[0-9A-Fa-f]+|\d+)( \| (0x[0-9A-Fa-f]+|\d+))*', e.s):
@@ -419,6 +430,9 @@ def native_call(name, args):
     if name in FLAG_ARGS and len(args) > FLAG_ARGS[name][0]:
         i, names = FLAG_ARGS[name]
         args = args[:i] + [flags_expr(args[i], names)] + args[i + 1:]
+    if name in PACKED_ARGS and len(args) > PACKED_ARGS[name][0]:
+        i, fn = PACKED_ARGS[name]
+        args = args[:i] + [fn(args[i])] + args[i + 1:]
     if name in ENUM_ARGS and len(args) > ENUM_ARGS[name][0]:
         i, names = ENUM_ARGS[name]
         args = args[:i] + [enum_expr(args[i], names)] + args[i + 1:]

@@ -2557,7 +2557,7 @@ void OpInitEventBonusBubble(KeroFiber *record, s32 *stack) {
 
     flags = stack[-1];
     if (flags != 0) {
-        if (flags & 0x8000) {
+        if (flags & BONUS_BUBBLE_MULTIPLIER) {
             ((BonusBubbleExtraData *) actor->extraData)->points = flags & 0x7FFF;
             ((BonusBubbleExtraData *) actor->extraData)->multiplier = 1;
         } else {

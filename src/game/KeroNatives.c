@@ -1675,7 +1675,7 @@ void OpInitBonusBubble(KeroFiber *record, s32 *stack) {
         InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BONUS_BUBBLE);
 
         if (stack[-1] != 0) {
-            if (stack[-1] & 0x8000) {
+            if (stack[-1] & BONUS_BUBBLE_MULTIPLIER) {
                 BonusBubbleExtraData *p = actor->extraData;
 
                 p->points = (stack[-1] & 0x7fff);
