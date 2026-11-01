@@ -2,7 +2,7 @@
 #include <stddef.h>
 
 #include "game/LoadPoolNodeTree.h"
-#include "game/AllocActorSlot.h"
+#include "game/ActorPool.h"
 #include "game/Actor.h"
 #include "doom/z_zone.h"
 #include "game/PsVec.h"

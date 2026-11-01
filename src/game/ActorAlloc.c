@@ -6,7 +6,7 @@
 #include "game/ShapeRecord.h"
 #include "game/MathConstants.h"
 #include "game/Scene.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/ActorTreeOps.h"
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"

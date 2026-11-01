@@ -2,7 +2,7 @@
 
 #include "doom/z_zone.h"
 #include "game/Actor.h"
-#include "game/AllocActorSlot.h"
+#include "game/ActorPool.h"
 #include "game/AnimSkeleton.h"
 #include "game/AssetTables.h"
 #include "game/GetStreamBufferLimit.h"

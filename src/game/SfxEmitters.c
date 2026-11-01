@@ -7,7 +7,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"
 #include "game/SfxEmitters.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/Scene.h"
 #include "musyx/musyx.h"
 

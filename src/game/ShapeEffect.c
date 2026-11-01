@@ -3,7 +3,7 @@
 
 #include "game/ActorCode.h"
 #include "game/Actor.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
 #include "game/ShapeEffect.h"

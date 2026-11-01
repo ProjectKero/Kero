@@ -23,7 +23,7 @@
 #include "game/ShapeSkinning.h"
 #include "game/GroundProbe.h"
 #include "game/SfxEmitters.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/ModelExtraData.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/Scene.h"

@@ -11,7 +11,7 @@
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
 #include "game/MTRandom.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/Scene.h"
 #include "game/TrigPoly.h"
 #include "game/SfxEmitters.h"

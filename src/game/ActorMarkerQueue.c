@@ -1,13 +1,9 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/ActorMarkerQueue.h"
-#include "game/AllocActorMarkerQueue.h"
 #include "doom/z_zone.h"
 #include "dolphin/gx/GXEnum.h"
-#include "game/ResetActorMarkerQueue.h"
 #include "game/IndexedElementArray.h"
-#include "game/ClearActorMarkerQueue.h"
-#include "game/QueueActorMarkerNode.h"
 #include <stddef.h>
 #include "game/Scene.h"
 #include "game/Vec3Math.h"

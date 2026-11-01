@@ -26,7 +26,7 @@
 #include "game/CameraMatrices.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/TransformPoints.h"
 #include "game/MotionSweep.h"
 #include "game/ModelExtraData.h"

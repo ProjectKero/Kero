@@ -19,7 +19,7 @@
 #include "game/UfoExtraData.h"
 #include "game/CarryExtraData.h"
 #include "game/PlayUISound.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
 #include "game/ResetLevelExitGlobals.h"

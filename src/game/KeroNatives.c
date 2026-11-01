@@ -59,7 +59,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Tube.h"
 #include "game/PoolNodeList.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/ShapeTexAnimAlloc.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"

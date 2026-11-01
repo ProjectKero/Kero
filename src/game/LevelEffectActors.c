@@ -5,10 +5,9 @@
 #include "game/LevelEffectActors.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/ActorTrails.h"
-#include "game/AllocActorSlot.h"
 #include "game/Actor.h"
 
 /**

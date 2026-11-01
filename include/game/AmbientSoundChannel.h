@@ -28,4 +28,8 @@ extern void *g_songBankBuffer;
  * Real storage/definition lives in game/DolphinRuntimeState.c. */
 extern AmbientSoundChannelState g_ambientSoundChannelState[8];
 
+void FadeMusicStreamVolume(s32 targetVolume, s32 durationMs);
+
+void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed);
+
 #endif

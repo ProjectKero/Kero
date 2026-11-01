@@ -42,7 +42,7 @@
 #include "game/Vec3Math.h"
 #include "game/KeroVM.h"
 #include "game/ProjectileSweep.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/TouchMammothEventChild.h"
 #include "game/DispatchActorHit.h"

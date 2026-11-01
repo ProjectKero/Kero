@@ -1,7 +1,7 @@
 #include <stddef.h>
 
 #include "game/ReleasePoolNodeTree.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/Actor.h"
 
 /**

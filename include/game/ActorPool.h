@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/PoolNodeList.h"
 
 struct ShapeTable;
 
@@ -16,5 +17,23 @@ typedef struct ActorPool {
     Actor *freeList;               /* 0xC: freed slots, linked through Actor.listNext */
     Actor slots[1];                /* 0x10, `capacity` of them */
 } ActorPool;
+
+struct ActorPool *AllocActorPool(s32 count);
+
+Actor *AllocActorSlot(ActorPool *pool);
+
+struct ActorPool;
+
+void ReleaseAllPoolNodesInArray(struct ActorPool *ctx);
+
+void ReleaseActor(ActorPool *actorPool, Actor *node);
+
+/* Called with each pool node ReleaseActor or ReleaseAllPoolNodesInArray
+ * frees, before the free. */
+typedef void (*PoolNodeReleaseFunc)(void *node);
+
+extern PoolNodeReleaseFunc g_poolNodeReleaseHook;
+
+void SetPoolNodeReleaseHook(PoolNodeReleaseFunc hook);
 
 #endif

@@ -9,7 +9,7 @@
 #include "game/TransposeMtx44InPlace.h"
 #include "game/Fly.h"
 #include "game/Scene.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/FlyExtraData.h"
 #include "game/FrogLauncher.h"
 #include "game/ResetLevelExitGlobals.h"

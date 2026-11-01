@@ -3,7 +3,7 @@
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/MeshBurstExtraData.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/MeshParticleBurst.h"
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"

@@ -5,7 +5,7 @@
 #include "game/GrassBurstExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/MtxRowConcat.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/TrigPoly.h"

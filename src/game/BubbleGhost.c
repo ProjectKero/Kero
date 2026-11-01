@@ -31,7 +31,7 @@
 #include "game/ProjectileSweep.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/RotatePoint.h"
 #include "game/TransformPoints.h"
 #include "game/ActorCode.h"

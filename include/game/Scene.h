@@ -10,10 +10,6 @@
 #include "game/ResetModelKeyTable.h"
 #include "game/TexObjCache.h"
 #include "game/ActorMarkerQueue.h"
-#include "game/AllocActorMarkerQueue.h"
-#include "game/ClearActorMarkerQueue.h"
-#include "game/QueueActorMarkerNode.h"
-#include "game/ResetActorMarkerQueue.h"
 #include <dolphin/mtx.h>
 #include "game/KeroVM.h"
 #include "game/AlignedMtx44.h"

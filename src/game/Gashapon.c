@@ -31,7 +31,7 @@
 #include "game/SaveSlotState.h"
 #include "game/KeroNatives.h"
 #include "game/GetItemPurchaseCount.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"

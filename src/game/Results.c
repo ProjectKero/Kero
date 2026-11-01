@@ -39,7 +39,7 @@
 #include "game/TextLinePair.h"
 #include "game/FrontEnd.h"
 #include "game/PoolNodeList.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/AssetTables.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/ActorTreeOps.h"

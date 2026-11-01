@@ -95,7 +95,6 @@ GameStateEntry g_gameStates[23] = {
 #include "game/SeedRandomState.h"
 #include "game/Scene.h"
 #include "game/StartDvdDriveStatusThread.h"
-#include "game/UpdateAmbientSoundChannelAndMusicStream.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/RandomAndFloatSplitUtils.h"
 

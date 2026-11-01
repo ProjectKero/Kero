@@ -25,4 +25,12 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue);
 
 void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale);
 
+ActorMarkerQueue *AllocActorMarkerQueue(s32 capacity);
+
+ActorMarkerQueue *ClearActorMarkerQueue(ActorMarkerQueue *queue);
+
+void QueueActorMarkerNode(ActorMarkerQueue *queue, Actor *node);
+
+void ResetActorMarkerQueue(ActorMarkerQueue *queue);
+
 #endif

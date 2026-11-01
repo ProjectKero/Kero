@@ -14,7 +14,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/NumberPopup.h"
 #include "game/PsVec.h"
-#include "game/ReleasePoolNode.h"
+#include "game/ActorPool.h"
 #include "game/RenderPipelineState.h"
 #include "game/ScaleMtx44Rows3.h"
 #include "game/Scene.h"

@@ -1,15 +1,10 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "doom/z_zone.h"
-#include "game/AllocActorPool.h"
 #include "game/ActorPool.h"
 #include <stddef.h>
-#include "game/ReleaseAllPoolNodesInArray.h"
-#include "game/SetPoolNodeReleaseHook.h"
 #include "game/Actor.h"
-#include "game/AllocActorSlot.h"
 #include "game/PoolNodeList.h"
-#include "game/ReleasePoolNode.h"
 
 static inline void *AllocFromGameHeap(s32 size) {
     return Z_Malloc(size);
