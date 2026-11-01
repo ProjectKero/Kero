@@ -1685,6 +1685,24 @@ def _init(unit_name, metric_spec=None, weight=1000):
         os.close(fd)
 
 
+def _calls(rows, side):
+    """The callees of the `bl` instructions on one side of a scored function."""
+    out = set()
+    for r in rows:
+        ins = (r.get(side) or {}).get('instruction') or {}
+        if ins.get('mnemonic') == 'bl':
+            out.add(ins.get('formatted', '').split(None, 1)[-1].strip())
+    return out
+
+
+def _new_calls(rows, text):
+    """Inline helpers defined in the variant's text that our function calls
+    out of line and retail's does not call (a name retail's object spells
+    differently is no reason to reject a variant)."""
+    return {c for c in _calls(rows, 'ours') - _calls(rows, 'target')
+            if re.search(r'\binline\b[^;{]*\b' + re.escape(c) + r'\s*\(', text)}
+
+
 def _score(job):
     """The differing count, or with --metric, metric * weight + differing
     (None when the variant does not compile or loses the metric's anchor)."""
@@ -1697,12 +1715,13 @@ def _score(job):
         differing = fn_differing(fn)
         if _metric is None or differing is None:
             return name, differing
-        st = fn.get('stats') or {}
-        if st.get('original') and abs(st.get('emitted', 0) - st['original']) * 10 > st['original']:
-            # A variant that moved most of the body out of line (a block
-            # helper the inliner refused) leaves little for the metric to
-            # count wrong, and the weight would rank it first
-            # (DrawPulledShapePrimitive: 0 wrong FPR, 1040 differing).
+        if _new_calls(fn.get('rows') or [], text):
+            # The variant calls something retail's function does not: code
+            # moved out of line (a block helper the inliner refused). What
+            # is left for the metric to count wrong is not the function,
+            # and the weight would rank it first (DrawPulledShapePrimitive:
+            # 0 wrong FPR at 1040 differing). Instruction-count changes
+            # alone are fine: a multi-round climb may pass through them.
             return name, None
         m = _metric(_engine, _unit.info, src_path, text, func, _scratch)
         return name, None if m is None else m * _weight + differing
