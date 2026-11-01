@@ -45,6 +45,6 @@ typedef struct ParsedBlobHeader {
     u8 pad5C[4];
 } ParsedBlobHeader; /* size 0x60; the resource (ResourceBlob) follows */
 
-ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB);
+ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Vec *outVecA, Vec *outVecB);
 
 #endif

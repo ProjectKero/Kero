@@ -47,7 +47,7 @@ static inline void AppendBlobTextureBindings(s32 *count, ResourceBlob *blob, Par
  * the header's flags instead. Returns the header, or NULL when the
  * allocation fails.
  */
-ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB) {
+ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Vec *outVecA, Vec *outVecB) {
     TexObjCache *texObjCache;
     TexBindingCache *texBindingCache;
     ParsedBlobHeader *node = Z_Malloc((dataSize + 0x6F) & ~0xF);
