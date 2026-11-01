@@ -48,37 +48,12 @@ Actor *SpawnFrozo(Actor *model) {
  * past the end. Sole caller: OpAddFrozoBonusBubble.
  */
 void AddFrozoBonusBubble(Actor *actor, Actor *bubble) {
-    s32 index = 0;
+    s32 index;
     FrozoExtraData *extra = actor->extraData;
 
-    if (extra->bonusBubbles[0] != NULL) {
-        index = 1;
-        if (extra->bonusBubbles[1] != NULL) {
-            index = 2;
-            if (extra->bonusBubbles[2] != NULL) {
-                index = 3;
-                if (extra->bonusBubbles[3] != NULL) {
-                    index = 4;
-                    if (extra->bonusBubbles[4] != NULL) {
-                        index = 5;
-                        if (extra->bonusBubbles[5] != NULL) {
-                            index = 6;
-                            if (extra->bonusBubbles[6] != NULL) {
-                                index = 7;
-                                if (extra->bonusBubbles[7] != NULL) {
-                                    index = 8;
-                                    if (extra->bonusBubbles[8] != NULL) {
-                                        index = 9;
-                                        if (extra->bonusBubbles[9] != NULL) {
-                                            index = 10;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+    for (index = 0; index < 10; index++) {
+        if (extra->bonusBubbles[index] == NULL) {
+            break;
         }
     }
 
