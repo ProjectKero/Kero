@@ -976,6 +976,8 @@ void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
  * fade value (+0x94C, 0 to 1) is not zero, the tinted overlay on top of them.
  * A table entry; the window object's other fields are not known yet.
+ *
+ * Identical to DrawWindowFrameBackground; the game keeps the copies as separate functions.
  */
 void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;

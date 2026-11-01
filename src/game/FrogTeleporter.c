@@ -535,6 +535,9 @@ void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
  * StartFollowLimitTimer stop callback for the burst spawned when the frog
  * enters the teleporter: pauses the particle task of its child (PARTICLE_TASK_PAUSED) so it spawns no more.
  * Returns 0.
+ *
+ * Identical to StopTeleportMarkerParticles, StopTeleporterFollowerParticles; the game keeps the copies as
+ * separate functions.
  */
 s32 StopTeleportEntryParticles(void *ctx) {
     void *owner;
@@ -559,6 +562,9 @@ s32 StopTeleportEntryParticles(void *ctx) {
  * StartFollowLimitTimer done callback for the burst spawned when the frog
  * enters the teleporter: whether its child's particle task has no live particles left (TRUE when there is no
  * child or task).
+ *
+ * Identical to AreTeleportMarkerParticlesDone, AreTeleporterFollowerParticlesDone; the game keeps the copies
+ * as separate functions.
  */
 s32 AreTeleportEntryParticlesDone(void *ctx) {
     void *owner;
@@ -583,6 +589,9 @@ s32 AreTeleportEntryParticlesDone(void *ctx) {
  * StartFollowLimitTimer stop callback for a teleport marker: pauses the
  * particle task of its child (PARTICLE_TASK_PAUSED) so it spawns no more.
  * Returns 0.
+ *
+ * Identical to StopTeleportEntryParticles, StopTeleporterFollowerParticles; the game keeps the copies as
+ * separate functions.
  */
 s32 StopTeleportMarkerParticles(void *ctx) {
     void *owner;
@@ -607,6 +616,9 @@ s32 StopTeleportMarkerParticles(void *ctx) {
  * StartFollowLimitTimer done callback for a teleport marker: whether its
  * child's particle task has no live particles left (TRUE when there is no
  * child or task).
+ *
+ * Identical to AreTeleportEntryParticlesDone, AreTeleporterFollowerParticlesDone; the game keeps the copies
+ * as separate functions.
  */
 s32 AreTeleportMarkerParticlesDone(void *ctx) {
     void *owner;
@@ -631,6 +643,9 @@ s32 AreTeleportMarkerParticlesDone(void *ctx) {
  * StartFollowLimitTimer stop callback for the teleporter's follower: pauses the
  * particle task of its child (PARTICLE_TASK_PAUSED) so it spawns no more.
  * Returns 0.
+ *
+ * Identical to StopTeleportEntryParticles, StopTeleportMarkerParticles; the game keeps the copies as separate
+ * functions.
  */
 s32 StopTeleporterFollowerParticles(void *ctx) {
     void *owner;
@@ -655,6 +670,9 @@ s32 StopTeleporterFollowerParticles(void *ctx) {
  * StartFollowLimitTimer done callback for the teleporter's follower: whether its
  * child's particle task has no live particles left (TRUE when there is no
  * child or task).
+ *
+ * Identical to AreTeleportEntryParticlesDone, AreTeleportMarkerParticlesDone; the game keeps the copies as
+ * separate functions.
  */
 s32 AreTeleporterFollowerParticlesDone(void *ctx) {
     void *owner;

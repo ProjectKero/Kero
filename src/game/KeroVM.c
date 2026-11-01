@@ -872,6 +872,8 @@ void OpShowMessage(KeroFiber *dest) {
  * @note Match: 100%
  *
  * Pushes the 32-bit immediate in the next two code words (low half first).
+ *
+ * Identical to OpPushImmediateWord; the game keeps the copies as separate functions.
  */
 void OpPushImmediate32(KeroFiber *dest) {
     u16 lo = dest->code[dest->pc + 1];

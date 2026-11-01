@@ -1979,6 +1979,9 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
  * when either is set (filling in the other so the two differ), otherwise
  * two distinct random values 0-2. Then sets flags 0x20000040 on render slot
  * 3 + sub-kind and on every slot 0-2 other than the sub-kind's.
+ *
+ * Identical to PickCourseKinds (ChampionLevel.c), PickStrokePlayKinds (StrokePlay.c); the game keeps the
+ * copies as separate functions.
  */
 void PickAttractModeKinds(void) {
     LevelData *level = g_levelData;

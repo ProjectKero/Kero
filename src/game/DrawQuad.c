@@ -412,6 +412,8 @@ void DrawQuadAtCorners(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, 
  * coordinates. The vertices go out as (x0, y0), (x1, y1), (x3, y3),
  * (x2, y2) with texture corners (u0, v0), (u1, v0), (u1, v1), (u0, v1), so
  * callers list the corners column by column.
+ *
+ * Identical to DrawQuadAtPointsF; the game keeps the copies as separate functions.
  */
 void DrawQuadAtPoints(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);

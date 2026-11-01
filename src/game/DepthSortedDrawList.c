@@ -96,6 +96,8 @@ void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, void *ow
  * @note Match: 100%
  *
  * Appends a draw to `list`'s entry array and links it into the depth tree.
+ *
+ * Identical to AddDepthSortedDrawDepthFirst; the game keeps the copies as separate functions.
  */
 void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, void *vertices, f32 depth) {
     DepthSortedDraw *draw = &list->entries[list->count++];

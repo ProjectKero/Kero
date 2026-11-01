@@ -313,6 +313,8 @@ void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
  *
  * Sets up an effect task: kind 0xD, no vertex array, emitRate 0, emitAccum
  * 512.0f, speed 1.0f, no speed spread.
+ *
+ * Identical to ConfigureInwardHalfScatterEffect; the game keeps the copies as separate functions.
  */
 void ConfigureOutwardScatterEffect(void *task) {
     ParticleTask *base = task;
@@ -625,6 +627,8 @@ s32 TickDirtClodDustPreset(void *task, f32 dt) {
  * direction scaled by 0.8 becomes the velocity +0x28, +0x30. The owner's
  * effect then adds the record (AddPerpendicularXZ3C with the position and velocity,
  * SetDirtClodDustColor with scale 1).
+ *
+ * Identical to InitDirtClodDustPreset; the game keeps the copies as separate functions.
  */
 void InitUnusedDirtClodDustPreset(void **owner, TaskParticle *record) {
     f32 cosine;
@@ -661,6 +665,8 @@ void InitUnusedDirtClodDustPreset(void **owner, TaskParticle *record) {
  *
  * Sets up an effect task: kind 0xD, no vertex array, emitRate 0, emitAccum
  * 128.0f, speed 1.0f, no speed spread.
+ *
+ * Identical to ConfigureDirtClodDustEffect; the game keeps the copies as separate functions.
  */
 void ConfigureUnusedDirtClodDustEffect(void *task) {
     ParticleTask *base = task;
@@ -684,6 +690,8 @@ void ConfigureUnusedDirtClodDustEffect(void *task) {
  *
  * Sets up an effect task: kind 0x11, no vertex array, emitRate 0, emitAccum
  * 32.0f, speed 1.0f, no speed spread.
+ *
+ * Identical to ConfigureTexturedDirtClodDustEffect; the game keeps the copies as separate functions.
  */
 void ConfigureUnusedTexturedDirtClodDustEffect(void *task) {
     ParticleTask *base = task;

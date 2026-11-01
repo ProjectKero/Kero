@@ -113,6 +113,8 @@ void *DrawUnrolledDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
  * @note Match: 100%
  *
  * Draws `count` triangles from 3-index records (0x6 bytes), writing the indices 3 times each.
+ *
+ * Identical to DrawUnrolledTripledSmallTriStream; the game keeps the copies as separate functions.
  */
 void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
@@ -140,6 +142,8 @@ void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) 
  * @note Match: 100%
  *
  * Draws `count` triangles from 3-index records (0x6 bytes), writing the indices 4 times each.
+ *
+ * Identical to DrawQuadrupledTriStream; the game keeps the copies as separate functions.
  */
 void *DrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
@@ -170,6 +174,8 @@ void *DrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
  * @note Match: 100%
  *
  * Draws `count` triangles from 3-index records (0x6 bytes), writing the indices 5 times each.
+ *
+ * Identical to DrawQuintupledTriStream; the game keeps the copies as separate functions.
  */
 void *DrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
@@ -284,6 +290,8 @@ void *DrawUnrolledDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
  * @note Match: 100%
  *
  * Draws `count` quads from 4-index records (0x8 bytes), writing the indices 3 times each.
+ *
+ * Identical to DrawTripledSmallQuadStream; the game keeps the copies as separate functions.
  */
 void *DrawTripledSmallQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
@@ -314,6 +322,8 @@ void *DrawTripledSmallQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
  * @note Match: 100%
  *
  * Draws `count` quads from 4-index records (0x8 bytes), writing the indices 4 times each.
+ *
+ * Identical to DrawQuadrupledQuadStream; the game keeps the copies as separate functions.
  */
 void *DrawQuadrupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
@@ -348,6 +358,8 @@ void *DrawQuadrupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
  * @note Match: 100%
  *
  * Draws `count` quads from 4-index records (0x8 bytes), writing the indices 5 times each.
+ *
+ * Identical to DrawQuintupledQuadStream; the game keeps the copies as separate functions.
  */
 void *DrawQuintupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
@@ -441,6 +453,8 @@ void *DrawNothing31(s32 a, s32 b, void *c) {
  * @note Match: 100%
  *
  * Draws `count` triangles from 3-index records (0x6 bytes), writing the indices 3 times each.
+ *
+ * Identical to DrawUnrolledTripledSmallTriStream2; the game keeps the copies as separate functions.
  */
 void *DrawUnrolledTripledSmallTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
@@ -468,6 +482,8 @@ void *DrawUnrolledTripledSmallTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
  * @note Match: 100%
  *
  * Draws `count` triangles from 3-index records (0x6 bytes), writing the indices 4 times each.
+ *
+ * Identical to DrawQuadrupledTriStream2; the game keeps the copies as separate functions.
  */
 void *DrawQuadrupledTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
@@ -498,6 +514,8 @@ void *DrawQuadrupledTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
  * @note Match: 100%
  *
  * Draws `count` triangles from 3-index records (0x6 bytes), writing the indices 5 times each.
+ *
+ * Identical to DrawQuintupledTriStream2; the game keeps the copies as separate functions.
  */
 void *DrawQuintupledTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
@@ -622,6 +640,8 @@ void *DrawNothing26(s32 a, s32 b, void *c) {
  * @note Match: 100%
  *
  * Draws `count` quads from 4-index records (0x8 bytes), writing the indices 3 times each.
+ *
+ * Identical to DrawTripledSmallQuadStream2; the game keeps the copies as separate functions.
  */
 void *DrawTripledSmallQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
@@ -652,6 +672,8 @@ void *DrawTripledSmallQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
  * @note Match: 100%
  *
  * Draws `count` quads from 4-index records (0x8 bytes), writing the indices 4 times each.
+ *
+ * Identical to DrawQuadrupledQuadStream2; the game keeps the copies as separate functions.
  */
 void *DrawQuadrupledQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
@@ -686,6 +708,8 @@ void *DrawQuadrupledQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
  * @note Match: 100%
  *
  * Draws `count` quads from 4-index records (0x8 bytes), writing the indices 5 times each.
+ *
+ * Identical to DrawQuintupledQuadStream2; the game keeps the copies as separate functions.
  */
 void *DrawQuintupledQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;

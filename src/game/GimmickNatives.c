@@ -605,6 +605,8 @@ void OpInitSpinSwitch2(KeroFiber *record, void *stack) {
  * Calls InitSpinSwitch with the actor in slot stack[-4] (NULL when stack[-4]
  * is negative), the actors in slots stack[-3] and stack[-2], and the float
  * stack[-1].
+ *
+ * Identical to OpInitSpinSwitch2; the game keeps the copies as separate functions.
  */
 void OpInitSpinSwitch(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
