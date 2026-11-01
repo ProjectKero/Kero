@@ -60,6 +60,8 @@ def compile_trace(src, unit_src, trace):
     args[out + 1] = '/tmp/stages_out.o'
     args = [a for a in args if a != '-MMD']
     args[args.index('-c') + 1] = os.path.abspath(src)
+    if os.path.exists(trace):
+        os.remove(trace)  # the oracle appends to an existing trace file
     env = dict(os.environ, MWCC_ORACLE_STAGES='1', MWCC_ORACLE_NAMES='1', MWCC_ORACLE_TRACE_FILE=trace)
     r = subprocess.run(args, cwd=ROOT, env=env, capture_output=True, text=True)
     if r.returncode:
