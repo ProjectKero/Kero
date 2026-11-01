@@ -8,9 +8,7 @@
 
 #include "game/AsmQualifier.h"
 
-#ifndef __MWERKS__
 #include <math.h>
-#endif
 
 
 /**
