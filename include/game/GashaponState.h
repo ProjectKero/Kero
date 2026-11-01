@@ -30,7 +30,7 @@ typedef struct GashaponState {
 
 #define GASHAPON_PHASE_LEAVE 0      /* going back to the hub */
 #define GASHAPON_PHASE_IDLE 1       /* waiting for A */
-#define GASHAPON_PHASE_TILT 2       /* the machine is tilting with the stick */
+#define GASHAPON_PHASE_TILT 2       /* the machine is tilting with the stick: only its tilt animation and sound; the prize does not depend on it */
 #define GASHAPON_PHASE_NO_MONEY 3   /* not enough money */
 #define GASHAPON_PHASE_FULL 4       /* the prize has no room left */
 #define GASHAPON_PHASE_PAY 5        /* the coin goes in */
