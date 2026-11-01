@@ -1819,11 +1819,8 @@ game/AllocExtraBuffer.c:
 	.text       start:0x8012A2EC end:0x8012A378
 
 game/PoolNodeList.c:
-	.text       start:0x8012A378 end:0x8012A4B4
+	.text       start:0x8012A378 end:0x8012A4F8
 	.sbss       start:0x8029C860 end:0x8029C868
-
-game/LinkPoolNodeToChain.c:
-	.text       start:0x8012A4B4 end:0x8012A4F8
 
 game/ShapeTable.c:
 	.text       start:0x8012A4F8 end:0x8012A628

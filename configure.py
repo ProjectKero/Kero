@@ -1012,7 +1012,6 @@ config.libs = [
             Object(Matching, "game/ModelNodeDraw.c"),
             Object(Matching, "game/AllocExtraBuffer.c"),
             Object(Matching, "game/PoolNodeList.c"),
-            Object(Matching, "game/LinkPoolNodeToChain.c"),
             Object(Matching, "game/ShapeTable.c"),
             Object(Matching, "game/AnimSkeleton.c"),
             Object(Matching, "game/BlendVertexSkinningWeights.c"),
