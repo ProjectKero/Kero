@@ -2,7 +2,6 @@
 #include <dolphin/mtx.h>
 #include <stddef.h>
 
-#include "game/DistSqXZ.h"
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ClodExtraData.h"
@@ -98,15 +97,23 @@ void SetClodField25(Actor *actor, s32 value) {
 
 /* Whether `frog` stands within 1 of `end` on the ground. */
 static inline s32 IsFrogAtEnd(Actor *frog, Vec *end) {
-    Vec *pos = &frog->pos;
+    /* Artificial: volatile reads of the two positions, kept for register allocation. */
+    f32 dx = *(volatile f32 *) &frog->pos.x;
+    f32 ex = *(volatile f32 *) &end->x;
+    f32 dz = *(volatile f32 *) &frog->pos.z;
+    f32 ez = *(volatile f32 *) &end->z;
 
-    return DistSqXZ(pos, end) < 1.0f;
+    dx -= ex;
+    dz -= ez;
+    dx *= dx;
+    dx += dz * dz;
+    return dx < 1.0f;
 }
 
 /**
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
- * @note Match: 99.74% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * State 0 of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
  * of the trigger while the player stands (state 6, not hurt). Within one unit

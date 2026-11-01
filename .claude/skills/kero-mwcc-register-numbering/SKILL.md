@@ -215,6 +215,17 @@ Lowest to highest:
   runs, and `x & 0`, `0 * x`, `x - x` fold in the frontend. A second
   definition that reads the first (`s = (s16)(field & mask); ...; s =
   (s16)(conv - s)`) also stays a variable. UpdateScrollAnimation: 4 -> 0.
+- **A volatile read is the one instruction-free way to keep a single-use
+  load a variable.** IroPropagate folds `x = p->f` into its one use in the
+  same block unless a store, call, asm or an assignment to the pointer
+  comes between; a `*(volatile f32 *)&p->f` read is never folded and the
+  local stays a named node (selected after every codegen temp, which is
+  what a value "numbered below a shared constant" needs). The scheduler
+  issues a volatile load ahead of the plain loads around it, so when a
+  group of loads must keep retail's issue order, read all of them through
+  volatile in that order (TickClodWaitForFrog: endpoint-only volatile left
+  2 words of load order; all four reads volatile, frog.x, end.x, frog.z,
+  end.z, matched). Mark it Artificial.
 - **Memory forces aliasing.** Stores through `*(volatile T *)ADDR` define
   every address-taken local, so expression propagation keeps earlier loads
   in place; stores to an AT_ADDRESS object do not (DrawSaveSlotSelectScreen:
