@@ -390,12 +390,9 @@ game/BubbleTower.c:
 	.sdata2     start:0x8029DDF8 end:0x8029DE60
 
 game/GlowRings.c:
-	.text       start:0x80069084 end:0x800698DC
+	.text       start:0x80069084 end:0x80069974
 	.data       start:0x8016BC58 end:0x8016BE78
 	.sdata2     start:0x8029DE60 end:0x8029DE80
-
-game/SpawnGlowRingNode.c:
-	.text       start:0x800698DC end:0x80069974
 
 game/FindChildActorByType.c:
 	.text       start:0x80069974 end:0x800699A8

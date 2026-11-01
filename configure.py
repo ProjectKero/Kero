@@ -916,7 +916,6 @@ config.libs = [
             Object(Matching, "game/Chomp.c"),
             Object(Matching, "game/TimedEventPhaseLog.c"),
             Object(Matching, "game/Bomb.c"),
-            Object(Matching, "game/SpawnGlowRingNode.c"),
             Object(Matching, "game/FindChildActorByType.c"),
             Object(Matching, "game/TickApproachIntegratorWidget.c"),
             Object(Matching, "game/ReleasePoolNodeTree.c"),
