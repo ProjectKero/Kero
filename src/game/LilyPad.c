@@ -224,7 +224,7 @@ s32 TickLilyPadWobble(void *scene, Actor *actor, LilyPadExtraData *rec) {
 }
 
 /* Seconds left before the lily pad's timer reaches its 3-second limit. */
-inline float LilyPadRemainingTime(LilyPadExtraData *extra) {
+inline f32 LilyPadRemainingTime(LilyPadExtraData *extra) {
     return 3.0f - extra->timer;
 }
 
