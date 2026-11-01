@@ -216,12 +216,16 @@ explanation.
 
 ```
 git clone https://github.com/PrimeDecomp/mwcc-tools <dir> && cd <dir>
+git apply <kero>/tools/oracle/patches/mwcc-spill-cost.patch   # required: without it the colouring replay (construct_search, colour_dfs) cannot match
 cargo build --locked --release -p mwcc-tools
 curl -sSL --cacert /root/.ccr/ca-bundle.crt -o build/tools/wibo \
   https://github.com/decompals/wibo/releases/download/1.2.0/wibo-x86_64 && chmod +x build/tools/wibo
 apt-get install -y unshield
 export MWCC_ORACLE_ROOT=<dir>
 ```
+
+`merge_locals.py` also needs `patches/mwcc-webs.patch` applied the same way. The replay scripts stop with an
+explanation when the spill-cost patch is missing or the binary was built before it.
 
 **Variant files** are Python: `VARIANTS = {'name': [(old, new), ...]}`.
 Each `old` must occur once in the unit's source, and `'base': []` is the

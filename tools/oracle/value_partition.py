@@ -46,6 +46,17 @@ class Graph:
         self.cost = {}
         self.phys = {}
         self.coalesced = set()
+        # The replay picks Coloring_SimplifyGraph's spill candidates by cost / degree, so it needs every
+        # register's cost. An oracle built without the patch reports it only for the registers the compiler
+        # pushed as candidates; every other cost reads 0 and the replay's order, and with it every colour,
+        # is wrong (a flood of "the replay does not reproduce the compiler").
+        vregs = [v for v in cls_info['vregs'] if v.get('state') != 'coalesced' and v['vreg'] >= 32]
+        if vregs and not any('spill_cost' in v for v in vregs):
+            sys.exit('the oracle does not report spill costs, so the colouring replay cannot match the compiler.\n'
+                     'Apply tools/oracle/patches/mwcc-spill-cost.patch to the mwcc-tools checkout and rebuild it:\n'
+                     '  git -C "$MWCC_ORACLE_ROOT" apply "<kero>/tools/oracle/patches/mwcc-spill-cost.patch"\n'
+                     '  (cd "$MWCC_ORACLE_ROOT" && cargo build --release)\n'
+                     '(a patched source with a binary built before the patch gives the same error)')
         for v in cls_info['vregs']:
             n = v['vreg']
             if v.get('state') == 'coalesced':
