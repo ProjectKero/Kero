@@ -781,7 +781,6 @@ config.libs = [
             Object(Matching, "game/PickedActors.c"),
             Object(Matching, "game/BubblePost.c"),
             Object(Matching, "game/ParticleEffectPresets.c"),
-            Object(Matching, "game/LevelEffectActors.c"),
             Object(Matching, "game/TypewriterText.c"),
             Object(NonMatching, "game/BottleCapGallery.c"),
             Object(Matching, "game/DrawShapePrimitiveWithVerticesBlended.c"),

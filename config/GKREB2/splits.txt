@@ -591,11 +591,8 @@ game/DrawPlayerMarkerBillboard.c:
 	.sdata2     start:0x8029E628 end:0x8029E630
 
 game/ParticleEffectPresets.c:
-	.text       start:0x80088388 end:0x8008A5BC
+	.text       start:0x80088388 end:0x8008A840
 	.sdata2     start:0x8029E630 end:0x8029E6D8
-
-game/LevelEffectActors.c:
-	.text       start:0x8008A5BC end:0x8008A840
 
 game/TypewriterText.c:
 	.text       start:0x8008A840 end:0x8008AF50
