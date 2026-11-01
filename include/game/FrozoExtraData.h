@@ -31,8 +31,10 @@ typedef struct FrozoExtraData {
     u8 state;               /* 0x24: a FrozoState */
     u16 swingEvents;        /* 0x26: bits 1/2/4 set once the swing's events at animTime
                              * 1000/2000/3000 have fired */
-    struct Actor *bonusBubbles[10]; /* 0x28: hit at animTime 3000 by TickFrozoSwing; filled only by AddFrozoBonusBubble, which no
-                                     * script calls, so it stays empty in the shipped game */
+    struct Actor *bonusBubbles[10]; /* 0x28: unused feature: bubbles that the
+                                     * swing pops at animTime 3000. Only AddFrozoBonusBubble fills
+                                     * it and no course script calls that, so it is empty in the
+                                     * shipped game; Frozo scores by timing grade instead */
     struct Actor *model;    /* 0x50: the actor whose model swings the club */
     Vec grabPoint;          /* 0x54: two units in front of the model; a frog walking within
                              * 7.5 of it is grabbed */

@@ -45,8 +45,8 @@ Actor *SpawnFrozo(Actor *model) {
  *
  * Registers `bubble` as one of the Frozo `actor`'s bonus bubbles, in the
  * first empty slot of bonusBubbles. With all ten taken it is written one
- * past the end. Sole caller: OpAddFrozoBonusBubble, which no course script calls (ice4 spawns
- * Frozo without registering a bubble).
+ * past the end. Sole caller: OpAddFrozoBonusBubble, which no course script calls: ice4 spawns
+ * Frozo without registering a bubble, and pays it out by timing grade (an unused feature).
  */
 void AddFrozoBonusBubble(Actor *actor, Actor *bubble) {
     s32 index;

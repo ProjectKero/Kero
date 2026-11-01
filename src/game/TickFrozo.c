@@ -90,6 +90,7 @@ s32 TickFrozoSwing(void *scene, Actor *actor, void *extra) {
     if (ownerExtra->animTime >= 3000 && !(rec->swingEvents & FROZO_SWING_EVENT_3000)) {
         s32 i;
 
+        /* Unused feature: no script registers a bubble, so this pops nothing in the shipped game. */
         for (i = 0; i < 10; i++) {
             Actor *child = rec->bonusBubbles[i];
 
