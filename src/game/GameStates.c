@@ -90,7 +90,7 @@ GameStateEntry g_gameStates[23] = {
 #include "game/WorldHubCourse.h"
 #include "game/SaveSlotState.h"
 #include "game/TextWindow.h"
-#include "game/SeedRandomState.h"
+#include "perlin/noise.h"
 #include "game/Scene.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/RandomAndFloatSplitUtils.h"

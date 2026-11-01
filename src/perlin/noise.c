@@ -4,7 +4,6 @@
 #include "game/NormalizeVec2InPlace.h"
 #include "game/PsVec.h"
 #include "game/Vec3Math.h"
-#include "game/SeedRandomState.h"
 
 typedef struct NoiseGradient2 {
     f32 x;

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include "game/game.h"
+#include "game/RenderPipelineState.h"
+#include "game/RenderPipeline.h"
 #include "game/GameStates.h"
 #include "game/main.h"
 #include "game/TevSlotOption.h"
