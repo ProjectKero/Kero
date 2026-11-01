@@ -168,16 +168,8 @@ void *DrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     return data;
 }
 
-/**
- * @note Address: 0x800B94C8
- * @note Size: 0xDC
- * @note Match: 100%
- *
- * Draws `count` triangles from 3-index records (0x6 bytes), writing the indices 5 times each.
- *
- * Identical to DrawQuintupledTriStream; the game keeps the copies as separate functions.
- */
-void *DrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+/* The code DrawQuintupledTriStream2, DrawQuintupledTriStream have in common. */
+static inline void * SharedDrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
@@ -201,6 +193,19 @@ void *DrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     }
     GXEnd();
     return data;
+}
+
+/**
+ * @note Address: 0x800B94C8
+ * @note Size: 0xDC
+ * @note Match: 100%
+ *
+ * Draws `count` triangles from 3-index records (0x6 bytes), writing the indices 5 times each.
+ *
+ * Identical to DrawQuintupledTriStream; the game keeps the copies as separate functions.
+ */
+void *DrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+    return SharedDrawQuintupledTriStream2(vtxfmt, count, data);
 }
 
 /**
@@ -528,29 +533,7 @@ void *DrawQuadrupledTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
  * Identical to DrawQuintupledTriStream2; the game keeps the copies as separate functions.
  */
 void *DrawQuintupledTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
-    s32 i;
-
-    GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
-    for (i = 0; i < count; i++) {
-        GXPosition1x16(data[0]);
-        GXPosition1x16(data[0]);
-        GXPosition1x16(data[0]);
-        GXPosition1x16(data[0]);
-        GXPosition1x16(data[0]);
-        GXNormal1x16(data[1]);
-        GXNormal1x16(data[1]);
-        GXNormal1x16(data[1]);
-        GXNormal1x16(data[1]);
-        GXNormal1x16(data[1]);
-        GXColor1x16(data[2]);
-        GXColor1x16(data[2]);
-        GXColor1x16(data[2]);
-        GXColor1x16(data[2]);
-        GXColor1x16(data[2]);
-        data += 3;
-    }
-    GXEnd();
-    return data;
+    return SharedDrawQuintupledTriStream2(vtxfmt, count, data);
 }
 
 /**
