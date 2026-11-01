@@ -1107,7 +1107,7 @@ static inline void DrawScoreDigit(FloatUvRect *src, s32 digit, f32 rowY, f32 dx)
  * default 0xCCCCCCFF). */
 static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scale) {
     FloatUvRect rect;
-    f32 cx, cy, hx, hy;
+    f32 cx, hy, cy, hx;
     u8 grey;
 
     rect = *icon;
@@ -1378,7 +1378,7 @@ static inline void BeginHudQuads(LevelData *level, s32 texture) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 99.56% (fuzzy) 122 (objcmp) 122 (rawdiff) equivalent
+ * @note Match: 98.37% (fuzzy) 92 (objcmp) 92 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
@@ -1518,7 +1518,9 @@ void DrawChampionOverlay(LevelData *level) {
                 place = 0;
                 number = level->playerStates[i].score;
                 do {
-                    DrawScoreDigit(&g_hudRects[21], number % 10, rowY, 11.0f * (5 - place));
+                    f32 dx = 11.0f * (5 - place);
+
+                    DrawScoreDigit(&g_hudRects[21], number % 10, rowY, dx);
                     place++;
                     number /= 10;
                 } while (number > 0);

@@ -1693,9 +1693,17 @@ def _score(job):
         sc = _unit.score({src_path: text}, symbols=[func], rows=True)
         if not sc.get('score'):
             return name, None
-        differing = fn_differing(sc['score']['functions'][0])
+        fn = sc['score']['functions'][0]
+        differing = fn_differing(fn)
         if _metric is None or differing is None:
             return name, differing
+        st = fn.get('stats') or {}
+        if st.get('original') and abs(st.get('emitted', 0) - st['original']) * 10 > st['original']:
+            # A variant that moved most of the body out of line (a block
+            # helper the inliner refused) leaves little for the metric to
+            # count wrong, and the weight would rank it first
+            # (DrawPulledShapePrimitive: 0 wrong FPR, 1040 differing).
+            return name, None
         m = _metric(_engine, _unit.info, src_path, text, func, _scratch)
         return name, None if m is None else m * _weight + differing
     except Exception:  # a variant that does not compile, or an engine hiccup
