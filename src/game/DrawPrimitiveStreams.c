@@ -107,8 +107,8 @@ void *DrawUnrolledDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     return data;
 }
 
-/* The code DrawUnrolledTripledSmallTriStream2, DrawUnrolledTripledSmallTriStream have in common. */
-static inline void * SharedDrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+/* The body of DrawUnrolledTripledSmallTriStream2 and DrawUnrolledTripledSmallTriStream. */
+static inline void *SharedDrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
@@ -141,8 +141,8 @@ void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) 
     return SharedDrawUnrolledTripledSmallTriStream2(vtxfmt, count, data);
 }
 
-/* The code DrawQuadrupledTriStream2, DrawQuadrupledTriStream have in common. */
-static inline void * SharedDrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+/* The body of DrawQuadrupledTriStream2 and DrawQuadrupledTriStream. */
+static inline void *SharedDrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
@@ -178,8 +178,8 @@ void *DrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     return SharedDrawQuadrupledTriStream2(vtxfmt, count, data);
 }
 
-/* The code DrawQuintupledTriStream2, DrawQuintupledTriStream have in common. */
-static inline void * SharedDrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+/* The body of DrawQuintupledTriStream2 and DrawQuintupledTriStream. */
+static inline void *SharedDrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
@@ -299,8 +299,8 @@ void *DrawUnrolledDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     return data;
 }
 
-/* The code DrawTripledSmallQuadStream2, DrawTripledSmallQuadStream have in common. */
-static inline void * SharedDrawTripledSmallQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+/* The body of DrawTripledSmallQuadStream2 and DrawTripledSmallQuadStream. */
+static inline void *SharedDrawTripledSmallQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, count * 4);
@@ -336,8 +336,8 @@ void *DrawTripledSmallQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     return SharedDrawTripledSmallQuadStream2(vtxfmt, count, data);
 }
 
-/* The code DrawQuadrupledQuadStream2, DrawQuadrupledQuadStream have in common. */
-static inline void * SharedDrawQuadrupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+/* The body of DrawQuadrupledQuadStream2 and DrawQuadrupledQuadStream. */
+static inline void *SharedDrawQuadrupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, count * 4);
@@ -377,8 +377,8 @@ void *DrawQuadrupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     return SharedDrawQuadrupledQuadStream2(vtxfmt, count, data);
 }
 
-/* The code DrawQuintupledQuadStream2, DrawQuintupledQuadStream have in common. */
-static inline void * SharedDrawQuintupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
+/* The body of DrawQuintupledQuadStream2 and DrawQuintupledQuadStream. */
+static inline void *SharedDrawQuintupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u16 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, count * 4);

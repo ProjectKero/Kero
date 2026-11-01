@@ -527,7 +527,7 @@ void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
     }
 }
 
-/* The code StopTeleportEntryParticles, StopTeleportMarkerParticles, StopTeleporterFollowerParticles have in common. */
+/* The body of StopTeleportEntryParticles, StopTeleportMarkerParticles, StopTeleporterFollowerParticles. */
 static inline s32 SharedStopTeleportEntryParticles(void *ctx) {
     void *owner;
     void *sub;
@@ -559,7 +559,7 @@ s32 StopTeleportEntryParticles(void *ctx) {
     return SharedStopTeleportEntryParticles(ctx);
 }
 
-/* The code AreTeleportEntryParticlesDone, AreTeleportMarkerParticlesDone, AreTeleporterFollowerParticlesDone have in common. */
+/* The body of AreTeleportEntryParticlesDone, AreTeleportMarkerParticlesDone, AreTeleporterFollowerParticlesDone. */
 static inline s32 SharedAreTeleportEntryParticlesDone(void *ctx) {
     void *owner;
     void *sub;

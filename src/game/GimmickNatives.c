@@ -581,7 +581,7 @@ void OpAddSalamanderBonusBubble(KeroFiber *dest, void *stackRaw) {
     AddSalamanderBonusBubble((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
-/* The code OpInitSpinSwitch2, OpInitSpinSwitch have in common. */
+/* The body of OpInitSpinSwitch2 and OpInitSpinSwitch. */
 static inline void SharedOpInitSpinSwitch2(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *unused = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
