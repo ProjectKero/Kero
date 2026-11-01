@@ -851,7 +851,7 @@ sub_05458() {
             break;
         }
     }
-    while (!(GetRenderSlotFlags(local_7) & 0x80000000)) {
+    while (!(GetModelFlags(local_7) & MODEL_ANIM_DONE)) {
         Wait(1);
     }
     Wait(20);
@@ -891,19 +891,19 @@ event_1(arg0, arg1) {
         sub_023C9(0, 0);
         local_3 = ActiveFrogKind();
         if (local_3 == 6) {
-            SetFrogEnergy(1);
+            SetFrogEnergy(FROG_ENERGY_HIGH);
         } else if (local_3 == 8 || local_3 == 9 || local_3 == 11 || local_3 == 12) {
-            SetFrogEnergy(3);
+            SetFrogEnergy(FROG_ENERGY_NORMAL);
         } else if (local_3 == 2 || local_3 == 5 || local_3 == 7) {
-            SetFrogEnergy(4);
+            SetFrogEnergy(FROG_ENERGY_TIRED);
         } else {
-            SetFrogEnergy(2);
+            SetFrogEnergy(FROG_ENERGY_GOOD);
         }
         break;
     case 2:
         sub_02317(0, 0);
-        if (GetLastThrownItem(local_2) != 7 || local_3 != 11 || local_3 != 12) {
-            SetFrogEnergy(4);
+        if (GetLastUsedItem(local_2) != ITEM_FROG_GUARD || local_3 != 11 || local_3 != 12) {
+            SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
     case 9:
@@ -1008,8 +1008,8 @@ event_13(arg0, arg1) {
         break;
     case 4:
         SetCameraFollowTarget(arg0, 0);
-        if (GetLastThrownItem(local_3) != 7) {
-            SetFrogEnergy(5);
+        if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
+            SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
         }
         break;
     case 5:
@@ -1066,8 +1066,8 @@ event_14(arg0, arg1) {
         break;
     case 4:
         SetCameraFollowTarget(arg0, 0);
-        if (GetLastThrownItem(local_3) != 7) {
-            SetFrogEnergy(5);
+        if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
+            SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
         }
         break;
     case 5:
@@ -1118,14 +1118,14 @@ event_15(arg0, arg1) {
         break;
     case 2:
         if (local_2 == 0) {
-            SetFrogEnergy(2);
+            SetFrogEnergy(FROG_ENERGY_GOOD);
             sub_01DCE(arg0, 0);
         } else if (local_2 == 1) {
-            SetFrogEnergy(1);
+            SetFrogEnergy(FROG_ENERGY_HIGH);
             sub_01DCE(arg0, 1);
             sub_0121C(arg0);
         } else if (local_2 == 2) {
-            SetFrogEnergy(7);
+            SetFrogEnergy(FROG_ENERGY_DIZZY);
             sub_0121C(arg0);
             sub_01DCE(arg0, 2);
         }
@@ -1145,7 +1145,7 @@ event_16(arg0, arg1) {
         FireActorMovementEvent(local_2, 33);
         do {
             Wait(1);
-        } while (GetActorPose(local_2) == 33);
+        } while (GetActorPose(local_2) == MOVEMENT_POSE_ACTION_ANIM);
         SpawnActorFromDirectionVector(0, 0);
     } else {
         AddToScore(arg1);
@@ -1205,7 +1205,7 @@ event_23(arg0, arg1) {
         break;
     case 1:
         local_4 = GetActivePlayer();
-        if (GetLastThrownItem(local_4) == 17 || local_7 == 2) {
+        if (GetLastUsedItem(local_4) == ITEM_LUCKY_PLAQUE || local_7 == 2) {
             local_6 = Random() % 10 + 1;
             if (local_6 < 4) {
                 local_2 = sub_0316F(2);
@@ -1623,10 +1623,10 @@ sub_08B40(arg0) {
     var local_2, local_3;
     if (arg0 > 0 && arg0 < 1000) {
         local_3 = GetActor(arg0);
-        if (GetActorFlags(local_3) & (0x20000000 | 64)) {
+        if (GetActorFlags(local_3) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
             return 0;
         }
-        if (GetActorType(local_3) != 12) {
+        if (GetActorType(local_3) != ACTOR_TYPE_ANIM_BLEND) {
             local_2 = 0;
         }
     } else {
@@ -1643,10 +1643,10 @@ sub_08B93(arg0) {
     } else {
         if (arg0 < 1000) {
             local_3 = GetActor(arg0);
-            if (GetActorFlags(local_3) & (0x20000000 | 64)) {
+            if (GetActorFlags(local_3) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
                 return 0;
             }
-            if (GetActorType(local_3) != 12) {
+            if (GetActorType(local_3) != ACTOR_TYPE_ANIM_BLEND) {
                 return 0;
             }
             arg0 = GetActorSubtype(local_3);

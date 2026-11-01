@@ -1,11 +1,11 @@
 // award.db: 1 events, 1 subroutines (tools/kerovm_decompile.py)
 
 sub_027BC(arg0, arg1) {
-    SetRenderSlotPendingAnim(arg0, arg1);
+    SetModelPendingAnim(arg0, arg1);
     while (GetActorAnimIndex(arg0) != arg1) {
         Wait(1);
     }
-    SetRenderSlotPendingAnim(arg0, 5);
+    SetModelPendingAnim(arg0, 5);
     while (GetActorAnimIndex(arg0) != 5) {
         Wait(1);
     }
@@ -27,7 +27,7 @@ event_0(arg0, arg1) {
     do {
         local_17 = GetResultsCharacterPart(0 + local_3, 0);
         if (local_17 != 0) {
-            local_14 = GetRenderSlotModelKind(local_17);
+            local_14 = GetModelKind(local_17);
             if (local_14 == 9 || local_14 == 10) {
                 SetActorAnimChannelNodeFlag(local_17, 6, 0);
             }
@@ -57,7 +57,7 @@ event_0(arg0, arg1) {
             Wait(1);
         }
         SwitchAnimAndLoop(local_4, 6);
-        SetRenderSlotPendingAnim(local_4, 7);
+        SetModelPendingAnim(local_4, 7);
         PlayUISoundAndShowLocalizedMessage(25, 55, 56, 57, 58, 59);
         Wait(30);
         sub_027BC(local_4, 8);
@@ -75,7 +75,7 @@ event_0(arg0, arg1) {
         local_3 = GetResultsValue(3);
         if (local_3 < 0) {
             SwitchAnimAndLoop(local_4, 12);
-            SetRenderSlotPendingAnim(local_4, 13);
+            SetModelPendingAnim(local_4, 13);
             PlayUISoundAndShowLocalizedMessage(32, 66, 67, 68, 69, 70);
             Wait(120);
             sub_027BC(local_4, 14);
@@ -90,14 +90,14 @@ event_0(arg0, arg1) {
             AssignResultsPlaceBanners(1);
             if (local_3 == 0) {
                 SwitchAnimAndLoop(local_4, 6);
-                SetRenderSlotPendingAnim(local_4, 7);
+                SetModelPendingAnim(local_4, 7);
             } else {
                 SwitchAnimAndLoop(local_4, 9);
-                SetRenderSlotPendingAnim(local_4, 10);
+                SetModelPendingAnim(local_4, 10);
             }
             local_7 = GetResultsCharacterPart(local_3 + 1, 0);
             local_10 = 0;
-            local_14 = GetRenderSlotModelKind(local_7);
+            local_14 = GetModelKind(local_7);
             switch (local_14) {
             case 0:
                 SwitchAnimAndLoop(local_7, 1);
@@ -180,7 +180,7 @@ event_0(arg0, arg1) {
                 StartScript(9867, local_7, local_10);
                 break;
             }
-            SetRenderSlotPendingAnim(local_7, 0);
+            SetModelPendingAnim(local_7, 0);
             Wait(30);
             local_12 = GetResultsCharacterPart((local_3 == 0) + 1, 0);
             if (local_3 == 0) {
@@ -189,107 +189,107 @@ event_0(arg0, arg1) {
                 local_10 = 0;
             }
             local_10 = 0;
-            local_16 = GetRenderSlotModelKind(local_12);
+            local_16 = GetModelKind(local_12);
             switch (local_16) {
             case 0:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(5779, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 1:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(6982, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 2:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(8339, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 3:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(6232, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 4:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(6649, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 7:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(7231, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 8:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(7459, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 5:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(7764, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 6:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(8090, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 9:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(8567, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 10:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(9085, (local_3 == 0) + 1, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 15:
                 SwitchAnimAndLoop(local_12, 3);
                 StartSfx(local_10 + 129, 100);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 16:
                 SwitchAnimAndLoop(local_12, 3);
                 StartSfx(local_10 + 129, 100);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 13:
                 PlayUISound(local_10 + 107);
                 SwitchAnimAndLoop(local_12, 3);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 14:
                 PlayUISound(local_10 + 107);
                 SwitchAnimAndLoop(local_12, 3);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 11:
                 PlayUISound(local_10 + 117);
                 SwitchAnimAndLoop(local_12, 3);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 12:
                 PlayUISound(local_10 + 117);
                 SwitchAnimAndLoop(local_12, 3);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 17:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(9483, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 18:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(9732, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 19:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(9981, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             }
             Wait(120);
@@ -316,7 +316,7 @@ event_0(arg0, arg1) {
             Wait(1);
         }
         SwitchAnimAndLoop(local_4, 6);
-        SetRenderSlotPendingAnim(local_4, 7);
+        SetModelPendingAnim(local_4, 7);
         PlayUISoundAndShowLocalizedMessage(25, 84, 56, 57, 58, 59);
         Wait(30);
         sub_027BC(local_4, 8);
@@ -327,7 +327,7 @@ event_0(arg0, arg1) {
         ClearActorFlags(local_5, ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED);
         Wait(15);
         PlayUISound(16);
-        while (!(GetRenderSlotFlags(local_5) & 0x80000000)) {
+        while (!(GetModelFlags(local_5) & MODEL_ANIM_DONE)) {
             Wait(1);
         }
         local_3 = GetResultsValue(2);
@@ -337,7 +337,7 @@ event_0(arg0, arg1) {
         CreateResultsWidget(224, 80, 30, 2);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, -45.0f);
         SwitchAnimAndLoop(local_4, 6);
-        SetRenderSlotPendingAnim(local_4, 7);
+        SetModelPendingAnim(local_4, 7);
         SetResultsWidgetText(1, 0, GetResolvedOffsetArrayElementPlusOne(1, local_3 + SetResultToCurrentLanguage() * 5));
         Wait(60);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
@@ -347,7 +347,7 @@ event_0(arg0, arg1) {
         PlayUISoundAndShowLocalizedMessage(29, 100, 101, 102, 103, 104);
         StartTurnAnimationByAxisAngle(local_2, 0.5f, 1, 45.0f);
         SwitchAnimAndLoop(local_4, 9);
-        SetRenderSlotPendingAnim(local_4, 10);
+        SetModelPendingAnim(local_4, 10);
         local_18 = SetResultToCurrentLanguage();
         switch (local_18) {
         case 1:
@@ -376,17 +376,17 @@ event_0(arg0, arg1) {
         SetResultsPhase(4);
         if (local_6 == 0) {
             SwitchAnimAndLoop(local_4, 6);
-            SetRenderSlotPendingAnim(local_4, 7);
+            SetModelPendingAnim(local_4, 7);
         } else {
             SwitchAnimAndLoop(local_4, 9);
-            SetRenderSlotPendingAnim(local_4, 10);
+            SetModelPendingAnim(local_4, 10);
         }
         PlayUISoundAndShowLocalizedMessage(31, 110, 111, 112, 113, 114);
         Wait(10);
         local_7 = GetResultsCharacterPart(local_6 + 1, 0);
         SwitchAnimAndLoop(local_7, 2);
-        SetRenderSlotPendingAnim(local_7, 0);
-        local_14 = GetRenderSlotModelKind(local_7);
+        SetModelPendingAnim(local_7, 0);
+        local_14 = GetModelKind(local_7);
         local_10 = 0;
         switch (local_14) {
         case 0:
@@ -461,7 +461,7 @@ event_0(arg0, arg1) {
         local_3 = GetResultsValue(3);
         if (local_3 < 0) {
             SwitchAnimAndLoop(local_4, 12);
-            SetRenderSlotPendingAnim(local_4, 13);
+            SetModelPendingAnim(local_4, 13);
             PlayUISoundAndShowLocalizedMessage(32, 66, 67, 68, 69, 70);
             Wait(120);
             sub_027BC(local_4, 14);
@@ -476,13 +476,13 @@ event_0(arg0, arg1) {
             AssignResultsPlaceBanners(1);
             if (local_3 == 0) {
                 SwitchAnimAndLoop(local_4, 6);
-                SetRenderSlotPendingAnim(local_4, 7);
+                SetModelPendingAnim(local_4, 7);
             } else {
                 SwitchAnimAndLoop(local_4, 9);
-                SetRenderSlotPendingAnim(local_4, 10);
+                SetModelPendingAnim(local_4, 10);
             }
             local_7 = GetResultsCharacterPart(g[0], 0);
-            local_14 = GetRenderSlotModelKind(local_7);
+            local_14 = GetModelKind(local_7);
             local_10 = 0;
             switch (local_14) {
             case 0:
@@ -566,7 +566,7 @@ event_0(arg0, arg1) {
                 StartScript(9867, local_7, local_10);
                 break;
             }
-            SetRenderSlotPendingAnim(local_7, 0);
+            SetModelPendingAnim(local_7, 0);
             Wait(30);
             if (GetResultsValue(0) == 2) {
                 local_12 = GetResultsCharacterPart(g_aimDistance, 0);
@@ -578,107 +578,107 @@ event_0(arg0, arg1) {
                 local_10 = 0;
                 local_12 = GetResultsCharacterPart(g_aimHeight, 0);
             }
-            local_16 = GetRenderSlotModelKind(local_12);
+            local_16 = GetModelKind(local_12);
             switch (local_16) {
             case 0:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(5779, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 1:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(6982, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 2:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(8339, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 3:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(6232, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 4:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(6649, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 7:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(7231, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 8:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(7459, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 5:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(7764, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 6:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(8090, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 9:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(8567, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 10:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(9085, (local_3 == 0) + 1, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 15:
                 SwitchAnimAndLoop(local_12, 3);
                 StartSfx(local_10 + 129, 100);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 16:
                 SwitchAnimAndLoop(local_12, 3);
                 StartSfx(local_10 + 129, 100);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 13:
                 PlayUISound(local_10 + 107);
                 SwitchAnimAndLoop(local_12, 3);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 14:
                 PlayUISound(local_10 + 107);
                 SwitchAnimAndLoop(local_12, 3);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 11:
                 PlayUISound(local_10 + 117);
                 SwitchAnimAndLoop(local_12, 3);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 12:
                 PlayUISound(local_10 + 117);
                 SwitchAnimAndLoop(local_12, 3);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 17:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(9483, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             case 18:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(9732, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 5);
+                SetModelPendingAnim(local_12, 5);
                 break;
             case 19:
                 SwitchAnimAndLoop(local_12, 3);
                 StartScript(9981, local_12, local_10);
-                SetRenderSlotPendingAnim(local_12, 0);
+                SetModelPendingAnim(local_12, 0);
                 break;
             }
             Wait(120);
@@ -704,7 +704,7 @@ event_0(arg0, arg1) {
                 local_11 = 1;
             }
             SwitchAnimAndLoop(local_4, 12);
-            SetRenderSlotPendingAnim(local_4, 13);
+            SetModelPendingAnim(local_4, 13);
             Wait(60);
             sub_027BC(local_4, 14);
             if (local_3 < 0) {
@@ -718,7 +718,7 @@ event_0(arg0, arg1) {
                 Wait(1);
             }
             if (local_13 == 1 && local_11 == 1) {
-                local_12 = GetRenderSlotModelKind(local_12);
+                local_12 = GetModelKind(local_12);
                 GrowFrogs();
                 switch (local_12) {
                 case 0:

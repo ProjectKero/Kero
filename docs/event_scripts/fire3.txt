@@ -3505,7 +3505,7 @@ L05F39:
 L05F4C:
   05F4C  0x0032  OpPushLocal 7
   05F4E  0x0019  OpPushImmediate16 1
-  05F50  0x01bf  native OpGetRenderSlotFlags
+  05F50  0x01bf  native OpGetModelFlags
   05F51  0x001c  OpPop
   05F52  0x001c  OpPop
   05F53  0x002c  OpPushResult
@@ -3711,7 +3711,7 @@ L0606C:
   0607A  0x001d  OpDrop 2
   0607C  0x0032  OpPushLocal 3
   0607E  0x0019  OpPushImmediate16 1
-  06080  0x0282  native OpGetLastThrownItem
+  06080  0x0282  native OpGetLastUsedItem
   06081  0x001c  OpPop
   06082  0x001c  OpPop
   06083  0x002c  OpPushResult
@@ -4350,7 +4350,7 @@ L06451:
   06470  0x0023  OpStoreTopToIndirect
   06471  0x0032  OpPushLocal 4
   06473  0x0019  OpPushImmediate16 1
-  06475  0x0282  native OpGetLastThrownItem
+  06475  0x0282  native OpGetLastUsedItem
   06476  0x001c  OpPop
   06477  0x001c  OpPop
   06478  0x002c  OpPushResult
@@ -4358,7 +4358,7 @@ L06451:
   0647B  0x0011  OpEqual
   0647C  0x0032  OpPushLocal 4
   0647E  0x0019  OpPushImmediate16 1
-  06480  0x0282  native OpGetLastThrownItem
+  06480  0x0282  native OpGetLastUsedItem
   06481  0x001c  OpPop
   06482  0x001c  OpPop
   06483  0x002c  OpPushResult
@@ -4770,7 +4770,7 @@ L0674A:
   06769  0x0023  OpStoreTopToIndirect
   0676A  0x0032  OpPushLocal 3
   0676C  0x0019  OpPushImmediate16 1
-  0676E  0x0282  native OpGetLastThrownItem
+  0676E  0x0282  native OpGetLastUsedItem
   0676F  0x001c  OpPop
   06770  0x001c  OpPop
   06771  0x002c  OpPushResult
@@ -4778,7 +4778,7 @@ L0674A:
   06774  0x0011  OpEqual
   06775  0x0032  OpPushLocal 3
   06777  0x0019  OpPushImmediate16 1
-  06779  0x0282  native OpGetLastThrownItem
+  06779  0x0282  native OpGetLastUsedItem
   0677A  0x001c  OpPop
   0677B  0x001c  OpPop
   0677C  0x002c  OpPushResult
@@ -5024,7 +5024,7 @@ L06E9F:
   06EAD  0x0023  OpStoreTopToIndirect
   06EAE  0x0032  OpPushLocal 4
   06EB0  0x0019  OpPushImmediate16 1
-  06EB2  0x0282  native OpGetLastThrownItem
+  06EB2  0x0282  native OpGetLastUsedItem
   06EB3  0x001c  OpPop
   06EB4  0x001c  OpPop
   06EB5  0x002c  OpPushResult

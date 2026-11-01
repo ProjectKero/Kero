@@ -746,7 +746,7 @@ sub_0544F() {
             break;
         }
     }
-    while (!(GetRenderSlotFlags(local_7) & 0x80000000)) {
+    while (!(GetModelFlags(local_7) & MODEL_ANIM_DONE)) {
         Wait(1);
     }
     Wait(20);
@@ -784,12 +784,12 @@ event_1(arg0, arg1) {
         break;
     case 1:
         sub_028DC(0, 0);
-        SetFrogEnergy(2);
+        SetFrogEnergy(FROG_ENERGY_GOOD);
         break;
     case 2:
         sub_0282A(0, 0);
-        if (GetLastThrownItem(local_2) != 7) {
-            SetFrogEnergy(4);
+        if (GetLastUsedItem(local_2) != ITEM_FROG_GUARD) {
+            SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
     case 9:
@@ -884,7 +884,7 @@ event_9(arg0, arg1) {
         break;
     case 1:
         local_4 = GetActivePlayer();
-        if (GetLastThrownItem(local_4) == 17) {
+        if (GetLastUsedItem(local_4) == ITEM_LUCKY_PLAQUE) {
             local_2 = sub_0316F(2);
         } else {
             local_2 = sub_0316F(0);
@@ -935,14 +935,14 @@ event_10(arg0, arg1) {
     case 2:
         IncrementScriptCounter();
         if (local_2 == 0) {
-            SetFrogEnergy(2);
+            SetFrogEnergy(FROG_ENERGY_GOOD);
             sub_022E1(arg0, 0);
         } else if (local_2 == 1) {
-            SetFrogEnergy(1);
+            SetFrogEnergy(FROG_ENERGY_HIGH);
             sub_022E1(arg0, 1);
             sub_0121C(arg0);
         } else if (local_2 == 2) {
-            SetFrogEnergy(7);
+            SetFrogEnergy(FROG_ENERGY_DIZZY);
             sub_0121C(arg0);
             sub_022E1(arg0, 2);
         }
@@ -1130,10 +1130,10 @@ sub_07702(arg0) {
     var local_2, local_3;
     if (arg0 > 0 && arg0 < 1000) {
         local_3 = GetActor(arg0);
-        if (GetActorFlags(local_3) & (0x20000000 | 64)) {
+        if (GetActorFlags(local_3) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
             return 0;
         }
-        if (GetActorType(local_3) != 12) {
+        if (GetActorType(local_3) != ACTOR_TYPE_ANIM_BLEND) {
             local_2 = 0;
         }
     } else {
@@ -1150,10 +1150,10 @@ sub_07755(arg0) {
     } else {
         if (arg0 < 1000) {
             local_3 = GetActor(arg0);
-            if (GetActorFlags(local_3) & (0x20000000 | 64)) {
+            if (GetActorFlags(local_3) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
                 return 0;
             }
-            if (GetActorType(local_3) != 12) {
+            if (GetActorType(local_3) != ACTOR_TYPE_ANIM_BLEND) {
                 return 0;
             }
             arg0 = GetActorSubtype(local_3);

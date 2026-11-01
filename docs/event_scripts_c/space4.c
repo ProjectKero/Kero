@@ -664,7 +664,7 @@ sub_05377() {
             break;
         }
     }
-    while (!(GetRenderSlotFlags(local_7) & 0x80000000)) {
+    while (!(GetModelFlags(local_7) & MODEL_ANIM_DONE)) {
         Wait(1);
     }
     Wait(20);
@@ -704,19 +704,19 @@ event_1(arg0, arg1) {
         sub_028DC(0, 0);
         local_2 = ActiveFrogKind();
         if (local_2 == 6) {
-            SetFrogEnergy(1);
+            SetFrogEnergy(FROG_ENERGY_HIGH);
         } else if (local_2 == 8 || local_2 == 9 || local_2 == 11 || local_2 == 12) {
-            SetFrogEnergy(3);
+            SetFrogEnergy(FROG_ENERGY_NORMAL);
         } else if (local_2 == 2 || local_2 == 5 || local_2 == 7) {
-            SetFrogEnergy(4);
+            SetFrogEnergy(FROG_ENERGY_TIRED);
         } else {
-            SetFrogEnergy(2);
+            SetFrogEnergy(FROG_ENERGY_GOOD);
         }
         break;
     case 2:
         sub_0282A(0, 0);
-        if (GetLastThrownItem(local_3) != 7 || local_2 != 11 || local_2 != 12) {
-            SetFrogEnergy(4);
+        if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD || local_2 != 11 || local_2 != 12) {
+            SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
     case 9:
@@ -1218,10 +1218,10 @@ sub_07335(arg0) {
     var local_2, local_3;
     if (arg0 > 0 && arg0 < 1000) {
         local_3 = GetActor(arg0);
-        if (GetActorFlags(local_3) & (0x20000000 | 64)) {
+        if (GetActorFlags(local_3) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
             return 0;
         }
-        if (GetActorType(local_3) != 12) {
+        if (GetActorType(local_3) != ACTOR_TYPE_ANIM_BLEND) {
             local_2 = 0;
         }
     } else {
@@ -1238,10 +1238,10 @@ sub_07388(arg0) {
     } else {
         if (arg0 < 1000) {
             local_3 = GetActor(arg0);
-            if (GetActorFlags(local_3) & (0x20000000 | 64)) {
+            if (GetActorFlags(local_3) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
                 return 0;
             }
-            if (GetActorType(local_3) != 12) {
+            if (GetActorType(local_3) != ACTOR_TYPE_ANIM_BLEND) {
                 return 0;
             }
             arg0 = GetActorSubtype(local_3);

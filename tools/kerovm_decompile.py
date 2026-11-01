@@ -311,6 +311,38 @@ FLAG_ARGS = {'SetActorFlags': (1, ACTOR_FLAGS), 'ClearActorFlags': (1, ACTOR_FLA
              'SetTaskFlags': (2, TASK_FLAGS), 'ClearTaskFlags': (2, TASK_FLAGS)}
 
 
+def enum_names(header, prefix):
+    """The `PREFIX_NAME = value` enumerators of a header, by value."""
+    names = {}
+    for m in re.finditer(r'^\s*(%s\w+) = (\d+)' % prefix, open(os.path.join(ROOT, header), encoding='utf-8').read(), re.M):
+        names.setdefault(int(m.group(2)), m.group(1))
+    return names
+
+
+# handler: (index of its enum argument, enumerator names)
+ENUM_ARGS = {'SetFrogEnergy': (0, enum_names('include/game/GameState.h', 'FROG_ENERGY_'))}
+
+
+# getter: the enumerators its result is compared with in scripts
+COMPARE_ENUMS = {
+    'GetLastUsedItem': enum_names('include/game/ItemId.h', 'ITEM_'),
+    'GetActorType': enum_names('include/game/Actor.h', 'ACTOR_TYPE_'),
+    'GetActorPose': enum_names('include/game/ModelExtraData.h', 'MOVEMENT_POSE_'),
+}
+
+
+def enum_expr(e, names):
+    """A constant argument by its enumerator name; any other expression is left alone."""
+    if e.kind == 'const' and e.val in names:
+        return E(names[e.val], 100)
+    return e
+
+
+MODEL_FLAGS = flag_names('include/game/ModelExtraData.h', 'MODEL_')
+# getter: the flags its result is masked with in scripts
+GETTER_FLAGS = {'GetActorFlags': ACTOR_FLAGS, 'GetModelFlags': MODEL_FLAGS}
+
+
 def flags_expr(e, names):
     """A constant flags mask (`64 | 0x20000000`) by flag name, unnamed bits in hex."""
     if not re.fullmatch(r'(0x[0-9A-Fa-f]+|\d+)( \| (0x[0-9A-Fa-f]+|\d+))*', e.s):
@@ -339,6 +371,9 @@ def native_call(name, args):
     if name in FLAG_ARGS and len(args) > FLAG_ARGS[name][0]:
         i, names = FLAG_ARGS[name]
         args = args[:i] + [flags_expr(args[i], names)] + args[i + 1:]
+    if name in ENUM_ARGS and len(args) > ENUM_ARGS[name][0]:
+        i, names = ENUM_ARGS[name]
+        args = args[:i] + [enum_expr(args[i], names)] + args[i + 1:]
     sel = SELECTORS.get(name)
     if sel and len(args) == 2 and args[0].kind == 'const' and args[0].val in sel:
         n, takes = sel[args[0].val]
@@ -528,6 +563,14 @@ class Decompiler:
                 elif op in BINOPS:
                     r, l = pop(), pop()
                     o = BINOPS[op]
+                    if o in ('==', '!=') and r.kind == 'const':
+                        for getter, names in COMPARE_ENUMS.items():
+                            if l.s.startswith(getter + '(') and r.val in names:
+                                r = E(names[r.val], 100)
+                    if o == '&':
+                        for getter, names in GETTER_FLAGS.items():
+                            if l.s.startswith(getter + '('):
+                                r = flags_expr(r, names)
                     pr = PREC[o]
                     stack.append(E('%s %s %s' % (paren(l, pr), o, paren(r, pr + 1)), pr))
                 elif op == 8:

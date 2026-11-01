@@ -819,7 +819,7 @@ sub_054F8() {
             break;
         }
     }
-    while (!(GetRenderSlotFlags(local_7) & 0x80000000)) {
+    while (!(GetModelFlags(local_7) & MODEL_ANIM_DONE)) {
         Wait(1);
     }
     Wait(20);
@@ -859,17 +859,17 @@ event_1(arg0, arg1) {
         sub_024C8(0, 0);
         local_3 = ActiveFrogKind();
         if (local_3 == 7 || local_3 == 10 || local_3 == 14) {
-            SetFrogEnergy(2);
+            SetFrogEnergy(FROG_ENERGY_GOOD);
         } else if (local_3 == 1 || local_3 == 9 || local_3 == 11 || local_3 == 12) {
-            SetFrogEnergy(3);
+            SetFrogEnergy(FROG_ENERGY_NORMAL);
         } else {
-            SetFrogEnergy(4);
+            SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
     case 2:
         sub_02416(0, 0);
-        if (GetLastThrownItem(local_2) != 7 || local_3 != 11 || local_3 != 12) {
-            SetFrogEnergy(4);
+        if (GetLastUsedItem(local_2) != ITEM_FROG_GUARD || local_3 != 11 || local_3 != 12) {
+            SetFrogEnergy(FROG_ENERGY_TIRED);
         }
         break;
     case 3:
@@ -918,11 +918,11 @@ event_3(arg0, arg1) {
         StartElectricBall(GetActor(64), ActiveFrog(), 1.0f);
         local_4 = ActiveFrogKind();
         if (local_4 == 7) {
-            SetFrogEnergy(0);
+            SetFrogEnergy(FROG_ENERGY_MAX);
         } else if (local_4 == 9 || local_4 == 11 || local_4 == 12) {
-            SetFrogEnergy(1);
-        } else if (GetLastThrownItem(local_3) != 7) {
-            SetFrogEnergy(5);
+            SetFrogEnergy(FROG_ENERGY_HIGH);
+        } else if (GetLastUsedItem(local_3) != ITEM_FROG_GUARD) {
+            SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
         }
         Wait(90);
         break;
@@ -1033,14 +1033,14 @@ event_6(arg0, arg1) {
         break;
     case 2:
         if (local_2 == 0) {
-            SetFrogEnergy(2);
+            SetFrogEnergy(FROG_ENERGY_GOOD);
             sub_01ECD(arg0, 0);
         } else if (local_2 == 1) {
-            SetFrogEnergy(1);
+            SetFrogEnergy(FROG_ENERGY_HIGH);
             sub_01ECD(arg0, 1);
             sub_0121C(arg0);
         } else if (local_2 == 2) {
-            SetFrogEnergy(7);
+            SetFrogEnergy(FROG_ENERGY_DIZZY);
             sub_0121C(arg0);
             sub_01ECD(arg0, 2);
         }
@@ -1056,7 +1056,7 @@ event_7(arg0, arg1) {
     var local_4, local_5, local_6, local_7, local_8, local_9, local_10, local_11, local_12;
     local_6 = GetActivePlayer();
     local_5 = ActiveFrog();
-    local_7 = GetActorRenderSlot(arg0);
+    local_7 = GetActorSlot(arg0);
     switch (arg1) {
     case 1:
         if (local_7 == 410) {
@@ -1113,7 +1113,7 @@ event_7(arg0, arg1) {
         Wait(16);
         StopTimingCountdown(0);
         local_4 = GetTimingPressError(0);
-        if (GetLastThrownItem(local_6) == 15 || GetLastThrownItem(local_6) == 7) {
+        if (GetLastUsedItem(local_6) == ITEM_POWER_STAR || GetLastUsedItem(local_6) == ITEM_FROG_GUARD) {
             sub_02BDD(arg0, 5);
         } else if (local_4 == 0) {
             sub_02BDD(arg0, 5);
@@ -1123,18 +1123,18 @@ event_7(arg0, arg1) {
             sub_02BDD(arg0, 3);
         } else if (local_4 < 20) {
             sub_02BDD(arg0, 2);
-            if (GetLastThrownItem(local_6) != 7) {
-                SetFrogEnergy(5);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
         } else if (local_4 < 30) {
             sub_02BDD(arg0, 1);
-            if (GetLastThrownItem(local_6) != 7) {
-                SetFrogEnergy(5);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_VERY_TIRED);
             }
         } else {
             sub_02BDD(arg0, 0);
-            if (GetLastThrownItem(local_6) != 7) {
-                SetFrogEnergy(6);
+            if (GetLastUsedItem(local_6) != ITEM_FROG_GUARD) {
+                SetFrogEnergy(FROG_ENERGY_EXHAUSTED);
             }
         }
         if (local_7 == 410) {
@@ -1612,10 +1612,10 @@ sub_07F7E(arg0) {
     var local_2, local_3;
     if (arg0 > 0 && arg0 < 1000) {
         local_3 = GetActor(arg0);
-        if (GetActorFlags(local_3) & (0x20000000 | 64)) {
+        if (GetActorFlags(local_3) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
             return 0;
         }
-        if (GetActorType(local_3) != 12) {
+        if (GetActorType(local_3) != ACTOR_TYPE_ANIM_BLEND) {
             local_2 = 0;
         }
     } else {
@@ -1632,10 +1632,10 @@ sub_07FD1(arg0) {
     } else {
         if (arg0 < 1000) {
             local_3 = GetActor(arg0);
-            if (GetActorFlags(local_3) & (0x20000000 | 64)) {
+            if (GetActorFlags(local_3) & (ACTOR_FLAG_HIDDEN | ACTOR_FLAG_DISABLED)) {
                 return 0;
             }
-            if (GetActorType(local_3) != 12) {
+            if (GetActorType(local_3) != ACTOR_TYPE_ANIM_BLEND) {
                 return 0;
             }
             arg0 = GetActorSubtype(local_3);

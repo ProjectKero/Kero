@@ -3969,7 +3969,7 @@ L05F3C:
 L05F4F:
   05F4F  0x0032  OpPushLocal 7
   05F51  0x0019  OpPushImmediate16 1
-  05F53  0x01bf  native OpGetRenderSlotFlags
+  05F53  0x01bf  native OpGetModelFlags
   05F54  0x001c  OpPop
   05F55  0x001c  OpPop
   05F56  0x002c  OpPushResult
@@ -4175,7 +4175,7 @@ L0606F:
   0607D  0x001d  OpDrop 2
   0607F  0x0032  OpPushLocal 3
   06081  0x0019  OpPushImmediate16 1
-  06083  0x0282  native OpGetLastThrownItem
+  06083  0x0282  native OpGetLastUsedItem
   06084  0x001c  OpPop
   06085  0x001c  OpPop
   06086  0x002c  OpPushResult
@@ -5075,7 +5075,7 @@ L06B00:
   06B0E  0x0023  OpStoreTopToIndirect
   06B0F  0x0032  OpPushLocal 4
   06B11  0x0019  OpPushImmediate16 1
-  06B13  0x0282  native OpGetLastThrownItem
+  06B13  0x0282  native OpGetLastUsedItem
   06B14  0x001c  OpPop
   06B15  0x001c  OpPop
   06B16  0x002c  OpPushResult
@@ -5496,7 +5496,7 @@ entry_15:
   06F17  0x001b  OpPushLocalRef 2
   06F19  0x0032  OpPushLocal -3
   06F1B  0x0019  OpPushImmediate16 1
-  06F1D  0x011c  native OpGetActorRenderSlot
+  06F1D  0x011c  native OpGetActorSlot
   06F1E  0x001c  OpPop
   06F1F  0x001c  OpPop
   06F20  0x002c  OpPushResult

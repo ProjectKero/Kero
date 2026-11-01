@@ -190,7 +190,7 @@ event_3(arg0, arg1) {
     case 1:
         SetActorSubtype(g[36], 7);
         SwitchAnimAndLoop(g[36], 5);
-        SetRenderSlotPendingAnim(g[36], 6);
+        SetModelPendingAnim(g[36], 6);
         while (GetActorAnimIndex(g[36]) != 6) {
             Wait(1);
         }
