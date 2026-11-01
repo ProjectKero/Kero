@@ -768,8 +768,6 @@ config.libs = [
             Object(Matching, "game/LayoutGlyphCells.c"),
             Object(Matching, "game/Mtx44Mtx33Convert.c"),
             Object(Matching, "game/Shop.c"),  # one retail TU: the shop screens share one .sdata2 pool
-            Object(Matching, "game/DrawStickWigglePrompt.c"),
-            Object(Matching, "game/AccumulateStickWiggle.c"),
             Object(Matching, "game/StickWiggle.c"),
             Object(Matching, "game/Frozo.c"),
             Object(Matching, "game/HitTowerBonusBubble.c"),

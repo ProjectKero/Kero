@@ -370,15 +370,9 @@ game/Shop.c:
 	.sbss       start:0x8029C0D0 end:0x8029C0D8
 	.sdata2     start:0x8029DCD0 end:0x8029DDD8
 
-game/DrawStickWigglePrompt.c:
-	.text       start:0x80066AFC end:0x80066D40
-	.data       start:0x8016BBF0 end:0x8016BC20
-
-game/AccumulateStickWiggle.c:
-	.text       start:0x80066D40 end:0x80066E18
-
 game/StickWiggle.c:
-	.text       start:0x80066E18 end:0x80066F40
+	.text       start:0x80066AFC end:0x80066F40
+	.data       start:0x8016BBF0 end:0x8016BC20
 	.bss        start:0x80263D90 end:0x80263DA8
 	.sdata      start:0x8029BD28 end:0x8029BD30
 
