@@ -2,7 +2,6 @@
 #include <float.h>
 #include <dolphin/mtx.h>
 #include <stddef.h>
-
 #include "game/Actor.h"
 #include "game/AnimationNodeState.h"
 #include "game/ActorTreeOps.h"
@@ -35,6 +34,7 @@
 #include "game/GroundProbe.h"
 #include "game/ShapeRecord.h"
 #include "musyx/musyx.h"
+#include "game/ClassifyAabbCorners.h"
 
 /* The header of an .msf model file: where its model resource and its
  * skeleton data sit in the file. */
@@ -44,6 +44,59 @@ typedef struct MsfFile {
     s32 skeletonOffset; /* 0x08: also the model's end */
     s32 endOffset;      /* 0x0C: the skeleton's end */
 } MsfFile;
+
+/* Gives the render slot the parsed shape `link`: its first texture and
+ * binding, a vertex buffer for it, animation channel 0. */
+static inline void AttachShapeLink(ModelExtraData *extraData, ParsedBlobHeader *link, Actor *actor) {
+    extraData->link = link;
+    extraData->firstTexIndex = link->firstTexIndex;
+    extraData->firstTexBindingIndex = link->firstTexBindingIndex;
+    if (link != NULL) {
+        extraData->vertexBuffer = AllocShapeVertexBuffer(link);
+    }
+    SwitchAnimChannel(actor, 0);
+}
+
+/**
+ * @note Address: 0x800B21B4
+ * @note Size: 0x618
+ * @note Match: 100%
+ *
+ * Walks the sibling chain starting at `node`, merging each node's bounds
+ * into `parent`'s extents and propagating flag bits 0x800100 up to it.
+ * Nodes in tree state 8 are skipped; branches (state 2) are visited both
+ * before and after the merge. `node` is never NULL: every caller checks the
+ * child pointer first.
+ */
+void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
+    u32 flags;
+
+    do {
+        switch (node->type) {
+        case ACTOR_TYPE_ANIMATION:
+            break;
+        case ACTOR_TYPE_BRANCH:
+            if (node->child != NULL) {
+                MergeAabbTreeRecursive(node, node->child);
+            }
+        case ACTOR_TYPE_SHAPE:
+        default:
+            if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_DYNAMIC | ACTOR_FLAG_HIDDEN)) && parent->extentMin.x <= parent->extentMax.x &&
+                parent->extentMin.y <= parent->extentMax.y && parent->extentMin.z <= parent->extentMax.z) {
+                ResolveNodeAabb(node, &parent->extentMin, &parent->extentMax);
+            }
+            if (node->child != NULL) {
+                MergeAabbTreeRecursive(node, node->child);
+            }
+            flags = node->flags & (ACTOR_FLAG_HAS_EVENT | ACTOR_FLAG_STEPPABLE);
+            if (flags != 0) {
+                parent->flags |= flags;
+            }
+            break;
+        }
+        node = node->next;
+    } while (node != NULL);
+}
 
 /**
  * @note Address: 0x800B2058
@@ -105,18 +158,6 @@ void RecomputePoolBounds(ActorPool *base) {
             MergeAabbTreeRecursive(node, node->child);
         }
     }
-}
-
-/* Gives the render slot the parsed shape `link`: its first texture and
- * binding, a vertex buffer for it, animation channel 0. */
-static inline void AttachShapeLink(ModelExtraData *extraData, ParsedBlobHeader *link, Actor *actor) {
-    extraData->link = link;
-    extraData->firstTexIndex = link->firstTexIndex;
-    extraData->firstTexBindingIndex = link->firstTexBindingIndex;
-    if (link != NULL) {
-        extraData->vertexBuffer = AllocShapeVertexBuffer(link);
-    }
-    SwitchAnimChannel(actor, 0);
 }
 
 /**

@@ -794,12 +794,9 @@ game/GroundHeightProbes.c:
 	.sdata2     start:0x8029ED38 end:0x8029ED48
 
 game/ActorTreeOps.c:
-	.text       start:0x800B08E8 end:0x800B21B4
+	.text       start:0x800B08E8 end:0x800B27CC
 	.data       start:0x8024FD40 end:0x8024FD98
 	.sdata2     start:0x8029ED48 end:0x8029ED58
-
-game/MergeAabbTreeRecursive.c:
-	.text       start:0x800B21B4 end:0x800B27CC
 
 game/SweepCollision.c:
 	.text       start:0x800B27CC end:0x800B7C14
