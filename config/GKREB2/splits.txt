@@ -852,16 +852,10 @@ game/PadTriggerPopup.c:
 	.sdata2     start:0x8029EDE0 end:0x8029EE00
 
 game/SceneViewCameras.c:
-	.text       start:0x800BCB44 end:0x800BEB88
+	.text       start:0x800BCB44 end:0x800BEC50
 	.data       start:0x802500C0 end:0x80250130
 	.sdata      start:0x8029BDC8 end:0x8029BDCC
 	.sdata2     start:0x8029EE00 end:0x8029EE88
-
-game/UpdateSceneViewIdle.c:
-	.text       start:0x800BEB88 end:0x800BEB8C
-
-game/CopySceneViewCamera.c:
-	.text       start:0x800BEB8C end:0x800BEC50
 
 game/Movie.c:
 	.text       start:0x800BEC50 end:0x800BF0A8

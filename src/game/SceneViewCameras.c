@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <stddef.h>
-
 #include "game/SceneViewCameras.h"
 #include "game/CameraMatrices.h"
 #include "game/QuatMath.h"
@@ -21,7 +20,6 @@
 #include "game/fabsf.h"
 #include "game/BuildSideBasisFromDirection.h"
 #include "musyx/musyx.h"
-
 #include "game/MotionSweep.h"
 #include "game/TrigPoly.h"
 #include "game/AlignedQuaternion.h"
@@ -34,6 +32,7 @@
 #include "game/UpdateSceneViewCornerShot.h"
 #include "game/SceneViewModes.h"
 #include "game/SetCornerShotSpread.h"
+#include "game/CopySceneViewCamera.h"
 
 f32 kSceneViewCatchUpRate = 5.0f;
 
@@ -85,6 +84,53 @@ static inline void FollowActorFromBehind(SceneView *view, f32 x, f32 y, f32 z) {
     AddVec(&anchor, &target->pos, &view->targetOffset);
     ScaleAddVec(&view->camera.eye, &dir, view->sideDistance, &anchor);
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target->pos, &g_unitAxes[1]);
+}
+
+/* Follows `target`, `height` above it. */
+static inline void SetFollowTarget(SceneView *view, Actor *target, f32 height) {
+    view->followTarget = target;
+    view->targetOffset.x = 0.0f;
+    view->targetOffset.y = height;
+    view->targetOffset.z = 0.0f;
+}
+
+/* Follows `target`, `height` above it, the look target starting there. */
+static inline void StartFollowLook(SceneView *view, Actor *target, f32 height) {
+    SetFollowTarget(view, target, height);
+    AddVec(&view->lookTarget, &target->pos, &view->targetOffset);
+    view->lookTargetStart.x = view->lookTarget.x;
+    view->lookTargetStart.y = view->lookTarget.y;
+    view->lookTargetStart.z = view->lookTarget.z;
+}
+
+/**
+ * @note Address: 0x800BEB8C
+ * @note Size: 0xC4
+ * @note Match: 100%
+ *
+ * Gives `dst` the camera (eye and axes) and the look target of `src`, starts
+ * its follow point (lookTargetStart) at `src`'s eye, and re-aims the camera
+ * at the look target with the Y axis up. Called when an active view hands
+ * its camera over to another player's view.
+ */
+void CopySceneViewCamera(SceneView *dst, SceneView *src) {
+    dst->camera.eye = src->camera.eye;
+    dst->camera.right = src->camera.right;
+    dst->camera.up = src->camera.up;
+    dst->camera.forward = src->camera.forward;
+    dst->lookTarget = src->lookTarget;
+    dst->lookTargetStart = src->camera.eye;
+    SetSceneCameraLookAt(&dst->camera, &dst->camera.eye, &dst->lookTarget, &g_unitAxes[1]);
+}
+
+/**
+ * @note Address: 0x800BEB88
+ * @note Size: 0x4
+ * @note Match: 100%
+ *
+ * Does nothing.
+ */
+void UpdateSceneViewIdle(SceneView *view, f32 dt) {
 }
 
 /**
@@ -736,23 +782,6 @@ void PlaceFollowViewEye(SceneView *view, f32 yaw, f32 pitch, f32 distance) {
         AddVec(&center, &actor->pos, &view->targetOffset);
         ScaleAddVec(&view->camera.eye, &dir, distance, &center);
     }
-}
-
-/* Follows `target`, `height` above it. */
-static inline void SetFollowTarget(SceneView *view, Actor *target, f32 height) {
-    view->followTarget = target;
-    view->targetOffset.x = 0.0f;
-    view->targetOffset.y = height;
-    view->targetOffset.z = 0.0f;
-}
-
-/* Follows `target`, `height` above it, the look target starting there. */
-static inline void StartFollowLook(SceneView *view, Actor *target, f32 height) {
-    SetFollowTarget(view, target, height);
-    AddVec(&view->lookTarget, &target->pos, &view->targetOffset);
-    view->lookTargetStart.x = view->lookTarget.x;
-    view->lookTargetStart.y = view->lookTarget.y;
-    view->lookTargetStart.z = view->lookTarget.z;
 }
 
 /**
