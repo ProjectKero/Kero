@@ -740,17 +740,17 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
  * ground (`frame` is then partly unset). */
 static inline s32 GroundFrameUnder(Actor *actor, RenderSlotExtraData *extra, Vec *frame) {
     if (extra->contact == NULL) {
-        Vec *node = (Vec *) FindNearestNodeAndCacheResult(g_scene->octree, &actor->pos);
+        Plane *node = FindNearestNodeAndCacheResult(g_scene->octree, &actor->pos);
 
         if (node != NULL) {
-            CrossVec(node, &actor->rot[2], &frame[0]);
+            CrossVec(&node->normal, &actor->rot[2], &frame[0]);
             if (NormalizeVec3(&frame[0]) < 1e-07f) {
-                CrossVec(node, &actor->rot[1], &frame[0]);
+                CrossVec(&node->normal, &actor->rot[1], &frame[0]);
                 NormalizeVec3(&frame[0]);
             }
-            CrossVec(&frame[0], node, &frame[2]);
+            CrossVec(&frame[0], &node->normal, &frame[2]);
             NormalizeVec3(&frame[2]);
-            frame[1] = *node;
+            frame[1] = node->normal;
             return 1;
         }
     } else {

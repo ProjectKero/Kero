@@ -1867,9 +1867,9 @@ void InitSoundEngineState(void) {
  */
 void BindTextRenderState(void) {
     FontAtlasContext *ctx = g_activeFontAtlas;
-    s32 *slot = (s32 *) GetTextureCacheSlot(g_renderState.texBindingCache, ctx->textureId);
+    DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, ctx->textureId);
 
-    *slot = -1;
+    slot->defaultChanColor.packed = -1;
 
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);

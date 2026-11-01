@@ -54,8 +54,8 @@ static inline void ReleaseSkyDomeTexSlots(SkyDome *dome) {
         s32 slot = dome->texCacheSlots[i];
 
         if (slot >= 0) {
-            s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
-            *entry = -1;
+            DrawItemList *entry = GetTextureCacheSlot(base, slot);
+            entry->defaultChanColor.packed = -1;
         }
     }
 }
