@@ -558,6 +558,22 @@ void InitDirtClodDustPreset(void **owner, TaskParticle *record) {
     SetDirtClodDustColor(*(void **) effect, record, 1.0f);
 }
 
+/* The effect setup both ConfigureDirtClodDustEffect and ConfigureUnusedDirtClodDustEffect perform. */
+static inline void FillDirtClodDustEffect(void *task) {
+    ParticleTask *base = task;
+    f32 t2, t1, t0;
+
+    base->vertexArray = 0;
+    t0 = 128.0f;
+    base->kind = 0xd;
+    t1 = 1.0f;
+    base->emitRate = 0;
+    t2 = 0.0f;
+    base->emitAccum = t0;
+    base->speed = t1;
+    base->speedSpread = t2;
+}
+
 /**
  * @note Address: 0x80088B34
  * @note Size: 0x30
@@ -567,12 +583,17 @@ void InitDirtClodDustPreset(void **owner, TaskParticle *record) {
  * no vertex array, emitRate 0, emitAccum 128.0f, speed 1.0f, no speed spread.
  */
 void ConfigureDirtClodDustEffect(void *task) {
+    FillDirtClodDustEffect(task);
+}
+
+/* The effect setup both ConfigureTexturedDirtClodDustEffect and ConfigureUnusedTexturedDirtClodDustEffect perform. */
+static inline void FillTexturedDirtClodDustEffect(void *task) {
     ParticleTask *base = task;
     f32 t2, t1, t0;
 
     base->vertexArray = 0;
-    t0 = 128.0f;
-    base->kind = 0xd;
+    t0 = 32.0f;
+    base->kind = 0x11;
     t1 = 1.0f;
     base->emitRate = 0;
     t2 = 0.0f;
@@ -591,18 +612,7 @@ void ConfigureDirtClodDustEffect(void *task) {
  * speed spread.
  */
 void ConfigureTexturedDirtClodDustEffect(void *task) {
-    ParticleTask *base = task;
-    f32 t2, t1, t0;
-
-    base->vertexArray = 0;
-    t0 = 32.0f;
-    base->kind = 0x11;
-    t1 = 1.0f;
-    base->emitRate = 0;
-    t2 = 0.0f;
-    base->emitAccum = t0;
-    base->speed = t1;
-    base->speedSpread = t2;
+    FillTexturedDirtClodDustEffect(task);
 }
 
 /**
@@ -669,18 +679,7 @@ void InitUnusedDirtClodDustPreset(void **owner, TaskParticle *record) {
  * Identical to ConfigureDirtClodDustEffect; the game keeps the copies as separate functions.
  */
 void ConfigureUnusedDirtClodDustEffect(void *task) {
-    ParticleTask *base = task;
-    f32 t2, t1, t0;
-
-    base->vertexArray = 0;
-    t0 = 128.0f;
-    base->kind = 0xd;
-    t1 = 1.0f;
-    base->emitRate = 0;
-    t2 = 0.0f;
-    base->emitAccum = t0;
-    base->speed = t1;
-    base->speedSpread = t2;
+    FillDirtClodDustEffect(task);
 }
 
 /**
@@ -694,18 +693,7 @@ void ConfigureUnusedDirtClodDustEffect(void *task) {
  * Identical to ConfigureTexturedDirtClodDustEffect; the game keeps the copies as separate functions.
  */
 void ConfigureUnusedTexturedDirtClodDustEffect(void *task) {
-    ParticleTask *base = task;
-    f32 t2, t1, t0;
-
-    base->vertexArray = 0;
-    t0 = 32.0f;
-    base->kind = 0x11;
-    t1 = 1.0f;
-    base->emitRate = 0;
-    t2 = 0.0f;
-    base->emitAccum = t0;
-    base->speed = t1;
-    base->speedSpread = t2;
+    FillTexturedDirtClodDustEffect(task);
 }
 
 /**
