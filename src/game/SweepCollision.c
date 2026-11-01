@@ -1564,7 +1564,7 @@ static inline Actor *ListNodeActor(void *node) {
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 99.05% (fuzzy) 47 (objcmp) 47 (rawdiff) equivalent
+ * @note Match: 99.61% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
  * octree ONCE for every node overlapping `actor`'s own AABB (`actor`'s position
@@ -1638,7 +1638,6 @@ static inline Actor *ListNodeActor(void *node) {
  * final return is 1 even if a later retry pass finds nothing further).
  */
 s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 threshold, f32 yPad) {
-    ShapeRecord *shape;
     s32 anyFaceHit;
     s32 i;
     Vec *vertices;
@@ -1655,6 +1654,7 @@ s32 ResolveActorSweepCollision(Actor *actor, Vec *dest, s32 canStepUp, f32 thres
     Mtx44 mtx;
     s32 result;
     void *list;
+    ShapeRecord *shape;
     void *head;
 
     box[0][0] = actor->pos.x + actor->extentMin.x - kCollisionQueryPad;
