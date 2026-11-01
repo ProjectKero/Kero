@@ -77,6 +77,15 @@ comment for any one reason is the cue to check it against every item.
   (`Matching` only when every function in the file is a real 100%). After
   a flip to Matching, grep the line to confirm it really says `Matching` -
   `report.json` aggregates look right either way.
+- [ ] Flipped a unit to `Matching`? Run `ninja build/GKREB2/ok` before
+  committing. Per-function rawdiff/objcmp cannot see function ORDER: with
+  `-inline auto,deferred` a unit emits functions in reverse definition order
+  and places out-of-line copies of `inline` functions by its own rule, so a
+  unit whose every function is IDENTICAL can still shift the DOL (z_zone.c's
+  reversed definitions, OctreeCollision's ClassifyBoxVsPlanes copy). Compare
+  `readelf -sW` FUNC order of `obj/` and `src/` too. If `ok` fails,
+  `tools/dol_first_diff.py` names the first shifted object, and `git bisect
+  run` on `ninja build/GKREB2/ok` names the commit.
 - [ ] Changed a `splits.txt` boundary? Per-symbol rawdiff can't see a
   non-8-aligned split shifting the following object by 4 bytes. Run
   `ninja build/GKREB2/ok` (or `python configure.py --map && ninja

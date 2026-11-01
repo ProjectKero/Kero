@@ -1077,22 +1077,30 @@ static inline void BeginMarkerBoardQuads(void) {
     FlushChannelState();
 }
 
-/* Binds the frog's marker texture and returns the board's y. */
-static inline s32 BindFrogMarkerTexture(LevelPicwickMenuState *screen, s32 frogKind) {
+/* The level's texture cache entry `index`. */
+static inline TextureCacheEntry *GetLevelTexture(s32 index) {
+    return &g_levelData->textures[index];
+}
+
+/* Draws the frog marker of party slot `slot` over its frame. */
+static inline void DrawFrogMarker(LevelPicwickMenuState *screen, s32 slot, s32 frogKind) {
+    s32 x;
     s32 y;
     TextureCacheEntry *texSlot;
 
+    x = (s32) screen->pairs[4][0].current + slot * 0x43;
     y = screen->pairs[4][1].current;
-    texSlot = &g_levelData->textures[frogKind + 0xC];
+    texSlot = GetLevelTexture(frogKind + 0xC);
     EnableBlendingA();
     BindTexture(texSlot->boundIndex);
-    return y;
+    SetTexturedQuadState(1);
+    DrawQuadAtCorners(&g_picwickMenuCornerRectA, 1, x - 0x31, y + 9, x + 7, y + 0x41);
 }
 
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 99.80% (fuzzy) 26 (objcmp) 26 (rawdiff) equivalent
+ * @note Match: 99.91% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
  *
  * The in-level Picwick menu, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateLevelPicwickMenu takes
@@ -1116,9 +1124,9 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
     SceneView *actor = g_scene->activeView;
     f32 boardW = actor->viewportWidth;
     f32 boardH = actor->viewportHeight;
-    PlayerState *player;
     TextureCacheEntry *entry;
     s32 i;
+    s32 x, y;
 
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
@@ -1186,17 +1194,17 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
 
     {
         TextureCacheEntry *slot6 = GetResourceSlot(6);
+        PlayerState *player;
+
         if (slot6->handle == -1) {
             LoadTextureCacheEntry(slot6, 1, DRAW_ITEM_LIST_FLAG_ALPHA_SOURCE | DRAW_ITEM_LIST_FLAG_ALPHA_TEST | DRAW_ITEM_LIST_FLAG_BLEND);
         }
 
         /* The active player's stocked items. */
-        player = GetActivePlayerState();
+        player = &g_levelData->playerStates[g_levelData->activePlayer];
         for (i = 0; i < 5; i++) {
-            s32 code = (u8) player->stockedItems[i];
+            s32 code = player->stockedItems[i];
             if (code != 0) {
-                s32 x, y;
-
                 EnableBlendingA();
                 BindTexture(slot6->boundIndex);
                 x = (s32) screen->pairs[3][0].current + i * 0x43;
@@ -1215,19 +1223,13 @@ void DrawLevelPicwickMenu(LevelPicwickMenuState *screen) {
 
         /* The active player's frogs, each over a frame. */
         {
-            PlayerState *activeState = GetActivePlayerState();
+            PlayerState *activeState = &g_levelData->playerStates[g_levelData->activePlayer];
             for (i = 5; i < 8; i++) {
                 s32 frogKind = activeState->frogIds[i - 5];
                 if (frogKind != 0) {
-                    s32 x;
-                    s32 y;
-
                     EnableBlendingA();
                     BindTexture(level->textures[2].boundIndex);
-                    x = (s32) screen->pairs[4][0].current + (i - 4) * 0x43;
-                    y = BindFrogMarkerTexture(screen, frogKind);
-                    SetTexturedQuadState(1);
-                    DrawQuadAtCorners(&g_picwickMenuCornerRectA, 1, x - 0x31, y + 9, x + 7, y + 0x41);
+                    DrawFrogMarker(screen, i - 4, frogKind);
                 }
             }
         }
