@@ -100,10 +100,14 @@ game/ActorAlloc.c:
 	.sdata2     start:0x8029D010 end:0x8029D018
 
 game/Animation.c:
-	.text       start:0x8002F8D8 end:0x80032EF8
+	.text       start:0x8002F8D8 end:0x8003268C
 	.data       start:0x80167D48 end:0x80167DC8
+	.sdata2     start:0x8029D018 end:0x8029D060
+
+game/AnimationNodeOps.c:
+	.text       start:0x8003268C end:0x80032EF8
 	.bss        start:0x802634D8 end:0x802634FC
-	.sdata2     start:0x8029D018 end:0x8029D088
+	.sdata2     start:0x8029D060 end:0x8029D088
 
 game/Slimy.c:
 	.text       start:0x80032EF8 end:0x80037138
@@ -128,8 +132,11 @@ game/QuadParticleEmitters.c:
 	.sdata2     start:0x8029D1A0 end:0x8029D1F8
 
 game/MeshParticleBurst.c:
-	.text       start:0x80039CD0 end:0x8003B620
+	.text       start:0x80039CD0 end:0x8003B5FC
 	.sdata2     start:0x8029D1F8 end:0x8029D210
+
+game/MeshBurstGroupsSize.c:
+	.text       start:0x8003B5FC end:0x8003B620
 
 game/ParticlePools.c:
 	.text       start:0x8003B620 end:0x8003E3D4

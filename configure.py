@@ -880,8 +880,10 @@ config.libs = [
         "objects": [
             Object(Matching, "game/ActorAlloc.c"),
             Object(NonMatching, "game/Animation.c"),
+            Object(Matching, "game/AnimationNodeOps.c"),
             Object(Matching, "game/CountActorChainLength.c"),
             Object(NonMatching, "game/MeshParticleBurst.c"),
+            Object(Matching, "game/MeshBurstGroupsSize.c"),
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
             Object(Matching, "game/ResetLevelExitGlobals.c"),
             Object(Matching, "game/AllocAnimationNode.c"),

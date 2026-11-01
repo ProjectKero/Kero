@@ -11,7 +11,6 @@
 #include "dolphin/mtx.h"
 #include "game/ShapeRecord.h"
 #include "game/MTRandom.h"
-#include "game/MeshBurstGroupsSize.h"
 
 /* `speed` moved toward 0 by `amount`, keeping its sign, and stopping at 0. */
 static inline f32 ApproachZero(f32 speed, f32 amount) {
@@ -101,23 +100,6 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
  */
 static inline u16 MeshBurstIndex(u16 *idx, s32 i) {
     return idx[i];
-}
-
-/**
- * @note Address: 0x8003B5FC
- * @note Size: 0x24
- * @note Match: 100%
- *
- * Returns the bytes of MeshBurstGroups a mesh burst of `source`'s shape
- * needs: one per primitive. InitCtxSubtypeAndAllocExtraData adds the
- * MeshBurstExtraData header.
- */
-s32 MeshBurstGroupsSize(Actor *source) {
-    ShapeTable *table = g_scene->shapeTable;
-    u16 idx = source->shapeIndex;
-    ShapeRecord *shape = table->entries[idx].shape;
-
-    return shape->primitiveCount * sizeof(MeshBurstGroup);
 }
 
 /**
