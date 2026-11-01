@@ -40,6 +40,7 @@ import elfutil  # noqa: E402
 
 NUMERIC = r'(?:const )?(?:unsigned |signed )?(?:s8|u8|s16|u16|s32|u32|s64|u64|f32|f64|int|char|short|long|BOOL)'
 CAST_RE = re.compile(r'\(' + NUMERIC + r'\) ?(?=[A-Za-z_(&*~!-])')
+VEC_COPY_RE = re.compile(r'^(?P<ind>[ \t]*)(?P<a>[\w.\[\]>*()&-]+)\.x = (?P<b>[\w.\[\]>*()&-]+)\.x;\r?\n(?P=ind)(?P=a)\.y = (?P=b)\.y;\r?\n(?P=ind)(?P=a)\.z = (?P=b)\.z;', re.M)
 POINTER_CAST_RE = re.compile(r'\((?:const )?(?:struct )?[A-Za-z_]\w*(?: ?\*)+\) ?(?=[A-Za-z_(&*~!-])')
 
 
@@ -147,7 +148,8 @@ def sweep(job):
 
 
 def sweep_file(job):
-    src, dry, pointers = job
+    src, dry, mode = job
+    pointers = mode != 'numeric'  # pointer casts and Vec copies are kept only for a byte-identical object
     variadic = variadic_functions()
     args, rel = compile_cmd(src)
     target = os.path.join(ROOT, 'build/GKREB2/obj', rel[len('src/'):-2] + '.o')
@@ -163,13 +165,16 @@ def sweep_file(job):
         kept = improved = 0
         pos = 0
         while True:
-            m = (POINTER_CAST_RE if pointers else CAST_RE).search(text, pos)
+            m = (VEC_COPY_RE if mode == 'veccopy' else POINTER_CAST_RE if pointers else CAST_RE).search(text, pos)
             if not m:
                 break
-            if in_comment(text, m.start()) or unsafe(text, m, variadic):
+            if in_comment(text, m.start()) or (mode != 'veccopy' and unsafe(text, m, variadic)):
                 pos = m.end()
                 continue
-            cand = text[:m.start()] + text[m.end():]
+            if mode == 'veccopy':
+                cand = text[:m.start()] + '%s%s = %s;' % (m.group('ind'), m.group('a'), m.group('b')) + text[m.end():]
+            else:
+                cand = text[:m.start()] + text[m.end():]
             r = build(args, rel, cand, wd)
             accept = better = False
             if r is not None:
@@ -202,8 +207,10 @@ def main():
     ap.add_argument('-j', type=int, default=4)
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--pointers', action='store_true', help='try pointer casts instead of numeric ones; kept only when the object is byte-identical')
+    ap.add_argument('--veccopy', action='store_true', help='try `a.x = b.x; a.y = b.y; a.z = b.z;` as `a = b;`; kept only when the object is byte-identical')
     a = ap.parse_args()
-    jobs = [(os.path.abspath(f), a.dry_run, a.pointers) for f in a.files]
+    mode = 'veccopy' if a.veccopy else 'pointers' if a.pointers else 'numeric'
+    jobs = [(os.path.abspath(f), a.dry_run, mode) for f in a.files]
     with Pool(a.j) as p:
         for rel, kept, improved, err in p.imap_unordered(sweep, jobs):
             print(f'{rel}: {kept} removed, {improved} improved {err}'.rstrip(), flush=True)

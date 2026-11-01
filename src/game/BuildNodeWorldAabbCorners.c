@@ -140,9 +140,7 @@ void BuildNodeWorldAabbCorners(register Vec *out, register Actor *node, void *sc
             out[0].x = lo.x;
             out[0].y = hi.y;
             out[0].z = hi.z;
-            out[1].x = hi.x;
-            out[1].y = hi.y;
-            out[1].z = hi.z;
+            out[1] = hi;
             out[2].x = hi.x;
             out[2].y = hi.y;
             out[2].z = lo.z;
@@ -158,9 +156,7 @@ void BuildNodeWorldAabbCorners(register Vec *out, register Actor *node, void *sc
             out[6].x = hi.x;
             out[6].y = lo.y;
             out[6].z = lo.z;
-            out[7].x = lo.x;
-            out[7].y = lo.y;
-            out[7].z = lo.z;
+            out[7] = lo;
         }
 #endif
     }
