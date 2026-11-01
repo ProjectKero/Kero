@@ -130,6 +130,10 @@ FloatUvRect g_characterIconRects[20] = {
     { 15.0f, 182.0f, 71.0f, 230.0f, { 0x2A00, 0x3000, 0x3800, 0x3C00 } },
 };
 
+/* The frog portrait of each FrogColor in its kind's sheet: a 256x128 image of eight 64x64 portraits,
+ * four across, in colour order (image 11 + the model kind of gametex%s.cat, texture slot kind + 13).
+ * Rainbow has spiral eyes, blue and cyan are narrowed, green is wide-eyed, yellow to red droop
+ * further, and purple has a spiral and an X eye. */
 FloatUvRect g_frogPortraitRects[8] = {
     { 23.0f, 390.0f, 87.0f, 454.0f, { 0x0000, 0x0000, 0x1000, 0x2000 } },
     { 23.0f, 390.0f, 87.0f, 454.0f, { 0x1000, 0x0000, 0x2000, 0x2000 } },
