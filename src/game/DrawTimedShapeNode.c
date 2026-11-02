@@ -119,7 +119,7 @@ static inline void PerturbUV(register s16 *dst, register s16 *src, register PsPa
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
- * @note Match: 99.53% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
+ * @note Match: 99.70% (fuzzy) 14 (objcmp) 14 (rawdiff) equivalent
  *
  * Draws `prim` with `node`'s texture animation at `time`: the texgens in
  * the animation's texGenMask get a texture matrix whose u and v scales
@@ -136,14 +136,17 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     s32 i;
     s32 hasColor;
     u16 *stream;
-    s32 quadCount;
-    s32 texGenMask;
     s32 uvSetCount;
     s32 uvCount;
-    s32 set;
     ShapeTexAnim *anim = node->extraData;
+    u8 *vertices;
     f32 value;
     f32 noise[2];
+    s16 *dst;
+    s32 set;
+    s32 texGenMask;
+    s32 quadCount;
+    u32 size;
 
     BindTexture(prim->textureId);
     Mtx44Identity(texMtx.m);
@@ -173,8 +176,6 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     uvSetCount = prim->uvSetCount;
     SetIndexedPosNrmVtxFormat();
     if (hasColor) {
-        u8 *vertices;
-
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_INDEX16, GX_CLR_RGBA, GX_RGBA8, 0);
         vertices = (u8 *) prim->vertices;
         stream = (u16 *) (vertices + prim->vertexCount * 0x18);
@@ -182,8 +183,6 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
         GXSetArray(GX_VA_NRM, vertices + 0xC, 0x18);
         GXSetArray(GX_VA_CLR0, vertices + 0x14, 0x18);
     } else {
-        u8 *vertices;
-
         vertices = (u8 *) prim->vertices;
         stream = (u16 *) (vertices + prim->vertexCount * 0x14);
         GXSetArray(GX_VA_POS, vertices, 0x14);
@@ -193,11 +192,10 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     uvCount = prim->uvCount * uvSetCount;
     stream += uvCount * 2;
     if (anim->noiseAmp[0] || anim->noiseAmp[1]) {
-        s16 *dst;
-        u32 size = uvCount << 2;
         PsPair freq;
         PsPair amp;
 
+        size = uvCount << 2;
         if (anim->noisyUVs == NULL) {
             anim->noisyUVs = Z_Malloc(size);
         }
