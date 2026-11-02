@@ -40,7 +40,6 @@ u16 kRiderAttachPoints[2] = {0, 1};
 f32 kSteerRate = 5.0f;
 
 static void HoldRider(f32 dt, Actor *actor, SalamanderExtraData *state, Actor *rider, Vec *attach, Vec *heading);
-static BOOL HasRootMotion(ModelExtraData *extra);
 static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state);
 static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state);
 
@@ -383,7 +382,7 @@ static inline BOOL CanSalamanderGrab(SalamanderExtraData *state, Actor *player) 
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 99.76% (fuzzy) 32 (objcmp) 32 (rawdiff) equivalent
+ * @note Match: 99.85% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -405,6 +404,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
     Actor *rider = state->rider;
     ModelExtraData *ownerExtra = state->owner->extraData;
     s32 i;
+    f32 motion;
 
     if (state->flags & SALAMANDER_FLAG_STAND_ON_GROUND) {
         GroundProbe probe;
@@ -479,7 +479,8 @@ void TickSalamander(Scene *scene, Actor *actor) {
         break;
     }
     }
-    if (state->state != SALAMANDER_STATE_WAITING && state->state != SALAMANDER_STATE_CARRY && HasRootMotion(ownerExtra)) {
+    /* In the states that move it, when its animation's root moved it this frame. */
+    if (state->state != SALAMANDER_STATE_WAITING && state->state != SALAMANDER_STATE_CARRY && ((motion = fabsf(ownerExtra->rootDelta.y)) > 1e-07f)) {
         ScaleAddVec(&owner->pos, &owner->rot[2], ownerExtra->rootDelta.y, &owner->pos);
         if (rider != NULL) {
             for (i = 0; i < state->holderCount; i++) {
@@ -516,11 +517,6 @@ void TickSalamander(Scene *scene, Actor *actor) {
     }
     AdvanceAnimTimerAndEvaluate(owner, scene->frameDt);
     ownerExtra->prevPos = owner->pos;
-}
-
-/* Whether the creature's animation moved it this frame. */
-static BOOL HasRootMotion(ModelExtraData *extra) {
-    return fabsf(extra->rootDelta.y) > 1e-07f;
 }
 
 /* Holds the carried player at the creature's attach point: point 0 in
