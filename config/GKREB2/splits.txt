@@ -922,11 +922,8 @@ game/SoundMode.c:
 game/AmbientTrack.c:
 	.text       start:0x800CC690 end:0x800CCF74
 
-game/InitMusicStream.c:
-	.text       start:0x800CCF74 end:0x800CCF94
-
-game/InitSoundBankAndAmbientChannels.c:
-	.text       start:0x800CCF94 end:0x800CD028
+game/SoundGlue.c:
+	.text       start:0x800CCF74 end:0x800CD028
 
 game/SoundSystem.c:
 	.text       start:0x800CD028 end:0x800CE0F0

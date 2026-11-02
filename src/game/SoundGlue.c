@@ -1,7 +1,7 @@
-#include <string.h>
-
-#include "doom/z_zone.h"
 #include "game/SoundSystem.h"
+#include "game/InitMusicStream.h"
+#include <string.h>
+#include "doom/z_zone.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/AmbientSoundChannel.h"
 #include "musyx/musyx.h"
@@ -47,4 +47,16 @@ void InitSoundBankAndAmbientChannels(void) {
     for (i = 0; i < 8; i++) {
         g_ambientSoundChannelState[i].loadedTrackId = -1;
     }
+}
+
+/**
+ * @note Address: 0x800CCF74
+ * @note Size: 0x20
+ * @note Match: 100%
+ *
+ * Forwards to InitMusicStreamState. Called from GameBoot's boot-sequence
+ * dispatch table (case 7).
+ */
+void InitMusicStream(void) {
+    InitMusicStreamState();
 }

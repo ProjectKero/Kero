@@ -972,8 +972,7 @@ config.libs = [
             Object(Matching, "game/OverlayFade.c"),
             Object(Matching, "game/HolePreviewStateCluster.c"),
             Object(Matching, "game/SoundMode.c"),
-            Object(Matching, "game/InitMusicStream.c"),
-            Object(Matching, "game/InitSoundBankAndAmbientChannels.c"),
+            Object(Matching, "game/SoundGlue.c"),
         ],
     },
     {
