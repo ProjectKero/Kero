@@ -80,8 +80,10 @@ def main():
     if not names:
         print('nothing mechanical to try')
         return 1
+    # --always: a set's moves are often neutral one at a time, so round 0 alone rarely beats the base; the later
+    # rounds build on its ties
     cmd = [sys.executable, os.path.join(HERE, 'lever_sweep.py'), a.func, '--vars', ','.join(names),
-           '--only', DECL_LEVERS, '--rounds', str(a.rounds), '--out', out]
+           '--only', DECL_LEVERS, '--rounds', str(a.rounds), '--always', '--out', out]
     if a.source:
         cmd += ['--source', os.path.abspath(a.source)]
     if a.workers:
