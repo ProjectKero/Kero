@@ -257,8 +257,29 @@ def local_types(text):
     return out
 
 
-def value_classes(lab, text, cls):
-    """Fill CLASSES: what kind of C value each node is, as far as the source and its instruction tell."""
+def function_text(text, func):
+    """FUNC's definition (signature and body) in text, or None: locals of the same name in other functions of the unit
+    can have other types."""
+    m = re.search(r'^[A-Za-z_][^\n;]*\b' + re.escape(func) + r'\s*\([^;{]*\)\s*\{', text, re.M)
+    if not m:
+        return None
+    depth, i = 0, m.end() - 1
+    while i < len(text):
+        if text[i] == '{':
+            depth += 1
+        elif text[i] == '}':
+            depth -= 1
+            if not depth:
+                return text[m.start():i + 1]
+        i += 1
+    return None
+
+
+def value_classes(lab, text, cls, func=None):
+    """Fill CLASSES: what kind of C value each node is, as far as the source and its instruction tell. With FUNC, the
+    locals' types come from that function's definition alone."""
+    if text and func:
+        text = function_text(text, func) or text
     types = local_types(text) if text else {}
     for n, (kind, name, where, instr) in lab.items():
         c = None

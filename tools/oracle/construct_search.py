@@ -283,7 +283,7 @@ def main():
     REALIZABLE = not a.all_edits
     g, targets, split, info = load(a.func, a.cls, a.source)
     lab = labels(a.func, a.cls, a.source)
-    value_classes(lab, unit_text(a.func, a.source), a.cls)
+    value_classes(lab, unit_text(a.func, a.source), a.cls, a.func)
     order = sorted(g.nodes)
     base = colour_in_order(g, order)
     mism = [n for n in g.nodes if g.phys.get(n) is not None and base.get(n) != g.phys[n]]
