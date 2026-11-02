@@ -42,6 +42,13 @@ change inside the function:
              (and a do-while macro) of the same name: the helper's locals become
              the caller's own, numbered with its locals instead of after the
              expansion's temporaries (DrawWeightBlendedActor: 261 -> 191)
+  macro-shared  the same macro, but some (or all) of the helper's locals become
+             the caller's function-scope variables, assigned at every expansion
+             (initializers become assignments); `+args` also names each compound
+             argument of the body's calls as a shared caller local typed like the
+             callee's parameter. Multiply assigned, they survive copy propagation
+             and number below every inline object (DrawPulledShapePrimitive's
+             bend/x/z: 217 -> 55; the block-scope macro changes nothing)
   inline-assign  `T x;` assigned once by `x = e;` and read only after it in that
              block: e at each use
   ternary    `x = a;` ... `if (c) { x = b; }` -> `x = c ? b : a;`, and the reverse
@@ -102,6 +109,7 @@ instructions (_env.differing).
 """
 import argparse
 import difflib
+import itertools
 import json
 import multiprocessing as mp
 import os
@@ -1584,6 +1592,121 @@ def as_macro(defn, name, params, unit_text, form):
     return ' \\\n'.join(l.ljust(width) for l in lines[:-1]) + ' \\\n' + lines[-1] + '\n'
 
 
+def macro_shared_variants(defn, name, params, unit_text, defs, fn):
+    """(tag, macro text, caller declarations) for the macro-shared lever. The
+    macro writes the caller's variables; None-safe: skips a variant whose names
+    clash with the caller's or whose kept initializers read a shared local."""
+    if as_macro(defn, name, params, unit_text, 'do') is None:
+        return
+    body = defn[defn.index('{\n') + 2:defn.rindex('\n}')]
+    names = []
+    for prm in params.split(','):
+        prm = prm.strip()
+        if prm and prm != 'void':
+            names.append(re.search(r'([A-Za-z_]\w*)\s*(?:\[[^\]]*\])*$', prm).group(1))
+    lines = body.split('\n')
+    decls = []
+    k = 0
+    while k < len(lines) and (is_decl(lines[k]) or not lines[k].strip()):
+        m = is_decl(lines[k])
+        if m:
+            if m.group(4):
+                return  # an array local: leave it
+            decls.append((m.group(2).strip(), m.group(3), m.group(6)))
+        k += 1
+    rest = lines[k:]
+    used = set(idents(fn))
+
+    def args_named(stmts):
+        """Name compound call arguments: `f(a + b, c)` -> `x = a + b; f(x, c)`."""
+        out, extra = [], []
+        for l in stmts:
+            mm = re.match(r'^(\s*)([A-Za-z_]\w*)\((.*)\);$', l)
+            callee = mm and mm.group(2)
+            gx = callee and re.fullmatch(r'GX\w+?([1-4])(f32|s16|u16|s8|u8|u32|s32)', callee)
+            if not mm or (callee not in defs and not gx):
+                out.append(l)
+                continue
+            if callee in defs:
+                cps = [x.strip() for x in re.search(r'\(([^)]*)\)', defs[callee]).group(1).split(',')]
+            else:  # GXVert.h's token-pasted writers: GXPosition3f32(f32 x, f32 y, f32 z)
+                cps = [f'{gx.group(2)} {v}' for v in 'xyzw'[:int(gx.group(1))]]
+            parts, depth, cur = [], 0, ''
+            for ch in mm.group(3):
+                depth += {'(': 1, ')': -1}.get(ch, 0)
+                if ch == ',' and depth == 0:
+                    parts.append(cur.strip()); cur = ''
+                else:
+                    cur += ch
+            parts.append(cur.strip())
+            if len(parts) != len(cps):
+                out.append(l)
+                continue
+            new = []
+            for a, cp in zip(parts, cps):
+                pm = re.match(r'^(.*?[\s*])([A-Za-z_]\w*)$', cp)
+                simple = re.fullmatch(r'\(?[A-Za-z_]\w*\)?|[-+]?[\d.]+f?|\(?[A-Za-z_]\w*\)?(->|\.)\w+', a)
+                if simple or not pm:
+                    new.append(a)
+                    continue
+                v = pm.group(2)
+                if v in used or v in names or any(v == e[1] for e in extra):
+                    new.append(a)
+                    continue
+                extra.append((pm.group(1).strip(), v))
+                out.append(f'{mm.group(1)}{v} = {a};')
+                new.append(v)
+            out.append(f'{mm.group(1)}{callee}({", ".join(new)});')
+        return out, extra
+
+    subsets = []
+    n = len(decls)
+    if n:
+        if n <= 4:
+            subsets = [c for r in range(1, n + 1) for c in itertools.combinations(range(n), r)]
+        else:
+            subsets = [(i,) for i in range(n)] + [tuple(range(n))]
+    subsets.append(())
+    for sub in subsets:
+        for with_args in (False, True):
+            if not sub and not with_args:
+                continue
+            shared = [decls[i] for i in sub]
+            kept = [d for i, d in enumerate(decls) if i not in sub]
+            if any(d[1] in used for d in shared):
+                continue
+            if any(d[2] and any(re.search(r'\b' + re.escape(x[1]) + r'\b', d[2]) for x in shared) for d in kept):
+                continue
+            stmts = [f'    {t} {v}' + (f' = {i}' if i else '') + ';' for t, v, i in kept]
+            assigns = [f'    {v} = {i};' for t, v, i in shared if i]
+            body_rest = assigns + rest
+            extra = []
+            if with_args:
+                body_rest, extra = args_named(body_rest)
+                if not extra:
+                    continue
+            new_body = '\n'.join(stmts + ([''] if stmts else []) + body_rest)
+            for nm in names:
+                new_body = re.sub(r'(?<![\w.>])' + nm + r'\b', '(' + nm + ')', new_body)
+            ml = ['#define %s(%s) do {' % (name, ', '.join(names))] + ['    ' + l.rstrip() for l in new_body.split('\n')] + ['} while (0)']
+            width = max(len(l) for l in ml) + 1
+            mac = ' \\\n'.join(l.ljust(width) for l in ml[:-1]) + ' \\\n' + ml[-1] + '\n'
+            caller_decls = [(t, v) for t, v, _ in shared] + extra
+            tag = ','.join(v for _, v in caller_decls)
+            yield f'macro-shared{"+args" if with_args else ""}:{name}:{tag}', mac, caller_decls
+
+
+def with_caller_decls(fn, decls):
+    """fn with `T v;` lines appended to its top declaration block."""
+    lines = fn.split('\n')
+    blocks = decl_blocks(lines)
+    if not blocks:
+        return None
+    at = blocks[0][-1] + 1
+    ind = re.match(r'\s*', lines[blocks[0][0]]).group(0)
+    return '\n'.join(lines[:at] + [f'{ind}{t} {v};' for t, v in decls] + lines[at:])
+
+
 def body_levers(defn):
     """The simple levers inside one helper definition."""
     global SIMPLE_ONLY
@@ -1660,6 +1783,10 @@ def unit_levers(prefix, fn, unit_text):
                 mac = as_macro(defn, name, params, unit_text, form)
                 if mac:
                     yield f'macro{"-do" if form == "do" else ""}:{name}', prefix[:s0] + mac + prefix[e0:] + PREFIX_SEP + fn
+            for tag, mac, cdecls in macro_shared_variants(defn, name, params, unit_text, defs, fn):
+                nf = with_caller_decls(fn, cdecls)
+                if nf:
+                    yield tag, prefix[:s0] + mac + prefix[e0:] + PREFIX_SEP + nf
         for lname, nd in body_levers(defn):
             yield f'body:{name}:{lname}', prefix[:s0] + nd + prefix[e0:] + PREFIX_SEP + fn
     for inc, htext, helpers in headers:
@@ -1833,7 +1960,8 @@ def main():
         cands = []
         for path, fn in frontier:
             for lname, nf in all_levers(fn):
-                if only and not any(k.split('-')[0] in only for k in re.split(r'[:|]', lname)):
+                if only and not any(k in only or k.split('-')[0] in only or k.split('+')[0] in only
+                                    for k in re.split(r'[:|]', lname)):
                     continue
                 if nf not in seen:
                     seen.add(nf)
