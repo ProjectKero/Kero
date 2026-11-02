@@ -78,10 +78,48 @@ static inline void LoadNoiseFrequency(PsPair *freq, ShapeTexAnim *anim) {
     *freq = PsLoadPair(anim->noiseFreq);
 }
 
+/* The noise's frequency and amplitude pairs, with GQR6 set up for the s16 texture coordinates. */
+static inline void LoadNoiseParams(PsPair *freq, PsPair *amp, ShapeTexAnim *anim) {
+    LoadNoiseFrequency(freq, anim);
+    *amp = PsLoadPair(anim->noiseAmp);
+}
+
+/* dst = uv + amp * {noise3(p, q), noise3(q, p)} for p = uv * freq and q = p swapped,
+ * uv read from src; both pairs through GQR6. noise receives the two noise values. */
+static inline void PerturbUV(register s16 *dst, register s16 *src, register PsPair freq, register PsPair amp,
+                             register f32 *noise, f32 time) {
+#ifdef __MWERKS__ // clang-format off
+    register PsPair p;
+    register PsPair q;
+    register PsPair uv;
+
+    asm {
+        psq_l      uv, 0(src), 0, 6
+        ps_mul     p, uv, freq
+        ps_merge10 q, p, p
+    }
+    noise[0] = noise3(p, q, time);
+    noise[1] = noise3(q, p, time);
+    asm {
+        psq_l      p, 0(noise), 0, 0
+        ps_madd    p, p, amp, uv
+        psq_st     p, 0(dst), 0, 6
+    }
+#else // clang-format on
+    PsPair uv = PsLoadS16PairGQR6(src, 10);
+    PsPair p = PsMul(uv, freq);
+    PsPair q = PsSwap(p);
+
+    noise[0] = noise3(PS_PAIR_FIRST(p), PS_PAIR_FIRST(q), time);
+    noise[1] = noise3(PS_PAIR_FIRST(q), PS_PAIR_FIRST(p), time);
+    PsStoreS16PairGQR6(dst, PsMadd(PsLoadPair(noise), amp, uv), 10);
+#endif
+}
+
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
- * @note Match: 99.31% (fuzzy) 32 (objcmp) 32 (rawdiff) equivalent
+ * @note Match: 99.53% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  *
  * Draws `prim` with `node`'s texture animation at `time`: the texgens in
  * the animation's texGenMask get a texture matrix whose u and v scales
@@ -167,16 +205,9 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
         if (dst == NULL) {
             return;
         }
-        LoadNoiseFrequency(&freq, anim);
-        amp = PsLoadPair(anim->noiseAmp);
+        LoadNoiseParams(&freq, &amp, anim);
         for (k = 0; k < uvCount; uvs += 2, dst += 2, k++) {
-            PsPair uv = PsLoadS16PairGQR6(uvs, 10);
-            PsPair p = PsMul(uv, freq);
-            PsPair q = PsSwap(p);
-
-            noise[0] = noise3(PS_PAIR_FIRST(p), PS_PAIR_FIRST(q), time);
-            noise[1] = noise3(PS_PAIR_FIRST(q), PS_PAIR_FIRST(p), time);
-            PsStoreS16PairGQR6(dst, PsMadd(PsLoadPair(noise), amp, uv), 10);
+            PerturbUV(dst, uvs, freq, amp, noise, time);
         }
         DCFlushRange(anim->noisyUVs, size);
         uvs = anim->noisyUVs;
