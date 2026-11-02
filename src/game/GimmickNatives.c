@@ -4199,13 +4199,13 @@ void OpGrowFrogs(KeroFiber *record, s32 *stack) {
     for (i = 0; i < 15; i++) {
         switch (slot->frogGrowth[i]) {
         case FROG_GROWTH_EGG:
-            slot->frogGrowth[i] = FROG_GROWTH_HATCHLING;
+            slot->frogGrowth[i] = FROG_GROWTH_TADPOLE;
             break;
-        case FROG_GROWTH_HATCHLING:
+        case FROG_GROWTH_TADPOLE:
             slot->frogGrowth[i] = FROG_GROWTH_GROWN;
             break;
         }
-        if (slot->frogGrowth[i] > FROG_GROWTH_HATCHLING) {
+        if (slot->frogGrowth[i] > FROG_GROWTH_TADPOLE) {
             count++;
         }
     }

@@ -1469,7 +1469,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
-                if (state->partyCount < 3 && saveSlot->frogGrowth[state->frogCursor] > FROG_GROWTH_HATCHLING) {
+                if (state->partyCount < 3 && saveSlot->frogGrowth[state->frogCursor] > FROG_GROWTH_TADPOLE) {
                     f32 rate = 0.4f;
 
                     saveSlot->partyFrogs[state->partyCount] = state->frogCursor + 1;

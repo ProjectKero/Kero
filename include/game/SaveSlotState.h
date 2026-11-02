@@ -82,7 +82,7 @@ typedef enum ClipId {
 typedef enum FrogGrowth {
     FROG_GROWTH_NONE = 0,
     FROG_GROWTH_EGG = 1,
-    FROG_GROWTH_HATCHLING = 2,
+    FROG_GROWTH_TADPOLE = 2,
     FROG_GROWTH_GROWN = 3
 } FrogGrowth;
 
