@@ -783,7 +783,7 @@ config.libs = [
             Object(Matching, "game/TypewriterText.c"),
             Object(NonMatching, "game/BottleCapGallery.c"),
             Object(Matching, "game/DrawShapePrimitiveWithVerticesBlended.c"),
-            Object(NonMatching, "game/Salamander.c"),
+            Object(Matching, "game/Salamander.c"),
             Object(Matching, "game/BuildSideBasisFromDirection.c"),
             Object(Matching, "game/LaunchPad.c"),
             Object(Matching, "game/Elevator.c"),

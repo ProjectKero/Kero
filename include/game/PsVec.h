@@ -831,6 +831,33 @@ PSVEC_INLINE f32 SquareDistVec(register Vec *a, register Vec *b) {
 #endif
 }
 
+/* (a->x - b->x)^2 + (a->z - b->z)^2: SquareDistVec in the ground plane */
+PSVEC_INLINE f32 SquareDistXZ(register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 dx;
+    register f32 dz;
+    register f32 bx;
+    register f32 bz;
+
+    dx = a->x;
+    dz = a->z;
+    bx = b->x;
+    bz = b->z;
+    asm {
+        fsubs   dx, dx, bx
+        fsubs   dz, dz, bz
+        fmuls   dx, dx, dx
+        fmadds  dx, dz, dz, dx
+    }
+    return dx;
+#else // clang-format on
+    f32 dx = a->x - b->x;
+    f32 dz = a->z - b->z;
+
+    return dx * dx + dz * dz;
+#endif
+}
+
 /* dst = src * k per channel, through GQR2 (u8 loads and saturating u8
  * stores, set up by the game at boot). */
 PSVEC_INLINE void ScaleColor(register GXColor *dst, register GXColor *src, register f32 k) {

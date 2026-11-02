@@ -242,6 +242,19 @@ Lowest to highest:
   hoisted `15.0f - peak`'s degree below K in simplify's first pass (FPR
   217 -> 0 wrong; 55 GPR words left). A single assignment into a named
   local is propagated away and changes nothing.
+- **A value that must be an object: make it an asm operand.** The IRO
+  forwards a load assigned to a single-use variable (an inline parameter,
+  an inline return, a plain local: all folded), so a load stays a codegen
+  value numbered above every object. Operands of an `asm` block are kept
+  as objects (ScaleAddVec's `k` holding 1.2f is one), numbered with the
+  helper's expansion. TickSalamander: IsPlayerAtMouth's `ahead.x` reload
+  had to number below ScaleAddVec's asm locals; SquareDistXZ (PsVec.h:
+  the loads into register locals, then `fsubs`/`fmuls`/`fmadds` in asm)
+  gave the same instructions and retail's registers (8 -> 0).
+- **Assign a pointer local at its use, not at the top.** TurnToRider's
+  `Vec *rot` declared with its other locals but set right before
+  FaceBasisAlong numbered `body->rot` with the helper's objects (GPR
+  exact); computing it at the top changed the graph (108 words).
 - **Loop-invariant locals become hoisted temps.** A local assigned once
   before an inner loop and read inside it is propagated into the loop by the
   IRO and hoisted back out as a temp (`@1612`-style, `line -1`), in the

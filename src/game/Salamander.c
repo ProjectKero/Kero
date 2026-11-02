@@ -289,7 +289,7 @@ static inline BOOL IsPlayerAtMouth(SalamanderExtraData *state, Actor *player) {
     u8 pose;
 
     ScaleAddVec(&ahead, &GetSalamanderBody(state)->rot[2], 1.2f, &GetSalamanderBody(state)->pos);
-    if (DistSqXZ(&player->pos, &ahead) < 1.44f && ((pose = ((ModelExtraData *) player->extraData)->pose) == MOVEMENT_POSE_SWING_ROTATE || pose == MOVEMENT_POSE_DESCEND_BLEND)) {
+    if (SquareDistXZ(&player->pos, &ahead) < 1.44f && ((pose = ((ModelExtraData *) player->extraData)->pose) == MOVEMENT_POSE_SWING_ROTATE || pose == MOVEMENT_POSE_DESCEND_BLEND)) {
         return TRUE;
     }
     return FALSE;
@@ -384,7 +384,7 @@ static inline BOOL CanSalamanderGrab(SalamanderExtraData *state, Actor *player) 
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 99.93% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
