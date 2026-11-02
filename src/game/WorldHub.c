@@ -90,7 +90,7 @@
 #define WORLD_HUB_PLANET_SLOT 5
 #define WORLD_HUB_WORLD_COUNT 5
 #include "game/TextLinePair.h"
-#include "game/InitSoundBankAndAmbientChannels.h"
+#include "game/SoundGlue.h"
 #include "game/ActorShape.h"
 #include "game/VertexFormats.h"
 #include "game/SfxIds.h"

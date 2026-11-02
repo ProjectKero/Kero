@@ -77,7 +77,7 @@ GameStateEntry g_gameStates[23] = {
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/AmbientTrack.h"
-#include "game/InitMusicStream.h"
+#include "game/SoundGlue.h"
 #include "game/UpdateCardBootLoad.h"
 #include "game/ResourceSlotTable.h"
 #include "game/CardWorker.h"
@@ -92,7 +92,6 @@ GameStateEntry g_gameStates[23] = {
 #include "game/TextWindow.h"
 #include "perlin/noise.h"
 #include "game/Scene.h"
-#include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/RandomAndFloatSplitUtils.h"
 
 /* The language suffixes of localized asset file names, "_en"/"_sp"/"_fr"/

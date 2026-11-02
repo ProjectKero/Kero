@@ -1,6 +1,0 @@
-#ifndef GAME_INITMUSICSTREAMSTATETHUNK_H
-#define GAME_INITMUSICSTREAMSTATETHUNK_H
-
-void InitMusicStream(void);
-
-#endif

@@ -1,8 +1,7 @@
 #include "game/SoundSystem.h"
-#include "game/InitMusicStream.h"
+#include "game/SoundGlue.h"
 #include <string.h>
 #include "doom/z_zone.h"
-#include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/AmbientSoundChannel.h"
 #include "musyx/musyx.h"
 

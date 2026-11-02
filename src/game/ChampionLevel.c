@@ -15,7 +15,7 @@
 #include "game/ScreenFade.h"
 #include "game/ChampionLevel.h"
 #include "game/FrontEnd.h"
-#include "game/InitSoundBankAndAmbientChannels.h"
+#include "game/SoundGlue.h"
 #include "game/Color4f.h"
 #include "game/ShapeSkinning.h"
 #include "game/Actor.h"
