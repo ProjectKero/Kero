@@ -6,7 +6,8 @@
 #include "game/Scene.h"
 
 /* A fly's variant (FlyExtraData.kind): it picks the sound and the sprite row, and what eating it does to the
- * frog's energy in the course scripts. InitFly rolls one for FLY_KIND_RANDOM: normal 7 in 10, gold 2, poison 1. */
+ * frog's energy in the course scripts: normal sets GOOD, gold HIGH, poison DIZZY. InitFly rolls one for
+ * FLY_KIND_RANDOM: normal 7 in 10, gold 2, poison 1. */
 typedef enum FlyKind {
     FLY_KIND_NORMAL = 0,
     FLY_KIND_GOLD = 1,
