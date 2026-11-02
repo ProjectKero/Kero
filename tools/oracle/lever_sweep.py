@@ -12,6 +12,9 @@ The unit comes from build/GKREB2/report.json. Each lever is a small textual
 change inside the function:
 
   declorder  move one declaration up or down within its declaration block
+  commaorder the names of one `T a, b;` declaration in another order, and
+  declsplit  the same names one per line in each order (declorder can then move
+             them): DrawDentedShapePrimitive's `f32 centerX, centerZ;` 179 -> 135
   split      `T x = e;` -> `T x;` plus `x = e;` where the block's statements start
   join       the reverse, for a local assigned once right after the declarations
   type       s32 <-> int, u32 <-> unsigned int (same meaning, different C type)
@@ -205,9 +208,31 @@ def unvolatile_levers(fn):
             n += 1
 
 
+COMMA_RE = re.compile(r'^(\s+)((?:const |volatile |unsigned |signed |struct |union |enum )*[A-Za-z_]\w*)\s+'
+                      r'(\**\s*[A-Za-z_]\w*(?:\s*,\s*\**\s*[A-Za-z_]\w*)+)\s*;\s*$')
+
+
+def comma_levers(lines):
+    """commaorder / declsplit on each `T a, b;` declaration line (no initializers, at most 4 names)."""
+    for i, l in enumerate(lines):
+        m = COMMA_RE.match(l)
+        if not m or m.group(2) in KEYWORDS:
+            continue
+        ind, typ = m.group(1), m.group(2)
+        names = [re.sub(r'\s+', '', x) for x in m.group(3).split(',')]
+        if len(names) > 4:
+            continue
+        for perm in itertools.permutations(names):
+            tag = '/'.join(x.lstrip('*') for x in perm)
+            if list(perm) != names:
+                yield f'commaorder:{tag}', '\n'.join(lines[:i] + [f'{ind}{typ} {", ".join(perm)};'] + lines[i + 1:])
+            yield f'declsplit:{tag}', '\n'.join(lines[:i] + [f'{ind}{typ} {x};' for x in perm] + lines[i + 1:])
+
+
 def levers(fn):
     """Yield (name, new_fn) single-lever variants of the function text."""
     lines = fn.split('\n')
+    yield from comma_levers(lines)
     blocks = decl_blocks(lines)
     for b in blocks:
         for j in range(len(b)):
@@ -1900,6 +1925,8 @@ def main():
                     help='climb inside the equivalence class: keep only variants that pass tools/asm_equiv.py '
                          '(checked best first, at most --equiv-budget new checks a round, about 1 s each)')
     ap.add_argument('--equiv-budget', type=int, default=120)
+    ap.add_argument('--vars', help='comma-separated variable names: keep only levers whose name mentions one '
+                    '(declorder:x->k, commaorder:x/y, body:Helper:declorder:x->k, reuse:...), as realize.py does')
     ap.add_argument('--only', help='comma-separated lever kinds to try (e.g. twostep,inplace,earlyret,expand); '
                     'a lever inside a helper body counts by its own kind')
     ap.add_argument('--metric-weight', type=int, default=1000,
@@ -1907,6 +1934,7 @@ def main():
     args = ap.parse_args()
     globals()['BLOCK_MAX'] = args.block_max
     only = set(args.only.split(',')) if args.only else None
+    wanted = set(args.vars.split(',')) if args.vars else None
     unit_name = unit_of(args.func)
     with Engine(project=ROOT) as engine:
         unit = Unit(engine, unit_name)
@@ -1966,6 +1994,8 @@ def main():
             for lname, nf in all_levers(fn):
                 if only and not any(k in only or k.split('-')[0] in only or k.split('+')[0] in only
                                     for k in re.split(r'[:|]', lname)):
+                    continue
+                if wanted and not wanted & set(re.split(r'[:|/,>\-]+', lname)):
                     continue
                 if nf not in seen:
                     seen.add(nf)

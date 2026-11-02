@@ -194,6 +194,7 @@ ROW = re.compile(r'^\s+%(\d+)\s+\S+\s+(\S+)?\s+(local|codegen|inline|cse|tempora
 
 
 USES = {}  # number -> use count, filled by labels()
+OPS = {}  # number -> its defining instruction's opcode, filled by labels()
 
 
 def labels(func, cls, source=None):
@@ -211,13 +212,97 @@ def labels(func, cls, source=None):
         name = rest.split(kind)[0].strip() if kind != '?' else ''
         where = re.search(r'(line \d+|block \d+)', rest)
         instr = rest.split(where.group(1), 1)[1].strip() if where else rest
-        instr = re.sub(r'^\S+\s+', '', instr, count=1)  # drop the defs/uses column
+        OPS[n] = instr.split()[0] if instr.split() else ''
+        instr = re.sub(r'^\S+\s+', '', instr, count=1)  # drop the opcode: the operands alone
         du = re.search(r'(\d+)d/(\d+)u', rest)
         USES[n] = int(du.group(2)) if du else None
         if kind == 'codegen' and where and where.group(1) == 'block 1' and re.search(r'%[rf]\d+, [rf]\d+,? ?-?$', instr):
             kind = 'param'
         lab[n] = (kind, name, where.group(1) if where else '', instr.strip())
     return lab
+
+
+INT_OPS = {'lhz', 'lha', 'lbz', 'lhzx', 'lhax', 'lbzx', 'lhzu', 'lbzu', 'extsh', 'extsb', 'rlwinm', 'rlwimi',
+           'srawi', 'sraw', 'slw', 'srw', 'mulli', 'mullw', 'mulhw', 'mulhwu', 'divw', 'divwu', 'cntlzw', 'neg',
+           'subfic', 'li', 'xori', 'ori', 'oris', 'andi.', 'xor', 'and', 'or', 'nor', 'andc', 'addze', 'subfe',
+           'adde', 'srwi', 'slwi', 'clrlwi'}
+INT_TYPES = {'s8', 'u8', 's16', 'u16', 's32', 'u32', 'int', 'char', 'short', 'long', 'unsigned', 'BOOL', 'bool',
+             'size_t', 'uint', 'u64', 's64'}
+FLOAT_TYPES = {'f32', 'f64', 'float', 'double'}
+KW = {'return', 'goto', 'break', 'continue', 'case', 'default', 'else', 'do', 'if', 'for', 'while', 'switch',
+      'sizeof', 'typedef'}
+DECL_LINE = re.compile(r'^\s+((?:const |volatile |unsigned |signed |struct |union |enum |register |static )*'
+                       r'[A-Za-z_]\w*)\s+(\**\s*[A-Za-z_]\w*.*);\s*$')
+CLASSES = {}  # number -> ('int',) / ('float',) / ('ptr', base) / None, filled by value_classes()
+
+
+def local_types(text):
+    """name -> {(base type, pointer depth)} for every declaration and parameter in text."""
+    out = {}
+    for line in text.split('\n'):
+        m = DECL_LINE.match(line)
+        if not m or m.group(1).split()[-1] in KW:
+            continue
+        base, rest = m.group(1).split()[-1], m.group(2)
+        items = rest.split(',') if '(' not in rest else [rest]
+        for item in items:
+            mm = re.match(r'\s*(\**)\s*([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*(?:=.*)?$', item)
+            if mm:
+                out.setdefault(mm.group(2), set()).add((base, len(mm.group(1))))
+    for sig in re.finditer(r'^[A-Za-z_][^\n;]*\(([^;{()]*)\)\s*\{', text, re.M):
+        for prm in sig.group(1).split(','):
+            mm = re.match(r'\s*(?:const |struct |register |volatile )*([A-Za-z_]\w*)\s*(\**)\s*([A-Za-z_]\w*)\s*$', prm)
+            if mm:
+                out.setdefault(mm.group(3), set()).add((mm.group(1), len(mm.group(2))))
+    return out
+
+
+def value_classes(lab, text, cls):
+    """Fill CLASSES: what kind of C value each node is, as far as the source and its instruction tell."""
+    types = local_types(text) if text else {}
+    for n, (kind, name, where, instr) in lab.items():
+        c = None
+        if cls == 'FPR':
+            c = ('float',)
+        elif kind in ('local', 'param') and len(types.get(name, ())) == 1:
+            base, depth = next(iter(types[name]))
+            if depth:
+                c = ('ptr', base)
+            elif base in INT_TYPES:
+                c = ('int',)
+            elif base in FLOAT_TYPES:
+                c = ('float',)
+        elif kind == 'codegen':
+            op = OPS.get(n, '')
+            if op in ('lis', 'addi') and 'sym' in instr:
+                c = ('ptr', '?')
+            elif op in INT_OPS:
+                c = ('int',)
+        CLASSES[n] = c
+
+
+def compatible(a, b):
+    """Whether one C variable could hold values a and b (unknown classes pass)."""
+    ca, cb = CLASSES.get(a), CLASSES.get(b)
+    if ca is None or cb is None:
+        return True
+    if ca[0] != cb[0]:
+        return False
+    if ca[0] == 'ptr':
+        loose = {'void', 'u8', 'char', 's8', '?'}
+        return ca[1] == cb[1] or ca[1] in loose or cb[1] in loose
+    return True
+
+
+def nameable(n, lab):
+    """Whether a codegen value can be given a named local the compiler keeps: not a constant or an
+    address (folded back by constant and copy propagation), not a one-use value (the IRO forwards a
+    one-time assignment)."""
+    instr = lab.get(n, ('', '', '', ''))[3] or ''
+    op = OPS.get(n, '')
+    if 'sym' in instr or op in ('li', 'lis'):
+        return False
+    return USES.get(n) != 1
 
 
 def realizable(a, b, lab):

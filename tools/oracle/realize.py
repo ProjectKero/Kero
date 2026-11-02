@@ -1,64 +1,112 @@
 #!/usr/bin/env python3
-"""Search the colouring for exact edits, realize them as source variants and
-score every variant: the oracle's trace.search -> trace.realize -> score loop
-in one command.
+"""Turn a construct_search result into compiled source variants.
 
-    MWCC_ORACLE_ROOT=... python tools/oracle/realize.py FUNC [--class GPR|FPR] [--solutions 6] [--kinds drop,degree,unlink,link]
+    MWCC_ORACLE_ROOT=... python tools/oracle/realize.py FUNC RESULT.txt [--sets 4] [--workers N] [--out FILE]
 
-The unit comes from build/GKREB2/report.json. Prints each candidate's
-differing count (lower is better, 0 is byte-identical) and its name; the
-best variants are written to build/oracle/realize/FUNC/. Review every
-candidate's semantics before landing it.
+construct_search scores numberings in a model of the register allocator; this
+tries its best edit sets on the real source. The edits that are a declaration
+move (`order`, `iorder`, `reuse`) are mechanical: the variables they name go to
+lever_sweep, restricted to those variables (--vars) and to the declaration
+levers (declorder, commaorder, declsplit, reuse, and the same inside the
+helpers the function calls), and every variant is compiled and rawdiffed. The
+report (handoffs/realize/FUNC.md by default) ranks the variants below the base
+word count with their diffs. The other edits (`name`, `merge`, `param`) are
+listed for a person: they need a new variable, a reused one or a helper
+parameter, which no mechanical lever writes.
+
+Exit status 0 when some variant beats the base, 1 when none does, 2 on error.
 """
 import argparse
-import json
 import os
+import re
+import subprocess
 import sys
 
-from _env import Engine, Trace, Unit, unit_source, differing, ROOT
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+DECL_EDITS = ('order', 'iorder', 'reuse')
+DECL_LEVERS = 'declorder,commaorder,declsplit,reuse,body'
 
-ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument('func')
-ap.add_argument('--class', dest='cls', action='append')
-ap.add_argument('--solutions', type=int, default=6)
-ap.add_argument('--kinds', default='drop,degree,unlink,link')
-ap.add_argument('--iterations', type=int, default=20000)
-ap.add_argument('--limit', type=int, default=48)
-a = ap.parse_args()
 
-report = json.load(open(os.path.join(ROOT, 'build/GKREB2/report.json'), encoding='utf-8'))
-unit_name = next(u['name'] for u in report['units'] if any(f['name'] == a.func for f in u.get('functions', [])))
-out = os.path.join(ROOT, 'build/oracle/realize', a.func)
-os.makedirs(out, exist_ok=True)
-
-with Engine(project=ROOT) as engine:
-    unit = Unit(engine, unit_name)
-    src, text = unit_source(unit)
-    base = unit.score({src: text}, symbols=[a.func], rows=True)
-    print(f'{unit_name} {a.func}: base differing {differing(base["score"]["functions"][0])}', flush=True)
-    trace = Trace(engine, unit, files={src: text}, function=a.func)
-    seen, results = set(), []
-    for cls in a.cls or ['GPR', 'FPR']:
-        found = trace.search(a.func, cls, iterations=a.iterations, kinds=[k for k in a.kinds.split(',') if k])['result']
-        if not found or not found.get('wrong'):
+def best_sets(path, limit):
+    """The first `limit` edit sets of the result's deepest best list: [(wrong, [edit lines])]."""
+    sets, cur = [], None
+    for line in open(path, encoding='utf-8'):
+        m = re.match(r'^\s+(\d+) wrong \(\d+ edits?\)', line)
+        if m:
+            cur = (int(m.group(1)), [])
+            sets.append(cur)
             continue
-        sols = (found.get('exact') or [])[:a.solutions]
-        if not sols:
-            sols = [{'edits': [e]} for _, e in (found.get('singles') or [])[:a.solutions]]
-        print(f'{cls}: wrong {found["wrong"]}, {len(sols)} solutions', flush=True)
-        for sol in sols:
-            rz = trace.realize(a.func, sol['edits'], cls, limit=a.limit)
-            for c in rz.get('candidates', []):
-                body = c['files'].get(src)
-                if body is None or body in seen:
-                    continue
-                seen.add(body)
-                sc = unit.score({src: body}, symbols=[a.func], rows=True)
-                d = differing(sc['score']['functions'][0]) if sc.get('score') else None
-                results.append((d if d is not None else 10**6, c['name'], body))
-                print(f'   {d if d is not None else "compile error"}  {c["name"]}', flush=True)
-    results.sort(key=lambda r: r[0])
-    for i, (d, name, body) in enumerate(results[:5]):
-        open(os.path.join(out, f'{i}_{d}.c'), 'w', encoding='utf-8', errors='replace').write(f'/* {name} */\n' + body)
-    if results:
-        print(f'best {results[0][0]}: {results[0][1]} (variants in {out})')
+        m = re.match(r'^\s+- (\w+): (.*)$', line)
+        if m and cur is not None:
+            cur[1].append((m.group(1), m.group(2).strip()))
+    if not sets:
+        return []
+    top = min(w for w, _ in sets)
+    return [s for s in sets if s[0] == top][:limit]
+
+
+def edit_vars(edit):
+    """The variable names an edit's text mentions: `(local centerX, line 1037)`, `(inline k, ...)`."""
+    return re.findall(r'\((?:local|param|inline|temporary) (\w+),', edit)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('func')
+    ap.add_argument('result', help="construct_search's output (handoffs/construct_search*/FUNC.CLASS.txt)")
+    ap.add_argument('--sets', type=int, default=4, help='best sets to take the variables from')
+    ap.add_argument('--rounds', type=int, default=2, help="lever_sweep rounds after the first (one per moved declaration)")
+    ap.add_argument('--workers', type=int)
+    ap.add_argument('--source', help="start from this copy of the unit's source (lever_sweep --source)")
+    ap.add_argument('--out')
+    a = ap.parse_args()
+
+    sets = best_sets(a.result, a.sets)
+    if not sets:
+        sys.exit(f'{a.result}: no edit sets')
+    names, manual = [], []
+    for wrong, edits in sets:
+        for kind, text in edits:
+            if kind in DECL_EDITS:
+                names += [n for n in edit_vars(text) if n not in names]
+            elif f'{kind}: {text}' not in manual:
+                manual.append(f'{kind}: {text}')
+    out = a.out or os.path.join(ROOT, 'handoffs', 'realize', f'{a.func}.md')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    print(f'{a.func}: best {sets[0][0]} wrong in the model; declaration edits on: {", ".join(names) or "none"}')
+    for m in manual:
+        print(f'  by hand: {m}')
+    if not names:
+        print('nothing mechanical to try')
+        return 1
+    cmd = [sys.executable, os.path.join(HERE, 'lever_sweep.py'), a.func, '--vars', ','.join(names),
+           '--only', DECL_LEVERS, '--rounds', str(a.rounds), '--out', out]
+    if a.source:
+        cmd += ['--source', os.path.abspath(a.source)]
+    if a.workers:
+        cmd += ['--workers', str(a.workers)]
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    sys.stdout.write(r.stdout)
+    if r.returncode:
+        sys.stderr.write(r.stderr[-2000:])
+        return 2
+    with open(out, encoding='utf-8') as fh:
+        report = fh.read()
+    with open(out, 'a', encoding='utf-8', newline='\n') as fh:
+        fh.write(f'\nFrom {os.path.relpath(a.result, ROOT)} ({sets[0][0]} wrong in the model); variables: '
+                 f'{", ".join(names)}.\n')
+        if manual:
+            fh.write('\nEdits in those sets that need a person (no lever writes them):\n\n')
+            fh.writelines(f'- {m}\n' for m in manual)
+    base = re.search(r'base differing (\d+)', report)
+    best = re.search(r'^## differing (\d+):', report, re.M)
+    if base and best and int(best.group(1)) < int(base.group(1)):
+        print(f'IMPROVED {a.func}: {base.group(1)} -> {best.group(1)} differing words ({os.path.relpath(out, ROOT)})')
+        return 0
+    print(f'no variant below the base ({os.path.relpath(out, ROOT)})')
+    return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

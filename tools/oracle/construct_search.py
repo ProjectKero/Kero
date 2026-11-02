@@ -27,7 +27,24 @@ that construct gives it:
 
 The beam search scores each edit set with the exact replay against retail's
 registers and prints the best, with what each edit means in the source. A
-result is a specification; confirm it by writing the source and compiling.
+result is a specification; confirm it by writing the source and compiling:
+tools/oracle/realize.py does that for the declaration edits (order, iorder,
+reuse), through lever_sweep.
+
+By default the search skips edits the compiler cannot be made to produce
+(--all-edits keeps them; a checkpoint from one mode never resumes the other):
+
+  - `name` of a value used once (the IRO forwards a one-time assignment into its
+    use), of a constant (`li`, a pooled float: constant propagation folds the
+    local back), or of a global's address (`lis`/`addi sym`: backend copy
+    propagation deletes the copy into a local);
+  - `merge` of values one C variable cannot hold: an integer with a pointer, or
+    pointers to different types (unless one is void, u8 or char), going by the
+    locals' declared types and the instruction that makes a code generation
+    value.
+
+Before this filter, most best sets were built on such edits and none of those
+could be written (handoffs/spark/review.md); only order/iorder/param sets landed.
 """
 import argparse
 import hashlib
@@ -37,8 +54,9 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from value_partition import USES, Graph, labels, load, realizable, wrong  # noqa: E402
+from value_partition import USES, Graph, compatible, labels, load, nameable, realizable, value_classes, wrong  # noqa: E402
 
+REALIZABLE = True  # --all-edits: also the name/merge edits no C source can produce
 FOCUS = False  # --focus: only wrong nodes; default: wrong nodes and their interference neighbours
 BANDS = ('named', 'split', 'temp', 'inline', 'codegen')
 
@@ -196,6 +214,8 @@ def moves(st, lab, wrongset):
                     if q != here:
                         yield put(q, 'inline', f'iorder: {show(n, lab)} declared next to %{order[i]} in its helper')
         elif k == 'codegen':
+            if REALIZABLE and not nameable(n, lab):
+                continue
             for pos in range(0, last_named + 2):
                 note = (' (one use: the IRO forwards a one-time assignment, so the local needs a second '
                         'assignment, or the value an inline parameter)') if USES.get(n) == 1 else ''
@@ -204,6 +224,8 @@ def moves(st, lab, wrongset):
     for a in order:
         for b in order:
             if a >= b or b in st.g.nodes[a] or not realizable(a, b, lab):
+                continue
+            if REALIZABLE and not compatible(a, b):
                 continue
             if a not in focus and b not in focus:
                 continue
@@ -219,6 +241,21 @@ def moves(st, lab, wrongset):
                             st.moved | {keep, drop}, st.pairs + ((keep, drop),))
 
 
+def unit_text(func, source=None):
+    """The source text of func's unit (or --source's), for the C types of its locals."""
+    if source:
+        return open(source, encoding='utf-8').read()
+    import json
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        rep = json.load(open(os.path.join(root, 'build/GKREB2/report.json'), encoding='utf-8'))
+        unit = next(u['name'] for u in rep['units'] if any(f['name'] == func for f in u.get('functions', [])))
+        path = os.path.join(root, 'src', unit.split('/', 1)[1] + '.c')
+        return open(path, encoding='utf-8').read()
+    except (OSError, StopIteration, ValueError):
+        return ''
+
+
 def show(n, lab):
     k, name, where, ins = lab.get(n, ('?', '', '', ''))
     return f'%{n} ({k}{" " + name if name else ""}, {where})'
@@ -232,16 +269,21 @@ def main():
     ap.add_argument('--beam', type=int, default=2000)
     ap.add_argument('--per-set', type=int, default=4, help='states kept per set of moved nodes')
     ap.add_argument('--source')
+    ap.add_argument('--all-edits', action='store_true',
+                    help='also name/merge edits no C source can produce (one-use values, constants, addresses, '
+                    'values of different C types); the default skips them, so the best set is one that can be written')
     ap.add_argument('--focus', action='store_true', help='only edits that move a wrong node (faster, may miss)')
     ap.add_argument('--checkpoint', help='save progress to this file (every 10 minutes and at each depth) and resume '
                     'from it when it exists and matches this run. It is kept when the search finishes, so a run '
                     'with a larger --depth continues from the last depth instead of starting over')
     ap.add_argument('--checkpoint-every', type=float, default=600, help='seconds between checkpoints in a depth')
     a = ap.parse_args()
-    global FOCUS
+    global FOCUS, REALIZABLE
     FOCUS = a.focus
+    REALIZABLE = not a.all_edits
     g, targets, split, info = load(a.func, a.cls, a.source)
     lab = labels(a.func, a.cls, a.source)
+    value_classes(lab, unit_text(a.func, a.source), a.cls)
     order = sorted(g.nodes)
     base = colour_in_order(g, order)
     mism = [n for n in g.nodes if g.phys.get(n) is not None and base.get(n) != g.phys[n]]
@@ -258,8 +300,11 @@ def main():
     best = []
     # a checkpoint is only valid for the same search on the same graph; not the depth: the beam after depth d is the
     # same whatever the limit, so a deeper run picks up where a shallower one ended
-    ck_sig = hashlib.sha1(repr((a.func, a.cls, a.beam, a.per_set, a.focus, sorted(bw),
-                             sorted((n, sorted(ns)) for n, ns in g.nodes.items()))).encode()).hexdigest()
+    ck_key = (a.func, a.cls, a.beam, a.per_set, a.focus, sorted(bw),
+              sorted((n, sorted(ns)) for n, ns in g.nodes.items()))
+    if REALIZABLE:  # a different edit space: never resume an --all-edits checkpoint
+        ck_key += ('realizable',)
+    ck_sig = hashlib.sha1(repr(ck_key).encode()).hexdigest()
     d0, si0, lines = 0, 0, []
     keep, nears, count, tick = {}, [], 0, 0
     if a.checkpoint and os.path.exists(a.checkpoint):
