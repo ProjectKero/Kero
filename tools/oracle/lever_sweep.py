@@ -67,6 +67,12 @@ change inside the function:
              assigned just before the call: one more inline object, which renumbers
              the ones made after it (SendMarkerFace's `(ClipVertex *) cursor`:
              DrawActorMarkerGeometry 2 -> 0)
+  pragma     the function wrapped in `#pragma opt_X off` ... `#pragma opt_X reset` for
+             each optimizer switch (loop invariants, common subexpressions, copy
+             propagation, strength reduction, dead assignments, lifetimes, loop
+             unrolling): a value the front end would have hoisted or merged is
+             left for the backend, which keeps its own register number
+             (DrawOctreeNodeSlot uses opt_loop_invariants off)
   twostep, inplace, earlyret, expand
              re-assignment levers (reassign_levers.py): a value built in two
              steps in one local, normalized in place, returned from each branch,
@@ -255,6 +261,8 @@ def levers(fn):
             new[i:i + 1] = [f'{ind}{b2} = {v};', f'{ind}{a} = {v};']
             yield f'chain-split:{i}', '\n'.join(new)
     yield from newform_levers(fn, lines)
+    if not SIMPLE_ONLY:
+        yield from pragma_levers(fn)
     yield from unvolatile_levers(fn)
     yield from reassign_levers(fn, lines)
     yield from select_levers(fn, lines)
@@ -446,6 +454,20 @@ def header_index(lines):
     """The line of the first top-level definition's signature (`... ) {`)."""
     return next((i for i, l in enumerate(lines) if not l.startswith((' ', '\t', '#', '/', ' *'))
                  and l.rstrip().endswith(') {')), None)
+
+
+OPT_PRAGMAS = ('opt_loop_invariants', 'opt_common_subs', 'opt_propagation', 'opt_strength_reduction',
+               'opt_dead_assignments', 'opt_lifetimes', 'opt_unroll_loops')
+
+
+def pragma_levers(fn):
+    """The function between `#pragma opt_X off` and `#pragma opt_X reset`, one
+    switch at a time (a beam round can stack two). Only for the function
+    itself: an inline helper is compiled with its caller's settings."""
+    for name in OPT_PRAGMAS:
+        if f'#pragma {name} off' in fn:
+            continue
+        yield f'pragma:{name}', f'#pragma {name} off\n' + fn.rstrip('\n') + f'\n#pragma {name} reset\n'
 
 
 def newform_levers(fn, lines):
