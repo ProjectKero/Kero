@@ -34,8 +34,8 @@ void RequestScorecardTransition(KeroFiber *record, s32 *stack);
 /* Event ops on SaveSlotData.frogGrowth. */
 void OpGrowFrogs(KeroFiber *record, s32 *stack);
 
-void OpSetFrogGrowth3(KeroFiber *record, s32 *stack);
-void OpSetFrogGrowth1(KeroFiber *record, s32 *stack);
+void OpGiveGrownFrog(KeroFiber *record, s32 *stack);
+void OpGiveFrogEgg(KeroFiber *record, s32 *stack);
 
 void OpGivePlayerItem(KeroFiber *record, s32 *stack);
 void OpAddItemToInventory(KeroFiber *record, s32 *stack);

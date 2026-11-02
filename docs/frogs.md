@@ -119,8 +119,8 @@ Twelve fully grown frogs unlock Bottle Cap 0x2D. The ways a frog's stage is set 
 - **Gashapon capsules** (`Gashapon.c`): the common prizes are rolled until one can be given, each with the same 20% chance:
   two items, a third item, and the egg of **Sebastian** (growth 1) and the egg of **Slugger** (growth 1), each only while
   that frog is not owned and not in the party.
-- **Script native `SetFrogGrowth1`/`3`**: the only call in the course scripts is the ship script, which gives **Scrappy**
-  at growth 1 together with unlock-mask bit `UNLOCK_MASK_SECRET_1`, the first time its save-value bit 14 is set.
+- **Script native `GiveFrogEgg`/`GiveGrownFrog`**: besides the offers of the opponents, the only call is the ship script, which gives **Scrappy**
+  as an egg (growth 1) together with unlock-mask bit `UNLOCK_MASK_SECRET_1`, the first time its save-value bit 14 is set.
 - **Pending unlocks** (`ApplyPendingUnlocks` in `WorldHub.c`): unlock ids 0x55 and up set the growth of frog `id - 0x4A` to
   1 when it is not owned, that is frogs 11 to 14 (Fly Guy, Scrappy, King Croaky, Pig Sty). Nothing in the game ever
   writes `pendingUnlocks`: the retail code has no byte store into its range and no address formed for an indexed write
@@ -129,7 +129,7 @@ Twelve fully grown frogs unlock Bottle Cap 0x2D. The ways a frog's stage is set 
 
 - **Opponents' offers** (the award scripts `award.db`, `fr_award.db`, `ct_award.db`, `ic_award.db` and `sp_award.db`, one
   per world): after a won Champion hole `GrowFrogs()` runs, and then the beaten opponent's routine offers to sell an egg or
-  an item for money (`TrySpendResultsMoney`). Buying a frog sets its growth to 1 (`SetFrogGrowth1`) and applies an unlock-mask
+  an item for money (`TrySpendResultsMoney`). Buying a frog sets its growth to 1 (`GiveFrogEgg`) and applies an unlock-mask
   bit; the offer is made again after later wins until that bit is set.
 
 | Frog | World | After beating | Price |
@@ -173,7 +173,7 @@ not in the scripts or the code, so it is not claimed here.
 
 Each frog that is sold appears in exactly one offer. The frogs that are not sold in these scripts (Skitter, Sebastian, Slugger, Fly Guy, Scrappy, King Croaky, Pig Sty) come from the other
 routes above: Skitter from the new game, Sebastian and Slugger from the capsules, Scrappy from the ship script (the movie
-that ends the first story, then `SetFrogGrowth1(12)`), and King Croaky for Vs only from the ship script after the second story
+that ends the first story, then `GiveFrogEgg(12)`), and King Croaky for Vs only from the ship script after the second story
 (movies 19 and 29, `UNLOCK_MASK_KING`). Fly Guy and Pig Sty have no grant in this build: each story ending grants exactly one frog of
 its pair (Scrappy, King Croaky), and the pending-unlock route that could set frogs 11 to 14 has no writer.
 

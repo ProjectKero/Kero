@@ -197,8 +197,8 @@ def main():
     w('- **Gashapon capsules** (`Gashapon.c`): the common prizes are rolled until one can be given, each with the same 20% chance:')
     w('  two items, a third item, and the egg of **Sebastian** (growth 1) and the egg of **Slugger** (growth 1), each only while')
     w('  that frog is not owned and not in the party.')
-    w('- **Script native `SetFrogGrowth1`/`3`**: the only call in the course scripts is the ship script, which gives **Scrappy**')
-    w('  at growth 1 together with unlock-mask bit `UNLOCK_MASK_SECRET_1`, the first time its save-value bit 14 is set.')
+    w('- **Script native `GiveFrogEgg`/`GiveGrownFrog`**: besides the offers of the opponents, the only call is the ship script, which gives **Scrappy**')
+    w('  as an egg (growth 1) together with unlock-mask bit `UNLOCK_MASK_SECRET_1`, the first time its save-value bit 14 is set.')
     w('- **Pending unlocks** (`ApplyPendingUnlocks` in `WorldHub.c`): unlock ids 0x55 and up set the growth of frog `id - 0x4A` to')
     w('  1 when it is not owned, that is frogs 11 to 14 (Fly Guy, Scrappy, King Croaky, Pig Sty). Nothing in the game ever')
     w('  writes `pendingUnlocks`: the retail code has no byte store into its range and no address formed for an indexed write')
@@ -210,7 +210,7 @@ def main():
     cname = {cid: n.replace('_', ' ').title() for n, cid in chars}
     w('- **Opponents\' offers** (the award scripts `award.db`, `fr_award.db`, `ct_award.db`, `ic_award.db` and `sp_award.db`, one')
     w('  per world): after a won Champion hole `GrowFrogs()` runs, and then the beaten opponent\'s routine offers to sell an egg or')
-    w('  an item for money (`TrySpendResultsMoney`). Buying a frog sets its growth to 1 (`SetFrogGrowth1`) and applies an unlock-mask')
+    w('  an item for money (`TrySpendResultsMoney`). Buying a frog sets its growth to 1 (`GiveFrogEgg`) and applies an unlock-mask')
     w('  bit; the offer is made again after later wins until that bit is set.')
     w('')
     w('| Frog | World | After beating | Price |')
@@ -248,7 +248,7 @@ def main():
     missing = [name[k] for k in range(15) if k not in bought]
     w('Each frog that is sold appears in exactly one offer. The frogs that are not sold in these scripts (%s) come from the other' % ', '.join(missing))
     w('routes above: Skitter from the new game, Sebastian and Slugger from the capsules, Scrappy from the ship script (the movie')
-    w('that ends the first story, then `SetFrogGrowth1(12)`), and King Croaky for Vs only from the ship script after the second story')
+    w('that ends the first story, then `GiveFrogEgg(12)`), and King Croaky for Vs only from the ship script after the second story')
     w('(movies 19 and 29, `UNLOCK_MASK_KING`). Fly Guy and Pig Sty have no grant in this build: each story ending grants exactly one frog of')
     w('its pair (Scrappy, King Croaky), and the pending-unlock route that could set frogs 11 to 14 has no writer.')
     w('')

@@ -4151,9 +4151,10 @@ void OpGivePlayerItem(KeroFiber *record, s32 *stack) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Event op: gives frog `stack[-1]` at growth stage 1.
+ * Event op: gives frog `stack[-1]` as an egg (growth stage 1; OpGrowFrogs
+ * hatches it over the next stages).
  */
-void OpSetFrogGrowth1(KeroFiber *record, s32 *stack) {
+void OpGiveFrogEgg(KeroFiber *record, s32 *stack) {
     g_currentSaveSlot->frogGrowth[stack[-1]] = 1;
 }
 
@@ -4162,9 +4163,10 @@ void OpSetFrogGrowth1(KeroFiber *record, s32 *stack) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Event op: gives frog `stack[-1]` at growth stage 3.
+ * Event op: gives frog `stack[-1]` fully grown (growth stage 3). No
+ * course script uses it.
  */
-void OpSetFrogGrowth3(KeroFiber *record, s32 *stack) {
+void OpGiveGrownFrog(KeroFiber *record, s32 *stack) {
     g_currentSaveSlot->frogGrowth[stack[-1]] = 3;
 }
 

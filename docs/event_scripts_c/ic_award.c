@@ -1373,7 +1373,7 @@ L043F6:
             PlayUISoundAndShowLocalizedMessage(40, 192, 193, 194, 160, 161);
             Wait(55);
             PlayUISoundAndShowLocalizedMessage(59, 195, 196, 197, 198, 199);
-            SetFrogGrowth1(8);
+            GiveFrogEgg(8);
             ApplyUnlockMask(1 << 8);
             SetResultsPhase(7);
             Wait(120);
@@ -1513,7 +1513,7 @@ L04900:
             PlayUISoundAndShowLocalizedMessage(40, 246, 247, 248, 160, 161);
             Wait(60);
             PlayUISoundAndShowLocalizedMessage(47, 249, 250, 251, 252, 253);
-            SetFrogGrowth1(6);
+            GiveFrogEgg(6);
             ApplyUnlockMask(1 << 14);
             SetResultsPhase(7);
             Wait(120);

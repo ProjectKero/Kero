@@ -465,8 +465,8 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpPlaceActorAtOffset, /* 0x2C4 */
     OpCheckMusicEnabled, /* 0x2C5 */
     OpInitDirtClod, /* 0x2C6 */
-    OpSetFrogGrowth1, /* 0x2C7 */
-    OpSetFrogGrowth3, /* 0x2C8 */
+    OpGiveFrogEgg, /* 0x2C7 */
+    OpGiveGrownFrog, /* 0x2C8 */
     OpGrowFrogs, /* 0x2C9 */
     OpStartNewGameSetupWithSeed, /* 0x2CA */
     OpStartChampionOrStrokePlayPreset, /* 0x2CB */

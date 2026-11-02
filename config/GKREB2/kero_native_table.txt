@@ -467,8 +467,8 @@
 452 OpPlaceActorAtOffset
 453 OpCheckMusicEnabled
 454 OpInitDirtClod
-455 OpSetFrogGrowth1
-456 OpSetFrogGrowth3
+455 OpGiveFrogEgg
+456 OpGiveGrownFrog
 457 OpGrowFrogs
 458 OpStartNewGameSetupWithSeed
 459 OpStartChampionOrStrokePlayPreset

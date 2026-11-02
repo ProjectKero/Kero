@@ -105,7 +105,7 @@ typedef struct SaveSlotData {
     u8 frogGrowth[0xF]; /* +0x09 - per frog: its growth stage 1-3 (the Picwick roster
                          * draws one sprite per stage and lists it from stage 3),
                          * 0 while it is not owned or is in the party. Set by
-                         * OpSetFrogGrowth1/3, advanced by OpGrowFrogs */
+                         * OpGiveFrogEgg/3, advanced by OpGrowFrogs */
     u8 pad18;
     u8 stockedItems[5]; /* +0x19 - the items taken into a level, item + 1 (0 for an
                          * empty slot); copied back from the LevelTransitionPlayer

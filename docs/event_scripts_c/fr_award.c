@@ -1299,7 +1299,7 @@ L0414E:
             PlayUISoundAndShowLocalizedMessage(40, 147, 148, 149, 150, 151);
             Wait(73);
             PlayUISoundAndShowLocalizedMessage(49, 152, 153, 154, 155, 156);
-            SetFrogGrowth1(5);
+            GiveFrogEgg(5);
             ApplyUnlockMask(1 << 6);
             SetResultsPhase(7);
             Wait(120);
@@ -1525,7 +1525,7 @@ L049A4:
     } while (local_6 + 2 == 0);
     if (local_6 == 0) {
         if (TrySpendResultsMoney(6250)) {
-            SetFrogGrowth1(3);
+            GiveFrogEgg(3);
             ApplyUnlockMask(1 << 16);
             SwitchAnimAndHold(local_3, 32770);
             SwitchAnimAndHold(local_4, 32770);

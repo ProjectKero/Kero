@@ -104,7 +104,7 @@ event_0(arg0, arg1) {
         while (IsSelectScreenPhase9() == 1) {
             Wait(1);
         }
-        SetFrogGrowth1(12);
+        GiveFrogEgg(12);
         PlayWorldHubMovie(28);
         while (IsSelectScreenPhase9() == 1) {
             Wait(1);

@@ -1288,7 +1288,7 @@ L0412E:
     } while (local_6 + 2 == 0);
     if (local_6 == 0) {
         if (TrySpendResultsMoney(3500)) {
-            SetFrogGrowth1(7);
+            GiveFrogEgg(7);
             ApplyUnlockMask(1 << 7);
             SwitchAnimAndHold(local_3, 32770);
             SwitchAnimAndHold(local_4, 32770);
@@ -1373,7 +1373,7 @@ L04406:
             PlayUISoundAndShowLocalizedMessage(40, 192, 193, 194, 150, 151);
             Wait(82);
             PlayUISoundAndShowLocalizedMessage(53, 195, 196, 197, 198, 199);
-            SetFrogGrowth1(4);
+            GiveFrogEgg(4);
             ApplyUnlockMask(1 << 10);
             SetResultsPhase(7);
             Wait(120);
@@ -1450,7 +1450,7 @@ L046B7:
             Wait(90);
             PlayUISound(54);
             PlayStreamTrackAndShowLocalizedMessage(0, 222, 223, 224, 225, 226);
-            SetFrogGrowth1(9);
+            GiveFrogEgg(9);
             ApplyUnlockMask(1 << 13);
             SetResultsPhase(7);
             Wait(120);
@@ -1532,7 +1532,7 @@ L049A7:
             PlayUISoundAndShowLocalizedMessage(40, 255, 256, 257, 150, 151);
             Wait(67);
             PlayUISoundAndShowLocalizedMessage(57, 258, 259, 260, 261, 262);
-            SetFrogGrowth1(10);
+            GiveFrogEgg(10);
             ApplyUnlockMask(1 << 15);
             SetResultsPhase(7);
             Wait(120);
