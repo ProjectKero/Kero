@@ -1207,26 +1207,26 @@ event_0(arg0, arg1) {
                     break;
                 case 7:
                     UnlockBottleCap(12);
-                    if (!(SetResultToUnlockMask() & 1 << 6)) {
+                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_LIL_LUNK)) {
                         sub_03FEF();
                     }
                     break;
                 case 10:
                     UnlockBottleCap(15);
-                    if (!(SetResultToUnlockMask() & 1 << 9)) {
-                        ApplyUnlockMask(1 << 9);
+                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_OFFER_LAVATRON_PEPE_PAPPY_PAPOO)) {
+                        ApplyUnlockMask(UNLOCK_MASK_OFFER_LAVATRON_PEPE_PAPPY_PAPOO);
                         sub_04281();
                     }
                     break;
                 case 14:
                     UnlockBottleCap(11);
-                    if (!(SetResultToUnlockMask() & 1 << 12)) {
-                        ApplyUnlockMask(1 << 12);
+                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_OFFER_HINTS_AND_CLUES)) {
+                        ApplyUnlockMask(UNLOCK_MASK_OFFER_HINTS_AND_CLUES);
                         sub_04567();
                     }
                     break;
                 case 4:
-                    if (!(SetResultToUnlockMask() & 1 << 16)) {
+                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_POUNCER)) {
                         sub_0481B();
                     }
                     break;
@@ -1300,7 +1300,7 @@ L0414E:
             Wait(73);
             PlayUISoundAndShowLocalizedMessage(49, 152, 153, 154, 155, 156);
             GiveFrogEgg(5);
-            ApplyUnlockMask(1 << 6);
+            ApplyUnlockMask(UNLOCK_MASK_EGG_LIL_LUNK);
             SetResultsPhase(7);
             Wait(120);
             return 1;
@@ -1526,7 +1526,7 @@ L049A4:
     if (local_6 == 0) {
         if (TrySpendResultsMoney(6250)) {
             GiveFrogEgg(3);
-            ApplyUnlockMask(1 << 16);
+            ApplyUnlockMask(UNLOCK_MASK_EGG_POUNCER);
             SwitchAnimAndHold(local_3, 32770);
             SwitchAnimAndHold(local_4, 32770);
             SwitchAnimAndHold(local_5, 2);

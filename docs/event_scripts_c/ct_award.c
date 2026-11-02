@@ -1207,24 +1207,24 @@ event_0(arg0, arg1) {
                     break;
                 case 11:
                     UnlockBottleCap(8);
-                    if (!(SetResultToUnlockMask() & 1 << 7)) {
+                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_WADSWORTH)) {
                         sub_03FCF();
                     }
                     break;
                 case 6:
                     UnlockBottleCap(5);
-                    if (!(SetResultToUnlockMask() & 1 << 10)) {
+                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_DIPSY)) {
                         sub_0425A();
                     }
                     break;
                 case 16:
                     UnlockBottleCap(7);
-                    if (!(SetResultToUnlockMask() & 1 << 13)) {
+                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_ATOM)) {
                         sub_04540();
                     }
                     break;
                 case 17:
-                    if (!(SetResultToUnlockMask() & 1 << 15)) {
+                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_FLIPPY)) {
                         sub_047F1();
                     }
                     break;
@@ -1289,7 +1289,7 @@ L0412E:
     if (local_6 == 0) {
         if (TrySpendResultsMoney(3500)) {
             GiveFrogEgg(7);
-            ApplyUnlockMask(1 << 7);
+            ApplyUnlockMask(UNLOCK_MASK_EGG_WADSWORTH);
             SwitchAnimAndHold(local_3, 32770);
             SwitchAnimAndHold(local_4, 32770);
             SwitchAnimAndHold(local_5, 2);
@@ -1374,7 +1374,7 @@ L04406:
             Wait(82);
             PlayUISoundAndShowLocalizedMessage(53, 195, 196, 197, 198, 199);
             GiveFrogEgg(4);
-            ApplyUnlockMask(1 << 10);
+            ApplyUnlockMask(UNLOCK_MASK_EGG_DIPSY);
             SetResultsPhase(7);
             Wait(120);
             return 1;
@@ -1451,7 +1451,7 @@ L046B7:
             PlayUISound(54);
             PlayStreamTrackAndShowLocalizedMessage(0, 222, 223, 224, 225, 226);
             GiveFrogEgg(9);
-            ApplyUnlockMask(1 << 13);
+            ApplyUnlockMask(UNLOCK_MASK_EGG_ATOM);
             SetResultsPhase(7);
             Wait(120);
             return 1;
@@ -1533,7 +1533,7 @@ L049A7:
             Wait(67);
             PlayUISoundAndShowLocalizedMessage(57, 258, 259, 260, 261, 262);
             GiveFrogEgg(10);
-            ApplyUnlockMask(1 << 15);
+            ApplyUnlockMask(UNLOCK_MASK_EGG_FLIPPY);
             SetResultsPhase(7);
             Wait(120);
             return 1;

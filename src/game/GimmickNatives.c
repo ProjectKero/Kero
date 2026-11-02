@@ -96,6 +96,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/GetItemPurchaseCount.h"
 #include "game/SaveSlotState.h"
+#include "game/Character.h"
 #include "game/SeedPreviewTransitionParams.h"
 #include "game/FollowAnimation.h"
 #include "game/SpawnPositionedEmitter.h"
@@ -4140,7 +4141,7 @@ void OpGivePlayerItem(KeroFiber *record, s32 *stack) {
             }
         }
 
-        if (player->character == 0) {
+        if (player->character == CHARACTER_SCOOTER) {
             AddItemToInventory(itemId);
         }
     }

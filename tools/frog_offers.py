@@ -13,6 +13,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD_OF_AWARD = {'award': 'Ribbetopia', 'fr_award': 'Lavatron', 'ct_award': 'Techtron',
                   'ic_award': 'Frosticle', 'sp_award': 'Hypnotron'}
 
+def _unlock_bits():
+    """UNLOCK_MASK_ name -> bit number, from SaveSlotState.h."""
+    text = open(os.path.join(ROOT, 'include', 'game', 'SaveSlotState.h'), encoding='utf-8').read()
+    return {m.group(1): int(m.group(2), 0).bit_length() - 1
+            for m in re.finditer(r'^#define (UNLOCK_MASK_\w+) (0x[0-9A-Fa-f]+)', text, re.M)}
+
+
+UNLOCK_BIT = _unlock_bits()
 CASE = re.compile(r'case (\d+):(.*?)(?=\n {16}case |\Z)', re.S)
 SUB = re.compile(r'^(sub_\w+)\(\) \{\n(.*?)^\}', re.M | re.S)
 CALL = re.compile(r'(sub_\w+)\(\);')
@@ -37,7 +45,7 @@ def offers():
                         [int(x) for x in re.findall(r'TrySpendResultsMoney\((\d+)\)', body)],
                         [int(x) for x in re.findall(r'GiveFrogEgg\((\d+)\)', body)],
                         [int(x) for x in re.findall(r'AddItemToInventory\((\d+)\)', body)],
-                        [int(x) for x in re.findall(r'ApplyUnlockMask\(1 << (\d+)\)', body + cm.group(2))]))
+                        [UNLOCK_BIT[x] for x in re.findall(r'ApplyUnlockMask\((\w+)\)', body + cm.group(2))]))
     return out
 
 

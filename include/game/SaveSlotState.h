@@ -87,8 +87,23 @@ typedef enum FrogGrowth {
 } FrogGrowth;
 
 /* SaveSlotData.unlockMask: set by event scripts (OpApplyUnlockMask) */
-#define UNLOCK_MASK_SECRET_1 0x10 /* unlocks a Vs frog and clip 8 */
-#define UNLOCK_MASK_KING 0x20 /* unlocks King Hippity-Hop in Vs, a Vs frog and clip 7 */
+#define UNLOCK_MASK_INTRO_MOVIE 0x1 /* the ship's opening movie (2) has played */
+#define UNLOCK_MASK_MOVIE_20 0x2 /* movie 20, after HUB_COURSE_HYPNOTRON_PAN_PAN_2 */
+#define UNLOCK_MASK_MOVIE_21 0x4 /* movie 21, after HUB_COURSE_FROSTICLE_WADDLELOT_2 */
+#define UNLOCK_MASK_ALL_RIVALS 0x8 /* movie 17, at progress 14 */
+#define UNLOCK_MASK_SECRET_1 0x10 /* the first story's ending: grants Scrappy's egg; unlocks a Vs frog and clip 8 */
+#define UNLOCK_MASK_KING 0x20 /* the second story's ending: unlocks King Hippity-Hop in Vs, a Vs frog and clip 7 */
+/* The results screen's offers, each made once (the egg's frog is named after the bit) */
+#define UNLOCK_MASK_EGG_LIL_LUNK 0x40
+#define UNLOCK_MASK_EGG_WADSWORTH 0x80
+#define UNLOCK_MASK_EGG_SHAKEY 0x100
+#define UNLOCK_MASK_OFFER_LAVATRON_PEPE_PAPPY_PAPOO 0x200
+#define UNLOCK_MASK_EGG_DIPSY 0x400
+#define UNLOCK_MASK_OFFER_HINTS_AND_CLUES 0x1000 /* Sparky and Whoosh 2's Mega-Zapper-Men 2 offer */
+#define UNLOCK_MASK_EGG_ATOM 0x2000
+#define UNLOCK_MASK_EGG_BINKY 0x4000
+#define UNLOCK_MASK_EGG_FLIPPY 0x8000
+#define UNLOCK_MASK_EGG_POUNCER 0x10000
 
 /* SaveSlotData.championFlags */
 #define CHAMPION_FLAGS_WORLDS 0x1F      /* bit per course group (world) whose Champion run is won */

@@ -170,6 +170,27 @@ def name_getter_locals(out):
                 out[k] = ('line', it[1], new)
 
 
+def name_course_locals(out):
+    """`local_2 = GetSaveSlotValue(1); .. local_2 & 1 << 14 ..` -> the course's enumerator, when every
+    assignment to the local in that function reads the cleared-courses bits."""
+    a, b = 0, len(out)
+    assigned = {}
+    for it in out[a:b]:
+        if it[0] != 'line':
+            continue
+        m = re.match(r'^(local_\d+) = (.*);$', it[2])
+        if m:
+            assigned[m.group(1)] = assigned.get(m.group(1), True) and m.group(2) == CLEARED_COURSES
+    for var in [v for v, ok in assigned.items() if ok]:
+        pat = re.compile(r'\b%s & 1 << (\d+)\b' % var)
+        for k in range(a, b):
+            it = out[k]
+            if it[0] == 'line':
+                new = pat.sub(lambda m: '%s & 1 << %s' % (var, COURSE_BITS.get(int(m.group(1)), m.group(1))), it[2])
+                if new != it[2]:
+                    out[k] = ('line', it[1], new)
+
+
 def line_idx(out):
     return [k for k, it in enumerate(out) if it[0] == 'line']
 
@@ -366,6 +387,13 @@ def enum_names(header, prefix):
 ENUM_ARGS = {'SetFrogEnergy': (0, enum_names('include/game/GameState.h', 'FROG_ENERGY_'))}
 
 
+# the unlock-mask bits, and the courses of the cleared-courses bit set (`1 << bit` in scripts)
+UNLOCK_BITS = {v.bit_length() - 1: n for v, n in flag_names('include/game/SaveSlotState.h', 'UNLOCK_MASK_').items()}
+COURSE_BITS = enum_names('include/game/WorldHubCourse.h', 'HUB_COURSE_')
+BIT_ARGS = {'ApplyUnlockMask': (0, UNLOCK_BITS)}
+CLEARED_COURSES = 'GetSaveSlotValue(1)'
+
+
 # getter: the enumerators its result is compared with in scripts
 COMPARE_ENUMS = {
     'GetLastUsedItem': enum_names('include/game/ItemId.h', 'ITEM_'),
@@ -433,6 +461,10 @@ def native_call(name, args):
     if name in PACKED_ARGS and len(args) > PACKED_ARGS[name][0]:
         i, fn = PACKED_ARGS[name]
         args = args[:i] + [fn(args[i])] + args[i + 1:]
+    if name in BIT_ARGS and len(args) > BIT_ARGS[name][0]:
+        i, names = BIT_ARGS[name]
+        if args[i].kind == 'bit' and args[i].val in names:
+            args = args[:i] + [E(names[args[i].val], 100)] + args[i + 1:]
     if name in ENUM_ARGS and len(args) > ENUM_ARGS[name][0]:
         i, names = ENUM_ARGS[name]
         args = args[:i] + [enum_expr(args[i], names)] + args[i + 1:]
@@ -644,8 +676,16 @@ class Decompiler:
                         for getter, names in GETTER_FLAGS.items():
                             if l.s.startswith(getter + '('):
                                 r = flags_expr(r, names)
+                    if o == '&' and r.kind == 'bit':
+                        if l.s.startswith('SetResultToUnlockMask(') and r.val in UNLOCK_BITS:
+                            r = E(UNLOCK_BITS[r.val], 100)
+                        elif l.s == CLEARED_COURSES and r.val in COURSE_BITS:
+                            r = E('1 << ' + COURSE_BITS[r.val], 8)
                     pr = PREC[o]
-                    stack.append(E('%s %s %s' % (paren(l, pr), o, paren(r, pr + 1)), pr))
+                    e = E('%s %s %s' % (paren(l, pr), o, paren(r, pr + 1)), pr)
+                    if o == '<<' and l.kind == 'const' and l.val == 1 and r.kind == 'const' and isinstance(r.val, int):
+                        e.kind, e.val = 'bit', r.val
+                    stack.append(e)
                 elif op == 8:
                     stack.append(E('!%s' % paren(pop(), 11), 11))
                 elif op == 52:
@@ -921,6 +961,7 @@ class Decompiler:
             out.append(('line', 1, '/* not structured: blocks %s */' % ', '.join('L%05X' % m for m in sorted(missing))))
         tidy(out)
         name_getter_locals(out)
+        name_course_locals(out)
         params = ', '.join('arg%d' % i for i in range(f.nparams))
         head = '%s(%s) {' % (f.label, params)
         lines = [head]

@@ -23,6 +23,35 @@ typedef struct WorldHubCourse {
 
 #define WORLD_HUB_COURSE_COUNT 23
 
+/* A g_worldHubCourses index: the planet and the rival of the course. SaveSlotData.clearedCourses
+ * holds one bit per course, and the first and second stories end with the last course cleared on
+ * HUB_COURSE_HYPNOTRON_GUMBAH_GOO and HUB_COURSE_RIBBETOPIA_SPARKY_WHOOSH_2. */
+typedef enum WorldHubCourseId {
+    HUB_COURSE_RIBBETOPIA_PAN_PAN_1 = 0,
+    HUB_COURSE_FROSTICLE_TIPPI_1 = 1,
+    HUB_COURSE_LAVATRON_LUNK_1 = 2,
+    HUB_COURSE_RIBBETOPIA_PAPPY = 3,
+    HUB_COURSE_TECHTRON_WADDLELOT_1 = 4,
+    HUB_COURSE_HYPNOTRON_PAN_PAN_2 = 5,
+    HUB_COURSE_FROSTICLE_SPARKY_WHOOSH_1 = 6,
+    HUB_COURSE_LAVATRON_PEPE_PAPPY_PAPOO = 7,
+    HUB_COURSE_RIBBETOPIA_LUNK_2 = 8,
+    HUB_COURSE_HYPNOTRON_KOSMO_1 = 9,
+    HUB_COURSE_TECHTRON_TIPPI_2 = 10,
+    HUB_COURSE_FROSTICLE_WADDLELOT_2 = 11,
+    HUB_COURSE_LAVATRON_SPARKY_WHOOSH_2 = 12,
+    HUB_COURSE_TECHTRON_KOSMO_2 = 13,
+    HUB_COURSE_HYPNOTRON_GUMBAH_GOO = 14,
+    HUB_COURSE_LAVATRON_PAN_PAN_2 = 15,
+    HUB_COURSE_FROSTICLE_PEPE_PAPPY_PAPOO = 16,
+    HUB_COURSE_HYPNOTRON_WADDLELOT_2 = 17,
+    HUB_COURSE_TECHTRON_GUMBAH_GOO = 18,
+    HUB_COURSE_LAVATRON_KOSMO_2 = 19,
+    HUB_COURSE_HYPNOTRON_TIPPI_2 = 20,
+    HUB_COURSE_FROSTICLE_LUNK_2 = 21,
+    HUB_COURSE_RIBBETOPIA_SPARKY_WHOOSH_2 = 22
+} WorldHubCourseId;
+
 extern WorldHubCourse g_worldHubCourses[WORLD_HUB_COURSE_COUNT];
 
 /* A course of four random holes on one world, built by the world hub and

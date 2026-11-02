@@ -1211,18 +1211,18 @@ event_0(arg0, arg1) {
                     break;
                 case 13:
                     UnlockBottleCap(10);
-                    if (!(SetResultToUnlockMask() & 1 << 8)) {
+                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_SHAKEY)) {
                         sub_0429E();
                     }
                     break;
                 case 12:
                     UnlockBottleCap(9);
-                    if (SetResultToUnlockMask() & 1 << 2) {
+                    if (SetResultToUnlockMask() & UNLOCK_MASK_MOVIE_21) {
                         sub_04522();
                     }
                     break;
                 case 10:
-                    if (!(SetResultToUnlockMask() & 1 << 14)) {
+                    if (!(SetResultToUnlockMask() & UNLOCK_MASK_EGG_BINKY)) {
                         sub_047A3();
                     }
                     break;
@@ -1374,7 +1374,7 @@ L043F6:
             Wait(55);
             PlayUISoundAndShowLocalizedMessage(59, 195, 196, 197, 198, 199);
             GiveFrogEgg(8);
-            ApplyUnlockMask(1 << 8);
+            ApplyUnlockMask(UNLOCK_MASK_EGG_SHAKEY);
             SetResultsPhase(7);
             Wait(120);
             return 1;
@@ -1514,7 +1514,7 @@ L04900:
             Wait(60);
             PlayUISoundAndShowLocalizedMessage(47, 249, 250, 251, 252, 253);
             GiveFrogEgg(6);
-            ApplyUnlockMask(1 << 14);
+            ApplyUnlockMask(UNLOCK_MASK_EGG_BINKY);
             SetResultsPhase(7);
             Wait(120);
             return 1;
