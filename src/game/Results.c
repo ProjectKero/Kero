@@ -523,7 +523,7 @@ void ExitResultsState(void) {
             if (g_activeCourse != NULL && g_levelTransitionParams.exitReason == LEVEL_MODE_CHAMPION) {
                 g_currentSaveSlot->worldMask |= 1 << g_activeCourse->world;
                 g_currentSaveSlot->rivalsBeatenMask |= 1 << g_activeCourse->characterId;
-                if (g_activeCourse->characterId != 1) {
+                if (g_activeCourse->characterId != CHARACTER_PICWICK) {
                     u8 number = g_activeCourse->number;
                     s32 byte = number >> 3;
                     s32 bit = BIT_ARRAY_MASK(number);

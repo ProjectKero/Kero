@@ -495,7 +495,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     shape = GetActorShape(g_actorTable[5]);
     BindBlendedShapeQuads(shape);
     DrawQuadOffsetXY(&g_gashaponPanelRects[0], 1, 0x176, 0x1F);
-    if (state->phase != 3) {
+    if (state->phase != GASHAPON_PHASE_NO_MONEY) {
         DrawQuadOffsetXY(&g_gashaponPanelRects[1], 1, 0x1B7, 0xEA);
     }
     DrawQuadOffsetXY(&g_gashaponPanelRects[2], 1, 0x1E1, 0x114);
@@ -505,13 +505,13 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     shape = GetActorShape(g_actorTable[4]);
     BindBlendedShapeQuads(shape);
     DrawQuadOffsetXY(&g_gashaponRects[0], 1, 0x176, 0x1F);
-    if (state->phase != 3) {
+    if (state->phase != GASHAPON_PHASE_NO_MONEY) {
         DrawQuadOffsetXY(&g_gashaponRects[1], 1, 0x1B9, 0xEC);
     }
     DrawQuadOffsetXY(&g_gashaponRects[2], 1, 0x1E1, 0x114);
     DrawQuadOffsetXY(&g_gashaponRects[3], 1, 0x1B9, 0x13C);
     DrawQuadOffsetXY(&g_gashaponRects[4], 1, 0x197, 0x16E);
-    if (state->phase == 3) {
+    if (state->phase == GASHAPON_PHASE_NO_MONEY) {
         SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_gashaponRects[1], 1, 0xFFFFFF7F, 0x1B9, 0xEC);
     }

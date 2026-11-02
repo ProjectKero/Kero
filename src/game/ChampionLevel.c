@@ -3,6 +3,7 @@
 #include <dolphin/mtx.h>
 
 #include "game/Planet.h"
+#include "game/Character.h"
 #include "game/CharacterStats.h"
 #include "game/LocalizedText.h"
 #include "game/main.h"
@@ -778,7 +779,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
         catapult->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         SetTargetIdAndFlag(catapult, 0);
         SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_READY);
-        if (rec->character == 0xA) {
+        if (rec->character == CHARACTER_PEPE_PAPPY_PAPOO) {
             SetAnimChannelNodeFlag(rec->parts[0], 5, TRUE);
             SetAnimChannelNodeFlag(rec->parts[1], 5, FALSE);
         }
@@ -787,7 +788,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
         catapult->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
         SetMovementPose(frog, MOVEMENT_POSE_CATAPULT_READY);
         SwitchAnimChannel(frog, 0);
-        if (rec->character == 0xA) {
+        if (rec->character == CHARACTER_PEPE_PAPPY_PAPOO) {
             SetAnimChannelNodeFlag(rec->parts[0], 5, FALSE);
             SetAnimChannelNodeFlag(rec->parts[1], 5, TRUE);
         }
@@ -993,7 +994,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     childB->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     SetTargetIdAndFlag(childB, 0);
                     SetMovementPose(childA, MOVEMENT_POSE_CATAPULT_READY);
-                    if (rec2->character == 0xA) {
+                    if (rec2->character == CHARACTER_PEPE_PAPPY_PAPOO) {
                         SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
                         SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
                     }
@@ -1002,7 +1003,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     childB->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
                     SetMovementPose(childA, MOVEMENT_POSE_CATAPULT_READY);
                     SwitchAnimChannel(childA, 0);
-                    if (rec2->character == 0xA) {
+                    if (rec2->character == CHARACTER_PEPE_PAPPY_PAPOO) {
                         SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
                         SetAnimChannelNodeFlag(rec2->parts[1], 5, TRUE);
                     }
@@ -1138,14 +1139,14 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
     }
 
     ScaleAddVec(&nearPos, &child->rot[0], -0.6f, &cand);
-    if (player->character == 7 || player->character == 8) {
+    if (player->character == CHARACTER_LUNK_1 || player->character == CHARACTER_LUNK_2) {
         ScaleAddVec(&nearPos, &child->rot[2], 0.2f, &nearPos);
     }
     SettleYOnGround(primary, &nearPos);
 
     if (fabsf(nearPos.y - child->pos.y) > 0.25) {
         ScaleAddVec(&farPos, &child->rot[0], 0.6f, &cand);
-        if (player->character == 7 || player->character == 8) {
+        if (player->character == CHARACTER_LUNK_1 || player->character == CHARACTER_LUNK_2) {
             /* Applied to the near position, not the far one: a copy-paste
              * slip. */
             ScaleAddVec(&nearPos, &child->rot[2], 0.2f, &nearPos);

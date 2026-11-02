@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "game/GameState.h"
+#include "game/Character.h"
 #include "game/GameSystem.h"
 #include "game/LevelPicwickMenu.h"
 #include "game/PlaySfx.h"
@@ -353,7 +354,7 @@ void InitLevelPicwickMenu(LevelPicwickMenuState *screen) {
     }
     record = g_levelData->playerStates;
     for (i = 0; i < 4; i++, record++) {
-        if (freeRecord == NULL && record->character == 0) {
+        if (freeRecord == NULL && record->character == CHARACTER_SCOOTER) {
             freeRecord = record;
         }
         record->usedItemSlot = 0;
@@ -400,7 +401,7 @@ void CopyPlayerCustomization(LevelPicwickMenuState *screen) {
     s32 i;
 
     for (i = 0; i < 4; i++, rec++) {
-        if (found == NULL && rec->character == 0) {
+        if (found == NULL && rec->character == CHARACTER_SCOOTER) {
             found = rec;
         }
     }

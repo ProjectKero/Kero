@@ -718,7 +718,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
         case 1:
             break;
         case 4:
-            if (extra->pose == 0) {
+            if (extra->pose == MOVEMENT_POSE_IDLE) {
                 player->phase = 0;
             } else {
                 SetHubCharacterPose(player->actor, 0);
@@ -755,7 +755,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
             /* fallthrough */
         case 5:
         case 1:
-            if (extra->pose == 0 && extra->animIndex == 0) {
+            if (extra->pose == MOVEMENT_POSE_IDLE && extra->animIndex == 0) {
                 player->timer = 0.0f;
                 player->threshold = (15.0f * MTRandomFloat()) + 7.5f;
                 player->phase = 0;

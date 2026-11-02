@@ -305,7 +305,7 @@ s32 TickMammothEvent(Scene *scene, Actor *actor) {
                 SwitchAnimChannel(owner, 0);
             }
             sub->recoverTime += scene->frameDt;
-            if (ownerExtra->pose == 0 && sub->recoverTime > 2.0f) {
+            if (ownerExtra->pose == MOVEMENT_POSE_IDLE && sub->recoverTime > 2.0f) {
                 owner->flags |= ACTOR_FLAG_SOLID;
                 sub->state = MAMMOTH_EVENT_STATE_WAITING;
                 StartKeroFiberAt(g_scene->vm, sub->eventIndex, (s32) actor, 7);

@@ -266,11 +266,11 @@ void TickFly(Scene *scene, Actor *actor) {
         if (FrogInFlyReach(actor, FROG)) {
             Vec dir;
 
-            if (extra->kind == 0) {
+            if (extra->kind == FLY_KIND_NORMAL) {
                 extra->emitter = SpawnSfxEmitterActor(SFX_FLY_0, actor, 20.0f);
-            } else if (extra->kind == 1) {
+            } else if (extra->kind == FLY_KIND_GOLD) {
                 extra->emitter = SpawnSfxEmitterActor(SFX_FLY_1, actor, 20.0f);
-            } else if (extra->kind == 2) {
+            } else if (extra->kind == FLY_KIND_POISON) {
                 extra->emitter = SpawnSfxEmitterActor(SFX_FLY_2, actor, 20.0f);
             }
             SubVecXZ(&dir, &actor->pos, &FROG->pos);
