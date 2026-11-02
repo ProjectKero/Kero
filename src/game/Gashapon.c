@@ -28,6 +28,7 @@
 #include "game/PlaySfx.h"
 #include "game/ShapeSkinning.h"
 #include "game/SaveSlotState.h"
+#include "game/FrogKind.h"
 #include "game/KeroNatives.h"
 #include "game/GetItemPurchaseCount.h"
 #include "game/ActorPool.h"
@@ -130,10 +131,10 @@ static inline u8 PickCommonGashaponPrize(SaveSlotData *save) {
             return 5;
         }
         if (roll < 0xCCCD) {
-            if (save->frogGrowth[1] == 0 && save->partyFrogs[0] != 2 && save->partyFrogs[1] != 2 && save->partyFrogs[2] != 2) {
+            if (save->frogGrowth[FROG_KIND_SEBASTIAN] == FROG_GROWTH_NONE && save->partyFrogs[0] != 2 && save->partyFrogs[1] != 2 && save->partyFrogs[2] != 2) {
                 return 18;
             }
-        } else if (save->frogGrowth[2] == 0 && save->partyFrogs[0] != 3 && save->partyFrogs[1] != 3 && save->partyFrogs[2] != 3) {
+        } else if (save->frogGrowth[FROG_KIND_SLUGGER] == FROG_GROWTH_NONE && save->partyFrogs[0] != 3 && save->partyFrogs[1] != 3 && save->partyFrogs[2] != 3) {
             return 19;
         }
     }
@@ -729,10 +730,10 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 PlayUISound(SFX_MENU_DECIDE);
                 switch (state->prize) {
                 case 18:
-                    save->frogGrowth[1] = 1;
+                    save->frogGrowth[FROG_KIND_SEBASTIAN] = FROG_GROWTH_EGG;
                     break;
                 case 19:
-                    save->frogGrowth[2] = 1;
+                    save->frogGrowth[FROG_KIND_SLUGGER] = FROG_GROWTH_EGG;
                     break;
                 default:
                     ((u8 *) save)[state->prize + 0x1E] = ((u8 *) save)[state->prize + 0x1E] + 1;

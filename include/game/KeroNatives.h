@@ -207,7 +207,7 @@ void OpSetScreenFadeOverlayColors(KeroFiber *record, s32 *stack);
 void OpWait(KeroFiber *dest, s32 *stack);
 void OpIsEndingFinished(KeroFiber *dest, s32 *stack);
 void OpRequestEndingTransition(KeroFiber *record, s32 *stack);
-void OpCheckSoundEngineKeyCache(KeroFiber *dest, s32 *stack);
+void OpGetFrogGrowth(KeroFiber *dest, s32 *stack);
 void OpSetAmbientSoundChannelVolume(KeroFiber *dest, s32 *stack);
 void OpAmbientSoundChannelIfEnabled(KeroFiber *owner, s32 *stack);
 void OpSetStrokePlayRampGate(KeroFiber *unused, s32 *stack);

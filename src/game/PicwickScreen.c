@@ -1333,7 +1333,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     s32 last = saveSlot->partyFrogs[state->partyCursor] - 1;
                     s32 i;
 
-                    saveSlot->frogGrowth[last] = 3;
+                    saveSlot->frogGrowth[last] = FROG_GROWTH_GROWN;
                     state->partyCount--;
 
                     /* Close the gap: each later frog moves up a slot and
@@ -1469,11 +1469,11 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
-                if (state->partyCount < 3 && saveSlot->frogGrowth[state->frogCursor] > 2) {
+                if (state->partyCount < 3 && saveSlot->frogGrowth[state->frogCursor] > FROG_GROWTH_HATCHLING) {
                     f32 rate = 0.4f;
 
                     saveSlot->partyFrogs[state->partyCount] = state->frogCursor + 1;
-                    saveSlot->frogGrowth[state->frogCursor] = 0;
+                    saveSlot->frogGrowth[state->frogCursor] = FROG_GROWTH_NONE;
                     state->partyX[state->partyCount].current = state->partyX[state->partyCount].target = g_picwickLayout.items[state->frogCursor].x;
                     state->partyY[state->partyCount].current = state->partyY[state->partyCount].target = g_picwickLayout.items[state->frogCursor].y;
                     state->partyX[state->partyCount].target = g_picwickLayout.party[state->partyCount].x;

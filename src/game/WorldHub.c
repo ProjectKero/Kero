@@ -244,8 +244,8 @@ static inline void ApplyPendingUnlocks(WorldHubState *state) {
             bit = (s64) 1 << n;
             if ((slot->hintSeen & bit) == 0) {
                 slot->hintSeen |= bit;
-                if (g_currentSaveSlot->frogGrowth[n - 0x17] == 0) {
-                    g_currentSaveSlot->frogGrowth[n - 0x17] = 1;
+                if (g_currentSaveSlot->frogGrowth[n - 0x17] == FROG_GROWTH_NONE) {
+                    g_currentSaveSlot->frogGrowth[n - 0x17] = FROG_GROWTH_EGG;
                 }
             }
         } else {

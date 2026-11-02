@@ -494,7 +494,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpAmbientSoundChannelIfEnabled, /* 0x2E1 */
     OpSelectLevelTransitionCandidates, /* 0x2E2 */
     OpGetSaveSlotValue, /* 0x2E3 */
-    OpCheckSoundEngineKeyCache, /* 0x2E4 */
+    OpGetFrogGrowth, /* 0x2E4 */
     OpSetSkyDomePosition, /* 0x2E5 */
     OpSetBlizzardMonsterLaunchSpread, /* 0x2E6 */
     OpSetAmbientSoundChannelVolume, /* 0x2E7 */

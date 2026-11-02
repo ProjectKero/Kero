@@ -4155,7 +4155,7 @@ void OpGivePlayerItem(KeroFiber *record, s32 *stack) {
  * hatches it over the next stages).
  */
 void OpGiveFrogEgg(KeroFiber *record, s32 *stack) {
-    g_currentSaveSlot->frogGrowth[stack[-1]] = 1;
+    g_currentSaveSlot->frogGrowth[stack[-1]] = FROG_GROWTH_EGG;
 }
 
 /**
@@ -4167,7 +4167,7 @@ void OpGiveFrogEgg(KeroFiber *record, s32 *stack) {
  * course script uses it.
  */
 void OpGiveGrownFrog(KeroFiber *record, s32 *stack) {
-    g_currentSaveSlot->frogGrowth[stack[-1]] = 3;
+    g_currentSaveSlot->frogGrowth[stack[-1]] = FROG_GROWTH_GROWN;
 }
 
 /**
@@ -4197,14 +4197,14 @@ void OpGrowFrogs(KeroFiber *record, s32 *stack) {
 
     for (i = 0; i < 15; i++) {
         switch (slot->frogGrowth[i]) {
-        case 1:
-            slot->frogGrowth[i] = 2;
+        case FROG_GROWTH_EGG:
+            slot->frogGrowth[i] = FROG_GROWTH_HATCHLING;
             break;
-        case 2:
-            slot->frogGrowth[i] = 3;
+        case FROG_GROWTH_HATCHLING:
+            slot->frogGrowth[i] = FROG_GROWTH_GROWN;
             break;
         }
-        if (slot->frogGrowth[i] > 2) {
+        if (slot->frogGrowth[i] > FROG_GROWTH_HATCHLING) {
             count++;
         }
     }

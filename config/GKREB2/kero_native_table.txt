@@ -496,7 +496,7 @@
 481 OpAmbientSoundChannelIfEnabled
 482 OpSelectLevelTransitionCandidates
 483 OpGetSaveSlotValue
-484 OpCheckSoundEngineKeyCache
+484 OpGetFrogGrowth
 485 OpSetSkyDomePosition
 486 OpSetBlizzardMonsterLaunchSpread
 487 OpSetAmbientSoundChannelVolume

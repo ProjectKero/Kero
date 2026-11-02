@@ -75,6 +75,17 @@ typedef enum ClipId {
     CLIP_UNLOCK_MASK_10 = 8    /* unlockMask bit 0x10 */
 } ClipId;
 
+/* SaveSlotData.frogGrowth[frog]: how far a frog the player owns has grown. The opponents'
+ * offers and the capsules give an egg; OpGrowFrogs (after a won Champion hole) advances each by
+ * one stage; the Picwick roster lists a frog from FROG_GROWTH_GROWN on and draws a different
+ * icon for each stage. The party's frogs and frogs not owned read FROG_GROWTH_NONE. */
+typedef enum FrogGrowth {
+    FROG_GROWTH_NONE = 0,
+    FROG_GROWTH_EGG = 1,
+    FROG_GROWTH_HATCHLING = 2,
+    FROG_GROWTH_GROWN = 3
+} FrogGrowth;
+
 /* SaveSlotData.unlockMask: set by event scripts (OpApplyUnlockMask) */
 #define UNLOCK_MASK_SECRET_1 0x10 /* unlocks a Vs frog and clip 8 */
 #define UNLOCK_MASK_KING 0x20 /* unlocks King Hippity-Hop in Vs, a Vs frog and clip 7 */
@@ -102,7 +113,7 @@ typedef struct SaveSlotData {
                        * one more than its g_playerKindPresets index (0 = none): [0] the
                        * player's own (LevelTransitionPlayer.frogKind in Champion mode),
                        * [1]/[2] the companions SpawnLevelPlayer spawns beside it */
-    u8 frogGrowth[0xF]; /* +0x09 - per frog: its growth stage 1-3 (the Picwick roster
+    u8 frogGrowth[0xF]; /* +0x09 - per frog: its FrogGrowth stage (the Picwick roster
                          * draws one sprite per stage and lists it from stage 3),
                          * 0 while it is not owned or is in the party. Set by
                          * OpGiveFrogEgg/3, advanced by OpGrowFrogs */
