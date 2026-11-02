@@ -251,6 +251,19 @@ Lowest to highest:
   had to number below ScaleAddVec's asm locals; SquareDistXZ (PsVec.h:
   the loads into register locals, then `fsubs`/`fmuls`/`fmadds` in asm)
   gave the same instructions and retail's registers (8 -> 0).
+- **When a copy into a local survives backend copy propagation.** Codegen
+  writes a global's address (or any value it already holds in a temp) to a
+  register local as fresh `lis`/`addi` temps plus `mr local, temp`
+  (Operands_Normalize, ForceGPR). CopyPropagation.c then rewrites every use
+  to the temp and deletes the `mr` unless: a use is reached by two copies
+  of the local, a use is itself a move (an argument `mr r3, local`, a copy
+  into another variable) or an `rlwimi` into it, or the use's block
+  redefines the local afterwards. Only C++ exception objects are exempt
+  (gInitialObjectGPRLast), so plain named and `@` locals are not. The IRO
+  hoists `&global + k` (a constant-index array element, e.g. `g_actorTable[19]`)
+  out of the loop as an IRO temp; add propagation then folds the `+k` into
+  the loads, leaving the codegen temp of `&global` as the base
+  (RunGashaponFrames, review.md).
 - **Assign a pointer local at its use, not at the top.** TurnToRider's
   `Vec *rot` declared with its other locals but set right before
   FaceBasisAlong numbered `body->rot` with the helper's objects (GPR
