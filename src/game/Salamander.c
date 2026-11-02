@@ -331,6 +331,7 @@ static inline void StartSalamanderStep(SalamanderExtraData *state, s32 event, s3
 static inline void TurnToRider(Scene *scene, SalamanderExtraData *state, Vec *dir, Vec *heading) {
     Actor *body = state->owner;
     Actor *target = state->rider;
+    Vec *rot;
 
     state->timer += scene->frameDt;
     if (state->timer >= 0.4f) {
@@ -339,7 +340,8 @@ static inline void TurnToRider(Scene *scene, SalamanderExtraData *state, Vec *di
         SubVecXZ(dir, &target->pos, &body->pos);
         NormalizeVec3(dir);
         SteerHeadingToward(heading, body, dir, scene->frameDt);
-        FaceBasisAlong(body->rot, heading);
+        rot = body->rot;
+        FaceBasisAlong(rot, heading);
     }
 }
 
@@ -382,7 +384,7 @@ static inline BOOL CanSalamanderGrab(SalamanderExtraData *state, Actor *player) 
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 99.85% (fuzzy) 20 (objcmp) 20 (rawdiff) equivalent
+ * @note Match: 99.93% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
