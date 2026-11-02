@@ -4164,8 +4164,8 @@ void OpGiveFrogEgg(KeroFiber *record, s32 *stack) {
  * @note Size: 0x18
  * @note Match: 100%
  *
- * Event op: gives frog `stack[-1]` fully grown (growth stage 3). No
- * course script uses it.
+ * Event op: gives frog `stack[-1]` fully grown (FROG_GROWTH_FROG), skipping the
+ * egg and tadpole stages. No script on this disc calls it.
  */
 void OpGiveGrownFrog(KeroFiber *record, s32 *stack) {
     g_currentSaveSlot->frogGrowth[stack[-1]] = FROG_GROWTH_FROG;
