@@ -16,7 +16,7 @@
 #include "game/ActorMovement.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/ActorPool.h"
 #include "game/Mtx44.h"
 #include "game/Scene.h"

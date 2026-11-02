@@ -1,6 +1,6 @@
 #include "game/Actor.h"
 #include "game/DrawItemList.h"
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"

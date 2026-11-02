@@ -34,7 +34,7 @@
 #define ANIMATION_TICKS_PER_SECOND 4800.0f
 #include "game/Actor.h"
 #include "game/DrawItemList.h"
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/ShapeRecord.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/RandomAndFloatSplitUtils.h"

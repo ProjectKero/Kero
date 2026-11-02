@@ -6,8 +6,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/TexBindingCache.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 
 /**
  * @note Address: 0x80137D8C

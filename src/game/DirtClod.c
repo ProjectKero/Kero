@@ -20,7 +20,7 @@
 #include "game/LevelPlayerProximity.h"
 #include "game/GameState.h"
 #include "game/FollowAnimation.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "dolphin/gx/GXEnum.h"

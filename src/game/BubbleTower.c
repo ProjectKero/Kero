@@ -26,7 +26,7 @@
 #include "game/PlainMtx44.h"
 #include "game/Bomb.h"
 #include "game/BillboardNumberActor.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/AllocAnimationNode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"

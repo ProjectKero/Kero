@@ -11,7 +11,7 @@
 #include "game/WidgetRecords.h"
 #include "game/GlyphQuadCursor.h"
 #include "game/Vec3Math.h"
-#include "game/PlaySfx.h"
+#include "game/SoundPlayback.h"
 #include "game/KeroVM.h"
 #include "game/Scene.h"
 #include "game/TextLayout.h"

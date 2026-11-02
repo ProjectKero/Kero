@@ -11,7 +11,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GetSceneTextureId.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/ShapeEffect.h"
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"

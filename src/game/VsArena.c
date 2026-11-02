@@ -17,7 +17,7 @@
 #include "game/FadeState.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/PlaySfx.h"
+#include "game/SoundPlayback.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/OverlayFade.h"
 #include "game/TickApproachIntegratorWidget.h"

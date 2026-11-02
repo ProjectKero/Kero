@@ -25,7 +25,7 @@
 #include "game/ActorAlloc.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/SlimyExtraData.h"
 #include "game/ShapeSkinning.h"

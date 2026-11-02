@@ -12,7 +12,7 @@
 #include "game/AllocExtraBuffer.h"
 #include "game/PoolNodeList.h"
 #include "game/ActorPool.h"
-#include "game/SoundMode.h"
+#include "game/SoundPlayback.h"
 #include "game/Scene.h"
 #include "game/Mtx44.h"
 #include "game/GroundHeightProbes.h"

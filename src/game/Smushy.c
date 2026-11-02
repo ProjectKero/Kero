@@ -12,7 +12,7 @@
 #include "game/FastSqrt.h"
 #include "game/ActorAlloc.h"
 #include "game/GameState.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/LevelPlayerProximity.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ModelExtraData.h"

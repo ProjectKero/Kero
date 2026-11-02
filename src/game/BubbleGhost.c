@@ -22,7 +22,7 @@
 #include "game/ActorMovement.h"
 #include "game/GadgetPlayerRange.h"
 #include "game/GameState.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ShapeSkinning.h"

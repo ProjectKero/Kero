@@ -14,7 +14,7 @@
 #include "game/DvdReadMode.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelTransitionParams.h"
-#include "game/AmbientTrack.h"
+#include "game/SoundPlayback.h"
 #include "game/ChampionDraw.h"
 #include "game/Scene.h"
 #include "game/AssetTables.h"

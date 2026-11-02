@@ -12,7 +12,7 @@
 #include "game/Scene.h"
 #include "game/KeroVM.h"
 #include "game/ShapeSkinning.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/ActorMovement.h"
 #include "game/FastSqrt.h"
 #include "game/SfxIds.h"

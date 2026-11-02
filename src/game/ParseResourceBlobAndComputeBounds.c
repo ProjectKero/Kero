@@ -8,7 +8,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/ShapeVertexBuffers.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/TexCacheEntries.h"
 #include "game/TexBindingCache.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/AttachPoint.h"

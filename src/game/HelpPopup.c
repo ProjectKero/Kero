@@ -11,7 +11,7 @@
 #include "game/TextureCacheEntry.h"
 #include "game/TexBindingCache.h"
 #include "game/DrawNineSliceFrame.h"
-#include "game/PlaySfx.h"
+#include "game/SoundPlayback.h"
 #include "game/SaveSlotState.h"
 #include "game/MathConstants.h"
 #include "dolphin/gx/GXEnum.h"

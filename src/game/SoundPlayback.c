@@ -5,22 +5,16 @@
 #include "game/SoundSystem.h"
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/ActorPool.h"
 #include "game/Scene.h"
 #include "musyx/musyx.h"
-#include "game/MusicTracks.h"
 #include "game/AssetTables.h"
 #include <dolphin/types.h>
-#include "game/LevelExitDebugFlagAndSoundThunks.h"
-#include "game/PlaySfx.h"
-#include "game/SoundMode.h"
 #include "doom/z_zone.h"
 #include "game/LoadLevelThread.h"
 #include "game/StreamBuffer.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/AmbientTrack.h"
-#include "game/SoundGlue.h"
 #include <string.h>
 
 s8 g_volumeLevels[4] = {0, 60, 100, 127};

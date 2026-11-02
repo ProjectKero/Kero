@@ -902,7 +902,7 @@ game/AmbientSoundChannel.c:
 game/ActorInitValueSecondHopTargets.c:
 	.text       start:0x800CBD38 end:0x800CBDD4
 
-game/SoundWrappers.c:
+game/SoundPlayback.c:
 	.text       start:0x800CBDD4 end:0x800CD028
 	.sdata      start:0x8029BDE8 end:0x8029BDEC
 	.sdata2     start:0x8029F140 end:0x8029F150

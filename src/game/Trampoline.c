@@ -15,7 +15,7 @@
 #include "game/FastSqrt.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/PsVec.h"
 #include "game/ShapeSkinning.h"
 #include "game/ModelExtraData.h"

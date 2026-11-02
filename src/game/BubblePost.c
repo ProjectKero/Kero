@@ -8,7 +8,7 @@
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/KeroVM.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "dolphin/mtx.h"
 #include "game/ActorEvent.h"
 #include "game/SfxIds.h"

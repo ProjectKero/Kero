@@ -14,7 +14,7 @@
 #include "game/ResetLevelExitGlobals.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/KeroVM.h"
 #include "dolphin/mtx.h"
 #include "game/ActorEvent.h"

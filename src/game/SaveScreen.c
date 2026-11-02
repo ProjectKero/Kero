@@ -22,7 +22,7 @@
 #include "zlib/crc32.h"
 #include "game/FrontEnd.h"
 #include "game/main.h"
-#include "game/PlaySfx.h"
+#include "game/SoundPlayback.h"
 #include "game/Scene.h"
 #include "game/ScreenFade.h"
 #include "game/ScreenFadeOverlay.h"

@@ -10,7 +10,7 @@
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/TrigPoly.h"
 #include "game/JitteredWaves.h"
 #include "game/FastSqrt.h"

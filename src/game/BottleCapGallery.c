@@ -9,7 +9,7 @@
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/Mtx44.h"
-#include "game/PlaySfx.h"
+#include "game/SoundPlayback.h"
 #include "game/Scene.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"

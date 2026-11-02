@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexBindingCache.h"

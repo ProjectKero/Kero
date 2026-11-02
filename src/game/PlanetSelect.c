@@ -37,7 +37,7 @@
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/SelectScreenState.h"
-#include "game/PlaySfx.h"
+#include "game/SoundPlayback.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"

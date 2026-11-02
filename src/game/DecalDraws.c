@@ -10,7 +10,7 @@
 #include "game/Scene.h"
 #include "game/Mtx44.h"
 #include "game/TevSlotOption.h"
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 #include "game/Vec3Math.h"
 #include "game/MarkerVertex.h"

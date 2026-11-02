@@ -4,7 +4,7 @@
 
 #include "game/Actor.h"
 #include "game/GameState.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/ModelNodeDraw.h"
 #include "game/Mtx44.h"
 #include "game/ActorMovement.h"
@@ -22,7 +22,7 @@
 #include "game/MathConstants.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
 #include "game/ActorCode.h"

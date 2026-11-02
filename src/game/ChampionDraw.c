@@ -40,7 +40,7 @@
 #include "game/MathConstants.h"
 #include "game/JitteredWaves.h"
 #include "game/ShotMeter.h"
-#include "game/PlaySfx.h"
+#include "game/SoundPlayback.h"
 #include "doom/z_zone.h"
 #include "game/AssetTables.h"
 #include "game/LoadLevelThread.h"

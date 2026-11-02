@@ -11,7 +11,7 @@
 #include "game/TevSlotOption.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameSystem.h"
-#include "game/PlaySfx.h"
+#include "game/SoundPlayback.h"
 #include "game/macros.h"
 #include "game/SfxIds.h"
 

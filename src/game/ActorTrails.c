@@ -16,7 +16,7 @@
 #include "game/Animation.h"
 #include "game/DispatchActorHit.h"
 #include "game/NumberPopup.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/ParticleTasks.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"

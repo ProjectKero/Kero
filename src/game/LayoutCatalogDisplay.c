@@ -12,7 +12,7 @@
 #include "game/Font.h"
 #include "game/RenderPipelineState.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/TexCacheEntries.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/AssetTables.h"
 #include "game/MathConstants.h"

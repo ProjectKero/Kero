@@ -13,7 +13,7 @@
 #include "game/AllocAnimationNode.h"
 #include "game/KeroVM.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/MathConstants.h"
 #include "game/PsVec.h"
 #include "game/LilyPadExtraData.h"

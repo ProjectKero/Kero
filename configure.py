@@ -818,7 +818,7 @@ config.libs = [
             Object(Matching, "game/SfxVoiceControls.c"),
             Object(Matching, "game/AmbientSoundChannel.c"),
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
-            Object(Matching, "game/SoundWrappers.c"),
+            Object(Matching, "game/SoundPlayback.c"),
             Object(Matching, "game/SoundSystem.c"),
             Object(Matching, "game/SetUnlockFlag.c"),
             Object(Matching, "game/DolphinRuntimeState.c"),

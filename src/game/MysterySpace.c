@@ -22,7 +22,7 @@
 #include "game/Vec3Math.h"
 #include "game/CameraMatrices.h"
 #include "game/ResetLevelExitGlobals.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/CraneArmExtraData.h"
 #include "game/KeroVM.h"
 #include "game/CarryExtraData.h"

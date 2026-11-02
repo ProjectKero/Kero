@@ -9,7 +9,7 @@
 #include <dolphin/mtx.h>
 #include "game/CarryExtraData.h"
 #include "game/GameState.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
 #include "game/SwitchExtraData.h"

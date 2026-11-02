@@ -3,7 +3,7 @@
 
 #include "game/CopyTexBindingCacheEntry.h"
 #include "game/FlickerTextureAnimation.h"
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 
 

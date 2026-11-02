@@ -14,9 +14,7 @@
 #include "game/SoundTestState.h"
 #include "game/GameSystem.h"
 #include "game/GameState.h"
-#include "game/LevelExitDebugFlagAndSoundThunks.h"
-#include "game/AmbientTrack.h"
-#include "game/MusicTracks.h"
+#include "game/SoundPlayback.h"
 #include "game/Scene.h"
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
@@ -26,7 +24,6 @@
 #include "musyx/musyx.h"
 
 
-#include "game/PlaySfx.h"
 
 
 SoundTestState *g_soundTestState;

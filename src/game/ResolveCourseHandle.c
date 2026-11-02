@@ -10,11 +10,11 @@
 #include "game/GameHeap.h"
 #include "game/ShapeTable.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/TexCacheEntries.h"
 #include "game/TexBindingCache.h"
 #include "game/LoadPoolNodeTree.h"
 #include "game/KeroVM.h"
-#include "game/AmbientTrack.h"
+#include "game/SoundPlayback.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ShapeRecord.h"
 

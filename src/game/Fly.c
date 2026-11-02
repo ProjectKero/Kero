@@ -18,7 +18,7 @@
 #include "game/ActorMovement.h"
 #include "game/DistSqXZ.h"
 #include "game/ActorTreeOps.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/Vec3Math.h"
 #include "perlin/noise.h"
 #include "game/ActorCode.h"

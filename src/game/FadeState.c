@@ -12,7 +12,7 @@
 #include "game/FastSqrt.h"
 #include "game/TrigPoly.h"
 #include "game/CameraMatrices.h"
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/MathConstants.h"
 #include "dolphin/gx/GXEnum.h"
 #include "dolphin/gx/GXGeometry.h"

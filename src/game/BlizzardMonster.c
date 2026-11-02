@@ -14,7 +14,7 @@
 #include "game/ActorPool.h"
 #include "game/Scene.h"
 #include "game/TrigPoly.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
 #include "game/AnimationNodeState.h"

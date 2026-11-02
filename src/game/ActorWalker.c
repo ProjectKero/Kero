@@ -12,7 +12,7 @@
 #include "game/ActorWalker.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/ModelAnimMarkerTimes.h"
 #include "game/Vec3Math.h"
 #include "game/Scene.h"

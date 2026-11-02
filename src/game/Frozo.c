@@ -14,7 +14,7 @@
 #include "game/ActorMovement.h"
 #include "game/ShapeSkinning.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/PlaySfx.h"
+#include "game/SoundPlayback.h"
 #include "game/MathConstants.h"
 #include "game/PsVec.h"
 #include "game/ActorEvent.h"

@@ -15,7 +15,7 @@
 #include "game/ScreenFade.h"
 #include "game/ChampionLevel.h"
 #include "game/FrontEnd.h"
-#include "game/SoundGlue.h"
+#include "game/SoundPlayback.h"
 #include "game/Color4f.h"
 #include "game/ShapeSkinning.h"
 #include "game/Actor.h"
@@ -64,7 +64,6 @@
 
 #include <string.h>
 
-#include "game/PlaySfx.h"
 #include "game/TextBanner.h"
 #include "game/KeroVM.h"
 #include "game/SceneViewCameras.h"
@@ -78,7 +77,6 @@
 #include "game/MathConstants.h"
 #include "game/MotionSweep.h"
 #include "game/fabsf.h"
-#include "game/SfxEmitters.h"
 #include "doom/z_zone.h"
 #include "game/ActorWalker.h"
 #include "game/ResolvedCourseHandle.h"
@@ -89,7 +87,7 @@
 #include "game/IndexedElementArray.h"
 
 #include "game/PickNextUnfinishedPlayer.h"
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/ChampionDraw.h"
 #include "game/DecalDraws.h"
 #include "game/BillboardNumberActor.h"
@@ -98,9 +96,7 @@
 #include "game/ParticleEffectPresets.h"
 #include "game/WidgetRecords.h"
 #include "game/ReleaseObjectPoolNodes.h"
-#include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
-#include "game/AmbientTrack.h"
 #include "game/FastSqrt.h"
 #include "game/GlowRings.h"
 #include "game/DvdReadMode.h"

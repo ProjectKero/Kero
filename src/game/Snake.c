@@ -15,7 +15,7 @@
 #include "game/Actor.h"
 #include "game/ShapeSkinning.h"
 #include "game/KeroNatives.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/StickWiggle.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorMovement.h"

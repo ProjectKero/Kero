@@ -16,7 +16,7 @@
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/LevelTransitionParams.h"
-#include "game/PlaySfx.h"
+#include "game/SoundPlayback.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"

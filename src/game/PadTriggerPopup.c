@@ -9,7 +9,7 @@
 #include "doom/z_zone.h"
 #include "game/GameState.h"
 #include "game/ResourceSlotTable.h"
-#include "game/PlaySfx.h"
+#include "game/SoundPlayback.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexBindingCache.h"
 #include "dolphin/gx/GXEnum.h"

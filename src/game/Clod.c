@@ -14,7 +14,7 @@
 #include "game/KeroVM.h"
 #include "game/AlignedMtx44.h"
 #include "game/GameState.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/ActorTreeOps.h"
 #include "game/GimmickNatives.h"
 #include "game/Mtx44.h"

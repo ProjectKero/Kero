@@ -18,7 +18,7 @@
 #include "game/ShapeSkinning.h"
 #include "game/Vec3Math.h"
 #include "game/ActorMovement.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/PsVec.h"
 #include "game/AlignedMtx44.h"
 #include "game/PlainMtx44.h"

@@ -1,9 +1,8 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/DrawItemList.h"
 #include "dolphin/gx/GXEnum.h"
-#include "game/AppendTextureCacheEntryIndex.h"
 
 /**
  * @note Address: 0x8012D658

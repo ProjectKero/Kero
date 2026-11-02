@@ -7,7 +7,7 @@
 #include "game/AnimationNodeOps.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/AnimationNodeState.h"
 #include "game/Animation.h"
 #include "game/RenderPipelineState.h"

@@ -15,7 +15,7 @@
 #include "game/fabsf.h"
 #include "game/PsVec.h"
 #include "game/ModelExtraData.h"
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/RenderPipelineState.h"
 #include "game/ResourceSlotTable.h"
 #include "game/macros.h"

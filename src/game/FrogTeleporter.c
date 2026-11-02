@@ -26,7 +26,7 @@
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/FastSqrt.h"
 #include "game/FollowAnimation.h"
-#include "game/SfxEmitters.h"
+#include "game/SoundPlayback.h"
 #include "game/ShapeSkinning.h"
 #include "game/ActorMovement.h"
 #include "game/SpawnPositionedEmitter.h"

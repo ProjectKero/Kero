@@ -12,7 +12,7 @@
 #include "game/RenderEngine.h"
 #include "game/CameraMatrices.h"
 #include "game/DrawItemList.h"
-#include "game/InitDrawItemRecord.h"
+#include "game/TexCacheEntries.h"
 #include "game/Mtx44.h"
 #include "game/GetReflectionAngle.h"
 #include "game/Vec3Math.h"
