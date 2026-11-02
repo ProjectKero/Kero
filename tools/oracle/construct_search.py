@@ -37,7 +37,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from value_partition import Graph, labels, load, realizable, wrong  # noqa: E402
+from value_partition import USES, Graph, labels, load, realizable, wrong  # noqa: E402
 
 FOCUS = False  # --focus: only wrong nodes; default: wrong nodes and their interference neighbours
 BANDS = ('named', 'split', 'temp', 'inline', 'codegen')
@@ -197,7 +197,9 @@ def moves(st, lab, wrongset):
                         yield put(q, 'inline', f'iorder: {show(n, lab)} declared next to %{order[i]} in its helper')
         elif k == 'codegen':
             for pos in range(0, last_named + 2):
-                yield put(pos, 'named', f'name: {show(n, lab)} assigned to a named local')
+                note = (' (one use: the IRO forwards a one-time assignment, so the local needs a second '
+                        'assignment, or the value an inline parameter)') if USES.get(n) == 1 else ''
+                yield put(pos, 'named', f'name: {show(n, lab)} assigned to a named local{note}')
     # merges
     for a in order:
         for b in order:

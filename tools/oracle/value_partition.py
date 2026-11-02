@@ -193,6 +193,9 @@ def load(func, cls, source=None):
 ROW = re.compile(r'^\s+%(\d+)\s+\S+\s+(\S+)?\s+(local|codegen|inline|cse|temporary)\s+\S+\s+(line \d+|block \d+)\s+(.*)$')
 
 
+USES = {}  # number -> use count, filled by labels()
+
+
 def labels(func, cls, source=None):
     """number -> (kind, name, where, instruction) from numbering.py; a parameter's copy reads as 'param'."""
     args = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'numbering.py'), func,
@@ -209,6 +212,8 @@ def labels(func, cls, source=None):
         where = re.search(r'(line \d+|block \d+)', rest)
         instr = rest.split(where.group(1), 1)[1].strip() if where else rest
         instr = re.sub(r'^\S+\s+', '', instr, count=1)  # drop the defs/uses column
+        du = re.search(r'(\d+)d/(\d+)u', rest)
+        USES[n] = int(du.group(2)) if du else None
         if kind == 'codegen' and where and where.group(1) == 'block 1' and re.search(r'%[rf]\d+, [rf]\d+,? ?-?$', instr):
             kind = 'param'
         lab[n] = (kind, name, where.group(1) if where else '', instr.strip())
