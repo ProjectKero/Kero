@@ -909,21 +909,9 @@ game/SfxEmitters.c:
 game/MusicTracks.c:
 	.text       start:0x800CC418 end:0x800CC500
 
-game/LevelExitDebugFlagAndSoundThunks.c:
-	.text       start:0x800CC500 end:0x800CC56C
-
-game/PlaySfx.c:
-	.text       start:0x800CC56C end:0x800CC608
-
-game/SoundMode.c:
-	.text       start:0x800CC608 end:0x800CC690
+game/SoundThunks.c:
+	.text       start:0x800CC500 end:0x800CD028
 	.sdata      start:0x8029BDE8 end:0x8029BDEC
-
-game/AmbientTrack.c:
-	.text       start:0x800CC690 end:0x800CCF74
-
-game/SoundGlue.c:
-	.text       start:0x800CCF74 end:0x800CD028
 
 game/SoundSystem.c:
 	.text       start:0x800CD028 end:0x800CE0F0
