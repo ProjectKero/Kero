@@ -205,7 +205,7 @@ void OpSetAmbientSoundChannelVolume(KeroFiber *dest, s32 *stack) {
  * @note Size: 0x64
  * @note Match: 100%
  *
- * Returns FROG_GROWTH_GROWN if frog stack[-1] (a roster index) is in the save slot's
+ * Returns FROG_GROWTH_FROG if frog stack[-1] (a roster index) is in the save slot's
  * party (partyFrogs holds index + 1), else its frogGrowth stage.
  */
 void OpGetFrogGrowth(KeroFiber *dest, s32 *stack) {
@@ -215,15 +215,15 @@ void OpGetFrogGrowth(KeroFiber *dest, s32 *stack) {
     key = raw + 1;
 
     if (slot->partyFrogs[0] == key) {
-        dest->result = FROG_GROWTH_GROWN;
+        dest->result = FROG_GROWTH_FROG;
         return;
     }
     if (slot->partyFrogs[1] == key) {
-        dest->result = FROG_GROWTH_GROWN;
+        dest->result = FROG_GROWTH_FROG;
         return;
     }
     if (slot->partyFrogs[2] == key) {
-        dest->result = FROG_GROWTH_GROWN;
+        dest->result = FROG_GROWTH_FROG;
         return;
     }
     dest->result = slot->frogGrowth[raw];

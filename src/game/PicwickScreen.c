@@ -1333,7 +1333,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     s32 last = saveSlot->partyFrogs[state->partyCursor] - 1;
                     s32 i;
 
-                    saveSlot->frogGrowth[last] = FROG_GROWTH_GROWN;
+                    saveSlot->frogGrowth[last] = FROG_GROWTH_FROG;
                     state->partyCount--;
 
                     /* Close the gap: each later frog moves up a slot and

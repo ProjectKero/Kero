@@ -77,13 +77,13 @@ typedef enum ClipId {
 
 /* SaveSlotData.frogGrowth[frog]: how far a frog the player owns has grown. The opponents'
  * offers and the capsules give an egg; OpGrowFrogs (after a won Champion hole) advances each by
- * one stage; the Picwick roster lists a frog from FROG_GROWTH_GROWN on and draws a different
+ * one stage; the Picwick roster lists a frog from FROG_GROWTH_FROG on and draws a different
  * icon for each stage. The party's frogs and frogs not owned read FROG_GROWTH_NONE. */
 typedef enum FrogGrowth {
     FROG_GROWTH_NONE = 0,
     FROG_GROWTH_EGG = 1,
     FROG_GROWTH_TADPOLE = 2,
-    FROG_GROWTH_GROWN = 3
+    FROG_GROWTH_FROG = 3
 } FrogGrowth;
 
 /* SaveSlotData.unlockMask: set by event scripts (OpApplyUnlockMask) */

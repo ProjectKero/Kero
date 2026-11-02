@@ -4168,7 +4168,7 @@ void OpGiveFrogEgg(KeroFiber *record, s32 *stack) {
  * course script uses it.
  */
 void OpGiveGrownFrog(KeroFiber *record, s32 *stack) {
-    g_currentSaveSlot->frogGrowth[stack[-1]] = FROG_GROWTH_GROWN;
+    g_currentSaveSlot->frogGrowth[stack[-1]] = FROG_GROWTH_FROG;
 }
 
 /**
@@ -4202,7 +4202,7 @@ void OpGrowFrogs(KeroFiber *record, s32 *stack) {
             slot->frogGrowth[i] = FROG_GROWTH_TADPOLE;
             break;
         case FROG_GROWTH_TADPOLE:
-            slot->frogGrowth[i] = FROG_GROWTH_GROWN;
+            slot->frogGrowth[i] = FROG_GROWTH_FROG;
             break;
         }
         if (slot->frogGrowth[i] > FROG_GROWTH_TADPOLE) {
