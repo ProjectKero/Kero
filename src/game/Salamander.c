@@ -404,7 +404,6 @@ void TickSalamander(Scene *scene, Actor *actor) {
     Actor *rider = state->rider;
     ModelExtraData *ownerExtra = state->owner->extraData;
     s32 i;
-    f32 motion;
 
     if (state->flags & SALAMANDER_FLAG_STAND_ON_GROUND) {
         GroundProbe probe;
@@ -479,34 +478,38 @@ void TickSalamander(Scene *scene, Actor *actor) {
         break;
     }
     }
-    /* In the states that move it, when its animation's root moved it this frame. */
-    if (state->state != SALAMANDER_STATE_WAITING && state->state != SALAMANDER_STATE_CARRY && ((motion = fabsf(ownerExtra->rootDelta.y)) > 1e-07f)) {
-        ScaleAddVec(&owner->pos, &owner->rot[2], ownerExtra->rootDelta.y, &owner->pos);
-        if (rider != NULL) {
-            for (i = 0; i < state->holderCount; i++) {
-                Actor *holder = state->holders[i];
+    if (state->state != SALAMANDER_STATE_WAITING && state->state != SALAMANDER_STATE_CARRY) {
+        /* How far its animation's root moved it this frame. */
+        f32 motion = fabsf(ownerExtra->rootDelta.y);
 
-                if (state->holders[i] != NULL && IsBonusBubbleUnpopped(holder)) {
-                    Vec gap;
+        if (motion > 1e-07f) {
+            ScaleAddVec(&owner->pos, &owner->rot[2], ownerExtra->rootDelta.y, &owner->pos);
+            if (rider != NULL) {
+                for (i = 0; i < state->holderCount; i++) {
+                    Actor *holder = state->holders[i];
 
-                    f32 reach = holder->extentMax.z * holder->scale.x;
+                    if (state->holders[i] != NULL && IsBonusBubbleUnpopped(holder)) {
+                        Vec gap;
 
-                    SubVecXZ(&gap, &rider->pos, &holder->pos);
-                    if (ComputeXZDistance(&gap.x) < 0.5f + reach) {
-                        HitBonusBubble(holder, rider, &holder->pos);
+                        f32 reach = holder->extentMax.z * holder->scale.x;
+
+                        SubVecXZ(&gap, &rider->pos, &holder->pos);
+                        if (ComputeXZDistance(&gap.x) < 0.5f + reach) {
+                            HitBonusBubble(holder, rider, &holder->pos);
+                        }
                     }
                 }
             }
-        }
-        if (rider != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
-            f32 clock = state->eventClock + scene->frameDt;
-            f32 whole;
+            if (rider != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                f32 clock = state->eventClock + scene->frameDt;
+                f32 whole;
 
-            SplitFloatToFloat(&whole, clock);
-            if (whole > state->eventClock) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 6, whole);
+                SplitFloatToFloat(&whole, clock);
+                if (whole > state->eventClock) {
+                    StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, 6, whole);
+                }
+                state->eventClock = clock;
             }
-            state->eventClock = clock;
         }
     }
     {
