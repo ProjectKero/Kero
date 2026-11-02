@@ -1889,6 +1889,7 @@ def main():
     ap.add_argument('--per-block', type=int, default=6,
                     help='also carry the best block helper of up to N statement runs whose helper changed the score')
     ap.add_argument('--workers', type=int, default=max(1, min(16, (os.cpu_count() or 2) - 2)))
+    ap.add_argument('--recycle', type=int, default=50, help='variants a worker scores before a new worker, with a new engine, replaces it (0: never); bounds what each engine holds')
     ap.add_argument('--out')
     ap.add_argument('--source', help='start from this copy of the unit source instead of the file in src/')
     ap.add_argument('--block-max', type=int, default=BLOCK_MAX,
@@ -1922,7 +1923,10 @@ def main():
     out = args.out or os.path.join(ROOT, 'handoffs', 'sweeps', args.func + '.md')
     os.makedirs(os.path.dirname(out), exist_ok=True)
 
-    pool = mp.Pool(args.workers, initializer=_init, initargs=(unit_name, args.metric, args.metric_weight))
+    # a worker's engine keeps every trace it loads (the wrong: metric loads one per variant) and has no unload, so
+    # a worker that never exits grows to several GB; a new worker starts a new engine
+    pool = mp.Pool(args.workers, initializer=_init, initargs=(unit_name, args.metric, args.metric_weight),
+                   maxtasksperchild=args.recycle or None)
     t0 = time.time()
 
     def score_all(cands):
