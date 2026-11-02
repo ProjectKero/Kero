@@ -233,6 +233,15 @@ Lowest to highest:
   it) drops one dead object per expansion, moving the triangle site's
   cursor copy from `%r62` (next instruction `ps_sub %f62`) to `%r60`
   (2 -> 0).
+- **A search `merge` can be a caller local assigned at every site.** When
+  per-site inline objects (one per expansion) must become one low-numbered
+  node, write the values into one function-scope named local that every
+  site assigns: multiply assigned, it survives copy propagation, and named
+  locals number below every `@` object. DrawPulledShapePrimitive: `bend`,
+  `x`, `z` as the caller's locals assigned by a per-vertex macro dropped the
+  hoisted `15.0f - peak`'s degree below K in simplify's first pass (FPR
+  217 -> 0 wrong; 55 GPR words left). A single assignment into a named
+  local is propagated away and changes nothing.
 - **Loop-invariant locals become hoisted temps.** A local assigned once
   before an inner loop and read inside it is propagated into the loop by the
   IRO and hoisted back out as a temp (`@1612`-style, `line -1`), in the
