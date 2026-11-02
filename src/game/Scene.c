@@ -4,6 +4,7 @@
 #include <float.h>
 
 #include "game/ActorCode.h"
+#include "game/ModelActorMode.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/ActorInitValueSecondHopTargets.h"
@@ -779,7 +780,7 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
                 }
                 break;
             case 4:
-                if (DrawActorModel(mgr->activeView, node, node->subtype == 6) > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
+                if (DrawActorModel(mgr->activeView, node, node->subtype == MODEL_MODE_PROP) > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
                     QueueActorMarkerNode(mgr->markerQueue, node);
                 }
                 break;

@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #include "game/Actor.h"
+#include "game/ModelActorMode.h"
 #include "game/PsVec.h"
 #include "game/ShapeSkinning.h"
 #include "game/ModelExtraData.h"
@@ -324,13 +325,13 @@ void UpdateActorWalker(Actor *actor, ModelExtraData *extra, f32 dt) {
 
         if (extra->flags & MODEL_POSE_SET) {
             extra->flags = (extra->flags & ~(MODEL_POSE_SET | MODEL_MARKER4_DONE | MODEL_MARKER1_DONE)) | MODEL_ANIM_HOLD;
-            if (actor->subtype != 14) {
+            if (actor->subtype != MODEL_MODE_WALKER_PART) {
                 StartSceneLightFade(lights, 1, 1.0f, 0.0f, 1.0f);
                 StartSceneLightFade(lights, 2, 1.0f, 0.0f, 1.0f);
             }
         }
         if (!(extra->flags & MODEL_MARKER4_DONE) && extra->animTime >= g_modelAnimMarkerTimes[extra->modelKind].marker[4]) {
-            if (actor->subtype != 14) {
+            if (actor->subtype != MODEL_MODE_WALKER_PART) {
                 ShowGlowRingsAt(&actor->pos, 1.5f);
                 PlaySfxAtPositionB(SFX_GLOW_RINGS_MARKER, &actor->pos, 100.0f);
             }
@@ -344,7 +345,7 @@ void UpdateActorWalker(Actor *actor, ModelExtraData *extra, f32 dt) {
             toward.y += 0.5f;
             ScaleAddVec(&toward, &toward, 0.5f, playerPos);
             extra->flags |= MODEL_MARKER1_DONE;
-            if (actor->subtype != 14) {
+            if (actor->subtype != MODEL_MODE_WALKER_PART) {
                 RestoreSceneLightColor(lights, 1);
                 RestoreSceneLightColor(lights, 2);
                 StartSceneLightFade(lights, 1, 0.0f, 1.0f, 2.0f);
@@ -352,7 +353,7 @@ void UpdateActorWalker(Actor *actor, ModelExtraData *extra, f32 dt) {
             }
         }
         AdvanceAnimTimerAndEvaluate(actor, dt);
-        if (actor->subtype != 14 && extra->markerSfx != 0xFFFF && extra->animTime >= extra->markerTime) {
+        if (actor->subtype != MODEL_MODE_WALKER_PART && extra->markerSfx != 0xFFFF && extra->animTime >= extra->markerTime) {
             if (extra->modelKind == 0xF || extra->modelKind == 0x10) {
                 PlaySfxAtPositionA(extra->markerSfx, &actor->pos, 100.0f, 0x78);
             } else {
@@ -367,7 +368,7 @@ void UpdateActorWalker(Actor *actor, ModelExtraData *extra, f32 dt) {
     case 5:
         extra->flags |= MODEL_ANIM_HOLD;
         AdvanceAnimTimerAndEvaluate(actor, dt);
-        if (actor->subtype != 14 && extra->markerSfx != 0xFFFF && extra->animTime >= extra->markerTime) {
+        if (actor->subtype != MODEL_MODE_WALKER_PART && extra->markerSfx != 0xFFFF && extra->animTime >= extra->markerTime) {
             if (extra->modelKind == 0xF || extra->modelKind == 0x10) {
                 PlaySfxAtPositionA(extra->markerSfx, &actor->pos, 100.0f, 0x78);
             } else {

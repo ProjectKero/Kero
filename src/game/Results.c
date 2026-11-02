@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include "doom/z_zone.h"
 #include "game/GameHeap.h"
+#include "game/ModelActorMode.h"
 #include "game/Actor.h"
 #include "game/ActorPool.h"
 #include "game/AnimSkeleton.h"
@@ -810,7 +811,7 @@ Actor *SpawnCharacterActor(Character character) {
                     SetAnimChannelNodeFlag(rec, 6, FALSE);
                 }
 
-                rec->subtype = ((j == 0) ? 1 : 0xf);
+                rec->subtype = ((j == 0) ? MODEL_MODE_WALKER : MODEL_MODE_FOLLOWER_15);
 
                 rec->flags = 0;
                 rec->eventIndex = 0;
@@ -1958,7 +1959,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                             }
                             InitActorFromTemplate(actor, link);
                             actor->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                            actor->subtype = 6;
+                            actor->subtype = MODEL_MODE_PROP;
                         } else {
                             Z_Free(data);
                         }
@@ -1986,7 +1987,7 @@ s32 LoadResultsDemoArchive(ResultsScreenContext *ctx) {
                         }
                         InitActorFromTemplate(actor, link);
                         actor->flags |= ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN;
-                        actor->subtype = 6;
+                        actor->subtype = MODEL_MODE_PROP;
                     } else {
                         Z_Free(data);
                     }

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "game/AlignedMtx44.h"
+#include "game/ModelActorMode.h"
 #include "game/ActorTreeOps.h"
 #include "game/TrigPoly.h"
 #include "game/CurveChannel.h"
@@ -835,7 +836,7 @@ s32 UpdateAnimationNode(Scene *scene, Actor *node) {
                     state->u.sway.phase = state->u.sway.phase - (2.0f * PI_F) * turns;
                 }
                 state->u.sway.offset = state->u.sway.amplitude * SinPoly(state->u.sway.phase);
-                if (parent->subtype == 6) {
+                if (parent->subtype == MODEL_MODE_PROP) {
                     slot->verticalOffset = state->u.sway.offset;
                 } else {
                     slot->verticalOffset = state->u.sway.offset + state->u.sway.base;

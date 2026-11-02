@@ -3,6 +3,7 @@
 #include <dolphin/mtx.h>
 
 #include "game/Planet.h"
+#include "game/ModelActorMode.h"
 #include "game/Character.h"
 #include "game/CharacterStats.h"
 #include "game/LocalizedText.h"
@@ -205,7 +206,7 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
         if (actor != NULL) {
             *slot = actor;
             actor->flags |= SPAWNED_MODEL_FLAGS;
-            actor->subtype = 2;
+            actor->subtype = MODEL_MODE_MOVER;
             ((ModelExtraData *) actor->extraData)->modelKind = preset - 1;
             ((ModelExtraData *) actor->extraData)->modelScale = 0.1f;
             g_playerKindPresets[preset - 1].energy = FROG_ENERGY_NORMAL;
@@ -2829,7 +2830,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor = rec->parts[0];
         actor->pos = level->startPos;
         actor->flags |= SPAWNED_MODEL_FLAGS;
-        actor->subtype = 1;
+        actor->subtype = MODEL_MODE_WALKER;
         ((ModelExtraData *) actor->extraData)->scale = 20.0f;
         ((ModelExtraData *) actor->extraData)->modelKind = entry->id;
         ((ModelExtraData *) actor->extraData)->modelScale = 0.35f;
@@ -2856,7 +2857,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor = rec->frog;
         actor->pos = level->startPos;
         actor->flags |= SPAWNED_MODEL_FLAGS;
-        actor->subtype = 2;
+        actor->subtype = MODEL_MODE_MOVER;
         ((ModelExtraData *) actor->extraData)->scale = rec->preset.params[0];
         if (level->courseIndex >= COURSE_HYPNOTRON_1 && level->courseIndex < COURSE_TUTORIAL) {
             ((ModelExtraData *) actor->extraData)->scale *= 0.5f;
@@ -2879,7 +2880,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         actor = GetCatapult(rec);
         actor->pos = level->startPos;
         actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | ACTOR_FLAG_HIDDEN;
-        actor->subtype = 0xC;
+        actor->subtype = MODEL_MODE_WALKER_POSE;
         ((ModelExtraData *) actor->extraData)->scale = 0.2f;
         ((ModelExtraData *) actor->extraData)->modelKind = entry->catapultKind;
         ((ModelExtraData *) actor->extraData)->modelScale = 0.2f;
@@ -2927,7 +2928,7 @@ Actor *SpawnAttachedGimmickModels(PlayerState *player, s32 kind) {
         actor->pos = player->parts[0]->pos;
         actor->flags |= player->parts[0]->flags;
         actor->flags &= ~ACTOR_FLAG_MARKER;
-        actor->subtype = 0xE;
+        actor->subtype = MODEL_MODE_WALKER_PART;
         extra = actor->extraData;
         ((ModelExtraData *) extra)->scale = ((ModelExtraData *) player->parts[0]->extraData)->scale;
         ((ModelExtraData *) extra)->modelKind = part;

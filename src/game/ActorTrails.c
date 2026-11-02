@@ -1,4 +1,5 @@
 #include "game/ActorTrails.h"
+#include "game/ModelActorMode.h"
 #include "game/ActorCode.h"
 
 #include <dolphin/types.h>
@@ -70,41 +71,41 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
     f32 stateTime; /* Artificial: dead, kept for register allocation. */
 
     switch (actor->subtype) {
-    case 1:
-    case 14:
+    case MODEL_MODE_WALKER:
+    case MODEL_MODE_WALKER_PART:
         UpdateActorWalker(actor, extra, scene->frameDt);
         break;
-    case 13:
-    case 15:
+    case MODEL_MODE_FOLLOWER_13:
+    case MODEL_MODE_FOLLOWER_15:
         UpdateFollowerActor(actor, extra, scene->frameDt);
         break;
-    case 2:
+    case MODEL_MODE_MOVER:
         DispatchActorMovementState(actor, extra, scene->frameDt);
         break;
-    case 3:
-    case 5:
+    case MODEL_MODE_SNAP_ANIM_3:
+    case MODEL_MODE_SNAP_ANIM_5:
         if (extra->animIndex != 0) {
             SwitchAnimChannel(actor, 0);
         }
         break;
-    case 6:
-    case 7:
+    case MODEL_MODE_PROP:
+    case MODEL_MODE_HELD:
         advanceTimer = TRUE;
         stateTime = extra->stateTime;
         break;
-    case 8:
+    case MODEL_MODE_HUB_POSED_CHARACTER:
         UpdateHubPosedCharacter(actor, extra, scene->frameDt);
         break;
-    case 9:
+    case MODEL_MODE_HUB_FOLLOWER:
         UpdateHubFollower(actor, extra, scene->frameDt);
         break;
-    case 10:
+    case MODEL_MODE_POSED:
         UpdatePosedActor(actor, extra, scene->frameDt);
         break;
-    case 11:
+    case MODEL_MODE_IDLE:
         UpdateIdleModelActor(actor, extra, scene->frameDt);
         break;
-    case 12:
+    case MODEL_MODE_WALKER_POSE:
         UpdateWalkerPose(actor, extra, scene->frameDt);
         break;
     }
