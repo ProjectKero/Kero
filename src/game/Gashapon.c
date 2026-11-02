@@ -113,10 +113,10 @@ TexturedRect g_gashaponDimRect = { 152, 294, 488, 366, 0, 0, 10752, 9216 };
 #define GASHAPON_ANIM_DONE(state) (*(u32 *) (state)->machine->extraData & MODEL_ANIM_DONE)
 
 
-/* The common prizes, rolled again until one that can be given comes up:
+/* The rare prizes (the smallest group), rolled again until one that can be given comes up:
  * the two key items (18 and 19) only while not already owned and not
  * already one of the player's frog presets. */
-static inline u8 PickCommonGashaponPrize(SaveSlotData *save) {
+static inline u8 PickRareGashaponPrize(SaveSlotData *save) {
     u16 roll;
 
     for (;;) {
@@ -140,8 +140,8 @@ static inline u8 PickCommonGashaponPrize(SaveSlotData *save) {
     }
 }
 
-/* The rare prizes, eleven roughly equal slices of the roll. */
-static inline u8 PickRareGashaponPrize(void) {
+/* The uncommon prizes, eleven roughly equal slices of the roll. */
+static inline u8 PickUncommonGashaponPrize(void) {
     u16 roll = MTRandom();
 
     if (roll < 0x1746) {
@@ -177,8 +177,8 @@ static inline u8 PickRareGashaponPrize(void) {
     return 16;
 }
 
-/* The three most frequent prizes, a third of the roll each. */
-static inline u8 PickPlainGashaponPrize(void) {
+/* The common prizes (the largest group), a third of the roll each. */
+static inline u8 PickCommonGashaponPrize(void) {
     u16 roll = MTRandom();
 
     if (roll < 0x5555) {
@@ -196,36 +196,36 @@ static inline u8 PickPlainGashaponPrize(void) {
  * @note Match: 100%
  *
  * Picks the prize (0-19) a gashapon capsule holds. A first roll chooses the
- * kind: the common prizes, the rare ones or the plain ones, with the
- * common and rare shares shifting as the save's `progress` grows (below 6,
- * below 12, then beyond).
+ * kind: the rare prizes (5%, 10%, then 15% of the rolls), the uncommon ones
+ * (20%, 55%, 60%) or the common ones (the rest), as the save's `progress`
+ * grows (below 6, below 12, then beyond).
  */
 u8 PickGashaponPrize(SaveSlotData *save) {
     u16 roll = MTRandom();
 
     if (save->progress < 6) {
         if (roll < 0xCCD) {
-            return PickCommonGashaponPrize(save);
+            return PickRareGashaponPrize(save);
         }
         if (roll < 0x4000) {
-            return PickRareGashaponPrize();
+            return PickUncommonGashaponPrize();
         }
     } else if (save->progress < 12) {
         if (roll < 0x199A) {
-            return PickCommonGashaponPrize(save);
+            return PickRareGashaponPrize(save);
         }
         if (roll < 0xA666) {
-            return PickRareGashaponPrize();
+            return PickUncommonGashaponPrize();
         }
     } else {
         if (roll < 0x2666) {
-            return PickCommonGashaponPrize(save);
+            return PickRareGashaponPrize(save);
         }
         if (roll < 0xC000) {
-            return PickRareGashaponPrize();
+            return PickUncommonGashaponPrize();
         }
     }
-    return PickPlainGashaponPrize();
+    return PickCommonGashaponPrize();
 }
 
 /**

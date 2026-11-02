@@ -42,16 +42,16 @@ def slices(body):
 
 
 def tiers(text):
-    """[(progress limit or None, common share, rare share, plain share)] from PickGashaponPrize."""
+    """[(progress limit or None, rare share, uncommon share, common share)] from PickGashaponPrize."""
     body = function_body(text, 'u8 PickGashaponPrize')
     heads = list(re.finditer(r'if \(save->progress < (\d+)\) \{|\} else if \(save->progress < (\d+)\) \{|\} else \{', body))
     result = []
     for k, m in enumerate(heads):
         block = body[m.end():heads[k + 1].start() if k + 1 < len(heads) else len(body)]
         limit = m.group(1) or m.group(2)
-        common, rare = [int(t, 16) for t in re.findall(r'roll < (0x[0-9A-Fa-f]+)', block)]
-        result.append((int(limit) if limit else None, Fraction(common, SPACE),
-                       Fraction(rare - common, SPACE), Fraction(SPACE - rare, SPACE)))
+        rare, uncommon = [int(t, 16) for t in re.findall(r'roll < (0x[0-9A-Fa-f]+)', block)]
+        result.append((int(limit) if limit else None, Fraction(rare, SPACE),
+                       Fraction(uncommon - rare, SPACE), Fraction(SPACE - uncommon, SPACE)))
     assert len(result) == 3, result
     return result
 
@@ -67,9 +67,9 @@ def pct(f):
 def main():
     src = read('src/game/Gashapon.c')
     names = item_names(read('src/game/StockedItemTableEnglish.c'))
-    common = slices(function_body(src, 'PickCommonGashaponPrize'))
     rare = slices(function_body(src, 'PickRareGashaponPrize'))
-    plain = slices(function_body(src, 'PickPlainGashaponPrize'))
+    uncommon = slices(function_body(src, 'PickUncommonGashaponPrize'))
+    common = slices(function_body(src, 'PickCommonGashaponPrize'))
     tier = tiers(src)
     cost = int(re.search(r'money -= (0x[0-9A-Fa-f]+);', src).group(1), 16)
     full = int(re.search(r'prize < 0x11U && GetItemPurchaseCount\(save, state->prize\) >= (0x[0-9A-Fa-f]+)', src).group(1), 16)
@@ -99,7 +99,7 @@ def main():
     w('')
     w('The first roll picks a group, and the shares depend on the save slot\'s `progress`:')
     w('')
-    w('| progress | common | rare | plain |')
+    w('| progress | rare | uncommon | common |')
     w('|---|---|---|---|')
     lo = 0
     for limit, c, r, p in tier:
@@ -109,47 +109,46 @@ def main():
     w('')
     w('## Within a group')
     w('')
-    w('**Plain** (the three most frequent prizes, a third each):')
-    w('')
-    for prize, p in plain:
-        w('- %d %s: %s' % (prize, names[prize], pct(p)))
-    w('')
-    w('**Common** (a fifth each; a roll that lands on a frog egg already owned, or already a party frog, is rolled again):')
+    w('**Common** (the three most frequent prizes, a third each):')
     w('')
     for prize, p in common:
+        w('- %d %s: %s' % (prize, names[prize], pct(p)))
+    w('')
+    w('**Uncommon** (eleven roughly equal slices):')
+    w('')
+    for prize, p in uncommon:
+        w('- %d %s: %s' % (prize, names[prize], pct(p)))
+    w('')
+    w('**Rare** (a fifth each; a roll that lands on a frog egg already owned, or already a party frog, is rolled again):')
+    w('')
+    for prize, p in rare:
         note = ' (only while not owned and not in the party)' if prize in eggs else ''
         w('- %d %s: %s%s' % (prize, names[prize], pct(p), note))
     w('')
-    w('**Rare** (eleven roughly equal slices):')
-    w('')
-    for prize, p in rare:
-        w('- %d %s: %s' % (prize, names[prize], pct(p)))
-    w('')
     w('## Overall odds per play')
     w('')
-    plain_eggs = False
     w('Each group share times the share within the group. Shown for a new game (neither egg owned) and once both eggs')
-    w('are owned, when the common rolls are redistributed over the three item prizes:')
+    w('are owned, when the rare rolls are redistributed over the three item prizes:')
     w('')
     w('| prize | %s |' % ' | '.join('progress %s (eggs open / both owned)' % ('below %d' % l if l else 'beyond') for l, *_ in tier))
     w('|---|%s|' % '|'.join('---' for _ in tier))
-    allp = sorted({p for p, _ in common} | {p for p, _ in rare} | {p for p, _ in plain})
+    allp = sorted({p for p, _ in rare} | {p for p, _ in uncommon} | {p for p, _ in common})
     for prize in allp:
         cells = []
-        for limit, c, r, pl in tier:
+        for limit, rare_share, uncommon_share, common_share in tier:
             def total(open_eggs):
                 t = Fraction(0)
-                share = [(p, q) for p, q in common if open_eggs or p not in eggs]
+                share = [(p, q) for p, q in rare if open_eggs or p not in eggs]
                 norm = sum(q for _, q in share)
                 for p, q in share:
                     if p == prize:
-                        t += c * q / norm
-                for p, q in rare:
+                        t += rare_share * q / norm
+                for p, q in uncommon:
                     if p == prize:
-                        t += r * q
-                for p, q in plain:
+                        t += uncommon_share * q
+                for p, q in common:
                     if p == prize:
-                        t += pl * q
+                        t += common_share * q
                 return t
             a, b = total(True), total(False)
             cells.append(pct(a) if a == b else '%s / %s' % (pct(a), pct(b)))

@@ -20,7 +20,7 @@ generator is uniform in its low 16 bits).
 
 The first roll picks a group, and the shares depend on the save slot's `progress`:
 
-| progress | common | rare | plain |
+| progress | rare | uncommon | common |
 |---|---|---|---|
 | below 6 | 5.00% | 20.00% | 75.00% |
 | below 12 | 10.00% | 55.00% | 35.00% |
@@ -28,21 +28,13 @@ The first roll picks a group, and the shares depend on the save slot's `progress
 
 ## Within a group
 
-**Plain** (the three most frequent prizes, a third each):
+**Common** (the three most frequent prizes, a third each):
 
 - 0 Frog-Fuel: 33.33%
 - 1 Power-Fuel: 33.33%
 - 2 Beta-Ribbotin: 33.33%
 
-**Common** (a fifth each; a roll that lands on a frog egg already owned, or already a party frog, is rolled again):
-
-- 3 Jump-Pump: 20.00%
-- 14 Power-Star: 20.00%
-- 5 FlyDar: 20.00%
-- 18 Sebastian: 20.00% (only while not owned and not in the party)
-- 19 Slugger: 20.00% (only while not owned and not in the party)
-
-**Rare** (eleven roughly equal slices):
+**Uncommon** (eleven roughly equal slices):
 
 - 4 Wing: 9.09%
 - 6 Frog-Guard: 9.09%
@@ -56,10 +48,18 @@ The first roll picks a group, and the shares depend on the save slot's `progress
 - 10 Fly-Bye: 9.09%
 - 16 Lucky Plaque: 9.09%
 
+**Rare** (a fifth each; a roll that lands on a frog egg already owned, or already a party frog, is rolled again):
+
+- 3 Jump-Pump: 20.00%
+- 14 Power-Star: 20.00%
+- 5 FlyDar: 20.00%
+- 18 Sebastian: 20.00% (only while not owned and not in the party)
+- 19 Slugger: 20.00% (only while not owned and not in the party)
+
 ## Overall odds per play
 
 Each group share times the share within the group. Shown for a new game (neither egg owned) and once both eggs
-are owned, when the common rolls are redistributed over the three item prizes:
+are owned, when the rare rolls are redistributed over the three item prizes:
 
 | prize | progress below 6 (eggs open / both owned) | progress below 12 (eggs open / both owned) | progress beyond (eggs open / both owned) |
 |---|---|---|---|
