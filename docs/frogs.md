@@ -198,7 +198,8 @@ its pair (Scrappy, King Croaky), and the pending-unlock route that could set fro
 ## Frogs with their own rules (in the code)
 
 - **Fly Guy** (`FROG_KIND_FLY_GUY`): at the start of every turn its energy is set from the stroke number, so it loses a
-  state per stroke; `UseStockedItem` does nothing for Frog Fuel, Power Fuel and Beta Ribbotin on it.
+  state per stroke; `UseStockedItem` returns early for Frog Fuel, Power Fuel and Beta Ribbotin on it, so the
+  energy does not change, and the item menu still uses the item up.
 - **Scrappy** (`FROG_KIND_SCRAPPY`): its energy is set back to normal at the start of every turn.
 - Every other frog starts a level at normal energy.
 
