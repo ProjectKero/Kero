@@ -1011,8 +1011,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/SceneCamera.c"),
-            Object(Matching, "game/InitDrawItemRecord.c"),
-            Object(Matching, "game/AppendTextureCacheEntryIndex.c"),
+            Object(Matching, "game/TexCacheEntries.c"),
             Object(Matching, "game/TexBindingCache.c"),
             Object(Matching, "game/DepthSortedDrawList.c"),
             Object(Matching, "game/SetTaskManagerSlot.c"),

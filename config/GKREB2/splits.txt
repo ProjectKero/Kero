@@ -1809,11 +1809,8 @@ game/SceneCamera.c:
 	.text       start:0x8012CD60 end:0x8012D4F8
 	.sdata2     start:0x8029FD80 end:0x8029FDA0
 
-game/InitDrawItemRecord.c:
-	.text       start:0x8012D4F8 end:0x8012D560
-
-game/AppendTextureCacheEntryIndex.c:
-	.text       start:0x8012D560 end:0x8012D744
+game/TexCacheEntries.c:
+	.text       start:0x8012D4F8 end:0x8012D744
 	.sdata2     start:0x8029FDA0 end:0x8029FDA8
 
 game/TexBindingCache.c:
