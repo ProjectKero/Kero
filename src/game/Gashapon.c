@@ -736,7 +736,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                     save->frogGrowth[FROG_KIND_SLUGGER] = FROG_GROWTH_EGG;
                     break;
                 default:
-                    ((u8 *) save)[state->prize + 0x1E] = ((u8 *) save)[state->prize + 0x1E] + 1;
+                    save->itemCounts[state->prize] = save->itemCounts[state->prize] + 1;
                     break;
                 }
                 state->phase = GASHAPON_PHASE_IDLE;
