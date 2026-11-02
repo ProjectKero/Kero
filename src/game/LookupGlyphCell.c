@@ -30,8 +30,8 @@ static inline s32 LookupSingleByteGlyph(FontAtlasContext *atlas, u16 mode, s32 c
         }
         code -= 0x40;
     }
-    if (atlas->glyphTable != NULL) {
-        code = ((u16 *) atlas->glyphTable)[code];
+    if (atlas->glyphTable.glyphNumbers != NULL) {
+        code = atlas->glyphTable.glyphNumbers[code];
         if (code != 0) {
             code -= 0x100;
         }
@@ -59,8 +59,8 @@ void LookupGlyphCell(FontAtlasContext *atlas, s32 code, s16 *cell) {
 
     if (mode & 0x80) {
         if ((code >= 0x20 && code < 0x7F) || (code >= 0xA0 && code < 0xFF)) {
-            if (atlas->glyphTable != NULL) {
-                GlyphTableEntry *entry = &atlas->glyphTable[code - (code < 0x80 ? 0x20 : 0x40)];
+            if (atlas->glyphTable.cells != NULL) {
+                GlyphTableEntry *entry = &atlas->glyphTable.cells[code - (code < 0x80 ? 0x20 : 0x40)];
 
                 code = entry->u + entry->v * atlas->cellsPerRow;
             }

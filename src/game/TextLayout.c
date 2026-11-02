@@ -38,9 +38,9 @@ s32 LayoutText(const char *text, GlyphMetric *glyphs, DrawGlyphParams *outParams
 
     while ((c = (u8) *text++) != 0) {
         if ((c >= 0x20 && c < 0x7F) || (c >= 0xA0 && c < 0xFF)) {
-            if (atlas->glyphTable != NULL) {
+            if (atlas->glyphTable.cells != NULL) {
                 s32 base = (c < 0x80) ? 0x20 : 0x40;
-                GlyphTableEntry *entry = atlas->glyphTable + (c - base);
+                GlyphTableEntry *entry = atlas->glyphTable.cells + (c - base);
 
                 if (entry->advance != 0) {
                     count++;
@@ -83,7 +83,7 @@ s32 ComputeTextLineWidth(const char *str) {
 
     while ((c = (u8) *str++) != 0) {
         if ((c >= 0x20 && c < 0x7F) || (c >= 0xA0 && c < 0xFF)) {
-            table = atlas->glyphTable;
+            table = atlas->glyphTable.cells;
             if (table != NULL) {
                 s32 base = (c < 0x80) ? 0x20 : 0x40;
                 u8 advance = table[c - base].advance;
@@ -131,9 +131,9 @@ s32 LayoutTextLine(char *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32
 
     while ((c = (u8) *text++) != 0) {
         if ((c >= 0x20 && c < 0x7F) || (c >= 0xA0 && c < 0xFF)) {
-            if (atlas->glyphTable != NULL) {
+            if (atlas->glyphTable.cells != NULL) {
                 s32 base = (c < 0x80) ? 0x20 : 0x40;
-                GlyphTableEntry *entry = atlas->glyphTable + (c - base);
+                GlyphTableEntry *entry = atlas->glyphTable.cells + (c - base);
 
                 glyphs[count].u = entry->u * atlas->atlasCellWidth;
                 glyphs[count].v = entry->v * atlas->atlasCellHeight;
@@ -164,9 +164,9 @@ s32 LayoutTextLine(char *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32
 GlyphTableEntry *GetGlyphTableEntry(FontAtlasContext *atlas, s32 charCode) {
     s32 base;
     if ((charCode >= 0x20 && charCode < 0x7F) || (charCode >= 0xA0 && charCode < 0xFF)) {
-        if (atlas->glyphTable != NULL) {
+        if (atlas->glyphTable.cells != NULL) {
             base = (charCode < 0x80) ? 0x20 : 0x40;
-            return atlas->glyphTable + (charCode - base);
+            return atlas->glyphTable.cells + (charCode - base);
         }
     }
     return NULL;

@@ -44,7 +44,7 @@ BOOL InitFontAtlas(FontAtlasContext *atlas, TexImageDesc *image, s32 size, s32 c
  * Sets `atlas`'s glyph table and the two words after it.
  */
 void SetFontAtlasGlyphTable(FontAtlasContext *atlas, GlyphTableEntry *glyphTable, u16 *sjisGlyphs, u16 *sjisExtGlyphs) {
-    atlas->glyphTable = glyphTable;
+    atlas->glyphTable.cells = glyphTable;
     atlas->sjisGlyphs = sjisGlyphs;
     atlas->sjisExtGlyphs = sjisExtGlyphs;
 }
