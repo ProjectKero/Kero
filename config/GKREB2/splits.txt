@@ -902,16 +902,10 @@ game/AmbientSoundChannel.c:
 game/ActorInitValueSecondHopTargets.c:
 	.text       start:0x800CBD38 end:0x800CBDD4
 
-game/SfxEmitters.c:
-	.text       start:0x800CBDD4 end:0x800CC418
-	.sdata2     start:0x8029F140 end:0x8029F150
-
-game/MusicTracks.c:
-	.text       start:0x800CC418 end:0x800CC500
-
-game/SoundThunks.c:
-	.text       start:0x800CC500 end:0x800CD028
+game/SoundWrappers.c:
+	.text       start:0x800CBDD4 end:0x800CD028
 	.sdata      start:0x8029BDE8 end:0x8029BDEC
+	.sdata2     start:0x8029F140 end:0x8029F150
 
 game/SoundSystem.c:
 	.text       start:0x800CD028 end:0x800CE0F0

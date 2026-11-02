@@ -818,8 +818,7 @@ config.libs = [
             Object(Matching, "game/SfxVoiceControls.c"),
             Object(Matching, "game/AmbientSoundChannel.c"),
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
-            Object(Matching, "game/SfxEmitters.c"),
-            Object(Matching, "game/SoundThunks.c"),
+            Object(Matching, "game/SoundWrappers.c"),
             Object(Matching, "game/SoundSystem.c"),
             Object(Matching, "game/SetUnlockFlag.c"),
             Object(Matching, "game/DolphinRuntimeState.c"),
@@ -1118,7 +1117,6 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/MusicTracks.c"),
         ],
     },
     {
