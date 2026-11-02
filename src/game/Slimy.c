@@ -1023,7 +1023,7 @@ static inline f32 GetPullDepth(SlimyBody *body) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 99.11% (fuzzy) 179 (objcmp) 179 (rawdiff) equivalent
+ * @note Match: 99.32% (fuzzy) 135 (objcmp) 135 (rawdiff) equivalent
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
@@ -1032,7 +1032,7 @@ static inline f32 GetPullDepth(SlimyBody *body) {
  * DrawPulledShapePrimitive otherwise.
  */
 s32 DrawDentedShapePrimitive(Actor *node, void *item) {
-    f32 centerZ, centerX;
+    f32 centerX, centerZ;
     ShapePrimitive *prim = item;
     SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
     s32 i;
