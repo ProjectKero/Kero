@@ -1,5 +1,5 @@
-#ifndef _GAME_RESETFONTATLAS
-#define _GAME_RESETFONTATLAS
+#ifndef GAME_FONTATLAS_H
+#define GAME_FONTATLAS_H
 
 #include <dolphin/types.h>
 #include "game/Font.h"
@@ -10,5 +10,8 @@
 BOOL ResetFontAtlas(FontAtlasContext *atlas);
 void SetFontAtlasGlyphTable(FontAtlasContext *atlas, GlyphTableEntry *glyphTable, u16 *sjisGlyphs, u16 *sjisExtGlyphs);
 BOOL InitFontAtlas(FontAtlasContext *atlas, TexImageDesc *image, s32 size, s32 cellWidth, s32 cellHeight, s32 sizingMode);
+
+/* Looks up `code`'s cell in `atlas`, writing its texel x/y to `cell`. */
+void LookupGlyphCell(FontAtlasContext *atlas, s32 code, s16 *cell);
 
 #endif

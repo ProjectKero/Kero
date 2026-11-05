@@ -2,7 +2,7 @@
 
 #include "game/LayoutGlyphCells.h"
 #include "game/Font.h"
-#include "game/LookupGlyphCell.h"
+#include "game/FontAtlas.h"
 
 /* Glyph atlas cells are stored in 0-16384 fixed point; a cell's u and v are
  * that divided by 16384. */

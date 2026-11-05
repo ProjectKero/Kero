@@ -5,7 +5,7 @@
 #include "game/Font.h"
 #include <stddef.h>
 #include "game/LoadLevelThread.h"
-#include "game/ResetFontAtlas.h"
+#include "game/FontAtlas.h"
 #include "game/RenderPipeline.h"
 #include "game/TextData.h"
 #include "game/TextLayout.h"
