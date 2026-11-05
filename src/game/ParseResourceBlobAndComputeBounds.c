@@ -15,27 +15,23 @@
 #include "game/ShapeRecord.h"
 
 
-/* Appends the blob's draw-item lists to the texture binding cache, rebasing each list's texture
- * indexes onto the node's first texture. The counters stay the caller's. */
-static inline void AppendBlobTextureBindings(s32 *count, ResourceBlob *blob, ParsedBlobHeader *node, s32 *i, TexBindingCache *texBindingCache) {
-    (*count) = blob->bindingCount;
-    if (blob->bindingCount != 0) {
-        DrawItemListDesc *desc = (DrawItemListDesc *) ((u8 *) blob + blob->bindingOffset);
-        u16 firstTexIndex = node->firstTexIndex;
+/* Appends `count` draw-item lists starting at `desc` to `cache`, rebasing
+ * each list's texture indexes onto `firstTexIndex`. */
+static inline void AppendTextureBindings(TexBindingCache *cache, void *desc, s32 count, u16 firstTexIndex) {
+    s32 j;
 
-        for ((*i) = 0; (*i) < (*count); (*i)++) {
-            DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
+    for (j = 0; j < count; j++) {
+        DrawItemList *list = AppendTextureCacheEntry(cache, desc);
 
-            RebaseDrawItemTextures(list, firstTexIndex);
-            desc = (DrawItemListDesc *) ((u8 *) desc + (list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE));
-        }
+        RebaseDrawItemTextures(list, firstTexIndex);
+        desc = (u8 *) desc + (list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE);
     }
 }
 
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 97.54% (fuzzy) 70 (objcmp) 70 (rawdiff) equivalent
+ * @note Match: 99.34% (fuzzy) 19 (objcmp) 19 (rawdiff) equivalent
  *
  * Loads a model resource: allocates a ParsedBlobHeader with a copy of
  * `data` (a ResourceBlob) right after it, registers the resource's
@@ -48,82 +44,89 @@ static inline void AppendBlobTextureBindings(s32 *count, ResourceBlob *blob, Par
  * allocation fails.
  */
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, Vec *outVecA, Vec *outVecB) {
-    TexObjCache *texObjCache;
-    TexBindingCache *texBindingCache;
-    ParsedBlobHeader *node = Z_Malloc((dataSize + 0x6F) & ~0xF);
     ResourceBlob *blob;
+    TexObjCache *texObjCache;
     s32 count;
-    ShapeRecord **table;
     s32 i;
+    ShapeRecord **table;
+    ShapeRecord *record;
+    s32 n;
+    ParsedBlobHeader *node;
+    TexBindingCache *texBindingCache;
 
+    node = Z_Malloc((dataSize + 0x6F) & ~0xF);
     if (node != NULL) {
-    texObjCache = g_renderState.texObjCache;
-    texBindingCache = g_renderState.texBindingCache;
+        texObjCache = g_renderState.texObjCache;
+        texBindingCache = g_renderState.texBindingCache;
 
-    memset(node, 0, sizeof(ParsedBlobHeader));
-    memcpy(node + 1, data, dataSize);
-    node->firstTexIndex = texObjCache->count;
-    blob = (ResourceBlob *) (node + 1);
-    node->firstTexBindingIndex = texBindingCache->count;
+        memset(node, 0, sizeof(ParsedBlobHeader));
+        memcpy(node + 1, data, dataSize);
+        node->firstTexIndex = texObjCache->count;
+        blob = (ResourceBlob *) (node + 1);
+        node->firstTexBindingIndex = texBindingCache->count;
 
-    count = ((ResourceBlob *) (node + 1))->texCount;
-    if (((ResourceBlob *) (node + 1))->texCount != 0) {
-        TexImageDesc *image = (TexImageDesc *) ((u8 *) blob + blob->texOffset);
+        count = ((ResourceBlob *) (node + 1))->texCount;
+        if (((ResourceBlob *) (node + 1))->texCount != 0) {
+            TexImageDesc *image = (TexImageDesc *) ((u8 *) blob + blob->texOffset);
 
-        for (i = 0; i < count; i++) {
-            AddTexObjCacheEntry(texObjCache, image + 1, image);
-            image = (TexImageDesc *) ((u8 *) (image + 1) + image->size);
+            for (i = 0; i < count; i++) {
+                AddTexObjCacheEntry(texObjCache, image + 1, image);
+                image = (TexImageDesc *) ((u8 *) (image + 1) + image->size);
+            }
         }
-    }
 
-    AppendBlobTextureBindings(&count, blob, node, &i, texBindingCache);
+        count = blob->bindingCount;
+        if (blob->bindingCount != 0) {
+            dataSize = node->firstTexIndex;
 
-    {
-        Vec *min = outVecA;
-        Vec *max = outVecB;
+            AppendTextureBindings(texBindingCache, (u8 *) blob + blob->bindingOffset, count, dataSize);
+        }
 
-        min->z = min->y = min->x = FLT_MAX;
-        max->z = max->y = max->x = -FLT_MAX;
-    }
-
-    table = (ShapeRecord **) ((u8 *) blob + blob->shapeTableOffset);
-
-    for (i = 0; i < blob->shapeCount; i++) {
-        u32 *slotAsWord = (u32 *) (table + i);
-        ShapeRecord *record;
-        u8 recFlags;
-
-        *slotAsWord += (u32) blob;
-        record = table[i];
-        recFlags = record->flags;
-
-        if (!(recFlags & SHAPE_RECORD_DISABLED)) {
+        {
             Vec *min = outVecA;
             Vec *max = outVecB;
-            Vec *recMin = &table[i]->min;
-            Vec *recMax = &table[i]->max;
 
-            RebaseShapeTextureIds(table[i], node->firstTexBindingIndex);
-
-            if (min->x > recMin->x) min->x = recMin->x;
-            if (min->y > recMin->y) min->y = recMin->y;
-            if (min->z > recMin->z) min->z = recMin->z;
-            if (max->x < recMax->x) max->x = recMax->x;
-            if (max->y < recMax->y) max->y = recMax->y;
-            if (max->z < recMax->z) max->z = recMax->z;
-        } else {
-            record->flags = recFlags | SHAPE_RECORD_HIDDEN | SHAPE_RECORD_UNUSED_4;
-            node->flags |= 1;
+            min->z = min->y = min->x = FLT_MAX;
+            max->z = max->y = max->x = -FLT_MAX;
         }
-    }
 
-    node->type = 3;
-    node->recordCount = blob->shapeCount;
-    node->recordTable = table;
-    node->attachPointCount = blob->attachPointCount;
-    if (blob->attachPointCount != 0) {
-        node->attachPoints = (AttachPoint *) (node->recordTable + blob->shapeCount);
-    }
+        table = (ShapeRecord **) ((u8 *) blob + blob->shapeTableOffset);
+
+        for (n = 0; n < blob->shapeCount; n++) {
+            u32 *slotAsWord = (u32 *) (table + n);
+            u8 recFlags;
+
+            *slotAsWord += (u32) blob;
+            record = table[n];
+            recFlags = record->flags;
+
+            if (!(recFlags & SHAPE_RECORD_DISABLED)) {
+                Vec *min = outVecA;
+                Vec *max = outVecB;
+                Vec *recMin = &table[n]->min;
+                Vec *recMax = &table[n]->max;
+
+                RebaseShapeTextureIds(table[n], node->firstTexBindingIndex);
+
+                if (min->x > recMin->x) min->x = recMin->x;
+                if (min->y > recMin->y) min->y = recMin->y;
+                if (min->z > recMin->z) min->z = recMin->z;
+                if (max->x < recMax->x) max->x = recMax->x;
+                if (max->y < recMax->y) max->y = recMax->y;
+                if (max->z < recMax->z) max->z = recMax->z;
+            } else {
+                record->flags = recFlags | SHAPE_RECORD_HIDDEN | SHAPE_RECORD_UNUSED_4;
+                node->flags |= 1;
+            }
+        }
+
+        node->type = 3;
+        node->recordCount = blob->shapeCount;
+        node->recordTable = table;
+        node->attachPointCount = blob->attachPointCount;
+        if (blob->attachPointCount != 0) {
+            node->attachPoints = (AttachPoint *) (node->recordTable + blob->shapeCount);
+        }
     }
 
     return node;
