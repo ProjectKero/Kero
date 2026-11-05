@@ -89,7 +89,7 @@ def ensure_actor_event_record_include(text):
     real type visible - this project's own dtk-toolkit-generated files
     consistently put a `#include <dolphin/types.h>` first; insert right
     after that (or at file top if absent) when not already present."""
-    if 'KeroFiber.h' in text:
+    if 'game/KeroVM.h' in text:
         return text, False
     marker = '#include <dolphin/types.h>\n'
     if marker in text:

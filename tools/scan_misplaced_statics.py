@@ -4,9 +4,8 @@
 A `static` (or plain file-scoped global) local array/struct with real,
 byte-correct content can compile to the WRONG linked address: retail's real
 binary places it at a specific fixed address (often already claimed
-generically as a raw `u8[]` byte blob by src/game/DolphinRuntimeState.c or
-src/game/PersistentGameState.c - this project's 2 big "auto .bss blob" claim
-files - under a placeholder name like `lbl_XXXXXXXX`), while our own local
+generically as a raw `u8[]` byte blob by src/game/DolphinRuntimeState.c,
+this project's big "auto .bss blob" claim file, under a placeholder name like `lbl_XXXXXXXX`), while our own local
 definition lands wherever the compiler places this TU's own .data/.bss
 section in the current link order instead.
 
@@ -66,7 +65,7 @@ realizing it answers a different, irrelevant question.
 The actual resolution: check `config/GKREB2/splits.txt` for which FILE's
 byte range currently swallows the target address. If a generic catch-all
 (a `game/sweep_data/sweep_data_XXXXXXXX.c` file, or the big
-PersistentGameState.c/DolphinRuntimeState.c auto-blobs) claims that address
+DolphinRuntimeState.c auto-blob) claims that address
 range instead of the file whose C source already defines the real named
 global, that's the bug: the real symbol and the generic blob's raw
 `u8[]`/`lbl_XXXXXXXX` byte array are two independent definitions of the

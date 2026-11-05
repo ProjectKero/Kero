@@ -81,7 +81,7 @@ void InitNoiseTables(void) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Called once from MainLoop (main.c) with a hardcoded literal seed
+ * Called once from MainLoop (game/GameStates.c) with a hardcoded literal seed
  * (0x12B9B0A1) to seed the game's real MT19937 PRNG (see game/RandomAndFloatSplitUtils.c) -
  * `InitNoiseTables` is a separate, unrelated subsystem init not yet investigated.
  */

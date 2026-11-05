@@ -27,9 +27,8 @@ Usage from the command line:
         the container offsets default to the u32s at +0x30/+0x34)
 
 `off30`/`off34` are the decompressed blob's own byte offset/length for
-the actor-script container (found by tracing owner+4/owner+0xC's real
-writer, fn_80134BC4 - see KeroFiber.h's top comment for the full
-container format: `u32 entryCount; u32 offsetTable[entryCount]; u32
+the actor-script container (found by tracing the writer of
+owner+4/owner+0xC). The container format is `u32 entryCount; u32 offsetTable[entryCount]; u32
 codeWordCount; s16 codes[codeWordCount]`). These are NOT yet derived
 generically from the .db file alone - the caller must know the right
 sub-range for whichever file is being analyzed.
@@ -137,7 +136,7 @@ def simulate(codes, entry_points, target_pos, max_steps=2_000_000):
     codes: list of s16 (the real event/opcode stream).
     entry_points: iterable of starting pc values (real per-course
         event-index -> starting-offset table, see the container format
-        note in KeroFiber.h).
+        at the top of this file).
     target_pos: the pc to test reachability of.
 
     Returns (reached: bool, visited_positions: set, steps: int).

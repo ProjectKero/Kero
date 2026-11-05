@@ -54,7 +54,7 @@ import re
 # (table name, defining file, parameter count of its signature)
 TABLES = [
     ('g_keroNatives', 'src/game/KeroNativeTable.c', 2),
-    ('g_keroOps', 'src/game/UpdateActorEventRecordsLowTable.c', 1),
+    ('g_keroOps', 'src/game/KeroVM.c', 1),
 ]
 TABLE_FILES = {path for _, path, _ in TABLES}
 

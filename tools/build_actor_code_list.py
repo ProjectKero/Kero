@@ -50,7 +50,7 @@ for line in t.split('\n'):
             sizes[c] = m.group(1)
         pend = []
 
-tick = cases('src/game/DispatchActorTick.c' if os.path.exists('src/game/DispatchActorTick.c') else 'src/game/DispatchActorHit.c', 'DispatchActorTick')
+tick = cases('src/game/DispatchActorHit.c', 'DispatchActorTick')
 touch = cases('src/game/DispatchActorHit.c', 'DispatchActorHit')
 
 sites = {}

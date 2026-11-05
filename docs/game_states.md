@@ -2,7 +2,7 @@
 
 The top-level states are `g_gameStates` (include/game/GameState.h); a state
 asks for the next one by setting `g_nextGameStateIndex` (with
-`GAME_STATE_FLAG_TRANSITION_PENDING`), and the main loop (GameBoot.c) runs
+`GAME_STATE_FLAG_TRANSITION_PENDING`), and the main loop (MainLoop, game/GameStates.c) runs
 the old state's exit and the new one's init. Boot starts in FRONT_END.
 
 Edges come from every store to `g_nextGameStateIndex` in the source (all 79

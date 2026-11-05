@@ -177,7 +177,7 @@ typedef struct SaveSlotData {
                 * "Play Time" readout (DrawSaveSlotBox:
                 * `playSeconds/3600 : (playSeconds/60)%60`, "%3d:%02d"). */
     s32 unlockMask; /* +0x7C - OR-accumulated unlock-mask; see
-                      * GetSoundEngineField/game/ApplyUnlockMask.c.
+                      * OpApplyUnlockMask (game/KeroNatives.c).
                       * Bits 0x10/0x20 also fire
                       * SetUnlockFlag(8)/(7). */
     u16 prizeCount; /* +0x80 - Gashapon prizes won, counted up to 50; the 50th unlocks UnlockBottleCap(0x30) */

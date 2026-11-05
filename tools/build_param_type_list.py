@@ -30,7 +30,9 @@ from scan_mistypes import strip_c, function_bodies, load_sources, iter_top_level
 from worklist_build_primer import BUILD_PRIMER  # noqa: E402
 
 MWCC = os.path.abspath('build/compilers/GC/2.6/mwcceppc.exe')
-NM = os.path.abspath('build/binutils/powerpc-eabi-nm.exe')
+NM = os.path.abspath('build/binutils/powerpc-eabi-nm' + ('.exe' if os.name == 'nt' else ''))
+# Off Windows the compiler runs under wibo.
+MWCC_CMD = [MWCC] if os.name == 'nt' else [os.path.abspath('build/tools/wibo'), MWCC]
 CFLAGS = ['-nodefaults', '-nosyspath', '-proc', 'gekko', '-align', 'powerpc', '-enum', 'int', '-lang=c',
           '-i', 'include', '-i', 'build/GKREB2/include']
 CACHE = 'build/param_type_layouts.json'
@@ -91,7 +93,7 @@ def compile_layouts(structs):
                     lines.append(f'char e__{s}__{f}[sizeof(((({s} *) 0)->{f}[0]))];')
         c, o = os.path.join(tmp, 'p.c'), os.path.join(tmp, 'p.o')
         open(c, 'w').write('\n'.join(lines) + '\n')
-        r = subprocess.run([MWCC] + CFLAGS + ['-c', c, '-o', o], capture_output=True, text=True)
+        r = subprocess.run(MWCC_CMD + CFLAGS + ['-c', c, '-o', o], capture_output=True, text=True)
         if r.returncode:
             continue  # header doesn't compile standalone; its structs stay unknown
         vals = {}

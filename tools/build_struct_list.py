@@ -218,7 +218,7 @@ Take **Task 1**. One task per commit.
    struct's header, delete every local `extern` of it (including
    function-local ones), and type the locals copied from it. If its
    definition is a byte placeholder in a gap file (e.g.
-   `u8 lbl_X[0x8];` in OSInternalStateGap1a.c), replace it with two
+   `u8 lbl_X[0x8];` in DolphinRuntimeState.c), replace it with two
    lines, higher address first: `u8 lbl_<X+4>[0x4];` then
    `<Struct> *<global>;`, include the struct's header there, and in
    config/GKREB2/symbols.txt set the global's size to 0x4 and add
